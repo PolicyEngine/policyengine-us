@@ -398,14 +398,11 @@
     #   Flat exclusion (size 8, uses size 6+ rate): $240/month
     #   After flat: max($833.33 - $240, 0) = $593.33
     #   After 20%: $593.33 * 0.8 = $474.67
-    #   Childcare: min($1,500, $1,225) = $1,225/month
-    #     - 1 disabled adult: $175/month
-    #     - 6 children age 2+: $175 * 6 = $1,050/month
-    #   After childcare: max($474.67 - $1,225, 0) = $0
+    #   Childcare: min($1,500, 6 * $175) = $1,050/month. Adult care costs are $0.
+    #   After childcare: max($474.67 - $1,050, 0) = $0
     va_tanf_countable_earned_income: 0
     #
-    # Childcare deduction: min($1,500, $1,225) = $1,225/month
-    va_tanf_childcare_deduction: 1_225
+    va_tanf_childcare_deduction: 1_050
     #
     # Countable income: $0 + $0 = $0
     va_tanf_countable_income: 0
@@ -461,23 +458,19 @@
     #   Flat exclusion (size 3): $167/month
     #   After flat: max($750 - $167, 0) = $583
     #   After 20%: $583 * 0.8 = $466.40
-    #   Childcare: min($500, $350) = $350/month
-    #     - 1 disabled adult age 50 (2+): $175/month
-    #     - 1 child age 12 (2+): $175/month
-    #   After childcare: max($466.40 - $350, 0) = $116.40
-    va_tanf_countable_earned_income: 116.4
+    #   Childcare: min($500, $175) = $175/month. Adult care costs are $0.
+    #   After childcare: $466.40 - $175 = $291.40
+    va_tanf_countable_earned_income: 291.4
+    va_tanf_childcare_deduction: 175
     #
-    # Childcare deduction: min($500, $350) = $350/month
-    va_tanf_childcare_deduction: 350
+    # Countable income: $291.40 + $0 = $291.40
+    va_tanf_countable_income: 291.4
     #
-    # Countable income: $116.40 + $0 = $116.40
-    va_tanf_countable_income: 116.4
-    #
-    # Income eligibility: $116.40 <= $836? YES
+    # $750 passes the $836 gross screen, and $291.40 is below $417.
     va_tanf_income_eligibility: true
     #
-    # Benefit: $417 - $116.40 = $300.60, rounded down to $300
-    va_tanf: 300
+    # Benefit: $417 - $291.40 = $125.60, rounded down to $125.
+    va_tanf: 125
 
 - name: Family with only unearned income (child support)
   period: 2021-01
@@ -1073,3 +1066,182 @@
     va_tanf_countable_unearned_income: 500
     va_tanf_income_eligibility: true
     va_tanf: 0
+
+- name: Arlington excludes the SSI caregiver but counts the child's support once
+  period: 2026
+  input: &ssi_home
+    people:
+      parent: &ssi_parent
+        age: 40
+        is_household_head: true
+        ssi: 9_600
+        child_support_received: 5_592
+      student: &college_student
+        age: 17
+        is_household_head: false
+        is_in_k12_school: false
+        is_full_time_student: false
+        is_part_time_college_student: true
+        employment_income_before_lsr: 11_400
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # $950 student wages disregarded. $466 - $100 = $366, exactly the limit.
+    va_tanf_unit_member: {2026-01: [false, true]}
+    va_tanf_need_standard: {2026-01: 730}
+    va_tanf_grant_standard: {2026-01: 366}
+    va_tanf_earned_income_before_deductions: 0
+    va_tanf_countable_unearned_income: {2026-01: 366}
+    va_tanf_income_eligibility: {2026-01: false}
+    va_tanf: 0
+
+- name: Arlington pays the child-only grant with support at the disregard
+  period: 2026
+  input:
+    <<: *ssi_home
+    people:
+      parent: &low_support {<<: *ssi_parent, child_support_received: 1_200}
+      student: &low_wages {<<: *college_student, employment_income_before_lsr: 5_400}
+  output: &child_grant
+    # $450 student wages disregarded. $100 - $100 = $0. 12 x $366 = $4,392.
+    va_tanf_need_standard: {2026-01: 730}
+    va_tanf_grant_standard: {2026-01: 366}
+    va_tanf_earned_income_before_deductions: 0
+    va_tanf_countable_unearned_income: 0
+    va_tanf: 4_392
+
+- name: The SSI parent's $200 monthly wages stay outside both screens
+  period: 2026
+  input:
+    <<: *ssi_home
+    people:
+      parent: {<<: *low_support, employment_income_before_lsr: 2_400}
+      student: *low_wages
+  output: *child_grant
+
+- name: January SSI changes only January in the first of two Arlington homes
+  period: 2026
+  input: &two_ssi_homes
+    people:
+      parent: &january_parent {<<: *low_support, ssi: {2026-01: 800}}
+      student: *low_wages
+      other: &no_ssi {age: 40, is_household_head: true, child_support_received: 1_200}
+      teen: *low_wages
+    spm_units: &separate_units
+      first: {members: [parent, student]}
+      second: {members: [other, teen]}
+    tax_units: *separate_units
+    families: *separate_units
+    marital_units:
+      one: {members: [parent]}
+      two: {members: [student]}
+      three: {members: [other]}
+      four: {members: [teen]}
+    households:
+      first: {members: [parent, student], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      second: {members: [other, teen], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output: &separate_grants
+    # $366 + 11 x $489 = $5,745. The other home gets 12 x $489 = $5,868.
+    va_tanf: {2026-01: [366, 489], 2026-02: [489, 489], 2026: [5_745, 5_868]}
+
+- name: Explicit zero SSI in the second home leaves both grants unchanged
+  period: 2026
+  input:
+    <<: *two_ssi_homes
+    people:
+      # With an annual zero in the other home, specify the total too.
+      # January uses the whole $800, leaving zero for February-December.
+      parent: {<<: *low_support, ssi: {2026: 800, 2026-01: 800}}
+      student: *low_wages
+      other: {<<: *no_ssi, ssi: 0}
+      teen: *low_wages
+  output: *separate_grants
+
+- name: The only dependent child receives SSI
+  period: 2026
+  input:
+    <<: *ssi_home
+    people:
+      parent: *no_ssi
+      student: {<<: *low_wages, ssi: 9_600}
+  output:
+    # 22VAC40-295-30(C): the parent stays eligible for one person's needs, and the
+    # child's income stays out. The parent's $100 of support is for that child.
+    # 12 x ($366 - $0) = $4,392.
+    va_tanf_is_dependent_child: {2026-01: [false, true]}
+    va_tanf_eligibility: {2026-01: true}
+    va_tanf: 4_392
+
+- name: Arlington applies the strict child-only screen before the payment minimum
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *ssi_home
+    people:
+      parent: *low_support
+      student: *low_wages
+    spm_units:
+      family:
+        members: [parent, student]
+        va_tanf_child_support_received: {2026-01: 465.99, 2026-02: 466, 2026-03: 466.01}
+  output:
+    # Actual receipts replace annual shares. Only January leaves a penny.
+    va_tanf_countable_unearned_income: {2026-01: 365.99, 2026-02: 366, 2026-03: 366.01}
+    va_tanf_income_eligibility: {2026-01: true, 2026-02: false, 2026-03: false}
+    va_tanf: {2026-01: 0, 2026-02: 0, 2026-03: 0}
+
+- name: An empty assistance unit has no standard or payment
+  period: 2026
+  input:
+    <<: *ssi_home
+    people:
+      parent: *low_support
+      student: {<<: *low_wages, ssi: 9_600}
+  output:
+    va_tanf_need_standard: 0
+    va_tanf_grant_standard: 0
+    va_tanf_up_grant_standard: 0
+    va_tanf: 0
+
+- name: Excluded alimony cannot use the disregard against the student's pension
+  period: 2026
+  input:
+    <<: *ssi_home
+    people:
+      parent: {<<: *ssi_parent, child_support_received: 0, alimony_income: 1_200}
+      student: {<<: *low_wages, pension_income: 1_200, child_support_received: 240}
+  output:
+    # $100 pension plus $20 child support less $20, leaving $366 - $100.
+    va_tanf_unearned_income_before_deductions: {2026-01: 120}
+    va_tanf_child_support_disregard: {2026-01: 20}
+    va_tanf: {2026-01: 266}
+
+- name: Support for a child on SSI stays out, support for the other child counts
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, is_household_head: true}
+      only_child1: {age: 10, ssi: 9_600, child_support_received: 3_600}
+      parent2: {age: 35, is_household_head: true}
+      ssi_child2: {age: 10, ssi: 9_600, child_support_received: 3_600}
+      child2: {age: 8}
+      parent3: {age: 35, is_household_head: true}
+      ssi_child3: {age: 10, ssi: 9_600}
+      child3: {age: 8, child_support_received: 3_600}
+    spm_units: &support_units
+      one: {members: [parent1, only_child1]}
+      two: {members: [parent2, ssi_child2, child2]}
+      three: {members: [parent3, ssi_child3, child3]}
+    tax_units: *support_units
+    families: *support_units
+    households:
+      one: {members: [parent1, only_child1], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      two: {members: [parent2, ssi_child2, child2], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      three: {members: [parent3, ssi_child3, child3], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # The parent alone: 12 x $366 = $4,392. Parent and child: 12 x $489 = $5,868.
+    # With $300 a month for the child without SSI: 12 x ($489 - ($300 - $100)) = $3,468.
+    va_tanf_child_support_received: {2026-01: [0, 0, 300]}
+    va_tanf: [4_392, 5_868, 3_468]

@@ -249,3 +249,165 @@
         state_code: TX
   output:
     tx_ccs_work_requirement_eligible: true
+
+- name: Dallas dependent co-parent works zero hours and the head works forty
+  period: 2026
+  input:
+    people:
+      head: &working_head
+        age: 35
+        person_id: 1
+        tax_unit_role_input: HEAD
+        employment_income: 36_000
+        weekly_hours_worked: 40
+      other: &dependent_adult
+        age: 35
+        person_id: 2
+        tax_unit_role_input: DEPENDENT
+        employment_income: 0
+        weekly_hours_worked: 0
+      child: &linked_child
+        age: 4
+        parent_1_id: 1
+        parent_2_id: 2
+        tax_unit_role_input: DEPENDENT
+        is_citizen_or_legal_immigrant: true
+        childcare_attending_days_per_month: 21
+        tx_ccs_provider_type: LCCC
+        tx_ccs_provider_rating: REG
+        tx_ccs_care_schedule: FULL_TIME
+    marital_units:
+      first: {members: [head]}
+      second: {members: [other]}
+      third: {members: [child]}
+    tax_units:
+      return: {members: &dallas_members [head, other, child]}
+    spm_units:
+      family:
+        members: *dallas_members
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+    households:
+      home: {members: *dallas_members, state_code: TX, county: DALLAS_COUNTY_TX}
+  output:
+    # 40 + 0 < 50 under 40 TAC 809.50(a)-(c). All twelve months pay $0.
+    tx_ccs_work_requirement_eligible: {2026-01: false, 2026-10: false}
+    tx_ccs_eligible: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+    tx_ccs: 0
+
+- name: Repeated IDs across Dallas families isolate linked parents, exemptions and siblings
+  period: 2026
+  input:
+    people:
+      below_head: {<<: *working_head, weekly_hours_worked: 40}
+      below_other: {<<: *dependent_adult, weekly_hours_worked: 9}
+      below_child: *linked_child
+      at_head: {<<: *working_head, weekly_hours_worked: 40}
+      at_other: {<<: *dependent_adult, weekly_hours_worked: 10}
+      at_child: *linked_child
+      above_head: {<<: *working_head, weekly_hours_worked: 40}
+      above_other: {<<: *dependent_adult, weekly_hours_worked: 11}
+      above_child: *linked_child
+      siblings_head: {<<: *working_head, weekly_hours_worked: 40}
+      siblings_other: {<<: *dependent_adult, weekly_hours_worked: 10}
+      siblings_child: *linked_child
+      siblings_sibling: {<<: *linked_child, age: 6}
+      exempt24_head: {<<: *working_head, weekly_hours_worked: 24}
+      exempt24_other: {<<: *dependent_adult, weekly_hours_worked: 0, is_disabled: true}
+      exempt24_child: *linked_child
+      exempt25_head: {<<: *working_head, weekly_hours_worked: 25}
+      exempt25_other: {<<: *dependent_adult, weekly_hours_worked: 0, is_disabled: true}
+      exempt25_child: *linked_child
+      exempt26_head: {<<: *working_head, weekly_hours_worked: 26}
+      exempt26_other: {<<: *dependent_adult, weekly_hours_worked: 0, is_disabled: true}
+      exempt26_child: *linked_child
+      unlinked24_head: {<<: *working_head, weekly_hours_worked: 24}
+      unlinked24_other: {<<: *dependent_adult, weekly_hours_worked: 0}
+      unlinked24_child: {<<: *linked_child, parent_2_id: 0}
+      unlinked25_head: {<<: *working_head, weekly_hours_worked: 25}
+      unlinked25_other: {<<: *dependent_adult, weekly_hours_worked: 0}
+      unlinked25_child: {<<: *linked_child, parent_2_id: 0}
+      unlinked26_head: {<<: *working_head, weekly_hours_worked: 26}
+      unlinked26_other: {<<: *dependent_adult, weekly_hours_worked: 0}
+      unlinked26_child: {<<: *linked_child, parent_2_id: 0}
+      older_head: {<<: *working_head, weekly_hours_worked: 25}
+      older_other: {<<: *dependent_adult, weekly_hours_worked: 0}
+      older_child: {<<: *linked_child, parent_2_id: 0}
+      older_sibling: {<<: *linked_child, age: 15}
+    marital_units:
+      below_head: {members: [below_head]}
+      below_other: {members: [below_other]}
+      below_child: {members: [below_child]}
+      at_head: {members: [at_head]}
+      at_other: {members: [at_other]}
+      at_child: {members: [at_child]}
+      above_head: {members: [above_head]}
+      above_other: {members: [above_other]}
+      above_child: {members: [above_child]}
+      siblings_head: {members: [siblings_head]}
+      siblings_other: {members: [siblings_other]}
+      siblings_child: {members: [siblings_child]}
+      siblings_sibling: {members: [siblings_sibling]}
+      exempt24_head: {members: [exempt24_head]}
+      exempt24_other: {members: [exempt24_other]}
+      exempt24_child: {members: [exempt24_child]}
+      exempt25_head: {members: [exempt25_head]}
+      exempt25_other: {members: [exempt25_other]}
+      exempt25_child: {members: [exempt25_child]}
+      exempt26_head: {members: [exempt26_head]}
+      exempt26_other: {members: [exempt26_other]}
+      exempt26_child: {members: [exempt26_child]}
+      unlinked24_head: {members: [unlinked24_head]}
+      unlinked24_other: {members: [unlinked24_other]}
+      unlinked24_child: {members: [unlinked24_child]}
+      unlinked25_head: {members: [unlinked25_head]}
+      unlinked25_other: {members: [unlinked25_other]}
+      unlinked25_child: {members: [unlinked25_child]}
+      unlinked26_head: {members: [unlinked26_head]}
+      unlinked26_other: {members: [unlinked26_other]}
+      unlinked26_child: {members: [unlinked26_child]}
+      older_head: {members: [older_head]}
+      older_other: {members: [older_other]}
+      older_child: {members: [older_child]}
+      older_sibling: {members: [older_sibling]}
+    tax_units:
+      below: {members: &below_members [below_head, below_other, below_child]}
+      at: {members: &at_members [at_head, at_other, at_child]}
+      above: {members: &above_members [above_head, above_other, above_child]}
+      siblings: {members: &siblings_members [siblings_head, siblings_other, siblings_child, siblings_sibling]}
+      exempt24: {members: &exempt24_members [exempt24_head, exempt24_other, exempt24_child]}
+      exempt25: {members: &exempt25_members [exempt25_head, exempt25_other, exempt25_child]}
+      exempt26: {members: &exempt26_members [exempt26_head, exempt26_other, exempt26_child]}
+      unlinked24: {members: &unlinked24_members [unlinked24_head, unlinked24_other, unlinked24_child]}
+      unlinked25: {members: &unlinked25_members [unlinked25_head, unlinked25_other, unlinked25_child]}
+      unlinked26: {members: &unlinked26_members [unlinked26_head, unlinked26_other, unlinked26_child]}
+      older: {members: &older_members [older_head, older_other, older_child, older_sibling]}
+    spm_units:
+      below: {members: *below_members}
+      at: {members: *at_members}
+      above: {members: *above_members}
+      siblings: {members: *siblings_members}
+      exempt24: {members: *exempt24_members}
+      exempt25: {members: *exempt25_members}
+      exempt26: {members: *exempt26_members}
+      unlinked24: {members: *unlinked24_members}
+      unlinked25: {members: *unlinked25_members}
+      unlinked26: {members: *unlinked26_members}
+      older: {members: *older_members}
+    households:
+      below: {members: *below_members, state_code: TX, county: DALLAS_COUNTY_TX}
+      at: {members: *at_members, state_code: TX, county: DALLAS_COUNTY_TX}
+      above: {members: *above_members, state_code: TX, county: DALLAS_COUNTY_TX}
+      siblings: {members: *siblings_members, state_code: TX, county: DALLAS_COUNTY_TX}
+      exempt24: {members: *exempt24_members, state_code: TX, county: DALLAS_COUNTY_TX}
+      exempt25: {members: *exempt25_members, state_code: TX, county: DALLAS_COUNTY_TX}
+      exempt26: {members: *exempt26_members, state_code: TX, county: DALLAS_COUNTY_TX}
+      unlinked24: {members: *unlinked24_members, state_code: TX, county: DALLAS_COUNTY_TX}
+      unlinked25: {members: *unlinked25_members, state_code: TX, county: DALLAS_COUNTY_TX}
+      unlinked26: {members: *unlinked26_members, state_code: TX, county: DALLAS_COUNTY_TX}
+      older: {members: *older_members, state_code: TX, county: DALLAS_COUNTY_TX}
+  output:
+    # Two workers total 49, 50, 51 and 50 (two siblings count each parent once).
+    # Exempt and unlinked adults leave 24, 25 and 26 hours against 25.
+    # Only the ineligible 15-year-old links the last dependent adult.
+    tx_ccs_work_requirement_eligible:
+      2026-10: [false, true, true, true, false, true, true, false, true, true, true]

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ks.dol.unemployment_insurance._benefit_year import (
+    weekly_earnings,
+)
 from policyengine_us.variables.gov.states.ks.dol.unemployment_insurance._weekly_payable import (
     weekly_payable,
 )
@@ -17,6 +20,6 @@ class ks_ui_weekly_payable(Variable):
         p = parameters(period).gov.states.ks.dol.unemployment_insurance.partial
         return weekly_payable(
             person("ks_ui_weekly_benefit_amount", period),
-            person("ks_ui_gross_weekly_earnings", period),
+            weekly_earnings(person, period, parameters),
             p.disregard_rate,
         )

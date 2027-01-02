@@ -299,3 +299,226 @@
     # Without the subtraction, household income of 17,500 gives 504.56.
     wi_homestead_credit: 715.40
 
+
+- name: Case 16, a child's benefits exceed the total after the owner's repayment
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner:
+        age: 70
+        taxable_pension_income: 14_000
+        real_estate_taxes: 1_460
+        health_insurance_premiums: 0
+        ssi: 0
+        social_security: -1_000
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        social_security: 3_000
+        ssi: 0
+    tax_units:
+      home:
+        members: [owner, child]
+        tax_exempt_social_security: 2_000
+    spm_units:
+      home:
+        members: [owner, child]
+        tanf: 0
+    households:
+      home:
+        members: [owner, child]
+        state_code: WI
+        county: ADAMS_COUNTY_WI
+  output:
+    filer_tax_exempt_social_security: 0
+    # 14,000 - 1,000 repayment - 500 for the dependent = 12,500.
+    wi_homestead_income: 12_500
+    # 80% x (1,460 - 8.785% x (12,500 - 8,060)) = 855.96.
+    wi_homestead_credit: 855.96
+
+- name: Case 17, a negative entered total cannot deduct the repayment twice
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: WI
+    county: ADAMS_COUNTY_WI
+    employment_income: 14_000
+    real_estate_taxes: 1_460
+    health_insurance_premiums: 0
+    ssi: 0
+    tanf: 0
+    social_security: -1_000
+    tax_exempt_social_security: -1_000
+  output:
+    filer_tax_exempt_social_security: 0
+    # 14,000 - 1,000 repayment = 13,000.
+    wi_homestead_income: 13_000
+    # 80% x (1,460 - 8.785% x (13,000 - 8,060)) = 820.82.
+    wi_homestead_credit: 820.82
+
+- name: Case 18, the spouse's benefits more than offset a repayment
+  period: 2024
+  input:
+    people:
+      head:
+        age: 70
+        social_security: -1_000
+      spouse:
+        age: 70
+        is_tax_unit_spouse: true
+        social_security: 1_500
+    tax_units:
+      joint:
+        members: [head, spouse]
+        tax_exempt_social_security: 500
+    households:
+      home:
+        members: [head, spouse]
+        state_code: WI
+  output:
+    filer_tax_exempt_social_security: 500
+
+- name: Case 19, an entered positive total alone supplies the filer's benefits
+  period: 2024
+  input:
+    state_code: WI
+    age: 70
+    tax_exempt_social_security: 2_000
+  output:
+    filer_tax_exempt_social_security: 2_000
+
+- name: Case 20, a zero total uses the filer's calculated untaxed benefits
+  period: 2024
+  input:
+    state_code: WI
+    age: 70
+    social_security: 1_200
+    tax_exempt_social_security: 0
+  output:
+    filer_tax_exempt_social_security: 1_200
+
+- name: Case 21, a negative total alone supplies no untaxed benefits
+  period: 2024
+  input:
+    state_code: WI
+    age: 70
+    tax_exempt_social_security: -1_000
+  output:
+    filer_tax_exempt_social_security: 0
+
+- name: Case 22, a repayment affects only its own return
+  period: 2024
+  input:
+    people:
+      owner:
+        age: 70
+        taxable_pension_income: 14_000
+        real_estate_taxes: 1_460
+        health_insurance_premiums: 0
+        ssi: 0
+        social_security: -1_000
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        social_security: 3_000
+        ssi: 0
+      head:
+        age: 70
+        social_security: -1_000
+      spouse:
+        age: 70
+        is_tax_unit_spouse: true
+        social_security: 1_500
+      reported:
+        age: 70
+      calculated:
+        age: 70
+        social_security: 1_200
+      negative:
+        age: 70
+    tax_units:
+      repayment:
+        members: [owner, child]
+        tax_exempt_social_security: 2_000
+      joint:
+        members: [head, spouse]
+        tax_exempt_social_security: 500
+      positive_total:
+        members: [reported]
+        tax_exempt_social_security: 2_000
+      zero_total:
+        members: [calculated]
+        tax_exempt_social_security: 0
+      negative_total:
+        members: [negative]
+        tax_exempt_social_security: -1_000
+    spm_units:
+      repayment:
+        members: [owner, child]
+        tanf: 0
+      joint:
+        members: [head, spouse]
+      positive_total:
+        members: [reported]
+      zero_total:
+        members: [calculated]
+      negative_total:
+        members: [negative]
+    households:
+      repayment:
+        members: [owner, child]
+        state_code: WI
+        county: ADAMS_COUNTY_WI
+      joint:
+        members: [head, spouse]
+        state_code: WI
+      positive_total:
+        members: [reported]
+        state_code: WI
+      zero_total:
+        members: [calculated]
+        state_code: WI
+      negative_total:
+        members: [negative]
+        state_code: WI
+  output:
+    filer_tax_exempt_social_security: [0, 500, 2_000, 1_200, 0]
+    filer_social_security_excluded_from_agi: [0, 500, 2_000, 1_200, 0]
+
+- name: Case 23, round each spouse's benefits to cents before testing for repayment
+  period: 2024
+  input:
+    people:
+      first:
+        age: 70
+        social_security: -1_000.004
+      offset:
+        age: 70
+        is_tax_unit_spouse: true
+        social_security: 1_000.001
+      second:
+        age: 70
+        social_security: -1_000.006
+      partial:
+        age: 70
+        is_tax_unit_spouse: true
+        social_security: 1_000.004
+    tax_units:
+      balanced:
+        members: [first, offset]
+        tax_exempt_social_security: 500
+      repayment:
+        members: [second, partial]
+        tax_exempt_social_security: 500
+    households:
+      balanced:
+        members: [first, offset]
+        state_code: WI
+      repayment:
+        members: [second, partial]
+        state_code: WI
+  output:
+    # The first pair nets to zero cents, the second to minus one cent.
+    filer_tax_exempt_social_security: [500, 0]

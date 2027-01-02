@@ -50,6 +50,9 @@ class hi_liheap_eligible(Variable):
             categorical = receives_ssi | (
                 add(spm_unit, period, ["snap", "tanf", "general_assistance"]) > 0
             )
+            # A TANF payment below $10 isn't issued, but the family is still a
+            # recipient (HAR 17-680-7).
+            categorical |= spm_unit("hi_tanf_payment_withheld", june)
         # The Energy Credit goes to one gas or electricity account (draft 2.12
         # and application Q17). The model uses a gas or electric bill and a
         # known heating fuel to establish utility responsibility. Reported PV

@@ -3,14 +3,13 @@
 # the daily rate, the sliding fee, the transitional funding multiplier
 # (applied in mo_ccs to the post-fee remainder), and the final monthly benefit.
 #
-# These January 2025 cases use the 2025 federal poverty guidelines for
-# eligibility, the October 2023 DESE sliding-fee chart for copays, and the
-# daily rates effective July 2024 to September 2025 (2024 Child Care Subsidy
-# Rates, Daytime Rates 2024).
+# These January 2025 cases use the October 2023 DESE chart for income
+# eligibility and copays and the daily rates effective July 2024 to
+# September 2025 (2024 Child Care Subsidy Rates, Daytime Rates 2024).
 #
 # 2025 reference values (test period 2025-01):
-#   FPG (contiguous US): family of 2 = 21,150/yr -> 1,762.50/mo.
-#     150% FPL (size 2) = 2,643.75/mo; 242% FPL = 4,265.25/mo.
+#   FPG (contiguous US): family of 2 = 19,720/yr -> 1,643/mo, rounded.
+#     150% FPL (size 2) = 2,465/mo; 242% FPL = 3,976/mo.
 #   MO SMI base 2025 = 105,825; size 2 = * 0.68 = 71,961/yr;
 #     25% / 12 floor = $1,499.19/mo.
 #   Licensed center, Jackson County, infant/toddler, full time
@@ -55,7 +54,7 @@
     # === Eligibility ===
     # Infant < 13, citizen, dependent -> eligible child.
     mo_ccs_eligible_child: [false, true]
-    # Income 24,000/yr = 2,000/mo <= 2,643.75 (150% FPL size 2) -> eligible.
+    # Income 24,000/yr = 2,000/mo <= 2,465 (150% FPL size 2) -> eligible.
     mo_ccs_income_eligible: true
     mo_ccs_eligible: true
 
@@ -74,14 +73,14 @@
     # Benefit = max(1,460 - 100, 0) = $1,360/mo.
     mo_ccs: 1_360
 
-- name: Case 2, family with income exactly at the 150 percent FPL threshold.
+- name: Case 2, family at the posted 150 percent FPL limit.
   period: 2025-01
   absolute_error_margin: 0.1
   input:
     people:
       person1:
         age: 30
-        employment_income: 31_725
+        employment_income: 29_580
         immigration_status: CITIZEN
         weekly_hours_worked: 35
       person2:
@@ -104,10 +103,10 @@
         state_code: MO
         county: JACKSON_COUNTY_MO
   output:
-    # Income 31,725/yr = 2,643.75/mo = 150% FPL exactly -> <= -> eligible.
+    # Income 29,580/yr = 2,465/mo, the rounded 150% limit -> eligible.
     mo_ccs_income_eligible: true
     mo_ccs_eligible: true
-    # FPL ratio 1.50 -> traditional funding 1.0; preschool Jackson County FT = $42/day.
+    # Traditional funding 1.0, preschool Jackson County FT = $42/day.
     mo_ccs_maximum_daily_benefit: [0, 42]
 
 - name: Case 3, transitional family in TCC1 funded at 80 percent.
@@ -141,11 +140,11 @@
         state_code: MO
         county: JACKSON_COUNTY_MO
   output:
-    # Income 33,840/yr = 2,820/mo. Enrolled -> transitional limit 4,265.25.
-    # 2,820 <= 4,265.25 -> income eligible.
+    # Income 33,840/yr = 2,820/mo. Enrolled -> transitional limit 3,976.
+    # 2,820 <= 3,976 -> income eligible.
     mo_ccs_income_eligible: true
     mo_ccs_eligible: true
-    # FPL ratio = 2,820 / 1,762.50 = 1.60 -> TCC1 funding 0.80.
+    # $2,820 falls in TCC1 ($2,466 to $3,040) -> funding 0.80.
     # Daily benefit returns the gross base $73/day (funding applied in mo_ccs).
     mo_ccs_maximum_daily_benefit: [0, 73]
     # Size 2 income 2,820 is in the 2,466-3,040 band -> tier 8 (TCC1), $7.50/day.
@@ -263,7 +262,7 @@
         state_code: MO
         county: JACKSON_COUNTY_MO
   output:
-    # 60,000/yr = 5,000/mo > 2,643.75 (150% FPL size 2), new applicant.
+    # 60,000/yr = 5,000/mo > 2,465 (150% FPL size 2), new applicant.
     mo_ccs_income_eligible: false
     mo_ccs_eligible: false
     mo_ccs: 0

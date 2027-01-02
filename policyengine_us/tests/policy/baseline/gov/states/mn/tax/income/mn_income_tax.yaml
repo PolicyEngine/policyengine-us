@@ -1,0 +1,440 @@
+# Whole returns of families with refundable credits, by the state's forms.
+- name: Minnesota income tax of a 2018 homeowner with two children
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 41_150
+        real_estate_taxes: 5_900
+        deductible_mortgage_interest: 13_980
+      child_a:
+        age: 5
+      child_b:
+        age: 8
+    tax_units:
+      tax_unit:
+        members: [parent, child_a, child_b]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child_a, child_b]
+        state_code: MN
+  output:
+    # 41,150 - 19,880 - 3 * 4,150 = 8,820, and 5.35% of it.
+    mn_income_tax_before_refundable_credits: 471.87
+    # 11% * 19,130 - 10.82% * (41,150 - 26,360). The state's table gives 504.
+    mn_wfc: 504.02
+    mn_income_tax: -32.15
+
+- name: Minnesota income tax of a 2015 homeowner with two children in child care
+  period: 2015
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 45_000
+        real_estate_taxes: 4_000
+        deductible_mortgage_interest: 9_000
+      child_a:
+        age: 5
+      child_b:
+        age: 8
+    tax_units:
+      tax_unit:
+        members: [parent, child_a, child_b]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 6_000
+    households:
+      household:
+        members: [parent, child_a, child_b]
+        state_code: MN
+  output:
+    # 45,000 - 13,000 - 3 * 4,000 = 20,000, and 5.35% of it.
+    mn_income_tax_before_refundable_credits: 1_070
+    # Both credits have ended: the first at about 44,368 and the second at 39,400.
+    mn_wfc: 0
+    mn_cdcc: 0
+    mn_income_tax: 1_070
+
+- name: Minnesota income tax of a 2018 couple with a child born in the year
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a:
+        age: 30
+        employment_income: 45_000
+      parent_b:
+        age: 30
+      child:
+        age: 0
+    tax_units:
+      tax_unit:
+        members: [parent_a, parent_b, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [parent_a, parent_b, child]
+        state_code: MN
+  output:
+    # 45,000 - 13,000 - 3 * 4,150 = 19,550, and 5.35% of it.
+    mn_income_tax_before_refundable_credits: 1_045.93
+    # 9.35% * 11,670 - 6.02% * (45,000 - 22,230 - 5,700).
+    mn_wfc: 63.53
+    # Without any care costs: 20% of the 3,000 that Minn. Stat. 290.067,
+    # subd. 1(c), and the worksheet on Schedule M1CD, page 2, count.
+    mn_cdcc: 600
+    mn_income_tax: 382.39
+
+- name: Minnesota income tax of the same 2018 couple filing separately
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a:
+        age: 30
+        employment_income: 45_000
+      parent_b:
+        age: 30
+      child:
+        age: 0
+    tax_units:
+      unit_a:
+        members: [parent_a, child]
+        filing_status: SEPARATE
+      unit_b:
+        members: [parent_b]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [parent_a, parent_b, child]
+        state_code: MN
+  output:
+    # Only a joint return counts care costs that nobody paid.
+    mn_cdcc: [0, 0]
+    # 45,000 - 6,500 - 2 * 4,150 = 30,200: 5.35% * 18,930 + 7.05% * 11,270.
+    mn_income_tax: [1_807.29, 0]
+
+- name: Minnesota income tax of a 2018 couple whose child turned one in the year
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a:
+        age: 30
+        employment_income: 45_000
+      parent_b:
+        age: 30
+      child:
+        age: 1
+    tax_units:
+      tax_unit:
+        members: [parent_a, parent_b, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [parent_a, parent_b, child]
+        state_code: MN
+  output:
+    # As for the couple with a child born in the year, without the 600.
+    mn_cdcc: 0
+    mn_income_tax: 982.39
+
+- name: Minnesota income tax of a 2018 couple that pays for the care of a child born in the year
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a:
+        age: 30
+        employment_income: 30_000
+      parent_b:
+        age: 30
+        employment_income: 15_000
+      newborn:
+        age: 0
+      older_child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [parent_a, parent_b, newborn, older_child]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 3_000
+    households:
+      household:
+        members: [parent_a, parent_b, newborn, older_child]
+        state_code: MN
+  output:
+    # 45,000 - 13,000 - 4 * 4,150 = 15,400, and 5.35% of it.
+    mn_income_tax_before_refundable_credits: 823.90
+    # 11% * 19,130 - 10.82% * (45,000 - 32,060).
+    mn_wfc: 704.19
+    # 20% of 3,000: the costs of a child born in the year count as 3,000.
+    mn_cdcc: 600
+    mn_income_tax: -480.29
+
+- name: Minnesota income tax of a 2018 couple that pays for the care of the older of two children
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a:
+        age: 30
+        employment_income: 30_000
+      parent_b:
+        age: 30
+        employment_income: 15_000
+      newborn:
+        age: 0
+      older_child:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [parent_a, parent_b, newborn, older_child]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 3_000
+    households:
+      household:
+        members: [parent_a, parent_b, newborn, older_child]
+        state_code: MN
+  output:
+    # Known gap: this couple's tax is -1,080.29 by law. Schedule M1CD, page 2,
+    # steps 4b and 4c, add the older child's 3,000 to the newborn child's 3,000,
+    # so the credit is 20% of 6,000. The credit reads one total of care costs,
+    # which does not say which child they are for.
+    mn_cdcc: 600
+    mn_income_tax: -480.29
+
+- name: Minnesota income tax of a 2018 couple that claims a grandchild born in the year
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      grandparent_a:
+        age: 45
+        employment_income: 45_000
+        person_id: 1
+      grandparent_b:
+        age: 44
+        person_id: 2
+      grandchild:
+        age: 0
+        person_id: 3
+        parent_1_id: 4 # The mother, who lives elsewhere.
+    tax_units:
+      tax_unit:
+        members: [grandparent_a, grandparent_b, grandchild]
+        filing_status: JOINT
+    households:
+      household:
+        members: [grandparent_a, grandparent_b, grandchild]
+        state_code: MN
+  output:
+    # 1,045.93 before refundable credits, less a working family credit of 63.53.
+    # Minn. Stat. 290.067, subd. 1(c), and Schedule M1CD, page 2, count costs
+    # that nobody paid only for the couple's own child.
+    mn_cdcc: 0
+    mn_income_tax: 982.39
+
+- name: Minnesota income tax of the same 2018 couple without the parent ids of the grandchild
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      grandparent_a:
+        age: 45
+        employment_income: 45_000
+      grandparent_b:
+        age: 44
+      grandchild:
+        age: 0
+    tax_units:
+      tax_unit:
+        members: [grandparent_a, grandparent_b, grandchild]
+        filing_status: JOINT
+    households:
+      household:
+        members: [grandparent_a, grandparent_b, grandchild]
+        state_code: MN
+  output:
+    # Known gap: this couple's tax is 982.39 by law, because the credit is for
+    # the couple's own child. Without parent_1_id the entries are the same as
+    # those of a couple with its own child, whose tax is 382.39 by law.
+    mn_cdcc: 600
+    mn_income_tax: 382.39
+
+- name: Minnesota income tax of a 2018 couple with a child born in the year and care benefits from an employer
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a:
+        age: 30
+        employment_income: 45_000
+        dependent_care_employer_benefits: 1_000
+      parent_b:
+        age: 30
+      child:
+        age: 0
+    tax_units:
+      tax_unit:
+        members: [parent_a, parent_b, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [parent_a, parent_b, child]
+        state_code: MN
+  output:
+    # Minn. Stat. 290.067, subd. 1(c)(3): a couple that takes part in a
+    # dependent care assistance program gets nothing for costs it did not pay.
+    # One parent has no earnings, so the 1,000 stays taxable (IRC 129(b)).
+    mn_cdcc: 0
+    mn_income_tax: 982.39
+
+- name: Minnesota income tax of a 2018 couple with twins born in the year
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a:
+        age: 30
+        employment_income: 40_000
+      parent_b:
+        age: 30
+      twin_a:
+        age: 0
+      twin_b:
+        age: 0
+    tax_units:
+      tax_unit:
+        members: [parent_a, parent_b, twin_a, twin_b]
+        filing_status: JOINT
+    households:
+      household:
+        members: [parent_a, parent_b, twin_a, twin_b]
+        state_code: MN
+  output:
+    # 40,000 - 13,000 - 4 * 4,150 = 10,400, and 5.35% of it.
+    mn_income_tax_before_refundable_credits: 556.40
+    # 11% * 19,130 - 10.82% * (40,000 - 32,060).
+    mn_wfc: 1_245.19
+    # 22% of 6,000, the amount for two or more children born in the year.
+    mn_cdcc: 1_320
+    mn_income_tax: -2_008.79
+
+- name: A business loss reduces combined newborn earnings to 250 or zero
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      a1: {age: 30, employment_income: 4_000}
+      b1: {age: 30, self_employment_income: -3_750}
+      c1: {age: 0}
+      a2: {age: 30, employment_income: 4_000}
+      b2: {age: 30, self_employment_income: -4_000}
+      c2: {age: 0}
+    tax_units:
+      first: {members: [a1, b1, c1], filing_status: JOINT}
+      second: {members: [a2, b2, c2], filing_status: JOINT}
+    households:
+      first: {members: [a1, b1, c1], state_code: MN}
+      second: {members: [a2, b2, c2], state_code: MN}
+  output:
+    # 35% of 250, plus the 23.38 working family credit on the first return.
+    mn_cdcc: [87.50, 0]
+    mn_income_tax: [-110.88, 0]
+
+- name: The five-year-old's own bill adds to deemed newborn expenses
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a: {age: 30, employment_income: 30_000}
+      parent_b: {age: 30, employment_income: 15_000}
+      infant: {age: 0}
+      older: {age: 5, pre_subsidy_childcare_expenses: 3_000}
+    tax_units:
+      unit: {members: [parent_a, parent_b, infant, older], filing_status: JOINT, tax_unit_childcare_expenses: 3_000}
+    households:
+      home: {members: [parent_a, parent_b, infant, older], state_code: MN}
+  output:
+    # M1CD steps 4a-4c. 119.71 less 20% of (3,000 + 3,000).
+    mn_cdcc: 1_200
+    mn_income_tax: -1_080.29
+
+- name: The infant's own bill cannot count twice
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a: {age: 30, employment_income: 30_000}
+      parent_b: {age: 30, employment_income: 15_000}
+      infant: {age: 0, pre_subsidy_childcare_expenses: 3_000}
+      older: {age: 5}
+    tax_units:
+      unit: {members: [parent_a, parent_b, infant, older], filing_status: JOINT, tax_unit_childcare_expenses: 3_000}
+    households:
+      home: {members: [parent_a, parent_b, infant, older], state_code: MN}
+  output:
+    mn_cdcc: 600
+    mn_income_tax: -480.29
+
+- name: Separate households identify different children receiving care
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a1: {age: 30, employment_income: 30_000}
+      parent_b1: {age: 30, employment_income: 15_000}
+      infant1: {age: 0}
+      older1: {age: 5, pre_subsidy_childcare_expenses: 3_000}
+      parent_a2: {age: 30, employment_income: 30_000}
+      parent_b2: {age: 30, employment_income: 15_000}
+      infant2: {age: 0, pre_subsidy_childcare_expenses: 3_000}
+      older2: {age: 5}
+    tax_units:
+      unit1: {members: [parent_a1, parent_b1, infant1, older1], filing_status: JOINT, tax_unit_childcare_expenses: 3_000}
+      unit2: {members: [parent_a2, parent_b2, infant2, older2], filing_status: JOINT, tax_unit_childcare_expenses: 3_000}
+    households:
+      home1: {members: [parent_a1, parent_b1, infant1, older1], state_code: MN}
+      home2: {members: [parent_a2, parent_b2, infant2, older2], state_code: MN}
+  output:
+    mn_cdcc: [1_200, 600]
+    mn_income_tax: [-1_080.29, -480.29]
+
+- name: Grandparents claiming one or two newborns with absent or unknown parents
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a1: {age: 30, employment_income: 10_000, person_id: 1}
+      parent_b1: {age: 30, person_id: 2}
+      infant1: {age: 0, person_id: 3, parent_1_id: 9}
+      parent_a2: {age: 30, employment_income: 10_000, person_id: 1}
+      parent_b2: {age: 30, person_id: 2}
+      infant2: {age: 0, person_id: 3}
+      parent_a3: {age: 30, employment_income: 10_000, person_id: 1}
+      parent_b3: {age: 30, person_id: 2}
+      infant3: {age: 0, person_id: 3, parent_1_id: 9}
+      twin3: {age: 0, person_id: 4, parent_1_id: 9}
+      parent_a4: {age: 30, employment_income: 10_000, person_id: 1}
+      parent_b4: {age: 30, person_id: 2}
+      infant4: {age: 0, person_id: 3}
+      twin4: {age: 0, person_id: 4}
+    tax_units:
+      unit1: {members: [parent_a1, parent_b1, infant1], filing_status: JOINT}
+      unit2: {members: [parent_a2, parent_b2, infant2], filing_status: JOINT}
+      unit3: {members: [parent_a3, parent_b3, infant3, twin3], filing_status: JOINT}
+      unit4: {members: [parent_a4, parent_b4, infant4, twin4], filing_status: JOINT}
+    households:
+      home1: {members: [parent_a1, parent_b1, infant1], state_code: MN}
+      home2: {members: [parent_a2, parent_b2, infant2], state_code: MN}
+      home3: {members: [parent_a3, parent_b3, infant3, twin3], state_code: MN}
+      home4: {members: [parent_a4, parent_b4, infant4, twin4], state_code: MN}
+  output:
+    # Without parent IDs, 35% of 3,000 per infant still counts.
+    mn_cdcc: [0, 1_050, 0, 2_100]
+    mn_income_tax: [-935, -1_985, -1_100, -3_200]

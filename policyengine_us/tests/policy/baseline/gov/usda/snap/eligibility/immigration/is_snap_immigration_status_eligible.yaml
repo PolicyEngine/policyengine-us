@@ -695,3 +695,95 @@
     is_usda_disabled: true
     is_snap_alien_waiting_period_exempt: true
     is_snap_immigration_status_eligible: true
+
+- name: Case 57, a COFA resident becomes eligible in the first full month after restoration.
+  period: 2024
+  input:
+    immigration_status_str: COFA_RESIDENT
+    age: 30
+    years_since_us_entry: 0
+    state_code: TX
+  output:
+    # P.L. 118-42, div. G, section 209(f) took effect on March 9.
+    # The model reads the list on the first day of each month.
+    is_snap_immigration_status_eligible:
+      2024-03: false
+      2024-04: true
+
+- name: Case 58, a COFA resident keeps eligibility across the federal refugee exclusion.
+  period: 2025
+  input:
+    people:
+      cofa_resident:
+        immigration_status_str: COFA_RESIDENT
+        age: 30
+        years_since_us_entry: 0
+      refugee:
+        immigration_status_str: REFUGEE
+        age: 30
+        years_since_us_entry: 0
+    households:
+      household:
+        members: [cofa_resident, refugee]
+        state_code: TX
+  output:
+    # P.L. 119-21, section 10108 took effect July 4 and retained COFA eligibility.
+    is_snap_immigration_status_eligible:
+      2025-07: [true, true]
+      2025-08: [true, false]
+
+- name: Case 59, a COFA resident qualifies immediately under the post-OBBBA status list.
+  period: 2026-01
+  input:
+    immigration_status: COFA_RESIDENT
+    age: 30
+    years_since_us_entry: 0
+    state_code: TX
+  output:
+    # 7 USC 2015(f)(2)(D) and 8 USC 1613(b)(3).
+    is_snap_immigration_status_eligible: true
+
+- name: Case 60, a certified trafficking survivor qualifies on arrival in January 2024.
+  period: 2024-01
+  input:
+    state_code: OH
+    immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+    age: 30
+    years_since_us_entry: 0
+  output:
+    is_snap_immigration_status_eligible: true
+
+- name: Case 61, the narrower list excludes a newly arrived trafficking survivor from August 2025.
+  period: 2025
+  input:
+    state_code: OH
+    immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+    age: 30
+    years_since_us_entry: 0
+  output:
+    is_snap_immigration_status_eligible:
+      2025-07: true
+      2025-08: false
+
+- name: Case 62, unrelated Ohio households meet the battered noncitizen waiting period independently.
+  period: 2024-01
+  input:
+    state_code: [OH, OH, OH, OH, OH]
+    immigration_status: [QUALIFIED_BATTERED_NONCITIZEN, QUALIFIED_BATTERED_NONCITIZEN, QUALIFIED_BATTERED_NONCITIZEN, QUALIFIED_BATTERED_NONCITIZEN, QUALIFIED_BATTERED_NONCITIZEN]
+    age: [30, 30, 30, 30, 10]
+    years_since_us_entry: [0, 4, 5, 6, 0]
+  output:
+    # 7 CFR 273.4(a)(6)(iii)(C) requires five years. (ii)(J) exempts children.
+    is_snap_immigration_status_eligible: [false, false, true, true, true]
+
+- name: Case 63, five years in qualified battered status suffice in July but not August 2025.
+  period: 2025
+  input:
+    state_code: OH
+    immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+    age: 30
+    years_since_us_entry: 5
+  output:
+    is_snap_immigration_status_eligible:
+      2025-07: true
+      2025-08: false

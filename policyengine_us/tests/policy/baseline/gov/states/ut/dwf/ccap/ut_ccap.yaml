@@ -642,3 +642,633 @@
       M2: {members: [M2_parent1, M2_parent2, M2_child1], state_code: {2026: UT}}
   output:
     ut_ccap: [0, 807]
+
+- name: full-time work below minimum wage does not qualify for a subsidy.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 1_200}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        own_children_in_household: {2026: 1}
+      child:
+        age: {2026: 3}
+        childcare_days_per_week: {2026: 5}
+        childcare_hours_per_day: {2026: 8}
+        ut_ccap_provider_type: LICENSED_CENTER
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 14_400}
+        meets_ccdf_activity_test: {2026: false}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: UT}
+  output:
+    # $1,200 / (40 x 52) is about $0.58 per hour, below $7.25.
+    # The family fails the activity test and receives $0.
+    ut_ccap: 0
+    ut_ccap_activity_eligible: false
+    ut_ccap_eligible: false
+
+- name: Three months of profit cover 276 hours despite one month below minimum wage.
+  period: 2026-10
+  input:
+    people:
+      parent: &business_parent
+        age: {2026: 30}
+        own_children_in_household: {2026: 1}
+        weekly_hours_worked_before_lsr: {2026: 21}
+        self_employment_income: {2026: 10_000}
+        ut_ccap_self_employment_hours: {2026-07: 93, 2026-08: 93, 2026-09: 90}
+        ut_ccap_self_employment_profit: {2026-07: 1_000, 2026-08: 674.24, 2026-09: 652.50}
+      child: &center_child
+        age: {2026: 3}
+        childcare_days_per_week: {2026: 5}
+        childcare_hours_per_day: {2026: 8}
+        ut_ccap_provider_type: {2026-10: LICENSED_CENTER}
+    spm_units:
+      family: &care_family
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+        meets_ccdf_activity_test: {2026: false}
+    households:
+      home: &utah_home
+        members: [parent, child]
+        state_code: {2026: UT}
+  output:
+    ut_ccap: 900
+
+- name: September profit brings the three months to exactly 276 times $7.25.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        <<: *business_parent
+        ut_ccap_self_employment_profit: {2026-07: 1_000, 2026-08: 674.24, 2026-09: 326.76}
+      child: *center_child
+    spm_units: {family: *care_family}
+    households: {home: *utah_home}
+  output:
+    ut_ccap: 900
+
+- name: A single payment covers all three months of business work.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        <<: *business_parent
+        self_employment_income: {2026: 24_000}
+        ut_ccap_self_employment_profit: {2026-07: 0, 2026-08: 0, 2026-09: 6_000}
+      child: *center_child
+    spm_units: {family: *care_family}
+    households: {home: *utah_home}
+  output:
+    ut_ccap: 900
+
+- name: Annual business entries preserve the subsidy while the first three months accumulate.
+  period: 2026
+  input:
+    people:
+      parent:
+        <<: *business_parent
+        self_employment_income: {2026: 12_000}
+        ut_ccap_self_employment_hours: {2026: 1_104}
+        ut_ccap_self_employment_profit: {2026: 12_000}
+      child:
+        <<: *center_child
+        ut_ccap_provider_type: {2026: LICENSED_CENTER}
+    spm_units: {family: *care_family}
+    households: {home: *utah_home}
+  output:
+    ut_ccap:
+      2026-01: 900
+      2026-02: 900
+      2026-03: 900
+      2026-04: 900
+      2026-05: 900
+      2026-06: 900
+      2026-07: 900
+      2026-08: 900
+      2026-09: 900
+      2026-10: 900
+      2026-11: 900
+      2026-12: 900
+
+- name: A side business preserves the job with no split or five business hours.
+  period: 2026-10
+  input:
+    people:
+      parent: &side_business
+        age: {2026: 30}
+        own_children_in_household: {2026: 1}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 22_620}
+        self_employment_income: {2026: 3_600}
+        ut_ccap_self_employment_hours: {2026-07: 22, 2026-08: 22, 2026-09: 22}
+        ut_ccap_self_employment_profit: {2026-07: 300, 2026-08: 300, 2026-09: 300}
+      child: *center_child
+    spm_units: {family: *care_family}
+    households: {home: *utah_home}
+    axes:
+      - - name: ut_ccap_weekly_self_employment_hours
+          period: "2026"
+          count: 2
+          min: -1
+          max: 5
+  output:
+    ut_ccap: [882, 882]
+
+- name: A split above usual hours falls back to combined annual pay.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        <<: *side_business
+        ut_ccap_weekly_self_employment_hours: {2026: 41}
+      child: *center_child
+    spm_units: {family: *care_family}
+    households: {home: *utah_home}
+  output:
+    ut_ccap: 882
+
+- name: Twelve or thirteen five-hour shifts support a usual week of 15 hours.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        own_children_in_household: {2026: 1}
+        weekly_hours_worked_before_lsr: {2026: 15}
+        employment_income: {2026: 7_800}
+        ut_ccap_employment_hours: {2026-02: 60, 2026-10: 65}
+        ut_ccap_employment_pay: {2026-02: 600, 2026-10: 650}
+      child:
+        <<: *center_child
+        ut_ccap_provider_type: {2026: LICENSED_CENTER}
+    spm_units: {family: *care_family}
+    households: {home: *utah_home}
+  output:
+    ut_ccap: {2026-02: 900, 2026-10: 900}
+
+- name: A one-cent business shortfall leaves another family's subsidy intact without records.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        <<: *business_parent
+        ut_ccap_self_employment_profit: {2026-07: 1_000, 2026-08: 674.24, 2026-09: 326.75}
+      child: *center_child
+      worker: &annual_worker
+        age: {2026: 30}
+        own_children_in_household: {2026: 1}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 30_000}
+      other_child: *center_child
+    spm_units:
+      family: *care_family
+      other_family: {<<: *care_family, members: [worker, other_child]}
+    households:
+      home: *utah_home
+      other_home: {<<: *utah_home, members: [worker, other_child]}
+  output:
+    # $2,000.99 is below $2,001. The other family pays a $43 copay.
+    ut_ccap: [0, 857]
+
+- name: A one-cent business shortfall leaves another family's subsidy intact with annual defaults.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        <<: *business_parent
+        ut_ccap_self_employment_profit: {2026-07: 1_000, 2026-08: 674.24, 2026-09: 326.75}
+      child: *center_child
+      worker:
+        <<: *annual_worker
+        ut_ccap_employment_hours: {2026: -1}
+        ut_ccap_employment_pay: {2026: 0}
+        ut_ccap_self_employment_hours: {2026: -1}
+        ut_ccap_self_employment_profit: {2026: 0}
+        ut_ccap_weekly_self_employment_hours: {2026: -1}
+      other_child: *center_child
+    spm_units:
+      family: *care_family
+      other_family: {<<: *care_family, members: [worker, other_child]}
+    households:
+      home: *utah_home
+      other_home: {<<: *utah_home, members: [worker, other_child]}
+  output:
+    # $2,000.99 is below $2,001. The other family pays a $43 copay.
+    ut_ccap: [0, 857]
+
+- name: Without job pay or business profits the two families use their annual earnings.
+  period: 2026-10
+  input: &missing_records
+    people:
+      parent: &job_hours
+        <<: *annual_worker
+        ut_ccap_employment_hours: {2026-10: 173}
+      child: *center_child
+      owner: &owner_hours
+        age: {2026: 30}
+        own_children_in_household: {2026: 1}
+        weekly_hours_worked_before_lsr: {2026: 21}
+        self_employment_income: {2026: 10_000}
+        ut_ccap_self_employment_hours: {2026-07: 93, 2026-08: 93, 2026-09: 90}
+      second_child: *center_child
+    spm_units:
+      family: *care_family
+      second: {<<: *care_family, members: [owner, second_child]}
+    households:
+      home: *utah_home
+      second_home: {<<: *utah_home, members: [owner, second_child]}
+  output:
+    # $30,000 > $15,080 and $10,000 > $7,917. Group 3 at $2,300 pays $43.
+    ut_ccap: [857, 900]
+
+- name: Annual zero pay and profit defaults do not establish unpaid work.
+  period: 2026-10
+  input:
+    <<: *missing_records
+    people:
+      parent:
+        <<: *job_hours
+        ut_ccap_employment_pay: {2026: 0}
+      child: *center_child
+      owner:
+        <<: *owner_hours
+        ut_ccap_self_employment_profit: {2026: 0}
+      second_child: *center_child
+  output:
+    ut_ccap: [857, 900]
+
+- name: All five website defaults leave annual work intact for both sources.
+  period: 2026-10
+  input:
+    <<: *missing_records
+    people:
+      parent: &default_worker
+        <<: *annual_worker
+        ut_ccap_employment_hours: {2026: -1}
+        ut_ccap_employment_pay: {2026: 0}
+        ut_ccap_self_employment_hours: {2026: -1}
+        ut_ccap_self_employment_profit: {2026: 0}
+        ut_ccap_weekly_self_employment_hours: {2026: -1}
+      child: *center_child
+      owner:
+        <<: *default_worker
+        weekly_hours_worked_before_lsr: {2026: 21}
+        employment_income: {2026: 0}
+        self_employment_income: {2026: 10_000}
+      second_child: *center_child
+  output:
+    ut_ccap: [857, 900]
+
+- name: Only the worker reporting zero October pay fails the wage test.
+  period: 2026-10
+  input:
+    <<: *missing_records
+    people:
+      parent: *job_hours
+      child: *center_child
+      owner:
+        <<: *job_hours
+        ut_ccap_employment_pay: {2026-10: 0}
+      second_child: *center_child
+  output:
+    ut_ccap: [857, 0]
+
+- name: A neighbor's August profit cannot complete the first business record.
+  period: 2026-10
+  input:
+    <<: *missing_records
+    people:
+      parent:
+        <<: *owner_hours
+        ut_ccap_self_employment_profit: {2026-07: 1_000, 2026-09: 326.75}
+      child: *center_child
+      owner:
+        <<: *owner_hours
+        ut_ccap_self_employment_profit: {2026-07: 1_000, 2026-08: 0, 2026-09: 326.75}
+      second_child: *center_child
+  output:
+    # The second owner reports $1,326.75 for 276 hours, below $2,001.
+    ut_ccap: [900, 0]
+
+- name: Job and business records one cent below, at and above the minimum wage.
+  period: 2026-10
+  input:
+    <<: *missing_records
+    people:
+      parent: *job_hours
+      child: *center_child
+      owner:
+        <<: *owner_hours
+        ut_ccap_self_employment_profit: {2026-07: 1_000, 2026-09: 326.75}
+      second_child: *center_child
+    axes:
+      - - name: ut_ccap_employment_pay
+          period: "2026-10"
+          count: 3
+          min: 1254.24
+          max: 1254.26
+        - name: ut_ccap_self_employment_profit
+          index: 2
+          period: "2026-08"
+          count: 3
+          min: 674.24
+          max: 674.26
+  output:
+    # 173 x $7.25 = $1,254.25 and 276 x $7.25 = $2,001.
+    ut_ccap: [0, 0, 857, 900, 857, 900]
+
+- name: A cent short between reviews leaves an enrolled family eligible.
+  period: 2026-10
+  input: &ongoing_work
+    people:
+      parent:
+        <<: *annual_worker
+        weekly_hours_worked_before_lsr: {2026: 15}
+        employment_income: {2026: 7_800}
+        ut_ccap_employment_hours: {2026-10: 65}
+        ut_ccap_employment_pay: {2026-10: 471.24}
+      child: *center_child
+    spm_units:
+      family: &enrolled_family
+        <<: *care_family
+        ut_ccap_enrolled: {2026-10: true}
+        ut_ccap_at_redetermination: {2026-10: false}
+    households: {home: *utah_home}
+  output:
+    ut_ccap: 900
+
+- name: At annual review 65 hours require at least $471.25.
+  period: 2026-10
+  input:
+    <<: *ongoing_work
+    spm_units:
+      family:
+        <<: *enrolled_family
+        ut_ccap_at_redetermination: {2026-10: true}
+    axes:
+      - - name: ut_ccap_employment_pay
+          period: "2026-10"
+          count: 3
+          min: 471.24
+          max: 471.26
+  output:
+    ut_ccap: [0, 900, 900]
+
+- name: A 70-hour month does not raise a usual 14-hour week to 15.
+  period: 2026-10
+  input: &short_schedule
+    people:
+      parent:
+        <<: *annual_worker
+        employment_income: {2026: 7_280}
+        ut_ccap_employment_hours: {2026-10: 70}
+        ut_ccap_employment_pay: {2026-10: 700}
+      child: &part_time_child
+        <<: *center_child
+        childcare_days_per_week: {2026: 3}
+        childcare_hours_per_day: {2026: 5}
+    spm_units:
+      family:
+        <<: *care_family
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 2_400}
+    households: {home: *utah_home}
+    axes:
+      - - name: weekly_hours_worked_before_lsr
+          period: "2026"
+          count: 3
+          min: 14
+          max: 16
+  output:
+    # $700 covers 70 hours. At 15 or 16 weekly hours, min($200, $516) = $200.
+    ut_ccap: [0, 200, 200]
+
+- name: Three 65-hour business months do not raise a usual 14-hour week to 15.
+  period: 2026-10
+  input:
+    <<: *short_schedule
+    people:
+      parent:
+        <<: *owner_hours
+        self_employment_income: {2026: 7_280}
+        ut_ccap_self_employment_hours: {2026-07: 65, 2026-08: 65, 2026-09: 65}
+        ut_ccap_self_employment_profit: {2026-07: 650, 2026-08: 650, 2026-09: 650}
+      child: *part_time_child
+  output:
+    ut_ccap: [0, 200, 200]
+
+- name: Without a usual week the parent needs 15 times 4.3 hours.
+  period: 2026-10
+  input:
+    <<: *short_schedule
+    people:
+      parent:
+        age: {2026: 30}
+        own_children_in_household: {2026: 1}
+        employment_income: {2026: 7_280}
+      child: *part_time_child
+    axes:
+      - - name: ut_ccap_employment_hours
+          period: "2026-10"
+          count: 2
+          min: 64
+          max: 64.5
+        - name: ut_ccap_employment_pay
+          period: "2026-10"
+          count: 2
+          min: 640
+          max: 645
+  output:
+    ut_ccap: [0, 200]
+
+- name: Another owner's complete business records leave blank profits on the annual test.
+  period: 2026-10
+  input:
+    <<: *missing_records
+    people:
+      parent: *owner_hours
+      child: *center_child
+      owner:
+        <<: *owner_hours
+        ut_ccap_self_employment_profit: {2026-07: 3_000, 2026-08: -1_000.01, 2026-09: 1}
+      second_child: *center_child
+  output:
+    # After the loss, $2,000.99 falls a cent short for the second owner.
+    ut_ccap: [900, 0]
+
+- name: A high monthly total alone leaves the usual 14-hour week unchanged
+  period: 2026-10
+  input: &current_job
+    people:
+      parent: &long_month
+        <<: *annual_worker
+        employment_income: {2026: 7_280}
+        weekly_hours_worked_before_lsr: {2026: 14}
+        ut_ccap_employment_hours: {2026-10: 173}
+        ut_ccap_employment_pay: {2026-10: 1_730}
+      child: *center_child
+    spm_units: {family: *care_family}
+    households: {home: *utah_home}
+  output:
+    ut_ccap: 0
+
+- name: A yearly unstated schedule also keeps the usual week
+  period: 2026-10
+  input:
+    <<: *current_job
+    people:
+      parent: {<<: *long_month, ut_ccap_current_weekly_hours: {2026: -1}}
+      child: *center_child
+  output:
+    ut_ccap: 0
+
+- name: A reported change to 40 hours qualifies but zero hours do not
+  period: 2026-10
+  input:
+    <<: *current_job
+    axes:
+      - - {name: ut_ccap_current_weekly_hours, period: "2026-10", count: 2, min: 0, max: 40}
+  output:
+    # $1,730 covers 173 hours. The $1,000 monthly bill is capped at $900.
+    ut_ccap: [0, 900]
+
+- name: A current week must reach 15 hours even with 173 paid hours
+  period: 2026-10
+  input:
+    <<: *current_job
+    axes:
+      - - {name: ut_ccap_current_weekly_hours, period: "2026-10", count: 3, min: 14, max: 16}
+  output:
+    ut_ccap: [0, 900, 900]
+
+- name: March fails the wage test and April through July are protected
+  period: 2026-04
+  input:
+    <<: *current_job
+    people:
+      parent:
+        <<: *annual_worker
+        employment_income: {2026: 7_800}
+        weekly_hours_worked_before_lsr: {2026: 15}
+        ut_ccap_employment_hours: {2026-03: 65, 2026-04: 65, 2026-05: 65, 2026-06: 65, 2026-07: 65}
+        ut_ccap_employment_pay: {2026-03: 471.24, 2026-04: 471.24, 2026-05: 471.24, 2026-06: 471.24, 2026-07: 471.24}
+      child: {<<: *center_child, ut_ccap_provider_type: {2026: LICENSED_CENTER}}
+    spm_units:
+      family:
+        <<: *care_family
+        ut_ccap_enrolled: {2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true}
+  output:
+    # 65 x $7.25 = $471.25. Manual 330-2 protects four months at $900.
+    ut_ccap:
+      2026-03: 0
+      2026-04: 900
+      2026-05: 900
+      2026-06: 900
+      2026-07: 900
+
+- name: October enrollment alone protects only October
+  period: 2026-10
+  input: &quarter
+    <<: *ongoing_work
+    people:
+      parent: &short_quarter
+        <<: *annual_worker
+        employment_income: {2026: 7_800}
+        weekly_hours_worked_before_lsr: {2026: 15}
+        ut_ccap_employment_hours: {2026-10: 65, 2026-11: 65, 2026-12: 65}
+        ut_ccap_employment_pay: {2026-10: 471.24, 2026-11: 471.24, 2026-12: 471.24}
+      child: *center_child
+  output:
+    ut_ccap: {2026-10: 900, 2026-11: 0, 2026-12: 0}
+
+- name: Enrollment in all three months protects three payments
+  period: 2026-10
+  input:
+    <<: *quarter
+    spm_units:
+      family: &continuing
+        <<: *care_family
+        ut_ccap_enrolled: {2026-10: true, 2026-11: true, 2026-12: true}
+  output:
+    ut_ccap: {2026-10: 900, 2026-11: 900, 2026-12: 900}
+
+- name: An October review with no further enrollment protects no payment
+  period: 2026-10
+  input:
+    <<: *quarter
+    spm_units:
+      family: &reviewed {<<: *enrolled_family, ut_ccap_at_redetermination: {2026-10: true}}
+  output:
+    ut_ccap: {2026-10: 0, 2026-11: 0, 2026-12: 0}
+
+- name: October alone, a review, saved false, and continuing enrollment are independent
+  period: 2026-10
+  input:
+    people:
+      parent: *short_quarter
+      child: *center_child
+      b: *short_quarter
+      bc: *center_child
+      c: *short_quarter
+      cc: *center_child
+      d: *short_quarter
+      dc: *center_child
+      e: *short_quarter
+      ec: *center_child
+    spm_units:
+      first: *enrolled_family
+      second: {<<: *reviewed, members: [b, bc]}
+      third: {<<: *care_family, members: [c, cc], ut_ccap_enrolled: {2026: false}}
+      fourth: {<<: *continuing, members: [d, dc]}
+      fifth:
+        <<: *care_family
+        members: [e, ec]
+        ut_ccap_enrolled: {2026: true}
+        ut_ccap_at_redetermination: {2026-10: true}
+    households:
+      first: *utah_home
+      second: {<<: *utah_home, members: [b, bc]}
+      third: {<<: *utah_home, members: [c, cc]}
+      fourth: {<<: *utah_home, members: [d, dc]}
+      fifth: {<<: *utah_home, members: [e, ec]}
+  output:
+    # Yearly enrollment covers each month, but the review is October only.
+    ut_ccap:
+      2026-10: [900, 0, 0, 900, 0]
+      2026-11: [0, 0, 0, 900, 900]
+      2026-12: [0, 0, 0, 900, 900]
+
+- name: A current zero replaces a qualifying job week and 15 replaces a short business week
+  period: 2026-10
+  input:
+    <<: *missing_records
+    people:
+      parent:
+        <<: *job_hours
+        ut_ccap_employment_pay: {2026-10: 1_254.25}
+        ut_ccap_current_weekly_hours: {2026-10: 0}
+      child: *center_child
+      owner:
+        <<: *owner_hours
+        weekly_hours_worked_before_lsr: {2026: 14}
+        ut_ccap_self_employment_profit: {2026-07: 700, 2026-08: 601, 2026-09: 700}
+        ut_ccap_current_weekly_hours: {2026-10: 15}
+      second_child: *center_child
+  output:
+    # Both meet the wage floor exactly. Only the owner now works 15 hours.
+    ut_ccap: [0, 900]
+
+- name: Saved false enrollment alone provides no protection
+  period: 2026-10
+  input:
+    <<: *quarter
+    spm_units:
+      family: {<<: *care_family, ut_ccap_enrolled: {2026: false}}
+  output:
+    ut_ccap: {2026-10: 0, 2026-11: 0, 2026-12: 0}

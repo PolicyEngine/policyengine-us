@@ -2415,3 +2415,69 @@ def test_neutralized_benefits_keep_groups_on_a_branch_and_drop_inputs_in_a_const
         ],
         rtol=1e-6,
     )
+
+
+@pytest.mark.parametrize("route", ["constructor", "named_branch"])
+def test_buy_in_price_survives_expansion_reform(route):
+    """Exercise both current-law lookup APIs with a cold baseline category."""
+    situation = {
+        "people": {
+            "worker": {
+                "age": {2026: 30},
+                "employment_income": {2026: 26_000},
+                "is_disabled": {2026: True},
+            }
+        },
+        "households": {"home": {"members": ["worker"], "state_code": {2026: "CA"}}},
+    }
+    reform = Reform.from_dict(
+        {
+            "gov.hhs.medicaid.eligibility.categories.adult.income_limit.CA": {
+                "2026-01-01.2026-12-31": 2.5
+            }
+        },
+        country_id="us",
+    )
+    if route == "constructor":
+        reformed = Simulation(situation=situation, reform=reform)
+        baseline = reformed.current_law_simulation()
+    else:
+        baseline = Simulation(situation=situation)
+        reformed = baseline.get_branch("expansion", clone_system=True)
+        reformed.apply_reform(reform)
+
+    for sim, category in [(reformed, "ADULT"), (baseline, "WORKING_DISABLED_BUY_IN")]:
+        assert (
+            str(sim.calculate("medicaid_category", 2026, decode_enums=True)[0])
+            == category
+        )
+        assert (
+            str(sim.calculate("medicaid_cost_group", 2026, decode_enums=True)[0])
+            == "DISABLED"
+        )
+        # CA FY 2024 disabled x community share x CMS projection to 2026.
+        price = 42_127.50 * 0.89 * (16_486 / 15_474) * (13_082 / 12_442)
+        assert sim.calculate("medicaid_cost_if_enrolled", 2026)[0] == pytest.approx(
+            price, abs=0.01
+        )
+
+
+def test_buy_in_alignment_keeps_matches_when_a_branch_adds_a_person():
+    from types import SimpleNamespace
+
+    from policyengine_us.variables.gov.hhs.medicaid.costs.medicaid_slcsp_relative_cost_index import (
+        _align_baseline_values,
+    )
+
+    def population(ids):
+        return SimpleNamespace(populations={"person": SimpleNamespace(ids=ids)})
+
+    base = population([10, 20])
+    branch = population([20, 5, 10, 30])
+    eligible = np.array([False, True])
+    np.testing.assert_array_equal(
+        _align_baseline_values(base, branch, eligible, unmatched=False),
+        [True, False, False, False],
+    )
+    # The relative index still needs a complete match.
+    assert _align_baseline_values(base, branch, np.array([1.1, 0.9])) is None

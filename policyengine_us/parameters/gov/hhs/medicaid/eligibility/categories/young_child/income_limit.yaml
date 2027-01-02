@@ -29,6 +29,8 @@ metadata:
       href: https://dssmanuals.mo.gov/family-mo-healthnet-magi/1805-000-00/1805-030-00/1805-030-20/1805-030-20-20/1805-030-20-20-05/
     - title: Missouri DSS benefit program income limits (MO HealthNet for Kids ages 1-18 at 148% FPL)
       href: https://mydss.mo.gov/benefit-program-income-limits
+    - title: Ohio Admin. Code 5160:1-4-01(D)(9), five-point income disregard
+      href: https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-4-01
 AK:
   2018-01-01: 2.08
 AL:
@@ -115,6 +117,8 @@ NY:
   2017-01-01: 1.54
   2018-01-01: 1.54
 OH:
+  # Uninsured children only (plan page S54); income_limit_with_other_coverage
+  # holds the ordinary standard for a child with other health coverage.
   2018-01-01: 2.11
 OK:
   2018-01-01: 2.10

@@ -11,10 +11,13 @@ class pa_property_tax_or_rent_rebate_income_while_apart(Variable):
         "Pennsylvania rebate income earned or received while living apart, "
         "excluding death benefits. Report signed business income separately "
         "with pa_property_tax_or_rent_rebate_business_income_while_apart. "
+        "Report property sale gains and losses only in "
+        "pa_property_tax_or_rent_rebate_property_sales_while_apart. "
         "A negative amount here defaults to a business loss while apart. "
         "The timing inputs adjust the other spouse's claim when they share a "
         "modeled household. On a joint tax return, the tax-unit head is the "
-        "claimant. Defaults to zero."
+        "claimant. Without timing entries, the spouse's full year of income "
+        "counts when the spouses live together."
     )
     reference = (
         "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/"

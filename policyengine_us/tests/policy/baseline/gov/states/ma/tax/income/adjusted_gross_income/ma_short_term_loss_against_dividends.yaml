@@ -1,0 +1,39 @@
+- name: A dependent's dividends do not absorb the filer's short-term loss
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        short_term_capital_gains: -3_000
+        dividend_income: 1_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        dividend_income: 3_000
+    household:
+      state_code: MA
+  output:
+    # The filer can offset only their $1,000 of dividends.
+    ma_short_term_loss_against_dividends: 1_000
+
+- name: A dependent's short-term loss does not offset the filer's dividends
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        short_term_capital_gains: -1_000
+        dividend_income: 3_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        short_term_capital_gains: -3_000
+    household:
+      state_code: MA
+  output:
+    # The filer has only $1,000 of short-term losses.
+    ma_short_term_loss_against_dividends: 1_000

@@ -1,4 +1,25 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.aca.ptc.selected_marketplace_plan_category import (
+    MarketplacePlanCategory,
+)
+from policyengine_us.variables.gov.states.wa.wahbe.cascade_care_savings.wa_cascade_care_savings_credit_barred_by_status import (
+    reported_nonbuyer,
+)
+
+
+def ruled_out_by_plan(person, period, parameters):
+    """Whether a bronze plan bars a member with, and one without, federal subsidies."""
+    p = parameters(period).gov.states.wa.wahbe.cascade_care_savings
+    bronze = (
+        person.tax_unit("selected_marketplace_plan_category", period)
+        == MarketplacePlanCategory.BRONZE
+    )
+    # An American Indian or Alaska Native can choose any exchange plan.
+    tribal = person("is_american_indian_or_alaska_native_for_chip", period) | person(
+        "is_american_indian_or_alaska_native_for_medicaid_ce", period
+    )
+    barred = bronze & ~tribal
+    return barred, barred & ~p.bronze_plan_qualifies
 
 
 class wa_cascade_care_savings_member_eligible(Variable):
@@ -21,16 +42,20 @@ class wa_cascade_care_savings_member_eligible(Variable):
         "credit; the model identifies those outside the federal tax family "
         "(someone another taxpayer can claim, or a dependent of a return with "
         "such a filer), since Policy Section 4(2) does not exclude them. "
-        "Group 3 members are undocumented residents who lack minimum essential "
+        "Group 3 members are undocumented residents and asylum applicants "
+        "without lawful presence who lack minimum essential "
         "coverage through a state medical assistance program: they are excluded "
         "if eligible for Washington Apple Health Expansion (undocumented adults) "
         "or Apple Health for Kids (children under 19), per Policy Section "
         "4(1)(f), which also avoids double counting with the Medicaid-cost "
         "proxy in healthcare_benefit_value. Group 3 further requires the member "
         "not be premium-tax-credit-eligible, making Groups 1 and 3 mutually "
-        "exclusive. Other Group 2 members (lawfully present but premium-tax-"
-        "credit-ineligible for other reasons) are not separately identifiable "
-        "and are documented away."
+        "exclusive. From 2027 Group 2 also includes visa holders and qualifying "
+        "asylum applicants, including those with work permits, barred from "
+        "the federal credit by status. Refugees, asylees and others losing "
+        "the credit still receive $0 through this route (issue 9553). "
+        "Bronze excludes members except eligible American Indians and Alaska "
+        "Natives and, from 2027, members without federal subsidies."
     )
 
     def formula(person, period, parameters):
@@ -38,7 +63,7 @@ class wa_cascade_care_savings_member_eligible(Variable):
         immigration_status = person("immigration_status", period)
         undocumented = (
             immigration_status == immigration_status.possible_values.UNDOCUMENTED
-        )
+        ) | person("is_asylum_applicant_without_lawful_presence", period)
         # Group 3 excludes members with minimum essential coverage through a
         # state medical assistance program (Policy Section 4(1)(f)): Apple
         # Health Expansion covers undocumented adults and Apple Health for Kids
@@ -47,15 +72,27 @@ class wa_cascade_care_savings_member_eligible(Variable):
         # ~group_1 makes Groups 1 and 3 structurally mutually exclusive.
         apple_health_expansion = person("wa_apple_health_expansion_eligible", period)
         apple_health_kids = person("wa_apple_health_kids_eligible", period)
-        group_3 = undocumented & ~apple_health_expansion & ~apple_health_kids & ~group_1
+        group_3 = (
+            undocumented
+            & ~apple_health_expansion
+            & ~apple_health_kids
+            & ~group_1
+            & ~reported_nonbuyer(person, period, parameters)
+        )
         # Group 2: QHP-eligible enrollees outside the federal tax family. The
         # PMPM methodology defines Group 2 as QHP-eligible residents "not
         # eligible for APTC Federal subsidies but eligible for CCS", and
         # Policy Section 4(2) does not list being claimable among its
         # exclusions. Enrollment includes covered children who add no marginal
-        # premium, and excludes undocumented people, so Groups 2 and 3 do not
-        # overlap. Count enrollees before the cap (Policy Section 5(1)(c)-(d)).
-        group_2 = person("is_aca_marketplace_enrollee", period) & ~person(
+        # premium, and excludes those barred by immigration status, so Groups
+        # 2 and 3 do not overlap. Count enrollees before the cap under
+        # Policy Section 5(1)(c)-(d).
+        outside_tax_family = person("is_aca_marketplace_enrollee", period) & ~person(
             "is_aca_tax_family_member", period
         )
-        return group_1 | group_2 | group_3
+        barred_by_status = person(
+            "wa_cascade_care_savings_credit_barred_by_status", period
+        )
+        group_2 = outside_tax_family | (barred_by_status & ~group_1)
+        with_federal, without_federal = ruled_out_by_plan(person, period, parameters)
+        return (group_1 & ~with_federal) | ((group_2 | group_3) & ~without_federal)

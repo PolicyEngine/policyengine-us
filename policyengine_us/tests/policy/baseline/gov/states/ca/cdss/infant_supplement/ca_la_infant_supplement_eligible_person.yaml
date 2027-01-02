@@ -85,3 +85,13 @@
     ca_la_infant_supplement_eligible_person:
       2021-06: [false, false]  # One reported child minus one unborn child leaves zero.
       2021-07: [true, false]  # One reported child minus zero unborn children leaves one.
+
+- name: A directly entered dependent qualifies before the Kin-GAP age limit is available
+  period: 2006-01
+  input:
+    state_code: {2006: CA}
+    age: {2006: 17}
+    own_children_in_household: {2006: 1}
+    ca_foster_care_minor_dependent: true
+  output:
+    ca_la_infant_supplement_eligible_person: true

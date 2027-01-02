@@ -12,14 +12,16 @@ class me_ui_weekly_benefit_amount(Variable):
     on that day and keeps it after January 1. These claims take the maximum of
     January 1 of the period:
     - A claim whose start day is blank, zero or after the end of the period.
-    - A claim that can have been filed before or after a new maximum. The inputs
-      don't show the filing day, which can be up to 34 days after the start.
+    - A claim that can have been filed before or after a new maximum, unless
+      unemployment_insurance_filing_day gives the actual date within 34 days
+      of the start. An entered filing date determines the applicable maximum.
     - A claim that meets January 1's base-period minimums but misses those of
       some, though not all, possible filing days.
     The other filer's claim still takes the maximum of its own day. In the last
     two cases only the children's allowance of a couple stays as on January 1:
     every dependent below the age limits counts, and me_ui passes no allowance to
-    the spouse.
+    the spouse, unless the inputs show that a claim from last year runs out of
+    money this year. me_ui says which children count then.
     If every filing day rules out an otherwise qualifying claim, its displayed
     rate stays at January 1's amount without affecting the other filer.
     """
@@ -90,6 +92,7 @@ def claim_rate(person, period, parameters):
         # claim if it is "filed within 4 weeks from the week covered by such
         # claim" (Rules 12-172, ch. 3, § 2(D)): 34 days after the start.
         last_filing_day=34,
+        filing_days=person("unemployment_insurance_filing_day", period),
         maximum="gov.states.me.dol.unemployment_insurance.wba.max_amount",
     )
     dated = (days != 0) & (days <= period.size_in_days)

@@ -270,3 +270,82 @@
     mt_tanf_dependent_care_deduction: 200
     # ($800 - $200) * 0.75 - $200 = $250.
     mt_tanf_countable_income: 250
+
+- name: Only the older child has a bill and the younger enters foster care in December
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income_before_lsr: 9_600, weekly_hours_worked: 15, ssi: 0}
+      older: {age: 8, pre_subsidy_childcare_expenses: 3_600}
+      younger: {age: 4, is_in_foster_care: {2022-12: true}}
+    tax_units:
+      family: {members: [parent, older, younger]}
+    spm_units:
+      unit: {members: [parent, older, younger], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, older, younger], state_code: MT}
+  output:
+    # ($800 - $200) * 75% - $200 = $250. 11 * $259.575 + $154.525.
+    mt_tanf: 3_009.85
+
+- name: Two separate November bills each use their own allowance
+  period: 2022-11
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2022: 30}, employment_income_before_lsr: {2022: 9_600}, weekly_hours_worked: {2022: 15}, ssi: 0}
+      older: {age: {2022: 8}, pre_subsidy_childcare_expenses: {2022: 1_800}}
+      younger: {age: {2022: 4}, pre_subsidy_childcare_expenses: {2022: 1_800}}
+    tax_units:
+      family: {members: [parent, older, younger]}
+    spm_units:
+      unit: {members: [parent, older, younger], child_care_subsidies: {2022: 0}}
+    households:
+      home: {members: [parent, older, younger], state_code: {2022: MT}}
+  output:
+    # $509.575 - ($450 - 2 * $150).
+    mt_tanf_dependent_care_deduction: 300
+    mt_tanf: 359.575
+
+- name: Individual limits beside a pooled bill and two charges for one child
+  period: 2022-11
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: {2022: 30}}
+      x: {age: {2022: 8}, pre_subsidy_childcare_expenses: {2022: 2_399.88}}
+      x2: {age: {2022: 4}}
+      b: {age: {2022: 30}}
+      y: {age: {2022: 8}, pre_subsidy_childcare_expenses: {2022: 2_400}}
+      y2: {age: {2022: 4}}
+      c: {age: {2022: 30}, care_expenses: {2022: 0}}
+      z: {age: {2022: 8}, pre_subsidy_childcare_expenses: {2022: 2_400.12}}
+      z2: {age: {2022: 4}, pre_subsidy_childcare_expenses: {2022: 0}, is_in_foster_care: false}
+      d: {age: {2022: 30}}
+      u: {age: {2022: 8}}
+      u2: {age: {2022: 4}}
+      e: {age: {2022: 30}}
+      v: {age: {2022: 8}, pre_subsidy_childcare_expenses: {2022: 1_800}, care_expenses: {2022: 1_200}}
+      v2: {age: {2022: 4}}
+    tax_units:
+      a: {members: [a, x, x2]}
+      b: {members: [b, y, y2]}
+      c: {members: [c, z, z2]}
+      d: {members: [d, u, u2]}
+      e: {members: [e, v, v2]}
+    spm_units:
+      a: {members: [a, x, x2], child_care_subsidies: {2022: 0}, childcare_expenses: {2022: 2_399.88}}
+      b: {members: [b, y, y2], child_care_subsidies: {2022: 0}, childcare_expenses: {2022: 2_400}}
+      c: {members: [c, z, z2], child_care_subsidies: {2022: 0}, childcare_expenses: {2022: 2_400.12}, spm_unit_pre_subsidy_childcare_expenses: {2022: 0}}
+      d: {members: [d, u, u2], child_care_subsidies: {2022: 0}, childcare_expenses: {2022: 3_600}, spm_unit_pre_subsidy_childcare_expenses: {2022: 3_600}}
+      e: {members: [e, v, v2], child_care_subsidies: {2022: 0}, childcare_expenses: {2022: 1_800}}
+    households:
+      a: {members: [a, x, x2], state_code: {2022: MT}}
+      b: {members: [b, y, y2], state_code: {2022: MT}}
+      c: {members: [c, z, z2], state_code: {2022: MT}}
+      d: {members: [d, u, u2], state_code: {2022: MT}}
+      e: {members: [e, v, v2], state_code: {2022: MT}}
+  output:
+    # ARM 37.78.406(2)(c) caps $200.01 and $150 + $100 for one child.
+    mt_tanf_dependent_care_deduction: [199.99, 200, 200, 300, 200]

@@ -7,6 +7,11 @@ from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_inco
 )
 
 
+# The payment, and the part of it that federal law taxes. Gross income counts the
+# second; a reform can count the first instead.
+ENERGY_RELIEF_SOURCES = ("taxable_ak_energy_relief", "ak_energy_relief")
+
+
 def magi_dependents(person, period):
     """Apply the filing test only where the entire unit's tax roles agree.
 
@@ -21,6 +26,29 @@ def magi_dependents(person, period):
     return dependent & ~person.tax_unit.any(mismatch)
 
 
+def one_time_energy_relief(person, period, parameters):
+    """Alaska's energy relief in gross income, which Medicaid income leaves out.
+
+    42 CFR 435.603(e)(1): "An amount received as a lump sum is counted as
+    income only in the month received." Alaska pays the relief once, in
+    October, so it doesn't count in the other eleven months. The model has no
+    assessment month, and counting the relief all year would deny people who
+    qualify in those months. The regular dividend recurs every year and stays
+    averaged over twelve months.
+
+    A federal reform can tax the relief under either name, or not at all. That
+    doesn't change what the payment is, so Medicaid leaves out what the list of
+    gross income sources counts, and nothing when the list counts neither.
+    """
+    sources = parameters(period).gov.irs.gross_income.sources
+    relief = np.zeros(person.count)
+    for source in ENERGY_RELIEF_SOURCES:
+        if source in sources:
+            # As in gross income, count positive amounts only.
+            relief = relief + max_(0, person(source, period))
+    return relief
+
+
 class medicaid_irs_gross_income(Variable):
     value_type = float
     entity = Person
@@ -30,7 +58,9 @@ class medicaid_irs_gross_income(Variable):
         "Where tax roles agree, dependents "
         "exclude qualified Medicaid waiver payments, include "
         "taxable care benefits, count gains before losses and include the "
-        "Social Security taxable on their own return."
+        "Social Security taxable on their own return. Alaska's energy relief "
+        "counts here, because this test asks who must file a federal return; "
+        "medicaid_adjusted_gross_income_person leaves it out."
     )
     unit = USD
     definition_period = YEAR

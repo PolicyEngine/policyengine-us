@@ -25,7 +25,7 @@ class ne_child_care_subsidy(Variable):
         person = spm_unit.members
         charge = person("ne_child_care_subsidy_covered_charge", period)
         family_fee = spm_unit("ne_child_care_subsidy_family_fee", period)
-        if not p.provider_rate_model_in_effect:
+        if not p.in_home_hourly_rate_in_effect:
             childcare_expenses = spm_unit.sum(charge)
             return max_(childcare_expenses - family_fee, 0)
         state_maximum = person("ne_child_care_subsidy_maximum_provider_rate", period)
@@ -38,7 +38,10 @@ class ne_child_care_subsidy(Variable):
 
         provider = person("ne_child_care_subsidy_provider_type", period)
         in_home = provider == NEChildCareSubsidyProviderType.LICENSE_EXEMPT_IN_HOME
-        out_of_home = spm_unit.sum(cap(charge, state_maximum) * ~in_home)
+        out_of_home_charge = charge
+        if p.provider_rate_model_in_effect:
+            out_of_home_charge = cap(charge, state_maximum)
+        out_of_home = spm_unit.sum(out_of_home_charge * ~in_home)
         # One in-home provider serves the family (392 NAC 4-003(C)), so the
         # charges for all the children share one maximum.
         # Even a child with free care shares the provider maximum.

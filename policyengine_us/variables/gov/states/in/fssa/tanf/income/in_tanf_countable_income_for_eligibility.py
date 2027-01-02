@@ -15,5 +15,5 @@ class in_tanf_countable_income_for_eligibility(Variable):
 
     adds = [
         "in_tanf_countable_earned_income_for_eligibility",
-        "tanf_gross_unearned_income",
+        "in_tanf_unearned_income",
     ]

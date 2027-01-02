@@ -23,9 +23,72 @@ from policyengine_us.variables.gov.states.mt.dhs.tanf.income.mt_tanf_countable_i
     case_countable_income,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
+    household_member_indices,
     linked_child_count,
 )
+
+
+def _resident_parents(person, year, child):
+    """Resolve a remaining own-child count only to its sole possible child."""
+    first, second = co_resident_parent_indices(person, year)
+    unit = person.spm_unit.reference_entity.members_entity_id
+    adult = person("is_adult", year)
+    own = person("own_children_in_household", year)
+    if own.any():
+        remaining = adult & (own - linked_child_count(person, year) == 1)
+        age = person("age", year)
+        space1 = person("parent_1_id", year) == 0
+        space2 = person("parent_2_id", year) == 0
+        # A grown child or a child in another SPM unit can explain the count.
+        possible = np.zeros(person.count, dtype=int)
+        target = np.full(person.count, -1, dtype=int)
+        row = np.arange(person.count)
+        for member in household_member_indices(person):
+            fits = (
+                remaining
+                & (member >= 0)
+                & (age - age[member] >= PARENT_AGE_GAP)
+                & (space1 | space2)[member]
+                & (first[member] != row)
+                & (second[member] != row)
+            )
+            possible += fits
+            target[fits] = member[fits]
+        match = (possible == 1) & child[target] & (unit[target] == unit)
+        counts = np.bincount(target[match], minlength=person.count)
+        # Leave conflicting claims unresolved instead of choosing by row order.
+        match &= counts[target] <= (space1.astype(int) + space2)[target]
+        if match.any():
+            lower = np.full(person.count, person.count, dtype=int)
+            np.minimum.at(lower, target[match], row[match])
+            upper = np.full(person.count, -1, dtype=int)
+            np.maximum.at(upper, target[match], row[match])
+            first = where(space1 & (upper >= 0), lower, first)
+            second = where(space2 & (~space1 | (counts == 2)), upper, second)
+    return first, second
+
+
+def _parent_pair(person, year, child):
+    """Manual 201-1 includes both resident parents regardless of tax roles."""
+    first, second = _resident_parents(person, year, child)
+    adult = person("is_adult", year)
+    unit = person.spm_unit.reference_entity.members_entity_id
+    paired = (
+        child
+        & (first >= 0)
+        & (second >= 0)
+        & (first != second)
+        & adult[first]
+        & adult[second]
+        & (unit[first] == unit)
+        & (unit[second] == unit)
+    )
+    parents = person.filled_array(False)
+    parents[first[paired]] = True
+    parents[second[paired]] = True
+    return parents, paired
 
 
 def is_tanf_parent(person, period):
@@ -34,11 +97,45 @@ def is_tanf_parent(person, period):
     # filing separately can have one. Use the same roles for work and payment.
     filer = person("is_tax_unit_head_or_spouse", year)
     minor_parent = person("is_child", year) & person("is_parent", year)
-    return (filer | minor_parent) & ~person("mt_tanf_eligible_child", period)
+    child = person("mt_tanf_eligible_child", period)
+    if period.start >= instant("2021-07-01"):
+        parents, paired = _parent_pair(person, year, child)
+        # A filer claiming the parents isn't a third parent for work or payment.
+        settled = person.spm_unit.any(paired) & ~person.spm_unit.any(child & ~paired)
+        claimant = person.tax_unit.any(parents & ~filer)
+        spouse = person.marital_unit.any(parents) | person.tax_unit.any(parents & filer)
+        filer = filer & ~(settled & claimant & ~spouse)
+        return (filer | minor_parent | parents) & ~child
+    # Earlier cases include a dependent only
+    # when the same child names the claiming filer as the other parent.
+    adult = person("is_adult", year)
+    dependent = person("is_tax_unit_dependent", year)
+    unit = person.spm_unit.reference_entity.members_entity_id
+    tax = person.tax_unit.reference_entity.members_entity_id
+    first, second = co_resident_parent_indices(person, year)
+    together = (
+        child
+        & (first >= 0)
+        & (second >= 0)
+        & adult[first]
+        & adult[second]
+        & (unit[first] == unit)
+        & (unit[second] == unit)
+        & (tax[first] == tax[second])
+    )
+    claimed = person.filled_array(False)
+    for parent, other in ((first, second), (second, first)):
+        claimed[parent[together & filer[other]]] = True
+    return (filer | minor_parent | (claimed & dependent)) & ~child
 
 
 def _on_ssi(person, period):
     return (person("ssi", period) > 0) | person("receives_ssi", period)
+
+
+def income_excluded(person, period):
+    """ARM 37.78.208(5) excludes these people's own income."""
+    return _on_ssi(person, period) | person("is_in_foster_care", period)
 
 
 def _child_with_unnamed_parent(person, period):
@@ -64,7 +161,14 @@ def shown_parent(person, period):
     )
     parent = ~child & (named | own_minor)
     filer = is_tanf_parent(person, period)
-    spouse = person.tax_unit.any(filer & parent) | person.marital_unit.any(parent)
+    joint = person("is_tax_unit_head_or_spouse", year)
+    if period.start >= instant("2021-07-01"):
+        parents, _ = _parent_pair(person, year, child)
+        parent = parent | parents
+        spouse = joint & person.tax_unit.any(joint & parent)
+    else:
+        spouse = person.tax_unit.any(filer & parent)
+    spouse = spouse | person.marital_unit.any(parent)
     return parent | (filer & spouse)
 
 
@@ -125,8 +229,8 @@ def case_support_paid(spm_unit, period, support, income):
     first, second = co_resident_parent_indices(person, year)
     nonfiler = person("is_adult", year) & ~filer
     parent_home = ((first >= 0) & nonfiler[first]) | ((second >= 0) & nonfiler[second])
-    # Keep the current treatment where the model counts an SSI parent's
-    # other income, or the filer could have a child of their own.
+    # Keep the existing deduction where the parent receives SSI or
+    # the filer could have a child of their own.
     parent = linked_child_count(person, year, child) > 0
     uncertain = child & ~parent_home
     claims = filer & person.tax_unit.any(child) & ~person.tax_unit.any(uncertain)
@@ -159,18 +263,50 @@ def _deemed_income(person, period, tanf, gross_income):
     one = np.ones(len(gross_income), dtype=int)
     net_standard = tanf.income_standards.cash_standards_table.net[one]
     expense = tanf.income.deductions.deemed_income_expense.amount
-    left = gross_income - expense - net_standard - _support_paid(person, period)
-    return where(_on_ssi(person, period), 0, max_(left, 0))
+    # Manual 603-1 names payments of alimony beside child support.
+    alimony = max_(person("alimony_expense", period.this_year), 0) / MONTHS_IN_YEAR
+    paid_out = _support_paid(person, period) + alimony
+    left = gross_income - expense - net_standard - paid_out
+    return where(income_excluded(person, period), 0, max_(left, 0))
 
 
 def case_unearned_income(person, period, sources, couple=None):
     """ARM 37.78.208(1) and manual 501-1 count support once for the children."""
-    income = add(person, period, sources.unearned)
-    if period.start < instant("2023-07-01"):
-        return income
+    # Manual 501-1 counts retired pay and survivor benefits once. Restore
+    # annual cents before combining the parts or dividing by twelve.
+    year = period.this_year
+    parts = [
+        name for name in sources.unearned if name.startswith("military_retirement_")
+    ]
+    income = add(
+        person, period, [name for name in sources.unearned if name not in parts]
+    )
+
+    def annual_cents(name):
+        return np.rint(person(name, year).astype(np.float64) * 100)
+
+    military = np.zeros(person.count, dtype=np.float64)
+    for part in parts:
+        military += annual_cents(part)
+    total = "military_retirement_income"
+    if has_input_for_period(person.simulation, total, year):
+        military += max_(annual_cents(total) - military, 0)
+    income = income + military / (100 * MONTHS_IN_YEAR)
+    excluded = income_excluded(person, period)
     received = person("child_support_received", period)
+    # The age limits of an eligible child start in July 2009.
     if not received.any():
-        return income
+        return where(excluded, 0, income)
+    if period.start < instant("2009-07-01"):
+        # Income only. Keep a child's support on the SSI parent who received it.
+        child = person("is_child", year) & ~excluded
+        unit = person.spm_unit.reference_entity.members_entity_id
+        parent = person.filled_array(False)
+        for index in _resident_parents(person, year, child):
+            linked = child & (index >= 0) & (unit[index] == unit)
+            parent[index[linked]] = True
+        collector = parent & _on_ssi(person, period) & person("is_adult", year)
+        return where(excluded, where(collector, received, 0), income)
     if couple is None:
         couple = _relative_couple(person, period)
     # Remove it before deeming or excluding either spouse. Share it among
@@ -178,7 +314,48 @@ def case_unearned_income(person, period, sources, couple=None):
     child = person("mt_tanf_eligible_child", period) & person.tax_unit.any(couple)
     support = couple * received
     share = person.spm_unit.sum(support) / max_(person.spm_unit.sum(child), 1)
-    return income - support + child * share
+    income = income - support + child * share
+
+    # A parent can collect support for a child even when SSI keeps
+    # the parent out. Leave receipts recorded on the child in place.
+    eligible = person("mt_tanf_eligible_child", period)
+    collector = excluded & ~couple & ~eligible & (received != 0)
+    if collector.any():
+        # A grown daughter on SSI outside the case may receive her own
+        # support. Without a link, the fallback can still count her $1,800
+        # against a mother and two younger children ($8,700 to $6,900).
+        placed, _ = _placed_elsewhere(person, period)
+        cares = (person("own_children_in_household", year) > 0) | (
+            linked_child_count(person, year, eligible) > 0
+        )
+        collector = collector & (cares | ~placed)
+    if collector.any():
+        # Use the same family links as the separate-grant calculation.
+        # Restrict them to this assistance household even on a shared return.
+        unit = person.spm_unit.reference_entity.members_entity_id
+        _, family = np.unique(
+            np.stack((unit, _families(person, period)), axis=1),
+            axis=0,
+            return_inverse=True,
+        )
+        # Support entered on an SSI parent counts in full for the children
+        # in the grant. A grandparent may claim the only child, leaving no
+        # link to the collector. In that case use the children in this unit.
+        on_ssi = _on_ssi(person, period)
+        included = eligible & ~excluded
+        children = np.bincount(family, weights=included)
+        support = collector * on_ssi * received
+        receipts = np.bincount(family, weights=support)
+        income = income + included * (receipts / max_(children, 1))[family]
+        # A family with only excluded children still has a known recipient.
+        children = np.bincount(family, weights=eligible)
+        unlinked = person.spm_unit.sum(where(children[family] == 0, support, 0))
+        income = income + included * unlinked / max_(person.spm_unit.sum(included), 1)
+
+        receipts = np.bincount(family, weights=collector * ~on_ssi * received)
+        income = income + eligible * (receipts / max_(children, 1))[family]
+    # Receipts entered directly on an excluded child stay excluded.
+    return where(excluded, 0, income)
 
 
 def _amounts(person, period, parameters, outside, deemed):
@@ -188,10 +365,10 @@ def _amounts(person, period, parameters, outside, deemed):
     support paid. An outside adult only brings the income deemed from them.
     """
     income = parameters(period).gov.states.mt.dhs.tanf.income
-    no_earnings = outside
-    if period.start >= instant("2023-01-01"):
-        # The year in which mt_tanf_gross_earned_income_person starts this rule.
-        no_earnings = outside | attends_school(person, period)
+    no_earnings = outside | income_excluded(person, period)
+    if period.start >= instant("2009-07-01"):
+        # The month in which mt_tanf_gross_earned_income_person starts this rule.
+        no_earnings = no_earnings | attends_school(person, period)
     earned = where(no_earnings, 0, add(person, period, income.sources.earned))
     unearned = where(
         outside, deemed, case_unearned_income(person, period, income.sources)
@@ -213,28 +390,45 @@ def dependent_care(spm_unit, period, parameters, outside):
     if excluded.any():
         placed, _ = _placed_elsewhere(person, period)
         excluded = excluded & placed
-    adult_cost = spm_unit.sum(~excluded * person("care_expenses", period))
+    foster = child & person("is_in_foster_care", period)
     # A bill on the payer cannot be for an included adult if all are outside.
     all_out = spm_unit.any(excluded) & ~spm_unit.any(adult & ~excluded)
-    adult_cost = where(all_out, 0, adult_cost)
+    recipient = where(spm_unit.project(all_out), child & ~foster, ~excluded)
+    care = person("care_expenses", period)
+    adult_cost = spm_unit.sum(recipient * care)
     child_cost = spm_unit("childcare_expenses", period)
+    p = parameters(period).gov.states.mt.dhs.tanf.income.deductions.dependent_care
+    pooled = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year) > 0
+    bills = person("pre_subsidy_childcare_expenses", year)
+    total = spm_unit.sum(bills)
+    itemized = ~pooled & (total > 0)
+    # Manual 602-1. A payer's bill or an unallocated subsidy leaves the
+    # split unknown. Compare annual amounts within each assistance unit.
+    if period.start >= instant("2018-01-01"):
+        paid = spm_unit("childcare_expenses", year)
+        known = itemized & (
+            np.rint(total * 100) == np.rint(paid.astype(np.float64) * 100)
+        )
+        known &= ~spm_unit.any((~child & (bills > 0)) | (~child & ~adult & (care > 0)))
+        individual = spm_unit.sum(
+            (child & ~foster) * min_(bills / MONTHS_IN_YEAR + care, p.amount)
+        )
+        adults = adult & ~child & ~excluded
+        individual += min_(spm_unit.sum(adults * care), p.amount * spm_unit.sum(adults))
     # Candidate: us-mt:tanf-care-costs-of-a-child-outside-the-case
     # A household total can be split evenly by the model. Only individual
     # bills identify a foster child's share of what the family actually paid.
-    foster = child & person("is_in_foster_care", period)
     if foster.any() and not has_input_for_period(
         spm_unit.simulation, "childcare_expenses", year
     ):
-        pooled = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year) > 0
-        bills = person("pre_subsidy_childcare_expenses", year)
-        total = spm_unit.sum(bills)
-        itemized = ~pooled & (total > 0)
         share = spm_unit.sum(foster * bills) / where(total > 0, total, 1)
         child_cost = where(itemized, child_cost * (1 - share), child_cost)
         child = child & ~(foster & spm_unit.project(itemized))
-    p = parameters(period).gov.states.mt.dhs.tanf.income.deductions.dependent_care
     cap = p.amount * spm_unit.sum(child | (adult & ~excluded))
-    return min_(child_cost + adult_cost, cap)
+    deduction = min_(child_cost + adult_cost, cap)
+    if period.start < instant("2018-01-01"):
+        return deduction
+    return where(known, individual, deduction)
 
 
 def _case_grant(person, period, parameters, outside, deemed):
@@ -342,7 +536,46 @@ def _relatives(person, period, parameters, placed):
     return relative, outside, where(with_relative, deemed, 0)
 
 
-def outside_case(person, period, parameters):
+def _beside_expecting_woman(person, period, parameters):
+    """The other adult in a home of two with a woman in her last months.
+
+    Manual 201-1: without an eligible child the case is the pregnant woman
+    alone. Her husband's income is deemed. Without an entered month of
+    pregnancy the home keeps the test of paid hours.
+    """
+    # The table of standards for one person starts here.
+    if period.start < instant("2023-07-01"):
+        return person.filled_array(False)
+    filer = is_tanf_parent(person, period) & person(
+        "mt_tanf_payment_eligible_requirements", period
+    )
+    first_month = parameters(period).gov.states.mt.dhs.tanf.pregnancy_month
+    due = (
+        filer
+        & person("is_pregnant", period.this_year)
+        & (person("current_pregnancy_month", period) >= first_month)
+    )
+    other = filer & ~person("mt_tanf_demographic_eligible_person", period)
+    home = person.spm_unit
+    pair = (home.nb_persons() == 2) & (home.sum(due) == 1) & (home.sum(other) == 1)
+    return pair & other
+
+
+def _parent_or_child_of(person, period, people):
+    """Whom the parent ids make a parent or a child of one of these people.
+
+    Only links within an SPM unit count, because each unit has its own case.
+    """
+    unit = person.spm_unit.reference_entity.members_entity_id
+    related = np.zeros(person.count, dtype=bool)
+    for parent in co_resident_parent_indices(person, period.this_year):
+        here = (parent >= 0) & (unit[parent] == unit)
+        related |= here & people[parent]
+        related[parent[here & people]] = True
+    return related
+
+
+def _outside_the_childrens_case(person, period, parameters):
     """Adults who aren't in the children's case, and the income deemed from them."""
     placed, relative = _placed_elsewhere(person, period)
     couple, outside, deemed = _relatives(person, period, parameters, placed)
@@ -355,6 +588,21 @@ def outside_case(person, period, parameters):
         person, period, parameters, outside, deemed, relative
     )
     return outside & ~keeps_everybody, where(keeps_everybody, 0, deemed)
+
+
+def outside_case(person, period, parameters):
+    """Adults who aren't in the case, and the income deemed from them."""
+    outside, deemed = _outside_the_childrens_case(person, period, parameters)
+    beside = _beside_expecting_woman(person, period, parameters)
+    if not beside.any():
+        return outside, deemed
+    nobody = person.filled_array(False)
+    earned, _, unearned, _ = _amounts(person, period, parameters, nobody, 0)
+    tanf = parameters(period).gov.states.mt.dhs.tanf
+    income = _deemed_income(person, period, tanf, earned + unearned)
+    woman = ~beside & person.spm_unit.any(beside)
+    income = where(_parent_or_child_of(person, period, woman), 0, income)
+    return outside | beside, where(beside, income, deemed)
 
 
 def _paid_with_everybody(person, period, parameters):
@@ -382,12 +630,10 @@ def _is_open(person, period, parameters, outside, deemed, relative):
     unknown = ~child & ~shown & ~outside
     pregnant = unknown & person("mt_tanf_demographic_eligible_person", period)
     unplaced = pregnant | (unknown & any_shown & (filer | has_income))
-    # ARM 37.78.208(5) leaves out the income of people on SSI and of foster
-    # children. The model counts it. It also counts an ineligible child's income
-    # in a pregnant woman's own case, which ARM 37.78.208 doesn't name.
-    left_out = _on_ssi(person, period) | person("is_in_foster_care", period)
+    # The model counts an ineligible child's income in a pregnant
+    # woman's own case, which ARM 37.78.208 doesn't name.
     helped_child = child & person("mt_tanf_demographic_eligible_person", period)
-    left_out = left_out | (child & ~home.any(helped_child))
+    left_out = child & ~home.any(helped_child)
     unsettled = home.any(unplaced | (left_out & has_income))
 
     # Candidate: us-mt:tanf-relative-with-option-to-join
@@ -523,7 +769,10 @@ def _placed_elsewhere(person, period):
     filer = is_tanf_parent(person, period)
     first, second = co_resident_parent_indices(person, year)
     linked = linked_child_count(person, year)
-    both_named = ~person.spm_unit.any(_child_with_unnamed_parent(person, period))
+    _, paired = _parent_pair(person, year, child)
+    both_named = ~person.spm_unit.any(
+        _child_with_unnamed_parent(person, period) & ~paired
+    )
     shown = shown_parent(person, period)
 
     # A parent id can stay empty, which means unknown. So an adult's own parent
@@ -532,7 +781,9 @@ def _placed_elsewhere(person, period):
     through_parent = _through_parent(person, year, shown, first, second)
     # A filer who claims a child stands in for a parent, unless the child's
     # ids name another filer in the home.
-    claims_child = filer & person.tax_unit.any(child & ~_names_filer(person, period))
+    claims_child = filer & person.tax_unit.any(
+        child & ~paired & ~_names_filer(person, period)
+    )
     # Who is married to an adult in the case isn't outside, on whatever return.
     married_in = person.marital_unit.any(~child & (shown | claims_child))
     may_be_outside = (
@@ -550,7 +801,8 @@ def _placed_elsewhere(person, period):
     # child's grandmother isn't the child's father. A joint return or the marital
     # unit shows the spouse.
     relative = may_be_outside & through_parent
-    joint_filer = filer & person.tax_unit.any(filer & relative)
+    joint = person("is_tax_unit_head_or_spouse", year)
+    joint_filer = joint & person.tax_unit.any(joint & relative)
     spouse = joint_filer | person.marital_unit.any(relative)
     relative = may_be_outside & (through_parent | spouse)
     return relative | (may_be_outside & both_named), relative
@@ -586,7 +838,8 @@ def least_grant(spm_unit, period, parameters, outside, deemed):
     )
 
     # Without an eligible child, only a woman in the last months of pregnancy is
-    # in the case. The model counts her husband too, and another adult's income.
+    # in the case. In larger homes the model still counts her husband too
+    # and includes another adult's income.
     tanf = parameters(period).gov.states.mt.dhs.tanf
     due = person("is_pregnant", year) & (
         person("current_pregnancy_month", period) >= tanf.pregnancy_month
@@ -637,8 +890,12 @@ def least_grant(spm_unit, period, parameters, outside, deemed):
         # test if only children in paid foster care qualify the family.
         if period.start < instant("2015-01-01"):
             foster = person("is_in_foster_care", period)
-            doubt = doubt | (has_child & ~spm_unit.any(helped_child & ~foster))
-        relatives = relatives & spm_unit.any(child & (~paid | (gross > 0)))
+            only_foster = has_child & ~spm_unit.any(helped_child & ~foster)
+            doubt = doubt | (only_foster & ~spm_unit.any(due & paid))
+        # A child's farm rent or survivors' benefits only lower the grant. They
+        # don't bring the hours test back, because the family can be the parents.
+        added = person("mt_tanf_farm_rent_and_survivor_benefits", period)
+        relatives = relatives & spm_unit.any(child & (~paid | (gross > added)))
         doubt = doubt | relatives | spm_unit.any(claimed_adult)
         # A family without an eligible child has no case of its own.
         several = _several(person, period, _families(person, period))
@@ -662,13 +919,14 @@ def least_grant(spm_unit, period, parameters, outside, deemed):
     own_earned, _, own_unearned, _ = _amounts(
         person, period, parameters, person.filled_array(False), 0
     )
+    father = ~child & ~due & ~_parent_or_child_of(person, period, due)
     from_father = person.spm_unit.sum(
-        (~child & ~due)
-        * _deemed_income(person, period, tanf, own_earned + own_unearned)
+        father * _deemed_income(person, period, tanf, own_earned + own_unearned)
     )
+    her_countable = countable + from_father - _support_paid(person, period)
     pregnant_case = where(
         due & paid,
-        _grant(tanf, due * 1, gross + from_father, countable + from_father),
+        _grant(tanf, due * 1, gross + from_father, max_(her_countable, 0)),
         0,
     )
     smallest = where(has_child, smallest, spm_unit.max(pregnant_case))

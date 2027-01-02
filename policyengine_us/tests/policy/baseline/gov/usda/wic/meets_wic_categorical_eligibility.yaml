@@ -87,3 +87,52 @@
         receives_snap: true
   output:
     meets_wic_categorical_eligibility: [true]
+
+- name: Certified North Dakota TANF family with no cash grant
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, ssi: 0, medicaid_enrolled: false, miscellaneous_income: 8784}
+      child: {age: 3, ssi: 0, medicaid_enrolled: false}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        nd_tanf_certified_eligible: {2026-04: true}
+        takes_up_tanf_if_eligible: true
+        receives_tanf: {2026-04: false}
+        snap: 0
+        receives_snap: {2026-04: false}
+    households:
+      household: {members: [parent, child], state_code: ND}
+  output:
+    # $8,784 / 12 = $732 and $739 - $732 = $7, so annual cash is $0.
+    nd_tanf_eligible: {2026-04: true}
+    tanf: 0
+    # Documented eligibility qualifies the family even with a $0 payment.
+    meets_wic_categorical_eligibility:
+      2026-03: [false, false]
+      2026-04: [true, true]
+      2026-05: [false, false]
+
+- name: A Kansas TANF family whose $9 payment is withheld qualifies for WIC
+  period: 2026-02
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}, pension_income: {2026: 3_600}, medicaid_enrolled: {2026: false}}
+      child: {age: {2026: 4}, medicaid_enrolled: {2026: false}}
+    spm_units:
+      unit:
+        members: [parent, child]
+        takes_up_snap_if_eligible: {2026: false}
+        receives_snap: {2026-02: false}
+        snap: {2026: 0}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+  output:
+    # 7 CFR 246.7(d)(2)(vi)(A). 309 - 3,600 / 12 = 9.
+    ks_tanf: 0
+    meets_wic_categorical_eligibility: [true, true]

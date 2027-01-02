@@ -7,46 +7,62 @@ metadata:
   period: month
   label: Illinois TANF published initial employment deduction
   reference:
+    - title: IDHS MR 25.39 - New TANF Payment Levels and Initial Employment Deduction
+      href: https://www.dhs.state.il.us/page.aspx?item=174142
     - title: IDHS MR 26.25 - 2026 Annual October Changes to TANF Payment Levels and Initial Employment Deduction (IED)
       href: https://www.dhs.state.il.us/page.aspx?item=177396
     - title: IDHS WAG 25-03-02 (3) TANF
       href: https://www.dhs.state.il.us/page.aspx?item=138862
 
+# MR 25.39 applies through February. WAG 25-06-18 uses the new
+# poverty guideline for the March 2026 deduction.
 brackets:
   - threshold:
-      2026-10-01: 1
+      2025-10-01: 1
     amount:
       2015-01-01: null
+      2025-10-01: 196
+      2026-03-01: 209
       2026-10-01: 199
       2027-03-01: null
   - threshold:
-      2026-10-01: 2
+      2025-10-01: 2
     amount:
       2015-01-01: null
+      2025-10-01: 265
+      2026-03-01: 285
       2026-10-01: 271
       2027-03-01: null
   - threshold:
-      2026-10-01: 3
+      2025-10-01: 3
     amount:
       2015-01-01: null
+      2025-10-01: 334
+      2026-03-01: 362
       2026-10-01: 342
       2027-03-01: null
   - threshold:
-      2026-10-01: 4
+      2025-10-01: 4
     amount:
       2015-01-01: null
+      2025-10-01: 402
+      2026-03-01: 437
       2026-10-01: 412
       2027-03-01: null
   - threshold:
-      2026-10-01: 5
+      2025-10-01: 5
     amount:
       2015-01-01: null
+      2025-10-01: 471
+      2026-03-01: 514
       2026-10-01: 484
       2027-03-01: null
+  # Use the calculated fallback above size five through September 2026.
   - threshold:
-      2026-10-01: 6
+      2025-10-01: 6
     amount:
       2015-01-01: null
+      2025-10-01: 0
       2026-10-01: 555
       2027-03-01: null
   - threshold:

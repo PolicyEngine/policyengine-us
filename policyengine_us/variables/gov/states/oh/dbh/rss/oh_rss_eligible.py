@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
+    ssi_age_reached,
+)
 from policyengine_us.variables.gov.ssa.ssi._ssi_state_supplement import (
     supplement_medicaid_enrolled,
 )
@@ -11,12 +14,13 @@ class oh_rss_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.OH
     documentation = (
-        "From the December 14, 2020 rule, enter a Chapter 5160:1-3 determination as "
+        "From August 1, 2016, enter a Chapter 5160:1-3 determination as "
         "oh_rss_medicaid_eligible. Earlier months use Medicaid enrollment. "
         "An applicant who meets SSI's criteria other than income can also meet "
         "the Medicaid requirement through Ohio's state-supplement-only group."
     )
     reference = (
+        "https://web.archive.org/web/20160904235325/http://codes.ohio.gov:80/oac/5160:1-5-01v1",
         "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5160/1/5/5160$1-5-01_20201214.pdf#page=2",
         "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5160/1/5/5160$1-5-01_20231201.pdf#page=2",
         "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5160/1/5/5160$1-5-01_20250801.pdf#page=2",
@@ -29,7 +33,9 @@ class oh_rss_eligible(Variable):
     def formula(person, period, parameters):
         return _meets_rss_requirements(person, period, parameters, use_enrollment=True)
 
-    def formula_2020_12_14(person, period, parameters):
+    # Paragraph (C) of 5160:1-5-01 requires a determination in the August
+    # 2016, June 2018 and December 2020 editions. A blank is an estimate.
+    def formula_2016_08_01(person, period, parameters):
         return _meets_rss_requirements(person, period, parameters, use_enrollment=False)
 
 
@@ -59,6 +65,7 @@ def _meets_rss_requirements(person, period, parameters, use_enrollment):
         person("oh_rss_certified", period)
         & (person("age", period.this_year) >= p.minimum_age)
         & person("is_ssi_aged_blind_disabled", period.this_year)
+        & ssi_age_reached(person, period, parameters)
     )
     needs_medicaid = candidate & ~state_supplement_only
     if not np.any(needs_medicaid):

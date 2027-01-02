@@ -326,3 +326,73 @@
   # 10.3% of ($1,073,496 - $894,592), 11.3% of ($1,789,168 - $1,073,496),
   # and 12.3% of ($2,000,000 - $1,789,168), for $199,851.064.
   output: {ca_income_tax_before_credits: 199851.06}
+
+# Schedule X: taxable income is $155,706 - $5,706 = $150,000. Tax is $3,201.97 +
+# 9.3% × ($150,000 - $72,724) = $10,388.64.
+- name: Federal head of household uses the separate California rate schedule
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    state_code: CA
+    age: 40
+    filing_status: HEAD_OF_HOUSEHOLD
+    ca_separate_return: PARTNER_TAKES_STANDARD
+    adjusted_gross_income: 155_706
+  output:
+    ca_filing_status: SEPARATE
+    ca_taxable_income: 150_000
+    ca_income_tax_before_credits: 10_388.64
+
+# Schedule CA reduces $12,000 by 6% of ($300,000 - $252,203).
+- name: Unknown partner method leaves the larger California deduction available
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 30
+    employment_income: 300_000
+    filing_status: SINGLE
+    ca_separate_return: PARTNER_METHOD_UNKNOWN
+    ca_charitable_deduction: 12_000
+  output:
+    ca_deductions: 9_132.18
+    ca_income_tax: 23_489.34
+
+- name: Partner taking the standard deduction requires the same method
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 30
+    employment_income: 300_000
+    filing_status: SINGLE
+    ca_separate_return: PARTNER_TAKES_STANDARD
+    ca_charitable_deduction: 12_000
+  output:
+    ca_deductions: 5_706
+    ca_income_tax: 23_807.98
+
+- name: Recalculated income on one return leaves another household's wages intact
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      partner: {age: 40, employment_income: 252_203}
+      worker: {age: 30, employment_income: 300_000}
+    tax_units:
+      adjusted:
+        members: [partner]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_ITEMIZES
+        ca_federal_agi_adjustment: 1_500
+        ca_itemized_deductions_pre_limitation: 8_000
+      ordinary:
+        members: [worker]
+        filing_status: SINGLE
+    households:
+      first: {members: [partner], state_code: CA}
+      second: {members: [worker], state_code: CA}
+  output:
+    ca_agi: [253_703, 300_000]
+    tax_units:
+      ordinary: {ca_income_tax: 23_774.98}

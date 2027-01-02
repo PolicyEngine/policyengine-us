@@ -1,7 +1,9 @@
 description: Wisconsin excludes this amount of vehicle equity from countable resources under the Wisconsin Works program.
 
 values:
-  1997-05-01: 10_000
+  # No grant existed before September 1997. January lets the annual
+  # countable resources calculation run for those first four months.
+  1997-01-01: 10_000
 
 metadata:
   unit: currency-USD

@@ -1,0 +1,29 @@
+description: These states assign no countable months toward the Supplemental Nutrition Assistance Program time limit for able-bodied adults without dependents in this month, although no waiver covers the whole state.
+# 7 CFR 273.24(k): "The State agency must not assign countable months unless
+# it has screened the individual and determined that no exception applies."
+# California's waiver ended on January 31, 2026, and D.C.'s on December 31,
+# 2025. Both began to screen for the time limit on June 1, 2026. In D.C.
+# "countable months can only begin the first full month after the client is
+# screened", so July is the first.
+values:
+  0000-01-01: []
+  2026-01-01:
+    - DC
+  2026-02-01:
+    - CA
+    - DC
+  2026-06-01:
+    - DC
+  2026-07-01: []
+
+metadata:
+  unit: list
+  period: month
+  label: States without countable months toward the SNAP time limit
+  reference:
+    - title: 7 CFR 273.24(k), screening
+      href: https://www.law.cornell.edu/cfr/text/7/273.24
+    - title: California CDSS All County Letter 25-93, "no countable months may be assigned prior to June 1, 2026"
+      href: https://cdss.ca.gov/portals/9/Additional-Resources/Letters-and-Notices/ACLs/2025/25-93.pdf#page=11
+    - title: District of Columbia DHS, SNAP work requirements, checks from June 1, 2026
+      href: https://dhs.dc.gov/page/snap-work-requirements

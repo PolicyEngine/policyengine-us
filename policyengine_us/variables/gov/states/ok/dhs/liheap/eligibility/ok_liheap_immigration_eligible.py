@@ -22,9 +22,10 @@ class ok_liheap_immigration_eligible(Variable):
         # categories as 340:20-1-10(d)(1)-(4). LIHEAP therefore follows SNAP
         # alien eligibility, including P.L. 119-21 sec. 10108, which limits
         # 7 U.S.C. 2015(f) to citizens and nationals, permanent residents,
-        # Cuban and Haitian entrants and COFA residents from July 2025.
+        # Cuban and Haitian entrants and COFA residents. The model counts
+        # COFA residents from April 2024.
         # NOTE: The eCFR text of 7 CFR 273.4(a)(6) still lists refugees and
         # asylees; reading that unamended text would keep them eligible.
-        # Noncitizen nationals and 273.4(a)(3)-(5) groups have no status value.
+        # Noncitizen nationals and 273.4(a)(3)-(4) groups have no status value.
         # Annual eligibility uses the first month's circumstances.
         return person("is_snap_immigration_status_eligible", period.first_month)

@@ -1,0 +1,98 @@
+# 26 U.S.C. 1212(b)(1)(B) and 642(h)(1): the long-term capital loss carried to
+# the year is the person's own carryover (Schedule D line 14) plus any
+# carryover from a terminated estate or trust (Schedule K-1 (Form 1041), box
+# 11, code D). long_term_capital_loss_carryover holds an amount whose origin
+# isn't entered.
+- name: No carryover unless entered
+  period: 2025
+  input:
+    age: 40
+  output:
+    total_long_term_capital_loss_carryover: 0
+
+- name: A carryover without its origin is the whole total
+  period: 2025
+  input:
+    long_term_capital_loss_carryover: 3_000
+  output:
+    total_long_term_capital_loss_carryover: 3_000
+
+- name: Own and estate or trust carryovers add
+  period: 2025
+  input:
+    own_long_term_capital_loss_carryover: 3_000
+    estate_or_trust_long_term_capital_loss_carryover: 2_000
+  output:
+    # The input without an origin stays at zero.
+    long_term_capital_loss_carryover: 0
+    total_long_term_capital_loss_carryover: 5_000
+
+- name: A carryover without its origin adds to the two parts
+  period: 2025
+  input:
+    long_term_capital_loss_carryover: 4_000
+    own_long_term_capital_loss_carryover: 1_000
+    estate_or_trust_long_term_capital_loss_carryover: 500
+  output:
+    # The three are separate losses: 4,000 + 1,000 + 500.
+    total_long_term_capital_loss_carryover: 5_500
+
+# The inputs are stored in single precision, where 2,000.07 + 1,000.02 comes to
+# 3,000.0898. An entry of 3,000.09 is stored as 3,000.0901.
+- name: Parts in cents add to the same amount as one entry
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    people:
+      in_parts:
+        own_long_term_capital_loss_carryover: 2_000.07
+        estate_or_trust_long_term_capital_loss_carryover: 1_000.02
+      as_one:
+        long_term_capital_loss_carryover: 3_000.09
+  output:
+    total_long_term_capital_loss_carryover: [3_000.090087890625, 3_000.090087890625]
+
+- name: Each person's carryovers add apart from the others', in two families
+  period: 2025
+  input:
+    people:
+      head:
+        own_long_term_capital_loss_carryover: 1_000
+        estate_or_trust_long_term_capital_loss_carryover: 500
+      spouse:
+        estate_or_trust_long_term_capital_loss_carryover: 2_000
+      child:
+        age: 10
+      neighbor:
+        long_term_capital_loss_carryover: 700
+    families:
+      first:
+        members: [head, spouse, child]
+      second:
+        members: [neighbor]
+    tax_units:
+      first:
+        members: [head, spouse, child]
+      second:
+        members: [neighbor]
+    households:
+      first:
+        members: [head, spouse, child]
+      second:
+        members: [neighbor]
+  output:
+    total_long_term_capital_loss_carryover: [1_500, 2_000, 0, 700]
+
+- name: A carryover used up in one year is zero in the next when entered as zero
+  period: 2025
+  input:
+    own_long_term_capital_loss_carryover:
+      2024: 3_000
+      2025: 0
+    long_term_capital_loss_carryover:
+      2024: 500
+      2025: 0
+  output:
+    total_long_term_capital_loss_carryover:
+      2024: 3_500
+      2025: 0

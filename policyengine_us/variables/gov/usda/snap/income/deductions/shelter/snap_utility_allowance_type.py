@@ -4,6 +4,7 @@ from policyengine_us.tools.social_security_inputs import holds_dataset_inputs
 from policyengine_us.variables.gov.usda.snap.income.deductions.shelter.snap_energy_assistance_helpers import (
     energy_assistance_could_count,
     energy_assistance_counts,
+    has_complete_assistance_answers,
     has_complete_utility_inputs,
 )
 
@@ -114,8 +115,9 @@ class snap_utility_allowance_type(Variable):
         "has_heating_expense or has_cooling_expense. In Massachusetts and New "
         "York one bill for water, sewer, trash or cooking gas gives the limited "
         "allowance, so a household whose bill the file does not hold can lose "
-        "that too. Supply water_expense, sewage_expense, trash_expense or "
-        "gas_expense."
+        "that too. Supply water_expense, sewage_expense or trash_expense. For "
+        "cooking gas, supply gas_expense and set has_heating_expense to false, "
+        "because a gas bill alone keeps the standard allowance."
     )
     definition_period = MONTH
     reference = (
@@ -125,6 +127,7 @@ class snap_utility_allowance_type(Variable):
         "https://www.law.cornell.edu/uscode/text/7/2014#e_6_C_ii_I",
         "https://www.law.cornell.edu/uscode/text/7/2014#e_6_C_iv_I",
         "https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm",
+        "https://apps.legislature.ky.gov/law/kar/downloads/docs/14272/document.engrossed.pdf#page=6",
     )
 
     def formula(spm_unit, period, parameters):
@@ -150,9 +153,9 @@ class snap_utility_allowance_type(Variable):
             deemed_sua = always_sua & keeps_sua
         # Some states also give the standard allowance to a household with more than
         # $20 a year of energy assistance.
-        complete = has_complete_utility_inputs(spm_unit, period)
+        complete = has_complete_utility_inputs(spm_unit, period, p)
         assisted_sua = (
-            complete
+            has_complete_assistance_answers(spm_unit, period, p)
             & energy_assistance_could_count(spm_unit, period, p)
             & energy_assistance_counts(spm_unit, period)
         )
@@ -162,7 +165,7 @@ class snap_utility_allowance_type(Variable):
         # is a state option; where the state excludes it, a phone bill does
         # not count toward the two-utility LUA qualification.
         lua_includes_phone = lua.includes_phone[region].astype(bool)
-        has_phone = spm_unit("has_phone_expense", period)
+        has_phone = spm_unit("snap_has_qualifying_phone_expense", period)
         # Without a complete year, keep the previous count in every month.
         has_water_and_sewage = (spm_unit("water_expense", period) > 0) & (
             spm_unit("sewage_expense", period) > 0

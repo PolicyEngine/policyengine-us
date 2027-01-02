@@ -1,0 +1,427 @@
+- name: Dependent mother in the lowest income bracket
+  period: 2025
+  input: &single
+    people:
+      filer: &head {is_tax_unit_head: true, age: 45, employment_income: 5_900}
+      dependent: &mother {is_tax_unit_dependent: true, age: 70}
+    tax_units:
+      unit: {members: [filer, dependent]}
+    spm_units:
+      unit: {members: [filer, dependent], takes_up_snap_if_eligible: false}
+    households:
+      home: {members: [filer, dependent], state_code: GA}
+  output:
+    ga_low_income_credit_potential: 26  # 1 × $26
+
+- name: Dependent mother just below the last positive bracket
+  period: 2025
+  input: &below
+    <<: *single
+    people:
+      filer: {<<: *head, employment_income: 14_999}
+      dependent: *mother
+  output:
+    ga_low_income_credit_potential: 8  # 1 × $8
+
+- name: Dependent mother at the start of the last positive bracket
+  period: 2025
+  input:
+    <<: *single
+    people:
+      filer: &earner {<<: *head, employment_income: 15_000}
+      dependent: *mother
+  output:
+    ga_low_income_credit_potential: 5  # 1 × $5
+
+- name: Dependent mother just below the credit cutoff
+  period: 2025
+  input:
+    <<: *single
+    people:
+      filer: {<<: *head, employment_income: 19_999}
+      dependent: *mother
+  output:
+    ga_low_income_credit_potential: 5  # 1 × $5
+    ga_income_tax: 202.5481  # ($19,999 - $12,000 - $4,000) × 5.19% - $5
+
+- name: Dependent mother at the credit cutoff
+  period: 2025
+  input:
+    <<: *single
+    people:
+      filer: {<<: *head, employment_income: 20_000}
+      dependent: *mother
+  output:
+    ga_low_income_credit_potential: 0  # No credit from $20,000.
+    ga_income_tax: 207.6000  # ($20,000 - $12,000 - $4,000) × 5.19%
+
+- name: Joint filers with a dependent mother
+  period: 2025
+  input: &joint
+    people:
+      filer: *earner
+      spouse: {is_tax_unit_spouse: true, age: 43}
+      dependent: *mother
+    tax_units:
+      unit: {members: [filer, spouse, dependent], filing_status: JOINT}
+    spm_units:
+      unit: {members: [filer, spouse, dependent], takes_up_snap_if_eligible: false}
+    households:
+      home: {members: [filer, spouse, dependent], state_code: GA}
+  output:
+    ga_low_income_credit_potential: 10  # 2 × $5
+
+- name: Older filer with a dependent mother
+  period: 2025
+  input:
+    <<: *single
+    people:
+      filer: {<<: *earner, age: 66}
+      dependent: {is_tax_unit_dependent: true, age: 90}
+  output:
+    ga_low_income_credit_potential: 10  # (1 + 1 for age) × $5
+
+- name: Joint filers with a child and a dependent mother
+  period: 2025
+  input: &four
+    people: &couple_and_dependents
+      filer: {<<: *head, age: 30, employment_income: 2_500}
+      spouse: &spouse {is_tax_unit_spouse: true, age: 30, employment_income: 2_500}
+      child: &child {is_tax_unit_dependent: true, age: 5}
+      dependent: *mother
+    tax_units:
+      unit: {members: [filer, spouse, child, dependent], filing_status: JOINT}
+    spm_units:
+      unit: {members: [filer, spouse, child, dependent], takes_up_snap_if_eligible: false}
+    households:
+      home: {members: [filer, spouse, child, dependent], state_code: GA}
+  output:
+    ga_low_income_credit_potential: 78  # (2 filers + 1 child) × $26
+
+- name: Head of household uses the full credit with a dependent mother
+  period: 2022
+  input:
+    <<: *below
+    tax_units:
+      unit: {members: [filer, dependent], filing_status: HEAD_OF_HOUSEHOLD}
+  output:
+    # Tax on $14,999 - $5,400 - $2,700 - $3,000 is $76.97.
+    ga_low_income_credit: 8  # min($76.97, 1 × $8)
+
+- name: Dependent brother the same age as the filer
+  period: 2025
+  input:
+    <<: *single
+    people:
+      filer: *earner
+      dependent: {is_tax_unit_dependent: true, age: 45}
+  output:
+    # An adult adoptee of the same age has identical inputs but qualifies by law.
+    ga_low_income_credit_potential: 5  # 1 × $5
+
+- name: Dependent brother one year younger could be an adopted child
+  period: 2025
+  input:
+    <<: *single
+    people:
+      filer: *earner
+      dependent: {is_tax_unit_dependent: true, age: 44}
+  output:
+    ga_low_income_credit_potential: 10  # 2 × $5
+
+- name: Dependent as old as the older joint filer
+  period: 2025
+  input:
+    <<: *joint
+    people: &older_couple
+      filer: {<<: *earner, age: 50}
+      spouse: {is_tax_unit_spouse: true, age: 45}
+      dependent: {is_tax_unit_dependent: true, age: 50}
+  output:
+    ga_low_income_credit_potential: 10  # 2 × $5
+
+- name: Dependent younger than only the older joint filer
+  period: 2025
+  input:
+    <<: *joint
+    people:
+      <<: *older_couple
+      dependent: {is_tax_unit_dependent: true, age: 49}
+  output:
+    ga_low_income_credit_potential: 15  # 3 × $5
+
+- name: Filer age 40 cannot establish the age difference
+  period: 2025
+  input:
+    <<: *single
+    people:
+      filer: &forty {<<: *earner, age: 40}
+      dependent: *mother
+  output:
+    ga_low_income_credit_potential: 10  # 2 × $5
+
+- name: Explicit parent of a filer aged 40
+  period: 2025
+  input:
+    <<: *single
+    people:
+      filer: *forty
+      dependent: {<<: *mother, is_parent_of_filer_or_spouse: true}
+  output:
+    ga_low_income_credit_potential: 5  # 1 × $5
+
+- name: Known ages on either side of 40
+  period: 2025
+  input:
+    <<: *single
+    people:
+      filer: {<<: *earner, age: 39}
+      dependent: {is_tax_unit_dependent: true, age: 41}
+  output:
+    ga_low_income_credit_potential: 5  # 1 × $5
+
+- name: Dependent age omitted with a younger filer
+  period: 2025
+  input:
+    <<: *single
+    people:
+      filer: &thirty {<<: *earner, age: 30}
+      dependent: &unknown {is_tax_unit_dependent: true}
+  output:
+    ga_low_income_credit_potential: 10  # 2 × $5
+
+- name: Dependent aged 40 with a younger filer
+  period: 2025
+  input:
+    <<: *single
+    people:
+      filer: *thirty
+      dependent: &dependent_forty {is_tax_unit_dependent: true, age: 40}
+  output:
+    ga_low_income_credit_potential: 10  # 2 × $5
+
+- name: Both ages omitted
+  period: 2025
+  input:
+    <<: *single
+    people:
+      filer: {is_tax_unit_head: true, employment_income: 15_000}
+      dependent: *unknown
+  output:
+    ga_low_income_credit_potential: 10  # 2 × $5
+
+- name: Both ages entered as 40
+  period: 2025
+  input:
+    <<: *single
+    people:
+      filer: *forty
+      dependent: *dependent_forty
+  output:
+    ga_low_income_credit_potential: 10  # 2 × $5
+
+- name: Grandparent with no age entered
+  period: 2025
+  input:
+    <<: *single
+    people:
+      filer: *thirty
+      dependent: {<<: *unknown, is_grandparent_of_filer_or_spouse: true}
+  output:
+    ga_low_income_credit_potential: 5  # 1 × $5
+
+- name: Parent identified by the filer with no dependent age entered
+  period: 2025
+  input:
+    <<: *single
+    people:
+      filer: {<<: *thirty, person_id: 1, parent_1_id: 2}
+      dependent: {<<: *unknown, person_id: 2}
+  output:
+    ga_low_income_credit_potential: 5  # 1 × $5
+
+- name: Younger unrelated dependent
+  period: 2025
+  input:
+    <<: *single
+    people:
+      filer: *earner
+      dependent: {is_tax_unit_dependent: true, age: 30, is_related_to_head_or_spouse: false}
+  output:
+    ga_low_income_credit_potential: 5  # 1 × $5
+
+- name: Younger dependent with no relationship entered
+  period: 2025
+  input:
+    <<: *single
+    people:
+      filer: *earner
+      dependent: {is_tax_unit_dependent: true, age: 30}
+  output:
+    ga_low_income_credit_potential: 10  # 2 × $5
+
+- name: Five-year-old child
+  period: 2025
+  input:
+    <<: *single
+    people:
+      filer: *earner
+      dependent: *child
+  output:
+    ga_low_income_credit_potential: 10  # 2 × $5
+
+- name: Twenty-year-old child
+  period: 2025
+  input:
+    <<: *single
+    people:
+      filer: *earner
+      dependent: {is_tax_unit_dependent: true, age: 20}
+  output:
+    ga_low_income_credit_potential: 10  # 2 × $5
+
+- name: Five-year-old child with explicit relationship defaults
+  period: 2025
+  input:
+    <<: *single
+    people:
+      filer:
+        is_tax_unit_head: true
+        age: 45
+        employment_income: 15_000
+        is_parent_of_filer_or_spouse: false
+        is_grandparent_of_filer_or_spouse: false
+        is_related_to_head_or_spouse: true
+        parent_1_id: 0
+        parent_2_id: 0
+      dependent:
+        <<: *child
+        is_parent_of_filer_or_spouse: false
+        is_grandparent_of_filer_or_spouse: false
+        is_related_to_head_or_spouse: true
+        parent_1_id: 0
+        parent_2_id: 0
+  output:
+    ga_low_income_credit_potential: 10  # 2 × $5
+
+- name: Older filer with an adult child
+  period: 2025
+  input:
+    <<: *single
+    people:
+      filer: {<<: *earner, age: 70}
+      dependent: {is_tax_unit_dependent: true, age: 45}
+  output:
+    ga_low_income_credit_potential: 15  # (2 + 1 for age) × $5
+
+- name: Claimed spouse leaves no dependent units
+  period: 2025
+  input:
+    <<: *four
+    people:
+      <<: *couple_and_dependents
+      spouse: {<<: *spouse, claimed_as_dependent_on_another_return: true}
+  output:
+    ga_low_income_credit_potential: 52  # 2 filers × $26
+
+- name: Mother in first household and child in second
+  period: 2025
+  input: &two_homes
+    people:
+      first: *earner
+      a: *mother
+      second: *earner
+      b: *child
+    tax_units:
+      one: {members: [first, a]}
+      two: {members: [second, b]}
+    spm_units:
+      one: {members: [first, a], takes_up_snap_if_eligible: false}
+      two: {members: [second, b], takes_up_snap_if_eligible: false}
+    households:
+      one: {members: [first, a], state_code: GA}
+      two: {members: [second, b], state_code: GA}
+  output:
+    ga_low_income_credit_potential: [5, 10]  # 1 × $5, 2 × $5
+
+- name: Child in first household and mother in second
+  period: 2025
+  input:
+    <<: *two_homes
+    people:
+      first: *earner
+      a: *child
+      second: *earner
+      b: *mother
+  output:
+    ga_low_income_credit_potential: [10, 5]  # 2 × $5, 1 × $5
+
+- name: Omitted age in second household leaves first household unchanged
+  period: 2025
+  input:
+    <<: *two_homes
+    people:
+      first: *earner
+      a: *mother
+      second: *earner
+      b: *unknown
+  output:
+    ga_low_income_credit_potential: [5, 10]  # 1 × $5, 2 × $5
+
+# 2025 IT-511, page 35, lines 2–3 add one unit per filer aged 65 or older.
+- name: Worksheet age supplement for a 67-year-old filer with an eight-year-old child
+  period: 2025
+  input:
+    <<: *single
+    people:
+      filer: &older_filer {<<: *head, age: 67, employment_income: 15_200}
+      dependent: &eight {<<: *child, age: 8}
+  output:
+    ga_low_income_credit_potential: 15.0000  # (2 + 1 for age) × $5
+
+- name: Worksheet age supplement for a 64-year-old filer with an eight-year-old child
+  period: 2025
+  input:
+    <<: *single
+    people:
+      filer: &younger_filer {<<: *older_filer, age: 64}
+      dependent: *eight
+  output:
+    ga_low_income_credit_potential: 10.0000  # 2 × $5
+
+- name: Worksheet age supplement for a 67-year-old filer alone
+  period: 2025
+  input:
+    people:
+      filer: *older_filer
+    tax_units:
+      unit: {members: [filer]}
+    spm_units:
+      unit: {members: [filer], takes_up_snap_if_eligible: false}
+    households:
+      home: {members: [filer], state_code: GA}
+  output:
+    ga_low_income_credit_potential: 10.0000  # Both readings give 2 × $5.
+
+- name: Worksheet age supplement for joint filers aged 67 and 60 with a child
+  period: 2025
+  input:
+    <<: *joint
+    people:
+      filer: *older_filer
+      spouse: {is_tax_unit_spouse: true, age: 60}
+      dependent: *eight
+  output:
+    ga_low_income_credit_potential: 20.0000  # (3 + 1 for age) × $5
+
+- name: Worksheet age supplement applies only to the older filer's household
+  period: 2025
+  input:
+    <<: *two_homes
+    people:
+      first: *older_filer
+      a: *eight
+      second: *younger_filer
+      b: *eight
+  output:
+    ga_low_income_credit_potential: [15.0000, 10.0000]  # 3 × $5, 2 × $5

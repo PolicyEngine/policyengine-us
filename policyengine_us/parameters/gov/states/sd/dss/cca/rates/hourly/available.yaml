@@ -1,15 +1,22 @@
 description: The model uses this indicator to enable hourly South Dakota Child Care Assistance payment calculations.
 
-# Historical hourly ceilings start in June 2016. Payment calculations start
-# in July 2024 and use the modeled authorized-hours rules.
+# Hourly ceilings start in June 2016. Modeled payments start in October 2022,
+# the first full month under the September 12, 2022 amendment to the income
+# limit in ARSD 67:47:01:05. Earlier versions of that rule were not reviewed.
 values:
   2015-01-01: false
-  2024-07-01: true
+  2022-10-01: true
 
 metadata:
   unit: bool
   period: year
   label: South Dakota CCA hourly reimbursement schedule available
   reference:
+    - title: ARSD 67:47:01:05, Income eligibility, effective September 12, 2022
+      href: https://sdlegislature.gov/Rules/Administrative/67:47:01:05
+    - title: ARSD 67:47:01:16, Maximum payment
+      href: https://sdlegislature.gov/Rules/Administrative/67:47:01:16
+    - title: South Dakota Child Care Provider Reimbursement Guide, December 2023, page 6
+      href: https://dss.sd.gov/docs/childcare/assistance/Relative_In-Home_and_Informal_Care.pdf#page=6
     - title: South Dakota family child care reimbursement rates, effective July 1, 2024
       href: https://dss.sd.gov/docs/childcare/assistance/Reimbursement_Rates/Family_Child_Care.pdf

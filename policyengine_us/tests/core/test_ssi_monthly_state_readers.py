@@ -63,12 +63,11 @@ def _situation(profiles, annual_earned, annual_unearned):
                     md_paa_total_cost_of_care={YEAR: 18_000},
                 )
             else:
-                # Hold federal SSI and the couple's income fixed to isolate
-                # the supplement's own-income reader for a CAPI spouse.
-                values.update(
-                    ssi={YEAR: 7_200},
-                    ssi_countable_income={YEAR: 0},
-                )
+                # Hold paid SSI fixed to isolate the CAPI split budget.
+                # The spouse has no income, so the claimant's own income
+                # controls the split. Let both states compute countable
+                # income because an annual override affects every row.
+                values["ssi"] = {YEAR: 7_200}
             situation["people"][person] = values
             if state == "CA":
                 spouse = f"{unit}_spouse"
@@ -78,7 +77,6 @@ def _situation(profiles, annual_earned, annual_unearned):
                     "is_tax_unit_spouse": {YEAR: True},
                     "immigration_status": {YEAR: "LEGAL_PERMANENT_RESIDENT"},
                     "ssi_qualifying_quarters_earnings": {YEAR: 39},
-                    "ssi_countable_income": {YEAR: 0},
                 }
             for group in (
                 "households",

@@ -254,11 +254,7 @@
     households:
       home: {members: [parent, child], state_code: NV}
   output:
-    # Taxable benefits under IRC 86: 26,000 + 4,000 / 2 = 28,000, which is 3,000
-    # above 25,000. Half of that is 1,500, less than half of the benefits.
-    # 20,000 + 26,000 + 1,500 = 47,500. 47,500 / 15,730.
-    # Known gap: the rule of 2014 names Social Security payments as income, so
-    # all 4,000 count, or 50,000 (47 CFR 54.400(f), 2014 edition). The model
-    # counts only the taxable part in every year.
-    fcc_gross_income_person: [20_000, 27_500]
-    fcc_fpg_ratio: 3.019708
+    # 47 CFR 54.400(f) (2014) counts all survivor payments.
+    # (20,000 + 26,000 + 4,000) / 15,730 = 3.178640.
+    fcc_gross_income_person: [20_000, 30_000]
+    fcc_fpg_ratio: 3.178640

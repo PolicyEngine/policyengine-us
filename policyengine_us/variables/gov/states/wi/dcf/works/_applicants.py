@@ -7,7 +7,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
-def reported_false(person, name, period):
+def reported_values(person, name, period):
     # Core fills missing booleans with False. Only an explicit answer for
     # this person can override the custody or school attendance proxy.
     sim = person.simulation
@@ -16,7 +16,7 @@ def reported_false(person, name, period):
     )
     people = situation.get("people", {}) if situation else {}
     if not people or person.count % len(people):
-        return np.zeros(person.count, dtype=bool)
+        return np.full(person.count, None, dtype=object)
     answers = []
     for inputs in people.values():
         value = inputs.get(name)
@@ -27,9 +27,13 @@ def reported_false(person, name, period):
             default = getattr(sim, "_ltss_builder_default_period", None)
             if default is not None and not str(default).startswith(str(period)):
                 value = None
-        answers.append(value is False)
+        answers.append(value)
     # Axes repeat the original people in order.
-    return np.tile(answers, person.count // len(people))
+    return np.tile(np.asarray(answers, dtype=object), person.count // len(people))
+
+
+def reported_false(person, name, period):
+    return np.equal(reported_values(person, name, period), False)
 
 
 def dependent_children(person, period, parameters):
@@ -94,8 +98,9 @@ def qualified_applicants(person, period):
     on_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
     # The state's ordinary supplement follows federal SSI. Read reported
     # amounts for state-only recipients, including in years before SSP is modeled.
-    if has_input_for_period(person.simulation, "wi_ssp", period):
-        on_ssi |= person("wi_ssp", period) > 0
+    for payment in ("wi_ssp", "wi_ssp_regular", "wi_ssi_e"):
+        if has_input_for_period(person.simulation, payment, period):
+            on_ssi |= person(payment, period) > 0
     on_ssdi = person("wi_works_receives_ssdi", period)
     return (
         person("is_adult", year)
@@ -110,6 +115,10 @@ def arp_applicants(person, period, placement, custodial, qualified):
         return np.zeros(person.count, dtype=bool)
     year = period.this_year
     married = (person.marital_unit.nb_persons() > 1) | person("is_separated", year)
+    if has_input_for_period(person.simulation, "tax_unit_married", year):
+        married |= person("is_tax_unit_head_or_spouse", year) & person.tax_unit(
+            "tax_unit_married", year
+        )
     # A reported married filing status can identify a spouse who lives elsewhere.
     # Computing it requires federal exemptions missing in early W-2 years.
     if has_input_for_period(person.simulation, "filing_status", year):
@@ -190,40 +199,39 @@ def other_parent_or_spouse(person, year, children, condition, *, outside_unit=Fa
     return found
 
 
-def selected_coparents(person, period, children, candidates):
-    """Choose one of two linked applicants even across SPM units."""
-    year = period.this_year
+def split_family_pairs(person, year, children):
+    """Pair each parent with a co-resident spouse or coparent outside their unit."""
     first, second = custodial_parent_indices(person, year)
     unit = person.spm_unit.reference_entity.members_entity_id
-    shared = (
-        children
-        & (first >= 0)
-        & (second >= 0)
-        & candidates[first]
-        & candidates[second]
-        & (unit[first] != unit[second])
-    )
-    if not np.any(shared):
+    shared = children & (first >= 0) & (second >= 0) & (unit[first] != unit[second])
+    parents = [first[shared], second[shared]]
+    others = [second[shared], first[shared]]
+    home = person.household.reference_entity.members_entity_id
+    for spouse in group_member_indices(person.marital_unit):
+        split = (spouse >= 0) & (home == home[spouse]) & (unit != unit[spouse])
+        parents.append(np.flatnonzero(split))
+        others.append(spouse[split])
+    return np.concatenate(parents), np.concatenate(others)
+
+
+def selected_coparents(person, period, children, candidates, pairs):
+    """Choose one applicant across units, breaking hours ties by child then ID."""
+    parent, other = pairs
+    both = candidates[parent] & candidates[other]
+    if not np.any(both):
         return candidates
 
-    # Use the same fewest-hours proxy as for parents in one unit.
-    # For equal hours prefer a unit containing their shared child.
-    # If both or neither contain one, use the stable parent ID.
+    parent, other = parent[both], other[both]
     hours = person.spm_unit("wi_works_unsubsidized_hours", period)
-    identifier = person("person_id", year)
-    with_child = np.zeros(person.count, dtype=bool)
-    for parent in (first, second):
-        with_child[parent[shared & (unit[parent] == unit)]] = True
+    identifier = person("person_id", period.this_year)
+    with_child = person.spm_unit.any(children)
+    tie = where(
+        with_child[parent] == with_child[other],
+        (identifier[parent] > identifier[other])
+        | ((identifier[parent] == identifier[other]) & (parent > other)),
+        with_child[other],
+    )
+    loses = (hours[parent] > hours[other]) | ((hours[parent] == hours[other]) & tie)
     selected = candidates.copy()
-    for parent, other in (
-        (first[shared], second[shared]),
-        (second[shared], first[shared]),
-    ):
-        tie = where(
-            with_child[parent] == with_child[other],
-            identifier[parent] > identifier[other],
-            with_child[other],
-        )
-        loses = (hours[parent] > hours[other]) | ((hours[parent] == hours[other]) & tie)
-        selected[parent[loses]] = False
+    selected[parent[loses]] = False
     return selected

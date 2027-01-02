@@ -1,0 +1,223 @@
+# Davidson County, January 2026. Cap = min($12,000 / 12, $208 * 52 / 12)
+# = $901.3333. Copay = floor(floor(monthly income * 5%) / 4.3) * 4.3.
+- name: Farm profit alone qualifies as work and counts toward the copay.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &home
+    people:
+      parent: &farmer
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: 24_000
+      child: &child
+        age: 4
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 35
+        tn_ccap_provider_type: CHILD_CARE_CENTER
+        tn_ccap_qris_tier: STATE_RATE
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit: &bill
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household: &county
+        members: [parent, child]
+        state_code: TN
+        county_str: DAVIDSON_COUNTY_TN
+  output:
+    # $24,000 / 12 = $2,000. Aid = $901.3333 - 23 * $4.30.
+    tn_ccap_activity_eligible: true
+    tn_ccap_countable_income: 2_000.0000
+    tn_ccap: 802.4333
+
+- name: Farm profit plus wages exceeds the two-person limit.
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      parent: &high
+        <<: *farmer
+        employment_income: 24_000
+        farm_operations_income: 66_000
+      child: *child
+  output:
+    # ($24,000 + $66,000) / 12 = $7,500 > $4,948.40.
+    tn_ccap_countable_income: 7_500.0000
+    tn_ccap: 0.0000
+
+- name: A smaller farm profit increases the copay on wages.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      parent: {<<: *high, farm_operations_income: 6_000}
+      child: *child
+  output:
+    # $30,000 / 12 = $2,500. Aid = $901.3333 - 29 * $4.30.
+    tn_ccap_countable_income: 2_500.0000
+    tn_ccap: 776.6333
+
+- name: Farm profit just below the two-person limit.
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      parent: {<<: *farmer, farm_operations_income: 59_376}
+      child: *child
+  output:
+    # $59,376 / 12 = $4,948 < $4,948.40.
+    tn_ccap_income_eligible: true
+
+- name: Farm profit just above the two-person limit.
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      parent: {<<: *farmer, farm_operations_income: 59_388}
+      child: *child
+  output:
+    # $59,388 / 12 = $4,949 > $4,948.40.
+    tn_ccap_income_eligible: false
+
+- name: A farm loss does not offset wages.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      parent: &loss {<<: *high, farm_operations_income: -12_000}
+      child: *child
+  output:
+    # Wages alone give $24,000 / 12 = $2,000 and a $98.90 copay.
+    tn_ccap_countable_income: 2_000.0000
+    tn_ccap: 802.4333
+
+- name: A farmer working at a loss qualifies with no copay.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      parent: {<<: *farmer, farm_operations_income: -12_000}
+      child: *child
+  output:
+    tn_ccap_activity_eligible: true
+    tn_ccap_countable_income: 0.0000
+    tn_ccap: 901.3333
+
+- name: Working 29 hours on the farm falls short.
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      parent: {<<: *farmer, weekly_hours_worked_before_lsr: 29}
+      child: *child
+  output:
+    tn_ccap_activity_eligible: false
+    tn_ccap: 0.0000
+
+- name: Working 30 hours on the farm meets the minimum.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      parent: {<<: *farmer, weekly_hours_worked_before_lsr: 30}
+      child: *child
+  output:
+    tn_ccap_activity_eligible: true
+    tn_ccap: 802.4333
+
+- name: A wage earner and a farmer on a joint return both meet the work test.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 30, weekly_hours_worked_before_lsr: 40, employment_income: 24_000}
+      spouse: {<<: *farmer, farm_operations_income: 12_000}
+      child: *child
+    tax_units:
+      tax_unit:
+        members: &three [parent, spouse, child]
+        filing_status: JOINT
+    spm_units:
+      spm_unit: {<<: *bill, members: *three}
+    households:
+      household: {<<: *county, members: *three}
+  output:
+    # $36,000 / 12 = $3,000. Aid = $901.3333 - 34 * $4.30.
+    tn_ccap_activity_eligible: true
+    tn_ccap_countable_income: 3_000.0000
+    tn_ccap: 755.1333
+
+- name: Explicit zero farm income for everyone leaves wage-based aid unchanged.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      parent: {<<: *high, farm_operations_income: 0}
+      child: {<<: *child, farm_operations_income: 0}
+  output:
+    tn_ccap: 802.4333
+
+- name: Farm-only, high-income and loss households keep separate incomes.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: *farmer
+      ca: *child
+      b: *high
+      cb: *child
+      e: *loss
+      ce: *child
+    tax_units:
+      ta: &ta {members: &a [a, ca]}
+      tb: &tb {members: &b [b, cb]}
+      te: &te {members: &e [e, ce]}
+    spm_units:
+      sa: &sa {<<: *bill, members: *a}
+      sb: &sb {<<: *bill, members: *b}
+      se: &se {<<: *bill, members: *e}
+    households:
+      ha: &ha {<<: *county, members: *a}
+      hb: &hb {<<: *county, members: *b}
+      he: &he {<<: *county, members: *e}
+  output:
+    tn_ccap_activity_eligible: [true, true, true]
+    tn_ccap_countable_income: [2_000.0000, 7_500.0000, 2_000.0000]
+    tn_ccap: [802.4333, 0.0000, 802.4333]
+
+- name: The same households in reverse order keep their benefits.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      e: *loss
+      ce: *child
+      b: *high
+      cb: *child
+      a: *farmer
+      ca: *child
+    tax_units:
+      te: *te
+      tb: *tb
+      ta: *ta
+    spm_units:
+      se: *se
+      sb: *sb
+      sa: *sa
+    households:
+      he: *he
+      hb: *hb
+      ha: *ha
+  output:
+    tn_ccap_activity_eligible: [true, true, true]
+    tn_ccap_countable_income: [2_000.0000, 7_500.0000, 2_000.0000]
+    tn_ccap: [802.4333, 0.0000, 802.4333]

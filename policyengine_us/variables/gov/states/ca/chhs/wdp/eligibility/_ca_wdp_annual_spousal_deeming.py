@@ -1,6 +1,10 @@
 """The yearly income budget of California's 250% Working Disabled Program."""
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._monthly_input import (
+    monthly_input,
+)
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
     annual_input,
@@ -46,12 +50,21 @@ def _in_cents(person, period, variables):
     )
 
 
+def _support_adjustment(person, period):
+    # WDP assigns support itself. Restore the original payee before doing so.
+    return person("child_support_received", period).astype(np.float64) - person(
+        "ssi_child_support_income", period
+    )
+
+
 def _yearly_total(person, period, total, parts):
     """Return the sum of the parts, or the total itself where it was entered.
 
     Amounts are stored in 32-bit, so a stored total of several can miss a cent.
     """
     stored = _in_cents(person, period, [total])
+    if total == "ssi_unearned_income":
+        stored += np.round(_support_adjustment(person, period), 2)
     return where(np.abs(parts - stored) < 0.05, parts, stored)
 
 
@@ -72,6 +85,12 @@ def _after_support(person, period, unearned, earned):
     )
 
 
+def _dependent_or_at_home(person, period):
+    """A separate tax return does not preclude living with a parent."""
+    first, second = co_resident_parent_indices(person, period)
+    return person("is_tax_unit_dependent", period) | (first >= 0) | (second >= 0)
+
+
 def _is_unmarried_child(person, period, parameters):
     """Whether letter 00-16, section VI.B, defines a person as a child.
 
@@ -82,7 +101,7 @@ def _is_unmarried_child(person, period, parameters):
     is_student = (
         person("is_full_time_student", period)
         & (person("age", period) < p.deeming_student_age_limit)
-        & person("is_tax_unit_dependent", period)
+        & _dependent_or_at_home(person, period)
     )
     return (
         (person("is_child", period) | is_student)
@@ -110,13 +129,20 @@ def _support_for_children(person, period, is_child):
     It is unearned income "to the child", not to the adult who receives it
     (POMS SI 00830.420 B.1).
     """
+    linked = linked_child_count(person, period, is_child) > 0
     has_child = (
         person.tax_unit.any(is_child)
         | (_total_on_spouses_other_return(person, period, is_child) > 0)
-        | (linked_child_count(person, period, is_child) > 0)
+        | linked
     )
     support = max_(0, _in_cents(person, period, ["child_support_received"]))
-    return where(has_child & ~is_child, support, 0)
+    # A student can be both a child on MC 338 B and a parent. Do not
+    # count the student or a sibling on a parent's return as their child.
+    own_return = person("is_tax_unit_head", period) & (
+        person.tax_unit.sum(is_child) > 1
+    )
+    student_parent = is_child & ~person("is_child", period) & (own_return | linked)
+    return where((has_child & ~is_child) | student_parent, support, 0)
 
 
 def _support_at_home(person, period, is_child):
@@ -191,7 +217,13 @@ def _numbers_of_own_children(person, period, is_child):
 
 
 def _child_allocations(
-    person, month, parameters, is_applicant, own_children, best_reading
+    person,
+    month,
+    parameters,
+    is_applicant,
+    own_children,
+    best_reading,
+    allocation_base=None,
 ):
     """Return the month's allocation for each child who isn't an applicant.
 
@@ -210,7 +242,11 @@ def _child_allocations(
     if year.start.year >= FIRST_MODELED_YEAR and is_disabled.any():
         is_ineligible = is_ineligible | (is_disabled & ~_receives_ssi_ssp(person, year))
     allocations = ssi_child_allocation(
-        person, month, parameters, is_ineligible & ~is_applicant
+        person,
+        month,
+        parameters,
+        is_ineligible & ~is_applicant,
+        base_amount=allocation_base,
     )
     is_open = np.isfinite(own_children)
     if not is_open.any():
@@ -258,7 +294,7 @@ def _less_support(
 
 
 def _work_expenses(person, period, name, *entries):
-    """Return the year's work expenses that were entered.
+    """Return each month's entered work expenses at an annual rate.
 
     A purchase can count for the 11 months after its own (20 CFR 416.976(e)).
     Without any entry the amount is zero, and the months needn't be calculated.
@@ -270,23 +306,25 @@ def _work_expenses(person, period, name, *entries):
         for month in months
     )
     if not is_entered:
-        return np.zeros(person.count)
-    return max_(0, _in_cents(person, period, [name]))
+        return [np.zeros(person.count)] * MONTHS_IN_YEAR
+    return [
+        max_(0, _in_cents(person, month, [name])) * MONTHS_IN_YEAR
+        for month in period.get_subperiods(MONTH)
+    ]
 
 
 def _ineligible_spouse_income(
     person,
     period,
-    parameters,
+    month,
     unearned,
     earned,
     support,
     is_child,
-    is_applicant,
-    own_children,
+    each,
     best_reading,
 ):
-    """Return what is left of the spouse's yearly unearned and earned income.
+    """Return the spouse's remaining monthly income at an annual rate.
 
     These are SSI's steps (20 CFR 416.1163(a) and (b)): after the support, the
     student exclusion and the ineligible children's allocations come off,
@@ -295,38 +333,24 @@ def _ineligible_spouse_income(
     """
     spouse = _ssi_spouse_index(person, period)
     safe_spouse = np.maximum(spouse, 0)
-    unearned_left = where(spouse >= 0, unearned[safe_spouse], 0) / MONTHS_IN_YEAR
-    earned_left = where(spouse >= 0, earned[safe_spouse], 0) / MONTHS_IN_YEAR
-
-    def student_earnings(month):
-        is_student = person("ssi_student_earned_income", month)[safe_spouse] > 0
-        return is_student * earned_left
+    unearned_left = where(spouse >= 0, unearned[safe_spouse], 0)
+    earned_left = where(spouse >= 0, earned[safe_spouse], 0)
 
     if best_reading:
         support = support + where(spouse >= 0, support[safe_spouse], 0)
     else:
         support = _support_at_home(person, period, is_child)
-    support = support / MONTHS_IN_YEAR
-    total_unearned = np.zeros(person.count)
-    total_earned = np.zeros(person.count)
-    for month in period.get_subperiods(MONTH):
-        after_exclusion = max_(
-            0,
-            earned_left
-            - ssi_student_exclusion(
-                person, month, parameters, student_earnings, deemor=True
-            ),
+    total = ssi_spousal_child_allocation_total(person, month, each)
+    allocations = (
+        _less_support(
+            person, month, each, total, support / MONTHS_IN_YEAR, is_child, best_reading
         )
-        each = _child_allocations(
-            person, month, parameters, is_applicant, own_children, best_reading
-        )
-        total = ssi_spousal_child_allocation_total(person, month, each)
-        allocations = _less_support(
-            person, month, each, total, support, is_child, best_reading
-        )
-        total_unearned += max_(0, unearned_left - allocations)
-        total_earned += max_(0, after_exclusion - max_(0, allocations - unearned_left))
-    return np.round(total_unearned, 2), np.round(total_earned, 2)
+        * MONTHS_IN_YEAR
+    )
+    return (
+        np.round(max_(0, unearned_left - allocations), 2),
+        np.round(max_(0, earned_left - max_(0, allocations - unearned_left)), 2),
+    )
 
 
 def _parents_at_home(person, period, child):
@@ -360,14 +384,14 @@ def _income_from_parents(
     earned,
     support,
     is_child,
-    is_applicant,
+    month,
     child,
     parents_at_home,
-    own_children,
+    each,
     stops_deeming,
     best_reading,
 ):
-    """Return each worker under 18's yearly income from the parents.
+    """Return monthly parental income for a worker under 18 at an annual rate.
 
     MC 338 B, section I: the siblings' allocations, one set of exclusions and
     the SSI rate for one parent or for two come off the parents' income. SSI's
@@ -391,15 +415,10 @@ def _income_from_parents(
         if best_reading
         else _support_at_home(person, period, is_child)[own]
     )
-    allocations = np.zeros(person.count)
-    whole_allocations = np.zeros(person.count)
-    for month in period.get_subperiods(MONTH):
-        each = _child_allocations(
-            person, month, parameters, is_applicant, own_children, best_reading
-        )
-        whole = ssi_parental_child_allocation_total(person, month, child, each)
-        whole_allocations += whole
-        allocations += _less_support(
+    whole = ssi_parental_child_allocation_total(person, month, child, each)
+    whole_allocations = whole * MONTHS_IN_YEAR
+    allocations = (
+        _less_support(
             person,
             month,
             each,
@@ -408,6 +427,8 @@ def _income_from_parents(
             is_child,
             best_reading,
         )
+        * MONTHS_IN_YEAR
+    )
     parents_unearned = total(unearned)
     p = parameters(period).gov.ssa.ssi.amount
     rate = where(counts.sum(axis=1) > 1, p.couple, p.individual)
@@ -515,22 +536,23 @@ def _spousal_deeming_applies(person, period, parameters, spouse_income):
     ineligible spouse, also when aged or disabled (MC 338 instructions,
     section IV, line 3).
 
-    A supplied annual flag takes precedence, as when the screens read
-    is_ssi_spousal_deeming_applies directly.
+    Use a supplied SSI flag only for a worker SSI finds aged, blind or
+    disabled. For everyone else calculate deeming under WDP's own rules.
     """
     supplied = annual_input(person, period, "is_ssi_spousal_deeming_applies")
-    if supplied is not None:
-        return np.asarray(supplied, dtype=bool)
     # 20 CFR 416.1163(d)(1) deems nothing from income "not more than" the
     # difference between the two rates. MC 338, section III, line 6 also deems
     # at exactly the difference.
     p = parameters(period).gov.ssa.ssi.amount
     difference = np.round((p.couple - p.individual) * MONTHS_IN_YEAR, 2)
-    return (
+    calculated = (
         person("ca_wdp_disability_eligible", period)
         & person("ca_wdp_immigration_status_eligible", period)
         & (np.round(spouse_income, 2) > difference)
     )
+    if supplied is None:
+        return calculated
+    return where(person("is_ssi_aged_blind_disabled", period), supplied, calculated)
 
 
 def _income_limits(person, period, parameters):
@@ -539,7 +561,7 @@ def _income_limits(person, period, parameters):
     state_group = person.household("state_group_str", period)
     share = p.states.ca.chhs.wdp.eligibility.income.limit
     fpg_for_one = p.hhs.fpg.first_person[state_group]
-    fpg_for_two = fpg_for_one + p.hhs.fpg.additional_person[state_group]
+    fpg_for_two = fpg(2, state_group, period, parameters)
 
     p_january = parameters(period.first_month).gov
     fbr = p_january.ssa.ssi.amount
@@ -548,8 +570,10 @@ def _income_limits(person, period, parameters):
     # who are living with a parent, guardian, or relative". Blind children have
     # the standards for blind adults (.253).
     is_blind = person("is_blind", period)
-    is_minor = person("is_tax_unit_dependent", period) & (
-        person("age", period) < standard.dependent.age_limit
+    is_minor = (
+        _dependent_or_at_home(person, period)
+        & (person("age", period) < standard.dependent.age_limit)
+        & ~_ssi_is_married(person, period)
     )
     supplement_for_one = select(
         [is_blind, is_minor],
@@ -620,7 +644,9 @@ def _spouse_income_for_wdp_only_worker(person, period, parameters):
         return np.zeros(person.count)
 
     def after_support(month):
-        unearned = person("ssi_unearned_income", month)[safe_spouse]
+        unearned = (
+            person("ssi_unearned_income", month) + _support_adjustment(person, month)
+        )[safe_spouse]
         earned = person("ssi_earned_income", month)[safe_spouse]
         support = max_(
             0, add(person, month, ["child_support_expense", "alimony_expense"])
@@ -657,12 +683,10 @@ def ca_wdp_annual_spousal_deeming_applies(person, period, parameters):
     finding leaves the spouse's income in the budget. Whether the spouse is
     ineligible stays SSI's question.
 
-    A supplied annual flag takes precedence, as when the screens read
-    is_ssi_spousal_deeming_applies directly.
+    Use a supplied SSI flag only for a worker SSI finds aged, blind or
+    disabled. For everyone else calculate deeming under WDP's own rules.
     """
     supplied = annual_input(person, period, "is_ssi_spousal_deeming_applies")
-    if supplied is not None:
-        return supplied
     worker = (
         person("ca_wdp_disability_eligible", period)
         & person("ca_wdp_immigration_status_eligible", period)
@@ -682,7 +706,10 @@ def ca_wdp_annual_spousal_deeming_applies(person, period, parameters):
         _spouse_income_for_wdp_only_worker(person, period, parameters),
     )
     p = parameters(period).gov.ssa.ssi.amount
-    return worker & (spouse_income > (p.couple - p.individual) * MONTHS_IN_YEAR)
+    calculated = worker & (spouse_income > (p.couple - p.individual) * MONTHS_IN_YEAR)
+    if supplied is None:
+        return calculated
+    return where(person("is_ssi_aged_blind_disabled", period), supplied, calculated)
 
 
 def _earlier_income_tests(person, period, parameters):
@@ -700,12 +727,15 @@ def _earlier_income_tests(person, period, parameters):
     deeming_applies = ca_wdp_annual_spousal_deeming_applies(person, period, parameters)
     p = parameters(period).gov
     state_group = person.household("state_group_str", period)
-    fpg = p.hhs.fpg.first_person[state_group] + where(
-        deeming_applies, p.hhs.fpg.additional_person[state_group], 0
+    guideline = where(
+        deeming_applies,
+        fpg(2, state_group, period, parameters),
+        p.hhs.fpg.first_person[state_group],
     )
-    limit = fpg * p.states.ca.chhs.wdp.eligibility.income.limit
+    limit = guideline * p.states.ca.chhs.wdp.eligibility.income.limit
     unearned_income = max_(
         person("ssi_unearned_income", period)
+        + _support_adjustment(person, period)
         - person("ca_wdp_disability_income", period),
         0,
     )
@@ -760,8 +790,74 @@ def _possible_disability_income(person, period, parameters):
     )
 
 
+def _january_pay(person, period, months, stored, estimate):
+    """Return January pay and the index of a single later gap, if any."""
+    sim = person.simulation
+    name = "ssi_earned_income"
+    holder = sim.get_holder(name)
+    fallback = where((stored == 0) & (estimate > 0.5), estimate, stored)
+    # Pay set after the build isn't in the original rows, so they no longer
+    # tell which month is missing.
+    replacements = getattr(holder, "_ltss_set_inputs", ())
+    if any(date in (period.first_month, period) for _, date in replacements):
+        return fallback, None
+
+    situation = getattr(sim, "situation_input", None) or getattr(
+        sim, "_ltss_builder_input", None
+    )
+    people = (situation or {}).get("people", {})
+    if not people or not has_input_for_period(sim, name, period):
+        return fallback, None
+
+    # The saved rows precede expansion. Repeating them is safe only when
+    # the axes leave every person's SSI earnings unchanged.
+    axes = situation.get("axes") or []
+    if (not axes and person.count > len(people)) or any(
+        axis["name"] == name for group in axes for axis in group
+    ):
+        return fallback, None
+
+    check = getattr(holder.variable, "check_set_value", None)
+    if not callable(check):
+        return fallback, None
+
+    def entry(pay, month):
+        value = pay.get(str(month)) if isinstance(pay, dict) else None
+        if value is None:
+            return np.nan
+        try:
+            amount = check(value)
+        except (TypeError, ValueError, ArithmeticError):
+            return np.nan
+        # Core marks omitted rows in sparse inputs with negative zero.
+        return np.nan if amount == 0 and np.signbit(amount) else amount
+
+    entries = np.asarray(
+        [[entry(row.get(name), month) for month in months] for row in people.values()],
+        dtype=np.float64,
+    )
+    reported = np.round(np.resize(entries[:, 0], person.count), 2)
+    missing = ~np.isfinite(entries[:, 1:])
+    count = np.resize(missing.sum(axis=1), person.count)
+    # With several gaps, keep the estimate if wages remain after January.
+    balance = np.round(estimate - reported, 2)
+    entered = np.isfinite(reported)
+    use_report = entered & ((count <= 1) | (balance <= 0.50))
+    january = where(use_report, reported, fallback)
+    gap = where(
+        entered & (stored == 0) & (count == 1),
+        np.resize(missing.argmax(axis=1) + 1, person.count),
+        -1,
+    )
+    return january, gap
+
+
 def ca_wdp_income_tests(person, period, parameters):
-    """Return whether each person passes the 250% test and the SSI/SSP test.
+    """Test each person's income month by month for the 250% and SSI/SSP limits.
+
+    Under 19, passing both tests keeps both satisfied for the rest of the
+    year or until the month of the 19th birthday (42 CFR 435.926). The annual
+    answer uses a majority of months.
 
     MC 338 (250% test) and MC 338 A (SSI/SSP test) share this budget. The
     worker's own disability income is exempt. With spousal deeming, what is
@@ -801,7 +897,16 @@ def ca_wdp_income_tests(person, period, parameters):
             person,
             period,
             "ssi_unearned_income",
-            _in_cents(person, period, sources.unearned),
+            _in_cents(
+                person,
+                period,
+                [
+                    "child_support_received"
+                    if name == "ssi_child_support_income"
+                    else name
+                    for name in sources.unearned
+                ],
+            ),
         )
         - support
     )
@@ -818,7 +923,9 @@ def ca_wdp_income_tests(person, period, parameters):
         & person("ca_wdp_immigration_status_eligible", period)
     )
     child = applies & _ssi_parental_deeming_child(person, period)
-    own_support = is_child * _in_cents(person, period, ["child_support_received"])
+    own_support = is_child * (
+        _in_cents(person, period, ["child_support_received"]) - support
+    )
     own_unearned = max_(
         0, unearned - disability_income - p_income.child_support_share * own_support
     )
@@ -829,33 +936,41 @@ def ca_wdp_income_tests(person, period, parameters):
         max_(0, _in_cents(person, period, ["employment_income"])),
         max_(0, _in_cents(person, period, ["pre_tax_health_insurance_premiums"])),
     )
-    # MC 338 B, line 8, has a student deduction. MC 338 has none. With deemor,
-    # the limit is that of one person, and not of a couple.
-    monthly_student_exclusions = [
-        ssi_student_exclusion(
-            person,
-            month,
-            parameters,
-            lambda each_month: person("ssi_student_earned_income", each_month),
-            deemor=True,
-        )
-        for month in period.get_subperiods(MONTH)
+    months = period.get_subperiods(MONTH)
+    supplied = [monthly_input(person, month, "ssi_earned_income") for month in months]
+    # Core can store month selectors on a yearly variable as years
+    # starting in those months. January alone also denotes an annual input.
+    shifted = [month.start.period(YEAR) for month in months]
+    has_schedule = any(
+        has_input_for_period(person.simulation, "ssi_earned_income", date)
+        for date in shifted[1:]
+    )
+    if has_schedule and all(value is None for value in supplied):
+        supplied = [
+            monthly_input(person, date, "ssi_earned_income") for date in shifted
+        ]
+    monthly_pay = [
+        np.zeros(person.count)
+        if value is None
+        else np.round(np.asarray(value, dtype=np.float64), 2)
+        for value in supplied
     ]
-    student_exclusion = is_child * sum(monthly_student_exclusions)
+    has_pay = np.any(np.asarray(monthly_pay[1:]) > 0, axis=0)
+    started_work = ~has_pay
     # Without an entry, the model takes everyone aged 5 to 17 for a student.
     is_school_entered = any(
         has_input_for_period(person.simulation, name, period)
         for name in ("is_full_time_student", "is_in_k12_school")
     )
     is_known_student = is_school_entered | ~person("is_child", period)
-    earned = max_(
+    annual_earned = max_(
         0,
         _yearly_total(person, period, "ca_wdp_gross_earned_income", earned_parts)
         - premiums,
     )
     # MC 338, line 15, and MC 338 B, line 8, take the impairment-related work
     # expenses of the people who apply off the earnings.
-    impairment_expenses = _work_expenses(
+    impairment = _work_expenses(
         person,
         period,
         "medicaid_ltss_impairment_related_work_expenses",
@@ -867,28 +982,81 @@ def ca_wdp_income_tests(person, period, parameters):
     # or gets Social Security disability benefits.
     spouse = _ssi_spouse_index(person, period)
     safe_spouse = np.maximum(spouse, 0)
-    deemors_earned = _yearly_total(
-        person, period, "ssi_earned_income", earned_parts - premiums
-    )
-    deemors_earned = (
-        deemors_earned
-        + where(spouse >= 0, min_(0, deemors_earned[safe_spouse]), 0)
-        - where(
-            person("social_security_disability", period) > 0, impairment_expenses, 0
-        )
-        - where(
-            person("is_blind", period),
-            _work_expenses(person, period, "medicaid_ltss_blind_work_expenses"),
-            0,
-        )
-    )
-    # 20 CFR 416.1161(a)(2) and (3): nothing is deemed from need-based aid or
-    # from the income that was counted for it.
+    blind = _work_expenses(person, period, "medicaid_ltss_blind_work_expenses")
+    annual_pay = earned_parts - premiums
+    entered_pay = _yearly_total(person, period, "ssi_earned_income", annual_pay)
+    if has_schedule:
+        # Monthly entries of one person store zero for everybody without any.
+        is_yearly = ~has_pay & (entered_pay != 0)
+        # Each source has already been rounded to cents in double precision.
+        rest = np.round(annual_pay - np.sum(monthly_pay, axis=0), 2)
+        january, gap = _january_pay(person, period, months, monthly_pay[0], rest)
+        monthly_pay[0] = where(has_pay, january, monthly_pay[0])
+        if gap is not None:
+            # Subtract any restored January payment before filling the gap.
+            balance = np.round(annual_pay - np.sum(monthly_pay, axis=0), 2)
+            fill = has_pay & (balance > 0.5)
+            for index in range(1, MONTHS_IN_YEAR):
+                monthly_pay[index] = where(
+                    fill & (gap == index), balance, monthly_pay[index]
+                )
+        entered_pay = where(is_yearly, entered_pay, annual_pay)
+    annual_pay = entered_pay
+    # 20 CFR 416.1161(a)(2) and (3) exclude need-based aid and income
+    # already counted for that aid.
     has_need_based_aid = person("ssi_receives_public_income_maintenance", period)
-    deemors_income = [
-        where(has_need_based_aid, 0, income)
-        for income in _after_support(person, period, unearned, deemors_earned)
-    ]
+
+    def after_support(month):
+        index = month.start.month - 1
+        pay = where(has_pay, monthly_pay[index] * MONTHS_IN_YEAR, annual_pay)
+        adjusted = (
+            pay
+            + where(spouse >= 0, min_(0, pay[safe_spouse]), 0)
+            - where(
+                person("social_security_disability", period) > 0, impairment[index], 0
+            )
+            - where(person("is_blind", period), blind[index], 0)
+        )
+        return tuple(
+            where(has_need_based_aid, 0, income)
+            for income in _after_support(person, period, unearned, adjusted)
+        )
+
+    by_month = {}
+    for index, month in enumerate(months):
+        if index and all(
+            np.array_equal(values[index], values[0])
+            for values in (monthly_pay, impairment, blind)
+        ):
+            by_month[month] = by_month[months[0]]
+        else:
+            by_month[month] = after_support(month)
+    # MC 338 B uses the student's actual wages. SSI's stored student
+    # amount can reflect January alone when Core stored rolling years.
+    if any(value is not None for value in supplied):
+        limit = p.ssa.ssi.income.exclusions.blind_or_disabled_working_student.age_limit
+        student = person("is_full_time_student", period) & (
+            person("age", period) < limit
+        )
+        student_wages = {
+            month: where(
+                student,
+                max_(0, where(has_pay, monthly_pay[i], annual_pay / MONTHS_IN_YEAR)),
+                0,
+            )
+            for i, month in enumerate(months)
+        }
+    else:
+        student_wages = {
+            month: person("ssi_student_earned_income", month) for month in months
+        }
+
+    def student_pay(month):
+        return student_wages[month]
+
+    def spouse_student_pay(month):
+        return where(student_pay(month) > 0, by_month[month][1] / MONTHS_IN_YEAR, 0)
+
     both_apply = (spouse >= 0) & applies & applies[safe_spouse]
     poverty_limits, ssi_ssp_limits = _income_limits(person, period, parameters)
     fewest_own, most_own = _numbers_of_own_children(person, period, is_child)
@@ -915,12 +1083,12 @@ def ca_wdp_income_tests(person, period, parameters):
         spouse_unearned, spouse_earned = _ineligible_spouse_income(
             person,
             period,
-            parameters,
-            *deemors_income,
+            month,
+            deemor_unearned,
+            spouse_earned_after_exclusion,
             support,
             is_child,
-            applies & is_child,
-            most_own if best_reading else fewest_own,
+            allocations_best if best_reading else allocations_worst,
             best_reading,
         )
         counts_spouse = _spousal_deeming_applies(
@@ -998,34 +1166,134 @@ def ca_wdp_income_tests(person, period, parameters):
             may_pass,
         )
 
-    results, passes_for_sure, may_pass = settled_tests(0, 0)
-    if not deems_from_parents:
-        return results
-    receives_ssi_ssp = _receives_ssi_ssp(person, period)
-    may_participate = applies & person("ca_wdp_asset_eligible", period)
+    if deems_from_parents:
+        receives_ssi_ssp = _receives_ssi_ssp(person, period)
+        may_participate = applies & person("ca_wdp_asset_eligible", period)
 
-    def from_parents(own_children, best_reading):
+    def from_parents(each, best_reading, passes):
         # A parent whose own answer is open may be in the program or not.
-        passes = may_pass if best_reading else passes_for_sure
         return _income_from_parents(
             person,
             period,
             parameters,
-            *deemors_income,
+            deemor_unearned,
+            deemor_earned,
             support,
             is_child,
-            applies & is_child,
+            month,
             child,
             parents_at_home,
-            own_children,
+            each,
             receives_ssi_ssp | (may_participate & passes),
             best_reading,
         )
 
-    # If the count of own children doesn't cover every child, the worker may be
-    # someone else's, and nothing is deemed.
-    results, _, _ = settled_tests(
-        from_parents(fewest_own, False),
-        where(np.isfinite(fewest_own), 0, from_parents(most_own, True)),
-    )
-    return results
+    def monthly_tests():
+        results, passes_for_sure, may_pass = settled_tests(0, 0)
+        if not deems_from_parents:
+            return results
+        # An uncertain child link can mean nothing is deemed.
+        results, _, _ = settled_tests(
+            from_parents(allocations_worst, False, passes_for_sure),
+            where(
+                np.isfinite(fewest_own),
+                0,
+                from_parents(allocations_best, True, may_pass),
+            ),
+        )
+        return results
+
+    # MC 338 B, line 8, has a student deduction. MC 338 has none. With deemor,
+    # the limit is that of one person, and not of a couple.
+    # Keep annual units throughout so a twelfth of a cent is never lost.
+    # Reuse the worksheet when its inputs stay the same.
+    previous = None
+    # Core divides a monthly age entered once for the year by twelve. Its months
+    # add up to the age, and those of a worker of 10 or over to 120 or more.
+    total_age = np.round(add(person, period, ["age_in_month"]), 1)
+    is_entered_once = (total_age < 10 * MONTHS_IN_YEAR) & (person("age", period) >= 19)
+    under_19 = [
+        where(is_entered_once, total_age, person("age_in_month", month)) < 19
+        for month in months
+    ]
+    continuous = np.zeros(person.count, dtype=bool)
+    counts = np.zeros((3, person.count), dtype=int)
+    for index, month in enumerate(months):
+        earned = where(has_pay, monthly_pay[index] * MONTHS_IN_YEAR, annual_earned)
+        impairment_expenses = impairment[index]
+        student_exclusion = (
+            is_child
+            * MONTHS_IN_YEAR
+            * ssi_student_exclusion(person, month, parameters, student_pay, deemor=True)
+        )
+        deemor_unearned, deemor_earned = by_month[month]
+        spouse_earned_after_exclusion = max_(
+            0,
+            deemor_earned
+            - MONTHS_IN_YEAR
+            * ssi_student_exclusion(
+                person, month, parameters, spouse_student_pay, deemor=True
+            ),
+        )
+        allocation_base = None
+        if has_schedule:
+            # SSI subtracts its own student-adjusted earnings from the
+            # allocation. Replace just that amount for rolling-year inputs.
+            rates = parameters(month).gov.ssa.ssi.amount
+            stored = max_(
+                0, person("ssi_earned_income", month)
+            ) - ssi_student_exclusion(
+                person,
+                month,
+                parameters,
+                lambda m: person("ssi_student_earned_income", m),
+                family_budget=True,
+            )
+            actual = max_(
+                0, where(has_pay, monthly_pay[index], annual_pay / MONTHS_IN_YEAR)
+            ) - ssi_student_exclusion(
+                person, month, parameters, student_pay, family_budget=True
+            )
+            allocation_base = rates.couple - rates.individual + stored - actual
+        allocations_worst = _child_allocations(
+            person,
+            month,
+            parameters,
+            applies & is_child,
+            fewest_own,
+            False,
+            allocation_base,
+        )
+        allocations_best = _child_allocations(
+            person,
+            month,
+            parameters,
+            applies & is_child,
+            most_own,
+            True,
+            allocation_base,
+        )
+        current = (
+            earned,
+            impairment_expenses,
+            student_exclusion,
+            deemor_unearned,
+            deemor_earned,
+            spouse_earned_after_exclusion,
+            allocations_worst,
+            allocations_best,
+        )
+        if previous is None or any(
+            not np.array_equal(a, b) for a, b in zip(previous, current)
+        ):
+            poverty, ssi = monthly_tests()
+            previous = current
+        # Keep the cached worksheet unchanged when the pay history changes.
+        started_work |= monthly_pay[index] > 0
+        together = started_work & poverty & ssi
+        # Cover lasts through the month of the 19th birthday.
+        continuous &= under_19[max(index - 1, 0)]
+        continuous |= under_19[index] & together
+        counts += (np.stack((poverty, ssi, together)) & started_work) | continuous
+    poverty, ssi, together = counts > MONTHS_IN_YEAR // 2
+    return poverty & (~ssi | together), ssi

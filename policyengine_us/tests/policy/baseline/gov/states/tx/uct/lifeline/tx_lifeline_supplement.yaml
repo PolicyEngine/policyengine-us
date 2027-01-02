@@ -655,6 +655,8 @@
           2026: false
         has_medicaid_health_coverage_at_interview:
           2026: false
+        receives_medicaid_long_term_care_services:
+          2026: false
         is_in_medicaid_facility:
           2026: false
     tax_units:
@@ -699,6 +701,8 @@
         has_chip_health_coverage_at_interview:
           2026: false
         has_medicaid_health_coverage_at_interview:
+          2026: false
+        receives_medicaid_long_term_care_services:
           2026: false
         is_in_medicaid_facility:
           2026: false
@@ -851,3 +855,62 @@
     tx_lifeline_eligible:
       2026: [true, true, false]
     tx_lifeline_supplement: [3.5, 3.5, 0]
+
+# No SNAP or CHIP. In the reduced-price band, a reported preschool lunch
+# needs a category. A K-12 student can also have an earlier free approval.
+- name: Migrant preschool and school children, ordinary preschooler and earlier free lunch approval
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, employment_income: 36_500}
+      child1: {age: 4, takes_up_chip_if_eligible: false, is_migratory_child: true}
+      parent2: {age: 35, employment_income: 36_500}
+      child2: {age: 4, takes_up_chip_if_eligible: false}
+      parent3: {age: 35, employment_income: 36_500}
+      child3: {age: 6, takes_up_chip_if_eligible: false, is_migratory_child: true}
+      parent4: {age: 35, employment_income: 36_500}
+      child4: {age: 9, takes_up_chip_if_eligible: false, tx_lifeline_approved_for_free_school_lunch: true}
+      parent5: {age: 35, employment_income: 36_500}
+      child5: {age: 9, takes_up_chip_if_eligible: false}
+      parent6: {age: 35, employment_income: 36_500, tx_lifeline_approved_for_free_school_lunch: false}
+      child6: {age: 9, takes_up_chip_if_eligible: false, tx_lifeline_approved_for_free_school_lunch: false}
+      parent7: {age: 35, employment_income: 95_000}
+      child7: {age: 9, tx_lifeline_approved_for_free_school_lunch: true}
+    tax_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+      unit3: {members: [parent3, child3]}
+      unit4: {members: [parent4, child4]}
+      unit5: {members: [parent5, child5]}
+      unit6: {members: [parent6, child6]}
+      unit7: {members: [parent7, child7]}
+    spm_units:
+      family1: {members: [parent1, child1], snap: 0, free_school_meals: 650}
+      family2: {members: [parent2, child2], snap: 0, free_school_meals: 650}
+      family3: {members: [parent3, child3], snap: 0, free_school_meals: 650}
+      family4: {members: [parent4, child4], snap: 0, free_school_meals: 650}
+      family5: {members: [parent5, child5], snap: 0, free_school_meals: 650}
+      family6: {members: [parent6, child6], snap: 0, free_school_meals: 650}
+      family7: {members: [parent7, child7], snap: 0, free_school_meals: 0}
+    households:
+      home1: {members: [parent1, child1], state_code: TX}
+      home2: {members: [parent2, child2], state_code: TX}
+      home3: {members: [parent3, child3], state_code: TX}
+      home4: {members: [parent4, child4], state_code: TX}
+      home5: {members: [parent5, child5], state_code: TX}
+      home6: {members: [parent6, child6], state_code: TX}
+      home7: {members: [parent7, child7], state_code: TX}
+  output:
+    tx_lifeline_supplement:
+      2026-01: [3.5, 0, 3.5, 3.5, 0, 0, 3.5]
+
+- name: Ordinary Texas renter below the income limit
+  period: 2026
+  input:
+    state_code: TX
+    age: 35
+    employment_income: 20_000
+    rent: 9_600
+  output:
+    tx_lifeline_supplement:
+      2026-01: 3.5

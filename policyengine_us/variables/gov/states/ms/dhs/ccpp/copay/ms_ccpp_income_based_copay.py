@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ms.dhs.ccpp.ms_ccpp_countable_military_retirement_income import (
+    family_size,
+)
+from policyengine_us.variables.gov.states.ms.dhs.ccpp.ms_ccpp_countable_income import (
+    monthly_income as countable_income,
+)
 
 
 class ms_ccpp_income_based_copay(Variable):
@@ -18,13 +24,9 @@ class ms_ccpp_income_based_copay(Variable):
         # Estimate the fee where the FY 2027 chart does not supply a row.
         p = parameters(period).gov.states.ms.dhs.ccpp.copay
         p_income = parameters(period).gov.states.ms.dhs.ccpp.income
-        monthly_income = max_(
-            spm_unit("ms_ccpp_countable_income", period).astype(np.float32), 0
-        )
-        fee_scale_size = min_(
-            spm_unit("spm_unit_size", period.this_year), p.max_family_size
-        )
-        monthly_smi = spm_unit("ms_ccpp_smi", period).astype(np.float32)
+        monthly_income = max_(countable_income(spm_unit, period), 0)
+        fee_scale_size = min_(family_size(spm_unit, period), p.max_family_size)
+        monthly_smi = spm_unit("ms_ccpp_smi", period)
         very_low_income = (
             monthly_income <= monthly_smi * p_income.very_low_income_smi_rate
         )
@@ -37,14 +39,14 @@ class ms_ccpp_income_based_copay(Variable):
 
     def formula_2026_10_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.ms.dhs.ccpp.copay
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = family_size(spm_unit, period)
         rows = np.asarray(p.fee_scale_income_rows)
         first_size = 2
         last_size = first_size + len(rows) - 1
         size_index = clip(size, first_size, last_size) - first_size
         first_paid_row, higher_rate_row, end = rows[size_index].T
 
-        monthly_income = spm_unit("ms_ccpp_countable_income", period)
+        monthly_income = countable_income(spm_unit, period)
         annual_income = np.round(monthly_income * MONTHS_IN_YEAR, 2)
         row_income = np.floor(annual_income / 1_000) * 1_000
         rate_size = min_(size, p.max_family_size)

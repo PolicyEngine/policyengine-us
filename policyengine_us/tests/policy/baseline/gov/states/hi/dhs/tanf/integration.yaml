@@ -50,10 +50,11 @@
     hi_tanf_gross_income_eligible: true
     hi_tanf_countable_earned_income: 0
     hi_tanf_countable_income: 0
-    # SOA = 1265 × 0.48 × 0.80 = 485.76 (mandatory-work steady-state)
-    hi_tanf_maximum_benefit: 485.76
+    # Continuing comparison standard: floor(1265 × 0.48 × 0.80) = 485.
+    hi_tanf_maximum_benefit: 485
     hi_tanf_eligible: true
-    hi_tanf: 485.76
+    # No history given. floor(1,265 × .48 × .80) - 0 = 485.
+    hi_tanf: 485
 
 - name: Case 2, single parent with child, moderate earned income.
   period: 2024-01
@@ -71,6 +72,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
+        is_tanf_enrolled: true
     tax_units:
       tax_unit:
         members: [person1, person2]
@@ -89,11 +91,11 @@
     # Step 3: 55% = 1_000 * 0.55 = 550, After: 1_000 - 550 = 450
     hi_tanf_countable_earned_income: 450
     hi_tanf_countable_income: 450
-    # SOA = 1265 × 0.48 × 0.80 = 485.76 (mandatory-work steady-state)
-    hi_tanf_maximum_benefit: 485.76
+    # Continuing comparison standard: floor(1265 × 0.48 × 0.80) = 485.
+    hi_tanf_maximum_benefit: 485
     hi_tanf_eligible: true
-    # Benefit = 485.76 - 450 = 35.76
-    hi_tanf: 35.76
+    # Continuing payment: floor(1,265 × .48 × .80) - 450 = 35.
+    hi_tanf: 35
 
 - name: Case 3, family of 3 with income exceeding SOA.
   period: 2024-01
@@ -132,10 +134,11 @@
     # Step 3: 55% = 990, After: 810
     hi_tanf_countable_earned_income: 810
     hi_tanf_countable_income: 810
-    # SOA = 1590 × 0.48 × 0.80 = 610.56 (mandatory-work steady-state)
-    hi_tanf_maximum_benefit: 610.56
-    hi_tanf_eligible: true
-    # Benefit = max(610.56 - 810, 0) = 0 (countable income exceeds SOA)
+    # Continuing comparison standard: floor(1590 × 0.48 × 0.80) = 610.
+    hi_tanf_maximum_benefit: 610
+    # Applicant net income = $1,800 - $648 = $1,152, above the full $763 standard.
+    hi_tanf_eligible: false
+    # Initial net income exceeds the full standard, so the payment is zero.
     hi_tanf: 0
 
 - name: Case 4, family of 3 over gross income limit.
@@ -170,6 +173,7 @@
     # Over gross limit of $2,941.50 for family of 3
     hi_tanf_gross_income_eligible: false
     hi_tanf_eligible: false
+    # Gross income exceeds the gross limit, so the payment is zero.
     hi_tanf: 0
 
 - name: Case 5, family with unearned income only.
@@ -200,11 +204,11 @@
     hi_tanf_gross_income_eligible: true
     hi_tanf_countable_earned_income: 0
     hi_tanf_countable_income: 400
-    # SOA = 1265 × 0.48 × 0.80 = 485.76 (mandatory-work steady-state)
-    hi_tanf_maximum_benefit: 485.76
+    # Continuing comparison standard: floor(1265 × 0.48 × 0.80) = 485.
+    hi_tanf_maximum_benefit: 485
     hi_tanf_eligible: true
-    # Benefit = 485.76 - 400 = 85.76
-    hi_tanf: 85.76
+    # No history given. floor(1,265 × .48 × .80) - 400 = 85.
+    hi_tanf: 85
 
 - name: Case 6, family with both earned and unearned income.
   period: 2024-01
@@ -245,11 +249,11 @@
     hi_tanf_countable_earned_income: 270
     # Total countable = 270 + 300 = 570
     hi_tanf_countable_income: 570
-    # SOA = 1590 × 0.48 × 0.80 = 610.56 (mandatory-work steady-state)
-    hi_tanf_maximum_benefit: 610.56
+    # Continuing comparison standard: floor(1590 × 0.48 × 0.80) = 610.
+    hi_tanf_maximum_benefit: 610
     hi_tanf_eligible: true
-    # Benefit = 610.56 - 570 = 40.56
-    hi_tanf: 40.56
+    # No history given. floor(1,590 × .48 × .80) - 570 = 40.
+    hi_tanf: 40
 
 - name: Case 7, child care expenses do not reduce countable income in full pipeline.
   period: 2024-01
@@ -268,6 +272,7 @@
     spm_units:
       spm_unit:
         members: [person1, person2]
+        is_tanf_enrolled: true
         # $1,800/year = $150/month childcare
         childcare_expenses: 1_800
     tax_units:
@@ -290,11 +295,11 @@
     # No dependent care deduction: 450
     hi_tanf_countable_earned_income: 450
     hi_tanf_countable_income: 450
-    # SOA = 1265 × 0.48 × 0.80 = 485.76 (mandatory-work steady-state)
-    hi_tanf_maximum_benefit: 485.76
+    # Continuing comparison standard: floor(1265 × 0.48 × 0.80) = 485.
+    hi_tanf_maximum_benefit: 485
     hi_tanf_eligible: true
-    # Benefit = 485.76 - 450 = 35.76
-    hi_tanf: 35.76
+    # Continuing payment: floor(1,265 × .48 × .80) - 450 = 35.
+    hi_tanf: 35
 
 - name: Case 8, single person with no income.
   period: 2024-01
@@ -319,10 +324,11 @@
     hi_tanf_gross_income_eligible: true
     hi_tanf_countable_earned_income: 0
     hi_tanf_countable_income: 0
-    # SOA = 939 × 0.48 × 0.80 = 360.576 (mandatory-work steady-state)
-    hi_tanf_maximum_benefit: 360.576
+    # Continuing comparison standard: floor(939 × 0.48 × 0.80) = 360.
+    hi_tanf_maximum_benefit: 360
     # Note: Demographic eligibility requires a minor child
     hi_tanf_eligible: false
+    # No eligible child or qualifying pregnancy, so the payment is zero.
     hi_tanf: 0
 
 - name: Case 9, family of 5 with moderate income.
@@ -355,6 +361,8 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3, person4, person5]
+        # Applicant net is $1,400 - $504 + $200 = $1,096, above $1,076.
+        is_tanf_enrolled: true
     tax_units:
       tax_unit:
         members: [person1, person2, person3, person4, person5]
@@ -374,8 +382,721 @@
     hi_tanf_countable_earned_income: 630
     # Total countable = 630 + 200 = 830
     hi_tanf_countable_income: 830
-    # SOA = 2242 × 0.48 × 0.80 = 860.928 (mandatory-work steady-state)
-    hi_tanf_maximum_benefit: 860.928
+    # Continuing comparison standard: floor(2242 × 0.48 × 0.80) = 860.
+    hi_tanf_maximum_benefit: 860
     hi_tanf_eligible: true
-    # Benefit = 860.928 - 830 = 30.928
-    hi_tanf: 30.928
+    # Continuing payment: floor(2,242 × .48 × .80) - 830 = 30.
+    hi_tanf: 30
+
+- name: Case 10, calculated SSI leaves only the grandchild in the grant.
+  period: 2026
+  input:
+    people:
+      grandmother: {age: 68}
+      child: {age: 6}
+    households:
+      home: {members: [grandmother, child], state_code: HI}
+  output:
+    # One child, no work reduction. floor(939 × .62) × 12 = 6,984.
+    hi_tanf: 6_984
+
+- name: Case 11, another home's entered SSI leaves calculated SSI intact for TANF.
+  period: 2026
+  input:
+    people:
+      grandmother: {age: 68}
+      child: {age: 6}
+      other: {age: 40, ssi: 1_200}
+      other_child: {age: 8}
+    spm_units:
+      first: {members: [grandmother, child]}
+      second: {members: [other, other_child]}
+    families:
+      first: {members: [grandmother, child]}
+      second: {members: [other, other_child]}
+    tax_units:
+      first: {members: [grandmother, child]}
+      second: {members: [other, other_child]}
+    households:
+      first: {members: [grandmother, child], state_code: HI}
+      second: {members: [other, other_child], state_code: HI}
+  output:
+    # Both adults receive SSI. Each child's grant is 582 × 12 = 6,984.
+    hi_tanf: [6_984, 6_984]
+
+- name: Case 12, calculated SSI and two grandchildren.
+  period: 2026
+  input:
+    people:
+      grandmother: {age: 68}
+      first: {age: 6}
+      second: {age: 7}
+    households:
+      home: {members: [grandmother, first, second], state_code: HI}
+  output:
+    # Two children only. floor(1,265 × .62) × 12 = 9,408.
+    hi_tanf: 9_408
+
+- name: Case 13, parent with calculated disability SSI.
+  period: 2026
+  input:
+    people:
+      parent: {age: 36, is_disabled: true, meets_ssi_disability_criteria: true}
+      child: {age: 6}
+    households:
+      home: {members: [parent, child], state_code: HI}
+  output:
+    # The child's full one-person standard is 582 × 12 = 6,984.
+    hi_tanf: 6_984
+
+- name: Case 14, a part-time pupil works 32 hours each week.
+  period: 2026
+  input:
+    people:
+      parent: {age: 37}
+      child:
+        age: 17
+        hi_tanf_part_time_secondary_student: true
+        weekly_hours_worked_before_lsr: 32
+        employment_income: 9_000
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child], state_code: HI}
+  output:
+    # 750 - 150 - 200 = 400. Count 400 - 144 = 256.
+    # (627 - 256) × 12 = 4,452.
+    hi_tanf: 4_452
+
+- name: Case 15, a minor parent studies part time after both full months.
+  period: 2026
+  input:
+    people:
+      parent: {age: 17, is_parent: true, hi_tanf_part_time_secondary_student: true}
+      child: {age: 1}
+    spm_units:
+      unit: {members: [parent, child], hi_tanf_full_months_received: 2}
+    households:
+      home: {members: [parent, child], state_code: HI}
+  output:
+    # State plan p. 82 protects enrollment. floor(1,265 × .62) × 12 = 9,408.
+    hi_tanf: 9_408
+
+- name: Case 16, siblings alone with neither identified as a parent.
+  period: 2026
+  input:
+    people:
+      older: {age: 17, is_parent: false}
+      younger: {age: 4, is_parent: false}
+    households:
+      home: {members: [older, younger], state_code: HI}
+  output:
+    # Neither child has a qualifying caretaker. The grant is zero.
+    hi_tanf: 0
+
+- name: Case 17, pregnancy with a spouse after both full months.
+  period: 2026-12
+  input:
+    people:
+      applicant:
+        age: {2026: 29}
+        is_pregnant: {2026: true}
+        current_pregnancy_month: 9
+      spouse:
+        age: {2026: 30}
+        tanf_gross_unearned_income: 618
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    spm_units:
+      unit: {members: [applicant, spouse], hi_tanf_full_months_received: 2}
+    households:
+      home: {members: [applicant, spouse], state_code: {2026: HI}}
+  output:
+    # Set aside 627 - 465 = 162. Deem 618 - 162 = 456.
+    # 465 - 456 = 9, below the 10 dollar minimum.
+    hi_tanf_deemed_spouse_income: 456
+    hi_tanf: 0
+
+- name: Case 18, disabled spouse's annual care just below the full-time cap.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 32
+        employment_income: 18_000
+        weekly_hours_worked_before_lsr: 32
+        pension_income: 11.88
+      spouse: {age: 30, is_disabled: true, takes_up_ssi_if_eligible: false, care_expenses: 2_099.94}
+      first: {age: 4}
+      second: {age: 6}
+      third: {age: 8}
+    households:
+      home: {members: [worker, spouse, first, second, third], state_code: HI}
+  output:
+    # floor(2,099.94 / 12) = 174. The pension rounds down to zero.
+    # Count 1,500 - 300 - 200 - 550 - 174 = 276. (1,112 - 276) × 12 = 10,032.
+    hi_tanf: 10_032
+
+- name: Case 19, December income is a cent lower than the other months.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 32
+        pension_income: 7_415.99
+        tanf_gross_unearned_income:
+          2026-01: 618
+          2026-02: 618
+          2026-03: 618
+          2026-04: 618
+          2026-05: 618
+          2026-06: 618
+          2026-07: 618
+          2026-08: 618
+          2026-09: 618
+          2026-10: 618
+          2026-11: 618
+          2026-12: 617.99
+      child: {age: 5}
+    households:
+      home: {members: [parent, child], state_code: HI}
+  output:
+    # 627 - 618 = 9 withheld eleven times. December pays 627 - 617 = 10.
+    hi_tanf: 10
+
+- name: Case 20, an id identifies the minor parent even below the assumed age gap.
+  period: 2026
+  input:
+    people:
+      parent: {age: 17, person_id: 1}
+      child: {age: 6, person_id: 2, parent_1_id: 1}
+    households:
+      home: {members: [parent, child], state_code: HI}
+  output:
+    # Full-time school keeps the full two-person standard, 784 × 12 = 9,408.
+    hi_tanf: 9_408
+
+- name: Case 21, pension and interest round down separately without an entered total.
+  period: 2026
+  input:
+    people:
+      parent: {age: 32, pension_income: 7_413, interest_income: 3}
+      child: {age: 5}
+    households:
+      home: {members: [parent, child], state_code: HI}
+  output:
+    # floor(617.75) + floor(.25) = 617. (627 - 617) × 12 = 120.
+    hi_tanf: 120
+
+- name: Case 22, part-time pupils on either side of 32 weekly hours.
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 40}
+      child_a: {age: 17, hi_tanf_part_time_secondary_student: true, weekly_hours_worked_before_lsr: 31, employment_income: 9_000}
+      parent_b: {age: 40}
+      child_b: {age: 17, hi_tanf_part_time_secondary_student: true, weekly_hours_worked_before_lsr: 33, employment_income: 9_000}
+    spm_units:
+      a: {members: [parent_a, child_a], is_tanf_enrolled: true}
+      b: {members: [parent_b, child_b], is_tanf_enrolled: true}
+    families:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+    tax_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+    households:
+      a: {members: [parent_a, child_a], state_code: HI}
+      b: {members: [parent_b, child_b], state_code: HI}
+  output:
+    # At 31 hours exclude the wages, 627 × 12 = 7,524. At 33 count
+    # (750 - 150 - 200) × .64 = 256, so (627 - 256) × 12 = 4,452.
+    hi_tanf: [7_524, 4_452]
+
+- name: Case 23, grandmother enters zero SSI.
+  period: 2026
+  input:
+    people:
+      caregiver: {age: 68, ssi: 0}
+      child: {age: 6}
+    households:
+      home: {members: [caregiver, child], state_code: HI}
+  output:
+    # No work reduction at age 68. floor(1,265 × .62) × 12 = 9,408.
+    hi_tanf: 9_408
+
+- name: Case 24, disabled parent enters zero SSI.
+  period: 2026
+  input:
+    people:
+      caregiver: {age: 36, is_disabled: true, meets_ssi_disability_criteria: true, ssi: 0}
+      child: {age: 6}
+    households:
+      home: {members: [caregiver, child], state_code: HI}
+  output:
+    # Disability exempts the parent from work. 784 × 12 = 9,408.
+    hi_tanf: 9_408
+
+- name: Case 25, only the first grandmother enters zero SSI.
+  period: 2026
+  input:
+    people:
+      grandmother_a: {age: 68, ssi: 0}
+      child_a: {age: 6}
+      grandmother_b: {age: 68}
+      child_b: {age: 6}
+    spm_units:
+      a: {members: [grandmother_a, child_a]}
+      b: {members: [grandmother_b, child_b]}
+    families:
+      a: {members: [grandmother_a, child_a]}
+      b: {members: [grandmother_b, child_b]}
+    tax_units:
+      a: {members: [grandmother_a, child_a]}
+      b: {members: [grandmother_b, child_b]}
+    households:
+      a: {members: [grandmother_a, child_a], state_code: HI}
+      b: {members: [grandmother_b, child_b], state_code: HI}
+  output:
+    # Zero SSI leaves two members ($784/month), calculated SSI one ($582/month).
+    hi_tanf: [9_408, 6_984]
+
+- name: Case 26, only the second grandmother enters zero SSI.
+  period: 2026
+  input:
+    people:
+      grandmother_a: {age: 68}
+      child_a: {age: 6}
+      grandmother_b: {age: 68, ssi: 0}
+      child_b: {age: 6}
+    spm_units:
+      a: {members: [grandmother_a, child_a]}
+      b: {members: [grandmother_b, child_b]}
+    families:
+      a: {members: [grandmother_a, child_a]}
+      b: {members: [grandmother_b, child_b]}
+    tax_units:
+      a: {members: [grandmother_a, child_a]}
+      b: {members: [grandmother_b, child_b]}
+    households:
+      a: {members: [grandmother_a, child_a], state_code: HI}
+      b: {members: [grandmother_b, child_b], state_code: HI}
+  output:
+    # Zero SSI leaves two members ($784/month), calculated SSI one ($582/month).
+    hi_tanf: [6_984, 9_408]
+
+- name: Case 27, grandmother enters zero SSI only in January.
+  period: 2026
+  input:
+    people:
+      caregiver: {age: 68, ssi: {2026-01: 0}}
+      child: {age: 6}
+    households:
+      home: {members: [caregiver, child], state_code: HI}
+  output:
+    # 784 for January plus 582 × 11 for the remaining months.
+    hi_tanf: 7_186
+
+- name: Case 28, reported SSI receipt counts even with a zero payment.
+  period: 2026
+  input:
+    people:
+      caregiver: {age: 68, ssi: 0, receives_ssi: true}
+      child: {age: 6}
+    households:
+      home: {members: [caregiver, child], state_code: HI}
+  output:
+    # Only the child counts. 582 × 12 = 6,984.
+    hi_tanf: 6_984
+
+- name: Case 29, an exempt parent leaves the next family's work duty as it is.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      adult_a: {age: 30, hi_tanf_work_exempt: true}
+      baby_a: {age: 0}
+      adult_b: {age: 40}
+      child_b: {age: 8}
+    marital_units:
+      a_adults: {members: [adult_a]}
+      a_baby: {members: [baby_a]}
+      b_adults: {members: [adult_b]}
+      b_child: {members: [child_b]}
+    tax_units:
+      a: {members: [adult_a, baby_a]}
+      b: {members: [adult_b, child_b]}
+    families:
+      a: {members: [adult_a, baby_a]}
+      b: {members: [adult_b, child_b]}
+    spm_units:
+      a: {members: [adult_a, baby_a]}
+      b: {members: [adult_b, child_b]}
+    households:
+      a: {members: [adult_a, baby_a], state_code: HI}
+      b: {members: [adult_b, child_b], state_code: HI}
+  output:
+    # The exempt parent keeps $784 a month. The other family's 20% cut stays:
+    # floor(1,265 x .62 x .80) = $627.
+    hi_tanf: [9_408, 7_524]
+
+- name: Case 30, one exempt adult of two leaves the reduced standard.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      adult_a: {age: 35, hi_tanf_work_exempt: true}
+      adult2_a: {age: 35}
+      child_a: {age: 8}
+    marital_units:
+      a_adults: {members: [adult_a, adult2_a]}
+      a_child: {members: [child_a]}
+    tax_units:
+      a: {members: [adult_a, adult2_a, child_a]}
+    families:
+      a: {members: [adult_a, adult2_a, child_a]}
+    spm_units:
+      a: {members: [adult_a, adult2_a, child_a]}
+    households:
+      a: {members: [adult_a, adult2_a, child_a], state_code: HI}
+  output:
+    # The other adult can work, so floor(1,590 x .62 x .80) = $788 a month.
+    hi_tanf: 9_456
+
+- name: Case 31, a pupil keeps the school default beside a home with a school entry.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      adult_a: {age: 40}
+      pupil_a: {age: 16, employment_income: 9_000}
+      adult_b: {age: 40}
+      child_b: {age: 8, is_in_k12_school: true}
+    marital_units:
+      a_adults: {members: [adult_a]}
+      a_pupil: {members: [pupil_a]}
+      b_adults: {members: [adult_b]}
+      b_child: {members: [child_b]}
+    tax_units:
+      a: {members: [adult_a, pupil_a]}
+      b: {members: [adult_b, child_b]}
+    families:
+      a: {members: [adult_a, pupil_a]}
+      b: {members: [adult_b, child_b]}
+    spm_units:
+      a: {members: [adult_a, pupil_a]}
+      b: {members: [adult_b, child_b]}
+    households:
+      a: {members: [adult_a, pupil_a], state_code: HI}
+      b: {members: [adult_b, child_b], state_code: HI}
+  output:
+    # The pupil's $750 a month doesn't count, whoever else has a school entry.
+    hi_tanf: [7_524, 7_524]
+
+- name: Case 32, reported receipt counts beside a home that enters enrollment.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      adult_a: {age: 40, employment_income: 22_200}
+      child_a: {age: 8}
+      adult_b: {age: 40}
+      child_b: {age: 8}
+    marital_units:
+      a_adults: {members: [adult_a]}
+      a_child: {members: [child_a]}
+      b_adults: {members: [adult_b]}
+      b_child: {members: [child_b]}
+    tax_units:
+      a: {members: [adult_a, child_a]}
+      b: {members: [adult_b, child_b]}
+    families:
+      a: {members: [adult_a, child_a]}
+      b: {members: [adult_b, child_b]}
+    spm_units:
+      a: {members: [adult_a, child_a], receives_tanf: true}
+      b: {members: [adult_b, child_b], is_tanf_enrolled: true}
+    households:
+      a: {members: [adult_a, child_a], state_code: HI}
+      b: {members: [adult_b, child_b], state_code: HI}
+  output:
+    # (1,850 - 370 - 200) x .45 = 576; 627 - 576 = $51 a month.
+    hi_tanf: [612, 7_524]
+
+- name: Case 33, parent ids name a parent of 17 beside a home that enters is_parent.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      teen_a: {age: 17, person_id: 1}
+      child_a: {age: 6, person_id: 2, parent_1_id: 1}
+      adult_b: {age: 40, person_id: 3, is_parent: true}
+      child_b: {age: 8, person_id: 4}
+    marital_units:
+      a_teen: {members: [teen_a]}
+      a_child: {members: [child_a]}
+      b_adults: {members: [adult_b]}
+      b_child: {members: [child_b]}
+    tax_units:
+      a: {members: [teen_a, child_a]}
+      b: {members: [adult_b, child_b]}
+    families:
+      a: {members: [teen_a, child_a]}
+      b: {members: [adult_b, child_b]}
+    spm_units:
+      a: {members: [teen_a, child_a]}
+      b: {members: [adult_b, child_b]}
+    households:
+      a: {members: [teen_a, child_a], state_code: HI}
+      b: {members: [adult_b, child_b], state_code: HI}
+  output:
+    # A parent of 17 in school full time keeps $784 a month.
+    hi_tanf: [9_408, 7_524]
+
+- name: Case 34, a minor parent enrolled part time under the 2024 standard.
+  period: 2024
+  input:
+    people:
+      parent: {age: 17, is_parent: true, is_in_k12_school: false, hi_tanf_part_time_secondary_student: true}
+      child: {age: 1}
+    spm_units:
+      unit: {members: [parent, child], hi_tanf_full_months_received: 2}
+    households:
+      home: {members: [parent, child], state_code: HI}
+  output:
+    # State plan p. 82. floor(1,265 × .48) × 12.
+    hi_tanf: 7_284
+
+- name: Case 35, a minor parent out of school after both full months.
+  period: 2026
+  input:
+    people:
+      parent: {age: 17, is_parent: true, is_in_k12_school: false}
+      child: {age: 1}
+    spm_units:
+      unit: {members: [parent, child], hi_tanf_full_months_received: 2}
+    households:
+      home: {members: [parent, child], state_code: HI}
+  output:
+    # floor(1,265 × .62 × .8) × 12.
+    hi_tanf: 7_524
+
+- name: Case 36, a reported nonparticipating sibling in three homes.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      pupil: {age: 16, employment_income: 9_000}
+      older: {age: 18, hi_tanf_nonparticipating_adult_child: true}
+      grandmother: {age: 68, receives_ssi: true}
+      grandchild: {age: 8}
+      sibling: {age: 18, employment_income: 18_000, hi_tanf_nonparticipating_adult_child: true}
+      mother: {age: 40}
+      child: {age: 8}
+      filer: {age: 20, employment_income: 18_000, hi_tanf_nonparticipating_adult_child: true}
+    tax_units:
+      a: {members: [parent, pupil, older]}
+      b: {members: [grandmother, grandchild, sibling]}
+      c: {members: [mother, child]}
+      separate: {members: [filer]}
+    families:
+      a: {members: [parent, pupil, older]}
+      b: {members: [grandmother, grandchild, sibling]}
+      c: {members: [mother, child, filer]}
+    spm_units:
+      a: {members: [parent, pupil, older]}
+      b: {members: [grandmother, grandchild, sibling]}
+      c: {members: [mother, child, filer]}
+    households:
+      a: {members: [parent, pupil, older], state_code: HI}
+      b: {members: [grandmother, grandchild, sibling], state_code: HI}
+      c: {members: [mother, child, filer], state_code: HI}
+  output:
+    # The pupil's wages are exempt. Only the grandchild counts in b.
+    hi_tanf_gross_income: [0, 0, 0]
+    hi_tanf_applicant_net_income: [0, 0, 0]
+    hi_tanf_countable_income: [0, 0, 0]
+    hi_tanf: [7_524, 6_984, 7_524]
+
+- name: Case 37, an omitted care role in three homes.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      pupil: {age: 16, employment_income: 9_000}
+      older: {age: 18}
+      grandmother: {age: 68, receives_ssi: true}
+      grandchild: {age: 8}
+      sibling: {age: 18, employment_income: 18_000}
+      mother: {age: 40}
+      child: {age: 8}
+      filer: {age: 20, employment_income: 18_000}
+    tax_units:
+      a: {members: [parent, pupil, older]}
+      b: {members: [grandmother, grandchild, sibling]}
+      c: {members: [mother, child]}
+      separate: {members: [filer]}
+    families:
+      a: {members: [parent, pupil, older]}
+      b: {members: [grandmother, grandchild, sibling]}
+      c: {members: [mother, child, filer]}
+    spm_units:
+      a: {members: [parent, pupil, older]}
+      b: {members: [grandmother, grandchild, sibling]}
+      c: {members: [mother, child, filer]}
+    households:
+      a: {members: [parent, pupil, older], state_code: HI}
+      b: {members: [grandmother, grandchild, sibling], state_code: HI}
+      c: {members: [mother, child, filer], state_code: HI}
+  output:
+    # The pupil's wages are exempt. Each adult earner has $450 countable
+    # (1,500 - 300 - 200 - 550), leaving $788, $177 and $338 monthly.
+    hi_tanf: [9_456, 2_124, 4_056]
+
+- name: Case 38, a false exclusion in three homes.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      pupil: {age: 16, employment_income: 9_000}
+      older: {age: 18, hi_tanf_nonparticipating_adult_child: false}
+      grandmother: {age: 68, receives_ssi: true}
+      grandchild: {age: 8}
+      sibling: {age: 18, employment_income: 18_000, hi_tanf_nonparticipating_adult_child: false}
+      mother: {age: 40}
+      child: {age: 8}
+      filer: {age: 20, employment_income: 18_000, hi_tanf_nonparticipating_adult_child: false}
+    tax_units:
+      a: {members: [parent, pupil, older]}
+      b: {members: [grandmother, grandchild, sibling]}
+      c: {members: [mother, child]}
+      separate: {members: [filer]}
+    families:
+      a: {members: [parent, pupil, older]}
+      b: {members: [grandmother, grandchild, sibling]}
+      c: {members: [mother, child, filer]}
+    spm_units:
+      a: {members: [parent, pupil, older]}
+      b: {members: [grandmother, grandchild, sibling]}
+      c: {members: [mother, child, filer]}
+    households:
+      a: {members: [parent, pupil, older], state_code: HI}
+      b: {members: [grandmother, grandchild, sibling], state_code: HI}
+      c: {members: [mother, child, filer], state_code: HI}
+  output:
+    # The pupil's wages are exempt. Each adult earner has $450 countable
+    # (1,500 - 300 - 200 - 550), leaving $788, $177 and $338 monthly.
+    hi_tanf: [9_456, 2_124, 4_056]
+
+- name: Case 39, a child in school, a linked parent and a resident spouse remain members.
+  period: 2026-12
+  input:
+    people:
+      parent: {age: {2026: 38}, person_id: {2026: 1}, hi_tanf_nonparticipating_adult_child: true}
+      spouse: {age: {2026: 35}, hi_tanf_nonparticipating_adult_child: true}
+      pupil: {age: {2026: 18}, parent_1_id: {2026: 1}, is_in_secondary_school: {2026: true}, hi_tanf_nonparticipating_adult_child: true}
+    marital_units:
+      parents: {members: [parent, spouse]}
+      student: {members: [pupil]}
+    households:
+      home: {members: [parent, spouse, pupil], state_code: {2026: HI}}
+  output:
+    hi_tanf_unit_member: [true, true, true]
+    hi_tanf: 788
+
+- name: Case 40, only a verified ninth month in December qualifies.
+  period: 2026
+  input:
+    people:
+      blank: {age: 29, is_pregnant: true}
+      eighth: {age: 29, is_pregnant: true, current_pregnancy_month: {2026-12: 8}}
+      ninth: {age: 29, is_pregnant: true, current_pregnancy_month: {2026-12: 9}}
+    spm_units:
+      a: {members: [blank]}
+      b: {members: [eighth]}
+      c: {members: [ninth]}
+    households:
+      a: {members: [blank], state_code: HI}
+      b: {members: [eighth], state_code: HI}
+      c: {members: [ninth], state_code: HI}
+  output:
+    hi_tanf: [0, 0, 582]
+
+- name: Case 41, only resident spouses contribute to a first pregnancy claim.
+  period: 2026-12
+  input:
+    people:
+      split: {age: {2026: 29}, is_pregnant: {2026: true}, current_pregnancy_month: 9}
+      spouse: {age: {2026: 30}, employment_income: {2026: 10_800}}
+      together: {age: {2026: 29}, is_pregnant: {2026: true}, current_pregnancy_month: 9}
+      included: {age: {2026: 30}, employment_income: {2026: 10_800}}
+      apart: {age: {2026: 29}, is_pregnant: {2026: true}, current_pregnancy_month: 9}
+      absent: {age: {2026: 30}, employment_income: {2026: 10_800}}
+      single: {age: {2026: 29}, is_pregnant: {2026: true}, current_pregnancy_month: 9}
+      partner: {age: {2026: 30}, employment_income: {2026: 10_800}}
+    marital_units:
+      a: {members: [split, spouse]}
+      b: {members: [together, included]}
+      c: {members: [apart, absent]}
+      d: {members: [single]}
+      e: {members: [partner]}
+    spm_units:
+      a: {members: [split]}
+      other: {members: [spouse]}
+      b: {members: [together, included]}
+      c: {members: [apart]}
+      elsewhere: {members: [absent]}
+      d: {members: [single, partner]}
+    households:
+      a: {members: [split, spouse], state_code: {2026: HI}}
+      b: {members: [together, included], state_code: {2026: HI}}
+      c: {members: [apart], state_code: {2026: HI}}
+      elsewhere: {members: [absent], state_code: {2026: HI}}
+      d: {members: [single, partner], state_code: {2026: HI}}
+  output:
+    # Deem 900 - 180 - (784 - 582) = 518 only to each resident spouse's applicant.
+    hi_tanf_gross_income: [900, 900, 900, 0, 900, 0]
+    hi_tanf_deemed_spouse_income: [518, 0, 518, 0, 0, 0]
+    hi_tanf_applicant_net_income: [518, 333, 518, 0, 333, 0]
+    hi_tanf_countable_income: [518, 234, 518, 0, 234, 0]
+    hi_tanf: [64, 0, 64, 582, 0, 582]
+
+- name: Case 42, a supplied size excludes an SSI sibling once.
+  period: 2026-12
+  input:
+    people:
+      parent: {age: {2026: 40}}
+      child: {age: {2026: 8}}
+      sibling: {age: {2026: 20}, receives_ssi: true, hi_tanf_nonparticipating_adult_child: true, tanf_gross_unearned_income: 300}
+    spm_units:
+      home: {members: [parent, child, sibling], spm_unit_size: {2026: 3}}
+    households:
+      home: {members: [parent, child, sibling], state_code: {2026: HI}}
+  output:
+    hi_tanf_standard_of_need: 1_265
+    hi_tanf_gross_income: 0
+    hi_tanf: 627
+
+- name: Case 43, a spouse with a child keeps a separate claim beside another applicant.
+  period: 2026-12
+  input:
+    people:
+      applicant: {age: {2026: 29}, is_pregnant: {2026: true}, current_pregnancy_month: 9}
+      spouse: {age: {2026: 30}, tanf_gross_unearned_income: 300}
+      child: {age: {2026: 8}}
+      other: {age: {2026: 35}, is_pregnant: {2026: true}, current_pregnancy_month: 9}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+      child: {members: [child]}
+      other: {members: [other]}
+    spm_units:
+      a: {members: [applicant]}
+      b: {members: [spouse, child]}
+      c: {members: [other]}
+    households:
+      home: {members: [applicant, spouse, child, other], state_code: {2026: HI}}
+  output:
+    # Spouse keeps $202 for deeming. The spouse's own grant still counts $300.
+    hi_tanf_gross_income: [300, 300, 0]
+    hi_tanf_deemed_spouse_income: [98, 0, 0]
+    hi_tanf: [484, 327, 582]

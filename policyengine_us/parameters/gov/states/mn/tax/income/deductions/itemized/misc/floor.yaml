@@ -1,0 +1,14 @@
+description: Minnesota deducts miscellaneous expenses above this fraction of adjusted gross income.
+values:
+  2018-01-01: 0.02
+metadata:
+  unit: /1
+  period: year
+  label: Minnesota miscellaneous deduction floor
+  reference:
+    - title: 2018 Minnesota Schedule M1SA, lines 19 to 24
+      href: https://www.revenue.state.mn.us/sites/default/files/2021-11/m1sa_18.pdf#page=1
+    - title: Minnesota Statutes 290.0122, subdivision 7
+      href: https://www.revisor.mn.gov/statutes/cite/290.0122#stat.290.0122.7
+    - title: 2019 Minnesota Schedule M1SA, lines 20 to 23
+      href: https://www.revenue.state.mn.us/sites/default/files/2023-01/m1sa_19.pdf#page=1

@@ -1,0 +1,1125 @@
+# Social Services Law §§ 131-a and 158(2). The monthly NYC amounts are
+# floor(389 + 400), floor(501.70 + 450), floor(183.10 + 215) and
+# floor(291.50 + 250). A reported annual amount covers twelve months.
+# Six months at $789 give $4,734. Nine months at $994 and $87 give
+# $8,946 and $783. A declined benefit stays unpaid after the switch.
+# HUD subtracts 30% of ($9,468 - 2 × $500) from $12,000.
+# New York County's waiver of the SNAP time limit ends on February 28, 2026.
+# March to May are the three countable months (7 CFR 273.24(b)), so an adult
+# under the limit is in the SNAP unit through May: 5 × $298 for one adult.
+
+- name: Parent and two children with receipt omitted
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peopleomitted
+      omitted0: {age: 30, pre_subsidy_rent: 12000}
+      omitted1: {age: 4}
+      omitted2: {age: 10}
+    tax_units: &tax_unitsomitted
+      omitted: {members: [omitted0, omitted1, omitted2]}
+    families: &familiesomitted
+      omitted: {members: [omitted0, omitted1, omitted2]}
+    spm_units: &spm_unitsomitted
+      omitted: {members: [omitted0, omitted1, omitted2], ny_safety_net_assistance: &familyGrant {2026-01: 789, 2026-02: 789, 2026-03: 789, 2026-04: 789,
+          2026-05: 789, 2026-06: 789, 2026-07: 789, 2026-08: 789,
+          2026-09: 789, 2026-10: 789, 2026-11: 789, 2026-12: 789}, takes_up_housing_assistance_if_eligible: false}
+    households: &householdsomitted
+      omitted: {members: [omitted0, omitted1, omitted2], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_safety_net_assistance_for_benefits: 9468
+    tanf: 0
+    snap: 9489
+    household_net_income: 21868.51
+
+- name: Parent and two children with receipt omitted with TANF and SSI declined
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peopleomittedOff
+      omittedOff0: {age: 30, pre_subsidy_rent: 12000, takes_up_ssi_if_eligible: false}
+      omittedOff1: {age: 4, takes_up_ssi_if_eligible: false}
+      omittedOff2: {age: 10, takes_up_ssi_if_eligible: false}
+    tax_units: &tax_unitsomittedOff
+      omittedOff: {members: [omittedOff0, omittedOff1, omittedOff2]}
+    families: &familiesomittedOff
+      omittedOff: {members: [omittedOff0, omittedOff1, omittedOff2]}
+    spm_units: &spm_unitsomittedOff
+      omittedOff: {members: [omittedOff0, omittedOff1, omittedOff2], ny_safety_net_assistance: *familyGrant, takes_up_housing_assistance_if_eligible: false, takes_up_tanf_if_eligible: false}
+    households: &householdsomittedOff
+      omittedOff: {members: [omittedOff0, omittedOff1, omittedOff2], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_safety_net_assistance_for_benefits: 9468
+    tanf: 0
+    snap: 9489
+    household_net_income: 21868.51
+
+- name: Parent and two children with receipt confirmed
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peopleconfirmed
+      confirmed0: {age: 30, pre_subsidy_rent: 12000}
+      confirmed1: {age: 4}
+      confirmed2: {age: 10}
+    tax_units: &tax_unitsconfirmed
+      confirmed: {members: [confirmed0, confirmed1, confirmed2]}
+    families: &familiesconfirmed
+      confirmed: {members: [confirmed0, confirmed1, confirmed2]}
+    spm_units: &spm_unitsconfirmed
+      confirmed: {members: [confirmed0, confirmed1, confirmed2], ny_safety_net_assistance: *familyGrant, takes_up_housing_assistance_if_eligible: false, ny_safety_net_assistance_received: true}
+    households: &householdsconfirmed
+      confirmed: {members: [confirmed0, confirmed1, confirmed2], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_safety_net_assistance_for_benefits: 9468
+    tanf: 0
+    snap: 9489
+    household_net_income: 21868.51
+
+- name: Parent and two children with receipt confirmed with TANF and SSI declined
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peopleconfirmedOff
+      confirmedOff0: {age: 30, pre_subsidy_rent: 12000, takes_up_ssi_if_eligible: false}
+      confirmedOff1: {age: 4, takes_up_ssi_if_eligible: false}
+      confirmedOff2: {age: 10, takes_up_ssi_if_eligible: false}
+    tax_units: &tax_unitsconfirmedOff
+      confirmedOff: {members: [confirmedOff0, confirmedOff1, confirmedOff2]}
+    families: &familiesconfirmedOff
+      confirmedOff: {members: [confirmedOff0, confirmedOff1, confirmedOff2]}
+    spm_units: &spm_unitsconfirmedOff
+      confirmedOff: {members: [confirmedOff0, confirmedOff1, confirmedOff2], ny_safety_net_assistance: *familyGrant, takes_up_housing_assistance_if_eligible: false, ny_safety_net_assistance_received: true, takes_up_tanf_if_eligible: false}
+    households: &householdsconfirmedOff
+      confirmedOff: {members: [confirmedOff0, confirmedOff1, confirmedOff2], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_safety_net_assistance_for_benefits: 9468
+    tanf: 0
+    snap: 9489
+    household_net_income: 21868.51
+
+- name: Parent and two children with receipt blank
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peopleblank
+      blank0: {age: 30, pre_subsidy_rent: 12000, census_group_income_sources_received: ""}
+      blank1: {age: 4, census_group_income_sources_received: ""}
+      blank2: {age: 10, census_group_income_sources_received: ""}
+    tax_units: &tax_unitsblank
+      blank: {members: [blank0, blank1, blank2]}
+    families: &familiesblank
+      blank: {members: [blank0, blank1, blank2]}
+    spm_units: &spm_unitsblank
+      blank: {members: [blank0, blank1, blank2], ny_safety_net_assistance: *familyGrant, takes_up_housing_assistance_if_eligible: false, ny_safety_net_assistance_received: false}
+    households: &householdsblank
+      blank: {members: [blank0, blank1, blank2], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_safety_net_assistance_for_benefits: 9468
+    tanf: 0
+    snap: 9489
+    household_net_income: 21868.51
+
+- name: Parent and two children with receipt blank with TANF and SSI declined
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peopleblankOff
+      blankOff0: {age: 30, pre_subsidy_rent: 12000, census_group_income_sources_received: "", takes_up_ssi_if_eligible: false}
+      blankOff1: {age: 4, census_group_income_sources_received: "", takes_up_ssi_if_eligible: false}
+      blankOff2: {age: 10, census_group_income_sources_received: "", takes_up_ssi_if_eligible: false}
+    tax_units: &tax_unitsblankOff
+      blankOff: {members: [blankOff0, blankOff1, blankOff2]}
+    families: &familiesblankOff
+      blankOff: {members: [blankOff0, blankOff1, blankOff2]}
+    spm_units: &spm_unitsblankOff
+      blankOff: {members: [blankOff0, blankOff1, blankOff2], ny_safety_net_assistance: *familyGrant, takes_up_housing_assistance_if_eligible: false, ny_safety_net_assistance_received: false, takes_up_tanf_if_eligible: false}
+    households: &householdsblankOff
+      blankOff: {members: [blankOff0, blankOff1, blankOff2], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_safety_net_assistance_for_benefits: 9468
+    tanf: 0
+    snap: 9489
+    household_net_income: 21868.51
+
+- name: Married parents and two children
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peoplecouple
+      couple0: {age: 35, pre_subsidy_rent: 14400}
+      couple1: {age: 33}
+      couple2: {age: 5}
+      couple3: {age: 9}
+    tax_units: &tax_unitscouple
+      couple: {members: [couple0, couple1, couple2, couple3]}
+    families: &familiescouple
+      couple: {members: [couple0, couple1, couple2, couple3]}
+    spm_units: &spm_unitscouple
+      couple: {members: [couple0, couple1, couple2, couple3], ny_safety_net_assistance: &coupleGrant {2026-01: 951, 2026-02: 951, 2026-03: 951, 2026-04: 951,
+          2026-05: 951, 2026-06: 951, 2026-07: 951, 2026-08: 951,
+          2026-09: 951, 2026-10: 951, 2026-11: 951, 2026-12: 951}, takes_up_housing_assistance_if_eligible: false}
+    households: &householdscouple
+      couple: {members: [couple0, couple1, couple2, couple3], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_safety_net_assistance_for_benefits: 11412
+    tanf: 0
+    household_net_income: 26791.2
+
+- name: Married parents and two children with TANF and SSI declined
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peoplecoupleOff
+      coupleOff0: {age: 35, pre_subsidy_rent: 14400, takes_up_ssi_if_eligible: false}
+      coupleOff1: {age: 33, takes_up_ssi_if_eligible: false}
+      coupleOff2: {age: 5, takes_up_ssi_if_eligible: false}
+      coupleOff3: {age: 9, takes_up_ssi_if_eligible: false}
+    tax_units: &tax_unitscoupleOff
+      coupleOff: {members: [coupleOff0, coupleOff1, coupleOff2, coupleOff3]}
+    families: &familiescoupleOff
+      coupleOff: {members: [coupleOff0, coupleOff1, coupleOff2, coupleOff3]}
+    spm_units: &spm_unitscoupleOff
+      coupleOff: {members: [coupleOff0, coupleOff1, coupleOff2, coupleOff3], ny_safety_net_assistance: *coupleGrant, takes_up_housing_assistance_if_eligible: false, takes_up_tanf_if_eligible: false}
+    households: &householdscoupleOff
+      coupleOff: {members: [coupleOff0, coupleOff1, coupleOff2, coupleOff3], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_safety_net_assistance_for_benefits: 11412
+    tanf: 0
+    household_net_income: 26791.2
+
+- name: Family switches programs in July
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peoplejuly
+      july0: {age: 30, pre_subsidy_rent: 12000}
+      july1: {age: 4}
+      july2: {age: 10}
+    tax_units: &tax_unitsjuly
+      july: {members: [july0, july1, july2]}
+    families: &familiesjuly
+      july: {members: [july0, july1, july2]}
+    spm_units: &spm_unitsjuly
+      july: {members: [july0, july1, july2], ny_safety_net_assistance: &fromJuly {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 789, 2026-08: 789,
+          2026-09: 789, 2026-10: 789, 2026-11: 789, 2026-12: 789}, takes_up_housing_assistance_if_eligible: false}
+    households: &householdsjuly
+      july: {members: [july0, july1, july2], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_safety_net_assistance_for_benefits: 4734
+    tanf: 4734
+
+- name: Family switches programs in July with TANF and SSI declined
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peoplejulyOff
+      julyOff0: {age: 30, pre_subsidy_rent: 12000, takes_up_ssi_if_eligible: false}
+      julyOff1: {age: 4, takes_up_ssi_if_eligible: false}
+      julyOff2: {age: 10, takes_up_ssi_if_eligible: false}
+    tax_units: &tax_unitsjulyOff
+      julyOff: {members: [julyOff0, julyOff1, julyOff2]}
+    families: &familiesjulyOff
+      julyOff: {members: [julyOff0, julyOff1, julyOff2]}
+    spm_units: &spm_unitsjulyOff
+      julyOff: {members: [julyOff0, julyOff1, julyOff2], ny_safety_net_assistance: *fromJuly, takes_up_housing_assistance_if_eligible: false, takes_up_tanf_if_eligible: false}
+    households: &householdsjulyOff
+      julyOff: {members: [julyOff0, julyOff1, julyOff2], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_safety_net_assistance_for_benefits: 4734
+    tanf: 0
+
+- name: Receipt alone leaves the grant in place
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peoplereceipt
+      receipt0: {age: 30, pre_subsidy_rent: 12000}
+      receipt1: {age: 4}
+      receipt2: {age: 10}
+    tax_units: &tax_unitsreceipt
+      receipt: {members: [receipt0, receipt1, receipt2]}
+    families: &familiesreceipt
+      receipt: {members: [receipt0, receipt1, receipt2]}
+    spm_units: &spm_unitsreceipt
+      receipt: {members: [receipt0, receipt1, receipt2], ny_safety_net_assistance: &noGrant {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}, takes_up_housing_assistance_if_eligible: false, ny_safety_net_assistance_received: true}
+    households: &householdsreceipt
+      receipt: {members: [receipt0, receipt1, receipt2], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    tanf: 9468
+    ny_safety_net_assistance_for_benefits: 0
+
+- name: Older adult receives only Safety Net Assistance
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peopleolder
+      older0: {age: 70, pre_subsidy_rent: 10800}
+    tax_units: &tax_unitsolder
+      older: {members: [older0]}
+    families: &familiesolder
+      older: {members: [older0]}
+    spm_units: &spm_unitsolder
+      older: {members: [older0], ny_safety_net_assistance: &individualGrant {2026-01: 398, 2026-02: 398, 2026-03: 398, 2026-04: 398,
+          2026-05: 398, 2026-06: 398, 2026-07: 398, 2026-08: 398,
+          2026-09: 398, 2026-10: 398, 2026-11: 398, 2026-12: 398}, takes_up_housing_assistance_if_eligible: false}
+    households: &householdsolder
+      older: {members: [older0], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_safety_net_assistance_for_benefits: 4776
+    ssi: 0
+    ny_ssp: 0
+    household_net_income: 9090
+
+- name: Older adult receives only Safety Net Assistance with TANF and SSI declined
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peopleolderOff
+      olderOff0: {age: 70, pre_subsidy_rent: 10800, takes_up_ssi_if_eligible: false}
+    tax_units: &tax_unitsolderOff
+      olderOff: {members: [olderOff0]}
+    families: &familiesolderOff
+      olderOff: {members: [olderOff0]}
+    spm_units: &spm_unitsolderOff
+      olderOff: {members: [olderOff0], ny_safety_net_assistance: *individualGrant, takes_up_housing_assistance_if_eligible: false, takes_up_tanf_if_eligible: false}
+    households: &householdsolderOff
+      olderOff: {members: [olderOff0], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_safety_net_assistance_for_benefits: 4776
+    ssi: 0
+    ny_ssp: 0
+    household_net_income: 9090
+
+- name: Older adult switches to SSI in April
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peopleapril
+      april0: {age: 70, pre_subsidy_rent: 10800}
+    tax_units: &tax_unitsapril
+      april: {members: [april0]}
+    families: &familiesapril
+      april: {members: [april0]}
+    spm_units: &spm_unitsapril
+      april: {members: [april0], ny_safety_net_assistance: &throughMarch {2026-01: 398, 2026-02: 398, 2026-03: 398, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}, takes_up_housing_assistance_if_eligible: false}
+    households: &householdsapril
+      april: {members: [april0], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_safety_net_assistance_for_benefits: 1194
+    ssi: 8946
+    ny_ssp: 783
+
+- name: Older adult switches to SSI in April with TANF and SSI declined
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peopleaprilOff
+      aprilOff0: {age: 70, pre_subsidy_rent: 10800, takes_up_ssi_if_eligible: false}
+    tax_units: &tax_unitsaprilOff
+      aprilOff: {members: [aprilOff0]}
+    families: &familiesaprilOff
+      aprilOff: {members: [aprilOff0]}
+    spm_units: &spm_unitsaprilOff
+      aprilOff: {members: [aprilOff0], ny_safety_net_assistance: *throughMarch, takes_up_housing_assistance_if_eligible: false, takes_up_tanf_if_eligible: false}
+    households: &householdsaprilOff
+      aprilOff: {members: [aprilOff0], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_safety_net_assistance_for_benefits: 1194
+    ssi: 0
+    ny_ssp: 0
+
+- name: Disabled adult under 65
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peopledisabled
+      disabled0: {age: 45, pre_subsidy_rent: 10800, meets_ssi_disability_criteria: true}
+    tax_units: &tax_unitsdisabled
+      disabled: {members: [disabled0]}
+    families: &familiesdisabled
+      disabled: {members: [disabled0]}
+    spm_units: &spm_unitsdisabled
+      disabled: {members: [disabled0], ny_safety_net_assistance: *individualGrant, takes_up_housing_assistance_if_eligible: false}
+    households: &householdsdisabled
+      disabled: {members: [disabled0], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_safety_net_assistance_for_benefits: 4776
+    ssi: 0
+    ny_ssp: 0
+
+- name: Disabled adult under 65 with TANF and SSI declined
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peopledisabledOff
+      disabledOff0: {age: 45, pre_subsidy_rent: 10800, meets_ssi_disability_criteria: true, takes_up_ssi_if_eligible: false}
+    tax_units: &tax_unitsdisabledOff
+      disabledOff: {members: [disabledOff0]}
+    families: &familiesdisabledOff
+      disabledOff: {members: [disabledOff0]}
+    spm_units: &spm_unitsdisabledOff
+      disabledOff: {members: [disabledOff0], ny_safety_net_assistance: *individualGrant, takes_up_housing_assistance_if_eligible: false, takes_up_tanf_if_eligible: false}
+    households: &householdsdisabledOff
+      disabledOff: {members: [disabledOff0], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_safety_net_assistance_for_benefits: 4776
+    ssi: 0
+    ny_ssp: 0
+
+- name: Childless adult includes the grant as cash income
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peopleadult
+      adult0: {age: 35, pre_subsidy_rent: 10800}
+    tax_units: &tax_unitsadult
+      adult: {members: [adult0]}
+    families: &familiesadult
+      adult: {members: [adult0]}
+    spm_units: &spm_unitsadult
+      adult: {members: [adult0], ny_safety_net_assistance: *individualGrant, takes_up_housing_assistance_if_eligible: false}
+    households: &householdsadult
+      adult: {members: [adult0], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_safety_net_assistance_for_benefits: 4776
+    household_net_income: 6329
+    hud_countable_unearned_income: 4776
+    ny_household_gross_income: 4776
+
+- name: Childless adult includes the grant as cash income with TANF and SSI declined
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peopleadultOff
+      adultOff0: {age: 35, pre_subsidy_rent: 10800, takes_up_ssi_if_eligible: false}
+    tax_units: &tax_unitsadultOff
+      adultOff: {members: [adultOff0]}
+    families: &familiesadultOff
+      adultOff: {members: [adultOff0]}
+    spm_units: &spm_unitsadultOff
+      adultOff: {members: [adultOff0], ny_safety_net_assistance: *individualGrant, takes_up_housing_assistance_if_eligible: false, takes_up_tanf_if_eligible: false}
+    households: &householdsadultOff
+      adultOff: {members: [adultOff0], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_safety_net_assistance_for_benefits: 4776
+    household_net_income: 6329
+    hud_countable_unearned_income: 4776
+    ny_household_gross_income: 4776
+
+- name: Brother on a separate return without a named recipient
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peopleunknown
+      unknown0: {age: 30, pre_subsidy_rent: 12000}
+      unknown1: {age: 4}
+      unknown2: {age: 28}
+    tax_units: &tax_unitsunknown
+      unknown: {members: [unknown0, unknown1]}
+      unknownOther: {members: [unknown2]}
+    families: &familiesunknown
+      unknown: {members: [unknown0, unknown1]}
+      unknownOther: {members: [unknown2]}
+    spm_units: &spm_unitsunknown
+      unknown: {members: [unknown0, unknown1, unknown2], ny_safety_net_assistance: *individualGrant, takes_up_housing_assistance_if_eligible: false}
+    households: &householdsunknown
+      unknown: {members: [unknown0, unknown1, unknown2], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_safety_net_assistance_for_benefits: 0
+    tanf: 9468
+
+- name: Brother on a separate return without a named recipient with TANF and SSI declined
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peopleunknownOff
+      unknownOff0: {age: 30, pre_subsidy_rent: 12000, takes_up_ssi_if_eligible: false}
+      unknownOff1: {age: 4, takes_up_ssi_if_eligible: false}
+      unknownOff2: {age: 28, takes_up_ssi_if_eligible: false}
+    tax_units: &tax_unitsunknownOff
+      unknownOff: {members: [unknownOff0, unknownOff1]}
+      unknownOffOther: {members: [unknownOff2]}
+    families: &familiesunknownOff
+      unknownOff: {members: [unknownOff0, unknownOff1]}
+      unknownOffOther: {members: [unknownOff2]}
+    spm_units: &spm_unitsunknownOff
+      unknownOff: {members: [unknownOff0, unknownOff1, unknownOff2], ny_safety_net_assistance: *individualGrant, takes_up_housing_assistance_if_eligible: false, takes_up_tanf_if_eligible: false}
+    households: &householdsunknownOff
+      unknownOff: {members: [unknownOff0, unknownOff1, unknownOff2], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_safety_net_assistance_for_benefits: 4776
+    tanf: 0
+
+- name: Brother names his own payment
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peoplebrother
+      brother0: {age: 30, pre_subsidy_rent: 12000}
+      brother1: {age: 4}
+      brother2: {age: 28, census_group_income_sources_received: ny_safety_net_assistance}
+    tax_units: &tax_unitsbrother
+      brother: {members: [brother0, brother1]}
+      brotherOther: {members: [brother2]}
+    families: &familiesbrother
+      brother: {members: [brother0, brother1]}
+      brotherOther: {members: [brother2]}
+    spm_units: &spm_unitsbrother
+      brother: {members: [brother0, brother1, brother2], ny_safety_net_assistance: *individualGrant, takes_up_housing_assistance_if_eligible: false}
+    households: &householdsbrother
+      brother: {members: [brother0, brother1, brother2], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_safety_net_assistance_for_benefits: 4776
+    tanf: 9468
+
+- name: Brother names his own payment with TANF and SSI declined
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peoplebrotherOff
+      brotherOff0: {age: 30, pre_subsidy_rent: 12000, takes_up_ssi_if_eligible: false}
+      brotherOff1: {age: 4, takes_up_ssi_if_eligible: false}
+      brotherOff2: {age: 28, census_group_income_sources_received: ny_safety_net_assistance, takes_up_ssi_if_eligible: false}
+    tax_units: &tax_unitsbrotherOff
+      brotherOff: {members: [brotherOff0, brotherOff1]}
+      brotherOffOther: {members: [brotherOff2]}
+    families: &familiesbrotherOff
+      brotherOff: {members: [brotherOff0, brotherOff1]}
+      brotherOffOther: {members: [brotherOff2]}
+    spm_units: &spm_unitsbrotherOff
+      brotherOff: {members: [brotherOff0, brotherOff1, brotherOff2], ny_safety_net_assistance: *individualGrant, takes_up_housing_assistance_if_eligible: false, takes_up_tanf_if_eligible: false}
+    households: &householdsbrotherOff
+      brotherOff: {members: [brotherOff0, brotherOff1, brotherOff2], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_safety_net_assistance_for_benefits: 4776
+    tanf: 0
+
+- name: Mother reports receipt with her brother present
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peoplemother
+      mother0: {age: 30, pre_subsidy_rent: 12000}
+      mother1: {age: 4}
+      mother2: {age: 28}
+    tax_units: &tax_unitsmother
+      mother: {members: [mother0, mother1]}
+      motherOther: {members: [mother2]}
+    families: &familiesmother
+      mother: {members: [mother0, mother1]}
+      motherOther: {members: [mother2]}
+    spm_units: &spm_unitsmother
+      mother: {members: [mother0, mother1, mother2], ny_safety_net_assistance: *individualGrant, takes_up_housing_assistance_if_eligible: false, ny_safety_net_assistance_received: true}
+    households: &householdsmother
+      mother: {members: [mother0, mother1, mother2], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_safety_net_assistance_for_benefits: 4776
+    tanf: 0
+
+- name: Mother reports receipt with her brother present with TANF and SSI declined
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peoplemotherOff
+      motherOff0: {age: 30, pre_subsidy_rent: 12000, takes_up_ssi_if_eligible: false}
+      motherOff1: {age: 4, takes_up_ssi_if_eligible: false}
+      motherOff2: {age: 28, takes_up_ssi_if_eligible: false}
+    tax_units: &tax_unitsmotherOff
+      motherOff: {members: [motherOff0, motherOff1]}
+      motherOffOther: {members: [motherOff2]}
+    families: &familiesmotherOff
+      motherOff: {members: [motherOff0, motherOff1]}
+      motherOffOther: {members: [motherOff2]}
+    spm_units: &spm_unitsmotherOff
+      motherOff: {members: [motherOff0, motherOff1, motherOff2], ny_safety_net_assistance: *individualGrant, takes_up_housing_assistance_if_eligible: false, ny_safety_net_assistance_received: true, takes_up_tanf_if_eligible: false}
+    households: &householdsmotherOff
+      motherOff: {members: [motherOff0, motherOff1, motherOff2], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_safety_net_assistance_for_benefits: 4776
+    tanf: 0
+
+- name: Mother names the annual payment
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peopleidentified
+      identified0: {age: 30, pre_subsidy_rent: 12000, census_group_income_sources_received: ny_safety_net_assistance_for_benefits}
+      identified1: {age: 4}
+      identified2: {age: 28}
+    tax_units: &tax_unitsidentified
+      identified: {members: [identified0, identified1]}
+      identifiedOther: {members: [identified2]}
+    families: &familiesidentified
+      identified: {members: [identified0, identified1]}
+      identifiedOther: {members: [identified2]}
+    spm_units: &spm_unitsidentified
+      identified: {members: [identified0, identified1, identified2], ny_safety_net_assistance: *individualGrant, takes_up_housing_assistance_if_eligible: false}
+    households: &householdsidentified
+      identified: {members: [identified0, identified1, identified2], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_safety_net_assistance_for_benefits: 4776
+    tanf: 0
+
+- name: Mother names the annual payment with TANF and SSI declined
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peopleidentifiedOff
+      identifiedOff0: {age: 30, pre_subsidy_rent: 12000, census_group_income_sources_received: ny_safety_net_assistance_for_benefits, takes_up_ssi_if_eligible: false}
+      identifiedOff1: {age: 4, takes_up_ssi_if_eligible: false}
+      identifiedOff2: {age: 28, takes_up_ssi_if_eligible: false}
+    tax_units: &tax_unitsidentifiedOff
+      identifiedOff: {members: [identifiedOff0, identifiedOff1]}
+      identifiedOffOther: {members: [identifiedOff2]}
+    families: &familiesidentifiedOff
+      identifiedOff: {members: [identifiedOff0, identifiedOff1]}
+      identifiedOffOther: {members: [identifiedOff2]}
+    spm_units: &spm_unitsidentifiedOff
+      identifiedOff: {members: [identifiedOff0, identifiedOff1, identifiedOff2], ny_safety_net_assistance: *individualGrant, takes_up_housing_assistance_if_eligible: false, takes_up_tanf_if_eligible: false}
+    households: &householdsidentifiedOff
+      identifiedOff: {members: [identifiedOff0, identifiedOff1, identifiedOff2], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_safety_net_assistance_for_benefits: 4776
+    tanf: 0
+
+- name: Both spouses receive SSI
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peopleseniors
+      seniors0: {age: 70, pre_subsidy_rent: 10800}
+      seniors1: {age: 68}
+    tax_units: &tax_unitsseniors
+      seniors: {members: [seniors0, seniors1]}
+    families: &familiesseniors
+      seniors: {members: [seniors0, seniors1]}
+    spm_units: &spm_unitsseniors
+      seniors: {members: [seniors0, seniors1], ny_safety_net_assistance: &seniorGrant {2026-01: 541, 2026-02: 541, 2026-03: 541, 2026-04: 541,
+          2026-05: 541, 2026-06: 541, 2026-07: 541, 2026-08: 541,
+          2026-09: 541, 2026-10: 541, 2026-11: 541, 2026-12: 541}, takes_up_housing_assistance_if_eligible: false}
+    households: &householdsseniors
+      seniors: {members: [seniors0, seniors1], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_safety_net_assistance_for_benefits: 0
+    ssi: [8946, 8946]
+    ny_ssp: [624, 624]
+
+- name: Both spouses receive SSI with TANF and SSI declined
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peopleseniorsOff
+      seniorsOff0: {age: 70, pre_subsidy_rent: 10800, takes_up_ssi_if_eligible: false}
+      seniorsOff1: {age: 68, takes_up_ssi_if_eligible: false}
+    tax_units: &tax_unitsseniorsOff
+      seniorsOff: {members: [seniorsOff0, seniorsOff1]}
+    families: &familiesseniorsOff
+      seniorsOff: {members: [seniorsOff0, seniorsOff1]}
+    spm_units: &spm_unitsseniorsOff
+      seniorsOff: {members: [seniorsOff0, seniorsOff1], ny_safety_net_assistance: *seniorGrant, takes_up_housing_assistance_if_eligible: false, takes_up_tanf_if_eligible: false}
+    households: &householdsseniorsOff
+      seniorsOff: {members: [seniorsOff0, seniorsOff1], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_safety_net_assistance_for_benefits: 6492
+    ssi: [0, 0]
+    ny_ssp: [0, 0]
+
+- name: Housing assistance counts the replacement grant
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peoplehousing
+      housing0: {age: 30, pre_subsidy_rent: 12000}
+      housing1: {age: 4}
+      housing2: {age: 10}
+    tax_units: &tax_unitshousing
+      housing: {members: [housing0, housing1, housing2]}
+    families: &familieshousing
+      housing: {members: [housing0, housing1, housing2]}
+    spm_units: &spm_unitshousing
+      housing: {members: [housing0, housing1, housing2], ny_safety_net_assistance: *familyGrant, takes_up_housing_assistance_if_eligible: true, receives_housing_assistance: true}
+    households: &householdshousing
+      housing: {members: [housing0, housing1, housing2], state_code: NY, county: NEW_YORK_COUNTY_NY, county_fips: "36061", pha_payment_standard: 12000}
+  output:
+    housing_assistance: 9459.6
+    hud_countable_unearned_income: 9468
+
+- name: Housing assistance counts the replacement grant with TANF and SSI declined
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peoplehousingOff
+      housingOff0: {age: 30, pre_subsidy_rent: 12000, takes_up_ssi_if_eligible: false}
+      housingOff1: {age: 4, takes_up_ssi_if_eligible: false}
+      housingOff2: {age: 10, takes_up_ssi_if_eligible: false}
+    tax_units: &tax_unitshousingOff
+      housingOff: {members: [housingOff0, housingOff1, housingOff2]}
+    families: &familieshousingOff
+      housingOff: {members: [housingOff0, housingOff1, housingOff2]}
+    spm_units: &spm_unitshousingOff
+      housingOff: {members: [housingOff0, housingOff1, housingOff2], ny_safety_net_assistance: *familyGrant, takes_up_housing_assistance_if_eligible: true, receives_housing_assistance: true, takes_up_tanf_if_eligible: false}
+    households: &householdshousingOff
+      housingOff: {members: [housingOff0, housingOff1, housingOff2], state_code: NY, county: NEW_YORK_COUNTY_NY, county_fips: "36061", pha_payment_standard: 12000}
+  output:
+    housing_assistance: 9459.6
+    hud_countable_unearned_income: 9468
+
+- name: Working parent with a child in care
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peoplecare
+      care0: {age: 30, pre_subsidy_rent: 12000, employment_income: 18000}
+      care1: {age: 4, childcare_hours_per_day: 8, childcare_days_per_week: 5}
+      care2: {age: 10}
+    tax_units: &tax_unitscare
+      care: {members: [care0, care1, care2]}
+    families: &familiescare
+      care: {members: [care0, care1, care2]}
+    spm_units: &spm_unitscare
+      care: {members: [care0, care1, care2], ny_safety_net_assistance: *familyGrant, takes_up_housing_assistance_if_eligible: false, spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households: &householdscare
+      care: {members: [care0, care1, care2], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_ccap_family_share: 0
+    ny_ccap_family_share_exempt: {2026-01: true}
+
+- name: Working parent with a child in care with TANF and SSI declined
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peoplecareOff
+      careOff0: {age: 30, pre_subsidy_rent: 12000, employment_income: 18000, takes_up_ssi_if_eligible: false}
+      careOff1: {age: 4, childcare_hours_per_day: 8, childcare_days_per_week: 5, takes_up_ssi_if_eligible: false}
+      careOff2: {age: 10, takes_up_ssi_if_eligible: false}
+    tax_units: &tax_unitscareOff
+      careOff: {members: [careOff0, careOff1, careOff2]}
+    families: &familiescareOff
+      careOff: {members: [careOff0, careOff1, careOff2]}
+    spm_units: &spm_unitscareOff
+      careOff: {members: [careOff0, careOff1, careOff2], ny_safety_net_assistance: *familyGrant, takes_up_housing_assistance_if_eligible: false, spm_unit_pre_subsidy_childcare_expenses: 6000, takes_up_tanf_if_eligible: false}
+    households: &householdscareOff
+      careOff: {members: [careOff0, careOff1, careOff2], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_ccap_family_share: 0
+    ny_ccap_family_share_exempt: {2026-01: true}
+
+- name: Reported Family Assistance stays as entered
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peopleexplicit
+      explicit0: {age: 30, pre_subsidy_rent: 12000}
+      explicit1: {age: 4}
+      explicit2: {age: 10}
+    tax_units: &tax_unitsexplicit
+      explicit: {members: [explicit0, explicit1, explicit2]}
+    families: &familiesexplicit
+      explicit: {members: [explicit0, explicit1, explicit2]}
+    spm_units: &spm_unitsexplicit
+      explicit: {members: [explicit0, explicit1, explicit2], ny_safety_net_assistance: &januaryOnly {2026-01: 789, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}, takes_up_housing_assistance_if_eligible: false, ny_tanf: {2026-01: 200}}
+    households: &householdsexplicit
+      explicit: {members: [explicit0, explicit1, explicit2], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_tanf: {2026-01: 200}
+    ny_safety_net_assistance_for_benefits: 789
+
+- name: Reported Family Assistance stays as entered with TANF and SSI declined
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people: &peopleexplicitOff
+      explicitOff0: {age: 30, pre_subsidy_rent: 12000, takes_up_ssi_if_eligible: false}
+      explicitOff1: {age: 4, takes_up_ssi_if_eligible: false}
+      explicitOff2: {age: 10, takes_up_ssi_if_eligible: false}
+    tax_units: &tax_unitsexplicitOff
+      explicitOff: {members: [explicitOff0, explicitOff1, explicitOff2]}
+    families: &familiesexplicitOff
+      explicitOff: {members: [explicitOff0, explicitOff1, explicitOff2]}
+    spm_units: &spm_unitsexplicitOff
+      explicitOff: {members: [explicitOff0, explicitOff1, explicitOff2], ny_safety_net_assistance: *januaryOnly, takes_up_housing_assistance_if_eligible: false, ny_tanf: {2026-01: 200}, takes_up_tanf_if_eligible: false}
+    households: &householdsexplicitOff
+      explicitOff: {members: [explicitOff0, explicitOff1, explicitOff2], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_tanf: {2026-01: 200}
+    ny_safety_net_assistance_for_benefits: 789
+
+- name: Unrelated households keep their individual results together
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      <<: [*peopleomitted, *peopleomittedOff, *peopleconfirmed, *peopleconfirmedOff,
+           *peopleblank, *peopleblankOff, *peoplecouple, *peoplecoupleOff,
+           *peoplejuly, *peoplejulyOff, *peoplereceipt, *peopleolder,
+           *peopleolderOff, *peopleapril, *peopleaprilOff, *peopledisabled,
+           *peopledisabledOff, *peopleadult, *peopleadultOff, *peopleunknown,
+           *peopleunknownOff, *peoplebrother, *peoplebrotherOff, *peoplemother,
+           *peoplemotherOff, *peopleidentified, *peopleidentifiedOff, *peopleseniors,
+           *peopleseniorsOff, *peoplehousing, *peoplehousingOff, *peoplecare,
+           *peoplecareOff]
+    tax_units:
+      <<: [*tax_unitsomitted, *tax_unitsomittedOff, *tax_unitsconfirmed, *tax_unitsconfirmedOff,
+           *tax_unitsblank, *tax_unitsblankOff, *tax_unitscouple, *tax_unitscoupleOff,
+           *tax_unitsjuly, *tax_unitsjulyOff, *tax_unitsreceipt, *tax_unitsolder,
+           *tax_unitsolderOff, *tax_unitsapril, *tax_unitsaprilOff, *tax_unitsdisabled,
+           *tax_unitsdisabledOff, *tax_unitsadult, *tax_unitsadultOff, *tax_unitsunknown,
+           *tax_unitsunknownOff, *tax_unitsbrother, *tax_unitsbrotherOff, *tax_unitsmother,
+           *tax_unitsmotherOff, *tax_unitsidentified, *tax_unitsidentifiedOff, *tax_unitsseniors,
+           *tax_unitsseniorsOff, *tax_unitshousing, *tax_unitshousingOff, *tax_unitscare,
+           *tax_unitscareOff]
+    families:
+      <<: [*familiesomitted, *familiesomittedOff, *familiesconfirmed, *familiesconfirmedOff,
+           *familiesblank, *familiesblankOff, *familiescouple, *familiescoupleOff,
+           *familiesjuly, *familiesjulyOff, *familiesreceipt, *familiesolder,
+           *familiesolderOff, *familiesapril, *familiesaprilOff, *familiesdisabled,
+           *familiesdisabledOff, *familiesadult, *familiesadultOff, *familiesunknown,
+           *familiesunknownOff, *familiesbrother, *familiesbrotherOff, *familiesmother,
+           *familiesmotherOff, *familiesidentified, *familiesidentifiedOff, *familiesseniors,
+           *familiesseniorsOff, *familieshousing, *familieshousingOff, *familiescare,
+           *familiescareOff]
+    spm_units:
+      <<: [*spm_unitsomitted, *spm_unitsomittedOff, *spm_unitsconfirmed, *spm_unitsconfirmedOff,
+           *spm_unitsblank, *spm_unitsblankOff, *spm_unitscouple, *spm_unitscoupleOff,
+           *spm_unitsjuly, *spm_unitsjulyOff, *spm_unitsreceipt, *spm_unitsolder,
+           *spm_unitsolderOff, *spm_unitsapril, *spm_unitsaprilOff, *spm_unitsdisabled,
+           *spm_unitsdisabledOff, *spm_unitsadult, *spm_unitsadultOff, *spm_unitsunknown,
+           *spm_unitsunknownOff, *spm_unitsbrother, *spm_unitsbrotherOff, *spm_unitsmother,
+           *spm_unitsmotherOff, *spm_unitsidentified, *spm_unitsidentifiedOff, *spm_unitsseniors,
+           *spm_unitsseniorsOff, *spm_unitshousing, *spm_unitshousingOff, *spm_unitscare,
+           *spm_unitscareOff]
+    households:
+      <<: [*householdsomitted, *householdsomittedOff, *householdsconfirmed, *householdsconfirmedOff,
+           *householdsblank, *householdsblankOff, *householdscouple, *householdscoupleOff,
+           *householdsjuly, *householdsjulyOff, *householdsreceipt, *householdsolder,
+           *householdsolderOff, *householdsapril, *householdsaprilOff, *householdsdisabled,
+           *householdsdisabledOff, *householdsadult, *householdsadultOff, *householdsunknown,
+           *householdsunknownOff, *householdsbrother, *householdsbrotherOff, *householdsmother,
+           *householdsmotherOff, *householdsidentified, *householdsidentifiedOff, *householdsseniors,
+           *householdsseniorsOff, *householdshousing, *householdshousingOff, *householdscare,
+           *householdscareOff]
+  output:
+    spm_units:
+      omitted: {ny_safety_net_assistance_for_benefits: 9468, tanf: 0, snap: 9489}
+      omittedOff: {ny_safety_net_assistance_for_benefits: 9468, tanf: 0, snap: 9489}
+      confirmed: {ny_safety_net_assistance_for_benefits: 9468, tanf: 0, snap: 9489}
+      confirmedOff: {ny_safety_net_assistance_for_benefits: 9468, tanf: 0, snap: 9489}
+      blank: {ny_safety_net_assistance_for_benefits: 9468, tanf: 0, snap: 9489}
+      blankOff: {ny_safety_net_assistance_for_benefits: 9468, tanf: 0, snap: 9489}
+      couple: {ny_safety_net_assistance_for_benefits: 11412, tanf: 0}
+      coupleOff: {ny_safety_net_assistance_for_benefits: 11412, tanf: 0}
+      july: {ny_safety_net_assistance_for_benefits: 4734, tanf: 4734}
+      julyOff: {ny_safety_net_assistance_for_benefits: 4734, tanf: 0}
+      receipt: {tanf: 9468, ny_safety_net_assistance_for_benefits: 0}
+      older: {ny_safety_net_assistance_for_benefits: 4776}
+      olderOff: {ny_safety_net_assistance_for_benefits: 4776}
+      april: {ny_safety_net_assistance_for_benefits: 1194}
+      aprilOff: {ny_safety_net_assistance_for_benefits: 1194}
+      disabled: {ny_safety_net_assistance_for_benefits: 4776}
+      disabledOff: {ny_safety_net_assistance_for_benefits: 4776}
+      adult: {ny_safety_net_assistance_for_benefits: 4776, hud_countable_unearned_income: 4776}
+      adultOff: {ny_safety_net_assistance_for_benefits: 4776, hud_countable_unearned_income: 4776}
+      unknown: {ny_safety_net_assistance_for_benefits: 0, tanf: 9468}
+      unknownOff: {ny_safety_net_assistance_for_benefits: 4776, tanf: 0}
+      brother: {ny_safety_net_assistance_for_benefits: 4776, tanf: 9468}
+      brotherOff: {ny_safety_net_assistance_for_benefits: 4776, tanf: 0}
+      mother: {ny_safety_net_assistance_for_benefits: 4776, tanf: 0}
+      motherOff: {ny_safety_net_assistance_for_benefits: 4776, tanf: 0}
+      identified: {ny_safety_net_assistance_for_benefits: 4776, tanf: 0}
+      identifiedOff: {ny_safety_net_assistance_for_benefits: 4776, tanf: 0}
+      seniors: {ny_safety_net_assistance_for_benefits: 0}
+      seniorsOff: {ny_safety_net_assistance_for_benefits: 6492}
+      housing: {housing_assistance: 9459.6, hud_countable_unearned_income: 9468}
+      housingOff: {housing_assistance: 9459.6, hud_countable_unearned_income: 9468}
+      care: {ny_ccap_family_share: 0, ny_ccap_family_share_exempt: {2026-01: true}}
+      careOff: {ny_ccap_family_share: 0, ny_ccap_family_share_exempt: {2026-01: true}}
+    households:
+      omitted: {household_net_income: 21868.51}
+      omittedOff: {household_net_income: 21868.51}
+      confirmed: {household_net_income: 21868.51}
+      confirmedOff: {household_net_income: 21868.51}
+      blank: {household_net_income: 21868.51}
+      blankOff: {household_net_income: 21868.51}
+      couple: {household_net_income: 26791.2}
+      coupleOff: {household_net_income: 26791.2}
+      older: {household_net_income: 9090}
+      olderOff: {household_net_income: 9090}
+      adult: {household_net_income: 6329}
+      adultOff: {household_net_income: 6329}
+    people:
+      older0: {ssi: 0, ny_ssp: 0}
+      olderOff0: {ssi: 0, ny_ssp: 0}
+      april0: {ssi: 8946, ny_ssp: 783}
+      aprilOff0: {ssi: 0, ny_ssp: 0}
+      disabled0: {ssi: 0, ny_ssp: 0}
+      disabledOff0: {ssi: 0, ny_ssp: 0}
+      seniors0: {ssi: 8946, ny_ssp: 624}
+      seniors1: {ssi: 8946, ny_ssp: 624}
+      seniorsOff0: {ssi: 0, ny_ssp: 0}
+      seniorsOff1: {ssi: 0, ny_ssp: 0}
+    tax_units:
+      adult: {ny_household_gross_income: 4776}
+      adultOff: {ny_household_gross_income: 4776}
+
+- name: Entered grants stay in both households
+  period: 2026
+  input:
+    people: {<<: [*peopleexplicit, *peopleexplicitOff]}
+    tax_units: {<<: [*tax_unitsexplicit, *tax_unitsexplicitOff]}
+    families: {<<: [*familiesexplicit, *familiesexplicitOff]}
+    spm_units: {<<: [*spm_unitsexplicit, *spm_unitsexplicitOff]}
+    households: {<<: [*householdsexplicit, *householdsexplicitOff]}
+  output:
+    ny_tanf: {2026-01: [200, 200]}
+    ny_safety_net_assistance_for_benefits: [789, 789]
+
+# SSL §§ 158–159. Only the named spouse loses 12 × ($994 + $23).
+# SNAP rises by $183 at the larger grant, reducing the net loss to $12,021.
+# SNAP covers both spouses through May and the older one after that:
+# 5 × $546 + 4 × $298 + 3 × $306 = $4,840 without a deduction for income.
+- name: Older spouse names the $398 monthly payment
+  period: 2026
+  absolute_error_margin: 0.005
+  input: &namedCouple
+    people:
+      a: {age: 70, pre_subsidy_rent: 10800, census_group_income_sources_received: ny_safety_net_assistance}
+      b: {age: 60}
+    tax_units: &pair
+      pair: {members: [a, b]}
+    families: *pair
+    spm_units:
+      pair: &smallGrant {members: [a, b], ny_safety_net_assistance: *individualGrant, takes_up_housing_assistance_if_eligible: false}
+    households:
+      pair: {members: [a, b], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_safety_net_assistance_for_benefits: 4776
+    ssi: [0, 0]
+    ny_ssp: [0, 0]
+    household_net_income: 11043
+
+- name: Older spouse names the $541 payment using the benefits source
+  period: 2026
+  absolute_error_margin: 0.005
+  input: &largeCouple
+    <<: *namedCouple
+    people:
+      a: {age: 70, pre_subsidy_rent: 10800, census_group_income_sources_received: ny_safety_net_assistance_for_benefits}
+      b: {age: 60}
+    spm_units:
+      pair: {<<: *smallGrant, ny_safety_net_assistance: *seniorGrant}
+  output:
+    ny_safety_net_assistance_for_benefits: 6492
+    ssi: [0, 0]
+    ny_ssp: [0, 0]
+    snap: 4840
+    household_net_income: 12759
+
+- name: Neither the $541 payment nor the receipt flag names a spouse
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *namedCouple
+    people:
+      a: {age: 70, pre_subsidy_rent: 10800}
+      b: {age: 60}
+    spm_units:
+      pair: {<<: *smallGrant, ny_safety_net_assistance: *seniorGrant, ny_safety_net_assistance_received: true}
+  output:
+    ny_safety_net_assistance_for_benefits: 6492
+    ssi: [11928, 0]
+    ny_ssp: [276, 0]
+    snap: 4657
+    household_net_income: 24780
+
+# $25,913.60 less the same $12,204.
+- name: Named older parent and a child
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *namedCouple
+    people:
+      a: {age: 70, pre_subsidy_rent: 10800, census_group_income_sources_received: ny_safety_net_assistance}
+      b: {age: 9}
+  output:
+    ny_safety_net_assistance_for_benefits: 4776
+    ssi: [0, 0]
+    ny_ssp: [0, 0]
+    household_net_income: 13709.60
+
+# $16,786.77 less $6,888 Family Assistance plus $2,495 more SNAP. SNAP covers
+# both spouses through May and the pregnant one after that:
+# 5 × $546 + 4 × ($298 - $15) + 3 × ($306 - $11) = $4,747.
+- name: Named pregnant spouse before the first child arrives
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *largeCouple
+    people:
+      a: {age: 32, pre_subsidy_rent: 10800}
+      b: {age: 31, is_pregnant: true, census_group_income_sources_received: ny_safety_net_assistance}
+  output:
+    ny_safety_net_assistance_for_benefits: 6492
+    tanf: 0
+    snap: 4747
+    household_net_income: 12393.77
+
+- name: A pregnant adult dependent does not make either parent a caretaker
+  period: 2026
+  input:
+    people:
+      parent: {age: 48, pre_subsidy_rent: 10800}
+      spouse: {age: 47}
+      dependent: {age: 19, is_tax_unit_dependent: true, is_pregnant: true, census_group_income_sources_received: ny_safety_net_assistance}
+    tax_units: &trio
+      trio: {members: [parent, spouse, dependent]}
+    families: *trio
+    spm_units:
+      trio: {members: [parent, spouse, dependent], ny_safety_net_assistance: *individualGrant, takes_up_housing_assistance_if_eligible: false}
+    households:
+      trio: {members: [parent, spouse, dependent], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_safety_net_assistance_parent_or_caretaker: [false, false, false]
+    ny_safety_net_assistance_replaces_family_assistance: {2026-01: false}
+
+- name: Only the named spouse switches back to SSI in April
+  period: 2026
+  input:
+    <<: *namedCouple
+    people:
+      a: {age: 70, pre_subsidy_rent: 10800, census_group_income_sources_received: ny_safety_net_assistance}
+      b: {age: 68}
+    spm_units:
+      pair: {<<: *smallGrant, ny_safety_net_assistance: *throughMarch}
+  output:
+    ny_safety_net_assistance_for_benefits: 1194
+    ssi: {2026-03: [0, 745.5], 2026-04: [745.5, 745.5]}
+    ny_ssp: {2026-03: [0, 52], 2026-04: [52, 52]}
+
+# Entered SSI stays at $8,946. Count 12 × $99.50 or 3 × $398 once.
+- name: Annual SSI and annual assistance cannot date the switch
+  period: 2026
+  absolute_error_margin: 0.005
+  input: &annualAid
+    people:
+      april0: {age: 70, pre_subsidy_rent: 10800, ssi: 8946}
+    tax_units: *tax_unitsapril
+    families: *familiesapril
+    spm_units:
+      april: {members: [april0], ny_safety_net_assistance: 1194, takes_up_housing_assistance_if_eligible: false}
+    households: *householdsapril
+  output:
+    ny_safety_net_assistance_for_benefits: 1194
+    ssi: 8946
+    ny_ssp: 0
+    household_net_income: 14454
+
+- name: Entered SSI with assistance ending in March
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *annualAid
+    spm_units: *spm_unitsapril
+  output:
+    ny_safety_net_assistance_for_benefits: 1194
+    ssi: 8946
+    ny_ssp: 783
+    household_net_income: 15237
+
+# $5,097 + 12 × $994. The annual SSP entry indicates receipt every month.
+- name: Annual SSP keeps calculated SSI for twelve months
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *annualAid
+    people:
+      april0: {age: 70, pre_subsidy_rent: 10800, ny_ssp: 783}
+  output:
+    ny_safety_net_assistance_for_benefits: 0
+    ssi: 11928
+    ny_ssp: 783
+    household_net_income: 17025
+
+# $5,395.50 + 9 × $994. Only 3 × $99.50 of assistance is counted.
+- name: SSP starts in April but assistance is annual
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *annualAid
+    people: &datedSSP
+      april0:
+        age: 70
+        pre_subsidy_rent: 10800
+        ny_ssp: {2026-04: 87, 2026-05: 87, 2026-06: 87, 2026-07: 87, 2026-08: 87,
+                 2026-09: 87, 2026-10: 87, 2026-11: 87, 2026-12: 87}
+  output:
+    ny_safety_net_assistance_for_benefits: 298.50
+    ssi: 8946
+    ny_ssp: 783
+    household_net_income: 14341.50
+
+# 3 × $398 + 9 × ($994 + $87) + $4,314.
+- name: Both assistance and entered SSP have dates
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *annualAid
+    people: *datedSSP
+    spm_units: *spm_unitsapril
+  output:
+    ny_safety_net_assistance_for_benefits: 1194
+    ssi: 8946
+    ny_ssp: 783
+    household_net_income: 15237
+
+- name: A positive SSP entry keeps SSI only in its own unit
+  period: 2026
+  input:
+    people:
+      one: {age: 70, pre_subsidy_rent: 10800, ny_ssp: 783}
+      two: {age: 70, pre_subsidy_rent: 10800, ny_ssp: 0}
+    tax_units: &separate
+      first: {members: [one]}
+      second: {members: [two]}
+    families: *separate
+    spm_units:
+      first: {members: [one], ny_safety_net_assistance: 1194, takes_up_housing_assistance_if_eligible: false}
+      second: {members: [two], ny_safety_net_assistance: 1194, takes_up_housing_assistance_if_eligible: false}
+    households:
+      first: {members: [one], state_code: NY, county: NEW_YORK_COUNTY_NY}
+      second: {members: [two], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_safety_net_assistance_for_benefits: [0, 1194]
+    ssi: [11928, 0]
+    ny_ssp: [783, 0]
+
+- name: Naming an older spouse leaves an unrelated unnamed couple unchanged
+  period: 2026
+  input:
+    people:
+      a: {age: 70, pre_subsidy_rent: 10800, census_group_income_sources_received: ny_safety_net_assistance}
+      b: {age: 60}
+      c: {age: 70, pre_subsidy_rent: 10800}
+      d: {age: 60}
+    tax_units: &twoCouples
+      named: {members: [a, b]}
+      unnamed: {members: [c, d]}
+    families: *twoCouples
+    spm_units:
+      named: {members: [a, b], ny_safety_net_assistance: *seniorGrant, takes_up_housing_assistance_if_eligible: false}
+      unnamed: {members: [c, d], ny_safety_net_assistance: *seniorGrant, takes_up_housing_assistance_if_eligible: false}
+    households:
+      named: {members: [a, b], state_code: NY, county: NEW_YORK_COUNTY_NY}
+      unnamed: {members: [c, d], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_safety_net_assistance_for_benefits: [6492, 6492]
+    ssi: [0, 0, 11928, 0]
+    ny_ssp: [0, 0, 276, 0]
+    household_net_income: [12759, 24780]

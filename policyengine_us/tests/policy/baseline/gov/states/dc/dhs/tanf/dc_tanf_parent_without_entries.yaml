@@ -1,0 +1,110 @@
+# D.C. Code 4-205.15(a)(1) puts both parents of a child in the unit, married or
+# not. A parent claims another adult who is no relative by blood, and the entries
+# may not say whose child it is.
+- name: A claimed adult who may be the unnamed parent stays in the unit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 35, person_id: 11, is_tax_unit_head: true, is_full_time_college_student: true}
+      claimed1: {age: 32, person_id: 12, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, is_full_time_college_student: true}
+      child1: {age: 7, person_id: 13, is_tax_unit_dependent: true}
+      parent2: {age: 35, person_id: 21, is_tax_unit_head: true, is_full_time_college_student: true}
+      claimed2: {age: 32, person_id: 22, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, is_full_time_college_student: true, own_children_in_household: 1}
+      child2: {age: 7, person_id: 23, is_tax_unit_dependent: true, parent_1_id: 21, parent_2_id: 99}
+      parent3: {age: 35, person_id: 31, is_tax_unit_head: true, is_full_time_college_student: true, own_children_in_household: 1}
+      claimed3: {age: 32, person_id: 32, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, is_full_time_college_student: true}
+      child3: {age: 7, person_id: 33, is_tax_unit_dependent: true}
+      parent4: {age: 35, person_id: 41, is_tax_unit_head: true, is_full_time_college_student: true}
+      claimed4: {age: 24, person_id: 42, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, is_full_time_college_student: true}
+      child4: {age: 7, person_id: 43, is_tax_unit_dependent: true}
+      baby4: {age: 1, person_id: 44, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      parent5: {age: 35, person_id: 51, is_tax_unit_head: true, is_full_time_college_student: true}
+      claimed5: {age: 21, person_id: 52, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, is_full_time_college_student: true, own_children_in_household: 1}
+      child5: {age: 7, person_id: 53, is_tax_unit_dependent: true}
+      parent6: {age: 35, person_id: 61, is_tax_unit_head: true, is_full_time_college_student: true}
+      claimed6: {age: 32, person_id: 62, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, is_full_time_college_student: true, own_children_in_household: 1}
+      child6: {age: 7, person_id: 63, is_tax_unit_dependent: true}
+      other6: {age: 9, person_id: 64, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, parent_1_id: 98, parent_2_id: 99}
+    tax_units:
+      home1: {members: [parent1, claimed1, child1]}
+      home2: {members: [parent2, claimed2, child2]}
+      home3: {members: [parent3, claimed3, child3]}
+      home4: {members: [parent4, claimed4, child4, baby4]}
+      home5: {members: [parent5, claimed5, child5]}
+      home6: {members: [parent6, claimed6, child6, other6]}
+    spm_units:
+      home1: {members: [parent1, claimed1, child1], is_tanf_enrolled: true}
+      home2: {members: [parent2, claimed2, child2], is_tanf_enrolled: true}
+      home3: {members: [parent3, claimed3, child3], is_tanf_enrolled: true}
+      home4: {members: [parent4, claimed4, child4, baby4], is_tanf_enrolled: true}
+      home5: {members: [parent5, claimed5, child5], is_tanf_enrolled: true}
+      home6: {members: [parent6, claimed6, child6, other6], is_tanf_enrolled: true}
+    households:
+      home1: {members: [parent1, claimed1, child1], state_code: DC}
+      home2: {members: [parent2, claimed2, child2], state_code: DC}
+      home3: {members: [parent3, claimed3, child3], state_code: DC}
+      home4: {members: [parent4, claimed4, child4, baby4], state_code: DC}
+      home5: {members: [parent5, claimed5, child5], state_code: DC}
+      home6: {members: [parent6, claimed6, child6, other6], state_code: DC}
+  output:
+    # 12 x $803 for three people, 12 x $629 for two. The second child names two
+    # other parents. In the third home only the householder reports a child, and the
+    # claimed adult can be the other parent or a friend. A second parent id on the
+    # child settles it. In the fourth, a claimed baby who is no relative of the
+    # householder is taken for the claimed adult's child. In the last two the claimed
+    # adult reports the child: one was 14 at the birth, and beside the other lives a
+    # child whose two parents are somebody else.
+    dc_tanf: [9_636, 7_548, 9_636, 7_548, 9_636, 9_636]
+
+- name: A parent claims the other parent, who reports no child
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 32, person_id: 11, is_tax_unit_head: true, is_full_time_college_student: true, own_children_in_household: 1}
+      partner1: {age: 30, person_id: 12, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, is_full_time_college_student: true, is_parent: true}
+      child1: {age: 7, person_id: 13, is_tax_unit_dependent: true, parent_1_id: 11}
+      parent2: {age: 32, person_id: 21, is_tax_unit_head: true, is_full_time_college_student: true, own_children_in_household: 1, receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      partner2: {age: 30, person_id: 22, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, is_full_time_college_student: true}
+      child2: {age: 7, person_id: 23, is_tax_unit_dependent: true, parent_1_id: 21}
+      parent3: {age: 32, person_id: 31, is_tax_unit_head: true, is_full_time_college_student: true, own_children_in_household: 1}
+      friend3: {age: 45, person_id: 32, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, is_full_time_college_student: true}
+      child3: {age: 7, person_id: 33, is_tax_unit_dependent: true, parent_1_id: 31, parent_2_id: 99}
+    tax_units:
+      home1: {members: [parent1, partner1, child1]}
+      home2: {members: [parent2, partner2, child2]}
+      home3: {members: [parent3, friend3, child3]}
+    spm_units:
+      home1: {members: [parent1, partner1, child1], is_tanf_enrolled: true}
+      home2: {members: [parent2, partner2, child2], is_tanf_enrolled: true}
+      home3: {members: [parent3, friend3, child3], is_tanf_enrolled: true}
+    households:
+      home1: {members: [parent1, partner1, child1], state_code: DC}
+      home2: {members: [parent2, partner2, child2], state_code: DC}
+      home3: {members: [parent3, friend3, child3], state_code: DC}
+  output:
+    # (a)(1) keeps both parents: 12 x $803. (e)(1) leaves out the one on SSI, and
+    # 12 x $629 stay for the other two. The third child names an absent parent, so
+    # the friend is out.
+    dc_tanf: [9_636, 7_548, 7_548]
+
+- name: A claimed pupil of 18 beside a toddler has savings of their own
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, person_id: 11, is_tax_unit_head: true, is_full_time_college_student: true, bank_account_assets: 2_000}
+      toddler: {age: 2, person_id: 12, is_tax_unit_dependent: true, parent_1_id: 11}
+      pupil: {age: 18, person_id: 13, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, is_in_secondary_school: true, bank_account_assets: 1_500}
+    tax_units:
+      home: {members: [parent, toddler, pupil]}
+    spm_units:
+      home: {members: [parent, toddler, pupil], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, toddler, pupil], state_code: DC}
+  output:
+    # Each unit is under its own $3,000 limit: 12 x $629 for the parent and the
+    # toddler, 12 x $504 for the pupil.
+    dc_tanf: 7_548
+    dc_gac: 6_048

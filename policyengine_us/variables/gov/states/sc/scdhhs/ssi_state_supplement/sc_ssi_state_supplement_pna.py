@@ -1,7 +1,87 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
-    _ssi_spouse_index,
+from policyengine_us.tools.sc_oss_inputs import oss_income_input, oss_monthly_income
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
+    _apply_ssi_exclusions_monthly,
 )
+
+# Section 103.10 counts this income, but the model's SSI income leaves it out.
+# Parts stand beside their totals: once another resident enters a total,
+# Core stores zero as the total of everybody else.
+OWN_SOURCES = (
+    "farm_operations_income",
+    "partnership_self_employment_net_earnings",
+    "us_govt_interest_person",
+    "interest_income",
+    "taxable_interest_income",
+    "tax_exempt_interest_income",
+    "dividend_income",
+    "ordinary_dividend_income",
+    "qualified_dividend_income",
+    "non_qualified_dividend_income",
+)
+
+
+def _has_any(person, year, sources):
+    return np.any([person(source, year) > 0 for source in sources], axis=0)
+
+
+def _spouse_only_share(person, period, parameters, earned, unearned):
+    """Identify a reported federal half attributable solely to the spouse."""
+    annual = oss_income_input(
+        person, "ssi_countable_income", period.this_year, parameters
+    )
+    monthly = oss_income_input(
+        person, "ssi_countable_income_monthly", period, parameters
+    )
+    if annual is None and monthly is None:
+        return np.zeros(person.count, dtype=bool)
+
+    # Zero also stands for a missing report. A supplied monthly zero replaces
+    # that person's annual entry, even when another resident reports income.
+    def cents(amount):
+        return np.rint(np.asarray(amount, dtype=np.float64) * 100)
+
+    reported = np.zeros(person.count, dtype=np.float64)
+    if annual is not None:
+        value, supplied = annual
+        reported = where(supplied, cents(value) / MONTHS_IN_YEAR, reported)
+    if monthly is not None:
+        value, supplied = monthly
+        reported = where(supplied, cents(value), reported)
+
+    year = period.this_year
+    # Wages by month decide their own months, so read the yearly wages only
+    # when their total is zero.
+    own_source = _has_any(person, year, OWN_SOURCES) | (
+        (person("ssi_earned_income", year) == 0)
+        & _has_any(person, year, parameters(period).gov.ssa.ssi.income.sources.earned)
+    )
+
+    spouse = person("ssi_co_resident_spouse_index", year)
+    partner = np.maximum(spouse, 0)
+    in_care = person("is_in_residential_care_facility", period)
+    # MPPM 403.05 budgets spouses separately. Check the federal split
+    # against the owner's sources before treating a report as their share.
+    student = person("ssi_blind_or_disabled_working_student_exclusion_monthly", period)
+    countable = _apply_ssi_exclusions_monthly(
+        max_(cents(earned) - cents(student), 0) / 100,
+        cents(unearned) / 100,
+        parameters,
+        period,
+    )
+    return (
+        (spouse >= 0)
+        & in_care
+        & in_care[partner]
+        & person("ssi_couple_computation_applies", period)
+        & (earned == 0)
+        & (unearned == 0)
+        & ~own_source
+        & ((earned[partner] > 0) | (unearned[partner] > 0))
+        & (reported > 0)
+        & (reported == reported[partner])
+        & np.isclose(2 * reported, countable[partner] * 100, rtol=0, atol=1e-7)
+    )
 
 
 class sc_ssi_state_supplement_pna(Variable):
@@ -23,7 +103,7 @@ class sc_ssi_state_supplement_pna(Variable):
         p = parameters(
             period
         ).gov.states.sc.scdhhs.ssi_state_supplement.personal_needs_allowance
-        ssi_only = person("ssi_countable_income_monthly", period) == 0
+        ssi_only = person("sc_ssi_state_supplement_countable_income", period) == 0
         return where(ssi_only, p.ssi_only, p.other_income)
 
     def formula_2023_01_01(person, period, parameters):
@@ -32,38 +112,9 @@ class sc_ssi_state_supplement_pna(Variable):
         ).gov.states.sc.scdhhs.ssi_state_supplement.personal_needs_allowance
         # Manual section 103.10: the higher amount goes to a resident who
         # "receives any income from other sources", before SSI's disregards.
-        countable = person("ssi_countable_income_monthly", period) != 0
+        countable = person("sc_ssi_state_supplement_countable_income", period) != 0
 
-        year = period.this_year
-        own_earned = person("ssi_earned_income", year) > 0
-        own_unearned = person("ssi_unearned_income", year) > 0
-
-        # Without a couple's budget, the marital amounts are the resident's own
-        # income of the month: an entered month, or a twelfth of the year. A
-        # year whose months are all zero can come from another person's entry
-        # in the same calculation, so the year's own income then decides.
-        month_income = where(
-            add(person, year, ["ssi_marital_earned_income"]) > 0,
-            person("ssi_marital_earned_income", period) > 0,
-            own_earned,
-        ) | where(
-            add(person, year, ["ssi_marital_unearned_income"]) > 0,
-            person("ssi_marital_unearned_income", period) > 0,
-            own_unearned,
-        )
-
-        # A couple's marital amounts combine both spouses, so read each
-        # person's own income of the year.
-        couple = person("ssi_couple_computation_applies", period)
-        own_income = own_earned | own_unearned
-        # 126-920(B) treats two spouses in such homes as individuals. Half of
-        # the couple's countable income then says nothing about the spouse who
-        # has only SSI, unless the entries give neither of them an income.
-        spouse = np.maximum(_ssi_spouse_index(person, year), 0)
-        in_home = person("is_in_residential_care_facility", period)
-        both_in_homes = couple & in_home & in_home[spouse]
-        shows_whose_income = own_income | own_income[spouse]
-        countable_is_own = countable & ~(both_in_homes & shows_whose_income)
-
-        has_other_income = where(couple, own_income, month_income) | countable_is_own
+        earned, unearned = oss_monthly_income(person, period, parameters)
+        share = _spouse_only_share(person, period, parameters, earned, unearned)
+        has_other_income = (earned > 0) | (unearned > 0) | (countable & ~share)
         return where(has_other_income, p.other_income, p.ssi_only)

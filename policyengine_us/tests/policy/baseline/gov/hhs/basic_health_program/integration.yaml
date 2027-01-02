@@ -1446,3 +1446,299 @@
   output:
     aca_magi: [43_280, 43_280.01]
     is_basic_health_program_eligible: [true, true, false, false]
+
+- name: New York covers the worker and student under the April 2024 expansion
+  # 53,213 + 2,000 - 672 = 54,541, between 2 and 2.5 times $25,820.
+  # The pregnant spouse remains on Medicaid.
+  period: 2024
+  input:
+    people:
+      worker: {age: 43, is_tax_unit_head: true, employment_income: 53213, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      spouse: {age: 39, is_tax_unit_spouse: true, is_pregnant: true, current_pregnancies: 1, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      student: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2000, short_term_capital_gains: -672, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+    tax_units:
+      return: {members: [worker, spouse, student], tax_unit_id: 1}
+    marital_units:
+      worker_unit: {members: [worker, spouse]}
+      student_unit: {members: [student]}
+    spm_units:
+      group: {members: [worker, spouse, student]}
+    families:
+      group: {members: [worker, spouse, student]}
+    households:
+      group: {members: [worker, spouse, student], state_code: NY}
+  output:
+    is_basic_health_program_eligible: [true, false, true]
+    is_medicaid_eligible: [false, true, false]
+    aca_ptc: [0]
+
+- name: New York uses the standard ceiling in 2023
+  # 53,213 + 2,000 - 672 = 54,541 > 2 x 24,860 = 49,720.
+  period: 2023
+  input:
+    people:
+      worker: {age: 43, is_tax_unit_head: true, employment_income: 53213, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      spouse: {age: 39, is_tax_unit_spouse: true, is_pregnant: true, current_pregnancies: 1, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      student: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2000, short_term_capital_gains: -672, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+    tax_units:
+      return: {members: [worker, spouse, student], tax_unit_id: 1}
+    marital_units:
+      worker_unit: {members: [worker, spouse]}
+      student_unit: {members: [student]}
+    spm_units:
+      group: {members: [worker, spouse, student]}
+    families:
+      group: {members: [worker, spouse, student]}
+    households:
+      group: {members: [worker, spouse, student], state_code: NY}
+  output:
+    is_basic_health_program_eligible: [false, false, false]
+
+- name: New York excludes income one dollar above the expanded 2024 ceiling
+  # 63,223 + 2,000 - 672 = 64,551 > 2.5 x 25,820 = 64,550.
+  period: 2024
+  input:
+    people:
+      worker: {age: 43, is_tax_unit_head: true, employment_income: 63223, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      spouse: {age: 39, is_tax_unit_spouse: true, is_pregnant: true, current_pregnancies: 1, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      student: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2000, short_term_capital_gains: -672, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+    tax_units:
+      return: {members: [worker, spouse, student], tax_unit_id: 1}
+    marital_units:
+      worker_unit: {members: [worker, spouse]}
+      student_unit: {members: [student]}
+    spm_units:
+      group: {members: [worker, spouse, student]}
+    families:
+      group: {members: [worker, spouse, student]}
+    households:
+      group: {members: [worker, spouse, student], state_code: NY}
+  output:
+    is_basic_health_program_eligible: [false, false, false]
+
+- name: Oregon counts the teen only on the claiming father’s return
+  # The mother alone must exceed $21,226.80 and be at or below $31,920.
+  # $41,280.03 and $42,000 exceed it even without the teens’ $1,999.95
+  # and -$1,000. $28,000 qualifies without $18,000 - $500.
+  # $31,920 qualifies and $31,920.01 does not. For two, only the father
+  # with $25,000 + $17,500 falls between $28,781.20 and $43,280.
+  period: 2026
+  input:
+    people:
+      interest_mother: {age: 41, is_tax_unit_head: true, employment_income: 41280.03, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      interest_teen: {age: 17, is_tax_unit_dependent: true, taxable_interest_income: 2000, short_term_capital_gains: -0.05, medicaid_claiming_tax_unit_id: 2, claimed_as_dependent_on_another_return: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      interest_father: {age: 43, is_tax_unit_head: true, employment_income: 25000, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      wages_mother: {age: 41, is_tax_unit_head: true, employment_income: 28000, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      wages_teen: {age: 17, is_tax_unit_dependent: true, is_pregnant: true, current_pregnancies: 1, employment_income: 18000, short_term_capital_gains: -500, medicaid_claiming_tax_unit_id: 4, claimed_as_dependent_on_another_return: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      wages_father: {age: 43, is_tax_unit_head: true, employment_income: 25000, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      loss_mother: {age: 41, is_tax_unit_head: true, employment_income: 42000, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      loss_teen: {age: 17, is_tax_unit_dependent: true, taxable_interest_income: 2000, short_term_capital_gains: -3000, medicaid_claiming_tax_unit_id: 6, claimed_as_dependent_on_another_return: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      loss_father: {age: 43, is_tax_unit_head: true, employment_income: 25000, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      at_mother: {age: 41, is_tax_unit_head: true, employment_income: 31920, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      at_teen: {age: 17, is_tax_unit_dependent: true, taxable_interest_income: 2000, short_term_capital_gains: -0.05, medicaid_claiming_tax_unit_id: 8, claimed_as_dependent_on_another_return: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      at_father: {age: 43, is_tax_unit_head: true, employment_income: 25000, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      over_mother: {age: 41, is_tax_unit_head: true, employment_income: 31920.01, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      over_teen: {age: 17, is_tax_unit_dependent: true, taxable_interest_income: 2000, short_term_capital_gains: -0.05, medicaid_claiming_tax_unit_id: 10, claimed_as_dependent_on_another_return: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      over_father: {age: 43, is_tax_unit_head: true, employment_income: 25000, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+    tax_units:
+      interest_return: {members: [interest_mother, interest_teen], tax_unit_id: 1}
+      interest_other: {members: [interest_father], tax_unit_id: 2}
+      wages_return: {members: [wages_mother, wages_teen], tax_unit_id: 3}
+      wages_other: {members: [wages_father], tax_unit_id: 4}
+      loss_return: {members: [loss_mother, loss_teen], tax_unit_id: 5}
+      loss_other: {members: [loss_father], tax_unit_id: 6}
+      at_return: {members: [at_mother, at_teen], tax_unit_id: 7}
+      at_other: {members: [at_father], tax_unit_id: 8}
+      over_return: {members: [over_mother, over_teen], tax_unit_id: 9}
+      over_other: {members: [over_father], tax_unit_id: 10}
+    marital_units:
+      interest_mother_unit: {members: [interest_mother]}
+      interest_teen_unit: {members: [interest_teen]}
+      interest_father_unit: {members: [interest_father]}
+      wages_mother_unit: {members: [wages_mother]}
+      wages_teen_unit: {members: [wages_teen]}
+      wages_father_unit: {members: [wages_father]}
+      loss_mother_unit: {members: [loss_mother]}
+      loss_teen_unit: {members: [loss_teen]}
+      loss_father_unit: {members: [loss_father]}
+      at_mother_unit: {members: [at_mother]}
+      at_teen_unit: {members: [at_teen]}
+      at_father_unit: {members: [at_father]}
+      over_mother_unit: {members: [over_mother]}
+      over_teen_unit: {members: [over_teen]}
+      over_father_unit: {members: [over_father]}
+    spm_units:
+      interest_group: {members: [interest_mother, interest_teen, interest_father]}
+      wages_group: {members: [wages_mother, wages_teen, wages_father]}
+      loss_group: {members: [loss_mother, loss_teen, loss_father]}
+      at_group: {members: [at_mother, at_teen, at_father]}
+      over_group: {members: [over_mother, over_teen, over_father]}
+    families:
+      interest_group: {members: [interest_mother, interest_teen, interest_father]}
+      wages_group: {members: [wages_mother, wages_teen, wages_father]}
+      loss_group: {members: [loss_mother, loss_teen, loss_father]}
+      at_group: {members: [at_mother, at_teen, at_father]}
+      over_group: {members: [over_mother, over_teen, over_father]}
+    households:
+      interest_group: {members: [interest_mother, interest_teen, interest_father], state_code: OR}
+      wages_group: {members: [wages_mother, wages_teen, wages_father], state_code: OR}
+      loss_group: {members: [loss_mother, loss_teen, loss_father], state_code: OR}
+      at_group: {members: [at_mother, at_teen, at_father], state_code: OR}
+      over_group: {members: [over_mother, over_teen, over_father], state_code: OR}
+  output:
+    is_basic_health_program_eligible: [false, false, false, true, false, true, false, false, false, true, false, false, false, false, false]
+
+- name: Oregon keeps a teen with no other claimant in the mother’s family
+  # 41,280.03 + 2,000 - 0.05 = 43,279.98 < 43,280 for two.
+  period: 2026
+  input:
+    people:
+      mother: {age: 41, is_tax_unit_head: true, employment_income: 41280.03, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      teen: {age: 17, is_tax_unit_dependent: true, taxable_interest_income: 2000, short_term_capital_gains: -0.05, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      father: {age: 43, is_tax_unit_head: true, employment_income: 25000, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+    tax_units:
+      return: {members: [mother, teen], tax_unit_id: 1}
+      other: {members: [father], tax_unit_id: 2}
+    marital_units:
+      mother_unit: {members: [mother]}
+      teen_unit: {members: [teen]}
+      father_unit: {members: [father]}
+    spm_units:
+      group: {members: [mother, teen, father]}
+    families:
+      group: {members: [mother, teen, father]}
+    households:
+      group: {members: [mother, teen, father], state_code: OR}
+  output:
+    is_basic_health_program_eligible: [true, false, true]
+
+- name: An Oregon claim in another household leaves the neighboring family alone
+  # 41,280.03 > 31,920 alone. Next door 43,279.98 < 43,280 for two.
+  # The first father has $26,999.95 < $28,781.20, the second $25,000 > $21,226.80.
+  period: 2026
+  input:
+    people:
+      claimed_mother: {age: 41, is_tax_unit_head: true, employment_income: 41280.03, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      claimed_teen: {age: 17, is_tax_unit_dependent: true, taxable_interest_income: 2000, short_term_capital_gains: -0.05, medicaid_claiming_tax_unit_id: 2, claimed_as_dependent_on_another_return: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      claimed_father: {age: 43, is_tax_unit_head: true, employment_income: 25000, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      neighbor_mother: {age: 41, is_tax_unit_head: true, employment_income: 41280.03, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      neighbor_teen: {age: 17, is_tax_unit_dependent: true, taxable_interest_income: 2000, short_term_capital_gains: -0.05, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      neighbor_father: {age: 43, is_tax_unit_head: true, employment_income: 25000, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+    tax_units:
+      claimed_return: {members: [claimed_mother, claimed_teen], tax_unit_id: 1}
+      claimed_other: {members: [claimed_father], tax_unit_id: 2}
+      neighbor_return: {members: [neighbor_mother, neighbor_teen], tax_unit_id: 3}
+      neighbor_other: {members: [neighbor_father], tax_unit_id: 4}
+    marital_units:
+      claimed_mother_unit: {members: [claimed_mother]}
+      claimed_teen_unit: {members: [claimed_teen]}
+      claimed_father_unit: {members: [claimed_father]}
+      neighbor_mother_unit: {members: [neighbor_mother]}
+      neighbor_teen_unit: {members: [neighbor_teen]}
+      neighbor_father_unit: {members: [neighbor_father]}
+    spm_units:
+      claimed_group: {members: [claimed_mother, claimed_teen, claimed_father]}
+      neighbor_group: {members: [neighbor_mother, neighbor_teen, neighbor_father]}
+    families:
+      claimed_group: {members: [claimed_mother, claimed_teen, claimed_father]}
+      neighbor_group: {members: [neighbor_mother, neighbor_teen, neighbor_father]}
+    households:
+      claimed_group: {members: [claimed_mother, claimed_teen, claimed_father], state_code: OR}
+      neighbor_group: {members: [neighbor_mother, neighbor_teen, neighbor_father], state_code: OR}
+  output:
+    is_basic_health_program_eligible: [false, false, false, true, false, true]
+
+- name: Zero claiming IDs in Oregon have the same effect as omitted IDs
+  # 41,280.03 + 2,000 - 0.05 = 43,279.98 < 43,280 for two.
+  period: 2026
+  input:
+    people:
+      mother: {age: 41, is_tax_unit_head: true, employment_income: 41280.03, medicaid_claiming_tax_unit_id: 0, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      teen: {age: 17, is_tax_unit_dependent: true, taxable_interest_income: 2000, short_term_capital_gains: -0.05, medicaid_claiming_tax_unit_id: 0, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      father: {age: 43, is_tax_unit_head: true, employment_income: 25000, medicaid_claiming_tax_unit_id: 0, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+    tax_units:
+      return: {members: [mother, teen], tax_unit_id: 1}
+      other: {members: [father], tax_unit_id: 2}
+    marital_units:
+      mother_unit: {members: [mother]}
+      teen_unit: {members: [teen]}
+      father_unit: {members: [father]}
+    spm_units:
+      group: {members: [mother, teen, father]}
+    families:
+      group: {members: [mother, teen, father]}
+    households:
+      group: {members: [mother, teen, father], state_code: OR}
+  output:
+    is_basic_health_program_eligible: [true, false, true]
+
+- name: Oregon adds the claimed teen’s wages and business loss to the cent
+  # 23,280.02 + 90,000 - 70,000.02 = 43,280, exactly 200% for two.
+  # One cent more puts the father over the limit.
+  period: 2026
+  input:
+    people:
+      at_mother: {age: 41, is_tax_unit_head: true, employment_income: 60000, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      at_teen: {age: 17, is_tax_unit_dependent: true, is_pregnant: true, current_pregnancies: 1, employment_income: 90000, self_employment_income: -70000.02, medicaid_claiming_tax_unit_id: 2, claimed_as_dependent_on_another_return: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      at_father: {age: 43, is_tax_unit_head: true, employment_income: 23280.02, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      over_mother: {age: 41, is_tax_unit_head: true, employment_income: 60000, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      over_teen: {age: 17, is_tax_unit_dependent: true, is_pregnant: true, current_pregnancies: 1, employment_income: 90000.01, self_employment_income: -70000.02, medicaid_claiming_tax_unit_id: 4, claimed_as_dependent_on_another_return: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      over_father: {age: 43, is_tax_unit_head: true, employment_income: 23280.02, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+    tax_units:
+      at_return: {members: [at_mother, at_teen], tax_unit_id: 1}
+      at_other: {members: [at_father], tax_unit_id: 2}
+      over_return: {members: [over_mother, over_teen], tax_unit_id: 3}
+      over_other: {members: [over_father], tax_unit_id: 4}
+    marital_units:
+      at_mother_unit: {members: [at_mother]}
+      at_teen_unit: {members: [at_teen]}
+      at_father_unit: {members: [at_father]}
+      over_mother_unit: {members: [over_mother]}
+      over_teen_unit: {members: [over_teen]}
+      over_father_unit: {members: [over_father]}
+    spm_units:
+      at_group: {members: [at_mother, at_teen, at_father]}
+      over_group: {members: [over_mother, over_teen, over_father]}
+    families:
+      at_group: {members: [at_mother, at_teen, at_father]}
+      over_group: {members: [over_mother, over_teen, over_father]}
+    households:
+      at_group: {members: [at_mother, at_teen, at_father], state_code: OR}
+      over_group: {members: [over_mother, over_teen, over_father], state_code: OR}
+  output:
+    is_basic_health_program_eligible: [false, false, true, false, false, false]
+
+- name: Oregon limits a claimed student’s business loss under section 461(l)
+  # 291,640 + 20,000 - 256,000 = 55,640 > 54,640 for three.
+  # With $2,000 less the family has $53,640. Pregnancy adds no tax family member.
+  period: 2026
+  input:
+    people:
+      over_worker: {age: 43, is_tax_unit_head: true, employment_income: 291640, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      over_spouse: {age: 39, is_tax_unit_spouse: true, is_pregnant: true, current_pregnancies: 1, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      over_student: {age: 21, is_tax_unit_head: true, is_full_time_student: true, employment_income: 20000, self_employment_income: -270000, medicaid_claiming_tax_unit_id: 1, claimed_as_dependent_on_another_return: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      under_worker: {age: 43, is_tax_unit_head: true, employment_income: 289640, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      under_spouse: {age: 39, is_tax_unit_spouse: true, is_pregnant: true, current_pregnancies: 1, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+      under_student: {age: 21, is_tax_unit_head: true, is_full_time_student: true, employment_income: 20000, self_employment_income: -270000, medicaid_claiming_tax_unit_id: 3, claimed_as_dependent_on_another_return: true, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
+    tax_units:
+      over_return: {members: [over_worker, over_spouse], tax_unit_id: 1}
+      over_other: {members: [over_student], tax_unit_id: 2}
+      under_return: {members: [under_worker, under_spouse], tax_unit_id: 3}
+      under_other: {members: [under_student], tax_unit_id: 4}
+    marital_units:
+      over_worker_unit: {members: [over_worker, over_spouse]}
+      over_student_unit: {members: [over_student]}
+      under_worker_unit: {members: [under_worker, under_spouse]}
+      under_student_unit: {members: [under_student]}
+    spm_units:
+      over_group: {members: [over_worker, over_spouse, over_student]}
+      under_group: {members: [under_worker, under_spouse, under_student]}
+    families:
+      over_group: {members: [over_worker, over_spouse, over_student]}
+      under_group: {members: [under_worker, under_spouse, under_student]}
+    households:
+      over_group: {members: [over_worker, over_spouse, over_student], state_code: OR}
+      under_group: {members: [under_worker, under_spouse, under_student], state_code: OR}
+  output:
+    is_basic_health_program_eligible: [false, false, false, true, false, true]
+    basic_health_program: [0, 0, 0, 0]

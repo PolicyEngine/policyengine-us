@@ -5,10 +5,18 @@ class ri_ui(Variable):
     documentation = """
     Annual Rhode Island regular unemployment insurance benefit.
 
-    Dependents' allowance: the model counts the tax unit's dependents under 18
-    and, assuming both spouses' claims start together, gives the allowance to
-    the head during the head's payable weeks and then to a claiming spouse for
-    the spouse's remaining payable weeks. The partial-week calculation
+    Enter ri_ui_second_high_quarter_wages directly, including zero for a
+    single paid quarter. A blank or negative uses the lowest feasible rate
+    unless exactly two quarters had wages and ri_ui_two_quarters_with_wages
+    confirms that the remaining wages form one valid quarter.
+
+    For shared dependents under 18, enter both Sunday starts in
+    unemployment_insurance_benefit_year_start_day. Confirm each spouse's
+    ri_ui_consecutive_claim_weeks if claimed weeks run without gaps from
+    that start. With different starts and both schedules wholly in the year,
+    the earlier claimant has priority only in common paid weeks. Otherwise
+    assume simultaneous claims with head priority. Repeat both confirmations
+    each year they apply. The partial-week calculation
     prorates the unrounded full allowance and rounds down once
     (§ 28-44-6(b)(1), (b)(4), (b)(5)).
 
@@ -152,8 +160,9 @@ class ri_ui(Variable):
 
     Enter unemployment_insurance_benefit_year_start_day for the later
     benefit year, counting back from January 1 for a continuing claim.
-    Only the requalification test uses that date. Zero or a blank keeps
-    January 1. Payment still uses this year's weekly rate, which can be
+    The weekly maximum uses starts within the period. For it and for
+    requalification, zero or a blank keeps January 1. A continuing claim
+    still uses January's rate, which can be
     too high. Enter only the remaining weeks in weeks_unemployed, including
     any modeled waiting week. Enter zero if the claim is exhausted.
     If weekly earnings are at or above the claim's own weekly amount, the claim
@@ -174,11 +183,9 @@ class ri_ui(Variable):
       payment. A claim with enough wages to pass a year's wage tests already
       has a weekly benefit amount at or above that year's minimum.
     - The weekly maximum is set for benefit years that begin from July 1 to
-      June 30 (§ 28-44-6(a)(6)), but the model uses the January 1 figure for
-      the whole calendar year. A benefit year that began in January to June
-      2026 has a $745 maximum, but its 2027 weeks are modeled at $777. One that
-      began in July to December 2026 has a $777 maximum, but its 2026 weeks are
-      modeled at $745. Other years work the same way. The date that matters is
+      June 30 (§ 28-44-6(a)(6)). A benefit year that began in January to June
+      2026 has a $745 maximum, but its 2027 weeks are modeled at $777.
+      The date that matters is
       the Sunday the benefit year began, not the day the claim was filed: for a
       claim filed July 1 to 4, 2026, that is June 28, so the maximum is $745.
     - For weeks after June 30, 2029, benefits fall once weekly earnings pass
@@ -196,7 +203,11 @@ class ri_ui(Variable):
     earnings are unaffected); and the natural-disaster or state-of-emergency
     waiting-week waiver.
 
-    Parameter values start in 2025, so periods before 2025 are not modeled.
+    Years before 2025: the minimum wage and the lowest weekly amount start in
+    2025, the highest weekly amount starts in July 2024, and the rules for
+    earnings in a claimed week start in May 2021. The model uses these first
+    values for earlier years too, so its results for 2015 to 2024 don't follow
+    the amounts of those years.
 
     Microsimulation limitation: second-highest quarter wages default to
     unreported. Other wage and claim-history inputs default to zero or false

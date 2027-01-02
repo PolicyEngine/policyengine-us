@@ -1,0 +1,250 @@
+# An amount that one family enters leaves another family's payment alone.
+# July 2025: an infant 40 hours a week draws $387 and, from July 13, $407 in a
+# registered home, and $471 and $495 in a licensed center. For 3 or less the
+# schedule of March 23, 2025 has $75 up to $4,997 a month, $400 up to $12,215 and
+# $425 up to $12,770.
+- name: Parents near the last rows, alone with each other
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      high: &high {age: 34, employment_income: 147_600}
+      high_infant: &home_infant {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: REGISTERED_HOME}
+      row_400: &row_400 {age: 34, employment_income: 146_580}
+      row_infant: *home_infant
+    tax_units: {high: {members: [high, high_infant]}, row_400: {members: [row_400, row_infant]}}
+    spm_units:
+      high: {members: [high, high_infant]}
+      row_400: {members: [row_400, row_infant]}
+    households:
+      high: {members: [high, high_infant], state_code: VT}
+      row_400: {members: [row_400, row_infant], state_code: VT}
+  output:
+    # $12,300 a month: the $425 share is above both rates.
+    # $12,215 a month: ($407 - $400) x 19 / 31 x 52 / 12 = $18.59.
+    vt_ccfap: {2025-07: [0, 18.59]}
+
+- name: The same parents before a family that enters its share
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people: &share_last
+      high: *high
+      high_infant: *home_infant
+      row_400: *row_400
+      row_infant: *home_infant
+      neighbor: &neighbor {age: 34, employment_income: 55_200}
+      neighbor_infant: &center_infant {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+    tax_units: &returns_last
+      high: {members: [high, high_infant]}
+      row_400: {members: [row_400, row_infant]}
+      neighbor: {members: [neighbor, neighbor_infant]}
+    spm_units:
+      high: {members: [high, high_infant]}
+      row_400: {members: [row_400, row_infant]}
+      neighbor: {members: [neighbor, neighbor_infant], vt_ccfap_family_share: {2025-07: 325}}
+    households: &homes_last
+      high: {members: [high, high_infant], state_code: VT}
+      row_400: {members: [row_400, row_infant], state_code: VT}
+      neighbor: {members: [neighbor, neighbor_infant], state_code: VT}
+  output:
+    # As without the entry. The neighbor: ($471 x 12 + $495 x 19) / 31 x 52 / 12 -
+    # $325 = $1,779.74.
+    vt_ccfap: {2025-07: [0, 18.59, 1_779.74]}
+
+- name: The same parents after a family that enters its share for the year
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people: &share_first
+      neighbor: *neighbor
+      neighbor_infant: *center_infant
+      high: *high
+      high_infant: *home_infant
+      row_400: *row_400
+      row_infant: *home_infant
+    tax_units: &returns_first
+      neighbor: {members: [neighbor, neighbor_infant]}
+      high: {members: [high, high_infant]}
+      row_400: {members: [row_400, row_infant]}
+    spm_units:
+      neighbor: {members: [neighbor, neighbor_infant], vt_ccfap_family_share: {2025: 3_900}}
+      high: {members: [high, high_infant]}
+      row_400: {members: [row_400, row_infant]}
+    households: &homes_first
+      neighbor: {members: [neighbor, neighbor_infant], state_code: VT}
+      high: {members: [high, high_infant], state_code: VT}
+      row_400: {members: [row_400, row_infant], state_code: VT}
+  output:
+    # $3,900 / 12 = $325, so as above.
+    vt_ccfap: {2025-07: [1_779.74, 0, 18.59]}
+
+- name: The same parents before a family that enters its countable income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people: *share_last
+    tax_units: *returns_last
+    spm_units:
+      high: {members: [high, high_infant]}
+      row_400: {members: [row_400, row_infant]}
+      neighbor: {members: [neighbor, neighbor_infant], vt_ccfap_countable_income: {2025-07: 4_600}}
+    households: *homes_last
+  output:
+    # $4,600 a month is in the $75 row, $325 a month. The others as alone.
+    vt_ccfap: {2025-07: [0, 18.59, 1_779.74]}
+
+- name: The same parents after a family that enters its countable income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people: *share_first
+    tax_units: *returns_first
+    spm_units:
+      neighbor: {members: [neighbor, neighbor_infant], vt_ccfap_countable_income: {2025-07: 4_600}}
+      high: {members: [high, high_infant]}
+      row_400: {members: [row_400, row_infant]}
+    households: *homes_first
+  output:
+    # As above.
+    vt_ccfap: {2025-07: [1_779.74, 0, 18.59]}
+
+- name: A parent in May 2023 and one in May 2022 beside a family that enters its share
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2022: 34, 2023: 34}, employment_income: {2022: 60_000, 2023: 60_000}}
+      partner: {age: {2022: 33, 2023: 33}, employment_income: {2022: 1, 2023: 1}}
+      infant:
+        age: {2022: 1, 2023: 1}
+        is_tax_unit_dependent: {2022: true, 2023: true}
+        childcare_hours_per_week: {2022: 40, 2023: 40}
+        vt_ccfap_provider_type: {2022-05: LICENSED_CENTER, 2023-05: LICENSED_CENTER}
+      neighbor: {age: {2022: 34, 2023: 34}, employment_income: {2022: 20_000, 2023: 20_000}}
+      neighbor_infant:
+        age: {2022: 1, 2023: 1}
+        is_tax_unit_dependent: {2022: true, 2023: true}
+        childcare_hours_per_week: {2022: 40, 2023: 40}
+        vt_ccfap_provider_type: {2022-05: LICENSED_CENTER, 2023-05: LICENSED_CENTER}
+    tax_units: {family: {members: [parent, partner, infant]}, neighbor: {members: [neighbor, neighbor_infant]}}
+    spm_units:
+      family: {members: [parent, partner, infant]}
+      neighbor: {members: [neighbor, neighbor_infant], vt_ccfap_family_share: {2022-05: 0, 2023-05: 0}}
+    households:
+      family: {members: [parent, partner, infant], state_code: {2022: VT, 2023: VT}}
+      neighbor: {members: [neighbor, neighbor_infant], state_code: {2022: VT, 2023: VT}}
+  output:
+    # 2022: 60,001 / 23,030 = 2.61 of the guideline for three, $125 a week.
+    # 2023: $5,000.08 a month is in the $100 row, $4,661 to $5,179.
+    # ($349 - $125) x 52 / 12 = $970.67 and ($349 - $100) x 52 / 12 = $1,079.
+    vt_ccfap:
+      2022-05: [970.67, 1_512.33]
+      2023-05: [1_079, 1_512.33]
+
+# Regulations I B 17 and CDD.1110: a grandmother isn't in the family of a mother and
+# her children.
+- name: Grandmother outside the family in the month of a new schedule
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 34, person_id: 1, parent_1_id: 2, is_tax_unit_dependent: false, employment_income: 155_000}
+      grandmother: {age: 58, person_id: 2, is_tax_unit_dependent: false, employment_income: 40_000}
+      infant: {age: 1, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+    tax_units:
+      family: {members: [mother, infant]}
+      separate: {members: [grandmother]}
+    marital_units: {mother: {members: [mother]}, grandmother: {members: [grandmother]}, infant: {members: [infant]}}
+    spm_units:
+      unit: {members: [mother, grandmother, infant]}
+    households:
+      home: {members: [mother, grandmother, infant], state_code: VT}
+  output:
+    # $12,916.67 a month is above $12,770 and, from March 22, within $13,091:
+    # ($495 - $425) x 10 / 31 x 52 / 12 = $97.85.
+    vt_ccfap_countable_income: {2026-03: 12_916.67}
+    vt_ccfap: {2026-03: 97.85}
+
+- name: Grandmother outside a family of three in June 2022
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 34, person_id: 1, parent_1_id: 2, is_tax_unit_dependent: false, employment_income: 50_000}
+      grandmother: {age: 58, person_id: 2, is_tax_unit_dependent: false}
+      infant: &infant_3 {age: 1, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+      brother: &brother {age: 8, person_id: 4, parent_1_id: 1, is_tax_unit_dependent: true}
+    tax_units: &two_returns
+      family: {members: [mother, infant, brother]}
+      separate: {members: [grandmother]}
+    marital_units: &single
+      mother: {members: [mother]}
+      grandmother: {members: [grandmother]}
+      infant: {members: [infant]}
+      brother: {members: [brother]}
+    spm_units: &one_unit
+      unit: {members: [mother, grandmother, infant, brother]}
+    households: &one_home
+      home: {members: [mother, grandmother, infant, brother], state_code: VT}
+  output:
+    # 50,000 / 23,030 = 2.17 of the guideline for three: ($349 - $75) x 52 / 12.
+    vt_ccfap: {2022-06: 1_187.33}
+
+- name: Grandmother outside a family of three above the fee scale of October 2020
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 34, person_id: 1, parent_1_id: 2, is_tax_unit_dependent: false, employment_income: 70_000}
+      grandmother: {age: 58, person_id: 2, is_tax_unit_dependent: false}
+      infant: *infant_3
+      brother: *brother
+    tax_units: *two_returns
+    marital_units: *single
+    spm_units: *one_unit
+    households: *one_home
+  output:
+    # $5,833.33 a month is above the scale's last row for 3 or less, $5,430. The row
+    # for 4 ends at $6,550.
+    vt_ccfap: {2021-06: 0}
+
+- name: Care by days at and above the limits, with odd averages
+  period: 2026-01
+  input:
+    people:
+      twelve_days: {age: 4, childcare_days_per_week: 2.4, childcare_hours_per_day: 10.4166666}
+      six_days: {age: 4, childcare_days_per_week: 1.2, childcare_hours_per_day: 20.8333333}
+      long_days: {age: 4, childcare_days_per_week: 2.4, childcare_hours_per_day: 20.8333333}
+      above_25: {age: 4, childcare_days_per_week: 3, childcare_hours_per_day: 8.3334}
+      above_50: {age: 4, childcare_days_per_week: 2.4, childcare_hours_per_day: 20.8334}
+    households:
+      home: {members: [twelve_days, six_days, long_days, above_25, above_50], state_code: VT}
+  output:
+    # The first two are 25 hours and the third is 50. 3 x 8.3334 = 25.0002 and
+    # 2.4 x 20.8334 = 50.00016.
+    vt_ccfap_care_schedule: [PART_TIME, PART_TIME, FULL_TIME, FULL_TIME, EXTENDED_CARE]
+
+- name: Siblings who are 17 in February and turn 18 in the year, with pay
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: 42, employment_income: 42_000}
+      child_1: &in_center {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+      sibling_1: {age: 18, monthly_age: {2025-02: 17}, is_tax_unit_dependent: true, employment_income: 4_200}
+      parent_2: {age: 42, employment_income: 42_000}
+      child_2: *in_center
+      sibling_2: {age: 18, is_tax_unit_dependent: true, employment_income: 4_200}
+    tax_units: {one: {members: [parent_1, child_1, sibling_1]}, two: {members: [parent_2, child_2, sibling_2]}}
+    spm_units:
+      one: {members: [parent_1, child_1, sibling_1]}
+      two: {members: [parent_2, child_2, sibling_2]}
+    households:
+      one: {members: [parent_1, child_1, sibling_1], state_code: VT}
+      two: {members: [parent_2, child_2, sibling_2], state_code: VT}
+  output:
+    # The regulations (II B 2) leave out children's wages. $42,000 / 12 = $3,500 is
+    # within $3,765, so there is no share: $439 x 52 / 12. The second sibling is 18
+    # already. $46,200 / 12 = $3,850 is in the $50 row.
+    vt_ccfap: {2025-02: [1_902.33, 1_685.67]}

@@ -1,4 +1,4 @@
-description: Massachusetts limits the Emergency Aid to the Elderly, Disabled and Children program to filers with disabled dependents with income below this limit. 
+description: Massachusetts limits the Emergency Aid to the Elderly, Disabled and Children program to filers with disabled dependents with income at or below this limit.
 values:
   2021-01-01: 1_500
 
@@ -9,3 +9,5 @@ metadata:
   reference:
     - title: 106 CMR, § 704.340 Eligibility Test for an EAEDC Person Caring for a Disabled Person
       href: https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-340
+    - title: 106 CMR 704.000 Financial Eligibility, § 704.340 (PDF page 56)
+      href: https://www.mass.gov/doc/chapter-704-financial-eligibility/download#page=56

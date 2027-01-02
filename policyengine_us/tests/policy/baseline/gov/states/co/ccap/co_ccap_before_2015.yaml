@@ -1,0 +1,257 @@
+# The model's limits for this program start in January 2015. Entries and questions for
+# earlier months don't stop a calculation.
+
+- name: A child's eligibility in 2012 and 2013 follows age and custody.
+  period: 2013-09
+  input:
+    state_code: {2012: [CO, CO, CO, CO], 2013: [CO, CO, CO, CO]}
+    age: {2012: [4, 4, 4, 14], 2013: [4, 4, 4, 14]}
+    is_tax_unit_dependent: {2012: [true, true, true, true], 2013: [true, true, true, true]}
+    immigration_status:
+      2012: [CITIZEN, LEGAL_PERMANENT_RESIDENT, UNDOCUMENTED, CITIZEN]
+      2013: [CITIZEN, LEGAL_PERMANENT_RESIDENT, UNDOCUMENTED, CITIZEN]
+  output:
+    # Age 4 is below 13, and 14 is above it. 9 CCR 2503-9, 3.919.H.1, checks the
+    # child's status from November 1, 2013.
+    co_ccap_child_eligible:
+      2012-01: [true, true, true, false]
+      2012-02: [true, true, true, false]
+      2012-03: [true, true, true, false]
+      2012-04: [true, true, true, false]
+      2012-05: [true, true, true, false]
+      2012-06: [true, true, true, false]
+      2012-07: [true, true, true, false]
+      2012-08: [true, true, true, false]
+      2012-09: [true, true, true, false]
+      2013-01: [true, true, true, false]
+      2013-02: [true, true, true, false]
+      2013-03: [true, true, true, false]
+      2013-04: [true, true, true, false]
+      2013-05: [true, true, true, false]
+      2013-06: [true, true, true, false]
+      2013-07: [true, true, true, false]
+      2013-08: [true, true, true, false]
+      2013-09: [true, true, true, false]
+
+- name: The child's status decides from January 2014 to December 2016.
+  period: 2014-01
+  input:
+    state_code: {2014: [CO, CO], 2015: [CO, CO], 2016: [CO, CO]}
+    age: {2014: [4, 4], 2015: [5, 5], 2016: [6, 6]}
+    is_tax_unit_dependent: {2014: [true, true], 2015: [true, true], 2016: [true, true]}
+    immigration_status:
+      2014: [LEGAL_PERMANENT_RESIDENT, UNDOCUMENTED]
+      2015: [LEGAL_PERMANENT_RESIDENT, UNDOCUMENTED]
+      2016: [LEGAL_PERMANENT_RESIDENT, UNDOCUMENTED]
+  output:
+    co_ccap_child_eligible:
+      2014-01: [true, false]
+      2014-09: [true, false]
+      2015-01: [true, false]
+      2015-12: [true, false]
+      2016-01: [true, false]
+      2016-12: [true, false]
+
+- name: Assets above $1 million fail the asset test from June 2016 on.
+  period: 2012-01
+  input:
+    state_code: {2012: [CO], 2013: [CO], 2014: [CO], 2015: [CO], 2016: [CO]}
+    spm_unit_assets: {2012: 1_000_001, 2013: 1_000_001, 2014: 1_000_001, 2015: 1_000_001, 2016: 1_000_001}
+  output:
+    # 9 CCR 2503-9, 3.919.E.3.d, in effect May 6, 2016. A month reads the rule on its
+    # first day.
+    co_ccap_asset_eligible:
+      2012-01: true
+      2013-01: true
+      2013-12: true
+      2014-01: true
+      2014-12: true
+      2015-01: true
+      2015-12: true
+      2016-01: true
+      2016-05: true
+      2016-06: false
+      2016-12: false
+
+- name: Reviews entered for September 2014 leave the payments of 2026 as they are.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: &parent {age: 31, employment_income: {2025: 18_000, 2026: 12_000}}
+      child_1: &child
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 11_760
+      parent_2: *parent
+      child_2: *child
+      parent_3: *parent
+      child_3: *child
+      parent_4: *parent
+      child_4: *child
+      parent_5: *parent
+      child_5: *child
+    spm_units:
+      applied:
+        members: [parent_1, child_1]
+        co_ccap_is_in_entry_process: {2014-09: true}
+        co_ccap_eligible: &approval {2025-12: true, 2026-12: false}
+      did_not_apply:
+        members: [parent_2, child_2]
+        co_ccap_is_in_entry_process: {2014-09: false}
+        co_ccap_eligible: *approval
+      reviewed:
+        members: [parent_3, child_3]
+        co_ccap_is_in_re_determination_process: {2014-09: true}
+        co_ccap_eligible: *approval
+      not_reviewed:
+        members: [parent_4, child_4]
+        co_ccap_is_in_re_determination_process: {2014-09: false}
+        co_ccap_eligible: *approval
+      nothing_from_2014:
+        members: [parent_5, child_5]
+        co_ccap_eligible: *approval
+    households:
+      home_1: {members: [parent_1, child_1], state_code: &co {2025: CO, 2026: CO}, county: &denver {2025: DENVER_COUNTY_CO, 2026: DENVER_COUNTY_CO}}
+      home_2: {members: [parent_2, child_2], state_code: *co, county: *denver}
+      home_3: {members: [parent_3, child_3], state_code: *co, county: *denver}
+      home_4: {members: [parent_4, child_4], state_code: *co, county: *denver}
+      home_5: {members: [parent_5, child_5], state_code: *co, county: *denver}
+  output:
+    # Care costs $11,760 / 12 = $980 a month and the parent fee is 1% of $1,000. The
+    # approval of December 2025 ends in December 2026: 11 x ($980 - $10) = $10,670.
+    co_child_care_subsidies: [10_670, 10_670, 10_670, 10_670, 10_670]
+
+- name: An application of 2014 on its own leaves 2015 and 2016 to each month's entries.
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: 31, employment_income: {2014: 18_000, 2015: 12_000, 2016: 12_000}}
+      child_1: &child_2015
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 7_200
+      parent_2: {age: 31, employment_income: {2014: 18_000, 2015: 120_000, 2016: 120_000}}
+      child_2: *child_2015
+      parent_3: {age: 31, employment_income: {2014: 18_000, 2015: 12_000, 2016: 12_000}}
+      child_3: *child_2015
+    spm_units:
+      low_wages:
+        members: [parent_1, child_1]
+        co_ccap_is_in_entry_process: {2014-03: true, 2014-12: false}
+      high_wages:
+        members: [parent_2, child_2]
+        co_ccap_is_in_entry_process: {2014-03: true, 2014-12: false}
+      many_assets:
+        members: [parent_3, child_3]
+        co_ccap_is_in_entry_process: {2014-03: true, 2014-12: false}
+        spm_unit_assets: {2015: 1_000_001, 2016: 1_000_001}
+    households:
+      home_1: {members: [parent_1, child_1], state_code: &co_2015 {2014: CO, 2015: CO, 2016: CO}, county: &denver_2015 {2014: DENVER_COUNTY_CO, 2015: DENVER_COUNTY_CO, 2016: DENVER_COUNTY_CO}}
+      home_2: {members: [parent_2, child_2], state_code: *co_2015, county: *denver_2015}
+      home_3: {members: [parent_3, child_3], state_code: *co_2015, county: *denver_2015}
+  output:
+    # $1,000 a month is below Denver's limit and $10,000 above it. Assets count from
+    # June 2016.
+    co_ccap_eligible:
+      2015-01: [true, false, true]
+      2015-02: [true, false, true]
+      2015-03: [true, false, true]
+      2015-06: [true, false, true]
+      2015-09: [true, false, true]
+      2015-10: [true, false, true]
+      2015-12: [true, false, true]
+      2016-01: [true, false, true]
+      2016-05: [true, false, true]
+      2016-06: [true, false, false]
+      2016-10: [true, false, false]
+      2016-12: [true, false, false]
+    # 12 x ($600 - $10) = $7,080.
+    co_child_care_subsidies: [7_080, 0, 7_080]
+
+- name: A review entered for December 2014 leaves an approval of October 2014 open.
+  period: 2015
+  input:
+    people:
+      parent_1: {age: 35, employment_income: 12_000}
+      child_1: {age: 4, is_tax_unit_dependent: true}
+      parent_2: {age: 35, employment_income: 120_000}
+      child_2: {age: 4, is_tax_unit_dependent: true}
+    spm_units:
+      below:
+        members: [parent_1, child_1]
+        co_ccap_eligible: {2014-10: true}
+        co_ccap_is_in_entry_process: {2014-11: false}
+        co_ccap_is_in_re_determination_process: {2014-12: true}
+      above:
+        members: [parent_2, child_2]
+        co_ccap_eligible: {2014-10: true}
+        co_ccap_is_in_entry_process: {2014-11: false}
+        co_ccap_is_in_re_determination_process: {2014-12: true}
+    households:
+      home_1: {members: [parent_1, child_1], state_code: CO}
+      home_2: {members: [parent_2, child_2], state_code: CO}
+  output:
+    # 85% x 68% x $85,182 / 12 = $4,102.93 a month for two people. $1,000 is below it
+    # and $10,000 above.
+    co_ccap_eligible:
+      2015-01: [true, false]
+      2015-12: [true, false]
+
+- name: Blank entries filled with their defaults change nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: 31, employment_income: 12_000}
+      child_1: &child_blank
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 7_200
+      parent_2: {age: 31, employment_income: 12_000, immigration_status: CITIZEN, is_disabled: false, bank_account_assets: 0, stock_assets: 0, bond_assets: 0, co_ccap_child_has_qualified_noncitizen_status: false}
+      child_2: {<<: *child_blank, immigration_status: CITIZEN, is_disabled: false, is_under_court_supervision: false, bank_account_assets: 0, stock_assets: 0, bond_assets: 0, co_ccap_child_has_qualified_noncitizen_status: false}
+    spm_units:
+      blank: {members: [parent_1, child_1]}
+      defaults: {members: [parent_2, child_2], spm_unit_assets: 0}
+    households:
+      home_1: {members: [parent_1, child_1], state_code: CO, county: DENVER_COUNTY_CO}
+      home_2: {members: [parent_2, child_2], state_code: CO, county: DENVER_COUNTY_CO}
+  output:
+    # 12 x ($600 - $10) = $7,080.
+    co_child_care_subsidies: [7_080, 7_080]
+
+- name: Texas wages count from January 2015, after the last unmodeled month.
+  period: 2015-01
+  input:
+    people:
+      parent:
+        age: {2014: 34, 2015: 35}
+        employment_income: {2014: 12_000, 2015: 12_000}
+      child: {age: {2014: 4, 2015: 4}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2014: TX, 2015: TX}}
+  output:
+    # The income sources start in January 2015. $12,000 / 12 = $1,000.
+    co_ccap_countable_income:
+      2014-12: 0
+      2015-01: 1_000
+
+- name: With no state entered, countable income defaults to zero throughout 2013.
+  period: 2013
+  input:
+    people:
+      parent: {age: 35, employment_income: 12_000}
+      child: {age: 4}
+    spm_units:
+      family: {members: [parent, child]}
+  output:
+    co_ccap_countable_income: 0

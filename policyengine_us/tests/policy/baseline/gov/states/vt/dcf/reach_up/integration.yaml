@@ -1,5 +1,6 @@
 # Vermont TANF (Reach Up) Integration Tests.
-# Tests the complete benefit calculation pipeline.
+# Tests the complete benefit calculation pipeline. Rule 2242 rounds
+# the monthly grant down to a whole dollar.
 # Payment standard formula per Procedure P-2230A:
 #   (basic needs + housing + special housing allowance) x 0.496 ratable.
 # Per Rule 2244.3, SHA = min(housing_cost - housing_max, $90), payable
@@ -64,8 +65,8 @@
     # Eligible: true
     vt_reach_up_eligible: true
 
-    # Benefit: $856.096 - $487.50 = $368.60
-    vt_reach_up: 368.60
+    # $856.096 - $487.50 = $368.596, rounded down to $368.
+    vt_reach_up: 368
 
 - name: Case 2, family of 3 Chittenden with no income.
   period: 2024-01
@@ -123,8 +124,8 @@
     # Eligible: true
     vt_reach_up_eligible: true
 
-    # Benefit: $880.896 - $0 = $880.90 (full benefit)
-    vt_reach_up: 880.90
+    # $880.896 - $0 = $880.896, rounded down to $880.
+    vt_reach_up: 880
 
 - name: Case 3, single parent with child support and earnings.
   period: 2024-01
@@ -179,8 +180,8 @@
     # Eligible: true
     vt_reach_up_eligible: true
 
-    # Benefit: $665.632 - $162.50 = $503.13
-    vt_reach_up: 503.13
+    # $665.632 - $162.50 = $503.132, rounded down to $503.
+    vt_reach_up: 503
 
 - name: Case 4, two-parent family with higher earnings.
   period: 2024-01
@@ -244,8 +245,8 @@
     # Income below payment standard - now eligible!
     vt_reach_up_eligible: true
 
-    # Benefit: $976.128 - $862.50 = $113.63
-    vt_reach_up: 113.63
+    # $976.128 - $862.50 = $113.628, rounded down to $113.
+    vt_reach_up: 113
 
 - name: Case 5, family of 5 Chittenden with mixed income.
   period: 2024-01
@@ -316,8 +317,8 @@
     # Eligible: true
     vt_reach_up_eligible: true
 
-    # Benefit: $1,127.408 - $537.50 = $589.91
-    vt_reach_up: 589.91
+    # $1,127.408 - $537.50 = $589.908, rounded down to $589.
+    vt_reach_up: 589
 
 - name: Case 6, pregnant woman with no children.
   period: 2024-01
@@ -362,8 +363,8 @@
     # Eligible: true (pregnant women may qualify)
     vt_reach_up_eligible: true
 
-    # Benefit: $517.824 - $0 = $517.82
-    vt_reach_up: 517.82
+    # $517.824 - $0 = $517.824, rounded down to $517.
+    vt_reach_up: 517
 
 - name: Case 7, benefit just above minimum threshold.
   period: 2024-01
@@ -417,8 +418,8 @@
     # Eligible: true
     vt_reach_up_eligible: true
 
-    # Benefit: $665.632 - $412.50 = $253.13
-    vt_reach_up: 253.13
+    # $665.632 - $412.50 = $253.132, rounded down to $253.
+    vt_reach_up: 253
 
 - name: Case 8, two-parent family both working.
   period: 2024-01
@@ -479,8 +480,8 @@
     # Eligible: true
     vt_reach_up_eligible: true
 
-    # Benefit: $856.096 - $450 = $406.10
-    vt_reach_up: 406.10
+    # $856.096 - $450 = $406.096, rounded down to $406.
+    vt_reach_up: 406
 
 - name: Case 9, large household size 10 Chittenden.
   period: 2024-01
@@ -573,8 +574,8 @@
     # Eligible: true
     vt_reach_up_eligible: true
 
-    # Benefit: $1,721.12 - $0 = $1,721.12 (full benefit)
-    vt_reach_up: 1_721.12
+    # $1,721.12 - $0 = $1,721.12, rounded down to $1,721.
+    vt_reach_up: 1_721
 
 - name: Case 10, two-parent family with child care expenses that are not deducted.
   period: 2024-01
@@ -645,5 +646,5 @@
     # Eligible: true
     vt_reach_up_eligible: true
 
-    # Benefit: $856.096 - $450 = $406.10
-    vt_reach_up: 406.10
+    # $856.096 - $450 = $406.096, rounded down to $406.
+    vt_reach_up: 406

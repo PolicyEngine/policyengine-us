@@ -967,3 +967,78 @@
   output:
     # $1,400 for each person with a number: 6428B(b).
     rrc_arpa: [2_800, 2_800, 1_400, 1_400]
+
+- name: Joint rebate distinguishes suppressed roles and absent filers
+  period: 2021
+  input:
+    people:
+      listed0: {age: 40, employment_income: 150000, is_tax_unit_head: true}
+      listed1: {age: 12, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false}
+      listed2: {age: 38}
+      invalid0: {age: 40, employment_income: 150000, is_tax_unit_head: true}
+      invalid1: {age: 12, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false}
+      invalid2: {age: 38, ssn_card_type: NONE}
+      claimable0: {age: 40, employment_income: 150000, is_tax_unit_head: true}
+      claimable1: {age: 12, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false}
+      claimable2: {age: 38, claimable_as_dependent_on_another_return: true}
+      eligible0: {age: 40, employment_income: 150000, is_tax_unit_head: true}
+      eligible1: {age: 12, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false}
+      eligible2: {age: 19, is_tax_unit_dependent: true}
+      ineligible0: {age: 40, employment_income: 150000, is_tax_unit_head: true}
+      ineligible1: {age: 12, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false}
+      ineligible2: {age: 19, is_tax_unit_dependent: true}
+      defaulted0: {age: 40, employment_income: 150000, is_tax_unit_head: true}
+      defaulted1: {age: 12, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false}
+      defaulted2: {age: 19, is_tax_unit_dependent: true}
+      website0: {age: 40, employment_income: 150000, is_tax_unit_head: true}
+      website1: {age: 12, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false}
+      website2: {age: 19, is_tax_unit_dependent: true}
+      control0: {age: 42, is_tax_unit_head: true}
+      control1: {age: 41, is_tax_unit_spouse: true}
+      control2: {age: 25, is_tax_unit_dependent: true}
+    tax_units:
+      listed: {members: [listed0, listed1, listed2], filing_status: JOINT}
+      invalid: {members: [invalid0, invalid1, invalid2], filing_status: JOINT, rrc_absent_joint_filer_eligible: 'YES'}
+      claimable: {members: [claimable0, claimable1, claimable2], filing_status: JOINT, rrc_absent_joint_filer_eligible: 'YES'}
+      eligible: {members: [eligible0, eligible1, eligible2], filing_status: JOINT, rrc_absent_joint_filer_eligible: 'YES'}
+      ineligible: {members: [ineligible0, ineligible1, ineligible2], filing_status: JOINT, rrc_absent_joint_filer_eligible: 'NO'}
+      defaulted: {members: [defaulted0, defaulted1, defaulted2], filing_status: JOINT}
+      website: {members: [website0, website1, website2], filing_status: JOINT, rrc_absent_joint_filer_eligible: UNSPECIFIED}
+      control: {members: [control0, control1, control2], filing_status: JOINT}
+    households:
+      listed: {members: [listed0, listed1, listed2], state_code: IA}
+      invalid: {members: [invalid0, invalid1, invalid2], state_code: IA}
+      claimable: {members: [claimable0, claimable1, claimable2], state_code: IA}
+      eligible: {members: [eligible0, eligible1, eligible2], state_code: IA}
+      ineligible: {members: [ineligible0, ineligible1, ineligible2], state_code: IA}
+      defaulted: {members: [defaulted0, defaulted1, defaulted2], state_code: IA}
+      website: {members: [website0, website1, website2], state_code: IA}
+      control: {members: [control0, control1, control2], state_code: IA}
+  output:
+    # §6428B. Tax on 150000 - 25100 is 1990 + 7338 + 22% × 43850 = 18975.
+    # Subtract 1400 per eligible filer. In the death year the dependent
+    # also receives 1400 and qualifies the return for a 500 credit.
+    rrc_adult_count_with_valid_ssn: [2, 1, 1, 2, 1, 1, 1, 2]
+    income_tax: [16175, 17575, 17575, 14275, 15675, 15675, 15675, -4200]
+
+- name: Joint filer places are assigned before checking eligibility
+  period: 2021
+  input:
+    people:
+      head: {age: 40, is_tax_unit_head: true}
+      first: {age: 38}
+      second: {age: 36}
+      unmarked: {age: 40}
+      partner: {age: 38}
+      identified: {age: 40, is_tax_unit_head: true}
+      spouse: {age: 38, is_tax_unit_spouse: true, ssn_card_type: NONE}
+      extra: {age: 22}
+      survivor: {age: 40, is_tax_unit_head: true}
+      dependent: {age: 19, is_tax_unit_dependent: true}
+    tax_units:
+      ambiguous: {members: [head, first, second], filing_status: JOINT, rrc_absent_joint_filer_eligible: "YES"}
+      both_missing: {members: [unmarked, partner], filing_status: JOINT}
+      full: {members: [identified, spouse, extra], filing_status: JOINT, rrc_absent_joint_filer_eligible: "YES"}
+      prior: {members: [survivor, dependent], filing_status: JOINT, rrc_absent_joint_filer_eligible: {'2020': "YES"}}
+  output:
+    rrc_adult_count_with_valid_ssn: [1, 2, 1, 1]

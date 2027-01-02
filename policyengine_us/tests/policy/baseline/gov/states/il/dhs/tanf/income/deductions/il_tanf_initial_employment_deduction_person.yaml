@@ -60,10 +60,9 @@
         members: [person1, person2, person3]
         state_code: IL
   output:
-    # 322.75 * 2 (Jan / Feb)
-    # 358 * 7 (Mar - Sep) (IED FPG adjusted in Mar)
-    # 333 * 3 (Oct - Dec) (Payment level adjusted in October)
-    il_tanf_initial_employment_deduction_person: [4_147, 0, 0]
+    # Jan-Feb: 2 x $322.75. Mar-Sep: 7 x (50% of $26,650 - 35% of $25,820) / 12.
+    # Oct-Dec: MR 25.39 sets $334 x 3. Annual total $4,148.83.
+    il_tanf_initial_employment_deduction_person: [4_149, 0, 0]
 
 - name: 2024 january test
   period: 2024-01

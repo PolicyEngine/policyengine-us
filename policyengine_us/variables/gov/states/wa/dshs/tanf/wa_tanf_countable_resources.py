@@ -1,17 +1,17 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.cash_assets import cash_assets_without
 from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistance_unit_size import (
     get_wa_ssi_applies,
 )
+
+# This list must mirror spm_unit_cash_assets.adds.
+CASH_ACCOUNTS = ["bank_account_assets", "stock_assets", "bond_assets"]
 
 
 def get_wa_savings_left_out_for_ssi(spm_unit, period, parameters):
     """The savings of people on SSI (WAC 388-470-0045(2)(l))."""
     person = spm_unit.members
-    own_cash = add(
-        person,
-        period.this_year,
-        ["bank_account_assets", "stock_assets", "bond_assets"],
-    )
+    own_cash = add(person, period.this_year, CASH_ACCOUNTS)
     on_ssi = get_wa_ssi_applies(person, period, parameters)
     return spm_unit.sum(where(on_ssi, own_cash, 0))
 
@@ -34,10 +34,9 @@ class wa_tanf_countable_resources(Variable):
         # WAC 388-470-0045(2)(l) leaves out the resources of an SSI recipient, so
         # they don't count in the months in which the person gets SSI. Cash entered
         # only for the whole family has no owner and counts in full.
-        cash_assets = max_(
-            spm_unit("spm_unit_cash_assets", period.this_year)
-            - get_wa_savings_left_out_for_ssi(spm_unit, period, parameters),
-            0,
+        on_ssi = get_wa_ssi_applies(spm_unit.members, period, parameters)
+        cash_assets = cash_assets_without(
+            spm_unit, period.this_year, on_ssi, CASH_ACCOUNTS
         )
         vehicle_count = spm_unit.household("household_vehicles_owned", period.this_year)
         vehicle_value = spm_unit.household("household_vehicles_value", period.this_year)

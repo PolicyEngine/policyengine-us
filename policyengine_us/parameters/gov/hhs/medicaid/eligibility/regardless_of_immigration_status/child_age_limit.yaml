@@ -2,8 +2,9 @@ description: States cover children younger than this age under the Medicaid prog
 # A value of 0 means no such coverage. A positive value means the state gives
 # children below the age its ordinary Medicaid and CHIP coverage whatever their
 # immigration status, with its own funds where there is no federal match. The
-# District of Columbia, and Oregon from July 1, 2023, read true for
-# undocumented residents of every age in undocumented_immigrant.yaml. The
+# District of Columbia covers all undocumented ages through September 30,
+# 2027 and uses a limit of 21 from October 1, 2027. Oregon covers every age
+# from July 1, 2023 in undocumented_immigrant.yaml. The
 # Children's Health Insurance Program is New York's separate route for
 # undocumented children (gov.hhs.chip.undocumented.child), and its Medicaid
 # pregnancy and postpartum route also applies to them. California, Illinois and
@@ -246,10 +247,10 @@ DC:
   # limits (319% of the poverty level through age 18 and 216% at 19 and 20)
   # with local funds: the Immigrant Children's Program until September 30, 2025
   # and the DC Health Care Alliance since (D.C. Law 26-55).
-  # undocumented_immigrant.yaml reads true for every age, so this value stays
-  # 0. Residents aged 21 or older leave the Alliance on October 1, 2027 (D.C.
-  # Law 26-189), after which only this group remains.
+  # undocumented_immigrant.yaml covers every age through September 30, 2027.
+  # From October 1, 2027 only residents under 21 remain (Law 26-189, § 5123).
   2021-01-01: 0
+  2027-10-01: 21
 DE:
   # No state-funded coverage found. Delaware Social Services Manual 14330.1
   # limits "illegally residing nonqualified aliens" to emergency services and

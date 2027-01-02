@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wy.dfs.power.eligibility.wy_power_unit_member import (
+    _budget_grandparent,
+    _minor_parent_at_home,
+    _receives_ssi,
+    _separate_relatives,
+)
 
 
 class wy_power_payment_standard(Variable):
@@ -8,7 +14,7 @@ class wy_power_payment_standard(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
-        # W.S. 42-2-106(b) and DFS Manual Section 905(B)(1)(b).
+        # W.S. 42-2-106(b) and DFS Manual Section 905(B)(1)(b)–(c).
         "https://wyoleg.gov/statutes/compress/title42.pdf#page=16",
         "https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-900-extended-menu/",
         "https://dfs.wyo.gov/about/policy-manuals/snap-and-power-policy-manual/table-ii-power-income-limits/",
@@ -38,8 +44,17 @@ class wy_power_payment_standard(Variable):
             axis=0,
         )
         # Code S applies when the unit excludes an SSI recipient.
-        shelter_qualified = (
-            qualified & (mixed | ~in_subsidized_housing) & (excluded == 0)
+        ssi = _receives_ssi(spm_unit.members, period)
+        if np.any(ssi):
+            grandparents, _ = _separate_relatives(spm_unit.members, period, parameters)
+            ssi = ssi & ~grandparents
+        has_ssi = spm_unit.any(ssi)
+        shelter_qualified = qualified & (mixed | ~in_subsidized_housing) & ~has_ssi
+        # Code M follows residence even when §1101(B) budgets the
+        # grandparent separately and the young parent pays rent.
+        residents = member | _budget_grandparent(spm_unit.members, period, parameters)
+        shelter_qualified = shelter_qualified & ~spm_unit.any(
+            _minor_parent_at_home(spm_unit.members, period, parameters, residents)
         )
         # Per Table II: Sizes 7-12 have same payment standard
         standard = where(

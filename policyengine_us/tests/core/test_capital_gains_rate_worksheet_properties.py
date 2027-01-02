@@ -7,7 +7,8 @@ taxpayer's return: https://www.irs.gov/pub/irs-prior/i1040sd--2025.pdf.
 Port the specialty dependent cohorts from PR #9977's investment-interest
 properties without its Form 4952 calculations. YAML covers policy examples
 and regular tax; Hypothesis covers arbitrary vectorized populations, changes
-to dependents' inputs, and redistribution between the head and spouse.
+to dependents' inputs, redistribution between the head and spouse, and the
+long-term carryover entered by origin instead of as one amount.
 
 Each example constructs a small Core system containing the production
 worksheet classes and their inputs, without reconstructing the full US
@@ -32,11 +33,20 @@ from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.capital_
 from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.schedule_d_unrecaptured_section_1250_gain import (
     schedule_d_unrecaptured_section_1250_gain,
 )
+from policyengine_us.variables.household.demographic.person.is_related_to_head_or_spouse import (
+    is_related_to_head_or_spouse,
+)
 from policyengine_us.variables.household.demographic.tax_unit.is_tax_unit_dependent import (
     is_tax_unit_dependent,
 )
+from policyengine_us.variables.household.demographic.tax_unit.is_tax_unit_head_or_spouse import (
+    is_tax_unit_head_or_spouse,
+)
 from policyengine_us.variables.household.income.person.capital_gains.collectibles_gain_or_loss import (
     collectibles_gain_or_loss,
+)
+from policyengine_us.variables.household.income.person.capital_gains.estate_or_trust_long_term_capital_loss_carryover import (
+    estate_or_trust_long_term_capital_loss_carryover,
 )
 from policyengine_us.variables.household.income.person.capital_gains.long_term_capital_gains_on_collectibles import (
     long_term_capital_gains_on_collectibles,
@@ -47,11 +57,17 @@ from policyengine_us.variables.household.income.person.capital_gains.long_term_c
 from policyengine_us.variables.household.income.person.capital_gains.long_term_capital_loss_carryover import (
     long_term_capital_loss_carryover,
 )
+from policyengine_us.variables.household.income.person.capital_gains.own_long_term_capital_loss_carryover import (
+    own_long_term_capital_loss_carryover,
+)
 from policyengine_us.variables.household.income.person.capital_gains.section_1202_gain import (
     section_1202_gain,
 )
 from policyengine_us.variables.household.income.person.capital_gains.short_term_capital_gains import (
     short_term_capital_gains,
+)
+from policyengine_us.variables.household.income.person.capital_gains.total_long_term_capital_loss_carryover import (
+    total_long_term_capital_loss_carryover,
 )
 from policyengine_us.variables.household.income.person.capital_gains.unrecaptured_section_1250_gain import (
     unrecaptured_section_1250_gain,
@@ -83,7 +99,12 @@ def _simulate(units, *, reverse_members=False):
     system = TaxBenefitSystem(entities=[Person, TaxUnit])
     system.add_variables(
         *INPUT_CLASSES,
+        own_long_term_capital_loss_carryover,
+        estate_or_trust_long_term_capital_loss_carryover,
+        total_long_term_capital_loss_carryover,
         is_tax_unit_dependent,
+        is_related_to_head_or_spouse,
+        is_tax_unit_head_or_spouse,
         unrecaptured_section_1250_gain,
         unrecaptured_section_1250_gain_before_losses,
         capital_gains_28_percent_rate_gain,
@@ -104,6 +125,7 @@ def _simulate(units, *, reverse_members=False):
             members.append(name)
             people[name] = {
                 "is_tax_unit_dependent": {PERIOD: dependent},
+                "is_tax_unit_head_or_spouse": {PERIOD: not dependent},
                 **{variable: {PERIOD: value} for variable, value in amounts.items()},
             }
         tax_units[f"t{i}"] = {
@@ -262,3 +284,31 @@ def test_vectorized_worksheets_depend_only_on_non_dependents(units):
         np.testing.assert_array_equal(
             results[name][size : 2 * size], expected, err_msg=name
         )
+
+
+@settings(max_examples=30, deadline=None)
+@given(units=UNITS, data=st.data())
+def test_worksheets_do_not_depend_on_how_the_carryover_is_entered(units, data):
+    """Schedule D line 14 and Schedule K-1 (Form 1041), box 11, code D, go on
+    the same worksheet lines, so any split of a person's carryover in cents
+    over the three inputs gives the lines of the whole amount."""
+    whole_entry, split = deepcopy(units), deepcopy(units)
+    for one, parts in zip(whole_entry, split):
+        for person, by_origin in zip(
+            [one["head"], one["spouse"], *one["dependents"]],
+            [parts["head"], parts["spouse"], *parts["dependents"]],
+        ):
+            if person is None:
+                continue
+            dollars = person["long_term_capital_loss_carryover"]
+            total = dollars * 100 + data.draw(st.integers(0, 99))
+            own = data.draw(st.integers(min_value=0, max_value=total))
+            trust = data.draw(st.integers(min_value=0, max_value=total - own))
+            person["long_term_capital_loss_carryover"] = total / 100
+            by_origin["long_term_capital_loss_carryover"] = (total - own - trust) / 100
+            by_origin["own_long_term_capital_loss_carryover"] = own / 100
+            by_origin["estate_or_trust_long_term_capital_loss_carryover"] = trust / 100
+    results = _simulate(whole_entry + split)
+    for name in OUTPUTS:
+        whole, by_origin = np.split(results[name], 2)
+        np.testing.assert_array_equal(by_origin, whole, err_msg=name)

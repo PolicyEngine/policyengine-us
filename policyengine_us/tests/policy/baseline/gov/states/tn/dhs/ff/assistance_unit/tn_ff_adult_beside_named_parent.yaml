@@ -1,0 +1,628 @@
+# Tennessee Rule 1240-01-50-.13(7)-(8) and .20. Unspecified citizenship
+# defaults to citizen. Parent 9 lives elsewhere.
+- name: Aunt beside a parent when both parents are named
+  period: 2026-01
+  input: &home
+    people: &people
+      p1: &parent {age: 35, person_id: 1, takes_up_ssi_if_eligible: false}
+      p2: &child {age: 6, person_id: 2, parent_1_id: 1, parent_2_id: 9, takes_up_ssi_if_eligible: false}
+      p3: &aunt {age: 35, person_id: 3, takes_up_ssi_if_eligible: false}
+    tax_units:
+      t1: {members: [p1, p2]}
+      t2: {members: [p3]}
+    spm_units:
+      s: {members: [p1, p2, p3]}
+    households:
+      h: {members: [p1, p2, p3], state_code: TN}
+  output:
+    tn_ff: 343  # Parent and child only. 12 x $343 = $4,116.
+
+- name: Resident parent named second
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p2: {<<: *child, parent_1_id: 9, parent_2_id: 1}
+  output:
+    tn_ff: 343  # Either slot identifies the resident parent, so two members.
+
+- name: Aunt's wages do not end aid
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p3: {<<: *aunt, employment_income: 24_000}
+  output:
+    tn_ff: 343  # Exclude $24,000 / 12 = $2,000. Two members with $0 income.
+
+- name: Parent's wages reduce the two-person grant
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p1: &worker {<<: *parent, employment_income: 18_000}
+  output:
+    tn_ff: 120  # $1,370 - ($18,000 / 12 - $250) = $120.
+
+- name: Only the parent's wages count when both adults work
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p1: *worker
+      p3: {<<: *aunt, employment_income: 6_000}
+  output:
+    tn_ff: 120  # Ignore $6,000 / 12. $1,370 - ($1,500 - $250) = $120.
+
+- name: First parent slot alone
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p2: &one {age: 6, person_id: 2, parent_1_id: 1, takes_up_ssi_if_eligible: false}
+  output:
+    tn_ff: 387  # Possible second parent makes three.
+
+- name: Second parent slot alone
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p2: {age: 6, person_id: 2, parent_2_id: 1, takes_up_ssi_if_eligible: false}
+  output:
+    tn_ff: 387  # Possible first parent makes three.
+
+- name: Neither parent named
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p2: &unknown {age: 6, person_id: 2, takes_up_ssi_if_eligible: false}
+  output:
+    tn_ff: 387  # Neither adult ruled out, three members.
+
+- name: Same parent named twice
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p2: {<<: *child, parent_2_id: 1}
+  output:
+    tn_ff: 387  # One distinct parent leaves all three in.
+
+- name: Both children name both parents
+  period: 2026-01
+  input: &four
+    people:
+      <<: *people
+      p4: {<<: *child, age: 8, person_id: 4}
+    tax_units:
+      t1: {members: [p1, p2, p4]}
+      t2: {members: [p3]}
+    spm_units:
+      s: {members: [p1, p2, p3, p4]}
+    households:
+      h: {members: [p1, p2, p3, p4], state_code: TN}
+  output:
+    tn_ff: 387  # One parent plus two children = three.
+
+- name: Second child names just one parent
+  period: 2026-01
+  input:
+    <<: *four
+    people:
+      <<: *people
+      p4: {<<: *one, age: 8, person_id: 4}
+  output:
+    tn_ff: 438  # Two children plus two possible parents = four.
+
+- name: Parent and spouse file together
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p1: &head {<<: *parent, tax_unit_role_input: HEAD}
+      p2: &dependent {<<: *child, tax_unit_role_input: DEPENDENT}
+      p3: &spouse {<<: *aunt, tax_unit_role_input: SPOUSE}
+    tax_units:
+      t1: {members: [p1, p2, p3]}
+  output:
+    tn_ff: 387  # Spouse stays with parent and child = three.
+
+- name: Spouses file separately but share a marital unit
+  period: 2026-01
+  input:
+    <<: *home
+    marital_units:
+      couple: {members: [p1, p3]}
+      child: {members: [p2]}
+  output:
+    tn_ff: 387  # Married pair plus child = three.
+
+- name: Other adult reports a child not explained by links
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p3: {<<: *aunt, own_children_in_household: 1}
+  output:
+    tn_ff: 387  # Possible parent stays, three members.
+
+- name: Pregnant aunt
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p3: {<<: *aunt, is_pregnant: true}
+  output:
+    tn_ff: 387  # Pregnancy preserves membership, three people.
+
+- name: Parent's sister aged 18
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p3: {<<: *aunt, age: 18}
+  output:
+    tn_ff: 387  # Under 19, so all three stay.
+
+- name: Parent's sister aged 19
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p3: {<<: *aunt, age: 19}
+  output:
+    tn_ff: 343  # At 19 the sister is outside, leaving two.
+
+- name: Aunt explicitly included
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p3: {<<: *aunt, tn_ff_is_assistance_unit_member: true}
+  output:
+    tn_ff: 387  # Explicit membership adds one to the pair.
+
+- name: Sisters each living with their own child
+  period: 2026-01
+  input:
+    <<: *four
+    people:
+      <<: *people
+      p4: {<<: *child, age: 4, person_id: 4, parent_1_id: 3, parent_2_id: 8}
+    tax_units:
+      t1: {members: [p1, p2]}
+      t2: {members: [p3, p4]}
+  output:
+    tn_ff: 438  # Two parents plus two children = four.
+
+- name: Grandmother and aunt when neither named parent lives at home
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p1: {<<: *parent, age: 60}
+      p2: {<<: *child, parent_1_id: 8}
+  output:
+    tn_ff: 387  # Cannot distinguish caregivers, keep both plus child.
+
+- name: Aunt beside an ineligible immigrant parent
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p1: {<<: *parent, immigration_status: UNDOCUMENTED}
+  output:
+    tn_ff: 244  # Exclude both adults, one eligible child.
+
+- name: Aunt under the 2017 schedule
+  period: 2017-01
+  input: *home
+  output:
+    tn_ff: 142  # Two members at the pre-December 2018 rate.
+
+- name: Last month before the dated membership rule
+  period: 2010-06
+  input: &home2010
+    <<: *home
+    people:
+      p1:
+        age: {2010: 35}
+        person_id: {2010: 1}
+        takes_up_ssi_if_eligible: {2010: false}
+      p2:
+        age: {2010: 6}
+        person_id: {2010: 2}
+        parent_1_id: {2010: 1}
+        parent_2_id: {2010: 9}
+        takes_up_ssi_if_eligible: {2010: false}
+      p3:
+        age: {2010: 35}
+        person_id: {2010: 3}
+        takes_up_ssi_if_eligible: {2010: false}
+    households:
+      h: {members: [p1, p2, p3], state_code: {2010: TN}}
+  output:
+    tn_ff_payment_standard: 185  # Three members under the earlier formula.
+
+- name: First month of the dated membership rule
+  period: 2010-07
+  input: *home2010
+  output:
+    tn_ff_payment_standard: 142  # Exclude the aunt, two members.
+
+- name: Parent links and joint filing stay local to each home
+  period: 2026-01
+  input:
+    people:
+      a1: *parent
+      a2: *child
+      a3: *aunt
+      b1: *parent
+      b2: *unknown
+      b3: *aunt
+      c1: *head
+      c2: *dependent
+      c3: *spouse
+      d1: &unlinked_adult {age: 35, takes_up_ssi_if_eligible: false}
+      d2: &unlinked_child {age: 6, takes_up_ssi_if_eligible: false}
+    tax_units:
+      a: {members: [a1, a2]}
+      aa: {members: [a3]}
+      b: {members: [b1, b2]}
+      bb: {members: [b3]}
+      c: {members: [c1, c2, c3]}
+      d: {members: [d1, d2]}
+    spm_units:
+      a: {members: [a1, a2, a3]}
+      b: {members: [b1, b2, b3]}
+      c: {members: [c1, c2, c3]}
+      d: {members: [d1, d2]}
+    households:
+      a: {members: [a1, a2, a3], state_code: TN}
+      b: {members: [b1, b2, b3], state_code: TN}
+      c: {members: [c1, c2, c3], state_code: TN}
+      d: {members: [d1, d2], state_code: TN}
+  output:
+    tn_ff: [343, 387, 387, 343]  # Group sizes 2, 3, 3, 2.
+
+- name: Same four homes in reverse order
+  period: 2026-01
+  input:
+    people:
+      d1: *unlinked_adult
+      d2: *unlinked_child
+      c1: *head
+      c2: *dependent
+      c3: *spouse
+      b1: *parent
+      b2: *unknown
+      b3: *aunt
+      a1: *parent
+      a2: *child
+      a3: *aunt
+    tax_units:
+      d: {members: [d1, d2]}
+      c: {members: [c1, c2, c3]}
+      bb: {members: [b3]}
+      b: {members: [b1, b2]}
+      aa: {members: [a3]}
+      a: {members: [a1, a2]}
+    spm_units:
+      d: {members: [d1, d2]}
+      c: {members: [c1, c2, c3]}
+      b: {members: [b1, b2, b3]}
+      a: {members: [a1, a2, a3]}
+    households:
+      d: {members: [d1, d2], state_code: TN}
+      c: {members: [c1, c2, c3], state_code: TN}
+      b: {members: [b1, b2, b3], state_code: TN}
+      a: {members: [a1, a2, a3], state_code: TN}
+  output:
+    tn_ff: [343, 387, 387, 343]  # Pair, spouse, missing links, aunt = 2, 3, 3, 2.
+
+# The parent's marriage is entered as yes or no, with two returns and no
+# marital unit. Three members can receive $387, and two $343.
+- name: Marriage entered on the SPM unit, stepparent earns $36,000
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p3: &earner {<<: *aunt, employment_income: 36_000}
+    spm_units:
+      s: &couple {members: [p1, p2, p3], spm_unit_is_married: true}
+  output:
+    tn_ff: 0  # $36,000 / 12 - $250 = $2,750, above $1,549 for three.
+
+- name: Marriage entered on the SPM unit, nobody has wages
+  period: 2026-01
+  input:
+    <<: *home
+    spm_units:
+      s: *couple
+  output:
+    tn_ff: 387  # Parent, stepparent and child = three.
+
+- name: Marriage entered on the SPM unit, parent earns $19,332
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p1: {<<: *parent, employment_income: 19_332}
+    spm_units:
+      s: *couple
+  output:
+    tn_ff: 188  # $1,549 - ($19,332 / 12 - $250) = $1,549 - $1,361 = $188.
+
+- name: Marriage entered on the family
+  period: 2026-01
+  input:
+    <<: *home
+    families:
+      f: {members: [p1, p2, p3], is_married: true}
+  output:
+    tn_ff: 387  # Parent, stepparent and child = three.
+
+- name: Cohabiting spouses entered on both returns
+  period: 2026-01
+  input:
+    <<: *home
+    tax_units:
+      t1: {members: [p1, p2], cohabitating_spouses: true}
+      t2: {members: [p3], cohabitating_spouses: true}
+  output:
+    tn_ff: 387  # Parent, stepparent and child = three.
+
+- name: All three marriage entries are false
+  period: 2026-01
+  input:
+    <<: *home
+    tax_units:
+      t1: {members: [p1, p2], cohabitating_spouses: false}
+      t2: {members: [p3], cohabitating_spouses: false}
+    families:
+      f: {members: [p1, p2, p3], is_married: false}
+    spm_units:
+      s: {members: [p1, p2, p3], spm_unit_is_married: false}
+  output:
+    tn_ff: 343  # The aunt is outside, which leaves parent and child.
+
+- name: The marriage is that of an aunt and an uncle on a joint return
+  period: 2026-01
+  input:
+    people:
+      p1: *head
+      p2: *dependent
+      p3: {<<: *aunt, tax_unit_role_input: HEAD}
+      p4: {<<: *aunt, person_id: 4, tax_unit_role_input: SPOUSE}
+    tax_units:
+      t1: {members: [p1, p2]}
+      t2: {members: [p3, p4]}
+    spm_units:
+      s: {members: [p1, p2, p3, p4], spm_unit_is_married: true}
+    households:
+      h: {members: [p1, p2, p3, p4], state_code: TN}
+  output:
+    tn_ff: 343  # The return shows whose marriage it is. Parent and child.
+
+- name: Married home first, aunt's home second
+  period: 2026-01
+  input: &married_first
+    people:
+      a1: *parent
+      a2: *child
+      a3: *aunt
+      b1: *parent
+      b2: *child
+      b3: *earner
+    tax_units:
+      a: {members: [a1, a2]}
+      aa: {members: [a3]}
+      b: {members: [b1, b2]}
+      bb: {members: [b3]}
+    spm_units:
+      a: {members: [a1, a2, a3], spm_unit_is_married: true}
+      b: {members: [b1, b2, b3]}
+    households:
+      a: {members: [a1, a2, a3], state_code: TN}
+      b: {members: [b1, b2, b3], state_code: TN}
+  output:
+    tn_ff: [387, 343]  # Three with the stepparent, two without the aunt.
+
+- name: Aunt's home first, married home second
+  period: 2026-01
+  input: &married_second
+    people:
+      a1: *parent
+      a2: *child
+      a3: *earner
+      b1: *parent
+      b2: *child
+      b3: *aunt
+    tax_units:
+      a: {members: [a1, a2]}
+      aa: {members: [a3]}
+      b: {members: [b1, b2]}
+      bb: {members: [b3]}
+    spm_units:
+      a: {members: [a1, a2, a3]}
+      b: {members: [b1, b2, b3], spm_unit_is_married: true}
+    households:
+      a: {members: [a1, a2, a3], state_code: TN}
+      b: {members: [b1, b2, b3], state_code: TN}
+  output:
+    tn_ff: [343, 387]  # Two without the aunt, three with the stepparent.
+
+- name: Married family first, aunt's family second
+  period: 2026-01
+  input:
+    <<: *married_first
+    spm_units: &two_units
+      a: {members: [a1, a2, a3]}
+      b: {members: [b1, b2, b3]}
+    families:
+      a: {members: [a1, a2, a3], is_married: true}
+      b: {members: [b1, b2, b3]}
+  output:
+    tn_ff: [387, 343]  # Three with the stepparent, two without the aunt.
+
+- name: Aunt's family first, married family second
+  period: 2026-01
+  input:
+    <<: *married_second
+    spm_units: *two_units
+    families:
+      a: {members: [a1, a2, a3]}
+      b: {members: [b1, b2, b3], is_married: true}
+  output:
+    tn_ff: [343, 387]  # Two without the aunt, three with the stepparent.
+
+# Rule 1240-01-50-.13(7)-(8) and .20. Both joint returns include the
+# stepparent. With no wages the three-person payment is $387. With wages,
+# $36,000 / 12 - $250 = $2,750 exceeds the $1,549 need, so pay $0.
+# The aunt files separately and her wages do not count. Two receive $343.
+- name: Joint return without roles beside a home with an entered spouse
+  period: 2026-01
+  input: &joint_homes
+    people: &spouse_second
+      a1: *parent
+      a2: *child
+      a3: *earner
+      b1: *parent
+      b2: *child
+      b3: &entered_spouse {<<: *aunt, is_tax_unit_spouse: true}
+      c1: *parent
+      c2: *child
+      c3: *earner
+    tax_units:
+      a: {members: [a1, a2, a3], filing_status: JOINT}
+      b: {members: [b1, b2, b3], filing_status: JOINT}
+      c: {members: [c1, c2]}
+      aunt: {members: [c3]}
+    spm_units:
+      a: {members: [a1, a2, a3]}
+      b: {members: [b1, b2, b3]}
+      c: {members: [c1, c2, c3]}
+    households:
+      a: {members: [a1, a2, a3], state_code: TN}
+      b: {members: [b1, b2, b3], state_code: TN}
+      c: {members: [c1, c2, c3], state_code: TN}
+  output:
+    tn_ff: [0, 387, 343]
+
+- name: Entered spouse before a joint return without roles
+  period: 2026-01
+  input:
+    <<: *joint_homes
+    people: &spouse_first
+      <<: *spouse_second
+      a3: *entered_spouse
+      b3: *earner
+  output:
+    tn_ff: [387, 0, 343]
+
+- name: Joint return without roles or wages before an entered spouse
+  period: 2026-01
+  input:
+    <<: *joint_homes
+    people: {<<: *spouse_second, a3: *aunt}
+  output:
+    tn_ff: [387, 387, 343]
+
+- name: Entered spouse before a joint return without roles or wages
+  period: 2026-01
+  input:
+    <<: *joint_homes
+    people: {<<: *spouse_first, b3: *aunt}
+  output:
+    tn_ff: [387, 387, 343]
+
+- name: Joint return without roles before an entered head
+  period: 2026-01
+  input:
+    <<: *joint_homes
+    people: &head_second
+      <<: *spouse_second
+      b1: &entered_head {<<: *parent, is_tax_unit_head: true}
+      b3: *aunt
+  output:
+    tn_ff: [0, 387, 343]
+
+- name: Entered head before a joint return without roles
+  period: 2026-01
+  input:
+    <<: *joint_homes
+    people: &head_first
+      <<: *head_second
+      a1: *entered_head
+      a3: *aunt
+      b1: *parent
+      b3: *earner
+  output:
+    tn_ff: [387, 0, 343]
+
+- name: Joint return without roles or wages before an entered head
+  period: 2026-01
+  input:
+    <<: *joint_homes
+    people: {<<: *head_second, a3: *aunt}
+  output:
+    tn_ff: [387, 387, 343]
+
+- name: Entered head before a joint return without roles or wages
+  period: 2026-01
+  input:
+    <<: *joint_homes
+    people: {<<: *head_first, b3: *aunt}
+  output:
+    tn_ff: [387, 387, 343]
+
+# Rule .20. Exclude the aunt, then compare the two-person deficit with $10.
+- name: Parent without roles earns one cent below the last payable wage
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p1: {<<: *parent, employment_income: 19_319.88}
+  output:
+    tn_ff: 10.0100  # $1,370 - ($19,319.88 / 12 - $250) = $10.01.
+
+- name: Parent without roles earns the last payable wage
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p1: {<<: *parent, employment_income: 19_320}
+  output:
+    tn_ff: 10.0000  # $1,370 - ($19,320 / 12 - $250) = $10.
+
+- name: Parent without roles earns one cent above the last payable wage
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p1: {<<: *parent, employment_income: 19_320.12}
+  output:
+    tn_ff: 0.0000  # $1,370 - ($19,320.12 / 12 - $250) = $9.99, below $10.

@@ -1,0 +1,224 @@
+# Families in which a child gets SSI and has other income, while the entries leave open who is
+# in the assistance unit. Everybody then counts, with their income, until an entry settles it.
+# DSSM 3028.1 and 3028.2 (assistance units):
+# https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/3000.pdf#page=38
+# DSSM 4004.2 (disregards and care costs):
+# https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/4000.pdf#page=5
+
+- name: A care payment below the charges, with one of the children on SSI
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 34, employment_income_before_lsr: 5_640}
+      younger_a: {age: 5, pre_subsidy_childcare_expenses: 1_200}
+      older_a: {age: 8, receives_ssi: true, survivor_benefits: 6_000, pre_subsidy_childcare_expenses: 1_200}
+      parent_b: {age: 34, employment_income_before_lsr: 5_640}
+      younger_b: {age: 5, pre_subsidy_childcare_expenses: 1_200}
+      older_b: {age: 8, receives_ssi: true, survivor_benefits: 95.88, pre_subsidy_childcare_expenses: 1_200}
+      parent_c: {age: 34, employment_income_before_lsr: 5_640}
+      younger_c: {age: 5, pre_subsidy_childcare_expenses: 1_200}
+      older_c: {age: 8, receives_ssi: true, survivor_benefits: 96, pre_subsidy_childcare_expenses: 1_200}
+    tax_units:
+      return_a: {members: [parent_a, younger_a, older_a]}
+      return_b: {members: [parent_b, younger_b, older_b]}
+      return_c: {members: [parent_c, younger_c, older_c]}
+    marital_units:
+      marital_parent_a: {members: [parent_a]}
+      marital_younger_a: {members: [younger_a]}
+      marital_older_a: {members: [older_a]}
+      marital_parent_b: {members: [parent_b]}
+      marital_younger_b: {members: [younger_b]}
+      marital_older_b: {members: [older_b]}
+      marital_parent_c: {members: [parent_c]}
+      marital_younger_c: {members: [younger_c]}
+      marital_older_c: {members: [older_c]}
+    spm_units:
+      unit_a: {members: [parent_a, younger_a, older_a], childcare_expenses: 600}
+      unit_b: {members: [parent_b, younger_b, older_b], childcare_expenses: 600}
+      unit_c: {members: [parent_c, younger_c, older_c], childcare_expenses: 600}
+    households:
+      home_a: {members: [parent_a, younger_a, older_a], state_code: DE}
+      home_b: {members: [parent_b, younger_b, older_b], state_code: DE}
+      home_c: {members: [parent_c, younger_c, older_c], state_code: DE}
+  output:
+    # The $50 a month covers half of the charges, and no entry shows whose. So three people
+    # count: $470 - $90 - $50 = $330, and the older child's survivor benefits.
+    # First: $330 + $500 = $830, above $338 and $405.
+    # Second: $330 + $7.99 = $337.99, below both: 9 * $338 + 3 * $405 = $4,257.
+    # Third: $330 + $8 = $338, only below $405, from October: 3 * $405 = $1,215.
+    # By law the older child is outside the unit, and even $330 is above $270 and $324 for
+    # two people: $0. Entering de_tanf_is_assistance_unit_member gives that.
+    de_tanf: [0, 4_257, 1_215]
+
+- name: A parent with survivor benefits, an aunt and an only child on SSI
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 40, survivor_benefits: 3_600}
+      aunt_a: {age: 38}
+      child_a: {age: 8, receives_ssi: true, survivor_benefits: 6_000}
+      parent_b: {age: 40, survivor_benefits: 3_600}
+      aunt_b: {age: 38}
+      child_b: {age: 8, receives_ssi: true, survivor_benefits: 455.88}
+      parent_c: {age: 40, survivor_benefits: 3_600}
+      aunt_c: {age: 38}
+      child_c: {age: 8, receives_ssi: true, survivor_benefits: 456}
+    tax_units:
+      return_a: {members: [parent_a, child_a]}
+      own_return_a: {members: [aunt_a]}
+      return_b: {members: [parent_b, child_b]}
+      own_return_b: {members: [aunt_b]}
+      return_c: {members: [parent_c, child_c]}
+      own_return_c: {members: [aunt_c]}
+    marital_units:
+      marital_parent_a: {members: [parent_a]}
+      marital_aunt_a: {members: [aunt_a]}
+      marital_child_a: {members: [child_a]}
+      marital_parent_b: {members: [parent_b]}
+      marital_aunt_b: {members: [aunt_b]}
+      marital_child_b: {members: [child_b]}
+      marital_parent_c: {members: [parent_c]}
+      marital_aunt_c: {members: [aunt_c]}
+      marital_child_c: {members: [child_c]}
+    spm_units:
+      unit_a: {members: [parent_a, aunt_a, child_a]}
+      unit_b: {members: [parent_b, aunt_b, child_b]}
+      unit_c: {members: [parent_c, aunt_c, child_c]}
+    households:
+      home_a: {members: [parent_a, aunt_a, child_a], state_code: DE}
+      home_b: {members: [parent_b, aunt_b, child_b], state_code: DE}
+      home_c: {members: [parent_c, aunt_c, child_c], state_code: DE}
+  output:
+    # No entry shows who is the caretaker, so three people count: the parent's $300 and the
+    # child's survivor benefits.
+    # First: $300 + $500 = $800, above $338 and $405.
+    # Second: $300 + $37.99 = $337.99: 9 * $338 + 3 * $405 = $4,257.
+    # Third: $300 + $38 = $338, only below $405: 3 * $405 = $1,215.
+    # By DSSM 3028.2(6) the unit is one caretaker. $300 is above $201 and $241: $0.
+    de_tanf: [0, 4_257, 1_215]
+
+- name: The same three families ahead of one that enters its total unearned income
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 40, survivor_benefits: 3_600}
+      aunt_a: {age: 38}
+      child_a: {age: 8, receives_ssi: true, survivor_benefits: 6_000}
+      parent_b: {age: 40, survivor_benefits: 3_600}
+      aunt_b: {age: 38}
+      child_b: {age: 8, receives_ssi: true, survivor_benefits: 455.88}
+      parent_c: {age: 40, survivor_benefits: 3_600}
+      aunt_c: {age: 38}
+      child_c: {age: 8, receives_ssi: true, survivor_benefits: 456}
+      parent_d: {age: 34, tanf_gross_unearned_income: 1_200}
+      child_d: {age: 8}
+    tax_units:
+      return_a: {members: [parent_a, child_a]}
+      own_return_a: {members: [aunt_a]}
+      return_b: {members: [parent_b, child_b]}
+      own_return_b: {members: [aunt_b]}
+      return_c: {members: [parent_c, child_c]}
+      own_return_c: {members: [aunt_c]}
+      return_d: {members: [parent_d, child_d]}
+    marital_units:
+      marital_parent_a: {members: [parent_a]}
+      marital_aunt_a: {members: [aunt_a]}
+      marital_child_a: {members: [child_a]}
+      marital_parent_b: {members: [parent_b]}
+      marital_aunt_b: {members: [aunt_b]}
+      marital_child_b: {members: [child_b]}
+      marital_parent_c: {members: [parent_c]}
+      marital_aunt_c: {members: [aunt_c]}
+      marital_child_c: {members: [child_c]}
+      marital_parent_d: {members: [parent_d]}
+      marital_child_d: {members: [child_d]}
+    spm_units:
+      unit_a: {members: [parent_a, aunt_a, child_a]}
+      unit_b: {members: [parent_b, aunt_b, child_b]}
+      unit_c: {members: [parent_c, aunt_c, child_c]}
+      unit_d: {members: [parent_d, child_d]}
+    households:
+      home_a: {members: [parent_a, aunt_a, child_a], state_code: DE}
+      home_b: {members: [parent_b, aunt_b, child_b], state_code: DE}
+      home_c: {members: [parent_c, aunt_c, child_c], state_code: DE}
+      home_d: {members: [parent_d, child_d], state_code: DE}
+  output:
+    # The last family: $100 is below every limit. 9 * $270 + 3 * $324 = $3,402.
+    de_tanf: [0, 4_257, 1_215, 3_402]
+
+- name: The same three families behind one that enters its total unearned income
+  period: 2026
+  input:
+    people:
+      parent_d: {age: 34, tanf_gross_unearned_income: 1_200}
+      child_d: {age: 8}
+      parent_c: {age: 40, survivor_benefits: 3_600}
+      aunt_c: {age: 38}
+      child_c: {age: 8, receives_ssi: true, survivor_benefits: 456}
+      parent_b: {age: 40, survivor_benefits: 3_600}
+      aunt_b: {age: 38}
+      child_b: {age: 8, receives_ssi: true, survivor_benefits: 455.88}
+      parent_a: {age: 40, survivor_benefits: 3_600}
+      aunt_a: {age: 38}
+      child_a: {age: 8, receives_ssi: true, survivor_benefits: 6_000}
+    tax_units:
+      return_d: {members: [parent_d, child_d]}
+      return_c: {members: [parent_c, child_c]}
+      own_return_c: {members: [aunt_c]}
+      return_b: {members: [parent_b, child_b]}
+      own_return_b: {members: [aunt_b]}
+      return_a: {members: [parent_a, child_a]}
+      own_return_a: {members: [aunt_a]}
+    marital_units:
+      marital_parent_d: {members: [parent_d]}
+      marital_child_d: {members: [child_d]}
+      marital_parent_c: {members: [parent_c]}
+      marital_aunt_c: {members: [aunt_c]}
+      marital_child_c: {members: [child_c]}
+      marital_parent_b: {members: [parent_b]}
+      marital_aunt_b: {members: [aunt_b]}
+      marital_child_b: {members: [child_b]}
+      marital_parent_a: {members: [parent_a]}
+      marital_aunt_a: {members: [aunt_a]}
+      marital_child_a: {members: [child_a]}
+    spm_units:
+      unit_d: {members: [parent_d, child_d]}
+      unit_c: {members: [parent_c, aunt_c, child_c]}
+      unit_b: {members: [parent_b, aunt_b, child_b]}
+      unit_a: {members: [parent_a, aunt_a, child_a]}
+    households:
+      home_d: {members: [parent_d, child_d], state_code: DE}
+      home_c: {members: [parent_c, aunt_c, child_c], state_code: DE}
+      home_b: {members: [parent_b, aunt_b, child_b], state_code: DE}
+      home_a: {members: [parent_a, aunt_a, child_a], state_code: DE}
+  output:
+    # As above, in the other order.
+    de_tanf: [3_402, 1_215, 4_257, 0]
+
+- name: A year of TANF for a parent, a partner, a child and a child on SSI
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 40, employment_income_before_lsr: 10_800}
+      partner_a: {age: 38}
+      younger_a: {age: 9}
+      older_a: {age: 8, receives_ssi: true, survivor_benefits: 6_000}
+    tax_units:
+      return_a: {members: [parent_a, younger_a, older_a]}
+      own_return_a: {members: [partner_a]}
+    marital_units:
+      marital_parent_a: {members: [parent_a]}
+      marital_partner_a: {members: [partner_a]}
+      marital_younger_a: {members: [younger_a]}
+      marital_older_a: {members: [older_a]}
+    spm_units:
+      unit_a: {members: [parent_a, partner_a, younger_a, older_a], receives_tanf: true}
+    households:
+      home_a: {members: [parent_a, partner_a, younger_a, older_a], state_code: DE}
+  output:
+    # The child on SSI stays out all year, also while the partner's place is open, because
+    # the child of 9 is in the unit. The $500 a month doesn't count. Three people get
+    # 9 * $338 + 3 * $405 = $4,257. By law that is right if the partner is a parent of the
+    # child of 9. If not, two people count, and from October ($1,353 - $780) / 2 = $286.50
+    # is below $324: 9 * $270 + 3 * $286 = $3,288.
+    de_tanf: 4_257

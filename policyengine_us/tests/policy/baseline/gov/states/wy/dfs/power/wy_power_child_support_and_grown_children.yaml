@@ -1,0 +1,778 @@
+# DFS §§ 507, 901 and 1101. Subtract monthly support from Table II, floored at zero.
+# Code S, one member: $298 then $310. Two members: $541 then $563.
+# Without supplied shelter, two get 6 * (847 + 882) = 10,374 and three
+# get 6 * (902 + 939) = 11,046. Each rate changes in July.
+
+- name: SSI parent receives $100 a month for the child
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, ssi: 2400, child_support_received: 1200}
+      child: {age: 8}
+    spm_units:
+      unit:
+        members: [parent, child]
+        receives_housing_assistance: true
+    households:
+      home: {members: [parent, child], state_code: WY}
+  output:
+    wy_power: 2448
+
+- name: SSI parent receives $300 a month for the child
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, ssi: 2400, child_support_received: 3600}
+      child: {age: 8}
+    spm_units:
+      unit:
+        members: [parent, child]
+        receives_housing_assistance: true
+    households:
+      home: {members: [parent, child], state_code: WY}
+  output:
+    wy_power: 60
+
+- name: SSI parent receives $500 a month for the child
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, ssi: 2400, child_support_received: 6000}
+      child: {age: 8}
+    spm_units:
+      unit:
+        members: [parent, child]
+        receives_housing_assistance: true
+    households:
+      home: {members: [parent, child], state_code: WY}
+  output:
+    wy_power: 0
+
+- name: SSI parent receives $850 a month for the child
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, ssi: 2400, child_support_received: 10200}
+      child: {age: 8}
+    spm_units:
+      unit:
+        members: [parent, child]
+        receives_housing_assistance: true
+    households:
+      home: {members: [parent, child], state_code: WY}
+  output:
+    wy_power: 0
+
+- name: Support recorded directly on the child counts once
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, ssi: 2400}
+      child: {age: 8, child_support_received: 3600}
+    spm_units:
+      unit:
+        members: [parent, child]
+        receives_housing_assistance: true
+    households:
+      home: {members: [parent, child], state_code: WY}
+  output:
+    wy_power: 60
+
+- name: Support recipient on SSI keeps wages and Social Security outside the unit
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, ssi: 2400, child_support_received: 3600, employment_income_before_lsr: 16800, social_security: 3000}
+      spouse: {age: 36}
+      child: {age: 8}
+    tax_units:
+      return0: {members: [parent, spouse, child]}
+    spm_units:
+      unit:
+        members: [parent, spouse, child]
+    households:
+      home: {members: [parent, spouse, child], state_code: WY}
+  output:
+    wy_power_countable_income: {2026-07: 300}
+    wy_power: 3024
+
+- name: Support could belong to either sibling
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, ssi: 2400, child_support_received: 3600}
+      child: {age: 8}
+      sibling: {age: 10, ssi: 2400}
+    spm_units:
+      unit:
+        members: [parent, child, sibling]
+        receives_housing_assistance: true
+    households:
+      home: {members: [parent, child, sibling], state_code: WY}
+  output:
+    wy_power: 3648
+
+- name: Grown child on a separate return with January subsidy
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income_before_lsr: 18000}
+      child: {age: 8}
+      older: {age: 20}
+    tax_units:
+      return0: {members: [parent, child]}
+      return1: {members: [older]}
+    spm_units:
+      unit:
+        members: [parent, child, older]
+        receives_housing_assistance: true
+        wy_power_shelter_qualified:
+          2026-01: false
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home: {members: [parent, child, older], state_code: WY}
+  output:
+    # $900 countable exceeds both two-person rates.
+    wy_power: 0
+
+- name: Grown child and a married parent on SSI
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income_before_lsr: 14400}
+      spouse: {age: 41, ssi: 2400, employment_income_before_lsr: 12000}
+      child: {age: 8}
+      older: {age: 20}
+    tax_units:
+      return0: {members: [parent, spouse, child]}
+      return1: {members: [older]}
+    spm_units:
+      unit:
+        members: [parent, spouse, child, older]
+    households:
+      home: {members: [parent, spouse, child, older], state_code: WY}
+  output:
+    # $600 countable exceeds both code S rates for two.
+    wy_power: 0
+
+- name: Grown child leaves two members at the higher rates
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 8}
+      older: {age: 20}
+    tax_units:
+      return0: {members: [parent, child]}
+      return1: {members: [older]}
+    spm_units:
+      unit:
+        members: [parent, child, older]
+    households:
+      home: {members: [parent, child, older], state_code: WY}
+  output:
+    wy_power_payment_standard: {2026-06: 847, 2026-07: 882}
+    wy_power: 10374
+
+- name: Grown child takes wages out of the unit
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 8}
+      older: {age: 20, employment_income_before_lsr: 12000}
+    tax_units:
+      return0: {members: [parent, child]}
+      return1: {members: [older]}
+    spm_units:
+      unit:
+        members: [parent, child, older]
+    households:
+      home: {members: [parent, child, older], state_code: WY}
+  output:
+    wy_power: 10374
+
+- name: Unmarried parents on separate returns with January subsidy
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 18000}
+      child: {age: 8}
+      partner: {age: 37}
+    tax_units:
+      return0: {members: [parent, child]}
+      return1: {members: [partner]}
+    spm_units:
+      unit:
+        members: [parent, child, partner]
+        receives_housing_assistance: true
+        wy_power_shelter_qualified:
+          2026-01: false
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home: {members: [parent, child, partner], state_code: WY}
+  output:
+    # January pays zero, then 5 * 2 + 6 * 39.
+    wy_power: 244
+
+- name: Young unmarried parents on separate returns
+  period: 2026
+  input:
+    people:
+      parent: {age: 25}
+      child: {age: 1}
+      partner: {age: 21}
+    tax_units:
+      return0: {members: [parent, child]}
+      return1: {members: [partner]}
+    spm_units:
+      unit:
+        members: [parent, child, partner]
+    households:
+      home: {members: [parent, child, partner], state_code: WY}
+  output:
+    wy_power: 11046
+
+- name: Older adult could be a second parent
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 2}
+      older: {age: 20}
+    tax_units:
+      return0: {members: [parent, child]}
+      return1: {members: [older]}
+    spm_units:
+      unit:
+        members: [parent, child, older]
+    households:
+      home: {members: [parent, child, older], state_code: WY}
+  output:
+    wy_power: 11046
+
+- name: Parent link identifies the older sibling
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, person_id: 1}
+      child: {age: 2, person_id: 2}
+      older: {age: 20, person_id: 3, parent_1_id: 1}
+    tax_units:
+      return0: {members: [parent, child]}
+      return1: {members: [older]}
+    spm_units:
+      unit:
+        members: [parent, child, older]
+    households:
+      home: {members: [parent, child, older], state_code: WY}
+  output:
+    wy_power: 10374
+
+- name: Sole adult sibling remains a caretaker
+  period: 2026
+  input:
+    people:
+      brother: {age: 21}
+      child: {age: 16}
+    tax_units:
+      return0: {members: [brother]}
+      return1: {members: [child]}
+    spm_units:
+      unit:
+        members: [brother, child]
+    households:
+      home: {members: [brother, child], state_code: WY}
+  output:
+    wy_power: 10374
+
+- name: Young stepparent stays with spouse
+  period: 2026
+  input:
+    people:
+      parent: {age: 36}
+      spouse: {age: 22}
+      child: {age: 11}
+    tax_units:
+      return0: {members: [parent, spouse, child]}
+    spm_units:
+      unit:
+        members: [parent, spouse, child]
+    households:
+      home: {members: [parent, spouse, child], state_code: WY}
+  output:
+    wy_power: 11046
+
+- name: Secondary pupil at eighteen is still dependent
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 8}
+      older: {age: 18, is_in_secondary_school: true}
+    tax_units:
+      return0: {members: [parent, child]}
+      return1: {members: [older]}
+    spm_units:
+      unit:
+        members: [parent, child, older]
+    households:
+      home: {members: [parent, child, older], state_code: WY}
+  output:
+    wy_power: 11046
+
+- name: Young second parent identified by own child count
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, own_children_in_household: 1}
+      child: {age: 8, own_children_in_household: 0}
+      partner: {age: 20, own_children_in_household: 1}
+    tax_units:
+      return0: {members: [parent, child]}
+      return1: {members: [partner]}
+    spm_units:
+      unit:
+        members: [parent, child, partner]
+    households:
+      home: {members: [parent, child, partner], state_code: WY}
+  output:
+    wy_power: 11046
+
+- name: Support across the July 2015 Table II change
+  period: 2015
+  input:
+    people:
+      parent: {age: 35, ssi: 2400, child_support_received: 1200}
+      child: {age: 8}
+    spm_units:
+      unit:
+        members: [parent, child]
+        receives_housing_assistance: true
+    households:
+      home: {members: [parent, child], state_code: WY}
+  output:
+    # Column B changes from $213 to $218, less $100 support.
+    wy_power: {2015-06: 113, 2015-07: 118, 2015-08: 118}
+
+- name: Ordinary renter with only wages and ages
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 12000, rent: 9600}
+      child: {age: 8}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home: {members: [parent, child], state_code: WY}
+  output:
+    # 10,374 - 12 * (1,000 - 600).
+    wy_power: 5574
+
+- name: A parent link in one home leaves unrelated unmarried parents together
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, person_id: 1}
+      child: {age: 2, person_id: 2}
+      older: {age: 20, person_id: 3, parent_2_id: 1}
+      mother: {age: 35}
+      father: {age: 37}
+      baby: {age: 2}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [older]}
+      third: {members: [mother, baby]}
+      fourth: {members: [father]}
+    spm_units:
+      siblings: {members: [parent, child, older]}
+      parents: {members: [mother, father, baby]}
+    households:
+      first_home: {members: [parent, child, older], state_code: WY}
+      second_home: {members: [mother, father, baby], state_code: WY}
+  output:
+    wy_power: [10374, 11046]
+
+- name: Exactly thirteen years apart without a parent link
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 7}
+      older: {age: 20}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [older]}
+    spm_units:
+      unit: {members: [parent, child, older]}
+    households:
+      home: {members: [parent, child, older], state_code: WY}
+  output:
+    wy_power: 11046
+
+- name: Married parents with only SSI and child support
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, ssi: 2400, child_support_received: 3600}
+      spouse: {age: 36}
+      child: {age: 8}
+    tax_units:
+      joint: {members: [parent, spouse, child]}
+    spm_units:
+      unit: {members: [parent, spouse, child]}
+    households:
+      home: {members: [parent, spouse, child], state_code: WY}
+  output:
+    # 6 * (541 - 300) + 6 * (563 - 300).
+    wy_power: 3024
+
+- name: December birthdays and a continuing secondary pupil on separate returns
+  period: 2026
+  input:
+    people:
+      parent0: {age: 42, person_id: 1}
+      child0: {age: 8, person_id: 2}
+      leaver:
+        age: 18
+        person_id: 3
+        parent_1_id: 1
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 17
+          2026-12: 18
+      parent1: {age: 42, person_id: 4}
+      child1: {age: 8, person_id: 5}
+      graduate:
+        age: 19
+        person_id: 6
+        parent_1_id: 4
+        is_in_secondary_school: true
+        monthly_age:
+          2026-01: 18
+          2026-02: 18
+          2026-03: 18
+          2026-04: 18
+          2026-05: 18
+          2026-06: 18
+          2026-07: 18
+          2026-08: 18
+          2026-09: 18
+          2026-10: 18
+          2026-11: 18
+          2026-12: 19
+      parent2: {age: 42, person_id: 7}
+      child2: {age: 8, person_id: 8}
+      pupil:
+        age: 18
+        person_id: 9
+        parent_1_id: 7
+        is_in_secondary_school: true
+        is_full_time_student: true
+    tax_units:
+      family0: {members: [parent0, child0]}
+      separate0: {members: [leaver]}
+      family1: {members: [parent1, child1]}
+      separate1: {members: [graduate]}
+      family2: {members: [parent2, child2]}
+      separate2: {members: [pupil]}
+    spm_units:
+      home0: {members: [parent0, child0, leaver]}
+      home1: {members: [parent1, child1, graduate]}
+      home2: {members: [parent2, child2, pupil]}
+    households:
+      home0: {members: [parent0, child0, leaver], state_code: WY}
+      home1: {members: [parent1, child1, graduate], state_code: WY}
+      home2: {members: [parent2, child2, pupil], state_code: WY}
+  output:
+    # W.S. 42-2-104(b). Without a school entry, the first child is taken for a pupil
+    # who finishes before 19: 6 * (902 + 939) = 11,046, as with the entry in the third home.
+    # In the second, eleven months with three members, then two: 6 * 902 + 5 * 939 + 882 = 10,989.
+    wy_power: [11046, 10989, 11046]
+    wy_power_unit_member:
+      2026-11: [true, true, true, true, true, true, true, true, true]
+      2026-12: [true, true, true, true, true, false, true, true, true]
+
+- name: No wages at 18 with school omitted or false and full-time college attendance
+  period: 2026
+  input:
+    people:
+      parent0: {age: 42, person_id: 1}
+      child0: {age: 8, person_id: 2}
+      unknown:
+        age: 18
+        person_id: 3
+        parent_1_id: 1
+      parent1: {age: 42, person_id: 4}
+      child1: {age: 8, person_id: 5}
+      college:
+        age: 18
+        person_id: 6
+        parent_1_id: 4
+        is_in_secondary_school: false
+        is_full_time_college_student: true
+    tax_units:
+      family0: {members: [parent0, child0]}
+      separate0: {members: [unknown]}
+      family1: {members: [parent1, child1]}
+      separate1: {members: [college]}
+    spm_units:
+      home0: {members: [parent0, child0, unknown]}
+      home1: {members: [parent1, child1, college]}
+    households:
+      home0: {members: [parent0, child0, unknown], state_code: WY}
+      home1: {members: [parent1, child1, college], state_code: WY}
+  output:
+    wy_power: [10374, 10374]
+
+- name: Support paid to a grown SSI child for themselves or a younger sibling
+  period: 2026
+  input:
+    people:
+      parent0: {age: 45, person_id: 1}
+      child0: {age: 8, person_id: 2}
+      own:
+        age: 20
+        person_id: 3
+        parent_1_id: 1
+        ssi: 2400
+        child_support_received: 3600
+        wy_power_child_support_beneficiary: NONMEMBER
+      parent1: {age: 45, person_id: 4}
+      child1: {age: 8, person_id: 5}
+      sibling:
+        age: 20
+        person_id: 6
+        parent_1_id: 4
+        ssi: 2400
+        child_support_received: 3600
+        wy_power_child_support_beneficiary: MEMBER
+      parent2: {age: 45, person_id: 7}
+      child2: {age: 8, person_id: 8}
+      unspecified:
+        age: 20
+        person_id: 9
+        parent_1_id: 7
+        ssi: 2400
+        child_support_received: 3600
+    tax_units:
+      family0: {members: [parent0, child0]}
+      separate0: {members: [own]}
+      family1: {members: [parent1, child1]}
+      separate1: {members: [sibling]}
+      family2: {members: [parent2, child2]}
+      separate2: {members: [unspecified]}
+    spm_units:
+      home0: {members: [parent0, child0, own]}
+      home1: {members: [parent1, child1, sibling]}
+      home2: {members: [parent2, child2, unspecified]}
+    households:
+      home0: {members: [parent0, child0, own], state_code: WY}
+      home1: {members: [parent1, child1, sibling], state_code: WY}
+      home2: {members: [parent2, child2, unspecified], state_code: WY}
+  output:
+    # DFS §§901 and 1101(F)(4). Code S gives 6 * (541 + 563).
+    # Subtract 12 * 300 only for the member or the default recipient rule.
+    wy_power: [6624, 3024, 3024]
+
+- name: Annual default and support paid directly to a younger member
+  period: 2026
+  input:
+    people:
+      parent0: {age: 45, person_id: 1}
+      child0: {age: 8, person_id: 2}
+      defaulted:
+        age: 20
+        person_id: 3
+        parent_1_id: 1
+        ssi: 2400
+        child_support_received: 3600
+        wy_power_child_support_beneficiary: NOT_STATED
+      parent1: {age: 45, person_id: 4}
+      child1: {age: 8, person_id: 5, child_support_received: 3600}
+      other:
+        age: 20
+        person_id: 6
+        parent_1_id: 4
+        ssi: 2400
+        wy_power_child_support_beneficiary: NONMEMBER
+    tax_units:
+      family0: {members: [parent0, child0]}
+      separate0: {members: [defaulted]}
+      family1: {members: [parent1, child1]}
+      separate1: {members: [other]}
+    spm_units:
+      home0: {members: [parent0, child0, defaulted]}
+      home1: {members: [parent1, child1, other]}
+    households:
+      home0: {members: [parent0, child0, defaulted], state_code: WY}
+      home1: {members: [parent1, child1, other], state_code: WY}
+  output:
+    wy_power: [3024, 3024]
+
+- name: Age gap of thirteen years by the ages for the year without a parent link
+  period: 2026
+  input:
+    people:
+      parent: {age: 42}
+      child: {age: 7}
+      older: {age: 20, monthly_age: {2026-11: 19, 2026-12: 20}}
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [older]}
+    spm_units:
+      unit: {members: [parent, child, older]}
+    households:
+      home: {members: [parent, child, older], state_code: WY}
+  output:
+    wy_power_unit_member:
+      2026-11: [true, true, true]
+      2026-12: [true, true, true]
+
+- name: Section 503 keeps the parent eligible until the SSI child turns 18
+  period: 2026
+  input:
+    people:
+      parent: {age: 42}
+      child: {age: 18, ssi: 2400, monthly_age: {2026-11: 17, 2026-12: 18}}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WY}
+  output:
+    wy_power_parent_of_ssi_child:
+      2026-11: [true, false]
+      2026-12: [false, false]
+
+- name: A pupil with wages who turns 18 in December counts as full-time until then
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    people:
+      parent0: {age: 42, person_id: 1}
+      child0: {age: 8, person_id: 2, parent_1_id: 1}
+      older0: {age: 18, person_id: 3, parent_1_id: 1, employment_income: 12_000, monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 18}}
+      parent1: {age: 42, person_id: 4, employment_income: 5_616}
+      child1: {age: 8, person_id: 5, parent_1_id: 4}
+      older1: {age: 18, person_id: 6, parent_1_id: 4, employment_income: 18_000, monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 18}}
+    tax_units:
+      family0: {members: [parent0, child0]}
+      separate0: {members: [older0]}
+      family1: {members: [parent1, child1]}
+      separate1: {members: [older1]}
+    spm_units:
+      home0: {members: [parent0, child0, older0]}
+      home1: {members: [parent1, child1, older1]}
+    households:
+      home0: {members: [parent0, child0, older0], state_code: WY}
+      home1: {members: [parent1, child1, older1], state_code: WY}
+  output:
+    # W.S. 42-2-202(d)(iii): the wages stay out before 18. In December they count, as for
+    # the pupils with entries below: 6 * 902 + 5 * 939 + (939 - 400) = 10,646.
+    # §906.B.1 covers the parent's 468 separately in the second home.
+    # 6 * 902 + 5 * 939 + (939 - (1,500 - 600)) = 10,146.
+    wy_power: [10_646, 10_146]
+
+- name: An entry that the same pupils are not full-time holds
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    people:
+      parent0: {age: 42, person_id: 1}
+      child0: {age: 8, person_id: 2, parent_1_id: 1}
+      older0: {age: 18, person_id: 3, parent_1_id: 1, employment_income: 12_000, monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 18}, is_full_time_student: false}
+      parent1: {age: 42, person_id: 4, employment_income: 5_616}
+      child1: {age: 8, person_id: 5, parent_1_id: 4}
+      older1: {age: 18, person_id: 6, parent_1_id: 4, employment_income: 18_000, monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 18}, is_full_time_student: false}
+    tax_units:
+      family0: {members: [parent0, child0]}
+      separate0: {members: [older0]}
+      family1: {members: [parent1, child1]}
+      separate1: {members: [older1]}
+    spm_units:
+      home0: {members: [parent0, child0, older0]}
+      home1: {members: [parent1, child1, older1]}
+    households:
+      home0: {members: [parent0, child0, older0], state_code: WY}
+      home1: {members: [parent1, child1, older1], state_code: WY}
+  output:
+    wy_power: [6_589, 882]
+
+- name: Full-time pupils who are still in secondary school at 18
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    people:
+      parent0: {age: 42, person_id: 1}
+      child0: {age: 8, person_id: 2, parent_1_id: 1}
+      older0: {age: 18, person_id: 3, parent_1_id: 1, employment_income: 12_000, monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 18}, is_full_time_student: true, is_in_secondary_school: true}
+      parent1: {age: 42, person_id: 4, employment_income: 5_616}
+      child1: {age: 8, person_id: 5, parent_1_id: 4}
+      older1: {age: 18, person_id: 6, parent_1_id: 4, employment_income: 18_000, monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 18}, is_full_time_student: true, is_in_secondary_school: true}
+    tax_units:
+      family0: {members: [parent0, child0]}
+      separate0: {members: [older0]}
+      family1: {members: [parent1, child1]}
+      separate1: {members: [older1]}
+    spm_units:
+      home0: {members: [parent0, child0, older0]}
+      home1: {members: [parent1, child1, older1]}
+    households:
+      home0: {members: [parent0, child0, older0], state_code: WY}
+      home1: {members: [parent1, child1, older1], state_code: WY}
+  output:
+    # Both stay in the unit. Through November: 6 * 902 + 5 * 939 = 10,107.
+    # §906.B.1 in December: 10,107 + 939 - (1,000 - 600) = 10,646.
+    # The other parent's 468 is covered: 10,107 + 939 - (1,500 - 600) = 10,146.
+    wy_power: [10_646, 10_146]
+
+- name: A brother is less than thirteen years older by the ages for the year
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    people:
+      parent: {age: 42}
+      child: {age: 8, monthly_age: {2026-11: 7, 2026-12: 8}}
+      older: {age: 20, employment_income: 18_000}
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [older]}
+    spm_units:
+      unit: {members: [parent, child, older]}
+    households:
+      home: {members: [parent, child, older], state_code: WY}
+  output:
+    # 6 x ($847 + $882). The brother and his wages stay out all year.
+    wy_power: 10_374

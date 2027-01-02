@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
 
 
 class ut_ui_max_weeks(Variable):
@@ -24,8 +25,8 @@ class ut_ui_max_weeks(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ut.dws.unemployment_insurance.mba
-        bpw_cents = np.round(
-            max_(person("ut_ui_base_period_wages", period), 0) * 100
+        bpw_cents = whole_cents(
+            max_(person("ut_ui_base_period_wages", period), 0)
         ).astype(int)
         rate_basis_points = np.round(p.base_period_wage_rate * 10_000).astype(int)
         # Cents times basis points over 1,000,000 gives whole dollars, so the

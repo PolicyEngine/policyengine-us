@@ -23,10 +23,8 @@ class nm_premium_assistance_comparison_fpl_ratio(Variable):
     definition_period = YEAR
     defined_for = StateCode.NM
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Preserve the derived ratio through Core storage.
-        self.dtype = np.float64
+    # Preserve the derived ratio through Core storage.
+    dtype = np.float64
 
     def formula(tax_unit, period, parameters):
         stored_magi = max_(tax_unit("aca_magi", period), 0)

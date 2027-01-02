@@ -1,0 +1,16 @@
+description: Wisconsin Works starts using the current year's federal poverty guideline in this calendar month.
+
+values:
+  2008-02-01: 2
+
+metadata:
+  unit: month
+  period: year
+  label: Wisconsin Works federal poverty guideline adoption month
+  reference:
+    - title: Wisconsin Works Manual Release 09-02, section 3.2.1
+      href: https://dcf.wisconsin.gov/manuals/w-2-manual/Production/assets/pdf/W2ManualRelease0902.pdf#page=16
+    - title: Wisconsin Works Manual Release 25-01, section 3.2.1
+      href: https://dcf.wisconsin.gov/manuals/w-2-manual/Production/assets/pdf/W2ManualRelease2501.pdf#page=123
+    - title: "Wisconsin Works Manual Release 26-02, section 3.2.1 #page 2,124-125"
+      href: https://dcf.wisconsin.gov/manuals/w-2-manual/Production/assets/pdf/W2ManualRelease2602.pdf#page=2

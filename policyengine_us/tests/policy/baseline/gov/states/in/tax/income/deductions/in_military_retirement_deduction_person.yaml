@@ -1,0 +1,95 @@
+- name: Indiana applies the 2021 base separately to each spouse
+  period: 2021
+  input:
+    people:
+      filer:
+        age: 62
+        military_retirement_pay: 10_000
+      spouse:
+        age: 60
+        military_retirement_pay: 6_000
+    tax_units:
+      joint:
+        members: [filer, spouse]
+    households:
+      home:
+        members: [filer, spouse]
+        state_code: IN
+  output:
+    # $6,250 + 75% of $3,750 for the filer and all $6,000 for the spouse.
+    in_military_retirement_deduction_person: [9_062.50, 6_000]
+    in_military_retirement_deduction: 15_062.50
+
+- name: Only the surviving spouse on this return can deduct the survivor benefit
+  period: 2022
+  input:
+    people:
+      filer:
+        age: 65
+        is_surviving_spouse: true
+        military_retirement_pay_survivors: 10_000
+      child:
+        age: 15
+        military_retirement_pay_survivors: 5_000
+        military_retirement_pay: 2_000
+    tax_units:
+      return:
+        members: [filer, child]
+    households:
+      home:
+        members: [filer, child]
+        state_code: IN
+  output:
+    # $6,250 + 100% of $3,750 for the filer. Neither dependent amount counts.
+    in_military_retirement_deduction_person: [10_000, 0]
+    in_military_retirement_deduction: 10_000
+
+- name: Indiana applies the 2015 age test and shared limit to each filer
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    people:
+      younger: {age: 59, military_retirement_pay: 20_000}
+      threshold: {age: 60, military_retirement_pay: 20_000}
+      older: {age: 61, military_retirement_pay: 20_000}
+      retired: {age: 62, military_retirement_pay: 20_000}
+      below: {age: 60, military_retirement_pay: 4_999.99}
+      exact: {age: 60, military_retirement_pay: 5_000}
+      above: {age: 60, military_retirement_pay: 5_000.01}
+    tax_units:
+      a: {members: [younger]}
+      b: {members: [threshold]}
+      c: {members: [older]}
+      d: {members: [retired]}
+      e: {members: [below]}
+      f: {members: [exact]}
+      g: {members: [above]}
+    households:
+      home:
+        members: [younger, threshold, older, retired, below, exact, above]
+        state_code: IN
+  output:
+    # 2015 IT-40 Schedule 2 line 7 caps qualifying pay at $5,000 from age 60.
+    in_military_retirement_deduction_person: [0, 5_000, 5_000, 5_000, 4_999.99, 5_000, 5_000]
+
+- name: Indiana counts service pay first under each spouse's 2015 limit
+  period: 2015
+  input:
+    people:
+      filer:
+        age: 62
+        military_service_income: 2_000
+        military_retirement_pay: 20_000
+      spouse:
+        age: 60
+        is_surviving_spouse: true
+        military_retirement_pay_survivors: 8_000
+    tax_units:
+      joint: {members: [filer, spouse]}
+    households:
+      home: {members: [filer, spouse], state_code: IN}
+  output:
+    # $5,000 - $2,000 plus the spouse's $5,000 makes $8,000, or $10,000 with service.
+    in_military_service_deduction: 2_000
+    in_military_retirement_deduction_person: [3_000, 5_000]
+    in_military_retirement_deduction: 8_000

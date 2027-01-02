@@ -1,4 +1,7 @@
+from policyengine_core.periods import period as to_period
+
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
     calculate_income_lsr_effect,
     calculate_substitution_lsr_effect,
@@ -18,6 +21,10 @@ class labor_supply_behavioral_response(Variable):
         simulation = person.simulation
         if not simulation.compares_with_current_law:
             return 0  # No reform, no impact
+        # The elasticities have no value for an earlier year, such as one in an
+        # earnings history.
+        if to_period(period).start.year < FIRST_MODELED_YEAR:
+            return 0
 
         substitution_elasticities = p.elasticities.substitution
         by_position = getattr(substitution_elasticities, "by_position_and_decile", None)

@@ -1,0 +1,10 @@
+description: Illinois defines teen parents as parents through this age under the Child Care Assistance Program.
+values:
+  2026-01-01: 19
+metadata:
+  unit: year
+  period: year
+  label: Illinois CCAP maximum teen parent age
+  reference:
+    - title: IDHS 01.01.02, Family Composition
+      href: https://www.dhs.state.il.us/page.aspx?item=21503

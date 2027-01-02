@@ -32,7 +32,12 @@ class il_ccap_table_b_applies(Variable):
         person = spm_unit.members
         eligible_child = person("il_ccap_eligible_child", period)
         duration = person("il_ccap_care_duration", period)
-        in_care = eligible_child & (duration != ILCCAPCareDuration.NONE)
+        role = person("il_ccap_resolved_family_role", period.this_year)
+        in_care = (
+            eligible_child
+            & (duration != ILCCAPCareDuration.NONE)
+            & (role != role.possible_values.OUTSIDE)
+        )
         service_age = person("age_in_month", period)
         # IDHS 04.02.01 I.F anchors the minimum age to September.
         months_since_september = (month - int(p.start_month)) % MONTHS_IN_YEAR

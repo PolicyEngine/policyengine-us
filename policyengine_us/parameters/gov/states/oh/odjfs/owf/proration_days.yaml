@@ -1,0 +1,9 @@
+description: Ohio uses this many days in a month to prorate the first Ohio Works First payment.
+values:
+  2016-10-01: 30
+metadata:
+  unit: day
+  label: Ohio Works First proration month length
+  reference:
+    - title: Ohio Administrative Code § 5101:1-23-40(A)(3), (B)(1) and (F)(1)
+      href: https://codes.ohio.gov/ohio-administrative-code/rule-5101:1-23-40

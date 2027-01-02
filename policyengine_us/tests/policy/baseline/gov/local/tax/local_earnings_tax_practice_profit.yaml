@@ -1,0 +1,430 @@
+- name: Wilmington practice profit in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    in_wilmington: true
+    sstb_self_employment_income: 100_000
+  output:
+    # 100,000 * 1.25% = 1,250, all included in local income tax.
+    de_wilmington_earned_income_tax: 1250.0000
+    local_income_tax: 1250.0000
+
+- name: Wilmington practice profit in 2021
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    in_wilmington: true
+    sstb_self_employment_income: 100_000
+  output:
+    # 100,000 * 1.25% = 1,250.
+    de_wilmington_earned_income_tax: 1250.0000
+    local_income_tax: 1250.0000
+
+- name: Wilmington practice profit in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    in_wilmington: true
+    sstb_self_employment_income: 100_000
+  output:
+    # 100,000 * 1.25% = 1,250.
+    de_wilmington_earned_income_tax: 1250.0000
+    local_income_tax: 1250.0000
+
+- name: Wilmington other business profit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    in_wilmington: true
+    self_employment_income: 100_000
+  output:
+    # 100,000 * 1.25% = 1,250.
+    de_wilmington_earned_income_tax: 1250.0000
+    local_income_tax: 1250.0000
+
+- name: Wilmington wages and practice profit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    in_wilmington: true
+    employment_income: 30_000
+    sstb_self_employment_income: 10_000
+  output:
+    # (30,000 + 10,000) * 1.25% = 500.
+    de_wilmington_earned_income_tax: 500.0000
+    local_income_tax: 500.0000
+
+- name: Wilmington profits from two trades
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    in_wilmington: true
+    self_employment_income: 40_000
+    sstb_self_employment_income: 60_000
+  output:
+    # (40,000 + 60,000) * 1.25% = 1,250.
+    de_wilmington_earned_income_tax: 1250.0000
+    local_income_tax: 1250.0000
+
+- name: Wilmington small practice profit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    in_wilmington: true
+    employment_income: 40_000
+    sstb_self_employment_income: 100
+  output:
+    # 40,100 * 1.25% = 501.25.
+    de_wilmington_earned_income_tax: 501.2500
+
+- name: Wilmington practice breaks even
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    in_wilmington: true
+    employment_income: 40_000
+    sstb_self_employment_income: 0
+  output:
+    # 40,000 * 1.25% = 500.
+    de_wilmington_earned_income_tax: 500.0000
+
+- name: Wilmington small practice loss
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    in_wilmington: true
+    employment_income: 40_000
+    sstb_self_employment_income: -100
+  output:
+    # Gross wages of 40,000 * 1.25% = 500.
+    de_wilmington_earned_income_tax: 500.0000
+
+- name: Wilmington practice loss leaves wages taxable in full
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    in_wilmington: true
+    employment_income: 40_000
+    sstb_self_employment_income: -10_000
+  output:
+    # Gross wages of 40,000 * 1.25% = 500.
+    de_wilmington_earned_income_tax: 500.0000
+
+- name: Wilmington practice profit and other business loss
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    in_wilmington: true
+    self_employment_income: -10_000
+    sstb_self_employment_income: 100_000
+  output:
+    # (100,000 - 10,000) * 1.25% = 1,125.
+    de_wilmington_earned_income_tax: 1125.0000
+
+- name: Wilmington practice loss alone
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    in_wilmington: true
+    sstb_self_employment_income: -10_000
+  output:
+    # No positive earnings, 0 * 1.25% = 0.
+    de_wilmington_earned_income_tax: 0.0000
+
+- name: Wilmington nonresident with no city earnings
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    in_wilmington: false
+    sstb_self_employment_income: 100_000
+  output:
+    # City earnings only, 0 * 1.25% = 0.
+    de_wilmington_earned_income_tax: 0.0000
+
+- name: Wilmington nonresident with reported city earnings
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    in_wilmington: false
+    sstb_self_employment_income: 100_000
+    de_wilmington_nonresident_earnings: 20_000
+  output:
+    # City earnings only, 20,000 * 1.25% = 250.
+    de_wilmington_earned_income_tax: 250.0000
+
+- name: Wilmington spouses with wages and practice profit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {employment_income: 40_000}
+      owner: {sstb_self_employment_income: 20_000}
+    tax_units:
+      joint: {members: [worker, owner]}
+    households:
+      home: {members: [worker, owner], state_code: DE, in_wilmington: true}
+  output:
+    # (40,000 + 20,000) * 1.25% = 750.
+    de_wilmington_earned_income_tax: 750.0000
+
+- name: Wilmington spouse's practice loss leaves worker's wages taxable
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {employment_income: 40_000}
+      owner: {sstb_self_employment_income: -20_000}
+    tax_units:
+      joint: {members: [worker, owner]}
+    households:
+      home: {members: [worker, owner], state_code: DE, in_wilmington: true}
+  output:
+    # (40,000 + 0) * 1.25% = 500.
+    de_wilmington_earned_income_tax: 500.0000
+
+- name: Louisville practice profit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: KY
+    county_str: JEFFERSON_COUNTY_KY
+    sstb_self_employment_income: 100_000
+  output:
+    # 100,000 * 2.20% = 2,200.
+    ky_jefferson_occupational_tax: 2200.0000
+    local_occupational_tax: 2200.0000
+
+- name: Louisville wages and practice profit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: KY
+    county_str: JEFFERSON_COUNTY_KY
+    employment_income: 30_000
+    sstb_self_employment_income: 20_000
+  output:
+    # (30,000 + 20,000) * 2.20% = 1,100.
+    ky_jefferson_occupational_tax: 1100.0000
+    local_occupational_tax: 1100.0000
+
+- name: Louisville wages and practice loss
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: KY
+    county_str: JEFFERSON_COUNTY_KY
+    employment_income: 50_000
+    sstb_self_employment_income: -10_000
+  output:
+    # 50,000 * 2.20% = 1,100.
+    ky_jefferson_occupational_tax: 1100.0000
+    local_occupational_tax: 1100.0000
+
+- name: Lexington practice profit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: KY
+    county_str: FAYETTE_COUNTY_KY
+    sstb_self_employment_income: 100_000
+  output:
+    # 100,000 * 2.25% = 2,250.
+    ky_fayette_occupational_tax: 2250.0000
+    local_occupational_tax: 2250.0000
+
+- name: Lexington wages and practice profit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: KY
+    county_str: FAYETTE_COUNTY_KY
+    employment_income: 30_000
+    sstb_self_employment_income: 20_000
+  output:
+    # (30,000 + 20,000) * 2.25% = 1,125.
+    ky_fayette_occupational_tax: 1125.0000
+    local_occupational_tax: 1125.0000
+
+- name: Lexington wages and practice loss
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: KY
+    county_str: FAYETTE_COUNTY_KY
+    employment_income: 50_000
+    sstb_self_employment_income: -10_000
+  output:
+    # 50,000 * 2.25% = 1,125.
+    ky_fayette_occupational_tax: 1125.0000
+    local_occupational_tax: 1125.0000
+
+- name: Franklin County practice outside both fee areas
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: KY
+    county_str: FRANKLIN_COUNTY_KY
+    sstb_self_employment_income: 100_000
+  output:
+    # No local base in either county, 0 * each rate = 0.
+    ky_jefferson_occupational_tax: 0.0000
+    ky_fayette_occupational_tax: 0.0000
+
+- name: Separate local taxes across four households
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {sstb_self_employment_income: 100_000}
+      b: {employment_income: 40_000}
+      c: {sstb_self_employment_income: 100_000}
+      d: {sstb_self_employment_income: 100_000}
+    tax_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    households:
+      a: {members: [a], state_code: DE, in_wilmington: true}
+      b: {members: [b], state_code: DE, in_wilmington: true}
+      c: {members: [c], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      d: {members: [d], state_code: TX}
+  output:
+    # 100,000 and 40,000 * 1.25%, 100,000 * 2.20%, no Texas tax.
+    local_tax: [1250.0000, 500.0000, 2200.0000, 0.0000]
+
+- name: Separate local taxes in reverse household order
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      d: {sstb_self_employment_income: 100_000}
+      c: {sstb_self_employment_income: 100_000}
+      b: {employment_income: 40_000}
+      a: {sstb_self_employment_income: 100_000}
+    tax_units:
+      d: {members: [d]}
+      c: {members: [c]}
+      b: {members: [b]}
+      a: {members: [a]}
+    households:
+      d: {members: [d], state_code: TX}
+      c: {members: [c], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      b: {members: [b], state_code: DE, in_wilmington: true}
+      a: {members: [a], state_code: DE, in_wilmington: true}
+  output:
+    # No Texas tax, 100,000 * 2.20%, 40,000 and 100,000 * 1.25%.
+    local_tax: [0.0000, 2200.0000, 500.0000, 1250.0000]
+
+- name: Delaware LIHEAP deducts Wilmington tax on adult practice profit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+        immigration_status: CITIZEN
+        ssi: {'2026': 0}
+        is_full_time_college_student: false
+        rent: 0
+        sstb_self_employment_income: 20_000
+    tax_units:
+      unit: {members: [adult]}
+    spm_units:
+      family:
+        members: [adult]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        heat_expense_included_in_rent: false
+        receives_housing_assistance: false
+        housing_assistance: 0
+        de_tanf: {'2026': 0}
+        spm_unit_paycheck_withholdings: 1_000
+    households:
+      home: {members: [adult], state_code: DE, in_wilmington: true}
+  output:
+    # 20,000 - 1,000 - 20,000 * 1.25% = 18,750.
+    de_liheap_countable_income: 18750.0000
+
+- name: Delaware LIHEAP deducts Wilmington tax on other adult business profit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+        immigration_status: CITIZEN
+        ssi: {'2026': 0}
+        is_full_time_college_student: false
+        rent: 0
+        self_employment_income: 20_000
+    tax_units:
+      unit: {members: [adult]}
+    spm_units:
+      family:
+        members: [adult]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        heat_expense_included_in_rent: false
+        receives_housing_assistance: false
+        housing_assistance: 0
+        de_tanf: {'2026': 0}
+        spm_unit_paycheck_withholdings: 1_000
+    households:
+      home: {members: [adult], state_code: DE, in_wilmington: true}
+  output:
+    # 20,000 - 1,000 - 20,000 * 1.25% = 18,750.
+    de_liheap_countable_income: 18750.0000
+
+- name: Delaware LIHEAP excludes the dependent student's practice profit and tax
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+        immigration_status: CITIZEN
+        ssi: {'2026': 0}
+        is_full_time_college_student: false
+        rent: 0
+        employment_income: 20_000
+      student:
+        age: 20
+        immigration_status: CITIZEN
+        ssi: {'2026': 0}
+        rent: 0
+        is_full_time_college_student: true
+        is_tax_unit_dependent: true
+        de_withheld_income_tax: 0
+        sstb_self_employment_income: 10_000
+    tax_units:
+      unit: {members: [adult, student]}
+    spm_units:
+      family:
+        members: [adult, student]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        heat_expense_included_in_rent: false
+        receives_housing_assistance: false
+        housing_assistance: 0
+        de_tanf: {'2026': 0}
+        spm_unit_paycheck_withholdings: 1_000
+    households:
+      home: {members: [adult, student], state_code: DE, in_wilmington: true}
+  output:
+    # 20,000 - 1,000 - (375 - 10,000 * 1.25%) = 18,750.
+    de_liheap_countable_income: 18750.0000

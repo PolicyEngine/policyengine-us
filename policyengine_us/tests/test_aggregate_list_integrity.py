@@ -336,6 +336,7 @@ def test_benefit_lists_hold_each_member_once(list_path):
 # Cash programs that household_benefits and spm_unit_benefits both count. Reforms inherit
 # these programs from the shared benefit lists.
 SHARED_CASH_PROGRAMS = {
+    "household_state_benefits": {"ny_safety_net_assistance_for_benefits"},
     "spm_unit_benefits": {
         "ak_energy_relief",
         "ca_capi",
@@ -343,6 +344,7 @@ SHARED_CASH_PROGRAMS = {
         "ca_la_infant_supplement",
         "co_denver_property_tax_relief",
         "ma_eaedc",
+        "ny_safety_net_assistance_for_benefits",
         "nj_property_tax_relief",
         "ny_drive_clean_rebate",
         "state_property_tax_refunds",

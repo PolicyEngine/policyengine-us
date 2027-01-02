@@ -1,0 +1,117 @@
+# The child age limits have no value before 2015 in the model. Until then every
+# tax head and spouse needs an activity, with or without parent IDs.
+- name: DC, 2014, a working parent whose children name them meets the activity test
+  period: 2014-01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 35
+        employment_income: 30_000
+      child1:
+        person_id: 2
+        parent_1_id: 1
+        age: 1
+      child2:
+        person_id: 3
+        parent_1_id: 1
+        age: 8
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2]
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: DC
+  output:
+    dc_ccsp_caregiver: [true, false, false]
+    dc_ccsp_qualified_activity_eligible: true
+
+- name: DC, 2014, a jobless parent whose child names them doesn't meet the activity test
+  period: 2014-12
+  input:
+    people:
+      parent:
+        person_id: {2014: 1}
+        age: {2014: 35}
+      child:
+        person_id: {2014: 2}
+        parent_1_id: {2014: 1}
+        age: {2014: 1}
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2014: DC}
+  output:
+    dc_ccsp_qualified_activity_eligible: false
+
+- name: DC, December 2014, a jobless grown child with a return of their own still counts
+  period: 2014-12
+  input:
+    people:
+      parent:
+        person_id: {2014: 1}
+        age: {2014: 45}
+        employment_income: {2014: 30_000}
+      grown:
+        person_id: {2014: 2}
+        parent_1_id: {2014: 1}
+        age: {2014: 22}
+      toddler:
+        person_id: {2014: 3}
+        parent_1_id: {2014: 1}
+        age: {2014: 2}
+    tax_units:
+      tax_unit1:
+        members: [parent, toddler]
+      tax_unit2:
+        members: [grown]
+    spm_units:
+      spm_unit:
+        members: [parent, grown, toddler]
+    households:
+      household:
+        members: [parent, grown, toddler]
+        state_code: {2014: DC}
+  output:
+    dc_ccsp_qualified_activity_eligible: false
+
+- name: DC, January 2015, only the toddler's own parent needs an activity
+  period: 2015-01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 45
+        employment_income: 30_000
+      grown:
+        person_id: 2
+        parent_1_id: 1
+        age: 22
+      toddler:
+        person_id: 3
+        parent_1_id: 1
+        age: 2
+    tax_units:
+      tax_unit1:
+        members: [parent, toddler]
+      tax_unit2:
+        members: [grown]
+    spm_units:
+      spm_unit:
+        members: [parent, grown, toddler]
+    households:
+      household:
+        members: [parent, grown, toddler]
+        state_code: DC
+  output:
+    dc_ccsp_qualified_activity_eligible: true

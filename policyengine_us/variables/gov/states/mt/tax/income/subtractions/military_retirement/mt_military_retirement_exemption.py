@@ -8,11 +8,17 @@ class mt_military_retirement_exemption(Variable):
     unit = USD
     definition_period = YEAR
     documentation = (
-        "The tax unit head carries the return's Form WMRE exemption. The "
-        "federal income inputs do not say where the work was done or whether "
-        "a sole proprietorship or farm is a passive activity, so the limit on "
-        "the retirement exemption counts all of it unless "
-        "mt_military_retirement_wage_income_adjustment corrects the total."
+        "The tax unit head carries the return's Form WMRE exemption. Enter "
+        "resident receipts in mt_military_retirement_pay_while_resident and "
+        "mt_military_survivor_benefits_while_resident. "
+        "Set military_retirement_pay_is_armed_forces or "
+        "military_retirement_pay_survivors_is_armed_forces to false for NOAA "
+        "or Public Health Service payments. Use a negative "
+        "mt_military_retirement_wage_income_adjustment for work outside "
+        "Montana or passive income counted in earnings. Report departure "
+        "after a claim in mt_military_retirement_exemption_nonresident_year. "
+        "Set is_tax_unit_spouse to false for a dependent adult. Leave Form "
+        "WMRE amounts out of mt_other_subtractions."
     )
     reference = (
         "https://archive.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html",
@@ -38,7 +44,19 @@ class mt_military_retirement_exemption(Variable):
         all_pay = person("military_retirement_pay", period)
         all_survivor = person("military_retirement_pay_survivors", period)
         taxable_pay = max_(0, pay + min_(0, all_survivor))
+        resident_pay = person("mt_military_retirement_pay_while_resident", period)
+        taxable_pay = where(
+            resident_pay >= 0, min_(taxable_pay, resident_pay), taxable_pay
+        )
         taxable_survivor = max_(0, survivor + min_(0, all_pay))
+        resident_survivor = person(
+            "mt_military_survivor_benefits_while_resident", period
+        )
+        taxable_survivor = where(
+            resident_survivor >= 0,
+            min_(taxable_survivor, resident_survivor),
+            taxable_survivor,
+        )
         eligible_pay = taxable_pay * person(
             "mt_military_retirement_exemption_eligible", period
         )

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wy.dfs.power.eligibility.wy_power_unit_member import (
+    _dependent_child,
+)
 
 
 class wy_power_parent_of_ssi_child(Variable):
@@ -16,10 +19,7 @@ class wy_power_parent_of_ssi_child(Variable):
 
     def formula(person, period, parameters):
         year = period.this_year
-        p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-        student = person("is_in_secondary_school", year)
-        age_limit = where(student, p.student, p.non_student)
-        ssi_child = (person("age", year) < age_limit) & ~person(
+        ssi_child = _dependent_child(person, period, parameters) & ~person(
             "wy_power_unit_member", period
         )
         filer = person("is_tax_unit_head_or_spouse", year)

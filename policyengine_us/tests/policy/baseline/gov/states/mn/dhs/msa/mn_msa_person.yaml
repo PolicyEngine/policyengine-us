@@ -697,3 +697,202 @@
     mn_msa_net_income_eligible: [true, true]
     mn_msa_person: [63, 63]
     mn_msa: 126
+
+# Combined Manual 0020.21 and 20 CFR 416.414. The Minnesota facility
+# entry alone leaves federal SSI at half the couple rate for each spouse.
+# MSA counts $30 for the resident and $994 - $20 for the spouse at home.
+- name: A Minnesota facility resident and a spouse living alone receive $2,196 a year
+  period: 2026-01
+  input:
+    people:
+      resident: &msa_resident {age: 73, is_in_medicaid_facility: {2026: true}}
+      spouse: &msa_spouse {age: 73}
+    marital_units: &msa_pair
+      couple: {members: [resident, spouse]}
+    tax_units: *msa_pair
+    spm_units: *msa_pair
+    households: &msa_home
+      home: {members: [resident, spouse], state_code: MN}
+  output:
+    ssi: [745.50, 745.50]
+    mn_msa_payment_category: [MEDICAID_FACILITY, INDIVIDUAL_LIVING_ALONE]
+    mn_msa_net_income_eligible: [true, true]
+    mn_msa_person: [102, 81]
+    mn_msa: 183
+
+- name: A resident's $57 payee fee raises the couple's annual aid to $2,880
+  period: 2026-01
+  input:
+    people:
+      resident:
+        <<: *msa_resident
+        mn_msa_uses_representative_payee: true
+      spouse: *msa_spouse
+    marital_units: *msa_pair
+    tax_units: *msa_pair
+    spm_units: *msa_pair
+    households: *msa_home
+  output:
+    mn_msa_net_income_eligible: [true, true]
+    mn_msa_person: [159, 81]
+    mn_msa: 240
+
+- name: A spouse sharing meals with an adult child leaves only the resident's $1,224 a year
+  period: 2026-01
+  input:
+    people:
+      resident: *msa_resident
+      spouse: *msa_spouse
+      child: &msa_adult_child {age: 40}
+    marital_units: &msa_family
+      couple: {members: [resident, spouse]}
+      child: {members: [child]}
+    tax_units: *msa_family
+    spm_units: &msa_meals
+      family: {members: [resident, spouse, child]}
+    households: &msa_shared_home
+      home: {members: [resident, spouse, child], state_code: MN}
+  output:
+    # $755.33 < $974. The child passes the income test but is not aged or disabled.
+    mn_msa_net_income_eligible: [true, false, true]
+    mn_msa_person: [102, 0, 0]
+    mn_msa: 102
+
+- name: A payee at the shared home leaves the resident's aid unchanged
+  period: 2026-01
+  input:
+    people:
+      resident: *msa_resident
+      spouse: {age: 73, mn_msa_uses_representative_payee: true}
+      child: *msa_adult_child
+    marital_units: *msa_family
+    tax_units: *msa_family
+    spm_units: *msa_meals
+    households: *msa_shared_home
+  output:
+    # $755.33 + $57 < $974.
+    mn_msa_net_income_eligible: [true, false, true]
+    mn_msa_person: [102, 0, 0]
+    mn_msa: 102
+
+- name: Unrelated residents cross the facility SSI and strict MSA limits independently
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    # Annual retirement / 12 less $20 gives $29.99, $30, $30.01,
+    # $131.99, $132 and $132.01. Federal SSI stays positive throughout.
+    people:
+      below_rate: {<<: *msa_resident, social_security_retirement: 599.88}
+      at_rate: {<<: *msa_resident, social_security_retirement: 600}
+      above_rate: {<<: *msa_resident, social_security_retirement: 600.12}
+      below_need: {<<: *msa_resident, social_security_retirement: 1_823.88}
+      at_need: {<<: *msa_resident, social_security_retirement: 1_824}
+      above_need: {<<: *msa_resident, social_security_retirement: 1_824.12}
+      federal:
+        age: 73
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    marital_units: &msa_singles
+      below_rate: {members: [below_rate]}
+      at_rate: {members: [at_rate]}
+      above_rate: {members: [above_rate]}
+      below_need: {members: [below_need]}
+      at_need: {members: [at_need]}
+      above_need: {members: [above_need]}
+      federal: {members: [federal]}
+    tax_units: *msa_singles
+    spm_units: *msa_singles
+    households:
+      below_rate: {members: [below_rate], state_code: MN}
+      at_rate: {members: [at_rate], state_code: MN}
+      above_rate: {members: [above_rate], state_code: MN}
+      below_need: {members: [below_need], state_code: MN}
+      at_need: {members: [at_need], state_code: MN}
+      above_need: {members: [above_need], state_code: MN}
+      federal: {members: [federal], state_code: MN}
+  output:
+    ssi: [964.01, 964, 963.99, 862.01, 862, 861.99, 30]
+    mn_msa_net_income_eligible: [true, true, true, true, false, false, true]
+    # $132 less the greater of $30 and individual countable income.
+    mn_msa_person: [102, 102, 101.99, 0.01, 0, 0, 102]
+
+- name: Supplied zero SSI leaves a Minnesota facility resident on actual income
+  period: 2026-01
+  input:
+    people:
+      resident: {<<: *msa_resident, ssi: 0}
+    households:
+      home: {members: [resident], state_code: MN}
+  output:
+    mn_msa_net_income_eligible: true
+    mn_msa_person: 132
+
+- name: Case 18, A Minnesota applicant's partnership loss offsets deemed spouse earnings exactly once.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+        partnership_self_employment_net_earnings: -5_000
+        is_tax_unit_head: true
+        ssi_countable_resources: 500
+        ssi: 0
+      spouse:
+        age: 40
+        employment_income: 35_000
+        is_tax_unit_spouse: true
+        ssi_countable_resources: 500
+        ssi: 0
+    tax_units:
+      couple:
+        members: [applicant, spouse]
+        tax_unit_is_joint: true
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: MN
+  output:
+    # 35,000 - 5,000 = 30,000 annual earnings, or $2,500 per monthly budget.
+    mn_msa_gross_income: [2_500, 2_500]
+    # ($2,500 - $20 - $65) / 2 = $1,207.50, above the $1,055 standard.
+    # Deducting the loss twice would incorrectly leave $999.17 countable.
+    mn_msa_net_income_eligible: [false, false]
+    mn_msa_person: [0, 0]
+
+- name: Case 19, An ineligible spouse's farm loss reduces Minnesota applicant earnings before exclusions.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 70
+        employment_income: 12_000
+        is_tax_unit_head: true
+        ssi_countable_resources: 500
+        ssi: 0
+      spouse:
+        age: 40
+        farm_operations_income: -5_000
+        is_tax_unit_spouse: true
+        ssi_countable_resources: 500
+        ssi: 0
+    tax_units:
+      couple:
+        members: [applicant, spouse]
+        tax_unit_is_joint: true
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+    households:
+      household:
+        members: [applicant, spouse]
+        state_code: MN
+  output:
+    mn_msa_gross_income: [583.3333, 0]
+    mn_msa_net_income_eligible: [true, true]
+    # $1,055 - ((7,000 / 12 - $20 - $65) / 2) = $805.83 for the applicant.
+    mn_msa_person: [805.8333, 0]

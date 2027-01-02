@@ -10,9 +10,9 @@ description: The utility allowance under the Supplemental Nutrition Assistance P
 # With one twelfth of these households recertified in each month from November
 # 2025 to October 2026, April 2026 is the first start with which five of them come
 # closer to the lawful amount for 2026 for each one that ends further from it:
-# those of November to August come closer, most of September and October end
-# further away. Before April, the deemed allowance stays for all, as it does for
-# all of 2025. Other states get the same start.
+# nearly all of those of November to August come closer, most of September and
+# October end further away. Before April, the deemed allowance stays for all, as
+# it does for all of 2025. Other states get the same start.
 values:
   0000-01-01: false
   2026-04-01: true

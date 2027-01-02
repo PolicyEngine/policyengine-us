@@ -1,0 +1,43 @@
+description: Virginia sets these locality-specific Level 1 child care center part-day maximum reimbursement rates.
+
+metadata:
+  propagate_metadata_to_children: true
+  period: day
+  unit: currency-USD
+  label: Virginia CCSP locality-specific center part-day rates
+  reference:
+    - title: VDOE Child Care Subsidy Program Guidance Manual, Appendix F, pages 144, 147, 149, and 151
+      href: https://ris.dls.virginia.gov/uploads/22VAC40/dibr/VDOE%20Child%20Care%20Program%20Guidance%20Manual%205.3.2023-20240822104447.pdf#page=144
+
+ALBEMARLE_COUNTY_VA:
+  SCHOOL_AGE: {2023-07-01: 27}
+ALEXANDRIA_CITY_VA:
+  SCHOOL_AGE: {2023-07-01: 39}
+ARLINGTON_COUNTY_VA:
+  TWO_YEAR_OLD: {2023-07-01: 49}
+  PRESCHOOL: {2023-07-01: 49}
+  SCHOOL_AGE: {2023-07-01: 41}
+CHARLOTTESVILLE_CITY_VA:
+  SCHOOL_AGE: {2023-07-01: 27}
+CHESTERFIELD_COUNTY_VA:
+  SCHOOL_AGE: {2023-07-01: 25}
+COLONIAL_HEIGHTS_CITY_VA:
+  SCHOOL_AGE: {2023-07-01: 25}
+GOOCHLAND_COUNTY_VA:
+  SCHOOL_AGE: {2023-07-01: 22}
+HANOVER_COUNTY_VA:
+  SCHOOL_AGE: {2023-07-01: 22}
+HENRICO_COUNTY_VA:
+  SCHOOL_AGE: {2023-07-01: 22}
+LOUDOUN_COUNTY_VA:
+  PRESCHOOL: {2023-07-01: 39}
+  SCHOOL_AGE: {2023-07-01: 34}
+MANASSAS_PARK_CITY_VA:
+  PRESCHOOL: {2023-07-01: 39}
+  SCHOOL_AGE: {2023-07-01: 34}
+MONTGOMERY_COUNTY_VA:
+  SCHOOL_AGE: {2023-07-01: 20}
+PRINCE_WILLIAM_COUNTY_VA:
+  SCHOOL_AGE: {2023-07-01: 30}
+RAPPAHANNOCK_COUNTY_VA:
+  SCHOOL_AGE: {2023-07-01: 22}

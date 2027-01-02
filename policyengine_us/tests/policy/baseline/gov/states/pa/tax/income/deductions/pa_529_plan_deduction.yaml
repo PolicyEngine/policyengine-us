@@ -732,9 +732,10 @@
     pa_tax_deductions: 15_000
     pa_income_tax: 1_228.00
 
-# Unattributed tax-unit US government interest disables separate line 9
-# attribution so pooled deductions remain untouched.
-- name: Unattributed tax-unit US government interest keeps pooled line 10 limit
+# All $4,000 of interest belongs to the head. Even without a separate
+# split, Schedule O allows $10,000 + min($5,000, $2,000) = $12,000.
+# PA tax is ($52,000 - $12,000) * 0.0307 = $1,228.
+- name: Return Treasury interest leaves the spouse limited to wages on line 10
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -760,8 +761,8 @@
         state_code: PA
   output:
     pa_separate_incomes_available: false
-    pa_tax_deductions: 15_000
-    pa_income_tax: 1_135.90
+    pa_tax_deductions: 12_000
+    pa_income_tax: 1_228.00
 
 # Direct pa_tax_deductions override keeps Schedule SP eligible share on
 # pre-deduction incomes (head $3,000 claimable, spouse $3,000 eligible -> 50%).

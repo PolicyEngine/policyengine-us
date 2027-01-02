@@ -5,6 +5,11 @@ class ks_tanf_is_assistance_unit_member(Variable):
     value_type = bool
     entity = Person
     label = "Kansas TANF assistance unit member"
+    documentation = (
+        "For the whole year: SSI in any month excludes a person. The Kansas "
+        "TANF tests, standard and grant read ks_tanf_is_monthly_assistance_unit_member "
+        "instead, so set that one to change them."
+    )
     definition_period = YEAR
     default_value = True
     defined_for = StateCode.KS

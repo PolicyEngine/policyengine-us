@@ -6,9 +6,11 @@ class pa_able_deduction_person(Variable):
     entity = Person
     label = "Pennsylvania ABLE deduction before the income limit"
     documentation = (
-        "The input does not identify the state program or beneficiaries. "
-        "We assume contributions went to Pennsylvania ABLE accounts and "
-        "satisfy the account limits. The contributor limit covers all accounts."
+        "Contributions belong to the payer, so a dependent's contributions "
+        "give nobody a deduction on this return. We assume all contributions "
+        "went to Pennsylvania ABLE unless pa_able_contributions_to_other_programs "
+        "says otherwise. We assume account limits are met and apply the "
+        "contributor limit across all accounts."
     )
     unit = USD
     definition_period = YEAR
@@ -23,5 +25,7 @@ class pa_able_deduction_person(Variable):
     def formula_2017(person, period, parameters):
         p = parameters(period).gov.states.pa.tax.income.deductions
         contributions = person("able_contributions_person", period)
+        other = person("pa_able_contributions_to_other_programs", period)
+        contributions = max_(0, contributions - max_(0, other))
         filer = person("is_tax_unit_head_or_spouse", period)
         return where(filer, min_(contributions, p.able_cap), 0)

@@ -35,11 +35,10 @@ class is_medicaid_dependent_child(Variable):
         # so callers who set only the generic is_full_time_student (or
         # is_in_k12_school) still reach the option. Enrollment under the
         # age limit stands in for the expectation of finishing before 19.
-        # NOTE: At 18, is_full_time_student is false unless the caller
-        # sets it or is_in_k12_school, so is_in_secondary_school alone
-        # does not reach the option. A formula cannot tell an unset
-        # is_full_time_student from an explicit false, and an 18-year-old
-        # who attends part time must not qualify.
+        # is_full_time_student defaults to true for a student in secondary
+        # school, so is_in_secondary_school alone reaches the option, and
+        # an explicit is_full_time_student of false (part-time attendance)
+        # does not.
         age = person("age", period)
         dc = p.dependent_child
         in_secondary_school = person("is_in_secondary_school", period)

@@ -347,8 +347,8 @@
   output:
     is_basic_health_program_eligible: [false]
 
-# Regression: NY 250% FPL expansion kicks in at 2025 (launched April 2024).
-- name: New York expanded 250 percent FPL ceiling is effective from 2025 in annual simulation
+# New York retained the 250% ceiling throughout 2025.
+- name: New York expanded 250 percent FPL ceiling applies in 2025 in annual simulation
   period: 2025
   input:
     people:
@@ -367,9 +367,8 @@
   output:
     is_basic_health_program_eligible: [true]
 
-# At 230% FPL in 2024 (before expansion took effect for the full year),
-# NY should fall back to 200% FPL standard limit and BHP-ineligible.
-- name: New York at 230 percent FPL in 2024 is above the standard 200 percent BHP limit
+# The 250% ceiling applied for nine of twelve months. 230% is within it.
+- name: New York at 230 percent FPL in 2024 is within the expanded 250 percent BHP limit
   period: 2024
   input:
     people:
@@ -377,6 +376,26 @@
         age: 40
         immigration_status: CITIZEN
         medicaid_income_level: 2.3
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+    households:
+      household:
+        members: [person]
+        state_code: NY
+  output:
+    is_basic_health_program_eligible: [true]
+
+# 251% exceeds even the expanded 250% ceiling.
+- name: New York at 251 percent FPL in 2024 is above the expanded 250 percent BHP limit
+  period: 2024
+  input:
+    people:
+      person:
+        age: 40
+        immigration_status: CITIZEN
+        medicaid_income_level: 2.51
         is_medicaid_eligible: false
         is_chip_eligible: false
         is_aca_eshi_eligible: false

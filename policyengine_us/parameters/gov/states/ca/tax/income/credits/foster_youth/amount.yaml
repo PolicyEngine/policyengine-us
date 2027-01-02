@@ -14,6 +14,7 @@ brackets:
         2023-01-01: 1_117
         2024-01-01: 1_154
         2025-01-01: 1_189
+        2026-01-01: 1_229
       metadata:
         uprating: gov.states.ca.cpi
   - threshold:
@@ -41,3 +42,5 @@ metadata:
       href: https://www.ftb.ca.gov/forms/2024/2024-3514.pdf#page=4
     - title: 2025 California Earned Income Tax Credit Booklet
       href: https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.html
+    - title: 2026 California Earned Income Tax Credit Booklet, Step 10
+      href: https://www.ftb.ca.gov/forms/2026/2026-3514-booklet.html

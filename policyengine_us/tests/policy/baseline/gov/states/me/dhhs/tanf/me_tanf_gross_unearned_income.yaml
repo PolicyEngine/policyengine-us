@@ -64,3 +64,58 @@
   output:
     # 2,400 / 12 = 200
     me_tanf_gross_unearned_income: 200
+
+- name: Workers' compensation counts as unearned income.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        workers_compensation: 3_600
+        is_tax_unit_head_or_spouse: true
+        immigration_status: CITIZEN
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        me_tanf_standard_of_need: 769
+        me_tanf_maximum_benefit: 669
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ME
+  output:
+    # Chapter III B(1)(b): $3,600 / 12 = $300 per month.
+    me_tanf_gross_unearned_income: [300, 0]
+    me_tanf_countable_unearned_income: 300
+    me_tanf_countable_income: 300
+    # Two-person grant: min($669, $769 - $300) = $469.
+    me_tanf: 469
+
+- name: A retroactive workers' compensation lump sum is excluded from monthly income.
+  period: 2026-01
+  input:
+    state_code: ME
+    workers_compensation: 3_600
+    me_tanf_workers_compensation_lump_sum: {2026-01: 3_600}
+  output:
+    # ($3,600 annual gross - $3,600 retroactive) / 12 = $0 each month.
+    me_tanf_countable_unearned_income: {2026-01: 0, 2026-02: 0}
+
+- name: Qualifying workers' compensation withholding reduces only those benefits.
+  period: 2026-01
+  input:
+    state_code: ME
+    workers_compensation: 3_600
+    me_tanf_workers_compensation_withholding: {2026-01: 125, 2026-02: 400}
+    social_security: 3_600
+  output:
+    # January: $300 Social Security + ($300 compensation - $125) = $475.
+    # February: $400 withheld leaves $0 compensation and $300 Social Security.
+    me_tanf_gross_unearned_income: {2026-01: 475, 2026-02: 300, 2026-03: 600}

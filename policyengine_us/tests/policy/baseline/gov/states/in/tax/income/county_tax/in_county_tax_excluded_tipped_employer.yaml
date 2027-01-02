@@ -1,0 +1,32 @@
+- name: Tips from an excluded employer don't reduce the exclusion for Kentucky wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 38
+        treasury_tipped_occupation_code: 102
+        tipped_employer_is_sstb: true
+        employment_income: 40_000
+        sstb_self_employment_income: 10_000
+        tip_income: 1_900
+        self_employment_tip_income: 0
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+        in_adjacent_state_locally_taxed_income: 40_000
+        in_adjacent_state_locally_taxed_qualified_tips: 1_900
+    households:
+      household:
+        members: [head]
+        state_code_str: IN
+        state_code: IN
+        county_str: PERRY_COUNTY_IN
+  output:
+    # 26 U.S.C. 224(d)(2)(B) leaves out all 1,900, so no deduction is prorated.
+    in_tip_income_deduction: 0
+    in_county_tax_adjacent_state_income_exclusion: 40_000
+    # 50,000 - 706.48 of self-employment tax deduction - 1,000 - 40,000
+    # = 8,293.52. At 1.4%, the tax is 116.11.
+    in_county_tax: 116.11

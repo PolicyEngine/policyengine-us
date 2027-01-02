@@ -1,0 +1,84 @@
+# N.D.A.C. 75-02-01.2-21 to -23. Two people with $12,000 saved and a $4,000 lot have
+# $16,000, above the limits of $6,000 (January to March 2026) and $15,000 (from April).
+# Without the lot they get $739 a month from April: 9 x 739 = 6,651.
+- name: Another home's land entry for this year doesn't sell the family's lot
+  period: 2026
+  input:
+    people:
+      a_parent: {age: 35, bank_account_assets: 12_000}
+      a_child: {age: 7}
+      b_parent: {age: 35, bank_account_assets: 12_000}
+      b_child: {age: 7}
+      c_parent: {age: 35, bank_account_assets: 12_000}
+      c_child: {age: 7}
+      d_parent: {age: 35}
+      d_child: {age: 7}
+    marital_units:
+      a_parent: {members: [a_parent]}
+      a_child: {members: [a_child]}
+      b_parent: {members: [b_parent]}
+      b_child: {members: [b_child]}
+      c_parent: {members: [c_parent]}
+      c_child: {members: [c_child]}
+      d_parent: {members: [d_parent]}
+      d_child: {members: [d_child]}
+    tax_units:
+      a: {members: [a_parent, a_child]}
+      b: {members: [b_parent, b_child]}
+      c: {members: [c_parent, c_child]}
+      d: {members: [d_parent, d_child]}
+    spm_units:
+      a:
+        members: [a_parent, a_child]
+        nd_tanf_reported_real_estate_equity: {2025: 4_000}
+      b:
+        members: [b_parent, b_child]
+        nd_tanf_reported_real_estate_equity: {2025: 4_000}
+      c:
+        members: [c_parent, c_child]
+        nd_tanf_reported_real_estate_equity: {2024: 4_000}
+      d: {members: [d_parent, d_child]}
+    households:
+      a:
+        members: [a_parent, a_child]
+        state_code: ND
+        household_other_real_estate_equity: {2025: 4_000}
+      b:
+        members: [b_parent, b_child]
+        state_code: ND
+        household_other_real_estate_equity: {2025: 4_000, 2026: 0}
+      c:
+        members: [c_parent, c_child]
+        state_code: ND
+        household_other_real_estate_equity: {2024: 4_000, 2025: 0}
+      d:
+        members: [d_parent, d_child]
+        state_code: ND
+        household_other_real_estate_equity: {2026: 4_000}
+  output:
+    # a still owns the lot. b sold it this year and c last year.
+    # d has $4,000 in all, within both limits: 12 x 739 = 8,868.
+    nd_tanf: [0, 6_651, 6_651, 8_868]
+
+- name: The same family alone gets the same amount
+  period: 2026
+  input:
+    people:
+      a_parent: {age: 35, bank_account_assets: 12_000}
+      a_child: {age: 7}
+    marital_units:
+      a_parent: {members: [a_parent]}
+      a_child: {members: [a_child]}
+    tax_units:
+      a: {members: [a_parent, a_child]}
+    spm_units:
+      a:
+        members: [a_parent, a_child]
+        nd_tanf_reported_real_estate_equity: {2025: 4_000}
+    households:
+      a:
+        members: [a_parent, a_child]
+        state_code: ND
+        household_other_real_estate_equity: {2025: 4_000}
+  output:
+    nd_tanf: [0]

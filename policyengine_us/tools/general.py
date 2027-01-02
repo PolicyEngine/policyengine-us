@@ -11,10 +11,15 @@ from policyengine_us.tools.period_branch import (
 import enum
 import sys
 import weakref
+from fractions import Fraction
 import pandas as pd
 from policyengine_us.typing import Formula
 
 USD = "currency-USD"
+
+
+def _program_definition(entity, name):
+    return entity.entity.get_variable(name)
 
 
 def any_month(entity, period, programs):
@@ -25,7 +30,7 @@ def any_month(entity, period, programs):
     add up to more than zero over the period. A group counts its members. A flag
     with a formula is calculated for every month.
     """
-    listed = [entity.entity.get_variable(name) for name in programs]
+    listed = [_program_definition(entity, name) for name in programs]
     flags = [
         v.name for v in listed if v.definition_period == MONTH and v.value_type is bool
     ]
@@ -34,6 +39,109 @@ def any_month(entity, period, programs):
     for month in period.get_subperiods(MONTH):
         applies |= add(entity, month, flags) > 0
     return applies
+
+
+def round_to_cents(amount):
+    """Round a dollar amount to whole cents, as a float64 array.
+
+    Most amounts are stored as float32, which holds most cents only
+    approximately. A sum of several of them can land a fraction of a cent
+    above or below the whole-cent total they represent: three balances
+    entered as 178.57, 1,547.79 and 273.64 add to 2,000.0001 in float32.
+    Rounding the sum before an exact-limit comparison compares the total the
+    inputs represent, so a split of a total among accounts or people passes
+    or fails the limit as the total does.
+    """
+    return np.round(np.asarray(amount, dtype=np.float64), 2)
+
+
+def has_whole_cents(amount):
+    """Check whether each stored value represents a whole number of cents."""
+    amount = np.asarray(amount)
+    return amount == round_to_cents(amount).astype(amount.dtype)
+
+
+def meets_limit_with_share(own, excess, divisor, limit):
+    """Compare own resources plus an exact share of parental excess with a limit.
+
+    Own resources, excess and any finite limit use whole cents. The share can
+    include fractions of a cent. With float64, 2,048.30 minus 2,000 gives
+    48.30000000000018. Adding one third of that to 1,983.90 gives
+    2,000.0000000000002. Compare divisor × own + excess with divisor × limit
+    in integer cents.
+
+    Positive infinity accepts every share. Negative infinity and NaN reject
+    every share.
+    """
+    own_cents = np.rint(np.asarray(own, dtype=np.float64) * 100).astype(np.int64)
+    excess_cents = np.rint(np.asarray(excess, dtype=np.float64) * 100).astype(np.int64)
+    limit = np.asarray(limit, dtype=np.float64)
+    finite = np.isfinite(limit)
+    finite_limits = np.where(finite, limit, 0)
+    limit_cents = np.rint(finite_limits * 100).astype(np.int64)
+    divisor = np.asarray(divisor).astype(np.int64)
+    within_limit = excess_cents <= divisor * (limit_cents - own_cents)
+    return np.where(finite, within_limit, np.isposinf(limit))
+
+
+def decimal_resource_difference(amount, deducted):
+    """Subtract decimal amounts exactly for fractional-cent resource reforms."""
+    return np.array(
+        [
+            Fraction(str(left)) - Fraction(str(right))
+            for left, right in zip(amount, deducted)
+        ],
+        dtype=object,
+    )
+
+
+def meets_limit_after_deeming(own, deemed, limit):
+    """Compare an unrounded parental share with the remaining resource limit."""
+    with np.errstate(invalid="ignore"):
+        own, limit = np.broadcast_arrays(own, limit)
+        finite = np.isfinite(own) & np.isfinite(limit)
+        whole_cent_limit = has_whole_cents(limit)
+        difference = limit - own
+        remaining = np.where(whole_cent_limit, round_to_cents(difference), difference)
+        fractional = finite & ~whole_cent_limit
+        if np.any(fractional):
+            remaining[fractional] = decimal_resource_difference(
+                limit[fractional], own[fractional]
+            )
+        return np.where(finite, deemed <= remaining, own + deemed <= limit)
+
+
+def float32_at_most(amount):
+    """The largest float32 at or below each amount.
+
+    Float variables are stored as float32, and the nearest float32 can lie
+    above the amount: a share of 100.01 is stored as 100.010002, so own
+    resources of 1,899.99 plus that share exceed a 2,000 limit that the
+    exact total meets. Storing the float32 at or below the amount never
+    fails a total that meets the limit. A total over a whole-cent limit
+    exceeds it by at least a cent divided by the share's divisor, which is
+    more than float32's step for any share below 2**11 dollars and divisor
+    below 80, so there the comparison stays exact both ways.
+    """
+    amount = np.asarray(amount, dtype=np.float64)
+    nearest = amount.astype(np.float32)
+    below = np.nextafter(nearest, np.float32(-np.inf))
+    return np.where(nearest.astype(np.float64) > amount, below, nearest)
+
+
+def reported_by_month(entity, period, flags):
+    """For each month of the period, whether any of these monthly yes/no
+    inputs is true.
+
+    A flag that a reform gives a formula, ``adds``, ``subtracts`` or a
+    ``defined_for`` is left out: Core reads it for the year in December alone.
+    """
+    inputs = [
+        name
+        for name in flags
+        if reads_each_month(_program_definition(entity, name), period)
+    ]
+    return [add(entity, month, inputs) > 0 for month in period.get_subperiods(MONTH)]
 
 
 def has_input_for_period(simulation, variable, period):
@@ -58,6 +166,18 @@ def has_input_for_period(simulation, variable, period):
         if (branch_name, period) in stored_keys:
             return (variable, branch_name, period) in input_keys
     return False
+
+
+def any_entered(simulation, variables):
+    """Whether any of the variables holds an input, for whatever period.
+
+    Calculated values don't count. Unlike has_input_for_period, this also takes
+    a variable that a reform stores for all time.
+    """
+    return any(
+        simulation.get_holder(name).get_input_periods(simulation.branch_name)
+        for name in variables
+    )
 
 
 def has_input_or_carry_over(simulation, variable, period):
@@ -318,11 +438,21 @@ def earliest_input_year(simulation):
     ``social_security_disability_cola_override``,
     ``social_security_survivors_cola_override`` and
     ``social_security_dependents_cola_override`` are excluded by exact name
-    for the same reason. Legacy ``social_security_*_cola_withheld`` inputs
+    for the same reason. The Kansas answer
+    ``ks_fstc_disability_lasted_all_year`` is excluded too, because it says
+    nothing about a year's income. Legacy ``social_security_*_cola_withheld`` inputs
     still count, preserving their existing income-history behavior. Formulas
     that read this cache their result, so inputs set after they have run do
     not change it.
     """
+    return min(
+        (period.start.year for _, _, period in _visible_inputs(simulation)),
+        default=None,
+    )
+
+
+def _visible_inputs(simulation):
+    """Stored input keys that count toward the start of the input history."""
     visible_branches = set(simulation._get_visible_branch_names())
     variables = simulation.tax_benefit_system.variables
     periods_by_variable = {}
@@ -337,24 +467,137 @@ def earliest_input_year(simulation):
                 "social_security_disability_cola_override",
                 "social_security_survivors_cola_override",
                 "social_security_dependents_cola_override",
+                "ks_fstc_disability_lasted_all_year",
             )
             and variable in variables
             and not variables[variable].is_neutralized
         ):
             periods_by_variable.setdefault(variable, set()).add((branch_name, period))
-    years = [
-        period.start.year
-        for variable, input_keys in periods_by_variable.items()
-        for branch_name, period in input_keys
-        & set(simulation.get_holder(variable).get_known_branch_periods())
+    for variable, input_keys in periods_by_variable.items():
+        stored = simulation.get_holder(variable).get_known_branch_periods()
+        for branch_name, period in input_keys.intersection(stored):
+            yield variable, branch_name, period
+
+
+def earliest_input_year_by_household(simulation):
+    """For each person, the earliest year their household holds an input for.
+
+    earliest_input_year asks this of everybody at once, so an unrelated
+    household's input moves its answer. The same inputs count here. Infinity
+    stands for a household without any.
+
+    The stored arrays can't tell whose input a value is: once one person
+    supplies a variable, Core fills the year with defaults for everybody else.
+    The situation's own records can. A group's input counts for the household
+    of each member. An array set after the simulation was built holds a value
+    for everybody, zeros included, so it counts for every household. Without
+    records, as in a dataset, or with a single household, this is
+    earliest_input_year.
+    """
+    from policyengine_us.tools.marital_units import _dated_values
+    from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
+        PRE_RESPONSE_INPUTS,
+    )
+    from policyengine_us.variables.input.employer_payroll import (
+        _PAYROLL_OVERRIDE_NAMES,
+    )
+
+    situation = (
+        getattr(simulation, "situation_input", None)
+        or getattr(simulation, "_ltss_builder_input", None)
+        or {}
+    )
+    people = len(situation.get("people") or {})
+    households = simulation.populations["household"]
+    # Axes repeat the people and groups of the records in the same order.
+    cells = simulation.persons.count // people if people else 1
+    if not people or households.count == cells:
+        first = earliest_input_year(simulation)
+        return np.full(simulation.persons.count, np.inf if first is None else first)
+
+    # The model stores inputs of these variables under another name. It renames
+    # them before it builds the arrays, so they don't look like one set later.
+    renamed = {
+        **PRE_RESPONSE_INPUTS,
+        **_PAYROLL_OVERRIDE_NAMES,
+        "state_code_str": "state_code",
+    }
+    stored = set()
+    set_later = []
+    for name, branch, period in _visible_inputs(simulation):
+        if period.start is None:
+            continue
+        stored.add((name, period.start.year))
+        later = getattr(simulation.get_holder(name), "_ltss_set_inputs", ())
+        if (branch, period) in later:
+            set_later.append(period.start.year)
+
+    default = (
+        getattr(simulation, "_ltss_builder_default_period", None)
+        or simulation.default_input_period
+    )
+    inputs = [
+        (row, name, values)
+        for population in simulation.populations.values()
+        for row, record in enumerate(
+            (situation.get(population.entity.plural) or {}).values()
+        )
+        for name, values in record.items()
     ]
-    return min(years, default=None)
+    inputs += [
+        (axis.get("index") or 0, axis["name"], {axis.get("period") or default: True})
+        for group in situation.get("axes") or ()
+        for axis in group
+    ]
+    household_of = households.members_entity_id[:people]
+    first = np.full(households.count // cells, np.inf)
+    for row, name, values in inputs:
+        for start, _ in _dated_values({name: values}, name, default):
+            # Without a default period, an undated entry applies in every
+            # year stored under the original or renamed input.
+            years = (
+                [start.year]
+                if start is not None
+                else sorted(
+                    {
+                        year
+                        for stored_name, year in stored
+                        if stored_name in (name, renamed.get(name, name))
+                    }
+                )
+            )
+            for input_year in years:
+                own = {(name, input_year), (renamed.get(name, name), input_year)}
+                for stored_name, year in own & stored:
+                    population = simulation.get_holder(stored_name).population
+                    members = (
+                        row
+                        if population.entity.is_person
+                        else population.members_entity_id[:people] == row
+                    )
+                    home = household_of[members]
+                    first[home] = np.minimum(first[home], year)
+
+    first = np.minimum(first, min(set_later, default=np.inf))
+    return np.tile(first, cells)[households.members_entity_id]
+
+
+def on_federal_return(person, period):
+    """Count related nondependents even when spouse roles are incomplete."""
+    return ~person("is_tax_unit_dependent", period) & (
+        person("is_related_to_head_or_spouse", period)
+        | person("is_tax_unit_head_or_spouse", period)
+    )
+
+
+def unrelated_nonfiler(person, period):
+    """An unrelated member who is neither a filer nor a dependent."""
+    return ~on_federal_return(person, period) & ~person("is_tax_unit_dependent", period)
 
 
 def tax_unit_non_dep_sum(var, tax_unit, period):
     return tax_unit.sum(
-        tax_unit.members(var, period)
-        * not_(tax_unit.members("is_tax_unit_dependent", period))
+        tax_unit.members(var, period) * on_federal_return(tax_unit.members, period)
     )
 
 
@@ -467,7 +710,7 @@ def person_share_of_tax_unit_amount(
     # The person-level projector returns tax-unit values for each member.
     tax_unit = person.tax_unit
     own = person(person_variable, period)
-    filer = ~person("is_tax_unit_dependent", period)
+    filer = on_federal_return(person, period)
     filers_own = tax_unit.sum(own * filer)
     amount = tax_unit(tax_unit_variable, period)
     # The tax-unit amount is stored in float32, so compare in its precision.
@@ -506,7 +749,7 @@ def person_non_dep_add(person, period, variables, include_dependents=()):
         raise ValueError(
             f"person_non_dep_add needs a person, not a {person.entity.key}."
         )
-    filer = ~person("is_tax_unit_dependent", period)
+    filer = on_federal_return(person, period)
     total = np.zeros(person.count, dtype=np.float32)
     for variable in variables:
         amount = add(person, period, [variable])
@@ -526,7 +769,7 @@ def filer_share(person, period, amounts):
     amounts add up to zero or less, they share equally.
     """
     tax_unit = person.tax_unit
-    filer = ~person("is_tax_unit_dependent", period)
+    filer = on_federal_return(person, period)
     filer_amounts = filer * amounts
     total = tax_unit.sum(filer_amounts)
     filers = tax_unit.sum(filer)

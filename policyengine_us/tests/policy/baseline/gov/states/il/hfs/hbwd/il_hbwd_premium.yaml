@@ -370,3 +370,169 @@
   output:
     # 3,924.96 - 600 - 300 - 12 x 1.08 = 3,012, the $6 band start.
     il_hbwd_premium: {"2025-06": [6, 0]}
+
+- name: Monthly earnings override a calculation one annual cent below the band
+  period: 2025
+  input:
+    age: 40
+    is_disabled: true
+    immigration_status: CITIZEN
+    ssi: 0
+    employment_income: 3924.95
+    il_aabd_expense_exemption_person: 12.96
+    state_code: IL
+    county: COOK_COUNTY_IL
+    il_hbwd_countable_earned_income:
+      "2025-01": 251
+      "2025-02": 251
+      "2025-03": 251
+      "2025-04": 251
+      "2025-05": 251
+      "2025-06": 251
+      "2025-07": 251
+      "2025-08": 251
+      "2025-09": 251
+      "2025-10": 251
+      "2025-11": 251
+      "2025-12": 251
+  output:
+    # Entered $251 instead of ($3,924.95 - $900 - $12.96) / 12.
+    il_hbwd_premium: 72
+
+- name: A month of reported earnings affects only that person and month
+  period: 2025
+  input:
+    people:
+      p0: {age: 40, is_disabled: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 12.96, employment_income: 3924.95, il_hbwd_countable_earned_income: {"2025-06": 250.99}}
+      p1: {age: 40, is_disabled: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 12.96, employment_income: 3924.95, il_hbwd_countable_earned_income: {"2025-06": 251}}
+      p2: {age: 40, is_disabled: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 12.96, employment_income: 3924.95, il_hbwd_countable_earned_income: {"2025-06": 251.01}}
+      p3: {age: 40, is_disabled: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 12.96, employment_income: 3924.95}
+      p4: {age: 40, is_disabled: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 12.96, employment_income: 3924.96, il_hbwd_countable_earned_income: {"2025-06": 0}}
+      p5: {age: 40, is_disabled: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 12.96, employment_income: 3924.96, il_hbwd_countable_earned_income: {"2025-06": 251}}
+      p6: {age: 40, is_disabled: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 12.96, employment_income: 3924.96}
+    tax_units:
+      u0: {members: [p0]}
+      u1: {members: [p1]}
+      u2: {members: [p2]}
+      u3: {members: [p3]}
+      u4: {members: [p4]}
+      u5: {members: [p5]}
+      u6: {members: [p6]}
+    families:
+      u0: {members: [p0]}
+      u1: {members: [p1]}
+      u2: {members: [p2]}
+      u3: {members: [p3]}
+      u4: {members: [p4]}
+      u5: {members: [p5]}
+      u6: {members: [p6]}
+    spm_units:
+      u0: {members: [p0]}
+      u1: {members: [p1]}
+      u2: {members: [p2]}
+      u3: {members: [p3]}
+      u4: {members: [p4]}
+      u5: {members: [p5]}
+      u6: {members: [p6]}
+    households:
+      u0: {members: [p0], state_code: IL, county: COOK_COUNTY_IL}
+      u1: {members: [p1], state_code: IL, county: COOK_COUNTY_IL}
+      u2: {members: [p2], state_code: IL, county: COOK_COUNTY_IL}
+      u3: {members: [p3], state_code: IL, county: COOK_COUNTY_IL}
+      u4: {members: [p4], state_code: IL, county: COOK_COUNTY_IL}
+      u5: {members: [p5], state_code: IL, county: COOK_COUNTY_IL}
+      u6: {members: [p6], state_code: IL, county: COOK_COUNTY_IL}
+  output:
+    # Annual calculated earnings are $3,011.99 for p0–p3 and $3,012
+    # for p4–p6. A blank keeps the calculation and an explicit zero replaces it.
+    il_hbwd_premium:
+      "2025-06": [0, 6, 6, 0, 0, 6, 6]
+      "2025-07": [0, 0, 0, 0, 6, 6, 6]
+
+- name: Disability insurance and job expenses put a worker in the statutory $79 cell
+  period: 2025
+  input:
+    state_code: IL
+    age: 40
+    is_disabled: true
+    employment_income: 21000
+    il_aabd_expense_exemption_person: 2200.44
+    disability_benefits: 7200
+    il_hbwd_eligible:
+      "2025-01": true
+      "2025-02": true
+      "2025-03": true
+      "2025-04": true
+      "2025-05": true
+      "2025-06": true
+      "2025-07": true
+      "2025-08": true
+      "2025-09": true
+      "2025-10": true
+      "2025-11": true
+      "2025-12": true
+  output:
+    # $1,750 - $50 - $25 - $183.37 = $1,491.63 earned and $600 unearned.
+    il_hbwd_premium: 948
+
+- name: Both edges of the exceptional earned and unearned bands
+  period: 2025-06
+  input:
+    people:
+      p0: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 1250.99, il_hbwd_countable_unearned_income: 600}
+      p1: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 1251, il_hbwd_countable_unearned_income: 600}
+      p2: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 1251.01, il_hbwd_countable_unearned_income: 600}
+      p3: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 1500.99, il_hbwd_countable_unearned_income: 600}
+      p4: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 1501, il_hbwd_countable_unearned_income: 600}
+      p5: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 1501.01, il_hbwd_countable_unearned_income: 600}
+      p6: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 1300, il_hbwd_countable_unearned_income: 500.99}
+      p7: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 1300, il_hbwd_countable_unearned_income: 501}
+      p8: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 1300, il_hbwd_countable_unearned_income: 501.01}
+      p9: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 1300, il_hbwd_countable_unearned_income: 750.99}
+      p10: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 1300, il_hbwd_countable_unearned_income: 751}
+      p11: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 1300, il_hbwd_countable_unearned_income: 751.01}
+    households:
+      home: {members: [p0, p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11], state_code: {"2025": IL}}
+  output:
+    # Outside the cell, $25 or $38 plus $38, then $31 plus $19 or $56.
+    il_hbwd_premium: [63, 79, 79, 79, 76, 76, 50, 79, 79, 79, 87, 87]
+
+- name: Annual countable earnings retain their cents before band selection
+  period: 2025
+  input:
+    state_code: IL
+    il_hbwd_eligible: {"2025-06": true}
+    il_hbwd_countable_earned_income: 3011.99
+  output:
+    # Rounding the monthly share to $251 would incorrectly charge $6.
+    il_hbwd_premium: {"2025-06": 0}
+
+- name: Illinois uses the two-dimensional table at all six nonadditive cells and both corners.
+  period: 2026-01
+  input:
+    people:
+      zero: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 0, il_hbwd_countable_unearned_income: 0}
+      a: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 251, il_hbwd_countable_unearned_income: 751}
+      b: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 600, il_hbwd_countable_unearned_income: 300}
+      c: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 501, il_hbwd_countable_unearned_income: 501}
+      d: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 751, il_hbwd_countable_unearned_income: 501}
+      e: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 1_001, il_hbwd_countable_unearned_income: 1_501}
+      f: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 1_501, il_hbwd_countable_unearned_income: 2_251}
+      highest: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 5_001, il_hbwd_countable_unearned_income: 5_001}
+    households:
+      home: {members: [zero, a, b, c, d, e, f, highest], state_code: IL}
+  output:
+    # 89 Ill. Adm. Code 120.510(n)(3). The regulated $79 is tested above.
+    il_hbwd_premium: [0, 63, 31, 50, 56, 137, 206, 500]
+
+- name: The premium table applies before the April 2022 income rule change.
+  period: 2022-03
+  input:
+    people:
+      p0: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 1_350, il_hbwd_countable_unearned_income: 600}
+      p1: {il_hbwd_eligible: true, il_hbwd_countable_earned_income: 1_600, il_hbwd_countable_unearned_income: 2_350}
+    households:
+      home: {members: [p0, p1], state_code: {"2022": IL}}
+  output:
+    # $1,251-1,500 with $501-750 is $79; $1,501-1,750 with $2,251-2,500 is $206.
+    il_hbwd_premium: [79, 206]

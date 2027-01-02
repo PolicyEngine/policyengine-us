@@ -1,0 +1,2265 @@
+# January and February use the income of November and December for people who
+# were paid in those months: SI 02005.001 E.2 and F.1, 20 CFR 416.420(a).
+# Self-employment income by year counts as a twelfth a month (416.1111(b)). Wages
+# and other income count by month (416.1111(a), 416.1123(a)), so a yearly change
+# in them does not settle November. Nor does a child's or a student's status that
+# changed. A rise in the claimant's own Social Security counts at once (SI
+# 02005.010 B.2).
+# Each case holds a neighbour whose award keeps to the current month's income.
+# Care entries apply from the month given until the next entry.
+# 2026: $994 individual, $1,491 couple. Hawaii: $829 individual, $1,995 couple.
+
+- name: A spouse's self-employment income falls in January and November's still sets the award
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: {2025: 69, 2026: 70}
+        social_security: {2025: 15_840, 2026: 15_840}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE, 2026-03: NONE}
+      spouse:
+        age: {2025: 51, 2026: 52}
+        self_employment_income: {2025: 49_164, 2026: 21_180}
+      steady_claimant:
+        age: {2025: 69, 2026: 70}
+        social_security: {2025: 15_840, 2026: 15_840}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE, 2026-03: NONE}
+      steady_spouse:
+        age: {2025: 51, 2026: 52}
+        self_employment_income: {2025: 21_180, 2026: 21_180}
+    marital_units:
+      first: {members: [claimant, spouse]}
+      second: {members: [steady_claimant, steady_spouse]}
+    tax_units:
+      first: {members: [claimant, spouse]}
+      second: {members: [steady_claimant, steady_spouse]}
+    households:
+      first: {members: [claimant, spouse], state_code: {2025: HI, 2026: HI}}
+      second: {members: [steady_claimant, steady_spouse], state_code: {2025: HI, 2026: HI}}
+  output:
+    # Own countable income is $15,840 / 12 - $20 = $1,300.
+    # SI 00820.210 deducts 7.65% of profit before monthly exclusions.
+    # November: $1,300 + ($4,097 × 0.9235 - $65) / 2 = $3,159.28975.
+    # $1,491 + $1,995 - $3,159.28975 = $326.71025. SI 02001.010 drops
+    # digits after mills, then rounds up to cents, giving $326.71.
+    # The claimant alone gets $994 + $829 - $1,300 = $523. With steady
+    # income, $1,300 + ($1,765 × 0.9235 - $65) / 2 = $2,082.48875,
+    # so the lower $523 award applies.
+    hi_oss:
+      2026-01: [326.71, 0, 523, 0]
+      2026-02: [326.71, 0, 523, 0]
+      2026-03: [0, 0, 0, 0]
+
+- name: Falling self-employment income of a spouse counts for a recipient but not for a new claim
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: {2025: 69, 2026: 70}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE, 2026-01: COMMUNITY_CARE}
+      spouse:
+        age: {2025: 51, 2026: 52}
+        self_employment_income: {2025: 81_180, 2026: 56_700}
+      new_claimant:
+        age: {2025: 69, 2026: 70}
+        hi_oss_care_facility_type: {2025-07: NONE, 2026-01: COMMUNITY_CARE}
+      new_spouse:
+        age: {2025: 51, 2026: 52}
+        self_employment_income: {2025: 81_180, 2026: 56_700}
+    marital_units:
+      first: {members: [claimant, spouse]}
+      second: {members: [new_claimant, new_spouse]}
+    tax_units:
+      first: {members: [claimant, spouse]}
+      second: {members: [new_claimant, new_spouse]}
+    households:
+      first: {members: [claimant, spouse], state_code: {2025: HI, 2026: HI}}
+      second: {members: [new_claimant, new_spouse], state_code: {2025: HI, 2026: HI}}
+  output:
+    # November: ($6,765 × 0.9235 - $85) / 2 = $3,081.23875.
+    # $3,486 - $3,081.23875 pays $404.77. The new claimant had no earlier
+    # award since $3,081.23875 exceeds the $1,450 federal rate.
+    # SI 02005.005 A.2 uses January's ($4,725 × 0.9235 - $85) / 2 =
+    # $2,139.26875, leaving $3,486 - $2,139.26875, more than $829.
+    # From March the budget month is January for both.
+    hi_oss:
+      2026-01: [404.77, 0, 829, 0]
+      2026-02: [404.77, 0, 829, 0]
+      2026-03: [829, 0, 829, 0]
+
+- name: A Social Security rise counts in January while higher self-employment income waits until March
+  period: 2026-01
+  input:
+    people:
+      worker:
+        age: {2025: 69, 2026: 70}
+        social_security: {2025: 15_600, 2026: 15_984}
+        self_employment_income: {2025: 6_000, 2026: 6_240}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+      retiree:
+        age: {2025: 69, 2026: 70}
+        social_security: {2025: 15_600, 2026: 15_984}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [worker]}
+      second: {members: [retiree]}
+    tax_units:
+      first: {members: [worker]}
+      second: {members: [retiree]}
+    households:
+      first: {members: [worker], state_code: {2025: HI, 2026: HI}}
+      second: {members: [retiree], state_code: {2025: HI, 2026: HI}}
+  output:
+    # SI 02005.010 C and D.2. Social Security: $1,300 + $32 rise - $20 = $1,312.
+    # November: ($500 × 0.9235 - $65) / 2 = $198.375, leaving
+    # $1,823 - $1,312 - $198.375, paid as $312.63. From March,
+    # $511 - ($520 × 0.9235 - $65) / 2 = $303.39.
+    # The retiree has $1,823 - $1,312 = $511 in every month.
+    hi_oss:
+      2026-01: [312.63, 511]
+      2026-02: [312.63, 511]
+      2026-03: [303.39, 511]
+
+- name: Yearly entries do not tell when a spouse's Social Security rose
+  period: 2026-01
+  input:
+    people:
+      rise_in_january:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_640, 2026: 14_640}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+      spouse:
+        age: {2025: 62, 2026: 63}
+        social_security: {2025: 25_200, 2026: 26_400}
+      rise_in_july:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_640, 2026: 14_640}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+      other_spouse:
+        age: {2025: 62, 2026: 63}
+        social_security: {2025: 25_200, 2026: 26_400}
+    marital_units:
+      first: {members: [rise_in_january, spouse]}
+      second: {members: [rise_in_july, other_spouse]}
+    tax_units:
+      first: {members: [rise_in_january, spouse]}
+      second: {members: [rise_in_july, other_spouse]}
+    households:
+      first: {members: [rise_in_january, spouse], state_code: {2025: HI, 2026: HI}}
+      second: {members: [rise_in_july, other_spouse], state_code: {2025: HI, 2026: HI}}
+  output:
+    # SI 02005.010 B.3.b and D.4: do not use the ineligible spouse's rise.
+    # $2,100 every month of 2025: $1,220 + $2,100 - $20 = $3,300 in November and
+    # $3,486 - $3,300 = $186 is due. $2,000 for six months and $2,200 for six is
+    # the same $25,200: $3,486 - ($1,220 + $2,200 - $20) = $86 is due.
+    # The entries are the same, so January's income stays for both.
+    hi_oss:
+      2026-01: [86, 0, 86, 0]
+      2026-02: [86, 0, 86, 0]
+      2026-03: [86, 0, 86, 0]
+
+- name: Self-employment income that falls in January leaves a facility resident the November award
+  period: 2026-01
+  input:
+    people:
+      resident:
+        age: {2025: 69, 2026: 70}
+        self_employment_income: {2025: 2_220, 2026: 1_860}
+        ssi_lives_in_medical_treatment_facility: {2025-07: true}
+        ssi_medicaid_pays_majority_of_care: {2025-07: true}
+      steady_resident:
+        age: {2025: 69, 2026: 70}
+        self_employment_income: {2025: 1_860, 2026: 1_860}
+        ssi_lives_in_medical_treatment_facility: {2025-07: true}
+        ssi_medicaid_pays_majority_of_care: {2025-07: true}
+    marital_units:
+      first: {members: [resident]}
+      second: {members: [steady_resident]}
+    tax_units:
+      first: {members: [resident]}
+      second: {members: [steady_resident]}
+    households:
+      first: {members: [resident], state_code: {2025: HI, 2026: HI}}
+      second: {members: [steady_resident], state_code: {2025: HI, 2026: HI}}
+  output:
+    # November: ($185 × 0.9235 - $85) / 2 = $42.92375.
+    # $45 - ($42.92375 - $30) pays $32.08. January's
+    # ($155 × 0.9235 - $85) / 2 = $29.07125 is below $30, leaving $45.
+    hi_oss:
+      2026-01: [32.08, 45]
+      2026-02: [32.08, 45]
+      2026-03: [45, 45]
+
+- name: An eligible couple keeps the November budget but a new couple starts in January
+  period: 2026-01
+  input:
+    people:
+      husband:
+        age: {2025: 71, 2026: 72}
+        self_employment_income: {2025: 42_540, 2026: 40_080}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+      wife:
+        age: {2025: 69, 2026: 70}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+      new_husband:
+        age: {2025: 71, 2026: 72}
+        self_employment_income: {2025: 42_540, 2026: 40_080}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+      new_wife:
+        age: {2025: 64, 2026: 65}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [husband, wife]}
+      second: {members: [new_husband, new_wife]}
+    tax_units:
+      first: {members: [husband, wife]}
+      second: {members: [new_husband, new_wife]}
+    households:
+      first: {members: [husband, wife], state_code: {2025: HI, 2026: HI}}
+      second: {members: [new_husband, new_wife], state_code: {2025: HI, 2026: HI}}
+  output:
+    # November: ($3,545 × 0.9235 - $85) / 2 = $1,594.40375.
+    # ($3,486 - $1,594.40375) / 2 pays $945.80 each. January's
+    # ($3,340 × 0.9235 - $85) / 2 = $1,499.745 still exceeds $1,491,
+    # so ($3,486 - $1,499.745) / 2 pays $993.13 each.
+    # 20 CFR 416.1163(f)(1) uses January's income once the second wife is 65.
+    hi_oss:
+      2026-01: [945.80, 945.80, 993.13, 993.13]
+      2026-02: [945.80, 945.80, 993.13, 993.13]
+      2026-03: [993.13, 993.13, 993.13, 993.13]
+
+- name: One spouse's first Social Security counts in January beside the other spouse's
+  period: 2026-01
+  input:
+    people:
+      first:
+        age: {2025: 70, 2026: 71}
+        social_security: {2025: 9_600, 2026: 9_600}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      first_check_after_business:
+        age: {2025: 68, 2026: 69}
+        self_employment_income: {2025: 22_380, 2026: 0}
+        social_security: {2025: 0, 2026: 10_800}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      second:
+        age: {2025: 70, 2026: 71}
+        social_security: {2025: 9_600, 2026: 9_840}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      higher_check:
+        age: {2025: 68, 2026: 69}
+        self_employment_income: {2025: 7_980, 2026: 0}
+        social_security: {2025: 10_800, 2026: 11_100}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      third:
+        age: {2025: 70, 2026: 71}
+        social_security: {2025: 9_600, 2026: 9_600}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      first_check_after_wages:
+        age: {2025: 68, 2026: 69}
+        employment_income: {2025: 22_380, 2026: 0}
+        social_security: {2025: 0, 2026: 10_800}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [first, first_check_after_business]}
+      second: {members: [second, higher_check]}
+      third: {members: [third, first_check_after_wages]}
+    tax_units:
+      first: {members: [first, first_check_after_business]}
+      second: {members: [second, higher_check]}
+      third: {members: [third, first_check_after_wages]}
+    households:
+      first: {members: [first, first_check_after_business], state_code: {2025: HI, 2026: HI}}
+      second: {members: [second, higher_check], state_code: {2025: HI, 2026: HI}}
+      third: {members: [third, first_check_after_wages], state_code: {2025: HI, 2026: HI}}
+  output:
+    # SI 02005.010 B.4 uses the couple's combined Social Security if one member
+    # had it in both months. In its example the other spouse's first check counts.
+    # First couple: $800 - $20 + ($1,865 × 0.9235 - $65) / 2 = $1,608.66375.
+    # The $900 rise leaves ($3,486 - $1,608.66375 - $900) / 2, or $488.67 each.
+    # From March ($3,486 - $1,680) / 2 = $903.
+    # Second: $1,700 - $20 + ($665 × 0.9235 - $65) / 2 = $1,954.56375.
+    # ($3,486 - $1,954.56375 - $45) / 2 pays $743.22 each,
+    # and from March ($3,486 - $1,725) / 2 = $880.50.
+    # Third: $453 is due if the wages ran to December and $903 if they stopped
+    # by October. The entries are the same, so January's income stays.
+    hi_oss:
+      2026-01: [488.67, 488.67, 743.22, 743.22, 903, 903]
+      2026-02: [488.67, 488.67, 743.22, 743.22, 903, 903]
+      2026-03: [903, 903, 880.50, 880.50, 903, 903]
+
+- name: Income that falls below the federal rate counts at once
+  period: 2026-01
+  input:
+    people:
+      above_federal_rate:
+        age: {2025: 69, 2026: 70}
+        self_employment_income: {2025: 29_340, 2026: 27_600}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+      newly_federal:
+        age: {2025: 69, 2026: 70}
+        self_employment_income: {2025: 29_340, 2026: 23_340}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [above_federal_rate]}
+      second: {members: [newly_federal]}
+    tax_units:
+      first: {members: [above_federal_rate]}
+      second: {members: [newly_federal]}
+    households:
+      first: {members: [above_federal_rate], state_code: {2025: HI, 2026: HI}}
+      second: {members: [newly_federal], state_code: {2025: HI, 2026: HI}}
+  output:
+    # November: ($2,445 × 0.9235 - $85) / 2 = $1,086.47875, above $967.
+    # January: ($2,300 × 0.9235 - $85) / 2 = $1,019.525 is still over $994.
+    # $1,823 - $1,086.47875 pays $736.53, then $1,823 - $1,019.525 pays
+    # $803.48 from March. The second claimant's ($1,945 × 0.9235 - $85) / 2
+    # = $855.60375 is below $994. SI 02005.005 A.3 starts a new cycle
+    # on January's income and the full $829 is due.
+    hi_oss:
+      2026-01: [736.53, 829]
+      2026-02: [736.53, 829]
+      2026-03: [803.48, 829]
+
+- name: Care since November settles the budget but care since December does not
+  period: 2026-01
+  input:
+    people:
+      since_november:
+        age: {2025: 69, 2026: 70}
+        self_employment_income: {2025: 31_740, 2026: 26_940}
+        hi_oss_care_facility_type: {2025-07: NONE, 2025-11: COMMUNITY_CARE, 2025-12: COMMUNITY_CARE}
+      since_december:
+        age: {2025: 69, 2026: 70}
+        self_employment_income: {2025: 31_740, 2026: 26_940}
+        hi_oss_care_facility_type: {2025-07: NONE, 2025-11: NONE, 2025-12: COMMUNITY_CARE}
+      business_closed:
+        age: {2025: 69, 2026: 70}
+        self_employment_income: {2025: 31_740, 2026: 0}
+        social_security: {2025: 0, 2026: 13_200}
+        hi_oss_care_facility_type: {2025-07: NONE, 2025-11: COMMUNITY_CARE, 2025-12: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [since_november]}
+      second: {members: [since_december]}
+      third: {members: [business_closed]}
+    tax_units:
+      first: {members: [since_november]}
+      second: {members: [since_december]}
+      third: {members: [business_closed]}
+    households:
+      first: {members: [since_november], state_code: {2025: HI, 2026: HI}}
+      second: {members: [since_december], state_code: {2025: HI, 2026: HI}}
+      third: {members: [business_closed], state_code: {2025: HI, 2026: HI}}
+  output:
+    # November: ($2,645 × 0.9235 - $85) / 2 = $1,178.82875,
+    # so $1,823 - $1,178.82875 pays $644.18. January's
+    # ($2,245 × 0.9235 - $85) / 2 = $994.12875 leaves $828.87125,
+    # paid as $828.88. The closed business leaves only Social Security,
+    # so $1,823 - ($1,100 - $20) = $743.
+    # Since November: January's budget month is November, or December after a
+    # claim made in November. A claim made in December is paid from January on
+    # January's income, and a return to care in December on December's. The
+    # entries do not tell them apart, so January's income stays. The same holds
+    # for a source that stops, which SI 02005.005 A.4 may leave out.
+    hi_oss:
+      2026-01: [644.18, 828.88, 743]
+      2026-02: [644.18, 828.88, 743]
+      2026-03: [828.88, 828.88, 743]
+
+- name: Shelter paid by others takes January's presumed value with November's other income
+  period: 2026-01
+  input:
+    people:
+      resident:
+        age: {2025: 69, 2026: 70}
+        self_employment_income: {2025: 29_580, 2026: 27_180}
+        ssi_receives_outside_shelter_support: {2025-07: true}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+      steady_resident:
+        age: {2025: 69, 2026: 70}
+        self_employment_income: {2025: 27_180, 2026: 27_180}
+        ssi_receives_outside_shelter_support: {2025-07: true}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [resident]}
+      second: {members: [steady_resident]}
+    tax_units:
+      first: {members: [resident]}
+      second: {members: [steady_resident]}
+    households:
+      first: {members: [resident], state_code: {2025: HI, 2026: HI}}
+      second: {members: [steady_resident], state_code: {2025: HI, 2026: HI}}
+  output:
+    # SI 02005.001 E.4.c: $994 / 3 + $20 = $351.33 in January, not $342.33.
+    # November: ($2,465 × 0.9235 - $65) / 2 = $1,105.71375,
+    # so $1,823 - ($351.33 - $20) - $1,105.71375 pays $385.96.
+    # January: ($2,265 × 0.9235 - $65) / 2 = $1,013.36375,
+    # so $1,823 - ($351.33 - $20) - $1,013.36375 pays $478.31.
+    hi_oss:
+      2026-01: [385.96, 478.31]
+      2026-02: [385.96, 478.31]
+      2026-03: [478.31, 478.31]
+
+- name: A spouse's self-employment income falls in January while others pay for the claimant's shelter
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: {2025: 69, 2026: 70}
+        social_security: {2025: 15_840, 2026: 15_840}
+        ssi_receives_outside_shelter_support: {2025-07: true}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+      spouse:
+        age: {2025: 51, 2026: 52}
+        self_employment_income: {2025: 48_000, 2026: 21_180}
+      steady_claimant:
+        age: {2025: 69, 2026: 70}
+        social_security: {2025: 15_840, 2026: 15_840}
+        ssi_receives_outside_shelter_support: {2025-07: true}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+      steady_spouse:
+        age: {2025: 51, 2026: 52}
+        self_employment_income: {2025: 21_180, 2026: 21_180}
+      husband:
+        age: {2025: 71, 2026: 72}
+        pension_income: {2025: 24_000, 2026: 24_000}
+        ssi_receives_outside_shelter_support: {2025-07: true}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+      wife:
+        age: {2025: 69, 2026: 70}
+        ssi_receives_outside_shelter_support: {2025-07: true}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [claimant, spouse]}
+      second: {members: [steady_claimant, steady_spouse]}
+      third: {members: [husband, wife]}
+    tax_units:
+      first: {members: [claimant, spouse]}
+      second: {members: [steady_claimant, steady_spouse]}
+      third: {members: [husband, wife]}
+    households:
+      first: {members: [claimant, spouse], state_code: {2025: HI, 2026: HI}}
+      second: {members: [steady_claimant, steady_spouse], state_code: {2025: HI, 2026: HI}}
+      third: {members: [husband, wife], state_code: {2025: HI, 2026: HI}}
+  output:
+    # SI 01320.150 B.1: shelter counts $1,491 / 6 + $10 = $258.50 with the spouse's
+    # income and $994 / 3 + $20 = $351.33 without it.
+    # Together: $1,320 + $258.50 - $20 + ($4,000 × 0.9235 - $65) / 2
+    # = $3,373 and $3,486 - $3,373 = $113. Alone, the claimant gets
+    # $1,823 - ($1,320 + $351.33 - $20) = $171.67. January's income
+    # is $1,558.50 + ($1,765 × 0.9235 - $65) / 2 = $2,340.98875,
+    # so the lower $171.67 award applies.
+    # The eligible couple: $1,491 / 3 + $20 = $517 of shelter and
+    # ($3,486 - ($2,000 + $517 - $20)) / 2 = $494.50 each.
+    hi_oss:
+      2026-01: [113, 0, 171.67, 0, 494.50, 494.50]
+      2026-02: [113, 0, 171.67, 0, 494.50, 494.50]
+      2026-03: [171.67, 0, 171.67, 0, 494.50, 494.50]
+
+- name: Someone paid federal SSI at home keeps the November budget on entering care
+  period: 2026-01
+  input:
+    people:
+      recipient:
+        age: {2025: 69, 2026: 70}
+        self_employment_income: {2025: 22_140, 2026: 29_340}
+        hi_oss_care_facility_type: {2025-07: NONE, 2026-01: COMMUNITY_CARE}
+      new_claimant:
+        age: {2025: 69, 2026: 70}
+        self_employment_income: {2025: 26_940, 2026: 29_340}
+        hi_oss_care_facility_type: {2025-07: NONE, 2026-01: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [recipient]}
+      second: {members: [new_claimant]}
+    tax_units:
+      first: {members: [recipient]}
+      second: {members: [new_claimant]}
+    households:
+      first: {members: [recipient], state_code: {2025: HI, 2026: HI}}
+      second: {members: [new_claimant], state_code: {2025: HI, 2026: HI}}
+  output:
+    # SI 02005.005 A.2.d: the federal budget month controls. November's
+    # ($1,845 × 0.9235 - $85) / 2 = $809.42875 is below $967 and $994,
+    # so the full $829 is due. The new claimant's November income of
+    # ($2,245 × 0.9235 - $85) / 2 = $994.12875 exceeded $967.
+    # January's ($2,445 × 0.9235 - $85) / 2 = $1,086.47875 counts,
+    # so $1,823 - $1,086.47875 pays $736.53.
+    hi_oss:
+      2026-01: [829, 736.53]
+      2026-02: [829, 736.53]
+      2026-03: [736.53, 736.53]
+
+- name: Yearly wages do not tell a cut in January from one in the middle of last year
+  period: 2026-01
+  input:
+    people:
+      cut_in_january:
+        age: {2025: 69, 2026: 70}
+        employment_income: {2025: 34_620, 2026: 29_820}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+      cut_in_july:
+        age: {2025: 69, 2026: 70}
+        employment_income: {2025: 34_620, 2026: 29_820}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+      claimant:
+        age: {2025: 69, 2026: 70}
+        social_security: {2025: 15_840, 2026: 15_840}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+      spouse:
+        age: {2025: 51, 2026: 52}
+        employment_income: {2025: 49_164, 2026: 21_180}
+    marital_units:
+      first: {members: [cut_in_january]}
+      second: {members: [cut_in_july]}
+      third: {members: [claimant, spouse]}
+    tax_units:
+      first: {members: [cut_in_january]}
+      second: {members: [cut_in_july]}
+      third: {members: [claimant, spouse]}
+    households:
+      first: {members: [cut_in_january], state_code: {2025: HI, 2026: HI}}
+      second: {members: [cut_in_july], state_code: {2025: HI, 2026: HI}}
+      third: {members: [claimant, spouse], state_code: {2025: HI, 2026: HI}}
+  output:
+    # $2,885 every month of 2025: November is ($2,885 - $85) / 2 = $1,400 and
+    # January is due $1,823 - $1,400 = $423. $3,285 for six months and $2,485 for
+    # six is the same $34,620, and $1,823 - ($2,485 - $85) / 2 = $623 is due.
+    # The entries are the same, so January's income stays for both.
+    # The spouse's wages: $170 is due if they fell in January, $523 if earlier.
+    hi_oss:
+      2026-01: [623, 623, 523, 0]
+      2026-02: [623, 623, 523, 0]
+      2026-03: [623, 623, 523, 0]
+
+- name: The budget month's income entered for January and February settles when the wages fell
+  period: 2026-01
+  input:
+    people:
+      cut_in_january:
+        age: {2025: 69, 2026: 70}
+        employment_income: {2025: 34_620, 2026: 29_820}
+        ssi_countable_income_monthly: {2026-01: 1_400, 2026-02: 1_400}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+      cut_in_july:
+        age: {2025: 69, 2026: 70}
+        employment_income: {2025: 34_620, 2026: 29_820}
+        ssi_countable_income_monthly: {2026-01: 1_200, 2026-02: 1_200}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [cut_in_january]}
+      second: {members: [cut_in_july]}
+    tax_units:
+      first: {members: [cut_in_january]}
+      second: {members: [cut_in_july]}
+    households:
+      first: {members: [cut_in_january], state_code: {2025: HI, 2026: HI}}
+      second: {members: [cut_in_july], state_code: {2025: HI, 2026: HI}}
+  output:
+    # $1,823 - $1,400 = $423 and $1,823 - $1,200 = $623.
+    hi_oss:
+      2026-01: [423, 623]
+      2026-02: [423, 623]
+      2026-03: [623, 623]
+
+- name: The budget month's deemed wages entered for January and February settle when a spouse's wages fell
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: {2025: 69, 2026: 70}
+        social_security: {2025: 15_840, 2026: 15_840}
+        ssi_earned_income_deemed_from_ineligible_spouse_monthly: {2026-01: 4_097, 2026-02: 4_097}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+      cut_in_january:
+        age: {2025: 51, 2026: 52}
+        employment_income: {2025: 49_164, 2026: 21_180}
+      other_claimant:
+        age: {2025: 69, 2026: 70}
+        social_security: {2025: 15_840, 2026: 15_840}
+        ssi_earned_income_deemed_from_ineligible_spouse_monthly: {2026-01: 1_765, 2026-02: 1_765}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+      cut_in_july:
+        age: {2025: 51, 2026: 52}
+        employment_income: {2025: 49_164, 2026: 21_180}
+    marital_units:
+      first: {members: [claimant, cut_in_january]}
+      second: {members: [other_claimant, cut_in_july]}
+    tax_units:
+      first: {members: [claimant, cut_in_january]}
+      second: {members: [other_claimant, cut_in_july]}
+    households:
+      first: {members: [claimant, cut_in_january], state_code: {2025: HI, 2026: HI}}
+      second: {members: [other_claimant, cut_in_july], state_code: {2025: HI, 2026: HI}}
+  output:
+    # $4,097 every month of 2025: $1,300 + ($4,097 - $65) / 2 = $3,316 and
+    # $3,486 - $3,316 = $170. $6,429 for six months and $1,765 for six is the
+    # same $49,164: $1,300 + ($1,765 - $65) / 2 = $2,150, so the $523 on the
+    # claimant's own income is less than $3,486 - $2,150.
+    hi_oss:
+      2026-01: [170, 0, 523, 0]
+      2026-02: [170, 0, 523, 0]
+      2026-03: [523, 0, 523, 0]
+
+- name: Shelter support that falls in December does not settle January for care since November
+  period: 2026-01
+  input:
+    people:
+      claim_in_november:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 13_200, 2026: 13_200}
+        ssi_receives_outside_shelter_support: {2025-07: true}
+        ssi_shelter_support_value: {2025-10: 60, 2025-11: 320, 2025-12: 60, 2026-01: 60, 2026-02: 60, 2026-03: 60}
+        hi_oss_care_facility_type: {2025-07: NONE, 2025-11: COMMUNITY_CARE}
+      return_in_november:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 13_200, 2026: 13_200}
+        ssi_receives_outside_shelter_support: {2025-07: true}
+        ssi_shelter_support_value: {2025-10: 60, 2025-11: 320, 2025-12: 60, 2026-01: 60, 2026-02: 60, 2026-03: 60}
+        hi_oss_care_facility_type: {2025-07: NONE, 2025-11: COMMUNITY_CARE}
+      since_july:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 13_200, 2026: 13_200}
+        ssi_receives_outside_shelter_support: {2025-07: true}
+        ssi_shelter_support_value: {2025-10: 60, 2025-11: 320, 2025-12: 60, 2026-01: 60, 2026-02: 60, 2026-03: 60}
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE, 2025-11: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [claim_in_november]}
+      second: {members: [return_in_november]}
+      third: {members: [since_july]}
+    tax_units:
+      first: {members: [claim_in_november]}
+      second: {members: [return_in_november]}
+      third: {members: [since_july]}
+    households:
+      first: {members: [claim_in_november], state_code: {2025: HI, 2026: HI}}
+      second: {members: [return_in_november], state_code: {2025: HI, 2026: HI}}
+      third: {members: [since_july], state_code: {2025: HI, 2026: HI}}
+  output:
+    # November: $1,100 + $320 - $20 = $1,400. December: $1,100 + $60 - $20 = $1,140.
+    # SI 02005.005 A.2: a claim made in November is first paid for December, and
+    # January's budget month is December: $1,823 - $1,140 = $683. After a return
+    # in November it is November: $1,823 - $1,400 = $423. The entries are the
+    # same, so January's income stays. February's budget month is December for both.
+    # Care since July settles it: November counts for January.
+    hi_oss:
+      2026-01: [683, 683, 423]
+      2026-02: [683, 683, 683]
+      2026-03: [683, 683, 683]
+
+- name: The budget month's income entered for January settles a claim or a return in November
+  period: 2026-01
+  input:
+    people:
+      claim_in_november:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 13_200, 2026: 13_200}
+        ssi_countable_income_monthly: {2026-01: 1_140}
+        ssi_receives_outside_shelter_support: {2025-07: true}
+        ssi_shelter_support_value: {2025-10: 60, 2025-11: 320, 2025-12: 60, 2026-01: 60, 2026-02: 60, 2026-03: 60}
+        hi_oss_care_facility_type: {2025-07: NONE, 2025-11: COMMUNITY_CARE}
+      return_in_november:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 13_200, 2026: 13_200}
+        ssi_countable_income_monthly: {2026-01: 1_400}
+        ssi_receives_outside_shelter_support: {2025-07: true}
+        ssi_shelter_support_value: {2025-10: 60, 2025-11: 320, 2025-12: 60, 2026-01: 60, 2026-02: 60, 2026-03: 60}
+        hi_oss_care_facility_type: {2025-07: NONE, 2025-11: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [claim_in_november]}
+      second: {members: [return_in_november]}
+    tax_units:
+      first: {members: [claim_in_november]}
+      second: {members: [return_in_november]}
+    households:
+      first: {members: [claim_in_november], state_code: {2025: HI, 2026: HI}}
+      second: {members: [return_in_november], state_code: {2025: HI, 2026: HI}}
+  output:
+    # $1,823 - $1,140 = $683 and $1,823 - $1,400 = $423.
+    hi_oss:
+      2026-01: [683, 423]
+      2026-02: [683, 683]
+      2026-03: [683, 683]
+
+- name: Half a cent of entitlement in a month's entered income still pays the minimum
+  period: 2026-01
+  input:
+    people:
+      worker:
+        age: {2025: 69, 2026: 70}
+        employment_income: {2025: 45_600, 2026: 44_772}
+        ssi_countable_income_monthly:
+          2025-11: 1_857.50
+          2025-12: 1_857.50
+          2026-01: 1_822.995
+          2026-02: 1_822.995
+          2026-03: 1_822.995
+          2026-04: 1_822.995
+          2026-05: 1_822.995
+          2026-06: 1_822.995
+          2026-07: 1_822.995
+          2026-08: 1_822.995
+          2026-09: 1_822.995
+          2026-10: 1_822.995
+          2026-11: 1_822.995
+          2026-12: 1_823.055
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [worker]}
+    tax_units:
+      first: {members: [worker]}
+    households:
+      first: {members: [worker], state_code: {2025: HI, 2026: HI}}
+  output:
+    # Wages of $3,730.99 through November: ($3,730.99 - $85) / 2 = $1,822.995 and
+    # $1,823 - $1,822.995 = $0.005, rounded up to $0.01 and raised to $1. December's
+    # $3,731.11 is over the ceiling. The year's twelfth, $3,731, would leave nothing.
+    hi_oss:
+      2026-01: 1
+      2026-02: 1
+      2026-03: 1
+      2026-04: 1
+      2026-05: 1
+      2026-06: 1
+      2026-07: 1
+      2026-08: 1
+      2026-09: 1
+      2026-10: 1
+      2026-11: 1
+      2026-12: 0
+
+- name: Entered monthly income within a cent of the year's twelfth keeps its own amounts
+  period: 2026-01
+  input:
+    people:
+      worker:
+        age: {2025: 69, 2026: 70}
+        employment_income: {2025: 33_420, 2026: 29_820.24}
+        ssi_countable_income_monthly:
+          2025-11: 1_400
+          2025-12: 1_400
+          2026-01: 1_200.02
+          2026-02: 1_200.02
+          2026-03: 1_200.02
+          2026-04: 1_200.02
+          2026-05: 1_200.02
+          2026-06: 1_200.02
+          2026-07: 1_200
+          2026-08: 1_200
+          2026-09: 1_200
+          2026-10: 1_200
+          2026-11: 1_200
+          2026-12: 1_200
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+      pensioner:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 15_600, 2026: 13_800}
+        ssi_countable_income_monthly:
+          2025-11: 1_280.01
+          2025-12: 1_279.99
+          2026-01: 1_129.99
+          2026-02: 1_130.01
+          2026-03: 1_130
+          2026-04: 1_130
+          2026-05: 1_130
+          2026-06: 1_130
+          2026-07: 1_130
+          2026-08: 1_130
+          2026-09: 1_130
+          2026-10: 1_130
+          2026-11: 1_130.01
+          2026-12: 1_129.99
+        hi_oss_care_facility_type: {2025-07: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [worker]}
+      second: {members: [pensioner]}
+    tax_units:
+      first: {members: [worker]}
+      second: {members: [pensioner]}
+    households:
+      first: {members: [worker], state_code: {2025: HI, 2026: HI}}
+      second: {members: [pensioner], state_code: {2025: HI, 2026: HI}}
+  output:
+    # The worker's wages of $2,485.04 and then $2,485 leave $622.98 and $623. The
+    # year's twelfth, $2,485.02, would leave $622.99. The pensioner: $1,823 - $1,130
+    # = $693, a cent more or less in four months. An entered amount counts for its
+    # own month, in January and February too.
+    hi_oss:
+      2026-01: [622.98, 693.01]
+      2026-02: [622.98, 692.99]
+      2026-03: [622.98, 693]
+      2026-04: [622.98, 693]
+      2026-05: [622.98, 693]
+      2026-06: [622.98, 693]
+      2026-07: [623, 693]
+      2026-08: [623, 693]
+      2026-09: [623, 693]
+      2026-10: [623, 693]
+      2026-11: [623, 692.99]
+      2026-12: [623, 693.01]
+
+- name: A facility resident paid in November keeps that budget but one paid nothing does not
+  period: 2026-01
+  input:
+    people:
+      paid_resident:
+        age: {2025: 74, 2026: 75}
+        self_employment_income: {2025: 2_220, 2026: 1_860}
+        ssi_lives_in_medical_treatment_facility: {2025-01: true}
+        ssi_medicaid_pays_majority_of_care: {2025-01: true}
+      unpaid_resident:
+        age: {2025: 74, 2026: 75}
+        self_employment_income: {2025: 3_120, 2026: 1_860}
+        ssi_lives_in_medical_treatment_facility: {2025-01: true}
+        ssi_medicaid_pays_majority_of_care: {2025-01: true}
+    marital_units:
+      first: {members: [paid_resident]}
+      second: {members: [unpaid_resident]}
+    tax_units:
+      first: {members: [paid_resident]}
+      second: {members: [unpaid_resident]}
+    households:
+      first: {members: [paid_resident], state_code: {2025: HI, 2026: HI}}
+      second: {members: [unpaid_resident], state_code: {2025: HI, 2026: HI}}
+  output:
+    # November: ($185 × 0.9235 - $85) / 2 = $42.92375, so
+    # $45 - ($42.92375 - $30) pays $32.08 in December and January.
+    # ($260 × 0.9235 - $85) / 2 = $77.555 exceeds $30 + $45, so the
+    # second resident received nothing. Under 416.420(b)(1) a first claim
+    # uses January's ($155 × 0.9235 - $85) / 2 = $29.07125, below $30,
+    # leaving $45. A claim already on record at $0 would keep November's
+    # income. The entries do not tell the two apart.
+    hi_oss:
+      2025-12: [32.08, 0]
+      2026-01: [32.08, 45]
+      2026-02: [32.08, 45]
+      2026-03: [45, 45]
+
+- name: Other income that began or ended during last year keeps January's income
+  period: 2026-01
+  input:
+    people:
+      pension_since_july:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 7_200, 2026: 14_400}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      annuity_until_june:
+        age: {2025: 69, 2026: 70}
+        social_security: {2025: 13_200, 2026: 13_200}
+        pension_income: {2025: 7_800, 2026: 0}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      claimant:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_640, 2026: 14_640}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      retired_in_july:
+        age: {2025: 62, 2026: 63}
+        social_security: {2025: 13_200, 2026: 26_400}
+      other_claimant:
+        age: {2025: 69, 2026: 70}
+        social_security: {2025: 15_840, 2026: 15_840}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      unemployed_until_june:
+        age: {2025: 51, 2026: 52}
+        unemployment_compensation: {2025: 20_800, 2026: 0}
+      husband:
+        age: {2025: 70, 2026: 71}
+        pension_income: {2025: 18_000, 2026: 36_000}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      wife:
+        age: {2025: 68, 2026: 69}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [pension_since_july]}
+      second: {members: [annuity_until_june]}
+      third: {members: [claimant, retired_in_july]}
+      fourth: {members: [other_claimant, unemployed_until_june]}
+      fifth: {members: [husband, wife]}
+    tax_units:
+      first: {members: [pension_since_july]}
+      second: {members: [annuity_until_june]}
+      third: {members: [claimant, retired_in_july]}
+      fourth: {members: [other_claimant, unemployed_until_june]}
+      fifth: {members: [husband, wife]}
+    households:
+      first: {members: [pension_since_july], state_code: {2025: HI, 2026: HI}}
+      second: {members: [annuity_until_june], state_code: {2025: HI, 2026: HI}}
+      third: {members: [claimant, retired_in_july], state_code: {2025: HI, 2026: HI}}
+      fourth: {members: [other_claimant, unemployed_until_june], state_code: {2025: HI, 2026: HI}}
+      fifth: {members: [husband, wife], state_code: {2025: HI, 2026: HI}}
+  output:
+    # 416.1123(a) counts unearned income by month. November's amounts:
+    # $1,200 pension: $1,823 - ($1,200 - $20) = $643. A twelfth of 2025 is $600.
+    # No annuity: $1,823 - ($1,100 - $20) = $743. A twelfth of 2025 adds $650.
+    # $2,200 Social Security: $3,486 - ($1,220 + $2,200 - $20) = $86.
+    # No unemployment benefits: $1,823 - ($1,320 - $20) = $523.
+    # $3,000 pension: ($3,486 - ($3,000 - $20)) / 2 = $253 each.
+    hi_oss:
+      2026-01: [643, 743, 86, 0, 523, 0, 253, 253]
+      2026-02: [643, 743, 86, 0, 523, 0, 253, 253]
+      2026-03: [643, 743, 86, 0, 523, 0, 253, 253]
+
+- name: Each source with the same amount in both years leaves November's self-employment income
+  period: 2026-01
+  input:
+    people:
+      wages:
+        age: {2025: 69, 2026: 70}
+        employment_income: {2025: 21_360, 2026: 21_360}
+        self_employment_income: {2025: 9_780, 2026: 6_180}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      strike_benefits:
+        age: {2025: 69, 2026: 70}
+        strike_benefits: {2025: 10_800, 2026: 10_800}
+        self_employment_income: {2025: 9_780, 2026: 6_180}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      pension_income:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 10_800, 2026: 10_800}
+        self_employment_income: {2025: 9_780, 2026: 6_180}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      social_security:
+        age: {2025: 69, 2026: 70}
+        social_security: {2025: 10_800, 2026: 10_800}
+        self_employment_income: {2025: 9_780, 2026: 6_180}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      railroad_benefits:
+        age: {2025: 69, 2026: 70}
+        railroad_benefits: {2025: 10_800, 2026: 10_800}
+        self_employment_income: {2025: 9_780, 2026: 6_180}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      disability_benefits:
+        age: {2025: 69, 2026: 70}
+        disability_benefits: {2025: 10_800, 2026: 10_800}
+        self_employment_income: {2025: 9_780, 2026: 6_180}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      veterans_benefits:
+        age: {2025: 69, 2026: 70}
+        veterans_benefits: {2025: 10_800, 2026: 10_800}
+        self_employment_income: {2025: 9_780, 2026: 6_180}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      survivor_benefits:
+        age: {2025: 69, 2026: 70}
+        survivor_benefits: {2025: 10_800, 2026: 10_800}
+        self_employment_income: {2025: 9_780, 2026: 6_180}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      workers_compensation:
+        age: {2025: 69, 2026: 70}
+        workers_compensation: {2025: 10_800, 2026: 10_800}
+        self_employment_income: {2025: 9_780, 2026: 6_180}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      total_unemployment_compensation:
+        age: {2025: 69, 2026: 70}
+        unemployment_compensation: {2025: 10_800, 2026: 10_800}
+        self_employment_income: {2025: 9_780, 2026: 6_180}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      retirement_distributions:
+        age: {2025: 69, 2026: 70}
+        retirement_distributions: {2025: 10_800, 2026: 10_800}
+        self_employment_income: {2025: 9_780, 2026: 6_180}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      military_retirement_income:
+        age: {2025: 69, 2026: 70}
+        military_retirement_pay: {2025: 10_800, 2026: 10_800}
+        self_employment_income: {2025: 9_780, 2026: 6_180}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      gi_cash_assistance:
+        age: {2025: 69, 2026: 70}
+        gi_cash_assistance: {2025: 10_800, 2026: 10_800}
+        self_employment_income: {2025: 9_780, 2026: 6_180}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      alimony_income:
+        age: {2025: 69, 2026: 70}
+        alimony_income: {2025: 10_800, 2026: 10_800}
+        self_employment_income: {2025: 9_780, 2026: 6_180}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      child_support_received:
+        age: {2025: 69, 2026: 70}
+        child_support_received: {2025: 10_800, 2026: 10_800}
+        self_employment_income: {2025: 9_780, 2026: 6_180}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      financial_assistance:
+        age: {2025: 69, 2026: 70}
+        financial_assistance: {2025: 10_800, 2026: 10_800}
+        self_employment_income: {2025: 9_780, 2026: 6_180}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      ssi_rental_income:
+        age: {2025: 69, 2026: 70}
+        rental_income: {2025: 10_800, 2026: 10_800}
+        self_employment_income: {2025: 9_780, 2026: 6_180}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+    marital_units:
+      unit_1: {members: [wages]}
+      unit_2: {members: [strike_benefits]}
+      unit_3: {members: [pension_income]}
+      unit_4: {members: [social_security]}
+      unit_5: {members: [railroad_benefits]}
+      unit_6: {members: [disability_benefits]}
+      unit_7: {members: [veterans_benefits]}
+      unit_8: {members: [survivor_benefits]}
+      unit_9: {members: [workers_compensation]}
+      unit_10: {members: [total_unemployment_compensation]}
+      unit_11: {members: [retirement_distributions]}
+      unit_12: {members: [military_retirement_income]}
+      unit_13: {members: [gi_cash_assistance]}
+      unit_14: {members: [alimony_income]}
+      unit_15: {members: [child_support_received]}
+      unit_16: {members: [financial_assistance]}
+      unit_17: {members: [ssi_rental_income]}
+    tax_units:
+      unit_1: {members: [wages]}
+      unit_2: {members: [strike_benefits]}
+      unit_3: {members: [pension_income]}
+      unit_4: {members: [social_security]}
+      unit_5: {members: [railroad_benefits]}
+      unit_6: {members: [disability_benefits]}
+      unit_7: {members: [veterans_benefits]}
+      unit_8: {members: [survivor_benefits]}
+      unit_9: {members: [workers_compensation]}
+      unit_10: {members: [total_unemployment_compensation]}
+      unit_11: {members: [retirement_distributions]}
+      unit_12: {members: [military_retirement_income]}
+      unit_13: {members: [gi_cash_assistance]}
+      unit_14: {members: [alimony_income]}
+      unit_15: {members: [child_support_received]}
+      unit_16: {members: [financial_assistance]}
+      unit_17: {members: [ssi_rental_income]}
+    households:
+      unit_1: {members: [wages], state_code: {2025: HI, 2026: HI}}
+      unit_2: {members: [strike_benefits], state_code: {2025: HI, 2026: HI}}
+      unit_3: {members: [pension_income], state_code: {2025: HI, 2026: HI}}
+      unit_4: {members: [social_security], state_code: {2025: HI, 2026: HI}}
+      unit_5: {members: [railroad_benefits], state_code: {2025: HI, 2026: HI}}
+      unit_6: {members: [disability_benefits], state_code: {2025: HI, 2026: HI}}
+      unit_7: {members: [veterans_benefits], state_code: {2025: HI, 2026: HI}}
+      unit_8: {members: [survivor_benefits], state_code: {2025: HI, 2026: HI}}
+      unit_9: {members: [workers_compensation], state_code: {2025: HI, 2026: HI}}
+      unit_10: {members: [total_unemployment_compensation], state_code: {2025: HI, 2026: HI}}
+      unit_11: {members: [retirement_distributions], state_code: {2025: HI, 2026: HI}}
+      unit_12: {members: [military_retirement_income], state_code: {2025: HI, 2026: HI}}
+      unit_13: {members: [gi_cash_assistance], state_code: {2025: HI, 2026: HI}}
+      unit_14: {members: [alimony_income], state_code: {2025: HI, 2026: HI}}
+      unit_15: {members: [child_support_received], state_code: {2025: HI, 2026: HI}}
+      unit_16: {members: [financial_assistance], state_code: {2025: HI, 2026: HI}}
+      unit_17: {members: [ssi_rental_income], state_code: {2025: HI, 2026: HI}}
+  output:
+    # November: $900 - $20 + ($815 × 0.9235 - $65) / 2 = $1,223.82625,
+    # so $1,823 - $1,223.82625 pays $599.18.
+    # January: $900 - $20 + ($515 × 0.9235 - $65) / 2 = $1,085.30125,
+    # so $1,823 - $1,085.30125 pays $737.70. Wages give the same amounts
+    # because ($1,780 - $85) / 2 = $900 - $20 - $65 / 2.
+    hi_oss:
+      2026-01: [599.18, 599.18, 599.18, 599.18, 599.18, 599.18, 599.18, 599.18, 599.18, 599.18, 599.18, 599.18, 599.18, 599.18, 599.18, 599.18, 599.18]
+      2026-02: [599.18, 599.18, 599.18, 599.18, 599.18, 599.18, 599.18, 599.18, 599.18, 599.18, 599.18, 599.18, 599.18, 599.18, 599.18, 599.18, 599.18]
+      2026-03: [737.70, 737.70, 737.70, 737.70, 737.70, 737.70, 737.70, 737.70, 737.70, 737.70, 737.70, 737.70, 737.70, 737.70, 737.70, 737.70, 737.70]
+
+- name: The budget month's income entered for January and February settles when a pension fell
+  period: 2026-01
+  input:
+    people:
+      fell_in_january:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_400, 2026: 12_600}
+        ssi_countable_income_monthly: {2026-01: 1_180, 2026-02: 1_180}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      fell_in_july:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_400, 2026: 12_600}
+        ssi_countable_income_monthly: {2026-01: 1_030, 2026-02: 1_030}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [fell_in_january]}
+      second: {members: [fell_in_july]}
+    tax_units:
+      first: {members: [fell_in_january]}
+      second: {members: [fell_in_july]}
+    households:
+      first: {members: [fell_in_january], state_code: {2025: HI, 2026: HI}}
+      second: {members: [fell_in_july], state_code: {2025: HI, 2026: HI}}
+  output:
+    # $1,200 every month of 2025: $1,823 - ($1,200 - $20) = $643. $1,350 for six months
+    # and $1,050 for six is the same $14,400: $1,823 - ($1,050 - $20) = $793.
+    hi_oss:
+      2026-01: [643, 793]
+      2026-02: [643, 793]
+      2026-03: [793, 793]
+
+- name: Yearly entries do not tell when a pension fell
+  period: 2026-01
+  input:
+    people:
+      fell_in_january:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_400, 2026: 12_600}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      fell_in_july:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_400, 2026: 12_600}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [fell_in_january]}
+      second: {members: [fell_in_july]}
+    tax_units:
+      first: {members: [fell_in_january]}
+      second: {members: [fell_in_july]}
+    households:
+      first: {members: [fell_in_january], state_code: {2025: HI, 2026: HI}}
+      second: {members: [fell_in_july], state_code: {2025: HI, 2026: HI}}
+  output:
+    # $643 is due if the pension fell in January and $793 if it fell in July. The
+    # entries are the same, so January's income stays for both.
+    hi_oss:
+      2026-01: [793, 793]
+      2026-02: [793, 793]
+      2026-03: [793, 793]
+
+- name: The budget month's deemed income entered for January and February settles when a spouse's Social Security rose
+  period: 2026-01
+  input:
+    people:
+      rise_in_january:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_640, 2026: 14_640}
+        ssi_unearned_income_deemed_from_ineligible_spouse_monthly: {2026-01: 2_100, 2026-02: 2_100}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      spouse:
+        age: {2025: 62, 2026: 63}
+        social_security: {2025: 25_200, 2026: 26_400}
+      rise_in_july:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_640, 2026: 14_640}
+        ssi_unearned_income_deemed_from_ineligible_spouse_monthly: {2026-01: 2_200, 2026-02: 2_200}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      other_spouse:
+        age: {2025: 62, 2026: 63}
+        social_security: {2025: 25_200, 2026: 26_400}
+    marital_units:
+      first: {members: [rise_in_january, spouse]}
+      second: {members: [rise_in_july, other_spouse]}
+    tax_units:
+      first: {members: [rise_in_january, spouse]}
+      second: {members: [rise_in_july, other_spouse]}
+    households:
+      first: {members: [rise_in_january, spouse], state_code: {2025: HI, 2026: HI}}
+      second: {members: [rise_in_july, other_spouse], state_code: {2025: HI, 2026: HI}}
+  output:
+    # $3,486 - ($1,220 + $2,100 - $20) = $186 and $3,486 - ($1,220 + $2,200 - $20) = $86.
+    hi_oss:
+      2026-01: [186, 0, 86, 0]
+      2026-02: [186, 0, 86, 0]
+      2026-03: [86, 0, 86, 0]
+
+- name: November's and December's income entered for last year agrees with January's result
+  period: 2026-01
+  input:
+    people:
+      pension_since_july:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 7_200, 2026: 14_400}
+        ssi_countable_income_monthly: {2025-11: 1_180, 2025-12: 1_180}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [pension_since_july]}
+    tax_units:
+      first: {members: [pension_since_july]}
+    households:
+      first: {members: [pension_since_july], state_code: {2025: HI, 2026: HI}}
+  output:
+    # $1,823 - ($1,200 - $20) = $643, with the entry and without it.
+    hi_oss:
+      2026-01: [643]
+      2026-02: [643]
+      2026-03: [643]
+
+- name: November's and December's deemed income entered for last year agrees with January's result
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_640, 2026: 14_640}
+        ssi_unearned_income_deemed_from_ineligible_spouse_monthly: {2025-11: 2_200, 2025-12: 2_200}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      retired_in_july:
+        age: {2025: 62, 2026: 63}
+        social_security: {2025: 13_200, 2026: 26_400}
+    marital_units:
+      first: {members: [claimant, retired_in_july]}
+    tax_units:
+      first: {members: [claimant, retired_in_july]}
+    households:
+      first: {members: [claimant, retired_in_july], state_code: {2025: HI, 2026: HI}}
+  output:
+    # $3,486 - ($1,220 + $2,200 - $20) = $86, with the entry and without it.
+    hi_oss:
+      2026-01: [86, 0]
+      2026-02: [86, 0]
+      2026-03: [86, 0]
+
+- name: A deemed amount entered for a month alone counts for that month
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: {2025: 69, 2026: 70}
+        social_security: {2025: 15_840, 2026: 15_840}
+        ssi_earned_income_deemed_from_ineligible_spouse_monthly: {2026-01: 4_097, 2026-02: 4_097}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      spouse:
+        age: {2025: 51, 2026: 52}
+        employment_income: {2025: 24_000, 2026: 24_000}
+    marital_units:
+      first: {members: [claimant, spouse]}
+    tax_units:
+      first: {members: [claimant, spouse]}
+    households:
+      first: {members: [claimant, spouse], state_code: {2025: HI, 2026: HI}}
+  output:
+    # The spouse's yearly wages are the same, but the entry gives November's and
+    # December's $4,097: $3,486 - ($1,300 + ($4,097 - $65) / 2) = $170.
+    # From March $2,000 of wages leave the claimant's own $1,823 - $1,300 = $523.
+    hi_oss:
+      2026-01: [170, 0]
+      2026-02: [170, 0]
+      2026-03: [523, 0]
+
+- name: Support that a spouse pays and a child's own income keep January's amounts when they changed
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_640, 2026: 14_640}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      paid_support_until_june:
+        age: {2025: 62, 2026: 63}
+        pension_income: {2025: 26_400, 2026: 26_400}
+        child_support_expense: {2025: 2_400, 2026: 0}
+      other_claimant:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_640, 2026: 14_640}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      other_spouse:
+        age: {2025: 62, 2026: 63}
+        pension_income: {2025: 28_800, 2026: 28_800}
+      child:
+        age: {2025: 8, 2026: 9}
+        survivor_benefits: {2025: 1_800, 2026: 3_600}
+    marital_units:
+      first: {members: [claimant, paid_support_until_june]}
+      second: {members: [other_claimant, other_spouse]}
+      second_child: {members: [child]}
+    tax_units:
+      first: {members: [claimant, paid_support_until_june]}
+      second: {members: [other_claimant, other_spouse, child]}
+    households:
+      first: {members: [claimant, paid_support_until_june], state_code: {2025: HI, 2026: HI}}
+      second: {members: [other_claimant, other_spouse, child], state_code: {2025: HI, 2026: HI}}
+  output:
+    # No support in November: $3,486 - ($1,220 + $2,200 - $20) = $86. A twelfth of 2025
+    # would take $200 off the spouse's income and give $286.
+    # The child had $300 a month from July. January's allocation is $497 - $300 = $197:
+    # $3,486 - ($1,220 + $2,400 - $197 - $20) = $83. A twelfth of 2025 would give $219.
+    hi_oss:
+      2026-01: [86, 0, 83, 0, 0]
+      2026-02: [86, 0, 83, 0, 0]
+      2026-03: [86, 0, 83, 0, 0]
+
+- name: A child who may have stopped counting before November keeps January's allocation
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_640, 2026: 14_640}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      spouse:
+        age: {2025: 52, 2026: 53}
+        pension_income: {2025: 26_400, 2026: 26_400}
+      steady_child:
+        age: {2025: 8, 2026: 9}
+      second_claimant:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_640, 2026: 14_640}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      second_spouse:
+        age: {2025: 52, 2026: 53}
+        pension_income: {2025: 26_400, 2026: 26_400}
+      left_school_in_june:
+        age: {2025: 19, 2026: 20}
+        is_full_time_student: {2025: true, 2026: false}
+      third_claimant:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_640, 2026: 14_640}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      third_spouse:
+        age: {2025: 52, 2026: 53}
+        pension_income: {2025: 26_400, 2026: 26_400}
+      turned_18_in_july:
+        age: {2025: 17, 2026: 18}
+      fourth_claimant:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_640, 2026: 14_640}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      fourth_spouse:
+        age: {2025: 52, 2026: 53}
+        pension_income: {2025: 26_400, 2026: 26_400}
+      public_assistance_since_july:
+        age: {2025: 8, 2026: 9}
+        ssi_receives_public_income_maintenance: {2025: false, 2026: true}
+      fifth_claimant:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_640, 2026: 14_640}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      fifth_spouse:
+        age: {2025: 52, 2026: 53}
+        pension_income: {2025: 26_400, 2026: 26_400}
+      disabled_since_july:
+        age: {2025: 8, 2026: 9}
+        is_disabled: {2025: false, 2026: true}
+        meets_ssi_disability_criteria: {2025: false, 2026: true}
+    marital_units:
+      first: {members: [claimant, spouse]}
+      first_child: {members: [steady_child]}
+      second: {members: [second_claimant, second_spouse]}
+      second_child: {members: [left_school_in_june]}
+      third: {members: [third_claimant, third_spouse]}
+      third_child: {members: [turned_18_in_july]}
+      fourth: {members: [fourth_claimant, fourth_spouse]}
+      fourth_child: {members: [public_assistance_since_july]}
+      fifth: {members: [fifth_claimant, fifth_spouse]}
+      fifth_child: {members: [disabled_since_july]}
+    tax_units:
+      first: {members: [claimant, spouse, steady_child]}
+      second: {members: [second_claimant, second_spouse, left_school_in_june]}
+      third: {members: [third_claimant, third_spouse, turned_18_in_july]}
+      fourth: {members: [fourth_claimant, fourth_spouse, public_assistance_since_july]}
+      fifth: {members: [fifth_claimant, fifth_spouse, disabled_since_july]}
+    households:
+      first: {members: [claimant, spouse, steady_child], state_code: {2025: HI, 2026: HI}}
+      second: {members: [second_claimant, second_spouse, left_school_in_june], state_code: {2025: HI, 2026: HI}}
+      third: {members: [third_claimant, third_spouse, turned_18_in_july], state_code: {2025: HI, 2026: HI}}
+      fourth: {members: [fourth_claimant, fourth_spouse, public_assistance_since_july], state_code: {2025: HI, 2026: HI}}
+      fifth: {members: [fifth_claimant, fifth_spouse, disabled_since_july], state_code: {2025: HI, 2026: HI}}
+  output:
+    # A child of 8 has an allocation of $1,450 - $967 = $483 in November:
+    # $3,486 - ($1,220 + $2,200 - $483 - $20) = $569. January's is $497, so $583 in March.
+    # 416.1160(d), 416.1163(b) and 416.1856: none for a child of 19 out of school, a child
+    # of 18, a child on public assistance or a child eligible for SSI. Without it,
+    # $3,486 - ($1,220 + $2,200 - $20) = $86. After a change in December $569 is due. The
+    # entries are the same for every month of last year, so January's result stays.
+    hi_oss:
+      2026-01: [569, 0, 0, 86, 0, 0, 86, 0, 0, 86, 0, 0, 86, 0, 0]
+      2026-02: [569, 0, 0, 86, 0, 0, 86, 0, 0, 86, 0, 0, 86, 0, 0]
+      2026-03: [583, 0, 0, 86, 0, 0, 86, 0, 0, 86, 0, 0, 86, 0, 0]
+
+- name: A child who was on public assistance last year keeps January's allocation
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_640, 2026: 14_640}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      spouse:
+        age: {2025: 52, 2026: 53}
+        pension_income: {2025: 26_400, 2026: 26_400}
+      public_assistance_until_june:
+        age: {2025: 8, 2026: 9}
+        ssi_receives_public_income_maintenance: {2025: true, 2026: false}
+    marital_units:
+      first: {members: [claimant, spouse]}
+      first_child: {members: [public_assistance_until_june]}
+    tax_units:
+      first: {members: [claimant, spouse, public_assistance_until_june]}
+    households:
+      first: {members: [claimant, spouse, public_assistance_until_june], state_code: {2025: HI, 2026: HI}}
+  output:
+    # After assistance until June, $569 is due on November's $483, and after assistance until
+    # December $86. January's result, $583 on its $497, stays.
+    hi_oss:
+      2026-01: [583, 0, 0]
+      2026-02: [583, 0, 0]
+      2026-03: [583, 0, 0]
+
+- name: A child who worked and left school last year keeps January's allocation
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_640, 2026: 14_640}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      spouse:
+        age: {2025: 52, 2026: 53}
+        pension_income: {2025: 26_400, 2026: 26_400}
+      left_school_in_june:
+        age: {2025: 16, 2026: 17}
+        is_full_time_student: {2025: true, 2026: false}
+        employment_income: {2025: 3_600, 2026: 3_600}
+    marital_units:
+      first: {members: [claimant, spouse]}
+      first_child: {members: [left_school_in_june]}
+    tax_units:
+      first: {members: [claimant, spouse, left_school_in_june]}
+    households:
+      first: {members: [claimant, spouse, left_school_in_june], state_code: {2025: HI, 2026: HI}}
+  output:
+    # SI 01320.185 B.1: $300 of wages count from July, when the child is out of school.
+    # November's allocation is $483 - $300 = $183, so $269 is due after June. After
+    # December the full $483 gives $569. January's result stays: $497 - $300 = $197 and
+    # $3,486 - ($1,220 + $2,200 - $197 - $20) = $283.
+    hi_oss:
+      2026-01: [283, 0, 0]
+      2026-02: [283, 0, 0]
+      2026-03: [283, 0, 0]
+
+- name: A disabled worker who left school or turned 22 last year keeps January's wages
+  period: 2026-01
+  input:
+    people:
+      student:
+        age: {2025: 20, 2026: 21}
+        survivor_benefits: {2025: 13_200, 2026: 13_200}
+        employment_income: {2025: 8_400, 2026: 8_400}
+        is_disabled: {2025: true, 2026: true}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        is_full_time_student: {2025: true, 2026: true}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      left_school_in_june:
+        age: {2025: 20, 2026: 21}
+        survivor_benefits: {2025: 13_200, 2026: 13_200}
+        employment_income: {2025: 8_400, 2026: 8_400}
+        is_disabled: {2025: true, 2026: true}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        is_full_time_student: {2025: true, 2026: false}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      turned_22_in_july:
+        age: {2025: 21, 2026: 22}
+        survivor_benefits: {2025: 13_200, 2026: 13_200}
+        employment_income: {2025: 8_400, 2026: 8_400}
+        is_disabled: {2025: true, 2026: true}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        is_full_time_student: {2025: true, 2026: true}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [student]}
+      second: {members: [left_school_in_june]}
+      third: {members: [turned_22_in_july]}
+    tax_units:
+      first: {members: [student]}
+      second: {members: [left_school_in_june]}
+      third: {members: [turned_22_in_july]}
+    households:
+      first: {members: [student], state_code: {2025: HI, 2026: HI}}
+      second: {members: [left_school_in_june], state_code: {2025: HI, 2026: HI}}
+      third: {members: [turned_22_in_july], state_code: {2025: HI, 2026: HI}}
+  output:
+    # SI 00820.510 B.5: the exclusion ends when the person is no longer a student under 22.
+    # The student's $700 of wages are excluded: $1,823 - ($1,100 - $20) = $743.
+    # They count after June: $1,080 + ($700 - $65) / 2 = $1,397.50 and $1,823 - $1,397.50
+    # = $425.50. After a change in December $743 is due. The entries are the same, so
+    # January's result stays.
+    hi_oss:
+      2026-01: [743, 425.50, 425.50]
+      2026-02: [743, 425.50, 425.50]
+      2026-03: [743, 425.50, 425.50]
+
+- name: A child who turns 5 has last year's allocation in January
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_640, 2026: 14_640}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      spouse:
+        age: {2025: 52, 2026: 53}
+        pension_income: {2025: 26_400, 2026: 26_400}
+      turned_5:
+        age: {2025: 4, 2026: 5}
+    marital_units:
+      first: {members: [claimant, spouse]}
+      first_child: {members: [turned_5]}
+    tax_units:
+      first: {members: [claimant, spouse, turned_5]}
+    households:
+      first: {members: [claimant, spouse, turned_5], state_code: {2025: HI, 2026: HI}}
+  output:
+    # The model takes children of 5 to 17 for students. A child without earnings has the
+    # same allocation either way: $483 in November, so $569, and $497 from January, so $583.
+    hi_oss:
+      2026-01: [569, 0, 0]
+      2026-02: [569, 0, 0]
+      2026-03: [583, 0, 0]
+
+- name: A child who turns 5 leaves November's self-employment income of the spouse
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: {2025: 69, 2026: 70}
+        social_security: {2025: 15_840, 2026: 15_840}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      spouse:
+        age: {2025: 52, 2026: 53}
+        self_employment_income: {2025: 52_800, 2026: 21_180}
+      turned_5:
+        age: {2025: 4, 2026: 5}
+    marital_units:
+      first: {members: [claimant, spouse]}
+      first_child: {members: [turned_5]}
+    tax_units:
+      first: {members: [claimant, spouse, turned_5]}
+    households:
+      first: {members: [claimant, spouse, turned_5], state_code: {2025: HI, 2026: HI}}
+  output:
+    # November: ($4,400 × 0.9235 - $483 - $65) / 2 = $1,757.70 deemed,
+    # so $3,486 - ($1,300 + $1,757.70) = $428.30. From March the spouse's
+    # ($1,765 × 0.9235 - $497 - $65) / 2 = $533.98875 leaves more
+    # than the claimant's own $1,823 - $1,300 = $523, so $523 applies.
+    hi_oss:
+      2026-01: [428.30, 0, 0]
+      2026-02: [428.30, 0, 0]
+      2026-03: [523, 0, 0]
+
+- name: A spouse in a Medicaid facility who turned 65 last year has no deemed income
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_640, 2026: 14_640}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      turned_65_in_july:
+        age: {2025: 64, 2026: 65}
+        pension_income: {2025: 26_400, 2026: 26_400}
+        ssi_lives_in_medical_treatment_facility: {2025-01: true}
+        ssi_medicaid_pays_majority_of_care: {2025-01: true}
+    marital_units:
+      first: {members: [claimant, turned_65_in_july]}
+    tax_units:
+      first: {members: [claimant, turned_65_in_july]}
+    households:
+      first: {members: [claimant, turned_65_in_july], state_code: {2025: HI, 2026: HI}}
+  output:
+    # 416.414(b)(3): with one spouse of an eligible couple in the facility, each benefit
+    # is figured on the spouse's own countable income: $1,823 - ($1,220 - $20) = $623.
+    # 416.1163 deems income of an ineligible spouse only in the same household.
+    hi_oss:
+      2026-01: [623, 0]
+      2026-02: [623, 0]
+      2026-03: [623, 0]
+
+- name: A spouse in a Medicaid facility who was found disabled last year has no deemed income
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_640, 2026: 14_640}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      disabled_since_july:
+        age: {2025: 50, 2026: 51}
+        pension_income: {2025: 26_400, 2026: 26_400}
+        is_disabled: {2025: false, 2026: true}
+        meets_ssi_disability_criteria: {2025: false, 2026: true}
+        ssi_lives_in_medical_treatment_facility: {2025-01: true}
+        ssi_medicaid_pays_majority_of_care: {2025-01: true}
+    marital_units:
+      first: {members: [claimant, disabled_since_july]}
+    tax_units:
+      first: {members: [claimant, disabled_since_july]}
+    households:
+      first: {members: [claimant, disabled_since_july], state_code: {2025: HI, 2026: HI}}
+  output:
+    # As for the spouse who turned 65: $1,823 - ($1,220 - $20) = $623.
+    hi_oss:
+      2026-01: [623, 0]
+      2026-02: [623, 0]
+      2026-03: [623, 0]
+
+- name: A deeming flag entered for both years keeps January's result
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_640, 2026: 14_640}
+        is_ssi_spousal_deeming_applies: {2025: true, 2026: false}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      parted_in_june:
+        age: {2025: 52, 2026: 53}
+        pension_income: {2025: 26_400, 2026: 26_400}
+    marital_units:
+      first: {members: [claimant, parted_in_june]}
+    tax_units:
+      first: {members: [claimant, parted_in_june]}
+    households:
+      first: {members: [claimant, parted_in_june], state_code: {2025: HI, 2026: HI}}
+  output:
+    # 416.1163(f)(2): nothing is deemed from the month after a separation. After June,
+    # November has $1,200 of own countable income: $623. Last year's flag would give $86.
+    hi_oss:
+      2026-01: [623, 0]
+      2026-02: [623, 0]
+      2026-03: [623, 0]
+
+- name: A deeming flag entered for last year only keeps January's result
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_640, 2026: 14_640}
+        is_ssi_spousal_deeming_applies: {2025: false}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      together_since_june:
+        age: {2025: 52, 2026: 53}
+        pension_income: {2025: 26_400, 2026: 26_400}
+    marital_units:
+      first: {members: [claimant, together_since_june]}
+    tax_units:
+      first: {members: [claimant, together_since_june]}
+    households:
+      first: {members: [claimant, together_since_june], state_code: {2025: HI, 2026: HI}}
+  output:
+    # 416.1163(f)(3) deems from the month after the couple starts living together. After June
+    # November counts both pensions: $3,486 - ($1,220 + $2,200 - $20) = $86. If they have
+    # lived together only since January, $623 is due. The flag does not tell the month.
+    hi_oss:
+      2026-01: [86, 0]
+      2026-02: [86, 0]
+      2026-03: [86, 0]
+
+- name: A deemed amount entered for last year only keeps January's result
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_640, 2026: 14_640}
+        ssi_unearned_income_deemed_from_ineligible_spouse: {2025: 13_200}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      together_since_june:
+        age: {2025: 52, 2026: 53}
+        pension_income: {2025: 26_400, 2026: 26_400}
+    marital_units:
+      first: {members: [claimant, together_since_june]}
+    tax_units:
+      first: {members: [claimant, together_since_june]}
+    households:
+      first: {members: [claimant, together_since_june], state_code: {2025: HI, 2026: HI}}
+  output:
+    # $2,200 a month from July is $13,200 for the year. November's amount is $2,200, not a
+    # twelfth of the total: $3,486 - $3,400 = $86.
+    hi_oss:
+      2026-01: [86, 0]
+      2026-02: [86, 0]
+      2026-03: [86, 0]
+
+- name: An ineligible spouse status entered for one year keeps January's result
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_640, 2026: 14_640}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      parted_in_june:
+        age: {2025: 52, 2026: 53}
+        pension_income: {2025: 26_400, 2026: 26_400}
+        is_ssi_ineligible_spouse: {2026: false}
+    marital_units:
+      first: {members: [claimant, parted_in_june]}
+    tax_units:
+      first: {members: [claimant, parted_in_june]}
+    households:
+      first: {members: [claimant, parted_in_june], state_code: {2025: HI, 2026: HI}}
+  output:
+    # The entry does not tell the month. After a separation in June $623 is due.
+    hi_oss:
+      2026-01: [623, 0]
+      2026-02: [623, 0]
+      2026-03: [623, 0]
+
+- name: A student exclusion status entered differently for the two years keeps January's wages
+  period: 2026-01
+  input:
+    people:
+      left_school_in_june:
+        age: {2025: 20, 2026: 21}
+        survivor_benefits: {2025: 13_200, 2026: 13_200}
+        employment_income: {2025: 8_400, 2026: 8_400}
+        is_disabled: {2025: true, 2026: true}
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        is_ssi_blind_or_disabled_working_student_exclusion_eligible: {2025: 1, 2026: 0}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [left_school_in_june]}
+    tax_units:
+      first: {members: [left_school_in_june]}
+    households:
+      first: {members: [left_school_in_june], state_code: {2025: HI, 2026: HI}}
+  output:
+    # The $700 of wages count from July (SI 00820.510 B.5): $1,080 + ($700 - $65) / 2 =
+    # $1,397.50 and $1,823 - $1,397.50 = $425.50. After a change in December $743 is due.
+    hi_oss:
+      2026-01: [425.50]
+      2026-02: [425.50]
+      2026-03: [425.50]
+
+- name: Shelter support entered as a year's total keeps January's amount when it changed
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_640, 2026: 14_640}
+        ssi_receives_outside_shelter_support: {2025-01: true}
+        ssi_shelter_support_value: {2025: 1_200, 2026: 3_600}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [claimant]}
+    tax_units:
+      first: {members: [claimant]}
+    households:
+      first: {members: [claimant], state_code: {2025: HI, 2026: HI}}
+  output:
+    # $300 a month since September 2025: $1,823 - ($1,220 + $300 - $20) = $323. If the
+    # amount rose from $100 in January, $523 is due. The totals do not tell the month.
+    hi_oss:
+      2026-01: [323]
+      2026-02: [323]
+      2026-03: [323]
+
+- name: Shelter support entered by month tells when it changed
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_640, 2026: 14_640}
+        ssi_receives_outside_shelter_support: {2025-01: true}
+        ssi_shelter_support_value: {2025-01: 100, 2026-01: 300}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [claimant]}
+    tax_units:
+      first: {members: [claimant]}
+    households:
+      first: {members: [claimant], state_code: {2025: HI, 2026: HI}}
+  output:
+    # November and December: $1,823 - ($1,220 + $100 - $20) = $523. January's $300 gives $323.
+    hi_oss:
+      2026-01: [523]
+      2026-02: [523]
+      2026-03: [323]
+
+- name: Pretax premiums that began last year keep January's wages
+  period: 2026-01
+  input:
+    people:
+      worker:
+        age: {2025: 69, 2026: 70}
+        employment_income: {2025: 34_620, 2026: 34_620}
+        pre_tax_health_insurance_premiums: {2025: 2_400, 2026: 4_800}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [worker]}
+    tax_units:
+      first: {members: [worker]}
+    households:
+      first: {members: [worker], state_code: {2025: HI, 2026: HI}}
+  output:
+    # $400 a month since July: ($2,885 - $400 - $85) / 2 = $1,200 and $1,823 - $1,200 = $623.
+    # A twelfth of 2025's premiums is $200 and would give $523.
+    hi_oss:
+      2026-01: [623]
+      2026-02: [623]
+      2026-03: [623]
+
+- name: A year's unearned income entered as one total keeps January's amount when it changed
+  period: 2026-01
+  input:
+    people:
+      pensioner:
+        age: {2025: 69, 2026: 70}
+        ssi_unearned_income: {2025: 7_200, 2026: 14_400}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [pensioner]}
+    tax_units:
+      first: {members: [pensioner]}
+    households:
+      first: {members: [pensioner], state_code: {2025: HI, 2026: HI}}
+  output:
+    # $1,200 a month since July: $1,823 - ($1,200 - $20) = $643. A twelfth of 2025 is $600.
+    hi_oss:
+      2026-01: [643]
+      2026-02: [643]
+      2026-03: [643]
+
+- name: The claimant's own Social Security that fell keeps January's amount
+  period: 2026-01
+  input:
+    people:
+      retiree:
+        age: {2025: 69, 2026: 70}
+        social_security: {2025: 14_400, 2026: 13_200}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [retiree]}
+    tax_units:
+      first: {members: [retiree]}
+    households:
+      first: {members: [retiree], state_code: {2025: HI, 2026: HI}}
+  output:
+    # SI 02005.010 B.1.e: a fall does not count at once. $1,100 since November or earlier:
+    # $1,823 - ($1,100 - $20) = $743. A twelfth of 2025 is $1,200 and would give $643.
+    hi_oss:
+      2026-01: [743]
+      2026-02: [743]
+      2026-03: [743]
+
+- name: A cent more of the claimant's own Social Security counts at once and a cent less keeps January
+  period: 2026-01
+  absolute_error_margin: 0.004
+  input:
+    people:
+      cent_a_year_up:
+        age: {2025: 69, 2026: 70}
+        social_security: {2025: 12_000, 2026: 12_000.01}
+        self_employment_income: {2025: 10_380, 2026: 6_780}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      cent_a_month_up:
+        age: {2025: 69, 2026: 70}
+        social_security: {2025: 12_000, 2026: 12_000.12}
+        self_employment_income: {2025: 10_380, 2026: 6_780}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      cent_a_month_down:
+        age: {2025: 69, 2026: 70}
+        social_security: {2025: 12_000.12, 2026: 12_000}
+        self_employment_income: {2025: 10_380, 2026: 6_780}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [cent_a_year_up]}
+      second: {members: [cent_a_month_up]}
+      third: {members: [cent_a_month_down]}
+    tax_units:
+      first: {members: [cent_a_year_up]}
+      second: {members: [cent_a_month_up]}
+      third: {members: [cent_a_month_down]}
+    households:
+      first: {members: [cent_a_year_up], state_code: {2025: HI, 2026: HI}}
+      second: {members: [cent_a_month_up], state_code: {2025: HI, 2026: HI}}
+      third: {members: [cent_a_month_down], state_code: {2025: HI, 2026: HI}}
+  output:
+    # November: $1,823 - $980 - ($865 × 0.9235 - $65) / 2 = $476.08625.
+    # A rise of $0.01 / 12 leaves $476.09 payable, a monthly cent $476.08.
+    # January: $1,823 - $980 - ($565 × 0.9235 - $65) / 2 = $614.61125,
+    # paid as $614.62. Subtracting $0.01 / 12 leaves $614.61041…,
+    # or $614.61 after dropping digits beyond mills. A monthly cent gives
+    # $614.60125, also paid as $614.61. The fall has no known start
+    # month, so January's result stays for the third.
+    hi_oss:
+      2026-01: [476.09, 476.08, 614.62]
+      2026-02: [476.09, 476.08, 614.62]
+      2026-03: [614.61, 614.61, 614.62]
+
+- name: Self-employment income from a specified service business is spread over the year too
+  period: 2026-01
+  input:
+    people:
+      owner:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 12_000, 2026: 12_000}
+        sstb_self_employment_income: {2025: 10_380, 2026: 6_780}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [owner]}
+    tax_units:
+      first: {members: [owner]}
+    households:
+      first: {members: [owner], state_code: {2025: HI, 2026: HI}}
+  output:
+    # 416.1111(b): $1,000 of pension leaves $980 countable each month.
+    # November: $1,823 - $980 - ($865 × 0.9235 - $65) / 2 pays $476.09.
+    # January: $1,823 - $980 - ($565 × 0.9235 - $65) / 2 pays $614.62.
+    hi_oss:
+      2026-01: [476.09]
+      2026-02: [476.09]
+      2026-03: [614.62]
+
+- name: A deemed amount entered for the whole year counts for each of its months
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_640, 2026: 14_640}
+        ssi_unearned_income_deemed_from_ineligible_spouse: {2025: 13_200, 2026: 26_400}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      spouse:
+        age: {2025: 62, 2026: 63}
+        social_security: {2025: 13_200, 2026: 26_400}
+      other_claimant:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_640, 2026: 14_640}
+        ssi_unearned_income_deemed_from_ineligible_spouse: {2025: 13_200, 2026: 26_400}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      steady_spouse:
+        age: {2025: 62, 2026: 63}
+        social_security: {2025: 26_400, 2026: 26_400}
+    marital_units:
+      first: {members: [claimant, spouse]}
+      second: {members: [other_claimant, steady_spouse]}
+    tax_units:
+      first: {members: [claimant, spouse]}
+      second: {members: [other_claimant, steady_spouse]}
+    households:
+      first: {members: [claimant, spouse], state_code: {2025: HI, 2026: HI}}
+      second: {members: [other_claimant, steady_spouse], state_code: {2025: HI, 2026: HI}}
+  output:
+    # $3,486 - ($1,220 + $2,200 - $20) = $86 on the amount entered for 2026. A twelfth of
+    # 2025's is $1,100 and would leave the claimant's own $1,823 - $1,200 = $623.
+    hi_oss:
+      2026-01: [86, 0, 86, 0]
+      2026-02: [86, 0, 86, 0]
+      2026-03: [86, 0, 86, 0]
+
+- name: Alimony that a spouse paid last year keeps January's deemed income
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: {2025: 69, 2026: 70}
+        pension_income: {2025: 14_640, 2026: 14_640}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      paid_alimony_until_june:
+        age: {2025: 62, 2026: 63}
+        pension_income: {2025: 26_400, 2026: 26_400}
+        alimony_expense: {2025: 2_400, 2026: 0}
+    marital_units:
+      first: {members: [claimant, paid_alimony_until_june]}
+    tax_units:
+      first: {members: [claimant, paid_alimony_until_june]}
+    households:
+      first: {members: [claimant, paid_alimony_until_june], state_code: {2025: HI, 2026: HI}}
+  output:
+    # 416.1161(a)(10): none in November, so $3,486 - ($1,220 + $2,200 - $20) = $86. A twelfth
+    # of 2025 would take $200 off the spouse's income and give $286.
+    hi_oss:
+      2026-01: [86, 0]
+      2026-02: [86, 0]
+      2026-03: [86, 0]
+
+- name: A Social Security rise before November can move the cycle to January's income
+  period: 2026-01
+  input:
+    people:
+      since_july:
+        age: {2025: 69, 2026: 70}
+        social_security: {2025: 5_400, 2026: 10_800}
+        self_employment_income: {2025: 7_200, 2026: 1_200}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      all_year:
+        age: {2025: 69, 2026: 70}
+        social_security: {2025: 10_800, 2026: 10_800}
+        self_employment_income: {2025: 7_200, 2026: 1_200}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [since_july]}
+      second: {members: [all_year]}
+    tax_units:
+      first: {members: [since_july]}
+      second: {members: [all_year]}
+    households:
+      first: {members: [since_july], state_code: {2025: HI, 2026: HI}}
+      second: {members: [all_year], state_code: {2025: HI, 2026: HI}}
+  output:
+    # $900 of Social Security since July and $600 of self-employment income: November's
+    # $880 + ($600 - $65) / 2 = $1,147.50 is over the 2025 federal rate of $967. January's
+    # $880 + ($100 - $65) / 2 = $897.50 is below $994, so SI 02005.005 A.3 starts a new
+    # cycle on it, as with $900 all year. A twelfth of 2025, $450, would hide that.
+    hi_oss:
+      2026-01: [829, 829]
+      2026-02: [829, 829]
+      2026-03: [829, 829]
+
+- name: A Social Security rise before November can leave that month without a payment
+  period: 2026-01
+  input:
+    people:
+      since_july:
+        age: {2025: 69, 2026: 70}
+        social_security: {2025: 7_200, 2026: 14_400}
+        self_employment_income: {2025: 18_000, 2026: 4_380}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [since_july]}
+    tax_units:
+      first: {members: [since_july]}
+    households:
+      first: {members: [since_july], state_code: {2025: HI, 2026: HI}}
+  output:
+    # With $1,200 of Social Security since July, November's
+    # $1,180 + ($1,500 × 0.9235 - $65) / 2 = $1,840.125 exceeds
+    # $967 + $829 = $1,796, so nothing was paid. A twelfth of 2025's
+    # Social Security, $600, would hide that. SI 02005.005 A.2 uses
+    # January's $1,180 + ($365 × 0.9235 - $65) / 2 = $1,316.03875.
+    # $1,823 - $1,316.03875 pays $506.97.
+    hi_oss:
+      2026-01: [506.97]
+      2026-02: [506.97]
+      2026-03: [506.97]
+
+- name: A spouse's first Social Security this year cannot have come before November
+  period: 2026-01
+  input:
+    people:
+      first:
+        age: {2025: 69, 2026: 70}
+        social_security: {2025: 6_480, 2026: 6_480}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+      first_check:
+        age: {2025: 67, 2026: 68}
+        self_employment_income: {2025: 17_580, 2026: 1_980}
+        social_security: {2025: 0, 2026: 10_800}
+        hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}
+    marital_units:
+      first: {members: [first, first_check]}
+    tax_units:
+      first: {members: [first, first_check]}
+    households:
+      first: {members: [first, first_check], state_code: {2025: HI, 2026: HI}}
+  output:
+    # November: $540 - $20 + ($1,465 × 0.9235 - $65) / 2 = $1,163.96375,
+    # below $1,450. January: $1,440 - $20 + ($165 × 0.9235 - $65) / 2
+    # = $1,463.68875, below $1,491. Both months are federally eligible,
+    # so no new cycle starts. The $900 counts at once, leaving
+    # ($3,486 - $1,163.96375 - $900) / 2, or $711.02 each.
+    # From March each gets the full $1,995 / 2 = $997.50.
+    hi_oss:
+      2026-01: [711.02, 711.02]
+      2026-02: [711.02, 711.02]
+      2026-03: [997.50, 997.50]
+
+- name: The minimum payment and the full rate apply in January 2011
+  period: 2011-01
+  input:
+    people:
+      no_income:
+        age: 70
+        hi_oss_care_facility_type: COMMUNITY_CARE
+      near_the_ceiling:
+        age: 70
+        pension_income: 16_144.80
+        hi_oss_care_facility_type: COMMUNITY_CARE
+      at_home:
+        age: 70
+    marital_units:
+      first: {members: [no_income]}
+      second: {members: [near_the_ceiling]}
+      third: {members: [at_home]}
+    tax_units:
+      first: {members: [no_income]}
+      second: {members: [near_the_ceiling]}
+      third: {members: [at_home]}
+    households:
+      first: {members: [no_income], state_code: HI}
+      second: {members: [near_the_ceiling], state_code: HI}
+      third: {members: [at_home], state_code: HI}
+  output:
+    # SI 01415.043 E: $651.90. $674 + $651.90 = $1,325.90 and
+    # $1,325.90 - ($16,144.80 / 12 - $20) = $0.50, raised to $1.
+    hi_oss: [651.90, 1, 0]
+
+- name: Eligibility and the full rate in January 2010
+  period: 2010-01
+  input:
+    people:
+      resident:
+        age: 70
+        hi_oss_care_facility_type: DOMICILIARY_CARE_II
+      at_home:
+        age: 70
+    marital_units:
+      first: {members: [resident]}
+      second: {members: [at_home]}
+    tax_units:
+      first: {members: [resident]}
+      second: {members: [at_home]}
+    households:
+      first: {members: [resident], state_code: HI}
+      second: {members: [at_home], state_code: HI}
+  output:
+    # SI 01415.042 E: $759.90 for domiciliary care II.
+    hi_oss_eligible: [true, false]
+    hi_oss: [759.90, 0]
+
+- name: Community care, an eligible couple and a Medicaid facility in January 2003
+  period: 2003-01
+  input:
+    people:
+      single: {age: 70, hi_oss_care_facility_type: COMMUNITY_CARE}
+      husband: {age: 72, hi_oss_care_facility_type: COMMUNITY_CARE}
+      wife: {age: 70, hi_oss_care_facility_type: COMMUNITY_CARE}
+      resident: {age: 70, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY}
+    marital_units:
+      first: {members: [single]}
+      second: {members: [husband, wife]}
+      third: {members: [resident]}
+    tax_units:
+      first: {members: [single]}
+      second: {members: [husband, wife]}
+      third: {members: [resident]}
+    households:
+      first: {members: [single], state_code: HI}
+      second: {members: [husband, wife], state_code: HI}
+      third: {members: [resident], state_code: HI}
+  output:
+    # SI 01415.035 D: $521.90, $1,318.80 / 2 = $659.40 each and $0 in the facility.
+    hi_oss: [521.90, 659.40, 659.40, 0]
+
+- name: Community care, an eligible couple and a Medicaid facility in January 2004
+  period: 2004-01
+  input:
+    people:
+      single: {age: 70, hi_oss_care_facility_type: COMMUNITY_CARE}
+      husband: {age: 72, hi_oss_care_facility_type: COMMUNITY_CARE}
+      wife: {age: 70, hi_oss_care_facility_type: COMMUNITY_CARE}
+      resident: {age: 70, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY}
+    marital_units:
+      first: {members: [single]}
+      second: {members: [husband, wife]}
+      third: {members: [resident]}
+    tax_units:
+      first: {members: [single]}
+      second: {members: [husband, wife]}
+      third: {members: [resident]}
+    households:
+      first: {members: [single], state_code: HI}
+      second: {members: [husband, wife], state_code: HI}
+      third: {members: [resident], state_code: HI}
+  output:
+    # SI 01415.036 E: $521.90, $1,325.80 / 2 = $662.90 each and $0 in the facility.
+    hi_oss: [521.90, 662.90, 662.90, 0]
+
+- name: Community care, an eligible couple and a Medicaid facility in January 2005
+  period: 2005-01
+  input:
+    people:
+      single: {age: 70, hi_oss_care_facility_type: COMMUNITY_CARE}
+      husband: {age: 72, hi_oss_care_facility_type: COMMUNITY_CARE}
+      wife: {age: 70, hi_oss_care_facility_type: COMMUNITY_CARE}
+      resident: {age: 70, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY}
+    marital_units:
+      first: {members: [single]}
+      second: {members: [husband, wife]}
+      third: {members: [resident]}
+    tax_units:
+      first: {members: [single]}
+      second: {members: [husband, wife]}
+      third: {members: [resident]}
+    households:
+      first: {members: [single], state_code: HI}
+      second: {members: [husband, wife], state_code: HI}
+      third: {members: [resident], state_code: HI}
+  output:
+    # SI 01415.037 E: $521.90, $1,332.80 / 2 = $666.40 each and $0 in the facility.
+    hi_oss: [521.90, 666.40, 666.40, 0]
+
+- name: Community care, an eligible couple and a Medicaid facility in January 2006
+  period: 2006-01
+  input:
+    people:
+      single: {age: 70, hi_oss_care_facility_type: COMMUNITY_CARE}
+      husband: {age: 72, hi_oss_care_facility_type: COMMUNITY_CARE}
+      wife: {age: 70, hi_oss_care_facility_type: COMMUNITY_CARE}
+      resident: {age: 70, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY}
+    marital_units:
+      first: {members: [single]}
+      second: {members: [husband, wife]}
+      third: {members: [resident]}
+    tax_units:
+      first: {members: [single]}
+      second: {members: [husband, wife]}
+      third: {members: [resident]}
+    households:
+      first: {members: [single], state_code: HI}
+      second: {members: [husband, wife], state_code: HI}
+      third: {members: [resident], state_code: HI}
+  output:
+    # SI 01415.038 E: $521.90, $1,345.80 / 2 = $672.90 each and $0 in the facility.
+    hi_oss: [521.90, 672.90, 672.90, 0]
+
+- name: Community care, an eligible couple and a Medicaid facility in January 2007
+  period: 2007-01
+  input:
+    people:
+      single: {age: 70, hi_oss_care_facility_type: COMMUNITY_CARE}
+      husband: {age: 72, hi_oss_care_facility_type: COMMUNITY_CARE}
+      wife: {age: 70, hi_oss_care_facility_type: COMMUNITY_CARE}
+      resident: {age: 70, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY}
+    marital_units:
+      first: {members: [single]}
+      second: {members: [husband, wife]}
+      third: {members: [resident]}
+    tax_units:
+      first: {members: [single]}
+      second: {members: [husband, wife]}
+      third: {members: [resident]}
+    households:
+      first: {members: [single], state_code: HI}
+      second: {members: [husband, wife], state_code: HI}
+      third: {members: [resident], state_code: HI}
+  output:
+    # SI 01415.039 E: $621.90, $1,555.80 / 2 = $777.90 each and $0 in the facility.
+    hi_oss: [621.90, 777.90, 777.90, 0]
+
+- name: Community care, an eligible couple and a Medicaid facility in January 2008
+  period: 2008-01
+  input:
+    people:
+      single: {age: 70, hi_oss_care_facility_type: COMMUNITY_CARE}
+      husband: {age: 72, hi_oss_care_facility_type: COMMUNITY_CARE}
+      wife: {age: 70, hi_oss_care_facility_type: COMMUNITY_CARE}
+      resident: {age: 70, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY}
+    marital_units:
+      first: {members: [single]}
+      second: {members: [husband, wife]}
+      third: {members: [resident]}
+    tax_units:
+      first: {members: [single]}
+      second: {members: [husband, wife]}
+      third: {members: [resident]}
+    households:
+      first: {members: [single], state_code: HI}
+      second: {members: [husband, wife], state_code: HI}
+      third: {members: [resident], state_code: HI}
+  output:
+    # SI 01415.040 E: $641.90, $1,601.80 / 2 = $800.90 each and $20 in the facility.
+    hi_oss: [641.90, 800.90, 800.90, 20]
+
+- name: Community care, an eligible couple and a Medicaid facility in January 2009
+  period: 2009-01
+  input:
+    people:
+      single: {age: 70, hi_oss_care_facility_type: COMMUNITY_CARE}
+      husband: {age: 72, hi_oss_care_facility_type: COMMUNITY_CARE}
+      wife: {age: 70, hi_oss_care_facility_type: COMMUNITY_CARE}
+      resident: {age: 70, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY}
+    marital_units:
+      first: {members: [single]}
+      second: {members: [husband, wife]}
+      third: {members: [resident]}
+    tax_units:
+      first: {members: [single]}
+      second: {members: [husband, wife]}
+      third: {members: [resident]}
+    households:
+      first: {members: [single], state_code: HI}
+      second: {members: [husband, wife], state_code: HI}
+      third: {members: [resident], state_code: HI}
+  output:
+    # SI 01415.041 E: $651.90, $1,640.80 / 2 = $820.40 each and $20 in the facility.
+    hi_oss: [651.90, 820.40, 820.40, 20]

@@ -98,3 +98,145 @@
     # Exhibit I caps full-time registered care at $600. The co-payment is
     # $3,000 x 6% = $180. The annual subsidy is 12 x ($600 - $180).
     hi_child_care_subsidies: 5_040
+
+- name: Foster placement, protective services proxy, court plan and income ceiling
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &licensed
+        age: 35
+        employment_income_before_lsr: 84_000
+        weekly_hours_worked_before_lsr: 40
+        is_licensed_foster_parent: true
+      own: &protected
+        age: 4
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+        receives_or_needs_protective_services: true
+        hi_ccap_foster_placement: NOT_PLACED
+      b: {<<: *licensed}
+      placed: {<<: *protected, hi_ccap_foster_placement: PLACED, receives_or_needs_protective_services: false}
+      c: {<<: *licensed, is_licensed_foster_parent: false}
+      court: {<<: *protected}
+      d: {<<: *licensed}
+      unknown: {age: 4, immigration_status: CITIZEN, childcare_hours_per_week: 30, hi_ccap_provider_category: REGISTERED_FAMILY, receives_or_needs_protective_services: true}
+      e: {<<: *licensed, employment_income_before_lsr: 56_988}
+      limit: {<<: *protected}
+    tax_units:
+      t1: {members: [a, own]}
+      t2: {members: [b, placed]}
+      t3: {members: [c, court]}
+      t4: {members: [d, unknown]}
+      t5: {members: [e, limit]}
+    spm_units:
+      s1: &bill {members: [a, own], spm_unit_pre_subsidy_childcare_expenses: 7_200, takes_up_tanf_if_eligible: false}
+      s2: {<<: *bill, members: [b, placed]}
+      s3: {<<: *bill, members: [c, court], hi_ccap_has_court_ordered_child_care_plan: true}
+      s4: {<<: *bill, members: [d, unknown]}
+      s5: {<<: *bill, members: [e, limit]}
+    households:
+      h1: {members: [a, own], state_code: HI}
+      h2: {members: [b, placed], state_code: HI}
+      h3: {members: [c, court], state_code: HI}
+      h4: {members: [d, unknown], state_code: HI}
+      h5: {members: [e, limit], state_code: HI}
+  output:
+    # $7,000 > $4,749. Only placement, a court plan or the omitted-placement
+    # proxy waives the ceiling. At the ceiling pay 12 x (600 - 9% x 4,749).
+    hi_child_care_subsidies: [0, 7_200, 7_200, 7_200, 2_071.08]
+
+- name: Earnings at half time and below half time
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &worker {age: 35, employment_income_before_lsr: 54_000, weekly_hours_worked_before_lsr: 40}
+      half: &teen {age: 17, employment_income_before_lsr: 3_600, is_full_time_student: false, hi_ccap_is_at_least_half_time_student: true}
+      little: &care {age: 4, immigration_status: CITIZEN, childcare_hours_per_week: 30, hi_ccap_provider_category: REGISTERED_FAMILY}
+      b: {<<: *worker}
+      below: {<<: *teen, hi_ccap_is_at_least_half_time_student: false}
+      younger: {<<: *care}
+    tax_units:
+      t1: {members: [a, half, little]}
+      t2: {members: [b, below, younger]}
+    spm_units:
+      s1: {<<: *bill, members: [a, half, little]}
+      s2: {<<: *bill, members: [b, below, younger]}
+    households:
+      h1: {members: [a, half, little], state_code: HI}
+      h2: {members: [b, below, younger], state_code: HI}
+  output:
+    # Exhibit II: 12 x (600 - 8% x 4,500) vs 12 x (600 - 9% x 4,800).
+    hi_child_care_subsidies: [2_880, 2_016]
+
+- name: A placed foster child whose care is entered in monthly hours
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {<<: *licensed}
+      placed: &monthly_care
+        age: 4
+        immigration_status: CITIZEN
+        hi_ccap_provider_category: REGISTERED_FAMILY
+        hi_ccap_foster_placement: PLACED
+        hi_ccap_monthly_care_hours: {2022-01: 130, 2022-02: 130, 2022-03: 130, 2022-04: 130, 2022-05: 130, 2022-06: 130, 2022-07: 130, 2022-08: 130, 2022-09: 130, 2022-10: 130, 2022-11: 130, 2022-12: 130}
+      b: {<<: *licensed}
+      at_home: {age: 4, immigration_status: CITIZEN, hi_ccap_foster_placement: PLACED}
+      own: {<<: *monthly_care, hi_ccap_foster_placement: NOT_PLACED}
+    tax_units:
+      t1: {members: [a, placed]}
+      t2: {members: [b, at_home, own]}
+    spm_units:
+      s1: {<<: *bill, members: [a, placed]}
+      s2: {<<: *bill, members: [b, at_home, own]}
+    households:
+      h1: {members: [a, placed], state_code: HI}
+      h2: {members: [b, at_home, own], state_code: HI}
+  output:
+    # HAR 17-798.3-9(b)(1)(A). $7,000 is over the ceiling for two people
+    # (4,749) and three (5,867). Care of 130 hours for the foster child waives
+    # it: 12 x min(600, 600) = 7,200. The second foster child needs no care.
+    hi_child_care_subsidies: [7_200, 0]
+
+- name: A placed foster child whose care is entered by its monthly rate
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {<<: *licensed}
+      placed: &rated_care
+        age: 4
+        immigration_status: CITIZEN
+        hi_ccap_provider_category: REGISTERED_FAMILY
+        receives_or_needs_protective_services: true
+        hi_ccap_foster_placement: PLACED
+        hi_ccap_maximum_monthly_rate: {2022-01: 600, 2022-02: 600, 2022-03: 600, 2022-04: 600, 2022-05: 600, 2022-06: 600, 2022-07: 600, 2022-08: 600, 2022-09: 600, 2022-10: 600, 2022-11: 600, 2022-12: 600}
+      b: {<<: *licensed}
+      at_home:
+        age: 4
+        immigration_status: CITIZEN
+        hi_ccap_foster_placement: PLACED
+        hi_ccap_maximum_monthly_rate: {2022-01: 0, 2022-02: 0, 2022-03: 0, 2022-04: 0, 2022-05: 0, 2022-06: 0, 2022-07: 0, 2022-08: 0, 2022-09: 0, 2022-10: 0, 2022-11: 0, 2022-12: 0}
+      own: &own_rated {<<: *rated_care, hi_ccap_foster_placement: NOT_PLACED}
+      c: {<<: *licensed}
+      other: {<<: *own_rated}
+    tax_units:
+      t1: {members: [a, placed]}
+      t2: {members: [b, at_home, own]}
+      t3: {members: [c, other]}
+    spm_units:
+      s1: {<<: *bill, members: [a, placed]}
+      s2: {<<: *bill, members: [b, at_home, own]}
+      s3: {<<: *bill, members: [c, other]}
+    households:
+      h1: {members: [a, placed], state_code: HI}
+      h2: {members: [b, at_home, own], state_code: HI}
+      h3: {members: [c, other], state_code: HI}
+  output:
+    # The same ceilings. A rate of 600 shows the foster child's care: 12 x
+    # min(600, 600) = 7,200. A rate of 0 shows none, and the caretaker's own
+    # child doesn't waive the ceiling.
+    hi_child_care_subsidies: [7_200, 0, 0]

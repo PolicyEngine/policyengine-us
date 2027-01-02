@@ -1,0 +1,167 @@
+# R986-700-710 and R986-200-236(2)(h). With monthly SMI of $8,000,
+# the 85% limit is $6,800. Deduct $100 per earner and $100 medical.
+- name: Practice profit exceeds the limit.
+  period: 2026-01
+  input: &family
+    people:
+      parent: &practice
+        <<: &adult
+          age: {2026: 30}
+          own_children_in_household: {2026: 1}
+          weekly_hours_worked_before_lsr: {2026: 40}
+        sstb_self_employment_income: {2026: 90_000}
+      child: &child {age: {2026: 5}}
+    spm_units:
+      unit: {members: [parent, child], ut_ccap_smi: 8_000}
+    households:
+      home: {members: [parent, child], state_code: UT}
+  output: &over
+    # 90,000 / 12 = 7,500. Subtract 200 to get 7,300 > 6,800.
+    ut_ccap_gross_income: 7_500.0000
+    ut_ccap_countable_income: 7_300.0000
+    ut_ccap_income_eligible: false
+
+- name: Farm profit exceeds the limit.
+  period: 2026-01
+  input:
+    <<: *family
+    people:
+      parent: {<<: *adult, farm_operations_income: {2026: 90_000}}
+      child: *child
+  # 90,000 / 12 - 200 = 7,300 > 6,800.
+  output: *over
+
+- name: Practice profit at the inclusive limit.
+  period: 2026-01
+  input:
+    <<: *family
+    people:
+      parent: {<<: *adult, sstb_self_employment_income: {2026: 84_000}}
+      child: *child
+  output:
+    # 84,000 / 12 - 200 = 6,800.
+    ut_ccap_gross_income: 7_000.0000
+    ut_ccap_countable_income: 6_800.0000
+    ut_ccap_income_eligible: true
+
+- name: Farm profit one dollar over the monthly limit.
+  period: 2026-01
+  input:
+    <<: *family
+    people:
+      parent: {<<: *adult, farm_operations_income: {2026: 84_012}}
+      child: *child
+  output:
+    # 84,012 / 12 - 200 = 6,801.
+    ut_ccap_gross_income: 7_001.0000
+    ut_ccap_countable_income: 6_801.0000
+    ut_ccap_income_eligible: false
+
+- name: Practice profit generates the earner deduction.
+  period: 2026-01
+  input:
+    <<: *family
+    people:
+      parent: &small {<<: *adult, sstb_self_employment_income: {2026: 36_000}}
+      child: *child
+  output: &small_result
+    # 36,000 / 12 - 200 = 2,800. No child care bill to reimburse.
+    ut_ccap_gross_income: 3_000.0000
+    ut_ccap_countable_income: 2_800.0000
+    ut_ccap: 0.0000
+
+- name: Ordinary self-employment receives the same treatment.
+  period: 2026-01
+  input:
+    <<: *family
+    people:
+      parent: {<<: *adult, self_employment_income: {2026: 36_000}}
+      child: *child
+  # 36,000 / 12 - 200 = 2,800 with no bill.
+  output: *small_result
+
+- name: Farm loss cannot offset wages.
+  period: 2026-01
+  input:
+    <<: *family
+    people:
+      parent:
+        <<: &worker {<<: *adult, employment_income: {2026: 36_000}}
+        farm_operations_income: {2026: -24_000}
+      child: *child
+  output:
+    # (36,000 + 0) / 12 = 3,000.
+    ut_ccap_gross_income: 3_000.0000
+
+- name: Ordinary self-employment loss still offsets wages.
+  period: 2026-01
+  input:
+    <<: *family
+    people:
+      parent: {<<: *worker, self_employment_income: {2026: -24_000}}
+      child: *child
+  output:
+    # (36,000 - 24,000) / 12 = 1,000.
+    ut_ccap_gross_income: 1_000.0000
+
+- name: A nonclient grandparent contributes neither profit nor a deduction.
+  period: 2026-01
+  input:
+    people:
+      parent: *worker
+      child: *child
+      grandparent: {age: {2026: 65}, sstb_self_employment_income: {2026: 24_000}}
+    spm_units:
+      unit: {members: [parent, child, grandparent], ut_ccap_smi: 8_000}
+    households:
+      home: {members: [parent, child, grandparent], state_code: UT}
+  output:
+    # Only parental wages count. 36,000 / 12 - 200 = 2,800.
+    ut_ccap_gross_income: 3_000.0000
+    ut_ccap_countable_income: 2_800.0000
+
+- name: Wages alone with default SMI.
+  period: 2026-01
+  input:
+    people:
+      w: &wages {<<: *adult, employment_income: {2026: 24_000}}
+      wc: *child
+    spm_units:
+      wages: &wu {members: [w, wc]}
+    households:
+      wages: &wh {members: [w, wc], state_code: UT}
+  output:
+    # 24,000 / 12 - 200 = 1,800.
+    ut_ccap_gross_income: 2_000.0000
+    ut_ccap_countable_income: 1_800.0000
+    ut_ccap_income_eligible: true
+
+- name: Each family counts only its own earnings.
+  period: 2026-01
+  input:
+    people: {a: *practice, ac: *child, b: *small, bc: *child, w: *wages, wc: *child}
+    spm_units:
+      high: &au {members: [a, ac]}
+      low: &bu {members: [b, bc]}
+      wages: *wu
+    households:
+      high: &ah {members: [a, ac], state_code: UT}
+      low: &bh {members: [b, bc], state_code: UT}
+      wages: *wh
+  output:
+    # Divide each of 90,000, 36,000 and 24,000 by 12, then deduct 200.
+    ut_ccap_gross_income: [7_500.0000, 3_000.0000, 2_000.0000]
+    ut_ccap_countable_income: [7_300.0000, 2_800.0000, 1_800.0000]
+    ut_ccap_income_eligible: [false, true, true]
+
+- name: Reversing families preserves their income and eligibility.
+  period: 2026-01
+  input:
+    people: {w: *wages, wc: *child, b: *small, bc: *child, a: *practice, ac: *child}
+    spm_units: {wages: *wu, low: *bu, high: *au}
+    households: {wages: *wh, low: *bh, high: *ah}
+  output:
+    # Divide each of 24,000, 36,000 and 90,000 by 12, then deduct 200.
+    ut_ccap_gross_income: [2_000.0000, 3_000.0000, 7_500.0000]
+    ut_ccap_countable_income: [1_800.0000, 2_800.0000, 7_300.0000]
+    ut_ccap_income_eligible: [true, true, false]

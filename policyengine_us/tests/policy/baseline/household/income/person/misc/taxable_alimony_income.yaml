@@ -76,3 +76,302 @@
     taxable_alimony_income: 0
     irs_gross_income: 0
     adjusted_gross_income: 0
+
+- name: A 2021 modification expressly adopting repeal excludes a disabled mother's alimony in New York.
+  period: 2024
+  input:
+    people:
+      filer:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 50_000
+      mother:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+        divorce_year: 2017
+        alimony_income: 6_000
+        alimony_agreement_adopts_repeal: true
+      other_filer:
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 50_000
+      other_recipient:
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_permanently_and_totally_disabled: true
+        divorce_year: 2017
+        alimony_income: 6_000
+        alimony_agreement_adopts_repeal: false
+    tax_units:
+      family: {members: [filer, mother]}
+      other_unit: {members: [other_filer, other_recipient]}
+    households:
+      home: {members: [filer, mother], state_code: NY}
+      other_home: {members: [other_filer, other_recipient], state_code: NY}
+  output:
+    # IRS Topic 452: $6,000 x 0 with express adoption, $6,000 x 1 without.
+    taxable_alimony_income: [0, 0, 0, 6_000]
+    # Only the parent with $0 gross income qualifies the filer.
+    filing_status: [HEAD_OF_HOUSEHOLD, SINGLE]
+    # NY Tax Law 616(a): one or zero dependents x $1,000.
+    ny_exemptions: [1_000, 0]
+
+- name: 2018 agreement in 2018 with the repeal flag true.
+  period: 2018
+  input:
+    divorce_year: 2018
+    alimony_agreement_adopts_repeal: true
+    alimony_income: 6_000
+  output:
+    # Pub. L. 115-97 section 11051(c): before repeal, $6,000 x 1.
+    taxable_alimony_income: 6_000
+
+- name: 2018 agreement in 2019 with the repeal flag true.
+  period: 2019
+  input:
+    divorce_year: 2018
+    alimony_agreement_adopts_repeal: true
+    alimony_income: 6_000
+  output:
+    # Pub. L. 115-97 section 11051(c): express adoption, $6,000 x 0.
+    taxable_alimony_income: 0
+
+- name: 2018 agreement in 2019 with the repeal flag false.
+  period: 2019
+  input:
+    divorce_year: 2018
+    alimony_agreement_adopts_repeal: false
+    alimony_income: 6_000
+  output:
+    # Pub. L. 115-97 section 11051(c): old rules retained, $6,000 x 1.
+    taxable_alimony_income: 6_000
+
+- name: 2019 agreement in 2019 with the repeal flag false.
+  period: 2019
+  input:
+    divorce_year: 2019
+    alimony_agreement_adopts_repeal: false
+    alimony_income: 6_000
+  output:
+    # Pub. L. 115-97 section 11051(c): new agreement, $6,000 x 0.
+    taxable_alimony_income: 0
+
+- name: Georgia counts only taxable alimony in the retirement exclusion.
+  period: 2024
+  input:
+    people:
+      modified:
+        age: 67
+        is_tax_unit_head: true
+        employment_income: 40_000
+        taxable_private_pension_income: 30_000
+        divorce_year: 2017
+        alimony_income: 6_000
+        alimony_agreement_adopts_repeal: true
+      unchanged:
+        age: 67
+        is_tax_unit_head: true
+        employment_income: 40_000
+        taxable_private_pension_income: 30_000
+        divorce_year: 2017
+        alimony_income: 6_000
+        alimony_agreement_adopts_repeal: false
+    tax_units:
+      first: {members: [modified]}
+      second: {members: [unchanged]}
+    households:
+      first: {members: [modified], state_code: GA}
+      second: {members: [unchanged], state_code: GA}
+  output:
+    taxable_alimony_income: [0, 6_000]
+    # IT-511 Schedule 1: $5,000 of earnings + $30,000 pension + taxable alimony.
+    ga_retirement_exclusion: [35_000, 41_000]
+    ga_taxable_income: [23_000, 23_000]
+
+- name: California excludes alimony received under a new 2026 agreement.
+  period: 2026
+  input:
+    state_code: CA
+    age: 40
+    employment_income: 50_000
+    divorce_year: 2026
+    alimony_income: 6_000
+  output:
+    taxable_alimony_income: 0
+    # California FTB, Alimony: only the wages enter state AGI.
+    ca_agi: 50_000
+
+- name: 2019 agreement in 2019 with the repeal flag true.
+  period: 2019
+  input:
+    divorce_year: 2019
+    alimony_agreement_adopts_repeal: true
+    alimony_income: 6_000
+  output:
+    # Pub. L. 115-97 section 11051(c): new agreement, $6,000 x 0.
+    taxable_alimony_income: 0
+
+- name: New York adds receipts only for the filer with both elections.
+  period: 2024
+  input:
+    people:
+      both:
+        age: 43
+        is_tax_unit_head: true
+        employment_income: 52_000
+        divorce_year: 2018
+        alimony_income: 30_000
+        alimony_agreement_adopts_repeal: true
+        ny_alimony_agreement_adopts_section_612_w: true
+      federal_only:
+        age: 43
+        is_tax_unit_head: true
+        employment_income: 52_000
+        divorce_year: 2018
+        alimony_income: 30_000
+        alimony_agreement_adopts_repeal: true
+    tax_units:
+      first: {members: [both]}
+      second: {members: [federal_only]}
+    households:
+      first: {members: [both], state_code: NY}
+      second: {members: [federal_only], state_code: NY}
+  output:
+    taxable_alimony_income: [0, 0]
+    adjusted_gross_income: [52_000, 52_000]
+    ny_recomputed_federal_agi: [52_000, 52_000]
+    # IT-225 A-119 applies only to the first return ($52,000 + $30,000).
+    ny_agi: [82_000, 52_000]
+    # IT-201 single schedule after $8,000 standard deduction:
+    # $599.50 + 5.5% x ($74,000 or $44,000 less $13,900).
+    ny_income_tax_before_credits: [3_905, 2_255]
+
+- name: Georgia excludes untaxed receipts from the retirement worksheet even without a repeal election.
+  period: 2024
+  input:
+    state_code: GA
+    age: 67
+    employment_income: 52_000
+    divorce_year: 2019
+    alimony_income: 12_200
+  output:
+    taxable_alimony_income: 0
+    # Rule 560-7-4-.02(3) counts $5,000 wages plus $0 taxable alimony.
+    ga_retirement_exclusion: 5_000
+    # ($52,000 - $5,000 - $12,000 standard deduction) x 5.39%.
+    # Counting $12,200 again gave $22,800 x 5.39% = $1,228.92.
+    ga_taxable_income: 35_000
+    ga_income_tax: 1_886.50
+
+- name: Georgia excludes untaxed alimony from retirement income in 2019.
+  period: 2019
+  input:
+    state_code: GA
+    age: 67
+    employment_income: 52_000
+    divorce_year: 2019
+    alimony_income: 12_200
+  output:
+    # Rule 560-7-4-.02(3): $4,000 of earnings + $0 taxable out of $12,200.
+    ga_retirement_exclusion: 4_000
+
+- name: Georgia excludes untaxed alimony from retirement income in 2020.
+  period: 2020
+  input:
+    state_code: GA
+    age: 67
+    employment_income: 52_000
+    divorce_year: 2019
+    alimony_income: 12_200
+  output:
+    # Rule 560-7-4-.02(3): $4,000 of earnings + $0 taxable out of $12,200.
+    ga_retirement_exclusion: 4_000
+
+- name: Georgia retirement sources use taxable receipts from the 2021 worksheet in 2021.
+  period: 2021
+  input:
+    state_code: GA
+    age: 67
+    employment_income: 52_000
+    divorce_year: 2019
+    alimony_income: 12_200
+  output:
+    # $4,000 of earnings plus $0 taxable alimony.
+    ga_retirement_exclusion: 4_000
+
+- name: Georgia counts taxable alimony only for the unchanged 2018 agreement in 2019.
+  period: 2019
+  input:
+    people:
+      modified:
+        age: 79
+        is_tax_unit_head: true
+        employment_income: 115_000
+        divorce_year: 2018
+        alimony_income: 12_400
+        alimony_agreement_adopts_repeal: true
+      first_child:
+        age: 7
+        is_tax_unit_dependent: true
+      unchanged:
+        age: 79
+        is_tax_unit_head: true
+        employment_income: 115_000
+        divorce_year: 2018
+        alimony_income: 12_400
+      second_child:
+        age: 7
+        is_tax_unit_dependent: true
+    tax_units:
+      first: {members: [modified, first_child]}
+      second: {members: [unchanged, second_child]}
+    households:
+      first: {members: [modified, first_child], state_code: GA}
+      second: {members: [unchanged, second_child], state_code: GA}
+  output:
+    # Section 11051(c) leaves only the unchanged agreement taxable.
+    adjusted_gross_income: [115_000, 127_400]
+    # Rule 560-7-4-.02(3) allows $4,000 of wages plus taxable receipts.
+    ga_retirement_exclusion: [4_000, 16_400]
+    # $115,000 - $4,000 = $127,400 - $16,400.
+    ga_agi: [111_000, 111_000]
+
+- name: Georgia counts taxable alimony only for the unchanged 2018 agreement in 2020.
+  period: 2020
+  input:
+    people:
+      modified:
+        age: 79
+        is_tax_unit_head: true
+        employment_income: 115_000
+        divorce_year: 2018
+        alimony_income: 12_400
+        alimony_agreement_adopts_repeal: true
+      first_child:
+        age: 7
+        is_tax_unit_dependent: true
+      unchanged:
+        age: 79
+        is_tax_unit_head: true
+        employment_income: 115_000
+        divorce_year: 2018
+        alimony_income: 12_400
+      second_child:
+        age: 7
+        is_tax_unit_dependent: true
+    tax_units:
+      first: {members: [modified, first_child]}
+      second: {members: [unchanged, second_child]}
+    households:
+      first: {members: [modified, first_child], state_code: GA}
+      second: {members: [unchanged, second_child], state_code: GA}
+  output:
+    # Section 11051(c) leaves only the unchanged agreement taxable.
+    adjusted_gross_income: [115_000, 127_400]
+    # Rule 560-7-4-.02(3) allows $4,000 of wages plus taxable receipts.
+    ga_retirement_exclusion: [4_000, 16_400]
+    # $115,000 - $4,000 = $127,400 - $16,400.
+    ga_agi: [111_000, 111_000]

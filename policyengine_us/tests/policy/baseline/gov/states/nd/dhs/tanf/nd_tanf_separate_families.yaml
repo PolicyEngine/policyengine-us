@@ -1,0 +1,2084 @@
+# 400-19-110-05 and N.D.A.C. 75-02-01.2-22, -43, -63(6).
+# Each pair gets $739 per eligible month, or $8,868 over twelve months.
+# From April a $9,000 share permits nine payments, or $6,651 per pair.
+# A combined four-person grant is $1,175 per month, or $14,100 a year.
+- name: One own child per parent
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1}
+      d: {age: 6, person_id: 4}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 17736
+
+- name: Each child names one resident and one absent parent
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1}
+      b: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c: {age: 36, person_id: 3}
+      d: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 17736
+
+- name: Half the lot each means two grants from April
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1}
+      d: {age: 6, person_id: 4}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b], nd_tanf_family_real_estate_share: 0.5}
+      c: {members: [c, d], nd_tanf_family_real_estate_share: 0.5}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND, household_other_real_estate_equity: 18000}
+  output:
+    nd_tanf: 13302
+
+- name: A sole owner needs no entry from the other family
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1}
+      d: {age: 6, person_id: 4}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b], nd_tanf_family_real_estate_share: 1}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND, household_other_real_estate_equity: 16000}
+  output:
+    nd_tanf: 8868
+
+- name: Savings at the combined limit belong to one parent
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1, bank_account_assets: 15500}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1}
+      d: {age: 6, person_id: 4}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 8868
+
+- name: Savings above the combined limit belong to one parent
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1, bank_account_assets: 21000}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1}
+      d: {age: 6, person_id: 4}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 8868
+
+- name: Each parent gets $729.01 per month in unemployment
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1, unemployment_compensation: 8748.12}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1, unemployment_compensation: 8748.12}
+      d: {age: 6, person_id: 4}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 0
+
+- name: Each parent gets $729 per month in unemployment
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1, unemployment_compensation: 8748}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1, unemployment_compensation: 8748}
+      d: {age: 6, person_id: 4}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 240
+
+- name: Each parent gets $728.99 per month in unemployment
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1, unemployment_compensation: 8747.88}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1, unemployment_compensation: 8747.88}
+      d: {age: 6, person_id: 4}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 240
+
+- name: Neither member of the second family has eligible status
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1, immigration_status: UNDOCUMENTED}
+      d: {age: 6, person_id: 4, immigration_status: UNDOCUMENTED}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 8868
+
+- name: Full time and due to finish before 19
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1}
+      d: {age: 18, person_id: 4, is_in_secondary_school: true, nd_tanf_is_full_time_student: true, nd_tanf_expected_to_finish_school_before_19: true}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 17736
+
+- name: Three separate families
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1}
+      d: {age: 6, person_id: 4}
+      e: {age: 37, person_id: 5, own_children_in_household: 1}
+      f: {age: 8, person_id: 6}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+      e: {members: [e, f]}
+    spm_units:
+      family: {members: [a, b, c, d, e, f]}
+    households:
+      home: {members: [a, b, c, d, e, f], state_code: ND}
+  output:
+    nd_tanf: 26604
+
+- name: Support paid by an excluded parent leaves a monthly grant of $39
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, bank_account_assets: 20000, child_support_expense: 3600}
+      b: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c: {age: 36, person_id: 3, unemployment_compensation: 8400}
+      d: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 468
+
+- name: Only the single parent has a deprived child
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1}
+      b: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 5}
+      c: {age: 36, person_id: 3}
+      d: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+      e: {age: 37, person_id: 5}
+    marital_units:
+      a: {members: [a, e]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, e, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d, e]}
+    households:
+      home: {members: [a, b, c, d, e], state_code: ND}
+  output:
+    nd_tanf: 8868
+
+- name: Incapacity qualifies the married parents too
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1}
+      b: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 5}
+      c: {age: 36, person_id: 3}
+      d: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+      e: {age: 37, person_id: 5, is_disabled: true, ssi: 0}
+    marital_units:
+      a: {members: [a, e]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, e, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d, e]}
+    households:
+      home: {members: [a, b, c, d, e], state_code: ND}
+  output:
+    nd_tanf: 20412
+
+- name: One adult reports both children despite local links
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 2}
+      b: {age: 7, person_id: 2, parent_1_id: 1}
+      c: {age: 36, person_id: 3}
+      d: {age: 6, person_id: 4, parent_1_id: 3}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 14100
+
+- name: One adult reports both children and the old equity still counts
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 2, bank_account_assets: 6000}
+      b: {age: 7, person_id: 2, parent_1_id: 1}
+      c: {age: 36, person_id: 3}
+      d: {age: 6, person_id: 4, parent_1_id: 3}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d], nd_tanf_reported_real_estate_equity: {2025: 12000}}
+    households:
+      home: {members: [a, b, c, d], state_code: ND, household_other_real_estate_equity: 0}
+  output:
+    nd_tanf: 0
+
+- name: One link per child leaves parentage open
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1}
+      b: {age: 7, person_id: 2, parent_1_id: 1}
+      c: {age: 36, person_id: 3}
+      d: {age: 6, person_id: 4, parent_1_id: 3}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 14100
+
+- name: One link per child leaves one limit for the lot
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1}
+      b: {age: 7, person_id: 2, parent_1_id: 1}
+      c: {age: 36, person_id: 3}
+      d: {age: 6, person_id: 4, parent_1_id: 3}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND, household_other_real_estate_equity: 19000}
+  output:
+    nd_tanf: 0
+
+- name: Only one parent named beside the couple
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1}
+      b: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 5}
+      c: {age: 36, person_id: 3}
+      d: {age: 6, person_id: 4, parent_1_id: 3}
+      e: {age: 37, person_id: 5}
+    marital_units:
+      a: {members: [a, e]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, e, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d, e]}
+    households:
+      home: {members: [a, b, c, d, e], state_code: ND}
+  output:
+    nd_tanf: 14100
+
+- name: No owner named for land
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1}
+      d: {age: 6, person_id: 4}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND, household_other_real_estate_equity: 16000}
+  output:
+    nd_tanf: 10575
+
+- name: No owner named for cash
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1}
+      d: {age: 6, person_id: 4}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d], spm_unit_cash_assets: 15500}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 10575
+
+- name: Work child care belongs to the whole unit
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1}
+      d: {age: 6, person_id: 4}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d], nd_tanf_work_child_care_expenses: {2026-01: 200, 2026-02: 200, 2026-03: 200, 2026-04: 200, 2026-05: 200, 2026-06: 200, 2026-07: 200, 2026-08: 200, 2026-09: 200, 2026-10: 200, 2026-11: 200, 2026-12: 200}}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 14100
+
+- name: Full time but no completion date
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1}
+      d: {age: 18, person_id: 4, is_in_secondary_school: true, nd_tanf_is_full_time_student: true}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 14100
+
+- name: Secondary school without further details
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1}
+      d: {age: 18, person_id: 4, is_in_secondary_school: true}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 14100
+
+- name: Both school answers negative
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1}
+      d: {age: 18, person_id: 4, is_in_secondary_school: true, nd_tanf_is_full_time_student: false, nd_tanf_expected_to_finish_school_before_19: false}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 14100
+
+- name: A part-time student alongside a younger sibling
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 2}
+      d: {age: 18, person_id: 4, is_in_secondary_school: true, nd_tanf_is_full_time_student: false, nd_tanf_expected_to_finish_school_before_19: true}
+      e: {age: 7, person_id: 5}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d, e]}
+    spm_units:
+      family: {members: [a, b, c, d, e]}
+    households:
+      home: {members: [a, b, c, d, e], state_code: ND}
+  output:
+    nd_tanf: 16716
+
+- name: Only the second parent lacks eligible status
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1, immigration_status: UNDOCUMENTED}
+      d: {age: 6, person_id: 4}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 14100
+
+- name: Default entries identify no separate family
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, nd_tanf_is_full_time_student: false, nd_tanf_expected_to_finish_school_before_19: false}
+      b: {age: 7, person_id: 2, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, nd_tanf_is_full_time_student: false, nd_tanf_expected_to_finish_school_before_19: false}
+      c: {age: 36, person_id: 3, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, nd_tanf_is_full_time_student: false, nd_tanf_expected_to_finish_school_before_19: false}
+      d: {age: 18, person_id: 4, is_in_secondary_school: true, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, nd_tanf_is_full_time_student: false, nd_tanf_expected_to_finish_school_before_19: false}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b], nd_tanf_family_real_estate_share: -1}
+      c: {members: [c, d], nd_tanf_family_real_estate_share: -1}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 14100
+
+- name: Land fell to zero this year
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, bank_account_assets: 12000}
+      b: {age: 7, person_id: 2}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+    tax_units:
+      a: {members: [a, b]}
+    spm_units:
+      family: {members: [a, b], nd_tanf_reported_real_estate_equity: {2025: 4000}}
+    households:
+      home: {members: [a, b], state_code: ND, household_other_real_estate_equity: {2025: 4000, 2026: 0}}
+  output:
+    nd_tanf: 6651
+
+- name: Land fell to zero last year
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, bank_account_assets: 12000}
+      b: {age: 7, person_id: 2}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+    tax_units:
+      a: {members: [a, b]}
+    spm_units:
+      family: {members: [a, b], nd_tanf_reported_real_estate_equity: {2024: 4000}}
+    households:
+      home: {members: [a, b], state_code: ND, household_other_real_estate_equity: {2024: 4000, 2025: 0}}
+  output:
+    nd_tanf: 6651
+
+- name: A report alone does not prove a sale
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, bank_account_assets: 12000}
+      b: {age: 7, person_id: 2}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+    tax_units:
+      a: {members: [a, b]}
+    spm_units:
+      family: {members: [a, b], nd_tanf_reported_real_estate_equity: {2025: 4000}}
+    households:
+      home: {members: [a, b], state_code: ND}
+  output:
+    nd_tanf: 0
+
+- name: A prior zero report still counts despite new land
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1}
+      b: {age: 7, person_id: 2}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+    tax_units:
+      a: {members: [a, b]}
+    spm_units:
+      family: {members: [a, b], nd_tanf_reported_real_estate_equity: {2025: 0}}
+    households:
+      home: {members: [a, b], state_code: ND, household_other_real_estate_equity: 21000}
+  output:
+    nd_tanf: 8868
+
+- name: A second unit in the home prevents inferring a sale
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1}
+      b: {age: 7, person_id: 2}
+      e: {age: 37, person_id: 5}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      e: {members: [e]}
+    tax_units:
+      a: {members: [a, b]}
+      e: {members: [e]}
+    spm_units:
+      family: {members: [a, b], nd_tanf_reported_real_estate_equity: {2025: 21000}}
+      other: {members: [e]}
+    households:
+      home: {members: [a, b, e], state_code: ND}
+  output:
+    nd_tanf: [0, 0]
+
+- name: Savings a cent below the March limit
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1, bank_account_assets: 5999.99}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1}
+      d: {age: 6, person_id: 4}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 17736
+
+- name: Savings at the March limit
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1, bank_account_assets: 6000}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1}
+      d: {age: 6, person_id: 4}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 17736
+
+- name: Savings a cent above the March limit
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1, bank_account_assets: 6000.01}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1}
+      d: {age: 6, person_id: 4}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 15519
+
+- name: Savings a cent below the April limit
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1, bank_account_assets: 14999.99}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1}
+      d: {age: 6, person_id: 4}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 15519
+
+- name: Savings at the April limit
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1, bank_account_assets: 15000}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1}
+      d: {age: 6, person_id: 4}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 15519
+
+- name: Savings a cent above the April limit
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1, bank_account_assets: 15000.01}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1}
+      d: {age: 6, person_id: 4}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 8868
+
+- name: A minor needs no school entries
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1}
+      d: {age: 17, person_id: 4, is_in_secondary_school: true}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 17736
+
+- name: At 19 the second return has no qualifying child
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1}
+      d: {age: 19, person_id: 4, is_in_secondary_school: true, nd_tanf_is_full_time_student: true, nd_tanf_expected_to_finish_school_before_19: true}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 11544
+
+# Repeat each household alongside one with different entries.
+- name: One own child per parent / At 19 the second return has no qualifying child
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1}
+      d: {age: 6, person_id: 4}
+      a2: {age: 35, person_id: 1, own_children_in_household: 1}
+      b2: {age: 7, person_id: 2}
+      c2: {age: 36, person_id: 3, own_children_in_household: 1}
+      d2: {age: 19, person_id: 4, is_in_secondary_school: true, nd_tanf_is_full_time_student: true, nd_tanf_expected_to_finish_school_before_19: true}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      a2: {members: [a2]}
+      b2: {members: [b2]}
+      c2: {members: [c2]}
+      d2: {members: [d2]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+      a2: {members: [a2, b2]}
+      c2: {members: [c2, d2]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+      family2: {members: [a2, b2, c2, d2]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+      home2: {members: [a2, b2, c2, d2], state_code: ND}
+  output:
+    nd_tanf: [17736, 11544]
+
+- name: Each child names one resident and one absent parent / A minor needs no school entries
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1}
+      b: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c: {age: 36, person_id: 3}
+      d: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+      a2: {age: 35, person_id: 1, own_children_in_household: 1}
+      b2: {age: 7, person_id: 2}
+      c2: {age: 36, person_id: 3, own_children_in_household: 1}
+      d2: {age: 17, person_id: 4, is_in_secondary_school: true}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      a2: {members: [a2]}
+      b2: {members: [b2]}
+      c2: {members: [c2]}
+      d2: {members: [d2]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+      a2: {members: [a2, b2]}
+      c2: {members: [c2, d2]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+      family2: {members: [a2, b2, c2, d2]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+      home2: {members: [a2, b2, c2, d2], state_code: ND}
+  output:
+    nd_tanf: [17736, 17736]
+
+- name: Half the lot each means two grants from April / Savings a cent above the April limit
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1}
+      d: {age: 6, person_id: 4}
+      a2: {age: 35, person_id: 1, own_children_in_household: 1, bank_account_assets: 15000.01}
+      b2: {age: 7, person_id: 2}
+      c2: {age: 36, person_id: 3, own_children_in_household: 1}
+      d2: {age: 6, person_id: 4}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      a2: {members: [a2]}
+      b2: {members: [b2]}
+      c2: {members: [c2]}
+      d2: {members: [d2]}
+    tax_units:
+      a: {members: [a, b], nd_tanf_family_real_estate_share: 0.5}
+      c: {members: [c, d], nd_tanf_family_real_estate_share: 0.5}
+      a2: {members: [a2, b2]}
+      c2: {members: [c2, d2]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+      family2: {members: [a2, b2, c2, d2]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND, household_other_real_estate_equity: 18000}
+      home2: {members: [a2, b2, c2, d2], state_code: ND}
+  output:
+    nd_tanf: [13302, 8868]
+
+- name: A sole owner needs no entry from the other family / Savings at the April limit
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1}
+      d: {age: 6, person_id: 4}
+      a2: {age: 35, person_id: 1, own_children_in_household: 1, bank_account_assets: 15000}
+      b2: {age: 7, person_id: 2}
+      c2: {age: 36, person_id: 3, own_children_in_household: 1}
+      d2: {age: 6, person_id: 4}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      a2: {members: [a2]}
+      b2: {members: [b2]}
+      c2: {members: [c2]}
+      d2: {members: [d2]}
+    tax_units:
+      a: {members: [a, b], nd_tanf_family_real_estate_share: 1}
+      c: {members: [c, d]}
+      a2: {members: [a2, b2]}
+      c2: {members: [c2, d2]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+      family2: {members: [a2, b2, c2, d2]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND, household_other_real_estate_equity: 16000}
+      home2: {members: [a2, b2, c2, d2], state_code: ND}
+  output:
+    nd_tanf: [8868, 15519]
+
+- name: Savings at the combined limit belong to one parent / Savings a cent below the April limit
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1, bank_account_assets: 15500}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1}
+      d: {age: 6, person_id: 4}
+      a2: {age: 35, person_id: 1, own_children_in_household: 1, bank_account_assets: 14999.99}
+      b2: {age: 7, person_id: 2}
+      c2: {age: 36, person_id: 3, own_children_in_household: 1}
+      d2: {age: 6, person_id: 4}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      a2: {members: [a2]}
+      b2: {members: [b2]}
+      c2: {members: [c2]}
+      d2: {members: [d2]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+      a2: {members: [a2, b2]}
+      c2: {members: [c2, d2]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+      family2: {members: [a2, b2, c2, d2]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+      home2: {members: [a2, b2, c2, d2], state_code: ND}
+  output:
+    nd_tanf: [8868, 15519]
+
+- name: Savings above the combined limit belong to one parent / Savings a cent above the March limit
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1, bank_account_assets: 21000}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1}
+      d: {age: 6, person_id: 4}
+      a2: {age: 35, person_id: 1, own_children_in_household: 1, bank_account_assets: 6000.01}
+      b2: {age: 7, person_id: 2}
+      c2: {age: 36, person_id: 3, own_children_in_household: 1}
+      d2: {age: 6, person_id: 4}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      a2: {members: [a2]}
+      b2: {members: [b2]}
+      c2: {members: [c2]}
+      d2: {members: [d2]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+      a2: {members: [a2, b2]}
+      c2: {members: [c2, d2]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+      family2: {members: [a2, b2, c2, d2]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+      home2: {members: [a2, b2, c2, d2], state_code: ND}
+  output:
+    nd_tanf: [8868, 15519]
+
+- name: Each parent gets $729.01 per month in unemployment / Savings at the March limit
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1, unemployment_compensation: 8748.12}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1, unemployment_compensation: 8748.12}
+      d: {age: 6, person_id: 4}
+      a2: {age: 35, person_id: 1, own_children_in_household: 1, bank_account_assets: 6000}
+      b2: {age: 7, person_id: 2}
+      c2: {age: 36, person_id: 3, own_children_in_household: 1}
+      d2: {age: 6, person_id: 4}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      a2: {members: [a2]}
+      b2: {members: [b2]}
+      c2: {members: [c2]}
+      d2: {members: [d2]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+      a2: {members: [a2, b2]}
+      c2: {members: [c2, d2]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+      family2: {members: [a2, b2, c2, d2]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+      home2: {members: [a2, b2, c2, d2], state_code: ND}
+  output:
+    nd_tanf: [0, 17736]
+
+- name: Each parent gets $729 per month in unemployment / Savings a cent below the March limit
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1, unemployment_compensation: 8748}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1, unemployment_compensation: 8748}
+      d: {age: 6, person_id: 4}
+      a2: {age: 35, person_id: 1, own_children_in_household: 1, bank_account_assets: 5999.99}
+      b2: {age: 7, person_id: 2}
+      c2: {age: 36, person_id: 3, own_children_in_household: 1}
+      d2: {age: 6, person_id: 4}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      a2: {members: [a2]}
+      b2: {members: [b2]}
+      c2: {members: [c2]}
+      d2: {members: [d2]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+      a2: {members: [a2, b2]}
+      c2: {members: [c2, d2]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+      family2: {members: [a2, b2, c2, d2]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+      home2: {members: [a2, b2, c2, d2], state_code: ND}
+  output:
+    nd_tanf: [240, 17736]
+
+- name: Each parent gets $728.99 per month in unemployment / A second unit in the home prevents inferring a sale
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1, unemployment_compensation: 8747.88}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1, unemployment_compensation: 8747.88}
+      d: {age: 6, person_id: 4}
+      a2: {age: 35, person_id: 1}
+      b2: {age: 7, person_id: 2}
+      e2: {age: 37, person_id: 5}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      a2: {members: [a2]}
+      b2: {members: [b2]}
+      e2: {members: [e2]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+      a2: {members: [a2, b2]}
+      e2: {members: [e2]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+      family2: {members: [a2, b2], nd_tanf_reported_real_estate_equity: {2025: 21000}}
+      other2: {members: [e2]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+      home2: {members: [a2, b2, e2], state_code: ND}
+  output:
+    nd_tanf: [240, 0, 0]
+
+- name: Neither member of the second family has eligible status / A prior zero report still counts despite new land
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1, immigration_status: UNDOCUMENTED}
+      d: {age: 6, person_id: 4, immigration_status: UNDOCUMENTED}
+      a2: {age: 35, person_id: 1}
+      b2: {age: 7, person_id: 2}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      a2: {members: [a2]}
+      b2: {members: [b2]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+      a2: {members: [a2, b2]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+      family2: {members: [a2, b2], nd_tanf_reported_real_estate_equity: {2025: 0}}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+      home2: {members: [a2, b2], state_code: ND, household_other_real_estate_equity: 21000}
+  output:
+    nd_tanf: [8868, 8868]
+
+- name: Full time and due to finish before 19 / A report alone does not prove a sale
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1}
+      d: {age: 18, person_id: 4, is_in_secondary_school: true, nd_tanf_is_full_time_student: true, nd_tanf_expected_to_finish_school_before_19: true}
+      a2: {age: 35, person_id: 1, bank_account_assets: 12000}
+      b2: {age: 7, person_id: 2}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      a2: {members: [a2]}
+      b2: {members: [b2]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+      a2: {members: [a2, b2]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+      family2: {members: [a2, b2], nd_tanf_reported_real_estate_equity: {2025: 4000}}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+      home2: {members: [a2, b2], state_code: ND}
+  output:
+    nd_tanf: [17736, 0]
+
+- name: Three separate families / Land fell to zero last year
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1}
+      d: {age: 6, person_id: 4}
+      e: {age: 37, person_id: 5, own_children_in_household: 1}
+      f: {age: 8, person_id: 6}
+      a2: {age: 35, person_id: 1, bank_account_assets: 12000}
+      b2: {age: 7, person_id: 2}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      a2: {members: [a2]}
+      b2: {members: [b2]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+      e: {members: [e, f]}
+      a2: {members: [a2, b2]}
+    spm_units:
+      family: {members: [a, b, c, d, e, f]}
+      family2: {members: [a2, b2], nd_tanf_reported_real_estate_equity: {2024: 4000}}
+    households:
+      home: {members: [a, b, c, d, e, f], state_code: ND}
+      home2: {members: [a2, b2], state_code: ND, household_other_real_estate_equity: {2024: 4000, 2025: 0}}
+  output:
+    nd_tanf: [26604, 6651]
+
+- name: Support paid by an excluded parent leaves a monthly grant of $39 / Land fell to zero this year
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, bank_account_assets: 20000, child_support_expense: 3600}
+      b: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c: {age: 36, person_id: 3, unemployment_compensation: 8400}
+      d: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+      a2: {age: 35, person_id: 1, bank_account_assets: 12000}
+      b2: {age: 7, person_id: 2}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      a2: {members: [a2]}
+      b2: {members: [b2]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+      a2: {members: [a2, b2]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+      family2: {members: [a2, b2], nd_tanf_reported_real_estate_equity: {2025: 4000}}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+      home2: {members: [a2, b2], state_code: ND, household_other_real_estate_equity: {2025: 4000, 2026: 0}}
+  output:
+    nd_tanf: [468, 6651]
+
+- name: Only the single parent has a deprived child / Default entries identify no separate family
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1}
+      b: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 5}
+      c: {age: 36, person_id: 3}
+      d: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+      e: {age: 37, person_id: 5}
+      a2: {age: 35, person_id: 1, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, nd_tanf_is_full_time_student: false, nd_tanf_expected_to_finish_school_before_19: false}
+      b2: {age: 7, person_id: 2, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, nd_tanf_is_full_time_student: false, nd_tanf_expected_to_finish_school_before_19: false}
+      c2: {age: 36, person_id: 3, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, nd_tanf_is_full_time_student: false, nd_tanf_expected_to_finish_school_before_19: false}
+      d2: {age: 18, person_id: 4, is_in_secondary_school: true, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, nd_tanf_is_full_time_student: false, nd_tanf_expected_to_finish_school_before_19: false}
+    marital_units:
+      a: {members: [a, e]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      a2: {members: [a2]}
+      b2: {members: [b2]}
+      c2: {members: [c2]}
+      d2: {members: [d2]}
+    tax_units:
+      a: {members: [a, e, b]}
+      c: {members: [c, d]}
+      a2: {members: [a2, b2], nd_tanf_family_real_estate_share: -1}
+      c2: {members: [c2, d2], nd_tanf_family_real_estate_share: -1}
+    spm_units:
+      family: {members: [a, b, c, d, e]}
+      family2: {members: [a2, b2, c2, d2]}
+    households:
+      home: {members: [a, b, c, d, e], state_code: ND}
+      home2: {members: [a2, b2, c2, d2], state_code: ND}
+  output:
+    nd_tanf: [8868, 14100]
+
+- name: Incapacity qualifies the married parents too / Only the second parent lacks eligible status
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1}
+      b: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 5}
+      c: {age: 36, person_id: 3}
+      d: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+      e: {age: 37, person_id: 5, is_disabled: true, ssi: 0}
+      a2: {age: 35, person_id: 1, own_children_in_household: 1}
+      b2: {age: 7, person_id: 2}
+      c2: {age: 36, person_id: 3, own_children_in_household: 1, immigration_status: UNDOCUMENTED}
+      d2: {age: 6, person_id: 4}
+    marital_units:
+      a: {members: [a, e]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      a2: {members: [a2]}
+      b2: {members: [b2]}
+      c2: {members: [c2]}
+      d2: {members: [d2]}
+    tax_units:
+      a: {members: [a, e, b]}
+      c: {members: [c, d]}
+      a2: {members: [a2, b2]}
+      c2: {members: [c2, d2]}
+    spm_units:
+      family: {members: [a, b, c, d, e]}
+      family2: {members: [a2, b2, c2, d2]}
+    households:
+      home: {members: [a, b, c, d, e], state_code: ND}
+      home2: {members: [a2, b2, c2, d2], state_code: ND}
+  output:
+    nd_tanf: [20412, 14100]
+
+- name: One adult reports both children despite local links / A part-time student alongside a younger sibling
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 2}
+      b: {age: 7, person_id: 2, parent_1_id: 1}
+      c: {age: 36, person_id: 3}
+      d: {age: 6, person_id: 4, parent_1_id: 3}
+      a2: {age: 35, person_id: 1, own_children_in_household: 1}
+      b2: {age: 7, person_id: 2}
+      c2: {age: 36, person_id: 3, own_children_in_household: 2}
+      d2: {age: 18, person_id: 4, is_in_secondary_school: true, nd_tanf_is_full_time_student: false, nd_tanf_expected_to_finish_school_before_19: true}
+      e2: {age: 7, person_id: 5}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      a2: {members: [a2]}
+      b2: {members: [b2]}
+      c2: {members: [c2]}
+      d2: {members: [d2]}
+      e2: {members: [e2]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+      a2: {members: [a2, b2]}
+      c2: {members: [c2, d2, e2]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+      family2: {members: [a2, b2, c2, d2, e2]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+      home2: {members: [a2, b2, c2, d2, e2], state_code: ND}
+  output:
+    nd_tanf: [14100, 16716]
+
+- name: One adult reports both children and the old equity still counts / Both school answers negative
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 2, bank_account_assets: 6000}
+      b: {age: 7, person_id: 2, parent_1_id: 1}
+      c: {age: 36, person_id: 3}
+      d: {age: 6, person_id: 4, parent_1_id: 3}
+      a2: {age: 35, person_id: 1, own_children_in_household: 1}
+      b2: {age: 7, person_id: 2}
+      c2: {age: 36, person_id: 3, own_children_in_household: 1}
+      d2: {age: 18, person_id: 4, is_in_secondary_school: true, nd_tanf_is_full_time_student: false, nd_tanf_expected_to_finish_school_before_19: false}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      a2: {members: [a2]}
+      b2: {members: [b2]}
+      c2: {members: [c2]}
+      d2: {members: [d2]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+      a2: {members: [a2, b2]}
+      c2: {members: [c2, d2]}
+    spm_units:
+      family: {members: [a, b, c, d], nd_tanf_reported_real_estate_equity: {2025: 12000}}
+      family2: {members: [a2, b2, c2, d2]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND, household_other_real_estate_equity: 0}
+      home2: {members: [a2, b2, c2, d2], state_code: ND}
+  output:
+    nd_tanf: [0, 14100]
+
+- name: One link per child leaves parentage open / Secondary school without further details
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1}
+      b: {age: 7, person_id: 2, parent_1_id: 1}
+      c: {age: 36, person_id: 3}
+      d: {age: 6, person_id: 4, parent_1_id: 3}
+      a2: {age: 35, person_id: 1, own_children_in_household: 1}
+      b2: {age: 7, person_id: 2}
+      c2: {age: 36, person_id: 3, own_children_in_household: 1}
+      d2: {age: 18, person_id: 4, is_in_secondary_school: true}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      a2: {members: [a2]}
+      b2: {members: [b2]}
+      c2: {members: [c2]}
+      d2: {members: [d2]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+      a2: {members: [a2, b2]}
+      c2: {members: [c2, d2]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+      family2: {members: [a2, b2, c2, d2]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+      home2: {members: [a2, b2, c2, d2], state_code: ND}
+  output:
+    nd_tanf: [14100, 14100]
+
+- name: One link per child leaves one limit for the lot / Full time but no completion date
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1}
+      b: {age: 7, person_id: 2, parent_1_id: 1}
+      c: {age: 36, person_id: 3}
+      d: {age: 6, person_id: 4, parent_1_id: 3}
+      a2: {age: 35, person_id: 1, own_children_in_household: 1}
+      b2: {age: 7, person_id: 2}
+      c2: {age: 36, person_id: 3, own_children_in_household: 1}
+      d2: {age: 18, person_id: 4, is_in_secondary_school: true, nd_tanf_is_full_time_student: true}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      a2: {members: [a2]}
+      b2: {members: [b2]}
+      c2: {members: [c2]}
+      d2: {members: [d2]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+      a2: {members: [a2, b2]}
+      c2: {members: [c2, d2]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+      family2: {members: [a2, b2, c2, d2]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND, household_other_real_estate_equity: 19000}
+      home2: {members: [a2, b2, c2, d2], state_code: ND}
+  output:
+    nd_tanf: [0, 14100]
+
+- name: Only one parent named beside the couple / Work child care belongs to the whole unit
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1}
+      b: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 5}
+      c: {age: 36, person_id: 3}
+      d: {age: 6, person_id: 4, parent_1_id: 3}
+      e: {age: 37, person_id: 5}
+      a2: {age: 35, person_id: 1, own_children_in_household: 1}
+      b2: {age: 7, person_id: 2}
+      c2: {age: 36, person_id: 3, own_children_in_household: 1}
+      d2: {age: 6, person_id: 4}
+    marital_units:
+      a: {members: [a, e]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      a2: {members: [a2]}
+      b2: {members: [b2]}
+      c2: {members: [c2]}
+      d2: {members: [d2]}
+    tax_units:
+      a: {members: [a, e, b]}
+      c: {members: [c, d]}
+      a2: {members: [a2, b2]}
+      c2: {members: [c2, d2]}
+    spm_units:
+      family: {members: [a, b, c, d, e]}
+      family2: {members: [a2, b2, c2, d2], nd_tanf_work_child_care_expenses: {2026-01: 200, 2026-02: 200, 2026-03: 200, 2026-04: 200, 2026-05: 200, 2026-06: 200, 2026-07: 200, 2026-08: 200, 2026-09: 200, 2026-10: 200, 2026-11: 200, 2026-12: 200}}
+    households:
+      home: {members: [a, b, c, d, e], state_code: ND}
+      home2: {members: [a2, b2, c2, d2], state_code: ND}
+  output:
+    nd_tanf: [14100, 14100]
+
+- name: No owner named for land / No owner named for cash
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, own_children_in_household: 1}
+      b: {age: 7, person_id: 2}
+      c: {age: 36, person_id: 3, own_children_in_household: 1}
+      d: {age: 6, person_id: 4}
+      a2: {age: 35, person_id: 1, own_children_in_household: 1}
+      b2: {age: 7, person_id: 2}
+      c2: {age: 36, person_id: 3, own_children_in_household: 1}
+      d2: {age: 6, person_id: 4}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      a2: {members: [a2]}
+      b2: {members: [b2]}
+      c2: {members: [c2]}
+      d2: {members: [d2]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+      a2: {members: [a2, b2]}
+      c2: {members: [c2, d2]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+      family2: {members: [a2, b2, c2, d2], spm_unit_cash_assets: 15500}
+    households:
+      home: {members: [a, b, c, d], state_code: ND, household_other_real_estate_equity: 16000}
+      home2: {members: [a2, b2, c2, d2], state_code: ND}
+  output:
+    nd_tanf: [10575, 10575]
+
+- name: Annual unemployment of 0 and 8400 with 6000 paid by the first parent
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, unemployment_compensation: 0, child_support_expense: 6000}
+      b: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c: {age: 36, person_id: 3, unemployment_compensation: 8400}
+      d: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 9336
+
+- name: Annual unemployment of 14100 and 0 with 0 paid by the first parent
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, unemployment_compensation: 14100, child_support_expense: 0}
+      b: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c: {age: 36, person_id: 3, unemployment_compensation: 0}
+      d: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 8868
+
+- name: Annual unemployment of 8867.88 and 0 with 1200 paid by the first parent
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, unemployment_compensation: 8867.88, child_support_expense: 1200}
+      b: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c: {age: 36, person_id: 3, unemployment_compensation: 0}
+      d: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 10068
+
+- name: Annual unemployment of 8868 and 0 with 1200 paid by the first parent
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, unemployment_compensation: 8868, child_support_expense: 1200}
+      b: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c: {age: 36, person_id: 3, unemployment_compensation: 0}
+      d: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 8868
+
+- name: Annual unemployment of 8868.12 and 0 with 1200 paid by the first parent
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, unemployment_compensation: 8868.12, child_support_expense: 1200}
+      b: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c: {age: 36, person_id: 3, unemployment_compensation: 0}
+      d: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 8868
+
+- name: Only one grant reaches the ten dollar minimum
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, unemployment_compensation: 8748.12}
+      b: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c: {age: 36, person_id: 3, unemployment_compensation: 8748.12}
+      d: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 83}
+      e: {age: 37, person_id: 5, unemployment_compensation: 8747.76}
+      f: {age: 8, person_id: 6, parent_1_id: 5, parent_2_id: 85}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+      e: {members: [e, f]}
+    spm_units:
+      family: {members: [a, b, c, d, e, f]}
+    households:
+      home: {members: [a, b, c, d, e, f], state_code: ND}
+  output:
+    nd_tanf: 120
+
+# $739 for eleven months and $689 in April. March support is unsettled
+# only for the recipient. The other return gets $739 - ($700 - $100) all year.
+- name: March and April receipts on one return and payments on another
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1}
+      b: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81, nd_tanf_child_support_received: {2026-03: 50, 2026-04: 50}}
+      c: {age: 36, person_id: 3, unemployment_compensation: 8400, child_support_expense: 1200}
+      d: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 10486
+
+# Neither family pays both types. Each gets 12 x ($739 - $600).
+- name: Child support and alimony paid on different returns
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, unemployment_compensation: 8400, alimony_expense: 1200}
+      b: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c: {age: 36, person_id: 3, unemployment_compensation: 8400, child_support_expense: 1200}
+      d: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 3336
+
+# $1,500 exceeds even the combined $1,478. The second family gets 12 x $739.
+- name: One income exceeds the combined standard
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, unemployment_compensation: 18000}
+      b: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c: {age: 36, person_id: 3}
+      d: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 8868
+
+- name: Gross unearned income of 600 a month entered for one parent
+  period: 2026
+  input:
+    people:
+      a1: {age: 35, person_id: 1, nd_tanf_gross_unearned_income: &gross_600 {2026-01: 600, 2026-02: 600, 2026-03: 600, 2026-04: 600, 2026-05: 600, 2026-06: 600, 2026-07: 600, 2026-08: 600, 2026-09: 600, 2026-10: 600, 2026-11: 600, 2026-12: 600}}
+      b1: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c1: {age: 36, person_id: 3}
+      d1: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+      a2: {age: 35, person_id: 1}
+      b2: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c2: {age: 36, person_id: 3, nd_tanf_gross_unearned_income: *gross_600}
+      d2: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+    marital_units:
+      a1: {members: [a1]}
+      b1: {members: [b1]}
+      c1: {members: [c1]}
+      d1: {members: [d1]}
+      a2: {members: [a2]}
+      b2: {members: [b2]}
+      c2: {members: [c2]}
+      d2: {members: [d2]}
+    tax_units:
+      a1: {members: [a1, b1]}
+      c1: {members: [c1, d1]}
+      a2: {members: [a2, b2]}
+      c2: {members: [c2, d2]}
+    spm_units:
+      family1: {members: [a1, b1, c1, d1]}
+      family2: {members: [a2, b2, c2, d2]}
+    households:
+      home1: {members: [a1, b1, c1, d1], state_code: ND}
+      home2: {members: [a2, b2, c2, d2], state_code: ND}
+  output:
+    # Each home gets 12 x ($739 - $600 + $739), whichever family has the income.
+    nd_tanf: [10_536, 10_536]
+
+- name: Entered gross unearned income a cent around the standard beside 100 of support paid
+  period: 2026
+  input:
+    people:
+      a1: {age: 35, person_id: 1, nd_tanf_gross_unearned_income: {2026-01: 738.99, 2026-02: 738.99, 2026-03: 738.99, 2026-04: 738.99, 2026-05: 738.99, 2026-06: 738.99, 2026-07: 738.99, 2026-08: 738.99, 2026-09: 738.99, 2026-10: 738.99, 2026-11: 738.99, 2026-12: 738.99}, child_support_expense: 1_200}
+      b1: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c1: {age: 36, person_id: 3}
+      d1: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+      a2: {age: 35, person_id: 1, nd_tanf_gross_unearned_income: {2026-01: 739, 2026-02: 739, 2026-03: 739, 2026-04: 739, 2026-05: 739, 2026-06: 739, 2026-07: 739, 2026-08: 739, 2026-09: 739, 2026-10: 739, 2026-11: 739, 2026-12: 739}, child_support_expense: 1_200}
+      b2: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c2: {age: 36, person_id: 3}
+      d2: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+      a3: {age: 35, person_id: 1, nd_tanf_gross_unearned_income: {2026-01: 739.01, 2026-02: 739.01, 2026-03: 739.01, 2026-04: 739.01, 2026-05: 739.01, 2026-06: 739.01, 2026-07: 739.01, 2026-08: 739.01, 2026-09: 739.01, 2026-10: 739.01, 2026-11: 739.01, 2026-12: 739.01}, child_support_expense: 1_200}
+      b3: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c3: {age: 36, person_id: 3}
+      d3: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+    marital_units:
+      a1: {members: [a1]}
+      b1: {members: [b1]}
+      c1: {members: [c1]}
+      d1: {members: [d1]}
+      a2: {members: [a2]}
+      b2: {members: [b2]}
+      c2: {members: [c2]}
+      d2: {members: [d2]}
+      a3: {members: [a3]}
+      b3: {members: [b3]}
+      c3: {members: [c3]}
+      d3: {members: [d3]}
+    tax_units:
+      a1: {members: [a1, b1]}
+      c1: {members: [c1, d1]}
+      a2: {members: [a2, b2]}
+      c2: {members: [c2, d2]}
+      a3: {members: [a3, b3]}
+      c3: {members: [c3, d3]}
+    spm_units:
+      family1: {members: [a1, b1, c1, d1]}
+      family2: {members: [a2, b2, c2, d2]}
+      family3: {members: [a3, b3, c3, d3]}
+    households:
+      home1: {members: [a1, b1, c1, d1], state_code: ND}
+      home2: {members: [a2, b2, c2, d2], state_code: ND}
+      home3: {members: [a3, b3, c3, d3], state_code: ND}
+  output:
+    # $738.99 is below $739: 12 x ($739 - $738.99 + $100, rounded down to $100, + $739).
+    # At $739 and $739.01 only the other family gets 12 x $739.
+    nd_tanf: [10_068, 8_868, 8_868]
+
+- name: Income from three sources a cent around the standard for the year
+  period: 2026
+  input:
+    people:
+      a1: {age: 35, person_id: 1, unemployment_compensation: 8_770.80, veterans_benefits: 12.24, miscellaneous_income: 84.95, child_support_expense: 3_600}
+      b1: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c1: {age: 36, person_id: 3, unemployment_compensation: 18_000}
+      d1: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+      a2: {age: 35, person_id: 1, unemployment_compensation: 8_770.80, veterans_benefits: 12.24, miscellaneous_income: 84.96, child_support_expense: 3_600}
+      b2: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c2: {age: 36, person_id: 3, unemployment_compensation: 18_000}
+      d2: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+      a3: {age: 35, person_id: 1, unemployment_compensation: 8_770.80, veterans_benefits: 12.24, miscellaneous_income: 84.97, child_support_expense: 3_600}
+      b3: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c3: {age: 36, person_id: 3, unemployment_compensation: 18_000}
+      d3: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+    marital_units:
+      a1: {members: [a1]}
+      b1: {members: [b1]}
+      c1: {members: [c1]}
+      d1: {members: [d1]}
+      a2: {members: [a2]}
+      b2: {members: [b2]}
+      c2: {members: [c2]}
+      d2: {members: [d2]}
+      a3: {members: [a3]}
+      b3: {members: [b3]}
+      c3: {members: [c3]}
+      d3: {members: [d3]}
+    tax_units:
+      a1: {members: [a1, b1]}
+      c1: {members: [c1, d1]}
+      a2: {members: [a2, b2]}
+      c2: {members: [c2, d2]}
+      a3: {members: [a3, b3]}
+      c3: {members: [c3, d3]}
+    spm_units:
+      family1: {members: [a1, b1, c1, d1]}
+      family2: {members: [a2, b2, c2, d2]}
+      family3: {members: [a3, b3, c3, d3]}
+    households:
+      home1: {members: [a1, b1, c1, d1], state_code: ND}
+      home2: {members: [a2, b2, c2, d2], state_code: ND}
+      home3: {members: [a3, b3, c3, d3], state_code: ND}
+  output:
+    # The standard is 12 x $739 = $8,868. $8,770.80 + $12.24 + $84.95 is a cent below it,
+    # so the first family gets $300.0008 rounded down to $300 for each of twelve months.
+    # The other family has $1,500 a month and gets nothing.
+    nd_tanf: [3_600, 0, 0]
+
+- name: A grant a cent around the minimum for the year after support paid
+  period: 2026
+  input:
+    people:
+      a1: {age: 35, person_id: 1, unemployment_compensation: 8_712.12, miscellaneous_income: 120.12, child_support_expense: 84.23}
+      b1: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c1: {age: 36, person_id: 3}
+      d1: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+      a2: {age: 35, person_id: 1, unemployment_compensation: 8_712.12, miscellaneous_income: 120.12, child_support_expense: 84.24}
+      b2: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c2: {age: 36, person_id: 3}
+      d2: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+      a3: {age: 35, person_id: 1, unemployment_compensation: 8_712.12, miscellaneous_income: 120.12, child_support_expense: 84.25}
+      b3: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c3: {age: 36, person_id: 3}
+      d3: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+    marital_units:
+      a1: {members: [a1]}
+      b1: {members: [b1]}
+      c1: {members: [c1]}
+      d1: {members: [d1]}
+      a2: {members: [a2]}
+      b2: {members: [b2]}
+      c2: {members: [c2]}
+      d2: {members: [d2]}
+      a3: {members: [a3]}
+      b3: {members: [b3]}
+      c3: {members: [c3]}
+      d3: {members: [d3]}
+    tax_units:
+      a1: {members: [a1, b1]}
+      c1: {members: [c1, d1]}
+      a2: {members: [a2, b2]}
+      c2: {members: [c2, d2]}
+      a3: {members: [a3, b3]}
+      c3: {members: [c3, d3]}
+    spm_units:
+      family1: {members: [a1, b1, c1, d1]}
+      family2: {members: [a2, b2, c2, d2]}
+      family3: {members: [a3, b3, c3, d3]}
+    households:
+      home1: {members: [a1, b1, c1, d1], state_code: ND}
+      home2: {members: [a2, b2, c2, d2], state_code: ND}
+      home3: {members: [a3, b3, c3, d3], state_code: ND}
+  output:
+    # $8,868 - ($8,712.12 + $120.12 - $84.24) = $120, or exactly $10 a month.
+    # A cent less support paid leaves $9.9992, below the minimum of $10. The other family
+    # gets 12 x $739.
+    nd_tanf: [8_868, 8_988, 8_988]

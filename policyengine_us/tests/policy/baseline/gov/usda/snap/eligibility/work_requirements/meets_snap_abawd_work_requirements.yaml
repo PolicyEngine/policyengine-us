@@ -70,7 +70,10 @@
     monthly_age: 54
     snap_work_requirement_weekly_hours:
       2024: 1
-    meets_snap_abawd_work_requirements: false
+    is_snap_abawd_exempt: false
+    # The limit first covers age 54 in October 2024, so October is the first
+    # of three countable months (7 CFR 273.24(b)).
+    meets_snap_abawd_work_requirements: true
 
 # --- 273.24(c)(2): Medically certified disabled ---
 
@@ -298,10 +301,13 @@
         is_tax_unit_dependent: true
   output:
     # person1 (age 55, post-HR1) is not age-exempt (threshold is 65+) and is
-    # not working. The child-based exemption is handled upstream in
-    # meets_snap_work_requirements_person, so at this variable person1 is
-    # non-exempt. person2 (age 6) is age-exempt.
-    meets_snap_abawd_work_requirements: [false, true]
+    # not working, so is_snap_abawd_exempt is false. person2 (age 6) is
+    # age-exempt. The child under 14 keeps the time limit off person1
+    # (has_snap_abawd_household_child). No month counts, so person1 has all
+    # three countable months left.
+    is_snap_abawd_exempt: [false, true]
+    has_snap_abawd_household_child: [true, true]
+    meets_snap_abawd_work_requirements: [true, true]
 
 - name: Case 18, post-HR1 parent with child age 15 NOT exempt.
   period: 2027
@@ -548,13 +554,16 @@
         state_code:
           2026: CA
   output:
-    # The child-under-18 exemption (CA pre-HR1) is applied upstream in
-    # meets_snap_work_requirements_person, not in this variable, so person1
-    # (age 30, non-working) is non-exempt here. person2 (age 15) is
-    # age-exempt (pre-HR1 threshold is under 18).
-    meets_snap_abawd_work_requirements: [false, true]
+    # The child-under-18 exemption (CA pre-HR1) is applied in
+    # has_snap_abawd_household_child, so is_snap_abawd_exempt is false for
+    # person1 (age 30, non-working). person2 (age 15) is age-exempt (pre-HR1
+    # threshold is under 18). No month counts for person1 while the child
+    # keeps the time limit off, so all three countable months are left.
+    is_snap_abawd_exempt: [false, true]
+    has_snap_abawd_household_child: [true, true]
+    meets_snap_abawd_work_requirements: [true, true]
 
-- name: Case 32, CA pre-HR1 non-exempt person fails after the statewide waiver expires.
+- name: Case 32, CA pre-HR1 non-exempt person is subject to the time limit after the statewide waiver expires.
   period: 2026-03
   absolute_error_margin: 0.1
   input:
@@ -567,7 +576,9 @@
     state_code:
       2026: CA
   output:
-    meets_snap_abawd_work_requirements: false
+    is_subject_to_snap_abawd: true
+    # California counts no month before June 2026 (7 CFR 273.24(k)).
+    meets_snap_abawd_work_requirements: true
 
 # =====================================================
 # State discretionary exemptions — 7 U.S.C. 2015(o)(6),
@@ -663,7 +674,12 @@
     state_code:
       2025: TX
   output:
-    meets_snap_abawd_work_requirements: false
+    is_snap_abawd_exempt: false
+    # August 2025 is the first full month after P.L. 119-21 ended the
+    # exception on July 4. Before the exception began in September 2023, only
+    # July and August 2023 could count, so August 2025 is at most the third
+    # countable month (7 CFR 273.24(b)).
+    meets_snap_abawd_work_requirements: true
 
 # Work program and workfare participation —
 # 7 U.S.C. 2015(o)(2); 7 CFR 273.24(a)(1)
@@ -760,6 +776,10 @@
   output:
     meets_snap_abawd_work_requirements: true
 
+# Cases 45, 51 and 54: P.L. 119-21 covered these adults in Anchorage from
+# August to October 2025, before the window opened. Those three months are
+# still in the 36-month period in November 2027. Without an entry the model
+# takes them as used.
 - name: Case 45, Anchorage age 60 is subject after the window closes.
   period: 2027-11
   absolute_error_margin: 0.1
@@ -942,9 +962,10 @@
 - name: Case 57, Anchorage age 57 is subject in October 2025 (HR1's age limit applies from 2025-07-04).
   # Section 10102 extended the time limit to adults through age 64 from
   # enactment, and Anchorage is not a waived area, so a 57-year-old working
-  # one hour a week does not meet the requirement. Alaska's announced
-  # 2025-11-01 date had no good-faith exemption behind it; its retained
-  # 56-64 age exemption starts with the window on 2025-11-01.
+  # one hour a week is under the limit. August was the first full month under
+  # the law, so October is the last of three countable months. Alaska's
+  # announced 2025-11-01 date had no good-faith exemption behind it; its
+  # retained 56-64 age exemption starts with the window on 2025-11-01.
   period: 2025-10
   absolute_error_margin: 0.1
   input:
@@ -959,7 +980,8 @@
     county_fips:
       2025: "02020"
   output:
-    meets_snap_abawd_work_requirements: false
+    is_subject_to_snap_abawd: true
+    meets_snap_abawd_work_requirements: true
 
 - name: Case 58, non-Anchorage waived borough healthy adult exempt via the area waiver during the window.
   period: 2026-01
@@ -990,6 +1012,8 @@
 - name: Case 60, Hawaii age 57 is subject in September 2025 under the federal effective date.
   # Hawaii's area waiver ended June 30, 2025. The amended age exception
   # applies before the state's announced November implementation date.
+  # August is the first full month under it, so September is the second of
+  # three countable months.
   period: 2025-09
   input:
     age:
@@ -1001,7 +1025,8 @@
     state_code:
       2025: HI
   output:
-    meets_snap_abawd_work_requirements: false
+    is_subject_to_snap_abawd: true
+    meets_snap_abawd_work_requirements: true
 
 # The Alaska SNAP FAQ retains the veteran exemption through October 2027.
 - name: Case 61, Anchorage veteran remains exempt after the FY2026 area waiver ends.
@@ -1077,12 +1102,9 @@
   output:
     meets_snap_abawd_work_requirements: true
 
-# In law this person could not lose benefits under the time limit before October
-# 2023: with no offered program they failed to comply with, their months through
-# June 2023 don't count toward it (section 2301; see also 89 FR 102372), and
-# 7 U.S.C. 2015(o)(2) takes three countable months. The model doesn't count
-# months, so it applies the limit from July.
-- name: Case 66, July 2023, the model applies the time limit again without counting months.
+# Section 2301(b) disregards months through June. July starts at zero
+# of three under 7 U.S.C. 2015(o)(2), so the earliest cutoff is October.
+- name: Case 66, July 2023 starts with all three countable months available.
   period: 2023-07
   input:
     age:
@@ -1092,7 +1114,7 @@
     state_code:
       2023: TX
   output:
-    meets_snap_abawd_work_requirements: false
+    meets_snap_abawd_work_requirements: true
 
 - name: Case 67, June 2021, not complying with a work program the State offered keeps the time limit.
   period: 2021-06
@@ -1106,3 +1128,141 @@
     is_snap_abawd_offered_program_noncompliant: true
   output:
     meets_snap_abawd_work_requirements: false
+
+# --- The first three countable months of newly covered adults ---
+# 7 U.S.C. 2015(o)(2) and 7 CFR 273.24(b): a month in which the time limit
+# doesn't cover a person never counts. An adult who comes under it keeps SNAP
+# for three months.
+
+- name: Case 68, CA pre-HR1 non-exempt person fails after three countable months from June 2026, after the statewide waiver (see Case 32).
+  period: 2026
+  input:
+    age: 30
+    weekly_hours_worked_before_lsr: 1
+    is_disabled: false
+    state_code: CA
+  output:
+    # June through August count. California screened nobody before June 2026,
+    # so February through May don't (7 CFR 273.24(k)).
+    meets_snap_abawd_work_requirements:
+      2026-05: true
+      2026-08: true
+      2026-09: false
+
+- name: Case 69, CA parent of a child aged 15 comes under the time limit when California adopts HR1 on 2026-06-01 (see Case 31).
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        weekly_hours_worked_before_lsr: 1
+        is_disabled: false
+        is_parent: true
+      person2:
+        age: 15
+        is_disabled: false
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: CA
+  output:
+    has_snap_abawd_household_child:
+      2026-05: [true, true]
+      2026-06: [false, false]
+    # June through August count.
+    meets_snap_abawd_work_requirements:
+      2026-06: [true, true]
+      2026-08: [true, true]
+      2026-09: [false, true]
+
+- name: Case 70, age 54 fails in January 2025, after three countable months from the October 2024 age change (see Case 4b).
+  period: 2025-01
+  input:
+    age: 54
+    weekly_hours_worked_before_lsr: 1
+    is_disabled: false
+    state_code: TX
+  output:
+    is_subject_to_snap_abawd: true
+    meets_snap_abawd_work_requirements: false
+
+- name: Case 71, Anchorage age 57 uses three countable months in 2025 before the good-faith window opens (see Cases 45 and 57).
+  period: 2025
+  input:
+    age: 57
+    weekly_hours_worked_before_lsr: 1
+    is_disabled: false
+    state_code: AK
+    county_fips: "02020"
+  output:
+    is_snap_abawd_countable_month:
+      2025-07: false
+      2025-08: true
+      2025-09: true
+      2025-10: true
+      2025-11: false
+    # The window exempts ages 56-64 from November.
+    meets_snap_abawd_work_requirements:
+      2025-10: true
+      2025-11: true
+
+- name: Case 72, Hawaii age 57 fails in November 2025, after three countable months from the federal age change (see Case 60).
+  period: 2025
+  input:
+    age: 57
+    weekly_hours_worked_before_lsr: 1
+    is_disabled: false
+    state_code: HI
+  output:
+    # August through October count.
+    meets_snap_abawd_work_requirements:
+      2025-10: true
+      2025-11: false
+
+- name: Case 73, Anchorage resident who turns 18 during the good-faith window has used no countable month.
+  period: 2026
+  input:
+    age: 18
+    monthly_age:
+      2026-01: 17
+      2026-02: 17
+      2026-03: 17
+      2026-04: 17
+      2026-05: 17
+    weekly_hours_worked_before_lsr: 1
+    is_disabled: false
+    state_code: AK
+    county_fips: "02020"
+  output:
+    is_subject_to_snap_abawd:
+      2026-05: false
+      2026-06: true
+    # June through August count.
+    meets_snap_abawd_work_requirements:
+      2026-06: true
+      2026-08: true
+      2026-09: false
+
+- name: Case 74, age 57 with unemployment pay in January 2025 has used no countable month, because the age exemption covers the months before.
+  period: 2025
+  input:
+    age: 57
+    is_disabled: false
+    state_code: TX
+    unemployment_compensation: 2600
+    weeks_unemployed: 13
+    unemployment_compensation_start_month: 1
+  output:
+    is_receiving_unemployment_compensation:
+      2025-01: true
+      2025-08: false
+    # August through October count.
+    meets_snap_abawd_work_requirements:
+      2025-08: true
+      2025-10: true
+      2025-11: false

@@ -21,8 +21,15 @@ class nm_works_child_support_deduction(Variable):
             period
         ).gov.states.nm.hca.nm_works.income.deductions.child_support
 
-        child_support_received = add(spm_unit, period, ["child_support_received"])
+        person = spm_unit.members
+        member = person("nm_works_benefit_group_member", period)
+        child_support_received = spm_unit.sum(
+            where(member, person("child_support_received", period), 0)
+        )
         num_children = spm_unit("spm_unit_count_children", period.this_year)
+        num_children = where(
+            spm_unit("nm_works_pregnancy_only", period), 0, num_children
+        )
 
         total_deduction = p.disregard + p.passthrough.calc(num_children)
         return min_(child_support_received, total_deduction)

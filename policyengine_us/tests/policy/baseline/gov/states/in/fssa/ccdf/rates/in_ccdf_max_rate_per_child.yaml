@@ -1,9 +1,8 @@
 # Tests for in_ccdf_max_rate_per_child (Person, MONTH, USD).
 # Monthly rate = weekly rate * (52 / 12), with a 10% add-on for children
 # with documented special needs.
-# Weekly rates verified against the rate addendum (Marion FY2023, eff
-# 2023-07-30). The 2026 cases use the post-Oct-5-2025 rates (FY2023 values
-# x 0.90/0.85/0.65 percentage cuts); Case 17 exercises the pre-cut era.
+# Cases 1–16 use the mixed rates from the October 2025 schedule (p. 1).
+# The household county defaults to Adams County, which is mixed (p. 2).
 # defined_for = in_ccdf_eligible_child, so each child is a citizen tax-unit
 # dependent within the age limit.
 
@@ -22,8 +21,8 @@
         members: [person1]
         state_code: IN
   output:
-    # 416 * 0.90 = 374.4/week * 52/12 = 1,622.40/month
-    in_ccdf_max_rate_per_child: 1_622.40
+    # 387/week * 52/12 = 1,677.00/month
+    in_ccdf_max_rate_per_child: 1_677.00
 
 - name: Case 2, Licensed Center PTQ 4 infant.
   period: 2026-01
@@ -40,8 +39,8 @@
         members: [person1]
         state_code: IN
   output:
-    # 468 * 0.90 = 421.2/week * 52/12 = 1,825.20/month
-    in_ccdf_max_rate_per_child: 1_825.20
+    # 455/week * 52/12 = 1,971.67/month
+    in_ccdf_max_rate_per_child: 1_971.67
 
 - name: Case 3, Licensed Home PTQ 3 toddler.
   period: 2026-01
@@ -58,8 +57,8 @@
         members: [person1]
         state_code: IN
   output:
-    # 196 * 0.90 = 176.4/week * 52/12 = 764.40/month
-    in_ccdf_max_rate_per_child: 764.40
+    # 152/week * 52/12 = 658.67/month
+    in_ccdf_max_rate_per_child: 658.67
 
 - name: Case 4, Exempt Center base three to five years.
   period: 2026-01
@@ -76,8 +75,8 @@
         members: [person1]
         state_code: IN
   output:
-    # 274 * 0.85 = 232.9/week * 52/12 = 1,009.23/month
-    in_ccdf_max_rate_per_child: 1_009.23
+    # 170/week * 52/12 = 736.67/month
+    in_ccdf_max_rate_per_child: 736.67
 
 - name: Case 5, Registered Ministry base school age before and after.
   period: 2026-01
@@ -94,8 +93,8 @@
         members: [person1]
         state_code: IN
   output:
-    # 73 * 0.65 = 47.45/week * 52/12 = 205.62/month (base School Age Before/After)
-    in_ccdf_max_rate_per_child: 205.62
+    # 40/week * 52/12 = 173.33/month
+    in_ccdf_max_rate_per_child: 173.33
 
 - name: Case 6, Registered Ministry PTQ 1 school age before and after.
   period: 2026-01
@@ -112,8 +111,8 @@
         members: [person1]
         state_code: IN
   output:
-    # 92 * 0.65 = 59.8/week * 52/12 = 259.13/month (PTQ 1 differs from base only here)
-    in_ccdf_max_rate_per_child: 259.13
+    # 40/week * 52/12 = 173.33/month
+    in_ccdf_max_rate_per_child: 173.33
 
 - name: Case 7, special-needs infant gets 10% add-on.
   period: 2026-01
@@ -131,8 +130,8 @@
         members: [person1]
         state_code: IN
   output:
-    # 374.4/week * 52/12 * 1.10 = 1,784.64/month
-    in_ccdf_max_rate_per_child: 1_784.64
+    # 387/week * 52/12 * 1.10 = 1,844.70/month
+    in_ccdf_max_rate_per_child: 1_844.70
 
 - name: Case 8, special-needs child age 16 still rated (age-19 extension).
   period: 2026-01
@@ -150,8 +149,8 @@
         members: [person1]
         state_code: IN
   output:
-    # School Age Before/After 71.5/week * 52/12 * 1.10 = 340.82/month
-    in_ccdf_max_rate_per_child: 340.82
+    # 51/week * 52/12 * 1.10 = 243.10/month
+    in_ccdf_max_rate_per_child: 243.10
 
 - name: Case 9, Accredited Exempt Center base school age before and after.
   period: 2026-01
@@ -168,8 +167,8 @@
         members: [person1]
         state_code: IN
   output:
-    # 115 * 0.65 = 74.75/week * 52/12 = 323.92/month (differs from Exempt Center's 61.75 here)
-    in_ccdf_max_rate_per_child: 323.92
+    # 45/week * 52/12 = 195.00/month
+    in_ccdf_max_rate_per_child: 195.00
 
 - name: Case 10, Exempt Home base infant.
   period: 2026-01
@@ -186,8 +185,8 @@
         members: [person1]
         state_code: IN
   output:
-    # 143 * 0.90 = 128.7/week * 52/12 = 557.70/month
-    in_ccdf_max_rate_per_child: 557.70
+    # 132/week * 52/12 = 572.00/month
+    in_ccdf_max_rate_per_child: 572.00
 
 - name: Case 11, Licensed Center PTQ 2 infant.
   period: 2026-01
@@ -204,8 +203,8 @@
         members: [person1]
         state_code: IN
   output:
-    # 429 * 0.90 = 386.1/week * 52/12 = 1,673.10/month
-    in_ccdf_max_rate_per_child: 1_673.10
+    # 402/week * 52/12 = 1,742.00/month
+    in_ccdf_max_rate_per_child: 1_742.00
 
 # --- Age-group month-boundary rate switches (Licensed Center base) ---
 # Verifies the per-child rate changes exactly at the age cutoff, where the
@@ -226,8 +225,8 @@
         members: [person1]
         state_code: IN
   output:
-    # Infant 374.4/week * 52/12 = 1,622.40/month
-    in_ccdf_max_rate_per_child: 1_622.40
+    # 387/week * 52/12 = 1,677.00/month
+    in_ccdf_max_rate_per_child: 1_677.00
 
 - name: Case 13, exactly 12 months switches to toddler rate.
   period: 2026-01
@@ -244,8 +243,8 @@
         members: [person1]
         state_code: IN
   output:
-    # Toddler 294.3/week * 52/12 = 1,275.30/month
-    in_ccdf_max_rate_per_child: 1_275.30
+    # 313/week * 52/12 = 1,356.33/month
+    in_ccdf_max_rate_per_child: 1_356.33
 
 - name: Case 14, exactly 71 months still three to five rate.
   period: 2026-01
@@ -262,8 +261,8 @@
         members: [person1]
         state_code: IN
   output:
-    # Three to five 196.35/week * 52/12 = 850.85/month
-    in_ccdf_max_rate_per_child: 850.85
+    # 191/week * 52/12 = 827.67/month
+    in_ccdf_max_rate_per_child: 827.67
 
 - name: Case 15, exactly 72 months switches to kindergarten rate.
   period: 2026-01
@@ -280,8 +279,8 @@
         members: [person1]
         state_code: IN
   output:
-    # Kindergarten 143/week * 52/12 = 619.67/month
-    in_ccdf_max_rate_per_child: 619.67
+    # 163/week * 52/12 = 706.33/month
+    in_ccdf_max_rate_per_child: 706.33
 
 - name: Case 16, exactly 84 months switches to school age rate.
   period: 2026-01
@@ -298,10 +297,112 @@
         members: [person1]
         state_code: IN
   output:
-    # School Age Before/After 71.5/week * 52/12 = 309.83/month
-    in_ccdf_max_rate_per_child: 309.83
+    # 51/week * 52/12 = 221.00/month
+    in_ccdf_max_rate_per_child: 221.00
 
-# --- Pre-cut rate era (before October 5, 2025) ---
+- name: Benton infant in October 2025 has four days at the county sheet and 27 at the rural rate.
+  period: 2025-10
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: {2025: 0.5}
+        is_tax_unit_dependent: {2025: true}
+        in_ccdf_provider_type: LICENSED_CENTER
+        in_ccdf_ptq_level: BASE
+    households:
+      household:
+        members: [person1]
+        state_code: {2025: IN}
+        county: {2025: BENTON_COUNTY_IN}
+  output:
+    # Benton's sheet prints 387/week and the rural group 369 from October 5.
+    # (387 * 4 + 369 * 27) / 31 * 52 / 12 = 1,609.06.
+    in_ccdf_max_rate_per_child: 1_609.06
+
+- name: Case 18, licensed center base infant rate by county.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: [IN, IN, IN, IN]
+    county: [MARION_COUNTY_IN, ADAMS_COUNTY_IN, BENTON_COUNTY_IN, UNKNOWN]
+    age: [0.5, 0.5, 0.5, 0.5]
+    is_tax_unit_dependent: [true, true, true, true]
+  output:
+    # Urban 411, mixed 387, rural 369, and unknown defaults to mixed.
+    # Each weekly rate times 52/12 gives the monthly ceiling.
+    in_ccdf_max_rate_per_child: [1_781, 1_677, 1_599, 1_677]
+
+- name: Case 19, November 2025 exempt provider rates at Paths to Quality level 4.
+  period: 2025-11
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2025: [IN, IN, IN]}
+    county_fips: {2025: ["18097", "18097", "18097"]}
+    age: {2025: [8, 8, 8]}
+    is_tax_unit_dependent: {2025: [true, true, true]}
+    in_ccdf_provider_type: [EXEMPT_CENTER, ACCREDITED_EXEMPT_CENTER, EXEMPT_HOME]
+    in_ccdf_ptq_level: [PTQ_4, PTQ_4, PTQ_4]
+  output:
+    # Marion is urban. Weekly rates of 47 (base), 51, and 56 times 52/12.
+    in_ccdf_max_rate_per_child: [203.67, 221, 242.67]
+
+- name: Marion infant in October 2025 has four days at the county sheet and 27 at the urban rate.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2025: IN}
+    county: {2025: MARION_COUNTY_IN}
+    age: {2025: 0.5}
+  output:
+    # (416 * 4 + 411 * 27) / 31 * 52 / 12 = 1,783.80.
+    in_ccdf_max_rate_per_child: 1_783.80
+
+- name: Marion infants can attend providers in different counties.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      benton_infant:
+        age: 0.5
+        in_ccdf_rate_region: RURAL
+      marion_infant:
+        age: 0.5
+    households:
+      household:
+        members: [benton_infant, marion_infant]
+        state_code: IN
+        county: MARION_COUNTY_IN
+  output:
+    # Rural Benton is 369/week * 52/12 = 1,599/month.
+    # The second infant defaults to urban Marion at 411/week * 52/12 = 1,781/month.
+    in_ccdf_max_rate_per_child: [1_599, 1_781]
+
+- name: Rural Level 3 licensed-center toddlers use the state PDF rate.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: [IN, IN]
+    county: [BENTON_COUNTY_IN, WHITE_COUNTY_IN]
+    age: [2, 2]
+    in_ccdf_ptq_level: [PTQ_3, PTQ_3]
+  output:
+    # Both state PDFs give 315/week * 52/12 = 1,365/month in the rural region.
+    in_ccdf_max_rate_per_child: [1_365, 1_365]
+
+- name: Entered county groups count for the last 27 days of October 2025.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2025: [IN, IN]}
+    county: {2025: [MARION_COUNTY_IN, BENTON_COUNTY_IN]}
+    in_ccdf_rate_region: [RURAL, URBAN]
+    age: {2025: [0.5, 0.5]}
+    in_ccdf_eligible_child: [true, true]
+  output:
+    # Marion's sheet with the rural rate: (416 * 4 + 369 * 27) / 31 * 52 / 12.
+    # Benton's sheet with the urban rate: (387 * 4 + 411 * 27) / 31 * 52 / 12.
+    in_ccdf_max_rate_per_child: [1_625.28, 1_767.58]
 
 - name: Case 17, pre-cut era uses the FY2023 rate.
   period: 2025-01
@@ -320,3 +421,619 @@
   output:
     # Pre-cut infant 416/week * 52/12 = 1,802.67/month
     in_ccdf_max_rate_per_child: 1_802.67
+
+- name: Urban licensed center infants at PTQ levels 1 through 4.
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    state_code: [IN, IN, IN, IN]
+    county_str: [MARION_COUNTY_IN, MARION_COUNTY_IN, MARION_COUNTY_IN, MARION_COUNTY_IN]
+    age: [0.5, 0.5, 0.5, 0.5]
+    in_ccdf_provider_type: [LICENSED_CENTER, LICENSED_CENTER, LICENSED_CENTER, LICENSED_CENTER]
+    in_ccdf_ptq_level: [PTQ_1, PTQ_2, PTQ_3, PTQ_4]
+  output:
+    # Weekly rates of 411, 424, 437, 478 times 52 / 12.
+    in_ccdf_max_rate_per_child: [1_781.00, 1_837.33, 1_893.67, 2_071.33]
+
+- name: Mixed licensed center infants at PTQ levels 1 through 4.
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    state_code: [IN, IN, IN, IN]
+    county_str: [ADAMS_COUNTY_IN, ADAMS_COUNTY_IN, ADAMS_COUNTY_IN, ADAMS_COUNTY_IN]
+    age: [0.5, 0.5, 0.5, 0.5]
+    in_ccdf_provider_type: [LICENSED_CENTER, LICENSED_CENTER, LICENSED_CENTER, LICENSED_CENTER]
+    in_ccdf_ptq_level: [PTQ_1, PTQ_2, PTQ_3, PTQ_4]
+  output:
+    # Weekly rates of 387, 402, 415, 455 times 52 / 12.
+    in_ccdf_max_rate_per_child: [1_677.00, 1_742.00, 1_798.33, 1_971.67]
+
+- name: Rural licensed center infants at PTQ levels 1 through 4.
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    state_code: [IN, IN, IN, IN]
+    county_str: [BENTON_COUNTY_IN, BENTON_COUNTY_IN, BENTON_COUNTY_IN, BENTON_COUNTY_IN]
+    age: [0.5, 0.5, 0.5, 0.5]
+    in_ccdf_provider_type: [LICENSED_CENTER, LICENSED_CENTER, LICENSED_CENTER, LICENSED_CENTER]
+    in_ccdf_ptq_level: [PTQ_1, PTQ_2, PTQ_3, PTQ_4]
+  output:
+    # Weekly rates of 369, 377, 389, 432 times 52 / 12.
+    in_ccdf_max_rate_per_child: [1_599.00, 1_633.67, 1_685.67, 1_872.00]
+
+# --- Fiscal Year 2023 county sheets, through October 2025 ---
+
+- name: Licensed center preschool ceilings follow each county's sheet.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: [IN, IN, IN, IN, IN, IN]
+    county: [MARION_COUNTY_IN, ADAMS_COUNTY_IN, BENTON_COUNTY_IN, LAKE_COUNTY_IN, HAMILTON_COUNTY_IN, UNKNOWN]
+    age: [4, 4, 4, 4, 4, 4]
+    is_tax_unit_dependent: [true, true, true, true, true, true]
+  output:
+    # Weekly 231, 219, 211, 231, and 256 times 52/12. Unknown reads Marion's.
+    in_ccdf_max_rate_per_child: [1_001.00, 949.00, 914.33, 1_001.00, 1_109.33, 1_001.00]
+
+- name: Licensed center school-age ceilings follow each county's sheet.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: [IN, IN, IN, IN, IN, IN]
+    county: [MARION_COUNTY_IN, ADAMS_COUNTY_IN, BENTON_COUNTY_IN, LAKE_COUNTY_IN, HAMILTON_COUNTY_IN, VIGO_COUNTY_IN]
+    age: [8, 8, 8, 8, 8, 8]
+    is_tax_unit_dependent: [true, true, true, true, true, true]
+  output:
+    # Before-and-after-school weekly 110, 81, 113, 125, 128, and 95 times 52/12.
+    in_ccdf_max_rate_per_child: [476.67, 351.00, 489.67, 541.67, 554.67, 411.67]
+
+- name: Lake County school-age ceilings by provider type and PTQ level.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: [IN, IN, IN, IN, IN, IN]
+    county: [LAKE_COUNTY_IN, LAKE_COUNTY_IN, LAKE_COUNTY_IN, LAKE_COUNTY_IN, LAKE_COUNTY_IN, LAKE_COUNTY_IN]
+    age: [8, 8, 8, 8, 8, 8]
+    is_tax_unit_dependent: [true, true, true, true, true, true]
+    in_ccdf_provider_type: [REGISTERED_MINISTRY, REGISTERED_MINISTRY, LICENSED_CENTER, LICENSED_CENTER, EXEMPT_CENTER, ACCREDITED_EXEMPT_CENTER]
+    in_ccdf_ptq_level: [BASE, PTQ_1, PTQ_1, PTQ_3, PTQ_4, PTQ_4]
+  output:
+    # Weekly 79, 102, 125 (no separate Level 1 row), 162, 95, and 134 times 52/12.
+    in_ccdf_max_rate_per_child: [342.33, 442.00, 541.67, 702.00, 411.67, 580.67]
+
+- name: Hamilton County licensed home infant with special needs.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    county: HAMILTON_COUNTY_IN
+    age: 0.5
+    is_tax_unit_dependent: true
+    is_disabled: true
+    in_ccdf_provider_type: LICENSED_HOME
+    in_ccdf_ptq_level: PTQ_4
+  output:
+    # 290/week * 1.10 * 52/12 = 1,382.33/month.
+    in_ccdf_max_rate_per_child: 1_382.33
+
+- name: No county or a blank FIPS code reads Marion County's sheet.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: [IN, IN]
+    county_fips: ["18001", ""]
+    age: [8, 8]
+    is_tax_unit_dependent: [true, true]
+  output:
+    # Adams County's 81/week, then Marion County's 110/week, times 52/12.
+    in_ccdf_max_rate_per_child: [351.00, 476.67]
+
+- name: A county FIPS code finds the sheet beside a household in another state.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: [IN, OH]
+    county_fips: ["18089", "39049"]
+    age: [8, 8]
+    is_tax_unit_dependent: [true, true]
+  output:
+    # Lake County's 125/week * 52/12 = 541.67. Ohio gets no Indiana ceiling.
+    in_ccdf_max_rate_per_child: [541.67, 0]
+
+- name: A county string that names no Indiana county gives way to the FIPS code or county.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: [IN, IN, IN, IN]
+    county_str: [UNKNOWN, UNKNOWN, LAKES_COUNTY_IN, LAKES_COUNTY_IN]
+    county: [UNKNOWN, LAKE_COUNTY_IN, UNKNOWN, UNKNOWN]
+    county_fips: ["18089", "", "18089", ""]
+    age: [8, 8, 8, 8]
+    is_tax_unit_dependent: [true, true, true, true]
+  output:
+    # Lake County's 125/week three times, then Marion County's 110/week for
+    # the misspelled name with nothing else entered, times 52/12.
+    in_ccdf_max_rate_per_child: [541.67, 541.67, 541.67, 476.67]
+
+- name: Days of care and a part-time voucher leave the full-time ceiling as it is.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: [IN, IN, IN]
+    county: [MARION_COUNTY_IN, MARION_COUNTY_IN, MARION_COUNTY_IN]
+    age: [0.5, 0.5, 0.5]
+    is_tax_unit_dependent: [true, true, true]
+    childcare_days_per_week: [5, 1, 2]
+    in_ccdf_has_part_time_voucher: [false, false, true]
+  output:
+    # Urban 411/week * 52/12. in_ccdf halves the subsidy after the copay.
+    in_ccdf_max_rate_per_child: [1_781.00, 1_781.00, 1_781.00]
+
+# School breaks take the School Age Other rate. June and July stand for the summer
+# break. Weekly, licensed center: urban before and after 54, other 144, level 4
+# other 162; Marion 2023 before and after 110, other 218; Adams other 203; Benton
+# other 194.
+- name: School-age ceilings in July 2026.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      marion:
+        age: {2026: 8}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+      marion_level_4:
+        age: {2026: 8}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+        in_ccdf_ptq_level: PTQ_4
+    households:
+      household1:
+        members: [marion]
+        state_code: {2026: IN}
+        county: {2026: MARION_COUNTY_IN}
+      household2:
+        members: [marion_level_4]
+        state_code: {2026: IN}
+        county: {2026: MARION_COUNTY_IN}
+  output:
+    # marion: 144 * 52 / 12
+    # marion_level_4: 162 * 52 / 12
+    in_ccdf_max_rate_per_child: [624.00, 702.00]
+
+- name: School-age ceilings in July 2025 follow each county's sheet.
+  period: 2025-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      marion:
+        age: {2025: 8}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+      adams:
+        age: {2025: 8}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+      benton:
+        age: {2025: 8}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+    households:
+      household1:
+        members: [marion]
+        state_code: {2025: IN}
+        county: {2025: MARION_COUNTY_IN}
+      household2:
+        members: [adams]
+        state_code: {2025: IN}
+        county: {2025: ADAMS_COUNTY_IN}
+      household3:
+        members: [benton]
+        state_code: {2025: IN}
+        county: {2025: BENTON_COUNTY_IN}
+  output:
+    # marion: 218 * 52 / 12
+    # adams: 203 * 52 / 12
+    # benton: 194 * 52 / 12
+    in_ccdf_max_rate_per_child: [944.67, 879.67, 840.67]
+
+- name: An entered age group outranks the summer break.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      before_and_after:
+        age: {2026: 8}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+        in_ccdf_age_group: SCHOOL_AGE_BEFORE_AFTER
+    households:
+      household1:
+        members: [before_and_after]
+        state_code: {2026: IN}
+        county: {2026: MARION_COUNTY_IN}
+  output:
+    # before_and_after: 54 * 52 / 12
+    in_ccdf_max_rate_per_child: [234.00]
+
+- name: One family's school entry doesn't change another family's child of six.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      no_entry:
+        age: {2026: 6}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+      five_in_school:
+        age: {2026: 5}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+        in_ccdf_school_status: IN_SCHOOL
+      five_no_entry:
+        age: {2026: 5}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+    households:
+      household1:
+        members: [no_entry]
+        state_code: {2026: IN}
+        county: {2026: MARION_COUNTY_IN}
+      household2:
+        members: [five_in_school]
+        state_code: {2026: IN}
+        county: {2026: MARION_COUNTY_IN}
+      household3:
+        members: [five_no_entry]
+        state_code: {2026: IN}
+        county: {2026: MARION_COUNTY_IN}
+  output:
+    # no_entry: school age, 54 * 52 / 12
+    # five_in_school: school age, 54 * 52 / 12
+    # five_no_entry: ages three to five, 203 * 52 / 12
+    in_ccdf_max_rate_per_child: [234.00, 234.00, 879.67]
+
+- name: A school-age child's ceilings over all of 2026.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      child:
+        age: 8
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+    households:
+      household:
+        members: [child]
+        state_code: IN
+        county: MARION_COUNTY_IN
+  output:
+    # Ten months at 54 a week and two at 144: (10 * 54 + 2 * 144) * 52 / 12
+    in_ccdf_max_rate_per_child: 3_588
+
+- name: Each household keeps its own county group, however the county is entered.
+  period: 2025-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      marion_fips:
+        age: {2025: 0.5}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+      adams_string:
+        age: {2025: 0.5}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+      benton_fips_unknown_string:
+        age: {2025: 0.5}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+      no_county:
+        age: {2025: 0.5}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+      marion_string:
+        age: {2025: 0.5}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+    households:
+      household1:
+        members: [marion_fips]
+        state_code: {2025: IN}
+        county_fips: {2025: "18097"}
+      household2:
+        members: [adams_string]
+        state_code: {2025: IN}
+        county_str: {2025: ADAMS_COUNTY_IN}
+      household3:
+        members: [benton_fips_unknown_string]
+        state_code: {2025: IN}
+        county_str: {2025: UNKNOWN}
+        county_fips: {2025: "18007"}
+      household4:
+        members: [no_county]
+        state_code: {2025: IN}
+      household5:
+        members: [marion_string]
+        state_code: {2025: IN}
+        county_str: {2025: MARION_COUNTY_IN}
+  output:
+    # marion_fips: urban, 411 * 52 / 12
+    # adams_string: mixed, 387 * 52 / 12
+    # benton_fips_unknown_string: rural, 369 * 52 / 12
+    # no_county: mixed, 387 * 52 / 12
+    # marion_string: urban, 411 * 52 / 12
+    in_ccdf_max_rate_per_child: [1_781.00, 1_677.00, 1_599.00, 1_677.00, 1_781.00]
+
+- name: One child's age group leaves the siblings' own groups alone.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      half_day_kindergarten:
+        age: {2026: 5}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+        in_ccdf_age_group: KINDERGARTEN
+      age_eight:
+        age: {2026: 8}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+      age_two:
+        age: {2026: 2}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+      # One year old for the year, and under a year at the authorization.
+      entered_infant:
+        age: {2026: 1}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+        in_ccdf_age_group: INFANT
+    households:
+      household:
+        members: [half_day_kindergarten, age_eight, age_two, entered_infant]
+        state_code: {2026: IN}
+        county: {2026: MARION_COUNTY_IN}
+  output:
+    # Urban: kindergarten 172, before and after school 54, toddler 332, infant 411.
+    in_ccdf_max_rate_per_child: [745.33, 234.00, 1_438.67, 1_781.00]
+
+- name: One child's age group leaves a sibling's county sheet alone.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      half_day_kindergarten:
+        age: {2025: 5}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+        in_ccdf_age_group: KINDERGARTEN
+      age_eight:
+        age: {2025: 8}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+    households:
+      household:
+        members: [half_day_kindergarten, age_eight]
+        state_code: {2025: IN}
+        county: {2025: MARION_COUNTY_IN}
+  output:
+    # Marion's sheet: kindergarten 220, before and after school 110.
+    in_ccdf_max_rate_per_child: [953.33, 476.67]
+
+- name: A mixed county group entered for one child leaves a sibling's urban group alone.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mixed_provider:
+        age: {2026: 0.5}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+        in_ccdf_rate_region: MIXED
+      marion_provider:
+        age: {2026: 0.5}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+    households:
+      household:
+        members: [mixed_provider, marion_provider]
+        state_code: {2026: IN}
+        county: {2026: MARION_COUNTY_IN}
+  output:
+    # Mixed 387 and urban 411.
+    in_ccdf_max_rate_per_child: [1_677.00, 1_781.00]
+
+- name: A child of four who started kindergarten early is school-age.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      early_start:
+        age: {2026: 4.9}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+        in_ccdf_school_status: IN_SCHOOL
+      no_entry:
+        age: {2026: 4.9}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+    households:
+      household:
+        members: [early_start, no_entry]
+        state_code: {2026: IN}
+        county: {2026: MARION_COUNTY_IN}
+  output:
+    # Urban: before and after school 54, ages three to five 203.
+    in_ccdf_max_rate_per_child: [234.00, 879.67]
+
+- name: Only the child with an entered county group takes it in October 2025.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      entered:
+        age: {2025: 0.5}
+        in_ccdf_eligible_child: true
+        in_ccdf_rate_region: RURAL
+      not_entered:
+        age: {2025: 0.5}
+        in_ccdf_eligible_child: true
+    households:
+      household:
+        members: [entered, not_entered]
+        state_code: {2025: IN}
+        county: {2025: MARION_COUNTY_IN}
+  output:
+    # The second child takes Marion's own group, urban.
+    in_ccdf_max_rate_per_child: [1_625.28, 1_783.80]
+
+- name: Evening or weekend care pays the School Age Other rate.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: [IN, IN]
+    county: [MARION_COUNTY_IN, MARION_COUNTY_IN]
+    age: [8, 8]
+    in_ccdf_eligible_child: [true, true]
+    in_ccdf_has_nontraditional_care: [true, false]
+  output:
+    # Urban licensed center: 144 * 52 / 12 and 54 * 52 / 12.
+    in_ccdf_max_rate_per_child: [624, 234]
+
+# Indiana pays the rate of the provider's county.
+- name: The provider's county comes before the family's on the county sheets.
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      in_marion:
+        age: {2024: 4}
+        in_ccdf_eligible_child: true
+        childcare_provider_county: {2024: MARION_COUNTY_IN}
+      not_entered:
+        age: {2024: 4}
+        in_ccdf_eligible_child: true
+      in_illinois:
+        age: {2024: 4}
+        in_ccdf_eligible_child: true
+        childcare_provider_county: {2024: COOK_COUNTY_IL}
+    households:
+      household:
+        members: [in_marion, not_entered, in_illinois]
+        state_code: {2024: IN}
+        county: {2024: JASPER_COUNTY_IN}
+  output:
+    # Marion's sheet prints 231/week and Jasper's 264, each times 52 / 12.
+    in_ccdf_max_rate_per_child: [1_001, 1_144, 1_144]
+
+- name: The provider's county decides the county group unless the group is entered.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      in_marion:
+        age: 4
+        in_ccdf_eligible_child: true
+        childcare_provider_county: MARION_COUNTY_IN
+      not_entered:
+        age: 4
+        in_ccdf_eligible_child: true
+      group_entered:
+        age: 4
+        in_ccdf_eligible_child: true
+        childcare_provider_county: MARION_COUNTY_IN
+        in_ccdf_rate_region: RURAL
+    households:
+      household:
+        members: [in_marion, not_entered, group_entered]
+        state_code: IN
+        county: JASPER_COUNTY_IN
+  output:
+    # Urban 203/week and rural 184, each times 52 / 12.
+    in_ccdf_max_rate_per_child: [879.67, 797.33, 797.33]
+
+- name: A provider's county is enough for a family with no county entered.
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2024: IN}
+    age: {2024: 4}
+    in_ccdf_eligible_child: true
+    childcare_provider_county: {2024: JASPER_COUNTY_IN}
+  output:
+    # 264 * 52 / 12 on Jasper's sheet.
+    in_ccdf_max_rate_per_child: 1_144
+
+# Core fills a month with an entry from an earlier month when another child has
+# an entry for the year.
+- name: Age groups entered by the year and by the month leave a third child alone.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      entered_for_the_year:
+        age: {2026: 4}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+        in_ccdf_age_group: {2026: THREE_TO_FIVE}
+      entered_for_january:
+        age: {2026: 2}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+        in_ccdf_age_group: {2026-01: TODDLER}
+      no_entry:
+        age: {2026: 8}
+        in_ccdf_eligible_child: true
+        in_ccdf_provider_type: LICENSED_CENTER
+    households:
+      household:
+        members: [entered_for_the_year, entered_for_january, no_entry]
+        state_code: {2026: IN}
+        county: {2026: MARION_COUNTY_IN}
+  output:
+    # Urban: three to five 203, toddler 332, before and after school 54.
+    in_ccdf_max_rate_per_child: [879.67, 1_438.67, 234.00]
+
+- name: A provider's county entered for 2025 alone doesn't count in 2026.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: 4
+        in_ccdf_eligible_child: true
+        childcare_provider_county: {2025: JACKSON_COUNTY_IN}
+    households:
+      household:
+        members: [child]
+        state_code: IN
+        county: MARION_COUNTY_IN
+  output:
+    # Marion is urban: 203 * 52 / 12.
+    in_ccdf_max_rate_per_child: 879.67
+
+- name: The same child beside a child with a provider's county for 2026.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: 4
+        in_ccdf_eligible_child: true
+        childcare_provider_county: {2025: JACKSON_COUNTY_IN}
+      neighbor:
+        age: 4
+        in_ccdf_eligible_child: true
+        childcare_provider_county: {2026: MARION_COUNTY_IN}
+    households:
+      first:
+        members: [child]
+        state_code: IN
+        county: MARION_COUNTY_IN
+      second:
+        members: [neighbor]
+        state_code: IN
+        county: JACKSON_COUNTY_IN
+  output:
+    in_ccdf_max_rate_per_child: [879.67, 879.67]

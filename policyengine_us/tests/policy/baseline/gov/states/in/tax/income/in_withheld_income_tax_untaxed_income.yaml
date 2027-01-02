@@ -1,0 +1,517 @@
+- name: Military retiree itemizes without voluntary withholding
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 66
+        employment_income: 60_000
+        military_retirement_pay: 40_000
+        home_mortgage_interest: 20_000
+        real_estate_taxes: 0
+    tax_units:
+      return:
+        members: [filer]
+        filing_status: SINGLE
+    households:
+      home:
+        members: [filer]
+        state_code_str: IN
+        county_str: MARION_COUNTY_IN
+        household_vehicles_value: 0
+  output:
+    # 2.95% of ($100,000 - $40,000 - $1,000).
+    in_withheld_income_tax: 1_740.50
+    # $100,000 - $20,000 interest - $1,740.50 state - $1,171.60 county
+    # - ($6,000 - 6% of $25,000) senior deduction.
+    taxable_income: 72_587.90
+
+- name: Social Security recipient itemizes without withholding on benefits
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 70
+        employment_income: 40_000
+        social_security: 24_000
+        home_mortgage_interest: 20_000
+        real_estate_taxes: 0
+    tax_units:
+      return:
+        members: [filer]
+        filing_status: SINGLE
+    households:
+      home:
+        members: [filer]
+        state_code_str: IN
+        county_str: MARION_COUNTY_IN
+        household_vehicles_value: 0
+  output:
+    # $4,500 + 85% of ($52,000 - $34,000).
+    taxable_social_security: 19_800
+    # 2.95% of ($59,800 - $19,800 - $1,000).
+    in_withheld_income_tax: 1_150.50
+    # $59,800 - $20,000 interest - $1,150.50 state - $767.60 county
+    # - $6,000 senior deduction.
+    taxable_income: 31_881.90
+
+- name: Military retiree enters total withholding including voluntary withholding
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 66
+        employment_income: 60_000
+        military_retirement_pay: 40_000
+        home_mortgage_interest: 20_000
+        real_estate_taxes: 0
+        in_withheld_income_tax: 2_920.50
+    tax_units:
+      return:
+        members: [filer]
+        filing_status: SINGLE
+    households:
+      home:
+        members: [filer]
+        state_code_str: IN
+        county_str: MARION_COUNTY_IN
+        household_vehicles_value: 0
+  output:
+    # $1,740.50 on wages plus $1,180 on retired pay.
+    in_withheld_income_tax: 2_920.50
+    # $72,587.90 less the additional $1,180 paid.
+    taxable_income: 71_407.90
+
+- name: A military deduction cannot reduce the other spouse's wages
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 68
+        military_retirement_pay: 36_000
+      spouse:
+        age: 64
+        employment_income: 50_000
+    tax_units:
+      joint:
+        members: [filer, spouse]
+    households:
+      home:
+        members: [filer, spouse]
+        state_code: IN
+  output:
+    # The filer has no wages. The spouse pays 2.95% of $49,000.
+    in_withheld_income_tax: [0, 1_445.50]
+
+- name: Indiana still taxes part of military retired pay in 2021
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 60
+    employment_income: 30_000
+    military_retirement_pay: 10_000
+  output:
+    # Deduct $6,250 + 75% of $3,750. Apply 3.23% to $39,000 - $9,062.50.
+    in_withheld_income_tax: 966.98
+
+- name: Non-spouse survivor pay remains taxable
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 25
+    military_retirement_pay_survivors: 10_000
+    is_surviving_spouse: false
+  output:
+    # 2.95% of ($10,000 - $1,000).
+    in_withheld_income_tax: 265.50
+
+- name: Social Security reduces the civil service cap and its taxable part leaves AGI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 70
+    employment_income: 30_000
+    taxable_public_pension_income: 20_000
+    taxable_federal_pension_income: 20_000
+    social_security: 6_000
+  output:
+    # $16,000 - $6,000. Federal AGI includes 85% of $6,000.
+    in_civil_service_annuity_deduction_person: 10_000
+    taxable_social_security: 5_100
+    # 2.95% of ($55,100 - $10,000 - $5,100 - $1,000).
+    in_withheld_income_tax: 1_150.50
+
+- name: A dependent parent's Social Security does not reduce the filer's wages
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 45
+        tax_unit_role_input: HEAD
+        employment_income: 60_000
+      parent:
+        age: 75
+        tax_unit_role_input: DEPENDENT
+        social_security: 15_000
+    tax_units:
+      return:
+        members: [filer, parent]
+    households:
+      home:
+        members: [filer, parent]
+        state_code: IN
+  output:
+    # 2.95% of $59,000 for the filer. The parent contributes no AGI.
+    in_withheld_income_tax: [1_740.50, 0]
+
+- name: Military pay on one return leaves an unrelated wage-only filer unchanged
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      retiree:
+        age: 66
+        military_retirement_pay: 40_000
+      worker:
+        age: 60
+        employment_income: 60_000
+    tax_units:
+      first:
+        members: [retiree]
+      second:
+        members: [worker]
+    households:
+      first_home:
+        members: [retiree]
+        state_code: IN
+      second_home:
+        members: [worker]
+        state_code: IN
+  output:
+    # The full $40,000 is deductible. Only the worker has a base of $59,000.
+    in_withheld_income_tax: [0, 1_740.50]
+
+- name: Both wage earners retain their personal exemptions
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 60
+        employment_income: 60_000
+      spouse:
+        age: 55
+        employment_income: 40_000
+    tax_units:
+      joint:
+        members: [filer, spouse]
+    households:
+      home:
+        members: [filer, spouse]
+        state_code: IN
+  output:
+    # 2.95% of $59,000 and $39,000 respectively.
+    in_withheld_income_tax: [1_740.50, 1_150.50]
+
+- name: One parent with a child retains the wage-only estimate
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+      child:
+        age: 8
+    tax_units:
+      return:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: IN
+  output:
+    # 2.95% of $39,000 for the parent and zero for the child.
+    in_withheld_income_tax: [1_150.50, 0]
+
+- name: A net capital loss does not lower the tax withheld on wages
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      with_benefits:
+        age: 70
+        employment_income: 30_000
+        social_security: 10_000
+        long_term_capital_gains: -3_000
+      with_retired_pay:
+        age: 66
+        employment_income: 60_000
+        military_retirement_pay: 3_000
+        long_term_capital_gains: -3_000
+    tax_units:
+      first:
+        members: [with_benefits]
+      second:
+        members: [with_retired_pay]
+    households:
+      first_home:
+        members: [with_benefits]
+        state_code: IN
+      second_home:
+        members: [with_retired_pay]
+        state_code: IN
+  output:
+    # 2.95% of $29,000 and of $59,000.
+    in_withheld_income_tax: [855.50, 1_740.50]
+
+- name: A deductible IRA contribution does not lower the tax withheld on wages
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 66
+    employment_income: 60_000
+    military_retirement_pay: 4_000
+    above_the_line_deductions_person: 4_000
+  output:
+    # Federal AGI is $60,000. 2.95% of $59,000 of wages.
+    in_withheld_income_tax: 1_740.50
+
+- name: A retiree beside a home that enters military retirement income in AGI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      retiree:
+        age: 66
+        employment_income: 60_000
+        military_retirement_pay: 40_000
+      neighbor:
+        age: 66
+        military_retirement_income: 10_000
+    tax_units:
+      first:
+        members: [retiree]
+      second:
+        members: [neighbor]
+    households:
+      first_home:
+        members: [retiree]
+        state_code: IN
+      second_home:
+        members: [neighbor]
+        state_code: IN
+  output:
+    # The neighbor's entry takes the retired pay out of the retiree's AGI.
+    # The wages still bear 2.95% of $59,000. The neighbor enters no retired
+    # pay to deduct: 2.95% of $9,000.
+    in_withheld_income_tax: [1_740.50, 265.50]
+
+- name: Indiana estimates withholding at age 62 in 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 62
+    employment_income: 50_000
+    military_retirement_pay: 20_000
+  output:
+    # 3.3% of ($70,000 - $1,000 - $5,000).
+    in_withheld_income_tax: 2_112
+
+- name: Indiana estimates withholding at age 59 in 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 59
+    employment_income: 50_000
+    military_retirement_pay: 20_000
+  output:
+    # 3.3% of ($70,000 - $1,000).
+    in_withheld_income_tax: 2_277
+
+- name: Indiana exempts armed forces retirement pay for a single household
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 66
+    employment_income: 60_000
+    military_retirement_pay: 40_000
+  output:
+    # 3.05% of ($100,000 - $40,000 - $1,000).
+    in_withheld_income_tax: 1_799.50
+
+- name: Indiana respects individual retirement pay entries across households
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ordinary:
+        age: 66
+        employment_income: 60_000
+        military_retirement_pay: 40_000
+      zero:
+        age: 66
+        employment_income: 60_000
+        military_retirement_pay: 40_000
+        armed_forces_retirement_pay: 0
+      excluded:
+        age: 66
+        employment_income: 60_000
+        military_retirement_pay: 40_000
+        military_retirement_pay_is_armed_forces: false
+      partial:
+        age: 66
+        employment_income: 60_000
+        military_retirement_pay: 40_000
+        armed_forces_retirement_pay: 10_000
+    tax_units:
+      ordinary_return: {members: [ordinary]}
+      zero_return: {members: [zero]}
+      excluded_return: {members: [excluded]}
+      partial_return: {members: [partial]}
+    households:
+      ordinary_home: {members: [ordinary], state_code: IN}
+      zero_home: {members: [zero], state_code: IN}
+      excluded_home: {members: [excluded], state_code: IN}
+      partial_home: {members: [partial], state_code: IN}
+  output:
+    # 3.05% of $99,000 less each person's qualifying amount.
+    in_military_retirement_deduction_person: [40_000, 0, 0, 10_000]
+    in_withheld_income_tax: [1_799.50, 3_019.50, 3_019.50, 2_714.50]
+
+- name: Indiana exempts armed forces survivor pay for a single household
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 66
+    employment_income: 60_000
+    is_surviving_spouse: true
+    military_retirement_pay_survivors: 40_000
+  output:
+    # 3.05% of ($100,000 - $40,000 - $1,000).
+    in_withheld_income_tax: 1_799.50
+
+- name: Indiana respects individual survivor pay entries across households
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ordinary:
+        age: 66
+        employment_income: 60_000
+        is_surviving_spouse: true
+        military_retirement_pay_survivors: 40_000
+      zero:
+        age: 66
+        employment_income: 60_000
+        is_surviving_spouse: true
+        military_retirement_pay_survivors: 40_000
+        armed_forces_retirement_pay_survivors: 0
+      excluded:
+        age: 66
+        employment_income: 60_000
+        is_surviving_spouse: true
+        military_retirement_pay_survivors: 40_000
+        military_retirement_pay_survivors_is_armed_forces: false
+      partial:
+        age: 66
+        employment_income: 60_000
+        is_surviving_spouse: true
+        military_retirement_pay_survivors: 40_000
+        armed_forces_retirement_pay_survivors: 10_000
+    tax_units:
+      ordinary_return: {members: [ordinary]}
+      zero_return: {members: [zero]}
+      excluded_return: {members: [excluded]}
+      partial_return: {members: [partial]}
+    households:
+      ordinary_home: {members: [ordinary], state_code: IN}
+      zero_home: {members: [zero], state_code: IN}
+      excluded_home: {members: [excluded], state_code: IN}
+      partial_home: {members: [partial], state_code: IN}
+  output:
+    # 3.05% of $99,000 less each person's qualifying amount.
+    in_military_retirement_deduction_person: [40_000, 0, 0, 10_000]
+    in_withheld_income_tax: [1_799.50, 3_019.50, 3_019.50, 2_714.50]
+
+- name: Indiana protects wages after a deductible IRA payment without exempt retired pay
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 66
+    employment_income: 60_000
+    traditional_ira_contributions: 4_000
+  output:
+    # 2.95% of ($60,000 - $1,000).
+    in_withheld_income_tax: 1_740.50
+
+- name: Indiana protects wages after a deductible IRA payment with exempt retired pay
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 66
+    employment_income: 60_000
+    traditional_ira_contributions: 4_000
+    military_retirement_pay: 4_000
+  output:
+    # 2.95% of ($60,000 - $1,000).
+    in_withheld_income_tax: 1_740.50
+
+- name: Indiana retains entered withholding of $0 on wages and civil pension
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 70
+    employment_income: 30_000
+    taxable_public_pension_income: 20_000
+    taxable_federal_pension_income: 20_000
+    social_security: 6_000
+    in_withheld_income_tax: 0
+  output:
+    # Actual total replaces the $1,150.50 estimate, including any voluntary withholding.
+    in_withheld_income_tax: 0
+
+- name: Indiana retains entered withholding of $855.50 on wages and civil pension
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 70
+    employment_income: 30_000
+    taxable_public_pension_income: 20_000
+    taxable_federal_pension_income: 20_000
+    social_security: 6_000
+    in_withheld_income_tax: 855.50
+  output:
+    # Actual total replaces the $1,150.50 estimate, including any voluntary withholding.
+    in_withheld_income_tax: 855.50
+
+- name: Indiana retains entered withholding of $1,300.95 on wages and civil pension
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 70
+    employment_income: 30_000
+    taxable_public_pension_income: 20_000
+    taxable_federal_pension_income: 20_000
+    social_security: 6_000
+    in_withheld_income_tax: 1_300.95
+  output:
+    # Actual total replaces the $1,150.50 estimate, including any voluntary withholding.
+    in_withheld_income_tax: 1_300.95

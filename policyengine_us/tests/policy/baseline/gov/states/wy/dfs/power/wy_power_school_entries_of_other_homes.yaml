@@ -1,0 +1,85 @@
+# W.S. 42-2-202(d)(iii) leaves out a full-time pupil's earnings before age 18.
+# Only a person's own school entry replaces the default.
+- name: A pupil without a school entry, alone
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parenta: {age: {2026: 40}}
+      childa: {age: {2026: 8}}
+      pupila: {age: {2026: 16}, employment_income: {2026: 12000}}
+    marital_units:
+      parenta: {members: [parenta]}
+      childa: {members: [childa]}
+      pupila: {members: [pupila]}
+    tax_units:
+      home0: {members: [parenta, childa, pupila]}
+    spm_units:
+      home0: {members: [parenta, childa, pupila]}
+    households:
+      home0: {members: [parenta, childa, pupila], state_code: {2026: WY}}
+  output:
+    # The children of 8 and 16 are pupils by default.
+    wy_power_student_earnings_exempt: [false, true, true]
+
+- name: A pupil without a school entry beside a home with one
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parenta: {age: {2026: 40}}
+      childa: {age: {2026: 8}}
+      pupila: {age: {2026: 16}, employment_income: {2026: 12000}}
+      parentb: {age: {2026: 40}}
+      childb: {age: {2026: 8}}
+      pupilb: {age: {2026: 16}, employment_income: {2026: 12000}, is_full_time_student: {2026: false}}
+    marital_units:
+      parenta: {members: [parenta]}
+      childa: {members: [childa]}
+      pupila: {members: [pupila]}
+      parentb: {members: [parentb]}
+      childb: {members: [childb]}
+      pupilb: {members: [pupilb]}
+    tax_units:
+      home0: {members: [parenta, childa, pupila]}
+      home1: {members: [parentb, childb, pupilb]}
+    spm_units:
+      home0: {members: [parenta, childa, pupila]}
+      home1: {members: [parentb, childb, pupilb]}
+    households:
+      home0: {members: [parenta, childa, pupila], state_code: {2026: WY}}
+      home1: {members: [parentb, childb, pupilb], state_code: {2026: WY}}
+  output:
+    # The second home's entries settle its own pupil only.
+    wy_power_student_earnings_exempt: [false, true, true, false, true, false]
+
+- name: The same with the other school entry
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parenta: {age: {2026: 40}}
+      childa: {age: {2026: 8}}
+      pupila: {age: {2026: 16}, employment_income: {2026: 12000}}
+      parentb: {age: {2026: 40}}
+      childb: {age: {2026: 8}}
+      pupilb: {age: {2026: 16}, employment_income: {2026: 12000}, is_in_k12_school: {2026: false}}
+    marital_units:
+      parenta: {members: [parenta]}
+      childa: {members: [childa]}
+      pupila: {members: [pupila]}
+      parentb: {members: [parentb]}
+      childb: {members: [childb]}
+      pupilb: {members: [pupilb]}
+    tax_units:
+      home0: {members: [parenta, childa, pupila]}
+      home1: {members: [parentb, childb, pupilb]}
+    spm_units:
+      home0: {members: [parenta, childa, pupila]}
+      home1: {members: [parentb, childb, pupilb]}
+    households:
+      home0: {members: [parenta, childa, pupila], state_code: {2026: WY}}
+      home1: {members: [parentb, childb, pupilb], state_code: {2026: WY}}
+  output:
+    # is_in_k12_school works like is_full_time_student.
+    wy_power_student_earnings_exempt: [false, true, true, false, true, false]

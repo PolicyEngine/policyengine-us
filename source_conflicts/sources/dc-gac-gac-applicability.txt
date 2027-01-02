@@ -1,0 +1,7 @@
+Source: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.05a
+Retrieved: 2026-12-01
+SHA256 of source: 1cf18eb5e26717051ba237fec7ca5061168893c9d5a111292f16a511f9b81d41
+Extraction: D.C. Law Library HTML text
+
+(c)
+determinations of eligibility for and payments of TANF shall apply to determinations of eligibility for and payments of GAC

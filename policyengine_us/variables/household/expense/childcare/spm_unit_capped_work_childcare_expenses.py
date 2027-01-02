@@ -8,7 +8,10 @@ from policyengine_us.variables.household.expense.childcare.childcare_expenses im
 )
 
 # The child care charges each program's regular write-off comes out of.
-COVERED_CHARGES = {"co_child_care_subsidies": "co_ccap_covered_childcare_charges"}
+COVERED_CHARGES = {
+    "co_child_care_subsidies": "co_ccap_covered_childcare_charges",
+    "oh_child_care_subsidies": "oh_ccap_covered_childcare_charges",
+}
 
 
 class spm_unit_capped_work_childcare_expenses(Variable):
@@ -39,6 +42,11 @@ class spm_unit_capped_work_childcare_expenses(Variable):
         "subsidies in after_school_expenses. The SPM expense subtracts "
         "only subsidies that can pay the combined bills. A Vermont provider "
         "can apply an excess payment to the same child's after-school care. "
+        "From 2026, mark Vermont siblings at each shared UPK program with "
+        "vt_ccfap_shares_upk_program or vt_ccfap_shares_second_upk_program "
+        "to combine charges after UPK (or one unit bill covering only that "
+        "program with a preschooler and reported free care), since otherwise "
+        "each payment offsets only that child's own reported charge. "
         "The expense also excludes charges in "
         "them that a subsidy program bars the provider from collecting. To set "
         "the capped work and child care expense directly, supply "

@@ -1,0 +1,1197 @@
+- name: Forty provider hours entered for the year.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant:
+        age: 0
+        childcare_hours_per_week: 40
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+        mn_ccap_provider_hours_per_week: 40
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # Section 9.9, over 35 hours pays $205 x 52.
+    mn_child_care_subsidies: 10660
+
+- name: Forty provider hours entered every month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant:
+        age: 0
+        childcare_hours_per_week: 40
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+        mn_ccap_provider_hours_per_week: {2026-01: 40, 2026-02: 40, 2026-03: 40, 2026-04: 40, 2026-05: 40, 2026-06: 40, 2026-07: 40, 2026-08: 40, 2026-09: 40, 2026-10: 40, 2026-11: 40, 2026-12: 40}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # Section 9.9, over 35 hours pays $205 x 52.
+    mn_child_care_subsidies: 10660
+
+- name: Blank provider hours use total care.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant:
+        age: 0
+        childcare_hours_per_week: 40
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # Section 9.9, over 35 hours pays $205 x 52.
+    mn_child_care_subsidies: 10660
+
+- name: Annual qualifying hours reach the four-star weekly threshold.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant:
+        age: 0
+        childcare_hours_per_week: 30
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+        childcare_hours_per_day: 10
+        childcare_attending_days_per_month: 13
+        mn_ccap_weekly_schedule: true
+        mn_ccap_quality_rating: STAR_4
+        mn_ccap_qualifying_hours_per_week: 30
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # Section 9.1.12, 30 qualifying hours pays $205 x 1.20 x 52.
+    mn_child_care_subsidies: 12792
+
+- name: January qualifying hours continue until changed.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant:
+        age: 0
+        childcare_hours_per_week: 30
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+        childcare_hours_per_day: 10
+        childcare_attending_days_per_month: 13
+        mn_ccap_weekly_schedule: true
+        mn_ccap_quality_rating: STAR_4
+        mn_ccap_qualifying_hours_per_week: {2026-01: 30}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # Section 9.1.12, 30 qualifying hours pays $205 x 1.20 x 52.
+    mn_child_care_subsidies: 12792
+
+- name: Annual hours at the paid provider determine hourly payment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant:
+        age: 0
+        childcare_hours_per_week: 40
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+        mn_ccap_provider_hours_per_week: 15
+        mn_ccap_provider_hours_per_day: 3
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # Section 9.9, $4.25 x 15 x 52.
+    mn_child_care_subsidies: 3315
+
+- name: Annual attendance days and hours determine daily payment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant:
+        age: 0
+        childcare_hours_per_week: 40
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+        mn_ccap_provider_hours_per_week: 30
+        mn_ccap_provider_hours_per_day: 10
+        mn_ccap_provider_attending_days_per_month: 13
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # Section 9.9, over five hours pays $45 x 13 x 12.
+    mn_child_care_subsidies: 7020
+
+- name: January provider hours leave February to use total care.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant:
+        age: 0
+        childcare_hours_per_week: 40
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+        mn_ccap_provider_hours_per_week: {2026-01: 15}
+        mn_ccap_provider_hours_per_day: {2026-01: 3}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # ($4.25 x 15 + 11 x $205) x 52 / 12.
+    mn_child_care_subsidies: 10047.92
+    mn_ccap: {2026-01: 276.25, 2026-02: 888.33}
+
+- name: A zero January bill leaves eleven months of care.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant:
+        age: 0
+        childcare_hours_per_week: 40
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+        mn_ccap_childcare_charge: {2026-01: 0}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 6600
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # 11 x $600, below the weekly cap.
+    mn_child_care_subsidies: 6600
+    mn_ccap: {2026-01: 0, 2026-02: 600}
+
+- name: Twelve entered bills exhaust the annual expense.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant:
+        age: 0
+        childcare_hours_per_week: 40
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+        mn_ccap_childcare_charge: {2026-01: 600, 2026-02: 600, 2026-03: 600, 2026-04: 600, 2026-05: 600, 2026-06: 600, 2026-07: 600, 2026-08: 600, 2026-09: 600, 2026-10: 600, 2026-11: 600, 2026-12: 600}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 7200
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # 12 x $600.
+    mn_child_care_subsidies: 7200
+
+- name: A smaller March bill leaves the balance for eleven months.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant:
+        age: 0
+        childcare_hours_per_week: 40
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+        mn_ccap_childcare_charge: {2026-03: 600}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 9600
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # $600 + 11 x ($9000 / 11), each below $888.33.
+    mn_child_care_subsidies: 9600
+    mn_ccap: {2026-02: 818.18, 2026-03: 600}
+
+- name: A March bill above the cap still uses its full cost.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant:
+        age: 0
+        childcare_hours_per_week: 40
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+        mn_ccap_childcare_charge: {2026-03: 1500}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 9600
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # $9600 - $1500 + $205 x 52 / 12.
+    mn_child_care_subsidies: 8988.33
+
+- name: An unbilled sibling keeps January in the split.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant:
+        age: 0
+        childcare_hours_per_week: 40
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+        mn_ccap_childcare_charge: {2026-01: 0}
+      sibling: {age: 0, childcare_hours_per_week: 40, mn_ccap_provider_type: FAMILY_CHILD_CARE}
+    spm_units:
+      family:
+        members: [parent, infant, sibling]
+        spm_unit_pre_subsidy_childcare_expenses: 6600
+    households:
+      home: {members: [parent, infant, sibling], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # All 12 months can use $550.
+    mn_child_care_subsidies: 6600
+    mn_ccap: {2026-01: 550, 2026-02: 550}
+
+- name: Only the family with a January bill excludes January.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant:
+        age: 0
+        childcare_hours_per_week: 40
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+        mn_ccap_childcare_charge: {2026-01: 0}
+      other_parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      other_infant: {age: 0, childcare_hours_per_week: 40, mn_ccap_provider_type: FAMILY_CHILD_CARE}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 6600
+      other_family:
+        members: [other_parent, other_infant]
+        spm_unit_pre_subsidy_childcare_expenses: 6600
+    tax_units:
+      first: {members: [parent, infant]}
+      second: {members: [other_parent, other_infant]}
+    families:
+      first: {members: [parent, infant]}
+      second: {members: [other_parent, other_infant]}
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+      other_home: {members: [other_parent, other_infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # 11 x $600 for one family and 12 x $550 for the other.
+    mn_child_care_subsidies: [6600, 6600]
+    mn_ccap: {2026-01: [0, 550], 2026-02: [600, 550]}
+
+- name: Wages alone do not establish hours worked.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000}
+      infant:
+        age: 0
+        childcare_hours_per_week: 40
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 6600
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # No work hours reported to meet the 20-hour activity test.
+    mn_child_care_subsidies: 0
+
+- name: A working parent reports no provider details or monthly bills.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant:
+        age: 0
+        childcare_hours_per_week: 40
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 6600
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # 12 x $550 below the default center cap.
+    mn_child_care_subsidies: 6600
+
+- name: Total hours before provider schedules.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant: {age: 0, childcare_hours_per_week: 24, childcare_hours_per_day: 8, mn_ccap_provider_type: FAMILY_CHILD_CARE}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 18000
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # 24 / 8 x $32 x 52 less 10 months x $2 x 26 / 12.
+    mn_child_care_subsidies: 4948.67
+
+- name: January still uses the earlier daily rate.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant: {age: 0, childcare_hours_per_week: 24, childcare_hours_per_day: 8, mn_ccap_provider_type: FAMILY_CHILD_CARE}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 18000
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # 13 days x ($32 + 11 x $45).
+    mn_child_care_subsidies: 6851
+
+- name: No monthly attendance entry.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant: {age: 0, childcare_hours_per_week: 24, childcare_hours_per_day: 8, mn_ccap_provider_type: FAMILY_CHILD_CARE}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 18000
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # 24 / 8 x $45 x 52.
+    mn_child_care_subsidies: 7020
+
+- name: Ten hours per day from child totals.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant: {age: 0, childcare_hours_per_week: 30, childcare_hours_per_day: 10, mn_ccap_provider_type: FAMILY_CHILD_CARE}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 18000
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # 30 / 10 x $45 x 52.
+    mn_child_care_subsidies: 7020
+
+- name: Only daily hours supplied at provider.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant: {age: 0, childcare_hours_per_week: 30, childcare_hours_per_day: 10, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_provider_hours_per_day: 10}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 18000
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # 30 / 10 x $45 x 52.
+    mn_child_care_subsidies: 7020
+
+- name: Both provider hours supplied.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant: {age: 0, childcare_hours_per_week: 30, childcare_hours_per_day: 10, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_provider_hours_per_week: 30, mn_ccap_provider_hours_per_day: 10}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 18000
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # 30 / 10 x $45 x 52.
+    mn_child_care_subsidies: 7020
+
+- name: Fractional attendance from provider hours.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant: {age: 0, childcare_hours_per_week: 30, childcare_hours_per_day: 8, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_provider_hours_per_week: 30, mn_ccap_provider_hours_per_day: 8}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 18000
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # 30 / 8 x $45 x 52.
+    mn_child_care_subsidies: 8775
+
+- name: Hennepin center capped at expenses.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant: {age: 0, childcare_hours_per_week: 30, childcare_hours_per_day: 8, mn_ccap_provider_type: CHILD_CARE_CENTER, mn_ccap_provider_hours_per_week: 30, mn_ccap_provider_hours_per_day: 8}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+    households:
+      home: {members: [parent, infant], state_code: MN, county: HENNEPIN_COUNTY_MN}
+  output:
+    # min($24,000, 3.75 x $261 x 52, $512.40 x 52).
+    mn_child_care_subsidies: 24000
+
+- name: Five hours per day is hourly.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant: {age: 0, childcare_hours_per_week: 25, childcare_hours_per_day: 5, mn_ccap_provider_type: FAMILY_CHILD_CARE}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 18000
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # 25 x $4.25 x 52.
+    mn_child_care_subsidies: 5525
+
+- name: Just above five hours the weekly cap binds.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant: {age: 0, childcare_hours_per_week: 26, childcare_hours_per_day: 5.01, mn_ccap_provider_type: FAMILY_CHILD_CARE}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 18000
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # 26 / 5.01 x $45 exceeds $205, so $205 x 52.
+    mn_child_care_subsidies: 10660
+
+- name: Thirty-five hours still uses daily rates.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant: {age: 0, childcare_hours_per_week: 35, childcare_hours_per_day: 10, mn_ccap_provider_type: FAMILY_CHILD_CARE}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 18000
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # 35 / 10 x $45 x 52.
+    mn_child_care_subsidies: 8190
+
+- name: Above thirty-five hours even zero days pays weekly.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant: {age: 0, childcare_hours_per_week: 35.01, childcare_hours_per_day: 10, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_provider_attending_days_per_month: 0}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 18000
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # $205 x 52.
+    mn_child_care_subsidies: 10660
+
+- name: Monthly days override estimated days.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant: {age: 0, childcare_hours_per_week: 30, childcare_hours_per_day: 8, mn_ccap_provider_type: FAMILY_CHILD_CARE, childcare_attending_days_per_month: 13}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 18000
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # 13 x $45 x 12.
+    mn_child_care_subsidies: 7020
+
+- name: Zero provider days override child days.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant: {age: 0, childcare_hours_per_week: 30, childcare_hours_per_day: 8, mn_ccap_provider_type: FAMILY_CHILD_CARE, childcare_attending_days_per_month: 13, mn_ccap_provider_attending_days_per_month: 0}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 18000
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # 0 x $45 x 12.
+    mn_child_care_subsidies: 0
+
+- name: Weekly days take precedence for a matching schedule.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant: {age: 0, childcare_hours_per_week: 30, childcare_hours_per_day: 8, mn_ccap_provider_type: FAMILY_CHILD_CARE, childcare_days_per_week: 3}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 18000
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # 3 x $45 x 52.
+    mn_child_care_subsidies: 7020
+
+- name: A shorter provider schedule uses its own hours.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant: {age: 0, childcare_hours_per_week: 30, childcare_hours_per_day: 8, mn_ccap_provider_type: FAMILY_CHILD_CARE, childcare_days_per_week: 3, mn_ccap_provider_hours_per_week: 16}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 18000
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # 16 / 8 x $45 x 52.
+    mn_child_care_subsidies: 4680
+
+- name: Website blanks are zeros for both people.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40, childcare_hours_per_week: 0, childcare_hours_per_day: 0, childcare_days_per_week: 0, childcare_attending_days_per_month: 0}
+      infant: {age: 0, childcare_hours_per_week: 24, childcare_hours_per_day: 8, mn_ccap_provider_type: FAMILY_CHILD_CARE, childcare_days_per_week: 0, childcare_attending_days_per_month: 0}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 18000
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # 24 / 8 x $45 x 52.
+    mn_child_care_subsidies: 7020
+
+- name: Only one infant has zero provider days.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      first: {age: 0, childcare_hours_per_week: 24, childcare_hours_per_day: 8, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_provider_attending_days_per_month: 0}
+      second: {age: 0, childcare_hours_per_week: 24, childcare_hours_per_day: 8, mn_ccap_provider_type: FAMILY_CHILD_CARE}
+    spm_units:
+      family:
+        members: [parent, first, second]
+        spm_unit_pre_subsidy_childcare_expenses: 18000
+    households:
+      home: {members: [parent, first, second], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # (0 + 24 / 8) x $45 x 52.
+    mn_child_care_subsidies: 7020
+
+- name: A provider entry in one family leaves another family free to infer days.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      one: {age: 0, childcare_hours_per_week: 24, childcare_hours_per_day: 8, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_provider_attending_days_per_month: 0}
+      second: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      two: {age: 0, childcare_hours_per_week: 24, childcare_hours_per_day: 8, mn_ccap_provider_type: FAMILY_CHILD_CARE}
+    tax_units:
+      a: {members: [first, one]}
+      b: {members: [second, two]}
+    spm_units:
+      a: {members: [first, one], spm_unit_pre_subsidy_childcare_expenses: 18000}
+      b: {members: [second, two], spm_unit_pre_subsidy_childcare_expenses: 18000}
+    households:
+      a: {members: [first, one], state_code: MN, county: BECKER_COUNTY_MN}
+      b: {members: [second, two], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # 0 days in the first family, 24 / 8 x $45 x 52 in the second.
+    mn_child_care_subsidies: [0, 7020]
+
+- name: Two working spouses and a retired grandparent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 7500, weekly_hours_worked_before_lsr: 40}
+      spouse: {age: 31, employment_income: 7500, weekly_hours_worked_before_lsr: 40}
+      infant: {age: 0, childcare_hours_per_week: 40, mn_ccap_provider_type: FAMILY_CHILD_CARE}
+      relative: {age: 70}
+    tax_units:
+      primary: {members: [parent, spouse, infant]}
+      other: {members: [relative]}
+    spm_units:
+      family:
+        members: [parent, spouse, infant, relative]
+        spm_unit_pre_subsidy_childcare_expenses: 18000
+    households:
+      home: {members: [parent, spouse, infant, relative], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # Both spouses work 40 >= 20 hours. $205 x 52.
+    mn_child_care_subsidies: 10660
+
+- name: Child counts identify the working parent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40, own_children_in_household: 1}
+      infant: {age: 0, childcare_hours_per_week: 40, mn_ccap_provider_type: FAMILY_CHILD_CARE}
+      relative: {age: 70, own_children_in_household: 0}
+    tax_units:
+      primary: {members: [parent, infant]}
+      other: {members: [relative]}
+    spm_units:
+      family:
+        members: [parent, infant, relative]
+        spm_unit_pre_subsidy_childcare_expenses: 18000
+    households:
+      home: {members: [parent, infant, relative], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # Only the parent needs 40 >= 20 hours. $205 x 52.
+    mn_child_care_subsidies: 10660
+
+- name: A parent id identifies the working parent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      infant: {age: 0, childcare_hours_per_week: 40, mn_ccap_provider_type: FAMILY_CHILD_CARE, parent_1_id: 1}
+      relative: {age: 70}
+    tax_units:
+      primary: {members: [parent, infant]}
+      other: {members: [relative]}
+    spm_units:
+      family:
+        members: [parent, infant, relative]
+        spm_unit_pre_subsidy_childcare_expenses: 18000
+    households:
+      home: {members: [parent, infant, relative], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # The named parent works 40 >= 20 hours. $205 x 52.
+    mn_child_care_subsidies: 10660
+
+- name: No parent information for the second filer.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant: {age: 0, childcare_hours_per_week: 40, mn_ccap_provider_type: FAMILY_CHILD_CARE}
+      relative: {age: 70}
+    tax_units:
+      primary: {members: [parent, infant]}
+      other: {members: [relative]}
+    spm_units:
+      family:
+        members: [parent, infant, relative]
+        spm_unit_pre_subsidy_childcare_expenses: 18000
+    households:
+      home: {members: [parent, infant, relative], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # The other filer still counts with 0 < 20 hours. No subsidy.
+    mn_child_care_subsidies: 0
+
+- name: An inactive unmarried partner still counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40, own_children_in_household: 1}
+      infant: {age: 0, childcare_hours_per_week: 40, mn_ccap_provider_type: FAMILY_CHILD_CARE}
+      relative: {age: 32, is_unmarried_partner_of_household_head: true}
+    tax_units:
+      primary: {members: [parent, infant]}
+      other: {members: [relative]}
+    spm_units:
+      family:
+        members: [parent, infant, relative]
+        spm_unit_pre_subsidy_childcare_expenses: 18000
+    households:
+      home: {members: [parent, infant, relative], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # The partner works 0 < 20 hours. No subsidy.
+    mn_child_care_subsidies: 0
+
+- name: The second named parent files separately.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      infant: {age: 0, childcare_hours_per_week: 40, mn_ccap_provider_type: FAMILY_CHILD_CARE, parent_1_id: 1, parent_2_id: 2}
+      relative: {age: 32, person_id: 2}
+    tax_units:
+      primary: {members: [parent, infant]}
+      other: {members: [relative]}
+    spm_units:
+      family:
+        members: [parent, infant, relative]
+        spm_unit_pre_subsidy_childcare_expenses: 18000
+    households:
+      home: {members: [parent, infant, relative], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # The second parent works 0 < 20 hours. No subsidy.
+    mn_child_care_subsidies: 0
+
+- name: A working grandparent shares the home.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant: {age: 0, childcare_hours_per_week: 40, mn_ccap_provider_type: FAMILY_CHILD_CARE}
+      relative: {age: 70, weekly_hours_worked_before_lsr: 40}
+    tax_units:
+      primary: {members: [parent, infant]}
+      other: {members: [relative]}
+    spm_units:
+      family:
+        members: [parent, infant, relative]
+        spm_unit_pre_subsidy_childcare_expenses: 18000
+    households:
+      home: {members: [parent, infant, relative], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # Both filers work 40 >= 20 hours. $205 x 52.
+    mn_child_care_subsidies: 10660
+
+- name: A grandparent raises the infant alone.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 70, employment_income: 15000, weekly_hours_worked_before_lsr: 40, is_grandparent_raising_grandchild: true}
+      infant: {age: 0, childcare_hours_per_week: 40, mn_ccap_provider_type: FAMILY_CHILD_CARE}
+    tax_units:
+      primary: {members: [parent, infant]}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 18000
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # The sole caretaker works 40 >= 20 hours. $205 x 52.
+    mn_child_care_subsidies: 10660
+
+- name: A working parent alone with an infant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000, weekly_hours_worked_before_lsr: 40}
+      infant: {age: 0, childcare_hours_per_week: 40, mn_ccap_provider_type: FAMILY_CHILD_CARE}
+    tax_units:
+      primary: {members: [parent, infant]}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 18000
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # The parent works 40 >= 20 hours. $205 x 52.
+    mn_child_care_subsidies: 10660
+
+- name: Enrollment ends in June without an activity end date.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 15000}
+      infant: {age: 0, childcare_hours_per_week: 24, childcare_hours_per_day: 8, mn_ccap_provider_type: FAMILY_CHILD_CARE, childcare_attending_days_per_month: 13}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: 18000
+        mn_ccap_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+    households:
+      home: {members: [parent, infant], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # 6 enrolled months x 13 days x $45. No work hours after enrollment.
+    mn_child_care_subsidies: 3510
+
+- name: Only three explicit provider zeros settle a sibling's absence beside a free January bill.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      awayWorker: {age: 30, employment_income: 15_000, weekly_hours_worked_before_lsr: 40}
+      awayBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 40, mn_ccap_provider_hours_per_week: 40, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_childcare_charge: {2026-01: 0}}
+      awaySibling: {age: 0, is_tax_unit_dependent: true, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_provider_attending_days_per_month: 0, mn_ccap_provider_hours_per_week: 0, mn_ccap_provider_hours_per_day: 0}
+      unknownWorker: {age: 30, employment_income: 15_000, weekly_hours_worked_before_lsr: 40}
+      unknownBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 40, mn_ccap_provider_hours_per_week: 40, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_childcare_charge: {2026-01: 0}}
+      unknownSibling: {age: 0, is_tax_unit_dependent: true, mn_ccap_provider_type: FAMILY_CHILD_CARE}
+      partialWorker: {age: 30, employment_income: 15_000, weekly_hours_worked_before_lsr: 40}
+      partialBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 40, mn_ccap_provider_hours_per_week: 40, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_childcare_charge: {2026-01: 0}}
+      partialSibling: {age: 0, is_tax_unit_dependent: true, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_provider_attending_days_per_month: 0, mn_ccap_provider_hours_per_week: 0}
+    tax_units:
+      away: {members: [awayWorker, awayBaby, awaySibling]}
+      unknown: {members: [unknownWorker, unknownBaby, unknownSibling]}
+      partial: {members: [partialWorker, partialBaby, partialSibling]}
+    marital_units:
+      awayWorker: {members: [awayWorker]}
+      awayBaby: {members: [awayBaby]}
+      awaySibling: {members: [awaySibling]}
+      unknownWorker: {members: [unknownWorker]}
+      unknownBaby: {members: [unknownBaby]}
+      unknownSibling: {members: [unknownSibling]}
+      partialWorker: {members: [partialWorker]}
+      partialBaby: {members: [partialBaby]}
+      partialSibling: {members: [partialSibling]}
+    spm_units:
+      away: {members: [awayWorker, awayBaby, awaySibling], spm_unit_pre_subsidy_childcare_expenses: 6_600}
+      unknown: {members: [unknownWorker, unknownBaby, unknownSibling], spm_unit_pre_subsidy_childcare_expenses: 6_600}
+      partial: {members: [partialWorker, partialBaby, partialSibling], spm_unit_pre_subsidy_childcare_expenses: 6_600}
+    households:
+      away: {members: [awayWorker, awayBaby, awaySibling], state_code: MN, county: BECKER_COUNTY_MN}
+      unknown: {members: [unknownWorker, unknownBaby, unknownSibling], state_code: MN, county: BECKER_COUNTY_MN}
+      partial: {members: [partialWorker, partialBaby, partialSibling], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # $6,600 / 11 = $600 below $205 x 52 / 12. Missing schedules
+    # reserve $550 in January, leaving 11 x $550 payable.
+    mn_child_care_subsidies: [6600, 6050, 6050]
+    mn_ccap: {2026-01: [0, 0, 0], 2026-02: [600, 550, 550]}
+
+- name: When everyone is outside care, January is settled only with all bills entered.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aloneWorker: {age: 30, employment_income: 15_000, weekly_hours_worked_before_lsr: 40}
+      aloneBaby:
+        age: 0
+        is_tax_unit_dependent: true
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+        childcare_hours_per_week: 40
+        mn_ccap_provider_attending_days_per_month: {2026-01: 0, 2026-02: 20, 2026-03: 20, 2026-04: 20, 2026-05: 20, 2026-06: 20, 2026-07: 20, 2026-08: 20, 2026-09: 20, 2026-10: 20, 2026-11: 20, 2026-12: 20}
+        mn_ccap_provider_hours_per_week: {2026-01: 0, 2026-02: 40, 2026-03: 40, 2026-04: 40, 2026-05: 40, 2026-06: 40, 2026-07: 40, 2026-08: 40, 2026-09: 40, 2026-10: 40, 2026-11: 40, 2026-12: 40}
+        mn_ccap_provider_hours_per_day: {2026-01: 0, 2026-02: 8, 2026-03: 8, 2026-04: 8, 2026-05: 8, 2026-06: 8, 2026-07: 8, 2026-08: 8, 2026-09: 8, 2026-10: 8, 2026-11: 8, 2026-12: 8}
+        mn_ccap_childcare_charge: {2026-01: 0}
+      bothWorker: {age: 30, employment_income: 15_000, weekly_hours_worked_before_lsr: 40}
+      bothBaby:
+        age: 0
+        is_tax_unit_dependent: true
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+        childcare_hours_per_week: 40
+        mn_ccap_provider_attending_days_per_month: {2026-01: 0, 2026-02: 20, 2026-03: 20, 2026-04: 20, 2026-05: 20, 2026-06: 20, 2026-07: 20, 2026-08: 20, 2026-09: 20, 2026-10: 20, 2026-11: 20, 2026-12: 20}
+        mn_ccap_provider_hours_per_week: {2026-01: 0, 2026-02: 40, 2026-03: 40, 2026-04: 40, 2026-05: 40, 2026-06: 40, 2026-07: 40, 2026-08: 40, 2026-09: 40, 2026-10: 40, 2026-11: 40, 2026-12: 40}
+        mn_ccap_provider_hours_per_day: {2026-01: 0, 2026-02: 8, 2026-03: 8, 2026-04: 8, 2026-05: 8, 2026-06: 8, 2026-07: 8, 2026-08: 8, 2026-09: 8, 2026-10: 8, 2026-11: 8, 2026-12: 8}
+        mn_ccap_childcare_charge: {2026-01: 0}
+      bothSibling: {age: 0, is_tax_unit_dependent: true, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_provider_attending_days_per_month: 0, mn_ccap_provider_hours_per_week: 0, mn_ccap_provider_hours_per_day: 0, mn_ccap_childcare_charge: {2026-01: 0}}
+      missingWorker: {age: 30, employment_income: 15_000, weekly_hours_worked_before_lsr: 40}
+      missingBaby:
+        age: 0
+        is_tax_unit_dependent: true
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+        childcare_hours_per_week: 40
+        mn_ccap_provider_attending_days_per_month: {2026-01: 0, 2026-02: 20, 2026-03: 20, 2026-04: 20, 2026-05: 20, 2026-06: 20, 2026-07: 20, 2026-08: 20, 2026-09: 20, 2026-10: 20, 2026-11: 20, 2026-12: 20}
+        mn_ccap_provider_hours_per_week: {2026-01: 0, 2026-02: 40, 2026-03: 40, 2026-04: 40, 2026-05: 40, 2026-06: 40, 2026-07: 40, 2026-08: 40, 2026-09: 40, 2026-10: 40, 2026-11: 40, 2026-12: 40}
+        mn_ccap_provider_hours_per_day: {2026-01: 0, 2026-02: 8, 2026-03: 8, 2026-04: 8, 2026-05: 8, 2026-06: 8, 2026-07: 8, 2026-08: 8, 2026-09: 8, 2026-10: 8, 2026-11: 8, 2026-12: 8}
+    tax_units:
+      alone: {members: [aloneWorker, aloneBaby]}
+      both: {members: [bothWorker, bothBaby, bothSibling]}
+      missing: {members: [missingWorker, missingBaby]}
+    marital_units:
+      aloneWorker: {members: [aloneWorker]}
+      aloneBaby: {members: [aloneBaby]}
+      bothWorker: {members: [bothWorker]}
+      bothBaby: {members: [bothBaby]}
+      bothSibling: {members: [bothSibling]}
+      missingWorker: {members: [missingWorker]}
+      missingBaby: {members: [missingBaby]}
+    spm_units:
+      alone: {members: [aloneWorker, aloneBaby], spm_unit_pre_subsidy_childcare_expenses: 6_600}
+      both: {members: [bothWorker, bothBaby, bothSibling], spm_unit_pre_subsidy_childcare_expenses: 6_600}
+      missing: {members: [missingWorker, missingBaby], spm_unit_pre_subsidy_childcare_expenses: 6_600}
+    households:
+      alone: {members: [aloneWorker, aloneBaby], state_code: MN, county: BECKER_COUNTY_MN}
+      both: {members: [bothWorker, bothBaby, bothSibling], state_code: MN, county: BECKER_COUNTY_MN}
+      missing: {members: [missingWorker, missingBaby], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # A settled January leaves $6,600 / 11 = $600 per month. Without
+    # a bill, January reserves $550 and only 11 x $550 is payable.
+    mn_ccap:
+      2026-01: [0, 0, 0]
+      2026-02: [600, 600, 550]
+      2026-03: [600, 600, 550]
+      2026-04: [600, 600, 550]
+      2026-05: [600, 600, 550]
+      2026-06: [600, 600, 550]
+      2026-07: [600, 600, 550]
+      2026-08: [600, 600, 550]
+      2026-09: [600, 600, 550]
+      2026-10: [600, 600, 550]
+      2026-11: [600, 600, 550]
+      2026-12: [600, 600, 550]
+    mn_child_care_subsidies: [6600, 6600, 6050]
+
+- name: Costs or hours of a sibling's care elsewhere keep the usual split.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      firstWorker: {age: 30, employment_income: 15_000, weekly_hours_worked_before_lsr: 40}
+      firstBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 40, mn_ccap_provider_hours_per_week: 40, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_childcare_charge: {2026-01: 0}}
+      firstSibling: {age: 0, is_tax_unit_dependent: true, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_provider_attending_days_per_month: 0, mn_ccap_provider_hours_per_week: 0, mn_ccap_provider_hours_per_day: 0}
+      seasonalWorker: {age: 30, employment_income: 15_000, weekly_hours_worked_before_lsr: 40}
+      seasonalBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 40, mn_ccap_provider_hours_per_week: 40, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_childcare_charge: {2026-01: 400, 2026-02: 400, 2026-03: 400}, pre_subsidy_childcare_expenses: 7_500}
+      seasonalSibling: {age: 0, is_tax_unit_dependent: true, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_provider_attending_days_per_month: 0, mn_ccap_provider_hours_per_week: 0, mn_ccap_provider_hours_per_day: 0, pre_subsidy_childcare_expenses: 900}
+      januaryWorker: {age: 30, employment_income: 15_000, weekly_hours_worked_before_lsr: 40}
+      januaryBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 40, mn_ccap_provider_hours_per_week: 40, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_childcare_charge: {2026-01: 0}, pre_subsidy_childcare_expenses: 2_420}
+      januarySibling: {age: 0, is_tax_unit_dependent: true, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_provider_attending_days_per_month: 0, mn_ccap_provider_hours_per_week: 0, mn_ccap_provider_hours_per_day: 0, pre_subsidy_childcare_expenses: 220}
+      freeWorker: {age: 30, employment_income: 15_000, weekly_hours_worked_before_lsr: 40}
+      freeBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 40, mn_ccap_provider_hours_per_week: 40, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_childcare_charge: {2026-01: 0}, pre_subsidy_childcare_expenses: 6_600}
+      freeSibling: {age: 0, is_tax_unit_dependent: true, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_provider_attending_days_per_month: 0, mn_ccap_provider_hours_per_week: 0, mn_ccap_provider_hours_per_day: 0, childcare_hours_per_week: 2, childcare_hours_per_day: 2, pre_subsidy_childcare_expenses: 0}
+      dollarWorker: {age: 30, employment_income: 15_000, weekly_hours_worked_before_lsr: 40}
+      dollarBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 40, mn_ccap_provider_hours_per_week: 40, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_childcare_charge: {2026-01: 0}, pre_subsidy_childcare_expenses: 6_600}
+      dollarSibling: {age: 0, is_tax_unit_dependent: true, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_provider_attending_days_per_month: 0, mn_ccap_provider_hours_per_week: 0, mn_ccap_provider_hours_per_day: 0, pre_subsidy_childcare_expenses: 1}
+      babyOnlyWorker: {age: 30, employment_income: 15_000, weekly_hours_worked_before_lsr: 40}
+      babyOnlyBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 40, mn_ccap_provider_hours_per_week: 40, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_childcare_charge: {2026-01: 0}, pre_subsidy_childcare_expenses: 6_600}
+      babyOnlySibling: {age: 0, is_tax_unit_dependent: true, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_provider_attending_days_per_month: 0, mn_ccap_provider_hours_per_week: 0, mn_ccap_provider_hours_per_day: 0}
+      hourWorker: {age: 30, employment_income: 15_000, weekly_hours_worked_before_lsr: 40}
+      hourBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 40, mn_ccap_provider_hours_per_week: 40, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_childcare_charge: {2026-01: 400, 2026-02: 400, 2026-03: 400}}
+      hourSibling: {age: 0, is_tax_unit_dependent: true, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_provider_attending_days_per_month: 0, mn_ccap_provider_hours_per_week: 0, mn_ccap_provider_hours_per_day: 0, childcare_hours_per_week: 1}
+      lastWorker: {age: 30, employment_income: 15_000, weekly_hours_worked_before_lsr: 40}
+      lastBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 40, mn_ccap_provider_hours_per_week: 40, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_childcare_charge: {2026-01: 0}}
+      lastSibling: {age: 0, is_tax_unit_dependent: true, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_provider_attending_days_per_month: 0, mn_ccap_provider_hours_per_week: 0, mn_ccap_provider_hours_per_day: 0}
+    tax_units:
+      first: {members: [firstWorker, firstBaby, firstSibling]}
+      seasonal: {members: [seasonalWorker, seasonalBaby, seasonalSibling]}
+      january: {members: [januaryWorker, januaryBaby, januarySibling]}
+      free: {members: [freeWorker, freeBaby, freeSibling]}
+      dollar: {members: [dollarWorker, dollarBaby, dollarSibling]}
+      babyOnly: {members: [babyOnlyWorker, babyOnlyBaby, babyOnlySibling]}
+      hour: {members: [hourWorker, hourBaby, hourSibling]}
+      last: {members: [lastWorker, lastBaby, lastSibling]}
+    marital_units:
+      firstWorker: {members: [firstWorker]}
+      firstBaby: {members: [firstBaby]}
+      firstSibling: {members: [firstSibling]}
+      seasonalWorker: {members: [seasonalWorker]}
+      seasonalBaby: {members: [seasonalBaby]}
+      seasonalSibling: {members: [seasonalSibling]}
+      januaryWorker: {members: [januaryWorker]}
+      januaryBaby: {members: [januaryBaby]}
+      januarySibling: {members: [januarySibling]}
+      freeWorker: {members: [freeWorker]}
+      freeBaby: {members: [freeBaby]}
+      freeSibling: {members: [freeSibling]}
+      dollarWorker: {members: [dollarWorker]}
+      dollarBaby: {members: [dollarBaby]}
+      dollarSibling: {members: [dollarSibling]}
+      babyOnlyWorker: {members: [babyOnlyWorker]}
+      babyOnlyBaby: {members: [babyOnlyBaby]}
+      babyOnlySibling: {members: [babyOnlySibling]}
+      hourWorker: {members: [hourWorker]}
+      hourBaby: {members: [hourBaby]}
+      hourSibling: {members: [hourSibling]}
+      lastWorker: {members: [lastWorker]}
+      lastBaby: {members: [lastBaby]}
+      lastSibling: {members: [lastSibling]}
+    spm_units:
+      first: {members: [firstWorker, firstBaby, firstSibling], spm_unit_pre_subsidy_childcare_expenses: 6_600}
+      seasonal: {members: [seasonalWorker, seasonalBaby, seasonalSibling], spm_unit_pre_subsidy_childcare_expenses: 8_400}
+      january: {members: [januaryWorker, januaryBaby, januarySibling], spm_unit_pre_subsidy_childcare_expenses: 2_640}
+      free: {members: [freeWorker, freeBaby, freeSibling], spm_unit_pre_subsidy_childcare_expenses: 6_600}
+      dollar: {members: [dollarWorker, dollarBaby, dollarSibling], spm_unit_pre_subsidy_childcare_expenses: 6_601}
+      babyOnly: {members: [babyOnlyWorker, babyOnlyBaby, babyOnlySibling], spm_unit_pre_subsidy_childcare_expenses: 7_260}
+      hour: {members: [hourWorker, hourBaby, hourSibling], spm_unit_pre_subsidy_childcare_expenses: 8_400}
+      last: {members: [lastWorker, lastBaby, lastSibling], spm_unit_pre_subsidy_childcare_expenses: 6_600}
+    households:
+      first: {members: [firstWorker, firstBaby, firstSibling], state_code: MN, county: BECKER_COUNTY_MN}
+      seasonal: {members: [seasonalWorker, seasonalBaby, seasonalSibling], state_code: MN, county: BECKER_COUNTY_MN}
+      january: {members: [januaryWorker, januaryBaby, januarySibling], state_code: MN, county: BECKER_COUNTY_MN}
+      free: {members: [freeWorker, freeBaby, freeSibling], state_code: MN, county: BECKER_COUNTY_MN}
+      dollar: {members: [dollarWorker, dollarBaby, dollarSibling], state_code: MN, county: BECKER_COUNTY_MN}
+      babyOnly: {members: [babyOnlyWorker, babyOnlyBaby, babyOnlySibling], state_code: MN, county: BECKER_COUNTY_MN}
+      hour: {members: [hourWorker, hourBaby, hourSibling], state_code: MN, county: BECKER_COUNTY_MN}
+      last: {members: [lastWorker, lastBaby, lastSibling], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # first and last: no costs by child and no hours for the sibling, so
+    # January is settled: 11 x $6,600 / 11 = $6,600, alone or beside others.
+    # seasonal: $8,400 / 12 = $700. The sibling's $300 stays in each of
+    # three months, so 3 x $400 + 9 x $700 = $7,500, the baby's own cost.
+    # january: 11 x $2,640 / 12 = $2,420, the baby's own cost.
+    # free: the baby's cost is the whole total, so $6,600 as in first.
+    # dollar: 11 x $6,601 / 12 = $6,050.9167. By law $6,600.
+    # babyOnly: $660 isn't the baby's. 11 x $7,260 / 12 = $6,655. By law
+    # $6,600.
+    # hour: seasonal with only the total. One hour of care a week elsewhere
+    # keeps $7,500.
+    mn_child_care_subsidies: [6600, 7500, 2420, 6600, 6050.9167, 6655, 7500, 6600]
+    mn_ccap: {2026-01: [0, 400, 0, 0, 0, 0, 400, 0], 2026-04: [600, 700, 220, 600, 550.0833, 605, 700, 600]}
+
+- name: A sibling's days or hours of care elsewhere keep the usual split beside an entry of weekly hours.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mixedWorker: {age: 30, employment_income: 15_000, weekly_hours_worked_before_lsr: 40}
+      mixedBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 40, mn_ccap_provider_hours_per_week: 40, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_childcare_charge: {2026-01: 400, 2026-02: 400, 2026-03: 400}}
+      mixedSibling: {age: 0, is_tax_unit_dependent: true, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_provider_attending_days_per_month: 0, mn_ccap_provider_hours_per_week: 0, mn_ccap_provider_hours_per_day: 0, childcare_days_per_week: 1, childcare_hours_per_day: 1}
+      daysWorker: {age: 30, employment_income: 15_000, weekly_hours_worked_before_lsr: 40}
+      daysBaby: {age: 0, is_tax_unit_dependent: true, childcare_days_per_week: 5, childcare_hours_per_day: 8, mn_ccap_provider_hours_per_week: 40, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_childcare_charge: {2026-01: 400, 2026-02: 400, 2026-03: 400}}
+      daysSibling: {age: 0, is_tax_unit_dependent: true, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_provider_attending_days_per_month: 0, mn_ccap_provider_hours_per_week: 0, mn_ccap_provider_hours_per_day: 0, childcare_days_per_week: 1, childcare_hours_per_day: 1}
+      dayOnlyWorker: {age: 30, employment_income: 15_000, weekly_hours_worked_before_lsr: 40}
+      dayOnlyBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 40, mn_ccap_provider_hours_per_week: 40, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_childcare_charge: {2026-01: 400, 2026-02: 400, 2026-03: 400}}
+      dayOnlySibling: {age: 0, is_tax_unit_dependent: true, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_provider_attending_days_per_month: 0, mn_ccap_provider_hours_per_week: 0, mn_ccap_provider_hours_per_day: 0, childcare_days_per_week: 1}
+      hourOnlyWorker: {age: 30, employment_income: 15_000, weekly_hours_worked_before_lsr: 40}
+      hourOnlyBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 40, mn_ccap_provider_hours_per_week: 40, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_childcare_charge: {2026-01: 400, 2026-02: 400, 2026-03: 400}}
+      hourOnlySibling: {age: 0, is_tax_unit_dependent: true, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_provider_attending_days_per_month: 0, mn_ccap_provider_hours_per_week: 0, mn_ccap_provider_hours_per_day: 0, childcare_hours_per_day: 1}
+      monthlyWorker: {age: 30, employment_income: 15_000, weekly_hours_worked_before_lsr: 40}
+      monthlyBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 40, mn_ccap_provider_hours_per_week: 40, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_childcare_charge: {2026-01: 400, 2026-02: 400, 2026-03: 400}}
+      monthlySibling: {age: 0, is_tax_unit_dependent: true, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_provider_attending_days_per_month: 0, mn_ccap_provider_hours_per_week: 0, mn_ccap_provider_hours_per_day: 0, childcare_attending_days_per_month: 4}
+      zerosWorker: {age: 30, employment_income: 15_000, weekly_hours_worked_before_lsr: 40}
+      zerosBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 40, mn_ccap_provider_hours_per_week: 40, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_childcare_charge: {2026-01: 400, 2026-02: 400, 2026-03: 400}}
+      zerosSibling: {age: 0, is_tax_unit_dependent: true, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_provider_attending_days_per_month: 0, mn_ccap_provider_hours_per_week: 0, mn_ccap_provider_hours_per_day: 0, childcare_hours_per_week: 0, childcare_days_per_week: 0, childcare_hours_per_day: 0}
+    tax_units:
+      mixed: {members: [mixedWorker, mixedBaby, mixedSibling]}
+      days: {members: [daysWorker, daysBaby, daysSibling]}
+      dayOnly: {members: [dayOnlyWorker, dayOnlyBaby, dayOnlySibling]}
+      hourOnly: {members: [hourOnlyWorker, hourOnlyBaby, hourOnlySibling]}
+      monthly: {members: [monthlyWorker, monthlyBaby, monthlySibling]}
+      zeros: {members: [zerosWorker, zerosBaby, zerosSibling]}
+    marital_units:
+      mixedWorker: {members: [mixedWorker]}
+      mixedBaby: {members: [mixedBaby]}
+      mixedSibling: {members: [mixedSibling]}
+      daysWorker: {members: [daysWorker]}
+      daysBaby: {members: [daysBaby]}
+      daysSibling: {members: [daysSibling]}
+      dayOnlyWorker: {members: [dayOnlyWorker]}
+      dayOnlyBaby: {members: [dayOnlyBaby]}
+      dayOnlySibling: {members: [dayOnlySibling]}
+      hourOnlyWorker: {members: [hourOnlyWorker]}
+      hourOnlyBaby: {members: [hourOnlyBaby]}
+      hourOnlySibling: {members: [hourOnlySibling]}
+      monthlyWorker: {members: [monthlyWorker]}
+      monthlyBaby: {members: [monthlyBaby]}
+      monthlySibling: {members: [monthlySibling]}
+      zerosWorker: {members: [zerosWorker]}
+      zerosBaby: {members: [zerosBaby]}
+      zerosSibling: {members: [zerosSibling]}
+    spm_units:
+      mixed: {members: [mixedWorker, mixedBaby, mixedSibling], spm_unit_pre_subsidy_childcare_expenses: 8_400}
+      days: {members: [daysWorker, daysBaby, daysSibling], spm_unit_pre_subsidy_childcare_expenses: 8_400}
+      dayOnly: {members: [dayOnlyWorker, dayOnlyBaby, dayOnlySibling], spm_unit_pre_subsidy_childcare_expenses: 8_400}
+      hourOnly: {members: [hourOnlyWorker, hourOnlyBaby, hourOnlySibling], spm_unit_pre_subsidy_childcare_expenses: 8_400}
+      monthly: {members: [monthlyWorker, monthlyBaby, monthlySibling], spm_unit_pre_subsidy_childcare_expenses: 8_400}
+      zeros: {members: [zerosWorker, zerosBaby, zerosSibling], spm_unit_pre_subsidy_childcare_expenses: 8_400}
+    households:
+      mixed: {members: [mixedWorker, mixedBaby, mixedSibling], state_code: MN, county: BECKER_COUNTY_MN}
+      days: {members: [daysWorker, daysBaby, daysSibling], state_code: MN, county: BECKER_COUNTY_MN}
+      dayOnly: {members: [dayOnlyWorker, dayOnlyBaby, dayOnlySibling], state_code: MN, county: BECKER_COUNTY_MN}
+      hourOnly: {members: [hourOnlyWorker, hourOnlyBaby, hourOnlySibling], state_code: MN, county: BECKER_COUNTY_MN}
+      monthly: {members: [monthlyWorker, monthlyBaby, monthlySibling], state_code: MN, county: BECKER_COUNTY_MN}
+      zeros: {members: [zerosWorker, zerosBaby, zerosSibling], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # The baby's weekly hours make Core store 0 weekly hours for each sibling.
+    # $8,400 / 12 = $700. The sibling's $300 stays in each of three months, so
+    # 3 x $400 + 9 x $700 = $7,500.
+    # zeros: no care elsewhere, so 3 x $400 + 9 x $7,200 / 9 = $8,400.
+    mn_child_care_subsidies: [7500, 7500, 7500, 7500, 7500, 8400]
+    mn_ccap: {2026-01: [400, 400, 400, 400, 400, 400], 2026-04: [700, 700, 700, 700, 700, 800]}
+
+- name: The family with one hour on one day of care elsewhere gets the same amount by itself.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      daysWorker: {age: 30, employment_income: 15_000, weekly_hours_worked_before_lsr: 40}
+      daysBaby: {age: 0, is_tax_unit_dependent: true, childcare_days_per_week: 5, childcare_hours_per_day: 8, mn_ccap_provider_hours_per_week: 40, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_childcare_charge: {2026-01: 400, 2026-02: 400, 2026-03: 400}}
+      daysSibling: {age: 0, is_tax_unit_dependent: true, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_provider_attending_days_per_month: 0, mn_ccap_provider_hours_per_week: 0, mn_ccap_provider_hours_per_day: 0, childcare_days_per_week: 1, childcare_hours_per_day: 1}
+    tax_units:
+      days: {members: [daysWorker, daysBaby, daysSibling]}
+    marital_units:
+      daysWorker: {members: [daysWorker]}
+      daysBaby: {members: [daysBaby]}
+      daysSibling: {members: [daysSibling]}
+    spm_units:
+      days: {members: [daysWorker, daysBaby, daysSibling], spm_unit_pre_subsidy_childcare_expenses: 8_400}
+    households:
+      days: {members: [daysWorker, daysBaby, daysSibling], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # 3 x $400 + 9 x $700 = $7,500, as beside the other families.
+    mn_child_care_subsidies: 7500

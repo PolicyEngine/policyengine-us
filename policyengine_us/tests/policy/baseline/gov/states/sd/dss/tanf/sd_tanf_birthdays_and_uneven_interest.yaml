@@ -1,0 +1,451 @@
+- name: The only child turns 18 in July while attending half time
+  period: 2026
+  input:
+    people:
+      parent: &parent
+        age: 35
+        person_id: 10
+      child: &student
+        age: 17
+        person_id: 11
+        parent_1_id: 10
+        monthly_age: &turns_18
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 18
+          2026-08: 18
+          2026-09: 18
+          2026-10: 18
+          2026-11: 18
+          2026-12: 18
+        tanf_gross_earned_income: &wages
+          2026-01: 400
+          2026-02: 400
+          2026-03: 400
+          2026-04: 400
+          2026-05: 400
+          2026-06: 400
+          2026-07: 400
+          2026-08: 400
+          2026-09: 400
+          2026-10: 400
+          2026-11: 400
+          2026-12: 400
+        sd_tanf_meets_child_dependency_conditions: &dependent
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+        sd_tanf_school_attendance: &half_time
+          2026-01: AT_LEAST_HALF_TIME
+          2026-02: AT_LEAST_HALF_TIME
+          2026-03: AT_LEAST_HALF_TIME
+          2026-04: AT_LEAST_HALF_TIME
+          2026-05: AT_LEAST_HALF_TIME
+          2026-06: AT_LEAST_HALF_TIME
+          2026-07: AT_LEAST_HALF_TIME
+          2026-08: AT_LEAST_HALF_TIME
+          2026-09: AT_LEAST_HALF_TIME
+          2026-10: AT_LEAST_HALF_TIME
+          2026-11: AT_LEAST_HALF_TIME
+          2026-12: AT_LEAST_HALF_TIME
+    households: &home
+      home: {members: [parent, child], state_code: SD}
+  output:
+    # Wages are exempt through June. No dependent child from July.
+    # 6 x $564 + 6 x $0 = $3,384.
+    sd_tanf:
+      2026: 3_384
+      2026-01: 564
+      2026-02: 564
+      2026-03: 564
+      2026-04: 564
+      2026-05: 564
+      2026-06: 564
+      2026-07: 0
+      2026-08: 0
+      2026-09: 0
+      2026-10: 0
+      2026-11: 0
+      2026-12: 0
+
+- name: Full-time secondary attendance keeps the 18-year-old eligible
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      child: &pupil
+        <<: *student
+        is_in_secondary_school: true
+        is_full_time_student: true
+        sd_tanf_school_attendance:
+          2026-01: FULL_TIME_SECONDARY
+          2026-02: FULL_TIME_SECONDARY
+          2026-03: FULL_TIME_SECONDARY
+          2026-04: FULL_TIME_SECONDARY
+          2026-05: FULL_TIME_SECONDARY
+          2026-06: FULL_TIME_SECONDARY
+          2026-07: FULL_TIME_SECONDARY
+          2026-08: FULL_TIME_SECONDARY
+          2026-09: FULL_TIME_SECONDARY
+          2026-10: FULL_TIME_SECONDARY
+          2026-11: FULL_TIME_SECONDARY
+          2026-12: FULL_TIME_SECONDARY
+    households: *home
+  output:
+    # Wages stay exempt. 6 x ($564 + $601) = $6,990.
+    sd_tanf: 6_990
+
+- name: Full-time secondary pupil turns 19 in July
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      child:
+        <<: *pupil
+        age: 18
+        monthly_age:
+          2026-01: 18
+          2026-02: 18
+          2026-03: 18
+          2026-04: 18
+          2026-05: 18
+          2026-06: 18
+          2026-07: 19
+          2026-08: 19
+          2026-09: 19
+          2026-10: 19
+          2026-11: 19
+          2026-12: 19
+    households: *home
+  output:
+    # Only January through June qualify. 6 x $564 = $3,384.
+    sd_tanf: {2026-06: 564, 2026-07: 0, 2026: 3_384}
+
+- name: A younger brother remains after the older child turns 18
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      child: *student
+      brother: {age: 8, person_id: 12, parent_1_id: 10}
+    spm_units:
+      family:
+        members: [parent, child, brother]
+    households:
+      home: {members: [parent, child, brother], state_code: SD}
+  output:
+    # Three members through June. From July the 18-year-old at home isn't in the
+    # unit, so the other two are in shared living. 6 x ($631 + $414) = $6,270.
+    sd_tanf: {2026-06: 631, 2026-07: 414, 2026: 6_270}
+
+- name: Full-time secondary attendance alone qualifies at 18
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      child: {age: 18, sd_tanf_secondary_attendance: FULL_TIME, person_id: 11, parent_1_id: 10}
+    households: *home
+  output:
+    # 6 x ($564 + $601) = $6,990.
+    sd_tanf: 6_990
+
+- name: An 18-year-old marked below full time does not qualify
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      child: {age: 18, sd_tanf_secondary_attendance: NOT_FULL_TIME, person_id: 11, parent_1_id: 10}
+    households: *home
+  output:
+    # No qualifying months, 12 x $0 = $0.
+    sd_tanf: 0
+
+- name: Monthly ages take precedence over annual age 18 without schooling
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      child:
+        age: 18
+        monthly_age: *turns_18
+        is_in_secondary_school: false
+        person_id: 11
+        parent_1_id: 10
+    households: *home
+  output:
+    # 6 months under 18 x $564 = $3,384.
+    sd_tanf: 3_384
+
+- name: Annual age 17 applies when no monthly age is given
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      child: {age: 17, person_id: 11, parent_1_id: 10}
+    households: *home
+  output:
+    # 6 x ($564 + $601) = $6,990.
+    sd_tanf: 6_990
+
+- name: December savings interest covers all twelve months with $120 support
+  period: 2026
+  input:
+    people:
+      parent:
+        <<: *parent
+        taxable_interest_income: 1440
+        sd_tanf_non_trust_interest: {2026-12: 1_440}
+        sd_tanf_child_support_received: &monthly_120
+          2026-01: 120
+          2026-02: 120
+          2026-03: 120
+          2026-04: 120
+          2026-05: 120
+          2026-06: 120
+          2026-07: 120
+          2026-08: 120
+          2026-09: 120
+          2026-10: 120
+          2026-11: 120
+          2026-12: 120
+      child: {age: 8, person_id: 11, parent_1_id: 10}
+    households: *home
+  output:
+    # $6,990 - 12 x $120 = $5,550.
+    sd_tanf: 5_550
+
+- name: December savings interest covers all twelve months with $100 support
+  period: 2026
+  input:
+    people:
+      parent:
+        <<: *parent
+        taxable_interest_income: 1200
+        sd_tanf_non_trust_interest: {2026-12: 1_200}
+        sd_tanf_child_support_received: &monthly_100
+          2026-01: 100
+          2026-02: 100
+          2026-03: 100
+          2026-04: 100
+          2026-05: 100
+          2026-06: 100
+          2026-07: 100
+          2026-08: 100
+          2026-09: 100
+          2026-10: 100
+          2026-11: 100
+          2026-12: 100
+      child: {age: 8, person_id: 11, parent_1_id: 10}
+    households: *home
+  output:
+    # $6,990 - 12 x $100 = $5,790.
+    sd_tanf: 5_790
+
+- name: Even monthly savings interest stays fully exempt
+  period: 2026
+  input:
+    people:
+      parent:
+        <<: *parent
+        taxable_interest_income: 1440
+        sd_tanf_non_trust_interest: *monthly_120
+        sd_tanf_child_support_received: *monthly_120
+      child: {age: 8, person_id: 11, parent_1_id: 10}
+    households: *home
+  output:
+    # $6,990 - 12 x $120 = $5,550.
+    sd_tanf: 5_550
+
+- name: A July entry at the monthly ceiling stays in July
+  period: 2026
+  input:
+    people:
+      parent:
+        <<: *parent
+        taxable_interest_income: 1200
+        sd_tanf_non_trust_interest: {2026-07: 100}
+      child: {age: 8, person_id: 11, parent_1_id: 10}
+    households: *home
+  output:
+    # $100 exempt in July only. $6,990 - 11 x $100 = $5,890.
+    sd_tanf: {2026-07: 601, 2026-08: 501, 2026: 5_890}
+
+- name: December savings interest leaves the trust share countable
+  period: 2026
+  input:
+    people:
+      parent:
+        <<: *parent
+        taxable_interest_income: 2400
+        sd_tanf_non_trust_interest: {2026-12: 1_440}
+      child: {age: 8, person_id: 11, parent_1_id: 10}
+    households: *home
+  output:
+    # December keeps $200. The other 11 months share $1,240 of excess.
+    # $6,990 - ($2,400 - $1,440) = $6,030.
+    sd_tanf: 6_030
+
+- name: Interest with no source entry remains countable
+  period: 2026
+  input:
+    people:
+      parent:
+        <<: *parent
+        taxable_interest_income: 1200
+        sd_tanf_child_support_received: *monthly_100
+      child: {age: 8, person_id: 11, parent_1_id: 10}
+    households: *home
+  output:
+    # $6,990 - 12 x ($100 unspecified interest + $100 support) = $4,590.
+    sd_tanf: 4_590
+
+- name: Savings interest reported by one family cannot exempt another family's interest
+  period: 2026
+  input:
+    people:
+      first: {age: 35, taxable_interest_income: 1200, sd_tanf_non_trust_interest: {2026-12: 1200}}
+      child1: {age: 8}
+      second: {age: 35, taxable_interest_income: 1200}
+      child2: {age: 8}
+    spm_units:
+      first_unit: {members: [first, child1]}
+      second_unit: {members: [second, child2]}
+    households:
+      first_home: {members: [first, child1], state_code: SD}
+      second_home: {members: [second, child2], state_code: SD}
+  output:
+    # 6 x ($564 + $601) = $6,990. Only the second unit loses 12 x $100.
+    sd_tanf: [6_990, 5_790]
+
+- name: Support entered on the grandmother stays in her separate SPM unit
+  period: 2026
+  input:
+    people:
+      grandmother:
+        age: 67
+        is_grandparent_raising_grandchild: true
+        sd_tanf_child_support_received: &support
+          2026-01: 300
+          2026-02: 300
+          2026-03: 300
+          2026-04: 300
+          2026-05: 300
+          2026-06: 300
+          2026-07: 300
+          2026-08: 300
+          2026-09: 300
+          2026-10: 300
+          2026-11: 300
+          2026-12: 300
+      child:
+        age: 17
+        tanf_gross_earned_income: *wages
+        sd_tanf_meets_child_dependency_conditions: *dependent
+        sd_tanf_school_attendance: *half_time
+    spm_units:
+      caretaker: {members: [grandmother]}
+      children: {members: [child]}
+    households:
+      home: {members: [grandmother, child], state_code: SD}
+  output:
+    # No child in the caretaker unit. Wages exempt. 6 x ($389 + $414) = $4,818.
+    sd_tanf: [0, 4_818]
+
+- name: Support entered on the child reduces the child-only grant
+  period: 2026
+  input:
+    people:
+      grandmother:
+        age: 67
+        is_grandparent_raising_grandchild: true
+      child:
+        age: 17
+        tanf_gross_earned_income: *wages
+        sd_tanf_meets_child_dependency_conditions: *dependent
+        sd_tanf_school_attendance: *half_time
+        sd_tanf_child_support_received: *support
+    spm_units:
+      caretaker: {members: [grandmother]}
+      children: {members: [child]}
+    households:
+      home: {members: [grandmother, child], state_code: SD}
+  output:
+    # No child in the caretaker unit. Wages exempt. 6 x ($389 + $414) - 12 x $300 = $1,218.
+    sd_tanf: [0, 1_218]
+
+- name: An explicit negative secondary attendance entry overrides general student flags
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      child:
+        age: 18
+        person_id: 11
+        parent_1_id: 10
+        is_in_secondary_school: true
+        is_full_time_student: true
+        sd_tanf_secondary_attendance: NOT_FULL_TIME
+    households: *home
+  output:
+    # No dependent child in any month. 12 x $0 = $0.
+    sd_tanf: 0
+
+- name: Excess fills the same fraction of each month's unused exemption
+  period: 2026
+  input:
+    people:
+      parent:
+        <<: *parent
+        taxable_interest_income: 1_200
+        sd_tanf_non_trust_interest:
+          2026-01: 50
+          2026-02: -10
+          2026-12: 625
+      child: {age: 8, person_id: 11, parent_1_id: 10}
+    households: *home
+  output:
+    # December excess $525 fills half of $50 + 10 x $100 in room.
+    # January counts $25, February through November $50 each, December $0.
+    # $6,990 - $25 - 10 x $50 = $6,465.
+    sd_tanf: {2026-01: 539, 2026-02: 514, 2026-12: 601, 2026: 6_465}
+
+- name: A secondary school entry keeps a pupil who turns 18 in November
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      child:
+        age: 17
+        person_id: 11
+        parent_1_id: 10
+        is_in_secondary_school: true
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 18
+          2026-12: 18
+    households: *home
+  output:
+    # A pupil of 18 is a dependent child until 19. 6 x ($564 + $601) = $6,990.
+    sd_tanf: {2026-10: 601, 2026-11: 601, 2026-12: 601, 2026: 6_990}

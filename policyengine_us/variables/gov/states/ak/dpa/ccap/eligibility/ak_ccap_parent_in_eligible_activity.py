@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ak.dpa.ccap.eligibility.ak_ccap_family_member import (
     ccap_family,
+    ccap_parent_activity,
 )
 
 
@@ -23,12 +24,7 @@ class ak_ccap_parent_in_eligible_activity(Variable):
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
         settled, parents, _ = ccap_family(person, period, parameters)
         required = where(settled, parents, is_head_or_spouse)
-        has_earning = (
-            add(person, period, ["employment_income", "self_employment_income"]) > 0
-        )
-        hours_worked = person("weekly_hours_worked", period.this_year)
-        is_student = person("is_full_time_student", period.this_year)
-        individually_eligible = has_earning | (hours_worked > 0) | is_student
+        individually_eligible = ccap_parent_activity(person, period)
         n_parents = spm_unit.sum(required)
         n_failing_parents = spm_unit.sum(required & ~individually_eligible)
         all_parents_qualify = (n_parents >= 1) & (n_failing_parents == 0)

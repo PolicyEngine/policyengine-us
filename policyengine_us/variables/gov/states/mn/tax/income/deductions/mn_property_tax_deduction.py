@@ -10,6 +10,8 @@ class mn_property_tax_deduction(Variable):
     documentation = "Real estate and personal property taxes allowable for Minnesota itemized deductions."
     reference = (
         "https://www.revisor.mn.gov/statutes/2019/cite/290.993",
+        # 26 U.S.C. 164(a)(1) and (2), 2016 edition
+        "https://www.govinfo.gov/content/pkg/USCODE-2016-title26/html/USCODE-2016-title26-subtitleA-chap1-subchapB-partVI-sec164.htm",
         # 2018 Schedule M1SA, lines 6-8 and instructions, PDF pages 1, 3
         "https://www.revenue.state.mn.us/sites/default/files/2021-11/m1sa_18.pdf#page=1",
         "https://www.revisor.mn.gov/statutes/cite/290.0122#stat.290.0122.3",
@@ -19,16 +21,15 @@ class mn_property_tax_deduction(Variable):
     defined_for = StateCode.MN
 
     def formula(tax_unit, period, parameters):
-        # Before 2018 the federal real estate amount was uncapped.
-        return tax_unit("capped_property_taxes", period)
-
-    def formula_2018(tax_unit, period, parameters):
-        # Section 290.993 preserves pre-TCJA treatment. Schedule M1SA
-        # adds lines 6 and 7 without the federal SALT limit.
+        # Through 2018 Minnesota allowed both taxes as 26 U.S.C. 164(a) did
+        # in 2016, without a limit: section 290.993 kept that treatment for
+        # 2018, when Schedule M1SA adds lines 6 and 7.
         real_estate_taxes = add(tax_unit, period, ["real_estate_taxes"])
-        return real_estate_taxes + tax_unit_non_dep_sum(
+        personal_property_taxes = tax_unit_non_dep_sum(
             "mn_personal_property_taxes", tax_unit, period
         )
+        # A refund reduces line 6 (real estate taxes) alone, not below zero.
+        return max_(real_estate_taxes, 0) + personal_property_taxes
 
     def formula_2019(tax_unit, period, parameters):
         real_estate_taxes = add(tax_unit, period, ["real_estate_taxes"])

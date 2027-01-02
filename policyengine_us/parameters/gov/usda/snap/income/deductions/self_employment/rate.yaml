@@ -20,7 +20,7 @@ DE:
 FL:
   2021-10-01: 0
 GA:
-  2021-10-01: 0.4
+  2002-10-01: 0.4
 GU:
   2021-10-01: 0
 HI:
@@ -115,6 +115,8 @@ metadata:
   breakdown:
   - state_code
   reference:
+    - title: Georgia DFCS Food Stamp Manual Transmittal 4, September 27, 2002, PDF pages 2 and 4
+      href: https://pamms.dhs.ga.gov/dfcs/snap/_attachments/cover-letter-mt-4.pdf#page=4
     - title: Alaska Food Stamp Manual Transmittal 2010-03, October 1, 2010
       href: http://dpaweb.hss.state.ak.us/manuals/fs/transmittals/2010-03_(10_10).htm
     - title: SNAP Screener SNAP Self-Employment Simplified Deductions by State

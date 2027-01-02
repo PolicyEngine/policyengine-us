@@ -15,6 +15,8 @@ rules are off there: see ``has_two_families``.
 
 import numpy as np
 
+from policyengine_us.tools.general import has_input_for_period
+
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
@@ -32,6 +34,47 @@ YOUNGEST_SPOUSE_AGE = 16
 
 def receives_ssi(person, period):
     return person("receives_ssi", period) | (person("ssi", period) > 0)
+
+
+def excluded_for_long_custody(person, period, p):
+    """Two consecutive full months in jail establish an absence over 45 days.
+
+    Exclude the person only if a parent, stepparent or caretaker remains at
+    home, including someone on SSI. Keep the usual rules for shared homes
+    with another TEA family.
+    """
+
+    def in_jail_all_month(month):
+        return person("is_incarcerated", month) & person(
+            "ssi_in_public_institution_full_month", month
+        )
+
+    current = in_jail_all_month(period)
+    if not current.any():
+        return current
+    away = current & (
+        in_jail_all_month(period.last_month) | in_jail_all_month(period.offset(1))
+    )
+    # 20 CAR § 502-909(a)(2): a family on TEA keeps the grant for the month in which
+    # somebody leaves. In January a blank December doesn't show when that was.
+    if period.start.month > 1 or has_input_for_period(
+        person.simulation, "is_incarcerated", period.last_month
+    ):
+        # Another family's enrollment entry makes a blank read as false.
+        on_tea = person.spm_unit("is_tanf_enrolled", period) | person.spm_unit(
+            "receives_tanf", period
+        )
+        away = away & (person("is_incarcerated", period.last_month) | ~on_tea)
+    if not away.any():
+        return away
+    caretaker = parent_or_stepparent(person, period, p) | caretaker_candidates(
+        person, period, p.child_age_limit, can_join=True
+    )
+    return (
+        away
+        & person.spm_unit.any(caretaker & ~away)
+        & ~has_other_family(person, period)
+    )
 
 
 def under_age_limit(person, period, age_limit):
@@ -287,7 +330,8 @@ def support_receivers(person, period, p):
     that ids fill rules everybody else out, and so do ids that show another relative.
 
     Somebody on the person's return whose two ids name parents who live elsewhere is in
-    the person's care. Those parents can pay the support, whatever the count is.
+    the person's care. So is a dependent on SSI with no parent shown in the home.
+    Either can receive support even when ids account for all the own children.
     """
     year = period.this_year
     row = np.arange(person.count)
@@ -302,6 +346,11 @@ def support_receivers(person, period, p):
     all_named = (own_children > 0) & (own_children <= linked)
     without_parent = ~lives_with_linked_parent(person, period)
     parents_elsewhere = parents_live_elsewhere(person, period)
+    ssi_dependent = (
+        without_parent
+        & receives_ssi(person, period)
+        & ~person("is_tax_unit_head_or_spouse", year)
+    )
     spouses = possible_spouses(person, period)
 
     def kinds(member):
@@ -327,7 +376,7 @@ def support_receivers(person, period, p):
         comes_in = more | ((own_children == 0) & without_parent[member])
         in_care = (
             young_member(person, period, p, member)
-            & parents_elsewhere[member]
+            & (parents_elsewhere[member] | ssi_dependent[member])
             & (tax_unit[member] == tax_unit)
         )
         yield member, is_shown | in_care | (elsewhere & comes_in)
@@ -401,17 +450,18 @@ def match_other_parents(person, period, p):
     them. First come everybody whose id names the person or the person's spouse and,
     among younger people, the ones whose ids name nobody in the home, the adults with
     one id, and the minors with one id who can't be in the case because of SSI or their
-    immigration status. A stepchild can be only a little younger, so no age difference
-    rules them out. Next come the other minors with one id on the person's return. Only
+    immigration status. An adult named as a parent who has no parent ids of their
+    own must be at least p.parent_child_age_difference years younger to count
+    here. Next come the other minors with one id on the person's return. Only
     an own child left over after those is such a minor elsewhere in the home. A child of
     the person's own in this step or the last is at least
     p.parent_child_age_difference years younger.
 
     That keeps out a grandparent or a stepparent whose own child is the child's parent,
-    and a grown sister whose own child gets SSI. It also keeps out a second parent who
-    is older than the child's linked parent, because the entries are the same: a
-    stepchild's two ids can name parents who live elsewhere. The child's second id
-    settles it.
+    and a grown sister whose own child gets SSI. A second parent less
+    than p.parent_child_age_difference years older than the linked parent can
+    still join if the linked parent has no parent ids. A stepparent of that
+    adult can look the same. The child's second id settles it.
 
     Nobody joins this way whom only a return pairs with another adult, or whose child
     is on such a return. The model would count that adult as the spouse. Nor does
@@ -443,6 +493,9 @@ def match_other_parents(person, period, p):
     can_join = person("ar_tea_immigration_status_eligible", period) & ~receives_ssi(
         person, period
     )
+    # Only such a child can have a parent to match. Most data name no parents at all.
+    if not (minor_with_one_id & can_join).any():
+        return
     elsewhere = parents_live_elsewhere(person, period)
     matched_first = (
         ~has_parent_ids(person, year)
@@ -450,6 +503,7 @@ def match_other_parents(person, period, p):
         | (has_one_parent_id(person, year) & ~minor)
     )
     linked = linked_child_count(person, year)
+    linked_adult = ~minor & ~has_parent_ids(person, year) & (linked > 0)
     any_age = elsewhere & (linked > 0)
 
     def is_named_by(member, other):
@@ -466,12 +520,16 @@ def match_other_parents(person, period, p):
         return of_spouse & ~is_named_by(member, row)
 
     def can_be_own_child(member):
+        gap = age - age[member]
+        younger = np.where(
+            linked_adult[member], gap >= p.parent_child_age_difference, gap > 0
+        )
         return (
             (member >= 0)
             & ~is_named_by(member, row)
             & ~shown_by_spouse(member)
             & (co_parent != member)
-            & ((age > age[member]) | (any_age[member] & (member != row)))
+            & (younger | (any_age[member] & (member != row)))
             & ~shares_parent_id(person, year, member)
         )
 
@@ -706,6 +764,7 @@ def may_be_unshown_parent(person, period, p):
         child[member[is_parent]] = False
     outside = (
         ~person("ar_tea_income_and_resources_count", period)
+        & ~excluded_for_long_custody(person, period, p)
         & person("ar_tea_immigration_status_eligible", period)
         & ~receives_ssi(person, period)
         & ~outside_minor_parent_application(person, period)
@@ -946,7 +1005,7 @@ def other_caretaker(person, period, p):
     return joins, candidate & ~joins & (count_in_shared_units(person, joins) > 0)
 
 
-def income_in_case(person, period, p):
+def income_in_case(person, period, p, wages_only=False):
     """What each person's income would add to the countable income as a member.
 
     A child's wages don't count (20 CAR § 502-510(a)(4)). A child's other income does.
@@ -955,24 +1014,38 @@ def income_in_case(person, period, p):
     enrolled = person.spm_unit("is_tanf_enrolled", period)
     kept = (1 - work.expense_rate) * np.where(enrolled, 1 - work.incentive_rate, 1)
     earned = person("tanf_gross_earned_income", period).astype(float) * kept
+    minor = under_age_limit(person, period, p.eligibility.child_age_limit)
+    wages = np.where(minor, 0, earned)
+    if wages_only:
+        return wages
     unearned = person("tanf_gross_unearned_income", period).astype(float)
     protected = person("ar_tea_has_protected_ssi_medicaid", period)
-    minor = under_age_limit(person, period, p.eligibility.child_age_limit)
-    return np.where(minor, 0, earned) + np.where(protected, 0, np.maximum(unearned, 0))
+    return wages + np.where(protected, 0, np.maximum(unearned, 0))
 
 
-def keeps_tea_grant(spm_unit, period, parameters, savings, change):
+def keeps_tea_grant(
+    spm_unit, period, parameters, savings, change, possible_parent=False
+):
     """Whether TEA's limits hold if the unit has these savings and its income changes.
 
     ``change`` is 1 for a person who joins and -1 for one who leaves. The lists of wages
     and other income start in July 2010. Before that only the savings count.
     """
     p = parameters(period).gov.states.ar.dhs.tea
-    vehicles = np.maximum(spm_unit("ar_tea_countable_vehicle_value", period), 0)
-    keeps = np.round(savings + vehicles.astype(float), 2) <= p.resources.limit
+    # Equal vehicle values give the largest possible countable amount. For a
+    # possible parent, use only a supplied value, and only wages because a
+    # missing Medicaid protection entry looks the same as a negative answer.
+    vehicle_value = "ar_tea_countable_vehicle_value"
+    vehicles = 0
+    if not possible_parent or any(
+        has_input_for_period(spm_unit.simulation, vehicle_value, when)
+        for when in (period, period.this_year)
+    ):
+        vehicles = np.maximum(spm_unit(vehicle_value, period).astype(float), 0)
+    keeps = np.round(savings + vehicles, 2) <= p.resources.limit
     if period.start < (2010, 7, 1):
         return keeps
     income = spm_unit("ar_tea_countable_income", period).astype(float) + spm_unit.sum(
-        change * income_in_case(spm_unit.members, period, p)
+        change * income_in_case(spm_unit.members, period, p, wages_only=possible_parent)
     )
     return keeps & (np.round(income, 2) <= p.income.income_limit)

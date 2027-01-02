@@ -25,7 +25,7 @@ class de_poc_eligible_child(Variable):
 
 def _eligible_child(person, period, parameters, approved):
     p = parameters(period).gov.states.de.dss.poc
-    age = person("age", period.this_year)
+    age = person("age_in_month", period)
     is_disabled = person("is_disabled", period.this_year)
     # The FFY 2019-2021 through FFY 2025-2027 plans elect the
     # 45 CFR 98.20(a)(1)(ii) court-supervision age extension through 18.
@@ -44,11 +44,12 @@ def _eligible_child(person, period, parameters, approved):
         "is_ccdf_immigration_eligible_child", period.this_year
     )
     standard_eligible = age_eligible & is_dependent & immigration_eligible
-    # Foster care, protective services (DFS referral), and homeless
-    # children are eligible regardless of dependency or immigration
-    # status (DSSM 11003.7.x).
+    # DSSM 11003.7.8(1)(D) also waives dependency and immigration for referrals.
     foster = person("is_in_foster_care", period)
     protective = person("receives_or_needs_protective_services", period)
     homeless = person.household("is_homeless", period.this_year)
-    categorical_eligible = age_eligible & (foster | protective | homeless)
+    dfs_referral = person("de_poc_has_active_dfs_referral", period)
+    categorical_eligible = age_eligible & (
+        foster | protective | homeless | dfs_referral
+    )
     return standard_eligible | categorical_eligible

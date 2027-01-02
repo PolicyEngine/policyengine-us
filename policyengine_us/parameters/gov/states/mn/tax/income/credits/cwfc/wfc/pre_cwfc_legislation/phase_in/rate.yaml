@@ -6,6 +6,12 @@ metadata:
   amount_unit: /1
   label: Minnesota WFC phasein rate by number of children
   reference:
+  - title: 2016 Minnesota Statutes, section 290.0671
+    href: https://www.revisor.mn.gov/statutes/2016/cite/290.0671#stat.290.0671.1
+  - title: 2018 Minnesota Statutes, section 290.0671
+    href: https://www.revisor.mn.gov/statutes/2018/cite/290.0671#stat.290.0671.1
+  - title: 2019 Minnesota Statutes, section 290.0671
+    href: https://www.revisor.mn.gov/statutes/2019/cite/290.0671#stat.290.0671.1
   - title: 2021 Minnesota Statutes, section 290.0671
     href: https://www.revisor.mn.gov/statutes/2021/cite/290.0671#stat.290.0671.1
   - title: 2022 Minnesota Statutes, section 290.0671
@@ -15,16 +21,24 @@ brackets:
   - threshold:
       2021-01-01: 0
     amount:
+      2015-01-01: 0.021
+      2019-01-01: 0.039
       2021-01-01: 0.039
   - threshold:
       2021-01-01: 1
     amount:
+      2015-01-01: 0.0935
+      2019-01-01: 0.0935
       2021-01-01: 0.0935
   - threshold:
       2021-01-01: 2
     amount:
+      2015-01-01: 0.11
+      2019-01-01: 0.11
       2021-01-01: 0.11
   - threshold:
       2021-01-01: 3
     amount:
+      2015-01-01: 0.11
+      2019-01-01: 0.125
       2021-01-01: 0.125

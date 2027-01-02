@@ -16,10 +16,10 @@ class il_pi_lower_priority_score(Variable):
         spm_unit = person.spm_unit
 
         # Lower priority factors (10 pts each):
-        # Factor 33: Teen parent at birth of first child (SPMUnit-level variable)
-        # Parent was under 20 when first child was born
-        is_teen_parent_family = spm_unit(
-            "il_isbe_was_teen_parent_at_first_birth", period
+        # Factor 33: Teen parent at birth of first child
+        # The child's own parent was under 20 when their first child was born
+        is_teen_parent_family = person(
+            "il_isbe_own_parent_was_teen_at_first_birth", period
         )
         # Factor 35: Parent/Caregiver is single parent
         is_parent = spm_unit.members("is_tax_unit_head_or_spouse", period)

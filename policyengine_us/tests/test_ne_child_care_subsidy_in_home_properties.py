@@ -11,14 +11,15 @@ eligible. Every person is a citizen, and the household enters each charge.
 1. How a family divides its in-home provider's charge among the children whose
    in-home care the rules allow never changes the payment.
 2. The payment for those children's in-home care never exceeds the charge. From
-   October 2025, weekly entries alone cap payment at $13.50 per hour for the
-   longest authorization, or 60 hours if none, plus 25 percent for each
-   child with a special need.
+   January 2024, weekly entries alone cap payment at the longest authorization,
+   with time and a half above 40 hours and 25 percent extra for each child
+   with a special need. Without hours, January 2025 pays the bill and January 2026
+   limits it to 60 plain hours plus any special needs increases.
 3. In-home care that meets none of the conditions adds nothing to the payment.
 4. Which provider a third child uses never changes whether the first two
    qualify for in-home care.
-5. With daily schedules, provider hours lie between the longest authorization
-   and the sum of authorizations, subject to the 60-hour limit.
+5. With daily schedules, paid hours lie between the paid equivalents of the
+   longest authorization and the sum, each capped at 60 before overtime.
 """
 
 import pytest
@@ -75,6 +76,10 @@ def nebraska(children, year, variable="ne_child_care_subsidy", nontraditional=Fa
     return simulation.calculate(variable, month)
 
 
+def paid_hours(hours):
+    return min(hours, 40) + 1.5 * max(hours - 40, 0)
+
+
 years = st.sampled_from([2025, 2026])
 ages = st.integers(min_value=0, max_value=12)
 hours = st.integers(min_value=0, max_value=60)
@@ -113,9 +118,9 @@ def test_dividing_the_in_home_charge_never_changes_the_payment(year, children):
 
     longest = max(child["hours"] for child in children)
     increase = 0.25 * sum(child["special_needs"] for child in children)
-    # Missing hours cannot authorize more than 60 hours under 2-013.03(A).
-    maximum = HOURLY_RATE * (longest or 60) * 52 / 12 * (1 + increase)
-    if year == 2025:
+    # Missing hours give no evidence of overtime.
+    maximum = HOURLY_RATE * (paid_hours(longest) or 60) * 52 / 12 * (1 + increase)
+    if year == 2025 and not longest:
         maximum = total
     assert paid == pytest.approx(min(total, maximum), abs=TOLERANCE)
 
@@ -188,5 +193,5 @@ def test_provider_hours_stay_within_child_authorizations(schedules):
     rates = nebraska(children, 2026, "ne_child_care_subsidy_maximum_provider_rate")
     provider_hours = rates[1:].sum() * 12 / (HOURLY_RATE * 52)
     authorized = [min(60, min(daily, 18) * days) for daily, days in schedules]
-    assert max(authorized) - 1e-5 <= provider_hours
-    assert provider_hours <= min(60, sum(authorized)) + 1e-5
+    assert paid_hours(max(authorized)) - 1e-5 <= provider_hours
+    assert provider_hours <= paid_hours(min(60, sum(authorized))) + 1e-5

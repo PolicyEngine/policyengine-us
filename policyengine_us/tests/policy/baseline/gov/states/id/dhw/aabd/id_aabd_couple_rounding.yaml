@@ -1,0 +1,58 @@
+# IDAPA 16.03.05.514 pays the next higher dollar and gives a couple one maximum, $20.
+- name: Idaho rounds a couple's need up once before each spouse gets half
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first_below: {age: 70, id_aabd_living_arrangement: COUPLE, social_security_retirement: 9_347.88}
+      second_below: {age: 70, id_aabd_living_arrangement: COUPLE}
+      first_at: {age: 70, id_aabd_living_arrangement: COUPLE, social_security_retirement: 9_348}
+      second_at: {age: 70, id_aabd_living_arrangement: COUPLE}
+      first_above: {age: 70, id_aabd_living_arrangement: COUPLE, social_security_retirement: 9_348.12}
+      second_above: {age: 70, id_aabd_living_arrangement: COUPLE}
+    marital_units:
+      below_0: {members: [first_below, second_below]}
+      at_0: {members: [first_at, second_at]}
+      above_0: {members: [first_above, second_above]}
+    tax_units:
+      below: {members: [first_below, second_below]}
+      at: {members: [first_at, second_at]}
+      above: {members: [first_above, second_above]}
+    households:
+      below: {members: [first_below, second_below], state_code: ID}
+      at: {members: [first_at, second_at], state_code: ID}
+      above: {members: [first_above, second_above], state_code: ID}
+  output:
+    # SSI pays what the pension less $20 leaves of $1,491, so Idaho counts
+    # $1,491 in each home and the couple's allowance of $1,491 leaves no need.
+    id_aabd: [0, 0, 0, 0, 0, 0]
+
+- name: Idaho rounds a couple's need up once when SSI pays the full rate
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first_below: {age: 70, id_aabd_living_arrangement: COUPLE, social_security_retirement: 11.88}
+      second_below: {age: 70, id_aabd_living_arrangement: COUPLE}
+      first_at: {age: 70, id_aabd_living_arrangement: COUPLE, social_security_retirement: 12}
+      second_at: {age: 70, id_aabd_living_arrangement: COUPLE}
+      first_above: {age: 70, id_aabd_living_arrangement: COUPLE, social_security_retirement: 12.12}
+      second_above: {age: 70, id_aabd_living_arrangement: COUPLE}
+      first_half: {age: 70, id_aabd_living_arrangement: COUPLE, social_security_retirement: 6}
+      second_half: {age: 70, id_aabd_living_arrangement: COUPLE}
+    marital_units: &four_couples
+      below: {members: [first_below, second_below]}
+      at: {members: [first_at, second_at]}
+      above: {members: [first_above, second_above]}
+      half: {members: [first_half, second_half]}
+    tax_units: *four_couples
+    households:
+      below: {members: [first_below, second_below], state_code: ID}
+      at: {members: [first_at, second_at], state_code: ID}
+      above: {members: [first_above, second_above], state_code: ID}
+      half: {members: [first_half, second_half], state_code: ID}
+  output:
+    # $1,491 - ($1 + $1,491 - $20) = $19, so $9.50 each. Pensions of $0.99,
+    # $1.01 and $0.50 a month leave needs of $19.01, $18.99 and $19.50, paid as
+    # $20, $19 and $20.
+    id_aabd: [10, 10, 9.50, 9.50, 9.50, 9.50, 10, 10]

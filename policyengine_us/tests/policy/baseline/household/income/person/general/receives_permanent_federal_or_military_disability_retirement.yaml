@@ -1,0 +1,49 @@
+# 7 U.S.C. 2012(j)(3): "receives disability retirement benefits from a
+# governmental agency because of a disability considered permanent under section
+# 221(i) of the Social Security Act". This variable covers federal and military
+# plans. receives_permanent_state_or_local_disability_retirement covers the rest.
+
+- name: Case 1, each benefit counts for its own kind of plan when the disability is permanent.
+  # Payers in order: federal, military, state or local, all three, none known.
+  period: 2026
+  input:
+    disability_benefits: [9_000, 9_000, 9_000, 9_000, 9_000]
+    disability_benefits_from_federal_plan: [9_000, 0, 0, 3_000, 0]
+    disability_benefits_from_military_plan: [0, 9_000, 0, 3_000, 0]
+    disability_benefits_from_state_or_local_plan: [0, 0, 9_000, 3_000, 0]
+    is_permanently_and_totally_disabled: [true, true, true, true, true]
+  output:
+    receives_permanent_federal_or_military_disability_retirement: [true, true, false, true, false]
+    receives_permanent_state_or_local_disability_retirement: [false, false, true, true, false]
+
+- name: Case 2, a government benefit without a permanent disability doesn't count.
+  period: 2026
+  input:
+    disability_benefits: [9_000, 9_000, 9_000]
+    disability_benefits_from_federal_plan: [9_000, 0, 0]
+    disability_benefits_from_military_plan: [0, 9_000, 0]
+    disability_benefits_from_state_or_local_plan: [0, 0, 9_000]
+    is_permanently_and_totally_disabled: [false, false, false]
+  output:
+    receives_permanent_federal_or_military_disability_retirement: [false, false, false]
+    receives_permanent_state_or_local_disability_retirement: [false, false, false]
+
+- name: Case 3, a permanent disability without a benefit doesn't count.
+  period: 2026
+  input:
+    is_permanently_and_totally_disabled: true
+  output:
+    receives_permanent_federal_or_military_disability_retirement: false
+    receives_permanent_state_or_local_disability_retirement: false
+
+- name: Case 4, the payer parts don't add to disability benefits.
+  # They say who pays part of disability_benefits, so gross income stays 9,000.
+  period: 2026
+  input:
+    disability_benefits: 9_000
+    disability_benefits_from_federal_plan: 2_000
+    disability_benefits_from_military_plan: 3_000
+    disability_benefits_from_state_or_local_plan: 4_000
+  output:
+    taxable_disability_benefits: 9_000
+    irs_gross_income: 9_000

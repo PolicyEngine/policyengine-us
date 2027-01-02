@@ -1,0 +1,706 @@
+- name: Age 20 student in state-regulated special education with a valid IEP
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 42, person_id: 1}
+      student:
+        age: 20
+        person_id: 2
+        parent_1_id: 1
+        nm_works_high_school_enrolled: {2026-01: true, 2026-02: true}
+        nm_works_receives_special_education: {2026-01: true, 2026-02: false}
+        has_individualized_education_program: true
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: {2026: NM}}
+  output:
+    # At 20, only the special-education route applies. January's
+    # two-person grant is $439 - $0. February's is $0.
+    nm_works_demographic_eligible: {2026-01: true, 2026-02: false}
+    nm_works: {2026-01: 439, 2026-02: 0}
+
+- name: Special education qualifies at 21 and ends at 22
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 42}
+      student:
+        age: 21
+        monthly_age: {2026-01: 21, 2026-02: 22}
+        nm_works_has_qualifying_caretaker: {2026-01: true, 2026-02: true}
+        nm_works_high_school_enrolled: {2026-01: true, 2026-02: true}
+        nm_works_receives_special_education: {2026-01: true, 2026-02: true}
+        has_individualized_education_program: true
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: {2026: NM}}
+  output:
+    # 21 < 22, so January pays $439 - $0. At 22, the grant is $0.
+    nm_works: {2026-01: 439, 2026-02: 0}
+
+- name: Standalone vocational training is outside the statutory school route
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 42}
+      student:
+        age: {2026: 18}
+        nm_works_has_qualifying_caretaker: true
+        is_in_secondary_school: true
+        nm_works_high_school_enrolled: false
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: {2026: NM}}
+  output:
+    # Age 18 needs high school or qualifying special education. Neither route
+    # applies, so the grant is $0.
+    nm_works_demographic_eligible: false
+    nm_works: 0
+
+- name: Regular student remains eligible through graduation month
+  period: 2026-06
+  input:
+    people:
+      parent: {age: 42}
+      student:
+        age: {2026: 18}
+        nm_works_has_qualifying_caretaker: {2026-06: true, 2026-07: true}
+        nm_works_high_school_enrolled: {2026-06: true, 2026-07: false}
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: {2026: NM}}
+  output:
+    # June graduation permits $439 - $0. July is past graduation and pays $0.
+    nm_works: {2026-06: 439, 2026-07: 0}
+
+- name: Regular student remains eligible through the 19th birthday month
+  period: 2026-06
+  input:
+    people:
+      parent: {age: 42}
+      student:
+        age: {2026: 19}
+        monthly_age: {2026-05: 18, 2026-06: 19, 2026-07: 19}
+        nm_works_has_qualifying_caretaker: {2026-06: true, 2026-07: true}
+        nm_works_high_school_enrolled: {2026-06: true, 2026-07: true}
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: {2026: NM}}
+  output:
+    # The 18-to-19 transition in June permits $439 - $0. July pays $0.
+    nm_works: {2026-06: 439, 2026-07: 0}
+
+- name: Pregnant minor living alone cannot qualify through her own age
+  period: 2026-01
+  input:
+    age: 17
+    state_code: NM
+    is_pregnant: true
+    current_pregnancy_month: 2
+    nm_works_pregnancy_medically_verified: true
+    nm_works_unborn_child_eligible: true
+  output:
+    # No caretaker lives with her and 2 < 7. Both routes fail and pay $0.
+    nm_works_demographic_eligible: false
+    nm_works: 0
+
+- name: Early pregnancy does not disqualify a parent with a child
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, is_pregnant: true, current_pregnancy_month: 2}
+      child: {age: 5}
+    spm_units:
+      family: {members: [parent, child]}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: NM}}
+  output:
+    # The child route applies at age 5, so the grant is $439 - $0.
+    nm_works: 439
+
+- name: Late pregnancy alone requires medical verification and an eligible child if born
+  period: 2026-01
+  input:
+    age: 30
+    state_code: NM
+    is_pregnant: true
+    current_pregnancy_month: {2026-01: 7, 2026-02: 8, 2026-03: 9}
+    nm_works_pregnancy_medically_verified: {2026-01: false, 2026-02: true, 2026-03: true}
+    nm_works_unborn_child_eligible: {2026-01: true, 2026-02: false, 2026-03: true}
+  output:
+    # Each missing condition bars January or February. March pays $327 - $0.
+    nm_works_demographic_eligible: {2026-01: false, 2026-02: false, 2026-03: true}
+    nm_works: {2026-01: 0, 2026-02: 0, 2026-03: 327}
+
+- name: Pupil of 18 entered only as in secondary school
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 45}
+      pupil: {age: 18, is_in_secondary_school: true}
+    tax_units:
+      family: {members: [parent, pupil]}
+    spm_units:
+      family: {members: [parent, pupil]}
+    households:
+      home: {members: [parent, pupil], state_code: {2026: NM}}
+  output:
+    # Nobody stated high school by month, so the year's school entry decides.
+    # The two-person grant is $439 - $0.
+    nm_works_demographic_eligible: true
+    nm_works: 439
+
+- name: January school answers for four pupils aged 18 in the same month
+  period: 2026-01
+  input:
+    people:
+      parent_1: {age: 45}
+      general_entry: {age: 18, is_in_secondary_school: true}
+      parent_2: {age: 45}
+      high_school_entry: {age: 18, nm_works_high_school_enrolled: true}
+      parent_3: {age: 45}
+      entered_no: {age: 18, is_in_secondary_school: true, nm_works_high_school_enrolled: false}
+      parent_4: {age: 45}
+      no_entry: {age: 18}
+    tax_units:
+      family_1: {members: [parent_1, general_entry]}
+      family_2: {members: [parent_2, high_school_entry]}
+      family_3: {members: [parent_3, entered_no]}
+      family_4: {members: [parent_4, no_entry]}
+    spm_units:
+      family_1: {members: [parent_1, general_entry]}
+      family_2: {members: [parent_2, high_school_entry]}
+      family_3: {members: [parent_3, entered_no]}
+      family_4: {members: [parent_4, no_entry]}
+    households:
+      home_1: {members: [parent_1, general_entry], state_code: {2026: NM}}
+      home_2: {members: [parent_2, high_school_entry], state_code: {2026: NM}}
+      home_3: {members: [parent_3, entered_no], state_code: {2026: NM}}
+      home_4: {members: [parent_4, no_entry], state_code: {2026: NM}}
+  output:
+    # The first two are pupils: $439 - $0. The third says no high school, and
+    # the fourth has no school entry: $0.
+    nm_works: [439, 439, 0, 0]
+
+- name: Default values stored for the whole year count as not stated
+  period: 2026-05
+  input:
+    people:
+      parent_1: {age: {2026: 45}, is_in_secondary_school: {2026: false}, nm_works_high_school_enrolled: {2026: -1}}
+      pupil: {age: {2026: 18}, is_in_secondary_school: {2026: true}, nm_works_high_school_enrolled: {2026: -1}}
+      parent_2: {age: {2026: 45}, is_in_secondary_school: {2026: false}, nm_works_high_school_enrolled: {2026: -1}}
+      out_of_school: {age: {2026: 18}, is_in_secondary_school: {2026: false}, nm_works_high_school_enrolled: {2026: -1}}
+    tax_units:
+      family_1: {members: [parent_1, pupil]}
+      family_2: {members: [parent_2, out_of_school]}
+    spm_units:
+      family_1: {members: [parent_1, pupil]}
+      family_2: {members: [parent_2, out_of_school]}
+    households:
+      home_1: {members: [parent_1, pupil], state_code: {2026: NM}}
+      home_2: {members: [parent_2, out_of_school], state_code: {2026: NM}}
+  output:
+    # The pupil gets $439 - $0, as without the stored defaults. The other
+    # family has no child under the age limit: $0.
+    nm_works: [439, 0]
+
+- name: Grandmother raising a child whose absent mother is entered
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 63, person_id: 1}
+      child: {age: 5, person_id: 2, parent_1_id: 99}
+    tax_units:
+      family: {members: [grandmother, child]}
+    spm_units:
+      family: {members: [grandmother, child]}
+    households:
+      home: {members: [grandmother, child], state_code: {2026: NM}}
+  output:
+    # The mother's ID doesn't say who raises the child. The grandmother is a
+    # relative, so the two-person grant is $439 - $0.
+    nm_works: 439
+
+- name: Each child's caretaker is judged by the child's own entries
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 63, person_id: 1}
+      grandchild: {age: 5, person_id: 2, parent_1_id: 99}
+      mother: {age: 35, person_id: 3}
+      child: {age: 5, person_id: 4, parent_1_id: 3}
+      adult: {age: 40, person_id: 5}
+      unrelated_child: {age: 5, person_id: 6, parent_1_id: 98, is_related_to_head_or_spouse: false}
+    tax_units:
+      family_1: {members: [grandmother, grandchild]}
+      family_2: {members: [mother, child]}
+      family_3: {members: [adult, unrelated_child]}
+    spm_units:
+      family_1: {members: [grandmother, grandchild]}
+      family_2: {members: [mother, child]}
+      family_3: {members: [adult, unrelated_child]}
+    households:
+      home_1: {members: [grandmother, grandchild], state_code: {2026: NM}}
+      home_2: {members: [mother, child], state_code: {2026: NM}}
+      home_3: {members: [adult, unrelated_child], state_code: {2026: NM}}
+  output:
+    # A relative and a parent are caretakers: $439 - $0. The third child is
+    # entered as unrelated and the parent as absent: $0.
+    nm_works: [439, 439, 0]
+
+- name: A relative on the return who is in another unit takes no grant away
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, is_tax_unit_dependent: false}
+      child: {age: 5, is_tax_unit_dependent: true}
+      grandfather: {age: 70, is_tax_unit_dependent: true}
+      other_parent: {age: 35, is_tax_unit_dependent: false}
+      other_child: {age: 5, is_tax_unit_dependent: true}
+    tax_units:
+      return_1: {members: [parent, child, grandfather]}
+      return_2: {members: [other_parent, other_child]}
+    spm_units:
+      family_1: {members: [parent, child]}
+      grandfather: {members: [grandfather]}
+      family_2: {members: [other_parent, other_child]}
+    households:
+      home_1: {members: [parent, child, grandfather], state_code: {2026: NM}}
+      home_2: {members: [other_parent, other_child], state_code: {2026: NM}}
+  output:
+    # Each child lives with the filer: $439 - $0. The grandfather's own unit
+    # has no child: $0.
+    nm_works: [439, 0, 439]
+
+- name: Five-year-olds filing alone or on an absent father's return with a resident adult filer
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35}
+      child_with_own_return: {age: 5}
+      mother: {age: 35}
+      child_on_fathers_return: {age: 5}
+      father: {age: 40}
+    tax_units:
+      return_1: {members: [parent]}
+      return_2: {members: [child_with_own_return]}
+      return_3: {members: [mother]}
+      return_4: {members: [father, child_on_fathers_return]}
+    spm_units:
+      family_1: {members: [parent, child_with_own_return]}
+      family_2: {members: [mother, child_on_fathers_return]}
+      father: {members: [father]}
+    households:
+      home_1: {members: [parent, child_with_own_return], state_code: {2026: NM}}
+      home_2: {members: [mother, child_on_fathers_return], state_code: {2026: NM}}
+      home_3: {members: [father], state_code: {2026: NM}}
+  output:
+    # An adult filer lives in each child's own unit: $439 - $0. The father
+    # lives alone: $0.
+    nm_works: [439, 439, 0]
+
+- name: June exit alone
+  period: 2026
+  input:
+    people:
+      parent_1: {age: 45}
+      pupil_1: {age: 18, is_in_secondary_school: true, nm_works_high_school_enrolled: {2026-01: 1, 2026-06: 0}}
+    tax_units:
+      unit_1: {members: [parent_1, pupil_1]}
+    spm_units:
+      unit_1: {members: [parent_1, pupil_1]}
+    households:
+      unit_1: {members: [parent_1, pupil_1], state_code: {2026: NM}}
+  output:
+    # 5 months at $439.
+    nm_works: 2195
+
+- name: June exit beside a September start
+  period: 2026
+  input:
+    people:
+      parent_1: {age: 45}
+      pupil_1: {age: 18, is_in_secondary_school: true, nm_works_high_school_enrolled: {2026-01: 1, 2026-06: 0}}
+      parent_2: {age: 45}
+      pupil_2: {age: 18, is_in_secondary_school: false, nm_works_high_school_enrolled: {2026-09: 1}}
+    tax_units:
+      unit_1: {members: [parent_1, pupil_1]}
+      unit_2: {members: [parent_2, pupil_2]}
+    spm_units:
+      unit_1: {members: [parent_1, pupil_1]}
+      unit_2: {members: [parent_2, pupil_2]}
+    households:
+      unit_1: {members: [parent_1, pupil_1], state_code: {2026: NM}}
+      unit_2: {members: [parent_2, pupil_2], state_code: {2026: NM}}
+  output:
+    # 5 and 4 months at $439.
+    nm_works: [2195, 1756]
+
+- name: September start before a June exit in input order
+  period: 2026
+  input:
+    people:
+      parent_2: {age: 45}
+      pupil_2: {age: 18, is_in_secondary_school: false, nm_works_high_school_enrolled: {2026-09: 1}}
+      parent_1: {age: 45}
+      pupil_1: {age: 18, is_in_secondary_school: true, nm_works_high_school_enrolled: {2026-01: 1, 2026-06: 0}}
+    tax_units:
+      unit_1: {members: [parent_2, pupil_2]}
+      unit_2: {members: [parent_1, pupil_1]}
+    spm_units:
+      unit_1: {members: [parent_2, pupil_2]}
+      unit_2: {members: [parent_1, pupil_1]}
+    households:
+      unit_1: {members: [parent_2, pupil_2], state_code: {2026: NM}}
+      unit_2: {members: [parent_1, pupil_1], state_code: {2026: NM}}
+  output:
+    # 4 and 5 months at $439.
+    nm_works: [1756, 2195]
+
+- name: June start alone
+  period: 2026
+  input:
+    people:
+      parent_3: {age: 45}
+      pupil_3: {age: 18, is_in_secondary_school: false, nm_works_high_school_enrolled: {2026-06: 1}}
+    tax_units:
+      unit_1: {members: [parent_3, pupil_3]}
+    spm_units:
+      unit_1: {members: [parent_3, pupil_3]}
+    households:
+      unit_1: {members: [parent_3, pupil_3], state_code: {2026: NM}}
+  output:
+    # 7 months at $439.
+    nm_works: 3073
+
+- name: June and September starts override annual nonattendance
+  period: 2026
+  input:
+    people:
+      parent_3: {age: 45}
+      pupil_3: {age: 18, is_in_secondary_school: false, nm_works_high_school_enrolled: {2026-06: 1}}
+      parent_2: {age: 45}
+      pupil_2: {age: 18, is_in_secondary_school: false, nm_works_high_school_enrolled: {2026-09: 1}}
+    tax_units:
+      unit_1: {members: [parent_3, pupil_3]}
+      unit_2: {members: [parent_2, pupil_2]}
+    spm_units:
+      unit_1: {members: [parent_3, pupil_3]}
+      unit_2: {members: [parent_2, pupil_2]}
+    households:
+      unit_1: {members: [parent_3, pupil_3], state_code: {2026: NM}}
+      unit_2: {members: [parent_2, pupil_2], state_code: {2026: NM}}
+  output:
+    # 7 and 4 months at $439.
+    nm_works: [3073, 1756]
+
+- name: Special education June exit alone
+  period: 2026
+  input:
+    people:
+      parent_4: {age: 45, person_id: 1}
+      pupil_4: {age: 20, parent_1_id: 1, nm_works_receives_special_education: true, has_individualized_education_program: true, is_in_secondary_school: true, nm_works_high_school_enrolled: {2026-01: 1, 2026-06: 0}}
+    tax_units:
+      unit_1: {members: [parent_4, pupil_4]}
+    spm_units:
+      unit_1: {members: [parent_4, pupil_4]}
+    households:
+      unit_1: {members: [parent_4, pupil_4], state_code: {2026: NM}}
+  output:
+    # 27-2B-3(E)(3) NMSA. The services last all year. 12 months at $439.
+    nm_works: 5268
+
+- name: Special education June exit beside a July start
+  period: 2026
+  input:
+    people:
+      parent_4: {age: 45, person_id: 1}
+      pupil_4: {age: 20, parent_1_id: 1, nm_works_receives_special_education: true, has_individualized_education_program: true, is_in_secondary_school: true, nm_works_high_school_enrolled: {2026-01: 1, 2026-06: 0}}
+      parent_5: {age: 45}
+      pupil_5: {age: 18, is_in_secondary_school: false, nm_works_high_school_enrolled: {2026-07: 1}}
+    tax_units:
+      unit_1: {members: [parent_4, pupil_4]}
+      unit_2: {members: [parent_5, pupil_5]}
+    spm_units:
+      unit_1: {members: [parent_4, pupil_4]}
+      unit_2: {members: [parent_5, pupil_5]}
+    households:
+      unit_1: {members: [parent_4, pupil_4], state_code: {2026: NM}}
+      unit_2: {members: [parent_5, pupil_5], state_code: {2026: NM}}
+  output:
+    # 12 and 6 months at $439.
+    nm_works: [5268, 2634]
+
+- name: May through December exits stay in effect independently
+  period: 2026
+  input:
+    people:
+      parent_1: {age: 45}
+      pupil_1: {age: 18, is_in_secondary_school: true, nm_works_high_school_enrolled: {2026-01: 1, 2026-05: 0}}
+      parent_2: {age: 45}
+      pupil_2: {age: 18, is_in_secondary_school: true, nm_works_high_school_enrolled: {2026-01: 1, 2026-06: 0}}
+      parent_3: {age: 45}
+      pupil_3: {age: 18, is_in_secondary_school: true, nm_works_high_school_enrolled: {2026-01: 1, 2026-07: 0}}
+      parent_4: {age: 45}
+      pupil_4: {age: 18, is_in_secondary_school: true, nm_works_high_school_enrolled: {2026-01: 1, 2026-08: 0}}
+      parent_5: {age: 45}
+      pupil_5: {age: 18, is_in_secondary_school: true, nm_works_high_school_enrolled: {2026-01: 1, 2026-09: 0}}
+      parent_6: {age: 45}
+      pupil_6: {age: 18, is_in_secondary_school: true, nm_works_high_school_enrolled: {2026-01: 1, 2026-10: 0}}
+      parent_7: {age: 45}
+      pupil_7: {age: 18, is_in_secondary_school: true, nm_works_high_school_enrolled: {2026-01: 1, 2026-11: 0}}
+      parent_8: {age: 45}
+      pupil_8: {age: 18, is_in_secondary_school: true, nm_works_high_school_enrolled: {2026-01: 1, 2026-12: 0}}
+    tax_units:
+      unit_1: {members: [parent_1, pupil_1]}
+      unit_2: {members: [parent_2, pupil_2]}
+      unit_3: {members: [parent_3, pupil_3]}
+      unit_4: {members: [parent_4, pupil_4]}
+      unit_5: {members: [parent_5, pupil_5]}
+      unit_6: {members: [parent_6, pupil_6]}
+      unit_7: {members: [parent_7, pupil_7]}
+      unit_8: {members: [parent_8, pupil_8]}
+    spm_units:
+      unit_1: {members: [parent_1, pupil_1]}
+      unit_2: {members: [parent_2, pupil_2]}
+      unit_3: {members: [parent_3, pupil_3]}
+      unit_4: {members: [parent_4, pupil_4]}
+      unit_5: {members: [parent_5, pupil_5]}
+      unit_6: {members: [parent_6, pupil_6]}
+      unit_7: {members: [parent_7, pupil_7]}
+      unit_8: {members: [parent_8, pupil_8]}
+    households:
+      unit_1: {members: [parent_1, pupil_1], state_code: {2026: NM}}
+      unit_2: {members: [parent_2, pupil_2], state_code: {2026: NM}}
+      unit_3: {members: [parent_3, pupil_3], state_code: {2026: NM}}
+      unit_4: {members: [parent_4, pupil_4], state_code: {2026: NM}}
+      unit_5: {members: [parent_5, pupil_5], state_code: {2026: NM}}
+      unit_6: {members: [parent_6, pupil_6], state_code: {2026: NM}}
+      unit_7: {members: [parent_7, pupil_7], state_code: {2026: NM}}
+      unit_8: {members: [parent_8, pupil_8], state_code: {2026: NM}}
+  output:
+    # 4 through 11 months at $439.
+    nm_works: [1756, 2195, 2634, 3073, 3512, 3951, 4390, 4829]
+
+- name: Annual defaults match omitted answers
+  period: 2026
+  input:
+    people:
+      parent_1: {age: 45}
+      pupil_1: {age: 18, is_in_secondary_school: true, nm_works_high_school_enrolled: {2026: -1}}
+      parent_2: {age: 45}
+      pupil_2: {age: 18, is_in_secondary_school: false, nm_works_high_school_enrolled: {2026: -1}}
+      parent_3: {age: 45}
+      pupil_3: {age: 18, is_in_secondary_school: true}
+      parent_4: {age: 45}
+      pupil_4: {age: 18, is_in_secondary_school: false}
+    tax_units:
+      unit_1: {members: [parent_1, pupil_1]}
+      unit_2: {members: [parent_2, pupil_2]}
+      unit_3: {members: [parent_3, pupil_3]}
+      unit_4: {members: [parent_4, pupil_4]}
+    spm_units:
+      unit_1: {members: [parent_1, pupil_1]}
+      unit_2: {members: [parent_2, pupil_2]}
+      unit_3: {members: [parent_3, pupil_3]}
+      unit_4: {members: [parent_4, pupil_4]}
+    households:
+      unit_1: {members: [parent_1, pupil_1], state_code: {2026: NM}}
+      unit_2: {members: [parent_2, pupil_2], state_code: {2026: NM}}
+      unit_3: {members: [parent_3, pupil_3], state_code: {2026: NM}}
+      unit_4: {members: [parent_4, pupil_4], state_code: {2026: NM}}
+  output:
+    # Only annual pupils receive 12 times $439.
+    nm_works: [5268, 0, 5268, 0]
+
+- name: Own child count distinguishes two residents across returns
+  period: 2026
+  input:
+    people:
+      adult: {age: 45, own_children_in_household: 1}
+      student: {age: 18, is_in_secondary_school: true}
+      other: {age: 45}
+      filer: {age: 18, is_in_secondary_school: true}
+      mother: {age: 23, own_children_in_household: 1, is_tax_unit_dependent: true}
+      child: {age: 5}
+      relative: {age: 23, is_tax_unit_dependent: true}
+      minor: {age: 5}
+      outside: {age: 65}
+    tax_units:
+      unit_1: {members: [adult]}
+      unit_2: {members: [student]}
+      unit_3: {members: [other]}
+      unit_4: {members: [filer]}
+      unit_5: {members: [outside, mother, child, relative, minor]}
+    spm_units:
+      unit_1: {members: [adult, student]}
+      unit_2: {members: [other, filer]}
+      unit_3: {members: [mother, child]}
+      unit_4: {members: [relative, minor]}
+      unit_5: {members: [outside]}
+    households:
+      unit_1: {members: [adult, student], state_code: {2026: NM}}
+      unit_2: {members: [other, filer], state_code: {2026: NM}}
+      unit_3: {members: [mother, child], state_code: {2026: NM}}
+      unit_4: {members: [relative, minor], state_code: {2026: NM}}
+      unit_5: {members: [outside], state_code: {2026: NM}}
+  output:
+    # Only the two identified parents qualify for 12 times $439.
+    nm_works: [5268, 0, 5268, 0, 0]
+
+- name: Unlinked minor mother alone with baby
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, person_id: 1, own_children_in_household: 1}
+      baby: {age: 1}
+    tax_units:
+      unit_1: {members: [mother, baby]}
+    spm_units:
+      unit_1: {members: [mother, baby]}
+    households:
+      unit_1: {members: [mother, baby], state_code: {2026: NM}}
+  output:
+    # Only an exemption permits 12 times $439 here.
+    nm_works: 0
+
+- name: Linked minor mother alone with baby
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, person_id: 1, own_children_in_household: 1}
+      baby: {age: 1, parent_1_id: 1}
+    tax_units:
+      unit_1: {members: [mother, baby]}
+    spm_units:
+      unit_1: {members: [mother, baby]}
+    households:
+      unit_1: {members: [mother, baby], state_code: {2026: NM}}
+  output:
+    # Only an exemption permits 12 times $439 here.
+    nm_works: 0
+
+- name: Documented caretaker exemption for minor mother
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, person_id: 1, own_children_in_household: 1}
+      baby: {age: 1, parent_1_id: 1, nm_works_has_qualifying_caretaker: true}
+    tax_units:
+      unit_1: {members: [mother, baby]}
+    spm_units:
+      unit_1: {members: [mother, baby]}
+    households:
+      unit_1: {members: [mother, baby], state_code: {2026: NM}}
+  output:
+    # Only an exemption permits 12 times $439 here.
+    nm_works: 5268
+
+- name: One earning parent with a special education pupil without tax roles
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1, employment_income_before_lsr: 12000}
+      pupil: {age: 20, parent_2_id: 1, is_in_secondary_school: true, nm_works_receives_special_education: true, has_individualized_education_program: true}
+    spm_units:
+      unit_1: {members: [parent, pupil]}
+    households:
+      unit_1: {members: [parent, pupil], state_code: {2026: NM}}
+  output:
+    # 12 times ($439 - floor(($1,000 - $125) / 2)).
+    nm_works: 24
+
+- name: One earning parent with a special education pupil filing separately
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1, employment_income_before_lsr: 12000}
+      pupil: {age: 20, parent_2_id: 1, is_in_secondary_school: true, nm_works_receives_special_education: true, has_individualized_education_program: true}
+    tax_units:
+      unit_1: {members: [parent]}
+      unit_2: {members: [pupil]}
+    spm_units:
+      unit_1: {members: [parent, pupil]}
+    households:
+      unit_1: {members: [parent, pupil], state_code: {2026: NM}}
+  output:
+    # 12 times ($439 - floor(($1,000 - $125) / 2)).
+    nm_works: 24
+
+- name: December exit expires in January and a new answer can restart school
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 45, person_id: 1}
+      pupil:
+        age: 18
+        parent_1_id: 1
+        is_in_secondary_school: true
+        nm_works_high_school_enrolled: {2025-12: 0, 2026-03: 0, 2026-06: 1}
+    spm_units:
+      family: {members: [parent, pupil]}
+    households:
+      home: {members: [parent, pupil], state_code: {2026: NM}}
+  output:
+    # January uses the annual answer, March ends it and June restarts it.
+    nm_works: {2026-01: 439, 2026-03: 0, 2026-06: 439}
+
+- name: A linked minor parent with an adult caretaker in the home
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 45}
+      mother: {age: 17, person_id: 1}
+      baby: {age: 1, parent_1_id: 1}
+    spm_units:
+      family: {members: [adult, mother, baby]}
+    households:
+      home: {members: [adult, mother, baby], state_code: NM}
+  output:
+    # Three people with no income.
+    nm_works: 549
+
+- name: Special education services decide at 20 with or without high school
+  period: 2026
+  input:
+    people:
+      parent_1: {age: 45, person_id: 1}
+      services_end_in_june:
+        age: 20
+        parent_1_id: 1
+        is_in_secondary_school: true
+        nm_works_high_school_enrolled: {2026-01: 1, 2026-06: 0}
+        has_individualized_education_program: true
+        nm_works_receives_special_education: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      parent_2: {age: 45, person_id: 2}
+      services_without_high_school:
+        age: 20
+        parent_1_id: 2
+        is_in_secondary_school: false
+        has_individualized_education_program: true
+        nm_works_receives_special_education: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      parent_3: {age: 45, person_id: 3}
+      high_school_without_services:
+        age: 20
+        parent_1_id: 3
+        is_in_secondary_school: true
+        has_individualized_education_program: true
+    tax_units: &three_pairs
+      first: {members: [parent_1, services_end_in_june]}
+      second: {members: [parent_2, services_without_high_school]}
+      third: {members: [parent_3, high_school_without_services]}
+    spm_units: *three_pairs
+    households:
+      first: {members: [parent_1, services_end_in_june], state_code: NM}
+      second: {members: [parent_2, services_without_high_school], state_code: NM}
+      third: {members: [parent_3, high_school_without_services], state_code: NM}
+  output:
+    # 27-2B-3(E)(3) NMSA. 5 x $439, 12 x $439 and nothing at 20 without services.
+    nm_works: [2195, 5268, 0]

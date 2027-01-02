@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
@@ -12,11 +13,11 @@ class or_erdc_caretaker_weekly_need_hours(Variable):
     reference = (
         "https://secure.sos.state.or.us/oard/view.action?ruleNumber=414-175-0023",
         "https://sharedsystems.dhsoha.state.or.us/DHSForms/Served/de2818.pdf#page=435",
+        "https://sharedsystems.dhsoha.state.or.us/DHSForms/Served/de2818.pdf#page=437",
     )
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        is_caretaker = person("or_erdc_caretaker", period)
         # OAR 414-175-0023(5) sets hours from the caretaker's allowable child
         # care need. We proxy that need with work hours before labor supply
         # responses (avoiding a circular dependency), and with the fewest school
@@ -46,16 +47,18 @@ class or_erdc_caretaker_weekly_need_hours(Variable):
             return lowest_hours(work_hours, counted & ~(several & unable_to_care))
 
         filer_hours = lowest_able_hours(filer)
+        # The age limits have no value before the first modeled year, so the
+        # caretakers of an eligible child can't be told.
+        if period.start.year < FIRST_MODELED_YEAR:
+            return filer_hours
+        is_caretaker = person("or_erdc_caretaker", period)
 
         # The same guide also counts class hours (p. 435) and study time
         # (p. 438). It adds study time to the need before the need is rounded up
         # to 20 or 40 hours. OAR 414-175-0023(5)(a)(D) adds it to the 20 or 40
         # hours, and we follow the guide. Class hours aren't entries, but full
-        # time and part time have a fewest number of hours. These count for a tax
-        # filer who works. When
-        # somebody works, they also count for a part-time student who isn't a
-        # filer or has a disability. A filer without a disability who studies
-        # and reports no work hours still has none.
+        # time and part time each imply a minimum. The guide (p. 437) covers
+        # students without jobs in both one- and two-caretaker families.
         p = parameters(period).gov.states["or"].delc.erdc
         full_time = person("is_full_time_college_student", year)
         part_time = person("is_part_time_college_student", year) & ~full_time
@@ -63,7 +66,17 @@ class or_erdc_caretaker_weekly_need_hours(Variable):
             full_time * p.hours.school.full_time + part_time * p.hours.school.part_time
         )
         somebody_works = unit.any(works & (filer | is_caretaker))
-        school_counts = (filer & works & (full_time | part_time)) | (
+        # Don't backdate this allowance before OAR 414-175-0023 took effect.
+        school_only = (
+            (period.start >= (2023, 7, 1))
+            & is_caretaker
+            & ~unable_to_care
+            & (work_hours == 0)
+        )
+        # A part-time student who does not file or has a disability can
+        # limit overlapping care to her class and study time when someone
+        # works. Without work we do not infer a need from her status alone.
+        school_counts = (filer & (works | school_only) & (full_time | part_time)) | (
             part_time & (~filer | unable_to_care) & somebody_works
         )
         weekly_hours = work_hours + school_counts * school_hours
@@ -122,7 +135,7 @@ class or_erdc_caretaker_weekly_need_hours(Variable):
         )
         group_hours = where(no_known_hours, max_(own_hours, stand_in), own_hours)
 
-        # Where the entries can't tell who belongs to the group, the work hours of
+        # Where family entries leave the group unclear, the work hours of
         # all tax filers count, those of a student of 18 included. When all of
         # several have a disability, these are zero. Then the need is only
         # certain, however the entries are read, when each child in paid care is
@@ -168,5 +181,21 @@ class or_erdc_caretaker_weekly_need_hours(Variable):
             work_hours + other_parent * school_hours, (filing | other_parent) & works
         )
         unclear_hours = where(need_shown, shown_hours, lowest_able_hours(filing))
+        # With no family entries, count a working filer with a disability
+        # when another filer studies. Each filer's own work and school hours
+        # limit the possible overlap (OPEN worker guide, pp. 435-438).
+        if period.start >= (2023, 7, 1):
+            student = filing & (full_time | part_time)
+            another_studies = unit.sum(student) > student
+            working_with_student = works & another_studies
+            able_filers = filing & ~(
+                (unit.sum(filing) > 1) & unable_to_care & ~working_with_student
+            )
+            include_school = ~unable_to_care | working_with_student
+            unclear_hours = where(
+                spm_unit("or_erdc_family_entered", period),
+                unclear_hours,
+                lowest_hours(work_hours + include_school * school_hours, able_filers),
+            )
         unclear = spm_unit("or_erdc_filing_group_unclear", period)
         return where(unclear & spm_unit.any(filing), unclear_hours, group_hours)

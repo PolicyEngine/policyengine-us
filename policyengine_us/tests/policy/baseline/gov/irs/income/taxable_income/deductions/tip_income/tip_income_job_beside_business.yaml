@@ -1,0 +1,146 @@
+# 26 U.S.C. 224(c) limits tips from a person's own business to its net income.
+# 26 U.S.C. 224(d)(2)(B) leaves out tips from a specified service business.
+- name: A reported split keeps the job tips beside a service loss when wages are left out
+  period: 2026
+  input: &musician
+    age: 35
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+    adjusted_gross_income: 40_000
+    treasury_tipped_occupation_code: 206
+    sstb_self_employment_income: -900
+    tip_income: 4_700
+    self_employment_tip_income: 500
+    sstb_employer_tip_income: 0
+  output:
+    # The restaurant paid $4,700 - $500 = $4,200. The business lost $900, so none
+    # of its $500 counts. $4,200 + $0 = $4,200.
+    tip_income_deduction_occupation_requirement_met: true
+    tip_income_deduction: 4_200
+
+- name: A split one cent below all tips leaves one cent with the job
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *musician
+    self_employment_tip_income: 4_699.99
+  output:
+    # $4,700 - $4,699.99 = $0.01 from the job.
+    tip_income_deduction: 0.01
+
+- name: A split that covers all tips leaves nothing beside a service loss
+  period: 2026
+  input:
+    <<: *musician
+    self_employment_tip_income: 4_700
+  output:
+    # The losing service business paid all $4,700.
+    tip_income_deduction_occupation_requirement_met: false
+    tip_income_deduction: 0
+
+- name: Two families beside a service loss keep their own split
+  period: 2026
+  input:
+    people:
+      mixed: &mixed
+        age: 35
+        treasury_tipped_occupation_code: 206
+        sstb_self_employment_income: -900
+        tip_income: 4_700
+        self_employment_tip_income: 500
+      owner: &owner
+        age: 45
+        treasury_tipped_occupation_code: 206
+        sstb_self_employment_income: -900
+        tip_income: 4_700
+        self_employment_tip_income: 4_700
+    tax_units:
+      a: {members: [mixed], filing_status: SINGLE, adjusted_gross_income: 40_000}
+      b: {members: [owner], filing_status: SINGLE, adjusted_gross_income: 40_000}
+    households:
+      home_a: {members: [mixed], state_code: TX}
+      home_b: {members: [owner], state_code: TX}
+  output:
+    # $4,700 - $500 = $4,200, and $4,700 - $4,700 = $0.
+    tip_income_deduction: [4_200, 0]
+
+- name: The same two families in the other order
+  period: 2026
+  input:
+    people:
+      owner: *owner
+      mixed: *mixed
+    tax_units:
+      a: {members: [owner], filing_status: SINGLE, adjusted_gross_income: 40_000}
+      b: {members: [mixed], filing_status: SINGLE, adjusted_gross_income: 40_000}
+    households:
+      home_a: {members: [owner], state_code: TX}
+      home_b: {members: [mixed], state_code: TX}
+  output:
+    tip_income_deduction: [0, 4_200]
+
+# Wages entered only as IRS or payroll wages don't say who paid the tips. Beside
+# business income the tips stay with the business until a split is entered, with
+# or without the relief of Notice 2025-69.
+- name: Relief leaves an ordinary owner's tips at the profit when only IRS wages are entered
+  period: 2026
+  input: &small_profit
+    gov.irs.deductions.tip_income.sstb_transition_relief: true
+    age: 35
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+    treasury_tipped_occupation_code: 102
+    irs_employment_income: 40_000
+    self_employment_income: 100
+    tip_income: 4_200
+  output:
+    # min($4,200, $100) = $100. No self-employment tax is due under $400.
+    tip_income_deduction: 100
+
+- name: The ordinary owner has the same amount without relief
+  period: 2026
+  input:
+    <<: *small_profit
+    gov.irs.deductions.tip_income.sstb_transition_relief: false
+  output:
+    # min($4,200, $100) = $100.
+    tip_income_deduction: 100
+
+- name: Relief limits a service owner's tips to the profit when only IRS wages are entered
+  period: 2026
+  input: &small_service_profit
+    <<: *small_profit
+    self_employment_income: 0
+    sstb_self_employment_income: 100
+  output:
+    # min($4,200, $100) = $100.
+    tip_income_deduction: 100
+
+- name: Relief limits a service owner's tips to the profit when only payroll wages are entered
+  period: 2026
+  input:
+    <<: *small_service_profit
+    irs_employment_income: 0
+    payroll_tax_gross_wages: 40_000
+  output:
+    # min($4,200, $100) = $100.
+    tip_income_deduction: 100
+
+- name: Relief leaves a partner's tips at the partnership income when only IRS wages are entered
+  period: 2026
+  input:
+    <<: *small_profit
+    self_employment_income: 0
+    partnership_income: 100
+  output:
+    # min($4,200, $100) = $100.
+    tip_income_deduction: 100
+
+- name: Under relief a zero split gives all tips to the job beside a small profit
+  period: 2026
+  input:
+    <<: *small_service_profit
+    self_employment_tip_income: 0
+  output:
+    # The job paid all $4,200.
+    tip_income_deduction: 4_200

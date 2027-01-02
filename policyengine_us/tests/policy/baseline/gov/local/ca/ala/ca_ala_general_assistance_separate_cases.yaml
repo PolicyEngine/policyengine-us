@@ -1,0 +1,1353 @@
+- name: Case 1, grown child on their own return with married parents, one with a pension
+  period: 2025-01
+  input:
+    people:
+      father:
+        age: 58
+        taxable_private_pension_income: 24_000
+      mother:
+        age: 56
+      grown_child:
+        age: 30
+    households:
+      household1:
+        members: [father, mother, grown_child]
+        county_fips: "06001"
+        state_code: CA
+    spm_units:
+      spm_unit1:
+        members: [father, mother, grown_child]
+    tax_units:
+      tax_unit1:
+        members: [father, mother]
+      tax_unit2:
+        members: [grown_child]
+    marital_units:
+      marital_unit1:
+        members: [father, mother]
+      marital_unit2:
+        members: [grown_child]
+  output:
+    # GA Regulations 9-5-0.111 and 9-4-3.1. The parents' case: $2,000 a month is above $548, so no
+    # grant. The grown child's case has no income: $336. By 9-5-0.11, 12 x $336 = $4,032 a year.
+    ca_ala_general_assistance_eligible_person: [true, true, true]
+    ca_ala_general_assistance_countable_income: 0
+    ca_ala_general_assistance_base_amount: 336
+    ca_ala_general_assistance: 336
+
+- name: Case 2, grown child whom a parent with a pension claims
+  period: 2025-01
+  input:
+    people:
+      parent:
+        age: 58
+        taxable_private_pension_income: 24_000
+      grown_child:
+        age: 30
+        is_tax_unit_dependent: true
+    households:
+      household1:
+        members: [parent, grown_child]
+        county_fips: "06001"
+        state_code: CA
+    spm_units:
+      spm_unit1:
+        members: [parent, grown_child]
+    tax_units:
+      tax_unit1:
+        members: [parent, grown_child]
+    marital_units:
+      marital_unit1:
+        members: [parent]
+      marital_unit2:
+        members: [grown_child]
+  output:
+    # The parent's $2,000 is above $336. The child is a legal adult (9-3-4.1) with a case of their own.
+    ca_ala_general_assistance_eligible_person: [true, true]
+    ca_ala_general_assistance_countable_income: 0
+    ca_ala_general_assistance: 336
+
+- name: Case 3, two grown children whom married parents with a pension claim
+  period: 2025-01
+  input:
+    people:
+      father:
+        age: 58
+        taxable_private_pension_income: 24_000
+      mother:
+        age: 56
+      older_child:
+        age: 30
+        is_tax_unit_dependent: true
+      younger_child:
+        age: 25
+        is_tax_unit_dependent: true
+    households:
+      household1:
+        members: [father, mother, older_child, younger_child]
+        county_fips: "06001"
+        state_code: CA
+    spm_units:
+      spm_unit1:
+        members: [father, mother, older_child, younger_child]
+    tax_units:
+      tax_unit1:
+        members: [father, mother, older_child, younger_child]
+    marital_units:
+      marital_unit1:
+        members: [father, mother]
+      marital_unit2:
+        members: [older_child]
+      marital_unit3:
+        members: [younger_child]
+  output:
+    # No grant for the parents, and $336 for each grown child.
+    ca_ala_general_assistance_countable_income: 0
+    ca_ala_general_assistance_base_amount: 672
+    ca_ala_general_assistance: 672
+
+- name: Case 4, unmarried parents of a child of 8, one with a pension who claims the other
+  period: 2025-01
+  input:
+    people:
+      father:
+        age: 58
+        taxable_private_pension_income: 24_000
+      mother:
+        age: 45
+        is_tax_unit_dependent: true
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+    households:
+      household1:
+        members: [father, mother, child]
+        county_fips: "06001"
+        state_code: CA
+    spm_units:
+      spm_unit1:
+        members: [father, mother, child]
+    tax_units:
+      tax_unit1:
+        members: [father, mother, child]
+    marital_units:
+      marital_unit1:
+        members: [father]
+      marital_unit2:
+        members: [mother]
+      marital_unit3:
+        members: [child]
+  output:
+    # Unmarried parents are two cases. The child of 8 brings no grant.
+    ca_ala_general_assistance_eligible_person: [true, true, false]
+    ca_ala_general_assistance_countable_income: 0
+    ca_ala_general_assistance: 336
+
+- name: Case 5, a parent with a pension and a grown child on two returns
+  period: 2025-01
+  input:
+    people:
+      parent:
+        age: 58
+        taxable_private_pension_income: 24_000
+      grown_child:
+        age: 30
+    households:
+      household1:
+        members: [parent, grown_child]
+        county_fips: "06001"
+        state_code: CA
+    spm_units:
+      spm_unit1:
+        members: [parent, grown_child]
+    tax_units:
+      tax_unit1:
+        members: [parent]
+      tax_unit2:
+        members: [grown_child]
+    marital_units:
+      marital_unit1:
+        members: [parent]
+      marital_unit2:
+        members: [grown_child]
+  output:
+    # The same entries as two siblings or housemates of these ages: $336 for the adult without income.
+    ca_ala_general_assistance_countable_income: 0
+    ca_ala_general_assistance: 336
+
+- name: Case 6, unregistered partners, one with a small pension
+  period: 2025-01
+  input:
+    people:
+      adult:
+        age: 58
+        taxable_private_pension_income: 1_200
+      partner:
+        age: 55
+        is_unmarried_partner_of_household_head: true
+    households:
+      household1:
+        members: [adult, partner]
+        county_fips: "06001"
+        state_code: CA
+    spm_units:
+      spm_unit1:
+        members: [adult, partner]
+    tax_units:
+      tax_unit1:
+        members: [adult]
+      tax_unit2:
+        members: [partner]
+    marital_units:
+      marital_unit1:
+        members: [adult]
+      marital_unit2:
+        members: [partner]
+  output:
+    # Two cases: $336 - $1,200 / 12 = $236, and $336.
+    ca_ala_general_assistance_countable_income: 100
+    ca_ala_general_assistance_base_amount: 672
+    ca_ala_general_assistance: 572
+
+- name: Case 7, registered partners on two returns share a case
+  period: 2025-01
+  input:
+    people:
+      adult1:
+        age: 58
+        taxable_private_pension_income: 1_200
+      partner1:
+        age: 55
+      adult2:
+        age: 58
+        taxable_private_pension_income: 24_000
+      partner2:
+        age: 55
+    households:
+      household1:
+        members: [adult1, partner1]
+        county_fips: "06001"
+        state_code: CA
+      household2:
+        members: [adult2, partner2]
+        county_fips: "06001"
+        state_code: CA
+    spm_units:
+      spm_unit1:
+        members: [adult1, partner1]
+      spm_unit2:
+        members: [adult2, partner2]
+    tax_units:
+      tax_unit1:
+        members: [adult1]
+      tax_unit2:
+        members: [partner1]
+      tax_unit3:
+        members: [adult2]
+      tax_unit4:
+        members: [partner2]
+    marital_units:
+      marital_unit1:
+        members: [adult1, partner1]
+      marital_unit2:
+        members: [adult2, partner2]
+  output:
+    # One case (9-5-0.111): $548 - $1,200 / 12 = $448, and $2,000 is above $548.
+    ca_ala_general_assistance_countable_income: [100, 2_000]
+    ca_ala_general_assistance_base_amount: [548, 548]
+    ca_ala_general_assistance: [448, 0]
+
+- name: Case 8, a parent's wages don't lower a grown child's grant
+  period: 2025-01
+  input:
+    people:
+      parent:
+        age: 50
+        employment_income: 24_000
+      grown_child:
+        age: 22
+    households:
+      household1:
+        members: [parent, grown_child]
+        county_fips: "06001"
+        state_code: CA
+    spm_units:
+      spm_unit1:
+        members: [parent, grown_child]
+    tax_units:
+      tax_unit1:
+        members: [parent]
+      tax_unit2:
+        members: [grown_child]
+    marital_units:
+      marital_unit1:
+        members: [parent]
+      marital_unit2:
+        members: [grown_child]
+  output:
+    # No grant for the parent, and $336 for the grown child.
+    ca_ala_general_assistance_countable_income: 0
+    ca_ala_general_assistance: 336
+
+- name: Case 9, each case has a property limit of its own
+  period: 2025-01
+  input:
+    people:
+      saver1:
+        age: 50
+        personal_property: 1_500
+      housemate1:
+        age: 45
+      saver2:
+        age: 50
+        personal_property: 600
+      housemate2:
+        age: 45
+        personal_property: 600
+      husband:
+        age: 50
+        personal_property: 600
+      wife:
+        age: 45
+        personal_property: 600
+    households:
+      household1:
+        members: [saver1, housemate1]
+        county_fips: "06001"
+        state_code: CA
+      household2:
+        members: [saver2, housemate2]
+        county_fips: "06001"
+        state_code: CA
+      household3:
+        members: [husband, wife]
+        county_fips: "06001"
+        state_code: CA
+    spm_units:
+      spm_unit1:
+        members: [saver1, housemate1]
+      spm_unit2:
+        members: [saver2, housemate2]
+      spm_unit3:
+        members: [husband, wife]
+    tax_units:
+      tax_unit1:
+        members: [saver1]
+      tax_unit2:
+        members: [housemate1]
+      tax_unit3:
+        members: [saver2]
+      tax_unit4:
+        members: [housemate2]
+      tax_unit5:
+        members: [husband, wife]
+    marital_units:
+      marital_unit1:
+        members: [saver1]
+      marital_unit2:
+        members: [housemate1]
+      marital_unit3:
+        members: [saver2]
+      marital_unit4:
+        members: [housemate2]
+      marital_unit5:
+        members: [husband, wife]
+  output:
+    # GA Regulations 9-3-7.1: $1,000 for an individual or a family. One housemate above it leaves the
+    # other's $336. Two housemates with $600 each get 2 x $336. A couple's $1,200 is above the limit.
+    ca_ala_general_assistance_eligible_person: [false, true, true, true, false, false]
+    ca_ala_general_assistance: [336, 672, 0]
+
+- name: Case 10, a grown child of 18 has a case and a child of 17 does not
+  period: 2025-01
+  input:
+    people:
+      parent1:
+        age: 45
+      child1:
+        age: 17
+        is_tax_unit_dependent: true
+      parent2:
+        age: 45
+      child2:
+        age: 18
+        is_tax_unit_dependent: true
+    households:
+      household1:
+        members: [parent1, child1]
+        county_fips: "06001"
+        state_code: CA
+      household2:
+        members: [parent2, child2]
+        county_fips: "06001"
+        state_code: CA
+    spm_units:
+      spm_unit1:
+        members: [parent1, child1]
+      spm_unit2:
+        members: [parent2, child2]
+    tax_units:
+      tax_unit1:
+        members: [parent1, child1]
+      tax_unit2:
+        members: [parent2, child2]
+    marital_units:
+      marital_unit1:
+        members: [parent1]
+      marital_unit2:
+        members: [child1]
+      marital_unit3:
+        members: [parent2]
+      marital_unit4:
+        members: [child2]
+  output:
+    # Under 9-1-1.1 paid CalWORKs excludes the first parent. The minor was
+    # already ineligible. At 18 without secondary school the second child
+    # and parent keep two $336 cases (9-3-4.1).
+    # [true, false, true, true] becomes [false, false, true, true]
+    # and [$336, $672] becomes [$0, $672].
+    ca_ala_general_assistance_eligible_person: [false, false, true, true]
+    ca_ala_general_assistance: [0, 672]
+
+- name: Case 11, a grown child and their spouse live with a parent who has a pension
+  period: 2025-01
+  input:
+    people:
+      parent:
+        age: 58
+        taxable_private_pension_income: 24_000
+      grown_child:
+        age: 30
+      childs_spouse:
+        age: 29
+    households:
+      household1:
+        members: [parent, grown_child, childs_spouse]
+        county_fips: "06001"
+        state_code: CA
+    spm_units:
+      spm_unit1:
+        members: [parent, grown_child, childs_spouse]
+    tax_units:
+      tax_unit1:
+        members: [parent]
+      tax_unit2:
+        members: [grown_child, childs_spouse]
+    marital_units:
+      marital_unit1:
+        members: [parent]
+      marital_unit2:
+        members: [grown_child, childs_spouse]
+  output:
+    # No grant for the parent, and $548 for the young couple.
+    ca_ala_general_assistance_countable_income: 0
+    ca_ala_general_assistance_base_amount: 548
+    ca_ala_general_assistance: 548
+
+- name: Case 12, nobody's marital status or tax role is entered
+  period: 2025-01
+  input:
+    people:
+      older:
+        age: 58
+      younger:
+        age: 56
+      third:
+        age: 30
+    households:
+      household1:
+        members: [older, younger, third]
+        county_fips: "06001"
+        state_code: CA
+    spm_units:
+      spm_unit1:
+        members: [older, younger, third]
+    tax_units:
+      tax_unit1:
+        members: [older, younger, third]
+  output:
+    # The model takes the two oldest adults on a return for a couple: $548. The third adult isn't the
+    # spouse of either, so they have a case of their own: $336.
+    ca_ala_general_assistance_base_amount: 884
+    ca_ala_general_assistance: 884
+
+- name: Case 13, zeros in the blank entries change nothing
+  period: 2025-01
+  input:
+    people:
+      father:
+        age: 58
+        taxable_private_pension_income: 24_000
+        personal_property: 0
+        receives_ssi: false
+        is_separated: false
+        is_unmarried_partner_of_household_head: false
+        parent_1_id: 0
+        parent_2_id: 0
+        rental_income: 0
+        employment_income: 0
+      mother:
+        age: 56
+        personal_property: 0
+        receives_ssi: false
+        is_separated: false
+        is_unmarried_partner_of_household_head: false
+        parent_1_id: 0
+        parent_2_id: 0
+        rental_income: 0
+        employment_income: 0
+      grown_child:
+        age: 30
+        personal_property: 0
+        receives_ssi: false
+        is_separated: false
+        is_unmarried_partner_of_household_head: false
+        parent_1_id: 0
+        parent_2_id: 0
+        rental_income: 0
+        employment_income: 0
+    households:
+      household1:
+        members: [father, mother, grown_child]
+        county_fips: "06001"
+        state_code: CA
+    spm_units:
+      spm_unit1:
+        members: [father, mother, grown_child]
+    tax_units:
+      tax_unit1:
+        members: [father, mother]
+      tax_unit2:
+        members: [grown_child]
+    marital_units:
+      marital_unit1:
+        members: [father, mother]
+      marital_unit2:
+        members: [grown_child]
+  output:
+    # The home of Case 1.
+    ca_ala_general_assistance_countable_income: 0
+    ca_ala_general_assistance: 336
+
+- name: Case 14, five homes side by side
+  period: 2025-01
+  input:
+    people:
+      husband:
+        age: 58
+        taxable_private_pension_income: 2_400
+      wife:
+        age: 56
+      father_a:
+        age: 58
+        taxable_private_pension_income: 24_000
+      mother_a:
+        age: 56
+      grown_child_a:
+        age: 30
+      housemate_a:
+        age: 58
+        taxable_private_pension_income: 24_000
+      housemate_b:
+        age: 55
+      adult:
+        age: 58
+        taxable_private_pension_income: 1_200
+      partner:
+        age: 55
+      single:
+        age: 45
+    households:
+      household1:
+        members: [husband, wife]
+        county_fips: "06001"
+        state_code: CA
+      household2:
+        members: [father_a, mother_a, grown_child_a]
+        county_fips: "06001"
+        state_code: CA
+      household3:
+        members: [housemate_a, housemate_b]
+        county_fips: "06001"
+        state_code: CA
+      household4:
+        members: [adult, partner]
+        county_fips: "06001"
+        state_code: CA
+      household5:
+        members: [single]
+        county_fips: "06001"
+        state_code: CA
+    spm_units:
+      spm_unit1:
+        members: [husband, wife]
+      spm_unit2:
+        members: [father_a, mother_a, grown_child_a]
+      spm_unit3:
+        members: [housemate_a, housemate_b]
+      spm_unit4:
+        members: [adult, partner]
+      spm_unit5:
+        members: [single]
+    tax_units:
+      tax_unit1:
+        members: [husband, wife]
+      tax_unit2:
+        members: [father_a, mother_a]
+      tax_unit3:
+        members: [grown_child_a]
+      tax_unit4:
+        members: [housemate_a]
+      tax_unit5:
+        members: [housemate_b]
+      tax_unit6:
+        members: [adult]
+      tax_unit7:
+        members: [partner]
+      tax_unit8:
+        members: [single]
+    marital_units:
+      marital_unit1:
+        members: [husband, wife]
+      marital_unit2:
+        members: [father_a, mother_a]
+      marital_unit3:
+        members: [grown_child_a]
+      marital_unit4:
+        members: [housemate_a]
+      marital_unit5:
+        members: [housemate_b]
+      marital_unit6:
+        members: [adult, partner]
+      marital_unit7:
+        members: [single]
+  output:
+    # $548 - $200, then Case 1, two housemates, registered partners as in Case 7, and one adult alone.
+    # Each home gets the amount that it gets by itself.
+    ca_ala_general_assistance_countable_income: [200, 0, 0, 100, 0]
+    ca_ala_general_assistance: [348, 336, 336, 448, 336]
+
+- name: Case 15, a pension of a parent in 2016
+  period: 2016-01
+  input:
+    people:
+      father:
+        age: 58
+        taxable_private_pension_income: 24_000
+      mother:
+        age: 56
+      grown_child:
+        age: 30
+    households:
+      household1:
+        members: [father, mother, grown_child]
+        county_fips: "06001"
+        state_code: CA
+    spm_units:
+      spm_unit1:
+        members: [father, mother, grown_child]
+    tax_units:
+      tax_unit1:
+        members: [father, mother]
+      tax_unit2:
+        members: [grown_child]
+    marital_units:
+      marital_unit1:
+        members: [father, mother]
+      marital_unit2:
+        members: [grown_child]
+  output:
+    # GA Regulations revised August 1, 2014, have the same 9-4-3.1 and 9-5-0.11.
+    ca_ala_general_assistance_countable_income: 0
+    ca_ala_general_assistance: 336
+
+- name: Case 16, the wages of a spouse of 17 count and those of a child of 17 don't
+  period: 2025-01
+  input:
+    people:
+      husband:
+        age: 20
+      wife:
+        age: 17
+        employment_income: 24_000
+      parent:
+        age: 45
+      child:
+        age: 17
+        employment_income: 24_000
+    households:
+      household1:
+        members: [husband, wife]
+        county_fips: "06001"
+        state_code: CA
+      household2:
+        members: [parent, child]
+        county_fips: "06001"
+        state_code: CA
+    spm_units:
+      spm_unit1:
+        members: [husband, wife]
+      spm_unit2:
+        members: [parent, child]
+    tax_units:
+      tax_unit1:
+        members: [husband, wife]
+      tax_unit2:
+        members: [parent, child]
+    marital_units:
+      marital_unit1:
+        members: [husband, wife]
+      marital_unit2:
+        members: [parent]
+      marital_unit3:
+        members: [child]
+  output:
+    # GA Regulations 9-4-1.1, "All income of either member of a married couple": $2,000 is above $548.
+    # A child's wages aren't the parent's income: $336.
+    ca_ala_general_assistance: [0, 336]
+
+- name: Case 17, without CalWORKs take-up, a grown child of 18 has a case and a child of 17 does not
+  period: 2025-01
+  input:
+    people:
+      parent1:
+        age: 45
+      child1:
+        age: 17
+        is_tax_unit_dependent: true
+      parent2:
+        age: 45
+      child2:
+        age: 18
+        is_tax_unit_dependent: true
+    households:
+      household1:
+        members: [parent1, child1]
+        county_fips: "06001"
+        state_code: CA
+      household2:
+        members: [parent2, child2]
+        county_fips: "06001"
+        state_code: CA
+    spm_units:
+      spm_unit1:
+        takes_up_tanf_if_eligible: false
+        members: [parent1, child1]
+      spm_unit2:
+        takes_up_tanf_if_eligible: false
+        members: [parent2, child2]
+    tax_units:
+      tax_unit1:
+        members: [parent1, child1]
+      tax_unit2:
+        members: [parent2, child2]
+    marital_units:
+      marital_unit1:
+        members: [parent1]
+      marital_unit2:
+        members: [child1]
+      marital_unit3:
+        members: [parent2]
+      marital_unit4:
+        members: [child2]
+  output:
+    # GA Regulations 9-3-4.1. A parent and a minor child are one case of $336.
+    ca_ala_general_assistance_eligible_person: [true, false, true, true]
+    ca_ala_general_assistance: [336, 672]
+
+- name: Case 18, a claimed adult with only the combined filer flag on a parent's return
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 58
+        taxable_private_pension_income: 24_000
+        is_tax_unit_head_or_spouse: true
+      child:
+        age: 30
+        is_tax_unit_head_or_spouse: false
+    households:
+      home:
+        members: [parent, child]
+        county_fips: "06001"
+        state_code: CA
+    spm_units:
+      unit:
+        members: [parent, child]
+    tax_units:
+      return1:
+        members: [parent, child]
+    marital_units:
+      one:
+        members: [parent]
+      two:
+        members: [child]
+  output:
+    # 9-3-4.1 and 9-4-3.1. Only the parent's $2,000 exceeds $336.
+    ca_ala_general_assistance_case_counts:
+      2025-01: [false, true]
+    # 9-2-4.1. The grown child's three months pay 3 x $336.
+    ca_ala_general_assistance: 1_008
+
+- name: Case 19, CalWORKs supports the parent and pupil only when taken up
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 45
+        person_id: 1
+      pupil:
+        age: 18
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        is_in_secondary_school: true
+      other_parent:
+        age: 45
+        person_id: 3
+      other_pupil:
+        age: 18
+        person_id: 4
+        parent_1_id: 3
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        is_in_secondary_school: true
+    households:
+      home:
+        members: [parent, pupil]
+        county_fips: "06001"
+        state_code: CA
+      other_home:
+        members: [other_parent, other_pupil]
+        county_fips: "06001"
+        state_code: CA
+    spm_units:
+      paid:
+        members: [parent, pupil]
+        takes_up_tanf_if_eligible: true
+      unpaid:
+        members: [other_parent, other_pupil]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      first:
+        members: [parent, pupil]
+      second:
+        members: [other_parent, other_pupil]
+    marital_units:
+      one:
+        members: [parent]
+      two:
+        members: [pupil]
+      three:
+        members: [other_parent]
+      four:
+        members: [other_pupil]
+  output:
+    # 9-1-1.1. $930 x 12 replaces two $336 grants for the paid pair only.
+    tanf: [11_160, 0]
+    # 9-2-4.1. Without take-up, two cases each get 3 x $336.
+    ca_ala_general_assistance: [0, 2_016]
+
+- name: Case 20, an entered grant supports neither a housemate nor another household
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 45
+        person_id: 1
+      pupil:
+        age: 18
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        is_in_secondary_school: true
+      housemate:
+        age: 30
+        person_id: 3
+      other_parent:
+        age: 45
+        person_id: 4
+      minor:
+        age: 17
+        person_id: 5
+        parent_1_id: 4
+        is_tax_unit_dependent: true
+    households:
+      home:
+        members: [parent, pupil, housemate]
+        county_fips: "06001"
+        state_code: CA
+      other_home:
+        members: [other_parent, minor]
+        county_fips: "06001"
+        state_code: CA
+    spm_units:
+      paid:
+        members: [parent, pupil, housemate]
+        ca_tanf: 11_160
+      unpaid:
+        members: [other_parent, minor]
+        ca_tanf: 0
+    tax_units:
+      first:
+        members: [parent, pupil]
+      second:
+        members: [housemate]
+      third:
+        members: [other_parent, minor]
+    marital_units:
+      one:
+        members: [parent]
+      two:
+        members: [pupil]
+      three:
+        members: [housemate]
+      four:
+        members: [other_parent]
+      five:
+        members: [minor]
+  output:
+    # 9-2-4.1. One unaided adult in each home gets $336 x 3.
+    ca_ala_general_assistance_eligible_person:
+      2025-01: [false, false, true, true, false]
+    ca_ala_general_assistance: [1_008, 1_008]
+
+- name: Case 21, a month without a payable grant in a paid year
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 45
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+    households:
+      home:
+        members: [parent, child]
+        county_fips: "06001"
+        state_code: CA
+    spm_units:
+      unit:
+        members: [parent, child]
+        ca_tanf_payable_grant:
+          2025-01: 0
+  output:
+    # 9-1-1.1. Eleven paid months leave January's $336.
+    tanf: 10_230
+    ca_ala_general_assistance: 336
+
+- name: Case 22, entered CalWORKs months take precedence only for the family reporting them
+  period: 2025
+  input:
+    people:
+      january_parent:
+        age: 45
+        person_id: 1
+      january_pupil:
+        age: 18
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      quarter_parent:
+        age: 45
+        person_id: 3
+      quarter_pupil:
+        age: 18
+        person_id: 4
+        parent_1_id: 3
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      annual_parent:
+        age: 45
+        person_id: 5
+      annual_pupil:
+        age: 18
+        person_id: 6
+        parent_1_id: 5
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      zero_parent:
+        age: 45
+        person_id: 7
+      zero_pupil:
+        age: 18
+        person_id: 8
+        parent_1_id: 7
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+    households:
+      january:
+        members: [january_parent, january_pupil]
+        county_fips: "06001"
+        state_code: CA
+      quarter:
+        members: [quarter_parent, quarter_pupil]
+        county_fips: "06001"
+        state_code: CA
+      annual:
+        members: [annual_parent, annual_pupil]
+        county_fips: "06001"
+        state_code: CA
+      zero:
+        members: [zero_parent, zero_pupil]
+        county_fips: "06001"
+        state_code: CA
+    spm_units:
+      january:
+        members: [january_parent, january_pupil]
+        takes_up_tanf_if_eligible: true
+        ca_tanf: 930
+        ca_tanf_payable_grant:
+          2025-01: 930
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 0
+          2025-11: 0
+          2025-12: 0
+      quarter:
+        members: [quarter_parent, quarter_pupil]
+        takes_up_tanf_if_eligible: true
+        ca_tanf: 2790
+        ca_tanf_payable_grant:
+          2025-01: 930
+          2025-02: 930
+          2025-03: 930
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 0
+          2025-11: 0
+          2025-12: 0
+      annual:
+        members: [annual_parent, annual_pupil]
+        takes_up_tanf_if_eligible: true
+        ca_tanf: 930
+      zero:
+        members: [zero_parent, zero_pupil]
+        takes_up_tanf_if_eligible: true
+        ca_tanf: 0
+    tax_units:
+      january:
+        members: [january_parent, january_pupil]
+      quarter:
+        members: [quarter_parent, quarter_pupil]
+      annual:
+        members: [annual_parent, annual_pupil]
+      zero:
+        members: [zero_parent, zero_pupil]
+    marital_units:
+      january_parent:
+        members: [january_parent]
+      january_pupil:
+        members: [january_pupil]
+      quarter_parent:
+        members: [quarter_parent]
+      quarter_pupil:
+        members: [quarter_pupil]
+      annual_parent:
+        members: [annual_parent]
+      annual_pupil:
+        members: [annual_pupil]
+      zero_parent:
+        members: [zero_parent]
+      zero_pupil:
+        members: [zero_pupil]
+  output:
+    # 9-1-1.1 and 9-2-4.1. Two $336 cases for at most three months each.
+    ca_ala_general_assistance:
+      2025-01: [0, 0, 0, 672]
+      2025: [2_016, 2_016, 0, 2_016]
+
+- name: Case 23, an annual CalWORKs total alone cannot identify the paid months
+  period: 2025
+  input:
+    people:
+      annual_parent:
+        age: 45
+        person_id: 1
+      annual_pupil:
+        age: 18
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+    households:
+      annual:
+        members: [annual_parent, annual_pupil]
+        county_fips: "06001"
+        state_code: CA
+    spm_units:
+      annual:
+        members: [annual_parent, annual_pupil]
+        takes_up_tanf_if_eligible: true
+        ca_tanf: 930
+    tax_units:
+      annual:
+        members: [annual_parent, annual_pupil]
+    marital_units:
+      annual_parent:
+        members: [annual_parent]
+      annual_pupil:
+        members: [annual_pupil]
+  output:
+    ca_ala_general_assistance: 0
+
+- name: Case 24, CalWORKs supports pupils alone, with a spouse or with a parent and no minor
+  period: 2025
+  input:
+    people:
+      full_parent:
+        age: 45
+        person_id: 1
+      full_pupil:
+        age: 18
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      part_parent:
+        age: 45
+        person_id: 3
+      part_pupil:
+        age: 18
+        person_id: 4
+        parent_1_id: 3
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: false
+      solo_pupil:
+        age: 18
+        person_id: 5
+        is_in_secondary_school: true
+        is_full_time_student: true
+      married_spouse:
+        age: 20
+        person_id: 6
+        is_full_time_student: false
+      married_pupil:
+        age: 18
+        person_id: 7
+        is_in_secondary_school: true
+        is_full_time_student: true
+    households:
+      full:
+        members: [full_parent, full_pupil]
+        county_fips: "06001"
+        state_code: CA
+      part:
+        members: [part_parent, part_pupil]
+        county_fips: "06001"
+        state_code: CA
+      solo:
+        members: [solo_pupil]
+        county_fips: "06001"
+        state_code: CA
+      married:
+        members: [married_spouse, married_pupil]
+        county_fips: "06001"
+        state_code: CA
+    spm_units:
+      full:
+        members: [full_parent, full_pupil]
+        takes_up_tanf_if_eligible: true
+        ca_tanf: 930
+      part:
+        members: [part_parent, part_pupil]
+        takes_up_tanf_if_eligible: true
+        ca_tanf: 930
+      solo:
+        members: [solo_pupil]
+        takes_up_tanf_if_eligible: true
+        ca_tanf: 930
+      married:
+        members: [married_spouse, married_pupil]
+        takes_up_tanf_if_eligible: true
+        ca_tanf: 930
+    tax_units:
+      full:
+        members: [full_parent, full_pupil]
+      part:
+        members: [part_parent, part_pupil]
+      solo:
+        members: [solo_pupil]
+      married:
+        members: [married_spouse, married_pupil]
+    marital_units:
+      full_parent:
+        members: [full_parent]
+      full_pupil:
+        members: [full_pupil]
+      part_parent:
+        members: [part_parent]
+      part_pupil:
+        members: [part_pupil]
+      solo:
+        members: [solo_pupil]
+      married:
+        members: [married_spouse, married_pupil]
+  output:
+    # GA 9-1-1.1. No younger child explains the annual aid. All 12 months pay $0.
+    ca_ala_general_assistance: [0, 0, 0, 0]
+
+- name: Case 25, both pupils are aided when neither home has a younger child
+  period: 2025
+  input:
+    people:
+      inferred_parent:
+        age: 45
+        person_id: 1
+      inferred_pupil:
+        age: 18
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+      part_parent:
+        age: 45
+        person_id: 3
+      part_pupil:
+        age: 18
+        person_id: 4
+        parent_1_id: 3
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: false
+    households:
+      inferred:
+        members: [inferred_parent, inferred_pupil]
+        county_fips: "06001"
+        state_code: CA
+      part:
+        members: [part_parent, part_pupil]
+        county_fips: "06001"
+        state_code: CA
+    spm_units:
+      inferred:
+        members: [inferred_parent, inferred_pupil]
+        takes_up_tanf_if_eligible: true
+        ca_tanf: 930
+      part:
+        members: [part_parent, part_pupil]
+        takes_up_tanf_if_eligible: true
+        ca_tanf: 930
+    tax_units:
+      inferred:
+        members: [inferred_parent, inferred_pupil]
+      part:
+        members: [part_parent, part_pupil]
+    marital_units:
+      inferred_parent:
+        members: [inferred_parent]
+      inferred_pupil:
+        members: [inferred_pupil]
+      part_parent:
+        members: [part_parent]
+      part_pupil:
+        members: [part_pupil]
+  output:
+    # GA 9-1-1.1. Both parents and pupils are supported, giving 12 x $0.
+    ca_ala_general_assistance: [0, 0]
+
+- name: Case 26, a pupil unable to work reports a child who names only the other parent
+  period: 2025
+  input: &family
+    people:
+      a: &parent {age: 22, person_id: 1, own_children_in_household: 1}
+      child: &baby {age: 1, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}
+      b:
+        <<: &coparent
+          <<: &pupil
+            age: 18
+            person_id: 3
+            is_in_secondary_school: true
+            is_full_time_student: false
+          own_children_in_household: 1
+        ca_ala_general_assistance_unable_to_work: true
+    households:
+      home: &home {members: [a, child, b], county_fips: "06001", state_code: CA}
+    spm_units:
+      paid: &paid {members: [a, child, b], takes_up_tanf_if_eligible: true, ca_tanf: 11_160}
+    tax_units: &returns
+      first: {members: [a, child]}
+      second: {members: [b]}
+    marital_units: &unmarried
+      a: {members: [a]}
+      child: {members: [child]}
+      b: {members: [b]}
+  # GA 9-1-1.1. CalWORKs supports both parents all year, even if B is exempt.
+  output: {ca_ala_general_assistance: 0}
+
+- name: Case 27, an able pupil reports a child who names only the other parent
+  period: 2025
+  input:
+    <<: *family
+    people: {a: *parent, child: *baby, b: *coparent}
+  output: {ca_ala_general_assistance: 0}
+
+- name: Case 28, the pupil leaves the child count blank
+  period: 2025
+  input:
+    <<: *family
+    people: {a: *parent, child: *baby, b: *pupil}
+  # The entries fit either a housemate or a co-parent who omitted the count.
+  # Keep the housemate result under GA 9-2-4.1 and 9-5-0.11, 3 x $336.
+  output: {ca_ala_general_assistance: 1_008}
+
+- name: Case 29, both parent IDs establish support without the pupil's count
+  period: 2025
+  input:
+    <<: *family
+    people: {a: *parent, child: &both {<<: *baby, parent_2_id: 3}, b: *pupil}
+  output: {ca_ala_general_assistance: 0}
+
+- name: Case 30, the pupil's count matches the child naming both parents
+  period: 2025
+  input:
+    <<: *family
+    people: {a: *parent, child: *both, b: *coparent}
+  output: {ca_ala_general_assistance: 0}
+
+- name: Case 31, a pupil's count affects only their own home
+  period: 2025
+  input:
+    people:
+      a: *parent
+      child: *baby
+      b: {<<: *coparent, ca_ala_general_assistance_unable_to_work: true}
+      other_a: {<<: *parent, person_id: 4}
+      other_child: {<<: *baby, person_id: 5, parent_1_id: 4}
+      other_b: {<<: *pupil, person_id: 6}
+    households:
+      home: *home
+      other: {<<: *home, members: [other_a, other_child, other_b]}
+    spm_units:
+      paid: *paid
+      other: {<<: *paid, members: [other_a, other_child, other_b]}
+    tax_units:
+      <<: *returns
+      third: {members: [other_a, other_child]}
+      fourth: {members: [other_b]}
+    marital_units:
+      <<: *unmarried
+      other_a: {members: [other_a]}
+      other_child: {members: [other_child]}
+      other_b: {members: [other_b]}
+  output: {ca_ala_general_assistance: [0, 1_008]}

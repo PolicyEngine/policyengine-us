@@ -110,12 +110,12 @@
   output:
     is_acp_eligible: true
 
-- name: Family with EBB is ineligible
+- name: Family with EBB keeps its annual ACP qualification
   period: 2022
   input:
     ebb: 1
   output:
-    is_acp_eligible: false
+    is_acp_eligible: true
 
 - name: Family reporting WIC receipt with a zero modeled benefit is eligible if income is above 200% of FPG
   period: 2022
@@ -312,3 +312,86 @@
     # 28,023.88 + 303.99 + 832.14 = 29,160.01. The 2023 guideline for one person
     # is $14,580, and 200% of it is $29,160.
     is_acp_eligible: false
+
+- name: DC Alliance alone does not qualify above the ACP income limit
+  period: 2023
+  input:
+    state_code: [DC, DC]
+    age: [20, 20]
+    immigration_status: [UNDOCUMENTED, UNDOCUMENTED]
+    employment_income: [29_474, 29_160]
+    broadband_cost: [111, 111]
+  output:
+    medicaid_enrolled: [true, true]
+    is_federal_medicaid_immigration_status_eligible: [false, false]
+    lifeline: [0, 0]
+    # Only the second meets 2 x $14,580. All 12 months cover $111 / 12.
+    is_acp_eligible: [false, true]
+    acp: [0, 111]
+
+- name: DC Medicaid enrollment and federal status must belong to the same person in 2022
+  period: 2022
+  input:
+    people:
+      local1: {age: 20, immigration_status: UNDOCUMENTED, medicaid_enrolled: true}
+      citizen1: {age: 22, immigration_status: CITIZEN, medicaid_enrolled: false}
+      local2: {age: 20, immigration_status: UNDOCUMENTED, medicaid_enrolled: true}
+      citizen2: {age: 22, immigration_status: CITIZEN, medicaid_enrolled: true}
+    households:
+      home1: {members: [local1, citizen1], state_code: DC}
+      home2: {members: [local2, citizen2], state_code: DC}
+    spm_units:
+      unit1: {members: [local1, citizen1], fcc_fpg_ratio: 2.1, broadband_cost: 600, snap: 0, lifeline: 0}
+      unit2: {members: [local2, citizen2], fcc_fpg_ratio: 2.1, broadband_cost: 600, snap: 0, lifeline: 0}
+  output:
+    is_acp_eligible: [false, true]
+
+- name: DC Medicaid enrollment and federal status must belong to the same person in 2024
+  period: 2024
+  input:
+    people:
+      local1: {age: 20, immigration_status: UNDOCUMENTED, medicaid_enrolled: true}
+      citizen1: {age: 22, immigration_status: CITIZEN, medicaid_enrolled: false}
+      local2: {age: 20, immigration_status: UNDOCUMENTED, medicaid_enrolled: true}
+      citizen2: {age: 22, immigration_status: CITIZEN, medicaid_enrolled: true}
+    households:
+      home1: {members: [local1, citizen1], state_code: DC}
+      home2: {members: [local2, citizen2], state_code: DC}
+    spm_units:
+      unit1: {members: [local1, citizen1], fcc_fpg_ratio: 2.1, broadband_cost: 600, snap: 0, lifeline: 0}
+      unit2: {members: [local2, citizen2], fcc_fpg_ratio: 2.1, broadband_cost: 600, snap: 0, lifeline: 0}
+  output:
+    is_acp_eligible: [false, true]
+
+- name: DC Alliance with SNAP first reported before or after the ACP enrollment freeze
+  period: 2024
+  input:
+    state_code: [DC, DC]
+    age: [20, 20]
+    immigration_status: [UNDOCUMENTED, UNDOCUMENTED]
+    medicaid_enrolled: [true, true]
+    fcc_fpg_ratio: [2.1, 2.1]
+    broadband_cost: [600, 600]
+    snap: [0, 0]
+    receives_snap:
+      2024-01: [true, false]
+      2024-02: [false, false]
+      2024-03: [false, true]
+      2024-04: [false, false]
+  output:
+    # January precedes the February 8 freeze. March cannot start enrollment.
+    is_acp_eligible: [true, false]
+
+- name: DC Alliance does not mask an entered positive Lifeline award for one household
+  period: 2024
+  input:
+    state_code: [DC, DC]
+    age: [20, 20]
+    immigration_status: [UNDOCUMENTED, UNDOCUMENTED]
+    medicaid_enrolled: [true, true]
+    fcc_fpg_ratio: [2.1, 2.1]
+    broadband_cost: [600, 600]
+    snap: [0, 0]
+    lifeline: [111, 0]
+  output:
+    is_acp_eligible: [true, false]

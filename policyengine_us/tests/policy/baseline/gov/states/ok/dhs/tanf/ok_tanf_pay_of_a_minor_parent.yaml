@@ -1,0 +1,301 @@
+- name: Separate returns and cases with no tax roles supplied
+  period: 2026-07
+  input: &separate
+    people:
+      pupil: &pupil
+        person_id: {2026: 1}
+        age: {2026: 17}
+        is_full_time_student: {2026: true}
+        weekly_hours_worked: {2026: 15}
+        tanf_gross_earned_income: 600
+      baby: &baby
+        person_id: {2026: 2}
+        age: {2026: 1}
+        parent_1_id: {2026: 1}
+      grandmother: &grandmother
+        person_id: {2026: 3}
+        age: {2026: 40}
+        own_children_in_household: {2026: 1}
+    tax_units:
+      young_family: {members: [pupil, baby]}
+      older_family: {members: [grandmother]}
+    spm_units:
+      case: {members: [pupil, baby]}
+      other: {members: [grandmother]}
+    households:
+      home: &home {members: [pupil, baby, grandmother], state_code: {2026: OK}}
+  output:
+    # Baby names the pupil. ($600 - $120) / 2 = $240 exceeds $205.
+    ok_tanf_gross_earned_income_person: [600, 0, 0]
+    ok_tanf: [0, 0]
+
+- name: Grandmother claims both members of the separate case
+  period: 2026-07
+  input: &claimed
+    <<: *separate
+    people:
+      pupil: &dependent
+        <<: *pupil
+        own_children_in_household: {2026: 1}
+        parent_1_id: {2026: 3}
+        tax_unit_role_input: {2026: DEPENDENT}
+      baby: &claimed_baby
+        <<: *baby
+        tax_unit_role_input: {2026: DEPENDENT}
+      grandmother: &head
+        <<: *grandmother
+        tax_unit_role_input: {2026: HEAD}
+    tax_units:
+      family: {members: [grandmother, pupil, baby]}
+  output:
+    # Tax dependency does not change the case. $205 - $240 < $0.
+    ok_tanf_gross_earned_income_person: [600, 0, 0]
+    ok_tanf: [0, 0]
+
+- name: Both parents named on their child in one case
+  period: 2026-07
+  input: &parents
+    people:
+      pupil: *pupil
+      baby: &shared
+        <<: *baby
+        parent_2_id: {2026: 3}
+      father: &father
+        person_id: {2026: 3}
+        age: {2026: 19}
+        own_children_in_household: {2026: 1}
+    tax_units:
+      family: {members: [pupil, baby, father]}
+    spm_units:
+      case: {members: [pupil, baby, father]}
+    households:
+      home: {members: [pupil, baby, father], state_code: {2026: OK}}
+  output:
+    # $292 - ($600 - $120) / 2 = $52.
+    ok_tanf_gross_earned_income_person: [600, 0, 0]
+    ok_tanf: 52
+
+- name: Co-parents at the minimum payment
+  period: 2026-07
+  input:
+    <<: *parents
+    people:
+      pupil: {<<: *pupil, tanf_gross_earned_income: 684}
+      baby: *shared
+      father: *father
+  output:
+    # $292 - ($684 - $120) / 2 = $10, payable.
+    ok_tanf: 10
+
+- name: Co-parents one cent below the minimum payment
+  period: 2026-07
+  input:
+    <<: *parents
+    people:
+      pupil: {<<: *pupil, tanf_gross_earned_income: 684.02}
+      baby: *shared
+      father: *father
+  output:
+    # $292 - ($684.02 - $120) / 2 = $9.99, below $10.
+    ok_tanf: 0
+
+- name: Secondary student aged 18 with her own case
+  period: 2026-07
+  input:
+    <<: *claimed
+    people:
+      pupil: {<<: *dependent, age: {2026: 18}, is_in_secondary_school: {2026: true}}
+      baby: *claimed_baby
+      grandmother: *head
+  output:
+    # No other adult in her unit, so all $600 counts before deductions.
+    ok_tanf_gross_earned_income_person: [600, 0, 0]
+
+- name: Work expense and disregard apply to the claimed parent
+  period: 2026-07
+  input:
+    <<: *claimed
+    people:
+      pupil: {<<: *dependent, tanf_gross_earned_income: 360}
+      baby: *claimed_baby
+      grandmother: *head
+  output:
+    # ($360 - $120) / 2 = $120. Grandmother earns nothing.
+    ok_tanf_countable_earned_income: [120, 0]
+
+- name: The student's own child count identifies her without parent IDs
+  period: 2026-07
+  input:
+    <<: *separate
+    people:
+      pupil: {<<: *pupil, own_children_in_household: {2026: 1}}
+      baby: {age: {2026: 1}, person_id: {2026: 2}}
+      grandmother: *grandmother
+  output:
+    # The only other member is her child, so all $600 counts.
+    ok_tanf_gross_earned_income_person: [600, 0, 0]
+
+- name: Son in his mother's case
+  period: 2026-07
+  input:
+    people:
+      son: &son {<<: *pupil, person_id: {2026: 4}}
+      mother: &mother {age: {2026: 40}, person_id: {2026: 5}}
+    tax_units:
+      return: &pair {members: [mother, son]}
+    spm_units:
+      case: *pair
+    households:
+      home: &second_home {members: [mother, son], state_code: {2026: OK}}
+  output:
+    # The student's entire $600 is excluded.
+    ok_tanf_gross_earned_income_person: [0, 0]
+
+- name: Three generations in the same case
+  period: 2026-07
+  input:
+    <<: *claimed
+    spm_units:
+      case: {members: [pupil, baby, grandmother]}
+  output:
+    # Grandmother can be the caretaker, so $600 - $600 = $0.
+    ok_tanf_gross_earned_income_person: [0, 0, 0]
+
+- name: Child count alone cannot identify the father
+  period: 2026-07
+  input:
+    <<: *parents
+    people:
+      pupil: *pupil
+      baby: *baby
+      father: *father
+  output:
+    # No second ID, so the full $600 stays excluded.
+    ok_tanf_gross_earned_income_person: [0, 0, 0]
+
+- name: An aunt aged 18 in the same case
+  period: 2026-07
+  input:
+    people:
+      pupil: *pupil
+      baby: *baby
+      aunt: {age: {2026: 18}, person_id: {2026: 3}}
+    tax_units:
+      family: {members: [pupil, baby, aunt]}
+    spm_units:
+      case: {members: [pupil, baby, aunt]}
+    households:
+      home: {members: [pupil, baby, aunt], state_code: {2026: OK}}
+  output:
+    # The aunt can be the caretaker, so $600 - $600 = $0.
+    ok_tanf_gross_earned_income_person: [0, 0, 0]
+
+- name: Student without a child in a separate unit
+  period: 2026-07
+  input:
+    people:
+      pupil: *pupil
+      grandmother: *grandmother
+    tax_units:
+      family: {members: [grandmother, pupil]}
+    spm_units:
+      case: {members: [pupil]}
+      other: {members: [grandmother]}
+    households:
+      home: {members: [pupil, grandmother], state_code: {2026: OK}}
+  output:
+    # A separate unit alone does not count any of the $600.
+    ok_tanf_gross_earned_income_person: [0, 0]
+
+- name: Grandmother receives SSI in the other unit
+  period: 2026-07
+  input:
+    <<: *claimed
+    people:
+      pupil: *dependent
+      baby: *claimed_baby
+      grandmother: {<<: *head, receives_ssi: true}
+  output:
+    # An excluded caretaker remains possible, so $600 - $600 = $0.
+    ok_tanf_gross_earned_income_person: [0, 0, 0]
+
+- name: Stored defaults provide no evidence of parenthood
+  period: 2026-07
+  input:
+    <<: *claimed
+    people:
+      pupil:
+        <<: &defaults
+          own_children_in_household: {2026: 0}
+          parent_1_id: {2026: 0}
+          parent_2_id: {2026: 0}
+          ok_tanf_adult_outside_case: false
+          receives_ssi: false
+          tax_unit_role_input: {2026: UNSPECIFIED}
+        age: {2026: 17}
+        person_id: {2026: 1}
+        is_full_time_student: {2026: true}
+        weekly_hours_worked: {2026: 15}
+        tanf_gross_earned_income: 600
+      baby: {<<: *defaults, age: {2026: 1}, person_id: {2026: 2}}
+      grandmother: {<<: *defaults, age: {2026: 40}, person_id: {2026: 3}}
+  output:
+    # Ages alone cannot establish parenthood, so $600 - $600 = $0.
+    ok_tanf_gross_earned_income_person: [0, 0, 0]
+
+- name: September 2021 precedes the student exclusion
+  period: 2021-09
+  input:
+    people:
+      son: {age: {2021: 17}, is_full_time_student: {2021: true}, tanf_gross_earned_income: 600}
+      mother: {age: {2021: 40}}
+    tax_units:
+      family: *pair
+    spm_units:
+      case: *pair
+    households:
+      home: {members: [mother, son], state_code: {2021: OK}}
+  output:
+    # Before October 2021 there is no exclusion, so $600 - $0 = $600.
+    ok_tanf_gross_earned_income_person: [600, 0]
+
+- name: Parent links and supplied tax roles do not cross households
+  period: 2026-07
+  input:
+    people:
+      pupil: *dependent
+      baby: *claimed_baby
+      grandmother: *head
+      son: *son
+      mother: *mother
+    tax_units:
+      family: {members: [grandmother, pupil, baby]}
+      unrelated: *pair
+    spm_units:
+      case: {members: [pupil, baby]}
+      other: {members: [grandmother]}
+      unrelated: *pair
+    households:
+      home: *home
+      unrelated: *second_home
+  output:
+    # The parent keeps $600 and the son keeps $0 after the exclusion.
+    ok_tanf_gross_earned_income_person: [600, 0, 0, 0, 0]
+
+- name: Ordinary family with only wages, ages and rent
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 7_200}
+        rent: {2026: 9_600}
+      child: {age: {2026: 5}}
+    spm_units:
+      case: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: OK}}
+  output:
+    # $7,200 / 12 = $600. ($600 - $120) / 2 = $240 exceeds $225.
+    ok_tanf_gross_earned_income_person: [600, 0]
+    ok_tanf: 0

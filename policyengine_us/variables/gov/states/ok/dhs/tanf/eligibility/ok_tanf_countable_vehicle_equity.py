@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ok.dhs.tanf.eligibility.ok_tanf_is_assistance_unit_member import (
+    _before_birth,
+)
 
 
 class ok_tanf_countable_vehicle_equity(Variable):
@@ -9,7 +12,9 @@ class ok_tanf_countable_vehicle_equity(Variable):
         "Use household equity when everyone belongs to the case. If somebody "
         "is outside it, mark the sole vehicle's owner with "
         "ok_tanf_owns_household_vehicle to count a member's car. Otherwise "
-        "unallocated equity counts as zero. For several cars, a shared car or "
+        "unallocated equity counts as zero. Somebody left out only for age or "
+        "immigration status (ok_tanf_left_out_by_age_or_status) changes this "
+        "only when marked as the owner. For several cars, a shared car or "
         "a home shared with another family, enter each case's own countable "
         "equity directly for the month. Subtract up to $5,000 from one car "
         "only and add the full equity of the others."
@@ -35,9 +40,13 @@ class ok_tanf_countable_vehicle_equity(Variable):
         # the case, only a named owner shows whose car it is.
         person = spm_unit.members
         member = person("ok_tanf_is_assistance_unit_member", period)
-        owner = person("ok_tanf_owns_household_vehicle", period)
+        present = ~_before_birth(person, period)
+        owner = present & person("ok_tanf_owns_household_vehicle", period)
         member_owns_car = (spm_unit.sum(owner) == 1) & spm_unit.any(member & owner)
-        everyone_belongs = ~spm_unit.any(~member)
+        # Nobody says whose car it is when a dependent of 19 or a parent
+        # without qualifying status lives here, so it still counts then.
+        left_out = person("ok_tanf_left_out_by_age_or_status", period)
+        everyone_belongs = ~spm_unit.any(present & ~member & (owner | ~left_out))
         return where(
             whole_household & (everyone_belongs | member_owns_car), countable, 0
         )

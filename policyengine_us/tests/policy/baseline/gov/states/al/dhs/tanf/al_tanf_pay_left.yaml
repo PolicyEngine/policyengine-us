@@ -1,0 +1,209 @@
+# Monthly Family Assistance in 2026 pays $304 for two people and $344 for three,
+# less countable income. 30% of each worker's wages comes off. Blank months share
+# the wages that no entry covers. Self-employment income keeps a twelfth of the
+# year in each blank month (Payment Manual §3205(F)(2)).
+
+- name: A last check in July after six entered months of pay
+  period: 2026
+  input:
+    people:
+      steady: {age: 35, employment_income_before_lsr: 1_200, tanf_gross_earned_income: {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100, 2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100, 2026-12: 100}}
+      laid_off: {age: 34, employment_income_before_lsr: 1_920, tanf_gross_earned_income: {2026-01: 300, 2026-02: 300, 2026-03: 300, 2026-04: 300, 2026-05: 300, 2026-06: 300}}
+      child: {age: 6}
+    spm_units:
+      family: {members: [steady, laid_off, child]}
+    tax_units:
+      family: {members: [steady, laid_off, child]}
+    households:
+      family: {members: [steady, laid_off, child], state_code: AL}
+  output:
+    # $1,920 - 6 x $300 = $120, shared by six blank months. January to June pay
+    # $344 - $70 - $210 = $64. July to December pay $344 - $70 - $14 = $260.
+    # 6 x $64 + 6 x $260. With $120 in July it's 6 x $64 + $190 + 5 x $274, the same.
+    al_tanf: 1_944
+
+- name: A single blank month takes exactly the pay that is left
+  period: 2026
+  input:
+    people:
+      steady: {age: 35, employment_income_before_lsr: 1_200, tanf_gross_earned_income: {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100, 2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100, 2026-12: 100}}
+      second: {age: 34, employment_income_before_lsr: 3_360, tanf_gross_earned_income: {2026-01: 300, 2026-02: 300, 2026-03: 300, 2026-04: 300, 2026-05: 300, 2026-06: 300, 2026-07: 300, 2026-08: 300, 2026-09: 300, 2026-10: 300, 2026-11: 300}}
+      child: {age: 6}
+    spm_units:
+      family: {members: [steady, second, child]}
+    tax_units:
+      family: {members: [steady, second, child]}
+    households:
+      family: {members: [steady, second, child], state_code: AL}
+  output:
+    # $3,360 - 11 x $300 = $60 in December. 11 x $64 + ($344 - $70 - $42).
+    al_tanf: 936
+
+- name: Seven cents or one dollar of pay left for December
+  period: 2026
+  input:
+    people:
+      a1: {age: 35, employment_income_before_lsr: 3_600, tanf_gross_earned_income: {2026-01: 3_600}}
+      a2: {age: 34, employment_income_before_lsr: 6_000.07, tanf_gross_earned_income: {2026-01: 6000, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0}}
+      a3: {age: 6}
+      b1: {age: 35, employment_income_before_lsr: 3_600, tanf_gross_earned_income: {2026-01: 3_600}}
+      b2: {age: 34, employment_income_before_lsr: 6_001, tanf_gross_earned_income: {2026-01: 6000, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0}}
+      b3: {age: 6}
+    spm_units:
+      cents: {members: [a1, a2, a3]}
+      dollar: {members: [b1, b2, b3]}
+    tax_units:
+      cents: {members: [a1, a2, a3]}
+      dollar: {members: [b1, b2, b3]}
+    households:
+      cents: {members: [a1, a2, a3], state_code: AL}
+      dollar: {members: [b1, b2, b3], state_code: AL}
+  output:
+    # January pays nothing. $0.07 less $0.02 rounds to $0, so 11 x $344 = $3,784.
+    # $1 less $0.30 rounds to $1, so 10 x $344 + $343 = $3,783.
+    al_tanf: [3_784, 3_783]
+
+- name: Quarterly self-employment income beside quarterly wages
+  period: 2026
+  input:
+    people:
+      owner: {age: 35, self_employment_income_before_lsr: 7_200, tanf_gross_earned_income: {2026-01: 1800, 2026-04: 1800, 2026-07: 1800, 2026-10: 1800}}
+      own_child: {age: 6}
+      worker: {age: 35, employment_income_before_lsr: 7_200, tanf_gross_earned_income: {2026-01: 1800, 2026-04: 1800, 2026-07: 1800, 2026-10: 1800}}
+      work_child: {age: 6}
+    spm_units:
+      business: {members: [owner, own_child]}
+      job: {members: [worker, work_child]}
+    tax_units:
+      business: {members: [owner, own_child]}
+      job: {members: [worker, work_child]}
+    households:
+      business: {members: [owner, own_child], state_code: AL}
+      job: {members: [worker, work_child], state_code: AL}
+  output:
+    # Self-employment: each blank month counts $600 - $180 = $420, above $304.
+    # Wages are budgeted as received, so the eight unpaid months pay $304.
+    al_tanf: [0, 2_432]
+
+- name: Quarterly wages beside quarterly self-employment income
+  period: 2026
+  input:
+    people:
+      worker: {age: 35, employment_income_before_lsr: 7_200, tanf_gross_earned_income: {2026-01: 1800, 2026-04: 1800, 2026-07: 1800, 2026-10: 1800}}
+      work_child: {age: 6}
+      owner: {age: 35, self_employment_income_before_lsr: 7_200, tanf_gross_earned_income: {2026-01: 1800, 2026-04: 1800, 2026-07: 1800, 2026-10: 1800}}
+      own_child: {age: 6}
+    spm_units:
+      job: {members: [worker, work_child]}
+      business: {members: [owner, own_child]}
+    tax_units:
+      job: {members: [worker, work_child]}
+      business: {members: [owner, own_child]}
+    households:
+      job: {members: [worker, work_child], state_code: AL}
+      business: {members: [owner, own_child], state_code: AL}
+  output:
+    # Self-employment: each blank month counts $600 - $180 = $420, above $304.
+    # Wages are budgeted as received, so the eight unpaid months pay $304.
+    al_tanf: [2_432, 0]
+
+- name: A part-time pupil's wages at 10, 39 and 40 hours a week and a full-time pupil's at 40
+  period: 2026
+  input:
+    people:
+      steady1: {age: 35, employment_income_before_lsr: 1_200, tanf_gross_earned_income: {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100, 2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100, 2026-12: 100}}
+      child1: {age: 6, is_tax_unit_dependent: true}
+      pupil1: {age: 16, is_tax_unit_dependent: true, is_in_secondary_school: true, is_full_time_student: false, weekly_hours_worked_before_lsr: 10, employment_income_before_lsr: 5_400}
+      steady2: {age: 35, employment_income_before_lsr: 1_200, tanf_gross_earned_income: {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100, 2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100, 2026-12: 100}}
+      child2: {age: 6, is_tax_unit_dependent: true}
+      pupil2: {age: 16, is_tax_unit_dependent: true, is_in_secondary_school: true, is_full_time_student: false, weekly_hours_worked_before_lsr: 39, employment_income_before_lsr: 5_400}
+      steady3: {age: 35, employment_income_before_lsr: 1_200, tanf_gross_earned_income: {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100, 2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100, 2026-12: 100}}
+      child3: {age: 6, is_tax_unit_dependent: true}
+      pupil3: {age: 16, is_tax_unit_dependent: true, is_in_secondary_school: true, is_full_time_student: false, weekly_hours_worked_before_lsr: 40, employment_income_before_lsr: 5_400}
+      steady4: {age: 35, employment_income_before_lsr: 1_200, tanf_gross_earned_income: {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100, 2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100, 2026-12: 100}}
+      child4: {age: 6, is_tax_unit_dependent: true}
+      pupil4: {age: 16, is_tax_unit_dependent: true, is_in_secondary_school: true, is_full_time_student: true, weekly_hours_worked_before_lsr: 40, employment_income_before_lsr: 5_400}
+    spm_units:
+      ten: {members: [steady1, child1, pupil1]}
+      below: {members: [steady2, child2, pupil2]}
+      at: {members: [steady3, child3, pupil3]}
+      full_time: {members: [steady4, child4, pupil4]}
+    tax_units:
+      ten: {members: [steady1, child1, pupil1]}
+      below: {members: [steady2, child2, pupil2]}
+      at: {members: [steady3, child3, pupil3]}
+      full_time: {members: [steady4, child4, pupil4]}
+    households:
+      ten: {members: [steady1, child1, pupil1], state_code: AL}
+      below: {members: [steady2, child2, pupil2], state_code: AL}
+      at: {members: [steady3, child3, pupil3], state_code: AL}
+      full_time: {members: [steady4, child4, pupil4], state_code: AL}
+  output:
+    # §3210(J): 40 hours are full-time work. Without the pupil's wages the family
+    # gets 12 x ($344 - $70) = $3,288. With them $450 - $135 = $315 leaves nothing.
+    al_tanf: [3_288, 3_288, 0, 3_288]
+
+- name: A pupil in secondary school with ten hours of work and no answer on full-time study
+  period: 2026
+  input:
+    people:
+      steady: {age: 35, employment_income_before_lsr: 1_200, tanf_gross_earned_income: {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100, 2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100, 2026-12: 100}}
+      child: {age: 6, is_tax_unit_dependent: true}
+      pupil: {age: 16, is_tax_unit_dependent: true, is_in_secondary_school: true, weekly_hours_worked_before_lsr: 10, employment_income_before_lsr: 5_400}
+    spm_units:
+      family: {members: [steady, child, pupil]}
+    tax_units:
+      family: {members: [steady, child, pupil]}
+    households:
+      family: {members: [steady, child, pupil], state_code: AL}
+  output:
+    # Full-time or part-time, the wages don't count. 12 x ($344 - $70).
+    al_tanf: 3_288
+
+- name: A mother in secondary school heads her own case beside a pupil without a child
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, is_tax_unit_dependent: false, claimed_as_dependent_on_another_return: true, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 5_400}
+      baby: {age: 1, is_tax_unit_dependent: true}
+      parent: {age: 35}
+      younger: {age: 6, is_tax_unit_dependent: true}
+      pupil: {age: 17, is_tax_unit_dependent: false, claimed_as_dependent_on_another_return: true, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 5_400}
+    spm_units:
+      own_case: {members: [mother, baby]}
+      siblings: {members: [parent, younger, pupil]}
+    tax_units:
+      own_case: {members: [mother, baby]}
+      siblings: {members: [parent, younger]}
+      alone: {members: [pupil]}
+    households:
+      own_case: {members: [mother, baby], state_code: AL}
+      siblings: {members: [parent, younger, pupil], state_code: AL}
+  output:
+    # §3105(A)(3)(a): the mother of 17 is budgeted as an adult. $450 - $135 = $315,
+    # above $304. The other pupil has no child, so 12 x $344 = $4,128.
+    al_tanf: [0, 4_128]
+
+- name: A pupil without a child beside a mother in secondary school who heads her own case
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      younger: {age: 6, is_tax_unit_dependent: true}
+      pupil: {age: 17, is_tax_unit_dependent: false, claimed_as_dependent_on_another_return: true, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 5_400}
+      mother: {age: 17, is_tax_unit_dependent: false, claimed_as_dependent_on_another_return: true, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 5_400}
+      baby: {age: 1, is_tax_unit_dependent: true}
+    spm_units:
+      siblings: {members: [parent, younger, pupil]}
+      own_case: {members: [mother, baby]}
+    tax_units:
+      siblings: {members: [parent, younger]}
+      alone: {members: [pupil]}
+      own_case: {members: [mother, baby]}
+    households:
+      siblings: {members: [parent, younger, pupil], state_code: AL}
+      own_case: {members: [mother, baby], state_code: AL}
+  output:
+    # §3105(A)(3)(a): the mother of 17 is budgeted as an adult. $450 - $135 = $315,
+    # above $304. The other pupil has no child, so 12 x $344 = $4,128.
+    al_tanf: [4_128, 0]

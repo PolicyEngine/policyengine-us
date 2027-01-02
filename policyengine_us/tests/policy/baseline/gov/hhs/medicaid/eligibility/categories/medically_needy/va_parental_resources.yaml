@@ -1,0 +1,79 @@
+# Virginia Medical Assistance Eligibility M0530.301: what the parent has above
+# $2,000 is divided equally among the disabled children under 21, and a child
+# qualifies "if the resources do not exceed the limit" of $2,000.
+- name: Virginia parent's odd cents bring a child exactly to the limit
+  period: 2026
+  input: &one_child
+    people:
+      mother: &mother
+        person_id: 1
+        age: 42
+        is_tax_unit_head: true
+        va_medicaid_parent_eligible: false
+        ssi_countable_resources: 2_100.01
+      daughter: &daughter
+        person_id: 2
+        parent_1_id: 1
+        age: 19
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        is_adult_for_medicaid: false
+        is_ssi_recipient_for_medicaid: false
+        is_optional_senior_or_disabled_for_medicaid: false
+        ssi_countable_resources: 1_899.99
+    tax_units:
+      family: {members: [mother, daughter]}
+    marital_units:
+      mother: {members: [mother]}
+      daughter: {members: [daughter]}
+    households:
+      home: {members: [mother, daughter], state_code: VA}
+  output:
+    # 2,100.01 - 2,000 = 100.01, and 1,899.99 + 100.01 = 2,000.00.
+    is_medically_needy_for_medicaid: [false, true]
+
+- name: Virginia parent with a cent more takes the child over the limit
+  period: 2026
+  input:
+    <<: *one_child
+    people:
+      mother: {<<: *mother, ssi_countable_resources: 2_100.02}
+      daughter: *daughter
+  output:
+    # 1,899.99 + 100.02 = 2,000.01.
+    is_medically_needy_for_medicaid: [false, false]
+
+- name: Virginia divides the excess among three children up to the limit
+  period: 2026
+  input: &three_children
+    people:
+      mother: {<<: *mother, ssi_countable_resources: 2_048.30}
+      daughter: &first {<<: *daughter, ssi_countable_resources: 1_983.90}
+      son: &second {<<: *daughter, person_id: 3, ssi_countable_resources: 1_980}
+      sister: &third {<<: *daughter, person_id: 4, ssi_countable_resources: 0}
+    tax_units:
+      family: {members: &family [mother, daughter, son, sister]}
+    marital_units:
+      mother: {members: [mother]}
+      daughter: {members: [daughter]}
+      son: {members: [son]}
+      sister: {members: [sister]}
+    households:
+      home: {members: *family, state_code: VA}
+  output:
+    # 48.30 / 3 = 16.10, and 1,983.90 + 16.10 = 2,000.00.
+    is_medically_needy_for_medicaid: [false, true, true, true]
+
+- name: Virginia divides a cent more again without the children over the limit
+  period: 2026
+  input:
+    <<: *three_children
+    people:
+      mother: {<<: *mother, ssi_countable_resources: 2_048.31}
+      daughter: *first
+      son: *second
+      sister: *third
+  output:
+    # 48.31 / 3 = 16.1033 takes the daughter to 2,000.0033. Then 48.31 / 2 =
+    # 24.1550 takes the son to 2,004.1550. The sister has 48.31.
+    is_medically_needy_for_medicaid: [false, false, false, true]

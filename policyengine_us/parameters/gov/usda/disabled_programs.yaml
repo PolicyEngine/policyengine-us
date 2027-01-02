@@ -1,7 +1,7 @@
 description: Benefit receipt that qualifies individuals as elderly or disabled members under the Supplemental Nutrition Assistance Program.
 
 values:
-  2021-01-01:
+  2002-01-01:
     # 7 CFR 271.2 defines "elderly or disabled member" by benefit receipt
     # ("receives supplemental security income benefits ... or disability or
     # blindness payments"), not by meeting the disability criteria alone.
@@ -22,10 +22,19 @@ values:
     - is_permanently_disabled_veteran
     - is_surviving_spouse_of_disabled_veteran
     - is_surviving_child_of_disabled_veteran
+    # Clause (5): "disability retirement benefits from a governmental agency
+    # because of a disability considered permanent under section 221(i) of the
+    # Social Security Act".
+    - receives_permanent_federal_or_military_disability_retirement
+    - receives_permanent_state_or_local_disability_retirement
 
 metadata:
   reference:
     - title: "SNAP Special Rules for the Elderly or Disabled"
       href: https://www.fns.usda.gov/snap/eligibility/elderly-disabled-special-rules#Who%20is%20elderly?
     - title: 7 CFR 271.2 (definition of elderly or disabled member)
-      href: https://www.law.cornell.edu/cfr/text/7/271.2
+      href: https://www.ecfr.gov/current/title-7/section-271.2
+    - title: 7 CFR § 271.2, 2002 edition, printed pages 516–517
+      href: https://www.govinfo.gov/content/pkg/CFR-2002-title7-vol4/pdf/CFR-2002-title7-vol4-sec271-2.pdf
+    - title: 7 U.S.C. 2012(j)(3) (disability retirement benefits from a governmental agency)
+      href: https://uscode.house.gov/us/usc/t7/s2012/#j-3

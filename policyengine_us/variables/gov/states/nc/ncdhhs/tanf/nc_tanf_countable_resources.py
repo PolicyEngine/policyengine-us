@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.cash_assets import cash_assets_without
+from policyengine_us.variables.gov.states.nc.ncdhhs.tanf.nc_tanf_excluded_non_parent_adult import (
+    may_be_unnamed_parent,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     is_parent_of_child_in_spm_unit,
 )
@@ -29,7 +33,6 @@ class nc_tanf_countable_resources(Variable):
         # checking account that is the month's income deposited for the
         # family's needs, but bank_account_assets has no such split, so the
         # full balance counts.
-        total = spm_unit("spm_unit_cash_assets", period)
         # .0407(b)(1)-(2): a parent's resources count unless the parent
         # receives SSI, and a child's count only if the child is in the
         # payment. The excluded members' share is subtracted
@@ -49,11 +52,13 @@ class nc_tanf_countable_resources(Variable):
             is_child = person("age", period) < p.eligibility.age_limit
             qualified = person("nc_tanf_immigration_status_eligible", period)
             # WF-115 I.C.2 counts the savings of "any parent" left out for
-            # immigration status, a minor parent included. In a unit without
-            # an adult the parent is a minor, and no entry has to say which.
-            minor_parent = is_parent_of_child_in_spm_unit(
-                person, period, is_child
-            ) | ~person.spm_unit.any(~is_child)
+            # immigration status, a minor parent included. A named parent's
+            # own blank ids cannot make their children possible parents.
+            named_parent = is_parent_of_child_in_spm_unit(person, period, is_child)
+            minor_parent = named_parent | (
+                ~person.spm_unit.any(~is_child)
+                & may_be_unnamed_parent(person, period, is_child & ~named_parent)
+            )
             excluded = (
                 excluded
                 | (is_child & ~qualified & ~minor_parent)
@@ -64,6 +69,4 @@ class nc_tanf_countable_resources(Variable):
         components = spm_unit.simulation.tax_benefit_system.get_variable(
             "spm_unit_cash_assets"
         ).adds
-        person_assets = add(person, period, components)
-        excluded_assets = spm_unit.sum(person_assets * excluded)
-        return max_(total - excluded_assets, 0)
+        return cash_assets_without(spm_unit, period, excluded, components)

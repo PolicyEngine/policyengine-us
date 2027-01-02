@@ -1,0 +1,19 @@
+# KEESM 4113: SSI recipients are left out of the assistance plan. KEESM 7110:
+# income is budgeted by calendar month.
+
+- name: Computed SSI excludes a person only in its months
+  period: 2026-01
+  input:
+    state_code: {2026: KS}
+    ssi: {2026-01: 0, 2026-12: 100}
+  output:
+    ks_tanf_is_monthly_assistance_unit_member: {2026-01: true, 2026-12: false}
+
+- name: Reported SSI excludes a person the model computes at $0
+  period: 2026-01
+  input:
+    state_code: {2026: KS}
+    ssi: {2026-01: 0, 2026-02: 0}
+    receives_ssi: {2026-01: true, 2026-02: false}
+  output:
+    ks_tanf_is_monthly_assistance_unit_member: {2026-01: false, 2026-02: true}

@@ -7,6 +7,8 @@ metadata:
   breakdown:
     - mt_ssp_payment_category
   reference:
+    - title: POMS SI 01415.049 H.2.b, Montana couple payment levels (January 2017)
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415049#h2b
     - title: POMS SI 01415.058 H.2.b, Montana couple payment levels (January 2026)
       href: https://secure.ssa.gov/poms.nsf/lnx/0501415058#h2b
     - title: POMS SI DEN01415.010 B.6, Montana supplementary payment categories
@@ -16,21 +18,21 @@ metadata:
 
 # POMS codes G, H and I.
 ASSISTED_LIVING_OR_GROUP_OR_COMMUNITY_HOME:
-  2026-01-01: 193
+  2017-01-01: 193
 
 # POMS code J.
 FOSTER_CARE:
-  2026-01-01: 110.5
+  2017-01-01: 110.5
 
 # POMS code K.
 TRANSITIONAL_LIVING:
-  2026-01-01: 57
+  2017-01-01: 57
 
 # MCA 52-1-104(3) bars payments to category B assisted living residents.
 CATEGORY_B_ASSISTED_LIVING:
-  2026-01-01: 0
+  2017-01-01: 0
 
 # No certified placement, POMS SI 01415.058 H.1 code Z (not certified in codes
 # G-K); also the default for people outside Montana.
 NONE:
-  2026-01-01: 0
+  2017-01-01: 0

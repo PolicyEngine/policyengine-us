@@ -68,6 +68,24 @@
   output:
     snap_unearned_income: 1_000
 
+- name: SNAP counts modeled Pennsylvania cash in the month it is payable.
+  period: 2019
+  input:
+    people:
+      parent: {age: 30, tanf_gross_earned_income: {2019-01: 788}}
+      child1: {age: 4}
+      child2: {age: 2}
+    spm_units:
+      family: {members: [parent, child1, child2], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child1, child2], state_code: PA, county: PHILADELPHIA_COUNTY_PA}
+  output:
+    # January: $403 - $788 / 2 = $9, withheld. SNAP excludes the $50 reimbursement.
+    # February: $403 - $0 = $403 in regular TANF, all countable for SNAP.
+    pa_tanf: {2019-01: 50, 2019-02: 403}
+    snap_unearned_income: {2019-01: 0, 2019-02: 403}
+    snap_gross_test_income: {2019-01: 0, 2019-02: 403}
+
 - name: SNAP counts Refugee Cash Assistance for a Washington Cuban-Haitian entrant.
   period: 2026-11
   input:
@@ -494,11 +512,12 @@
       without_take_up: {members: [parent_without_take_up, child4, child5], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
   output:
     # First: $1,175 - $1,168 = $7 is withheld. From October $1,196 - $1,168 = $28 is paid.
-    # Second: one of two members has an eligible status. $930 / 2 = $465, then $947 / 2.
+    # Second: MPP 44-315.38 pays min(930, 734), then min(947, 747).
+    # SNAP counts each month's grant under 7 CFR 273.10(c)(2)(i).
     # The last family does not take up CalWORKs.
     snap_unearned_income:
-      2026-09: [0, 465, 0]
-      2026-10: [28, 473.50, 0]
+      2026-09: [0, 734, 0]
+      2026-10: [28, 747, 0]
 
 - name: An entered yearly CalWORKs total counts a twelfth each month, also if it equals the calculated total
   period: 2024
@@ -544,7 +563,7 @@
       2024-09: [0, 0, 0]
       2024-10: [0, 0, 0]
 
-- name: A higher CalWORKs grant from October can end a family's SNAP
+- name: SNAP stays zero on both sides of the October CalWORKs increase
   period: 2022
   absolute_error_margin: 0.01
   input:
@@ -564,14 +583,14 @@
     households:
       home: {members: [parent, child, grandparent], state_code: CA, county_str: FRESNO_COUNTY_CA}
   output:
-    # The grandparent gets SSI and its state supplement, $1,040.21 a month, and is not in
-    # the CalWORKs unit. The exempt MAP for two is $778, and $950 from October (ACL 22-60).
-    # ($1,743.33 - $550) x 50% = $596. $778 - $596 = $182, then $950 - $596 = $354.
+    # MPP 89-110.21: the grandparent's $1,040.21 SSI/SSP does not qualify the
+    # parent. Under MPP 44-315.316 and .34, ($20,920 / 12 - $600) / 2
+    # drops to $571 from June. Add $696 - $571 and then $850 - $571.
     snap_unearned_income:
-      2022-09: 1_222.21
-      2022-10: 1_394.21
-    # October: $1,743.33 x 80% + $1,394.21 - $193 = $2,596. 30% is $779, over the $740
-    # maximum for three. September: $2,440, and 30% is $732, over the $658 maximum.
+      2022-09: 1_165.21
+      2022-10: 1_319.21
+    # 30% of $2,383 and $2,521 rounds up to $715 and $757, exceeding
+    # the respective SNAP maxima of $658 and $740.
     snap:
       2022-09: 0
       2022-10: 0
@@ -607,7 +626,7 @@
     # The couple from October: $1,196 - $217 = $979. $808 - $294 = $514. $5,997.
     snap: [6_015, 5_997]
 
-- name: SNAP counts a twelfth of the year's CalWORKs grants when the unit counts another adult
+- name: SNAP counts the May CalWORKs pregnancy increase when the unit counts another adult
   period: 2022
   absolute_error_margin: 0.01
   input:
@@ -624,11 +643,12 @@
       home: {members: [parent, child, grandparent], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
   output:
     # The special need rises from $47 to $100 a month in May 2022.
-    # $925 x 12 + $47 x 4 + $100 x 8 = $12,088, and a twelfth is $1,007.33.
+    # $925 + $47 = $972 through April and $925 + $100 = $1,025 from May.
+    # 4 x $972 + 8 x $1,025 = $12,088.
     ca_tanf: 12_088
     snap_unearned_income:
-      2022-04: 1_007.33
-      2022-05: 1_007.33
+      2022-04: 972
+      2022-05: 1_025
 
 - name: SNAP counts half of the one-person RCA grant of a refugee with a citizen spouse.
   period: 2026-11
@@ -658,3 +678,96 @@
     snap_unearned_income: 225
     # $306 - 30% of ($225 - $217), rounded up to $3.
     snap: 303
+
+- name: A lower nonexempt grant leaves a positive October SNAP allotment
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 18_000}
+      child: {age: 8}
+      grandparent: {age: 69}
+    spm_units:
+      family: {members: [parent, child, grandparent], is_tanf_enrolled: true}
+    tax_units:
+      parent_and_child: {members: [parent, child]}
+      grandparent: {members: [grandparent]}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      grandparent: {members: [grandparent]}
+    households:
+      home: {members: [parent, child, grandparent], state_code: CA, county_str: FRESNO_COUNTY_CA}
+  output:
+    # MPP 89-110.21 gives the ordinary MAP. Under MPP 44-315.316 and .34,
+    # ($1,500 - $550) / 2 = $475 falls to $450 in June with the $600 disregard.
+    # 5 x $221 + 4 x $246 + 3 x $400 = $3,289.
+    ca_tanf: 3_289
+    # 30% of $2,309 exceeds $658. From October, 30% of $2,447 rounds
+    # up to $735, leaving $5 and emergency aid up to $740 x 3 = $2,220.
+    snap: 2_220
+
+- name: The June CalWORKs earnings disregard leaves January and February SNAP unchanged
+  period: 2020
+  input:
+    people:
+      parent: {age: 35, employment_income: 8_100.12}
+      other_parent: {age: 34}
+      child: {age: 8}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent]}
+    marital_units:
+      parent: {members: [parent]}
+      other_parent: {members: [other_parent]}
+      child: {members: [child]}
+    spm_units:
+      enrolled: {members: [parent, other_parent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, other_parent, child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 44-315.316 and .34: half of $675.01 less the $225 disregard,
+    # dropping cents, is $225. From June, ($675.01 - $500) / 2 gives $87.
+    # $878 - $225 = $653 and $878 - $87 = $791. 5 x $653 + 7 x $791 = $8,802.
+    ca_tanf: 8_802
+    snap_unearned_income:
+      2020-05: 653
+      2020-06: 791
+    # $540 + $653 - $167 = $1,026. Round 30% up to $308, leaving $509 - $308 = $201.
+    # With emergency allotments from March: 2 x $201 + 7 x $509 + 3 x $535 = $5,570.
+    snap: 5_570
+
+- name: SNAP counts the same monthly CalWORKs grants beside a family without take-up
+  period: 2020
+  input:
+    people:
+      parent: {age: 35, employment_income: 8_100.12}
+      other_parent: {age: 34}
+      child: {age: 8}
+      neighbor: {age: 35}
+      neighbor_child: {age: 8}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent]}
+      neighbor: {members: [neighbor, neighbor_child]}
+    marital_units:
+      parent: {members: [parent]}
+      other_parent: {members: [other_parent]}
+      child: {members: [child]}
+      neighbor: {members: [neighbor]}
+      neighbor_child: {members: [neighbor_child]}
+    spm_units:
+      enrolled: {members: [parent, other_parent, child], is_tanf_enrolled: true}
+      without_take_up: {members: [neighbor, neighbor_child], is_tanf_enrolled: true, takes_up_tanf_if_eligible: false}
+    households:
+      home: {members: [parent, other_parent, child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      # The unrelated family receives no Los Angeles County General Relief.
+      neighbor: {members: [neighbor, neighbor_child], state_code: CA, county_str: FRESNO_COUNTY_CA}
+  output:
+    tanf: [8_802, 0]
+    snap_unearned_income:
+      2020-05: [653, 0]
+      2020-06: [791, 0]
+    # Without cash aid or earnings the two-person family gets the maximum all year.
+    # 9 x $355 + 3 x $374 = $4,317.
+    snap: [5_570, 4_317]

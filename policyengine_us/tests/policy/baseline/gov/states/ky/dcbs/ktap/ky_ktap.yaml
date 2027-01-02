@@ -28,3 +28,199 @@
     # Annual: $450 * 12 = $5,400
     ky_ktap: 450 * 12
 
+
+- name: January 2026 countable income at the standard of need makes the family ineligible.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        unemployment_compensation:
+          2026: 6_624
+      child:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: KY
+  output:
+    # $6,624 / 12 = $552 countable income and $552 <= $1,021 gross limit.
+    # Grant: ($552 - $552) * 0.55 = $0, so the family is ineligible.
+    ky_ktap_income_eligible: true
+    ky_ktap_countable_income: 552
+    ky_ktap_eligible: false
+    ky_ktap: 0
+
+- name: January 2026 pregnancy alone does not qualify an adult for K-TAP.
+  period: 2026-01
+  input:
+    age: 30
+    is_pregnant: true
+    state_code: KY
+  output:
+    # With zero qualifying children in the home, the grant is $0.
+    ky_ktap_eligible: false
+    ky_ktap: 0
+
+- name: A seventeen-year-old student's wages are excluded
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 17
+        is_in_secondary_school: true
+        employment_income_before_lsr: 13_200
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: KY
+  output:
+    # $13,200 / 12 = $1,100. Exclude it all in both income tests.
+    # With $0 countable income, the two-person payment maximum applies.
+    ky_ktap_income_eligible: true
+    ky_ktap_countable_income: 0
+    ky_ktap: 293
+
+- name: A child receiving SSI qualifies the parent but stays out of the benefit group
+  period: 2024-01
+  input:
+    people:
+      parent:
+        age: 35
+        tanf_gross_earned_income:
+          2024-01: 0
+          2024-02: 950
+      child:
+        age: 5
+        receives_ssi:
+          2024-01: true
+          2024-02: true
+        ssi:
+          2024-01: 600
+          2024-02: 600
+        tanf_gross_unearned_income:
+          2024-01: 600
+          2024-02: 600
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: KY
+  output:
+    # One eligible person gives $481 need, $372 maximum and an $890 gross limit.
+    # Exclude the child's $600. January counts $0; February gross is $950 > $890.
+    ky_ktap_standard_of_need: 481
+    ky_ktap_payment_maximum: 372
+    ky_ktap_countable_income:
+      2024-01: 0
+      2024-02: 387.50
+    ky_ktap_income_eligible:
+      2024-01: true
+      2024-02: false
+    ky_ktap_eligible:
+      2024-01: true
+      2024-02: false
+    ky_ktap:
+      2024-01: 372
+      2024-02: 0
+
+- name: Child eligibility can change during the school year
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 40
+        monthly_age:
+          2026-08: 40
+      child:
+        age: 18
+        is_in_secondary_school: true
+        ky_ktap_has_left_school:
+          2026-07: true
+        monthly_age:
+          2026-08: 19
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: KY
+  output:
+    # The 18-year-old qualifies in June and leaves school in July.
+    # At age 19 the child cannot qualify, even with school attendance.
+    # The $0-income family receives the $293 maximum only in June.
+    ky_ktap_eligible:
+      2026-06: true
+      2026-07: false
+      2026-08: false
+    ky_ktap:
+      2026-06: 293
+      2026-07: 0
+      2026-08: 0
+
+- name: Annual grant at the three-person gross and asset limits
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 30, employment_income_before_lsr: 14_028, bank_account_assets: 10_000}
+      first: {age: 10}
+      second: {age: 7}
+    spm_units: {family: {members: [parent, first, second]}}
+    households: {home: {members: [parent, first, second], state_code: KY}}
+  output:
+    # $14,028 / 12 = $1,169. January to June pay ($631 - $994 / 2) x 55%.
+    # July to December count $994 > $631, giving 6 x $73.70 + 6 x $0.
+    ky_ktap: 442.20
+
+- name: July election, reemployment, continuous employment and no wages
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      elected:
+        age: 35
+        tanf_gross_earned_income: {2026-07: 720, 2026-08: 720, 2026-09: 720, 2026-10: 720, 2026-11: 720, 2026-12: 720}
+        ky_ktap_earnings_month: &months {2026-07: 1, 2026-08: 2, 2026-09: 3, 2026-10: 4, 2026-11: 5, 2026-12: 6}
+        ky_ktap_timely_new_job: &job {2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        ky_ktap_elected_earnings_exclusion: *job
+      restart:
+        age: 35
+        tanf_gross_earned_income: {2026-01: 720, 2026-02: 720, 2026-03: 720, 2026-07: 720, 2026-08: 720, 2026-09: 720, 2026-10: 720, 2026-11: 720, 2026-12: 720}
+        ky_ktap_earnings_month: *months
+        ky_ktap_timely_new_job: *job
+      continuous:
+        age: 35
+        tanf_gross_earned_income: {2026-01: 720, 2026-02: 720, 2026-03: 720, 2026-04: 720, 2026-05: 720, 2026-06: 720, 2026-07: 720, 2026-08: 720, 2026-09: 720, 2026-10: 720, 2026-11: 720, 2026-12: 720}
+      none: {age: 35}
+      a: {age: 5}
+      b: {age: 5}
+      c: {age: 5}
+      d: {age: 5}
+    spm_units: &units
+      first: {members: [elected, a]}
+      second: {members: [restart, b]}
+      third: {members: [continuous, c]}
+      fourth: {members: [none, d]}
+    families: *units
+    tax_units: *units
+    households:
+      first: {members: [elected, a], state_code: KY}
+      second: {members: [restart, b], state_code: KY}
+      third: {members: [continuous, c], state_code: KY}
+      fourth: {members: [none, d], state_code: KY}
+  output:
+    # 12 x 293, 3 x 293 + 9 x (552 - 545/2) x 55%,
+    # 6 x (153.725 + 3.85), 12 x 293.
+    ky_ktap: [3516, 2262.525, 945.45, 3516]

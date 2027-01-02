@@ -1,0 +1,1254 @@
+- name: Excluded child's $4500 stays out with a citizen minor parent
+  period: 2026
+  input:
+    people:
+      parent: {age: 17, person_id: 1, own_children_in_household: 2}
+      baby: {age: 1, parent_1_id: 1}
+      sibling: {age: 2, immigration_status: UNDOCUMENTED, parent_1_id: 1, bank_account_assets: 4500}
+    spm_units:
+      family1:
+        members: [parent, baby, sibling]
+    households:
+      home1:
+        members: [parent, baby, sibling]
+        state_code: NC
+  output:
+    # No countable savings, $5,664 / 2 = $2,832.
+    nc_tanf: 2832
+
+- name: Excluded child's $4500 stays out with an undocumented minor parent
+  period: 2026
+  input:
+    people:
+      parent: {age: 17, person_id: 1, immigration_status: UNDOCUMENTED, own_children_in_household: 2}
+      baby: {age: 1, parent_1_id: 1}
+      sibling: {age: 2, immigration_status: UNDOCUMENTED, parent_1_id: 1, bank_account_assets: 4500}
+    spm_units:
+      family1:
+        members: [parent, baby, sibling]
+    households:
+      home1:
+        members: [parent, baby, sibling]
+        state_code: NC
+  output:
+    # No countable savings, $4,344 / 2 = $2,172.
+    nc_tanf: 2172
+
+- name: Excluded child's $4000 stays out with an undocumented minor parent
+  period: 2026
+  input:
+    people:
+      parent: {age: 17, person_id: 1, immigration_status: UNDOCUMENTED, own_children_in_household: 2}
+      baby: {age: 1, parent_1_id: 1}
+      sibling: {age: 2, immigration_status: UNDOCUMENTED, parent_1_id: 1, bank_account_assets: 4000}
+    spm_units:
+      family1:
+        members: [parent, baby, sibling]
+    households:
+      home1:
+        members: [parent, baby, sibling]
+        state_code: NC
+  output:
+    # No countable savings, $4,344 / 2 = $2,172.
+    nc_tanf: 2172
+
+- name: An excluded minor parent retains countable savings
+  period: 2026
+  input:
+    people:
+      parent: {age: 17, person_id: 1, immigration_status: UNDOCUMENTED, bank_account_assets: 3200}
+      baby: {age: 1, parent_1_id: 1}
+    spm_units:
+      family1:
+        members: [parent, baby]
+    households:
+      home1:
+        members: [parent, baby]
+        state_code: NC
+  output:
+    # $3,200 exceeds $3,000.
+    nc_tanf: 0
+
+- name: The second teen may be the unnamed parent
+  period: 2026
+  input:
+    people:
+      parent: {age: 17, person_id: 1}
+      baby: {age: 1, parent_1_id: 1}
+      teen: {age: 17, immigration_status: UNDOCUMENTED, bank_account_assets: 3500}
+    spm_units:
+      family1:
+        members: [parent, baby, teen]
+    households:
+      home1:
+        members: [parent, baby, teen]
+        state_code: NC
+  output:
+    # $3,500 exceeds $3,000.
+    nc_tanf: 0
+
+- name: Without ids all minors remain possible parents
+  period: 2026
+  input:
+    people:
+      parent: {age: 17}
+      baby: {age: 1}
+      sibling: {age: 2, immigration_status: UNDOCUMENTED, bank_account_assets: 4500}
+    spm_units:
+      family1:
+        members: [parent, baby, sibling]
+    households:
+      home1:
+        members: [parent, baby, sibling]
+        state_code: NC
+  output:
+    # $4,500 exceeds $3,000.
+    nc_tanf: 0
+
+- name: Support for a baby reported by the named minor parent in 2017
+  period: 2017
+  input:
+    people:
+      parent: {age: 17, person_id: 1, immigration_status: UNDOCUMENTED, child_support_received: 1440}
+      baby: {age: 1, parent_1_id: 1}
+    spm_units:
+      family1:
+        members: [parent, baby]
+    households:
+      home1:
+        members: [parent, baby]
+        state_code: NC
+  output:
+    # ($5664 - $1440) / 2 = $2112.
+    nc_tanf: 2112
+
+- name: Support for a baby reported by the named minor parent in 2018
+  period: 2018
+  input:
+    people:
+      parent: {age: 17, person_id: 1, immigration_status: UNDOCUMENTED, child_support_received: 1440}
+      baby: {age: 1, parent_1_id: 1}
+    spm_units:
+      family1:
+        members: [parent, baby]
+    households:
+      home1:
+        members: [parent, baby]
+        state_code: NC
+  output:
+    # ($4344 - $1440) / 2 = $1452.
+    nc_tanf: 1452
+
+- name: Support for a baby reported by the named minor parent in 2020
+  period: 2020
+  input:
+    people:
+      parent: {age: 17, person_id: 1, immigration_status: UNDOCUMENTED, child_support_received: 3600}
+      baby: {age: 1, parent_1_id: 1}
+    spm_units:
+      family1:
+        members: [parent, baby]
+    households:
+      home1:
+        members: [parent, baby]
+        state_code: NC
+  output:
+    # ($4344 - $3600) / 2 = $372.
+    nc_tanf: 372
+
+- name: Support for a baby reported by the named minor parent in 2026
+  period: 2026
+  input:
+    people:
+      parent: {age: 17, person_id: 1, immigration_status: UNDOCUMENTED, child_support_received: 1440}
+      baby: {age: 1, parent_1_id: 1}
+    spm_units:
+      family1:
+        members: [parent, baby]
+    households:
+      home1:
+        members: [parent, baby]
+        state_code: NC
+  output:
+    # ($4344 - $1440) / 2 = $1452.
+    nc_tanf: 1452
+
+- name: A child count identifies the minor parent
+  period: 2026
+  input:
+    people:
+      parent: {age: 17, immigration_status: UNDOCUMENTED, own_children_in_household: 1, child_support_received: 1440}
+      baby: {age: 1}
+    spm_units:
+      family1:
+        members: [parent, baby]
+    households:
+      home1:
+        members: [parent, baby]
+        state_code: NC
+  output:
+    # ($4,344 - $1,440) / 2 = $1,452.
+    nc_tanf: 1452
+
+- name: Support reported by a minor parent on SSI belongs to the baby
+  period: 2026
+  input:
+    people:
+      parent: {age: 17, person_id: 1, receives_ssi: true, child_support_received: 1440}
+      baby: {age: 1, parent_1_id: 1}
+    spm_units:
+      family1:
+        members: [parent, baby]
+    households:
+      home1:
+        members: [parent, baby]
+        state_code: NC
+  output:
+    # ($4,344 - $1,440) / 2 = $1,452.
+    nc_tanf: 1452
+
+- name: A resident grandparent leaves the recipient ambiguous
+  period: 2026
+  input:
+    people:
+      parent: {age: 17, person_id: 1, immigration_status: UNDOCUMENTED, child_support_received: 1440}
+      baby: {age: 1, parent_1_id: 1}
+      grandparent: {age: 45}
+    spm_units:
+      family1:
+        members: [parent, baby, grandparent]
+    households:
+      home1:
+        members: [parent, baby, grandparent]
+        state_code: NC
+  output:
+    # $5,664 / 2 = $2,832.
+    nc_tanf: 2832
+
+- name: No entry identifies the recipient as a parent
+  period: 2026
+  input:
+    people:
+      parent: {age: 17, immigration_status: UNDOCUMENTED, child_support_received: 1440}
+      baby: {age: 1}
+    spm_units:
+      family1:
+        members: [parent, baby]
+    households:
+      home1:
+        members: [parent, baby]
+        state_code: NC
+  output:
+    # $4,344 / 2 = $2,172.
+    nc_tanf: 2172
+
+- name: Explicit defaults match omitted entries
+  period: 2026
+  input:
+    people:
+      parent: {age: 17, immigration_status: UNDOCUMENTED, child_support_received: 1440, parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0}
+      baby: {age: 1, parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0}
+    spm_units:
+      family1:
+        members: [parent, baby]
+        is_tanf_enrolled: false
+    households:
+      home1:
+        members: [parent, baby]
+        state_code: NC
+  output:
+    # $4,344 / 2 = $2,172.
+    nc_tanf: 2172
+
+- name: Interest of an excluded minor parent stays out
+  period: 2026
+  input:
+    people:
+      parent: {age: 17, person_id: 1, immigration_status: UNDOCUMENTED, interest_income: 1200}
+      baby: {age: 1, parent_1_id: 1}
+    spm_units:
+      family1:
+        members: [parent, baby]
+    households:
+      home1:
+        members: [parent, baby]
+        state_code: NC
+  output:
+    # $4,344 / 2 = $2,172.
+    nc_tanf: 2172
+
+- name: Support recorded for an excluded toddler stays out
+  period: 2026
+  input:
+    people:
+      parent: {age: 17, person_id: 1}
+      baby: {age: 1, parent_1_id: 1}
+      sibling: {age: 2, immigration_status: UNDOCUMENTED, parent_1_id: 1, child_support_received: 1440}
+    spm_units:
+      family1:
+        members: [parent, baby, sibling]
+    households:
+      home1:
+        members: [parent, baby, sibling]
+        state_code: NC
+  output:
+    # $5,664 / 2 = $2,832.
+    nc_tanf: 2832
+
+- name: Ordinary earnings retain the disregard
+  period: 2026
+  input:
+    people:
+      parent: {age: 34, employment_income: 4800}
+      baby: {age: 8}
+    spm_units:
+      family1:
+        members: [parent, baby]
+    households:
+      home1:
+        members: [parent, baby]
+        state_code: NC
+  output:
+    # ($5,664 - 72.5% x $4,800) / 2 = $1,092.
+    nc_tanf: 1092
+
+- name: A parent id in one unit leaves the other unit alone
+  period: 2026
+  input:
+    people:
+      parent: {age: 17, person_id: 1, immigration_status: UNDOCUMENTED, child_support_received: 1440}
+      baby: {age: 1, parent_1_id: 1}
+      teen: {age: 17, immigration_status: UNDOCUMENTED, child_support_received: 1440}
+      infant: {age: 1}
+    spm_units:
+      family1:
+        members: [parent, baby]
+      family2:
+        members: [teen, infant]
+    households:
+      home1:
+        members: [parent, baby]
+        state_code: NC
+      home2:
+        members: [teen, infant]
+        state_code: NC
+  output:
+    # ($4,344 - $1,440) / 2 = $1,452. Other unit, $4,344 / 2 = $2,172.
+    nc_tanf: [1_452, 2_172]
+
+- name: Two members with $18000 support and 11 months enrolled
+  period: 2026
+  input:
+    people:
+      parent: {age: 34, child_support_received: 18000}
+      baby: {age: 8}
+    spm_units:
+      family1:
+        members: [parent, baby]
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: false
+    households:
+      home1:
+        members: [parent, baby]
+        state_code: NC
+  output:
+    # 11 x $236 = $2,596.
+    nc_tanf: 2596
+
+- name: One member with $18000 support and 11 months enrolled
+  period: 2026
+  input:
+    people:
+      parent: {age: 34, immigration_status: UNDOCUMENTED, child_support_received: 18000}
+      baby: {age: 8}
+    spm_units:
+      family1:
+        members: [parent, baby]
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: false
+    households:
+      home1:
+        members: [parent, baby]
+        state_code: NC
+  output:
+    # 11 x $181 = $1,991.
+    nc_tanf: 1991
+
+- name: One member with $5400 support and 6 months enrolled
+  period: 2026
+  input:
+    people:
+      parent: {age: 34, immigration_status: UNDOCUMENTED, child_support_received: 5400}
+      baby: {age: 8}
+    spm_units:
+      family1:
+        members: [parent, baby]
+        is_tanf_enrolled:
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home1:
+        members: [parent, baby]
+        state_code: NC
+  output:
+    # 6 x $181 = $1,086.
+    nc_tanf: 1086
+
+- name: One member with $3900 support and 6 months enrolled
+  period: 2026
+  input:
+    people:
+      parent: {age: 34, immigration_status: UNDOCUMENTED, child_support_received: 3900}
+      baby: {age: 8}
+    spm_units:
+      family1:
+        members: [parent, baby]
+        is_tanf_enrolled:
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home1:
+        members: [parent, baby]
+        state_code: NC
+  output:
+    # $18.50 < $25, leaving 6 x $181 = $1,086.
+    nc_tanf: 1086
+
+- name: One member with $3744 support and 6 months enrolled
+  period: 2026
+  input:
+    people:
+      parent: {age: 34, immigration_status: UNDOCUMENTED, child_support_received: 3744}
+      baby: {age: 8}
+    spm_units:
+      family1:
+        members: [parent, baby]
+        is_tanf_enrolled:
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home1:
+        members: [parent, baby]
+        state_code: NC
+  output:
+    # 6 x $25 + 6 x $181 = $1,236.
+    nc_tanf: 1236
+
+- name: Two members with $9000 support and 6 months enrolled
+  period: 2026
+  input:
+    people:
+      parent: {age: 34, child_support_received: 9000, pension_income: 1200}
+      baby: {age: 8}
+    spm_units:
+      family1:
+        members: [parent, baby]
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+    households:
+      home1:
+        members: [parent, baby]
+        state_code: NC
+  output:
+    # 6 x ($472 - $100) / 2 = $1,116.
+    nc_tanf: 1116
+
+- name: One member with $1440 support and 6 months enrolled
+  period: 2026
+  input:
+    people:
+      parent: {age: 34, immigration_status: UNDOCUMENTED, child_support_received: 1440}
+      baby: {age: 8}
+    spm_units:
+      family1:
+        members: [parent, baby]
+        is_tanf_enrolled:
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home1:
+        members: [parent, baby]
+        state_code: NC
+  output:
+    # ($4,344 - $720) / 2 = $1,812.
+    nc_tanf: 1812
+
+- name: Two members with $18000 support and 0 months enrolled
+  period: 2026
+  input:
+    people:
+      parent: {age: 34, child_support_received: 18000}
+      baby: {age: 8}
+    spm_units:
+      family1:
+        members: [parent, baby]
+        is_tanf_enrolled: false
+    households:
+      home1:
+        members: [parent, baby]
+        state_code: NC
+  output:
+    # $18,000 exceeds $5,664.
+    nc_tanf: 0
+    nc_tanf_countable_gross_unearned_income: 18000
+
+- name: Two members with $18000 support and 12 months enrolled
+  period: 2026
+  input:
+    people:
+      parent: {age: 34, child_support_received: 18000}
+      baby: {age: 8}
+    spm_units:
+      family1:
+        members: [parent, baby]
+        is_tanf_enrolled: true
+    households:
+      home1:
+        members: [parent, baby]
+        state_code: NC
+  output:
+    # $5,664 / 2 = $2,832.
+    nc_tanf: 2832
+    nc_tanf_countable_gross_unearned_income: 0
+
+- name: Two members with $18000 support and one month enrolled
+  period: 2026
+  input:
+    people:
+      parent: {age: 34, child_support_received: 18000}
+      baby: {age: 8}
+    spm_units:
+      family1:
+        members: [parent, baby]
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+    households:
+      home1:
+        members: [parent, baby]
+        state_code: NC
+  output:
+    # January pays 50% × $472 = $236. Monthly support of $1,500
+    # exceeds $472 in each of the other eleven months.
+    nc_tanf: 236
+
+- name: January alone qualifies with $450 monthly support
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, child_support_received: 5400}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026-01: true
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # ($472 - $450) / 2 = $11 < $25. January pays $236, then 11 × $0.
+    nc_tanf: 236
+
+- name: Two enrolled months qualify with wages and support
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 4800, child_support_received: 1800}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # $400 × 72.5% = $290. ($472 - $290) / 2 = $91.
+    # ($472 - $290 - $150) / 2 = $16 < $25. Total 2 × $91 + 10 × $0.
+    nc_tanf: 182
+
+- name: One cent of annual interest puts six months below the minimum
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, interest_income: 4464.01, child_support_received: 1080}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # ($472 - $4,464.01 / 12 - $90) / 2 < $25.
+    # ($5,664 - $4,464.01) × 6 / 12 × 50% = $299.9975.
+    nc_tanf: 299.9975
+
+- name: January enrollment with $422.02 monthly interest
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, interest_income: 5064.24}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026-01: true
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # ($472 - $422.02) / 2 = $24.99. Total 12 × $0 = $0.
+    nc_tanf: 0
+
+- name: January enrollment with $422 monthly interest
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, interest_income: 5064}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026-01: true
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # ($472 - $422) / 2 = $25. Total 12 × $25 = $300.
+    nc_tanf: 300
+
+- name: January enrollment with $421.98 monthly interest
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, interest_income: 5063.76}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026-01: true
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # ($472 - $421.98) / 2 = $25.01. Total 12 × $25.01 = $300.12.
+    nc_tanf: 300.12
+
+- name: January enrollment with $422.02 monthly support
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, child_support_received: 5064.24}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026-01: true
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # ($472 - $422.02) / 2 = $24.99. Total $236 + 11 × $0 = $236.
+    nc_tanf: 236
+
+- name: January enrollment with $422 monthly support
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, child_support_received: 5064}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026-01: true
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # ($472 - $422) / 2 = $25. Total $236 + 11 × $25 = $511.
+    nc_tanf: 511
+
+- name: January enrollment with $421.98 monthly support
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, child_support_received: 5063.76}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026-01: true
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # ($472 - $421.98) / 2 = $25.01. Total $236 + 11 × $25.01 = $511.11.
+    nc_tanf: 511.11
+
+- name: January enrollment affects only the enrolled family
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, child_support_received: 5400}
+      child1: {age: 8}
+      parent2: {age: 35, child_support_received: 5400}
+      child2: {age: 8}
+    spm_units:
+      family1:
+        members: [parent1, child1]
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+      family2:
+        members: [parent2, child2]
+        is_tanf_enrolled:
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+    households:
+      home1: {members: [parent1, child1], state_code: NC}
+      home2: {members: [parent2, child2], state_code: NC}
+  output:
+    # Both have $11 < $25 outside enrollment. Only family1 gets January.
+    nc_tanf: [236, 0]
+
+- name: Exactly $25 qualifies in January with wages and interest
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 400.40, interest_income: 4773.71, child_support_received: 5400}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026-01: true
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # $400.40 × 72.5% + $4,773.71 = $5,064. January pays
+    # ($472 - $422) / 2 = $25. Support wipes out the other months.
+    nc_tanf: 25
+
+- name: January enrollment with $450 monthly support in 2016
+  period: 2016
+  input:
+    people:
+      parent: {age: 35, child_support_received: 5400}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2016-01: true
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # The earlier annual test rejects $236 below $300.
+    nc_tanf: 0
+
+- name: January enrollment with $450 monthly support in 2017
+  period: 2017
+  input:
+    people:
+      parent: {age: 35, child_support_received: 5400}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2017-01: true
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # $472 / 2 = $236 in January. ($472 - $450) / 2 = $11 falls below $25.
+    nc_tanf: 236
+
+- name: January enrollment with $450 monthly support in 2021
+  period: 2021
+  input:
+    people:
+      parent: {age: 35, child_support_received: 5400}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2021-01: true
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # $472 / 2 = $236 in January. ($472 - $450) / 2 = $11 falls below $25.
+    nc_tanf: 236
+
+- name: January enrollment with $450 monthly support in 2022
+  period: 2022
+  input:
+    people:
+      parent: {age: 35, child_support_received: 5400}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2022-01: true
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # $472 / 2 = $236 in January. ($472 - $450) / 2 = $11 falls below $25.
+    nc_tanf: 236
+
+- name: Entered net earnings replace wages separately for each family
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, child_support_received: 1080}
+      child1: {age: 8}
+      parent2: {age: 35, child_support_received: 3240}
+      child2: {age: 8}
+      parent3: {age: 35, child_support_received: 5400, employment_income: 8000}
+      child3: {age: 8}
+    spm_units:
+      family1:
+        members: [parent1, child1]
+        nc_tanf_countable_earned_income: 4464
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+      family2:
+        members: [parent2, child2]
+        nc_tanf_countable_earned_income: 2064
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+      family3:
+        members: [parent3, child3]
+        nc_tanf_countable_earned_income: 0
+        is_tanf_enrolled:
+          2026-01: true
+    households:
+      home1: {members: [parent1, child1], state_code: NC}
+      home2: {members: [parent2, child2], state_code: NC}
+      home3: {members: [parent3, child3], state_code: NC}
+  output:
+    # 6 × $50, 2 × $150 and 1 × $236. Other months pay $5, $15 and $11 before the minimum.
+    nc_tanf: [300, 300, 236]
+
+- name: January railroad payment with missing second id
+  period: 2026
+  input:
+    people:
+      first: {person_id: 1, age: 35, child_support_received: 7200}
+      second: {person_id: 2, age: 36, railroad_benefits: 6528, own_children_in_household: 2}
+      older: {person_id: 3, age: 8, parent_1_id: 1}
+      younger: {person_id: 4, age: 6, parent_1_id: 1}
+    marital_units:
+      first: {members: [first]}
+      second: {members: [second]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    spm_units:
+      family:
+        members: [first, second, older, younger]
+        is_tanf_enrolled:
+          2026-01: true
+    households:
+      home: {members: [first, second, older, younger], state_code: NC}
+  output:
+    # January pays ($594 - annual railroad benefits / 12) / 2 if at least $25. Other months pay zero.
+    nc_tanf: 25
+
+- name: January railroad payment with missing first id
+  period: 2026
+  input:
+    people:
+      first: {person_id: 1, age: 35, child_support_received: 7200}
+      second: {person_id: 2, age: 36, railroad_benefits: 6528, own_children_in_household: 2}
+      older: {person_id: 3, age: 8, parent_2_id: 1}
+      younger: {person_id: 4, age: 6, parent_2_id: 1}
+    marital_units:
+      first: {members: [first]}
+      second: {members: [second]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    spm_units:
+      family:
+        members: [first, second, older, younger]
+        is_tanf_enrolled:
+          2026-01: true
+    households:
+      home: {members: [first, second, older, younger], state_code: NC}
+  output:
+    # January pays ($594 - annual railroad benefits / 12) / 2 if at least $25. Other months pay zero.
+    nc_tanf: 25
+
+- name: January railroad payment with both parents named
+  period: 2026
+  input:
+    people:
+      first: {person_id: 1, age: 35, child_support_received: 7200}
+      second: {person_id: 2, age: 36, railroad_benefits: 6528, own_children_in_household: 2}
+      older: {person_id: 3, age: 8, parent_1_id: 1, parent_2_id: 2}
+      younger: {person_id: 4, age: 6, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      first: {members: [first]}
+      second: {members: [second]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    spm_units:
+      family:
+        members: [first, second, older, younger]
+        is_tanf_enrolled:
+          2026-01: true
+    households:
+      home: {members: [first, second, older, younger], state_code: NC}
+  output:
+    # January pays ($594 - annual railroad benefits / 12) / 2 if at least $25. Other months pay zero.
+    nc_tanf: 25
+
+- name: January railroad payment with just above minimum
+  period: 2026
+  input:
+    people:
+      first: {person_id: 1, age: 35, child_support_received: 7200}
+      second: {person_id: 2, age: 36, railroad_benefits: 6527.88, own_children_in_household: 2}
+      older: {person_id: 3, age: 8, parent_1_id: 1}
+      younger: {person_id: 4, age: 6, parent_1_id: 1}
+    marital_units:
+      first: {members: [first]}
+      second: {members: [second]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    spm_units:
+      family:
+        members: [first, second, older, younger]
+        is_tanf_enrolled:
+          2026-01: true
+    households:
+      home: {members: [first, second, older, younger], state_code: NC}
+  output:
+    # January pays ($594 - annual railroad benefits / 12) / 2 if at least $25. Other months pay zero.
+    nc_tanf: 25.005
+
+- name: January railroad payment with just below minimum
+  period: 2026
+  input:
+    people:
+      first: {person_id: 1, age: 35, child_support_received: 7200}
+      second: {person_id: 2, age: 36, railroad_benefits: 6528.12, own_children_in_household: 2}
+      older: {person_id: 3, age: 8, parent_1_id: 1}
+      younger: {person_id: 4, age: 6, parent_1_id: 1}
+    marital_units:
+      first: {members: [first]}
+      second: {members: [second]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    spm_units:
+      family:
+        members: [first, second, older, younger]
+        is_tanf_enrolled:
+          2026-01: true
+    households:
+      home: {members: [first, second, older, younger], state_code: NC}
+  output:
+    # January pays ($594 - annual railroad benefits / 12) / 2 if at least $25. Other months pay zero.
+    nc_tanf: 0
+
+- name: January railroad payment with default count
+  period: 2026
+  input:
+    people:
+      first: {person_id: 1, age: 35, child_support_received: 7200}
+      second: {person_id: 2, age: 36, railroad_benefits: 6528}
+      older: {person_id: 3, age: 8, parent_1_id: 1}
+      younger: {person_id: 4, age: 6, parent_1_id: 1}
+    marital_units:
+      first: {members: [first]}
+      second: {members: [second]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    spm_units:
+      family:
+        members: [first, second, older, younger]
+        is_tanf_enrolled:
+          2026-01: true
+    households:
+      home: {members: [first, second, older, younger], state_code: NC}
+  output:
+    # $594 / 2 = $297 without evidence of a parent in the unit.
+    nc_tanf: 297
+
+- name: January railroad payment with zero count
+  period: 2026
+  input:
+    people:
+      first: {person_id: 1, age: 35, child_support_received: 7200}
+      second: {person_id: 2, age: 36, railroad_benefits: 6528, own_children_in_household: 0}
+      older: {person_id: 3, age: 8, parent_1_id: 1}
+      younger: {person_id: 4, age: 6, parent_1_id: 1}
+    marital_units:
+      first: {members: [first]}
+      second: {members: [second]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    spm_units:
+      family:
+        members: [first, second, older, younger]
+        is_tanf_enrolled:
+          2026-01: true
+    households:
+      home: {members: [first, second, older, younger], state_code: NC}
+  output:
+    # $594 / 2 = $297 without evidence of a parent in the unit.
+    nc_tanf: 297
+
+- name: January railroad payment with impossible count
+  period: 2026
+  input:
+    people:
+      first: {person_id: 1, age: 35, child_support_received: 7200}
+      second: {person_id: 2, age: 36, railroad_benefits: 6528, own_children_in_household: 3}
+      older: {person_id: 3, age: 8, parent_1_id: 1}
+      younger: {person_id: 4, age: 6, parent_1_id: 1}
+    marital_units:
+      first: {members: [first]}
+      second: {members: [second]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    spm_units:
+      family:
+        members: [first, second, older, younger]
+        is_tanf_enrolled:
+          2026-01: true
+    households:
+      home: {members: [first, second, older, younger], state_code: NC}
+  output:
+    # $594 / 2 = $297 without evidence of a parent in the unit.
+    nc_tanf: 297
+
+- name: January railroad payment with two other parents named
+  period: 2026
+  input:
+    people:
+      first: {person_id: 1, age: 35, child_support_received: 7200}
+      second: {person_id: 2, age: 36, railroad_benefits: 6528, own_children_in_household: 2}
+      older: {person_id: 3, age: 8, parent_1_id: 1, parent_2_id: 9}
+      younger: {person_id: 4, age: 6, parent_1_id: 1, parent_2_id: 9}
+    marital_units:
+      first: {members: [first]}
+      second: {members: [second]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    spm_units:
+      family:
+        members: [first, second, older, younger]
+        is_tanf_enrolled:
+          2026-01: true
+    households:
+      home: {members: [first, second, older, younger], state_code: NC}
+  output:
+    # Both parent ids name others, so WF-114 sections I and III leave this adult
+    # out of the payment unit. Three people get $544 / 2 = $272.
+    nc_tanf: 272
+
+- name: Railroad benefits with one missing parent id in 2023
+  period: 2023
+  input:
+    people:
+      first: {person_id: 1, age: 35, child_support_received: 7200}
+      second: {person_id: 2, age: 36, railroad_benefits: 6528, own_children_in_household: 2}
+      older: {person_id: 3, age: 8, parent_1_id: 1}
+      younger: {person_id: 4, age: 6, parent_1_id: 1}
+    marital_units:
+      first: {members: [first]}
+      second: {members: [second]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    spm_units:
+      family:
+        members: [first, second, older, younger]
+        is_tanf_enrolled:
+          2023-01: true
+    households:
+      home: {members: [first, second, older, younger], state_code: NC}
+  output:
+    # Keep the earlier treatment before WF-114.
+    nc_tanf: 297
+
+- name: Railroad benefits with one missing parent id in 2024
+  period: 2024
+  input:
+    people:
+      first: {person_id: 1, age: 35, child_support_received: 7200}
+      second: {person_id: 2, age: 36, railroad_benefits: 6528, own_children_in_household: 2}
+      older: {person_id: 3, age: 8, parent_1_id: 1}
+      younger: {person_id: 4, age: 6, parent_1_id: 1}
+    marital_units:
+      first: {members: [first]}
+      second: {members: [second]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    spm_units:
+      family:
+        members: [first, second, older, younger]
+        is_tanf_enrolled:
+          2024-01: true
+    households:
+      home: {members: [first, second, older, younger], state_code: NC}
+  output:
+    # WF-114 section I counts $544 per month, leaving ($594 - $544) / 2.
+    nc_tanf: 25
+
+- name: A grown child elsewhere in the household can account for the reported count
+  period: 2026
+  input:
+    people:
+      adult: {age: 45, person_id: 1, own_children_in_household: 1, railroad_benefits: 600}
+      child: {age: 8, person_id: 2, parent_1_id: 9}
+      grown: {age: 22, person_id: 3}
+      linked_adult: {age: 45, person_id: 4, own_children_in_household: 1, railroad_benefits: 600}
+      minor: {age: 8, person_id: 5, parent_2_id: 10}
+      linked_grown: {age: 22, person_id: 6, parent_2_id: 4}
+    spm_units:
+      first: {members: [adult, child]}
+      other: {members: [grown]}
+      second: {members: [linked_adult, minor]}
+      separate: {members: [linked_grown]}
+    households:
+      home: {members: [adult, child, grown], state_code: NC}
+      another: {members: [linked_adult, minor, linked_grown], state_code: NC}
+  output:
+    # The grown child could use the count in the first home and does in the second.
+    nc_tanf_countable_railroad_benefits: [0, 0, 0, 0, 0, 0]
+
+- name: Two competing counts cannot both fill one missing parent id
+  period: 2026
+  input:
+    people:
+      first: {age: 35, person_id: 1, own_children_in_household: 1, railroad_benefits: 600}
+      second: {age: 36, person_id: 2, own_children_in_household: 1, railroad_benefits: 600}
+      child: {age: 8, person_id: 3, parent_1_id: 9}
+    marital_units:
+      one: {members: [first]}
+      two: {members: [second]}
+      three: {members: [child]}
+    spm_units:
+      family: {members: [first, second, child]}
+    households:
+      home: {members: [first, second, child], state_code: NC}
+  output:
+    nc_tanf_countable_railroad_benefits: [0, 0, 0]

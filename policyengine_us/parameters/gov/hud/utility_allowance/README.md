@@ -14,6 +14,8 @@ the schedules for the counties PolicyEngine currently models:
   previously hardcoded in the model) and 2025-07-01.
 - **Texas** — the 28 counties in the Texas Department of Housing and Community
   Affairs (TDHCA) Housing Choice Voucher service area, effective 2026-01-01.
+- **Georgia** — the 149 counties that the Department of Community Affairs (DCA)
+  serves, for 2025 and 2026.
 - **Kansas** — Sedgwick (Wichita HA), Shawnee (Topeka HA), Wyandotte (Kansas
   City KS HA) and Johnson (Johnson County HA) counties.
 
@@ -30,6 +32,10 @@ using one consistent convention, matching how LA County was originally modeled:
 Gas rows, gas service charges, and electric heat-pump rows are excluded. This is
 an approximation: the model has a single `tenant_pays_utilities` flag and does
 not know a household's actual fuel type or which specific utilities it pays.
+
+The allowance follows the size of the home. The rule takes the lesser of the home
+and the bedrooms on the voucher, except where a reasonable accommodation needs
+the larger home (24 CFR 982.517(d)), and voucher size is not an input.
 
 ## File format
 
@@ -54,3 +60,23 @@ not know a household's actual fuel type or which specific utilities it pays.
   zero-bedroom allowance (0.75 per 24 CFR 982.604(b)). Applied post-lookup in the
   formula for counties whose PHA publishes no dedicated SRO row; a published SRO
   row (LA County) takes precedence and is not scaled.
+
+
+## Georgia
+
+The [DCA participant schedules](https://dca.georgia.gov/housing-choice-voucher/participants/participant-info-documents-downloads)
+provide low-rise apartment allowances for the north and south regions for 2025
+and 2026. The totals sum the eleven displayed whole-dollar electric and other
+tenant-paid lines, including the monthly electric service fee. Both schedules
+cover zero through six bedrooms. The county lookup follows the north/south
+labels in DCA's January 2026 payment standard workbook and excludes the ten
+counties administered by other agencies. The existing earliest/latest schedule
+fallback also applies to Georgia.
+
+The [DCA Administrative Plan](https://dca.georgia.gov/document/document/administrative-plan-122026/download#page=266)
+(PDF pages 266 and 560) sets two conditions that the model does not check:
+
+- DCA adds the air conditioning line only where the home has central or portable
+  air conditioning. The totals here always include it.
+- DCA applies a new schedule at the family's next annual reexamination. The model
+  applies it from January of the schedule's year.

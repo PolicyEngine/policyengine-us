@@ -1,0 +1,915 @@
+- name: Separate returns before the credit began
+  # Both returns get zero before 2024, even with two children aged five or less.
+  period: 2023
+  input:
+    people:
+      grandparent: {age: 46, person_id: 1, employment_income: 42000}
+      parent: {age: 18, person_id: 2, parent_1_id: 1, employment_income: 12500}
+      spouse: {age: 34, person_id: 3, employment_income: 55000}
+      baby: {age: 1, person_id: 4, parent_1_id: 2, pre_subsidy_childcare_expenses: 6000}
+      child: {age: 5, person_id: 5, parent_1_id: 3, pre_subsidy_childcare_expenses: 0, childcare_attending_days_per_month: 0}
+    marital_units:
+      grandparent: {members: [grandparent]}
+      parents: {members: [parent, spouse]}
+      baby: {members: [baby]}
+      child: {members: [child]}
+    tax_units:
+      older: {members: [grandparent]}
+      younger: {members: [parent, spouse, baby, child]}
+    spm_units:
+      family: {members: [grandparent, parent, spouse, baby, child]}
+    households:
+      home: {members: [grandparent, parent, spouse, baby, child], state_code: NE}
+  output:
+    ne_refundable_ctc: [0, 0]
+    ne_refundable_ctc_eligible_child: [false, false, false, false, false]
+
+- name: A parent paying for infant care in 2023
+  # 6000 - 7% × 30000 = 3900 subsidy. Section 77-7203 starts in 2024.
+  period: 2023
+  input:
+    people:
+      parent: {age: 32, employment_income: 30000}
+      baby: {age: 1, pre_subsidy_childcare_expenses: 6000}
+    households:
+      home: {members: [parent, baby], state_code: NE}
+  output:
+    ne_child_care_subsidies: 3900
+    ne_refundable_ctc: 0
+    ne_refundable_ctc_eligible_child: [false, false]
+
+- name: The same infant care when the credit begins
+  # 6000 - 7% × 30000 = 3900. A paid balance and 30000 ≤ 75000 give 1 × 2000.
+  period: 2024
+  input:
+    people:
+      parent: {age: 32, employment_income: 30000}
+      baby: {age: 1, pre_subsidy_childcare_expenses: 6000}
+    households:
+      home: {members: [parent, baby], state_code: NE}
+  output:
+    ne_child_care_subsidies: 3900
+    ne_refundable_ctc: 2000
+
+- name: Only ages wages and a bill in 2026
+  # 6000 - 7% × 30000 = 3900. One dependent under six and 30000 ≤ 75000 give 2000.
+  period: 2026
+  input:
+    people:
+      parent: {age: 32, employment_income: 30000}
+      baby: {age: 1, pre_subsidy_childcare_expenses: 6000}
+    households:
+      home: {members: [parent, baby], state_code: NE}
+  output:
+    ne_child_care_subsidies: 3900
+    ne_refundable_ctc: 2000
+
+- name: An eight-year-old in care and a three-year-old at home
+  # $31,000 is below the four-person fee limit, so all $6,000 is covered.
+  # Eight exceeds five and the younger child has no care entry.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, employment_income: 28000}
+      partner: {age: 33, person_id: 2, employment_income: 3000, is_unmarried_partner_of_household_head: true}
+      older: {age: 8, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 6000}
+      younger: {age: 3, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      parent: {members: [parent]}
+      partner: {members: [partner]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    tax_units:
+      claimant: {members: [parent, older, younger]}
+      partner: {members: [partner]}
+    spm_units:
+      family: {members: [parent, partner, older, younger]}
+    households:
+      home: {members: [parent, partner, older, younger], state_code: NE}
+  output:
+    ne_child_care_subsidies: 6000
+    ne_refundable_ctc: [0, 0]
+
+- name: A four-year-old in care and a three-year-old at home
+  # $31,000 is below the four-person fee limit, so all $6,000 is covered.
+  # Only the four-year-old qualifies, 1 × $2,000 at $28,000.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, employment_income: 28000}
+      partner: {age: 33, person_id: 2, employment_income: 3000, is_unmarried_partner_of_household_head: true}
+      older: {age: 4, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 6000}
+      younger: {age: 3, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      parent: {members: [parent]}
+      partner: {members: [partner]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    tax_units:
+      claimant: {members: [parent, older, younger]}
+      partner: {members: [partner]}
+    spm_units:
+      family: {members: [parent, partner, older, younger]}
+    households:
+      home: {members: [parent, partner, older, younger], state_code: NE}
+  output:
+    ne_child_care_subsidies: 6000
+    ne_refundable_ctc: [2000, 0]
+
+- name: Free licensed care entered as a zero bill
+  # $31,000 is below the four-person fee limit, so all $6,000 is covered.
+  # The zero bill identifies free care, 1 × $2,000 at $28,000.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, employment_income: 28000}
+      partner: {age: 33, person_id: 2, employment_income: 3000, is_unmarried_partner_of_household_head: true}
+      older: {age: 8, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 6000}
+      younger: {age: 3, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 0}
+    marital_units:
+      parent: {members: [parent]}
+      partner: {members: [partner]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    tax_units:
+      claimant: {members: [parent, older, younger]}
+      partner: {members: [partner]}
+    spm_units:
+      family: {members: [parent, partner, older, younger]}
+    households:
+      home: {members: [parent, partner, older, younger], state_code: NE}
+  output:
+    ne_child_care_subsidies: 6000
+    ne_refundable_ctc: [2000, 0]
+
+- name: Free licensed care entered as twenty days
+  # $31,000 is below the four-person fee limit, so all $6,000 is covered.
+  # Positive attendance identifies care, 1 × $2,000 at $28,000.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, employment_income: 28000}
+      partner: {age: 33, person_id: 2, employment_income: 3000, is_unmarried_partner_of_household_head: true}
+      older: {age: 8, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 6000}
+      younger: {age: 3, parent_1_id: 1, parent_2_id: 2, childcare_attending_days_per_month: 20}
+    marital_units:
+      parent: {members: [parent]}
+      partner: {members: [partner]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    tax_units:
+      claimant: {members: [parent, older, younger]}
+      partner: {members: [partner]}
+    spm_units:
+      family: {members: [parent, partner, older, younger]}
+    households:
+      home: {members: [parent, partner, older, younger], state_code: NE}
+  output:
+    ne_child_care_subsidies: 6000
+    ne_refundable_ctc: [2000, 0]
+
+- name: Zero attendance days
+  # $31,000 is below the four-person fee limit, so all $6,000 is covered.
+  # Zero days rules out attendance and age eight exceeds five.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, employment_income: 28000}
+      partner: {age: 33, person_id: 2, employment_income: 3000, is_unmarried_partner_of_household_head: true}
+      older: {age: 8, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 6000}
+      younger: {age: 3, parent_1_id: 1, parent_2_id: 2, childcare_attending_days_per_month: 0}
+    marital_units:
+      parent: {members: [parent]}
+      partner: {members: [partner]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    tax_units:
+      claimant: {members: [parent, older, younger]}
+      partner: {members: [partner]}
+    spm_units:
+      family: {members: [parent, partner, older, younger]}
+    households:
+      home: {members: [parent, partner, older, younger], state_code: NE}
+  output:
+    ne_child_care_subsidies: 6000
+    ne_refundable_ctc: [0, 0]
+
+- name: A single bill for the unit
+  # $31,000 is below the four-person fee limit, so all $6,000 is covered.
+  # Each child shares $3,000 of care, only one is under six, 1 × $2,000.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, employment_income: 28000}
+      partner: {age: 33, person_id: 2, employment_income: 3000, is_unmarried_partner_of_household_head: true}
+      older: {age: 8, parent_1_id: 1, parent_2_id: 2}
+      younger: {age: 3, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      parent: {members: [parent]}
+      partner: {members: [partner]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    tax_units:
+      claimant: {members: [parent, older, younger]}
+      partner: {members: [partner]}
+    spm_units:
+      family: {members: [parent, partner, older, younger], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      home: {members: [parent, partner, older, younger], state_code: NE}
+  output:
+    ne_child_care_subsidies: 6000
+    ne_refundable_ctc: [2000, 0]
+
+- name: Website defaults with the bill blank
+  # $31,000 is below the four-person fee limit, so all $6,000 is covered.
+  # Default days and provider type give no evidence of care for the only child under six.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, employment_income: 28000}
+      partner: {age: 33, person_id: 2, employment_income: 3000, is_unmarried_partner_of_household_head: true}
+      older: {age: 8, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 6000}
+      younger: {age: 3, parent_1_id: 1, parent_2_id: 2, childcare_attending_days_per_month: -0.0, ne_child_care_subsidy_provider_type: {2026-10: NOT_STATED}}
+    marital_units:
+      parent: {members: [parent]}
+      partner: {members: [partner]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    tax_units:
+      claimant: {members: [parent, older, younger]}
+      partner: {members: [partner]}
+    spm_units:
+      family: {members: [parent, partner, older, younger]}
+    households:
+      home: {members: [parent, partner, older, younger], state_code: NE}
+  output:
+    ne_child_care_subsidies: 6000
+    ne_refundable_ctc: [0, 0]
+
+- name: A licensed family home entered in October
+  # $31,000 is below the four-person fee limit, so all $6,000 is covered.
+  # The provider identifies care for one child under six, 1 × $2,000.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, employment_income: 28000}
+      partner: {age: 33, person_id: 2, employment_income: 3000, is_unmarried_partner_of_household_head: true}
+      older: {age: 8, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 6000}
+      younger: {age: 3, parent_1_id: 1, parent_2_id: 2, ne_child_care_subsidy_provider_type: {2026-10: HOME_I_II}}
+    marital_units:
+      parent: {members: [parent]}
+      partner: {members: [partner]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    tax_units:
+      claimant: {members: [parent, older, younger]}
+      partner: {members: [partner]}
+    spm_units:
+      family: {members: [parent, partner, older, younger]}
+    households:
+      home: {members: [parent, partner, older, younger], state_code: NE}
+  output:
+    ne_child_care_subsidies: 6000
+    ne_refundable_ctc: [2000, 0]
+
+# Separate returns, both children on the first. $31,000 / 12 = $2,583.33
+# is below $2,680, so the subsidy covers the eight-year-old's $6,000.
+# $28,000 exceeds $27,320 for three but is below $75,000. Only the
+# three-year-old can qualify, giving 1 × $2,000 with care and $0 without.
+
+- name: Only weekly hours for the three-year-old in licensed care
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, employment_income: 28000}
+      partner: {age: 33, person_id: 2, employment_income: 3000, is_unmarried_partner_of_household_head: true}
+      older: {age: 8, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 6000}
+      younger: {age: 3, parent_1_id: 1, parent_2_id: 2, childcare_hours_per_week: 30}
+    marital_units:
+      parent: {members: [parent]}
+      partner: {members: [partner]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    tax_units:
+      claimant: {members: [parent, older, younger]}
+      partner: {members: [partner]}
+    spm_units:
+      family: {members: [parent, partner, older, younger]}
+    households:
+      home: {members: [parent, partner, older, younger], state_code: NE}
+  output:
+    ne_child_care_subsidies: 6000
+    ne_refundable_ctc_eligible_child: [false, false, false, true]
+    ne_refundable_ctc: [2000, 0]
+
+- name: Only weekly days for the three-year-old in licensed care
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, employment_income: 28000}
+      partner: {age: 33, person_id: 2, employment_income: 3000, is_unmarried_partner_of_household_head: true}
+      older: {age: 8, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 6000}
+      younger: {age: 3, parent_1_id: 1, parent_2_id: 2, childcare_days_per_week: 3}
+    marital_units:
+      parent: {members: [parent]}
+      partner: {members: [partner]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    tax_units:
+      claimant: {members: [parent, older, younger]}
+      partner: {members: [partner]}
+    spm_units:
+      family: {members: [parent, partner, older, younger]}
+    households:
+      home: {members: [parent, partner, older, younger], state_code: NE}
+  output:
+    ne_child_care_subsidies: 6000
+    ne_refundable_ctc_eligible_child: [false, false, false, true]
+    ne_refundable_ctc: [2000, 0]
+
+- name: Only daily hours for the three-year-old in licensed care
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, employment_income: 28000}
+      partner: {age: 33, person_id: 2, employment_income: 3000, is_unmarried_partner_of_household_head: true}
+      older: {age: 8, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 6000}
+      younger: {age: 3, parent_1_id: 1, parent_2_id: 2, childcare_hours_per_day: 6}
+    marital_units:
+      parent: {members: [parent]}
+      partner: {members: [partner]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    tax_units:
+      claimant: {members: [parent, older, younger]}
+      partner: {members: [partner]}
+    spm_units:
+      family: {members: [parent, partner, older, younger]}
+    households:
+      home: {members: [parent, partner, older, younger], state_code: NE}
+  output:
+    ne_child_care_subsidies: 6000
+    ne_refundable_ctc_eligible_child: [false, false, false, true]
+    ne_refundable_ctc: [2000, 0]
+
+- name: No provider in October and no other care entries
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, employment_income: 28000}
+      partner: {age: 33, person_id: 2, employment_income: 3000, is_unmarried_partner_of_household_head: true}
+      older: {age: 8, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 6000}
+      younger: {age: 3, parent_1_id: 1, parent_2_id: 2, ne_child_care_subsidy_provider_type: {2026-10: NONE}}
+    marital_units:
+      parent: {members: [parent]}
+      partner: {members: [partner]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    tax_units:
+      claimant: {members: [parent, older, younger]}
+      partner: {members: [partner]}
+    spm_units:
+      family: {members: [parent, partner, older, younger]}
+    households:
+      home: {members: [parent, partner, older, younger], state_code: NE}
+  output:
+    ne_child_care_subsidies: 6000
+    ne_refundable_ctc_eligible_child: [false, false, false, false]
+    ne_refundable_ctc: [0, 0]
+
+- name: Only the older sibling has a schedule
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, employment_income: 28000}
+      partner: {age: 33, person_id: 2, employment_income: 3000, is_unmarried_partner_of_household_head: true}
+      older: {age: 8, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 6000, childcare_hours_per_week: 30}
+      younger: {age: 3, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      parent: {members: [parent]}
+      partner: {members: [partner]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    tax_units:
+      claimant: {members: [parent, older, younger]}
+      partner: {members: [partner]}
+    spm_units:
+      family: {members: [parent, partner, older, younger]}
+    households:
+      home: {members: [parent, partner, older, younger], state_code: NE}
+  output:
+    ne_child_care_subsidies: 6000
+    ne_refundable_ctc_eligible_child: [false, false, false, false]
+    ne_refundable_ctc: [0, 0]
+
+- name: All three schedule entries at their defaults
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, employment_income: 28000}
+      partner: {age: 33, person_id: 2, employment_income: 3000, is_unmarried_partner_of_household_head: true}
+      older: {age: 8, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 6000}
+      younger: {age: 3, parent_1_id: 1, parent_2_id: 2, childcare_hours_per_week: 0, childcare_days_per_week: 0, childcare_hours_per_day: 0}
+    marital_units:
+      parent: {members: [parent]}
+      partner: {members: [partner]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    tax_units:
+      claimant: {members: [parent, older, younger]}
+      partner: {members: [partner]}
+    spm_units:
+      family: {members: [parent, partner, older, younger]}
+    households:
+      home: {members: [parent, partner, older, younger], state_code: NE}
+  output:
+    ne_child_care_subsidies: 6000
+    ne_refundable_ctc_eligible_child: [false, false, false, false]
+    ne_refundable_ctc: [0, 0]
+
+- name: Default provider type alone in October
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, employment_income: 28000}
+      partner: {age: 33, person_id: 2, employment_income: 3000, is_unmarried_partner_of_household_head: true}
+      older: {age: 8, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 6000}
+      younger: {age: 3, parent_1_id: 1, parent_2_id: 2, ne_child_care_subsidy_provider_type: {2026-10: NOT_STATED}}
+    marital_units:
+      parent: {members: [parent]}
+      partner: {members: [partner]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    tax_units:
+      claimant: {members: [parent, older, younger]}
+      partner: {members: [partner]}
+    spm_units:
+      family: {members: [parent, partner, older, younger]}
+    households:
+      home: {members: [parent, partner, older, younger], state_code: NE}
+  output:
+    ne_child_care_subsidies: 6000
+    ne_refundable_ctc_eligible_child: [false, false, false, false]
+    ne_refundable_ctc: [0, 0]
+
+- name: No provider all year despite weekly hours
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, employment_income: 28000}
+      partner: {age: 33, person_id: 2, employment_income: 3000, is_unmarried_partner_of_household_head: true}
+      older: {age: 8, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 6000}
+      younger: {age: 3, parent_1_id: 1, parent_2_id: 2, ne_child_care_subsidy_provider_type: {2026-01: NONE, 2026-02: NONE, 2026-03: NONE, 2026-04: NONE, 2026-05: NONE, 2026-06: NONE, 2026-07: NONE, 2026-08: NONE, 2026-09: NONE, 2026-10: NONE, 2026-11: NONE, 2026-12: NONE}, childcare_hours_per_week: 30}
+    marital_units:
+      parent: {members: [parent]}
+      partner: {members: [partner]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    tax_units:
+      claimant: {members: [parent, older, younger]}
+      partner: {members: [partner]}
+    spm_units:
+      family: {members: [parent, partner, older, younger]}
+    households:
+      home: {members: [parent, partner, older, younger], state_code: NE}
+  output:
+    ne_child_care_subsidies: 6000
+    ne_refundable_ctc_eligible_child: [false, false, false, false]
+    ne_refundable_ctc: [0, 0]
+
+- name: Weekly hours with zero attendance
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, employment_income: 28000}
+      partner: {age: 33, person_id: 2, employment_income: 3000, is_unmarried_partner_of_household_head: true}
+      older: {age: 8, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 6000}
+      younger: {age: 3, parent_1_id: 1, parent_2_id: 2, childcare_hours_per_week: 30, childcare_attending_days_per_month: 0}
+    marital_units:
+      parent: {members: [parent]}
+      partner: {members: [partner]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    tax_units:
+      claimant: {members: [parent, older, younger]}
+      partner: {members: [partner]}
+    spm_units:
+      family: {members: [parent, partner, older, younger]}
+    households:
+      home: {members: [parent, partner, older, younger], state_code: NE}
+  output:
+    ne_child_care_subsidies: 6000
+    ne_refundable_ctc_eligible_child: [false, false, false, false]
+    ne_refundable_ctc: [0, 0]
+
+- name: Licensed family home in October and no provider in November
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, employment_income: 28000}
+      partner: {age: 33, person_id: 2, employment_income: 3000, is_unmarried_partner_of_household_head: true}
+      older: {age: 8, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 6000}
+      younger: {age: 3, parent_1_id: 1, parent_2_id: 2, ne_child_care_subsidy_provider_type: {2026-10: HOME_I_II, 2026-11: NONE}}
+    marital_units:
+      parent: {members: [parent]}
+      partner: {members: [partner]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    tax_units:
+      claimant: {members: [parent, older, younger]}
+      partner: {members: [partner]}
+    spm_units:
+      family: {members: [parent, partner, older, younger]}
+    households:
+      home: {members: [parent, partner, older, younger], state_code: NE}
+  output:
+    ne_child_care_subsidies: 6000
+    ne_refundable_ctc_eligible_child: [false, false, false, true]
+    ne_refundable_ctc: [2000, 0]
+
+- name: Explicit zero bill with the default provider type
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, employment_income: 28000}
+      partner: {age: 33, person_id: 2, employment_income: 3000, is_unmarried_partner_of_household_head: true}
+      older: {age: 8, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 6000}
+      younger: {age: 3, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 0, ne_child_care_subsidy_provider_type: {2026-10: NOT_STATED}}
+    marital_units:
+      parent: {members: [parent]}
+      partner: {members: [partner]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    tax_units:
+      claimant: {members: [parent, older, younger]}
+      partner: {members: [partner]}
+    spm_units:
+      family: {members: [parent, partner, older, younger]}
+    households:
+      home: {members: [parent, partner, older, younger], state_code: NE}
+  output:
+    ne_child_care_subsidies: 6000
+    ne_refundable_ctc_eligible_child: [false, false, false, true]
+    ne_refundable_ctc: [2000, 0]
+
+- name: October NONE before weekly hours
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, person_id: 1, employment_income: 28000}
+      partner1: {age: 33, person_id: 2, employment_income: 3000, is_unmarried_partner_of_household_head: true}
+      older1: {age: 8, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 6000}
+      younger1: {age: 3, parent_1_id: 1, parent_2_id: 2, ne_child_care_subsidy_provider_type: {2026-10: NONE}}
+      parent2: {age: 35, person_id: 3, employment_income: 28000}
+      partner2: {age: 33, person_id: 4, employment_income: 3000, is_unmarried_partner_of_household_head: true}
+      older2: {age: 8, parent_1_id: 3, parent_2_id: 4, pre_subsidy_childcare_expenses: 6000}
+      younger2: {age: 3, parent_1_id: 3, parent_2_id: 4, childcare_hours_per_week: 30}
+    marital_units:
+      parent1: {members: [parent1]}
+      partner1: {members: [partner1]}
+      older1: {members: [older1]}
+      younger1: {members: [younger1]}
+      parent2: {members: [parent2]}
+      partner2: {members: [partner2]}
+      older2: {members: [older2]}
+      younger2: {members: [younger2]}
+    tax_units:
+      claimant1: {members: [parent1, older1, younger1]}
+      partner1: {members: [partner1]}
+      claimant2: {members: [parent2, older2, younger2]}
+      partner2: {members: [partner2]}
+    spm_units:
+      family1: {members: [parent1, partner1, older1, younger1]}
+      family2: {members: [parent2, partner2, older2, younger2]}
+    households:
+      home1: {members: [parent1, partner1, older1, younger1], state_code: NE}
+      home2: {members: [parent2, partner2, older2, younger2], state_code: NE}
+  output:
+    ne_child_care_subsidies: [6000, 6000]
+    ne_refundable_ctc_eligible_child: [false, false, false, false, false, false, false, true]
+    ne_refundable_ctc: [0, 0, 2000, 0]
+
+- name: Weekly hours before October NONE
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, person_id: 1, employment_income: 28000}
+      partner1: {age: 33, person_id: 2, employment_income: 3000, is_unmarried_partner_of_household_head: true}
+      older1: {age: 8, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 6000}
+      younger1: {age: 3, parent_1_id: 1, parent_2_id: 2, childcare_hours_per_week: 30}
+      parent2: {age: 35, person_id: 3, employment_income: 28000}
+      partner2: {age: 33, person_id: 4, employment_income: 3000, is_unmarried_partner_of_household_head: true}
+      older2: {age: 8, parent_1_id: 3, parent_2_id: 4, pre_subsidy_childcare_expenses: 6000}
+      younger2: {age: 3, parent_1_id: 3, parent_2_id: 4, ne_child_care_subsidy_provider_type: {2026-10: NONE}}
+    marital_units:
+      parent1: {members: [parent1]}
+      partner1: {members: [partner1]}
+      older1: {members: [older1]}
+      younger1: {members: [younger1]}
+      parent2: {members: [parent2]}
+      partner2: {members: [partner2]}
+      older2: {members: [older2]}
+      younger2: {members: [younger2]}
+    tax_units:
+      claimant1: {members: [parent1, older1, younger1]}
+      partner1: {members: [partner1]}
+      claimant2: {members: [parent2, older2, younger2]}
+      partner2: {members: [partner2]}
+    spm_units:
+      family1: {members: [parent1, partner1, older1, younger1]}
+      family2: {members: [parent2, partner2, older2, younger2]}
+    households:
+      home1: {members: [parent1, partner1, older1, younger1], state_code: NE}
+      home2: {members: [parent2, partner2, older2, younger2], state_code: NE}
+  output:
+    ne_child_care_subsidies: [6000, 6000]
+    ne_refundable_ctc_eligible_child: [false, false, false, true, false, false, false, false]
+    ne_refundable_ctc: [2000, 0, 0, 0]
+
+# Above the poverty guideline, count $2,000 for each dependent under six
+# with qualifying care. A fully itemized payment covers only its recipient.
+- name: Only the eight-year-old has a paid bill
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 28000}
+      older: {age: 8, pre_subsidy_childcare_expenses: 6000}
+      younger: {age: 3}
+    tax_units:
+      claimant: {members: [parent, older, younger]}
+    spm_units:
+      family: {members: [parent, older, younger], ne_child_care_subsidies: 0}
+    households:
+      home: {members: [parent, older, younger], state_code: NE}
+  output:
+    tax_unit_childcare_expenses: 6000
+    ne_refundable_ctc_income_eligible: false
+    ne_refundable_ctc_eligible_child: [false, false, false]
+    ne_refundable_ctc: 0
+
+- name: Zero attendance confirms the younger child stayed home
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 28000}
+      older: {age: 8, pre_subsidy_childcare_expenses: 6000}
+      younger: {age: 3, childcare_attending_days_per_month: 0}
+    tax_units:
+      claimant: {members: [parent, older, younger]}
+    spm_units:
+      family: {members: [parent, older, younger], ne_child_care_subsidies: 0}
+    households:
+      home: {members: [parent, older, younger], state_code: NE}
+  output:
+    ne_refundable_ctc: 0
+
+- name: Only the four-year-old has a paid bill
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 28000}
+      older: {age: 4, pre_subsidy_childcare_expenses: 6000}
+      younger: {age: 3}
+    tax_units:
+      claimant: {members: [parent, older, younger]}
+    spm_units:
+      family: {members: [parent, older, younger], ne_child_care_subsidies: 0}
+    households:
+      home: {members: [parent, older, younger], state_code: NE}
+  output:
+    ne_refundable_ctc: 2000
+
+- name: An unassigned payment can cover the three-year-old
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 28000}
+      older: {age: 8}
+      younger: {age: 3}
+    tax_units:
+      claimant: {members: [parent, older, younger], tax_unit_childcare_expenses: 6000}
+    spm_units:
+      family: {members: [parent, older, younger], ne_child_care_subsidies: 0}
+    households:
+      home: {members: [parent, older, younger], state_code: NE}
+  output:
+    ne_refundable_ctc: 2000
+
+- name: No attendance despite an unassigned payment
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 28000}
+      older: {age: 8}
+      younger: {age: 3, childcare_attending_days_per_month: 0}
+    tax_units:
+      claimant: {members: [parent, older, younger], tax_unit_childcare_expenses: 6000}
+    spm_units:
+      family: {members: [parent, older, younger], ne_child_care_subsidies: 0}
+    households:
+      home: {members: [parent, older, younger], state_code: NE}
+  output:
+    ne_refundable_ctc: 0
+
+- name: No provider all year despite a payment on the parent
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 28000, pre_subsidy_childcare_expenses: 6000}
+      older: {age: 8}
+      younger: {age: 3, ne_child_care_subsidy_provider_type: {2026-01: NONE, 2026-02: NONE, 2026-03: NONE, 2026-04: NONE, 2026-05: NONE, 2026-06: NONE, 2026-07: NONE, 2026-08: NONE, 2026-09: NONE, 2026-10: NONE, 2026-11: NONE, 2026-12: NONE}}
+    tax_units:
+      claimant: {members: [parent, older, younger]}
+    spm_units:
+      family: {members: [parent, older, younger], ne_child_care_subsidies: 0}
+    households:
+      home: {members: [parent, older, younger], state_code: NE}
+  output:
+    ne_refundable_ctc: 0
+
+- name: Income alone qualifies both children despite no qualifying care
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 0}
+      older: {age: 4, ne_refundable_ctc_care_status: NOT_QUALIFYING}
+      younger: {age: 3, ne_refundable_ctc_care_status: NOT_QUALIFYING}
+    tax_units:
+      claimant: {members: [parent, older, younger]}
+    spm_units:
+      family: {members: [parent, older, younger], ne_child_care_subsidies: 0}
+    households:
+      home: {members: [parent, older, younger], state_code: NE}
+  output:
+    ne_refundable_ctc: 4000
+
+- name: An additional unallocated payment leaves the split uncertain
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 28000}
+      older: {age: 8, pre_subsidy_childcare_expenses: 6000}
+      younger: {age: 3}
+    tax_units:
+      claimant: {members: [parent, older, younger], tax_unit_childcare_expenses: 7000}
+    spm_units:
+      family: {members: [parent, older, younger], ne_child_care_subsidies: 0}
+    households:
+      home: {members: [parent, older, younger], state_code: NE}
+  output:
+    ne_refundable_ctc: 2000
+
+- name: A reported free place alongside a fully itemized payment
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 28000}
+      older: {age: 8, pre_subsidy_childcare_expenses: 6000}
+      younger: {age: 3, pre_subsidy_childcare_expenses: 0}
+    tax_units:
+      claimant: {members: [parent, older, younger]}
+    spm_units:
+      family: {members: [parent, older, younger], ne_child_care_subsidies: 0}
+    households:
+      home: {members: [parent, older, younger], state_code: NE}
+  output:
+    ne_refundable_ctc: 2000
+
+- name: Licensed enrollment can qualify without any payment
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 28000}
+      older: {age: 8}
+      younger: {age: 3, ne_refundable_ctc_care_status: QUALIFYING}
+    tax_units:
+      claimant: {members: [parent, older, younger]}
+    spm_units:
+      family: {members: [parent, older, younger], ne_child_care_subsidies: 0}
+    households:
+      home: {members: [parent, older, younger], state_code: NE}
+  output:
+    ne_refundable_ctc: 2000
+
+# The older child's subsidy covers the full bill. The younger child's
+# September enrollment or actual attendance can still qualify independently.
+- name: Free September enrollment before October NONE
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 28000}
+      older: {age: 8, pre_subsidy_childcare_expenses: 6000}
+      younger: {age: 3, ne_child_care_subsidy_provider_type: {2026-10: NONE}, ne_refundable_ctc_care_status: QUALIFYING}
+    tax_units:
+      claimant: {members: [parent, older, younger]}
+    spm_units:
+      family: {members: [parent, older, younger], ne_child_care_subsidies: 6000}
+    households:
+      home: {members: [parent, older, younger], state_code: NE}
+  output:
+    ne_refundable_ctc: 2000
+
+- name: Free September place reported with a zero bill before October NONE
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 28000}
+      older: {age: 8, pre_subsidy_childcare_expenses: 6000}
+      younger: {age: 3, ne_child_care_subsidy_provider_type: {2026-10: NONE}, pre_subsidy_childcare_expenses: 0}
+    tax_units:
+      claimant: {members: [parent, older, younger]}
+    spm_units:
+      family: {members: [parent, older, younger], ne_child_care_subsidies: 6000}
+    households:
+      home: {members: [parent, older, younger], state_code: NE}
+  output:
+    ne_refundable_ctc: 2000
+
+- name: September attendance before October NONE
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 28000}
+      older: {age: 8, pre_subsidy_childcare_expenses: 6000}
+      younger: {age: 3, ne_child_care_subsidy_provider_type: {2026-10: NONE}, childcare_attending_days_per_month: 20}
+    tax_units:
+      claimant: {members: [parent, older, younger]}
+    spm_units:
+      family: {members: [parent, older, younger], ne_child_care_subsidies: 6000}
+    households:
+      home: {members: [parent, older, younger], state_code: NE}
+  output:
+    ne_refundable_ctc: 2000
+
+- name: Planned hours without qualifying enrollment
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 28000}
+      older: {age: 8, pre_subsidy_childcare_expenses: 6000}
+      younger: {age: 3, childcare_hours_per_week: 30, ne_refundable_ctc_care_status: NOT_QUALIFYING}
+    tax_units:
+      claimant: {members: [parent, older, younger]}
+    spm_units:
+      family: {members: [parent, older, younger], ne_child_care_subsidies: 6000}
+    households:
+      home: {members: [parent, older, younger], state_code: NE}
+  output:
+    ne_refundable_ctc: 0
+
+- name: October NONE with explicit defaults and unknown enrollment
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 28000}
+      older: {age: 8, pre_subsidy_childcare_expenses: 6000}
+      younger: {age: 3, ne_child_care_subsidy_provider_type: {2026-10: NONE}, childcare_hours_per_week: 0, childcare_days_per_week: 0, childcare_hours_per_day: 0, childcare_attending_days_per_month: -0.0, pre_subsidy_childcare_expenses: -0.0, ne_refundable_ctc_care_status: UNKNOWN}
+    tax_units:
+      claimant: {members: [parent, older, younger]}
+    spm_units:
+      family: {members: [parent, older, younger], ne_child_care_subsidies: 6000}
+    households:
+      home: {members: [parent, older, younger], state_code: NE}
+  output:
+    ne_refundable_ctc: 0
+
+- name: Weekly hours with other defaults and unknown enrollment
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 28000}
+      older: {age: 8, pre_subsidy_childcare_expenses: 6000}
+      younger: {age: 3, childcare_hours_per_week: 30, childcare_days_per_week: 0, childcare_hours_per_day: 0, childcare_attending_days_per_month: -0.0, pre_subsidy_childcare_expenses: -0.0, ne_child_care_subsidy_provider_type: {2026-10: NOT_STATED}, ne_refundable_ctc_care_status: UNKNOWN}
+    tax_units:
+      claimant: {members: [parent, older, younger]}
+    spm_units:
+      family: {members: [parent, older, younger], ne_child_care_subsidies: 6000}
+    households:
+      home: {members: [parent, older, younger], state_code: NE}
+  output:
+    ne_refundable_ctc: 2000
+
+- name: September enrollment and unapproved plans on separate returns
+  # The annual answer belongs to one child. The second family's default
+  # bill must not become a reported zero when the first enters a charge.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, employment_income: 28000}
+      older1: {age: 8, pre_subsidy_childcare_expenses: 6000}
+      younger1: {age: 3, ne_child_care_subsidy_provider_type: {2026-10: NONE}, ne_refundable_ctc_care_status: QUALIFYING}
+      parent2: {age: 35, employment_income: 28000}
+      older2: {age: 4, ne_child_care_subsidy_provider_type: {2026-10: NONE}}
+      younger2: {age: 3, childcare_hours_per_week: 30, ne_refundable_ctc_care_status: NOT_QUALIFYING}
+    tax_units:
+      claimant1: {members: [parent1, older1, younger1]}
+      claimant2: {members: [parent2, older2, younger2]}
+    spm_units:
+      family1: {members: [parent1, older1, younger1], ne_child_care_subsidies: 6000}
+      family2: {members: [parent2, older2, younger2], ne_child_care_subsidies: 6000}
+    households:
+      home1: {members: [parent1, older1, younger1], state_code: NE}
+      home2: {members: [parent2, older2, younger2], state_code: NE}
+  output:
+    ne_refundable_ctc_eligible_child: [false, false, true, false, false, false]
+    ne_refundable_ctc: [2000, 0]

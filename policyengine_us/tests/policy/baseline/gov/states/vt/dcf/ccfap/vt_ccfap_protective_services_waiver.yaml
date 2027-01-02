@@ -1,0 +1,102 @@
+- name: An authorization covers one child in one home in April alone
+  period: 2026
+  input:
+    people:
+      parent1: {age: 28, employment_income: 30_000}
+      infant1:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+        vt_ccfap_has_protective_services_authorization: {2026-04: true}
+      parent2: {age: 28, employment_income: 30_000}
+      infant2:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+    tax_units:
+      a: {members: [parent1, infant1]}
+      b: {members: [parent2, infant2]}
+    spm_units:
+      a: {members: [parent1, infant1], spm_unit_assets: 1_000_000.01}
+      b: {members: [parent2, infant2], spm_unit_assets: 1_000_000.01}
+    households:
+      a: {members: [parent1, infant1], state_code: VT}
+      b: {members: [parent2, infant2], state_code: VT}
+  output:
+    # Both exceed $1 million by a cent. Only the first infant has one
+    # covered month. $495 x 52 / 12 - $0 = $2,145 for the entire year.
+    vt_ccfap_protective_services_waiver:
+      2026-03: [false, false, false, false]
+      2026-04: [false, true, false, false]
+      2026-05: [false, false, false, false]
+    vt_ccfap_categorically_exempt:
+      2026-04: [true, false]
+    vt_child_care_subsidies: [2_145, 0]
+
+- name: An authorization entered on an adult cannot exempt a different child
+  period: 2026-01
+  input:
+    people:
+      adult:
+        age: 30
+        employment_income: 180_000
+        vt_ccfap_has_protective_services_authorization: true
+      infant:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+    spm_units:
+      family: {members: [adult, infant], spm_unit_assets: 0}
+    households:
+      home: {members: [adult, infant], state_code: VT}
+  output:
+    # The infant has no exemption. $180,000 > $21,640 x 5.75 = $124,430.
+    # The family fails the income test and receives $0.
+    vt_ccfap_protective_services_waiver: [false, false]
+    vt_ccfap_categorically_exempt: false
+    vt_ccfap: 0
+
+- name: One cent around the income limit without an authorization
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 31, employment_income: 148_463.99}
+      baby1:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+      parent2: {age: 31, employment_income: 148_464}
+      baby2:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+      parent3: {age: 31, employment_income: 148_464.01}
+      baby3:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+        vt_ccfap_has_protective_services_authorization: false
+    tax_units:
+      a: {members: [parent1, baby1]}
+      b: {members: [parent2, baby2]}
+      c: {members: [parent3, baby3]}
+    spm_units:
+      a: {members: [parent1, baby1]}
+      b: {members: [parent2, baby2]}
+      c: {members: [parent3, baby3]}
+    households:
+      a: {members: [parent1, baby1], state_code: VT}
+      b: {members: [parent2, baby2], state_code: VT}
+      c: {members: [parent3, baby3], state_code: VT}
+  output:
+    # A family of two reads the column for 3 or less. The October 6, 2024 schedule
+    # ends at $12,372 a month, $148,464 a year. At and one cent below the limit,
+    # ($471 - $425) x 52 / 12 = $199.33. One cent above pays $0.
+    vt_ccfap_income_eligible: [true, true, false]
+    vt_ccfap: [199.33, 199.33, 0]

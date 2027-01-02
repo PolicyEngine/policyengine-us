@@ -1,0 +1,74 @@
+# Placements and protective services with the license or the parents' IDs left blank.
+
+
+- name: Foster and relative homes with the license left blank, each beside the others.
+  period: 2026
+  input:
+    people:
+      foster_parent: {age: 35, employment_income: 18_000}
+      foster: {age: 2, immigration_status: CITIZEN, is_in_foster_care: true}
+      relative: {age: 45, employment_income: 18_000}
+      protected: {age: 2, immigration_status: CITIZEN, parent_1_id: 99, receives_or_needs_protective_services: true}
+      worker: {age: 35, employment_income: 18_000, is_tax_unit_head: true}
+      idle_spouse: {age: 34, is_tax_unit_spouse: true}
+      second_foster: {age: 2, immigration_status: CITIZEN, is_in_foster_care: true}
+      licensed: {age: 35, is_licensed_foster_parent: true}
+      third_foster: {age: 2, immigration_status: CITIZEN, is_in_foster_care: true}
+      lodger: {age: 40, employment_income: 18_000}
+    tax_units:
+      t1: {members: [foster_parent, foster]}
+      t2: {members: [relative, protected]}
+      t3: {members: [worker, idle_spouse, second_foster]}
+      t4: {members: [licensed]}
+      t5: {members: [lodger, third_foster]}
+    spm_units:
+      blank_license: {members: [foster_parent, foster], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+      relative_home: {members: [relative, protected], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+      idle_second_parent: {members: [worker, idle_spouse, second_foster], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+      licensed_without_work: {members: [licensed, third_foster, lodger], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    households:
+      h1: {members: [foster_parent, foster], state_code: NV, county: CLARK_COUNTY_NV}
+      h2: {members: [relative, protected], state_code: NV, county: CLARK_COUNTY_NV}
+      h3: {members: [worker, idle_spouse, second_foster], state_code: NV, county: CLARK_COUNTY_NV}
+      h4: {members: [licensed, third_foster, lodger], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # Each child's own income is $0. A working filer who claims the child
+    # passes, so the state pays the $7,200 bill. In the third home one spouse
+    # has no activity. In the fourth the licensed parent doesn't work, and the
+    # lodger who claims the child doesn't stand in.
+    nv_ccdp: [7_200, 7_200, 0, 0]
+
+- name: Protective services and a placement waive the household's copay.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, employment_income: 24_000}
+      child: {age: 2, person_id: 2, parent_1_id: 1, immigration_status: CITIZEN, receives_or_needs_protective_services: true}
+      second_parent: {age: 35, person_id: 3, employment_income: 30_000}
+      protected: {age: 2, person_id: 4, parent_1_id: 3, immigration_status: CITIZEN, receives_or_needs_protective_services: true, pre_subsidy_childcare_expenses: 4_800}
+      sibling: {age: 4, person_id: 5, parent_1_id: 3, immigration_status: CITIZEN, pre_subsidy_childcare_expenses: 4_800}
+      foster_parent: {age: 35, person_id: 6, employment_income: 24_000, is_licensed_foster_parent: true}
+      foster: {age: 2, person_id: 7, immigration_status: CITIZEN, is_in_foster_care: true, pre_subsidy_childcare_expenses: 7_200}
+      own: {age: 4, person_id: 8, parent_1_id: 6, immigration_status: CITIZEN, pre_subsidy_childcare_expenses: 7_200}
+      ordinary_parent: {age: 35, person_id: 9, employment_income: 24_000}
+      ordinary_child: {age: 2, person_id: 10, parent_1_id: 9, immigration_status: CITIZEN}
+    tax_units:
+      t1: {members: [parent, child]}
+      t2: {members: [second_parent, protected, sibling]}
+      t3: {members: [foster_parent, foster, own]}
+      t4: {members: [ordinary_parent, ordinary_child]}
+    spm_units:
+      protected_at_home: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 4_800}
+      protected_and_sibling: {members: [second_parent, protected, sibling]}
+      foster_and_own: {members: [foster_parent, foster, own]}
+      ordinary: {members: [ordinary_parent, ordinary_child], spm_unit_pre_subsidy_childcare_expenses: 4_800}
+    households:
+      h1: {members: [parent, child], state_code: NV, county: CLARK_COUNTY_NV}
+      h2: {members: [second_parent, protected, sibling], state_code: NV, county: CLARK_COUNTY_NV}
+      h3: {members: [foster_parent, foster, own], state_code: NV, county: CLARK_COUNTY_NV}
+      h4: {members: [ordinary_parent, ordinary_child], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # State Plan 3.3.1 and MS 163 waive the first three copays: $4,800, two
+    # bills of $4,800 and two of $7,200. $24,000 / 12 = $2,000 puts the
+    # ordinary pair in the $90 band: $4,800 - 12 x $90 = $3,720.
+    nv_ccdp: [4_800, 9_600, 14_400, 3_720]

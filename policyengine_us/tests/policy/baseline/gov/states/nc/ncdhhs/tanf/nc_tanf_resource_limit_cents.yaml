@@ -1,0 +1,39 @@
+# 10A NCAC 71W .0407: resources may be as high as $3,000, and those of a child on SSI
+# don't count, whatever cents they end in.
+
+- name: Savings of exactly $3,000 pass next to a child on SSI with $1,500.14.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: 35, bank_account_assets: 2_999.99}
+      ssi_child_1: &ssi_child {age: 8, receives_ssi: true, bank_account_assets: 1_500.14}
+      child_1: &child {age: 4}
+      parent_2: {age: 35, bank_account_assets: 3_000}
+      ssi_child_2: *ssi_child
+      child_2: *child
+      parent_3: {age: 35, bank_account_assets: 3_000.01}
+      ssi_child_3: *ssi_child
+      child_3: *child
+      parent_4: {age: 35, bank_account_assets: 999.99, stock_assets: 1_000, bond_assets: 1_000}
+      ssi_child_4: *ssi_child
+      child_4: {age: 4, bank_account_assets: 0.01}
+    tax_units:
+      return_1: {members: [parent_1, ssi_child_1, child_1]}
+      return_2: {members: [parent_2, ssi_child_2, child_2]}
+      return_3: {members: [parent_3, ssi_child_3, child_3]}
+      return_4: {members: [parent_4, ssi_child_4, child_4]}
+    spm_units:
+      cent_below: {members: [parent_1, ssi_child_1, child_1]}
+      at_limit: {members: [parent_2, ssi_child_2, child_2]}
+      cent_above: {members: [parent_3, ssi_child_3, child_3]}
+      four_accounts: {members: [parent_4, ssi_child_4, child_4]}
+    households:
+      home_1: {members: [parent_1, ssi_child_1, child_1], state_code: NC}
+      home_2: {members: [parent_2, ssi_child_2, child_2], state_code: NC}
+      home_3: {members: [parent_3, ssi_child_3, child_3], state_code: NC}
+      home_4: {members: [parent_4, ssi_child_4, child_4], state_code: NC}
+  output:
+    nc_tanf_resources_eligible: [true, true, false, true]
+    # The parent and the second child get half of $472 a month: 12 x $236 = $2,832.
+    nc_tanf: [2_832, 2_832, 0, 2_832]

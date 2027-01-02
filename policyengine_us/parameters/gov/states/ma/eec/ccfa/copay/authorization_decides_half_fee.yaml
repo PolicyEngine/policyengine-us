@@ -1,0 +1,16 @@
+description: Massachusetts uses the child's stated care authorization to determine whether the half parent fee applies under the Child Care Financial Assistance program.
+
+values:
+  2020-01-01: false
+  # Use the policy title date pending confirmation of the effective date.
+  2026-05-06: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Massachusetts CCFA authorization determines the half parent fee
+  reference:
+    - title: Financial Assistance Policy Guide, Chapter 11.2(A)(3)
+      href: https://www.mass.gov/doc/eecs-financial-assistance-policy-guide-february-1-2022/download#page=76
+    - title: EEC Income Eligible Child Care Financial Assistance Consolidated Policies, May 6, 2026
+      href: https://www.mass.gov/doc/eec-ccfa-2026-04-income-eligible-consolidated-policies-may-6-2026/download#page=46

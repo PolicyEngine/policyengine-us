@@ -31,7 +31,7 @@ class wa_sfa_student_pathway_eligible(Variable):
         # is_in_secondary_school includes it. Attending a technical institution
         # doesn't show the level.
         in_secondary = person("is_in_secondary_school", year)
-        full_time_or_disabled = person("is_full_time_student", year) | person(
-            "is_disabled", year
+        full_time = person("is_full_time_student", year) & ~person(
+            "wa_tanf_attends_school_part_time", year
         )
-        return in_age_range & in_secondary & full_time_or_disabled
+        return in_age_range & in_secondary & (full_time | person("is_disabled", year))

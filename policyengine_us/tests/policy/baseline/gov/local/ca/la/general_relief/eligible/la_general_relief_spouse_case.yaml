@@ -1,0 +1,950 @@
+- name: Applicant couple living with an adult child who files alone
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: {2026: 40}
+      spouse:
+        age: {2026: 40}
+      adult_child:
+        age: {2026: 25}
+    families:
+      family:
+        members: [head, spouse, adult_child]
+    tax_units:
+      couple_tax_unit:
+        members: [head, spouse]
+      child_tax_unit:
+        members: [adult_child]
+    spm_units:
+      spm_unit:
+        members: [head, spouse, adult_child]
+        la_general_relief_recipient: {2026: false}
+        la_general_relief_net_income: {2026: 3_600} # $300 per month
+    households:
+      household:
+        members: [head, spouse, adult_child]
+        in_la: {2026: true}
+  output:
+    # The adult child is not one of the two spouses (GR 44-203). ABP 392 (Rev. 05/2026), p. 4: $375 limit for two.
+    # County Code 2.102.100(A), (I). No earnings exempt any of the
+    # supplied case income, leaving $375 - $3,600 / 12 = $75.
+    la_general_relief_spouse_case: true
+    la_general_relief_net_income_limit: 375
+    la_general_relief_eligible: true
+    la_general_relief_base_amount: 75
+    la_general_relief: 75
+
+- name: Recipient couple living with an adult child who files alone
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: {2026: 40}
+        irs_employment_income: {2026: 8_160}
+      spouse:
+        age: {2026: 40}
+      adult_child:
+        age: {2026: 25}
+    families:
+      family:
+        members: [head, spouse, adult_child]
+    tax_units:
+      couple_tax_unit:
+        members: [head, spouse]
+      child_tax_unit:
+        members: [adult_child]
+    spm_units:
+      spm_unit:
+        members: [head, spouse, adult_child]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 8_160} # $680 per month
+    households:
+      household:
+        members: [head, spouse, adult_child]
+        in_la: {2026: true}
+  output:
+    # ABP 392 (Rev. 05/2026), p. 7: $775 for two people, with a reduced grant through $774.
+    # $375 - ($680 - $400) = $95 under County Code 2.102.100(I).
+    la_general_relief_spouse_case: true
+    la_general_relief_net_income_limit: 775
+    la_general_relief_eligible: true
+    la_general_relief_base_amount: 95
+    la_general_relief: 95
+
+- name: Adult child does not replace a spouse ineligible on immigration status
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: {2026: 40}
+      spouse:
+        age: {2026: 40}
+        immigration_status: {2026: UNDOCUMENTED}
+      adult_child:
+        age: {2026: 25}
+    families:
+      family:
+        members: [head, spouse, adult_child]
+    tax_units:
+      couple_tax_unit:
+        members: [head, spouse]
+      child_tax_unit:
+        members: [adult_child]
+    spm_units:
+      spm_unit:
+        members: [head, spouse, adult_child]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 8_160} # $680 per month
+    households:
+      household:
+        members: [head, spouse, adult_child]
+        in_la: {2026: true}
+  output:
+    # GR 44-203 counts spouses as two only if both receive GR. $680 is over the $621 limit for one.
+    la_general_relief_spouse_case: false
+    la_general_relief_net_income_limit: 621
+    la_general_relief_eligible: false
+    la_general_relief_base_amount: 0
+    la_general_relief: 0
+
+- name: Two couples in one home, all four eligible
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: {2026: 40}
+        irs_employment_income: {2026: 8_160}
+      spouse:
+        age: {2026: 40}
+      second_head:
+        age: {2026: 40}
+      second_spouse:
+        age: {2026: 40}
+    families:
+      family:
+        members: [head, spouse, second_head, second_spouse]
+    tax_units:
+      first_tax_unit:
+        members: [head, spouse]
+      second_tax_unit:
+        members: [second_head, second_spouse]
+    spm_units:
+      spm_unit:
+        members: [head, spouse, second_head, second_spouse]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 8_160} # $680 per month
+    households:
+      household:
+        members: [head, spouse, second_head, second_spouse]
+        in_la: {2026: true}
+  output:
+    # The model pays one grant per SPM unit, so it pays the two-person grant.
+    # ABP 392 (Rev. 05/2026), p. 7: $775 for two people, with a reduced grant through $774.
+    # $375 - ($680 - $400) = $95 under County Code 2.102.100(I).
+    la_general_relief_spouse_case: true
+    la_general_relief_net_income_limit: 775
+    la_general_relief_eligible: true
+    la_general_relief_base_amount: 95
+    la_general_relief: 95
+
+- name: Two couples in one home, each with one ineligible spouse
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: {2026: 40}
+      spouse:
+        age: {2026: 40}
+        immigration_status: {2026: UNDOCUMENTED}
+      second_head:
+        age: {2026: 40}
+      second_spouse:
+        age: {2026: 40}
+        immigration_status: {2026: UNDOCUMENTED}
+    families:
+      family:
+        members: [head, spouse, second_head, second_spouse]
+    tax_units:
+      first_tax_unit:
+        members: [head, spouse]
+      second_tax_unit:
+        members: [second_head, second_spouse]
+    spm_units:
+      spm_unit:
+        members: [head, spouse, second_head, second_spouse]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 8_160} # $680 per month
+    households:
+      household:
+        members: [head, spouse, second_head, second_spouse]
+        in_la: {2026: true}
+  output:
+    # Two people are eligible, but they are not married to each other.
+    # GR 44-203 counts spouses as two only if both receive GR. $680 is over the $621 limit for one.
+    la_general_relief_spouse_case: false
+    la_general_relief_net_income_limit: 621
+    la_general_relief_eligible: false
+    la_general_relief_base_amount: 0
+    la_general_relief: 0
+
+- name: Spouses who file separately
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: {2026: 40}
+        irs_employment_income: {2026: 8_160}
+      spouse:
+        age: {2026: 40}
+    marital_units:
+      couple:
+        members: [head, spouse]
+    families:
+      family:
+        members: [head, spouse]
+    tax_units:
+      head_tax_unit:
+        members: [head]
+      spouse_tax_unit:
+        members: [spouse]
+    spm_units:
+      spm_unit:
+        members: [head, spouse]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 8_160} # $680 per month
+    households:
+      household:
+        members: [head, spouse]
+        in_la: {2026: true}
+  output:
+    # GR 44-203 counts spouses, however they file taxes.
+    # ABP 392 (Rev. 05/2026), p. 7: $775 for two people, with a reduced grant through $774.
+    # $375 - ($680 - $400) = $95 under County Code 2.102.100(I).
+    la_general_relief_spouse_case: true
+    la_general_relief_net_income_limit: 775
+    la_general_relief_eligible: true
+    la_general_relief_base_amount: 95
+    la_general_relief: 95
+
+- name: Spouses who file separately living with an adult child
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: {2026: 40}
+        irs_employment_income: {2026: 8_160}
+      spouse:
+        age: {2026: 40}
+      adult_child:
+        age: {2026: 25}
+    marital_units:
+      couple:
+        members: [head, spouse]
+      child_marital_unit:
+        members: [adult_child]
+    families:
+      family:
+        members: [head, spouse, adult_child]
+    tax_units:
+      head_tax_unit:
+        members: [head]
+      spouse_tax_unit:
+        members: [spouse]
+      child_tax_unit:
+        members: [adult_child]
+    spm_units:
+      spm_unit:
+        members: [head, spouse, adult_child]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 8_160} # $680 per month
+    households:
+      household:
+        members: [head, spouse, adult_child]
+        in_la: {2026: true}
+  output:
+    # ABP 392 (Rev. 05/2026), p. 7: $775 for two people, with a reduced grant through $774.
+    # $375 - ($680 - $400) = $95 under County Code 2.102.100(I).
+    la_general_relief_spouse_case: true
+    la_general_relief_net_income_limit: 775
+    la_general_relief_eligible: true
+    la_general_relief_base_amount: 95
+    la_general_relief: 95
+
+- name: Spouses who file separately, one ineligible, living with an adult child
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: {2026: 40}
+      spouse:
+        age: {2026: 40}
+        immigration_status: {2026: UNDOCUMENTED}
+      adult_child:
+        age: {2026: 25}
+    marital_units:
+      couple:
+        members: [head, spouse]
+      child_marital_unit:
+        members: [adult_child]
+    families:
+      family:
+        members: [head, spouse, adult_child]
+        is_married: {2026: true}
+    tax_units:
+      head_tax_unit:
+        members: [head]
+      spouse_tax_unit:
+        members: [spouse]
+      child_tax_unit:
+        members: [adult_child]
+    spm_units:
+      spm_unit:
+        members: [head, spouse, adult_child]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 8_160} # $680 per month
+    households:
+      household:
+        members: [head, spouse, adult_child]
+        in_la: {2026: true}
+  output:
+    # GR 44-203 counts spouses as two only if both receive GR. $680 is over the $621 limit for one.
+    la_general_relief_spouse_case: false
+    la_general_relief_net_income_limit: 621
+    la_general_relief_eligible: false
+    la_general_relief_base_amount: 0
+    la_general_relief: 0
+
+- name: Separate filers identified only by a married family, living with an unrelated adult
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: {2026: 40}
+        irs_employment_income: {2026: 8_160}
+      spouse:
+        age: {2026: 40}
+      roommate:
+        age: {2026: 40}
+    families:
+      couple_family:
+        members: [head, spouse]
+        is_married: {2026: true}
+      roommate_family:
+        members: [roommate]
+    tax_units:
+      head_tax_unit:
+        members: [head]
+      spouse_tax_unit:
+        members: [spouse]
+      roommate_tax_unit:
+        members: [roommate]
+    spm_units:
+      spm_unit:
+        members: [head, spouse, roommate]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 8_160} # $680 per month
+    households:
+      household:
+        members: [head, spouse, roommate]
+        in_la: {2026: true}
+  output:
+    # ABP 392 (Rev. 05/2026), p. 7: $775 for two people, with a reduced grant through $774.
+    # $375 - ($680 - $400) = $95 under County Code 2.102.100(I).
+    la_general_relief_spouse_case: true
+    la_general_relief_net_income_limit: 775
+    la_general_relief_eligible: true
+    la_general_relief_base_amount: 95
+    la_general_relief: 95
+
+- name: Married family with separate filers and an adult child, spouses not identified
+  period: 2026-06
+  input:
+    people:
+      head:
+        age: {2026: 40}
+      spouse:
+        age: {2026: 40}
+      adult_child:
+        age: {2026: 25}
+    families:
+      family:
+        members: [head, spouse, adult_child]
+        is_married: {2026: true}
+    tax_units:
+      head_tax_unit:
+        members: [head]
+      spouse_tax_unit:
+        members: [spouse]
+      child_tax_unit:
+        members: [adult_child]
+    spm_units:
+      spm_unit:
+        members: [head, spouse, adult_child]
+        la_general_relief_recipient: {2026: false}
+        la_general_relief_net_income: {2026: 3_600} # $300 per month
+    households:
+      household:
+        members: [head, spouse, adult_child]
+        in_la: {2026: true}
+  output:
+    # All three adults are eligible, so both spouses are, whichever two they are.
+    # County Code 2.102.100(A), (I). No earnings exempt any of the
+    # supplied case income, leaving $375 - $3,600 / 12 = $75.
+    la_general_relief_spouse_case: true
+    la_general_relief_net_income_limit: 375
+    la_general_relief_eligible: true
+    la_general_relief_base_amount: 75
+    la_general_relief: 75
+
+- name: Couple does not make a relative's separate home a two-person case
+  period: 2026-06
+  input:
+    people:
+      head:
+        age: {2026: 40}
+        irs_employment_income: {2026: 1}
+      spouse:
+        age: {2026: 40}
+      adult_child:
+        age: {2026: 25}
+      dependent_student:
+        age: {2026: 20}
+        is_full_time_student: {2026: true}
+      grandparent:
+        age: {2026: 65}
+        ssi: {2026: 0} # GR 44-203 excludes SSI recipients.
+    families:
+      family:
+        members: [head, spouse, adult_child, dependent_student, grandparent]
+    tax_units:
+      couple_tax_unit:
+        members: [head, spouse, dependent_student]
+      child_tax_unit:
+        members: [adult_child]
+      grandparent_tax_unit:
+        members: [grandparent]
+    spm_units:
+      couple_home:
+        members: [head, spouse, adult_child]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 0}
+      grandparent_home:
+        members: [dependent_student, grandparent]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 0}
+    households:
+      couple_household:
+        members: [head, spouse, adult_child]
+        in_la: {2026: true}
+      grandparent_household:
+        members: [dependent_student, grandparent]
+        in_la: {2026: true}
+  output:
+    # GR 44-203: the couple are two and the grandparent is one.
+    # GR 44-301 budgets are $375 for two and $221 for one. $0 net income is below $201.
+    la_general_relief_spouse_case: [true, false]
+    la_general_relief_net_income_limit: [775, 621]
+    la_general_relief_base_amount: [375, 221]
+    la_general_relief: [375, 221]
+
+- name: Spouse living apart is not paired with an adult child
+  period: 2026-06
+  input:
+    people:
+      head:
+        age: {2026: 40}
+      spouse:
+        age: {2026: 40}
+      adult_child:
+        age: {2026: 25}
+    marital_units:
+      couple:
+        members: [head, spouse]
+      child_marital_unit:
+        members: [adult_child]
+    families:
+      head_family:
+        members: [head]
+      spouse_family:
+        members: [spouse, adult_child]
+    tax_units:
+      couple_tax_unit:
+        members: [head, spouse]
+      child_tax_unit:
+        members: [adult_child]
+    spm_units:
+      head_home:
+        members: [head]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 8_160} # $680 per month
+      spouse_home:
+        members: [spouse, adult_child]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 8_160} # $680 per month
+    households:
+      head_household:
+        members: [head]
+        in_la: {2026: true}
+      spouse_household:
+        members: [spouse, adult_child]
+        in_la: {2026: true}
+  output:
+    # Neither home holds two spouses. $680 is over the $621 limit for one.
+    la_general_relief_spouse_case: [false, false]
+    la_general_relief_net_income_limit: [621, 621]
+    la_general_relief_eligible: [false, false]
+    la_general_relief_base_amount: [0, 0]
+    la_general_relief: [0, 0]
+
+- name: Applicant parents and their separated adult child all file alone
+  period: 2026-06
+  input:
+    people:
+      head:
+        age: {2026: 40}
+      spouse:
+        age: {2026: 40}
+      adult_child:
+        age: {2026: 25}
+        is_separated: {2026: true}
+    families:
+      family:
+        members: [head, spouse, adult_child]
+        is_married: {2026: true}
+    tax_units:
+      head_tax_unit:
+        members: [head]
+      spouse_tax_unit:
+        members: [spouse]
+      child_tax_unit:
+        members: [adult_child]
+    spm_units:
+      spm_unit:
+        members: [head, spouse, adult_child]
+        la_general_relief_recipient: {2026: false}
+        la_general_relief_net_income: {2026: 3_600} # $300 per month
+    households:
+      household:
+        members: [head, spouse, adult_child]
+        in_la: {2026: true}
+  output:
+    # Only the parents are nonseparated heads. $300 is below the $375 applicant limit.
+    # County Code 2.102.100(A), (I). No earnings exempt any of the
+    # supplied case income, leaving $375 - $3,600 / 12 = $75.
+    la_general_relief_spouse_case: true
+    la_general_relief_net_income_limit: 375
+    la_general_relief_eligible: true
+    la_general_relief_base_amount: 75
+    la_general_relief: 75
+
+- name: Recipient parents and their separated adult child all file alone
+  period: 2026-06
+  absolute_error_margin: 0.005
+  input:
+    people:
+      head:
+        age: {2026: 40}
+        irs_employment_income: {2026: 8_160}
+      spouse:
+        age: {2026: 40}
+      adult_child:
+        age: {2026: 25}
+        is_separated: {2026: true}
+    families:
+      family:
+        members: [head, spouse, adult_child]
+        is_married: {2026: true}
+    tax_units:
+      head_tax_unit:
+        members: [head]
+      spouse_tax_unit:
+        members: [spouse]
+      child_tax_unit:
+        members: [adult_child]
+    spm_units:
+      spm_unit:
+        members: [head, spouse, adult_child]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 8_160} # $680 per month
+    households:
+      household:
+        members: [head, spouse, adult_child]
+        in_la: {2026: true}
+  output:
+    # Only the parents are nonseparated heads. $375 - ($680 - $400) = $95.
+    la_general_relief_spouse_case: true
+    la_general_relief_net_income_limit: 775
+    la_general_relief_eligible: true
+    la_general_relief_base_amount: 95
+    la_general_relief: 95
+
+- name: One spouse receives $100 of monthly SSI on a joint return
+  period: 2026-06
+  input:
+    people:
+      head:
+        age: {2026: 40}
+      spouse:
+        age: {2026: 40}
+        ssi: {2026: 1_200}
+    families:
+      family:
+        members: [head, spouse]
+        is_married: {2026: true}
+    tax_units:
+      couple: {members: [head, spouse]}
+    spm_units:
+      home:
+        members: [head, spouse]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 1_200}
+    households:
+      household:
+        members: [head, spouse]
+        in_la: {2026: true}
+  output:
+    # GR 44-203 counts one recipient. $100 is below $201 and does not reduce the $221 grant.
+    la_general_relief_spouse_case: false
+    la_general_relief_net_income_limit: 621
+    la_general_relief: 221
+
+- name: Separate returns in one marital unit with one spouse on SSI
+  period: 2026-06
+  input:
+    people:
+      head:
+        age: {2026: 40}
+      spouse:
+        age: {2026: 40}
+        ssi: {2026: 1_200}
+    marital_units:
+      couple:
+        members: [head, spouse]
+    families:
+      family:
+        members: [head, spouse]
+    tax_units:
+      first: {members: [head]}
+      second: {members: [spouse]}
+    spm_units:
+      home:
+        members: [head, spouse]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 1_200}
+    households:
+      household:
+        members: [head, spouse]
+        in_la: {2026: true}
+  output:
+    # GR 44-203 counts one recipient. $100 is below $201 and does not reduce the $221 grant.
+    la_general_relief_spouse_case: false
+    la_general_relief_net_income_limit: 621
+    la_general_relief: 221
+
+- name: A separate-filing adult child cannot replace a spouse on SSI
+  period: 2026-06
+  input:
+    people:
+      head:
+        age: {2026: 40}
+      spouse:
+        age: {2026: 40}
+        ssi: {2026: 1_200}
+      child:
+        age: {2026: 25}
+    families:
+      family:
+        members: [head, spouse, child]
+        is_married: {2026: true}
+    tax_units:
+      first: {members: [head]}
+      second: {members: [spouse]}
+      separate: {members: [child]}
+    spm_units:
+      home:
+        members: [head, spouse, child]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 1_200}
+    households:
+      household:
+        members: [head, spouse, child]
+        in_la: {2026: true}
+  output:
+    # GR 44-203 counts one recipient. $100 is below $201 and does not reduce the $221 grant.
+    la_general_relief_spouse_case: false
+    la_general_relief_net_income_limit: 621
+    la_general_relief: 221
+
+- name: A joint filer on SSI lives with a spouse and an adult child
+  period: 2026-06
+  input:
+    people:
+      head:
+        age: {2026: 40}
+      spouse:
+        age: {2026: 40}
+        ssi: {2026: 1_200}
+      child:
+        age: {2026: 25}
+    families:
+      family:
+        members: [head, spouse, child]
+        is_married: {2026: true}
+    tax_units:
+      couple: {members: [head, spouse]}
+      separate: {members: [child]}
+    spm_units:
+      home:
+        members: [head, spouse, child]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 1_200}
+    households:
+      household:
+        members: [head, spouse, child]
+        in_la: {2026: true}
+  output:
+    # GR 44-203 counts one recipient. $100 is below $201 and does not reduce the $221 grant.
+    la_general_relief_spouse_case: false
+    la_general_relief_net_income_limit: 621
+    la_general_relief: 221
+
+- name: Separate filers in one marital unit lived apart all year
+  period: 2026-06
+  input:
+    people:
+      head:
+        age: {2026: 40}
+      spouse:
+        age: {2026: 40}
+    marital_units:
+      couple:
+        members: [head, spouse]
+        marital_unit_lived_apart: {2026: true}
+    families:
+      family:
+        members: [head, spouse]
+    tax_units:
+      first: {members: [head]}
+      second: {members: [spouse]}
+    spm_units:
+      home:
+        members: [head, spouse]
+        la_general_relief_recipient: {2026: true}
+        la_general_relief_net_income: {2026: 0}
+    households:
+      household:
+        members: [head, spouse]
+        in_la: {2026: true}
+  output:
+    # GR 44-203 counts one recipient. No income reduces the $221 grant.
+    la_general_relief_spouse_case: false
+    la_general_relief_net_income_limit: 621
+    la_general_relief: 221
+
+- name: Only the spouses supply income, withholding and exemptions
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      grandmother_a: {age: {2026: 40}}
+      grandmother_b: {age: {2026: 40}}
+      grandmother_other: {age: {2026: 70}, ssi: {2026: 0}, social_security: {2026: 3600}}
+      child_a: {age: {2026: 40}, total_unemployment_compensation: {2026: 3600}}
+      child_b: {age: {2026: 40}}
+      child_other: {age: {2026: 25}, irs_employment_income: {2026: 2400}}
+    families:
+      grandmother: {members: [grandmother_a, grandmother_b, grandmother_other]}
+      child: {members: [child_a, child_b, child_other]}
+    tax_units:
+      grandmother_a: {members: [grandmother_a]}
+      grandmother_b: {members: [grandmother_b]}
+      grandmother_other: {members: [grandmother_other]}
+      child_a: {members: [child_a]}
+      child_b: {members: [child_b]}
+      child_other: {members: [child_other], employee_payroll_tax: {2026: 216}}
+    marital_units:
+      grandmother: {members: [grandmother_a, grandmother_b]}
+      grandmother_other: {members: [grandmother_other]}
+      child: {members: [child_a, child_b]}
+      child_other: {members: [child_other]}
+    spm_units:
+      grandmother: {members: [grandmother_a, grandmother_b, grandmother_other], la_general_relief_recipient: {2026: true}}
+      child: {members: [child_a, child_b, child_other], la_general_relief_recipient: {2026: true}}
+    households:
+      grandmother: {members: [grandmother_a, grandmother_b, grandmother_other], in_la: {2026: true}, state_code: {2026: CA}}
+      child: {members: [child_a, child_b, child_other], in_la: {2026: true}, state_code: {2026: CA}}
+  output:
+    # Exclude other returns under GR 44-203. Only $300 of unemployment reduces the second grant.
+    la_general_relief_net_income_limit: [375, 375]
+    la_general_relief_net_income: [0, 300]
+    la_general_relief: [375, 75]
+
+- name: A child’s wages cannot raise the recipient limit on supplied case income
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      supplied_a: {age: {2026: 40}}
+      supplied_b: {age: {2026: 40}}
+      supplied_other: {age: {2026: 25}, irs_employment_income: {2026: 4800}}
+    families:
+      supplied: {members: [supplied_a, supplied_b, supplied_other]}
+    tax_units:
+      supplied_a: {members: [supplied_a]}
+      supplied_b: {members: [supplied_b]}
+      supplied_other: {members: [supplied_other], employee_payroll_tax: {2026: 430}}
+    marital_units:
+      supplied: {members: [supplied_a, supplied_b]}
+      supplied_other: {members: [supplied_other]}
+    spm_units:
+      supplied: {members: [supplied_a, supplied_b, supplied_other], la_general_relief_recipient: {2026: true}, la_general_relief_net_income: {2026: 4500}}
+    households:
+      supplied: {members: [supplied_a, supplied_b, supplied_other], in_la: {2026: true}, state_code: {2026: CA}}
+  output:
+    # GR 44-203 excludes other relatives. Their pay cannot exempt any of the supplied $375.
+    la_general_relief_net_income_limit: 375
+    la_general_relief_net_income: 375
+    la_general_relief: 0
+
+- name: SSI excludes the spouse and their income on application and on aid
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      applicant_a: {age: {2026: 40}}
+      applicant_b: {age: {2026: 40}, ssi: {2026: 4499.88}}
+      recipient_a: {age: {2026: 40}}
+      recipient_b: {age: {2026: 40}, ssi: {2026: 4499.88}}
+    families:
+      applicant: {members: [applicant_a, applicant_b]}
+      recipient: {members: [recipient_a, recipient_b]}
+    tax_units:
+      applicant_a: {members: [applicant_a]}
+      applicant_b: {members: [applicant_b]}
+      recipient_a: {members: [recipient_a]}
+      recipient_b: {members: [recipient_b]}
+    marital_units:
+      applicant: {members: [applicant_a, applicant_b]}
+      recipient: {members: [recipient_a, recipient_b]}
+    spm_units:
+      applicant: {members: [applicant_a, applicant_b]}
+      recipient: {members: [recipient_a, recipient_b], la_general_relief_recipient: {2026: true}}
+    households:
+      applicant: {members: [applicant_a, applicant_b], in_la: {2026: true}, state_code: {2026: CA}}
+      recipient: {members: [recipient_a, recipient_b], in_la: {2026: true}, state_code: {2026: CA}}
+  output:
+    # GR 44-203 leaves one recipient with no countable income.
+    la_general_relief_spouse_case: [false, false]
+    la_general_relief: [221, 221]
+
+- name: Siblings sharing a separated parent beside a married couple in either order
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      siblings_a: {age: {2026: 35}, parent_1_id: {2026: 7}}
+      siblings_b: {age: {2026: 25}, parent_1_id: {2026: 7}}
+      siblings_other: {age: {2026: 60}, person_id: {2026: 7}, is_separated: {2026: true}}
+      couple_a: {age: {2026: 40}}
+      couple_b: {age: {2026: 40}}
+      reverse_other: {age: {2026: 60}, person_id: {2026: 7}, is_separated: {2026: true}}
+      reverse_b: {age: {2026: 25}, parent_1_id: {2026: 7}}
+      reverse_a: {age: {2026: 35}, parent_1_id: {2026: 7}}
+    families:
+      siblings: {members: [siblings_a, siblings_b, siblings_other], is_married: {2026: true}}
+      couple: {members: [couple_a, couple_b]}
+      reverse: {members: [reverse_other, reverse_b, reverse_a], is_married: {2026: true}}
+    tax_units:
+      siblings_a: {members: [siblings_a]}
+      siblings_b: {members: [siblings_b]}
+      siblings_other: {members: [siblings_other]}
+      couple_a: {members: [couple_a]}
+      couple_b: {members: [couple_b]}
+      reverse_other: {members: [reverse_other]}
+      reverse_b: {members: [reverse_b]}
+      reverse_a: {members: [reverse_a]}
+    marital_units:
+      siblings_a: {members: [siblings_a]}
+      siblings_b: {members: [siblings_b]}
+      siblings_other: {members: [siblings_other]}
+      couple: {members: [couple_a, couple_b]}
+      reverse_other: {members: [reverse_other]}
+      reverse_b: {members: [reverse_b]}
+      reverse_a: {members: [reverse_a]}
+    spm_units:
+      siblings: {members: [siblings_a, siblings_b, siblings_other]}
+      couple: {members: [couple_a, couple_b]}
+      reverse: {members: [reverse_other, reverse_b, reverse_a]}
+    households:
+      siblings: {members: [siblings_a, siblings_b, siblings_other], in_la: {2026: true}, state_code: {2026: CA}}
+      couple: {members: [couple_a, couple_b], in_la: {2026: true}, state_code: {2026: CA}}
+      reverse: {members: [reverse_other, reverse_b, reverse_a], in_la: {2026: true}, state_code: {2026: CA}}
+  output:
+    # A shared nonzero parent excludes both sibling pairings within their own families.
+    la_general_relief_spouse_case: [false, true, false]
+    la_general_relief: [221, 375, 221]
+
+- name: SSI in just one month excludes that month of the spouse’s income
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      partial_a: {age: {2026: 40}}
+      partial_b: {age: {2026: 40}, veterans_benefits: {2026: 1200}, ssi: {2026-06: 100}}
+      full_a: {age: {2026: 40}}
+      full_b: {age: {2026: 40}, veterans_benefits: {2026: 1200}}
+    families:
+      partial: {members: [partial_a, partial_b]}
+      full: {members: [full_a, full_b]}
+    tax_units:
+      partial_a: {members: [partial_a]}
+      partial_b: {members: [partial_b]}
+      full_a: {members: [full_a]}
+      full_b: {members: [full_b]}
+    marital_units:
+      partial: {members: [partial_a, partial_b]}
+      full: {members: [full_a, full_b]}
+    spm_units:
+      partial: {members: [partial_a, partial_b]}
+      full: {members: [full_a, full_b]}
+    households:
+      partial: {members: [partial_a, partial_b], in_la: {2026: true}, state_code: {2026: CA}}
+      full: {members: [full_a, full_b], in_la: {2026: true}, state_code: {2026: CA}}
+  output:
+    # GR 44-203 excludes June SSI and $100 of June benefits only in the first family.
+    la_general_relief_spouse_case: [false, true]
+    la_general_relief_gross_income: [91.66666666666667, 100]
+
+- name: Two parents remain possible partners when their adult child also files
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parents_a: {age: {2026: 40}, person_id: {2026: 10}}
+      parents_b: {age: {2026: 40}, person_id: {2026: 11}}
+      parents_other: {age: {2026: 25}, parent_1_id: {2026: 10}, parent_2_id: {2026: 11}, veterans_benefits: {2026: 3600}}
+    families:
+      parents: {members: [parents_a, parents_b, parents_other], is_married: {2026: true}}
+    tax_units:
+      parents_a: {members: [parents_a]}
+      parents_b: {members: [parents_b]}
+      parents_other: {members: [parents_other]}
+    spm_units:
+      parents: {members: [parents_a, parents_b, parents_other]}
+    households:
+      parents: {members: [parents_a, parents_b, parents_other], in_la: {2026: true}, state_code: {2026: CA}}
+  output:
+    # Neither parent can pair with the child. Only the two parents supply income.
+    la_general_relief_spouse_case: true
+    la_general_relief_gross_income: 0
+    la_general_relief: 375

@@ -1,0 +1,87 @@
+# Maryland Form 502 line 8 and Minn. Stat. 290.0132 subds. 1(c), 3.
+# The child's $5,000 never enters the parent's $60,000 federal AGI.
+# MD subtracts $0. MN subtracts $0 on both M1 and M1MT (line 15).
+# MN taxable income = $60,000 - $21,900 standard deduction - $5,050 exemption.
+- name: Maryland and Minnesota parents with and without a dependent refund
+  period: 2024
+  input:
+    people:
+      a: {age: 40, employment_income: 60_000}
+      b: {age: 17, is_tax_unit_dependent: true, employment_income: 3_000}
+      c: {age: 40, employment_income: 60_000}
+      d: {age: 17, is_tax_unit_dependent: true, employment_income: 3_000, salt_refund_income: 5_000}
+      e: {age: 40, employment_income: 60_000}
+      f: {age: 17, is_tax_unit_dependent: true, employment_income: 3_000}
+      g: {age: 40, employment_income: 60_000}
+      h: {age: 17, is_tax_unit_dependent: true, employment_income: 3_000, salt_refund_income: 5_000}
+    tax_units:
+      t1: {members: [a, b]}
+      t2: {members: [c, d]}
+      t3: {members: [e, f]}
+      t4: {members: [g, h]}
+    households:
+      h1: {members: [a, b], state_code: MD}
+      h2: {members: [c, d], state_code: MD}
+      h3: {members: [e, f], state_code: MN}
+      h4: {members: [g, h], state_code: MN}
+  output:
+    adjusted_gross_income: [60_000, 60_000, 60_000, 60_000]
+    tax_unit_salt_refund_income: [0, 0, 0, 0]
+    md_agi: [60_000, 60_000, 0, 0]
+    mn_taxable_income: [0, 0, 33_050, 33_050]
+    mn_amt_taxable_income: [0, 0, 60_000, 60_000]
+
+# Either filer contributes $5,000 to federal AGI and the same $5,000
+# to the state subtraction. There are no wages or other subtractions.
+- name: Head and spouse refunds in Maryland and Minnesota
+  period: 2024
+  input:
+    people:
+      a: {age: 40, is_tax_unit_head: true, salt_refund_income: 5_000}
+      b: {age: 40, is_tax_unit_head: true}
+      c: {age: 39, is_tax_unit_spouse: true, salt_refund_income: 5_000}
+      d: {age: 40, is_tax_unit_head: true, salt_refund_income: 5_000}
+      e: {age: 40, is_tax_unit_head: true}
+      f: {age: 39, is_tax_unit_spouse: true, salt_refund_income: 5_000}
+    tax_units:
+      t1: {members: [a]}
+      t2: {members: [b, c]}
+      t3: {members: [d]}
+      t4: {members: [e, f]}
+    households:
+      h1: {members: [a], state_code: MD}
+      h2: {members: [b, c], state_code: MD}
+      h3: {members: [d], state_code: MN}
+      h4: {members: [e, f], state_code: MN}
+  output:
+    adjusted_gross_income: [5_000, 5_000, 5_000, 5_000]
+    tax_unit_salt_refund_income: [5_000, 5_000, 5_000, 5_000]
+    md_total_subtractions: [5_000, 5_000, 0, 0]
+    mn_subtractions: [0, 0, 5_000, 5_000]
+    mn_amt_taxable_income: [0, 0, 0, 0]
+
+# Neither $2,000 nor $3,000 is on the return. Check the subtraction
+# itself because the regular income floor hides an extra $5,000.
+- name: Two dependent refunds at zero parental income in each state
+  period: 2024
+  input:
+    people:
+      a: {age: 40}
+      b: {age: 12, is_tax_unit_dependent: true, salt_refund_income: 2_000}
+      c: {age: 15, is_tax_unit_dependent: true, salt_refund_income: 3_000}
+      d: {age: 40}
+      e: {age: 12, is_tax_unit_dependent: true, salt_refund_income: 2_000}
+      f: {age: 15, is_tax_unit_dependent: true, salt_refund_income: 3_000}
+    tax_units:
+      t1: {members: [a, b, c]}
+      t2: {members: [d, e, f]}
+    households:
+      h1: {members: [a, b, c], state_code: MD}
+      h2: {members: [d, e, f], state_code: MN}
+  output:
+    adjusted_gross_income: [0, 0]
+    md_total_subtractions: [0, 0]
+    md_agi: [0, 0]
+    mn_subtractions: [0, 0]
+    mn_taxable_income: [0, 0]
+    mn_amt_taxable_income: [0, 0]

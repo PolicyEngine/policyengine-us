@@ -1,0 +1,13 @@
+description: Maine excludes wages of dependent children who meet the student conditions under the Temporary Assistance for Needy Families program when this is true.
+values:
+  2013-11-01: false
+  2024-06-04: true
+metadata:
+  unit: bool
+  period: month
+  label: Maine TANF student wage exclusion applies
+  reference:
+    - title: "10-144 C.M.R. Chapter 331, TANF Rule 118A, Chapters II and III #page 55,101"
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-06/TANF%20118A%20Rule%20Pages%20%28Clean%29.pdf#page=55
+    - title: 10-144 C.M.R. Chapter 331, TANF Rule 126A, Chapter III, B(2)(f)
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2025-11/TANF%20126A%20Rule%20Pages%20%28Clean%29%20.pdf#page=8

@@ -1,6 +1,59 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.general import has_input_or_carry_over
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+
+
+def _answer_in_period(answer, source, default):
+    if isinstance(answer, dict):
+        for key, value in answer.items():
+            if to_period(str(key)) == source:
+                return value
+    elif default is not None and to_period(default) == source:
+        return answer
+    return None
+
+
+def _heap_disability(person, period):
+    simulation = person.simulation
+    flag = "is_permanently_and_totally_disabled"
+    marker = "oh_liheap_disability_defaulted"
+    holder = simulation.get_holder(flag)
+    inputs = holder.get_input_periods(simulation.branch_name)
+    replacements = getattr(holder, "_ltss_set_inputs", ())
+    result = person("is_disabled", period)
+    situation = getattr(simulation, "situation_input", None) or getattr(
+        simulation, "_ltss_builder_input", None
+    )
+    records = (situation or {}).get("people")
+    default = (
+        getattr(simulation, "_ltss_builder_default_period", None)
+        or simulation.default_input_period
+    )
+    # Start with the proxy. Each later answer replaces only that person's
+    # earlier answer. A missing row in Core's boolean array looks like a no.
+    for source in sorted(inputs, key=lambda p: p.start):
+        if source.start > period.start:
+            break
+        answers = person(flag, source)
+        supplied = np.ones(person.count, dtype=bool)
+        # A replacement supplies every row even when its values match the
+        # original array. Only infer omissions for unreplaced periods.
+        replaced = (simulation.branch_name, source) in replacements
+        if not replaced and records and person.count % len(records) == 0:
+            original = [
+                _answer_in_period(record.get(flag), source, default)
+                for record in records.values()
+            ]
+            # Axes repeat the original people in order.
+            repeats = person.count // len(records)
+            if any(value is not None for value in original) and np.array_equal(
+                answers, np.tile(np.asarray(original, dtype=bool), repeats)
+            ):
+                supplied = np.tile([value is not None for value in original], repeats)
+        # A marked blank keeps the prior answer or proxy, even on replacement.
+        if has_input_for_period(simulation, marker, source):
+            supplied &= ~person(marker, source) | answers
+        result = where(supplied, answers, result)
+    return result
 
 
 class oh_liheap(Variable):
@@ -100,12 +153,7 @@ class oh_liheap(Variable):
         )
         targeting = payment.targeted
         age = spm_unit.members("age", period)
-        # Use general disability as a proxy only when nobody in the
-        # simulation supplied permanent and total disability for this year.
-        flag = "is_permanently_and_totally_disabled"
-        disabled = spm_unit.members(flag, period)
-        if not has_input_or_carry_over(spm_unit.simulation, flag, period):
-            disabled = spm_unit.members("is_disabled", period)
+        disabled = _heap_disability(spm_unit.members, period)
         targeted_member = (age >= targeting.elderly_age) | disabled
         if targeting.young_child_in_effect:
             # A child is five until the sixth birthday, also with a fractional age.

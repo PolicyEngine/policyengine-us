@@ -17,3 +17,23 @@ def weekly_payable(weekly_benefit_amount, gross_weekly_earnings, disregard_rate)
         np.floor(np.maximum(weekly_benefit_amount - reduction, 0)),
         0,
     )
+
+
+def fewest_weeks_paid(amount, full, reduced, max_weeks):
+    """Return the fewest weeks that can have paid ``amount``.
+
+    Each week paid ``full`` or, with earnings, ``reduced``, which is never more. If no
+    number of such weeks up to ``max_weeks`` gives exactly the amount, this is the number
+    of full payments it takes, rounded up.
+    """
+    fewest = np.ceil(amount / full)
+    # The more reduced weeks an amount has, the more weeks it takes in all. So count
+    # them down, and the last fit has the fewest weeks.
+    for reduced_weeks in range(int(np.max(max_weeks, initial=0)), -1, -1):
+        paid_reduced = reduced_weeks * reduced
+        full_weeks = np.round((amount - paid_reduced) / full)
+        weeks = full_weeks + reduced_weeks
+        is_exact = np.abs(full_weeks * full + paid_reduced - amount) < 0.01
+        fits = is_exact & (full_weeks >= 0) & (weeks <= max_weeks)
+        fewest = np.where(fits, weeks, fewest)
+    return fewest

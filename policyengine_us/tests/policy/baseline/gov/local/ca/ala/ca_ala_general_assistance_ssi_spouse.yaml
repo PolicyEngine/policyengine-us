@@ -1,0 +1,148 @@
+- name: Case 1, SSI spouse with a private pension
+  period: 2025-01
+  input:
+    people:
+      applicant:
+        age: 30
+        is_tax_unit_head_or_spouse: true
+        ssi: 0
+      spouse:
+        age: 70
+        is_tax_unit_head_or_spouse: true
+        ssi: 1
+        taxable_private_pension_income: 2_400
+    households:
+      household:
+        members: [applicant, spouse]
+        in_ala: true
+    tax_units:
+      couple:
+        members: [applicant, spouse]
+    spm_units:
+      unit:
+        members: [applicant, spouse]
+  output:
+    # One eligible adult with no countable income receives the full grant.
+    ca_ala_general_assistance_eligible_person: [true, false]
+    ca_ala_general_assistance_countable_income: 0
+    ca_ala_general_assistance: 336
+
+- name: Case 2, Spouse reports SSI and receives Social Security
+  period: 2025-01
+  input:
+    people:
+      applicant:
+        age: 30
+        is_tax_unit_head_or_spouse: true
+        ssi: 0
+      spouse:
+        age: 70
+        is_tax_unit_head_or_spouse: true
+        ssi: 0
+        receives_ssi: true
+        social_security_retirement: 6_000
+    households:
+      household:
+        members: [applicant, spouse]
+        in_ala: true
+    tax_units:
+      couple:
+        members: [applicant, spouse]
+    spm_units:
+      unit:
+        members: [applicant, spouse]
+  output:
+    # One eligible adult with no countable income receives the full grant.
+    ca_ala_general_assistance_eligible_person: [true, false]
+    ca_ala_general_assistance_countable_income: 0
+    ca_ala_general_assistance: 336
+
+- name: Case 3, Spouse receives only the state supplement and a private pension
+  period: 2025-01
+  input:
+    people:
+      applicant:
+        age: 30
+        is_tax_unit_head_or_spouse: true
+        ssi: 0
+      spouse:
+        age: 70
+        is_tax_unit_head_or_spouse: true
+        ssi: 0
+        ca_state_supplement_person: 1
+        taxable_private_pension_income: 12_600
+    households:
+      household:
+        members: [applicant, spouse]
+        in_ala: true
+    tax_units:
+      couple:
+        members: [applicant, spouse]
+    spm_units:
+      unit:
+        members: [applicant, spouse]
+  output:
+    # One eligible adult with no countable income receives the full grant.
+    ca_ala_general_assistance_eligible_person: [true, false]
+    ca_ala_general_assistance_countable_income: 0
+    ca_ala_general_assistance: 336
+
+- name: Case 4, Adult child lives with an SSI parent who receives a private pension
+  period: 2025-01
+  input:
+    people:
+      applicant:
+        age: 30
+        is_tax_unit_head_or_spouse: true
+        ssi: 0
+      parent:
+        age: 70
+        is_tax_unit_head_or_spouse: true
+        ssi: 1
+        taxable_private_pension_income: 2_400
+    households:
+      household:
+        members: [applicant, parent]
+        in_ala: true
+    tax_units:
+      child_unit:
+        members: [applicant]
+      parent_unit:
+        members: [parent]
+    spm_units:
+      unit:
+        members: [applicant, parent]
+  output:
+    # One eligible adult with no countable income receives the full grant.
+    ca_ala_general_assistance_eligible_person: [true, false]
+    ca_ala_general_assistance_countable_income: 0
+    ca_ala_general_assistance: 336
+
+- name: Case 5, SSI spouse with a private pension in 2016
+  period: 2016-01
+  input:
+    people:
+      applicant:
+        age: 30
+        is_tax_unit_head_or_spouse: true
+        ssi: 0
+      spouse:
+        age: 70
+        is_tax_unit_head_or_spouse: true
+        ssi: 1
+        taxable_private_pension_income: 2_400
+    households:
+      household:
+        members: [applicant, spouse]
+        in_ala: true
+    tax_units:
+      couple:
+        members: [applicant, spouse]
+    spm_units:
+      unit:
+        members: [applicant, spouse]
+  output:
+    # GA Regulations revised August 1, 2014, 9-3-2.6 and 9-5-1.78.
+    ca_ala_general_assistance_eligible_person: [true, false]
+    ca_ala_general_assistance_countable_income: 0
+    ca_ala_general_assistance: 336

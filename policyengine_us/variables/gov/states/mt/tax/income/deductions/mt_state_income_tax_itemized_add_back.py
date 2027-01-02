@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.salt import (
+    filer_real_estate_taxes,
+)
 from policyengine_us.tools.schedule_a_line_5a import line_5a_state_income_tax
 
 
@@ -27,7 +30,7 @@ class mt_state_income_tax_itemized_add_back(Variable):
         # holds sales tax. A supplied line 5a sets the amount.
         state_income_tax = line_5a_state_income_tax(tax_unit, period)
         local_income_tax = add(tax_unit, period, ["local_income_tax"])
-        property_taxes = tax_unit("real_estate_taxes", period) + max_(
+        property_taxes = filer_real_estate_taxes(tax_unit, period) + max_(
             0, tax_unit("mt_federal_itemized_personal_property_taxes", period)
         )
         other_taxes = local_income_tax + property_taxes

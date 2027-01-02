@@ -1985,10 +1985,10 @@
       h7: {members: [h7_mother, h7_stepfather, h7_child], state_code: MS}
       h8: {members: [h8_mother, h8_stepfather, h8_child], state_code: MS}
   output:
-    # The one-person maximum is $200. With no wages for the mother, the
-    # two-person grant falls through $200 before the three-person grant.
-    # With $300 support, $22 is nearer to floor(0.60 * ($339 - $300)) = $23 than $20.
-    ms_tanf: [200, 203, 203, 203, 202, 200, 22, 22]
+    # Pages 263, 474-476 and 970. No surplus. The first six get the
+    # one-child maximum of $200. Support in either name leaves
+    # floor(0.60 * ($339 - $300)) = $23.
+    ms_tanf: [200, 200, 200, 200, 200, 200, 23, 23]
 
 - name: The minimum payment applies before comparing a stepparent's grants.
   period: 2026-01
@@ -2007,12 +2007,11 @@
     households:
       h1: {members: [h1_mother, h1_stepfather, h1_child], state_code: MS}
   output:
-    # Earlier: floor(0.60 * ($581 - $125 - $122 - $320)) = $8, paid as $0.
-    # Revised: floor(0.60 * ($460 - $122 - $320)) = $10, nearer the child's
-    # floor(0.60 * ($339 - $320)) = $11.
-    ms_tanf: 10
+    # Pages 263, 474-476 and 970. No surplus. The child's support leaves
+    # floor(0.60 * ($339 - $320)) = $11, above the $10 minimum.
+    ms_tanf: 11
 
-- name: A stepparent can keep everybody in the case when the earlier grant is nearer.
+- name: A stepparent stays outside the case even with a dependent of 18.
   period: 2026-01
   input:
     people:
@@ -2064,18 +2063,12 @@
       home_3: {members: [home_3_mother, home_3_stepfather, home_3_daughter, home_3_child], state_code: MS}
       home_4: {members: [home_4_mother, home_4_stepfather, home_4_child], state_code: MS}
   output:
-    # The child's ids say that the father lives elsewhere. By law, the stepfather isn't in the
-    # case, and only his income above his own need of $339 counts (pages 263 and 474 of the PDF).
-    # Home 1: $341 of his $431 counts, and the mother on SSI is in the case:
-    # floor(0.60 * ($581 - $341)) = $144. By law, it's $200 for the child.
-    # Home 2: $471 of his $561 counts, and the daughter of 18 is in the case:
-    # floor(0.60 * ($702 - $471)) = $138. By law, it's floor(0.60 * ($460 - $132)) = $196.
-    # Home 3: nobody has income, so the case isn't open. The daughter is left out:
-    # min(floor(0.60 * $581), $260) = $260. With her, it would be $284. By law, it's $236.
-    # Home 4: the mother and the child are on SSI, so there is no case by law. The stepfather's
-    # $298 alone would leave $78. With the mother's $953, the income is above the need.
-    ms_tanf_case_is_unsettled: [true, true, false, true]
-    ms_tanf: [144, 138, 260, 0]
+    # Pages 263 and 474-476. Home 1 gets min($200, floor(0.60 * ($339 - $2))).
+    # In home 2 the dependent of 18 raises trial need to $460.
+    # $561 - $90 - $460 = $11. min($236, floor(0.60 * ($460 - $11))) = $236.
+    # In home 3, 60% of $460 also exceeds $236. SSI leaves no case in home 4.
+    ms_tanf_case_is_unsettled: [false, false, false, false]
+    ms_tanf: [200, 236, 236, 0]
 
 - name: A pregnancy and an undocumented child cannot qualify the parents.
   period: 2026-01
@@ -2304,13 +2297,12 @@
       home_4: {members: [home_4_mother, home_4_stepfather, home_4_student], state_code: MS}
       home_5: {members: [home_5_mother, home_5_stepfather, home_5_child, home_5_student], state_code: MS}
   output:
-    # The grant leaves out the wages of a student under 18 (page 469 of the PDF), and so does the
-    # comparison. The student gets $200 by law. With $431, the stepfather's $341 leaves $144 for three
-    # or $71 for two, and $144 is nearer. With $300, it is $222 for three or $150 for two. Nothing is
-    # above his own need of $339, so he is out and the student gets $200. In the last home, the student
-    # is on SSI, the mother earns $90 and the stepfather $700: $55 for four, $0 for three and $113 by law.
-    ms_tanf_case_is_unsettled: [true, true, false, false, true]
-    ms_tanf: [144, 144, 200, 200, 55]
+    # Pages 263, 469 and 474-476. Student wages are disregarded. The first
+    # four children get min($200, floor(0.60 * ($339 - $2 or $0))).
+    # In home 5 the student gets SSI. $700 - $90 - $339 = $271 is deemed.
+    # floor(0.60 * ($460 - $271)) = $113.
+    ms_tanf_case_is_unsettled: [false, false, false, false, false]
+    ms_tanf: [200, 200, 200, 200, 113]
 
 - name: A pregnant woman without a child gets nothing.
   period: 2026-01
@@ -2424,21 +2416,14 @@
       home_5: {members: [home_5_mother, home_5_husband, home_5_child, home_5_twin], state_code: MS}
       home_6: {members: [home_6_mother, home_6_husband, home_6_child], state_code: MS}
   output:
-    # The husbands aren't the fathers, so by law they aren't in the case (page 263 of the PDF).
-    # The mothers are the caretakers (page 262). A student's wages don't count for a dependent
-    # child, but this "does not apply to the minor parent head of household" (page 469). An
-    # unmarried parent under 18 must live with an adult relative (page 152), but they are married.
-    # Home 1: the mother is on SSI, and $2 of the husband's $341 is above his own need of $339.
-    # By law, it's $200 for the child. The model pays $144 for three, which is nearer than $71 for
-    # two. With all three in the case, the model doesn't count her wages.
-    # Homes 2, 5 and 6: he has nothing above his need. floor(0.60 * ($460 - $310)) = $90, by law,
-    # too. In home 5, the husband is the one who is 17 and at school. With him, it would be $162. In
-    # home 6, nobody is on SSI. With him in the case, her wages wouldn't count, and it would be $260.
-    # Home 3: floor(0.60 * ($460 - $440)) = $12, by law, too.
-    # Home 4: $41 of his $380 is above his need: floor(0.60 * ($460 - $210 - $41)) = $125 by law.
-    # The model pays floor(0.60 * ($581 - $380)) = $120 for three, nearer than $193 for four.
-    ms_tanf_case_is_unsettled: [true, false, false, false, false, false]
-    ms_tanf: [144, 90, 12, 120, 90, 90]
+    # Pages 263, 469 and 474-476. The minor parent payee's wages count
+    # unless SSI excludes her. In home 1 only $431 - $90 - $339 = $2
+    # counts, so the child receives min($200, floor(0.60 * $337)).
+    # Homes 2, 5 and 6 get 60% of ($460 - $310) = $90.
+    # Home 3 gets 60% of ($460 - $440) = $12.
+    # Home 4 gets floor(0.60 * ($460 - $210 - ($470 - $90 - $339))) = $125.
+    ms_tanf_case_is_unsettled: [false, false, false, false, false, false]
+    ms_tanf: [200, 90, 12, 125, 90, 90]
 
 - name: A mother under 18 can be entered as the payee next to a stepparent.
   period: 2026-01
@@ -2519,11 +2504,10 @@
       home_4: {members: [home_4_mother, home_4_husband, home_4_child, home_4_twin], state_code: MS}
       home_5: {members: [home_5_mother, home_5_husband, home_5_child], state_code: MS}
   output:
-    # The same families as homes 1 to 4 and 6 above. As the payee, the mother has wages that count
-    # in every case (page 469 of the PDF). By law, it's $200, $90, $12, $125 and $90.
-    # Home 1: with her $560, nothing is left for three: $581 - $560 - $341. For two, it's
-    # floor(0.60 * ($460 - $341)) = $71.
-    # Home 4: floor(0.60 * ($702 - $210 - $380)) = $67 for four, and nothing for three.
-    # Home 5: the model counts a stepparent like a parent: floor(0.60 * ($581 - $310 - $10)) = $156.
-    ms_tanf_case_is_unsettled: [false, false, false, true, false]
-    ms_tanf: [71, 90, 12, 67, 156]
+    # Pages 263, 469 and 474-476. Payee wages count except in home 1,
+    # where SSI excludes the mother. $431 - $90 - $339 = $2 is deemed.
+    # min($200, floor(0.60 * ($339 - $2))) = $200.
+    # Homes 2, 3 and 5 get 60% of $460 less $310, $440 and $310 respectively.
+    # Home 4 gets floor(0.60 * ($460 - $210 - $41)) = $125.
+    ms_tanf_case_is_unsettled: [false, false, false, false, false]
+    ms_tanf: [200, 90, 12, 125, 90]

@@ -86,7 +86,7 @@
     # PNA effective 2015-01-01 at $50.
     mo_ssp_personal_needs_allowance: 50
 
-- name: Case 6, SNF resident before PNA effective date gets zero.
+- name: Case 6, January 2014 SNF resident receives the allowance.
   period: 2014-01
   absolute_error_margin: 0.01
   input:
@@ -101,8 +101,8 @@
         members: [person1]
         state_code: MO
   output:
-    # PNA effective 2015-01-01; pre-effective period returns 0.
-    mo_ssp_personal_needs_allowance: 0
+    # $1,000 - $500 > 0, so the January 2014 allowance is $45.
+    mo_ssp_personal_needs_allowance: 45
 
 - name: Case 7, SAB arrangement returns zero PNA.
   period: 2026-01

@@ -1,0 +1,481 @@
+# July precedes the October 1, 2027 closure.
+- name: DC Alliance - July application
+  period: 2027
+  input:
+    state_code: DC
+    age: 35
+    immigration_status: UNDOCUMENTED
+    monthly_hours_worked: 0
+    medicaid_community_engagement_pass_through_eligible: {2027-01: false}
+    medicaid_community_engagement_review: {2027-07: APPLICATION}
+  output:
+    is_medicaid_eligible: true
+    is_medicaid_ineligible_due_to_work_requirement: false
+
+# September 30, 2027 is the final day of adult coverage.
+- name: DC Alliance - September application at age 21
+  period: 2027
+  input:
+    state_code: DC
+    age: 21
+    immigration_status: UNDOCUMENTED
+    monthly_hours_worked: 0
+    medicaid_community_engagement_pass_through_eligible: {2027-01: false}
+    medicaid_community_engagement_review: {2027-09: APPLICATION}
+  output:
+    is_medicaid_eligible: true
+    is_medicaid_ineligible_due_to_work_requirement: false
+
+# $4,800 / 12 = $400, below $580. The Alliance has no hours test.
+- name: DC Alliance - August application with low wages
+  period: 2027
+  input:
+    state_code: DC
+    age: 35
+    immigration_status: UNDOCUMENTED
+    employment_income: 4800
+    monthly_hours_worked: 0
+    medicaid_community_engagement_pass_through_eligible: {2027-01: false}
+    medicaid_community_engagement_review: {2027-08: APPLICATION}
+  output:
+    is_medicaid_eligible: true
+    is_medicaid_ineligible_due_to_work_requirement: false
+
+# $6,959.99 is one cent below 12 × 80 × $7.25.
+- name: DC Alliance - July application just below the earnings threshold
+  period: 2027
+  input:
+    state_code: DC
+    age: 35
+    immigration_status: UNDOCUMENTED
+    employment_income: 6959.99
+    monthly_hours_worked: 0
+    medicaid_community_engagement_pass_through_eligible: {2027-01: false}
+    medicaid_community_engagement_review: {2027-07: APPLICATION}
+  output:
+    is_medicaid_eligible: true
+    is_medicaid_ineligible_due_to_work_requirement: false
+
+# $6,960 = 12 × 80 × $7.25. Coverage is unchanged.
+- name: DC Alliance - July application at the earnings threshold
+  period: 2027
+  input:
+    state_code: DC
+    age: 35
+    immigration_status: UNDOCUMENTED
+    employment_income: 6960
+    monthly_hours_worked: 0
+    medicaid_community_engagement_pass_through_eligible: {2027-01: false}
+    medicaid_community_engagement_review: {2027-07: APPLICATION}
+  output:
+    is_medicaid_eligible: true
+    is_medicaid_ineligible_due_to_work_requirement: false
+
+# Renewal during the coverage period ending September 30, 2027.
+- name: DC Alliance - July renewal
+  period: 2027
+  input:
+    state_code: DC
+    age: 35
+    immigration_status: UNDOCUMENTED
+    monthly_hours_worked: 0
+    medicaid_community_engagement_pass_through_eligible: {2027-01: false}
+    medicaid_community_engagement_review: {2027-07: RENEWAL}
+  output:
+    is_medicaid_eligible: true
+    is_medicaid_ineligible_due_to_work_requirement: false
+
+# A renewal indicates coverage before October 1, 2027.
+- name: DC Alliance - November renewal
+  period: 2027
+  input:
+    state_code: DC
+    age: 35
+    immigration_status: UNDOCUMENTED
+    monthly_hours_worked: 0
+    medicaid_community_engagement_pass_through_eligible: {2027-01: false}
+    medicaid_community_engagement_review: {2027-11: RENEWAL}
+  output:
+    is_medicaid_eligible: true
+    is_medicaid_ineligible_due_to_work_requirement: false
+
+# No new adult coverage from October 1, 2027. Preserve the annual denial.
+- name: DC Alliance - First application in October
+  period: 2027
+  input:
+    state_code: DC
+    age: 35
+    immigration_status: UNDOCUMENTED
+    monthly_hours_worked: 0
+    medicaid_community_engagement_pass_through_eligible: {2027-01: false}
+    medicaid_community_engagement_review: {2027-10: APPLICATION}
+  output:
+    is_medicaid_eligible: false
+    is_medicaid_ineligible_due_to_work_requirement: true
+
+# From July 2027 enforcement in DC requires a review.
+- name: DC Alliance - No review
+  period: 2027
+  input:
+    state_code: DC
+    age: 35
+    immigration_status: UNDOCUMENTED
+    monthly_hours_worked: 0
+    medicaid_community_engagement_pass_through_eligible: {2027-01: false}
+  output:
+    is_medicaid_eligible: true
+    is_medicaid_ineligible_due_to_work_requirement: false
+
+# From July 2027 a federal adult needs 80 hours or $580 per month.
+- name: DC Alliance - Citizen applying in July
+  period: 2027
+  input:
+    state_code: DC
+    age: 35
+    immigration_status: CITIZEN
+    monthly_hours_worked: 0
+    medicaid_community_engagement_pass_through_eligible: {2027-01: false}
+    medicaid_community_engagement_review: {2027-07: APPLICATION}
+  output:
+    is_medicaid_eligible: false
+    is_medicaid_ineligible_due_to_work_requirement: true
+
+# 10 years exceeds the 5-year bar. Zero hours fails the July 2027 rule.
+- name: DC Alliance - Permanent resident applying in July
+  period: 2027
+  input:
+    state_code: DC
+    age: 35
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    years_since_us_entry: 10
+    monthly_hours_worked: 0
+    medicaid_community_engagement_pass_through_eligible: {2027-01: false}
+    medicaid_community_engagement_review: {2027-07: APPLICATION}
+  output:
+    is_medicaid_eligible: false
+    is_medicaid_ineligible_due_to_work_requirement: true
+
+# After October 1, 2027 immigration status alone bars full coverage.
+- name: DC Alliance - Emergency with no hours
+  period: 2028
+  input:
+    state_code: DC
+    age: 35
+    immigration_status: UNDOCUMENTED
+    has_emergency_medical_condition: true
+    monthly_hours_worked: 0
+    medicaid_community_engagement_pass_through_eligible: {2028-01: false}
+  output:
+    is_medicaid_eligible: false
+    is_medicaid_ineligible_due_to_work_requirement: false
+    is_emergency_medicaid_eligible: true
+
+# 80 hours cannot restore coverage after October 1, 2027.
+- name: DC Alliance - Emergency with sufficient hours
+  period: 2028
+  input:
+    state_code: DC
+    age: 35
+    immigration_status: UNDOCUMENTED
+    has_emergency_medical_condition: true
+    monthly_hours_worked: 80
+    medicaid_community_engagement_pass_through_eligible: {2028-01: false}
+  output:
+    is_medicaid_eligible: false
+    is_medicaid_ineligible_due_to_work_requirement: false
+    is_emergency_medicaid_eligible: true
+
+# 21 is outside the under-21 limit from October 1, 2027.
+- name: DC Alliance - Adult at the age limit
+  period: 2028
+  input:
+    state_code: DC
+    age: 21
+    immigration_status: UNDOCUMENTED
+    monthly_hours_worked: 80
+    medicaid_community_engagement_pass_through_eligible: {2028-01: false}
+  output:
+    is_medicaid_eligible: false
+    is_medicaid_ineligible_due_to_work_requirement: false
+
+# 20 < 21 on January 1, 2028.
+- name: DC Alliance - Young adult below the age limit
+  period: 2028
+  input:
+    state_code: DC
+    age: 20
+    immigration_status: UNDOCUMENTED
+    monthly_hours_worked: 0
+    medicaid_community_engagement_pass_through_eligible: {2028-01: false}
+  output:
+    is_medicaid_eligible: true
+    is_medicaid_ineligible_due_to_work_requirement: false
+
+# From October 1, 2027 only the child (10 < 21) remains covered.
+- name: DC Alliance - Mother and child
+  period: 2028
+  input:
+    people:
+      mother:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        monthly_hours_worked: 0
+        medicaid_community_engagement_pass_through_eligible: {2028-01: false}
+      child:
+        age: 10
+        immigration_status: UNDOCUMENTED
+        monthly_hours_worked: 0
+        medicaid_community_engagement_pass_through_eligible: {2028-01: false}
+    households:
+      home: {members: [mother, child], state_code: DC}
+    tax_units:
+      unit: {members: [mother, child]}
+  output:
+    is_medicaid_eligible: [false, true]
+    is_medicaid_ineligible_due_to_work_requirement: [false, false]
+
+# The October 1, 2027 closure also applies to adults over 65.
+- name: DC Alliance - Older adult without assets
+  period: 2028
+  input:
+    state_code: DC
+    age: 70
+    immigration_status: UNDOCUMENTED
+    monthly_hours_worked: 0
+    medicaid_community_engagement_pass_through_eligible: {2028-01: false}
+  output:
+    is_medicaid_eligible: false
+    is_medicaid_ineligible_due_to_work_requirement: false
+
+# After closure, zero income falls below the CHIP unborn-child limit of 324% FPL.
+- name: DC Alliance - Pregnant adult
+  period: 2028
+  input:
+    state_code: DC
+    age: 30
+    immigration_status: UNDOCUMENTED
+    is_pregnant: true
+    monthly_hours_worked: 0
+    medicaid_community_engagement_pass_through_eligible: {2028-01: false}
+  output:
+    is_medicaid_eligible: false
+    is_medicaid_ineligible_due_to_work_requirement: false
+    is_chip_fcep_eligible_person: true
+
+# 20 < 21 regardless of status from October 1, 2027.
+- name: DC Alliance - Young adult with DACA
+  period: 2028
+  input:
+    state_code: DC
+    age: 20
+    immigration_status: DACA
+    monthly_hours_worked: 0
+    medicaid_community_engagement_pass_through_eligible: {2028-01: false}
+  output:
+    is_medicaid_eligible: true
+    is_medicaid_ineligible_due_to_work_requirement: false
+
+# In July 2027 only the locally funded DC applicant avoids the work test.
+- name: DC Alliance - July applications across states and statuses
+  period: 2027
+  input:
+    people:
+      alliance:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        monthly_hours_worked: 0
+        medicaid_community_engagement_pass_through_eligible: {2027-01: false}
+        medicaid_community_engagement_review: {2027-07: APPLICATION}
+      citizen:
+        age: 35
+        immigration_status: CITIZEN
+        monthly_hours_worked: 0
+        medicaid_community_engagement_pass_through_eligible: {2027-01: false}
+        medicaid_community_engagement_review: {2027-07: APPLICATION}
+      oregon:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        monthly_hours_worked: 0
+        medicaid_community_engagement_pass_through_eligible: {2027-01: false}
+        medicaid_community_engagement_review: {2027-07: APPLICATION}
+      colorado:
+        age: 35
+        immigration_status: CITIZEN
+        monthly_hours_worked: 0
+        medicaid_community_engagement_pass_through_eligible: {2027-01: false}
+        medicaid_community_engagement_review: {2027-07: APPLICATION}
+    households:
+      alliance_household: {members: [alliance], state_code: DC}
+      citizen_household: {members: [citizen], state_code: DC}
+      oregon_household: {members: [oregon], state_code: OR}
+      colorado_household: {members: [colorado], state_code: CO}
+    tax_units:
+      alliance_tax_unit: {members: [alliance]}
+      citizen_tax_unit: {members: [citizen]}
+      oregon_tax_unit: {members: [oregon]}
+      colorado_tax_unit: {members: [colorado]}
+    families:
+      alliance_familie: {members: [alliance]}
+      citizen_familie: {members: [citizen]}
+      oregon_familie: {members: [oregon]}
+      colorado_familie: {members: [colorado]}
+    spm_units:
+      alliance_spm_unit: {members: [alliance]}
+      citizen_spm_unit: {members: [citizen]}
+      oregon_spm_unit: {members: [oregon]}
+      colorado_spm_unit: {members: [colorado]}
+  output:
+    is_medicaid_eligible: [true, false, false, false]
+    is_medicaid_ineligible_due_to_work_requirement: [false, true, true, true]
+
+# The October 1, 2027 cutoff applies separately to each first review.
+- name: DC Alliance - July and October applications in separate homes
+  period: 2027
+  input:
+    people:
+      july:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        monthly_hours_worked: 0
+        medicaid_community_engagement_pass_through_eligible: {2027-01: false}
+        medicaid_community_engagement_review: {2027-07: APPLICATION}
+      october:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        monthly_hours_worked: 0
+        medicaid_community_engagement_pass_through_eligible: {2027-01: false}
+        medicaid_community_engagement_review: {2027-10: APPLICATION}
+    households:
+      july_household: {members: [july], state_code: DC}
+      october_household: {members: [october], state_code: DC}
+    tax_units:
+      july_tax_unit: {members: [july]}
+      october_tax_unit: {members: [october]}
+    families:
+      july_familie: {members: [july]}
+      october_familie: {members: [october]}
+    spm_units:
+      july_spm_unit: {members: [july]}
+      october_spm_unit: {members: [october]}
+  output:
+    is_medicaid_eligible: [true, false]
+    is_medicaid_ineligible_due_to_work_requirement: [false, true]
+
+# On January 1, 2026, 35 >= 21. Employer coverage excludes the applicant,
+# reducing the annual public cost from $10,178.05 x 0.22 = $2,239.17 to $0.
+- name: DC Alliance - Employer coverage excludes a 35-year-old in 2026
+  period: 2026
+  input:
+    state_code: DC
+    age: 35
+    immigration_status: UNDOCUMENTED
+    has_esi: true
+  output:
+    is_medicaid_immigration_status_eligible: false
+    medicaid: 0
+
+# Only the uninsured July applicant retains the full annual estimate.
+# The insured applicant previously cost $10,682.21 x 0.22 = $2,350.09.
+- name: DC Alliance - July applications with and without employer coverage
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [DC, DC]
+    age: [35, 35]
+    immigration_status: [UNDOCUMENTED, UNDOCUMENTED]
+    has_esi: [true, false]
+    monthly_hours_worked: [0, 0]
+    medicaid_community_engagement_pass_through_eligible: {2027-01: [false, false]}
+    medicaid_community_engagement_review: {2027-07: [APPLICATION, APPLICATION]}
+  output:
+    is_medicaid_immigration_status_eligible: [false, true]
+    is_medicaid_eligible: [false, true]
+    medicaid: [0, 10682.21]
+
+# At 19 and 20 the exclusion replaces $11,099.23 x 0.22 = $2,441.83
+# with zero. An offer alone leaves the full annual estimate intact.
+- name: DC Alliance - Employer enrollment, Medicare and offers at the age boundary
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    state_code: [DC, DC, DC, DC, DC, DC, DC]
+    age: [18, 19, 20, 20, 20, 20, 20]
+    immigration_status: [DACA, DACA, DACA, DACA, DACA, DACA, CITIZEN]
+    has_esi: [true, true, true, false, false, false, true]
+    medicare_enrolled: [false, false, false, false, true, false, false]
+    offered_esi: [false, false, false, false, false, true, false]
+  output:
+    is_medicaid_immigration_status_eligible: [true, false, false, true, false, true, true]
+    is_medicaid_eligible: [true, false, false, true, false, true, true]
+    medicaid: [1537.67, 0, 0, 11099.23, 0, 11099.23, 2441.83]
+
+# January 1 precedes the October 1, 2025 start of the exclusion.
+- name: DC Alliance - Employer coverage at age 21 in 2025
+  period: 2025
+  input:
+    state_code: DC
+    age: 21
+    immigration_status: UNDOCUMENTED
+    has_esi: true
+  output:
+    is_medicaid_immigration_status_eligible: true
+
+# On January 1, 2026, only 20 is below 21.
+- name: DC Alliance - Employer coverage around age 21 in 2026
+  period: 2026
+  input:
+    state_code: [DC, DC, DC]
+    age: [20, 21, 22]
+    immigration_status: [UNDOCUMENTED, UNDOCUMENTED, UNDOCUMENTED]
+    has_esi: [true, true, true]
+  output:
+    is_medicaid_immigration_status_eligible: [true, false, false]
+
+# On January 1, 2027, only 18 is below 19.
+- name: DC Alliance - Employer coverage around age 19 in 2027
+  period: 2027
+  input:
+    state_code: [DC, DC, DC]
+    age: [18, 19, 20]
+    immigration_status: [UNDOCUMENTED, UNDOCUMENTED, UNDOCUMENTED]
+    has_esi: [true, true, true]
+  output:
+    is_medicaid_immigration_status_eligible: [true, false, false]
+
+# An offer alone does not cover the second applicant. The citizen qualifies
+# through the federal route regardless of employer coverage.
+- name: DC Alliance - Enrollment and offers in separate households in 2026
+  period: 2026
+  input:
+    people:
+      insured:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        has_esi: true
+      offered:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        offered_esi: true
+        has_esi: false
+      citizen:
+        age: 35
+        immigration_status: CITIZEN
+        has_esi: true
+    households:
+      insured_home: {members: [insured], state_code: DC}
+      offered_home: {members: [offered], state_code: DC}
+      citizen_home: {members: [citizen], state_code: DC}
+    tax_units:
+      insured_unit: {members: [insured]}
+      offered_unit: {members: [offered]}
+      citizen_unit: {members: [citizen]}
+    families:
+      insured_family: {members: [insured]}
+      offered_family: {members: [offered]}
+      citizen_family: {members: [citizen]}
+    spm_units:
+      insured_spm: {members: [insured]}
+      offered_spm: {members: [offered]}
+      citizen_spm: {members: [citizen]}
+  output:
+    is_medicaid_immigration_status_eligible: [false, true, true]

@@ -432,6 +432,364 @@
   output:
     co_ctc: 600
 
+
+- name: 2025 single filer who can be claimed as a dependent, keeps the Colorado child tax credit
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 25
+        employment_income: 10_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimed_as_dependent_on_another_return: true
+      child:
+        age: 3
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+    households:
+      household:
+        members: [filer, child]
+        state_code: CO
+  output:
+    # IRC 152(c) qualifying-child status survives filer claimability.
+    co_ctc: 1_200
+    co_ctc_eligible_children_count: 1
+
+- name: 2025 joint return with one spouse who can be claimed as a dependent, keeps the Colorado child tax credit (the claimable spouse is the head)
+  period: 2025
+  input:
+    people:
+      person_a:
+        age: 25
+        employment_income: 5_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimed_as_dependent_on_another_return: true
+      person_b:
+        age: 25
+        employment_income: 5_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+      child:
+        age: 3
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: CO
+  output:
+    co_ctc: 1_200
+    co_ctc_eligible_children_count: 1
+
+- name: 2025 joint return with one spouse who can be claimed as a dependent, keeps the Colorado child tax credit (the claimable spouse is the spouse)
+  period: 2025
+  input:
+    people:
+      person_b:
+        age: 25
+        employment_income: 5_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person_a:
+        age: 25
+        employment_income: 5_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimed_as_dependent_on_another_return: true
+      child:
+        age: 3
+    tax_units:
+      tax_unit:
+        members: [person_b, person_a, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person_b, person_a, child]
+        state_code: CO
+  output:
+    co_ctc: 1_200
+    co_ctc_eligible_children_count: 1
+
+- name: 2025 joint return with both spouses claimable as dependents, keeps the Colorado child tax credit
+  period: 2025
+  input:
+    people:
+      person_a:
+        age: 25
+        employment_income: 5_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimed_as_dependent_on_another_return: true
+      person_b:
+        age: 25
+        employment_income: 5_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimed_as_dependent_on_another_return: true
+      child:
+        age: 3
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: CO
+  output:
+    co_ctc: 1_200
+    co_ctc_eligible_children_count: 1
+
+- name: 2025 joint return with neither spouse claimable gets the Colorado child tax credit
+  period: 2025
+  input:
+    people:
+      person_a:
+        age: 25
+        employment_income: 5_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person_b:
+        age: 25
+        employment_income: 5_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+      child:
+        age: 3
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: CO
+  output:
+    # Joint AGI 10,000 is below 36,000: 1,200 per child under 6.
+    co_ctc: 1_200
+    co_ctc_eligible_children_count: 1
+
+- name: 2023 single filer who can be claimed as a dependent, no Colorado share of the federal child tax credit
+  period: 2023
+  input:
+    people:
+      filer:
+        age: 25
+        employment_income: 10_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimed_as_dependent_on_another_return: true
+      child:
+        age: 3
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+    households:
+      household:
+        members: [filer, child]
+        state_code: CO
+  output:
+    co_federal_ctc_maximum: 0
+    co_ctc: 0
+
+- name: 2023 joint return with one spouse who can be claimed as a dependent, no Colorado share of the federal child tax credit (the claimable spouse is the head)
+  period: 2023
+  input:
+    people:
+      person_a:
+        age: 25
+        employment_income: 5_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimed_as_dependent_on_another_return: true
+      person_b:
+        age: 25
+        employment_income: 5_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+      child:
+        age: 3
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: CO
+  output:
+    co_federal_ctc_maximum: 0
+    co_ctc: 0
+
+- name: 2023 joint return with one spouse who can be claimed as a dependent, no Colorado share of the federal child tax credit (the claimable spouse is the spouse)
+  period: 2023
+  input:
+    people:
+      person_b:
+        age: 25
+        employment_income: 5_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person_a:
+        age: 25
+        employment_income: 5_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimed_as_dependent_on_another_return: true
+      child:
+        age: 3
+    tax_units:
+      tax_unit:
+        members: [person_b, person_a, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person_b, person_a, child]
+        state_code: CO
+  output:
+    co_federal_ctc_maximum: 0
+    co_ctc: 0
+
+- name: 2023 joint return with both spouses claimable as dependents, no Colorado share of the federal child tax credit
+  period: 2023
+  input:
+    people:
+      person_a:
+        age: 25
+        employment_income: 5_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        claimed_as_dependent_on_another_return: true
+      person_b:
+        age: 25
+        employment_income: 5_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        claimed_as_dependent_on_another_return: true
+      child:
+        age: 3
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: CO
+  output:
+    co_federal_ctc_maximum: 0
+    co_ctc: 0
+
+- name: 2023 joint return with neither spouse claimable gets the Colorado share of the federal child tax credit
+  period: 2023
+  input:
+    people:
+      person_a:
+        age: 25
+        employment_income: 5_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person_b:
+        age: 25
+        employment_income: 5_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+      child:
+        age: 3
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: CO
+  output:
+    # The 2023 credit is a share of the federal credit:
+    # 2,000 for a child under 6.
+    co_federal_ctc_maximum: 2_000
+    # 60% x min(1,600, 15% x (10,000 - 2,500)) = 675.
+    co_ctc: 675
+
+
+- name: 2025 single filer who can be claimed keeps the Colorado child tax credit when the would-be claimant meets the filing exception
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 25
+        is_tax_unit_head: true
+        employment_income: 10_000
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: true
+      child:
+        age: 3
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+    households:
+      household:
+        members: [filer, child]
+        state_code: CO
+  output:
+    co_ctc: 1_200
+
+- name: 2024 claimable but unclaimed filer keeps child and family credits for an age-four qualifying child
+  period: 2024
+  input:
+    people:
+      filer:
+        age: 25
+        employment_income: 10_000
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: false
+        dependent_claimant_filing_exception: false
+      child:
+        age: 4
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [filer, child]
+        state_code: CO
+  output:
+    co_ctc: 1_200
+    co_ctc_eligible_children_count: 1
+    co_family_affordability_credit: [0, 3_200]
+
+- name: 2023 Colorado claimant filing exception restores the federal child credit basis
+  period: 2023
+  input:
+    people:
+      filer:
+        age: 25
+        employment_income: 10_000
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: true
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [filer, child]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [filer, child]
+        state_code: CO
+  output:
+    # One child x 2,000 federal maximum. 60% x min(1,600, 15% x (10,000 - 2,500)) = 675.
+    co_federal_ctc_maximum: 2_000
+    co_ctc: 675
+
 # Colorado DOR's November 2026 Child Tax Credit guidance gives the
 # per-child amounts and inclusive AGI limits for these cases.
 # https://tax.colorado.gov/sites/default/files/2026-11/ITT_Child_Tax_Credit_Nov_2026.pdf#page=3
@@ -553,3 +911,264 @@
           count: 2
   output:
     co_ctc: [200, 0]
+
+# C.R.S. § 39-22-129(2) and (4), 2022 DR 0104CN instructions, page 2, line 1.
+# At -$0.01, $0 and $0.01, the match is 60% x $1,000 = $600.
+
+- name: 2022 joint gets the full match on both sides of zero AGI
+  period: 2022
+  input:
+    people:
+      filer: {age: 35}
+    tax_units:
+      unit: {members: [filer], filing_status: JOINT, co_federal_ctc: 1_000}
+    households:
+      home: {members: [filer], state_code: CO}
+    axes:
+      - - name: adjusted_gross_income
+          min: -0.01
+          max: 0.01
+          count: 3
+  output:
+    co_ctc: [600, 600, 600]
+
+- name: 2022 single gets the full match on both sides of zero AGI
+  period: 2022
+  input:
+    people:
+      filer: {age: 35}
+    tax_units:
+      unit: {members: [filer], filing_status: SINGLE, co_federal_ctc: 1_000}
+    households:
+      home: {members: [filer], state_code: CO}
+    axes:
+      - - name: adjusted_gross_income
+          min: -0.01
+          max: 0.01
+          count: 3
+  output:
+    co_ctc: [600, 600, 600]
+
+- name: 2022 head of household gets the full match on both sides of zero AGI
+  period: 2022
+  input:
+    people:
+      filer: {age: 35}
+    tax_units:
+      unit: {members: [filer], filing_status: HEAD_OF_HOUSEHOLD, co_federal_ctc: 1_000}
+    households:
+      home: {members: [filer], state_code: CO}
+    axes:
+      - - name: adjusted_gross_income
+          min: -0.01
+          max: 0.01
+          count: 3
+  output:
+    co_ctc: [600, 600, 600]
+
+- name: 2022 separate gets the full match on both sides of zero AGI
+  period: 2022
+  input:
+    people:
+      filer: {age: 35}
+    tax_units:
+      unit: {members: [filer], filing_status: SEPARATE, co_federal_ctc: 1_000}
+    households:
+      home: {members: [filer], state_code: CO}
+    axes:
+      - - name: adjusted_gross_income
+          min: -0.01
+          max: 0.01
+          count: 3
+  output:
+    co_ctc: [600, 600, 600]
+
+- name: 2022 surviving spouse gets the full match on both sides of zero AGI
+  period: 2022
+  input:
+    people:
+      filer: {age: 35}
+    tax_units:
+      unit: {members: [filer], filing_status: SURVIVING_SPOUSE, co_federal_ctc: 1_000}
+    households:
+      home: {members: [filer], state_code: CO}
+    axes:
+      - - name: adjusted_gross_income
+          min: -0.01
+          max: 0.01
+          count: 3
+  output:
+    co_ctc: [600, 600, 600]
+
+- name: 2023 joint gets the full match on both sides of zero AGI
+  period: 2023
+  input:
+    people:
+      filer: {age: 35}
+    tax_units:
+      unit: {members: [filer], filing_status: JOINT, co_federal_ctc: 1_000}
+    households:
+      home: {members: [filer], state_code: CO}
+    axes:
+      - - name: adjusted_gross_income
+          min: -0.01
+          max: 0.01
+          count: 3
+  output:
+    co_ctc: [600, 600, 600]
+
+- name: 2023 single gets the full match on both sides of zero AGI
+  period: 2023
+  input:
+    people:
+      filer: {age: 35}
+    tax_units:
+      unit: {members: [filer], filing_status: SINGLE, co_federal_ctc: 1_000}
+    households:
+      home: {members: [filer], state_code: CO}
+    axes:
+      - - name: adjusted_gross_income
+          min: -0.01
+          max: 0.01
+          count: 3
+  output:
+    co_ctc: [600, 600, 600]
+
+- name: 2023 head of household gets the full match on both sides of zero AGI
+  period: 2023
+  input:
+    people:
+      filer: {age: 35}
+    tax_units:
+      unit: {members: [filer], filing_status: HEAD_OF_HOUSEHOLD, co_federal_ctc: 1_000}
+    households:
+      home: {members: [filer], state_code: CO}
+    axes:
+      - - name: adjusted_gross_income
+          min: -0.01
+          max: 0.01
+          count: 3
+  output:
+    co_ctc: [600, 600, 600]
+
+- name: 2023 separate gets the full match on both sides of zero AGI
+  period: 2023
+  input:
+    people:
+      filer: {age: 35}
+    tax_units:
+      unit: {members: [filer], filing_status: SEPARATE, co_federal_ctc: 1_000}
+    households:
+      home: {members: [filer], state_code: CO}
+    axes:
+      - - name: adjusted_gross_income
+          min: -0.01
+          max: 0.01
+          count: 3
+  output:
+    co_ctc: [600, 600, 600]
+
+- name: 2023 surviving spouse gets the full match on both sides of zero AGI
+  period: 2023
+  input:
+    people:
+      filer: {age: 35}
+    tax_units:
+      unit: {members: [filer], filing_status: SURVIVING_SPOUSE, co_federal_ctc: 1_000}
+    households:
+      home: {members: [filer], state_code: CO}
+    axes:
+      - - name: adjusted_gross_income
+          min: -0.01
+          max: 0.01
+          count: 3
+  output:
+    co_ctc: [600, 600, 600]
+
+# With no regular federal tax, 15% x ($50,000 - $2,500) = $7,125.
+# The 2022 refundable cap is 2 x $1,500, so Colorado pays 60% x $3,000.
+
+- name: 2022 joint filers with a fully deductible $80,000 S corporation loss
+  period: 2022
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 50_000
+        s_corp_income: -80_000
+      spouse: {age: 35}
+      older: {age: 5}
+      younger: {age: 2}
+    tax_units:
+      unit:
+        members: [parent, spouse, older, younger]
+        filing_status: JOINT
+    households:
+      home: {members: [parent, spouse, older, younger], state_code: CO}
+  output:
+    adjusted_gross_income: -30_000
+    co_federal_ctc: 3_000
+    co_ctc: 1_800
+
+- name: 2022 joint filers with a fully deductible $50,000 S corporation loss
+  period: 2022
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 50_000
+        s_corp_income: -50_000
+      spouse: {age: 35}
+      older: {age: 5}
+      younger: {age: 2}
+    tax_units:
+      unit:
+        members: [parent, spouse, older, younger]
+        filing_status: JOINT
+    households:
+      home: {members: [parent, spouse, older, younger], state_code: CO}
+  output:
+    adjusted_gross_income: 0
+    co_federal_ctc: 3_000
+    co_ctc: 1_800
+
+- name: 2022 joint filers with a fully deductible $49,999 S corporation loss
+  period: 2022
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 50_000
+        s_corp_income: -49_999
+      spouse: {age: 35}
+      older: {age: 5}
+      younger: {age: 2}
+    tax_units:
+      unit:
+        members: [parent, spouse, older, younger]
+        filing_status: JOINT
+    households:
+      home: {members: [parent, spouse, older, younger], state_code: CO}
+  output:
+    adjusted_gross_income: 1
+    co_federal_ctc: 3_000
+    co_ctc: 1_800
+
+- name: 2024 joint filers at zero AGI receive $1,200 per eligible child
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 35
+      spouse: {age: 35}
+      older: {age: 5}
+      younger: {age: 2}
+    tax_units:
+      unit:
+        members: [parent, spouse, older, younger]
+        filing_status: JOINT
+        adjusted_gross_income: 0
+    households:
+      home: {members: [parent, spouse, older, younger], state_code: CO}
+  output:
+    co_ctc: 2_400

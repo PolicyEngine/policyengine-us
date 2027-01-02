@@ -1,0 +1,284 @@
+# C-140.1 pays $254, $320 and $386 a month for one, two and three people.
+- name: A household needs a child who meets the citizenship requirement
+  period: 2026-01
+  input:
+    people:
+      a1: &first {age: 36}
+      b1: &second {age: 35}
+      c1: {age: 7, is_citizen_or_legal_immigrant: false, nv_tanf_is_assistance_unit_member: false}
+      a2: *first
+      b2: *second
+      c2: &undocumented_child {age: 7, immigration_status: UNDOCUMENTED}
+      a3: *first
+      b3: *second
+      c3: {age: 7, immigration_status: LEGAL_PERMANENT_RESIDENT}
+      a4: *first
+      b4: *second
+      c4: *undocumented_child
+      d4: {age: 4}
+      a5: {age: 30, is_pregnant: true}
+      c5: *undocumented_child
+      a6: {age: 30, is_pregnant: true, immigration_status: UNDOCUMENTED}
+      b6: {age: 31}
+    spm_units:
+      s1: &f1 {members: [a1, b1, c1]}
+      s2: &f2 {members: [a2, b2, c2]}
+      s3: &f3 {members: [a3, b3, c3]}
+      s4: &f4 {members: [a4, b4, c4, d4]}
+      s5: &f5 {members: [a5, c5]}
+      s6: &f6 {members: [a6, b6]}
+    households:
+      h1: {<<: *f1, state_code: NV}
+      h2: {<<: *f2, state_code: NV}
+      h3: {<<: *f3, state_code: NV}
+      h4: {<<: *f4, state_code: NV}
+      h5: {<<: *f5, state_code: NV}
+      h6: {<<: *f6, state_code: NV}
+  output:
+    # A-323 denies the first two homes, whose only child doesn't qualify.
+    # The fourth counts 4 - 1 = 3 people. A-322 pays the pregnant citizen
+    # for herself and gives the citizen husband nothing before the birth.
+    nv_tanf_eligible: [false, false, true, true, true, false]
+    nv_tanf: [0, 0, 386, 386, 254, 0]
+
+- name: A parent whose only child is left out for SSI can still qualify
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 36}
+      child: {age: 7, nv_tanf_is_assistance_unit_member: false}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NV}
+  output:
+    # A-323 and A-330 item 7.
+    nv_tanf_eligible: true
+
+- name: The only child must qualify from May 2015
+  period: 2015-05
+  input:
+    people:
+      parent: {age: {"2015": 36}}
+      child: {age: {"2015": 7}, immigration_status: {"2015": UNDOCUMENTED}}
+    spm_units:
+      unit:
+        members: [parent, child]
+        nv_tanf_demographic_eligible: {2015-04: true, 2015-05: true, 2015-06: true}
+        nv_tanf_income_eligible: {2015-04: true, 2015-05: true, 2015-06: true}
+        nv_tanf_resources_eligible: {2015-04: true, 2015-05: true, 2015-06: true}
+    households:
+      home: {members: [parent, child], state_code: {"2015": NV}}
+  output:
+    nv_tanf_eligible: {2015-04: true, 2015-05: false, 2015-06: false}
+
+- name: Another family's status entry leaves a family with the other status entry alone
+  period: 2026-01
+  input:
+    people:
+      p1: &undocumented_parent {age: 32, immigration_status_str: UNDOCUMENTED}
+      c1: &undocumented_pupil {age: 7, immigration_status_str: UNDOCUMENTED}
+      p2: &entered_citizen {age: 32, immigration_status: CITIZEN, is_citizen_or_legal_immigrant: true}
+      c2: &blank_child {age: 7}
+      p3: *undocumented_parent
+      c3: *blank_child
+      p4: &resident {age: 32, immigration_status_str: LEGAL_PERMANENT_RESIDENT}
+      c4: *blank_child
+    spm_units:
+      s1: &t1 {members: [p1, c1]}
+      s2: &t2 {members: [p2, c2]}
+      s3: &t3 {members: [p3, c3]}
+      s4: &t4 {members: [p4, c4]}
+    households:
+      h1: &u1 {<<: *t1, state_code: NV}
+      h2: &u2 {<<: *t2, state_code: NV}
+      h3: &u3 {<<: *t3, state_code: NV}
+      h4: &u4 {<<: *t4, state_code: NV}
+  output:
+    # Nobody in the first home meets the requirement. The third counts the child.
+    nv_tanf_standard_unit_size: [1, 2, 1, 2]
+    nv_tanf: [0, 320, 254, 320]
+
+- name: Reversing the four families leaves each grant unchanged
+  period: 2026-01
+  input:
+    people:
+      p4: *resident
+      c4: *blank_child
+      p3: *undocumented_parent
+      c3: *blank_child
+      p2: *entered_citizen
+      c2: *blank_child
+      p1: *undocumented_parent
+      c1: *undocumented_pupil
+    spm_units: {s4: *t4, s3: *t3, s2: *t2, s1: *t1}
+    households: {h4: *u4, h3: *u3, h2: *u2, h1: *u1}
+  output:
+    nv_tanf_standard_unit_size: [2, 1, 2, 1]
+    nv_tanf: [320, 254, 320, 0]
+
+# C-140's 275% ceiling for one child is ceil($15,650 x 2.75 / 12) = $3,587
+# through March 2026 and ceil($15,960 x 2.75 / 12) = $3,658 from April.
+- name: A second relative outside the case doesn't lift the caregiver ceiling
+  period: 2026-01
+  input:
+    people:
+      a1: &grandmother
+        age: 63
+        nv_tanf_is_assistance_unit_member: &nonmember {2026-01: false, 2026-04: false}
+        nv_tanf_support_status: &no_duty {2026-01: OUTSIDE_NO_DUTY, 2026-04: OUTSIDE_NO_DUTY}
+        employment_income_before_lsr: {"2026": 54000}
+      b1: &aunt {age: 32, nv_tanf_is_assistance_unit_member: *nonmember}
+      c1: &niece {age: 7}
+      a2: {<<: *grandmother, employment_income_before_lsr: {"2026": 43044}}
+      b2: *aunt
+      c2: *niece
+      a3: {<<: *grandmother, employment_income_before_lsr: {"2026": 43044.12}}
+      b3: *aunt
+      c3: *niece
+      a4: {<<: *grandmother, employment_income_before_lsr: {"2026": 43896}}
+      b4: *aunt
+      c4: *niece
+      a5: {<<: *grandmother, employment_income_before_lsr: {"2026": 43896.12}}
+      b5: *aunt
+      c5: *niece
+    spm_units:
+      s1: &r1 {members: [a1, b1, c1]}
+      s2: &r2 {members: [a2, b2, c2]}
+      s3: &r3 {members: [a3, b3, c3]}
+      s4: &r4 {members: [a4, b4, c4]}
+      s5: &r5 {members: [a5, b5, c5]}
+    households:
+      h1: {<<: *r1, state_code: NV}
+      h2: {<<: *r2, state_code: NV}
+      h3: {<<: *r3, state_code: NV}
+      h4: {<<: *r4, state_code: NV}
+      h5: {<<: *r5, state_code: NV}
+  output:
+    # The model keeps caregivers in the size until C-140's $418 rate is modeled.
+    nv_tanf:
+      2026-01: [0, 386, 0, 0, 0]
+      2026-04: [0, 386, 386, 386, 0]
+
+- name: Married caregivers with one support determination share the ceiling
+  period: 2026-01
+  input:
+    people:
+      wife:
+        age: 47
+        nv_tanf_is_assistance_unit_member: false
+        nv_tanf_support_status: OUTSIDE_NO_DUTY
+        employment_income_before_lsr: {"2026": 48000}
+      husband: {age: 45, nv_tanf_is_assistance_unit_member: false}
+      nephew: {age: 7}
+    marital_units:
+      couple: {members: [wife, husband]}
+      single: {members: [nephew]}
+    spm_units:
+      unit: {members: [wife, husband, nephew]}
+    households:
+      home: {members: [wife, husband, nephew], state_code: NV}
+  output:
+    # $48,000 / 12 = $4,000 is above $3,587 for the nephew alone.
+    nv_tanf: 0
+
+- name: Both relatives' wages count toward the ceiling
+  period: 2026-01
+  input:
+    people:
+      a1: &half_grandmother
+        age: 63
+        nv_tanf_is_assistance_unit_member: false
+        nv_tanf_support_status: OUTSIDE_NO_DUTY
+        employment_income_before_lsr: {"2026": 36000}
+      b1: &working_aunt {age: 32, nv_tanf_is_assistance_unit_member: false, employment_income_before_lsr: {"2026": 7044}}
+      c1: {age: 7}
+      a2: *half_grandmother
+      b2: {<<: *working_aunt, employment_income_before_lsr: {"2026": 7044.12}}
+      c2: {age: 7}
+    spm_units:
+      s1: &w1 {members: [a1, b1, c1]}
+      s2: &w2 {members: [a2, b2, c2]}
+    households:
+      h1: {<<: *w1, state_code: NV}
+      h2: {<<: *w2, state_code: NV}
+  output:
+    # $3,000 + $587 = $3,587 passes and $3,587.01 doesn't.
+    nv_tanf_income_eligible: [true, false]
+
+- name: The ceiling stays off beside a parent or an adult who may be the parent
+  period: 2026-01
+  input:
+    people:
+      a1: &earning_grandmother
+        age: 63
+        nv_tanf_is_assistance_unit_member: false
+        nv_tanf_support_status: OUTSIDE_NO_DUTY
+        employment_income_before_lsr: {"2026": 54000}
+      b1: {age: 32, nv_tanf_is_assistance_unit_member: false, own_children_in_household: 1}
+      c1: &pupil {age: 7}
+      a2: *earning_grandmother
+      b2: &undocumented_adult {age: 32, nv_tanf_is_assistance_unit_member: false, immigration_status: UNDOCUMENTED}
+      c2: *pupil
+      a3: *earning_grandmother
+      b3: {<<: *undocumented_adult, nv_tanf_support_status: OUTSIDE_NO_DUTY}
+      c3: *pupil
+    spm_units:
+      s1: &o1 {members: [a1, b1, c1]}
+      s2: &o2 {members: [a2, b2, c2]}
+      s3: &o3 {members: [a3, b3, c3]}
+    households:
+      h1: {<<: *o1, state_code: NV}
+      h2: {<<: *o2, state_code: NV}
+      h3: {<<: *o3, state_code: NV}
+  output:
+    # A-332 lists a parent who doesn't meet the citizenship requirement as a
+    # payee. The support entry shows when the second adult isn't the parent.
+    nv_tanf_income_eligible: [true, true, false]
+
+# A-630.1 leaves the needs of an ineligible or SSI sibling out of the size.
+# Two eligible children have ceil($21,150 x 2.75 / 12) = $4,847 in January.
+- name: Only eligible children raise the caregiver ceiling
+  period: 2026-01
+  input:
+    people:
+      a1: &sole_aunt {age: 41, nv_tanf_support_status: OUTSIDE_NO_DUTY, employment_income_before_lsr: {"2026": 48000}}
+      c1: &seven {age: 7}
+      d1: &excluded_sibling {age: 9, is_citizen_or_legal_immigrant: false, nv_tanf_is_assistance_unit_member: false}
+      a2: {<<: *sole_aunt, employment_income_before_lsr: {"2026": 43044}}
+      c2: *seven
+      d2: *excluded_sibling
+      a3: &over_aunt {<<: *sole_aunt, employment_income_before_lsr: {"2026": 43044.12}}
+      c3: *seven
+      d3: *excluded_sibling
+      a4: *over_aunt
+      c4: *seven
+      d4: {age: 9, immigration_status: UNDOCUMENTED}
+      a5: *over_aunt
+      c5: *seven
+      d5: {age: 9, nv_tanf_is_assistance_unit_member: false}
+      a6: {<<: *sole_aunt, employment_income_before_lsr: {"2026": 58164}}
+      c6: *seven
+      d6: &nine {age: 9}
+      a7: {<<: *sole_aunt, employment_income_before_lsr: {"2026": 58164.12}}
+      c7: *seven
+      d7: *nine
+    spm_units:
+      s1: &k1 {members: [a1, c1, d1]}
+      s2: &k2 {members: [a2, c2, d2]}
+      s3: &k3 {members: [a3, c3, d3]}
+      s4: &k4 {members: [a4, c4, d4]}
+      s5: &k5 {members: [a5, c5, d5]}
+      s6: &k6 {members: [a6, c6, d6]}
+      s7: &k7 {members: [a7, c7, d7]}
+    households:
+      h1: {<<: *k1, state_code: NV}
+      h2: {<<: *k2, state_code: NV}
+      h3: {<<: *k3, state_code: NV}
+      h4: {<<: *k4, state_code: NV}
+      h5: {<<: *k5, state_code: NV}
+      h6: {<<: *k6, state_code: NV}
+      h7: {<<: *k7, state_code: NV}
+  output:
+    # The second home counts the aunt and the citizen child, so $320.
+    nv_tanf: [0, 320, 0, 0, 0, 386, 0]

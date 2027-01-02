@@ -2,6 +2,12 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi._ssi_state_supplement import (
     federal_supplement_payment,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
+    ssi_payment_deferred,
+)
+from policyengine_us.variables.gov.states.hi.dhs.oss._hi_oss_budget_month import (
+    hi_oss_budget_month_payment,
+)
 from policyengine_us.variables.gov.states.hi.dhs.oss.hi_oss_eligible import (
     _hi_oss_standard,
 )
@@ -21,11 +27,21 @@ class hi_oss(Variable):
         "https://www.ecfr.gov/current/title-20/chapter-III/part-416/subpart-T/section-416.2025",
         "https://www.ecfr.gov/current/title-20/chapter-III/part-416/subpart-T/section-416.2020",
         "https://secure.ssa.gov/apps10/poms.nsf/lnx/0502001010",
+        "https://secure.ssa.gov/apps10/poms.nsf/lnx/0502005001",
+        "https://secure.ssa.gov/apps10/poms.nsf/lnx/0502005005",
+        "https://secure.ssa.gov/apps10/poms.nsf/lnx/0502005010",
+        "https://secure.ssa.gov/apps10/poms.nsf/lnx/0501320150",
+        "https://www.ecfr.gov/current/title-20/section-416.420",
+        "https://www.ecfr.gov/current/title-20/section-416.1163",
+        "https://www.law.cornell.edu/cfr/text/20/416.501",
+        "https://www.law.cornell.edu/cfr/text/20/416.2015",
     )
 
     def formula(person, period, parameters):
-        # Current-month budgeting approximates stable income. SI 02005.001
-        # E.2 generally uses income from two months earlier for payment.
+        # SI 02005.001 E.2 generally uses income from two months earlier for
+        # payment. This month's income stands in for it. A yearly income gives
+        # the same amount unless an exclusion runs out or shelter support changes
+        # in between. hi_oss_budget_month_payment covers January and February.
         standard = _hi_oss_standard(person, period, parameters)
         income = person("ssi_countable_income_monthly", period)
         federal = person("ssi_amount_if_eligible", period)
@@ -44,10 +60,16 @@ class hi_oss(Variable):
         payment = where(
             np.abs(payment - mills) <= error, np.nextafter(mills, np.inf), payment
         )
+        payment = hi_oss_budget_month_payment(person, period, parameters, payment)
         # SI 02005.001 F.1: a state-only award requires no federal
         # payment. Federal nonreceipt alone does not waive that award.
         federal_payable = person("uncapped_ssi", period) > 0
+        # SSA pays the supplement, so it starts with SSI, the month after a
+        # person turns 65 (20 CFR 416.501 and 416.2015(c)).
+        starts_later = ssi_payment_deferred(person, period, parameters)
         take_up = (
-            ~federal_payable | person("takes_up_ssi_if_eligible", period.this_year)
-        ) & ~person("hi_oss_waived", period)
+            (~federal_payable | person("takes_up_ssi_if_eligible", period.this_year))
+            & ~person("hi_oss_waived", period)
+            & np.logical_not(starts_later)
+        )
         return take_up * federal_supplement_payment(payment, parameters, period)

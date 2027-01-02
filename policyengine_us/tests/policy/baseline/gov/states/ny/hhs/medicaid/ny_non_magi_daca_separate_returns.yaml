@@ -1,0 +1,64 @@
+- name: A couple's joint ratio doesn't put a separate filer above the plan's limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant1: {age: 35, immigration_status: DACA, is_blind: true, employment_income: 14_289.75}
+      spouse1: {age: 34, employment_income: 39_810.26}
+      applicant2: {age: 35, immigration_status: DACA, is_blind: true, employment_income: 41_000, other_medical_expenses: 22_000}
+      spouse2: {age: 34, employment_income: 36_000}
+      worker: {age: 35, immigration_status: DACA, is_blind: true, employment_income: 41_000}
+    tax_units:
+      applicant1: {members: [applicant1], cohabitating_spouses: true}
+      spouse1: {members: [spouse1], cohabitating_spouses: true}
+      applicant2: {members: [applicant2], cohabitating_spouses: true}
+      spouse2: {members: [spouse2], cohabitating_spouses: true}
+      worker: {members: [worker]}
+    marital_units:
+      couple1: {members: [applicant1, spouse1]}
+      couple2: {members: [applicant2, spouse2]}
+      worker: {members: [worker]}
+    families:
+      couple1: {members: [applicant1, spouse1]}
+      couple2: {members: [applicant2, spouse2]}
+      worker: {members: [worker]}
+    spm_units:
+      couple1: {members: [applicant1, spouse1]}
+      couple2: {members: [applicant2, spouse2]}
+      worker: {members: [worker]}
+    households:
+      couple1: {members: [applicant1, spouse1], state_code: NY}
+      couple2: {members: [applicant2, spouse2], state_code: NY}
+      worker: {members: [worker], state_code: NY}
+  output:
+    # The first applicant's own wages are under $39,900, the plan's limit for one
+    # person, and too low to require a return. The others earn more than that.
+    ny_non_magi_daca_medicaid_eligible: [false, false, true, false, true]
+
+- name: An entered Medicaid ratio stands for the tax family only if both count the same people
+  period: 2026
+  input:
+    people:
+      applicant1: {age: 35, immigration_status: DACA, is_blind: true, employment_income: 36_000, other_medical_expenses: 22_000, medicaid_household_size: 2}
+      spouse1: {age: 34, employment_income: 41_000, medicaid_household_size: 2}
+      worker: {age: 35, immigration_status: DACA, is_blind: true, employment_income: 41_000, medicaid_household_size: 1}
+    tax_units:
+      applicant1: {members: [applicant1], cohabitating_spouses: true}
+      spouse1: {members: [spouse1], cohabitating_spouses: true}
+      worker: {members: [worker]}
+    marital_units:
+      couple1: {members: [applicant1, spouse1]}
+      worker: {members: [worker]}
+    families:
+      couple1: {members: [applicant1, spouse1]}
+      worker: {members: [worker]}
+    spm_units:
+      couple1: {members: [applicant1, spouse1]}
+      worker: {members: [worker]}
+    households:
+      couple1: {members: [applicant1, spouse1], state_code: NY}
+      worker: {members: [worker], state_code: NY}
+  output:
+    # $77,000 is above the limit for two, but the applicant's own return shows
+    # $36,000, below $39,900.
+    ny_non_magi_daca_medicaid_eligible: [false, false, true]

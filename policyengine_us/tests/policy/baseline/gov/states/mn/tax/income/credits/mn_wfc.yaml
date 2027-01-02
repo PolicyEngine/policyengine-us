@@ -100,7 +100,8 @@
         members: [person1, person2]
         state_code: MN
   output:
-    mn_wfc: 65.46
+    # 2020 amounts: 3.9% * 7,270 - 2% * (20,000 - 8,870) = 283.53 - 222.60.
+    mn_wfc: 60.93
 
 - name: 2021 filer with only an ITIN gets no credit for a child with a green card
   # Minn. Stat. 290.0671, subd. 1(a) (2021): "To receive a credit, a taxpayer
@@ -157,3 +158,89 @@
     # Subd. 1(c), adjusted for 2021: 9.35% x $12,270 = $1,147.245. Income of
     # $15,000 is under the $23,380 phaseout threshold.
     mn_wfc: 1_147.245
+
+# Rows of the state's Working Family Credit Tables (Form M1 instructions). A
+# row covers $100 of income and gives the credit at its middle, in whole dollars.
+- name: Minnesota working family credit table in 2015
+  period: 2015
+  absolute_error_margin: 0.51
+  input:
+    state_code: [MN, MN, MN, MN, MN, MN, MN, MN, MN, MN]
+    mn_wfc_eligible: [true, true, true, true, true, true, true, true, true, true]
+    filer_meets_eitc_identification_requirements: [true, true, true, true, true, true, true, true, true, true]
+    filing_status: [SINGLE, SINGLE, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, JOINT, JOINT, JOINT, JOINT]
+    eitc_child_count: [0, 0, 1, 1, 2, 2, 0, 1, 2, 3]
+    eitc_earned_income: [5_050, 10_050, 15_050, 30_050, 15_050, 35_050, 12_050, 35_050, 40_050, 40_050]
+    adjusted_gross_income: [5_050, 10_050, 15_050, 30_050, 15_050, 35_050, 12_050, 35_050, 40_050, 40_050]
+  output:
+    mn_wfc: [106, 96, 1_057, 543, 1_656, 1_008, 132, 574, 1_065, 1_065]
+
+- name: Minnesota working family credit table in 2016
+  period: 2016
+  absolute_error_margin: 0.51
+  input:
+    state_code: [MN, MN, MN, MN, MN, MN, MN, MN, MN, MN]
+    mn_wfc_eligible: [true, true, true, true, true, true, true, true, true, true]
+    filer_meets_eitc_identification_requirements: [true, true, true, true, true, true, true, true, true, true]
+    filing_status: [SINGLE, SINGLE, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, JOINT, JOINT, JOINT, JOINT]
+    eitc_child_count: [0, 0, 1, 1, 2, 2, 0, 1, 2, 3]
+    eitc_earned_income: [5_050, 10_050, 15_050, 30_050, 15_050, 35_050, 12_050, 35_050, 40_050, 40_050]
+    adjusted_gross_income: [5_050, 10_050, 15_050, 30_050, 15_050, 35_050, 12_050, 35_050, 40_050, 40_050]
+  output:
+    mn_wfc: [106, 97, 1_061, 554, 1_656, 1_029, 133, 586, 1_087, 1_087]
+
+- name: Minnesota working family credit table in 2017
+  period: 2017
+  absolute_error_margin: 0.51
+  input:
+    state_code: [MN, MN, MN, MN, MN, MN, MN, MN, MN, MN]
+    mn_wfc_eligible: [true, true, true, true, true, true, true, true, true, true]
+    filer_meets_eitc_identification_requirements: [true, true, true, true, true, true, true, true, true, true]
+    filing_status: [SINGLE, SINGLE, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, JOINT, JOINT, JOINT, JOINT]
+    eitc_child_count: [0, 0, 1, 1, 2, 2, 0, 1, 2, 3]
+    eitc_earned_income: [5_050, 10_050, 15_050, 30_050, 15_050, 35_050, 12_050, 35_050, 40_050, 40_050]
+    adjusted_gross_income: [5_050, 10_050, 15_050, 30_050, 15_050, 35_050, 12_050, 35_050, 40_050, 40_050]
+  output:
+    mn_wfc: [106, 100, 1_070, 573, 1_656, 1_068, 134, 609, 1_132, 1_132]
+
+- name: Minnesota working family credit table in 2018
+  period: 2018
+  absolute_error_margin: 0.51
+  input:
+    state_code: [MN, MN, MN, MN, MN, MN, MN, MN, MN, MN]
+    mn_wfc_eligible: [true, true, true, true, true, true, true, true, true, true]
+    filer_meets_eitc_identification_requirements: [true, true, true, true, true, true, true, true, true, true]
+    filing_status: [SINGLE, SINGLE, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, JOINT, JOINT, JOINT, JOINT]
+    eitc_child_count: [0, 0, 1, 1, 2, 2, 0, 1, 2, 3]
+    eitc_earned_income: [5_050, 10_050, 15_050, 30_050, 15_050, 35_050, 12_050, 35_050, 40_050, 40_050]
+    adjusted_gross_income: [5_050, 10_050, 15_050, 30_050, 15_050, 35_050, 12_050, 35_050, 40_050, 40_050]
+  output:
+    mn_wfc: [106, 106, 1_091, 620, 1_656, 1_164, 136, 663, 1_240, 1_240]
+
+- name: Minnesota working family credit table in 2019
+  period: 2019
+  absolute_error_margin: 0.51
+  input:
+    state_code: [MN, MN, MN, MN, MN, MN, MN, MN, MN, MN]
+    mn_wfc_eligible: [true, true, true, true, true, true, true, true, true, true]
+    filer_meets_eitc_identification_requirements: [true, true, true, true, true, true, true, true, true, true]
+    filing_status: [SINGLE, SINGLE, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, JOINT, JOINT, JOINT, JOINT]
+    eitc_child_count: [0, 0, 1, 1, 2, 2, 0, 1, 2, 3]
+    eitc_earned_income: [5_050, 10_050, 15_050, 30_050, 15_050, 35_050, 12_050, 35_050, 40_050, 40_050]
+    adjusted_gross_income: [5_050, 10_050, 15_050, 30_050, 15_050, 35_050, 12_050, 35_050, 40_050, 40_050]
+  output:
+    mn_wfc: [197, 252, 1_117, 681, 1_656, 1_311, 279, 731, 1_399, 1_774]
+
+- name: Minnesota working family credit table in 2020
+  period: 2020
+  absolute_error_margin: 0.51
+  input:
+    state_code: [MN, MN, MN, MN, MN, MN, MN, MN, MN, MN]
+    mn_wfc_eligible: [true, true, true, true, true, true, true, true, true, true]
+    filer_meets_eitc_identification_requirements: [true, true, true, true, true, true, true, true, true, true]
+    filing_status: [SINGLE, SINGLE, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, JOINT, JOINT, JOINT, JOINT]
+    eitc_child_count: [0, 0, 1, 1, 2, 2, 0, 1, 2, 3]
+    eitc_earned_income: [5_050, 10_050, 15_050, 30_050, 15_050, 35_050, 12_050, 35_050, 40_050, 40_050]
+    adjusted_gross_income: [5_050, 10_050, 15_050, 30_050, 15_050, 35_050, 12_050, 35_050, 40_050, 40_050]
+  output:
+    mn_wfc: [197, 260, 1_136, 722, 1_656, 1_393, 284, 778, 1_491, 1_873]

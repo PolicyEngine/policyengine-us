@@ -10,11 +10,9 @@ class ms_tanf_is_assistance_unit_member(Variable):
     label = "Mississippi TANF assistance unit member"
     documentation = (
         "Monthly case membership. By default, a family member who is a citizen "
-        "or qualified noncitizen and doesn't receive SSI. A stepparent with "
-        "nothing to deem is excluded when the revised grant falls below the "
-        "lawful payment and the earlier grant exceeds it, or when the case with the "
-        "stepparent would leave out the wages of a parent or stepparent under 18 who "
-        "goes to school. If "
+        "or qualified noncitizen and doesn't receive SSI. In a settled case "
+        "the identified stepparent stays out even when some income is deemed. "
+        "For minor spouses see the exceptions in ms_tanf_case_is_unsettled. If "
         "ms_tanf_case_is_unsettled is true, it is every relative who is a citizen "
         "or qualified noncitizen, also on SSI. Set is_related_to_head_or_spouse by "
         "Mississippi's own list of relatives. An entry for one person sets "
@@ -24,7 +22,7 @@ class ms_tanf_is_assistance_unit_member(Variable):
     definition_period = MONTH
     defined_for = StateCode.MS
     reference = (
-        # PDF pages 152, 192-193, 255, 457-458
+        # PDF pages 152, 192-193, 255, 263, 457-458, 474-476
         "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=255"
     )
 

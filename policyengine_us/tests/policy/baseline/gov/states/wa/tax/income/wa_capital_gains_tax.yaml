@@ -4,6 +4,7 @@
   input:
     long_term_capital_gains: 500_000
     charitable_cash_donations: 500_000
+    wa_qualified_charitable_donations: 500_000
     state_code: WA
   output:
     # Standard deduction: $250k
@@ -94,6 +95,34 @@
     # 7% x $2,000,000 + 2.9% x $1,000,000 = $169,000
     wa_capital_gains_tax: 169_000
 
+- name: A dependent's gains are on the dependent's own return
+  period: 2025
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 60_000
+        long_term_capital_gains: 100_000
+      child:
+        age: 10
+        long_term_capital_gains: 300_000
+    household:
+      state_code: WA
+  output:
+    wa_capital_gains_tax: 0
+
+- name: Capital gain distributions from a mutual fund are taxed
+  period: 2025
+  absolute_error_margin: 0.1
+  input:
+    long_term_capital_gains: 200_000
+    non_sch_d_capital_gains: 178_000
+    state_code: WA
+  output:
+    # ($200,000 + $178,000 - $278,000) * 7% = $7,000
+    wa_capital_gains_tax: 7_000
+
 - name: 2024 sub-boxes and total resolved without dropping dollars in WA
   period: 2024
   absolute_error_margin: 0.01
@@ -127,6 +156,7 @@
   input:
     long_term_capital_gains: 700_000
     charitable_cash_donations: 500_000
+    wa_qualified_charitable_donations: 500_000
     state_code: WA
   output:
     # WA DOR, tax year 2026: maximum deduction 116,000. Donations above any
@@ -142,6 +172,7 @@
   input:
     long_term_capital_gains: 700_000
     charitable_cash_donations: 350_000
+    wa_qualified_charitable_donations: 350_000
     state_code: WA
   output:
     # WA DOR, tax year 2026: threshold 290,000, maximum deduction 116,000.
@@ -158,6 +189,7 @@
   input:
     long_term_capital_gains: 700_000
     charitable_cash_donations: 290_000
+    wa_qualified_charitable_donations: 290_000
     state_code: WA
   output:
     # RCW 82.87.080(1) allows only donations in excess of the threshold.
@@ -165,3 +197,401 @@
     # Taxable LTCG: $700,000 - $290,000 = $410,000
     # $410,000 * 0.07 = $28,700
     wa_capital_gains_tax: 28_700
+
+- name: Gifts to organizations neither directed nor managed in Washington in 2022.
+  period: 2022
+  input:
+    state_code: WA
+    long_term_capital_gains: 500_000
+    charitable_cash_donations: 500_000
+    wa_qualified_charitable_donations: 0
+  output:
+    # Only the standard deduction applies, (500,000 - 250,000) * 7%.
+    wa_capital_gains_tax: 17_500
+
+- name: Each return uses its own qualified gifts or the default at both 2026 limits.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        long_term_capital_gains: 500_000
+        charitable_cash_donations: 406_000
+      b:
+        long_term_capital_gains: 500_000
+        charitable_cash_donations: 406_000
+      c:
+        long_term_capital_gains: 500_000
+      d:
+        long_term_capital_gains: 500_000
+      e:
+        long_term_capital_gains: 500_000
+      f:
+        long_term_capital_gains: 500_000
+      g:
+        long_term_capital_gains: 500_000
+      h:
+        long_term_capital_gains: 500_000
+    tax_units:
+      a:
+        members: [a]
+        wa_qualified_charitable_donations: 0
+      b:
+        members: [b]
+      c:
+        members: [c]
+        wa_qualified_charitable_donations: 289_999
+      d:
+        members: [d]
+        wa_qualified_charitable_donations: 290_000
+      e:
+        members: [e]
+        wa_qualified_charitable_donations: 290_001
+      f:
+        members: [f]
+        wa_qualified_charitable_donations: 405_999
+      g:
+        members: [g]
+        wa_qualified_charitable_donations: 406_000
+      h:
+        members: [h]
+        wa_qualified_charitable_donations: 406_001
+    households:
+      first:
+        members: [a]
+        state_code: WA
+      second:
+        members: [b]
+        state_code: WA
+      others:
+        members: [c, d, e, f, g, h]
+        state_code: WA
+  output:
+    # 7% of 210,000 less deductions of 0, 116,000, 0, 0, 1, 115,999, 116,000, 116,000.
+    wa_capital_gains_tax: [14_700, 6_580, 14_700, 14_700, 14_699.93, 6_580.07, 6_580, 6_580]
+
+- name: Separate spouses and registered partners share 2026 deductions and rate thresholds.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        long_term_capital_gains: 500_000
+      b:
+        long_term_capital_gains: 500_000
+      c:
+        long_term_capital_gains: 500_000
+      d:
+        long_term_capital_gains: 500_000
+      e:
+        long_term_capital_gains: 500_000
+      f:
+        long_term_capital_gains: 500_000
+      g:
+        long_term_capital_gains: 750_000
+      h:
+        long_term_capital_gains: 250_000
+      i:
+        long_term_capital_gains: 645_000
+      j:
+        long_term_capital_gains: 645_000
+      k:
+        long_term_capital_gains: 695_000
+      l:
+        long_term_capital_gains: 695_000
+    marital_units:
+      no_gifts:
+        members: [a, b]
+      partners:
+        members: [c, d]
+        wa_registered_domestic_partner: true
+      capped:
+        members: [e, f]
+      allocated:
+        members: [g, h]
+      boundary:
+        members: [i, j]
+      above:
+        members: [k, l]
+    tax_units:
+      a:
+        members: [a]
+        filing_status: SEPARATE
+      b:
+        members: [b]
+        filing_status: SEPARATE
+      c:
+        members: [c]
+        filing_status: SINGLE
+        wa_qualified_charitable_donations: 203_000
+      d:
+        members: [d]
+        filing_status: SINGLE
+        wa_qualified_charitable_donations: 203_000
+      e:
+        members: [e]
+        filing_status: SEPARATE
+        wa_qualified_charitable_donations: 406_000
+      f:
+        members: [f]
+        filing_status: SEPARATE
+        wa_qualified_charitable_donations: 406_000
+      g:
+        members: [g]
+        filing_status: SEPARATE
+        wa_capital_gains_deduction_share: 0.75
+      h:
+        members: [h]
+        filing_status: SEPARATE
+        wa_capital_gains_deduction_share: 0.25
+      i:
+        members: [i]
+        filing_status: SEPARATE
+      j:
+        members: [j]
+        filing_status: SEPARATE
+      k:
+        members: [k]
+        filing_status: SEPARATE
+      l:
+        members: [l]
+        filing_status: SEPARATE
+    households:
+      home:
+        members: [a, b, c, d, e, f, g, h, i, j, k, l]
+        state_code: WA
+  output:
+    # 710,000 * 7% = 49,700, or 594,000 * 7% = 41,580 with capped gifts.
+    # Reported fractions give 75% and 25% of 49,700. At 1M taxable,
+    # each owes 35,000. Another 100,000 adds 9,900 between them.
+    wa_capital_gains_tax: [24_850, 24_850, 20_790, 20_790, 20_790, 20_790, 37_275, 12_425, 35_000, 35_000, 39_950, 39_950]
+
+- name: Separate returns share the standard deduction in 2025.
+  period: 2025
+  input:
+    people:
+      a:
+        long_term_capital_gains: 500_000
+      b:
+        long_term_capital_gains: 500_000
+    marital_units:
+      spouses:
+        members: [a, b]
+    tax_units:
+      a:
+        members: [a]
+        filing_status: SEPARATE
+      b:
+        members: [b]
+        filing_status: SEPARATE
+    households:
+      home:
+        members: [a, b]
+        state_code: WA
+  output:
+    # Each owes 7% of 500,000 - 278,000 / 2.
+    wa_capital_gains_tax: [25_270, 25_270]
+
+- name: Joint filers receive one set of deductions in 2026.
+  period: 2026
+  input:
+    people:
+      a:
+        age: 45
+        long_term_capital_gains: 500_000
+      b:
+        age: 44
+        long_term_capital_gains: 500_000
+    tax_units:
+      joint:
+        members: [a, b]
+        filing_status: JOINT
+        wa_qualified_charitable_donations: 406_000
+    households:
+      home:
+        members: [a, b]
+        state_code: WA
+  output:
+    # (1,000,000 - 290,000 - 116,000) * 7%.
+    wa_capital_gains_tax: 41_580
+
+- name: Spouses on separate returns share a deduction and an unrelated filer keeps a whole one.
+  period: 2026
+  input:
+    people:
+      a:
+        age: 45
+        long_term_capital_gains: 500_000
+      b:
+        age: 44
+        long_term_capital_gains: 500_000
+      c:
+        age: 46
+        long_term_capital_gains: 500_000
+    marital_units:
+      spouses:
+        members: [a, b]
+      single:
+        members: [c]
+    tax_units:
+      a:
+        members: [a]
+        filing_status: SEPARATE
+      b:
+        members: [b]
+        filing_status: SEPARATE
+      c:
+        members: [c]
+        filing_status: SINGLE
+    households:
+      home:
+        members: [a, b]
+        state_code: WA
+      other:
+        members: [c]
+        state_code: WA
+  output:
+    # 7% of 500,000 - 145,000 for each spouse, and of 500,000 - 290,000 for the other filer.
+    wa_capital_gains_tax: [24_850, 24_850, 14_700]
+
+- name: Spouses with unequal gains share the 2026 standard deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 45, long_term_capital_gains: 500_000}
+      b: {age: 45, long_term_capital_gains: 400_000}
+    marital_units:
+      spouses: {members: [a, b]}
+    tax_units:
+      a: {members: [a], filing_status: SEPARATE}
+      b: {members: [b], filing_status: SEPARATE}
+    households:
+      home: {members: [a, b], state_code: WA}
+  output:
+    # RCW 82.87.120(4)(a) combines them. 7% × (900,000 - 290,000) is 42,700, and
+    # 5/9 and 4/9 of the deduction leave 5/9 and 4/9 of the tax.
+    wa_capital_gains_tax: [23_722.2222, 18_977.7778]
+
+- name: Spouses with unequal gains share the 2025 standard deduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 45, long_term_capital_gains: 500_000}
+      b: {age: 45, long_term_capital_gains: 400_000}
+    marital_units:
+      spouses: {members: [a, b]}
+    tax_units:
+      a: {members: [a], filing_status: SEPARATE}
+      b: {members: [b], filing_status: SEPARATE}
+    households:
+      home: {members: [a, b], state_code: WA}
+  output:
+    # RCW 82.87.060(1): 7% × (900,000 - 278,000) is 43,540, divided 5 to 4.
+    wa_capital_gains_tax: [24_188.8889, 19_351.1111]
+
+- name: A spouse without gains leaves the whole deduction to the other
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 45, long_term_capital_gains: 400_000}
+      b: {age: 45, long_term_capital_gains: 0}
+    marital_units:
+      spouses: {members: [a, b]}
+    tax_units:
+      a: {members: [a], filing_status: SEPARATE}
+      b: {members: [b], filing_status: SEPARATE}
+    households:
+      home: {members: [a, b], state_code: WA}
+  output:
+    # 7% × (400,000 - 290,000).
+    wa_capital_gains_tax: [7_700, 0]
+
+- name: Unequal gains at and just above the shared 2026 deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 45, long_term_capital_gains: 200_000}
+      b: {age: 45, long_term_capital_gains: 90_000}
+      c: {age: 45, long_term_capital_gains: 200_000}
+      d: {age: 45, long_term_capital_gains: 90_100}
+    marital_units:
+      at: {members: [a, b]}
+      above: {members: [c, d]}
+    tax_units:
+      a: {members: [a], filing_status: SEPARATE}
+      b: {members: [b], filing_status: SEPARATE}
+      c: {members: [c], filing_status: SEPARATE}
+      d: {members: [d], filing_status: SEPARATE}
+    households:
+      home: {members: [a, b, c, d], state_code: WA}
+  output:
+    # 290,000 - 290,000 leaves nothing. 7% × 100 is 7, divided 2,000 to 901.
+    wa_capital_gains_tax: [0, 0, 4.8259, 2.1741]
+
+- name: Spouses without shares before spouses who enter them
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 45, long_term_capital_gains: 500_000}
+      b: {age: 45, long_term_capital_gains: 400_000}
+      c: {age: 45, long_term_capital_gains: 750_000}
+      d: {age: 45, long_term_capital_gains: 250_000}
+    marital_units:
+      no_shares: {members: [a, b]}
+      shares: {members: [c, d]}
+    tax_units:
+      a: {members: [a], filing_status: SEPARATE}
+      b: {members: [b], filing_status: SEPARATE}
+      c: {members: [c], filing_status: SEPARATE, wa_capital_gains_deduction_share: 0.75}
+      d: {members: [d], filing_status: SEPARATE, wa_capital_gains_deduction_share: 0.25}
+    households:
+      home: {members: [a, b, c, d], state_code: WA}
+  output:
+    # 42,700 divided 5 to 4, and 7% × (1,000,000 - 290,000) = 49,700 divided 3 to 1.
+    wa_capital_gains_tax: [23_722.2222, 18_977.7778, 37_275, 12_425]
+
+- name: Spouses without shares after spouses who enter them
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      c: {age: 45, long_term_capital_gains: 750_000}
+      d: {age: 45, long_term_capital_gains: 250_000}
+      a: {age: 45, long_term_capital_gains: 500_000}
+      b: {age: 45, long_term_capital_gains: 400_000}
+    marital_units:
+      shares: {members: [c, d]}
+      no_shares: {members: [a, b]}
+    tax_units:
+      c: {members: [c], filing_status: SEPARATE, wa_capital_gains_deduction_share: 0.75}
+      d: {members: [d], filing_status: SEPARATE, wa_capital_gains_deduction_share: 0.25}
+      a: {members: [a], filing_status: SEPARATE}
+      b: {members: [b], filing_status: SEPARATE}
+    households:
+      home: {members: [c, d, a, b], state_code: WA}
+  output:
+    # 42,700 divided 5 to 4, and 7% × (1,000,000 - 290,000) = 49,700 divided 3 to 1.
+    wa_capital_gains_tax: [37_275, 12_425, 23_722.2222, 18_977.7778]
+
+- name: A share on only one return leaves the deductions divided by gains
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 45, long_term_capital_gains: 500_000}
+      b: {age: 45, long_term_capital_gains: 500_000}
+    marital_units:
+      spouses: {members: [a, b]}
+    tax_units:
+      a: {members: [a], filing_status: SEPARATE, wa_capital_gains_deduction_share: 0.7}
+      b: {members: [b], filing_status: SEPARATE}
+    households:
+      home: {members: [a, b], state_code: WA}
+  output:
+    # Half of 7% × (1,000,000 - 290,000) each.
+    wa_capital_gains_tax: [24_850, 24_850]

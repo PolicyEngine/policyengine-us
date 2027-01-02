@@ -1,0 +1,701 @@
+- name: Sisters with a child whose IDs rule out the second filer
+  period: 2026
+  input:
+    people:
+      p1:
+        person_id: 1
+        age: 33
+        employment_income: 26000
+        weeks_unemployed: 10
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p2:
+        person_id: 2
+        age: 31
+        employment_income: 26000
+        weeks_unemployed: 26
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p3:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+        parent_2_id: 9
+    tax_units:
+      p1:
+        members: [p1, p2, p3]
+    marital_units:
+      p1:
+        members: [p1]
+      p2:
+        members: [p2]
+      p3:
+        members: [p3]
+    households:
+      p1:
+        members: [p1, p2, p3]
+        state_code: ME
+  output:
+    # 9 x (400 + 1 x 25) + 25 x 400 = 13,825.
+    me_ui: [3825, 10000, 0]
+
+- name: Sisters with three children of the first filer
+  period: 2026
+  input:
+    people:
+      p1:
+        person_id: 1
+        age: 33
+        employment_income: 26000
+        weeks_unemployed: 10
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p2:
+        person_id: 2
+        age: 31
+        employment_income: 26000
+        weeks_unemployed: 26
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p3:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+        parent_2_id: 9
+      p4:
+        person_id: 4
+        age: 5
+        parent_1_id: 1
+        parent_2_id: 9
+      p5:
+        person_id: 5
+        age: 6
+        parent_1_id: 1
+        parent_2_id: 9
+    tax_units:
+      p1:
+        members: [p1, p2, p3, p4, p5]
+    marital_units:
+      p1:
+        members: [p1]
+      p2:
+        members: [p2]
+      p3:
+        members: [p3]
+      p4:
+        members: [p4]
+      p5:
+        members: [p5]
+    households:
+      p1:
+        members: [p1, p2, p3, p4, p5]
+        state_code: ME
+  output:
+    # 9 x (400 + 3 x 25) + 25 x 400 = 14,275.
+    me_ui: [4275, 10000, 0, 0, 0]
+
+- name: Married parents
+  period: 2026
+  input:
+    people:
+      p1:
+        person_id: 1
+        age: 33
+        employment_income: 26000
+        weeks_unemployed: 10
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p2:
+        person_id: 2
+        age: 31
+        employment_income: 26000
+        weeks_unemployed: 26
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p3:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+        parent_2_id: 2
+    tax_units:
+      p1:
+        members: [p1, p2, p3]
+    marital_units:
+      p1:
+        members: [p1, p2]
+      p3:
+        members: [p3]
+    households:
+      p1:
+        members: [p1, p2, p3]
+        state_code: ME
+  output:
+    # 9 x (400 + 1 x 25) + 25 x 400 + 16 x 1 x 25 = 14,225.
+    me_ui: [3825, 10400, 0]
+
+- name: Stepfather in the same marital unit
+  period: 2026
+  input:
+    people:
+      p1:
+        person_id: 1
+        age: 33
+        employment_income: 26000
+        weeks_unemployed: 10
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p2:
+        person_id: 2
+        age: 31
+        employment_income: 26000
+        weeks_unemployed: 26
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p3:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+        parent_2_id: 9
+    tax_units:
+      p1:
+        members: [p1, p2, p3]
+    marital_units:
+      p1:
+        members: [p1, p2]
+      p3:
+        members: [p3]
+    households:
+      p1:
+        members: [p1, p2, p3]
+        state_code: ME
+  output:
+    # 9 x (400 + 1 x 25) + 25 x 400 + 16 x 1 x 25 = 14,225.
+    me_ui: [3825, 10400, 0]
+
+- name: Stepfather with marital units inferred
+  period: 2026
+  input:
+    people:
+      p1:
+        person_id: 1
+        age: 33
+        employment_income: 26000
+        weeks_unemployed: 10
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p2:
+        person_id: 2
+        age: 31
+        employment_income: 26000
+        weeks_unemployed: 26
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p3:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+        parent_2_id: 9
+    tax_units:
+      p1:
+        members: [p1, p2, p3]
+    households:
+      p1:
+        members: [p1, p2, p3]
+        state_code: ME
+  output:
+    # 9 x (400 + 1 x 25) + 25 x 400 + 16 x 1 x 25 = 14,225.
+    me_ui: [3825, 10400, 0]
+
+- name: Unmarried parents both identified
+  period: 2026
+  input:
+    people:
+      p1:
+        person_id: 1
+        age: 33
+        employment_income: 26000
+        weeks_unemployed: 10
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p2:
+        person_id: 2
+        age: 31
+        employment_income: 26000
+        weeks_unemployed: 26
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p3:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+        parent_2_id: 2
+    tax_units:
+      p1:
+        members: [p1, p2, p3]
+    marital_units:
+      p1:
+        members: [p1]
+      p2:
+        members: [p2]
+      p3:
+        members: [p3]
+    households:
+      p1:
+        members: [p1, p2, p3]
+        state_code: ME
+  output:
+    # 9 x (400 + 1 x 25) + 25 x 400 + 16 x 1 x 25 = 14,225.
+    me_ui: [3825, 10400, 0]
+
+- name: Unmarried parents with only the mother reporting a child count
+  period: 2026
+  input:
+    people:
+      p1:
+        person_id: 1
+        age: 33
+        own_children_in_household: 1
+        employment_income: 26000
+        weeks_unemployed: 10
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p2:
+        person_id: 2
+        age: 31
+        employment_income: 26000
+        weeks_unemployed: 26
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p3:
+        person_id: 3
+        age: 4
+    tax_units:
+      p1:
+        members: [p1, p2, p3]
+    marital_units:
+      p1:
+        members: [p1]
+      p2:
+        members: [p2]
+      p3:
+        members: [p3]
+    households:
+      p1:
+        members: [p1, p2, p3]
+        state_code: ME
+  output:
+    # 9 x (400 + 1 x 25) + 25 x 400 + 16 x 1 x 25 = 14,225.
+    me_ui: [3825, 10400, 0]
+
+- name: Only the mother identified
+  period: 2026
+  input:
+    people:
+      p1:
+        person_id: 1
+        age: 33
+        employment_income: 26000
+        weeks_unemployed: 10
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p2:
+        person_id: 2
+        age: 31
+        employment_income: 26000
+        weeks_unemployed: 26
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p3:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+    tax_units:
+      p1:
+        members: [p1, p2, p3]
+    marital_units:
+      p1:
+        members: [p1]
+      p2:
+        members: [p2]
+      p3:
+        members: [p3]
+    households:
+      p1:
+        members: [p1, p2, p3]
+        state_code: ME
+  output:
+    # 9 x (400 + 1 x 25) + 25 x 400 + 16 x 1 x 25 = 14,225.
+    me_ui: [3825, 10400, 0]
+
+- name: Repeated ID leaves the second parent unknown
+  period: 2026
+  input:
+    people:
+      p1:
+        person_id: 1
+        age: 33
+        employment_income: 26000
+        weeks_unemployed: 10
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p2:
+        person_id: 2
+        age: 31
+        employment_income: 26000
+        weeks_unemployed: 26
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p3:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+        parent_2_id: 1
+    tax_units:
+      p1:
+        members: [p1, p2, p3]
+    marital_units:
+      p1:
+        members: [p1]
+      p2:
+        members: [p2]
+      p3:
+        members: [p3]
+    households:
+      p1:
+        members: [p1, p2, p3]
+        state_code: ME
+  output:
+    # 9 x (400 + 1 x 25) + 25 x 400 + 16 x 1 x 25 = 14,225.
+    me_ui: [3825, 10400, 0]
+
+- name: One child with unknown parents keeps both allowances shared
+  period: 2026
+  input:
+    people:
+      p1:
+        person_id: 1
+        age: 33
+        employment_income: 26000
+        weeks_unemployed: 10
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p2:
+        person_id: 2
+        age: 31
+        employment_income: 26000
+        weeks_unemployed: 26
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p3:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+        parent_2_id: 9
+      p4:
+        person_id: 4
+        age: 5
+    tax_units:
+      p1:
+        members: [p1, p2, p3, p4]
+    marital_units:
+      p1:
+        members: [p1]
+      p2:
+        members: [p2]
+      p3:
+        members: [p3]
+      p4:
+        members: [p4]
+    households:
+      p1:
+        members: [p1, p2, p3, p4]
+        state_code: ME
+  output:
+    # 9 x (400 + 2 x 25) + 25 x 400 + 16 x 2 x 25 = 14,850.
+    me_ui: [4050, 10800, 0, 0]
+
+- name: Sisters inferred to be married when marital units are omitted
+  period: 2026
+  input:
+    people:
+      p1:
+        person_id: 1
+        age: 33
+        employment_income: 26000
+        weeks_unemployed: 10
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p2:
+        person_id: 2
+        age: 31
+        employment_income: 26000
+        weeks_unemployed: 26
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p3:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+        parent_2_id: 9
+    tax_units:
+      p1:
+        members: [p1, p2, p3]
+    households:
+      p1:
+        members: [p1, p2, p3]
+        state_code: ME
+  output:
+    # 9 x (400 + 1 x 25) + 25 x 400 + 16 x 1 x 25 = 14,225.
+    me_ui: [3825, 10400, 0]
+
+- name: Sisters with no parent IDs
+  period: 2026
+  input:
+    people:
+      p1:
+        person_id: 1
+        age: 33
+        employment_income: 26000
+        weeks_unemployed: 10
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p2:
+        person_id: 2
+        age: 31
+        employment_income: 26000
+        weeks_unemployed: 26
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p3:
+        person_id: 3
+        age: 4
+    tax_units:
+      p1:
+        members: [p1, p2, p3]
+    marital_units:
+      p1:
+        members: [p1]
+      p2:
+        members: [p2]
+      p3:
+        members: [p3]
+    households:
+      p1:
+        members: [p1, p2, p3]
+        state_code: ME
+  output:
+    # 9 x (400 + 1 x 25) + 25 x 400 + 16 x 1 x 25 = 14,225.
+    me_ui: [3825, 10400, 0]
+
+- name: Only one adult claimant
+  period: 2026
+  input:
+    people:
+      p1:
+        person_id: 1
+        age: 33
+        employment_income: 26000
+        weeks_unemployed: 10
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p3:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+        parent_2_id: 9
+    tax_units:
+      p1:
+        members: [p1, p3]
+    marital_units:
+      p1:
+        members: [p1]
+      p3:
+        members: [p3]
+    households:
+      p1:
+        members: [p1, p3]
+        state_code: ME
+  output:
+    # 9 x (400 + 1 x 25) = 3,825.
+    me_ui: [3825, 0]
+
+- name: Married parents with default IDs and child counts
+  period: 2026
+  input:
+    people:
+      p1:
+        person_id: 1
+        age: 33
+        own_children_in_household: 0
+        employment_income: 26000
+        weeks_unemployed: 10
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p2:
+        person_id: 2
+        age: 31
+        own_children_in_household: 0
+        employment_income: 26000
+        weeks_unemployed: 26
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p3:
+        person_id: 3
+        age: 4
+        parent_1_id: 0
+        parent_2_id: 0
+    tax_units:
+      p1:
+        members: [p1, p2, p3]
+    marital_units:
+      p1:
+        members: [p1, p2]
+      p3:
+        members: [p3]
+    households:
+      p1:
+        members: [p1, p2, p3]
+        state_code: ME
+  output:
+    # 9 x (400 + 1 x 25) + 25 x 400 + 16 x 1 x 25 = 14,225.
+    me_ui: [3825, 10400, 0]
+
+- name: Separate families with complete and missing parent IDs
+  period: 2026
+  input:
+    people:
+      p1:
+        person_id: 1
+        age: 33
+        employment_income: 26000
+        weeks_unemployed: 10
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p2:
+        person_id: 2
+        age: 31
+        employment_income: 26000
+        weeks_unemployed: 26
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p3:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+        parent_2_id: 9
+      p11:
+        person_id: 11
+        age: 33
+        employment_income: 26000
+        weeks_unemployed: 10
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p12:
+        person_id: 12
+        age: 31
+        employment_income: 26000
+        weeks_unemployed: 26
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p13:
+        person_id: 13
+        age: 4
+    tax_units:
+      p1:
+        members: [p1, p2, p3]
+      p11:
+        members: [p11, p12, p13]
+    marital_units:
+      p1:
+        members: [p1]
+      p2:
+        members: [p2]
+      p3:
+        members: [p3]
+      p11:
+        members: [p11]
+      p12:
+        members: [p12]
+      p13:
+        members: [p13]
+    households:
+      p1:
+        members: [p1, p2, p3]
+        state_code: ME
+      p11:
+        members: [p11, p12, p13]
+        state_code: ME
+  output:
+    # 9 x (400 + 1 x 25) + 25 x 400 = 13,825.
+    # 9 x (400 + 1 x 25) + 25 x 400 + 16 x 1 x 25 = 14,225.
+    me_ui: [3825, 10000, 0, 3825, 10400, 0]
+
+- name: Mother, stepfather and child in one marital unit
+  period: 2026
+  input:
+    people:
+      p1:
+        person_id: 1
+        age: 33
+        employment_income: 26000
+        weeks_unemployed: 10
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p2:
+        person_id: 2
+        age: 31
+        employment_income: 26000
+        weeks_unemployed: 26
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 35200
+      p3:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+        parent_2_id: 9
+    tax_units:
+      p1:
+        members: [p1, p2, p3]
+    marital_units:
+      family:
+        members: [p1, p2, p3]
+    households:
+      p1:
+        members: [p1, p2, p3]
+        state_code: ME
+  output:
+    # 9 x (400 + 1 x 25) + 25 x 400 + 16 x 1 x 25 = 14,225.
+    me_ui: [3825, 10400, 0]

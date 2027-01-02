@@ -498,3 +498,20 @@
     # As for TANF: $570 - (($1,646 - $500) / 2 - $10) = $7 with $2 or $5 of care
     # costs, and $10 with $1,640 of wages.
     wa_sfa: [0, 0, 10]
+
+- name: Only the child with temporary protected status receives SFA
+  period: 2026-11
+  input:
+    people:
+      parent: {age: {2026: 48}, immigration_status: {2026: UNDOCUMENTED}}
+      child: {age: {2026: 8}, immigration_status: {2026: TPS}, is_tax_unit_dependent: {2026: true}}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+    spm_units:
+      family_1: {members: [parent, child]}
+    households:
+      family_1: {members: [parent, child], state_code: {2026: WA}}
+  output:
+    # One eligible child gets the $450 standard.
+    wa_sfa: 450

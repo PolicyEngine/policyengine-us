@@ -1,0 +1,251 @@
+# LAC 28:CLXV.509.A.5.e. The $15,600 / 12 bill exceeds 22 x $31.50.
+- name: No work and no certification give no aid.
+  period: 2026
+  input: &home
+    people:
+      parent: &parent
+        age: {2026: 26}
+        tax_unit_role_input: {2026: HEAD}
+        weekly_hours_worked_before_lsr: {2026: 0}
+      child: &child
+        age: {2026: 4}
+        tax_unit_role_input: {2026: DEPENDENT}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 15_600}
+    tax_units: {unit: &two {members: [parent, child]}}
+    spm_units: {unit: *two}
+    households: {home: {<<: *two, state_code: {2026: LA}}}
+  # Zero qualifying months x $693.
+  output: &none
+    la_ccap: 0.0000
+    la_ccap_eligible: {2026-03: false, 2026-04: false}
+
+- name: An explicit false entry leaves the activity test unmet.
+  period: 2026
+  input:
+    <<: *home
+    spm_units:
+      unit:
+        <<: *two
+        la_ccap_certified_while_seeking_work: {2026-03: false}
+  # No work and zero certified months give $0.
+  output: *none
+
+- name: Certification for January through March ends before April.
+  period: 2026
+  input: &search
+    <<: *home
+    spm_units:
+      unit: &certified
+        <<: *two
+        la_ccap_certified_while_seeking_work: &quarter
+          2026-01: true
+          2026-02: true
+          2026-03: true
+  # Three certified months x $693. No entry for April.
+  output: &three_months
+    la_ccap: 2_079.0000
+    la_ccap_eligible: {2026-03: true, 2026-04: false}
+
+- name: Reporting the annual activity test still qualifies all year.
+  period: 2026
+  input:
+    <<: *home
+    spm_units: {unit: {<<: *two, meets_ccdf_activity_test: {2026: true}}}
+  # Twelve months x $693.
+  output: &year
+    la_ccap: 8_316.0000
+    la_ccap_eligible: {2026-03: true, 2026-04: true}
+
+- name: Nineteen paid hours qualify only during certification.
+  period: 2026
+  input:
+    <<: *search
+    people:
+      parent: &worker
+        <<: *parent
+        employment_income: {2026: 7_600}
+        weekly_hours_worked_before_lsr: {2026: 19}
+      child: *child
+  # 19 falls short of 20, leaving 3 x $693.
+  output: *three_months
+
+- name: Twenty paid hours qualify independently of certification.
+  period: 2026
+  input:
+    <<: *search
+    people:
+      parent: {<<: *worker, weekly_hours_worked_before_lsr: {2026: 20}}
+      child: *child
+  # $7,600 / (52 x 20) exceeds minimum wage, giving 12 x $693.
+  output: *year
+
+- name: One working spouse and one seeking work qualify during certification.
+  period: 2026
+  input: &couple
+    people: &family
+      parent: &earner
+        <<: *parent
+        employment_income: {2026: 45_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      spouse: {<<: *parent, age: {2026: 28}, tax_unit_role_input: {2026: SPOUSE}}
+      child: *child
+    tax_units: {unit: &three {members: [parent, spouse, child]}}
+    marital_units: {pair: {members: [parent, spouse]}}
+    spm_units:
+      unit: {<<: *three, la_ccap_certified_while_seeking_work: *quarter}
+    households: {home: {<<: *three, state_code: {2026: LA}}}
+  # $45,000 / 12 is below 64% of state median income, giving 3 x $693.
+  output: *three_months
+
+- name: The income limit includes its last dollar
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *family
+      parent: {<<: *earner, employment_income: {2026: 70_068}}
+  # $70,068 / 12 = $5,839 exceeds January's $5,700 limit and equals
+  # the $5,839 limit from February. Pay 2 x ($693 - 22 x $10) = $946.
+  output:
+    la_ccap: {2026: 946.0000, 2026-01: 0.0000, 2026-02: 473.0000, 2026-03: 473.0000}
+    la_ccap_eligible: {2026-03: true, 2026-04: false}
+
+- name: A dollar above the income limit prevents payment.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *family
+      parent: {<<: *earner, employment_income: {2026: 70_080}}
+  # $70,080 / 12 = $5,840 exceeds both limits, giving $0.
+  output: *none
+
+- name: Assets at the limit allow payment.
+  period: 2026
+  input:
+    <<: *home
+    spm_units: {unit: {<<: *certified, spm_unit_assets: {2026: 1_000_000}}}
+  # Exactly $1,000,000 qualifies for 3 x $693.
+  output: *three_months
+
+- name: Assets one dollar above the limit prevent payment.
+  period: 2026
+  input:
+    <<: *home
+    spm_units: {unit: {<<: *certified, spm_unit_assets: {2026: 1_000_001}}}
+  # $1,000,001 exceeds the limit, giving $0.
+  output: *none
+
+- name: Certification leaves the child age test in place.
+  period: 2026
+  input:
+    <<: *search
+    people: {parent: *parent, child: {<<: *child, age: {2026: 13}}}
+  # No child under 13, so $0.
+  output: *none
+
+- name: The first documented waiver month is October 2020.
+  period: 2020
+  input:
+    people:
+      parent:
+        age: {2020: 26}
+        tax_unit_role_input: {2020: HEAD}
+        weekly_hours_worked_before_lsr: {2020: 0}
+      child:
+        age: {2020: 4}
+        tax_unit_role_input: {2020: DEPENDENT}
+        childcare_hours_per_week: {2020: 40}
+        pre_subsidy_childcare_expenses: {2020: 15_600}
+    tax_units: {unit: *two}
+    spm_units:
+      unit:
+        <<: *two
+        la_ccap_certified_while_seeking_work: {2020-09: true, 2020-10: true}
+    households: {home: {<<: *two, state_code: {2020: LA}}}
+  # Zero hours fail in September. Procedure B-1110 III.G, revised on October
+  # 1, 2020, allows the waiver. November has no entry.
+  output:
+    la_ccap_eligible: {2020-09: false, 2020-10: true, 2020-11: false}
+
+- name: The waiver applies before the April 2025 edition of Bulletin 139.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: {2025: 26}
+        tax_unit_role_input: {2025: HEAD}
+        weekly_hours_worked_before_lsr: {2025: 0}
+      child:
+        age: {2025: 4}
+        tax_unit_role_input: {2025: DEPENDENT}
+        childcare_hours_per_week: {2025: 40}
+        pre_subsidy_childcare_expenses: {2025: 15_600}
+    tax_units: {unit: *two}
+    spm_units:
+      unit:
+        <<: *two
+        la_ccap_certified_while_seeking_work: {2025-03: true, 2025-04: true}
+    households: {home: {<<: *two, state_code: {2025: LA}}}
+  # B-1110 III.G covers March, Bulletin 139 April. 22 x $31.50 = $693 each.
+  output:
+    la_ccap_eligible: {2025-02: false, 2025-03: true, 2025-04: true}
+    la_ccap: {2025-02: 0.0000, 2025-03: 693.0000, 2025-04: 693.0000}
+
+- name: Only the certified household and the worker receive each month's aid.
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      child: *child
+      b: *parent
+      cb: *child
+      c: *parent
+      cc: *child
+      d: &full_time
+        <<: *earner
+        age: {2026: 30}
+        employment_income: {2026: 24_000}
+      cd: *child
+    tax_units:
+      first: *two
+      second: &blank {members: [b, cb]}
+      third: &april {members: [c, cc]}
+      fourth: &working {members: [d, cd]}
+    spm_units:
+      first: *certified
+      second: *blank
+      third: &april_only {<<: *april, la_ccap_certified_while_seeking_work: {2026-04: true}}
+      fourth: *working
+    households:
+      first: &ha {<<: *two, state_code: {2026: LA}}
+      second: &hb {<<: *blank, state_code: {2026: LA}}
+      third: &hc {<<: *april, state_code: {2026: LA}}
+      fourth: &hd {<<: *working, state_code: {2026: LA}}
+  # 22 x $31.50 for the first family in March, third in April, fourth in both.
+  output:
+    la_ccap:
+      2026-03: [693.0000, 0.0000, 0.0000, 693.0000]
+      2026-04: [0.0000, 0.0000, 693.0000, 693.0000]
+
+- name: Reversing the households preserves each payment.
+  period: 2026
+  input:
+    people:
+      d: *full_time
+      cd: *child
+      c: *parent
+      cc: *child
+      b: *parent
+      cb: *child
+      parent: *parent
+      child: *child
+    tax_units: {first: *working, second: *april, third: *blank, fourth: *two}
+    spm_units: {first: *working, second: *april_only, third: *blank, fourth: *certified}
+    households: {first: *hd, second: *hc, third: *hb, fourth: *ha}
+  # 22 x $31.50 for the worker in both months and each certified family in one.
+  output:
+    la_ccap:
+      2026-03: [693.0000, 0.0000, 0.0000, 693.0000]
+      2026-04: [693.0000, 693.0000, 0.0000, 0.0000]

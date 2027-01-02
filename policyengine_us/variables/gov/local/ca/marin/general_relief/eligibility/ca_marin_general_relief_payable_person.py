@@ -20,10 +20,9 @@ class ca_marin_general_relief_payable_person(Variable):
         spm_unit = person.spm_unit
         # Section 1.5 allows six months of aid in a 12-month period. The months
         # don't need to be consecutive, and work-exempt months don't count.
-        # NOTE: we count the months paid since January, because a simulation
-        # may know nothing about the year before. Someone eligible all year
-        # gets January to June. Aid from another county isn't counted.
-        months_of_aid = 0
+        # Add the reported balance from before January and other counties
+        # to the non-exempt months paid here since January.
+        months_of_aid = person("ca_marin_general_relief_earlier_months_of_aid", period)
         for month in year.get_subperiods(MONTH)[: period.start.month - 1]:
             aided = person("ca_marin_general_relief_payable_person", month) & (
                 spm_unit("ca_marin_general_relief", month) > 0

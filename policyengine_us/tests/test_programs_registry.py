@@ -71,6 +71,12 @@ def test_entry_labels_are_unique():
     assert not duplicates, f"Duplicate program ids or implementations: {duplicates}"
 
 
+def test_pell_grant_coverage_notes_report_historical_limits():
+    pell_grant = ENTRIES_BY_LABEL["pell_grant"]
+    assert pell_grant["verified_start_year"] == 2023
+    assert "Maximum award and EFC eligibility limit from 2015" in pell_grant["notes"]
+
+
 @pytest.mark.parametrize(
     "label, entry",
     [pytest.param(label, entry, id=label) for label, _, entry in ENTRIES],
@@ -113,3 +119,8 @@ def test_aca_historical_estimates_do_not_extend_verified_coverage():
     # Historical premium estimates and supplied 2014 inputs do not verify
     # ordinary household calculations for those years.
     assert ENTRIES_BY_LABEL["aca_subsidies"]["verified_start_year"] == 2024
+
+
+@pytest.mark.parametrize("variable", ["co_dac", "mn_special_refund"])
+def test_property_relief_program_is_listed(variable):
+    assert ENTRIES_BY_LABEL[variable]["variable"] == variable

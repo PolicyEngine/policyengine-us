@@ -97,6 +97,6 @@
   output:
     # In the third family nothing says if the grown child is a parent, so the parent
     # on SSI stays in the unit. The fourth family enters it, and the other parent does
-    # not work. In the last one a single parent works, and the model tests the grown
-    # child alone.
-    dc_tanf_meets_work_requirements: [true, true, true, false, false]
+    # not work. It isn't enrolled, so the hours of the parent on SSI are enough. In the
+    # last one a single parent works, and the model tests the grown child alone.
+    dc_tanf_meets_work_requirements: [true, true, true, true, false]

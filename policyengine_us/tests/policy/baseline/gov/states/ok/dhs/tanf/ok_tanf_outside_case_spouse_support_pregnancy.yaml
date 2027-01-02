@@ -1,0 +1,378 @@
+# OAC 340:10-3-26, -56 and -57(e), Appendix C-1 Schedules IX-A and IX-B.
+# Wages and support are annual inputs. Calculations below are monthly.
+
+- name: Married stepparent on another return at the deduction and payment limits
+  period: 2026-07
+  input:
+    people:
+      parent_a: {age: {2026: 35}}
+      child_a: {age: {2026: 5}}
+      step_a: {age: {2026: 41}, ok_tanf_adult_outside_case: true, employment_income: {2026: 21600}}
+      parent_b: {age: {2026: 35}}
+      child_b: {age: {2026: 5}}
+      step_b: {age: {2026: 41}, ok_tanf_adult_outside_case: true, employment_income: {2026: 12000}}
+      parent_c: {age: {2026: 35}}
+      child_c: {age: {2026: 5}}
+      step_c: {age: {2026: 41}, ok_tanf_adult_outside_case: true, employment_income: {2026: 10992}}
+      parent_d: {age: {2026: 35}}
+      child_d: {age: {2026: 5}}
+      step_d: {age: {2026: 41}, ok_tanf_adult_outside_case: true, employment_income: {2026: 16152}}
+      parent_e: {age: {2026: 35}}
+      child_e: {age: {2026: 5}}
+      step_e: {age: {2026: 41}, ok_tanf_adult_outside_case: true, employment_income: {2026: 16152.24}}
+    tax_units:
+      step_a: {members: [step_a]}
+      a: {members: [parent_a, child_a]}
+      step_b: {members: [step_b]}
+      b: {members: [parent_b, child_b]}
+      step_c: {members: [step_c]}
+      c: {members: [parent_c, child_c]}
+      step_d: {members: [step_d]}
+      d: {members: [parent_d, child_d]}
+      step_e: {members: [step_e]}
+      e: {members: [parent_e, child_e]}
+    families:
+      a: {members: [parent_a, child_a, step_a], is_married: {2026: true}}
+      b: {members: [parent_b, child_b, step_b], is_married: {2026: true}}
+      c: {members: [parent_c, child_c, step_c], is_married: {2026: true}}
+      d: {members: [parent_d, child_d, step_d], is_married: {2026: true}}
+      e: {members: [parent_e, child_e, step_e], is_married: {2026: true}}
+    spm_units:
+      a: {members: [parent_a, child_a, step_a]}
+      b: {members: [parent_b, child_b, step_b]}
+      c: {members: [parent_c, child_c, step_c]}
+      d: {members: [parent_d, child_d, step_d]}
+      e: {members: [parent_e, child_e, step_e]}
+    households:
+      a: {members: [parent_a, child_a, step_a], state_code: {2026: OK}}
+      b: {members: [parent_b, child_b, step_b], state_code: {2026: OK}}
+      c: {members: [parent_c, child_c, step_c], state_code: {2026: OK}}
+      d: {members: [parent_d, child_d, step_d], state_code: {2026: OK}}
+      e: {members: [parent_e, child_e, step_e], state_code: {2026: OK}}
+  output:
+    # a) ($1,800 - $120) / 2 - $398 = $442 exceeds $225.
+    # b) $225 - (($1,000 - $120) / 2 - $398) = $183.
+    # c) ($916 - $120) / 2 = $398, leaving the full $225.
+    # d) $225 - (($1,346 - $120) / 2 - $398) = $10.
+    # e) $225 - $215.01 = $9.99, below $10.
+    ok_tanf: [0, 183, 225, 10, 0]
+
+- name: Only an unseparated married pair qualifies across returns
+  period: 2026-07
+  input:
+    people:
+      parent_a: {age: {2026: 35}}
+      child_a: {age: {2026: 5}}
+      grandparent_a: {age: {2026: 58}, ok_tanf_adult_outside_case: true, employment_income: {2026: 21600}}
+      parent_b: {age: {2026: 35}}
+      child_b: {age: {2026: 5}}
+      step_b: {age: {2026: 41}, ok_tanf_adult_outside_case: true, employment_income: {2026: 21600}}
+      parent_c: {age: {2026: 35}}
+      child_c: {age: {2026: 5}}
+      step_c: {age: {2026: 41}, ok_tanf_adult_outside_case: true, employment_income: {2026: 21600}}
+      parent_d: {age: {2026: 35}, is_separated: {2026: true}}
+      child_d: {age: {2026: 5}}
+      step_d: {age: {2026: 41}, ok_tanf_adult_outside_case: true, employment_income: {2026: 21600}}
+      parent_e: {age: {2026: 35}}
+      child_e: {age: {2026: 5}}
+      step_e: {age: {2026: 41}, ok_tanf_adult_outside_case: true, employment_income: {2026: 21600}}
+      aunt_e: {age: {2026: 45}, ok_tanf_adult_outside_case: true}
+      parent_f: {age: {2026: 35}}
+      child_f: {age: {2026: 5}}
+      step_f: {age: {2026: 41}, ok_tanf_adult_outside_case: true, employment_income: {2026: 21600}}
+    tax_units:
+      grandparent_a: {members: [grandparent_a]}
+      a: {members: [parent_a, child_a]}
+      step_b: {members: [step_b]}
+      b: {members: [parent_b, child_b]}
+      step_c: {members: [step_c]}
+      c: {members: [parent_c, child_c]}
+      step_d: {members: [step_d]}
+      d: {members: [parent_d, child_d]}
+      step_e: {members: [step_e]}
+      aunt_e: {members: [aunt_e]}
+      e: {members: [parent_e, child_e]}
+      f: {members: [parent_f, child_f, step_f]}
+    families:
+      a: {members: [parent_a, child_a, grandparent_a]}
+      b: {members: [parent_b, child_b, step_b]}
+      c: {members: [parent_c, child_c, step_c], is_married: {2026: false}}
+      d: {members: [parent_d, child_d, step_d], is_married: {2026: true}}
+      e: {members: [parent_e, child_e, step_e, aunt_e], is_married: {2026: true}}
+      f: {members: [parent_f, child_f, step_f], is_married: {2026: true}}
+    spm_units:
+      a: {members: [parent_a, child_a, grandparent_a]}
+      b: {members: [parent_b, child_b, step_b]}
+      c: {members: [parent_c, child_c, step_c]}
+      d: {members: [parent_d, child_d, step_d]}
+      e: {members: [parent_e, child_e, step_e, aunt_e]}
+      f: {members: [parent_f, child_f, step_f]}
+    households:
+      a: {members: [parent_a, child_a, grandparent_a], state_code: {2026: OK}}
+      b: {members: [parent_b, child_b, step_b], state_code: {2026: OK}}
+      c: {members: [parent_c, child_c, step_c], state_code: {2026: OK}}
+      d: {members: [parent_d, child_d, step_d], state_code: {2026: OK}}
+      e: {members: [parent_e, child_e, step_e, aunt_e], state_code: {2026: OK}}
+      f: {members: [parent_f, child_f, step_f], state_code: {2026: OK}}
+  output:
+    # a) Grandparent without marriage adds $0 to income, leaving $225.
+    # b) No marriage entered, $225 - $0.
+    # c) Explicitly unmarried, $225 - $0.
+    # d) Separated parent, $225 - $0.
+    # e) Three adults give no unique pair, $225 - $0.
+    # f) One return still gives $442 of income against $225.
+    ok_tanf: [225, 225, 225, 225, 225, 0]
+
+- name: Support received by an excluded parent at the minimum payment
+  period: 2026-07
+  input:
+    people:
+      parent_a: {age: {2026: 35}, receives_ssi: true, child_support_received: {2026: 3600}}
+      child_a: {age: {2026: 5}}
+      parent_b: {age: {2026: 35}, receives_ssi: true, child_support_received: {2026: 600}}
+      child_b: {age: {2026: 5}}
+      parent_c: {age: {2026: 35}, receives_ssi: true, child_support_received: {2026: 1128}}
+      child_c: {age: {2026: 5}}
+      parent_d: {age: {2026: 35}, receives_ssi: true, child_support_received: {2026: 1128.12}}
+      child_d: {age: {2026: 5}}
+      parent_e: {age: {2026: 35}, receives_ssi: true, child_support_received: {2026: 0}}
+      child_e: {age: {2026: 5}}
+      parent_f: {age: {2026: 35}, ok_ssp: 1, child_support_received: {2026: 600}}
+      child_f: {age: {2026: 5}}
+      parent_g: {age: {2026: 35}, receives_ssi: true, child_support_received: {2026: 600}, ok_tanf_adult_outside_case: true}
+      child_g: {age: {2026: 5}}
+    tax_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+      c: {members: [parent_c, child_c]}
+      d: {members: [parent_d, child_d]}
+      e: {members: [parent_e, child_e]}
+      f: {members: [parent_f, child_f]}
+      g: {members: [parent_g, child_g]}
+    families:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+      c: {members: [parent_c, child_c]}
+      d: {members: [parent_d, child_d]}
+      e: {members: [parent_e, child_e]}
+      f: {members: [parent_f, child_f]}
+      g: {members: [parent_g, child_g]}
+    spm_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+      c: {members: [parent_c, child_c]}
+      d: {members: [parent_d, child_d]}
+      e: {members: [parent_e, child_e]}
+      f: {members: [parent_f, child_f]}
+      g: {members: [parent_g, child_g]}
+    households:
+      a: {members: [parent_a, child_a], state_code: {2026: OK}}
+      b: {members: [parent_b, child_b], state_code: {2026: OK}}
+      c: {members: [parent_c, child_c], state_code: {2026: OK}}
+      d: {members: [parent_d, child_d], state_code: {2026: OK}}
+      e: {members: [parent_e, child_e], state_code: {2026: OK}}
+      f: {members: [parent_f, child_f], state_code: {2026: OK}}
+      g: {members: [parent_g, child_g], state_code: {2026: OK}}
+  output:
+    # a) $104 - $300 < $0.
+    # b) $104 - $50 = $54.
+    # c) $104 - $94 = $10.
+    # d) $104 - $94.01 = $9.99, below $10.
+    # e) $104 - $0 = $104.
+    # f) SSP alone also excludes the parent, $104 - $50 = $54.
+    # g) Explicit exclusion and SSI count support once, $104 - $50 = $54.
+    ok_tanf: [0, 54, 10, 0, 104, 54, 54]
+
+- name: Support follows the child when a sibling receives SSI
+  period: 2026-07
+  input:
+    people:
+      parent_a: {age: {2026: 35}, receives_ssi: true, child_support_received: {2026: 1200}}
+      child_a: {age: {2026: 5}}
+      second_a: {age: {2026: 9}}
+      mother_b: {age: {2026: 35}}
+      child_b: {age: {2026: 5}}
+      father_b: {age: {2026: 36}, receives_ssi: true, child_support_received: {2026: 1200}}
+      parent_c: {age: {2026: 35}, receives_ssi: true, child_support_received: {2026: 3600}}
+      child_c: {age: {2026: 5}}
+      sibling_c: {age: {2026: 9}, receives_ssi: true}
+      parent_d: {age: {2026: 35}, receives_ssi: true}
+      child_d: {age: {2026: 5}, child_support_received: {2026: 3600}}
+      sibling_d: {age: {2026: 9}, receives_ssi: true}
+      parent_e: {age: {2026: 35}, receives_ssi: true}
+      child_e: {age: {2026: 5}, child_support_received: {2026: 3600}}
+      sibling_e: {age: {2026: 9}, receives_ssi: true}
+      grandparent_e: {age: {2026: 58}, ok_tanf_adult_outside_case: true, employment_income: {2026: 14400}}
+      parent_f: {age: {2026: 35}, receives_ssi: true, child_support_received: {2026: 3600}}
+      child_f: {age: {2026: 5}}
+      grandparent_f: {age: {2026: 58}, ok_tanf_adult_outside_case: true, employment_income: {2026: 14400}}
+      parent_g: {age: {2026: 35}, receives_ssi: true}
+      child_g: {age: {2026: 5}}
+      sibling_g: {age: {2026: 9}, receives_ssi: true, child_support_received: {2026: 3600}}
+      parent_h: {age: {2026: 35}, receives_ssi: true}
+      child_h: {age: {2026: 5}, child_support_received: {2026: 600}}
+      sibling_h: {age: {2026: 9}, receives_ssi: true}
+      grandparent_h: {age: {2026: 58}, ok_tanf_adult_outside_case: true, employment_income: {2026: 14400}}
+    tax_units:
+      a: {members: [parent_a, child_a, second_a]}
+      b: {members: [mother_b, child_b, father_b]}
+      c: {members: [parent_c, child_c, sibling_c]}
+      d: {members: [parent_d, child_d, sibling_d]}
+      grandparent_e: {members: [grandparent_e]}
+      e: {members: [parent_e, child_e, sibling_e]}
+      grandparent_f: {members: [grandparent_f]}
+      f: {members: [parent_f, child_f]}
+      g: {members: [parent_g, child_g, sibling_g]}
+      grandparent_h: {members: [grandparent_h]}
+      h: {members: [parent_h, child_h, sibling_h]}
+    families:
+      a: {members: [parent_a, child_a, second_a]}
+      b: {members: [mother_b, child_b, father_b], is_married: {2026: true}}
+      c: {members: [parent_c, child_c, sibling_c]}
+      d: {members: [parent_d, child_d, sibling_d]}
+      e: {members: [parent_e, child_e, sibling_e, grandparent_e]}
+      f: {members: [parent_f, child_f, grandparent_f]}
+      g: {members: [parent_g, child_g, sibling_g]}
+      h: {members: [parent_h, child_h, sibling_h, grandparent_h]}
+    spm_units:
+      a: {members: [parent_a, child_a, second_a]}
+      b: {members: [mother_b, child_b, father_b]}
+      c: {members: [parent_c, child_c, sibling_c]}
+      d: {members: [parent_d, child_d, sibling_d]}
+      e: {members: [parent_e, child_e, sibling_e, grandparent_e]}
+      f: {members: [parent_f, child_f, grandparent_f]}
+      g: {members: [parent_g, child_g, sibling_g]}
+      h: {members: [parent_h, child_h, sibling_h, grandparent_h]}
+    households:
+      a: {members: [parent_a, child_a, second_a], state_code: {2026: OK}}
+      b: {members: [mother_b, child_b, father_b], state_code: {2026: OK}}
+      c: {members: [parent_c, child_c, sibling_c], state_code: {2026: OK}}
+      d: {members: [parent_d, child_d, sibling_d], state_code: {2026: OK}}
+      e: {members: [parent_e, child_e, sibling_e, grandparent_e], state_code: {2026: OK}}
+      f: {members: [parent_f, child_f, grandparent_f], state_code: {2026: OK}}
+      g: {members: [parent_g, child_g, sibling_g], state_code: {2026: OK}}
+      h: {members: [parent_h, child_h, sibling_h, grandparent_h], state_code: {2026: OK}}
+  output:
+    # a) Two included children, $205 - $100 = $105.
+    # b) Mother and child, $225 - $100 received by father = $125.
+    # c) Ambiguous support with excluded sibling, $104 - $0.
+    # d) Included child receives $300, exceeding $104.
+    # e) Grandparent adds nothing, $104 - $300 < $0.
+    # f) Parent receives $300, grandparent adds $0, exceeding $104.
+    # g) Excluded sibling receives $300, $104 - $0.
+    # h) Small payment to included child counts once, $104 - $50 = $54.
+    ok_tanf_income_from_outside_case: [100, 100, 0, 0, 0, 300, 0, 0]
+    ok_tanf: [105, 125, 104, 0, 0, 0, 104, 54]
+
+- name: Pregnancy must qualify independently of an excluded adult
+  period: 2026-07
+  input:
+    people:
+      adult_a: {age: {2026: 32}}
+      relative_a: {age: {2026: 30}, ok_tanf_adult_outside_case: true, is_pregnant: {2026: true}, employment_income: {2026: 12000}}
+      adult_b: {age: {2026: 32}}
+      wife_b: {age: {2026: 36}, ok_tanf_adult_outside_case: true, is_pregnant: {2026: true}, employment_income: {2026: 12000}}
+      adult_c: {age: {2026: 32}, is_pregnant: {2026: true}}
+      brother_c: {age: {2026: 30}, ok_tanf_adult_outside_case: true, employment_income: {2026: 12000}}
+      parent_d: {age: {2026: 35}}
+      child_d: {age: {2026: 5}, receives_ssi: true}
+      parent_e: {age: {2026: 35}}
+      child_e: {age: {2026: 5}}
+      aunt_e: {age: {2026: 30}, ok_tanf_adult_outside_case: true, is_pregnant: {2026: true}, employment_income: {2026: 12000}}
+    tax_units:
+      relative_a: {members: [relative_a]}
+      a: {members: [adult_a]}
+      b: {members: [adult_b, wife_b]}
+      brother_c: {members: [brother_c]}
+      c: {members: [adult_c]}
+      d: {members: [parent_d, child_d]}
+      aunt_e: {members: [aunt_e]}
+      e: {members: [parent_e, child_e]}
+    families:
+      a: {members: [adult_a, relative_a]}
+      b: {members: [adult_b, wife_b], is_married: {2026: true}}
+      c: {members: [adult_c, brother_c]}
+      d: {members: [parent_d, child_d]}
+      e: {members: [parent_e, child_e, aunt_e]}
+    spm_units:
+      a: {members: [adult_a, relative_a]}
+      b: {members: [adult_b, wife_b]}
+      c: {members: [adult_c, brother_c]}
+      d: {members: [parent_d, child_d]}
+      e: {members: [parent_e, child_e, aunt_e]}
+    households:
+      a: {members: [adult_a, relative_a], state_code: {2026: OK}}
+      b: {members: [adult_b, wife_b], state_code: {2026: OK}}
+      c: {members: [adult_c, brother_c], state_code: {2026: OK}}
+      d: {members: [parent_d, child_d], state_code: {2026: OK}}
+      e: {members: [parent_e, child_e, aunt_e], state_code: {2026: OK}}
+  output:
+    # a) Only the relative is pregnant, so no $180 grant.
+    # b) Only the spouse is pregnant, so no $180 - $42 grant.
+    # c) Pregnant member qualifies, $180 - $0.
+    # d) Child on SSI qualifies the parent, $180 - $0.
+    # e) Child qualifies the pair without the aunt, $225 - $0.
+    ok_tanf: [0, 0, 180, 180, 225]
+
+- name: Support and marriage do not cross family boundaries
+  period: 2026-07
+  input:
+    people:
+      parent_a: {age: {2026: 35}, receives_ssi: true, child_support_received: {2026: 600}}
+      child_a: {age: {2026: 5}}
+      parent_b: {age: {2026: 35}}
+      child_b: {age: {2026: 5}}
+      grandparent_b: {age: {2026: 58}, ok_tanf_adult_outside_case: true, employment_income: {2026: 14400}}
+    tax_units:
+      a: {members: [parent_a, child_a]}
+      grandparent_b: {members: [grandparent_b]}
+      b: {members: [parent_b, child_b]}
+    families:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b, grandparent_b]}
+    spm_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b, grandparent_b]}
+    households:
+      a: {members: [parent_a, child_a], state_code: {2026: OK}}
+      b: {members: [parent_b, child_b, grandparent_b], state_code: {2026: OK}}
+  output:
+    # a) One child, $104 - $50 = $54.
+    # b) Unrelated family retains $225 - $0.
+    ok_tanf: [54, 225]
+
+- name: Explicit defaults preserve the two member grant
+  period: 2026-07
+  input:
+    people:
+      parent_a: {age: {2026: 35}, is_pregnant: {2026: false}, is_separated: {2026: false}, ok_tanf_adult_outside_case: false, receives_ssi: false, ssi: 0, ok_ssp: 0, child_support_received: {2026: 0}}
+      child_a: {age: {2026: 5}, is_pregnant: {2026: false}, is_separated: {2026: false}, ok_tanf_adult_outside_case: false, receives_ssi: false, ssi: 0, ok_ssp: 0, child_support_received: {2026: 0}}
+    tax_units:
+      a: {members: [parent_a, child_a]}
+    families:
+      a: {members: [parent_a, child_a], is_married: {2026: false}}
+    spm_units:
+      a: {members: [parent_a, child_a]}
+    households:
+      a: {members: [parent_a, child_a], state_code: {2026: OK}}
+  output:
+    # a) No excluded income, $225 - $0.
+    ok_tanf: [225]
+
+- name: Ordinary working parent and child
+  period: 2026-07
+  input:
+    people:
+      parent_a: {age: {2026: 35}, employment_income: {2026: 6000}, rent: {2026: 4800}}
+      child_a: {age: {2026: 5}}
+    tax_units:
+      a: {members: [parent_a, child_a]}
+    families:
+      a: {members: [parent_a, child_a]}
+    spm_units:
+      a: {members: [parent_a, child_a]}
+    households:
+      a: {members: [parent_a, child_a], state_code: {2026: OK}}
+  output:
+    # a) Rent does not affect $225 - ($500 - $120) / 2 = $35.
+    ok_tanf: [35]

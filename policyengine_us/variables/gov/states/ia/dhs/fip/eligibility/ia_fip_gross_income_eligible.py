@@ -1,5 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ia.dhs.fip._schedule import storage_error
+from policyengine_us.variables.gov.states.ia.dhs.fip._schedule import within_limit
 
 
 class ia_fip_gross_income_eligible(Variable):
@@ -20,5 +20,4 @@ class ia_fip_gross_income_eligible(Variable):
             standard_of_need.astype(np.float64) * p.gross_income_limit_percent
         )
         # Compare the amounts themselves. Income may equal the limit.
-        excess = gross_income.astype(np.float64) - gross_income_limit
-        return excess <= storage_error(gross_income_limit)
+        return within_limit(gross_income, gross_income_limit)

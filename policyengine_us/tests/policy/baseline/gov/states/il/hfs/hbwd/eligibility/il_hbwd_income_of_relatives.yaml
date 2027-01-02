@@ -1,0 +1,230 @@
+# 89 Ill. Adm. Code 120.510(f). June limits at 350% of the annual
+# guideline / 12 are $4,564.58, $6,168.75 and $7,772.92 for sizes 1-3.
+- name: Adult worker filing separately from earning parents
+  period: 2025
+  input: &parents
+    people: &people
+      worker: &worker
+        age: 25
+        employment_income: 30_000
+        is_disabled: true
+        immigration_status: CITIZEN
+        il_aabd_expense_exemption_person: 0
+        ssi: 0
+      father: &father {age: 52, employment_income: 60_000, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 0}
+      mother: &mother {age: 50, employment_income: 40_000, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 0}
+    tax_units: &returns
+      single: {members: [worker]}
+      couple: {members: [father, mother]}
+    marital_units: *returns
+    spm_units:
+      unit: {members: [worker, father, mother]}
+    households:
+      home: {members: [worker, father, mother], state_code: IL}
+  output: &covered
+    # $2,500 - $20 - $30 - $25 = $2,425 in the $56 premium band.
+    il_hbwd_eligible: {"2025-06": [true, false, false]}
+    il_hbwd_premium: {"2025-06": [56, 0, 0]}
+
+- name: Parents without income leave the worker's premium unchanged
+  period: 2025
+  input: &unpaid
+    <<: *parents
+    people: &unpaid_people
+      worker: *worker
+      father: {<<: *father, employment_income: 0}
+      mother: {<<: *mother, employment_income: 0}
+  output: *covered
+
+# $240 / 12 uses the first $20 exemption. Dividends less $25 give
+# $4,564 and $4,565, respectively, with or without the parents.
+- name: Below the one-person limit with parents
+  period: 2025
+  input:
+    <<: *unpaid
+    people:
+      <<: *unpaid_people
+      worker: &low {<<: *worker, employment_income: 240, dividend_income: 55_068}
+  output:
+    il_hbwd_eligible: {"2025-06": [true, false, false]}
+
+- name: Above the one-person limit with parents
+  period: 2025
+  input:
+    <<: *unpaid
+    people:
+      <<: *unpaid_people
+      worker: &high {<<: *low, dividend_income: 55_080}
+  output:
+    il_hbwd_eligible: {"2025-06": [false, false, false]}
+
+- name: Below the one-person limit alone
+  period: 2025
+  input: {<<: *low, state_code: IL}
+  output:
+    il_hbwd_eligible: {"2025-06": true}
+
+- name: Above the one-person limit alone
+  period: 2025
+  input: {<<: *high, state_code: IL}
+  output:
+    il_hbwd_eligible: {"2025-06": false}
+
+- name: Spouses count each other's wages
+  period: 2025
+  input:
+    people: &couple
+      worker: {<<: *worker, age: 40}
+      spouse: {<<: *mother, age: 41}
+    marital_units:
+      couple: {members: [worker, spouse]}
+    households:
+      home: {members: [worker, spouse], state_code: IL}
+  output:
+    # $2,425 + $3,333 = $5,758.
+    il_hbwd_eligible: {"2025-06": [true, false]}
+
+- name: Father's Social Security is outside the couple's budget
+  period: 2025
+  input:
+    people:
+      <<: *couple
+      father: {<<: *father, age: 70, employment_income: 0, social_security: 30_000}
+    tax_units: &married
+      couple: {members: [worker, spouse]}
+      separate: {members: [father]}
+    marital_units: *married
+    spm_units:
+      unit: {members: [worker, spouse, father]}
+    households:
+      home: {members: [worker, spouse, father], state_code: IL}
+  output:
+    il_hbwd_eligible: {"2025-06": [true, false, false]}
+
+- name: Parent ID includes a child claimed by grandmother
+  period: 2025
+  input: &three_generations
+    people: &generations
+      worker: &parent {<<: *worker, age: 30, person_id: 1, employment_income: 59_000}
+      relative: {<<: *mother, age: 58, person_id: 2, employment_income: 80_000}
+      child: &child {<<: *mother, age: 4, person_id: 3, parent_1_id: 1, employment_income: 0}
+    tax_units:
+      single: {members: [worker]}
+      claimant: {members: [relative, child]}
+    marital_units:
+      single: {members: [worker]}
+      claimant: {members: [relative]}
+      minor: {members: [child]}
+    spm_units:
+      unit: {members: [worker, relative, child]}
+    households:
+      home: {members: [worker, relative, child], state_code: IL}
+  output:
+    # floor($59,000 / 12) - $75 = $4,841 fits only with the child.
+    il_hbwd_eligible: {"2025-06": [true, false, false]}
+
+- name: No link to a child on grandmother's return
+  period: 2025
+  input:
+    <<: *three_generations
+    people:
+      <<: *generations
+      child: {<<: *child, parent_1_id: 0}
+  output:
+    il_hbwd_eligible: {"2025-06": [false, false, false]}
+
+- name: A shared child does not make unmarried parents spouses
+  period: 2025
+  input:
+    <<: *three_generations
+    people:
+      worker: {<<: *parent, employment_income: 30_000}
+      relative: {<<: *mother, age: 31, person_id: 2, employment_income: 100_000}
+      child: {<<: *child, parent_2_id: 2}
+  output:
+    il_hbwd_eligible: {"2025-06": [true, false, false]}
+
+- name: A dependent adult daughter cannot raise the limit
+  period: 2025
+  input:
+    people:
+      worker: {<<: *parent, age: 50}
+      daughter: {<<: *child, age: 20, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [worker, daughter]}
+    marital_units:
+      worker: {members: [worker]}
+      daughter: {members: [daughter]}
+    households:
+      home: {members: [worker, daughter], state_code: IL}
+  output:
+    # $4,841 exceeds the single limit, ending the $119 premium.
+    il_hbwd_eligible: {"2025-06": [false, false]}
+    il_hbwd_premium: {"2025-06": [0, 0]}
+
+- name: Dependent workers on opposite sides of age 18
+  period: 2025
+  input:
+    people:
+      father: *father
+      mother: *mother
+      younger: {<<: *worker, age: 17, is_tax_unit_dependent: true}
+      older: {<<: *worker, age: 18, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [father, mother, younger, older]}
+    marital_units:
+      parents: {members: [father, mother]}
+      younger: {members: [younger]}
+      older: {members: [older]}
+    households:
+      home: {members: [father, mother, younger, older], state_code: IL}
+  output:
+    il_hbwd_eligible: {"2025-06": [false, false, true, true]}
+
+- name: Only the first home reports a June budget
+  period: 2025
+  input: &neighbors
+    people:
+      <<: *people
+      neighbor: *worker
+      dad: *father
+      mom: *mother
+    tax_units: &four_returns
+      <<: *returns
+      neighbor: {members: [neighbor]}
+      parents: {members: [dad, mom]}
+    marital_units: *four_returns
+    families: &homes
+      first: {members: [worker, father, mother]}
+      second: {members: [neighbor, dad, mom]}
+    spm_units:
+      first: {members: [worker, father, mother], il_hbwd_countable_income: {"2025-06": 8_000}}
+      second: {members: [neighbor, dad, mom]}
+    households:
+      first: {members: [worker, father, mother], state_code: IL}
+      second: {members: [neighbor, dad, mom], state_code: IL}
+  output:
+    # $8,000 exceeds even the three-person limit.
+    il_hbwd_eligible: {"2025-06": [false, false, false, true, false, false]}
+
+- name: Only the second home reports a June budget
+  period: 2025
+  input:
+    <<: *neighbors
+    spm_units:
+      first: {members: [worker, father, mother]}
+      second: {members: [neighbor, dad, mom], il_hbwd_countable_income: {"2025-06": 8_000}}
+  output:
+    il_hbwd_eligible: {"2025-06": [true, false, false, false, false, false]}
+
+- name: March 2022 retains the original unit test
+  period: 2022
+  input: *parents
+  output:
+    il_hbwd_income_eligible: {"2022-03": [false, false, false]}
+
+- name: April 2022 starts the adult family test
+  period: 2022
+  input: *parents
+  output:
+    il_hbwd_eligible: {"2022-04": [true, false, false]}

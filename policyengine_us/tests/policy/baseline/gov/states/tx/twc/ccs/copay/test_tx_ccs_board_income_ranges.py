@@ -228,14 +228,29 @@ def test_every_applying_board_has_a_scale():
                 ), (board.name, name, date)
 
 
-@pytest.mark.parametrize("instant", ["2015-01-01", "2023-09-30"])
-def test_no_board_scale_applies_before_bcy_2024(instant):
+@pytest.mark.parametrize(
+    "instant, boards",
+    [
+        ("2015-01-01", []),
+        ("2019-09-30", []),
+        ("2019-10-01", ["DALLAS_COUNTY"]),
+        ("2023-09-30", ["DALLAS_COUNTY"]),
+    ],
+)
+def test_only_dallas_has_a_scale_before_bcy_2024(instant, boards):
     applies = system.parameters(instant).gov.states.tx.twc.ccs.copay.board.applies
-    assert not any(applies[board.name] for board in TXCCSWorkforceBoardRegion)
+    assert [b.name for b in TXCCSWorkforceBoardRegion if applies[b.name]] == boards
 
 
 FPG_PERCENTS = [50, 75, 100, 125, 150, 175, 185, 200]
-FPG_TABLE_STARTS = ["2023-10-01", "2024-10-01"]
+FPG_TABLE_STARTS = [
+    "2019-10-01",
+    "2020-10-01",
+    "2021-10-01",
+    "2022-10-01",
+    "2023-10-01",
+    "2024-10-01",
+]
 
 
 def _fpg_table(instant):

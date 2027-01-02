@@ -1,6 +1,7 @@
 from typing import NamedTuple
 
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.hhs.tanf.non_cash.tanf_non_cash_fpg import (
     tanf_non_cash_fpg_amounts,
 )
@@ -22,6 +23,7 @@ from policyengine_us.variables.gov.usda.snap.income.snap_unearned_income import 
 )
 from policyengine_us.variables.gov.usda.snap.income.snap_unearned_income_person import (
     excludes_account_interest,
+    monthly_unemployment,
 )
 
 
@@ -110,15 +112,31 @@ def yearly_gross_test_income(spm_unit, period, parameters, share):
     """Gross income for a gross income test for a year, with every cent.
 
     A sum of monthly amounts stored in 32 bits can gain or lose a cent of the year. So
-    this rounds each person's amount of each source to the nearest cent of the year,
-    and adds them in 64 bits. One amount above $65,536 a year can still be a cent off.
+    this recovers each source's annual cents before adding in 64 bits. At $98,304
+    a year or more, one amount can still be a cent off.
     """
     person = spm_unit.members
     p = parameters(period).gov.usda.snap.income
 
     def yearly(population, name):
+        if name == "total_unemployment_compensation":
+            return monthly_unemployment(population, period) * MONTHS_IN_YEAR
         amount = population(name, period).astype(np.float64)
-        return np.round(amount * MONTHS_IN_YEAR, 2)
+        if has_input_for_period(population.simulation, name, period):
+            return np.round(amount, 2) * MONTHS_IN_YEAR
+        if has_input_for_period(population.simulation, name, period.this_year):
+            return np.round(population(name, period.this_year).astype(np.float64), 2)
+        rounded = np.round(amount * MONTHS_IN_YEAR, 2)
+        # Recover the first annual cent that reproduces the stored monthly value.
+        candidates = (rounded, rounded + 0.01, rounded - 0.01)
+        return select(
+            [
+                value.astype(np.float32) / MONTHS_IN_YEAR == amount
+                for value in candidates
+            ],
+            candidates,
+            default=rounded,
+        )
 
     earner = person("snap_countable_earner", period)
     earned = sum(yearly(person, source) for source in p.sources.earned) * earner

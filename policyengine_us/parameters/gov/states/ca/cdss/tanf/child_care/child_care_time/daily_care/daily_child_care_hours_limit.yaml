@@ -1,6 +1,9 @@
 description: California CalWORKs daily child care limits the following minimum daily child care hours.
 values:
   2018-10-18: 6
+  # Bulletin 25-23 of September 22, 2025 applies SB 120's five hours and names no
+  # first day. Another part of the law counts from July 1, 2025 (Bulletin 25-26).
+  2025-07-01: 5
 
 metadata:
   unit: hour
@@ -9,3 +12,9 @@ metadata:
   reference:
   - title: Los Angeles Department of Public Social Services E-Policy | Child Care Regional Market Rate Ceilings
     href: https://my.dpss.lacounty.gov/public/en/home/epolicy/program/child-care/regional-market-rate-ceilings.html
+  - title: CDSS Child Care Bulletin 24-04, page 3, six hours or more under WIC 10374.5(k) in March 2024
+    href: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/CCBs/2024/CCB_24-04.pdf#page=4
+  - title: CDSS Child Care Bulletin 25-23, page 6, five hours or more since SB 120 (Chapter 13, Statutes of 2025)
+    href: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/CCBs/2025/CCB_25-23.pdf#page=7
+  - title: WIC 10374.5(k)
+    href: https://codes.findlaw.com/ca/welfare-and-institutions-code/wic-sect-10374-5/

@@ -104,3 +104,256 @@
         ssn_card_type: NONE
   output:
     is_eitc_qualifying_child: [false, true]
+
+- name: A 19-year-old dependent in full-time secondary school meets the EITC qualifying-child age test.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 43
+        is_tax_unit_head: true
+      person2:
+        age: 19
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+  output:
+    is_eitc_qualifying_child: [false, true]
+
+# IRC 32(c)(3) and 152(c)(3). At $22,000, 34% gives $7,480, capped at
+# $4,573 before phaseout at $24,660. Without a qualifying child,
+# $685 - 7.65% x ($22,000 - $11,210) is below zero.
+- name: Washington part-time attendance affects only the older secondary pupil's return
+  period: 2027
+  input:
+    people:
+      parent1: &earner
+        age: 40
+        employment_income: 22_000
+        is_tax_unit_head: true
+      part_time: &wa_part_time
+        age: 19
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        wa_tanf_attends_school_part_time: true
+      parent2: *earner
+      younger:
+        <<: *wa_part_time
+        age: 18
+      parent3: *earner
+      college:
+        <<: *wa_part_time
+        is_full_time_college_student: true
+      parent4: *earner
+      unanswered: &secondary
+        age: 20
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+      parent5: *earner
+      default_student:
+        <<: *secondary
+        wa_tanf_attends_school_part_time: false
+    tax_units: &returns
+      first: {members: [parent1, part_time]}
+      second: {members: [parent2, younger]}
+      third: {members: [parent3, college]}
+      fourth: {members: [parent4, unanswered]}
+      fifth: {members: [parent5, default_student]}
+    families: *returns
+    spm_units: *returns
+    households:
+      first: {members: [parent1, part_time], state_code: WA}
+      second: {members: [parent2, younger], state_code: WA}
+      third: {members: [parent3, college], state_code: WA}
+      fourth: {members: [parent4, unanswered], state_code: WA}
+      fifth: {members: [parent5, default_student], state_code: WA}
+  output:
+    is_eitc_qualifying_child: [false, false, false, true, false, true, false, true, false, true]
+    eitc: [0, 4_573, 4_573, 4_573, 4_573]
+
+- name: Montana part-time attendance throughout the year rebuts the student assumption
+  period: 2027
+  input:
+    people:
+      parent: *earner
+      pupil:
+        <<: *secondary
+        mt_tanf_school_attendance: {2027: ATTENDING}
+    households:
+      home: {members: [parent, pupil], state_code: MT}
+  output:
+    is_eitc_qualifying_child: [false, false]
+    eitc: 0
+
+- name: Montana reports leave five possible full-time months, four, or a blank year
+  period: 2027
+  input:
+    people:
+      parent: *earner
+      five:
+        <<: *secondary
+        mt_tanf_school_attendance: &seven_months
+          2027-01: ATTENDING
+          2027-02: ATTENDING
+          2027-03: ATTENDING
+          2027-04: ATTENDING
+          2027-05: ATTENDING
+          2027-06: ATTENDING
+          2027-07: ATTENDING
+      four:
+        <<: *secondary
+        mt_tanf_school_attendance:
+          <<: *seven_months
+          2027-08: NONE
+          2027-12: FULL_TIME_HIGH_SCHOOL
+      blank:
+        <<: *secondary
+        mt_tanf_school_attendance: {2026: ATTENDING}
+    households:
+      home: {members: [parent, five, four, blank], state_code: MT}
+  output:
+    # IRC 152(f)(2) requires five calendar months.
+    is_eitc_qualifying_child: [false, true, false, true]
+
+- name: School months - four full-time months fall short even when the parent answered
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &four_input
+    people:
+      parent: &answered_parent
+        <<: *earner
+        is_full_time_student: false
+      pupil: &four_pupil
+        age: 19
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        mt_tanf_school_attendance: &four_report
+          2026-01: NONE
+          2026-02: NONE
+          2026-03: NONE
+          2026-04: NONE
+          2026-05: NONE
+          2026-06: NONE
+          2026-07: NONE
+          2026-08: NONE
+          2026-09: FULL_TIME_HIGH_SCHOOL
+          2026-10: FULL_TIME_HIGH_SCHOOL
+          2026-11: FULL_TIME_HIGH_SCHOOL
+          2026-12: FULL_TIME_HIGH_SCHOOL
+    marital_units:
+      adult: {members: [parent]}
+      student: {members: [pupil]}
+    households:
+      home: {members: [parent, pupil], state_code: MT}
+  output:
+    eitc: 0
+    # SNAP takes a pupil entered in high school as exempt from the time limit
+    # (7 CFR 273.7(b)(1)(viii), 7 U.S.C. 2015(o)(3)), so the grant is for two people.
+    household_net_income: 22_390.0000
+
+- name: School months - five full-time months meet IRC 152(f)(2)
+  period: 2026
+  input:
+    <<: *four_input
+    people:
+      parent: *answered_parent
+      pupil:
+        <<: *four_pupil
+        mt_tanf_school_attendance: &five_report
+          <<: *four_report
+          2026-08: FULL_TIME_HIGH_SCHOOL
+  output:
+    eitc: 4_427
+
+- name: School months - six full-time months meet IRC 152(f)(2)
+  period: 2026
+  input:
+    <<: *four_input
+    people:
+      parent: *answered_parent
+      pupil:
+        <<: *four_pupil
+        mt_tanf_school_attendance:
+          <<: *five_report
+          2026-07: FULL_TIME_HIGH_SCHOOL
+  output:
+    eitc: 4_427
+
+- name: School months - four full-time months and no annual answers
+  period: 2026
+  input:
+    <<: *four_input
+    people:
+      parent: *earner
+      pupil: *four_pupil
+  output:
+    eitc: 0
+
+- name: School months - unreported months leave a fifth month possible
+  period: 2026
+  input:
+    <<: *four_input
+    people:
+      parent: *answered_parent
+      pupil:
+        <<: *four_pupil
+        mt_tanf_school_attendance:
+          2026-09: FULL_TIME_HIGH_SCHOOL
+          2026-10: FULL_TIME_HIGH_SCHOOL
+          2026-11: FULL_TIME_HIGH_SCHOOL
+          2026-12: FULL_TIME_HIGH_SCHOOL
+  output:
+    eitc: 4_427
+
+# IRC 152(c)(1)(B) asks for the same home for more than half the year.
+- name: Student left blank beside a parent's no - permanent home elsewhere
+  period: 2026
+  input: &away
+    people:
+      parent: *answered_parent
+      student: &away_student
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_college_student: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+    marital_units:
+      adult: {members: [parent]}
+      student: {members: [student]}
+    households:
+      home: {members: [parent, student], state_code: MT}
+  output:
+    is_eitc_qualifying_child: [false, false]
+    eitc: 0
+
+- name: Student left blank beside a parent's no - home with the parent
+  period: 2026
+  input:
+    <<: *away
+    people:
+      parent: *answered_parent
+      student:
+        <<: *away_student
+        eitc_child_lived_with_taxpayer_more_than_half_year: true
+  output:
+    is_eitc_qualifying_child: [false, true]
+    # 34% x 22,000 = 7,480, at most 4,427.
+    eitc: 4_427
+
+- name: A part-time pupil's disability still doubles Montana's 2023 exemption
+  period: 2023
+  input:
+    people:
+      parent: *earner
+      pupil:
+        <<: *secondary
+        is_disabled: true
+        mt_tanf_school_attendance: {2023: ATTENDING}
+    marital_units:
+      adult: {members: [parent]}
+      student: {members: [pupil]}
+    households:
+      home: {members: [parent, pupil], state_code: MT}
+  output:
+    is_eitc_qualifying_child: [false, false]
+    eitc: 0
+    # Former MCA 15-30-2116: 2 x 2,960.
+    mt_dependent_exemptions_person: [0, 5_920]

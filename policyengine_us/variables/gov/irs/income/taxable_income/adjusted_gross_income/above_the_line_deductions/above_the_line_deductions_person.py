@@ -45,7 +45,7 @@ class above_the_line_deductions_person(Variable):
 
     def formula(person, period, parameters):
         tax_unit = person.tax_unit
-        filer = ~person("is_tax_unit_dependent", period)
+        filer = on_federal_return(person, period)
         p = parameters(period).gov.irs.ald
         total = 0
         # Sum in a fixed order so float32 results do not depend on the hash

@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.is_federal_medicaid_immigration_status_eligible import (
+    federal_medicaid_immigration_status_eligible,
+)
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_tier_limits import (
+    msp_tier_limits,
+)
 
 
 class is_qmb_eligible(Variable):
@@ -16,9 +22,6 @@ class is_qmb_eligible(Variable):
     )
 
     def formula(person, period, parameters):
-        # QMB requires income at or below 100% FPL
-        p = parameters(period).gov.hhs.medicare.savings_programs.eligibility.income
-
         # 42 CFR 435.123(b)(1) requires entitlement to Part A. Eligibility for
         # Medicare is enough for QMB: a person without premium-free Part A can
         # enroll in premium Part A (42 CFR 406.20(b)), and a state with a
@@ -30,15 +33,12 @@ class is_qmb_eligible(Variable):
         # QMB, SLMB and QI are federal Medicaid benefits, so the federal Medicaid
         # immigration test (42 U.S.C. 1396b(v), 8 U.S.C. 1611(a) and 1613(a))
         # applies. State-funded Medicaid coverage does not open them.
-        immigration_eligible = person(
-            "is_federal_medicaid_immigration_status_eligible", period.this_year
+        immigration_eligible = federal_medicaid_immigration_status_eligible(
+            person, period, parameters
         )
         asset_eligible = person("msp_asset_eligible", period)
 
-        fpg = person("msp_fpg", period)
-        countable_income = person("msp_countable_income", period)
-        qmb_income_limit = fpg * p.qmb.fpl_limit
-        income_eligible = countable_income <= qmb_income_limit
+        income_eligible, _, _ = msp_tier_limits(person, period, parameters)
 
         return (
             medicare_eligible & immigration_eligible & income_eligible & asset_eligible

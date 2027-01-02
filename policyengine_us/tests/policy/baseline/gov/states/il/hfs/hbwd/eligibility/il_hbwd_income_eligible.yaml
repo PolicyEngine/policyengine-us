@@ -63,5 +63,5 @@
       first: {members: [worker], state_code: {"2025": IL}}
       second: {members: [neighbor], state_code: {"2025": IL}}
   output:
-    # The two monthly entries straddle $54,775 / 12.
-    il_hbwd_income_eligible: [false, true]
+    # Both $4,564.59 and $4,564.58 drop to $4,564 <= $54,775 / 12.
+    il_hbwd_income_eligible: [true, true]

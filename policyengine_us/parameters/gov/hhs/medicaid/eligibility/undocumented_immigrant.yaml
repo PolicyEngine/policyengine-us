@@ -23,6 +23,8 @@ metadata:
       href: https://www.nysenate.gov/legislation/laws/SOS/122
     - title: District of Columbia Department of Health Care Finance, DC Health Care Alliance
       href: https://dhcf.dc.gov/service/dc-health-care-alliance-adults-alliance
+    - title: "D.C. Law 26-189, section 5123"
+      href: https://code.dccouncil.gov/us/dc/council/laws/26-189
 
 AL:
   2021-01-01: false
@@ -41,9 +43,13 @@ CT:
 DC:
   # The model counts locally funded DC Health Care Alliance coverage and the
   # former Immigrant Children's Program in Medicaid for undocumented residents.
-  # Medicaid categories and income limits serve as a proxy. The proxy omits
-  # Alliance-specific rules such as its exclusion for other health coverage.
+  # Medicaid categories and income limits serve as a proxy. The immigration
+  # test applies the Alliance coverage exclusion from age 19 starting in
+  # annual 2027 calculations (effective October 1, 2026).
+  # All ages qualify through September 30, 2027. From October 1, 2027,
+  # child_age_limit.yaml covers only residents under 21.
   2021-01-01: true
+  2027-10-01: false
 DE:
   2021-01-01: false
 FL:

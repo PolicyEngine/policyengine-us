@@ -1,9 +1,11 @@
-description: Colorado OmniSalud provides SilverEnhanced Savings financial assistance to individuals with income at or below this percent of FPL.
+description: Colorado OmniSalud provides SilverEnhanced Savings financial assistance to individuals with income below this percent of FPL.
 metadata:
   unit: /1
   period: year
   label: Colorado OmniSalud income limit as fraction of FPL
   reference:
+    - title: Connect for Health Colorado - OmniSalud SilverEnhanced Savings for 2027
+      href: https://connectforhealthco.com/new-customers/omnisalud/
     - title: C.R.S. 10-16-1203(4) - Federal poverty line definition
       href: https://law.justia.com/codes/colorado/title-10/health-care-coverage/article-16/part-12/section-10-16-1203/
     - title: Colorado OmniSalud Guide 2024, p. 2

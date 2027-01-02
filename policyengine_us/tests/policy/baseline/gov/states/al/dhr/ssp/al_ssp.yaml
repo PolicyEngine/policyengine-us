@@ -60,3 +60,1988 @@
     al_ssp_payment_category: IHC_LEVEL_A
   output:
     al_ssp: 0
+
+- name: Cerebral palsy supplement falls by excess income
+  period: 2026-01
+  input:
+    age: 80
+    state_code: AL
+    al_ssp_care_setting: CEREBRAL_PALSY_CENTER
+    al_ssp_grandfathered: true
+    social_security_retirement: 12_648
+    ssi_countable_resources: 2_000
+  output:
+    # $196 - ($1,054 - $20 - $994) = $156.
+    al_ssp: 156
+    al_ssp_eligible: true
+
+- name: Cerebral palsy supplement pays the last dollar
+  period: 2026-01
+  input:
+    age: 80
+    state_code: AL
+    al_ssp_care_setting: CEREBRAL_PALSY_CENTER
+    al_ssp_grandfathered: true
+    social_security_retirement: 14_508
+    ssi_countable_resources: 2_000
+  output:
+    # $196 - ($1,209 - $20 - $994) = $1.
+    al_ssp: 1
+    al_ssp_eligible: true
+
+- name: Cerebral palsy supplement ends at the income cutoff
+  period: 2026-01
+  input:
+    age: 80
+    state_code: AL
+    al_ssp_care_setting: CEREBRAL_PALSY_CENTER
+    al_ssp_grandfathered: true
+    social_security_retirement: 14_520
+    ssi_countable_resources: 2_000
+  output:
+    # $196 - ($1,210 - $20 - $994) = $0.
+    al_ssp: 0
+    al_ssp_eligible: false
+
+- name: Cerebral palsy supplement ends above the resource limit
+  period: 2026-01
+  input:
+    age: 80
+    state_code: AL
+    al_ssp_care_setting: CEREBRAL_PALSY_CENTER
+    al_ssp_grandfathered: true
+    social_security_retirement: 12_648
+    ssi_countable_resources: 2_001
+  output:
+    # $2,001 exceeds the $2,000 SSI resource limit, so SSP is $0.
+    al_ssp: 0
+    al_ssp_eligible: false
+
+- name: Non-SSI home care supplement falls by excess income
+  period: 2026-01
+  input:
+    age: 80
+    state_code: AL
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    social_security_retirement: 12_648
+    ssi_countable_resources: 2_000
+  output:
+    # $60 - ($1,054 - $20 - $994) = $20.
+    al_ssp: 20
+    al_ssp_eligible: true
+
+- name: Non-SSI home care supplement pays the last dollar
+  period: 2026-01
+  input:
+    age: 80
+    state_code: AL
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    social_security_retirement: 12_876
+    ssi_countable_resources: 2_000
+  output:
+    # $60 - ($1,073 - $20 - $994) = $1.
+    al_ssp: 1
+    al_ssp_eligible: true
+
+- name: Non-SSI home care supplement ends at the income cutoff
+  period: 2026-01
+  input:
+    age: 80
+    state_code: AL
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    social_security_retirement: 12_888
+    ssi_countable_resources: 2_000
+  output:
+    # $60 - ($1,074 - $20 - $994) = $0.
+    al_ssp: 0
+    al_ssp_eligible: false
+
+- name: Non-SSI home care supplement ends above the resource limit
+  period: 2026-01
+  input:
+    age: 80
+    state_code: AL
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    social_security_retirement: 12_648
+    ssi_countable_resources: 2_001
+  output:
+    # $2,001 exceeds the $2,000 SSI resource limit, so SSP is $0.
+    al_ssp: 0
+    al_ssp_eligible: false
+
+- name: December 1973 OAP recipient in nursing care with SSI only
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 120
+    al_ssp_care_setting: NURSING_FACILITY
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+    al_ssp_1973_nursing_program: OAP
+  output:
+    # $30 SSI is below the $48 OAP limit. The mandatory award is $23.
+    al_ssp: 23
+    al_ssp_eligible: true
+    ssi: 30
+
+- name: Certified temporary nursing stay while maintaining and paying for home care
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 70
+    al_ssp_care_setting: NURSING_FACILITY
+    al_receives_elderly_disabled_medicaid_waiver: true
+    al_meets_snf_criteria: true
+    ssi: 994
+    al_ssp_temporary_nursing_stay_amount: 60
+  output:
+    # The $60 prior optional grant continues during the certified stay.
+    al_ssp: 60
+    al_ssp_eligible: true
+
+- name: Specialized home care during administrative SSI suspension
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 70
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_receives_elderly_disabled_medicaid_waiver: true
+    al_meets_snf_criteria: true
+    ssi: 0
+    al_ssp_ssi_payment_suspended: true
+  output:
+    # SSI in suspense meets the receipt rule. Specialized home care pays $60.
+    al_ssp: 60
+    al_ssp_eligible: true
+
+- name: Cerebral palsy cohort member with unclaimed SSI
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_grandfathered: true
+    takes_up_ssi_if_eligible: false
+    al_ssp_care_setting: CEREBRAL_PALSY_CENTER
+  output:
+    # Zero income at a $994 FBR means SSI was available, so SSP is $0.
+    al_ssp: 0
+    al_ssp_eligible: false
+    ssi: 0
+
+- name: March 1986 home care cohort without SSI for a non-income reason
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_grandfathered: true
+    takes_up_ssi_if_eligible: false
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+  output:
+    # Zero income at a $994 FBR means SSI was available, so SSP is $0.
+    al_ssp: 0
+    al_ssp_eligible: false
+    ssi: 0
+
+- name: Alabama deems thirteen dollars from an ineligible spouse
+  period: 2026-01
+  input:
+    people:
+      wife:
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        age: 80
+        social_security_retirement: 12480
+      husband:
+        age: 60
+        social_security_retirement: 6840
+    marital_units:
+      couple:
+        members:
+        - wife
+        - husband
+    tax_units:
+      couple:
+        members:
+        - wife
+        - husband
+    households:
+      home:
+        members:
+        - wife
+        - husband
+        state_code: AL
+  output:
+    # Deem $570 - $497 - $60 = $13. Pay $60 - ($1,040 - $20 + $13 - $994) = $21.
+    al_ssp:
+    - 21
+    - 0
+    al_ssp_eligible:
+    - true
+    - false
+
+- name: Needs-based VA pension receives no general exclusion
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    veterans_benefits: 12360
+    al_ssp_needs_based_income: 1030
+  output:
+    # Count all $1,030. Pay $60 - ($1,030 - $994) = $24.
+    al_ssp: 24
+    al_ssp_eligible: true
+
+- name: Half-dollar excess is rounded before subtracting from the grant
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_grandfathered: true
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    social_security_retirement: 12882
+  output:
+    # $1,073.50 - $20 - $994 = $59.50, rounded to $60. Pay $60 - $60 = $0.
+    al_ssp: 0
+    al_ssp_eligible: false
+
+- name: An odd dollar of combined excess produces unequal grants
+  period: 2026-01
+  input:
+    people:
+      wife:
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        age: 80
+        is_male: false
+        social_security_retirement: 18144
+      husband:
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        age: 80
+        is_male: true
+    marital_units:
+      couple:
+        members:
+        - wife
+        - husband
+    tax_units:
+      couple:
+        members:
+        - wife
+        - husband
+    households:
+      home:
+        members:
+        - wife
+        - husband
+        state_code: AL
+  output:
+    # ($1,512 - $20) - $1,491 = $1. Split $119 into $60 and $59.
+    al_ssp:
+    - 60
+    - 59
+    al_ssp_eligible:
+    - true
+    - true
+
+- name: January 1995 gross monthly income exceeds the own-home ceiling
+  period: 1995-01
+  input:
+    people:
+      applicant:
+        age:
+          '1995': 80
+        al_ssp_care_setting:
+          1995-01: PRIVATE_HOME_IHC
+        al_ssp_grandfathered:
+          1995-01: true
+        social_security_retirement:
+          '1995': 16500
+        al_ssp_countable_income:
+          1995-01: 498
+    households:
+      home:
+        members:
+        - applicant
+        state_code:
+          '1995': AL
+  output:
+    # $1,375 exceeds $1,374 even though $60 - ($498 - $458) would be $20.
+    al_ssp: 0
+    al_ssp_eligible: false
+
+- name: Explicit Level B cannot reduce the specialized care rate
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 70
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_receives_elderly_disabled_medicaid_waiver: true
+    al_meets_snf_criteria: true
+    al_ssp_living_arrangement: IHC_LEVEL_B
+  output:
+    # The specialized home care standard is $60 for the SSI recipient.
+    al_ssp: 60
+    al_ssp_eligible: true
+
+- name: December 1973 AB recipient in nursing care with SSI only
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: NURSING_FACILITY
+    al_ssp_1973_nursing_program: AB
+    ssi: 30
+  output:
+    # $30 is below $32. The AB mandatory award is $7.
+    al_ssp: 7
+    al_ssp_eligible: true
+
+- name: December 1973 AB recipient at the nursing income limit
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: NURSING_FACILITY
+    al_ssp_1973_nursing_program: AB
+    ssi: 30
+    social_security_retirement: 24
+  output:
+    # $30 SSI + $2 Social Security equals the $32 limit. The award is $0.
+    al_ssp: 0
+    al_ssp_eligible: false
+
+- name: December 1973 APTD recipient in nursing care with SSI
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: NURSING_FACILITY
+    al_ssp_1973_nursing_program: APTD
+    ssi: 10
+  output:
+    # $10 is below $22. The APTD mandatory rate for SSI recipients is $0.
+    al_ssp: 0
+    al_ssp_eligible: false
+
+- name: December 1973 non-SSI nursing award determined by the state
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: NURSING_FACILITY
+    al_ssp_1973_nursing_program: APTD
+    al_ssp_1973_non_ssi_nursing_award: 12
+    ssi: 0
+  output:
+    # The Family Assistance Division's approved $12 is the award.
+    al_ssp: 12
+    al_ssp_eligible: true
+
+- name: March 1986 cohort recipient starts to receive SSI
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    # March-only recipient, outside the continuing September 1986 group.
+    al_ssp_september_1986_recipient: false
+  output:
+    # $994 SSI ends the March non-SSI route. No other home care route applies.
+    ssi: 994
+    al_ssp: 0
+    al_ssp_eligible: false
+
+- name: September 1986 home care recipient keeps the Level B rate
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_level_b_care: true
+    al_ssp_september_1986_recipient: true
+  output:
+    # An SSI recipient still qualified for legacy Level B gets the full $56.
+    al_ssp: 56
+    al_ssp_eligible: true
+
+- name: Ordinary gifts qualify for the general exclusion alongside a needs-based case
+  period: 2026-01
+  input:
+    people:
+      gift:
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        financial_assistance: 12648
+      pension:
+        age: 81
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        veterans_benefits: 12360
+        al_ssp_needs_based_income: 1030
+    marital_units:
+      a: {members: [gift]}
+      b: {members: [pension]}
+    households:
+      a: {members: [gift], state_code: AL}
+      b: {members: [pension], state_code: AL}
+  output:
+    ssi: [0, 0]
+    al_ssp_countable_income: [1034, 1030]
+    al_ssp_eligible: [true, true]
+    al_ssp: [20, 24]
+
+- name: March membership alone cannot authorize SSI-linked Level B
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_living_arrangement: IHC_LEVEL_B
+    al_ssp_grandfathered: true
+    al_ssp_september_1986_recipient: false
+  output:
+    ssi: 994
+    al_ssp_eligible: false
+    al_ssp: 0
+
+- name: March-only derived home care still requires waiver and SNF on SSI
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 79
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_level_b_care: true
+    al_ssp_grandfathered: true
+    # March-only recipient, outside the continuing September 1986 group.
+    al_ssp_september_1986_recipient: false
+  output:
+    al_ssp_payment_category: IHC_LEVEL_B
+    al_ssp: 0
+
+- name: March 1986 Level B grant with countable income at the federal rate
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_level_b_care: true
+    al_ssp_grandfathered: true
+    social_security_retirement: 12_168
+  output:
+    # $1,014 - $20 = $994, the federal rate. No excess, so the grant is $56.
+    ssi: 0
+    al_ssp_payment_category: IHC_LEVEL_B
+    al_ssp_eligible: true
+    al_ssp: 56
+
+- name: March 1986 Level B grant ends with fifty-seven dollars of excess income
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_level_b_care: true
+    al_ssp_grandfathered: true
+    social_security_retirement: 12_852
+  output:
+    # $1,071 - $20 - $994 = $57, which is more than the $56 rate, so SSP is $0.
+    al_ssp_payment_category: IHC_LEVEL_B
+    al_ssp_eligible: false
+    al_ssp: 0
+
+- name: January 2021 gross ceiling rejects an otherwise payable award
+  period: 2021-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    social_security_retirement: 28596
+    al_ssp_countable_income: 834
+  output:
+    al_ssp_gross_income_limit: 2382
+    al_ssp_eligible: false
+    al_ssp: 0
+
+- name: Published individual ceiling in 1995-12
+  period: 1995-12
+  input:
+    state_code: {"1995": AL}
+    age: {"1995": 80}
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    social_security_retirement: {"1995": 28584}
+  output:
+    al_ssp_gross_income_limit: 1374
+
+- name: Published individual ceiling in 1996-01
+  period: 1996-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    social_security_retirement: 28584
+  output:
+    al_ssp_gross_income_limit: 0
+
+- name: Published individual ceiling in 2020-12
+  period: 2020-12
+  input:
+    state_code: {"2020": AL}
+    age: {"2020": 80}
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    social_security_retirement: {"2020": 28584}
+  output:
+    al_ssp_gross_income_limit: 0
+
+- name: Published individual ceiling in 2021-12
+  period: 2021-12
+  input:
+    state_code: {"2021": AL}
+    age: {"2021": 80}
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    social_security_retirement: {"2021": 28584}
+  output:
+    al_ssp_gross_income_limit: 2382
+
+- name: Published individual ceiling in 2022-01
+  period: 2022-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    social_security_retirement: 28584
+  output:
+    al_ssp_gross_income_limit: 0
+
+- name: 1995 full-rate couple uses the higher chart ceiling
+  period: 1995-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      wife:
+        age: 80
+        is_male: false
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 24000
+        al_ssp_countable_income: 688
+      husband:
+        age: 81
+        is_male: true
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        al_ssp_countable_income: 688
+    marital_units:
+      couple: {members: [wife, husband]}
+    tax_units:
+      couple: {members: [wife, husband]}
+    households:
+      home: {members: [wife, husband], state_code: AL}
+  output:
+    al_ssp_gross_income_limit: [2748, 2748]
+    al_ssp: [60, 59]
+
+- name: 2021 reduced couple earnings one annual cent below the ceiling
+  period: 2021-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      wife:
+        age: 80
+        is_male: false
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+        employment_income: 19055.87
+        al_ssp_countable_income: 700
+      husband:
+        age: 81
+        is_male: true
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+        employment_income: 19055.88
+        al_ssp_countable_income: 700
+    marital_units:
+      couple: {members: [wife, husband]}
+    tax_units:
+      couple: {members: [wife, husband]}
+    households:
+      home: {members: [wife, husband], state_code: AL}
+  output:
+    al_ssp_gross_income_limit: [3175.98, 3175.98]
+    al_ssp: [60, 60]
+
+- name: 2021 reduced couple earnings at the ceiling
+  period: 2021-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      wife:
+        age: 80
+        is_male: false
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+        employment_income: 19055.87
+        al_ssp_countable_income: 700
+      husband:
+        age: 81
+        is_male: true
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+        employment_income: 19055.89
+        al_ssp_countable_income: 700
+    marital_units:
+      couple: {members: [wife, husband]}
+    tax_units:
+      couple: {members: [wife, husband]}
+    households:
+      home: {members: [wife, husband], state_code: AL}
+  output:
+    al_ssp_gross_income_limit: [3175.98, 3175.98]
+    al_ssp: [60, 60]
+
+- name: 2021 reduced couple earnings one annual cent above the ceiling
+  period: 2021-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      wife:
+        age: 80
+        is_male: false
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+        employment_income: 19055.87
+        al_ssp_countable_income: 700
+      husband:
+        age: 81
+        is_male: true
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+        employment_income: 19055.90
+        al_ssp_countable_income: 700
+    marital_units:
+      couple: {members: [wife, husband]}
+    tax_units:
+      couple: {members: [wife, husband]}
+    households:
+      home: {members: [wife, husband], state_code: AL}
+  output:
+    al_ssp_gross_income_limit: [3175.98, 3175.98]
+    al_ssp: [0, 0]
+
+- name: 2021 full-rate couple at the gross ceiling
+  period: 2021-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      wife:
+        age: 80
+        is_male: false
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        employment_income: 28584
+        al_ssp_countable_income: 1191
+      husband:
+        age: 81
+        is_male: true
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        employment_income: 28584
+        al_ssp_countable_income: 1191
+    marital_units:
+      couple: {members: [wife, husband]}
+    tax_units:
+      couple: {members: [wife, husband]}
+    households:
+      home: {members: [wife, husband], state_code: AL}
+  output:
+    al_ssp_gross_income_limit: [4764, 4764]
+    al_ssp: [60, 60]
+
+- name: OAP nursing income one annual cent below the strict limit
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: NURSING_FACILITY
+    al_ssp_1973_nursing_program: OAP
+    ssi: 30
+    social_security_retirement: 215.99
+  output:
+    al_ssp: 23
+
+- name: OAP nursing income at the strict limit
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: NURSING_FACILITY
+    al_ssp_1973_nursing_program: OAP
+    ssi: 30
+    social_security_retirement: 216.00
+  output:
+    al_ssp: 0
+
+- name: OAP nursing income one annual cent above the strict limit
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: NURSING_FACILITY
+    al_ssp_1973_nursing_program: OAP
+    ssi: 30
+    social_security_retirement: 216.01
+  output:
+    al_ssp: 0
+
+- name: Published 1995 reduced couple rate gives the wife the odd dollar
+  period: 1995-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      wife:
+        age: 80
+        is_male: false
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+        social_security_retirement: 5748
+      husband:
+        age: 81
+        is_male: true
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+    marital_units:
+      couple: {members: [wife, husband]}
+    tax_units:
+      couple: {members: [wife, husband]}
+    households:
+      home: {members: [wife, husband], state_code: AL}
+  output:
+    al_ssp_gross_income_limit: [1832.04, 1832.04]
+    al_ssp: [60, 59]
+
+- name: Reduced 2021 grant on annual wages of 15152.04
+  period: 2021-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+    employment_income: 15152.04
+  output:
+    al_ssp_gross_income_limit: 1588.02
+    al_ssp_eligible: true
+    al_ssp: 1
+
+- name: Reduced 2021 grant on annual wages of 15152.15
+  period: 2021-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+    employment_income: 15152.15
+  output:
+    al_ssp_gross_income_limit: 1588.02
+    al_ssp_eligible: true
+    al_ssp: 1
+
+- name: Reduced 2021 grant on annual wages of 15152.16
+  period: 2021-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+    employment_income: 15152.16
+  output:
+    al_ssp_gross_income_limit: 1588.02
+    al_ssp_eligible: false
+    al_ssp: 0
+
+- name: Reduced 2021 grant on annual wages of 15152.17
+  period: 2021-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+    employment_income: 15152.17
+  output:
+    al_ssp_gross_income_limit: 1588.02
+    al_ssp_eligible: false
+    al_ssp: 0
+
+- name: Certified temporary continuation precedes a payable OAP award
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: NURSING_FACILITY
+    al_ssp_1973_nursing_program: OAP
+    ssi: 30
+    al_ssp_temporary_nursing_stay_amount: 60
+  output:
+    al_ssp_eligible: true
+    al_ssp: 60
+
+- name: No mandatory nursing payment without December 1973 membership
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: NURSING_FACILITY
+    al_ssp_1973_non_ssi_nursing_award: 12
+    ssi: 0
+  output:
+    al_ssp_eligible: false
+    al_ssp: 0
+
+- name: Regular unconditional gift without a needs-based input
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    financial_assistance: 12648
+  output:
+    ssi: 0
+    al_ssp_eligible: true
+    al_ssp: 20
+
+- name: An integral reduced couple rate also splits odd excess outside the chart years
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      wife:
+        age: 80
+        is_male: false
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+        social_security_retirement: 12180
+      husband:
+        age: 81
+        is_male: true
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+    marital_units:
+      couple: {members: [wife, husband]}
+    tax_units:
+      couple: {members: [wife, husband]}
+    households:
+      home: {members: [wife, husband], state_code: AL}
+  output:
+    al_ssp_countable_income: [995, 995]
+    al_ssp: [60, 59]
+
+- name: A couple's rent-free shelter counts once
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      wife:
+        age: 80
+        is_male: false
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 12048
+        ssi_receives_outside_shelter_support: true
+      husband:
+        age: 80
+        is_male: true
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        ssi_receives_outside_shelter_support: true
+    marital_units:
+      couple: {members: [wife, husband]}
+    tax_units:
+      couple: {members: [wife, husband]}
+    households:
+      home: {members: [wife, husband], state_code: AL}
+  output:
+    # $1,491 / 3 + $20 = $517 for both together. $1,004 + $517 - $20 = $1,501.
+    # $10 above $1,491, so each spouse gets $60 - $10 / 2 = $55.
+    ssi: [0, 0]
+    al_ssp_countable_income: [1501, 1501]
+    al_ssp: [55, 55]
+
+- name: Rent-free couple a cent below the end of the grant
+  period: 2026-01
+  input:
+    people:
+      wife:
+        age: 80
+        is_male: false
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 13355.88
+        ssi_receives_outside_shelter_support: true
+      husband:
+        age: 80
+        is_male: true
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        ssi_receives_outside_shelter_support: true
+    marital_units:
+      couple: {members: [wife, husband]}
+    tax_units:
+      couple: {members: [wife, husband]}
+    households:
+      home: {members: [wife, husband], state_code: AL}
+  output:
+    # $1,112.99 + $517 - $20 - $1,491 = $118.99. ($120 - $118.99) / 2 = $0.505,
+    # rounded to $1 each.
+    al_ssp_eligible: [true, true]
+    al_ssp: [1, 1]
+
+- name: Rent-free couple a cent above the end of the grant
+  period: 2026-01
+  input:
+    people:
+      wife:
+        age: 80
+        is_male: false
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 13356.12
+        ssi_receives_outside_shelter_support: true
+      husband:
+        age: 80
+        is_male: true
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        ssi_receives_outside_shelter_support: true
+    marital_units:
+      couple: {members: [wife, husband]}
+    tax_units:
+      couple: {members: [wife, husband]}
+    households:
+      home: {members: [wife, husband], state_code: AL}
+  output:
+    # $1,113.01 + $517 - $20 - $1,491 = $119.01. ($120 - $119.01) / 2 = $0.495,
+    # rounded to $0 each.
+    al_ssp_eligible: [false, false]
+    al_ssp: [0, 0]
+
+- name: Rent-free shelter entered for one spouse counts once
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      wife:
+        age: 80
+        is_male: false
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 12048
+        ssi_receives_outside_shelter_support: true
+        uncapped_ssi: -5
+      husband:
+        age: 80
+        is_male: true
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        uncapped_ssi: -5
+    marital_units:
+      couple: {members: [wife, husband]}
+    tax_units:
+      couple: {members: [wife, husband]}
+    households:
+      home: {members: [wife, husband], state_code: AL}
+  output:
+    # SSI counts the $517 for both spouses: ($1,491 - $1,501) / 2 = -$5 each,
+    # entered above. The Alabama budget is the same as with both entries.
+    al_ssp_countable_income: [1501, 1501]
+    al_ssp: [55, 55]
+
+- name: A yearly in-kind amount counts once in a couple's gross income
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      wife:
+        age: 80
+        is_male: false
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 12048
+        ssi_in_kind_support_and_maintenance: 6_204
+        al_ssp_gross_income_limit: 1_521
+      husband:
+        age: 80
+        is_male: true
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        ssi_in_kind_support_and_maintenance: 6_204
+        al_ssp_gross_income_limit: 1_521
+    marital_units:
+      couple: {members: [wife, husband]}
+    tax_units:
+      couple: {members: [wife, husband]}
+    households:
+      home: {members: [wife, husband], state_code: AL}
+  output:
+    # $6,204 / 12 = $517. Gross income is $1,004 + $517 = $1,521, which is not
+    # above the ceiling entered here.
+    al_ssp_countable_income: [1501, 1501]
+    al_ssp: [55, 55]
+
+- name: One person with rent-free shelter gets the individual value
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    social_security_retirement: 8_400
+    ssi_receives_outside_shelter_support: true
+  output:
+    # $994 / 3 + $20 = $351.33. $700 + $351.33 - $20 = $1,031.33, which is
+    # $37.33 above $994. $60 - $37.33 = $22.67, rounded to $23.
+    ssi: 0
+    al_ssp_countable_income: 1031.33
+    al_ssp: 23
+
+- name: January 1995 printed individual rate preserves the last dollar
+  period: 1995-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_ssp_grandfathered: true
+    ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+    social_security_retirement: 4618
+  output:
+    # $4,618 / 12 - $20 - $305.34 = $59.4933 excess. $60 - $59 = $1.
+    al_ssp: 1
+
+- name: Odd couple excess with matching or omitted sex
+  period: 2026-01
+  input:
+    people:
+      first:
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 18144
+      second:
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+      third:
+        age: 80
+        is_male: true
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 18144
+      fourth:
+        age: 80
+        is_male: true
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+    marital_units:
+      a: {members: [first, second]}
+      b: {members: [third, fourth]}
+    tax_units:
+      a: {members: [first, second]}
+      b: {members: [third, fourth]}
+    households:
+      a: {members: [first, second], state_code: AL}
+      b: {members: [third, fourth], state_code: AL}
+  output:
+    # $18,144 / 12 - $20 - $1,491 = $1. Each couple keeps $120 - $1.
+    al_ssp: [60, 59, 60, 59]
+
+- name: Income totals supplied for one nursing resident leave another family's sources intact
+  period: 2026-01
+  input:
+    people:
+      supplied:
+        age: 80
+        al_ssp_care_setting: NURSING_FACILITY
+        al_ssp_1973_nursing_program: OAP
+        ssi: 30
+        ssi_earned_income: 60
+        ssi_unearned_income: 60
+      calculated:
+        age: 80
+        al_ssp_care_setting: NURSING_FACILITY
+        al_ssp_1973_nursing_program: OAP
+        ssi: 30
+        employment_income: 108
+        social_security_retirement: 108
+    marital_units:
+      a: {members: [supplied]}
+      b: {members: [calculated]}
+    tax_units:
+      a: {members: [supplied]}
+      b: {members: [calculated]}
+    households:
+      a: {members: [supplied], state_code: AL}
+      b: {members: [calculated], state_code: AL}
+  output:
+    # $30 + $120 / 12 = $40 pays $23. $30 + $216 / 12 = $48 pays nothing.
+    al_ssp: [23, 0]
+
+- name: Legacy home care payments survive omission alongside an explicit March-only record
+  period: 2026-01
+  input:
+    people:
+      level_a:
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+      level_b:
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_level_b_care: true
+        al_ssp_grandfathered: true
+      foster:
+        age: 80
+        al_ssp_care_setting: FOSTER_HOME
+        al_ssp_grandfathered: true
+      march:
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        al_ssp_september_1986_recipient: false
+    marital_units:
+      a: {members: [level_a]}
+      b: {members: [level_b]}
+      c: {members: [foster]}
+      d: {members: [march]}
+    households:
+      a: {members: [level_a], state_code: AL}
+      b: {members: [level_b], state_code: AL}
+      c: {members: [foster], state_code: AL}
+      d: {members: [march], state_code: AL}
+  output:
+    # SSI leaves the three legacy standards intact. March-only SSI ends the grant.
+    al_ssp: [60, 56, 110, 0]
+
+- name: Certified nursing continuation ends after the third consecutive month
+  period: 2026-04
+  input:
+    state_code: {"2026": AL}
+    age: {"2026": 80}
+    al_ssp_care_setting:
+      2026-01: NURSING_FACILITY
+      2026-02: NURSING_FACILITY
+      2026-03: NURSING_FACILITY
+      2026-04: NURSING_FACILITY
+    al_ssp_temporary_nursing_stay_amount:
+      # Anchor the start so Core does not carry a payment into December.
+      2025-12: 0
+      2026-01: 60
+      2026-02: 60
+      2026-03: 60
+      2026-04: 60
+  output:
+    # Three months at $60 exhaust the continuation. No December 1973 route.
+    al_ssp:
+      2026-03: 60
+      2026-04: 0
+
+- name: Only one March member with $700 and a spouse outside the group
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      member:
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 8400
+        ssi_receives_outside_shelter_support: true
+      spouse:
+        age: 80
+        social_security_retirement: 6684
+        ssi_receives_outside_shelter_support: true
+    marital_units:
+      couple: {members: [member, spouse]}
+    tax_units:
+      couple: {members: [member, spouse]}
+    households:
+      home: {members: [member, spouse], state_code: AL}
+  output:
+    # $557 does not exceed $497 + $60, so nothing is deemed.
+    # $700 + $351.33 - $20 - $994 = $37.33 excess. $60 - $37.33 rounds to $23.
+    al_ssp_countable_income: [1031.33, 0]
+    al_ssp: [23, 0]
+
+- name: Only one March member with $760 and a spouse outside the group
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      member:
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 9120
+        ssi_receives_outside_shelter_support: true
+      spouse:
+        age: 80
+        social_security_retirement: 6000
+        ssi_receives_outside_shelter_support: true
+    marital_units:
+      couple: {members: [member, spouse]}
+    tax_units:
+      couple: {members: [member, spouse]}
+    households:
+      home: {members: [member, spouse], state_code: AL}
+  output:
+    # $500 does not exceed $497 + $60, so nothing is deemed.
+    # $760 + $351.33 - $20 - $994 = $97.33 excess, above the $60 standard.
+    al_ssp_countable_income: [1091.33, 0]
+    al_ssp: [0, 0]
+
+- name: The 1995 award rule leaves prior December eligibility intact
+  period: 1995-01
+  input:
+    state_code: {"1994": AL, "1995": AL}
+    is_ssi_eligible: {1994-12: true, 1995-01: true}
+    uncapped_ssi: {1994-12: 30, 1995-01: 30}
+    ssi: {1994-12: 30, 1995-01: 30}
+    al_ssp_care_setting: {1994-12: NURSING_FACILITY, 1995-01: NURSING_FACILITY}
+  output:
+    # The new permanent nursing restriction begins with the January schedule.
+    al_ssp_eligible: {1994-12: true, 1995-01: false}
+
+- name: One month of mandatory nursing income reaches food, energy and care budgets
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    ssi: {"2026": 360}
+    tanf: {"2026": 0}
+    al_ssp_care_setting:
+      2026-01: NURSING_FACILITY
+      2026-02: NONE
+    al_ssp_1973_nursing_program: OAP
+  output:
+    # $30 + $23 in January. Annual SSI of $360 plus one $23 payment.
+    al_ssp: 23
+    snap_unearned_income_person: 53
+    al_ccsp_countable_income: 53
+    al_liheap_countable_income: {"2026": 383}
+    school_meal_countable_income: {"2026": 383}
+
+- name: A supplied ceiling outside the chart years binds only the reporting household
+  period: 2026-01
+  input:
+    people:
+      supplied:
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 12168
+        al_ssp_gross_income_limit: 1013
+      omitted:
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 12168
+    marital_units:
+      a: {members: [supplied]}
+      b: {members: [omitted]}
+    households:
+      a: {members: [supplied], state_code: AL}
+      b: {members: [omitted], state_code: AL}
+  output:
+    # $1,014 exceeds the first person's supplied $1,013 ceiling.
+    # $1,014 - $20 = $994, so the second person keeps $60.
+    al_ssp: [0, 60]
+
+- name: Certified nursing continuation beside an unrelated home care recipient
+  period: 2026-04
+  input:
+    people:
+      resident:
+        age: {"2026": 80}
+        al_ssp_care_setting:
+          2026-01: NURSING_FACILITY
+          2026-02: NURSING_FACILITY
+          2026-03: NURSING_FACILITY
+          2026-04: NURSING_FACILITY
+        al_ssp_temporary_nursing_stay_amount:
+          2026-01: 60
+          2026-02: 60
+          2026-03: 60
+          2026-04: 60
+      at_home:
+        age: {"2026": 80}
+        al_ssp_care_setting: {2026-03: PRIVATE_HOME_IHC, 2026-04: PRIVATE_HOME_IHC}
+        al_level_b_care: {2026-03: true, 2026-04: true}
+        al_ssp_september_1986_recipient: {2026-03: true, 2026-04: true}
+    marital_units:
+      a: {members: [resident]}
+      b: {members: [at_home]}
+    tax_units:
+      a: {members: [resident]}
+      b: {members: [at_home]}
+    households:
+      a: {members: [resident], state_code: {"2026": AL}}
+      b: {members: [at_home], state_code: {"2026": AL}}
+  output:
+    # No December entry. January through March exhaust three $60 payments.
+    # The unrelated September recipient keeps the $56 Level B rate.
+    al_ssp:
+      2026-03: [60, 56]
+      2026-04: [0, 56]
+
+- name: One March member with $600 beside two members sharing one shelter value
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      member:
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 7200
+        ssi_receives_outside_shelter_support: true
+      spouse:
+        age: 80
+        social_security_retirement: 6684
+        ssi_receives_outside_shelter_support: true
+      first:
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 12048
+        ssi_receives_outside_shelter_support: true
+      second:
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        ssi_receives_outside_shelter_support: true
+    marital_units:
+      a: {members: [member, spouse]}
+      b: {members: [first, second]}
+    tax_units:
+      a: {members: [member, spouse]}
+      b: {members: [first, second]}
+    households:
+      a: {members: [member, spouse], state_code: AL}
+      b: {members: [first, second], state_code: AL}
+  output:
+    # $600 + $351.33 - $20 < $994. The other couple shares $10 of excess.
+    al_ssp_countable_income: [931.33, 0, 1501, 1501]
+    al_ssp: [60, 0, 55, 55]
+
+- name: One March member with $600 each month receives twelve full payments
+  period: 2026
+  input:
+    people:
+      member:
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 7200
+        ssi_receives_outside_shelter_support: true
+      spouse:
+        age: 80
+        social_security_retirement: 6684
+        ssi_receives_outside_shelter_support: true
+    marital_units:
+      couple: {members: [member, spouse]}
+    tax_units:
+      couple: {members: [member, spouse]}
+    households:
+      home: {members: [member, spouse], state_code: AL}
+  output:
+    al_ssp: [720, 0]
+
+- name: One March member a cent below, at and a cent above the last dollar cutoff
+  period: 2026-01
+  input:
+    people:
+      below:
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 8665.99
+        ssi_receives_outside_shelter_support: true
+      at:
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 8666
+        ssi_receives_outside_shelter_support: true
+      above:
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 8666.01
+        ssi_receives_outside_shelter_support: true
+      a: {age: 80, social_security_retirement: 6684, ssi_receives_outside_shelter_support: true}
+      b: {age: 80, social_security_retirement: 6684, ssi_receives_outside_shelter_support: true}
+      c: {age: 80, social_security_retirement: 6684, ssi_receives_outside_shelter_support: true}
+    marital_units:
+      low: {members: [below, a]}
+      middle: {members: [at, b]}
+      high: {members: [above, c]}
+    tax_units:
+      low: {members: [below, a]}
+      middle: {members: [at, b]}
+      high: {members: [above, c]}
+    households:
+      low: {members: [below, a], state_code: AL}
+      middle: {members: [at, b], state_code: AL}
+      high: {members: [above, c], state_code: AL}
+  output:
+    # $8,666 / 12 + $994 / 3 - $994 = $59.50, rounded up to $60 excess.
+    al_ssp: [1, 0, 0, 0, 0, 0]
+
+- name: Two consecutive certified stays pay four months in total
+  period: 2026
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting:
+      2026-01: NURSING_FACILITY
+      2026-02: NURSING_FACILITY
+      2026-03: NURSING_FACILITY
+      2026-04: NURSING_FACILITY
+      2026-05: NONE
+    al_ssp_temporary_nursing_stay_amount:
+      2025-12: 0
+      2026-01: 60
+      2026-02: 60
+      2026-03: 60
+      2026-04: 60
+      2026-05: 0
+    al_ssp_temporary_nursing_stay_start:
+      2026-01: 202601
+      2026-03: 202603
+  output:
+    # January and February belong to the first stay, March and April to the next.
+    al_ssp:
+      2026-01: 60
+      2026-02: 60
+      2026-03: 60
+      2026-04: 60
+      "2026": 240
+
+- name: Only a recent valid start extends uninterrupted payments beyond March
+  period: 2026-04
+  input:
+    people:
+      january:
+        age: {"2026": 80}
+        al_ssp_care_setting: &four_months_in_care
+          2026-01: NURSING_FACILITY
+          2026-02: NURSING_FACILITY
+          2026-03: NURSING_FACILITY
+          2026-04: NURSING_FACILITY
+        al_ssp_temporary_nursing_stay_amount: &four_months
+          2025-12: 0
+          2026-01: 60
+          2026-02: 60
+          2026-03: 60
+          2026-04: 60
+        al_ssp_temporary_nursing_stay_start: {2026-01: 202601}
+      omitted:
+        age: {"2026": 80}
+        al_ssp_care_setting: *four_months_in_care
+        al_ssp_temporary_nursing_stay_amount: *four_months
+      unknown:
+        age: {"2026": 80}
+        al_ssp_care_setting: *four_months_in_care
+        al_ssp_temporary_nursing_stay_amount: *four_months
+        al_ssp_temporary_nursing_stay_start: {"2026": -1}
+      invalid:
+        age: {"2026": 80}
+        al_ssp_care_setting: *four_months_in_care
+        al_ssp_temporary_nursing_stay_amount: *four_months
+        al_ssp_temporary_nursing_stay_start: 202613
+      future:
+        age: {"2026": 80}
+        al_ssp_care_setting: *four_months_in_care
+        al_ssp_temporary_nursing_stay_amount: *four_months
+        al_ssp_temporary_nursing_stay_start: 202605
+      new_stay:
+        age: {"2026": 80}
+        al_ssp_care_setting: *four_months_in_care
+        al_ssp_temporary_nursing_stay_amount: *four_months
+        al_ssp_temporary_nursing_stay_start: 202604
+    marital_units:
+      a: {members: [january]}
+      b: {members: [omitted]}
+      c: {members: [unknown]}
+      d: {members: [invalid]}
+      e: {members: [future]}
+      f: {members: [new_stay]}
+    tax_units:
+      a: {members: [january]}
+      b: {members: [omitted]}
+      c: {members: [unknown]}
+      d: {members: [invalid]}
+      e: {members: [future]}
+      f: {members: [new_stay]}
+    households:
+      a: {members: [january], state_code: {"2026": AL}}
+      b: {members: [omitted], state_code: {"2026": AL}}
+      c: {members: [unknown], state_code: {"2026": AL}}
+      d: {members: [invalid], state_code: {"2026": AL}}
+      e: {members: [future], state_code: {"2026": AL}}
+      f: {members: [new_stay], state_code: {"2026": AL}}
+  output:
+    al_ssp: [0, 0, 0, 0, 0, 60]
+
+- name: A March stay covers May but not June beside unrelated September Level B care
+  period: 2026
+  input:
+    people:
+      resident:
+        age: 80
+        al_ssp_care_setting: NURSING_FACILITY
+        al_ssp_temporary_nursing_stay_amount:
+          2025-12: 0
+          2026-01: 60
+          2026-02: 60
+          2026-03: 60
+          2026-04: 60
+          2026-05: 60
+          2026-06: 60
+        al_ssp_temporary_nursing_stay_start: {2026-03: 202603}
+      at_home:
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_level_b_care: true
+        al_ssp_september_1986_recipient: 1
+    marital_units:
+      a: {members: [resident]}
+      b: {members: [at_home]}
+    tax_units:
+      a: {members: [resident]}
+      b: {members: [at_home]}
+    households:
+      a: {members: [resident], state_code: AL}
+      b: {members: [at_home], state_code: AL}
+  output:
+    al_ssp:
+      2026-04: [60, 56]
+      2026-05: [60, 56]
+      2026-06: [0, 56]
+
+- name: June 1981 cerebral palsy member with a December income increase
+  period: 2026
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: CEREBRAL_PALSY_CENTER
+    al_ssp_grandfathered: true
+    ssi_countable_resources: 2000
+    social_security_retirement: 14520
+    # $1,014 for eleven months and $3,366 in December, less $20 each month.
+    al_ssp_countable_income:
+      2026-01: 994
+      2026-02: 994
+      2026-03: 994
+      2026-04: 994
+      2026-05: 994
+      2026-06: 994
+      2026-07: 994
+      2026-08: 994
+      2026-09: 994
+      2026-10: 994
+      2026-11: 994
+      2026-12: 3346
+  output:
+    # Eleven months at the $196 standard and no payment in December.
+    al_ssp:
+      2026-01: 196
+      2026-11: 196
+      2026-12: 0
+      "2026": 2156
+
+- name: June 1981 cerebral palsy member with only annual income reported
+  period: 2026
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: CEREBRAL_PALSY_CENTER
+    al_ssp_grandfathered: true
+    ssi_countable_resources: 2000
+    social_security_retirement: 14520
+  output:
+    # $14,520 / 12 - $20 = $1,190. The $196 excess exhausts the standard.
+    al_ssp_countable_income:
+      2026-01: 1190
+      2026-12: 1190
+    al_ssp: 0
+
+- name: Pretax health premiums do not lower a March member's wages
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      premiums: &worker
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        employment_income: 18000
+        pre_tax_health_insurance_premiums: 2400
+        ssi_receives_outside_shelter_support: true
+      plain:
+        <<: *worker
+        pre_tax_health_insurance_premiums: 0
+      paid: {<<: *worker, employment_income: 18108}
+      unpaid: {<<: *worker, employment_income: 18120}
+      a: &spouse {age: 80, social_security_retirement: 6420, ssi_receives_outside_shelter_support: true}
+      b: *spouse
+      c: *spouse
+      d: *spouse
+    marital_units: &worker_units
+      first: {members: [premiums, a]}
+      second: {members: [plain, b]}
+      third: {members: [paid, c]}
+      fourth: {members: [unpaid, d]}
+    tax_units: *worker_units
+    households:
+      first: {members: [premiums, a], state_code: AL}
+      second: {members: [plain, b], state_code: AL}
+      third: {members: [paid, c], state_code: AL}
+      fourth: {members: [unpaid, d], state_code: AL}
+  output:
+    # The spouse's $535 stays below $497 + $60. Free shelter adds
+    # $994 / 3 + $20, less the $20 exclusion, so $331.33.
+    # ($1,500 - $65) / 2 + $331.33 = $1,048.83. $60 less round($54.83) is $5.
+    # $1,509 a month gives $59.33 of excess, so $1. $1,510 gives $59.83, so $0.
+    al_ssp_countable_income: [1048.83, 1048.83, 1053.33, 1053.83, 0, 0, 0, 0]
+    al_ssp: [5, 5, 1, 0, 0, 0, 0, 0]
+
+- name: Two three-month stays beside a neighbor whose stay starts in May
+  period: 2026
+  input: &stays
+    people:
+      resident: &two_stays
+        age: 80
+        al_ssp_care_setting:
+          2026-01: NURSING_FACILITY
+          2026-02: NURSING_FACILITY
+          2026-03: NURSING_FACILITY
+          2026-04: NURSING_FACILITY
+          2026-05: NURSING_FACILITY
+          2026-06: NURSING_FACILITY
+          2026-07: NONE
+          2026-08: NONE
+        al_ssp_temporary_nursing_stay_amount:
+          2025-12: 0
+          2026-01: 60
+          2026-02: 60
+          2026-03: 60
+          2026-04: 60
+          2026-05: 60
+          2026-06: 60
+          2026-07: 0
+          2026-08: 0
+        al_ssp_temporary_nursing_stay_start: {2026-01: 202601, 2026-04: 202604}
+      neighbor: &one_stay
+        age: 80
+        al_ssp_care_setting:
+          2026-01: NONE
+          2026-02: NONE
+          2026-03: NONE
+          2026-04: NONE
+          2026-05: NURSING_FACILITY
+          2026-06: NURSING_FACILITY
+          2026-07: NURSING_FACILITY
+          2026-08: NONE
+        al_ssp_temporary_nursing_stay_amount:
+          2025-12: 0
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 60
+          2026-06: 60
+          2026-07: 60
+          2026-08: 0
+        al_ssp_temporary_nursing_stay_start: {2026-05: 202605}
+    marital_units: &stay_units
+      a: &resident_unit {members: [resident]}
+      b: &neighbor_unit {members: [neighbor]}
+    tax_units: *stay_units
+    households:
+      a: &resident_home {members: [resident], state_code: AL}
+      b: &neighbor_home {members: [neighbor], state_code: AL}
+  output:
+    # Three months for each stay: 6 x $60 and 3 x $60, as alone.
+    al_ssp:
+      2026-04: [60, 0]
+      2026-05: [60, 60]
+      2026-06: [60, 60]
+      2026-07: [0, 60]
+      "2026": [360, 180]
+
+- name: The neighbor whose stay starts in May comes first
+  period: 2026
+  input:
+    people:
+      neighbor: *one_stay
+      resident: *two_stays
+    marital_units: &swapped_units
+      b: *neighbor_unit
+      a: *resident_unit
+    tax_units: *swapped_units
+    households:
+      b: *neighbor_home
+      a: *resident_home
+  output:
+    al_ssp:
+      "2026": [180, 360]  # 3 x $60 and 6 x $60.
+
+- name: A fourth month without a new start is not paid beside a neighbor's entry
+  period: 2026
+  input:
+    <<: *stays
+    people:
+      resident: {<<: *two_stays, al_ssp_temporary_nursing_stay_start: {2026-01: 202601}}
+      neighbor: *one_stay
+  output:
+    al_ssp:
+      2026-03: [60, 0]
+      2026-04: [0, 0]
+      "2026": [180, 180]  # 3 x $60 each.
+
+- name: March member whose spouse alone receives shelter
+  period: 2026
+  keywords: [al_ssp_dated]
+  input: &spouse_shelter
+    people:
+      member: &march_member
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 8400
+      spouse: &helped_spouse
+        age: 80
+        social_security_retirement: 6684
+        ssi_receives_outside_shelter_support: true
+    marital_units: &march_unit
+      a: &march_pair {members: [member, spouse]}
+    tax_units: *march_unit
+    households:
+      a: &march_home {members: [member, spouse], state_code: AL}
+  output:
+    # DHR 12125(A)(2)(f) excludes the spouse's shelter. $557 = $497 + $60,
+    # so nothing is deemed. $700 - $20 < $994, leaving 12 x $60.
+    al_ssp: [720.0000, 0.0000]
+
+- name: March member with spouse-only shelter beside a member receiving shelter
+  period: 2026
+  keywords: [al_ssp_dated]
+  input:
+    people:
+      member: *march_member
+      spouse: *helped_spouse
+      helped: &helped_member
+        <<: *march_member
+        ssi_receives_outside_shelter_support: true
+      partner: *helped_spouse
+    marital_units: &march_units
+      a: *march_pair
+      b: &helped_pair {members: [helped, partner]}
+    tax_units: *march_units
+    households:
+      a: *march_home
+      b: &helped_home {members: [helped, partner], state_code: AL}
+  output:
+    # The second member has $700 + $994/3 + $20 - $20 - $994 = $37.33
+    # excess, leaving 12 x ($60 - $37). The first keeps 12 x $60.
+    al_ssp: [720.0000, 0.0000, 276.0000, 0.0000]
+
+- name: March member receiving shelter first and spouse-only shelter second
+  period: 2026
+  keywords: [al_ssp_dated]
+  input:
+    people:
+      helped: *helped_member
+      partner: *helped_spouse
+      member: *march_member
+      spouse: *helped_spouse
+    marital_units: &reversed_march_units
+      b: *helped_pair
+      a: *march_pair
+    tax_units: *reversed_march_units
+    households:
+      b: *helped_home
+      a: *march_home
+  output:
+    # Same budgets in reverse order, 12 x $23 and 12 x $60.
+    al_ssp: [276.0000, 0.0000, 720.0000, 0.0000]
+
+- name: March member with shelter and eight dollars of monthly bank interest
+  period: 2026
+  keywords: [al_ssp_dated]
+  input:
+    <<: *spouse_shelter
+    people:
+      member: &saver
+        <<: *helped_member
+        social_security_retirement: 8568
+        interest_income: 96
+      spouse: *helped_spouse
+  output:
+    # $714 + $96/12 + $994/3 + $20 - $20 - $994 = $59.33 excess.
+    # One general exclusion for the budget leaves 12 x ($60 - $59).
+    al_ssp: [12.0000, 0.0000]
+
+- name: March member with interest beside a member without investment income
+  period: 2026
+  keywords: [al_ssp_dated]
+  input:
+    people:
+      member: *saver
+      spouse: *helped_spouse
+      helped: &no_interest
+        <<: *helped_member
+        social_security_retirement: 8568
+      partner: *helped_spouse
+    marital_units: *march_units
+    tax_units: *march_units
+    households:
+      a: *march_home
+      b: *helped_home
+  output:
+    # Without interest the excess falls from $59.33 to $51.33.
+    # Annual payments are 12 x $1 and 12 x ($60 - $51).
+    al_ssp: [12.0000, 0.0000, 108.0000, 0.0000]
+
+- name: March member without investment income first and bank interest second
+  period: 2026
+  keywords: [al_ssp_dated]
+  input:
+    people:
+      helped: *no_interest
+      partner: *helped_spouse
+      member: *saver
+      spouse: *helped_spouse
+    marital_units: *reversed_march_units
+    tax_units: *reversed_march_units
+    households:
+      b: *helped_home
+      a: *march_home
+  output:
+    # Same budgets in reverse order, 12 x $9 and 12 x $1.
+    al_ssp: [108.0000, 0.0000, 12.0000, 0.0000]
+
+- name: March member with shelter and eight dollars of monthly dividends
+  period: 2026
+  keywords: [al_ssp_dated]
+  input:
+    <<: *spouse_shelter
+    people:
+      member:
+        <<: *no_interest
+        dividend_income: 96
+      spouse: *helped_spouse
+  output:
+    # Dividends also add $96/12 to $51.33 excess, leaving 12 x $1.
+    al_ssp: [12.0000, 0.0000]
+
+- name: Alabama SSP excludes small interest and quarterly dividends through $80
+  period: 2026
+  keywords: [al_ssp_infrequent]
+  input:
+    people:
+      a: &alone
+        <<: *march_member
+        social_security_retirement: 12408
+      b: &small_interest
+        <<: *alone
+        interest_income: 6
+      c: &small_dividend
+        <<: *alone
+        dividend_income: 60
+      d: &at_limit
+        <<: *alone
+        dividend_income: 80
+      e: &over_limit
+        <<: *alone
+        dividend_income: 80.04
+    marital_units: &single_units
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+    tax_units: *single_units
+    households: &single_homes
+      a: {members: [a], state_code: AL}
+      b: {members: [b], state_code: AL}
+      c: {members: [c], state_code: AL}
+      d: {members: [d], state_code: AL}
+      e: {members: [e], state_code: AL}
+  output:
+    # $1,034 - $20 - $994 = $20 excess, 12 x $40 = $480.
+    # For e, $20 + $80.04 / 12 = $26.67, rounded to $27, 12 x $33 = $396.
+    al_ssp: [480.0000, 480.0000, 480.0000, 480.0000, 396.0000]
+
+- name: Alabama SSP quarterly dividends and small interest in reverse order
+  period: 2026
+  keywords: [al_ssp_infrequent]
+  input:
+    people:
+      a: *over_limit
+      b: *at_limit
+      c: *small_dividend
+      d: *small_interest
+      e: *alone
+    marital_units: *single_units
+    tax_units: *single_units
+    households: *single_homes
+  output:
+    # The first member gets 12 x $33 and the others get 12 x $40.
+    al_ssp: [396.0000, 480.0000, 480.0000, 480.0000, 480.0000]
+
+- name: Alabama SSP excludes an ineligible spouse's infrequent dividends
+  period: 2026
+  keywords: [al_ssp_infrequent]
+  input:
+    <<: *spouse_shelter
+    people:
+      member: *helped_member
+      spouse:
+        <<: *helped_spouse
+        dividend_income: 60
+  output:
+    # 12125(A)(2)(g) does not deem the spouse's infrequent income, so
+    # $557 = $497 + $60 leaves nothing to deem. 12 x ($60 - $37) = $276.
+    al_ssp: [276.0000, 0.0000]

@@ -1,0 +1,288 @@
+# N.J.A.C. 10:90-2.7(a)1ii and v, 2.8(a), 2.10(b) and 3.3(b).
+- name: Undocumented mother with her sister
+  period: 2026
+  input: &family
+    people:
+      mother: &mother {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, immigration_status: UNDOCUMENTED}
+      sister: &sister {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child: &child {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households: &home
+      home: {members: [mother, sister, child], state_code: NJ}
+  # Only the child counts. 12 x 214.
+  output: {nj_wfnj: 2568.0000}
+
+- name: Mother with DACA and her sister
+  period: 2026
+  input:
+    people:
+      mother: {<<: *mother, immigration_status: DACA}
+      sister: *sister
+      child: *child
+    households: *home
+  # Only the child counts. 12 x 214.
+  output: {nj_wfnj: 2568.0000}
+
+- name: Refugee mother with her sister
+  period: 2026
+  input:
+    people:
+      mother: &refugee {<<: *mother, immigration_status: REFUGEE}
+      sister: *sister
+      child: *child
+    households: *home
+  # Mother and child qualify immediately. 12 x 425.
+  output: {nj_wfnj: 5100.0000}
+
+- name: Mother, sister and child are all refugees
+  period: 2026
+  input:
+    people:
+      mother: *refugee
+      sister: {<<: *sister, immigration_status: REFUGEE}
+      child: {<<: *child, immigration_status: REFUGEE}
+    households: *home
+  # No wait for the child either. Mother and child get 12 x 425.
+  output: {nj_wfnj: 5100.0000}
+
+- name: Resident child has completed five years and mother has completed four
+  period: 2026
+  input:
+    people:
+      mother: &resident {<<: *mother, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 4}
+      sister: *sister
+      child: &resident_child {<<: *child, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 5}
+    households: *home
+  # The child alone has completed the wait. 12 x 214.
+  output: {nj_wfnj: 2568.0000}
+
+- name: Resident mother and child have both completed four years
+  period: 2026
+  input:
+    people:
+      mother: *resident
+      sister: *sister
+      child: {<<: *resident_child, years_since_us_entry: 4}
+    households: *home
+  # Nobody here is eligible, and the sister is outside the unit.
+  output: {nj_wfnj: 0.0000}
+
+- name: Grandmother with Social Security and calculated SSI
+  period: 2026
+  input:
+    people:
+      mother: *mother
+      grandmother: &grandmother {age: 68, person_id: 11, social_security: 12_000}
+      child: *child
+    households: &grand_home
+      home: {members: [mother, grandmother, child], state_code: NJ}
+  # SSI already excludes the grandmother. Child alone gets 12 x 214.
+  output: {nj_wfnj: 2568.0000}
+
+- name: Grandmother with Social Security and no SSI
+  period: 2026
+  input:
+    people:
+      mother: *mother
+      grandmother: {<<: *grandmother, ssi: 0}
+      child: *child
+    households: *grand_home
+  # Her 12,000 / 12 exceeds the two-person limit of 638 but is outside
+  # the child's unit. The child gets 12 x 214.
+  output: {nj_wfnj: 2568.0000}
+
+- name: Only the mother's pension counts for the child
+  period: 2026
+  input:
+    people:
+      mother: {<<: *mother, pension_income: 1_200}
+      sister: {<<: *sister, pension_income: 3_600}
+      child: *child
+    households: *home
+  # 12 x (214 - 1,200 / 12).
+  output: {nj_wfnj: 1368.0000}
+
+- name: Undocumented mother works forty hours a week
+  period: 2026
+  input:
+    people:
+      mother: {<<: *mother, employment_income_before_lsr: 3_000, weekly_hours_worked_before_lsr: 40}
+      sister: *sister
+      child: *child
+    households: *home
+  # 3,000 / 12 = 250 < 321. 214 + 6 x (214 - 62.50) + 5 x (214 - 125).
+  output: {nj_wfnj: 1568.0000}
+
+- name: Citizen child with an undocumented sibling
+  period: 2026
+  input:
+    people:
+      mother: *mother
+      sister: *sister
+      child: *child
+      sibling: {<<: *child, age: 14, person_id: 4, immigration_status: UNDOCUMENTED}
+    households: &two_children
+      home: {members: [mother, sister, child, sibling], state_code: NJ}
+  # One eligible child is enough to exclude the aunt. 12 x 214.
+  output: {nj_wfnj: 2568.0000}
+
+- name: Two citizen children with an undocumented mother
+  period: 2026
+  input:
+    people:
+      mother: *mother
+      sister: *sister
+      child: *child
+      sibling: {<<: *child, age: 9, person_id: 4}
+    households: *two_children
+  # Both children count. 12 x 425.
+  output: {nj_wfnj: 5100.0000}
+
+- name: Undocumented mother with citizen father and his sister
+  period: 2026
+  input:
+    people:
+      mother: *mother
+      father: {age: 35, person_id: 20, parent_1_id: 21, parent_2_id: 22}
+      sister: {age: 30, person_id: 2, parent_1_id: 21, parent_2_id: 22}
+      child: *child
+    households:
+      home: {members: [mother, father, sister, child], state_code: NJ}
+  # Father and child get 12 x 425.
+  output: {nj_wfnj: 5100.0000}
+
+- name: Mother's unmarried partner is not a parent
+  period: 2026
+  input:
+    people:
+      mother: *mother
+      partner: {age: 35, person_id: 2, is_unmarried_partner_of_household_head: true}
+      child: *child
+    households:
+      home: {members: [mother, partner, child], state_code: NJ}
+  # The child alone gets 12 x 214.
+  output: {nj_wfnj: 2568.0000}
+
+- name: Sister without parent IDs
+  period: 2026
+  input:
+    people: {mother: *mother, sister: {age: 31, person_id: 2}, child: *child}
+    households: *home
+  # Unidentified adult stays with the child. 12 x 425.
+  output: {nj_wfnj: 5100.0000}
+
+- name: Grandmother marked as raising the child
+  period: 2026
+  input:
+    people:
+      mother: *mother
+      grandmother: {age: 58, person_id: 11, is_grandparent_raising_grandchild: true}
+      child: *child
+    households: *grand_home
+  # Caregiver and child stay together. 12 x 425.
+  output: {nj_wfnj: 5100.0000}
+
+- name: Undocumented mother and child alone
+  period: 2026
+  input:
+    people: {mother: *mother, child: *child}
+    households:
+      home: {members: [mother, child], state_code: NJ}
+  # Child alone gets 12 x 214.
+  output: {nj_wfnj: 2568.0000}
+
+- name: Citizen mother with her sister and citizen child
+  period: 2026
+  input:
+    people:
+      mother: &citizen {<<: *mother, immigration_status: CITIZEN}
+      sister: *sister
+      child: *child
+    households: *home
+  # Mother and child get 12 x 425.
+  output: {nj_wfnj: 5100.0000}
+
+- name: Citizen mother with her sister and undocumented child
+  period: 2026
+  input:
+    people:
+      mother: *citizen
+      sister: *sister
+      child: {<<: *child, immigration_status: UNDOCUMENTED}
+    households: *home
+  # The mother alone counts. 12 x 214.
+  output: {nj_wfnj: 2568.0000}
+
+- name: Citizen child receives SSI
+  period: 2026
+  input:
+    people: {mother: *mother, sister: *sister, child: {<<: *child, receives_ssi: true}}
+    households: *home
+  # SSI excludes the child and neither adult counts. 12 x 0.
+  output: {nj_wfnj: 0.0000}
+
+- name: Undocumented mother with her sister in January 2015
+  period: 2015-01
+  input: *family
+  # One month at the one-person rate. 1 x 162.
+  output: {nj_wfnj: 162.0000}
+
+- name: Undocumented mother with her sister in June 2019
+  period: 2019-06
+  input:
+    people:
+      mother: {age: {2019: 33}, person_id: {2019: 1}, parent_1_id: {2019: 11}, parent_2_id: {2019: 12}, immigration_status: {2019: UNDOCUMENTED}}
+      sister: {age: {2019: 31}, person_id: {2019: 2}, parent_1_id: {2019: 11}, parent_2_id: {2019: 12}}
+      child: {age: {2019: 6}, person_id: {2019: 3}, parent_1_id: {2019: 1}, parent_2_id: {2019: 20}}
+    households:
+      home: {members: [mother, sister, child], state_code: {2019: NJ}}
+  # One month at the one-person rate before July. 1 x 178.
+  output: {nj_wfnj: 178.0000}
+
+- name: Four households keep their separate grants
+  period: 2026
+  input:
+    people:
+      mother: *mother
+      sister: *sister
+      child: *child
+      refugee: &r {<<: *refugee, person_id: 101, parent_1_id: 111, parent_2_id: 112}
+      r_sister: &rs {<<: *sister, person_id: 102, parent_1_id: 111, parent_2_id: 112}
+      r_child: &rc {<<: *child, person_id: 103, parent_1_id: 101, parent_2_id: 120}
+      citizen: &c {<<: *citizen, person_id: 201, parent_1_id: 211, parent_2_id: 212}
+      c_sister: &cs {<<: *sister, person_id: 202, parent_1_id: 211, parent_2_id: 212}
+      c_child: &cc {<<: *child, person_id: 203, parent_1_id: 201, parent_2_id: 220}
+      alone: &a {<<: *mother, person_id: 301, parent_1_id: 311, parent_2_id: 312}
+      a_child: &ac {<<: *child, person_id: 303, parent_1_id: 301, parent_2_id: 320}
+    households:
+      first: &h1 {members: [mother, sister, child], state_code: NJ}
+      second: &h2 {members: [refugee, r_sister, r_child], state_code: NJ}
+      third: &h3 {members: [citizen, c_sister, c_child], state_code: NJ}
+      last: &h4 {members: [alone, a_child], state_code: NJ}
+    # Without separate SPM units the runner calculates one combined grant.
+    spm_units:
+      first: &u1 {members: [mother, sister, child]}
+      second: &u2 {members: [refugee, r_sister, r_child]}
+      third: &u3 {members: [citizen, c_sister, c_child]}
+      last: &u4 {members: [alone, a_child]}
+  # 12 x [214, 425, 425, 214].
+  output: {nj_wfnj: [2568.0000, 5100.0000, 5100.0000, 2568.0000]}
+
+- name: Four households keep their grants in reverse order
+  period: 2026
+  input:
+    people:
+      alone: *a
+      a_child: *ac
+      citizen: *c
+      c_sister: *cs
+      c_child: *cc
+      refugee: *r
+      r_sister: *rs
+      r_child: *rc
+      mother: *mother
+      sister: *sister
+      child: *child
+    households: {last: *h4, third: *h3, second: *h2, first: *h1}
+    spm_units: {last: *u4, third: *u3, second: *u2, first: *u1}
+  # 12 x [214, 425, 425, 214] in reverse.
+  output: {nj_wfnj: [2568.0000, 5100.0000, 5100.0000, 2568.0000]}

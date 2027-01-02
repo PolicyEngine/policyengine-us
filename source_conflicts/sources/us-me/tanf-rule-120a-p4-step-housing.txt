@@ -1,0 +1,7 @@
+Source: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-10/TANF%20120A%20Rule%20Pages%20%28TC%29.pdf#page=4
+PDF page 4, Chapter IV B(3)(f), excerpt extracted with pdftotext.
+Retrieved: 2026-12-01
+Source SHA-256: 62df4f679376819deb6c370442968de03c25c50e2310cea5c8a0d37975871779
+
+The Step disregard is not used to determine TANF countable income for the purpose of
+determining eligibility for a Special Need Housing Allowance

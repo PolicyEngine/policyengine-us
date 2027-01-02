@@ -222,3 +222,124 @@
   output:
     ne_adc_unit_size: [2, 3]
     ne_adc: [0, 492]
+
+# $727 x 55% = $399.85. The SSI parent's $3,600 / 12 is excluded.
+# Keeping the $300 would leave $99.85, or $99 instead of $399.
+- name: An applicant on SSI keeps their Social Security outside the child's grant.
+  period: 2026-01
+  input: &ssi_applicant
+    people:
+      parent: {age: 35, ssi: 100, social_security: 3600}
+      child: {age: 5, immigration_status: CITIZEN}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output: &ssi_grant
+    ne_adc_unit_size: 1
+    ne_adc_countable_income: 0
+    ne_adc: 399
+
+- name: The same exclusion applies to an enrolled family.
+  period: 2026-01
+  input: &ssi_enrolled
+    <<: *ssi_applicant
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: true}
+  output: *ssi_grant
+
+- name: The SSI parent's $800 a month does not fail the ongoing $727 test.
+  period: 2026-01
+  input:
+    <<: *ssi_enrolled
+    people:
+      parent: {age: 35, ssi: 100, social_security: 9600}
+      child: {age: 5}
+  output:
+    <<: *ssi_grant
+    ne_adc_income_eligible: true
+
+- name: Social Security paid to the child still reduces the grant.
+  period: 2026-01
+  input:
+    <<: *ssi_applicant
+    people:
+      parent: {age: 35, ssi: 100}
+      child: {age: 5, social_security: 3600}
+  output:
+    ne_adc_countable_income: 300
+    ne_adc: 99
+
+- name: Without SSI both people count all year.
+  period: 2026
+  input:
+    <<: *ssi_applicant
+    people:
+      parent: {age: 35, ssi: 0, social_security: 3600}
+      child: {age: 5}
+  output:
+    # $897 x 55% - $300 = $193.35, paying $193 x 12.
+    ne_adc_unit_size: {2026-01: 2}
+    ne_adc: {2026-01: 193, 2026: 2316}
+
+- name: Only January excludes the parent and their income.
+  period: 2026
+  input:
+    <<: *ssi_applicant
+    people:
+      parent: {age: 35, ssi: {2026-01: 100}, social_security: 3600}
+      child: {age: 5}
+  output:
+    # $399 + 11 x $193 = $2,522.
+    ne_adc: {2026-01: 399, 2026-02: 193, 2026: 2522}
+
+- name: A parent link overrides grandparent care only in that household.
+  period: 2026
+  input:
+    people:
+      grandparent: &grandparent
+        age: 55
+        immigration_status: UNDOCUMENTED
+        employment_income_before_lsr: 12000
+        is_grandparent_raising_grandchild: true
+      grandchild: {age: 5, immigration_status: CITIZEN}
+      parent: {<<: *grandparent, person_id: 1}
+      child: {age: 5, immigration_status: CITIZEN, person_id: 2, parent_1_id: 1}
+    tax_units:
+      first: {members: [grandparent, grandchild]}
+      second: {members: [parent, child]}
+    spm_units:
+      first: {members: [grandparent, grandchild], is_tanf_enrolled: false}
+      second: {members: [parent, child], is_tanf_enrolled: false}
+    households:
+      first: {members: [grandparent, grandchild], state_code: NE}
+      second: {members: [parent, child], state_code: NE}
+  output:
+    # $399 x 12 for the grandchild. $1,000 x 80% = $800 > $727 for the parent.
+    ne_adc_unit_size: {2026-01: [1, 1]}
+    ne_adc_gross_earned_income: {2026-01: [0, 1000]}
+    ne_adc: [4788, 0]
+
+- name: Without a grandparent entry the presumed parent's $800 fails entry.
+  period: 2026-01
+  input:
+    <<: *ssi_applicant
+    people:
+      adult: &unmarked {age: 55, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 12000}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [adult, child]}
+    households:
+      home: {members: [adult, child], state_code: NE}
+  output: &presumed_parent
+    ne_adc_gross_earned_income: 1000
+    ne_adc: 0
+
+- name: Explicitly false grandparent care also retains the parent presumption.
+  period: 2026-01
+  input:
+    <<: *ssi_applicant
+    people:
+      parent: {<<: *unmarked, is_grandparent_raising_grandchild: false}
+      child: {age: 5}
+  output: *presumed_parent

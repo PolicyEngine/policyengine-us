@@ -1251,6 +1251,7 @@
         age: 68
         immigration_status: "CITIZEN"
         pension_income: 18_360
+        takes_up_medicaid_if_eligible: false  # Not enrolled in Medicaid, so no state buy-in.
         ssi: 0
         medicare_enrolled: true
         health_insurance_premiums: 2_400

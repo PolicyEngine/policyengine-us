@@ -6,6 +6,12 @@ brackets:
       2021-01-01: 0.0535
   - threshold:
       values:
+        2015-01-01: 25_070
+        2016-01-01: 25_180
+        2017-01-01: 25_390
+        2018-01-01: 25_890
+        2019-01-01: 26_520
+        2020-01-01: 26_960
         2021-01-01: 27_230
         2022-01-01: 28_080
         2023-01-01: 30_070
@@ -20,9 +26,16 @@ brackets:
             type: nearest
             interval: 10
     rate:
-      2021-01-01: 0.068
+      2015-01-01: 0.0705
+      2019-01-01: 0.068
   - threshold:
       values:
+        2015-01-01: 82_360
+        2016-01-01: 82_740
+        2017-01-01: 83_400
+        2018-01-01: 85_060
+        2019-01-01: 87_110
+        2020-01-01: 88_550
         2021-01-01: 89_440
         2022-01-01: 92_230
         2023-01-01: 98_760
@@ -40,6 +53,12 @@ brackets:
       2021-01-01: 0.0785
   - threshold:
       values:
+        2015-01-01: 154_950
+        2016-01-01: 155_650
+        2017-01-01: 156_900
+        2018-01-01: 160_020
+        2019-01-01: 161_720
+        2020-01-01: 164_400
         2021-01-01: 166_040
         2022-01-01: 171_220
         2023-01-01: 183_340
@@ -63,6 +82,18 @@ metadata:
   threshold_period: year
   label: Minnesota single income tax rates
   reference:
+  - title: 2015 Minnesota M1 form instructions, Tax Rate Schedules
+    href: https://web.archive.org/web/20161223003246/http://www.revenue.state.mn.us/Forms_and_Instructions/m1_inst_15.pdf#page=29
+  - title: 2016 Minnesota M1 form instructions, Tax Rate Schedules
+    href: https://web.archive.org/web/20171013190709/http://www.revenue.state.mn.us/Forms_and_Instructions/m1_inst_16.pdf#page=29
+  - title: 2017 Minnesota M1 form instructions, Tax Rate Schedules
+    href: https://web.archive.org/web/20181123191115/http://www.revenue.state.mn.us/Forms_and_Instructions/m1_inst_17.pdf#page=32
+  - title: 2018 Minnesota M1 form instructions, Tax Rate Schedules
+    href: https://www.revenue.state.mn.us/sites/default/files/2023-12/m1_inst_18.pdf#page=31
+  - title: 2019 Minnesota M1 form instructions, Tax Rate Schedules
+    href: https://www.revenue.state.mn.us/sites/default/files/2024-01/m1_inst_19.pdf#page=35
+  - title: 2020 Minnesota M1 form instructions, Tax Rate Schedules
+    href: https://www.revenue.state.mn.us/sites/default/files/2023-12/m1_inst_20.pdf#page=35
   - title: Minnesota Statutes 290.06, Subds. 2c and 2d, Individual Income Tax Rates and Inflation Adjustment
     href: https://www.revisor.mn.gov/statutes/cite/290.06#stat.290.06.2c
   - title: 2021 Minnesota M1 form instructions, Tax Rate Schedules

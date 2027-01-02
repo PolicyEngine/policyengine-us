@@ -88,6 +88,8 @@ values:
     - wy_ssp
     # Massachusetts benefits
     - ma_eaedc
+    # New York benefits
+    - ny_safety_net_assistance_for_benefits
     # DC benefits
     - dc_ossp
     - dc_gac
@@ -200,6 +202,8 @@ values:
     - nc_sa
     # Massachusetts benefits
     - ma_eaedc
+    # New York benefits
+    - ny_safety_net_assistance_for_benefits
     # DC benefits
     - dc_ossp
     - dc_gac
@@ -312,6 +316,8 @@ values:
     - nc_sa
     # Massachusetts benefits
     - ma_eaedc
+    # New York benefits
+    - ny_safety_net_assistance_for_benefits
     # DC benefits
     - dc_ossp
     - dc_gac
@@ -424,6 +430,8 @@ values:
     - nc_sa
     # Massachusetts benefits
     - ma_eaedc
+    # New York benefits
+    - ny_safety_net_assistance_for_benefits
     # DC benefits
     - dc_ossp
     - dc_gac
@@ -453,6 +461,8 @@ metadata:
   period: year
   label: Household state benefits
   reference:
+    - title: New York Social Services Law § 159(1)(a)
+      href: https://www.nysenate.gov/legislation/laws/SOS/159
     - title: Code of the District of Columbia § 4-205.52(a)
       href: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.52#(a)
     - title: TANF, POWER, or GAC

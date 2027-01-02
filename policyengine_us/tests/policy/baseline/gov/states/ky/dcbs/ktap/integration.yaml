@@ -302,13 +302,16 @@
   output:
     # Reported SSI receipt excludes all $3,600 / 12 = $300 in adult care.
     ky_ktap_incapacitated_adult_care_disregard: 0
-    # Without child care, (400 - 175) x 0.5 + 518.50 = 631.
-    # Under 921 KAR 2:016 Section 9(5), the resulting $0 payment makes the
+    # 921 KAR 2:016 Section 10(2)(b) rounds $518.50 to $519.
+    # Without child care, (400 - 175) x 0.5 + 519 = 631.50 > 631.
+    # Under Section 9(5), the resulting $0 payment makes the
     # case ineligible, so min(1,200 / 12, 175) = 100 in child care applies.
     ky_ktap_ineligible_without_child_care_disregard: true
     ky_ktap_dependent_care_disregard: 100
-    # With child care, (400 - 175 - 100) x 0.5 + 518.50 = 581.
-    ky_ktap_countable_income: 581
+    # With child care, (400 - 175 - 100) x 0.5 + 519 = 581.50.
+    ky_ktap_countable_income: 581.50
+    # The grant is (631 - 581.50) x 0.55 = 27.225.
+    ky_ktap: 27.225
     people:
       # The only earner gets the full $100.
       parent:

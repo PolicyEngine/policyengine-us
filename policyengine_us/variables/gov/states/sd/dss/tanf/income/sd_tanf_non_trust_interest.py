@@ -8,8 +8,9 @@ class sd_tanf_non_trust_interest(Variable):
     definition_period = MONTH
     label = "South Dakota TANF interest from sources other than a trust"
     documentation = (
-        "The portion of reported interest income attributable to non-trust "
-        "sources for the month."
+        "Enter non-trust interest in the month received. Any amount above "
+        "one twelfth of annual interest also exempts interest in other months "
+        "of the same year, up to their remaining monthly limits."
     )
     defined_for = StateCode.SD
     reference = "https://sdlegislature.gov/api/Rules/67%3A10%3A03%3A03.html"

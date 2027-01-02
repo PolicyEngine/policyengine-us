@@ -1,0 +1,11 @@
+description: Los Angeles County lists this last whole dollar of monthly net income for two General Relief recipients with earnings.
+metadata:
+  label: Los Angeles County general relief two-person last eligible whole dollar
+  period: month
+  unit: currency-USD
+  reference:
+    - title: ABP 392 General Relief Information Sheet (Rev. 05/2026)
+      href: https://file.lacounty.gov/SDSInter/dpss/1147880_intake-packet-gr-english.pdf#page=7
+values:
+  # ABP 392 lists $202-$774 for two. The grant uses each earner’s exemption.
+  2021-07-01: 774

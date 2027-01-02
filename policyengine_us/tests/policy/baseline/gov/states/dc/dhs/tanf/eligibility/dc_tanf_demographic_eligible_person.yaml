@@ -60,7 +60,6 @@
         is_tax_unit_dependent: {2026: true}
       # Too old for General Assistance for Children. That doesn't put her in this
       # caretaker's unit: D.C. Code 4-205.15 includes only the child's relatives.
-      # The model still counts her.
       unrelated_18:
         age: {2026: 18}
         is_pregnant: {2026: true}
@@ -76,7 +75,7 @@
         state_code: {2026: DC}
   output:
     dc_gac_eligible_child: [false, true, false, false]
-    dc_tanf_demographic_eligible_person: [false, false, true, true]
+    dc_tanf_demographic_eligible_person: [false, false, true, false]
 
 - name: Is ineligible for TANF due to not related to head or spouse.
   period: 2022-01

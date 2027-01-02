@@ -15,6 +15,6 @@ class in_tanf_payment_standard(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states["in"].fssa.tanf.standard_of_need
-        size = spm_unit("spm_unit_size", period.this_year)
-        capped_size = min_(size, p.max_unit_size)
-        return p.amount[capped_size]
+        size = spm_unit("in_tanf_participating_size", period)
+        capped_size = min_(max_(size, 1), p.max_unit_size)
+        return where(size > 0, p.amount[capped_size], 0)

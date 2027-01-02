@@ -1,8 +1,11 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.tn.dhs.ff._assistance_unit import (
+    adult_parent,
     assistance_unit_size,
+    is_dependent_child,
     is_caretaker,
     receives_ssi,
+    unnamed_parent,
 )
 
 
@@ -25,7 +28,7 @@ class tn_ff_payment_standard(Variable):
         capped_size = min_(unit_size, p.max_family_size)
         standard = p.standard_payment_amount[capped_size]
 
-        age = spm_unit.members("age", period.this_year)
+        age = spm_unit.members("age_in_month", period)
         caretaker = spm_unit.members("tn_ff_is_included_caretaker", period)
         meets_age = age >= p.dgpa.age_threshold
         has_caretaker = spm_unit.any(caretaker)
@@ -33,7 +36,20 @@ class tn_ff_payment_standard(Variable):
         ssi_caretaker = is_caretaker(
             spm_unit.members, period, parameters
         ) & receives_ssi(spm_unit.members, period)
-        child_only = ~has_caretaker & spm_unit.any(ssi_caretaker)
+        person = spm_unit.members
+        child = is_dependent_child(person, period, parameters)
+        parent = adult_parent(person, period, child)
+        excluded_relative = (
+            ~child
+            & person("is_citizen_or_legal_immigrant", period.this_year)
+            & ~receives_ssi(person, period)
+            & ~person("tn_ff_is_assistance_unit_member", period)
+        )
+        possible = unnamed_parent(person, period, child, parent)
+        relative_only = ~spm_unit.any(parent | possible) & spm_unit.any(
+            excluded_relative
+        )
+        child_only = ~has_caretaker & (spm_unit.any(ssi_caretaker) | relative_only)
         qualifies = older_caretakers | child_only
         supplement = p.dgpa.amount.calc(unit_size)
         return standard + where(qualifies, supplement, 0)

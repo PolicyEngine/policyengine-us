@@ -1,4 +1,4 @@
-description: Virginia limits initial income for a caretaker without a financially responsible parent in the family to this share of the federal poverty guideline under the Child Care Subsidy Program.
+description: Virginia uses this share of the federal poverty guideline for initial Child Care Subsidy Program income eligibility when the applicant is not financially responsible for the child under Virginia law.
 values:
   2023-01-01: 2.5
 
@@ -8,6 +8,6 @@ metadata:
   label: Virginia CCSP other caretaker income limit as a share of the poverty guideline
   reference:
     - title: Virginia Child Care Program Guidance Manual, family unit and income eligibility
-      href: https://ris.dls.virginia.gov/uploads/22VAC40/dibr/VDOE%20Child%20Care%20Program%20Guidance%20Manual%205.3.2023-20240822104447.pdf#page=56
+      href: https://ris.dls.virginia.gov/uploads/22VAC40/dibr/VDOE%20Child%20Care%20Program%20Guidance%20Manual%205.3.2023-20240822104447.pdf#page=57
     - title: 8VAC20-790-40(F) State median income ceiling
       href: https://law.lis.virginia.gov/admincode/title8/agency20/chapter790/section40/

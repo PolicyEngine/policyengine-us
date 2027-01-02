@@ -1,0 +1,217 @@
+- name: Both spouses paid less than the 2025 cap
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 41, employment_income: 50_000, investment_in_529_plan_indv: 12_000}
+      spouse: {age: 40, employment_income: 50_000, investment_in_529_plan_indv: 12_000}
+    tax_units:
+      joint: {members: [head, spouse], filing_status: JOINT, investment_in_529_plan: 24_000}
+    households:
+      home: {members: [head, spouse], state_code: PA}
+  output:
+    # PA-40 p. 20. 12,000 + 12,000 = 24,000. Tax on 76,000 at 3.07%.
+    pa_tax_deductions: 24_000.0000
+    pa_income_tax_before_forgiveness: 2_333.2000
+
+- name: Both spouses paid more than the 2025 cap
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 41, employment_income: 50_000, investment_in_529_plan_indv: 25_000}
+      spouse: {age: 40, employment_income: 50_000, investment_in_529_plan_indv: 25_000}
+    tax_units:
+      joint: {members: [head, spouse], filing_status: JOINT, investment_in_529_plan: 50_000}
+    households:
+      home: {members: [head, spouse], state_code: PA}
+  output:
+    # Two caps of 19,000 give 38,000. Tax on 62,000 at 3.07%.
+    pa_tax_deductions: 38_000.0000
+    pa_income_tax_before_forgiveness: 1_903.4000
+
+- name: Only the earner can deduct their payment
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 41, employment_income: 68_000, investment_in_529_plan_indv: 850}
+      spouse: {age: 40, employment_income: 0, investment_in_529_plan_indv: 19_000}
+    tax_units:
+      joint: {members: [head, spouse], filing_status: JOINT, investment_in_529_plan: 19_850}
+    households:
+      home: {members: [head, spouse], state_code: PA}
+  output:
+    # 850 + min(19,000, 0) = 850. 67,150 * 0.0307 = 2,061.505.
+    pa_tax_deductions: 850.0000
+    pa_income_tax_before_forgiveness: 2_061.5100
+
+- name: The earner cannot deduct the other spouse's payment
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 41, employment_income: 68_000, investment_in_529_plan_indv: 0}
+      spouse: {age: 40, employment_income: 0, investment_in_529_plan_indv: 19_000}
+    tax_units:
+      joint: {members: [head, spouse], filing_status: JOINT, investment_in_529_plan: 19_000}
+    households:
+      home: {members: [head, spouse], state_code: PA}
+  output:
+    # 0 + min(19,000, 0) = 0. Tax on 68,000 at 3.07%.
+    pa_tax_deductions: 0.0000
+    pa_income_tax_before_forgiveness: 2_087.6000
+
+- name: A dollar more than the spouses paid keeps the joint limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 41, employment_income: 50_000, investment_in_529_plan_indv: 12_000}
+      spouse: {age: 40, employment_income: 50_000, investment_in_529_plan_indv: 12_000}
+    tax_units:
+      joint: {members: [head, spouse], filing_status: JOINT, investment_in_529_plan: 24_001}
+    households:
+      home: {members: [head, spouse], state_code: PA}
+  output:
+    # min(24,001, 19,000) = 19,000. Tax on 81,000 at 3.07%.
+    pa_tax_deductions: 19_000.0000
+    pa_income_tax_before_forgiveness: 2_486.7000
+
+- name: A total alone keeps the joint limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 41, employment_income: 50_000}
+      spouse: {age: 40, employment_income: 50_000}
+    tax_units:
+      joint: {members: [head, spouse], filing_status: JOINT, investment_in_529_plan: 24_000}
+    households:
+      home: {members: [head, spouse], state_code: PA}
+  output:
+    # min(24,000, 19,000) = 19,000. Tax on 81,000 at 3.07%.
+    pa_tax_deductions: 19_000.0000
+    pa_income_tax_before_forgiveness: 2_486.7000
+
+- name: Both spouses contribute without entering a total
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 41, employment_income: 50_000, investment_in_529_plan_indv: 12_000}
+      spouse: {age: 40, employment_income: 50_000, investment_in_529_plan_indv: 12_000}
+    tax_units:
+      joint: {members: [head, spouse], filing_status: JOINT}
+    households:
+      home: {members: [head, spouse], state_code: PA}
+  output:
+    # 12,000 + 12,000 = 24,000. Tax on 76,000 at 3.07%.
+    pa_tax_deductions: 24_000.0000
+    pa_income_tax_before_forgiveness: 2_333.2000
+
+- name: A single filer gets one limit with a matching total
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 41, employment_income: 50_000, investment_in_529_plan_indv: 25_000}
+    tax_units:
+      single: {members: [head], investment_in_529_plan: 25_000}
+    households:
+      home: {members: [head], state_code: PA}
+  output:
+    # min(25,000, 19,000) = 19,000. Tax on 31,000 at 3.07%.
+    pa_tax_deductions: 19_000.0000
+    pa_income_tax_before_forgiveness: 951.7000
+
+- name: The total excludes the dependent's payment
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 41, employment_income: 50_000, investment_in_529_plan_indv: 12_000}
+      spouse: {age: 40, employment_income: 50_000, investment_in_529_plan_indv: 12_000}
+      child: {age: 15, is_tax_unit_dependent: true, investment_in_529_plan_indv: 500}
+    tax_units:
+      joint: {members: [head, spouse, child], filing_status: JOINT, investment_in_529_plan: 24_000}
+    households:
+      home: {members: [head, spouse, child], state_code: PA}
+  output:
+    # The filers paid 12,000 + 12,000 = 24,000. Tax on 76,000 at 3.07%.
+    pa_tax_deductions: 24_000.0000
+    pa_income_tax_before_forgiveness: 2_333.2000
+
+- name: The total includes the dependent's payment
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 41, employment_income: 50_000, investment_in_529_plan_indv: 12_000}
+      spouse: {age: 40, employment_income: 50_000, investment_in_529_plan_indv: 12_000}
+      child: {age: 15, is_tax_unit_dependent: true, investment_in_529_plan_indv: 500}
+    tax_units:
+      joint: {members: [head, spouse, child], filing_status: JOINT, investment_in_529_plan: 24_500}
+    households:
+      home: {members: [head, spouse, child], state_code: PA}
+  output:
+    # 24,500 - 500 = 24,000 from the filers. Tax on 76,000 at 3.07%.
+    pa_tax_deductions: 24_000.0000
+    pa_income_tax_before_forgiveness: 2_333.2000
+
+- name: A later return's total leaves both spouses' payments intact
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 41, employment_income: 50_000, investment_in_529_plan_indv: 12_000}
+      spouse: {age: 40, employment_income: 50_000, investment_in_529_plan_indv: 12_000}
+      other: {age: 41, employment_income: 50_000}
+    tax_units:
+      joint: {members: [head, spouse], filing_status: JOINT}
+      single: {members: [other], investment_in_529_plan: 4_000}
+    households:
+      home: {members: [head, spouse], state_code: PA}
+      second: {members: [other], state_code: PA}
+  output:
+    # Deduct 2 * 12,000 and 4,000. Tax 76,000 and 46,000 at 3.07%.
+    pa_tax_deductions: [24_000.0000, 4_000.0000]
+    pa_income_tax_before_forgiveness: [2_333.2000, 1_412.2000]
+
+- name: An earlier return's total leaves both spouses' payments intact
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      other: {age: 41, employment_income: 50_000}
+      head: {age: 41, employment_income: 50_000, investment_in_529_plan_indv: 12_000}
+      spouse: {age: 40, employment_income: 50_000, investment_in_529_plan_indv: 12_000}
+    tax_units:
+      single: {members: [other], investment_in_529_plan: 4_000}
+      joint: {members: [head, spouse], filing_status: JOINT}
+    households:
+      second: {members: [other], state_code: PA}
+      home: {members: [head, spouse], state_code: PA}
+  output:
+    # Deduct 4,000 and 2 * 12,000. Tax 46,000 and 76,000 at 3.07%.
+    pa_tax_deductions: [4_000.0000, 24_000.0000]
+    pa_income_tax_before_forgiveness: [1_412.2000, 2_333.2000]
+
+- name: Blank counts keep the pre-2021 result for both returns
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 41, employment_income: 50_000, investment_in_529_plan_indv: 12_000}
+      spouse: {age: 40, employment_income: 50_000, investment_in_529_plan_indv: 12_000}
+      other: {age: 41, employment_income: 50_000}
+    tax_units:
+      joint: {members: [head, spouse], filing_status: JOINT}
+      single: {members: [other], investment_in_529_plan: 4_000}
+    households:
+      home: {members: [head, spouse], state_code: PA}
+      second: {members: [other], state_code: PA}
+  output:
+    # Zero beneficiaries give zero limits. Tax 100,000 and 50,000 at 3.07%.
+    pa_tax_deductions: [0.0000, 0.0000]
+    pa_income_tax_before_forgiveness: [3_070.0000, 1_535.0000]

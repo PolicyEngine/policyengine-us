@@ -1,0 +1,368 @@
+# LAC 67:III.1229(A). Retired pay is distinct from additional combat pay.
+- name: Parent's retired pay
+  period: 2026
+  input: &home
+    people: &people
+      parent: &pay {age: 42, military_retirement_pay: 3600}
+      older: &older {age: 12}
+      younger: &younger {age: 9}
+    tax_units: &unit {one: {members: [parent, older, younger]}}
+    spm_units: *unit
+    households: {one: {members: [parent, older, younger], state_code: LA}}
+  output: &partial {la_fitap: 2208} # 12 × (484 - 300)
+
+- name: Same private pension
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 42, pension_income: 3600}}
+  output: *partial # 5808 - 3600
+
+- name: Exactly the minimum
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 42, military_retirement_pay: 5688}}
+  output: {la_fitap: 120} # 12 × (484 - 474)
+
+- name: One dollar below the minimum
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 42, military_retirement_pay: 5700}}
+  output: {la_fitap: 0} # 484 - 475 = 9 < 10
+
+- name: Above the standard
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 42, military_retirement_pay: 9312}}
+  output: {la_fitap: 0} # 776 > 484
+
+- name: Parent's survivor annuity
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 42, military_retirement_pay_survivors: 3600}}
+  output: *partial # 5808 - 3600
+
+- name: Child's survivor annuity
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 42}
+      older: {age: 12, military_retirement_pay_survivors: 3600}
+  output: *partial # 5808 - 3600
+
+- name: Entered military total
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: &total {age: 42, military_retirement_income: 3600}}
+  output: *partial # 5808 - 3600
+
+- name: No pension entered
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 42}}
+  output: &full {la_fitap: 5808} # 12 × 484
+
+- name: Explicit zeros
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 42, military_retirement_pay: 0, military_retirement_pay_survivors: 0, military_retirement_income: 0}
+  output: *full # 5808 - 0
+
+- name: Grandfather files separately
+  period: 2026
+  input: &three
+    people:
+      grandfather: {age: 55, military_retirement_pay: 18000}
+      mother: {age: 25}
+      child: {age: 3}
+    tax_units: {one: {members: [grandfather]}, two: {members: [mother, child]}}
+    spm_units: &three_members {one: {members: [grandfather, mother, child]}}
+    households: {one: {members: [grandfather, mother, child], state_code: LA}}
+  output: *full # 12 × 484 without grandfather's pension
+
+- name: Grandfather claims mother and child
+  period: 2026
+  input:
+    <<: *three
+    people:
+      grandfather: {age: 55, military_retirement_pay: 18000, tax_unit_role_input: HEAD}
+      mother: {age: 25, tax_unit_role_input: DEPENDENT}
+      child: {age: 3, tax_unit_role_input: DEPENDENT}
+    tax_units: *three_members
+  output: *full # Possible parent outside head and spouse, 5808 - 0
+
+- name: Grandmother raising a grandchild
+  period: 2026
+  input: &pair
+    people:
+      adult: {age: 60, military_retirement_pay: 18000, is_grandparent_raising_grandchild: true}
+      child: {age: 8}
+    tax_units: &two {one: {members: [adult, child]}}
+    spm_units: *two
+    households: {one: {members: [adult, child], state_code: LA}}
+  output: {la_fitap: 4512} # 12 × 376 without grandmother's pension
+
+- name: Without a grandparent flag the adult is treated as a parent
+  period: 2026
+  input:
+    <<: *pair
+    people: {adult: {age: 60, military_retirement_pay: 18000}, child: {age: 8}}
+  output: {la_fitap: 0} # 1500 > 376, a known loss for an unidentified caregiver
+
+- name: Parent on SSI
+  period: 2026
+  input:
+    <<: *pair
+    people: {adult: {age: 42, ssi: 6000, military_retirement_pay_survivors: 3600}, child: *younger}
+  output: {la_fitap: 2928} # 12 × 244 for the child alone
+
+- name: Entered total alongside retired pay
+  period: 2026
+  input: &both
+    people: &both_people {a: *total, b: *older, c: *younger, d: *pay, e: *older, f: *younger}
+    tax_units: &units {one: {members: [a, b, c]}, two: {members: [d, e, f]}}
+    spm_units: *units
+    households:
+      one: {members: [a, b, c], state_code: LA}
+      two: {members: [d, e, f], state_code: LA}
+  output: {la_fitap: [2208, 2208]} # Each gets 5808 - 3600
+
+- name: Retired pay alongside entered total
+  period: 2026
+  input:
+    <<: *both
+    people: {<<: *both_people, a: *pay, d: *total}
+  output: {la_fitap: [2208, 2208]} # Each gets 5808 - 3600
+
+- name: Student aged 19 with a survivor annuity
+  period: 2026
+  input: &student_home
+    <<: *home
+    people: &family
+      parent: &head {age: 46}
+      older: &student {age: 19, is_full_time_student: true, military_retirement_pay_survivors: 7800}
+      younger: &child {age: 10}
+    marital_units: {p: {members: [parent]}, o: {members: [older]}, y: {members: [younger]}}
+  output: &pair_grant {la_fitap: 4512} # 12 × 376. C-120-FITAP leaves the adult student and the annuity out.
+
+- name: Student aged 19 with a smaller annuity
+  period: 2026
+  input:
+    <<: *student_home
+    people: {<<: *family, older: {<<: *student, military_retirement_pay_survivors: 4800}}
+  output: *pair_grant # Same exclusion below the grant.
+
+- name: Adult child inferred to be the spouse
+  period: 2026
+  input:
+    <<: *home
+    people: &grown_family
+      parent: {age: 45}
+      older: &grown {age: 23, military_retirement_pay_survivors: 24000}
+      younger: {age: 8}
+  output: *full # The 22-year gap leaves the relationship unclear.
+
+- name: Adult child entered as dependent
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *grown_family, older: {<<: *grown, is_tax_unit_dependent: true}}
+  output: *full # A possible parent outside the couple.
+
+- name: Younger child receives the annuity beside a student
+  period: 2026
+  input:
+    <<: *student_home
+    people: {parent: *head, older: {age: 19, is_full_time_student: true}, younger: {age: 10, military_retirement_pay_survivors: 3600}}
+  output: {la_fitap: 912} # 12 × (376 - 300). A minor's 3600 counts.
+
+- name: Spouse exactly twelve years younger
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, older: &spouse {age: 34, military_retirement_pay: 3600}}
+  output: *full # Could be a grown child.
+
+- name: Spouse eleven and a half years younger
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, older: {<<: *spouse, age: 34.5}}
+  output: *partial # Gap below twelve, deduct 3600.
+
+- name: Spouse eleven years younger
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, older: {<<: *spouse, age: 35}}
+  output: *partial # Deduct spouse's 3600.
+
+- name: Head receives pay with spouse twelve years younger
+  period: 2026
+  input:
+    <<: *home
+    people: &paid_family {parent: {age: 46, military_retirement_pay: 3600}, older: {age: 34}, younger: *child}
+  output: *full # Uncertainty affects the whole home.
+
+- name: Head receives pay with spouse eleven years younger
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *paid_family, older: {age: 35}}
+  output: *partial # Deduct head's 3600.
+
+- name: Survivor aged 17
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, older: &survivor {age: 17, military_retirement_pay_survivors: 3600}}
+  output: *partial # Deduct minor's 3600.
+
+- name: Survivor aged 18
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, older: {<<: *survivor, age: 18}}
+  output: *full # No longer a minor.
+
+- name: Student household first
+  period: 2026
+  input: &mixed
+    <<: *both
+    people: {<<: *both_people, a: *head, b: *student, c: *child}
+    marital_units: {a: {members: [a]}, b: {members: [b]}, c: {members: [c]}, d: {members: [d]}, e: {members: [e]}, f: {members: [f]}}
+  output: {la_fitap: [4512.0000, 2208.0000]} # 12 × 376 without the student. Only the second loses 3600.
+
+- name: Student household second
+  period: 2026
+  input:
+    <<: *mixed
+    people: {a: *pay, b: *older, c: *younger, d: *head, e: *student, f: *child}
+  output: {la_fitap: [2208.0000, 4512.0000]} # Only the first loses 3600. 12 × 376 without the student.
+
+- name: Aunt raising a niece whose two parents live elsewhere
+  period: 2026
+  input:
+    <<: *pair
+    people: {adult: {age: 59, person_id: 1, military_retirement_pay: 18000}, child: {age: 7, person_id: 2, parent_1_id: 98, parent_2_id: 99}}
+  output: {la_fitap: 4512} # 12 × 376 without the aunt's pension. 12 × 244 = 2928 if only the child is in the case
+
+- name: The niece's own survivor annuity counts
+  period: 2026
+  input:
+    <<: *pair
+    people: {adult: {age: 59, person_id: 1, military_retirement_pay: 18000}, child: {age: 7, person_id: 2, parent_1_id: 98, parent_2_id: 99, military_retirement_pay_survivors: 3600}}
+  output: {la_fitap: 912} # 12 × (376 - 300)
+
+- name: The entered unearned income already contains the pension
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: &entered {age: 42, military_retirement_pay: 2904, tanf_gross_unearned_income: 2904}}
+  output: {la_fitap: 2904} # 12 × (484 - 242)
+
+- name: Entered unearned income beside a family that enters only the pension
+  period: 2026
+  input:
+    <<: *both
+    people: {<<: *both_people, a: *entered, d: *pay}
+  output: {la_fitap: [2904, 2208]} # The second family, 5808 - 3600
+
+- name: Only the pension beside a family that enters the unearned income
+  period: 2026
+  input:
+    <<: *both
+    people: {<<: *both_people, a: *pay, d: *entered}
+  output: {la_fitap: [2208, 2904]} # The first family, 5808 - 3600
+
+# 11 × 484. December's 500 exceeds 484. The case size still counts the child in the
+# months on SSI, as it did without the annuity. By law the 11 months pay 376, or 4136.
+- name: A child on SSI from January to November draws a survivor annuity
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {age: 45}
+      older:
+        age: 10
+        military_retirement_pay_survivors: 6000
+        receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: false}
+      younger: {age: 4}
+  output: {la_fitap: 5324}
+
+- name: A child on SSI only in December draws a survivor annuity
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {age: 45}
+      older: {age: 10, military_retirement_pay_survivors: 3600, receives_ssi: {2026-12: true}}
+      younger: {age: 4}
+  output: {la_fitap: 2508} # 11 × (484 - 300) + 484
+
+# LAC 67:III.1229(G). The case size still counts the sister, as it did without the
+# annuity. By law she stays out of it too, 12 × 376 = 4512.
+- name: An undocumented sister draws a survivor annuity
+  period: 2026
+  input:
+    <<: *home
+    people: &sisters
+      parent: {age: 45}
+      older: {age: 10, immigration_status: UNDOCUMENTED, military_retirement_pay_survivors: 6000}
+      younger: {age: 4}
+  output: *full # 5808 - 0
+
+- name: A sister with refugee status draws a survivor annuity
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *sisters, older: {age: 10, immigration_status: REFUGEE, military_retirement_pay_survivors: 3600}}
+  output: *partial # 5808 - 3600
+
+# The parent's rent passes the test for farm rent, the pension the one for pensions.
+- name: Farm rent and retired pay of the same parent both count
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 42, military_retirement_pay: 1200, farm_rent_income: 3600}}
+  output: {la_fitap: 1008} # 12 × (484 - 100 - 300)
+
+# C-120-FITAP, pages 1-3. The child's other parent lives elsewhere.
+- name: Retired pay of a partner who isn't the child's parent stays out
+  period: 2026
+  input:
+    people:
+      mother: {age: 40, person_id: 1, military_retirement_pay: 3600}
+      child: {age: 10, person_id: 2, parent_1_id: 1, parent_2_id: 99}
+      partner: {age: 38, person_id: 3, military_retirement_pay: 9600}
+    tax_units: &partner_home {one: {members: [mother, child, partner]}}
+    marital_units: {m: {members: [mother]}, c: {members: [child]}, p: {members: [partner]}}
+    spm_units: *partner_home
+    households: {one: {members: [mother, child, partner], state_code: LA}}
+  output: {la_fitap: 912} # 12 × (376 - 300) for mother and child
+
+# C-122-FITAP: without the child's SSI the two would have to meet the limit of 376.
+- name: Parent of a child on SSI at the income limit for two
+  period: 2026
+  input:
+    <<: *pair
+    people: {adult: &retired {age: 42, military_retirement_pay: 1800}, child: {age: 9, ssi: 7200, social_security_survivors: 2712}}
+  output: {la_fitap: 1128} # 150 + 226 = 376. 12 × (244 - 150) for the parent alone
+
+- name: Parent of a child on SSI a dollar a month above the income limit for two
+  period: 2026
+  input:
+    <<: *pair
+    people: {adult: *retired, child: {age: 9, ssi: 7200, social_security_survivors: 2724}}
+  output: {la_fitap: 0} # 150 + 227 = 377 > 376

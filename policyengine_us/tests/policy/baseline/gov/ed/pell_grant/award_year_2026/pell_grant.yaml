@@ -1,0 +1,102 @@
+# 20 USC 1070a(b)(1)(C). A married independent parent qualifies up to
+# 3.5 x $25,820 = $90,370. SAI $8,000 exceeds $7,395, leaving only the
+# $740 minimum. Hold the poverty line fixed to isolate the start date.
+- &base
+  name: Private grant equals the $20,000 cost of attendance
+  period: 2026
+  input: &home
+    people: &family
+      student: &student
+        age: 45
+        is_tax_unit_head: true
+        is_full_time_college_student: true
+        pell_grant_sai: 8_000
+        cost_of_attending_college: 20_000
+        non_federal_grant_aid: 20_000
+      spouse: {age: 44, is_tax_unit_spouse: true}
+      child: {age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      unit: &unit
+        members: [student, spouse, child]
+        adjusted_gross_income: 80_000
+        tax_unit_fpg: {2022: 25_820, 2023: 25_820, 2024: 25_820}
+    marital_units: {couple: {members: [student, spouse]}, kid: {members: [child]}}
+    spm_units: {family: {members: [student, spouse, child]}}
+    households: {home: {members: [student, spouse, child]}}
+  output: &zero {people: {student: {pell_grant: 0}}}
+
+# Before July 2026, $80,000 < $90,370 and the minimum remains payable.
+- <<: *base
+  name: Full private grant leaves the 2024 minimum unchanged
+  period: 2024
+  output: &minimum {people: {student: {pell_grant: 740}}}
+
+- <<: *base
+  name: Full private grant leaves the 2025 minimum unchanged
+  period: 2025
+  output: *minimum
+
+# 20 USC 1070a(d)(6). Only aid below $20,000 preserves the award.
+- <<: *base
+  name: Private grant of $19,999
+  input:
+    <<: *home
+    people:
+      <<: *family
+      student: {<<: *student, non_federal_grant_aid: 19_999}
+  output: *minimum
+
+- <<: *base
+  name: Private grant of $19,999.99
+  input:
+    <<: *home
+    people:
+      <<: *family
+      student: {<<: *student, non_federal_grant_aid: 19_999.99}
+  output: *minimum
+
+- <<: *base
+  name: Private grant of $20,000.01
+  input:
+    <<: *home
+    people:
+      <<: *family
+      student: {<<: *student, non_federal_grant_aid: 20_000.01}
+  output: *zero
+
+- name: Full grant blocks a calculated award only for the funded student
+  period: 2026
+  input:
+    people:
+      funded: &applicant
+        cost_of_attending_college: 20_000
+        non_federal_grant_aid: 20_000
+        pell_grant_eligibility_type: INELIGIBLE
+        pell_grant_sai: 3_000
+      other: {<<: *applicant, non_federal_grant_aid: 0}
+    households:
+      first: {members: [funded]}
+      second: {members: [other]}
+  output:
+    # $7,395 - $3,000 = $4,395 unless grants cover the cost.
+    pell_grant: [0, 4_395]
+
+# 34 CFR 690.5 counts only the $5,000 state grant toward the $12,000 cost.
+- name: Total assistance covers attendance but non-federal aid falls short
+  period: 2026
+  input:
+    pell_grant_eligibility_type: MAXIMUM
+    cost_of_attending_college: 12_000
+    educational_assistance: 12_000
+    non_federal_grant_aid: 5_000
+  output:
+    pell_grant: 7_395
+
+- name: Non-federal aid alone covers attendance for a maximum-eligible student
+  period: 2026
+  input:
+    pell_grant_eligibility_type: MAXIMUM
+    cost_of_attending_college: 12_000
+    non_federal_grant_aid: 12_000
+  output:
+    pell_grant: 0

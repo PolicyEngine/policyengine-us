@@ -61,26 +61,33 @@
 # 2022-2023 Guidelines E-2.2 (p7): 175% of the 2022 FPG for every size, adding $8,260 per
 # member above eight; no SMI switch. 13,590 x 1.75 = 23,782.5; (13,590 + 7 x 4,720) x 1.75
 # = 81,602.5; + 8,260 = 89,862.5; + 8,260 = 98,122.5; each floored to whole dollars.
-- name: Case 6, the 2023 limits use the poverty guideline for every household size.
+# 42 USC 8624(b)(2)(B): floor(0.6 x 93,649) = 56,189. Multiply by 1.38,
+# 1.41 and 1.44 and drop cents to get 77,540, 79,226 and 80,912.
+# 1.5 x [46,630, 51,350, 56,070] = [69,945, 77,025, 84,105].
+# The larger federal amount caps each printed limit. At size ten FPG wins.
+- name: Case 6, the 2023 ceiling uses median income at sizes eight and nine and poverty at ten.
   period: 2023
   absolute_error_margin: 0.01
   input:
     state_code: [OH, OH, OH, OH]
     oh_liheap_household_size: [1, 8, 9, 10]
+    snap: [0, 0, 0, 0]
   output:
-    oh_liheap_income_limit: [23_782, 81_602, 89_862, 98_122]
+    oh_liheap_income_limit: [23_782, 77_540, 79_226, 84_105]
 
 # July 2023-May 2024 application p1: 175% of the 2023 FPG for every size: 14,580 x 1.75 =
 # 25,515; size 8 prints 88,480 ((14,580 + 7 x 5,140) x 1.75); each added member adds 8,995:
 # 97,475.
-- name: Case 7, the 2024 limits keep the poverty guideline rule for large households.
+# 0.6 x 100,106 = 60,063.60. Floor 60,063 x [1.38, 1.41] to get [82,886, 84,688].
+# Both exceed 1.5 x [50,560, 55,700] = [75,840, 83,550] and cap the printed limits.
+- name: Case 7, the 2024 federal ceiling limits sizes eight and nine to 60 percent of median income.
   period: 2024
   absolute_error_margin: 0.01
   input:
     state_code: [OH, OH, OH]
     oh_liheap_household_size: [1, 8, 9]
   output:
-    oh_liheap_income_limit: [25_515, 88_480, 97_475]
+    oh_liheap_income_limit: [25_515, 82_886, 84_688]
 
 # 2025-2026 application p1: FPG through size eight: (15,650 + 7 x 5,500) x 1.75 = 94,762.5.
 # With no SMI lag, size nine uses the HHS FFY2026 order:

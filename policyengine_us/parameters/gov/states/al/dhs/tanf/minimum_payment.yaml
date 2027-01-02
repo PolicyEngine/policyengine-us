@@ -1,0 +1,12 @@
+description: Alabama pays regular monthly Family Assistance grants of at least this amount.
+values:
+  1997-11-10: 10
+metadata:
+  unit: currency-USD
+  period: month
+  label: Alabama TANF minimum payment
+  reference:
+    - title: Ala. Admin. Code r. 660-2-2-.10 - Amount of Assistance Payment
+      href: https://admincode.legislature.state.al.us/api/chapter/660-2-2#page=8
+    - title: Alabama DHR Public Assistance Payment Manual - Section 3116 Maximum and Minimum Payments
+      href: https://dhr.alabama.gov/wp-content/uploads/2022/04/Appendix-N-Sec-2-Public-Assistance-Payment-Manual.pdf#page=21

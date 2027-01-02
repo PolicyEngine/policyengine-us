@@ -457,8 +457,9 @@
   output:
     # The grandparent claims the child and is a caretaker too.
     # Three people at $4,000 a month: 7%, a fee of $280.
-    # 12 x ($600 - $280) = $3,840.
+    # The mother works 15 x 52 / 12 = 65 hours a month, below 87.
+    # Exhibit I pays $334, so 12 x ($334 - $280) = $648.
     hi_ccap_is_family_unit_member: [true, true, true]
     hi_ccap_family_size: 3
     hi_ccap_countable_income: {2026-01: 4_000}
-    hi_child_care_subsidies: 3_840
+    hi_child_care_subsidies: 648

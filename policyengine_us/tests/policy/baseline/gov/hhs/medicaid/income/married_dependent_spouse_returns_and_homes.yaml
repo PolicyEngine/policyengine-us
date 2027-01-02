@@ -1,0 +1,279 @@
+# Section 6012(f)(2)(A): gross income includes gains but not losses (Pub. 501).
+# The joint limit is $24,000 + $6,000 + $450 = $30,450.
+- name: An unclaimed spouse's gains count before losses in 2025.
+  period: 2025
+  input:
+    people:
+      parent_1: &parent {age: 46, employment_income: 73_500, tax_unit_role_input: HEAD}
+      child_1: &child {age: 18, employment_income: 24_000, tax_unit_role_input: DEPENDENT}
+      spouse_1: &investor {age: 28, employment_income: 6_000, long_term_capital_gains: 1_000, short_term_capital_gains: -1_000, tax_unit_role_input: HEAD}
+      parent_2: *parent
+      child_2: *child
+      spouse_2: {<<: *investor, long_term_capital_gains: 450, short_term_capital_gains: -450}
+      parent_3: *parent
+      child_3: *child
+      spouse_3: {<<: *investor, long_term_capital_gains: 450.01, short_term_capital_gains: -450.01}
+    tax_units: &three_returns
+      claimant_1: {members: [parent_1, child_1]}
+      other_1: {members: [spouse_1]}
+      claimant_2: {members: [parent_2, child_2]}
+      other_2: {members: [spouse_2]}
+      claimant_3: {members: [parent_3, child_3]}
+      other_3: {members: [spouse_3]}
+    marital_units: &three_couples
+      alone_1: {members: [parent_1]}
+      couple_1: {members: [child_1, spouse_1]}
+      alone_2: {members: [parent_2]}
+      couple_2: {members: [child_2, spouse_2]}
+      alone_3: {members: [parent_3]}
+      couple_3: {members: [child_3, spouse_3]}
+    households: &three_homes
+      home_1: {members: [parent_1, child_1, spouse_1], state_name: TX}
+      home_2: {members: [parent_2, child_2, spouse_2], state_name: TX}
+      home_3: {members: [parent_3, child_3, spouse_3], state_name: TX}
+  output:
+    # $73,500 + $24,000 = $97,500 above the limit. At $30,450 no return is due.
+    tax_units:
+      claimant_1: {medicaid_magi: 97_500, aca_magi: 97_500}
+      claimant_2: {medicaid_magi: 73_500, aca_magi: 73_500}
+      claimant_3: {medicaid_magi: 97_500, aca_magi: 97_500}
+
+- name: An unclaimed spouse's gains count before losses in 2026.
+  # Section 6012(a)(1)(A)(iv) excuses only less than $16,000 + $14,000 + $450.
+  # Each child is under the individual limit of $16,100.
+  period: 2026
+  input:
+    people:
+      parent_1: *parent
+      child_1: &child_2026 {<<: *child, employment_income: 16_000}
+      spouse_1: &investor_2026 {<<: *investor, employment_income: 14_000, long_term_capital_gains: 449.99, short_term_capital_gains: -449.99}
+      parent_2: *parent
+      child_2: *child_2026
+      spouse_2: {<<: *investor_2026, long_term_capital_gains: 450, short_term_capital_gains: -450}
+      parent_3: *parent
+      child_3: *child_2026
+      spouse_3: {<<: *investor_2026, long_term_capital_gains: 0, short_term_capital_gains: -450}
+    tax_units: *three_returns
+    marital_units: *three_couples
+    households: *three_homes
+  output:
+    # $73,500 + $16,000 = $89,500.
+    tax_units:
+      claimant_1: {medicaid_magi: 73_500, aca_magi: 73_500}
+      claimant_2: {medicaid_magi: 89_500, aca_magi: 89_500}
+      claimant_3: {medicaid_magi: 73_500, aca_magi: 73_500}
+
+# Section 6012(f)(2)(C): a spouse who makes a separate return ends the exception.
+- name: A spouse who files by choice or to reconcile advance credits in 2025.
+  # Joint limits: $23,900 + $450, and $21,500 + $8,000 + $450 = $29,950.
+  # 26 CFR 1.6011-8 requires a return after advance credit payments.
+  period: 2025
+  input: &returns
+    people:
+      parent_1: *parent
+      child_1: &worker {<<: *child, employment_income: 23_900}
+      spouse_1: &idle {age: 28, tax_unit_role_input: HEAD}
+      parent_2: *parent
+      child_2: *worker
+      spouse_2: *idle
+      parent_3: *parent
+      child_3: &helper {<<: *child, employment_income: 21_500}
+      spouse_3: &insured {<<: *idle, employment_income: 8_000, aca_advance_ptc_paid_on_eligible_estimate: true}
+      parent_4: *parent
+      child_4: *helper
+      spouse_4: &uninsured {<<: *idle, employment_income: 8_000}
+    tax_units: &choices
+      claimant_1: &c1 {members: [parent_1, child_1]}
+      other_1: &chooses {members: [spouse_1], would_file_taxes_voluntarily: true}
+      claimant_2: &c2 {members: [parent_2, child_2]}
+      other_2: &o2 {members: [spouse_2]}
+      claimant_3: &c3 {members: [parent_3, child_3]}
+      other_3: &o3 {members: [spouse_3]}
+      claimant_4: &c4 {members: [parent_4, child_4]}
+      other_4: &o4 {members: [spouse_4]}
+    marital_units: &four_couples
+      alone_1: {members: [parent_1]}
+      couple_1: {members: [child_1, spouse_1]}
+      alone_2: {members: [parent_2]}
+      couple_2: {members: [child_2, spouse_2]}
+      alone_3: {members: [parent_3]}
+      couple_3: {members: [child_3, spouse_3]}
+      alone_4: {members: [parent_4]}
+      couple_4: {members: [child_4, spouse_4]}
+    households: &four_homes
+      home_1: {members: [parent_1, child_1, spouse_1], state_name: TX}
+      home_2: {members: [parent_2, child_2, spouse_2], state_name: TX}
+      home_3: {members: [parent_3, child_3, spouse_3], state_name: TX}
+      home_4: {members: [parent_4, child_4, spouse_4], state_name: TX}
+  output: &by_choice
+    # $73,500 + $23,900 = $97,400 and $73,500 + $21,500 = $95,000.
+    tax_units:
+      claimant_1: {medicaid_magi: 97_400, aca_magi: 97_400}
+      claimant_2: {medicaid_magi: 73_500, aca_magi: 73_500}
+      claimant_3: {medicaid_magi: 95_000, aca_magi: 95_000}
+      claimant_4: {medicaid_magi: 73_500, aca_magi: 73_500}
+
+- name: The same families in reverse order keep their results.
+  period: 2025
+  input:
+    <<: *returns
+    people:
+      parent_4: *parent
+      child_4: *helper
+      spouse_4: *uninsured
+      parent_3: *parent
+      child_3: *helper
+      spouse_3: *insured
+      parent_2: *parent
+      child_2: *worker
+      spouse_2: *idle
+      parent_1: *parent
+      child_1: *worker
+      spouse_1: *idle
+    tax_units: {claimant_4: *c4, other_4: *o4, claimant_3: *c3, other_3: *o3, claimant_2: *c2, other_2: *o2, claimant_1: *c1, other_1: *chooses}
+  output: *by_choice
+
+- name: A spouse who files by choice or to reconcile advance credits in 2026.
+  # $16,100 equals the individual limit and is below the joint limits, so only a
+  # separate return requires one. $73,500 + $16,100 = $89,600.
+  period: 2026
+  input:
+    <<: *returns
+    people:
+      parent_1: *parent
+      child_1: &at_limit {<<: *child, employment_income: 16_100}
+      spouse_1: *idle
+      parent_2: *parent
+      child_2: *at_limit
+      spouse_2: *idle
+      parent_3: *parent
+      child_3: *at_limit
+      spouse_3: *insured
+      parent_4: *parent
+      child_4: *at_limit
+      spouse_4: *uninsured
+  output:
+    tax_units:
+      claimant_1: {medicaid_magi: 89_600, aca_magi: 89_600}
+      claimant_2: {medicaid_magi: 73_500, aca_magi: 73_500}
+      claimant_3: {medicaid_magi: 89_600, aca_magi: 89_600}
+      claimant_4: {medicaid_magi: 73_500, aca_magi: 73_500}
+
+# Section 6012(f)(2)(B). The first couple entered nothing and shares a home:
+# $17,000 < $17,450, so $41,000. The next door couple, both claimed, lives apart:
+# $41,000 + $1,000. The third entered false for a spouse whom nobody claims.
+- name: Another family's entry about living together leaves a high earner under the joint limit.
+  period: 2025
+  input: &living
+    people:
+      parent_1: &lower_parent {<<: *parent, employment_income: 41_000}
+      child_1: &earner {<<: *child, employment_income: 17_000}
+      spouse_1: *idle
+      parent_2: *lower_parent
+      child_2: &apart {<<: *child, employment_income: 1_000, dependent_lives_with_spouse: false}
+      spouse_2: &claimed_apart {age: 18, tax_unit_role_input: DEPENDENT, dependent_lives_with_spouse: false}
+      parent_3: *lower_parent
+      child_3: *apart
+      spouse_3: *idle
+    tax_units: &living_returns
+      claimant_1: &l1 {members: [parent_1, child_1]}
+      other_1: &m1 {members: [spouse_1]}
+      claimant_2: &l2 {members: [parent_2, child_2, spouse_2]}
+      claimant_3: &l3 {members: [parent_3, child_3]}
+      other_3: &m3 {members: [spouse_3]}
+    marital_units: *three_couples
+    households: *three_homes
+  output: &lives
+    tax_units:
+      claimant_1: {medicaid_magi: 41_000, aca_magi: 41_000}
+      claimant_2: {medicaid_magi: 42_000, aca_magi: 42_000}
+      claimant_3: {medicaid_magi: 42_000, aca_magi: 42_000}
+
+- name: The same three families in reverse order keep their results.
+  period: 2025
+  input:
+    <<: *living
+    people:
+      parent_3: *lower_parent
+      child_3: *apart
+      spouse_3: *idle
+      parent_2: *lower_parent
+      child_2: *apart
+      spouse_2: *claimed_apart
+      parent_1: *lower_parent
+      child_1: *earner
+      spouse_1: *idle
+    tax_units: {claimant_3: *l3, other_3: *m3, claimant_2: *l2, claimant_1: *l1, other_1: *m1}
+  output: *lives
+
+- name: A claimed couple that entered nothing shares a home beside a family that entered false.
+  # $1,000 + $0 < $1,450, so the first parent counts $41,000 alone.
+  period: 2025
+  input:
+    people:
+      parent_1: *lower_parent
+      child_1: {<<: *child, employment_income: 1_000}
+      spouse_1: {age: 18, tax_unit_role_input: DEPENDENT}
+      parent_2: *lower_parent
+      child_2: *apart
+      spouse_2: *claimed_apart
+    tax_units:
+      claimant_1: {members: [parent_1, child_1, spouse_1]}
+      claimant_2: {members: [parent_2, child_2, spouse_2]}
+    marital_units:
+      alone_1: {members: [parent_1]}
+      couple_1: {members: [child_1, spouse_1]}
+      alone_2: {members: [parent_2]}
+      couple_2: {members: [child_2, spouse_2]}
+    households:
+      home_1: {members: [parent_1, child_1, spouse_1], state_name: TX}
+      home_2: {members: [parent_2, child_2, spouse_2], state_name: TX}
+  output:
+    medicaid_magi: [41_000, 42_000]
+    aca_magi: [41_000, 42_000]
+
+- name: A decree of separation leaves the dependent's own limit in two homes.
+  # Section 7703(a)(2): they aren't married, so section 6012(f)(1) applies. No
+  # return at $15,750. $24,800 + $15,750.01 = $40,550.01 one cent above it.
+  # Without a decree any gross income requires one: $24,800 + $15,000 = $39,800.
+  absolute_error_margin: 0.004
+  period: 2025
+  input:
+    people:
+      parent_1: &small_parent {<<: *parent, employment_income: 24_800}
+      child_1: &decree {<<: *child, employment_income: 15_000, is_separated_under_decree: true}
+      spouse_1: *idle
+      parent_2: *small_parent
+      child_2: {<<: *decree, employment_income: 15_750}
+      spouse_2: *idle
+      parent_3: *small_parent
+      child_3: {<<: *decree, employment_income: 15_750.01}
+      spouse_3: *idle
+      parent_4: *small_parent
+      child_4: {<<: *child, employment_income: 15_000}
+      spouse_4: *idle
+    tax_units:
+      claimant_1: *c1
+      other_1: {members: [spouse_1]}
+      claimant_2: *c2
+      other_2: *o2
+      claimant_3: *c3
+      other_3: *o3
+      claimant_4: *c4
+      other_4: *o4
+    marital_units: *four_couples
+    households:
+      home_1: {members: [parent_1, child_1], state_name: TX}
+      away_1: {members: [spouse_1], state_name: TX}
+      home_2: {members: [parent_2, child_2], state_name: TX}
+      away_2: {members: [spouse_2], state_name: TX}
+      home_3: {members: [parent_3, child_3], state_name: TX}
+      away_3: {members: [spouse_3], state_name: TX}
+      home_4: {members: [parent_4, child_4], state_name: TX}
+      away_4: {members: [spouse_4], state_name: TX}
+  output:
+    tax_units:
+      claimant_1: {medicaid_magi: 24_800, aca_magi: 24_800}
+      claimant_2: {medicaid_magi: 24_800, aca_magi: 24_800}
+      claimant_3: {medicaid_magi: 40_550.01, aca_magi: 40_550.01}
+      claimant_4: {medicaid_magi: 39_800, aca_magi: 39_800}

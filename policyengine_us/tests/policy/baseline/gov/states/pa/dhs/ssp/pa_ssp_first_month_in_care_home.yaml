@@ -1,0 +1,222 @@
+# 20 CFR 416.501 and 416.2015(c), POMS SI 01415.058 K.1 (G and H).
+- name: Personal care starts in March for a February 15 birthday
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 65
+    pa_ssp_care_home: PERSONAL_CARE
+    social_security_birth_month: 2
+    social_security_birth_day: 15
+  output:
+    # March through December, 10 × $639.30 and 10 × $994.
+    pa_ssp: 6_393.0000
+    ssi: 9_940.0000
+
+- name: Domiciliary care starts in March for a February 15 birthday
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 65
+    pa_ssp_care_home: DOMICILIARY_CARE
+    social_security_birth_month: 2
+    social_security_birth_day: 15
+  output:
+    # March through December, 10 × $634.30 and 10 × $994.
+    pa_ssp: 6_343.0000
+    ssi: 9_940.0000
+
+- name: Personal care waits until March even when retirement income eliminates SSI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 65
+    pa_ssp_care_home: PERSONAL_CARE
+    social_security_birth_month: 2
+    social_security_birth_day: 15
+    social_security_retirement: 14_400
+  output:
+    # $14,400 / 12 - $20 = $1,180, exceeding $994 by $186.
+    # SSI is zero. The supplement is 10 × ($639.30 - $186).
+    pa_ssp: 4_533.0000
+    ssi: 0.0000
+
+- name: February 1 birthday means age 65 on January 31
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 65
+    pa_ssp_care_home: PERSONAL_CARE
+    social_security_birth_month: 2
+    social_security_birth_day: 1
+  output:
+    # 20 CFR 416.120(c)(4). February onward, 11 × $639.30 and 11 × $994.
+    pa_ssp: 7_032.3000
+    ssi: 10_934.0000
+
+- name: January 1 birthday means age 65 in the prior December
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 65
+    pa_ssp_care_home: PERSONAL_CARE
+    social_security_birth_month: 1
+    social_security_birth_day: 1
+  output:
+    # January onward, 12 × $639.30 and 12 × $994.
+    pa_ssp: 7_671.6000
+    ssi: 11_928.0000
+
+- name: December 2 birthday defers both payments until next January
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 65
+    pa_ssp_care_home: PERSONAL_CARE
+    social_security_birth_month: 12
+    social_security_birth_day: 2
+  output:
+    # Age 65 on December 1 leaves 0 × $639.30 and 0 × $994.
+    pa_ssp: 0.0000
+    ssi: 0.0000
+
+- name: Missing birth month preserves full-year personal care
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 65
+    pa_ssp_care_home: PERSONAL_CARE
+    social_security_birth_day: 15
+  output:
+    # No known attainment month, so retain 12 × $639.30 and 12 × $994.
+    pa_ssp: 7_671.6000
+    ssi: 11_928.0000
+
+- name: Disability establishes eligibility before the birthday
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 65
+    pa_ssp_care_home: PERSONAL_CARE
+    social_security_birth_month: 2
+    social_security_birth_day: 15
+    is_ssi_disabled: true
+  output:
+    # Already eligible, 12 × $639.30 and 12 × $994.
+    pa_ssp: 7_671.6000
+    ssi: 11_928.0000
+
+- name: Pennsylvania pays the at-home supplement from February
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 65
+    social_security_birth_month: 2
+    social_security_birth_day: 15
+  output:
+    # State-administered code Z retains 11 × $22.10. SSI pays 10 × $994.
+    pa_ssp: 243.1000
+    ssi: 9_940.0000
+
+- name: Age 64 does not qualify by age
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 64
+    pa_ssp_care_home: PERSONAL_CARE
+    social_security_birth_month: 2
+    social_security_birth_day: 15
+  output:
+    # No eligible months, 0 × $639.30 and 0 × $994.
+    pa_ssp: 0.0000
+    ssi: 0.0000
+
+- name: Age 66 qualifies throughout the year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 66
+    pa_ssp_care_home: PERSONAL_CARE
+    social_security_birth_month: 2
+    social_security_birth_day: 15
+  output:
+    # Age 65 last year, 12 × $639.30 and 12 × $994.
+    pa_ssp: 7_671.6000
+    ssi: 11_928.0000
+
+- name: Joint claim preserves both spouses' payments in continuing personal care
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older: {age: 70, pa_ssp_care_home: PERSONAL_CARE}
+      younger:
+        age: 65
+        pa_ssp_care_home: PERSONAL_CARE
+        social_security_birth_month: 2
+        social_security_birth_day: 15
+    marital_units:
+      marriage: {members: [older, younger]}
+    tax_units:
+      return: {members: [older, younger]}
+    households:
+      home: {members: [older, younger], state_code: PA}
+  output:
+    # No joint-claim deferral. After the move month each gets individual
+    # rates for 12 months, 12 × $639.30 and 12 × $994.
+    pa_ssp: [7_671.6000, 7_671.6000]
+    ssi: [11_928.0000, 11_928.0000]
+
+- name: A February birthday leaves the second household's missing month alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      known:
+        age: 65
+        pa_ssp_care_home: PERSONAL_CARE
+        social_security_birth_month: 2
+        social_security_birth_day: 15
+      blank: {age: 65, pa_ssp_care_home: PERSONAL_CARE}
+    tax_units:
+      t1: {members: [known]}
+      t2: {members: [blank]}
+    households:
+      h1: {members: [known], state_code: PA}
+      h2: {members: [blank], state_code: PA}
+  output:
+    # March and January starts give [10, 12] months × $639.30 and $994.
+    pa_ssp: [6_393.0000, 7_671.6000]
+    ssi: [9_940.0000, 11_928.0000]
+
+- name: A February birthday leaves the first household's missing month alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      blank: {age: 65, pa_ssp_care_home: PERSONAL_CARE}
+      known:
+        age: 65
+        pa_ssp_care_home: PERSONAL_CARE
+        social_security_birth_month: 2
+        social_security_birth_day: 15
+    tax_units:
+      t1: {members: [blank]}
+      t2: {members: [known]}
+    households:
+      h1: {members: [blank], state_code: PA}
+      h2: {members: [known], state_code: PA}
+  output:
+    # January and March starts give [12, 10] months × $639.30 and $994.
+    pa_ssp: [7_671.6000, 6_393.0000]
+    ssi: [11_928.0000, 9_940.0000]

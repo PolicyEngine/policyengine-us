@@ -487,3 +487,91 @@
     meets_tanf_non_cash_gross_income_test:
       2023-10: true
       2023-11: false
+
+# Ohio's tables of gross income limits (200% of poverty): October 2024, $3,407 for two
+# people, $8,787 for eight and $897 for each more; October 2025, $2,609 for one, $9,025
+# for eight and $917 for each more; October 2026, $9,287 for eight and $947 for each more.
+# https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/Food%20Assistance/Food%20Assistance%20Change%20Letters/2024/FACT_101_-_October_1_2024_Mass_Change.pdf#page=3
+# https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/Food%20Assistance/Food%20Assistance%20Change%20Letters/2025/FACT_105_-_October_1_2025_Mass_Change.pdf#page=3
+# https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/Food%20Assistance/Food%20Assistance%20Change%20Letters/2026/FACT_112_October_1_2026_Mass_Change.pdf#page=3
+- name: Ohio, one person, October 2025 table
+  period: 2025-10
+  input:
+    snap_unit_size: 1
+    state_code: {2025: OH}
+  output:
+    tanf_non_cash_gross_income_limit: 2_609
+
+- name: Ohio, ten people, October 2025 table
+  period: 2025-10
+  input:
+    snap_unit_size: 10
+    state_code: {2025: OH}
+  output:
+    tanf_non_cash_gross_income_limit: 10_859
+
+- name: Ohio, nine people, October 2026 table
+  period: 2026-10
+  input:
+    snap_unit_size: 9
+    state_code: {2026: OH}
+  output:
+    tanf_non_cash_gross_income_limit: 10_234
+
+- name: Ohio keeps its limit beside a household whose SNAP guideline is entered
+  # $1,800 a month is within $3,407 in Ohio and $3,406.67 in Pennsylvania. Kansas has
+  # no categorical eligibility of this kind.
+  period: 2024-10
+  input:
+    people:
+      ohio_parent: {age: {2024: 35}}
+      ohio_child: {age: {2024: 8}}
+      pennsylvania_parent: {age: {2024: 35}}
+      pennsylvania_child: {age: {2024: 8}}
+      kansas_adult: {age: {2024: 35}}
+    spm_units:
+      ohio:
+        members: [ohio_parent, ohio_child]
+        snap_gross_test_income: 1_800
+      pennsylvania:
+        members: [pennsylvania_parent, pennsylvania_child]
+        snap_gross_test_income: 1_800
+        snap_fpg: 1_500
+      kansas:
+        members: [kansas_adult]
+        snap_gross_test_income: 1_800
+    tax_units:
+      ohio: {members: [ohio_parent, ohio_child]}
+      pennsylvania: {members: [pennsylvania_parent, pennsylvania_child]}
+      kansas: {members: [kansas_adult]}
+    households:
+      ohio:
+        members: [ohio_parent, ohio_child]
+        state_code: {2024: OH}
+      pennsylvania:
+        members: [pennsylvania_parent, pennsylvania_child]
+        state_code: {2024: PA}
+      kansas:
+        members: [kansas_adult]
+        state_code: {2024: KS}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, true, false]
+
+- name: Ohio rounds an entered guideline
+  # 200 percent of $1,200.20 is $2,400.40.
+  period: 2024-10
+  input:
+    snap_unit_size: 2
+    tanf_non_cash_fpg: 1_200.20
+    state_code: {2024: OH}
+  output:
+    tanf_non_cash_gross_income_limit: 2_401
+
+- name: Ohio reads an entered number of people for this limit
+  period: 2024-10
+  input:
+    snap_unit_size: 2
+    tanf_non_cash_unit_size: 1
+    state_code: {2024: OH}
+  output:
+    tanf_non_cash_gross_income_limit: 2_510

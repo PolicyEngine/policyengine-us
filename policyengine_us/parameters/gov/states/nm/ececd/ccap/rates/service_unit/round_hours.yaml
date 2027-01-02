@@ -1,5 +1,7 @@
 description: New Mexico rounds weekly hours of care to the nearest whole hour before assigning a Child Care Assistance Program service unit.
 values:
+  # No rounding before November 2025, in any year.
+  0000-01-01: false
   2023-08-01: false
   2025-11-04: true
 

@@ -46,3 +46,115 @@
   output:
     de_tanf_earned_income_disregard_month: [13, 0]
     de_tanf_countable_earned_income_person: [410, 253.33]
+
+- name: Case 4, a month with earnings of $90 or less starts the four months again.
+  absolute_error_margin: 0.01
+  period: 2026-10
+  input:
+    people:
+      low: {age: {2026: 38}, tanf_gross_earned_income: {2026-08: 1_500, 2026-09: 75, 2026-10: 1_500}, de_tanf_earned_income_disregard_month: {2026-08: 3}}
+      stopped: {age: {2026: 38}, tanf_gross_earned_income: {2026-08: 1_500, 2026-09: 0, 2026-10: 1_500}, de_tanf_earned_income_disregard_month: {2026-08: 3}}
+      at_limit: {age: {2026: 38}, tanf_gross_earned_income: {2026-08: 1_500, 2026-09: 90, 2026-10: 1_500}, de_tanf_earned_income_disregard_month: {2026-08: 3}}
+      above_limit: {age: {2026: 38}, tanf_gross_earned_income: {2026-08: 1_500, 2026-09: 90.01, 2026-10: 1_500}, de_tanf_earned_income_disregard_month: {2026-08: 3}}
+      later_months: {age: {2026: 38}, tanf_gross_earned_income: {2026-08: 1_500, 2026-09: 75, 2026-10: 1_500}, de_tanf_earned_income_disregard_month: {2026-08: 5}}
+    spm_units:
+      u1: {members: [low]}
+      u2: {members: [stopped]}
+      u3: {members: [at_limit]}
+      u4: {members: [above_limit]}
+      u5: {members: [later_months]}
+    households:
+      h1: {members: [low], state_code: {2026: DE}}
+      h2: {members: [stopped], state_code: {2026: DE}}
+      h3: {members: [at_limit], state_code: {2026: DE}}
+      h4: {members: [above_limit], state_code: {2026: DE}}
+      h5: {members: [later_months], state_code: {2026: DE}}
+  output:
+    # September is month 4 for the first four. DSSM 4004.2 doesn't count it at $90
+    # or less, so October is month 1. The 8 months of the $30 disregard run on.
+    # Month 1: ($1,500 - $90 - $30) * 2/3 = $920. Month 5 or 7: $1,380.
+    # The second person enters zero for September: "employment ends before the fourth
+    # month", so October is month 1 too.
+    de_tanf_earned_income_disregard_month: [1, 1, 1, 5, 7]
+    de_tanf_countable_earned_income_person: [920, 920, 920, 1_380, 1_380]
+
+- name: Case 5, the manual's example of a $75 month.
+  period: 2026-08
+  input:
+    age: {2026: 35}
+    state_code: {2026: DE}
+    tanf_gross_earned_income: {2026-05: 800, 2026-06: 800, 2026-07: 75, 2026-08: 120}
+    de_tanf_earned_income_disregard_month: {2026-05: 1}
+  output:
+    # DSSM 4004.2: "August is the first month of the four (4) consecutive months".
+    de_tanf_earned_income_disregard_month: {2026-06: 2, 2026-07: 3, 2026-08: 1}
+
+- name: Case 6, after a month without wages, an entry starts the four months again.
+  absolute_error_margin: 0.01
+  period: 2026-10
+  input:
+    age: {2026: 38}
+    state_code: {2026: DE}
+    tanf_gross_earned_income: {2026-08: 1_500, 2026-09: 0, 2026-10: 1_500}
+    de_tanf_earned_income_disregard_month: {2026-08: 3, 2026-10: 1}
+  output:
+    # DSSM 4004.2: "If TANF benefits end or employment ends before the fourth month, the
+    # earner is eligible for the disregard for four (4) additional months".
+    de_tanf_countable_earned_income_person: 920
+
+- name: Case 7, wages that another household enters for a month don't start the months again.
+  period: 2026-10
+  input:
+    people:
+      parent_a: {age: {2026: 38}, employment_income_before_lsr: {2026: 18_000}, de_tanf_earned_income_disregard_month: {2026-07: 2}}
+      parent_b: {age: {2026: 38}, employment_income_before_lsr: {2026: 18_000}, de_tanf_earned_income_disregard_month: {2026-07: 2}, tanf_gross_earned_income: {2026-09: 75}}
+    spm_units:
+      unit_a: {members: [parent_a]}
+      unit_b: {members: [parent_b]}
+    households:
+      home_a: {members: [parent_a], state_code: {2026: DE}}
+      home_b: {members: [parent_b], state_code: {2026: DE}}
+  output:
+    # The second household enters $75 for September. Core then gives zero to the first one
+    # for that month (PolicyEngine/policyengine-core#810), but its own $1,500 counts, and
+    # its months run on.
+    de_tanf_gross_earned_income: {2026-09: [1_500, 75], 2026-10: [1_500, 1_500]}
+    de_tanf_earned_income_disregard_month: [5, 1]
+    de_tanf_countable_earned_income_person: [1_380, 920]
+
+- name: Case 8, the months start again only when the entries settle who is in the unit.
+  period: 2026-10
+  input:
+    people:
+      parent_a: {age: {2026: 40}, tanf_gross_earned_income: {2026-08: 1_500, 2026-09: 75, 2026-10: 1_500}, de_tanf_earned_income_disregard_month: {2026-08: 3}}
+      adult_a: {age: {2026: 38}}
+      child_a: {age: {2026: 10}}
+      parent_b: {age: {2026: 40}, tanf_gross_earned_income: {2026-08: 1_500, 2026-09: 75, 2026-10: 1_500}, de_tanf_earned_income_disregard_month: {2026-08: 3}, own_children_in_household: {2026: 1}}
+      other_parent_b: {age: {2026: 38}, own_children_in_household: {2026: 1}}
+      child_b: {age: {2026: 10}}
+    spm_units:
+      unit_a: {members: [parent_a, adult_a, child_a]}
+      unit_b: {members: [parent_b, other_parent_b, child_b]}
+    households:
+      home_a: {members: [parent_a, adult_a, child_a], state_code: {2026: DE}}
+      home_b: {members: [parent_b, other_parent_b, child_b], state_code: {2026: DE}}
+  output:
+    # First family: the one of 38 can be the child's other parent, a partner or an aunt.
+    # Second family: both adults are entered as parents.
+    de_tanf_unit_is_unsettled: [true, false]
+    de_tanf_earned_income_disregard_month: [5, 0, 0, 1, 0, 0]
+
+- name: Case 9, July 2010 countable income needs no earlier child age limit.
+  period: 2010-07
+  input:
+    # State, age, support and expenses are annual inputs.
+    state_code: {2010: DE}
+    age: {2010: 40}
+    tanf_gross_earned_income: 245
+    tanf_gross_unearned_income: 0
+    child_support_received: {2010: 0}
+    childcare_expenses: {2010: 0}
+    care_expenses: {2010: 0}
+  output:
+    # DSSM 4004.2. ($245 - $90 - $30) * 2/3 = $83.333...
+    de_tanf_countable_income: 83.333333

@@ -66,3 +66,747 @@
     # Sam and Lee subtract $600 - ($13,000 - $12,000) / 2 = $100.
     wi_unemployment_compensation_subtraction: [0, 100, 0, 100]
     wi_unemployment_spouse_residence: [true, false, true, false]
+
+- name: A spouse's no overrides a shared home for the blank second return
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      alex: {age: 42, employment_income: 11_500, unemployment_compensation: 2_000}
+      sam: {age: 36, employment_income: 12_589, unemployment_compensation: 9_250}
+    marital_units:
+      couple: {members: [alex, sam]}
+    tax_units:
+      first:
+        members: [alex]
+        filing_status: SEPARATE
+        wi_unemployment_lived_with_spouse: false
+      second:
+        members: [sam]
+        filing_status: SEPARATE
+    families:
+      first: {members: [alex, sam]}
+    spm_units:
+      first: {members: [alex, sam]}
+    households:
+      first: {members: [alex, sam], state_code: WI}
+  output:
+    wi_unemployment_spouse_residence: [false, false]
+    # Box B: 9,250 - (21,839 - 12,000) / 2 = 4,330.50.
+    wi_unemployment_compensation_subtraction: [1_250, 4_330.50]
+    # Sam's taxable income is 21,839 - 4,330.50 - 11,495 - 700.
+    wi_income_tax: [0, 185.97]
+
+- name: A spouse's no also fills a blank first return
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      alex: {age: 42, employment_income: 11_500, unemployment_compensation: 2_000}
+      sam: {age: 36, employment_income: 12_589, unemployment_compensation: 9_250}
+    marital_units:
+      couple: {members: [alex, sam]}
+    tax_units:
+      first:
+        members: [alex]
+        filing_status: SEPARATE
+      second:
+        members: [sam]
+        filing_status: SEPARATE
+        wi_unemployment_lived_with_spouse: false
+    families:
+      first: {members: [alex, sam]}
+    spm_units:
+      first: {members: [alex, sam]}
+    households:
+      first: {members: [alex, sam], state_code: WI}
+  output:
+    wi_unemployment_spouse_residence: [false, false]
+    # Box B: 9,250 - (21,839 - 12,000) / 2 = 4,330.50.
+    wi_unemployment_compensation_subtraction: [1_250, 4_330.50]
+    # Sam's taxable income is 21,839 - 4,330.50 - 11,495 - 700.
+    wi_income_tax: [0, 185.97]
+
+- name: A spouse's yes applies across homes
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      alex: {age: 42, employment_income: 11_500, unemployment_compensation: 2_000}
+      sam: {age: 36, employment_income: 6_000, unemployment_compensation: 8_000}
+    marital_units:
+      couple: {members: [alex, sam]}
+    tax_units:
+      first:
+        members: [alex]
+        filing_status: SEPARATE
+        wi_unemployment_lived_with_spouse: true
+      second:
+        members: [sam]
+        filing_status: SEPARATE
+    families:
+      first: {members: [alex]}
+      second: {members: [sam]}
+    spm_units:
+      first: {members: [alex]}
+      second: {members: [sam]}
+    households:
+      first: {members: [alex], state_code: WI}
+      second: {members: [sam], state_code: WI}
+  output:
+    wi_unemployment_spouse_residence: [true, true]
+    # Box B: 8,000 - 14,000 / 2 = 1,000.
+    wi_unemployment_compensation_subtraction: [0, 1_000]
+
+- name: Each spouse keeps their own conflicting answer
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      alex: {age: 42, employment_income: 11_500, unemployment_compensation: 2_000}
+      sam: {age: 36, employment_income: 12_589, unemployment_compensation: 9_250}
+    marital_units:
+      couple: {members: [alex, sam]}
+    tax_units:
+      first:
+        members: [alex]
+        filing_status: SEPARATE
+        wi_unemployment_lived_with_spouse: false
+      second:
+        members: [sam]
+        filing_status: SEPARATE
+        wi_unemployment_lived_with_spouse: true
+    families:
+      first: {members: [alex, sam]}
+    spm_units:
+      first: {members: [alex, sam]}
+    households:
+      first: {members: [alex, sam], state_code: WI}
+  output:
+    wi_unemployment_spouse_residence: [false, true]
+    # Box B: 2,000 - 1,500 / 2 = 1,250. Half of 21,839 exceeds 9,250.
+    wi_unemployment_compensation_subtraction: [1_250, 0]
+
+- name: A decree prevents carrying over the other spouse's yes
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      alex: {age: 42, employment_income: 11_500, unemployment_compensation: 2_000}
+      sam: {age: 36, employment_income: 12_589, unemployment_compensation: 9_250, is_separated: true, is_separated_under_decree: true}
+    marital_units:
+      couple: {members: [alex, sam]}
+    tax_units:
+      first:
+        members: [alex]
+        filing_status: SEPARATE
+        wi_unemployment_lived_with_spouse: true
+      second:
+        members: [sam]
+        filing_status: SINGLE
+    families:
+      first: {members: [alex, sam]}
+    spm_units:
+      first: {members: [alex, sam]}
+    households:
+      first: {members: [alex, sam], state_code: WI}
+  output:
+    wi_unemployment_spouse_residence: [true, false]
+    # Box B: 9,250 - (21,839 - 12,000) / 2 = 4,330.50.
+    wi_unemployment_compensation_subtraction: [0, 4_330.50]
+
+- name: One couple's no leaves the other couple's shared-home inference intact
+  period: 2026
+  input:
+    people:
+      a: {age: 42}
+      b: {age: 36, taxable_unemployment_compensation: 8_000}
+      c: {age: 42}
+      d: {age: 36, taxable_unemployment_compensation: 8_000}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    tax_units:
+      a: {members: [a], filing_status: SEPARATE, wi_unemployment_lived_with_spouse: false}
+      b: {members: [b], filing_status: SEPARATE, adjusted_gross_income: 14_000}
+      c: {members: [c], filing_status: SEPARATE}
+      d: {members: [d], filing_status: SEPARATE, adjusted_gross_income: 14_000}
+    households:
+      first: {members: [a, b], state_code: WI}
+      second: {members: [c, d], state_code: WI}
+  output:
+    wi_unemployment_spouse_residence: [false, false, true, true]
+    # Box B subtracts half of 2,000 for B and half of 14,000 for D from 8,000.
+    wi_unemployment_compensation_subtraction: [0, 7_000, 0, 1_000]
+
+- name: Joint and single returns keep their ordinary unemployment bases
+  period: 2026
+  input:
+    people:
+      a: {age: 42}
+      b: {age: 36, taxable_unemployment_compensation: 8_000}
+      c: {age: 36, taxable_unemployment_compensation: 8_000}
+    marital_units:
+      couple: {members: [a, b]}
+      single: {members: [c]}
+    tax_units:
+      joint: {members: [a, b], filing_status: JOINT, adjusted_gross_income: 25_500}
+      single: {members: [c], filing_status: SINGLE, adjusted_gross_income: 14_000}
+    households:
+      first: {members: [a, b], state_code: WI}
+      second: {members: [c], state_code: WI}
+  output:
+    # 8,000 less half the excess over 18,000 joint or 12,000 single.
+    wi_unemployment_compensation_subtraction: [4_250, 7_000]
+
+- name: A qualifying parent living apart cannot borrow a yes from a separate return
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      spouse: {age: 38}
+      parent: {age: 36, employment_income: 16_000, unemployment_compensation: 8_000}
+      child: {age: 8}
+    marital_units:
+      couple: {members: [spouse, parent]}
+      child: {members: [child]}
+    tax_units:
+      spouse: {members: [spouse], filing_status: SEPARATE, wi_unemployment_lived_with_spouse: true}
+      parent: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD}
+    families:
+      spouse: {members: [spouse]}
+      parent: {members: [parent, child]}
+    spm_units:
+      spouse: {members: [spouse]}
+      parent: {members: [parent, child]}
+    households:
+      spouse: {members: [spouse], state_code: WI}
+      parent: {members: [parent, child], state_code: WI}
+  output:
+    # Schedule SB: 8,000 - (24,000 - 12,000) / 2 = 2,000.
+    wi_unemployment_compensation_subtraction: [0, 2_000]
+    # At the 22,250 midpoint, round(18,030 - .22515 * 2,130) = 17,550.
+    # Tax is .035 * (22,000 - 17,550 - 1,400).
+    wi_income_tax_before_credits: [0, 106.75]
+    wi_unemployment_spouse_residence: [true, false]
+
+- name: Only the couple with a decree on the answering spouse keeps the ordinary base
+  period: 2026
+  input:
+    people:
+      a: {age: 38, is_separated_under_decree: true}
+      b: {age: 36, employment_income: 6_000, unemployment_compensation: 8_000}
+      c: {age: 38}
+      d: {age: 36, employment_income: 6_000, unemployment_compensation: 8_000}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    tax_units:
+      a: {members: [a], filing_status: SEPARATE, wi_unemployment_lived_with_spouse: true}
+      b: {members: [b], filing_status: SEPARATE}
+      c: {members: [c], filing_status: SEPARATE, wi_unemployment_lived_with_spouse: true}
+      d: {members: [d], filing_status: SEPARATE}
+    households:
+      a: {members: [a], state_code: WI}
+      b: {members: [b], state_code: WI}
+      c: {members: [c], state_code: WI}
+      d: {members: [d], state_code: WI}
+  output:
+    # 8,000 less half the excess over 12,000 with a decree or zero without.
+    wi_unemployment_compensation_subtraction: [0, 7_000, 0, 1_000]
+    wi_unemployment_spouse_residence: [true, false, true, true]
+
+- name: A shared home outweighs a claiming parent's no while a blank filer keeps their yes
+  period: 2026
+  input:
+    people:
+      a: {age: 25, tax_unit_role_input: HEAD, employment_income: 6_000, unemployment_compensation: 9_000}
+      b: {age: 20, tax_unit_role_input: DEPENDENT, is_full_time_student: true}
+      c: {age: 50, tax_unit_role_input: HEAD}
+      d: {age: 25, tax_unit_role_input: HEAD, employment_income: 6_000, unemployment_compensation: 9_000}
+      e: {age: 20, tax_unit_role_input: DEPENDENT, is_full_time_student: true}
+      f: {age: 50, tax_unit_role_input: HEAD}
+    marital_units:
+      together: {members: [a, b]}
+      apart: {members: [d, e]}
+      c: {members: [c]}
+      f: {members: [f]}
+    tax_units:
+      a: {members: [a], filing_status: SEPARATE}
+      c: {members: [c, b], wi_unemployment_lived_with_spouse: false}
+      d: {members: [d], filing_status: SEPARATE}
+      f: {members: [f, e], wi_unemployment_lived_with_spouse: true}
+    households:
+      together: {members: [a, b, c], state_code: WI}
+      apart: {members: [d], state_code: WI}
+      parent: {members: [e, f], state_code: WI}
+  output:
+    # Both use the zero base. Schedule SB gives 9,000 - 15,000 / 2 = 1,500.
+    wi_unemployment_compensation_subtraction: [1_500, 0, 1_500, 0]
+    wi_unemployment_spouse_residence: [true, false, true, true]
+
+# Schedule SB, Box B. With $15,000 of income, $9,000 less half of
+# $15,000 gives $1,500, or less half of $3,000 gives $7,500.
+- name: A separated parent with no six-month entry keeps the spouse's yes
+  period: 2026
+  input: &separated_parent
+    people: &parent_people
+      a: {age: 35, is_separated: true, employment_income: 6_000, unemployment_compensation: 9_000}
+      b: {age: 38, is_separated: true}
+      child: {age: 8}
+    marital_units: &parent_marriages
+      couple: {members: [a, b]}
+      child: {members: [child]}
+    tax_units: &parent_returns
+      a: &parent_return {members: [a, child]}
+      b: &spouse_return {members: [b], wi_unemployment_lived_with_spouse: true}
+    families: &parent_groups
+      a: {members: [a, child]}
+      b: {members: [b]}
+    spm_units: *parent_groups
+    households: &parent_homes
+      a: {members: [a, child], state_code: WI}
+      b: {members: [b], state_code: WI}
+  output: &shared_base
+    wi_unemployment_spouse_residence: [true, true]
+    wi_unemployment_compensation_subtraction: [1_500, 0]
+
+- name: A spouse absent throughout July through December lets the parent count as unmarried
+  period: 2026
+  input:
+    <<: *separated_parent
+    tax_units:
+      <<: *parent_returns
+      a: &early {<<: *parent_return, eitc_spouses_lived_apart_last_six_months: true}
+  output: &ordinary_base
+    wi_unemployment_spouse_residence: [false, true]
+    wi_unemployment_compensation_subtraction: [7_500, 0]
+
+- name: A spouse still present in July leaves the parent with the zero base
+  period: 2026
+  input:
+    <<: *separated_parent
+    tax_units:
+      <<: *parent_returns
+      a: {<<: *parent_return, eitc_spouses_lived_apart_last_six_months: false}
+  output: *shared_base
+
+- name: Entering head of household prevents a borrowed yes
+  period: 2026
+  input:
+    <<: *separated_parent
+    tax_units: &entered_returns
+      a: {<<: *parent_return, filing_status: HEAD_OF_HOUSEHOLD}
+      b: {<<: *spouse_return, filing_status: SEPARATE}
+  output: *ordinary_base
+
+- name: A qualifying parent's own no overrides the spouse's yes
+  period: 2026
+  input:
+    <<: *separated_parent
+    tax_units:
+      <<: *parent_returns
+      a: &own_no {<<: *parent_return, wi_unemployment_lived_with_spouse: false}
+  output: *ordinary_base
+
+- name: A parent's own yes takes priority even with an entered six-month absence
+  period: 2026
+  input:
+    <<: *separated_parent
+    tax_units:
+      <<: *parent_returns
+      a: {<<: *early, wi_unemployment_lived_with_spouse: true}
+  output: *shared_base
+
+- name: Married parents sharing a home keep the zero base despite computed head of household
+  period: 2026
+  input:
+    people:
+      a: {age: 35, employment_income: 6_000, unemployment_compensation: 9_000}
+      b: {age: 38}
+      child: {age: 8}
+    marital_units: *parent_marriages
+    tax_units: *parent_returns
+    households:
+      home: {members: [a, b, child], state_code: WI}
+  output: *shared_base
+
+- name: One parent's six-month entry does not supply another parent's missing entry
+  period: 2026
+  input: &two_parents
+    people: &two_people
+      <<: *parent_people
+      d: {age: 35, is_separated: true, employment_income: 6_000, unemployment_compensation: 9_000}
+      e: {age: 38, is_separated: true}
+      kid: {age: 8}
+    marital_units:
+      <<: *parent_marriages
+      second: {members: [d, e]}
+      kid: {members: [kid]}
+    tax_units: &two_returns
+      a: *early
+      b: *spouse_return
+      d: {members: [d, kid]}
+      e: {members: [e], wi_unemployment_lived_with_spouse: true}
+    families: &two_groups
+      <<: *parent_groups
+      d: {members: [d, kid]}
+      e: {members: [e]}
+    spm_units: *two_groups
+    households:
+      <<: *parent_homes
+      d: {members: [d, kid], state_code: WI}
+      e: {members: [e], state_code: WI}
+  output: &different_bases
+    wi_unemployment_spouse_residence: [false, true, true, true]
+    wi_unemployment_compensation_subtraction: [7_500, 0, 1_500, 0]
+
+- name: A parent's no and another parent's late departure apply independently
+  period: 2026
+  input:
+    <<: *two_parents
+    tax_units:
+      <<: *two_returns
+      a: *own_no
+      d: {members: [d, kid], eitc_spouses_lived_apart_last_six_months: false}
+  output: *different_bases
+
+- name: Parents sharing a home and a separated parent answering yes both use the zero base
+  period: 2026
+  input:
+    <<: *two_parents
+    people:
+      <<: *two_people
+      a: {age: 35, employment_income: 6_000, unemployment_compensation: 9_000}
+      b: {age: 38}
+    tax_units:
+      <<: *two_returns
+      a: *parent_return
+      d: {members: [d, kid], wi_unemployment_lived_with_spouse: true, eitc_spouses_lived_apart_last_six_months: true}
+    households:
+      home: {members: [a, b, child], state_code: WI}
+      d: {members: [d, kid], state_code: WI}
+      e: {members: [e], state_code: WI}
+  output:
+    wi_unemployment_spouse_residence: [true, true, true, true]
+    wi_unemployment_compensation_subtraction: [1_500, 0, 1_500, 0]
+
+- name: Two parents entering head of household use the ordinary base at different incomes
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *two_parents
+    people:
+      <<: *two_people
+      d: {age: 36, employment_income: 16_000, unemployment_compensation: 8_000}
+      e: {age: 38}
+    tax_units:
+      <<: *entered_returns
+      d: {members: [d, kid], filing_status: HEAD_OF_HOUSEHOLD}
+      e: {members: [e], filing_status: SEPARATE, wi_unemployment_lived_with_spouse: true}
+  output:
+    wi_unemployment_compensation_subtraction: [7_500, 0, 2_000, 0]
+    wi_income_tax_before_credits: [0, 0, 106.75, 0]
+
+- name: A claiming parent's no cannot hide a shared home
+  period: 2026
+  input: &student
+    people: &student_people
+      a: {age: 25, tax_unit_role_input: HEAD, employment_income: 6_000, unemployment_compensation: 9_000}
+      b: {age: 20, tax_unit_role_input: DEPENDENT, is_full_time_student: true}
+      c: {age: 50, tax_unit_role_input: HEAD}
+    marital_units: &student_marriages
+      couple: {members: [a, b]}
+      c: {members: [c]}
+    tax_units:
+      a: &student_filer {members: [a], filing_status: SEPARATE}
+      c: {members: [c, b], wi_unemployment_lived_with_spouse: false}
+    households:
+      home: {members: [a, b, c], state_code: WI}
+  output:
+    wi_unemployment_spouse_residence: [true, false]
+    wi_unemployment_compensation_subtraction: [1_500, 0]
+
+- name: A blank filer living elsewhere keeps the claiming parent's yes
+  period: 2026
+  input: &student_apart
+    <<: *student
+    tax_units: &student_returns
+      a: *student_filer
+      c: {members: [c, b], wi_unemployment_lived_with_spouse: true}
+    households: &student_homes
+      a: {members: [a], state_code: WI}
+      c: {members: [c, b], state_code: WI}
+  output: *shared_base
+
+- name: A filer apart from a student spouse all year answers no
+  period: 2026
+  input:
+    <<: *student_apart
+    tax_units:
+      <<: *student_returns
+      a: &student_no {<<: *student_filer, wi_unemployment_lived_with_spouse: false}
+  output: *ordinary_base
+
+- name: A filer sharing a home with a student spouse in spring answers yes
+  period: 2026
+  input:
+    <<: *student_apart
+    tax_units:
+      <<: *student_returns
+      a: {<<: *student_filer, wi_unemployment_lived_with_spouse: true}
+  output: *shared_base
+
+- name: Two filers with dependent spouses keep their own different answers
+  period: 2026
+  input:
+    people:
+      <<: *student_people
+      d: {age: 25, tax_unit_role_input: HEAD, employment_income: 6_000, unemployment_compensation: 9_000}
+      e: {age: 20, tax_unit_role_input: DEPENDENT, is_full_time_student: true}
+      f: {age: 50, tax_unit_role_input: HEAD}
+    marital_units:
+      <<: *student_marriages
+      second: {members: [d, e]}
+      f: {members: [f]}
+    tax_units:
+      <<: *student_returns
+      a: *student_no
+      d: {members: [d], filing_status: SEPARATE, wi_unemployment_lived_with_spouse: true}
+      f: {members: [f, e], wi_unemployment_lived_with_spouse: true}
+    households:
+      <<: *student_homes
+      d: {members: [d], state_code: WI}
+      f: {members: [f, e], state_code: WI}
+  output: *different_bases
+
+- name: A spouse's six-month entry cannot establish the parent's qualification
+  period: 2026
+  input:
+    <<: *separated_parent
+    tax_units:
+      a: *parent_return
+      b: {<<: *spouse_return, eitc_spouses_lived_apart_last_six_months: true}
+  output: *shared_base
+
+- name: A separated parent's own yes stands without a six-month entry
+  period: 2026
+  input:
+    <<: *separated_parent
+    tax_units:
+      <<: *parent_returns
+      a: {<<: *parent_return, wi_unemployment_lived_with_spouse: true}
+  output: *shared_base
+
+# Schedule SB box B subtracts half of AGI above the applicable base from UC.
+- name: A separated sibling's return keeps the spouse's yes
+  period: 2026
+  input: &sibling_case
+    <<: *separated_parent
+    people: &linked_people
+      <<: *parent_people
+      a: {person_id: 1, parent_1_id: 99, age: 35, is_separated: true, employment_income: 6_000, unemployment_compensation: 9_000}
+      child: &dependent_child {person_id: 3, parent_1_id: 99, age: 8, is_related_to_head_or_spouse: true}
+    tax_units:
+      <<: *parent_returns
+      a: {<<: *parent_return, eitc_spouses_lived_apart_last_six_months: true}
+  output:
+    # 9,000 - 15,000 / 2 = 1,500
+    <<: *shared_base
+    head_of_household_eligible: [false, false]
+    filing_status: [SEPARATE, SEPARATE]
+
+- name: A separated filer's own child qualifies the parent despite the spouse's yes
+  period: 2026
+  input:
+    <<: *sibling_case
+    people:
+      <<: *linked_people
+      child: {<<: *dependent_child, parent_1_id: 1}
+  output: &parent_status
+    # 9,000 - (15,000 - 12,000) / 2 = 7,500
+    <<: *ordinary_base
+    head_of_household_eligible: [true, false]
+    filing_status: [HEAD_OF_HOUSEHOLD, SEPARATE]
+
+- name: Missing parent links preserve the separated parent's eligibility
+  period: 2026
+  input:
+    <<: *sibling_case
+    people: *parent_people
+  output: *parent_status
+
+- name: A separated student spouse's family leaves the six-month answer blank
+  period: 2026
+  input: &apart_blank
+    <<: *student_apart
+    people: &apart_people
+      <<: *student_people
+      a: {age: 25, is_separated: true, tax_unit_role_input: HEAD, employment_income: 6_000, unemployment_compensation: 9_000}
+    tax_units: &apart_returns
+      a: *student_filer
+      c: {members: [c, b], wi_unemployment_lived_with_spouse: false}
+  output:
+    wi_unemployment_spouse_residence: [false, false]
+    wi_unemployment_compensation_subtraction: [7_500, 0]
+
+- name: Filer with blank beside an unrelated six-month yes
+  period: 2026
+  input: &mixed_yes
+    <<: *apart_blank
+    people:
+      <<: *apart_people
+      d: {age: 40}
+    marital_units:
+      <<: *student_marriages
+      d: {members: [d]}
+    households:
+      <<: *student_homes
+      d: {members: [d], state_code: WI}
+    tax_units: &returns_yes
+      <<: *apart_returns
+      d: {members: [d], eitc_spouses_lived_apart_last_six_months: true}
+  output: &mixed_ordinary
+    wi_unemployment_spouse_residence: [false, false, false]
+    wi_unemployment_compensation_subtraction: [7_500, 0, 0]
+
+- name: Filer with six-month no beside an unrelated six-month yes
+  period: 2026
+  input:
+    <<: *mixed_yes
+    tax_units:
+      <<: *returns_yes
+      a: {<<: *student_filer, eitc_spouses_lived_apart_last_six_months: false}
+  output: &mixed_shared
+    wi_unemployment_spouse_residence: [true, false, false]
+    wi_unemployment_compensation_subtraction: [1_500, 0, 0]
+
+- name: Filer with Wisconsin no overriding a six-month no beside an unrelated six-month yes
+  period: 2026
+  input:
+    <<: *mixed_yes
+    tax_units:
+      <<: *returns_yes
+      a: {<<: *student_filer, eitc_spouses_lived_apart_last_six_months: false, wi_unemployment_lived_with_spouse: false}
+  output: *mixed_ordinary
+
+- name: Filer with blank beside an unrelated six-month no
+  period: 2026
+  input: &mixed_no
+    <<: *mixed_yes
+    tax_units: &returns_no
+      <<: *apart_returns
+      d: {members: [d], eitc_spouses_lived_apart_last_six_months: false}
+  output: *mixed_ordinary
+
+- name: Filer with six-month no beside an unrelated six-month no
+  period: 2026
+  input:
+    <<: *mixed_no
+    tax_units:
+      <<: *returns_no
+      a: {<<: *student_filer, eitc_spouses_lived_apart_last_six_months: false}
+  output: *mixed_shared
+
+- name: Filer with Wisconsin no overriding a six-month no beside an unrelated six-month no
+  period: 2026
+  input:
+    <<: *mixed_no
+    tax_units:
+      <<: *returns_no
+      a: {<<: *student_filer, eitc_spouses_lived_apart_last_six_months: false, wi_unemployment_lived_with_spouse: false}
+  output: *mixed_ordinary
+
+- name: A spouse's own six-month no establishes a shared home for a blank filer
+  period: 2026
+  input: &spouse_no
+    people: &separated_pair
+      a: &blank_filer {age: 35, is_separated: true, employment_income: 6_000, unemployment_compensation: 9_000}
+      b: {age: 38, is_separated: true}
+    marital_units:
+      couple: {members: [a, b]}
+    tax_units: &pair_returns
+      a: {members: [a]}
+      b: {members: [b], eitc_spouses_lived_apart_last_six_months: false}
+    households: &pair_homes
+      a: {members: [a], state_code: WI}
+      b: {members: [b], state_code: WI}
+  # Schedule SB box B subtracts 9,000 - 15,000 / 2 = 1,500.
+  output: *shared_base
+
+- name: A decree takes priority over the spouse's six-month no
+  period: 2026
+  input:
+    <<: *spouse_no
+    people:
+      <<: *separated_pair
+      a: {<<: *blank_filer, is_separated_under_decree: true}
+  # The ordinary base gives 9,000 - (15,000 - 12,000) / 2 = 7,500.
+  output: *ordinary_base
+
+- name: A spouse reporting six months apart leaves the ordinary base in place
+  period: 2026
+  input:
+    <<: *spouse_no
+    tax_units:
+      <<: *pair_returns
+      b: {members: [b], eitc_spouses_lived_apart_last_six_months: true}
+  output: &both_apart
+    wi_unemployment_spouse_residence: [false, false]
+    wi_unemployment_compensation_subtraction: [7_500, 0]
+
+- name: A claiming parent's six-month no does not speak for a student spouse
+  period: 2026
+  input:
+    <<: *apart_blank
+    tax_units:
+      a: *student_filer
+      c: {members: [c, b], eitc_spouses_lived_apart_last_six_months: false}
+  output: *both_apart
+
+- name: An unrelated six-month yes leaves the spouse's no in effect
+  period: 2026
+  input: &pair_with_neighbor
+    <<: *spouse_no
+    people:
+      <<: *separated_pair
+      d: {age: 40}
+    marital_units:
+      couple: {members: [a, b]}
+      d: {members: [d]}
+    households:
+      <<: *pair_homes
+      d: {members: [d], state_code: WI}
+    tax_units:
+      <<: *pair_returns
+      d: {members: [d], eitc_spouses_lived_apart_last_six_months: true}
+  output: &pair_shared
+    wi_unemployment_spouse_residence: [true, true, false]
+    wi_unemployment_compensation_subtraction: [1_500, 0, 0]
+
+- name: An unrelated six-month no leaves the spouse's no in effect
+  period: 2026
+  input:
+    <<: *pair_with_neighbor
+    tax_units:
+      <<: *pair_returns
+      d: {members: [d], eitc_spouses_lived_apart_last_six_months: false}
+  output: *pair_shared
+
+- name: The filer's Wisconsin no takes priority over the spouse's six-month no
+  period: 2026
+  input:
+    <<: *spouse_no
+    tax_units:
+      <<: *pair_returns
+      a: {members: [a], wi_unemployment_lived_with_spouse: false}
+  output: *both_apart
+
+- name: A separated filer supporting a foster sibling qualifies despite the spouse's yes
+  period: 2026
+  input:
+    <<: *sibling_case
+    people:
+      <<: *linked_people
+      child: {<<: *dependent_child, is_in_foster_care: true}
+  output: *parent_status

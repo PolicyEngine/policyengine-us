@@ -1,0 +1,364 @@
+- name: A stepparent's payments count regardless of court order when income is deemed.
+  period: 2026
+  input:
+    people:
+      a: &parent {age: 36, person_id: 1, own_children_in_household: 1}
+      sa: &step
+        age: 35
+        person_id: 2
+        own_children_in_household: 0
+        employment_income_before_lsr: 16_800
+        alimony_expense: 1_200
+        nd_tanf_court_ordered_support_paid: &zero
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+      ca: &child {age: 4, person_id: 3, parent_1_id: 1, parent_2_id: 99}
+      b: *parent
+      sb: &split {<<: *step, child_support_expense: 600, alimony_expense: 600}
+      cb: *child
+      c: *parent
+      sc:
+        <<: *split
+        nd_tanf_court_ordered_support_paid: &fifty
+          {2026-01: 50, 2026-02: 50, 2026-03: 50, 2026-04: 50, 2026-05: 50, 2026-06: 50,
+           2026-07: 50, 2026-08: 50, 2026-09: 50, 2026-10: 50, 2026-11: 50, 2026-12: 50}
+      cc: *child
+      d: *parent
+      sd:
+        <<: *split
+        nd_tanf_court_ordered_support_paid:
+          {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100,
+           2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100, 2026-12: 100}
+      cd: *child
+      e: {<<: *parent, employment_income_before_lsr: 4_800, child_support_expense: 600, nd_tanf_court_ordered_support_paid: *fifty}
+      se: *step
+      ce: *child
+      f: *parent
+      sf:
+        <<: *split
+        nd_tanf_court_ordered_support_paid: &first_half
+          {<<: *zero, 2026-01: 200, 2026-02: 200, 2026-03: 200, 2026-04: 200, 2026-05: 200, 2026-06: 200}
+      cf: *child
+    families: &steps
+      a: {members: [a, sa, ca]}
+      b: {members: [b, sb, cb]}
+      c: {members: [c, sc, cc]}
+      d: {members: [d, sd, cd]}
+      e: {members: [e, se, ce]}
+      f: {members: [f, sf, cf]}
+    spm_units: *steps
+    tax_units: *steps
+    marital_units:
+      a: {members: [a, sa]}
+      b: {members: [b, sb]}
+      c: {members: [c, sc]}
+      d: {members: [d, sd]}
+      e: {members: [e, se]}
+      f: {members: [f, sf]}
+    households:
+      a: {members: [a, sa, ca], state_code: ND}
+      b: {members: [b, sb, cb], state_code: ND}
+      c: {members: [c, sc, cc], state_code: ND}
+      d: {members: [d, sd, cd], state_code: ND}
+      e: {members: [e, se, ce], state_code: ND}
+      f: {members: [f, sf, cf], state_code: ND}
+  output:
+    # N.D.A.C. 75-02-01.2-44(5)(a): $739 - ($1,400 - $378 - $523 - $100).
+    # With both types the model keeps two caretakers and counts $1,022
+    # (plus $220 in e) at 50%, 65% and 75% against $962.
+    nd_tanf:
+      2026-01: &jan [340, 451, 451, 451, 341, 451]
+      2026-02: *jan
+      2026-03: *jan
+      2026-04: *jan
+      2026-05: *jan
+      2026-06: *jan
+      2026-07: &jul [340, 297, 297, 297, 154, 297]
+      2026-08: *jul
+      2026-09: *jul
+      2026-10: &oct [340, 195, 195, 195, 30, 195]
+      2026-11: *oct
+      2026-12: *oct
+      2026: [4_080, 4_182, 4_182, 4_182, 2_598, 4_182]
+
+- name: Late payments count in full when all months fit the annual total within fifty cents.
+  period: 2026
+  input:
+    people:
+      a: &payer
+        age: 40
+        employment_income_before_lsr: 13_440
+        child_support_expense: 1_200
+        nd_tanf_court_ordered_support_paid: {<<: *zero, 2026-11: 600, 2026-12: 600}
+      ac: &kid {age: 3}
+      b: {<<: *payer, child_support_expense: 0, alimony_expense: 1_200}
+      bc: *kid
+      c:
+        <<: *payer
+        nd_tanf_court_ordered_support_paid:
+          {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0,
+           2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 600}
+      cc: *kid
+      d: {<<: *payer, nd_tanf_court_ordered_support_paid: {<<: *zero, 2026-12: 1_200.49}}
+      dc: *kid
+      e: {<<: *payer, nd_tanf_court_ordered_support_paid: {<<: *zero, 2026-12: 1_200.50}}
+      ec: *kid
+      f: {<<: *payer, nd_tanf_court_ordered_support_paid: {<<: *zero, 2026-12: 1_200.51}}
+      fc: *kid
+    spm_units: &six
+      a: {members: [a, ac]}
+      b: {members: [b, bc]}
+      c: {members: [c, cc]}
+      d: {members: [d, dc]}
+      e: {members: [e, ec]}
+      f: {members: [f, fc]}
+    tax_units: *six
+    households: &homes
+      a: {members: [a, ac], state_code: ND}
+      b: {members: [b, bc], state_code: ND}
+      c: {members: [c, cc], state_code: ND}
+      d: {members: [d, dc], state_code: ND}
+      e: {members: [e, ec], state_code: ND}
+      f: {members: [f, fc], state_code: ND}
+  output:
+    # $739 less $408.80, $531.44 or $613.20, plus support up to that
+    # countable income. Missing December or $0.51 excess restores $100/month.
+    nd_tanf:
+      2026-01: &winter [330, 330, 430, 330, 330, 430]
+      2026-02: *winter
+      2026-03: *winter
+      2026-04: *winter
+      2026-05: *winter
+      2026-06: *winter
+      2026-07: &summer [207, 207, 307, 207, 207, 307]
+      2026-08: *summer
+      2026-09: *summer
+      2026-10: [125, 125, 225, 125, 125, 225]
+      2026-11: [725, 725, 225, 125, 125, 225]
+      2026-12: [725, 725, 225, 739, 739, 225]
+      2026: [4_176, 4_176, 4_176, 3_590, 3_590, 4_176]
+
+- name: Support cannot qualify a parent who fails the income test before August 2023.
+  period: 2023
+  input:
+    people:
+      a:
+        <<: *payer
+        nd_tanf_court_ordered_support_paid:
+          {2023-01: 0, 2023-02: 0, 2023-03: 0, 2023-04: 0, 2023-05: 0, 2023-06: 0,
+           2023-07: 0, 2023-08: 0, 2023-09: 0, 2023-10: 0, 2023-11: 600, 2023-12: 600}
+      ac: *kid
+    spm_units:
+      one: {members: [a, ac]}
+    tax_units:
+      one: {members: [a, ac]}
+    households:
+      one: {members: [a, ac], state_code: ND}
+  output:
+    # $335 is below countable earnings. From August use $670 instead.
+    nd_tanf:
+      2023-01: 0
+      2023-02: 0
+      2023-03: 0
+      2023-04: 0
+      2023-05: 0
+      2023-06: 0
+      2023-07: 0
+      2023-08: 138
+      2023-09: 138
+      2023-10: 56
+      2023-11: 656
+      2023-12: 656
+      2023: 1_644
+
+- name: Alimony paid early or late, twelve zeros, no answers and April alone in separate homes.
+  period: 2026
+  input:
+    people:
+      a: &alimony {age: 40, employment_income_before_lsr: 9_600, alimony_expense: 1_200}
+      ac: *kid
+      b: {<<: *alimony, nd_tanf_court_ordered_support_paid: *zero}
+      bc: *kid
+      c: {<<: *alimony, nd_tanf_court_ordered_support_paid: {2026-04: 0}}
+      cc: *kid
+      d: {<<: *alimony, nd_tanf_court_ordered_support_paid: *first_half}
+      dc: *kid
+      e:
+        <<: *alimony
+        nd_tanf_court_ordered_support_paid:
+          {<<: *zero, 2026-07: 200, 2026-08: 200, 2026-09: 200, 2026-10: 200, 2026-11: 200, 2026-12: 200}
+      ec: *kid
+      f: {<<: *alimony, child_support_expense: 1_200, alimony_expense: 0, nd_tanf_court_ordered_support_paid: *first_half}
+      fc: *kid
+    spm_units: *six
+    tax_units: *six
+    households: *homes
+  output:
+    # $739 less 50%, 65% or 75% of $584, plus the month's deduction.
+    nd_tanf:
+      2026-01: &early [547, 447, 547, 647, 447, 647]
+      2026-02: *early
+      2026-03: *early
+      2026-04: *early
+      2026-05: *early
+      2026-06: *early
+      2026-07: &middle [459, 359, 459, 359, 559, 359]
+      2026-08: *middle
+      2026-09: *middle
+      2026-10: &late [401, 301, 401, 301, 501, 301]
+      2026-11: *late
+      2026-12: *late
+      2026: [5_862, 4_662, 5_862, 5_862, 5_862, 5_862]
+
+- name: Only a complete report gives a deduction for mixed support.
+  period: 2026
+  input:
+    people:
+      a: &both {age: 40, employment_income_before_lsr: 10_752, child_support_expense: 1_188, alimony_expense: 1_188}
+      ac: *kid
+      b:
+        <<: *both
+        nd_tanf_court_ordered_support_paid:
+          {2026-01: 99, 2026-02: 99, 2026-03: 99, 2026-04: 99, 2026-05: 99, 2026-06: 99,
+           2026-07: 99, 2026-08: 99, 2026-09: 99, 2026-10: 99, 2026-11: 99, 2026-12: 99}
+      bc: *kid
+    spm_units: &pair
+      one: {members: [a, ac]}
+      two: {members: [b, bc]}
+    tax_units: *pair
+    households:
+      one: {members: [a, ac], state_code: ND}
+      two: {members: [b, bc], state_code: ND}
+  output:
+    # $896 x 73% = $654.08 before the work incentive. Only b deducts $99.
+    nd_tanf:
+      2026-01: &first [411, 510]
+      2026-02: *first
+      2026-03: *first
+      2026-04: *first
+      2026-05: *first
+      2026-06: *first
+      2026-07: &second [313, 412]
+      2026-08: *second
+      2026-09: *second
+      2026-10: &third [248, 347]
+      2026-11: *third
+      2026-12: *third
+      2026: [4_149, 5_337]
+
+# Two unrelated parents, each with one child, are separate families. The need of
+# two people is $739 a month. The first parent has $700 a month and paid $3,600
+# this year, $200 a month of it under a court order from January to June.
+- name: One of two separate families answers for each month
+  period: 2026
+  input:
+    people:
+      a:
+        age: 35
+        person_id: 1
+        unemployment_compensation: 8_400
+        child_support_expense: 3_600
+        nd_tanf_court_ordered_support_paid: {2026-01: 200, 2026-02: 200, 2026-03: 200, 2026-04: 200, 2026-05: 200, 2026-06: 200, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      b: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c: {age: 36, person_id: 3}
+      d: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    # 6 * (739 - 500) + 6 * (739 - 700) + 12 * 739.
+    nd_tanf: 10_536
+
+# The same two families. The first parent earns $1,080 a month and paid $1,202.40
+# this year. In April $1,080 x 73% x 50% = $394.20 counts, so an ordered $100.20
+# gives $739 - $394.20 + $100.20 = $445.00 exactly. Single precision stores
+# $100.20 a trace too low.
+- name: An answer in cents keeps a separate family's whole dollar
+  period: 2026
+  input:
+    people:
+      a: &cents
+        age: 35
+        person_id: 1
+        employment_income_before_lsr: 12_960
+        child_support_expense: 1_202.40
+        nd_tanf_court_ordered_support_paid: {2026-01: 100.19, 2026-02: 100.19, 2026-03: 100.19, 2026-04: 100.19, 2026-05: 100.19, 2026-06: 100.19, 2026-07: 100.19, 2026-08: 100.19, 2026-09: 100.19, 2026-10: 100.19, 2026-11: 100.19, 2026-12: 100.19}
+      ac: &first_child {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      a2: &second_parent {age: 36, person_id: 3}
+      a2c: &second_child {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+      b:
+        <<: *cents
+        nd_tanf_court_ordered_support_paid: {2026-01: 100.20, 2026-02: 100.20, 2026-03: 100.20, 2026-04: 100.20, 2026-05: 100.20, 2026-06: 100.20, 2026-07: 100.20, 2026-08: 100.20, 2026-09: 100.20, 2026-10: 100.20, 2026-11: 100.20, 2026-12: 100.20}
+      bc: *first_child
+      b2: *second_parent
+      b2c: *second_child
+      c:
+        <<: *cents
+        nd_tanf_court_ordered_support_paid: {2026-01: 100.21, 2026-02: 100.21, 2026-03: 100.21, 2026-04: 100.21, 2026-05: 100.21, 2026-06: 100.21, 2026-07: 100.21, 2026-08: 100.21, 2026-09: 100.21, 2026-10: 100.21, 2026-11: 100.21, 2026-12: 100.21}
+      cc: *first_child
+      c2: *second_parent
+      c2c: *second_child
+      d: {age: 35, person_id: 1, employment_income_before_lsr: 12_960, child_support_expense: 1_202.40}
+      dc: *first_child
+      d2: *second_parent
+      d2c: *second_child
+    marital_units:
+      a: {members: [a]}
+      ac: {members: [ac]}
+      a2: {members: [a2]}
+      a2c: {members: [a2c]}
+      b: {members: [b]}
+      bc: {members: [bc]}
+      b2: {members: [b2]}
+      b2c: {members: [b2c]}
+      c: {members: [c]}
+      cc: {members: [cc]}
+      c2: {members: [c2]}
+      c2c: {members: [c2c]}
+      d: {members: [d]}
+      dc: {members: [dc]}
+      d2: {members: [d2]}
+      d2c: {members: [d2c]}
+    tax_units:
+      a: {members: [a, ac]}
+      a2: {members: [a2, a2c]}
+      b: {members: [b, bc]}
+      b2: {members: [b2, b2c]}
+      c: {members: [c, cc]}
+      c2: {members: [c2, c2c]}
+      d: {members: [d, dc]}
+      d2: {members: [d2, d2c]}
+    spm_units:
+      a: {members: [a, ac, a2, a2c]}
+      b: {members: [b, bc, b2, b2c]}
+      c: {members: [c, cc, c2, c2c]}
+      d: {members: [d, dc, d2, d2c]}
+    households:
+      a: {members: [a, ac, a2, a2c], state_code: ND}
+      b: {members: [b, bc, b2, b2c], state_code: ND}
+      c: {members: [c, cc, c2, c2c], state_code: ND}
+      d: {members: [d, dc, d2, d2c], state_code: ND}
+  output:
+    # $444.99, $445.00 and $445.01 in whole dollars, and $739 for the second
+    # family. Without answers the year's $1,202.40 / 12 = $100.20 counts.
+    nd_tanf:
+      2026-04: [1_183, 1_184, 1_184, 1_184]

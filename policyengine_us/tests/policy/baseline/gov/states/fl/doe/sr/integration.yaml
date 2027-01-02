@@ -493,8 +493,8 @@
   # person1 has a -10_000/month business loss, so gross countable income is
   # 3_000 - 10_000 = -7_000/month (well under the 55% SMI entry limit, so the
   # family is still income eligible). The copay is income * rate, so a negative
-  # income would yield a negative copay and, via max(expense - copay, 0), a
-  # benefit ABOVE the actual expense. Income is floored at 0 in the copay:
+  # income would yield a negative copay and a payment above the scheduled
+  # rate (payment = scheduled rate less copay). Income is floored at 0:
   #   copay = max(countable_income, 0) * rate = max(-7_000, 0) * 0.04 = 0
   # so the payment equals the scheduled reimbursement.
   period: 2026-01

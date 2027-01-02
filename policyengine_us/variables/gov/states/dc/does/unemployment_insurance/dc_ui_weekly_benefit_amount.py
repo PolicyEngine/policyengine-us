@@ -1,8 +1,25 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
+from policyengine_us.variables.gov.states.dc.does.unemployment_insurance._wages_left import (
+    most_high_quarter_wages,
+    wages_left,
+)
 
 
 class dc_ui_weekly_benefit_amount(Variable):
+    documentation = """
+    What the claim pays for a full week: the wages in the highest quarter
+    divided by 26, rounded down to a whole dollar and held to the maximum (D.C.
+    Code § 51-107(b) and (h)). It is $1 or $2 lower if the total is short of
+    1.5 times the highest quarter by up to $35 or $70 (§ 51-107(c)(2)). For
+    that comparison, wages in the highest quarter above the amount needed for
+    the maximum are left out.
+
+    A claimant who falls short of dc_ui_meets_requalifying_test can lose
+    wages under the same section, so that claim uses the wages left, from
+    dc_ui_high_quarter_wages_after_removal and
+    dc_ui_base_period_wages_after_removal.
+    """
+
     value_type = float
     entity = Person
     label = "District of Columbia UI weekly benefit amount"
@@ -13,22 +30,30 @@ class dc_ui_weekly_benefit_amount(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.dc.does.unemployment_insurance
-        high_quarter_wages = person("dc_ui_high_quarter_wages", period)
-        base_period_wages = person("dc_ui_base_period_wages", period)
+        # A claimant who falls short of the requalifying test keeps only some wages.
+        meets_test = person("dc_ui_meets_requalifying_test", period)
+        most_high_quarter = most_high_quarter_wages(p)
+        total_left, high_left, _ = wages_left(person, period, parameters)
+        high_quarter_wages = where(
+            meets_test,
+            person("dc_ui_high_quarter_wages", period),
+            high_left,
+        )
+        base_period_wages = where(
+            meets_test,
+            person("dc_ui_base_period_wages", period),
+            total_left,
+        )
         # D.C. Code § 51-107(h) rounds the weekly benefit down.
         weekly_benefit = min_(
             np.floor(high_quarter_wages / p.wba.divisor), p.wba.max_amount
         )
-        high_quarter_for_test = min_(
-            high_quarter_wages, p.wba.max_amount * p.wba.divisor
+        required_wages = p.eligibility.base_period_wages_multiplier * min_(
+            high_quarter_wages, most_high_quarter
         )
-        # In whole cents, so that wages exactly at the multiple have no shortfall.
-        required_cents = np.round(
-            p.eligibility.base_period_wages_multiplier
-            * whole_cents(high_quarter_for_test),
-            6,
-        )
-        shortfall = max_(required_cents - whole_cents(base_period_wages), 0) / 100
+        # Rounding to a millionth of a dollar removes float64 noise, so that wages
+        # exactly at the multiple have no shortfall, as entered or grown.
+        shortfall = max_(np.round(required_wages - base_period_wages, 6), 0)
         reduction = where(
             shortfall == 0,
             0,

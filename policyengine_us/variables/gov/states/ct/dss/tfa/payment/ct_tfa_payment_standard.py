@@ -17,7 +17,7 @@ class ct_tfa_payment_standard(Variable):
         p = parameters(period).gov.states.ct.dss.tfa.payment
 
         if p.regional_in_effect:
-            size = spm_unit("spm_unit_size", period.this_year)
+            size = spm_unit("ct_tfa_unit_size", period)
             capped_size = min_(size, p.max_unit_size)
             region = spm_unit.household("ct_tfa_region", period)
             region_a = region == region.possible_values.REGION_A
@@ -32,4 +32,5 @@ class ct_tfa_payment_standard(Variable):
             )
 
         need_standard = spm_unit("ct_tfa_need_standard", period)
-        return p.payment_standard_rate * need_standard
+        payment_standard = p.payment_standard_rate * need_standard
+        return np.ceil(payment_standard) if p.round_standards else payment_standard

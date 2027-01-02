@@ -18,7 +18,8 @@ class mi_homestead_property_tax_credit_eligible(Variable):
         p = parameters(period).gov.states.mi.tax.income.credits.homestead_property_tax
         taxable = tax_unit.members("mi_homestead_taxable_value", period)
         assessed = tax_unit.members("assessed_property_value", period)
-        property_value = tax_unit.sum(where(taxable == -1, assessed, taxable))
+        # Uprating can scale the -1 marker for a missing share.
+        property_value = tax_unit.sum(where(taxable < 0, assessed, taxable))
         property_value_eligible = property_value <= p.property_value_limit
         household_resources_eligible = (
             tax_unit("mi_household_resources", period) <= p.household_resources_limit

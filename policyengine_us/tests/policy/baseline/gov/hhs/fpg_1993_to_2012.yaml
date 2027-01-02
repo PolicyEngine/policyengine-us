@@ -1,0 +1,787 @@
+- name: 1993 guidelines for one and eight people in the contiguous US, Alaska and Hawaii
+  period: 1993
+  input:
+    people:
+      contiguous_us_1: {}
+      contiguous_us_8: {}
+      ak_1: {}
+      ak_8: {}
+      hi_1: {}
+      hi_8: {}
+    tax_units:
+      contiguous_us_1: {members: [contiguous_us_1], tax_unit_size: 1}
+      contiguous_us_8: {members: [contiguous_us_8], tax_unit_size: 8}
+      ak_1: {members: [ak_1], tax_unit_size: 1}
+      ak_8: {members: [ak_8], tax_unit_size: 8}
+      hi_1: {members: [hi_1], tax_unit_size: 1}
+      hi_8: {members: [hi_8], tax_unit_size: 8}
+    households:
+      contiguous_us_1: {members: [contiguous_us_1], state_group_str: CONTIGUOUS_US}
+      contiguous_us_8: {members: [contiguous_us_8], state_group_str: CONTIGUOUS_US}
+      ak_1: {members: [ak_1], state_group_str: AK}
+      ak_8: {members: [ak_8], state_group_str: AK}
+      hi_1: {members: [hi_1], state_group_str: HI}
+      hi_8: {members: [hi_8], state_group_str: HI}
+  output:
+    tax_unit_fpg: [6_970, 24_190, 8_700, 30_260, 8_040, 27_780]
+
+- name: 1994 guidelines for one and eight people in the contiguous US, Alaska and Hawaii
+  period: 1994
+  input:
+    people:
+      contiguous_us_1: {}
+      contiguous_us_8: {}
+      ak_1: {}
+      ak_8: {}
+      hi_1: {}
+      hi_8: {}
+    tax_units:
+      contiguous_us_1: {members: [contiguous_us_1], tax_unit_size: 1}
+      contiguous_us_8: {members: [contiguous_us_8], tax_unit_size: 8}
+      ak_1: {members: [ak_1], tax_unit_size: 1}
+      ak_8: {members: [ak_8], tax_unit_size: 8}
+      hi_1: {members: [hi_1], tax_unit_size: 1}
+      hi_8: {members: [hi_8], tax_unit_size: 8}
+    households:
+      contiguous_us_1: {members: [contiguous_us_1], state_group_str: CONTIGUOUS_US}
+      contiguous_us_8: {members: [contiguous_us_8], state_group_str: CONTIGUOUS_US}
+      ak_1: {members: [ak_1], state_group_str: AK}
+      ak_8: {members: [ak_8], state_group_str: AK}
+      hi_1: {members: [hi_1], state_group_str: HI}
+      hi_8: {members: [hi_8], state_group_str: HI}
+  output:
+    tax_unit_fpg: [7_360, 24_720, 9_200, 30_900, 8_470, 28_420]
+
+- name: 1995 guidelines for one and eight people in the contiguous US, Alaska and Hawaii
+  period: 1995
+  input:
+    people:
+      contiguous_us_1: {}
+      contiguous_us_8: {}
+      ak_1: {}
+      ak_8: {}
+      hi_1: {}
+      hi_8: {}
+    tax_units:
+      contiguous_us_1: {members: [contiguous_us_1], tax_unit_size: 1}
+      contiguous_us_8: {members: [contiguous_us_8], tax_unit_size: 8}
+      ak_1: {members: [ak_1], tax_unit_size: 1}
+      ak_8: {members: [ak_8], tax_unit_size: 8}
+      hi_1: {members: [hi_1], tax_unit_size: 1}
+      hi_8: {members: [hi_8], tax_unit_size: 8}
+    households:
+      contiguous_us_1: {members: [contiguous_us_1], state_group_str: CONTIGUOUS_US}
+      contiguous_us_8: {members: [contiguous_us_8], state_group_str: CONTIGUOUS_US}
+      ak_1: {members: [ak_1], state_group_str: AK}
+      ak_8: {members: [ak_8], state_group_str: AK}
+      hi_1: {members: [hi_1], state_group_str: HI}
+      hi_8: {members: [hi_8], state_group_str: HI}
+  output:
+    tax_unit_fpg: [7_470, 25_390, 9_340, 31_740, 8_610, 29_190]
+
+- name: 1996 guidelines for one and eight people in the contiguous US, Alaska and Hawaii
+  period: 1996
+  input:
+    people:
+      contiguous_us_1: {}
+      contiguous_us_8: {}
+      ak_1: {}
+      ak_8: {}
+      hi_1: {}
+      hi_8: {}
+    tax_units:
+      contiguous_us_1: {members: [contiguous_us_1], tax_unit_size: 1}
+      contiguous_us_8: {members: [contiguous_us_8], tax_unit_size: 8}
+      ak_1: {members: [ak_1], tax_unit_size: 1}
+      ak_8: {members: [ak_8], tax_unit_size: 8}
+      hi_1: {members: [hi_1], tax_unit_size: 1}
+      hi_8: {members: [hi_8], tax_unit_size: 8}
+    households:
+      contiguous_us_1: {members: [contiguous_us_1], state_group_str: CONTIGUOUS_US}
+      contiguous_us_8: {members: [contiguous_us_8], state_group_str: CONTIGUOUS_US}
+      ak_1: {members: [ak_1], state_group_str: AK}
+      ak_8: {members: [ak_8], state_group_str: AK}
+      hi_1: {members: [hi_1], state_group_str: HI}
+      hi_8: {members: [hi_8], state_group_str: HI}
+  output:
+    tax_unit_fpg: [7_740, 26_080, 9_660, 32_620, 8_910, 29_980]
+
+- name: 1997 guidelines for one and eight people in the contiguous US, Alaska and Hawaii
+  period: 1997
+  input:
+    people:
+      contiguous_us_1: {}
+      contiguous_us_8: {}
+      ak_1: {}
+      ak_8: {}
+      hi_1: {}
+      hi_8: {}
+    tax_units:
+      contiguous_us_1: {members: [contiguous_us_1], tax_unit_size: 1}
+      contiguous_us_8: {members: [contiguous_us_8], tax_unit_size: 8}
+      ak_1: {members: [ak_1], tax_unit_size: 1}
+      ak_8: {members: [ak_8], tax_unit_size: 8}
+      hi_1: {members: [hi_1], tax_unit_size: 1}
+      hi_8: {members: [hi_8], tax_unit_size: 8}
+    households:
+      contiguous_us_1: {members: [contiguous_us_1], state_group_str: CONTIGUOUS_US}
+      contiguous_us_8: {members: [contiguous_us_8], state_group_str: CONTIGUOUS_US}
+      ak_1: {members: [ak_1], state_group_str: AK}
+      ak_8: {members: [ak_8], state_group_str: AK}
+      hi_1: {members: [hi_1], state_group_str: HI}
+      hi_8: {members: [hi_8], state_group_str: HI}
+  output:
+    tax_unit_fpg: [7_890, 26_930, 9_870, 33_670, 9_070, 30_980]
+
+- name: 1998 guidelines for one and eight people in the contiguous US, Alaska and Hawaii
+  period: 1998
+  input:
+    people:
+      contiguous_us_1: {}
+      contiguous_us_8: {}
+      ak_1: {}
+      ak_8: {}
+      hi_1: {}
+      hi_8: {}
+    tax_units:
+      contiguous_us_1: {members: [contiguous_us_1], tax_unit_size: 1}
+      contiguous_us_8: {members: [contiguous_us_8], tax_unit_size: 8}
+      ak_1: {members: [ak_1], tax_unit_size: 1}
+      ak_8: {members: [ak_8], tax_unit_size: 8}
+      hi_1: {members: [hi_1], tax_unit_size: 1}
+      hi_8: {members: [hi_8], tax_unit_size: 8}
+    households:
+      contiguous_us_1: {members: [contiguous_us_1], state_group_str: CONTIGUOUS_US}
+      contiguous_us_8: {members: [contiguous_us_8], state_group_str: CONTIGUOUS_US}
+      ak_1: {members: [ak_1], state_group_str: AK}
+      ak_8: {members: [ak_8], state_group_str: AK}
+      hi_1: {members: [hi_1], state_group_str: HI}
+      hi_8: {members: [hi_8], state_group_str: HI}
+  output:
+    tax_unit_fpg: [8_050, 27_650, 10_070, 34_570, 9_260, 31_800]
+
+- name: 1999 guidelines for one and eight people in the contiguous US, Alaska and Hawaii
+  period: 1999
+  input:
+    people:
+      contiguous_us_1: {}
+      contiguous_us_8: {}
+      ak_1: {}
+      ak_8: {}
+      hi_1: {}
+      hi_8: {}
+    tax_units:
+      contiguous_us_1: {members: [contiguous_us_1], tax_unit_size: 1}
+      contiguous_us_8: {members: [contiguous_us_8], tax_unit_size: 8}
+      ak_1: {members: [ak_1], tax_unit_size: 1}
+      ak_8: {members: [ak_8], tax_unit_size: 8}
+      hi_1: {members: [hi_1], tax_unit_size: 1}
+      hi_8: {members: [hi_8], tax_unit_size: 8}
+    households:
+      contiguous_us_1: {members: [contiguous_us_1], state_group_str: CONTIGUOUS_US}
+      contiguous_us_8: {members: [contiguous_us_8], state_group_str: CONTIGUOUS_US}
+      ak_1: {members: [ak_1], state_group_str: AK}
+      ak_8: {members: [ak_8], state_group_str: AK}
+      hi_1: {members: [hi_1], state_group_str: HI}
+      hi_8: {members: [hi_8], state_group_str: HI}
+  output:
+    tax_unit_fpg: [8_240, 27_980, 10_320, 34_960, 9_490, 32_170]
+
+- name: 2000 guidelines for one and eight people in the contiguous US, Alaska and Hawaii
+  period: 2000
+  input:
+    people:
+      contiguous_us_1: {}
+      contiguous_us_8: {}
+      ak_1: {}
+      ak_8: {}
+      hi_1: {}
+      hi_8: {}
+    tax_units:
+      contiguous_us_1: {members: [contiguous_us_1], tax_unit_size: 1}
+      contiguous_us_8: {members: [contiguous_us_8], tax_unit_size: 8}
+      ak_1: {members: [ak_1], tax_unit_size: 1}
+      ak_8: {members: [ak_8], tax_unit_size: 8}
+      hi_1: {members: [hi_1], tax_unit_size: 1}
+      hi_8: {members: [hi_8], tax_unit_size: 8}
+    households:
+      contiguous_us_1: {members: [contiguous_us_1], state_group_str: CONTIGUOUS_US}
+      contiguous_us_8: {members: [contiguous_us_8], state_group_str: CONTIGUOUS_US}
+      ak_1: {members: [ak_1], state_group_str: AK}
+      ak_8: {members: [ak_8], state_group_str: AK}
+      hi_1: {members: [hi_1], state_group_str: HI}
+      hi_8: {members: [hi_8], state_group_str: HI}
+  output:
+    tax_unit_fpg: [8_350, 28_650, 10_430, 35_840, 9_590, 32_970]
+
+- name: 2001 guidelines for one and eight people in the contiguous US, Alaska and Hawaii
+  period: 2001
+  input:
+    people:
+      contiguous_us_1: {}
+      contiguous_us_8: {}
+      ak_1: {}
+      ak_8: {}
+      hi_1: {}
+      hi_8: {}
+    tax_units:
+      contiguous_us_1: {members: [contiguous_us_1], tax_unit_size: 1}
+      contiguous_us_8: {members: [contiguous_us_8], tax_unit_size: 8}
+      ak_1: {members: [ak_1], tax_unit_size: 1}
+      ak_8: {members: [ak_8], tax_unit_size: 8}
+      hi_1: {members: [hi_1], tax_unit_size: 1}
+      hi_8: {members: [hi_8], tax_unit_size: 8}
+    households:
+      contiguous_us_1: {members: [contiguous_us_1], state_group_str: CONTIGUOUS_US}
+      contiguous_us_8: {members: [contiguous_us_8], state_group_str: CONTIGUOUS_US}
+      ak_1: {members: [ak_1], state_group_str: AK}
+      ak_8: {members: [ak_8], state_group_str: AK}
+      hi_1: {members: [hi_1], state_group_str: HI}
+      hi_8: {members: [hi_8], state_group_str: HI}
+  output:
+    tax_unit_fpg: [8_590, 29_730, 10_730, 37_190, 9_890, 34_180]
+
+- name: 2002 guidelines for one and eight people in the contiguous US, Alaska and Hawaii
+  period: 2002
+  input:
+    people:
+      contiguous_us_1: {}
+      contiguous_us_8: {}
+      ak_1: {}
+      ak_8: {}
+      hi_1: {}
+      hi_8: {}
+    tax_units:
+      contiguous_us_1: {members: [contiguous_us_1], tax_unit_size: 1}
+      contiguous_us_8: {members: [contiguous_us_8], tax_unit_size: 8}
+      ak_1: {members: [ak_1], tax_unit_size: 1}
+      ak_8: {members: [ak_8], tax_unit_size: 8}
+      hi_1: {members: [hi_1], tax_unit_size: 1}
+      hi_8: {members: [hi_8], tax_unit_size: 8}
+    households:
+      contiguous_us_1: {members: [contiguous_us_1], state_group_str: CONTIGUOUS_US}
+      contiguous_us_8: {members: [contiguous_us_8], state_group_str: CONTIGUOUS_US}
+      ak_1: {members: [ak_1], state_group_str: AK}
+      ak_8: {members: [ak_8], state_group_str: AK}
+      hi_1: {members: [hi_1], state_group_str: HI}
+      hi_8: {members: [hi_8], state_group_str: HI}
+  output:
+    tax_unit_fpg: [8_860, 30_420, 11_080, 38_030, 10_200, 34_980]
+
+- name: 2003 guidelines for one and eight people in the contiguous US, Alaska and Hawaii
+  period: 2003
+  input:
+    people:
+      contiguous_us_1: {}
+      contiguous_us_8: {}
+      ak_1: {}
+      ak_8: {}
+      hi_1: {}
+      hi_8: {}
+    tax_units:
+      contiguous_us_1: {members: [contiguous_us_1], tax_unit_size: 1}
+      contiguous_us_8: {members: [contiguous_us_8], tax_unit_size: 8}
+      ak_1: {members: [ak_1], tax_unit_size: 1}
+      ak_8: {members: [ak_8], tax_unit_size: 8}
+      hi_1: {members: [hi_1], tax_unit_size: 1}
+      hi_8: {members: [hi_8], tax_unit_size: 8}
+    households:
+      contiguous_us_1: {members: [contiguous_us_1], state_group_str: CONTIGUOUS_US}
+      contiguous_us_8: {members: [contiguous_us_8], state_group_str: CONTIGUOUS_US}
+      ak_1: {members: [ak_1], state_group_str: AK}
+      ak_8: {members: [ak_8], state_group_str: AK}
+      hi_1: {members: [hi_1], state_group_str: HI}
+      hi_8: {members: [hi_8], state_group_str: HI}
+  output:
+    tax_unit_fpg: [8_980, 30_960, 11_210, 38_720, 10_330, 35_600]
+
+- name: 2004 guidelines for one and eight people in the contiguous US, Alaska and Hawaii
+  period: 2004
+  input:
+    people:
+      contiguous_us_1: {}
+      contiguous_us_8: {}
+      ak_1: {}
+      ak_8: {}
+      hi_1: {}
+      hi_8: {}
+    tax_units:
+      contiguous_us_1: {members: [contiguous_us_1], tax_unit_size: 1}
+      contiguous_us_8: {members: [contiguous_us_8], tax_unit_size: 8}
+      ak_1: {members: [ak_1], tax_unit_size: 1}
+      ak_8: {members: [ak_8], tax_unit_size: 8}
+      hi_1: {members: [hi_1], tax_unit_size: 1}
+      hi_8: {members: [hi_8], tax_unit_size: 8}
+    households:
+      contiguous_us_1: {members: [contiguous_us_1], state_group_str: CONTIGUOUS_US}
+      contiguous_us_8: {members: [contiguous_us_8], state_group_str: CONTIGUOUS_US}
+      ak_1: {members: [ak_1], state_group_str: AK}
+      ak_8: {members: [ak_8], state_group_str: AK}
+      hi_1: {members: [hi_1], state_group_str: HI}
+      hi_8: {members: [hi_8], state_group_str: HI}
+  output:
+    tax_unit_fpg: [9_310, 31_570, 11_630, 39_490, 10_700, 36_320]
+
+- name: 2005 guidelines for one and eight people in the contiguous US, Alaska and Hawaii
+  period: 2005
+  input:
+    people:
+      contiguous_us_1: {}
+      contiguous_us_8: {}
+      ak_1: {}
+      ak_8: {}
+      hi_1: {}
+      hi_8: {}
+    tax_units:
+      contiguous_us_1: {members: [contiguous_us_1], tax_unit_size: 1}
+      contiguous_us_8: {members: [contiguous_us_8], tax_unit_size: 8}
+      ak_1: {members: [ak_1], tax_unit_size: 1}
+      ak_8: {members: [ak_8], tax_unit_size: 8}
+      hi_1: {members: [hi_1], tax_unit_size: 1}
+      hi_8: {members: [hi_8], tax_unit_size: 8}
+    households:
+      contiguous_us_1: {members: [contiguous_us_1], state_group_str: CONTIGUOUS_US}
+      contiguous_us_8: {members: [contiguous_us_8], state_group_str: CONTIGUOUS_US}
+      ak_1: {members: [ak_1], state_group_str: AK}
+      ak_8: {members: [ak_8], state_group_str: AK}
+      hi_1: {members: [hi_1], state_group_str: HI}
+      hi_8: {members: [hi_8], state_group_str: HI}
+  output:
+    tax_unit_fpg: [9_570, 32_390, 11_950, 40_510, 11_010, 37_260]
+
+- name: 2006 guidelines for one and eight people in the contiguous US, Alaska and Hawaii
+  period: 2006
+  input:
+    people:
+      contiguous_us_1: {}
+      contiguous_us_8: {}
+      ak_1: {}
+      ak_8: {}
+      hi_1: {}
+      hi_8: {}
+    tax_units:
+      contiguous_us_1: {members: [contiguous_us_1], tax_unit_size: 1}
+      contiguous_us_8: {members: [contiguous_us_8], tax_unit_size: 8}
+      ak_1: {members: [ak_1], tax_unit_size: 1}
+      ak_8: {members: [ak_8], tax_unit_size: 8}
+      hi_1: {members: [hi_1], tax_unit_size: 1}
+      hi_8: {members: [hi_8], tax_unit_size: 8}
+    households:
+      contiguous_us_1: {members: [contiguous_us_1], state_group_str: CONTIGUOUS_US}
+      contiguous_us_8: {members: [contiguous_us_8], state_group_str: CONTIGUOUS_US}
+      ak_1: {members: [ak_1], state_group_str: AK}
+      ak_8: {members: [ak_8], state_group_str: AK}
+      hi_1: {members: [hi_1], state_group_str: HI}
+      hi_8: {members: [hi_8], state_group_str: HI}
+  output:
+    tax_unit_fpg: [9_800, 33_600, 12_250, 42_000, 11_270, 38_640]
+
+- name: 2007 guidelines for one and eight people in the contiguous US, Alaska and Hawaii
+  period: 2007
+  input:
+    people:
+      contiguous_us_1: {}
+      contiguous_us_8: {}
+      ak_1: {}
+      ak_8: {}
+      hi_1: {}
+      hi_8: {}
+    tax_units:
+      contiguous_us_1: {members: [contiguous_us_1], tax_unit_size: 1}
+      contiguous_us_8: {members: [contiguous_us_8], tax_unit_size: 8}
+      ak_1: {members: [ak_1], tax_unit_size: 1}
+      ak_8: {members: [ak_8], tax_unit_size: 8}
+      hi_1: {members: [hi_1], tax_unit_size: 1}
+      hi_8: {members: [hi_8], tax_unit_size: 8}
+    households:
+      contiguous_us_1: {members: [contiguous_us_1], state_group_str: CONTIGUOUS_US}
+      contiguous_us_8: {members: [contiguous_us_8], state_group_str: CONTIGUOUS_US}
+      ak_1: {members: [ak_1], state_group_str: AK}
+      ak_8: {members: [ak_8], state_group_str: AK}
+      hi_1: {members: [hi_1], state_group_str: HI}
+      hi_8: {members: [hi_8], state_group_str: HI}
+  output:
+    tax_unit_fpg: [10_210, 34_570, 12_770, 43_220, 11_750, 39_750]
+
+- name: 2008 guidelines for one and eight people in the contiguous US, Alaska and Hawaii
+  period: 2008
+  input:
+    people:
+      contiguous_us_1: {}
+      contiguous_us_8: {}
+      ak_1: {}
+      ak_8: {}
+      hi_1: {}
+      hi_8: {}
+    tax_units:
+      contiguous_us_1: {members: [contiguous_us_1], tax_unit_size: 1}
+      contiguous_us_8: {members: [contiguous_us_8], tax_unit_size: 8}
+      ak_1: {members: [ak_1], tax_unit_size: 1}
+      ak_8: {members: [ak_8], tax_unit_size: 8}
+      hi_1: {members: [hi_1], tax_unit_size: 1}
+      hi_8: {members: [hi_8], tax_unit_size: 8}
+    households:
+      contiguous_us_1: {members: [contiguous_us_1], state_group_str: CONTIGUOUS_US}
+      contiguous_us_8: {members: [contiguous_us_8], state_group_str: CONTIGUOUS_US}
+      ak_1: {members: [ak_1], state_group_str: AK}
+      ak_8: {members: [ak_8], state_group_str: AK}
+      hi_1: {members: [hi_1], state_group_str: HI}
+      hi_8: {members: [hi_8], state_group_str: HI}
+  output:
+    tax_unit_fpg: [10_400, 35_600, 13_000, 44_500, 11_960, 40_940]
+
+- name: 2009 guidelines for one and eight people in the contiguous US, Alaska and Hawaii
+  period: 2009
+  input:
+    people:
+      contiguous_us_1: {}
+      contiguous_us_8: {}
+      ak_1: {}
+      ak_8: {}
+      hi_1: {}
+      hi_8: {}
+    tax_units:
+      contiguous_us_1: {members: [contiguous_us_1], tax_unit_size: 1}
+      contiguous_us_8: {members: [contiguous_us_8], tax_unit_size: 8}
+      ak_1: {members: [ak_1], tax_unit_size: 1}
+      ak_8: {members: [ak_8], tax_unit_size: 8}
+      hi_1: {members: [hi_1], tax_unit_size: 1}
+      hi_8: {members: [hi_8], tax_unit_size: 8}
+    households:
+      contiguous_us_1: {members: [contiguous_us_1], state_group_str: CONTIGUOUS_US}
+      contiguous_us_8: {members: [contiguous_us_8], state_group_str: CONTIGUOUS_US}
+      ak_1: {members: [ak_1], state_group_str: AK}
+      ak_8: {members: [ak_8], state_group_str: AK}
+      hi_1: {members: [hi_1], state_group_str: HI}
+      hi_8: {members: [hi_8], state_group_str: HI}
+  output:
+    tax_unit_fpg: [10_830, 37_010, 13_530, 46_290, 12_460, 42_560]
+
+- name: 2010 guidelines for one and eight people in the contiguous US, Alaska and Hawaii
+  period: 2010
+  input:
+    people:
+      contiguous_us_1: {}
+      contiguous_us_8: {}
+      ak_1: {}
+      ak_8: {}
+      hi_1: {}
+      hi_8: {}
+    tax_units:
+      contiguous_us_1: {members: [contiguous_us_1], tax_unit_size: 1}
+      contiguous_us_8: {members: [contiguous_us_8], tax_unit_size: 8}
+      ak_1: {members: [ak_1], tax_unit_size: 1}
+      ak_8: {members: [ak_8], tax_unit_size: 8}
+      hi_1: {members: [hi_1], tax_unit_size: 1}
+      hi_8: {members: [hi_8], tax_unit_size: 8}
+    households:
+      contiguous_us_1: {members: [contiguous_us_1], state_group_str: CONTIGUOUS_US}
+      contiguous_us_8: {members: [contiguous_us_8], state_group_str: CONTIGUOUS_US}
+      ak_1: {members: [ak_1], state_group_str: AK}
+      ak_8: {members: [ak_8], state_group_str: AK}
+      hi_1: {members: [hi_1], state_group_str: HI}
+      hi_8: {members: [hi_8], state_group_str: HI}
+  output:
+    tax_unit_fpg: [10_830, 37_010, 13_530, 46_290, 12_460, 42_560]
+
+- name: 2012 guidelines for one and eight people in the contiguous US, Alaska and Hawaii
+  period: 2012
+  input:
+    people:
+      contiguous_us_1: {}
+      contiguous_us_8: {}
+      ak_1: {}
+      ak_8: {}
+      hi_1: {}
+      hi_8: {}
+    tax_units:
+      contiguous_us_1: {members: [contiguous_us_1], tax_unit_size: 1}
+      contiguous_us_8: {members: [contiguous_us_8], tax_unit_size: 8}
+      ak_1: {members: [ak_1], tax_unit_size: 1}
+      ak_8: {members: [ak_8], tax_unit_size: 8}
+      hi_1: {members: [hi_1], tax_unit_size: 1}
+      hi_8: {members: [hi_8], tax_unit_size: 8}
+    households:
+      contiguous_us_1: {members: [contiguous_us_1], state_group_str: CONTIGUOUS_US}
+      contiguous_us_8: {members: [contiguous_us_8], state_group_str: CONTIGUOUS_US}
+      ak_1: {members: [ak_1], state_group_str: AK}
+      ak_8: {members: [ak_8], state_group_str: AK}
+      hi_1: {members: [hi_1], state_group_str: HI}
+      hi_8: {members: [hi_8], state_group_str: HI}
+  output:
+    tax_unit_fpg: [11_170, 38_890, 13_970, 48_620, 12_860, 44_710]
+
+- name: 2009 SPM guideline for 3 people in CONTIGUOUS_US
+  period: 2009
+  input:
+    spm_unit_size: 3
+    state_group_str: CONTIGUOUS_US
+  output:
+    spm_unit_fpg: 18_310
+
+- name: 2001 SPM guideline for 3 people in AK
+  period: 2001
+  input:
+    spm_unit_size: 3
+    state_group_str: AK
+  output:
+    spm_unit_fpg: 18_290
+
+- name: 1996 SPM guideline for 3 people in HI
+  period: 1996
+  input:
+    spm_unit_size: 3
+    state_group_str: HI
+  output:
+    spm_unit_fpg: 14_930
+
+- name: 2012 SPM guideline for 3 people in CONTIGUOUS_US
+  period: 2012
+  input:
+    spm_unit_size: 3
+    state_group_str: CONTIGUOUS_US
+  output:
+    spm_unit_fpg: 19_090
+
+- name: 2010 SPM guideline for 2 people in CONTIGUOUS_US
+  period: 2010
+  input:
+    spm_unit_size: 2
+    state_group_str: CONTIGUOUS_US
+  output:
+    spm_unit_fpg: 14_570
+
+- name: 2009 FCC ratio for 2 people in TX
+  period: 2009
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      p0: {fcc_gross_income_person: 13_594}
+      p1: {fcc_gross_income_person: 5_400}
+    spm_units:
+      family: {members: [p0, p1]}
+    households:
+      home: {members: [p0, p1], state_code: TX}
+  output:
+    fcc_fpg_ratio: 1.303638
+
+- name: 2012 FCC ratio for 2 people in TX
+  period: 2012
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      p0: {fcc_gross_income_person: 11_030}
+      p1: {fcc_gross_income_person: 5_400}
+    spm_units:
+      family: {members: [p0, p1]}
+    households:
+      home: {members: [p0, p1], state_code: TX}
+  output:
+    fcc_fpg_ratio: 1.085922
+
+- name: 2001 FCC ratio for 4 people in AK
+  period: 2001
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      p0: {fcc_gross_income_person: 22_070}
+      p1: {fcc_gross_income_person: 0}
+      p2: {fcc_gross_income_person: 0}
+      p3: {fcc_gross_income_person: 0}
+    spm_units:
+      family: {members: [p0, p1, p2, p3]}
+    households:
+      home: {members: [p0, p1, p2, p3], state_code: AK}
+  output:
+    fcc_fpg_ratio: 1
+
+- name: January 2006 MSP couple in AK
+  period: 2006-01
+  absolute_error_margin: 0.01
+  input:
+    msp_tests_as_couple: true
+    state_code: {2006: AK}
+  output:
+    msp_fpg: 1_375
+
+- name: January 2006 MSP couple in HI
+  period: 2006-01
+  absolute_error_margin: 0.01
+  input:
+    msp_tests_as_couple: true
+    state_code: {2006: HI}
+  output:
+    msp_fpg: 1_265
+
+- name: SNAP guideline for one person in 2009-09
+  period: 2009-09
+  absolute_error_margin: 0.01
+  input:
+    snap_unit_size: 1
+    state_code: {2009: TX}
+  output:
+    snap_fpg: 866.67
+
+- name: SNAP guideline for one person in 2009-10
+  period: 2009-10
+  absolute_error_margin: 0.01
+  input:
+    snap_unit_size: 1
+    state_code: {2009: TX}
+  output:
+    snap_fpg: 902.5
+
+- name: SNAP guideline for one person in 2011-09
+  period: 2011-09
+  absolute_error_margin: 0.01
+  input:
+    snap_unit_size: 1
+    state_code: {2011: TX}
+  output:
+    snap_fpg: 902.5
+
+- name: SNAP guideline for one person in 2011-10
+  period: 2011-10
+  absolute_error_margin: 0.01
+  input:
+    snap_unit_size: 1
+    state_code: {2011: TX}
+  output:
+    snap_fpg: 907.5
+
+- name: SNAP guideline for one person in 2012-09
+  period: 2012-09
+  absolute_error_margin: 0.01
+  input:
+    snap_unit_size: 1
+    state_code: {2012: TX}
+  output:
+    snap_fpg: 907.5
+
+- name: SNAP guideline for one person in 2012-10
+  period: 2012-10
+  absolute_error_margin: 0.01
+  input:
+    snap_unit_size: 1
+    state_code: {2012: TX}
+  output:
+    snap_fpg: 930.83
+
+- name: SNAP guideline for one person in 2013-09
+  period: 2013-09
+  absolute_error_margin: 0.01
+  input:
+    snap_unit_size: 1
+    state_code: {2013: TX}
+  output:
+    snap_fpg: 930.83
+
+- name: SNAP guideline for one person in 2013-10
+  period: 2013-10
+  absolute_error_margin: 0.01
+  input:
+    snap_unit_size: 1
+    state_code: {2013: TX}
+  output:
+    snap_fpg: 957.5
+
+- name: TANF guideline for three people in 2009-09
+  period: 2009-09
+  absolute_error_margin: 0.01
+  input:
+    spm_unit_size: {2009: 3}
+    state_code: {2009: TX}
+  output:
+    tanf_fpg: 1_466.67
+
+- name: TANF guideline for three people in 2009-10
+  period: 2009-10
+  absolute_error_margin: 0.01
+  input:
+    spm_unit_size: {2009: 3}
+    state_code: {2009: TX}
+  output:
+    tanf_fpg: 1_525.83
+
+- name: Texas parent receives $5,000 against half of $10,830 in estimated support
+  period: 2009
+  input:
+    age: 70
+    is_parent_of_filer_or_spouse: true
+    state_code: TX
+    care_and_support_payments_from_tax_filer: 5_000
+  output:
+    tax_filer_provides_over_half_of_support: false
+
+- name: Texas parent receives $5,416 against half of $10,830 in estimated support
+  period: 2009
+  input:
+    age: 70
+    is_parent_of_filer_or_spouse: true
+    state_code: TX
+    care_and_support_payments_from_tax_filer: 5_416
+  output:
+    tax_filer_provides_over_half_of_support: true
+
+- name: A support payment in one household leaves the other household without figures
+  period: 2009
+  input:
+    people:
+      parent: {age: 70, care_and_support_payments_from_tax_filer: 5_000}
+      other: {age: 70}
+    tax_units:
+      first: {members: [parent]}
+      second: {members: [other]}
+    households:
+      first: {members: [parent], state_code: TX}
+      second: {members: [other], state_code: TX}
+  output:
+    tax_filer_provides_over_half_of_support: [false, true]
+
+- name: 1992 guideline for one person in CONTIGUOUS_US
+  period: 1992
+  input:
+    tax_unit_size: 1
+    state_group_str: CONTIGUOUS_US
+  output:
+    tax_unit_fpg: 6_810
+
+- name: 2011 guideline for one person in CONTIGUOUS_US
+  period: 2011
+  input:
+    tax_unit_size: 1
+    state_group_str: CONTIGUOUS_US
+  output:
+    tax_unit_fpg: 10_890
+
+- name: 2013 guideline for one person in CONTIGUOUS_US
+  period: 2013
+  input:
+    tax_unit_size: 1
+    state_group_str: CONTIGUOUS_US
+  output:
+    tax_unit_fpg: 11_490
+
+- name: 2006 guideline for one person in GU
+  period: 2006
+  input:
+    tax_unit_size: 1
+    state_group_str: GU
+  output:
+    tax_unit_fpg: 0
+
+- name: 2006 guideline for one person in PR
+  period: 2006
+  input:
+    tax_unit_size: 1
+    state_group_str: PR
+  output:
+    tax_unit_fpg: 0
+
+- name: 2006 guideline for one person in VI
+  period: 2006
+  input:
+    tax_unit_size: 1
+    state_group_str: VI
+  output:
+    tax_unit_fpg: 0

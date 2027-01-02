@@ -175,10 +175,11 @@
   output:
     # The income of the first month counts from the second to the twelfth month.
     ak_ccap_countable_income_at_certification: [0, 2_100, 2_200, 0]
-    # 2022 schedule: 2,300 is from 35% (2,064) to under 43% (2,536), 5%, 115.
+    # November 30, 2026 renews in November 2027. On the 2026 schedule,
+    # 3% of 2,300 is 69 (7 AAC 41.305(a) and 41.335(e)).
     # 2026 schedule: from 26% (1,895) to under 38% (2,770), 3%:
     # 63 on 2,100, 66 on 2,200 and 69 on 2,300.
-    ak_ccap_copay: [115, 63, 66, 69]
+    ak_ccap_copay: [69, 63, 66, 69]
 
 - name: A family of eighteen keeps its copay outside the posted sizes.
   period: 2027-01

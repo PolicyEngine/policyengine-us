@@ -15,7 +15,7 @@ class in_eap_possible_exchange_student(Variable):
     )
 
     def formula(person, period, parameters):
-        # Section 3.3 leaves out foreign exchange students, and no input names one. A
+        # Without a stated type, use the Section 3.3 approximation below. A
         # student who is neither a citizen nor a qualified noncitizen can be one, or can
         # be a relative or a roommate.
         noncitizen = ~person("is_citizen_or_legal_immigrant", period)
@@ -27,4 +27,9 @@ class in_eap_possible_exchange_student(Variable):
         )
         # With anyone but other such students in the SPM unit, the student looks like a
         # relative too.
-        return person.spm_unit.all(noncitizen & (secondary | college))
+        resident = person("in_eap_resident_type", period)
+        types = resident.possible_values
+        inferred = person.spm_unit.all(noncitizen & (secondary | college))
+        return where(
+            resident == types.NOT_STATED, inferred, resident == types.EXCHANGE_STUDENT
+        )

@@ -1,0 +1,71 @@
+# FSSA 3450.45.10.05: the income of a parent without an eligible status counts after
+# $90 and the grant for the people left out.
+- name: An excluded mother before and after the first dated amounts
+  period: 1997
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother:
+        age: 30
+        person_id: 51
+        immigration_status: UNDOCUMENTED
+        tanf_gross_earned_income: {1997-09: 400, 1997-10: 400}
+        tanf_gross_unearned_income: {1997-09: 0, 1997-10: 0}
+        ssi: {1997-09: 0, 1997-10: 0}
+      child:
+        age: 5
+        person_id: 52
+        parent_1_id: 51
+        tanf_gross_earned_income: {1997-09: 0, 1997-10: 0}
+        tanf_gross_unearned_income: {1997-09: 0, 1997-10: 0}
+        ssi: {1997-09: 0, 1997-10: 0}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [mother, child]}
+    spm_units:
+      family: {members: [mother, child]}
+    households:
+      family: {members: [mother, child], state_code: IN}
+  output:
+    # $400 - $90 - $139 = $171. September has the amounts of October.
+    in_tanf_gross_income: {1997-09: 171, 1997-10: 171}
+
+- name: A grandmother's one own child is her grown daughter
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      grandmother0: {age: {2026: 60}, person_id: {2026: 51}, own_children_in_household: {2026: 1}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 706.99}
+      mother0: {age: {2026: 40}, person_id: {2026: 52}, parent_1_id: {2026: 51}, parent_2_id: {2026: 90}}
+      child0_0: {age: {2026: 5}}
+      child0_1: {age: {2026: 8}}
+      grandmother1: {age: {2026: 60}, person_id: {2026: 61}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 706.99}
+      mother1: {age: {2026: 40}, person_id: {2026: 62}, parent_1_id: {2026: 61}, parent_2_id: {2026: 90}}
+      child1_0: {age: {2026: 5}, person_id: {2026: 63}, parent_1_id: {2026: 62}, parent_2_id: {2026: 90}}
+      child1_1: {age: {2026: 8}, person_id: {2026: 64}, parent_1_id: {2026: 62}, parent_2_id: {2026: 90}}
+    marital_units:
+      grandmother0: {members: [grandmother0]}
+      mother0: {members: [mother0]}
+      child0_0: {members: [child0_0]}
+      child0_1: {members: [child0_1]}
+      grandmother1: {members: [grandmother1]}
+      mother1: {members: [mother1]}
+      child1_0: {members: [child1_0]}
+      child1_1: {members: [child1_1]}
+    tax_units:
+      older0: {members: [grandmother0]}
+      younger0: {members: [mother0, child0_0, child0_1]}
+      older1: {members: [grandmother1]}
+      younger1: {members: [mother1, child1_0, child1_1]}
+    spm_units:
+      family0: {members: [grandmother0, mother0, child0_0, child0_1]}
+      family1: {members: [grandmother1, mother1, child1_0, child1_1]}
+    households:
+      home0: {members: [grandmother0, mother0, child0_0, child0_1], state_code: {2026: IN}}
+      home1: {members: [grandmother1, mother1, child1_0, child1_1], state_code: {2026: IN}}
+  output:
+    # The first grandmother's count and the second home's ids say that she isn't
+    # the children's parent. The grant for three people is $513.
+    in_tanf: [513, 513]

@@ -513,9 +513,9 @@
       housed: {members: [housed_parent, housed_child], state_code: {2024: MN, 2025: MN, 2026: MN}}
   output:
     ssi_federal_living_arrangement:
-      2024-01: [OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD, OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD]
-      2025-01: [OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD, OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD]
-      2026-01: [OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD, OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD]
+      2024-01: [OWN_HOUSEHOLD, OWN_HOUSEHOLD, OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD]
+      2025-01: [OWN_HOUSEHOLD, OWN_HOUSEHOLD, OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD]
+      2026-01: [OWN_HOUSEHOLD, OWN_HOUSEHOLD, OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD]
     # Homeless: $1,004 - ($943 - $20), $1,028 - ($967 - $20) and
     # $1,055 - ($994 - $20) are $81 each.
     # Housed: $923, $947 and $974 are above $721, $737.33 and $755.33.
@@ -567,8 +567,8 @@
     # The others as before, each person alone:
     # Couple: 2 x ($1,055 - ($772 + $274 - $20)) = $58.
     # Alone, and the parent: $1,055 - ($600 - $20) = $475.
-    # Facility: $132 - $30 = $102.
-    mn_msa: [862, 58, 475, 475, 102]
+    # The lone resident needs no entry. January 2027 pays $137 - $30 = $107.
+    mn_msa: [862, 58, 475, 475, 107]
 
 - name: Entries for everybody give the people of the last case the lawful amounts
   period: 2027-01
@@ -637,7 +637,7 @@
 - name: Without an entry people displaced by a disaster count as living with others
   # Combined Manual 0020.21 also gives the standard for living alone to somebody
   # who gets SSI with Federal Living Arrangement A "due to a presidential
-  # disaster declaration". The model has no entry for a disaster, so they look
+  # disaster declaration". Without mn_msa_is_displaced_by_disaster they look
   # like anybody else who lives with others. The next case settles it.
   period: 2026-01
   absolute_error_margin: 0.01

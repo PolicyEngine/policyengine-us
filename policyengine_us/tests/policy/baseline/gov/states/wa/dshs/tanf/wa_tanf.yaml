@@ -802,11 +802,9 @@
       works: {members: [working_parent, student_of_worker, child_of_worker], state_code: {2026: WA}}
   output:
     # By law the grant is $570 for the student and the child, and the student's wages
-    # don't count (WAC 388-450-0070(2)(a)). The model counts the parents in the unit
-    # too. The wages make up for that: $706 - ($772 - $500) / 2 = $570, and $833 -
-    # ($1,026 - $500) / 2 = $570. A parent who earns $1,000 has $250 that counts,
-    # more than the difference of $706 - $570 = $136 (WAC 388-450-0106(3)). Then
-    # $706 - $250 = $456 is right without the student's $500.
+    # don't count (WAC 388-450-0070(2)(a)). The parents are outside the unit.
+    # At $1,000 of parent wages, deduct $706 - $570 = $136 from the $250
+    # that counts (WAC 388-450-0106(3)). Pay $570 - ($250 - $136) = $456.
     wa_tanf: [570, 570, 456]
 
 - name: A mother in the five-year bar gets SFA next to a citizen child on SSI
@@ -878,10 +876,11 @@
       home: {members: [parent, student, child], state_code: {2026: WA}}
       other_home: {members: [other_parent, full_time_student, other_child], state_code: {2026: WA}}
   output:
-    # Without an entry for full-time attendance, the wages count: ($1,000 - $500)
-    # / 2 = $250. The deduction of $706 - $570 = $136 comes off them, and $570 -
-    # $114 = $456. With the entry they don't count (WAC 388-450-0070(2)(a)).
-    wa_tanf: [456, 570]
+    # The entry for the second student says nothing about the first one, whose
+    # school is taken as full time, as in a calculation without the other home.
+    # The wages of full-time students don't count (WAC 388-450-0070(2)(a)):
+    # $570 for the student and the child, without the parent on SSI.
+    wa_tanf: [570, 570]
 
 - name: SSI that the model works out doesn't take anybody out of the unit
   period: 2026-11
@@ -1746,13 +1745,12 @@
       left_school: {members: [parent_2, out_of_school, child_2], state_code: {2026: WA}}
       without_loss: {members: [parent_without_loss, student_3, child_3], state_code: {2026: WA}}
   output:
-    # By law full-time school leaves out the student's $1,000 (WAC 388-450-0070(2)(a)),
-    # and the grant is $706 - ($1,000 - $500) / 2 = $456. Part time or out of school
-    # the student isn't in the unit, and it is $570 - $250 = $320. The model counts
-    # these wages until is_full_time_student is entered. The parent's loss of $1,000
-    # makes up for that: $706 - ($1,000 - $500) / 2 = $456. Without a loss, a known
-    # limit is left: ($2,000 - $500) / 2 is above $706.
-    wa_tanf: [456, 456, 0]
+    # Full-time school, which the model assumes, leaves out the student's $1,000 (WAC
+    # 388-450-0070(2)(a)). With or without the parent's loss, the grant is $706 -
+    # ($1,000 - $500) / 2 = $456. Out of school the student isn't in the unit by law,
+    # and the grant would be $570 - $250 = $320. The model counts these wages, and the
+    # parent's loss of $1,000 makes up for that: $706 - ($1,000 - $500) / 2 = $456.
+    wa_tanf: [456, 456, 456]
 
 - name: A business loss doesn't count next to a full-time student of 18
   period: 2026-11
@@ -2103,3 +2101,681 @@
     # By the department's manual, eligibility ends on the last day of the month in which
     # the child turns 18. So the unit has three people in June and two in July.
     wa_tanf: {2026-05: 706, 2026-06: 706, 2026-07: 570}
+
+- name: Only the two citizen children receive TANF
+  period: 2026
+  input:
+    people:
+      parent: {age: {2026: 48}, immigration_status: {2026: UNDOCUMENTED}}
+      child: {age: {2026: 8}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      younger: {age: {2026: 5}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      younger: {members: [younger]}
+    spm_units:
+      family_1: {members: [parent, child, younger]}
+    households:
+      family_1: {members: [parent, child, younger], state_code: {2026: WA}}
+  output:
+    # WAC 388-450-0106(3) leaves two people, $570 x 12 = $6,840.
+    # A survivor of certain crimes can have the same entries but should get $706 a month.
+    # Enter wa_sfa_immigration_status_eligible as true for that parent.
+    wa_tanf: 6840
+
+- name: One citizen child
+  period: 2026
+  input:
+    people:
+      parent: {age: {2026: 48}, immigration_status: {2026: UNDOCUMENTED}}
+      child: {age: {2026: 8}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+    spm_units:
+      family_1: {members: [parent, child]}
+    households:
+      family_1: {members: [parent, child], state_code: {2026: WA}}
+  output:
+    # One eligible person gets $450 x 12.
+    wa_tanf: 5400
+
+- name: Two undocumented parents
+  period: 2026
+  input:
+    people:
+      parent: {age: {2026: 48}, immigration_status: {2026: UNDOCUMENTED}}
+      child: {age: {2026: 8}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      younger: {age: {2026: 5}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      other_parent: {age: {2026: 48}, immigration_status: {2026: UNDOCUMENTED}}
+    marital_units:
+      parent: {members: [parent, other_parent]}
+      child: {members: [child]}
+      younger: {members: [younger]}
+    spm_units:
+      family_1: {members: [parent, child, younger, other_parent]}
+    households:
+      family_1: {members: [parent, child, younger, other_parent], state_code: {2026: WA}}
+  output:
+    # Both parents leave the unit, so $570 x 12 for two children.
+    wa_tanf: 6840
+
+- name: Parent wages below and above the difference in standards
+  period: 2026
+  input:
+    people:
+      parent_1: {age: {2026: 48}, immigration_status: {2026: UNDOCUMENTED}, employment_income_before_lsr: {2026: 8400}}
+      child_1: {age: {2026: 8}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      younger_1: {age: {2026: 5}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      parent_2: {age: {2026: 48}, immigration_status: {2026: UNDOCUMENTED}, employment_income_before_lsr: {2026: 12000}}
+      child_2: {age: {2026: 8}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      younger_2: {age: {2026: 5}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+    marital_units:
+      parent_1: {members: [parent_1]}
+      child_1: {members: [child_1]}
+      younger_1: {members: [younger_1]}
+      parent_2: {members: [parent_2]}
+      child_2: {members: [child_2]}
+      younger_2: {members: [younger_2]}
+    spm_units:
+      family_1: {members: [parent_1, child_1, younger_1]}
+      family_2: {members: [parent_2, child_2, younger_2]}
+    households:
+      family_1: {members: [parent_1, child_1, younger_1], state_code: {2026: WA}}
+      family_2: {members: [parent_2, child_2, younger_2], state_code: {2026: WA}}
+  output:
+    # Half the excess over $500 is $100 or $250. Subtract $706 - $570 = $136,
+    # leaving $0 or $114. Pay 12 times $570 or $456.
+    wa_tanf: [6840, 5472]
+
+- name: Wages use up the difference
+  period: 2026-11
+  input:
+    people:
+      parent_1: {age: {2026: 48}, immigration_status: {2026: UNDOCUMENTED}, employment_income_before_lsr: {2026: 9263.88}}
+      child_1: {age: {2026: 8}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      younger_1: {age: {2026: 5}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      parent_2: {age: {2026: 48}, immigration_status: {2026: UNDOCUMENTED}, employment_income_before_lsr: {2026: 9264}}
+      child_2: {age: {2026: 8}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      younger_2: {age: {2026: 5}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      parent_3: {age: {2026: 48}, immigration_status: {2026: UNDOCUMENTED}, employment_income_before_lsr: {2026: 9264.12}}
+      child_3: {age: {2026: 8}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      younger_3: {age: {2026: 5}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+    marital_units:
+      parent_1: {members: [parent_1]}
+      child_1: {members: [child_1]}
+      younger_1: {members: [younger_1]}
+      parent_2: {members: [parent_2]}
+      child_2: {members: [child_2]}
+      younger_2: {members: [younger_2]}
+      parent_3: {members: [parent_3]}
+      child_3: {members: [child_3]}
+      younger_3: {members: [younger_3]}
+    spm_units:
+      family_1: {members: [parent_1, child_1, younger_1]}
+      family_2: {members: [parent_2, child_2, younger_2]}
+      family_3: {members: [parent_3, child_3, younger_3]}
+    households:
+      family_1: {members: [parent_1, child_1, younger_1], state_code: {2026: WA}}
+      family_2: {members: [parent_2, child_2, younger_2], state_code: {2026: WA}}
+      family_3: {members: [parent_3, child_3, younger_3], state_code: {2026: WA}}
+  output:
+    # ($772 - $500) / 2 = $136. One cent more leaves $569.995, rounded down.
+    wa_tanf: [570, 570, 569]
+
+- name: Minimum cash payment
+  period: 2026-11
+  input:
+    people:
+      parent_1: {age: {2026: 48}, immigration_status: {2026: UNDOCUMENTED}, employment_income_before_lsr: {2026: 22703.88}}
+      child_1: {age: {2026: 8}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      younger_1: {age: {2026: 5}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      parent_2: {age: {2026: 48}, immigration_status: {2026: UNDOCUMENTED}, employment_income_before_lsr: {2026: 22704}}
+      child_2: {age: {2026: 8}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      younger_2: {age: {2026: 5}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      parent_3: {age: {2026: 48}, immigration_status: {2026: UNDOCUMENTED}, employment_income_before_lsr: {2026: 22704.12}}
+      child_3: {age: {2026: 8}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      younger_3: {age: {2026: 5}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+    marital_units:
+      parent_1: {members: [parent_1]}
+      child_1: {members: [child_1]}
+      younger_1: {members: [younger_1]}
+      parent_2: {members: [parent_2]}
+      child_2: {members: [child_2]}
+      younger_2: {members: [younger_2]}
+      parent_3: {members: [parent_3]}
+      child_3: {members: [child_3]}
+      younger_3: {members: [younger_3]}
+    spm_units:
+      family_1: {members: [parent_1, child_1, younger_1]}
+      family_2: {members: [parent_2, child_2, younger_2]}
+      family_3: {members: [parent_3, child_3, younger_3]}
+    households:
+      family_1: {members: [parent_1, child_1, younger_1], state_code: {2026: WA}}
+      family_2: {members: [parent_2, child_2, younger_2], state_code: {2026: WA}}
+      family_3: {members: [parent_3, child_3, younger_3], state_code: {2026: WA}}
+  output:
+    # At $1,892, $570 - ($696 - $136) = $10. Floor $10.005 to $10 and deny $9.995.
+    wa_tanf: [10, 10, 0]
+
+- name: A working secondary student of 19
+  period: 2026
+  input:
+    people:
+      parent: {age: {2026: 48}, immigration_status: {2026: UNDOCUMENTED}}
+      child: {age: {2026: 19}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, employment_income_before_lsr: {2026: 22800}}
+      younger: {age: {2026: 5}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      younger: {members: [younger]}
+    spm_units:
+      family_1: {members: [parent, child, younger]}
+    households:
+      family_1: {members: [parent, child, younger], state_code: {2026: WA}}
+  output:
+    # WAC 388-450-0070(2)(a) exempts $1,900 a month. Pay $570 x 12.
+    wa_tanf: 6840
+
+- name: Student wages stay exempt on both sides of the parent wage threshold
+  period: 2026-11
+  input:
+    people:
+      parent_1: {age: {2026: 48}, immigration_status: {2026: UNDOCUMENTED}, employment_income_before_lsr: {2026: 9263.88}}
+      child_1: {age: {2026: 19}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, employment_income_before_lsr: {2026: 12000}}
+      younger_1: {age: {2026: 5}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      parent_2: {age: {2026: 48}, immigration_status: {2026: UNDOCUMENTED}, employment_income_before_lsr: {2026: 9264}}
+      child_2: {age: {2026: 19}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, employment_income_before_lsr: {2026: 12000}}
+      younger_2: {age: {2026: 5}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+    marital_units:
+      parent_1: {members: [parent_1]}
+      child_1: {members: [child_1]}
+      younger_1: {members: [younger_1]}
+      parent_2: {members: [parent_2]}
+      child_2: {members: [child_2]}
+      younger_2: {members: [younger_2]}
+    spm_units:
+      family_1: {members: [parent_1, child_1, younger_1]}
+      family_2: {members: [parent_2, child_2, younger_2]}
+    households:
+      family_1: {members: [parent_1, child_1, younger_1], state_code: {2026: WA}}
+      family_2: {members: [parent_2, child_2, younger_2], state_code: {2026: WA}}
+  output:
+    # The $136 difference covers $135.995 and $136. Pay the full two-person grant.
+    wa_tanf: [570, 570]
+
+- name: An undocumented child receives child support
+  period: 2026
+  input:
+    people:
+      parent_1: {age: {2026: 48}, immigration_status: {2026: CITIZEN}}
+      child_1: {age: {2026: 8}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      younger_1: {age: {2026: 10}, immigration_status: {2026: UNDOCUMENTED}, is_tax_unit_dependent: {2026: true}, child_support_received: {2026: 2400}}
+      parent_2: {age: {2026: 48}, immigration_status: {2026: CITIZEN}, employment_income_before_lsr: {2026: 12000}}
+      child_2: {age: {2026: 8}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      younger_2: {age: {2026: 10}, immigration_status: {2026: UNDOCUMENTED}, is_tax_unit_dependent: {2026: true}, child_support_received: {2026: 2400}}
+    marital_units:
+      parent_1: {members: [parent_1]}
+      child_1: {members: [child_1]}
+      younger_1: {members: [younger_1]}
+      parent_2: {members: [parent_2]}
+      child_2: {members: [child_2]}
+      younger_2: {members: [younger_2]}
+    spm_units:
+      family_1: {members: [parent_1, child_1, younger_1]}
+      family_2: {members: [parent_2, child_2, younger_2]}
+    households:
+      family_1: {members: [parent_1, child_1, younger_1], state_code: {2026: WA}}
+      family_2: {members: [parent_2, child_2, younger_2], state_code: {2026: WA}}
+  output:
+    # WAC 388-450-0100(2) and 0162 exclude the child’s $200 of support. Pay $570 x 12 or
+    # ($570 - ($250 - $136)) x 12 after the parent earns $1,000 a month.
+    wa_tanf: [6840, 5472]
+
+- name: A citizen child receives Social Security
+  period: 2026-11
+  input:
+    people:
+      parent: {age: {2026: 48}, immigration_status: {2026: UNDOCUMENTED}}
+      child: {age: {2026: 8}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, social_security: {2026: 3600}}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+    spm_units:
+      family_1: {members: [parent, child]}
+    households:
+      family_1: {members: [parent, child], state_code: {2026: WA}}
+  output:
+    # WAC 388-450-0162(2)(a) counts the full $300. Pay $450 - $300.
+    wa_tanf: 150
+
+- name: School entered for the younger child or for both children
+  period: 2026-11
+  input:
+    people:
+      parent_1: {age: {2026: 48}, immigration_status: {2026: UNDOCUMENTED}}
+      child_1: {age: {2026: 16}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, employment_income_before_lsr: {2026: 12000}}
+      younger_1: {age: {2026: 8}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}}
+      parent_2: {age: {2026: 48}, immigration_status: {2026: UNDOCUMENTED}}
+      child_2: {age: {2026: 16}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, employment_income_before_lsr: {2026: 12000}, is_full_time_student: {2026: true}}
+      younger_2: {age: {2026: 8}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}}
+    marital_units:
+      parent_1: {members: [parent_1]}
+      child_1: {members: [child_1]}
+      younger_1: {members: [younger_1]}
+      parent_2: {members: [parent_2]}
+      child_2: {members: [child_2]}
+      younger_2: {members: [younger_2]}
+    spm_units:
+      family_1: {members: [parent_1, child_1, younger_1]}
+      family_2: {members: [parent_2, child_2, younger_2]}
+    households:
+      family_1: {members: [parent_1, child_1, younger_1], state_code: {2026: WA}}
+      family_2: {members: [parent_2, child_2, younger_2], state_code: {2026: WA}}
+  output:
+    # WAC 388-450-0162(2)(a) counts the child’s wages against the child-only
+    # standard. Without school, pay $570 - ($1,000 - $500) / 2 = $320.
+    # With school entered, exempt all wages and pay $570.
+    wa_tanf: [320, 570]
+
+- name: Two children in 2023
+  period: 2023
+  input:
+    people:
+      parent: {age: {2023: 48}, immigration_status: {2023: UNDOCUMENTED}}
+      child: {age: {2023: 8}, immigration_status: {2023: CITIZEN}, is_tax_unit_dependent: {2023: true}}
+      younger: {age: {2023: 5}, immigration_status: {2023: CITIZEN}, is_tax_unit_dependent: {2023: true}}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      younger: {members: [younger]}
+    spm_units:
+      family_1: {members: [parent, child, younger]}
+    households:
+      family_1: {members: [parent, child, younger], state_code: {2023: WA}}
+  output:
+    # Two-person standard of $528 x 12.
+    wa_tanf: 6336
+
+- name: New disregard in August 2024
+  period: 2024
+  input:
+    people:
+      parent: {age: {2024: 48}, immigration_status: {2024: UNDOCUMENTED}, employment_income_before_lsr: {2024: 7200}}
+      child: {age: {2024: 8}, immigration_status: {2024: CITIZEN}, is_tax_unit_dependent: {2024: true}}
+      younger: {age: {2024: 5}, immigration_status: {2024: CITIZEN}, is_tax_unit_dependent: {2024: true}}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      younger: {members: [younger]}
+    spm_units:
+      family_1: {members: [parent, child, younger]}
+    households:
+      family_1: {members: [parent, child, younger], state_code: {2024: WA}}
+  output:
+    # Through July $570 - ($300 - $136) = $406. Then $50 is covered.
+    # 7 x $406 + 5 x $570 = $5,692.
+    wa_tanf: 5692
+
+- name: Status exclusions stay within each family
+  period: 2026-11
+  input:
+    people:
+      parent_1: {age: {2026: 48}, immigration_status: {2026: UNDOCUMENTED}}
+      child_1: {age: {2026: 8}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      younger_1: {age: {2026: 5}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      parent_2: {age: {2026: 48}, immigration_status: {2026: CITIZEN}}
+      child_2: {age: {2026: 8}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      younger_2: {age: {2026: 5}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      parent_3: {age: {2026: 48}, immigration_status: {2026: DACA}}
+      child_3: {age: {2026: 8}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      younger_3: {age: {2026: 5}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      parent_4: {age: {2026: 48}, immigration_status: {2026: TPS}}
+      child_4: {age: {2026: 8}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      younger_4: {age: {2026: 5}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      parent_5: {age: {2026: 48}, immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}, years_since_us_entry: {2026: 2}}
+      child_5: {age: {2026: 8}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      younger_5: {age: {2026: 5}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+    marital_units:
+      parent_1: {members: [parent_1]}
+      child_1: {members: [child_1]}
+      younger_1: {members: [younger_1]}
+      parent_2: {members: [parent_2]}
+      child_2: {members: [child_2]}
+      younger_2: {members: [younger_2]}
+      parent_3: {members: [parent_3]}
+      child_3: {members: [child_3]}
+      younger_3: {members: [younger_3]}
+      parent_4: {members: [parent_4]}
+      child_4: {members: [child_4]}
+      younger_4: {members: [younger_4]}
+      parent_5: {members: [parent_5]}
+      child_5: {members: [child_5]}
+      younger_5: {members: [younger_5]}
+    spm_units:
+      family_1: {members: [parent_1, child_1, younger_1]}
+      family_2: {members: [parent_2, child_2, younger_2]}
+      family_3: {members: [parent_3, child_3, younger_3]}
+      family_4: {members: [parent_4, child_4, younger_4]}
+      family_5: {members: [parent_5, child_5, younger_5]}
+    households:
+      family_1: {members: [parent_1, child_1, younger_1], state_code: {2026: WA}}
+      family_2: {members: [parent_2, child_2, younger_2], state_code: {2026: WA}}
+      family_3: {members: [parent_3, child_3, younger_3], state_code: {2026: WA}}
+      family_4: {members: [parent_4, child_4, younger_4], state_code: {2026: WA}}
+      family_5: {members: [parent_5, child_5, younger_5], state_code: {2026: WA}}
+  output:
+    # Two eligible people get $570. Three get $706, including the DACA, TPS
+    # and five-year bar cases where the parent continues to count.
+    wa_tanf: [570, 706, 706, 706, 706]
+
+- name: Survivor of certain crimes with SFA status entered
+  period: 2026-11
+  input:
+    people:
+      parent: {age: {2026: 48}, immigration_status: {2026: UNDOCUMENTED}, wa_sfa_immigration_status_eligible: {2026-11: true}}
+      child: {age: {2026: 8}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      younger: {age: {2026: 5}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      younger: {members: [younger]}
+    spm_units:
+      family_1: {members: [parent, child, younger]}
+    households:
+      family_1: {members: [parent, child, younger], state_code: {2026: WA}}
+  output:
+    # WAC 388-424-0015(1)(c) includes the parent. Three people get $706.
+    wa_tanf: 706
+
+- name: Neither person has a status with display flag on
+  period: 2026-11
+  input:
+    people:
+      parent: {age: {2026: 48}, immigration_status: {2026: UNDOCUMENTED}}
+      child: {age: {2026: 8}, immigration_status: {2026: UNDOCUMENTED}, is_tax_unit_dependent: {2026: true}}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+    spm_units:
+      family_1: {members: [parent, child], wa_show_all_cash_assistance_programs: true}
+    households:
+      family_1: {members: [parent, child], state_code: {2026: WA}}
+  output:
+    # Only the display override pays the two-person standard of $570.
+    wa_tanf: 570
+
+- name: Neither person has a status with display flag off
+  period: 2026-11
+  input:
+    people:
+      parent: {age: {2026: 48}, immigration_status: {2026: UNDOCUMENTED}}
+      child: {age: {2026: 8}, immigration_status: {2026: UNDOCUMENTED}, is_tax_unit_dependent: {2026: true}}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+    spm_units:
+      family_1: {members: [parent, child]}
+    households:
+      family_1: {members: [parent, child], state_code: {2026: WA}}
+  output:
+    # Only the display override pays the two-person standard of $570.
+    wa_tanf: 0
+
+- name: Entered TANF and SFA grants in 1997-01
+  period: 1997-01
+  input:
+    state_code: WA
+    wa_tanf_eligible: true
+    wa_sfa_eligible: true
+    wa_tanf_payment_standard: 420
+    wa_tanf_countable_income: 0
+    wa_sfa_countable_income: 0
+  output:
+    # Each entered standard less zero income is $420.
+    wa_tanf: 420
+    wa_sfa: 420
+
+- name: Entered TANF and SFA grants in 1997-06
+  period: 1997-06
+  input:
+    state_code: WA
+    wa_tanf_eligible: true
+    wa_sfa_eligible: true
+    wa_tanf_payment_standard: 420
+    wa_tanf_countable_income: 0
+    wa_sfa_countable_income: 0
+  output:
+    # Each entered standard less zero income is $420.
+    wa_tanf: 420
+    wa_sfa: 420
+
+- name: Entered TANF and SFA grants in 1997-07
+  period: 1997-07
+  input:
+    state_code: WA
+    wa_tanf_eligible: true
+    wa_sfa_eligible: true
+    wa_tanf_payment_standard: 420
+    wa_tanf_countable_income: 0
+    wa_sfa_countable_income: 0
+  output:
+    # Each entered standard less zero income is $420.
+    wa_tanf: 420
+    wa_sfa: 420
+
+- name: Entered TANF and SFA grants in 1997-09
+  period: 1997-09
+  input:
+    state_code: WA
+    wa_tanf_eligible: true
+    wa_sfa_eligible: true
+    wa_tanf_payment_standard: 420
+    wa_tanf_countable_income: 0
+    wa_sfa_countable_income: 0
+  output:
+    # Each entered standard less zero income is $420.
+    wa_tanf: 420
+    wa_sfa: 420
+
+- name: Display all three cash grants for an undocumented parent and two citizen children
+  period: 2026
+  input:
+    people:
+      parent: {age: {2026: 48}, immigration_status: {2026: UNDOCUMENTED}}
+      child: {age: {2026: 8}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      younger: {age: {2026: 5}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      younger: {members: [younger]}
+    spm_units:
+      family_1: {members: [parent, child, younger], wa_show_all_cash_assistance_programs: true}
+    households:
+      family_1: {members: [parent, child, younger], state_code: {2026: WA}}
+  output:
+    # The display switch counts all three people. $706 x 12 = $8,472.
+    wa_tanf: 8472
+    wa_sfa: 8472
+    wa_rca: 8472
+
+- name: Only the family and month with confirmed post-approval care lose the possible deduction
+  period: 2026-10
+  input:
+    people:
+      confirmed: &care_worker
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+        employment_income_before_lsr: {2026: 19_452}
+      infant: &care_infant
+        age: {2026: 1}
+        immigration_status: {2026: CITIZEN}
+        is_tax_unit_dependent: {2026: true}
+        pre_subsidy_childcare_expenses: {2026: 2_400}
+      unknown: *care_worker
+      second: *care_infant
+      exact: {<<: *care_worker, employment_income_before_lsr: {2026: 19_440}}
+      third: *care_infant
+      fractional: {<<: *care_worker, employment_income_before_lsr: {2026: 19_212}}
+      fourth: *care_infant
+    spm_units:
+      confirmed: {members: [confirmed, infant], wa_cash_care_after_approval: true}
+      unknown: {members: [unknown, second]}
+      exact: {members: [exact, third], wa_cash_care_after_approval: true}
+      fractional: {members: [fractional, fourth], wa_cash_care_after_approval: true}
+    households:
+      confirmed: {members: [confirmed, infant], state_code: {2026: WA}}
+      unknown: {members: [unknown, second], state_code: {2026: WA}}
+      exact: {members: [exact, third], state_code: {2026: WA}}
+      fractional: {members: [fractional, fourth], state_code: {2026: WA}}
+  output:
+    # WAC 388-412-0005(4)-(5). $570 - (wages - $500) / 2 gives
+    # $9.50, $9.50, $10 and $19.50. Issue whole dollars from $10
+    # when timing is known. November has no timing entries.
+    wa_tanf:
+      2026-10: [0, 9.5, 10, 19]
+      2026-11: [9.5, 9.5, 10, 19.5]
+
+- name: Eligible sibling aged 19 in secondary school alone
+  period: 2026
+  input:
+    people: &school_family
+      parent: &school_parent {age: 40, immigration_status: CITIZEN}
+      child: &school_child {age: 8, immigration_status: UNDOCUMENTED, is_tax_unit_dependent: true}
+      pupil: &school_pupil {age: 19, immigration_status: CITIZEN, is_tax_unit_dependent: true, is_in_secondary_school: true}
+    household: {state_code: WA}
+  output:
+    # WAC 388-400-0010(2)(c)-(d) and 388-404-0005(3) cover pupils aged
+    # 19 and 20. Parent and pupil get 12 x $570 under WAC 388-478-0020.
+    wa_tanf: 6840.0000
+
+- name: Eligible sibling aged 20 in secondary school alone
+  period: 2026
+  input:
+    people:
+      <<: *school_family
+      pupil: &school_twenty {<<: *school_pupil, age: 20}
+    household: {state_code: WA}
+  output:
+    # The same two people qualify for 12 x $570.
+    wa_tanf: 6840.0000
+
+- name: Eligible sibling with a full-time entry in the following home
+  period: 2026
+  input:
+    people:
+      <<: *school_family
+      p20: *school_parent
+      c20: *school_child
+      s20: *school_twenty
+      p19part: *school_parent
+      c19part: *school_child
+      s19part: &part_nineteen {<<: *school_pupil, wa_tanf_attends_school_part_time: true}
+      p20part: *school_parent
+      c20part: *school_child
+      s20part: &part_twenty {<<: *school_twenty, wa_tanf_attends_school_part_time: true}
+      other: *school_parent
+      full: &school_full {<<: *school_pupil, age: 17, is_full_time_student: true}
+    spm_units:
+      nineteen: {members: &nineteen [parent, child, pupil]}
+      twenty: {members: &twenty [p20, c20, s20]}
+      part19: {members: &part19 [p19part, c19part, s19part]}
+      part20: {members: &part20 [p20part, c20part, s20part]}
+      other: {members: &school_other [other, full]}
+    households:
+      nineteen: &home19 {members: *nineteen, state_code: WA}
+      twenty: &home20 {members: *twenty, state_code: WA}
+      part19: &home19part {members: *part19, state_code: WA}
+      part20: &home20part {members: *part20, state_code: WA}
+      other: &home_full {members: *school_other, state_code: WA}
+  output:
+    # Full-time attendance is assumed for each pupil separately. Parent and
+    # pupil get 12 x $570. Part-time attendance leaves no eligible child
+    # under WAC 388-400-0005(3), so those two families get $0.
+    wa_tanf: [6840.0000, 6840.0000, 0.0000, 0.0000, 6840.0000]
+
+- name: Eligible sibling with a full-time entry in the preceding home
+  period: 2026
+  input:
+    people:
+      other: *school_parent
+      full: *school_full
+      parent: *school_parent
+      child: *school_child
+      pupil: *school_pupil
+      p20: *school_parent
+      c20: *school_child
+      s20: *school_twenty
+      p19part: *school_parent
+      c19part: *school_child
+      s19part: *part_nineteen
+      p20part: *school_parent
+      c20part: *school_child
+      s20part: *part_twenty
+    spm_units:
+      other: {members: *school_other}
+      nineteen: {members: *nineteen}
+      twenty: {members: *twenty}
+      part19: {members: *part19}
+      part20: {members: *part20}
+    households:
+      other: *home_full
+      nineteen: *home19
+      twenty: *home20
+      part19: *home19part
+      part20: *home20part
+  output:
+    # Reordering leaves 12 x $570 for each qualifying pair and $0 otherwise.
+    wa_tanf: [6840.0000, 6840.0000, 6840.0000, 0.0000, 0.0000]
+
+- name: Eligible sibling through the birth month without monthly ages
+  period: 2026
+  input:
+    people:
+      parent: *school_parent
+      child: *school_child
+      pupil: &out_of_school {<<: *school_pupil, age: 18, is_in_secondary_school: false, social_security_birth_month: 12}
+      july_parent: *school_parent
+      july_child: *school_child
+      july: {<<: *out_of_school, social_security_birth_month: 7}
+      jan_parent: *school_parent
+      jan_child: *school_child
+      jan: {<<: *out_of_school, social_security_birth_month: 1}
+    spm_units:
+      december: {members: *nineteen}
+      july: {members: &july_family [july_parent, july_child, july]}
+      january: {members: &jan_family [jan_parent, jan_child, jan]}
+    households:
+      december: *home19
+      july: {members: *july_family, state_code: WA}
+      january: {members: *jan_family, state_code: WA}
+  output:
+    # DSHS Age Requirements includes the whole month of the 18th birthday.
+    # The two-person standard is $570 for 12, 7 and 1 months respectively.
+    wa_tanf: [6840.0000, 3990.0000, 570.0000]
+
+- name: Eligible sibling at the school age boundaries and with explicit attendance
+  period: 2026
+  input:
+    people:
+      p18: *school_parent
+      c18: *school_child
+      s18: {<<: *school_pupil, age: 18}
+      p21: *school_parent
+      c21: *school_child
+      s21: {<<: *school_pupil, age: 21}
+      parent: *school_parent
+      child: *school_child
+      pupil: {<<: *school_pupil, is_full_time_student: false}
+    spm_units:
+      eighteen: {members: &family18 [p18, c18, s18]}
+      twenty_one: {members: &family21 [p21, c21, s21]}
+      part_time: {members: *nineteen}
+    households:
+      eighteen: {members: *family18, state_code: WA}
+      twenty_one: {members: *family21, state_code: WA}
+      part_time: *home19
+  output:
+    # WAC 388-404-0005(1)(b), (3). At 18 the pupil qualifies for TANF
+    # (12 x $570). At 21 or with explicit part-time study at 19, no child qualifies.
+    wa_tanf: [6840.0000, 0.0000, 0.0000]

@@ -1,0 +1,817 @@
+- name: An inclusive total leaves the parent only the balance
+  period: 2026
+  input:
+    people:
+      parent:
+        is_tax_unit_head: true
+        count_529_contribution_beneficiaries: 1
+      child:
+        age: 12
+        investment_in_529_plan_indv: 3_000
+    tax_units:
+      family:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        investment_in_529_plan: 5_000
+        md_529_total_includes_dependents: true
+    households:
+      home:
+        members: [parent, child]
+        state_code: MD
+  output:
+    # Parent paid $5,000 - $3,000 = $2,000, below $2,500.
+    md_529_deduction: 2_000
+
+- name: The same total can cover just the parent
+  period: 2026
+  input:
+    people:
+      parent:
+        is_tax_unit_head: true
+        count_529_contribution_beneficiaries: 1
+      child:
+        age: 12
+        investment_in_529_plan_indv: 3_000
+    tax_units:
+      family:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        investment_in_529_plan: 5_000
+        md_529_total_includes_dependents: false
+    households:
+      home:
+        members: [parent, child]
+        state_code: MD
+  output:
+    # The child paid separately. The parent gets min($5,000, $2,500) = $2,500.
+    md_529_deduction: 2_500
+
+- name: A whole-dollar inclusive total keeps the parent's exact cents
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 1_000.40
+      child:
+        age: 10
+        investment_in_529_plan_indv: 3_000.30
+    tax_units:
+      family:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        investment_in_529_plan: 4_000
+        md_529_total_includes_dependents: true
+    households:
+      home:
+        members: [parent, child]
+        state_code: MD
+  output:
+    # The rounded entries give $1,000 + $3,000 = $4,000.
+    # Only the parent's min($1,000.40, $2,500) = $1,000.40 qualifies.
+    md_529_deduction: 1_000.40
+
+- name: A shared beneficiary has two contributor limits without a dollar split
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        is_tax_unit_spouse: true
+        count_529_contribution_beneficiaries: 1
+      child:
+        age: 8
+    tax_units:
+      couple:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        investment_in_529_plan: 10_000
+    households:
+      home:
+        members: [head, spouse, child]
+        state_code: MD
+  output:
+    # One pair per contributor. At most min($10,000, 2 x $2,500) = $5,000.
+    md_529_deduction: 5_000
+
+- name: A surviving spouse contributes different amounts for two children
+  period: 2026
+  input:
+    people:
+      parent:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 5_000
+        count_529_contribution_beneficiaries: 2
+      older:
+        age: 12
+        md_529_contribution_from_head: 4_000
+      younger:
+        age: 8
+        md_529_contribution_from_head: 1_000
+    tax_units:
+      family:
+        members: [parent, older, younger]
+        filing_status: SURVIVING_SPOUSE
+    households:
+      home:
+        members: [parent, older, younger]
+        state_code: MD
+  output:
+    # The $5,000 consists of the two gifts. Cap each once.
+    # min($4,000, $2,500) + min($1,000, $2,500) = $3,500.
+    md_529_deduction: 3_500
+
+- name: Two spouses report gifts directly on their shared beneficiary
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+      spouse:
+        is_tax_unit_spouse: true
+      child:
+        age: 9
+        md_529_contribution_from_head: 1_000
+        md_529_contribution_from_spouse: 4_000
+    tax_units:
+      couple:
+        members: [head, spouse, child]
+        filing_status: JOINT
+    households:
+      home:
+        members: [head, spouse, child]
+        state_code: MD
+  output:
+    # Both contributed. $1,000 + min($4,000, $2,500) = $3,500.
+    md_529_deduction: 3_500
+
+- name: One unlisted beneficiary receives the balance of a known total
+  period: 2026
+  input:
+    people:
+      parent:
+        is_tax_unit_head: true
+        count_529_contribution_beneficiaries: 2
+        investment_in_529_plan_indv: 5_000
+      child:
+        age: 15
+        md_529_contribution_from_head: 1_000
+    tax_units:
+      family:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      home:
+        members: [parent, child]
+        state_code: MD
+  output:
+    # The other beneficiary received $5,000 - $1,000 = $4,000.
+    # $1,000 + min($4,000, $2,500) = $3,500.
+    md_529_deduction: 3_500
+
+- name: No 529 entries
+  period: 2026
+  input:
+    state_code: MD
+    filing_status: SINGLE
+  output:
+    # No gifts. min($0, $2,500) = $0.
+    md_529_deduction: 0
+
+- name: A stored zero total leaves the contributor's own amount intact
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: MD
+    filing_status: SINGLE
+    is_tax_unit_head: true
+    investment_in_529_plan: 0
+    investment_in_529_plan_indv: 1_250.75
+    md_529_total_includes_dependents: false
+    md_529_contribution_from_head: 0
+    md_529_contribution_from_spouse: 0
+  output:
+    # The only contributor paid min($1,250.75, $2,500) = $1,250.75.
+    md_529_deduction: 1_250.75
+
+- name: One household enters an inclusive total and another omits its total
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first_parent:
+        is_tax_unit_head: true
+      first_child:
+        age: 10
+        investment_in_529_plan_indv: 3_000
+      second_parent:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 1_250.75
+      second_child:
+        age: 7
+        investment_in_529_plan_indv: 500
+    tax_units:
+      first_return:
+        members: [first_parent, first_child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        investment_in_529_plan: 5_000
+        md_529_total_includes_dependents: true
+      second_return:
+        members: [second_parent, second_child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      first_home:
+        members: [first_parent, first_child]
+        state_code: MD
+      second_home:
+        members: [second_parent, second_child]
+        state_code: MD
+  output:
+    # First parent paid $5,000 - $3,000 = $2,000.
+    # Second parent paid $1,250.75. The child's $500 adds $0.
+    md_529_deduction: [2_000, 1_250.75]
+
+- name: The 2015 comparison retains the earlier survivor estimate
+  period: 2015
+  input:
+    state_code: MD
+    filing_status: SURVIVING_SPOUSE
+    investment_in_529_plan: 5_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    # Old model only. min($5,000, $5,000) = $5,000. Earlier law unverified.
+    md_529_deduction: 5_000
+
+- name: The 2016 survivor has one contributor limit
+  period: 2016
+  input:
+    state_code: MD
+    filing_status: SURVIVING_SPOUSE
+    investment_in_529_plan: 5_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    # Chapter 197 applies after 2015. min($5,000, $2,500) = $2,500.
+    md_529_deduction: 2_500
+
+- name: One cent below a surviving spouse's limit
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    state_code: MD
+    filing_status: SURVIVING_SPOUSE
+    investment_in_529_plan: 2_499.99
+    count_529_contribution_beneficiaries: 1
+  output:
+    # min($2,499.99, $2,500) = $2,499.99.
+    md_529_deduction: 2_499.99
+
+- name: Exactly a surviving spouse's limit
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    state_code: MD
+    filing_status: SURVIVING_SPOUSE
+    investment_in_529_plan: 2_500
+    count_529_contribution_beneficiaries: 1
+  output:
+    # min($2,500, $2,500) = $2,500.
+    md_529_deduction: 2_500
+
+- name: One cent above a surviving spouse's limit
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    state_code: MD
+    filing_status: SURVIVING_SPOUSE
+    investment_in_529_plan: 2_500.01
+    count_529_contribution_beneficiaries: 1
+  output:
+    # min($2,500.01, $2,500) = $2,500.
+    md_529_deduction: 2_500
+
+- name: One cent below the joint estimate for one beneficiary
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: MD
+    filing_status: JOINT
+    investment_in_529_plan: 4_999.99
+    count_529_contribution_beneficiaries: 1
+  output:
+    # min($4,999.99, 2 x $2,500) = $4,999.99.
+    md_529_deduction: 4_999.99
+
+- name: Exactly the joint estimate for one beneficiary
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: MD
+    filing_status: JOINT
+    investment_in_529_plan: 5_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    # min($5,000, 2 x $2,500) = $5,000.
+    md_529_deduction: 5_000
+
+- name: One cent above the joint estimate for one beneficiary
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: MD
+    filing_status: JOINT
+    investment_in_529_plan: 5_000.01
+    count_529_contribution_beneficiaries: 1
+  output:
+    # min($5,000.01, 2 x $2,500) = $5,000.
+    md_529_deduction: 5_000
+
+- name: A cent above one child's limit cannot fill another child's shortfall
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 7_500
+        count_529_contribution_beneficiaries: 3
+      first:
+        age: 14
+        md_529_contribution_from_head: 2_499.99
+      second:
+        age: 11
+        md_529_contribution_from_head: 2_500
+      third:
+        age: 8
+        md_529_contribution_from_head: 2_500.01
+    tax_units:
+      family:
+        members: [parent, first, second, third]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      home:
+        members: [parent, first, second, third]
+        state_code: MD
+  output:
+    # $2,499.99 + $2,500 + min($2,500.01, $2,500) = $7,499.99.
+    md_529_deduction: 7_499.99
+
+- name: A sole filer's return total identifies the other beneficiary's gift
+  period: 2026
+  input:
+    people:
+      parent:
+        is_tax_unit_head: true
+        count_529_contribution_beneficiaries: 2
+      child:
+        age: 15
+        md_529_contribution_from_head: 1_000
+    tax_units:
+      family:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        investment_in_529_plan: 5_000
+    households:
+      home:
+        members: [parent, child]
+        state_code: MD
+  output:
+    # The only filer gave $1,000 and $5,000 - $1,000 = $4,000.
+    # $1,000 + min($4,000, $2,500) = $3,500.
+    md_529_deduction: 3_500
+
+- name: Storing a large computed total preserves each spouse's cents
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 80_000.02
+        count_529_contribution_beneficiaries: 1
+      spouse:
+        is_tax_unit_spouse: true
+        investment_in_529_plan_indv: 1_000.02
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      couple:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      home:
+        members: [head, spouse]
+        state_code: MD
+  output:
+    # $80,000.02 + $1,000.02 = $81,000.04 before storage.
+    # min($80,000.02, $2,500) + $1,000.02 = $3,500.02.
+    md_529_deduction: 3_500.02
+
+- name: The parent's own entry distinguishes equal gifts from a child-only total
+  period: 2026
+  input:
+    people:
+      parent:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 3_000
+      child:
+        age: 12
+        investment_in_529_plan_indv: 3_000
+    tax_units:
+      family:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        investment_in_529_plan: 3_000
+    households:
+      home:
+        members: [parent, child]
+        state_code: MD
+  output:
+    # The return contains the parent's $3,000 alone. min($3,000, $2,500) = $2,500.
+    md_529_deduction: 2_500
+
+- name: A couple's count on one spouse holds for both
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 5_000
+        count_529_contribution_beneficiaries: 2
+      spouse:
+        is_tax_unit_spouse: true
+        investment_in_529_plan_indv: 5_000
+      first:
+        age: 12
+      second:
+        age: 9
+      other_head:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 5_000
+        count_529_contribution_beneficiaries: 2
+      other_spouse:
+        is_tax_unit_spouse: true
+        investment_in_529_plan_indv: 5_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      family:
+        members: [head, spouse, first, second]
+        filing_status: JOINT
+      other_couple:
+        members: [other_head, other_spouse]
+        filing_status: JOINT
+    households:
+      home:
+        members: [head, spouse, first, second]
+        state_code: MD
+      other_home:
+        members: [other_head, other_spouse]
+        state_code: MD
+  output:
+    # Each spouse: min($5,000, 2 x $2,500) = $5,000, together $10,000.
+    # The other couple entered both counts: $5,000 + min($5,000, $2,500) = $7,500.
+    md_529_deduction: [10_000, 7_500]
+
+- name: A couple's count of three on the second spouse holds for both
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 7_500
+      spouse:
+        is_tax_unit_spouse: true
+        investment_in_529_plan_indv: 7_500.01
+        count_529_contribution_beneficiaries: 3
+    tax_units:
+      couple:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      home:
+        members: [head, spouse]
+        state_code: MD
+  output:
+    # min($7,500, 3 x $2,500) + min($7,500.01, 3 x $2,500) = $15,000.
+    md_529_deduction: 15_000
+
+- name: Counts entered on the children alone set the parent's limit
+  period: 2026
+  input:
+    people:
+      parent:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 5_000
+      first:
+        age: 12
+        count_529_contribution_beneficiaries: 1
+      second:
+        age: 9
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      family:
+        members: [parent, first, second]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      home:
+        members: [parent, first, second]
+        state_code: MD
+  output:
+    # min($5,000, 2 x $2,500) = $5,000.
+    md_529_deduction: 5_000
+
+- name: Counts entered on the children alone set the limit of a joint total
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+      spouse:
+        is_tax_unit_spouse: true
+      first:
+        age: 12
+        count_529_contribution_beneficiaries: 1
+      second:
+        age: 9
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      family:
+        members: [head, spouse, first, second]
+        filing_status: JOINT
+        investment_in_529_plan: 10_000
+    households:
+      home:
+        members: [head, spouse, first, second]
+        state_code: MD
+  output:
+    # Joint estimate for two beneficiaries: min($10,000, 2 x $5,000) = $10,000.
+    md_529_deduction: 10_000
+
+- name: Gifts listed for one of two children leave the joint estimate for both
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        count_529_contribution_beneficiaries: 2
+      spouse:
+        is_tax_unit_spouse: true
+      first:
+        age: 12
+        md_529_contribution_from_head: 2_500
+        md_529_contribution_from_spouse: 2_500
+      second:
+        age: 9
+    tax_units:
+      family:
+        members: [head, spouse, first, second]
+        filing_status: JOINT
+        investment_in_529_plan: 10_000
+    households:
+      home:
+        members: [head, spouse, first, second]
+        state_code: MD
+  output:
+    # The $5,000 left can be $2,500 from each spouse for the second child.
+    # Joint estimate for two beneficiaries: min($10,000, 2 x $5,000) = $10,000.
+    md_529_deduction: 10_000
+
+- name: A filer with an older parent at home keeps the subtraction without roles
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 40
+        investment_in_529_plan_indv: 2_500
+        count_529_contribution_beneficiaries: 1
+      older_parent:
+        age: 70
+    tax_units:
+      family:
+        members: [filer, older_parent]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      home:
+        members: [filer, older_parent]
+        state_code: MD
+  output:
+    # The parent of 70 gave nothing. min($2,500, $2,500) = $2,500.
+    md_529_deduction: 2_500
+
+- name: A person of 17 alone on a return is the contributor
+  period: 2026
+  input:
+    people:
+      person:
+        age: 17
+        investment_in_529_plan_indv: 1_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      return:
+        members: [person]
+    households:
+      home:
+        members: [person]
+        state_code: MD
+  output:
+    # min($1,000, $2,500) = $1,000.
+    md_529_deduction: 1_000
+
+- name: A partial list leaves one more limit unless a count was entered
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 40, is_tax_unit_head: true, investment_in_529_plan_indv: 4_999.99}
+      a1: {age: 12, md_529_contribution_from_head: 2_500}
+      a2: {age: 9}
+      b: {age: 40, is_tax_unit_head: true, investment_in_529_plan_indv: 5_000}
+      b1: {age: 12, md_529_contribution_from_head: 2_500}
+      b2: {age: 9}
+      c: {age: 40, is_tax_unit_head: true, investment_in_529_plan_indv: 5_000.01}
+      c1: {age: 12, md_529_contribution_from_head: 2_500}
+      c2: {age: 9}
+      d: {age: 40, is_tax_unit_head: true, investment_in_529_plan_indv: 5_000}
+      d1: {age: 12, md_529_contribution_from_head: 3_500}
+      d2: {age: 9}
+      e: {age: 40, is_tax_unit_head: true, investment_in_529_plan_indv: 5_000, count_529_contribution_beneficiaries: 1}
+      e1: {age: 12, md_529_contribution_from_head: 2_500}
+      e2: {age: 9}
+      f: {age: 40, is_tax_unit_head: true, investment_in_529_plan_indv: 5_000, count_529_contribution_beneficiaries: 2}
+      f1: {age: 12, md_529_contribution_from_head: 2_500}
+      f2: {age: 9}
+    tax_units:
+      below: {members: [a, a1, a2], filing_status: HEAD_OF_HOUSEHOLD}
+      exact: {members: [b, b1, b2], filing_status: HEAD_OF_HOUSEHOLD}
+      above: {members: [c, c1, c2], filing_status: HEAD_OF_HOUSEHOLD}
+      excess: {members: [d, d1, d2], filing_status: HEAD_OF_HOUSEHOLD}
+      one: {members: [e, e1, e2], filing_status: HEAD_OF_HOUSEHOLD}
+      two: {members: [f, f1, f2], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      ha: {members: [a, a1, a2], state_code: MD}
+      hb: {members: [b, b1, b2], state_code: MD}
+      hc: {members: [c, c1, c2], state_code: MD}
+      hd: {members: [d, d1, d2], state_code: MD}
+      he: {members: [e, e1, e2], state_code: MD}
+      hf: {members: [f, f1, f2], state_code: MD}
+  output:
+    # Cap each listed gift and the remaining balance separately at $2,500.
+    # A $3,500 gift leaves $1,500. Explicit counts allow one or two caps.
+    md_529_deduction: [4_999.99, 5_000, 5_000, 4_000, 2_500, 5_000]
+
+- name: Two listed gifts on a joint return leave a third beneficiary
+  period: 2026
+  input:
+    people:
+      head: {age: 40, is_tax_unit_head: true, investment_in_529_plan_indv: 6_000}
+      spouse: {age: 38, is_tax_unit_spouse: true}
+      older: {age: 12, md_529_contribution_from_head: 2_500}
+      younger: {age: 9, md_529_contribution_from_head: 2_500}
+    tax_units:
+      couple: {members: [head, spouse, older, younger], filing_status: JOINT}
+    households:
+      home: {members: [head, spouse, older, younger], state_code: MD}
+  output:
+    # $2,500 + $2,500 + $1,000.
+    md_529_deduction: 6_000
+
+- name: A surviving spouse reports only a return total and one gift
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, is_tax_unit_head: true}
+      older: {age: 12, md_529_contribution_from_head: 2_500}
+      younger: {age: 9}
+    tax_units:
+      family:
+        members: [parent, older, younger]
+        filing_status: SURVIVING_SPOUSE
+        investment_in_529_plan: 5_000
+    households:
+      home: {members: [parent, older, younger], state_code: MD}
+  output:
+    # $2,500 listed and $2,500 unlisted.
+    md_529_deduction: 5_000
+
+- name: Only the filer fails the relative income test below the pension threshold
+  period: 2026
+  input:
+    people:
+      a: {age: 40, employment_income: 60_000, investment_in_529_plan_indv: 2_500}
+      pa: {age: 70, investment_in_529_plan_indv: 1_200}
+      b: {age: 40, employment_income: 60_000, investment_in_529_plan_indv: 2_500}
+      pb: {age: 70, taxable_private_pension_income: 5_299.99, investment_in_529_plan_indv: 1_200}
+      c: {age: 40, employment_income: 60_000, investment_in_529_plan_indv: 2_500}
+      pc: {age: 70, taxable_private_pension_income: 5_300, investment_in_529_plan_indv: 1_200}
+      d: {age: 40, employment_income: 60_000, investment_in_529_plan_indv: 2_500}
+      pd: {age: 70, taxable_private_pension_income: 5_300.01, investment_in_529_plan_indv: 1_200}
+      e: {age: 40, employment_income: 60_000}
+      pe: {age: 70, investment_in_529_plan_indv: 1_200}
+      f: {age: 40, investment_in_529_plan_indv: 2_500}
+      pf: {age: 70, investment_in_529_plan_indv: 1_200}
+    tax_units:
+      no_pension: {members: [a, pa], filing_status: HEAD_OF_HOUSEHOLD}
+      below: {members: [b, pb], filing_status: HEAD_OF_HOUSEHOLD}
+      exact: {members: [c, pc], filing_status: HEAD_OF_HOUSEHOLD}
+      above: {members: [d, pd], filing_status: HEAD_OF_HOUSEHOLD}
+      no_gift: {members: [e, pe], filing_status: HEAD_OF_HOUSEHOLD}
+      no_income: {members: [f, pf], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      ha: {members: [a, pa], state_code: MD}
+      hb: {members: [b, pb], state_code: MD}
+      hc: {members: [c, pc], state_code: MD}
+      hd: {members: [d, pd], state_code: MD}
+      he: {members: [e, pe], state_code: MD}
+      hf: {members: [f, pf], state_code: MD}
+  output:
+    # Only income below $5,300 passes. Keep the older adult when both
+    # pass or both fail. Otherwise use the earner's gift, including zero.
+    md_529_deduction: [2_500, 2_500, 1_200, 1_200, 0, 1_200]
+
+- name: An entered older head keeps the subtraction
+  period: 2026
+  input:
+    people:
+      earner: {age: 40, employment_income: 60_000, investment_in_529_plan_indv: 2_500}
+      parent: {age: 70, is_tax_unit_head: true, investment_in_529_plan_indv: 1_200}
+    tax_units:
+      family: {members: [earner, parent], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [earner, parent], state_code: MD}
+  output:
+    md_529_deduction: 1_200
+
+- name: An entered younger head excludes the dependent parent's contribution
+  period: 2026
+  input:
+    people:
+      earner: {age: 40, is_tax_unit_head: true, employment_income: 60_000, investment_in_529_plan_indv: 2_500}
+      parent: {age: 70, is_tax_unit_dependent: true, investment_in_529_plan_indv: 1_200}
+    tax_units:
+      family: {members: [earner, parent], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [earner, parent], state_code: MD}
+  output:
+    md_529_deduction: 2_500
+
+- name: An inferred filer before an unrelated entered head
+  period: 2026
+  input:
+    people:
+      earner: {age: 40, employment_income: 60_000, investment_in_529_plan_indv: 2_500}
+      parent: {age: 70, investment_in_529_plan_indv: 1_200}
+      other: {age: 35, is_tax_unit_head: true, investment_in_529_plan_indv: 800}
+    tax_units:
+      family: {members: [earner, parent], filing_status: HEAD_OF_HOUSEHOLD}
+      single: {members: [other], filing_status: SINGLE}
+    households:
+      home: {members: [earner, parent], state_code: MD}
+      neighbor: {members: [other], state_code: MD}
+  output:
+    md_529_deduction: [2_500, 800]
+
+- name: An inferred filer after an unrelated entered head
+  period: 2026
+  input:
+    people:
+      other: {age: 35, is_tax_unit_head: true, investment_in_529_plan_indv: 800}
+      earner: {age: 40, employment_income: 60_000, investment_in_529_plan_indv: 2_500}
+      parent: {age: 70, investment_in_529_plan_indv: 1_200}
+    tax_units:
+      single: {members: [other], filing_status: SINGLE}
+      family: {members: [earner, parent], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      neighbor: {members: [other], state_code: MD}
+      home: {members: [earner, parent], state_code: MD}
+  output:
+    md_529_deduction: [800, 2_500]
+
+- name: A joint estimate excludes listed excess down to the cent
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 40, is_tax_unit_head: true, count_529_contribution_beneficiaries: 2}
+      sa: {age: 38, is_tax_unit_spouse: true}
+      a1: {age: 12, is_tax_unit_dependent: true, md_529_contribution_from_head: 3_500}
+      a2: {age: 9, is_tax_unit_dependent: true}
+      b: {age: 40, is_tax_unit_head: true, count_529_contribution_beneficiaries: 2}
+      sb: {age: 38, is_tax_unit_spouse: true}
+      b1: {age: 12, is_tax_unit_dependent: true, md_529_contribution_from_head: 2_500}
+      b2: {age: 9, is_tax_unit_dependent: true}
+      c: {age: 40, is_tax_unit_head: true, count_529_contribution_beneficiaries: 2}
+      sc: {age: 38, is_tax_unit_spouse: true}
+      c1: {age: 12, is_tax_unit_dependent: true, md_529_contribution_from_head: 2_500.01}
+      c2: {age: 9, is_tax_unit_dependent: true}
+    tax_units:
+      excess: {members: [a, sa, a1, a2], filing_status: JOINT, investment_in_529_plan: 5_000}
+      exact: {members: [b, sb, b1, b2], filing_status: JOINT, investment_in_529_plan: 5_000}
+      cent: {members: [c, sc, c1, c2], filing_status: JOINT, investment_in_529_plan: 5_000}
+    households:
+      ha: {members: [a, sa, a1, a2], state_code: MD}
+      hb: {members: [b, sb, b1, b2], state_code: MD}
+      hc: {members: [c, sc, c1, c2], state_code: MD}
+  output:
+    # Subtract $1,000, $0 and $0.01 of known excess from $5,000.
+    md_529_deduction: [4_000, 5_000, 4_999.99]

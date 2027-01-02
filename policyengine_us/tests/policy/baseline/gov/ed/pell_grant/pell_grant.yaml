@@ -441,7 +441,8 @@
     households:
       first_home: {members: [first, first_spouse, first_adult]}
   output:
-    # SAI 8,000 > 7,395. The $740 minimum ends at 3.5 x 23,030 = 80,605.
+    # SAI 8,000 > 7,395. An unrelated adult isn't a child, so the $740 minimum ends
+    # at 2.75 x 23,030 = 63,332.50 (20 USC 1070a(b)(1)(C)(ii)(III)).
     people:
       first: {pell_grant_eligibility_type: 2, pell_grant: 0}  # INELIGIBLE
 
@@ -479,7 +480,8 @@
       first_home: {members: [first, first_spouse, first_adult]}
       second_home: {members: [second, second_spouse, second_adult]}
   output:
-    # SAI 8,000 > 7,395. The $740 minimum ends at 3.5 x 23,030 = 80,605.
+    # SAI 8,000 > 7,395. An unrelated adult isn't a child, so the $740 minimum ends
+    # at 2.75 x 23,030 = 63,332.50 (20 USC 1070a(b)(1)(C)(ii)(III)).
     people:
       first: {pell_grant_eligibility_type: 2, pell_grant: 0}  # INELIGIBLE
       second: {pell_grant_eligibility_type: 2, pell_grant: 0}  # INELIGIBLE
@@ -506,9 +508,9 @@
     households:
       first_home: {members: [first, first_spouse, first_adult]}
   output:
-    # (20,000 - 15,000) x 9/9
+    # EFC 15,000 exceeds the 2023-24 limit of 6,656.
     people:
-      first: {pell_grant: 5_000}
+      first: {pell_grant: 0}
 
 - name: Award year AGI 70000 alone with no election
   period: 2024
@@ -582,9 +584,9 @@
     households:
       first_home: {members: [first, first_spouse, first_adult]}
   output:
-    # (20,000 - 15,000) x 9/9
+    # EFC 15,000 exceeds the 2023-24 limit of 6,656.
     people:
-      first: {pell_grant: 5_000}
+      first: {pell_grant: 0}
 
 - name: Grandmother lived with student throughout 2022 only, 2022 head of household
   period: 2024
@@ -807,10 +809,12 @@
     # 2022: 101,000 - 19,400 = 81,600. Tax 12,075 - 2,000 = 10,075. Payroll 1,465 + 6,262.
     # 101,000 - 10,075 - 7,727 - 51,960 - 4,730 = 26,508.
     # 2024-25 Table C6: 5,832 + 708 x 29% = 6,037.32, so 6,037. 7,395 - 6,037 = 1,358.
-    # Second parent, 2024 taxes and no 2022 data: 845. That award does not change.
+    # Second parent: 101,000 - 8,761 - 7,726.50 - 51,960 - 4,730 = 27,822.50.
+    # Table C6 gives 5,832 + 29% x 2,022.50 = 6,418.525.
+    # 7,395 - 6,418.525 = 976.475, rounded to 975.
     people:
       first_parent: {pell_grant_head_available_income: 26_508, pell_grant_sai: 6_037, pell_grant: 1_360}
-      second_parent: {pell_grant: 845}
+      second_parent: {pell_grant: 975}
 
 - name: Student without children and 33,000 in both years
   period: 2024
@@ -1550,3 +1554,615 @@
       second: {pell_grant_sai: 4_880, pell_grant: 2_515}
       student: {pell_grant_sai: 4_802, pell_grant: 2_595}
       parent: {pell_grant_sai: 1_963, pell_grant: 5_430}
+
+# 2022 Form 1040 instructions p. 23. Round line totals only on a whole-dollar return.
+# Couple: (51,841 + 703 - 2,784 - 3,966 - 27,750 - 4,730) / 2 = 6,657.
+# Rounding 52,544.57 instead gives 6,658. Awards of 738 and 737 round to 740 and 735,
+# the latter below the minimum. Parent: C6 gives 5,832 + 29% of 2,847 or 2,846.
+# Single: (32,847 - 2,180 - 2,513 or 2,512 - 17,310) / 2 = 5,422 or 5,422.5.
+
+- name: Joint wages and interest at the minimum with filing flag whole dollars
+  period: 2024
+  input:
+    people:
+      couplefirst:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        employment_income: {2022: 51841.25, 2024: 51841.25}
+        taxable_interest_income: {2022: 703.32, 2024: 703.32}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20000
+      couplefirst_spouse:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_spouse: {2022: true, 2024: true}
+    tax_units:
+      couplefirst_unit: {members: [couplefirst, couplefirst_spouse], pell_grant_uses_second_preceding_tax_year: true,
+        pell_grant_return_filed_in_whole_dollars: true}
+    marital_units:
+      couplefirst_couple: {members: [couplefirst, couplefirst_spouse]}
+    spm_units:
+      couplefirst_family: {members: [couplefirst, couplefirst_spouse]}
+    households:
+      couplefirst_home: {members: [couplefirst, couplefirst_spouse], state_code: TX}
+  output:
+    pell_grant_primary_income: 52544
+    pell_grant_head_income_tax_paid: 2784
+    pell_grant_head_payroll_tax_allowance: 3966
+    people:
+      couplefirst: {pell_grant_sai: 6657, pell_grant: 740}
+
+- name: Parent with entered AGI and tax and filing flag whole dollars
+  period: 2024
+  input:
+    people:
+      parentfirst_parent:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        employment_income: {2022: 103766.15, 2024: 103766.15}
+        taxable_interest_income: {2022: 232.73, 2024: 232.73}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20000
+      parentfirst_child:
+        age: {2022: 8, 2024: 10}
+        is_tax_unit_dependent: {2022: true, 2024: true}
+    tax_units:
+      parentfirst_unit:
+        members: [parentfirst_parent, parentfirst_child]
+        pell_grant_uses_second_preceding_tax_year: true
+        adjusted_gross_income: {2022: 103999}
+        income_tax_before_refundable_credits: {2022: 10724}
+        pell_grant_return_filed_in_whole_dollars: true
+    marital_units:
+      parentfirst_parent_alone: {members: [parentfirst_parent]}
+      parentfirst_child_alone: {members: [parentfirst_child]}
+    spm_units:
+      parentfirst_family: {members: [parentfirst_parent, parentfirst_child]}
+    households:
+      parentfirst_home: {members: [parentfirst_parent, parentfirst_child], state_code: TX}
+  output:
+    pell_grant_primary_income: 103999
+    pell_grant_head_income_tax_paid: 10724
+    pell_grant_head_payroll_tax_allowance: 7938
+    people:
+      parentfirst_parent: {pell_grant_sai: 6658, pell_grant: 0}
+
+- name: Single wage earner at a payroll rounding boundary with filing flag whole dollars
+  period: 2024
+  input:
+    tax_units:
+      single: {members: [single], pell_grant_uses_second_preceding_tax_year: true, pell_grant_return_filed_in_whole_dollars: true}
+    marital_units:
+      single: {members: [single]}
+    spm_units:
+      single: {members: [single]}
+    households:
+      single: {members: [single], state_code: TX}
+    people:
+      single:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20000
+        employment_income: {2022: 32846.6, 2024: 32846.6}
+  output:
+    pell_grant_primary_income: 32847
+    pell_grant_head_income_tax_paid: 2180
+    pell_grant_head_payroll_tax_allowance: 2513
+    people:
+      single: {pell_grant_sai: 5422, pell_grant: 1975}
+
+- name: Separate returns with couple filing flag whole dollars
+  period: 2024
+  input:
+    people:
+      couplefirst:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        employment_income: {2022: 51841.25, 2024: 51841.25}
+        taxable_interest_income: {2022: 703.32, 2024: 703.32}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20000
+      couplefirst_spouse:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_spouse: {2022: true, 2024: true}
+      parentfirst_parent:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        employment_income: {2022: 103766.15, 2024: 103766.15}
+        taxable_interest_income: {2022: 232.73, 2024: 232.73}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20000
+      parentfirst_child:
+        age: {2022: 8, 2024: 10}
+        is_tax_unit_dependent: {2022: true, 2024: true}
+      single:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20000
+        employment_income: {2022: 32846.6, 2024: 32846.6}
+    tax_units:
+      couplefirst_unit: {members: [couplefirst, couplefirst_spouse], pell_grant_uses_second_preceding_tax_year: true,
+        pell_grant_return_filed_in_whole_dollars: true}
+      parentfirst_unit:
+        members: [parentfirst_parent, parentfirst_child]
+        pell_grant_uses_second_preceding_tax_year: true
+        adjusted_gross_income: {2022: 103999}
+        income_tax_before_refundable_credits: {2022: 10724}
+        pell_grant_return_filed_in_whole_dollars: false
+      single: {members: [single], pell_grant_uses_second_preceding_tax_year: true, pell_grant_return_filed_in_whole_dollars: false}
+    marital_units:
+      couplefirst_couple: {members: [couplefirst, couplefirst_spouse]}
+      parentfirst_parent_alone: {members: [parentfirst_parent]}
+      parentfirst_child_alone: {members: [parentfirst_child]}
+      single: {members: [single]}
+    spm_units:
+      couplefirst_family: {members: [couplefirst, couplefirst_spouse]}
+      parentfirst_family: {members: [parentfirst_parent, parentfirst_child]}
+      single: {members: [single]}
+    households:
+      couplefirst_home: {members: [couplefirst, couplefirst_spouse], state_code: TX}
+      parentfirst_home: {members: [parentfirst_parent, parentfirst_child], state_code: TX}
+      single: {members: [single], state_code: TX}
+  output:
+    pell_grant_primary_income: [52544, 103999, 32847]
+    pell_grant_head_income_tax_paid: [2784, 10724, 2180]
+    pell_grant_head_payroll_tax_allowance: [3966, 7939, 2512]
+    people:
+      couplefirst: {pell_grant_sai: 6657, pell_grant: 740}
+      parentfirst_parent: {pell_grant_sai: 6657, pell_grant: 740}
+      single: {pell_grant_sai: 5423, pell_grant: 1970}
+
+- name: Joint wages and interest at the minimum with filing flag false
+  period: 2024
+  input:
+    people:
+      couplefirst:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        employment_income: {2022: 51841.25, 2024: 51841.25}
+        taxable_interest_income: {2022: 703.32, 2024: 703.32}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20000
+      couplefirst_spouse:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_spouse: {2022: true, 2024: true}
+    tax_units:
+      couplefirst_unit: {members: [couplefirst, couplefirst_spouse], pell_grant_uses_second_preceding_tax_year: true,
+        pell_grant_return_filed_in_whole_dollars: false}
+    marital_units:
+      couplefirst_couple: {members: [couplefirst, couplefirst_spouse]}
+    spm_units:
+      couplefirst_family: {members: [couplefirst, couplefirst_spouse]}
+    households:
+      couplefirst_home: {members: [couplefirst, couplefirst_spouse], state_code: TX}
+  output:
+    pell_grant_primary_income: 52545
+    pell_grant_head_income_tax_paid: 2784
+    pell_grant_head_payroll_tax_allowance: 3966
+    people:
+      couplefirst: {pell_grant_sai: 6658, pell_grant: 0}
+
+- name: Parent with entered AGI and tax and filing flag false
+  period: 2024
+  input:
+    people:
+      parentfirst_parent:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        employment_income: {2022: 103766.15, 2024: 103766.15}
+        taxable_interest_income: {2022: 232.73, 2024: 232.73}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20000
+      parentfirst_child:
+        age: {2022: 8, 2024: 10}
+        is_tax_unit_dependent: {2022: true, 2024: true}
+    tax_units:
+      parentfirst_unit:
+        members: [parentfirst_parent, parentfirst_child]
+        pell_grant_uses_second_preceding_tax_year: true
+        adjusted_gross_income: {2022: 103999}
+        income_tax_before_refundable_credits: {2022: 10724}
+        pell_grant_return_filed_in_whole_dollars: false
+    marital_units:
+      parentfirst_parent_alone: {members: [parentfirst_parent]}
+      parentfirst_child_alone: {members: [parentfirst_child]}
+    spm_units:
+      parentfirst_family: {members: [parentfirst_parent, parentfirst_child]}
+    households:
+      parentfirst_home: {members: [parentfirst_parent, parentfirst_child], state_code: TX}
+  output:
+    pell_grant_primary_income: 103999
+    pell_grant_head_income_tax_paid: 10724
+    pell_grant_head_payroll_tax_allowance: 7939
+    people:
+      parentfirst_parent: {pell_grant_sai: 6657, pell_grant: 740}
+
+- name: Single wage earner at a payroll rounding boundary with filing flag false
+  period: 2024
+  input:
+    tax_units:
+      single: {members: [single], pell_grant_uses_second_preceding_tax_year: true, pell_grant_return_filed_in_whole_dollars: false}
+    marital_units:
+      single: {members: [single]}
+    spm_units:
+      single: {members: [single]}
+    households:
+      single: {members: [single], state_code: TX}
+    people:
+      single:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20000
+        employment_income: {2022: 32846.6, 2024: 32846.6}
+  output:
+    pell_grant_primary_income: 32847
+    pell_grant_head_income_tax_paid: 2180
+    pell_grant_head_payroll_tax_allowance: 2512
+    people:
+      single: {pell_grant_sai: 5423, pell_grant: 1970}
+
+- name: Separate returns with couple filing flag false
+  period: 2024
+  input:
+    people:
+      couplefirst:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        employment_income: {2022: 51841.25, 2024: 51841.25}
+        taxable_interest_income: {2022: 703.32, 2024: 703.32}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20000
+      couplefirst_spouse:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_spouse: {2022: true, 2024: true}
+      parentfirst_parent:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        employment_income: {2022: 103766.15, 2024: 103766.15}
+        taxable_interest_income: {2022: 232.73, 2024: 232.73}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20000
+      parentfirst_child:
+        age: {2022: 8, 2024: 10}
+        is_tax_unit_dependent: {2022: true, 2024: true}
+      single:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20000
+        employment_income: {2022: 32846.6, 2024: 32846.6}
+    tax_units:
+      couplefirst_unit: {members: [couplefirst, couplefirst_spouse], pell_grant_uses_second_preceding_tax_year: true,
+        pell_grant_return_filed_in_whole_dollars: false}
+      parentfirst_unit:
+        members: [parentfirst_parent, parentfirst_child]
+        pell_grant_uses_second_preceding_tax_year: true
+        adjusted_gross_income: {2022: 103999}
+        income_tax_before_refundable_credits: {2022: 10724}
+      single: {members: [single], pell_grant_uses_second_preceding_tax_year: true}
+    marital_units:
+      couplefirst_couple: {members: [couplefirst, couplefirst_spouse]}
+      parentfirst_parent_alone: {members: [parentfirst_parent]}
+      parentfirst_child_alone: {members: [parentfirst_child]}
+      single: {members: [single]}
+    spm_units:
+      couplefirst_family: {members: [couplefirst, couplefirst_spouse]}
+      parentfirst_family: {members: [parentfirst_parent, parentfirst_child]}
+      single: {members: [single]}
+    households:
+      couplefirst_home: {members: [couplefirst, couplefirst_spouse], state_code: TX}
+      parentfirst_home: {members: [parentfirst_parent, parentfirst_child], state_code: TX}
+      single: {members: [single], state_code: TX}
+  output:
+    pell_grant_primary_income: [52545, 103999, 32847]
+    pell_grant_head_income_tax_paid: [2784, 10724, 2180]
+    pell_grant_head_payroll_tax_allowance: [3966, 7939, 2512]
+    people:
+      couplefirst: {pell_grant_sai: 6658, pell_grant: 0}
+      parentfirst_parent: {pell_grant_sai: 6657, pell_grant: 740}
+      single: {pell_grant_sai: 5423, pell_grant: 1970}
+
+- name: Joint wages and interest at the minimum with filing flag omitted
+  period: 2024
+  input:
+    people:
+      couplefirst:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        employment_income: {2022: 51841.25, 2024: 51841.25}
+        taxable_interest_income: {2022: 703.32, 2024: 703.32}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20000
+      couplefirst_spouse:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_spouse: {2022: true, 2024: true}
+    tax_units:
+      couplefirst_unit: {members: [couplefirst, couplefirst_spouse], pell_grant_uses_second_preceding_tax_year: true}
+    marital_units:
+      couplefirst_couple: {members: [couplefirst, couplefirst_spouse]}
+    spm_units:
+      couplefirst_family: {members: [couplefirst, couplefirst_spouse]}
+    households:
+      couplefirst_home: {members: [couplefirst, couplefirst_spouse], state_code: TX}
+  output:
+    pell_grant_primary_income: 52545
+    pell_grant_head_income_tax_paid: 2784
+    pell_grant_head_payroll_tax_allowance: 3966
+    people:
+      couplefirst: {pell_grant_sai: 6658, pell_grant: 0}
+
+- name: Parent with entered AGI and tax and filing flag omitted
+  period: 2024
+  input:
+    people:
+      parentfirst_parent:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        employment_income: {2022: 103766.15, 2024: 103766.15}
+        taxable_interest_income: {2022: 232.73, 2024: 232.73}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20000
+      parentfirst_child:
+        age: {2022: 8, 2024: 10}
+        is_tax_unit_dependent: {2022: true, 2024: true}
+    tax_units:
+      parentfirst_unit:
+        members: [parentfirst_parent, parentfirst_child]
+        pell_grant_uses_second_preceding_tax_year: true
+        adjusted_gross_income: {2022: 103999}
+        income_tax_before_refundable_credits: {2022: 10724}
+    marital_units:
+      parentfirst_parent_alone: {members: [parentfirst_parent]}
+      parentfirst_child_alone: {members: [parentfirst_child]}
+    spm_units:
+      parentfirst_family: {members: [parentfirst_parent, parentfirst_child]}
+    households:
+      parentfirst_home: {members: [parentfirst_parent, parentfirst_child], state_code: TX}
+  output:
+    pell_grant_primary_income: 103999
+    pell_grant_head_income_tax_paid: 10724
+    pell_grant_head_payroll_tax_allowance: 7939
+    people:
+      parentfirst_parent: {pell_grant_sai: 6657, pell_grant: 740}
+
+- name: Single wage earner at a payroll rounding boundary with filing flag omitted
+  period: 2024
+  input:
+    tax_units:
+      single: {members: [single], pell_grant_uses_second_preceding_tax_year: true}
+    marital_units:
+      single: {members: [single]}
+    spm_units:
+      single: {members: [single]}
+    households:
+      single: {members: [single], state_code: TX}
+    people:
+      single:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20000
+        employment_income: {2022: 32846.6, 2024: 32846.6}
+  output:
+    pell_grant_primary_income: 32847
+    pell_grant_head_income_tax_paid: 2180
+    pell_grant_head_payroll_tax_allowance: 2512
+    people:
+      single: {pell_grant_sai: 5423, pell_grant: 1970}
+
+- name: Separate returns with couple filing flag omitted
+  period: 2024
+  input:
+    people:
+      couplefirst:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        employment_income: {2022: 51841.25, 2024: 51841.25}
+        taxable_interest_income: {2022: 703.32, 2024: 703.32}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20000
+      couplefirst_spouse:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_spouse: {2022: true, 2024: true}
+      parentfirst_parent:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        employment_income: {2022: 103766.15, 2024: 103766.15}
+        taxable_interest_income: {2022: 232.73, 2024: 232.73}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20000
+      parentfirst_child:
+        age: {2022: 8, 2024: 10}
+        is_tax_unit_dependent: {2022: true, 2024: true}
+      single:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20000
+        employment_income: {2022: 32846.6, 2024: 32846.6}
+    tax_units:
+      couplefirst_unit: {members: [couplefirst, couplefirst_spouse], pell_grant_uses_second_preceding_tax_year: true}
+      parentfirst_unit:
+        members: [parentfirst_parent, parentfirst_child]
+        pell_grant_uses_second_preceding_tax_year: true
+        adjusted_gross_income: {2022: 103999}
+        income_tax_before_refundable_credits: {2022: 10724}
+        pell_grant_return_filed_in_whole_dollars: true
+      single: {members: [single], pell_grant_uses_second_preceding_tax_year: true, pell_grant_return_filed_in_whole_dollars: true}
+    marital_units:
+      couplefirst_couple: {members: [couplefirst, couplefirst_spouse]}
+      parentfirst_parent_alone: {members: [parentfirst_parent]}
+      parentfirst_child_alone: {members: [parentfirst_child]}
+      single: {members: [single]}
+    spm_units:
+      couplefirst_family: {members: [couplefirst, couplefirst_spouse]}
+      parentfirst_family: {members: [parentfirst_parent, parentfirst_child]}
+      single: {members: [single]}
+    households:
+      couplefirst_home: {members: [couplefirst, couplefirst_spouse], state_code: TX}
+      parentfirst_home: {members: [parentfirst_parent, parentfirst_child], state_code: TX}
+      single: {members: [single], state_code: TX}
+  output:
+    pell_grant_primary_income: [52545, 103999, 32847]
+    pell_grant_head_income_tax_paid: [2784, 10724, 2180]
+    pell_grant_head_payroll_tax_allowance: [3966, 7938, 2513]
+    people:
+      couplefirst: {pell_grant_sai: 6658, pell_grant: 0}
+      parentfirst_parent: {pell_grant_sai: 6658, pell_grant: 0}
+      single: {pell_grant_sai: 5422, pell_grant: 1975}
+
+# 31,300 - 100 - 200 = 31,000. Taxable 18,050 gives 1,964 instead of 1,958
+# on 18,049.20. (31,000 - 1,964 - 2,395 - 17,310) / 2 rounds to 4,666.
+
+- name: Two Schedule 1 adjustments rounded separately
+  period: 2024
+  input:
+    tax_units:
+      ded: {members: [ded], pell_grant_uses_second_preceding_tax_year: true, pell_grant_return_filed_in_whole_dollars: true}
+    marital_units:
+      ded: {members: [ded]}
+    spm_units:
+      ded: {members: [ded]}
+    households:
+      ded: {members: [ded], state_code: TX}
+    people:
+      ded:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20000
+        employment_income: {2022: 31300, 2024: 31300}
+        educator_expense: {2022: 100.4, 2024: 100.4}
+        student_loan_interest: {2022: 200.4, 2024: 200.4}
+  output:
+    pell_grant_primary_income: 31000
+    pell_grant_head_income_tax_paid: 1964
+    pell_grant_head_payroll_tax_allowance: 2395
+    people:
+      ded: {pell_grant_sai: 4666, pell_grant: 2730}
+
+- name: Two Schedule 1 adjustments without filing information
+  period: 2024
+  input:
+    tax_units:
+      ded: {members: [ded], pell_grant_uses_second_preceding_tax_year: true}
+    marital_units:
+      ded: {members: [ded]}
+    spm_units:
+      ded: {members: [ded]}
+    households:
+      ded: {members: [ded], state_code: TX}
+    people:
+      ded:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20000
+        employment_income: {2022: 31300, 2024: 31300}
+        educator_expense: {2022: 100.4, 2024: 100.4}
+        student_loan_interest: {2022: 200.4, 2024: 200.4}
+  output:
+    pell_grant_primary_income: 30999
+    pell_grant_head_income_tax_paid: 1958
+    pell_grant_head_payroll_tax_allowance: 2395
+    people:
+      ded: {pell_grant_sai: 4668, pell_grant: 2725}
+
+# Schedule SE lines 4a and 10-13. 43,295 gives 5,369 + 1,256 = 6,625,
+# deduction 3,313. (43,568 - 2,732 - 6,625 - 3,587 - 17,310) / 2 = 6,657.
+
+- name: Whole-dollar Schedule SE for 2022 without totals
+  period: 2024
+  input:
+    tax_units:
+      se: {members: [se], pell_grant_uses_second_preceding_tax_year: true, pell_grant_return_filed_in_whole_dollars: true}
+    marital_units:
+      se: {members: [se]}
+    spm_units:
+      se: {members: [se]}
+    households:
+      se: {members: [se], state_code: TX}
+    people:
+      se:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20000
+        self_employment_income: {2022: 46881, 2024: 46881}
+  output:
+    pell_grant_primary_income: 43568
+    pell_grant_head_income_tax_paid: 9357
+    pell_grant_head_payroll_tax_allowance: 3587
+    people:
+      se: {pell_grant_sai: 6657, pell_grant: 740}
+
+- name: Whole-dollar Schedule SE for 2022 with entered AGI alone
+  period: 2024
+  input:
+    tax_units:
+      se:
+        members: [se]
+        adjusted_gross_income: {2022: 43568}
+        pell_grant_uses_second_preceding_tax_year: true
+        pell_grant_return_filed_in_whole_dollars: true
+    marital_units:
+      se: {members: [se]}
+    spm_units:
+      se: {members: [se]}
+    households:
+      se: {members: [se], state_code: TX}
+    people:
+      se:
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20000
+        self_employment_income: {2022: 46881, 2024: 46881}
+  output:
+    pell_grant_primary_income: 43568
+    pell_grant_head_income_tax_paid: 9357
+    pell_grant_head_payroll_tax_allowance: 3587
+    people:
+      se: {pell_grant_sai: 6657, pell_grant: 740}
+
+# 33,246 gives 4,123 + 964 = 5,087 and a 2,544 deduction.
+# (33,456 - 6,748 - 2,754 - 17,890) / 2 = 3,032.
+
+- name: Whole-dollar Schedule SE for 2023 without totals
+  period: 2025
+  input:
+    tax_units:
+      se: {members: [se], pell_grant_uses_second_preceding_tax_year: true, pell_grant_return_filed_in_whole_dollars: true}
+    marital_units:
+      se: {members: [se]}
+    spm_units:
+      se: {members: [se]}
+    households:
+      se: {members: [se], state_code: TX}
+    people:
+      se:
+        age: {2023: 33, 2025: 35}
+        is_tax_unit_head: {2023: true, 2025: true}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20000
+        self_employment_income: {2023: 36000, 2025: 36000}
+  output:
+    pell_grant_primary_income: 33456
+    pell_grant_head_income_tax_paid: 6748
+    pell_grant_head_payroll_tax_allowance: 2754
+    people:
+      se: {pell_grant_sai: 3032, pell_grant: 4365}
+
+- name: A whole-dollar return resolves two Tax Table rows only with the earlier-year election
+  period: 2024
+  input:
+    employment_income:
+      2022: [32_099.75, 32_099.75, 32_099.75]
+      2024: [32_099.75, 32_099.75, 32_099.75]
+    pell_grant_uses_second_preceding_tax_year: [true, true, false]
+    pell_grant_return_filed_in_whole_dollars: [true, false, true]
+  output:
+    # 32,100 - 12,950 = 19,150. Only the first return selects this row.
+    pell_grant_worksheet_in_whole_dollars: [true, false, false]

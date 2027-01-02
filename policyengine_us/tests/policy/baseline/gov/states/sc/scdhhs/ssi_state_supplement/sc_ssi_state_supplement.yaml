@@ -84,10 +84,8 @@
     ssi_countable_income: 0
     ssi: 0
   output:
-    # NIL annual = $1,804 * 12 = $21,648
-    # Total countable = $0 + $0 = $0
-    # OSS = $21,648 - $0 = $21,648 (maximum possible supplement)
-    sc_ssi_state_supplement: 21_648
+    # The ordinary cap is ($1,804 - $994) * 12 = $9,720.
+    sc_ssi_state_supplement: 9_720
 
 - name: Edge case - very small countable income with no SSI.
   period: 2026
@@ -97,7 +95,234 @@
     ssi_countable_income: 1
     ssi: 0
   output:
-    # NIL annual = $1,804 * 12 = $21,648
-    # Total countable = $1 + $0 = $1
-    # OSS = $21,648 - $1 = $21,647
-    sc_ssi_state_supplement: 21_647
+    # Net need is $1,804 * 12 - $1 = $21,647.
+    # The ordinary cap is ($1,804 - $994) * 12 = $9,720.
+    sc_ssi_state_supplement: 9_720
+
+- name: The SSI application month is exempt from the cap
+  period: 2026-01
+  input:
+    age: 70
+    state_code: SC
+    is_in_residential_care_facility: true
+    ssi: 0
+    sc_ssi_state_supplement_ssi_application_month: true
+  output:
+    # January need is $1,804 - $0 = $1,804. February's cap is $1,804 - $994.
+    sc_ssi_state_supplement:
+      2026-01: 1_804
+      2026-02: 810
+
+- name: Recoupment exempts Social Security paid net of withholding from the cap
+  period: 2026-01
+  input:
+    age: 70
+    state_code: SC
+    is_in_residential_care_facility: true
+    social_security: 7_200
+    ssi: 0
+    sc_ssi_state_supplement_benefits_recouped: true
+  output:
+    # ($750 gross - $150 recouped) - $20 = $580 countable.
+    # The resident receives $1,804 - $580 = $1,224.
+    sc_ssi_state_supplement_countable_income: 580
+    sc_ssi_state_supplement: 1_224
+
+- name: Recoupment is deducted from gross Social Security
+  period: 2026-01
+  input:
+    age: 70
+    state_code: SC
+    is_in_residential_care_facility: true
+    social_security: 9_000
+    ssi: 0
+    sc_ssi_state_supplement_benefits_recouped: true
+    sc_ssi_state_supplement_unearned_income_withheld: 150
+  output:
+    # $9,000 / 12 - $150 - $20 = $580 countable, so OSS is $1,804 - $580.
+    sc_ssi_state_supplement_countable_income: 580
+    sc_ssi_state_supplement: 1_224
+
+- name: Seasonal wages leave nine months at the cap
+  period: 2026
+  input:
+    age: 70
+    state_code: SC
+    is_in_residential_care_facility: true
+    employment_income: 7_500
+    ssi_marital_earned_income:
+      2026-01: 2_500
+      2026-02: 2_500
+      2026-03: 2_500
+      2026-04: 0
+      2026-05: 0
+      2026-06: 0
+      2026-07: 0
+      2026-08: 0
+      2026-09: 0
+      2026-10: 0
+      2026-11: 0
+      2026-12: 0
+  output:
+    # 3 x ($1,804 - ($2,500 - $85) / 2) + 9 x $810.
+    sc_ssi_state_supplement: 9_079.50
+
+- name: An annual pension alone leaves the ordinary cap payable
+  period: 2026-01
+  input:
+    age: 70
+    state_code: SC
+    is_in_residential_care_facility: true
+    pension_income: 12_000
+  output:
+    sc_ssi_state_supplement: 810
+
+- name: Pending SSI without an application month leaves both months capped
+  period: 2026-01
+  input:
+    age: 70
+    state_code: SC
+    is_in_residential_care_facility: true
+    ssi: 0
+  output:
+    sc_ssi_state_supplement:
+      2026-01: 810
+      2026-02: 810
+
+- name: Social Security without a reported recoupment remains capped
+  period: 2026-01
+  input:
+    age: 70
+    state_code: SC
+    is_in_residential_care_facility: true
+    social_security: 9_000
+    ssi: 0
+  output:
+    sc_ssi_state_supplement: 810
+
+- name: Reduced SSI without a reported recoupment remains capped
+  period: 2026-01
+  input:
+    age: 70
+    state_code: SC
+    is_in_residential_care_facility: true
+    ssi: 894.60
+  output:
+    sc_ssi_state_supplement: 810
+
+- name: Recoupment of SSI lifts the cap
+  period: 2026-01
+  input:
+    age: 70
+    state_code: SC
+    is_in_residential_care_facility: true
+    ssi: 894.60
+    sc_ssi_state_supplement_benefits_recouped: true
+  output:
+    # $1,804 - ($994 - $99.40) = $909.40.
+    sc_ssi_state_supplement: 909.40
+
+- name: Money paid to the home on the resident's behalf counts as income
+  period: 2026-01
+  input:
+    age: 70
+    state_code: SC
+    is_in_residential_care_facility: true
+    pension_income: 18_000
+    financial_assistance: 1_200
+  output:
+    # Manual 403.05.02 example 3 includes cash paid directly to the home.
+    # ($18,000 + $1,200) / 12 - $20 = $1,580.
+    sc_ssi_state_supplement_countable_income: 1_580
+    sc_ssi_state_supplement: 224
+
+- name: SSI alone gives the lower allowance
+  period: 2026-01
+  input:
+    age: 70
+    state_code: SC
+    is_in_residential_care_facility: true
+    ssi: 994
+  output:
+    sc_ssi_state_supplement: 810
+    sc_ssi_state_supplement_pna: 85
+
+- name: Social Security gives the higher allowance
+  period: 2026-01
+  input:
+    age: 70
+    state_code: SC
+    is_in_residential_care_facility: true
+    social_security: 9_600
+    ssi: 214
+  output:
+    sc_ssi_state_supplement: 810
+    sc_ssi_state_supplement_pna: 105
+
+- name: Social Security gives the higher allowance with explicit defaults
+  period: 2026-01
+  input:
+    age: 70
+    state_code: SC
+    is_in_residential_care_facility: true
+    social_security: 9_600
+    ssi: 214
+    sc_ssi_state_supplement_benefits_recouped: false
+    sc_ssi_state_supplement_ssi_application_month: false
+    sc_ssi_state_supplement_va_aid_and_attendance: 0
+    sc_ssi_state_supplement_unearned_income_withheld: 0
+  output:
+    sc_ssi_state_supplement: 810
+    sc_ssi_state_supplement_pna: 105
+
+- name: A pension one cent below the net limit after the disregard
+  period: 2026-01
+  input:
+    age: 70
+    state_code: SC
+    is_in_residential_care_facility: true
+    pension_income: 21_887.88
+  output:
+    # $1,804 - ($1,823.99 - $20) = $0.01.
+    sc_ssi_state_supplement: 0.01
+
+- name: A pension at the net limit after the disregard
+  period: 2026-01
+  input:
+    age: 70
+    state_code: SC
+    is_in_residential_care_facility: true
+    pension_income: 21_888
+  output:
+    sc_ssi_state_supplement_eligible: false
+    sc_ssi_state_supplement: 0
+
+- name: Age attainment in July with a supplied birth month.
+  period: 2026
+  input:
+    state_code: SC
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    sc_ssi_state_supplement_ssi_application_month:
+      2026-07: true
+    is_in_residential_care_facility: true
+  output:
+    # 1,804 less no SSI in July, then 1,804 - 994 = 810.
+    sc_ssi_state_supplement:
+      2026-06: 0
+      2026-07: 1804
+      2026-08: 810
+
+- name: No supplied birth month keeps the full year of residential care payments.
+  period: 2026
+  input:
+    state_code: SC
+    age: 65
+    is_in_residential_care_facility: true
+  output:
+    # 12 x (1,804 - 994) = 9,720.
+    sc_ssi_state_supplement:
+      2026-01: 810
+      2026-12: 810
+      2026: 9_720

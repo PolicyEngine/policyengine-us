@@ -397,3 +397,47 @@
     ok_ssp_own_countable_income:
       2027-01: 0
       2027-11: 417.50
+
+- name: Case 26, Oklahoma individual with full SSI at the historical maximum.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OK
+    age: 70
+  output:
+    # Appendix C-1 VIII.A, $776 need standard less $735 SSI.
+    ok_ssp: 41
+
+- name: Case 27, Oklahoma individual with a small pension and reduced SSI.
+  period: 2018-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OK
+    age: 70
+    social_security_retirement: 1_440
+  output:
+    # $791 less $650 SSI and $100 countable pension after the $20 exclusion.
+    ok_ssp: 41
+
+- name: Case 28, Oklahoma state-only payment just below the individual limit.
+  period: 2019-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OK
+    age: 70
+    social_security_retirement: 9_972
+  output:
+    # $771 + $41 less $811 countable pension ($831 less the $20 exclusion).
+    ok_ssp: 1
+
+- name: Case 29, Oklahoma lowers the maximum payment in April 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: OK
+    age: 70
+  output:
+    # Appendix C-1 VIII.A, $1,008 then $1,007 less the same $967 SSI.
+    ok_ssp:
+      2025-03: 41
+      2025-04: 40

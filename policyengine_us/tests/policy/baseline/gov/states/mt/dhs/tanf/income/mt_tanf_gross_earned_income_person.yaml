@@ -8,7 +8,8 @@
     is_tax_unit_dependent: {1999: true}
     employment_income_before_lsr: {1999: 9_600}
   output:
-    # The 1998 proposal gives no start date for excluding the $9,600 / 12.
+    # The rule is older, but the model's age limits for a child start in July
+    # 2009. Until then it counts the $9,600 / 12.
     mt_tanf_gross_earned_income_person: 800
 
 - name: Student exclusion applies in January and February 2023
@@ -273,7 +274,7 @@
     # Annual K-12 imputation ends at 17.0. October attendance excludes $9,600 / 12.
     mt_tanf_gross_earned_income_person: {2026-09: 800, 2026-10: 0}
 
-- name: The model assumes the student exclusion from calendar year 2023
+- name: A pupil's wages stay out before 2023 too
   period: 2022-12
   input:
     state_code: {2022: MT, 2023: MT}
@@ -282,5 +283,123 @@
     is_in_k12_school: {2022: true, 2023: true}
     employment_income_before_lsr: {2022: 9_600, 2023: 9_600}
   output:
-    # The same $9,600 / 12 = $800 counts only before the modeled start.
-    mt_tanf_gross_earned_income_person: {2022-12: 800, 2023-01: 0}
+    # ARM 46.18.125, now 37.78.415, has excluded the $9,600 / 12 since 1996.
+    mt_tanf_gross_earned_income_person: {2022-12: 0, 2023-01: 0}
+
+- name: A disabled parent's wages count only in the month without SSI
+  period: 2025-01
+  input:
+    people:
+      parent:
+        age: 35
+        is_disabled: true
+        ssi: {2025-01: 500, 2025-02: 0}
+        employment_income_before_lsr: {2025: 7_200}
+      child:
+        age: 4
+    households:
+      household: {members: [parent, child], state_code: MT}
+  output:
+    # ARM 37.78.208(5) excludes January wages. One member gets $425 - $0.
+    # February wages = $7,200 / 12. ($600 - $200) * 0.75 = $300.
+    # The two-person grant is $575 - $300 = $275.
+    mt_tanf_gross_earned_income_person: {2025-01: [0, 0], 2025-02: [600, 0]}
+    mt_tanf_countable_income: {2025-01: 0, 2025-02: 300}
+    mt_tanf: {2025-01: 425, 2025-02: 275}
+
+- name: SSI excludes an adult's wages in 2022
+  period: 2022-12
+  input:
+    state_code: {2022: MT}
+    age: {2022: 35}
+    ssi: {2022-12: 500}
+    employment_income_before_lsr: {2022: 7_200}
+  output:
+    # ARM 37.78.208(5) excludes all $7,200 / 12 = $600.
+    mt_tanf_gross_earned_income_person: 0
+
+- name: Positive SSI, reported receipt and foster care independently exclude wages
+  period: 2025-01
+  input:
+    state_code: [MT, MT, MT, MT, MT]
+    age: [35, 35, 35, 35, 16]
+    ssi: [-0.01, 0, 0.01, 0, 0]
+    receives_ssi: [false, false, false, true, false]
+    is_in_foster_care: [false, false, false, false, true]
+    is_in_k12_school: [false, false, false, false, false]
+    employment_income_before_lsr: {2025: [7_200, 7_200, 7_200, 7_200, 7_200]}
+  output:
+    # Only the first two keep $7,200 / 12 = $600 under ARM 37.78.208(5).
+    mt_tanf_gross_earned_income_person: [600, 600, 0, 0, 0]
+
+- name: A pupil's wages stay out from July 2009, when the age limits for a child start
+  period: 2009-06
+  input:
+    state_code: {2009: MT}
+    age: {2009: 16}
+    is_tax_unit_dependent: {2009: true}
+    is_in_k12_school: {2009: true}
+    employment_income_before_lsr: {2009: 9_600}
+  output:
+    # $9,600 / 12 = $800 still counts in June.
+    mt_tanf_gross_earned_income_person: {2009-06: 800, 2009-07: 0}
+
+- name: Working students of 18 in training in 2022, with and without a younger sibling
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: &parent {person_id: 1, age: 41}
+      trainee1: &trainee
+        person_id: 2
+        parent_1_id: 1
+        age: 18
+        is_related_to_head_or_spouse: true
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_in_k12_school: false
+        is_full_time_student: true
+        mt_tanf_school_attendance: ATTENDING
+        employment_income_before_lsr: 4_800
+      sibling1: {person_id: 3, parent_1_id: 1, age: 4, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true}
+      parent2: {<<: *parent}
+      trainee2: {<<: *trainee}
+      parent3: {<<: *parent}
+      trainee3: {<<: *trainee, mt_tanf_school_attendance: NONE}
+    tax_units: &homes
+      first: {members: [parent1, trainee1, sibling1]}
+      second: {members: [parent2, trainee2]}
+      third: {members: [parent3, trainee3]}
+    spm_units: *homes
+    households:
+      first: {members: [parent1, trainee1, sibling1], state_code: MT}
+      second: {members: [parent2, trainee2], state_code: MT}
+      third: {members: [parent3, trainee3], state_code: MT}
+  output:
+    # 1: the trainee also goes to high school, so the $400 a month stays out.
+    # Three people get 33% x $18,530 = $6,114.90. 2: two people, 33% x $14,710 =
+    # $4,854.30. 3: training alone, so the wages count: ($400 - $200) x 75% =
+    # $150 a month, $4,854.30 - 12 x $150 = $3,054.30.
+    mt_tanf: [6_114.90, 4_854.30, 3_054.30]
+
+- name: A pupil's wages don't bring back the hours test for a married couple in 2022
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 41}
+      father: {age: 39}
+      pupil: {age: 16, is_tax_unit_dependent: true, is_in_k12_school: true, employment_income_before_lsr: 4_800}
+    marital_units:
+      couple: {members: [mother, father]}
+      pupil: {members: [pupil]}
+    tax_units:
+      family: {members: [mother, father, pupil]}
+    spm_units:
+      family: {members: [mother, father, pupil]}
+    households:
+      family: {members: [mother, father, pupil], state_code: MT}
+  output:
+    # A child's own income would leave open whether the couple are the parents.
+    # The $400 a month stays out: 33% x $18,530 = $6,114.90 for three.
+    mt_tanf: 6_114.90

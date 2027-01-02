@@ -1080,11 +1080,11 @@
       home_2: {members: [mother, nephew, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
       home_3: {members: [second_mother, second_nephew, second_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
   output:
-    # Homes 1 and 2 have the same entries: 2 < 5 pays $0. That is right for the
-    # aunt. By law the child in home 2 is exempt. Home 3: the child names the
-    # veteran. Group III pays three people $587 - $0 = $587. The model's family
-    # size also counts the undocumented child.
-    va_tanf: [0, 0, 587]
+    # The first two homes look alike, so neither child gets the exemption.
+    # Only the mother in home 2 should qualify her child. In home 3 the
+    # child names the veteran. Excluding the undocumented nephew leaves
+    # the mother and child, so Group III pays $489 - $0 = $489.
+    va_tanf: [0, 0, 489]
 
 - name: Veteran who reports one of two children with open links exempts a child only through a link
   period: 2026-01
@@ -1112,10 +1112,11 @@
       home_1: {members: [veteran, child, other_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
       home_2: {members: [second_veteran, second_child, second_other_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
   output:
-    # Home 1: the reported child can be either, so 2 < 5 pays $0. By law one of
-    # the two is exempt, whichever it is, and three people get $587 a month, or
-    # $7,044 a year. Home 2: the child of 10 names the veteran, $587 - $0 = $587.
-    va_tanf: [0, 587]
+    # In home 1 the model cannot identify which child is exempt and pays $0.
+    # By law the veteran and one child get $489 a month, or $5,868 a year.
+    # In home 2 only the child of 10 names the veteran. The other child
+    # remains subject to the five-year wait, so two get $489 - $0 = $489.
+    va_tanf: [0, 489]
 
 # A veteran's own_children_in_household can mean a stepchild. When a marital unit
 # or a shared return shows the spouse, the spouse's children count among those whom
@@ -1169,12 +1170,13 @@
       home_4: {members: [second_aunt, fourth_stepchild, second_niece], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
       away_4: {members: [second_uncle], state_code: MD}
   output:
-    # Homes 1 and 2 have the same entries: the one reported child can be the
-    # spouse's, so 2 < 5 pays $0. That is right for the aunt. By law the child in
-    # home 2 is exempt. With the model's family size that is $681 a month, or
-    # $8,172 a year. Home 3: the child names the veteran, $681 - $0 = $681. Home 4:
-    # the husband lives elsewhere, and his child is at home: 2 < 5 pays $0.
-    va_tanf: [0, 0, 681, 0, 0]
+    # In homes 1 and 2 the one reported child could be the spouse's, so
+    # both get $0. Only the mother in home 2 should qualify her child.
+    # In home 3 the child names the veteran. Excluding the undocumented
+    # stepchild leaves both adults and one child in the model, $587 - $0 = $587.
+    # In home 4 the husband lives elsewhere and his child is at home, so
+    # the niece remains subject to the five-year wait and receives $0.
+    va_tanf: [0, 0, 587, 0, 0]
 
 - name: A reported stepchild cannot establish a second relationship on separate returns
   period: 2026-01
@@ -1412,10 +1414,11 @@
       home_3: {members: [third_mother, third_husband, third_child, third_husbands_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
   output:
     # Homes 1 and 3 show the marriage and home 2 names him directly.
-    # The model counts all four people, so Group III pays $681 - $0 = $681.
-    va_tanf: [681, 681, 681]
+    # Excluding the undocumented child in each home leaves both adults
+    # and the exempt child in the model, so Group III pays $587 - $0 = $587.
+    va_tanf: [587, 587, 587]
 
-- name: Veteran stepfather exempts a child who names two parents only when he is one of them
+- name: Military exemption through a veteran stepfather or a named resident father
   period: 2026-01
   input:
     people:
@@ -1439,10 +1442,11 @@
       home_1: {members: [mother, stepfather, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
       home_2: {members: [second_mother, second_stepfather, second_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
   output:
-    # Home 1: the child names the mother and an absent father, so 2 < 5 pays $0.
-    # By law a stepchild is exempt, $587 a month or $7,044 a year. Home 2: the child
-    # names him, $587 - $0 = $587.
-    va_tanf: [0, 587]
+    # 8 USC §1613(b)(2)(C) and §201.7 A.2.d exempt both eight-year-olds
+    # after two years. The first qualifies through the mother’s marriage
+    # despite naming an absent father. §302.3 excludes the stepfather
+    # ($489 - $0), while the named resident father counts ($587 - $0).
+    va_tanf: [489, 587]
 
 # is_mother says that someone is a mother, not whose. Beside a child who names an
 # absent parent, only a number of children or a link shows the relationship.
@@ -2478,12 +2482,12 @@
       home_3: {members: [second_sister, second_brother, second_sisters_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
       home_4: {members: [second_mother, second_stepfather, second_stepchild, housemate, housemates_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
   output:
-    # Group III pays four people $681, three $587 and two $489, less $0. The
-    # model's family size also counts an undocumented child. Home 2: by law the
-    # brother is not exempt, and the family gets $0. Home 3: the link accounts for
-    # the one child she reports, and 2 < 5 pays $0. Home 4: the housemate's child
-    # of 3 is a citizen and doesn't change the family's grant.
-    va_tanf: [681, 587, 0, 587, 489]
+    # Excluding each undocumented three-year-old leaves three in home 1
+    # ($587 - $0 = $587) and two in home 2 ($489 - $0 = $489). By law
+    # the brother in home 2 is not exempt and the family gets $0. In home 3
+    # the link accounts for the one child she reports, and 2 < 5 pays $0.
+    # In home 4 the housemate's child is a citizen in a separate unit.
+    va_tanf: [587, 489, 0, 587, 489]
 
 # 8 USC § 1613(b)(2)(C) exempts the child of the person who served, not a
 # grandchild, a niece or a housemate's child. Living with a child or claiming
@@ -2705,7 +2709,7 @@
     # No qualifying parent, 2 < 5 years pays $0.
     va_tanf: [0]
 
-- name: Four excluded children still inflate the grant with survivor income
+- name: Four excluded children leave a two-person grant standard below survivor income
   period: 2026-01
   input:
     people:
@@ -2730,8 +2734,9 @@
       single4: {members: [excluded5]}
       single5: {members: [excluded6]}
   output:
-    # Six counted instead of two, $887 - $500 = $387. By law $489 - $500 gives $0.
-    va_tanf: [387]
+    # Only the mother and exempt child count. Survivor income of $6,000 / 12
+    # exceeds their two-person standard, so max($489 - $500, $0) = $0.
+    va_tanf: [0]
 
 - name: Housemate and adult stepdaughter without marriage information
   period: 2026-01
@@ -3111,8 +3116,10 @@
       f10_single0: {members: [f10_stepgrandfather]}
       f10_single1: {members: [f10_child]}
   output:
-    # Only unlinked dependents qualify. $489 for two or $887 - $500 for six.
-    va_tanf: [0, 0, 387, 0, 0, 0, 0, 0, 0, 0, 0, 0, 489, 489, 489, 489, 489]
+    # Only unlinked dependents qualify. In f2 the four undocumented children
+    # are outside the unit, so max($489 - $6,000 / 12, $0) = $0. The other
+    # qualifying pairs have no income and get $489 - $0 = $489.
+    va_tanf: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 489, 489, 489, 489, 489]
 
 - name: Service cases together without marriage information
   period: 2026-01
@@ -3858,11 +3865,11 @@
       home_3: {members: [third_mother, second_stepfather, child_without_link], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
   output:
     # Home 1: a zero says that he isn't the parent, not that he isn't married to her.
-    # His service waives the remaining 5 - 2 = 3 years. The model pays all three
-    # people $587 - $0 = $587. By law a stepfather isn't in the unit: $489. Home 2: an
+    # His service waives the remaining 5 - 2 = 3 years. Under §§302 and 304 only
+    # mother and child count: $489 - $0 = $489, or $5,868 a year. Home 2: an
     # uncle exempts nobody, and 2 < 5 pays $0. Home 3 has the family of home 1 without
     # the child's link to her mother. It keeps its $0, by law $489.
-    va_tanf: [587, 0, 0]
+    va_tanf: [489, 0, 0]
 
 - name: Zero own children entered for the year counts in all its months
   period: 2026
@@ -3920,3 +3927,144 @@
     # The count is a yearly entry, and Core reads one for January as the year's. Home 1:
     # 2 < 5 pays $0. Homes 2 and 3: $489 - $0 = $489 for two people.
     va_tanf: [0, 489, 489]
+
+- name: Arlington linked grandparent leaves nine or ten dollars after survivor benefits
+  period: 2026-01
+  input:
+    people:
+      filer_1: {age: 32, employment_income: 54_000}
+      mother_1: {person_id: 12, age: 28, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, parent_1_id: 13, survivor_benefits: 5_760}
+      child_1: {person_id: 11, age: 6, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, parent_1_id: 12}
+      grandmother_1: {person_id: 13, age: 62, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      filer_2: {age: 32, employment_income: 54_000}
+      mother_2: {person_id: 22, age: 28, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, parent_1_id: 23, survivor_benefits: 5_748}
+      child_2: {person_id: 21, age: 6, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, parent_1_id: 22}
+      grandmother_2: {person_id: 23, age: 62, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units:
+      return_1: {members: [filer_1, mother_1, child_1, grandmother_1]}
+      return_2: {members: [filer_2, mother_2, child_2, grandmother_2]}
+    families: &arlington_relatives
+      single_1: {members: [filer_1]}
+      relatives_1: {members: [mother_1, child_1, grandmother_1]}
+      single_2: {members: [filer_2]}
+      relatives_2: {members: [mother_2, child_2, grandmother_2]}
+    spm_units: *arlington_relatives
+    marital_units:
+      person_1: {members: [filer_1]}
+      person_2: {members: [mother_1]}
+      person_3: {members: [child_1]}
+      person_4: {members: [grandmother_1]}
+      person_5: {members: [filer_2]}
+      person_6: {members: [mother_2]}
+      person_7: {members: [child_2]}
+      person_8: {members: [grandmother_2]}
+    households:
+      home_1: {members: [filer_1, mother_1, child_1, grandmother_1], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      home_2: {members: [filer_2, mother_2, child_2, grandmother_2], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Manual §§302, 304 and 502.1. $5,760 / 12 = $480 is below both
+    # $1,175 and $974. Three people got $587 - $480 = $107 ($1,284/year).
+    # Two get $489 - $480 = $9, below $10. At $5,748 / 12 = $479,
+    # $489 - $479 = $10 pays $120/year.
+    va_tanf_need_standard: [730, 974, 730, 974]
+    va_tanf_grant_standard: [366, 489, 366, 489]
+    va_tanf: [0, 0, 0, 10]
+
+- name: Pittsylvania grandparent identified only in the first family
+  period: 2026-01
+  input:
+    people:
+      filer_1: {age: 32, employment_income: 54_000}
+      mother_1: {person_id: 12, age: 28, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, parent_1_id: 13}
+      child_1: {person_id: 11, age: 6, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, parent_1_id: 12}
+      grandmother_1: {person_id: 13, age: 62, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      filer_2: {age: 32, employment_income: 54_000}
+      mother_2: {person_id: 22, age: 28, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      child_2: {person_id: 21, age: 6, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      grandmother_2: {person_id: 23, age: 62, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units:
+      return_1: {members: [filer_1, mother_1, child_1, grandmother_1]}
+      return_2: {members: [filer_2, mother_2, child_2, grandmother_2]}
+    families: &pittsylvania_relatives
+      single_1: {members: [filer_1]}
+      relatives_1: {members: [mother_1, child_1, grandmother_1]}
+      single_2: {members: [filer_2]}
+      relatives_2: {members: [mother_2, child_2, grandmother_2]}
+    spm_units: *pittsylvania_relatives
+    marital_units:
+      person_1: {members: [filer_1]}
+      person_2: {members: [mother_1]}
+      person_3: {members: [child_1]}
+      person_4: {members: [grandmother_1]}
+      person_5: {members: [filer_2]}
+      person_6: {members: [mother_2]}
+      person_7: {members: [child_2]}
+      person_8: {members: [grandmother_2]}
+    households:
+      home_1: {members: [filer_1, mother_1, child_1, grandmother_1], state_code: VA, county_str: PITTSYLVANIA_COUNTY_VA}
+      home_2: {members: [filer_2, mother_2, child_2, grandmother_2], state_code: VA, county_str: PITTSYLVANIA_COUNTY_VA}
+  output:
+    # Manual §§302 and 304. The linked pair gets 12 x $385 = $4,620.
+    # Without the links keep three people at 12 x $482 = $5,784.
+    va_tanf_grant_standard: [262, 385, 262, 482]
+    va_tanf: [0, 385, 0, 482]
+
+- name: An incapacitated mother keeps her spouse in the Arlington grant
+  period: 2026
+  input:
+    people:
+      mother: {person_id: 11, age: 33, own_children_in_household: 1, is_disabled: true}
+      spouse: {person_id: 12, age: 35, own_children_in_household: 0}
+      child: {age: 8, parent_1_id: 11}
+      other_mother: {person_id: 21, age: 33, own_children_in_household: 1, is_disabled: false}
+      other_spouse: {person_id: 22, age: 35, own_children_in_household: 0}
+      other_child: {age: 8, parent_1_id: 21}
+    tax_units: &incapacity_units
+      first: {members: [mother, spouse, child]}
+      second: {members: [other_mother, other_spouse, other_child]}
+    families: *incapacity_units
+    spm_units: *incapacity_units
+    marital_units:
+      couple_1: {members: [mother, spouse]}
+      couple_2: {members: [other_mother, other_spouse]}
+      single_1: {members: [child]}
+      single_2: {members: [other_child]}
+    households:
+      first: {members: [mother, spouse, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+      second: {members: [other_mother, other_spouse, other_child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # §§302.3(1), 304. Three people at 12 x $587 versus two at 12 x $489.
+    va_tanf: [7044, 5868]
+    va_tanf_need_standard: {2026-01: [1175, 974]}
+
+- name: An adult mother and child live with a nonparticipating grandmother
+  period: 2026
+  input: &arlington_grandmother
+    people:
+      mother: {person_id: 11, parent_1_id: 12, age: 33}
+      grandmother: {person_id: 12, age: 60}
+      child: {age: 8, parent_1_id: 11}
+    tax_units: &three_generations
+      unit: {members: [mother, grandmother, child]}
+    families: *three_generations
+    spm_units: *three_generations
+    households:
+      home: {members: [mother, grandmother, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # §§302.3 and 302.7 count one caretaker, 12 x $489.
+    va_tanf: 5868
+
+- name: Arlington grandmother excluded on both 2022 schedules
+  period: 2022
+  input: *arlington_grandmother
+  output:
+    # Six months at $465 and six at $489.
+    va_tanf: 5724
+
+- name: October 2018 starts the one-caretaker rule for a linked grandmother
+  period: 2018
+  input: *arlington_grandmother
+  output:
+    # §302.3 and §502.1. Estimated $508 x 0.8282 = $420.7256 and
+    # $422 x 0.8282 = $349.5004, rounded down to whole dollars.
+    va_tanf: {2018-09: 420, 2018-10: 349}

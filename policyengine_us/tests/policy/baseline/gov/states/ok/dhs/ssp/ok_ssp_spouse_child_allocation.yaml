@@ -70,7 +70,8 @@
         members: [recipient, sibling]
         ok_tanf: {2026-07: 100}
   output:
-    # The grant includes one child. The other gets the full $498 allocation.
+    # The grant includes one child. The other gets $497 federally and $498 in Oklahoma.
+    ssi_ineligible_child_allocation_monthly: [0, 0, 497]
     ok_ssp_spouse_child_allocation: [498, 498, 498]
 
 - name: Use individual receipt flags in a mixed TANF unit
@@ -86,3 +87,151 @@
   output:
     # Only the child with reported receipt loses the $498 allocation.
     ok_ssp_spouse_child_allocation: [498, 498, 498]
+
+- name: Use the child's reported grant only in Oklahoma and only in the paid month
+  period: 2026-07
+  input: &two_states
+    people: &both_families
+      claimant: &applicant
+        age: {"2026": 45}
+        meets_ssi_disability_criteria: {"2026": true}
+      spouse: &worker
+        age: {"2026": 43}
+        employment_income: {"2026": 19_200}
+      child: &child
+        age: {"2026": 10}
+      texan: *applicant
+      partner: *worker
+      dependent: *child
+    marital_units:
+      couple: {members: [claimant, spouse]}
+      child_unit: {members: [child]}
+      tx_couple: {members: [texan, partner]}
+      tx_child: {members: [dependent]}
+    families:
+      family: {members: [claimant, spouse, child]}
+      other: {members: [texan, partner, dependent]}
+    tax_units:
+      ok_tax: {members: [claimant, spouse, child]}
+      tx_tax: {members: [texan, partner, dependent]}
+    households:
+      home: {members: [claimant, spouse, child], state_code: {"2026": OK}}
+      other: {members: [texan, partner, dependent], state_code: {"2026": TX}}
+    spm_units:
+      adults: {members: [claimant, spouse]}
+      child_only:
+        members: [child]
+        ok_tanf: {2026-07: 100, 2026-08: 0, 2026-09: 0.01, 2026-10: -0.01}
+      tx_adults: {members: [texan, partner]}
+      tx_child:
+        members: [dependent]
+        # Even a supplied Oklahoma payment must not count in Texas.
+        ok_tanf: {2026-07: 100}
+  output:
+    # 416.1163(b): only a positive payment in OK bars 1,491 - 994.
+    ssi_ineligible_child_allocation_monthly:
+      2026-07: [0, 0, 0, 0, 0, 497]
+      2026-08: [0, 0, 497, 0, 0, 497]
+      2026-09: [0, 0, 0, 0, 0, 497]
+      2026-10: [0, 0, 497, 0, 0, 497]
+    # 1,491 - (1,600 - 85) / 2 = 733.50. With $497 allocated, add 248.50.
+    ssi:
+      2026-07: [733.50, 0, 0, 982, 0, 0]
+      2026-08: [982, 0, 0, 982, 0, 0]
+      2026-09: [733.50, 0, 0, 982, 0, 0]
+    # 1,532 - (757.50 + 733.50) = 41 or 1,532 - (508.50 + 982) = 41.50.
+    ok_ssp:
+      2026-07: [40, 0, 0, 0, 0, 0]
+      2026-08: [40, 0, 0, 0, 0, 0]
+      2026-09: [40, 0, 0, 0, 0, 0]
+
+- name: The individual flag alone bars allocation throughout the year
+  period: 2026-07
+  input:
+    people:
+      claimant: *applicant
+      spouse: *worker
+      child: {<<: *child, ssi_receives_public_income_maintenance: {"2026": true}}
+    marital_units: &units
+      couple: {members: [claimant, spouse]}
+      child_unit: {members: [child]}
+    families: &family
+      family: {members: [claimant, spouse, child]}
+    households:
+      home: {members: [claimant, spouse, child], state_code: {"2026": OK}}
+  output:
+    # Both months use 1,491 - 757.50 and cap the $41 difference at $40.
+    ssi:
+      2026-07: [733.50, 0, 0]
+      2026-08: [733.50, 0, 0]
+    ok_ssp:
+      2026-07: [40, 0, 0]
+      2026-08: [40, 0, 0]
+
+- name: Apply the 2025 federal rate before the first dated Oklahoma standard
+  period: 2025-12
+  input:
+    people:
+      claimant:
+        age: {"2025": 45}
+        meets_ssi_disability_criteria: {"2025": true}
+      spouse:
+        age: {"2025": 43}
+        employment_income: {"2025": 19_200}
+      child: {age: {"2025": 10}}
+    marital_units: *units
+    families: *family
+    households:
+      home: {members: [claimant, spouse, child], state_code: {"2025": OK}}
+    spm_units:
+      adults: {members: [claimant, spouse]}
+      child_only: {members: [child], ok_tanf: {2025-12: 100}}
+  output:
+    # 1,450 - 757.50 = 692.50. The backdated $1,532 leaves $82, capped at $40.
+    ssi: [692.50, 0, 0]
+    ok_ssp: [40, 0, 0]
+
+- name: A shared grant without individual flags leaves both allocations
+  period: 2026-07
+  input:
+    people:
+      adult: {age: {"2026": 43}}
+      recipient: *child
+      sibling: *child
+    families: *families
+    households: *households
+    spm_units: &shared
+      adults: {members: [adult]}
+      children: {members: [recipient, sibling], ok_tanf: {2026-07: 100}}
+  output:
+    # Two federal allocations of 1,491 - 994 and a state total of 2 * 498.
+    ssi_ineligible_child_allocation_monthly: [0, 497, 497]
+    ok_ssp_spouse_child_allocation: [996, 996, 996]
+
+- name: Both children flagged in a shared grant lose their allocations
+  period: 2026-07
+  input:
+    people:
+      adult: {age: {"2026": 43}}
+      recipient: &flagged
+        age: {"2026": 10}
+        ssi_receives_public_income_maintenance: {"2026": true}
+      sibling: *flagged
+    families: *families
+    households: *households
+    spm_units: *shared
+  output:
+    # Zero unflagged children times $497 or $498.
+    ssi_ineligible_child_allocation_monthly: [0, 0, 0]
+    ok_ssp_spouse_child_allocation: [0, 0, 0]
+
+- name: A Texas child's individual flag counts regardless of Oklahoma payments
+  period: 2026-07
+  input:
+    <<: *two_states
+    people:
+      <<: *both_families
+      dependent: *flagged
+  output:
+    # Both states now use 1,491 - (1,600 - 85) / 2 = 733.50.
+    ssi: [733.50, 0, 0, 733.50, 0, 0]

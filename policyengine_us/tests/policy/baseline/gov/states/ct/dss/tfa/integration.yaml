@@ -418,3 +418,664 @@
     ct_tfa_eligible: true
     # 487 * 0.92 = 448.04
     ct_tfa: 448.04
+
+- name: February 2026 parent and child at the asset limit
+  period: 2026-02
+  input:
+    people:
+      parent1:
+        age:
+          2026: 35
+        bank_account_assets:
+          2026: 6_000
+      child1:
+        age:
+          2026: 6
+        is_tax_unit_dependent:
+          2026: true
+    spm_units:
+      family:
+        members: [parent1, child1]
+    tax_units:
+      family:
+        members: [parent1, child1]
+    households:
+      home:
+        members: [parent1, child1]
+        state_code:
+          2026: CT
+  output:
+    # $6,000 meets the asset limit. Round $21,150 / 12 up to $1,763,
+    # then 55% up to $970 and 73% of $970 up to $709.
+    ct_tfa_resources_eligible: true
+    ct_tfa_need_standard: 970
+    ct_tfa_payment_standard: 709
+    ct_tfa: 709
+
+- name: March 2026 parent and child receive the new standard
+  period: 2026-03
+  input:
+    people:
+      parent1:
+        age:
+          2026: 35
+        bank_account_assets:
+          2026: 6_000
+      child1:
+        age:
+          2026: 6
+        is_tax_unit_dependent:
+          2026: true
+    spm_units:
+      family:
+        members: [parent1, child1]
+    tax_units:
+      family:
+        members: [parent1, child1]
+    households:
+      home:
+        members: [parent1, child1]
+        state_code:
+          2026: CT
+  output:
+    # Round $21,640 / 12 up to $1,804, then 55% up to $993
+    # and 73% of $993 up to $725.
+    ct_tfa_need_standard: 993
+    ct_tfa_payment_standard: 725
+    ct_tfa: 725
+
+- name: March 2026 enrolled family of four at the earnings limit
+  period: 2026-03
+  input:
+    people:
+      parent1:
+        age:
+          2026: 35
+        employment_income_before_lsr:
+          2026: 75_900
+      parent2:
+        age:
+          2026: 35
+      child1:
+        age:
+          2026: 6
+        is_tax_unit_dependent:
+          2026: true
+      child2:
+        age:
+          2026: 6
+        is_tax_unit_dependent:
+          2026: true
+    spm_units:
+      family:
+        members: [parent1, parent2, child1, child2]
+        is_tanf_enrolled: true
+    tax_units:
+      family:
+        members: [parent1, parent2, child1, child2]
+    households:
+      home:
+        members: [parent1, parent2, child1, child2]
+        state_code:
+          2026: CT
+  output:
+    # $75,900 / 12 = $6,325, at 230% of $2,750 and above the $4,703
+    # reduction threshold. Round 55% of $2,750 up to $1,513 and 73%
+    # of $1,513 up to $1,105. The reduced grant is $1,105 × 80% = $884.
+    ct_tfa_income_eligible: true
+    ct_tfa_eligible: true
+    ct_tfa_payment_standard: 1105
+    ct_tfa: 884
+
+- name: March 2026 family of eight receives the statewide maximum
+  period: 2026-03
+  input:
+    people:
+      parent1:
+        age:
+          2026: 35
+      child1:
+        age:
+          2026: 6
+        is_tax_unit_dependent:
+          2026: true
+      child2:
+        age:
+          2026: 6
+        is_tax_unit_dependent:
+          2026: true
+      child3:
+        age:
+          2026: 6
+        is_tax_unit_dependent:
+          2026: true
+      child4:
+        age:
+          2026: 6
+        is_tax_unit_dependent:
+          2026: true
+      child5:
+        age:
+          2026: 6
+        is_tax_unit_dependent:
+          2026: true
+      child6:
+        age:
+          2026: 6
+        is_tax_unit_dependent:
+          2026: true
+      child7:
+        age:
+          2026: 6
+        is_tax_unit_dependent:
+          2026: true
+    spm_units:
+      family:
+        members: [parent1, child1, child2, child3, child4, child5, child6, child7]
+    tax_units:
+      family:
+        members: [parent1, child1, child2, child3, child4, child5, child6, child7]
+    households:
+      home:
+        members: [parent1, child1, child2, child3, child4, child5, child6, child7]
+        state_code:
+          2026: CT
+  output:
+    # Round $55,720 / 12 up to $4,644, then 55% up to $2,555
+    # and 73% of $2,555 up to $1,866.
+    ct_tfa_need_standard: 2555
+    ct_tfa_payment_standard: 1866
+    ct_tfa: 1866
+    ct_tfa_max_benefit_standard: 1866
+
+- name: Applicant family at the need standard receives no TANF
+  period: 2026-03
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 12_996}
+      child:
+        age: {2026: 6}
+        is_tax_unit_dependent: {2026: true}
+    spm_units:
+      family: {members: [parent, child]}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: CT}}
+  output:
+    # $12,996 / 12 - $90 = $993 each month, at or above both 2026 need standards.
+    tanf_if_takes_up: {2026: 0}
+
+- name: Linked 20-year-old on a separate return with 0 earnings and 5400 parent earnings
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, person_id: 101, employment_income_before_lsr: 5400}
+      younger: {age: 7, parent_1_id: 101}
+      older: {age: 20, parent_1_id: 101, is_in_secondary_school: false, employment_income_before_lsr: 0}
+    tax_units:
+      family: {members: [parent, younger]}
+      separate: {members: [older]}
+    spm_units:
+      family: {members: [parent, younger, older]}
+    households:
+      home: {members: [parent, younger, older], state_code: CT}
+  output:
+    # Two members. 2 x $709 + 10 x $725.
+    ct_tfa: 8668
+
+- name: Linked 20-year-old on a separate return with 30000 earnings and 5400 parent earnings
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, person_id: 101, employment_income_before_lsr: 5400}
+      younger: {age: 7, parent_1_id: 101}
+      older: {age: 20, parent_1_id: 101, is_in_secondary_school: false, employment_income_before_lsr: 30000}
+    tax_units:
+      family: {members: [parent, younger]}
+      separate: {members: [older]}
+    spm_units:
+      family: {members: [parent, younger, older]}
+    households:
+      home: {members: [parent, younger, older], state_code: CT}
+  output:
+    # Two members. 2 x $709 + 10 x $725.
+    ct_tfa: 8668
+
+- name: Linked 20-year-old on a separate return with 0 earnings and 15840 parent earnings
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, person_id: 101, employment_income_before_lsr: 15840}
+      younger: {age: 7, parent_1_id: 101}
+      older: {age: 20, parent_1_id: 101, is_in_secondary_school: false, employment_income_before_lsr: 0}
+    tax_units:
+      family: {members: [parent, younger]}
+      separate: {members: [older]}
+    spm_units:
+      family: {members: [parent, younger, older]}
+    households:
+      home: {members: [parent, younger, older], state_code: CT}
+  output:
+    # $1,320 - $90 = $1,230 exceeds both two-person need standards.
+    ct_tfa: 0
+
+- name: Linked 18-year-old on a separate return with 0 earnings and 5400 parent earnings
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, person_id: 101, employment_income_before_lsr: 5400}
+      younger: {age: 7, parent_1_id: 101}
+      older: {age: 18, parent_1_id: 101, is_in_secondary_school: true, employment_income_before_lsr: 0}
+    tax_units:
+      family: {members: [parent, younger]}
+      separate: {members: [older]}
+    spm_units:
+      family: {members: [parent, younger, older]}
+    households:
+      home: {members: [parent, younger, older], state_code: CT}
+  output:
+    # The pupil stays in the unit. 2 x $893 + 10 x $915.
+    ct_tfa: 10936
+
+- name: Grandmother applying for a child alone and participating relatives
+  period: 2026-01
+  input:
+    people:
+      grandma: {age: 65, ct_tfa_role: NONRECIPIENT_CARETAKER, tanf_gross_earned_income: 2000, child_support_received: {2026: 1200}}
+      child: {age: 7}
+      aunt: {age: 43, ct_tfa_role: PARTICIPATING_CARETAKER}
+      niece: {age: 6}
+      uncle: {age: 46, ct_tfa_role: NOT_STATED}
+      nephew: {age: 8}
+    spm_units:
+      first: {members: [grandma, child]}
+      second: {members: [aunt, niece]}
+      third: {members: [uncle, nephew]}
+    households:
+      first: {members: [grandma, child], state_code: CT}
+      second: {members: [aunt, niece], state_code: CT}
+      third: {members: [uncle, nephew], state_code: CT}
+  output:
+    ct_tfa_unit_size: [1, 2, 2]
+    ct_tfa: [525, 709, 709]
+
+- name: Excluded adult support cannot offset the participating child's unearned income
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 60, ct_tfa_role: NONRECIPIENT_CARETAKER, child_support_received: {2026: 1200}}
+      child: {age: 7, interest_income: {2026: 1200}}
+    spm_units:
+      family: {members: [adult, child]}
+    households:
+      home: {members: [adult, child], state_code: CT}
+  output:
+    ct_tfa_countable_unearned_income: 100
+    ct_tfa: 425
+
+- name: Independent six-month clocks, March chart change and July reset at or below poverty
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0:
+        age: {2026: 38}
+        tanf_gross_earned_income: {2026-01: 2500, 2026-02: 2500, 2026-03: 2500, 2026-04: 2500, 2026-05: 2500, 2026-06: 2500, 2026-07: 2500, 2026-08: 2500, 2026-09: 2500, 2026-10: 2500, 2026-11: 2500, 2026-12: 2500}
+      child0: {age: {2026: 7}}
+      parent1:
+        age: {2026: 38}
+        tanf_gross_earned_income: {2026-01: 1000, 2026-02: 1000, 2026-03: 4500, 2026-04: 4500, 2026-05: 4500, 2026-06: 4500, 2026-07: 4500, 2026-08: 4500, 2026-09: 4500, 2026-10: 4500, 2026-11: 4500, 2026-12: 4500}
+      child1: {age: {2026: 7}}
+      parent2:
+        age: {2026: 38}
+        tanf_gross_earned_income: {2026-01: 7940.1, 2026-02: 7940.1, 2026-03: 7940.1, 2026-04: 7940.1, 2026-05: 7940.1, 2026-06: 7940.1, 2026-07: 7940.1, 2026-08: 7940.1, 2026-09: 7940.1, 2026-10: 7940.1, 2026-11: 7940.1, 2026-12: 7940.1}
+      child2: {age: {2026: 7}}
+      parent3:
+        age: {2026: 38}
+        tanf_gross_earned_income: {2026-01: 11768.34, 2026-02: 11768.34, 2026-03: 11768.34, 2026-04: 11768.34, 2026-05: 11768.34, 2026-06: 11768.34, 2026-07: 11768.34, 2026-08: 11768.34, 2026-09: 11768.34, 2026-10: 11768.34, 2026-11: 11768.34, 2026-12: 11768.34}
+      child3: {age: {2026: 7}}
+      parent4:
+        age: {2026: 38}
+        tanf_gross_earned_income: {2026-01: 2500, 2026-02: 2500, 2026-03: 2500, 2026-04: 2500, 2026-05: 2500, 2026-06: 2500, 2026-07: 2276.99, 2026-08: 2500, 2026-09: 2500, 2026-10: 2500, 2026-11: 2500, 2026-12: 2500}
+      child4: {age: {2026: 7}}
+      parent5:
+        age: {2026: 38}
+        tanf_gross_earned_income: {2026-01: 2500, 2026-02: 2500, 2026-03: 2500, 2026-04: 2500, 2026-05: 2500, 2026-06: 2500, 2026-07: 2277, 2026-08: 2500, 2026-09: 2500, 2026-10: 2500, 2026-11: 2500, 2026-12: 2500}
+      child5: {age: {2026: 7}}
+      parent6:
+        age: {2026: 38}
+        tanf_gross_earned_income: {2026-01: 2500, 2026-02: 2500, 2026-03: 2500, 2026-04: 2500, 2026-05: 2500, 2026-06: 2500, 2026-07: 2277.01, 2026-08: 2500, 2026-09: 2500, 2026-10: 2500, 2026-11: 2500, 2026-12: 2500}
+      child6: {age: {2026: 7}}
+    spm_units:
+      unit0:
+        members: [parent0, child0]
+        spm_unit_size: {2026: 3}
+        is_tanf_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      unit1:
+        members: [parent1, child1]
+        spm_unit_size: {2026: 3}
+        is_tanf_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      unit2:
+        members: [parent2, child2]
+        spm_unit_size: {2026: 8}
+        is_tanf_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      unit3:
+        members: [parent3, child3]
+        spm_unit_size: {2026: 9}
+        is_tanf_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      unit4:
+        members: [parent4, child4]
+        spm_unit_size: {2026: 3}
+        is_tanf_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      unit5:
+        members: [parent5, child5]
+        spm_unit_size: {2026: 3}
+        is_tanf_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      unit6:
+        members: [parent6, child6]
+        spm_unit_size: {2026: 3}
+        is_tanf_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    households:
+      home0: {members: [parent0, child0], state_code: {2026: CT}}
+      home1: {members: [parent1, child1], state_code: {2026: CT}}
+      home2: {members: [parent2, child2], state_code: {2026: CT}}
+      home3: {members: [parent3, child3], state_code: {2026: CT}}
+      home4: {members: [parent4, child4], state_code: {2026: CT}}
+      home5: {members: [parent5, child5], state_code: {2026: CT}}
+      home6: {members: [parent6, child6], state_code: {2026: CT}}
+  output:
+    # January's $11,434 ceiling ends the nine-member claim. July poverty for three is $2,277.
+    ct_tfa:
+      2026-06: [915, 732, 1866, 0, 915, 915, 915]
+      2026-07: [0, 732, 0, 0, 915, 915, 0]
+      2026-08: [0, 732, 0, 0, 915, 915, 0]
+      2026-09: [0, 0, 0, 0, 915, 915, 0]
+      # 2 x 893 + 4 x 915, 2 x 893 + 6 x 732, 2 x 1813 x .8 + 4 x 1866.
+      2026: [5446, 6178, 10364.80, 0, 10936, 10936, 5446]
+
+- name: New application after earnings termination
+  period: 2026-04
+  input:
+    state_code: {2026: CT}
+    spm_unit_size: {2026: 3}
+    is_tanf_enrolled: {2026-01: true, 2026-02: false, 2026-03: false, 2026-04: true}
+    tanf_gross_earned_income: {2026-01: 6000, 2026-02: 2500, 2026-03: 450, 2026-04: 2500}
+  output:
+    ct_tfa_income_eligible: {2026-01: false, 2026-02: false, 2026-03: true, 2026-04: true}
+
+- name: A linked nonstudent turns eighteen while an unrelated unit explicitly excludes a grown child
+  period: 2026-02
+  input:
+    people:
+      parent: {age: {2026: 43}, person_id: {2026: 101}}
+      teen: {age: {2026: 17}, monthly_age: {2026-01: 17, 2026-02: 18}, parent_1_id: {2026: 101}}
+      adult: {age: {2026: 45}}
+      child: {age: {2026: 8}}
+      grown: {age: {2026: 22}, ct_tfa_role: EXCLUDED_GROWN_CHILD, tanf_gross_earned_income: 3000}
+    tax_units:
+      first: {members: [parent, teen]}
+      second: {members: [adult, child]}
+      third: {members: [grown]}
+    spm_units:
+      first: {members: [parent, teen]}
+      second: {members: [adult, child, grown]}
+    households:
+      first: {members: [parent, teen], state_code: {2026: CT}}
+      second: {members: [adult, child, grown], state_code: {2026: CT}}
+  output:
+    ct_tfa: {2026-01: [709, 893], 2026-02: [0, 709]}
+
+- name: Linked 18-year-old without a school entry stays as before
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, person_id: 101, employment_income_before_lsr: 5400}
+      younger: {age: 7, parent_1_id: 101}
+      older: {age: 18, parent_1_id: 101}
+    tax_units:
+      family: {members: [parent, younger]}
+      separate: {members: [older]}
+    spm_units:
+      family: {members: [parent, younger, older]}
+    households:
+      home: {members: [parent, younger, older], state_code: CT}
+  output:
+    # The blank doesn't show whether the 18-year-old still goes to school.
+    # EXCLUDED_GROWN_CHILD takes one who has left school out: $8,668.
+    ct_tfa: 10936
+
+- name: A linked pregnant daughter of 20 stays in the family
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, person_id: 101}
+      daughter: {age: 20, parent_1_id: 101, is_pregnant: true}
+    tax_units:
+      first: {members: [parent]}
+      second: {members: [daughter]}
+    spm_units:
+      family: {members: [parent, daughter]}
+    households:
+      home: {members: [parent, daughter], state_code: CT}
+  output:
+    # Alone she would get the grant for one. ct_tfa_role for both says so.
+    ct_tfa_member: {2026-01: [true, true]}
+    ct_tfa: 8668
+
+- name: Three generations with a missing link or beside a family that enters is_parent
+  period: 2026
+  input:
+    people:
+      grandmother1: {age: 62, person_id: 101}
+      mother1: {age: 30, person_id: 102, parent_1_id: 101, employment_income_before_lsr: 30_000}
+      child1: {age: 7, person_id: 103}
+      grandmother2: {age: 62, person_id: 201}
+      mother2: {age: 30, person_id: 202, parent_1_id: 201, employment_income_before_lsr: 30_000}
+      child2: {age: 7, person_id: 203, parent_1_id: 202}
+      father3: {age: 40, person_id: 301, is_parent: true}
+      child3: {age: 7, person_id: 303}
+    tax_units:
+      old1: {members: [grandmother1]}
+      young1: {members: [mother1, child1]}
+      old2: {members: [grandmother2]}
+      young2: {members: [mother2, child2]}
+      third: {members: [father3, child3]}
+    spm_units:
+      one: {members: [grandmother1, mother1, child1]}
+      two: {members: [grandmother2, mother2, child2]}
+      three: {members: [father3, child3]}
+    households:
+      one: {members: [grandmother1, mother1, child1], state_code: CT}
+      two: {members: [grandmother2, mother2, child2], state_code: CT}
+      three: {members: [father3, child3], state_code: CT}
+  output:
+    # Both mothers stay in, and $2,500 a month is above the need standard for three.
+    ct_tfa: [0, 0, 8668]
+
+# New applicants get a $90 disregard per earner. The mother's $2,410 plus
+# $360 exceeds both $1,222 and $1,253. With a sister only $360 counts,
+# so the grant is 2 x $709 + 10 x $725.
+
+- name: Child identifies the separately filing mother
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 42, person_id: 101, employment_income_before_lsr: 5400}
+      child_a: {age: 7, parent_2_id: 102}
+      mother_a: {age: 20, person_id: 102, parent_1_id: 101, employment_income_before_lsr: 30000}
+    tax_units:
+      family_a: {members: [parent_a, child_a]}
+      separate_a: {members: [mother_a]}
+    marital_units:
+      parent_a: {members: [parent_a]}
+      child_a: {members: [child_a]}
+      mother_a: {members: [mother_a]}
+    spm_units:
+      a: {members: [parent_a, child_a, mother_a]}
+    households:
+      a: {members: [parent_a, child_a, mother_a], state_code: CT}
+  output:
+    ct_tfa_unit_size: {2026-01: 3}
+    ct_tfa_countable_income_at_application: {2026-01: 2770}
+    ct_tfa: 0
+
+- name: Mother reports one child while grandmother claims the child
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 42, person_id: 101, employment_income_before_lsr: 5400}
+      child_a: {age: 7}
+      mother_a: {age: 20, person_id: 102, parent_1_id: 101, employment_income_before_lsr: 30000, own_children_in_household: 1}
+    tax_units:
+      family_a: {members: [parent_a, child_a]}
+      separate_a: {members: [mother_a]}
+    marital_units:
+      parent_a: {members: [parent_a]}
+      child_a: {members: [child_a]}
+      mother_a: {members: [mother_a]}
+    spm_units:
+      a: {members: [parent_a, child_a, mother_a]}
+    households:
+      a: {members: [parent_a, child_a, mother_a], state_code: CT}
+  output:
+    ct_tfa_unit_size: {2026-01: 3}
+    ct_tfa_countable_income_at_application: {2026-01: 2770}
+    ct_tfa: 0
+
+- name: Mother participates as caretaker on a separate return
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 42, person_id: 101, employment_income_before_lsr: 5400}
+      child_a: {age: 7}
+      mother_a: {age: 20, person_id: 102, parent_1_id: 101, employment_income_before_lsr: 30000, ct_tfa_role: PARTICIPATING_CARETAKER}
+    tax_units:
+      family_a: {members: [parent_a, child_a]}
+      separate_a: {members: [mother_a]}
+    marital_units:
+      parent_a: {members: [parent_a]}
+      child_a: {members: [child_a]}
+      mother_a: {members: [mother_a]}
+    spm_units:
+      a: {members: [parent_a, child_a, mother_a]}
+    households:
+      a: {members: [parent_a, child_a, mother_a], state_code: CT}
+  output:
+    ct_tfa_unit_size: {2026-01: 3}
+    ct_tfa_countable_income_at_application: {2026-01: 2770}
+    ct_tfa: 0
+
+- name: Only the older sister links to the parent and roles are absent
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 42, person_id: 101, employment_income_before_lsr: 5400}
+      child_a: {age: 7}
+      sister_a: {age: 20, person_id: 102, parent_1_id: 101, employment_income_before_lsr: 30000}
+    tax_units:
+      family_a: {members: [parent_a, child_a]}
+      separate_a: {members: [sister_a]}
+    marital_units:
+      parent_a: {members: [parent_a]}
+      child_a: {members: [child_a]}
+      sister_a: {members: [sister_a]}
+    spm_units:
+      a: {members: [parent_a, child_a, sister_a]}
+    households:
+      a: {members: [parent_a, child_a, sister_a], state_code: CT}
+  output:
+    ct_tfa_unit_size: {2026-01: 2}
+    ct_tfa_countable_income_at_application: {2026-01: 360}
+    ct_tfa: 8668
+
+- name: Only the older sister links to the parent and all roles are unstated
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 42, person_id: 101, employment_income_before_lsr: 5400, ct_tfa_role: NOT_STATED}
+      child_a: {age: 7, ct_tfa_role: NOT_STATED}
+      sister_a: {age: 20, person_id: 102, parent_1_id: 101, employment_income_before_lsr: 30000, ct_tfa_role: NOT_STATED}
+    tax_units:
+      family_a: {members: [parent_a, child_a]}
+      separate_a: {members: [sister_a]}
+    marital_units:
+      parent_a: {members: [parent_a]}
+      child_a: {members: [child_a]}
+      sister_a: {members: [sister_a]}
+    spm_units:
+      a: {members: [parent_a, child_a, sister_a]}
+    households:
+      a: {members: [parent_a, child_a, sister_a], state_code: CT}
+  output:
+    ct_tfa_unit_size: {2026-01: 2}
+    ct_tfa_countable_income_at_application: {2026-01: 360}
+    ct_tfa: 8668
+
+- name: A participating mother does not affect an unrelated sister with no role
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 42, person_id: 101, employment_income_before_lsr: 5400}
+      child_a: {age: 7}
+      mother_a: {age: 20, person_id: 102, parent_1_id: 101, employment_income_before_lsr: 30000, ct_tfa_role: PARTICIPATING_CARETAKER}
+      parent_b: {age: 42, person_id: 201, employment_income_before_lsr: 5400}
+      child_b: {age: 7}
+      sister_b: {age: 20, person_id: 202, parent_1_id: 201, employment_income_before_lsr: 30000}
+    tax_units:
+      family_a: {members: [parent_a, child_a]}
+      separate_a: {members: [mother_a]}
+      family_b: {members: [parent_b, child_b]}
+      separate_b: {members: [sister_b]}
+    marital_units:
+      parent_a: {members: [parent_a]}
+      child_a: {members: [child_a]}
+      mother_a: {members: [mother_a]}
+      parent_b: {members: [parent_b]}
+      child_b: {members: [child_b]}
+      sister_b: {members: [sister_b]}
+    spm_units:
+      a: {members: [parent_a, child_a, mother_a]}
+      b: {members: [parent_b, child_b, sister_b]}
+    households:
+      a: {members: [parent_a, child_a, mother_a], state_code: CT}
+      b: {members: [parent_b, child_b, sister_b], state_code: CT}
+  output:
+    ct_tfa_unit_size: {2026-01: [3, 2]}
+    ct_tfa_countable_income_at_application: {2026-01: [2770, 360]}
+    ct_tfa: [0, 8668]
+
+- name: A linked mother does not affect an unrelated sister with unstated roles
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 42, person_id: 101, employment_income_before_lsr: 5400}
+      child_a: {age: 7, parent_2_id: 102}
+      mother_a: {age: 20, person_id: 102, parent_1_id: 101, employment_income_before_lsr: 30000}
+      parent_b: {age: 42, person_id: 201, employment_income_before_lsr: 5400, ct_tfa_role: NOT_STATED}
+      child_b: {age: 7, ct_tfa_role: NOT_STATED}
+      sister_b: {age: 20, person_id: 202, parent_1_id: 201, employment_income_before_lsr: 30000, ct_tfa_role: NOT_STATED}
+    tax_units:
+      family_a: {members: [parent_a, child_a]}
+      separate_a: {members: [mother_a]}
+      family_b: {members: [parent_b, child_b]}
+      separate_b: {members: [sister_b]}
+    marital_units:
+      parent_a: {members: [parent_a]}
+      child_a: {members: [child_a]}
+      mother_a: {members: [mother_a]}
+      parent_b: {members: [parent_b]}
+      child_b: {members: [child_b]}
+      sister_b: {members: [sister_b]}
+    spm_units:
+      a: {members: [parent_a, child_a, mother_a]}
+      b: {members: [parent_b, child_b, sister_b]}
+    households:
+      a: {members: [parent_a, child_a, mother_a], state_code: CT}
+      b: {members: [parent_b, child_b, sister_b], state_code: CT}
+  output:
+    ct_tfa_unit_size: {2026-01: [3, 2]}
+    ct_tfa_countable_income_at_application: {2026-01: [2770, 360]}
+    ct_tfa: [0, 8668]

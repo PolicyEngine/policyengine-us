@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.salt import (
+    filer_real_estate_taxes,
+)
 from policyengine_us.tools.schedule_a_line_5a import line_5a_state_income_tax
 
 
@@ -24,8 +27,8 @@ class co_state_addback(Variable):
         # line 5a holds sales tax (reported, or matching the sales tax and not
         # the income tax), and the supplied line 5a amount when there is one.
         state_inctax = line_5a_state_income_tax(tax_unit, period)
-        property_taxes = add(
-            tax_unit, period, ["real_estate_taxes", "personal_property_tax_deduction"]
+        property_taxes = filer_real_estate_taxes(tax_unit, period) + tax_unit(
+            "personal_property_tax_deduction", period
         )
         # When SALT is capped, Colorado worksheet line a is Schedule A line 5e
         # minus property taxes, floored at zero.

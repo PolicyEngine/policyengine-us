@@ -255,10 +255,9 @@
       b: {members: [b, b1, b2], state_code: NJ}
       c: {members: [c, c1, c2], state_code: NJ}
   output:
-    # Two children, and the parent's pension of 50 counts: 12 x (425 - 50) = 4,500. From a cent a
-    # month, the pupil's school has to be entered. Without it the grant is 12 x 425, and with
-    # is_in_secondary_school: true it is 4,500 too.
-    nj_wfnj: [4_500, 4_500, 5_100]
+    # Even at a cent a month the pupil's pay is exempt. In all three
+    # families the pension counts, 12 x (425 - 50).
+    nj_wfnj: [4_500, 4_500, 4_500]
 
 - name: Families without a part-time student keep their grant
   period: 2026

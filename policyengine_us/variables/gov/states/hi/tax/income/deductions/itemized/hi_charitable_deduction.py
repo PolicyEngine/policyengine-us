@@ -24,5 +24,9 @@ class hi_charitable_deduction(Variable):
         # base for the ceilings and for the 0.5% floor from 2026.
         hi_agi = tax_unit("hi_agi", period)
         return charitable_deduction_given_contribution_base(
-            tax_unit, period, parameters, max_(hi_agi, 0)
+            tax_unit,
+            period,
+            parameters,
+            max_(hi_agi, 0),
+            cash_50_variable="charitable_cash_donations_50_pct_after_state_credits",
         )

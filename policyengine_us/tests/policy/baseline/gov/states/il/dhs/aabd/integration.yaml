@@ -265,9 +265,10 @@
     il_aabd_countable_income: 254.75
     il_aabd_non_financial_eligible_person: true
     il_aabd_financial_eligible_person: true
-    il_aabd_eligible_person: true
-    il_aabd_person: 572.58 # 827.33 - 254.75
-    il_aabd: 572.58
+    # Declined payable SSI bars cash aid. 943 - (800 - 85) / 2 = $585.50.
+    il_aabd_eligible_person: false
+    il_aabd_person: 0
+    il_aabd: 0
 
 - name: API partner use case - show both SSI entitlement and IL AABD eligibility
   period: 2024-01
@@ -300,9 +301,10 @@
     il_aabd_countable_unearned_income: 0  # No SSI counted
     il_aabd_countable_income: 254.75  # (800 - 85) x 0.5 - 25 - 77.75
     il_aabd_financial_eligible_person: true
-    il_aabd_eligible_person: true
-    il_aabd_person: 572.58 # 827.33 - 254.75
-    il_aabd: 572.58  # Person eligible for AABD
+    # Declined payable SSI bars cash aid. 943 - (800 - 85) / 2 = $585.50.
+    il_aabd_eligible_person: false
+    il_aabd_person: 0
+    il_aabd: 0
 
 - name: SSI and wages share one flat income disregard.
   period: 2025-12
@@ -407,11 +409,12 @@
     ssi_if_takes_up: [585.5, 0]  # Parent could get SSI, child not eligible
     ssi: [0, 0]  # Not taken up, so no SSI is counted
     il_aabd_countable_unearned_income: [0, 0]
-    il_aabd_non_financial_eligible_person: [true, false]  # Parent eligible, child not
-    il_aabd_eligible_person: [true, false]
+    # Declined payable SSI bars cash aid. 943 - (800 - 85) / 2 = $585.50 for the parent.
+    il_aabd_non_financial_eligible_person: [true, false]
+    il_aabd_eligible_person: [false, false]
     # The parent has $254.75 in countable earnings and a need of $822.15.
-    il_aabd_person: [567.40, 0]
-    il_aabd: 567.40
+    il_aabd_person: [0, 0]
+    il_aabd: 0
 
 - name: API partner use case 4 - two eligible adults (couple)
   period: 2024-01
@@ -451,9 +454,10 @@
     ssi_if_takes_up: [603.75, 603.75]  # Both get couple rate / 2
     ssi: [0, 0]  # Not taken up, so no SSI is counted
     il_aabd_non_financial_eligible_person: [true, true]  # Both aged/blind
-    il_aabd_eligible_person: [true, true]  # Both eligible for AABD
-    il_aabd_person: [441.45, 822.15]  # Both get AABD
-    il_aabd: 1_263.6  # Total household AABD
+    # Declined payable SSI bars cash aid. (1,415 - (500 - 85) / 2) / 2 = $603.75 each.
+    il_aabd_eligible_person: [false, false]
+    il_aabd_person: [0, 0]
+    il_aabd: 0
 
 - name: Integration 6, married couple both disabled with wages, each deducts only their own withholding.
   period: 2024-01
@@ -506,9 +510,10 @@
     il_aabd_need_standard_person: [822.15, 822.15] # 764.9 + 57.25
     il_aabd_non_financial_eligible_person: [true, true]
     il_aabd_financial_eligible_person: [true, true]
-    il_aabd_eligible_person: [true, true]
-    il_aabd_person: [174.9, 174.9] # 822.15 - 647.25
-    il_aabd: 349.81
+    # Declined payable SSI bars cash aid. (1,415 - (1,600 - 85) / 2) / 2 = $328.75 each.
+    il_aabd_eligible_person: [false, false]
+    il_aabd_person: [0, 0]
+    il_aabd: 0
 
 - name: Integration 7, a disabled adult dependent's eligibility does not use the parent's withholding.
   period: 2024-01
@@ -666,11 +671,11 @@
     ssi: 0
     il_aabd_countable_income: 879 # 904 - 25
     il_aabd_need_standard_person: 879.33 # 816.90 + 62.43
-    # 879 <= 879.33, so the person is eligible for 879.33 - 879 = 0.33.
+    # Declined payable SSI bars cash aid. 994 - (904 - 20) = $110.
     il_aabd_financial_eligible_person: true
-    il_aabd_eligible_person: true
-    il_aabd_person: 0.33
-    il_aabd: 0.33
+    il_aabd_eligible_person: false
+    il_aabd_person: 0
+    il_aabd: 0
 
 - name: Integration 11, a pension just over the need standard.
   period: 2026-01
@@ -715,7 +720,8 @@
     il_aabd_expense_exemption_person: 77.75
   output:
     il_aabd_countable_income: 254.75 # (800 - 85) / 2 - 25 - 77.75
-    il_aabd: 624.58 # 879.33 - 254.75
+    # Declined payable SSI bars cash aid. 994 - (800 - 85) / 2 = $636.50.
+    il_aabd: 0
 
 - name: Aged worker reaches the full earnings exemption on gross wages
   period: 2026-01
@@ -728,4 +734,5 @@
     employment_income: 1_200
   output:
     il_aabd_countable_income: 18.80 # 100 - 50 - 25 - 6.20
-    il_aabd: 860.53 # 879.33 - 18.80
+    # Declined payable SSI bars cash aid. 994 - (100 - 85) / 2 = $986.50.
+    il_aabd: 0

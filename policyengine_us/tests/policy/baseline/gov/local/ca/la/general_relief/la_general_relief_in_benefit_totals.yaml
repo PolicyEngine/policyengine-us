@@ -1,0 +1,500 @@
+# ABP 392 and County Code 2.102.100(A). Annual cash equals 12 monthly
+# budgets less countable income, floored at zero. Local benefits include
+# exactly that cash from the first full schedule year (2022).
+- name: Single adult without income
+  period: 2026
+  input: &single
+    people:
+      a: &adult {age: 40, immigration_status: CITIZEN}
+    families: {f: {members: [a]}}
+    tax_units: {t: {members: [a]}}
+    marital_units: {m: {members: [a]}}
+    spm_units: {s: {members: [a]}}
+    households:
+      h: {members: [a], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    <<: &full {la_general_relief: 2652, household_local_benefits: 2652} # 12 * 221
+    census_household_money_income: 2652
+
+- name: First full year of the single budget
+  period: 2022
+  input: *single
+  output: *full
+
+- name: Pension exceeds the single budget
+  period: 2026
+  input: &retired
+    <<: *single
+    people:
+      a: &pension {<<: *adult, age: 70, taxable_pension_income: 30000}
+  output: &none {la_general_relief: 0, household_local_benefits: 0}
+
+- name: Pension exceeds the first full year budget
+  period: 2022
+  input: *retired
+  output: *none
+
+- name: Pension leaves one dollar a month
+  period: 2026
+  input:
+    <<: *single
+    people: {a: {<<: *adult, age: 60, taxable_pension_income: 2640}}
+  output: {la_general_relief: 12, household_local_benefits: 12}
+
+- name: Pension leaves one cent a month
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *single
+    people: {a: {<<: *adult, age: 60, taxable_pension_income: 2651.88}}
+  output: &cent {la_general_relief: 0.12, household_local_benefits: 0.12}
+
+- name: Pension equals the single budget
+  period: 2026
+  input:
+    <<: *single
+    people: {a: {<<: *adult, age: 60, taxable_pension_income: 2652}}
+  output: *none
+
+- name: Applicant with unemployment pay
+  period: 2026
+  input:
+    <<: *single
+    people: {a: {<<: *adult, unemployment_compensation: 1200}}
+  output: &less100 {la_general_relief: 1452, household_local_benefits: 1452} # 12 * (221 - 100)
+
+- name: Interest reduces the grant by ten dollars a month
+  period: 2026
+  input:
+    <<: *single
+    people: {a: {<<: *adult, taxable_interest_income: 120}}
+  output: {la_general_relief: 2532, household_local_benefits: 2532}
+
+- name: Business loss cannot offset wages above the limit
+  period: 2026
+  input:
+    <<: *single
+    people: {a: {<<: *adult, employment_income: 30000, self_employment_income: -40000}}
+  output: *none
+
+- name: CAPI recipient has no GR case under 44-203
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      a: &immigrant {age: 70, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 39}
+  output:
+    <<: *none
+    ca_capi: 14807.28 # 12 * 1233.94
+
+- name: Only the spouse of the CAPI recipient qualifies
+  period: 2026
+  input: &couple
+    people: {a: *immigrant, b: *adult}
+    families: {f: {members: [a, b]}}
+    tax_units: {t: {members: [a, b]}}
+    marital_units: {m: {members: [a, b]}}
+    spm_units: {s: {members: [a, b]}}
+    households:
+      h: {members: [a, b], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output: *full
+
+- name: Income of the CAPI recipient stays out under 44-101
+  period: 2026
+  input:
+    <<: *couple
+    people: {a: {<<: *immigrant, social_security_retirement: 6000}, b: *adult}
+  output: *full
+
+- name: Couple with a pension of three hundred a month
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: {<<: *adult, age: 60, taxable_pension_income: 3600}
+      b: &older {<<: *adult, age: 60}
+  output: {la_general_relief: 900, household_local_benefits: 900} # 12 * (375 - 300)
+
+- name: Pension leaves a couple one cent per month
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people: {a: {<<: *older, taxable_pension_income: 4499.88}, b: *older}
+  output: *cent
+
+- name: Pension equals the couple budget
+  period: 2026
+  input:
+    <<: *couple
+    people: {a: {<<: *older, taxable_pension_income: 4500}, b: *older}
+  output: *none
+
+- name: Couple deducts unemployment pay and pension once each
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: {<<: *older, unemployment_compensation: 1200}
+      b: {<<: *older, taxable_pension_income: 1200}
+  output: {la_general_relief: 2100, household_local_benefits: 2100} # 4500 - 2400
+
+- name: Couple without income
+  period: 2026
+  input:
+    <<: *couple
+    people: {a: *older, b: *older}
+  output: {la_general_relief: 4500, household_local_benefits: 4500} # 12 * 375
+
+- name: Only the adult son filing alone has an unmet budget
+  period: 2026
+  input:
+    people:
+      a: {<<: *older, taxable_pension_income: 30000}
+      b: *older
+      son: {<<: *adult, age: 25}
+    families: {f: {members: [a, b, son]}}
+    tax_units: {t: {members: [a, b]}, child: {members: [son]}}
+    marital_units: {m: {members: [a, b]}, child: {members: [son]}}
+    spm_units: {s: {members: [a, b, son]}}
+    households:
+      h: {members: [a, b, son], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output: *full
+
+- name: Unaided spouse contributes only excess pension under 44-101
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: *adult
+      b: &unaided {age: 60, immigration_status: UNDOCUMENTED, taxable_pension_income: 3960}
+  output: {la_general_relief: 1344, household_local_benefits: 1344} # 12 * (221 - (330 - 221))
+
+- name: Spouse excess leaves one cent per month
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people: {a: *adult, b: {<<: *unaided, taxable_pension_income: 5303.88}}
+  output: *cent
+
+- name: Spouse pension covers two single budgets
+  period: 2026
+  input:
+    <<: *couple
+    people: {a: *adult, b: {<<: *unaided, taxable_pension_income: 5304}}
+  output: *none
+
+- name: Spouse pension covers only own budget
+  period: 2026
+  input:
+    <<: *couple
+    people: {a: *adult, b: {<<: *unaided, taxable_pension_income: 2652}}
+  output: *full
+
+- name: Siblings have separate budgets under 44-203
+  period: 2026
+  input: &separate
+    <<: *couple
+    people:
+      a: {<<: *older, taxable_pension_income: 1200}
+      b: {<<: *older, age: 62, taxable_pension_income: 2400}
+    families: {f: {members: [a]}, g: {members: [b]}}
+    tax_units: {t: {members: [a]}, u: {members: [b]}}
+    marital_units: {m: {members: [a]}, n: {members: [b]}}
+  output: {la_general_relief: 1704, household_local_benefits: 1704} # 12 * (121 + 21)
+
+- name: Both siblings have pensions exceeding their budgets
+  period: 2026
+  input:
+    <<: *separate
+    people:
+      a: {<<: *older, taxable_pension_income: 30000}
+      b: {<<: *older, age: 62, taxable_pension_income: 30000}
+  output: *none
+
+- name: Parent with a minor child turns to CalWORKs under 40-106.5
+  period: 2026
+  input: &parent
+    <<: *couple
+    people:
+      a: {<<: *adult, age: 30}
+      b: {<<: *adult, age: 17, is_tax_unit_dependent: true}
+    marital_units: {m: {members: [a]}, n: {members: [b]}}
+    spm_units: {s: {members: [a, b], tanf: 0}}
+  output: *none
+
+- name: Recipient unemployment pay exceeds the budget despite the wage phase-out
+  period: 2026
+  input:
+    <<: *single
+    people: {a: {<<: *adult, unemployment_compensation: 3600}}
+    spm_units: {s: {members: [a], la_general_relief_recipient: true}}
+  output: *none
+
+- name: Mother's pension does not reduce her adult son's case
+  period: 2026
+  input:
+    <<: *separate
+    people: {a: *pension, b: *adult}
+  output: *full
+
+- name: Separate budgets of 171 and 121 exceed the existing 221 grant
+  period: 2026
+  input:
+    <<: *separate
+    people:
+      a: {<<: *adult, unemployment_compensation: 600}
+      b: {<<: *adult, unemployment_compensation: 1200}
+  output: *full
+
+- name: Wages of one hundred per month stay below the limit
+  period: 2026
+  input:
+    <<: *single
+    people: {a: {<<: *adult, employment_income: 1200}}
+  output: *full
+
+- name: Guaranteed income excluded by section 2.102.290
+  period: 2026
+  input:
+    <<: *single
+    people: {a: {<<: *adult, gi_cash_assistance: 12000}}
+  output: *full
+
+- name: Education grant has no separate living allowance
+  period: 2026
+  input:
+    <<: *single
+    people: {a: {<<: *adult, educational_assistance: 12000}}
+  output: *full
+
+- name: Child support paid on behalf of another person
+  period: 2026
+  input:
+    <<: *single
+    people: {a: {<<: *adult, child_support_received: 12000}}
+  output: *full
+
+- name: Recipient wage phase-out stays unchanged
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people: {a: {<<: *adult, employment_income: 4800}}
+    spm_units:
+      s: {members: [a], la_general_relief_recipient: true, spm_unit_paycheck_withholdings: 0}
+  output: {la_general_relief: 1392.46, household_local_benefits: 1392.46} # 2652 * (1 - 199/419)
+
+- name: Unemployment pay equals the budget
+  period: 2026
+  input:
+    <<: *single
+    people: {a: {<<: *adult, unemployment_compensation: 2652}}
+  output: *none
+
+- name: Dependent aged eighteen leaves the parent eligible
+  period: 2026
+  input:
+    <<: *parent
+    people: {a: *adult, b: {<<: *adult, age: 18, is_tax_unit_dependent: true}}
+  output: *full
+
+- name: Cash excludes the landlord payment of one hundred per month
+  period: 2026
+  input:
+    <<: *single
+    spm_units: {s: {members: [a], la_general_relief_rent_contribution: 1200}}
+  output: *less100
+
+- name: Sum only the nine months paid
+  period: 2026
+  input:
+    <<: *single
+    spm_units:
+      s:
+        members: [a]
+        la_general_relief:
+          2026-01: 221
+          2026-02: 221
+          2026-03: 221
+          2026-04: 221
+          2026-05: 221
+          2026-06: 221
+          2026-07: 221
+          2026-08: 221
+          2026-09: 221
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+  output: {la_general_relief: 1989, household_local_benefits: 1989} # 9 * 221
+
+- name: Fresno is outside LA County
+  period: 2026
+  input:
+    <<: *single
+    households:
+      h: {members: [a], state_code: CA, county_str: FRESNO_COUNTY_CA}
+  output: *none
+
+- name: Before 2022 the grant is outside local totals
+  period: 2021
+  input: *single
+  output: &before {la_general_relief: 2652, household_local_benefits: 0}
+
+- name: Before 2022 the pension does not reduce the grant
+  period: 2021
+  input: *retired
+  output: *before
+
+# Only the adult with neither a pension nor CAPI receives 12 * 221.
+- name: Three independent households in one calculation
+  period: 2026
+  input: &three
+    people: {a: *adult, b: *pension, c: *immigrant}
+    families: {f: {members: [a]}, g: {members: [b]}, i: {members: [c]}}
+    tax_units: {t: {members: [a]}, u: {members: [b]}, v: {members: [c]}}
+    marital_units: {m: {members: [a]}, n: {members: [b]}, o: {members: [c]}}
+    spm_units: {s: {members: [a]}, r: {members: [b]}, q: {members: [c]}}
+    households:
+      h: {members: [a], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      j: {members: [b], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      k: {members: [c], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    la_general_relief: [2652, 0, 0]
+    household_local_benefits: [2652, 0, 0]
+
+- name: Three independent households with reversed inputs
+  period: 2026
+  input:
+    <<: *three
+    people: {a: *immigrant, b: *pension, c: *adult}
+  output:
+    la_general_relief: [0, 0, 2652]
+    household_local_benefits: [0, 0, 2652]
+
+- name: An adult child on the parent's return keeps a separate case
+  period: 2026
+  input: &adult_dependent
+    people:
+      a: &retired_parent {<<: *adult, age: 60, taxable_pension_income: 12000}
+      b: &dependent_adult {<<: *adult, age: 20, is_tax_unit_dependent: true}
+    families: {f: {members: [a, b]}}
+    tax_units: {t: {members: [a, b]}}
+    marital_units: {m: {members: [a]}, n: {members: [b]}}
+    spm_units: {s: {members: [a, b], tanf: 0}}
+    households:
+      h: {members: [a, b], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  # GR 44-203 and ABP 392: 12 * (max(221 - 1000, 0) + 221).
+  output: *full
+
+- name: Unmarried adults on one return each count their own pension
+  period: 2026
+  input:
+    <<: *adult_dependent
+    people:
+      a: {<<: *adult, age: 58, taxable_pension_income: 3096}
+      b: {<<: *dependent_adult, age: 42, taxable_pension_income: 12}
+  # GR 44-203 and ABP 392: 12 * (max(221 - 258, 0) + 221 - 1).
+  output: {la_general_relief: 2640.0000, household_local_benefits: 2640.0000}
+
+# GR 40-106.5 directs both parents to CalWORKs even on separate returns.
+- name: Married parents file separately and only one claims the child
+  period: 2026
+  input: &parents_apart_returns
+    people:
+      a: *adult
+      b: {<<: *adult, age: 38}
+      c: &minor {<<: *dependent_adult, age: 8}
+    families: {f: {members: [a, b, c], is_married: true}}
+    tax_units: {t: {members: [a, c]}, u: {members: [b]}}
+    marital_units: {m: {members: [a, b]}, o: {members: [c]}}
+    spm_units: {s: {members: [a, b, c], tanf: 0}}
+    households:
+      h: {members: [a, b, c], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output: *none
+
+- name: Both unmarried parents are identified by the child's parent IDs
+  period: 2026
+  input: &linked_parents
+    <<: *parents_apart_returns
+    people:
+      a: &first_parent {<<: *adult, person_id: 1}
+      b: &second_parent {<<: *adult, age: 36, person_id: 2}
+      c: &linked_minor {<<: *minor, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    families: {f: {members: [a, b, c], is_married: false}}
+    marital_units: {m: {members: [a]}, n: {members: [b]}, o: {members: [c]}}
+  output: *none
+
+# GR 44-203 and 40-106.5 include full-time secondary pupils through age 18.
+- name: A parent with a full-time secondary pupil aged 18 receives no GR
+  period: 2026
+  input:
+    <<: *adult_dependent
+    people:
+      a: &school_parent {<<: *adult, age: 43}
+      b: &pupil {<<: *dependent_adult, age: 18, is_in_secondary_school: true}
+  output: *none
+
+- name: A secondary pupil aged 17 is a minor
+  period: 2026
+  input:
+    <<: *adult_dependent
+    people: {a: *school_parent, b: {<<: *pupil, age: 17}}
+  output: *none
+
+- name: A secondary pupil aged 19 has a separate case
+  period: 2026
+  input:
+    <<: *adult_dependent
+    people: {a: *retired_parent, b: {<<: *pupil, age: 19}}
+  output: *full # 12 * (0 + 221)
+
+- name: A part-time secondary pupil aged 18 has a separate case
+  period: 2026
+  input:
+    <<: *adult_dependent
+    people: {a: *retired_parent, b: {<<: *pupil, is_full_time_student: false}}
+  output: *full # 12 * (0 + 221)
+
+# GR 40-106.5 excludes the linked parents only. GR 44-203 leaves the
+# other household's adult dependent with 12 * 221 in either order.
+- name: Linked parents and an unrelated household with an adult dependent
+  period: 2026
+  input: &mixed_cases
+    people:
+      a: *first_parent
+      b: *second_parent
+      c: *linked_minor
+      d: &other_parent {<<: *retired_parent, person_id: 4}
+      e: &other_adult {<<: *dependent_adult, person_id: 5}
+    families: {f: {members: [a, b, c]}, g: {members: [d, e]}}
+    tax_units: {t: {members: [a, c]}, u: {members: [b]}, v: {members: [d, e]}}
+    marital_units:
+      m: {members: [a]}
+      n: {members: [b]}
+      o: {members: [c]}
+      p: {members: [d]}
+      q: {members: [e]}
+    spm_units:
+      s: &parents_unit {members: [a, b, c], tanf: 0}
+      r: &other_unit {members: [d, e], tanf: 0}
+    households:
+      h: &parents_home {members: [a, b, c], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      j: &other_home {members: [d, e], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    la_general_relief: [0, 2652]
+    household_local_benefits: [0, 2652]
+
+- name: Adult dependent and unrelated linked parents in reverse order
+  period: 2026
+  input:
+    <<: *mixed_cases
+    people: {d: *other_parent, e: *other_adult, a: *first_parent, b: *second_parent, c: *linked_minor}
+    families: {g: {members: [d, e]}, f: {members: [a, b, c]}}
+    spm_units: {r: *other_unit, s: *parents_unit}
+    households: {j: *other_home, h: *parents_home}
+  output:
+    la_general_relief: [2652, 0]
+    household_local_benefits: [2652, 0]

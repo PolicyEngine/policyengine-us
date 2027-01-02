@@ -1,0 +1,608 @@
+# Section 17b-749-13(a)(3): the approved cost for each eligible child is the
+# lesser of the rate and the provider's charge for that child.
+#
+# Weekly center rates for the Eastern region in 2026: preschooler full time $253
+# and quarter time $87, school-age child half time $114. A month has 4.3 weeks,
+# so $1,087.90, $374.10 and $490.20. Every parent earns $12,000, below 20% of the
+# state median income, and the family fee is $0.
+
+- name: Seven unrelated families, some with a charge for each child.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: &parent {age: 30, employment_income: 12_000}
+      preschooler1: &preschooler
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 21_600
+      pupil1:
+        age: 8
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 20
+        pre_subsidy_childcare_expenses: 2_400
+      parent2: *parent
+      preschooler2: &without_charge
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+      teenager2: {age: 15, is_tax_unit_dependent: true}
+      parent3: *parent
+      with_charge3: {<<: *preschooler, pre_subsidy_childcare_expenses: 3_600}
+      without_charge3: {<<: *without_charge, age: 5}
+      parent4: {<<: *parent, pre_subsidy_childcare_expenses: 12_000}
+      preschooler4: *without_charge
+      parent5: *parent
+      preschooler5: {<<: *preschooler, pre_subsidy_childcare_expenses: 0}
+      parent6: *parent
+      preschooler6: {<<: *preschooler, pre_subsidy_childcare_expenses: 6_000}
+      parent7: *parent
+      free_care7: {<<: *preschooler, pre_subsidy_childcare_expenses: 0}
+      with_charge7: {<<: *preschooler, age: 5, pre_subsidy_childcare_expenses: 9_600}
+    tax_units:
+      family1: {members: [parent1, preschooler1, pupil1]}
+      family2: {members: [parent2, preschooler2, teenager2]}
+      family3: {members: [parent3, with_charge3, without_charge3]}
+      family4: {members: [parent4, preschooler4]}
+      family5: {members: [parent5, preschooler5]}
+      family6: {members: [parent6, preschooler6]}
+      family7: {members: [parent7, free_care7, with_charge7]}
+    spm_units:
+      family1: {members: [parent1, preschooler1, pupil1], spm_unit_pre_subsidy_childcare_expenses: 24_000}
+      family2: {members: [parent2, preschooler2, teenager2], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      family3: {members: [parent3, with_charge3, without_charge3], spm_unit_pre_subsidy_childcare_expenses: 18_000}
+      family4: {members: [parent4, preschooler4], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      family5: {members: [parent5, preschooler5], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      family6: {members: [parent6, preschooler6]}
+      family7: {members: [parent7, free_care7, with_charge7], spm_unit_pre_subsidy_childcare_expenses: 9_600}
+    households:
+      family1: {members: [parent1, preschooler1, pupil1], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      family2: {members: [parent2, preschooler2, teenager2], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      family3: {members: [parent3, with_charge3, without_charge3], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      family4: {members: [parent4, preschooler4], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      family5: {members: [parent5, preschooler5], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      family6: {members: [parent6, preschooler6], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      family7: {members: [parent7, free_care7, with_charge7], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    ct_c4k:
+      # min(1,087.90, 1,800) + min(490.20, 200).
+      - 1_287.90
+      # Only a family total, and no care for the teenager: min(1,087.90, 1,000).
+      - 1_000
+      # min(1,087.90, 300), and for the other child the rest of the $1,500 bill:
+      # min(1,087.90, 1,200).
+      - 1_387.90
+      # The charge stands on the parent who pays, so the family total counts.
+      - 1_000
+      # A 0 for the only child doesn't settle whose care the total pays for.
+      - 1_000
+      # The child's charge without a family total: 6,000 / 12.
+      - 500
+      # Free care for one child: min(1,087.90, 0) + min(1,087.90, 800).
+      - 800
+
+- name: A family total is shared only with other children who have hours of care.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: &parent2 {age: 30, employment_income: 12_000}
+      preschooler1: &child2
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+      no_hours1: {age: 13, is_tax_unit_dependent: true}
+      parent2: *parent2
+      preschooler2: *child2
+      with_hours2: {age: 13, is_tax_unit_dependent: true, childcare_hours_per_week: 20}
+    tax_units:
+      family1: {members: [parent1, preschooler1, no_hours1]}
+      family2: {members: [parent2, preschooler2, with_hours2]}
+    spm_units:
+      family1: {members: [parent1, preschooler1, no_hours1], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      family2: {members: [parent2, preschooler2, with_hours2], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      family1: {members: [parent1, preschooler1, no_hours1], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      family2: {members: [parent2, preschooler2, with_hours2], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    ct_c4k_eligible_child: [false, true, false, false, true, false]
+    # The whole $1,000 is the preschooler's, or half of it.
+    ct_c4k: [1_000, 500]
+
+- name: Entries about the second parent at their defaults, or without requested hours, change nothing.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: &parent3 {age: 30, employment_income: 12_000}
+      other_parent1: &other_parent {age: 30}
+      defaults:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        ct_c4k_has_available_second_parent: false
+        ct_c4k_second_parent_available_hours_per_week: 0
+        ct_c4k_preserve_certified_care: false
+      parent2: *parent3
+      other_parent2: *other_parent
+      no_requested_hours:
+        age: 4
+        is_tax_unit_dependent: true
+        ct_c4k_second_parent_available_hours_per_week: 20
+    tax_units:
+      family1: {members: [parent1, other_parent1, defaults]}
+      family2: {members: [parent2, other_parent2, no_requested_hours]}
+    spm_units:
+      family1: {members: [parent1, other_parent1, defaults], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      family2: {members: [parent2, other_parent2, no_requested_hours], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      family1: {members: [parent1, other_parent1, defaults], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      family2: {members: [parent2, other_parent2, no_requested_hours], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    ct_c4k_eligible_child: [false, false, true, false, false, true]
+    ct_c4k_payment_rate: [0, 0, 253, 0, 0, 87]
+    # min(1,087.90, 1,000) and min(374.10, 1,000).
+    ct_c4k: [1_000, 374.10]
+
+- name: A charge entered for a child without hours of care pays for no other child.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: &worker
+        age: 30
+        employment_income: 12_000
+      omitted1: &young
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+      older1: &older
+        age: 14
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 4_800
+      parent2: *worker
+      free_care2: {<<: *young, pre_subsidy_childcare_expenses: 0}
+      older2: *older
+      parent3: *worker
+      omitted3: *young
+      older3: *older
+      parent4: *worker
+      omitted4: *young
+      older4: *older
+      parent5: *worker
+      omitted5: *young
+      grown5: {<<: *older, age: 19, is_disabled: true}
+      grandmother6: {<<: *worker, age: 50}
+      mother6: {<<: *older, age: 17, own_children_in_household: 1}
+      baby6: {<<: *young, age: 1}
+    tax_units:
+      family1: {members: [parent1, omitted1, older1]}
+      family2: {members: [parent2, free_care2, older2]}
+      family3: {members: [parent3, omitted3, older3]}
+      family4: {members: [parent4, omitted4, older4]}
+      family5: {members: [parent5, omitted5, grown5]}
+      family6: {members: [grandmother6, mother6, baby6]}
+    spm_units:
+      family1: {members: [parent1, omitted1, older1]}
+      family2: {members: [parent2, free_care2, older2]}
+      family3: {members: [parent3, omitted3, older3], spm_unit_pre_subsidy_childcare_expenses: 4_800}
+      family4: {members: [parent4, omitted4, older4], spm_unit_pre_subsidy_childcare_expenses: 14_400}
+      family5: {members: [parent5, omitted5, grown5], spm_unit_pre_subsidy_childcare_expenses: 14_400}
+      family6: {members: [grandmother6, mother6, baby6]}
+    households:
+      family1: {members: [parent1, omitted1, older1], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      family2: {members: [parent2, free_care2, older2], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      family3: {members: [parent3, omitted3, older3], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      family4: {members: [parent4, omitted4, older4], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      family5: {members: [parent5, omitted5, grown5], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      family6: {members: [grandmother6, mother6, baby6], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    ct_c4k:
+      # The older child's $400 is the only charge, and no total says that the
+      # younger child's care costs anything.
+      - 0
+      # The younger child's care is free.
+      - 0
+      # The family total is the older child's $400.
+      - 0
+      # The rest of the family total: min(1,087.90, 1,200 - 400).
+      - 800
+      # The same with a disabled child who is too old, at 19.
+      - 800
+      # The charge stands on the baby's mother, who pays: min(1,354.50, 400).
+      - 400
+
+- name: The rest of a family total goes to children without a charge, then to children with a 0.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: &payer
+        age: 30
+        employment_income: 12_000
+      with_charge1: &with_charge
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 4_800
+      zero1: &zero
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 0
+      parent2: *payer
+      with_charge2: *with_charge
+      zero2: *zero
+      parent3: *payer
+      with_charge3: *with_charge
+      zero3: *zero
+      omitted3: &omitted
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+      parent4: *payer
+      with_charge4: *with_charge
+      other_charge4: {<<: *with_charge, pre_subsidy_childcare_expenses: 6_000}
+      parent5: *payer
+      with_charge5: *with_charge
+      omitted5: *omitted
+      pupil5: {<<: *omitted, age: 8, childcare_hours_per_week: 20}
+    tax_units:
+      family1: {members: [parent1, with_charge1, zero1]}
+      family2: {members: [parent2, with_charge2, zero2]}
+      family3: {members: [parent3, with_charge3, zero3, omitted3]}
+      family4: {members: [parent4, with_charge4, other_charge4]}
+      family5: {members: [parent5, with_charge5, omitted5, pupil5]}
+    spm_units:
+      family1: {members: [parent1, with_charge1, zero1], spm_unit_pre_subsidy_childcare_expenses: 13_200}
+      family2: {members: [parent2, with_charge2, zero2], spm_unit_pre_subsidy_childcare_expenses: 4_800}
+      family3: {members: [parent3, with_charge3, zero3, omitted3], spm_unit_pre_subsidy_childcare_expenses: 24_000}
+      family4: {members: [parent4, with_charge4, other_charge4], spm_unit_pre_subsidy_childcare_expenses: 13_200}
+      family5: {members: [parent5, with_charge5, omitted5, pupil5], spm_unit_pre_subsidy_childcare_expenses: 24_000}
+    households:
+      family1: {members: [parent1, with_charge1, zero1], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      family2: {members: [parent2, with_charge2, zero2], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      family3: {members: [parent3, with_charge3, zero3, omitted3], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      family4: {members: [parent4, with_charge4, other_charge4], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      family5: {members: [parent5, with_charge5, omitted5, pupil5], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    ct_c4k:
+      # 400, and min(1,087.90, 700): the 0 may stand for an unknown charge.
+      - 1_100
+      # The charge is the whole total, so the 0 is free care.
+      - 400
+      # 400, and min(1,087.90, 1,600) for the child without a charge.
+      - 1_487.90
+      # 400 + 500. No child is left for the other $200.
+      - 900
+      # 400, and min(1,087.90 + 490.20, 1,600) for the other two.
+      - 1_978.10
+
+- name: An entry for one month stays in its month beside a family with entries for the year.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: &earner {age: {"2026": 30}, employment_income: {"2026": 12_000}}
+      other_parent1: &other {age: {"2026": 30}}
+      child1:
+        age: {"2026": 4}
+        is_tax_unit_dependent: {"2026": true}
+        childcare_hours_per_week: {"2026": 40}
+        ct_c4k_second_parent_available_hours_per_week: {2026-01: 40}
+      parent2: *earner
+      other_parent2: *other
+      child2:
+        age: {"2026": 4}
+        is_tax_unit_dependent: {"2026": true}
+        childcare_hours_per_week: {"2026": 40}
+        ct_c4k_second_parent_available_hours_per_week: {2026-01: 20, 2026-03: 40}
+      parent3: *earner
+      other_parent3: *other
+      child3:
+        age: {"2026": 4}
+        is_tax_unit_dependent: {"2026": true}
+        childcare_hours_per_week: {"2026": 40}
+        ct_c4k_has_available_second_parent: {2026-01: true}
+      parent4: *earner
+      other_parent4: *other
+      child4:
+        age: {"2026": 4}
+        is_tax_unit_dependent: {"2026": true}
+        childcare_hours_per_week: {"2026": 40}
+        ct_c4k_has_available_second_parent: {"2026": true}
+        ct_c4k_preserve_certified_care: {2026-01: true}
+      parent5: *earner
+      other_parent5: *other
+      child5:
+        age: {"2026": 4}
+        is_tax_unit_dependent: {"2026": true}
+        childcare_hours_per_week: {"2026": 40}
+        ct_c4k_second_parent_available_hours_per_week: {"2026": 20}
+        ct_c4k_has_available_second_parent: {"2026": false}
+        ct_c4k_preserve_certified_care: {"2026": false}
+    tax_units:
+      family1: {members: [parent1, other_parent1, child1]}
+      family2: {members: [parent2, other_parent2, child2]}
+      family3: {members: [parent3, other_parent3, child3]}
+      family4: {members: [parent4, other_parent4, child4]}
+      family5: {members: [parent5, other_parent5, child5]}
+    spm_units:
+      family1: {members: [parent1, other_parent1, child1], spm_unit_pre_subsidy_childcare_expenses: {"2026": 15_600}}
+      family2: {members: [parent2, other_parent2, child2], spm_unit_pre_subsidy_childcare_expenses: {"2026": 15_600}}
+      family3: {members: [parent3, other_parent3, child3], spm_unit_pre_subsidy_childcare_expenses: {"2026": 15_600}}
+      family4: {members: [parent4, other_parent4, child4], spm_unit_pre_subsidy_childcare_expenses: {"2026": 15_600}}
+      family5: {members: [parent5, other_parent5, child5], spm_unit_pre_subsidy_childcare_expenses: {"2026": 15_600}}
+    households:
+      family1: {members: [parent1, other_parent1, child1], state_code: {"2026": CT}, county_str: {"2026": NEW_LONDON_COUNTY_CT}}
+      family2: {members: [parent2, other_parent2, child2], state_code: {"2026": CT}, county_str: {"2026": NEW_LONDON_COUNTY_CT}}
+      family3: {members: [parent3, other_parent3, child3], state_code: {"2026": CT}, county_str: {"2026": NEW_LONDON_COUNTY_CT}}
+      family4: {members: [parent4, other_parent4, child4], state_code: {"2026": CT}, county_str: {"2026": NEW_LONDON_COUNTY_CT}}
+      family5: {members: [parent5, other_parent5, child5], state_code: {"2026": CT}, county_str: {"2026": NEW_LONDON_COUNTY_CT}}
+  output:
+    # The bill is $1,300 a month. 40 hours at $253 a week pay $1,087.90, and the
+    # 20 hours that are left beside 20 covered hours pay 172 * 4.3 = $739.60.
+    ct_c4k:
+      2026-01: [0, 739.60, 0, 1_087.90, 739.60]
+      2026-02: [1_087.90, 1_087.90, 1_087.90, 0, 739.60]
+      2026-03: [1_087.90, 0, 1_087.90, 0, 739.60]
+      2026-12: [1_087.90, 1_087.90, 1_087.90, 0, 739.60]
+
+- name: Dependent parents keep their own charges even when their care is ineligible.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      bill1adult: &billadult {age: 50, employment_income: 12_000}
+      bill1child0: &disabled {age: 19, is_tax_unit_dependent: true, own_children_in_household: 1, is_disabled: true, pre_subsidy_childcare_expenses: 4_800}
+      bill1child1: &free {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 0}
+      bill2adult: *billadult
+      bill2child0: {<<: *disabled, is_disabled: false, is_incapable_of_self_care: true}
+      bill2child1: *free
+      bill3adult: *billadult
+      bill3child0: {<<: *disabled, age: 17, is_disabled: false, childcare_hours_per_week: 10}
+      bill3child1: &baby {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+      bill4adult: *billadult
+      bill4child0: {age: 17, is_tax_unit_dependent: true, own_children_in_household: 1, childcare_hours_per_week: 10}
+      bill4child1: {<<: *baby, pre_subsidy_childcare_expenses: 14_400}
+      bill5adult: *billadult
+      bill5child0: {<<: *disabled, age: 18, childcare_hours_per_week: 40, ct_c4k_second_parent_available_hours_per_week: 40, pre_subsidy_childcare_expenses: 12_000}
+      bill5child1: {<<: *baby, age: 4, pre_subsidy_childcare_expenses: 1_200}
+      bill6adult: *billadult
+      bill6child0: &covered {age: 18, is_tax_unit_dependent: true, own_children_in_household: 1, is_disabled: true, childcare_hours_per_week: 40, ct_c4k_second_parent_available_hours_per_week: 40}
+      bill6child1: &four {<<: *baby, age: 4}
+    tax_units:
+      bill1: {members: [bill1adult, bill1child0, bill1child1]}
+      bill2: {members: [bill2adult, bill2child0, bill2child1]}
+      bill3: {members: [bill3adult, bill3child0, bill3child1]}
+      bill4: {members: [bill4adult, bill4child0, bill4child1]}
+      bill5: {members: [bill5adult, bill5child0, bill5child1]}
+      bill6: {members: [bill6adult, bill6child0, bill6child1]}
+    spm_units:
+      bill1: {members: [bill1adult, bill1child0, bill1child1]}
+      bill2: {members: [bill2adult, bill2child0, bill2child1]}
+      bill3: {members: [bill3adult, bill3child0, bill3child1], spm_unit_pre_subsidy_childcare_expenses: 14_400}
+      bill4: {members: [bill4adult, bill4child0, bill4child1], spm_unit_pre_subsidy_childcare_expenses: 14_400}
+      bill5: {members: [bill5adult, bill5child0, bill5child1], spm_unit_pre_subsidy_childcare_expenses: 13_200}
+      bill6: {members: [bill6adult, bill6child0, bill6child1], spm_unit_pre_subsidy_childcare_expenses: 13_200}
+    households:
+      bill1: {members: [bill1adult, bill1child0, bill1child1], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      bill2: {members: [bill2adult, bill2child0, bill2child1], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      bill3: {members: [bill3adult, bill3child0, bill3child1], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      bill4: {members: [bill4adult, bill4child0, bill4child1], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      bill5: {members: [bill5adult, bill5child0, bill5child1], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      bill6: {members: [bill6adult, bill6child0, bill6child1], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # The first two bills leave 4,800 - 4,800 for the baby. The teen's own
+    # care leaves 14,400 - 4,800, but a baby's 14,400 fits under 12 x 315 x 4.3.
+    # Covered hours leave only the preschooler's 1,200 itemized charge.
+    # With no breakdown or confirmation the cap is 12 x 253 x 4.3.
+    ct_c4k: [0, 0, 9_600, 14_400, 1_200, 13_054.80]
+
+- name: Certification through November covers the child who turns 13 in January.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      cert1adult: &certadult {age: 50, employment_income: 12_000}
+      cert1child0: *four
+      cert1child1: &thirteen {<<: *four, age: 13, ct_c4k_preserve_certified_care: {"2026": true, 2026-12: false}}
+      cert2adult: *certadult
+      cert2child0: *four
+      cert2child1: {<<: *four, age: 13}
+      cert3adult: *certadult
+      cert3child0: &paid {<<: *four, pre_subsidy_childcare_expenses: 6_000}
+      cert3child1: {<<: *thirteen, pre_subsidy_childcare_expenses: 6_000}
+      cert4adult: *certadult
+      cert4child0: *paid
+      cert4child1: {<<: *paid, age: 13}
+    tax_units:
+      cert1: {members: [cert1adult, cert1child0, cert1child1]}
+      cert2: {members: [cert2adult, cert2child0, cert2child1]}
+      cert3: {members: [cert3adult, cert3child0, cert3child1]}
+      cert4: {members: [cert4adult, cert4child0, cert4child1]}
+    spm_units:
+      cert1: {members: [cert1adult, cert1child0, cert1child1], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      cert2: {members: [cert2adult, cert2child0, cert2child1], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      cert3: {members: [cert3adult, cert3child0, cert3child1], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      cert4: {members: [cert4adult, cert4child0, cert4child1], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      cert1: {members: [cert1adult, cert1child0, cert1child1], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      cert2: {members: [cert2adult, cert2child0, cert2child1], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      cert3: {members: [cert3adult, cert3child0, cert3child1], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      cert4: {members: [cert4adult, cert4child0, cert4child1], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # Each $500 fits below both weekly rates ($253 and $178) times 4.3.
+    # Eleven months at $1,000 plus $500, or twelve months at $500.
+    ct_c4k: [11_500, 6_000, 11_500, 6_000]
+
+- name: January overrides annual hours, availability and certification for one child only.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      jan1adult: &janadult {age: 50, employment_income: 12_000}
+      jan1child0: {<<: *four, ct_c4k_second_parent_available_hours_per_week: {"2026": 0, 2026-01: 40}}
+      jan2adult: *janadult
+      jan2child0: {<<: *four, ct_c4k_second_parent_available_hours_per_week: {2026-01: 40, "2026": 20}}
+      jan3adult: *janadult
+      jan3child0: {<<: *four, ct_c4k_has_available_second_parent: {"2026": false, 2026-01: true}}
+      jan4adult: *janadult
+      jan4child0: {<<: *four, ct_c4k_has_available_second_parent: {"2026": true, 2026-01: false}}
+      jan5adult: *janadult
+      jan5child0: {<<: *four, ct_c4k_has_available_second_parent: true, ct_c4k_preserve_certified_care: {"2026": true, 2026-01: false}}
+      jan6adult: *janadult
+      jan6child0: {<<: *four, ct_c4k_has_available_second_parent: true, ct_c4k_preserve_certified_care: {"2026": false, 2026-01: true}}
+      jan7adult: *janadult
+      jan7child0: *four
+    tax_units:
+      jan1: {members: [jan1adult, jan1child0]}
+      jan2: {members: [jan2adult, jan2child0]}
+      jan3: {members: [jan3adult, jan3child0]}
+      jan4: {members: [jan4adult, jan4child0]}
+      jan5: {members: [jan5adult, jan5child0]}
+      jan6: {members: [jan6adult, jan6child0]}
+      jan7: {members: [jan7adult, jan7child0]}
+    spm_units:
+      jan1: {members: [jan1adult, jan1child0], spm_unit_pre_subsidy_childcare_expenses: 15_600}
+      jan2: {members: [jan2adult, jan2child0], spm_unit_pre_subsidy_childcare_expenses: 15_600}
+      jan3: {members: [jan3adult, jan3child0], spm_unit_pre_subsidy_childcare_expenses: 15_600}
+      jan4: {members: [jan4adult, jan4child0], spm_unit_pre_subsidy_childcare_expenses: 15_600}
+      jan5: {members: [jan5adult, jan5child0], spm_unit_pre_subsidy_childcare_expenses: 15_600}
+      jan6: {members: [jan6adult, jan6child0], spm_unit_pre_subsidy_childcare_expenses: 15_600}
+      jan7: {members: [jan7adult, jan7child0], spm_unit_pre_subsidy_childcare_expenses: 15_600}
+    households:
+      jan1: {members: [jan1adult, jan1child0], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      jan2: {members: [jan2adult, jan2child0], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      jan3: {members: [jan3adult, jan3child0], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      jan4: {members: [jan4adult, jan4child0], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      jan5: {members: [jan5adult, jan5child0], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      jan6: {members: [jan6adult, jan6child0], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      jan7: {members: [jan7adult, jan7child0], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # Eleven full months at 253 x 4.3 or eleven half months at 172 x 4.3.
+    # Opposite flags leave eleven months or just January. The control gets twelve.
+    ct_c4k: [11_966.90, 8_135.60, 11_966.90, 1_087.90, 11_966.90, 1_087.90, 13_054.80]
+
+- name: Only confirmed uniform pricing assigns a mixed balance by requested hours.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      price1adult: &priceadult {age: 50, employment_income: 36_000}
+      price1child0: *four
+      price1child1: &older14 {<<: *four, age: 14, childcare_hours_per_week: 10}
+      price2adult: *priceadult
+      price2child0: *four
+      price2child1: *older14
+      price3adult: *priceadult
+      price3child0: *four
+      price3child1: *older14
+      price4adult: *priceadult
+      price4child0: {<<: *four, pre_subsidy_childcare_expenses: 9_600}
+      price4child1: {<<: *older14, pre_subsidy_childcare_expenses: 2_400}
+      price5adult: *priceadult
+      price5child0: {<<: *four, pre_subsidy_childcare_expenses: 12_000}
+      price5child1: {<<: *older14, pre_subsidy_childcare_expenses: 0}
+      price6adult: *priceadult
+      price6child0: *four
+      price6child1: {<<: *older14, pre_subsidy_childcare_expenses: 0}
+      price7adult: *priceadult
+      price7child0: {<<: *four, childcare_hours_per_week: 0}
+      price7child1: *older14
+    tax_units:
+      price1: {members: [price1adult, price1child0, price1child1]}
+      price2: {members: [price2adult, price2child0, price2child1]}
+      price3: {members: [price3adult, price3child0, price3child1]}
+      price4: {members: [price4adult, price4child0, price4child1]}
+      price5: {members: [price5adult, price5child0, price5child1]}
+      price6: {members: [price6adult, price6child0, price6child1]}
+      price7: {members: [price7adult, price7child0, price7child1]}
+    spm_units:
+      price1: {members: [price1adult, price1child0, price1child1], spm_unit_pre_subsidy_childcare_expenses: 12_000, ct_c4k_uniform_hourly_charges: true}
+      price2: {members: [price2adult, price2child0, price2child1], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      price3: {members: [price3adult, price3child0, price3child1], spm_unit_pre_subsidy_childcare_expenses: 12_000, ct_c4k_uniform_hourly_charges: false}
+      price4: {members: [price4adult, price4child0, price4child1], spm_unit_pre_subsidy_childcare_expenses: 12_000, ct_c4k_uniform_hourly_charges: true}
+      price5: {members: [price5adult, price5child0, price5child1], spm_unit_pre_subsidy_childcare_expenses: 12_000, ct_c4k_uniform_hourly_charges: true}
+      price6: {members: [price6adult, price6child0, price6child1], spm_unit_pre_subsidy_childcare_expenses: 12_000, ct_c4k_uniform_hourly_charges: true}
+      price7: {members: [price7adult, price7child0, price7child1], spm_unit_pre_subsidy_childcare_expenses: 12_000, ct_c4k_uniform_hourly_charges: true}
+    households:
+      price1: {members: [price1adult, price1child0, price1child1], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      price2: {members: [price2adult, price2child0, price2child1], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      price3: {members: [price3adult, price3child0, price3child1], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      price4: {members: [price4adult, price4child0, price4child1], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      price5: {members: [price5adult, price5child0, price5child1], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      price6: {members: [price6adult, price6child0, price6child1], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      price7: {members: [price7adult, price7child0, price7child1], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # Subtract 3% of 36,000 once from 12,000 x 40/50 or the default half.
+    # Itemized costs govern, including free care. Missing hours keep the
+    # quarter-time cap of 12 x 87 x 4.3 less 1,080.
+    ct_c4k: [8_520, 4_920, 4_920, 8_520, 10_920, 10_920, 3_409.20]
+
+- name: Confirmed prices respect covered hours, separate caps and the all-eligible allocation.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      share1adult: &shareadult {age: 50, employment_income: 12_000}
+      share1child0: *covered
+      share1child1: *four
+      share2adult: *shareadult
+      share2child0: {<<: *four, pre_subsidy_childcare_expenses: 3_600}
+      share2child1: {<<: *four, age: 5}
+      share2child2: {<<: *four, age: 8, childcare_hours_per_week: 20}
+      share3adult: *shareadult
+      share3child0: *four
+      share3child1: *older14
+      share3child2: {<<: *four, age: 8, pre_subsidy_childcare_expenses: 3_600}
+      share4adult: *shareadult
+      share4child0: *four
+      share4child1: {<<: *four, age: 8}
+      share4child2: *older14
+    tax_units:
+      share1: {members: [share1adult, share1child0, share1child1]}
+      share2: {members: [share2adult, share2child0, share2child1, share2child2]}
+      share3: {members: [share3adult, share3child0, share3child1, share3child2]}
+      share4: {members: [share4adult, share4child0, share4child1, share4child2]}
+    spm_units:
+      share1: {members: [share1adult, share1child0, share1child1], spm_unit_pre_subsidy_childcare_expenses: 13_200, ct_c4k_uniform_hourly_charges: true}
+      share2: {members: [share2adult, share2child0, share2child1, share2child2], spm_unit_pre_subsidy_childcare_expenses: 20_400, ct_c4k_uniform_hourly_charges: true}
+      share3: {members: [share3adult, share3child0, share3child1, share3child2], spm_unit_pre_subsidy_childcare_expenses: 15_600, ct_c4k_uniform_hourly_charges: true}
+      share4: {members: [share4adult, share4child0, share4child1, share4child2], spm_unit_pre_subsidy_childcare_expenses: 24_300, ct_c4k_uniform_hourly_charges: true}
+    households:
+      share1: {members: [share1adult, share1child0, share1child1], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      share2: {members: [share2adult, share2child0, share2child1, share2child2], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      share3: {members: [share3adult, share3child0, share3child1, share3child2], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      share4: {members: [share4adult, share4child0, share4child1, share4child2], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # Covered hours take half. All eligible keeps 3,600 + min(16,800,
+    # 12 x 4.3 x (253 + 114)). A known bill leaves 3,600 + 12,000 x 40/50.
+    # At 40/90 each, the preschooler gets 10,800 and the pupil 12 x 178 x 4.3.
+    ct_c4k: [6_600, 20_400, 13_200, 19_984.80]
+
+- name: Free care and a payer identified by child count remain specific to each family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      local1adult: &localadult {age: 50, employment_income: 12_000}
+      local1child0: {<<: *four, pre_subsidy_childcare_expenses: 0}
+      local1child1: {<<: *older14, pre_subsidy_childcare_expenses: 0, is_parent: false}
+      local2adult: *localadult
+      local2child0: {age: 17, is_tax_unit_dependent: true, own_children_in_household: 1, pre_subsidy_childcare_expenses: 4_800}
+      local2child1: *baby
+    tax_units:
+      local1: {members: [local1adult, local1child0, local1child1]}
+      local2: {members: [local2adult, local2child0, local2child1]}
+    spm_units:
+      local1: {members: [local1adult, local1child0, local1child1], spm_unit_pre_subsidy_childcare_expenses: 12_000, ct_c4k_uniform_hourly_charges: true}
+      local2: {members: [local2adult, local2child0, local2child1]}
+    households:
+      local1: {members: [local1adult, local1child0, local1child1], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      local2: {members: [local2adult, local2child0, local2child1], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # Neither reported zero takes a share of the confirmed mixed bill.
+    # The other family's parent is outside care and pays 4,800 for the baby.
+    ct_c4k: [0, 4_800]

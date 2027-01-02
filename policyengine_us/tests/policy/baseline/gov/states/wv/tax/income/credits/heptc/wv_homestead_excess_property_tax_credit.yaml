@@ -84,3 +84,463 @@
     # - AGI = 0 - 613,000 = -613,000
     adjusted_gross_income: -613_000
     wv_homestead_excess_property_tax_credit: 0
+
+# Sole low-income 45-year-old owner lacks the county senior/disability exemption but
+# has complete HEPTC facts. Section 23 has no senior/exemption-participation gate.
+# SCTC 0 known; HEPTC=min(2000-0-0.04*25000,1000)=1000.
+- name: Case 6, a known SCTC denial permits the independent HEPTC without SCTC payment inputs.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: WV
+    age: 45
+    adjusted_gross_income: 25_000
+    alternative_minimum_tax: 0
+    wv_sctc_homestead_qualified: false
+    wv_sctc_family_unit_size: 1
+    wv_sctc_homestead_facts_available: true
+    wv_sctc_income_facts_available: true
+    wv_sctc_disabled_veteran_credit_claim_status: NOT_CLAIMED
+    wv_sctc_payment_facts_available: false
+    real_estate_taxes: 2_000
+    wv_gross_household_income: 25_000
+  output:
+    wv_sctc: 0
+    wv_homestead_excess_property_tax_credit: 1_000
+    wv_refundable_credits: 1_000
+
+# The homestead and income facts are confirmed, but nobody entered the covered tax.
+# HEPTC = $1,000 - $0 - 4% of $15,000 = $400. With a covered tax of $200, SCTC would pay
+# $200 and HEPTC $200, the same $400.
+- name: Case 7, a covered tax that nobody entered leaves HEPTC in place.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: WV
+    age: 70
+    adjusted_gross_income: 15_000
+    alternative_minimum_tax: 0
+    wv_sctc_homestead_qualified: true
+    wv_sctc_family_unit_size: 1
+    wv_sctc_homestead_facts_available: true
+    wv_sctc_income_facts_available: true
+    wv_sctc_disabled_veteran_credit_claim_status: NOT_CLAIMED
+    wv_sctc_payment_facts_available: false
+    real_estate_taxes: 1_000
+    wv_gross_household_income: 15_000
+  output:
+    wv_sctc: 0
+    wv_homestead_excess_property_tax_credit: 400
+    wv_refundable_credits: 400
+
+# Sections 21(a)(2)/23(e) disqualify required federalAMT payers; 2025 IT-140 pp 11/36
+# excludes simultaneousDV claims. No HEPTC income-source definition is changed.
+- name: Case 8, confirmed AMT and actual DV claims stop both credits.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        real_estate_taxes: 1_000
+      person2:
+        age: 70
+        real_estate_taxes: 1_000
+    tax_units:
+      tax_unit1:
+        members:
+        - person1
+        adjusted_gross_income: 15_000
+        alternative_minimum_tax: 1
+        wv_sctc_homestead_qualified: true
+        wv_sctc_family_unit_size: 1
+        wv_sctc_homestead_facts_available: true
+        wv_sctc_income_facts_available: true
+        wv_sctc_disabled_veteran_credit_claim_status: NOT_CLAIMED
+        wv_sctc_payment_facts_available: true
+        wv_sctc_property_tax_paid_on_covered_value: 200
+        wv_gross_household_income: 15_000
+      tax_unit2:
+        members:
+        - person2
+        adjusted_gross_income: 15_000
+        alternative_minimum_tax: 0
+        wv_sctc_homestead_qualified: true
+        wv_sctc_family_unit_size: 1
+        wv_sctc_homestead_facts_available: true
+        wv_sctc_income_facts_available: true
+        wv_sctc_disabled_veteran_credit_claim_status: CLAIMED
+        wv_sctc_payment_facts_available: true
+        wv_sctc_property_tax_paid_on_covered_value: 200
+        wv_gross_household_income: 15_000
+    spm_units:
+      spm_unit1:
+        members:
+        - person1
+      spm_unit2:
+        members:
+        - person2
+    households:
+      household1:
+        members:
+        - person1
+        state_code: WV
+      household2:
+        members:
+        - person2
+        state_code: WV
+  output:
+    wv_sctc:
+    - 0
+    - 0
+    wv_homestead_excess_property_tax_credit:
+    - 0
+    - 0
+    wv_refundable_credits:
+    - 0
+    - 0
+
+# The sole owner pays $2,000 in qualifying tax. With ordinary inputs,
+# HEPTC = min($2,000 - $0 - 4% of $25,000, $1,000) = $1,000.
+- name: Case 9, ordinary household inputs retain the HEPTC award.
+  period: 2025
+  input:
+    state_code: WV
+    tenure_type: OWNED_OUTRIGHT
+    age: 45
+    adjusted_gross_income: 25_000
+    real_estate_taxes: 2_000
+    wv_gross_household_income: 25_000
+    wv_income_tax_before_refundable_credits: 600
+  output:
+    wv_heptc_coordination_available: false
+    wv_property_tax_credits_applied_available: false
+    wv_sctc: 0
+    wv_homestead_excess_property_tax_credit: 1_000
+    wv_property_tax_credits_applied: 1_000
+    wv_refundable_credits: 1_000
+    # $600 liability - $1,000 HEPTC = -$400 modeled tax.
+    wv_income_tax: -400
+
+# $1 of actual AMT disqualifies the $1,000 - 4% of $15,000 = $400 claim.
+- name: Positive actual AMT disqualifies HEPTC without SCTC receipts
+  period: 2025
+  input:
+    state_code: WV
+    age: 45
+    tenure_type: OWNED_OUTRIGHT
+    adjusted_gross_income: 15000
+    wv_gross_household_income: 15000
+    real_estate_taxes: 1000
+    alternative_minimum_tax: 1
+  output:
+    wv_homestead_excess_property_tax_credit: 0
+
+# A senior with a full homestead exemption may have an SCTC, but nobody entered the tax
+# on the covered assessment. HEPTC = $1,000 - $0 - 4% of $15,000 = $400.
+- name: Ordinary senior without a covered tax amount keeps HEPTC
+  period: 2025
+  input:
+    state_code: WV
+    age: 70
+    tenure_type: OWNED_OUTRIGHT
+    adjusted_gross_income: 15000
+    wv_gross_household_income: 15000
+    real_estate_taxes: 1000
+    alternative_minimum_tax: 0
+    wv_homestead_exemption: 20000
+  output:
+    wv_heptc_coordination_available: false
+    wv_homestead_excess_property_tax_credit: 400
+    wv_property_tax_credits_applied: 400
+
+# $55,000 exceeds 3 x $15,650 = $46,950 for a one-person family.
+# Including the roommate would allow $3,000 - 4% of $55,000 = $800.
+- name: Unrelated co-resident does not raise the statutory family guideline
+  period: 2025
+  input:
+    people:
+      owner:
+        age: 45
+        real_estate_taxes: 3000
+      unrelated_roommate:
+        age: 45
+    tax_units:
+      owner_return:
+        members: [owner]
+        adjusted_gross_income: 55000
+        wv_gross_household_income: 55000
+      roommate_return:
+        members: [unrelated_roommate]
+    households:
+      home:
+        members: [owner, unrelated_roommate]
+        state_code: WV
+        tenure_type: OWNED_OUTRIGHT
+  output:
+    wv_homestead_excess_property_tax_credit: [0, 0]
+
+# $25,000 exceeds 1.5 x $15,650 = $23,475, so the owner has $0 SCTC.
+# $2,000 - 4% of $25,000 = $1,000 of HEPTC.
+- name: Ordinary senior with income above the SCTC limit can receive HEPTC
+  period: 2025
+  input:
+    state_code: WV
+    age: 70
+    tenure_type: OWNED_OUTRIGHT
+    adjusted_gross_income: 25_000
+    wv_gross_household_income: 25_000
+    real_estate_taxes: 2_000
+  output:
+    wv_homestead_excess_property_tax_credit: 1_000
+
+# Permanent and total disability can qualify a younger owner for SCTC, which nobody
+# entered. HEPTC = $1,000 - $0 - 4% of $15,000 = $400.
+- name: Ordinary younger owner with permanent disability keeps HEPTC
+  period: 2025
+  input:
+    state_code: WV
+    age: 45
+    is_permanently_and_totally_disabled: true
+    tenure_type: OWNED_OUTRIGHT
+    adjusted_gross_income: 15_000
+    real_estate_taxes: 1_000
+    wv_gross_household_income: 15_000
+  output:
+    wv_homestead_excess_property_tax_credit: 400
+
+# The family unit in the home is two people. $55,000 is under 3 x $21,150 = $63,450 and
+# over the SCTC limit of 1.5 x $21,150 = $31,725. $3,000 - 4% of $55,000 = $800.
+- name: HEPTC counts a resident adult child in the modeled family
+  period: 2025
+  input:
+    people:
+      owner: {age: 70, real_estate_taxes: 3000}
+      child: {age: 23}
+    families:
+      owner_family: {members: [owner, child]}
+    tax_units:
+      owner_return:
+        members: [owner]
+        adjusted_gross_income: 55000
+        wv_gross_household_income: 55000
+        alternative_minimum_tax: 0
+      child_return: {members: [child]}
+    households:
+      home: {members: [owner, child], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+  output:
+    wv_homestead_excess_property_tax_credit: [800, 0]
+
+# The declared one-person family has an SCTC limit of 1.5 x $15,650 = $23,475. Income of
+# $25,000 is over it, so SCTC is $0. $2,000 - 4% of $25,000 = $1,000.
+- name: Declared family count establishes zero SCTC for an ordinary HEPTC claim
+  period: 2025
+  input:
+    people:
+      owner: {age: 70, real_estate_taxes: 2000}
+      roommate: {age: 45}
+    families:
+      home_group: {members: [owner, roommate]}
+    tax_units:
+      owner_return:
+        members: [owner]
+        adjusted_gross_income: 25000
+        wv_gross_household_income: 25000
+        alternative_minimum_tax: 0
+        wv_sctc_family_unit_size: 1
+      roommate_return: {members: [roommate]}
+    households:
+      home: {members: [owner, roommate], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+  output:
+    wv_homestead_excess_property_tax_credit: [1000, 0]
+
+# The same $25,000 is under the two-person SCTC limit of $31,725, so a senior living with
+# a relative could have an SCTC. Nobody entered it: $2,000 - $0 - 4% of $25,000 = $1,000.
+- name: A possible SCTC in a two-person family leaves HEPTC in place
+  period: 2025
+  input:
+    people:
+      owner: {age: 70, real_estate_taxes: 2000}
+      child: {age: 23}
+    families:
+      owner_family: {members: [owner, child]}
+    tax_units:
+      owner_return:
+        members: [owner]
+        adjusted_gross_income: 25000
+        wv_gross_household_income: 25000
+        alternative_minimum_tax: 0
+      child_return: {members: [child]}
+    households:
+      home: {members: [owner, child], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+  output:
+    wv_homestead_excess_property_tax_credit: [1000, 0]
+
+# Nobody's age is given, so an SCTC is possible at $15,000 of income and stays unknown.
+# HEPTC = $1,000 - $0 - 4% of $15,000 = $400.
+- name: Missing demographics leave SCTC unknown and HEPTC in place
+  period: 2025
+  input:
+    state_code: WV
+    tenure_type: OWNED_OUTRIGHT
+    adjusted_gross_income: 15000
+    wv_gross_household_income: 15000
+    real_estate_taxes: 1000
+    alternative_minimum_tax: 0
+  output:
+    wv_sctc_input_missing: true
+    wv_heptc_coordination_available: false
+    wv_homestead_excess_property_tax_credit: 400
+
+# $25,000 is over the $23,475 SCTC limit at any age. $2,000 - 4% of $25,000 = $1,000.
+- name: Income above the SCTC limit makes missing demographics irrelevant
+  period: 2025
+  input:
+    state_code: WV
+    tenure_type: OWNED_OUTRIGHT
+    adjusted_gross_income: 25000
+    wv_gross_household_income: 25000
+    real_estate_taxes: 2000
+    alternative_minimum_tax: 0
+  output:
+    wv_homestead_excess_property_tax_credit: 1000
+
+# An entered SCTC-A amount makes the SCTC known without the verified facts.
+# HEPTC = 1000 - 200 - 4% of 15000 = 200.
+- name: A reported SCTC amount permits an ordinary HEPTC claim
+  period: 2025
+  input:
+    state_code: WV
+    tenure_type: OWNED_OUTRIGHT
+    age: 70
+    adjusted_gross_income: 15000
+    wv_gross_household_income: 15000
+    real_estate_taxes: 1000
+    assessed_property_value: 120000
+    alternative_minimum_tax: 0
+    wv_sctc_property_tax_paid_on_covered_value: 200
+  output:
+    wv_sctc: 200
+    wv_sctc_input_missing: false
+    wv_homestead_excess_property_tax_credit: 200
+    wv_property_tax_credits_applied: 400
+
+# One confirmed fact, no disabled veteran credit claim, doesn't make the others necessary.
+# SCTC 200 on the modeled $20,000 exemption, HEPTC = 1000 - 200 - 4% of 15000 = 200.
+- name: A single confirmed fact takes neither credit away
+  period: 2025
+  input:
+    state_code: WV
+    tenure_type: OWNED_OUTRIGHT
+    age: 70
+    adjusted_gross_income: 15000
+    wv_gross_household_income: 15000
+    real_estate_taxes: 1000
+    assessed_property_value: 120000
+    alternative_minimum_tax: 0
+    wv_sctc_property_tax_paid_on_covered_value: 200
+    wv_sctc_disabled_veteran_credit_claim_status: NOT_CLAIMED
+  output:
+    wv_sctc: 200
+    wv_homestead_excess_property_tax_credit: 200
+    wv_property_tax_credits_applied: 400
+
+# The 2025 booklet bars both credits for a claimant of the disabled veteran credit.
+- name: A disabled veteran credit claim alone stops both credits
+  period: 2025
+  input:
+    state_code: WV
+    tenure_type: OWNED_OUTRIGHT
+    age: 70
+    adjusted_gross_income: 15000
+    wv_gross_household_income: 15000
+    real_estate_taxes: 1000
+    assessed_property_value: 120000
+    alternative_minimum_tax: 0
+    wv_sctc_property_tax_paid_on_covered_value: 200
+    wv_sctc_disabled_veteran_credit_claim_status: CLAIMED
+  output:
+    wv_sctc: 0
+    wv_homestead_excess_property_tax_credit: 0
+    wv_property_tax_credits_applied: 0
+
+# Section 11-21-23(h)(2): 3 x ($15,960 + $5,680) = $64,920 for two.
+# $3,000 - 4% of $55,000 = $800 unless the owner reports the (g) bar.
+# Declaring one person lowers the limit to 3 x $15,960 = $47,880.
+- name: A sibling on another return counts for family size but does not establish co-ownership
+  period: 2026
+  input:
+    people:
+      owner1: {age: 45, employment_income: 55_000, real_estate_taxes: 3_000}
+      sibling1: {age: 41}
+      owner2: {age: 45, employment_income: 55_000, real_estate_taxes: 3_000}
+      sibling2: {age: 41}
+      owner3: {age: 45, employment_income: 55_000, real_estate_taxes: 3_000}
+      sibling3: {age: 41}
+      owner4: {age: 45, employment_income: 55_000, real_estate_taxes: 3_000}
+      sibling4: {age: 41}
+    tax_units:
+      omitted:
+        members: [owner1]
+        alternative_minimum_tax: 0
+      clear:
+        members: [owner2]
+        alternative_minimum_tax: 0
+        wv_heptc_co_owner_over_income_limit: false
+      barred:
+        members: [owner3]
+        alternative_minimum_tax: 0
+        wv_heptc_co_owner_over_income_limit: true
+      single:
+        members: [owner4]
+        alternative_minimum_tax: 0
+        wv_heptc_co_owner_over_income_limit: false
+        wv_sctc_family_unit_size: 1
+      other1: {members: [sibling1]}
+      other2: {members: [sibling2]}
+      other3: {members: [sibling3]}
+      other4: {members: [sibling4]}
+    families:
+      family1: {members: [owner1, sibling1]}
+      family2: {members: [owner2, sibling2]}
+      family3: {members: [owner3, sibling3]}
+      family4: {members: [owner4, sibling4]}
+    households:
+      home1: {members: [owner1, sibling1], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+      home2: {members: [owner2, sibling2], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+      home3: {members: [owner3, sibling3], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+      home4: {members: [owner4, sibling4], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+  output:
+    wv_homestead_excess_property_tax_credit: [800, 800, 0, 0, 0, 0, 0, 0]
+
+# With no liability, $18 clears the refund minimum but two $9 credits
+# ($9 SCTC and $18 - $9 HEPTC) each miss it. Section 11-21-23(g)
+# bars only HEPTC, so the third homeowner keeps the $100 SCTC.
+- name: Separate refund minima and the co-owner bar leave the senior credit intact
+  period: 2025
+  input:
+    people:
+      first: {age: 65, assessed_property_value: 60_000, real_estate_taxes: 18}
+      second: {age: 65, assessed_property_value: 60_000, real_estate_taxes: 18}
+      third: {age: 65, assessed_property_value: 60_000, real_estate_taxes: 200}
+    tax_units:
+      blank:
+        members: [first]
+        wv_income_tax_before_refundable_credits: 0
+      split:
+        members: [second]
+        wv_income_tax_before_refundable_credits: 0
+        wv_sctc_property_tax_paid_on_covered_value: 9
+      barred:
+        members: [third]
+        wv_income_tax_before_refundable_credits: 0
+        wv_sctc_property_tax_paid_on_covered_value: 100
+        wv_heptc_co_owner_over_income_limit: true
+    households:
+      home1: {members: [first], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+      home2: {members: [second], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+      home3: {members: [third], state_code: WV, tenure_type: OWNED_OUTRIGHT}
+  output:
+    wv_sctc: [0, 9, 100]
+    wv_homestead_excess_property_tax_credit: [18, 9, 0]
+    wv_property_tax_credits_applied: [18, 0, 100]

@@ -42,3 +42,24 @@
   output:
     tx_tanf_resources_eligible: true
     # Resources (0) <= limit (1,000) → Pass
+
+# 273.34 + (5,376.66 - 4,650.00) = 1,000.00, at the limit. The stored amounts
+# add to a fraction of a cent more unless rounded to cents.
+- name: Cash and a vehicle that total exactly the resource limit pass
+  period: 2025-01
+  input:
+    bank_account_assets: 273.34
+    household_vehicles_value: 5_376.66
+    state_code: TX
+  output:
+    tx_tanf_resources_eligible: true
+
+# 273.34 + (5,376.67 - 4,650.00) = 1,000.01, a cent over the limit.
+- name: Cash and a vehicle a cent over the resource limit fail
+  period: 2025-01
+  input:
+    bank_account_assets: 273.34
+    household_vehicles_value: 5_376.67
+    state_code: TX
+  output:
+    tx_tanf_resources_eligible: false

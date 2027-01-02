@@ -20,9 +20,9 @@
     la_fitap_eligible: true
     la_fitap: 376
 
-- name: Count support for an included child and other income of an SSI recipient
-  # The included child's $1,200 / 12 = $100 monthly support and the parent's
-  # $1,200 / 12 = $100 monthly rental income count. The grant is $244 - $200 = $44.
+- name: Count the included child's support and exclude the SSI parent's rent
+  # B-620-49 excludes the parent's $100 rent. Only the included child's
+  # $1,200 / 12 = $100 support counts under B-620-8. Grant = $244 - $100 = $144.
   period: 2026-01
   input:
     people:
@@ -35,5 +35,5 @@
     households:
       family: {members: [parent, child], state_code: LA}
   output:
-    la_fitap_countable_income: 200
-    la_fitap: 44
+    la_fitap_countable_income: 100
+    la_fitap: 144

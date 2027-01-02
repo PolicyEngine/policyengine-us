@@ -1,0 +1,13 @@
+- name: Hawaii counts the restaurant tips only
+  period: 2026
+  input:
+    age: 40
+    state_code: HI
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 102
+    employment_income: 40_000
+    tip_income: 8_000
+    sstb_employer_tip_income: 3_000
+  output:
+    # Hawaii follows section 224(d)(2)(B). 8,000 - 3,000 = 5,000.
+    hi_tip_income_deduction: 5_000

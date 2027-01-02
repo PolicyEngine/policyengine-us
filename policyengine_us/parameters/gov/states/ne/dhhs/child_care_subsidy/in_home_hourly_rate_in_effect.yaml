@@ -1,0 +1,14 @@
+description: Nebraska limits Child Care Subsidy payments for reported in-home care hours to the hourly rate when this is in effect.
+values:
+  2000-01-01: false
+  2024-01-01: true
+
+metadata:
+  unit: bool
+  period: year
+  label: Nebraska Child Care Subsidy in-home hourly rate in effect
+  reference:
+    - title: Nebraska FFY 2025-2027 CCDF State Plan, page 52
+      href: https://dhhs.ne.gov/Child%20Care%20Documents/ACF-118%20CCDF%20FFY%202025-2027%20For%20Nebraska%20-%20APPROVED.pdf#page=52
+    - title: Neb. Rev. Stat. § 48-1203(1)
+      href: https://nebraskalegislature.gov/laws/statutes.php?statute=48-1203

@@ -2,8 +2,12 @@
 
 import numpy as np
 
+from policyengine_us.variables.household.demographic.person.dependent_lives_with_spouse import (
+    dependent_uses_separate_loss_limit,
+)
 from policyengine_us.model_api import add, max_, min_, tax_unit_non_dep_add, where
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.aca.eligibility.aca_magi import own_aca_magi
 from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
     medicaid_claiming_tax_unit_value,
     medicaid_external_claimed_sum,
@@ -42,6 +46,7 @@ def yearly(person, period, name, side):
         wages = cents(person("employment_income", period), side)
         deducted = cents(person("pre_tax_contributions", period), -side)
         pickup = cents(person("md_famli_employer_pickup", period), side)
+        pickup = pickup + cents(person("co_famli_employer_pickup", period), side)
         total = max_(wages - deducted, 0) + pickup
     elif isinstance(parts, list):
         total = sum(yearly(person, period, part, side) for part in parts)
@@ -81,13 +86,21 @@ def capital_loss_deduction(tax_unit, period, parameters, gains, side):
     return against_gains + beyond_gains
 
 
-def tax_family_income(tax_unit, period, parameters, side):
-    """aca_magi, the income of 26 CFR 1.36B-1(e)(1), added again in cents.
+def dependents_claimed_elsewhere(person, period):
+    """Listed dependents counted in a different known tax family."""
+    return (
+        person("is_tax_unit_dependent", period)
+        & person("is_aca_tax_family_member", period)
+        & person("medicaid_has_known_claiming_tax_unit", period)
+        & (
+            person("medicaid_claiming_tax_unit_id", period)
+            != person.tax_unit("tax_unit_id", period)
+        )
+    )
 
-    It can be negative, because a loss on one return lowers the income of the
-    family that claims this person.
-    """
-    person = tax_unit.members
+
+def person_income_and_gains(person, period, parameters, side):
+    """Rebuild each person's income, including dependents' own deductions."""
     irs = parameters(period).gov.irs
     filer = ~person("is_tax_unit_dependent", period)
     # Social Security counts in full, taxable or not, and so does exempt interest.
@@ -112,16 +125,31 @@ def tax_family_income(tax_unit, period, parameters, side):
     # the yearly limit.
     limits = irs.ald.loss.capital.max
     limit = where(
-        person("dependent_lives_with_spouse", period),
+        dependent_uses_separate_loss_limit(person, period),
         limits["SEPARATE"],
         limits["SINGLE"],
     )
     own = own + where(filer, 0, max_(gains - losses, -limit) - gains)
+    deductions = cents(person("above_the_line_deductions_person", period), -side)
+    return own - where(filer, 0, deductions), gains
+
+
+def tax_family_income(tax_unit, period, parameters, side, own, gains):
+    """aca_magi, the income of 26 CFR 1.36B-1(e)(1), added again in cents.
+
+    It can be negative, because a loss on one return lowers the income of the
+    family that claims this person.
+    """
+    person = tax_unit.members
+    irs = parameters(period).gov.irs
+    filer = ~person("is_tax_unit_dependent", period)
     total = (
         tax_unit.sum(filer * own)
         + cents(tax_unit("other_net_gain", period), side)
         + cents(tax_unit("section_911_excluded_income", period), side)
     )
+    # Section 461(l) disallows the part above the business loss limit.
+    total = total + cents(tax_unit("excess_business_loss", period), side)
     total = total - capital_loss_deduction(
         tax_unit, period, parameters, tax_unit.sum(filer * gains), -side
     )
@@ -134,17 +162,23 @@ def tax_family_income(tax_unit, period, parameters, side):
         )
         total = total - cents(amount, -side)
     # A dependent's income counts if they must file a return.
+    elsewhere = dependents_claimed_elsewhere(person, period)
     files = (
         ~filer
+        & ~elsewhere
         & person("is_aca_tax_family_member", period)
         & person("medicaid_person_is_required_to_file", period)
     )
-    own_deductions = cents(person("above_the_line_deductions_person", period), -side)
-    total = total + tax_unit.sum(files * (own - own_deductions))
+    total = total + tax_unit.sum(files * own)
     # aca_magi stops at zero. Each person's own amount keeps its sign.
     signed = tax_unit.sum((filer | files) * person("medicaid_magi_person", period))
-    stored = tax_unit("aca_magi", period)
+    if has_input_for_period(tax_unit.simulation, "aca_magi", period):
+        stored = tax_unit("aca_magi", period)
+    else:
+        stored = own_aca_magi(tax_unit, period, parameters)
     stored = where(stored > 0, stored, min_(signed, 0))
+    # aca_magi still includes dependents claimed on other returns.
+    stored = where(tax_unit.any(elsewhere), signed, stored)
     matches = np.abs(total - stored) < STORED_ERROR
     return where(matches, total, side * UNSETTLED)
 
@@ -166,9 +200,16 @@ def with_claims(person, period, own, brought):
     )
 
 
-def tax_family_size(person, period):
+def tax_family_size(person, period, *, own_rules=False):
     """The people of 26 CFR 1.36B-1(d), without expected children."""
     own = person.tax_unit("aca_tax_family_size", period)
+    # with_claims adds linked people separately under both sets of rules.
+    if not has_input_for_period(person.simulation, "aca_tax_family_size", period):
+        own = own - person.tax_unit("aca_dependents_in_other_tax_units", period)
+    if not own_rules:
+        tax_unit = person.tax_unit.reference_entity
+        elsewhere = dependents_claimed_elsewhere(person, period)
+        own = own - tax_unit.project(tax_unit.sum(elsewhere))
     return with_claims(person, period, own, np.ones(person.count))
 
 
@@ -201,20 +242,28 @@ def exceeds_own_floor(person, period, parameters, floor):
         & person.tax_unit("medicaid_expects_to_file", period)
     )
     members = medicaid_household_members(person, period)
-    in_bigger_family = claimed & (members < tax_family_size(person, period))
+    in_bigger_family = claimed & (
+        members < tax_family_size(person, period, own_rules=True)
+    )
     return above | (at_floor & (last_year < this_year) & ~in_bigger_family)
 
 
-def income_exceeds(person, period, parameters, *shares):
+def income_exceeds(person, period, parameters, *shares, same_size_only=False):
     """Whether income is above each of these shares of the poverty line.
 
     Compares dollars, to the cent, for the family and the income that 42 CFR
     600.5 names: those of 26 CFR 1.36B-1(d) and (e)(1). The stored ratio of the
     Medicaid household decides if the entries don't settle that family or the
-    side of a limit on which its income falls.
+    side of a limit on which its income falls. With same_size_only it decides only
+    where it counts as many people as the tax family, so a couple's joint income
+    never stands for one spouse's own return.
     """
     level = person("medicaid_income_level", period)
     exceeds = [level > share for share in shares]
+    if same_size_only:
+        members = medicaid_household_members(person, period)
+        same_size = tax_family_size(person, period) == members
+        exceeds = [above & same_size for above in exceeds]
     entries = ["income_level", "household_income", "household_size"]
     if any(
         has_input_for_period(person.simulation, f"medicaid_{entry}", period)
@@ -237,8 +286,16 @@ def income_exceeds(person, period, parameters, *shares):
     others = tax_unit.project(tax_unit.sum(own != 0)) > (own != 0)
     bounds = []
     for side in [-1, 1]:
-        income = tax_unit.project(tax_family_income(tax_unit, period, parameters, side))
-        brought = files * where(others, cents(own, side), income)
+        rebuilt, gains = person_income_and_gains(person, period, parameters, side)
+        income = tax_unit.project(
+            tax_family_income(tax_unit, period, parameters, side, rebuilt, gains)
+        )
+        # A listed dependent brings their own return even when nobody else
+        # in their original tax unit has income.
+        dependent = person("is_tax_unit_dependent", period)
+        matches = np.abs(rebuilt - own) < STORED_ERROR
+        individual = where(dependent & matches, rebuilt, cents(own, side))
+        brought = files * where(dependent | others, individual, income)
         # 26 CFR 1.36B-1(e)(1) adds the returns up. Only the sum stops at zero.
         bounds.append(max_(with_claims(person, period, income, brought), 0))
     lowest, highest = bounds

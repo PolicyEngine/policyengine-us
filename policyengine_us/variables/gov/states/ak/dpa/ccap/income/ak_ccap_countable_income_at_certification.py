@@ -9,12 +9,16 @@ class ak_ccap_countable_income_at_certification(Variable):
     entity = SPMUnit
     label = "Alaska CCAP countable income when the running certification began"
     documentation = (
-        "Monthly countable income in the first month of the twelve-month "
-        "certification given by `ak_ccap_certification_start_date`. Zero means "
-        "that it isn't known: no date, the first month itself, a certification "
-        "older than twelve months, or no income entered for that month. If the "
-        "parents worked or studied in that month, zero is their income. Enter "
-        "it when the certification began in a year without income entries."
+        "For irregular pay, enter the agency's monthly average in every "
+        "month of the certification, including the first, along with "
+        "`ak_ccap_certification_start_date`. A positive first-month average "
+        "prevents the April through July 2019 hold on a lower contribution. "
+        "From August 2019 it also sets the first month's contribution for "
+        "a temporary dip. Otherwise the formula returns "
+        "zero in the first month or without a date and looks back to the "
+        "first month's income in later months. Enter the amount if that "
+        "year is missing. Zero counts as known income when the parents "
+        "worked or studied that month."
     )
     definition_period = MONTH
     set_input = set_input_dispatch_by_period

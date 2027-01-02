@@ -2,10 +2,12 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ks.dol.unemployment_insurance._benefit_year import (
     READ_THE_START_DAY,
     leaves_paid_weeks_open,
+    remaining_benefit,
+    weekly_earnings,
     shows_time_before_this_year,
 )
 from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_start_day import (
-    with_blank_start_day,
+    with_start_days,
 )
 
 
@@ -62,9 +64,16 @@ class ks_ui(Variable):
       week, up to $5,000 / 3 = $1,666.
     - A claimant who was paid in the earlier year and has no pay for work since
       it began: nothing is payable, whichever wages the claim rests on.
-    - If a claimant falls short and the wages left are blank, the model takes
-      it that none are left and pays nothing. If the law takes nothing away,
-      enter the same three figures again.
+    - If a claimant falls short and the total left is blank, the model takes it
+      that no wages are left and pays nothing. If the law takes nothing away,
+      enter the full total again as the total left. The other two figures can
+      then stay blank, in every year of the claim.
+    - If wages were lost, the number of quarters left can stay blank if the total
+      and the highest quarter left are entered. The highest quarter left can stay
+      blank if it gives the maximum weekly benefit amount even after losing all
+      that was lost. With both blank, the total left must also be more than the full
+      record's highest quarter: otherwise only one quarter may be left, and the
+      model refuses the claim. To be safe, enter all three.
     - Enter the wages left even if the claim would fail the 30-times test with
       all wages in. Only the wages left have to meet it. A claimant who meets
       the eight-times test does not fall back on them, so that claimant can get
@@ -264,7 +273,10 @@ class ks_ui(Variable):
 
     Claims that continue past January 1, and later claims. The maximum benefit
     (44-704(g)), the maximum weeks (44-704(j)) and the one waiting week
-    (44-705(d)(1)) are for a whole benefit year. For a claim that began the year
+    (44-705(d)(1)) are for a whole benefit year. A new claim filed from April 5
+    through December 26, 2020 needed no waiting week (44-705(d)(2)(A)(ii)).
+    Enter its start day, because a blank one keeps the week.
+    For a claim that began the year
     before, enter unemployment_insurance_benefit_year_start_day as a negative
     number. The next part explains. The model then counts what the claim used
     before January 1:
@@ -276,7 +288,14 @@ class ks_ui(Variable):
       claim that year describes, whatever else is entered for it. With zero weeks,
       it describes no claim either, because the zero can be a blank. A benefit
       entered in ks_ui for that year counts without weeks if the year has no weekly
-      earnings. ks_ui_weeks_already_paid says how the model counts the weeks.
+      earnings or this year's ks_ui_weeks_already_paid_reported gives a
+      consistent count. Enter that count with the actual prior dollars to
+      settle partial weeks even without last year's weeks out of work. Leave an
+      unpaid waiting week out. Dollars and weeks reduce separate limits.
+    - If some of those weeks had earnings, enter last year's
+      ks_ui_gross_weekly_earnings too. Left blank, every week counts as paid in full.
+      Then the model takes off too much money if it works out last year's benefit
+      itself, and too few weeks if only the amount paid is entered.
     - The waiting week counts as served by January 1 only if something shows it:
       a payment before then, or last year's inputs with a week out of work in
       which the claimant was eligible. If nothing does, the model takes the week
@@ -289,7 +308,7 @@ class ks_ui(Variable):
       but then it gets no less than its own amounts pay after a waiting week. So if
       the claimant had no week out of work last year, enter zero as the amount
       already paid.
-    - An amount above zero can also leave the number of paid weeks open: last year
+    - Without a valid paid count, an amount above zero can also leave the number of paid weeks open: last year
       has weekly earnings, but its start day is blank. The claim then gets what a
       blank start day would give it too, but no more than is left after the fewest
       weeks that can have paid the amount. Last year's start day and weeks out of
@@ -311,10 +330,7 @@ class ks_ui(Variable):
       met the test can then fall short, and is paid only on the wages left, or
       nothing if those are blank. If only some are entered again, the wages
       left can grow past the full ones, and the model then refuses the claim.
-      Each amount that grows is also rounded to a cent on its own, so a total
-      of equal quarters can come out a cent above their sum. The model allows
-      for that. ks_ui_second_high_quarter_wages grows too, but no formula reads
-      it.
+      ks_ui_second_high_quarter_wages grows too, but no formula reads it.
     - Enter unemployment_insurance_benefit_year_start_day again too, as a
       negative number. It does not carry over. Left blank, it makes a continuing
       claim one that begins in the new year, with a new waiting week and a new
@@ -322,6 +338,12 @@ class ks_ui(Variable):
     - Also enter the new year's own weeks_unemployed, which otherwise keeps the
       last number entered, and ks_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.
+      If earnings stopped, enter zero or set ks_ui_earnings_stopped for
+      this year. This year's own earnings entry wins.
+    - Entering zero in last year's ks_ui means nothing was paid, as does
+      entering zero in ks_ui_benefits_already_paid_reported this year.
+      Without either entry, the model works out last year's payment from
+      that year's weeks and wages for the same claim.
     - With several people in one simulation, once any of them has a value of an
       input for the later year, a blank for another counts as zero or false. So
       enter that input for all of them, the wages left included.
@@ -378,12 +400,17 @@ class ks_ui(Variable):
       established", which points to $637. The state's notice in the Kansas
       Register gives $165 and $663 to new claims filed on or after July 1. The
       model uses the benefit year's $159 and $637.
-    - The unemployment rate that sets the maximum weeks is also fixed when the
-      benefit year begins, but every rate in the model gives 16 weeks.
+    - ks_ui_max_weeks uses the same start for both the week and dollar limits.
+      Covered claims from January 1, 2020 through September 4, 2021 get 26
+      weeks in those pay years. Annual data cannot split payments at the
+      September cutoff. Blank starts and 2022 payments keep the ordinary limit.
 
     Not modeled: alternative base periods, including a claim after a qualifying
     injury (44-705(g)), which has no eight-times test of its own; waiting-week
-    waivers for specified closures; non-monetary eligibility;
+    waivers for specified closures; payment for the waiting week itself on claims
+    before April 1, 2021, after three more weeks out of work in a row
+    (44-705(d)(3)), unless the dollars and weeks entered as paid include it;
+    non-monetary eligibility;
     disqualifications; pension, severance, separation-pay and workers'
     compensation offsets; Extended Benefits and training extensions; and shared
     work.
@@ -427,12 +454,12 @@ class ks_ui(Variable):
         # was paid before this year comes off them.
         max_weeks = person("ks_ui_max_weeks", period)
         weeks_already_paid = person("ks_ui_weeks_already_paid", period)
-        weeks_left = max_(max_weeks - weeks_already_paid, 0)
         already_paid = person("ks_ui_benefits_already_paid", period)
         mba = person("ks_ui_maximum_benefit_amount", period)
-        left_to_pay = max_(mba - already_paid, 0)
         payable = person("ks_ui_weekly_payable", period)
-        benefit = min_(min_(weeks, weeks_left) * payable, left_to_pay)
+        benefit = remaining_benefit(
+            weeks, max_weeks, weeks_already_paid, already_paid, mba, payable
+        )
 
         start_day = person("unemployment_insurance_benefit_year_start_day", period)
         is_unknown = start_day < 0
@@ -446,7 +473,18 @@ class ks_ui(Variable):
         # before this year, or how many weeks an entered amount paid. They get what a
         # blank start day gives, held between the least and the most that their own
         # amounts can give.
-        blank = with_blank_start_day(person, period, parameters, READ_THE_START_DAY)
+        blank = with_start_days(
+            person,
+            period,
+            parameters,
+            READ_THE_START_DAY,
+            np.zeros_like(start_day),
+            {
+                "ks_ui_gross_weekly_earnings": weekly_earnings(
+                    person, period, parameters
+                )
+            },
+        )
         # A blank start day also takes off a waiting week.
         p = parameters(period).gov.states.ks.dol.unemployment_insurance
         weeks_after_waiting = max_(weeks_unemployed - p.waiting_weeks, 0)

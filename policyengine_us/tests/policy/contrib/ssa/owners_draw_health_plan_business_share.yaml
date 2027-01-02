@@ -1,0 +1,18 @@
+- name: Half the Schedule C profit establishes the plan with draw profits on line 5
+  period: 2027
+  absolute_error_margin: 0.02
+  reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
+  input:
+    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
+    gov.contrib.ssa.owners_draw.in_effect: true
+    gov.contrib.ssa.owners_draw.phase_in_share: 1
+    gov.irs.payroll.social_security.cap: 200_000
+    gov.simulation.aime_lookback_years: 0
+    self_employment_income: 40_000
+    s_corp_income: 64_970.22
+    self_employed_health_insurance_premiums: 8_000
+    self_employed_health_insurance_plan_business: SCHEDULE_C
+    self_employed_health_insurance_plan_business_share: 0.5
+  output:
+    # Half of the original line 8, (40,000 - 2,494.39) / 2.
+    self_employed_health_insurance_earned_income_limit: 18_752.8050

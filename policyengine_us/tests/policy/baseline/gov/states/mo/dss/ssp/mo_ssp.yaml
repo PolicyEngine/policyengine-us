@@ -376,7 +376,7 @@
     ssi: 916.70
     mo_ssp: 1
 
-- name: Case 19, SNF resident before PNA effective date receives base only.
+- name: Case 19, January 2014 SNF resident receives the base and allowance.
   period: 2014-01
   absolute_error_margin: 0.01
   input:
@@ -391,8 +391,8 @@
         members: [person1]
         state_code: MO
   output:
-    # PNA effective 2015-01-01; pre-effective period gives SNF base $390 + $0 PNA.
-    mo_ssp: 390
+    # min($1,000 - $500, $390) + $45 = $435.
+    mo_ssp: 435
 
 - name: Case 20, SNF resident at PNA effective date receives base plus PNA.
   period: 2015-01

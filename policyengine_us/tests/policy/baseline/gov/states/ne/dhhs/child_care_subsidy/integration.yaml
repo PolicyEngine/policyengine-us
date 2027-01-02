@@ -414,7 +414,7 @@
     # Each weekly hour pays $13.50 x 52 / 12 = $58.50 monthly.
     ne_child_care_subsidy: 985
 
-- name: Weekly limit, min(60, 5 x 12 + 2 x 4) x 58.50 below 4000
+- name: Overtime at the weekly limit covers the full bill
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -437,8 +437,9 @@
     households:
       family: {members: [parent, child1, child2, child3], state_code: NE}
   output:
-    # Each weekly hour pays $13.50 x 52 / 12 = $58.50 monthly.
-    ne_child_care_subsidy: 3510
+    # min(60, 5 x 12 + 2 x 4) gives 60 hours. Pay 40 + 20 x 1.5 = 70.
+    # min($4,000, 70 x $58.50 = $4,095) = $4,000.
+    ne_child_care_subsidy: 4000
 
 - name: Identical schedules, 5 x 2 x 58.50 below 1040
   period: 2026-01
@@ -466,7 +467,7 @@
     # Each weekly hour pays $13.50 x 52 / 12 = $58.50 monthly.
     ne_child_care_subsidy: 585
 
-- name: Before hourly rates, 520 + 520 + 400
+- name: September in-home charges stay below the hourly maximum
   period: 2025-09
   absolute_error_margin: 0.01
   input:
@@ -489,7 +490,7 @@
     households:
       family: {members: [parent, child1, child2, child3], state_code: {2025: NE}}
   output:
-    # The full charge applies before October 2025.
+    # 18 x $58.50 = $1,053 exceeds $520 + $520. Add $400 for the center.
     ne_child_care_subsidy: 1440
 
 - name: First hourly month, min(1040, 18 x 58.50) + 400

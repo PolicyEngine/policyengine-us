@@ -1,6 +1,5 @@
 # Unit tests for Arizona TANF FPG rate (needy family test)
-# Parents: 100% FPG, Non-parent relatives: 130% FPG
-# Reference: https://dbmefaapolicy.azdes.gov/index.html#page/FAA5/CA_Benefit_Determination.html
+# A.R.S. § 46-292(P)(2) reserves 130% for child-only requests.
 
 - name: Case 1, parent caregiver.
   period: 2024-01
@@ -36,6 +35,7 @@
         own_children_in_household: 0
       person2:
         age: 10
+        az_tanf_child_only_applicant: true
     spm_units:
       spm_unit:
         members: [person1, person2]
@@ -47,7 +47,7 @@
         members: [person1, person2]
         state_code: AZ
   output:
-    # Non-parent relative gets 130% FPG rate
+    # Child-only request gets 130% FPG rate
     az_tanf_fpg_rate: 1.3
 
 - name: Case 3, two parents.
@@ -76,3 +76,39 @@
   output:
     # Has parent head, gets 100% FPG rate
     az_tanf_fpg_rate: 1
+
+- name: Two unrelated aunts, only the first applies for her niece alone in July.
+  period: 2026-07
+  input:
+    people:
+      aunt: &relative {age: {2026: 45}, is_tax_unit_head: {2026: true}, own_children_in_household: {2026: 0}}
+      niece:
+        age: {2026: 8}
+        az_tanf_child_only_applicant: {"2026-07": true}
+      other_aunt: *relative
+      other_niece:
+        age: {2026: 8}
+        az_tanf_child_only_applicant: {"2026-06": true}
+    spm_units: &units
+      first: {members: [aunt, niece]}
+      second: {members: [other_aunt, other_niece]}
+    tax_units: *units
+    households:
+      first: {members: [aunt, niece], state_code: {2026: AZ}}
+      second: {members: [other_aunt, other_niece], state_code: {2026: AZ}}
+  output:
+    # § 46-292(P)(2): $21,640 × 1.30 = $28,132 versus $21,640 × 1.
+    az_tanf_fpg_rate: [1.3, 1]
+    az_tanf_child_only_application: [true, false]
+
+- name: December 2014 retains the historical rate without care or earnings reports.
+  period: 2014-12
+  input:
+    people:
+      aunt: {age: {2014: 45}, is_tax_unit_head: {2014: true}, own_children_in_household: {2014: 0}}
+      niece: {age: {2014: 8}, az_tanf_child_only_applicant: {"2014-12": true}}
+    spm_units: {unit: {members: [aunt, niece]}}
+    tax_units: {unit: {members: [aunt, niece]}}
+    households: {home: {members: [aunt, niece], state_code: {2014: AZ}}}
+  output:
+    az_tanf_fpg_rate: 1.3

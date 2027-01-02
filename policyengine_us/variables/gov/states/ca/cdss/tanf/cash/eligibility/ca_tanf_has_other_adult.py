@@ -1,6 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    group_member_indices,
+    household_member_indices,
+    linked_child_count,
 )
 
 # A modelling choice, not a rule of the manual: from this many years between two adults
@@ -8,20 +11,155 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 PARENT_AGE_GAP = 15
 
 
+def parent_roles(person, period, parameters):
+    p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+    age = person("age", period)
+    in_school = person("is_in_secondary_school", period)
+    child = age < where(in_school, p.student, p.non_student)
+    adult = ~child
+
+    # Parents whom a child's ids name in the same unit.
+    spm_unit = person.spm_unit.reference_entity
+    unit = spm_unit.members_entity_id
+    parent = np.zeros(person.count, dtype=bool)
+    parent_unknown = child & (
+        (person("parent_1_id", period) == 0) | (person("parent_2_id", period) == 0)
+    )
+    for index in co_resident_parent_indices(person, period):
+        parent[index[child & (index >= 0) & (unit[index] == unit)]] = True
+        parent_unknown = parent_unknown & (index < 0)
+
+    # By default the oldest eligible filer counts as the parent,
+    # unless an entry marks them as someone else. An adult on SSI, whom the unit
+    # leaves out, can be the parent too.
+    not_parent = person("is_parent_or_grandparent_of_filer_or_spouse", period) | person(
+        "is_grandparent_raising_grandchild", period
+    )
+    with_child = person.tax_unit.any(parent_unknown)
+    nobody_with_child = ~person.spm_unit.any(adult & with_child)
+    candidate = adult & ~not_parent & (with_child | nobody_with_child)
+    # Counts cover the household, including grown children. Use a remaining
+    # count only if the unlinked children are in this unit and just one
+    # eligible adult has such a count. Otherwise retain the filer preference.
+    remaining = person("own_children_in_household", period) - linked_child_count(
+        person, period
+    )
+    local = (person.household.min(where(parent_unknown, unit, np.inf)) == unit) & (
+        person.household.max(where(parent_unknown, unit, -np.inf)) == unit
+    )
+    counted = candidate & local & (remaining > 0)
+    candidate = where(person.spm_unit.sum(counted) == 1, counted, candidate)
+    filer = candidate & person("is_tax_unit_head_or_spouse", period)
+    candidate = where(person.spm_unit.any(filer), filer, candidate)
+    oldest = person.get_rank(spm_unit, -age, candidate) == 0
+    presumed = person.spm_unit.any(parent_unknown) & ~person.spm_unit.any(parent)
+    parent = parent | (presumed & oldest)
+
+    return child, parent, not_parent, presumed & candidate
+
+
+def share_parent(first, second, other):
+    # A shared parent can be in either slot and need not live here.
+    return ((first != 0) & ((first == first[other]) | (first == second[other]))) | (
+        (second != 0) & ((second == first[other]) | (second == second[other]))
+    )
+
+
+def outside_family(person, period, child, parent):
+    """Adults ruled out as both parents and spouses under MPP 82-820.3."""
+    first = person("parent_1_id", period)
+    second = person("parent_2_id", period)
+    complete = (first != 0) & (second != 0) & (first != second)
+    unit = person.spm_unit.reference_entity.members_entity_id
+    home = person.household.reference_entity.members_entity_id
+    one, two = co_resident_parent_indices(person, period)
+    at_home = np.zeros(person.count, dtype=bool)
+    for index in (one, two):
+        local = (index >= 0) & (unit[index] == unit)
+        complete &= (index < 0) | (local & ~child[index])
+        at_home |= local
+    settled = person.spm_unit.any(child) & ~person.spm_unit.any(
+        child & ~(complete & at_home)
+    )
+    if not settled.any():
+        return settled
+
+    # An unresolved slot can mean an absent parent or duplicate IDs at home.
+    ids = person("person_id", period)
+    row = np.arange(person.count)
+    ambiguous = (ids != 0) & ((ids == first) | (ids == second))
+    for index in (one, two):
+        ambiguous |= (index >= 0) & ((one[index] == row) | (two[index] == row))
+    for other in household_member_indices(person):
+        ambiguous |= (other >= 0) & (other != row) & (ids != 0) & (ids == ids[other])
+    settled &= ~person.spm_unit.any(ambiguous | (~child & (ids == 0)))
+
+    head = person("is_household_head", period)
+    unique_head = head & (person.household.sum(head) == 1)
+    partner = person("is_unmarried_partner_of_household_head", period)
+    unrelated = ~person("is_related_to_head_or_spouse", period)
+    tax_unit = person.tax_unit.reference_entity.members_entity_id
+    filer = person("is_tax_unit_head_or_spouse", period)
+    spouse = person("ssi_co_resident_spouse_index", period)
+    inferred = person.marital_unit("is_couple_inferred_from_ages", period)
+    marital_unit = person.marital_unit.reference_entity.members_entity_id
+    couple = person.marital_unit.nb_persons() == 2
+    outside = settled & ~child & ~parent
+    # Rule out a marriage to each parent. An age gap or separate return
+    # alone cannot establish this, and an explicit marriage takes priority.
+    for other in group_member_indices(person.spm_unit):
+        is_parent = (other >= 0) & parent[other]
+        direct = (
+            (one == other) | (two == other) | (one[other] == row) | (two[other] == row)
+        )
+        nonspouse = (
+            direct
+            | share_parent(first, second, other)
+            | (partner & unique_head[other])
+            | (unrelated & filer[other] & (tax_unit == tax_unit[other]))
+        )
+        paired = couple & (marital_unit == marital_unit[other])
+        married = ((spouse == other) | paired) & ~inferred
+        outside &= ~is_parent | ((home == home[other]) & nonspouse & ~married)
+    return outside
+
+
+def parent_or_spouse(person, period, parameters):
+    child, parent, not_parent, _ = parent_roles(person, period, parameters)
+    age = person("age", period)
+    spouse = person("ssi_co_resident_spouse_index", period)
+    # Two adults far apart in age can be a parent and a grown child instead.
+    years_apart = np.abs(age - age[spouse])
+    # A shared parent can be in either slot and need not live here.
+    first = person("parent_1_id", period)
+    second = person("parent_2_id", period)
+    siblings = share_parent(first, second, spouse)
+    inferred = person.marital_unit("is_couple_inferred_from_ages", period)
+    relatives = inferred & ((years_apart >= PARENT_AGE_GAP) | siblings)
+    married_to_parent = (spouse >= 0) & parent[spouse] & ~not_parent & ~relatives
+    return parent | (married_to_parent & ~outside_family(person, period, child, parent))
+
+
 class ca_tanf_has_other_adult(Variable):
     value_type = bool
     entity = SPMUnit
     label = "CalWORKs unit counts an adult who isn't a child's parent or that parent's spouse"
     documentation = (
-        "The model counts everyone in the family unit who isn't on SSI. The manual "
-        "leaves out a grandparent, a grown child or a friend of the parent (MPP "
-        "82-820.3), and the father of an unborn child without another child in the "
-        "unit (MPP 82-832.1(c)). So the maximum aid payment of such a unit is too "
-        "high already. Its grant doesn't get an increase during the year. Parent ids "
-        "name the parents. Without ids, the only adult or married couple in the "
-        "child's tax unit counts as the parents. Two unmarried parents need ids. If "
-        "only their ages suggest a couple and the two are at least 15 years apart, one "
-        "can be the other's parent, so that unit counts another adult too."
+        "The unit excludes SSI/SSP recipients. MPP 82-820.3 excludes adults "
+        "established to be neither a parent nor a parent's spouse. Each child "
+        "needs two distinct parent IDs and a parent in the unit. Family links and "
+        "explicit nonspouse entries can disprove a marriage inferred from ages. "
+        "One link each is enough for a grown sibling, a grandparent, an aunt or an "
+        "uncle: the unit excludes them and their income when every child names a "
+        "parent in the SPM unit, the ids show the relation and the adult has no "
+        "qualifying role. Take a parent, a child and a grown sibling in Los Angeles "
+        "in 2026. Removing $6,900 of counted sibling wages raises the grant by "
+        "$4,011 because the two-person maximum is $2,889 lower. With no income the "
+        "grant falls by $2,889. With "
+        "other incomplete or ambiguous evidence, keep the existing membership and "
+        "parent estimates. If these count an extra adult, the grant keeps "
+        "January's maximum all year. Without ids, a unique unused own-child count "
+        "in the unit takes precedence over filing status."
     )
     definition_period = YEAR
     defined_for = StateCode.CA
@@ -33,49 +171,12 @@ class ca_tanf_has_other_adult(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-        age = person("age", period)
-        in_school = person("is_in_secondary_school", period)
-        child = age < where(in_school, p.student, p.non_student)
-        adult = ~child
-
-        # Parents whom a child's ids name in the same unit.
-        unit = spm_unit.members_entity_id
-        parent = np.zeros(person.count, dtype=bool)
-        parent_unknown = child & (
-            (person("parent_1_id", period) == 0) | (person("parent_2_id", period) == 0)
-        )
-        for index in co_resident_parent_indices(person, period):
-            parent[index[child & (index >= 0) & (unit[index] == unit)]] = True
-            parent_unknown = parent_unknown & (index < 0)
-
-        # Otherwise the oldest adult in the child's tax unit counts as the parent,
-        # unless an entry marks them as someone else. An adult on SSI, whom the unit
-        # leaves out, can be the parent too.
-        not_parent = person(
-            "is_parent_or_grandparent_of_filer_or_spouse", period
-        ) | person("is_grandparent_raising_grandchild", period)
-        with_child = person.tax_unit.any(parent_unknown)
-        nobody_with_child = ~person.spm_unit.any(adult & with_child)
-        candidate = adult & ~not_parent & (with_child | nobody_with_child)
-        oldest = person.get_rank(spm_unit, -age, candidate) == 0
-        presumed = person.spm_unit.any(parent_unknown) & ~person.spm_unit.any(parent)
-        parent = parent | (presumed & oldest)
-
-        spouse = person("ssi_co_resident_spouse_index", period)
-        # Two adults far apart in age can be a parent and a grown child instead.
-        years_apart = np.abs(age - age[spouse])
-        can_be_parent_and_child = person.marital_unit(
-            "is_couple_inferred_from_ages", period
-        ) & (years_apart >= PARENT_AGE_GAP)
-        married_to_parent = (
-            (spouse >= 0) & parent[spouse] & ~not_parent & ~can_be_parent_and_child
-        )
+        child, _, _, possible_parent = parent_roles(person, period, parameters)
         # Without a child, the unit is the pregnant person alone (MPP 82-836.1).
         belongs = where(
             person.spm_unit.any(child),
-            parent | married_to_parent,
+            person("ca_tanf_parent_or_spouse", period),
             person("is_pregnant", period),
         )
         is_member = person("ca_tanf_is_assistance_unit_member", period)
-        return spm_unit.any(adult & (is_member | (presumed & candidate)) & ~belongs)
+        return spm_unit.any(~child & (is_member | possible_parent) & ~belongs)

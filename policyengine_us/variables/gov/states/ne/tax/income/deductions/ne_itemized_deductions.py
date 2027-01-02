@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.salt import (
+    filer_real_estate_taxes,
+)
 
 
 class ne_itemized_deductions(Variable):
@@ -40,10 +43,8 @@ class ne_itemized_deductions(Variable):
             tax_unit, period, ["state_withheld_income_tax", "local_income_tax"]
         )
         sales_taxes = tax_unit("state_and_local_sales_tax", period)
-        property_taxes = add(
-            tax_unit,
-            period,
-            ["real_estate_taxes", "personal_property_tax_deduction"],
+        property_taxes = filer_real_estate_taxes(tax_unit, period) + tax_unit(
+            "personal_property_tax_deduction", period
         )
         salt_if_sales = min_(tax_unit("salt_cap", period), property_taxes + sales_taxes)
         claims_income_taxes = (income_taxes > sales_taxes) & (

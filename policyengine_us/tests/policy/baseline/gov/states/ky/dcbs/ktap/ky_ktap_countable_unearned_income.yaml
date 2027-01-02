@@ -116,3 +116,42 @@
   output:
     # Not in Kentucky
     ky_ktap_countable_unearned_income: 0
+
+- name: Rounded unemployment income reaches the standard of need
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, unemployment_compensation: {2026: 6619.2}}
+      child: {age: 5}
+    spm_units: {family: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: KY}}
+  # 6,619.20 / 12 = 551.60, rounded to 552. Need minus income = 0.
+  output:
+    ky_ktap_countable_income: 552
+    ky_ktap_income_eligible: true
+    ky_ktap_eligible: false
+    ky_ktap: 0
+
+- name: Monthly estimates round half up for both gross and need tests
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        tanf_gross_unearned_income:
+          2026-01: 551.49
+          2026-02: 551.50
+          2026-03: 551.51
+          2026-04: 1021.49
+          2026-05: 1021.50
+          2026-06: 1021.51
+          2026-07: 553
+      child: {age: 5}
+    spm_units: {family: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: KY}}
+  output:
+    # Only 551 leaves a positive deficit (552 - 551 = 1).
+    ky_ktap_countable_income: {2026-01: 551, 2026-02: 552, 2026-03: 552, 2026-07: 553}
+    ky_ktap_eligible: {2026-01: true, 2026-02: false, 2026-03: false, 2026-07: false}
+    # 1,021 passes at equality, 1,022 exceeds the two-person limit.
+    ky_ktap_income_eligible: {2026-04: true, 2026-05: false, 2026-06: false}

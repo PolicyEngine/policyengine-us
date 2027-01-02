@@ -1,0 +1,280 @@
+- name: Estimated Ohio Medicaid approval at the 2020 SSI rate
+  period: 2020
+  input:
+    state_code: OH
+    age: 70
+    oh_rss_certified: true
+    social_security_retirement: 9_636
+    takes_up_medicaid_if_eligible: false
+  output:
+    # $9,636 / 12 - $20 = $783. Ordinary Medicaid qualifies at equality.
+    # 12 x ($1,300 - $783) = $6,204.
+    oh_rss: 6_204
+
+- name: A denial at the SSI rate leaves no supplement-only route
+  period: 2020
+  input:
+    state_code: OH
+    age: 70
+    oh_rss_certified: true
+    social_security_retirement: 9_636
+    takes_up_medicaid_if_eligible: false
+    oh_rss_medicaid_eligible: false
+  output:
+    # Countable income equals $783 and must exceed it for this route.
+    oh_rss: 0
+
+- name: One cent above the SSI rate qualifies through the supplement-only group
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 70
+    oh_rss_certified: true
+    social_security_retirement: 9_636.12
+    takes_up_medicaid_if_eligible: false
+    oh_rss_medicaid_eligible: false
+  output:
+    # 12 x ($1,300 - ($803.01 - $20)) = $6,203.88.
+    oh_rss: 6_203.88
+
+- name: SSI recipient declines Medicaid while the exclusion covers SSI
+  period: 2017
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: true
+    takes_up_medicaid_if_eligible: false
+  output:
+    # 12 x ($1,300 - ($735 - $20)) = $7,020.
+    oh_rss: 7_020
+
+- name: SSI recipient declines Medicaid in 2020
+  period: 2020
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: true
+    takes_up_medicaid_if_eligible: false
+  output:
+    # 12 x ($1,300 - $783) = $6,204.
+    oh_rss: 6_204
+
+- name: Expansion coverage alone does not qualify a blind spouse for RSS
+  period: 2020
+  input:
+    people:
+      applicant:
+        age: 40
+        is_blind: true
+        oh_rss_certified: true
+        ssi_countable_resources: 1_500
+      spouse:
+        age: 65
+        ssi_countable_resources: 1_600
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    tax_units:
+      joint: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: OH}
+  output:
+    # Combined resources of $3,100 exceed the $3,000 ABD limit.
+    medicaid_enrolled: [true, false]
+    oh_rss: [0, 0]
+
+- name: Unrelated retirees declining SSI and Medicaid have separate decisions
+  period: 2020
+  input:
+    people:
+      approved:
+        age: 70
+        social_security_retirement: 6_000
+        oh_rss_certified: true
+        takes_up_ssi_if_eligible: false
+        takes_up_medicaid_if_eligible: false
+        oh_rss_medicaid_eligible: true
+      denied:
+        age: 70
+        social_security_retirement: 6_000
+        oh_rss_certified: true
+        takes_up_ssi_if_eligible: false
+        takes_up_medicaid_if_eligible: false
+        oh_rss_medicaid_eligible: false
+    marital_units:
+      first: {members: [approved]}
+      second: {members: [denied]}
+    tax_units:
+      first: {members: [approved]}
+      second: {members: [denied]}
+    households:
+      first: {members: [approved], state_code: OH}
+      second: {members: [denied], state_code: OH}
+  output:
+    # Only the approved retiree gets 12 x ($1,300 - ($500 - $20)).
+    oh_rss: [9_840, 0]
+
+- name: A blank decision estimates approval for a retiree declining both benefits
+  period: 2020
+  input:
+    state_code: OH
+    age: 70
+    social_security_retirement: 6_000
+    oh_rss_certified: true
+    takes_up_ssi_if_eligible: false
+    takes_up_medicaid_if_eligible: false
+  output:
+    # 12 x ($1,300 - $480) = $9,840 even if a denial went unreported.
+    oh_rss: 9_840
+
+- name: Enrolled SSI recipient keeps the same supplement in 2019
+  period: 2019
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: true
+    medicaid_enrolled: true
+  output:
+    # 12 x ($1,300 - $771) = $6,348.
+    oh_rss: 6_348
+
+- name: Ohio RSS from August 2016 with $2000 in individual resources
+  period: 2016
+  input:
+    state_code: OH
+    age: 40
+    is_blind: true
+    takes_up_ssi_if_eligible: false
+    ssi_countable_resources: 2000
+    oh_rss_certified:
+      2016-08: true
+      2016-09: true
+      2016-10: true
+      2016-11: true
+      2016-12: true
+  output:
+    # At or below $2,000, five months pay 5 x ($1,300 - $0) = $6,500.
+    oh_rss: 6_500
+
+- name: Ohio RSS from August 2016 with $1999.99 in individual resources
+  period: 2016
+  input:
+    state_code: OH
+    age: 40
+    is_blind: true
+    takes_up_ssi_if_eligible: false
+    ssi_countable_resources: 1999.99
+    oh_rss_certified:
+      2016-08: true
+      2016-09: true
+      2016-10: true
+      2016-11: true
+      2016-12: true
+  output:
+    # At or below $2,000, five months pay 5 x ($1,300 - $0) = $6,500.
+    oh_rss: 6_500
+
+- name: Ohio RSS from August 2016 with $2000.01 in individual resources
+  period: 2016
+  input:
+    state_code: OH
+    age: 40
+    is_blind: true
+    takes_up_ssi_if_eligible: false
+    ssi_countable_resources: 2000.01
+    oh_rss_certified:
+      2016-08: true
+      2016-09: true
+      2016-10: true
+      2016-11: true
+      2016-12: true
+  output:
+    # One cent above the Medicaid limit rules out all five payments.
+    oh_rss: 0
+
+- name: Ohio RSS from August 2016 with $3000 in combined resources
+  period: 2016
+  input:
+    people:
+      applicant:
+        age: 40
+        is_blind: true
+        takes_up_ssi_if_eligible: false
+        ssi_countable_resources: 1500
+        oh_rss_certified:
+          2016-08: true
+          2016-09: true
+          2016-10: true
+          2016-11: true
+          2016-12: true
+      spouse:
+        age: 65
+        takes_up_ssi_if_eligible: false
+        ssi_countable_resources: 1500
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    tax_units:
+      joint: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: OH}
+  output:
+    # At or below $3,000 combined, five months pay 5 x ($1,300 - $0) = $6,500.
+    oh_rss: [6_500, 0]
+
+- name: Ohio RSS from August 2016 with $2999.99 in combined resources
+  period: 2016
+  input:
+    people:
+      applicant:
+        age: 40
+        is_blind: true
+        takes_up_ssi_if_eligible: false
+        ssi_countable_resources: 1500
+        oh_rss_certified:
+          2016-08: true
+          2016-09: true
+          2016-10: true
+          2016-11: true
+          2016-12: true
+      spouse:
+        age: 65
+        takes_up_ssi_if_eligible: false
+        ssi_countable_resources: 1499.99
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    tax_units:
+      joint: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: OH}
+  output:
+    # At or below $3,000 combined, five months pay 5 x ($1,300 - $0) = $6,500.
+    oh_rss: [6_500, 0]
+
+- name: Ohio RSS from August 2016 with $3000.01 in combined resources
+  period: 2016
+  input:
+    people:
+      applicant:
+        age: 40
+        is_blind: true
+        takes_up_ssi_if_eligible: false
+        ssi_countable_resources: 1500
+        oh_rss_certified:
+          2016-08: true
+          2016-09: true
+          2016-10: true
+          2016-11: true
+          2016-12: true
+      spouse:
+        age: 65
+        takes_up_ssi_if_eligible: false
+        ssi_countable_resources: 1500.01
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    tax_units:
+      joint: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: OH}
+  output:
+    # One cent above the Medicaid limit rules out all five payments.
+    oh_rss: [0, 0]

@@ -1,0 +1,517 @@
+- name: A parent counts a blind child's CAPI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 45, immigration_status: CITIZEN}
+      dependent: {age: 20, is_child_of_tax_head: true, is_tax_unit_dependent: true, immigration_status: LEGAL_PERMANENT_RESIDENT, is_blind: true, ssi_qualifying_quarters_earnings: 0}
+    households:
+      home: {members: [adult, dependent], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult, dependent]}
+    marital_units:
+      adult: {members: [adult]}
+      dependent: {members: [dependent]}
+    families:
+      family: {members: [adult, dependent]}
+    spm_units:
+      unit: {members: [adult, dependent]}
+  output:
+    # Monthly CAPI of $1,318.32 exceeds the grant of $387.
+    ca_marin_general_relief: 0
+    ca_capi: 15_819.84
+
+- name: Both parents count their child's CAPI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 45, immigration_status: CITIZEN}
+      spouse: {age: 42, immigration_status: CITIZEN}
+      dependent: {age: 20, is_child_of_tax_head: true, is_tax_unit_dependent: true, immigration_status: LEGAL_PERMANENT_RESIDENT, is_blind: true, ssi_qualifying_quarters_earnings: 0}
+    households:
+      home: {members: [adult, spouse, dependent], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult, spouse, dependent]}
+    marital_units:
+      couple: {members: [adult, spouse]}
+      dependent: {members: [dependent]}
+    families:
+      family: {members: [adult, spouse, dependent]}
+    spm_units:
+      unit: {members: [adult, spouse, dependent]}
+  output:
+    # Monthly CAPI of $1,318.32 exceeds the grant of $636.
+    ca_marin_general_relief: 0
+    # Each member counts the same single monthly payment.
+    ca_marin_general_relief_case_capi:
+      2026-01: [1318.32, 1318.32, 1318.32]
+
+- name: A minor on CAPI bars the unit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 45, immigration_status: CITIZEN}
+      dependent: {age: 17, is_tax_unit_dependent: true, immigration_status: LEGAL_PERMANENT_RESIDENT, is_blind: true, ssi_qualifying_quarters_earnings: 0}
+    households:
+      home: {members: [adult, dependent], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult, dependent]}
+    marital_units:
+      adult: {members: [adult]}
+      dependent: {members: [dependent]}
+    families:
+      family: {members: [adult, dependent]}
+    spm_units:
+      unit: {members: [adult, dependent]}
+  output:
+    # A dependent under 18 leaves zero payable months.
+    ca_marin_general_relief: 0
+
+- name: Only the older sibling has a separate case
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 50, immigration_status: CITIZEN}
+      dependent: {age: 20, is_tax_unit_dependent: true, immigration_status: LEGAL_PERMANENT_RESIDENT, is_blind: true, ssi_qualifying_quarters_earnings: 0}
+      sibling: {age: 25, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+    households:
+      home: {members: [adult, dependent, sibling], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult, dependent, sibling]}
+    marital_units:
+      adult: {members: [adult]}
+      dependent: {members: [dependent]}
+      sibling: {members: [sibling]}
+    families:
+      family: {members: [adult, dependent, sibling]}
+    spm_units:
+      unit: {members: [adult, dependent, sibling]}
+  output:
+    # Monthly CAPI of $1,318.32 exceeds the grant for the parent. The sibling gets 6 x $387 = $2,322.
+    ca_marin_general_relief: 2322
+    # The older sibling counts none of the child's $1,318.32.
+    ca_marin_general_relief_case_capi:
+      2026-01: [1318.32, 1318.32, 0]
+
+- name: In 2025 the child's CAPI stays separate
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 45, immigration_status: CITIZEN}
+      dependent: {age: 20, is_tax_unit_dependent: true, immigration_status: LEGAL_PERMANENT_RESIDENT, is_blind: true, ssi_qualifying_quarters_earnings: 0}
+    households:
+      home: {members: [adult, dependent], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult, dependent]}
+    marital_units:
+      adult: {members: [adult]}
+      dependent: {members: [dependent]}
+    families:
+      family: {members: [adult, dependent]}
+    spm_units:
+      unit: {members: [adult, dependent]}
+  output:
+    # 6 x $387 = $2,322.
+    ca_marin_general_relief: 2322
+
+- name: A young unmarried partner claimed as a dependent keeps a separate case
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 45, immigration_status: CITIZEN}
+      dependent: {age: 20, is_tax_unit_dependent: true, immigration_status: LEGAL_PERMANENT_RESIDENT, is_blind: true, ssi_qualifying_quarters_earnings: 0}
+    households:
+      home: {members: [adult, dependent], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult, dependent]}
+    marital_units:
+      adult: {members: [adult]}
+      dependent: {members: [dependent]}
+    families:
+      family: {members: [adult, dependent]}
+    spm_units:
+      unit: {members: [adult, dependent]}
+  output:
+    # Section 4.6.3 keeps the partner's CAPI separate. 6 x $387 = $2,322.
+    ca_marin_general_relief: 2322
+
+- name: Young partners filing separately keep separate cases
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 45, immigration_status: CITIZEN}
+      dependent: {age: 20, is_tax_unit_dependent: false, immigration_status: LEGAL_PERMANENT_RESIDENT, is_blind: true, ssi_qualifying_quarters_earnings: 0}
+    households:
+      home: {members: [adult, dependent], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      adult: {members: [adult]}
+      dependent: {members: [dependent]}
+    marital_units:
+      adult: {members: [adult]}
+      dependent: {members: [dependent]}
+    families:
+      family: {members: [adult, dependent]}
+    spm_units:
+      unit: {members: [adult, dependent]}
+  output:
+    # 6 x $387 = $2,322.
+    ca_marin_general_relief: 2322
+
+- name: A dependent turning 22 by December keeps CAPI separate
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 45, immigration_status: CITIZEN}
+      dependent: {age: 22, is_tax_unit_dependent: true, immigration_status: LEGAL_PERMANENT_RESIDENT, is_blind: true, ssi_qualifying_quarters_earnings: 0, monthly_age: {2026-01: 21, 2026-02: 21, 2026-03: 21, 2026-04: 21, 2026-05: 21, 2026-06: 21, 2026-07: 21, 2026-08: 21, 2026-09: 21, 2026-10: 21, 2026-11: 21, 2026-12: 22}}
+    households:
+      home: {members: [adult, dependent], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult, dependent]}
+    marital_units:
+      adult: {members: [adult]}
+      dependent: {members: [dependent]}
+    families:
+      family: {members: [adult, dependent]}
+    spm_units:
+      unit: {members: [adult, dependent]}
+  output:
+    # 6 x $387 = $2,322.
+    ca_marin_general_relief: 2322
+
+- name: A dependent of 21 cannot apply
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 45, immigration_status: CITIZEN}
+      dependent: {age: 21, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+    households:
+      home: {members: [adult, dependent], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult, dependent]}
+    marital_units:
+      adult: {members: [adult]}
+      dependent: {members: [dependent]}
+    families:
+      family: {members: [adult, dependent]}
+    spm_units:
+      unit: {members: [adult, dependent]}
+  output:
+    # 6 x $387 = $2,322.
+    ca_marin_general_relief: 2322
+
+- name: A dependent of 22 can apply
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 45, immigration_status: CITIZEN}
+      dependent: {age: 22, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+    households:
+      home: {members: [adult, dependent], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult, dependent]}
+    marital_units:
+      adult: {members: [adult]}
+      dependent: {members: [dependent]}
+    families:
+      family: {members: [adult, dependent]}
+    spm_units:
+      unit: {members: [adult, dependent]}
+  output:
+    # 2 x 6 x $387 = $4,644.
+    ca_marin_general_relief: 4644
+
+- name: Unmarried partners on one return have separate grants
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 45, immigration_status: CITIZEN}
+      dependent: {age: 42, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+    households:
+      home: {members: [adult, dependent], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult, dependent]}
+    marital_units:
+      adult: {members: [adult]}
+      dependent: {members: [dependent]}
+    families:
+      family: {members: [adult, dependent]}
+    spm_units:
+      unit: {members: [adult, dependent]}
+  output:
+    # 2 x 6 x $387 = $4,644.
+    ca_marin_general_relief: 4644
+
+- name: A disabled dependent is work exempt
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 45, immigration_status: CITIZEN}
+      dependent: {age: 42, immigration_status: CITIZEN, is_tax_unit_dependent: true, is_disabled: true}
+    households:
+      home: {members: [adult, dependent], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult, dependent]}
+    marital_units:
+      adult: {members: [adult]}
+      dependent: {members: [dependent]}
+    families:
+      family: {members: [adult, dependent]}
+    spm_units:
+      unit: {members: [adult, dependent]}
+  output:
+    # (6 + 12) x $387 = $6,966.
+    ca_marin_general_relief: 6966
+
+- name: A couple and a dependent adult get two grants
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 50, immigration_status: CITIZEN}
+      spouse: {age: 48, immigration_status: CITIZEN}
+      dependent: {age: 25, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+    households:
+      home: {members: [adult, spouse, dependent], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult, spouse, dependent]}
+    marital_units:
+      couple: {members: [adult, spouse]}
+      dependent: {members: [dependent]}
+    families:
+      family: {members: [adult, spouse, dependent]}
+    spm_units:
+      unit: {members: [adult, spouse, dependent]}
+  output:
+    # 6 x ($636 + $387) = $6,138.
+    ca_marin_general_relief: 6138
+
+- name: Wages remain pooled
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 45, immigration_status: CITIZEN, employment_income_before_lsr: 48000}
+      dependent: {age: 42, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+    households:
+      home: {members: [adult, dependent], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult, dependent]}
+    marital_units:
+      adult: {members: [adult]}
+      dependent: {members: [dependent]}
+    families:
+      family: {members: [adult, dependent]}
+    spm_units:
+      unit: {members: [adult, dependent]}
+  output:
+    # $48,000 / 12 = $4,000 a month exceeds both grants.
+    ca_marin_general_relief: 0
+
+- name: An undocumented dependent cannot apply
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 45, immigration_status: CITIZEN}
+      dependent: {age: 42, is_tax_unit_dependent: true, immigration_status: UNDOCUMENTED}
+    households:
+      home: {members: [adult, dependent], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult, dependent]}
+    marital_units:
+      adult: {members: [adult]}
+      dependent: {members: [dependent]}
+    families:
+      family: {members: [adult, dependent]}
+    spm_units:
+      unit: {members: [adult, dependent]}
+  output:
+    # 6 x $387 = $2,322.
+    ca_marin_general_relief: 2322
+
+- name: A dependent receiving SSI cannot apply
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 45, immigration_status: CITIZEN}
+      dependent: {age: 42, immigration_status: CITIZEN, is_tax_unit_dependent: true, receives_ssi: true, ssi: 0}
+    households:
+      home: {members: [adult, dependent], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult, dependent]}
+    marital_units:
+      adult: {members: [adult]}
+      dependent: {members: [dependent]}
+    families:
+      family: {members: [adult, dependent]}
+    spm_units:
+      unit: {members: [adult, dependent]}
+  output:
+    # Only the other applicant gets 6 x $387 = $2,322.
+    ca_marin_general_relief: 2322
+
+- name: The dependent counts the claimant's CAPI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 45, immigration_status: LEGAL_PERMANENT_RESIDENT, is_blind: true, ssi_qualifying_quarters_earnings: 0}
+      dependent: {age: 42, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+    households:
+      home: {members: [adult, dependent], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult, dependent]}
+    marital_units:
+      adult: {members: [adult]}
+      dependent: {members: [dependent]}
+    families:
+      family: {members: [adult, dependent]}
+    spm_units:
+      unit: {members: [adult, dependent]}
+  output:
+    # Monthly CAPI of $1,318.32 exceeds the grant of $774.
+    ca_marin_general_relief: 0
+
+- name: Registered partners sharing a marital unit get the couple rate
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 45, immigration_status: CITIZEN}
+      dependent: {age: 42, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+    households:
+      home: {members: [adult, dependent], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult, dependent]}
+    marital_units:
+      couple: {members: [adult, dependent]}
+    families:
+      family: {members: [adult, dependent]}
+    spm_units:
+      unit: {members: [adult, dependent]}
+  output:
+    # 6 x $636 = $3,816.
+    ca_marin_general_relief: 3816
+
+- name: Registered partners without a marital link look unmarried
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 45, immigration_status: CITIZEN}
+      dependent: {age: 42, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+    households:
+      home: {members: [adult, dependent], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult, dependent]}
+    marital_units:
+      adult: {members: [adult]}
+      dependent: {members: [dependent]}
+    families:
+      family: {members: [adult, dependent]}
+    spm_units:
+      unit: {members: [adult, dependent]}
+  output:
+    # 2 x 6 x $387 = $4,644 instead of 6 x $636.
+    ca_marin_general_relief: 4644
+
+- name: A dependent turns 22 in November
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 45, immigration_status: CITIZEN}
+      dependent: {age: 22, monthly_age: {2026-01: 21, 2026-02: 21, 2026-03: 21, 2026-04: 21, 2026-05: 21, 2026-06: 21, 2026-07: 21, 2026-08: 21, 2026-09: 21, 2026-10: 21, 2026-11: 22, 2026-12: 22}, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+    households:
+      home: {members: [adult, dependent], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult, dependent]}
+    marital_units:
+      adult: {members: [adult]}
+      dependent: {members: [dependent]}
+    families:
+      family: {members: [adult, dependent]}
+    spm_units:
+      unit: {members: [adult, dependent]}
+  output:
+    # (6 + 2) x $387 = $3,096.
+    ca_marin_general_relief: 3096
+
+- name: A dependent turns 22 in December
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 45, immigration_status: CITIZEN}
+      dependent: {age: 22, monthly_age: {2026-01: 21, 2026-02: 21, 2026-03: 21, 2026-04: 21, 2026-05: 21, 2026-06: 21, 2026-07: 21, 2026-08: 21, 2026-09: 21, 2026-10: 21, 2026-11: 21, 2026-12: 22}, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+    households:
+      home: {members: [adult, dependent], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult, dependent]}
+    marital_units:
+      adult: {members: [adult]}
+      dependent: {members: [dependent]}
+    families:
+      family: {members: [adult, dependent]}
+    spm_units:
+      unit: {members: [adult, dependent]}
+  output:
+    # (6 + 1) x $387 = $2,709.
+    ca_marin_general_relief: 2709
+
+- name: A parent identifies a blind adult child on CAPI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 45, immigration_status: CITIZEN}
+      dependent: {age: 20, is_child_of_tax_head: true, is_tax_unit_dependent: true, immigration_status: LEGAL_PERMANENT_RESIDENT, is_blind: true, ssi_qualifying_quarters_earnings: 0}
+    households:
+      home: {members: [adult, dependent], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult, dependent]}
+    marital_units:
+      adult: {members: [adult]}
+      dependent: {members: [dependent]}
+    families:
+      family: {members: [adult, dependent]}
+    spm_units:
+      unit: {members: [adult, dependent]}
+  output:
+    # Monthly CAPI of $1,318.32 exceeds the grant of $387.
+    ca_marin_general_relief: 0
+    ca_capi: 15_819.84
+
+- name: An unmarried partner on CAPI has a separate case
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 45, immigration_status: CITIZEN}
+      dependent: {age: 20, is_unmarried_partner_of_household_head: true, is_tax_unit_dependent: true, immigration_status: LEGAL_PERMANENT_RESIDENT, is_blind: true, ssi_qualifying_quarters_earnings: 0}
+    households:
+      home: {members: [adult, dependent], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult, dependent]}
+    marital_units:
+      adult: {members: [adult]}
+      dependent: {members: [dependent]}
+    families:
+      family: {members: [adult, dependent]}
+    spm_units:
+      unit: {members: [adult, dependent]}
+  output:
+    # Section 4.6.3 leaves the other partner 6 x $387 = $2,322.
+    ca_marin_general_relief: 2322

@@ -45,3 +45,23 @@
     # The Schedule C business is the only profit in the split: 40,000 -
     # 2,825.91.
     self_employed_pension_earned_income: 37_174.09
+
+- name: A farm and Schedule C share line 15 with the draw
+  period: 2027
+  absolute_error_margin: 0.02
+  reforms: policyengine_us.reforms.ssa.owners_draw.owners_draw
+  input:
+    gov.contrib.ssa.owners_draw.current_law_cap: 200_000
+    gov.contrib.ssa.owners_draw.in_effect: true
+    gov.contrib.ssa.owners_draw.phase_in_share: 1
+    gov.irs.payroll.social_security.cap: 200_000
+    gov.simulation.aime_lookback_years: 0
+    self_employment_income: 40_000
+    farm_operations_income: 10_000
+    s_corp_income: 64_970.22
+  output:
+    # Line 15 = (50,000 x .9235 x .153 + 64,970.22 x .9235 x .124) / 2.
+    self_employment_tax_ald_person: 7_252.3875
+    # Both plan businesses take 50,000 / 114,970.22 of line 15.
+    # Worksheet step 3 = 50,000 - 7,252.3875 x 50,000 / 114,970.22.
+    self_employed_pension_earned_income: 46_845.97

@@ -7,13 +7,24 @@ class ct_property_tax_credit_eligible(Variable):
     label = "Eligible for the Connecticut Property Tax Credit"
     definition_period = YEAR
     defined_for = StateCode.CT
-    # (b)(2)
-    reference = "https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-704c"
+    reference = (
+        # (b)(2)
+        "https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-704c",
+        "https://www.law.cornell.edu/uscode/text/26/152#b_1",
+    )
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.ct.tax.income.credits.property_tax
         age_eligible = tax_unit("greater_age_head_spouse", period) >= p.age_threshold
-        p = parameters(period).gov.states.ct.tax.income.credits.property_tax
-        dependents_present = tax_unit("tax_unit_dependents", period) > 0
+        # From 2017 through 2021, a filer under 65 qualifies by validly
+        # claiming a dependent. IRC 152(b)(1) bars dependents if either
+        # filer can be claimed and the claimant filing exception is absent.
+        # The age threshold is zero in all other modeled years.
+        filer_is_dependent = tax_unit(
+            "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
+        )
+        dependents_present = (tax_unit("tax_unit_dependents", period) > 0) & ~(
+            filer_is_dependent
+        )
 
         return dependents_present | age_eligible

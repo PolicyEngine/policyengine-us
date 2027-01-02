@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.adult.is_adult_for_medicaid_fc import (
+    annual_adult_income_limit,
+)
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_income_level import (
+    medicaid_income_eligible,
+)
 
 
 class MedicaidCategory(Enum):
@@ -18,6 +24,7 @@ class MedicaidCategory(Enum):
     HEALTHIER_MISSISSIPPI_WAIVER = "Healthier Mississippi Waiver"
     OPTIONAL_TARGETED_CHILD = "Optional targeted low-income child"
     FORMER_FOSTER_YOUTH = "Former foster youth"
+    TRANSITIONAL = "Transitional medical assistance"
 
 
 class medicaid_category(Variable):
@@ -29,20 +36,14 @@ class medicaid_category(Variable):
     definition_period = YEAR
 
     def formula(person, period, parameters):
-        categories = parameters(period).gov.hhs.medicaid.eligibility.categories.covered
+        p = parameters(period).gov.hhs.medicaid.eligibility.categories
+        categories = p.covered
 
-        # Federal law requires mandatory categorically needy groups to be
-        # evaluated before optional groups. The ACA rules under 42 CFR 435.119
-        # prohibit enrollment in the Adult expansion group if the individual
-        # is eligible for a different mandatory coverage group.
-        #
-        # Hierarchy based on 42 CFR Part 435:
-        # - Subpart B: mandatory coverage groups
-        # - Section 435.119: adult expansion "not otherwise eligible" requirement
-        #
-        # References:
-        # - https://www.law.cornell.edu/cfr/text/42/435.119
-        # - https://www.law.cornell.edu/cfr/text/42/part-435/subpart-B
+        # The adult group follows other mandatory coverage (42 CFR
+        # 435.119(b)(4)) and precedes every optional group (42 U.S.C.
+        # 1396a(a)(10)(A)(i)(VIII) and (ii)).
+        # https://www.law.cornell.edu/uscode/text/42/1396a
+        # https://www.law.cornell.edu/cfr/text/42/435.119
         variable_to_category = dict(
             # 1. SSI recipients - non-MAGI pathway
             #    Automatic Medicaid eligibility in most states (42 CFR 435.120-138)
@@ -60,11 +61,10 @@ class medicaid_category(Variable):
             is_parent_for_medicaid=MedicaidCategory.PARENT,
             # Former foster youth - mandatory, with no income test (42 CFR 435.150)
             is_former_foster_youth_for_medicaid=MedicaidCategory.FORMER_FOSTER_YOUTH,
-            # 5. Young adults (19-20) - optional state coverage
-            is_young_adult_for_medicaid=MedicaidCategory.YOUNG_ADULT,
-            # 6. Adult expansion - mandatory but requires "not otherwise eligible"
-            #    per 42 CFR 435.119, so evaluated last among mandatory groups
+            # 5. Adult expansion, last among mandatory groups
             is_adult_for_medicaid=MedicaidCategory.ADULT,
+            # 6. Optional young adult coverage
+            is_young_adult_for_medicaid=MedicaidCategory.YOUNG_ADULT,
             # 42 CFR 435.232 is optional. Use the SSI spending category
             # only after mandatory groups, including expansion (435.119).
             is_pa_ssp_only_for_medicaid=MedicaidCategory.SSI_RECIPIENT,
@@ -94,9 +94,48 @@ class medicaid_category(Variable):
         variable_to_category["ms_hmw_eligible"] = (
             MedicaidCategory.HEALTHIER_MISSISSIPPI_WAIVER
         )
+        if "is_transitional_for_medicaid" in categories:
+            variable_to_category["is_transitional_for_medicaid"] = (
+                MedicaidCategory.TRANSITIONAL
+            )
+
+        # Keyed by variable: two of them can lead to one category, as deemed
+        # newborns and infants do.
+        eligible = {
+            variable: person(variable, period) for variable in variable_to_category
+        }
+        # Work requirements are normally applied after category selection.
+        # Preserve optional coverage when the adult work test fails, without
+        # moving adult-only applicants into another optional pathway. A state
+        # looks for "any other basis for eligibility" before it denies or
+        # disenrolls (42 U.S.C. 1396a(xx)(6)(A)(iii)(I)).
+        adult = "is_adult_for_medicaid"
+        young = "is_young_adult_for_medicaid"
+        if adult in eligible and young in eligible:
+            overlap = eligible[adult] & eligible[young]
+            if overlap.any():
+                # 42 CFR 435.603(d)(4) reserves the five percentage points
+                # for eligibility under the highest applicable standard.
+                # https://www.ecfr.gov/current/title-42/section-435.603
+                state = person.household("state_code_str", period)
+                adult_limit = annual_adult_income_limit(state, period, parameters)
+                higher_young_limit = p.young_adult.income_limit[state] > adult_limit
+                within_adult_standard = medicaid_income_eligible(
+                    person, period, parameters, adult_limit - 0.05
+                )
+                eligible[adult] = eligible[adult] & (
+                    ~overlap | ~higher_young_limit | within_adult_standard
+                )
+                subject = overlap & person(
+                    "is_medicaid_work_requirement_in_effect", period
+                )
+                if subject.any():
+                    eligible[adult] = eligible[adult] & (
+                        ~subject | person("medicaid_work_requirement_eligible", period)
+                    )
 
         return select(
-            [person(variable, period) for variable in variable_to_category.keys()],
+            list(eligible.values()),
             list(variable_to_category.values()),
             default=MedicaidCategory.NONE,
         )

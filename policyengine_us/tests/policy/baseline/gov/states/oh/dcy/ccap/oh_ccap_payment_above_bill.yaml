@@ -1,0 +1,128 @@
+- name: Accredited provider keeps the bonus with no TANF
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: &family
+      parent:
+        age: 39
+        employment_income: 12_000
+        weekly_hours_worked_before_lsr: 40
+      younger: &younger
+        age: 13
+        oh_ccap_child_age_continuation: true
+        oh_ccap_is_accredited: true
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 3_600
+      older:
+        age: 14
+        pre_subsidy_childcare_expenses: 7_092
+    spm_units:
+      unit:
+        members: [parent, younger, older]
+        oh_ccap_enrolled: true
+        tanf: 0
+    households: &ohio
+      home:
+        members: [parent, younger, older]
+        state_code: OH
+        county_str: FRANKLIN_COUNTY_OH
+  output:
+    # 300 * 1.10 = 330. The other bill is 7,092 / 12 = 591.
+    oh_ccap: 330
+    oh_ccap_payment_above_bill: 30
+    snap_dependent_care_deduction: 591
+    # 1,000 - 200 - 209 - 591 = 0, so the full allotment applies.
+    snap: 785
+
+- name: Same bills with default TANF
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: *family
+    spm_units:
+      unit:
+        members: [parent, younger, older]
+        oh_ccap_enrolled: true
+    households: *ohio
+  output:
+    # The $265 TANF payment leaves 785 - ceil(0.30 * 265) = 705.
+    tanf: 265
+    snap_dependent_care_deduction: 591
+    snap: 705
+
+- name: Age twelve qualifies without continuation
+  period: 2026-01
+  input:
+    people:
+      <<: *family
+      younger:
+        <<: *younger
+        age: 12
+        oh_ccap_child_age_continuation: false
+    households: *ohio
+  output:
+    # $330 - $300 stays with the first provider.
+    oh_ccap_payment_above_bill: 30
+    snap_dependent_care_deduction: 591
+
+- name: Age thirteen without continuation
+  period: 2026-01
+  input:
+    people:
+      <<: *family
+      younger:
+        <<: *younger
+        oh_ccap_child_age_continuation: false
+    households: *ohio
+  output:
+    # Neither child qualifies, leaving 300 + 591.
+    oh_ccap_payment_above_bill: 0
+    snap_dependent_care_deduction: 891
+
+- name: No accreditation and rate equal to the bill
+  period: 2026-01
+  input:
+    people:
+      <<: *family
+      younger:
+        <<: *younger
+        age: 12
+        oh_ccap_is_accredited: false
+    households: *ohio
+  output:
+    # $300 - $300 = $0 above the bill.
+    oh_ccap: 300
+    oh_ccap_payment_above_bill: 0
+    snap_dependent_care_deduction: 591
+
+- name: Copay reduces the payment and the bill covered by PFCC
+  period: 2026-01
+  input:
+    people: *family
+    households: *ohio
+    spm_units:
+      unit:
+        members: [parent, younger, older]
+        oh_ccap_enrolled: true
+        oh_ccap_copay: 40
+  output:
+    # 330 - 40 = 290, of which 300 - 40 = 260 covers care.
+    oh_ccap: 290
+    oh_ccap_payment_above_bill: 30
+
+- name: Only the first family reports a provider bill and its subsidy is overridden
+  period: 2026-01
+  input:
+    people:
+      first: {age: 12, pre_subsidy_childcare_expenses: 3_600, oh_ccap_rate_with_addons: 330}
+      second: {age: 12, oh_ccap_rate_with_addons: 330}
+    spm_units:
+      a: {members: [first], oh_ccap: 330, child_care_subsidies: {2026: 300}}
+      b: {members: [second], oh_ccap: 330, child_care_subsidies: {2026: 330}}
+    households:
+      a: {members: [first], state_code: OH}
+      b: {members: [second], state_code: OH}
+  output:
+    # Only January has a payment. First subsidy covers $300. Second bill is unknown.
+    oh_ccap_payment_above_bill: [30, 0]
+    child_care_subsidies_above_provider_bills: [0, 0]

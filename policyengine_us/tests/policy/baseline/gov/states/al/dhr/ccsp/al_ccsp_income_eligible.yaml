@@ -256,3 +256,963 @@
   output:
     # 75,145.96 > 75,145.95 (85% SMI cap) -> SMI cap fails.
     al_ccsp_income_eligible: false
+
+# Family of three on the 2025 guideline ($26,650): the January 1, 2026 fact sheet
+# tops at 180% ($3,998) for new applicants and 200% ($4,442) for continuing families;
+# the June 1, 2026 fact sheet tops at 150% ($3,331) and 170% ($3,775).
+- name: New applicant of three at 3,998 dollars qualifies in May 2026.
+  period: 2026-05
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 28
+      person3:
+        age: 4
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        al_ccsp_countable_income: 3_998
+        al_ccsp_enrolled: false
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code:
+          2026: AL
+  output:
+    al_ccsp_income_eligible: true
+
+- name: New applicant of three at the June 2026 top of 3,331 dollars qualifies.
+  period: 2026-06
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 28
+      person3:
+        age: 4
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        al_ccsp_countable_income: 3_331
+        al_ccsp_enrolled: false
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code:
+          2026: AL
+  output:
+    al_ccsp_income_eligible: true
+
+- name: New applicant of three at 3,332 dollars doesn't qualify from June 2026.
+  period: 2026-06
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 28
+      person3:
+        age: 4
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        al_ccsp_countable_income: 3_332
+        al_ccsp_enrolled: false
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code:
+          2026: AL
+  output:
+    al_ccsp_income_eligible: false
+
+- name: Continuing family of three at the January 2026 top of 4,442 dollars stays eligible in May 2026.
+  period: 2026-05
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 28
+      person3:
+        age: 4
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        al_ccsp_countable_income: 4_442
+        al_ccsp_enrolled: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code:
+          2026: AL
+  output:
+    al_ccsp_income_eligible: true
+
+- name: Continuing family of three at the June 2026 top of 3,775 dollars stays eligible.
+  period: 2026-06
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 28
+      person3:
+        age: 4
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        al_ccsp_countable_income: 3_775
+        al_ccsp_enrolled: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code:
+          2026: AL
+  output:
+    al_ccsp_income_eligible: true
+
+- name: Continuing family of three at 3,776 dollars loses eligibility from June 2026.
+  period: 2026-06
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 28
+      person3:
+        age: 4
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        al_ccsp_countable_income: 3_776
+        al_ccsp_enrolled: true
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code:
+          2026: AL
+  output:
+    al_ccsp_income_eligible: false
+
+- name: A half-dollar limit prints up, so a family of two at 3,173 dollars qualifies in May 2026.
+  period: 2026-05
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 4
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        # 21,150 x 1.8 / 12 = 3,172.50, printed as 3,173 on the January 2026 fact sheet.
+        al_ccsp_countable_income: 3_173
+        al_ccsp_enrolled: false
+    households:
+      household:
+        members: [person1, person2]
+        state_code:
+          2026: AL
+  output:
+    al_ccsp_income_eligible: true
+
+- name: A new applicant family of nine uses the eight-or-more row, so 6,769 dollars qualifies in June 2026.
+  period: 2026-06
+  input:
+    people:
+      person1:
+        age: 35
+      person2:
+        age: 33
+      person3:
+        age: 15
+        is_tax_unit_dependent: true
+      person4:
+        age: 13
+        is_tax_unit_dependent: true
+      person5:
+        age: 11
+        is_tax_unit_dependent: true
+      person6:
+        age: 9
+        is_tax_unit_dependent: true
+      person7:
+        age: 7
+        is_tax_unit_dependent: true
+      person8:
+        age: 5
+        is_tax_unit_dependent: true
+      person9:
+        age: 3
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9]
+        # The June 2026 fact sheet's >=8 row tops out at 6,769 dollars (141-150% FPL).
+        al_ccsp_countable_income: 6_769
+        al_ccsp_enrolled: false
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9]
+        state_code:
+          2026: AL
+  output:
+    al_ccsp_income_eligible: true
+
+- name: A new applicant family of nine at 6,770 dollars doesn't qualify in June 2026.
+  period: 2026-06
+  input:
+    people:
+      person1:
+        age: 35
+      person2:
+        age: 33
+      person3:
+        age: 15
+        is_tax_unit_dependent: true
+      person4:
+        age: 13
+        is_tax_unit_dependent: true
+      person5:
+        age: 11
+        is_tax_unit_dependent: true
+      person6:
+        age: 9
+        is_tax_unit_dependent: true
+      person7:
+        age: 7
+        is_tax_unit_dependent: true
+      person8:
+        age: 5
+        is_tax_unit_dependent: true
+      person9:
+        age: 3
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9]
+        al_ccsp_countable_income: 6_770
+        al_ccsp_enrolled: false
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9]
+        state_code:
+          2026: AL
+  output:
+    al_ccsp_income_eligible: false
+
+- name: A continuing family of nine at the eight-or-more top of 8,427 dollars stays eligible in January 2024.
+  period: 2024-01
+  input:
+    people:
+      person1:
+        age: 35
+      person2:
+        age: 33
+      person3:
+        age: 15
+        is_tax_unit_dependent: true
+      person4:
+        age: 13
+        is_tax_unit_dependent: true
+      person5:
+        age: 11
+        is_tax_unit_dependent: true
+      person6:
+        age: 9
+        is_tax_unit_dependent: true
+      person7:
+        age: 7
+        is_tax_unit_dependent: true
+      person8:
+        age: 5
+        is_tax_unit_dependent: true
+      person9:
+        age: 3
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9]
+        # The January 2024 fact sheet's >=8 row tops out at 8,427 dollars (191-200% FPL).
+        al_ccsp_countable_income: 8_427
+        al_ccsp_enrolled: true
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9]
+        state_code:
+          2024: AL
+  output:
+    al_ccsp_income_eligible: true
+
+- name: A continuing family of nine at 8,428 dollars loses eligibility in January 2024.
+  period: 2024-01
+  input:
+    people:
+      person1:
+        age: 35
+      person2:
+        age: 33
+      person3:
+        age: 15
+        is_tax_unit_dependent: true
+      person4:
+        age: 13
+        is_tax_unit_dependent: true
+      person5:
+        age: 11
+        is_tax_unit_dependent: true
+      person6:
+        age: 9
+        is_tax_unit_dependent: true
+      person7:
+        age: 7
+        is_tax_unit_dependent: true
+      person8:
+        age: 5
+        is_tax_unit_dependent: true
+      person9:
+        age: 3
+        is_tax_unit_dependent: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9]
+        al_ccsp_countable_income: 8_428
+        al_ccsp_enrolled: true
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5, person6, person7, person8, person9]
+        state_code:
+          2024: AL
+  output:
+    al_ccsp_income_eligible: false
+
+# Posted charts: each printed family size at its top passes and a dollar more
+# fails. Each case sets the unit's size directly and lists the outcomes in size
+# order, the top first.
+
+- name: The June 1, 2026 fact sheet's initial scale holds at every family size.
+  period: 2026-06
+  input:
+    people:
+      p1:
+        age:
+          2026: 30
+      p2:
+        age:
+          2026: 30
+      p3:
+        age:
+          2026: 30
+      p4:
+        age:
+          2026: 30
+      p5:
+        age:
+          2026: 30
+      p6:
+        age:
+          2026: 30
+      p7:
+        age:
+          2026: 30
+      p8:
+        age:
+          2026: 30
+      p9:
+        age:
+          2026: 30
+      p10:
+        age:
+          2026: 30
+      p11:
+        age:
+          2026: 30
+      p12:
+        age:
+          2026: 30
+      p13:
+        age:
+          2026: 30
+      p14:
+        age:
+          2026: 30
+    spm_units:
+      u1:
+        members: [p1]
+        spm_unit_size:
+          2026: 2
+        al_ccsp_countable_income: 2_644
+        al_ccsp_enrolled: false
+      u2:
+        members: [p2]
+        spm_unit_size:
+          2026: 2
+        al_ccsp_countable_income: 2_645
+        al_ccsp_enrolled: false
+      u3:
+        members: [p3]
+        spm_unit_size:
+          2026: 3
+        al_ccsp_countable_income: 3_331
+        al_ccsp_enrolled: false
+      u4:
+        members: [p4]
+        spm_unit_size:
+          2026: 3
+        al_ccsp_countable_income: 3_332
+        al_ccsp_enrolled: false
+      u5:
+        members: [p5]
+        spm_unit_size:
+          2026: 4
+        al_ccsp_countable_income: 4_019
+        al_ccsp_enrolled: false
+      u6:
+        members: [p6]
+        spm_unit_size:
+          2026: 4
+        al_ccsp_countable_income: 4_020
+        al_ccsp_enrolled: false
+      u7:
+        members: [p7]
+        spm_unit_size:
+          2026: 5
+        al_ccsp_countable_income: 4_706
+        al_ccsp_enrolled: false
+      u8:
+        members: [p8]
+        spm_unit_size:
+          2026: 5
+        al_ccsp_countable_income: 4_707
+        al_ccsp_enrolled: false
+      u9:
+        members: [p9]
+        spm_unit_size:
+          2026: 6
+        al_ccsp_countable_income: 5_394
+        al_ccsp_enrolled: false
+      u10:
+        members: [p10]
+        spm_unit_size:
+          2026: 6
+        al_ccsp_countable_income: 5_395
+        al_ccsp_enrolled: false
+      u11:
+        members: [p11]
+        spm_unit_size:
+          2026: 7
+        al_ccsp_countable_income: 6_081
+        al_ccsp_enrolled: false
+      u12:
+        members: [p12]
+        spm_unit_size:
+          2026: 7
+        al_ccsp_countable_income: 6_082
+        al_ccsp_enrolled: false
+      u13:
+        members: [p13]
+        spm_unit_size:
+          2026: 8
+        al_ccsp_countable_income: 6_769
+        al_ccsp_enrolled: false
+      u14:
+        members: [p14]
+        spm_unit_size:
+          2026: 8
+        al_ccsp_countable_income: 6_770
+        al_ccsp_enrolled: false
+    households:
+      h1:
+        members: [p1]
+        state_code:
+          2026: AL
+      h2:
+        members: [p2]
+        state_code:
+          2026: AL
+      h3:
+        members: [p3]
+        state_code:
+          2026: AL
+      h4:
+        members: [p4]
+        state_code:
+          2026: AL
+      h5:
+        members: [p5]
+        state_code:
+          2026: AL
+      h6:
+        members: [p6]
+        state_code:
+          2026: AL
+      h7:
+        members: [p7]
+        state_code:
+          2026: AL
+      h8:
+        members: [p8]
+        state_code:
+          2026: AL
+      h9:
+        members: [p9]
+        state_code:
+          2026: AL
+      h10:
+        members: [p10]
+        state_code:
+          2026: AL
+      h11:
+        members: [p11]
+        state_code:
+          2026: AL
+      h12:
+        members: [p12]
+        state_code:
+          2026: AL
+      h13:
+        members: [p13]
+        state_code:
+          2026: AL
+      h14:
+        members: [p14]
+        state_code:
+          2026: AL
+  output:
+    # Initial Eligibility Monthly Income Scale, 141-150% FPL column, sizes 2 to 8.
+    al_ccsp_income_eligible: [true, false, true, false, true, false, true, false, true, false, true, false, true, false]
+
+- name: The June 1, 2026 fact sheet's continuing scale holds at every family size.
+  period: 2026-06
+  input:
+    people:
+      p1:
+        age:
+          2026: 30
+      p2:
+        age:
+          2026: 30
+      p3:
+        age:
+          2026: 30
+      p4:
+        age:
+          2026: 30
+      p5:
+        age:
+          2026: 30
+      p6:
+        age:
+          2026: 30
+      p7:
+        age:
+          2026: 30
+      p8:
+        age:
+          2026: 30
+      p9:
+        age:
+          2026: 30
+      p10:
+        age:
+          2026: 30
+      p11:
+        age:
+          2026: 30
+      p12:
+        age:
+          2026: 30
+      p13:
+        age:
+          2026: 30
+      p14:
+        age:
+          2026: 30
+    spm_units:
+      u1:
+        members: [p1]
+        spm_unit_size:
+          2026: 2
+        al_ccsp_countable_income: 2_996
+        al_ccsp_enrolled: true
+      u2:
+        members: [p2]
+        spm_unit_size:
+          2026: 2
+        al_ccsp_countable_income: 2_997
+        al_ccsp_enrolled: true
+      u3:
+        members: [p3]
+        spm_unit_size:
+          2026: 3
+        al_ccsp_countable_income: 3_775
+        al_ccsp_enrolled: true
+      u4:
+        members: [p4]
+        spm_unit_size:
+          2026: 3
+        al_ccsp_countable_income: 3_776
+        al_ccsp_enrolled: true
+      u5:
+        members: [p5]
+        spm_unit_size:
+          2026: 4
+        al_ccsp_countable_income: 4_555
+        al_ccsp_enrolled: true
+      u6:
+        members: [p6]
+        spm_unit_size:
+          2026: 4
+        al_ccsp_countable_income: 4_556
+        al_ccsp_enrolled: true
+      u7:
+        members: [p7]
+        spm_unit_size:
+          2026: 5
+        al_ccsp_countable_income: 5_334
+        al_ccsp_enrolled: true
+      u8:
+        members: [p8]
+        spm_unit_size:
+          2026: 5
+        al_ccsp_countable_income: 5_335
+        al_ccsp_enrolled: true
+      u9:
+        members: [p9]
+        spm_unit_size:
+          2026: 6
+        al_ccsp_countable_income: 6_113
+        al_ccsp_enrolled: true
+      u10:
+        members: [p10]
+        spm_unit_size:
+          2026: 6
+        al_ccsp_countable_income: 6_114
+        al_ccsp_enrolled: true
+      u11:
+        members: [p11]
+        spm_unit_size:
+          2026: 7
+        al_ccsp_countable_income: 6_892
+        al_ccsp_enrolled: true
+      u12:
+        members: [p12]
+        spm_unit_size:
+          2026: 7
+        al_ccsp_countable_income: 6_893
+        al_ccsp_enrolled: true
+      u13:
+        members: [p13]
+        spm_unit_size:
+          2026: 8
+        al_ccsp_countable_income: 7_671
+        al_ccsp_enrolled: true
+      u14:
+        members: [p14]
+        spm_unit_size:
+          2026: 8
+        al_ccsp_countable_income: 7_672
+        al_ccsp_enrolled: true
+    households:
+      h1:
+        members: [p1]
+        state_code:
+          2026: AL
+      h2:
+        members: [p2]
+        state_code:
+          2026: AL
+      h3:
+        members: [p3]
+        state_code:
+          2026: AL
+      h4:
+        members: [p4]
+        state_code:
+          2026: AL
+      h5:
+        members: [p5]
+        state_code:
+          2026: AL
+      h6:
+        members: [p6]
+        state_code:
+          2026: AL
+      h7:
+        members: [p7]
+        state_code:
+          2026: AL
+      h8:
+        members: [p8]
+        state_code:
+          2026: AL
+      h9:
+        members: [p9]
+        state_code:
+          2026: AL
+      h10:
+        members: [p10]
+        state_code:
+          2026: AL
+      h11:
+        members: [p11]
+        state_code:
+          2026: AL
+      h12:
+        members: [p12]
+        state_code:
+          2026: AL
+      h13:
+        members: [p13]
+        state_code:
+          2026: AL
+      h14:
+        members: [p14]
+        state_code:
+          2026: AL
+  output:
+    # Continuing Eligibility Monthly Income Scale, 161-170% FPL column, sizes 2 to 8.
+    al_ccsp_income_eligible: [true, false, true, false, true, false, true, false, true, false, true, false, true, false]
+
+# June 2026 scale and 45 CFR 98.21. $5,200 / 52 = $100 per week,
+# below the Birmingham full-time preschool center ceiling. No waiver.
+- name: Only a continuing award that spans June keeps its benefit until renewal.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &worker
+        age: 32
+        weekly_hours_worked: 40
+        employment_income: 38_400
+      b: &preschool
+        age: 4
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 40
+        al_ccsp_provider_type: CENTER
+        al_ccsp_quality_tier: STAR_3
+        pre_subsidy_childcare_expenses: 5_200
+      c: *worker
+      d: *preschool
+      e: *worker
+      f: *preschool
+      g: *worker
+      h: *preschool
+      i: *worker
+      j: *preschool
+    tax_units:
+      active: {members: [a, b]}
+      due: {members: [c, d]}
+      new: {members: [e, f]}
+      missing: {members: [g, h]}
+      unknown: {members: [i, j]}
+    spm_units:
+      active: {members: [a, b], al_ccsp_enrolled: true, al_ccsp_renewal_month: 202701}
+      due: {members: [c, d], al_ccsp_enrolled: true, al_ccsp_renewal_month: 202606}
+      new: {members: [e, f], al_ccsp_enrolled: false, al_ccsp_renewal_month: 202701}
+      missing: {members: [g, h], al_ccsp_enrolled: true}
+      unknown: {members: [i, j], al_ccsp_enrolled: true, al_ccsp_renewal_month: -1}
+    households:
+      active: &home {members: [a, b], state_code: AL, county_str: JEFFERSON_COUNTY_AL}
+      due: {<<: *home, members: [c, d]}
+      new: {<<: *home, members: [e, f]}
+      missing: {<<: *home, members: [g, h]}
+      unknown: {<<: *home, members: [i, j]}
+  output:
+    # $3,200 is below $3,525 in May but above $21,150 x 1.70 / 12
+    # ($2,996.25 printed as $2,996) at the June determination.
+    al_ccsp_income_eligible:
+      2026-05: [true, true, false, true, true]
+      2026-06: [true, false, false, false, false]
+    al_ccsp_weekly_copay_per_child:
+      2026-06: [42, 42, 42, 42, 42]
+    # ($100 - $42) x 52 x 7 / 12 = $1,759.33 over seven payments.
+    al_ccsp:
+      2026-06: &continuing [251.3333, 0, 0, 0, 0]
+      2026-07: *continuing
+      2026-08: *continuing
+      2026-09: *continuing
+      2026-10: *continuing
+      2026-11: *continuing
+      2026-12: *continuing
+
+- name: Active awards still stop above 85 percent of annual SMI, including split income.
+  period: 2026
+  input:
+    people:
+      below: {employment_income: 40_799.99}
+      equal: {employment_income: 40_800}
+      above: {employment_income: 40_800.01}
+      split: {employment_income: 40_799.99, interest_income: 0.02}
+    spm_units:
+      a: &award {members: [below], al_ccsp_enrolled: true, al_ccsp_renewal_month: 202609, hhs_smi: 48_000}
+      b: {<<: *award, members: [equal]}
+      c: {<<: *award, members: [above]}
+      d: {<<: *award, members: [split]}
+    households:
+      a: {members: [below], state_code: AL}
+      b: {members: [equal], state_code: AL}
+      c: {members: [above], state_code: AL}
+      d: {members: [split], state_code: AL}
+  output:
+    # $48,000 x 85% = $40,800. In September the poverty test applies again.
+    al_ccsp_income_eligible:
+      2026-06: [true, true, false, false]
+      2026-09: [false, false, false, false]
+
+- name: A documented noncaregiver alone leaves the family for both the fee and income limits.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &earner {<<: *worker, employment_income: 31_200, al_ccsp_outside_family: false}
+      b: &child {<<: *preschool, al_ccsp_outside_family: false}
+      c: &relative
+        age: 67
+        is_tax_unit_dependent: true
+        social_security: 9_600
+        ssi: 0
+        al_ssp: 0
+        al_ccsp_outside_family: true
+        is_grandparent_raising_grandchild: false
+      d: *earner
+      e: *child
+      f: &unresolved {<<: *relative, al_ccsp_outside_family: false}
+      g: *earner
+      h: *child
+      i: {<<: *relative, is_grandparent_raising_grandchild: true}
+    tax_units:
+      outside: {members: [a, b, c]}
+      unresolved: {members: [d, e, f]}
+      caregiver: {members: [g, h, i]}
+    spm_units:
+      outside: &applicant {members: [a, b, c], al_ccsp_enrolled: false, al_ccsp_renewal_month: -1}
+      unresolved: {<<: *applicant, members: [d, e, f]}
+      caregiver: {<<: *applicant, members: [g, h, i]}
+    households:
+      outside: &three {<<: *home, members: [a, b, c]}
+      unresolved: {<<: *home, members: [d, e, f]}
+      caregiver: {<<: *home, members: [g, h, i]}
+  output:
+    # $2,600 <= $2,644 for two. Including $800 gives $3,400 > $3,331 for three.
+    al_ccsp_countable_income:
+      2026-06: [2_600, 3_400, 3_400]
+    al_ccsp_fpg:
+      2026-06: [1_762.50, 2_220.8333, 2_220.8333]
+    al_ccsp_income_eligible:
+      2026-06: [true, false, false]
+    # $2,600 / $1,762.50 is in the 141-150% band.
+    al_ccsp_weekly_copay_per_child:
+      2026-06: [30, 33, 33]
+    # ($100 - $30) x 52 x 7 / 12 = $2,123.33.
+    al_ccsp:
+      2026-06: &initial [303.3333, 0, 0]
+      2026-07: *initial
+      2026-08: *initial
+      2026-09: *initial
+      2026-10: *initial
+      2026-11: *initial
+      2026-12: *initial
+
+- name: The nonparticipating relative gives the same result alone.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {a: *earner, b: *child, c: *relative}
+    tax_units: {t: {members: [a, b, c]}}
+    spm_units: {s: *applicant}
+    households: {h: *three}
+  output:
+    al_ccsp: {2026-06: 303.3333}
+
+- name: The unresolved adult gives the same result alone.
+  period: 2026
+  input:
+    people: {a: *earner, b: *child, c: *unresolved}
+    tax_units: {t: {members: [a, b, c]}}
+    spm_units: {s: *applicant}
+    households: {h: *three}
+  output:
+    al_ccsp: {2026-06: 0}
+
+- name: Monthly assessments and annual SMI overrides apply only to their own families.
+  period: 2026-06
+  input:
+    people:
+      a: {age: {2026: 32}}
+      b: {age: {2026: 32}, employment_income: {2026: 40_800.01}}
+      c: {age: {2026: 32}, employment_income: {2026: 60_000}}
+      d: {age: {2026: 4}}
+      e: {age: {2026: 67}, al_ccsp_outside_family: true}
+    spm_units:
+      direct: {members: [a], al_ccsp_enrolled: true, al_ccsp_renewal_month: 202701, hhs_smi: {2026: 48_000}, al_ccsp_countable_income: 3_400}
+      wages: {members: [b], al_ccsp_enrolled: true, al_ccsp_renewal_month: 202701, hhs_smi: {2026: 48_000}}
+      smaller: {members: [c, d, e], al_ccsp_enrolled: true, al_ccsp_renewal_month: 202701}
+    households:
+      direct: {members: [a], state_code: {2026: AL}}
+      wages: {members: [b], state_code: {2026: AL}}
+      smaller: {members: [c, d, e], state_code: {2026: AL}}
+  output:
+    # $3,400 x 12 = $40,800. For two, $98,700 x 68% x 85% = $57,048.60.
+    al_ccsp_income_eligible: [true, false, false]
+
+- name: A grandparent raising the child remains in the family when calculated alone.
+  period: 2026
+  input:
+    people:
+      a: *earner
+      b: *child
+      c: {<<: *relative, is_grandparent_raising_grandchild: true}
+    tax_units: {t: {members: [a, b, c]}}
+    spm_units: {s: *applicant}
+    households: {h: *three}
+  output:
+    al_ccsp_countable_income: {2026-06: 3_400}
+    al_ccsp: {2026-06: 0}
+
+- name: The child's linked parent and that parent's spouse remain family across tax units.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 32, person_id: 1, employment_income: 12_000, al_ccsp_outside_family: true}
+      b: {age: 4, person_id: 2, parent_1_id: 1}
+      c: {age: 33, person_id: 3, employment_income: 24_000, al_ccsp_outside_family: true}
+    marital_units:
+      couple: {members: [a, c]}
+      single: {members: [b]}
+    tax_units:
+      first: {members: [a, b]}
+      second: {members: [c]}
+    spm_units: {s: *applicant}
+    households: {h: *three}
+  output:
+    al_ccsp_countable_income: {2026-06: 3_000}
+    al_ccsp_fpg: {2026-06: 2_220.8333}
+
+- name: Invalid renewal months and awards starting in June cannot bypass the new scale.
+  period: 2026
+  input:
+    people: {a: *worker, b: *worker, c: *worker}
+    spm_units:
+      invalid: {<<: *award, members: [a], al_ccsp_renewal_month: 202613}
+      later: {<<: *award, members: [b], al_ccsp_renewal_month: 202706}
+      last: {<<: *award, members: [c], al_ccsp_renewal_month: 202705}
+    households:
+      invalid: {members: [a], state_code: AL}
+      later: {members: [b], state_code: AL}
+      last: {members: [c], state_code: AL}
+  output:
+    al_ccsp_income_eligible: {2026-06: [false, false, true]}

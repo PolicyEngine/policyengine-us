@@ -2,9 +2,35 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
+    ssi_age_reached,
+)
 from policyengine_us.variables.gov.ssa.ssi._ssi_state_supplement import (
     supplement_medicaid_enrolled,
 )
+
+
+def _rcap_base_eligible(person, period, parameters):
+    # SSA 2011: "adult Medicaid or SSI recipients who, because of
+    # age, blindness, or disability, are unable to reside in their
+    # own home and need care in a residential facility."
+    # Indiana RCAP page: "at least 65 years of age, or blind or disabled."
+    is_abd = person("is_ssi_aged_blind_disabled", period.this_year) & ssi_age_reached(
+        person, period, parameters
+    )
+    receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+    age = person("age", period.this_year)
+    p = parameters(period).gov.states["in"].fssa.ssp
+    age_eligible = age >= p.age_threshold
+    living_arrangement = person("in_ssp_living_arrangement", period)
+    arrangements = living_arrangement.possible_values
+    in_residential = (living_arrangement == arrangements.LICENSED_RESIDENTIAL) | (
+        living_arrangement == arrangements.UNLICENSED_RESIDENTIAL
+    )
+    candidate = is_abd & age_eligible & in_residential
+    return (candidate & receives_ssi) | supplement_medicaid_enrolled(
+        person, period, candidate & ~receives_ssi, "IN"
+    )
 
 
 class in_ssp_rcap_eligible(Variable):
@@ -14,35 +40,19 @@ class in_ssp_rcap_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.IN
     reference = (
+        "https://iga.in.gov/laws/2025/ic/titles/12/#12-10-6-2.1",
+        "https://www.in.gov/fssa/resource-guide/#Residential_Care_Assistance_Program",
         "https://www.law.cornell.edu/regulations/indiana/455-IAC-1-4-3",
         "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-3-14",
-        "https://openindianalaw.org/code/12-10-6-2.1",
         "https://secure.ssa.gov/poms.nsf/lnx/0501401001CHI",
         "https://www.in.gov/fssa/ddars/files/RCAP-Provider-Guide.pdf#page=10",
     )
 
     def formula(person, period, parameters):
-        # SSA 2011: "adult Medicaid or SSI recipients who, because of
-        # age, blindness, or disability, are unable to reside in their
-        # own home and need care in a residential facility."
-        # Indiana RCAP page: "at least 65 years of age, or blind or disabled."
-        is_abd = person("is_ssi_aged_blind_disabled", period.this_year)
-        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-        age = person("age", period.this_year)
-        p = parameters(period).gov.states["in"].fssa.ssp
-        age_eligible = age >= p.age_threshold
-        living_arrangement = person("in_ssp_living_arrangement", period)
-        arrangements = living_arrangement.possible_values
-        in_residential = (living_arrangement == arrangements.LICENSED_RESIDENTIAL) | (
-            living_arrangement == arrangements.UNLICENSED_RESIDENTIAL
-        )
-        candidate = is_abd & age_eligible & in_residential
-        return (candidate & receives_ssi) | supplement_medicaid_enrolled(
-            person, period, candidate & ~receives_ssi, "IN"
-        )
+        return _rcap_base_eligible(person, period, parameters)
 
     def formula_2014_06_01(person, period, parameters):
-        otherwise_eligible = in_ssp_rcap_eligible.formula(person, period, parameters)
+        otherwise_eligible = _rcap_base_eligible(person, period, parameters)
         p = parameters(period)
         rcap = p.gov.states["in"].fssa.ssp.rcap
         year = period.this_year

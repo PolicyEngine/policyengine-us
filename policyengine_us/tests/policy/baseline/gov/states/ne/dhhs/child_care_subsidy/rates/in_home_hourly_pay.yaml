@@ -1,0 +1,1335 @@
+- name: Staggered care in 2025-01
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      a:
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 7320
+        childcare_hours_per_day: 4
+        childcare_days_per_week: 4
+      b:
+        age: 3
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 6000
+        childcare_hours_per_day: 8
+        childcare_days_per_week: 2
+      c:
+        age: 4
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 6000
+        childcare_hours_per_day: 4
+        childcare_days_per_week: 4
+    spm_units:
+      unit:
+        members: [parent, a, b, c]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home:
+        members: [parent, a, b, c]
+        state_code: NE
+  output:
+    # Two 8-hour days and two 4-hour days. 24 x $58.50.
+    ne_child_care_subsidy: 1404
+
+- name: Staggered care in 2024-12
+  period: 2024-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2024: 40}
+      a:
+        age: {2024: 2}
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: {2024: 7320}
+        childcare_hours_per_day: {2024: 4}
+        childcare_days_per_week: {2024: 4}
+      b:
+        age: {2024: 3}
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: {2024: 6000}
+        childcare_hours_per_day: {2024: 8}
+        childcare_days_per_week: {2024: 2}
+      c:
+        age: {2024: 4}
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: {2024: 6000}
+        childcare_hours_per_day: {2024: 4}
+        childcare_days_per_week: {2024: 4}
+    spm_units:
+      unit:
+        members: [parent, a, b, c]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home:
+        members: [parent, a, b, c]
+        state_code: {2024: NE}
+  output:
+    # Two 8-hour days and two 4-hour days. 24 x $52.
+    ne_child_care_subsidy: 1248
+
+- name: Staggered care in 2023-12
+  period: 2023-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2023: 40}
+      a:
+        age: {2023: 2}
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: {2023: 7320}
+        childcare_hours_per_day: {2023: 4}
+        childcare_days_per_week: {2023: 4}
+      b:
+        age: {2023: 3}
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: {2023: 6000}
+        childcare_hours_per_day: {2023: 8}
+        childcare_days_per_week: {2023: 2}
+      c:
+        age: {2023: 4}
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: {2023: 6000}
+        childcare_hours_per_day: {2023: 4}
+        childcare_days_per_week: {2023: 4}
+    spm_units:
+      unit:
+        members: [parent, a, b, c]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home:
+        members: [parent, a, b, c]
+        state_code: {2023: NE}
+  output:
+    # Two 8-hour days and two 4-hour days. Before hourly limits, $610 + $500 + $500.
+    ne_child_care_subsidy: 1610
+
+- name: Student aged 18 with a named parent in 2025-01
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 2
+      a:
+        age: 18
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 36000
+        parent_1_id: 2
+        person_id: 1
+        is_full_time_student: true
+        ne_dhhs_has_special_needs: true
+        childcare_hours_per_week: 30
+    spm_units:
+      unit:
+        members: [parent, a]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home:
+        members: [parent, a]
+        state_code: NE
+  output:
+    # 30 x $58.50 x 1.25.
+    ne_child_care_subsidy: 2193.75
+
+- name: Student aged 18 with a named parent in 2024-12
+  period: 2024-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2024: 40}
+        person_id: {2024: 2}
+      a:
+        age: {2024: 18}
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: {2024: 36000}
+        parent_1_id: {2024: 2}
+        person_id: {2024: 1}
+        is_full_time_student: {2024: true}
+        ne_dhhs_has_special_needs: {2024: true}
+        childcare_hours_per_week: {2024: 30}
+    spm_units:
+      unit:
+        members: [parent, a]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home:
+        members: [parent, a]
+        state_code: {2024: NE}
+  output:
+    # 30 x $52 x 1.25.
+    ne_child_care_subsidy: 1950
+
+- name: No reported hours before the matrix
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      a:
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 7320
+      b:
+        age: 3
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 6000
+      c:
+        age: 4
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 6000
+    spm_units:
+      unit:
+        members: [parent, a, b, c]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home:
+        members: [parent, a, b, c]
+        state_code: NE
+  output:
+    # No limit, $610 + $500 + $500.
+    ne_child_care_subsidy: 1610
+
+- name: Center before the matrix
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      a:
+        age: 2
+        ne_child_care_subsidy_provider_type: CENTER
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 54000
+    spm_units:
+      unit:
+        members: [parent, a]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home:
+        members: [parent, a]
+        state_code: NE
+  output:
+    # No daily limit, $54,000 / 12.
+    ne_child_care_subsidy: 4500
+
+- name: In-home care fails all three conditions
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      a:
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 54000
+        childcare_hours_per_week: 30
+    spm_units:
+      unit:
+        members: [parent, a]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+        ne_child_care_subsidy_nontraditional_hours: false
+    households:
+      home:
+        members: [parent, a]
+        state_code: NE
+  output:
+    # 392 NAC 2-014.01 excludes the entire $4,500.
+    ne_child_care_subsidy: 0
+
+- name: 40 weekly hours with a $4500 bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      a:
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 54000
+        childcare_hours_per_week: 40
+    spm_units:
+      unit:
+        members: [parent, a]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+        ne_child_care_subsidy_nontraditional_hours: true
+    households:
+      home:
+        members: [parent, a]
+        state_code: NE
+  output:
+    # 40 x $58.50.
+    ne_child_care_subsidy: 2340
+
+- name: 41 weekly hours with a $4500 bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      a:
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 54000
+        childcare_hours_per_week: 41
+    spm_units:
+      unit:
+        members: [parent, a]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+        ne_child_care_subsidy_nontraditional_hours: true
+    households:
+      home:
+        members: [parent, a]
+        state_code: NE
+  output:
+    # (40 + 1.5) x $58.50.
+    ne_child_care_subsidy: 2427.75
+
+- name: 45 weekly hours with a $4500 bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      a:
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 54000
+        childcare_hours_per_week: 45
+        ne_dhhs_has_special_needs: true
+    spm_units:
+      unit:
+        members: [parent, a]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home:
+        members: [parent, a]
+        state_code: NE
+  output:
+    # (40 + 5 x 1.5) x $58.50 x 1.25.
+    ne_child_care_subsidy: 3473.44
+
+- name: 60 weekly hours with a $4500 bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      a:
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 54000
+        childcare_hours_per_week: 60
+    spm_units:
+      unit:
+        members: [parent, a]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+        ne_child_care_subsidy_nontraditional_hours: true
+    households:
+      home:
+        members: [parent, a]
+        state_code: NE
+  output:
+    # (40 + 20 x 1.5) x $58.50.
+    ne_child_care_subsidy: 4095
+
+- name: 60 weekly hours with a $3600 bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      a:
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 43200
+        childcare_hours_per_week: 60
+    spm_units:
+      unit:
+        members: [parent, a]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+        ne_child_care_subsidy_nontraditional_hours: true
+    households:
+      home:
+        members: [parent, a]
+        state_code: NE
+  output:
+    # min($3,600, 70 x $58.50).
+    ne_child_care_subsidy: 3600
+
+- name: Unreported weekly hours with a $4500 bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      a:
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 54000
+    spm_units:
+      unit:
+        members: [parent, a]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+        ne_child_care_subsidy_nontraditional_hours: true
+    households:
+      home:
+        members: [parent, a]
+        state_code: NE
+  output:
+    # No reported hours, 60 x $58.50 without overtime.
+    ne_child_care_subsidy: 3510
+
+- name: A daily average overstates shifts of 11, 1, 1, 1 and 1 hours
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      a:
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 9000
+        childcare_hours_per_day: 3
+        childcare_days_per_week: 5
+      b:
+        age: 3
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 9000
+        childcare_hours_per_day: 11
+        childcare_days_per_week: 1
+    spm_units:
+      unit:
+        members: [parent, a, b]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+        ne_child_care_subsidy_nontraditional_hours: true
+    households:
+      home:
+        members: [parent, a, b]
+        state_code: NE
+  output:
+    # (11 + 4 x 3) x $58.50.
+    ne_child_care_subsidy: 1345.5
+
+- name: Weekly hours preserve the uneven schedule
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      a:
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 9000
+        childcare_hours_per_week: 15
+      b:
+        age: 3
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 9000
+        childcare_hours_per_day: 11
+        childcare_days_per_week: 1
+    spm_units:
+      unit:
+        members: [parent, a, b]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+        ne_child_care_subsidy_nontraditional_hours: true
+    households:
+      home:
+        members: [parent, a, b]
+        state_code: NE
+  output:
+    # max(15, 11) x $58.50.
+    ne_child_care_subsidy: 877.5
+
+- name: Three overlapping shifts and separate Monday and Tuesday shifts look alike
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      a:
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 4800
+        childcare_hours_per_day: 10
+        childcare_days_per_week: 1
+      b:
+        age: 3
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 3600
+        childcare_hours_per_day: 10
+        childcare_days_per_week: 1
+      c:
+        age: 4
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 3600
+        childcare_hours_per_day: 10
+        childcare_days_per_week: 1
+    spm_units:
+      unit:
+        members: [parent, a, b, c]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home:
+        members: [parent, a, b, c]
+        state_code: NE
+  output:
+    # Three coincident shifts, 10 x $58.50.
+    ne_child_care_subsidy: 585
+
+- name: One authorization records both days
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      a:
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 4800
+        childcare_hours_per_day: 10
+        childcare_days_per_week: 1
+        ne_child_care_subsidy_authorized_weekly_hours: 20
+      b:
+        age: 3
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 3600
+        childcare_hours_per_day: 10
+        childcare_days_per_week: 1
+      c:
+        age: 4
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 3600
+        childcare_hours_per_day: 10
+        childcare_days_per_week: 1
+    spm_units:
+      unit:
+        members: [parent, a, b, c]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home:
+        members: [parent, a, b, c]
+        state_code: NE
+  output:
+    # min($1,000, 20 x $58.50).
+    ne_child_care_subsidy: 1000
+
+- name: Only the first family reports hours
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: 40
+      a1:
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 7320
+        childcare_hours_per_day: 4
+        childcare_days_per_week: 4
+      b1:
+        age: 3
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 6000
+        childcare_hours_per_day: 8
+        childcare_days_per_week: 2
+      c1:
+        age: 4
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 6000
+        childcare_hours_per_day: 4
+        childcare_days_per_week: 4
+      parent2:
+        age: 40
+      a2:
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 7320
+      b2:
+        age: 3
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 6000
+      c2:
+        age: 4
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 6000
+    spm_units:
+      unit1:
+        members: [parent1, a1, b1, c1]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+      unit2:
+        members: [parent2, a2, b2, c2]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home1:
+        members: [parent1, a1, b1, c1]
+        state_code: NE
+      home2:
+        members: [parent2, a2, b2, c2]
+        state_code: NE
+  output:
+    # 24 x $58.50 for one family and the full $1,610 for the other.
+    ne_child_care_subsidy: [1404, 1610]
+
+- name: Explicit zero hours and days before the matrix
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+      a:
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 7320
+        childcare_hours_per_day: 0
+        childcare_days_per_week: 0
+        childcare_hours_per_week: 0
+        ne_child_care_subsidy_authorized_weekly_hours: 0
+      b:
+        age: 3
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 6000
+        childcare_hours_per_day: 0
+        childcare_days_per_week: 0
+        childcare_hours_per_week: 0
+        ne_child_care_subsidy_authorized_weekly_hours: 0
+      c:
+        age: 4
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 6000
+        childcare_hours_per_day: 0
+        childcare_days_per_week: 0
+        childcare_hours_per_week: 0
+        ne_child_care_subsidy_authorized_weekly_hours: 0
+    spm_units:
+      unit:
+        members: [parent, a, b, c]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home:
+        members: [parent, a, b, c]
+        state_code: NE
+  output:
+    # No hours, $610 + $500 + $500.
+    ne_child_care_subsidy: 1610
+
+- name: Ordinary center care without a schedule
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 12000
+      a:
+        age: 2
+        pre_subsidy_childcare_expenses: 12000
+        ne_child_care_subsidy_provider_type: CENTER
+    spm_units:
+      unit:
+        members: [parent, a]
+    households:
+      home:
+        members: [parent, a]
+        state_code: NE
+  output:
+    # Zero fee at $12,000 wages, $12,000 / 12.
+    ne_child_care_subsidy: 1000
+
+- name: 40 weekly hours with a $4500 bill in the month before the hourly rate
+  period: 2023-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2023: 40}
+      a:
+        age: {2023: 2}
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: {2023: 54000}
+        childcare_hours_per_week: {2023: 40}
+    spm_units:
+      unit:
+        members: [parent, a]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+        ne_child_care_subsidy_nontraditional_hours: true
+    households:
+      home:
+        members: [parent, a]
+        state_code: {2023: NE}
+  output:
+    # The model limits in-home care by the hour from January 2024. The child
+    # meets the provider conditions, but there is no maximum yet, so the whole
+    # $54,000 / 12 counts.
+    ne_child_care_subsidy_provider_eligible: [false, true]
+    ne_child_care_subsidy_maximum_provider_rate: [0, 0]
+    ne_child_care_subsidy: 4500
+
+- name: One 40-hour authorization covers all of 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 12000
+      a:
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 28080
+        ne_child_care_subsidy_authorized_weekly_hours: 40
+    spm_units:
+      unit:
+        members: [parent, a]
+        ne_child_care_subsidy_nontraditional_hours: true
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home:
+        members: [parent, a]
+        state_code: NE
+  output:
+    # 40 hours x 52 weeks x $12.
+    ne_child_care_subsidy_authorized_weekly_hours:
+      2024-01: [0, 40]
+      2024-12: [0, 40]
+    ne_child_care_subsidy:
+      2024-01: 2080
+      2024-12: 2080
+    ne_child_care_subsidies: 24960
+
+- name: One 40-hour authorization covers all of 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 12000
+      a:
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 28080
+        ne_child_care_subsidy_authorized_weekly_hours: 40
+    spm_units:
+      unit:
+        members: [parent, a]
+        ne_child_care_subsidy_nontraditional_hours: true
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home:
+        members: [parent, a]
+        state_code: NE
+  output:
+    # 40 hours x 52 weeks x $13.5.
+    ne_child_care_subsidy_authorized_weekly_hours:
+      2025-01: [0, 40]
+      2025-12: [0, 40]
+    ne_child_care_subsidy:
+      2025-01: 2340
+      2025-12: 2340
+    ne_child_care_subsidies: 28080
+
+- name: Twelve monthly 40-hour authorizations in 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 12000
+      a:
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 28080
+        ne_child_care_subsidy_authorized_weekly_hours:
+          2024-01: 40
+          2024-02: 40
+          2024-03: 40
+          2024-04: 40
+          2024-05: 40
+          2024-06: 40
+          2024-07: 40
+          2024-08: 40
+          2024-09: 40
+          2024-10: 40
+          2024-11: 40
+          2024-12: 40
+    spm_units:
+      unit:
+        members: [parent, a]
+        ne_child_care_subsidy_nontraditional_hours: true
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home:
+        members: [parent, a]
+        state_code: NE
+  output:
+    # 40 x 52 x $12.
+    ne_child_care_subsidy_authorized_weekly_hours:
+      2024-01: [0, 40]
+      2024-12: [0, 40]
+    ne_child_care_subsidy:
+      2024-01: 2080
+      2024-12: 2080
+    ne_child_care_subsidies: 24960
+
+- name: 39 authorized hours per week in 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 12000
+      a:
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 28080
+        ne_child_care_subsidy_authorized_weekly_hours: 39
+    spm_units:
+      unit:
+        members: [parent, a]
+        ne_child_care_subsidy_nontraditional_hours: true
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home:
+        members: [parent, a]
+        state_code: NE
+  output:
+    # 392 NAC 4-002.04(A) guidance, 39 x 52 x $12.
+    ne_child_care_subsidy_authorized_weekly_hours:
+      2024-01: [0, 39]
+      2024-12: [0, 39]
+    ne_child_care_subsidies: 24336
+
+- name: 41 authorized hours per week in 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 12000
+      a:
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 28080
+        ne_child_care_subsidy_authorized_weekly_hours: 41
+    spm_units:
+      unit:
+        members: [parent, a]
+        ne_child_care_subsidy_nontraditional_hours: true
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home:
+        members: [parent, a]
+        state_code: NE
+  output:
+    # 392 NAC 4-002.04(A) guidance, (40 + 1.5) x 52 x $12.
+    ne_child_care_subsidy_authorized_weekly_hours:
+      2024-01: [0, 41]
+      2024-12: [0, 41]
+    ne_child_care_subsidies: 25896
+
+- name: December 2023 pays the bill before hourly limits
+  period: 2023-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2023: 35}
+        employment_income: {2023: 12000}
+      a:
+        age: {2023: 2}
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: {2023: 28080}
+        ne_child_care_subsidy_authorized_weekly_hours: 40
+    spm_units:
+      unit:
+        members: [parent, a]
+        ne_child_care_subsidy_nontraditional_hours: true
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home:
+        members: [parent, a]
+        state_code: {2023: NE}
+  output:
+    # $28,080 / 12.
+    ne_child_care_subsidy_authorized_weekly_hours: [0, 40]
+    ne_child_care_subsidy: 2340
+
+- name: A sibling's full schedule covers all 15 reported hours in 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 12000
+      a:
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 20000
+        childcare_hours_per_week: 15
+      b:
+        age: 3
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 20000
+        childcare_hours_per_day: 8
+        childcare_days_per_week: 5
+    spm_units:
+      unit:
+        members: [parent, a, b]
+        ne_child_care_subsidy_nontraditional_hours: true
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home:
+        members: [parent, a, b]
+        state_code: NE
+  output:
+    # One provider under 392 NAC 4-003(C), max(15, 8 x 5) x 52 x $12.
+    ne_child_care_subsidy_authorized_weekly_hours:
+      2024-01: [0, 15, 40]
+      2024-12: [0, 15, 40]
+    ne_child_care_subsidies: 24960
+
+- name: A sibling's full schedule covers all 15 reported hours in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 12000
+      a:
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 20000
+        childcare_hours_per_week: 15
+      b:
+        age: 3
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 20000
+        childcare_hours_per_day: 8
+        childcare_days_per_week: 5
+    spm_units:
+      unit:
+        members: [parent, a, b]
+        ne_child_care_subsidy_nontraditional_hours: true
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home:
+        members: [parent, a, b]
+        state_code: NE
+  output:
+    # One provider under 392 NAC 4-003(C), max(15, 8 x 5) x 52 x $13.5.
+    ne_child_care_subsidy_authorized_weekly_hours:
+      2025-01: [0, 15, 40]
+      2025-12: [0, 15, 40]
+    ne_child_care_subsidies: 28080
+
+- name: One family's weekly entry leaves the other family's schedule intact
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1:
+        age: {2025: 35}
+        employment_income: {2025: 12000}
+      a1:
+        age: {2025: 2}
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: {2025: 28080}
+        childcare_hours_per_week: {2025: 20}
+        childcare_hours_per_day: {2025: 8}
+        childcare_days_per_week: {2025: 5}
+      parent2:
+        age: {2025: 35}
+        employment_income: {2025: 12000}
+      a2:
+        age: {2025: 2}
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: {2025: 28080}
+        childcare_hours_per_day: {2025: 8}
+        childcare_days_per_week: {2025: 5}
+    spm_units:
+      unit1:
+        members: [parent1, a1]
+        ne_child_care_subsidy_nontraditional_hours: true
+        ne_child_care_subsidy_family_fee: 0
+      unit2:
+        members: [parent2, a2]
+        ne_child_care_subsidy_nontraditional_hours: true
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home1:
+        members: [parent1, a1]
+        state_code: {2025: NE}
+      home2:
+        members: [parent2, a2]
+        state_code: {2025: NE}
+  output:
+    # 20 and 40 hours respectively x $13.50 x 52 / 12.
+    ne_child_care_subsidy_authorized_weekly_hours: [0, 20, 0, 40]
+    ne_child_care_subsidy: [1170, 2340]
+
+- name: The second family alone with no weekly entry
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2025: 35}
+        employment_income: {2025: 12000}
+      a:
+        age: {2025: 2}
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: {2025: 28080}
+        childcare_hours_per_day: {2025: 8}
+        childcare_days_per_week: {2025: 5}
+    spm_units:
+      unit:
+        members: [parent, a]
+        ne_child_care_subsidy_nontraditional_hours: true
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home:
+        members: [parent, a]
+        state_code: {2025: NE}
+  output:
+    # 8 x 5 x $58.50.
+    ne_child_care_subsidy_authorized_weekly_hours: [0, 40]
+    ne_child_care_subsidy: 2340
+
+- name: The second family explicitly reports zero weekly hours
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2025: 35}
+        employment_income: {2025: 12000}
+      a:
+        age: {2025: 2}
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: {2025: 28080}
+        childcare_hours_per_week: {2025: 0}
+        childcare_hours_per_day: {2025: 8}
+        childcare_days_per_week: {2025: 5}
+    spm_units:
+      unit:
+        members: [parent, a]
+        ne_child_care_subsidy_nontraditional_hours: true
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home:
+        members: [parent, a]
+        state_code: {2025: NE}
+  output:
+    # min(0, 8 x 5) = 0.
+    ne_child_care_subsidy_authorized_weekly_hours: [0, 0]
+
+- name: The provider reports the combined week for unequal shifts
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 12000
+      a:
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 20000
+        childcare_hours_per_week: 43
+      b:
+        age: 3
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 20000
+        childcare_hours_per_day: 8
+        childcare_days_per_week: 5
+    spm_units:
+      unit:
+        members: [parent, a, b]
+        ne_child_care_subsidy_nontraditional_hours: true
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home:
+        members: [parent, a, b]
+        state_code: NE
+  output:
+    # 11, 1, 1, 1, 1 alongside five 8-hour shifts starting together.
+    # 11 + 4 x 8 = 43 hours. (40 + 3 x 1.5) x 52 x $13.50.
+    ne_child_care_subsidy_authorized_weekly_hours:
+      2025-01: [0, 43, 40]
+      2025-12: [0, 43, 40]
+    ne_child_care_subsidies: 31239
+
+- name: Annual and monthly authorizations exceed attendance in 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      annual: &short2024
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 5200
+        childcare_hours_per_day: 3
+        childcare_days_per_week: 1
+        ne_child_care_subsidy_authorized_weekly_hours: 36
+      monthly:
+        <<: *short2024
+        ne_child_care_subsidy_authorized_weekly_hours:
+          "2024-01": 36
+          "2024-02": 36
+          "2024-03": 36
+          "2024-04": 36
+          "2024-05": 36
+          "2024-06": 36
+          "2024-07": 36
+          "2024-08": 36
+          "2024-09": 36
+          "2024-10": 36
+          "2024-11": 36
+          "2024-12": 36
+      unknown: &authorized2024
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 5200
+        ne_child_care_subsidy_authorized_weekly_hours: 36
+      weekly: {<<: *authorized2024, childcare_hours_per_week: 3}
+    spm_units:
+      a: &eligible2024
+        members: [annual]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_nontraditional_hours: true
+        ne_child_care_subsidy_family_fee: 0
+      b: {<<: *eligible2024, members: [monthly]}
+      c: {<<: *eligible2024, members: [unknown]}
+      d: {<<: *eligible2024, members: [weekly]}
+    households:
+      a: {members: [annual], state_code: NE}
+      b: {members: [monthly], state_code: NE}
+      c: {members: [unknown], state_code: NE}
+      d: {members: [weekly], state_code: NE}
+  output:
+    # No billable absences. Three hours x 52 x $12, or the full bill without attendance.
+    ne_child_care_subsidies: [1872, 1872, 5200, 1872]
+
+- name: Annual and monthly authorizations exceed attendance in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      annual: &short2025
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 5200
+        childcare_hours_per_day: 3
+        childcare_days_per_week: 1
+        ne_child_care_subsidy_authorized_weekly_hours: 36
+      monthly:
+        <<: *short2025
+        ne_child_care_subsidy_authorized_weekly_hours:
+          "2025-01": 36
+          "2025-02": 36
+          "2025-03": 36
+          "2025-04": 36
+          "2025-05": 36
+          "2025-06": 36
+          "2025-07": 36
+          "2025-08": 36
+          "2025-09": 36
+          "2025-10": 36
+          "2025-11": 36
+          "2025-12": 36
+      unknown: &authorized2025
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 5200
+        ne_child_care_subsidy_authorized_weekly_hours: 36
+      weekly: {<<: *authorized2025, childcare_hours_per_week: 3}
+    spm_units:
+      a: &eligible2025
+        members: [annual]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_nontraditional_hours: true
+        ne_child_care_subsidy_family_fee: 0
+      b: {<<: *eligible2025, members: [monthly]}
+      c: {<<: *eligible2025, members: [unknown]}
+      d: {<<: *eligible2025, members: [weekly]}
+    households:
+      a: {members: [annual], state_code: NE}
+      b: {members: [monthly], state_code: NE}
+      c: {members: [unknown], state_code: NE}
+      d: {members: [weekly], state_code: NE}
+  output:
+    # No billable absences. Three hours x 52 x $13.50, or the full bill without attendance.
+    ne_child_care_subsidies: [2106, 2106, 5200, 2106]
+
+- name: A direct authorization leaves the sibling's five days intact
+  period: 2025
+  input: &siblings
+    people:
+      a: &fifteen
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 20000
+        ne_child_care_subsidy_authorized_weekly_hours: 15
+      b: &forty
+        age: 3
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        pre_subsidy_childcare_expenses: 20000
+        childcare_hours_per_day: 8
+        childcare_days_per_week: 5
+    spm_units:
+      family: &both {<<: *eligible2025, members: [a, b]}
+    households:
+      home: &together {members: [a, b], state_code: NE}
+  output:
+    # max(15, 8 x 5) x $702.
+    ne_child_care_subsidies: 28080
+
+- name: An unrelated family's schedule survives another child's authorization
+  period: 2025
+  input:
+    people:
+      a: *fifteen
+      b: *forty
+      c: {<<: *forty, pre_subsidy_childcare_expenses: 40000}
+    spm_units:
+      family: *both
+      separate: {<<: *eligible2025, members: [c]}
+    households:
+      home: *together
+      separate: {members: [c], state_code: NE}
+  output:
+    ne_child_care_subsidies: [28080, 28080]
+
+- name: Weekly attendance axis limits only the second sibling
+  period: 2025
+  input:
+    <<: *siblings
+    axes:
+      - - name: childcare_hours_per_week
+          index: 1
+          period: 2025
+          min: 20
+          max: 40
+          count: 2
+  output:
+    # 20 or 40 hours x 52 weeks x $13.50.
+    ne_child_care_subsidies: [14040, 28080]
+
+- name: An explicit zero weekly attendance leaves only the authorized 15 hours
+  period: 2025
+  input:
+    <<: *siblings
+    people:
+      a: *fifteen
+      b: {<<: *forty, childcare_hours_per_week: 0}
+  output:
+    ne_child_care_subsidies: 10530
+
+- name: A monthly authorization axis includes a reported zero for the second sibling
+  period: 2025
+  input:
+    <<: *siblings
+    # Date both authorizations monthly. An annual stock input would
+    # propagate January's axis values through the rest of the year.
+    people:
+      a:
+        <<: *fifteen
+        ne_child_care_subsidy_authorized_weekly_hours: {"2025-01": 15, "2025-02": 15}
+      b: *forty
+    axes:
+      - - name: ne_child_care_subsidy_authorized_weekly_hours
+          index: 1
+          period: 2025-01
+          min: 0
+          max: 20
+          count: 2
+  output:
+    # January pays max(15, second authorization) x $58.50.
+    # The January axis leaves February's 40-hour schedule intact.
+    ne_child_care_subsidy:
+      "2025-01": [877.5, 1170]
+      "2025-02": [2340, 2340]
+
+- name: Even without overlap two three-hour schedules cannot fill 36 hours
+  period: 2025
+  input:
+    <<: *siblings
+    people:
+      a: *short2025
+      b: {<<: *forty, childcare_hours_per_day: 3, childcare_days_per_week: 1}
+  output:
+    # With no longer combined shift established, overlap both days.
+    ne_child_care_subsidies: 2106

@@ -104,3 +104,65 @@
     # 20 CFR 416.1163(b)(1)-(2): (1,450 - 967) * 12 - 1,200 = 4,596.
     ssi_earned_income: 1_200
     ssi_ineligible_child_allocation: 4_596
+
+- name: A reported grant bars the allocation from the first Oklahoma TANF month
+  period: 1996-10
+  input:
+    state_code: {"1996": OK}
+    is_ssi_ineligible_child: {1996-09: true, 1996-10: true}
+    ssi_earned_income: {"1996": 0}
+    ssi_unearned_income: {"1996": 0}
+    is_full_time_student: {"1996": false}
+    ok_tanf: {1996-10: 100}
+  output:
+    # September has no grant, so 705 - 470 = 235. October has a recipient.
+    ssi_ineligible_child_allocation_monthly:
+      1996-09: 235
+      1996-10: 0
+
+- name: An annual Oklahoma grant counts for a child alone in the unit
+  period: 2026-07
+  input:
+    state_code: {"2026": OK}
+    is_ssi_ineligible_child: true
+    ok_tanf: {"2026": 1_200}
+  output:
+    # $1,200 / 12 is positive, eliminating the entire $497 allocation.
+    ssi_ineligible_child_allocation_monthly: 0
+
+- name: Case 11, an ineligible child's excess farm loss cannot offset their unearned income.
+  period: 2026
+  input:
+    age: 14
+    employment_income: 2_000
+    farm_operations_income: -5_000
+    ssi_unearned_income: 600
+  output:
+    # 416.1111(b) permits loss offsets only against earned income.
+    # 416.1163(b): (1,491 - 994) * 12 - 600 = 5,364.
+    ssi_earned_income: -3_000
+    ssi_ineligible_child_allocation: 5_364
+
+- name: Case 12, an ineligible child's Schedule C loss cannot increase the allocation above the federal rate difference.
+  period: 2026
+  input:
+    age: 14
+    self_employment_income: -5_000
+  output:
+    # The same loss rule applies to the existing Schedule C source.
+    ssi_ineligible_child_allocation: 5_964
+
+- name: Case 13, an ineligible child's farm loss offsets wages before reducing the child allocation.
+  period: 2026
+  input:
+    age: 14
+    # Isolate the loss offset from the student exclusion, which would
+    # exclude all $250 a month of net earnings.
+    is_in_k12_school: false
+    employment_income: 5_000
+    farm_operations_income: -2_000
+  output:
+    # 416.1163(b): ($1,491 - $994 - $3,000 / 12) * 12 = 2,964. Without the
+    # offset, $5,000 of wages would leave 964.
+    ssi_earned_income: 3_000
+    ssi_ineligible_child_allocation: 2_964

@@ -1,0 +1,12 @@
+description: Maine pays full-time secondary students with federal Temporary Assistance for Needy Families funds below this age, and with state funds from this age on.
+values:
+  1997-06-12: 19
+metadata:
+  unit: year
+  period: year
+  label: Maine TANF federally funded student age limit
+  reference:
+    - title: 45 C.F.R. § 260.30, Minor child
+      href: https://www.ecfr.gov/current/title-45/subtitle-B/chapter-II/part-260/subpart-A/section-260.30
+    - title: Maine Public Assistance Manual, Rule 118A, Chapter II, Section A(2)
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-06/TANF%20118A%20Rule%20Pages%20%28Clean%29.pdf#page=55

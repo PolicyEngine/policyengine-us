@@ -1,0 +1,272 @@
+# Maine TANF Dependent Child Tests
+# Source: 10-144 C.M.R. Chapter 331, Chapter II, Section A(2)(b): "Aged 18 and
+# enrolled as a full-time student in a high school or an equivalent instruction
+# alternative"
+
+- name: Case 1, one pupil reports part-time school and two leave it blank.
+  period: 2026
+  input:
+    people:
+      parent_on_ssi_1: {age: 30, ssi: {2026-10: 1_000}}
+      part_time_parent_1: {age: 18, is_in_secondary_school: true, me_tanf_part_time_secondary_student: {2026-10: true}}
+      child_1: {age: 1}
+      parent_on_ssi_2: {age: 30, ssi: {2026-10: 1_000}}
+      parent_who_does_not_say_2: {age: 18, is_in_secondary_school: true}
+      child_2: {age: 1}
+      parent_on_ssi_3: {age: 30, ssi: {2026-10: 1_000}}
+      full_time_parent_3: {age: 18, is_in_secondary_school: true, is_full_time_student: true}
+      child_3: {age: 1}
+    tax_units:
+      first: {members: [parent_on_ssi_1, part_time_parent_1, child_1]}
+      second: {members: [parent_on_ssi_2, parent_who_does_not_say_2, child_2]}
+      third: {members: [parent_on_ssi_3, full_time_parent_3, child_3]}
+    spm_units:
+      part_time:
+        members: [parent_on_ssi_1, part_time_parent_1, child_1]
+        spm_unit_cash_assets: 0
+      not_given:
+        members: [parent_on_ssi_2, parent_who_does_not_say_2, child_2]
+        spm_unit_cash_assets: 0
+      full_time:
+        members: [parent_on_ssi_3, full_time_parent_3, child_3]
+        spm_unit_cash_assets: 0
+    households:
+      first: {members: [parent_on_ssi_1, part_time_parent_1, child_1], state_code: ME}
+      second:
+        members: [parent_on_ssi_2, parent_who_does_not_say_2, child_2]
+        state_code: ME
+      third: {members: [parent_on_ssi_3, full_time_parent_3, child_3], state_code: ME}
+  output:
+    # No baby names a parent. Only the first pupil reports part-time study.
+    # Zero income gives min(805, 705) = 705 or min(579, 509) = 509.
+    me_tanf_is_dependent_child: {2026-10: [false, false, true, false, true, true, false, true, true]}
+    # Rule 127A, PDF page 4, size 2: adult included, then child only
+    me_tanf_standard_of_need: {2026-10: [805, 579, 579]}
+    me_tanf_maximum_benefit: {2026-10: [705, 509, 509]}
+    me_tanf: {2026-10: [705, 509, 509]}
+
+- name: Case 2, part-time attendance affects only the reported month.
+  period: 2026
+  input:
+    people:
+      pupil:
+        age: 18
+        is_in_secondary_school: true
+        me_tanf_part_time_secondary_student: {2026-10: true}
+      default:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: false
+        me_tanf_part_time_secondary_student: {2026-10: false}
+      blank: {age: 18, is_in_secondary_school: true}
+    households:
+      home: {members: [pupil, default, blank], state_code: ME}
+  output:
+    # Rule 124A II A(2)(b). At 18 the second pupil's annual false applies
+    # all year. Only October overrides the first pupil's presumed attendance.
+    me_tanf_is_dependent_child:
+      2026-09: [true, false, true]
+      2026-10: [false, false, true]
+      2026-11: [true, false, true]
+
+- name: Case 3, an axis supplies just one pupil's part-time status.
+  period: 2026
+  input:
+    people:
+      swept: {age: 18, is_in_secondary_school: true}
+      blank: {age: 18, is_in_secondary_school: true}
+    households:
+      home: {members: [swept, blank], state_code: ME}
+    axes:
+      - - name: me_tanf_part_time_secondary_student
+          min: 0
+          max: 1
+          count: 2
+          period: 2026-10
+  output:
+    # Neither pupil then only the first pupil attends part time.
+    me_tanf_is_dependent_child: {2026-10: [true, true, false, true]}
+
+- name: Case 4, the age in the month controls both chart limits.
+  period: 2026
+  input:
+    people:
+      younger:
+        age: 17
+        age_in_month: {2026-10: 17, 2026-11: 18, 2026-12: 19}
+      older:
+        age: 21
+        age_in_month: {2026-10: 21, 2026-11: 22, 2026-12: 23}
+        is_in_secondary_school: true
+        is_full_time_student: true
+    households:
+      home: {members: [younger, older], state_code: ME}
+  output:
+    # Without school, age < 18. With full-time secondary school, age < 22.
+    me_tanf_is_dependent_child:
+      2026-10: [true, true]
+      2026-11: [false, false]
+      2026-12: [false, false]
+
+- name: Case 5, Maine school rules before the federal age parameters start.
+  period: 2010
+  input:
+    people:
+      part_time:
+        age: 18
+        is_in_secondary_school: true
+        me_tanf_part_time_secondary_student: {2010-06: true}
+      blank: {age: 18, is_in_secondary_school: true}
+      full_time: {age: 20, is_in_secondary_school: true, is_full_time_student: true}
+    households:
+      home: {members: [part_time, blank, full_time], state_code: ME}
+  output:
+    # 18 is outside the ordinary limit. The other pupils are below 22.
+    me_tanf_is_dependent_child: {2010-06: [false, true, true]}
+
+- name: Case 6, no Maine pupil parameters are read in the preceding year.
+  period: 1996-06
+  input:
+    state_code: {1996: ME}
+    age: {1996: 16}
+  output:
+    # Before the first dated formula the boolean defaults to false.
+    me_tanf_is_dependent_child: false
+
+- name: Case 7, a pupil's own K-12 entry survives another home's full-time answer.
+  period: 2026
+  input:
+    people:
+      relative: {age: 45, tax_unit_role_input: HEAD}
+      pupil:
+        age: 19
+        tax_unit_role_input: DEPENDENT
+        is_in_secondary_school: true
+        is_in_k12_school: true
+      other_relative: {age: 45, tax_unit_role_input: HEAD}
+      other_pupil:
+        age: 19
+        tax_unit_role_input: DEPENDENT
+        is_in_secondary_school: true
+        is_full_time_student: true
+    tax_units:
+      first: {members: [relative, pupil]}
+      second: {members: [other_relative, other_pupil]}
+    spm_units:
+      first: {members: [relative, pupil]}
+      second: {members: [other_relative, other_pupil]}
+    households:
+      first: {members: [relative, pupil], state_code: ME}
+      second: {members: [other_relative, other_pupil], state_code: ME}
+  output:
+    # Each full-time pupil under 22 lives with a relative.
+    me_tanf_has_eligible_child: {2026-10: [true, true]}
+
+- name: Case 8, an October report expires and a full-time pupil aged 21 stays a child.
+  period: 2026
+  input:
+    people:
+      caretaker_1:
+        age: 45
+        person_id: 11
+        receives_ssi: {2026-10: true, 2026-11: true}
+      pupil_1:
+        age: 18
+        parent_1_id: 11
+        is_in_secondary_school: true
+        me_tanf_part_time_secondary_student: {2026-10: true}
+      child_1: {age: 8, parent_1_id: 11}
+      caretaker_2:
+        age: 45
+        person_id: 21
+        receives_ssi: {2026-10: true, 2026-11: true}
+      pupil_2:
+        age: 21
+        parent_1_id: 21
+        is_in_secondary_school: true
+        is_full_time_student: true
+      child_2: {age: 8, parent_1_id: 21}
+    tax_units:
+      first: {members: [caretaker_1, pupil_1, child_1]}
+      second: {members: [caretaker_2, pupil_2, child_2]}
+    spm_units:
+      first: {members: [caretaker_1, pupil_1, child_1], spm_unit_cash_assets: 0}
+      second: {members: [caretaker_2, pupil_2, child_2], spm_unit_cash_assets: 0}
+    households:
+      first: {members: [caretaker_1, pupil_1, child_1], state_code: ME}
+      second: {members: [caretaker_2, pupil_2, child_2], state_code: ME}
+  output:
+    # Only the first pupil reports part-time attendance, in October alone.
+    me_tanf_part_time_secondary_student:
+      2026-10: [false, true, false, false, false, false]
+      2026-11: [false, false, false, false, false, false]
+    # Both caretakers receive SSI. Each unit has two members and no income.
+    # The model reads § 3762(3)(B)(4) to include age 21.
+    me_tanf_child_only:
+      2026-10: [false, true]
+      2026-11: [true, true]
+    # Rule 127A, p. 4. With an adult, min(805 - 0, 705) = 705.
+    # With two children, min(579 - 0, 509) = 509 in either month.
+    me_tanf:
+      2026-10: [705, 509]
+      2026-11: [509, 509]
+
+- name: Full-time answers follow each secondary pupil through the October birthday.
+  period: 2026
+  input:
+    people:
+      nineteen_adult: {age: 45, ssi: 7200, tax_unit_role_input: HEAD}
+      nineteen_student: {age: 19, tax_unit_role_input: DEPENDENT, is_in_secondary_school: true, is_in_k12_school: true, is_full_time_student: false}
+      twenty_adult: {age: 45, ssi: 7200, tax_unit_role_input: HEAD}
+      twenty_student: {age: 20, tax_unit_role_input: DEPENDENT, is_in_secondary_school: true, is_in_k12_school: true, is_full_time_student: false}
+      oldest_adult: {age: 45, ssi: 7200, tax_unit_role_input: HEAD}
+      oldest_student: {age: 21, tax_unit_role_input: DEPENDENT, is_in_secondary_school: true, is_in_k12_school: true, is_full_time_student: false}
+      birthday_adult: {age: 45, ssi: 7200, tax_unit_role_input: HEAD}
+      birthday_student: {age: 18, tax_unit_role_input: DEPENDENT, is_in_secondary_school: true, is_in_k12_school: true, is_full_time_student: false, monthly_age: {2026-10: 19, 2026-11: 19, 2026-12: 19}}
+      full_adult: {age: 45, ssi: 7200, tax_unit_role_input: HEAD}
+      full_student: {age: 21, tax_unit_role_input: DEPENDENT, is_in_secondary_school: true, is_in_k12_school: true, is_full_time_student: true}
+      blank_adult: {age: 45, ssi: 7200, tax_unit_role_input: HEAD}
+      blank_student: {age: 19, tax_unit_role_input: DEPENDENT, is_in_secondary_school: true, is_in_k12_school: true}
+    tax_units:
+      nineteen0: {members: [nineteen_adult, nineteen_student]}
+      twenty0: {members: [twenty_adult, twenty_student]}
+      oldest0: {members: [oldest_adult, oldest_student]}
+      birthday0: {members: [birthday_adult, birthday_student]}
+      full0: {members: [full_adult, full_student]}
+      blank0: {members: [blank_adult, blank_student]}
+    spm_units:
+      nineteen: {members: [nineteen_adult, nineteen_student]}
+      twenty: {members: [twenty_adult, twenty_student]}
+      oldest: {members: [oldest_adult, oldest_student]}
+      birthday: {members: [birthday_adult, birthday_student]}
+      full: {members: [full_adult, full_student]}
+      blank: {members: [blank_adult, blank_student]}
+    households:
+      nineteen: {members: [nineteen_adult, nineteen_student], state_code: ME}
+      twenty: {members: [twenty_adult, twenty_student], state_code: ME}
+      oldest: {members: [oldest_adult, oldest_student], state_code: ME}
+      birthday: {members: [birthday_adult, birthday_student], state_code: ME}
+      full: {members: [full_adult, full_student], state_code: ME}
+      blank: {members: [blank_adult, blank_student], state_code: ME}
+  output:
+    # Rule 124A II A(2)(b) and section 3762(3)(B)(4). A negative answer bars payment.
+    # Full-time or presumed full-time under 22 gives 9 * 260 + 3 * 267 = 3141.
+    me_tanf: {2026: [0, 0, 0, 0, 3141, 3141]}
+
+- name: An annual attendance axis changes just the pupil it names.
+  period: 2026
+  input:
+    people:
+      swept: {age: 19, is_in_secondary_school: true}
+      blank: {age: 19, is_in_secondary_school: true}
+    households:
+      home: {members: [swept, blank], state_code: ME}
+    axes:
+      - - name: is_full_time_student
+          period: 2026
+          min: 0
+          max: 1
+          count: 2
+  output:
+    # Rule 124A II A(2)(b). Only the first row reports false at the first point.
+    me_tanf_is_dependent_child: {2026-01: [false, true, true, true]}

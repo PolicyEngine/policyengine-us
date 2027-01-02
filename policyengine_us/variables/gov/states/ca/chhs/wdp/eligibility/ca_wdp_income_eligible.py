@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ca.chhs.wdp.eligibility._ca_wdp_annual_spousal_deeming import (
-    ca_wdp_income_tests,
+from policyengine_us.variables.gov.states.ca.chhs.wdp.eligibility.ca_wdp_passed_income_tests import (
+    stored_ca_wdp_income_tests,
 )
 
 
@@ -10,9 +10,20 @@ class ca_wdp_income_eligible(Variable):
     label = "California 250 Percent Working Disabled Program income eligible"
     definition_period = YEAR
     documentation = (
+        "Both income tests must pass together in more than six months. "
+        "Counting starts with the first payment. If a later month has pay, "
+        "January is stored as zero and monthly entries leave more than $0.50 "
+        "of annual wages unaccounted for, the rest goes to the one missing "
+        "month. It goes to January if January itself or several months are "
+        "missing or January was set in Python code after the household was "
+        "built. Enter every month to settle this. "
+        "Under 19, passing both tests carries through the rest of the year "
+        "or through the month of the 19th birthday. "
         "Whether this person passes the California 250% Working Disabled "
-        "Program net family income test. This first-pass model uses the "
-        "applicant's income plus spouse income only when SSI spousal deeming "
+        "Program net family income test. If both tests pass separately in a "
+        "majority of months but not together, this test returns false. "
+        "The model uses the "
+        "applicant's income plus spouse income only when WDP spousal deeming "
         "applies or both spouses apply, and caps the FPL unit at the "
         "applicant plus spouse. What is left of the parents' income after "
         "SSI's allowances counts for an applicant under 18, unless a parent "
@@ -31,6 +42,7 @@ class ca_wdp_income_eligible(Variable):
         "another one."
     )
     reference = (
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/xml/CFR-2025-title42-vol4-sec435-926.xml",
         "https://www.dhcs.ca.gov/services/working-disabled-program/",
         "https://www.dhcs.ca.gov/wp-content/uploads/2025/10/MC20338.pdf#page=1",
         "https://www.dhcs.ca.gov/wp-content/uploads/2025/10/MC20338.pdf#page=2",
@@ -48,5 +60,5 @@ class ca_wdp_income_eligible(Variable):
     defined_for = StateCode.CA
 
     def formula(person, period, parameters):
-        passes_250_percent, _ = ca_wdp_income_tests(person, period, parameters)
+        passes_250_percent, _ = stored_ca_wdp_income_tests(person, period, parameters)
         return passes_250_percent

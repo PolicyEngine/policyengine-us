@@ -634,3 +634,260 @@
   output:
     # Explicit is_tax_unit_dependent: false on a 16-year-old counts ($12,000 + $1,200) / 12 = $1,100.
     tx_ccs_countable_income: 1_100
+
+# 85% of the monthly state median income (SMI) for sizes 2, 5 and 15. TWC's
+# contract year runs October to September. Through September 2025, $103,213 *
+# (0.68, 1.16, 1.59) * 0.85 / 12 = $4,971.43, $8,480.67, $11,624.36, and TWC
+# prints $4,971, $8,481, $11,624. From October 2025, $108,284 gives $5,215.68,
+# $8,897.34, $12,195.49, and TWC prints $5,216, $8,897, $12,195. TWC's
+# published limits from October 2026 are $5,406, $9,223, $12,641.
+- name: Families at each contract year's printed limit qualify
+  period: 2026-10
+  input:
+    state_code: &states_smi {2025: [TX, TX, TX], 2026: [TX, TX, TX]}
+    tx_ccs_family_size: &sizes_smi {2025-09: [2, 5, 15], 2025-10: [2, 5, 15], 2026-09: [2, 5, 15], 2026-10: [2, 5, 15]}
+    tx_ccs_countable_income:
+      2025-09: [4_971, 8_481, 11_624]
+      2025-10: [5_216, 8_897, 12_195]
+      2026-09: [5_216, 8_897, 12_195]
+      2026-10: [5_406, 9_223, 12_641]
+  output:
+    tx_ccs_income_eligible:
+      2025-09: [true, true, true]
+      2025-10: [true, true, true]
+      2026-09: [true, true, true]
+      2026-10: [true, true, true]
+
+- name: Families one cent above each contract year's printed limit fail
+  period: 2026-10
+  input:
+    state_code: *states_smi
+    tx_ccs_family_size: *sizes_smi
+    tx_ccs_countable_income:
+      2025-09: [4_971.01, 8_481.01, 11_624.01]
+      2025-10: [5_216.01, 8_897.01, 12_195.01]
+      2026-09: [5_216.01, 8_897.01, 12_195.01]
+      2026-10: [5_406.01, 9_223.01, 12_641.01]
+  output:
+    tx_ccs_income_eligible:
+      2025-09: [false, false, false]
+      2025-10: [false, false, false]
+      2026-09: [false, false, false]
+      2026-10: [false, false, false]
+
+- name: Families between the old and new medians qualify from October 2025
+  period: 2025-10
+  input:
+    state_code: {2025: [TX, TX]}
+    tx_ccs_family_size: {2025-09: [2, 15], 2025-10: [2, 15]}
+    tx_ccs_countable_income: {2025-09: [5_100, 12_000], 2025-10: [5_100, 12_000]}
+  output:
+    # $4,971 < $5,100 <= $5,216 and $11,624 < $12,000 <= $12,195.
+    tx_ccs_income_eligible: {2025-09: [false, false], 2025-10: [true, true]}
+
+- name: Families of ten and three at the printed limit for contract year 2024
+  period: 2024-09
+  input:
+    state_code: {2024: [TX, TX, TX, TX]}
+    tx_ccs_family_size: [10, 10, 3, 3]
+    tx_ccs_countable_income: [9_636, 9_636.01, 5_621, 5_621.01]
+  output:
+    # Ten: $94,466 * 1.44 * 0.85 / 12 = $9,635.53. TWC prints $9,636.
+    # Three: $94,466 * 0.84 * 0.85 / 12 = $5,620.73. TWC prints $5,621.
+    # One cent more is above the limit.
+    tx_ccs_income_eligible: [true, false, true, false]
+
+- name: A family of four at the printed limit for contract year 2026
+  period: 2026-09
+  input:
+    state_code: {2026: [TX, TX]}
+    tx_ccs_family_size: [4, 4]
+    tx_ccs_countable_income: [7_670, 7_670.01]
+  output:
+    # $108,284 * 0.85 / 12 = $7,670.12. TWC prints $7,670.
+    tx_ccs_income_eligible: [true, false]
+
+- name: Two earners who together reach the printed limit qualify
+  period: 2024-09
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent1: {age: {2024: 35}, employment_income: {2024: 49_152.60}}
+      parent2: {age: {2024: 35}, employment_income: {2024: 18_299.40}}
+      child: {age: {2024: 4}}
+    households:
+      home: {members: [parent1, parent2, child], state_code: {2024: TX}}
+  output:
+    # ($49,152.60 + $18,299.40) / 12 = $67,452 / 12 = $5,621, the printed
+    # limit for three. In 32 bits the sum is $5,621.0005.
+    tx_ccs_countable_income: 5_621
+    tx_ccs_income_eligible: true
+
+- name: Both incomes exceed the printed two-person limit in September 2020
+  period: 2020-09
+  input:
+    state_code: {2020: [TX, TX]}
+    tx_ccs_family_size: [2, 2]
+    tx_ccs_countable_income: [3_775.06, 3_775.07]
+  output:
+    # WD Letter 20-19 attachment 1 gives $3,775 monthly for two.
+    # $3,775.06 and $3,775.07 both exceed $3,775.
+    tx_ccs_income_eligible: [false, false]
+
+- name: Two people at the monthly BCY 2020 limit and on either side
+  period: 2020-09
+  input:
+    state_code: {2019: [TX, TX, TX], 2020: [TX, TX, TX]}
+    tx_ccs_family_size:
+      2019-09: &pairs [2, 2, 2]
+      2019-10: *pairs
+      2020-09: *pairs
+      2020-10: *pairs
+    tx_ccs_countable_income:
+      2019-09: &pair_income [3_774.99, 3_775, 3_775.01]
+      2019-10: *pair_income
+      2020-09: *pair_income
+      2020-10: *pair_income
+  output:
+    # WD Letter 20-19 attachment 1 gives $3,775 monthly, then $3,954 in BCY 2021.
+    tx_ccs_income_eligible:
+      2019-09: [false, false, false]
+      2019-10: [true, true, false]
+      2020-09: [true, true, false]
+      2020-10: [true, true, true]
+
+- name: Dallas monthly countable income exceeds the two-person limit until October
+  period: 2020
+  input:
+    people:
+      parent: {age: 35, employment_income: 45_300.76, weekly_hours_worked: 40}
+      child: {age: 3, is_tax_unit_dependent: true, is_citizen_or_legal_immigrant: true}
+    households:
+      home: {members: [parent, child], state_code: TX, county: DALLAS_COUNTY_TX}
+  output:
+    # $45,300.76 / 12 = $3,775.0633. Compare monthly income with $3,775 and $3,954.
+    tx_ccs_income_eligible:
+      2020-01: false
+      2020-02: false
+      2020-03: false
+      2020-04: false
+      2020-05: false
+      2020-06: false
+      2020-07: false
+      2020-08: false
+      2020-09: false
+      2020-10: true
+      2020-11: true
+      2020-12: true
+
+- name: Seven people use the higher printed monthly limit in September 2020
+  period: 2020-09
+  input:
+    state_code: {2020: [TX, TX, TX]}
+    tx_ccs_family_size: [7, 7, 7]
+    employment_income: {2020: [89_935.32, 89_935.44, 89_940.12]}
+  output:
+    # $7,494.61 and $7,494.62 qualify under $7,495, but $7,495.01 exceeds it.
+    tx_ccs_income_eligible: [true, true, false]
+
+- name: Income above and below the unrounded limits beyond fifteen people
+  period: 2026-09
+  input:
+    state_code: {2024: TX, 2025: TX, 2026: TX}
+    tx_ccs_family_size: {2024-09: 16, 2025-09: 17, 2026-09: 16}
+    employment_income: {2024: 130_079.88, 2025: 144_756.12, 2026: 149_112}
+  output:
+    # $10,839.99 > $94,466 × 1.62 × 85% / 12 = $10,839.9735.
+    # $12,063.01 < $103,213 × 1.65 × 85% / 12 = $12,063.019375.
+    # $12,426 > $108,284 × 1.62 × 85% / 12 = $12,425.589.
+    tx_ccs_income_eligible: {2024-09: false, 2025-09: true, 2026-09: false}
+
+- name: Annual cents for two earners and monthly overrides stay within each family
+  period: 2026-10
+  input:
+    people:
+      a: &first_earner {age: {2026: 35}, employment_income: {2026: 20_025.56}}
+      b: {age: {2026: 35}, employment_income: {2026: 60_110.43}}
+      c: &young_child {age: {2026: 3}}
+      d: *first_earner
+      e: {age: {2026: 35}, employment_income: {2026: 60_110.44}}
+      f: *young_child
+      g: *first_earner
+      h: {age: {2026: 35}, employment_income: {2026: 60_110.45}}
+      i: *young_child
+      j: *first_earner
+      k: {age: {2026: 35}, employment_income: {2026: 70_000}}
+      l: *young_child
+    spm_units:
+      below: {members: &below [a, b, c]}
+      equal: {members: &equal [d, e, f]}
+      above: {members: &above [g, h, i], tx_ccs_countable_income: {2026-11: 0}}
+      entered:
+        members: &entered [j, k, l]
+        tx_ccs_countable_income: {2026-10: 6_677.99, 2026-11: 6_678, 2026-12: 6_678.01}
+    households:
+      one: {members: *below, state_code: {2026: TX}}
+      two: {members: *equal, state_code: {2026: TX}}
+      three: {members: *above, state_code: {2026: TX}}
+      four: {members: *entered, state_code: {2026: TX}}
+  output:
+    # $80,135.99, $80,136 and $80,136.01 against 12 × $6,678.
+    # The third family's zero applies only in November.
+    tx_ccs_income_eligible:
+      2026-10: [true, true, false, true]
+      2026-11: [true, true, true, true]
+      2026-12: [true, true, false, false]
+
+- name: Count each source once and annualize recurring monthly compensation after recovering cents
+  period: 2026-10
+  input:
+    state_code: {2026: TX}
+    tx_ccs_family_size: {2026-10: 3, 2026-11: 3}
+    employment_income: {2026: 20_025.56}
+    interest_income: {2026: 60_110.32}
+    tx_ccs_recurring_workers_compensation: {2026-10: 0.01, 2026-11: 0.02}
+  output:
+    # $80,135.88 + 12 × $0.01 = $80,136. November adds another $0.12.
+    tx_ccs_income_eligible: {2026-10: true, 2026-11: false}
+
+- name: September 2020 printed monthly limits for one through fifteen and a cent above
+  period: 2020-09
+  input:
+    state_code:
+      2020: [TX, TX, TX, TX, TX, TX, TX, TX, TX, TX, TX, TX, TX, TX, TX,
+             TX, TX, TX, TX, TX, TX, TX, TX, TX, TX, TX, TX, TX, TX, TX]
+    tx_ccs_family_size: [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8,
+                         9, 9, 10, 10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15]
+    # WD Letter 20-19, attachment 1. Round 85% of adjusted $78,375 / 12.
+    tx_ccs_countable_income: [
+      2887, 2887.01, 3775, 3775.01, 4663, 4663.01, 5552, 5552.01,
+      6440, 6440.01, 7328, 7328.01, 7495, 7495.01, 7661, 7661.01,
+      7828, 7828.01, 7994, 7994.01, 8161, 8161.01, 8327, 8327.01,
+      8494, 8494.01, 8660, 8660.01, 8827, 8827.01]
+  output:
+    tx_ccs_income_eligible: [
+      true, false, true, false, true, false, true, false, true, false,
+      true, false, true, false, true, false, true, false, true, false,
+      true, false, true, false, true, false, true, false, true, false]
+
+- name: Three at $4663.25 lose eligibility and four at $5551.80 gain it under BCY 2020
+  period: 2020-09
+  input:
+    state_code: {2019: [TX, TX], 2020: [TX, TX]}
+    tx_ccs_family_size:
+      2019-09: &sizes34 [3, 4]
+      2019-10: *sizes34
+      2020-09: *sizes34
+      2020-10: *sizes34
+    tx_ccs_countable_income:
+      2019-09: &income34 [4663.25, 5551.80]
+      2019-10: *income34
+      2020-09: *income34
+      2020-10: *income34
+  output:
+    # $4,663.3125 rounds down and $5,551.5625 rounds up for BCY 2020.
+    tx_ccs_income_eligible:
+      2019-09: [false, false]
+      2019-10: [false, true]
+      2020-09: [false, true]
+      2020-10: [true, true]

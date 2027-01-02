@@ -1,0 +1,25 @@
+- name: Unknown, zero and positive bills are handled separately for each tax unit
+  period: 2025
+  input:
+    state_code: [MN, MN, MN]
+    age: [40, 40, 40]
+    mn_homestead_credit_refund_household_income: [0, 0, 0]
+    real_estate_taxes: [4_000, 4_000, 4_000]
+    mn_homestead_credit_refund_qualified_property_taxes: [-1, 0, 4_000]
+  output:
+    mn_homestead_credit_refund_property_taxes: [4_000, 0, 4_000]
+    mn_homestead_credit_refund_eligible: [true, false, true]
+    # $4,000 x 88% exceeds the $3,480 cap. Add round($3,480 x 14.88%) = $518.
+    mn_homestead_credit_refund: [3_998, 0, 3_998]
+
+- name: An omitted bill uses the property taxes paid
+  period: 2025
+  input:
+    state_code: MN
+    age: 40
+    real_estate_taxes: 4_000
+    mn_homestead_credit_refund_household_income: 0
+  output:
+    mn_homestead_credit_refund_property_taxes: 4_000
+    # The capped $3,480 plus the $518 increase gives $3,998.
+    mn_homestead_credit_refund: 3_998

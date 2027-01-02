@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mo.dese.ccs.mo_ccs_maximum_daily_benefit import (
+    short_visit,
+)
+from policyengine_us.variables.gov.states.mo.dese.ccs.income.mo_ccs_adjusted_income import (
+    chart_income,
+)
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
 from policyengine_us.variables.gov.states.mo.dese.ccs.copay.mo_ccs_assigned_fee_tier import (
     latest_assigned_fee_tier,
@@ -6,6 +12,37 @@ from policyengine_us.variables.gov.states.mo.dese.ccs.copay.mo_ccs_assigned_fee_
 from policyengine_us.variables.gov.states.mo.dese.ccs.mo_ccs_time_category import (
     MOCCSTimeCategory,
 )
+
+
+MAX_CHART_SIZE = 20
+
+
+def raw_fee_tier(spm_unit, period, parameters, size):
+    """Read the dated chart before applying fee assignments or exemptions."""
+    charts = parameters(period).gov.states.mo.dese.ccs.copay.tier
+    adjusted = spm_unit("mo_ccs_adjusted_income", period)
+    gross = spm_unit("mo_ccs_countable_income", period)
+    largest = charts.size_20.calc(adjusted)
+    if period.start < (2025, 10, 1):
+        return select(
+            [size == n for n in range(1, MAX_CHART_SIZE)],
+            [
+                getattr(charts, f"size_{n}").calc(adjusted)
+                for n in range(1, MAX_CHART_SIZE)
+            ],
+            default=largest,
+        ), gross
+
+    cents, monthly_gross = chart_income(spm_unit, period, parameters)
+    tier = largest
+    for n in range(1, MAX_CHART_SIZE + 1):
+        chart = getattr(charts, f"size_{n}")
+        # The next threshold is the inclusive monthly top plus 0.0001.
+        tops = np.rint(np.array(chart.thresholds[1:]) * 100) * MONTHS_IN_YEAR
+        index = np.searchsorted(tops, cents, side="left")
+        tier = where(size == n, np.asarray(chart.amounts)[index], tier)
+    supported = (size >= 1) & (size <= MAX_CHART_SIZE)
+    return tier, where(supported, monthly_gross, gross)
 
 
 class mo_ccs_copay(Variable):
@@ -41,25 +78,11 @@ class mo_ccs_copay(Variable):
             | (waiver.special_needs & spm_unit.any(family_child & is_special_needs))
         )
 
-        # The sliding fee tier is read from the household-size ladder by
-        # monthly adjusted gross income (5 CSR 25-200.060(3)(C)1). Households
-        # larger than the largest published size (20) use the largest size
-        # column.
-        adjusted_income = spm_unit("mo_ccs_adjusted_income", period)
         size = spm_unit("spm_unit_size", period.this_year)
-        max_size = 20
-        tier = select(
-            [size == n for n in range(1, max_size)],
-            [
-                getattr(p.tier, f"size_{n}").calc(adjusted_income)
-                for n in range(1, max_size)
-            ],
-            default=getattr(p.tier, f"size_{max_size}").calc(adjusted_income),
-        )
+        tier, gross_income = raw_fee_tier(spm_unit, period, parameters, size)
 
         # Tier zero is the chart's annual minimum. The gross-income tests
         # also assign that tier. Countable income excludes Temporary Assistance.
-        gross_income = spm_unit("mo_ccs_countable_income", period)
         tanf_only = spm_unit("is_tanf_enrolled", period) & (gross_income == 0)
         state = spm_unit.household("state_code_str", period.this_year)
         # Use the SMI in effect this month. The chart's SMI row uses annual
@@ -100,7 +123,12 @@ class mo_ccs_copay(Variable):
         # Children with special needs were individually exempt even before
         # the family waiver (5 CSR 25-200.060(3)(C)4).
         days = person("childcare_attending_days_per_month", period.this_year)
-        pays_sliding_fee = is_eligible_child & ~is_special_needs & (days > 0)
+        pays_sliding_fee = (
+            is_eligible_child
+            & ~is_special_needs
+            & (days > 0)
+            & ~short_visit(person, period, parameters)
+        )
         monthly_fee = spm_unit.sum(daily_fee * days * pays_sliding_fee)
 
         # Both fees require at least one nonexempt child in care.

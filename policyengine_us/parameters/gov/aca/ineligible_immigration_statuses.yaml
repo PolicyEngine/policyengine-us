@@ -1,4 +1,4 @@
-description: The Affordable Care Act excludes these immigration statuses from Premium Tax Credit eligibility. 
+description: The Affordable Care Act excludes these immigration statuses from Premium Tax Credit eligibility.
 values:
   2014-01-01:
     - DACA
@@ -27,6 +27,8 @@ values:
     - CONDITIONAL_ENTRANT
     - T_STATUS_OR_PRIMA_FACIE_APPLICATION
     - QUALIFIED_BATTERED_NONCITIZEN
+    - NONIMMIGRANT
+    - ASYLUM_APPLICANT
 
 metadata:
   label: ACA Premium Tax Credit ineligible immigration statuses

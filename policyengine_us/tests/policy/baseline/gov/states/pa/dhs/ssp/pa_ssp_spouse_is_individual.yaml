@@ -1,0 +1,116 @@
+# POMS SI 01415.058 K.2.b NOTE; POMS SI PHI01415.010, Appendix I, note 2.
+- name: PA spouses are individuals from the month after the move into a personal care home
+  period: 2026
+  input:
+    people:
+      # Entered for the year alone: January is a later month.
+      resident: {age: 70, pa_ssp_care_home: PERSONAL_CARE}
+      resident_spouse: {age: 70, pa_ssp_care_home: PERSONAL_CARE}
+      # At home in December, so January is the month of the move.
+      mover: {age: 70, pa_ssp_care_home: {2025-12: NONE, 2026: PERSONAL_CARE}}
+      mover_spouse: {age: 70, pa_ssp_care_home: {2025-12: NONE, 2026: PERSONAL_CARE}}
+      husband: {age: 70}
+      wife: {age: 70}
+    marital_units:
+      m1: {members: [resident, resident_spouse]}
+      m2: {members: [mover, mover_spouse]}
+      m3: {members: [husband, wife]}
+    tax_units:
+      t1: {members: [resident, resident_spouse]}
+      t2: {members: [mover, mover_spouse]}
+      t3: {members: [husband, wife]}
+    households:
+      h1: {members: [resident, resident_spouse], state_code: PA}
+      h2: {members: [mover, mover_spouse], state_code: PA}
+      h3: {members: [husband, wife], state_code: PA}
+  output:
+    pa_ssp_spouse_is_individual:
+      2026-01: [true, true, false, false, false, false]
+      2026-02: [true, true, true, true, false, false]
+      2026-12: [true, true, true, true, false, false]
+
+- name: PA spouses are individuals from July when one of them moves in in June
+  period: 2026
+  input:
+    people:
+      mover: {age: 70, pa_ssp_care_home: {2026-05: NONE, 2026-06: PERSONAL_CARE, 2026-07: PERSONAL_CARE, 2026-08: PERSONAL_CARE, 2026-09: PERSONAL_CARE, 2026-10: PERSONAL_CARE, 2026-11: PERSONAL_CARE, 2026-12: PERSONAL_CARE}}
+      at_home: {age: 70}
+      # A blank May means no home for Medicaid. June is the move month,
+      # so separate tests start in July. SSI and the supplement start in June.
+      no_history: {age: 70, pa_ssp_care_home: {2026-06: PERSONAL_CARE, 2026-07: PERSONAL_CARE, 2026-08: PERSONAL_CARE, 2026-09: PERSONAL_CARE, 2026-10: PERSONAL_CARE, 2026-11: PERSONAL_CARE, 2026-12: PERSONAL_CARE}}
+      no_history_at_home: {age: 70}
+      # In domiciliary care a month without an entry counts as no care home.
+      domiciliary: {age: 70, pa_ssp_care_home: {2026-06: DOMICILIARY_CARE, 2026-07: DOMICILIARY_CARE, 2026-08: DOMICILIARY_CARE, 2026-09: DOMICILIARY_CARE, 2026-10: DOMICILIARY_CARE, 2026-11: DOMICILIARY_CARE, 2026-12: DOMICILIARY_CARE}}
+      domiciliary_at_home: {age: 70}
+    marital_units:
+      m1: {members: [mover, at_home]}
+      m2: {members: [no_history, no_history_at_home]}
+      m3: {members: [domiciliary, domiciliary_at_home]}
+    tax_units:
+      t1: {members: [mover, at_home]}
+      t2: {members: [no_history, no_history_at_home]}
+      t3: {members: [domiciliary, domiciliary_at_home]}
+    households:
+      h1: {members: [mover, at_home], state_code: PA}
+      h2: {members: [no_history, no_history_at_home], state_code: PA}
+      h3: {members: [domiciliary, domiciliary_at_home], state_code: PA}
+  output:
+    pa_ssp_spouse_is_individual:
+      2026-05: [false, false, false, false, false, false]
+      2026-06: [false, false, false, false, false, false]
+      2026-07: [true, true, true, true, true, true]
+    pa_ssp_personal_care_separation:
+      2026-06: [false, false, true, true, false, false]
+      2026-07: [true, true, true, true, false, false]
+
+- name: PA spouses in domiciliary care are individuals only when one of them lives there
+  period: 2026-01
+  input:
+    people:
+      # The couple "is considered to be living in their own household" (note 2).
+      together: {age: 70, pa_ssp_care_home: DOMICILIARY_CARE}
+      together_spouse: {age: 70, pa_ssp_care_home: DOMICILIARY_CARE}
+      # Separate households (POMS SI 00501.154 A.1; SI 00835.790 A.2).
+      resident: {age: 70, pa_ssp_care_home: DOMICILIARY_CARE}
+      at_home: {age: 70}
+      husband: {age: 70}
+      wife: {age: 70}
+      single: {age: 70, pa_ssp_care_home: PERSONAL_CARE}
+      ohio_husband: {age: 70, pa_ssp_care_home: PERSONAL_CARE}
+      ohio_wife: {age: 70, pa_ssp_care_home: PERSONAL_CARE}
+    marital_units:
+      m1: {members: [together, together_spouse]}
+      m2: {members: [resident, at_home]}
+      m3: {members: [husband, wife]}
+      m4: {members: [single]}
+      m5: {members: [ohio_husband, ohio_wife]}
+    tax_units:
+      t1: {members: [together, together_spouse]}
+      t2: {members: [resident, at_home]}
+      t3: {members: [husband, wife]}
+      t4: {members: [single]}
+      t5: {members: [ohio_husband, ohio_wife]}
+    households:
+      h1: {members: [together, together_spouse], state_code: PA}
+      h2: {members: [resident, at_home], state_code: PA}
+      h3: {members: [husband, wife], state_code: PA}
+      h4: {members: [single], state_code: PA}
+      h5: {members: [ohio_husband, ohio_wife], state_code: OH}
+  output:
+    pa_ssp_spouse_is_individual:
+      [false, false, true, true, false, false, false, false, false]
+
+- name: PA spouse in a Medicaid facility keeps the rules for that facility
+  period: 2026-01
+  input:
+    people:
+      resident: {age: 70, pa_ssp_care_home: PERSONAL_CARE}
+      facility_spouse: {age: 70, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true}
+    marital_units:
+      m1: {members: [resident, facility_spouse]}
+    tax_units:
+      t1: {members: [resident, facility_spouse]}
+    households:
+      h1: {members: [resident, facility_spouse], state_code: PA}
+  output:
+    pa_ssp_spouse_is_individual: [true, false]

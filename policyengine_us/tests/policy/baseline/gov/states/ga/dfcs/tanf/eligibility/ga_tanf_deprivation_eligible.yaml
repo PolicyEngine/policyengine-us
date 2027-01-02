@@ -735,3 +735,347 @@
       household: {members: [person1, person2, person3], state_code: GA}
   output:
     ga_tanf_deprivation_eligible: true
+
+# Enrolled families, no care. Section 1319: 7 × $400 = $2,800 exceeds $500.
+# Sections 1605, 1615 and Appendix A: $400 - $250 = $150 countable.
+# Three members get 12 × ($424 - $150) = $3,288.
+# Four get 12 × min($330, $500 - $150) = $3,960.
+- name: Case 32, only the second home has a teenager old enough to be the younger child's parent.
+  period: 2026
+  input:
+    people:
+      parent: &parent35 {age: 35, tax_unit_role_input: HEAD, own_children_in_household: 2}
+      partner: &partner48 {age: 48, tax_unit_role_input: HEAD, employment_income_before_lsr: 4_800}
+      child: &shared {age: 10, tax_unit_role_input: DEPENDENT, ga_tanf_lives_with_both_parents: true}
+      sibling: &sibling {age: 15, tax_unit_role_input: DEPENDENT}
+      other_parent: *parent35
+      other_partner: *partner48
+      other_child: {<<: *shared, age: 3}
+      other_sibling: {<<: *sibling, age: 17}
+    tax_units:
+      first: &first_return {members: [parent, child, sibling]}
+      second: &partner_return {members: [partner]}
+      third: {members: [other_parent, other_child, other_sibling]}
+      fourth: {members: [other_partner]}
+    marital_units:
+      a: &parent_only {members: [parent]}
+      b: *partner_return
+      c: &child_alone {members: [child]}
+      d: &sibling_only {members: [sibling]}
+      e: {members: [other_parent]}
+      f: {members: [other_partner]}
+      g: {members: [other_child]}
+      h: {members: [other_sibling]}
+    spm_units:
+      first: &enrolled
+        members: [parent, partner, child, sibling]
+        is_tanf_enrolled: true
+        child_care_subsidies: 0
+      second: {<<: *enrolled, members: [other_parent, other_partner, other_child, other_sibling]}
+    households:
+      first: &four_ga {members: [parent, partner, child, sibling], state_code: GA}
+      second: {members: [other_parent, other_partner, other_child, other_sibling], state_code: GA}
+  output:
+    ga_tanf_assistance_unit_size:
+      2026-01: [4, 3]
+    ga_tanf: [3_960, 3_288]
+
+- name: Case 33, a 12-year gap leaves the working parent identifiable.
+  period: 2026
+  input: &siblings
+    people: &gap12
+      parent: *parent35
+      partner: *partner48
+      child: {<<: *shared, age: 5}
+      sibling: {<<: *sibling, age: 17}
+    tax_units:
+      first: *first_return
+      second: *partner_return
+    marital_units: &four_single
+      a: *parent_only
+      b: *partner_return
+      c: *child_alone
+      d: *sibling_only
+    spm_units:
+      unit: *enrolled
+    households:
+      home: *four_ga
+  output:
+    ga_tanf: 3_960
+
+- name: Case 34, a 13-year gap leaves the second parent unresolved.
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      <<: *gap12
+      child: {<<: *shared, age: 4}
+  output:
+    ga_tanf: 3_288
+
+- name: Case 35, the same teenager could parent the baby but not the ten-year-old.
+  period: 2026
+  input:
+    people:
+      parent: {<<: *parent35, own_children_in_household: 3}
+      partner: *partner48
+      child: *shared
+      sibling: *sibling
+      baby: &baby {<<: *shared, age: 1}
+    tax_units:
+      first: {members: [parent, child, sibling, baby]}
+      second: *partner_return
+    marital_units:
+      <<: *four_single
+      e: &baby_only {members: [baby]}
+    spm_units:
+      unit: {<<: *enrolled, members: [parent, partner, child, sibling, baby]}
+    households:
+      home: {members: [parent, partner, child, sibling, baby], state_code: GA}
+  output:
+    ga_tanf_is_deprived_child:
+      2026-01: [false, false, true, true, false]
+    ga_tanf_assistance_unit_size:
+      2026-01: 4
+    ga_tanf: 3_960
+
+# Neither parent works. The sister's $400 cannot qualify the baby under
+# Sections 1315 and 1319, so the grant is 12 × $0 = $0 instead of $3,960.
+- name: Case 36, an unclaimed teenage filer makes the working sister an uncertain choice.
+  period: 2026
+  input: &young_family
+    people: &young_people
+      mother: &mother {age: 18, person_id: 1, tax_unit_role_input: HEAD, own_children_in_household: 1}
+      father: &father {age: 17, person_id: 2, tax_unit_role_input: HEAD, claimed_as_dependent_on_another_return: false}
+      sister: &worker22 {age: 22, tax_unit_role_input: HEAD, employment_income_before_lsr: 4_800}
+      baby: *baby
+    tax_units:
+      first: &mother_return {members: [mother, baby]}
+      second: &father_return {members: [father]}
+      third: &sister_return {members: [sister]}
+    marital_units:
+      a: &mother_only {members: [mother]}
+      b: *father_return
+      c: *sister_return
+      d: *baby_only
+    spm_units:
+      unit: {<<: *enrolled, members: [mother, father, sister, baby]}
+    households:
+      home: {members: [mother, father, sister, baby], state_code: GA}
+  output:
+    ga_tanf: 0
+
+- name: Case 37, only the mother is named and the unclaimed teenage filer reports a child.
+  period: 2026
+  input:
+    <<: *young_family
+    people: &one_named
+      <<: *young_people
+      father: &teen_parent {<<: *father, own_children_in_household: 1}
+      baby: &mother_named {<<: *baby, parent_1_id: 1}
+  output:
+    ga_tanf: 0
+
+- name: Case 38, a claimed teenage filer reporting a child also leaves parentage open.
+  period: 2026
+  input:
+    <<: *young_family
+    people:
+      <<: *one_named
+      father: {<<: *teen_parent, claimed_as_dependent_on_another_return: true}
+  output:
+    ga_tanf: 0
+
+- name: Case 39, both named parents lack a workforce connection.
+  period: 2026
+  input:
+    <<: *young_family
+    people:
+      <<: *one_named
+      baby: &both_named {<<: *mother_named, parent_2_id: 2}
+  output:
+    ga_tanf: 0
+
+- name: Case 40, the working adult is the named second parent.
+  period: 2026
+  input:
+    people:
+      mother: *mother
+      father: {<<: *worker22, person_id: 2}
+      baby: *both_named
+    tax_units:
+      first: *mother_return
+      second: *father_return
+    marital_units:
+      a: *mother_only
+      b: *father_return
+      c: *baby_only
+    spm_units:
+      unit: {<<: *enrolled, members: [mother, father, baby]}
+    households:
+      home: {members: [mother, father, baby], state_code: GA}
+  output:
+    ga_tanf: 3_288
+
+# Sections 1305 and 1347 include a full-time student under 19.
+# Either parent can supply the work. Three members get 12 × ($424 - $150)
+# = $3,288 instead of $0 or the two-member 12 × ($356 - $150) = $2,472.
+- name: Case 41, the dependent partner works and the only shared child is an 18-year-old student.
+  period: 2026
+  input: &student_family
+    people: &student_people
+      parent: &parent42 {age: 42, tax_unit_role_input: HEAD, own_children_in_household: 1}
+      partner: {age: 41, tax_unit_role_input: DEPENDENT, employment_income_before_lsr: 4_800}
+      child: &student {<<: *shared, age: 18, is_full_time_student: true, is_in_secondary_school: true}
+    tax_units:
+      first: {members: [parent, partner, child]}
+    marital_units:
+      a: *parent_only
+      b: *partner_return
+      c: *child_alone
+    spm_units:
+      unit: {<<: *enrolled, members: [parent, partner, child]}
+    households:
+      home: {members: [parent, partner, child], state_code: GA}
+  output: &student_grant
+    ga_tanf_assistance_unit_size:
+      2026-01: 3
+    ga_tanf: 3_288
+
+- name: Case 42, the first parent works and the dependent partner also belongs in the unit.
+  period: 2026
+  input:
+    <<: *student_family
+    people:
+      parent: {<<: *parent42, employment_income_before_lsr: 4_800}
+      partner: {age: 41, tax_unit_role_input: DEPENDENT}
+      child: *student
+  output: *student_grant
+
+- name: Case 43, an 18-year-old out of school is too old.
+  period: 2026
+  input:
+    <<: *student_family
+    people:
+      <<: *student_people
+      child: {<<: *shared, age: 18}
+  output: &aged_out
+    ga_tanf_child_age_eligible:
+      2026-01: [false, false, false]
+    ga_tanf: 0
+
+- name: Case 44, a full-time student aged 19 is too old.
+  period: 2026
+  input:
+    <<: *student_family
+    people:
+      <<: *student_people
+      child: {<<: *student, age: 19}
+  output: *aged_out
+
+- name: Case 45, the grandmother's partner cannot supply the baby's workforce connection.
+  period: 2026
+  input:
+    people:
+      grandmother: {age: 45, tax_unit_role_input: HEAD, own_children_in_household: 1}
+      daughter: {<<: *sibling, age: 16}
+      baby: *baby
+      father: *father
+      partner: {<<: *partner48, age: 47}
+    tax_units:
+      first: {members: [grandmother, daughter, baby]}
+      second: *father_return
+      third: *partner_return
+    marital_units:
+      a: {members: [grandmother]}
+      b: {members: [daughter]}
+      c: *baby_only
+      d: *father_return
+      e: *partner_return
+    spm_units:
+      unit: {<<: *enrolled, members: [grandmother, daughter, baby, father, partner]}
+    households:
+      home: {members: [grandmother, daughter, baby, father, partner], state_code: GA}
+  output:
+    # Five got 12 × min($378, $573 - $150) = $4,536. The partner still
+    # counts under the general membership rule, leaving four and $3,960.
+    ga_tanf_assistance_unit_size:
+      2026-01: 4
+    ga_tanf: 3_960
+
+- name: December earnings check for a parent who last worked in May
+  period: 2026-01
+  input:
+    people:
+      a1: &former_worker {person_id: 1, age: 35, employment_income_before_lsr: {2025: 6000, 2026: 0}}
+      a2: &other_parent {person_id: 2, age: 33}
+      a3: &their_child {person_id: 3, age: 8, parent_1_id: 1, parent_2_id: 2}
+    spm_units:
+      a: &unit_a {members: [a1, a2, a3]}
+    households:
+      # State the prior year's residence too, so December is tested in Georgia.
+      a: &home_a {members: [a1, a2, a3], state_code: &ga_both_years {2025: GA, 2026: GA}}
+  output:
+    # Section 1319 counts July through January. The $6,000 earned
+    # January through May is outside that window, leaving $0 < $500.
+    ga_tanf: 0
+
+- name: December earnings check with another family's zero entered last
+  period: 2026-01
+  input:
+    people:
+      a1: *former_worker
+      a2: *other_parent
+      a3: *their_child
+      b1: &single_parent {person_id: 4, age: 35, tanf_gross_earned_income: {2025-12: 0}}
+      b2: &single_child {person_id: 5, age: 8}
+    spm_units:
+      a: *unit_a
+      b: &unit_b {members: [b1, b2]}
+    households:
+      a: *home_a
+      b: &home_b {members: [b1, b2], state_code: *ga_both_years}
+  output:
+    # A still has $0 in the window. B gets min($235, $356 - $0).
+    ga_tanf: [0, 235]
+
+- name: December earnings check with another family's zero entered first
+  period: 2026-01
+  input:
+    people:
+      b1: *single_parent
+      b2: *single_child
+      a1: *former_worker
+      a2: *other_parent
+      a3: *their_child
+    spm_units:
+      b: *unit_b
+      a: *unit_a
+    households:
+      b: *home_b
+      a: *home_a
+  output:
+    # Reversing the families preserves B's $235 and A's $0.
+    ga_tanf: [235, 0]
+
+- name: December earnings check one cent below the section 1319 minimum
+  period: 2026-01
+  input:
+    <<: *two_parents
+    people:
+      <<: *parents_and_child
+      person1: {age: 42, person_id: 1, ga_tanf_gross_earned_income: {2025-12: 499.99, 2026-01: 0}}
+  output:
+    # $499.99 + six zero months falls short of $500.
+    ga_tanf: 0
+
+- name: December earnings check one cent above the section 1319 minimum
+  period: 2026-01
+  input:
+    <<: *two_parents
+    people:
+      <<: *parents_and_child
+      person1: {age: 42, person_id: 1, ga_tanf_gross_earned_income: {2025-12: 500.01, 2026-01: 0}}
+  output:
+    # $500.01 qualifies as in case 29. No January income reduces the $280 grant.
+    ga_tanf: 280

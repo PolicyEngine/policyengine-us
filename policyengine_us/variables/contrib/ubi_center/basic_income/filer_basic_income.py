@@ -15,5 +15,5 @@ class filer_basic_income(Variable):
 
     def formula(tax_unit, period, parameters):
         person = tax_unit.members
-        not_dependent = ~person("is_tax_unit_dependent", period)
-        return tax_unit.sum(not_dependent * person("basic_income_person", period))
+        on_return = on_federal_return(person, period)
+        return tax_unit.sum(on_return * person("basic_income_person", period))

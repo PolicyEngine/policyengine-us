@@ -1,0 +1,11 @@
+description: >-
+  The IRS applies the child rate below this age at the beginning of the month.
+values:
+  2014-01-01: 18
+metadata:
+  unit: year
+  period: year
+  label: Individual shared responsibility child age limit
+  reference:
+    - title: 26 U.S.C. 5000A(c)(3)(C) (2016)
+      href: https://www.govinfo.gov/content/pkg/USCODE-2016-title26/html/USCODE-2016-title26-subtitleD-chap48-sec5000A.htm

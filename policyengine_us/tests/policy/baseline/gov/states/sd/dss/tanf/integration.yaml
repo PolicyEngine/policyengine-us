@@ -814,7 +814,7 @@
     sd_tanf: 672
     sd_tanf_uses_earlier_rules: {2026: true}
 
-- name: Secondary attendance intensity is unknown
+- name: Secondary attendance counts as full time when its intensity isn't entered
   period: 2026-07
   input:
     people:
@@ -829,7 +829,7 @@
       home: {members: [adult, second, third], state_code: {2026: SD}}
   output:
     sd_tanf: 672
-    sd_tanf_uses_earlier_rules: {2026: true}
+    sd_tanf_uses_earlier_rules: {2026: false}
 
 - name: Nonstudent aged 18 is the child of the parent and not a spouse
   period: 2026-07
@@ -1041,7 +1041,7 @@
       second_home: {members: [grandparent, second], state_code: {2026: SD}}
   output:
     sd_tanf_uses_earlier_rules: {2026: [true, false]}
-    sd_tanf: [601, 414]
+    sd_tanf: [414, 414]
 
 - name: A linked parent elsewhere in the home keeps the child's earlier result
   period: 2026-07
@@ -1479,3 +1479,161 @@
     sd_tanf_countable_unearned_income: 60
     sd_tanf_payment_standard: 414
     sd_tanf: 354
+
+- name: A named parent also raises a grandchild while another home has only a grandparent.
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 50
+        person_id: 41
+        immigration_status: CITIZEN
+        is_grandparent_raising_grandchild: true
+        employment_income_before_lsr: 13_200
+      child: {age: 8, person_id: 42, parent_1_id: 41, parent_2_id: 91}
+      grandchild:
+        age: 5
+        person_id: 43
+        parent_1_id: 92
+        parent_2_id: 93
+        receives_ssi: true
+      grandparent:
+        age: 50
+        person_id: 51
+        is_grandparent_raising_grandchild: true
+        employment_income_before_lsr: 13_200
+      other_child: {age: 8, person_id: 52, parent_1_id: 94, parent_2_id: 95}
+    tax_units:
+      family: {members: [parent, child, grandchild]}
+      other: {members: [grandparent, other_child]}
+    spm_units:
+      family: {members: [parent, child, grandchild]}
+      other: {members: [grandparent, other_child]}
+    households:
+      home: {members: [parent, child, grandchild], state_code: SD}
+      other_home: {members: [grandparent, other_child], state_code: SD}
+  output:
+    sd_tanf_parent_of_dependent_child: {2024-01: [true, false, false, false, false]}
+    sd_tanf_is_assistance_unit_member: {2024-01: [true, true, false, false, true]}
+    sd_tanf_is_shared_living: {2024-01: [true, true]}
+    sd_tanf_payment_standard: {2024-01: [432, 432]}
+    # ARSD 67:10:03:05 and 67:10:05:03. ($1,100 - $90) x 80% = $808 > $432.
+    # ARSD 67:10:05:05 excludes the other grandparent’s wages. 12 x $432 = $5,184.
+    sd_tanf_countable_income: {2024-01: [808, 0]}
+    sd_tanf: [0, 5_184]
+
+- name: The second parent ID also identifies a working parent raising a grandchild.
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 50
+        person_id: 41
+        immigration_status: CITIZEN
+        is_grandparent_raising_grandchild: true
+        employment_income_before_lsr: 13_200
+      child: {age: 8, person_id: 42, parent_1_id: 91, parent_2_id: 41}
+      grandchild:
+        age: 5
+        person_id: 43
+        parent_1_id: 92
+        parent_2_id: 93
+        receives_ssi: true
+    spm_units:
+      family: {members: [parent, child, grandchild]}
+    households:
+      home: {members: [parent, child, grandchild], state_code: SD}
+  output:
+    sd_tanf_parent_of_dependent_child: {2024-01: [true, false, false]}
+    sd_tanf_is_assistance_unit_member: {2024-01: [true, true, false]}
+    sd_tanf_is_shared_living: {2024-01: true}
+    sd_tanf_payment_standard: {2024-01: 432}
+    # ARSD 67:10:03:05 and 67:10:05:03. ($1,100 - $90) x 80% = $808 > $432.
+    sd_tanf_countable_income: {2024-01: 808}
+    sd_tanf: 0
+
+- name: A parent without wages raises a grandchild on SSI.
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 50
+        person_id: 41
+        immigration_status: CITIZEN
+        is_grandparent_raising_grandchild: true
+      child: {age: 8, person_id: 42, parent_1_id: 41, parent_2_id: 91}
+      grandchild:
+        age: 5
+        person_id: 43
+        parent_1_id: 92
+        parent_2_id: 93
+        receives_ssi: true
+    spm_units:
+      family: {members: [parent, child, grandchild]}
+    households:
+      home: {members: [parent, child, grandchild], state_code: SD}
+  output:
+    sd_tanf_parent_of_dependent_child: {2024-01: [true, false, false]}
+    sd_tanf_is_assistance_unit_member: {2024-01: [true, true, false]}
+    sd_tanf_is_shared_living: {2024-01: true}
+    sd_tanf_payment_standard: {2024-01: 432}
+    # Two members in shared living receive 12 x $432.
+    sd_tanf_countable_income: {2024-01: 0}
+    sd_tanf: 5_184
+
+- name: The parent and both children stay in the one reported unit without SSI.
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 50
+        person_id: 41
+        immigration_status: CITIZEN
+        is_grandparent_raising_grandchild: true
+      child: {age: 8, person_id: 42, parent_1_id: 41, parent_2_id: 91}
+      grandchild:
+        age: 5
+        person_id: 43
+        parent_1_id: 92
+        parent_2_id: 93
+    spm_units:
+      family: {members: [parent, child, grandchild]}
+    households:
+      home: {members: [parent, child, grandchild], state_code: SD}
+  output:
+    sd_tanf_parent_of_dependent_child: {2024-01: [true, false, false]}
+    sd_tanf_is_assistance_unit_member: {2024-01: [true, true, true]}
+    sd_tanf_is_shared_living: {2024-01: false}
+    sd_tanf_payment_standard: {2024-01: 701}
+    # Three members in independent living receive 12 x $701.
+    sd_tanf_countable_income: {2024-01: 0}
+    sd_tanf: 8_412
+
+- name: Absent parent IDs distinguish an aunt from an inferred parent in another home.
+  period: 2024
+  input:
+    people:
+      claimant: {age: 35, person_id: 61, employment_income_before_lsr: 5_640}
+      dependent: {age: 8, person_id: 62}
+      roommate: {age: 37, person_id: 63}
+      aunt: {age: 35, person_id: 71, employment_income_before_lsr: 5_640}
+      niece: {age: 8, person_id: 72, parent_1_id: 96, parent_2_id: 97}
+      other_roommate: {age: 37, person_id: 73}
+    tax_units:
+      assumed: {members: [claimant, dependent]}
+      separate: {members: [roommate]}
+      reported: {members: [aunt, niece]}
+      other: {members: [other_roommate]}
+    spm_units:
+      assumed: {members: [claimant, dependent]}
+      separate: {members: [roommate]}
+      reported: {members: [aunt, niece]}
+      other: {members: [other_roommate]}
+    households:
+      home: {members: [claimant, dependent, roommate], state_code: SD}
+      other_home: {members: [aunt, niece, other_roommate], state_code: SD}
+  output:
+    # Without links, 12 x ($432 - ($470 - $90) x 80%) = $1,536.
+    # Naming both absent parents excludes the aunt's wages. 12 x $432 = $5,184.
+    sd_tanf_parent_of_dependent_child: {2024-01: [true, false, false, false, false, false]}
+    sd_tanf: [1_536, 0, 5_184, 0]

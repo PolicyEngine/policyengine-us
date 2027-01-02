@@ -1365,3 +1365,661 @@
   output:
     ny_pension_exclusion: [0, 20_000]
     ny_agi: [36_000, 20_000]
+
+- name: Early payments entered only at age 59 expire the following year
+  period: 2025
+  input:
+    state_code: NY
+    age: {2024: 59, 2025: 60}
+    taxable_pension_income: {2024: 20_000, 2025: 20_000}
+    ny_pension_income_before_exclusion_age: {2024: 10_000}
+  output:
+    ny_pension_exclusion: 20_000
+
+- name: Early payments at exact age 59.75 expire the following year
+  period: 2025
+  input:
+    state_code: NY
+    age: {2024: 59.75, 2025: 60}
+    taxable_pension_income: {2024: 20_000, 2025: 20_000}
+    ny_pension_income_before_exclusion_age: {2024: 10_000}
+  output:
+    ny_pension_exclusion: 20_000
+
+- name: An explicit zero also clears last year’s early payments
+  period: 2025
+  input:
+    state_code: NY
+    age: {2024: 59.75, 2025: 60}
+    taxable_pension_income: {2024: 20_000, 2025: 20_000}
+    ny_pension_income_before_exclusion_age: {2024: 10_000, 2025: 0}
+  output:
+    ny_pension_exclusion: 20_000
+
+- name: Only the household with a current-year entry subtracts early payments
+  period: 2025
+  input:
+    people:
+      current:
+        age: 60
+        taxable_pension_income: 24_000
+        ny_pension_income_before_exclusion_age: 6_000
+      prior:
+        age: {2024: 59, 2025: 60}
+        taxable_pension_income: {2024: 20_000, 2025: 20_000}
+        ny_pension_income_before_exclusion_age: {2024: 10_000}
+    tax_units:
+      first: {members: [current]}
+      second: {members: [prior]}
+    households:
+      first: {members: [current], state_code: NY}
+      second: {members: [prior], state_code: NY}
+  output:
+    ny_pension_exclusion: [18_000, 20_000]
+
+- name: The survivor’s age does not reduce fully inherited income
+  period: 2025
+  input:
+    state_code: NY
+    age: 59.8
+    taxable_pension_income: 16_000
+    ny_inherited_pension_income: 16_000
+    ny_pension_exclusion_beneficiary_share: 1
+    ny_pension_income_before_exclusion_age: 11_000
+  output:
+    ny_pension_exclusion: 16_000
+    ny_income_tax: 0
+
+- name: A younger beneficiary keeps the full inherited exclusion
+  period: 2025
+  input:
+    state_code: NY
+    age: 35
+    taxable_pension_income: 12_000
+    ny_inherited_pension_income: 12_000
+    ny_pension_exclusion_beneficiary_share: 1
+    ny_pension_income_before_exclusion_age: 8_000
+  output:
+    ny_pension_exclusion: 12_000
+
+- name: Own payments cover the entire early amount
+  period: 2025
+  input:
+    state_code: NY
+    age: 59.75
+    taxable_pension_income: 24_000
+    ny_inherited_pension_income: 12_000
+    ny_pension_exclusion_beneficiary_share: 1
+    ny_pension_income_before_exclusion_age: 8_000
+  output:
+    ny_pension_exclusion: 16_000
+
+- name: Early payments cannot exceed the survivor’s own portion
+  period: 2025
+  input:
+    state_code: NY
+    age: 60
+    taxable_pension_income: 18_000
+    ny_inherited_pension_income: 13_000
+    ny_pension_exclusion_beneficiary_share: 1
+    ny_pension_income_before_exclusion_age: 9_000
+  output:
+    ny_pension_exclusion: 13_000
+
+- name: Without a share the ordinary age rule applies to all receipts
+  # The model gives $5,000. If the worker would be over 59½ with the full
+  # allowance unused, all $16,000 would qualify under line 29.
+  period: 2025
+  input:
+    state_code: NY
+    age: 59.8
+    taxable_pension_income: 16_000
+    ny_inherited_pension_income: 16_000
+    ny_pension_income_before_exclusion_age: 11_000
+  output:
+    ny_pension_exclusion: 5_000
+
+- name: A zero share alone excludes the inherited IRA from qualifying income
+  period: 2025
+  input:
+    state_code: NY
+    age: 68
+    taxable_ira_distributions: 40_000
+    ny_inherited_pension_income: 20_000
+    ny_pension_exclusion_beneficiary_share: 0
+  output:
+    ny_pension_exclusion: 20_000
+
+- name: Only the nonqualifying own IRA goes in the adjustment with a zero share
+  period: 2025
+  input:
+    state_code: NY
+    age: 68
+    taxable_ira_distributions: 40_000
+    ny_inherited_pension_income: 20_000
+    ny_pension_exclusion_beneficiary_share: 0
+    ny_pension_exclusion_nonqualifying_income: 20_000
+  output:
+    ny_pension_exclusion: 0
+
+# Of $15,000 inherited, $5,000 is a self-funded annuity. The remaining
+# $10,000 exceeds the $5,000 share. Add $5,000 of own qualifying pension.
+- name: A quarter share caps qualifying inherited income
+  period: 2025
+  input:
+    state_code: NY
+    age: 62
+    taxable_pension_income: 20_000
+    ny_inherited_pension_income: 15_000
+    ny_pension_exclusion_beneficiary_share: 0.25
+  output:
+    ny_pension_exclusion: 10_000
+
+- name: A 401(k) paid in one lump sum does not qualify
+  period: 2025
+  input:
+    state_code: NY
+    age: 62
+    taxable_401k_distributions: 30_000
+    ny_pension_exclusion_nonqualifying_income: 30_000
+  output:
+    ny_pension_exclusion: 0
+
+- name: Nonqualifying income carries forward with pension uprating
+  # Recalculate $8,163.11 when the model's pension projection is updated.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 67
+    taxable_pension_income: {2024: 20_000, 2025: 20_000}
+    ny_pension_exclusion_nonqualifying_income: {2024: 10_000}
+  output:
+    ny_pension_exclusion: 8_163.11
+
+- name: A zero ends the nonqualifying payments
+  period: 2025
+  input:
+    state_code: NY
+    age: 67
+    taxable_pension_income: {2024: 20_000, 2025: 20_000}
+    ny_pension_exclusion_nonqualifying_income: {2024: 10_000, 2025: 0}
+  output:
+    ny_pension_exclusion: 20_000
+
+- name: An ordinary pension without adjustments receives the cap
+  period: 2025
+  input:
+    state_code: NY
+    age: 70
+    taxable_pension_income: 36_000
+  output:
+    ny_pension_exclusion: 20_000
+
+- name: Website zeros leave the ordinary pension cap unchanged
+  period: 2025
+  input:
+    state_code: NY
+    age: 70
+    taxable_pension_income: 36_000
+    ny_pension_income_before_exclusion_age: 0
+    ny_pension_exclusion_nonqualifying_income: 0
+  output:
+    ny_pension_exclusion: 20_000
+
+- name: Own early payments reduce line 29 when survivor income matches private income
+  # The $5,000 inherited part fits even a half share. Only later qualifying own payments add to it.
+  period: 2025
+  input:
+    people:
+      full:
+        age: 59.75
+        taxable_public_pension_income: 11_000
+        taxable_private_pension_income: 16_000
+        pension_survivors: 16_000
+        ny_pension_income_before_exclusion_age: 11_000
+        ny_pension_exclusion_beneficiary_share: 1
+      half:
+        age: 59.75
+        taxable_public_pension_income: 11_000
+        taxable_private_pension_income: 16_000
+        pension_survivors: 16_000
+        ny_pension_income_before_exclusion_age: 11_000
+        ny_pension_exclusion_beneficiary_share: 0.5
+      later:
+        age: 59.75
+        taxable_public_pension_income: 11_000
+        taxable_private_pension_income: 16_000
+        pension_survivors: 16_000
+        ny_pension_income_before_exclusion_age: 6_000
+        ny_pension_exclusion_beneficiary_share: 1
+      nonqualifying:
+        age: 59.75
+        taxable_public_pension_income: 11_000
+        taxable_private_pension_income: 16_000
+        pension_survivors: 16_000
+        ny_pension_income_before_exclusion_age: 7_000
+        ny_pension_exclusion_beneficiary_share: 1
+        ny_pension_exclusion_nonqualifying_income: 4_000
+      within_dollar:
+        age: 59.75
+        taxable_private_pension_income: 5_000.99
+        pension_survivors: 5_000
+        ny_pension_income_before_exclusion_age: 0.99
+        ny_pension_exclusion_beneficiary_share: 1
+      exempt:
+        age: 59.75
+        taxable_private_pension_income: 16_000
+        pension_survivors: 16_000
+        ny_pension_income_before_exclusion_age: 11_000
+        ny_pension_exclusion_beneficiary_share: 1
+        tax_exempt_private_pension_income: 11_000
+      ira:
+        age: 59.75
+        taxable_public_pension_income: 11_000
+        taxable_private_pension_income: 16_000
+        pension_survivors: 16_000
+        ny_pension_income_before_exclusion_age: 11_000
+        ny_pension_exclusion_beneficiary_share: 1
+        taxable_ira_distributions: 10_000
+    tax_units:
+      full: {members: [full]}
+      half: {members: [half]}
+      later: {members: [later]}
+      nonqualifying: {members: [nonqualifying]}
+      within_dollar: {members: [within_dollar]}
+      exempt: {members: [exempt]}
+      ira: {members: [ira]}
+    households:
+      full: {members: [full], state_code: NY}
+      half: {members: [half], state_code: NY}
+      later: {members: [later], state_code: NY}
+      nonqualifying: {members: [nonqualifying], state_code: NY}
+      within_dollar: {members: [within_dollar], state_code: NY}
+      exempt: {members: [exempt], state_code: NY}
+      ira: {members: [ira], state_code: NY}
+  output:
+    ny_pension_exclusion: [5_000, 5_000, 10_000, 5_000, 5_000, 5_000, 15_000]
+
+- name: An inherited amount entered in one household leaves inference intact elsewhere
+  # Both have $16,000 less $11,000 early. The second household omits the inherited amount.
+  period: 2025
+  input:
+    people:
+      entered:
+        age: 59.75
+        taxable_public_pension_income: 11_000
+        taxable_private_pension_income: 16_000
+        pension_survivors: 16_000
+        ny_pension_income_before_exclusion_age: 11_000
+        ny_pension_exclusion_beneficiary_share: 1
+        ny_inherited_pension_income: 5_000
+      inferred:
+        age: 59.75
+        taxable_public_pension_income: 11_000
+        taxable_private_pension_income: 16_000
+        pension_survivors: 16_000
+        ny_pension_income_before_exclusion_age: 11_000
+        ny_pension_exclusion_beneficiary_share: 1
+    tax_units:
+      entered: {members: [entered]}
+      inferred: {members: [inferred]}
+    households:
+      entered: {members: [entered], state_code: NY}
+      inferred: {members: [inferred], state_code: NY}
+  output:
+    ny_pension_exclusion: [5_000, 5_000]
+
+- name: Explicit ownership and missing or zero adjustments
+  # When the public pension is the survivor’s own, the entered $16,000 controls even with erroneous early payments.
+  period: 2025
+  input:
+    people:
+      own_public:
+        age: 59.75
+        taxable_public_pension_income: 11_000
+        taxable_private_pension_income: 16_000
+        pension_survivors: 16_000
+        ny_pension_income_before_exclusion_age: 11_000
+        ny_pension_exclusion_beneficiary_share: 1
+        ny_inherited_pension_income: 16_000
+      omitted:
+        age: 59.75
+        taxable_public_pension_income: 11_000
+        taxable_private_pension_income: 16_000
+        pension_survivors: 16_000
+        ny_pension_exclusion_beneficiary_share: 1
+      zeros:
+        age: 59.75
+        taxable_public_pension_income: 11_000
+        taxable_private_pension_income: 16_000
+        pension_survivors: 16_000
+        ny_pension_income_before_exclusion_age: 0
+        ny_pension_exclusion_beneficiary_share: 1
+        ny_pension_exclusion_nonqualifying_income: 0
+      no_share:
+        age: 59.75
+        taxable_public_pension_income: 11_000
+        taxable_private_pension_income: 16_000
+        pension_survivors: 16_000
+        ny_pension_income_before_exclusion_age: 11_000
+      default_share:
+        age: 59.75
+        taxable_public_pension_income: 11_000
+        taxable_private_pension_income: 16_000
+        pension_survivors: 16_000
+        ny_pension_income_before_exclusion_age: 11_000
+        ny_pension_exclusion_beneficiary_share: -1
+    tax_units:
+      own_public: {members: [own_public]}
+      omitted: {members: [omitted]}
+      zeros: {members: [zeros]}
+      no_share: {members: [no_share]}
+      default_share: {members: [default_share]}
+    households:
+      own_public: {members: [own_public], state_code: NY}
+      omitted: {members: [omitted], state_code: NY}
+      zeros: {members: [zeros], state_code: NY}
+      no_share: {members: [no_share], state_code: NY}
+      default_share: {members: [default_share], state_code: NY}
+  output:
+    ny_pension_exclusion: [16_000, 16_000, 16_000, 5_000, 5_000]
+
+- name: Early entries cannot displace survivor income held entirely on line 29
+  # No line 26 or exempt pension can hold any of the inherited payments.
+  period: 2025
+  input:
+    people:
+      transition:
+        age: 59.75
+        taxable_private_pension_income: 16_000
+        pension_survivors: 16_000
+        ny_pension_income_before_exclusion_age: 11_000
+        ny_pension_exclusion_beneficiary_share: 1
+      younger:
+        age: 35
+        taxable_private_pension_income: 12_000
+        pension_survivors: 12_000
+        ny_pension_income_before_exclusion_age: 12_000
+        ny_pension_exclusion_beneficiary_share: 1
+    tax_units:
+      transition: {members: [transition]}
+      younger: {members: [younger]}
+    households:
+      transition: {members: [transition], state_code: NY}
+      younger: {members: [younger], state_code: NY}
+  output:
+    ny_pension_exclusion: [16_000, 12_000]
+
+- name: Early payments leave at least the inherited remainder
+  # The greater of $16,000 less early payments and the $5,000 survivor remainder applies.
+  period: 2025
+  input:
+    people:
+      below:
+        age: 59.75
+        taxable_public_pension_income: 11_000
+        taxable_private_pension_income: 16_000
+        pension_survivors: 16_000
+        ny_pension_income_before_exclusion_age: 10_999.99
+        ny_pension_exclusion_beneficiary_share: 1
+      exact:
+        age: 59.75
+        taxable_public_pension_income: 11_000
+        taxable_private_pension_income: 16_000
+        pension_survivors: 16_000
+        ny_pension_income_before_exclusion_age: 11_000
+        ny_pension_exclusion_beneficiary_share: 1
+      above:
+        age: 59.75
+        taxable_public_pension_income: 11_000
+        taxable_private_pension_income: 16_000
+        pension_survivors: 16_000
+        ny_pension_income_before_exclusion_age: 11_000.01
+        ny_pension_exclusion_beneficiary_share: 1
+    tax_units:
+      below: {members: [below]}
+      exact: {members: [exact]}
+      above: {members: [above]}
+    households:
+      below: {members: [below], state_code: NY}
+      exact: {members: [exact], state_code: NY}
+      above: {members: [above], state_code: NY}
+  output:
+    ny_pension_exclusion: [5_000.01, 5_000, 5_000]
+
+- name: Matching within one dollar does not displace early payments
+  # The $11,000 early payments leave $5,000 on either side of the match.
+  period: 2025
+  input:
+    people:
+      outside:
+        age: 59.75
+        taxable_public_pension_income: 11_000
+        taxable_private_pension_income: 16_000
+        pension_survivors: 15_998.99
+        ny_pension_income_before_exclusion_age: 11_000
+        ny_pension_exclusion_beneficiary_share: 1
+      boundary:
+        age: 59.75
+        taxable_public_pension_income: 11_000
+        taxable_private_pension_income: 16_000
+        pension_survivors: 15_999
+        ny_pension_income_before_exclusion_age: 11_000
+        ny_pension_exclusion_beneficiary_share: 1
+      equal:
+        age: 59.75
+        taxable_public_pension_income: 11_000
+        taxable_private_pension_income: 16_000
+        pension_survivors: 16_000
+        ny_pension_income_before_exclusion_age: 11_000
+        ny_pension_exclusion_beneficiary_share: 1
+    tax_units:
+      outside: {members: [outside]}
+      boundary: {members: [boundary]}
+      equal: {members: [equal]}
+    households:
+      outside: {members: [outside], state_code: NY}
+      boundary: {members: [boundary], state_code: NY}
+      equal: {members: [equal], state_code: NY}
+  output:
+    ny_pension_exclusion: [5_000, 5_000, 5_000]
+
+- name: The survivor’s own age stops affecting early payments at 60½
+  # Only the $5,000 inherited part qualifies until the year after reaching 59½.
+  period: 2025
+  input:
+    people:
+      younger:
+        age: 59.49
+        taxable_public_pension_income: 11_000
+        taxable_private_pension_income: 16_000
+        pension_survivors: 16_000
+        ny_pension_income_before_exclusion_age: 11_000
+        ny_pension_exclusion_beneficiary_share: 1
+      birthday:
+        age: 59.5
+        taxable_public_pension_income: 11_000
+        taxable_private_pension_income: 16_000
+        pension_survivors: 16_000
+        ny_pension_income_before_exclusion_age: 11_000
+        ny_pension_exclusion_beneficiary_share: 1
+      transition:
+        age: 60.49
+        taxable_public_pension_income: 11_000
+        taxable_private_pension_income: 16_000
+        pension_survivors: 16_000
+        ny_pension_income_before_exclusion_age: 11_000
+        ny_pension_exclusion_beneficiary_share: 1
+      later:
+        age: 60.5
+        taxable_public_pension_income: 11_000
+        taxable_private_pension_income: 16_000
+        pension_survivors: 16_000
+        ny_pension_income_before_exclusion_age: 11_000
+        ny_pension_exclusion_beneficiary_share: 1
+    tax_units:
+      younger: {members: [younger]}
+      birthday: {members: [birthday]}
+      transition: {members: [transition]}
+      later: {members: [later]}
+    households:
+      younger: {members: [younger], state_code: NY}
+      birthday: {members: [birthday], state_code: NY}
+      transition: {members: [transition], state_code: NY}
+      later: {members: [later], state_code: NY}
+  output:
+    ny_pension_exclusion: [5_000, 5_000, 5_000, 16_000]
+
+- name: A cent around the annual cap after early payments
+  # Subtract $5,000 before applying the $20,000 per-person limit.
+  period: 2025
+  input:
+    people:
+      below:
+        age: 60
+        taxable_public_pension_income: 5_000
+        taxable_private_pension_income: 24_999.99
+        pension_survivors: 24_999.99
+        ny_pension_income_before_exclusion_age: 5_000
+        ny_pension_exclusion_beneficiary_share: 1
+      exact:
+        age: 60
+        taxable_public_pension_income: 5_000
+        taxable_private_pension_income: 25_000
+        pension_survivors: 25_000
+        ny_pension_income_before_exclusion_age: 5_000
+        ny_pension_exclusion_beneficiary_share: 1
+      above:
+        age: 60
+        taxable_public_pension_income: 5_000
+        taxable_private_pension_income: 25_000.01
+        pension_survivors: 25_000.01
+        ny_pension_income_before_exclusion_age: 5_000
+        ny_pension_exclusion_beneficiary_share: 1
+    tax_units:
+      below: {members: [below]}
+      exact: {members: [exact]}
+      above: {members: [above]}
+    households:
+      below: {members: [below], state_code: NY}
+      exact: {members: [exact], state_code: NY}
+      above: {members: [above], state_code: NY}
+  output:
+    ny_pension_exclusion: [19_999.99, 20_000, 20_000]
+
+- name: Ordinary single and married pensioners keep separate limits
+  # The couple receives $20,000 plus $8,000, or $28,000 in total.
+  period: 2025
+  input:
+    people:
+      single:
+        age: 70
+        taxable_private_pension_income: 36_000
+      head:
+        age: 72
+        taxable_private_pension_income: 25_000
+      spouse:
+        age: 72
+        taxable_private_pension_income: 8_000
+    tax_units:
+      single: {members: [single]}
+      couple: {members: [head, spouse]}
+    households:
+      single: {members: [single], state_code: NY}
+      couple: {members: [head, spouse], state_code: NY}
+  output:
+    ny_pension_exclusion: [20_000, 20_000, 8_000]
+
+- name: A one-time payment reduces line 29 in the receipt year
+  period: 2024
+  input:
+    state_code: NY
+    age: {2024: 66, 2025: 67}
+    taxable_pension_income: {2024: 20_000, 2025: 20_000}
+    ny_pension_exclusion_one_time_nonqualifying_income: {2024: 10_000}
+  output:
+    ny_pension_exclusion: 10_000
+
+- name: A one-time payment expires without a zero the next year
+  period: 2025
+  input:
+    state_code: NY
+    age: {2024: 66, 2025: 67}
+    taxable_pension_income: {2024: 20_000, 2025: 20_000}
+    ny_pension_exclusion_one_time_nonqualifying_income: {2024: 10_000}
+  output:
+    ny_pension_exclusion: 20_000
+
+- name: Only the filer with a one-time payment this year reduces line 29
+  period: 2025
+  input:
+    people:
+      prior:
+        age: {2024: 66, 2025: 67}
+        taxable_pension_income: {2024: 20_000, 2025: 20_000}
+        ny_pension_exclusion_one_time_nonqualifying_income: {2024: 10_000}
+      current:
+        age: 67
+        taxable_pension_income: 20_000
+        ny_pension_exclusion_one_time_nonqualifying_income: 6_000
+    tax_units:
+      first: {members: [prior]}
+      second: {members: [current]}
+    households:
+      first: {members: [prior], state_code: NY}
+      second: {members: [current], state_code: NY}
+  output:
+    ny_pension_exclusion: [20_000, 14_000]
+
+- name: Website zeros and omitted adjustments both preserve the full exclusion
+  period: 2025
+  input:
+    people:
+      zeros:
+        age: 67
+        taxable_pension_income: 20_000
+        ny_pension_exclusion_one_time_nonqualifying_income: 0
+        ny_pension_exclusion_nonqualifying_income: 0
+        ny_pension_income_before_exclusion_age: 0
+      omitted:
+        age: 67
+        taxable_pension_income: 20_000
+    tax_units:
+      first: {members: [zeros]}
+      second: {members: [omitted]}
+    households:
+      first: {members: [zeros], state_code: NY}
+      second: {members: [omitted], state_code: NY}
+  output:
+    ny_pension_exclusion: [20_000, 20_000]
+
+- name: A one-time employer 401(k) lump sum does not qualify
+  period: 2025
+  input:
+    state_code: NY
+    age: 62
+    taxable_401k_distributions: 30_000
+    ny_pension_exclusion_one_time_nonqualifying_income: 30_000
+  output:
+    ny_pension_exclusion: 0
+
+- name: A qualifying IRA lump sum remains eligible up to the cap
+  period: 2025
+  input:
+    state_code: NY
+    age: 62
+    taxable_ira_distributions: 30_000
+  output:
+    ny_pension_exclusion: 20_000
+
+- name: Distinct continuing and one-time payments reduce income before the cap
+  period: 2025
+  input:
+    state_code: NY
+    age: 67
+    taxable_pension_income: 24_000
+    ny_pension_exclusion_nonqualifying_income: 4_000
+    ny_pension_exclusion_one_time_nonqualifying_income: 2_000
+  output:
+    ny_pension_exclusion: 18_000

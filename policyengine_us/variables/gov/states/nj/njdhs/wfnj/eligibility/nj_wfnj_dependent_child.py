@@ -17,6 +17,10 @@ class nj_wfnj_dependent_child(Variable):
     """
 
     def formula(person, period, parameters):
+        limits = parameters.gov.hhs.tanf.cash.eligibility.age_limit
+        if limits.non_student(period) is None:
+            # The federal age limits start in July 2010 in the model.
+            return ~person("is_adult", period.this_year)
         p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
         student = person("is_in_secondary_school", period.this_year)
         limit = where(student, p.student, p.non_student)

@@ -1,7 +1,11 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nm.tax.income._filers import (
+    claimed_couple,
     filers_marked_as_dependents,
     minor_spouses_with_joint_amounts,
+)
+from policyengine_us.variables.gov.states.nm.tax.income._separate_returns import (
+    joint_return_amount,
 )
 
 
@@ -59,16 +63,9 @@ class nm_net_capital_gains_deduction(Variable):
         # Beside a marked filer who isn't their spouse, a married adult with a role
         # is that filer's dependent, and so are their gains.
         tax_unit_id = tax_unit.members_entity_id
-        claimed_couple = (
-            tax_unit.project(tax_unit.any(marked))
-            & (person.marital_unit.nb_persons() == 2)
-            & (
-                person.marital_unit.min(tax_unit_id)
-                == person.marital_unit.max(tax_unit_id)
-            )
-            & ~person.marital_unit.any(marked)
+        filer = marked | ~(
+            person("is_tax_unit_dependent", period) | claimed_couple(tax_unit, marked)
         )
-        filer = marked | ~(person("is_tax_unit_dependent", period) | claimed_couple)
         # Capital gain distributions reported without Schedule D are
         # long-term capital gains under IRC 852(b)(3)(B). Form 1099-DIV box 2a
         # is never negative, so a negative entry counts as zero, as it does in
@@ -111,21 +108,15 @@ class nm_net_capital_gains_deduction(Variable):
         )
         others = person.marital_unit.any(tax_unit.project(tax_unit.nb_persons() > 1))
         couple = couple & ~(separate_head & minor_spouse & others)
-        # Only the filer of a separate return can be in such a couple, so
-        # each tax unit sums at most one couple member's combined amount.
-        pooled = tax_unit.any(couple)
-        couple_long_term_gain = tax_unit.sum(
-            couple * person.marital_unit.sum(tax_unit.project(unit_long_term_gain))
+        long_term_gain = joint_return_amount(
+            tax_unit, period, unit_long_term_gain, couple
         )
-        couple_short_term_gain = tax_unit.sum(
-            couple * person.marital_unit.sum(tax_unit.project(unit_short_term_gain))
+        short_term_gain = joint_return_amount(
+            tax_unit, period, unit_short_term_gain, couple
         )
-        couple_business_gain = tax_unit.sum(
-            couple * person.marital_unit.sum(tax_unit.project(unit_business_gain))
+        business_gain = joint_return_amount(
+            tax_unit, period, unit_business_gain, couple
         )
-        long_term_gain = where(pooled, couple_long_term_gain, unit_long_term_gain)
-        short_term_gain = where(pooled, couple_short_term_gain, unit_short_term_gain)
-        business_gain = where(pooled, couple_business_gain, unit_business_gain)
         # NMSA 7-2-34 defines "net capital gain" by IRC Section 1222(11): net
         # long-term capital gain less any net short-term capital loss, so
         # short-term gains are excluded. The definition is in subsection (D)

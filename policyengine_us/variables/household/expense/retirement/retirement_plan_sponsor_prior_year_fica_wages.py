@@ -9,6 +9,7 @@ class retirement_plan_sponsor_prior_year_fica_wages(Variable):
     definition_period = YEAR
     default_value = -1
     documentation = (
+        "For the employer’s 401(k) and 403(b) plans only. "
         "Enter the sponsor's Social Security wages in the preceding calendar "
         "year, including any wages the plan elects to aggregate under the Roth "
         "catch-up rule. Use zero if the sponsor paid no wages and leave the "

@@ -41,6 +41,10 @@ people times the largest household or tax unit size.
 
 import numpy as np
 
+# Someone less than this many years younger is not taken for a person's child.
+# Not parameterized because this is an imputation rather than a policy rule.
+PARENT_AGE_GAP = 12
+
 
 def group_member_indices(group):
     """Yield each co-member's row index, projected to every member of a group.
@@ -159,6 +163,19 @@ def unlinked_parent(person, period):
     linked = linked_child_count(person, period)
     return is_parent & (
         (linked == 0) | (person("own_children_in_household", period) > linked)
+    )
+
+
+def identified_parent(person, period):
+    """Include child counts and links even when another home supplies is_parent.
+
+    An explicit is_parent input defaults everyone else's value to False,
+    bypassing the formula that normally combines these two sources.
+    """
+    return (
+        person("is_parent", period)
+        | (person("own_children_in_household", period) > 0)
+        | (linked_child_count(person, period) > 0)
     )
 
 

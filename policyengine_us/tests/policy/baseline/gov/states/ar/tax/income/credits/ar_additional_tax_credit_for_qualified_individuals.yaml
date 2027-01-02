@@ -4,6 +4,30 @@
   input:
     people:
       head:
+        employment_income: 25_450
+        is_tax_unit_head: true
+      dependent1:
+        age: 8
+        is_tax_unit_dependent: true
+      dependent2:
+        age: 10
+        is_tax_unit_dependent: true
+    households:
+      household:
+        members: [head, dependent1, dependent2]
+        state_code: AR
+  output:
+    # Low income table, row $25,401-$25,500: $420 (p.25), and no credit at a net
+    # income of 25,450, above 25,400. Regular table: 25,450 - 2,270 = 23,180,
+    # row $23,100-$23,200: $523, less 60 = 463.
+    ar_uses_low_income_tax_tables: true
+    ar_additional_tax_credit_for_qualified_individuals: 0
+
+- name: HoH keeps the credit with the regular table, which costs less after it
+  period: 2022
+  input:
+    people:
+      head:
         employment_income: 26_190
         is_tax_unit_head: true
       dependent1:
@@ -17,4 +41,22 @@
         members: [head, dependent1, dependent2]
         state_code: AR
   output:
-    ar_additional_tax_credit_for_qualified_individuals: 0
+    # The filer selects one table (2022 instructions, line 26). Low income table,
+    # two or more dependents, row $26,101-$26,200: $507 (p.25), and no credit at
+    # a net income of 26,190. Regular table: 26,190 - 2,270 = 23,920, row
+    # $23,900-$24,000: $551, less the whole credit of 60 = 491.
+    ar_uses_low_income_tax_tables: false
+    ar_additional_tax_credit_for_qualified_individuals: 60
+
+- name: The 2026 credit falls by $5 for each $100 above $27,300
+  period: 2026
+  input:
+    people:
+      person1: {age: 40, employment_income: 29_890}
+    tax_units:
+      tax_unit: {members: [person1], filing_status: SINGLE}
+    households:
+      household: {members: [person1], state_code: AR}
+  output:
+    # 29,890 - 2,540 = 27,350, in the row $27,301-$27,400 of the 2026 table (p.27).
+    ar_additional_tax_credit_for_qualified_individuals: 55

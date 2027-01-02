@@ -1,0 +1,246 @@
+- name: Entered wages at the four-person renewal limit
+  # 0.9 × 24000 + 31400 = 53000, exactly twice 26500. Only Jan–Sep pay.
+  # 9 × 800 - 7% × (9 × (2000 + 31400 / 12) - 0.05) = 4291.50.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 23999.95, child_support_received: 31400}
+      toddler: {age: 2, pre_subsidy_childcare_expenses: 9600}
+      seven: {age: 7}
+      nine: {age: 9}
+    spm_units:
+      family:
+        members: [parent, toddler, seven, nine]
+        ne_child_care_subsidy_enrolled:
+          2021-01: true
+          2021-02: true
+          2021-03: true
+          2021-04: true
+          2021-05: true
+          2021-06: true
+          2021-07: true
+          2021-08: true
+          2021-09: true
+          2021-10: true
+        ne_child_care_subsidy_at_redetermination: {2021-10: true}
+        ne_child_care_subsidy_monthly_gross_earned_income:
+          2021-01: 1999.95
+          2021-02: 2000
+          2021-03: 2000
+          2021-04: 2000
+          2021-05: 2000
+          2021-06: 2000
+          2021-07: 2000
+          2021-08: 2000
+          2021-09: 2000
+          2021-10: 2000
+          2021-11: 2000
+          2021-12: 2000
+    households:
+      home: {members: [parent, toddler, seven, nine], state_code: NE}
+  output:
+    ne_child_care_subsidies: 4291.50
+    ne_child_care_subsidy_income_eligible: {2021-10: false}
+
+- name: Entered gross just below the four-person renewal limit
+  # 12 × (5558.33 - 200) = 64299.96 < 2 × 32150, so renewal passes.
+  # 9600 - 7% × 66700 = 4931.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 24000, child_support_received: 42700}
+      toddler: {age: 2, pre_subsidy_childcare_expenses: 9600}
+      seven: {age: 7}
+      nine: {age: 9}
+    spm_units:
+      family:
+        members: [parent, toddler, seven, nine]
+        ne_child_care_subsidy_enrolled:
+          2025-01: true
+          2025-02: true
+          2025-03: true
+          2025-04: true
+          2025-05: true
+          2025-06: true
+          2025-07: true
+          2025-08: true
+          2025-09: true
+          2025-10: true
+        ne_child_care_subsidy_at_redetermination: {2025-10: true}
+        ne_child_care_subsidy_monthly_gross_income:
+          2025-01: 5558.37
+          2025-02: 5558.33
+          2025-03: 5558.33
+          2025-04: 5558.33
+          2025-05: 5558.33
+          2025-06: 5558.33
+          2025-07: 5558.33
+          2025-08: 5558.33
+          2025-09: 5558.33
+          2025-10: 5558.33
+          2025-11: 5558.33
+          2025-12: 5558.33
+    households:
+      home: {members: [parent, toddler, seven, nine], state_code: NE}
+  output:
+    ne_child_care_subsidies: 4931.00
+    ne_child_care_subsidy_income_eligible: {2025-10: true}
+
+- name: Only October wages entered for two people
+  # 0.9 × 24000 + 13240 = 34840 = 2 × 17420. Enrollment ends in October.
+  # 9 × (800 - 7% × 37239.95 / 12) = 5244.90.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 23999.95, child_support_received: 13240}
+      toddler: {age: 2, pre_subsidy_childcare_expenses: 9600}
+    spm_units:
+      family:
+        members: [parent, toddler]
+        ne_child_care_subsidy_enrolled:
+          2021-01: true
+          2021-02: true
+          2021-03: true
+          2021-04: true
+          2021-05: true
+          2021-06: true
+          2021-07: true
+          2021-08: true
+          2021-09: true
+          2021-10: true
+          2021-11: false
+        ne_child_care_subsidy_at_redetermination: {2021-10: true, 2021-11: false}
+        ne_child_care_subsidy_monthly_gross_earned_income:
+          2021-10: 2000
+    households:
+      home: {members: [parent, toddler], state_code: NE}
+  output:
+    ne_child_care_subsidies: 5244.90
+    ne_child_care_subsidy_income_eligible: {2021-10: false}
+
+- name: October wages of 1999.99 at renewal
+  # 12 × 90% × 1999.99 + 31400 = 52999.892 < 2 × 26500.
+  period: 2021
+  input:
+    people:
+      parent: {age: 35, employment_income: 23999.95, child_support_received: 31400}
+      toddler: {age: 2, pre_subsidy_childcare_expenses: 9600}
+      seven: {age: 7}
+      nine: {age: 9}
+    spm_units:
+      family:
+        members: [parent, toddler, seven, nine]
+        ne_child_care_subsidy_enrolled: {2021-10: true}
+        ne_child_care_subsidy_at_redetermination: {2021-10: true}
+        ne_child_care_subsidy_monthly_gross_earned_income:
+          2021-10: 1999.99
+    households:
+      home: {members: [parent, toddler, seven, nine], state_code: NE}
+  output:
+    ne_child_care_subsidy_income_eligible: {2021-10: true}
+
+- name: October wages of 2000 at renewal
+  # 12 × 90% × 2000 + 31400 = 53000 = 2 × 26500.
+  period: 2021
+  input:
+    people:
+      parent: {age: 35, employment_income: 23999.95, child_support_received: 31400}
+      toddler: {age: 2, pre_subsidy_childcare_expenses: 9600}
+      seven: {age: 7}
+      nine: {age: 9}
+    spm_units:
+      family:
+        members: [parent, toddler, seven, nine]
+        ne_child_care_subsidy_enrolled: {2021-10: true}
+        ne_child_care_subsidy_at_redetermination: {2021-10: true}
+        ne_child_care_subsidy_monthly_gross_earned_income:
+          2021-10: 2000
+    households:
+      home: {members: [parent, toddler, seven, nine], state_code: NE}
+  output:
+    ne_child_care_subsidy_income_eligible: {2021-10: false}
+
+- name: October wages of 2000.01 at renewal
+  # 12 × 90% × 2000.01 + 31400 = 53000.108 > 2 × 26500.
+  period: 2021
+  input:
+    people:
+      parent: {age: 35, employment_income: 23999.95, child_support_received: 31400}
+      toddler: {age: 2, pre_subsidy_childcare_expenses: 9600}
+      seven: {age: 7}
+      nine: {age: 9}
+    spm_units:
+      family:
+        members: [parent, toddler, seven, nine]
+        ne_child_care_subsidy_enrolled: {2021-10: true}
+        ne_child_care_subsidy_at_redetermination: {2021-10: true}
+        ne_child_care_subsidy_monthly_gross_earned_income:
+          2021-10: 2000.01
+    households:
+      home: {members: [parent, toddler, seven, nine], state_code: NE}
+  output:
+    ne_child_care_subsidy_income_eligible: {2021-10: false}
+
+- name: An entered month exactly half a cent above average
+  # 11999.94 / 12 = 999.995. At 1000, 0.9 × 12000 + 24040 = 2 × 17420.
+  # 9 × (800 - 7% × 36039.94 / 12) = 5307.90.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 11999.94, child_support_received: 24040}
+      toddler: {age: 2, pre_subsidy_childcare_expenses: 9600}
+    spm_units:
+      family:
+        members: [parent, toddler]
+        ne_child_care_subsidy_enrolled:
+          2021-01: true
+          2021-02: true
+          2021-03: true
+          2021-04: true
+          2021-05: true
+          2021-06: true
+          2021-07: true
+          2021-08: true
+          2021-09: true
+          2021-10: true
+          2021-11: false
+        ne_child_care_subsidy_at_redetermination: {2021-10: true, 2021-11: false}
+        ne_child_care_subsidy_monthly_gross_earned_income:
+          2021-10: 1000
+    households:
+      home: {members: [parent, toddler], state_code: NE}
+  output:
+    ne_child_care_subsidies: 5307.90
+    ne_child_care_subsidy_income_eligible: {2021-10: false}
+
+- name: Only one family enters October unearned income
+  # 90% × 24000.06 + 12 × 1103.33 = 34840.014, above 2 × 17420.
+  # The other family has wages alone, 90% × 38710 = 34839, below 34840.
+  period: 2021
+  input:
+    people:
+      a: {age: 35, employment_income: 24000.06, child_support_received: 13239.92}
+      b: {age: 2}
+      c: {age: 35, employment_income: 38710}
+      d: {age: 2}
+    spm_units:
+      entered:
+        members: [a, b]
+        ne_child_care_subsidy_enrolled: {2021-10: true}
+        ne_child_care_subsidy_at_redetermination: {2021-10: true}
+        ne_child_care_subsidy_monthly_gross_unearned_income: {2021-10: 1103.33}
+      annual:
+        members: [c, d]
+        ne_child_care_subsidy_enrolled: {2021-10: true}
+        ne_child_care_subsidy_at_redetermination: {2021-10: true}
+    households:
+      first: {members: [a, b], state_code: NE}
+      second: {members: [c, d], state_code: NE}
+  output:
+    ne_child_care_subsidy_income_eligible: {2021-10: [false, true]}
+    ne_child_care_subsidy_countable_income: {2021-10: [2903.3345, 2903.25]}
+  absolute_error_margin: 0.001

@@ -30,8 +30,10 @@ class va_tanf_child_immigration_eligible(Variable):
         "Uses annual status and years since entry, including earlier exempt "
         "statuses for permanent residents. A parent link can reach a parent "
         "in another home with a unique ID. Across states the homes must share "
-        "no IDs. An entered marital unit can fill a blank link beside a "
-        "co-resident parent unless the links show another close relative. "
+        "no IDs. An entered marriage to the named resident parent can "
+        "establish a service exemption through a spouse in the home even "
+        "when the child names an absent second parent. Links showing "
+        "another close relationship rule out this route. "
         "For a child without links, retain the SPM unit parent rule. When "
         "nobody at home has a link, also count a co-resident head or spouse "
         "in the same SPM unit for a related tax dependent under 18 at least "
@@ -234,13 +236,21 @@ def _open_link_parent_served(person, period, served):
     unit = person.spm_unit.reference_entity.members_entity_id
     home = person.household.reference_entity.members_entity_id
     own_index = np.arange(person.count)
-    # Survey counts for people who served: without another adult at home who
-    # can be the parent, the child is the filer's own nine times in ten or more.
+    # Without another possible parent at home, the survey shows at least nine
+    # parents per other claimant overall among those who served. Among recent
+    # noncitizens the weighted ratio is 2.7 own children per other child.
     # With one, it's as often someone else's, except beside an unmarried partner
     # (4.9 to one the filer's own). The filer's spouse isn't another adult here.
     old_enough = np.zeros(person.count, dtype=int)
+    resident_first, resident_second = co_resident_parent_indices(person, year)
+    named = np.maximum(resident_first, resident_second)
+    other_id = where(resident_first >= 0, second, first)
+    ids = person("person_id", year)
+    # An unresolved ID may be duplicated at home rather than absent.
+    absent = (resident_first >= 0) ^ (resident_second >= 0)
     for member in household_member_indices(person):
         old_enough += (member >= 0) & (age[member] - age >= _MIN_PARENT_AGE_GAP)
+        absent &= (member < 0) | (ids[member] != other_id)
     spouse = np.full(person.count, -1)
     pair = person("is_ssi_married", year) & (person.marital_unit.nb_persons() == 2)
     for member in group_member_indices(person.marital_unit):
@@ -268,12 +278,13 @@ def _open_link_parent_served(person, period, served):
 
     # Only an entered couple can identify the spouse of a named parent.
     couple = _entered_couple(person, year)
-    named = np.maximum(*co_resident_parent_indices(person, year))
+    result = open_link & inferred
     for member in group_member_indices(person.marital_unit):
         partner = where(couple & (member != own_index), member, -1)
         partner = where(named >= 0, partner[named], -1)
-        inferred |= served[partner] & _can_be_parent(person, year, partner)
-    return open_link & inferred
+        marriage = served[partner] & _can_be_parent(person, year, partner)
+        result |= marriage & (open_link | (absent & (home[partner] == home)))
+    return result
 
 
 def _entered_zero_children(person, year):
@@ -289,23 +300,55 @@ def _entered_zero_children(person, year):
     people = (situation or {}).get("people") or {}
     entries = [_latest_entry(inputs.get(name), year) for inputs in people.values()]
     # Values set for everyone at once, as from a dataset, are all answers.
-    if all(entry is None for entry in entries) or person.count % len(entries):
+    if not entries or person.count % len(entries):
         return person(name, year) == 0
-    # Axes repeat the people in order.
-    zero = [entry == 0 for entry in entries]
-    return np.tile(zero, person.count // len(entries))
+    holder = simulation.get_holder(name)
+    visible = simulation._get_visible_branch_names()
+    writes = [
+        period
+        for branch, period in getattr(holder, "_ltss_set_inputs", ())
+        if period.start <= year.start
+        and branch in visible
+        and has_input_for_period(simulation, name, period)
+    ]
+    # An axis replaces only its selected person's rows, even when no other
+    # person supplied an answer. Later full arrays replace every row.
+    axes = {}
+    for group in (situation or {}).get("axes") or []:
+        for axis in group:
+            if axis["name"] == name:
+                period = to_period(axis.get("period") or year)
+                index = axis.get("index", 0)
+                if period.start <= year.start and (
+                    index not in axes or period.start > axes[index].start
+                ):
+                    axes[index] = period
+    if not axes and not writes and all(value is None for _, value in entries):
+        return person(name, year) == 0
+    full = max(writes, key=lambda p: p.start, default=None)
+    zero = np.zeros(person.count, dtype=bool)
+    for index, (start, value) in enumerate(entries):
+        source = axes.get(index)
+        if full and (not source or full.start >= source.start):
+            source = full
+        rows = slice(index, None, len(entries))
+        if source and (start is None or source.start >= start):
+            zero[rows] = person(name, source)[rows] == 0
+        else:
+            zero[rows] = value == 0
+    return zero
 
 
 def _latest_entry(value, year):
     # Core carries an earlier year's entry forward and reads one for January as
     # the year's.
     if not isinstance(value, dict):
-        return value
+        return (year.start if value is not None else None), value
     starts = {
         to_period(key).start: entry for key, entry in value.items() if entry is not None
     }
     known = [start for start in starts if start <= year.start]
-    return starts[max(known)] if known else None
+    return (max(known), starts[max(known)]) if known else (None, None)
 
 
 def _share_a_parent(person, year, one, other):

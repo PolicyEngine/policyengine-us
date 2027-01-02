@@ -1,0 +1,23 @@
+description: Minnesota deducts these expenses above a percentage of adjusted gross income.
+values:
+  # 2018 follows the Internal Revenue Code as of December 16, 2016.
+  2018-01-01:
+    - unreimbursed_business_employee_expenses
+    - tax_preparation_fees
+    - other_limited_miscellaneous_deductions
+  # Subdivision 7 of section 290.0122 keeps employee expenses alone.
+  2019-01-01:
+    - unreimbursed_business_employee_expenses
+metadata:
+  unit: list
+  period: year
+  label: Minnesota miscellaneous deduction sources
+  reference:
+    - title: Minnesota Statutes 290.993, paragraph (a), clause (2), tax year 2018
+      href: https://www.revisor.mn.gov/statutes/2019/cite/290.993
+    - title: 2018 Minnesota Schedule M1SA, lines 19 to 24
+      href: https://www.revenue.state.mn.us/sites/default/files/2021-11/m1sa_18.pdf#page=1
+    - title: Minnesota Statutes 290.0122, subdivision 7
+      href: https://www.revisor.mn.gov/statutes/cite/290.0122#stat.290.0122.7
+    - title: 2019 Minnesota Schedule M1SA, lines 20 to 23
+      href: https://www.revenue.state.mn.us/sites/default/files/2023-01/m1sa_19.pdf#page=1

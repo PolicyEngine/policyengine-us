@@ -1,0 +1,72 @@
+# An unrelated child on SSI is in neither unit. D.C. Code 4-205.19g exempts a parent
+# for an own infant, and the hours in 4-205.19b go by the parent's own youngest child.
+- name: An unrelated infant or child of 4 on SSI changes no work rule for the parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 40, person_id: 11, is_tax_unit_head: true, own_children_in_household: 1}
+      spouse1: {age: 39, person_id: 12, is_tax_unit_spouse: true, own_children_in_household: 1, receives_ssi: &all_year {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      child1: {age: 9, person_id: 13, is_tax_unit_dependent: true, parent_1_id: 11, parent_2_id: 12}
+      infant1: {age: 0, person_id: 14, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, receives_ssi: *all_year}
+      parent2: {age: 40, person_id: 21, is_tax_unit_head: true, own_children_in_household: 1, weekly_hours_worked: 22}
+      spouse2: {age: 39, person_id: 22, is_tax_unit_spouse: true, own_children_in_household: 1, receives_ssi: *all_year}
+      child2: {age: 9, person_id: 23, is_tax_unit_dependent: true, parent_1_id: 21, parent_2_id: 22}
+      other2: {age: 4, person_id: 24, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, receives_ssi: *all_year}
+      parent3: {age: 40, person_id: 31, is_tax_unit_head: true, own_children_in_household: 1, weekly_hours_worked: 30}
+      spouse3: {age: 39, person_id: 32, is_tax_unit_spouse: true, own_children_in_household: 1, receives_ssi: *all_year}
+      child3: {age: 9, person_id: 33, is_tax_unit_dependent: true, parent_1_id: 31, parent_2_id: 32}
+      other3: {age: 4, person_id: 34, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, receives_ssi: *all_year}
+    marital_units:
+      couple1: {members: [parent1, spouse1]}
+      couple2: {members: [parent2, spouse2]}
+      couple3: {members: [parent3, spouse3]}
+      single1: {members: [child1]}
+      single2: {members: [infant1]}
+      single3: {members: [child2]}
+      single4: {members: [other2]}
+      single5: {members: [child3]}
+      single6: {members: [other3]}
+    tax_units:
+      home1: {members: [parent1, spouse1, child1, infant1]}
+      home2: {members: [parent2, spouse2, child2, other2]}
+      home3: {members: [parent3, spouse3, child3, other3]}
+    spm_units:
+      home1: {members: [parent1, spouse1, child1, infant1], is_tanf_enrolled: true}
+      home2: {members: [parent2, spouse2, child2, other2], is_tanf_enrolled: true}
+      home3: {members: [parent3, spouse3, child3, other3], is_tanf_enrolled: true}
+    households:
+      home1: {members: [parent1, spouse1, child1, infant1], state_code: DC}
+      home2: {members: [parent2, spouse2, child2, other2], state_code: DC}
+      home3: {members: [parent3, spouse3, child3, other3], state_code: DC}
+  output:
+    # The parent and the child of 9 get 12 x $629 = $7,548. The parent needs 30 hours a
+    # week. With none or 22 the 6% sanction leaves 12 x $591.26 = $7,095.12.
+    dc_tanf: [7_095.12, 7_095.12, 7_548]
+    dc_gac: [0, 0, 0]
+
+- name: A claimed adult reports the only child at home, who is closer in age
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 40, person_id: 11, is_tax_unit_head: true, is_full_time_college_student: true}
+      claimed1: {age: 18, person_id: 12, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, is_full_time_college_student: true, own_children_in_household: 1}
+      child1: {age: 7, person_id: 13, is_tax_unit_dependent: true, parent_1_id: 11}
+      parent2: {age: 38, person_id: 21, is_tax_unit_head: true, is_full_time_college_student: true}
+      claimed2: {age: 26, person_id: 22, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, is_full_time_college_student: true, own_children_in_household: 1, bank_account_assets: 4_000}
+      child2: {age: 15, person_id: 23, is_tax_unit_dependent: true, parent_1_id: 21}
+    tax_units:
+      home1: {members: [parent1, claimed1, child1]}
+      home2: {members: [parent2, claimed2, child2]}
+    spm_units:
+      home1: {members: [parent1, claimed1, child1], is_tanf_enrolled: true}
+      home2: {members: [parent2, claimed2, child2], is_tanf_enrolled: true}
+    households:
+      home1: {members: [parent1, claimed1, child1], state_code: DC}
+      home2: {members: [parent2, claimed2, child2], state_code: DC}
+  output:
+    # Nobody else at home explains the count, so the adult is a parent of the child, for
+    # example by adoption: 12 x $803. In the second home that parent's $4,000 is over
+    # the $3,000 limit.
+    dc_tanf: [9_636, 0]

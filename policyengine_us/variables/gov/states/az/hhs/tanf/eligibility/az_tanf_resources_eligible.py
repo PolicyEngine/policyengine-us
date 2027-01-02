@@ -33,10 +33,8 @@ class az_tanf_real_estate_equity(Variable):
 
     default_value = -1
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Preserve cents before subtracting a large exclusion.
-        self.dtype = np.float64
+    # Preserve cents before subtracting a large exclusion.
+    dtype = np.float64
 
     def formula(spm_unit, period, parameters):
         return -1
@@ -47,7 +45,8 @@ class az_tanf_excluded_real_estate_equity(Variable):
     entity = SPMUnit
     label = "Arizona TANF excluded non-home real estate equity"
     documentation = (
-        "The portion of the unit's positive equity that is unavailable or "
+        "Non-home real estate equity counts in full by default. Enter the "
+        "portion of positive equity that is unavailable or "
         "excluded in this month, including equity covered by a qualifying "
         "good-faith sale agreement during its six-month exclusion period."
     )
@@ -56,10 +55,8 @@ class az_tanf_excluded_real_estate_equity(Variable):
     definition_period = MONTH
     reference = "https://apps.azsos.gov/public_services/Title_06/6-12.pdf#page=22"
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Preserve cents before subtracting a large exclusion.
-        self.dtype = np.float64
+    # Preserve cents before subtracting a large exclusion.
+    dtype = np.float64
 
     def formula(spm_unit, period, parameters):
         return spm_unit.filled_array(0)

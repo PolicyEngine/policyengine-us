@@ -18,4 +18,13 @@ class co_additions(Variable):
         "https://tax.colorado.gov/individual-income-tax-guide",
     )
     defined_for = StateCode.CO
-    adds = "gov.states.co.tax.income.additions.additions"
+
+    def formula(tax_unit, period, parameters):
+        p = parameters(period).gov.states.co.tax.income.additions
+        additions = add(tax_unit, period, p.additions)
+        # Line 9 includes the bond interest. Core fills in 0 for line 9 when
+        # only another return enters it (PolicyEngine/policyengine-core#810), so
+        # count at least the bond interest.
+        line_9 = tax_unit("co_other_additions", period)
+        bond_interest = tax_unit("co_taxable_state_local_bond_interest", period)
+        return additions + max_(0, bond_interest - line_9)

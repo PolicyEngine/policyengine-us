@@ -20,7 +20,5 @@ class nv_tanf_annual_real_property_equity(Variable):
     # PDF pages 2, 7, and 11, sections A-513–514, A-534–535.1, and A-542.
     reference = "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/eligibility/chapter-a-500-resources-nov-24-ada.pdf#page=2"
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Large property balances must retain cents before exemptions are deducted.
-        self.dtype = np.float64
+    # Large property balances must retain cents before exemptions are deducted.
+    dtype = np.float64

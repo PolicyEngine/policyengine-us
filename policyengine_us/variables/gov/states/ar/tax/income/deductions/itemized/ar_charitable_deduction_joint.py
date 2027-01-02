@@ -14,6 +14,8 @@ def compute_ar_charitable_deduction(tax_unit, period, parameters, agi):
         # leaves no room for a deduction, not a negative one.
         max_(0, agi),
         ceiling_all=p.all,
+        # Arkansas adopted IRC § 170 as of January 1, 2019, before § 25F(e).
+        cash_50_variable="charitable_cash_donations_50_pct_after_state_credits",
         non_50_pct_cash_add_back=p.non_50_pct_cash_add_back,
     )
 

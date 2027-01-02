@@ -1,6 +1,14 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tanf.non_cash.is_tanf_non_cash_eligible import (
+    passes_non_cash_tests,
+)
 from policyengine_us.variables.gov.states.ar.dhs.tea._ar_tea_family import (
     keeps_tea_grant,
+    marital_partner,
+    under_age_limit,
+)
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
 )
 from policyengine_us.variables.gov.usda.snap.eligibility._tanf_cash_this_month import (
     savings_by_person,
@@ -24,32 +32,33 @@ MOST_IN_DOUBT = 6
 def passes_if_parent(spm_unit, period, parameters, outside):
     """Whether an Arkansas household can get SNAP if an unshown parent lives in it.
 
-    That parent belongs to the TEA unit. So either the family keeps its grant, and SNAP
-    leaves out the savings of the parent too, or the parent's income or savings end the
-    grant, and the ordinary SNAP tests decide without it. TEA leaves out a child's wages,
-    so they can't end the grant and don't count here. ``outside`` marks the people who
-    aren't shown as recipients.
+    The ordinary test counts the child's wages without the grant. Only if the
+    grant survives and nobody is sure to stay outside TEA can SNAP leave out
+    the child's wages. Otherwise a continuing grant also counts as income.
     """
     p = parameters(period).gov
     snap = p.usda.snap
     person = spm_unit.members
-    disregarded = person("ar_tea_qualifying_child", period) & (
+    age_limit = p.states.ar.dhs.tea.eligibility.child_age_limit
+    # A minor parent can belong to the unit without being a qualifying child.
+    minor_member = person("ar_tea_unit_member", period) & under_age_limit(
+        person, period, age_limit
+    )
+    disregarded = (person("ar_tea_qualifying_child", period) | minor_member) & (
         person("ar_tea_gross_earned_income", period) == 0
     )
-    wages = add(
-        person,
-        period,
-        ["snap_earned_income_person", "snap_gross_self_employment_income_person"],
+    wages = np.round(person("snap_earned_income_person", period).astype(float), 2)
+    wages += np.round(
+        person("snap_gross_self_employment_income_person", period).astype(float), 2
     )
     counted = ~person("snap_excluded_child_earner", period) * person(
         "snap_income_counted_share", period
     )
     child_wages = spm_unit.sum(where(disregarded, wages * counted, 0))
     aged_or_disabled = spm_unit("has_snap_elderly_disabled_member", period)
-    income = (
-        spm_unit("snap_gross_test_income", period)
-        - tanf_income_this_month(spm_unit, period, parameters)
-        - child_wages
+    gross = np.round(spm_unit("snap_gross_test_income", period).astype(float), 2)
+    income = gross - np.round(
+        tanf_income_this_month(spm_unit, period, parameters).astype(float), 2
     )
     income_limit = snap_monthly_income_standard(
         spm_unit, period, parameters, snap.income.limit.gross
@@ -57,25 +66,45 @@ def passes_if_parent(spm_unit, period, parameters, outside):
     within_income = aged_or_disabled | ~exceeds_snap_gross_limit(
         spm_unit, period, parameters, income, income_limit
     )
-    savings_limit = where(
-        aged_or_disabled,
-        snap.asset_test.limit.elderly_disabled,
-        snap.asset_test.limit.standard,
-    )
+    savings_limit = snap_savings_limit(spm_unit, period, parameters)
     receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-    savings = add(person, period.this_year, snap.asset_test.sources).astype(float)
-    savings = where(receives_ssi, 0, max_(savings, 0))
+    savings = np.zeros(person.count, dtype=float)
+    for source in snap.asset_test.sources:
+        savings += np.round(person(source, period.this_year).astype(float), 2)
+    # 7 CFR 273.11(d) excludes nonhousehold members' savings.
+    nonmember = person("is_snap_nonhousehold_member", period)
+    savings = where(receives_ssi | nonmember, 0, max_(savings, 0))
     total = spm_unit.sum(savings)
-    of_others = spm_unit.sum(where(outside, savings, 0))
-    in_unit = np.round(spm_unit.project(total - of_others) + savings, 2)
-    still_outside = np.round(spm_unit.project(of_others) - savings, 2)
-    keeps_grant = (
-        person("ar_tea_may_be_unshown_parent", period)
-        & (in_unit <= p.states.ar.dhs.tea.resources.limit)
-        & (still_outside <= spm_unit.project(savings_limit))
+    of_unit = spm_unit.sum(where(outside, 0, savings))
+    candidate = outside & person("ar_tea_may_be_unshown_parent", period)
+    partner = marital_partner(person, period)
+    spouse = (partner >= 0) & candidate[partner]
+    stays_outside = spm_unit.any(outside & ~candidate & ~spouse)
+    no_grant = ~person("ar_tea_unit_member", period)
+
+    # One position selects at most one possible parent in each SPM unit.
+    keeps_grant = np.zeros(spm_unit.count, dtype=bool)
+    for position in np.unique(spm_unit.members_position[candidate]):
+        joins = candidate & (spm_unit.members_position == position)
+        joined = spm_unit.sum(where(joins, savings, 0))
+        has_grant = keeps_tea_grant(
+            spm_unit, period, parameters, of_unit + joined, joins, possible_parent=True
+        )
+        left_out = spm_unit.sum(where(outside & ~joins, savings, 0))
+        nonrecipients = spm_unit.sum(where(no_grant & ~joins, savings, 0))
+        left_out = where(stays_outside, nonrecipients, left_out)
+        keeps_grant |= (
+            spm_unit.any(joins) & has_grant & (np.round(left_out, 2) <= savings_limit)
+        )
+
+    ordinary = within_income & (np.round(total, 2) <= savings_limit)
+    # Leave out the child's wages only if the grant survives and nobody
+    # is certain to stay outside TEA (7 CFR 273.2(j)(2)(i)).
+    grant_income = where(stays_outside, gross, income - child_wages)
+    with_grant = aged_or_disabled | ~exceeds_snap_gross_limit(
+        spm_unit, period, parameters, grant_income, income_limit
     )
-    within_savings = (np.round(total, 2) <= savings_limit) | spm_unit.any(keeps_grant)
-    return within_income & within_savings
+    return ordinary | (keeps_grant & with_grant)
 
 
 def passes_if_child(spm_unit, period, parameters, outside):
@@ -142,18 +171,39 @@ class meets_snap_categorical_eligibility(Variable):
     reference = (
         "https://www.govinfo.gov/content/pkg/USCODE-2019-title7/html/USCODE-2019-title7-chap51-sec2014.htm",
         "https://www.ecfr.gov/current/title-7/section-273.2#p-273.2(j)(2)(i)",
+        "https://www.ecfr.gov/current/title-7/section-273.2#p-273.2(j)(2)(iv)",
         "https://www.ecfr.gov/current/title-7/section-273.2#p-273.2(j)(2)(vii)",
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title7-vol4/pdf/CFR-2025-title7-vol4-sec273-2.pdf#page=28",
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title7-vol4/pdf/CFR-2025-title7-vol4-sec273-2.pdf#page=29",
     )
 
     def formula(spm_unit, period, parameters):
-        programs = parameters(period).gov.usda.snap.categorical_eligibility
+        p = parameters(period).gov
+        programs = p.usda.snap.categorical_eligibility
+        pa_tanf_authorized = False
+        if "tanf" in programs and not p.hhs.tanf.abolish_tanf:
+            # An open TANF case can confer eligibility below the payment floor.
+            pa_tanf_authorized = spm_unit("is_tanf_enrolled", period) & spm_unit(
+                "pa_tanf_eligible", period
+            )
         spm_level_programs = [program for program in programs if program != "ssi"]
         person = spm_unit.members
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-        all_members_receive_ssi = spm_unit.all(receives_ssi)
+        # 7 CFR 273.2(j)(2)(ix): ineligible noncitizens and students and residents of an
+        # institution aren't members here. Somebody else has to be left. The paragraph
+        # names people who fail the work requirements of § 273.7 too. They still count
+        # here, because leaving them out must not raise the others' benefit
+        # (§ 273.11(c)(1)(ii)(D)).
+        not_member = person("is_snap_nonhousehold_member", period) | ~person(
+            "is_snap_immigration_status_eligible", period
+        )
+        all_members_receive_ssi = spm_unit.any(~not_member) & spm_unit.all(
+            receives_ssi | not_member
+        )
         # 7 CFR 273.2(j)(2)(i)(A) and (E): a household is categorically eligible
         # when "all members" receive cash assistance or SSI. TANF is modeled for
-        # the whole SPM unit. Arkansas is the exception: its calculated grant counts
+        # the whole SPM unit except in Kansas, Arkansas and, from October 2015,
+        # Oklahoma. Arkansas TEA counts
         # only in the months that have one, and somebody outside the TEA unit
         # receives nothing. Entered TANF counts for everybody in a month without a
         # qualifying child, because nothing shows whom it covers. So does TEA in a
@@ -193,14 +243,64 @@ class meets_snap_categorical_eligibility(Variable):
                     without_cash = without_cash & ~(
                         in_doubt & passes(spm_unit, period, parameters, outside)
                     )
+        # KEESM 2510(1): a paid or reported Kansas grant covers only its
+        # monthly assistance unit. 7 CFR 273.2(j)(2)(ix) leaves ineligible
+        # noncitizens, ineligible students and people who fail the work
+        # requirements of § 273.7 out of the household, and § 273.24(b)
+        # leaves out people past the time limit. KEESM 2143.4 leaves
+        # noncitizens without documents out of the non-financial tests.
+        kansas = spm_unit.household("state_code", period.this_year) == StateCode.KS
+        if kansas.any():
+            member = person("ks_tanf_is_monthly_assistance_unit_member", period)
+            without_cash = without_cash | (
+                kansas
+                & spm_unit.any(
+                    ~member & ~receives_ssi & ~person("is_snap_excluded_member", period)
+                )
+            )
+        # Oklahoma identifies adults outside the grant from October 2015.
+        # Only SNAP members without SSI break the all-members cash test.
+        ok_partial_case = spm_unit.filled_array(False)
+        if period.start >= (2015, 10, 1):
+            oklahoma = spm_unit.household("state_code_str", period) == "OK"
+            if oklahoma.any():
+                outside_ok = (
+                    person("ok_tanf_adult_outside_case", period)
+                    & ~person("ok_tanf_is_assistance_unit_member", period)
+                    & ~person("is_snap_excluded_member", period)
+                    & ~receives_ssi
+                )
+                ok_partial_case = oklahoma & spm_unit.any(outside_ok)
+                without_cash = without_cash | ok_partial_case
         receives_tanf_cash = spm_unit("receives_tanf", period) | tanf_cash_this_month(
             spm_unit, period, parameters
         )
-        receives_qualifying_benefit = all_members_receive_ssi | (
-            receives_tanf_cash & ~without_cash
+        # A withheld Nebraska grant covers the ADC unit. The rule needs every
+        # member of the household to receive ADC or SSI.
+        ne_withheld = spm_unit("ne_adc_has_unissued_grant", period)
+        if ne_withheld.any():
+            ne_withheld = ne_withheld & spm_unit.all(
+                person("ne_adc_unit_member", period)
+                | receives_ssi
+                | person("is_snap_excluded_member", period)
+            )
+        receives_qualifying_benefit = (
+            all_members_receive_ssi
+            | (receives_tanf_cash & ~without_cash)
+            | ne_withheld
+            | pa_tanf_authorized
         )
         for program in spm_level_programs:
             receives = add(spm_unit, period, [program]) > 0
+            if program == "is_tanf_non_cash_eligible":
+                # Once one home enters this month, Core stores false for the
+                # others. An Oklahoma home whose grant doesn't cover everybody
+                # keeps its calculated answer. Any other home keeps the stored one.
+                entered = reported(spm_unit, program, period)
+                blank = ok_partial_case & receives_tanf_cash & ~entered
+                if entered.any() and blank.any():
+                    calculated = passes_non_cash_tests(spm_unit, period)
+                    receives = where(blank, calculated, receives)
             if program == "tanf":
                 receives = receives & receives_tanf_cash & ~without_cash
             receives_qualifying_benefit = receives_qualifying_benefit | receives

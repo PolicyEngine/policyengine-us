@@ -3,6 +3,7 @@ values:
   2021-01-01:
     - form_4972_lumpsum_distributions
     - ga_other_additions
+    - net_operating_loss_deduction
     - ga_non_georgia_municipal_bond_interest
 
 metadata:

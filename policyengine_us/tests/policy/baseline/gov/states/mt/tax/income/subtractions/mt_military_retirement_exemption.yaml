@@ -1231,3 +1231,320 @@
     # 47,500 * 0.047 + 16,400 * 0.0565 = 2,232.50 + 926.60 = 3,159.10.
     # Survivor: (40,000 - 16,100 - 20,000) * 0.047 = 183.30.
     mt_income_tax: [3_159.10, 183.30]
+
+- name: A November mover reports actual receipts independently of a full-year retiree
+  period: 2026
+  input:
+    people:
+      mover:
+        age: 45
+        military_retirement_pay: 36_000
+        employment_income: 54_000
+        mt_military_retirement_exemption_residency_date: "2026-11-01"
+        mt_military_retirement_pay_while_resident: 6_000
+      full_year:
+        age: 45
+        military_retirement_pay: 36_000
+        employment_income: 54_000
+      zero:
+        age: 45
+        military_retirement_pay: 36_000
+        employment_income: 54_000
+        mt_military_retirement_exemption_residency_date: "2026-11-01"
+        mt_military_retirement_pay_while_resident: 0
+      annual:
+        age: 45
+        military_retirement_pay: 36_000
+        employment_income: 54_000
+        mt_military_retirement_exemption_residency_date: "2026-11-01"
+        mt_military_retirement_pay_while_resident: 36_000
+      excess:
+        age: 45
+        military_retirement_pay: 36_000
+        employment_income: 54_000
+        mt_military_retirement_exemption_residency_date: "2026-11-01"
+        mt_military_retirement_pay_while_resident: 40_000
+      missing:
+        age: 45
+        military_retirement_pay: 36_000
+        employment_income: 54_000
+        mt_military_retirement_exemption_residency_date: "2026-11-01"
+      unknown:
+        age: 45
+        military_retirement_pay: 36_000
+        employment_income: 54_000
+        mt_military_retirement_exemption_residency_date: "2026-11-01"
+        mt_military_retirement_pay_while_resident: -1
+    tax_units:
+      mover:
+        members: [mover]
+      full_year:
+        members: [full_year]
+      zero:
+        members: [zero]
+      annual:
+        members: [annual]
+      excess:
+        members: [excess]
+      missing:
+        members: [missing]
+      unknown:
+        members: [unknown]
+    households:
+      mover: {members: [mover], state_name: MT}
+      full_year: {members: [full_year], state_name: MT}
+      zero: {members: [zero], state_name: MT}
+      annual: {members: [annual], state_name: MT}
+      excess: {members: [excess], state_name: MT}
+      missing: {members: [missing], state_name: MT}
+      unknown: {members: [unknown], state_name: MT}
+  output:
+    # Half of 6,000, 36,000 or zero. Excess and missing answers leave the 36,000 cap intact.
+    mt_military_retirement_exemption: [3_000, 18_000, 0, 18_000, 18_000, 18_000, 18_000]
+
+- name: Only the mover's pension is capped on a joint return
+  period: 2026
+  input:
+    people:
+      joint:
+        age: 45
+        military_retirement_pay: 36_000
+        employment_income: 54_000
+        mt_military_retirement_exemption_residency_date: "2026-11-01"
+        mt_military_retirement_pay_while_resident: 6_000
+      joint_partner:
+        age: 44
+        military_retirement_pay: 36_000
+    tax_units:
+      joint:
+        members: [joint, joint_partner]
+    households:
+      joint: {members: [joint, joint_partner], state_name: MT}
+  output:
+    # min(54,000, (6,000 + 36,000) / 2) belongs to the head.
+    mt_military_retirement_exemption: [21_000, 0]
+
+- name: The November payment entry expires at year end
+  period: 2026
+  input:
+    state_name: {2026: MT, 2027: MT}
+    age: {2026: 45, 2027: 46}
+    military_retirement_pay: {2026: 36_000, 2027: 36_000}
+    employment_income: {2026: 54_000, 2027: 54_000}
+    mt_military_retirement_exemption_residency_date: "2026-11-01"
+    mt_military_retirement_pay_while_resident: {2026: 6_000}
+  output:
+    mt_military_retirement_pay_while_resident: {2026: 6_000, 2027: -1}
+    mt_military_retirement_exemption: {2026: 3_000, 2027: 18_000}
+
+- name: Dates and service distinguish retirees with the same income
+  period: 2026
+  input:
+    people:
+      ordinary:
+        age: 45
+        military_retirement_pay: 40_000
+        employment_income: 60_000
+      prior_pay:
+        age: 45
+        military_retirement_pay: 40_000
+        employment_income: 60_000
+        mt_military_retirement_exemption_residency_date: "2021-05-01"
+        mt_military_retirement_start_date: "2020-03-01"
+      noaa_or_phs:
+        age: 45
+        military_retirement_pay: 40_000
+        employment_income: 60_000
+        military_retirement_pay_is_armed_forces: false
+      no_departure:
+        age: 45
+        military_retirement_pay: 60_000
+        employment_income: 84_000
+      returned:
+        age: 45
+        military_retirement_pay: 60_000
+        employment_income: 84_000
+        mt_military_retirement_exemption_nonresident_year: 2025
+    tax_units:
+      ordinary:
+        members: [ordinary]
+      prior_pay:
+        members: [prior_pay]
+      noaa_or_phs:
+        members: [noaa_or_phs]
+      no_departure:
+        members: [no_departure]
+      returned:
+        members: [returned]
+    households:
+      ordinary: {members: [ordinary], state_name: MT}
+      prior_pay: {members: [prior_pay], state_name: MT}
+      noaa_or_phs: {members: [noaa_or_phs], state_name: MT}
+      no_departure: {members: [no_departure], state_name: MT}
+      returned: {members: [returned], state_name: MT}
+  output:
+    # Half of 40,000 or 60,000 unless service, prior payments or departure disqualify the retiree.
+    mt_military_retirement_exemption: [20_000, 0, 0, 30_000, 0]
+
+- name: A December 2025 start makes 2029 the last eligible year
+  period: 2029
+  input:
+    state_name: {2029: MT, 2030: MT}
+    age: {2029: 48, 2030: 49}
+    military_retirement_pay: {2029: 36_000, 2030: 36_000}
+    employment_income: {2029: 54_000, 2030: 54_000}
+    mt_military_retirement_exemption_residency_date: "2021-04-01"
+    mt_military_retirement_start_date: "2025-12-31"
+  output:
+    mt_military_retirement_exemption: {2029: 18_000, 2030: 0}
+
+- name: An omitted start leaves the assumed window ending in 2028
+  period: 2029
+  input:
+    state_name: {2029: MT, 2030: MT}
+    age: {2029: 48, 2030: 49}
+    military_retirement_pay: {2029: 36_000, 2030: 36_000}
+    employment_income: {2029: 54_000, 2030: 54_000}
+    mt_military_retirement_exemption_residency_date: "2021-04-01"
+  output:
+    mt_military_retirement_exemption: {2029: 0, 2030: 0}
+
+- name: Outside wages and passive business income reduce only the affected return's ceiling
+  period: 2026
+  input:
+    people:
+      wages:
+        age: 45
+        military_retirement_pay: 40_000
+        employment_income: 60_000
+      outside:
+        age: 45
+        military_retirement_pay: 40_000
+        employment_income: 60_000
+      business:
+        age: 45
+        military_retirement_pay: 40_000
+        self_employment_income: 60_000
+      passive:
+        age: 45
+        military_retirement_pay: 40_000
+        self_employment_income: 60_000
+      mixed:
+        age: 45
+        military_retirement_pay: 46_000
+        employment_income: 7_000
+        military_retirement_pay_survivors: 12_000
+        farm_operations_income: -2_000
+      adjusted:
+        age: 45
+        military_retirement_pay: 46_000
+        employment_income: 7_000
+        military_retirement_pay_survivors: 12_000
+        farm_operations_income: -2_000
+    tax_units:
+      wages:
+        members: [wages]
+      outside:
+        members: [outside]
+        mt_military_retirement_wage_income_adjustment: -60_000
+      business:
+        members: [business]
+      passive:
+        members: [passive]
+        mt_military_retirement_wage_income_adjustment: -60_000
+      mixed:
+        members: [mixed]
+      adjusted:
+        members: [adjusted]
+        mt_military_retirement_wage_income_adjustment: -7_000
+    households:
+      wages: {members: [wages], state_name: MT}
+      outside: {members: [outside], state_name: MT}
+      business: {members: [business], state_name: MT}
+      passive: {members: [passive], state_name: MT}
+      mixed: {members: [mixed], state_name: MT}
+      adjusted: {members: [adjusted], state_name: MT}
+  output:
+    # The farm loss floors at zero. Removing 7,000 of wages leaves half the 12,000 survivor benefit.
+    mt_military_retirement_exemption: [20_000, 0, 20_000, 0, 13_000, 6_000]
+
+- name: A dependent adult's wages do not count toward the couple's earnings limit
+  period: 2026
+  input:
+    people:
+      dependent:
+        age: 50
+        military_retirement_pay: 40_000
+      dependent_partner:
+        age: 45
+        employment_income: 4_000
+        is_tax_unit_spouse: false
+      married:
+        age: 50
+        military_retirement_pay: 40_000
+      married_partner:
+        age: 45
+        employment_income: 4_000
+        is_tax_unit_spouse: true
+    tax_units:
+      dependent:
+        members: [dependent, dependent_partner]
+      married:
+        members: [married, married_partner]
+    households:
+      dependent: {members: [dependent, dependent_partner], state_name: MT}
+      married: {members: [married, married_partner], state_name: MT}
+  output:
+    # Only the spouse supplies min(20,000, 4,000) of qualifying wages.
+    mt_military_retirement_exemption: [0, 0, 4_000, 0]
+
+- name: An unspecified adult partner retains the default spouse treatment
+  period: 2026
+  input:
+    people:
+      unspecified:
+        age: 50
+        military_retirement_pay: 40_000
+      unspecified_partner:
+        age: 45
+        employment_income: 4_000
+    tax_units:
+      unspecified:
+        members: [unspecified, unspecified_partner]
+    households:
+      unspecified: {members: [unspecified, unspecified_partner], state_name: MT}
+  output:
+    # The default includes the partner's 4,000 of wages.
+    mt_military_retirement_exemption: [4_000, 0]
+
+- name: Survivor receipts are capped by annual benefits even with no earnings
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      missing: &beneficiary {age: 45, military_retirement_pay_survivors: 12_000}
+      negative: {<<: *beneficiary, mt_military_survivor_benefits_while_resident: -0.01}
+      zero: {<<: *beneficiary, mt_military_survivor_benefits_while_resident: 0}
+      cent: {<<: *beneficiary, mt_military_survivor_benefits_while_resident: 0.01}
+      below: {<<: *beneficiary, mt_military_survivor_benefits_while_resident: 11999.99}
+      annual: {<<: *beneficiary, mt_military_survivor_benefits_while_resident: 12000}
+      above: {<<: *beneficiary, mt_military_survivor_benefits_while_resident: 12000.01}
+    tax_units:
+      missing: {members: [missing]}
+      negative: {members: [negative]}
+      zero: {members: [zero]}
+      cent: {members: [cent]}
+      below: {members: [below]}
+      annual: {members: [annual]}
+      above: {members: [above]}
+    households:
+      missing: {members: [missing], state_name: MT}
+      negative: {members: [negative], state_name: MT}
+      zero: {members: [zero], state_name: MT}
+      cent: {members: [cent], state_name: MT}
+      below: {members: [below], state_name: MT}
+      annual: {members: [annual], state_name: MT}
+      above: {members: [above], state_name: MT}
+  output:
+    # Form WMRE Part III exempts half the taxable resident benefits.
+    mt_military_retirement_exemption: [6_000, 6_000, 0, 0.005, 5_999.995, 6_000, 6_000]

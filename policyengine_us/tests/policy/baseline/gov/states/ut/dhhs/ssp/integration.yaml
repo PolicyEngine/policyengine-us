@@ -10,7 +10,11 @@
     takes_up_snap_if_eligible: false
   output:
     ut_ssp: 180
-    snap_unearned_income: 540
+    # The person's countable income: SSI 30 * 12 = 360 + Utah SSP 180 = 540.
+    snap_unearned_income_person: 540
+    # Somebody who lives in a medical facility isn't in the SNAP household
+    # (7 CFR 273.1(b)(7)), so the household counts none of it.
+    snap_unearned_income: 0
     household_state_benefits: 180
     # HUD income excludes the supplement (see ut_ssp): SSI 30 * 12 = 360.
     hud_unearned_income: 360
@@ -27,7 +31,10 @@
   output:
     ut_ssp: 15
     # $30 SSI + $15 supplement = $45 for the month.
-    snap_unearned_income: 45
+    snap_unearned_income_person: 45
+    # Somebody who lives in a medical facility isn't in the SNAP household
+    # (7 CFR 273.1(b)(7)), so the household counts none of it.
+    snap_unearned_income: 0
 
 - name: Case 3, 2027 facility resident with endogenous Medicaid keeps the fixed supplement.
   period: 2027-01
@@ -43,7 +50,10 @@
     # cycle-breaking Medicaid branch; the $15 supplement is not indexed.
     ut_ssp: 15
     # $30 SSI + $15 supplement = $45 for the month.
-    snap_unearned_income: 45
+    snap_unearned_income_person: 45
+    # Somebody who lives in a medical facility isn't in the SNAP household
+    # (7 CFR 273.1(b)(7)), so the household counts none of it.
+    snap_unearned_income: 0
 
 - name: Case 4, DWS supplement enters state benefit and HUD totals but not SNAP income.
   period: 2026

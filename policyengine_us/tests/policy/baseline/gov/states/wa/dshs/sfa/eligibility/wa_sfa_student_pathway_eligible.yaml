@@ -85,3 +85,21 @@
     # WAC 388-404-0005(3): full-time secondary school or equivalent training,
     # or special education because of a disability.
     wa_sfa_student_pathway_eligible: [false, true, false, false]
+
+- name: Case 8, age 19 secondary students, one entered as attending part time.
+  period: 2026-01
+  input:
+    people:
+      full_time: &student
+        age: {2026: 19}
+        is_in_secondary_school: {2026: true}
+      part_time:
+        <<: *student
+        wa_tanf_attends_school_part_time: {2026: true}
+    households:
+      household:
+        members: [full_time, part_time]
+        state_code: {2026: WA}
+  output:
+    # WAC 388-404-0005(3) requires full-time attendance without a disability.
+    wa_sfa_student_pathway_eligible: [true, false]

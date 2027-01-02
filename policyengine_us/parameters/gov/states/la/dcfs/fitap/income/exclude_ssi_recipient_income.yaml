@@ -1,0 +1,15 @@
+description: Louisiana excludes all income belonging solely to an SSI recipient under the Family Independence Temporary Assistance Program.
+
+values:
+  2000-02-20: false
+  2023-05-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Louisiana FITAP SSI recipient own income exclusion
+  reference:
+    - title: Louisiana Administrative Code Title 67, Part III, §1203(A)
+      href: https://www.doa.la.gov/media/owxdvnsb/0002.pdf#page=174
+    - title: Louisiana DCFS FITAP Manual B-620-49
+      href: https://public.powerdms.com/LADCFS/documents/399052

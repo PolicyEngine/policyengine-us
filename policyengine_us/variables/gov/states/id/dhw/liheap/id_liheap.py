@@ -11,6 +11,7 @@ class id_liheap(Variable):
     reference = (
         # PDF pages 1-2
         "https://liheapch.acf.gov/docs/2026/benefits-matricies/ID_BenefitMatrix_Heating_2026.pdf#page=1",
+        "https://liheapch.acf.gov/docs/2027/benefits-matrices/ID_BenefitMatrix_2027.pdf#page=1",
         "https://liheapch.acf.gov/docs/2026/state-plans/ID_Plan_2026.pdf#page=9",
         # Section 2.3 and IDAPA 16.03.08.200.07: heat paid through rent.
         "https://liheapch.acf.gov/docs/2027/state-plans/ID_Plan_2027.pdf#page=9",
@@ -88,8 +89,9 @@ class id_liheap(Variable):
         )
         qualified = person("is_citizen_or_legal_immigrant", period)
         target_bonus = spm_unit.any(vulnerable & qualified) * p.target_bonus.amount
-        # The chart's $122 minimum and $1,285 maximum are its own lowest and
-        # highest amounts, so no separate limits apply.
+        # Each chart's printed minimum and maximum (FY2027 $128, and $1,312 with
+        # the bonus) are its own lowest and highest amounts, so no separate limits
+        # apply.
         # FY2025 paid every heat-in-rent household the chart's rent column.
         # From FY2026 the chart has no rent column; renters paying heat as a
         # designated portion of rent receive the fuel and area amount.

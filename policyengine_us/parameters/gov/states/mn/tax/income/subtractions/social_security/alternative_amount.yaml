@@ -7,6 +7,14 @@ metadata:
   breakdown:
   - filing_status
   reference:
+  - title: 2017 Minnesota Schedule M1M, Worksheet for Line 40
+    href: https://web.archive.org/web/20180729072039/http://www.revenue.state.mn.us/Forms_and_Instructions/m1m_17.pdf#page=9
+  - title: 2018 Minnesota Schedule M1M, Worksheet for Line 37
+    href: https://www.revenue.state.mn.us/sites/default/files/2024-01/m1m_18.pdf#page=8
+  - title: 2019 Minnesota Schedule M1M, Worksheet for Line 39
+    href: https://www.revenue.state.mn.us/sites/default/files/2024-01/m1m_19.pdf#page=8
+  - title: 2020 Minnesota Schedule M1M, Worksheet for Line 39
+    href: https://www.revenue.state.mn.us/sites/default/files/2024-01/m1m_20.pdf#page=8
   - title: Minnesota Statutes 290.0132 Subd. 26.Social Security benefits. (f)(g)(h)(j)
     href: https://www.revisor.mn.gov/statutes/cite/290.0132#stat.290.0132.26
   - title: 2023 Minnesota Statutes Section 270C.22 — Cost Of Living Adjustment Subdivision 1.e
@@ -31,6 +39,9 @@ metadata:
 
 JOINT:
   values:
+    2017-01-01: 4_500
+    2019-01-01: 5_150
+    2020-01-01: 5_240
     2021-01-01: 5_290
     2022-01-01: 5_450
     2023-01-01: 5_840
@@ -38,6 +49,9 @@ JOINT:
     2025-01-01: 5_840
 HEAD_OF_HOUSEHOLD:
   values:
+    2017-01-01: 3_500
+    2019-01-01: 4_020
+    2020-01-01: 4_090
     2021-01-01: 4_130
     2022-01-01: 4_260
     2023-01-01: 4_560
@@ -45,6 +59,9 @@ HEAD_OF_HOUSEHOLD:
     2025-01-01: 4_560
 SURVIVING_SPOUSE:
   values:
+    2017-01-01: 4_500
+    2019-01-01: 5_150
+    2020-01-01: 5_240
     2021-01-01: 5_290
     2022-01-01: 5_450
     2023-01-01: 5_840
@@ -52,6 +69,9 @@ SURVIVING_SPOUSE:
     2025-01-01: 5_840
 SINGLE:
   values:
+    2017-01-01: 3_500
+    2019-01-01: 4_020
+    2020-01-01: 4_090
     2021-01-01: 4_130
     2022-01-01: 4_260
     2023-01-01: 4_560
@@ -59,6 +79,9 @@ SINGLE:
     2025-01-01: 4_560
 SEPARATE:
   values:
+    2017-01-01: 2_250
+    2019-01-01: 2_575
+    2020-01-01: 2_620
     2021-01-01: 2_645
     2022-01-01: 2_725
     2023-01-01: 2_920

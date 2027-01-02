@@ -9,6 +9,13 @@ class in_ccdf_gross_income(Variable):
     definition_period = MONTH
     defined_for = StateCode.IN
     reference = (
-        "https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=26"
+        "https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=29"
     )
-    adds = "gov.states.in.fssa.ccdf.income.sources"
+
+    def formula(spm_unit, period, parameters):
+        sources = parameters(period).gov.states["in"].fssa.ccdf.income.sources
+        # Preserve the original order of aggregation for the unit total.
+        total = add(spm_unit, period, sources)
+        person = spm_unit.members
+        outside = person("in_ccdf_is_outside_family", period)
+        return total - spm_unit.sum(outside * add(person, period, sources))

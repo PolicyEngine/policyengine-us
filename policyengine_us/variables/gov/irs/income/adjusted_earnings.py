@@ -28,15 +28,12 @@ class adjusted_earnings(Variable):
     definition_period = YEAR
     label = "Personal earned income adjusted for self-employment tax"
     documentation = (
-        "Earned income for the IRC 129(b) limit (IRC 129(e)(2), Form 2441 "
-        "lines 18-19): W-2 box 1 wages, which leave out pre-tax payroll "
-        "deductions and all dependent care benefits, plus disability pay "
-        "reported as wages, strike benefits (Pub. 503) and self-employment "
-        "earnings less the allowed IRC 164(f) deduction. Taxable "
-        "dependent care benefits (Form 1040 line 1e) stay out, though they "
-        "count toward earned income under IRC 32(c)(2) and 21(d). The care "
-        "limits also count farm and partnership self-employment earnings "
-        "before applying the zero floor."
+        "Starting point for the IRC 129(b) earnings limit. Includes W-2 box 1 "
+        "wages, disability pay reported as wages, strike benefits and Schedule C "
+        "earnings less the IRC 164(f) deduction. Excludes farm and partnership "
+        "earnings and all dependent care benefits. Before the zero floor, "
+        "cdcc_earned_income adds farm and partnership self-employment earnings "
+        "and cdcc_credit_earned_income also adds taxable care benefits for IRC 21(d)."
     )
     unit = USD
     reference = (

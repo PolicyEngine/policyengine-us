@@ -1,0 +1,7 @@
+Source: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.10
+Retrieved: 2026-12-01
+SHA256 of source: ec059bc341cd5028f07beea539bb0ef8119338b0c06cc057b8deb0f2bf93708b
+Extraction: D.C. Law Library HTML text
+
+(a)
+When the gross income of family applying for, or receiving TANF exceeds 100% of the standard of assistance

@@ -1,0 +1,2243 @@
+# IRC 21(d) and Form 2441 lines 4–5 count taxable benefits before
+# flooring losses. Lines 18–19 exclude all benefits under IRC 129(e)(2).
+
+- name: Entered earnings of 2500 with farm income of 300
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 35
+        adjusted_earnings: 2500
+        farm_operations_income: 300
+      child:
+        age: 4
+    tax_units:
+      unit:
+        members: [parent, child]
+        tax_unit_childcare_expenses: 3000
+  output:
+    head_earned: 2800
+    cdcc: 1400
+
+- name: Entered earnings of 2500 with farm income of 0
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 35
+        adjusted_earnings: 2500
+      child:
+        age: 4
+    tax_units:
+      unit:
+        members: [parent, child]
+        tax_unit_childcare_expenses: 3000
+  output:
+    head_earned: 2500
+    cdcc: 1250
+
+- name: Entered earnings of 2500 with farm income of 300 and matching wages
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 35
+        adjusted_earnings: 2500
+        employment_income: 2500
+        farm_operations_income: 300
+      child:
+        age: 4
+    tax_units:
+      unit:
+        members: [parent, child]
+        tax_unit_childcare_expenses: 3000
+  output:
+    head_earned: 2800
+    cdcc: 1400
+
+- name: Entered earnings of 20000 with farm income of 300
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 35
+        adjusted_earnings: 20000
+        farm_operations_income: 300
+      child:
+        age: 4
+    tax_units:
+      unit:
+        members: [parent, child]
+        tax_unit_childcare_expenses: 8000
+  output:
+    head_earned: 20300
+    cdcc: 4000
+
+- name: Entered earnings of 2500 with farm income of -2000
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 35
+        adjusted_earnings: 2500
+        farm_operations_income: -2000
+      child:
+        age: 4
+    tax_units:
+      unit:
+        members: [parent, child]
+        tax_unit_childcare_expenses: 3000
+  output:
+    head_earned: 500
+    cdcc: 250
+
+- name: Entered positive earnings avoid missing 2012 self-employment rates
+  period: 2012
+  input:
+    is_tax_unit_head: true
+    adjusted_earnings: 2500
+    farm_operations_income: 300
+  output:
+    head_earned: 2800
+
+- name: An entered amount in one unit leaves the other farmer's wages intact
+  period: 2021
+  input:
+    people:
+      first:
+        age: 35
+        adjusted_earnings: 2500
+        farm_operations_income: 300
+      second:
+        age: 35
+        employment_income: 4000
+        farm_operations_income: 300
+    tax_units:
+      a:
+        members: [first]
+      b:
+        members: [second]
+    households:
+      one:
+        members: [first]
+      two:
+        members: [second]
+  output:
+    head_earned: [2800, 4300]
+    cdcc_credit_earned_income_limit: [2800, 4300]
+
+- name: Farm loss makes 2000 taxable
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 6000
+        dependent_care_employer_benefits: 3000
+        farm_operations_income: -2000
+      younger:
+        age: 4
+      older:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, younger, older]
+        tax_unit_childcare_expenses: 6000
+        dependent_care_assistance_qualified_expenses: 6000
+    households:
+      home:
+        members: [parent, younger, older]
+        state_code: TX
+  output:
+    dependent_care_assistance_exclusion: 1000
+    cdcc_credit_earned_income_limit: 3000
+    cdcc: 1500
+
+- name: Same cash wages without benefits
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 3000
+        farm_operations_income: -2000
+      younger:
+        age: 4
+      older:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, younger, older]
+        tax_unit_childcare_expenses: 6000
+    households:
+      home:
+        members: [parent, younger, older]
+        state_code: TX
+  output:
+    cdcc: 500
+
+- name: Benefits alone can bind the exclusion
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 4000
+        dependent_care_employer_benefits: 3000
+      younger:
+        age: 4
+      older:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, younger, older]
+        tax_unit_childcare_expenses: 6000
+        dependent_care_assistance_qualified_expenses: 6000
+    households:
+      home:
+        members: [parent, younger, older]
+        state_code: TX
+  output:
+    cdcc: 1500
+
+- name: Schedule C loss exceeds all compensation
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 6000
+        dependent_care_employer_benefits: 3000
+        self_employment_income: -7000
+      younger:
+        age: 4
+      older:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, younger, older]
+        tax_unit_childcare_expenses: 6000
+        dependent_care_assistance_qualified_expenses: 6000
+    households:
+      home:
+        members: [parent, younger, older]
+        state_code: TX
+  output:
+    cdcc_credit_earned_income_limit: 0
+    cdcc: 0
+
+- name: Reported taxable compensation replaces calculated benefits
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 6000
+        dependent_care_employer_benefits: 3000
+        farm_operations_income: -2000
+        taxable_dependent_care_benefits_reported: 1500
+      younger:
+        age: 4
+      older:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, younger, older]
+        tax_unit_childcare_expenses: 6000
+        dependent_care_assistance_qualified_expenses: 6000
+    households:
+      home:
+        members: [parent, younger, older]
+        state_code: TX
+  output:
+    cdcc_credit_earned_income_limit: 2500
+    cdcc: 1250
+
+- name: Wages and care only
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 40000
+      younger:
+        age: 4
+      older:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, younger, older]
+        tax_unit_childcare_expenses: 6000
+    households:
+      home:
+        members: [parent, younger, older]
+        state_code: TX
+  output:
+    cdcc: 3000
+
+- name: Joint farm loss in 2026
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 24000
+        dependent_care_employer_benefits: 3000
+        farm_operations_income: -21000
+      spouse:
+        age: 34
+        employment_income: 60000
+      younger:
+        age: 4
+      older:
+        age: 7
+    tax_units:
+      unit:
+        members: [parent, spouse, younger, older]
+        tax_unit_childcare_expenses: 6000
+        dependent_care_assistance_qualified_expenses: 6000
+    households:
+      home:
+        members: [parent, spouse, younger, older]
+        state_code: TX
+  output:
+    cdcc: 1050
+
+- name: Joint active partnership loss in 2026
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 24000
+        dependent_care_employer_benefits: 3000
+        partnership_self_employment_net_earnings: -21000
+      spouse:
+        age: 34
+        employment_income: 60000
+      younger:
+        age: 4
+      older:
+        age: 7
+    tax_units:
+      unit:
+        members: [parent, spouse, younger, older]
+        tax_unit_childcare_expenses: 6000
+        dependent_care_assistance_qualified_expenses: 6000
+    households:
+      home:
+        members: [parent, spouse, younger, older]
+        state_code: TX
+  output:
+    cdcc: 1050
+
+- name: Joint farm loss in 2021
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 24000
+        dependent_care_employer_benefits: 8000
+        farm_operations_income: -16000
+      spouse:
+        age: 34
+        employment_income: 60000
+      younger:
+        age: 4
+      older:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, spouse, younger, older]
+        tax_unit_childcare_expenses: 16000
+        dependent_care_assistance_qualified_expenses: 16000
+    households:
+      home:
+        members: [parent, spouse, younger, older]
+        state_code: TX
+  output:
+    cdcc: 4000
+
+- name: Earnings above the reduced expense cap
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 80000
+        dependent_care_employer_benefits: 6000
+      spouse:
+        age: 34
+        employment_income: 60000
+      younger:
+        age: 4
+      older:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, spouse, younger, older]
+        tax_unit_childcare_expenses: 10000
+        dependent_care_assistance_qualified_expenses: 10000
+    households:
+      home:
+        members: [parent, spouse, younger, older]
+        state_code: TX
+  output:
+    cdcc_credit_earned_income_limit: 60000
+    cdcc: 200
+
+- name: Student spouse retains the deemed floor above taxable benefits
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 60000
+      spouse:
+        age: 34
+        employment_income: 9000
+        is_full_time_student: true
+        dependent_care_employer_benefits: 9000
+      younger:
+        age: 4
+      older:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, spouse, younger, older]
+        tax_unit_childcare_expenses: 12000
+        dependent_care_assistance_qualified_expenses: 12000
+    households:
+      home:
+        members: [parent, spouse, younger, older]
+        state_code: TX
+  output:
+    cdcc_credit_earned_income_limit: 6000
+    cdcc: 3000
+
+- name: MN farm loss with 6000 gross wages in 2021
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 6000
+        dependent_care_employer_benefits: 3000
+        farm_operations_income: -2000
+      younger:
+        age: 4
+      older:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, younger, older]
+        tax_unit_childcare_expenses: 6000
+        dependent_care_assistance_qualified_expenses: 6000
+    households:
+      home:
+        members: [parent, younger, older]
+        state_code: MN
+  output:
+    mn_cdcc: 1050
+
+- name: MN farm loss with 6000 gross wages in 2025
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 6000
+        dependent_care_employer_benefits: 3000
+        farm_operations_income: -2000
+      younger:
+        age: 4
+      older:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, younger, older]
+        tax_unit_childcare_expenses: 6000
+        dependent_care_assistance_qualified_expenses: 6000
+    households:
+      home:
+        members: [parent, younger, older]
+        state_code: MN
+  output:
+    mn_cdcc: 1050
+
+- name: AR farm loss with 6000 gross wages in 2021
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 6000
+        dependent_care_employer_benefits: 3000
+        farm_operations_income: -2000
+      younger:
+        age: 4
+      older:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, younger, older]
+        tax_unit_childcare_expenses: 6000
+        dependent_care_assistance_qualified_expenses: 6000
+    households:
+      home:
+        members: [parent, younger, older]
+        state_code: AR
+  output:
+    ar_federal_cdcc: 1050
+
+- name: VA farm loss with 6000 gross wages in 2021
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 6000
+        dependent_care_employer_benefits: 3000
+        farm_operations_income: -2000
+      younger:
+        age: 4
+      older:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, younger, older]
+        tax_unit_childcare_expenses: 6000
+        dependent_care_assistance_qualified_expenses: 6000
+    households:
+      home:
+        members: [parent, younger, older]
+        state_code: VA
+  output:
+    va_child_dependent_care_expense_deduction: 3000
+
+- name: MA farm loss with 6000 gross wages in 2021
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 6000
+        dependent_care_employer_benefits: 3000
+        farm_operations_income: -2000
+      younger:
+        age: 4
+      older:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, younger, older]
+        tax_unit_childcare_expenses: 6000
+        dependent_care_assistance_qualified_expenses: 6000
+    households:
+      home:
+        members: [parent, younger, older]
+        state_code: MA
+  output:
+    ma_dependent_care_credit: 480
+
+- name: MA farm loss with 5100 gross wages in 2021
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 5100
+        dependent_care_employer_benefits: 3000
+        farm_operations_income: -2000
+      younger:
+        age: 4
+      older:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, younger, older]
+        tax_unit_childcare_expenses: 6000
+        dependent_care_assistance_qualified_expenses: 6000
+    households:
+      home:
+        members: [parent, younger, older]
+        state_code: MA
+  output:
+    ma_dependent_care_credit: 480
+
+- name: WI farm loss with 6000 gross wages in 2024
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 6000
+        dependent_care_employer_benefits: 3000
+        farm_operations_income: -2000
+      younger:
+        age: 4
+      older:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, younger, older]
+        tax_unit_childcare_expenses: 6000
+        dependent_care_assistance_qualified_expenses: 6000
+    households:
+      home:
+        members: [parent, younger, older]
+        state_code: WI
+  output:
+    wi_childcare_expense_credit_potential: 1050
+
+- name: KY farm loss with 6000 gross wages in 2021
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 6000
+        dependent_care_employer_benefits: 3000
+        farm_operations_income: -2000
+      younger:
+        age: 4
+      older:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, younger, older]
+        tax_unit_childcare_expenses: 6000
+        dependent_care_assistance_qualified_expenses: 6000
+        # Isolate the 20% match on 35% of 3000 with sufficient liability.
+        cdcc_credit_limit: 2000
+    households:
+      home:
+        members: [parent, younger, older]
+        state_code: KY
+  output:
+    ky_cdcc_potential: 210
+
+# Without dependent_care_assistance_qualified_expenses the model excludes no
+# benefits. Benefits then don't count, because their taxable part is unknown.
+
+- name: 2000 of benefits in 5000 of wages, qualified expenses not entered
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 60000
+      spouse:
+        age: 34
+        employment_income: 5000
+        dependent_care_employer_benefits: 2000
+      child_1:
+        age: 4
+      child_2:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, spouse, child_1, child_2]
+        tax_unit_childcare_expenses: 10000
+    households:
+      home:
+        members: [parent, spouse, child_1, child_2]
+        state_code: TX
+  output:
+    cdcc_credit_earned_income: [60000, 3000, 0, 0]
+    # 35% of the 3000 of other wages.
+    cdcc: 1050
+
+- name: 2000 of benefits in 5000 of wages, qualified expenses entered as 0
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 60000
+      spouse:
+        age: 34
+        employment_income: 5000
+        dependent_care_employer_benefits: 2000
+        farm_operations_income: 0
+        partnership_self_employment_net_earnings: 0
+        taxable_dependent_care_benefits_reported: -1
+      child_1:
+        age: 4
+      child_2:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, spouse, child_1, child_2]
+        tax_unit_childcare_expenses: 10000
+        dependent_care_assistance_qualified_expenses: 0
+    households:
+      home:
+        members: [parent, spouse, child_1, child_2]
+        state_code: TX
+  output:
+    cdcc: 1050
+
+- name: 2000 of benefits in 5000 of wages, qualified expenses entered
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 60000
+      spouse:
+        age: 34
+        employment_income: 5000
+        dependent_care_employer_benefits: 2000
+      child_1:
+        age: 4
+      child_2:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, spouse, child_1, child_2]
+        tax_unit_childcare_expenses: 10000
+        dependent_care_assistance_qualified_expenses: 10000
+    households:
+      home:
+        members: [parent, spouse, child_1, child_2]
+        state_code: TX
+  output:
+    # All 2000 are excluded.
+    cdcc_credit_earned_income: [60000, 3000, 0, 0]
+    cdcc: 1050
+
+- name: 5000 of benefits in 7000 of wages, qualified expenses not entered
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 60000
+      spouse:
+        age: 34
+        employment_income: 7000
+        dependent_care_employer_benefits: 5000
+      child_1:
+        age: 4
+      child_2:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, spouse, child_1, child_2]
+        tax_unit_childcare_expenses: 10000
+    households:
+      home:
+        members: [parent, spouse, child_1, child_2]
+        state_code: TX
+  output:
+    cdcc: 400
+
+- name: 5000 of benefits in 7000 of wages, qualified expenses entered
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 60000
+      spouse:
+        age: 34
+        employment_income: 7000
+        dependent_care_employer_benefits: 5000
+      child_1:
+        age: 4
+      child_2:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, spouse, child_1, child_2]
+        tax_unit_childcare_expenses: 10000
+        dependent_care_assistance_qualified_expenses: 10000
+    households:
+      home:
+        members: [parent, spouse, child_1, child_2]
+        state_code: TX
+  output:
+    # 2000 are excluded, and 3000 are taxable: 20% of min(6000 - 2000, 5000).
+    cdcc_credit_earned_income: [60000, 5000, 0, 0]
+    cdcc: 800
+
+- name: 5000 of benefits in 7000 of wages, one child, not entered
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 60000
+      spouse:
+        age: 34
+        employment_income: 7000
+        dependent_care_employer_benefits: 5000
+      child_1:
+        age: 4
+    tax_units:
+      unit:
+        members: [parent, spouse, child_1]
+        tax_unit_childcare_expenses: 10000
+    households:
+      home:
+        members: [parent, spouse, child_1]
+        state_code: TX
+  output:
+    cdcc: 400
+
+- name: 5000 of benefits in 7000 of wages, one child, entered
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 60000
+      spouse:
+        age: 34
+        employment_income: 7000
+        dependent_care_employer_benefits: 5000
+      child_1:
+        age: 4
+    tax_units:
+      unit:
+        members: [parent, spouse, child_1]
+        tax_unit_childcare_expenses: 10000
+        dependent_care_assistance_qualified_expenses: 10000
+    households:
+      home:
+        members: [parent, spouse, child_1]
+        state_code: TX
+  output:
+    # 20% of min(3000 - 2000, 5000).
+    cdcc: 200
+
+- name: A reported taxable amount counts only for the person who enters it
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 60000
+        dependent_care_employer_benefits: 2000
+      spouse:
+        age: 34
+        employment_income: 7000
+        dependent_care_employer_benefits: 5000
+        taxable_dependent_care_benefits_reported: 3000
+      child_1:
+        age: 4
+      child_2:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, spouse, child_1, child_2]
+        tax_unit_childcare_expenses: 10000
+    households:
+      home:
+        members: [parent, spouse, child_1, child_2]
+        state_code: TX
+  output:
+    cdcc_credit_earned_income: [58000, 5000, 0, 0]
+
+- name: Entered qualified expenses in one home leave the other home alone
+  period: 2024
+  input:
+    people:
+      a_parent:
+        age: 35
+        employment_income: 60000
+      a_spouse:
+        age: 34
+        employment_income: 7000
+        dependent_care_employer_benefits: 5000
+      a_younger:
+        age: 4
+      a_older:
+        age: 8
+      b_parent:
+        age: 35
+        employment_income: 60000
+      b_spouse:
+        age: 34
+        employment_income: 7000
+        dependent_care_employer_benefits: 5000
+      b_younger:
+        age: 4
+      b_older:
+        age: 8
+    tax_units:
+      a:
+        members: [a_parent, a_spouse, a_younger, a_older]
+        tax_unit_childcare_expenses: 10000
+        dependent_care_assistance_qualified_expenses: 10000
+      b:
+        members: [b_parent, b_spouse, b_younger, b_older]
+        tax_unit_childcare_expenses: 10000
+    households:
+      a:
+        members: [a_parent, a_spouse, a_younger, a_older]
+        state_code: TX
+      b:
+        members: [b_parent, b_spouse, b_younger, b_older]
+        state_code: TX
+  output:
+    cdcc: [800, 400]
+
+- name: Earnings entered as 0 beside farm income avoid missing 2012 self-employment rates
+  period: 2012
+  input:
+    is_tax_unit_head: true
+    adjusted_earnings: 0
+    farm_operations_income: 300
+  output:
+    head_earned: 300
+
+- name: AR 2013 home with care benefits and entered amounts gets an answer
+  period: 2013
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 6000
+        dependent_care_employer_benefits: 3000
+      child_1:
+        age: 4
+      child_2:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, child_1, child_2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 3000
+        count_cdcc_eligible: 2
+        cdcc_qualifying_childcare_expenses: 6000
+    households:
+      home:
+        members: [parent, child_1, child_2]
+        state_code: AR
+  output:
+    # 35% of min(6000 - 0, 6000 - 3000 of the wages).
+    ar_federal_cdcc: 1050
+
+- name: AR 2014 home with care benefits and entered amounts gets an answer
+  period: 2014
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 6000
+        dependent_care_employer_benefits: 3000
+      child_1:
+        age: 4
+      child_2:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, child_1, child_2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 3000
+        count_cdcc_eligible: 2
+        cdcc_qualifying_childcare_expenses: 6000
+        dependent_care_assistance_qualified_expenses: 6000
+    households:
+      home:
+        members: [parent, child_1, child_2]
+        state_code: AR
+  output:
+    # 35% of min(6000 - 3000, 6000 - 3000 of the wages).
+    ar_federal_cdcc: 1050
+
+- name: AR 2012 home with care benefits and entered earnings gets an answer
+  period: 2012
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 6000
+        dependent_care_employer_benefits: 3000
+        adjusted_earnings: 3000
+      child_1:
+        age: 4
+      child_2:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, child_1, child_2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 3000
+        count_cdcc_eligible: 2
+        cdcc_qualifying_childcare_expenses: 6000
+        dependent_care_assistance_qualified_expenses: 6000
+    households:
+      home:
+        members: [parent, child_1, child_2]
+        state_code: AR
+  output:
+    # 35% of min(6000 - 3000, 6000 - 3000 of the wages).
+    ar_federal_cdcc: 1050
+
+- name: AR 2025 excluded benefits come off the limit for two children
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 60000
+      spouse:
+        age: 34
+        employment_income: 8000
+        dependent_care_employer_benefits: 5000
+      child_1:
+        age: 4
+      child_2:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, spouse, child_1, child_2]
+        tax_unit_childcare_expenses: 10000
+        dependent_care_assistance_qualified_expenses: 10000
+    households:
+      home:
+        members: [parent, spouse, child_1, child_2]
+        state_code: AR
+  output:
+    # 20% of 20% of min(6000 - 3000, 8000 - 3000).
+    ar_cdcc_potential: 120
+
+- name: AR 2025 excluded benefits come off the limit for one child
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 60000
+      spouse:
+        age: 34
+        employment_income: 6500
+        dependent_care_employer_benefits: 5000
+      child_1:
+        age: 4
+    tax_units:
+      unit:
+        members: [parent, spouse, child_1]
+        tax_unit_childcare_expenses: 10000
+        dependent_care_assistance_qualified_expenses: 10000
+    households:
+      home:
+        members: [parent, spouse, child_1]
+        state_code: AR
+  output:
+    # 20% of 20% of min(3000 - 1500, 6500 - 1500).
+    ar_cdcc_potential: 60
+
+- name: AR 2025 taxable benefits still raise the earnings limit
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 60000
+      spouse:
+        age: 34
+        employment_income: 5500
+        dependent_care_employer_benefits: 5000
+      child_1:
+        age: 4
+      child_2:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, spouse, child_1, child_2]
+        tax_unit_childcare_expenses: 10000
+        dependent_care_assistance_qualified_expenses: 10000
+    households:
+      home:
+        members: [parent, spouse, child_1, child_2]
+        state_code: AR
+  output:
+    # 20% of 20% of min(6000 - 500, 5500 - 500).
+    ar_cdcc_potential: 200
+
+- name: AR 2025 excluded benefits come off the care costs where these are below the limit
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 80000
+      spouse:
+        age: 34
+        employment_income: 60000
+        dependent_care_employer_benefits: 2000
+      child_1:
+        age: 4
+      child_2:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, spouse, child_1, child_2]
+        tax_unit_childcare_expenses: 3500
+        dependent_care_assistance_qualified_expenses: 3500
+    households:
+      home:
+        members: [parent, spouse, child_1, child_2]
+        state_code: AR
+  output:
+    # 20% of 20% of (3500 - 2000).
+    ar_cdcc_potential: 60
+
+- name: AR 2025 excluded benefits of 5000 leave nothing of the limit for one child
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 80000
+      spouse:
+        age: 34
+        employment_income: 60000
+        dependent_care_employer_benefits: 5000
+      child_1:
+        age: 4
+    tax_units:
+      unit:
+        members: [parent, spouse, child_1]
+        tax_unit_childcare_expenses: 10000
+        dependent_care_assistance_qualified_expenses: 10000
+    households:
+      home:
+        members: [parent, spouse, child_1]
+        state_code: AR
+  output:
+    # 3000 - 5000 is below 0.
+    ar_cdcc_potential: 0
+
+- name: AR 2026 excluded benefits count up to 5000 only
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 80000
+      spouse:
+        age: 34
+        employment_income: 60000
+        dependent_care_employer_benefits: 7500
+      child_1:
+        age: 4
+      child_2:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, spouse, child_1, child_2]
+        tax_unit_childcare_expenses: 14000
+        dependent_care_assistance_qualified_expenses: 14000
+    households:
+      home:
+        members: [parent, spouse, child_1, child_2]
+        state_code: AR
+  output:
+    # 20% of 20% of (6000 - 5000). The federal cap is 7500.
+    ar_cdcc_potential: 40
+
+- name: AR 2025 home without the qualified expenses keeps its credit
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 80000
+      spouse:
+        age: 34
+        employment_income: 60000
+        dependent_care_employer_benefits: 5000
+      child_1:
+        age: 4
+      child_2:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, spouse, child_1, child_2]
+        tax_unit_childcare_expenses: 10000
+    households:
+      home:
+        members: [parent, spouse, child_1, child_2]
+        state_code: AR
+  output:
+    # 20% of 20% of 6000.
+    ar_cdcc_potential: 240
+
+- name: AR 2025 home with 0 entered for the qualified expenses keeps its credit
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 80000
+      spouse:
+        age: 34
+        employment_income: 60000
+        dependent_care_employer_benefits: 5000
+      child_1:
+        age: 4
+      child_2:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, spouse, child_1, child_2]
+        tax_unit_childcare_expenses: 10000
+        dependent_care_assistance_qualified_expenses: 0
+    households:
+      home:
+        members: [parent, spouse, child_1, child_2]
+        state_code: AR
+  output:
+    # 20% of 20% of 6000.
+    ar_cdcc_potential: 240
+
+- name: Form 2441 lines 27–30 reduce the ceiling and bill by 2000 before applying 20 percent
+  period: 2024
+  input:
+    people:
+      head1: {age: 35, employment_income: 60000}
+      spouse1: {age: 34, employment_income: 7000, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 3000}
+      child1: {age: 4}
+      head2: {age: 35, employment_income: 60000}
+      spouse2: {age: 34, employment_income: 7000, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 3000}
+      child2: {age: 4}
+      older2: {age: 8}
+      head3: {age: 35, employment_income: 60000}
+      spouse3: {age: 34, employment_income: 7000, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 3000}
+      child3: {age: 4}
+      older3: {age: 8}
+      head4: {age: 35, employment_income: 60000}
+      spouse4: {age: 34, employment_income: 7000, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 3000}
+      child4: {age: 4}
+    tax_units:
+      unit1:
+        members: [head1, spouse1, child1]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 10000
+      unit2:
+        members: [head2, spouse2, child2, older2]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 10000
+      unit3:
+        members: [head3, spouse3, child3, older3]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 3500
+      unit4:
+        members: [head4, spouse4, child4]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 10000
+        dependent_care_assistance_qualified_expenses: 0
+    households:
+      home1:
+        members: [head1, spouse1, child1]
+        state_code: FL
+      home2:
+        members: [head2, spouse2, child2, older2]
+        state_code: FL
+      home3:
+        members: [head3, spouse3, child3, older3]
+        state_code: FL
+      home4:
+        members: [head4, spouse4, child4]
+        state_code: FL
+  output:
+    cdcc_limit: [1000, 4000, 4000, 1000]
+    cdcc_credit_earned_income_limit: [5000, 5000, 5000, 5000]
+    cdcc_potential: [200, 800, 300, 200]
+
+- name: Blank answers, zero taxable bounded by earnings, dependent report and forfeitures
+  period: 2024
+  input:
+    people:
+      head1: {age: 35, employment_income: 60000}
+      spouse1: {age: 34, employment_income: 7000, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: -1}
+      child1: {age: 4}
+      older1: {age: 8}
+      head2: {age: 35, employment_income: 60000}
+      spouse2: {age: 34, employment_income: 7000, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 0}
+      child2: {age: 4}
+      head3: {age: 35, employment_income: 60000}
+      spouse3: {age: 34, employment_income: 7000, dependent_care_employer_benefits: 5000}
+      child3: {age: 4, dependent_care_employer_benefits: 2000, taxable_dependent_care_benefits_reported: 0}
+      head4: {age: 35, employment_income: 60000}
+      spouse4: {age: 34, employment_income: 7000, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 3000, dependent_care_employer_benefits_forfeited_or_carried_forward: 1000}
+      child4: {age: 4}
+    tax_units:
+      unit1:
+        members: [head1, spouse1, child1, older1]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 10000
+        dependent_care_assistance_qualified_expenses: 0
+      unit2:
+        members: [head2, spouse2, child2]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 10000
+      unit3:
+        members: [head3, spouse3, child3]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 10000
+      unit4:
+        members: [head4, spouse4, child4]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 10000
+    households:
+      home1:
+        members: [head1, spouse1, child1, older1]
+        state_code: FL
+      home2:
+        members: [head2, spouse2, child2]
+        state_code: FL
+      home3:
+        members: [head3, spouse3, child3]
+        state_code: FL
+      home4:
+        members: [head4, spouse4, child4]
+        state_code: FL
+  output:
+    cdcc_limit: [6000, 1000, 3000, 2000]
+    cdcc_potential: [400, 200, 400, 400]
+
+- name: Line 26 implies exclusions of 1500, 500 and 3000 respectively
+  period: 2025
+  input:
+    people:
+      head1: {age: 35, employment_income: 60000}
+      spouse1: {age: 34, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 3500}
+      child1: {age: 4}
+      head2: {age: 35, employment_income: 60000}
+      spouse2: {age: 34, employment_income: 5500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 4500}
+      child2: {age: 4}
+      head3: {age: 35, employment_income: 60000}
+      spouse3: {age: 34, employment_income: 8000, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 2000}
+      child3: {age: 4}
+      older3: {age: 8}
+    tax_units:
+      unit1:
+        members: [head1, spouse1, child1]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 10000
+      unit2:
+        members: [head2, spouse2, child2]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 10000
+      unit3:
+        members: [head3, spouse3, child3, older3]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 10000
+    households:
+      home1:
+        members: [head1, spouse1, child1]
+        state_code: FL
+      home2:
+        members: [head2, spouse2, child2]
+        state_code: FL
+      home3:
+        members: [head3, spouse3, child3, older3]
+        state_code: FL
+  output:
+    cdcc_potential: [300, 500, 600]
+
+- name: Head earnings 2000 at the 50 percent rate
+  period: 2021
+  input:
+    people:
+      parent: {age: 35, employment_income: 5000}
+      child: {age: 4}
+      older: {age: 8}
+    tax_units:
+      unit:
+        members: [parent, child, older]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 8000
+        head_earned: 2000
+    households:
+      home:
+        members: [parent, child, older]
+        state_code: FL
+  output:
+    min_head_spouse_earned: 2000
+    cdcc_credit_earned_income_limit: 2000
+    cdcc_potential: 1000
+
+- name: Head earnings 0 at the 50 percent rate
+  period: 2021
+  input:
+    people:
+      parent: {age: 35, employment_income: 5000}
+      child: {age: 4}
+      older: {age: 8}
+    tax_units:
+      unit:
+        members: [parent, child, older]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 8000
+        head_earned: 0
+    households:
+      home:
+        members: [parent, child, older]
+        state_code: FL
+  output:
+    min_head_spouse_earned: 0
+    cdcc_credit_earned_income_limit: 0
+    cdcc_potential: 0
+
+- name: Head earnings omitted at the 50 percent rate
+  period: 2021
+  input:
+    people:
+      parent: {age: 35, employment_income: 5000}
+      child: {age: 4}
+      older: {age: 8}
+    tax_units:
+      unit:
+        members: [parent, child, older]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 8000
+    households:
+      home:
+        members: [parent, child, older]
+        state_code: FL
+  output:
+    min_head_spouse_earned: 5000
+    cdcc_credit_earned_income_limit: 5000
+    cdcc_potential: 2500
+
+- name: Spouse earnings 2000 at the 50 percent rate
+  period: 2021
+  input:
+    people:
+      head: {age: 35, employment_income: 60000}
+      spouse: {age: 34, employment_income: 5000}
+      child: {age: 4}
+      older: {age: 8}
+    tax_units:
+      unit:
+        members: [head, spouse, child, older]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 8000
+        spouse_earned: 2000
+    households:
+      home:
+        members: [head, spouse, child, older]
+        state_code: FL
+  output:
+    min_head_spouse_earned: 2000
+    cdcc_credit_earned_income_limit: 2000
+    cdcc_potential: 1000
+
+- name: Spouse earnings 0 at the 50 percent rate
+  period: 2021
+  input:
+    people:
+      head: {age: 35, employment_income: 60000}
+      spouse: {age: 34, employment_income: 5000}
+      child: {age: 4}
+      older: {age: 8}
+    tax_units:
+      unit:
+        members: [head, spouse, child, older]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 8000
+        spouse_earned: 0
+    households:
+      home:
+        members: [head, spouse, child, older]
+        state_code: FL
+  output:
+    min_head_spouse_earned: 0
+    cdcc_credit_earned_income_limit: 0
+    cdcc_potential: 0
+
+- name: Spouse earnings omitted at the 50 percent rate
+  period: 2021
+  input:
+    people:
+      head: {age: 35, employment_income: 60000}
+      spouse: {age: 34, employment_income: 5000}
+      child: {age: 4}
+      older: {age: 8}
+    tax_units:
+      unit:
+        members: [head, spouse, child, older]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 8000
+    households:
+      home:
+        members: [head, spouse, child, older]
+        state_code: FL
+  output:
+    min_head_spouse_earned: 5000
+    cdcc_credit_earned_income_limit: 5000
+    cdcc_potential: 2500
+
+- name: Entered head earnings plus taxable compensation once
+  period: 2021
+  input:
+    people:
+      parent: {age: 35, employment_income: 5000, dependent_care_employer_benefits: 3000, taxable_dependent_care_benefits_reported: 1000}
+      child: {age: 4}
+      older: {age: 8}
+    tax_units:
+      unit:
+        members: [parent, child, older]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 8000
+        dependent_care_assistance_qualified_expenses: 8000
+        head_earned: 2000
+    households:
+      home:
+        members: [parent, child, older]
+        state_code: FL
+  output:
+    min_head_spouse_earned: 2000
+    cdcc_credit_earned_income_limit: 3000
+    cdcc_potential: 1500
+
+- name: Combined earnings entry takes priority
+  period: 2021
+  input:
+    people:
+      head: {age: 35, employment_income: 60000}
+      spouse: {age: 34, employment_income: 5000}
+      child: {age: 4}
+      older: {age: 8}
+    tax_units:
+      unit:
+        members: [head, spouse, child, older]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 8000
+        spouse_earned: 2000
+        min_head_spouse_earned: 1200
+    households:
+      home:
+        members: [head, spouse, child, older]
+        state_code: FL
+  output:
+    min_head_spouse_earned: 1200
+    cdcc_credit_earned_income_limit: 1200
+    cdcc_potential: 600
+
+- name: Entered and omitted earnings on separate returns
+  period: 2021
+  input:
+    people:
+      parent1: {age: 35, employment_income: 5000}
+      child1: {age: 4}
+      older1: {age: 8}
+      parent2: {age: 35, employment_income: 5000}
+      child2: {age: 4}
+      older2: {age: 8}
+      parent3: {age: 35, employment_income: 5000}
+      child3: {age: 4}
+      older3: {age: 8}
+      head4: {age: 35, employment_income: 60000}
+      spouse4: {age: 34, employment_income: 5000}
+      child4: {age: 4}
+      older4: {age: 8}
+      head5: {age: 35, employment_income: 60000}
+      spouse5: {age: 34, employment_income: 5000}
+      child5: {age: 4}
+      older5: {age: 8}
+      head6: {age: 35, employment_income: 60000}
+      spouse6: {age: 34, employment_income: 5000}
+      child6: {age: 4}
+      older6: {age: 8}
+      parent7: {age: 35, employment_income: 5000, dependent_care_employer_benefits: 3000, taxable_dependent_care_benefits_reported: 1000}
+      child7: {age: 4}
+      older7: {age: 8}
+      head8: {age: 35, employment_income: 60000}
+      spouse8: {age: 34, employment_income: 5000}
+      child8: {age: 4}
+      older8: {age: 8}
+    tax_units:
+      unit1:
+        members: [parent1, child1, older1]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 8000
+        head_earned: 2000
+      unit2:
+        members: [parent2, child2, older2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 8000
+        head_earned: 0
+      unit3:
+        members: [parent3, child3, older3]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 8000
+      unit4:
+        members: [head4, spouse4, child4, older4]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 8000
+        spouse_earned: 2000
+      unit5:
+        members: [head5, spouse5, child5, older5]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 8000
+        spouse_earned: 0
+      unit6:
+        members: [head6, spouse6, child6, older6]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 8000
+      unit7:
+        members: [parent7, child7, older7]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 8000
+        dependent_care_assistance_qualified_expenses: 8000
+        head_earned: 2000
+      unit8:
+        members: [head8, spouse8, child8, older8]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 8000
+        spouse_earned: 2000
+        min_head_spouse_earned: 1200
+    households:
+      home1:
+        members: [parent1, child1, older1]
+        state_code: FL
+      home2:
+        members: [parent2, child2, older2]
+        state_code: FL
+      home3:
+        members: [parent3, child3, older3]
+        state_code: FL
+      home4:
+        members: [head4, spouse4, child4, older4]
+        state_code: FL
+      home5:
+        members: [head5, spouse5, child5, older5]
+        state_code: FL
+      home6:
+        members: [head6, spouse6, child6, older6]
+        state_code: FL
+      home7:
+        members: [parent7, child7, older7]
+        state_code: FL
+      home8:
+        members: [head8, spouse8, child8, older8]
+        state_code: FL
+  output:
+    min_head_spouse_earned: [2000, 0, 5000, 2000, 0, 5000, 2000, 1200]
+    cdcc_credit_earned_income_limit: [2000, 0, 5000, 2000, 0, 5000, 3000, 1200]
+    cdcc_potential: [1000, 0, 2500, 1000, 0, 2500, 1500, 600]
+
+- name: Combined limit first beside independent earnings entries
+  period: 2021
+  input:
+    people:
+      head1: {age: 35, employment_income: 60000}
+      spouse1: {age: 34, employment_income: 5000}
+      child1: {age: 4}
+      older1: {age: 8}
+      parent2: {age: 35, employment_income: 5000, dependent_care_employer_benefits: 3000, taxable_dependent_care_benefits_reported: 1000}
+      child2: {age: 4}
+      older2: {age: 8}
+      head3: {age: 35, employment_income: 60000}
+      spouse3: {age: 34, employment_income: 5000}
+      child3: {age: 4}
+      older3: {age: 8}
+      head4: {age: 35, employment_income: 60000}
+      spouse4: {age: 34, employment_income: 5000}
+      child4: {age: 4}
+      older4: {age: 8}
+      head5: {age: 35, employment_income: 60000}
+      spouse5: {age: 34, employment_income: 5000}
+      child5: {age: 4}
+      older5: {age: 8}
+      parent6: {age: 35, employment_income: 5000}
+      child6: {age: 4}
+      older6: {age: 8}
+      parent7: {age: 35, employment_income: 5000}
+      child7: {age: 4}
+      older7: {age: 8}
+      parent8: {age: 35, employment_income: 5000}
+      child8: {age: 4}
+      older8: {age: 8}
+    tax_units:
+      unit1:
+        members: [head1, spouse1, child1, older1]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 8000
+        spouse_earned: 2000
+        min_head_spouse_earned: 1200
+      unit2:
+        members: [parent2, child2, older2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 8000
+        dependent_care_assistance_qualified_expenses: 8000
+        head_earned: 2000
+      unit3:
+        members: [head3, spouse3, child3, older3]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 8000
+      unit4:
+        members: [head4, spouse4, child4, older4]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 8000
+        spouse_earned: 0
+      unit5:
+        members: [head5, spouse5, child5, older5]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 8000
+        spouse_earned: 2000
+      unit6:
+        members: [parent6, child6, older6]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 8000
+      unit7:
+        members: [parent7, child7, older7]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 8000
+        head_earned: 0
+      unit8:
+        members: [parent8, child8, older8]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 8000
+        head_earned: 2000
+    households:
+      home1:
+        members: [head1, spouse1, child1, older1]
+        state_code: FL
+      home2:
+        members: [parent2, child2, older2]
+        state_code: FL
+      home3:
+        members: [head3, spouse3, child3, older3]
+        state_code: FL
+      home4:
+        members: [head4, spouse4, child4, older4]
+        state_code: FL
+      home5:
+        members: [head5, spouse5, child5, older5]
+        state_code: FL
+      home6:
+        members: [parent6, child6, older6]
+        state_code: FL
+      home7:
+        members: [parent7, child7, older7]
+        state_code: FL
+      home8:
+        members: [parent8, child8, older8]
+        state_code: FL
+  output:
+    min_head_spouse_earned: [1200, 2000, 5000, 0, 2000, 5000, 0, 2000]
+    cdcc_credit_earned_income_limit: [1200, 3000, 5000, 0, 2000, 5000, 0, 2000]
+    cdcc_potential: [600, 1500, 2500, 0, 1000, 2500, 0, 1000]
+
+- name: An entered loss reduces only that spouse before adding line 26
+  period: 2021
+  input:
+    people:
+      head1: {age: 35, employment_income: 60000}
+      spouse1: {age: 34, employment_income: 8000, dependent_care_employer_benefits: 3000, taxable_dependent_care_benefits_reported: 1000}
+      child1: {age: 4}
+      older1: {age: 8}
+      head2: {age: 35, employment_income: 60000}
+      spouse2: {age: 34, employment_income: 8000, dependent_care_employer_benefits: 3000, taxable_dependent_care_benefits_reported: 1000}
+      child2: {age: 4}
+      older2: {age: 8}
+    tax_units:
+      unit1:
+        members: [head1, spouse1, child1, older1]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 8000
+        dependent_care_assistance_qualified_expenses: 8000
+        spouse_earned: 2000
+      unit2:
+        members: [head2, spouse2, child2, older2]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 8000
+        dependent_care_assistance_qualified_expenses: 8000
+    households:
+      home1:
+        members: [head1, spouse1, child1, older1]
+        state_code: FL
+      home2:
+        members: [head2, spouse2, child2, older2]
+        state_code: FL
+  output:
+    min_head_spouse_earned: [2000, 5000]
+    cdcc_credit_earned_income_limit: [3000, 6000]
+    cdcc_potential: [1500, 2500]
+
+- name: Zero head or spouse earnings preserve losses against taxable benefits
+  period: 2021
+  input:
+    people:
+      parent1: {age: 35, employment_income: 5000, dependent_care_employer_benefits: 3000, taxable_dependent_care_benefits_reported: 3000, self_employment_income: -5500}
+      child1: {age: 4}
+      older1: {age: 8}
+      parent2: {age: 35, employment_income: 5000, dependent_care_employer_benefits: 3000, taxable_dependent_care_benefits_reported: 3000, self_employment_income: -4000}
+      child2: {age: 4}
+      older2: {age: 8}
+      head3: {age: 35, employment_income: 60000}
+      spouse3: {age: 35, employment_income: 5000, dependent_care_employer_benefits: 3000, taxable_dependent_care_benefits_reported: 3000, self_employment_income: -5500}
+      child3: {age: 4}
+      older3: {age: 8}
+      head4: {age: 35, employment_income: 60000}
+      spouse4: {age: 35, employment_income: 5000, dependent_care_employer_benefits: 3000, taxable_dependent_care_benefits_reported: 3000, self_employment_income: -4000}
+      child4: {age: 4}
+      older4: {age: 8}
+    tax_units:
+      unit1:
+        members: [parent1, child1, older1]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 8000
+        dependent_care_assistance_qualified_expenses: 8000
+        head_earned: 0
+      unit2:
+        members: [parent2, child2, older2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 8000
+        dependent_care_assistance_qualified_expenses: 8000
+        head_earned: 0
+      unit3:
+        members: [head3, spouse3, child3, older3]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 8000
+        dependent_care_assistance_qualified_expenses: 8000
+        spouse_earned: 0
+      unit4:
+        members: [head4, spouse4, child4, older4]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 8000
+        dependent_care_assistance_qualified_expenses: 8000
+        spouse_earned: 0
+    households:
+      home1: {members: [parent1, child1, older1], state_code: FL}
+      home2: {members: [parent2, child2, older2], state_code: FL}
+      home3: {members: [head3, spouse3, child3, older3], state_code: FL}
+      home4: {members: [head4, spouse4, child4, older4], state_code: FL}
+  output:
+    # $5,000 including taxable benefits less the loss, floored at zero.
+    dependent_care_assistance_exclusion: [0, 0, 0, 0]
+    cdcc_credit_earned_income_limit: [0, 1000, 0, 1000]
+    cdcc: [0, 500, 0, 500]
+
+- name: Personal care earnings alone do not increase AGI
+  period: 2025
+  input:
+    people:
+      parent1: {age: 35, cdcc_earned_income: 20000}
+      child1: {age: 4}
+    tax_units:
+      unit1:
+        members: [parent1, child1]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3000
+    households:
+      home1: {members: [parent1, child1], state_code: FL}
+  output:
+    # 35% with no AGI, or 32% after three phase-out increments on wages.
+    cdcc_credit_earned_income_limit: 20000
+    cdcc_potential: 1050
+    cdcc: 0
+
+- name: Wages count towards both care earnings and AGI
+  period: 2025
+  input:
+    people:
+      parent1: {age: 35, employment_income: 20000}
+      child1: {age: 4}
+    tax_units:
+      unit1:
+        members: [parent1, child1]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3000
+    households:
+      home1: {members: [parent1, child1], state_code: FL}
+  output:
+    # 35% with no AGI, or 32% after three phase-out increments on wages.
+    cdcc_credit_earned_income_limit: 20000
+    cdcc_potential: 960
+    cdcc: 0
+
+- name: Personal care earnings leave another family's wages intact
+  period: 2025
+  input:
+    people:
+      parent1: {age: 35, cdcc_earned_income: 20000}
+      child1: {age: 4}
+      parent2: {age: 35, employment_income: 20000}
+      child2: {age: 4}
+    tax_units:
+      unit1:
+        members: [parent1, child1]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3000
+      unit2:
+        members: [parent2, child2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3000
+    households:
+      home1: {members: [parent1, child1], state_code: FL}
+      home2: {members: [parent2, child2], state_code: FL}
+  output:
+    # 35% with no AGI, or 32% after three phase-out increments on wages.
+    cdcc_credit_earned_income_limit: [20000, 20000]
+    cdcc_potential: [1050, 960]
+    cdcc: [0, 0]
+
+- name: Personal zero, positive earnings, omitted earnings and a head override
+  period: 2021
+  input:
+    people:
+      parent1: {age: 35, employment_income: 5000, cdcc_earned_income: 0}
+      child1: {age: 4}
+      older1: {age: 8}
+      parent2: {age: 35, employment_income: 5000, cdcc_earned_income: 2000}
+      child2: {age: 4}
+      older2: {age: 8}
+      parent3: {age: 35, employment_income: 5000}
+      child3: {age: 4}
+      older3: {age: 8}
+      parent4: {age: 35, employment_income: 5000, cdcc_earned_income: 2000}
+      child4: {age: 4}
+      older4: {age: 8}
+    tax_units:
+      unit1:
+        members: [parent1, child1, older1]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 8000
+      unit2:
+        members: [parent2, child2, older2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 8000
+      unit3:
+        members: [parent3, child3, older3]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 8000
+      unit4:
+        members: [parent4, child4, older4]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 8000
+        head_earned: 1200
+    households:
+      home1: {members: [parent1, child1, older1], state_code: FL}
+      home2: {members: [parent2, child2, older2], state_code: FL}
+      home3: {members: [parent3, child3, older3], state_code: FL}
+      home4: {members: [parent4, child4, older4], state_code: FL}
+  output:
+    # Half of the applicable earnings, all below $8,000 of expenses.
+    cdcc_credit_earned_income_limit: [0, 2000, 5000, 1200]
+    cdcc: [0, 1000, 2500, 600]
+    min_head_spouse_earned: [0, 2000, 5000, 1200]
+
+- name: 2010 personal earnings for the parent only
+  period: 2010
+  input:
+    people:
+      parent: {age: 35, employment_income: 14000, dependent_care_employer_benefits: 1000, cdcc_earned_income: 13000}
+      child: {age: 4}
+      older: {age: 8}
+    tax_units:
+      first: {members: [parent, child, older], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+    households:
+      home: {members: [parent, child, older], state_code: FL}
+  output:
+    min_head_spouse_earned: 13000
+    dependent_care_assistance_exclusion: 1000
+
+- name: 2011 personal earnings for the parent only
+  period: 2011
+  input:
+    people:
+      parent: {age: 35, employment_income: 14000, dependent_care_employer_benefits: 1000, cdcc_earned_income: 13000}
+      child: {age: 4}
+      older: {age: 8}
+    tax_units:
+      first: {members: [parent, child, older], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+    households:
+      home: {members: [parent, child, older], state_code: FL}
+  output:
+    min_head_spouse_earned: 13000
+    dependent_care_assistance_exclusion: 1000
+
+- name: 2012 personal earnings for the parent only
+  period: 2012
+  input:
+    people:
+      parent: {age: 35, employment_income: 14000, dependent_care_employer_benefits: 1000, cdcc_earned_income: 13000}
+      child: {age: 4}
+      older: {age: 8}
+    tax_units:
+      first: {members: [parent, child, older], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+    households:
+      home: {members: [parent, child, older], state_code: FL}
+  output:
+    min_head_spouse_earned: 13000
+    dependent_care_assistance_exclusion: 1000
+
+- name: 2012 personal earnings for the parent only beside a parent without an entry
+  period: 2012
+  input:
+    people:
+      parent: {age: 35, employment_income: 14000, dependent_care_employer_benefits: 1000, cdcc_earned_income: 13000}
+      child: {age: 4}
+      older: {age: 8}
+      other: {age: 35, employment_income: 14000, dependent_care_employer_benefits: 1000}
+      young: {age: 4}
+      sibling: {age: 8}
+    tax_units:
+      first: {members: [parent, child, older], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+      second: {members: [other, young, sibling], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+    households:
+      home: {members: [parent, child, older], state_code: FL}
+      another: {members: [other, young, sibling], state_code: FL}
+  output:
+    min_head_spouse_earned: [13000, 0]
+    dependent_care_assistance_exclusion: [1000, 0]
+
+- name: 2013 personal earnings for the parent only beside a parent without an entry
+  period: 2013
+  input:
+    people:
+      parent: {age: 35, employment_income: 14000, dependent_care_employer_benefits: 1000, cdcc_earned_income: 13000}
+      child: {age: 4}
+      older: {age: 8}
+      other: {age: 35, employment_income: 14000, dependent_care_employer_benefits: 1000}
+      young: {age: 4}
+      sibling: {age: 8}
+    tax_units:
+      first: {members: [parent, child, older], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+      second: {members: [other, young, sibling], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+    households:
+      home: {members: [parent, child, older], state_code: FL}
+      another: {members: [other, young, sibling], state_code: FL}
+  output:
+    min_head_spouse_earned: [13000, 13000]
+    dependent_care_assistance_exclusion: [1000, 1000]
+
+- name: 2014 personal earnings for the parent only beside a parent without an entry
+  period: 2014
+  input:
+    people:
+      parent: {age: 35, employment_income: 14000, dependent_care_employer_benefits: 1000, cdcc_earned_income: 13000}
+      child: {age: 4}
+      older: {age: 8}
+      other: {age: 35, employment_income: 14000, dependent_care_employer_benefits: 1000}
+      young: {age: 4}
+      sibling: {age: 8}
+    tax_units:
+      first: {members: [parent, child, older], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+      second: {members: [other, young, sibling], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+    households:
+      home: {members: [parent, child, older], state_code: FL}
+      another: {members: [other, young, sibling], state_code: FL}
+  output:
+    min_head_spouse_earned: [13000, 13000]
+    dependent_care_assistance_exclusion: [1000, 1000]
+
+- name: Zero head earnings with a 3000 loss and wages around the benefit amount
+  period: 2021
+  input:
+    people:
+      adult0: {age: 35, self_employment_income: -3000, dependent_care_employer_benefits: 3000}
+      child0: {age: 4}
+      older0: {age: 8}
+      adult1: {age: 35, employment_income: 6000, self_employment_income: -3000, dependent_care_employer_benefits: 3000}
+      child1: {age: 4}
+      older1: {age: 8}
+      adult2: {age: 35, employment_income: 3000, self_employment_income: -3000, dependent_care_employer_benefits: 3000}
+      child2: {age: 4}
+      older2: {age: 8}
+      adult3: {age: 35, employment_income: 2999.99, self_employment_income: -3000, dependent_care_employer_benefits: 3000}
+      child3: {age: 4}
+      older3: {age: 8}
+      adult4: {age: 35, employment_income: 3000.01, self_employment_income: -3000, dependent_care_employer_benefits: 3000}
+      child4: {age: 4}
+      older4: {age: 8}
+    tax_units:
+      unit0: {members: [adult0, child0, older0], filing_status: HEAD_OF_HOUSEHOLD, head_earned: 0, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+      unit1: {members: [adult1, child1, older1], filing_status: HEAD_OF_HOUSEHOLD, head_earned: 0, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+      unit2: {members: [adult2, child2, older2], filing_status: HEAD_OF_HOUSEHOLD, head_earned: 0, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+      unit3: {members: [adult3, child3, older3], filing_status: HEAD_OF_HOUSEHOLD, head_earned: 0, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+      unit4: {members: [adult4, child4, older4], filing_status: HEAD_OF_HOUSEHOLD, head_earned: 0, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+    households:
+      home0: {members: [adult0, child0, older0], state_code: FL}
+      home1: {members: [adult1, child1, older1], state_code: FL}
+      home2: {members: [adult2, child2, older2], state_code: FL}
+      home3: {members: [adult3, child3, older3], state_code: FL}
+      home4: {members: [adult4, child4, older4], state_code: FL}
+  output:
+    # Form 2441 lines 4 and 5 include taxable benefits, net of the loss.
+    cdcc_credit_earned_income_limit: [3000, 3000, 0, 3000, 0.01]
+    cdcc: [1500, 1500, 0, 1500, 0.005]
+
+- name: Zero spouse earnings with a 3000 loss and wages around the benefit amount
+  period: 2021
+  input:
+    people:
+      head0: {age: 37, employment_income: 60000}
+      adult0: {age: 35, self_employment_income: -3000, dependent_care_employer_benefits: 3000}
+      child0: {age: 4}
+      older0: {age: 8}
+      head1: {age: 37, employment_income: 60000}
+      adult1: {age: 35, employment_income: 6000, self_employment_income: -3000, dependent_care_employer_benefits: 3000}
+      child1: {age: 4}
+      older1: {age: 8}
+      head2: {age: 37, employment_income: 60000}
+      adult2: {age: 35, employment_income: 3000, self_employment_income: -3000, dependent_care_employer_benefits: 3000}
+      child2: {age: 4}
+      older2: {age: 8}
+      head3: {age: 37, employment_income: 60000}
+      adult3: {age: 35, employment_income: 2999.99, self_employment_income: -3000, dependent_care_employer_benefits: 3000}
+      child3: {age: 4}
+      older3: {age: 8}
+      head4: {age: 37, employment_income: 60000}
+      adult4: {age: 35, employment_income: 3000.01, self_employment_income: -3000, dependent_care_employer_benefits: 3000}
+      child4: {age: 4}
+      older4: {age: 8}
+    tax_units:
+      unit0: {members: [head0, adult0, child0, older0], filing_status: JOINT, spouse_earned: 0, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+      unit1: {members: [head1, adult1, child1, older1], filing_status: JOINT, spouse_earned: 0, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+      unit2: {members: [head2, adult2, child2, older2], filing_status: JOINT, spouse_earned: 0, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+      unit3: {members: [head3, adult3, child3, older3], filing_status: JOINT, spouse_earned: 0, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+      unit4: {members: [head4, adult4, child4, older4], filing_status: JOINT, spouse_earned: 0, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+    households:
+      home0: {members: [head0, adult0, child0, older0], state_code: FL}
+      home1: {members: [head1, adult1, child1, older1], state_code: FL}
+      home2: {members: [head2, adult2, child2, older2], state_code: FL}
+      home3: {members: [head3, adult3, child3, older3], state_code: FL}
+      home4: {members: [head4, adult4, child4, older4], state_code: FL}
+  output:
+    # Form 2441 lines 4 and 5 include taxable benefits, net of the loss.
+    cdcc_credit_earned_income_limit: [3000, 3000, 0, 3000, 0.01]
+    cdcc: [1500, 1500, 0, 1500, 0.005]
+
+- name: Zero personal earnings with a 3000 loss and wages around the benefit amount
+  period: 2021
+  input:
+    people:
+      adult0: {age: 35, cdcc_earned_income: 0, self_employment_income: -3000, dependent_care_employer_benefits: 3000}
+      child0: {age: 4}
+      older0: {age: 8}
+      adult1: {age: 35, employment_income: 6000, cdcc_earned_income: 0, self_employment_income: -3000, dependent_care_employer_benefits: 3000}
+      child1: {age: 4}
+      older1: {age: 8}
+      adult2: {age: 35, employment_income: 3000, cdcc_earned_income: 0, self_employment_income: -3000, dependent_care_employer_benefits: 3000}
+      child2: {age: 4}
+      older2: {age: 8}
+    tax_units:
+      unit0: {members: [adult0, child0, older0], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+      unit1: {members: [adult1, child1, older1], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+      unit2: {members: [adult2, child2, older2], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+    households:
+      home0: {members: [adult0, child0, older0], state_code: FL}
+      home1: {members: [adult1, child1, older1], state_code: FL}
+      home2: {members: [adult2, child2, older2], state_code: FL}
+  output:
+    # Form 2441 lines 4 and 5 include taxable benefits, net of the loss.
+    cdcc_credit_earned_income_limit: [0, 3000, 0]
+    cdcc: [0, 1500, 0]
+
+- name: 2021 spouse entry leaves the head's earnings available for the exclusion
+  period: 2021
+  input:
+    people:
+      head: {age: 37, employment_income: 21000, dependent_care_employer_benefits: 1000}
+      spouse: {age: 35, employment_income: 40000, cdcc_earned_income: 40000}
+      child: {age: 4}
+      older: {age: 8}
+    tax_units:
+      unit: {members: [head, spouse, child, older], filing_status: JOINT, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+    households:
+      home: {members: [head, spouse, child, older], state_code: FL}
+  output:
+    min_head_spouse_earned: 20000
+    dependent_care_assistance_exclusion: 1000
+    cdcc: 3500
+
+- name: 2025 spouse entry leaves the head's earnings available for the exclusion
+  period: 2025
+  input:
+    people:
+      head: {age: 37, employment_income: 21000, dependent_care_employer_benefits: 1000}
+      spouse: {age: 35, employment_income: 40000, cdcc_earned_income: 40000}
+      child: {age: 4}
+      older: {age: 8}
+    tax_units:
+      unit: {members: [head, spouse, child, older], filing_status: JOINT, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+    households:
+      home: {members: [head, spouse, child, older], state_code: FL}
+  output:
+    min_head_spouse_earned: 20000
+    dependent_care_assistance_exclusion: 1000
+    cdcc_potential: 1000
+
+- name: 2026 spouse entry leaves the head's earnings available for the exclusion
+  period: 2026
+  input:
+    people:
+      head: {age: 37, employment_income: 21000, dependent_care_employer_benefits: 1000}
+      spouse: {age: 35, employment_income: 40000, cdcc_earned_income: 40000}
+      child: {age: 4}
+      older: {age: 8}
+    tax_units:
+      unit: {members: [head, spouse, child, older], filing_status: JOINT, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+    households:
+      home: {members: [head, spouse, child, older], state_code: FL}
+  output:
+    min_head_spouse_earned: 20000
+    dependent_care_assistance_exclusion: 1000
+    cdcc_potential: 1750
+
+- name: Personal care earnings alone and with wages and interest over the 2021 phaseout
+  period: 2021
+  input:
+    people:
+      first: {age: 35, cdcc_earned_income: 20000}
+      child: {age: 4}
+      older: {age: 8}
+      second: {age: 35, cdcc_earned_income: 20000, employment_income: 20000, taxable_interest_income: 425000}
+      young: {age: 4}
+      sibling: {age: 8}
+    tax_units:
+      one: {members: [first, child, older], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 8000}
+      two: {members: [second, young, sibling], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 8000}
+    households:
+      home: {members: [first, child, older], state_code: FL}
+      another: {members: [second, young, sibling], state_code: FL}
+  output:
+    # Half of 8000 without other inputs. At 445000 of AGI the rate is zero.
+    cdcc: [4000, 0]
+
+- name: 2012 personal earnings with explicit child zeros
+  period: 2012
+  input:
+    people:
+      parent: {age: 35, employment_income: 14000, dependent_care_employer_benefits: 1000, cdcc_earned_income: 13000}
+      child: {age: 4, cdcc_earned_income: 0}
+      older: {age: 8, cdcc_earned_income: 0}
+    tax_units:
+      first: {members: [parent, child, older], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+    households:
+      home: {members: [parent, child, older], state_code: FL}
+  output:
+    min_head_spouse_earned: 13000
+    dependent_care_assistance_exclusion: 1000
+
+- name: 2012 personal earnings for the parent only beside a parent with adjusted earnings
+  period: 2012
+  input:
+    people:
+      parent: {age: 35, adjusted_earnings: 13000, employment_income: 14000, dependent_care_employer_benefits: 1000, cdcc_earned_income: 13000}
+      child: {age: 4, adjusted_earnings: 0}
+      older: {age: 8, adjusted_earnings: 0}
+      other: {age: 35, adjusted_earnings: 13000, employment_income: 14000, dependent_care_employer_benefits: 1000}
+      young: {age: 4, adjusted_earnings: 0}
+      sibling: {age: 8, adjusted_earnings: 0}
+    tax_units:
+      first: {members: [parent, child, older], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+      second: {members: [other, young, sibling], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+    households:
+      home: {members: [parent, child, older], state_code: FL}
+      another: {members: [other, young, sibling], state_code: FL}
+  output:
+    min_head_spouse_earned: [13000, 13000]
+    dependent_care_assistance_exclusion: [1000, 1000]

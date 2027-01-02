@@ -1,0 +1,327 @@
+# 7 CFR 273.10(c)(2)(i) counts income in the expected month unless averaged.
+# With $1,000 a month, subtract 20% and the standard deduction, then round
+# 30% of net income up. January through September pay 298 - ceil(.30 * 591)
+# = 120, then 306 - ceil(.30 * 583) = 131. Total 9 * 120 + 3 * 131 = 1,473.
+# At $500 monthly, net is $191 then $183, giving 9 * 240 + 3 * 251 = 2,913.
+# At zero, 9 * 298 + 3 * 306 = 3,600. With pay only through February,
+# 2 * 120 + 7 * 298 + 3 * 306 = 3,244.
+
+- name: December bonus followed by steady wages
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: KS
+    age: 30
+    is_full_time_college_student: true
+    is_federal_work_study_participant: true
+    weekly_hours_worked_before_lsr: 40
+    employment_income: 16_000
+    wages_outside_work_study: 12_000
+    monthly_wages_outside_work_study: {2025-12: 4_000}
+  output:
+    snap: 1_473
+
+- name: December without pay followed by steady wages
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: KS
+    age: 30
+    is_full_time_college_student: true
+    is_federal_work_study_participant: true
+    weekly_hours_worked_before_lsr: 40
+    employment_income: 16_000
+    wages_outside_work_study: 12_000
+    monthly_wages_outside_work_study: {2025-12: 0}
+  output:
+    snap: 1_473
+
+- name: January reset after a bonus
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: KS
+    age: 30
+    is_full_time_college_student: true
+    is_federal_work_study_participant: true
+    weekly_hours_worked_before_lsr: 40
+    employment_income: 16_000
+    wages_outside_work_study: 12_000
+    monthly_wages_outside_work_study: {2025-12: 4_000, 2026-01: -1}
+  output:
+    snap: 1_473
+
+- name: January reset after zero pay
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: KS
+    age: 30
+    is_full_time_college_student: true
+    is_federal_work_study_participant: true
+    weekly_hours_worked_before_lsr: 40
+    employment_income: 16_000
+    wages_outside_work_study: 12_000
+    monthly_wages_outside_work_study: {2025-12: 0, 2026-01: -1}
+  output:
+    snap: 1_473
+
+- name: Full year reset after a bonus
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: KS
+    age: 30
+    is_full_time_college_student: true
+    is_federal_work_study_participant: true
+    weekly_hours_worked_before_lsr: 40
+    employment_income: 16_000
+    wages_outside_work_study: 12_000
+    monthly_wages_outside_work_study: {2025-12: 4_000, 2026: -1}
+  output:
+    snap: 1_473
+
+- name: March zero carries forward but leaves January and February alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: KS
+    age: 30
+    is_full_time_college_student: true
+    is_federal_work_study_participant: true
+    weekly_hours_worked_before_lsr: 40
+    employment_income: 16_000
+    wages_outside_work_study: 12_000
+    monthly_wages_outside_work_study: {2025-12: 4_000, 2026-03: 0}
+  output:
+    snap:
+      2026-01: 120
+      2026-02: 120
+      2026-03: 298
+      2026-10: 306
+      2026: 3_244
+
+- name: The other job ended in December
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: KS
+    age: 30
+    is_full_time_college_student: true
+    is_federal_work_study_participant: true
+    weekly_hours_worked_before_lsr: 40
+    employment_income: 16_000
+    wages_outside_work_study: 0
+    monthly_wages_outside_work_study: {2025-12: 4_000}
+  output:
+    snap: 3_600
+
+- name: The other student enters January pay
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 30
+        is_full_time_college_student: true
+        is_federal_work_study_participant: true
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 16_000
+        wages_outside_work_study: 12_000
+        monthly_wages_outside_work_study: {2025-12: 4_000}
+      second:
+        age: 30
+        is_full_time_college_student: true
+        is_federal_work_study_participant: true
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 16_000
+        wages_outside_work_study: 1_800
+        monthly_wages_outside_work_study: {2026-01: 150}
+    spm_units:
+      first_unit: {members: [first]}
+      second_unit: {members: [second]}
+    tax_units:
+      first_tax: {members: [first]}
+      second_tax: {members: [second]}
+    households:
+      first_home: {members: [first], state_code: KS}
+      second_home: {members: [second], state_code: KS}
+  output:
+    snap: [1_473, 3_600]
+
+- name: The other student enters March pay
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 30
+        is_full_time_college_student: true
+        is_federal_work_study_participant: true
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 16_000
+        wages_outside_work_study: 12_000
+        monthly_wages_outside_work_study: {2025-12: 4_000}
+      second:
+        age: 30
+        is_full_time_college_student: true
+        is_federal_work_study_participant: true
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 16_000
+        wages_outside_work_study: 1_800
+        monthly_wages_outside_work_study: {2026-03: 150}
+    spm_units:
+      first_unit: {members: [first]}
+      second_unit: {members: [second]}
+    tax_units:
+      first_tax: {members: [first]}
+      second_tax: {members: [second]}
+    households:
+      first_home: {members: [first], state_code: KS}
+      second_home: {members: [second], state_code: KS}
+  output:
+    snap: [1_473, 3_600]
+
+- name: Last year’s monthly pay alone gives no evidence of continuing wages
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: KS
+    age: 30
+    is_full_time_college_student: true
+    is_federal_work_study_participant: true
+    weekly_hours_worked_before_lsr: 40
+    employment_income: 16_000
+    monthly_wages_outside_work_study: {2025-01: 500, 2025-02: 500, 2025-03: 500, 2025-04: 500, 2025-05: 500, 2025-06: 500, 2025-07: 500, 2025-08: 500, 2025-09: 500, 2025-10: 500, 2025-11: 500, 2025-12: 500}
+  output:
+    snap: 3_600
+
+- name: Annual wages show that the job continues
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: KS
+    age: 30
+    is_full_time_college_student: true
+    is_federal_work_study_participant: true
+    weekly_hours_worked_before_lsr: 40
+    employment_income: 16_000
+    wages_outside_work_study: 6_000
+    monthly_wages_outside_work_study: {2025-01: 500, 2025-02: 500, 2025-03: 500, 2025-04: 500, 2025-05: 500, 2025-06: 500, 2025-07: 500, 2025-08: 500, 2025-09: 500, 2025-10: 500, 2025-11: 500, 2025-12: 500}
+  output:
+    snap: 2_913
+
+- name: A whole year entry applies to every month
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: KS
+    age: 30
+    is_full_time_college_student: true
+    is_federal_work_study_participant: true
+    weekly_hours_worked_before_lsr: 40
+    employment_income: 16_000
+    wages_outside_work_study: 12_000
+    monthly_wages_outside_work_study: {2026: 500}
+  output:
+    snap: 2_913
+
+- name: Ordinary wages without work study
+  period: 2026
+  input:
+    age: 35
+    employment_income: 12_000
+    rent: 9_600
+  output:
+    snap_earned_income_person:
+      2026-01: 1_000
+
+- name: Annual zero after the other job ended in June last year
+  # $0 in 2026 replaces the prior annual amount. No countable wages.
+  # 9 * $298 + 3 * $306 = $3,600.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: KS
+    age: 30
+    is_full_time_college_student: true
+    is_federal_work_study_participant: true
+    weekly_hours_worked_before_lsr: 40
+    employment_income: 16_000
+    wages_outside_work_study: {2025: 6_000, 2026: 0}
+    monthly_wages_outside_work_study:
+      2025-01: 1_000
+      2025-02: 1_000
+      2025-03: 1_000
+      2025-04: 1_000
+      2025-05: 1_000
+      2025-06: 1_000
+      2025-07: 0
+      2025-08: 0
+      2025-09: 0
+      2025-10: 0
+      2025-11: 0
+      2025-12: 0
+  output:
+    snap_earned_income_person:
+      2026-01: 0
+    snap: 3_600
+
+- name: A March zero leaves the annual share in January and February
+  # $1,800 / 12 = $150 each month before March. $150 * 80% = $120,
+  # below the $209 deduction. March through December count $0.
+  # 9 * $298 + 3 * $306 = $3,600.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: KS
+    age: 30
+    is_full_time_college_student: true
+    is_federal_work_study_participant: true
+    weekly_hours_worked_before_lsr: 40
+    employment_income: 16_000
+    wages_outside_work_study: 1_800
+    monthly_wages_outside_work_study: {2025-12: 3_000, 2026-03: 0}
+  output:
+    snap_earned_income_person:
+      2026-01: 150
+      2026-02: 150
+      2026-03: 0
+      2026-12: 0
+    snap: 3_600
+
+- name: All twelve entries locate seasonal wages in January and February
+  # Each paid month nets $900 * 80% - $209 = $511.
+  # Round 30% * $511 = $153.30 up to $154.
+  # 2 * ($298 - $154) + 7 * $298 + 3 * $306 = $3,292.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: KS
+    age: 30
+    is_full_time_college_student: true
+    is_federal_work_study_participant: true
+    weekly_hours_worked_before_lsr: 40
+    employment_income: 16_000
+    wages_outside_work_study: 1_800
+    monthly_wages_outside_work_study:
+      2025-12: 3_000
+      2026-01: 900
+      2026-02: 900
+      2026-03: 0
+      2026-04: 0
+      2026-05: 0
+      2026-06: 0
+      2026-07: 0
+      2026-08: 0
+      2026-09: 0
+      2026-10: 0
+      2026-11: 0
+      2026-12: 0
+  output:
+    snap_earned_income_person:
+      2026-01: 900
+      2026-02: 900
+      2026-03: 0
+      2026-12: 0
+    snap: 3_292

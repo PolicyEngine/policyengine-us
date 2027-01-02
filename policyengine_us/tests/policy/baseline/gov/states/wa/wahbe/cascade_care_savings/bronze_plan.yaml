@@ -1,0 +1,355 @@
+# PY2026 definition 15 and Section 4(13), PY2027 Section 4(2).
+# Annual caps below exceed all applicable member amounts.
+- name: Subsidized adult on bronze in 2026
+  # Bronze excludes the only member, so 12 * $55 becomes $0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &bronze_home
+    people:
+      a: &adult
+        age: 35
+        immigration_status: CITIZEN
+        is_aca_ptc_eligible: true
+    tax_units:
+      unit: &bronze
+        members: [a]
+        selected_marketplace_plan_category: BRONZE
+        aca_magi: 18_000
+        aca_fpg: 10_000
+        slcsp: 6_000
+        aca_ptc: 5_000
+    households:
+      home: &home
+        members: [a]
+        state_code: WA
+  output:
+    wa_cascade_care_savings: 0
+    wa_cascade_care_savings_member_amount: 0
+    wa_cascade_care_savings_member_eligible: false
+
+- name: Subsidized adult on silver in 2026
+  # min(12 * $55, $6,000 - $5,000) = $660.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *bronze_home
+    tax_units:
+      unit: &silver
+        <<: *bronze
+        selected_marketplace_plan_category: SILVER
+  output:
+    wa_cascade_care_savings: 660
+
+- name: Unspecified plan defaults to silver in 2026
+  # 12 * $55 = $660 below the $1,000 cap.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *bronze_home
+    tax_units:
+      unit: &default
+        members: [a]
+        aca_magi: 18_000
+        aca_fpg: 10_000
+        slcsp: 6_000
+        aca_ptc: 5_000
+  output:
+    wa_cascade_care_savings: 660
+
+- name: Subsidized couple on bronze in 2026
+  # Neither spouse qualifies, so 2 * 12 * $55 becomes $0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &couple
+    people:
+      a: &first {<<: *adult, age: 45}
+      b: &second {<<: *adult, age: 43}
+    tax_units:
+      unit:
+        <<: &joint
+          members: [a, b]
+          aca_magi: 22_000
+          aca_fpg: 10_000
+          slcsp: 12_000
+          aca_ptc: 9_000
+        selected_marketplace_plan_category: BRONZE
+    households:
+      home: {members: [a, b], state_code: WA}
+  output:
+    wa_cascade_care_savings: 0
+
+- name: Subsidized couple with no plan entry
+  # min(2 * 12 * $55, $3,000) = $1,320.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    tax_units:
+      unit: *joint
+  output:
+    wa_cascade_care_savings: 1_320
+
+- name: Undocumented adult on bronze before the exception
+  # No qualifying member in 2026, so 12 * $250 becomes $0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &unsubsidized
+    <<: *bronze_home
+    people:
+      a: &undocumented
+        age: 40
+        immigration_status: UNDOCUMENTED
+        wa_apple_health_expansion_eligible: false
+    tax_units:
+      unit: &no_credit
+        <<: *bronze
+        aca_magi: 20_000
+        slcsp: 12_000
+        aca_ptc: 0
+  output:
+    wa_cascade_care_savings: 0
+    wa_cascade_care_savings_member_amount: 0
+
+- name: Undocumented adult on bronze from 2027
+  # Without federal subsidies, 12 * $185 = $2,220.
+  period: 2027
+  absolute_error_margin: 0.01
+  input: *unsubsidized
+  output:
+    wa_cascade_care_savings: 2_220
+
+- name: Undocumented adult on silver in 2026
+  # 12 * $250 = $3,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &unsubsidized_silver
+    <<: *unsubsidized
+    tax_units:
+      unit: {<<: *no_credit, selected_marketplace_plan_category: SILVER}
+  output:
+    wa_cascade_care_savings: 3_000
+
+- name: Undocumented adult on silver in 2027
+  # 12 * $185 = $2,220.
+  period: 2027
+  absolute_error_margin: 0.01
+  input: *unsubsidized_silver
+  output:
+    wa_cascade_care_savings: 2_220
+
+- name: Subsidized bronze and silver returns across the 2027 income bands
+  # Bronze pays $0 throughout. Silver pays 12 * $35 through 200%,
+  # 12 * $20 above 200% through 250%, and $0 above 250%.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: *adult
+      b: *adult
+      c: *adult
+      d: *adult
+      e: *adult
+      f: *adult
+      g: *adult
+      h: *adult
+      i: *adult
+    tax_units:
+      bronze_low: *bronze
+      bronze_at: {<<: *bronze, members: [b], aca_magi: 20_000}
+      bronze_above: {<<: *bronze, members: [c], aca_magi: 20_001}
+      bronze_limit: {<<: *bronze, members: [d], aca_magi: 25_000}
+      silver_low: {<<: *silver, members: [e]}
+      silver_at: {<<: *silver, members: [f], aca_magi: 20_000}
+      silver_above: {<<: *silver, members: [g], aca_magi: 20_001}
+      silver_limit: {<<: *silver, members: [h], aca_magi: 25_000}
+      silver_over: {<<: *silver, members: [i], aca_magi: 25_001}
+    households:
+      ha: *home
+      hb: &home_b {<<: *home, members: [b]}
+      hc: {<<: *home, members: [c]}
+      hd: {<<: *home, members: [d]}
+      he: {<<: *home, members: [e]}
+      hf: {<<: *home, members: [f]}
+      hg: {<<: *home, members: [g]}
+      hh: {<<: *home, members: [h]}
+      hi: {<<: *home, members: [i]}
+  output:
+    wa_cascade_care_savings: [0, 0, 0, 0, 420, 420, 240, 240, 0]
+
+- name: Mixed subsidy couple on bronze in 2026
+  # Both barred, so 12 * ($55 + $250) becomes $0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &mixed
+    <<: *couple
+    people:
+      a: {<<: *adult, age: 40}
+      b: {<<: *undocumented, age: 38}
+    tax_units:
+      unit:
+        <<: *bronze
+        members: [a, b]
+        slcsp: 14_000
+        aca_ptc: 2_000
+  output:
+    wa_cascade_care_savings: 0
+
+- name: Mixed subsidy couple on bronze in 2027
+  # Only the unsubsidized spouse remains, 12 * $185 = $2,220.
+  period: 2027
+  absolute_error_margin: 0.01
+  input: *mixed
+  output:
+    wa_cascade_care_savings_member_eligible: [false, true]
+    wa_cascade_care_savings_member_amount: [0, 2_220]
+    wa_cascade_care_savings: 2_220
+
+- name: Tribal exception through CHIP status
+  # Any plan qualifies, 12 * $55 = $660.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *bronze_home
+    people:
+      a: {<<: *adult, is_american_indian_or_alaska_native_for_chip: true}
+  output:
+    wa_cascade_care_savings: 660
+
+- name: Tribal exception through Medicaid status
+  # Any plan qualifies, 12 * $55 = $660.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *bronze_home
+    people:
+      a: {<<: *adult, is_american_indian_or_alaska_native_for_medicaid_ce: true}
+  output:
+    wa_cascade_care_savings: 660
+
+- name: Tribal exception applies to only one spouse
+  # One qualifying member, 1 * 12 * $55 = $660.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple
+    people:
+      a: {<<: *first, is_american_indian_or_alaska_native_for_medicaid_ce: true}
+      b: *second
+  output:
+    wa_cascade_care_savings_member_eligible: [true, false]
+    wa_cascade_care_savings: 660
+
+- name: Bronze followed by an unrelated default return
+  # Bronze pays $0, default silver pays 12 * $55.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &unrelated
+    people: {a: *adult, b: *adult}
+    tax_units:
+      first: *bronze
+      second: {<<: *default, members: [b]}
+    households: {ha: *home, hb: *home_b}
+  output:
+    wa_cascade_care_savings: [0, 660]
+
+- name: Default followed by an unrelated bronze return
+  # Default silver pays 12 * $55, bronze pays $0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *unrelated
+    tax_units:
+      first: *default
+      second: {<<: *bronze, members: [b]}
+  output:
+    wa_cascade_care_savings: [660, 0]
+
+- name: King County wages on bronze and silver
+  # At 159% FPL the contribution rounds to 4.62%. Both credits are
+  # 12 * $357 * 1.5974 - $25,000 * 0.0462 = $5,688.26.
+  # Bronze pays $0, silver pays min(12 * $55, $1,155) = $660.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &worker
+        age: 35
+        is_tax_unit_head: true
+        immigration_status: CITIZEN
+        employment_income: 25_000
+        is_medicare_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+      b: *worker
+    tax_units:
+      first: {members: [a], filing_status: SINGLE, selected_marketplace_plan_category: BRONZE}
+      second: {members: [b], filing_status: SINGLE, selected_marketplace_plan_category: SILVER}
+    households:
+      ha: &king {<<: *home, zip_code: "98101", county_str: KING_COUNTY_WA}
+      hb: {<<: *king, members: [b]}
+  output:
+    aca_ptc: [5_688.26, 5_688.26]
+    wa_cascade_care_savings_eligible: [false, true]
+    wa_cascade_care_savings: [0, 660]
+    tax_units:
+      first:
+        assigned_wa_cascade_care_savings: 0
+
+- name: King County joint wages on bronze
+  # $40,000 / $21,150 is below 250%, but bronze excludes both
+  # members, so 2 * 12 * $55 becomes $0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &spouse {<<: *worker, age: 40, employment_income: 20_000}
+      b: {<<: *spouse, is_tax_unit_head: false, is_tax_unit_spouse: true}
+    tax_units:
+      unit: {members: [a, b], filing_status: JOINT, selected_marketplace_plan_category: BRONZE}
+    households:
+      home: {<<: *king, members: [a, b]}
+  output:
+    wa_cascade_care_savings: 0
+
+- name: Bronze before modeled program start
+  # Program inactive in 2025, so $0.
+  period: 2025
+  absolute_error_margin: 0.01
+  input: *bronze_home
+  output:
+    wa_cascade_care_savings: 0
+
+- name: Member eligibility in a year before the program
+  # The model's amounts start in 2015. Here only the plan level is tested,
+  # so silver passes and bronze doesn't.
+  period: 2014
+  input: &before
+    people:
+      a: &early
+        age: 35
+        immigration_status: CITIZEN
+        is_aca_ptc_eligible: true
+        is_aca_marketplace_enrollee: true
+        is_aca_tax_family_member: true
+        is_asylum_applicant_without_lawful_presence: false
+        wa_apple_health_expansion_eligible: false
+        wa_apple_health_kids_eligible: false
+        wa_cascade_care_savings_credit_barred_by_status: false
+      b: *early
+    tax_units:
+      first: &early_silver {members: [a], selected_marketplace_plan_category: SILVER}
+      second: &early_bronze {members: [b], selected_marketplace_plan_category: BRONZE}
+    households: {ha: *home, hb: *home_b}
+  output:
+    wa_cascade_care_savings_member_eligible: [true, false]
+
+- name: Member eligibility before the program with the returns reversed
+  period: 2014
+  input:
+    <<: *before
+    tax_units:
+      second: *early_bronze
+      first: *early_silver
+  output:
+    wa_cascade_care_savings_member_eligible: [true, false]

@@ -836,9 +836,8 @@
   output:
     is_snap_abawd_exempt: [true, false, false, true, true, true, true]
 
-# Case 43 checks the adopted completed-years reading of 7 U.S.C. 2015(o)(3)(A).
-# We read age the same way in subsection (d)(1)(A)(i).
-- name: Case 43, pre-FRA completed age controls veterans and homeless people at the upper age boundary.
+# Case 43 checks 7 CFR 273.24(c)(1) before the FRA, 50 years of age or older.
+- name: Case 43, pre-FRA age 50 exempts veterans and homeless people at the upper age boundary as it does others.
   period: 2017-01
   input:
     age:
@@ -856,7 +855,7 @@
     is_snap_abawd_discretionary_exempt: [false, false, false, false]
     is_in_snap_abawd_waived_area: [false, false, false, false]
   output:
-    is_snap_abawd_exempt: [false, false, false, true]
+    is_snap_abawd_exempt: [false, true, true, true]
 
 - name: Case 44, Texas uses the pre-FRA threshold.
   period: 2023-08
@@ -881,7 +880,7 @@
     is_snap_abawd_indian_exempt: [false, false, false, false, false, false]
     is_snap_abawd_in_good_faith_exemption_window: [false, false, false, false, false, false]
   output:
-    is_snap_abawd_exempt: [false, true, true, true, true, true]
+    is_snap_abawd_exempt: [true, true, true, true, true, true]
 
 - name: Case 45, Texas uses the first FRA threshold.
   period: 2023-09
@@ -1033,7 +1032,7 @@
   output:
     is_snap_abawd_exempt: [false, false, false, true]
 
-- name: Case 51, January 2015 applies the pre-FRA completed-year age thresholds.
+- name: Case 51, January 2015 applies the pre-FRA age thresholds.
   period: 2015-01
   input:
     age:
@@ -1054,7 +1053,7 @@
     is_snap_abawd_discretionary_exempt: [false, false, false, false, false, false]
     is_in_snap_abawd_waived_area: [false, false, false, false, false, false]
   output:
-    is_snap_abawd_exempt: [true, false, false, false, false, true]
+    is_snap_abawd_exempt: [true, false, false, true, true, true]
 
 - name: Case 52, January 2015 gives no exemption for FRA statuses alone.
   period: 2015-01
@@ -1079,7 +1078,7 @@
   output:
     is_snap_abawd_exempt: [false, false, false]
 
-- name: Case 53, October 2016 applies the pre-FRA completed-year age thresholds.
+- name: Case 53, October 2016 applies the pre-FRA age thresholds.
   period: 2016-10
   input:
     age:
@@ -1100,7 +1099,7 @@
     is_snap_abawd_discretionary_exempt: [false, false, false, false, false, false]
     is_in_snap_abawd_waived_area: [false, false, false, false, false, false]
   output:
-    is_snap_abawd_exempt: [true, false, false, false, false, true]
+    is_snap_abawd_exempt: [true, false, false, true, true, true]
 
 - name: Case 54, October 2016 gives no exemption for FRA statuses alone.
   period: 2016-10
@@ -1130,7 +1129,7 @@
 # changes cease to have effect on October 1, 2030 (P.L. 118-5 section
 # 311(b)(2); 7 CFR 273.24(c)(10)): the exempt age reverts to the pre-FRA
 # bracket and the homeless, veteran and former foster youth exceptions end.
-# The pre-FRA bracket uses the completed-years reading (51 or older; see
+# The pre-FRA bracket starts at age 50 (7 CFR 273.24(c)(1); see
 # Case 43). Harris County (48201) holds no ABAWD waiver in these months.
 # Cases 55 and 56 (age 52) and Cases 58 and 59 (veteran) test September and
 # October 2030, the months on either side of the sunset. A one-person unit
@@ -1175,12 +1174,12 @@
     # FY2031 one-person maximum allotment.
     snap: 336
 
-- name: Case 57, counterfactual without HR1 applies the pre-FRA completed-age bracket after the FRA sunset in 2031-01.
+- name: Case 57, counterfactual without HR1 applies the pre-FRA age bracket after the FRA sunset in 2031-01.
   period: 2031-01
   input:
     gov.usda.snap.work_requirements.abawd.in_effect: false
     age:
-      2031: [50, 51]
+      2031: [49, 50]
     state_code:
       2031: [TX, TX]
     county_fips:
@@ -1220,8 +1219,11 @@
       2030: "48201"
   output:
     is_snap_abawd_exempt: false
-    meets_snap_abawd_work_requirements: false
-    snap: 0
+    is_subject_to_snap_abawd: true
+    # October is the first countable month (7 CFR 273.24(b)).
+    meets_snap_abawd_work_requirements: true
+    # FY2031 one-person maximum allotment.
+    snap: 336
 
 - name: Case 60, counterfactual without HR1 ends the homeless and former foster youth exceptions after the FRA sunset in 2031-01.
   period: 2031-01
@@ -1282,3 +1284,20 @@
       2031: "48201"
   output:
     is_snap_abawd_exempt: false
+
+- name: Case 64, counterfactual without HR1 ends SNAP for the veteran in 2031-01, after three countable months from the FRA sunset (see Case 59).
+  period: 2031-01
+  input:
+    gov.usda.snap.work_requirements.abawd.in_effect: false
+    age:
+      2031: 30
+    is_veteran:
+      2031: true
+    state_code:
+      2031: TX
+    county_fips:
+      2031: "48201"
+  output:
+    is_snap_abawd_exempt: false
+    meets_snap_abawd_work_requirements: false
+    snap: 0

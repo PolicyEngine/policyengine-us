@@ -28,7 +28,7 @@
     state_code: DC
     dc_tanf_assistance_unit_size: 17
   output:
-    dc_tanf_standard_payment: 2_500 * 12  # 30000
+    dc_tanf_standard_payment: 30_351  # 9 * 2,500 + 3 * 2,617 under R0052462
 
 - name: 17 people in january of 2024, should be capped at 19
   period: 2024-01
@@ -36,7 +36,7 @@
     state_code: DC
     dc_tanf_assistance_unit_size: 17
   output:
-    dc_tanf_standard_payment: 2_668
+    dc_tanf_standard_payment: 2_826  # 2,617 * 1.08 = 2,826.36 truncated
 
 - name: Three people in September 2025 get the FY2025 payment level.
   period: 2025-09

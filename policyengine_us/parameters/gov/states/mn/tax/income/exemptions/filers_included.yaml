@@ -1,0 +1,20 @@
+description: Minnesota allows an exemption for the filer and the spouse, besides those for dependents, if this is true.
+values:
+  2015-01-01: true
+  # Section 290.0121 allows exemptions only for dependents from 2019.
+  2019-01-01: false
+metadata:
+  unit: bool
+  period: year
+  label: Minnesota exemptions include the filer and spouse
+  reference:
+    - title: 2015 Minnesota Schedule M1M, Worksheet for Line 2, step 1
+      href: https://web.archive.org/web/20161215065750/http://www.revenue.state.mn.us/Forms_and_Instructions/m1m_15.pdf#page=4
+    - title: 2018 Minnesota M1 form instructions, Worksheet for Line 5, steps 1 and 2
+      href: https://www.revenue.state.mn.us/sites/default/files/2023-12/m1_inst_18.pdf#page=11
+    - title: Minnesota Statutes 2018, section 290.0131, subdivision 13
+      href: https://www.revisor.mn.gov/statutes/2018/cite/290.0131#stat.290.0131.13
+    - title: 2019 Minnesota M1 form instructions, What's new, exemptions
+      href: https://www.revenue.state.mn.us/sites/default/files/2024-01/m1_inst_19.pdf#page=3
+    - title: Minnesota Statutes 290.0121, subdivision 1
+      href: https://www.revisor.mn.gov/statutes/cite/290.0121#stat.290.0121.1

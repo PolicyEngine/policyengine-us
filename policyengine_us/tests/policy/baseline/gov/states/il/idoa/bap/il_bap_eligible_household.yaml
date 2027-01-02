@@ -141,7 +141,8 @@
     il_bap_eligible: [true, true]
     il_cta_benefit: [900, 900]
 
-- name: Adult dependent's untaxed Social Security brings the pair to the limit
+- name: Adult dependent's Social Security does not count toward the limit
+  # 320 ILCS 25/3.06 excludes the dependent's $2,000. $42,533 < $44,533.
   period: 2026
   input:
     people:
@@ -152,7 +153,7 @@
     households:
       home: {members: [claimant, dependent], state_code: IL}
   output:
-    il_bap_eligible: [false, false]
+    il_bap_eligible: [true, false]
 
 - name: Adult dependent counts for size one dollar below the limit
   period: 2026

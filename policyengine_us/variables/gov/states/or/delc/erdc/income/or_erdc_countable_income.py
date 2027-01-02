@@ -1,4 +1,49 @@
 from policyengine_us.model_api import *
+from importlib import import_module
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
+
+earned_income = import_module(
+    "policyengine_us.variables.gov.states.or.delc.erdc.income.or_erdc_countable_earned_income"
+)
+
+
+def annual_countable_cents(spm_unit, period, income):
+    """Rebuild the selected application's total before monthly float storage."""
+    person = spm_unit.members
+    member = person("or_erdc_filing_group_member", period)
+    total = np.zeros(person.count)
+    for source in income.sources:
+        if source == "or_erdc_countable_earned_income":
+            amount, _ = earned_income.annual_earnings(
+                person, period, income.earned_sources
+            )
+            amount *= earned_income.counted_workers(person, period)
+        elif source == "ssi":
+            # SSI is a monthly benefit. The remaining sources are annual.
+            total += earned_income.cents(person(source, period)) * MONTHS_IN_YEAR
+            continue
+        else:
+            amount = earned_income.cents(person(source, period.this_year))
+        entered = reported(person, source, period)
+        if entered.any():
+            amount = where(
+                entered,
+                earned_income.cents(person(source, period)) * MONTHS_IN_YEAR,
+                amount,
+            )
+        total += amount
+    result = spm_unit.sum(member * total)
+    name = "or_erdc_countable_income"
+    entered = reported(spm_unit, name, period)
+    if entered.any():
+        return where(
+            entered,
+            earned_income.cents(spm_unit(name, period)) * MONTHS_IN_YEAR,
+            result,
+        )
+    return result
 
 
 class or_erdc_countable_income(Variable):

@@ -142,3 +142,55 @@
         ma_chip_premium: 792  # 66 * 12
       tier3:
         ma_chip_premium: 1108.8  # 92.40 * 12
+
+# 130 CMR 506.011(B)(3): "Above 150% to 200%" $12 per child ($36 maximum),
+# "Above 200% to 250%" $20 ($60) and "Above 250% to 300%" $28 ($84).
+- name: Massachusetts MassHealth tiers start just above 150, 200 and 250 percent.
+  period: 2025
+  input:
+    people:
+      c1: &child {age: 10, is_chip_eligible_child: true}
+      c2: *child
+      c3: *child
+      c4: *child
+      c5: *child
+      c6: *child
+    tax_units:
+      t1: {members: [c1], tax_unit_medicaid_income_level: 1.5}
+      t2: {members: [c2], tax_unit_medicaid_income_level: 1.505}
+      t3: {members: [c3], tax_unit_medicaid_income_level: 2}
+      t4: {members: [c4], tax_unit_medicaid_income_level: 2.005}
+      t5: {members: [c5], tax_unit_medicaid_income_level: 2.5}
+      t6: {members: [c6], tax_unit_medicaid_income_level: 2.505}
+    households:
+      h1: {members: [c1], state_code: MA}
+      h2: {members: [c2], state_code: MA}
+      h3: {members: [c3], state_code: MA}
+      h4: {members: [c4], state_code: MA}
+      h5: {members: [c5], state_code: MA}
+      h6: {members: [c6], state_code: MA}
+  output:
+    # 0, $12, $12, $20, $20 and $28, times 12.
+    ma_chip_premium: [0, 144, 144, 240, 240, 336]
+
+- name: Massachusetts MassHealth family maximums start at the same bounds.
+  period: 2025
+  input:
+    people:
+      a1: *child
+      a2: *child
+      a3: *child
+      a4: *child
+      b1: *child
+      b2: *child
+      b3: *child
+      b4: *child
+    tax_units:
+      at_200: {members: [a1, a2, a3, a4], tax_unit_medicaid_income_level: 2}
+      above_200: {members: [b1, b2, b3, b4], tax_unit_medicaid_income_level: 2.005}
+    households:
+      first: {members: [a1, a2, a3, a4], state_code: MA}
+      second: {members: [b1, b2, b3, b4], state_code: MA}
+  output:
+    # min(4 * 12, 36) * 12 and min(4 * 20, 60) * 12.
+    ma_chip_premium: [432, 720]

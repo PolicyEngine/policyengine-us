@@ -127,3 +127,48 @@
     adjusted_gross_income: 40_000
     ca_subtractions: 0
     ca_agi: 40_000
+
+# Schedule CA (540), Part I, line 19a.
+- name: Case 5, California deducts payments after a federal repeal election.
+  period: 2024
+  input:
+    state_code: CA
+    age: 59
+    employment_income: 59_000
+    divorce_year: 2018
+    alimony_agreement_adopts_repeal: true
+    alimony_expense: 12_600
+  output:
+    adjusted_gross_income: 59_000
+    ca_federal_agi: 59_000
+    ca_subtractions: 12_600
+    ca_agi: 46_400
+
+- name: Case 6, a federal repeal election can predate 2026.
+  period: 2026
+  input:
+    state_code: CA
+    age: 59
+    employment_income: 59_000
+    divorce_year: 2018
+    alimony_agreement_adopts_repeal: true
+    ca_alimony_agreement_modified_after_2025: "NO"
+    alimony_expense: 12_600
+  output:
+    adjusted_gross_income: 59_000
+    ca_subtractions: 12_600
+    ca_agi: 46_400
+
+- name: Case 7, a payment already deducted federally is not deducted twice.
+  period: 2026
+  input:
+    state_code: CA
+    age: 59
+    employment_income: 59_000
+    divorce_year: 2018
+    ca_alimony_agreement_modified_after_2025: "NO"
+    alimony_expense: 12_600
+  output:
+    adjusted_gross_income: 46_400
+    ca_subtractions: 0
+    ca_agi: 46_400

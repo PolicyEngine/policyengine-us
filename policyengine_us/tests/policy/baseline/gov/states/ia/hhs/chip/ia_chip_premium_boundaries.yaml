@@ -1,0 +1,331 @@
+# 441 IAC 86.8(2) includes 181% and 243% in the higher tier at each limit.
+# The quoted rule stops the first tier at 242%. Use Iowa HHS in the gap.
+# https://www.legis.iowa.gov/docs/iac/rule/441.86.8.pdf
+# https://hhs.iowa.gov/media/10189/download?inline=
+# Four people in Iowa in 2026 have a guideline of $15,960 + 3 x $5,680 = $33,000.
+# Wages are the only income. Let the model calculate the ratio in each case.
+
+- name: Hawki premium for four people at one dollar below 181 percent of poverty.
+  period: 2026
+  input:
+    people:
+      earner: {age: 35, employment_income: 59_729}
+      adult: {age: 35}
+      first: {age: 8, is_chip_eligible_child: true}
+      second: {age: 10, is_chip_eligible_child: true}
+    tax_units:
+      unit:
+        members: [earner, adult, first, second]
+    households:
+      home:
+        members: [earner, adult, first, second]
+        state_code: IA
+  output:
+    # Below $59,730. 2 x $0 x 12 = $0.
+    ia_chip_premium: 0
+
+- name: Hawki premium for four people at one cent below 181 percent of poverty.
+  period: 2026
+  input:
+    people:
+      earner: {age: 35, employment_income: 59_729.99}
+      adult: {age: 35}
+      first: {age: 8, is_chip_eligible_child: true}
+      second: {age: 10, is_chip_eligible_child: true}
+    tax_units:
+      unit:
+        members: [earner, adult, first, second]
+    households:
+      home:
+        members: [earner, adult, first, second]
+        state_code: IA
+  output:
+    # $59,730 - $0.01 is below 181%. 2 x $0 x 12 = $0.
+    ia_chip_premium: 0
+
+- name: Hawki premium for four people at exactly 181 percent of poverty.
+  period: 2026
+  input:
+    people:
+      earner: {age: 35, employment_income: 59_730}
+      adult: {age: 35}
+      first: {age: 8, is_chip_eligible_child: true}
+      second: {age: 10, is_chip_eligible_child: true}
+    tax_units:
+      unit:
+        members: [earner, adult, first, second]
+    households:
+      home:
+        members: [earner, adult, first, second]
+        state_code: IA
+  output:
+    # $33,000 x 1.81 = $59,730. min(2 x $10, $20) x 12 = $240.
+    ia_chip_premium: 240
+
+- name: Hawki premium for four people at one cent above 181 percent of poverty.
+  period: 2026
+  input:
+    people:
+      earner: {age: 35, employment_income: 59_730.01}
+      adult: {age: 35}
+      first: {age: 8, is_chip_eligible_child: true}
+      second: {age: 10, is_chip_eligible_child: true}
+    tax_units:
+      unit:
+        members: [earner, adult, first, second]
+    households:
+      home:
+        members: [earner, adult, first, second]
+        state_code: IA
+  output:
+    # $59,730 + $0.01 is in the first paid tier. 2 x $10 x 12 = $240.
+    ia_chip_premium: 240
+
+- name: Hawki premium for four people at one cent below 242 percent of poverty.
+  period: 2026
+  input:
+    people:
+      earner: {age: 35, employment_income: 79_859.99}
+      adult: {age: 35}
+      first: {age: 8, is_chip_eligible_child: true}
+      second: {age: 10, is_chip_eligible_child: true}
+    tax_units:
+      unit:
+        members: [earner, adult, first, second]
+    households:
+      home:
+        members: [earner, adult, first, second]
+        state_code: IA
+  output:
+    # $79,860 - $0.01 is in the first paid tier. 2 x $10 x 12 = $240.
+    ia_chip_premium: 240
+
+- name: Hawki premium for four people at exactly 242 percent of poverty.
+  period: 2026
+  input:
+    people:
+      earner: {age: 35, employment_income: 79_860}
+      adult: {age: 35}
+      first: {age: 8, is_chip_eligible_child: true}
+      second: {age: 10, is_chip_eligible_child: true}
+    tax_units:
+      unit:
+        members: [earner, adult, first, second]
+    households:
+      home:
+        members: [earner, adult, first, second]
+        state_code: IA
+  output:
+    # $33,000 x 2.42 = $79,860. 2 x $10 x 12 = $240.
+    ia_chip_premium: 240
+
+- name: Hawki premium for four people at one cent above 242 percent of poverty.
+  period: 2026
+  input:
+    people:
+      earner: {age: 35, employment_income: 79_860.01}
+      adult: {age: 35}
+      first: {age: 8, is_chip_eligible_child: true}
+      second: {age: 10, is_chip_eligible_child: true}
+    tax_units:
+      unit:
+        members: [earner, adult, first, second]
+    households:
+      home:
+        members: [earner, adult, first, second]
+        state_code: IA
+  output:
+    # Above 242% but below 243%, follow Iowa HHS. 2 x $10 x 12 = $240.
+    ia_chip_premium: 240
+
+- name: Hawki premium for four people at one dollar below 243 percent of poverty.
+  period: 2026
+  input:
+    people:
+      earner: {age: 35, employment_income: 80_189}
+      adult: {age: 35}
+      first: {age: 8, is_chip_eligible_child: true}
+      second: {age: 10, is_chip_eligible_child: true}
+    tax_units:
+      unit:
+        members: [earner, adult, first, second]
+    households:
+      home:
+        members: [earner, adult, first, second]
+        state_code: IA
+  output:
+    # $80,190 - $1 is in the gap. Follow Iowa HHS. 2 x $10 x 12 = $240.
+    ia_chip_premium: 240
+
+- name: Hawki premium for four people at one cent below 243 percent of poverty.
+  period: 2026
+  input:
+    people:
+      earner: {age: 35, employment_income: 80_189.99}
+      adult: {age: 35}
+      first: {age: 8, is_chip_eligible_child: true}
+      second: {age: 10, is_chip_eligible_child: true}
+    tax_units:
+      unit:
+        members: [earner, adult, first, second]
+    households:
+      home:
+        members: [earner, adult, first, second]
+        state_code: IA
+  output:
+    # $80,190 - $0.01 is in the gap. Follow Iowa HHS. 2 x $10 x 12 = $240.
+    ia_chip_premium: 240
+
+- name: Hawki premium for four people at exactly 243 percent of poverty.
+  period: 2026
+  input:
+    people:
+      earner: {age: 35, employment_income: 80_190}
+      adult: {age: 35}
+      first: {age: 8, is_chip_eligible_child: true}
+      second: {age: 10, is_chip_eligible_child: true}
+    tax_units:
+      unit:
+        members: [earner, adult, first, second]
+    households:
+      home:
+        members: [earner, adult, first, second]
+        state_code: IA
+  output:
+    # $33,000 x 2.43 = $80,190. min(2 x $20, $40) x 12 = $480.
+    ia_chip_premium: 480
+
+- name: Hawki premium for four people at one cent above 243 percent of poverty.
+  period: 2026
+  input:
+    people:
+      earner: {age: 35, employment_income: 80_190.01}
+      adult: {age: 35}
+      first: {age: 8, is_chip_eligible_child: true}
+      second: {age: 10, is_chip_eligible_child: true}
+    tax_units:
+      unit:
+        members: [earner, adult, first, second]
+    households:
+      home:
+        members: [earner, adult, first, second]
+        state_code: IA
+  output:
+    # $80,190 + $0.01 is in the second paid tier. 2 x $20 x 12 = $480.
+    ia_chip_premium: 480
+
+- name: An income ratio in one home leaves the other home's wage calculation intact.
+  period: 2026
+  input:
+    people:
+      adult_a: {age: 35, employment_income: 43_280}
+      child_a: {age: 8, is_chip_eligible_child: true}
+      adult_b: {age: 35, employment_income: 43_280}
+      child_b: {age: 8, is_chip_eligible_child: true}
+    tax_units:
+      unit_a:
+        members: [adult_a, child_a]
+        tax_unit_medicaid_income_level: 2.43
+      unit_b:
+        members: [adult_b, child_b]
+    families:
+      family_a: {members: [adult_a, child_a]}
+      family_b: {members: [adult_b, child_b]}
+    spm_units:
+      spm_a: {members: [adult_a, child_a]}
+      spm_b: {members: [adult_b, child_b]}
+    households:
+      home_a: {members: [adult_a, child_a], state_code: IA}
+      home_b: {members: [adult_b, child_b], state_code: IA}
+  output:
+    # A supplies 243%, so 1 x $20 x 12 = $240.
+    # B enters no ratio. $43,280 / $21,640 = 2, so 1 x $10 x 12 = $120.
+    ia_chip_premium: [240, 120]
+
+- name: A stored zero for a blank ratio leaves the wage calculation intact.
+  period: 2026
+  input:
+    people:
+      adult: {age: 35, employment_income: 43_280}
+      child: {age: 8, is_chip_eligible_child: true}
+    tax_units:
+      unit:
+        members: [adult, child]
+        tax_unit_medicaid_income_level: 0
+    households:
+      home:
+        members: [adult, child]
+        state_code: IA
+  output:
+    # $43,280 / $21,640 = 2. A blank ratio gives 1 x $10 x 12 = $120.
+    ia_chip_premium: 120
+
+# For six people the guideline is $15,960 + 5 x $5,680 = $44,360.
+# At exactly 243%, float32 stores $107,794.80 as $107,794.796875.
+# The ratio alone falls below 2.43 even at the ratio's own precision.
+
+- name: Hawki premium for six people at one cent below 243 percent.
+  period: 2026
+  input:
+    people:
+      adult1: {age: 42}
+      adult2: {age: 43}
+      first: {age: 8, is_chip_eligible_child: true}
+      second: {age: 10, is_chip_eligible_child: true}
+      third: {age: 19, is_chip_eligible_child: false}
+      fourth: {age: 20, is_chip_eligible_child: false}
+    tax_units:
+      unit:
+        members: [adult1, adult2, first, second, third, fourth]
+        medicaid_magi: 107_794.79
+    households:
+      home:
+        members: [adult1, adult2, first, second, third, fourth]
+        state_code: IA
+  output:
+    # $107,794.80 - $0.01 is in the gap. Iowa HHS gives 2 x $10 x 12 = $240.
+    ia_chip_premium: 240
+
+- name: Hawki premium for six people at exactly 243 percent.
+  period: 2026
+  input:
+    people:
+      adult1: {age: 42}
+      adult2: {age: 43}
+      first: {age: 8, is_chip_eligible_child: true}
+      second: {age: 10, is_chip_eligible_child: true}
+      third: {age: 19, is_chip_eligible_child: false}
+      fourth: {age: 20, is_chip_eligible_child: false}
+    tax_units:
+      unit:
+        members: [adult1, adult2, first, second, third, fourth]
+        medicaid_magi: 107_794.80
+    households:
+      home:
+        members: [adult1, adult2, first, second, third, fourth]
+        state_code: IA
+  output:
+    # $44,360 x 2.43 = $107,794.80. 2 x $20 x 12 = $480.
+    ia_chip_premium: 480
+
+- name: Hawki premium for six people at one cent above 243 percent.
+  period: 2026
+  input:
+    people:
+      adult1: {age: 42}
+      adult2: {age: 43}
+      first: {age: 8, is_chip_eligible_child: true}
+      second: {age: 10, is_chip_eligible_child: true}
+      third: {age: 19, is_chip_eligible_child: false}
+      fourth: {age: 20, is_chip_eligible_child: false}
+    tax_units:
+      unit:
+        members: [adult1, adult2, first, second, third, fourth]
+        medicaid_magi: 107_794.81
+    households:
+      home:
+        members: [adult1, adult2, first, second, third, fourth]
+        state_code: IA
+  output:
+    # $107,794.80 + $0.01 reaches the higher tier. 2 x $20 x 12 = $480.
+    ia_chip_premium: 480

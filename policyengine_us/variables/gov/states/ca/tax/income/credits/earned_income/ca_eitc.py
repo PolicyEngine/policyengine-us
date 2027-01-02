@@ -41,16 +41,31 @@ class ca_eitc(Variable):
         final_rate = final.rate.calc(child_count)
         final_min = final.min_amount * scale
 
-        def credit_for(income):
+        def first_schedule(income):
             phased_in = phase_in_rate * min_(income, phase_in_end)
             phased_out = phase_out_rate * max_(0, income - phase_out_start)
-            first_credit = adjustment_factor * max_(0, phased_in - phased_out)
-            final_credit = adjustment_factor * (
-                final_max - final_rate * (income - final_start)
-            )
+            return adjustment_factor * max_(0, phased_in - phased_out)
+
+        def final_schedule(income):
+            return adjustment_factor * (final_max - final_rate * (income - final_start))
+
+        def credit_for(income):
+            width = final.table_band_width
+            use_table = width and adjustment_factor == final.base_adjustment_factor
+            lookup = income
+            if use_table:
+                # FTB 3514 uses the same inclusive band for the schedule
+                # switch and the award, even when the switch splits a band.
+                upper = np.ceil(income.astype(np.float64) / width) * width
+                lookup = where(income > 0, upper - (width - 1) / 2, 0)
+            first_credit = first_schedule(lookup)
             uses_final = (first_credit <= final_starting_credit) & (
-                income >= final_start
+                lookup >= final_start
             )
+            final_credit = final_schedule(lookup)
+            if use_table:
+                first_credit = round_(first_credit)
+                final_credit = round_(final_credit)
             credit = where(uses_final, max_(final_credit, final_min), first_credit)
             # FTB 3514: earned income and federal AGI must both be below the limit.
             return where(income < final.end, credit, 0)

@@ -48,11 +48,24 @@ class mt_income_tax_rebate(Variable):
         statuses = filing_status.possible_values
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         dependent_elsewhere = person("claimed_as_dependent_on_another_return", period)
-        qualified = head_or_spouse & ~dependent_elsewhere
+        # Age ordering can infer a spouse across explicit marital units.
+        # A single filer gets the whole return's line 20, not a column share.
+        one_filer = (
+            (filing_status == statuses.SINGLE)
+            | (filing_status == statuses.HEAD_OF_HOUSEHOLD)
+            | (filing_status == statuses.SURVIVING_SPOUSE)
+            | person.tax_unit("mt_rebate_unmarried_filer", period)
+        ) & ~person.tax_unit("mt_files_separately", period)
+        claimant = where(one_filer, person("is_tax_unit_head", period), head_or_spouse)
+        qualified = claimant & ~dependent_elsewhere
         per_person_cap = where(
             filing_status == statuses.JOINT,
             p.amount["SEPARATE"],
             p.amount[filing_status],
         )
-        line_20 = person("mt_income_tax_before_2021_rebate", period)
+        line_20 = where(
+            one_filer,
+            person.tax_unit("mt_income_tax_before_refundable_credits_unit", period),
+            person("mt_income_tax_before_2021_rebate", period),
+        )
         return qualified * min_(per_person_cap, line_20)

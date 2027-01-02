@@ -249,10 +249,10 @@
     spm_units: {unit: {members: [older, teen, baby], childcare_expenses: {2026: 2400}}}
     households: {home: {members: [older, teen, baby], state_code: {2026: AZ}}}
   output:
-    # $173.691 − ($234.50 − $200) = $139.191 before flooring.
-    az_tanf_payment_standard: 173.69
+    # Child-only A1 gives $275.70 − ($234.50 − $200) = $241.20 before flooring.
+    az_tanf_payment_standard: 275.70
     az_tanf_countable_income: 34.50
-    az_tanf: 139
+    az_tanf: 241
 
 - name: Both sisters work and the bill cannot be allocated
   period: 2026-07

@@ -18,7 +18,10 @@ class il_ccap_works_in_child_care(Variable):
         "the child in care who is an employee of a licensed or "
         "license-exempt child care center or home, including a licensed "
         "group child care home, and who spends at least 75% of their regular "
-        "daily work on early childhood education and care. Leave it out for "
+        "daily work on early childhood education and care. Every employee of "
+        "such a center or home who meets the 75% requirement counts, including "
+        "teachers, directors, office staff, cooks, cleaners and drivers. "
+        "Leave it out for "
         "any other adult in the home, whose work doesn't lower the "
         "copayment. The default no means not entered."
     )

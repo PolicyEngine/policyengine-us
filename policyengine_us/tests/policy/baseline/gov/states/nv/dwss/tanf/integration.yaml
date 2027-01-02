@@ -34,8 +34,9 @@
     nv_tanf_countable_income: 0
     nv_tanf_income_eligible: true
     nv_tanf_resources_eligible: true
-    nv_tanf_eligible: true
-    nv_tanf: 3_048
+    # A-322 requires month six. No months reported, so 0 x $254 = $0.
+    nv_tanf_eligible: false
+    nv_tanf: 0
 
 - name: Family of 3 with no income
   period: 2024
@@ -319,8 +320,9 @@
     nv_tanf_payment_standard: 3_048
     # Need standard (size 1): $759 x 3 + $979 x 9 = $11,088/year
     nv_tanf_need_standard: 11_088
-    nv_tanf_eligible: true
-    nv_tanf: 3_048
+    # A-322 requires month six. No months reported, so 0 x $254 = $0.
+    nv_tanf_eligible: false
+    nv_tanf: 0
 
 - name: Family of 3 with no income 2025
   period: 2025

@@ -1,0 +1,271 @@
+# 8 USC 1641(c), 1613(a) and 42 USC 1396b(v)(4)-(5).
+# PA covers children under 21 even after September. 12 x $202.90.
+- name: PA option continues a true answer at age 20
+  period: 2026
+  input:
+    <<: &young
+      state_code: PA
+      age: 20
+      immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+      years_since_us_entry: 2
+      is_medicare_eligible: true
+      medicare_enrolled: true
+    is_federal_medicaid_immigration_status_eligible: true
+  output: &full
+    msp_part_b_premium_coverage: 2_434.8000
+
+# The option alone covers 12 x $202.90.
+- name: PA option at age 20 without an answer
+  period: 2026
+  input: *young
+  output: *full
+
+# The person's denial controls, 0 months.
+- name: PA false answer at age 20
+  period: 2026
+  input:
+    <<: *young
+    is_federal_medicaid_immigration_status_eligible: false
+  output: &zero
+    msp_part_b_premium_coverage: 0.0000
+
+# Outside the option and still waiting, 0 months.
+- name: PA age 21 after two years
+  period: 2026
+  input: &older
+    <<: *young
+    age: 21
+  output: *zero
+
+# January through September, 9 x $202.90.
+- name: PA age 21 after five years
+  period: 2026
+  input:
+    <<: *older
+    years_since_us_entry: 5
+  output: &nine
+    msp_part_b_premium_coverage: 1_826.1000
+
+# $17,400 / 12 - $20 = $1,430 between $1,330 and $1,596. 9 x $202.90.
+- name: TX senior after five years
+  period: 2026
+  input: &senior
+    <<: *young
+    state_code: TX
+    age: 71
+    social_security_retirement: 17_400
+    years_since_us_entry: 5
+  output: *nine
+
+# Four years is short of five, 0 months.
+- name: TX senior after four years
+  period: 2026
+  input:
+    <<: *senior
+    years_since_us_entry: 4
+  output: *zero
+
+# Restriction applies all year, 0 months.
+- name: TX senior after the federal restriction
+  period: 2027
+  input: *senior
+  output: *zero
+
+# Same $1,430 monthly income and 9 x $202.90 for section 1641(c)(4).
+- name: TX senior with T status after five years
+  period: 2026
+  input:
+    <<: *senior
+    immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+  output: *nine
+
+# 10 < 21, no five-year wait in PA.
+- name: PA battered child during the wait
+  period: 2026
+  input: &child
+    state_code: PA
+    age: 10
+    immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+    years_since_us_entry: 2
+  output: &yes
+    is_medicaid_eligible: true
+
+# 10 < 21, option survives October 2026.
+- name: PA battered child in 2027
+  period: 2027
+  input: *child
+  output: *yes
+
+# Same option at 10 for section 1641(c)(4).
+- name: PA child with T status during the wait
+  period: 2026
+  input:
+    <<: *child
+    immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION
+  output: *yes
+
+# AL has no option and 2 < 5.
+- name: AL battered child during the wait
+  period: 2026
+  input: &al
+    <<: *child
+    state_code: AL
+  output: &no
+    is_medicaid_eligible: false
+
+# Five years qualifies under the January list.
+- name: AL battered child after five years
+  period: 2026
+  input: &waited
+    <<: *al
+    years_since_us_entry: 5
+  output: *yes
+
+# Five years cannot overcome the narrower list.
+- name: AL battered child after the restriction
+  period: 2027
+  input: *waited
+  output: *no
+
+# PA waives the wait during pregnancy even at 30.
+- name: PA pregnancy after two years
+  period: 2026
+  input: &pregnant
+    <<: *child
+    age: 30
+    is_pregnant: true
+  output: *yes
+
+# TX only waives the wait for children, 2 < 5.
+- name: TX pregnancy after two years
+  period: 2026
+  input:
+    <<: *pregnant
+    state_code: TX
+  output: *no
+
+# NC expansion adult at zero income, 4 < 5.
+- name: NC adult one year before the wait ends
+  period: 2026
+  input: &adult
+    <<: *child
+    state_code: NC
+    age: 30
+    years_since_us_entry: 4
+  output:
+    is_federal_medicaid_immigration_status_eligible: false
+    is_medicaid_eligible: false
+
+# 5 = 5 under the January list.
+- name: NC adult at five years
+  period: 2026
+  input:
+    <<: *adult
+    years_since_us_entry: 5
+  output: &eligible
+    is_federal_medicaid_immigration_status_eligible: true
+    is_medicaid_eligible: true
+
+# 6 > 5 under the January list.
+- name: NC adult at six years
+  period: 2026
+  input:
+    <<: *adult
+    years_since_us_entry: 6
+  output: *eligible
+
+# DACA qualifies under neither list.
+- name: PA child with DACA
+  period: 2026
+  input:
+    <<: *child
+    immigration_status: DACA
+  output: *no
+
+# Undocumented children qualify under neither list.
+- name: AL undocumented child
+  period: 2026
+  input:
+    <<: *al
+    immigration_status: UNDOCUMENTED
+  output: *no
+
+# $30,000 / $15,960 = 188%, above 135% but below 221%.
+# Medicaid qualifies the home under 47 CFR 54.409(a)(2), 12 x $9.25.
+- name: DC Medicaid opens Lifeline at age 20
+  period: 2026
+  input:
+    <<: *child
+    state_code: DC
+    age: 20
+    employment_income: 30_000
+    broadband_cost: 600
+    snap: 0
+  output:
+    lifeline: 111.0000
+
+# Former 26 USC 36B(c)(1)(B), still barred, $6,000 - $0 contribution.
+- name: TX below poverty during the wait
+  period: 2025
+  input: &credit
+    <<: *adult
+    state_code: TX
+    age: 40
+    aca_magi: 12_000
+    slcsp: 6_000
+  output:
+    aca_ptc: 6_000.0000
+
+# After five years immigration no longer bars Medicaid, so no exception, $0.
+- name: TX below poverty after the wait
+  period: 2025
+  input:
+    <<: *credit
+    years_since_us_entry: 5
+  output:
+    aca_ptc: 0.0000
+
+# PA gets 12 x $202.90, the unrelated denial gives 0 months.
+- name: PA option beside another home's false answer
+  period: 2026
+  input:
+    people:
+      child: &person
+        age: 20
+        immigration_status: QUALIFIED_BATTERED_NONCITIZEN
+        years_since_us_entry: 2
+        is_medicare_eligible: true
+        medicare_enrolled: true
+      other: &denied
+        <<: *person
+        is_federal_medicaid_immigration_status_eligible: false
+    households:
+      a: {members: [child], state_code: PA}
+      b: {members: [other], state_code: PA}
+    families: &units
+      a: {members: [child]}
+      b: {members: [other]}
+    spm_units: *units
+    tax_units: *units
+    marital_units: *units
+  output:
+    msp_part_b_premium_coverage: [2_434.8000, 0.0000]
+
+# Reversing the homes gives 0 months and 12 x $202.90.
+- name: PA option following another home's false answer
+  period: 2026
+  input:
+    people:
+      other: *denied
+      child: *person
+    households:
+      b: {members: [other], state_code: PA}
+      a: {members: [child], state_code: PA}
+    families: &reverse
+      b: {members: [other]}
+      a: {members: [child]}
+    spm_units: *reverse
+    tax_units: *reverse
+    marital_units: *reverse
+  output:
+    msp_part_b_premium_coverage: [0.0000, 2_434.8000]

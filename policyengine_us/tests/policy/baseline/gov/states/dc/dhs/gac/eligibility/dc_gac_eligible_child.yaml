@@ -56,3 +56,20 @@
     state_code: DC
   output:
     dc_gac_eligible_child: false
+
+- name: One family's monthly age leaves the other family's annual age in place
+  period: 2026-01
+  input:
+    people:
+      caretaker: {age: 40}
+      pupil: {age: 18, monthly_age: 17, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      adult: {age: 40}
+      graduate: {age: 18, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    spm_units:
+      one: {members: [caretaker, pupil]}
+      two: {members: [adult, graduate]}
+    households:
+      one: {members: [caretaker, pupil], state_code: DC}
+      two: {members: [adult, graduate], state_code: DC}
+  output:
+    dc_gac_eligible_child: [false, true, false, false]

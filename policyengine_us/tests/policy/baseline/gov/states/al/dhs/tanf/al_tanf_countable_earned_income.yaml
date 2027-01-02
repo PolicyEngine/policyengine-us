@@ -252,3 +252,27 @@
     # Incapacitated adult care = 1,200 / 12 = $100/month (no cap)
     # Countable = 1,000 - 300 - 100 = $600
     al_tanf_countable_earned_income: 600
+
+- name: Edge Case 3, work expense deduction rounds per earner to nearest cent.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income_before_lsr: 2_524.20  # $210.35/month
+      person2:
+        age: 28
+        employment_income_before_lsr: 2_524.32  # $210.36/month
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: AL
+  output:
+    # Person1 deduction: $210.35 * 0.30 = $63.105 -> $63.11
+    # Person2 deduction: $210.36 * 0.30 = $63.108 -> $63.11
+    # Countable earned: $420.71 - $126.22 = $294.49
+    al_tanf_countable_earned_income: 294.49

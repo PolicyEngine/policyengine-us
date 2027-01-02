@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ks.dcf.tanf.ks_tanf_storage_helpers import (
+    ANNUAL_CENTS_PER_MONTHLY_DOLLAR,
+    unearned_cents,
+)
 
 
 class ks_tanf_countable_unearned_income(Variable):
@@ -16,7 +20,7 @@ class ks_tanf_countable_unearned_income(Variable):
     def formula(spm_unit, period, parameters):
         # SSI recipients are excluded from the assistance unit (KEESM 4113), so
         # their unearned income is not counted.
-        person = spm_unit.members
-        is_member = person("ks_tanf_is_assistance_unit_member", period.this_year)
-        unearned = person("tanf_gross_unearned_income", period)
-        return spm_unit.sum(unearned * is_member)
+        return (
+            unearned_cents(spm_unit, period, parameters)
+            / ANNUAL_CENTS_PER_MONTHLY_DOLLAR
+        )

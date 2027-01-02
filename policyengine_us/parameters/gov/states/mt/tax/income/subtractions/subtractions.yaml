@@ -14,6 +14,15 @@ values:
     - mt_unemployment_compensation_subtraction
     - salt_refund_income # Form 2 Subtractions Schedule
     - mt_other_subtractions
+  2019-01-01:
+    - mt_interest_exemption_person
+    - us_govt_interest_person
+    - mt_tuition_subtraction_person
+    - mt_disability_income_exclusion_person
+    - mt_unemployment_compensation_subtraction
+    - salt_refund_income
+    - mt_active_duty_pay_subtraction
+    - mt_other_subtractions
   2024-01-01:
     - mt_interest_exemption_person
     # MCA 15-30-2120(3)(b)(i); 2024 Form 2 Schedule I, Part I, line 11.
@@ -52,6 +61,8 @@ metadata:
   period: year
   label: Montana income subtractions
   reference:
+    - title: 2019 Montana Code Annotated 15-30-2117(2), exempt active-duty salary
+      href: https://mca.legmt.gov/bills/2019/mca/title_0150/chapter_0300/part_0210/section_0170/0150-0300-0210-0170.html
     - title: Montana Code Annotated 15-30-2120(3)(c)(i)-(ii), qualifying active-duty salary
       href: https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0210/section_0200/0150-0300-0210-0200.html
     - title: 2017 Montana Form 2 instructions, Schedule II, lines 1 and 6

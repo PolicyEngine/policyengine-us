@@ -26,15 +26,17 @@ def continued_claim(person, period):
     )
 
 
-def reads_2026_amounts(person, period):
-    """Whether a claim run for 2027 reads the amounts of December 31, 2026.
+def prior_schedule_date(period):
+    """Last day of the old schedule in a transition year."""
+    return {2009: "2008-12-31", 2027: "2026-12-31"}.get(period.start.year)
 
-    A claim filed before January 3, 2027 keeps the amounts set when it was made.
-    """
-    if period.start.year != 2027:
-        return False
-    start = person("unemployment_insurance_benefit_year_start_day", period)
-    return continued_claim(person, period) | ((start >= 1) & (start < 3))
+
+def uses_prior_schedule(person, period):
+    continued = continued_claim(person, period)
+    if period.start.year == 2027:
+        start = person("unemployment_insurance_benefit_year_start_day", period)
+        return continued | ((start >= 1) & (start < 3))
+    return continued
 
 
 def constant_step_amount(wages, parameters):
@@ -56,20 +58,24 @@ class ak_ui_weekly_benefit_amount(Variable):
     defined_for = "ak_ui_monetarily_eligible"
     reference = (
         "https://www.akleg.gov/basis/statutes.asp#23.20.350",
+        "https://labor.alaska.gov/news/2008/news08-87.pdf",
         # Section 10
         "https://www.akleg.gov/basis/Bill/Text/34?Hsid=HB0302Z",
     )
 
-    def formula_2027(person, period, parameters):
-        p = parameters(period).gov.states.ak.dol.unemployment_insurance.wba
-        wages = person("ak_ui_adjusted_base_period_wages", period)
-        # The amounts HB 302 prints no longer rise by a constant step.
-        return where(
-            reads_2026_amounts(person, period),
-            constant_step_amount(wages, parameters("2026-12-31")),
-            min_(p.benefit_table.calc(wages), p.max_amount),
-        )
-
     def formula(person, period, parameters):
         wages = person("ak_ui_adjusted_base_period_wages", period)
-        return constant_step_amount(wages, parameters(period))
+        if period.start.year >= 2027:
+            # The amounts HB 302 prints no longer rise by a constant step.
+            p = parameters(period).gov.states.ak.dol.unemployment_insurance.wba
+            amount = min_(p.benefit_table.calc(wages), p.max_amount)
+        else:
+            amount = constant_step_amount(wages, parameters(period))
+        prior = prior_schedule_date(period)
+        if prior is None:
+            return amount
+        return where(
+            uses_prior_schedule(person, period),
+            constant_step_amount(wages, parameters(prior)),
+            amount,
+        )

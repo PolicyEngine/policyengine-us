@@ -49,3 +49,77 @@
     state_code: GA
   output:
     ga_ui_maximum_benefit_amount: 0
+
+# $2,310 / 4 = $577.50 = 10.5 * $55, which rounds up to 11 * $55 = $605. $2,309.9998
+# counts as $2,310.00, and $2,309.994 as $2,309.99, which gives 10.49995 weeks and
+# 10 * $55 = $550. The two quarters' wages / 42 = $55 at most, so both get the $55 minimum.
+- name: Base-period wages with a fraction of a cent at half a week
+  period: 2026
+  input:
+    state_code: [GA, GA]
+    ga_ui_high_quarter_wages: [1_155, 1_155]
+    ga_ui_second_high_quarter_wages: [1_155, 1_154.99]
+    ga_ui_base_period_wages: [2_309.9998, 2_309.994]
+    ga_ui_quarters_with_wages: [2, 2]
+  output:
+    ga_ui_maximum_benefit_amount: [605, 550]
+
+# $760.03, $376.26 and $1,386.77 of 2026 wages grow to about these amounts in 2027. The
+# two quarters / 42 = $27.90, raised to the $55 minimum. $1,429.9979 counts as $1,430.00,
+# / 4 = $357.50 = 6.5 * $55, which rounds up to 7 * $55 = $385.
+- name: 2026 base-period wages carried to 2027 at half a week
+  period: 2027
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 783.72144
+    ga_ui_second_high_quarter_wages: 387.98868
+    ga_ui_base_period_wages: 1_429.9979
+    ga_ui_quarters_with_wages: 4
+  output:
+    ga_ui_weekly_benefit_amount: 55
+    ga_ui_maximum_benefit_amount: 385
+
+# $2,275.66, $1,342.58 and their total, $3,618.24, grow to about these amounts in 2028,
+# each read as whole cents by itself. $2,403.81 + $1,418.19 = $3,822, / 42 = $91 exactly.
+# The total counts as $3,821.99, / 4 = $955.4975, 10.49997 weeks, so 10 * $91 = $910.
+- name: 2026 wages carried to 2028 just below half a week
+  period: 2028
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 2_403.8098
+    ga_ui_second_high_quarter_wages: 1_418.185
+    ga_ui_base_period_wages: 3_821.9949
+    ga_ui_quarters_with_wages: 2
+  output:
+    ga_ui_weekly_benefit_amount: 91
+    ga_ui_maximum_benefit_amount: 910
+
+# $3,304.53, $1,664.57 and $4,969.10 of 2026 wages grow to about these amounts. $5,123.995
+# is stored just above itself and counts as $5,124.00. ($3,407.54 + $1,716.46) / 42 = $122
+# exactly, and $5,124 / 4 = $1,281 is 10.5 weeks, which rounds up: 11 * $122 = $1,342.
+- name: 2026 wages carried to 2027 exactly at half a week
+  period: 2027
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 3_407.5378
+    ga_ui_second_high_quarter_wages: 1_716.4574
+    ga_ui_base_period_wages: 5_123.995
+    ga_ui_quarters_with_wages: 2
+  output:
+    ga_ui_weekly_benefit_amount: 122
+    ga_ui_maximum_benefit_amount: 1_342
+
+# $10,467.54, $5,427.36 and $15,894.90 of 2026 wages grow to about these amounts in 2028.
+# ($11,057.00 + $5,732.99) / 42 is above the $365 maximum. The total counts as $16,789.99:
+# / 4 = $4,197.4975, 11.49999 weeks, so 11 * $365 = $4,015. $16,790 would give 12 weeks.
+- name: 2026 wages carried to 2028 just below half a week at the maximum weekly amount
+  period: 2028
+  input:
+    state_code: GA
+    ga_ui_high_quarter_wages: 11_057.002
+    ga_ui_second_high_quarter_wages: 5_732.992
+    ga_ui_base_period_wages: 16_789.994
+    ga_ui_quarters_with_wages: 2
+  output:
+    ga_ui_weekly_benefit_amount: 365
+    ga_ui_maximum_benefit_amount: 4_015

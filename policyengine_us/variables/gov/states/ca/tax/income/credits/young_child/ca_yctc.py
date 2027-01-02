@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
+    filer_schedule_d_lines,
+)
+from policyengine_us.variables.gov.states.ca.tax.income.credits.earned_income.ca_eitc_earned_income import (
+    filers_disability_pay,
+)
 
 
 class ca_yctc(Variable):
@@ -15,7 +21,8 @@ class ca_yctc(Variable):
         "https://www.ftb.ca.gov/forms/2021/2021-3514.pdf#page=3",
         "https://www.ftb.ca.gov/forms/2022/2022-3514-instructions.html",
         "https://www.ftb.ca.gov/forms/2022/2022-3514.pdf#page=3",
-        "https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.html",  # Lines 13, 23 and 23a
+        "https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.html",  # Lines 13 and 23–23b
+        "https://www.ftb.ca.gov/forms/2025/2025-540-d-instructions.html",  # Line 9
     )
     defined_for = StateCode.CA
 
@@ -44,23 +51,35 @@ class ca_yctc(Variable):
         # ... ... (B)(ii): net losses within the threshold. FTB 3514 line 23b
         # measures the net loss from Form 540 line 17 without utilization
         # limitations, so the capital loss limit does not apply. AGI carries
-        # loss_limited_net_capital_gains, which already includes capital gain
-        # distributions (they net against losses on Schedule D line 13), so the
-        # unlimited amount adds them back to net_capital_gains as well.
-        limited_capital_gains = tax_unit("loss_limited_net_capital_gains", period)
-        distributions = tax_unit.sum(max_(0, person("non_sch_d_capital_gains", period)))
-        unlimited_capital_gains = tax_unit("net_capital_gains", period) + distributions
-        total_income = (
-            tax_unit("ca_agi", period) - limited_capital_gains + unlimited_capital_gains
+        # only the filers' limited amount. Their Schedule D line 16 already
+        # includes distributions and leaves out dependents' own returns.
+        limited_capital_gains = tax_unit("filer_loss_limited_net_capital_gains", period)
+        unlimited_capital_gains = filer_schedule_d_lines(tax_unit, period).line_16
+        # Only the filers’ Schedule D limit changes on a recalculated return.
+        federal = tax_unit("filing_status", period)
+        separate = federal.possible_values.SEPARATE
+        recalculated = (
+            (tax_unit("ca_filing_status", period) == separate)
+            & (federal != separate)
+            & (tax_unit("ca_federal_agi_adjustment", period) != 0)
         )
+        limits = parameters(period).gov.irs.ald.loss.capital.max
+        gain = unlimited_capital_gains
+        difference = max_(-limits.SEPARATE, gain) - max_(-limits[federal], gain)
+        limited_capital_gains = limited_capital_gains + where(
+            recalculated, difference, 0
+        )
+        total_income = tax_unit("ca_agi", period) - limited_capital_gains + gain
         total_net_loss = max_(0, -total_income)
         has_limited_losses = total_net_loss <= p.loss_threshold
         # ... ... (B)(iii): wages, salaries, tips, and other employee
-        # compensation within the same threshold (FTB 3514 line 23a, which
-        # carries the filers' California taxable wages, W-2 box 16, from
-        # line 13 rather than gross pay before elective deferrals).
+        # compensation within the same threshold. FTB 3514 line 23a adds
+        # line 13, which has the filers' California taxable wages (W-2 box
+        # 16, after elective deferrals) and their employer disability pay
+        # before minimum retirement age.
         wages = tax_unit_non_dep_sum("ca_taxable_wages", tax_unit, period)
-        has_limited_wages = wages <= p.loss_threshold
+        disability_pay = filers_disability_pay(tax_unit, period, parameters)
+        has_limited_wages = wages + disability_pay <= p.loss_threshold
         # ... ... combine all the (b) elements where appropriate
         is_loss_eligible = where(
             p.loss_threshold > 0,
