@@ -115,23 +115,25 @@ class is_lifeline_categorically_eligible(Variable):
             # Modeled regular payments only start in 2023.
             non_tribal_lifeline_programs |= spm_unit("liheap", period) > 0
         if "tanf" in programs:
+            any_report = np.zeros(spm_unit.count, dtype=bool)
+            listed_report = np.zeros(spm_unit.count, dtype=bool)
+            for month in period.get_subperiods(MONTH):
+                receipt = spm_unit("receives_tanf", month)
+                any_report |= receipt
+                if "receives_tanf" in parameters(month).gov.fcc.lifeline.categorical_eligibility:
+                    listed_report |= receipt
             # TANF can miss income supplied only as a gross total.
             person = spm_unit.members
             entered_gross = spm_unit.any(
                 reported(person, "irs_gross_income", period)
                 | reported(person, "fcc_gross_income_person", period)
             )
-            non_tribal_lifeline_programs |= (spm_unit("tanf", period) > 0) & (
-                ~entered_gross | reported(spm_unit, "tanf", period)
+            non_tribal_lifeline_programs |= listed_report | (
+                (spm_unit("tanf", period) > 0)
+                & ~(any_report & ~listed_report)
+                & (~entered_gross | reported(spm_unit, "tanf", period))
             )
             tribal_programs = [name for name in tribal_programs if name != "tanf"]
-        if "receives_tanf" in programs:
-            for month in period.get_subperiods(MONTH):
-                if (
-                    "receives_tanf"
-                    in parameters(month).gov.fcc.lifeline.categorical_eligibility
-                ):
-                    non_tribal_lifeline_programs |= spm_unit("receives_tanf", month)
         if "received_federal_free_lunch" in programs:
             non_tribal_lifeline_programs |= federal_free_lunch(
                 spm_unit, period, parameters
