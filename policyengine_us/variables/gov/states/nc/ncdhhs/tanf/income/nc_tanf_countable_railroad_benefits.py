@@ -47,7 +47,8 @@ class nc_tanf_countable_railroad_benefits(Variable):
         parent = parent | established_stepparent(person, period, child)
         # WF-114, effective January 1, 2024, section I.
         if period.start >= (2024, 1, 1):
-            parent = parent | missing_second_parent(person, period, child)
+            missing, _ = missing_second_parent(person, period, child)
+            parent = parent | missing
         parent_or_spouse = person.marital_unit.any(parent) & ~person(
             "nc_tanf_non_parent_caretaker", period
         )
@@ -59,13 +60,13 @@ class nc_tanf_countable_railroad_benefits(Variable):
 
 
 def missing_second_parent(person, period, child):
-    """Does the household count require a child in this unit with one blank id?"""
+    """Return parents required by open IDs and adults ruled out by the counts."""
     spare = person("own_children_in_household", period) - linked_child_count(
         person, period
     )
     adult = ~child & (spare > 0)
     if not np.any(adult):
-        return adult
+        return adult, adult
 
     age = person("age", period)
     first, second = co_resident_parent_indices(person, period)
@@ -121,12 +122,24 @@ def missing_second_parent(person, period, child):
     first_member = own == person.marital_unit.min(own)
     shared = where(first_member, person.marital_unit.max(required), 0)
     slots = person.spm_unit.sum(where(together, shared, required))
-    consistent = slots <= person.spm_unit.sum(partial)
+    openings = person.spm_unit.sum(partial)
+    consistent = slots <= openings
     # An impossible count or evidence of another relationship cannot
     # establish parenthood. Keep the shared rule for two blank ids.
-    return (
+    parent = (
         (required > 0)
         & consistent
         & may_be_unnamed_parent(person, period, child)
         & ~person.marital_unit.any(person("is_grandparent_raising_grandchild", period))
     )
+    # WF-114 I and III use the same family for income and need. When a
+    # spouse's linked child exhausts the count, neither the couple nor
+    # their grown child belongs in a niece's child-only payment.
+    explained_couple = person.marital_unit.any(adult & (spare <= 0))
+    grown = ((first >= 0) & explained_couple[first]) | (
+        (second >= 0) & explained_couple[second]
+    )
+    # A separate adult cannot fill a slot already needed by a parent.
+    filled = (slots == openings) & ~person.spm_unit.any((required > 0) & ~parent)
+    resolved = (openings > 0) & ~person.spm_unit.any(child & blank_first & blank_second)
+    return parent, resolved & (explained_couple | grown | filled)

@@ -888,10 +888,10 @@
       family: {members: [adult, spouse, grown, niece]}
   output:
     # WF-114 I excludes the annuity. III gives the niece 12 x $362 / 2 = $2,172.
-    # The existing four-person calculation still includes the grown child's
-    # wages after the State Plan rule 6 exclusion, (12 x $594 - $8,400 x 0.725) / 2.
+    # State Plan p. 13 rule 8 leaves the couple and their grown child
+    # outside the payment, so none of the $8,400 wages count.
     nc_tanf_countable_railroad_benefits: [0.0000, 0.0000, 0.0000, 0.0000]
-    nc_tanf: 519.0000
+    nc_tanf: 2172.0000
 
 - name: Closing repair - an unpaid pupil's loss with and without a younger sibling
   period: 2026
@@ -913,3 +913,225 @@
     # Under WF-114 III, $6,720 / 12 = $560 exceeds both $544 and $472.
     nc_tanf_countable_earned_income: [0.0000, 0.0000]
     nc_tanf: [0.0000, 0.0000]
+
+- name: Spouse review - one open slot for a parent and stepparent
+  period: 2026
+  input:
+    people:
+      adult: {age: 26, person_id: 1, own_children_in_household: 1, railroad_benefits: 6528}
+      spouse: {age: 27, person_id: 2, own_children_in_household: 1}
+      teen: {age: 15, parent_1_id: 8}
+    marital_units:
+      pair: {members: [adult, spouse]}
+      teen: {members: [teen]}
+    households:
+      home: {members: [adult, spouse, teen], state_code: NC}
+  output:
+    # WF-114 I and III count both spouses. ($544 - $6,528 / 12) x 6 = $0.
+    nc_tanf: 0.0000
+
+- name: Spouse review - teenager names resident 2
+  period: 2026
+  input:
+    people:
+      adult: {age: 26, person_id: 1, own_children_in_household: 1, railroad_benefits: 6528}
+      spouse: {age: 27, person_id: 2, own_children_in_household: 1}
+      teen: {age: 15, parent_1_id: 8, parent_2_id: 2}
+    marital_units:
+      pair: {members: [adult, spouse]}
+      teen: {members: [teen]}
+    households:
+      home: {members: [adult, spouse, teen], state_code: NC}
+  output:
+    # WF-114 I and III count the stepparent. ($544 - $6,528 / 12) x 6 = $0.
+    nc_tanf: 0.0000
+
+- name: Spouse review - open slot before named parent in another home
+  period: 2026
+  input:
+    people:
+      a: {age: 26, person_id: 1, own_children_in_household: 1, railroad_benefits: 6528}
+      b: {age: 27, person_id: 2, own_children_in_household: 1}
+      c: {age: 15, parent_1_id: 8}
+      d: {age: 26, person_id: 11, own_children_in_household: 1, railroad_benefits: 6528}
+      e: {age: 27, person_id: 12, own_children_in_household: 1}
+      f: {age: 15, parent_1_id: 8, parent_2_id: 12}
+    marital_units:
+      ab: {members: [a, b]}
+      c: {members: [c]}
+      de: {members: [d, e]}
+      f: {members: [f]}
+    tax_units:
+      one: {members: [a, b, c]}
+      two: {members: [d, e, f]}
+    spm_units:
+      one: {members: [a, b, c]}
+      two: {members: [d, e, f]}
+    households:
+      one: {members: [a, b, c], state_code: NC}
+      two: {members: [d, e, f], state_code: NC}
+  output:
+    # WF-114 I and III in each home give ($544 x 12 - $6,528) / 2 = $0.
+    nc_tanf_countable_gross_unearned_income: [6528.0000, 6528.0000]
+    nc_tanf: [0.0000, 0.0000]
+
+- name: Spouse review - named parent before open slot in another home
+  period: 2026
+  input:
+    people:
+      a: {age: 26, person_id: 1, own_children_in_household: 1, railroad_benefits: 6528}
+      b: {age: 27, person_id: 2, own_children_in_household: 1}
+      c: {age: 15, parent_1_id: 8, parent_2_id: 2}
+      d: {age: 26, person_id: 11, own_children_in_household: 1, railroad_benefits: 6528}
+      e: {age: 27, person_id: 12, own_children_in_household: 1}
+      f: {age: 15, parent_1_id: 8}
+    marital_units:
+      ab: {members: [a, b]}
+      c: {members: [c]}
+      de: {members: [d, e]}
+      f: {members: [f]}
+    tax_units:
+      one: {members: [a, b, c]}
+      two: {members: [d, e, f]}
+    spm_units:
+      one: {members: [a, b, c]}
+      two: {members: [d, e, f]}
+    households:
+      one: {members: [a, b, c], state_code: NC}
+      two: {members: [d, e, f], state_code: NC}
+  output:
+    # WF-114 I and III in each home give ($544 x 12 - $6,528) / 2 = $0.
+    nc_tanf_countable_gross_unearned_income: [6528.0000, 6528.0000]
+    nc_tanf: [0.0000, 0.0000]
+
+- name: Spouse review - spouse aged 20 at gaps of 11, 12 and 13 years
+  period: 2026
+  input:
+    people:
+      a: {age: 31, own_children_in_household: 1, bank_account_assets: 4300}
+      b: {age: 20}
+      c: {age: 5, parent_1_id: 8, parent_2_id: 9}
+      d: {age: 32, own_children_in_household: 1, bank_account_assets: 4300}
+      e: {age: 20}
+      f: {age: 5, parent_1_id: 8, parent_2_id: 9}
+      g: {age: 33, own_children_in_household: 1, bank_account_assets: 4300}
+      h: {age: 20}
+      i: {age: 5, parent_1_id: 8, parent_2_id: 9}
+    marital_units:
+      ab: {members: [a, b]}
+      c: {members: [c]}
+      de: {members: [d, e]}
+      f: {members: [f]}
+      gh: {members: [g, h]}
+      i: {members: [i]}
+    tax_units:
+      one: {members: [a, b, c]}
+      two: {members: [d, e, f]}
+      three: {members: [g, h, i]}
+    spm_units:
+      one: {members: [a, b, c]}
+      two: {members: [d, e, f]}
+      three: {members: [g, h, i]}
+    households:
+      one: {members: [a, b, c], state_code: NC}
+      two: {members: [d, e, f], state_code: NC}
+      three: {members: [g, h, i], state_code: NC}
+  output:
+    # WF-104 p. 5 and WF-115 I.C count $4,300 > $3,000 in all three homes.
+    nc_tanf: [0.0000, 0.0000, 0.0000]
+
+- name: Spouse review - joint filers around the resource limit
+  period: 2026
+  input:
+    people:
+      a: {age: 32, own_children_in_household: 1, bank_account_assets: 2999.99}
+      b: {age: 20}
+      c: {age: 5, parent_1_id: 8, parent_2_id: 9}
+      d: {age: 33, own_children_in_household: 1, bank_account_assets: 3000}
+      e: {age: 20}
+      f: {age: 5, parent_1_id: 8, parent_2_id: 9}
+      g: {age: 32, own_children_in_household: 1, bank_account_assets: 3000.01}
+      h: {age: 20}
+      i: {age: 5, parent_1_id: 8, parent_2_id: 9}
+    tax_units:
+      one: {members: [a, b, c], filing_status: JOINT}
+      two: {members: [d, e, f], filing_status: JOINT}
+      three: {members: [g, h, i], filing_status: JOINT}
+    spm_units:
+      one: {members: [a, b, c]}
+      two: {members: [d, e, f]}
+      three: {members: [g, h, i]}
+    households:
+      one: {members: [a, b, c], state_code: NC}
+      two: {members: [d, e, f], state_code: NC}
+      three: {members: [g, h, i], state_code: NC}
+  output:
+    # WF-115 I.C allows up to $3,000. WF-114 III pays $544 x 6 below
+    # and at the limit. One cent above it disqualifies the family.
+    nc_tanf: [3264.0000, 3264.0000, 0.0000]
+
+- name: Spouse review - grown child on a separate return and niece
+  period: 2026
+  input:
+    people:
+      adult: {age: 31, person_id: 1, own_children_in_household: 1, railroad_benefits: 2784}
+      spouse: {age: 45, person_id: 2, own_children_in_household: 1}
+      grown: {age: 20, person_id: 3, parent_1_id: 2, parent_2_id: 9}
+      niece: {age: 16, parent_1_id: 6}
+    marital_units:
+      couple: {members: [adult, spouse]}
+      grown: {members: [grown]}
+      niece: {members: [niece]}
+    tax_units:
+      family: {members: [adult, spouse, niece]}
+      grown: {members: [grown]}
+    households:
+      home: {members: [adult, spouse, grown, niece], state_code: NC}
+    spm_units:
+      family: {members: [adult, spouse, grown, niece]}
+  output:
+    # State Plan p. 13 and WF-114 I and III leave only the niece, $362 x 6.
+    nc_tanf: 2172.0000
+
+- name: Spouse review - grown child in another payment unit and niece
+  period: 2026
+  input:
+    people:
+      adult: {age: 31, person_id: 1, own_children_in_household: 1, railroad_benefits: 2400}
+      spouse: {age: 45, person_id: 2, own_children_in_household: 1}
+      grown: {age: 20, person_id: 3, parent_1_id: 2, parent_2_id: 9, employment_income: 8400}
+      niece: {age: 16, parent_1_id: 6}
+    marital_units:
+      couple: {members: [adult, spouse]}
+      grown: {members: [grown]}
+      niece: {members: [niece]}
+    tax_units:
+      family: {members: [adult, spouse, niece]}
+      grown: {members: [grown]}
+    households:
+      home: {members: [adult, spouse, grown, niece], state_code: NC}
+    spm_units:
+      family: {members: [adult, spouse, niece]}
+      grown: {members: [grown]}
+  output:
+    # WF-114 I and III leave the niece $362 x 6. No child in the other unit.
+    nc_tanf: [2172.0000, 0.0000]
+
+- name: Spouse review - two teenagers and an unrelated worker
+  period: 2026
+  input:
+    people:
+      parent: {age: 26, own_children_in_household: 2, railroad_benefits: 1200}
+      first: {age: 15, parent_1_id: 8}
+      second: {age: 14, parent_1_id: 8}
+      worker: {age: 20, employment_income: 8400}
+    tax_units:
+      family: {members: [parent, first, second]}
+      worker: {members: [worker]}
+    households:
+      home: {members: [parent, first, second, worker], state_code: NC}
+    spm_units:
+      family: {members: [parent, first, second, worker]}
+  output:
+    # WF-114 I and III exclude the worker. ($544 x 12 - $1,200) / 2 = $2,664.
+    nc_tanf: 2664.0000

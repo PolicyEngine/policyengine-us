@@ -95,6 +95,16 @@ class nc_tanf_non_parent_caretaker(Variable):
         # keeps a marked grandparent out unless a count or a link shows one.
         own_child = count > linked
         stepparent = established_stepparent(person, period, child)
+        # WF-114 I and III, effective January 2024. Apply the same
+        # remaining parent slots to membership, earnings and annuities.
+        if period.start >= (2024, 1, 1) and np.any(own_child & ~child):
+            from policyengine_us.variables.gov.states.nc.ncdhhs.tanf.income.nc_tanf_countable_railroad_benefits import (
+                missing_second_parent,
+            )
+
+            missing, ruled_out = missing_second_parent(person, period, child)
+            parent |= missing
+            possible &= ~ruled_out
         parent_or_spouse = person.marital_unit.any(
             parent | (own_child & possible) | stepparent
         )
