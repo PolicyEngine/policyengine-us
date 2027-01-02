@@ -499,3 +499,25 @@
   # $9,200 - $1,050, then 65% of each smaller qualifying base.
   output:
     az_dependent_care_expense_subtraction: [8_150.0000, 1_949.9935, 975.0000, 0.0000]
+
+- name: Arizona care - federal base a cent below, at and above the remaining cap
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *care_returns
+    tax_units:
+      below: &two_cents
+        members: [a, aa]
+        tax_unit_childcare_expenses: 9_000
+        dependent_care_assistance_qualified_expenses: 9_000
+        dependent_care_assistance_exclusion: 2_999.98
+        cdcc_relevant_expenses: 0.01
+      at: {<<: *two_cents, members: [b, bb], cdcc_relevant_expenses: 0.02}
+      above: {<<: *two_cents, members: [c, cc], cdcc_relevant_expenses: 0.03}
+      penny: {<<: *two_cents, members: [d, dd], dependent_care_assistance_exclusion: 2_999.99}
+  # IRC 21(c) leaves 3,000 - 2,999.98 = 0.02. Below it, 0.01 x 65% remains.
+  # At and above it, subtract the entered base's credit from unexcluded care:
+  # 9,000 - 2,999.98 - 35% x (0.02 or 0.03). With one cent left,
+  # 9,000 - 2,999.99 - 35% x 0.01 = 6,000.0065 under A.R.S. 43-1022(34).
+  output:
+    az_dependent_care_expense_subtraction: [0.0065, 6_000.0130, 6_000.0095, 6_000.0065]

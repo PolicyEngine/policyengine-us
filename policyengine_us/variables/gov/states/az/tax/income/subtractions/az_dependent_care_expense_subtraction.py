@@ -31,9 +31,12 @@ class az_dependent_care_expense_subtraction(Variable):
         # IRC 21 covers care "necessary for gainful employment". Keep the
         # federal base when actual or deemed earnings give a zero limit.
         earnings = tax_unit("cdcc_credit_earned_income_limit", period)
-        # Below both limits the reported base identifies qualifying care.
-        # Only a binding federal limit can explain additional eligible costs.
-        capped = federal >= min_(tax_unit("cdcc_limit", period), earnings)
+        # Compare in cents so a stored fraction of a cent after the exclusion
+        # does not make a binding limit look higher than the reported base.
+        limit = min_(tax_unit("cdcc_limit", period), earnings)
+        capped = np.rint(federal.astype(np.float64) * 100) >= np.rint(
+            limit.astype(np.float64) * 100
+        )
         expenses = where((earnings > 0) & capped, max_(paid, federal), federal)
         federal_credit = tax_unit("cdcc", period)
         return max_(expenses - federal_credit, 0)
