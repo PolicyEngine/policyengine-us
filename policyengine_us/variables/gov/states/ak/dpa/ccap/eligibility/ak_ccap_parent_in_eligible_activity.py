@@ -117,7 +117,13 @@ class ak_ccap_parent_in_eligible_activity(Variable):
             )
             pair = counted & spm_unit.project(shared)
             new = (by_count | pair) & ~required
-            unclear = new & ((~pair & ~covers) | person("is_disabled", year))
+            unclear = new & (
+                (~pair & ~covers)
+                | (
+                    person("is_disabled", year)
+                    | (person("social_security_disability", year) > 0)
+                )
+            )
             unclear |= (
                 ~required
                 & (age >= 18)

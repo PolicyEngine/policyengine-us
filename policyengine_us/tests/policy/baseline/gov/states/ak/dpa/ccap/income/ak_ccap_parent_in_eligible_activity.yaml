@@ -1181,3 +1181,39 @@
     people: {parent: *profit35, child: {<<: *kid, age: 1}, other: {<<: *age14, age: 13}}
   output:
     ak_child_care_subsidies: 0.0000  # §4070-3 D, only the named farmer works, 12 × 0.
+
+# §4070-3 D.6 requires certified incapacity. Disability benefits preserve
+# the prior activity decision for an inferred parent. §4080-3 includes
+# Social Security, so monthly income is (24,000 + 6,000) / 12 = 2,500.
+- name: Co-parent count with disability benefits and no disability flag
+  period: 2026
+  input: &insured_partner
+    <<: *only_count
+    people:
+      parent: *earner
+      child: *minor
+      other: {<<: *dependent, social_security_disability: 6_000}
+  output:
+    ak_child_care_subsidies: 7_440.0000  # 12 × (720 - 4% × 2,500).
+
+- name: Co-parent count with disability benefits on the new schedule
+  period: 2027
+  input: *insured_partner
+  output:
+    ak_child_care_subsidies: 7_740.0000  # 12 × (720 - 3% × 2,500).
+
+- name: Co-parent count with zero disability benefits
+  period: 2026
+  input:
+    <<: *only_count
+    people: {parent: *earner, child: *minor, other: {<<: *dependent, social_security_disability: 0}}
+  output:
+    ak_ccap_parent_in_eligible_activity: {2026-01: false}  # §4070-3 D, no activity or incapacity evidence.
+
+- name: Co-parent count with one cent of disability benefits
+  period: 2026
+  input:
+    <<: *only_count
+    people: {parent: *earner, child: *minor, other: {<<: *dependent, social_security_disability: 0.01}}
+  output:
+    ak_ccap_parent_in_eligible_activity: {2026-01: true}  # Preserve the prior decision for any positive benefit.
