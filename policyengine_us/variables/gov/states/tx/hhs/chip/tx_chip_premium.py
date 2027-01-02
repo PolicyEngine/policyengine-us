@@ -1,5 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.hhs.chip.chip_enrolled import (
+    _entered,
     eligible_for_chip,
     enrolled_in_chip,
 )
@@ -36,12 +38,25 @@ class tx_chip_premium(Variable):
         # The Texas perinatal exclusion follows the schedule beginning in 2021.
         if period.start.year >= 2021:
             category = person("chip_category", period)
+            perinatal = category == category.possible_values.PREGNANT_FCEP
+            if has_input_for_period(person.simulation, "chip_category", period):
+                # Core fills omitted categories with NONE. Restore the
+                # priority of child and standard pregnancy coverage over FCEP.
+                fcep_only = (
+                    person("is_chip_fcep_eligible_person", period)
+                    & ~person("is_chip_eligible_child", period)
+                    & ~person("is_chip_eligible_standard_pregnant_person", period)
+                )
+                perinatal = where(
+                    _entered(person, "chip_category", period), perinatal, fcep_only
+                )
             # Private coverage at interview can leave the category blank.
-            # A pregnant adult can only enroll through Texas CHIP Perinatal.
-            perinatal = (category == category.possible_values.PREGNANT_FCEP) | (
+            # Adults and minors barred from regular CHIP by immigration
+            # status can only enroll through Texas CHIP Perinatal.
+            perinatal = perinatal | (
                 (category == category.possible_values.NONE)
                 & person("is_pregnant", period)
-                & ~child
+                & (~child | ~person("is_chip_immigration_status_eligible", period))
             )
             fee_group = ~perinatal
         # 42 CFR 457.535 exempts children even before the first fee schedule.

@@ -853,3 +853,55 @@
     # Preserve the standalone waiver for an eligible child at 170% FPL.
     # The neighbor has no income and owes no fee.
     tx_chip_premium: [0.0000, 0.0000]
+
+- name: Texas perinatal minor keeps her exemption beside a Wisconsin category entry.
+  period: 2026
+  input:
+    people:
+      texan: &perinatal_minor
+        age: 18
+        is_pregnant: true
+        current_pregnancies: 1
+        employment_income: 41_116
+        immigration_status: UNDOCUMENTED
+      neighbor: &wi_child {age: 10, chip_category: CHILD}
+    tax_units: {unit: *tx_unit, other: &wi_single {members: [neighbor]}}
+    families: {family: *tx_unit, other: *wi_single}
+    households: {home: *tx_home, other: &wi_single_home {members: [neighbor], state_code: WI}}
+  output:
+    # $41,116 / $21,640 = 190% FPL. Uniform Managed Care Manual 6.3,
+    # item 5 excludes the only enrollee, so no Texas family fee applies.
+    tx_chip_premium: [0.0000, 0.0000]
+
+- name: Texas perinatal minor owes no fee after private coverage.
+  period: 2026
+  input:
+    people:
+      texan:
+        <<: *perinatal_minor
+        has_non_marketplace_direct_purchase_health_coverage_at_interview: true
+        chip_enrolled: true
+    tax_units: {unit: *tx_unit}
+    households: {home: *tx_home}
+  output:
+    # At 190% FPL, 8 USC 1611 bars regular child CHIP here. The sole
+    # enrollment is perinatal, so Manual 6.3 item 5 leaves zero fees.
+    tx_chip_premium: 0.0000
+
+- name: Texas perinatal minor cannot waive her sibling's fee beside a category entry.
+  period: 2026
+  input:
+    people:
+      texan:
+        <<: *perinatal_minor
+        employment_income: 46_444
+        is_american_indian_or_alaska_native_for_chip: true
+      sibling: {<<: *older, chip_enrolled: true}
+      neighbor: *wi_child
+    tax_units: {unit: &tx_pair {members: [texan, sibling]}, other: *wi_single}
+    families: {family: *tx_pair, other: *wi_single}
+    households: {home: {<<: *tx_pair, state_code: TX}, other: *wi_single_home}
+  output:
+    # Manual 6.3 item 5 excludes the perinatal member. D-1820 charges
+    # one fee for the sibling at $46,444 / $27,320 = 170% FPL, or $35.
+    tx_chip_premium: [35.0000, 0.0000]
