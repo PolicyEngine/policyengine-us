@@ -1,3 +1,11 @@
+## [2.306.95] - 2027-01-02
+
+### Fixed
+
+- Exclude a grandparent from Maryland Temporary Cash Assistance when parent IDs show that a grown parent and child form their own unit.
+- Fixed Vermont's earned income tax credit for 2025 onward so filers, spouses and qualifying children without a qualifying Social Security number count when calculating both the credit and the state match rate from the income entered.
+
+
 ## [2.306.94] - 2027-01-02
 
 ### Fixed
