@@ -61,7 +61,9 @@ class sc_ccap(Variable):
         # A missing flag can be padded with False when another family
         # answers. Only a child's own exclusion removes them from the split.
         sharing = "shares_childcare_bill"
-        share_of_bill &= ~has_entry(person, sharing, year) | person(sharing, year)
+        entered = has_entry(person, sharing, year)
+        share_of_bill &= ~entered | person(sharing, year)
+        assigned = ~spm_unit.any(share_of_bill & ~entered)
         # If a child is below the minimum hours, split the bill by weekly hours,
         # as long as they are known for everyone who shares it. Else split evenly.
         hours = person("sc_ccap_weekly_care_hours", period)
@@ -71,11 +73,16 @@ class sc_ccap(Variable):
         )
         weight = share_of_bill * where(spm_unit.project(split_by_hours), hours, 1)
         total_weight = spm_unit.sum(weight)
-        covered_share = spm_unit.sum(weight * covered) / where(
-            total_weight > 0, total_weight, 1
-        )
+        divisor = where(total_weight > 0, total_weight, 1)
+        covered_share = spm_unit.sum(weight * covered) / divisor
         covered_unitemized = min_(
             unitemized * covered_share,
             spm_unit.sum(where(share_of_bill, monthly_cap, 0)),
+        )
+        # With all shares specified, one child's unused rate cannot cover
+        # another child's excess. Keep pooled caps for incomplete answers.
+        allocation = spm_unit.project(unitemized) * weight / spm_unit.project(divisor)
+        covered_unitemized = where(
+            assigned, spm_unit.sum(min_(allocation, monthly_cap)), covered_unitemized
         )
         return max_(covered_child_expenses + covered_unitemized - copay, 0)

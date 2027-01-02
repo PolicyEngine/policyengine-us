@@ -343,3 +343,54 @@
     spm_units: {separate: *separate, linked: *family}
   output:
     sc_ccap: [10_764.0000, 0.0000]
+
+- name: Dated caps, infant and twenty-hour pupil share the bill without their sibling
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &cap_home
+    people: &cap_people
+      parent: &single_worker {age: 28, weekly_hours_worked: 25, employment_income: 18_000}
+      little: &little {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, shares_childcare_bill: true}
+      pupil: &pupil {<<: *little, age: 8, childcare_hours_per_week: 20}
+      sibling: &excluded {<<: *little, age: 6, childcare_hours_per_week: 10, shares_childcare_bill: false}
+    tax_units:
+      one: &one {members: [parent, little, pupil, sibling]}
+    spm_units:
+      one: &cap_bill {<<: *one, tanf: 0, spm_unit_pre_subsidy_childcare_expenses: 14_000}
+    households:
+      one: &cap_address {<<: *one, state_code: SC, sc_ccap_geography: URBAN}
+  output:
+    # No fee. min(7,000, 213 x 52) + min(7,000, 88 x 52).
+    sc_ccap: 11_576.0000
+
+- name: Dated caps, two declared shares beside a pupil with no answer
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &cap_pair
+    people: &cap_pair_people
+      <<: *cap_people
+      worker2: *single_worker
+      infant2: *little
+      pupil2: &blank_pupil {age: 8, is_tax_unit_dependent: true, childcare_hours_per_week: 20}
+      sibling2: *excluded
+    tax_units:
+      one: *one
+      two: &two {members: [worker2, infant2, pupil2, sibling2]}
+    spm_units:
+      one: *cap_bill
+      two: &blank_bill {<<: *two, tanf: 0, spm_unit_pre_subsidy_childcare_expenses: 14_000}
+    households:
+      one: *cap_address
+      two: {<<: *two, state_code: SC, sc_ccap_geography: URBAN}
+  output:
+    # Missing answer retains min(14,000, (213 + 88) x 52).
+    sc_ccap: [11_576.0000, 14_000.0000]
+
+- name: Dated caps, a pupil with no answer before two declared shares
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *cap_pair
+    spm_units: {two: *blank_bill, one: *cap_bill}
+  output:
+    sc_ccap: [14_000.0000, 11_576.0000]
