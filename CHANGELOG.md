@@ -1,3 +1,20 @@
+## [2.306.96] - 2027-01-02
+
+### Fixed
+
+- Kansas child care assistance uses each person's age in the month of care when available for child eligibility, provider rates, children's earnings exemptions and age thresholds in caretaker, activity and family membership tests. The younger-than-head comparison still uses annual ages. For ages 13 through 18, a reported self-care answer takes precedence over disability or developmental delay. A month of age that one person enters no longer sets the ages of the others to zero, so an unmarried partner or grandparent at home keeps the right role.
+
+  Missing information can still affect 2026 Johnson County center care. A high school parent turning 20 in December whose monthly age is missing can receive $0 instead of $4,024.28, $3,575 or $4,080.44 for the year. Without a partner entry, an older nonworking partner can be treated as a grandparent, so the family receives $3,001.44 instead of $0. Without a self-care answer, a disabled child who turns 19 in December counts for 11 months, $2,751.32 instead of $0 if the child can care for themselves. A disabled child who turns 13 and can care for themselves leaves the aid in January although the earlier approval goes on, $3,001.44 instead of $5,752.76 with a younger sibling.
+- Exclude adult children linked to a parent at home from the family size, income and deductions of Minnesota child care assistance. Parents identified by an entry stay in, and so do full-time students unless an entry says that their parents don't provide over half of their support.
+- Correct Pennsylvania Property Tax/Rent Rebates and include them in household benefits from 2015. For 2015–2022 the maximum base rebate was $650 and renters had a $15,000 income limit. Claims for 2021 include the one-time bonus of 70 percent, so $650 becomes $1,105. With $9,600 rent in 2022, a retiree receiving $14,400 in Social Security goes from $1,000 to $650 and a renter with a $16,000 pension goes from $770 to $0. The 2023 and 2024 tables reduce the rebate on an $8,300 pension and the same rent from $1,000 to $770. A $650 refund in 2024 now adds $650 to benefits instead of $0. Federal civil service pensions count in full before 2018, when the exclusion began, so a renter with a $16,000 civil service pension gets $0 for 2017. A civil service pension that is also entered as public pension income counts once.
+
+  Spouses filing separate returns use the same claim-year tables as joint filers and receive one homeowner supplement on a shared claim. If both qualify at different incomes and neither is entered as the claimant, each return still gets its own rebate. A 2017 owner with an $8,000 civil service pension, $8,000 deductible alimony and $1,300 property tax gets $975 even though federal adjusted gross income is zero.
+
+  Add the 50% homeowner supplement from 2015 for qualifying residents of Philadelphia, Pittsburgh and Scranton and for other qualifying owners paying more than 15% of income in property taxes. With $20,000 income in 2025, the rebate rises from $380 to $570 on $3,600 tax statewide or $1,500 tax in those cities. Owners who omit Pittsburgh or Scranton residence can miss up to $385 a year ($552.50 for 2021). The supplement cannot exceed the remaining property tax. In the three cities it excludes claims with countable rent, so a claim with both that omits Pittsburgh or Scranton residence can get up to $500 a year too much from 2023 on, $552.50 for 2021 and $325 for the other years.
+
+  Without the city entry, a Pittsburgh or Scranton owner with $7,800 income and $1,170 tax in 2022 gets $650 instead of $975. With $7,200 income, $4,300 tax and $2,800 rent in 2025, the owner gets $1,500 instead of $1,000.
+
+
 ## [2.306.95] - 2027-01-02
 
 ### Fixed
