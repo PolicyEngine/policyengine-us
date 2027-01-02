@@ -1338,7 +1338,7 @@
     # $250 * 52 = $13,000.
     nh_child_care_subsidies: [13_000]
 
-- name: An aunt counts as a parent until the child's id names a parent who lives elsewhere
+- name: A nonresident parent id alone does not establish the aunt's caretaker exclusion
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -1365,9 +1365,10 @@
     # The first two families have the same entries. $21,400 is above the 2025 guideline
     # of $21,150 and below the 2026 one of $21,640: 26 * 245 + 26 * 250 = $12,870.
     # That is the lawful payment for the parent. For the aunt it is $13,000, because
-    # He-C 6910.06(c)(5) leaves out a caretaker relative's income. The third child's id
-    # names nobody in the home, and the cost share is $0 all year: $13,000.
-    nh_child_care_subsidies: [12_870, 12_870, 13_000]
+    # He-C 6910.06(c)(5) leaves out a caretaker relative's income. Neither aunt
+    # has an entered caretaker status. Even with a nonresident parent id, the
+    # model counts $21,400. He-C 6910.18(a), (e) gives $5 through June, then $0.
+    nh_child_care_subsidies: [12_870, 12_870, 12_870]
 
 - name: The summer months and hours above 30 need filers who are the child's parents
   period: 2026

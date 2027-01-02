@@ -448,12 +448,13 @@
     # 7% * 29,500 / 12 / 4.33 = $39.74 and 7% * 48,000 / 12 / 4.33 = $64.67.
     # The guideline for three is $26,650 for 2025 and $27,320 for 2026, and the
     # last three families have $27,000. He-C 6910.06(c)(1) and (7) leave out the
-    # grandmother's income and the student's wages: $23,000 is below both, so
-    # those two owe $0 all year. The grown child's $4,000 counts, because the ids
-    # name the filer as the younger child's parent.
+    # grandmother's income and the student's wages. $23,000 is below both.
+    # The grandmother's relationship is not entered, so the model counts her
+    # $4,000 as it does the grown child's. Under He-C 6910.18(a), (e),
+    # $26,650 < $27,000 < $27,320 gives $5 through June and $0 from July.
     nh_ccap_cost_share:
-      2026-01: [5, 39.74, 5, 64.67, 0, 0, 5]
-      2026-06: [5, 39.74, 5, 64.67, 0, 0, 5]
+      2026-01: [5, 39.74, 5, 64.67, 0, 5, 5]
+      2026-06: [5, 39.74, 5, 64.67, 0, 5, 5]
       2026-07: [0, 5, 5, 64.67, 0, 0, 0]
       2026-12: [0, 5, 5, 64.67, 0, 0, 0]
 
