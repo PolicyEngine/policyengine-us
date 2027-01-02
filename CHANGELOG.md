@@ -1,3 +1,14 @@
+## [2.307.15] - 2027-01-02
+
+### Fixed
+
+- Exclude a childless adult sibling identified by parent links and a reported zero child count, unless the sibling is pregnant, or is 18 and in secondary school or has no school entry.
+  Also exclude a grandparent with Pennsylvania TANF income when the parent of the children lives in the same unit, unless the grandparent is pregnant, gets SSI, is named by a parent ID as the parent of a child in the case, or reports more children than the parent links name.
+- When the members of the Wisconsin Works group are known, Wisconsin Works now counts business profit if each monthly earnings report is within a cent of one twelfth of the listed yearly earnings, or if twelve reports add up to those earnings within 12 cents. This can reduce annual benefits from $7,836 to $0.
+- Massachusetts ConnectorCare no longer pays premium assistance for Medicaid months that a monthly calendar marks, or that all Marketplace enrollees of a family enter with the same count. In the calendar, enter false for the first month after the coverage ends: a parent of one child with $59,000 whose only Medicaid month in 2026 is February gets $3,352.34 for the year instead of $3,657.10.
+  A dependent's own federal tax and the ACA, Medicaid, Basic Health Program and Washington property tax exemption incomes now use a dependent's reported legal marital status for the capital loss limit and leave reported suspended rental losses out of the deductions.
+
+
 ## [2.307.14] - 2027-01-02
 
 ### Fixed
