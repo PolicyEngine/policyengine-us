@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nc.ncdhhs.lieap.nc_lieap_income import (
+    application_age,
+)
 
 
 class nc_lieap_eligible(Variable):
@@ -53,7 +56,7 @@ class nc_lieap_eligible(Variable):
             # Section 300.11 (page 18) counts ineligible aliens' assets in the
             # household's total resources.
             special = spm_unit.any(
-                (person("age", period) >= p.elderly_age)
+                (application_age(person, period) >= p.elderly_age)
                 | person("is_usda_disabled", period)
                 | person("nc_lieap_is_daas_disabled", period)
             )

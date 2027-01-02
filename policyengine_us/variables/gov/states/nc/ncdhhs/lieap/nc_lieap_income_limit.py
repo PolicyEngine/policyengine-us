@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.states.nc.ncdhhs.lieap.nc_lieap_income import (
+    application_age,
+)
 
 
 class nc_lieap_income_limit(Variable):
@@ -22,7 +25,7 @@ class nc_lieap_income_limit(Variable):
         included = person("is_citizen_or_legal_immigrant", period)
         special = spm_unit.any(
             (
-                (person("age", period) >= p.elderly_age)
+                (application_age(person, period) >= p.elderly_age)
                 | person("nc_lieap_is_daas_disabled", period)
             )
             & included

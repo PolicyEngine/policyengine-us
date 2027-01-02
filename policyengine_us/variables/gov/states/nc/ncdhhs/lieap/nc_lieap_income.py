@@ -4,6 +4,17 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
 )
 
 
+def application_age(person, period):
+    # EP-300.02 A closes applications March 31. Keep the annual
+    # approximation for each person without a reported March age.
+    march = period.first_month.offset(2, "month")
+    entered = reported(person, "monthly_age", march)
+    age = person("age", period)
+    if np.any(entered):
+        return where(entered, person("monthly_age", march), age)
+    return age
+
+
 def december_access(spm_unit, period, p):
     # EP-300.02 A opens December to seniors and disabled DAAS clients.
     person = spm_unit.members
@@ -67,7 +78,7 @@ class nc_lieap_income(Variable):
                 for program in p.medical_deduction_programs
             ]
         )
-        elderly = person("age", period) >= p.elderly_age
+        elderly = application_age(person, period) >= p.elderly_age
         december = period.first_month.offset(-1, "month")
         december_eligible = december_access(spm_unit, period, p)
         # Only SSI has monthly entries. Leave missing prior-year amounts unknown

@@ -41,3 +41,45 @@
     # Same EP-300.09 prior-month calculations in reverse order.
     nc_lieap_gross_income_person: [10_845.0000, 11_208.0000, 10_008.0000, 0.0000, 15_240.0000, 0.0000, 31_320.0000]
     nc_lieap: [400.0000, 300.0000, 400.0000, 400.0000, 300.0000]
+
+- name: Dated August birthdays beside March and annual age 60 households
+  period: 2026
+  input:
+    people:
+      high: &august {age: 60, monthly_age: {2025-12: 59, 2026-01: 59, 2026-02: 59, 2026-03: 59, 2026-04: 59, 2026-05: 59, 2026-06: 59, 2026-07: 59, 2026-08: 60}, taxable_private_pension_income: 32_748, ssi: 0}
+      first: &prior {age: 45, ssi: {2025-12: 45, 2026: 0}}
+      low: &smaller {<<: *august, taxable_private_pension_income: 16_884}
+      second: *prior
+      single: &march {age: 60, monthly_age: {2026-03: 60}, taxable_private_pension_income: 12_000, ssi: 0}
+      annual: &fallback {age: 60, taxable_private_pension_income: 12_000, ssi: 0}
+    spm_units: {high: *h, low: *l, single: *s, annual: *a}
+    households: {high: *hh, low: *lh, single: *sh, annual: *ah}
+  output:
+    # EP-300.02 A, .09 and .12 B: no December access or March senior.
+    # 32,748 / 12 = 2,729 > 2,291 and 1,146 < 16,884 / 12 = 1,407 <= 2,291.
+    # Both singles get 12,000 / 12 - 85 = 915 <= 978.
+    nc_lieap_income: [32_748.0000, 16_884.0000, 10_980.0000, 10_980.0000]
+    nc_lieap: [0.0000, 300.0000, 400.0000, 400.0000]
+
+- name: Dated annual age and March seniors before the August birthday households
+  period: 2026
+  input:
+    people: {annual: *fallback, single: *march, second: *prior, low: *smaller, first: *prior, high: *august}
+    spm_units: {annual: *a, single: *s, low: *l, high: *h}
+    households: {annual: *ah, single: *sh, low: *lh, high: *hh}
+  output:
+    # Same EP-300.09 deductions and .12 B bands in reverse order.
+    nc_lieap_income: [10_980.0000, 10_980.0000, 16_884.0000, 32_748.0000]
+    nc_lieap: [400.0000, 400.0000, 300.0000, 0.0000]
+
+- name: Dated March ages on either side of 60 with resources above the regular limit
+  period: 2028
+  input:
+    people:
+      single: {age: 60, monthly_age: {2028-03: 59}, bank_account_assets: 3_001, is_usda_disabled: false, ssi: 0}
+      annual: {age: 60, monthly_age: {2028-03: 60}, bank_account_assets: 3_001, is_usda_disabled: false, ssi: 0}
+    spm_units: {single: *s, annual: *a}
+    households: {single: *sh, annual: *ah}
+  output:
+    # EP-300.11 under the modeled post-waiver test: 3,000 < 3,001 <= 4,500.
+    nc_lieap_eligible: [false, true]
