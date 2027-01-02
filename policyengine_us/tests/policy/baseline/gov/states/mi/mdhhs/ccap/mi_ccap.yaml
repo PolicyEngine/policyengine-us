@@ -436,7 +436,7 @@
     mi_child_care_subsidies: {2027: 11154.0000}
     mi_ccap: {2027-11: 929.5000, 2027-12: 929.5000}
 
-- name: Parent links in 2027 with a second possible child until age 19
+- name: Parent links in 2027 with a dependent turning 19 less than 15 years younger than the SSI recipient
   period: *november
   input: &ambiguous27
     people: &four27
@@ -463,9 +463,10 @@
     spm_units: *four_units27
     households: {a: {<<: *members27, state_code: {2027: MI}}}
   output:
-    # The count alone cannot assign the BEM 703 waiver before December.
-    # 60 x $5.05 x 26 less 11 x $15 x 26 / 12.
-    mi_child_care_subsidies: {2027: 7520.5000}
+    # The dependent turning 19 is less than 180 months younger, so the
+    # count assigns the BEM 703 waiver to the preschooler all year.
+    # RFT 270 pays 60 x $5.05 x 26 with no contribution.
+    mi_child_care_subsidies: {2027: 7878.0000}
 
 - name: Parent links in 2027 identify the preschooler's SSI parent all year
   period: *november

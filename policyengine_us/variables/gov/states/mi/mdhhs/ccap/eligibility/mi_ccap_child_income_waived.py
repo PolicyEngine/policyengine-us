@@ -111,7 +111,10 @@ class mi_ccap_child_income_waived(Variable):
                 candidate
                 & (adult != row)
                 & (
-                    (age < p.student_age_limit)
+                    (
+                        (age < p.student_age_limit)
+                        & ((person("age", year) < p.student_age_limit) | (age < 18))
+                    )
                     | (months[adult] - months >= 15 * MONTHS_IN_YEAR)
                 )
                 & (first != adult)
