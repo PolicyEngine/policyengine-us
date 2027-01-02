@@ -8,8 +8,9 @@ class la_snap_cash_aid_recipient(Variable):
     label = "Gets Louisiana cash aid that the paid FITAP grant doesn't show"
     documentation = (
         "Whether SNAP counts this person as a recipient because of a FITAP grant "
-        "below the $10 minimum, which isn't paid, or because of the Kinship Care "
-        "Subsidy Program (KCSP), as the child or as the payee."
+        "that isn't paid, since it is below the $10 minimum, recouped or pending, or "
+        "because of the Kinship Care Subsidy Program (KCSP), as the child or as the "
+        "payee."
     )
     definition_period = MONTH
     defined_for = StateCode.LA
