@@ -88,15 +88,9 @@ def marketplace_prices(tax_unit, year, parameters, months):
         MONTHS_IN_YEAR
         * tax_unit("marketplace_share_of_year_outside_family_medicaid", year),
     )
-    plan = distribute_premium(
-        annual_plan, monthly_plan, where(benchmarks > 0, estimates, 0), months_outside
-    )
-    # A zero family benchmark gives no weight to an unquoted month.
-    # Enrollees outside the credit family can still pay a whole-policy price.
-    whole_policy = where((annual_plan < 0) & (monthly_plan < 0), estimates, plan)
     member = in_ptc_coverage_family(person, year)
     shared = tax_unit.filled_array(False)
-    family_prices = plan
+    family_share = 1
     if not member.all():
         enrolled = person("is_aca_marketplace_enrollee", year)
         shared = tax_unit.any(enrolled & ~member)
@@ -114,7 +108,7 @@ def marketplace_prices(tax_unit, year, parameters, months):
                     for month in months
                 ]
             )
-            family_prices = plan * where(shared, shares, 1)
+            family_share = where(shared, shares, 1)
     annual_family = premium_input(tax_unit, "aca_ptc_coverage_family_premium", year)
     monthly_family = np.stack(
         [
@@ -122,8 +116,21 @@ def marketplace_prices(tax_unit, year, parameters, months):
             for month in months
         ]
     )
+    # On an unshared plan a family zero also dates the annual plan balance.
+    # Never replace a quoted plan price, including an explicit zero.
+    uncovered = (
+        (annual_plan >= 0) & ~shared & (monthly_family == 0) & (monthly_plan < 0)
+    )
+    plan = distribute_premium(
+        annual_plan,
+        where(uncovered, 0, monthly_plan),
+        where(benchmarks > 0, estimates, 0),
+        months_outside,
+    )
+    # Enrollees outside the credit family can still pay a whole-policy price.
+    whole_policy = where((annual_plan < 0) & (monthly_plan < 0), estimates, plan)
     family = distribute_premium(
-        annual_family, monthly_family, family_prices, months_outside
+        annual_family, monthly_family, plan * family_share, months_outside
     )
     return (
         whole_policy,
