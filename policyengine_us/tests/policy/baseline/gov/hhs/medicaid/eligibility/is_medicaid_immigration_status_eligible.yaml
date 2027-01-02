@@ -1104,3 +1104,37 @@
       other: {members: [pa], state_code: PA}
   output:
     is_medicaid_immigration_status_eligible: [true, false, true, false]
+
+- name: Case 69, a Compact of Free Association resident has no five-year wait from 2021 while a permanent resident still waits.
+  period: 2021
+  input:
+    people:
+      person1:
+        age: {2020: 30, 2021: 31}
+        immigration_status: {2020: COFA_RESIDENT, 2021: COFA_RESIDENT}
+        years_since_us_entry: {2020: 1, 2021: 2}
+      person2:
+        age: {2020: 30, 2021: 31}
+        immigration_status: {2020: LEGAL_PERMANENT_RESIDENT, 2021: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {2020: 1, 2021: 2}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2020: GA, 2021: GA}
+  output:
+    # The rule starts December 27, 2020, and a year uses the rule on January 1.
+    # person2: 2 >= 5 is false.
+    is_federal_medicaid_immigration_status_eligible:
+      2020: [false, false]
+      2021: [true, false]
+
+- name: Case 70, a recent Compact of Free Association resident passes the federal test after the October 2026 narrowing.
+  period: 2027
+  input:
+    immigration_status: COFA_RESIDENT
+    years_since_us_entry: 1
+    age: 30
+    state_code: GA
+  output:
+    # 42 U.S.C. 1396b(v)(5)(B)(iv) keeps Compact residents.
+    is_federal_medicaid_immigration_status_eligible: true

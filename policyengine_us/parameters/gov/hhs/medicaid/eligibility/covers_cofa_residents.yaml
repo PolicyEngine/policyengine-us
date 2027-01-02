@@ -1,0 +1,18 @@
+description: The United States provides Medicaid to Compact of Free Association residents without a five-year bar if this is true.
+# Not modeled: Puerto Rico and the other territories choose whether to do this.
+values:
+  0000-01-01: false
+  2020-12-27: true
+metadata:
+  unit: bool
+  period: year
+  label: Medicaid covers Compact of Free Association residents
+  reference:
+    - title: 8 U.S.C. 1612(b)(2)(G), and the note on section 208(e) of Public Law 116-260 for the start date
+      href: https://uscode.house.gov/us/usc/t8/s1612/#b-2-G
+    - title: 8 U.S.C. 1613(b)(3)
+      href: https://uscode.house.gov/us/usc/t8/s1613/#b-3
+    - title: "CMS SHO #21-005, Medicaid Eligibility for COFA Migrants #page 1,4"
+      href: https://www.medicaid.gov/federal-policy-guidance/downloads/sho21005.pdf#page=1
+    - title: "CMS SHO #26-001, FFP-eligible noncitizens and the five-year waiting period #page 4,6"
+      href: https://www.medicaid.gov/federal-policy-guidance/downloads/sho26001.pdf#page=4
