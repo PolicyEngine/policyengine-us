@@ -517,3 +517,84 @@
       2016: 0.0000
       2017: 1000.0000
       2018: 1000.0000
+
+- name: Supported married parents pay into a 529 on joint and unspecified returns
+  period: 2026
+  input: &supported_parents
+    people: &parent_payments
+      earner: &worker42 {age: 42, employment_income: 62_000}
+      spouse: {age: 39}
+      child: &minor8 {age: 8, is_tax_unit_spouse: false}
+      father: &father72 {age: 72}
+      mother: &mother70 {age: 70, investment_in_529_plan_indv: 1_000}
+      lone: *worker42
+      minor: *minor8
+      dad: *father72
+      mom: *mother70
+    marital_units:
+      filers: {members: [earner, spouse]}
+      child: {members: [child]}
+      parents: {members: [father, mother]}
+      lone: {members: [lone]}
+      minor: {members: [minor]}
+      relatives: {members: [dad, mom]}
+    families: &supported_members
+      joint: &joint_home {members: [earner, spouse, child, father, mother]}
+      single: &single_home {members: [lone, minor, dad, mom]}
+    spm_units: *supported_members
+    tax_units:
+      joint: {<<: *joint_home, filing_status: JOINT, mn_529_benefit_choice: CREDIT}
+      single: {<<: *single_home, mn_529_benefit_choice: CREDIT}
+    households:
+      joint: {<<: *joint_home, state_code: MN, county: BECKER_COUNTY_MN}
+      single: {<<: *single_home, state_code: MN, county: BECKER_COUNTY_MN}
+  output: &no_parent_credit
+    # M1529 line 1 excludes the parent's $1,000. min(50% x $0, $500) = $0.
+    mn_529_contribution_credit: [0.0000, 0.0000]
+
+- name: Supported married parents cannot supply either return's 529 subtraction
+  period: 2026
+  input: &parent_subtractions
+    <<: *supported_parents
+    people:
+      <<: *parent_payments
+      mother: &saving_parent {age: 70, investment_in_529_plan_indv: 3_000}
+      mom: *saving_parent
+    tax_units:
+      joint: {<<: *joint_home, filing_status: JOINT, mn_529_benefit_choice: SUBTRACTION}
+      single: {<<: *single_home, mn_529_benefit_choice: SUBTRACTION}
+  output: &no_parent_subtraction
+    # M1529 lines 1-4 exclude $3,000. min($0, $3,000 joint or $1,500 otherwise) = $0.
+    mn_529_contribution_subtraction: [0.0000, 0.0000]
+
+- name: Supported married parents in 2019 cannot supply the 529 credit
+  period: 2019
+  input: *supported_parents
+  output: *no_parent_credit
+
+- name: Supported married parents in 2019 cannot supply the 529 subtraction
+  period: 2019
+  input: *parent_subtractions
+  output: *no_parent_subtraction
+
+- name: Supported married parents identified by relationship beside a filing spouse
+  period: 2026
+  input:
+    <<: *supported_parents
+    people:
+      <<: *parent_payments
+      father: {<<: *father72, is_parent_of_filer_or_spouse: true}
+      mother: {<<: *mother70, is_parent_of_filer_or_spouse: true}
+      lone: *saver40
+      dad: *earner44
+      mom: {age: 6}
+    marital_units:
+      filers: {members: [earner, spouse]}
+      child: {members: [child]}
+      parents: {members: [father, mother]}
+      couple: {members: [dad, lone]}
+      minor: {members: [minor]}
+      mom: {members: [mom]}
+  output:
+    # Only the second return's spouse paid. 50% x [$0, $1,000] = [$0, $500].
+    mn_529_contribution_credit: [0.0000, 500.0000]
