@@ -169,6 +169,10 @@ def family_fees(spm_unit, period, parameters, fees):
             if has_input_for_period(person.simulation, source, period):
                 has_income |= person(source, period) != 0
         incomplete |= supplied & ~unit.any(has_income)
+    # Use the unmarried partner flag for "domestic partner" (§2.5.5).
+    incomplete |= (unit.sum(caregiver & ~child) == 2) & unit.any(
+        caregiver & person("is_unmarried_partner_of_household_head", year)
+    )
     remaining = caregiver & separate & (settled | siblings) & ~shared & ~incomplete
     if not remaining.any():
         return result
