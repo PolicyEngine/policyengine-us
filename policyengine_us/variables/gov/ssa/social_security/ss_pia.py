@@ -5,6 +5,7 @@ from policyengine_us.tools.social_security.always_on import (
     FIRST_SUPPORTED_YEAR,
     LAST_PROJECTED_YEAR,
     basic_amounts,
+    cohort_formula,
     counted_birth_years,
     whole_dollar_aime,
     worker_eligibility_years,
@@ -49,7 +50,7 @@ class ss_pia(Variable):
         supported = eligibility_year >= FIRST_SUPPORTED_YEAR
         claimed = reported(person, "ss_claiming_age", period)
         if claimed.any():
-            aime = _recomputed_aime(
+            aime, reduction = _recomputed_aime(
                 person,
                 period,
                 parameters,
@@ -104,7 +105,7 @@ def _recomputed_aime(
         & ~reported(person, "ss_aime", period)
     )
     if not applies.any():
-        return aime
+        return aime, reduction
 
     years = range(int(claim[applies].min()), year)
     history = dict.fromkeys(years, 0)
@@ -112,6 +113,7 @@ def _recomputed_aime(
     # A reform may use a different earnings history.
     applies &= computed == aime
     history[year] = computed
+    rates = _wep_rates(person, period, parameters, tree, eligible, applies, reduction)
     accepted = aime.copy()
     for start in years:
         accepted = where(applies & (claim == start), history[start], accepted)
@@ -119,13 +121,43 @@ def _recomputed_aime(
         changed = applies & (claim <= start) & (candidate > accepted)
         if not changed.any():
             continue
-        args = (reduction[changed], eligible[changed], start + 1)
-        old = basic_amounts(tree, accepted[changed], *args)
-        new = basic_amounts(tree, candidate[changed], *args)
+        args = (eligible[changed], start + 1)
+        old_reduction = _wep_at_aime(
+            accepted[changed], rates[changed], reduction[changed]
+        )
+        new_reduction = _wep_at_aime(
+            candidate[changed], rates[changed], reduction[changed]
+        )
+        old = basic_amounts(tree, accepted[changed], old_reduction, *args)
+        new = basic_amounts(tree, candidate[changed], new_reduction, *args)
         minimum = tree.gov.ssa.social_security.pia.minimum_recomputation_increase(
             f"{start + 1}-01-01"
         )
         accepted[changed] = where(
             np.round(new - old, 1) >= minimum, candidate[changed], accepted[changed]
         )
-    return accepted
+    return accepted, _wep_at_aime(accepted, rates, reduction)
+
+
+def _wep_at_aime(aime, rates, reduction):
+    # 42 USC 415(a)(7). Each earlier AIME is at most the final AIME, so
+    # capping its rate times AIME at the final reduction preserves both
+    # the first bend point and the pension guarantee from ss_wep_reduction.
+    return where(rates > 0, min_(reduction, rates * aime), reduction)
+
+
+def _wep_rates(person, period, parameters, tree, eligible, applies, reduction):
+    rates = np.zeros(len(eligible))
+    affected = applies & (reduction > 0) & ~reported(person, "ss_wep_reduction", period)
+    if affected.any():
+        wep = parameters(period).gov.ssa.social_security.wep
+        years = person("years_of_substantial_earnings", period)
+        factor = wep.first_factor.calc(years)
+        for cohort in np.unique(eligible[affected]):
+            group = affected & (eligible == cohort)
+            minimum = tree.gov.ssa.social_security.wep.eligibility_year_factor(
+                f"{cohort}-01-01"
+            )
+            _, factors = cohort_formula(tree, int(cohort))
+            rates[group] = max_(factors[0] - max_(minimum, factor[group]), 0)
+    return rates

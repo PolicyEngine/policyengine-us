@@ -221,3 +221,52 @@
     # January 2, 1963 permits a January 2025 claim. At 1,600 the same
     # steps give 1,223.00 and 1,257.20. The extra 0.70 is below 1.
     ss_pia: [1257.9000, 1257.9000, 1257.9000, 1257.2000]
+
+- name: Annual recomputation keeps the pension reduction for the accepted average
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    people:
+      worker: &pension
+        age: 63
+        ss_claiming_age: 62
+        noncovered_pension: 24000
+        employment_income: &pension_wages
+          2010: 12000
+          2011: 12000
+          2012: 12000
+          2013: 12000
+          2014: 12000
+          2015: 12000
+          2016: 12000
+          2017: 12000
+          2018: 12000
+          2019: 12000
+          2020: 30045.78
+          2021: 420
+          2022: 0
+      below:
+        <<: *pension
+        employment_income: {<<: *pension_wages, 2021: 419.99}
+      above:
+        <<: *pension
+        employment_income: {<<: *pension_wages, 2021: 420.01}
+      accepted:
+        <<: *pension
+        employment_income: {<<: *pension_wages, 2021: 1260}
+    households:
+      first: {members: [worker], state_code: TX}
+      second: {members: [below], state_code: TX}
+      third: {members: [above], state_code: TX}
+      fourth: {members: [accepted], state_code: TX}
+  output:
+    # 42 USC 415(a)(7), (f)(4), (i). Indexed through 2019:
+    # (137,954.22 + 30,045.78) / 420 = 400. Half the monthly pension
+    # is 1,000, so the reduction is (.90 - .40) times each average.
+    # Original: (360 - 200) x 1.059 gives 169.40 after dropping cents.
+    # Adding 420 gives 401. Main took (360.90 - 200.50) x 1.059,
+    # or 169.80. The 0.40 increase is below 1, so retain 169.40.
+    # Using the new reduction on 400 gave (360 - 200.50) x 1.059,
+    # or 168.90. At 403, 161.20 x 1.059 gives 170.70, up 1.30.
+    ss_aime: [401, 400, 401, 403]
+    ss_pia: [169.4000, 169.4000, 169.4000, 170.7000]
