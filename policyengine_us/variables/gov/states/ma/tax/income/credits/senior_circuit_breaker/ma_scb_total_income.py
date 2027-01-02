@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 
 
 class ma_scb_eaedc(Variable):
@@ -13,6 +14,9 @@ class ma_scb_eaedc(Variable):
     )
 
     def formula(tax_unit, period, parameters):
+        # Before the January 2022 grant standards use the household amount.
+        if period.start < (2022, 1, 1):
+            return add(tax_unit, period, ["ma_eaedc"])
         # Section 6(k)(1) counts the taxpayer's cash assistance. A joint
         # grant covers both spouses once, but each can have a separate grant.
         person = tax_unit.members
@@ -20,12 +24,21 @@ class ma_scb_eaedc(Variable):
         # Membership can change during the year. Count each payment with
         # the assistance unit in effect that month.
         total = np.zeros(tax_unit.count, dtype=np.float64)
+        unit = person.spm_unit.reference_entity
         for month in period.get_subperiods(MONTH):
+            # A reported payment alone does not establish anyone's share.
+            entered = reported(unit, "ma_eaedc", month)
+            membership = person("ma_eaedc_reported_assistance_unit_membership", month)
+            identified = unit.any(membership != membership.possible_values.UNSPECIFIED)
+            whole = tax_unit.any(filer & unit.project(entered & ~identified))
             grant = person("ma_eaedc_member_grant", month)
             separate = person("ma_eaedc_separate_applicant", month)
             own = tax_unit.sum(where(filer & separate, grant, 0))
             joint = tax_unit.max(where(filer & ~separate, grant, 0))
-            total = total + own + joint
+            amount = own + joint
+            if np.any(whole):
+                amount = where(whole, add(tax_unit, month, ["ma_eaedc"]), amount)
+            total = total + amount
         return total
 
 
