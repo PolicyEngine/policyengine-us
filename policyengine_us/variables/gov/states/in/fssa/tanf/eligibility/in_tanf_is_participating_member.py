@@ -81,6 +81,20 @@ def five_year_barred(person, period, parameters):
     return in_first_years & ~exempt
 
 
+def nonrecipient(person, period):
+    # Another person's entry fills blank rows with False. Replace a
+    # decision only when that person supplied a new answer, including False.
+    name = "in_tanf_is_nonrecipient"
+    simulation = person.simulation
+    months = simulation.get_holder(name).get_input_periods(simulation.branch_name)
+    result = np.zeros(person.count, dtype=bool)
+    for month in sorted(months, key=lambda m: m.start):
+        if month.start > period.start:
+            break
+        result = where(reported(person, name, month), person(name, month), result)
+    return result
+
+
 class in_tanf_is_participating_member(Variable):
     value_type = bool
     entity = Person
@@ -99,6 +113,6 @@ class in_tanf_is_participating_member(Variable):
         return (
             eligible_status
             & ~on_ssi
-            & ~person("in_tanf_is_nonrecipient", period)
+            & ~nonrecipient(person, period)
             & ~five_year_barred(person, period, parameters)
         )

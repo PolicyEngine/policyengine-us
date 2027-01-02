@@ -8,10 +8,9 @@ class in_tanf_is_nonrecipient(Variable):
     label = "Receives no Indiana TANF though in the SPM unit"
     documentation = (
         "For example, a stepparent who declines to participate or a caretaker "
-        "applying only for a child. An entry carries forward to later months until "
-        "another replaces it. Once one family in a run enters it for a month, the "
-        "other families' earlier entries stop carrying forward, so in a run "
-        "with several families enter it for every month and every family."
+        "applying only for a child. Grant participation uses each person's "
+        "latest entry through the benefit month. Enter false to resume "
+        "participation."
     )
     # PDF pages 21-23
     reference = "https://www.in.gov/fssa/dfr/files/3200.pdf#page=21"
