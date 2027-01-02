@@ -1,0 +1,1 @@
+Calculate the ACA premium tax credit month by month when benchmark premiums change. For example, a single New Jersey adult earning $31,300 in 2026 with $600 benchmark coverage only from July through December receives $2,567.10 instead of $1,534.20.
