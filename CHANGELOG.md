@@ -1,3 +1,12 @@
+## [2.306.106] - 2027-01-02
+
+### Fixed
+
+- Fixed Wyoming POWER eligibility for families whose children's demographic eligibility was lost when another household supplied a person-level TANF answer.
+  An emancipated only child no longer qualifies a parent for a grant, even when a parent receives SSI. An emancipated minor can still qualify with their own dependent child or through pregnancy. In 2026, a pregnant applicant who pays for shelter and has no income receives $6,270 alone, and a couple receives $10,374 when either spouse is pregnant. Without shelter costs of their own it is $3,648 and $6,624.
+  The model assumes an 18-year-old secondary pupil will finish before 19. If completion is later, a family previously paid $0 alongside another household can receive $10,374 in 2026 when $0 is due. With an emancipated sibling and a pupil turning 19 in June or December, the corresponding overpayments are $4,510 or $10,107. A parent with a 10-year-old on SSI and an emancipated sibling still receives $6,624 instead of $3,648. A pregnant emancipated sibling now counts in the parent's unit: with $2,400 a month of wages the family of a 7-year-old goes from $10,374 to $0. Entering the sibling in an SPM unit of her own settles it.
+
+
 ## [2.306.105] - 2027-01-02
 
 ### Fixed
