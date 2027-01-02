@@ -389,8 +389,9 @@
         age: 28
         weekly_hours_worked_before_lsr: 40
         employment_income: 48_000
-        # $48,000/yr = $4,000/mo, above 138% of the 2024 guideline for 2 ($2,350.60).
-        # The 2024 guideline applies until July 2025. Income is below the SMI limit ($6,427.79/mo).
+        # $48,000/yr = $4,000/mo, above 138% of the 2024 poverty guideline for 2 ($2,350.60),
+        # which He-C 6910.18(e) applies until July 2025, and of the 2025 guideline ($2,432.25).
+        # Below the January 2025 SMI limit for 2 ($6,427.79/mo).
       person2:
         age: 4
         is_tax_unit_dependent: true

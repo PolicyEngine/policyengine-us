@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.states.nh.dhhs.ccap.eligibility.nh_ccap_activ
 from policyengine_us.variables.gov.states.nh.dhhs.ccap.eligibility.nh_ccap_student_earnings_unsettled import (
     full_time_student,
 )
+from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_reported_hours_apply import (
+    reported_hours_apply,
+)
 
 
 class nh_ccap_authorized_activity_hours(Variable):
@@ -13,7 +16,10 @@ class nh_ccap_authorized_activity_hours(Variable):
     definition_period = MONTH
     defined_for = StateCode.NH
     label = "New Hampshire CCAP authorized activity hours per week"
-    reference = "https://www.law.cornell.edu/regulations/new-hampshire/N-H-Admin-Code-SS-He-C-6910.07"
+    reference = (
+        "https://www.gc.nh.gov/rules/state_agencies/he-c6900.html",
+        "https://www.law.cornell.edu/regulations/new-hampshire/N-H-Admin-Code-SS-He-C-6910.07",
+    )
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
@@ -32,4 +38,10 @@ class nh_ccap_authorized_activity_hours(Variable):
             hours = where(
                 no_hours, max_(hours, p.authorized_hours.thresholds[-1]), hours
             )
-        return spm_unit.min(where(parents, hours, np.inf))
+        # He-C 6910.07(q), (n): use the lower hours and round up.
+        lowest_hours = spm_unit.min(where(parents, hours, np.inf))
+        return where(
+            reported_hours_apply(spm_unit, period, parameters),
+            np.ceil(lowest_hours),
+            lowest_hours,
+        )

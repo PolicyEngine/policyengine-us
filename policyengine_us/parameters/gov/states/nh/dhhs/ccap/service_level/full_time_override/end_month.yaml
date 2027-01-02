@@ -1,0 +1,17 @@
+description: New Hampshire sets this as the last month of summer vacation, when older children return to full-time service under the Child Care Scholarship Program.
+values:
+  # The rule names summer vacation without dates, and each district sets its own
+  # calendar. North Hampton opened its school on August 26 in 2025.
+  2024-04-30: 8
+
+metadata:
+  unit: month
+  period: month
+  label: New Hampshire CCAP full-time override end month
+  reference:
+    - title: He-C 6910.03(z), Definitions ("Full-time override")
+      href: https://www.gc.nh.gov/rules/state_agencies/he-c6900.html
+    - title: RSA 189:1, Days of School
+      href: https://gc.nh.gov/rsa/html/XV/189/189-1.htm
+    - title: North Hampton School calendar, August 2025 (first day of school)
+      href: https://www.northhamptonschool.nh.gov/calendar/monthly/2025/08

@@ -1,0 +1,40 @@
+# Tests for nh_ccap_authorized_activity_hours (SPMUnit, MONTH)
+# He-C 6910.07(n) rounds an employed parent's weekly hours up to the next whole
+# number, and (q) takes the lower hours of two parents.
+
+- name: Weekly hours round up to the next whole number
+  period: 2026-01
+  input:
+    people:
+      first: {is_tax_unit_head_or_spouse: {2026: true}, weekly_hours_worked: {2026: 30.5}}
+      second: {is_tax_unit_head_or_spouse: {2026: true}, weekly_hours_worked: {2026: 30}}
+      third: {is_tax_unit_head_or_spouse: {2026: true}, weekly_hours_worked: {2026: 30.01}}
+      fourth: {is_tax_unit_head_or_spouse: {2026: true}, weekly_hours_worked: {2026: 30.2}}
+      partner_of_fourth: {is_tax_unit_head_or_spouse: {2026: true}, weekly_hours_worked: {2026: 37.5}}
+      fifth: {is_tax_unit_head_or_spouse: {2026: true}, weekly_hours_worked: {2026: 0}}
+    spm_units:
+      first: {members: [first]}
+      second: {members: [second]}
+      third: {members: [third]}
+      fourth: {members: [fourth, partner_of_fourth]}
+      fifth: {members: [fifth]}
+    households:
+      first: {members: [first], state_code: {2026: NH}}
+      second: {members: [second], state_code: {2026: NH}}
+      third: {members: [third], state_code: {2026: NH}}
+      fourth: {members: [fourth, partner_of_fourth], state_code: {2026: NH}}
+      fifth: {members: [fifth], state_code: {2026: NH}}
+  output:
+    nh_ccap_authorized_activity_hours: [31, 30, 31, 31, 0]
+
+- name: Reported hours stay as entered when self-employment income does not support them
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: {2026: [NH, NH]}
+    is_tax_unit_head_or_spouse: {2026: [true, true]}
+    weekly_hours_worked: {2026: [30.5, 30.5]}
+    self_employment_income: {2026: [9_000, 30_000]}
+  output:
+    # 9,000 / 12 / 4.33 / 7.25 = 23.9 hours and 30,000 gives 79.6 hours.
+    nh_ccap_authorized_activity_hours: [30.5, 31]

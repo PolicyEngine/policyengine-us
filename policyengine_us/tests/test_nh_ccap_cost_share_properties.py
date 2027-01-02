@@ -67,13 +67,13 @@ def cost_share_and_payment(annual_income, annual_charge):
 
 
 @settings(max_examples=15, deadline=None)
-# Zero income, each step's upper edge, the first dollars above 138%, and a charge
+# Zero income, each step's upper edge and the first dollar above it, and a charge
 # below the rate that the cost share exceeds.
 @example(annual_income=0, annual_charge=18_720)
 @example(annual_income=FPG, annual_charge=18_720)
+@example(annual_income=FPG + 1, annual_charge=18_720)
 @example(annual_income=FPG * 138 // 100, annual_charge=18_720)
 @example(annual_income=29_200, annual_charge=18_720)
-@example(annual_income=FPG + 1, annual_charge=18_720)
 @example(annual_income=FPG * 138 // 100 + 1, annual_charge=18_720)
 @example(annual_income=48_000, annual_charge=18_720)
 @example(annual_income=80_000, annual_charge=1_000)

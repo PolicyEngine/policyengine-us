@@ -9,6 +9,9 @@
 #
 # 2025 FPG family of 2: 15,650 + 5,500 = $21,150/year = $1,762.50/month
 # 2025 FPG family of 1: $15,650/year = $1,304.17/month
+#
+# He-C 6910.18(e): each year's guidelines take effect in July. Until June 2025,
+# the 2024 guidelines apply: $15,060 + $5,380 for each additional person.
 
 - name: Case 1, income at 80% FPG, step 1, $0 cost share.
   period: 2025-01
@@ -81,6 +84,55 @@
   output:
     # $4,442 * 0.07 / 4.33 = $310.94 / 4.33 = $71.81
     nh_ccap_cost_share: 71.81
+
+- name: Case 4, income exactly at 100% FPG boundary, step 1.
+  # The 2025 guideline applies from July 2025.
+  period: 2025-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2025: 30}
+        employment_income: {2025: 26_650}
+        # $26,650/yr = $2,220.83/mo = exactly 100% FPG
+      person2:
+        age: {2025: 5}
+      person3:
+        age: {2025: 3}
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: {2025: NH}
+  output:
+    nh_ccap_cost_share: 0
+
+- name: Case 5, income just below 138% FPG boundary, step 2.
+  # The 2025 guideline applies from July 2025.
+  period: 2025-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2025: 30}
+        employment_income: {2025: 36_600}
+        # 138% FPG = $26,650 * 1.38 = $36,777/yr = $3,064.75/mo
+        # $36,600/yr = $3,050/mo < $3,064.75 → Step 2
+      person2:
+        age: {2025: 5}
+      person3:
+        age: {2025: 3}
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: {2025: NH}
+  output:
+    nh_ccap_cost_share: 5
 
 - name: Case 4, January income between 100% and 138% of the July 2024 guideline costs $5 a week.
   period: 2025-01
@@ -199,6 +251,26 @@
     # $0 <= 100% FPG → Step 1 → $0
     nh_ccap_cost_share: 0
 
+- name: Case 9, single person household, income at 100% FPG boundary.
+  # The 2025 guideline applies from July 2025.
+  period: 2025-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2025: 5}
+        employment_income: {2025: 15_650}
+        # 2025 FPG family of 1: $15,650/yr = $1,304.17/mo
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: {2025: NH}
+  output:
+    nh_ccap_cost_share: 0
+
 - name: Case 9, one person above the July 2024 guideline owes $5 a week in January.
   period: 2025-01
   absolute_error_margin: 0.01
@@ -240,6 +312,277 @@
   output:
     # Negative income <= 100% FPG → Step 1 → $0
     nh_ccap_cost_share: 0
+
+# --- To the cent and by month ---
+
+- name: One cent above each limit moves one earner and two earners to the next step
+  period: 2026-07
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_1: {age: {2026: 34}, employment_income: {2026: 27_320.00}, person_id: {2026: 11}}
+      partner_1: {age: {2026: 34}, employment_income: {2026: 0}, person_id: {2026: 12}}
+      child_1: {age: {2026: 4}, employment_income: {2026: 0}, person_id: {2026: 13}, parent_1_id: {2026: 11}, parent_2_id: {2026: 12}}
+      parent_2: {age: {2026: 34}, employment_income: {2026: 27_320.01}, person_id: {2026: 21}}
+      partner_2: {age: {2026: 34}, employment_income: {2026: 0}, person_id: {2026: 22}}
+      child_2: {age: {2026: 4}, employment_income: {2026: 0}, person_id: {2026: 23}, parent_1_id: {2026: 21}, parent_2_id: {2026: 22}}
+      parent_3: {age: {2026: 34}, employment_income: {2026: 20_000.15}, person_id: {2026: 31}}
+      partner_3: {age: {2026: 34}, employment_income: {2026: 7_319.85}, person_id: {2026: 32}}
+      child_3: {age: {2026: 4}, employment_income: {2026: 0}, person_id: {2026: 33}, parent_1_id: {2026: 31}, parent_2_id: {2026: 32}}
+      parent_4: {age: {2026: 34}, employment_income: {2026: 20_000.15}, person_id: {2026: 41}}
+      partner_4: {age: {2026: 34}, employment_income: {2026: 7_319.86}, person_id: {2026: 42}}
+      child_4: {age: {2026: 4}, employment_income: {2026: 0}, person_id: {2026: 43}, parent_1_id: {2026: 41}, parent_2_id: {2026: 42}}
+      parent_5: {age: {2026: 34}, employment_income: {2026: 37_701.60}, person_id: {2026: 51}}
+      partner_5: {age: {2026: 34}, employment_income: {2026: 0}, person_id: {2026: 52}}
+      child_5: {age: {2026: 4}, employment_income: {2026: 0}, person_id: {2026: 53}, parent_1_id: {2026: 51}, parent_2_id: {2026: 52}}
+      parent_6: {age: {2026: 34}, employment_income: {2026: 37_701.61}, person_id: {2026: 61}}
+      partner_6: {age: {2026: 34}, employment_income: {2026: 0}, person_id: {2026: 62}}
+      child_6: {age: {2026: 4}, employment_income: {2026: 0}, person_id: {2026: 63}, parent_1_id: {2026: 61}, parent_2_id: {2026: 62}}
+      parent_7: {age: {2026: 34}, employment_income: {2026: 20_000.15}, person_id: {2026: 71}}
+      partner_7: {age: {2026: 34}, employment_income: {2026: 17_701.45}, person_id: {2026: 72}}
+      child_7: {age: {2026: 4}, employment_income: {2026: 0}, person_id: {2026: 73}, parent_1_id: {2026: 71}, parent_2_id: {2026: 72}}
+      parent_8: {age: {2026: 34}, employment_income: {2026: 20_000.15}, person_id: {2026: 81}}
+      partner_8: {age: {2026: 34}, employment_income: {2026: 17_701.46}, person_id: {2026: 82}}
+      child_8: {age: {2026: 4}, employment_income: {2026: 0}, person_id: {2026: 83}, parent_1_id: {2026: 81}, parent_2_id: {2026: 82}}
+      parent_9: {age: {2026: 34}, employment_income: {2026: 23_000}}
+      teenager_9: {age: {2026: 16}, is_tax_unit_dependent: {2026: true}, employment_income: {2026: 4_320.01}}
+      child_9: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, employment_income: {2026: 0}}
+    spm_units:
+      unit_1: {members: [parent_1, partner_1, child_1]}
+      unit_2: {members: [parent_2, partner_2, child_2]}
+      unit_3: {members: [parent_3, partner_3, child_3]}
+      unit_4: {members: [parent_4, partner_4, child_4]}
+      unit_5: {members: [parent_5, partner_5, child_5]}
+      unit_6: {members: [parent_6, partner_6, child_6]}
+      unit_7: {members: [parent_7, partner_7, child_7]}
+      unit_8: {members: [parent_8, partner_8, child_8]}
+      unit_9: {members: [parent_9, teenager_9, child_9]}
+    tax_units:
+      filer_1: {members: [parent_1, child_1]}
+      partner_filer_1: {members: [partner_1]}
+      filer_2: {members: [parent_2, child_2]}
+      partner_filer_2: {members: [partner_2]}
+      filer_3: {members: [parent_3, child_3]}
+      partner_filer_3: {members: [partner_3]}
+      filer_4: {members: [parent_4, child_4]}
+      partner_filer_4: {members: [partner_4]}
+      filer_5: {members: [parent_5, child_5]}
+      partner_filer_5: {members: [partner_5]}
+      filer_6: {members: [parent_6, child_6]}
+      partner_filer_6: {members: [partner_6]}
+      filer_7: {members: [parent_7, child_7]}
+      partner_filer_7: {members: [partner_7]}
+      filer_8: {members: [parent_8, child_8]}
+      partner_filer_8: {members: [partner_8]}
+      filer_9: {members: [parent_9, teenager_9, child_9]}
+    households:
+      household_1: {members: [parent_1, partner_1, child_1], state_code: {2026: NH}}
+      household_2: {members: [parent_2, partner_2, child_2], state_code: {2026: NH}}
+      household_3: {members: [parent_3, partner_3, child_3], state_code: {2026: NH}}
+      household_4: {members: [parent_4, partner_4, child_4], state_code: {2026: NH}}
+      household_5: {members: [parent_5, partner_5, child_5], state_code: {2026: NH}}
+      household_6: {members: [parent_6, partner_6, child_6], state_code: {2026: NH}}
+      household_7: {members: [parent_7, partner_7, child_7], state_code: {2026: NH}}
+      household_8: {members: [parent_8, partner_8, child_8], state_code: {2026: NH}}
+      household_9: {members: [parent_9, teenager_9, child_9], state_code: {2026: NH}}
+  output:
+    # The 2026 guideline for three people is $27,320, and 138% is $37,701.60.
+    # Incomes are 27,320.00, 27,320.01, then 20,000.15 + 7,319.85 and + 7,319.86.
+    # Next come 37,701.60, 37,701.61, then 20,000.15 + 17,701.45 and + 17,701.46.
+    # The partners file apart, and each child's ids name both as parents.
+    # 7% * 37,701.61 / 12 / 4.33 = $50.791 a week.
+    # The last family's 23,000 + 4,320.01 includes a student's wages, which
+    # He-C 6910.06(c)(7) leaves out. $23,000 is below the guideline, so $0.
+    nh_ccap_cost_share: [0, 5, 0, 5, 5, 50.791, 5, 50.791, 0]
+
+- name: The new poverty guidelines take effect in July
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: {2026: 34}, employment_income: {2026: 21_400}}
+      child_1: {age: {2026: 4}, employment_income: {2026: 0}}
+      parent_2: {age: {2026: 34}, employment_income: {2026: 29_500}}
+      child_2: {age: {2026: 4}, employment_income: {2026: 0}}
+      parent_3: {age: {2026: 34}, employment_income: {2026: 25_000}}
+      child_3: {age: {2026: 4}, employment_income: {2026: 0}}
+      parent_4: {age: {2026: 34}, employment_income: {2026: 48_000}}
+      child_4: {age: {2026: 4}, employment_income: {2026: 0}}
+      parent_5: {age: {2026: 45}, employment_income: {2026: 23_000}}
+      student_5: {age: {2026: 16}, is_tax_unit_dependent: {2026: true}, employment_income: {2026: 4_000}}
+      child_5: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, employment_income: {2026: 0}}
+      parent_6: {age: {2026: 34}, employment_income: {2026: 23_000}}
+      grandmother_6: {age: {2026: 60}, is_tax_unit_dependent: {2026: true}, employment_income: {2026: 4_000}}
+      child_6: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, employment_income: {2026: 0}}
+      parent_7: {age: {2026: 45}, employment_income: {2026: 23_000}, person_id: {2026: 71}}
+      grown_child_7: {age: {2026: 20}, is_tax_unit_dependent: {2026: true}, employment_income: {2026: 4_000}, person_id: {2026: 72}, parent_1_id: {2026: 71}}
+      child_7: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, employment_income: {2026: 0}, person_id: {2026: 73}, parent_1_id: {2026: 71}}
+    spm_units:
+      unit_1: {members: [parent_1, child_1]}
+      unit_2: {members: [parent_2, child_2]}
+      unit_3: {members: [parent_3, child_3]}
+      unit_4: {members: [parent_4, child_4]}
+      unit_5: {members: [parent_5, student_5, child_5]}
+      unit_6: {members: [parent_6, grandmother_6, child_6]}
+      unit_7: {members: [parent_7, grown_child_7, child_7]}
+    tax_units:
+      filer_1: {members: [parent_1, child_1]}
+      filer_2: {members: [parent_2, child_2]}
+      filer_3: {members: [parent_3, child_3]}
+      filer_4: {members: [parent_4, child_4]}
+      filer_5: {members: [parent_5, student_5, child_5]}
+      filer_6: {members: [parent_6, grandmother_6, child_6]}
+      filer_7: {members: [parent_7, grown_child_7, child_7]}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: {2026: NH}}
+      household_2: {members: [parent_2, child_2], state_code: {2026: NH}}
+      household_3: {members: [parent_3, child_3], state_code: {2026: NH}}
+      household_4: {members: [parent_4, child_4], state_code: {2026: NH}}
+      household_5: {members: [parent_5, student_5, child_5], state_code: {2026: NH}}
+      household_6: {members: [parent_6, grandmother_6, child_6], state_code: {2026: NH}}
+      household_7: {members: [parent_7, grown_child_7, child_7], state_code: {2026: NH}}
+  output:
+    # The guideline for two people is $21,150 for 2025 and $21,640 for 2026.
+    # 138% is $29,187.00 and $29,863.20. The first family moves from step 2 to
+    # step 1 in July, and the second from step 3 to step 2.
+    # 7% * 29,500 / 12 / 4.33 = $39.74 and 7% * 48,000 / 12 / 4.33 = $64.67.
+    # The guideline for three is $26,650 for 2025 and $27,320 for 2026, and the
+    # last three families have $27,000. He-C 6910.06(c)(1) and (7) leave out the
+    # grandmother's income and the student's wages. $23,000 is below both.
+    # The grandmother's relationship is not entered, so the model counts her
+    # $4,000 as it does the grown child's. Under He-C 6910.18(a), (e),
+    # $26,650 < $27,000 < $27,320 gives $5 through June and $0 from July.
+    nh_ccap_cost_share:
+      2026-01: [5, 39.74, 5, 64.67, 0, 5, 5]
+      2026-06: [5, 39.74, 5, 64.67, 0, 5, 5]
+      2026-07: [0, 5, 5, 64.67, 0, 0, 0]
+      2026-12: [0, 5, 5, 64.67, 0, 0, 0]
+
+- name: A supplied monthly income is compared with the monthly limits
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: {2026: 34}}
+      child_1: {age: {2026: 4}}
+      parent_2: {age: {2026: 34}}
+      child_2: {age: {2026: 4}}
+      parent_3: {age: {2026: 34}}
+      child_3: {age: {2026: 4}}
+    spm_units:
+      unit_1: {members: [parent_1, child_1], nh_ccap_countable_income: 1_803.33}
+      unit_2: {members: [parent_2, child_2], nh_ccap_countable_income: 1_803.34}
+      unit_3: {members: [parent_3, child_3], nh_ccap_countable_income: 2_488.61}
+    households:
+      household_1: {members: [parent_1, child_1], state_code: {2026: NH}}
+      household_2: {members: [parent_2, child_2], state_code: {2026: NH}}
+      household_3: {members: [parent_3, child_3], state_code: {2026: NH}}
+  output:
+    # $21,640 / 12 = $1,803.33 and $29,863.20 / 12 = $2,488.60 a month.
+    # 7% * 2,488.61 / 4.33 = $40.23.
+    nh_ccap_cost_share: [0, 5, 40.23]
+
+- name: The July rule for new guidelines first matters in January 2024
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2023: 34, 2024: 35}, employment_income: {2023: 19_000, 2024: 20_000}}
+      child: {age: {2023: 4, 2024: 5}, employment_income: {2023: 0, 2024: 0}}
+    spm_units:
+      spm_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: {2023: NH, 2024: NH}}
+  output:
+    # He-C 6910.18 has been in force since October 28, 2023. The guideline for two
+    # people is $19,720 for 2023 and $20,440 for 2024. In June 2023, before the
+    # rule, the 2023 guideline applies, and $19,000 is below it. It still applies
+    # from January to June 2024, and $20,000 is above it. From July 2024, $20,000
+    # is below the 2024 guideline.
+    nh_ccap_cost_share: {2023-06: 0, 2023-12: 0, 2024-01: 5, 2024-06: 5, 2024-07: 0}
+
+- name: Hours, student status, disability and business income do not change the guideline
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      hours_8: {age: {2026: 34}, employment_income: {2026: 21_400}, weekly_hours_worked_before_lsr: {2026: 8}}
+      child_1: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      hours_9: {age: {2026: 34}, employment_income: {2026: 21_400}, weekly_hours_worked_before_lsr: {2026: 9}}
+      child_2: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      hours_15: {age: {2026: 34}, employment_income: {2026: 21_400}, weekly_hours_worked_before_lsr: {2026: 15}}
+      child_3: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      hours_16: {age: {2026: 34}, employment_income: {2026: 21_400}, weekly_hours_worked_before_lsr: {2026: 16}}
+      child_4: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      hours_23: {age: {2026: 34}, employment_income: {2026: 21_400}, weekly_hours_worked_before_lsr: {2026: 23}}
+      child_5: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      hours_24: {age: {2026: 34}, employment_income: {2026: 21_400}, weekly_hours_worked_before_lsr: {2026: 24}}
+      child_6: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      hours_30: {age: {2026: 34}, employment_income: {2026: 21_400}, weekly_hours_worked_before_lsr: {2026: 30}}
+      child_7: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      hours_30_5: {age: {2026: 34}, employment_income: {2026: 21_400}, weekly_hours_worked_before_lsr: {2026: 30.5}}
+      child_8: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      student_20: {age: {2026: 34}, employment_income: {2026: 21_400}, weekly_hours_worked_before_lsr: {2026: 20}, is_full_time_student: {2026: true}}
+      child_9: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      student_40: {age: {2026: 34}, employment_income: {2026: 21_400}, weekly_hours_worked_before_lsr: {2026: 40}, is_full_time_student: {2026: true}}
+      child_10: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      disabled_20: {age: {2026: 34}, employment_income: {2026: 21_400}, weekly_hours_worked_before_lsr: {2026: 20}, is_disabled: {2026: true}}
+      child_11: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      business_20: {age: {2026: 34}, employment_income: {2026: 0}, self_employment_income: {2026: 21_400}, weekly_hours_worked_before_lsr: {2026: 20}}
+      child_12: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      business_40: {age: {2026: 34}, employment_income: {2026: 0}, self_employment_income: {2026: 21_400}, weekly_hours_worked_before_lsr: {2026: 40}}
+      child_13: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      side_business_40: {age: {2026: 34}, employment_income: {2026: 12_400}, self_employment_income: {2026: 9_000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      child_14: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit_1: {members: [hours_8, child_1]}
+      unit_2: {members: [hours_9, child_2]}
+      unit_3: {members: [hours_15, child_3]}
+      unit_4: {members: [hours_16, child_4]}
+      unit_5: {members: [hours_23, child_5]}
+      unit_6: {members: [hours_24, child_6]}
+      unit_7: {members: [hours_30, child_7]}
+      unit_8: {members: [hours_30_5, child_8]}
+      unit_9: {members: [student_20, child_9]}
+      unit_10: {members: [student_40, child_10]}
+      unit_11: {members: [disabled_20, child_11]}
+      unit_12: {members: [business_20, child_12]}
+      unit_13: {members: [business_40, child_13]}
+      unit_14: {members: [side_business_40, child_14]}
+    tax_units:
+      filer_1: {members: [hours_8, child_1]}
+      filer_2: {members: [hours_9, child_2]}
+      filer_3: {members: [hours_15, child_3]}
+      filer_4: {members: [hours_16, child_4]}
+      filer_5: {members: [hours_23, child_5]}
+      filer_6: {members: [hours_24, child_6]}
+      filer_7: {members: [hours_30, child_7]}
+      filer_8: {members: [hours_30_5, child_8]}
+      filer_9: {members: [student_20, child_9]}
+      filer_10: {members: [student_40, child_10]}
+      filer_11: {members: [disabled_20, child_11]}
+      filer_12: {members: [business_20, child_12]}
+      filer_13: {members: [business_40, child_13]}
+      filer_14: {members: [side_business_40, child_14]}
+    households:
+      household_1: {members: [hours_8, child_1], state_code: {2026: NH}}
+      household_2: {members: [hours_9, child_2], state_code: {2026: NH}}
+      household_3: {members: [hours_15, child_3], state_code: {2026: NH}}
+      household_4: {members: [hours_16, child_4], state_code: {2026: NH}}
+      household_5: {members: [hours_23, child_5], state_code: {2026: NH}}
+      household_6: {members: [hours_24, child_6], state_code: {2026: NH}}
+      household_7: {members: [hours_30, child_7], state_code: {2026: NH}}
+      household_8: {members: [hours_30_5, child_8], state_code: {2026: NH}}
+      household_9: {members: [student_20, child_9], state_code: {2026: NH}}
+      household_10: {members: [student_40, child_10], state_code: {2026: NH}}
+      household_11: {members: [disabled_20, child_11], state_code: {2026: NH}}
+      household_12: {members: [business_20, child_12], state_code: {2026: NH}}
+      household_13: {members: [business_40, child_13], state_code: {2026: NH}}
+      household_14: {members: [side_business_40, child_14], state_code: {2026: NH}}
+  output:
+    # Under He-C 6910.18(a), (e), the July 2025 limits apply in January.
+    # $21,150 < $21,400 <= $29,187, so each family owes $5 a week.
+    nh_ccap_cost_share: [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]
 
 - name: July 2025, Case 4, income exactly at 100% FPG boundary, step 1.
   period: 2025-07
@@ -429,3 +772,62 @@
   output:
     # $27,320 * 1.38 / 12 = $3,141.80 is still Step 2.
     nh_ccap_cost_share: 5
+
+- name: Excluding an adult leaves both two-person families on the same January guideline
+  period: 2026-01
+  input:
+    people:
+      parent: &working_parent
+        age: {2026: 31}
+        employment_income: {2026: 21_400}
+        weekly_hours_worked_before_lsr: {2026: 28}
+      child: &young_child
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+      outsider:
+        age: {2026: 27}
+        nh_ccap_assistance_group_member: {2026: false}
+      other_parent: *working_parent
+      other_child: *young_child
+    tax_units:
+      first: {members: [parent, child]}
+      separate: {members: [outsider]}
+      second: {members: [other_parent, other_child]}
+    spm_units:
+      first: {members: [parent, child, outsider]}
+      second: {members: [other_parent, other_child]}
+    households:
+      first: {members: [parent, child, outsider], state_code: {2026: NH}}
+      second: {members: [other_parent, other_child], state_code: {2026: NH}}
+  output:
+    # He-C 6910.07(j) and 6910.18(a), (e). $21,150 < $21,400 < $29,187.
+    # Each group has two members and owes $5 a week through June.
+    nh_ccap_cost_share: [5.0000, 5.0000]
+
+- name: At 28 hours the July share changes one cent above 138 percent
+  period: 2026-07
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        weekly_hours_worked_before_lsr: {2026: 28}
+      child:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+    tax_units:
+      return: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: NH}}
+    axes:
+      - - name: employment_income
+          period: 2026
+          min: 29863.19
+          max: 29863.21
+          count: 3
+  output:
+    # He-C 6910.18(a), (e) keeps $5 through $21,640 * 1.38 = $29,863.20.
+    # One cent above, $29,863.21 * .07 / 12 / 4.33 = $40.2314 a week.
+    nh_ccap_cost_share: [5.0000, 5.0000, 40.2314]
