@@ -372,3 +372,37 @@
   # Month 13 leaves $1,380 - $90 = $1,290. Half of $62.50 or $63
   # drops to $31, so 12 x $31 = $372.
   output: {de_tanf: 372}
+
+- name: January zero beside annual earnings keeps the worker in month four
+  period: 2026
+  input:
+    people:
+      parent_a: &zero_in_january
+        age: *age
+        tanf_gross_earned_income: {2026-01: 0}
+      child_a: *child
+      parent_b: &annual_worker
+        age: *age
+        tanf_gross_earned_income: {2026: 15_840}
+        de_tanf_earned_income_disregard_month: {2026-01: 4}
+      child_b: *child
+    spm_units: {family_a: *a, family_b: *b}
+    households: {home_a: *ha, home_b: *hb}
+  # DSSM 4004.2 and 4008. A gets 9 x $270 + 3 x $324 = $3,402.
+  # B earns $15,840 / 12 = $1,320. January counts $1,200 x 2/3 = $800
+  # (grant capped at $270), then $1,200 for eight months and $1,230
+  # for three. Half the gaps pays $270 + 8 x $76 + 3 x $61 = $1,061.
+  output: {de_tanf: [3_402, 1_061]}
+
+- name: January zero beside annual earnings with the worker first
+  period: 2026
+  input:
+    people:
+      parent_b: *annual_worker
+      child_b: *child
+      parent_a: *zero_in_january
+      child_a: *child
+    spm_units: {family_b: *b, family_a: *a}
+    households: {home_b: *hb, home_a: *ha}
+  # B still gets $270 + 8 x $76 + 3 x $61, A gets 9 x $270 + 3 x $324.
+  output: {de_tanf: [1_061, 3_402]}
