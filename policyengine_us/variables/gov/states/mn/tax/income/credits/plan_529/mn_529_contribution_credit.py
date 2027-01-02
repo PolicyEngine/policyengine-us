@@ -113,7 +113,9 @@ def own_dependents(tax_unit, period):
     )
     couple = (
         pair
-        & tax_unit.project(~stated | joint)
+        & tax_unit.project(
+            ~stated | joint | (~own_entry & (status == status.possible_values.SEPARATE))
+        )
         & where(named, marital_unit.any(filer), inferred)
     )
     return dependent & ~couple

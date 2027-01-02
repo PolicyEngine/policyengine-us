@@ -1024,3 +1024,47 @@
     # M1 with two dependents gives (66,000 - 30,600 - 10,600) x .0535
     # = $1,326.80. Two unrecognized filers still lower tax by 2 x $283.55.
     mn_income_tax_before_refundable_credits: 759.7000
+
+- name: Minnesota filer entries - a separate return beside an unrelated spouse flag
+  period: 2026
+  input:
+    people:
+      a: {age: 45, employment_income: 30_000}
+      b: {age: 40, employment_income: 30_000, investment_in_529_plan_indv: 1_000}
+      x: &other_spouse {age: 43, is_tax_unit_spouse: true}
+    marital_units:
+      spouses: &listed_pair {members: [a, b]}
+      other: &other_member {members: [x]}
+    tax_units:
+      separate: {<<: *listed_pair, filing_status: SEPARATE, mn_529_benefit_choice: CREDIT}
+      other: *other_member
+    households:
+      home: {<<: *listed_pair, state_code: MN}
+      other: &other_home {members: [x], state_code: MN}
+  output:
+    # If b files, M1529 counts 50% x $1,000. The other home paid nothing.
+    mn_529_contribution_credit: [500.0000, 0.0000]
+
+- name: Minnesota filer entries - head of household beside an unrelated spouse flag
+  period: 2026
+  input:
+    people:
+      a: {age: 45, employment_income: 61_000}
+      b: {age: 9}
+      c: {age: 72}
+      d: {age: 70, investment_in_529_plan_indv: 1_000}
+      x: *other_spouse
+    marital_units:
+      filer: {members: [a]}
+      child: {members: [b]}
+      parents: {members: [c, d]}
+      other: *other_member
+    tax_units:
+      head: {members: [a, b, c, d], filing_status: HEAD_OF_HOUSEHOLD, mn_529_benefit_choice: CREDIT}
+      other: *other_member
+    households:
+      home: {members: [a, b, c, d], state_code: MN}
+      other: *other_home
+  output:
+    # M1529 excludes the mother's payment. Both filers paid $0.
+    mn_529_contribution_credit: [0.0000, 0.0000]
