@@ -139,10 +139,12 @@ class lifeline(Variable):
             # Homes that qualify only by California's income limits get a discount
             # for a phone, not internet. Only the internet bill comes by the month.
             by_month = known.any(axis=0) & ~state_only
-            # The program test starts in December 2016. A reported December
-            # bill already covers the entire eligible month.
+            # The program test starts in December 2016. Eleven earlier bills
+            # and the annual total determine December just like a direct entry.
             if period.start.year == 2016:
-                by_month &= (first == MONTHS_IN_YEAR) & known[-1]
+                by_month &= (first == MONTHS_IN_YEAR) & (
+                    known[-1] | known[:-1].all(axis=0)
+                )
             # Before 2025, keep the annual calculation for full-year coverage.
             if period.start.year < 2025:
                 by_month &= first > 1

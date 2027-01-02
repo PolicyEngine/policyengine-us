@@ -21,9 +21,23 @@ def monthly_broadband_cost(spm_unit, period, month):
     variable = "fcc_monthly_broadband_cost"
     if has_input_for_period(simulation, "broadband_cost_after_lifeline", period):
         net = spm_unit("broadband_cost_after_lifeline", period).astype(np.float64)
+        without_bills = estimate = max_(net, 0) / MONTHS_IN_YEAR
     else:
-        net = spm_unit("broadband_cost", period) - full_year_lifeline(spm_unit, period)
-    estimate = max_(net, 0) / MONTHS_IN_YEAR
+        cost = spm_unit("broadband_cost", period).astype(np.float64)
+        annualized = full_year_lifeline(spm_unit, period)
+        # Keep the net estimate for reconstructing a partial billing schedule.
+        without_bills = estimate = max_(cost - annualized, 0) / MONTHS_IN_YEAR
+        if annualized.any() and not has_input_for_period(
+            simulation, "lifeline", period
+        ):
+            before = (annualized > 0) & (
+                month.start.month < coverage_start(spm_unit, period)
+            )
+            if period.start.year == 2024:
+                # ACP defaults to January in the freeze year, even for late SNAP.
+                fcc = simulation.tax_benefit_system.parameters(period).gov.fcc
+                before &= spm_unit("fcc_fpg_ratio", period) <= fcc.acp.fpg_limit
+            without_bills = where(before, cost / MONTHS_IN_YEAR, estimate)
     entered_total = 0
     entered_count = 0
     positive_count = 0
@@ -40,7 +54,7 @@ def monthly_broadband_cost(spm_unit, period, month):
             bill = amount
 
     if not np.any(entered_count):
-        return estimate
+        return without_bills
 
     annual_cost = spm_unit("broadband_cost", period).astype(np.float64)
     lifeline = spm_unit("lifeline", period).astype(np.float64)
@@ -66,7 +80,7 @@ def monthly_broadband_cost(spm_unit, period, month):
         # An entered annual award has no monthly breakdown.
         monthly_limit = spm_unit("fcc_monthly_lifeline_limit", period)
         deduction = min_(monthly_limit, lifeline / max_(service_months, 1))
-    return where(entered_count > 0, max_(bill - deduction, 0), estimate)
+    return where(entered_count > 0, max_(bill - deduction, 0), without_bills)
 
 
 class fcc_monthly_lifeline_limit(Variable):
