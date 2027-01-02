@@ -21,7 +21,9 @@ class ct_pension_annuity_subtraction(Variable):
         person = tax_unit.members
         filing_status = tax_unit("filing_status", period)
         status = filing_status.possible_values
-        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        # The people whose income is in federal adjusted gross income. A filer
+        # under 18 can claim a parent, whom the model takes for the head.
+        on_return = on_federal_return(person, period)
         agi = tax_unit("adjusted_gross_income", period)
 
         p = parameters(period).gov.states.ct.tax.income.subtractions.pensions_or_annuity
@@ -43,7 +45,7 @@ class ct_pension_annuity_subtraction(Variable):
         ira_rate = p.ira_rate
         qualifying_retirement_income = (
             pension_income + ira_income * ira_rate
-        ) * head_or_spouse
+        ) * on_return
         total_qualifying = tax_unit.sum(qualifying_retirement_income)
 
         return total_qualifying * rate

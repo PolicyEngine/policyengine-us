@@ -253,3 +253,55 @@
     # Clause (xxii) schedule, $100,000 to $104,999: 85%.
     # 10,000 * 0.85 = 8,500
     ct_pension_annuity_subtraction: 8_500
+
+# The parent is the only adult, so the model takes the parent for the head. Federal income holds the filer's wages only.
+- name: Connecticut's pension subtraction leaves out the pension of a filer's dependent parent
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 17
+        employment_income: 50_000
+        is_tax_unit_dependent: false
+      parent:
+        age: 50
+        taxable_private_pension_income: 3_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [filer, parent]
+    households:
+      household:
+        members: [filer, parent]
+        state_code: CT
+  output:
+    adjusted_gross_income: 50_000
+    ct_pension_annuity_subtraction: 0
+
+# The parent is the only adult, so the model takes the parent for the head. Federal income holds the filer's income only.
+- name: Connecticut's pension subtraction covers the commissioned corps annuity of a filer under 18 with a dependent parent
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 17
+        employment_income: 50_000
+        military_retirement_pay_survivors: 6_000
+        military_retirement_pay_survivors_is_armed_forces: false
+        is_tax_unit_dependent: false
+      parent:
+        age: 50
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [filer, parent]
+    households:
+      household:
+        members: [filer, parent]
+        state_code: CT
+  output:
+    adjusted_gross_income: 56_000
+    ct_pension_annuity_subtraction: 6_000
+    ct_agi: 50_000

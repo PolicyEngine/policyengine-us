@@ -5,6 +5,10 @@ values:
     - taxable_401k_distributions
     - taxable_403b_distributions
     - keogh_distributions
+    # Clauses (xxi) and (xxii) leave out military retirement pay that clause
+    # (xvi) already subtracts. Clause (xvi) covers the armed forces and the
+    # National Guard, not these two corps.
+    - commissioned_corps_retirement_income
 metadata:
   unit: list
   period: year

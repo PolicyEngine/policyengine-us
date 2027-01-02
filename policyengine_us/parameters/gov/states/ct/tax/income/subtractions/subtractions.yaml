@@ -3,7 +3,7 @@ values:
   2021-01-01:
     - us_govt_interest #ln 39
     - ct_social_security_benefit_adjustment #ln 41
-    - military_retirement_income #ln 44
+    - armed_forces_retirement_income #ln 44
     # Disability retirement is paid as retired pay too (10 U.S.C. 1201).
     - taxable_disability_benefits_from_armed_forces #ln 44
 
@@ -31,6 +31,8 @@ metadata:
       href: https://eregulations.ct.gov/eRegsPortal/Browse/RCSA/Title_12Subtitle_12-740(a)Section_12-701(a)(20)-3/
     - title: 2022 Form CT-1040 Connecticut Resident Income Tax Return Instructions, Lines 39,41,44,48b
       href: https://portal.ct.gov/-/media/DRS/Forms/2022/Income/2022-CT-1040-Instructions_1222.pdf#page=9
+    - title: 2025 Form CT-1040 Connecticut Resident Income Tax Return Instructions, Line 44, armed forces, National Guard and survivors
+      href: https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf#page=9
     - title: 2023 Form CT-1040 Connecticut Resident Income Tax Return Instructions, Lines 39,41,44,48b
       href: https://portal.ct.gov/-/media/DRS/Forms/2023/Income/2023-CT-1040-Instructions_1223.pdf#page=9
     - title: 2024 Form CT-1040 Connecticut Resident Income Tax Return Instructions, Lines 39,41,44,48b

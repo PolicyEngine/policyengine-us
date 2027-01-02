@@ -65,6 +65,10 @@ ALLOWED_PYTHON_FILES = {
     "variables/household/income/person/retirement/armed_forces_retirement_pay.py": (
         "armed_forces_retirement_pay keeps the retiree's own armed forces pay"
     ),
+    # The commissioned corps part, which state tax rules read.
+    "variables/household/income/person/retirement/commissioned_corps_retirement_income.py": (
+        "commissioned_corps_retirement_income sorts the two amounts by service"
+    ),
     "variables/gov/states/pa/dhs/tanf/income/pa_tanf_gross_unearned_income.py": (
         "reads both parts of the total only where the total reads zero, because another family's entry blanks it"
     ),

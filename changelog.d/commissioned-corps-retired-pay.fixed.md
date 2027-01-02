@@ -1,0 +1,1 @@
+Leave retired pay and survivor annuities of the NOAA and Public Health Service commissioned corps out of Connecticut's and Oklahoma's military retirement exclusions, and count them in Connecticut's pension subtraction. That subtraction no longer covers the pension of a filer's dependent parent.

@@ -506,3 +506,129 @@
   output:
     # min(24,000, max(10,000, 0.75 × 24,000)) = 18,000.
     ok_military_retirement_exclusion: 18_000.0000
+
+- name: Oklahoma's exclusion doesn't cover Public Health Service and NOAA retired pay
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 68
+        employment_income: 50_000
+        military_retirement_pay: 20_000
+        military_retirement_pay_is_armed_forces: false
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: OK
+  output:
+    adjusted_gross_income: 70_000
+    ok_military_retirement_exclusion: 0
+
+- name: In 2021 Oklahoma's $10,000 minimum doesn't cover Public Health Service and NOAA retired pay
+  absolute_error_margin: 0.01
+  period: 2021
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 68
+        employment_income: 50_000
+        military_retirement_pay: 20_000
+        military_retirement_pay_is_armed_forces: false
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: OK
+  output:
+    ok_military_retirement_exclusion: 0
+
+- name: Oklahoma excludes an armed forces survivor annuity beside commissioned corps pay
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 68
+        military_retirement_pay: 20_000
+        military_retirement_pay_survivors: 8_000
+        military_retirement_pay_is_armed_forces: false
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: OK
+  output:
+    ok_military_retirement_exclusion: 8_000
+
+- name: Oklahoma's exclusion doesn't cover a Public Health Service or NOAA survivor annuity
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 68
+        military_retirement_pay: 20_000
+        military_retirement_pay_survivors: 8_000
+        military_retirement_pay_survivors_is_armed_forces: false
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: OK
+  output:
+    ok_military_retirement_exclusion: 20_000
+
+- name: In 2006 Oklahoma excluded no Public Health Service and NOAA retired pay
+  absolute_error_margin: 0.01
+  period: 2006
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 68
+        employment_income: 40_000
+        military_retirement_pay: 24_000
+        military_retirement_pay_is_armed_forces: false
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: OK
+  output:
+    ok_military_retirement_exclusion: 0
+
+- name: In 2007 Oklahoma excluded 75% of armed forces retired pay
+  absolute_error_margin: 0.01
+  period: 2007
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 68
+        employment_income: 40_000
+        military_retirement_pay: 24_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: OK
+  output:
+    ok_military_retirement_exclusion: 18_000

@@ -422,3 +422,145 @@
     adjusted_gross_income: 50_000
     ct_subtractions: 0
     ct_agi: 50_000
+
+# A single filer with this income gets no pension subtraction either.
+- name: Connecticut's military subtraction doesn't cover Public Health Service and NOAA retired pay
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 68
+        employment_income: 110_000
+        military_retirement_pay: 20_000
+        military_retirement_pay_is_armed_forces: false
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: CT
+  output:
+    adjusted_gross_income: 130_000
+    ct_subtractions: 0
+    ct_agi: 130_000
+
+- name: Connecticut's pension subtraction covers Public Health Service and NOAA retired pay at lower incomes
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 68
+        employment_income: 40_000
+        military_retirement_pay: 20_000
+        military_retirement_pay_is_armed_forces: false
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: CT
+  output:
+    adjusted_gross_income: 60_000
+    ct_pension_annuity_subtraction: 20_000
+    ct_subtractions: 20_000
+    ct_agi: 40_000
+
+- name: Connecticut sorts a retiree's own pay and a survivor annuity by service
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 68
+        employment_income: 110_000
+        military_retirement_pay: 12_000
+        military_retirement_pay_survivors: 8_000
+        military_retirement_pay_survivors_is_armed_forces: false
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: CT
+  output:
+    adjusted_gross_income: 130_000
+    ct_subtractions: 12_000
+    ct_agi: 118_000
+
+- name: Connecticut still subtracts a military total entered alone
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 68
+        employment_income: 110_000
+        military_retirement_income: 20_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: CT
+  output:
+    adjusted_gross_income: 130_000
+    ct_subtractions: 20_000
+    ct_agi: 110_000
+
+- name: Connecticut counts armed forces pay once at lower incomes
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 68
+        employment_income: 40_000
+        military_retirement_pay: 20_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: CT
+  output:
+    ct_pension_annuity_subtraction: 0
+    ct_subtractions: 20_000
+    ct_agi: 40_000
+
+# The parent is the only adult, so the model takes the parent for the head. Federal income holds the filer's wages only.
+- name: Connecticut subtracts nothing for the commissioned corps pay of a filer's dependent parent
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 17
+        employment_income: 50_000
+        is_tax_unit_dependent: false
+      parent:
+        age: 50
+        military_retirement_pay: 3_000
+        military_retirement_pay_is_armed_forces: false
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [filer, parent]
+    households:
+      household:
+        members: [filer, parent]
+        state_code: CT
+  output:
+    adjusted_gross_income: 50_000
+    ct_subtractions: 0

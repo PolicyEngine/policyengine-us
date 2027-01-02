@@ -1,0 +1,126 @@
+- name: Own pay and a survivor annuity count as armed forces income unless marked otherwise
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person:
+        military_retirement_pay: 20_000
+        military_retirement_pay_survivors: 5_000
+  output:
+    armed_forces_retirement_income: 25_000
+    commissioned_corps_retirement_income: 0
+
+- name: Own pay from the commissioned corps beside an armed forces survivor annuity
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person:
+        military_retirement_pay: 20_000
+        military_retirement_pay_survivors: 5_000
+        military_retirement_pay_is_armed_forces: false
+  output:
+    armed_forces_retirement_income: 5_000
+    commissioned_corps_retirement_income: 20_000
+
+- name: A commissioned corps survivor annuity beside own armed forces pay
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person:
+        military_retirement_pay: 20_000
+        military_retirement_pay_survivors: 5_000
+        military_retirement_pay_survivors_is_armed_forces: false
+  output:
+    armed_forces_retirement_income: 20_000
+    commissioned_corps_retirement_income: 5_000
+
+- name: Both amounts from the commissioned corps
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person:
+        military_retirement_pay: 20_000
+        military_retirement_pay_survivors: 5_000
+        military_retirement_pay_is_armed_forces: false
+        military_retirement_pay_survivors_is_armed_forces: false
+  output:
+    armed_forces_retirement_income: 0
+    commissioned_corps_retirement_income: 25_000
+
+- name: A total entered alone counts as armed forces income
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person:
+        military_retirement_income: 20_000
+        military_retirement_pay_is_armed_forces: false
+  output:
+    armed_forces_retirement_income: 20_000
+    commissioned_corps_retirement_income: 0
+
+- name: A total below the marked amounts limits them
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person:
+        military_retirement_income: 8_000
+        military_retirement_pay: 20_000
+        military_retirement_pay_is_armed_forces: false
+  output:
+    armed_forces_retirement_income: 0
+    commissioned_corps_retirement_income: 8_000
+
+- name: A negative commissioned corps amount lowers armed forces income
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person:
+        military_retirement_pay: 30_000
+        military_retirement_pay_survivors: -10_000
+        military_retirement_pay_survivors_is_armed_forces: false
+  output:
+    armed_forces_retirement_income: 20_000
+    commissioned_corps_retirement_income: 0
+
+- name: A negative armed forces amount lowers commissioned corps income
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person:
+        military_retirement_pay: -4_000
+        military_retirement_pay_survivors: 10_000
+        military_retirement_pay_survivors_is_armed_forces: false
+  output:
+    armed_forces_retirement_income: 0
+    commissioned_corps_retirement_income: 6_000
+
+- name: A negative total counts as nothing
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person:
+        military_retirement_income: -5_000
+  output:
+    armed_forces_retirement_income: 0
+    commissioned_corps_retirement_income: 0
+
+- name: Marks without any pay change nothing
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person:
+        employment_income: 30_000
+        military_retirement_pay_is_armed_forces: false
+        military_retirement_pay_survivors_is_armed_forces: false
+  output:
+    armed_forces_retirement_income: 0
+    commissioned_corps_retirement_income: 0

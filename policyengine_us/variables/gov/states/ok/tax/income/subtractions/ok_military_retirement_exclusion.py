@@ -35,7 +35,7 @@ class ok_military_retirement_exclusion(Variable):
             period
         ).gov.states.ok.tax.income.agi.subtractions.military_retirement
         person = tax_unit.members
-        retired_pay = person("military_retirement_income", period)
+        retired_pay = person("armed_forces_retirement_income", period)
         # Disability retirement from the armed forces is paid as retired pay too
         # (10 U.S.C. 1201).
         armed_forces = person("military_retirement_pay_is_armed_forces", period)
