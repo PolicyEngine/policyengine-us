@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
+    is_parent_of_child_in_spm_unit,
     linked_child_count,
     possible_parent,
 )
@@ -46,11 +47,14 @@ class ma_tafdc_assistance_unit_member(Variable):
         linked = ((first >= 0) & (unit[first] == unit)) | (
             (second >= 0) & (unit[second] == unit)
         )
-        # Without links, a separate return is evidence only when an older
+        # A complete household count identifies every other person, including
+        # adoptees and children on the same return, regardless of age gap.
+        own = person("own_children_in_household", year)
+        complete = (own > 0) & (own == person.household.nb_persons() - 1)
+        known_child = person.household.sum(complete) > complete
+        # With a partial count, a separate return is evidence only when an older
         # parent reports more children than are on that parent's return.
-        extra_child = person("own_children_in_household", year) > max_(
-            person.tax_unit.sum(child & related), linked_children
-        )
+        extra_child = own > max_(person.tax_unit.sum(child & related), linked_children)
         parent_age = person.spm_unit.max(where(extra_child, age, 0))
         separate = (
             related
@@ -61,7 +65,11 @@ class ma_tafdc_assistance_unit_member(Variable):
             person("ma_tafdc_teen_parent_living_with_parents", year)
         )
         # An unmatched count cannot identify which of several filers it means.
-        candidate = separate & ~child & ~parent & ~pregnant & ~linked
+        dependent_parent = is_parent_of_child_in_spm_unit(person, year, child & related)
+        candidate = separate & ~child & ~dependent_parent & ~pregnant & ~linked
         inferred = candidate & (person.spm_unit.sum(candidate) == 1)
-        grown_child = ~child & (linked | inferred) & ~teen_unit
+        grown_child = ~child & (linked | known_child | inferred) & ~teen_unit
+        # A grown sibling's own adult children do not make the sibling
+        # the parent of a dependent in this assistance unit.
+        parent = where(grown_child, dependent_parent, parent)
         return ((~child | related) & ~grown_child) | parent | pregnant
