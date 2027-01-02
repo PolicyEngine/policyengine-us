@@ -1,0 +1,1 @@
+Correct Connecticut Care 4 Kids payments for dependent parents with separate care charges at a confirmed uniform hourly price, grown children who are entered as head of the household or who file jointly when every minor names a parent, and teens claiming a sibling. Keep one family's child eligibility entry from reducing another family's payment.
