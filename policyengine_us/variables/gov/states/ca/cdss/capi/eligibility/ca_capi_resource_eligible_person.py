@@ -10,6 +10,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     PARENT_AGE_GAP,
     co_resident_parent_indices,
     household_member_indices,
+    linked_child_count,
 )
 from policyengine_us.variables.household.demographic.age.age_in_month import (
     each_age_in_month,
@@ -45,27 +46,69 @@ def _capi_parent_pool(person, month, balances, minors):
     id1 = person("parent_1_id", year)
     id2 = person("parent_2_id", year)
     open_slot = (id1 == 0) | (id2 == 0)
-    needs_parent = minors & open_slot & (count == 1) & ((id1 != 0) | (id2 != 0))
+    unnamed = (id1 == 0) & (id2 == 0)
+    needs_parent = minors & open_slot & (count == 1) & ~unnamed
     children = person("own_children_in_household", year)
-    if not np.any(needs_parent & person.household.any(children > 0)):
+    # On separate returns the tax-unit proxy can see just one of two
+    # parents who each report both children.
+    both_children = (
+        minors
+        & unnamed
+        & (person.household.sum(minors) == 2)
+        & ~person.household.any(minors & ~unnamed)
+        & (person.household.sum(~minors) == 2)
+    )
+    if not np.any(needs_parent | both_children):
         return total, count
 
     first, second = co_resident_parent_indices(person, year)
+    # MPP 49-040.4 includes a co-resident spouse without a fixed home,
+    # even when the SSI pool omitted that spouse.
+    spouse = _co_resident_spouse_index(person, month)
+    partner = spouse[np.maximum(first, second)]
+    married = needs_parent & (partner >= 0)
+    total = total + where(married, balances[partner], 0)
+    count = count + married
+    needs_parent &= ~married
+
+    # A linked child, even a grown one, already accounts for one entry.
+    remaining = children - linked_child_count(person, year)
+    entered = reported(person, "own_children_in_household", year)
     age = person("age", year)
     matches = np.zeros(person.count, dtype=int)
     extra = np.zeros(person.count)
+    possible_matches = np.zeros(person.count, dtype=int)
+    possible_extra = np.zeros(person.count)
     for row in household_member_indices(person):
-        adult = (row >= 0) & ~minors[row] & (children[row] > 0)
+        adult = (row >= 0) & ~minors[row]
         named = (first == row) | (second == row)
-        # A minor with two other parents cannot explain this adult's count.
-        possible = minors & (named | (open_slot & (age[row] >= age + PARENT_AGE_GAP)))
-        covers_all = children[row] == person.household.sum(possible)
-        match = needs_parent & adult & ~named & possible & covers_all
+        available = minors & open_slot & ~named
+        # A count covering every remaining child outweighs the age proxy.
+        covers_all = (remaining[row] > 0) & (
+            remaining[row] == person.household.sum(available)
+        )
+        match = (needs_parent | both_children) & adult & available & covers_all
         matches += match
         extra += where(match, balances[row], 0)
-    # Conflicting counts do not identify a unique second parent.
-    found = matches == 1
-    return total + where(found, extra, 0), count + found
+
+        # If the second relationship is open, retain the combined test
+        # for a lone plausible adult. An explicit zero rules them out.
+        possible = (
+            needs_parent
+            & adult
+            & ~named
+            & (age[row] >= age + PARENT_AGE_GAP)
+            & ((remaining[row] > 0) | ~entered[row])
+        )
+        possible_matches += possible
+        possible_extra += where(possible, balances[row], 0)
+
+    pair = both_children & (matches == 2)
+    definite = needs_parent & (matches == 1)
+    unresolved = needs_parent & (matches == 0) & (possible_matches == 1)
+    total = where(pair, extra, total + where(definite, extra, 0))
+    total += where(unresolved, possible_extra, 0)
+    return total, where(pair, 2, count + definite + unresolved)
 
 
 class ca_capi_resource_eligible_person(Variable):

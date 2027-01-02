@@ -513,9 +513,9 @@
     <<: *unmarried
     people: &unknown {<<: *counted, second: {<<: *last, bank_account_assets: 2_500.01}}
   output:
-    # Without own_children_in_household or parent_2_id only $2,500 - $2,000
-    # is established. The child receives the full $1,091.27 x 12.
-    ca_capi: 13_095.2400
+    # Keep main's $0: the same entries fit one parent ($13,095.24) or
+    # two ($5,000.01 - $3,000 > $2,000). A count or second parent ID settles it.
+    ca_capi: 0.0000
 
 - name: CAPI closing - counted parents exactly at the combined limit
   period: 2026
@@ -636,22 +636,28 @@
 - name: CAPI closing - missing count first
   period: 2026
   input: {<<: *three_first, people: {<<: *unknown, grandparent: *older}}
-  output: &paid_first {ca_capi: [13_095.2400, 14_807.2800]}
+  # Keep main's $0: the same entries fit one parent ($13,095.24) or two
+  # ($5,000.01 - $3,000 > $2,000). A count or second parent ID settles it.
+  # The unrelated adult keeps $1,233.94 x 12.
+  output: *denied_first
 
 - name: CAPI closing - missing count last
   period: 2026
   input: {<<: *three_last, people: {<<: [*unknown, {grandparent: *older}]}}
-  output: &paid_last {ca_capi: [14_807.2800, 13_095.2400]}
+  # Keep main's $0: the same entries fit one parent ($13,095.24) or two
+  # ($5,000.01 - $3,000 > $2,000). A count or second parent ID settles it.
+  # The unrelated adult keeps $1,233.94 x 12.
+  output: *denied_last
 
 - name: CAPI closing - exact first
   period: 2026
   input: {<<: *three_first, people: {<<: *exact, grandparent: *older}}
-  output: *paid_first
+  output: &paid_first {ca_capi: [13_095.2400, 14_807.2800]}
 
 - name: CAPI closing - exact last
   period: 2026
   input: {<<: *three_last, people: {<<: [*exact, {grandparent: *older}]}}
-  output: *paid_last
+  output: &paid_last {ca_capi: [14_807.2800, 13_095.2400]}
 
 - name: CAPI closing - below first
   period: 2026
@@ -780,3 +786,167 @@
     spm_units: {older: *single, family: *four_unit}
     households: {older: *alone, family: *four_home}
   output: *denied_last
+
+# MPP 49-040.51: two parents keep $3,000, the child $2,000.
+# WIC 18941 and 12200(f): a qualifying child gets $1,091.27 x 12.
+- name: CAPI review - grandparent count already covers the named adult parent
+  period: 2026
+  input: &generations
+    people: &generation_people
+      <<: *counted
+      parent: {<<: *first, parent_1_id: 104}
+      sibling: {person_id: 104, age: 63, own_children_in_household: 1}
+    marital_units: *four_units
+    tax_units: *four_returns
+    families: *four_returns
+    spm_units: {family: *four_unit}
+    households: {family: *four_home}
+  output: &no_grant {ca_capi: 0.0000}
+
+- name: CAPI review - another adult reports only their grown child
+  period: 2026
+  input:
+    people:
+      <<: *generation_people
+      parent: *first
+      grown: {person_id: 105, age: 25, parent_1_id: 104}
+    marital_units: {<<: *four_units, grown: {members: [grown]}}
+    tax_units: &five_returns {family: &five {members: [parent, second, kid, sibling, grown]}}
+    families: *five_returns
+    spm_units: {family: {<<: *five, childcare_expenses: 0}}
+    households: {family: {<<: *la, members: [parent, second, kid, sibling, grown]}}
+  output: *no_grant
+
+- name: CAPI review - named parent alone exceeds the limit
+  period: 2026
+  input:
+    <<: *generations
+    people:
+      <<: *generation_people
+      parent: {<<: *first, parent_1_id: 104, bank_account_assets: 4_000.01}
+      second: {<<: *last, own_children_in_household: 0, bank_account_assets: 0}
+  output: *no_grant
+
+- name: CAPI review - count identifies the parent eleven years older
+  period: 2026
+  input: {<<: *unmarried, people: {<<: *counted, second: {<<: *reporter, age: 21}}}
+  output: *no_grant
+
+- name: CAPI review - no count and eleven years older
+  period: 2026
+  input: {<<: *unmarried, people: {<<: *counted, second: {<<: *last, age: 21, bank_account_assets: 3_000}}}
+  output: &child_grant {ca_capi: 13_095.2400}
+
+- name: CAPI review - no count and twelve years older
+  period: 2026
+  input: {<<: *unmarried, people: {<<: *counted, second: {<<: *last, age: 22, bank_account_assets: 3_000}}}
+  output: *no_grant
+
+- name: CAPI review - no count and thirteen years older
+  period: 2026
+  input: {<<: *unmarried, people: {<<: *counted, second: {<<: *last, age: 23, bank_account_assets: 3_000}}}
+  output: *no_grant
+
+- name: CAPI review - separate returns and both parents report both children
+  period: 2026
+  input:
+    <<: *generations
+    people:
+      parent: {<<: *first, own_children_in_household: 2, bank_account_assets: 2_600}
+      second: {<<: *last, own_children_in_household: 2, bank_account_assets: 2_700}
+      kid: {<<: *kid, parent_1_id: 0}
+      sibling: {person_id: 104, age: 6}
+    tax_units: {first: *parent_kid, other: {members: [second, sibling]}}
+  output: *no_grant
+
+- name: CAPI review - married parents without a fixed residence
+  period: 2026
+  input:
+    <<: *two_parents
+    people: *unknown
+    households: {family: {<<: *three_home, is_homeless: true}}
+  output: *no_grant
+
+- name: CAPI review - unknown second parent at home
+  period: 2026
+  input:
+    <<: *unmarried
+    people: &open_people
+      parent: {<<: *first, age: 42}
+      second: &possible {<<: *last, age: 40, bank_account_assets: 3_000}
+      kid: *kid
+  output: *no_grant
+
+- name: CAPI review - second parent identified at home
+  period: 2026
+  input: {<<: *unmarried, people: {<<: *open_people, kid: *linked}}
+  output: *no_grant
+
+- name: CAPI review - absent second parent identified
+  period: 2026
+  input: {<<: *unmarried, people: {<<: *open_people, kid: {<<: *kid, parent_2_id: 999}}}
+  output: *child_grant
+
+- name: CAPI review - explicit zero rules out the other adult
+  period: 2026
+  input: {<<: *unmarried, people: {<<: *open_people, second: {<<: *possible, own_children_in_household: 0}}}
+  output: *child_grant
+
+- name: CAPI review - either minor could explain the second count
+  period: 2026
+  input:
+    <<: *generations
+    people:
+      parent: {<<: *first, bank_account_assets: 2_600}
+      second: {<<: *reporter, bank_account_assets: 3_100}
+      kid: {<<: *kid, age: 9}
+      sibling: {person_id: 104, age: 6, parent_1_id: 101}
+  output: *no_grant
+
+- name: CAPI review - open second parent one cent below the combined limit
+  period: 2026
+  input: {<<: *unmarried, people: {<<: *unknown, second: {<<: *last, bank_account_assets: 2_499.99}}}
+  output: *child_grant
+
+- name: CAPI review - open second parent at the combined limit
+  period: 2026
+  input: {<<: *unmarried, people: {<<: *unknown, second: *last}}
+  output: *child_grant
+
+- name: CAPI review - named parent alone one cent below the limit
+  period: 2026
+  input:
+    <<: *generations
+    people: &alone_people
+      <<: *generation_people
+      parent: {<<: *first, parent_1_id: 104, bank_account_assets: 3_999.99}
+      second: {<<: *last, own_children_in_household: 0, bank_account_assets: 0}
+  output: *child_grant
+
+- name: CAPI review - named parent alone at the limit
+  period: 2026
+  input:
+    <<: *generations
+    people: {<<: *alone_people, parent: {<<: *first, parent_1_id: 104, bank_account_assets: 4_000}}
+  output: *child_grant
+
+- name: CAPI review - a zero in another family leaves the first count open
+  period: 2026
+  input:
+    people:
+      <<: *open_people
+      mother: {<<: *first, person_id: 201, age: 42}
+      housemate: {<<: *possible, person_id: 203, own_children_in_household: 0}
+      child: {<<: *kid, person_id: 202, parent_1_id: 201}
+    marital_units:
+      <<: *unwed
+      mother: {members: [mother]}
+      housemate: {members: [housemate]}
+      child: {members: [child]}
+    tax_units: &two_returns {family: *three, other: &other_three {members: [mother, housemate, child]}}
+    families: *two_returns
+    spm_units: {family: *three_unit, other: {<<: *other_three, childcare_expenses: 0}}
+    households: {family: *three_home, other: {<<: *la, members: [mother, housemate, child]}}
+  output:
+    # $5,500 - $3,000 fails in the first home. $2,500 - $2,000 passes in the second.
+    ca_capi: [0.0000, 13_095.2400]
