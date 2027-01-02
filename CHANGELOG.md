@@ -1,3 +1,19 @@
+## [2.307.13] - 2027-01-02
+
+### Fixed
+
+- From January 2024, Pennsylvania Child Care Works counts bills entered on the children when the family total is blank or zero. For an Erie County family earning $36,000 with bills of $14,400 and $4,800, annual aid rises from $0 to $14,585.67 in 2026. A payment of exactly $5 a week qualifies. Without a copayment, the minimum applies separately to each provider type. Two $4 weekly center bills with no family total still pay $0. Separate centers each fall below the minimum. A shared center would qualify for $416 a year, but the entries do not identify the provider.
+
+  In every year, a dependent second parent named by a child in care or identified by the household's own child count must meet the activity test, unless meets_ccdf_activity_test is true or, with a family total entered, is_disabled is true. With no copayment and no qualifying activity, annual aid for a family with bills of $7,200 and $3,600 and a matching total falls from $10,800 to $0. A claimed grandmother does not have to work if her one own child can be the working parent, who is at least 12 years younger. With no copayment and bills of $11,688 and $7,700, the family keeps $19,388 in 2026.
+
+  From January 2024, when only one parent is identified and no family total is entered, a dependent adult who fails the activity test can be an unnamed second parent. Aid stays at $0 unless the tax unit head or spouse names that adult as a parent. A link from an older sibling alone leaves aid at $0. For a Pennsylvania family earning $37,664 in 2025 with bills of $11,284 and $5,724, the same entries can describe an unrelated adult, in which case the four-person calculation would pay $15,114.33.
+- From January 2024, Pennsylvania Child Care Works caps each child's bill separately when the children's bills match the total and the family specifies the supplement for every eligible child over the maximum. The remaining total supplies one missing bill of an eligible child if no older sibling outside the age limit has care days without a price. A child claimed by another taxpayer, or an enrolled child who turned 13, doesn't stop this yet. The bill of a sibling outside the age limit contributes nothing. The family keeps the pooled amount when a price is entered for a child under 13 whom another taxpayer claims, or for an enrolled child who turned 13 between redeterminations. In Erie County in 2025, a $13.20 daily award on the cheaper of two bills of $2,400 and $20,000 leaves annual aid at $8,229.53 when the second supplement is zero. For a new applicant with a $600 bill for a 13-year-old sibling and the other supplements set to zero, aid is $8,272.87.
+
+  In Erie County in 2026, an unpriced 14-year-old with care days and an unpriced toddler leave a $26,000 total ambiguous. With an $8,000 school bill, a $13.20 toddler supplement and no copayment, aid stays at $19,411.20. A $2,400 toddler bill would justify $10,123.20. With no care days for the older sibling, the remaining $18,000 belongs to the toddler and aid is $22,579.20. With no total and a maximum equal to two part-time center rates, two equal bills must reach $520 combined. Two $208 bills pay $0 and two $300 bills pay $600.
+
+  In 2026 with no copayment, a $23,000 total, a $3,000 school bill and a $13.20 toddler supplement give $17,856. With neither bill, aid stays at $19,411.20 even though other prices could justify $22,579.20. Two centers sharing one child also look like one bill. When the maximum equals two part-time center rates, aid stays at $19,411.20 for daily prices of $5 and $77.08 and a sibling's $3,000 bill. Separate prices would give $14,049.60, or $22,699.20 for two equal charges of $41.04. With bills of $2,000 and $9,500 and the school supplement blank, aid stays at $11,500. Entering zero gives $9,723.20 and entering the $8.045 evening supplement gives $11,500.
+
+
 ## [2.307.12] - 2027-01-02
 
 ### Fixed
