@@ -45,6 +45,7 @@
     rental_management_hours_per_week:
       2027: 20
   output:
+    # At 20 hours, 12,000 / 12 = 1,000 earned and 1,000 - 1,000 = 0 unearned.
     snap_earned_rental_income: 1000.0000
     snap_rental_income: 0.0000
 
@@ -69,6 +70,8 @@
         members: [second]
         state_code: NE
   output:
+    # First earns max(-600, 0) / 12 = 0, second earns 12,000 / 12 = 1,000.
+    # Subtract each from 1,000 to get 1,000 and 0 unearned.
     snap_earned_rental_income: [0.0000, 1000.0000]
     snap_rental_income: [1000.0000, 0.0000]
 
@@ -93,6 +96,8 @@
         members: [second]
         state_code: NE
   output:
+    # First earns 12,000 / 12 = 1,000, second earns max(-600, 0) / 12 = 0.
+    # Subtract each from 1,000 to get 0 and 1,000 unearned.
     snap_earned_rental_income: [1000.0000, 0.0000]
     snap_rental_income: [0.0000, 1000.0000]
 
@@ -118,7 +123,8 @@
         members: [second]
         state_code: NE
   output:
-    # The second household's uprated amount is capped at 12,000 / 12.
+    # The blank and the capped prior profit each give 12,000 / 12 = 1,000
+    # earned, leaving 1,000 - 1,000 = 0 unearned.
     snap_earned_rental_income: [1000.0000, 1000.0000]
     snap_rental_income: [0.0000, 0.0000]
 
@@ -193,3 +199,118 @@
     # 11,999.99 / 12 unearned. All others leave 12,000 / 12 unearned.
     snap_earned_rental_income: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0008]
     snap_rental_income: [1000.0000, 1000.0000, 1000.0000, 1000.0000, 1000.0000, 999.9992]
+
+- name: Prior full management continues alone.
+  period: 2026
+  input:
+    people:
+      owner:
+        age: 45
+        meets_snap_work_requirements_person: true
+        rental_income: {2025: 9_600, 2026: 9_600}
+        rental_management_hours_per_week: 20
+        managed_rental_income: {2025: 9_600}
+    households:
+      home:
+        members: [owner]
+        state_code: NE
+    spm_units:
+      unit:
+        members: [owner]
+        tanf: 0
+  output:
+    # 9,600 / 12 = 800 earned. Deduct 20% = 160 under 7 CFR 273.9(d)(2).
+    # 298 - ceil(.30 * (800 - 160 - 209)) = 168 through September.
+    # 306 - ceil(.30 * (800 - 160 - 217)) = 179 thereafter.
+    # 9 * 168 + 3 * 179 = 2,049.
+    snap: 2_049
+
+- name: Prior full management continues beside a current zero.
+  period: 2026
+  input:
+    people:
+      owner:
+        age: 45
+        meets_snap_work_requirements_person: true
+        rental_income: {2025: 9_600, 2026: 9_600}
+        rental_management_hours_per_week: 20
+        managed_rental_income: {2025: 9_600}
+      other:
+        age: 45
+        meets_snap_work_requirements_person: true
+        rental_income: 9_600
+        rental_management_hours_per_week: 20
+        managed_rental_income: 0
+    households:
+      one: {members: [owner], state_code: NE}
+      two: {members: [other], state_code: NE}
+    spm_units:
+      first: {members: [owner], tanf: 0}
+      second: {members: [other], tanf: 0}
+  output:
+    # Monthly rent 9,600 / 12 = 800. After 20% of 800 or 0, count 640 or 800.
+    # 298 - ceil(.30 * (counted - 209)) gives 168 or 120.
+    # 306 - ceil(.30 * (counted - 217)) gives 179 or 131.
+    # 9 * 168 + 3 * 179 = 2,049 and 9 * 120 + 3 * 131 = 1,473.
+    snap: [2_049, 1_473]
+
+- name: Prior full management continues after a household reporting zero.
+  period: 2026
+  input:
+    people:
+      other:
+        age: 45
+        meets_snap_work_requirements_person: true
+        rental_income: 9_600
+        rental_management_hours_per_week: 20
+        managed_rental_income: 0
+      owner:
+        age: 45
+        meets_snap_work_requirements_person: true
+        rental_income: {2025: 9_600, 2026: 9_600}
+        rental_management_hours_per_week: 20
+        managed_rental_income: {2025: 9_600}
+    households:
+      one: {members: [other], state_code: NE}
+      two: {members: [owner], state_code: NE}
+    spm_units:
+      first: {members: [other], tanf: 0}
+      second: {members: [owner], tanf: 0}
+  output:
+    # Monthly rent 9,600 / 12 = 800. After 20% of 0 or 800, count 800 or 640.
+    # 298 - ceil(.30 * (counted - 209)) gives 120 or 168.
+    # 306 - ceil(.30 * (counted - 217)) gives 131 or 179.
+    # 9 * 120 + 3 * 131 = 1,473 and 9 * 168 + 3 * 179 = 2,049.
+    snap: [1_473, 2_049]
+
+- name: Prior full management requires the same cents when another home answers.
+  period: 2026-01
+  input:
+    people:
+      below:
+        rental_income: {2025: 9_600, 2026: 9_600}
+        rental_management_hours_per_week: 20
+        managed_rental_income: {2025: 9_599.99}
+      exact:
+        rental_income: {2025: 9_600, 2026: 9_600}
+        rental_management_hours_per_week: 20
+        managed_rental_income: {2025: 9_600}
+      above:
+        rental_income: {2025: 9_600, 2026: 9_600}
+        rental_management_hours_per_week: 20
+        managed_rental_income: {2025: 9_600.01}
+      other:
+        rental_income: 9_600
+        rental_management_hours_per_week: 20
+        managed_rental_income: 4_800
+    households:
+      one: {members: [below], state_code: NE}
+      two: {members: [exact], state_code: NE}
+      three: {members: [above], state_code: NE}
+      four: {members: [other], state_code: NE}
+  output:
+    # Only 960,000 cents matches all prior rent. For unmatched omissions
+    # retain the existing zero in this batch. Current profit takes precedence.
+    # Earned = [0, 9,600, 0, 4,800] / 12. Unearned = 800 minus earned.
+    snap_earned_rental_income: [0.0000, 800.0000, 0.0000, 400.0000]
+    snap_rental_income: [800.0000, 0.0000, 800.0000, 400.0000]

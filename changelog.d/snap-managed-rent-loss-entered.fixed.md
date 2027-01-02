@@ -1,1 +1,3 @@
-SNAP applies management hours to all net rent when the managed amount is omitted. An entered loss, including $1 or $1.99, leaves all positive net rent unearned. In prior-year flat arrays without individual records, the legacy -1 blank still cannot be distinguished from a $1 annual loss.
+SNAP counts only positive managed rent as earnings at 20 or more hours a week, including when the amount is entered later. A loss of any size leaves all positive rent unearned. A prior full answer still covers all rent when another household answers this year. Prior flat arrays without individual records still use -1 for a blank, which can hide a $1 loss.
+
+After a loss, zero or partial profit, enter this year's managed rental income. For a single Nebraska adult with $9,600 rent in 2026, leaving it blank beside another household's answer can give $1,473 instead of $2,049 if all rent qualifies or $1,761 if half qualifies.
