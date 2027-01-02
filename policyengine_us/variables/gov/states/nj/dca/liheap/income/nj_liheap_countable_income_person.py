@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
 )
+from policyengine_us.variables.gov.states.nj.dca.liheap.eligibility.nj_liheap_household_size import (
+    qualified_members,
+)
 from policyengine_us.variables.gov.states.nj.njdhs.ssp.nj_ssp_living_arrangement import (
     NJSSPLivingArrangement,
 )
@@ -88,7 +91,7 @@ class nj_liheap_countable_income_person(Variable):
         income = (
             earned + social_security + unearned + where(p.count_ssp, net_supplement, 0)
         )
-        qualified = person("is_citizen_or_legal_immigrant", period)
+        qualified = qualified_members(person, period, parameters)
         # Read the handbook's singular-member rule as a per-person disregard.
         return where(
             qualified,

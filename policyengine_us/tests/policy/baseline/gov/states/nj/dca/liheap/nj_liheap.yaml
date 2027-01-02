@@ -433,3 +433,31 @@
   output:
     nj_liheap_eligible: false
     nj_liheap: 0
+
+- name: LIHEAP boundary - Atlantic County oil families with blank citizenship answers beside explicit no answers
+  period: 2026
+  input:
+    people:
+      mother: {age: 33}
+      child: {age: 6, has_medical_need_for_cooling: true}
+      earner: {age: 33, employment_income: 6_000}
+      dependent: {age: 6}
+      adult: {age: 33, is_citizen_or_legal_immigrant: false}
+      minor: {age: 6, is_citizen_or_legal_immigrant: false, has_medical_need_for_cooling: true}
+    spm_units:
+      medical: {members: [mother, child], heating_type: FUEL_OIL, fuel_oil_expense: 1_000, has_cooling_expense: true}
+      working: {members: [earner, dependent], heating_type: FUEL_OIL, fuel_oil_expense: 1_000, has_cooling_expense: true}
+      excluded: {members: [adult, minor], heating_type: FUEL_OIL, fuel_oil_expense: 1_000, has_cooling_expense: true}
+    households:
+      medical: {members: [mother, child], state_code: NJ, county: ATLANTIC_COUNTY_NJ}
+      working: {members: [earner, dependent], state_code: NJ, county: ATLANTIC_COUNTY_NJ}
+      excluded: {members: [adult, minor], state_code: NJ, county: ATLANTIC_COUNTY_NJ}
+  output:
+    # Handbook 2.2.5: both citizens count and the $500 monthly disregard
+    # does not apply to the earner. Neither explicit no counts.
+    nj_liheap_household_size: [2, 2, 0]
+    nj_liheap_countable_income_person: [0, 0, 6_000.0000, 0, 0, 0]
+    # FY2026 all-other-counties oil column at $0 and $500/month: 641.
+    # Section 3.4 adds 300 only for a qualified member with medical need.
+    nj_liheap: [641, 641, 0]
+    nj_liheap_cooling: [300, 0, 0]

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nj.dca.liheap.eligibility.nj_liheap_household_size import (
+    qualified_members,
+)
 
 
 class nj_liheap_cooling_eligible(Variable):
@@ -41,7 +44,7 @@ class nj_liheap_cooling_eligible(Variable):
         # household member is endangered. Non-qualified noncitizens are left
         # out of the HEA household (handbook 2.2.5), so the member must count
         # toward nj_liheap_household_size.
-        qualified = person("is_citizen_or_legal_immigrant", period)
+        qualified = qualified_members(person, period, parameters)
         medical_need = spm_unit.any(
             qualified & person("has_medical_need_for_cooling", period)
         )
