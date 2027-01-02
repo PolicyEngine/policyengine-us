@@ -1,0 +1,12 @@
+description: Nevada serves a child with their parent in foster care while the parent is younger than this age under the Child Care and Development Program.
+values:
+  2024-07-01: 18
+metadata:
+  unit: year
+  period: month
+  label: Nevada CCDP foster minor parent age limit
+  reference:
+    - title: Nevada Child Care Policy Manual, July 2024, MS 216.4.2
+      href: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/care/Child_Care_Manual_July_2024.pdf#page=42
+    - title: Nevada Child Care Policy Manual, July 2024, MS 216.4.3.1
+      href: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/care/Child_Care_Manual_July_2024.pdf#page=43

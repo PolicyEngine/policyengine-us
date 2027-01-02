@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
-    reported,
+from policyengine_us.tools.own_entries import entered_values, reported
+from policyengine_us.variables.gov.usda.snap.income.snap_counts_pay_by_month import (
+    entered_pay,
 )
 
 
@@ -23,6 +24,10 @@ class mo_snc_countable_income(Variable):
         "shares without a start or for survey data. Outside survey data, an "
         "incomplete calendar excludes unemployment pay in care only if "
         "every month in care is explicitly unpaid. "
+        "To count wages in the month received, enter monthly_employment_income "
+        "for all twelve months and enter ssi separately for each month, "
+        "including zeros, or enter zero SSI for the year. We use average "
+        "wages with positive yearly SSI, incomplete entries or calculated SSI. "
         "The model omits other "
         "Missouri-specific exclusions, overhead expenses and supported employment "
         "disregards."
@@ -49,6 +54,20 @@ def annual_snc_income_cents(person, period):
         + cents(person("social_security", year))
         + 12 * cents(person("ssi", period))
     )
+    by_month = entered_pay(person, year, "monthly_employment_income")
+    if by_month.any():
+        # A yearly SSI entry also reports as twelve months. Only a yearly
+        # zero tells us each month's SSI without separate monthly entries.
+        yearly_ssi = entered_values(person, "ssi", year)
+        if yearly_ssi is None:
+            by_month[:] = False
+        else:
+            by_month &= np.array([s is None or float(s) == 0 for s in yearly_ssi])
+        for month in year.get_subperiods(MONTH):
+            by_month &= reported(person, "ssi", month)
+        wages = 12 * cents(person("monthly_employment_income", period))
+        average = cents(person("employment_income", year))
+        income = income + where(by_month, wages - average, 0)
     # A recovery lowers railroad income only in the month the board withholds it,
     # and never below zero.
     railroad = cents(person("railroad_benefits_excluding_lump_sums", year))

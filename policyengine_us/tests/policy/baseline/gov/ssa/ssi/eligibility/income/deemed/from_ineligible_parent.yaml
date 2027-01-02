@@ -859,6 +859,47 @@
     ssi_unearned_income_deemed_from_ineligible_parent: [2_562, 0, 0]
     ssi: [9_606, 0, 0]
 
+- name: A barred stepfather stays out when the child turns 18 in June
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 18
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+        person_id: 1
+        parent_1_id: 2
+        is_tax_unit_dependent: true
+        meets_ssi_disability_criteria: true
+      person2:
+        age: 45
+        person_id: 2
+        is_tax_unit_head: true
+        employment_income_before_lsr: 30_000
+      person3:
+        age: 48
+        person_id: 3
+        is_tax_unit_spouse: true
+        taxable_pension_income: 4_800
+        ssi_in_public_institution_full_month: true
+    tax_units:
+      tax_unit1:
+        members: [person1, person2, person3]
+    marital_units:
+      marital_unit1:
+        members: [person2, person3]
+      marital_unit2:
+        members: [person1]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    # One parent per 416.1165(d)(3), through June, the month of turning 18.
+    # Deem 6 x $213.50. Pay 6 x $800.50 + 6 x $994.
+    ssi_unearned_income_deemed_from_ineligible_parent: [1_281, 0, 0]
+    ssi: [10_767, 0, 0]
+
 - name: Only the sibling at home shares the parental income
   period: 2026
   absolute_error_margin: 0.01

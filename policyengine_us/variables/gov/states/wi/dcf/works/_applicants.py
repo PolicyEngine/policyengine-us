@@ -7,14 +7,14 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
-def reported_values(person, name, period):
+def reported_values(person, name, period, collection="people"):
     # Core fills missing booleans with False. Only an explicit answer for
     # this person can override the custody or school attendance proxy.
     sim = person.simulation
     situation = getattr(sim, "situation_input", None) or getattr(
         sim, "_ltss_builder_input", None
     )
-    people = situation.get("people", {}) if situation else {}
+    people = situation.get(collection, {}) if situation else {}
     if not people or person.count % len(people):
         return np.full(person.count, None, dtype=object)
     answers = []
@@ -30,6 +30,54 @@ def reported_values(person, name, period):
         answers.append(value)
     # Axes repeat the original people in order.
     return np.tile(np.asarray(answers, dtype=object), person.count // len(people))
+
+
+def unit_values(spm_unit, name, period, calculate):
+    # A monthly or annual unit input bypasses the formula for every household.
+    # Keep explicit values (including zero) and fill only the missing units.
+    values = spm_unit(name, period)
+    reported = np.not_equal(reported_values(spm_unit, name, period, "spm_units"), None)
+    annual = reported_values(spm_unit, name, period.this_year, "spm_units")
+    reported |= np.not_equal(annual, None)
+    if not np.any(reported) or np.all(reported):
+        return values
+    return where(reported, values, calculate())
+
+
+def earnings_and_profit(person, period, parameters):
+    name = "tanf_gross_earned_income"
+    earnings = person(name, period)
+    sources = parameters(period).gov.hhs.tanf.cash.income.sources.earned
+    wages = add(person, period, sources)
+    year = period.this_year
+    reported = np.not_equal(reported_values(person, name, period), None)
+    annual = np.not_equal(reported_values(person, name, year), None)
+    if np.any(reported | annual):
+        earnings = where(reported | annual, earnings, wages)
+    own_total = np.rint(earnings.astype(np.float64) * 100) != np.rint(
+        wages.astype(np.float64) * 100
+    )
+    # A report that repeats the listed sources says nothing about profit.
+    # One distinct month establishes a total for this person's reported
+    # months only. All listed sources are annual.
+    if np.any(reported):
+        yearly_cents = np.zeros(person.count, dtype=np.float64)
+        for source in sources:
+            yearly_cents += np.rint(person(source, year).astype(np.float64) * 100)
+        source_cents = np.rint(yearly_cents / MONTHS_IN_YEAR)
+        distinct = np.zeros(person.count, dtype=bool)
+        for month in year.get_subperiods(MONTH):
+            entries = reported_values(person, name, month)
+            present = np.not_equal(entries, None)
+            amounts = where(present, entries, 0).astype(np.float64)
+            distinct |= present & (np.rint(amounts * 100) != source_cents)
+        own_total = where(reported, distinct, own_total)
+    # Manual 3.2.7.4 counts gross receipts. Use positive profits as proxies
+    # without offsetting one business's income with another's loss.
+    profit = max_(person("farm_operations_income", period), 0) + max_(
+        person("partnership_s_corp_income", period), 0
+    )
+    return earnings, where(own_total, 0, profit)
 
 
 def reported_false(person, name, period):
@@ -214,7 +262,7 @@ def split_family_pairs(person, year, children):
     return np.concatenate(parents), np.concatenate(others)
 
 
-def selected_coparents(person, period, children, candidates, pairs):
+def selected_coparents(person, period, children, candidates, pairs, parameters):
     """Choose one applicant across units, breaking hours ties by child then ID."""
     parent, other = pairs
     both = candidates[parent] & candidates[other]
@@ -222,7 +270,12 @@ def selected_coparents(person, period, children, candidates, pairs):
         return candidates
 
     parent, other = parent[both], other[both]
-    hours = person.spm_unit("wi_works_unsubsidized_hours", period)
+    from policyengine_us.variables.gov.states.wi.dcf.works.wi_works_unsubsidized_hours import (
+        payment_hours,
+    )
+
+    unit = person.spm_unit.reference_entity
+    hours = unit.project(payment_hours(unit, period, parameters))
     identifier = person("person_id", period.this_year)
     with_child = person.spm_unit.any(children)
     tie = where(

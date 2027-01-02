@@ -1,0 +1,294 @@
+- name: A family enrolled in January keeps its renewal limit all year alone.
+  period: 2027
+  input:
+    people:
+      p: &parent {age: 40}
+      c: &child
+        age: 4
+        childcare_attending_days_per_month: 20
+        ok_ccs_star_level: STAR_5
+    spm_units:
+      renewing: &renewing
+        members: [p, c]
+        ok_ccs_activity_eligible: true
+        ok_ccs_countable_income: 42_000
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+        ok_ccs_enrolled: {2027-01: true}
+    households:
+      first: &first {members: [p, c], state_code: OK}
+  output:
+    # $3,500 <= $3,829 renewal limit. C-4 and C-4-B give
+    # 12 * (20 * $41.30 - $223) = $7,236.
+    ok_ccs: 7_236.0000
+
+- name: A January enrollee beside a February applicant keeps the renewal limit.
+  period: 2027
+  input:
+    people: &pair {p: *parent, c: *child, q: *parent, d: *child}
+    spm_units:
+      renewing: *renewing
+      applying: &applying
+        <<: *renewing
+        members: [q, d]
+        ok_ccs_enrolled: {2027-02: false}
+    households: &homes
+      first: *first
+      second: &second {members: [q, d], state_code: OK}
+  output:
+    # The applicant gets only January's $826 - $223. From February
+    # $3,500 exceeds $3,008 for entry but is within $3,829 for renewal.
+    ok_ccs: [7_236.0000, 603.0000]
+
+- name: A February applicant first cannot reset a January enrollee.
+  period: 2027
+  input:
+    people: {q: *parent, d: *child, p: *parent, c: *child}
+    spm_units: {applying: *applying, renewing: *renewing}
+    households: {second: *second, first: *first}
+  output:
+    # One versus twelve months at $826 - $223.
+    ok_ccs: [603.0000, 7_236.0000]
+
+- name: A second child attends only in December alongside a year-round sibling.
+  period: 2027
+  input:
+    people:
+      p: *parent
+      c: &regular
+        <<: *child
+        ok_ccs_star_level: STAR_3
+      e: &december
+        <<: *regular
+        childcare_attending_days_per_month: {2027-01: 0, 2027-12: 20}
+    spm_units:
+      late: &late
+        <<: *renewing
+        members: [p, c, e]
+        ok_ccs_countable_income: 50_400
+        ok_ccs_enrolled: true
+    households:
+      first: &three {members: [p, c, e], state_code: OK}
+  output:
+    # C-4-B pays 20 * $31.50 per child. C-4 charges $276 once per month.
+    # 11 * ($630 - $276) + ($1,260 - $276) = $4,878.
+    ok_ccs: 4_878.0000
+
+- name: December-only care first leaves another family's annual attendance intact.
+  period: 2027
+  input:
+    people: {p: *parent, c: *regular, e: *december, q: *parent, d: *regular, f: *regular}
+    spm_units:
+      late: *late
+      both: &both
+        <<: *late
+        members: [q, d, f]
+    households:
+      first: *three
+      second: &other_three {members: [q, d, f], state_code: OK}
+  output:
+    # Two regular children receive 12 * ($1,260 - $276) = $11,808.
+    ok_ccs: [4_878.0000, 11_808.0000]
+
+- name: Two regular children first leave another child's December attendance intact.
+  period: 2027
+  input:
+    people: {q: *parent, d: *regular, f: *regular, p: *parent, c: *regular, e: *december}
+    spm_units: {both: *both, late: *late}
+    households: {second: *other_three, first: *three}
+  output:
+    # The second family receives eleven fewer $630 payments.
+    ok_ccs: [11_808.0000, 4_878.0000]
+
+- name: A working parent renews in February with a grown nonparent student and a four-year-old.
+  period: 2027
+  input:
+    people:
+      p: &named_parent {age: 40, person_id: 1}
+      c: &young {<<: *child, person_id: 2}
+      e: &student
+        age: 20
+        is_full_time_college_student: true
+        person_id: 3
+        parent_1_id: 1
+        is_parent: false
+    spm_units:
+      siblings: &siblings
+        <<: *late
+        ok_ccs_certified_assets: {2027-02: 0}
+        ok_ccs_enrolled: {2027-02: true}
+    households:
+      first: *three
+  output:
+    # OAC 340:40-7-6(b) gives size two. $4,200 <= $4,649 in January
+    # but exceeds $3,829 at renewal. January pays 20 * $41.30 - $223.
+    ok_ccs: 603.0000
+
+- name: A grown sibling first and a student who is a parent second renew in February.
+  period: 2027
+  input:
+    people:
+      p: *named_parent
+      c: *young
+      e: *student
+      q: &other_parent {age: 40, person_id: 4}
+      d: &other_young {<<: *child, person_id: 5, parent_1_id: 6}
+      f: &student_parent {<<: *student, person_id: 6, parent_1_id: 4, is_parent: true}
+    spm_units:
+      siblings: *siblings
+      generations: &generations {<<: *siblings, members: [q, d, f]}
+    households: {first: *three, second: *other_three}
+  output:
+    # The student parent counts. $4,200 <= $4,730 for three at renewal.
+    # 12 * ($826 - $276) = $6,600 versus January alone at $603.
+    ok_ccs: [603.0000, 6_600.0000]
+
+- name: A student parent first and a grown sibling second renew in February.
+  period: 2027
+  input:
+    people: {q: *other_parent, d: *other_young, f: *student_parent, p: *named_parent, c: *young, e: *student}
+    spm_units: {generations: *generations, siblings: *siblings}
+    households: {second: *other_three, first: *three}
+  output:
+    # Twelve months at $550 versus one at $603.
+    ok_ccs: [6_600.0000, 603.0000]
+
+- name: A four-year-old in part-time care lives with a grown nonparent sibling.
+  period: 2027
+  input:
+    people:
+      p: *named_parent
+      c: &part_time {<<: *young, childcare_hours_per_day: 4}
+      e: *student
+    spm_units: {siblings: *siblings}
+    households: {first: *three}
+  output:
+    # C-4-B part time pays 20 * $25.20. Size two pays $223 and
+    # fails renewal at $4,200 > $3,829. January alone pays $281.
+    ok_ccs: 281.0000
+
+- name: A nonparent sibling first cannot settle another student's unknown parent status.
+  period: 2027
+  input:
+    people:
+      p: *named_parent
+      c: *part_time
+      e: *student
+      q: *other_parent
+      d: &other_part {<<: *part_time, person_id: 5}
+      f: &unknown {age: 20, person_id: 6, parent_1_id: 4, is_full_time_college_student: true}
+    spm_units: {siblings: *siblings, uncertain: *generations}
+    households: {first: *three, second: *other_three}
+  output:
+    # Without a parent answer keep size three. 12 * ($504 - $276).
+    ok_ccs: [281.0000, 2_736.0000]
+
+- name: An unknown student first leaves a part-time child's nonparent sibling excluded.
+  period: 2027
+  input:
+    people: {q: *other_parent, d: *other_part, f: *unknown, p: *named_parent, c: *part_time, e: *student}
+    spm_units: {uncertain: *generations, siblings: *siblings}
+    households: {second: *other_three, first: *three}
+  output:
+    # Twelve months at $228 versus January at $281.
+    ok_ccs: [2_736.0000, 281.0000]
+
+- name: Family income excludes a grown sibling's wages at the zero copay.
+  period: 2027
+  input:
+    people:
+      p: {<<: *named_parent, employment_income: 16_800}
+      c: *young
+      e: &worker {age: 20, person_id: 3, parent_1_id: 1, is_parent: false, employment_income: 4_800}
+    spm_units:
+      renewing: &working
+        members: [p, c, e]
+        ok_ccs_activity_eligible: true
+        ok_ccs_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+    households: {first: *three}
+  output:
+    # OAC 340:40-7-6(b) leaves two people and $1,400 a month.
+    # C-4 and C-4-B give 12 * (20 * $41.30 - $0).
+    ok_ccs: 9_912.0000
+
+- name: Family income excludes a grown sibling earning $1,200 a month.
+  period: 2027
+  input:
+    people:
+      p: &earner {<<: *named_parent, employment_income: 36_000}
+      c: *young
+      e: &sibling {<<: *worker, employment_income: 14_400}
+    spm_units: {renewing: *working}
+    households: {first: *three}
+  output:
+    # Size two at $3,000 a month pays $210. 12 * ($826 - $210).
+    ok_ccs: 7_392.0000
+
+- name: Family income excludes a grown sibling earning more than the parent.
+  period: 2027
+  input:
+    people:
+      p: {<<: *named_parent, employment_income: 24_000}
+      c: *young
+      e: {<<: *worker, employment_income: 30_000}
+    spm_units: {renewing: *working}
+    households: {first: *three}
+  output:
+    # Size two at $2,000 a month pays $142. 12 * ($826 - $142).
+    ok_ccs: 8_208.0000
+
+- name: Family income exceeds the renewal limit with an unpaid grown sibling.
+  period: 2027
+  input:
+    people:
+      p: {<<: *named_parent, employment_income: 50_400}
+      c: *young
+      e: {<<: *worker, employment_income: 0}
+    spm_units: {renewing: *working}
+    households: {first: *three}
+  output:
+    # $4,200 exceeds $3,829 from February. January pays $826 - $223.
+    ok_ccs: 603.0000
+
+- name: Family income includes a grown child who is a parent.
+  period: 2027
+  input:
+    people: {p: *earner, c: *young, e: {<<: *sibling, is_parent: true}}
+    spm_units: {renewing: *working}
+    households: {first: *three}
+  output:
+    # Size three at $4,200 pays $276. 12 * ($826 - $276).
+    ok_ccs: 6_600.0000
+
+- name: Family income retains wages when parent status is missing.
+  period: 2027
+  input:
+    people:
+      q: &second_earner {<<: *other_parent, employment_income: 36_000}
+      d: &second_child {<<: *child, person_id: 5}
+      f: &unreported {age: 20, person_id: 6, parent_1_id: 4, employment_income: 14_400}
+    spm_units: {other: &other_working {<<: *working, members: [q, d, f]}}
+    households: {second: *other_three}
+  output:
+    # Keep size three and $4,200. 12 * ($826 - $276).
+    ok_ccs: 6_600.0000
+
+- name: Family income excludes only the first family's known nonparent.
+  period: 2027
+  input:
+    people: {p: *earner, c: *young, e: *sibling, q: *second_earner, d: *second_child, f: *unreported}
+    spm_units: {renewing: *working, other: *other_working}
+    households: {first: *three, second: *other_three}
+  output:
+    # Twelve months at $616 and $550 respectively.
+    ok_ccs: [7_392.0000, 6_600.0000]
+
+- name: Family income excludes only the second family's known nonparent.
+  period: 2027
+  input:
+    people: {q: *second_earner, d: *second_child, f: *unreported, p: *earner, c: *young, e: *sibling}
+    spm_units: {other: *other_working, renewing: *working}
+    households: {second: *other_three, first: *three}
+  output:
+    # Twelve months at $550 and $616 respectively.
+    ok_ccs: [6_600.0000, 7_392.0000]
