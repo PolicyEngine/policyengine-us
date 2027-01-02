@@ -82,12 +82,19 @@ class nc_tanf_non_parent_caretaker(Variable):
         # zero rules out an inferred relationship, never a named parent.
         entered = reported(person, "own_children_in_household", period)
         parent &= ~(grandparent & entered & (count == 0) & (linked == 0))
+        # One blank ID and a parent flag do not establish that a marked
+        # grandparent has a resident own child. Keep WF-114 I's caretaker
+        # exclusion unless a count or a resident parent link establishes it.
+        open_slots = person.spm_unit.sum(
+            child & (person("parent_1_id", period) == 0)
+        ) + person.spm_unit.sum(child & (person("parent_2_id", period) == 0))
         own_child = (count > linked) | (
             grandparent
             & person("is_parent", period)
             & ~entered
             & (linked == 0)
             & (person.spm_unit.sum(child) >= 2)
+            & (open_slots != 1)
         )
         stepparent = established_stepparent(person, period, child)
         parent_or_spouse = person.marital_unit.any(

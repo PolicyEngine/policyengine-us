@@ -74,7 +74,7 @@
   output:
     nc_tanf: 2832
 
-- name: A grandparent with an own child has income above three people's need
+- name: A grandparent with no resident child count and $7,200 compensation
   period: 2026
   input:
     people:
@@ -84,9 +84,10 @@
     households:
       home: {members: [adult, grandchild, teen], state_code: NC}
   output:
-    nc_tanf: 0
+    # WF-114 I excludes the caretaker's $7,200. Two children get 12 x 472 / 2.
+    nc_tanf: 2832.0000
 
-- name: A grandparent with an own child and $200 a month
+- name: A grandparent with no resident child count and $200 a month
   period: 2026
   input:
     people:
@@ -96,7 +97,8 @@
     households:
       home: {members: [adult, grandchild, teen], state_code: NC}
   output:
-    nc_tanf: 2064
+    # WF-114 I excludes the caretaker's $200 a month. 12 x 472 / 2.
+    nc_tanf: 2832.0000
 
 - name: Stepparent with income above two people's need
   period: 2026
@@ -311,7 +313,9 @@
       m9: {members: [grandchild]}
       m10: {members: [teen]}
   output:
-    nc_tanf: [2172, 2172, 2832, 2064]
+    # WF-114 I excludes caretakers and spouses in each home. The fourth
+    # flag alone leaves two children. 12 / 2 x [362, 362, 472, 472].
+    nc_tanf: [2172.0000, 2172.0000, 2832.0000, 2832.0000]
 
 # Repeat the corresponding single-family examples with optional facts
 # explicitly set to their defaults instead of omitted.
@@ -409,8 +413,8 @@
       one: {members: [a, b, c]}
       two: {members: [d, e, f]}
   output:
-    # WF-114 I excludes the first caretaker. 12 x 472 / 2 and (12 x 544 - 2400) / 2.
-    nc_tanf: [2832.0000, 2064.0000]
+    # WF-114 I excludes both caretakers' compensation. Each gets 12 x 472 / 2.
+    nc_tanf: [2832.0000, 2832.0000]
 
 - name: Work First review - reversed children and zero own children at $200 a month
   period: 2026
@@ -623,8 +627,9 @@
       h: {members: [grown]}
       i: {members: [aunt]}
   output:
-    # WF-114 I and WF-115. (12 x 544 - 2400) / 2, 12 x 472 / 2 and 12 x 362 / 2.
-    nc_tanf: [2064.0000, 2832.0000, 2172.0000]
+    # WF-114 I and WF-115 exclude both grandparents' compensation and the
+    # aunt's savings. Two, two and one child get 12 / 2 x [472, 472, 362].
+    nc_tanf: [2832.0000, 2832.0000, 2172.0000]
 
 - name: Work First review - a stepparent excluded for status still has countable savings
   period: 2026
@@ -689,3 +694,50 @@
     # WF-104 includes both people. WF-115 permits up to $3,000.
     # WF-114 pays 12 x 472 / 2 below and at the limit, zero above.
     nc_tanf: [2832.0000, 2832.0000, 0.0000]
+
+- name: Closing review - the same grandparent flag with a missing count, a count or a link
+  period: 2026
+  input:
+    people:
+      a: {age: 55, is_grandparent_raising_grandchild: true, is_parent: true, workers_compensation: 7200}
+      b: {age: 4, parent_1_id: 8, parent_2_id: 9}
+      c: {age: 16, parent_1_id: 7}
+      d: {age: 55, is_grandparent_raising_grandchild: true, is_parent: true, own_children_in_household: 1, workers_compensation: 7200}
+      e: {age: 4, parent_1_id: 18, parent_2_id: 19}
+      f: {age: 16, parent_1_id: 17}
+      g: {age: 55, person_id: 21, is_grandparent_raising_grandchild: true, is_parent: true, workers_compensation: 2400}
+      h: {age: 4, parent_1_id: 28, parent_2_id: 29}
+      i: {age: 16, parent_1_id: 27, parent_2_id: 21}
+    households:
+      one: {members: [a, b, c], state_code: NC}
+      two: {members: [d, e, f], state_code: NC}
+      three: {members: [g, h, i], state_code: NC}
+    spm_units:
+      one: {members: [a, b, c]}
+      two: {members: [d, e, f]}
+      three: {members: [g, h, i]}
+  output:
+    # WF-114 I excludes a caretaker's compensation. 12 x 472 / 2 = 2,832.
+    # For parents, $7,200 exceeds 12 x 544 and (12 x 544 - 2,400) / 2 = 2,064.
+    nc_tanf: [2832.0000, 0.0000, 2064.0000]
+
+- name: Closing review - zero or two open parent slots retain their treatment
+  period: 2026
+  input:
+    people:
+      a: {age: 55, is_grandparent_raising_grandchild: true, is_parent: true, workers_compensation: 2400}
+      b: {age: 4, parent_1_id: 8, parent_2_id: 9}
+      c: {age: 16, parent_1_id: 7, parent_2_id: 6}
+      d: {age: 55, is_grandparent_raising_grandchild: true, is_parent: true, workers_compensation: 2400}
+      e: {age: 4, parent_1_id: 18}
+      f: {age: 16, parent_1_id: 17}
+    households:
+      one: {members: [a, b, c], state_code: NC}
+      two: {members: [d, e, f], state_code: NC}
+    spm_units:
+      one: {members: [a, b, c]}
+      two: {members: [d, e, f]}
+  output:
+    # WF-114 I excludes the first caretaker, 12 x 472 / 2. Two open slots
+    # retain the parent inference, (12 x 544 - 2,400) / 2.
+    nc_tanf: [2832.0000, 2064.0000]
