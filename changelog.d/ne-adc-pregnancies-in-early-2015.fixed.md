@@ -1,1 +1,1 @@
-Exclude income from people outside Nebraska's unborn-only ADC unit from January 2015.
+Correct Nebraska ADC grants for pregnant applicants by excluding income from outside the unborn-only unit from January 2015, carrying late 2014 pregnancy reports into 2015, and counting qualifying months before the first reported pregnancy month unless an earlier entry rules them out.

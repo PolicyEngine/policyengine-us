@@ -34,23 +34,24 @@ def qualifying_pregnancy(members, period, parameters):
     for offset in range(term, -1, -1):
         when = period.offset(-offset, "month")
         entry = members(name, when)
+        own = reported(members, name, when)
+        seen |= own
         if records:
             # Another household's entry can turn a blank into an array zero.
-            own = reported(members, name, when)
             entry = where(own, entry, previous)
-            seen |= own
         repeated = (entry > 0) & (entry == previous)
         month = where(repeated, month + 1, min_(entry, term))
         previous = entry
     first = parameters(period).gov.states.ne.dhhs.adc.eligibility.first_pregnancy_month
-    # Preserve the early 2015 inference from a first dated entry. For
-    # example, eight in July establishes six in May unless a zero was given.
-    if records and period.start < (2015, 7, 1):
-        for ahead in range(1, term - first + 1):
-            when = period.offset(ahead, "month")
-            own = reported(members, name, when)
-            month = where(~seen & own, members(name, when) - ahead, month)
-            seen |= own
+    # A first report of eight in July establishes six in May. An explicit
+    # zero also counts as a report and blocks inference for that person.
+    for ahead in range(1, term - first + 1):
+        if seen.all():
+            break
+        when = period.offset(ahead, "month")
+        own = reported(members, name, when)
+        month = where(~seen & own, members(name, when) - ahead, month)
+        seen |= own
     return members("is_pregnant", period.this_year) & (month >= first) & (month <= term)
 
 

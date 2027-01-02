@@ -128,3 +128,87 @@
     households: {two: *next, one: *home}
   output:
     ne_adc: {2015: [0.0000, 1_172.0000]}  # Only the second receives 4 × $293.
+
+- name: Plain arrays first report month eight in July and nine in August
+  period: 2015
+  input:
+    age: [30]
+    state_code: [NE]
+    is_pregnant: [true]
+    current_pregnancy_month: {2015-07: [8], 2015-08: [9]}
+  output:
+    ne_adc: [1_172.0000]  # May–August, 4 × $293.
+
+- name: Plain arrays with July month eight before a neighbor reporting zeros
+  period: 2015
+  input: &arrays
+    age: [30, 30]
+    state_code: [NE, NE]
+    is_pregnant: [true, true]
+    current_pregnancy_month: {2015-07: [8, 0], 2015-08: [9, 0]}
+  output:
+    ne_adc: [1_172.0000, 0.0000]  # Only the first gets 4 × $293.
+
+- name: Plain arrays with zeros before a neighbor reporting July month eight
+  period: 2015
+  input:
+    <<: *arrays
+    current_pregnancy_month: {2015-07: [0, 8], 2015-08: [0, 9]}
+  output:
+    ne_adc: [0.0000, 1_172.0000]  # Only the second gets 4 × $293.
+
+- name: Plain array zero in June blocks inference from July
+  period: 2015
+  input:
+    age: [30]
+    state_code: [NE]
+    is_pregnant: [true]
+    current_pregnancy_month: {2015-06: [0], 2015-07: [8], 2015-08: [9]}
+  output:
+    ne_adc: [586.0000]  # July and August only, 2 × $293.
+
+- name: First pregnancy entry is month nine in August
+  period: 2015
+  input:
+    <<: *alone
+    people:
+      woman: &august {<<: *november, current_pregnancy_month: {2015-08: 9}}
+  output:
+    ne_adc: {2015: 1_172.0000}  # May–August, 4 × $293.
+
+# LB607, Neb. Rev. Stat. 43-512(3). From September floor(55% × $667) = $366.
+- name: First pregnancy entry is month nine in September
+  period: 2015
+  input:
+    <<: *alone
+    people:
+      woman: &september {<<: *november, current_pregnancy_month: {2015-09: 9}}
+  output:
+    ne_adc: {2015: 1_245.0000}  # June–September, 3 × $293 + $366.
+
+- name: June zero prevents inferring earlier months from September month nine
+  period: 2015
+  input:
+    <<: *alone
+    people:
+      woman: {<<: *november, current_pregnancy_month: {2015-06: 0, 2015-09: 9}}
+  output:
+    ne_adc: {2015: 366.0000}  # Only September, 1 × $366.
+
+- name: August birth before September birth in unrelated homes
+  period: 2015
+  input:
+    people: {woman: *august, neighbor: *september}
+    spm_units: *pair
+    households: *homes
+  output:
+    ne_adc: {2015: [1_172.0000, 1_245.0000]}  # 4 × $293 and 3 × $293 + $366.
+
+- name: September birth before August birth in unrelated homes
+  period: 2015
+  input:
+    people: {woman: *september, neighbor: *august}
+    spm_units: *pair
+    households: *homes
+  output:
+    ne_adc: {2015: [1_245.0000, 1_172.0000]}  # 3 × $293 + $366 and 4 × $293.
