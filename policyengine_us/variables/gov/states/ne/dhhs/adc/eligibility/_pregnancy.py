@@ -29,6 +29,7 @@ def qualifying_pregnancy(members, period, parameters):
     records = entered_values(members, name, period) is not None
     previous = month = np.zeros(members.count, dtype=int)
     seen = np.zeros(members.count, dtype=bool)
+    latest = np.full(members.count, -(term + 1))
     # Include a tenth observation so a run of ones expires after month nine.
     # Pregnancy observations can predate the first modeled grant in 2015.
     for offset in range(term, -1, -1):
@@ -36,6 +37,7 @@ def qualifying_pregnancy(members, period, parameters):
         entry = members(name, when)
         own = reported(members, name, when)
         seen |= own
+        latest = where(own, -offset, latest)
         if records:
             # Another household's entry can turn a blank into an array zero.
             entry = where(own, entry, previous)
@@ -43,15 +45,18 @@ def qualifying_pregnancy(members, period, parameters):
         month = where(repeated, month + 1, min_(entry, term))
         previous = entry
     first = parameters(period).gov.states.ne.dhhs.adc.eligibility.first_pregnancy_month
-    # A first report of eight in July establishes six in May. An explicit
-    # zero also counts as a report and blocks inference for that person.
+    # A first report of eight in July establishes six in May. A zero blocks
+    # this only if it falls after the first month of that pregnancy.
+    answered = np.zeros(members.count, dtype=bool)
     for ahead in range(1, term - first + 1):
-        if seen.all():
-            break
         when = period.offset(ahead, "month")
         own = reported(members, name, when)
-        month = where(~seen & own, members(name, when) - ahead, month)
-        seen |= own
+        entry = members(name, when)
+        begins = ahead - entry + 1
+        idle = (month < 1) | (month > term)
+        open_ = ~seen | (idle & (latest <= begins))
+        month = where(~answered & own & open_, entry - ahead, month)
+        answered |= own
     return members("is_pregnant", period.this_year) & (month >= first) & (month <= term)
 
 

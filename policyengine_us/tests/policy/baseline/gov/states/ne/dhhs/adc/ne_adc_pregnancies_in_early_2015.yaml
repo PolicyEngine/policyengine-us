@@ -212,3 +212,171 @@
     households: *homes
   output:
     ne_adc: {2015: [1_245.0000, 1_172.0000]}  # 3 × $293 + $366 and 4 × $293.
+
+# A zero from before a pregnancy began says nothing about its later months.
+- name: October zero comes before a pregnancy reported at month nine in July
+  period: 2015
+  input:
+    <<: *alone
+    people:
+      woman: &october_zero
+        <<: *november
+        current_pregnancy_month: {2014-10: 0, 2015-07: 9}
+  output:
+    ne_adc: {2015: 1_172.0000}  # Month one is November. April–July, 4 × $293.
+
+- name: November zero falls in month one of a pregnancy reported in July
+  period: 2015
+  input:
+    <<: *alone
+    people:
+      woman: {<<: *november, current_pregnancy_month: {2014-11: 0, 2015-07: 9}}
+  output:
+    ne_adc: {2015: 1_172.0000}  # April–July, 4 × $293.
+
+- name: December zero comes before a pregnancy reported at month nine in September
+  period: 2015
+  input:
+    <<: *alone
+    people:
+      woman: {<<: *november, current_pregnancy_month: {2014-12: 0, 2015-09: 9}}
+  output:
+    ne_adc: {2015: 1_245.0000}  # Month one is January. June–September, 3 × $293 + $366.
+
+- name: March zero ends one pregnancy before another reported in December
+  period: 2015
+  input:
+    <<: *alone
+    people:
+      woman:
+        <<: *november
+        current_pregnancy_month: {2014-06: 1, 2015-03: 0, 2015-12: 9}
+  output:
+    ne_adc: {2015: 2_050.0000}  # January–February and September–December, 2 × $293 + 4 × $366.
+
+- name: October zero before a July birth with a child of four at home
+  period: 2015
+  input:
+    people:
+      woman: {<<: *october_zero, person_id: {2015: 1}}
+      child: {age: {2015: 4}, person_id: {2015: 2}, parent_1_id: {2015: 1}}
+    marital_units:
+      woman: {members: [woman]}
+      child: {members: [child]}
+    tax_units: &with_child
+      one: &mother_and_child {members: [woman, child]}
+    spm_units: *with_child
+    households:
+      one: {<<: *mother_and_child, state_code: {2015: NE}}
+  output:
+    # January–March 3 × $293, April–July 4 × $364, August $293, September–December 4 × $366.
+    ne_adc: {2015: 4_092.0000}
+
+- name: October zero first and a neighbor whose pregnancy ended second
+  period: 2015
+  input:
+    people: {woman: *october_zero, neighbor: *ended}
+    spm_units: *pair
+    households: *homes
+  output:
+    ne_adc: {2015: [1_172.0000, 0.0000]}  # Only the first receives 4 × $293.
+
+- name: Neighbor whose pregnancy ended first and October zero second
+  period: 2015
+  input:
+    people: {neighbor: *ended, woman: *october_zero}
+    spm_units: {two: *two, one: *one}
+    households: {two: *next, one: *home}
+  output:
+    ne_adc: {2015: [0.0000, 1_172.0000]}  # Only the second receives 4 × $293.
+
+# 468 NAC 2-007.02B1 deems parents' income above 300% of the poverty guideline
+# to an unmarried minor of 18. Form 468-000-337 counts the parents in the family,
+# not the minor or her child: 3 × $15,930 / 12 = $3,982.50 a month in 2015.
+- name: Parents earning $90,000 and their pregnant daughter of 18
+  period: 2015
+  input:
+    people:
+      daughter: &eighteen
+        <<: *march
+        age: {2015: 18}
+        person_id: {2015: 1}
+        parent_1_id: {2015: 2}
+        parent_2_id: {2015: 3}
+      mother: &earner
+        age: {2015: 50}
+        person_id: {2015: 2}
+        employment_income: {2015: 90_000}
+      father: &named_father {age: {2015: 52}, person_id: {2015: 3}}
+    marital_units: *generations
+    tax_units: *generations
+    spm_units: {family: *family}
+    households: {family: *family_home}
+  output:
+    ne_adc: {2015: 0.0000}  # $7,500 − $3,982.50 = $3,517.50 a month exceeds $293.
+
+- name: Parents earning $54,000 are over the line for a family of two
+  period: 2015
+  input:
+    people:
+      daughter: *eighteen
+      mother: {<<: *earner, employment_income: {2015: 54_000}}
+      father: *named_father
+    marital_units: *generations
+    tax_units: *generations
+    spm_units: {family: *family}
+    households: {family: *family_home}
+  output:
+    ne_adc: {2015: 0.0000}  # $4,500 − $3,982.50 = $517.50 a month exceeds $293.
+
+- name: Parents earning $10,800 and their pregnant daughter of 18
+  period: 2015
+  input:
+    people:
+      daughter: *eighteen
+      mother: {<<: *earner, employment_income: {2015: 10_800}}
+      father: *named_father
+    marital_units: *generations
+    tax_units: *generations
+    spm_units: {family: *family}
+    households: {family: *family_home}
+  output:
+    ne_adc: {2015: 1_172.0000}  # $900 a month is under the line. March–June, 4 × $293.
+
+- name: Parents earning $90,000 and their pregnant daughter of 25
+  period: 2015
+  input:
+    people:
+      daughter: &grown {<<: *eighteen, age: {2015: 25}}
+      mother: *earner
+      father: *named_father
+    marital_units: *generations
+    tax_units: *generations
+    spm_units: {family: *family}
+    households: {family: *family_home}
+  output:
+    ne_adc: {2015: 1_172.0000}  # She is no minor. March–June, 4 × $293.
+
+- name: Family with a daughter of 25 before a family with a daughter of 18
+  period: 2015
+  input:
+    people:
+      daughter: *grown
+      mother: *earner
+      father: *named_father
+      teenager: *eighteen
+      her_mother: *earner
+      her_father: *named_father
+    marital_units: &four_units
+      <<: *generations
+      teenager: {members: [teenager]}
+      her_parents: {members: [her_mother, her_father]}
+    tax_units: *four_units
+    spm_units:
+      family: *family
+      next: &next_family {members: [teenager, her_mother, her_father]}
+    households:
+      family: *family_home
+      next: {<<: *next_family, state_code: {2015: NE}}
+  output:
+    ne_adc: {2015: [1_172.0000, 0.0000]}  # Only the first receives 4 × $293.

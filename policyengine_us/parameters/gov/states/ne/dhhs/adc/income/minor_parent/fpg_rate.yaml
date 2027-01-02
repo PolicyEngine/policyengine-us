@@ -1,0 +1,12 @@
+description: Nebraska deems the income of a minor parent's parents above this share of the federal poverty guideline to the minor under the Aid to Dependent Children program.
+values:
+  2014-07-08: 3
+metadata:
+  unit: /1
+  period: year
+  label: Nebraska ADC minor parent deeming poverty guideline rate
+  reference:
+    - title: Nebraska DHHS 468-000-337, Income to be deemed to minor parent, July 8, 2014
+      href: https://dhhs.ne.gov/Documents/468-000-337.pdf#page=1
+    - title: 468 NAC 2-007.02B1
+      href: https://dhhs.ne.gov/Documents/Title-468-Complete.pdf#page=33

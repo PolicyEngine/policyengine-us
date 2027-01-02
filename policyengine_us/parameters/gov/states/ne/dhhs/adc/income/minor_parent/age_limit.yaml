@@ -1,0 +1,10 @@
+description: Nebraska treats a parent or pregnant person through this age as a minor when deeming their parents' income under the Aid to Dependent Children program.
+values:
+  2014-07-08: 18
+metadata:
+  unit: year
+  period: year
+  label: Nebraska ADC minor parent age limit
+  reference:
+    - title: 468 NAC 1-004, "minor parent", page dated July 8, 2014
+      href: https://dhhs.ne.gov/Documents/Title-468-Complete.pdf#page=6
