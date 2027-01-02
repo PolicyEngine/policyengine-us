@@ -41,4 +41,23 @@ class pa_ccw_activity_eligible(Variable):
         # All parents must qualify (55 Pa. Code 3042.33).
         n_parents = spm_unit.sum(is_parent)
         n_qualifying = spm_unit.sum(is_parent & individually_eligible)
-        return (n_qualifying >= n_parents) | fallback
+        eligible = n_qualifying >= n_parents
+        # When only children's bills would create a new payment, a dependent
+        # adult may be the unnamed second parent. Keep the zero payment if
+        # that adult fails the activity test and only one parent is known.
+        if period.start.year >= 2024 and has_input_for_period(
+            person.simulation, "pre_subsidy_childcare_expenses", period
+        ):
+            dependent = person("is_tax_unit_dependent", period)
+            possible_parent = dependent & person("is_adult", period) & ~is_parent
+            child_bill = person("pa_ccw_eligible_child", period) & (
+                person("pre_subsidy_childcare_expenses", period) > 0
+            )
+            no_total = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period) == 0
+            eligible = eligible & ~(
+                (n_parents == 1)
+                & no_total
+                & spm_unit.any(child_bill)
+                & spm_unit.any(possible_parent & ~individually_eligible)
+            )
+        return eligible | fallback
