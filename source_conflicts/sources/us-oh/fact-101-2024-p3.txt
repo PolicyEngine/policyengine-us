@@ -1,0 +1,43 @@
+Source: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/Food%20Assistance/Food%20Assistance%20Change%20Letters/2024/FACT_101_-_October_1_2024_Mass_Change.pdf#page=3
+Page 3, text extracted with pdftotext -layout (poppler) from the official PDF.
+
+                                                          Gross Income Standards (200% of poverty)
+                                                           AG Size          Maximum Income
+                                                           1                $2,510
+                                                           2                $3,407
+                                                           3                $4,304
+                                                           4                $5,200
+                                                           5                $6,097
+                                                           6                $6,994
+                                                           7                $7,890
+                                                           8                $8,787
+                                                           each additional  +$897
+
+
+                     Separate AG Income Standards -- Elderly and Disabled AGs Only (165% of poverty)
+                                         AG Size            Maximum Income
+                                         1                  $2,071
+                                         2                  $2,811
+                                         3                  $3,551
+                                         4                  $4,290
+                                         5                  $5,030
+                                         6                  $5,770
+                                         7                  $6,510
+                                         8                  $7,249
+                                         each additional    +$740
+
+Implementation: The changes for the deductions and income guidelines will be implemented in Ohio Benefits via a
+mass change beginning August 30th at 6:00 p.m. and will run through September 2nd at 6:00 a.m. An exception report
+will be created for all cases which Ohio Benefits cannot update automatically. The eligibility worker will be required
+to run the Eligibility Determination/Benefit Calculation (ED/BC), then save and accept the results for those cases to
+implement these changes. Each assistance group affected by this change will receive a notice with the new benefit
+amount that they will receive.
+
+
+
+
+  30 E. Broad Street                                  614 | 000 0000
+  Columbus, Ohio 43215 U.S.A.                         614 | 000 0000
+                                                      jfs.ohio.gov
+
+  The State of Ohio is an Equal Opportunity Employer and Provider of ADA Services

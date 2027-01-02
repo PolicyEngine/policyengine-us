@@ -223,16 +223,23 @@ class ak_ui(Variable):
     child under 18 counts for each named parent in the home, even on another
     return. Marriage is assessed for the child using marital units and
     filing roles. Filing alone or being claimed on a joint return does
-    not show marriage. The head and spouse count eligible dependents on
+    not show marriage. Filing a return entered as married filing separately
+    does. The head and spouse count eligible dependents on
     their return. If the ids establish that neither filer is a parent
     and a parent lives in the home, the child does not count for the filers.
 
-    Without parent ids, a positive own_children_in_household total can
-    cover children on another return when the household establishes how
-    many qualify. Children already counted are part of that total. If
-    grown or married children make it ambiguous, the estimate stays
-    unchanged. A parent missing from both the links and the count can
-    enter the qualifying total directly.
+    A positive own_children_in_household total can also cover children on
+    another return who have an unknown parent and do not name the claimant,
+    when the household establishes how many qualify. Children already
+    counted are part of that total. If a grown child could be meant, or a
+    child in the home names only a parent who lives elsewhere, the estimate
+    stays unchanged. Someone less than 12 years younger than the claimant
+    and any older spouse is not taken for that grown child. A spouse on
+    another return counts there only if the entries show the marriage, for
+    example a marital unit of the two or filing_status SEPARATE on both
+    returns. Without that, a stepchild's baby can be taken for the
+    claimant's own child. A parent missing from both the
+    links and the count can enter the qualifying total directly.
 
     For a grandchild, sibling or other relative on the return, enter only
     the qualifying children in ak_ui_qualifying_children, or 0 if none

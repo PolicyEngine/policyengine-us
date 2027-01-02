@@ -10,17 +10,29 @@ class ma_chip_premium(Variable):
         "Annual Massachusetts MassHealth (combination M-CHIP/S-CHIP) "
         "premium paid by the tax unit for CHIP-eligible children. Per-child "
         "monthly premium capped at a three-child family maximum, tiered by "
-        "the tax unit's income as a fraction of the federal poverty line."
+        "the tax unit's income as a fraction of the federal poverty line. "
+        "American Indian and Alaska Native children owe no premium under "
+        "42 CFR 457.535."
     )
     definition_period = YEAR
     defined_for = StateCode.MA
-    reference = "https://www.law.cornell.edu/regulations/massachusetts/130-CMR-506-011"
+    reference = (
+        "https://www.law.cornell.edu/regulations/massachusetts/130-CMR-506-011",
+        "https://www.ecfr.gov/current/title-42/section-457.535",
+    )
 
     def formula(tax_unit, period, parameters):
-        n_chip_children = add(tax_unit, period, ["is_chip_eligible_child"])
+        person = tax_unit.members
+        # 42 CFR 457.535 bars premiums for American Indian and Alaska Native
+        # children, whatever the family's income.
+        charged_child = person("is_chip_eligible_child", period) & ~person(
+            "is_american_indian_or_alaska_native_for_chip", period
+        )
+        n_chip_children = tax_unit.sum(charged_child)
         income_level = tax_unit("tax_unit_medicaid_income_level", period)
         p = parameters(period).gov.states.ma.hhs.chip.premium
-        per_child = p.per_child.calc(income_level)
-        family_cap = p.family_cap.calc(income_level)
+        # 130 CMR 506.011(B)(3) sets exclusive lower bounds.
+        per_child = p.per_child.calc(income_level, right=True)
+        family_cap = p.family_cap.calc(income_level, right=True)
         monthly = min_(n_chip_children * per_child, family_cap)
         return monthly * MONTHS_IN_YEAR

@@ -38,6 +38,7 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
     )
     reference = (
         "https://www.law.cornell.edu/regulations/oklahoma/OAC-317-35-5-41.6",
+        "https://www.law.cornell.edu/regulations/oklahoma/OAC-317-35-5-42",
         "https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/nursing-facility-services/determining-financial-eligibility-for-care-in-nursing-facility.html",
     )
 
@@ -333,8 +334,19 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
                         )
                     if "employment_income" in earned_sources:
                         wages_64 = np.maximum(_exact_ann_64("employment_income"), 0.0)
+                        # OAC 317:35-5-42(b)(9)(A) counts wages before cafeteria
+                        # plan deductions, so health savings account
+                        # contributions and dependent care benefits stay in. It
+                        # doesn't count medical insurance secured through the
+                        # employer, and (c)(1) leaves out premiums somebody else
+                        # pays directly.
                         pretax_64 = np.maximum(
                             _exact_ann_64("pre_tax_health_insurance_premiums"), 0.0
+                        ) + np.maximum(
+                            _exact_ann_64(
+                                "s_corp_shareholder_health_insurance_premiums"
+                            ),
+                            0.0,
                         )
                         e_tot = e_tot - np.minimum(wages_64, pretax_64)
                     ann_e = np.maximum(e_tot, 0.0)

@@ -168,3 +168,48 @@
   output:
     # Growing both amounts preserves the excess over 2 x $3,000.27.
     ut_ui_monetarily_eligible: {2026: false, 2027: false}
+
+- name: The monetary requirement of each year from 2015 to 2026
+  period: 2026
+  input:
+    people:
+      at_the_requirement:
+        ut_ui_base_period_wages: {2015: 3_400, 2016: 3_500, 2017: 3_600, 2018: 3_700, 2019: 3_800, 2020: 3_900, 2021: 4_200, 2022: 4_500, 2023: 4_800, 2024: 5_100, 2025: 5_300, 2026: 5_500}
+        ut_ui_high_quarter_wages: {2015: 1_700, 2016: 1_750, 2017: 1_800, 2018: 1_850, 2019: 1_900, 2020: 1_950, 2021: 2_100, 2022: 2_250, 2023: 2_400, 2024: 2_550, 2025: 2_650, 2026: 2_750}
+        ut_ui_quarters_with_wages: {2015: 4, 2016: 4, 2017: 4, 2018: 4, 2019: 4, 2020: 4, 2021: 4, 2022: 4, 2023: 4, 2024: 4, 2025: 4, 2026: 4}
+      a_cent_below:
+        ut_ui_base_period_wages: {2015: 3_399.99, 2016: 3_499.99, 2017: 3_599.99, 2018: 3_699.99, 2019: 3_799.99, 2020: 3_899.99, 2021: 4_199.99, 2022: 4_499.99, 2023: 4_799.99, 2024: 5_099.99, 2025: 5_299.99, 2026: 5_499.99}
+        ut_ui_high_quarter_wages: {2015: 1_700, 2016: 1_750, 2017: 1_800, 2018: 1_850, 2019: 1_900, 2020: 1_950, 2021: 2_100, 2022: 2_250, 2023: 2_400, 2024: 2_550, 2025: 2_650, 2026: 2_750}
+        ut_ui_quarters_with_wages: {2015: 4, 2016: 4, 2017: 4, 2018: 4, 2019: 4, 2020: 4, 2021: 4, 2022: 4, 2023: 4, 2024: 4, 2025: 4, 2026: 4}
+    households:
+      household:
+        members: [at_the_requirement, a_cent_below]
+        state_code: {2015: UT, 2016: UT, 2017: UT, 2018: UT, 2019: UT, 2020: UT, 2021: UT, 2022: UT, 2023: UT, 2024: UT, 2025: UT, 2026: UT}
+  output:
+    # The highest quarter holds half the requirement, so 1.5 times it is reached.
+    ut_ui_monetarily_eligible: {2015: [true, false], 2016: [true, false], 2017: [true, false], 2018: [true, false], 2019: [true, false], 2020: [true, false], 2021: [true, false], 2022: [true, false], 2023: [true, false], 2024: [true, false], 2025: [true, false], 2026: [true, false]}
+
+- name: A claim keeps the monetary requirement of the year in which it began
+  period: 2026
+  input:
+    # The first two began on December 28, 2025, four days before 2026.
+    state_code: [UT, UT, UT, UT]
+    ut_ui_high_quarter_wages: [2_000, 2_000, 2_000, 2_000]
+    ut_ui_base_period_wages: [5_300, 5_299.99, 5_499.99, 5_500]
+    ut_ui_quarters_with_wages: [3, 3, 3, 3]
+    unemployment_insurance_benefit_year_start_day: [-4, -4, 4, 0]
+  output:
+    # 2025 asks for $5,300 and 2026 for $5,500.
+    ut_ui_monetarily_eligible: [true, false, false, true]
+
+- name: The monetary requirement of 2014 for a claim that runs into 2015
+  period: 2015
+  input:
+    state_code: [UT, UT, UT]
+    ut_ui_high_quarter_wages: [1_500, 1_500, 1_500]
+    ut_ui_base_period_wages: [3_300, 3_299.99, 3_399.99]
+    ut_ui_quarters_with_wages: [3, 3, 3]
+    unemployment_insurance_benefit_year_start_day: [-4, -4, 4]
+  output:
+    # 2014 asks for $3,300 and 2015 for $3,400.
+    ut_ui_monetarily_eligible: [true, false, false]

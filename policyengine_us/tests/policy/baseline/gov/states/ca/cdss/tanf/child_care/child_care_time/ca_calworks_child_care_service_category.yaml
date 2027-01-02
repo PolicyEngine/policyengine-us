@@ -7,14 +7,14 @@
   output:
     ca_calworks_child_care_full_time: false
 
-- name: Hourly child care with weekly hours more than 30 is part time service.
+- name: Thirty hours a week rule out hourly care, so it is paid as full time weekly care.
   period: 2023
   input:
     ca_calworks_child_care_time_category: HOURLY
     childcare_hours_per_week: 30
     state_code: CA
   output:
-    ca_calworks_child_care_full_time: false
+    ca_calworks_child_care_full_time: true
 
 - name: Daily child care with weekly hours less than 30 is full time service.
   period: 2023
@@ -69,3 +69,93 @@
     state_code: CA
   output:
     ca_calworks_child_care_full_time: true
+
+# CDSS Child Care Bulletin 24-04: full-time care means 25 or more hours a week
+# from March 1, 2024, down from 30.
+- name: Weekly child care of 25 hours is part time in February 2024.
+  period: 2024-02
+  input:
+    ca_calworks_child_care_time_category: WEEKLY
+    childcare_hours_per_week: {2024: 25}
+    state_code: {2024: CA}
+  output:
+    ca_calworks_child_care_full_time: false
+
+- name: Weekly child care of 25 hours is full time from March 2024.
+  period: 2024-03
+  input:
+    ca_calworks_child_care_time_category: WEEKLY
+    childcare_hours_per_week: {2024: 25}
+    state_code: {2024: CA}
+  output:
+    ca_calworks_child_care_full_time: true
+
+- name: Monthly child care of 24 hours a week stays part time after March 2024.
+  period: 2024-03
+  input:
+    ca_calworks_child_care_time_category: MONTHLY
+    childcare_hours_per_week: {2024: 24}
+    state_code: {2024: CA}
+  output:
+    ca_calworks_child_care_full_time: false
+
+# The bulletin averages a month's hours of need over 4.33 weeks.
+- name: Days a month set full-time care when no days a week are entered.
+  period: 2026-01
+  input:
+    people:
+      twenty_days:
+        ca_calworks_child_care_time_category: MONTHLY
+        childcare_hours_per_day: 6
+        childcare_attending_days_per_month: 20
+      eighteen_days:
+        ca_calworks_child_care_time_category: MONTHLY
+        childcare_hours_per_day: 6
+        childcare_attending_days_per_month: 18
+      twenty_days_paid_weekly:
+        ca_calworks_child_care_time_category: WEEKLY
+        childcare_hours_per_day: 6
+        childcare_attending_days_per_month: 20
+      weekly_hours_entered:
+        ca_calworks_child_care_time_category: MONTHLY
+        childcare_hours_per_week: 24
+        childcare_hours_per_day: 6
+        childcare_attending_days_per_month: 20
+    households:
+      household:
+        members: [twenty_days, eighteen_days, twenty_days_paid_weekly, weekly_hours_entered]
+        state_code: CA
+  output:
+    # 20 * 6 / 4.33 = 27.7 hours a week and 18 * 6 / 4.33 = 24.9. Twenty days
+    # paid weekly are five days a week.
+    ca_calworks_child_care_full_time: [true, false, true, false]
+
+- name: Three eight-hour days a week stay part-time when only days a month are entered.
+  period: 2026-01
+  input:
+    ca_calworks_child_care_time_category: WEEKLY
+    childcare_hours_per_day: 8
+    # Three days a week average 3 * 52 / 12 = 13 days a month over the year.
+    childcare_attending_days_per_month: 13
+    state_code: CA
+  output:
+    # 13 / 4.33 is three days: 24 hours a week, under 25.
+    ca_calworks_child_care_full_time: false
+
+- name: Zero hours entered for one child don't fall back to the schedule.
+  period: 2026-01
+  input:
+    people:
+      zero_entered:
+        childcare_hours_per_week: 0
+        childcare_hours_per_day: 8
+        childcare_days_per_week: 5
+      left_out:
+        childcare_hours_per_day: 8
+        childcare_days_per_week: 5
+    households:
+      household:
+        members: [zero_entered, left_out]
+        state_code: CA
+  output:
+    ca_calworks_child_care_full_time: [false, true]

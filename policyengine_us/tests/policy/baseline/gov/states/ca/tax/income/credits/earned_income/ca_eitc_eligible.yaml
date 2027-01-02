@@ -790,3 +790,41 @@
     ca_eitc_eligible: false
     ca_eitc: 0
     ca_yctc: 0
+
+- name: 2026 filer with investment income at the CalEITC limit is eligible
+  period: 2026
+  input:
+    people:
+      person_1:
+        age: 30
+        employment_income: 5_000
+    tax_units:
+      tax_unit:
+        members: [person_1]
+        eitc_relevant_investment_income: 4_978
+    households:
+      household:
+        members: [person_1]
+        state_code: CA
+  output:
+    # 2026 FTB 3514 booklet, Step 2: https://www.ftb.ca.gov/forms/2026/2026-3514-booklet.html
+    ca_eitc_eligible: true
+
+- name: 2026 filer with investment income one dollar above the CalEITC limit is not eligible
+  period: 2026
+  input:
+    people:
+      person_1:
+        age: 30
+        employment_income: 5_000
+    tax_units:
+      tax_unit:
+        members: [person_1]
+        eitc_relevant_investment_income: 4_979
+    households:
+      household:
+        members: [person_1]
+        state_code: CA
+  output:
+    # 2026 FTB 3514 booklet, Step 2: https://www.ftb.ca.gov/forms/2026/2026-3514-booklet.html
+    ca_eitc_eligible: false

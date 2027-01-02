@@ -11,10 +11,12 @@ class wy_ssp_monthly_gambling_winnings(Variable):
     unit = USD
     documentation = (
         "Enter cash gambling winnings, including lottery prizes, in the "
-        "month received. If providing the full-year gross total in "
-        "gambling_winnings, include these amounts in that total. The model "
-        "subtracts wy_ssp_noncash_gambling_winnings and spreads any remaining "
-        "annual cash winnings evenly over the year."
+        "month received. Enter zero for a month without winnings. An amount "
+        "entered here for the whole year counts one twelfth in each month. "
+        "Include these amounts in gambling_winnings. After subtracting "
+        "wy_ssp_noncash_gambling_winnings and the cash entered here, one "
+        "twelfth of the remaining annual winnings counts in each month "
+        "that is not entered as zero."
     )
     reference = (
         "https://wyoleg.gov/statutes/compress/title42.pdf#page=7",

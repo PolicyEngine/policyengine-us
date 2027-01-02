@@ -3,9 +3,8 @@ from policyengine_core.periods import instant
 
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _co_resident_spouse_index,
     _ssi_absent_spouse_total,
-    _ssi_couple_total,
-    _ssi_spouse_index,
 )
 
 
@@ -35,10 +34,21 @@ class MNMSALivingArrangement(Enum):
         )
 
 
+def msa_couple_total(person, year, values):
+    """Each person's value plus their co-resident spouse's, if they have one.
+
+    MSA keeps spouses without a residence a couple (Combined Manual 0020.21).
+    SSI treats them as individuals.
+    """
+    values = np.asarray(values, dtype=float)
+    spouse = _co_resident_spouse_index(person, year)
+    return values + where(spouse >= 0, values[np.maximum(spouse, 0)], 0)
+
+
 def effective_arrangement(person, period):
     """Use a co-resident spouse's couple entry for an unsettled person."""
     own = person("mn_msa_living_arrangement", period)
-    spouse = _ssi_spouse_index(person, period)
+    spouse = _co_resident_spouse_index(person, period)
     other = own[max_(spouse, 0)]
     LA = own.possible_values
     share = (spouse >= 0) & (own == LA.UNSETTLED) & LA.is_couple(other)
@@ -110,10 +120,10 @@ class mn_msa_living_arrangement(Variable):
         "or displaced (mn_msa_is_displaced_by_disaster for either member "
         "of a qualifying couple), unless SSI places them in another person's "
         "household. From April 2024, displacement requires the person's "
-        "own SSI arrangement A (OWN_HOUSEHOLD). Homelessness still qualifies "
-        "a child in the parental household (arrangement C). "
-        "A homeless child also counts as living alone when parental income "
-        "alone prevents an SSI payment. "
+        "own SSI arrangement A (OWN_HOUSEHOLD). A homeless child with a "
+        "parent has arrangement A too, and SSI counts none of the parent's "
+        "income. Homeless spouses who both qualify stay a couple here, "
+        "although SSI pays each of them as an individual. "
         "Since January 2018 the state also treats a person in a shared home "
         "as living alone if they are a separate household: somebody who 'Is "
         "subject to an individual written lease or rental agreement', "
@@ -173,7 +183,7 @@ class mn_msa_living_arrangement(Variable):
             "ssi_public_institution_exclusion_applies", period
         )
         both_qualify = (
-            _ssi_couple_total(
+            msa_couple_total(
                 person,
                 period.this_year,
                 (qualifies & at_home).astype(int),
@@ -183,16 +193,15 @@ class mn_msa_living_arrangement(Variable):
         # Subd. 3(c) and (d) set lower standards for a person or couple who
         # resides with others. Combined Manual 0020.21 counts "minor children
         # but excluding spouse", and SSI's arrangement B, another person's
-        # household.
+        # household. Count only people at home in both totals.
         at_home = at_home.astype(int)
-        self_and_spouse = _ssi_couple_total(person, period.this_year, at_home)
+        self_and_spouse = msa_couple_total(person, period.this_year, at_home)
         shares_home = person.household.sum(at_home) > self_and_spouse
         if period.start.year >= 2019:
             # Social Security assigns homeless people to arrangement A
             # (POMS SI 00835.060 E.1). That
             # includes a child with a parent, because a family without a
-            # residence isn't a household (SI 01310.140 A), although the
-            # model's SSI has its own arrangement for the child. The $30 in a
+            # residence isn't a household (SI 01310.140 A). The $30 in a
             # Medicaid facility (arrangement D) doesn't count, and SSI's
             # reduced rate (arrangement B) still means living with others,
             # below. A spouse's SSI counts only for a couple in the community.
@@ -201,14 +210,14 @@ class mn_msa_living_arrangement(Variable):
             own_ssi = (ssi > 0) & ~in_medicaid_facility
             receives_ssi = where(
                 both_qualify,
-                _ssi_couple_total(person, period.this_year, own_ssi.astype(int)) > 0,
+                msa_couple_total(person, period.this_year, own_ssi.astype(int)) > 0,
                 own_ssi,
             )
             homeless = person.household("is_homeless", period.this_year)
             displaced = person("mn_msa_is_displaced_by_disaster", period)
             displaced = where(
                 both_qualify,
-                _ssi_couple_total(person, period.this_year, displaced.astype(int)) > 0,
+                msa_couple_total(person, period.this_year, displaced.astype(int)) > 0,
                 displaced,
             )
             # Combined Manual 0020.21 (April 2024, p. 17, and January 2026,
@@ -220,8 +229,8 @@ class mn_msa_living_arrangement(Variable):
                     federal_arrangement
                     == federal_arrangement.possible_values.OWN_HOUSEHOLD
                 )
-            # SI 01310.140 B.1.b excludes parental deeming without a residence.
-            # Only restore the arrangement here. SSI itself is unchanged.
+            # SSI deems no parent's income without a residence (SI 01310.140
+            # B.1.b), so this only applies when a deemed amount is entered.
             deemed = person(
                 "ssi_unearned_income_deemed_from_ineligible_parent_monthly", period
             )
@@ -249,7 +258,7 @@ class mn_msa_living_arrangement(Variable):
         )
         with_others = shares_home | in_anothers_home
         couple_with_others = (
-            _ssi_couple_total(person, period.this_year, with_others.astype(int)) > 0
+            msa_couple_total(person, period.this_year, with_others.astype(int)) > 0
         )
         # Since January 2018 a separate household in a shared home counts as
         # living alone: an individual written lease, separate meals and
@@ -266,7 +275,7 @@ class mn_msa_living_arrangement(Variable):
         )
         settled = where(
             both_qualify,
-            _ssi_couple_total(person, period.this_year, settled.astype(int)) > 0,
+            msa_couple_total(person, period.this_year, settled.astype(int)) > 0,
             settled,
         )
         unsettled = (
@@ -277,7 +286,7 @@ class mn_msa_living_arrangement(Variable):
         unsettled = unsettled | (in_medicaid_facility & person.spm_unit.any(unsettled))
         continuous = person("mn_msa_received_since_before_1994", period)
         pre_1994 = both_qualify & (
-            _ssi_couple_total(person, period.this_year, continuous.astype(int)) == 2
+            msa_couple_total(person, period.this_year, continuous.astype(int)) == 2
         )
         # mn_msa_payment_category applies the facility standard and the
         # exceptions of subd. 2.

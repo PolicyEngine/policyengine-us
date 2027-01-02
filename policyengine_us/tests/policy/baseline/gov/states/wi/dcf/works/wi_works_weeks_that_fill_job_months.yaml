@@ -88,7 +88,8 @@
         weeks_worked: 29
         wi_works_in_unsubsidized_employment: {2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
       fewerChild: {age: 5}
-      # 32 weeks cannot fit. 30 x 32 / 52 = 18.5 hours stay, 12 x $327.
+      # 32 weeks run 1.67 past 7 x 52 / 12 = 30.33, less than a month.
+      # 30 hours give $0, then 5 x $653.
       moreParent:
         age: 34
         employment_income: 10_400
@@ -180,9 +181,9 @@
       fiveMonths: {members: [fiveMonthsParent, fiveMonthsChild], state_code: WI}
   output:
     wi_works:
-      2026: [3265, 3265, 4791, 4791, 5554, 6310, 4791, 3924, 3265, 3924, 4571]
-      2026-07: [0, 0, 218, 218, 327, 435, 218, 327, 0, 327, 653]
-      2026-08: [653, 653, 653, 653, 653, 653, 653, 327, 653, 327, 653]
+      2026: [3265, 3265, 4791, 4791, 5554, 6310, 4791, 3265, 3265, 3924, 4571]
+      2026-07: [0, 0, 218, 218, 327, 435, 218, 0, 0, 327, 653]
+      2026-08: [653, 653, 653, 653, 653, 653, 653, 653, 653, 327, 653]
 
 - name: Weeks that fill the job months keep the usual hours in the other order
   period: 2026
@@ -211,7 +212,8 @@
         weeks_worked: 30
         wi_works_in_unsubsidized_employment: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
       answeredChild: {age: 5}
-      # 32 weeks cannot fit. 30 x 32 / 52 = 18.5 hours stay, 12 x $327.
+      # 32 weeks run 1.67 past 7 x 52 / 12 = 30.33, less than a month.
+      # 30 hours give $0, then 5 x $653.
       moreParent:
         age: 34
         employment_income: 10_400
@@ -336,6 +338,6 @@
       thirty: {members: [thirtyParent, thirtyChild], state_code: WI}
   output:
     wi_works:
-      2026: [4571, 3924, 3265, 3924, 4791, 6310, 5554, 4791, 4791, 3265, 3265]
-      2026-07: [653, 327, 0, 327, 218, 435, 327, 218, 218, 0, 0]
-      2026-08: [653, 327, 653, 327, 653, 653, 653, 653, 653, 653, 653]
+      2026: [4571, 3924, 3265, 3265, 4791, 6310, 5554, 4791, 4791, 3265, 3265]
+      2026-07: [653, 327, 0, 0, 218, 435, 327, 218, 218, 0, 0]
+      2026-08: [653, 327, 653, 653, 653, 653, 653, 653, 653, 653, 653]

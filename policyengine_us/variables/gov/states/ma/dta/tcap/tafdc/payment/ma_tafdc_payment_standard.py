@@ -14,9 +14,16 @@ class ma_tafdc_payment_standard(Variable):
         in_public_housing = spm_unit.household("is_in_public_housing", period)
         p = parameters(period).gov.states.ma.dta.tcap.tafdc.eligibility.income_limit
         # Per 106 CMR 704.236, a teen parent's parents and their other
-        # dependents are not in the teen parent's filing unit.
-        excluded = spm_unit.members("ma_tafdc_excluded_from_teen_parent_unit", period)
-        unit_size = spm_unit("spm_unit_size", period) - spm_unit.sum(excluded)
+        # dependents are not in the teen parent's filing unit. An unrelated
+        # child is outside the unit too, unless the child is a parent or pregnant.
+        left_out = spm_unit.members(
+            "ma_tafdc_excluded_from_teen_parent_unit", period
+        ) | ~spm_unit.members("ma_tafdc_assistance_unit_member", period)
+        size = spm_unit("spm_unit_size", period)
+        # Another unit's size input can leave this one at zero.
+        unit_size = max_(
+            0, where(size > 0, size, spm_unit.nb_persons()) - spm_unit.sum(left_out)
+        )
         capped_unit_size = min_(unit_size, p.max_unit_size)
         additional_people_in_unit = max_(0, unit_size - p.max_unit_size)
         # Calculate the base income limit for non-teen parents

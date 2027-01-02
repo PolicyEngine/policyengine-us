@@ -216,14 +216,9 @@
     households:
       home_a: {members: [parent_a, partner_a, younger_a, older_a], state_code: DE}
   output:
-    # January, month 1 of the disregards: the child on SSI stays out. Three people get $338.
-    # From February the partner's open place makes everybody count, with the $500 a month of
-    # the child on SSI. 75% of the poverty guideline for four is $2,062.50.
-    # Months 2 to 4: ($900 - $90 - $30) * 2/3 + $500 = $1,020. ($2,062.50 - $1,020) / 2 =
-    # $521.25, above the $407 payment standard.
-    # Months 5 to 12: $900 - $90 - $30 + $500 = $1,280. ($2,062.50 - $1,280) / 2 = $391.25,
-    # paid as $391, also from October, when the standard of need is rounded.
-    # $338 + 3 * $407 + 8 * $391 = $4,687. By law it is 9 * $338 + 3 * $405 = $4,257 if the
-    # partner is a parent of the child of 9. If not, two people count, and from October
-    # ($1,353 - $780) / 2 = $286.50 is below $324: 9 * $270 + 3 * $286 = $3,288.
-    de_tanf: 4_687
+    # The child on SSI stays out all year, also while the partner's place is open, because
+    # the child of 9 is in the unit. The $500 a month doesn't count. Three people get
+    # 9 * $338 + 3 * $405 = $4,257. By law that is right if the partner is a parent of the
+    # child of 9. If not, two people count, and from October ($1,353 - $780) / 2 = $286.50
+    # is below $324: 9 * $270 + 3 * $286 = $3,288.
+    de_tanf: 4_257

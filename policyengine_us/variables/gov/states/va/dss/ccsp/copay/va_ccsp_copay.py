@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.va.dss.ccsp.eligibility._va_ccsp_named_parents import (
+    uncovered_children,
+)
+from policyengine_us.variables.gov.states.va.dss.ccsp.eligibility.va_ccsp_income_eligible import (
+    income_by_unit,
+)
 from policyengine_us.variables.gov.states.va.dss.ccsp.va_ccsp_reimbursable_days import (
     payable_days,
 )
@@ -26,7 +32,8 @@ class va_ccsp_copay(Variable):
 
     # The October 17 rule applies to the October model month.
     def formula_2018_10_01(spm_unit, period, parameters):
-        countable_income = max_(spm_unit("va_ccsp_countable_income", period), 0)
+        income, _ = income_by_unit(spm_unit, period, parameters)
+        countable_income = max_(income, 0)
         return _family_copay(spm_unit, period, parameters, countable_income)
 
 
@@ -49,6 +56,7 @@ def _family_copay(spm_unit, period, parameters, countable_income):
     in_paid_care = payable_days(person, period) > 0
     # Out-of-state care has no payable rate and cannot add a copay.
     in_paid_care &= person("va_ccsp_daily_mrr", period) > 0
+    in_paid_care &= ~uncovered_children(spm_unit, period, parameters)
     n_eligible_children = spm_unit.sum(eligible_child & in_paid_care)
     n_assessed = min_(n_eligible_children, p.max_children)
 

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.credits.retirement_savings.savers_credit_employer_pension_distributions import (
+    pension_for_filer,
+)
 
 
 class savers_credit_qualified_contributions(Variable):
@@ -27,7 +30,9 @@ class savers_credit_qualified_contributions(Variable):
         # Form 8880 line 4. The ABLE input already covers the testing
         # period and spouse. The list includes this year's own payments.
         distributions = add(person, period, p.distributions)
-        if "retirement_distributions" in p.distributions:
+        accounts = "retirement_distributions" in p.distributions
+        pensions = "savers_credit_employer_pension_distributions" in p.distributions
+        if accounts or pensions:
             joint_filer = person.tax_unit("tax_unit_is_joint", period) & person(
                 "is_tax_unit_head_or_spouse", period
             )
@@ -37,14 +42,20 @@ class savers_credit_qualified_contributions(Variable):
                 year = period.offset(-offset, "year")
                 if year.start.year < 2015:
                     continue
-                own = person("retirement_distributions", year)
-                if offset:
-                    distributions = distributions + own
                 paired = (
                     joint_filer
                     & person.tax_unit("tax_unit_is_joint", year)
                     & person("is_tax_unit_head_or_spouse", year)
                 )
-                combined = person.tax_unit.sum(where(paired, own, 0))
-                distributions = distributions + where(paired, combined - own, 0)
+                if accounts:
+                    own = person("retirement_distributions", year)
+                    if offset:
+                        distributions = distributions + own
+                    combined = person.tax_unit.sum(where(paired, own, 0))
+                    distributions = distributions + where(paired, combined - own, 0)
+                # This year's pension already includes the spouse's share.
+                if offset and pensions:
+                    distributions = distributions + pension_for_filer(
+                        person, year, period, paired, parameters
+                    )
         return max_(contributions - distributions, 0)

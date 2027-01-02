@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ar.tax.income.ar_files_separately import (
+    files_separately,
+)
 
 
 class ar_income_tax_before_non_refundable_credits_unit(Variable):
@@ -14,7 +17,7 @@ class ar_income_tax_before_non_refundable_credits_unit(Variable):
     defined_for = StateCode.AR
 
     def formula(tax_unit, period, parameters):
-        filing_separately = tax_unit("ar_files_separately", period)
+        filing_separately = files_separately(tax_unit, period, parameters)
         itax_indiv = add(
             tax_unit,
             period,

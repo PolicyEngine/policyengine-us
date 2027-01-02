@@ -122,3 +122,64 @@
   output:
     # 12,000 - 9,000 = 3,000 of includible pay in 2026.
     traditional_ira_deduction: 3_000
+
+# IRC 219(b)(1)(B) caps each deduction at includible compensation.
+# The two unrelated caregivers have 45,000 - 25,000 = 20,000 and
+# 27,000 - 25,000 = 2,000. Each can deduct at most the 5,000 paid.
+- name: Caregivers with supplied taxable compensation above and below the payment
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: &caregivers
+      age: [40, 40]
+      state_code: [TX, TX]
+      ira_active_participant: [false, false]
+      qualified_medicaid_waiver_payments: [25_000, 25_000]
+      traditional_ira_contributions: [5_000, 5_000]
+    employment_income: [45_000, 27_000]
+    ira_compensation: [20_000, 2_000]
+  output:
+    traditional_ira_deduction: [5_000.0000, 2_000.0000]
+
+- name: Caregivers with supplied taxable compensation in reverse order
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *caregivers
+    employment_income: [27_000, 45_000]
+    ira_compensation: [2_000, 20_000]
+  output:
+    traditional_ira_deduction: [2_000.0000, 5_000.0000]
+
+- name: Caregivers with calculated compensation above and below the payment
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *caregivers
+    employment_income: [45_000, 27_000]
+  output:
+    traditional_ira_deduction: [5_000.0000, 2_000.0000]
+
+- name: Caregivers with calculated compensation in reverse order
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *caregivers
+    employment_income: [27_000, 45_000]
+  output:
+    traditional_ira_deduction: [2_000.0000, 5_000.0000]
+
+- name: Caregivers with supplied compensation one cent below, at and above the payment
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    age: [40, 40, 40]
+    state_code: [TX, TX, TX]
+    ira_active_participant: [false, false, false]
+    employment_income: [29_999.99, 30_000, 30_000.01]
+    qualified_medicaid_waiver_payments: [25_000, 25_000, 25_000]
+    ira_compensation: [4_999.99, 5_000, 5_000.01]
+    traditional_ira_contributions: [5_000, 5_000, 5_000]
+  output:
+    # Only the first caregiver has less includible pay than the 5,000 paid.
+    traditional_ira_deduction: [4_999.9900, 5_000.0000, 5_000.0000]

@@ -16,6 +16,13 @@ class de_ui(Variable):
     is the weekly payable amount times the weeks claimed, less any waiting
     week, up to the maximum benefit, with no separate cap on weeks.
 
+    Base period. The wage inputs describe the base period that applies to the
+    claim (§ 3302(3)): the regular one, the first four of the last five completed
+    quarters, or the alternate one, the four latest completed quarters, for a
+    claimant whose wages in the regular one are too low. The tests and the
+    amounts are the same for both. The model does not choose between them or
+    check the choice. de_ui_base_period_wages says how to tell which applies.
+
     Later benefit years. "Wages paid to an individual prior to the date on
     which the individual filed a valid claim for benefits, but not paid until
     after the base period for such claim, may be considered as wages in a
@@ -104,6 +111,13 @@ class de_ui(Variable):
       $4,500 for the 10-times test, $20,700 in two quarters for the highest
       weekly benefit amount and $23,400 in all for the highest maximum benefit.
       The check for typing errors allows for the difference.
+    - Which base period the new claim uses: put the regular one to the 10-times
+      test first. That shows which of its wages count: all of them if the claimant
+      meets the test, and otherwise the wages left. If those are $720 or more,
+      the regular one applies. If they are less, whether the test was met or not,
+      describe the alternate one in all six wage inputs. It gets its own 10-times
+      test, with the weekly benefit amount from all its wages, and the same pay is
+      lost if the claimant falls short there.
     - If the regular base period held too few wages, the earlier claim rested
       on the four latest completed quarters instead (§ 3302(3)). That base
       period ended with the last quarter completed before its year began, so
@@ -111,8 +125,10 @@ class de_ui(Variable):
       2025. The pay of October to December 2024 then stays, though the earlier
       claim used it too. We found no rule that takes it out.
     - The dates matter near the end of a quarter. A claim filed Friday, January
-      2, 2026 has a year that began December 28, 2025 and a base period that
-      ended June 30, 2025, so pay from July 1, 2025 to January 1, 2026 is lost.
+      2, 2026 has a year that began December 28, 2025 and a regular base period
+      that ended June 30, 2025, so pay from July 1, 2025 to January 1, 2026 is
+      lost. If that claim rested on the alternate one, which ended September 30,
+      2025, only pay from October 1, 2025 to January 1, 2026 is lost.
     - A new claim whose year begins six or more quarters after the quarter of
       the earlier filing has none of these wages in its base period, so nothing
       is taken away.
@@ -322,10 +338,7 @@ class de_ui(Variable):
       work less than them.
 
     Not modeled:
-    - The base period of the four latest completed quarters for the new claim,
-      when the regular one holds too few wages (§ 3302(3)). A claimant whose
-      wages left are too low may qualify on it, but the model then pays
-      nothing.
+    - The choice between the regular and the alternate base period.
     - Non-monetary eligibility under § 3315(1) to (4), such as registration,
       weekly claims, being able and available to work and seeking it, and
       reemployment services; disqualifications (§ 3314); limits on seasonal

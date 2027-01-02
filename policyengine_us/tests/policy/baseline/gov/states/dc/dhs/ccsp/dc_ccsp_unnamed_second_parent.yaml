@@ -1,7 +1,7 @@
 # Policy manual 2.5.5: the family holds the child's resident parents, not other
 # adults. When a child names one parent and leaves the second blank, another
-# adult of a fitting age may be that parent, and the entries can't tell. The
-# whole unit then counts, as before October 2024. $98.65 is the daily toddler rate.
+# adult of a fitting age may be that parent, and the entries can't tell. That
+# adult then counts, with spouse and children. $98.65 is the daily toddler rate.
 - name: A second parent whom the child leaves blank may be the other adult
   period: 2026-01
   absolute_error_margin: 0.01

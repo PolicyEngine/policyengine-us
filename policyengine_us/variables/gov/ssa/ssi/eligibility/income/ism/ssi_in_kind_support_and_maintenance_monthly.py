@@ -1,12 +1,21 @@
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
     annual_input,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._monthly_input import (
+    monthly_input,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ism.ssi_in_kind_support_month import (
     SSIInKindSupportMonth,
     _support_periods,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_larger,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ism.ssi_pmv_applies import (
+    ssi_own_support_counts,
+)
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
 )
 from policyengine_us.model_api import *
 
@@ -60,3 +69,27 @@ def ssi_own_shelter_support_value(person, period):
         for month, selected in _support_periods(person, period, second_month):
             actual = where(selected, person("ssi_shelter_support_value", month), actual)
     return actual
+
+
+def individual_ism(person, period, parameters):
+    """One spouse's support when a state separates spouses SSI computes jointly."""
+    applies = ssi_own_support_counts(person, period, parameters)
+    p = parameters(period).gov.ssa.ssi
+    cap = (
+        p.amount.individual * p.income.ism.pmv_fbr_fraction
+        + p.income.exclusions.general
+    )
+    actual = ssi_own_shelter_support_value(person, period)
+    ism = applies * where(actual > 0, actual, cap)
+    # As in the formula above, an entered total replaces the budget, but only
+    # for the people who entered one: Core stores zero for everybody else.
+    name = "ssi_in_kind_support_and_maintenance"
+    supplied = annual_input(person, period, name)
+    if supplied is not None:
+        entered = reported(person, name, period.this_year)
+        ism = where(entered, supplied / MONTHS_IN_YEAR, ism)
+    supplied = monthly_input(person, period, f"{name}_monthly")
+    if supplied is not None:
+        ism = where(reported(person, f"{name}_monthly", period), supplied, ism)
+    # 20 CFR 416.1140(b)(1): support never counts above the presumed value.
+    return min_(ism, cap)

@@ -1,0 +1,180 @@
+# Infant weekly rates from DHS-6441F, multiplied by 52 / 12.
+# Becker center: 274 * 52 / 12 = 1187.3333.
+# Aitkin center: 245 * 52 / 12 = 1061.6667.
+- name: Becker alone
+  period: 2026-01
+  input:
+    state_code: MN
+    county: BECKER_COUNTY_MN
+    age: 0
+    childcare_hours_per_week: 45
+    mn_ccap_provider_type: CHILD_CARE_CENTER
+  output:
+    mn_ccap_provider_rate: 1187.3333
+
+- name: No county alone defaults to Aitkin
+  period: 2026-01
+  input: &alone
+    state_code: MN
+    age: 0
+    childcare_hours_per_week: 45
+    mn_ccap_provider_type: CHILD_CARE_CENTER
+  output:
+    mn_ccap_provider_rate: 1061.6667
+
+# Main stops on UNKNOWN in both orders.
+- name: Becker then no county
+  period: 2026-01
+  input:
+    people: &children
+      a: &infant
+        age: 0
+        childcare_hours_per_week: 45
+        mn_ccap_provider_type: CHILD_CARE_CENTER
+      b: *infant
+    households:
+      first: {members: [a], state_code: MN, county: BECKER_COUNTY_MN}
+      second: {members: [b], state_code: MN}
+  output:
+    mn_ccap_provider_rate: [1187.3333, 1061.6667]
+
+- name: No county then Becker
+  period: 2026-01
+  input:
+    people: *children
+    households:
+      first: {members: [a], state_code: MN}
+      second: {members: [b], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    mn_ccap_provider_rate: [1061.6667, 1187.3333]
+
+# Main stops on the blank county_str in both orders.
+- name: Becker string then no county
+  period: 2026-01
+  input:
+    people: *children
+    households:
+      first: {members: [a], state_code: MN, county_str: BECKER_COUNTY_MN}
+      second: {members: [b], state_code: MN}
+  output:
+    mn_ccap_provider_rate: [1187.3333, 1061.6667]
+
+- name: No county then Becker string
+  period: 2026-01
+  input:
+    people: *children
+    households:
+      first: {members: [a], state_code: MN}
+      second: {members: [b], state_code: MN, county_str: BECKER_COUNTY_MN}
+  output:
+    mn_ccap_provider_rate: [1061.6667, 1187.3333]
+
+- name: Becker enum beside Becker FIPS 27005
+  period: 2026-01
+  input:
+    people: *children
+    households:
+      first: {members: [a], state_code: MN, county: BECKER_COUNTY_MN}
+      second: {members: [b], state_code: MN, county_fips: "27005"}
+  output:
+    mn_ccap_provider_rate: [1187.3333, 1187.3333]
+
+- name: Becker string beside Becker FIPS 27005
+  period: 2026-01
+  input:
+    people: *children
+    households:
+      first: {members: [a], state_code: MN, county_str: BECKER_COUNTY_MN}
+      second: {members: [b], state_code: MN, county_fips: "27005"}
+  output:
+    # Main stops on the blank string before reading the code.
+    mn_ccap_provider_rate: [1187.3333, 1187.3333]
+
+# Main stops on each unusable name below.
+- name: Unknown string defaults to Aitkin
+  period: 2026-01
+  input:
+    <<: *alone
+    county_str: NOT_A_COUNTY_MN
+  output:
+    mn_ccap_provider_rate: 1061.6667
+
+- name: Becker FIPS takes precedence over an invalid name
+  period: 2026-01
+  input:
+    <<: *alone
+    county_str: NOT_A_COUNTY_MN
+    county_fips: "27005"
+  output:
+    mn_ccap_provider_rate: 1187.3333
+
+- name: Wisconsin county defaults to Aitkin
+  period: 2026-01
+  input:
+    <<: *alone
+    county_str: MILWAUKEE_COUNTY_WI
+  output:
+    mn_ccap_provider_rate: 1061.6667
+
+- name: Explicit defaults give Aitkin
+  period: 2026-01
+  input:
+    <<: *alone
+    county: UNKNOWN
+    county_fips: ""
+  output:
+    mn_ccap_provider_rate: 1061.6667
+
+- name: Becker center beside family care without a county
+  period: 2026-01
+  input:
+    people:
+      a: *infant
+      b:
+        <<: *infant
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+    households:
+      first: {members: [a], state_code: MN, county: BECKER_COUNTY_MN}
+      second: {members: [b], state_code: MN}
+  output:
+    # Main stops on UNKNOWN. Aitkin family care = 205 * 52 / 12.
+    mn_ccap_provider_rate: [1187.3333, 888.3333]
+
+- name: Iowa beside Minnesota without a county
+  period: 2026-01
+  input:
+    people: *children
+    households:
+      first: {members: [a], state_code: IA}
+      second: {members: [b], state_code: MN}
+  output:
+    # Iowa is outside CCAP and Minnesota uses Aitkin.
+    mn_ccap_provider_rate: [0, 1061.6667]
+
+- name: Becker, Milwaukee and Montgomery in the same calculation
+  period: 2026-01
+  input:
+    people:
+      a: {<<: *infant, is_tax_unit_dependent: true}
+      b: {age: 3, childcare_hours_per_week: 15, wi_shares_provider_type: LICENSED_GROUP}
+      parent: {age: 30, employment_income: 40000, is_tax_unit_head_or_spouse: true}
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 2
+        md_ccs_provider_type: INFORMAL
+    tax_units: &units
+      first: {members: [a]}
+      second: {members: [b]}
+      third: {members: [parent, child]}
+    spm_units: *units
+    households:
+      first: {members: [a], state_code: MN, county: BECKER_COUNTY_MN}
+      second: {members: [b], state_code: WI, county: MILWAUKEE_COUNTY_WI}
+      third: {members: [parent, child], state_code: MD, county: MONTGOMERY_COUNTY_MD}
+  output:
+    # Each program pays only its own child. Milwaukee hourly, Montgomery 177 / 3.
+    mn_ccap_provider_rate: [1187.3333, 0, 0, 0]
+    wi_shares_hourly_max_rate: [0, 9.7200, 0, 0]
+    md_ccs_payment_rate: [0, 0, 0, 59.0000]

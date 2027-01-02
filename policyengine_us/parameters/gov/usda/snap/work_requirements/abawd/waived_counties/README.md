@@ -4,9 +4,14 @@ Each YAML file contains one state's county-level USDA FNS ABAWD time-limit
 waivers. Keeping state timelines separate avoids repeating every active
 county's name whenever one state starts, changes, or ends a waiver.
 
-The parameters intentionally model only counties and county-equivalents.
-Sub-county waivers are omitted because treating them as whole counties would
-overstate eligibility. This excludes Connecticut's, Maine's, New Hampshire's,
+These files cover only counties and county-equivalents. The separate
+[`waived_cities`](../waived_cities/) lists cover Bay City, Detroit, Eastpointe,
+Flint, Jackson, and Saginaw in Michigan and Camden in New Jersey. Set
+`snap_abawd_waived_city` only for households inside the city limits. Its
+default, `NONE`, keeps the county and statewide rules unchanged.
+
+Other sub-county waivers remain omitted because treating them as whole
+counties would overstate eligibility. This excludes Connecticut's, Maine's, New Hampshire's,
 and Rhode Island's town-level waivers; Montana's reservation-only waiver; and
 reservation, city, or civil-subdivision areas included in several other state
 approvals. Among the latter are New Mexico's FY2025 reservation areas (the
@@ -23,17 +28,16 @@ only. Other omitted sub-county parts include:
 - FY2024 waivers keyed at 2024-11-01: Michigan's Oak Park city, New Jersey's
   Trenton city, and Oregon's eight reservation areas.
 - FY2025 waivers: Alaska's Eklutna ANVSA, Arizona's 16 reservation areas,
-  Michigan's three cities and 10 reservation areas, Minnesota's nine
+  Michigan's three cities and 10 reservation areas under the waiver that
+  ended February 28, 2026, Minnesota's nine
   reservation areas, North Dakota's Turtle Mountain reservation area,
   Oregon's seven reservation areas, South Dakota's six reservation areas,
   and Washington's one reservation area.
-- FY2026 waivers: Arizona's six reservation areas; Michigan's six cities
-  (Bay City, Detroit, Eastpointe, Flint, Jackson, and Saginaw) and eight
-  reservation areas; Minnesota's four reservation areas; New Jersey's
-  Camden city; and Nevada's 12 reservation areas and colonies. The New
+- FY2026 waivers: Arizona's six reservation areas, Michigan's eight
+  reservation areas, Minnesota's four reservation areas, and Nevada's
+  12 reservation areas and colonies. The New
   York, Oregon, and Wisconsin FY2026 approvals cover reservation areas
   only, so they add no county.
-- FY2027 Michigan waiver: Detroit, Eastpointe, Flint, Jackson, and Saginaw.
 
 List entries must be exact `County` enum names, because
 `is_in_snap_abawd_waived_area` matches them against `county_str`. A misspelled

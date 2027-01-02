@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mi.tax.income.deductions.retirement.mi_pension_benefit import (
+    missing_pension,
+)
 
 
 class mi_retirement_benefits_deduction_tier_three_ss_exempt_not_retired(Variable):
@@ -79,6 +82,10 @@ class mi_retirement_benefits_deduction_tier_three_ss_exempt_not_retired(Variable
             military_retirement_pay_received,
             smaller_of_cap_or_tier_one_amount,
             cap,
+        )
+        # A pension missing from the income above uses up the cap first.
+        eligible_deduction = max_(
+            0, eligible_deduction - missing_pension(tax_unit, period)
         )
         # Line 18
         tier_three_ss_exempt_not_retired = min_(

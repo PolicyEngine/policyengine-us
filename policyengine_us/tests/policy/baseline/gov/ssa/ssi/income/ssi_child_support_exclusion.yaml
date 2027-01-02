@@ -1,0 +1,549 @@
+- name: One-third of the support for a child is excluded
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: 17
+        child_support_received: 3_600
+        child_support_from_absent_parent: 3_600
+      adult:
+        age: 40
+        child_support_received: 0
+    tax_units:
+      tax_unit:
+        members: [child, adult]
+    marital_units:
+      unit0:
+        members: [child]
+      unit1:
+        members: [adult]
+    households:
+      household:
+        members: [child, adult]
+  output:
+    ssi_child_support_exclusion: [1_200, 0]
+
+- name: A disabled student is still a child for SSI at 21, but not at 22 or as head of the household
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 50
+      student_21:
+        age: 21
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        child_support_received: 3_600
+        child_support_from_absent_parent: 3_600
+      student_22:
+        age: 22
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        child_support_received: 3_600
+        child_support_from_absent_parent: 3_600
+      head_21:
+        age: 21
+        is_full_time_student: true
+        is_household_head: true
+        meets_ssi_disability_criteria: true
+        child_support_received: 3_600
+        child_support_from_absent_parent: 3_600
+    tax_units:
+      tax_unit:
+        members: [parent, student_21, student_22, head_21]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [student_21]
+      unit2:
+        members: [student_22]
+      unit3:
+        members: [head_21]
+    households:
+      household:
+        members: [parent, student_21, student_22, head_21]
+  output:
+    # 42 U.S.C. 1382c(c): under 22, a student, unmarried and not a head
+    ssi_child_support_exclusion: [0, 1_200, 0, 0]
+
+- name: A disabled student aged 21 who lives alone gets no exclusion
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 21
+    is_full_time_student: true
+    meets_ssi_disability_criteria: true
+    child_support_received: 3_600
+  output:
+    ssi_child_support_exclusion: 0
+    # ($994 - ($300 - $20)) x 12
+    ssi: 8_568
+
+- name: An entered household head overrides the age assumption only in that household
+  period: 2026
+  input:
+    people:
+      student1:
+        age: 20
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        child_support_received: 300 * 12
+        child_support_from_absent_parent: 300 * 12
+      younger_head:
+        age: 19
+        is_household_head: true
+      student2:
+        age: 20
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        child_support_received: 300 * 12
+        child_support_from_absent_parent: 300 * 12
+      younger_housemate:
+        age: 19
+      student3:
+        age: 20
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        child_support_received: 300 * 12
+        child_support_from_absent_parent: 300 * 12
+      older_head:
+        age: 25
+        is_household_head: true
+    tax_units:
+      # Unrelated housemates file separately. A shared return can
+      # identify a spouse even with separate marital units.
+      first: {members: [student1]}
+      second: {members: [younger_head]}
+      third: {members: [student2]}
+      fourth: {members: [younger_housemate]}
+      fifth: {members: [student3]}
+      sixth: {members: [older_head]}
+    marital_units:
+      unit1:
+        members: [student1]
+      unit2:
+        members: [younger_head]
+      unit3:
+        members: [student2]
+      unit4:
+        members: [younger_housemate]
+      unit5:
+        members: [student3]
+      unit6:
+        members: [older_head]
+    households:
+      younger:
+        members: [student1, younger_head]
+      unspecified:
+        members: [student2, younger_housemate]
+      older:
+        members: [student3, older_head]
+  output:
+    # With either head entered, $300 / 3 = $100 excluded per month.
+    # In the second household the oldest student is presumed to be head.
+    ssi_child_support_exclusion: [1_200, 0, 0, 0, 1_200, 0]
+    # $994 - ($300 - $100 - $20) = $814 per month, or $9,768 per year.
+    # Without the exclusion, $994 - ($300 - $20) = $714, or $8,568 per year.
+    ssi: [9_768, 0, 8_568, 0, 9_768, 0]
+
+- name: Support for a student parent living with an older relative stays with the student
+  period: 2026
+  input:
+    people:
+      relative:
+        age: 50
+        person_id: 1
+      student:
+        age: 20
+        person_id: 2
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        child_support_received: 300 * 12
+        child_support_from_absent_parent: 300 * 12
+      toddler:
+        age: 2
+        person_id: 3
+        parent_1_id: 2
+    tax_units:
+      family:
+        members: [relative, student, toddler]
+    marital_units:
+      unit1:
+        members: [relative]
+      unit2:
+        members: [student]
+      unit3:
+        members: [toddler]
+    households:
+      home:
+        members: [relative, student, toddler]
+  output:
+    # The student receives their own support. None is allocated to the toddler.
+    ssi_child_support_income: [0, 3_600, 0]
+    # $3,600 / 3 = $1,200 for the student and $0 for the toddler.
+    ssi_child_support_exclusion: [0, 1_200, 0]
+
+- name: Support from a resident parent counts in full for the child
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 10
+        meets_ssi_disability_criteria: true
+        child_support_received: 900 * 12
+        child_support_from_resident_parent: 900 * 12
+    marital_units:
+      adult:
+        members: [parent]
+      minor:
+        members: [child]
+  output:
+    # POMS SI 00830.420 B.3.b gives no third off for a resident payer.
+    # ($994 - ($900 - $20)) x 12 = $114 x 12.
+    ssi_child_support_exclusion: [0, 0]
+    ssi: [0, 1_368]
+
+- name: A child receives support from both a resident parent and an absent parent
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+      child:
+        age: 10
+        meets_ssi_disability_criteria: true
+        child_support_received: 900 * 12
+        child_support_from_resident_parent: 600 * 12
+        child_support_from_absent_parent: 300 * 12
+    marital_units:
+      adult:
+        members: [parent]
+      minor:
+        members: [child]
+  output:
+    # Only the absent parent's $300 / 3 = $100 is excluded each month.
+    # ($994 - ($900 - $100 - $20)) x 12 = $214 x 12.
+    ssi_child_support_exclusion: [0, 1_200]
+    ssi: [0, 2_568]
+
+- name: A student keeps their own support from an absent parent
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1}
+      student:
+        age: 20
+        person_id: 2
+        parent_1_id: 1
+        parent_2_id: 3
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        child_support_received: 4_320
+        child_support_retained: 4_320
+        child_support_from_absent_parent: 4_320
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [student]}
+    households:
+      home: {members: [parent, student], state_code: AL}
+  output:
+    # $360 / 3 = $120 excluded monthly. ($994 - ($360 - $120 - $20)) x 12.
+    ssi_child_support_exclusion: [0, 1_440]
+    ssi: [0, 9_288]
+
+- name: A minor keeps their own support from an absent parent
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1}
+      child:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        parent_2_id: 3
+        is_tax_unit_dependent: true
+        meets_ssi_disability_criteria: true
+        child_support_received: 4_320
+        child_support_retained: 4_320
+        child_support_from_absent_parent: 4_320
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [child]}
+    households:
+      home: {members: [parent, child], state_code: AL}
+  output:
+    ssi_child_support_exclusion: [0, 1_440]
+    ssi: [0, 9_288]
+
+- name: Parent IDs establish absence for a student who keeps their support
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1}
+      student:
+        age: 20
+        person_id: 2
+        parent_1_id: 1
+        parent_2_id: 3
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        child_support_received: 4_320
+        child_support_retained: 4_320
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [student]}
+    households:
+      home: {members: [parent, student], state_code: AL}
+  output:
+    ssi_child_support_exclusion: [0, 1_440]
+    ssi: [0, 9_288]
+
+- name: A student holds support for a toddler and keeps their own identified payment
+  period: 2026
+  input:
+    people:
+      parent: {age: 47, person_id: 1}
+      student:
+        age: 20
+        person_id: 2
+        parent_1_id: 1
+        parent_2_id: 3
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        child_support_received: 6_000
+        child_support_retained: 4_320
+        child_support_from_absent_parent: 4_320
+      toddler:
+        age: 3
+        person_id: 4
+        parent_1_id: 2
+        is_tax_unit_dependent: true
+        child_support_for_beneficiary: 1_680
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [student]}
+      third: {members: [toddler]}
+    households:
+      home: {members: [parent, student, toddler], state_code: AL}
+  output:
+    # The toddler gets $140 a month. The student's $360 still qualifies.
+    ssi_child_support_income: [0, 4_320, 1_680]
+    ssi: [0, 9_288, 0]
+
+- name: A student holds support for a toddler and parent IDs establish absence
+  period: 2026
+  input:
+    people:
+      parent: {age: 47, person_id: 1}
+      student:
+        age: 20
+        person_id: 2
+        parent_1_id: 1
+        parent_2_id: 3
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        child_support_received: 6_000
+        child_support_retained: 4_320
+      toddler:
+        age: 3
+        person_id: 4
+        parent_1_id: 2
+        is_tax_unit_dependent: true
+        child_support_for_beneficiary: 1_680
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [student]}
+      third: {members: [toddler]}
+    households:
+      home: {members: [parent, student, toddler], state_code: AL}
+  output:
+    ssi_child_support_income: [0, 4_320, 1_680]
+    ssi: [0, 9_288, 0]
+
+- name: An older housemate alone does not establish who heads a student's home
+  period: 2026
+  input:
+    people:
+      student:
+        age: 20
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        child_support_received: 4_320
+        child_support_from_absent_parent: 4_320
+      housemate: {age: 49}
+    tax_units:
+      first: {members: [student]}
+      second: {members: [housemate]}
+    marital_units:
+      first: {members: [student]}
+      second: {members: [housemate]}
+    households:
+      home: {members: [student, housemate], state_code: AL}
+  output:
+    # With no evidence that another person heads the home, ($994 - $360 + $20) x 12.
+    ssi_child_support_exclusion: [0, 0]
+    ssi: [7_848, 0]
+
+- name: The older housemate is entered as head of the student's home
+  period: 2026
+  input:
+    people:
+      student:
+        age: 20
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        child_support_received: 4_320
+        child_support_from_absent_parent: 4_320
+      housemate: {age: 49, is_household_head: true}
+    tax_units:
+      first: {members: [student]}
+      second: {members: [housemate]}
+    marital_units:
+      first: {members: [student]}
+      second: {members: [housemate]}
+    households:
+      home: {members: [student, housemate], state_code: AL}
+  output:
+    ssi_child_support_exclusion: [1_440, 0]
+    ssi: [9_288, 0]
+
+- name: The student heads the home shared with an older housemate
+  period: 2026
+  input:
+    people:
+      student:
+        age: 20
+        is_household_head: true
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        child_support_received: 4_320
+        child_support_from_absent_parent: 4_320
+      housemate: {age: 49}
+    tax_units:
+      first: {members: [student]}
+      second: {members: [housemate]}
+    marital_units:
+      first: {members: [student]}
+      second: {members: [housemate]}
+    households:
+      home: {members: [student, housemate], state_code: AL}
+  output:
+    ssi_child_support_exclusion: [0, 0]
+    ssi: [7_848, 0]
+
+- name: A minor living with a grandparent on separate returns keeps the exclusion
+  period: 2026
+  input:
+    people:
+      grandparent: {age: 63}
+      child:
+        age: 12
+        meets_ssi_disability_criteria: true
+        child_support_received: 4_320
+        child_support_from_absent_parent: 4_320
+    tax_units:
+      first: {members: [grandparent]}
+      second: {members: [child]}
+    marital_units:
+      first: {members: [grandparent]}
+      second: {members: [child]}
+    households:
+      home: {members: [grandparent, child], state_code: AL}
+  output:
+    ssi_child_support_exclusion: [0, 1_440]
+    ssi: [0, 9_288]
+
+- name: An older person alone establishes a caretaker only below age 18
+  period: 2026
+  input:
+    people:
+      adult: {age: 49}
+      seventeen:
+        age: 17
+        is_full_time_student: true
+        child_support_received: 4_320
+        child_support_from_absent_parent: 4_320
+      eighteen:
+        age: 18
+        is_full_time_student: true
+        child_support_received: 4_320
+        child_support_from_absent_parent: 4_320
+      nineteen:
+        age: 19
+        is_full_time_student: true
+        child_support_received: 4_320
+        child_support_from_absent_parent: 4_320
+    tax_units:
+      first: {members: [adult]}
+      second: {members: [seventeen]}
+      third: {members: [eighteen]}
+      fourth: {members: [nineteen]}
+    marital_units:
+      first: {members: [adult]}
+      second: {members: [seventeen]}
+      third: {members: [eighteen]}
+      fourth: {members: [nineteen]}
+    households:
+      home: {members: [adult, seventeen, eighteen, nineteen], state_code: AL}
+  output:
+    ssi_child_support_exclusion: [0, 1_440, 0, 0]
+
+- name: A student's retained support and another family's allocation are independent
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1}
+      student:
+        age: 20
+        person_id: 2
+        parent_1_id: 1
+        parent_2_id: 3
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        child_support_received: 4_320
+        child_support_retained: 4_320
+        child_support_from_absent_parent: 4_320
+      holder:
+        age: 40
+        person_id: 4
+        meets_ssi_disability_criteria: true
+        child_support_received: 3_600
+      child:
+        age: 10
+        person_id: 5
+        parent_1_id: 4
+        is_tax_unit_dependent: true
+        meets_ssi_disability_criteria: true
+        child_support_for_beneficiary: 3_600
+    tax_units:
+      first: {members: [parent, student]}
+      second: {members: [holder, child]}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [student]}
+      third: {members: [holder]}
+      fourth: {members: [child]}
+    families:
+      first: {members: [parent, student]}
+      second: {members: [holder, child]}
+    spm_units:
+      first: {members: [parent, student]}
+      second: {members: [holder, child]}
+    households:
+      first: {members: [parent, student], state_code: AL}
+      second: {members: [holder, child], state_code: AL}
+  output:
+    ssi_child_support_income: [0, 4_320, 0, 3_600]
+    # The holder gets $994 x 12 and the child gets ($994 - $300 + $100 + $20) x 12.
+    ssi: [0, 9_288, 11_928, 9_768]

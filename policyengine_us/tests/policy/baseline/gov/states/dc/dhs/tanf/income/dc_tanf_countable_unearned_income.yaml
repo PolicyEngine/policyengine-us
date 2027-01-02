@@ -158,3 +158,18 @@
     dc_gac_countable_income:
       2025-09: 100
       2025-10: 100
+
+- name: Disability benefits count as unearned income beside a pension
+  period: 2023
+  input:
+    people:
+      parent: {age: 40, disability_benefits: 1_200, pension_income: 600}
+      child: {age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: DC}
+  output:
+    dc_tanf_countable_unearned_income: 1_800

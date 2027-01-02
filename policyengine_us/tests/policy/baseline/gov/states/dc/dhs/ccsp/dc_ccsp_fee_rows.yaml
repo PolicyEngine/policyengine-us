@@ -1,0 +1,220 @@
+# OSSE Sliding Fee Scale, effective October 25, 2024. The 2026 guidelines
+# are $27,320 for three people and $21,640 for two. Check large annual
+# subsidies in January to avoid float32 error in the last cent.
+- name: At 150 percent the family owes no fee
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &two_children
+    people: &people
+      mother: &mother {age: 30, person_id: 1, employment_income: 40980}
+      baby: &baby
+        age: 1
+        person_id: 2
+        parent_1_id: 1
+        parent_2_id: 9
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 10
+        dc_ccsp_childcare_provider_category: CHILD_CENTER
+        dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL
+      older: &older {<<: *baby, age: 3, person_id: 3}
+    tax_units:
+      return: {members: &three [mother, baby, older]}
+    spm_units:
+      family: {members: *three, spm_unit_pre_subsidy_childcare_expenses: 36000}
+    households:
+      home: {members: *three, state_code: DC}
+  output:
+    # $40,980 = 1.50 × $27,320. 120 × ($98.65 + $63) = $19,398 / 12.
+    dc_child_care_subsidies: {2026-01: 1616.5000}
+
+- name: One cent above 150 percent starts the first fee
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_children
+    people: {<<: *people, mother: {<<: *mother, employment_income: 40980.01}}
+  output:
+    # ($19,398 − 120 × ($1.85 + $1.92)) / 12 = $18,945.60 / 12.
+    dc_child_care_subsidies: {2026-01: 1578.8000}
+
+- name: At 150.4 percent the family pays the first fee
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_children
+    people: {<<: *people, mother: &middle {<<: *mother, employment_income: 41100}}
+  output:
+    # ($19,398 − 120 × $3.77) / 12 = $18,945.60 / 12.
+    dc_child_care_subsidies: {2026-01: 1578.8000}
+
+- name: Exactly 151 percent still pays the first fee
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_children
+    people: {<<: *people, mother: {<<: *mother, employment_income: 41253.20}}
+  output:
+    # ($19,398 − 120 × $3.77) / 12 = $18,945.60 / 12.
+    dc_child_care_subsidies: {2026-01: 1578.8000}
+
+- name: Exactly 160 percent is the top of the first paid row
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_children
+    people: {<<: *people, mother: {<<: *mother, employment_income: 43712}}
+  output:
+    # ($19,398 − 120 × $3.77) / 12 = $18,945.60 / 12.
+    dc_child_care_subsidies: {2026-01: 1578.8000}
+
+- name: At 160.3 percent the second paid row applies
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_children
+    people: {<<: *people, mother: &high {<<: *mother, employment_income: 43800}}
+  output:
+    # ($19,398 − 120 × ($1.97 + $2.04)) / 12 = $18,916.80 / 12.
+    dc_child_care_subsidies: {2026-01: 1576.4000}
+
+- name: Above 170 percent the second child's daily fee decreases
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_children
+    people: {<<: *people, mother: {<<: *mother, employment_income: 46500}}
+  output:
+    # ($19,398 − 120 × ($3.13 + $1.12)) / 12 = $18,888 / 12.
+    dc_child_care_subsidies: {2026-01: 1574.0000}
+
+- name: Exactly 230 percent remains in the row ending at 230 percent
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_children
+    people: {<<: *people, mother: {<<: *mother, employment_income: 62836}}
+  output:
+    # ($19,398 − 120 × ($5.33 + $1.90)) / 12 = $18,530.40 / 12.
+    dc_child_care_subsidies: {2026-01: 1544.2000}
+
+- name: Above 230 percent both rates change
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_children
+    people: {<<: *people, mother: {<<: *mother, employment_income: 62900}}
+  output:
+    # ($19,398 − 120 × ($6.95 + $0.60)) / 12 = $18,492 / 12.
+    dc_child_care_subsidies: {2026-01: 1541.0000}
+
+- name: One child at exactly 150 percent
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &one_child
+    people: {mother: {<<: *mother, employment_income: 32460}, baby: *baby}
+    tax_units:
+      return: {members: &two [mother, baby]}
+    spm_units:
+      family: &family {members: *two, spm_unit_pre_subsidy_childcare_expenses: 36000}
+    households:
+      home: {members: *two, state_code: DC}
+  output:
+    # $32,460 = 1.50 × $21,640. 120 × $98.65 = $11,838.
+    dc_child_care_subsidies: 11838.0000
+
+- name: One child just above 150 percent
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *one_child
+    people: {mother: {<<: *mother, employment_income: 32500}, baby: *baby}
+  output:
+    # $11,838 − 120 × $1.85 = $11,616.
+    dc_child_care_subsidies: 11616.0000
+
+- name: Enrolled family at exactly 390 percent
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &enrolled
+    <<: *one_child
+    people: {mother: {<<: *mother, employment_income: 84396}, baby: *baby}
+    spm_units:
+      family:
+        <<: *family
+        dc_ccsp_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+  output:
+    # $11,838 − 120 × $15.81 = $9,940.80.
+    dc_child_care_subsidies: 9940.8000
+
+- name: Enrolled family just above 390 percent
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *enrolled
+    people: {mother: {<<: *mother, employment_income: 84500}, baby: *baby}
+  output:
+    # $11,838 − 120 × $16.22 = $9,891.60.
+    dc_child_care_subsidies: 9891.6000
+
+- name: The new scale first applies in October 2024
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_children
+    people: {<<: *people, mother: {<<: *mother, employment_income: 38900}}
+  output:
+    # $38,900 exceeds 1.50 × $25,820 = $38,730. September has no fee,
+    # then October costs 10 × ($1.85 + $1.92) = $37.70.
+    dc_ccsp_copay: {2024-09: 0.0000, 2024-10: 37.7000}
+
+- name: Three unrelated families in ascending income order
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &combined
+    people: &combined_people
+      mother1: *mother
+      baby1: *baby
+      older1: *older
+      mother2: *middle
+      baby2: *baby
+      older2: *older
+      mother3: *high
+      baby3: *baby
+      older3: *older
+    tax_units:
+      return1: {members: &first [mother1, baby1, older1]}
+      return2: {members: &second [mother2, baby2, older2]}
+      return3: {members: &third [mother3, baby3, older3]}
+    spm_units:
+      family1: {<<: *family, members: *first}
+      family2: {<<: *family, members: *second}
+      family3: {<<: *family, members: *third}
+    households:
+      home1: {members: *first, state_code: DC}
+      home2: {members: *second, state_code: DC}
+      home3: {members: *third, state_code: DC}
+  output:
+    # ($19,398 − 120 × [$0, $3.77, $4.01]) / 12 for the three families.
+    dc_child_care_subsidies: {2026-01: [1616.5000, 1578.8000, 1576.4000]}
+
+- name: Three unrelated families in descending income order
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *combined
+    people: {<<: *combined_people, mother1: *high, mother3: *mother}
+  output:
+    # ($19,398 − 120 × [$4.01, $3.77, $0]) / 12 for the three families.
+    dc_child_care_subsidies: {2026-01: [1576.4000, 1578.8000, 1616.5000]}

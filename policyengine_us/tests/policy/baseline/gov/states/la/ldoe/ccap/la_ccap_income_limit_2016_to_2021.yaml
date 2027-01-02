@@ -1,0 +1,142 @@
+- name: January 2021 applicant above the 55 percent limit receives no payment
+  period: 2021-01
+  input: &home
+    people:
+      parent: &parent
+        age: {2021: 30}
+        employment_income: {2021: 30_000}
+        weekly_hours_worked_before_lsr: {2021: 40}
+      child: &child
+        age: {2021: 4}
+        childcare_hours_per_week: {2021: 40}
+        pre_subsidy_childcare_expenses: {2021: 24_000}
+    tax_units: &units
+      unit: {members: [parent, child]}
+    spm_units: *units
+    households:
+      home: {members: [parent, child], state_code: {2021: LA}}
+  output:
+    # $30,000 / 12 = $2,500 > round($77,354 x 0.68 / 12 x 0.55) = $2,411.
+    la_ccap_income_eligible: false
+    la_ccap: 0.0000
+
+- name: January 2021 applicant at the rounded limit qualifies
+  period: 2021-01
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, employment_income: {2021: 28_932}}
+      child: *child
+  output:
+    # $28,932 / 12 = $2,411 = round($2,410.87). Section 509.A.3 includes equality.
+    la_ccap_income_eligible: true
+
+- name: January 2021 applicant one dollar over the rounded limit
+  period: 2021-01
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, employment_income: {2021: 28_944}}
+      child: *child
+  output:
+    # $28,944 / 12 = $2,412 > round($2,410.87) = $2,411.
+    la_ccap_income_eligible: false
+
+- name: January 2021 certified family retains the continuing limit
+  period: 2021-01
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: &enrolled {<<: *child, is_enrolled_in_ccdf: {2021: true}}
+  output:
+    # $30,000 / 12 = $2,500 < round($77,354 x 0.68 / 12 x 0.85) = $3,726.
+    la_ccap_income_eligible: true
+
+- name: February 2021 applicant qualifies under the 65 percent limit
+  period: 2021-02
+  input: *home
+  output:
+    # $30,000 / 12 = $2,500 < round($79,467 x 0.68 / 12 x 0.65) = $2,927.
+    la_ccap_income_eligible: true
+
+- name: January 2021 couple with one child exceeds the three-person limit
+  period: 2021-01
+  input:
+    people:
+      parent: {<<: *parent, employment_income: {2021: 45_000}}
+      spouse: {age: {2021: 30}}
+      child: *child
+    tax_units: &three
+      unit: {members: [parent, spouse, child]}
+    spm_units: *three
+    households:
+      home: {members: [parent, spouse, child], state_code: {2021: LA}}
+  output:
+    # $45,000 / 12 = $3,750 > round($77,354 x 0.84 / 12 x 0.55) = $2,978.
+    la_ccap_income_eligible: false
+
+- name: January 2016 uses the fallback on the first of the month
+  period: 2016-01
+  input: &early_home
+    <<: *home
+    people:
+      parent:
+        age: {2016: 30}
+        employment_income: {2016: 30_000}
+        weekly_hours_worked_before_lsr: {2016: 40}
+      child:
+        age: {2016: 4}
+        childcare_hours_per_week: {2016: 40}
+        pre_subsidy_childcare_expenses: {2016: 24_000}
+    households:
+      home: {members: [parent, child], state_code: {2016: LA}}
+  output:
+    # SMI = $69,514 x 0.68 / 12 = $3,939.13. $2,167 (55%) < $30,000 / 12 < $3,348 (85%).
+    la_ccap_income_eligible: true
+
+- name: February 2016 first applies the January 20 rule
+  period: 2016-02
+  input: *early_home
+  output:
+    # SMI = $71,516 x 0.68 / 12 = $4,052.57. $2,229 (55%) < $30,000 / 12 < $3,445 (85%).
+    la_ccap_income_eligible: false
+
+- name: Foster care bypasses the January 2021 income test
+  period: 2021-01
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: {<<: *child, is_in_foster_care: true}
+  output:
+    # $30,000 / 12 = $2,500 > $2,411, but section 505 grants categorical eligibility.
+    la_ccap_eligible: true
+
+- name: January 2021 applicant followed by a certified family
+  period: 2021-01
+  input:
+    people: {pa: *parent, ca: *child, pb: *parent, cb: *enrolled}
+    tax_units: &pair
+      a: {members: [pa, ca]}
+      b: {members: [pb, cb]}
+    spm_units: *pair
+    households:
+      a: &initial {members: [pa, ca], state_code: {2021: LA}}
+      b: &continuing {members: [pb, cb], state_code: {2021: LA}}
+  output:
+    # $2,411 < $30,000 / 12 = $2,500 < $3,726. Only the second family is enrolled.
+    la_ccap_income_eligible: [false, true]
+
+- name: January 2021 certified family followed by an applicant
+  period: 2021-01
+  input:
+    people: {pb: *parent, cb: *enrolled, pa: *parent, ca: *child}
+    tax_units: &reverse
+      b: {members: [pb, cb]}
+      a: {members: [pa, ca]}
+    spm_units: *reverse
+    households: {b: *continuing, a: *initial}
+  output:
+    # $2,411 < $30,000 / 12 = $2,500 < $3,726. Only the first family is enrolled.
+    la_ccap_income_eligible: [true, false]

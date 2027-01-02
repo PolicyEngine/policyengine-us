@@ -118,13 +118,12 @@ def test_no_other_job_of_the_full_set_has_a_condition_of_its_own():
     # or !cancelled() would run it on a draft, and the run could then end
     # "success". Any other condition could skip tests on a ready pull request,
     # and continue-on-error could hide their failure, with the same result.
-    # Rest and SPM run after a failed job, and skip with the job that calls
-    # their workflow.
+    # Rest runs after a failed plan or shard, and skips with the job that calls
+    # its workflow.
     jobs = [item for part in (FULL_SET, *CALLED) for item in part["jobs"].items()]
     conditions = [(name, job["if"]) for name, job in jobs if "if" in job]
     assert [item for item in conditions if item[1] != READY] == [
-        ("Rest", "${{ !cancelled() }}"),
-        ("SPM", "${{ !cancelled() }}"),
+        ("Rest", "${{ !cancelled() }}")
     ]
     assert not [name for name, job in jobs if "continue-on-error" in job]
 

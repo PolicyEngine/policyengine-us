@@ -111,10 +111,15 @@
   input:
     <<: *guardian
     people:
-      adult: {<<: *adult, me_ccap_outside_family: {2024-07: true}}
+      adult: {<<: *adult, me_ccap_outside_family: {2024-07: true, 2024-08: false}}
       child: *child
   output:
-    me_ccap: {2024-06: 793.35, 2024-07: 1_140.01}
+    me_ccap_family_member:
+      2024-06: [true, true]
+      2024-07: [false, true]
+      2024-08: [true, true]
+    # August uses the Region 1 rate. min(15,000, 52 x 300) less 52 x 80, divided by 12.
+    me_ccap: {2024-06: 793.35, 2024-07: 1_140.01, 2024-08: 903.33}
 
 - name: A foster parent's income is excluded throughout 2026
   period: 2026
@@ -1063,3 +1068,414 @@
     # $263.08 x 52 + max(0, $2,000 - .10 x $30,000).
     me_ccap: 13_680.16
     me_ccap_parent_fee: 3_000
+
+- name: An own child count distinguishes a stepparent from guardians in other homes
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {<<: *adult, own_children_in_household: 1}
+      child: *absent
+      guardian: {<<: *adult, person_id: 3}
+      ward: {<<: *absent, person_id: 4, parent_1_id: 10, parent_2_id: 11}
+      other_guardian: {<<: *adult, person_id: 5, own_children_in_household: 0}
+      other_ward: {<<: *absent, person_id: 6, parent_1_id: 12, parent_2_id: 13}
+    spm_units:
+      first: {members: *pair, spm_unit_pre_subsidy_childcare_expenses: 15_000}
+      second: {members: &guardian_pair [guardian, ward], spm_unit_pre_subsidy_childcare_expenses: 15_000}
+      third: {members: &third_pair [other_guardian, other_ward], spm_unit_pre_subsidy_childcare_expenses: 15_000}
+    tax_units:
+      first: {members: *pair}
+      second: {members: *guardian_pair}
+      third: {members: *third_pair}
+    households:
+      first: *home
+      second: {<<: *home, members: *guardian_pair}
+      third: {<<: *home, members: *third_pair}
+  output:
+    # §1(58) includes stepparents. $60,000 exceeds both 2022 limits
+    # for two people (85% x 68% x $93,560 through September, then $98,914
+    # as the four-person SMI). Each ward gets 52 x $263.08.
+    me_ccap_family_member: {2022-01: [true, true, false, true, false, true]}
+    me_ccap: [0, 13_680.16, 13_680.16]
+
+- name: Only the younger ward needs care and the older ward receives support
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    <<: *mixed
+    people:
+      adult: &student_guardian {<<: *adult, employment_income: 0, weekly_hours_worked: 0, is_full_time_student: true}
+      child: *absent
+      sibling: &older_ward
+        <<: *absent
+        person_id: 3
+        age: 8
+        parent_1_id: 10
+        parent_2_id: 11
+        childcare_hours_per_day: 0
+        childcare_days_per_week: 0
+        child_support_received: 62_000
+  output:
+    # §3.C.2 counts the four-year-old alone. No income or fee.
+    me_ccap_family_member: {2023-01: [false, true, false]}
+    me_ccap_countable_income: {2023-01: 0}
+    me_ccap_parent_fee: {2023-01: 0}
+    me_ccap: 13_680.16
+
+- name: The older ward adds no market rate even without support
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    <<: *mixed
+    people:
+      adult: *student_guardian
+      child: *absent
+      sibling: {<<: *older_ward, child_support_received: 0}
+  output:
+    # Only the four-year-old's 52 x $263.08 caps the $15,000 bill.
+    me_ccap: 13_680.16
+
+- name: A linked teenager accounts for the adult's only reported child
+  period: 2022
+  input:
+    <<: *mixed
+    people:
+      adult: {<<: *adult, own_children_in_household: 1}
+      child: *absent
+      sibling: &teen {<<: *child, person_id: 3, age: 16, parent_1_id: 1}
+  output:
+    me_ccap_family_member: {2022-01: [false, true, false]}
+
+- name: A linked teenager leaves one reported child unexplained
+  period: 2022
+  input:
+    <<: *mixed
+    people:
+      adult: {<<: *adult, own_children_in_household: 2}
+      child: *absent
+      sibling: *teen
+  output:
+    me_ccap_family_member: {2022-01: [true, true, true]}
+
+- name: An own-child count shows the only resident parent beside a foster entry
+  period: 2026
+  input:
+    <<: *guardian
+    people:
+      adult: {<<: *adult, own_children_in_household: 1}
+      child: {<<: *child, is_in_foster_care: true}
+  output:
+    # Nobody else at home can be the adult's child, so 1 adult + 1 child.
+    me_ccap_family_member: {2026-01: [true, true]}
+
+- name: Two wards with care retain the combined mask
+  period: 2023
+  input:
+    <<: *mixed
+    people:
+      adult: *student_guardian
+      child: *absent
+      sibling: {<<: *older_ward, childcare_hours_per_day: 8, childcare_days_per_week: 5}
+  output:
+    me_ccap_family_member: {2023-01: [false, true, true]}
+
+# §1(58) includes stepparents. $150,000 exceeds both three-person
+# limits. §3.C.2 gives the ward alone $263.08 x 52, or $197.31 x 52
+# below 30 hours. An unresolved count leaves both children wards, and
+# the zero schedule assigns the bill to the younger one.
+- name: Two stepchildren, one possible stepchild and two wards in separate homes
+  period: 2023
+  absolute_error_margin: 0.005
+  input:
+    people:
+      a: &two {<<: *adult, employment_income: 150_000, own_children_in_household: 2}
+      b: *absent
+      c: &supported {<<: *older_ward, child_support_received: 90_000}
+      d: *two
+      e: *absent
+      f: &unsupported {<<: *older_ward, child_support_received: 0}
+      g: &one {<<: *two, own_children_in_household: 1}
+      h: *absent
+      i: *supported
+      j: *one
+      k: *absent
+      l: *unsupported
+      m: &zero {<<: *two, own_children_in_household: 0}
+      n: *absent
+      o: *supported
+      p: *zero
+      q: *absent
+      r: *unsupported
+      s: *zero
+      t: &short {<<: *absent, childcare_hours_per_day: 5.998}
+      u: *unsupported
+    spm_units:
+      step_support: &bill {members: &abc [a, b, c], spm_unit_pre_subsidy_childcare_expenses: 15_500}
+      step: {<<: *bill, members: &def [d, e, f]}
+      unknown_support: {<<: *bill, members: &ghi [g, h, i]}
+      unknown: {<<: *bill, members: &jkl [j, k, l]}
+      ward_support: {<<: *bill, members: &mno [m, n, o]}
+      ward: {<<: *bill, members: &pqr [p, q, r]}
+      part_time: {<<: *bill, members: &stu [s, t, u]}
+    tax_units:
+      step_support: {members: *abc}
+      step: {members: *def}
+      unknown_support: {members: *ghi}
+      unknown: {members: *jkl}
+      ward_support: {members: *mno}
+      ward: {members: *pqr}
+      part_time: {members: *stu}
+    households:
+      step_support: {<<: *home, members: *abc}
+      step: {<<: *home, members: *def}
+      unknown_support: {<<: *home, members: *ghi}
+      unknown: {<<: *home, members: *jkl}
+      ward_support: {<<: *home, members: *mno}
+      ward: {<<: *home, members: *pqr}
+      part_time: {<<: *home, members: *stu}
+  output:
+    me_ccap: [0, 0, 13_680.16, 13_680.16, 13_680.16, 13_680.16, 10_260.12]
+
+- name: A teenager eleven years younger can account for one reported child
+  period: 2023
+  absolute_error_margin: 0.005
+  input:
+    people:
+      a: {<<: *one, age: 27}
+      b: *absent
+      c: &unlinked {<<: *teen, parent_1_id: 0, childcare_hours_per_day: 0, childcare_days_per_week: 0}
+      d: {<<: *two, age: 27}
+      e: *absent
+      f: *unlinked
+      g: *one
+      h: *absent
+      i: *unsupported
+      teen: {<<: *unlinked, person_id: 4, parent_1_id: 1}
+    spm_units:
+      possible: *bill
+      both: {<<: *bill, members: *def}
+      linked: {<<: *bill, members: &four [g, h, i, teen]}
+    tax_units:
+      possible: {members: *abc}
+      both: {members: *def}
+      linked: {members: *four}
+    households:
+      possible: {<<: *home, members: *abc}
+      both: {<<: *home, members: *def}
+      linked: {<<: *home, members: *four}
+  output:
+    # The named teenager accounts for the third adult's whole count.
+    me_ccap: [13_680.16, 0, 13_680.16]
+
+- name: Only the ward in care counts in the first half of the transition year
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people:
+      a: *zero
+      b: *absent
+      c: *unsupported
+      d: *zero
+      e: *short
+      f: *unsupported
+    spm_units:
+      full: *bill
+      part: {<<: *bill, members: *def}
+    tax_units:
+      full: {members: *abc}
+      part: {members: *def}
+    households:
+      full: {<<: *home, members: *abc}
+      part: {<<: *home, members: *def}
+  output:
+    # 26 x $263.08 or 26 x $197.31. Wages count from July.
+    me_ccap: [6_840.08, 5_130.06]
+
+- name: Stepparent wages around the 2022 two-person limit
+  period: 2022
+  absolute_error_margin: 0.005
+  input:
+    people:
+      a: {<<: *one, employment_income: 54077.67}
+      b: *absent
+      c: {<<: *one, employment_income: 54077.68}
+      d: *absent
+      e: {<<: *one, employment_income: 54077.69}
+      f: *absent
+    spm_units:
+      below: {<<: *bill, members: &ab [a, b]}
+      at: {<<: *bill, members: &cd [c, d]}
+      above: {<<: *bill, members: &ef [e, f]}
+    tax_units:
+      below: {members: *ab}
+      at: {members: *cd}
+      above: {members: *ef}
+    households:
+      below: {<<: *home, members: *ab}
+      at: {<<: *home, members: *cd}
+      above: {<<: *home, members: *ef}
+  output:
+    # $93,560 x .68 x .85 = $54,077.68. $263.08 x 52 less 10% of the
+    # wages at or below the limit, and three months of it above.
+    me_ccap: [8_272.393, 8_272.392, 2_068.098]
+
+- name: The 2019 award retains the child-only cap through November
+  period: 2019
+  absolute_error_margin: 0.005
+  input: &step
+    <<: *guardian
+    people:
+      adult: *one
+      child: *absent
+    spm_units:
+      family: {<<: *bill, members: *pair}
+  output:
+    # 11/12 of $263.08 x 52. The rule of November 26, 2019 counts the
+    # only resident parent in December, whose $150,000 exceeds the limit.
+    me_ccap: 12_540.147
+
+- name: A stepparent counts from January 2020
+  period: 2020
+  input: *step
+  output:
+    me_ccap: 0
+
+- name: A stepparent counts throughout 2023
+  period: 2023
+  input: *step
+  output:
+    me_ccap: 0
+
+- name: A stepparent counts on both sides of July 2024
+  period: 2024
+  input: *step
+  output:
+    me_ccap: 0
+
+- name: An own-child count keeps the resident parent's wages beside a foster entry
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *step
+    people:
+      adult: *one
+      child: {<<: *child, is_in_foster_care: true}
+  output:
+    # $150,000 exceeds even $122,022 x .68 x 1.25 = $103,718.70.
+    me_ccap: 0
+
+- name: Every eligible child must be at least twelve years younger
+  period: 2023
+  input:
+    people:
+      a: {<<: *two, age: 19}
+      b: *absent
+      c: *unsupported
+      d: {<<: *two, age: 20}
+      e: *absent
+      f: *unsupported
+      g: {<<: *two, age: 21}
+      h: *absent
+      i: *unsupported
+    spm_units:
+      eleven: *bill
+      twelve: {<<: *bill, members: *def}
+      thirteen: {<<: *bill, members: *ghi}
+    tax_units:
+      eleven: {members: *abc}
+      twelve: {members: *def}
+      thirteen: {members: *ghi}
+    households:
+      eleven: {<<: *home, members: *abc}
+      twelve: {<<: *home, members: *def}
+      thirteen: {<<: *home, members: *ghi}
+  output:
+    me_ccap_family_member: {2023-01: [false, true, true, true, true, true, true, true, true]}
+
+- name: The ward receives the full-time rate at and just above thirty hours
+  period: 2023
+  absolute_error_margin: 0.005
+  input:
+    people:
+      a: *zero
+      b: {<<: *absent, childcare_hours_per_day: 6}
+      c: *unsupported
+      d: *zero
+      e: {<<: *absent, childcare_hours_per_day: 6.002}
+      f: *unsupported
+    spm_units:
+      at: *bill
+      above: {<<: *bill, members: *def}
+    tax_units:
+      at: {members: *abc}
+      above: {members: *def}
+    households:
+      at: {<<: *home, members: *abc}
+      above: {<<: *home, members: *def}
+  output:
+    me_ccap: [13_680.16, 13_680.16]
+
+- name: A stepparent still counts the year after the rule starts
+  period: 2021
+  input: *step
+  output:
+    me_ccap: 0
+
+- name: A stepparent counts under the later chart
+  period: 2025
+  input: *step
+  output:
+    me_ccap: 0
+
+- name: A blank schedule for the older ward leaves only the ward in care
+  period: 2023
+  absolute_error_margin: 0.005
+  input:
+    people:
+      a: *zero
+      b: *absent
+      c: &unscheduled
+        person_id: 3
+        age: 8
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        parent_1_id: 10
+        parent_2_id: 11
+        child_support_received: 90_000
+      d: *zero
+      e: *absent
+      f: {<<: *unscheduled, child_support_received: 0}
+    spm_units:
+      support: *bill
+      without: {<<: *bill, members: *def}
+    tax_units:
+      support: {members: *abc}
+      without: {members: *def}
+    households:
+      support: {<<: *home, members: *abc}
+      without: {<<: *home, members: *def}
+  output:
+    # A blank assigns no bill, so the family calculation applies. It counts
+    # the four-year-old alone, and 52 x $263.08 caps the $15,500 bill.
+    me_ccap_family_member: {2023-01: [false, true, false, false, true, false]}
+    me_ccap: [13_680.16, 13_680.16]
+
+- name: A named guardian stays outside a larger home's family despite the count
+  period: 2023
+  absolute_error_margin: 0.005
+  input:
+    people:
+      a: {<<: *two, me_ccap_guardian: "YES"}
+      b: *absent
+      c: *unsupported
+    spm_units:
+      family: *bill
+    tax_units:
+      family: {members: *abc}
+    households:
+      family: {<<: *home, members: *abc}
+  output:
+    # The $150,000 doesn't count. The bill goes to the only ward in care.
+    me_ccap_family_member: {2023-01: [false, true, true]}
+    me_ccap: 13_680.16

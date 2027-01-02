@@ -470,3 +470,81 @@
     mt_itemized_deductions_joint: [19_900, 0]
     # Wages of 60,000 + 40,000, with no Montana additions or subtractions.
     mt_agi_joint: 100_000
+
+- name: Worksheet VI-IDL applies only to AGI above each filing threshold
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &filer {age: 40, is_tax_unit_head: true}
+      b: *filer
+      c: *filer
+      d: *filer
+      e: *filer
+      f: *filer
+      g: *filer
+      h: *filer
+      i: *filer
+      j: *filer
+      k: *filer
+      l: *filer
+    tax_units:
+      a: &single {members: [a], filing_status: SINGLE, mt_agi_joint: 261_499, charitable_deduction: 1_000, mt_federal_income_tax_deduction_unit: 0}
+      b: {<<: *single, members: [b], mt_agi_joint: 261_500}
+      c: {<<: *single, members: [c], mt_agi_joint: 261_501}
+      d: &joint {<<: *single, members: [d], filing_status: JOINT, mt_agi_joint: 313_799}
+      e: {<<: *joint, members: [e], mt_agi_joint: 313_800}
+      f: {<<: *joint, members: [f], mt_agi_joint: 313_801}
+      g: &hoh {<<: *single, members: [g], filing_status: HEAD_OF_HOUSEHOLD, mt_agi_joint: 287_649}
+      h: {<<: *hoh, members: [h], mt_agi_joint: 287_650}
+      i: {<<: *hoh, members: [i], mt_agi_joint: 287_651}
+      j: &sep {<<: *single, members: [j], filing_status: SEPARATE, mt_agi_joint: 156_899}
+      k: {<<: *sep, members: [k], mt_agi_joint: 156_900}
+      l: {<<: *sep, members: [l], mt_agi_joint: 156_901}
+    households:
+      home: {members: [a, b, c, d, e, f, g, h, i, j, k, l], state_code: MT}
+  output:
+    # At threshold - $1 and at threshold there is no reduction.
+    # At threshold + $1 subtract min(80% x $1,000, 3% x $1) = $0.03.
+    mt_itemized_deductions_joint: [1_000, 1_000, 999.97, 1_000, 1_000, 999.97, 1_000, 1_000, 999.97, 1_000, 1_000, 999.97]
+
+- name: Worksheet VI-IDL reduces a high earner's deduction before computing tax
+  period: 2017
+  absolute_error_margin: 0.01
+  input: &high_income
+    age: 45
+    state_code: MT
+    employment_income: 400_000
+    real_estate_taxes: 8_000
+    charitable_cash_donations: 30_000
+  output:
+    # $43,000 - min(80% x $38,000, 3% x $138,500) = $38,845.
+    # Tax rises by 6.9% x $4,155 from $23,907.
+    mt_itemized_deductions_joint: 38_845
+    mt_income_tax: 24_193.70
+
+- name: No Worksheet VI-IDL reduction in 2018
+  period: 2018
+  input: *high_income
+  output:
+    # $8,000 + $30,000 + $5,000.
+    mt_itemized_deductions_joint: 43_000
+
+- name: The cap preserves excluded deductions and the standard deduction wins
+  period: 2017
+  input:
+    state_code: MT
+    age: 45
+    mt_agi_joint: 500_000
+    charitable_deduction: 2_000
+    mt_medical_expense_deduction_joint: 600
+    mt_casualty_loss_deduction_joint: 500
+    mt_federal_income_tax_deduction_unit: 1_000
+    investment_interest_expense: 800
+    mt_wagering_losses_deduction: 100
+    mt_personal_exemptions_joint: 2_400
+  output:
+    # $5,000 - min(80% x $2,000, 3% x $238,500) = $3,400.
+    # $500,000 - $4,510 standard deduction - $2,400 exemption.
+    mt_itemized_deductions_joint: 3_400
+    mt_taxable_income_joint: 493_090

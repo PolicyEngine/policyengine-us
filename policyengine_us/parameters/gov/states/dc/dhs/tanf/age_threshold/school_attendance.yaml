@@ -1,0 +1,14 @@
+description: The District of Columbia requires dependent children of this age and older to attend school to be included in the assistance unit under the Temporary Assistance for Needy Families program.
+values:
+  1999-01-01: .inf
+  1999-04-20: 16
+
+metadata:
+  unit: year
+  period: year
+  label: DC TANF school attendance age threshold
+  reference:
+    - title: Code of the District of Columbia § 4-205.15 (c)
+      href: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.15#(c)
+    - title: Self-Sufficiency Promotion Amendment Act of 1998, D.C. Law 12-241, § 2(r)
+      href: https://code.dccouncil.gov/us/dc/council/laws/docs/12-241.pdf#page=9

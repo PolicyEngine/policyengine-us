@@ -1,4 +1,4 @@
-description: Payroll deductions that reduce FICA (Social Security and Medicare) wages without a filing-status-specific cap.
+description: Amounts in employment income that are not FICA (Social Security and Medicare) wages, without a filing-status-specific cap.
 values:
   2010-01-01:
     - pre_tax_health_insurance_premiums
@@ -7,11 +7,22 @@ values:
     # under IRC 129 is not FICA wages (IRC 3121(a)(18)) or FUTA wages
     # (IRC 3306(b)(13)). Form 2441 line 12 holds only those amounts.
     - dependent_care_employer_benefits
+    # Premiums an S corporation pays for a more-than-2% shareholder under a
+    # plan for its employees are not FICA wages (IRC 3121(a)(2)(B)) or FUTA
+    # wages (IRC 3306(b)(2)(B)). They are income tax wages, so
+    # pre_tax_contributions doesn't list them.
+    - s_corp_shareholder_health_insurance_premiums
 metadata:
   label: FICA pre-tax contributions
   reference:
     - title: IRC §3121(a) — FICA wages definition, including (a)(18), dependent care assistance
       href: https://uscode.house.gov/us/usc/t26/s3121/#a
+    - title: IRC §3121(a)(2)(B) — payments under an employer's plan for medical expenses
+      href: https://uscode.house.gov/us/usc/t26/s3121/#a-2
+    - title: IRC §3306(b)(2)(B) — the same payments excluded from FUTA wages
+      href: https://uscode.house.gov/us/usc/t26/s3306/#b-2
+    - title: IRS Notice 2008-1 — health insurance premiums of 2-percent shareholder-employees, page 2
+      href: https://www.irs.gov/pub/irs-drop/n-08-01.pdf#page=2
     - title: IRC §3306(b)(13) — dependent care assistance excluded from FUTA wages
       href: https://uscode.house.gov/us/usc/t26/s3306/#b-13
     - title: IRS Publication 15 (Employer's Tax Guide), Section 5

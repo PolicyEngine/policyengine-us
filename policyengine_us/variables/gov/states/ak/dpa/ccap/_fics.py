@@ -100,15 +100,21 @@ def fics_groups(spm_unit, period, parameters):
 
     if np.any(~supplied):
         # A twelve-month certification can have begun eleven months ago.
-        # If schedules differ, retain HHS SMI and the earlier percentages.
+        # If schedules differ, keep the earlier percentages up to its limit.
         earliest = on_record(period.start.offset(-11, "month").date)
         if np.array_equal(fics_smi(current).amounts, fics_smi(earliest).amounts):
             yield current, ~supplied, fics_smi(current).calc(size[~supplied])
         else:
             # Above the earlier limit, a family can only be on the new schedule.
+            # Under 7 AAC 41.335(b) the limit appears in the schedule and
+            # cannot exceed the applicable share of the federal median.
             countable = spm_unit("ak_ccap_countable_income", period)
-            smi = ccap_smi(spm_unit, period, parameters)
-            above = countable > smi * p.smi_rate(earliest)
+            rate = p.smi_rate(earliest)
+            limit = ccap_smi(spm_unit, period, parameters) * rate
+            listed = fics_smi(earliest).calc(size)
+            printed = np.floor(listed * rate + 0.5)
+            limit = np.where(listed > 0, np.minimum(printed, limit), limit)
+            above = countable > limit
             earlier, later = ~supplied & ~above, ~supplied & above
             yield earliest, earlier, np.zeros(np.count_nonzero(earlier))
             yield current, later, fics_smi(current).calc(size[later])

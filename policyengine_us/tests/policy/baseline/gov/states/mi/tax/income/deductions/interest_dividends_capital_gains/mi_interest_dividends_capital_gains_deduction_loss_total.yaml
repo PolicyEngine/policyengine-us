@@ -1,0 +1,319 @@
+# MCL 206.30(1)(p) limits the subtraction to income included in AGI.
+# Under 26 USC 1211(b), net capital losses offset up to $3,000 here.
+- name: A separate loss total cannot create investment income
+  period: 2023
+  input: &couple
+    people:
+      head: &loss_only
+        age: 84
+        is_tax_unit_head: true
+        employment_income: 52_000
+        capital_losses: 30_000
+      spouse: &spouse
+        age: 70
+        is_tax_unit_spouse: true
+    tax_unit: &joint
+      members: [head, spouse]
+      filing_status: JOINT
+    household: &home
+      members: [head, spouse]
+      state_code: MI
+  output:
+    # No interest, dividends or gains, so 0 + 0 + 0 = 0.
+    mi_interest_dividends_capital_gains_deduction: 0.0000
+
+- name: A separate loss total cannot increase dividends
+  period: 2023
+  input:
+    <<: *couple
+    people:
+      head:
+        <<: *loss_only
+        qualified_dividend_income: 5_000
+        capital_losses: 10_000
+      spouse: *spouse
+  output:
+    # 5,000 dividends + 0 loss embedded in gains = 5,000.
+    mi_interest_dividends_capital_gains_deduction: 5_000.0000
+
+- name: A negative gain reduces dividends by the allowed loss
+  period: 2023
+  input:
+    <<: *couple
+    people:
+      head: &dividends
+        age: 84
+        is_tax_unit_head: true
+        employment_income: 52_000
+        qualified_dividend_income: 5_000
+        long_term_capital_gains: -10_000
+      spouse: *spouse
+  output:
+    # 5,000 - 10,000 + (10,000 - 3,000) = 2,000.
+    mi_interest_dividends_capital_gains_deduction: 2_000.0000
+
+- name: A joint loss at the limit counts in full
+  period: 2023
+  input:
+    <<: *couple
+    people:
+      head:
+        <<: *dividends
+        long_term_capital_gains: -3_000
+      spouse: *spouse
+  output:
+    # 5,000 - 3,000 = 2,000.
+    mi_interest_dividends_capital_gains_deduction: 2_000.0000
+
+- name: The first cent over the joint limit is added back
+  period: 2023
+  input:
+    <<: *couple
+    people:
+      head:
+        <<: *dividends
+        long_term_capital_gains: -3_000.01
+      spouse: *spouse
+  output:
+    # 5,000 - 3,000.01 + 0.01 = 2,000.
+    mi_interest_dividends_capital_gains_deduction: 2_000.0000
+
+- name: One spouse's loss offsets the other's gain first
+  period: 2023
+  input:
+    <<: *couple
+    people:
+      head:
+        <<: *dividends
+        long_term_capital_gains: 4_000
+      spouse:
+        <<: *spouse
+        long_term_capital_gains: -10_000
+  output:
+    # 5,000 + 4,000 - 10,000 + (10,000 - 4,000 - 3,000) = 2,000.
+    mi_interest_dividends_capital_gains_deduction: 2_000.0000
+
+- name: Only the part of a loss total already in gains can be added back
+  period: 2023
+  input:
+    state_code: MI
+    age: 80
+    qualified_dividend_income: 5_000
+    long_term_capital_gains: -2_000
+    capital_losses: 10_000
+  output:
+    # 5,000 - 2,000 + max(0, 2,000 - 3,000) = 3,000.
+    mi_interest_dividends_capital_gains_deduction: 3_000.0000
+
+- name: Dividends without a loss count in full
+  period: 2023
+  input:
+    state_code: MI
+    age: 80
+    qualified_dividend_income: 5_000
+  output:
+    # 5,000 - 0 = 5,000.
+    mi_interest_dividends_capital_gains_deduction: 5_000.0000
+
+- name: A separate loss alone gives no deduction in 2018
+  period: 2018
+  input: *couple
+  output:
+    # 0 investment income + 0 embedded loss = 0.
+    mi_interest_dividends_capital_gains_deduction: 0.0000
+
+- name: A separate loss alone gives no deduction in 2026
+  period: 2026
+  input: *couple
+  output:
+    # 0 investment income + 0 embedded loss = 0.
+    mi_interest_dividends_capital_gains_deduction: 0.0000
+
+- name: A separate loss total leaves the next household's dividends alone
+  period: 2023
+  input:
+    people:
+      head: *loss_only
+      spouse: *spouse
+      single: &single
+        age: 80
+        is_tax_unit_head: true
+        qualified_dividend_income: 5_000
+    tax_units:
+      couple: *joint
+      single: &return {members: [single], filing_status: SINGLE}
+    households:
+      couple: *home
+      single: &single_home {members: [single], state_code: MI}
+  output:
+    # Couple 0 + 0 = 0, single 5,000 - 0 = 5,000.
+    mi_interest_dividends_capital_gains_deduction: [0.0000, 5_000.0000]
+
+- name: A separate loss total leaves the previous household's dividends alone
+  period: 2023
+  input:
+    people:
+      single: *single
+      head: *loss_only
+      spouse: *spouse
+    tax_units:
+      single: *return
+      couple: *joint
+    households:
+      single: *single_home
+      couple: *home
+  output:
+    # Single 5,000 - 0 = 5,000, couple 0 + 0 = 0.
+    mi_interest_dividends_capital_gains_deduction: [5_000.0000, 0.0000]
+
+- name: An unrelated nonfiler's loss cannot create income
+  period: 2023
+  input: &shared
+    people:
+      senior: &senior {age: 83, is_tax_unit_head: true, employment_income: 52_000}
+      partner: &partner
+        age: 42
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        is_related_to_head_or_spouse: false
+        lived_with_tax_filer_all_year: false
+        long_term_capital_gains: -30_000
+      child: &child {age: 9, is_tax_unit_dependent: true}
+    marital_units: &units
+      senior: {members: [senior]}
+      partner: {members: [partner]}
+      child: {members: [child]}
+    tax_units:
+      family: &family
+        members: [senior, partner, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      shared: &house {members: [senior, partner, child], state_code: MI}
+  output:
+    # No investment income and no loss on the return, so 0 + 0 = 0.
+    mi_interest_dividends_capital_gains_deduction: 0.0000
+
+- name: An unrelated nonfiler's loss leaves dividends alone
+  period: 2023
+  input:
+    <<: *shared
+    people: &group
+      senior: &senior_dividends {<<: *senior, qualified_dividend_income: 5_000}
+      partner: &loss {<<: *partner, long_term_capital_gains: -10_000}
+      child: *child
+  output:
+    # 5,000 - 0 = 5,000.
+    mi_interest_dividends_capital_gains_deduction: 5_000.0000
+
+- name: Only the senior's own excess loss is added back
+  period: 2023
+  input:
+    <<: *shared
+    people: &both
+      <<: *group
+      senior: {<<: *senior_dividends, long_term_capital_gains: -10_000}
+  output:
+    # 5,000 - 10,000 + (10,000 - 3,000) = 2,000.
+    mi_interest_dividends_capital_gains_deduction: 2_000.0000
+
+- name: A nonfiler's one cent loss stays off the return
+  period: 2023
+  input:
+    <<: *shared
+    people:
+      senior: *senior
+      partner: {<<: *partner, long_term_capital_gains: -0.01}
+      child: *child
+  output:
+    # 0 income + 0 add-back = 0.
+    mi_interest_dividends_capital_gains_deduction: 0.0000
+
+- name: An unrelated nonfiler's loss before 2022
+  period: 2021
+  input: *shared
+  output:
+    # min(12,127, 0 + 0) = 0.
+    mi_interest_dividends_capital_gains_deduction: 0.0000
+
+- name: An unrelated nonfiler's gain stays off the return
+  period: 2023
+  input:
+    <<: *shared
+    people:
+      <<: *group
+      partner: {<<: *partner, long_term_capital_gains: 4_000}
+  output:
+    # 5,000 dividends + 0 taxable gain = 5,000.
+    mi_interest_dividends_capital_gains_deduction: 5_000.0000
+
+- name: The partner files separately from the senior
+  period: 2023
+  input:
+    <<: *shared
+    people:
+      <<: *both
+      partner: {<<: *loss, is_tax_unit_head: true}
+    tax_units:
+      family: {members: [senior, child], filing_status: HEAD_OF_HOUSEHOLD}
+      partner: {members: [partner], filing_status: SINGLE}
+  output:
+    # Senior 5,000 - 3,000 = 2,000. Partner max(0, -3,000) = 0.
+    mi_interest_dividends_capital_gains_deduction: [2_000.0000, 0.0000]
+
+- name: A related adult on the return shares the loss allowance
+  period: 2023
+  input:
+    <<: *shared
+    people:
+      <<: *group
+      partner: {<<: *loss, is_related_to_head_or_spouse: true}
+  output:
+    # 5,000 - 10,000 + (10,000 - 3,000) = 2,000.
+    mi_interest_dividends_capital_gains_deduction: 2_000.0000
+
+- name: A nonfiler's loss leaves the next return alone
+  period: 2023
+  input:
+    people:
+      <<: *group
+      other: &other
+        age: 80
+        is_tax_unit_head: true
+        qualified_dividend_income: 5_000
+        long_term_capital_gains: -10_000
+    marital_units:
+      <<: *units
+      other: &alone {members: [other]}
+    tax_units:
+      family: *family
+      other: &other_return {members: [other], filing_status: SINGLE}
+    households:
+      shared: *house
+      other: &other_home {members: [other], state_code: MI}
+  output:
+    # Family 5,000 - 0 = 5,000. Other 5,000 - 3,000 = 2,000.
+    mi_interest_dividends_capital_gains_deduction: [5_000.0000, 2_000.0000]
+
+- name: A nonfiler's loss leaves the previous return alone
+  period: 2023
+  input:
+    people:
+      other: *other
+      senior: *senior_dividends
+      partner: *loss
+      child: *child
+    marital_units:
+      other: *alone
+      senior: {members: [senior]}
+      partner: {members: [partner]}
+      child: {members: [child]}
+    tax_units:
+      other: *other_return
+      family: *family
+    households:
+      other: *other_home
+      shared: *house
+  output:
+    # Other 5,000 - 3,000 = 2,000. Family 5,000 - 0 = 5,000.
+    mi_interest_dividends_capital_gains_deduction: [2_000.0000, 5_000.0000]

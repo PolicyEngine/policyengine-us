@@ -40,8 +40,12 @@ class ne_child_care_subsidy_maximum_provider_rate(Variable):
         rate_unit = person("ne_child_care_subsidy_rate_unit", period)
         location = person.household("ne_child_care_subsidy_location", period.this_year)
 
+        # Survey households state no provider type. Price it as a center.
+        center = (provider == NEChildCareSubsidyProviderType.CENTER) | (
+            provider == NEChildCareSubsidyProviderType.NOT_STATED
+        )
         provider_key = where(
-            provider == NEChildCareSubsidyProviderType.CENTER,
+            center,
             NEChildCareSubsidyProviderType.CENTER.name,
             NEChildCareSubsidyProviderType.HOME_I_II.name,
         )
@@ -162,7 +166,7 @@ class ne_child_care_subsidy_maximum_provider_rate(Variable):
         base_rate = select(
             [
                 provider == NEChildCareSubsidyProviderType.HOME_I_II,
-                provider == NEChildCareSubsidyProviderType.CENTER,
+                center,
                 provider == NEChildCareSubsidyProviderType.LICENSE_EXEMPT_FAMILY_HOME,
                 provider == NEChildCareSubsidyProviderType.LICENSE_EXEMPT_IN_HOME,
                 provider == NEChildCareSubsidyProviderType.NONE,

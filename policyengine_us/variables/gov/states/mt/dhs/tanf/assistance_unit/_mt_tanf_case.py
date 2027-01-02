@@ -263,7 +263,10 @@ def _deemed_income(person, period, tanf, gross_income):
     one = np.ones(len(gross_income), dtype=int)
     net_standard = tanf.income_standards.cash_standards_table.net[one]
     expense = tanf.income.deductions.deemed_income_expense.amount
-    left = gross_income - expense - net_standard - _support_paid(person, period)
+    # Manual 603-1 names payments of alimony beside child support.
+    alimony = max_(person("alimony_expense", period.this_year), 0) / MONTHS_IN_YEAR
+    paid_out = _support_paid(person, period) + alimony
+    left = gross_income - expense - net_standard - paid_out
     return where(income_excluded(person, period), 0, max_(left, 0))
 
 
@@ -533,7 +536,46 @@ def _relatives(person, period, parameters, placed):
     return relative, outside, where(with_relative, deemed, 0)
 
 
-def outside_case(person, period, parameters):
+def _beside_expecting_woman(person, period, parameters):
+    """The other adult in a home of two with a woman in her last months.
+
+    Manual 201-1: without an eligible child the case is the pregnant woman
+    alone. Her husband's income is deemed. Without an entered month of
+    pregnancy the home keeps the test of paid hours.
+    """
+    # The table of standards for one person starts here.
+    if period.start < instant("2023-07-01"):
+        return person.filled_array(False)
+    filer = is_tanf_parent(person, period) & person(
+        "mt_tanf_payment_eligible_requirements", period
+    )
+    first_month = parameters(period).gov.states.mt.dhs.tanf.pregnancy_month
+    due = (
+        filer
+        & person("is_pregnant", period.this_year)
+        & (person("current_pregnancy_month", period) >= first_month)
+    )
+    other = filer & ~person("mt_tanf_demographic_eligible_person", period)
+    home = person.spm_unit
+    pair = (home.nb_persons() == 2) & (home.sum(due) == 1) & (home.sum(other) == 1)
+    return pair & other
+
+
+def _parent_or_child_of(person, period, people):
+    """Whom the parent ids make a parent or a child of one of these people.
+
+    Only links within an SPM unit count, because each unit has its own case.
+    """
+    unit = person.spm_unit.reference_entity.members_entity_id
+    related = np.zeros(person.count, dtype=bool)
+    for parent in co_resident_parent_indices(person, period.this_year):
+        here = (parent >= 0) & (unit[parent] == unit)
+        related |= here & people[parent]
+        related[parent[here & people]] = True
+    return related
+
+
+def _outside_the_childrens_case(person, period, parameters):
     """Adults who aren't in the children's case, and the income deemed from them."""
     placed, relative = _placed_elsewhere(person, period)
     couple, outside, deemed = _relatives(person, period, parameters, placed)
@@ -546,6 +588,21 @@ def outside_case(person, period, parameters):
         person, period, parameters, outside, deemed, relative
     )
     return outside & ~keeps_everybody, where(keeps_everybody, 0, deemed)
+
+
+def outside_case(person, period, parameters):
+    """Adults who aren't in the case, and the income deemed from them."""
+    outside, deemed = _outside_the_childrens_case(person, period, parameters)
+    beside = _beside_expecting_woman(person, period, parameters)
+    if not beside.any():
+        return outside, deemed
+    nobody = person.filled_array(False)
+    earned, _, unearned, _ = _amounts(person, period, parameters, nobody, 0)
+    tanf = parameters(period).gov.states.mt.dhs.tanf
+    income = _deemed_income(person, period, tanf, earned + unearned)
+    woman = ~beside & person.spm_unit.any(beside)
+    income = where(_parent_or_child_of(person, period, woman), 0, income)
+    return outside | beside, where(beside, income, deemed)
 
 
 def _paid_with_everybody(person, period, parameters):
@@ -781,7 +838,8 @@ def least_grant(spm_unit, period, parameters, outside, deemed):
     )
 
     # Without an eligible child, only a woman in the last months of pregnancy is
-    # in the case. The model counts her husband too, and another adult's income.
+    # in the case. In larger homes the model still counts her husband too
+    # and includes another adult's income.
     tanf = parameters(period).gov.states.mt.dhs.tanf
     due = person("is_pregnant", year) & (
         person("current_pregnancy_month", period) >= tanf.pregnancy_month
@@ -834,7 +892,10 @@ def least_grant(spm_unit, period, parameters, outside, deemed):
             foster = person("is_in_foster_care", period)
             only_foster = has_child & ~spm_unit.any(helped_child & ~foster)
             doubt = doubt | (only_foster & ~spm_unit.any(due & paid))
-        relatives = relatives & spm_unit.any(child & (~paid | (gross > 0)))
+        # A child's farm rent or survivors' benefits only lower the grant. They
+        # don't bring the hours test back, because the family can be the parents.
+        added = person("mt_tanf_farm_rent_and_survivor_benefits", period)
+        relatives = relatives & spm_unit.any(child & (~paid | (gross > added)))
         doubt = doubt | relatives | spm_unit.any(claimed_adult)
         # A family without an eligible child has no case of its own.
         several = _several(person, period, _families(person, period))
@@ -858,13 +919,14 @@ def least_grant(spm_unit, period, parameters, outside, deemed):
     own_earned, _, own_unearned, _ = _amounts(
         person, period, parameters, person.filled_array(False), 0
     )
+    father = ~child & ~due & ~_parent_or_child_of(person, period, due)
     from_father = person.spm_unit.sum(
-        (~child & ~due)
-        * _deemed_income(person, period, tanf, own_earned + own_unearned)
+        father * _deemed_income(person, period, tanf, own_earned + own_unearned)
     )
+    her_countable = countable + from_father - _support_paid(person, period)
     pregnant_case = where(
         due & paid,
-        _grant(tanf, due * 1, gross + from_father, countable + from_father),
+        _grant(tanf, due * 1, gross + from_father, max_(her_countable, 0)),
         0,
     )
     smallest = where(has_child, smallest, spm_unit.max(pregnant_case))

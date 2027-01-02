@@ -20,15 +20,15 @@ class de_wilmington_earned_income_tax(Variable):
         # Residents are taxed on all earned income; nonresidents on their
         # Wilmington-source earnings (provided as an input).
         resident = tax_unit.household("in_wilmington", period)
-        # The city taxes net profit whatever the trade is, so the profit of a
-        # specified service trade counts too. A loss from it takes nothing
-        # off other earnings.
-        earnings = max_(
-            person("employment_income", period)
-            + person("self_employment_income", period)
-            + max_(person("sstb_self_employment_income", period), 0),
-            0,
+        # Net profit counts whatever the trade is, so the profit of a
+        # specified service trade counts too. Wages are a base of their own:
+        # a business loss takes nothing off them.
+        net_profit = person("self_employment_income", period) + max_(
+            person("sstb_self_employment_income", period), 0
         )
+        if period.start.year >= 2021:
+            net_profit = max_(net_profit, 0)
+        earnings = max_(person("employment_income", period) + net_profit, 0)
         resident_tax = where(resident, tax_unit.sum(earnings), 0) * rate
         nonresident_earnings = person("de_wilmington_nonresident_earnings", period)
         nonresident_tax = tax_unit.sum(max_(nonresident_earnings, 0)) * rate

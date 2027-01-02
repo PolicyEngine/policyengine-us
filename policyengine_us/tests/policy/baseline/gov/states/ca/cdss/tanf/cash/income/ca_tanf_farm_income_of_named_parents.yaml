@@ -1,0 +1,520 @@
+# Los Angeles, 2026, applicants. Three people get 9 x 1,175 + 3 x 1,196 = 14,163
+# before earnings. Where the case remains open the model uses 12 x 1,175.
+- name: First parent farms on a separate return
+  period: 2026
+  input: &two_returns
+    people: &parents
+      first: &farmer {age: 35, person_id: 1, farm_operations_income: 24_000}
+      second: &second {age: 34, person_id: 2}
+      child: &child {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      first_return: &first_return {members: [first, child]}
+      second_return: &second_return {members: [second]}
+    marital_units:
+      first: &first_unit {members: [first]}
+      second: *second_return
+      child: &child_unit {members: [child]}
+    spm_units:
+      parents: &parents_unit {members: &three [first, second, child]}
+    households:
+      parents: &parents_home {members: *three, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  # (24,000 / 12 - 600) / 2 = 700. 9 x 475 + 3 x 496.
+  output: &counted
+    ca_tanf: 5_763
+    ca_tanf_farm_and_partnership_profit: [24_000, 0, 0]
+
+- name: Second parent farms on a separate return
+  period: 2026
+  input:
+    <<: *two_returns
+    people: {<<: *parents, first: &first {age: 35, person_id: 1}, second: &other_farmer {<<: *second, farm_operations_income: 24_000}}
+  # The same 12 x 700 comes off 14,163 for the second parent.
+  output: {ca_tanf: 5_763, ca_tanf_farm_and_partnership_profit: [0, 24_000, 0]}
+
+- name: Farm profit exceeds the applicant limit
+  period: 2026
+  input:
+    <<: *two_returns
+    people: {<<: *parents, first: {<<: *first, farm_operations_income: 48_000}}
+  # 48,000 / 12 - 450 = 3,550 > 1,892.
+  output: {ca_tanf: 0, ca_tanf_farm_and_partnership_profit: [48_000, 0, 0]}
+
+- name: Working partner on a separate return
+  period: 2026
+  input:
+    <<: *two_returns
+    people: {<<: *parents, first: {<<: *first, partnership_income: 24_000}}
+  # (2,000 - 600) / 2 = 700 off each month.
+  output: *counted
+
+- name: Only the active partnership share counts
+  period: 2026
+  input:
+    <<: *two_returns
+    people:
+      <<: *parents
+      first: {<<: *first, partnership_income: 30_000, passive_partnership_s_corp_income: 6_000}
+  # 30,000 - 6,000 = 24,000. 14,163 - 12 x 700.
+  output: *counted
+
+- name: Working partner reports only self-employment earnings
+  period: 2026
+  input:
+    <<: *two_returns
+    people: {<<: *parents, first: {<<: *first, partnership_self_employment_net_earnings: 24_000}}
+  # No share entered, so use 24,000. 14,163 - 12 x 700.
+  output: *counted
+
+- name: Parent rents out farmland on a separate return
+  period: 2026
+  input:
+    <<: *two_returns
+    people: {<<: *parents, first: {<<: *first, farm_rent_income: 24_000}}
+  # Net rent is earned income. 14,163 - 12 x (2,000 - 600) / 2.
+  output: {ca_tanf: 5_763, ca_tanf_farm_rent: [24_000, 0, 0]}
+
+- name: Farm loss on a separate return
+  period: 2026
+  input:
+    <<: *two_returns
+    people: {<<: *parents, first: {<<: *first, farm_operations_income: -24_000}}
+  # A loss counts as zero, leaving the full 14,163.
+  output: {ca_tanf: 14_163, ca_tanf_farm_and_partnership_profit: [0, 0, 0]}
+
+- name: Separate return at the disregard
+  period: 2026
+  input:
+    <<: *two_returns
+    people: {<<: *parents, first: {<<: *first, farm_operations_income: 7_200}}
+  # 7,200 / 12 - 600 = 0.
+  output: {ca_tanf: 14_163, ca_tanf_farm_and_partnership_profit: [7_200, 0, 0]}
+
+- name: Separate return two dollars above the monthly disregard
+  period: 2026
+  input:
+    <<: *two_returns
+    people: {<<: *parents, first: {<<: *first, farm_operations_income: 7_224}}
+  # 14,163 - 12 x (602 - 600) / 2.
+  output: {ca_tanf: 14_151, ca_tanf_farm_and_partnership_profit: [7_224, 0, 0]}
+
+- name: Separate return one dollar below the applicant limit
+  period: 2026
+  input:
+    <<: *two_returns
+    people: {<<: *parents, first: {<<: *first, farm_operations_income: 28_092}}
+  # 2,341 - 450 = 1,891. Floor (2,341 - 600) / 2 to 870. 9 x 305 + 3 x 326.
+  output: {ca_tanf: 3_723, ca_tanf_farm_and_partnership_profit: [28_092, 0, 0]}
+
+- name: Separate return one dollar above the applicant limit
+  period: 2026
+  input:
+    <<: *two_returns
+    people: {<<: *parents, first: {<<: *first, farm_operations_income: 28_116}}
+  # 2,343 - 450 = 1,893 > 1,892.
+  output: {ca_tanf: 0, ca_tanf_farm_and_partnership_profit: [28_116, 0, 0]}
+
+- name: Only the farmer is named
+  period: 2026
+  input:
+    <<: *two_returns
+    people: {<<: *parents, child: &one_link {age: 8, person_id: 3, parent_1_id: 1}}
+  # 12 x (1,175 - 700).
+  output: {ca_tanf: 5_700, ca_tanf_farm_and_partnership_profit: [24_000, 0, 0]}
+
+- name: Only the other adult is named
+  period: 2026
+  input:
+    <<: *two_returns
+    people: {first: *first, second: *other_farmer, child: *one_link}
+  # No link to the farmer. 12 x 1,175.
+  output: {ca_tanf: 14_100, ca_tanf_farm_and_partnership_profit: [0, 0, 0]}
+
+- name: Children thirteen years apart name the farmer
+  period: 2026
+  input: &gap
+    people: &gap_people
+      adult: {age: 45, person_id: 4, farm_operations_income: 24_000}
+      teen: {age: 16, person_id: 5, parent_1_id: 4}
+      toddler: {age: 3, person_id: 6, parent_1_id: 4}
+    tax_units: &gap_units
+      gap: &gap_unit {members: &gap_members [adult, teen, toddler]}
+    spm_units: *gap_units
+    households:
+      gap: &gap_home {<<: *parents_home, members: *gap_members}
+  # Both links agree. 14,163 - 12 x 700.
+  output: *counted
+
+- name: Children thirteen years apart without links
+  period: 2026
+  input:
+    <<: *gap
+    people:
+      adult: {age: 45, farm_operations_income: 24_000}
+      teen: {age: 16}
+      toddler: {age: 3}
+  # Preserve the full 9 x 1,175 + 3 x 1,196 without links.
+  output: {ca_tanf: 14_163, ca_tanf_farm_and_partnership_profit: [0, 0, 0]}
+
+- name: Grown child farms alongside the parent
+  period: 2026
+  input:
+    <<: *gap
+    people:
+      adult: {age: 50, person_id: 4, farm_operations_income: 24_000}
+      teen: {age: 16, person_id: 5, parent_1_id: 4, is_full_time_student: true}
+      grown: {age: 20, person_id: 6, parent_1_id: 4, farm_operations_income: 12_000}
+    marital_units:
+      adult: {members: [adult]}
+      teen: {members: [teen]}
+      grown: {members: [grown]}
+    tax_units: &grown_units
+      family: {members: &grown_members [adult, teen, grown]}
+    spm_units: *grown_units
+    households:
+      family: {<<: *parents_home, members: *grown_members}
+  # Include the parent's 24,000 and exclude the grown child's 12,000.
+  output: {ca_tanf_farm_and_partnership_profit: [24_000, 0, 0]}
+
+- name: Grandfather farms on his own return
+  period: 2026
+  input: &generations
+    people: &generations_people
+      grandfather: {age: 55, person_id: 7, farm_operations_income: 24_000}
+      mother: &mother {age: 25, person_id: 8}
+      little: {age: 3, person_id: 9, parent_1_id: 8}
+    tax_units:
+      grandfather: &grandfather_unit {members: [grandfather]}
+      mother: &mother_unit {members: [mother, little]}
+    spm_units:
+      generations: &generations_unit {members: &generations_members [grandfather, mother, little]}
+    households:
+      generations: &generations_home {<<: *parents_home, members: *generations_members}
+  # Grandfather is not named. Preserve 12 x 1,175.
+  output: {ca_tanf: 14_100, ca_tanf_farm_and_partnership_profit: [0, 0, 0]}
+
+- name: Mother farms while grandfather files separately
+  period: 2026
+  input:
+    <<: *generations
+    people: &mother_farms
+      <<: *generations_people
+      grandfather: {age: 55, person_id: 7}
+      mother: {<<: *mother, farm_operations_income: 18_000}
+  # (1,500 - 600) / 2 = 450. 12 x (1,175 - 450).
+  output: {ca_tanf: 8_700, ca_tanf_farm_and_partnership_profit: [0, 18_000, 0]}
+
+- name: Only one of two children names the farmer
+  period: 2026
+  input:
+    people:
+      first: *first
+      second: *other_farmer
+      child: *one_link
+      youngest: {age: 5, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      first: {members: [first, child, youngest]}
+      second: *second_return
+    marital_units:
+      first: *first_unit
+      second: *second_return
+      child: *child_unit
+      youngest: {members: [youngest]}
+    spm_units:
+      family: {members: &four [first, second, child, youngest]}
+    households:
+      family: {<<: *parents_home, members: *four}
+  # One link out of two leaves the second adult's 24,000 out.
+  output: {ca_tanf_farm_and_partnership_profit: [0, 0, 0, 0]}
+
+- name: Aunt farms while both parents live elsewhere
+  period: 2026
+  input:
+    people: &aunt_people
+      aunt: {age: 43, person_id: 10, farm_operations_income: 31_200}
+      niece: {age: 7, person_id: 11, parent_1_id: 901, parent_2_id: 902}
+    tax_units: &aunt_units
+      aunt: &aunt_unit {members: &pair [aunt, niece]}
+    spm_units: *aunt_units
+    households:
+      aunt: &aunt_home {<<: *parents_home, members: *pair}
+  # Neither link names the aunt. 12 x 930.
+  output: {ca_tanf: 11_160, ca_tanf_farm_and_partnership_profit: [0, 0]}
+
+- name: One return without parent IDs
+  period: 2026
+  input: &single
+    people:
+      parent: {age: 35, farm_operations_income: 12_000}
+      older: {age: 8}
+      younger: {age: 5}
+    tax_units: &single_units
+      single: &single_unit {members: &single_members [parent, older, younger]}
+    spm_units: *single_units
+    households:
+      single: &single_home {<<: *parents_home, members: *single_members}
+  # 14,163 - 12 x (1,000 - 600) / 2.
+  output: &single_output {ca_tanf: 11_763, ca_tanf_farm_and_partnership_profit: [12_000, 0, 0]}
+
+- name: One return with both children naming the parent
+  period: 2026
+  input:
+    <<: *single
+    people: &single_people
+      parent: {age: 35, person_id: 12, farm_operations_income: 12_000}
+      older: {age: 8, person_id: 13, parent_1_id: 12}
+      younger: {age: 5, person_id: 14, parent_1_id: 12}
+  # Count profit once. 14,163 - 12 x 200.
+  output: *single_output
+
+- name: Five unrelated households in one calculation
+  period: 2026
+  input:
+    people:
+      <<: [*parents, *gap_people, *mother_farms, *aunt_people, *single_people]
+    marital_units: &separate
+      first: *first_unit
+      second: *second_return
+      child: *child_unit
+      adult: {members: [adult]}
+      teen: {members: [teen]}
+      toddler: {members: [toddler]}
+      grandfather: *grandfather_unit
+      mother: {members: [mother]}
+      little: {members: [little]}
+      aunt: {members: [aunt]}
+      niece: {members: [niece]}
+      parent: {members: [parent]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    tax_units:
+      first: *first_return
+      second: *second_return
+      gap: *gap_unit
+      grandfather: *grandfather_unit
+      mother: *mother_unit
+      aunt: *aunt_unit
+      single: *single_unit
+    spm_units:
+      parents: *parents_unit
+      gap: *gap_unit
+      generations: *generations_unit
+      aunt: *aunt_unit
+      single: *single_unit
+    households:
+      parents: *parents_home
+      gap: *gap_home
+      generations: *generations_home
+      aunt: *aunt_home
+      single: *single_home
+  # Subtract 12 x [700, 700, 450, 0, 200] from the respective maxima.
+  output:
+    ca_tanf: [5_763, 5_763, 8_700, 11_160, 11_763]
+    ca_tanf_farm_and_partnership_profit: [12_000, 0, 0, 0, 0, 0, 18_000, 0, 24_000, 0, 0, 24_000, 0, 0]
+
+- name: Five unrelated households in reverse order
+  period: 2026
+  input:
+    people:
+      <<: [*single_people, *aunt_people, *mother_farms, *gap_people, *parents]
+    marital_units: *separate
+    tax_units:
+      single: *single_unit
+      aunt: *aunt_unit
+      mother: *mother_unit
+      grandfather: *grandfather_unit
+      gap: *gap_unit
+      second: *second_return
+      first: *first_return
+    spm_units:
+      single: *single_unit
+      aunt: *aunt_unit
+      generations: *generations_unit
+      gap: *gap_unit
+      parents: *parents_unit
+    households:
+      single: *single_home
+      aunt: *aunt_home
+      generations: *generations_home
+      gap: *gap_home
+      parents: *parents_home
+  # Subtract 12 x [200, 0, 450, 700, 700] in reverse household order.
+  output:
+    ca_tanf: [11_763, 11_160, 8_700, 5_763, 5_763]
+    ca_tanf_farm_and_partnership_profit: [24_000, 0, 0, 24_000, 0, 0, 0, 18_000, 0, 0, 0, 12_000, 0, 0]
+
+# The father has the younger child with the mother. The older child's own father
+# lives elsewhere. The parents of an eligible half-sibling are in the case (MPP
+# 82-820.332). Four people get 9 x 1,416 + 3 x 1,441 = 17,067 before earnings.
+- name: Father of the younger half-sibling farms above the limit
+  period: 2026
+  input: &half_siblings
+    people: &half_people
+      mom: &mom {age: 38, person_id: 21}
+      dad: &dad {age: 36, person_id: 22, farm_operations_income: 48_000}
+      half: &half {age: 8, person_id: 23, parent_1_id: 21, parent_2_id: 901}
+      shared: &shared {age: 5, person_id: 24, parent_1_id: 21, parent_2_id: 22}
+    tax_units: &half_returns
+      mom: &mom_return {members: [mom, half, shared]}
+      dad: &dad_return {members: [dad]}
+    marital_units: &half_couples
+      mom: &mom_unit {members: [mom]}
+      dad: *dad_return
+      half: &half_child {members: [half]}
+      shared: &shared_child {members: [shared]}
+    spm_units:
+      half: &half_unit {members: &half_members [mom, dad, half, shared]}
+    households:
+      half: &half_home {<<: *parents_home, members: *half_members}
+  # 48,000 / 12 - 450 = 3,550 > 2,244.
+  output: {ca_tanf: 0, ca_tanf_farm_and_partnership_profit: [0, 48_000, 0, 0]}
+
+- name: Father of the younger half-sibling farms below the limit
+  period: 2026
+  input:
+    <<: *half_siblings
+    people: &half_people_below {<<: *half_people, dad: &dad_below {<<: *dad, farm_operations_income: 24_000}}
+  # (2,000 - 600) / 2 = 700. 9 x 716 + 3 x 741.
+  output: &half_counted {ca_tanf: 8_667, ca_tanf_farm_and_partnership_profit: [0, 24_000, 0, 0]}
+
+- name: Half-siblings with the parents in the other order
+  period: 2026
+  input:
+    <<: *half_siblings
+    people:
+      <<: *half_people_below
+      half: {<<: *half, parent_1_id: 901, parent_2_id: 21}
+      shared: {<<: *shared, parent_1_id: 22, parent_2_id: 21}
+  # The order of the ids doesn't matter. 17,067 - 12 x 700.
+  output: *half_counted
+
+- name: Father of a half-sibling one dollar below the monthly applicant limit
+  period: 2026
+  input:
+    <<: *half_siblings
+    people: {<<: *half_people, dad: {<<: *dad, farm_operations_income: 32_316}}
+  # 2,693 - 450 = 2,243 < 2,244. Floor (2,693 - 600) / 2 to 1,046. 9 x 370 + 3 x 395.
+  output: {ca_tanf: 4_515}
+
+- name: Father of a half-sibling one dollar above the monthly applicant limit
+  period: 2026
+  input:
+    <<: *half_siblings
+    people: {<<: *half_people, dad: {<<: *dad, farm_operations_income: 32_340}}
+  # 2,695 - 450 = 2,245 > 2,244.
+  output: {ca_tanf: 0}
+
+- name: Father of a half-sibling rents out farmland
+  period: 2026
+  input:
+    <<: *half_siblings
+    people: {<<: *half_people, dad: {age: 36, person_id: 22, farm_rent_income: 24_000}}
+  # 17,067 - 12 x 700.
+  output: {ca_tanf: 8_667, ca_tanf_farm_rent: [0, 24_000, 0, 0]}
+
+- name: Half-siblings with T status and a farming father above the limit
+  period: 2026
+  input:
+    <<: *half_siblings
+    people:
+      mom: {<<: *mom, immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION}
+      dad: {<<: *dad, immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION}
+      half: {<<: *half, immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION}
+      shared: {<<: *shared, immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION}
+  # 3,550 > 2,244.
+  output: {ca_tanf: 0, ca_tanf_farm_and_partnership_profit: [0, 48_000, 0, 0]}
+
+- name: Each parent has another child besides the shared one
+  period: 2026
+  input:
+    people:
+      <<: *half_people_below
+      other: {age: 9, person_id: 25, parent_1_id: 22, parent_2_id: 902}
+    tax_units:
+      mom: *mom_return
+      dad: {members: [dad, other]}
+    marital_units:
+      <<: *half_couples
+      other: {members: [other]}
+    spm_units:
+      five: {members: &five_members [mom, dad, half, shared, other]}
+    households:
+      five: {<<: *parents_home, members: *five_members}
+  # Five people get 1,659 and 1,689. 9 x 959 + 3 x 989.
+  output: {ca_tanf: 11_598, ca_tanf_farm_and_partnership_profit: [0, 24_000, 0, 0, 0]}
+
+- name: The shared child gets SSI
+  period: 2026
+  input:
+    <<: *half_siblings
+    people: {<<: *half_people, shared: {<<: *shared, ssi: 7_200}}
+  # A child on SSI is outside the case and doesn't bring in the father.
+  output: {ca_tanf_farm_and_partnership_profit: [0, 0, 0, 0]}
+
+- name: The shared child's immigration status is not eligible
+  period: 2026
+  input:
+    <<: *half_siblings
+    people: {<<: *half_people, shared: {<<: *shared, immigration_status: UNDOCUMENTED}}
+  # Only an eligible half-sibling brings in the father.
+  output: {ca_tanf_farm_and_partnership_profit: [0, 0, 0, 0]}
+
+- name: Two parents at home without a shared child
+  period: 2026
+  input:
+    <<: *half_siblings
+    people: {<<: *half_people, shared: {<<: *shared, parent_1_id: 902, parent_2_id: 22}}
+    tax_units:
+      mom: {members: [mom, half]}
+      dad: {members: [dad, shared]}
+  # Nothing shows that the two children are in one case.
+  output: {ca_tanf_farm_and_partnership_profit: [0, 0, 0, 0]}
+
+- name: Half-siblings before an unrelated farming family
+  period: 2026
+  input:
+    people:
+      <<: *half_people_below
+      farmer: &lone_farmer {age: 35, farm_operations_income: 12_000}
+      big: &big {age: 8}
+      small: &small {age: 5}
+    tax_units:
+      <<: *half_returns
+      lone: &lone_unit {members: &lone_members [farmer, big, small]}
+    marital_units: &both_couples
+      <<: *half_couples
+      farmer: {members: [farmer]}
+      big: {members: [big]}
+      small: {members: [small]}
+    spm_units:
+      half: *half_unit
+      lone: *lone_unit
+    households:
+      half: *half_home
+      lone: &lone_home {<<: *parents_home, members: *lone_members}
+  # 17,067 - 12 x 700 and 14,163 - 12 x 200.
+  output: {ca_tanf: [8_667, 11_763]}
+
+- name: Half-siblings after an unrelated farming family
+  period: 2026
+  input:
+    people:
+      farmer: *lone_farmer
+      big: *big
+      small: *small
+      mom: *mom
+      dad: *dad_below
+      half: *half
+      shared: *shared
+    tax_units:
+      lone: *lone_unit
+      mom: *mom_return
+      dad: *dad_return
+    marital_units: *both_couples
+    spm_units:
+      lone: *lone_unit
+      half: *half_unit
+    households:
+      lone: *lone_home
+      half: *half_home
+  # The same amounts in the other order.
+  output: {ca_tanf: [11_763, 8_667]}

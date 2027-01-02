@@ -26,9 +26,18 @@ class ri_property_tax_credit_potential(Variable):
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.ri.tax.income.credits.property_tax
         household_income = tax_unit("ri_property_tax_household_income", period)
-        # R.I. Gen. Laws 44-33-9(1) keys the percentage to household size
-        # (RI-1040H line 1f), counting everyone in the dwelling unit.
-        household_size = tax_unit.household("household_size", period)
+        # Sections 44-33-3(5) and 44-33-9(1) count each contract separately.
+        person = tax_unit.members
+        head = person("is_tax_unit_head", period)
+        on_contract = tax_unit("ri_property_tax_credit_rents_on_contract", period)
+        separate = tax_unit.project(on_contract)
+        excluded = person.household.sum(separate)
+        household_size = where(
+            on_contract,
+            tax_unit.nb_persons(),
+            tax_unit.household("household_size", period)
+            - tax_unit.sum(excluded * head),
+        )
         household_income_percent = where(
             household_size == 1,
             p.rate.one_person.calc(household_income),
@@ -37,18 +46,20 @@ class ri_property_tax_credit_potential(Variable):
         threshold = household_income_percent * household_income
         property_tax = add(tax_unit, period, ["real_estate_taxes"])
         rent = add(tax_unit, period, ["rent"])
+        # Section 44-33-3(8)-(9): only homestead costs establish ownership or rent.
+        other_tax = tax_unit("ri_property_tax_outside_homestead", period)
+        other_rent = tax_unit("ri_rent_outside_homestead", period)
+        property_tax = max_(property_tax - max_(other_tax, 0), 0)
+        rent = max_(rent - max_(other_rent, 0), 0)
         # Section 44-33-16 excludes only assistance spent on each expense.
         tax_assistance = tax_unit("ri_property_tax_paid_from_assistance", period)
         rent_assistance = tax_unit("ri_rent_paid_from_assistance", period)
         net_tax = max_(property_tax - max_(tax_assistance, 0), 0)
         net_rent = max_(rent - max_(rent_assistance, 0), 0)
-        # Each tax unit adds its own costs once, through its head.
-        person = tax_unit.members
-        head = person("is_tax_unit_head", period)
 
         def household_total(amount):
-            own = tax_unit.project(amount) * head
-            return tax_unit.sum(person.household.sum(own) * head)
+            shared = person.household.sum(tax_unit.project(amount) * head * ~separate)
+            return where(on_contract, amount, tax_unit.sum(shared * head))
 
         # Section 44-33-3(1), (8) and (9): the claimant is a homeowner or
         # renter, and the property tax or rent of the claimant's household

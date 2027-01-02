@@ -1,0 +1,126 @@
+- name: Kansas 2021 single filers must have been 55 all year
+  period: 2021
+  input:
+    people:
+      a: {age: 54, employment_income: 25_000}
+      b: {age: 55, employment_income: 25_000}
+      c: {age: 56, employment_income: 25_000}
+    tax_units:
+      first: {members: [a]}
+      second: {members: [b]}
+      third: {members: [c]}
+    households:
+      first: {members: [a], state_code: KS}
+      second: {members: [b], state_code: KS}
+      third: {members: [c], state_code: KS}
+  output:
+    # K-40 question B requires birth before 1966. Only age 56 gets 1 x $125.
+    ks_fstc_potential: [0, 0, 125]
+    # $25,000 - $3,500 - $2,250 = $19,250 taxable.
+    # $15,000 x 3.1% + $4,250 x 5.25% = $688.125, less $125 = $563.125.
+    # 15.3% x ($25,000 - $11,610) exceeds $1,502, so both EITCs are zero.
+    ks_income_tax: [688.125, 688.125, 563.125]
+
+- name: Kansas 2021 either spouse can meet the full-year age test
+  period: 2021
+  input:
+    people:
+      a1: {age: 40, employment_income: 20_000}
+      a2: {age: 55}
+      b1: {age: 55, employment_income: 20_000}
+      b2: {age: 40}
+      c1: {age: 40, employment_income: 20_000}
+      c2: {age: 56}
+      d1: {age: 56, employment_income: 20_000}
+      d2: {age: 40}
+      e1: {age: 55, employment_income: 20_000}
+      e2: {age: 56}
+    tax_units:
+      a: {members: [a1, a2]}
+      b: {members: [b1, b2]}
+      c: {members: [c1, c2]}
+      d: {members: [d1, d2]}
+      e: {members: [e1, e2]}
+    households:
+      a: {members: [a1, a2], state_code: KS}
+      b: {members: [b1, b2], state_code: KS}
+      c: {members: [c1, c2], state_code: KS}
+      d: {members: [d1, d2], state_code: KS}
+      e: {members: [e1, e2], state_code: KS}
+  output:
+    # 40/55 and 55/40 get $0. With either spouse 56, 2 x $125 = $250.
+    ks_fstc_potential: [0, 0, 250, 250, 250]
+
+- name: Kansas 2020 requires birth before January 1, 1965
+  period: 2020
+  input:
+    people:
+      a: {age: 55, employment_income: 20_000}
+      b: {age: 56, employment_income: 20_000}
+    tax_units:
+      first: {members: [a]}
+      second: {members: [b]}
+    households:
+      first: {members: [a], state_code: KS}
+      second: {members: [b], state_code: KS}
+  output:
+    # Born in 1965 gets $0. Born in 1964 gets 1 x $125.
+    ks_fstc_potential: [0, 125]
+
+- name: Kansas 2015 requires birth before January 1, 1960
+  period: 2015
+  input:
+    people:
+      a: {age: 55, employment_income: 20_000}
+      b: {age: 56, employment_income: 20_000}
+    tax_units:
+      first: {members: [a]}
+      second: {members: [b]}
+    households:
+      first: {members: [a], state_code: KS}
+      second: {members: [b], state_code: KS}
+  output:
+    # Born in 1960 gets $0. Born in 1959 gets 1 x $125.
+    ks_fstc_potential: [0, 125]
+
+- name: Kansas 2021 children, blindness and disability still qualify at 55
+  period: 2021
+  input:
+    people:
+      parent: {age: 55, employment_income: 25_000}
+      child: {age: 10, is_tax_unit_dependent: true}
+      head: {age: 55, employment_income: 25_000}
+      spouse: {age: 53}
+      dependent: {age: 12, is_tax_unit_dependent: true}
+      blind: {age: 55, employment_income: 20_000, is_blind: true}
+      disabled: {age: 55, employment_income: 20_000, is_disabled: true}
+    tax_units:
+      a: {members: [parent, child]}
+      b: {members: [head, spouse, dependent]}
+      c: {members: [blind]}
+      d: {members: [disabled]}
+    households:
+      a: {members: [parent, child], state_code: KS}
+      b: {members: [head, spouse, dependent], state_code: KS}
+      c: {members: [blind], state_code: KS}
+      d: {members: [disabled], state_code: KS}
+  output:
+    # Children qualify both families for 2 x $125 and 3 x $125.
+    # Blindness and disability each qualify a single filer for 1 x $125.
+    ks_fstc_potential: [250, 375, 125, 125]
+
+- name: Kansas 2022 retains the full-year age test
+  period: 2022
+  input:
+    people:
+      a: {age: 55, employment_income: 20_000}
+      b: {age: 56, employment_income: 20_000}
+    tax_units:
+      first: {members: [a]}
+      second: {members: [b]}
+    households:
+      first: {members: [a], state_code: KS}
+      second: {members: [b], state_code: KS}
+  output:
+    # Born in 1967 gets $0. Born in 1966 gets 1 x $125.
+    ks_fstc_potential: [0, 125]

@@ -1,0 +1,118 @@
+# One home's SSI entry leaves zero for the other home (Core #810).
+- name: A farmer whose SSI is calculated beside a home that enters SSI
+  period: 2026
+  input:
+    people:
+      a: &ssi_farmer {age: 40, farm_operations_income: 12_000, ssi: {2026-01: 0}, ssi_if_takes_up: {2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}}
+      a1: &older {age: 12}
+      a2: &younger {age: 9}
+      b: &entered {age: 40, ssi: {2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}}
+      b1: *older
+      b2: *younger
+    tax_units: &units
+      a: &a {members: [a, a1, a2]}
+      b: &b {members: [b, b1, b2]}
+    spm_units: *units
+    households:
+      a: {<<: *a, state_code: MT}
+      b: {<<: *b, state_code: MT}
+  output:
+    # The farmer's $12,000 stays out, as in a calculation of its own. The size
+    # of the family still reads the stored zero, so three people get $725 * 12.
+    # The other parent joins in January only: $725 + $575 * 11.
+    mt_tanf: [8_700.0000, 7_050.0000]
+
+- name: The home that enters SSI comes first
+  period: 2026
+  input:
+    people:
+      b: *entered
+      b1: *older
+      b2: *younger
+      a: *ssi_farmer
+      a1: *older
+      a2: *younger
+    tax_units: &reversed
+      b: *b
+      a: *a
+    spm_units: *reversed
+    households:
+      b: {<<: *b, state_code: MT}
+      a: {<<: *a, state_code: MT}
+  output:
+    # $725 + $575 * 11, and $725 * 12.
+    mt_tanf: [7_050.0000, 8_700.0000]
+
+- name: The farmer with calculated SSI alone
+  period: 2026
+  input:
+    people:
+      a: *ssi_farmer
+      a1: *older
+      a2: *younger
+    tax_units: &alone {a: *a}
+    spm_units: *alone
+    households:
+      a: {<<: *a, state_code: MT}
+  # The parent joins in January only: $725 + $575 * 11.
+  output: {mt_tanf: 7_050.0000}
+
+- name: A farmer who enters zero SSI counts the profit beside a home with SSI
+  period: 2026
+  input:
+    people:
+      a: {age: 40, farm_operations_income: 12_000, ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}}
+      a1: *older
+      a2: *younger
+      b: *entered
+      b1: *older
+      b2: *younger
+    tax_units: *units
+    spm_units: *units
+    households:
+      a: {<<: *a, state_code: MT}
+      b: {<<: *b, state_code: MT}
+  output:
+    # ($725 - ($1,000 - $200) * .75) * 12, and $725 + $575 * 11.
+    mt_tanf: [1_500.0000, 7_050.0000]
+
+- name: An unrelated child's disability pay stays out beside a related child's
+  period: 2026
+  input:
+    people:
+      p: {age: 40}
+      p1: &nine {age: 9}
+      p2: {age: 14, disability_benefits: 7_440, is_related_to_head_or_spouse: false}
+      q: {age: 40}
+      q1: *nine
+      q2: {age: 14, disability_benefits: 7_440}
+    tax_units: &both
+      p: &p {members: [p, p1, p2]}
+      q: &q {members: [q, q1, q2]}
+    spm_units: *both
+    households:
+      p: {<<: *p, state_code: MT}
+      q: {<<: *q, state_code: MT}
+  output:
+    # The first home keeps $725 * 12. By law two people get $575 * 12.
+    # The second gets ($725 - $620) * 12.
+    mt_tanf: [8_700.0000, 1_260.0000]
+
+- name: An unrelated child of 17 with disability pay or farm profit
+  period: 2026
+  input:
+    people:
+      p: {age: 40}
+      p1: *nine
+      p2: {age: 17, disability_benefits: 4_200, is_related_to_head_or_spouse: false}
+      q: {age: 40}
+      q1: *nine
+      q2: {age: 17, is_in_k12_school: false, farm_operations_income: 12_000, is_related_to_head_or_spouse: false}
+    tax_units: *both
+    spm_units: *both
+    households:
+      p: {<<: *p, state_code: MT}
+      q: {<<: *q, state_code: MT}
+  output:
+    # Neither income counts, which leaves $725 * 12 as before.
+    mt_tanf: [8_700.0000, 8_700.0000]

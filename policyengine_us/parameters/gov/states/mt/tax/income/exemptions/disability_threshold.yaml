@@ -1,0 +1,10 @@
+description: Montana grants an additional exemption for a dependent child with at least this percentage of certified permanent whole-body disability.
+values:
+  2017-01-01: 50
+metadata:
+  unit: int
+  period: year
+  label: Montana dependent child disability threshold in percentage points
+  reference:
+    - title: Former MCA 15-30-2116
+      href: https://mca.legmt.gov/bills/2019/mca/title_0150/chapter_0300/part_0210/section_0160/0150-0300-0210-0160.html

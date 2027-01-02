@@ -1,0 +1,232 @@
+# 42 U.S.C. 1396a(a)(10)(E)(iv) limits QI to people "not otherwise eligible for
+# medical assistance". Someone whose care Medicaid pays has other Medicaid.
+- name: A resident with a pension in the QI band gets no QI help beside a neighbor at home who does
+  period: 2026
+  absolute_error_margin: 0.005
+  input: &resident_then_neighbor
+    people:
+      at_home: &at_home
+        age: 71
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 26_000
+      resident: &resident
+        age: 68
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 20_280
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      neighbor: &neighbor
+        age: 68
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 20_280
+    marital_units:
+      couple: {members: [at_home, resident]}
+      neighbor: {members: [neighbor]}
+    tax_units:
+      couple: {members: [at_home, resident]}
+      neighbor: {members: [neighbor]}
+    families:
+      couple: {members: [at_home, resident]}
+      neighbor: {members: [neighbor]}
+    spm_units:
+      couple: {members: [at_home, resident]}
+      neighbor: {members: [neighbor]}
+    households:
+      couple: {members: [at_home, resident], state_code: PA}
+      neighbor: {members: [neighbor], state_code: PA}
+  output:
+    # At home: 26,000 - 240 = 25,760, above 135% x 15,960 = 21,546.
+    # Resident and neighbor: 20,280 - 240 = 20,040, between 19,152 and 21,546.
+    # QI pays the neighbor's 12 x 202.90 = 2,434.80.
+    msp_category:
+      2026-07: [NONE, NONE, QI]
+    msp_part_b_premium_coverage: [0, 0, 2_434.80]
+    medicare_part_b_premium: [2_434.80, 2_434.80, 0]
+
+- name: The neighbor listed first gets the same help
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    <<: *resident_then_neighbor
+    people:
+      neighbor: {<<: *neighbor}
+      at_home: {<<: *at_home}
+      resident: {<<: *resident}
+  output:
+    msp_part_b_premium_coverage: [2_434.80, 0, 0]
+    medicare_part_b_premium: [0, 2_434.80, 2_434.80]
+
+- name: Paid care closes QI but not SLMB
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      below: {<<: *resident, taxable_pension_income: 19_391}
+      above: {<<: *resident, taxable_pension_income: 19_393}
+    marital_units:
+      below: {members: [below]}
+      above: {members: [above]}
+    tax_units:
+      below: {members: [below]}
+      above: {members: [above]}
+    families:
+      below: {members: [below]}
+      above: {members: [above]}
+    spm_units:
+      below: {members: [below]}
+      above: {members: [above]}
+    households:
+      below: {members: [below], state_code: PA}
+      above: {members: [above], state_code: PA}
+  output:
+    # 120% x 15,960 = 19,152. 19,391 - 240 = 19,151 is SLMB, which other Medicaid
+    # leaves open. 19,393 - 240 = 19,153 is in the QI band.
+    msp_part_b_premium_coverage: [2_434.80, 0]
+
+- name: QI help ends in the month in which Medicaid begins to pay for care
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    age: 68
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 20_280
+    state_code: PA
+    ssi_lives_in_medical_treatment_facility: &from_july
+      2026-01: false
+      2026-02: false
+      2026-03: false
+      2026-04: false
+      2026-05: false
+      2026-06: false
+      2026-07: true
+      2026-08: true
+      2026-09: true
+      2026-10: true
+      2026-11: true
+      2026-12: true
+    ssi_medicaid_pays_majority_of_care: *from_july
+  output:
+    # January through June: 6 x 202.90 = 1,217.40.
+    msp_category:
+      2026-06: QI
+      2026-07: NONE
+    msp_part_b_premium_coverage: 1_217.40
+
+- name: A state whose buy-in covers all Medicaid groups still pays the resident's premium
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    age: 68
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 20_280
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+    state_code: OH
+  output:
+    # CMS Manual for State Payment of Medicare Premiums, Appendix 1.D.
+    medicare_part_b_premium: 0
+
+- name: Both spouses in the QI band in 2015, one of them in paid care
+  period: 2015
+  absolute_error_margin: 0.005
+  input:
+    people:
+      at_home: {<<: *at_home, taxable_pension_income: 15_000}
+      resident: {<<: *resident, taxable_pension_income: 16_000}
+    marital_units:
+      couple: {members: [at_home, resident]}
+    households:
+      home: {members: [at_home, resident], state_code: PA}
+  output:
+    # The band runs from 120% to 135% of 11,770: 14,124 to 15,889.50. At home
+    # 15,000 - 240 = 14,760 gets 12 x 104.90 = 1,258.80. The resident's 15,760 is in
+    # the band too, but Medicaid pays for the care.
+    msp_part_b_premium_coverage: [1_258.80, 0]
+
+- name: A resident in the QI band in 2022 in Pennsylvania and in an all-groups state
+  period: 2022
+  absolute_error_margin: 0.005
+  input:
+    people:
+      at_home: {<<: *at_home, taxable_pension_income: 24_000}
+      resident: {<<: *resident, taxable_pension_income: 17_000}
+      ohio_resident: {<<: *resident, taxable_pension_income: 17_000}
+    marital_units:
+      couple: {members: [at_home, resident]}
+      ohio_resident: {members: [ohio_resident]}
+    tax_units:
+      couple: {members: [at_home, resident]}
+      ohio_resident: {members: [ohio_resident]}
+    families:
+      couple: {members: [at_home, resident]}
+      ohio_resident: {members: [ohio_resident]}
+    spm_units:
+      couple: {members: [at_home, resident]}
+      ohio_resident: {members: [ohio_resident]}
+    households:
+      home: {members: [at_home, resident], state_code: PA}
+      ohio: {members: [ohio_resident], state_code: OH}
+  output:
+    # The band runs from 120% to 135% of 13,590: 16,308 to 18,346.50. 24,000 - 240 is
+    # above it and 17,000 - 240 = 16,760 is in it. Ohio pays 12 x 170.10 = 2,041.20.
+    msp_part_b_premium_coverage: [0, 0, 2_041.20]
+
+- name: The entry for a temporary stay keeps one couple together and leaves the next one apart
+  period: 2026
+  absolute_error_margin: 0.005
+  input: &two_stays
+    people:
+      first: &first
+        age: 70
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 15_000
+        other_medical_expenses: 13_000
+      second: &second
+        age: 69
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 12_000
+        other_medical_expenses: 11_000
+        ssi_lives_in_medical_treatment_facility: &april_to_june
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+        ssi_medicaid_pays_majority_of_care: *april_to_june
+      third: &third
+        <<: *second
+        ssi_temporary_institutionalization_applies: *april_to_june
+      fourth: {<<: *first}
+    marital_units:
+      apart: {members: [first, second]}
+      together: {members: [third, fourth]}
+    tax_units:
+      apart: {members: [first, second]}
+      together: {members: [third, fourth]}
+    families:
+      apart: {members: [first, second]}
+      together: {members: [third, fourth]}
+    spm_units:
+      apart: {members: [first, second]}
+      together: {members: [third, fourth]}
+    households:
+      apart: {members: [first, second], state_code: PA}
+      together: {members: [third, fourth], state_code: PA}
+  output:
+    # Together, 27,000 - 240 = 26,760 is between 25,968 and 29,214, and the medical
+    # bills' Medicaid closes QI. Alone, 1,230 and 980 a month are below 1,330, which is
+    # QMB from April. It pays from the month after the decision (42 U.S.C.
+    # 1396a(e)(8)), May and June: 2 x 202.90 = 405.80 of each 2,434.80.
+    msp_tests_as_couple:
+      2026-03: [true, true, true, true]
+      2026-05: [false, false, true, true]
+      2026-07: [true, true, true, true]
+    msp_part_b_premium_coverage: [405.80, 405.80, 0, 0]
+    medicare_part_b_premium: [2_029.00, 2_029.00, 2_434.80, 2_434.80]

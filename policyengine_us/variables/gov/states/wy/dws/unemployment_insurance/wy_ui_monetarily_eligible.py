@@ -4,8 +4,8 @@ from policyengine_us.variables.gov.states._ui_wage_records import (
     ui_wage_record_fits,
     whole_cents,
 )
-from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_start_day import (
-    read_at_benefit_year_start,
+from policyengine_us.variables.gov.states.unemployment_insurance_benefits_already_paid import (
+    read_for_known_balance,
 )
 
 
@@ -55,8 +55,8 @@ class wy_ui_monetarily_eligible(Variable):
             eligibility = q.gov.states.wy.dws.unemployment_insurance.eligibility
             return base_period_cents >= whole_cents(eligibility.min_base_period_wages)
 
-        meets_wage_floor = read_at_benefit_year_start(
-            person, period, parameters, meets_wage_floor_on
+        meets_wage_floor = read_for_known_balance(
+            person, period, parameters, "2023-07-02", meets_wage_floor_on
         )
         # Base period wages of 1.4 times high quarter wages cannot come from a
         # single quarter, so this test also covers the DWS two-quarter rule.

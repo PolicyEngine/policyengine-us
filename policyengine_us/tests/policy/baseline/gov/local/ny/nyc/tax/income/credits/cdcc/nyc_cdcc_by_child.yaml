@@ -117,6 +117,13 @@
     ny_cdcc: 341
     nyc_cdcc: 255.75
 
+# 2021 Form 2441, lines 2 and 8, and 45 CFR 98.20(a)(1). Only the
+# toddler qualifies for aid, leaving $1,000 - $500 = $500 x 50% = $250
+# of federal credit. The teen's $2,000 does not qualify.
+# NY still counts $2,500. Under 2021 IT-216, lines 3a and 23, the
+# state credit should be $500 x .31 x 1.100 = $170.50, the city credit
+# $170.50 x .75 = $127.875 and NY tax -$2,988.17 + $852.50 - $170.50
+# = -$2,306.17. Preserve the existing state and city results here.
 - name: Subsidized care preserves both NY calculations
   period: 2021
   absolute_error_margin: 0.01
@@ -134,8 +141,8 @@
     households:
       home: {members: [parent, younger, older], state_code: NY, in_nyc: true}
   output:
-    cdcc_qualifying_childcare_expenses: 1000
-    cdcc: 500
+    cdcc_qualifying_childcare_expenses: 500.0000
+    cdcc: 250.0000
     ny_income_tax: -2988.17
     ny_cdcc: 852.5
     nyc_cdcc: 319.6875

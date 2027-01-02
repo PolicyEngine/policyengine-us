@@ -199,6 +199,7 @@ FL:
   2023-10-01: 426
   2024-10-01: 419
   2025-10-01: 430
+  2026-10-01: 445
 GA:
   2010-01-01: 0
   2015-10-01:
@@ -491,6 +492,7 @@ NH:
   2023-10-01: 956
   2024-10-01: 991
   2025-10-01: 1_018
+  2026-10-01: 1_054
 NJ:
   2010-01-01: 0
   2017-10-01: 514
@@ -502,6 +504,7 @@ NJ:
   2023-10-01: 850
   2024-10-01: 878
   2025-10-01: 977
+  2026-10-01: 934
 NM:
   2010-01-01: 0
   2017-10-01: 320
@@ -916,6 +919,12 @@ metadata:
     href: https://web.archive.org/web/20240612071755/https://www.in.gov/fssa/dfr/files/3000.pdf
   - title: Indiana DFR SNAP/TANF Transmittal, 2025 (updated utility allowances effective October 1, 2025)
     href: https://www.in.gov/fssa/dfr/files/SNAP-TANF-Transmittal2025.pdf
+  - title: Florida DCF ESS Program Policy Manual, Appendix A-1 (effective October 1, 2026)
+    href: https://ffic.myflfamilies.com/manual/essfiles/31176.pdf#page=1
+  - title: New Hampshire He-W 700, Appendix B (effective October 1, 2026)
+    href: https://gc.nh.gov/rules/state_agencies/he-w700.html
+  - title: New Jersey DMAHS Medicaid Communication 26-07, October 2026 (SNAP standard utility allowance effective October 1, 2026)
+    href: https://www.nj.gov/humanservices/dmahs/documents/providers-stakeholders/resources/medicaid/2026/26-07%20Post-Eligibility%20Treatment%20of%20Income%20-%202026%20Adjusted%20Utillity%20Allowance.pdf#page=1
   breakdown:
   - snap_utility_region
   label: SNAP standard utility allowance

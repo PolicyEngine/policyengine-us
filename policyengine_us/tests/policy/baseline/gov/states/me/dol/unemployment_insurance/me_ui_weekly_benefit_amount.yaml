@@ -181,3 +181,27 @@
   output:
     # A claim from June 7 needs 2,498.24 in two quarters and is due nothing.
     me_ui_weekly_benefit_amount: 623
+
+- name: Maine May 31 start with and without an actual filing date
+  period: 2026
+  input:
+    people:
+      may: &claim
+        me_ui_high_quarter_wages: 20_000
+        me_ui_second_high_quarter_wages: 20_000
+        me_ui_base_period_wages: 60_000
+        unemployment_insurance_benefit_year_start_day: 151
+        unemployment_insurance_filing_day: 151
+      june: {<<: *claim, unemployment_insurance_filing_day: 152}
+      unknown: {<<: *claim, unemployment_insurance_filing_day: 0}
+    tax_units:
+      a: {members: [may]}
+      b: {members: [june]}
+      c: {members: [unknown]}
+    households:
+      a: {members: [may], state_code: ME}
+      b: {members: [june], state_code: ME}
+      c: {members: [unknown], state_code: ME}
+  output:
+    # Floor(20,000 / 22) exceeds both caps. June 1 raises 623 to 649.
+    me_ui_weekly_benefit_amount: [623, 649, 623]

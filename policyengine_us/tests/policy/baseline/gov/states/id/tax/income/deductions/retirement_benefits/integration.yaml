@@ -1,0 +1,381 @@
+# Idaho income tax on whole homes with military retired pay, by hand.
+# Idaho Code 63-3022A(1)(b): from 2025 the pay counts for a retiree who is
+# disabled, is 62 or older, or earns enough to have to file a federal return.
+# (2) caps the deduction at $48,216, or $72,324 on a joint return, for 2025
+# and denies it on a separate return; (3) lowers the cap by the couple's
+# Social Security retirement benefits.
+# 2025: standard deduction $15,750 or $31,500; 5.3% of taxable income above
+# $4,811, or $9,622 on a joint return; $10 building fund tax; $155 grocery
+# credit a person.
+# 2026: standard deduction $16,100 or $32,200. Idaho's 2026 bracket isn't
+# published yet, so the 2026 cases stop at taxable income. The 2026 caps are
+# 12 and 18 times Social Security's $4,152 maximum: $49,824 and $74,736.
+
+- name: 2025 tax of a retiree of 45 without a job, with a job, of 67, whose spouse alone works, with pay above the cap and on a separate return.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      no_job_retiree:
+        age: 45
+        military_retirement_pay: 40_000
+      job_retiree:
+        age: 45
+        military_retirement_pay: 40_000
+        employment_income: 60_000
+      older_retiree:
+        age: 67
+        military_retirement_pay: 40_000
+      spouse_works_retiree:
+        age: 45
+        military_retirement_pay: 40_000
+      spouse_works_spouse:
+        age: 44
+        employment_income: 60_000
+      above_cap_retiree:
+        age: 45
+        military_retirement_pay: 60_000
+        employment_income: 60_000
+      separate_retiree:
+        age: 45
+        military_retirement_pay: 40_000
+        employment_income: 60_000
+    tax_units:
+      no_job_tax_unit:
+        members: [no_job_retiree]
+        filing_status: SINGLE
+      job_tax_unit:
+        members: [job_retiree]
+        filing_status: SINGLE
+      older_tax_unit:
+        members: [older_retiree]
+        filing_status: SINGLE
+      spouse_works_tax_unit:
+        members: [spouse_works_retiree, spouse_works_spouse]
+        filing_status: JOINT
+      above_cap_tax_unit:
+        members: [above_cap_retiree]
+        filing_status: SINGLE
+      separate_tax_unit:
+        members: [separate_retiree]
+        filing_status: SEPARATE
+    marital_units:
+      no_job_marital_unit:
+        members: [no_job_retiree]
+      job_marital_unit:
+        members: [job_retiree]
+      older_marital_unit:
+        members: [older_retiree]
+      spouse_works_marital_unit:
+        members: [spouse_works_retiree, spouse_works_spouse]
+      above_cap_marital_unit:
+        members: [above_cap_retiree]
+      separate_marital_unit:
+        members: [separate_retiree]
+    families:
+      no_job_familie:
+        members: [no_job_retiree]
+      job_familie:
+        members: [job_retiree]
+      older_familie:
+        members: [older_retiree]
+      spouse_works_familie:
+        members: [spouse_works_retiree, spouse_works_spouse]
+      above_cap_familie:
+        members: [above_cap_retiree]
+      separate_familie:
+        members: [separate_retiree]
+    spm_units:
+      no_job_spm_unit:
+        members: [no_job_retiree]
+      job_spm_unit:
+        members: [job_retiree]
+      older_spm_unit:
+        members: [older_retiree]
+      spouse_works_spm_unit:
+        members: [spouse_works_retiree, spouse_works_spouse]
+      above_cap_spm_unit:
+        members: [above_cap_retiree]
+      separate_spm_unit:
+        members: [separate_retiree]
+    households:
+      no_job_household:
+        members: [no_job_retiree]
+        state_code: ID
+      job_household:
+        members: [job_retiree]
+        state_code: ID
+      older_household:
+        members: [older_retiree]
+        state_code: ID
+      spouse_works_household:
+        members: [spouse_works_retiree, spouse_works_spouse]
+        state_code: ID
+      above_cap_household:
+        members: [above_cap_retiree]
+        state_code: ID
+      separate_household:
+        members: [separate_retiree]
+        state_code: ID
+  output:
+    # A job counts if its pay is above $15,750 (26 U.S.C. 6012(f)). The
+    # spouse's wages are not the retiree's.
+    id_retirement_benefits_deduction: [0, 40_000, 40_000, 0, 48_216, 0]
+    # No job: $40,000 - $15,750. Job: $100,000 - $40,000 - $15,750.
+    # Older: $40,000 - $40,000. Spouse works: $100,000 - $31,500.
+    # Above the cap: $120,000 - $48,216 - $15,750.
+    # Separate: $100,000 - $15,750.
+    id_taxable_income: [24_250, 44_250, 0, 68_500, 56_034, 84_250]
+    # No job: ($24,250 - $4,811) x 5.3% = $1,030.27; + $10 - $155.
+    # Job: $39,439 x 5.3% = $2,090.27; - $145. Older: $10 - $155.
+    # Spouse works: ($68,500 - $9,622) x 5.3% = $3,120.53; + $10 - $310.
+    # Above the cap: $51,223 x 5.3% = $2,714.82; - $145.
+    # Separate: $79,439 x 5.3% = $4,210.27; - $145.
+    id_income_tax: [885.27, 1_945.27, -145, 2_820.53, 2_569.82, 4_065.27]
+
+- name: 2026 taxable income of a retiree of 45 without a job, with a job, of 67, whose spouse alone works, with pay above the cap and on a separate return.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      no_job_retiree:
+        age: 45
+        military_retirement_pay: 40_000
+      job_retiree:
+        age: 45
+        military_retirement_pay: 40_000
+        employment_income: 60_000
+      older_retiree:
+        age: 67
+        military_retirement_pay: 40_000
+      spouse_works_retiree:
+        age: 45
+        military_retirement_pay: 40_000
+      spouse_works_spouse:
+        age: 44
+        employment_income: 60_000
+      above_cap_retiree:
+        age: 45
+        military_retirement_pay: 60_000
+        employment_income: 60_000
+      separate_retiree:
+        age: 45
+        military_retirement_pay: 40_000
+        employment_income: 60_000
+    tax_units:
+      no_job_tax_unit:
+        members: [no_job_retiree]
+        filing_status: SINGLE
+      job_tax_unit:
+        members: [job_retiree]
+        filing_status: SINGLE
+      older_tax_unit:
+        members: [older_retiree]
+        filing_status: SINGLE
+      spouse_works_tax_unit:
+        members: [spouse_works_retiree, spouse_works_spouse]
+        filing_status: JOINT
+      above_cap_tax_unit:
+        members: [above_cap_retiree]
+        filing_status: SINGLE
+      separate_tax_unit:
+        members: [separate_retiree]
+        filing_status: SEPARATE
+    marital_units:
+      no_job_marital_unit:
+        members: [no_job_retiree]
+      job_marital_unit:
+        members: [job_retiree]
+      older_marital_unit:
+        members: [older_retiree]
+      spouse_works_marital_unit:
+        members: [spouse_works_retiree, spouse_works_spouse]
+      above_cap_marital_unit:
+        members: [above_cap_retiree]
+      separate_marital_unit:
+        members: [separate_retiree]
+    families:
+      no_job_familie:
+        members: [no_job_retiree]
+      job_familie:
+        members: [job_retiree]
+      older_familie:
+        members: [older_retiree]
+      spouse_works_familie:
+        members: [spouse_works_retiree, spouse_works_spouse]
+      above_cap_familie:
+        members: [above_cap_retiree]
+      separate_familie:
+        members: [separate_retiree]
+    spm_units:
+      no_job_spm_unit:
+        members: [no_job_retiree]
+      job_spm_unit:
+        members: [job_retiree]
+      older_spm_unit:
+        members: [older_retiree]
+      spouse_works_spm_unit:
+        members: [spouse_works_retiree, spouse_works_spouse]
+      above_cap_spm_unit:
+        members: [above_cap_retiree]
+      separate_spm_unit:
+        members: [separate_retiree]
+    households:
+      no_job_household:
+        members: [no_job_retiree]
+        state_code: ID
+      job_household:
+        members: [job_retiree]
+        state_code: ID
+      older_household:
+        members: [older_retiree]
+        state_code: ID
+      spouse_works_household:
+        members: [spouse_works_retiree, spouse_works_spouse]
+        state_code: ID
+      above_cap_household:
+        members: [above_cap_retiree]
+        state_code: ID
+      separate_household:
+        members: [separate_retiree]
+        state_code: ID
+  output:
+    # A job counts if its pay is at least $16,100 (26 U.S.C. 6012(a)(1)).
+    id_retirement_benefits_deduction: [0, 40_000, 40_000, 0, 49_824, 0]
+    # No job: $40,000 - $16,100. Job: $100,000 - $40,000 - $16,100.
+    # Older: $40,000 - $40,000. Spouse works: $100,000 - $32,200.
+    # Above the cap: $120,000 - $49,824 - $16,100.
+    # Separate: $100,000 - $16,100.
+    id_taxable_income: [23_900, 43_900, 0, 67_800, 54_076, 83_900]
+
+- name: 2025 the cap on military retired pay for a single retiree with Social Security and for couples without and with it.
+  absolute_error_margin: 0.01
+  period: 2025
+  input:
+    people:
+      single_with_benefits_retiree:
+        age: 67
+        military_retirement_pay: 60_000
+        social_security_retirement: 24_000
+      couple_retiree:
+        age: 67
+        military_retirement_pay: 100_000
+      couple_spouse:
+        age: 66
+      couple_with_benefits_retiree:
+        age: 67
+        military_retirement_pay: 100_000
+        social_security_retirement: 20_000
+      couple_with_benefits_spouse:
+        age: 66
+        social_security_retirement: 10_000
+    tax_units:
+      single_with_benefits_tax_unit:
+        members: [single_with_benefits_retiree]
+        filing_status: SINGLE
+      couple_tax_unit:
+        members: [couple_retiree, couple_spouse]
+        filing_status: JOINT
+      couple_with_benefits_tax_unit:
+        members: [couple_with_benefits_retiree, couple_with_benefits_spouse]
+        filing_status: JOINT
+    marital_units:
+      single_with_benefits_marital_unit:
+        members: [single_with_benefits_retiree]
+      couple_marital_unit:
+        members: [couple_retiree, couple_spouse]
+      couple_with_benefits_marital_unit:
+        members: [couple_with_benefits_retiree, couple_with_benefits_spouse]
+    families:
+      single_with_benefits_familie:
+        members: [single_with_benefits_retiree]
+      couple_familie:
+        members: [couple_retiree, couple_spouse]
+      couple_with_benefits_familie:
+        members: [couple_with_benefits_retiree, couple_with_benefits_spouse]
+    spm_units:
+      single_with_benefits_spm_unit:
+        members: [single_with_benefits_retiree]
+      couple_spm_unit:
+        members: [couple_retiree, couple_spouse]
+      couple_with_benefits_spm_unit:
+        members: [couple_with_benefits_retiree, couple_with_benefits_spouse]
+    households:
+      single_with_benefits_household:
+        members: [single_with_benefits_retiree]
+        state_code: ID
+      couple_household:
+        members: [couple_retiree, couple_spouse]
+        state_code: ID
+      couple_with_benefits_household:
+        members: [couple_with_benefits_retiree, couple_with_benefits_spouse]
+        state_code: ID
+  output:
+    # $48,216 - $24,000; $72,324; $72,324 - $20,000 - $10,000.
+    id_retirement_benefits_deduction: [24_216, 72_324, 42_324]
+
+- name: 2026 the cap on military retired pay for a single retiree with Social Security and for couples without and with it.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      single_with_benefits_retiree:
+        age: 67
+        military_retirement_pay: 60_000
+        social_security_retirement: 24_000
+      couple_retiree:
+        age: 67
+        military_retirement_pay: 100_000
+      couple_spouse:
+        age: 66
+      couple_with_benefits_retiree:
+        age: 67
+        military_retirement_pay: 100_000
+        social_security_retirement: 20_000
+      couple_with_benefits_spouse:
+        age: 66
+        social_security_retirement: 10_000
+    tax_units:
+      single_with_benefits_tax_unit:
+        members: [single_with_benefits_retiree]
+        filing_status: SINGLE
+      couple_tax_unit:
+        members: [couple_retiree, couple_spouse]
+        filing_status: JOINT
+      couple_with_benefits_tax_unit:
+        members: [couple_with_benefits_retiree, couple_with_benefits_spouse]
+        filing_status: JOINT
+    marital_units:
+      single_with_benefits_marital_unit:
+        members: [single_with_benefits_retiree]
+      couple_marital_unit:
+        members: [couple_retiree, couple_spouse]
+      couple_with_benefits_marital_unit:
+        members: [couple_with_benefits_retiree, couple_with_benefits_spouse]
+    families:
+      single_with_benefits_familie:
+        members: [single_with_benefits_retiree]
+      couple_familie:
+        members: [couple_retiree, couple_spouse]
+      couple_with_benefits_familie:
+        members: [couple_with_benefits_retiree, couple_with_benefits_spouse]
+    spm_units:
+      single_with_benefits_spm_unit:
+        members: [single_with_benefits_retiree]
+      couple_spm_unit:
+        members: [couple_retiree, couple_spouse]
+      couple_with_benefits_spm_unit:
+        members: [couple_with_benefits_retiree, couple_with_benefits_spouse]
+    households:
+      single_with_benefits_household:
+        members: [single_with_benefits_retiree]
+        state_code: ID
+      couple_household:
+        members: [couple_retiree, couple_spouse]
+        state_code: ID
+      couple_with_benefits_household:
+        members: [couple_with_benefits_retiree, couple_with_benefits_spouse]
+        state_code: ID
+  output:
+    # $49,824 - $24,000; $74,736; $74,736 - $20,000 - $10,000.
+    id_retirement_benefits_deduction: [25_824, 74_736, 44_736]

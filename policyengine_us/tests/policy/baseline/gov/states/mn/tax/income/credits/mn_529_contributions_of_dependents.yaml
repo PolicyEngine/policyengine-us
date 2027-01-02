@@ -1,0 +1,166 @@
+# Schedule M1529, line 1 counts what the filer and spouse contributed.
+# For homes 1-6, (61,000 - 23,000 - 5,300) * 5.35% = 1,749.45.
+- name: Minnesota excludes the student's own 529 payment from the parent's credit
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &student_only
+    people:
+      parent: &parent {age: 48, tax_unit_role_input: HEAD, employment_income: 61_000}
+      student: &payer
+        age: 20
+        tax_unit_role_input: DEPENDENT
+        is_full_time_student: true
+        investment_in_529_plan_indv: 1_250
+    tax_units:
+      unit: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: MN}
+  output:
+    # 1,749.45 - 50% * 0.
+    mn_income_tax_before_refundable_credits: 1_749.4500
+
+- name: Minnesota excludes the student's own payment from the parent's subtraction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *student_only
+    tax_units:
+      unit: {members: [parent, student], mn_529_benefit_choice: SUBTRACTION}
+  output:
+    # (32,700 - 0) * 5.35%.
+    mn_income_tax_before_refundable_credits: 1_749.4500
+
+- name: Minnesota counts the parent's personal 529 payment
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *student_only
+    people:
+      parent: &full {<<: *parent, investment_in_529_plan_indv: 1_250}
+      student: &student {age: 20, tax_unit_role_input: DEPENDENT, is_full_time_student: true}
+  output:
+    # 1,749.45 - min(500, 50% * 1,250).
+    mn_income_tax_before_refundable_credits: 1_249.4500
+
+- name: Minnesota counts only the parent's share when both contribute
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *student_only
+    people:
+      parent: &partial {<<: *parent, investment_in_529_plan_indv: 600}
+      student: *payer
+  output:
+    # 1,749.45 - 50% * 600.
+    mn_income_tax_before_refundable_credits: 1_449.4500
+
+- name: Minnesota keeps a 529 total entered on the return
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *student_only
+    people:
+      parent: *parent
+      student: *student
+    tax_units:
+      unit: {members: [parent, student], investment_in_529_plan: 1_250}
+  output:
+    # 1,749.45 - min(500, 50% * 1,250).
+    mn_income_tax_before_refundable_credits: 1_249.4500
+
+- name: Minnesota nets withdrawals against the parent's contributions
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *student_only
+    people:
+      parent: &gross {<<: *parent, investment_in_529_plan_indv: 2_000}
+      student: *payer
+    tax_units:
+      unit: {members: [parent, student], withdrawals_from_529_plans: 1_500}
+  output:
+    # 1,749.45 - 50% * (2,000 - 1,500).
+    mn_income_tax_before_refundable_credits: 1_499.4500
+
+- name: Minnesota counts a spouse's personal 529 payment on a joint return
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 35, tax_unit_role_input: HEAD, employment_income: 90_000}
+      spouse: {age: 35, tax_unit_role_input: SPOUSE, employment_income: 0, investment_in_529_plan_indv: 3_000}
+    tax_units:
+      couple: {members: [head, spouse]}
+    households:
+      home: {members: [head, spouse], state_code: MN}
+  output:
+    # 48,700 * 5.35% + 10,700 * 6.8% - min(500, 50% * 3,000).
+    mn_income_tax_before_refundable_credits: 2_833.0500
+
+- name: Minnesota excludes dependent payments in the first credit year
+  period: 2017
+  absolute_error_margin: 0.01
+  input: *student_only
+  output:
+    # 50% * (1,250 - 1,250).
+    mn_529_contribution_credit: 0.0000
+
+- name: Minnesota excludes dependent payments in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input: *student_only
+  output:
+    # 50% * (1,250 - 1,250).
+    mn_529_contribution_credit: 0.0000
+
+- name: Minnesota keeps 529 contributions separate in homes 1, 3, 4 and 6
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p1: *parent
+      s1: *payer
+      p3: *full
+      s3: *student
+      p4: *partial
+      s4: *payer
+      p6: *gross
+      s6: *payer
+    tax_units:
+      t1: &one {members: [p1, s1]}
+      t3: &three {members: [p3, s3]}
+      t4: &four {members: [p4, s4]}
+      t6: &six_net {members: [p6, s6], withdrawals_from_529_plans: 1_500}
+    spm_units:
+      u1: *one
+      u3: *three
+      u4: *four
+      u6: &six {members: [p6, s6]}
+    households:
+      h1: &h1 {<<: *one, state_code: MN}
+      h3: &h3 {<<: *three, state_code: MN}
+      h4: &h4 {<<: *four, state_code: MN}
+      h6: &h6 {<<: *six, state_code: MN}
+  output:
+    # 1,749.45 less 50% of [0, 1,250, 600, 2,000 - 1,500], capped at 500.
+    mn_income_tax_before_refundable_credits: [1_749.4500, 1_249.4500, 1_449.4500, 1_499.4500]
+
+- name: Minnesota keeps 529 contributions separate in homes 6, 4, 3 and 1
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p6: *gross
+      s6: *payer
+      p4: *partial
+      s4: *payer
+      p3: *full
+      s3: *student
+      p1: *parent
+      s1: *payer
+    tax_units: {t6: *six_net, t4: *four, t3: *three, t1: *one}
+    spm_units: {u6: *six, u4: *four, u3: *three, u1: *one}
+    households: {h6: *h6, h4: *h4, h3: *h3, h1: *h1}
+  output:
+    # 1,749.45 less 50% of [2,000 - 1,500, 600, 1,250, 0], capped at 500.
+    mn_income_tax_before_refundable_credits: [1_499.4500, 1_449.4500, 1_249.4500, 1_749.4500]

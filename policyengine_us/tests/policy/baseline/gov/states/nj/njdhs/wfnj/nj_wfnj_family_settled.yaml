@@ -634,3 +634,60 @@
   output:
     # 2.7(a)1 excludes the confirmed stranger. The young parent keeps 425 + 11 x 125.
     nj_wfnj: [1_800, 0]
+
+- name: Each family needs its own records for all school leavers aged 16 and 17
+  period: 2026
+  input:
+    people:
+      a: {age: 45, receives_ssi: true, own_children_in_household: 2}
+      a1: {age: 16, is_in_k12_school: false, employment_income_before_lsr: 4800, weekly_hours_worked_before_lsr: 10}
+      a2: {age: 17, is_in_k12_school: false}
+      b: {age: 45, receives_ssi: true, own_children_in_household: 2}
+      b1: {age: 16, is_in_k12_school: false, employment_income_before_lsr: 4800, weekly_hours_worked_before_lsr: 10}
+      b2: {age: 17}
+      c: {age: 45, receives_ssi: true, own_children_in_household: 5}
+      c1: {age: 17, is_in_k12_school: false, employment_income_before_lsr: 4800, weekly_hours_worked_before_lsr: 10}
+      c2: {age: 16, is_in_k12_school: false}
+      c3: {age: 15}
+      c4: {age: 18, is_in_secondary_school: true, is_tax_unit_dependent: true}
+      c5: {age: 5}
+      d: {age: 45, receives_ssi: true, own_children_in_household: 2}
+      d1: {age: 16, is_in_k12_school: false, is_in_secondary_school: true, employment_income_before_lsr: 4800, weekly_hours_worked_before_lsr: 10}
+      d2: {age: 17, is_in_k12_school: false}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      a2: {members: [a2]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+      b2: {members: [b2]}
+      c: {members: [c]}
+      c1: {members: [c1]}
+      c2: {members: [c2]}
+      c3: {members: [c3]}
+      c4: {members: [c4]}
+      c5: {members: [c5]}
+      d: {members: [d]}
+      d1: {members: [d1]}
+      d2: {members: [d2]}
+    tax_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+      c: {members: [c, c1, c2, c3, c4, c5]}
+      d: {members: [d, d1, d2]}
+    spm_units:
+      a: {members: [a, a1, a2]}
+      b: {members: [b, b1, b2]}
+      c: {members: [c, c1, c2, c3, c4, c5]}
+      d: {members: [d, d1, d2]}
+    households:
+      a: {members: [a, a1, a2], state_code: NJ}
+      b: {members: [b, b1, b2], state_code: NJ}
+      c: {members: [c, c1, c2, c3, c4, c5], state_code: NJ}
+      d: {members: [d, d1, d2], state_code: NJ}
+  output:
+    # Only b lacks a teen's entry. Ages 5, 15 and 18 do not need one.
+    # In d secondary attendance exempts the earner despite K-12 false.
+    nj_wfnj_family_settled: {2026-07: [true, false, true, true]}
+    nj_wfnj_exempt_student_earner:
+      2026-07: [false, false, false, false, false, true, false, false, false, false, true, false, false, true, false]

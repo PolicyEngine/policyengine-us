@@ -1,0 +1,340 @@
+# Philadelphia Department of Revenue, Wage Tax and Earnings Tax
+# https://www.phila.gov/departments/department-of-revenue/forms-documents/regulations-rulings/tax-rate-history/
+# In every three-person case the reduced tax is $40,000 × 1.5% = $600.
+- name: Philadelphia wage tax in 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input: &earners
+    people:
+      person1:
+        age: 45
+        pa_philadelphia_wage_tax_taxable_wages: 100_000
+        pa_philadelphia_wage_tax_resident: true
+      person2:
+        age: 45
+        pa_philadelphia_wage_tax_taxable_wages: 100_000
+        pa_philadelphia_wage_tax_resident: false
+      person3:
+        age: 45
+        pa_philadelphia_wage_tax_taxable_wages: 40_000
+        pa_philadelphia_wage_tax_resident: true
+        pa_philadelphia_wage_tax_reduced_rate_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: PA
+  output:
+    # $50,000 × (3.9200% + 3.9102%), $50,000 × (3.4915% + 3.4828%).
+    pa_philadelphia_wage_tax_person: [3915.1000, 3487.1500, 600.0000]
+
+- name: Philadelphia wage tax in 2016
+  period: 2016
+  absolute_error_margin: 0.01
+  input: *earners
+  output:
+    # $50,000 × (3.9102% + 3.9004%), $50,000 × (3.4828% + 3.4741%).
+    pa_philadelphia_wage_tax_person: [3905.3000, 3478.4500, 600.0000]
+
+- name: Philadelphia wage tax in 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input: *earners
+  output:
+    # $50,000 × (3.9004% + 3.8907%), $50,000 × (3.4741% + 3.4654%).
+    pa_philadelphia_wage_tax_person: [3895.5500, 3469.7500, 600.0000]
+
+- name: Philadelphia wage tax in 2018
+  period: 2018
+  absolute_error_margin: 0.01
+  input: *earners
+  output:
+    # $50,000 × (3.8907% + 3.8809%), $50,000 × (3.4654% + 3.4567%).
+    pa_philadelphia_wage_tax_person: [3885.8000, 3461.0500, 600.0000]
+
+- name: Philadelphia wage tax in 2019
+  period: 2019
+  absolute_error_margin: 0.01
+  input: *earners
+  output:
+    # $50,000 × (3.8809% + 3.8712%), $50,000 × (3.4567% + 3.4481%).
+    pa_philadelphia_wage_tax_person: [3876.0500, 3452.4000, 600.0000]
+
+- name: Philadelphia wage tax in 2020
+  period: 2020
+  absolute_error_margin: 0.01
+  input: *earners
+  output:
+    # $100,000 × 3.8712%, $50,000 × (3.4481% + 3.5019%).
+    pa_philadelphia_wage_tax_person: [3871.2000, 3475.0000, 600.0000]
+
+- name: Philadelphia wage tax in 2021
+  period: 2021
+  absolute_error_margin: 0.01
+  input: *earners
+  output:
+    # $50,000 × (3.8712% + 3.8398%), $50,000 × (3.5019% + 3.4481%).
+    pa_philadelphia_wage_tax_person: [3855.5000, 3475.0000, 600.0000]
+
+- name: Philadelphia wage tax in 2022
+  period: 2022
+  absolute_error_margin: 0.01
+  input: *earners
+  output:
+    # $50,000 × (3.8398% + 3.79%), $50,000 × (3.4481% + 3.44%).
+    pa_philadelphia_wage_tax_person: [3814.9000, 3444.0500, 600.0000]
+
+- name: Philadelphia wage tax in 2023
+  period: 2023
+  absolute_error_margin: 0.01
+  input: *earners
+  output:
+    # $50,000 × (3.79% + 3.75%), $100,000 × 3.44%.
+    pa_philadelphia_wage_tax_person: [3770.0000, 3440.0000, 600.0000]
+
+- name: Philadelphia wage tax in 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input: *earners
+  output:
+    # $100,000 × 3.75%, $100,000 × 3.44%.
+    pa_philadelphia_wage_tax_person: [3750.0000, 3440.0000, 600.0000]
+
+- name: Philadelphia wage tax in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input: *earners
+  output:
+    # $50,000 × (3.75% + 3.74%), $50,000 × (3.44% + 3.43%).
+    pa_philadelphia_wage_tax_person: [3745.0000, 3435.0000, 600.0000]
+
+- name: Philadelphia wage tax in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input: *earners
+  output:
+    # $50,000 × (3.74% + 3.735%), $50,000 × (3.43% + 3.425%).
+    pa_philadelphia_wage_tax_person: [3737.5000, 3427.5000, 600.0000]
+
+- name: Philadelphia wage tax in 2027
+  period: 2027
+  absolute_error_margin: 0.01
+  input: *earners
+  output:
+    # $50,000 × (3.735% + 3.73%), $50,000 × (3.425% + 3.42%).
+    pa_philadelphia_wage_tax_person: [3732.5000, 3422.5000, 600.0000]
+
+- name: Philadelphia wage tax in 2028
+  period: 2028
+  absolute_error_margin: 0.01
+  input: *earners
+  output:
+    # $50,000 × (3.73% + 3.72%), $50,000 × (3.42% + 3.41%).
+    pa_philadelphia_wage_tax_person: [3725.0000, 3415.0000, 600.0000]
+
+- name: Philadelphia wage tax in 2029
+  period: 2029
+  absolute_error_margin: 0.01
+  input: *earners
+  output:
+    # $50,000 × (3.72% + 3.70%), $50,000 × (3.41% + 3.39%).
+    pa_philadelphia_wage_tax_person: [3710.0000, 3400.0000, 600.0000]
+
+- name: Philadelphia wage tax in 2030
+  period: 2030
+  absolute_error_margin: 0.01
+  input: *earners
+  output:
+    # $100,000 × 3.70%, $100,000 × 3.39%.
+    pa_philadelphia_wage_tax_person: [3700.0000, 3390.0000, 600.0000]
+
+- name: Philadelphia wage tax from July 2021 through June 2022
+  period: year:2021-07
+  absolute_error_margin: 0.01
+  input: *earners
+  output:
+    # $100,000 × 3.8398%, $100,000 × 3.4481%.
+    pa_philadelphia_wage_tax_person: [3839.8000, 3448.1000, 600.0000]
+
+- name: Philadelphia wage tax from July 2022 through June 2023
+  period: year:2022-07
+  absolute_error_margin: 0.01
+  input: *earners
+  output:
+    # $100,000 × 3.79%, $100,000 × 3.44%.
+    pa_philadelphia_wage_tax_person: [3790.0000, 3440.0000, 600.0000]
+
+- name: Philadelphia wage earner followed by an unrelated household without city wages
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      earner: &resident
+        age: 45
+        pa_philadelphia_wage_tax_taxable_wages: 100_000
+        pa_philadelphia_wage_tax_resident: true
+      other: &other
+        age: 45
+    tax_units:
+      first: {members: [earner]}
+      second: {members: [other]}
+    households:
+      first: {members: [earner], state_code: PA}
+      second: {members: [other], state_code: PA}
+  output:
+    # $50,000 × (3.74% + 3.735%), $0 × 3.4275%.
+    pa_philadelphia_wage_tax_person: [3737.5000, 0.0000]
+
+- name: Household without city wages followed by an unrelated Philadelphia wage earner
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      other: *other
+      earner: *resident
+    tax_units:
+      first: {members: [other]}
+      second: {members: [earner]}
+    households:
+      first: {members: [other], state_code: PA}
+      second: {members: [earner], state_code: PA}
+  output:
+    # $0 × 3.4275%, $50,000 × (3.74% + 3.735%).
+    pa_philadelphia_wage_tax_person: [0.0000, 3737.5000]
+
+- name: Philadelphia monthly pay before and after the July 2023 change
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first_half: &first_half
+        age: 45
+        pa_philadelphia_wage_tax_resident: true
+        pa_philadelphia_wage_tax_taxable_wages: 50_000
+        employment_income: 50_000
+        monthly_employment_income:
+          2023-01: 8_000
+          2023-02: 8_000
+          2023-03: 8_000
+          2023-04: 8_000
+          2023-05: 8_000
+          2023-06: 10_000
+          2023-07: 0
+          2023-08: 0
+          2023-09: 0
+          2023-10: 0
+          2023-11: 0
+          2023-12: 0
+      second_half:
+        <<: *first_half
+        monthly_employment_income:
+          2023-01: 0
+          2023-02: 0
+          2023-03: 0
+          2023-04: 0
+          2023-05: 0
+          2023-06: 0
+          2023-07: 10_000
+          2023-08: 8_000
+          2023-09: 8_000
+          2023-10: 8_000
+          2023-11: 8_000
+          2023-12: 8_000
+      below:
+        <<: *first_half
+        employment_income: 49999.99
+      above:
+        <<: *first_half
+        employment_income: 50000.01
+      reduced:
+        <<: *first_half
+        pa_philadelphia_wage_tax_reduced_rate_eligible: true
+    households:
+      household:
+        members: [first_half, second_half, below, above, reduced]
+        state_code: PA
+  output:
+    # $50,000 × 3.79% through June or 3.75% from July.
+    # A cent short or over uses $25,000 × (3.79% + 3.75%). Reduced: $50,000 × 1.5%.
+    pa_philadelphia_wage_tax_person: [1895.0000, 1875.0000, 1885.0000, 1885.0000, 750.0000]
+
+- name: Philadelphia monthly pay for a resident paid only after June 2022
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    pa_philadelphia_wage_tax_resident: true
+    pa_philadelphia_wage_tax_taxable_wages: 192_000
+    employment_income: 192_000
+    monthly_employment_income:
+      2022-01: 0
+      2022-02: 0
+      2022-03: 0
+      2022-04: 0
+      2022-05: 0
+      2022-06: 0
+      2022-07: 32_000
+      2022-08: 32_000
+      2022-09: 32_000
+      2022-10: 32_000
+      2022-11: 32_000
+      2022-12: 32_000
+  output:
+    # Six payments of $32,000 × 3.79% from July 1, 2022.
+    pa_philadelphia_wage_tax_person: 7276.8000
+
+- name: Philadelphia monthly pay for a nonresident followed by an unrelated annual earner
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      scheduled: &scheduled
+        age: 45
+        pa_philadelphia_wage_tax_resident: false
+        pa_philadelphia_wage_tax_taxable_wages: 192_000
+        employment_income: 192_000
+        monthly_employment_income:
+          2021-01: 0
+          2021-02: 0
+          2021-03: 0
+          2021-04: 0
+          2021-05: 0
+          2021-06: 0
+          2021-07: 32_000
+          2021-08: 32_000
+          2021-09: 32_000
+          2021-10: 32_000
+          2021-11: 32_000
+          2021-12: 32_000
+      annual: &annual
+        age: 45
+        pa_philadelphia_wage_tax_resident: false
+        pa_philadelphia_wage_tax_taxable_wages: 192_000
+        employment_income: 192_000
+    tax_units:
+      first: {members: [scheduled]}
+      second: {members: [annual]}
+    households:
+      first: {members: [scheduled], state_code: NJ}
+      second: {members: [annual], state_code: NJ}
+  output:
+    # $192,000 × 3.4481% from July, $96,000 × (3.5019% + 3.4481%) if even.
+    pa_philadelphia_wage_tax_person: [6620.3520, 6672.0000]
+
+- name: Philadelphia monthly pay for a nonresident following an unrelated annual earner
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      annual: *annual
+      scheduled: *scheduled
+    tax_units:
+      first: {members: [annual]}
+      second: {members: [scheduled]}
+    households:
+      first: {members: [annual], state_code: NJ}
+      second: {members: [scheduled], state_code: NJ}
+  output:
+    # $96,000 × (3.5019% + 3.4481%) if even, $192,000 × 3.4481% from July.
+    pa_philadelphia_wage_tax_person: [6672.0000, 6620.3520]
