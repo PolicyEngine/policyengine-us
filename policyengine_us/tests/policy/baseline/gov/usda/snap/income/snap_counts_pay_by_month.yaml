@@ -1959,3 +1959,71 @@
     # The same $1 and $1.01 differences apply to unemployment pay.
     snap_counts_pay_by_month: [true, false]
     ssi_counts_pay_by_month: [false, false]
+
+- name: Kansas marginal tax rate of a worker at exactly 80 hours a month
+  keywords: [paid_month_hours]
+  period: 2026
+  absolute_error_margin: 0.0002
+  input:
+    people:
+      adult: &four_weeks_paid
+        age: 35
+        weekly_hours_worked_before_lsr: 20
+        weeks_worked: 24
+        weeks_unemployed: 26
+        snap_abawd_countable_months_used: 3
+        employment_income: 4200
+        unemployment_compensation: 4200
+        monthly_employment_income: {2026-01: 700, 2026-02: 700, 2026-03: 700, 2026-04: 700, 2026-05: 700, 2026-06: 700, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+        monthly_unemployment_compensation: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 700, 2026-08: 700, 2026-09: 700, 2026-10: 700, 2026-11: 700, 2026-12: 700}
+    tax_units: *one_adult
+    spm_units: *one_adult
+    households:
+      single: *ks_home
+  output:
+    # 7 CFR 273.24(a)(1)(i): 20 x 24 / 6 = 80 hours even after a raise.
+    # 298 - ceil(0.30 x (0.8 x 700 - 209)) = 192. Unemployment
+    # has no earned deduction. 6 x 192 + 3 x 150 + 3 x 161 = 2,085.
+    snap: 2085
+    # At $866.66 or $866.67, 298 - 146 = 152. Net of other taxes
+    # and credits, (6 x (192 - 152) - 13.005) / 1,000 = 0.226995.
+    marginal_tax_rate: 0.2270
+
+- name: Kansas four paid weeks at 19.9 hours fall short of 80
+  keywords: [paid_month_hours]
+  period: 2026
+  input:
+    people:
+      adult: {<<: *four_weeks_paid, weekly_hours_worked_before_lsr: 19.9}
+    tax_units: *one_adult
+    spm_units: *one_adult
+    households:
+      single: *ks_home
+  output:
+    # 79.6 < 80. Only unemployment months qualify under 7 CFR 273.7(b)(1)(v).
+    # 3 x (298 - ceil(491 x 0.3)) + 3 x (306 - ceil(483 x 0.3)).
+    snap: 933
+
+- name: Kansas worker with 30 weeks in seven paid months
+  keywords: [paid_month_hours]
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 35
+        weekly_hours_worked_before_lsr: 18.5
+        weeks_worked: 30
+        weeks_unemployed: 22
+        snap_abawd_countable_months_used: 3
+        employment_income: 5550
+        unemployment_compensation: 4500
+        monthly_employment_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 790, 2026-07: 790, 2026-08: 790, 2026-09: 795, 2026-10: 795, 2026-11: 795, 2026-12: 795}
+        monthly_unemployment_compensation: {2026-01: 900, 2026-02: 900, 2026-03: 900, 2026-04: 900, 2026-05: 900, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+    tax_units: *one_adult
+    spm_units: *one_adult
+    households:
+      single: *ks_home
+  output:
+    # 30 < 7 x 52 / 12. Even 18.5 x 30 x 795 / 5,550 = 79.5 < 80.
+    # Only January to May qualify. 5 x (298 - ceil(0.3 x (900 - 209))).
+    snap: 450

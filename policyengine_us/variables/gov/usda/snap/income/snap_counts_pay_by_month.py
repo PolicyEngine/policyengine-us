@@ -85,16 +85,18 @@ def hours_in_paid_months(person, year, pay, weekly_hours):
     month = np.rint(np.asarray(pay, dtype=np.float64) * 100)
     # A month in which a job starts or ends has less pay and fewer hours.
     # As in snap_work_requirement_weekly_hours, zero weeks means unreported.
+    # A raise that can't be split evenly leaves some months a cent short.
+    # Allow that cent, so that exactly 80 hours a month still count.
     share = (
         weeks.astype(np.float64)
         * MONTHS_IN_YEAR
-        * month
+        * (month + 1)
         / (max_(total, 1) * WEEKS_IN_YEAR)
     )
     # If the weeks fill all paid months, somewhat lower pay in one of them is a
     # lower wage and not fewer hours. Far lower pay still means a part month.
     paid = np.count_nonzero(wages > 0, axis=0)
-    filled = weeks >= np.rint(paid * WEEKS_IN_YEAR / MONTHS_IN_YEAR)
+    filled = weeks >= paid * WEEKS_IN_YEAR / MONTHS_IN_YEAR - 0.01
     share = where(filled & (month * paid >= FULL_MONTH_SHARE * total), 1, share)
     hours = usual * where(weeks > 0, min_(share, 1), 1)
     # Keep usual hours when the annual averaging option is off.
