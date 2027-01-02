@@ -194,3 +194,33 @@
     households: *parent_homes
   output:
     used_aca_ptc: [2804.1000, 2336.7500, 934.7000]
+
+- name: NJ bronze buyers with varying and flat benchmarks
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: &pair {a: *adult, b: *adult}
+    tax_units:
+      a: &bronze
+        members: [a]
+        slcsp: *varying
+        selected_marketplace_plan_category: BRONZE
+        lcbp: {2026-01: 60, 2026-02: 60, 2026-03: 60, 2026-04: 60, 2026-05: 60, 2026-06: 60, 2026-07: 360, 2026-08: 360, 2026-09: 360, 2026-10: 360, 2026-11: 360, 2026-12: 360}
+      b: &flat_bronze
+        <<: *bronze
+        members: [b]
+        slcsp: *flat
+    households: &pair_homes {a: *home_a, b: *home_b}
+  output:
+    # 6 x min(360, 427.85). Flat benchmark also pays 6 x 60.
+    used_aca_ptc: [2160.0000, 2520.0000]
+
+- name: NJ bronze buyer with flat benchmark before buyer with varying benchmark
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: *pair
+    tax_units: {b: *flat_bronze, a: *bronze}
+    households: *pair_homes
+  output:
+    used_aca_ptc: [2520.0000, 2160.0000]

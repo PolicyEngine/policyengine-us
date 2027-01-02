@@ -30,7 +30,8 @@ def dated_premium_cap(tax_unit, period, fallback, premium, share):
     family = "monthly_enrolled_coverage_family_premium"
     yearly = "selected_marketplace_plan_premium_proxy"
     annual_entered = has_input_for_period(sim, yearly, period)
-    if not annual_entered and not all(
+    bronze_quotes = all(has_input_for_period(sim, "lcbp", m) for m in months)
+    if not annual_entered and not bronze_quotes and not all(
         has_input_for_period(sim, family, m) for m in months
     ):
         return fallback
@@ -39,6 +40,17 @@ def dated_premium_cap(tax_unit, period, fallback, premium, share):
     )
     no_price = (selected < 0).all(axis=0)
     limits = entered_prices(tax_unit, months, family)
+    if bronze_quotes:
+        category = tax_unit("selected_marketplace_plan_category", period)
+        quotes = monthly_values(tax_unit, months, "lcbp")
+        # Quotes price the entire policy. Keep the allocated annual cap for
+        # a policy shared with enrollees outside the coverage family.
+        use_quotes = (
+            (category == category.possible_values.BRONZE)
+            & (limits < 0).all(axis=0)
+            & (premium == quotes.sum(axis=0))
+        )
+        limits = where(use_quotes, quotes, limits)
     if annual_entered:
         annual = tax_unit(yearly, period)
         no_price &= annual < 0
@@ -53,7 +65,7 @@ def dated_premium_cap(tax_unit, period, fallback, premium, share):
             & (premium == annual)
         )
         limits = where(infer, where(missing, balance, selected), limits)
-        no_price |= infer
+        no_price = no_price | infer
     benchmark = monthly_values(tax_unit, months, "aca_ptc_slcsp")
     use = (
         (share == 1)
