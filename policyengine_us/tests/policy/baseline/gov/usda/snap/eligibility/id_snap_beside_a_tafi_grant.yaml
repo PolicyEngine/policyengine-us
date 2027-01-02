@@ -281,3 +281,51 @@
     id_tafi: {2026-07: 309, 2026-08: 309}
     meets_snap_categorical_eligibility: {2026-07: true, 2026-08: false}
     snap_countable_resources: {2026-07: 0, 2026-08: 7_400}
+
+- name: A student uncle entered as caregiver keeps his savings in SNAP
+  period: 2026
+  input: &student_home
+    people: &student_people
+      mother: {age: 41, person_id: 1, parent_1_id: 89}
+      first: {age: 3, parent_1_id: 1}
+      second: {age: 7, parent_1_id: 1}
+      third: {age: 10, parent_1_id: 1}
+      uncle:
+        <<: &student_uncle {age: 22, person_id: 5, parent_1_id: 89, is_full_time_college_student: true, bank_account_assets: 7_200}
+        meets_snap_parent_exception:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    tax_units:
+      family: {members: [mother, first, second, third]}
+      student: {members: [uncle]}
+    spm_units: {home: &student_members {members: [mother, first, second, third, uncle]}}
+    families: {home: *student_members}
+    households: {home: {<<: *student_members, state_code: ID}}
+  output:
+    # The uncle is outside TAFI (12 x $309), but his $7,200 exceeds
+    # both SNAP resource limits when he qualifies as caregiver.
+    id_tafi: 3_708
+    snap: 0
+
+- name: A student uncle without an entry keeps the calculated benefit
+  period: 2026
+  input:
+    <<: *student_home
+    people:
+      <<: *student_people
+      uncle: *student_uncle
+  output:
+    # TAFI pays 12 x $309. The model still counts five for the allotment
+    # but omits his savings. 9 x ($1,183 - $15) + 3 x ($1,217 - $13).
+    id_tafi: 3_708
+    snap: 14_124
