@@ -548,8 +548,9 @@
       a: {<<: *unit, members: *family}
     households:
       a: {members: *family, state_code: *wy}
-  # Both children are under 13. §§505 and 701.C leave 0 paid days.
-  output: *denied
+  # §505.B: the unlinked 12-year-old could be the idle adult's only child.
+  # Keep the worker eligible. Table I gives ($32 - $0.88) x 20 = $622.40.
+  output: *paid
 
 - name: Counted parent could be the parent of a 13-year-old outside care
   period: 2026-06

@@ -1,7 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
+    has_parent_ids,
     household_member_indices,
     identified_parent,
     is_parent_of_child_in_spm_unit,
@@ -40,9 +42,12 @@ def _idle_second_parents(spm_unit, period, asked, hours, age_limit):
         # Under §505.B a separate family's child does not establish a
         # relationship to the child in care. Named children of any age
         # use up the count, but a direct link to care still counts.
-        counted &= needs_care | (person(count, year) > linked_child_count(person, year))
+        remaining = person(count, year) - linked_child_count(person, year)
         minor = person("is_child", year)
-        young = person("age", year) < age_limit
+        age = person("age", year)
+        young = age < age_limit
+        unlinked = ~has_parent_ids(person, year) & ~in_care
+        alternatives = np.zeros(person.count, dtype=int)
         first, last = rows
         both_named = (person("parent_1_id", year) != 0) & (
             person("parent_2_id", year) != 0
@@ -50,6 +55,15 @@ def _idle_second_parents(spm_unit, period, asked, hours, age_limit):
         index = np.arange(person.count)
         care_at_home = np.zeros(person.count, dtype=bool)
         for member in household_member_indices(person):
+            # An unlinked child outside care can explain the count, even
+            # after reaching adulthood. Use the usual age-gap assumption
+            # for grown residents, never to override a supplied link.
+            alternatives += (
+                (member >= 0)
+                & (member != index)
+                & unlinked[member]
+                & (minor[member] | (age - age[member] >= PARENT_AGE_GAP))
+            )
             at_home = (member >= 0) & minor[member]
             care_at_home |= at_home & in_care[member]
             other_parents = (
@@ -62,7 +76,13 @@ def _idle_second_parents(spm_unit, period, asked, hours, age_limit):
                 & ~other_parents
             )
             counted &= ~at_home | possible
-        second |= counted & care_at_home
+        second |= counted & care_at_home & (needs_care | (remaining > alternatives))
+    return second & ~asked & _idle_adults(spm_unit, period, hours)
+
+
+def _idle_adults(spm_unit, period, hours):
+    person = spm_unit.members
+    year = period.this_year
     # These entries leave open whether the parent takes part in an approved
     # activity or is excused: study, training, pay without hours, a disability,
     # and reported POWER receipt, which another home's is_tanf_enrolled hides.
@@ -93,7 +113,7 @@ def _idle_second_parents(spm_unit, period, asked, hours, age_limit):
     ):
         unsettled = unsettled | (person(name, year) != 0)
     adult = ~person("is_child", year)
-    return second & ~asked & adult & (hours == 0) & ~unsettled
+    return adult & (hours == 0) & ~unsettled
 
 
 class wy_ccap_activity_eligible(Variable):
@@ -175,6 +195,8 @@ class wy_ccap_activity_eligible(Variable):
         # Every non-disabled caretaker must work, and at least one caretaker
         # must work, so a unit whose only caretakers are idle and disabled
         # does not qualify through the disability exception.
+        # §505.B keeps a separate parent's activity decision with their child.
+        idle &= ~person("wy_ccap_separate_idle_parent", period)
         every_able_caretaker_works = spm_unit.sum(idle) == 0
         any_caretaker_works = spm_unit.sum(working) > 0
         work_eligible = every_able_caretaker_works & any_caretaker_works

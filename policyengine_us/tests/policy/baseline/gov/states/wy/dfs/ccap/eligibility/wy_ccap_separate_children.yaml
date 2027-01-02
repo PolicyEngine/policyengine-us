@@ -122,3 +122,126 @@
       idle: {<<: *idle, own_children_in_household: *two}
   # Both parents must participate under §701.C. $36.36 x 0 days = $0.
   output: {wy_ccap: 0.0000}
+
+- name: Separate families with free care for the idle parent's child
+  period: 2025
+  input: &free
+    <<: *infant_home
+    people:
+      <<: *people
+      infant: &billed
+        <<: *infant
+        pre_subsidy_childcare_expenses: {2025: 12_000, 2026: 12_000}
+      other: &attending
+        person_id: {2025: 4, 2026: 4}
+        age: {2025: 10, 2026: 10}
+        tax_unit_role_input: *dependent
+        parent_2_id: *two
+        childcare_hours_per_day: {2025: 8, 2026: 8}
+        childcare_attending_days_per_month: {2025: 5, 2026: 5}
+        pre_subsidy_childcare_expenses: &zero {2025: 0, 2026: 0}
+  # §505.B separates the families. Table I caps $12,000 / 12 / 20 = $50
+  # at $36.36. No copay. ($36.36 x 20 + $0 x 5) x 12 = $8,726.40.
+  output: &annual
+    wy_ccap: {2025: 8726.4000, 2026: 8726.4000}
+
+- name: Separate families with paid care for the idle parent's child
+  period: 2025
+  input: &paid_home
+    <<: *infant_home
+    people:
+      <<: *people
+      infant: *billed
+      other:
+        <<: *attending
+        pre_subsidy_childcare_expenses: {2025: 3_000, 2026: 3_000}
+    spm_units:
+      a: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: {2025: 15_000, 2026: 15_000}}
+  # $3,000 / 12 / 5 = $50, capped at $29. The idle parent fails the
+  # work test. §§505.B and 701.C give ($36.36 x 20 + $29 x 0) x 12.
+  output: *annual
+
+- name: Separate families with no link on the ten-year-old outside care
+  period: 2025
+  input: &missing
+    <<: *infant_home
+    people: &missing_people
+      <<: *people
+      infant: *billed
+      other: &unlinked
+        person_id: {2025: 4, 2026: 4}
+        age: {2025: 10, 2026: 10}
+        tax_unit_role_input: *dependent
+        pre_subsidy_childcare_expenses: *zero
+  # The count can refer to the older child. Keep $36.36 x 20 x 12.
+  output: *annual
+
+- name: Separate families with no link on the working grown child
+  period: 2025
+  input: &grown_home
+    <<: *infant_home
+    people: &grown_people
+      worker: {<<: *worker, age: {2025: 45, 2026: 45}}
+      idle: {<<: *idle, age: {2025: 46, 2026: 46}}
+      infant: *billed
+      other:
+        <<: *unlinked
+        age: {2025: 20, 2026: 20}
+        tax_unit_role_input: *head
+        employment_income_before_lsr: {2025: 7_800, 2026: 7_800}
+        weekly_hours_worked_before_lsr: {2025: 15, 2026: 15}
+    tax_units:
+      a: {members: [worker, idle, infant]}
+      b: {members: [other]}
+  # §505.B permits a separate grown child. $36.36 x 20 x 12 = $8,726.40.
+  output: *annual
+
+- name: Separate families ambiguity resolved by naming both infant parents beside a minor
+  period: 2026
+  input:
+    <<: *missing
+    people:
+      <<: *missing_people
+      infant: &shared {<<: *billed, parent_2_id: *two}
+  # §701.C requires both parents to participate. $36.36 x 0 days x 12.
+  output: {wy_ccap: 0.0000}
+
+- name: Separate families ambiguity resolved by naming both infant parents beside an adult
+  period: 2026
+  input:
+    <<: *grown_home
+    people:
+      <<: *grown_people
+      infant: *shared
+  # §701.C requires both parents to participate. $36.36 x 0 days x 12.
+  output: {wy_ccap: 0.0000}
+
+- name: Separate families with an adult 11 years younger than the idle parent
+  period: 2026-06
+  input:
+    <<: *grown_home
+    people:
+      <<: *grown_people
+      idle: {<<: *idle, age: {2026: 31}}
+  # Below the assumed 12-year gap, only the infant fits. §701.C gives 0 days.
+  output: {wy_ccap: 0.0000}
+
+- name: Separate families with an adult 12 years younger than the idle parent
+  period: 2026-06
+  input:
+    <<: *grown_home
+    people:
+      <<: *grown_people
+      idle: {<<: *idle, age: {2026: 32}}
+  # At the assumed gap the count is ambiguous. $36.36 x 20 = $727.20.
+  output: {wy_ccap: 727.2000}
+
+- name: Separate families with an adult 13 years younger than the idle parent
+  period: 2026-06
+  input:
+    <<: *grown_home
+    people:
+      <<: *grown_people
+      idle: {<<: *idle, age: {2026: 33}}
+  # The grown child could account for the count. $36.36 x 20 = $727.20.
+  output: {wy_ccap: 727.2000}
