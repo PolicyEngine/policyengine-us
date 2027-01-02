@@ -77,6 +77,7 @@ def missing_second_parent(person, period, child):
     possible = np.zeros(person.count, dtype=int)
     alternatives = np.zeros(person.count, dtype=int)
     couple = person.marital_unit.reference_entity.members_entity_id
+    inferred = person.marital_unit("is_couple_inferred_from_ages", period)
     explained = np.zeros(person.count, dtype=int)
     # The count covers the whole household, including grown children and
     # children in other units. Already linked children used up their count.
@@ -101,6 +102,7 @@ def missing_second_parent(person, period, child):
             adult
             & ~spouse_child
             & (member >= 0)
+            & ((couple[member] != couple) | inferred)
             & (in_unit | (age >= age[member] + PARENT_AGE_GAP))
             & (blank_first[member] | blank_second[member])
             & (first[member] != own)
@@ -110,9 +112,16 @@ def missing_second_parent(person, period, child):
         alternatives += candidate & ~in_unit
 
     spare = spare - explained
-    # Two adults cannot both claim the same remaining parent slot.
+    # WF-114 I includes both parent and stepparent. Their counts can
+    # overlap, so reserve the larger count once per couple in this unit.
     required = where(adult & (spare <= possible), max_(spare - alternatives, 0), 0)
-    consistent = person.spm_unit.sum(required) <= person.spm_unit.sum(partial)
+    together = ~inferred & (
+        person.marital_unit.min(units) == person.marital_unit.max(units)
+    )
+    first_member = own == person.marital_unit.min(own)
+    shared = where(first_member, person.marital_unit.max(required), 0)
+    slots = person.spm_unit.sum(where(together, shared, required))
+    consistent = slots <= person.spm_unit.sum(partial)
     # An impossible count or evidence of another relationship cannot
     # establish parenthood. Keep the shared rule for two blank ids.
     return (

@@ -36,11 +36,16 @@ def established_stepparent(person, period, child):
     alternatives = np.zeros(person.count, dtype=int)
     stepchildren = np.zeros(person.count, dtype=int)
     couple = person.marital_unit.reference_entity.members_entity_id
+    inferred = person.marital_unit("is_couple_inferred_from_ages", period)
     # State Plan p. 13 rule 3 includes stepparents. An age gap cannot rule out
     # children in the unit needed to meet the reported count.
     for member in household_member_indices(person):
         candidate = (
-            adult & (member >= 0) & (first[member] != own) & (second[member] != own)
+            adult
+            & (member >= 0)
+            & ((couple[member] != couple) | inferred)
+            & (first[member] != own)
+            & (second[member] != own)
         )
         # Each grown child or child elsewhere can explain only one count.
         # A child already living with a named parent does not establish
