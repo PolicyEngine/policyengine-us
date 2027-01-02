@@ -338,3 +338,64 @@
     # qualifies through August. 8 × 821 + 4 × 0 = 6,568.
     ak_atap_assistance_unit_size: {2026-08: 2, 2026-09: 0}
     ak_atap: 6_568
+
+- name: Established siblings with an absent parent and two reported children
+  period: 2026
+  input:
+    <<: *birthday
+    people:
+      parent: &reports_two {<<: *adult, own_children_in_household: 2}
+      pupil: &grown
+        age: 20
+        person_id: 2
+        parent_1_id: 99
+        is_tax_unit_dependent: true
+        is_in_secondary_school: false
+        survivor_benefits: 21_600
+      sibling:
+        <<: &younger {age: 8, person_id: 3, is_tax_unit_dependent: true, parent_2_id: 99}
+        age: 9
+        monthly_age: {2026-01: 8, 2026-02: 8, 2026-03: 8, 2026-04: 8, 2026-05: 8, 2026-06: 8, 2026-07: 8, 2026-08: 8, 2026-09: 8, 2026-10: 8, 2026-11: 8, 2026-12: 9}
+  output:
+    # 7 AAC 45.325(c), .335 and .525. The sibling keeps 21,600 / 12
+    # at both age gaps (12 and 11). 12 × floor(1,908 × 821 / 1,908).
+    ak_atap: 9_852
+
+- name: Established siblings by absent parent beside a family with one reported child
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: *adult
+      pupil: {<<: *grown, age: 21}
+      sibling: *younger
+      adult: {<<: *adult, own_children_in_household: 1}
+      student: {<<: *grown, parent_1_id: 0}
+      other: {<<: *younger, parent_2_id: 0}
+  output:
+    # 7 AAC 45.325(c), .335 and .525. At a 13-year gap the sibling
+    # keeps the money (12 × 821). In the other family the adult gives
+    # all 21,600 / 12, so 12 × floor((1,908 - 1,800) × 821 / 1,908).
+    ak_atap: [9_852, 552]
+
+- name: Established siblings by reported counts of two and three without links
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: *reports_two
+      pupil: &unlinked {<<: *grown, parent_1_id: 0}
+      sibling: &unlinked_child {<<: *younger, parent_2_id: 0}
+      adult: {<<: *adult, own_children_in_household: 3}
+      student: *unlinked
+      other: *unlinked_child
+      third: {<<: *unlinked, person_id: 4, age: 22, survivor_benefits: 0}
+    tax_units: &larger
+      <<: *units
+      b: &three_children {members: [adult, student, other, third]}
+    spm_units: *larger
+    households: {ha: *ha, hb: {<<: *three_children, state_code: AK}}
+  output:
+    # 7 AAC 45.325(c), .335 and .525. Each count covers every other
+    # resident. Neither sibling contributes. Both get 12 × 821.
+    ak_atap: [9_852, 9_852]
