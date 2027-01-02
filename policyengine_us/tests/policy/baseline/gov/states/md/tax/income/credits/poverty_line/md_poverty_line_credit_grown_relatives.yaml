@@ -553,3 +553,47 @@
   output:
     md_income_tax: [512.7500, 3_436.3750, 823.8750]
     md_local_income_tax_before_refundable_credits: [380.8000, 2_350.4000, 590.4000]
+
+- name: Baltimore filer with a 72-year-old parent receiving 50000 Social Security
+  keywords: [dated_repairs]
+  # IRC 86: $4,000 + .5 × $50,000 = $29,000. Taxable benefits are
+  # .5 × ($29,000 - $25,000) = $2,000. Gross $6,000 fails IRC 152(d).
+  # No § 10-211(b)(2) exemption. $73,450 taxable as above.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      parent: *high_wage
+      child: &senior {<<: *child, age: 72, is_parent_of_filer_or_spouse: true, employment_income: 4_000, social_security_retirement: 50_000}
+  output:
+    md_aged_dependent_exemption: 0.0000
+    md_income_tax: 3_436.3750
+    md_local_income_tax_before_refundable_credits: 2_350.4000
+
+- name: Baltimore parent with computed gross of 6000 before parent reporting 5000
+  keywords: [dated_repairs]
+  # $46,000 benefits give $1,000 taxable, so $5,000 < $5,200.
+  # $80,000 - $6,700 - 3 × $3,200 = $63,700 including the aged exemption.
+  period: 2025
+  input:
+    <<: *pair
+    people:
+      a: *high_wage
+      older: *senior
+      b: *high_wage
+      younger: &qualifying_senior {<<: *senior, social_security_retirement: 46_000, dependent_gross_income: 5_000}
+  output:
+    md_aged_dependent_exemption: [0.0000, 3_200.0000]
+    md_income_tax: [3_436.3750, 2_973.2500]
+    md_local_income_tax_before_refundable_credits: [2_350.4000, 2_038.4000]
+
+- name: Baltimore parent reporting 5000 before parent with computed gross of 6000
+  keywords: [dated_repairs]
+  period: 2025
+  input:
+    <<: *reverse
+    people: {b: *high_wage, younger: *qualifying_senior, a: *high_wage, older: *senior}
+  output:
+    md_aged_dependent_exemption: [3_200.0000, 0.0000]
+    md_income_tax: [2_973.2500, 3_436.3750]
+    md_local_income_tax_before_refundable_credits: [2_038.4000, 2_350.4000]
