@@ -935,7 +935,7 @@
     ar_sra: [770.0000, 0.0000]
 
 - <<: *case
-  name: SRA closing repair A, two filers each claim a child without IDs
+  name: SRA with two filers each claim a child without IDs
   input: &split_returns
     <<: *paid_home
     people: &split_people
@@ -947,7 +947,7 @@
   output: &above_limit {ar_sra_countable_income: 8750.0000, ar_sra: 0.0000}
 
 - <<: *case
-  name: SRA closing repair B, wages and partnership profit on separate returns
+  name: SRA with wages and partnership profit on separate returns
   input:
     <<: *split_returns
     people:
@@ -959,7 +959,7 @@
   output: {ar_sra_countable_income: 4500.0000, ar_sra: 616.0000}
 
 - <<: *case
-  name: SRA closing repair C, toddler names A and older child names neither parent
+  name: SRA with toddler names A and older child names neither parent
   input:
     <<: *split_returns
     people:
@@ -971,7 +971,7 @@
   output: *above_limit
 
 - <<: *case
-  name: SRA closing repair D, other filer denies parenthood
+  name: SRA with other filer denies parenthood
   input:
     <<: *split_returns
     people:
@@ -981,7 +981,7 @@
   output: &full_toddler {ar_sra_countable_income: 0.0000, ar_sra: 770.0000}
 
 - <<: *case
-  name: SRA closing repair E, blank answer before explicit no
+  name: SRA with blank answer before explicit no
   input: &two_returns_each
     people:
       <<: *split_people
@@ -1009,7 +1009,7 @@
   output: {ar_sra_countable_income: [8750.0000, 0.0000], ar_sra: [0.0000, 770.0000]}
 
 - <<: *case
-  name: SRA closing repair E, explicit no before blank answer
+  name: SRA with explicit no before blank answer
   input:
     <<: *two_returns_each
     people:
@@ -1023,7 +1023,7 @@
   output: {ar_sra_countable_income: [0.0000, 8750.0000], ar_sra: [770.0000, 0.0000]}
 
 - <<: *case
-  name: SRA closing repair F, grown daughter explains grandfather's parent answer
+  name: SRA with grown daughter explains grandfather's parent answer
   input:
     <<: *open_home
     people:
@@ -1036,7 +1036,7 @@
   output: *full_toddler
 
 - <<: *case
-  name: SRA closing repair G, resident adult student explains farmer's parent answer
+  name: SRA with resident adult student explains farmer's parent answer
   input:
     people:
       a: *marked_a
@@ -1056,7 +1056,7 @@
   output: *full_toddler
 
 - <<: *case
-  name: SRA closing repair H, weekly schedule and family bill
+  name: SRA with weekly schedule and family bill
   input: &weekly_home
     <<: *paid_home
     people: &weekly_people
@@ -1072,7 +1072,7 @@
   output: *above_limit
 
 - <<: *case
-  name: SRA closing repair I, individual charge without hours
+  name: SRA with individual charge without hours
   input:
     <<: *paid_home
     people:
@@ -1082,7 +1082,7 @@
   output: *above_limit
 
 - <<: *case
-  name: SRA closing repair J, daily hours without individual charge
+  name: SRA with daily hours without individual charge
   input:
     <<: *paid_home
     people:
@@ -1092,7 +1092,7 @@
   output: *above_limit
 
 - <<: *case
-  name: SRA closing repair K, daily hours with explicit zero charge
+  name: SRA with daily hours with explicit zero charge
   input:
     <<: *paid_home
     people:
@@ -1102,7 +1102,7 @@
   output: *full_toddler
 
 - <<: *case
-  name: SRA closing repair L, stepfather on joint return without marital units
+  name: SRA with stepfather on joint return without marital units
   input:
     people: {a: *student_parent, b: *earner_b, c: *closed_c}
     families: *open_family
@@ -1113,7 +1113,7 @@
   output: *above_limit
 
 - <<: *case
-  name: SRA closing repair L, joint filers in separate marital units
+  name: SRA with joint filers in separate marital units
   input:
     people: {a: *student_parent, b: *earner_b, c: *closed_c}
     families: *open_family
