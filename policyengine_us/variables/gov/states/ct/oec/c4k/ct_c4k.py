@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     linked_child_count,
 )
+from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
+    annual_charge_cents,
+)
 
 
 class ct_c4k_uniform_hourly_charges(Variable):
@@ -30,6 +33,9 @@ class ct_c4k(Variable):
         "child in pre_subsidy_childcare_expenses, and one child's charge never "
         "pays for another child. A dependent of 18 or older with hours of care "
         "who isn't a parent keeps the charge entered for them too, including zero. "
+        "With a confirmed single price, a dependent parent with hours of care "
+        "also keeps a separate charge if all dependent charges together are "
+        "less than the family bill. "
         "A disabled dependent parent who can care for themselves "
         "and is outside care with no requested hours can report the children's "
         "bill unless a child in care has a charge entered, including zero. What "
@@ -54,7 +60,7 @@ class ct_c4k(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ct.oec.c4k
         person = spm_unit.members
-        eligible_child = person("ct_c4k_eligible_child", period)
+        eligible_child = person("ct_c4k_child_in_care", period)
         weekly_rate = person("ct_c4k_payment_rate", period)
         # A child is in care if eligible or if hours of care are entered.
         hours = person("childcare_hours_per_week", period.this_year)
@@ -93,11 +99,24 @@ class ct_c4k(Variable):
         # A dependent of any age can have hours of care. Without a sign that
         # they are a parent, a charge entered for them is for that care.
         additional = dependent & has_hours
+        uniform = spm_unit("ct_c4k_uniform_hourly_charges", period.this_year)
+        # Parents may be paying for their children when dependent charges
+        # together cover the bill. Compare annual cents before dividing by 12.
+        cents = annual_charge_cents(person(charge_name, period.this_year))
+        total = annual_charge_cents(
+            spm_unit("spm_unit_pre_subsidy_childcare_expenses", period.this_year)
+        )
+        bill_cents = where(total > 0, total, spm_unit.sum(cents))
+        assigned = spm_unit.sum(where(dependent & entered, cents, 0))
+        own_care = (
+            additional & pays & spm_unit.project(uniform & (assigned < bill_cents))
+        )
         itemized = (
             entered
             & ~payer
             & (
                 in_care
+                | own_care
                 | (dependent & needs_care)
                 | ((is_child | needs_care | additional) & ~pays)
             )
@@ -130,7 +149,6 @@ class ct_c4k(Variable):
 
         # A dependent of any age can have billed hours. Count those hours
         # only in the confirmed split, leaving the default estimate intact.
-        uniform = spm_unit("ct_c4k_uniform_hourly_charges", period.this_year)
         recipients = other | (additional & ~itemized)
         mixed = spm_unit.any(recipients & eligible_child) & spm_unit.any(
             recipients & ~eligible_child

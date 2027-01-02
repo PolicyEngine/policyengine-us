@@ -174,6 +174,7 @@ class meets_snap_categorical_eligibility(Variable):
         "https://www.ecfr.gov/current/title-7/section-273.2#p-273.2(j)(2)(iv)",
         "https://www.ecfr.gov/current/title-7/section-273.2#p-273.2(j)(2)(vii)",
         "https://www.govinfo.gov/content/pkg/CFR-2025-title7-vol4/pdf/CFR-2025-title7-vol4-sec273-2.pdf#page=28",
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title7-vol4/pdf/CFR-2025-title7-vol4-sec273-2.pdf#page=29",
     )
 
     def formula(spm_unit, period, parameters):
@@ -188,10 +189,16 @@ class meets_snap_categorical_eligibility(Variable):
         spm_level_programs = [program for program in programs if program != "ssi"]
         person = spm_unit.members
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-        # 7 CFR 273.2(j)(2)(i),(ix)(D) requires someone outside the institution.
-        in_institution = person("is_snap_institution_resident", period)
-        all_members_receive_ssi = spm_unit.any(~in_institution) & spm_unit.all(
-            receives_ssi | in_institution
+        # 7 CFR 273.2(j)(2)(ix): ineligible noncitizens and students and residents of an
+        # institution aren't members here. Somebody else has to be left. The paragraph
+        # names people who fail the work requirements of § 273.7 too. They still count
+        # here, because leaving them out must not raise the others' benefit
+        # (§ 273.11(c)(1)(ii)(D)).
+        not_member = person("is_snap_nonhousehold_member", period) | ~person(
+            "is_snap_immigration_status_eligible", period
+        )
+        all_members_receive_ssi = spm_unit.any(~not_member) & spm_unit.all(
+            receives_ssi | not_member
         )
         # 7 CFR 273.2(j)(2)(i)(A) and (E): a household is categorically eligible
         # when "all members" receive cash assistance or SSI. TANF is modeled for

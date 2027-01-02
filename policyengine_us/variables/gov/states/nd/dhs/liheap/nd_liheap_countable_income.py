@@ -40,11 +40,17 @@ class nd_liheap_countable_income(Variable):
         # premium variable exists. health_insurance_premiums_without_medicare_part_b
         # is the non-Medicare component of the premium aggregate, so it should
         # not include a Part A premium; one entered there is deducted twice.
-        component_premiums = (
-            max_(
-                person("health_insurance_premiums_without_medicare_part_b", period),
-                0,
+        without_part_b = max_(
+            person("health_insurance_premiums_without_medicare_part_b", period), 0
+        )
+        if period.start.year >= 2026:
+            # The other premiums are a part of that amount. Entered alone, they
+            # count too (415-25-05-05-05, revised June 1, 2025).
+            without_part_b = max_(
+                without_part_b, person("other_health_insurance_premiums", period)
             )
+        component_premiums = (
+            without_part_b
             + person("medicare_part_a_premium", period)
             + person("medicare_part_b_premium", period)
         )

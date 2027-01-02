@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.marital_units import couples_by_household
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
@@ -6,6 +7,7 @@ from policyengine_us.variables.gov.states.il.hfs._yearly_countable_income import
     HBWD_TABLE_START,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
     group_member_indices,
 )
 
@@ -19,10 +21,40 @@ def savings_with_spouse(person, year):
     for name in CASH_ACCOUNTS:
         own += person(name, year)
 
+    first, second = co_resident_parent_indices(person, year)
+    age = person("age", year)
+    index = np.arange(person.count)
+
+    def plausible(partner):
+        # Only screen age-based guesses. Explicit spouses can be any age apart.
+        related = (
+            (first == partner)
+            | (second == partner)
+            | (first[partner] == index)
+            | (second[partner] == index)
+        )
+        return ~related & (np.abs(age - age[partner]) < 16)
+
+    couples = couples_by_household(person.simulation)
+    if couples is not None:
+        # Another household may have supplied marital units. Recover the
+        # same spouse as in a single-household run, also on repeated axes.
+        rows, from_ages = couples
+        guessed = np.tile(from_ages, person.count // len(rows))
+        spouse = np.tile(rows, person.count // len(rows))
+        start = index // len(rows) * len(rows)
+        partner = where(spouse >= 0, spouse + start, -1)
+        unit = person.spm_unit.reference_entity.members_entity_id
+        together = (partner >= 0) & (unit[partner] == unit)
+        together &= ~guessed | plausible(partner)
+        return own + where(together, own[partner], 0)
+
     marital_unit = person.marital_unit.reference_entity.members_entity_id
+    guessed = person.marital_unit("is_couple_inferred_from_ages", year)
     total = np.zeros(person.count, dtype=np.float64)
     for row in group_member_indices(person.spm_unit):
         counted = (row >= 0) & (marital_unit[row] == marital_unit)
+        counted &= (row == index) | ~guessed | plausible(row)
         total += where(counted, own[row], 0)
     return total
 

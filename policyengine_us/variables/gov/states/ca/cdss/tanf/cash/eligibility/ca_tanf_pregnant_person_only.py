@@ -8,8 +8,9 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
 def others_needs_count(spm_unit, year, parameters):
     """Whether to count another adult's needs in the family maximum.
 
-    MPP 44-133.51 and .521 count an excluded parent's needs alongside
-    income and include an immigration-ineligible spouse even without income.
+    MPP 44-133.51 and .514 count the needs of an unborn child's father only
+    if he has income. Section .521 adds people who would be eligible but for
+    their status, and MPP 82-832.1(c) excludes him whatever his status.
     """
     totals = (
         "ca_tanf_earned_income",
@@ -24,9 +25,10 @@ def others_needs_count(spm_unit, year, parameters):
         for name in totals
     )
     person = spm_unit.members
-    other = person("ca_tanf_is_assistance_unit_member", year) & ~person(
-        "is_pregnant", year
+    expecting = person("is_pregnant", year) & person(
+        "ca_tanf_immigration_status_eligible_person", year
     )
+    other = person("ca_tanf_is_assistance_unit_member", year) & ~expecting
     p = parameters(year).gov.states.ca.cdss.tanf.cash.income.sources
     sources = [*p.earned, *p.db_unearned, *p.other_unearned, *p.pension]
     # A business loss doesn't offset other income (MPP 44-113.212).
@@ -34,8 +36,7 @@ def others_needs_count(spm_unit, year, parameters):
         add(person, year, [source]) > 0
         for source in ("ca_tanf_earned_income_person", *sources)
     )
-    eligible = person("ca_tanf_immigration_status_eligible_person", year)
-    return (only_total > 0) | spm_unit.any(other & ((has_income > 0) | ~eligible))
+    return (only_total > 0) | spm_unit.any(other & (has_income > 0))
 
 
 class ca_tanf_pregnant_person_only(Variable):

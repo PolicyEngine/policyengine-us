@@ -1,0 +1,258 @@
+# Line 13 of Form FTB 3514 has the wages and the disability pay of the filer and the spouse.
+# The model can also count a dependent's wages. The pay doesn't join them through 2025. The
+# parent's $27,425 isn't above the young child credit's threshold, $27,425, so the credit is
+# $1,189. With $5,000 of somebody else's wages it would be
+# $1,189 - $5,000 / 100 × $21.71 = $103.50.
+- name: A student's wages stay apart if only the toddler is entered as a dependent
+  period: 2025
+  input:
+    people:
+      parent: &parent
+        age: 45
+        disability_benefits: 27_425
+        disability_benefits_before_minimum_retirement_age: 27_425
+      student: {age: 20, is_full_time_student: true, employment_income: 5_000}
+      toddler: &entered_toddler {age: 3, is_tax_unit_dependent: true}
+    tax_units:
+      family: &family {members: [parent, student, toddler]}
+    households:
+      home: &home {members: [parent, student, toddler], state_code: CA}
+  output:
+    # A full-time student under 24 is a qualifying child, 26 USC 152(c)(3).
+    ca_yctc: 1_189
+
+- name: A student's wages stay apart on a joint return too
+  period: 2025
+  input:
+    people:
+      parent: *parent
+      spouse: {age: 43}
+      student: {age: 20, is_full_time_student: true, employment_income: 5_000}
+      toddler: *entered_toddler
+    tax_units:
+      family: {members: [parent, spouse, student, toddler], filing_status: JOINT}
+    households:
+      home: {members: [parent, spouse, student, toddler], state_code: CA}
+  output:
+    ca_yctc: 1_189
+
+- name: The parent's pay counts if that student earns nothing
+  period: 2025
+  input:
+    people:
+      parent: *parent
+      student: {age: 20, is_full_time_student: true}
+      toddler: *entered_toddler
+    tax_units:
+      family: *family
+    households:
+      home: *home
+  output:
+    ca_eitc_earned_income: 27_425
+    ca_yctc: 1_189
+
+- name: A college student comes before another family's student with all entries
+  period: 2025
+  input:
+    people:
+      parent: *parent
+      student: &college {age: 20, is_full_time_college_student: true, employment_income: 5_000}
+      toddler: &toddler {age: 3}
+      other_parent: &other_parent {age: 50}
+      other_student: &entered {age: 21, is_full_time_student: true, is_tax_unit_dependent: true}
+    tax_units:
+      family: *family
+      other: &other {members: [other_parent, other_student]}
+    households:
+      home: *home
+      other_home: &other_home {members: [other_parent, other_student], state_code: CA}
+  output:
+    # The other family's entry reads as false for the first student. Their college says
+    # that they are a full-time student.
+    ca_yctc: [1_189, 0]
+
+- name: A college student comes after another family's student with all entries
+  period: 2025
+  input:
+    people:
+      other_parent: *other_parent
+      other_student: *entered
+      parent: *parent
+      student: *college
+      toddler: *toddler
+    tax_units:
+      other: *other
+      family: *family
+    households:
+      other_home: *other_home
+      home: *home
+  output:
+    ca_yctc: [0, 1_189]
+
+- name: Another family's student status alone doesn't join a student's wages to the pay
+  period: 2025
+  input:
+    people:
+      parent: *parent
+      student: *college
+      toddler: *toddler
+      other_parent: *other_parent
+      other_student: &student_only {age: 21, is_full_time_student: true}
+    tax_units:
+      family: *family
+      other: *other
+    households:
+      home: *home
+      other_home: *other_home
+  output:
+    ca_yctc: [1_189, 0]
+
+- name: A dependent student's own pay stays out beside another family's student
+  period: 2025
+  input:
+    people:
+      parent: *other_parent
+      college_student: &paid
+        age: 23
+        is_full_time_college_student: true
+        disability_benefits: 4_000
+        disability_benefits_before_minimum_retirement_age: 4_000
+      second_parent: *other_parent
+      secondary_student: {<<: *paid, age: 19, is_full_time_college_student: false, is_in_secondary_school: true}
+      third_parent: *other_parent
+      school_student: {<<: *paid, age: 19, is_full_time_college_student: false, is_in_k12_school: true}
+      other_parent: *other_parent
+      other_student: *student_only
+    tax_units:
+      family: {members: [parent, college_student]}
+      second: {members: [second_parent, secondary_student]}
+      third: {members: [third_parent, school_student]}
+      other: *other
+    households:
+      home: {members: [parent, college_student], state_code: CA}
+      second_home: {members: [second_parent, secondary_student], state_code: CA}
+      third_home: {members: [third_parent, school_student], state_code: CA}
+      other_home: *other_home
+  output:
+    # The $4,000 are a dependent's, so each parent's line 13 has $0.
+    ca_eitc_earned_income: [0, 0, 0, 0]
+
+- name: A spouse who is a student, and a student who files, count beside another family's student
+  period: 2025
+  input:
+    people:
+      head: &head
+        age: 30
+        disability_benefits: 12_000
+        disability_benefits_before_minimum_retirement_age: 12_000
+      spouse: {age: 24, is_full_time_college_student: true, employment_income: 6_000}
+      second_head: *head
+      part_time:
+        age: 22
+        is_in_secondary_school: true
+        is_full_time_student: false
+        employment_income: 6_000
+      filer: {<<: *head, age: 22, is_full_time_college_student: true}
+      toddler: *toddler
+      other_parent: *other_parent
+      other_student: *student_only
+    tax_units:
+      couple: {members: [head, spouse]}
+      second_couple: {members: [second_head, part_time]}
+      single: {members: [filer, toddler]}
+      other: *other
+    households:
+      home: {members: [head, spouse], state_code: CA}
+      second_home: {members: [second_head, part_time], state_code: CA}
+      third_home: {members: [filer, toddler], state_code: CA}
+      other_home: *other_home
+  output:
+    # A student of 24 is too old for a qualifying child, and so is a part-time student of
+    # 22. So nothing says that they aren't spouses: $12,000 + $6,000.
+    ca_eitc_earned_income: [18_000, 18_000, 12_000, 0]
+
+- name: A married student of 22 counts beside another family's student
+  period: 2025
+  input:
+    people:
+      head: *head
+      spouse: {age: 22, is_full_time_college_student: true, employment_income: 6_000}
+      other_parent: *other_parent
+      other_student: *student_only
+    tax_units:
+      couple: {members: [head, spouse]}
+      other: *other
+    marital_units:
+      couple: {members: [head, spouse]}
+      second: {members: [other_parent]}
+      third: {members: [other_student]}
+    households:
+      home: {members: [head, spouse], state_code: CA}
+      other_home: *other_home
+  output:
+    # The marital unit is entered, so the two are married: $12,000 + $6,000.
+    ca_eitc_earned_income: [18_000, 0]
+
+- name: The pay and wages of an entered couple count with separate marital units
+  period: 2025
+  input:
+    people:
+      head: {age: 30, is_tax_unit_head: true, employment_income: 6_000}
+      spouse: {<<: *head, age: 29, is_tax_unit_spouse: true}
+      toddler: *entered_toddler
+    tax_units:
+      couple: {members: [head, spouse, toddler]}
+    marital_units:
+      first: {members: [head]}
+      second: {members: [spouse]}
+      third: {members: [toddler]}
+    households:
+      home: {members: [head, spouse, toddler], state_code: CA}
+  output:
+    # The entries name the head and the spouse: $6,000 + $12,000.
+    ca_eitc_earned_income: 18_000
+
+# 26 USC 152(d)(2)(C): the filer's father or mother can be the filer's dependent.
+- name: A dependent grandmother's earnings don't join the parent's pay
+  period: 2025
+  input:
+    people:
+      parent: &younger_parent {<<: *parent, age: 30}
+      grandmother: {age: 60, is_parent_of_filer_or_spouse: true, employment_income: 4_000}
+      toddler: *toddler
+      other_parent: *younger_parent
+      other_grandmother: {age: 60, is_parent_of_filer_or_spouse: true, self_employment_income: 4_000}
+      other_toddler: *toddler
+    tax_units:
+      family: {members: [parent, grandmother, toddler]}
+      other: {members: [other_parent, other_grandmother, other_toddler]}
+    households:
+      home: {members: [parent, grandmother, toddler], state_code: CA}
+      other_home: {members: [other_parent, other_grandmother, other_toddler], state_code: CA}
+  output:
+    # With the $4,000 of wages the credit would be $1,189 - $4,000 / 100 × $21.71 = $320.60.
+    ca_yctc: [1_189, 1_189]
+
+- name: A head of household's pay or wages don't join another adult's
+  period: 2025
+  input:
+    people:
+      parent: *parent
+      son: {age: 20, employment_income: 5_000}
+      toddler: *toddler
+      other_parent: {age: 30, employment_income: 27_425}
+      mother:
+        age: 60
+        disability_benefits: 5_200
+        disability_benefits_before_minimum_retirement_age: 5_200
+      other_toddler: *toddler
+    tax_units:
+      family: {members: [parent, son, toddler], filing_status: HEAD_OF_HOUSEHOLD}
+      other: {members: [other_parent, mother, other_toddler], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [parent, son, toddler], state_code: CA}
+      other_home: {members: [other_parent, mother, other_toddler], state_code: CA}
+  output:
+    # The status says that neither return has a spouse. The model counts the son's $5,000
+    # all the same, and the mother's $5,200 isn't below a dependent's limit.
+    ca_yctc: [1_189, 1_189]

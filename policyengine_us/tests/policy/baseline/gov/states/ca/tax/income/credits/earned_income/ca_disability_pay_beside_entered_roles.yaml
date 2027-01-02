@@ -1,0 +1,141 @@
+# When one family enters a role flag, Core reads false for each family that leaves it blank.
+# The model then misses the younger spouse of a couple, or counts a grown child's wages.
+# Line 13 of Form FTB 3514 has the wages and the disability pay of both spouses, and no
+# dependent's.
+- name: A couple comes before an adult entered as the head
+  period: 2025
+  input:
+    people:
+      older: &older
+        age: 40
+        disability_benefits: 12_000
+        disability_benefits_before_minimum_retirement_age: 12_000
+      younger: &younger {age: 38, employment_income: 35_000}
+      child: &child {age: 7}
+      single: &single {age: 50, is_tax_unit_head: true}
+    tax_units:
+      couple: &couple {members: [older, younger, child]}
+      other: &other {members: [single]}
+    households:
+      home: &home {members: [older, younger, child], state_code: CA}
+      other_home: &other_home {members: [single], state_code: CA}
+  output:
+    # $12,000 + $35,000 = $47,000 is above the table's last row, $32,900. The $12,000
+    # alone would give $629.
+    ca_eitc: [0, 0]
+
+- name: A couple comes after an adult entered as the head
+  period: 2025
+  input:
+    people:
+      single: *single
+      older: *older
+      younger: *younger
+      child: *child
+    tax_units:
+      other: *other
+      couple: *couple
+    households:
+      other_home: *other_home
+      home: *home
+  output:
+    ca_eitc: [0, 0]
+
+- name: A couple stands beside a couple with an entered spouse
+  period: 2025
+  input:
+    people:
+      older: *older
+      younger: *younger
+      child: *child
+      first: {age: 50}
+      second: {age: 49, is_tax_unit_spouse: true}
+    tax_units:
+      couple: *couple
+      other: {members: [first, second]}
+    households:
+      home: *home
+      other_home: {members: [first, second], state_code: CA}
+  output:
+    ca_eitc: [0, 0]
+
+- name: A parent's pay doesn't join a grown child's wages beside entered roles
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 45
+        disability_benefits: 27_425
+        disability_benefits_before_minimum_retirement_age: 27_425
+      student: {age: 20, is_full_time_student: true, employment_income: 5_000}
+      toddler: {age: 3}
+      single:
+        age: 50
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+    tax_units:
+      family: {members: [parent, student, toddler]}
+      other: *other
+    households:
+      home: {members: [parent, student, toddler], state_code: CA}
+      other_home: *other_home
+  output:
+    # Line 23 has the parent's $27,425, which isn't above the threshold of $27,425. With
+    # the student's $5,000 the credit would be $1,189 - $5,000 / 100 × $21.71 = $103.50.
+    ca_yctc: [1_189, 0]
+
+- name: Pay still counts beside entered roles if it is clear who files
+  period: 2025
+  input:
+    people:
+      parent: &parent
+        age: 35
+        disability_benefits: 9_775
+        disability_benefits_before_minimum_retirement_age: 9_775
+      first: &first {age: 7}
+      second: &second {age: 9}
+      third: &third {age: 11}
+      head: {<<: *parent, is_tax_unit_head: true}
+      mother: {age: 60, is_tax_unit_dependent: true}
+      fourth: {<<: *first, is_tax_unit_dependent: true}
+      named: {<<: *parent, tax_unit_role_input: HEAD}
+      grandmother: {age: 60, tax_unit_role_input: DEPENDENT}
+      fifth: {<<: *first, tax_unit_role_input: DEPENDENT}
+      husband: {age: 50, is_tax_unit_head: true}
+      wife: {age: 49, is_tax_unit_spouse: true}
+    tax_units:
+      family: {members: [parent, first, second, third]}
+      entered: {members: [head, mother, fourth]}
+      roles: {members: [named, grandmother, fifth]}
+      couple: {members: [husband, wife]}
+    households:
+      home: {members: [parent, first, second, third], state_code: CA}
+      second_home: {members: [head, mother, fourth], state_code: CA}
+      third_home: {members: [named, grandmother, fifth], state_code: CA}
+      fourth_home: {members: [husband, wife], state_code: CA}
+  output:
+    # The first parent is the only adult. The other two are entered as the head, and the
+    # adults with them as dependents.
+    ca_eitc_earned_income: [9_775, 9_775, 9_775, 0]
+
+- name: A couple's pay and wages both count beside an entered dependent
+  period: 2025
+  absolute_error_margin: 1
+  input:
+    people:
+      older: *older
+      younger: {age: 38, employment_income: 18_000}
+      child: *child
+      single: {age: 50}
+      dependent: {age: 30, is_tax_unit_dependent: true}
+    tax_units:
+      couple: *couple
+      other: {members: [single, dependent]}
+    households:
+      home: *home
+      other_home: {members: [single, dependent], state_code: CA}
+  output:
+    # The model still finds the head and the spouse: $12,000 + $18,000.
+    ca_eitc_earned_income: [30_000, 0]
+    ca_eitc: [88, 0]

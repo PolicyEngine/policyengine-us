@@ -1,0 +1,389 @@
+# Indiana CCDF Policy Manual sections 1.4 and 1.7. At $18,000 the
+# two-person family owes no copay. The infant cap is $416 * 52 = $21,632.
+- name: A retired grandmother on her own return needs no activity, but a named dependent father does.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: &mother {age: 30, employment_income: 18_000, is_tax_unit_dependent: false}
+      infant: &infant
+        age: 0.5
+        is_tax_unit_dependent: true
+        in_ccdf_provider_type: LICENSED_CENTER
+        in_ccdf_ptq_level: BASE
+      grandmother: &retired {age: 62, social_security: 12_000, is_tax_unit_dependent: false}
+      other_mother: {<<: *mother, person_id: 1}
+      other_infant: {<<: *infant, parent_1_id: 1, parent_2_id: 2}
+      father: &father {age: 32, person_id: 2, is_tax_unit_dependent: true}
+    tax_units:
+      first: {members: [mother, infant]}
+      separate: {members: [grandmother]}
+      second: {members: [other_mother, other_infant, father]}
+    spm_units:
+      first: {members: [mother, infant, grandmother], spm_unit_pre_subsidy_childcare_expenses: 30_000}
+      second: {members: [other_mother, other_infant, father], spm_unit_pre_subsidy_childcare_expenses: 30_000}
+    households:
+      first: {members: [mother, infant, grandmother], state_code: IN}
+      second: {members: [other_mother, other_infant, father], state_code: IN}
+  output:
+    in_ccdf: [21_632, 0]
+
+- name: A dependent grandmother's Social Security does not raise the copay.
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &one_return
+    people:
+      mother: *mother
+      child: *infant
+      adult: {<<: *retired, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [mother, child, adult]}
+    spm_units:
+      family: {members: [mother, child, adult], spm_unit_pre_subsidy_childcare_expenses: 30_000}
+    households:
+      home: {members: [mother, child, adult], state_code: IN}
+  output: &full {in_ccdf: 21_632}
+
+- name: A working grandmother's earnings do not count toward the entry limit.
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &separate
+    <<: *one_return
+    people: &working
+      mother: *mother
+      child: *infant
+      adult: &worker {age: 55, employment_income: 24_000, is_tax_unit_dependent: false}
+    tax_units:
+      family: {members: [mother, child]}
+      separate: {members: [adult]}
+  output: *full
+
+- name: A grandparent exactly 16 years older than the applicant is outside.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *separate
+    people: {<<: *working, adult: {<<: *worker, age: 46}}
+  output: *full
+
+- name: A grandparent 17 years older than the applicant is outside.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *separate
+    people: {<<: *working, adult: {<<: *worker, age: 47}}
+  output: *full
+
+- name: A 15-year gap does not distinguish a relative from another parent.
+  period: 2024
+  input:
+    <<: *separate
+    people: {<<: *working, adult: {<<: *worker, age: 45}}
+  output: {in_ccdf: 0}
+
+- name: A shared absent parent identifies the mother's brother on a separate return.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *separate
+    people:
+      mother: {<<: *mother, parent_1_id: 91}
+      child: *infant
+      adult: {age: 33, parent_1_id: 91, is_tax_unit_dependent: false}
+  output: *full
+
+- name: Without links the unemployed adult could be the other parent.
+  period: 2024
+  input:
+    <<: *separate
+    people: {<<: *working, adult: {age: 33, is_tax_unit_dependent: false}}
+  output: {in_ccdf: 0}
+
+# $231 * 52 less 3 * $141.27 and 9 * $121.33 = $10,496.22 using
+# rounded monthly copays, $10,496.20 with rounding only at year end.
+- name: A dependent aged 18 is 14 years older than the child and his wages are excluded.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *one_return
+    people: &siblings
+      mother: {<<: *mother, age: 40, employment_income: 24_000, person_id: 1}
+      child: {<<: *infant, age: 4}
+      adult: &son {age: 18, employment_income: 15_000, is_tax_unit_dependent: true}
+  output: &preschool {in_ccdf: 10_496.20}
+
+- name: Removing the same grown son without wages raises the copay for two.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *one_return
+    people: {<<: *siblings, adult: {<<: *son, employment_income: 0}}
+  output: *preschool
+
+- name: A dependent aged 19 could be the parent of a child aged three.
+  period: 2024
+  input:
+    <<: *one_return
+    people: &older
+      <<: *siblings
+      child: {<<: *infant, age: 3}
+      adult: {<<: *son, age: 19}
+  output: {in_ccdf: 0}
+
+- name: The older son's parent ID establishes the relationship.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *one_return
+    people: {<<: *older, adult: {<<: *son, age: 19, parent_1_id: 1}}
+  output: *preschool
+
+- name: The infant's dependent mother applies instead of the grandmother who heads the return.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *one_return
+    people:
+      mother: &daughter {age: 20, employment_income: 12_000, is_tax_unit_dependent: true, person_id: 1, parent_1_id: 2}
+      child: {<<: *infant, parent_1_id: 1}
+      adult: &head {age: 45, employment_income: 30_000, is_tax_unit_dependent: false, person_id: 2}
+  output: *full
+
+- name: Without links the grandmother who heads the return stands in for the parent.
+  period: 2024
+  input:
+    <<: *one_return
+    people:
+      mother: {<<: *daughter, parent_1_id: 0}
+      child: *infant
+      adult: *head
+  output: {in_ccdf: 0}
+
+- name: A grandmother raising the infant alone remains the applicant.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {<<: *mother, age: 62}
+      child: *infant
+    tax_units:
+      family: {members: [grandmother, child]}
+    spm_units:
+      family: {members: [grandmother, child], spm_unit_pre_subsidy_childcare_expenses: 30_000}
+    households:
+      home: {members: [grandmother, child], state_code: IN}
+  output: *full
+
+- name: An unidentified friend on a third return keeps the entire unit together.
+  period: 2024
+  input:
+    people:
+      mother: *mother
+      child: *infant
+      grandmother: *retired
+      friend: {age: 33, is_tax_unit_dependent: false}
+    tax_units:
+      family: {members: [mother, child]}
+      separate: {members: [grandmother]}
+      third: {members: [friend]}
+    spm_units:
+      family: {members: [mother, child, grandmother, friend], spm_unit_pre_subsidy_childcare_expenses: 30_000}
+    households:
+      home: {members: [mother, child, grandmother, friend], state_code: IN}
+  output: {in_ccdf: 0}
+
+- name: A dependent father attending school full time meets the activity test.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *one_return
+    people: &parents
+      mother: {<<: *mother, person_id: 1}
+      child: {<<: *infant, parent_1_id: 1, parent_2_id: 2}
+      adult: {<<: *father, is_full_time_student: true}
+  output: *full
+
+- name: Without a parent link a dependent adult has no activity requirement.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *one_return
+    people: {<<: *parents, child: *infant, adult: *father}
+  output: *full
+
+# $18,000 / 12 = $1,500 per month, below both guidelines for three
+# ($24,860 / 12 and $25,820 / 12). No copay, so 12 x $416 x 52 / 12 = $21,632.
+# Naming the father in parent_2_id gives $0 in the first case's second home.
+- name: An own-child count alone asks a dependent adult for no activity.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *one_return
+    people: {<<: *parents, child: *infant, adult: {<<: *father, own_children_in_household: 1}}
+  output: {in_ccdf: 21_632}
+
+- name: The named father counts despite the 20-year age gap.
+  period: 2024
+  input:
+    <<: *separate
+    people:
+      <<: *parents
+      adult: &older_father {<<: *worker, age: 50, person_id: 2}
+  output: {in_ccdf: 0}
+
+- name: Without the link the older father is mistaken for a grandfather.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *separate
+    people: {<<: *parents, child: *infant, adult: *older_father}
+  output: *full
+
+- name: Both married parents need an activity.
+  period: 2024
+  input:
+    <<: *one_return
+    people: {<<: *parents, child: *infant, adult: {age: 32, is_tax_unit_dependent: false}}
+    marital_units:
+      couple: {members: [mother, adult]}
+      single: {members: [child]}
+  output: {in_ccdf: 0}
+
+# The same unlinked adult earning $24,000 can really be a grandparent.
+# Together with ages 46, 47 and 55 these exercise five grandparent homes
+# with the same wages, filing arrangement and missing relationship links.
+- name: A working grandparent 18 years older than the mother is outside.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *separate
+    people: {<<: *working, adult: {<<: *worker, age: 48}}
+  output: *full
+
+- name: A grandfather has exactly the same entries as the unlinked older father.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *separate
+    people: {<<: *parents, child: *infant, adult: *older_father}
+  output: *full
+
+- name: The grandmother on a separate return reduces the entered size by one.
+  period: 2024-01
+  input:
+    people:
+      mother: *mother
+      infant: *infant
+      grandmother: *retired
+    tax_units:
+      first: {members: [mother, infant]}
+      separate: {members: [grandmother]}
+    spm_units:
+      family:
+        members: [mother, infant, grandmother]
+        spm_unit_size: {2024: 4}
+        spm_unit_pre_subsidy_childcare_expenses: {2024: 30_000}
+    households:
+      home: {members: [mother, infant, grandmother], state_code: IN}
+  output:
+    in_ccdf_family_size: 3  # Entered size 4 less one grandmother.
+
+- name: A childless unit keeps its entered size with one adult record.
+  period: 2024-01
+  input:
+    state_code: IN
+    age: 30
+    spm_unit_size: {2024: 2}
+  output:
+    in_ccdf_family_size: 2
+
+# $14,400 / 12 = $1,200 monthly, with no copay. The $6,000 bill is
+# below the licensed center cap of $327 x 52 = $17,004.
+- name: Only the toddler's named dependent parent needs an activity.
+  keywords: [indiana_family]
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: &earner {<<: *mother, person_id: 11, employment_income: 14_400, own_children_in_household: 1}
+      child: {<<: *infant, age: 1, person_id: 12, parent_1_id: 11, parent_2_id: 99}
+      adult: &dependent {age: 52, person_id: 13, is_tax_unit_dependent: true, own_children_in_household: 1}
+      other_mother: {<<: *earner, person_id: 21}
+      other_child: {<<: *infant, age: 1, person_id: 22, parent_1_id: 21, parent_2_id: 23}
+      father: {<<: *dependent, person_id: 23}
+    marital_units:
+      mother: &single_mother {members: [mother]}
+      child: &single_child {members: [child]}
+      adult: &single_adult {members: [adult]}
+      other_mother: {members: [other_mother]}
+      other_child: {members: [other_child]}
+      father: {members: [father]}
+    tax_units:
+      first: &return {members: [mother, child, adult]}
+      second: &second {members: [other_mother, other_child, father]}
+    spm_units:
+      first: &bill {<<: *return, spm_unit_pre_subsidy_childcare_expenses: 6_000}
+      second: {<<: *second, spm_unit_pre_subsidy_childcare_expenses: 6_000}
+    households:
+      first: &home {<<: *return, state_code: IN}
+      second: {<<: *second, state_code: IN}
+  output: {in_ccdf: [6_000.0000, 0]}
+
+- name: A dependent grandmother's count alone does not require work.
+  keywords: [indiana_family]
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &grandmother_home
+    people: &unlinked
+      mother: *earner
+      child: {<<: *infant, age: 1, person_id: 12, parent_1_id: 11}
+      adult: *dependent
+    marital_units: {mother: *single_mother, child: *single_child, adult: *single_adult}
+    tax_units: {family: *return}
+    spm_units: {family: *bill}
+    households: {family: *home}
+  output: {in_ccdf: 6_000.0000}
+
+- name: The mother's parent does not need an activity.
+  keywords: [indiana_family]
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *grandmother_home
+    people: {<<: *unlinked, mother: &linked_mother {<<: *earner, parent_1_id: 13}}
+  output: {in_ccdf: 6_000.0000}
+
+- name: An unlinked grandmother's count keeps her Social Security in family income.
+  keywords: [indiana_family]
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *grandmother_home
+    people: &with_income {<<: *unlinked, adult: {<<: *dependent, social_security: 12_000}}
+  output: {in_ccdf: 4_672.9600}  # $6,000 - $2,200 x 0.0116 x 52
+
+- name: The mother's parent ID excludes the grandmother's Social Security.
+  keywords: [indiana_family]
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *grandmother_home
+    people: {<<: *with_income, mother: *linked_mother}
+  output: {in_ccdf: 6_000.0000}
+
+- name: An older father's count keeps his separate return in family income.
+  keywords: [indiana_family]
+  period: 2024
+  input:
+    <<: *separate
+    people: {<<: *parents, child: *infant, adult: {<<: *older_father, own_children_in_household: 1}}
+  output: {in_ccdf: 0}  # $42,000 / 12 = $3,500 exceeds both $3,108 and $3,228.
+
+- name: A worker meets the activity test before the child age tables begin.
+  keywords: [indiana_family]
+  period: 2014-01
+  input:
+    state_code: IN
+    age: 35
+    employment_income: {2014: 9_700}
+  output: {in_ccdf_activity_eligible: true}

@@ -3,6 +3,7 @@ values:
   2021-01-01:
     - tax_exempt_interest_income
     - wi_capital_gain_loss_addition
+    - net_operating_loss_deduction
     - form_4972_lumpsum_distributions
     - wi_other_additions
 
