@@ -1,0 +1,105 @@
+# Form FTB 3514 prints ".00" after lines 13, 18, 19 and 23a, so a return has whole
+# dollars. Earnings of 50 cents or more are $1 there, and less than that is $0. Line 23a
+# has the published wage limit of 2026, $36,852.
+- name: Fifty cents of earnings are a dollar on the 2022 return
+  period: 2022
+  input: &fifty_cents
+    state_code: CA
+    age: 24
+    was_in_foster_care: true
+    disability_benefits: 12_000
+    disability_benefits_before_minimum_retirement_age: 12_000
+    self_employment_income: -11_999.50
+  output:
+    # $12,000 - $11,999.50 = $0.50. The first row of the table gives a CalEITC, so
+    # Step 10 allows the full foster youth credit.
+    ca_eitc_earned_income: 0.50
+    ca_foster_youth_tax_credit: 1_083
+
+- name: Fifty cents of earnings are a dollar on the 2025 return
+  period: 2025
+  input: *fifty_cents
+  output:
+    ca_eitc_earned_income: 0.50
+    ca_foster_youth_tax_credit: 1_189
+
+- name: Seventy-five cents of earnings keep the young child credit in 2026
+  period: 2026
+  absolute_error_margin: 1
+  input: &cents_left
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        disability_benefits: 40_000
+        disability_benefits_before_minimum_retirement_age: 40_000
+        self_employment_income: -39_999.25
+      child: &five {age: 5, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [parent, child], state_code: CA}
+  output:
+    # Line 19 is $40,000 - $39,999 = $1. That gives a CalEITC, so line 23a doesn't
+    # matter and the credit is $1,229.
+    ca_yctc: 1_229
+
+- name: Twenty-five cents of earnings are zero, so the wage limit of 2026 decides
+  period: 2026
+  input:
+    <<: *cents_left
+    people:
+      parent:
+        age: 35
+        is_tax_unit_head: true
+        disability_benefits: 40_000
+        disability_benefits_before_minimum_retirement_age: 40_000
+        self_employment_income: -39_999.75
+      child: *five
+  output:
+    # Line 19 is $40,000 - $40,000 = $0, and $40,000 on line 23a exceeds $36,852.
+    ca_eitc_earned_income: 0
+    ca_yctc: 0
+
+- name: The published 2026 wage limit just below it, at it and a dollar over
+  period: 2026
+  absolute_error_margin: 1
+  input: &around_the_limit
+    people:
+      below:
+        age: 35
+        is_tax_unit_head: true
+        disability_benefits: 36_848
+        disability_benefits_before_minimum_retirement_age: 36_848
+        self_employment_income: -36_848
+      child1: *five
+      at_limit:
+        age: 35
+        is_tax_unit_head: true
+        disability_benefits: 36_852
+        disability_benefits_before_minimum_retirement_age: 36_852
+        self_employment_income: -36_852
+      child2: *five
+      over:
+        age: 35
+        is_tax_unit_head: true
+        disability_benefits: 36_853
+        disability_benefits_before_minimum_retirement_age: 36_853
+        self_employment_income: -36_853
+      child3: *five
+      with_wages: {age: 35, is_tax_unit_head: true, employment_income: 36_848, self_employment_income: -36_848}
+      child4: *five
+    tax_units:
+      return_1: {members: [below, child1], filing_status: HEAD_OF_HOUSEHOLD}
+      return_2: {members: [at_limit, child2], filing_status: HEAD_OF_HOUSEHOLD}
+      return_3: {members: [over, child3], filing_status: HEAD_OF_HOUSEHOLD}
+      return_4: {members: [with_wages, child4], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home_1: {members: [below, child1], state_code: CA}
+      home_2: {members: [at_limit, child2], state_code: CA}
+      home_3: {members: [over, child3], state_code: CA}
+      home_4: {members: [with_wages, child4], state_code: CA}
+  output:
+    # The loss leaves $0 for all four. $36,848 and $36,852 are within the limit, also
+    # as wages, and $36,853 isn't. The credit of 2026 is $1,229.
+    ca_yctc: [1_229, 1_229, 0, 1_229]
