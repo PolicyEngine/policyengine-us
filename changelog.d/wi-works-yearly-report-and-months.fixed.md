@@ -1,1 +1,1 @@
-Wisconsin Works now counts business profit when monthly earnings reports repeat wages to within a fraction of a cent.
+Wisconsin Works now counts business profit when monthly earnings reports match listed earnings to within a fraction of a cent each month or within 12 cents over a full year. This can reduce annual benefits from $7,836 to $0.

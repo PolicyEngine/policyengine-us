@@ -58,13 +58,15 @@ def earnings_and_profit(person, period, parameters):
         wages.astype(np.float64) * 100
     )
     # A report that repeats the listed sources says nothing about profit.
-    # One distinct month establishes a total for this person's reported
-    # months only. All listed sources are annual.
+    # A distinct month establishes a total for this person's reported
+    # months unless a full year of reports reconciles to the sources.
     if np.any(reported):
         yearly_cents = np.zeros(person.count, dtype=np.float64)
         for source in sources:
             yearly_cents += np.rint(person(source, year).astype(np.float64) * 100)
         distinct = np.zeros(person.count, dtype=bool)
+        complete = np.ones(person.count, dtype=bool)
+        reported_cents = np.zeros(person.count, dtype=np.float64)
         for month in year.get_subperiods(MONTH):
             entries = reported_values(person, name, month)
             present = np.not_equal(entries, None)
@@ -73,6 +75,11 @@ def earnings_and_profit(person, period, parameters):
             cents = np.rint(amounts * 100)
             difference = np.abs(cents * MONTHS_IN_YEAR - yearly_cents)
             distinct |= present & (difference >= MONTHS_IN_YEAR)
+            complete &= present
+            reported_cents += cents
+        # Allow up to one cent per month across a complete year.
+        matches_year = np.abs(reported_cents - yearly_cents) <= MONTHS_IN_YEAR
+        distinct &= ~(complete & matches_year)
         own_total = where(reported, distinct, own_total)
     # Manual 3.2.7.4 counts gross receipts. Use positive profits as proxies
     # without offsetting one business's income with another's loss.

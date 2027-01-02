@@ -524,3 +524,76 @@
     households: {third: *farm_home, second: *second, first: *home}
   # Reversing the families preserves the two $653 payments for f alone.
   output: {wi_works: [1306.0000, 0.0000, 0.0000]}
+
+- name: Monthly earnings of a farmer with uneven wages totaling the annual wage entry
+  period: 2026
+  input:
+    <<: *matching
+    people:
+      a: &uneven
+        <<: *both
+        tanf_gross_earned_income: &uneven_months {2026-01: 1200, 2026-02: 1200, 2026-03: 1200, 2026-04: 1200, 2026-05: 1200, 2026-06: 1200, 2026-07: 1200, 2026-08: 1200, 2026-09: 1200, 2026-10: 1200, 2026-11: 1000, 2026-12: 1400}
+      c: *child
+  # 10 x $1,200 + $1,000 + $1,400 = $14,400. Under Manual 3.2.7.4
+  # even the lowest month counts $1,000 + $1,200 > $24,886 / 12.
+  output: {wi_works: 0.0000}
+
+- name: Monthly earnings of a farmer reporting uneven wages before a farmer reporting total income
+  period: 2026
+  input:
+    <<: *neighbors
+    people:
+      a: *uneven
+      c: *child
+      d: &large_december
+        <<: *both
+        tanf_gross_earned_income: {<<: *uneven_months, 2026-11: 1200, 2026-12: 15600}
+      e: *child
+  # $28,800 differs from $14,400. Only December exceeds the limit,
+  # so the second farmer gets 11 x $653.
+  output: {wi_works: [0.0000, 7183.0000]}
+
+- name: Monthly earnings of a farmer reporting total income before a farmer reporting uneven wages
+  period: 2026
+  input:
+    <<: *neighbors
+    people: {d: *large_december, e: *child, a: *uneven, c: *child}
+    spm_units: {de: *de, ac: *ac}
+    households: {second: *second, first: *home}
+  # Only the first farmer gets 11 x $653.
+  output: {wi_works: [7183.0000, 0.0000]}
+
+- name: Monthly earnings of farmers twelve and thirteen cents above annual wages
+  period: 2026
+  input:
+    <<: *neighbors
+    people:
+      a:
+        <<: *both
+        tanf_gross_earned_income: {<<: *uneven_months, 2026-12: 1400.12}
+      c: *child
+      d:
+        <<: *both
+        tanf_gross_earned_income: {<<: *uneven_months, 2026-12: 1400.13}
+      e: *child
+  # At $14,400.12 profit raises every month to at least $2,200.
+  # At $14,400.13 all reports count as totals below the limit, 12 x $653.
+  output: {wi_works: [0.0000, 7836.0000]}
+
+- name: Monthly earnings of farmers with partial reports of rounded wages and total income
+  period: 2026
+  input:
+    <<: *neighbors
+    people:
+      a:
+        <<: *truncated
+        tanf_gross_earned_income: {2026-01: 1166.66}
+      c: *child
+      d:
+        <<: *both
+        tanf_gross_earned_income: {2026-01: 1200, 2026-12: 13200}
+      e: *child
+  # $1,166.66 x 12 differs by only eight cents, so profit counts.
+  # $1,200 + $13,200 = $14,400 but ten months are missing. Only
+  # January qualifies for $653, with $2,400 in each missing month.
+  output: {wi_works: [0.0000, 653.0000]}
