@@ -221,4 +221,8 @@
     # FSSA 3450.45.05: for siblings, $1,000 - $90 - $248 = $662.
     # The named adoptive parent's stepfather is a grandparent to the
     # 11-year-old, so none of his earnings are deemed to that child.
+    # With an adopted child and a stepchild, the $409 x 12 = $4,908
+    # estimate follows main's treatment of the earnings. The manual does
+    # not settle whether the children share a grant. This checks only
+    # deemed income, not the grant size.
     in_tanf_unearned_income: [662.0000, 0.0000]
