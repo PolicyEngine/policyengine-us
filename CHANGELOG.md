@@ -1,3 +1,14 @@
+## [2.306.67] - 2027-01-02
+
+### Fixed
+
+- The texts of `is_disabled`, `is_permanently_and_totally_disabled` and `divorce_year` now say what kind of disability each entry stands for and which year determines the federal tax treatment of alimony.
+- Fixed Minnesota Supplemental Aid eligibility for people who do not receive SSI because they are waiting for their first age-based payment, have declined SSI, or lack qualifying work quarters.
+- Correct Nebraska ADC payments for January through June 2015, children reaching the age limit, teenagers living alone and families with missing pregnancy months. A 17-year-old who lives alone and whose pregnancy begins in April 2026 receives $1,972 for September through December instead of $5,164 for the year.
+- Philadelphia's wage tax now uses the rate that the city sets each July, in every year from 2015, and allocates taxable wages by month when all twelve pay entries match annual employment income in total. Otherwise it assumes even pay. For a resident earning $50,000 in 2023, tax is $1,895 if paid before July, $1,875 if paid from July onward and $1,885 if paid evenly. Without a usable schedule the estimate is $10 too low for the first household and $10 too high for the second. On $192,000 paid only after June, the same assumption gives $7,324.61 instead of $7,276.80 for a 2022 resident and $6,672 instead of $6,620.35 for a 2021 nonresident.
+- Documented eight unresolved questions about state tax and benefit rules in the source conflict register without changing calculations.
+
+
 ## [2.306.66] - 2027-01-02
 
 ### Fixed
