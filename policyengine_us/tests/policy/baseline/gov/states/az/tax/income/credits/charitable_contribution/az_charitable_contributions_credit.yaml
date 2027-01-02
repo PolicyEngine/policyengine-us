@@ -203,3 +203,52 @@
   # Form 321 allows $400 foster alone or $200 ordinary + $200 foster.
   output:
     az_charitable_contributions_credit_potential: [400.0000, 400.0000]
+
+- name: Arizona own status - 2015 joint ordinary gift beside an Arizona single return
+  period: 2015
+  input: &mixed_status
+    <<: *gift_pair
+    tax_units:
+      couple:
+        members: [head, spouse]
+        filing_status: JOINT
+        az_charitable_contributions_to_qualifying_charitable_organizations: 400
+      single: &az_single
+        <<: *individual
+        az_filing_status: SINGLE
+        az_charitable_contributions_to_qualifying_charitable_organizations: 2_000
+        az_charitable_contributions_to_qualifying_foster_care_organizations: 2_000
+  # Form 321 lines 2-8. Joint min(400, 400), single 200 + (400 - 200).
+  output:
+    az_charitable_contributions_credit_potential: [400.0000, 400.0000]
+
+- name: Arizona own status - joint gifts beside an Arizona single return at both maxima
+  period: 2026
+  input:
+    <<: *mixed_status
+    tax_units:
+      couple: *couple
+      single: *az_single
+  # A.R.S. 43-1088. Both gifts exceed the caps, 1,009 + 1,262 and 506 + 632.
+  output:
+    az_charitable_contributions_credit_potential: [2_271.0000, 1_138.0000]
+
+- name: Arizona own status - joint cash gifts beside an Arizona single return
+  period: 2026
+  input:
+    <<: *mixed_status
+    people:
+      head: {age: 43, employment_income: 89_000, charitable_cash_donations: 1_700}
+      spouse: {age: 33, employment_income: 22_000}
+      donor: {age: 35, employment_income: 89_000, charitable_cash_donations: 4_000}
+    tax_units:
+      couple:
+        <<: *couple
+        az_charitable_contributions_to_qualifying_charitable_organizations: 800
+        az_charitable_contributions_to_qualifying_foster_care_organizations: 900
+      single: *az_single
+  output:
+    # Joint min(800, 1,009) + min(900, 1,262). Single 506 + 632.
+    az_charitable_contributions_credit_potential: [1_700.0000, 1_138.0000]
+    # A.R.S. 43-1041(I). 1,700 - 1,700 and min(4,000 - 1,138, 1,000).
+    az_increased_standard_deduction_for_charitable_contributions: [0.0000, 1_000.0000]

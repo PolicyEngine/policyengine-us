@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import entered_values
 
 
 class az_charitable_contributions_credit_potential(Variable):
@@ -26,6 +27,17 @@ class az_charitable_contributions_credit_potential(Variable):
             period,
         )
         filing_status = tax_unit("az_filing_status", period)
+        # A partial Arizona input fills the other returns with SINGLE.
+        entries = entered_values(tax_unit, "az_filing_status", period)
+        if entries and 0 < entries.count(None) < len(entries):
+            federal = tax_unit("filing_status", period).decode_to_str()
+            fallback = where(
+                federal == "SURVIVING_SPOUSE", "HEAD_OF_HOUSEHOLD", federal
+            )
+            missing = np.array([entry is None for entry in entries])
+            filing_status = filing_status.possible_values.encode(
+                where(missing, fallback, filing_status.decode_to_str())
+            )
         capped_charitable_contributions = min_(
             charitable_contributions, p.qualifying_organization[filing_status]
         )
