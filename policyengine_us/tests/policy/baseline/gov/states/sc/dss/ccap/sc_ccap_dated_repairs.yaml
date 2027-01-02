@@ -270,7 +270,7 @@
   output:
     sc_ccap: [8_000.0000, 0.0000]
 
-# Section 2.1.5 requires 15 hours from each working parent. With no
+# Section 2.2.4 requires 15 hours from each working parent. With no
 # student or disability exception, zero hours disqualifies the family.
 - name: Dated activity, infant identifies only the inactive second parent
   period: 2026
@@ -293,6 +293,7 @@
 
 - name: Dated activity, infant identifies an inactive minor parent in the first slot
   period: 2026
+  absolute_error_margin: 0.001
   input:
     <<: *inactive_home
     people:
@@ -301,7 +302,8 @@
       payer: &nonstudent {<<: *inactive, age: 17, is_full_time_student: false}
       infant: &first_only {<<: *linked_child, parent_1_id: 2, parent_2_id: 0}
   output:
-    sc_ccap: 0.0000
+    # Sections 2.1.2 and 2.1.8 test the working applicant. $213 x 52, no fee.
+    sc_ccap: 11_076.0000
 
 - name: Dated activity, inactive second parent beside a parent at fifteen hours
   period: 2026
@@ -435,7 +437,7 @@
   output:
     sc_ccap: [5_760.0000, 3_600.0000]
 
-- name: Dated activity, inactive minor parent beside a full-time student parent
+- name: Dated activity, minor parents outside school and in full-time school
   period: 2026
   absolute_error_margin: 0.001
   input: &minor_pair
@@ -447,14 +449,80 @@
       other: {<<: *nonstudent, is_full_time_student: true}
       baby: *first_only
   output:
-    # Full-time school satisfies activity, allowing $213 x 52 without a fee.
-    sc_ccap: [0.0000, 11_076.0000]
+    # Section 2.1.8 tests each working applicant. Both receive $213 x 52.
+    sc_ccap: [11_076.0000, 11_076.0000]
 
-- name: Dated activity, full-time student parent before an inactive minor parent
+- name: Dated activity, minor parent in full-time school before one outside school
   period: 2026
   absolute_error_margin: 0.001
   input:
     <<: *minor_pair
     spm_units: {separate: *separate, linked: *family}
   output:
-    sc_ccap: [11_076.0000, 0.0000]
+    # Neither minor has to study under section 2.1.8. Each cap is $213 x 52.
+    sc_ccap: [11_076.0000, 11_076.0000]
+
+- name: Closing activity, grandmother applies for a minor parent in 2023
+  period: 2023
+  absolute_error_margin: 0.001
+  input: &grandmother_home
+    <<: *linked
+    people: &three_generations
+      head: &grandmother {<<: *worker, age: 45, weekly_hours_worked: 40, employment_income: 21_000}
+      payer: *nonstudent
+      infant: *first_only
+  output:
+    # Sections 2.1.2 and 2.1.8 test the grandmother. ($213 - $6) x 52.
+    sc_ccap: 10_764.0000
+
+- name: Closing activity, grandmother applies for a minor parent in 2026
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *grandmother_home
+    people:
+      <<: *three_generations
+      head: {<<: *grandmother, employment_income: 24_000}
+  output:
+    # The grandmother works and pays no fee. min($12,000, $213 x 52).
+    sc_ccap: 11_076.0000
+
+- name: Closing activity, inactive parents at ages eighteen and nineteen
+  period: 2026
+  input:
+    <<: *activity_pair
+    people:
+      <<: *activity_people
+      payer: {<<: *nonstudent, age: 18}
+      infant: *first_only
+      other: {<<: *nonstudent, age: 19}
+      baby: *first_only
+  output:
+    # Both parents are adults and neither meets section 2.2.4.
+    sc_ccap: [0.0000, 0.0000]
+
+- name: Closing activity, college answer beside a full-time student answer
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &student_pair
+    <<: *activity_pair
+    people:
+      head: &older_worker {<<: *earner, age: 45}
+      payer: {<<: *inactive, age: 20, is_full_time_college_student: true}
+      infant: *second_only
+      adult: *older_worker
+      other: {<<: *inactive, age: 20, is_full_time_student: true}
+      baby: *second_only
+  output:
+    # Both students qualify under section 2.2.4. Each gets $213 x 52, no fee.
+    sc_ccap: [11_076.0000, 11_076.0000]
+
+- name: Closing activity, full-time student answer before a college answer
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *student_pair
+    spm_units: {separate: *separate, linked: *family}
+  output:
+    # Reversing the families leaves each at min($12,000, $213 x 52).
+    sc_ccap: [11_076.0000, 11_076.0000]
