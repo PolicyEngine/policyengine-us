@@ -47,7 +47,7 @@ values:
     # Schedule CB line 6: "disability income, gifts, sick pay, worker's
     # compensation and return of capital".
     - workers_compensation
-    - tax_exempt_disability_benefits
+    - tax_exempt_disability_benefits_received
     # Unemployment compensation excluded from Massachusetts gross income by
     # St. 2021, c. 9, § 26(b) (Schedule Y line 9c, 2021 only). The 2021
     # Schedule CB line 3 worksheet: "do not exclude any amount on Schedule Y,

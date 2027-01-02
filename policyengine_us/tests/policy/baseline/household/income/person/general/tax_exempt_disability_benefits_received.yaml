@@ -1,0 +1,57 @@
+- name: The exempt part of disability benefits counts as received and the rest is taxable
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person:
+        disability_benefits: 10_000
+        tax_exempt_disability_benefits: 4_000
+  output:
+    tax_exempt_disability_benefits_received: 4_000
+    taxable_disability_benefits: 6_000
+
+- name: An exempt amount above the benefits counts up to the benefits
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person:
+        disability_benefits: 10_000
+        tax_exempt_disability_benefits: 12_000
+  output:
+    tax_exempt_disability_benefits_received: 10_000
+    taxable_disability_benefits: 0
+
+- name: An exempt amount without benefits counts as nothing
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person:
+        tax_exempt_disability_benefits: 4_000
+  output:
+    tax_exempt_disability_benefits_received: 0
+    taxable_disability_benefits: 0
+
+- name: An exempt part below zero raises the taxable part by as much as it lowers this amount
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person:
+        disability_benefits: 10_000
+        tax_exempt_disability_benefits: -2_000
+  output:
+    tax_exempt_disability_benefits_received: -2_000
+    taxable_disability_benefits: 12_000
+
+- name: Benefits without an exempt part are all taxable
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person:
+        disability_benefits: 10_000
+  output:
+    tax_exempt_disability_benefits_received: 0
+    taxable_disability_benefits: 10_000
