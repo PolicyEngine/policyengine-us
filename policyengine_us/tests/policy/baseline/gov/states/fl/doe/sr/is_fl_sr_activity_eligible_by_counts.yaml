@@ -195,3 +195,146 @@
       counted: *house
   output:
     fl_sr: [5376.0000, 0.0000]
+
+# Fla. Stat. 1002.81(14)(a). The teenager's parent has no child in care.
+# The preschooler names the worker and a parent outside the household.
+- name: Baker sole parent with one or both parents of a teenager identified
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &teens
+    people:
+      worker: &baker_worker {age: 35, person_id: 1, employment_income: 31200, weekly_hours_worked_before_lsr: 40, own_children_in_household: 1}
+      relative: &baker_relative {age: 32, person_id: 2, weekly_hours_worked_before_lsr: 0, own_children_in_household: 1}
+      preschooler: &baker_child {age: 3, person_id: 3, parent_1_id: 1, parent_2_id: 98, immigration_status: CITIZEN, childcare_hours_per_day: 3, childcare_attending_days_per_month: 7, fl_sr_provider_type: REGISTERED_FAMILY_CHILD_CARE_HOME}
+      teen: &teen {age: 16, person_id: 4, parent_1_id: 2}
+      worker2: *baker_worker
+      relative2: *baker_relative
+      preschooler2: *baker_child
+      teen2: {<<: *teen, parent_2_id: 99}
+    marital_units:
+      a: &a {members: [worker]}
+      b: &b {members: [relative]}
+      c: &c {members: [preschooler]}
+      d: {members: [teen]}
+      e: {members: [worker2]}
+      f: {members: [relative2]}
+      g: {members: [preschooler2]}
+      h: {members: [teen2]}
+    tax_units:
+      one: &one {members: [worker, relative, preschooler, teen]}
+      two: &two {members: [worker2, relative2, preschooler2, teen2]}
+    spm_units:
+      one: &baker_unit {<<: *one, fl_sr_copay: 0, meets_ccdf_activity_test: false}
+      two: {<<: [*two, *baker_unit]}
+    households:
+      one: &baker_home {<<: *one, state_code: FL, county_str: BAKER_COUNTY_FL}
+      two: {<<: [*two, *baker_home]}
+  output:
+    # 40 >= 20. Each registered home pays 12 x 7 x $17.63 less $0.
+    fl_sr: [1480.9200, 1480.9200]
+
+- name: Baker sole parent with a teenager in October through December
+  period: 2025
+  absolute_error_margin: 0.001
+  input: *teens
+  output:
+    # 40 >= 20. Each family receives 3 x 7 x $17.63 less $0.
+    fl_sr: [370.2300, 370.2300]
+
+- name: Baker sole parent younger than the inferred head who reports no children
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &older
+    people:
+      worker: &sole {age: 35, employment_income: 31200, weekly_hours_worked_before_lsr: 40}
+      relative: {<<: *baker_relative, age: 43, own_children_in_household: 0}
+      preschooler: &unnamed {<<: *baker_child, parent_1_id: 0, parent_2_id: 0}
+    marital_units: {a: *a, b: *b, c: *c}
+    tax_units: &return {family: &three {members: [worker, relative, preschooler]}}
+    spm_units: &assistance {family: {<<: [*three, *baker_unit]}}
+    households: &county {family: {<<: [*three, *baker_home]}}
+  output:
+    # 40 >= 20, so 12 x 7 x $17.63 = $1,480.92.
+    fl_sr: 1480.9200
+
+- name: Baker sole parent younger than the inferred head in 2025
+  period: 2025
+  absolute_error_margin: 0.001
+  input: *older
+  output:
+    # 40 >= 20, so October through December pay 3 x 7 x $17.63.
+    fl_sr: 370.2300
+
+- name: Baker sole parent named by the child without marital units
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &inferred
+    people:
+      worker: *baker_worker
+      relative: {<<: *baker_relative, own_children_in_household: 0}
+      preschooler: {<<: *baker_child, parent_2_id: 0}
+    tax_units: *return
+    spm_units: *assistance
+    households: *county
+  output:
+    # 40 >= 20, so 12 x 7 x $17.63 = $1,480.92.
+    fl_sr: 1480.9200
+
+- name: Baker sole parent named by the child without marital units in 2025
+  period: 2025
+  absolute_error_margin: 0.001
+  input: *inferred
+  output:
+    # 40 >= 20, so October through December pay 3 x 7 x $17.63.
+    fl_sr: 370.2300
+
+- name: Baker sole parent hours around twenty alongside a family with no relationship entries
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      worker: {<<: *sole, weekly_hours_worked_before_lsr: 19}
+      relative: &older_zero {<<: *baker_relative, age: 43, own_children_in_household: 0}
+      preschooler: *unnamed
+      at: {<<: *sole, weekly_hours_worked_before_lsr: 20}
+      r2: *older_zero
+      c2: *unnamed
+      above: {<<: *sole, weekly_hours_worked_before_lsr: 21}
+      r3: *older_zero
+      c3: *unnamed
+      unknown: *sole
+      r4: {age: 43, weekly_hours_worked_before_lsr: 0}
+      c4: *unnamed
+    marital_units:
+      a: *a
+      b: *b
+      c: *c
+      d: {members: [at]}
+      e: {members: [r2]}
+      f: {members: [c2]}
+      g: {members: [above]}
+      h: {members: [r3]}
+      i: {members: [c3]}
+      j: {members: [unknown]}
+      k: {members: [r4]}
+      l: {members: [c4]}
+    tax_units:
+      below: *three
+      at: &at {members: [at, r2, c2]}
+      above: &above {members: [above, r3, c3]}
+      unknown: &unknown {members: [unknown, r4, c4]}
+    spm_units:
+      below: {<<: [*three, *baker_unit]}
+      at: {<<: [*at, *baker_unit]}
+      above: {<<: [*above, *baker_unit]}
+      unknown: {<<: [*unknown, *baker_unit]}
+    households:
+      below: {<<: [*three, *baker_home]}
+      at: {<<: [*at, *baker_home]}
+      above: {<<: [*above, *baker_home]}
+      unknown: {<<: [*unknown, *baker_home]}
+  output:
+    # 19 < 20. At 20 and 21 pay 12 x 7 x $17.63 = $1,480.92.
+    # Without the relative's zero, the inferred pair fails at 40 + 0.
+    # A true sole parent there would also qualify for $1,480.92.
+    fl_sr: [0.0000, 1480.9200, 1480.9200, 0.0000]

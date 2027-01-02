@@ -84,8 +84,18 @@ class is_fl_sr_activity_eligible(Variable):
             both_ids = (first_id != 0) & (second_id != 0) & (first_id != second_id)
             all_named = ~spm_unit.any(child & ~(names_filer & both_ids))
             head = person("is_tax_unit_head", year)
-            # Without a link, prefer a positive count, then the return's head.
-            identified = named_filer | (is_parent & (own > 0))
+            # A count explained by other children cannot add a third parent
+            # when every eligible child already has two distinct parent IDs.
+            accounted_for = own <= linked_child_count(person, year)
+            other_children = spm_unit.project(all_named) & accounted_for
+            adult = person("is_adult", year)
+            possible = adult & ~no_children
+            sole = possible & (person.tax_unit.sum(possible) == 1)
+            # A reported zero can rule out the inferred head even when the
+            # remaining adult has neither a count nor a parent link.
+            identified = named_filer | (
+                is_parent & ((own > 0) | sole) & ~other_children
+            )
             primary = identified | (head & ~person.tax_unit.any(identified))
             marital = person.marital_unit.reference_entity.members_entity_id
             couple = (person.marital_unit.nb_persons() == 2) & ~person.marital_unit(
@@ -97,7 +107,6 @@ class is_fl_sr_activity_eligible(Variable):
                 | person.tax_unit("tax_unit_roles_supplied", year)
             )
             non_parent = np.zeros(person.count, dtype=bool)
-            adult = person("is_adult", year)
             outside = named_filer & spm_unit.project(all_named)
             for other in group_member_indices(person.spm_unit):
                 sibling = share_parent(first_id, second_id, other)
@@ -114,15 +123,15 @@ class is_fl_sr_activity_eligible(Variable):
                     & ~primary
                     & (tax == tax[other])
                     & ~married
-                    & (outside[other] | (separate & (sibling | no_children)))
                     & adult
-                    & (own == 0)
+                    & (
+                        (outside[other] & accounted_for)
+                        | (separate & sibling & (own == 0))
+                        | (no_children & (separate | named_filer[other]))
+                    )
                 )
 
             complete = ~spm_unit.any(child & ~names_filer)
-            accounted_for = person(
-                "own_children_in_household", year
-            ) <= linked_child_count(person, year)
             exclude = spm_unit.project(complete) & ~named & relative & accounted_for
             exclude |= non_parent & ~named
             include = co_parent & person("is_tax_unit_dependent", year)
