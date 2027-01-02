@@ -19,10 +19,9 @@ class vt_medical_expense_deduction(Variable):
         # IN-112 starts from medical expenses claimed on federal Schedule A, line 4.
         itemizes = tax_unit("tax_unit_itemizes", period)
         medical = tax_unit("medical_expense_deduction", period)
-        # Coverage starts with the 2025 return. Earlier applicability is unverified.
-        if period.start.year >= 2025:
-            excluded = tax_unit("vt_excluded_continuing_care_fees", period)
-            medical = medical - max_(0, excluded)
+        # Subdivision (iv)(II), in effect from tax year 2019 as well.
+        excluded = tax_unit("vt_excluded_continuing_care_fees", period)
+        medical = medical - max_(0, excluded)
         standard = tax_unit("vt_standard_deduction", period)
         exemptions = tax_unit("vt_personal_exemptions", period)
         return where(itemizes, max_(0, medical - standard - exemptions), 0)

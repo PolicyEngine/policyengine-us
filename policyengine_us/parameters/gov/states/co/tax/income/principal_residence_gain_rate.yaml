@@ -1,0 +1,10 @@
+description: Colorado taxes net gain from the sale or exchange of a principal residence above the federal exclusion at this rate.
+values:
+  2027-01-01: 0.044
+metadata:
+  unit: /1
+  period: year
+  label: Colorado principal residence gain tax rate
+  reference:
+    - title: "Initiative 2025-2026 #195 (Amendment 87), Section 3, C.R.S. 39-22-104 (1.8)(b)"
+      href: https://www.sos.state.co.us/pubs/elections/Initiatives/titleBoard/filings/2025-2026/195Final.pdf#page=5

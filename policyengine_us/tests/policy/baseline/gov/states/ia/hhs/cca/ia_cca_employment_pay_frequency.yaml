@@ -1,0 +1,535 @@
+# Iowa counts four weekly or two biweekly paychecks as a month's wages, "regardless of
+# the number of weekly or biweekly payments to be made in future months" (IAC
+# 441-170.2(1)"c"(3) through December 2026). Employees' Manual 13-G, page 59, as revised
+# on December 25, 2026, keeps this rule. A year has 52 weekly or 26 biweekly paychecks.
+# For pay once or twice a month, a month is a twelfth of the year's wages. Without the
+# entry, the model counts wages as weekly pay from July 2022 through June 2024 and as a
+# twelfth of the year's wages in other months.
+#
+# The families have one child in care for $7,200 a year, $600 a month. The child uses
+# 2 half days x 5 days x 52 weeks = 520 units a year, 43.3333 a month. The fee chart
+# of each July sets the fee for each unit.
+
+- name: Six families earn the same wages in 2023 and are paid in different ways.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      weekly: &parent
+        age: 30
+        employment_income: 28_600 # 52 x $550 or 26 x $1,100
+        weekly_hours_worked_before_lsr: 40
+        ia_cca_employment_pay_frequency: WEEKLY
+      child1: &child
+        age: 4
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 7_200
+      sibling1: &sibling
+        age: 8
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+      biweekly: {<<: *parent, ia_cca_employment_pay_frequency: BIWEEKLY}
+      child2: *child
+      sibling2: *sibling
+      semimonthly: {<<: *parent, ia_cca_employment_pay_frequency: SEMIMONTHLY}
+      child3: *child
+      sibling3: *sibling
+      monthly: {<<: *parent, ia_cca_employment_pay_frequency: MONTHLY}
+      child4: *child
+      sibling4: *sibling
+      unspecified: {<<: *parent, ia_cca_employment_pay_frequency: UNSPECIFIED}
+      child5: *child
+      sibling5: *sibling
+      left_out: &left_out
+        age: 30
+        employment_income: 28_600
+        weekly_hours_worked_before_lsr: 40
+      child6: *child
+      sibling6: *sibling
+    tax_units: &six_homes
+      home1: {members: [weekly, child1, sibling1]}
+      home2: {members: [biweekly, child2, sibling2]}
+      home3: {members: [semimonthly, child3, sibling3]}
+      home4: {members: [monthly, child4, sibling4]}
+      home5: {members: [unspecified, child5, sibling5]}
+      home6: {members: [left_out, child6, sibling6]}
+    spm_units: *six_homes
+    households:
+      home1: {members: [weekly, child1, sibling1], state_code: IA}
+      home2: {members: [biweekly, child2, sibling2], state_code: IA}
+      home3: {members: [semimonthly, child3, sibling3], state_code: IA}
+      home4: {members: [monthly, child4, sibling4], state_code: IA}
+      home5: {members: [unspecified, child5, sibling5], state_code: IA}
+      home6: {members: [left_out, child6, sibling6], state_code: IA}
+  output:
+    # 4 x 550 = 2 x 1,100 = 2,200. 28,600 / 12 = 2,383.3333. The last two families
+    # don't say how the wages are paid, so 28,600 / 52 x 4 = 2,200.
+    ia_cca_countable_income:
+      2023-01: [2_200, 2_200, 2_383.3333, 2_383.3333, 2_200, 2_200]
+    # 2,200 is level F (2,141 to 2,201) until June and level D (2,188 to 2,249) from
+    # July: 7,200 - 260 x (1.20 + 0.70) = 6,706.
+    # 2,383.33 is level I (2,324 to 2,388) and level G (2,375 to 2,440):
+    # 7,200 - 260 x (1.95 + 1.45) = 6,316.
+    ia_child_care_subsidies: [6_706, 6_706, 6_316, 6_316, 6_706, 6_706]
+
+- name: The order of the families doesn't matter for their pay schedules.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      left_out: *left_out
+      child1: *child
+      sibling1: *sibling
+      monthly: {<<: *parent, ia_cca_employment_pay_frequency: MONTHLY}
+      child2: *child
+      sibling2: *sibling
+      weekly: *parent
+      child3: *child
+      sibling3: *sibling
+    tax_units: &three_homes
+      home1: {members: [left_out, child1, sibling1]}
+      home2: {members: [monthly, child2, sibling2]}
+      home3: {members: [weekly, child3, sibling3]}
+    spm_units: *three_homes
+    households:
+      home1: {members: [left_out, child1, sibling1], state_code: IA}
+      home2: {members: [monthly, child2, sibling2], state_code: IA}
+      home3: {members: [weekly, child3, sibling3], state_code: IA}
+  output:
+    # As in the case above.
+    ia_child_care_subsidies: [6_706, 6_316, 6_706]
+
+- name: Four weekly paychecks reach a level of the July 2024 chart to the cent.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {<<: *parent, employment_income: 30_368} # 52 x $584
+      child1: *child
+      sibling1: *sibling
+      parent2: {<<: *parent, employment_income: 30_367.48} # 52 x $583.99
+      child2: *child
+      sibling2: *sibling
+    tax_units: &two_homes
+      home1: {members: [parent1, child1, sibling1]}
+      home2: {members: [parent2, child2, sibling2]}
+    spm_units: *two_homes
+    households: &two_households
+      home1: {members: [parent1, child1, sibling1], state_code: IA}
+      home2: {members: [parent2, child2, sibling2], state_code: IA}
+  output:
+    # 4 x 584 = 2,336 is level E, from 2,336: 600 - 0.95 x 43.3333 = 558.8333.
+    # 4 x 583.99 = 2,335.96 is level D: 600 - 0.70 x 43.3333 = 569.6667.
+    ia_cca:
+      2024-07: [558.8333, 569.6667]
+
+- name: Weekly pay at the entry limit of July 2023 and a cent a week above it.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {<<: *parent, employment_income: 43_090.32} # 52 x $828.66
+      child1: *child
+      sibling1: *sibling
+      parent2: {<<: *parent, employment_income: 43_090.84} # 52 x $828.67
+      child2: *child
+      sibling2: *sibling
+    tax_units: *two_homes
+    spm_units: *two_homes
+    households: *two_households
+  output:
+    # 160% x 24,860 / 12 = 3,314.6667 a month for three people.
+    # 4 x 828.66 = 3,314.64 is within it, and 4 x 828.67 = 3,314.68 isn't.
+    ia_cca_income_eligible:
+      2023-07: [true, false]
+    # Level S (3,294 to 3,383): 600 - 4.45 x 43.3333 = 407.1667.
+    ia_cca:
+      2023-07: [407.1667, 0]
+
+- name: Weekly pay of $695.69 is within 145 percent of the guideline until June 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {<<: *parent, employment_income: 36_175.88} # 52 x $695.69
+      child: *child
+      sibling: *sibling
+    tax_units:
+      home: {members: [parent, child, sibling]}
+    spm_units:
+      home: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: IA}
+  output:
+    # 4 x 695.69 = 2,782.76, and 145% x 23,030 / 12 = 2,782.7917. Level O (2,737 to
+    # 2,812) and from July level L (2,721 to 2,797):
+    # 7,200 - 260 x (3.45 + 2.70) = 5,601.
+    ia_child_care_subsidies: 5_601
+
+- name: Two examples from Iowa's manual count four weekly and two biweekly paychecks.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mr_a: # $650 every two weeks
+        age: 36
+        employment_income: 16_900
+        weekly_hours_worked_before_lsr: 32
+        ia_cca_employment_pay_frequency: BIWEEKLY
+      mrs_a: # $500 a week
+        age: 35
+        employment_income: 26_000
+        weekly_hours_worked_before_lsr: 40
+        ia_cca_employment_pay_frequency: WEEKLY
+      child_a: *child
+      sibling_a1: *sibling
+      sibling_a2: *sibling
+      mr_g: # $2,000 every two weeks
+        age: 36
+        employment_income: 52_000
+        weekly_hours_worked_before_lsr: 40
+        ia_cca_employment_pay_frequency: BIWEEKLY
+      child_g: *child
+      sibling_g1: *sibling
+      sibling_g2: *sibling
+    marital_units:
+      couple: {members: [mr_a, mrs_a]}
+    tax_units: &examples
+      home_a: {members: [mr_a, mrs_a, child_a, sibling_a1, sibling_a2]}
+      home_g: {members: [mr_g, child_g, sibling_g1, sibling_g2]}
+    spm_units: *examples
+    households:
+      home_a:
+        members: [mr_a, mrs_a, child_a, sibling_a1, sibling_a2]
+        state_code: IA
+      home_g:
+        members: [mr_g, child_g, sibling_g1, sibling_g2]
+        state_code: IA
+  output:
+    # Manual, pages 59 and 61: 2 x 650 + 4 x 500 = 3,300 and 2 x 2,000 = 4,000, where a
+    # twelfth of the year is 3,575 and 4,333.33.
+    ia_cca_countable_income:
+      2024-06: [3_300, 4_000]
+      2024-07: [3_300, 4_000]
+    # The manual gives a fee of $0.70 a unit to the first family and $3.95 to the
+    # second one by the chart of July 2024: 0.70 x 43.3333 = 30.3333 and
+    # 3.95 x 43.3333 = 171.1667. By the chart of July 2023 the first family's level
+    # is F (3,266 to 3,358), and the manual of June 14, 2024 says $1.20:
+    # 1.20 x 43.3333 = 52. The second family's level is S (3,974 to 4,082):
+    # 4.45 x 43.3333 = 192.8333.
+    ia_cca_copay:
+      2024-06: [52, 192.8333]
+      2024-07: [30.3333, 171.1667]
+
+- name: The pay schedule changes wages only.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 28_600 # $550 a week
+        self_employment_income: 1_200
+        child_support_received: 2_400
+        weekly_hours_worked_before_lsr: 40
+        ia_cca_employment_pay_frequency: WEEKLY
+      child:
+        age: 4
+    tax_units:
+      home: {members: [parent, child]}
+    spm_units:
+      home: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    # 4 x 550 + 1,200 / 12 + 2,400 / 12 = 2,500
+    ia_cca_countable_income: 2_500
+
+- name: Weekly and biweekly pay count on a teen parent's application and the adult's.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        person_id: 1
+        age: 40
+        employment_income: 41_600 # $800 a week
+        weekly_hours_worked_before_lsr: 40
+        ia_cca_employment_pay_frequency: WEEKLY
+      teen:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+        employment_income: 29_900 # $1,150 every two weeks
+        is_full_time_student: true
+        ia_cca_employment_pay_frequency: BIWEEKLY
+      sibling:
+        person_id: 3
+        age: 4
+        parent_1_id: 1
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+      baby:
+        person_id: 4
+        age: 1
+        parent_1_id: 2
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 9_600
+    marital_units:
+      marital_unit_1:
+        members: [adult]
+      marital_unit_2:
+        members: [teen]
+      marital_unit_3:
+        members: [sibling]
+      marital_unit_4:
+        members: [baby]
+    families:
+      family:
+        members: [adult, teen, sibling, baby]
+    tax_units:
+      tax_unit:
+        members: [adult, teen, sibling, baby]
+    spm_units:
+      spm_unit:
+        members: [adult, teen, sibling, baby]
+        spm_unit_assets: 0
+    households:
+      household:
+        members: [adult, teen, sibling, baby]
+        state_code: IA
+  output:
+    # The adult applies for the sibling with 4 x 800 = 3,200. For three people that is
+    # level N of July 2026 (3,158 to 3,246): 800 - 3.20 x 43.3333 = 661.3333.
+    # The teen applies for the baby with 2 x 1,150 = 2,300. For two people that is
+    # level J (2,243 to 2,306): 800 - 2.20 x 43.3333 = 704.6667.
+    # 661.3333 + 704.6667 = 1,366
+    ia_cca_countable_income: 3_200
+    ia_cca_minor_parent_benefit: 704.6667
+    ia_cca: 1_366
+
+- name: A parent paid $550 a week gets the right aid for 2023 without the entry.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *left_out
+      child: *child
+      sibling: *sibling
+    tax_units: &one_home
+      home: {members: [parent, child, sibling]}
+    spm_units: *one_home
+    households:
+      home: {members: [parent, child, sibling], state_code: IA}
+  output:
+    # As for weekly pay in the first case: 7,200 - 260 x (1.20 + 0.70) = 6,706.
+    ia_child_care_subsidies: 6_706
+
+- name: A family without the entry beside a family with monthly pay.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: *left_out
+      child1: *child
+      sibling1: *sibling
+      parent2: {<<: *parent, ia_cca_employment_pay_frequency: MONTHLY}
+      child2: *child
+      sibling2: *sibling
+    tax_units: *two_homes
+    spm_units: *two_homes
+    households: *two_households
+  output:
+    # As in the first case.
+    ia_child_care_subsidies: [6_706, 6_316]
+
+- name: A family with monthly pay beside a family without the entry.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {<<: *parent, ia_cca_employment_pay_frequency: MONTHLY}
+      child1: *child
+      sibling1: *sibling
+      parent2: *left_out
+      child2: *child
+      sibling2: *sibling
+    tax_units: *two_homes
+    spm_units: *two_homes
+    households: *two_households
+  output:
+    ia_child_care_subsidies: [6_316, 6_706]
+
+- name: Wages without the entry count as weekly pay from July 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people: &three_schedules
+      left_out: *left_out
+      child1: *child
+      sibling1: *sibling
+      weekly: *parent
+      child2: *child
+      sibling2: *sibling
+      monthly: {<<: *parent, ia_cca_employment_pay_frequency: MONTHLY}
+      child3: *child
+      sibling3: *sibling
+    tax_units: &three_schedule_homes
+      home1: {members: [left_out, child1, sibling1]}
+      home2: {members: [weekly, child2, sibling2]}
+      home3: {members: [monthly, child3, sibling3]}
+    spm_units: *three_schedule_homes
+    households: &three_schedule_households
+      home1: {members: [left_out, child1, sibling1], state_code: IA}
+      home2: {members: [weekly, child2, sibling2], state_code: IA}
+      home3: {members: [monthly, child3, sibling3], state_code: IA}
+  output:
+    ia_cca_countable_income:
+      2022-06: [2_383.3333, 2_200, 2_383.3333]
+      2022-07: [2_200, 2_200, 2_383.3333]
+    # June has the chart of July 2024: 2,383.33 is level E, 600 - 0.95 x 43.3333, and
+    # 2,200 is level B, 600 - 0.20 x 43.3333.
+    # July: 2,200 is level F, 600 - 1.20 x 43.3333, and 2,383.33 is level I,
+    # 600 - 1.95 x 43.3333.
+    ia_cca:
+      2022-06: [558.8333, 591.3333, 558.8333]
+      2022-07: [548, 548, 515.5]
+
+- name: Wages without the entry are a twelfth of the year's wages from July 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people: *three_schedules
+    tax_units: *three_schedule_homes
+    spm_units: *three_schedule_homes
+    households: *three_schedule_households
+  output:
+    ia_cca_countable_income:
+      2024-06: [2_200, 2_200, 2_383.3333]
+      2024-07: [2_383.3333, 2_200, 2_383.3333]
+    # June has the chart of July 2023: 2,200 is level D, 600 - 0.70 x 43.3333, and
+    # 2,383.33 is level G, 600 - 1.45 x 43.3333.
+    # July: 2,383.33 is level E, 600 - 0.95 x 43.3333, and 2,200 is level B,
+    # 600 - 0.20 x 43.3333.
+    ia_cca:
+      2024-06: [569.6667, 569.6667, 537.1667]
+      2024-07: [558.8333, 591.3333, 558.8333]
+
+- name: A family with monthly pay needs the entry just above the entry limit.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {<<: *left_out, employment_income: 42_000}
+      child1: *child
+      sibling1: *sibling
+      parent2:
+        <<: *parent
+        employment_income: 42_000
+        ia_cca_employment_pay_frequency: MONTHLY
+      child2: *child
+      sibling2: *sibling
+    tax_units: *two_homes
+    spm_units: *two_homes
+    households: *two_households
+  output:
+    # The limit for three people is 145% x 23,030 / 12 = 2,782.79 until June and
+    # 160% x 24,860 / 12 = 3,314.67 from July. 42,000 / 12 = 3,500 is above both.
+    # As weekly pay it is 42,000 / 52 x 4 = 3,230.77, within the limit from July:
+    # level R (3,204 to 3,294), 3,600 - 260 x 4.20 = 2,508.
+    ia_child_care_subsidies: [2_508, 0]
+
+- name: Wages without the entry count as weekly pay on a teen parent's application.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent1:
+        person_id: 1
+        age: 40
+        employment_income: 41_600
+        weekly_hours_worked_before_lsr: 40
+      teen1:
+        person_id: 2
+        age: 17
+        parent_1_id: 1
+        employment_income: 9_000
+        is_full_time_student: true
+      father1:
+        person_id: 3
+        age: 20
+        employment_income: 28_600 # $550 a week
+        weekly_hours_worked_before_lsr: 40
+      baby1:
+        person_id: 4
+        age: 1
+        parent_1_id: 2
+        parent_2_id: 3
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 7_200
+      grandparent2:
+        person_id: 21
+        age: 40
+        employment_income: 41_600
+        weekly_hours_worked_before_lsr: 40
+      teen2:
+        person_id: 22
+        age: 17
+        parent_1_id: 21
+        employment_income: 9_000
+        is_full_time_student: true
+      father2:
+        person_id: 23
+        age: 20
+        employment_income: 28_600
+        weekly_hours_worked_before_lsr: 40
+        ia_cca_employment_pay_frequency: MONTHLY
+      baby2:
+        person_id: 24
+        age: 1
+        parent_1_id: 22
+        parent_2_id: 23
+        childcare_hours_per_week: 40
+        childcare_days_per_week: 5
+        pre_subsidy_childcare_expenses: 7_200
+    marital_units:
+      grandparent1: {members: [grandparent1]}
+      teen1: {members: [teen1]}
+      father1: {members: [father1]}
+      baby1: {members: [baby1]}
+      grandparent2: {members: [grandparent2]}
+      teen2: {members: [teen2]}
+      father2: {members: [father2]}
+      baby2: {members: [baby2]}
+    families: &teen_homes
+      home1: {members: [grandparent1, teen1, father1, baby1]}
+      home2: {members: [grandparent2, teen2, father2, baby2]}
+    tax_units: *teen_homes
+    spm_units:
+      home1:
+        members: [grandparent1, teen1, father1, baby1]
+        spm_unit_assets: 0
+      home2:
+        members: [grandparent2, teen2, father2, baby2]
+        spm_unit_assets: 0
+    households:
+      home1:
+        members: [grandparent1, teen1, father1, baby1]
+        state_code: IA
+      home2:
+        members: [grandparent2, teen2, father2, baby2]
+        state_code: IA
+  output:
+    # The father's wages count for the family of three. The student's don't.
+    # 2,200 is level F in June and level D in July. 2,383.33 is level I and level G.
+    ia_cca_minor_parent_benefit:
+      2023-06: [548, 515.5]
+      2023-07: [569.6667, 537.1667]
+    # As in the first case.
+    ia_child_care_subsidies: [6_706, 6_316]

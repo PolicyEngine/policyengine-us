@@ -51,7 +51,11 @@ class la_ccap_household_role(Variable):
         "alone does not identify a partner who shares a parent id with a head, is "
         "married to someone else or, if a parent can care for the child, is entered "
         "as the partner or spouse of a household head who is neither the child's "
-        "parent nor that parent's spouse. Unless exempt, a dependent aged 18 or older "
+        "parent nor that parent's spouse. It also identifies nobody beside a "
+        "married couple whom every child in care names, unless another entry shows "
+        "a partner, and, if a parent can care for the child, no parent of the "
+        "head whom ids name. "
+        "Unless exempt, a dependent aged 18 or older "
         "must meet the activity rule if the child in care names both the dependent "
         "and the sole head on the same return, or if own_children_in_household "
         "exceeds what parent IDs, other children and a grown child can explain. "
@@ -73,18 +77,15 @@ class la_ccap_household_role(Variable):
         "in care, ids have to show that the other child has other parents. Parent "
         "ids, is_parent_of_filer_or_spouse and the entries for a spouse show an "
         "adult's place. "
-        "Four adults still count although the inputs could show more. The amounts are "
+        "Three adults still count although the inputs could show more. The amounts are "
         "for February 2026, with one child of 2 in care that costs $15,600 a year. "
         "(1) A grandparent who claims the child, with only "
         "is_parent_of_filer_or_spouse entered: beside $90,000 in wages the family "
         "gets $0, and the rule gives $924. Parent ids for the parent and the child "
-        "settle it. (2) A grandparent who is a dependent on the parent's tax return: "
-        "with $26,000 of Social Security, a parent with $45,000 gets $0, and the rule "
-        "gives $880. Without income, a parent with $60,000 gets $858, and the rule "
-        "gives $0. A tax unit of the grandparent's own settles it. (3) A grandparent "
+        "settle it. (2) A grandparent "
         "whose tax return claims the child's grown parent, with parent ids: beside "
         "$90,000 in wages the family gets $0, and the rule gives $924. A tax unit for "
-        "the parent and the child settles it. (4) A grown child on the parent's tax "
+        "the parent and the child settles it. (3) A grown child on the parent's tax "
         "return, with parent ids that name only one parent of the child in care: "
         "beside $60,000 in wages the family gets $0, and the rule gives $924. Naming "
         "both parents settles it."
@@ -245,7 +246,20 @@ class la_ccap_household_role(Variable):
             )
             | is_parent_of(both_parents_home & has_parent_in(head))
         )
-        may_be_partner = (shares_child | shown_partner) & ~(head | has_parent_in(head))
+        # The head and the spouse are known if they're married and every child
+        # in care names both. Then a count alone shows no other partner.
+        both_heads = both_parents_home & head[parent_rows[0]] & head[parent_rows[1]]
+        settled_couple = (
+            (spm_unit.sum(head) == 2)
+            & (spm_unit.sum(head & spouse) == 2)
+            & spm_unit.any(child)
+            & ~spm_unit.any(child & ~both_heads)
+        )
+        shares_child = shares_child & (~settled_couple | shown_partner)
+        # Nor is a parent of the head, as long as the head can care for the child.
+        may_be_partner = (shares_child | shown_partner) & ~(
+            head | has_parent_in(head) | (is_parent_of(head) & ~no_able_parent)
+        )
         # Another adult is not the spouse if the inputs show a parent of the
         # filer, of the head or of the spouse, or that both parents of every
         # child in care are other people. That holds only if a parent can care
@@ -297,12 +311,13 @@ class la_ccap_household_role(Variable):
         # care, who is in the household whatever the others are. A dependent
         # aged 18 or older may be the child's parent, unless ids name two others.
         # Then the dependent is outside, because §103 counts children under 18.
+        # A parent of the filer, the head or the spouse is neither a spouse
+        # nor a child under 18, even when claimed as a dependent.
         other_dependent = (
             ~adult
-            & all_named
             & ~is_parent_of(child)
             & ~no_able_parent
-            & ~may_be_partner
+            & (parent_of_filer | is_parent_of(head) | (all_named & ~may_be_partner))
         )
         placed = head | non_member | other_dependent
         known = is_one_family(head) & ~spm_unit.any((grown | adult) & ~placed)

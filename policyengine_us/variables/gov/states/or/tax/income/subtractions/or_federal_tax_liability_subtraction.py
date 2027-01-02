@@ -68,6 +68,7 @@ class or_federal_tax_liability_subtraction(Variable):
         federal_tax = (
             tax_unit("income_tax_before_refundable_credits", period)
             - tax_unit("unreported_payroll_tax", period)
+            - tax_unit("household_employment_tax", period)
             - ptc_repayment
         )
         # Every federal refundable credit except the earned income credit

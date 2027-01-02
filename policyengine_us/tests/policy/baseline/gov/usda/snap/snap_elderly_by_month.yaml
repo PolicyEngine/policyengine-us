@@ -1,0 +1,182 @@
+# Texas, heat included. Through September, 1,500 - 300 - 209 = 991.
+# Net rounds to 887 without the $445 allowance or 442 with it.
+# 298 - 267 = 31 or 298 - 133 = 165. From October, 306 - 263 = 43.
+- name: A December birthday comes after assistance ends
+  period: 2026
+  input: &december
+    state_code: TX
+    age: 60
+    monthly_age: &birthday
+      2026-01: 59
+      2026-02: 59
+      2026-03: 59
+      2026-04: 59
+      2026-05: 59
+      2026-06: 59
+      2026-07: 59
+      2026-08: 59
+      2026-09: 59
+      2026-10: 59
+      2026-11: 59
+      2026-12: 60
+    weekly_hours_worked_before_lsr: 30
+    employment_income: 18_000
+    rent: 7_200
+    heat_expense_included_in_rent: true
+    has_snap_qualifying_energy_assistance: &aid
+      2026-01: true
+      2026-02: true
+      2026-03: true
+      2026-04: true
+      2026-05: true
+      2026-06: true
+      2026-07: true
+      2026-08: true
+      2026-09: true
+  output:
+    has_snap_elderly_disabled_member:
+      2026-11: false
+      2026-12: true
+    snap: 408  # 9 x 31 + 3 x 43
+
+- name: Yearly age applies when monthly ages are absent
+  period: 2026
+  input: &annual
+    state_code: TX
+    age: 60
+    weekly_hours_worked_before_lsr: 30
+    employment_income: 18_000
+    rent: 7_200
+    heat_expense_included_in_rent: true
+    has_snap_qualifying_energy_assistance: *aid
+  output:
+    snap: 1_614  # 9 x 165 + 3 x 43
+
+- name: A July birthday defers the allowance despite yearly age 60
+  period: 2026
+  input: &july
+    <<: *annual
+    monthly_age:
+      <<: *birthday
+      2026-07: 60
+      2026-08: 60
+      2026-09: 60
+      2026-10: 60
+      2026-11: 60
+  output:
+    snap: 810  # 6 x 31 + 3 x 165 + 3 x 43
+
+- name: A July birthday starts the allowance despite yearly age 59
+  period: 2026
+  input:
+    <<: *july
+    age: 59
+  output:
+    snap: 810  # 6 x 31 + 3 x 165 + 3 x 43
+
+- name: An explicit elderly entry takes precedence at age 50
+  period: 2026
+  input:
+    <<: *annual
+    age: 50
+    is_usda_elderly: true
+  output:
+    snap: 1_614  # 9 x 165 + 3 x 43
+
+- name: Only the second renter reports elderly status
+  period: 2026
+  input:
+    people:
+      first: &turning
+        age: 60
+        monthly_age: *birthday
+        weekly_hours_worked_before_lsr: 30
+        employment_income: 18_000
+        rent: 7_200
+      second: &reported
+        age: 50
+        is_usda_elderly: true
+        weekly_hours_worked_before_lsr: 30
+        employment_income: 18_000
+        rent: 7_200
+    spm_units: &units
+      one:
+        members: [first]
+        heat_expense_included_in_rent: true
+        has_snap_qualifying_energy_assistance: *aid
+      two:
+        members: [second]
+        heat_expense_included_in_rent: true
+        has_snap_qualifying_energy_assistance: *aid
+    households: &homes
+      one: {members: [first], state_code: TX}
+      two: {members: [second], state_code: TX}
+    tax_units: &groups
+      one: {members: [first]}
+      two: {members: [second]}
+    families: *groups
+    marital_units: *groups
+  output:
+    snap: [408, 1_614]  # 9 x (31 or 165) + 3 x 43
+
+- name: Only the first renter reports elderly status
+  period: 2026
+  input:
+    people:
+      first: *reported
+      second: *turning
+    spm_units: *units
+    households: *homes
+    tax_units: *groups
+    families: *groups
+    marital_units: *groups
+  output:
+    snap: [1_614, 408]  # 9 x (165 or 31) + 3 x 43
+
+- name: Disability qualifies a renter with monthly age 40
+  period: 2026
+  input:
+    <<: *annual
+    age: 40
+    monthly_age: {2026-01: 40, 2026-09: 40}
+    is_usda_disabled: true
+  output:
+    snap: 1_614  # 9 x 165 + 3 x 43
+
+- name: The shelter cap lifts in December
+  period: 2026
+  input:
+    <<: *december
+    rent: 16_800
+  output:
+    snap_excess_shelter_expense_deduction:
+      2026-09: 744  # min(744, 1,400 - 991 / 2)
+      2026-10: 769  # min(769, 1,400 - 983 / 2)
+      2026-11: 769
+      2026-12: 908.5000  # 1,400 - 983 / 2, uncapped
+
+- name: July 2025 first applicants without a qualifying member must enter false
+  period: 2025
+  input:
+    state_code: [TX, TX]
+    age: [35, 35]
+    weekly_hours_worked_before_lsr: [30, 30]
+    employment_income: [14_400, 14_400]
+    rent: [9_600, 9_600]
+    heat_expense_included_in_rent: [true, true]
+    # No receipt before the July application.
+    snap:
+      2025-01: [0, 0]
+      2025-02: [0, 0]
+      2025-03: [0, 0]
+      2025-04: [0, 0]
+      2025-05: [0, 0]
+      2025-06: [0, 0]
+    has_snap_qualifying_energy_assistance:
+      2025-07: [false, true]
+      2025-08: [true, true]
+  output:
+    snap:
+      2025-07: [191, 278]  # 292 - 101 or 292 - 14
+      2025-08: [191, 191]
+      2025: [1_170, 1_257]  # 3 x 191 + 3 x 199, plus 278 - 191 if true

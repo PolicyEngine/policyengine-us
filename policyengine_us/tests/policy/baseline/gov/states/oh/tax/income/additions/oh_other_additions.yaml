@@ -28,3 +28,27 @@
     oh_other_additions: 2_000
     oh_additions: 2_000
     oh_agi_person: 52_000
+
+- name: Ohio ordinary additions belong to the filer
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a: &parent {age: 40, employment_income: 75_000}
+      child_a: &child {age: 10, is_tax_unit_dependent: true}
+      parent_b: *parent
+      child_b: {<<: *child, oh_other_additions: 1_000}
+      parent_c: {<<: *parent, oh_other_additions: 1_000}
+      child_c: *child
+    tax_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+      c: {members: [parent_c, child_c]}
+    households:
+      a: {members: [parent_a, child_a], state_code: OH}
+      b: {members: [parent_b, child_b], state_code: OH}
+      c: {members: [parent_c, child_c], state_code: OH}
+  output:
+    # Only the parent's addition increases tax by 2.75% * 1,000 = 27.50.
+    oh_agi_person: [75_000, 0, 75_000, 0, 76_000, 0]
+    oh_income_tax: [1_588.57, 1_588.57, 1_616.07]

@@ -290,7 +290,10 @@
     # The lone applicant therefore receives zero in both months.
     me_tanf_standard_of_need: {2026-01: [500, 296, 500, 565, 296]}
     me_tanf_maximum_benefit: {2026-01: [436, 260, 436, 495, 260]}
-    me_tanf: {2026-01: [0, 260, 0, 495, 260], 2026-10: [0, 267, 0, 509, 267]}
+    # Rule 124A II E(1): "a child must be living with a specified relative".
+    # The last minor lives alone and is not pregnant under E(2)(b), so
+    # neither the $260 nor the $267 maximum is payable.
+    me_tanf: {2026-01: [0, 260, 0, 495, 0], 2026-10: [0, 267, 0, 509, 0]}
 
 - name: The minor parent keeps the adult chart while siblings use the child-only chart in 2021.
   period: 2021

@@ -29,7 +29,7 @@ class count_distinct_utility_expenses(Variable):
             # since electricity subsidies depend on SNAP enrollment.
             spm_unit("pre_subsidy_electricity_expense", period) > 0,
             spm_unit("has_gas_and_fuel_expense", period),
-            spm_unit("has_phone_expense", period),
+            spm_unit("snap_has_qualifying_phone_expense", period),
             spm_unit("trash_expense", period) > 0,
             spm_unit("water_expense", period) > 0,
             spm_unit("sewage_expense", period) > 0,

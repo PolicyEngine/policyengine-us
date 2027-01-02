@@ -2,7 +2,7 @@ from policyengine_us.model_api import *
 
 
 def eceap_countable_family_income(
-    spm_unit, person, period, parameters, unrelated=False
+    spm_unit, person, period, parameters, unrelated=False, child_at_application=False
 ):
     sources = parameters(period).gov.states.wa.dcyf.eceap.income_sources
     income = 0
@@ -15,13 +15,13 @@ def eceap_countable_family_income(
         income = income + amount
 
     # PAO-45(4)(h): Social Security issued in a child's name is excluded.
-    # Child status is is_child in the income year. For a prior-year lookback,
-    # supply income-year ages or is_child: absent an is_child input, an
-    # omitted age defaults to 40, so that person's benefit counts. Inferring
-    # income-year status from later ages is tracked in
-    # PolicyEngine/policyengine-us#12304. Only a child's positive benefit is
+    # Child status is is_child in the income year. A child at application was
+    # a child in the year before too. For somebody who has turned 18 since,
+    # supply the income-year age or is_child: absent an is_child input, an
+    # omitted age defaults to 40, so that person's benefit counts
+    # (PolicyEngine/policyengine-us#12304). Only a child's positive benefit is
     # excluded; a net repayment still counts, as before.
-    is_child = person("is_child", period)
+    is_child = person("is_child", period) | child_at_application
     benefit = person("social_security", period)
     child_benefit = where(is_child & ~unrelated, min_(benefit, 0), benefit)
     social_security = spm_unit.sum(where(unrelated, 0, child_benefit))
@@ -42,7 +42,8 @@ class wa_eceap_family_income(Variable):
     documentation = (
         "An entered total covers the whole SPM unit, including applicants "
         "with named parents, and uses the unit size. Nonzero prior income "
-        "details in this unit supersede its prior total for named families. "
+        "details supersede its prior total only for a named family that isn't "
+        "the whole unit. "
         "Verified application cents take precedence over yearly totals. "
         "Calendar-year ordinary countable income of the SPM family. Exclude "
         "Social Security issued in a child's name, using is_child (age under "

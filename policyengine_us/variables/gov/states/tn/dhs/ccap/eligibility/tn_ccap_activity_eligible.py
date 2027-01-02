@@ -23,6 +23,7 @@ class tn_ccap_activity_eligible(Variable):
             (employment_income > 0)
             | (self_employment_income != 0)
             | (sstb_self_employment_income != 0)
+            | (person("farm_operations_income", period.this_year) != 0)
         )
         meets_work_requirement = has_employment & (hours_worked >= p.weekly_hours)
         is_student = person("is_full_time_student", period.this_year)

@@ -1,0 +1,301 @@
+# Wyoming DFS Table II and §1101(E)(7), (F)(6)-(7). The income test
+# precedes rounding, so a family can pass and receive zero dollars.
+- name: No income leaves the full July standard
+  period: 2026
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 10}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WY}
+  output:
+    # 882 - 0 = 882.
+    wy_power_income_eligible: {2026-07: true}
+    wy_power: {2026-07: 882}
+
+- name: Child support across the July payment change
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, child_support_received: 1_206}
+      child: {age: 10}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WY}
+  output:
+    # 1,206 / 12 = 100.50. June pays 847 - 100.50 = 746.50.
+    # July pays floor(882 - 100.50) = 781. Six of each give 9,165.
+    wy_power_countable_income: {2026-07: 100.5000}
+    wy_power_income_eligible: {2026-07: true}
+    wy_power: {2026-06: 746.5000, 2026-07: 781, 2026: 9_165.0000}
+
+- name: Wages leave one full dollar
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, employment_income_before_lsr: 17_772}
+      child: {age: 10}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WY}
+  output:
+    # 17,772 / 12 - 600 = 881. 882 - 881 = 1.
+    wy_power_income_eligible: {2026-07: true}
+    wy_power: {2026-07: 1}
+
+- name: Wages at the standard fail the income test
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, employment_income_before_lsr: 17_784}
+      child: {age: 10}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WY}
+  output:
+    # 17,784 / 12 - 600 = 882. Nothing remains.
+    wy_power_income_eligible: {2026-07: false}
+    wy_power: {2026-07: 0}
+
+- name: Mixed income leaves a dollar despite floating-point error
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, employment_income_before_lsr: 16_385.88, child_support_received: 1_386.12}
+      child: {age: 10}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WY}
+  output:
+    # 16,385.88 / 12 - 600 + 1,386.12 / 12 = 765.49 + 115.51 = 881.
+    # 882 - 881 = 1.
+    wy_power_income_eligible: {2026-07: true}
+    wy_power: {2026-07: 1}
+
+- name: Wages and support exactly meet the standard
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, employment_income_before_lsr: 16_386.12, child_support_received: 1_397.88}
+      child: {age: 10}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WY}
+  output:
+    # 16,386.12 / 12 - 600 + 1,397.88 / 12 = 765.51 + 116.49 = 882.
+    # Equality fails and pays zero.
+    wy_power_income_eligible: {2026-07: false}
+    wy_power: {2026-07: 0}
+
+- name: One cent left passes the income test but pays zero
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, alimony_income: 1_483.56, child_support_received: 9_100.32}
+      child: {age: 10}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WY}
+  output:
+    # 1,483.56 / 12 + 9,100.32 / 12 = 123.63 + 758.36 = 881.99.
+    # floor(882 - 881.99) = 0.
+    wy_power_income_eligible: {2026-07: true}
+    wy_power: {2026-07: 0}
+
+- name: Alimony and support exactly meet the standard
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, alimony_income: 862.32, child_support_received: 9_721.68}
+      child: {age: 10}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WY}
+  output:
+    # 862.32 / 12 + 9,721.68 / 12 = 71.86 + 810.14 = 882.
+    # Equality fails and pays zero.
+    wy_power_income_eligible: {2026-07: false}
+    wy_power: {2026-07: 0}
+
+- name: Negative income cannot raise the payment above the standard
+  period: 2026-07
+  input:
+    state_code: WY
+    wy_power_eligible: true
+    wy_power_payment_standard: 882
+    wy_power_countable_income: -0.5
+  output:
+    # min(882 - (-0.50), 882) = 882.
+    wy_power: 882
+
+- name: Two parents and ten children without a shelter obligation
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      spouse: {age: {2026: 31}}
+      c1: {age: {2026: 10}}
+      c2: {age: {2026: 9}}
+      c3: {age: {2026: 8}}
+      c4: {age: {2026: 7}}
+      c5: {age: {2026: 6}}
+      c6: {age: {2026: 5}}
+      c7: {age: {2026: 4}}
+      c8: {age: {2026: 3}}
+      c9: {age: {2026: 2}}
+      c10: {age: {2026: 1}}
+    tax_units:
+      joint:
+        members: [parent, spouse, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10]
+    spm_units:
+      unit:
+        members: [parent, spouse, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10]
+        wy_power_shelter_qualified: false
+    households:
+      home:
+        members: [parent, spouse, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10]
+        state_code: {2026: WY}
+  output:
+    # Table II for twelve without shelter costs gives 815 - 0 = 815.
+    wy_power: 815
+
+- name: Worker with a school entry beside a family receiving support
+  period: 2026
+  input:
+    people:
+      worker: {age: 30, employment_income_before_lsr: 17_772}
+      pupil: {age: 10, is_full_time_student: true}
+      recipient: {age: 30, child_support_received: 1_206}
+      child: {age: 10}
+    tax_units:
+      first: {members: [worker, pupil]}
+      second: {members: [recipient, child]}
+    spm_units:
+      first: {members: [worker, pupil]}
+      second: {members: [recipient, child]}
+    households:
+      first: {members: [worker, pupil], state_code: WY}
+      second: {members: [recipient, child], state_code: WY}
+  output:
+    # 882 - (17,772 / 12 - 600) = 1. floor(882 - 1,206 / 12) = 781.
+    wy_power: {2026-07: [1, 781]}
+
+- name: Family receiving support first and worker second
+  period: 2026
+  input:
+    people:
+      recipient: {age: 30, child_support_received: 1_206}
+      child: {age: 10}
+      worker: {age: 30, employment_income_before_lsr: 17_772}
+      pupil: {age: 10, is_full_time_student: true}
+    tax_units:
+      first: {members: [recipient, child]}
+      second: {members: [worker, pupil]}
+    spm_units:
+      first: {members: [recipient, child]}
+      second: {members: [worker, pupil]}
+    households:
+      first: {members: [recipient, child], state_code: WY}
+      second: {members: [worker, pupil], state_code: WY}
+  output:
+    # floor(882 - 100.50) = 781. 882 - 881 = 1.
+    wy_power: {2026-07: [781, 1]}
+
+- name: Explicit default inputs leave the support payment unchanged
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        child_support_received: 1_206
+        employment_income_before_lsr: 0
+        self_employment_income_before_lsr: 0
+        sstb_self_employment_income_before_lsr: 0
+        alimony_income: 0
+        veterans_benefits: 0
+        survivor_benefits: 0
+        rental_income: 0
+        financial_assistance: 0
+        miscellaneous_income: 0
+        workers_compensation: 0
+        gi_cash_assistance: 0
+        general_assistance: 0
+        is_full_time_college_student: false
+        is_in_secondary_school: false
+        is_pregnant: false
+        own_children_in_household: 0
+        wy_power_emancipated: {2026-07: false}
+        wy_power_child_support_beneficiary: {2026-07: NOT_STATED}
+      child:
+        age: 10
+        child_support_received: 0
+        employment_income_before_lsr: 0
+        self_employment_income_before_lsr: 0
+        sstb_self_employment_income_before_lsr: 0
+        alimony_income: 0
+        veterans_benefits: 0
+        survivor_benefits: 0
+        rental_income: 0
+        financial_assistance: 0
+        miscellaneous_income: 0
+        workers_compensation: 0
+        gi_cash_assistance: 0
+        general_assistance: 0
+        is_full_time_college_student: false
+        is_in_secondary_school: false
+        is_pregnant: false
+        own_children_in_household: 0
+        wy_power_emancipated: {2026-07: false}
+        wy_power_child_support_beneficiary: {2026-07: NOT_STATED}
+    spm_units:
+      unit:
+        members: [parent, child]
+        receives_housing_assistance: false
+        wy_power_shelter_qualified: {2026-07: true}
+        wy_power_reported_cash_assets: {2026-07: -1}
+        wy_power_countable_real_estate_equity: {2026-07: 0}
+        wy_power_nonexempt_parcel_equities: {2026-07: ""}
+    households:
+      home: {members: [parent, child], state_code: WY}
+  output:
+    # floor(882 - 1,206 / 12) = 781.
+    wy_power: {2026-07: 781}
+
+- name: One cent below the standard passes
+  period: 2026-07
+  input:
+    state_code: {2026: WY}
+    wy_power_payment_standard: 882
+    wy_power_countable_income: 881.99
+  output:
+    # 88,199 < 88,200 cents.
+    wy_power_income_eligible: true
+
+- name: Exactly the standard fails
+  period: 2026-07
+  input:
+    state_code: {2026: WY}
+    wy_power_payment_standard: 882
+    wy_power_countable_income: 882
+  output:
+    # 88,200 = 88,200 cents.
+    wy_power_income_eligible: false
+
+- name: One cent above the standard fails
+  period: 2026-07
+  input:
+    state_code: {2026: WY}
+    wy_power_payment_standard: 882
+    wy_power_countable_income: 882.01
+  output:
+    # 88,201 > 88,200 cents.
+    wy_power_income_eligible: false

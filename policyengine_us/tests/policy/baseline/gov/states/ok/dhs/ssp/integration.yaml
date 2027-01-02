@@ -400,7 +400,8 @@
     ssi: [0, 483.83]
     ok_ssp_eligible: [false, true]
     # Mother: (2_600 - 85) / 2 = 1_257.5.
-    # Child: 400 - 400 / 3 = 266.67 + 263.5 - 20 = 510.17 + 483.83 = 994.
+    # Child: 400 - 400 / 3 = 266.67. Adding 263.50 and subtracting 20
+    # gives 510.17. With SSI, 510.17 + 483.83 = 994.
     ok_ssp_own_countable_income: [1_257.5, 994]
     ok_ssp_countable_income: [1_257.5, 994]
     # min(1_034 - 994, 40) = 40.
@@ -1106,3 +1107,37 @@
   output:
     # 1_013 + (1_209 - 65) / 2 = 1_585 leaves nothing.
     ok_ssp: [0, 0]
+
+- name: Case 14 with the mother holding the disabled child's support.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: {2026: 32}
+        person_id: {2026: 1}
+        employment_income: {2026: 31_200}
+        child_support_received: {2026: 4_800}
+      child:
+        age: {2026: 9}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+        meets_ssi_disability_criteria: {2026: true}
+        child_support_for_beneficiary: {2026: 4_800}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+    families:
+      family: {members: [mother, child]}
+    households:
+      home: {members: [mother, child], state_code: {2026: OK}}
+  output:
+    # ($2,600 - $85) / 2 - $994 = $263.50 deemed to the child.
+    ssi_unearned_income_deemed_from_ineligible_parent: [0, 263.5]
+    # $400 × 2/3 + $263.50 - $20 = $510.17. SSI pays $994 - $510.17.
+    ssi: [0, 483.83]
+    ok_ssp_eligible: [false, true]
+    # $510.17 + $483.83 = $994. The supplement pays $1,034 - $994.
+    ok_ssp_own_countable_income: [1_257.5, 994]
+    ok_ssp_countable_income: [1_257.5, 994]
+    ok_ssp: [0, 40]

@@ -10,7 +10,7 @@ class ct_c4k_eligible(Variable):
     reference = "https://eregulations.ct.gov/eRegsPortal/Browse/RCSA/Title_17bSubtitle_17b-749Section_17b-749-04/"
 
     def formula(spm_unit, period, parameters):
-        has_eligible_child = add(spm_unit, period, ["ct_c4k_eligible_child"]) > 0
+        has_eligible_child = add(spm_unit, period, ["ct_c4k_child_in_care"]) > 0
         income_eligible = spm_unit("ct_c4k_income_eligible", period)
         asset_eligible = spm_unit("is_ccdf_asset_eligible", period.this_year)
         activity_eligible = spm_unit("ct_c4k_meets_activity_test", period)

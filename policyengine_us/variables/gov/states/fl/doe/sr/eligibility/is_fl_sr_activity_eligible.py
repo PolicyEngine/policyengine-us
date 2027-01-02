@@ -1,6 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_has_other_adult import (
+    PARENT_AGE_GAP,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    has_parent_ids,
     linked_child_count,
 )
 
@@ -66,6 +70,35 @@ class is_fl_sr_activity_eligible(Variable):
             is_parent = where(
                 spm_unit.project(student), is_parent, (is_parent & ~exclude) | include
             )
+        # Parent IDs are clearer than counts. Only infer a shared child when
+        # the two adults' remaining counts cannot fit on distinct minors.
+        adult = person("is_adult", year)
+        dependent = adult & person("is_tax_unit_dependent", year)
+        filer = adult & person("is_tax_unit_head_or_spouse", year)
+        remaining = person("own_children_in_household", year) - linked_child_count(
+            person, year
+        )
+        unlinked = ~adult & ~has_parent_ids(person, year)
+        home = person.household.reference_entity.members_entity_id
+        one_home = (spm_unit.min(home) == spm_unit.max(home)) & (
+            spm_unit.nb_persons() == spm_unit.max(person.household.nb_persons())
+        )
+        # Counts include grown children. Without a partner entry, retain the
+        # existing treatment when one adult could be the other's parent.
+        age = person("age", year)
+        gap = abs(spm_unit.sum(age * filer) - spm_unit.sum(age * dependent))
+        partner = adult & person("is_unmarried_partner_of_household_head", year)
+        shared = (
+            one_home
+            & (spm_unit.sum(adult) == 2)
+            & spm_unit.any(filer & (remaining > 0))
+            & spm_unit.any(dependent & (remaining > 0))
+            & spm_unit.any(unlinked & person("is_fl_sr_child_eligible", period))
+            & (spm_unit.sum(adult * remaining) > spm_unit.sum(unlinked))
+            & (spm_unit.any(partner) | (gap < PARENT_AGE_GAP))
+            & ~spm_unit.any(adult & person("is_full_time_student", year))
+        )
+        is_parent = is_parent | (dependent & spm_unit.project(shared))
         # Pre-labor-supply-response hours, so the test does not move with the
         # policy's own incentive effects (SNAP work-requirement convention).
         hours = person("weekly_hours_worked_before_lsr", period.this_year)

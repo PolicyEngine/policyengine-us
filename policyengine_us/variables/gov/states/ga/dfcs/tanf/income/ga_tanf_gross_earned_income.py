@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import has_entry
+from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._parents import (
+    is_parent_or_spouse,
+)
 from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._rounding import (
     sum_monthly_sources,
     truncate_monthly_amount,
@@ -9,6 +13,12 @@ SELF_EMPLOYMENT_SOURCES = (
     "self_employment_income_before_lsr",
     "sstb_self_employment_income_before_lsr",
 )
+
+
+def parents_farm_profit(person, period):
+    # Chart 1530.1 includes farming. Losses cannot offset other earnings.
+    profit = max_(person("farm_operations_income", period), 0)
+    return where(is_parent_or_spouse(person, period), profit, 0)
 
 
 class ga_tanf_gross_earned_income(Variable):
@@ -42,8 +52,10 @@ class ga_tanf_gross_earned_income(Variable):
         )
         student_child = is_child & is_student & under_student_age
         # A supplied monthly total takes the place of its component sources.
-        if has_input_for_period(person.simulation, "tanf_gross_earned_income", period):
-            earned = person("tanf_gross_earned_income", period)
+        name = "tanf_gross_earned_income"
+        supplied = has_entry(person, name, period)
+        if supplied.all():
+            earned = person(name, period)
         else:
             # Section 1540 combines each person's self-employment income
             # before dropping fractional cents from the monthly amount.
@@ -51,6 +63,12 @@ class ga_tanf_gross_earned_income(Variable):
             business = [s for s in sources if s in SELF_EMPLOYMENT_SOURCES]
             other = [s for s in sources if s not in SELF_EMPLOYMENT_SOURCES]
             earned = sum_monthly_sources(person, period, other)
-            if business:
-                earned = earned + truncate_monthly_amount(add(person, period, business))
+            if business or period.start.year >= 2020:
+                own_business = add(person, period, business) if business else 0
+                if period.start.year >= 2020:
+                    own_business = own_business + parents_farm_profit(person, period)
+                earned = earned + truncate_monthly_amount(own_business)
+            earned = earned + person("ga_tanf_managed_rental_income", period)
+            if supplied.any():
+                earned = where(supplied, person(name, period), earned)
         return where(student_child, 0, earned)

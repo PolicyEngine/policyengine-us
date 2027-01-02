@@ -1,0 +1,251 @@
+- name: Claimed parent has no activity entry
+  period: 2026
+  input: &home
+    people: &people
+      worker: &worker {age: 35, person_id: 1, employment_income: 36_000, tax_unit_role_input: HEAD}
+      parent: &parent {age: 34, person_id: 2, tax_unit_role_input: DEPENDENT}
+      child: &child {age: 4, person_id: 3, parent_1_id: 1, parent_2_id: 2, tax_unit_role_input: DEPENDENT, wa_wccc_provider_type: CENTER}
+    tax_units:
+      unit: &tax {members: &members [worker, parent, child]}
+    spm_units:
+      unit: &spm {members: *members, spm_unit_pre_subsidy_childcare_expenses: 12_000, spm_unit_assets: 0, snap: 0}
+    households:
+      unit: &house {members: *members, state_code: WA, county_str: ADAMS_COUNTY_WA}
+  # The second parent is available for care, so all 12 months pay $0.
+  output: &denied {wa_wccc: 0.0000}
+
+- name: Claimed parent reports 150 approved hours each month
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: &active {<<: *parent, wa_wccc_approved_activity_hours: 150}
+  # $12,000 / 12 is below the center cap. 9 x ($1,000 - $65) + 3 x ($1,000 - $104) = $11,103.
+  output: &paid {wa_wccc: 11103.0000}
+
+- name: Claimed parent reports approved hours only in January
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, wa_wccc_approved_activity_hours: {2026-01: 150}}
+  # Blank months follow January. 9 x $935 + 3 x $896 = $11,103.
+  output: *paid
+
+- name: One approved hour in July survives eleven missing months
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: &july {<<: *parent, wa_wccc_approved_activity_hours: {2026-07: 1}}
+  # The maximum is 1, so 9 x $935 + 3 x $896 = $11,103.
+  output: *paid
+
+- name: Zero approved hours do not establish activity
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, wa_wccc_approved_activity_hours: 0}}
+  # No positive month means 12 x $0.
+  output: *denied
+
+- name: Explicit website defaults leave the second parent available
+  period: 2026
+  input:
+    <<: *home
+    people:
+      worker: {<<: *worker, wa_wccc_approved_activity_hours: -1}
+      parent: {<<: *parent, wa_wccc_approved_activity_hours: -1}
+      child: {<<: *child, wa_wccc_approved_activity_hours: -1}
+  # All months are blank, so 12 x $0.
+  output: *denied
+
+- name: Only the worker has approved hours
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, worker: {<<: *worker, wa_wccc_approved_activity_hours: 150}}
+  # The claimed parent remains available, so 12 x $0.
+  output: *denied
+
+- name: Forty approved hours establish activity without limiting reimbursement
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      worker: {<<: *worker, employment_income: 33_000}
+      parent: {<<: *parent, wa_wccc_approved_activity_hours: 40}
+    spm_units:
+      unit: {<<: *spm, spm_unit_pre_subsidy_childcare_expenses: 10_800}
+  # $10,800 / 12 = $900. 9 x ($900 - $65) + 3 x ($900 - $104) = $9,903.
+  output: {wa_wccc: 9903.0000}
+
+- name: Weekly work still qualifies without approved hours
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, weekly_hours_worked_before_lsr: 20}}
+  # Work establishes activity. 9 x $935 + 3 x $896 = $11,103.
+  output: *paid
+
+- name: Approved hours qualify in the first full month under the two-parent rule
+  period: 2019-05
+  input: &early
+    <<: *home
+    people:
+      worker:
+        age: {2019: 35}
+        person_id: {2019: 1}
+        employment_income: {2019: 36_000}
+        tax_unit_role_input: {2019: HEAD}
+      parent:
+        age: {2019: 34}
+        person_id: {2019: 2}
+        tax_unit_role_input: {2019: DEPENDENT}
+        wa_wccc_approved_activity_hours: {2019: 150}
+      child:
+        age: {2019: 4}
+        person_id: {2019: 3}
+        parent_1_id: {2019: 1}
+        parent_2_id: {2019: 2}
+        tax_unit_role_input: {2019: DEPENDENT}
+        wa_wccc_provider_type: {2019: CENTER}
+    spm_units:
+      unit:
+        members: *members
+        spm_unit_pre_subsidy_childcare_expenses: {2019: 12_000}
+        spm_unit_assets: {2019: 0}
+        snap: {2019: 0}
+    households:
+      unit: {members: *members, state_code: {2019: WA}, county_str: {2019: ADAMS_COUNTY_WA}}
+  # WAC 110-15-0020(2)(a): the worker works and the other parent has 150 > 0 approved hours.
+  output: {wa_wccc_eligible: true}
+
+- name: April eligibility precedes the first full month of the two-parent rule
+  period: 2019-04
+  input: *early
+  # The rule took effect April 26, so the working filer alone suffices for April.
+  output: {wa_wccc_eligible: true}
+
+- name: Annual hours, no hours and one July hour in separate families
+  period: 2026
+  input:
+    people:
+      worker: *worker
+      parent: *active
+      child: *child
+      worker_b: &wb {<<: *worker, person_id: 4}
+      parent_b: &pb {<<: *parent, person_id: 5}
+      child_b: &cb {<<: *child, person_id: 6, parent_1_id: 4, parent_2_id: 5}
+      worker_c: &wc {<<: *worker, person_id: 7}
+      parent_c: &pc {<<: *july, person_id: 8}
+      child_c: &cc {<<: *child, person_id: 9, parent_1_id: 7, parent_2_id: 8}
+    tax_units:
+      a: *tax
+      b: &tb {members: &mb [worker_b, parent_b, child_b]}
+      c: &tc {members: &mc [worker_c, parent_c, child_c]}
+    spm_units:
+      a: *spm
+      b: &sb {<<: *spm, members: *mb}
+      c: &sc {<<: *spm, members: *mc}
+    households:
+      a: *house
+      b: &hb {<<: *house, members: *mb}
+      c: &hc {<<: *house, members: *mc}
+  # Outer families each get 9 x $935 + 3 x $896. The middle family gets $0.
+  output: {wa_wccc: [11103.0000, 0.0000, 11103.0000]}
+
+- name: Reversing people and families keeps each parent's hours separate
+  period: 2026
+  input:
+    people:
+      worker_c: *wc
+      parent_c: *pc
+      child_c: *cc
+      worker_b: *wb
+      parent_b: *pb
+      child_b: *cb
+      worker: *worker
+      parent: *active
+      child: *child
+    tax_units: {c: *tc, b: *tb, a: *tax}
+    spm_units: {c: *sc, b: *sb, a: *spm}
+    households: {c: *hc, b: *hb, a: *house}
+  # July and annual hours each preserve 9 x $935 + 3 x $896. No hours gives $0.
+  output: {wa_wccc: [11103.0000, 0.0000, 11103.0000]}
+
+- name: Approved hours that start in December pay December only
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent:
+        <<: *parent
+        wa_wccc_approved_activity_hours:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 150
+  # January through November have no authorization. December pays $1,000 - $104 = $896.
+  output: {wa_wccc: 896.0000}
+
+- name: Approved hours from January to March pay three months
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent:
+        <<: *parent
+        wa_wccc_approved_activity_hours:
+          2026-01: 150
+          2026-02: 150
+          2026-03: 150
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+  # Only the first three months are authorized. 3 x ($1,000 - $65) = $2,805.
+  output: {wa_wccc: 2805.0000}
+
+- name: December alone pays one month at the 2024 copayment
+  period: 2024
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent:
+        <<: *parent
+        wa_wccc_approved_activity_hours:
+          2024-01: 0
+          2024-02: 0
+          2024-03: 0
+          2024-04: 0
+          2024-05: 0
+          2024-06: 0
+          2024-07: 0
+          2024-08: 0
+          2024-09: 0
+          2024-10: 0
+          2024-11: 0
+          2024-12: 150
+  # Only December is authorized. $12,000 / 12 - $65 = $935.
+  output: {wa_wccc: 935.0000}

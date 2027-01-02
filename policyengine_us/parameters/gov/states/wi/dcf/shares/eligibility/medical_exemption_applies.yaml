@@ -1,0 +1,15 @@
+description: Wisconsin excuses a parent whose verified condition rules out both an approved activity and the care of the child, beside another parent in an approved activity, if this is true under the Wisconsin Shares Child Care Subsidy Program. The state has done so since August 2019. This is true from 2026 only, because the model has no copayment schedules of 2019 through 2025.
+
+values:
+  0000-01-01: false
+  2026-01-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Wisconsin Shares medical exemption applies
+  reference:
+    - title: Wis. Admin. Code DCF 201.039(4)(a)
+      href: https://docs.legis.wisconsin.gov/code/admin_code/dcf/201_252/201.pdf#page=5
+    - title: Wisconsin Shares Handbook (July 2026), Section 5.2 Parents with Medical Exemptions
+      href: https://dcf.wisconsin.gov/wisconsin-shares/wisconsin-shares-handbook-july-2026#page=44

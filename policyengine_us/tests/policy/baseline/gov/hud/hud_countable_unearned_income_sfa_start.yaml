@@ -1,0 +1,90 @@
+- name: Rent income before the first Washington payment standards
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    people:
+      family: {age: 30, hud_unearned_income: 0}
+      family_child: {age: 6, hud_unearned_income: 0, is_tax_unit_dependent: true}
+    spm_units:
+      family:
+        members: [family, family_child]
+        tanf: 0
+        wa_sfa_eligible: true
+        wa_sfa_countable_income: 0
+    households:
+      family: {members: [family, family_child], state_code: WA}
+  output:
+    # The model has no payment standard before 2015, so no grant is worked out.
+    hud_countable_unearned_income: 0
+
+- name: Rent income with the first Washington payment standards
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      family: {age: 30, hud_unearned_income: 0}
+      family_child: {age: 6, hud_unearned_income: 0, is_tax_unit_dependent: true}
+    spm_units:
+      family:
+        members: [family, family_child]
+        tanf: 0
+        wa_sfa_eligible: true
+        wa_sfa_countable_income: 0
+    households:
+      family: {members: [family, family_child], state_code: WA}
+  output:
+    # State Family Assistance of $420 a month for two people: 12 x $420 = $5,040.
+    # The model carries the standard of January 2016 back to 2015.
+    hud_countable_unearned_income: 5_040
+
+- name: An entered grant of 2014 beside a home without one
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    people:
+      entered: {age: 30, hud_unearned_income: 0}
+      entered_child: {age: 6, hud_unearned_income: 0, is_tax_unit_dependent: true}
+      blank: {age: 30, hud_unearned_income: 0}
+      blank_child: {age: 6, hud_unearned_income: 0, is_tax_unit_dependent: true}
+    spm_units:
+      entered:
+        members: [entered, entered_child]
+        tanf: 0
+        wa_sfa: 1_200
+      blank:
+        members: [blank, blank_child]
+        tanf: 0
+        wa_sfa_eligible: true
+        wa_sfa_countable_income: 0
+    households:
+      entered: {members: [entered, entered_child], state_code: WA}
+      blank: {members: [blank, blank_child], state_code: WA}
+  output:
+    # The entered grant counts in full, and the other home has none.
+    hud_countable_unearned_income: [1_200, 0]
+
+- name: A home without a grant of 2014 beside an entered one
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    people:
+      blank: {age: 30, hud_unearned_income: 0}
+      blank_child: {age: 6, hud_unearned_income: 0, is_tax_unit_dependent: true}
+      entered: {age: 30, hud_unearned_income: 0}
+      entered_child: {age: 6, hud_unearned_income: 0, is_tax_unit_dependent: true}
+    spm_units:
+      blank:
+        members: [blank, blank_child]
+        tanf: 0
+        wa_sfa_eligible: true
+        wa_sfa_countable_income: 0
+      entered:
+        members: [entered, entered_child]
+        tanf: 0
+        wa_sfa: 1_200
+    households:
+      blank: {members: [blank, blank_child], state_code: WA}
+      entered: {members: [entered, entered_child], state_code: WA}
+  output:
+    # The entered grant counts in full, and the other home has none.
+    hud_countable_unearned_income: [0, 1_200]

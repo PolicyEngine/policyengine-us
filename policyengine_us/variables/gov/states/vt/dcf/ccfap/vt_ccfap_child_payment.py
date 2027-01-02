@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.vt.dcf.ccfap._income_schedule import (
+    month_average,
+)
+from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_rate import (
+    rates_in_parts,
+)
 
 
 class vt_ccfap_child_payment(Variable):
@@ -16,6 +22,11 @@ class vt_ccfap_child_payment(Variable):
     )
 
     def formula(person, period, parameters):
-        rate = person("vt_ccfap_child_rate", period)
+        # The month's average payment, by the days of each part. Days on which the
+        # family doesn't qualify add no rate and take no share.
+        rates = rates_in_parts(person, period, parameters)
+        rate = month_average(rates, period, parameters)
         share = person("vt_ccfap_assigned_family_share", period)
-        return person.spm_unit("vt_ccfap_eligible", period) * (rate - share)
+        # In the share's 32 bits, so that a share that fills the rate leaves nothing.
+        payment = rate.astype(share.dtype) - share
+        return person.spm_unit("vt_ccfap_eligible", period) * payment

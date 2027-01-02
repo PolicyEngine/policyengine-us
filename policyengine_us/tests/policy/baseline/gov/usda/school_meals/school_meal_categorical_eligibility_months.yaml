@@ -107,9 +107,8 @@
       2025-11: false
       2025-12: false
   output:
-    # The annual eligibility reads reported receipt in December only, but
-    # once SNAP qualifies the household, the months count from the first
-    # month of any route.
+    # SNAP amounts qualify the household, so the months count from the
+    # first month of any route through December.
     meets_school_meal_categorical_eligibility: true
     school_meal_categorical_eligibility_months: 10
 

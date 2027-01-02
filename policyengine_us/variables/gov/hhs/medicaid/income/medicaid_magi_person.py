@@ -3,7 +3,7 @@ from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_irs_gross_income
     magi_dependents,
 )
 from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_magi import (
-    filer_social_security_addition,
+    filer_social_security_addition_person,
 )
 
 
@@ -14,7 +14,9 @@ class medicaid_magi_person(Variable):
     unit = USD
     documentation = (
         "Person-level Medicaid AGI plus each person's MAGI additions. "
-        "Filers share return amounts equally. Where tax roles agree, "
+        "Filers share the return's untaxed Social Security in proportion to "
+        "their own untaxed benefits, or equally if neither has a positive "
+        "amount. Other return amounts are split equally. Where tax roles agree, "
         "dependents keep their own untaxed Social Security and a filer's "
         "net repayment adds zero. Person MAGI can be negative."
     )
@@ -23,6 +25,7 @@ class medicaid_magi_person(Variable):
         "https://www.law.cornell.edu/uscode/text/42/1396a#e_14_G",
         "https://www.law.cornell.edu/uscode/text/26/36B#d_2",
         "https://www.law.cornell.edu/cfr/text/42/435.603#e",
+        "https://www.irs.gov/publications/p915",
     )
 
     def formula(person, period, parameters):
@@ -36,8 +39,8 @@ class medicaid_magi_person(Variable):
             else:
                 if addition == "tax_exempt_social_security":
                     dependent = magi_dependents(person, period)
-                    amount = filer_social_security_addition(
-                        person.tax_unit, period, dependent
+                    total = total + filer_social_security_addition_person(
+                        person, period, dependent
                     )
                     total = total + where(
                         dependent,
@@ -46,5 +49,5 @@ class medicaid_magi_person(Variable):
                     )
                 else:
                     amount = person.tax_unit(addition, period)
-                total = total + amount * filer_share(person, period, 0 * amount)
+                    total = total + amount * filer_share(person, period, 0 * amount)
         return total

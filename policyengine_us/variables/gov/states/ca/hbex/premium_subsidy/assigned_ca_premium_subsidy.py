@@ -32,11 +32,11 @@ class assigned_ca_premium_subsidy(Variable):
         if not (share < 1).any():
             return assigned
 
-        # Before 2027 each month with a benchmark price has an equal part.
+        # Before 2026 each month with a benchmark price has an equal part.
         months = period.get_subperiods(MONTH)
         monthly = (
             subsidy_by_month(tax_unit, period)
-            if period.start.year >= 2027
+            if period.start.year >= 2026
             else monthly_values(tax_unit, months, "aca_ptc_slcsp") > 0
         ).astype(float)
         # Medicaid months have no dates. Leave out those with the least subsidy,

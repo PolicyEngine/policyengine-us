@@ -36,6 +36,8 @@ TOTALS = [
     "other_net_gain_person",
     # Business and capital losses.
     "loss_ald",
+    "net_operating_loss_deduction",
+    "net_operating_loss_deduction_person",
     "limited_business_loss",
     "capital_losses_allowed_against_gains",
     "limited_capital_loss",

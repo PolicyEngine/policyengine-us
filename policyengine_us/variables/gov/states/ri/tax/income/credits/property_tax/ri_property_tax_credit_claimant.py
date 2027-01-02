@@ -22,8 +22,12 @@ class ri_property_tax_credit_claimant(Variable):
         # change the amount. Without a choice, or with several, the first tax
         # unit head in household member order with the largest positive claim
         # gets it.
-        candidate = head & (potential > 0)
+        on_contract = person.tax_unit(
+            "ri_property_tax_credit_rents_on_contract", period
+        )
+        positive = head & (potential > 0)
+        candidate = positive & ~on_contract
         chosen = candidate & elected
         competing = where(person.household.any(chosen), chosen, candidate)
         rank = person.get_rank(person.household, -potential, condition=competing)
-        return tax_unit.any(competing & (rank == 0))
+        return tax_unit.any((positive & on_contract) | (competing & (rank == 0)))
