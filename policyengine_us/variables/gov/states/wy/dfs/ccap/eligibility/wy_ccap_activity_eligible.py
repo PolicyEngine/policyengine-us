@@ -5,6 +5,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     household_member_indices,
     identified_parent,
     is_parent_of_child_in_spm_unit,
+    linked_child_count,
 )
 
 
@@ -36,6 +37,10 @@ def _idle_second_parents(spm_unit, period, asked, hours, age_limit):
     count = "own_children_in_household"
     counted = reported(person, count, year) & (person(count, year) > 0)
     if np.any(counted):
+        # Under §505.B a separate family's child does not establish a
+        # relationship to the child in care. Named children of any age
+        # use up the count, but a direct link to care still counts.
+        counted &= needs_care | (person(count, year) > linked_child_count(person, year))
         minor = person("is_child", year)
         young = person("age", year) < age_limit
         first, last = rows
