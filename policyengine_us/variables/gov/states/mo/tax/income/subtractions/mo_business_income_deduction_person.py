@@ -6,7 +6,11 @@ def business_deduction(person, period, parameters, include_farms):
     # Form MO-A, Part 1, line 17 has a separate worksheet column per filer.
     ordinary = person("self_employment_income", period)
     service = person("sstb_self_employment_income", period)
-    pass_through = person("partnership_s_corp_income", period)
+    # A combined amount on another return can mask this filer's Schedule E.
+    partnership = person("partnership_income", period)
+    corporation = person("s_corp_income", period)
+    parts = partnership + corporation
+    pass_through = where(parts != 0, parts, person("partnership_s_corp_income", period))
     farm = person("farm_operations_income", period)
     farm_rent = person("farm_rent_income", period)
     # Only Schedule E Part II carries a loss to the worksheet total.
@@ -20,8 +24,8 @@ def business_deduction(person, period, parameters, include_farms):
             ordinary != 0,
             service != 0,
             pass_through != 0,
-            person("partnership_income", period) != 0,
-            person("s_corp_income", period) != 0,
+            partnership != 0,
+            corporation != 0,
             farm != 0,
             farm_rent != 0,
             person("rental_income", period) != 0,

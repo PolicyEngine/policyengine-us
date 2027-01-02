@@ -1,0 +1,27 @@
+# 2018 MO-A line 17: 5% of $100,000 = $5,000 on either Schedule E entry.
+# $100,000 - $5,000 - $5,000 federal tax - $12,000 standard = $78,000.
+# Nine brackets of width 1,028 (one extra dollar at 3%), then 5.9%:
+# 1,028 x .315 + .03 + (78,000 - 9,253) x .059 = 4,379.923.
+- name: Missouri S corporation owner beside a filer reporting combined income
+  period: 2018
+  input:
+    people:
+      a: &owner {age: 40, s_corp_income: 100_000, qualified_business_income: 100_000, mo_federal_adjusted_gross_income: 100_000}
+      b: &combined {age: 40, partnership_s_corp_income: 100_000, mo_federal_adjusted_gross_income: 100_000}
+    tax_units:
+      first: &a {members: [a], mo_federal_income_tax_deduction: 5_000}
+      second: &b {members: [b], mo_federal_income_tax_deduction: 5_000}
+    households:
+      one: &one {members: [a], state_code: MO}
+      two: &two {members: [b], state_code: MO}
+  output: &amounts
+    mo_business_income_deduction_person: [5_000.0000, 5_000.0000]
+    mo_income_tax_before_credits: [4_379.9230, 4_379.9230]
+
+- name: Missouri combined income filer before the S corporation owner
+  period: 2018
+  input:
+    people: {b: *combined, a: *owner}
+    tax_units: {second: *b, first: *a}
+    households: {two: *two, one: *one}
+  output: *amounts
