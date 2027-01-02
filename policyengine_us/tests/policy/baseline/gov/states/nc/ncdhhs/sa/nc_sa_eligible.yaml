@@ -651,11 +651,12 @@
   output:
     # SA-3110 and 20 CFR 416.120(c)(4). January 30 through February 1
     # mean January attainment. February 2 and March 1 mean February.
-    # The last two entries cannot rule out those later birthdays.
+    # Without a date, 64 in January and 65 in February allow January
+    # attainment. Day one with only January's age gives no transition.
     # 1,447 + 70 - (14,400 / 12 - 20) = 337. 12 x 337 or 11 x 337.
     nc_sa:
-      2027-01: [337, 337, 337, 337, 0, 0, 0]
-      2027: [4_044, 4_044, 4_044, 4_044, 3_707, 3_707, 3_707]
+      2027-01: [337, 337, 337, 337, 0, 337, 0]
+      2027: [4_044, 4_044, 4_044, 4_044, 3_707, 4_044, 3_707]
 
 - name: SA closing, work expenses at attainment and with a missing birth day.
   period: 2027
@@ -726,3 +727,105 @@
     # SA-3110. December 1 means November 30 attainment.
     # (1,857 + 70 - (14,496 / 12 - 20)) x 2 = 1,478.
     nc_sa: {2027-10: 0, 2027-11: 739, 2027: 1_478}
+
+- name: SA at 65, disability before a July 2 birthday in separate households.
+  period: 2027
+  input:
+    people:
+      both:
+        <<: &july_ssdi
+          age: 65
+          nc_sa_care_setting: IN_HOME
+          social_security_birth_month: 7
+          social_security_birth_day: 2
+          social_security_disability: 14_400
+        is_disabled: true
+      ssdi: *july_ssdi
+      flagged:
+        <<: &july_retired
+          <<: *basic
+          social_security_birth_month: 7
+          social_security_birth_day: 2
+        is_disabled: true
+      ruled_out:
+        <<: *july_retired
+        is_disabled: true
+        meets_ssi_disability_criteria: false
+      retired: *july_retired
+    marital_units:
+      a: {members: [both]}
+      b: {members: [ssdi]}
+      c: {members: [flagged]}
+      d: {members: [ruled_out]}
+      e: {members: [retired]}
+    households:
+      a: {members: [both], state_code: NC}
+      b: {members: [ssdi], state_code: NC}
+      c: {members: [flagged], state_code: NC}
+      d: {members: [ruled_out], state_code: NC}
+      e: {members: [retired], state_code: NC}
+  output:
+    # SA-3220: 1,447 + 70 - (14,400 / 12 - 20) = 337.
+    # SA-3110 X.A-D and XII.B: SSDI establishes disability. Preserve
+    # 12 x 337 when reported disability could qualify. Age alone gives
+    # July through December, 6 x 337.
+    nc_sa:
+      2027-01: [337, 337, 337, 0, 0]
+      2027: [4_044, 4_044, 4_044, 2_022, 2_022]
+
+- name: SA at 65, enhanced in-home care with SSDI before December 1.
+  period: 2027
+  input:
+    state_code: NC
+    age: 65
+    nc_sa_care_setting: IN_HOME_ENHANCED
+    social_security_birth_month: 12
+    social_security_birth_day: 1
+    social_security_disability: 14_496
+  output:
+    # SA-3110 X.A and SA-3220: SSDI covers the months before attainment.
+    # (1,857 + 70 - (14,496 / 12 - 20)) x 12 = 739 x 12 = 8,868.
+    nc_sa: 8_868
+
+- name: SA at 65, monthly ages without a birth date.
+  period: 2027
+  input:
+    people:
+      february:
+        <<: *basic
+        monthly_age: *february
+      march:
+        <<: *basic
+        monthly_age:
+          <<: *february
+          2027-02: 64
+      december:
+        <<: *basic
+        monthly_age:
+          2027-01: 64
+          2027-02: 64
+          2027-03: 64
+          2027-04: 64
+          2027-05: 64
+          2027-06: 64
+          2027-07: 64
+          2027-08: 64
+          2027-09: 64
+          2027-10: 64
+          2027-11: 64
+          2027-12: 64
+    marital_units:
+      a: {members: [february]}
+      b: {members: [march]}
+      c: {members: [december]}
+    households:
+      a: {members: [february], state_code: NC}
+      b: {members: [march], state_code: NC}
+      c: {members: [december], state_code: NC}
+  output:
+    # SA-3110 XII.B counts the attainment month. First-of-month ages
+    # allow January or February attainment respectively. Annual age 65
+    # puts attainment in December if every monthly age is 64.
+    # SA-3220: 1,447 + 70 - (14,400 / 12 - 20) = 337 for 12, 11 or 1 month.
+    nc_sa:
+      2027: [4_044, 3_707, 337]

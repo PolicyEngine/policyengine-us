@@ -7,6 +7,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainmen
     ssi_age_reached,
 )
 from policyengine_us.variables.gov.states.nc.ncdhhs.sa.nc_sa_countable_income import (
+    has_monthly_age,
     sa_birthday,
 )
 from policyengine_us.variables.household.demographic.age.age_in_month import (
@@ -22,7 +23,7 @@ class nc_sa_eligible(Variable):
     defined_for = StateCode.NC
     reference = (
         "https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_108A/GS_108A-41.pdf#page=1",
-        # PDF pages 6-7, 40-41, 55, 61, 190-191, 207, 209
+        # PDF pages 6-7, 40-41, 52, 55, 61, 190-191, 207, 209, 281
         "https://policies.ncdhhs.gov/wp-content/uploads/Special-Assistance-Manual-Rev-June-2026.pdf#page=6",
         # PDF pages 14, 18, 41, 48
         "https://policies.ncdhhs.gov/wp-content/uploads/Special-Assistance-In-Home-Program-Manual-Rev-June-2026.pdf#page=14",
@@ -82,6 +83,23 @@ class nc_sa_eligible(Variable):
         )
         # An age reported on the first of the month can still be 64.
         aged = (reached & ((age >= aged_threshold) | (birth_month == month))) | early
+        # Without a birth month, the last reported age of 64 can be the
+        # age on the first day of the month of attainment (SA-3110 XII.B).
+        undated = (
+            (annual_age == aged_threshold)
+            & (birth_month == 0)
+            & has_monthly_age(person, period)
+            & (age < aged_threshold)
+        )
+        if month == 12:
+            aged = aged | undated
+        else:
+            following = period.offset(1)
+            aged = aged | (
+                undated
+                & has_monthly_age(person, following)
+                & (each_age_in_month(person, following) >= aged_threshold)
+            )
         # SA-3100 II.A.1. A yearly status can cover disability or blindness
         # throughout the year even when the applicant also turns 65.
         name = "is_ssi_aged_blind_disabled"
@@ -96,6 +114,18 @@ class nc_sa_eligible(Variable):
         entered_non_age = (
             entered & status & ((annual_age < aged_threshold) | (turning & ~age_only))
         )
+        # SA-3110 X.A (p. 52): SSDI based on disability meets the disability
+        # requirement. The case moves to aged at the end of the month the
+        # beneficiary turns 65 (p. 281).
+        criteria = "meets_ssi_disability_criteria"
+        ssdi = person("social_security_disability", year) > 0
+        ruled_out = reported(person, criteria, year) & ~person(criteria, year)
+        flagged = (
+            person("is_disabled", year)
+            & ~person("ssi_engaged_in_sga", year)
+            & ~ruled_out
+        )
+        entered_non_age = entered_non_age | (turning & (ssdi | flagged))
         # Core stores this yearly variable under the first month entered.
         # Use the original monthly answers when they differ from that value.
         answers = entered_values(person, name, period)
@@ -103,9 +133,15 @@ class nc_sa_eligible(Variable):
             situation = person.simulation.situation_input or {}
             flat = situation.get(name)
             if isinstance(flat, dict):
-                answers = [
-                    next((v for k, v in flat.items() if to_period(k) == period), None)
-                ] * person.count
+                value = next(
+                    (v for k, v in flat.items() if to_period(k) == period), None
+                )
+                if isinstance(value, (list, tuple)):
+                    answers = np.tile(
+                        np.array(value, dtype=object), person.count // len(value)
+                    )
+                else:
+                    answers = [value] * person.count
         if answers is not None:
             yes = turning & np.array([v is not None and bool(v) for v in answers])
             no = turning & np.array([v is not None and not v for v in answers])
