@@ -58,7 +58,18 @@ def _parent_payments(person, period, parameters, counts):
         axis=0,
         dtype=np.float64,
     )
-    monthly = np.round(max_(annual, 0) / MONTHS_IN_YEAR, 2)
+    # An entered monthly total already covers that month's payments.
+    # Even a zero removes the month from the remaining allocation.
+    remaining = np.round(annual * 100)
+    blanks = np.full(person.count, MONTHS_IN_YEAR, dtype=int)
+    for month in year.get_subperiods(MONTH):
+        entered = reported(person, "tanf_gross_unearned_income", month)
+        if np.any(entered):
+            total = person("tanf_gross_unearned_income", month).astype(np.float64)
+            remaining -= where(entered, np.round(total * 100), 0)
+            blanks -= entered
+    # The caller uses only the reported totals when all months are filled.
+    monthly = np.round(max_(remaining, 0) / max_(blanks, 1)) / 100
     payments = where(parent & counts, monthly, 0)
     # DSSM 4005.3 deems income even when the stepparent is outside the unit.
     _, _, paired_with_parent = family_ties(
