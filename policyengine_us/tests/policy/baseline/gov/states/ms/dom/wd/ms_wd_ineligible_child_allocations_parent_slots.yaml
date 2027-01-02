@@ -1,0 +1,156 @@
+- name: Grandchildren with both parents recorded beside a family with one open parent slot.
+  period: 2026-06
+  input: &homes
+    people: &people
+      worker: &worker
+        age: {2026: 44}
+        person_id: {2026: 1}
+        own_children_in_household: {2026: 1}
+        disability_benefits: {2026: 18_600}
+        employment_income: {2026: 15_000}
+        monthly_hours_worked: {2026: 50}
+        is_disabled: {2026: true}
+        meets_ssi_disability_criteria: {2026: true}
+      spouse: &spouse
+        age: {2026: 44}
+        person_id: {2026: 2}
+        own_children_in_household: {2026: 0}
+        disability_benefits: {2026: 13_600}
+      daughter: &daughter {age: {2026: 20}, person_id: {2026: 3}}
+      son_in_law: {age: {2026: 22}, person_id: {2026: 6}}
+      first: &first {age: {2026: 3}, person_id: {2026: 4}, parent_1_id: {2026: 3}, parent_2_id: {2026: 6}}
+      second: &second {<<: *first, age: {2026: 1}, person_id: {2026: 5}}
+      other_worker: &other {<<: *worker, disability_benefits: {2026: 18_000}, employment_income: {2026: 12_000}}
+      other_spouse: &partner {<<: *spouse, disability_benefits: {2026: 15_600}}
+      child: &child {age: {2026: 7}, person_id: {2026: 3}, parent_1_id: {2026: 8}}
+    marital_units:
+      couple: {members: [worker, spouse]}
+      parents: {members: [daughter, son_in_law]}
+      a: {members: [first]}
+      b: {members: [second]}
+      other: {members: [other_worker, other_spouse]}
+      c: {members: [child]}
+    tax_units:
+      one: {members: [worker, spouse]}
+      two: {members: [daughter, son_in_law, first, second]}
+      three: {members: [other_worker, other_spouse, child]}
+    households:
+      one: {members: [worker, spouse, daughter, son_in_law, first, second], state_code: {2026: MS}}
+      two: {members: [other_worker, other_spouse, child], state_code: {2026: MS}}
+  output: &budgets
+    # MS 400.11 and 400.12.02. Grandchildren give no deduction.
+    # (18600 + 13600 - 600) / 12 versus (18000 + 15600 - 600 - 12 x (1491 - 994)) / 12.
+    ms_wd_countable_unearned_income: [2633.3333, 2633.3333, 0, 0, 0, 0, 2253.0000, 2253.0000, 0]
+    ms_wd_unearned_income_eligible: [false, false, true, true, true, true, true, true, true]
+
+- name: An adult daughter explains the count even with open slots on both grandchildren.
+  period: 2026-06
+  input:
+    <<: *homes
+    people:
+      <<: *people
+      first: {<<: *first, parent_1_id: {2026: 8}, parent_2_id: {2026: 0}}
+      second: {<<: *second, parent_1_id: {2026: 8}, parent_2_id: {2026: 0}}
+  output: *budgets
+
+- name: A child linked only to the worker leaves one guaranteed additional child.
+  period: 2026-06
+  input: &partial
+    people: &family
+      worker: {<<: *other, parent_1_id: {2026: 9}, own_children_in_household: {2026: 2}}
+      spouse: &reporter {<<: *partner, own_children_in_household: {2026: 1}, disability_benefits: {2026: 10_000}}
+      child: {<<: *child, age: {2026: 5}, parent_1_id: {2026: 1}}
+      first: {age: {2026: 11}, person_id: {2026: 4}, parent_1_id: {2026: 9}}
+      second: {age: {2026: 8}, person_id: {2026: 5}, parent_1_id: {2026: 9}}
+    marital_units:
+      couple: {members: [worker, spouse]}
+      a: {members: [child]}
+      b: {members: [first]}
+      c: {members: [second]}
+    tax_units:
+      one: {members: [worker, spouse, child, first, second]}
+    households:
+      one: {members: [worker, spouse, child, first, second], state_code: {2026: MS}}
+  output: &exhausted
+    # MS 400.11 and 400.12.02. Two allocations of 5964 cover 10000.
+    # (18000 - 600) / 12.
+    ms_wd_countable_unearned_income: [1450.0000, 1450.0000, 0, 0, 0]
+
+- name: One cent below two guaranteed allocations.
+  period: 2026-06
+  input:
+    <<: *partial
+    people:
+      <<: *family
+      spouse: {<<: *reporter, disability_benefits: {2026: 11_927.99}}
+  output: *exhausted
+
+- name: Two guaranteed allocations exactly cover the spouse's income.
+  period: 2026-06
+  input:
+    <<: *partial
+    people:
+      <<: *family
+      spouse: {<<: *reporter, disability_benefits: {2026: 11_928}}
+  output: *exhausted
+
+- name: One cent above two allocations the number of distinct adoptions matters.
+  period: 2026-06
+  input:
+    <<: *partial
+    people:
+      <<: *family
+      spouse: {<<: *reporter, disability_benefits: {2026: 11_928.01}}
+  output:
+    # Unresolved overlap retains only the linked deduction (17400 + 11928.01 - 5964) / 12.
+    ms_wd_countable_unearned_income: [1947.0008, 1947.0008, 0, 0, 0]
+
+- name: An adult eleven years younger cannot explain the count.
+  period: 2026-06
+  input: &gap
+    people: &gap_people
+      worker: *other
+      spouse: *partner
+      child: *child
+      adult: &adult {age: {2026: 33}, person_id: {2026: 4}}
+    marital_units:
+      couple: {members: [worker, spouse]}
+      a: {members: [child]}
+      b: {members: [adult]}
+    tax_units:
+      one: {members: [worker, spouse, child]}
+      two: {members: [adult]}
+    households:
+      one: {members: [worker, spouse, child, adult], state_code: {2026: MS}}
+  output:
+    # MS 400.11 and 400.12.02. (33000 - 5964) / 12.
+    ms_wd_countable_unearned_income: [2253.0000, 2253.0000, 0, 0]
+
+- name: An unlinked adult exactly twelve years younger can explain the count.
+  period: 2026-06
+  input:
+    <<: *gap
+    people:
+      <<: *gap_people
+      adult: {<<: *adult, age: {2026: 32}}
+  output: &no_child
+    # No identified minor child. (18000 + 15600 - 600) / 12.
+    ms_wd_countable_unearned_income: [2750.0000, 2750.0000, 0, 0]
+
+- name: An unlinked adult thirteen years younger can explain the count.
+  period: 2026-06
+  input:
+    <<: *gap
+    people:
+      <<: *gap_people
+      adult: {<<: *adult, age: {2026: 31}}
+  output: *no_child
+
+- name: A minor with two named parents cannot fill a count even without younger adults.
+  period: 2026-06
+  input:
+    <<: *gap
+    people:
+      <<: *gap_people
+      child: {<<: *child, parent_2_id: {2026: 7}}
+  output: *no_child
