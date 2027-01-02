@@ -277,3 +277,178 @@
     # WAC 388-404-0005. The child at 18 and students at 19 and 20
     # give $570 x 12. From 21 the applicant alone gets $450 x 12.
     wa_tanf: [6_840, 6_840, 6_840, 5_400, 5_400]
+
+# WAC 388-404-0005 and DSHS age guidance include the birthday month.
+# WAC 388-478-0020 pays $570 for two or $450 for one from January 2024.
+- name: Nonstudent birthday in December or November of 2024
+  period: 2024
+  input: &birthday_homes
+    people:
+      citizen: &expecting {age: 35, is_pregnant: true, person_id: 1}
+      dec: &december {age: 18, is_in_secondary_school: false, person_id: 2, parent_1_id: 1, social_security_birth_month: 12}
+      daca: &expecting_daca {<<: *expecting, person_id: 3, immigration_status: DACA}
+      dec_d: {<<: *december, person_id: 4, parent_1_id: 3}
+      undocumented: &expecting_undoc {<<: *expecting, person_id: 5, immigration_status: UNDOCUMENTED}
+      dec_u: {<<: *december, person_id: 6, parent_1_id: 5}
+      citizen_n: {<<: *expecting, person_id: 7}
+      nov: &november {<<: *december, person_id: 8, parent_1_id: 7, social_security_birth_month: 11}
+      daca_n: {<<: *expecting_daca, person_id: 9}
+      nov_d: {<<: *november, person_id: 10, parent_1_id: 9}
+      undocumented_n: {<<: *expecting_undoc, person_id: 11}
+      nov_u: {<<: *november, person_id: 12, parent_1_id: 11}
+    marital_units: &birthday_singles
+      citizen: {members: [citizen]}
+      dec: {members: [dec]}
+      daca: {members: [daca]}
+      dec_d: {members: [dec_d]}
+      undocumented: {members: [undocumented]}
+      dec_u: {members: [dec_u]}
+      citizen_n: {members: [citizen_n]}
+      nov: {members: [nov]}
+      daca_n: {members: [daca_n]}
+      nov_d: {members: [nov_d]}
+      undocumented_n: {members: [undocumented_n]}
+      nov_u: {members: [nov_u]}
+    tax_units: *birthday_singles
+    spm_units:
+      a: {members: [citizen, dec]}
+      b: {members: [daca, dec_d]}
+      c: {members: [undocumented, dec_u]}
+      d: {members: [citizen_n, nov]}
+      e: {members: [daca_n, nov_d]}
+      f: {members: [undocumented_n, nov_u]}
+    households:
+      a: {members: [citizen, dec], state_code: WA}
+      b: {members: [daca, dec_d], state_code: WA}
+      c: {members: [undocumented, dec_u], state_code: WA}
+      d: {members: [citizen_n, nov], state_code: WA}
+      e: {members: [daca_n, nov_d], state_code: WA}
+      f: {members: [undocumented_n, nov_u], state_code: WA}
+  output: &birthday_grants
+    # December gives 12 x $570 TANF or 12 x $450 for the child alone.
+    # November gives 11 x $570 plus $450 TANF (citizen) or SFA (DACA).
+    # With an undocumented parent only the child receives 11 x $450.
+    wa_tanf: [6840.0000, 6840.0000, 5400.0000, 6720.0000, 6270.0000, 4950.0000]
+    wa_sfa: [0, 0, 0, 0, 450.0000, 0]
+
+- name: Nonstudent birthday in December or November of 2025
+  period: 2025
+  input: *birthday_homes
+  # Same standards as 2024 for 12 or 11 months, then $450 for an eligible parent.
+  output: *birthday_grants
+
+- name: Nonstudent birthday in December or November of 2026
+  period: 2026
+  input: *birthday_homes
+  # Same standards as 2024 for 12 or 11 months, then $450 for an eligible parent.
+  output: *birthday_grants
+
+- name: Nonstudent birthday in June beside a family with monthly ages
+  period: 2026
+  input:
+    people:
+      mother: *expecting
+      teen: &june_teen
+        age: 18
+        person_id: 2
+        parent_1_id: 1
+        is_in_secondary_school: false
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+      applicant: &monthly_applicant
+        <<: *expecting_daca
+        monthly_age: {2026-01: 35, 2026-02: 35, 2026-03: 35, 2026-04: 35, 2026-05: 35, 2026-06: 35, 2026-07: 35, 2026-08: 35, 2026-09: 35, 2026-10: 35, 2026-11: 35, 2026-12: 35}
+      child: &feb_teen
+        <<: *june_teen
+        person_id: 4
+        parent_1_id: 3
+        monthly_age: {2026-01: 17, 2026-02: 18, 2026-03: 18, 2026-04: 18, 2026-05: 18, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+    marital_units: &monthly_singles
+      mother: {members: [mother]}
+      teen: {members: [teen]}
+      applicant: {members: [applicant]}
+      child: {members: [child]}
+    tax_units: *monthly_singles
+    spm_units:
+      june: &june_unit {members: [mother, teen]}
+      feb: &feb_unit {members: [applicant, child]}
+    households:
+      june: &june_home {members: [mother, teen], state_code: WA}
+      feb: &feb_home {members: [applicant, child], state_code: WA}
+  output:
+    # June gives 6 x $570 + 6 x $450 TANF. February gives 2 x $570
+    # TANF and then 10 x $450 SFA for the applicant with DACA.
+    wa_tanf: [6120.0000, 1140.0000]
+    wa_sfa: [0, 4500.0000]
+    wa_tanf_assistance_unit_size:
+      2026-01: [2, 2]
+      2026-02: [2, 2]
+      2026-03: [2, 1]
+      2026-05: [2, 1]
+      2026-06: [2, 1]
+      2026-07: [1, 1]
+
+- name: Nonstudent birthday in February before a family without monthly ages
+  period: 2026
+  input:
+    people:
+      applicant: *monthly_applicant
+      child: *feb_teen
+      mother: *expecting
+      teen: {age: 18, person_id: 2, parent_1_id: 1, is_in_secondary_school: false}
+    marital_units: *monthly_singles
+    tax_units: *monthly_singles
+    spm_units:
+      feb: *feb_unit
+      undated: *june_unit
+    households:
+      feb: *feb_home
+      undated: *june_home
+  output:
+    # 2 x $570 TANF then 10 x $450 SFA. With no timing information
+    # keep the previous annual grant of 12 x $570 for the other family.
+    wa_tanf: [1140.0000, 6840.0000]
+    wa_sfa: [4500.0000, 0]
+
+- name: Nonstudent birthday with ages 17 to 19 and another person's direct age entry
+  period: 2026
+  input:
+    people:
+      first: *expecting
+      younger: {age: 17, person_id: 2, parent_1_id: 1}
+      second: *expecting_daca
+      turning:
+        age: 18
+        person_id: 4
+        parent_1_id: 3
+        age_in_month: {2026-05: 17, 2026-06: 18, 2026-07: 18}
+      third: {<<: *expecting, person_id: 5}
+      older: {age: 19, person_id: 6, parent_1_id: 5}
+    marital_units: &direct_singles
+      first: {members: [first]}
+      younger: {members: [younger]}
+      second: {members: [second]}
+      turning: {members: [turning]}
+      third: {members: [third]}
+      older: {members: [older]}
+    tax_units: *direct_singles
+    spm_units:
+      a: {members: [first, younger]}
+      b: {members: [second, turning]}
+      c: {members: [third, older]}
+    households:
+      a: {members: [first, younger], state_code: WA}
+      b: {members: [second, turning], state_code: WA}
+      c: {members: [third, older], state_code: WA}
+  output:
+    # $570 for two through June, then $450 SFA for the DACA parent.
+    # At 17 both receive $570 together. At 19 only the parent gets $450.
+    wa_tanf:
+      2026-05: [570.0000, 570.0000, 450.0000]
+      2026-06: [570.0000, 570.0000, 450.0000]
+      2026-07: [570.0000, 0, 450.0000]
+      2026-08: [570.0000, 0, 450.0000]
+    wa_sfa:
+      2026-05: [0, 0, 0]
+      2026-06: [0, 0, 0]
+      2026-07: [0, 450.0000, 0]
+      2026-08: [0, 450.0000, 0]

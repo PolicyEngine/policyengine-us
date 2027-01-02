@@ -1,6 +1,7 @@
 from policyengine_core.periods import instant
 
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states.wa.dshs.tanf.eligibility.wa_tanf_demographic_eligible import (
     get_wa_too_old_for_part_time_school,
 )
@@ -10,6 +11,9 @@ from policyengine_us.variables.gov.states.wa.dshs.tanf.income.wa_tanf_student_ea
 )
 from policyengine_us.variables.gov.usda.snap.eligibility.student.meets_snap_non_parent_student_exception import (
     entered_by_person,
+)
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     has_parent_ids,
@@ -323,9 +327,35 @@ def get_wa_pregnancy_partner(person, period, parameters):
         return partner
     p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
     student = person("is_in_secondary_school", year)
-    child = (person("age", year) < where(student, p.student, p.non_student)) & ~(
+    age = person("age", year)
+    child = (age < where(student, p.student, p.non_student)) & ~(
         get_wa_too_old_for_part_time_school(person, period, parameters)
     )
+    turns_18 = partner & ~student & (age == p.non_student)
+    if np.any(turns_18):
+        # WAC 388-404-0005 and DSHS age guidance include the birthday month.
+        # Without this person's own timing information, keep the prior unit
+        # for the year instead of assuming a partner from January onward.
+        birth_month = person("social_security_birth_month", year)
+        dated = (
+            (birth_month > 0)
+            | reported(person, "monthly_age", period)
+            | reported(person, "age_in_month", period)
+        )
+        # A gap after an entered age of 18 cannot put the child back in.
+        for month in year.get_subperiods(MONTH)[: period.start.month - 1]:
+            if not np.any(turns_18 & ~dated):
+                break
+            entered = reported(person, "monthly_age", month) | reported(
+                person, "age_in_month", month
+            )
+            dated |= entered & (each_age_in_month(person, month) >= p.non_student)
+        child |= turns_18 & (
+            ~dated
+            | (each_age_in_month(person, period) < p.non_student)
+            | (each_age_in_month(person, period.last_month) < p.non_student)
+            | (birth_month >= period.start.month)
+        )
     # Another person's student entry leaves a false value for a missing answer.
     not_entered = has_input_for_period(
         person.simulation, "is_full_time_student", year
