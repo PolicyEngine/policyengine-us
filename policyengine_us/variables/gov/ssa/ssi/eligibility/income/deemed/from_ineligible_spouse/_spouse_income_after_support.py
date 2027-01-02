@@ -50,26 +50,34 @@ def _monthly_earned_income(person, period, spouse, wage_month=None):
     index = (wage_month or period).start.month - 1
     earlier_year = wage_month is not None and wage_month.this_year != year
     adjusted = _net_budget_earnings(
-        person, year, spouse, pay, 0 if earlier_year else index
+        person, year, spouse, pay, 0 if earlier_year else index, year, pay
     )
     if earlier_year:
         prior = _prior_wages(person, wage_month.this_year)
         # Only a missing prior budget falls back to January's net earnings.
         if np.any(prior[index] >= 0):
             earlier = _net_budget_earnings(
-                person, wage_month.this_year, spouse, prior, index
+                person, wage_month.this_year, spouse, prior, index, year, pay
             )
             adjusted = where(prior[index] >= 0, earlier, adjusted)
     return where((spouse >= 0) & complete, max_(0, adjusted), average)
 
 
-def _net_budget_earnings(person, year, spouse, pay, index):
+def _net_budget_earnings(person, year, spouse, pay, index, payment_year, payment_pay):
     # 416.1111(b) allocates annual business earnings within their own year.
     earned = person("ssi_earned_income", year).astype(np.float64)
     annual = person("employment_income", year).astype(np.float64)
     premiums = max_(0, person("pre_tax_health_insurance_premiums", year))
     annual_net = annual - min_(max_(0, annual), premiums)
     monthly_net = pay[index]
+    # Recover business income using the actual annual deduction above.
+    # If last year's premium is unknown, carry back the payment year's
+    # monthly share, even when only two prior wages were entered.
+    if year != payment_year and not has_input_for_period(
+        person.simulation, "pre_tax_health_insurance_premiums", year
+    ):
+        premiums = max_(0, person("pre_tax_health_insurance_premiums", payment_year))
+        pay = payment_pay
     if np.any(premiums > 0):
         # Settle the lowest wages first. Each capped month leaves its
         # unused share for the remaining months, separately for each person.
