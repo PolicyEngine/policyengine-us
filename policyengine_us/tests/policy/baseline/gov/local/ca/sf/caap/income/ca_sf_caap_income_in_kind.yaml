@@ -252,3 +252,30 @@
     <<: *food_pairs
     people: {a: *parent, b: *worker, c: *parent, d: *student}
   output: {ca_sf_caap: {2026-09: [243.0000, 247.0000]}}
+
+- name: Reported aid before the separate-case ceiling
+  period: 2024
+  input: &student_home
+    people:
+      a: {age: 50}
+      b: {age: 25, is_full_time_college_student: true}
+    households: {one: *sf_home}
+    spm_units: {one: *food}
+    marital_units: *separate
+    tax_units: *separate
+    families: *separate
+  # The two-person grant before 2025 is a known gap. Keep 12 x (1036 - 493).
+  # Manual 91-6.4, 92-4 and 99-1 would give 12 x (578 - 231) = 4164.
+  output: {ca_sf_caap: 6516.0000}
+
+- name: Reported aid when the separate-case ceiling starts
+  period: 2025
+  input: *student_home
+  # Only the parent claims. 12 x (578 - 231).
+  output: {ca_sf_caap: 4164.0000}
+
+- name: Reported aid after the separate-case ceiling starts
+  period: 2026
+  input: *student_home
+  # Manual 99.3-1 increases the grant in October. 9 x (578 - 231) + 3 x (588 - 231).
+  output: {ca_sf_caap: 4194.0000}

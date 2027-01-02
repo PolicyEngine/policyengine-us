@@ -272,3 +272,230 @@
       one: {members: [a, b], ca_ala_general_assistance_countable_income: 4991.88}
   # 3 x (336 - 335.99 + 336 - 80).
   output: {ca_ala_general_assistance: 768.0300}
+
+- name: Reported aid with two incomes rounding up
+  period: 2026
+  input: &rounded
+    <<: *pair
+    people:
+      a: &retired {age: 64, taxable_private_pension_income: 500}
+      b: &earner {age: 35, employment_income_before_lsr: 3500}
+    spm_units:
+      one: &sum_entry {members: [a, b], ca_ala_general_assistance_countable_income: 4000}
+  # GA 9-5-0.11 and 9-2-4.21 give 12 x (336 - 41.67) + 3 x (336 - 291.67).
+  output: {ca_ala_general_assistance: 3664.9500}
+
+- name: Reported aid with lower wages rounding up
+  period: 2026
+  input:
+    <<: *rounded
+    people: {a: *retired, b: {<<: *earner, employment_income_before_lsr: 2000}}
+    spm_units:
+      one: {<<: *sum_entry, ca_ala_general_assistance_countable_income: 2500}
+  # 12 x 294.33 + 3 x (336 - 166.67).
+  output: {ca_ala_general_assistance: 4039.9500}
+
+- name: Reported aid with the sum entered in each month
+  period: 2026
+  input:
+    <<: *rounded
+    spm_units:
+      one:
+        members: [a, b]
+        ca_ala_general_assistance_countable_income:
+          2026-01: 333.33
+          2026-02: 333.33
+          2026-03: 333.33
+          2026-04: 333.33
+          2026-05: 333.33
+          2026-06: 333.33
+          2026-07: 333.33
+          2026-08: 333.33
+          2026-09: 333.33
+          2026-10: 333.33
+          2026-11: 333.33
+          2026-12: 333.33
+  # 4000 / 12 rounds to 333.33. Pay 12 x 294.33 + 3 x 44.33.
+  output: {ca_ala_general_assistance: 3664.9500}
+
+- name: Reported aid with the worker first
+  period: 2026
+  input:
+    <<: *rounded
+    people: {a: *earner, b: *retired}
+  # 3 x 44.33 + 12 x 294.33.
+  output: {ca_ala_general_assistance: 3664.9500}
+
+- name: Reported aid beside a household with extra income
+  period: 2026
+  input: &neighbors
+    people:
+      a: *retired
+      b: *earner
+      c: &senior {age: 64}
+      d: &employed {age: 35, employment_income_before_lsr: 3600}
+    households: {one: *home, two: {<<: *home, members: [c, d]}}
+    spm_units:
+      one: *sum_entry
+      two: &extra {members: [c, d], ca_ala_general_assistance_countable_income: 3900}
+    tax_units: *four
+    marital_units: *four
+    families: *four
+  # 12 x 294.33 + 3 x 44.33 and, sharing 25, 12 x 323.50 + 3 x 23.50.
+  output: {ca_ala_general_assistance: [3664.9500, 3952.5000]}
+
+- name: Reported aid with the household with extra income first
+  period: 2026
+  input:
+    <<: *neighbors
+    people: {a: *senior, b: *employed, c: *retired, d: *earner}
+    spm_units:
+      one: {<<: *extra, members: [a, b]}
+      two: {<<: *sum_entry, members: [c, d]}
+  # 12 x 323.50 + 3 x 23.50 and 12 x 294.33 + 3 x 44.33.
+  output: {ca_ala_general_assistance: [3952.5000, 3664.9500]}
+
+- name: Reported aid for married parents with January alone
+  period: 2026
+  input:
+    <<: *quarter
+    spm_units:
+      one: {members: [a, b, c], ca_ala_general_assistance_countable_income: {2026-01: 100}}
+  # GA 9-2-4.21. January 548 + 336 - 100, then only the child for 2 x 336.
+  output: {ca_ala_general_assistance: 1456.0000}
+
+- name: Reported aid for a single parent with January alone
+  period: 2026
+  input: &single_parent
+    <<: *pair
+    people: {a: &single {age: 53, employment_income_before_lsr: 4800}, b: *child}
+    spm_units:
+      one: {members: [a, b], ca_ala_general_assistance_countable_income: {2026-01: 100}}
+  # 2 x 336 - 100 in January, then 2 x 336 for the child.
+  output: {ca_ala_general_assistance: 1244.0000}
+
+- name: Reported aid when January matches annual wages divided by twelve
+  period: 2026
+  input:
+    <<: *trio
+    people: {a: {age: 53, employment_income_before_lsr: 4032}, b: *child, c: {age: 23}}
+    tax_units: &three {<<: *separate, third: {members: [c]}}
+    marital_units: *three
+    families: *three
+    spm_units:
+      one:
+        members: [a, b, c]
+        ca_ala_general_assistance_countable_income: {<<: *schedule, 2026-01: 336, 2026-02: 300, 2026-03: 300}
+  # Three separate cases for three months. 9 x 336 - 336 - 300 - 300.
+  output: {ca_ala_general_assistance: 2088.0000}
+
+- name: Reported aid for married parents with a steady annual report
+  period: 2026
+  input:
+    <<: *quarter
+    spm_units: &steady
+      one: {members: [a, b, c], ca_ala_general_assistance_countable_income: 1200}
+  # 7200 / 12 exceeds 548. Child gets 3 x (336 - 100).
+  output: {ca_ala_general_assistance: 708.0000}
+
+- name: Reported aid with a complete child case and married parents
+  period: 2026
+  input:
+    <<: *quarter
+    people:
+      a: {age: 53, employment_income_before_lsr: 7200}
+      b: *partner
+      c: &reporting_child
+        <<: *child
+        ca_ala_general_assistance_countable_income_person:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 100
+          2026-05: 100
+          2026-06: 100
+          2026-07: 100
+          2026-08: 100
+          2026-09: 100
+          2026-10: 100
+          2026-11: 100
+          2026-12: 100
+    spm_units: *steady
+  # Child reports zero for all three payable months. 3 x (548 - 100 + 336).
+  output: {ca_ala_general_assistance: 2352.0000}
+
+- name: Reported aid with a complete child case and one parent
+  period: 2026
+  input:
+    <<: *single_parent
+    people: {a: *single, b: *reporting_child}
+    spm_units:
+      one: {members: [a, b], ca_ala_general_assistance_countable_income: 1200}
+  # 3 x (336 - 100 + 336).
+  output: {ca_ala_general_assistance: 1716.0000}
+
+- name: Reported aid with the senior's own entry
+  period: 2026
+  input: &complete
+    <<: *pair
+    people:
+      a: {age: 64, ca_ala_general_assistance_countable_income_person: 1800}
+      b: {age: 30, employment_income_before_lsr: 1200}
+    spm_units:
+      one: {members: [a, b], ca_ala_general_assistance_countable_income: 3600}
+  # 12 x (336 - 150) + 3 x (336 - (300 - 150)).
+  output: {ca_ala_general_assistance: 2790.0000}
+
+- name: Reported aid with the worker's own entry
+  period: 2026
+  input:
+    <<: *complete
+    people:
+      a: {age: 64, employment_income_before_lsr: 1200}
+      b: {age: 30, ca_ala_general_assistance_countable_income_person: 1800}
+  # 12 x (336 - (300 - 150)) + 3 x (336 - 150).
+  output: {ca_ala_general_assistance: 2790.0000}
+
+- name: Reported aid around the incomplete case maximum
+  period: 2026
+  input:
+    <<: *complete
+    spm_units:
+      one:
+        members: [a, b]
+        ca_ala_general_assistance_countable_income: {2026-01: 485.99, 2026-02: 486, 2026-03: 486.01}
+  # Below 336 the worker takes the remainder. At and above, split the
+  # excess of 236 or 236.01 equally, giving the last cent to the worker.
+  output:
+    ca_ala_general_assistance_case_income:
+      2026-01: [150.0000, 335.9900]
+      2026-02: [268.0000, 218.0000]
+      2026-03: [268.0000, 218.0100]
+
+- name: Reported aid with two cents to distribute among three seniors
+  period: 2026
+  input: &three_seniors
+    <<: *trio
+    people: {a: *senior, b: *senior, c: *senior}
+    tax_units: *three
+    marital_units: *three
+    families: *three
+    spm_units:
+      one: {members: [a, b, c], ca_ala_general_assistance_countable_income: 12095.52}
+  # GA 9-5-0.11. 12 x (3 x 336 - 1007.96). Last two cases each take a cent.
+  output:
+    ca_ala_general_assistance_case_income: {2026-01: [335.9800, 335.9900, 335.9900]}
+    ca_ala_general_assistance: 0.4800
+
+- name: Reported aid with four cents to distribute among six seniors
+  period: 2026
+  input:
+    people: {a: *senior, b: *senior, c: *senior, d: *senior, e: *senior, f: *senior}
+    households: {one: {<<: *home, members: [a, b, c, d, e, f]}}
+    tax_units: &six {<<: *four, fifth: {members: [e]}, sixth: {members: [f]}}
+    marital_units: *six
+    families: *six
+    spm_units:
+      one: {members: [a, b, c, d, e, f], ca_ala_general_assistance_countable_income: 24190.32}
+  # 12 x (6 x 336 - 2015.86).
+  output: {ca_ala_general_assistance: 1.6800}
