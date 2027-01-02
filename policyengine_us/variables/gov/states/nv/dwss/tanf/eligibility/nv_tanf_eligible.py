@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nv.dwss.tanf.eligibility.nv_tanf_demographic_eligible import (
-    part_time_pupil_at_18,
+    nv_tanf_children_and_part_time_pupils,
 )
 
 
@@ -28,11 +28,14 @@ class nv_tanf_eligible(Variable):
             outside = person("nv_tanf_exclude_outside_earnings", period)
             qualifies = qualifies & member & ~outside
             # A-323: the only child must meet the citizenship requirement.
-            child = person("is_person_demographic_tanf_eligible", period)
             if period.start >= (2020, 12, 31):
+                child, _ = nv_tanf_children_and_part_time_pupils(
+                    person, period, parameters
+                )
                 # Pregnancy is a separate basis for federal eligibility.
-                part_time = part_time_pupil_at_18(person, period, parameters)
-                child = child & (~part_time | person("is_pregnant", period.this_year))
+                child = child | person("is_pregnant", period.this_year)
+            else:
+                child = person("is_person_demographic_tanf_eligible", period)
             qualifies = qualifies & spm_unit.project(
                 spm_unit.any(child & meets_requirement) | ~spm_unit.any(child)
             )

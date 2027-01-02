@@ -1,0 +1,124 @@
+# State plan D, A-323 and C-140.1. No countable income or assets.
+- name: A sibling out of school turns 18 in December
+  period: 2026
+  input:
+    people:
+      parent: &parent {age: 41, immigration_status: CITIZEN}
+      pupil: &part
+        age: 18
+        immigration_status: CITIZEN
+        is_in_secondary_school: true
+        is_full_time_student: false
+        monthly_age: &eighteen
+          2026-01: 18
+          2026-02: 18
+          2026-03: 18
+          2026-04: 18
+          2026-05: 18
+          2026-06: 18
+          2026-07: 18
+          2026-08: 18
+          2026-09: 18
+          2026-10: 18
+          2026-11: 18
+          2026-12: 18
+      sibling:
+        age: 18
+        immigration_status: CITIZEN
+        is_in_secondary_school: false
+        is_in_k12_school: false
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 17
+          2026-12: 18
+    spm_units: &units {unit: &unit {members: [parent, pupil, sibling]}}
+    households: &homes {home: {<<: *unit, state_code: NV}}
+  output:
+    # Parent and 17-year-old only. 11 x ($320 - $0) + $0 = $3,520.
+    nv_tanf:
+      2026: 3520.0000
+      2026-11: 320.0000
+      2026-12: 0.0000
+
+- name: A full-time secondary pupil turns 19 in December
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      pupil: *part
+      sibling:
+        age: 19
+        immigration_status: CITIZEN
+        is_in_secondary_school: true
+        is_full_time_student: true
+        monthly_age: {<<: *eighteen, 2026-12: 19}
+    spm_units: *units
+    households: *homes
+  output:
+    # Parent and full-time pupil through November. 11 x $320 + $0 = $3,520.
+    nv_tanf:
+      2026: 3520.0000
+      2026-11: 320.0000
+      2026-12: 0.0000
+
+- name: A full-time citizen twin qualifies through K-12 beside an undocumented child
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      pupil: *part
+      sibling: &full
+        age: 18
+        immigration_status: CITIZEN
+        monthly_age: *eighteen
+        is_in_k12_school: true
+        is_full_time_student: true
+      younger: &young {age: 7, immigration_status: UNDOCUMENTED}
+    spm_units: {unit: &four {members: [parent, pupil, sibling, younger]}}
+    households: {home: {<<: *four, state_code: NV}}
+  output:
+    # Parent and full-time twin only. 12 x ($320 - $0) = $3,840.
+    nv_tanf: 3840.0000
+
+- name: A citizen parent with two undocumented pupils has no qualifying citizen child
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      pupil: {<<: *part, immigration_status: UNDOCUMENTED}
+      sibling: {<<: *full, immigration_status: UNDOCUMENTED}
+    spm_units: *units
+    households: *homes
+  output:
+    # A-323 excludes the unit all year. 12 x $0 = $0.
+    nv_tanf: 0.0000
+
+- name: Secondary attendance qualifies one family while a 20-year-old cannot qualify another
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      pupil: *part
+      sibling: {<<: *full, is_in_k12_school: false, is_in_secondary_school: true}
+      younger: *young
+      adult: *parent
+      part: *part
+      older: {age: 20, is_in_secondary_school: true, is_full_time_student: true}
+    spm_units:
+      first: *four
+      second: &second {members: [adult, part, older]}
+    households:
+      first: {<<: *four, state_code: NV}
+      second: {<<: *second, state_code: NV}
+  output:
+    # Parent and full-time twin get 12 x $320. No child under 19 qualifies in the second unit.
+    nv_tanf: [3840.0000, 0.0000]

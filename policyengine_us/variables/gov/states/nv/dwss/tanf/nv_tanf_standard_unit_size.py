@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
+from policyengine_us.variables.gov.states.nv.dwss.tanf.eligibility.nv_tanf_demographic_eligible import (
+    nv_tanf_children_and_part_time_pupils,
+)
 
 
 class nv_tanf_meets_immigration_requirement(Variable):
@@ -76,6 +79,13 @@ class nv_tanf_standard_unit_size(Variable):
         limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit.non_student
         minor = person("age_in_month", period) < limit
         excluded |= minor & ~person("nv_tanf_is_assistance_unit_member", period)
+        if period.start >= (2020, 12, 31):
+            # A qualifying sibling keeps the case open, but the part-time
+            # pupil no longer counts toward the C-140.1 standard at 18.
+            child, part_time = nv_tanf_children_and_part_time_pupils(
+                person, period, parameters
+            )
+            excluded |= part_time & spm_unit.project(spm_unit.any(child))
         size = spm_unit("spm_unit_size", year) - spm_unit.sum(excluded)
         # The standards tables start at size one.
         return max_(size, 1)
