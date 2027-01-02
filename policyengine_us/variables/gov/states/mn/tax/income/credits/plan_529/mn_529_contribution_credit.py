@@ -57,7 +57,19 @@ def own_dependents(tax_unit, period):
     # A joint election alone cannot distinguish two couples. A filer's
     # parents can be the oldest pair without being the filing couple.
     candidate = pair & ~marital_unit.any(person("is_parent_of_filer_or_spouse", period))
-    only_pair = tax_unit.sum(candidate) == 2
+    # A false flag on just one member still leaves a possible filing pair.
+    married = (
+        (marital_unit.nb_persons() == 2)
+        & (marital_unit.min(unit) == marital_unit.max(unit))
+        & ~marital_unit.any(person("is_separated", period))
+    )
+    nonfilers = marital_unit.sum(entered & ~filer) == 2
+    rival = (
+        married
+        & ~nonfilers
+        & ~marital_unit.any(person("is_parent_of_filer_or_spouse", period))
+    )
+    only_pair = tax_unit.sum(rival) == 2
     # An adult supporting the return may have pension or interest income
     # instead of wages. Resolve their parent IDs within this return.
     income = (
