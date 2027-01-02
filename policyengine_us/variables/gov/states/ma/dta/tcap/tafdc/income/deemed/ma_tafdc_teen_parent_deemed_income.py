@@ -43,6 +43,9 @@ class ma_tafdc_teen_parent_deemed_income(Variable):
         claimable = person("claimable_as_dependent_on_another_return", year) | person(
             "claimed_as_dependent_on_another_return", year
         )
+        # A dependent on a different filer's return is already accounted
+        # for there. An outside claim alone does not identify the parents.
+        claimable = claimable & ~dependent
         family_size = spm_unit.sum(
             excluded & where(on_parents_return, deeming_parent | dependent, claimable)
         )

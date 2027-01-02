@@ -1,0 +1,36 @@
+- name: Grandson claims the grandmother on his own return
+  # 704.236(A)(1)(a). Only G counts. 38,000 - 2 * 14,580 > 688 * 12.
+  period: 2023
+  input: &grandmother
+    people:
+      G: &g {person_id: 1, age: 45, parent_1_id: 4, is_tax_unit_head: true, employment_income_before_lsr: 38000}
+      T: &teen {person_id: 2, age: 17, parent_1_id: 1, is_tax_unit_head: false, is_tax_unit_dependent: true}
+      B: &child {person_id: 3, age: 1, parent_1_id: 2, is_tax_unit_head: false, is_tax_unit_dependent: true}
+      R: &grand {person_id: 4, age: 71, is_tax_unit_head: false, is_tax_unit_dependent: true, social_security_retirement: 14400, claimed_as_dependent_on_another_return: true}
+      A: &adult {person_id: 5, age: 26, parent_1_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 30000}
+    tax_units:
+      g: {members: [G, T, B]}
+      a: {members: [A, R]}
+    spm_units:
+      s: {members: &five [G, T, B, R, A]}
+    households:
+      h: {members: *five, state_code: MA}
+  output:
+    ma_tafdc: 0.0000
+
+- name: Mother claims grandmother on her own return
+  # 38,000 < 2 * 19,720. Two receive 688 * 12 + 2 * 450.
+  period: 2023
+  input:
+    <<: *grandmother
+    people:
+      G: *g
+      T: *teen
+      B: *child
+      R: {<<: *grand, claimed_as_dependent_on_another_return: false}
+      A: *adult
+    tax_units:
+      g: {members: [G, T, B, R]}
+      a: {members: [A]}
+  output:
+    ma_tafdc: 9_156.0000
