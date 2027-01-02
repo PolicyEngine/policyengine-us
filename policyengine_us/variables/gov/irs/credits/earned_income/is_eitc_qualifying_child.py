@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._newest_entry import newest_entry
 from policyengine_us.variables.household.demographic.person.is_irs_qualifying_child import (
     fails_child_relationship_test,
 )
@@ -110,11 +111,13 @@ class is_eitc_qualifying_child(Variable):
 
     def formula(person, period, parameters):
         # IRC 32(c)(3)(A) applies 152(c), so the child must live with the filer.
-        resident = person("eitc_child_lived_with_taxpayer_more_than_half_year", period)
+        resident = newest_entry(
+            person, "eitc_child_lived_with_taxpayer_more_than_half_year", period
+        )
         child = person("is_irs_qualifying_child", period)
         student = federal_full_time_student(person, period)
         changed = student != person("is_full_time_student", period)
-        released = person("eitc_dependency_claim_released", period)
+        released = newest_entry(person, "eitc_dependency_claim_released", period)
         if not (changed.any() or released.any()):
             return resident & child
         p = parameters(period).gov.irs.dependent.ineligible_age

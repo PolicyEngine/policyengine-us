@@ -632,3 +632,172 @@
   output:
     # Under the existing fallback, 34% of $18,000 exceeds the one-child cap.
     eitc: 4_328.0000
+
+# IRC 32(c)(3)(A) disregards the release under 152(e) but requires
+# residence. In 2025 $22,000 is below $23,350. The one-child credit is
+# min(34% x $22,000, $4,328). The neighbor has no earnings or children.
+- name: Own return - prior release with only the older child at home
+  period: 2025
+  input:
+    <<: *tx_teen_home
+    people: &one_resident
+      parent: &tx_earner {age: 40, employment_income: 22_000}
+      younger: &tx_away
+        <<: *tx_younger
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+      older: &released_teen
+        age: 17
+        is_tax_unit_dependent: false
+        eitc_dependency_claim_released: {2024: true}
+  output:
+    is_eitc_qualifying_child: [false, false, true]
+    eitc_child_count: 1
+    eitc: 4_328.0000
+
+- name: Own return - prior release before a neighbor answering no
+  period: 2025
+  input: &family_first
+    people:
+      <<: *one_resident
+      other: &answers
+        age: 40
+        eitc_dependency_claim_released: {2025: false}
+        eitc_child_lived_with_taxpayer_more_than_half_year: {2025: true}
+    tax_units: *tx_pair
+    families: *tx_pair
+    spm_units: *tx_pair
+    households:
+      first: *tx_family_home
+      second: *tx_single_home
+  output: &one_first
+    is_eitc_qualifying_child: [false, false, true, false]
+    eitc_child_count: [1, 0]
+    eitc: [4_328.0000, 0.0000]
+
+- name: Own return - prior release after a neighbor answering no
+  period: 2025
+  input: &family_last
+    people:
+      other: *answers
+      parent: *tx_earner
+      younger: *tx_away
+      older: *released_teen
+    tax_units: *tx_reverse
+    families: *tx_reverse
+    spm_units: *tx_reverse
+    households:
+      first: *tx_single_home
+      second: *tx_family_home
+  output: &one_last
+    is_eitc_qualifying_child: [false, false, false, true]
+    eitc_child_count: [0, 1]
+    eitc: [0.0000, 4_328.0000]
+
+# IRC 73(a): the teen's $7,200 belongs to the teen. Parent AGI is
+# $22,000 + $0. With both children home, min(40% x $22,000, $7,152).
+- name: Own return - prior release keeps the working teen's wages separate
+  period: 2025
+  input:
+    <<: *tx_teen_home
+    people: &two_residents
+      parent: *tx_earner
+      younger: *tx_younger
+      older: &worker {<<: *released_teen, employment_income: 7_200}
+  output:
+    adjusted_gross_income: 22_000.0000
+    eitc_child_count: 2
+    eitc: 7_152.0000
+
+- name: Own return - working teen before a neighbor answering no
+  period: 2025
+  input:
+    <<: *family_first
+    people:
+      <<: *two_residents
+      other: *answers
+  output:
+    adjusted_gross_income: [22_000.0000, 0.0000]
+    eitc_child_count: [2, 0]
+    eitc: [7_152.0000, 0.0000]
+
+- name: Own return - working teen after a neighbor answering no
+  period: 2025
+  input:
+    <<: *family_last
+    people:
+      other: *answers
+      parent: *tx_earner
+      younger: *tx_younger
+      older: *worker
+  output:
+    adjusted_gross_income: [0.0000, 22_000.0000]
+    eitc_child_count: [0, 2]
+    eitc: [0.0000, 7_152.0000]
+
+- name: Own return - this year's no ends the teen's prior release
+  period: 2025
+  input:
+    <<: *tx_teen_home
+    people:
+      parent: *tx_earner
+      younger: *tx_younger
+      older: &ended
+        <<: *released_teen
+        eitc_dependency_claim_released: {2024: true, 2025: false}
+  output:
+    # Only the younger dependent qualifies, giving the one-child cap.
+    is_eitc_qualifying_child: [false, true, false]
+    eitc_child_count: 1
+    eitc: 4_328.0000
+
+- name: Own return - ended release before the neighbor
+  period: 2025
+  input:
+    <<: *family_first
+    people:
+      parent: *tx_earner
+      younger: *tx_younger
+      older: *ended
+      other: *answers
+  output:
+    is_eitc_qualifying_child: [false, true, false, false]
+    eitc_child_count: [1, 0]
+    eitc: [4_328.0000, 0.0000]
+
+- name: Own return - ended release after the neighbor
+  period: 2025
+  input:
+    <<: *family_last
+    people:
+      other: *answers
+      parent: *tx_earner
+      younger: *tx_younger
+      older: *ended
+  output:
+    is_eitc_qualifying_child: [false, false, true, false]
+    eitc_child_count: [0, 1]
+    eitc: [0.0000, 4_328.0000]
+
+- name: Own return - prior nonresidence before a neighbor answering yes
+  period: 2025
+  input:
+    <<: *family_first
+    people:
+      parent: *tx_earner
+      younger: &still_away
+        <<: *tx_younger
+        eitc_child_lived_with_taxpayer_more_than_half_year: {2024: false}
+      older: &current_release {<<: *released_teen, eitc_dependency_claim_released: true}
+      other: *answers
+  output: *one_first
+
+- name: Own return - prior nonresidence after a neighbor answering yes
+  period: 2025
+  input:
+    <<: *family_last
+    people:
+      other: *answers
+      parent: *tx_earner
+      younger: *still_away
+      older: *current_release
+  output: *one_last

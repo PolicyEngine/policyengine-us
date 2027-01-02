@@ -481,7 +481,10 @@ def _released_children(person, period):
     name = "eitc_dependency_claim_released"
     if simulation is None or not has_input_or_carry_over(simulation, name, period):
         return None
-    return person(name, period)
+    # Import here because newest_entry itself imports model_api.
+    from policyengine_us.variables.gov.states._newest_entry import newest_entry
+
+    return newest_entry(person, name, period)
 
 
 def on_federal_return(person, period):
