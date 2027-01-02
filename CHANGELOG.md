@@ -1,3 +1,14 @@
+## [2.308.6] - 2027-01-02
+
+### Fixed
+
+- Illinois TANF now includes a parent claimed as a dependent by the child's other parent and counts that parent's income when parent IDs or both parents' own-child counts identify a shared child. In 2026, two parents with no income and one child receive $9,384 instead of $7,446.
+  When another person enters a total such as `pension_income` or `social_security`, Illinois TANF restores pensions, interest, dividends, unemployment compensation and Social Security benefits for retirement, survivors or dependents that the entry hides. The model checks whether a parent's calculated SSI remains positive after counting hidden income, disability benefits, savings and a spouse's income. If so, the parent stays outside the case. One child alone with no other income receives $4,128 in 2026, less any amount the parents owe.
+  From October 2018, Illinois TANF compares both parents' identified disability payments, larger first, even when one parent claims the other. If both leave the case, both incomes and both parents' allowances count toward what they owe. The comparison includes hidden Social Security disability benefits of filers and spouses and directly entered disability benefits of claimed parents hidden by another household's total. Other hidden disability benefits of people without SSI, including those before October 2018, and hidden earnings in a family with calculated SSI leave the previous result in place, except for the correction below.
+  Before October 2018, Illinois TANF no longer counts the income of a filer or spouse on SSI, unless an adult in the SPM unit files separately and no parent ID links that adult to a child in the case. The model already left that income out from October 2018.
+  A claimed parent on SSI or with unspecified benefits that could be for their own disability stays outside the case. So does a claimed parent with an identified disability payment who fails the immigration test. Without parent IDs, the model treats a stepparent or adoptive parent less than 12 years older than the child's parent as the second parent, unless that person is claimed and entered as a parent or grandparent of the filer or spouse. The 2026 grant is then $1,938 too high without income, and up to $7,446 too low if a claimed grandparent has retirement or disability benefits. Entering the child's `parent_1_id` resolves it.
+
+
 ## [2.308.5] - 2027-01-02
 
 ### Fixed
