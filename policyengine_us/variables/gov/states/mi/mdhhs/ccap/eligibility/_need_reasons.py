@@ -191,7 +191,8 @@ def own_parents_have_need_reason(person, period, has_need_reason):
         adult = at_home & (units[index] == units) & (age[index] >= 18)
         has_parent |= adult
         eligible = eligible & (~at_home | (adult & ~idle_couple[index]))
-    # An idle guardian in the group ends the aid. A parent isn't a guardian.
+    # An idle guardian in the group ends the aid, unless the guardian has a
+    # child of their own in the household.
     guardian = (
         head_or_spouse
         & idle
