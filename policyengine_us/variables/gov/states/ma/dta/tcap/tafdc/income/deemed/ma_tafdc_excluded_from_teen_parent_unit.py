@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ma.dta.tcap.tafdc.income.deemed.ma_tafdc_teen_parent_own_unit import (
-    teen_parent_choice,
-)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     linked_child_count,
@@ -33,8 +30,7 @@ class ma_tafdc_excluded_from_teen_parent_unit(Variable):
             (second >= 0) & teen_parent[second]
         )
         in_deeming_tax_unit = person.tax_unit.any(deeming_parent)
-        units = person.spm_unit.reference_entity
-        own_unit = units.project(teen_parent_choice(units, period))
+        own_unit = person.spm_unit("ma_tafdc_teen_parent_effective_own_unit", period)
         teen_or_child = teen_parent | child_of_teen_parent
         outside = own_unit & in_deeming_tax_unit
         # The text of 106 CMR 704.320 and 704.305 read for this rule is in force
