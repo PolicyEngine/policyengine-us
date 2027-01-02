@@ -25,4 +25,5 @@ class ok_additions(Variable):
         # back.
         "form_4972_lumpsum_distributions",
         "ok_other_additions",
+        "net_operating_loss_deduction",
     ]

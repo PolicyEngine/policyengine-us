@@ -106,3 +106,19 @@
     # payment => no PNA to retain.
     ky_ssp_eligible: [false]
     ky_ssp_personal_needs_allowance: [0]
+
+- name: Kentucky care home residents retain the Section 9 allowances in 2017.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 70, ky_ssp_category: PCH}
+      person2: {age: 70, ky_ssp_category: FCH}
+    households:
+      first: {members: [person1], state_code: KY}
+      second: {members: [person2], state_code: KY}
+  output:
+    # 921 KAR 2:015E §9(3)-(4). Allowances are part of the standard.
+    ky_ssp_personal_needs_allowance: [60, 40]
+    ssi: [735, 735]
+    ky_ssp: [520, 172]

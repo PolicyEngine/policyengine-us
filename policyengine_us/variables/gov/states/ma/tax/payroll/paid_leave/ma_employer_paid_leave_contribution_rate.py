@@ -6,14 +6,18 @@ class employer_ma_paid_leave_covered_workers(Variable):
     entity = Person
     label = "Employer count of Massachusetts PFML covered individuals"
     documentation = (
-        "Number of covered individuals for the mandatory employer share. "
+        "Under 458 CMR 2.05(2), use the average number of covered individuals "
+        "across pay periods in the previous calendar year. "
         "Zero means none are covered. Use -1 when unknown to fall back to "
         "total employer headcount."
     )
     definition_period = YEAR
     default_value = -1
     defined_for = StateCode.MA
-    reference = "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXII/Chapter175M/Section6"
+    reference = (
+        "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXII/Chapter175M/Section6",
+        "https://www.mass.gov/doc/458-cmr-2-family-and-medical-leave/download#page=12",
+    )
 
 
 class ma_employer_paid_leave_contribution_rate(Variable):

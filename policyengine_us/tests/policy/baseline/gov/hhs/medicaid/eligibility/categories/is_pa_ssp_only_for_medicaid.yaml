@@ -468,8 +468,9 @@
       helped_resident: {age: 70, taxable_private_pension_income: 8_400, ssi_receives_outside_shelter_support: true, pa_ssp_care_home: PERSONAL_CARE}
       # 1,340 - 20 = 1,320 <= 1,330. With the spouse's help it would be 1,671.33.
       home_2: {age: 70, taxable_private_pension_income: 16_080}
-      # At home together the help counts once for both, at the couple's 517:
-      # 1,400 + 517 - 20 = 1,897 is above 1,524.30 and above 1,803.33.
+      # At home together, SSI counts the help once for both, at the couple's 517:
+      # 1,400 + 517 - 20 = 1,897 is above the supplement's 1,524.30. Medicaid leaves
+      # it out (55 Pa. Code 181.81 (5)): 1,400 - 20 = 1,380 is within 1,803.33.
       husband: {age: 70, taxable_private_pension_income: 9_600, ssi_receives_outside_shelter_support: true}
       wife: {age: 70, taxable_private_pension_income: 7_200}
     marital_units:
@@ -485,4 +486,4 @@
       h2: {members: [helped_resident, home_2], state_code: PA}
       h3: {members: [husband, wife], state_code: PA}
   output:
-    medicaid_category: [SSI_RECIPIENT, SENIOR_OR_DISABLED, SSI_RECIPIENT, SENIOR_OR_DISABLED, NONE, NONE]
+    medicaid_category: [SSI_RECIPIENT, SENIOR_OR_DISABLED, SSI_RECIPIENT, SENIOR_OR_DISABLED, SENIOR_OR_DISABLED, SENIOR_OR_DISABLED]

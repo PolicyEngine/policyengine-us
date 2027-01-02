@@ -384,3 +384,241 @@
     marital_units: {}
   output:
     is_medicaid_long_term_care_home_equity_eligible: [true, false, true, false]
+
+# 2026 CMS limits. TX and DE use $752,000, WA uses $1,130,000.
+# With full ownership and no liens, $900,000 is $148,000 over the floor.
+- name: Annual and monthly home equity tests agree at both federal limits.
+  period: 2026
+  input:
+    people:
+      tx_floor: &floor
+        age: 70
+        is_medicaid_eligible: true
+        receives_medicaid_long_term_care_services: true
+        medicaid_home_equity_limit_family_exception: false
+        home_equity: 752_000
+        medicaid_ltss_setting: {2026-01: INSTITUTIONAL}
+        medicaid_ltss_home_market_value: {2026-01: 752_000}
+        medicaid_ltss_home_ownership_share: {2026-01: 1}
+      tx_over: &over
+        <<: *floor
+        home_equity: 752_001
+        medicaid_ltss_home_market_value: {2026-01: 752_001}
+      tx_middle: &middle
+        <<: *floor
+        home_equity: 900_000
+        medicaid_ltss_home_market_value: {2026-01: 900_000}
+      tx_max: &maximum
+        <<: *floor
+        home_equity: 1_130_000
+        medicaid_ltss_home_market_value: {2026-01: 1_130_000}
+      tx_above: &above
+        <<: *floor
+        home_equity: 1_130_001
+        medicaid_ltss_home_market_value: {2026-01: 1_130_001}
+      de_floor: *floor
+      de_over: *over
+      de_middle: *middle
+      de_max: *maximum
+      de_above: *above
+      wa_floor: *floor
+      wa_over: *over
+      wa_middle: *middle
+      wa_max: *maximum
+      wa_above: *above
+    households:
+      tx: {members: [tx_floor, tx_over, tx_middle, tx_max, tx_above], state_code: TX}
+      de: {members: [de_floor, de_over, de_middle, de_max, de_above], state_code: DE}
+      wa: {members: [wa_floor, wa_over, wa_middle, wa_max, wa_above], state_code: WA}
+    marital_units: {}
+  output:
+    is_medicaid_long_term_care_home_equity_eligible: &results
+      [true, false, false, false, false,
+       true, false, false, false, false,
+       true, true, true, true, false]
+    is_medicaid_long_term_care_eligible: *results
+    medicaid_ltss_home_equity_eligible:
+      2026-01: *results
+
+# WY-26-0004 increases $752,000 to $1,000,000 in July. Annual uses January.
+- name: Wyoming applies its new election only from July.
+  period: 2026
+  input:
+    state_code: WY
+    receives_medicaid_long_term_care_services: true
+    home_equity: 900_000
+    medicaid_ltss_setting: {2026-06: INSTITUTIONAL, 2026-07: INSTITUTIONAL}
+    medicaid_ltss_home_market_value: {2026-06: 900_000, 2026-07: 900_000}
+    medicaid_ltss_home_ownership_share: {2026-06: 1, 2026-07: 1}
+  output:
+    is_medicaid_long_term_care_home_equity_eligible: false
+    medicaid_ltss_home_equity_eligible:
+      2026-06: false
+      2026-07: true
+
+# The indexed floor rises above $752,000 but remains below $900,000.
+- name: Texas applies the uprated minimum in 2027.
+  period: 2027
+  input:
+    people:
+      above_old: {receives_medicaid_long_term_care_services: true, home_equity: 752_001}
+      above_new: {receives_medicaid_long_term_care_services: true, home_equity: 900_000}
+    households:
+      texas: {members: [above_old, above_new], state_code: TX}
+    marital_units: {}
+  output:
+    is_medicaid_long_term_care_home_equity_eligible: [true, false]
+
+# The $1 million non-agricultural ceiling leaves the lower DE election
+# intact. A continuously eligible pre-2006 applicant is exempt.
+- name: Delaware retains its lower limit and grandfathering in 2028.
+  period: 2028
+  input:
+    people:
+      new: {receives_medicaid_long_term_care_services: true, home_equity: 1_000_000}
+      exempt:
+        receives_medicaid_long_term_care_services: true
+        home_equity: 1_000_001
+        medicaid_ltss_grandfathered_pre_2006_home_equity: {2028-01: true}
+    households:
+      delaware: {members: [new, exempt], state_code: DE}
+    marital_units: {}
+  output:
+    is_medicaid_long_term_care_home_equity_eligible: [false, true]
+
+# P.L. 109-171 § 6014(b). Only uninterrupted pre-2006 coverage still
+# reported in January exempts a home $448,000 above the Texas limit.
+- name: Annual home screen with ended coverage first
+  period: 2026
+  input:
+    people:
+      ended: &ended_coverage
+        age: 70
+        receives_medicaid_long_term_care_services: true
+        home_equity: 1_200_000
+        medicaid_ltss_grandfathered_pre_2006_home_equity: {2025-11: true}
+      unbroken: &current_coverage
+        <<: *ended_coverage
+        medicaid_ltss_grandfathered_pre_2006_home_equity: {2026-01: true}
+    households:
+      a: {members: [ended], state_code: TX}
+      b: {members: [unbroken], state_code: TX}
+    marital_units: {}
+  output:
+    is_medicaid_long_term_care_home_equity_eligible: [false, true]
+
+- name: Annual home screen with unbroken coverage first
+  period: 2026
+  input:
+    people:
+      unbroken: *current_coverage
+      ended: *ended_coverage
+    households:
+      b: {members: [unbroken], state_code: TX}
+      a: {members: [ended], state_code: TX}
+    marital_units: {}
+  output:
+    is_medicaid_long_term_care_home_equity_eligible: [true, false]
+
+- name: Annual home screen outside long-term care needs no state name
+  period: 2026
+  input:
+    people:
+      samoa: &outside_care {age: 70, home_equity: 700_000}
+      micronesia: *outside_care
+      marshall: *outside_care
+    households:
+      a: {members: [samoa], state_fips: 60}
+      b: {members: [micronesia], state_fips: 64}
+      c: {members: [marshall], state_fips: 68}
+    marital_units: {}
+  output:
+    # 42 USC 1396p(f)(1) restricts only long-term care services.
+    is_medicaid_long_term_care_home_equity_eligible: [true, true, true]
+
+# CMS 2026 minimum under 42 USC 1396p(f)(1). $700,000 is $52,000 below
+# $752,000. Each owner passes even without a corresponding state name.
+- name: Annual FIPS screen in American Samoa alone
+  period: 2026
+  input: &island_owner
+    age: 70
+    receives_medicaid_long_term_care_services: true
+    home_equity: 700_000
+    state_fips: 60
+  output: &below_floor
+    is_medicaid_long_term_care_home_equity_eligible: true
+
+- name: Annual FIPS screen in Micronesia alone
+  period: 2026
+  input: {<<: *island_owner, state_fips: 64}
+  output: *below_floor
+
+- name: Annual FIPS screen in the Marshall Islands alone
+  period: 2026
+  input: {<<: *island_owner, state_fips: 68}
+  output: *below_floor
+
+- name: Annual FIPS screen in Texas and three homes without state names
+  period: 2026
+  input:
+    people:
+      texan: &in_care {age: 70, receives_medicaid_long_term_care_services: true, home_equity: 700_000}
+      samoa: *in_care
+      micronesia: *in_care
+      marshall: *in_care
+    households:
+      tx: &texas_home {members: [texan], state_fips: 48}
+      as: &samoa_home {members: [samoa], state_fips: 60}
+      fm: &micronesia_home {members: [micronesia], state_fips: 64}
+      mh: &marshall_home {members: [marshall], state_fips: 68}
+    marital_units: {}
+  output: &all_below
+    is_medicaid_long_term_care_home_equity_eligible: [true, true, true, true]
+
+- name: Annual FIPS screen with Texas last
+  period: 2026
+  input:
+    people: {marshall: *in_care, micronesia: *in_care, samoa: *in_care, texan: *in_care}
+    households: {mh: *marshall_home, fm: *micronesia_home, as: *samoa_home, tx: *texas_home}
+    marital_units: {}
+  output: *all_below
+
+# An owner outside care passes regardless of equity under 1396p(f)(1).
+- name: Annual FIPS screen in Texas beside an owner outside care
+  period: 2026
+  input:
+    people: {texan: *in_care, samoa: *outside_care}
+    households: {tx: *texas_home, as: *samoa_home}
+    marital_units: {}
+  output:
+    is_medicaid_long_term_care_home_equity_eligible: [true, true]
+
+- name: Annual FIPS screen with the owner outside care first
+  period: 2026
+  input:
+    people: {samoa: *outside_care, texan: *in_care}
+    households: {as: *samoa_home, tx: *texas_home}
+    marital_units: {}
+  output:
+    is_medicaid_long_term_care_home_equity_eligible: [true, true]
+
+# Texas MEPD Appendix XXXI. $900,000 exceeds $752,000 by $148,000.
+- name: Annual FIPS screen keeps the Texas limit beside American Samoa
+  period: 2026
+  input:
+    people:
+      texan: &above_texas {<<: *in_care, home_equity: 900_000}
+      samoa: *in_care
+    households: {tx: *texas_home, as: *samoa_home}
+    marital_units: {}
+  output:
+    is_medicaid_long_term_care_home_equity_eligible: [false, true]
+
+- name: Annual FIPS screen keeps the Texas limit with American Samoa first
+  period: 2026
+  input:
+    people: {samoa: *in_care, texan: *above_texas}
+    households: {as: *samoa_home, tx: *texas_home}
+    marital_units: {}
+  output:
+    is_medicaid_long_term_care_home_equity_eligible: [true, false]

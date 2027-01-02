@@ -1,0 +1,12 @@
+description: Illinois exempts TANF recipients from work activities starting at this age.
+# July 4, 2025 extended SNAP's time limit to ages 55-64.
+# Before July these recipients were exempt from the time limit by age.
+values:
+  2025-07-01: 60
+metadata:
+  unit: year
+  period: year
+  label: Illinois TANF work exemption age
+  reference:
+    - title: 89 Ill. Adm. Code 112.71(a)(3)
+      href: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-112.71

@@ -11,13 +11,13 @@ metadata:
       href: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules/2700-AABD.pdf#page=44
 
 NONE:
-  2026-01-01: 0
+  1996-07-01: 0
 
 FULL:
-  2026-01-01: 1
+  1996-07-01: 1
 
 PARTIAL_67:
-  2026-01-01: 0.67
+  1996-07-01: 0.67
 
 PARTIAL_34:
-  2026-01-01: 0.34
+  1996-07-01: 0.34

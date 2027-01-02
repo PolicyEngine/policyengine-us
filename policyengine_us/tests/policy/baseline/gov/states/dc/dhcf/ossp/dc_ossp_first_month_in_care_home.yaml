@@ -1,0 +1,109 @@
+- name: July 15 birthday in a small adult foster care home
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DC
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    dc_ossp_in_adult_foster_care: true
+    dc_ossp_facility_size: 30
+  output:
+    # August through December at code A give 5 × $681 and 5 × $994.
+    dc_ossp: 3_405.0000
+    ssi: 4_970.0000
+
+- name: July 15 birthday in a large adult foster care home
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DC
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    dc_ossp_in_adult_foster_care: true
+    dc_ossp_facility_size: 60
+  output:
+    # August through December at code B give 5 × $791 and 5 × $994.
+    dc_ossp: 3_955.0000
+    ssi: 4_970.0000
+
+- name: July 15 birthday in a medical facility where Medicaid pays most costs
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DC
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+  output:
+    # August through December at code G give 5 × $79 and 5 × $30.
+    dc_ossp: 395.0000
+    ssi: 150.0000
+
+- name: Missing birth month preserves the full small home award
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DC
+    age: 65
+    dc_ossp_in_adult_foster_care: true
+    dc_ossp_facility_size: 30
+  output:
+    # Annual eligibility gives 12 × $681 and 12 × $994.
+    dc_ossp: 8_172.0000
+    ssi: 11_928.0000
+
+- name: Only the first household has a known birth month
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      known:
+        age: 65
+        social_security_birth_month: 7
+        social_security_birth_day: 15
+        dc_ossp_in_adult_foster_care: true
+        dc_ossp_facility_size: 30
+      blank:
+        age: 65
+        dc_ossp_in_adult_foster_care: true
+        dc_ossp_facility_size: 30
+    tax_units:
+      t1: {members: [known]}
+      t2: {members: [blank]}
+    households:
+      h1: {members: [known], state_code: DC}
+      h2: {members: [blank], state_code: DC}
+  output:
+    # August and January starts give [5, 12] months × $681 and $994.
+    dc_ossp: [3_405.0000, 8_172.0000]
+    ssi: [4_970.0000, 11_928.0000]
+
+- name: Only the second household has a known birth month
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      blank:
+        age: 65
+        dc_ossp_in_adult_foster_care: true
+        dc_ossp_facility_size: 30
+      known:
+        age: 65
+        social_security_birth_month: 7
+        social_security_birth_day: 15
+        dc_ossp_in_adult_foster_care: true
+        dc_ossp_facility_size: 30
+    tax_units:
+      t1: {members: [blank]}
+      t2: {members: [known]}
+    households:
+      h1: {members: [blank], state_code: DC}
+      h2: {members: [known], state_code: DC}
+  output:
+    # January and August starts give [12, 5] months × $681 and $994.
+    dc_ossp: [8_172.0000, 3_405.0000]
+    ssi: [11_928.0000, 4_970.0000]

@@ -485,3 +485,66 @@
     hi_itemizes_effective: false
     # Hawaii: 8,000 + min(1,000 gift, 1,000 cap, 60% x 1,000) = 8,600.
     hi_deductions: 8_600
+
+- name: Hawaii keeps the scholarship gift excluded federally under IRC 25F(e).
+  period: 2027
+  input:
+    state_code: HI
+    filing_status: SINGLE
+    age: 40
+    employment_income: 90_000
+    charitable_cash_donations: 1_500
+    federal_scholarship_qualified_contributions: 1_500
+    federal_scholarship_state_tax_credit: 0
+    hi_tip_income_deduction: 0
+  output:
+    federal_scholarship_charitable_cash_donations: 0
+    charitable_deduction_for_non_itemizers: 0
+    hi_itemizes: false
+    # HRS 235-2.3(b)(1) excludes section 25F. Add min(1,500, 1,000, 54,000).
+    hi_deductions: 9_000
+
+- name: The Hawaii scholarship gift makes the standard deduction better than $8,500 itemized.
+  period: 2027
+  input:
+    state_code: HI
+    filing_status: SINGLE
+    age: 40
+    employment_income: 90_000
+    charitable_cash_donations: 1_500
+    federal_scholarship_qualified_contributions: 1_500
+    hi_itemized_deductions: 8_500
+  output:
+    hi_itemizes: false
+    hi_deductions: 9_000
+
+- name: Hawaii still itemizes one dollar above the standard deduction plus charity.
+  period: 2027
+  input:
+    state_code: HI
+    filing_status: SINGLE
+    age: 40
+    employment_income: 90_000
+    charitable_cash_donations: 1_500
+    federal_scholarship_qualified_contributions: 1_500
+    hi_itemized_deductions: 9_001
+  output:
+    hi_itemizes: true
+    hi_deductions: 9_001
+
+- name: Hawaii reduces a scholarship gift only by the applicable state credit.
+  period: 2027
+  input:
+    state_code: HI
+    filing_status: SINGLE
+    age: 40
+    employment_income: 90_000
+    charitable_cash_donations: 1_000
+    federal_scholarship_qualified_contributions: 1_000
+    federal_scholarship_state_tax_credit: 400
+  output:
+    # One payment. $400 exceeds 15% of $1,000, leaving $600 for Hawaii.
+    charitable_cash_donations_50_pct_after_state_credits: 600
+    federal_scholarship_tax_credit_person: 600
+    federal_scholarship_charitable_cash_donations: 0
+    hi_deductions: 8_600

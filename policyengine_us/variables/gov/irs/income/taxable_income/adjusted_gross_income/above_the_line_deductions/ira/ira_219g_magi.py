@@ -22,6 +22,13 @@ def ira_219g_magi_amount(tax_unit, period, parameters, excluded_sources=()):
     gross = 0
     for source in sources:
         gross += on_return * max_(0, add(person, period, [source]))
+    # Section 131 and IRS Notice 2014-7 leave qualified Medicaid waiver pay
+    # out of gross income, and section 219(g)(3)(A) doesn't add it back.
+    if (
+        period.start.year >= 2014
+        and "irs_employment_income" in irs.gross_income.sources
+    ):
+        gross -= on_return * person("excluded_medicaid_waiver_payments", period)
     gross = tax_unit.sum(gross)
     # 219(g)(3)(A)(i): after section 86 (benefits figured before the IRA
     # deduction, Pub. 590-A App. B Worksheet 1 line 17).
@@ -50,6 +57,8 @@ class ira_219g_magi(Variable):
     definition_period = YEAR
     reference = (
         "https://www.law.cornell.edu/uscode/text/26/219#g_3_A",
+        "https://uscode.house.gov/us/usc/t26/s131/",
+        "https://www.irs.gov/pub/irs-drop/n-14-07.pdf",
         "https://www.irs.gov/publications/p590a",
     )
 

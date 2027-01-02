@@ -127,3 +127,16 @@
     # With 816.90 the needs would be 997.58, below 1,004, and the aid 0.
     il_aabd_countable_income: 1_004 # 1,029 - 25
     il_aabd: 28.58 # 1,032.58 - 1,004
+
+# Illinois DHS WAG 25-06-01 dates the adjustment to March in 2017.
+- name: Illinois keeps the previous grant adjustment through February 2017.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+  output:
+    il_aabd_grant_amount:
+      2017-01: 554.90
+      2017-02: 554.90
+      2017-03: 556.90
+      2017-12: 556.90

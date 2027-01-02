@@ -1,9 +1,19 @@
 from copy import copy
 from functools import wraps
 
+from policyengine_core.periods import period as to_period
 from policyengine_core.simulations import SimulationBuilder
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.irs.credits.cdcc.cdcc_earned_income import (
+    care_earnings,
+)
+
+
+def _stored_period(key):
+    """Core stores a month's entry of an annual variable for the year it starts."""
+    when = to_period(key)
+    return str(when if when.unit == YEAR else when.start.period(YEAR))
 
 
 def _preserve_sparse_earnings(finalize):
@@ -13,22 +23,35 @@ def _preserve_sparse_earnings(finalize):
     def finalize_earnings(builder, population):
         if population.entity.key == TaxUnit.key and population.simulation is not None:
             entries = {}
-            for name in ("head_earned", "spouse_earned", "min_head_spouse_earned"):
-                for year, (values, rows) in (
-                    getattr(builder, "input_rows", {}).get(name, {}).items()
-                ):
-                    if (
-                        len(rows) == len(values)
-                        or builder.input_buffer.get(name, {}).get(year) is not values
-                    ):
+            for name in (
+                "head_earned",
+                "spouse_earned",
+                "min_head_spouse_earned",
+                "cdcc_earned_income",
+                "adjusted_earnings",
+            ):
+                noted = getattr(builder, "input_rows", {}).get(name, {})
+                personal = name in ("cdcc_earned_income", "adjusted_earnings")
+                plural = (Person if personal else TaxUnit).plural
+                # A row's own annual entry replaces its entry for a month.
+                for key in sorted(noted, key=lambda key: to_period(key).unit == YEAR):
+                    values, rows = noted[key]
+                    if builder.input_buffer.get(name, {}).get(key) is not values:
                         continue
-                    mask = np.zeros(len(values), dtype=bool)
-                    mask[list(rows)] = True
-                    repeats = builder.get_count("tax_units") // len(values)
-                    entries[name, year] = (
-                        np.tile(mask, repeats),
-                        np.tile(values, repeats),
+                    count = builder.get_count(plural)
+                    mask, amounts = entries.setdefault(
+                        (name, _stored_period(key)),
+                        (np.zeros(count, dtype=bool), np.zeros(count, np.float32)),
                     )
+                    # Axes repeat the situation's rows in every cell.
+                    cell_rows = np.arange(count) % builder.entity_counts[plural]
+                    given = np.isin(cell_rows, list(rows))
+                    mask[given] = True
+                    amounts[given] = np.tile(values, count // len(values))[given]
+            # Core keeps the entries that cover everybody.
+            entries = {
+                slot: entry for slot, entry in entries.items() if not entry[0].all()
+            }
             if entries:
                 population.simulation._cdcc_entries = entries
                 # A combined input bypasses the formula altogether. Keep sparse
@@ -38,9 +61,9 @@ def _preserve_sparse_earnings(finalize):
                     builder = copy(builder)
                     builder.input_buffer = builder.input_buffer.copy()
                     builder.input_buffer[name] = {
-                        year: values
-                        for year, values in builder.input_buffer[name].items()
-                        if (name, year) not in entries
+                        key: values
+                        for key, values in builder.input_buffer[name].items()
+                        if (name, _stored_period(key)) not in entries
                     }
         return finalize(builder, population)
 
@@ -56,12 +79,12 @@ if not getattr(
     )
 
 
-def earnings_entry(tax_unit, name, period):
+def earnings_entry(population, name, period):
     """Return an annual mask and amounts, or None for a calculated variable."""
-    simulation = tax_unit.simulation
+    simulation = population.simulation
     sparse = getattr(simulation, "_cdcc_entries", {}).get((name, str(period)))
     if has_input_for_period(simulation, name, period):
-        values = tax_unit(name, period)
+        values = population(name, period)
         if (
             sparse is None
             or name == "min_head_spouse_earned"
@@ -78,13 +101,27 @@ def exclusion_earnings(tax_unit, period, role):
     name = f"{role}_earned"
     amount = tax_unit(name, period)
     entry = earnings_entry(tax_unit, name, period)
-    if entry is None or entry[0].all():
+    if entry is not None and entry[0].all():
         return amount
     person = tax_unit.members
-    calculated = tax_unit.sum(
-        person(f"is_tax_unit_{role}", period) * person("cdcc_earned_income", period)
-    )
-    return where(entry[0], amount, calculated)
+    personal = earnings_entry(person, "cdcc_earned_income", period)
+    is_role = person(f"is_tax_unit_{role}", period)
+    if personal is not None:
+        entered, earnings = personal
+        missing = is_role & ~entered
+        # Lines 18 and 19 omit benefits. Before the self-employment rates
+        # start, only a person's own adjusted earnings can restore their row.
+        if period.start.year < 2013:
+            adjusted = earnings_entry(person, "adjusted_earnings", period)
+            missing = missing & (adjusted is not None and adjusted[0])
+        if missing.any():
+            earnings = where(missing, care_earnings(person, period), earnings)
+    elif entry is None:
+        return amount
+    else:
+        earnings = person("cdcc_earned_income", period)
+    calculated = tax_unit.sum(is_role * earnings)
+    return calculated if entry is None else where(entry[0], amount, calculated)
 
 
 def lesser_head_spouse_earned(

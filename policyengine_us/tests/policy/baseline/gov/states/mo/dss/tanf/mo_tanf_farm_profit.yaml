@@ -1,0 +1,288 @@
+- name: Farm earnings receive the work and earnings deductions
+  period: 2026
+  input: &home
+    people: &people
+      parent: {age: 35, farm_operations_income: 6_000}
+      older: {age: 8}
+      younger: {age: 5}
+    tax_units: &unit
+      unit: {members: &members [parent, older, younger]}
+    spm_units: *unit
+    households:
+      home: {members: *members, state_code: MO}
+  # 12 × floor(292 - (500 - 90 - 30) × 2/3) = 12 × 38.
+  output: &reduced {mo_tanf: 456}
+
+- name: Schedule C earnings get the same deductions
+  period: 2026
+  input: {<<: *home, people: {<<: *people, parent: {age: 35, self_employment_income: 6_000}}}
+  output: *reduced  # 12 × 38
+
+- name: Farm earnings leave exactly the minimum
+  period: 2026
+  input: {<<: *home, people: {<<: *people, parent: {age: 35, farm_operations_income: 6_516}}}
+  output: {mo_tanf: 120}  # 12 × (292 - (543 - 120) × 2/3)
+
+- name: Schedule C earnings leave exactly the minimum
+  period: 2026
+  input: {<<: *home, people: {<<: *people, parent: {age: 35, self_employment_income: 6_516}}}
+  output: {mo_tanf: 120}  # 12 × 10
+
+- name: Another dollar a month leaves less than the minimum
+  period: 2026
+  input: {<<: *home, people: {<<: *people, parent: {age: 35, farm_operations_income: 6_528}}}
+  output: {mo_tanf: 0}  # floor(292 - 424 × 2/3) = 9 < 10
+
+- name: Schedule C earnings leave less than the minimum
+  period: 2026
+  input: {<<: *home, people: {<<: *people, parent: {age: 35, self_employment_income: 6_528}}}
+  output: {mo_tanf: 0}  # 9 < 10
+
+- name: High farm profit exceeds the gross limit
+  period: 2026
+  input: {<<: *home, people: {<<: *people, parent: {age: 35, farm_operations_income: 48_000}}}
+  output: {mo_tanf: 0}  # 48,000 / 12 = 4,000
+
+- name: High Schedule C profit exceeds the gross limit
+  period: 2026
+  input: {<<: *home, people: {<<: *people, parent: {age: 35, self_employment_income: 48_000}}}
+  output: {mo_tanf: 0}  # 48,000 / 12 = 4,000
+
+- name: Working partner
+  period: 2026
+  input: {<<: *home, people: {<<: *people, parent: {age: 35, partnership_income: 6_000}}}
+  output: *reduced  # 500 monthly gives 12 × 38
+
+- name: Farm and partnership share one set of deductions
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 35, farm_operations_income: 3_000, partnership_income: 3_000}}
+  output: *reduced  # 250 + 250 = 500 monthly
+
+- name: Subtract the passive portion
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 35, partnership_income: 9_000, passive_partnership_s_corp_income: 3_000}
+  output: *reduced  # (9,000 - 3,000) / 12 = 500
+
+- name: K-1 box 14 alone
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 35, partnership_self_employment_net_earnings: 6_000}
+  output: *reduced  # 6,000 / 12 = 500
+
+- name: No entries
+  period: 2026
+  input: {<<: *home, people: {<<: *people, parent: {age: 35}}}
+  output: &full {mo_tanf: 3_504}  # 12 × 292
+
+- name: Website zeros
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent:
+        age: 35
+        farm_operations_income: 0
+        partnership_income: 0
+        passive_partnership_s_corp_income: 0
+        partnership_self_employment_net_earnings: 0
+        farm_rent_income: 0
+  output: *full  # 12 × 292
+
+- name: Farm loss cannot reduce wages
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 35, employment_income: 6_000, farm_operations_income: -10_000}}
+  output: *reduced  # 500 + 0 monthly
+
+- name: Partnership loss cannot reduce wages
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 35, employment_income: 6_000, partnership_income: -10_000}}
+  output: *reduced  # 500 + 0 monthly
+
+- name: S corporation profit alone
+  period: 2026
+  input: {<<: *home, people: {<<: *people, parent: {age: 35, s_corp_income: 24_000}}}
+  output: *full  # 12 × 292
+
+- name: Undivided partnership and S corporation total
+  period: 2026
+  input: {<<: *home, people: {<<: *people, parent: {age: 35, partnership_s_corp_income: 24_000}}}
+  output: *full  # 12 × 292
+
+- name: Fully passive partnership
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 35, partnership_income: 24_000, passive_partnership_s_corp_income: 24_000}
+  output: *full  # 24,000 - 24,000 = 0
+
+- name: Farm rent already counts once
+  period: 2026
+  input: {<<: *home, people: {<<: *people, parent: {age: 35, farm_rent_income: 1_200}}}
+  output: {mo_tanf: 2_304}  # 12 × (292 - 100)
+
+- name: Grandfather files separately
+  period: 2026
+  input:
+    <<: *home
+    people: &generations
+      parent: {age: 55, farm_operations_income: 24_000}
+      older: {age: 25}
+      younger: {age: 3}
+    tax_units:
+      filer: {members: [parent]}
+      mother: {members: [older, younger]}
+  output: {mo_tanf: 2_808}  # Mother and child, 12 × 234
+
+- name: Grandfather claims mother and child
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *generations
+      older: {age: 25, is_tax_unit_dependent: true}
+      younger: {age: 3, is_tax_unit_dependent: true}
+  output: {mo_tanf: 2_808}  # 12 × 234
+
+- name: Grandmother raising a grandchild
+  period: 2026
+  input:
+    people:
+      g: {age: 60, farm_operations_income: 24_000, is_grandparent_raising_grandchild: true}
+      c: {age: 8}
+    tax_units: &pair {unit: {members: [g, c]}}
+    spm_units: *pair
+    households: {home: {members: [g, c], state_code: MO}}
+  output: {mo_tanf: 2_808}  # Preserve 12 × 234
+
+- name: Secondary pupil earnings excluded
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 35}
+      older: {age: 16, is_full_time_student: true, is_in_secondary_school: true, farm_operations_income: 6_000}
+  output: *full  # 12 × 292
+
+- name: Only the first family has farm profit
+  period: 2026
+  input: &two
+    people: &both
+      <<: *people
+      parent: &farm {age: 35, farm_operations_income: 48_000}
+      other: &none {age: 35}
+      a: {age: 8}
+      b: {age: 5}
+    tax_units: &units
+      first: {members: *members}
+      second: {members: &others [other, a, b]}
+    spm_units: *units
+    households:
+      first: {members: *members, state_code: MO}
+      second: {members: *others, state_code: MO}
+  output: {mo_tanf: [0, 3_504]}  # 4,000 monthly versus zero, 12 × 292
+
+- name: Only the second family has farm profit
+  period: 2026
+  input: {<<: *two, people: {<<: *both, parent: *none, other: *farm}}
+  output: {mo_tanf: [3_504, 0]}  # 12 × 292 versus zero
+
+- name: Texas keeps its own rule
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 35, farm_operations_income: 12_000}}
+    households: {home: {members: *members, state_code: TX}}
+  output: {tx_tanf: 4_602}  # Preserve the baseline at 12,000 / 12 = 1,000 monthly.
+
+- name: Adult student earns farm profit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: &head {age: 46}
+      older: {age: 19, is_full_time_student: true, farm_operations_income: 7_800}
+      younger: &child {age: 10}
+    marital_units:
+      parent: {members: [parent]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+  output: {mo_tanf: 2_808}  # Siblings aged 19 or older are outside the unit, 12 × 234.
+
+- name: Grown child inferred as spouse
+  period: 2026
+  input:
+    <<: *home
+    people: {parent: {age: 45}, older: {age: 23, farm_operations_income: 24_000}, younger: {age: 8}}
+  output: *full  # A 22-year gap leaves the case unclear.
+
+- name: Spouse earns profit at a 12-year gap
+  period: 2026
+  input: {<<: *home, people: {parent: *head, older: {age: 34, farm_operations_income: 6_000}, younger: *child}}
+  output: *full  # The spouse could be a grown child.
+
+- name: Spouse earns profit at an 11.5-year gap
+  period: 2026
+  input: {<<: *home, people: {parent: *head, older: {age: 34.5, farm_operations_income: 6_000}, younger: *child}}
+  output: *reduced  # Less than 12 years, so count the profit.
+
+- name: Spouse earns profit at an 11-year gap
+  period: 2026
+  input: {<<: *home, people: {parent: *head, older: {age: 35, farm_operations_income: 6_000}, younger: *child}}
+  output: *reduced  # 12 × floor(292 - 380 × 2/3)
+
+- name: Head earns profit at a 12-year gap
+  period: 2026
+  input: {<<: *home, people: {parent: &earner {age: 46, farm_operations_income: 6_000}, older: {age: 34}, younger: *child}}
+  output: *full  # The ambiguity affects both adults.
+
+- name: Head earns profit at an 11.5-year gap
+  period: 2026
+  input: {<<: *home, people: {parent: *earner, older: {age: 34.5}, younger: *child}}
+  output: *reduced  # Less than 12 years, so count the profit.
+
+- name: Head earns profit at an 11-year gap
+  period: 2026
+  input: {<<: *home, people: {parent: *earner, older: {age: 35}, younger: *child}}
+  output: *reduced  # 12 × floor(292 - 380 × 2/3)
+
+- name: Child earns farm profit at 17
+  period: 2026
+  input: {<<: *home, people: {parent: *head, older: {age: 17, farm_operations_income: 6_000}, younger: *child}}
+  output: *full  # School attendance is assumed at 17, so earnings are exempt, 12 × 292.
+
+- name: Child earns farm profit at 18
+  period: 2026
+  input: {<<: *home, people: {parent: *head, older: {age: 18, farm_operations_income: 6_000}, younger: *child}}
+  output: {mo_tanf: 2_808}  # Without a secondary school entry only two qualify, 12 × 234.
+
+- name: A monthly total that already holds the farm profit
+  period: 2026
+  input: {<<: *home, people: {<<: *people, parent: &total {age: 35, farm_operations_income: 3_000, tanf_gross_earned_income: {2026-01: 250, 2026-02: 250, 2026-03: 250, 2026-04: 250, 2026-05: 250, 2026-06: 250, 2026-07: 250, 2026-08: 250, 2026-09: 250, 2026-10: 250, 2026-11: 250, 2026-12: 250}}}}
+  output: {mo_tanf: 2_460}  # 12 × floor(292 - (250 - 120) × 2/3) = 12 × 205
+
+- name: A total in the first family leaves the second family's profit
+  period: 2026
+  input: {<<: *two, people: {<<: *both, parent: *total, other: &farmer {age: 35, farm_operations_income: 6_000}}}
+  output: {mo_tanf: [2_460, 456]}  # 12 × 205 and 12 × 38
+
+- name: A total in the second family leaves the first family's profit
+  period: 2026
+  input: {<<: *two, people: {<<: *both, parent: *farmer, other: *total}}
+  output: {mo_tanf: [456, 2_460]}  # The same two grants

@@ -1,0 +1,234 @@
+# South Carolina FY2023 and FY2024 plans, items 2.3 and 3.3, and the
+# 2024 Administrative Guide, pages 536 and 538 of the FY2026 attachments.
+# Electricity costs are below 20% of wages throughout. Each season pays
+# the $200 base plus $175 if income is at or below the year's threshold.
+
+- name: Case 1, a single adult qualifies under the 2024 plan.
+  period: 2024
+  # 16,000 < 70% x 27,994 = 19,595.80, so each award is 200 + 175.
+  input: &single
+    state_code: SC
+    age: 40
+    is_citizen_or_legal_immigrant: true
+    ssi: 0
+    employment_income: 16_000
+    heating_type: ELECTRICITY
+    pre_subsidy_electricity_expense: 1_200
+    has_cooling_expense: true
+  output: &supplement
+    sc_liheap: 375.0000
+    sc_liheap_cooling: 375.0000
+
+- name: Case 2a, the 2024 limit is inclusive.
+  period: 2024
+  # 70% x 27,994 = 19,595.80 exactly, so each award is 200 + 175.
+  input:
+    <<: *single
+    employment_income: 19_595.80
+  output: *supplement
+
+- name: Case 2b, one cent above the 2024 limit.
+  period: 2024
+  # 19,595.81 > 70% x 27,994 = 19,595.80, leaving only 200.
+  input:
+    <<: *single
+    employment_income: 19_595.81
+  output: &base
+    sc_liheap: 200.0000
+    sc_liheap_cooling: 200.0000
+
+- name: Case 3, four people below the 2024 limit.
+  period: 2024
+  # 36,000 < 70% x 53,835 = 37,684.50, so each award is 200 + 175.
+  input: &family
+    people: &members
+      parent1: &earner
+        age: 35
+        is_citizen_or_legal_immigrant: true
+        ssi: 0
+        employment_income: 36_000
+      parent2: &parent
+        age: 33
+        is_citizen_or_legal_immigrant: true
+        ssi: 0
+      child1:
+        <<: *parent
+        age: 10
+      child2:
+        <<: *parent
+        age: 12
+    spm_units:
+      family: &family_unit
+        members: [parent1, parent2, child1, child2]
+        heating_type: ELECTRICITY
+        pre_subsidy_electricity_expense: 1_200
+        has_cooling_expense: true
+    households:
+      family: &family_home
+        members: [parent1, parent2, child1, child2]
+        state_code: SC
+  output: *supplement
+
+- name: Case 4, four people above the 2024 limit.
+  period: 2024
+  # 40,000 > 70% x 53,835 = 37,684.50, leaving only 200.
+  input:
+    <<: *family
+    people:
+      <<: *members
+      parent1:
+        <<: *earner
+        employment_income: 40_000
+  output: *base
+
+- name: Case 5, a single adult below both 2024 thresholds.
+  period: 2024
+  # 8,000 < 30% x 27,994 < 70% x 27,994, so each award stays 200 + 175.
+  input:
+    <<: *single
+    employment_income: 8_000
+  output: *supplement
+
+- name: Case 6, a single adult below the guideline in 2023.
+  period: 2023
+  # 12,000 < 100% x 13,590 for one in 2022, so each award is 200 + 175.
+  input:
+    <<: *single
+    employment_income: 12_000
+  output: *supplement
+
+- name: Case 7a, the 2023 guideline test is inclusive.
+  period: 2023
+  # 13,590 = 100% of the 2022 guideline, so each award is 200 + 175.
+  input:
+    <<: *single
+    employment_income: 13_590
+  output: *supplement
+
+- name: Case 7b, one cent above the 2023 guideline.
+  period: 2023
+  # 13,590.01 > 13,590, leaving only 200.
+  input:
+    <<: *single
+    employment_income: 13_590.01
+  output: *base
+
+- name: Case 8a, four people below the guideline in 2023.
+  period: 2023
+  # 25,000 < 13,590 + 3 x 4,720 = 27,750, so each award is 200 + 175.
+  input:
+    <<: *family
+    people:
+      <<: *members
+      parent1:
+        <<: *earner
+        employment_income: 25_000
+  output: *supplement
+
+- name: Case 8b, four people above the guideline in 2023.
+  period: 2023
+  # 28,000 > 13,590 + 3 x 4,720 = 27,750, leaving only 200.
+  input:
+    <<: *family
+    people:
+      <<: *members
+      parent1:
+        <<: *earner
+        employment_income: 28_000
+  output: *base
+
+- name: Case 9, the accepted 2025 plan uses thirty percent.
+  period: 2025
+  # 16,000 > 30% x 30,629 = 9,188.70, leaving only 200.
+  input: *single
+  output: *base
+
+- name: Case 10, preserve the earlier test in 2022.
+  period: 2022
+  # 12,000 > 30% x 25,263 = 7,578.90, leaving only 200.
+  input:
+    <<: *single
+    employment_income: 12_000
+  output: *base
+
+- name: Case 11, three eligible members in a family of four in 2023.
+  period: 2023
+  # 20,000 < 13,590 + 2 x 4,720 = 23,030. Each award is (200 + 175) x 3/4.
+  input:
+    <<: *family
+    people:
+      <<: *members
+      parent1:
+        <<: *earner
+        employment_income: 20_000
+      parent2:
+        <<: *parent
+        is_citizen_or_legal_immigrant: false
+  output:
+    sc_liheap: 281.2500
+    sc_liheap_cooling: 281.2500
+
+- name: Case 12, unrelated households use their own 2024 limits.
+  period: 2024
+  # 16,000 <= 19,595.80 and 36,000 <= 37,684.50 get 200 + 175.
+  # 25,000 > 19,595.80 gets 200.
+  input:
+    people:
+      first: &first
+        <<: *parent
+        age: 40
+        employment_income: 16_000
+      parent1: *earner
+      parent2: *parent
+      child1: &ten
+        <<: *parent
+        age: 10
+      child2: &twelve
+        <<: *parent
+        age: 12
+      last: &last
+        <<: *first
+        employment_income: 25_000
+    spm_units:
+      first: &first_unit
+        <<: *family_unit
+        members: [first]
+      family: *family_unit
+      last: &last_unit
+        <<: *family_unit
+        members: [last]
+    households:
+      first: &first_home
+        members: [first]
+        state_code: SC
+      family: *family_home
+      last: &last_home
+        members: [last]
+        state_code: SC
+  output:
+    sc_liheap: [375.0000, 375.0000, 200.0000]
+    sc_liheap_cooling: [375.0000, 375.0000, 200.0000]
+
+- name: Case 13, reversing the households reverses the same awards.
+  period: 2024
+  # 25,000 > 19,595.80 gets 200. The family and the other single adult
+  # remain below 37,684.50 and 19,595.80 respectively and get 200 + 175.
+  input:
+    people:
+      last: *last
+      parent1: *earner
+      parent2: *parent
+      child1: *ten
+      child2: *twelve
+      first: *first
+    spm_units:
+      last: *last_unit
+      family: *family_unit
+      first: *first_unit
+    households:
+      last: *last_home
+      family: *family_home
+      first: *first_home
+  output:
+    sc_liheap: [200.0000, 375.0000, 375.0000]
+    sc_liheap_cooling: [200.0000, 375.0000, 375.0000]

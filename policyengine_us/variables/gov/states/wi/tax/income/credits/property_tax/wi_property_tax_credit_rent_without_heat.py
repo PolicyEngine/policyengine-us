@@ -10,7 +10,8 @@ class wi_property_tax_credit_rent_without_heat(Variable):
     defined_for = StateCode.WI
     default_value = -1
     # Exclude services, business expenses and unqualified tax-exempt housing.
-    # Supply zero explicitly when none of this person's qualified rent excludes heat.
+    # Zero is known zero. One amount alone is enough if it covers all of
+    # the person's rent.
     reference = (
         "https://docs.legis.wisconsin.gov/2021/statutes/statutes/71.pdf#page=48",
         "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-inst.pdf#page=18",

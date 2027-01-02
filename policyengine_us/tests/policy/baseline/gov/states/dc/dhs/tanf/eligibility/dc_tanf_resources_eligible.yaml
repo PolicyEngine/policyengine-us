@@ -62,7 +62,7 @@
     # $4,218.49 + $460.64 + $70.88 = $4,750.01, one cent over the limit.
     dc_tanf_resources_eligible: false
 
-- name: Disabled member resource limit in 2022-09
+- name: A reported disability alone leaves the ordinary limit in 2022-09
   period: 2022-09
   input:
     people:
@@ -78,8 +78,9 @@
       home_3750: {members: [person_3750], state_code: {2022: DC}}
       home_3751: {members: [person_3751], state_code: {2022: DC}}
   output:
-    # $3,600 is $150 below $3,750. The limit passes and $1 more fails.
-    dc_tanf_resources_eligible: [true, true, false]
+    # Under 7 CFR 271.2 and 273.8(b), no qualifying benefit means the
+    # ordinary $2,500 limit applies. $3,600, $3,750 and $3,751 all exceed it.
+    dc_tanf_resources_eligible: [false, false, false]
 
 - name: Standard resource limit in 2022-09
   period: 2022-09

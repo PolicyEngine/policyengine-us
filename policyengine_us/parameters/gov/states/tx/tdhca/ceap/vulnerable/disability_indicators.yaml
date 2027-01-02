@@ -1,0 +1,36 @@
+description: Texas uses these indicators to identify a person with a disability under the Comprehensive Energy Assistance Program.
+values:
+  2015-01-01:
+    - is_disabled
+  2021-12-02:
+    # (A) Self-reported disability or impairment, including blindness.
+    - is_disabled
+    - is_blind
+    - is_permanently_and_totally_disabled
+    - is_severely_disabled
+    # (B) Social Security disability and SSI. Aged SSI recipients also qualify by age.
+    - meets_ssi_disability_criteria
+    - social_security_disability
+    - ssi
+    - receives_ssi
+    # (C) Veterans with disabilities under 38 U.S.C. chapters 11 or 15.
+    - is_permanently_disabled_veteran
+    - is_fully_disabled_service_connected_veteran
+
+metadata:
+  unit: list
+  period: year
+  label: Texas CEAP disability indicators
+  reference:
+    - title: 10 Tex. Admin. Code § 6.2(b)(46) and (69) - Person with a Disability and Vulnerable Populations
+      href: https://www.law.cornell.edu/regulations/texas/10-Tex-Admin-Code-SS-6-2
+    - title: Texas Register, November 26, 2021, Adopted Rules - 10 TAC 6.2(b)(47) and (70)
+      href: https://web.archive.org/web/2024/https://www.sos.state.tx.us/texreg/archive/November262021/Adopted%20Rules/10.COMMUNITY%20DEVELOPMENT.html
+    - title: 42 U.S.C. § 12102 - Definition of disability
+      href: https://www.law.cornell.edu/uscode/text/42/12102
+    - title: 42 U.S.C. § 423(a)(1) - Disability insurance benefits
+      href: https://www.law.cornell.edu/uscode/text/42/423
+    - title: 42 U.S.C. § 1382c(a)(1)(A) - Aged, blind or disabled individual
+      href: https://www.law.cornell.edu/uscode/text/42/1382c
+    - title: TDHCA CEAP Frequently Asked Questions, self-certification of disability
+      href: https://www.tdhca.texas.gov/sites/default/files/community-affairs/ceap/docs/CEAP-FAQ_0.pdf#page=11

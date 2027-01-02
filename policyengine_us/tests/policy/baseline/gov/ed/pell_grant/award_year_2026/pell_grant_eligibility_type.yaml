@@ -1,0 +1,115 @@
+# 20 USC 1070a(b)(1)(C). A married independent parent qualifies up to
+# 3.5 x $25,820 = $90,370. SAI $8,000 exceeds $7,395, leaving only the
+# $740 minimum. Hold the poverty line fixed to isolate the start date.
+- &base
+  name: Excluded foreign income raises Pell income to $80,000 + $20,000 = $100,000
+  period: 2026
+  input: &home
+    people: &family
+      student: &student
+        age: 45
+        is_tax_unit_head: true
+        is_full_time_college_student: true
+        pell_grant_sai: 8_000
+        cost_of_attending_college: 20_000
+      spouse: {age: 44, is_tax_unit_spouse: true}
+      child: {age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      unit: &unit
+        members: [student, spouse, child]
+        adjusted_gross_income: 80_000
+        tax_unit_fpg: {2022: 25_820, 2023: 25_820, 2024: 25_820}
+        foreign_earned_income_exclusion_amount: 20_000
+    marital_units: {couple: {members: [student, spouse]}, kid: {members: [child]}}
+    spm_units: {family: {members: [student, spouse, child]}}
+    households: {home: {members: [student, spouse, child]}}
+  output: &zero {people: {student: {pell_grant: 0}}}
+
+# Before July 2026, $80,000 < $90,370 and the minimum remains payable.
+- <<: *base
+  name: Foreign income leaves the 2024 minimum unchanged
+  period: 2024
+  output: &minimum {people: {student: {pell_grant: 740}}}
+
+- <<: *base
+  name: Foreign income leaves the 2025 minimum unchanged
+  period: 2025
+  output: *minimum
+
+# 20 USC 1070a(a)(2)(A). $90,370 - $80,000 = $10,370 is inclusive.
+- <<: *base
+  name: Excluded foreign income of $0
+  input:
+    <<: *home
+    tax_units:
+      unit: {<<: *unit, foreign_earned_income_exclusion_amount: 0}
+  output: *minimum
+
+- <<: *base
+  name: Excluded foreign income of $10,369.99
+  input:
+    <<: *home
+    tax_units:
+      unit: {<<: *unit, foreign_earned_income_exclusion_amount: 10_369.99}
+  output: *minimum
+
+- <<: *base
+  name: Excluded foreign income of $10,370
+  input:
+    <<: *home
+    tax_units:
+      unit: {<<: *unit, foreign_earned_income_exclusion_amount: 10_370}
+  output: *minimum
+
+- <<: *base
+  name: Excluded foreign income of $10,370.01
+  input:
+    <<: *home
+    tax_units:
+      unit: {<<: *unit, foreign_earned_income_exclusion_amount: 10_370.01}
+  output: *zero
+
+- <<: *base
+  name: Excluded foreign income of $10,371
+  input:
+    <<: *home
+    tax_units:
+      unit: {<<: *unit, foreign_earned_income_exclusion_amount: 10_371}
+  output: *zero
+
+# Form 2555 line 45 = -9,371 - 1,000 = -10,371. Count its magnitude.
+- <<: *base
+  name: Negative exclusion excludes the housing deduction before taking absolute value
+  input:
+    <<: *home
+    tax_units:
+      unit:
+        <<: *unit
+        section_911_excluded_income: -9_371
+        foreign_housing_deduction: 1_000
+  output: *zero
+
+- name: Foreign income crosses the maximum Pell limit in only one household
+  period: 2026
+  input:
+    people:
+      below: &limits
+        pell_grant_max_fpg_percent_limit: 1.75
+        pell_grant_min_fpg_percent_limit: 3.5
+      equal: *limits
+      above: *limits
+    tax_units:
+      first: &return
+        members: [below]
+        adjusted_gross_income: 40_000
+        tax_unit_fpg: {2024: 25_820}
+        foreign_earned_income_exclusion_amount: 5_184.99
+      second: {<<: *return, members: [equal], foreign_earned_income_exclusion_amount: 5_185}
+      third: {<<: *return, members: [above], foreign_earned_income_exclusion_amount: 5_185.01}
+    households:
+      first: {members: [below]}
+      second: {members: [equal]}
+      third: {members: [above]}
+  output:
+    # 1.75 x $25,820 - $40,000 = $5,185. One cent more leaves the minimum.
+    pell_grant_eligibility_type: [MAXIMUM, MAXIMUM, MINIMUM]

@@ -1,0 +1,206 @@
+# 106 CMR 327.120 requires an SSI application for SSP. Rent is
+# $3,600 / 12 = $300, below half of adjusted income in every SNAP period.
+- name: Disabled renter declines SSI at the federal benefit rate.
+  period: 2026
+  input:
+    state_code: MA
+    age: 50
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    pension_income: 12_168
+    rent: 3_600
+    takes_up_ssi_if_eligible: false
+  output:
+    # $1,014 - $20 = $994. No application means no supplement.
+    ma_state_supplement: 0.0000
+    # Round 30% of ($1,014 - $209 or $217) up to $242 or $240.
+    # 9 x ($298 - $242) + 3 x ($306 - $240) = $702.
+    snap: 702.0000
+
+- name: Disabled renter declines SSI below the federal benefit rate.
+  period: 2026
+  input:
+    state_code: MA
+    age: 50
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    pension_income: 12_000
+    rent: 3_600
+    takes_up_ssi_if_eligible: false
+  output:
+    # $1,000 - $20 = $980. Neither the $14 federal gap nor SSP is paid.
+    ssi: 0.0000
+    ma_state_supplement: 0.0000
+    # Round 30% of ($1,000 - $209 or $217) up to $238 or $235.
+    # 9 x ($298 - $238) + 3 x ($306 - $235) = $753.
+    snap: 753.0000
+
+- name: Disabled renter defaults to applying for SSI.
+  period: 2026
+  input:
+    state_code: MA
+    age: 50
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    pension_income: 12_168
+    rent: 3_600
+  output:
+    # $1,014 - $20 = $994, so 106 CMR 327.330 pays 12 x $114.39.
+    ma_state_supplement: 1_372.6800
+    # $1,128.39 less $209 or $217 gives rounded charges of $276 or $274.
+    # 9 x max($24, $298 - $276) + 3 x ($306 - $274) = $312.
+    snap: 312.0000
+
+- name: Disabled renter explicitly applies for SSI.
+  period: 2026
+  input:
+    state_code: MA
+    age: 50
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    pension_income: 12_168
+    rent: 3_600
+    takes_up_ssi_if_eligible: true
+  output:
+    # As with the default, 12 x $114.39 and 9 x $24 + 3 x $32.
+    ma_state_supplement: 1_372.6800
+    snap: 312.0000
+
+- name: Only the first of two unrelated renters declines SSI.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 50
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 12_168
+        rent: 3_600
+        takes_up_ssi_if_eligible: false
+      second:
+        age: 50
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 12_168
+        rent: 3_600
+    households:
+      home_1: {members: [first], state_code: MA}
+      home_2: {members: [second], state_code: MA}
+    marital_units:
+      unit_1: {members: [first]}
+      unit_2: {members: [second]}
+    tax_units:
+      tax_1: {members: [first]}
+      tax_2: {members: [second]}
+    families:
+      family_1: {members: [first]}
+      family_2: {members: [second]}
+    spm_units:
+      spm_1: {members: [first]}
+      spm_2: {members: [second]}
+  output:
+    # Both have $994 countable income. Only the second gets 12 x $114.39.
+    ma_state_supplement: [0.0000, 1_372.6800]
+
+- name: Only the second of two unrelated renters declines SSI.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 50
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 12_168
+        rent: 3_600
+      second:
+        age: 50
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 12_168
+        rent: 3_600
+        takes_up_ssi_if_eligible: false
+    households:
+      home_1: {members: [first], state_code: MA}
+      home_2: {members: [second], state_code: MA}
+    marital_units:
+      unit_1: {members: [first]}
+      unit_2: {members: [second]}
+    tax_units:
+      tax_1: {members: [first]}
+      tax_2: {members: [second]}
+    families:
+      family_1: {members: [first]}
+      family_2: {members: [second]}
+    spm_units:
+      spm_1: {members: [first]}
+      spm_2: {members: [second]}
+  output:
+    # Both have $994 countable income. Only the first gets 12 x $114.39.
+    ma_state_supplement: [1_372.6800, 0.0000]
+
+- name: Both aged spouses apply by default.
+  period: 2026-01
+  input:
+    people:
+      first: {age: 70}
+      second: {age: 70}
+    marital_units:
+      couple: {members: [first, second]}
+    tax_units:
+      joint: {members: [first, second]}
+    households:
+      home:
+        members: [first, second]
+        state_code: MA
+        ma_state_living_arrangement: FULL_COST
+  output:
+    # 106 CMR 327.330 aged couple, no income, $201.72 / 2 per spouse.
+    ma_state_supplement: [100.8600, 100.8600]
+
+- name: Only the second aged spouse declines SSI.
+  period: 2026-01
+  input:
+    people:
+      first: {age: 70}
+      second: {age: 70, takes_up_ssi_if_eligible: false}
+    marital_units:
+      couple: {members: [first, second]}
+    tax_units:
+      joint: {members: [first, second]}
+    households:
+      home:
+        members: [first, second]
+        state_code: MA
+        ma_state_living_arrangement: FULL_COST
+  output:
+    # Only the first spouse receives the $201.72 / 2 share.
+    ma_state_supplement: [100.8600, 0.0000]
+
+- name: Both aged spouses decline SSI.
+  period: 2026-01
+  input:
+    people:
+      first: {age: 70, takes_up_ssi_if_eligible: false}
+      second: {age: 70, takes_up_ssi_if_eligible: false}
+    marital_units:
+      couple: {members: [first, second]}
+    tax_units:
+      joint: {members: [first, second]}
+    households:
+      home:
+        members: [first, second]
+        state_code: MA
+        ma_state_living_arrangement: FULL_COST
+  output:
+    # Neither spouse applies, so neither receives the $100.86 share.
+    ma_state_supplement: [0.0000, 0.0000]
+
+- name: California continues to withhold its supplement when SSI is declined.
+  period: 2026-01
+  input:
+    state_code: CA
+    age: 70
+    takes_up_ssi_if_eligible: false
+  output:
+    # California already multiplies the person's payment by zero here.
+    ca_state_supplement_person: 0.0000

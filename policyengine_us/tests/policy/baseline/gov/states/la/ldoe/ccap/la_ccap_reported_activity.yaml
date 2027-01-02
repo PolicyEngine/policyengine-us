@@ -1,0 +1,294 @@
+# LAC 28:CLXV.509.A.5.a.ii and iv. Full-time care costs $15,600 / 12,
+# above 22 days x $31.50. The family reports the activity test for the year.
+- name: Approved training for 20 hours qualifies without paid work.
+  period: 2026-06
+  input: &training
+    people: &single
+      parent: &parent
+        age: {2026: 26}
+        tax_unit_role_input: {2026: HEAD}
+        weekly_hours_worked_before_lsr: {2026: 0}
+      child: &child
+        age: {2026: 4}
+        tax_unit_role_input: {2026: DEPENDENT}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 15_600}
+    tax_units: {unit: &two {members: [parent, child]}}
+    spm_units:
+      unit: &reported
+        <<: *two
+        meets_ccdf_activity_test: {2026: true}
+    households: {home: {<<: *two, state_code: {2026: LA}}}
+  output:
+    # 22 x $31.50, no fee. A parent who only looks for work has the
+    # same entries if reporting a 90-day waiver for the whole year.
+    la_ccap_activity_eligible: false
+    la_ccap_eligible: true
+    la_ccap: 693.0000
+
+- name: No hours and no report fail the activity test.
+  period: 2026-06
+  input: &unreported
+    <<: *training
+    spm_units: {unit: *two}
+  output: &denied
+    # No qualifying activity means no payment.
+    la_ccap_eligible: false
+    la_ccap: 0.0000
+
+- name: A false report with zero hours also pays zero.
+  period: 2026-06
+  input:
+    <<: *training
+    spm_units: {unit: {<<: *two, meets_ccdf_activity_test: {2026: false}}}
+  output: *denied
+
+- name: SNAP training alone does not establish CCAP approval.
+  period: 2026-06
+  input:
+    <<: *unreported
+    people:
+      parent:
+        <<: *parent
+        is_in_work_program: {2026-06: true}
+        weekly_snap_work_program_hours: {2026: 20}
+      child: *child
+  # Zero CCAP hours and no CCAP report give $0.
+  output: *denied
+
+- name: Training completes 19 paid hours.
+  period: 2026-06
+  input:
+    <<: *training
+    people: &short
+      parent: &worker
+        <<: *parent
+        weekly_hours_worked_before_lsr: {2026: 19}
+        employment_income: {2026: 7_600}
+      child: *child
+  output: &paid
+    # 19 hours plus approved training reach 20. No fee, 22 x $31.50.
+    la_ccap_eligible: true
+    la_ccap: 693.0000
+
+- name: Nineteen hours alone fall short of 20.
+  period: 2026-06
+  input: {<<: *unreported, people: *short}
+  # One hour short gives $0.
+  output: *denied
+
+- name: Twenty paid hours qualify without a report.
+  period: 2026-06
+  input:
+    <<: *unreported
+    people: &enough
+      parent: {<<: *worker, weekly_hours_worked_before_lsr: {2026: 20}}
+      child: *child
+  # $7,600 / (52 x 20) exceeds minimum wage. Pay 22 x $31.50.
+  output: *paid
+
+- name: Reporting the test at 20 hours leaves the payment unchanged.
+  period: 2026-06
+  input: {<<: *training, people: *enough}
+  # The same 22 x $31.50 is payable once.
+  output: *paid
+
+- name: Below-minimum wages alone cannot be distinguished from reported training.
+  period: 2026-06
+  input:
+    <<: *training
+    people:
+      parent: {<<: *worker, weekly_hours_worked_before_lsr: {2026: 20}, employment_income: {2026: 5_200}}
+      child: *child
+  # $5/hour fails alone. The report gives 22 x $31.50 as for training.
+  output:
+    la_ccap_activity_eligible: false
+    la_ccap_eligible: true
+    la_ccap: 693.0000
+
+- name: One spouse works and the other reports approved training.
+  period: 2026-06
+  input: &couple
+    people: &three_people
+      parent: &earner
+        age: {2026: 30}
+        tax_unit_role_input: {2026: HEAD}
+        employment_income: {2026: 45_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      spouse: &spouse
+        age: {2026: 28}
+        tax_unit_role_input: {2026: SPOUSE}
+        weekly_hours_worked_before_lsr: {2026: 0}
+      child: *child
+    tax_units: {unit: &three {members: [parent, spouse, child]}}
+    marital_units: {pair: {members: [parent, spouse]}}
+    spm_units:
+      unit: {<<: *three, meets_ccdf_activity_test: {2026: true}}
+    households: {home: {<<: *three, state_code: {2026: LA}}}
+  # $3,750 / $6,869.59 is below 64%, so 22 x $31.50.
+  output: *paid
+
+- name: One working spouse alone fails the two-parent test.
+  period: 2026-06
+  input:
+    <<: *couple
+    spm_units: {unit: *three}
+  # The second spouse has zero hours, so $0.
+  output: *denied
+
+- name: The printed 85 percent income limit is inclusive.
+  period: 2026-06
+  input:
+    <<: *couple
+    people:
+      <<: *three_people
+      parent: {<<: *earner, employment_income: {2026: 70_068}}
+  output:
+    # $70,068 / 12 = $5,839. Pay 22 x ($31.50 - $10).
+    la_ccap_eligible: true
+    la_ccap: 473.0000
+
+- name: The report cannot waive the income limit.
+  period: 2026-06
+  input:
+    <<: *couple
+    people:
+      <<: *three_people
+      parent: {<<: *earner, employment_income: {2026: 70_080}}
+  # $70,080 / 12 = $5,840 exceeds $5,839, so $0.
+  output: *denied
+
+- name: Assets at the federal limit qualify.
+  period: 2026-06
+  input:
+    <<: *training
+    spm_units: {unit: {<<: *reported, spm_unit_assets: {2026: 1_000_000}}}
+  # $1 million is included, so 22 x $31.50.
+  output: *paid
+
+- name: Assets one dollar above the limit disqualify the family.
+  period: 2026-06
+  input:
+    <<: *training
+    spm_units: {unit: {<<: *reported, spm_unit_assets: {2026: 1_000_001}}}
+  # $1,000,001 exceeds $1 million, so $0.
+  output: *denied
+
+- name: A child aged 12 is under 13.
+  period: 2026-06
+  input:
+    <<: *training
+    people: {parent: *parent, child: {<<: *child, age: {2026: 12}}}
+  # The child and the reported activity both qualify.
+  output: {la_ccap_eligible: true}
+
+- name: A child aged 13 needs an exception.
+  period: 2026-06
+  input:
+    <<: *training
+    people: {parent: *parent, child: {<<: *child, age: {2026: 13}}}
+  # No child under 13 and no exception.
+  output: {la_ccap_eligible: false}
+
+- name: The resident parent in training is a dependent of the grandparent.
+  period: 2026-06
+  input: &extended
+    people:
+      grandparent: {<<: *parent, age: {2026: 50}, person_id: {2026: 1}}
+      parent:
+        <<: *parent
+        age: {2026: 25}
+        tax_unit_role_input: {2026: DEPENDENT}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+      child: {<<: *child, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+    tax_units: {unit: &generations {members: [grandparent, parent, child]}}
+    spm_units: {unit: {<<: *generations, meets_ccdf_activity_test: {2026: true}}}
+    households: {home: {<<: *generations, state_code: {2026: LA}}}
+  # Section 103 makes the resident parent the CCAP head. Pay 22 x $31.50.
+  output: {la_ccap: 693.0000}
+
+- name: The dependent parent has no reported activity.
+  period: 2026-06
+  input:
+    <<: *extended
+    spm_units: {unit: *generations}
+  # Zero paid hours and no report give $0.
+  output: {la_ccap: 0.0000}
+
+- name: September precedes the documented procedure.
+  period: "2020-09"
+  input: &early
+    people:
+      parent:
+        age: {2020: 26}
+        tax_unit_role_input: {2020: HEAD}
+        weekly_hours_worked_before_lsr: {2020: 0}
+      child:
+        age: {2020: 4}
+        tax_unit_role_input: {2020: DEPENDENT}
+        childcare_hours_per_week: {2020: 40}
+        pre_subsidy_childcare_expenses: {2020: 15_600}
+    tax_units: {unit: *two}
+    spm_units: {unit: {<<: *two, meets_ccdf_activity_test: {2020: true}}}
+    households: {home: {<<: *two, state_code: {2020: LA}}}
+  # Before October, zero paid hours still fail.
+  output: {la_ccap_eligible: false}
+
+- name: October is the first month covered by B-1110 as revised.
+  period: "2020-10"
+  input: *early
+  # Section II.B counts the reported 20 hours of training.
+  output: {la_ccap_eligible: true}
+
+- name: A report affects only its own SPM unit.
+  period: 2026-06
+  input: &mixed
+    people:
+      a: *parent
+      ac: *child
+      b: *parent
+      bc: *child
+      c: *earner
+      cs: *spouse
+      cc: *child
+      d: {<<: *earner, employment_income: {2026: 24_000}}
+      dc: *child
+    tax_units:
+      a: &a {members: [a, ac]}
+      b: &b {members: [b, bc]}
+      c: &c {members: [c, cs, cc]}
+      d: &d {members: [d, dc]}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c, cs]}
+      d: {members: [d]}
+    spm_units:
+      a: &a_report {<<: *a, meets_ccdf_activity_test: {2026: true}}
+      b: *b
+      c: *c
+      d: *d
+    households:
+      a: &ha {<<: *a, state_code: {2026: LA}}
+      b: &hb {<<: *b, state_code: {2026: LA}}
+      c: &hc {<<: *c, state_code: {2026: LA}}
+      d: &hd {<<: *d, state_code: {2026: LA}}
+  output:
+    # Only reported training and the single worker earn 22 x $31.50.
+    la_ccap_activity_eligible: [false, false, false, true]
+    la_ccap_eligible: [true, false, false, true]
+    la_ccap: [693.0000, 0.0000, 0.0000, 693.0000]
+
+- name: Reversing unit order keeps each report with its family.
+  period: 2026-06
+  input:
+    <<: *mixed
+    tax_units: {d: *d, c: *c, b: *b, a: *a}
+    spm_units: {d: *d, c: *c, b: *b, a: *a_report}
+    households: {d: *hd, c: *hc, b: *hb, a: *ha}
+  output:
+    # The worker and trainee each receive 22 x $31.50, the others $0.
+    la_ccap_activity_eligible: [true, false, false, false]
+    la_ccap_eligible: [true, false, false, true]
+    la_ccap: [693.0000, 0.0000, 0.0000, 693.0000]

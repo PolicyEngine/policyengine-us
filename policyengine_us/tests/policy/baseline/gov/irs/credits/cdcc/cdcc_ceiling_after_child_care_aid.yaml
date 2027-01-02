@@ -1,0 +1,210 @@
+# IRC 21(b)(2)(A) and IRS Publication 503, Expenses reimbursed.
+# $9,580 - $2,800 - ($28 x 20 x 12) = $60. At 40% the credit is $24.
+- name: Miami-Dade School Readiness pays for the preschooler
+  period: 2026
+  input:
+    people:
+      parent: {age: 34, employment_income: 34500, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      teen: {age: 14, pre_subsidy_childcare_expenses: 2800}
+    families:
+      family: {members: [parent, child, teen]}
+    tax_units:
+      return: {members: [parent, child, teen]}
+    spm_units:
+      unit: {members: [parent, child, teen], spm_unit_pre_subsidy_childcare_expenses: 9580}
+    households:
+      home: {members: [parent, child, teen], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    cdcc_qualifying_childcare_expenses: 60.0000
+    cdcc: 24.0000
+
+# $4,000 - $2,500 = $1,500. The teen's $2,000 cannot fill the gap.
+- name: Entered subsidy reduces the younger child's charge
+  period: 2026
+  input:
+    people:
+      parent: {age: 34, employment_income: 60000}
+      child: {age: 5, pre_subsidy_childcare_expenses: 4000}
+      teen: {age: 14, pre_subsidy_childcare_expenses: 2000}
+    families:
+      family: {members: [parent, child, teen]}
+    tax_units:
+      return: {members: [parent, child, teen]}
+    spm_units:
+      unit: {members: [parent, child, teen], child_care_subsidies: 2500}
+    households:
+      home: {members: [parent, child, teen], state_code: FL}
+  output:
+    cdcc_qualifying_childcare_expenses: 1500.0000
+
+# max($1,000 - $1,500, 0) = $0.
+- name: Aid above the qualifying charge leaves no expense
+  period: 2026
+  input:
+    people:
+      parent: {age: 34, employment_income: 60000}
+      child: {age: 5, pre_subsidy_childcare_expenses: 1000}
+      teen: {age: 14, pre_subsidy_childcare_expenses: 2000}
+    families:
+      family: {members: [parent, child, teen]}
+    tax_units:
+      return: {members: [parent, child, teen]}
+    spm_units:
+      unit: {members: [parent, child, teen], child_care_subsidies: 1500}
+    households:
+      home: {members: [parent, child, teen], state_code: FL}
+  output:
+    cdcc_qualifying_childcare_expenses: 0.0000
+
+# Only teens share the remaining $9,000 - $3,000 = $6,000.
+- name: Preschooler excluded from the bill gets no qualifying balance
+  period: 2025
+  input:
+    people:
+      parent: {age: 34, employment_income: 34500, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8, shares_childcare_bill: false}
+      teen: {age: 14, pre_subsidy_childcare_expenses: 3000, shares_childcare_bill: true}
+      second: {age: 15, shares_childcare_bill: true}
+      third: {age: 16, shares_childcare_bill: true}
+    families:
+      family: {members: [parent, child, teen, second, third]}
+    tax_units:
+      return: {members: [parent, child, teen, second, third]}
+    spm_units:
+      unit: {members: [parent, child, teen, second, third], spm_unit_pre_subsidy_childcare_expenses: 9000}
+    households:
+      home: {members: [parent, child, teen, second, third], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    cdcc_qualifying_childcare_expenses: 0.0000
+    cdcc: 0.0000
+
+# $4,000 - $0 = $4,000.
+- name: No subsidy leaves the qualifying charge intact
+  period: 2026
+  input:
+    people:
+      parent: {age: 34, employment_income: 60000}
+      child: {age: 5, pre_subsidy_childcare_expenses: 4000}
+      teen: {age: 14, pre_subsidy_childcare_expenses: 2000}
+    families:
+      family: {members: [parent, child, teen]}
+    tax_units:
+      return: {members: [parent, child, teen]}
+    spm_units:
+      unit: {members: [parent, child, teen], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, child, teen], state_code: FL}
+  output:
+    cdcc_qualifying_childcare_expenses: 4000.0000
+
+# The only charge already nets to $4,000 - $2,500 = $1,500.
+- name: A single child's aid counts once
+  period: 2026
+  input:
+    people:
+      parent: {age: 34, employment_income: 60000}
+      child: {age: 5, pre_subsidy_childcare_expenses: 4000}
+    families:
+      family: {members: [parent, child]}
+    tax_units:
+      return: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], child_care_subsidies: 2500}
+    households:
+      home: {members: [parent, child], state_code: FL}
+  output:
+    cdcc_qualifying_childcare_expenses: 1500.0000
+
+# With no itemization the model retains the $6,000 - $2,500 balance.
+- name: A pooled bill alone does not establish a ceiling
+  period: 2026
+  input:
+    people:
+      parent: {age: 34, employment_income: 60000}
+      child: {age: 5}
+      teen: {age: 14}
+    families:
+      family: {members: [parent, child, teen]}
+    tax_units:
+      return: {members: [parent, child, teen]}
+    spm_units:
+      unit: {members: [parent, child, teen], spm_unit_pre_subsidy_childcare_expenses: 6000, child_care_subsidies: 2500}
+    households:
+      home: {members: [parent, child, teen], state_code: FL}
+  output:
+    cdcc_qualifying_childcare_expenses: 3500.0000
+
+# Either child could receive aid. Keep ($1,000 + $2,000 - $1,500) / 2 each.
+- name: Two returns sharing one bill retain their allocations
+  period: 2026
+  input:
+    people:
+      parent: {age: 34, employment_income: 60000}
+      child: {age: 5, pre_subsidy_childcare_expenses: 1000}
+      other: {age: 36, employment_income: 60000}
+      sibling: {age: 8, pre_subsidy_childcare_expenses: 2000}
+    families:
+      first: {members: [parent, child]}
+      second: {members: [other, sibling]}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other, sibling]}
+    spm_units:
+      unit: {members: [parent, child, other, sibling], child_care_subsidies: 1500}
+    households:
+      home: {members: [parent, child, other, sibling], state_code: FL}
+  output:
+    cdcc_qualifying_childcare_expenses: [750.0000, 750.0000]
+
+# $6,780 - $6,720 = $60 in Miami-Dade. Only the unrelated family
+# reports shares and pays its full $4,000 qualifying charge in either order.
+- name: Calculated aid beside an unsubsidized family
+  period: 2026
+  input:
+    people:
+      parent: {age: 34, employment_income: 34500, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      teen: {age: 14, pre_subsidy_childcare_expenses: 2800}
+      other: {age: 34, employment_income: 60000}
+      young: {age: 5, pre_subsidy_childcare_expenses: 4000, shares_childcare_bill: true}
+      older: {age: 14, pre_subsidy_childcare_expenses: 2000, shares_childcare_bill: true}
+    families:
+      first: {members: [parent, child, teen]}
+      second: {members: [other, young, older]}
+    tax_units:
+      first: {members: [parent, child, teen]}
+      second: {members: [other, young, older]}
+    spm_units:
+      first: {members: [parent, child, teen], spm_unit_pre_subsidy_childcare_expenses: 9580}
+      second: {members: [other, young, older]}
+    households:
+      first: {members: [parent, child, teen], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+      second: {members: [other, young, older], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    cdcc_qualifying_childcare_expenses: [60.0000, 4000.0000]
+
+- name: Unsubsidized family beside calculated aid
+  period: 2026
+  input:
+    people:
+      other: {age: 34, employment_income: 60000}
+      young: {age: 5, pre_subsidy_childcare_expenses: 4000, shares_childcare_bill: true}
+      older: {age: 14, pre_subsidy_childcare_expenses: 2000, shares_childcare_bill: true}
+      parent: {age: 34, employment_income: 34500, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      teen: {age: 14, pre_subsidy_childcare_expenses: 2800}
+    families:
+      first: {members: [other, young, older]}
+      second: {members: [parent, child, teen]}
+    tax_units:
+      first: {members: [other, young, older]}
+      second: {members: [parent, child, teen]}
+    spm_units:
+      first: {members: [other, young, older]}
+      second: {members: [parent, child, teen], spm_unit_pre_subsidy_childcare_expenses: 9580}
+    households:
+      first: {members: [other, young, older], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+      second: {members: [parent, child, teen], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    cdcc_qualifying_childcare_expenses: [4000.0000, 60.0000]

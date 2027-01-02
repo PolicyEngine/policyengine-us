@@ -16,7 +16,7 @@ class ny_pension_income_before_exclusion_age(Variable):
         "income for New York IT-201 line 29. Omit public pensions on line 26, "
         "and omit payments that you inherited, because the age of the person "
         "who earned them counts there, not yours. "
-        "Report each amount in only one of the two line 29 adjustments."
+        "Count each payment only once across all line 29 adjustments."
     )
     reference = (
         "https://www.tax.ny.gov/forms/html-instructions/2025/it/it201i-2025.htm#line-29"

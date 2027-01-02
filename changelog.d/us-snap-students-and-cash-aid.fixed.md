@@ -1,3 +1,0 @@
-SNAP now checks each college student's own cash aid. A missing amount uses the family's grant and membership rules, while a zero in the household's entries rules out a paid share. In 2026 this restores $3,000 for a California student parent and child when another family enters a share. Vermont Reach Up Rule 2221(b)–(c) keeps a child with a caretaker through a confirmed 18th birthday month under the rules modeled from January 2024, worth $246 in December 2026 for a family of three. Arkansas retains its birthday month under 20 CAR 502-909(a).
-
-Full-time high school pupils qualify for the SNAP school exemption independently of college cash aid. This restores $3,093 in 2027 for a Wisconsin parent and pupil at the time limit, using projected October rates.

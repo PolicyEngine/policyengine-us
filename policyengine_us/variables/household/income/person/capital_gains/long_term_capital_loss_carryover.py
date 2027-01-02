@@ -4,7 +4,7 @@ from policyengine_us.model_api import *
 class long_term_capital_loss_carryover(Variable):
     value_type = float
     entity = Person
-    label = "Long-term capital loss carryover"
+    label = "Long-term capital loss carryover whose origin isn't entered"
     unit = USD
     documentation = (
         "Long-term capital loss carried to the year under 26 U.S.C. "
@@ -12,12 +12,18 @@ class long_term_capital_loss_carryover(Variable):
         "carryover on Schedule K-1 (Form 1041), box 11, code D, from the "
         "final year of an estate or trust (line 5 of the 28% Rate Gain "
         "Worksheet and line 16 of the Unrecaptured Section 1250 Gain "
-        "Worksheet). Memo item: long_term_capital_gains already includes it "
+        "Worksheet), when the two aren't entered apart. Enter a loss once: "
+        "here, or in own_long_term_capital_loss_carryover and "
+        "estate_or_trust_long_term_capital_loss_carryover. "
+        "total_long_term_capital_loss_carryover adds the three, and formulas "
+        "use that total. "
+        "Memo item: long_term_capital_gains already includes it "
         "as a loss, as Schedule D line 15 does, so it does not change gross "
         "income. It reduces collectibles_gain_or_loss and section_1202_gain "
         "in the 28-percent rate gain, and what they do not absorb reduces "
-        "unrecaptured_section_1250_gain_before_losses. Zero, no carryover, "
-        "unless entered."
+        "unrecaptured_section_1250_gain_before_losses. An amount entered for "
+        "one year is projected to later years that have no entry, so enter 0 "
+        "once the loss is used up."
     )
     definition_period = YEAR
     uprating = "calibration.gov.irs.soi.long_term_capital_gains"

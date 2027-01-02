@@ -8,24 +8,33 @@ description: Idaho provides this base electric-heating benefit by heating area a
 1:
   1:
     2025-10-01: 328
+    2026-10-01: 368
   2:
     2025-10-01: 342
+    2026-10-01: 384
   3:
     2025-10-01: 355
+    2026-10-01: 399
 2:
   1:
     2025-10-01: 378
+    2026-10-01: 425
   2:
     2025-10-01: 394
+    2026-10-01: 443
   3:
     2025-10-01: 410
+    2026-10-01: 460
 3:
   1:
     2025-10-01: 429
+    2026-10-01: 481
   2:
     2025-10-01: 447
+    2026-10-01: 502
   3:
     2025-10-01: 464
+    2026-10-01: 522
 
 metadata:
   propagate_metadata_to_children: true
@@ -41,3 +50,5 @@ metadata:
   reference:
     - title: Idaho PY26 LIHEAP Benefit Determination Chart
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/ID_BenefitMatrix_Heating_2026.pdf#page=1
+    - title: Idaho PY27 LIHEAP Benefit Determination Chart
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/ID_BenefitMatrix_2027.pdf#page=1

@@ -1,6 +1,7 @@
 # Delaware FY2026 regular heating. Independent source-derived expectations.
 # Sources:
 # - https://liheapch.acf.gov/docs/2026/benefits-matricies/CO_BenefitMatrix_Heating_2026.pdf
+# - https://liheapch.acf.gov/docs/2027/benefits-matrices/DE_BenefitMatrix_Heating_2027.pdf#page=1
 
 # Literal FY2026 matrix 60% SMI limits, independent of inferred rounding convention.
 - name: Case 1, all twelve published household income limits.
@@ -27,3 +28,14 @@
     de_liheap_household_size: 0
   output:
     de_liheap_income_limit: 0
+
+# Literal FY2027 matrix 60% SMI limits, independent of inferred rounding convention.
+- name: Case 3, all twelve published FY2027 household income limits.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [DE, DE, DE, DE, DE, DE, DE, DE, DE, DE, DE, DE]
+    de_liheap_household_size: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+  output:
+    de_liheap_income_limit: [40_380, 52_804, 65_229, 77_654, 90_078, 102_503, 104_832, 107_162, 109_492,
+      111_821, 114_151, 116_481]

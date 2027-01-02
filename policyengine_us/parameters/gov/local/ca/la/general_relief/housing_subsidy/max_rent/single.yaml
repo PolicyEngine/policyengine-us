@@ -1,0 +1,10 @@
+description: Los Angeles County limits monthly rent to this amount for a single General Relief housing subsidy participant.
+metadata:
+  label: Los Angeles County General Relief maximum rent for one participant
+  unit: currency-USD
+  period: month
+  reference:
+    - title: DPSS 46-103 General Relief Housing Subsidy and Case Management Program, Policy
+      href: https://my.dpss.lacounty.gov/public/en/home/epolicy/program/gr/homelessness/housing-subsidy-management-program.html
+values:
+  2022-01-01: 575

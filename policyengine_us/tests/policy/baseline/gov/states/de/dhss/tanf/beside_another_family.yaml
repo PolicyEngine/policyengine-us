@@ -1,0 +1,521 @@
+# Families in one run, of which one enters its total earned or unearned income. Core then
+# gives zero to everybody without an entry (PolicyEngine/policyengine-core#810).
+# DSSM 3028.1 and 3028.2 (assistance units):
+# https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/3000.pdf#page=38
+# DSSM 4004.2 (the four months of the one-third disregard):
+# https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/4000.pdf#page=5
+# DSSM 4006(4) (an SSI recipient's income):
+# https://archive.regulations.delaware.gov/AdminCode/title16/Department%20of%20Health%20and%20Social%20Services/Division%20of%20Social%20Services/Delaware%20Social%20Services%20Manual/4000.pdf#page=10
+
+- name: A child on SSI with survivor benefits beside two adults
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 40}
+      aunt_a: {age: 38}
+      child_a: {age: 8, receives_ssi: true, survivor_benefits: 6_000}
+    tax_units:
+      return_a: {members: [parent_a, child_a]}
+      own_return_a: {members: [aunt_a]}
+    marital_units:
+      marital_parent_a: {members: [parent_a]}
+      marital_aunt_a: {members: [aunt_a]}
+      marital_child_a: {members: [child_a]}
+    spm_units:
+      unit_a: {members: [parent_a, aunt_a, child_a]}
+    households:
+      home_a: {members: [parent_a, aunt_a, child_a], state_code: DE}
+  output:
+    # DSSM 4006(4) leaves out an SSI recipient's income, so the child's $500 a month doesn't
+    # count. The child is outside the unit (DSSM 3028.1). Two people without income:
+    # 9 * $270 + 3 * $324 = $3,402. By DSSM 3028.2(6) one caretaker would get
+    # 9 * $201 + 3 * $241 = $2,532, but no entry shows which adult that is.
+    de_tanf: 3_402
+
+- name: The same home when the members are entered
+  period: 2026-10
+  input:
+    people:
+      parent_a: {age: {2026: 40}, de_tanf_is_assistance_unit_member: 1}
+      aunt_a: {age: {2026: 38}, de_tanf_is_assistance_unit_member: 0}
+      child_a: {age: {2026: 8}, receives_ssi: {2026: true}, survivor_benefits: {2026: 6_000}, de_tanf_is_assistance_unit_member: 0}
+    spm_units:
+      unit_a: {members: [parent_a, aunt_a, child_a]}
+    households:
+      home_a: {members: [parent_a, aunt_a, child_a], state_code: {2026: DE}}
+  output:
+    # One caretaker without income: half of $998 is above the $241 payment standard.
+    de_tanf_assistance_unit_size: 1
+    de_tanf: 241
+
+- name: Children on SSI beside a family that enters its total unearned income
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 40}
+      aunt_a: {age: 38}
+      child_a: {age: 8, receives_ssi: true, survivor_benefits: 6_000}
+      parent_b: {age: 40}
+      aunt_b: {age: 38}
+      child_b: {age: 8, receives_ssi: true, survivor_benefits: 4_055.88}
+      parent_c: {age: 40}
+      aunt_c: {age: 38}
+      child_c: {age: 8, receives_ssi: true, survivor_benefits: 4_056}
+      parent_d: {age: 40}
+      aunt_d: {age: 38, unemployment_compensation: 4_055.88}
+      child_d: {age: 8, receives_ssi: true, survivor_benefits: 6_000}
+      parent_e: {age: 40}
+      aunt_e: {age: 38, unemployment_compensation: 4_056}
+      child_e: {age: 8, receives_ssi: true, survivor_benefits: 6_000}
+      parent_f: {age: 34, tanf_gross_unearned_income: {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100, 2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100, 2026-12: 100}}
+      child_f: {age: 8}
+    tax_units:
+      return_a: {members: [parent_a, child_a]}
+      own_return_a: {members: [aunt_a]}
+      return_b: {members: [parent_b, child_b]}
+      own_return_b: {members: [aunt_b]}
+      return_c: {members: [parent_c, child_c]}
+      own_return_c: {members: [aunt_c]}
+      return_d: {members: [parent_d, child_d]}
+      own_return_d: {members: [aunt_d]}
+      return_e: {members: [parent_e, child_e]}
+      own_return_e: {members: [aunt_e]}
+      return_f: {members: [parent_f, child_f]}
+    marital_units:
+      marital_parent_a: {members: [parent_a]}
+      marital_aunt_a: {members: [aunt_a]}
+      marital_child_a: {members: [child_a]}
+      marital_parent_b: {members: [parent_b]}
+      marital_aunt_b: {members: [aunt_b]}
+      marital_child_b: {members: [child_b]}
+      marital_parent_c: {members: [parent_c]}
+      marital_aunt_c: {members: [aunt_c]}
+      marital_child_c: {members: [child_c]}
+      marital_parent_d: {members: [parent_d]}
+      marital_aunt_d: {members: [aunt_d]}
+      marital_child_d: {members: [child_d]}
+      marital_parent_e: {members: [parent_e]}
+      marital_aunt_e: {members: [aunt_e]}
+      marital_child_e: {members: [child_e]}
+      marital_parent_f: {members: [parent_f]}
+      marital_child_f: {members: [child_f]}
+    spm_units:
+      unit_a: {members: [parent_a, aunt_a, child_a]}
+      unit_b: {members: [parent_b, aunt_b, child_b]}
+      unit_c: {members: [parent_c, aunt_c, child_c]}
+      unit_d: {members: [parent_d, aunt_d, child_d]}
+      unit_e: {members: [parent_e, aunt_e, child_e]}
+      unit_f: {members: [parent_f, child_f]}
+    households:
+      home_a: {members: [parent_a, aunt_a, child_a], state_code: DE}
+      home_b: {members: [parent_b, aunt_b, child_b], state_code: DE}
+      home_c: {members: [parent_c, aunt_c, child_c], state_code: DE}
+      home_d: {members: [parent_d, aunt_d, child_d], state_code: DE}
+      home_e: {members: [parent_e, aunt_e, child_e], state_code: DE}
+      home_f: {members: [parent_f, child_f], state_code: DE}
+  output:
+    # The last family enters tanf_gross_unearned_income. Core then gives zero to the others
+    # (PolicyEngine/policyengine-core#810), but each gets the same as on its own.
+    # The first three children get $500, $337.99 and $338 a month. None of it counts: $3,402.
+    # In the fourth and fifth family the aunt has income, so everybody counts, with their
+    # income, until an entry settles the unit: $337.99 + $500 and $338 + $500, above $338
+    # and $405. By law the parent alone would get $2,532.
+    # Last family: $100 is below every limit. 9 * $270 + 3 * $324 = $3,402.
+    de_tanf: [3_402, 3_402, 3_402, 0, 0, 3_402]
+
+- name: The same six families in the other order
+  period: 2026
+  input:
+    people:
+      parent_f: {age: 34, tanf_gross_unearned_income: {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100, 2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100, 2026-12: 100}}
+      child_f: {age: 8}
+      parent_e: {age: 40}
+      aunt_e: {age: 38, unemployment_compensation: 4_056}
+      child_e: {age: 8, receives_ssi: true, survivor_benefits: 6_000}
+      parent_d: {age: 40}
+      aunt_d: {age: 38, unemployment_compensation: 4_055.88}
+      child_d: {age: 8, receives_ssi: true, survivor_benefits: 6_000}
+      parent_c: {age: 40}
+      aunt_c: {age: 38}
+      child_c: {age: 8, receives_ssi: true, survivor_benefits: 4_056}
+      parent_b: {age: 40}
+      aunt_b: {age: 38}
+      child_b: {age: 8, receives_ssi: true, survivor_benefits: 4_055.88}
+      parent_a: {age: 40}
+      aunt_a: {age: 38}
+      child_a: {age: 8, receives_ssi: true, survivor_benefits: 6_000}
+    tax_units:
+      return_f: {members: [parent_f, child_f]}
+      return_e: {members: [parent_e, child_e]}
+      own_return_e: {members: [aunt_e]}
+      return_d: {members: [parent_d, child_d]}
+      own_return_d: {members: [aunt_d]}
+      return_c: {members: [parent_c, child_c]}
+      own_return_c: {members: [aunt_c]}
+      return_b: {members: [parent_b, child_b]}
+      own_return_b: {members: [aunt_b]}
+      return_a: {members: [parent_a, child_a]}
+      own_return_a: {members: [aunt_a]}
+    marital_units:
+      marital_parent_f: {members: [parent_f]}
+      marital_child_f: {members: [child_f]}
+      marital_parent_e: {members: [parent_e]}
+      marital_aunt_e: {members: [aunt_e]}
+      marital_child_e: {members: [child_e]}
+      marital_parent_d: {members: [parent_d]}
+      marital_aunt_d: {members: [aunt_d]}
+      marital_child_d: {members: [child_d]}
+      marital_parent_c: {members: [parent_c]}
+      marital_aunt_c: {members: [aunt_c]}
+      marital_child_c: {members: [child_c]}
+      marital_parent_b: {members: [parent_b]}
+      marital_aunt_b: {members: [aunt_b]}
+      marital_child_b: {members: [child_b]}
+      marital_parent_a: {members: [parent_a]}
+      marital_aunt_a: {members: [aunt_a]}
+      marital_child_a: {members: [child_a]}
+    spm_units:
+      unit_f: {members: [parent_f, child_f]}
+      unit_e: {members: [parent_e, aunt_e, child_e]}
+      unit_d: {members: [parent_d, aunt_d, child_d]}
+      unit_c: {members: [parent_c, aunt_c, child_c]}
+      unit_b: {members: [parent_b, aunt_b, child_b]}
+      unit_a: {members: [parent_a, aunt_a, child_a]}
+    households:
+      home_f: {members: [parent_f, child_f], state_code: DE}
+      home_e: {members: [parent_e, aunt_e, child_e], state_code: DE}
+      home_d: {members: [parent_d, aunt_d, child_d], state_code: DE}
+      home_c: {members: [parent_c, aunt_c, child_c], state_code: DE}
+      home_b: {members: [parent_b, aunt_b, child_b], state_code: DE}
+      home_a: {members: [parent_a, aunt_a, child_a], state_code: DE}
+  output:
+    de_tanf: [3_402, 0, 0, 3_402, 3_402, 3_402]
+
+- name: Four new months after a month without work
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 35, employment_income_before_lsr: 14_400, tanf_gross_earned_income: {2026-01: 1_600, 2026-02: 1_600, 2026-03: 1_600, 2026-04: 0}, de_tanf_earned_income_disregard_month: {2026-04: 4}}
+      child_a: {age: 9}
+    spm_units:
+      unit_a: {members: [parent_a, child_a], receives_tanf: true}
+    households:
+      home_a: {members: [parent_a, child_a], state_code: DE}
+  output:
+    # January to March: ($1,600 - $90 - $30) * 2/3 = $986.6667, and ($1,352.50 - $986.6667) / 2
+    # = $182.9167, paid as $182. April: no income, $270. April is entered as month 4 without
+    # work, so May is month 1 (DSSM 4004.2). The yearly wages are $1,200 a month.
+    # May to August, months 1 to 4: ($1,200 - $90 - $30) * 2/3 = $720, and
+    # ($1,352.50 - $720) / 2 = $316.25, above the $270 payment standard.
+    # From month 5: $1,080. ($1,352.50 - $1,080) / 2 = $136.25 in September and
+    # ($1,353 - $1,080) / 2 = $136.50 from October, both paid as $136.
+    # 3 * $182 + $270 + 4 * $270 + 4 * $136 = $2,440.
+    de_tanf_earned_income_disregard_month: {2026-09: [5, 1]}
+    de_tanf: 2_440
+
+- name: Another family's wage entry for August doesn't start the four months again
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 35, employment_income_before_lsr: 14_400, tanf_gross_earned_income: {2026-01: 1_600, 2026-02: 1_600, 2026-03: 1_600, 2026-04: 0}, de_tanf_earned_income_disregard_month: {2026-04: 4}}
+      child_a: {age: 9}
+      parent_b: {age: 35, employment_income_before_lsr: 14_400, tanf_gross_earned_income: {2026-01: 1_600, 2026-02: 1_600, 2026-03: 1_600, 2026-04: 90}, de_tanf_earned_income_disregard_month: {2026-04: 4}}
+      child_b: {age: 9}
+      parent_c: {age: 35, employment_income_before_lsr: 14_400, tanf_gross_earned_income: {2026-01: 1_600, 2026-02: 1_600, 2026-03: 1_600, 2026-04: 90.01}, de_tanf_earned_income_disregard_month: {2026-04: 4}}
+      child_c: {age: 9}
+      parent_d: {age: 35, employment_income_before_lsr: 1_081.2, tanf_gross_earned_income: {2026-01: 1_600, 2026-02: 1_600, 2026-03: 1_600, 2026-04: 0}, de_tanf_earned_income_disregard_month: {2026-04: 4}}
+      child_d: {age: 9}
+      parent_e: {age: 35, employment_income_before_lsr: 1_080, tanf_gross_earned_income: {2026-01: 1_600, 2026-02: 1_600, 2026-03: 1_600, 2026-04: 0}, de_tanf_earned_income_disregard_month: {2026-04: 4}}
+      child_e: {age: 9}
+      parent_f: {age: 35, tanf_gross_earned_income: {2026-08: 75}}
+      child_f: {age: 9}
+    spm_units:
+      unit_a: {members: [parent_a, child_a], receives_tanf: true}
+      unit_b: {members: [parent_b, child_b], receives_tanf: true}
+      unit_c: {members: [parent_c, child_c], receives_tanf: true}
+      unit_d: {members: [parent_d, child_d], receives_tanf: true}
+      unit_e: {members: [parent_e, child_e], receives_tanf: true}
+      unit_f: {members: [parent_f, child_f]}
+    households:
+      home_a: {members: [parent_a, child_a], state_code: DE}
+      home_b: {members: [parent_b, child_b], state_code: DE}
+      home_c: {members: [parent_c, child_c], state_code: DE}
+      home_d: {members: [parent_d, child_d], state_code: DE}
+      home_e: {members: [parent_e, child_e], state_code: DE}
+      home_f: {members: [parent_f, child_f], state_code: DE}
+  output:
+    # The last family enters $75 for August. Core then gives zero to the others for August
+    # (PolicyEngine/policyengine-core#810), but their own yearly wages count.
+    # First family: $2,440, as on its own.
+    # Second: April at $90 starts the months again too (DSSM 4004.2): $2,440.
+    # Third: April at $90.01 is month 4, so May to December are months 5 to 12:
+    # 3 * $182 + $270 + 8 * $136 = $1,904.
+    # Fourth and fifth: from May, $90.10 and $90 a month. The deductions cover both, so
+    # 3 * $182 + 6 * $270 + 3 * $324 = $3,138. A month at $90.10 is one of the four, a
+    # month at $90 isn't.
+    # Last family: $75 - $90 is below zero. 9 * $270 + 3 * $324 = $3,402.
+    de_tanf_earned_income_disregard_month: {2026-09: [5, 1, 5, 1, 9, 1, 5, 1, 1, 1, 0, 0]}
+    de_tanf: [2_440, 2_440, 1_904, 3_138, 3_138, 3_402]
+
+- name: The same families in the other order, with August entered first
+  period: 2026
+  input:
+    people:
+      parent_f: {age: 35, tanf_gross_earned_income: {2026-08: 75}}
+      child_f: {age: 9}
+      parent_e: {age: 35, employment_income_before_lsr: 1_080, tanf_gross_earned_income: {2026-01: 1_600, 2026-02: 1_600, 2026-03: 1_600, 2026-04: 0}, de_tanf_earned_income_disregard_month: {2026-04: 4}}
+      child_e: {age: 9}
+      parent_d: {age: 35, employment_income_before_lsr: 1_081.2, tanf_gross_earned_income: {2026-01: 1_600, 2026-02: 1_600, 2026-03: 1_600, 2026-04: 0}, de_tanf_earned_income_disregard_month: {2026-04: 4}}
+      child_d: {age: 9}
+      parent_c: {age: 35, employment_income_before_lsr: 14_400, tanf_gross_earned_income: {2026-01: 1_600, 2026-02: 1_600, 2026-03: 1_600, 2026-04: 90.01}, de_tanf_earned_income_disregard_month: {2026-04: 4}}
+      child_c: {age: 9}
+      parent_b: {age: 35, employment_income_before_lsr: 14_400, tanf_gross_earned_income: {2026-01: 1_600, 2026-02: 1_600, 2026-03: 1_600, 2026-04: 90}, de_tanf_earned_income_disregard_month: {2026-04: 4}}
+      child_b: {age: 9}
+      parent_a: {age: 35, employment_income_before_lsr: 14_400, tanf_gross_earned_income: {2026-01: 1_600, 2026-02: 1_600, 2026-03: 1_600, 2026-04: 0}, de_tanf_earned_income_disregard_month: {2026-04: 4}}
+      child_a: {age: 9}
+    spm_units:
+      unit_f: {members: [parent_f, child_f]}
+      unit_e: {members: [parent_e, child_e], receives_tanf: true}
+      unit_d: {members: [parent_d, child_d], receives_tanf: true}
+      unit_c: {members: [parent_c, child_c], receives_tanf: true}
+      unit_b: {members: [parent_b, child_b], receives_tanf: true}
+      unit_a: {members: [parent_a, child_a], receives_tanf: true}
+    households:
+      home_f: {members: [parent_f, child_f], state_code: DE}
+      home_e: {members: [parent_e, child_e], state_code: DE}
+      home_d: {members: [parent_d, child_d], state_code: DE}
+      home_c: {members: [parent_c, child_c], state_code: DE}
+      home_b: {members: [parent_b, child_b], state_code: DE}
+      home_a: {members: [parent_a, child_a], state_code: DE}
+  output:
+    de_tanf_earned_income_disregard_month: {2026-09: [0, 0, 1, 1, 5, 1, 9, 1, 5, 1, 5, 1]}
+    de_tanf: [3_402, 3_138, 3_138, 1_904, 2_440, 2_440]
+
+- name: Yearly wages of four families
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 35, employment_income_before_lsr: 18_000}
+      child_a: {age: 9}
+      parent_b: {age: 35, employment_income_before_lsr: 4_320}
+      child_b: {age: 9}
+      parent_c: {age: 35, employment_income_before_lsr: 4_319.88}
+      child_c: {age: 9}
+      parent_d: {age: 40, employment_income_before_lsr: 5_400}
+      partner_d: {age: 38}
+      grown_d: {age: 18, employment_income_before_lsr: 12_600}
+      child_d: {age: 9}
+    tax_units:
+      return_a: {members: [parent_a, child_a]}
+      return_b: {members: [parent_b, child_b]}
+      return_c: {members: [parent_c, child_c]}
+      return_d: {members: [parent_d, grown_d, child_d]}
+      own_return_d: {members: [partner_d]}
+    marital_units:
+      marital_parent_a: {members: [parent_a]}
+      marital_child_a: {members: [child_a]}
+      marital_parent_b: {members: [parent_b]}
+      marital_child_b: {members: [child_b]}
+      marital_parent_c: {members: [parent_c]}
+      marital_child_c: {members: [child_c]}
+      marital_parent_d: {members: [parent_d]}
+      marital_partner_d: {members: [partner_d]}
+      marital_grown_d: {members: [grown_d]}
+      marital_child_d: {members: [child_d]}
+    spm_units:
+      unit_a: {members: [parent_a, child_a]}
+      unit_b: {members: [parent_b, child_b]}
+      unit_c: {members: [parent_c, child_c]}
+      unit_d: {members: [parent_d, partner_d, grown_d, child_d]}
+    households:
+      home_a: {members: [parent_a, child_a], state_code: DE}
+      home_b: {members: [parent_b, child_b], state_code: DE}
+      home_c: {members: [parent_c, child_c], state_code: DE}
+      home_d: {members: [parent_d, partner_d, grown_d, child_d], state_code: DE}
+  output:
+    # First family: $1,500 - $90 = $1,410, above $270 and, from October, $324.
+    # Second: $360 - $90 = $270, not below $270, but below $324: 3 * $324 = $972.
+    # Third: $359.99 - $90 = $269.99, below both: 9 * $270 + 3 * $324 = $3,402.
+    # Fourth: the partner can be the other parent or not. So everybody counts, also the
+    # one of 18: ($450 - $90) + ($1,050 - $90) = $1,320, above $407 and $488 for four.
+    de_tanf: [0, 972, 3_402, 0]
+
+- name: Yearly wages beside a family that enters its total wages for each month
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 35, employment_income_before_lsr: 18_000}
+      child_a: {age: 9}
+      parent_b: {age: 35, employment_income_before_lsr: 4_320}
+      child_b: {age: 9}
+      parent_c: {age: 35, employment_income_before_lsr: 4_319.88}
+      child_c: {age: 9}
+      parent_d: {age: 40, employment_income_before_lsr: 5_400}
+      partner_d: {age: 38}
+      grown_d: {age: 18, employment_income_before_lsr: 12_600}
+      child_d: {age: 9}
+      parent_e: {age: 35, tanf_gross_earned_income: {2026-01: 75, 2026-02: 75, 2026-03: 75, 2026-04: 75, 2026-05: 75, 2026-06: 75, 2026-07: 75, 2026-08: 75, 2026-09: 75, 2026-10: 75, 2026-11: 75, 2026-12: 75}}
+      child_e: {age: 9}
+    tax_units:
+      return_a: {members: [parent_a, child_a]}
+      return_b: {members: [parent_b, child_b]}
+      return_c: {members: [parent_c, child_c]}
+      return_d: {members: [parent_d, grown_d, child_d]}
+      own_return_d: {members: [partner_d]}
+      return_e: {members: [parent_e, child_e]}
+    marital_units:
+      marital_parent_a: {members: [parent_a]}
+      marital_child_a: {members: [child_a]}
+      marital_parent_b: {members: [parent_b]}
+      marital_child_b: {members: [child_b]}
+      marital_parent_c: {members: [parent_c]}
+      marital_child_c: {members: [child_c]}
+      marital_parent_d: {members: [parent_d]}
+      marital_partner_d: {members: [partner_d]}
+      marital_grown_d: {members: [grown_d]}
+      marital_child_d: {members: [child_d]}
+      marital_parent_e: {members: [parent_e]}
+      marital_child_e: {members: [child_e]}
+    spm_units:
+      unit_a: {members: [parent_a, child_a]}
+      unit_b: {members: [parent_b, child_b]}
+      unit_c: {members: [parent_c, child_c]}
+      unit_d: {members: [parent_d, partner_d, grown_d, child_d]}
+      unit_e: {members: [parent_e, child_e]}
+    households:
+      home_a: {members: [parent_a, child_a], state_code: DE}
+      home_b: {members: [parent_b, child_b], state_code: DE}
+      home_c: {members: [parent_c, child_c], state_code: DE}
+      home_d: {members: [parent_d, partner_d, grown_d, child_d], state_code: DE}
+      home_e: {members: [parent_e, child_e], state_code: DE}
+  output:
+    # The last family's entry leaves the other four as in the case above. Its own $75 - $90
+    # is below zero: $3,402.
+    de_tanf: [0, 972, 3_402, 0, 3_402]
+
+- name: The same families in the other order, with a yearly total
+  period: 2026
+  input:
+    people:
+      parent_e: {age: 35, tanf_gross_earned_income: 900}
+      child_e: {age: 9}
+      parent_d: {age: 40, employment_income_before_lsr: 5_400}
+      partner_d: {age: 38}
+      grown_d: {age: 18, employment_income_before_lsr: 12_600}
+      child_d: {age: 9}
+      parent_c: {age: 35, employment_income_before_lsr: 4_319.88}
+      child_c: {age: 9}
+      parent_b: {age: 35, employment_income_before_lsr: 4_320}
+      child_b: {age: 9}
+      parent_a: {age: 35, employment_income_before_lsr: 18_000}
+      child_a: {age: 9}
+    tax_units:
+      return_e: {members: [parent_e, child_e]}
+      return_d: {members: [parent_d, grown_d, child_d]}
+      own_return_d: {members: [partner_d]}
+      return_c: {members: [parent_c, child_c]}
+      return_b: {members: [parent_b, child_b]}
+      return_a: {members: [parent_a, child_a]}
+    marital_units:
+      marital_parent_e: {members: [parent_e]}
+      marital_child_e: {members: [child_e]}
+      marital_parent_d: {members: [parent_d]}
+      marital_partner_d: {members: [partner_d]}
+      marital_grown_d: {members: [grown_d]}
+      marital_child_d: {members: [child_d]}
+      marital_parent_c: {members: [parent_c]}
+      marital_child_c: {members: [child_c]}
+      marital_parent_b: {members: [parent_b]}
+      marital_child_b: {members: [child_b]}
+      marital_parent_a: {members: [parent_a]}
+      marital_child_a: {members: [child_a]}
+    spm_units:
+      unit_e: {members: [parent_e, child_e]}
+      unit_d: {members: [parent_d, partner_d, grown_d, child_d]}
+      unit_c: {members: [parent_c, child_c]}
+      unit_b: {members: [parent_b, child_b]}
+      unit_a: {members: [parent_a, child_a]}
+    households:
+      home_e: {members: [parent_e, child_e], state_code: DE}
+      home_d: {members: [parent_d, partner_d, grown_d, child_d], state_code: DE}
+      home_c: {members: [parent_c, child_c], state_code: DE}
+      home_b: {members: [parent_b, child_b], state_code: DE}
+      home_a: {members: [parent_a, child_a], state_code: DE}
+  output:
+    # $900 a year is $75 a month.
+    de_tanf: [3_402, 0, 3_402, 972, 0]
+
+- name: Entered totals for 2010, when the list of income sources begins in July
+  period: 2010
+  input:
+    people:
+      parent_a: {age: 35, tanf_gross_unearned_income: {2010-01: 100, 2010-02: 100, 2010-03: 100, 2010-04: 100, 2010-05: 100, 2010-06: 100, 2010-07: 100, 2010-08: 100, 2010-09: 100, 2010-10: 100, 2010-11: 100, 2010-12: 100}}
+      child_a: {age: 9, tanf_gross_unearned_income: {2010-01: 0, 2010-02: 0, 2010-03: 0, 2010-04: 0, 2010-05: 0, 2010-06: 0, 2010-07: 0, 2010-08: 0, 2010-09: 0, 2010-10: 0, 2010-11: 0, 2010-12: 0}}
+    spm_units:
+      unit_a: {members: [parent_a, child_a]}
+    households:
+      home_a: {members: [parent_a, child_a], state_code: DE}
+  output:
+    # 12 * $100 = $1,200, without child support.
+    de_tanf_countable_unearned_income: 1_200
+
+- name: The same totals beside a yearly total and a family without income
+  period: 2010
+  input:
+    people:
+      parent_a: {age: 35, tanf_gross_unearned_income: {2010-01: 100, 2010-02: 100, 2010-03: 100, 2010-04: 100, 2010-05: 100, 2010-06: 100, 2010-07: 100, 2010-08: 100, 2010-09: 100, 2010-10: 100, 2010-11: 100, 2010-12: 100}}
+      child_a: {age: 9, tanf_gross_unearned_income: {2010-01: 0, 2010-02: 0, 2010-03: 0, 2010-04: 0, 2010-05: 0, 2010-06: 0, 2010-07: 0, 2010-08: 0, 2010-09: 0, 2010-10: 0, 2010-11: 0, 2010-12: 0}}
+      parent_b: {age: 35, tanf_gross_unearned_income: 1_200}
+      child_b: {age: 9}
+      parent_c: {age: 35}
+      child_c: {age: 9}
+    spm_units:
+      unit_a: {members: [parent_a, child_a]}
+      unit_b: {members: [parent_b, child_b]}
+      unit_c: {members: [parent_c, child_c]}
+    households:
+      home_a: {members: [parent_a, child_a], state_code: DE}
+      home_b: {members: [parent_b, child_b], state_code: DE}
+      home_c: {members: [parent_c, child_c], state_code: DE}
+  output:
+    de_tanf_countable_unearned_income: [1_200, 1_200, 0]
+
+- name: The same three families of 2010 in the other order
+  period: 2010
+  input:
+    people:
+      parent_c: {age: 35}
+      child_c: {age: 9}
+      parent_b: {age: 35, tanf_gross_unearned_income: 1_200}
+      child_b: {age: 9}
+      parent_a: {age: 35, tanf_gross_unearned_income: {2010-01: 100, 2010-02: 100, 2010-03: 100, 2010-04: 100, 2010-05: 100, 2010-06: 100, 2010-07: 100, 2010-08: 100, 2010-09: 100, 2010-10: 100, 2010-11: 100, 2010-12: 100}}
+      child_a: {age: 9, tanf_gross_unearned_income: {2010-01: 0, 2010-02: 0, 2010-03: 0, 2010-04: 0, 2010-05: 0, 2010-06: 0, 2010-07: 0, 2010-08: 0, 2010-09: 0, 2010-10: 0, 2010-11: 0, 2010-12: 0}}
+    spm_units:
+      unit_c: {members: [parent_c, child_c]}
+      unit_b: {members: [parent_b, child_b]}
+      unit_a: {members: [parent_a, child_a]}
+    households:
+      home_c: {members: [parent_c, child_c], state_code: DE}
+      home_b: {members: [parent_b, child_b], state_code: DE}
+      home_a: {members: [parent_a, child_a], state_code: DE}
+  output:
+    de_tanf_countable_unearned_income: [0, 1_200, 1_200]
+
+- name: Own sources beside another family's total, before and from the first modeled grant
+  period: 2011-10
+  input:
+    people:
+      parent_a: {age: {2011: 35}, tanf_gross_unearned_income: {2011-09: 100, 2011-10: 100}}
+      child_a: {age: {2011: 9}}
+      parent_b: {age: {2011: 35}, survivor_benefits: {2011: 3_600}}
+      child_b: {age: {2011: 9}}
+    spm_units:
+      unit_a: {members: [parent_a, child_a]}
+      unit_b: {members: [parent_b, child_b]}
+    households:
+      home_a: {members: [parent_a, child_a], state_code: {2011: DE}}
+      home_b: {members: [parent_b, child_b], state_code: {2011: DE}}
+  output:
+    # The first modeled grant is for October 2011. From then on, the second family's own
+    # $300 a month counts. Before it, the zero that Core gives stays.
+    de_tanf_countable_unearned_income: {2011-09: [100, 0], 2011-10: [100, 300]}

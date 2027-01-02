@@ -1,0 +1,355 @@
+# Urban Level C center, age one, no fee. Full time pays at most
+# $213 * 52 = $11,076. TANF care below 15 hours uses $140 * 52 = $7,280.
+- name: A parent's bill and the family total describe the same care.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &application
+    people:
+      parent: &payer
+        age: 28
+        weekly_hours_worked: 20
+        employment_income: 24_000
+        pre_subsidy_childcare_expenses: 12_000
+      child: &child
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: &bill
+        members: [parent, child]
+        tanf: 0
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: &home
+        members: [parent, child]
+        state_code: SC
+        sc_ccap_geography: URBAN
+  output: &full
+    sc_ccap: {2026-11: 923, 2026: 11_076}
+
+- name: The parent alone reports the family bill.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *application
+    spm_units:
+      family: &no_total
+        members: [parent, child]
+        tanf: 0
+  output: *full
+
+- name: The family total alone covers the child.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &total_only
+    <<: *application
+    people:
+      parent: &worker
+        age: 28
+        weekly_hours_worked: 20
+        employment_income: 24_000
+      child: *child
+  output: *full
+
+- name: A free place for the child in care doesn't take a sibling's bill.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &siblings
+    people:
+      parent: *worker
+      child: &free
+        <<: *child
+        pre_subsidy_childcare_expenses: 0
+      older: &older {age: 14, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: &trio [parent, child, older]}
+    spm_units:
+      family: &sibling_bill {<<: *bill, members: *trio}
+    households:
+      home: {<<: *home, members: *trio}
+  output:
+    # As on main, zero means free care. The $12,000 bill is the older child's.
+    sc_ccap: {2026-11: 0, 2026: 0}
+
+- name: Website zeros and false flags leave the parent's family bill intact.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *application
+    people:
+      parent:
+        <<: *payer
+        childcare_hours_per_week: 0
+        is_tax_unit_dependent: false
+      child:
+        <<: *child
+        employment_income: 0
+        weekly_hours_worked: 0
+    spm_units:
+      family:
+        <<: *bill
+        receives_tanf: false
+        is_tanf_enrolled: false
+  output: *full
+
+- name: With no total the child's own bill takes precedence over the parent's.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *application
+    people:
+      parent: *payer
+      child:
+        <<: *child
+        pre_subsidy_childcare_expenses: 6_000
+    spm_units:
+      family: *no_total
+  output:
+    sc_ccap: {2026-11: 500, 2026: 6_000}
+
+- name: A pupil with free care leaves the entire bill for the preschooler.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &earner
+        <<: *worker
+        employment_income: 21_000
+      spouse: *earner
+      preschooler: {<<: *child, age: 4}
+      pupil: {<<: *free, age: 8, childcare_hours_per_week: 10}
+    tax_units:
+      unit: {members: &four [parent, spouse, preschooler, pupil]}
+    spm_units:
+      family:
+        members: *four
+        tanf: 0
+        spm_unit_pre_subsidy_childcare_expenses: 7_800
+    households:
+      home: {<<: *home, members: *four}
+  output:
+    sc_ccap: {2026-11: 650, 2026: 7_800}
+
+- name: An annual TANF grant alone doesn't show the months of enrollment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &grant
+    <<: *application
+    people:
+      parent: &low {<<: *worker, employment_income: 8_000}
+      child: &short {<<: *child, childcare_hours_per_week: 10}
+    spm_units:
+      family: &amount {<<: *bill, tanf: 1_924}
+  output: &none
+    # As on main, the grant identifies no months. Ten hours fall below 15.
+    sc_ccap: {2026-11: 0, 2026: 0}
+
+- name: Reported TANF receipt alone supports ten hours of care.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *grant
+    spm_units:
+      family: &receipt
+        members: [parent, child]
+        receives_tanf: true
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+  output: &half
+    sc_ccap: {2026-11: 606.67, 2026: 7_280}
+
+- name: Zero TANF leaves ten hours below the minimum.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *grant
+    spm_units:
+      family: *bill
+  output: *none
+
+- name: An explicit denial of enrollment overrides the annual grant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *grant
+    spm_units:
+      family: {<<: *amount, is_tanf_enrolled: false}
+  output: *none
+
+- name: A single month of enrollment limits the grant to November care.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *grant
+    spm_units:
+      family: {<<: *amount, is_tanf_enrolled: {2026-11: true}}
+  output: &november
+    sc_ccap: {2026-10: 0, 2026-11: 606.67, 2026: 606.67}
+
+- name: One positive receipt month also limits the grant to November care.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *grant
+    spm_units:
+      family:
+        <<: *amount
+        # End the receipt spell explicitly because this input carries forward.
+        receives_tanf: {2026-11: true, 2026-12: false}
+  output: *november
+
+- name: A grant without a care schedule pays nothing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *grant
+    people:
+      parent: *low
+      child: {<<: *child, childcare_hours_per_week: 0}
+  output: *none
+
+- name: Each family's TANF entries apply only to its own ten-hour schedule.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &mixed
+    people:
+      parent: *low
+      child: *short
+      p2: *low
+      c2: *short
+      p3: *low
+      c3: *short
+      p4: *low
+      c4: *short
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: &two [p2, c2]}
+      third: {members: &three [p3, c3]}
+      fourth: {members: &last [p4, c4]}
+    spm_units:
+      grant: &first {<<: *amount, receives_tanf: false}
+      receipt: &second {<<: *receipt, members: *two}
+      override: &third {<<: *receipt, members: *three, is_tanf_enrolled: false}
+      zero: &fourth {<<: *bill, members: *last}
+    households:
+      h1: *home
+      h2: {<<: *home, members: *two}
+      h3: {<<: *home, members: *three}
+      h4: {<<: *home, members: *last}
+  output:
+    sc_ccap:
+      # As on main, the first family's grant shows no months for ten-hour care.
+      2026-11: [0, 606.67, 0, 0]
+      2026: [0, 7_280, 0, 0]
+
+- name: Reversing the families preserves each grant and enrollment decision.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *mixed
+    spm_units:
+      zero: *fourth
+      override: *third
+      receipt: *second
+      grant: *first
+  output:
+    sc_ccap:
+      # As on main, the last family's grant shows no months for ten-hour care.
+      2026-11: [0, 0, 606.67, 0]
+      2026: [0, 0, 7_280, 0]
+
+- name: Both parents can contribute to the bill for a child without an entry.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {<<: *earner, pre_subsidy_childcare_expenses: 4_800}
+      spouse: {<<: *earner, pre_subsidy_childcare_expenses: 3_000}
+      preschooler: {<<: *child, age: 4}
+      pupil: {<<: *child, age: 8, childcare_hours_per_week: 0}
+    tax_units:
+      unit: {members: *four}
+    spm_units:
+      family: {members: *four, tanf: 0}
+    households:
+      home: {<<: *home, members: *four}
+  output:
+    sc_ccap: {2026-11: 650, 2026: 7_800}
+
+- name: Only the older sibling shares the bill in 2026.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *siblings
+    people:
+      parent: *worker
+      child: {<<: *free, shares_childcare_bill: false}
+      older: {<<: *older, shares_childcare_bill: true}
+  output:
+    # The infant's care is free and the 14-year-old has no care hours.
+    sc_ccap: 0.0000
+
+- name: Three months of enrollment in 2026 qualify for ten-hour care.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *grant
+    spm_units:
+      family:
+        <<: &six_hundred {<<: *bill, tanf: 600}
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+  output:
+    # $140 * 52 / 12 = $606.67 through March. Three unrounded months pay $1,820.
+    sc_ccap: {2026-03: 606.6667, 2026-04: 0.0000, 2026: 1_820.0000}
+
+- name: Reported receipt throughout the year in 2026 covers all twelve months.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *grant
+    spm_units:
+      family: {<<: *six_hundred, receives_tanf: true}
+  output:
+    # Twelve months at $140 * 52 / 12 pay $7,280 regardless of the grant size.
+    sc_ccap: 7_280.0000
+
+- name: Three families in 2026 receive the same payments together as alone.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p2: *payer
+      c2: *child
+      parent: *worker
+      child: *free
+      older: *older
+      p3: *worker
+      c3: *child
+    tax_units:
+      payer_only: {members: *two}
+      siblings: {members: *trio}
+      total_only: {members: *three}
+    spm_units:
+      payer_only: {<<: *no_total, members: *two}
+      siblings: *sibling_bill
+      total_only: {<<: *bill, members: *three}
+    households:
+      payer_only: {<<: *home, members: *two}
+      siblings: {<<: *home, members: *trio}
+      total_only: {<<: *home, members: *three}
+  output:
+    # Both $12,000 bills for full-time care reach $213 * 52. Free care pays $0.
+    sc_ccap: [11_076.0000, 0.0000, 11_076.0000]

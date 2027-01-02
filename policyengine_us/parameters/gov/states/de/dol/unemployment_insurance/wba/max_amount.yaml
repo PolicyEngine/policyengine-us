@@ -1,24 +1,17 @@
 description: Delaware limits the weekly benefit amount to this amount under the Unemployment Insurance program.
 
 values:
-  # Each maximum applies to claims establishing a benefit year that begins on
-  # or after its effective date. Variables read parameters on January 1, so a
-  # mid-year change is dated January 1 of the year in which it covers most
-  # days, and a YEAR run applies it to that whole year.
-  # - $330: § 3313(k), benefit years beginning January 1, 2004
-  #   (74 Del. Laws c. 143, § 2).
-  # - $400: § 3313(s), benefit years beginning June 30, 2019 under
-  #   82 Del. Laws c. 80, § 2 as enacted; the codified § 3313(s) reads
-  #   July 1, 2019. Either date covers most of 2019 (185 or 184 of 365 days).
-  # - $450: § 3313(t), benefit years beginning April 2, 2023
-  #   (84 Del. Laws c. 2, §§ 1, 4), which covers 274 of 2023's 365 days.
-  # The one-day gap between the enacted and codified 2019 dates sets one
-  # statutory text against another, not the statute against an agency
-  # source, and the January 1 date makes it moot, so it has no register
-  # entry.
+  # Each maximum applies to claims that set up a benefit year beginning on or after its
+  # effective date. The model reads it on the day the claim's benefit year began, or on
+  # December 31 if no day is entered.
+  # § 3313(k), 74 Del. Laws c. 143, § 2.
   2004-01-01: 330
-  2019-01-01: 400
-  2023-01-01: 450
+  # § 3313(s), 82 Del. Laws c. 80, § 2 as enacted; the codified § 3313(s) reads July 1,
+  # 2019. June 30, 2019 is a Sunday, the day on which a benefit year begins, so the two
+  # dates differ only for that day.
+  2019-06-30: 400
+  # § 3313(t), 84 Del. Laws c. 2, §§ 1, 4.
+  2023-04-02: 450
 
 metadata:
   unit: currency-USD

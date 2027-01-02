@@ -9,6 +9,45 @@ from policyengine_us.variables.gov.states.wa.dcyf.wccc.eligibility.wa_wccc_smi_l
 )
 
 
+class wa_wccc_prior_assessed_copay(Variable):
+    value_type = float
+    entity = SPMUnit
+    definition_period = MONTH
+    quantity_type = STOCK
+    defined_for = StateCode.WA
+    default_value = -1
+    unit = USD
+    label = "Washington WCCC prior assessed monthly copayment"
+    documentation = (
+        "Enter the monthly fee already in effect before the raise for the same "
+        "unexpired authorization, including zero. Leave blank or enter -1 if "
+        "unknown. This ceiling applies from September 2026 and preserves lower "
+        "fees and waivers. A fee entered for any month from September 2026 on, "
+        "or for the year, also limits the later months of the same "
+        "authorization, because the fee can't rise before reapplication. From "
+        "October 2026, also indicate whether the pre-October authorization "
+        "still applies. The "
+        "ceiling does not cover authorizations starting in October 2026 or later."
+    )
+    reference = "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0085"
+
+    # Core carries an entry over to later months unless this method is defined.
+    def calculate_output(simulation, variable_name, period):
+        return simulation.calculate(variable_name, period)
+
+
+def _limit_to_assessment(spm_unit, period, amount):
+    # WAC 110-15-0085(4): a copay isn't increased during an eligibility
+    # period. So a fee entered for any month since September 2026 is still
+    # the limit in this one.
+    month = period
+    while (month.start.year, month.start.month) >= (2026, 9):
+        prior = spm_unit("wa_wccc_prior_assessed_copay", month)
+        amount = where(prior >= 0, min_(prior, amount), amount)
+        month = month.offset(-1)
+    return amount
+
+
 class wa_wccc_copay(Variable):
     value_type = float
     entity = SPMUnit
@@ -42,6 +81,8 @@ class wa_wccc_copay(Variable):
             income = annual_income(spm_unit, period, parameters)
             annual_smi = annual_smi_limit(spm_unit, period, parameters, 1)
         amount = _copay_at(income, annual_smi, period, parameters)
+        if (period.start.year, period.start.month) == (2026, 9):
+            amount = _limit_to_assessment(spm_unit, period, amount)
         return where(spm_unit("wa_wccc_copay_waived", period), 0, amount)
 
     def formula_2026_10_01(spm_unit, period, parameters):
@@ -51,7 +92,9 @@ class wa_wccc_copay(Variable):
         amount = _current_copay(spm_unit, period, parameters)
         if protected.any():
             kept = _kept_copay(spm_unit, period, parameters)
-            amount = where(protected, kept, amount)
+            amount = where(
+                protected, _limit_to_assessment(spm_unit, period, kept), amount
+            )
         return where(spm_unit("wa_wccc_copay_waived", period), 0, amount)
 
     def formula_2027_10_01(spm_unit, period, parameters):

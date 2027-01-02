@@ -28,6 +28,8 @@ class household_net_income_including_health_benefits(Variable):
                 "assigned_aca_ptc",
                 "assigned_ca_premium_subsidy",
                 "basic_health_program",
+                "assigned_co_omnisalud",
+                # A reform's own list may still name the aid before take-up.
                 "co_omnisalud",
                 "assigned_co_premium_assistance",
                 "assigned_ct_covered_connecticut",
@@ -45,5 +47,10 @@ class household_net_income_including_health_benefits(Variable):
             configured = p.household.household_health_benefits
             shared = [name for name in health_components if name in configured]
             if shared:
-                overlap = overlap + add(household, period, shared)
+                # A blank subtotal becomes zero when another home supplies one.
+                # Only the amount included in this home's net income overlaps.
+                overlap = overlap + min_(
+                    add(household, period, shared),
+                    household("household_health_benefits", period),
+                )
         return net + health - overlap

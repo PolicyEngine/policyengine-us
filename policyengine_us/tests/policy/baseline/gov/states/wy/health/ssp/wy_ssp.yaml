@@ -319,3 +319,499 @@
       2026-06: 20
       2026-07: 0
       2026-08: 20
+
+- name: Case 20, Wyoming individual in own household under the 2016 appropriation.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: WY
+    age: 70
+  output:
+    # 2016 SF0001, Section 049, footnote 2(a)(i).
+    wy_ssp: 25
+
+- name: Case 21, Wyoming individual living in another household.
+  period: 2018-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: WY
+    age: 70
+    ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+  output:
+    # 2016 SF0001, Section 049, footnote 2(a)(iii).
+    wy_ssp: 28.72
+
+- name: Case 22, Wyoming couple in their own household in 2019.
+  period: 2019-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 72
+        ssi_federal_living_arrangement: OWN_HOUSEHOLD
+      person2:
+        age: 70
+        ssi_federal_living_arrangement: OWN_HOUSEHOLD
+    marital_units:
+      couple:
+        members: [person1, person2]
+    tax_units:
+      unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WY
+  output:
+    # 2018 HB0001, Section 048, footnote 2(a) sets a rate for each member.
+    wy_ssp: [27.80, 27.80]
+
+- name: Case 23, Wyoming couple in another household in 2020.
+  period: 2020-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 72
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+      person2:
+        age: 70
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+    marital_units:
+      couple:
+        members: [person1, person2]
+    tax_units:
+      unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: WY
+  output:
+    # 2018 HB0001, Section 048, footnote 2(a) sets a rate for each member.
+    wy_ssp: [30.57, 30.57]
+
+- name: Twelve reported zeros leave twelve months payable.
+  period: 2026
+  input:
+    state_code: WY
+    age: 71
+    gambling_winnings: 12
+    wy_ssp_monthly_gambling_winnings:
+      {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0,
+       2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+  output:
+    # The zeros contradict the $12 for the year. The months decide, as they do for
+    # a prize that the model carries over from the year before.
+    wy_ssp: 240
+
+- name: January winnings and eleven reported zeros leave eleven months payable.
+  period: 2026
+  input:
+    state_code: WY
+    age: 71
+    gambling_winnings: 12
+    wy_ssp_monthly_gambling_winnings:
+      {2026-01: 1, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0,
+       2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+  output:
+    wy_ssp: 220
+
+- name: Only the six months entered as zero pay when the rest are blank.
+  period: 2026
+  input:
+    state_code: WY
+    age: 71
+    gambling_winnings: 12
+    wy_ssp_monthly_gambling_winnings:
+      {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0}
+  output:
+    wy_ssp: 120
+
+- name: January alone leaves $11 to spread over the year.
+  period: 2026
+  input:
+    state_code: WY
+    age: 71
+    gambling_winnings: 12
+    wy_ssp_monthly_gambling_winnings: {2026-01: 1}
+  output:
+    wy_ssp: 0
+
+- name: One household's twelve zeros do not fill another's blank months.
+  period: 2026
+  input:
+    people:
+      zero:
+        age: 71
+        gambling_winnings: 12
+        wy_ssp_monthly_gambling_winnings:
+          {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0,
+           2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      january:
+        age: 71
+        gambling_winnings: 12
+        wy_ssp_monthly_gambling_winnings: {2026-01: 1}
+    households:
+      first: {members: [zero], state_code: WY}
+      second: {members: [january], state_code: WY}
+  output:
+    wy_ssp: [240, 0]
+
+- name: Annual winnings for both spouses count every month for both.
+  period: 2026
+  input:
+    people:
+      a: {age: 70, gambling_winnings: 12}
+      b: {age: 70, gambling_winnings: 12}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: WY}
+  output:
+    wy_ssp: [0, 0]
+
+- name: Annual winnings for one spouse leave the other's supplement intact.
+  period: 2026
+  input:
+    people:
+      a: {age: 70, gambling_winnings: 12}
+      b: {age: 70}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: WY}
+  output:
+    wy_ssp: [0, 240]
+
+- name: A July prize costs only the winning spouse one payment.
+  period: 2026
+  input:
+    people:
+      a:
+        age: 70
+        gambling_winnings: 12
+        wy_ssp_monthly_gambling_winnings: {2026-07: 12}
+      b: {age: 70}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: WY}
+  output:
+    wy_ssp: [220, 240]
+
+- name: Two spouses with July prizes each receive eleven payments.
+  period: 2026
+  input:
+    people:
+      a:
+        age: 70
+        gambling_winnings: 12
+        wy_ssp_monthly_gambling_winnings: {2026-07: 12}
+      b:
+        age: 70
+        gambling_winnings: 12
+        wy_ssp_monthly_gambling_winnings: {2026-07: 12}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: WY}
+  output:
+    wy_ssp: [220, 220]
+
+- name: Reversing the households preserves each person's own months.
+  period: 2026
+  input:
+    people:
+      january:
+        age: 71
+        gambling_winnings: 12
+        wy_ssp_monthly_gambling_winnings: {2026-01: 1}
+      zero:
+        age: 71
+        gambling_winnings: 12
+        wy_ssp_monthly_gambling_winnings:
+          {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0,
+           2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+    households:
+      first: {members: [january], state_code: WY}
+      second: {members: [zero], state_code: WY}
+  output:
+    wy_ssp: [0, 240]
+
+- name: A whole-year entry in another household cannot repeat a July prize.
+  period: 2026
+  input:
+    people:
+      july:
+        age: 71
+        gambling_winnings: 12
+        wy_ssp_monthly_gambling_winnings: {2026-07: 12}
+      yearly:
+        age: 71
+        gambling_winnings: 12
+        wy_ssp_monthly_gambling_winnings: {2026: 12}
+    households:
+      first: {members: [july], state_code: WY}
+      second: {members: [yearly], state_code: WY}
+  output:
+    wy_ssp: [220, 0]
+
+- name: A required fee covers the July prize beside another household's yearly entry.
+  period: 2026
+  input:
+    people:
+      july:
+        age: 71
+        gambling_winnings: 12
+        wy_ssp_monthly_gambling_winnings: {2026-07: 12}
+        wy_ssp_gambling_winnings_deductions: {2026-07: 12}
+      yearly:
+        age: 71
+        gambling_winnings: 12
+        wy_ssp_monthly_gambling_winnings: {2026: 12}
+    households:
+      first: {members: [july], state_code: WY}
+      second: {members: [yearly], state_code: WY}
+  output:
+    wy_ssp: [240, 0]
+
+- name: Wyoming spouse eligibility - one eligible senior with an undocumented spouse
+  period: 2019-01
+  input:
+    people:
+      senior: {age: 71}
+      spouse: {age: 69, immigration_status: UNDOCUMENTED}
+    marital_units:
+      pair: {members: [senior, spouse]}
+    tax_units:
+      unit: {members: [senior, spouse]}
+    households:
+      home: {members: [senior, spouse], state_code: WY}
+  output:
+    # 2018 HB0001, Section 048, footnote 2(a). One individual at $25.
+    wy_ssp: [25.0000, 0.0000]
+
+- name: Wyoming spouse eligibility - one eligible senior beside two eligible spouses
+  period: 2019-01
+  input:
+    people:
+      senior: {age: 71}
+      spouse: {age: 69, immigration_status: UNDOCUMENTED}
+      first: {age: 71}
+      second: {age: 69}
+    marital_units:
+      mixed: {members: [senior, spouse]}
+      both: {members: [first, second]}
+    tax_units:
+      unit1: {members: [senior, spouse]}
+      unit2: {members: [first, second]}
+    households:
+      home1: {members: [senior, spouse], state_code: WY}
+      home2: {members: [first, second], state_code: WY}
+  output:
+    # One individual at $25 and two eligible spouses at $27.80 each.
+    wy_ssp: [25.0000, 0.0000, 27.8000, 27.8000]
+
+- name: Wyoming spouse eligibility - two eligible spouses before one eligible senior
+  period: 2019-01
+  input:
+    people:
+      first: {age: 71}
+      second: {age: 69}
+      senior: {age: 71}
+      spouse: {age: 69, immigration_status: UNDOCUMENTED}
+    marital_units:
+      both: {members: [first, second]}
+      mixed: {members: [senior, spouse]}
+    tax_units:
+      unit2: {members: [first, second]}
+      unit1: {members: [senior, spouse]}
+    households:
+      home2: {members: [first, second], state_code: WY}
+      home1: {members: [senior, spouse], state_code: WY}
+  output:
+    # Two spouses at $27.80 each, then one individual at $25.
+    wy_ssp: [27.8000, 27.8000, 25.0000, 0.0000]
+
+- name: Wyoming spouse eligibility - hosted senior with a January zero beside an undated winner
+  period: 2019-01
+  input:
+    people:
+      senior:
+        age: 71
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+        gambling_winnings: {2019: 12}
+        wy_ssp_monthly_gambling_winnings: {2019-01: 0}
+      spouse: {age: 69, immigration_status: UNDOCUMENTED}
+      winner: {age: 71, gambling_winnings: {2019: 12}}
+    marital_units:
+      mixed: {members: [senior, spouse]}
+      single: {members: [winner]}
+    tax_units:
+      unit1: {members: [senior, spouse]}
+      unit2: {members: [winner]}
+    households:
+      home1: {members: [senior, spouse], state_code: WY}
+      home2: {members: [winner], state_code: WY}
+  output:
+    # Hosted individual gets $28.72. Only the winner has $12 / 12 = $1.
+    wy_ssp: [28.7200, 0.0000, 0.0000]
+
+- name: Wyoming reported SSI - permanent residents in their own home
+  period: 2019-01
+  input:
+    people:
+      # Omitted quarters default to 40, so enter zero for both residents.
+      first:
+        age: 71
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: {2019: 0}
+        receives_ssi: true
+      second:
+        age: 69
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: {2019: 0}
+        receives_ssi: true
+    marital_units:
+      pair: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: WY}
+  output:
+    # 2018 HB0001, Section 048, footnote 2(a), pays $27.80 per member.
+    wy_ssp: [27.8000, 27.8000]
+
+- name: Wyoming reported SSI - permanent residents in another person's household
+  period: 2019-01
+  input:
+    people:
+      first:
+        age: 71
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: {2019: 0}
+        receives_ssi: true
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+      second:
+        age: 69
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: {2019: 0}
+        receives_ssi: true
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+    marital_units:
+      pair: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: WY}
+  output:
+    # Footnote 2(a) pays $30.57 per member in another person's household.
+    wy_ssp: [30.5700, 30.5700]
+
+- name: Wyoming reported SSI - citizen with a permanent resident spouse
+  period: 2019-01
+  input:
+    people:
+      citizen: {age: 71}
+      spouse:
+        age: 69
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: {2019: 0}
+        receives_ssi: true
+    marital_units:
+      pair: {members: [citizen, spouse]}
+    households:
+      home: {members: [citizen, spouse], state_code: WY}
+  output:
+    # M1804 treats the two SSI recipients as a couple, $27.80 each.
+    wy_ssp: [27.8000, 27.8000]
+
+- name: Wyoming reported SSI - reporting couple before a couple without the report
+  period: 2019-01
+  input:
+    people:
+      first: {age: 71}
+      second:
+        age: 69
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: {2019: 0}
+        receives_ssi: true
+      citizen: {age: 71}
+      spouse:
+        age: 69
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: {2019: 0}
+    marital_units:
+      reporting: {members: [first, second]}
+      other: {members: [citizen, spouse]}
+    tax_units:
+      unit1: {members: [first, second]}
+      unit2: {members: [citizen, spouse]}
+    households:
+      home1: {members: [first, second], state_code: WY}
+      home2: {members: [citizen, spouse], state_code: WY}
+  output:
+    # Only the first home has two SSI recipients. The other gets $25.
+    wy_ssp: [27.8000, 27.8000, 25.0000, 0.0000]
+
+- name: Wyoming reported SSI - reporting couple after a couple without the report
+  period: 2019-01
+  input:
+    people:
+      citizen: {age: 71}
+      spouse:
+        age: 69
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: {2019: 0}
+      first: {age: 71}
+      second:
+        age: 69
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: {2019: 0}
+        receives_ssi: true
+    marital_units:
+      other: {members: [citizen, spouse]}
+      reporting: {members: [first, second]}
+    tax_units:
+      unit2: {members: [citizen, spouse]}
+      unit1: {members: [first, second]}
+    households:
+      home2: {members: [citizen, spouse], state_code: WY}
+      home1: {members: [first, second], state_code: WY}
+  output:
+    # One individual at $25, then two couple members at $27.80.
+    wy_ssp: [25.0000, 0.0000, 27.8000, 27.8000]
+
+- name: Wyoming reported SSI - positive payments above the couple resource limit
+  period: 2019-01
+  input:
+    people:
+      first: {age: 71, ssi_countable_resources: {2019: 3000.01}, ssi: 1}
+      second: {age: 69, ssi: 1}
+    marital_units:
+      pair: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: WY}
+  output:
+    # Both receive SSI despite the modeled resource test, $27.80 each.
+    wy_ssp: [27.8000, 27.8000]
+
+- name: Wyoming reported SSI - only a positive spouse payment establishes receipt
+  period: 2019-01
+  input:
+    people:
+      citizen:
+        age: {2019: 71}
+        ssi: {2019-01: 1, 2019-02: 1, 2019-03: 1}
+      spouse:
+        age: {2019: 69}
+        immigration_status: {2019: LEGAL_PERMANENT_RESIDENT}
+        ssi_qualifying_quarters_earnings: {2019: 0}
+        ssi: {2019-01: -0.01, 2019-02: 0, 2019-03: 0.01}
+    marital_units:
+      pair: {members: [citizen, spouse]}
+    households:
+      home: {members: [citizen, spouse], state_code: {2019: WY}}
+  output:
+    # One individual at $25 until March, then two members at $27.80.
+    wy_ssp:
+      2019-01: [25.0000, 0.0000]
+      2019-02: [25.0000, 0.0000]
+      2019-03: [27.8000, 27.8000]

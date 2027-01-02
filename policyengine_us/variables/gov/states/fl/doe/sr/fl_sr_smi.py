@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.fl.doe.sr.eligibility.fl_sr_child_only_unit import (
+    child_only_members,
+)
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
 
 
@@ -32,6 +35,8 @@ class fl_sr_smi(Variable):
         else:
             instant_str = f"{year - 1}-10-01"
         size = spm_unit("spm_unit_size", period.this_year)
+        _, count = child_only_members(spm_unit, period, parameters)
+        size = where(count > 0, count, size)
         state = spm_unit.household("state_code_str", period.this_year)
         annual_smi = smi(size, state, instant_str, parameters)
         return annual_smi / MONTHS_IN_YEAR

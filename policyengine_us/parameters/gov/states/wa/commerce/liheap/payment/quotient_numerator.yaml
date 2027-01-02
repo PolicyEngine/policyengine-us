@@ -1,6 +1,7 @@
 description: Washington divides this amount by the worksheet denominator under the Low Income Home Energy Assistance Program.
 values:
   2025-10-01: 1460.8
+  2026-10-01: 715.2
 
 metadata:
   unit: currency-USD
@@ -9,3 +10,5 @@ metadata:
   reference:
     - title: "FY2026 Benefit Matrix, Actual and Surrogate Heat Cost worksheet"
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/WA_BenefitMatrix_2026.pdf#page=1
+    - title: FY2027 Benefit Matrix workbook, MAIN WORKSHEET sheet, rounded step 2
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/WA.xlsx

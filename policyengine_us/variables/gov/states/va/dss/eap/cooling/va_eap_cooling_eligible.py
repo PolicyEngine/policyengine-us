@@ -137,8 +137,10 @@ class va_eap_cooling_eligible(Variable):
         # us-va:eap-cooling-subsidized-heat-in-rent.
         has_cooling_expense = spm_unit("has_cooling_expense", period)
         # Manual J.7.g: the application is denied "If the current balance is
-        # zero". Use the same cents as the payment calculation.
-        has_electric_bill = bill > 0
+        # zero". "The LDSS will not process any payments for $0.99 or less."
+        # Use the same cents as the payment calculation.
+        p = parameters(period).gov.states.va.dss.eap.cooling
+        has_electric_bill = bill > p.small_bill_limit
         # Manual J.3.f.2: shelter residents and homeless households receive
         # only a security deposit.
         homeless = spm_unit.household("is_homeless", period)

@@ -1,0 +1,623 @@
+# 10-144 C.M.R. Ch. 331, III B(1), IV B(2)(a) and D(2).
+# In 2026 the three-person standard is $1,052 for nine months and
+# $1,078 for three. The monthly caps are $917 and $943 respectively.
+- name: Maine family without income
+  period: 2026
+  input: &home
+    people: &family
+      parent: {age: 35}
+      older: {age: 8}
+      younger: {age: 5}
+    tax_units: &unit
+      first: {members: [parent, older, younger]}
+    spm_units: *unit
+    households:
+      first: {members: [parent, older, younger], state_code: ME}
+  # 9 * 917 + 3 * 943.
+  output: {me_tanf: 11_082}
+
+- name: Explicit zeros give the same full grant
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent:
+        age: 35
+        farm_operations_income: 0
+        partnership_income: 0
+        passive_partnership_s_corp_income: 0
+        partnership_self_employment_net_earnings: 0
+        farm_rent_income: 0
+        disability_benefits: 0
+  # 9 * 917 + 3 * 943.
+  output: {me_tanf: 11_082}
+
+- name: Farm earnings at the full grant boundary
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, farm_operations_income: 4_536}}
+  # (378 - 108) / 2 = 135, leaving 9 * 917 + 3 * 943.
+  output: {me_tanf: 11_082}
+
+- name: First dollar of grant reduction from farming
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, farm_operations_income: 4_560}}
+  # (380 - 108) / 2 = 136, leaving 9 * 916 + 3 * 942.
+  output: {me_tanf: 11_070}
+
+- name: Farm profit of 500 a month
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, farm_operations_income: 6_000}}
+  # (500 - 108) / 2 = 196, leaving 9 * 856 + 3 * 882.
+  output: {me_tanf: 10_350}
+
+- name: Schedule C profit of 500 a month
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, self_employment_income: 6_000}}
+  # (500 - 108) / 2 = 196, leaving 9 * 856 + 3 * 882.
+  output: {me_tanf: 10_350}
+
+- name: Farm profit of 1000 a month
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, farm_operations_income: 12_000}}
+  # (1,000 - 108) / 2 = 446, leaving 9 * 606 + 3 * 632.
+  output: {me_tanf: 7_350}
+
+- name: Schedule C profit of 1000 a month
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, self_employment_income: 12_000}}
+  # (1,000 - 108) / 2 = 446, leaving 9 * 606 + 3 * 632.
+  output: {me_tanf: 7_350}
+
+- name: Farm profit of 2000 a month
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, farm_operations_income: 24_000}}
+  # (2,000 - 108) / 2 = 946, leaving 9 * 106 + 3 * 132.
+  output: {me_tanf: 1_350}
+
+- name: One dollar left before October
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, farm_operations_income: 26_520}}
+  # (2,210 - 108) / 2 = 1,051, leaving 9 * 1 + 3 * 27.
+  output: {me_tanf: 90}
+
+- name: Farm earnings reach the first standard
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, farm_operations_income: 26_544}}
+  # (2,212 - 108) / 2 = 1,052, leaving 3 * 26.
+  output: {me_tanf: 78}
+
+- name: Farm earnings reach the October standard
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, farm_operations_income: 27_168}}
+  # (2,264 - 108) / 2 = 1,078, exhausting both standards.
+  output: {me_tanf: 0}
+
+- name: Farm profit of 4000 a month
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, farm_operations_income: 48_000}}
+  # (4,000 - 108) / 2 = 1,946 > 1,078.
+  output: {me_tanf: 0}
+
+- name: Schedule C profit of 4000 a month
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, self_employment_income: 48_000}}
+  # (4,000 - 108) / 2 = 1,946 > 1,078.
+  output: {me_tanf: 0}
+
+- name: Farming family paying rent qualifies for housing allowance
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {age: 35, farm_operations_income: 24_000, pre_subsidy_rent: 12_000}
+  # Count 946 and add 300 to each limit, giving 9 * 406 + 3 * 432.
+  output: {me_tanf: 4_950}
+
+- name: Working partner earns 1000 a month
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, partnership_income: 12_000}}
+  # (1,000 - 108) / 2 = 446, leaving 9 * 606 + 3 * 632.
+  output: {me_tanf: 7_350}
+
+- name: One disregard for farm and partnership profit together
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {age: 35, partnership_income: 6_000, farm_operations_income: 6_000}
+  # (500 + 500 - 108) / 2 = 446, leaving 9 * 606 + 3 * 632.
+  output: {me_tanf: 7_350}
+
+- name: Remove the passive share before the disregard
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent:
+        age: 35
+        partnership_income: 18_000
+        passive_partnership_s_corp_income: 6_000
+  # (1,500 - 500 - 108) / 2 = 446, leaving 9 * 606 + 3 * 632.
+  output: {me_tanf: 7_350}
+
+- name: Schedule K-1 box 14 without a partnership share
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {age: 35, partnership_self_employment_net_earnings: 12_000}
+  # (1,000 - 108) / 2 = 446, leaving 9 * 606 + 3 * 632.
+  output: {me_tanf: 7_350}
+
+- name: Farm rent at the full grant boundary
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, farm_rent_income: 1_620}}
+  # 1,620 / 12 = 135, leaving 9 * 917 + 3 * 943.
+  output: {me_tanf: 11_082}
+
+- name: Farm rent counts in full
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, farm_rent_income: 6_000}}
+  # 6,000 / 12 = 500, leaving 9 * 552 + 3 * 578.
+  output: {me_tanf: 6_702}
+
+- name: Ordinary rent counts in full
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, rental_income: 6_000}}
+  # 6,000 / 12 = 500, leaving 9 * 552 + 3 * 578.
+  output: {me_tanf: 6_702}
+
+- name: Farm rent reaches the first standard
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, farm_rent_income: 12_624}}
+  # 12,624 / 12 = 1,052, leaving 3 * 26.
+  output: {me_tanf: 78}
+
+- name: Farm rent reaches the October standard
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, farm_rent_income: 12_936}}
+  # 12,936 / 12 = 1,078, exhausting both standards.
+  output: {me_tanf: 0}
+
+- name: Disability pay from work counts in full
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, disability_benefits: 6_000}}
+  # 6,000 / 12 = 500, leaving 9 * 552 + 3 * 578.
+  output: {me_tanf: 6_702}
+
+- name: Disability pay exceeds both standards
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, disability_benefits: 24_000}}
+  # 24,000 / 12 = 2,000 > 1,078.
+  output: {me_tanf: 0}
+
+- name: Farm profit under the earlier grant rules
+  period: 2018-06
+  input:
+    <<: *home
+    people:
+      parent: {age: {2018: 35}, farm_operations_income: {2018: 12_000}}
+      older: {age: {2018: 8}}
+      younger: {age: {2018: 5}}
+    households:
+      first: {members: [parent, older, younger], state_code: {2018: ME}}
+  # 717 - (12,000 / 12 - 108) / 2 = 271.
+  output: {me_tanf: 271}
+
+- name: Farm loss leaves wages intact
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {age: 35, employment_income: 12_000, farm_operations_income: -10_000}
+  # (1,000 - 108) / 2 = 446, leaving 9 * 606 + 3 * 632.
+  output: {me_tanf: 7_350}
+
+- name: Partnership loss leaves wages intact
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {age: 35, employment_income: 12_000, partnership_income: -10_000}
+  # (1,000 - 108) / 2 = 446, leaving 9 * 606 + 3 * 632.
+  output: {me_tanf: 7_350}
+
+- name: Farm rental loss leaves wages intact
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {age: 35, employment_income: 12_000, farm_rent_income: -6_000}
+  # (1,000 - 108) / 2 = 446, leaving 9 * 606 + 3 * 632.
+  output: {me_tanf: 7_350}
+
+- name: S corporation profit alone establishes no earnings
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, s_corp_income: 24_000}}
+  # Zero counted, so 9 * 917 + 3 * 943.
+  output: {me_tanf: 11_082}
+
+- name: Combined partnership and S corporation total is ambiguous
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, partnership_s_corp_income: 24_000}}
+  # Zero counted, so 9 * 917 + 3 * 943.
+  output: {me_tanf: 11_082}
+
+- name: Step one excludes the full farm profit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {age: 35, farm_operations_income: 12_000, me_tanf_step_earnings_disregard: 12_000}
+  # (12,000 - 12,000) / 12 = 0, leaving 9 * 917 + 3 * 943.
+  output: {me_tanf: 11_082}
+
+- name: Grandfather files separately from mother and child
+  period: 2026
+  input: &generations
+    people:
+      grandfather: {age: 55, farm_operations_income: 24_000}
+      mother: {age: 25}
+      child: {age: 3}
+    tax_units:
+      first: {members: [grandfather]}
+      second: {members: [mother, child]}
+    spm_units: &together
+      first: {members: [grandfather, mother, child]}
+    households:
+      first: {members: [grandfather, mother, child], state_code: ME}
+  # Two returns preserve the full grant, 9 * 917 + 3 * 943.
+  output: {me_tanf: 11_082}
+
+- name: Grandfather claims mother and child as dependents
+  period: 2026
+  input:
+    <<: *generations
+    people:
+      grandfather: {age: 55, farm_operations_income: 24_000}
+      mother: {age: 25, is_tax_unit_dependent: true}
+      child: {age: 3, is_tax_unit_dependent: true}
+    tax_units: *together
+  # 25 - 3 >= 12, so preserve 9 * 917 + 3 * 943.
+  output: {me_tanf: 11_082}
+
+- name: Grandmother raising a grandchild reports her role
+  period: 2026
+  input: &two
+    people:
+      adult: {age: 60, farm_operations_income: 24_000, is_grandparent_raising_grandchild: true}
+      child: {age: 8}
+    tax_units: &pair
+      first: {members: [adult, child]}
+    spm_units: *pair
+    households:
+      first: {members: [adult, child], state_code: ME}
+  # No farm income counted, preserving 9 * 686 + 3 * 705.
+  output: {me_tanf: 8_289}
+
+- name: Grandmother excluded from the group every month
+  period: 2026
+  input:
+    <<: *two
+    people:
+      adult:
+        age: 60
+        farm_operations_income: 24_000
+        me_tanf_excluded_from_assistance_group:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+      child: {age: 8}
+  # Child alone receives 9 * 260 + 3 * 267.
+  output: {me_tanf: 3_141}
+
+- name: Parent on SSI keeps farm earnings outside the case
+  period: 2026
+  input:
+    <<: *two
+    people:
+      adult: {age: 35, farm_operations_income: 24_000, ssi: 7_200}
+      child: {age: 8}
+  # Child alone receives 9 * 260 + 3 * 267.
+  output: {me_tanf: 3_141}
+
+- name: Farm family followed by a family without income
+  period: 2026
+  input:
+    people:
+      farmer: {age: 35, farm_operations_income: 48_000}
+      a: {age: 8}
+      b: {age: 5}
+      parent: {age: 35}
+      c: {age: 8}
+      d: {age: 5}
+    tax_units: &farm_first
+      first: {members: [farmer, a, b]}
+      second: {members: [parent, c, d]}
+    spm_units: *farm_first
+    households:
+      first: {members: [farmer, a, b], state_code: ME}
+      second: {members: [parent, c, d], state_code: ME}
+  # 1,946 > 1,078 for the first family, the second gets 9 * 917 + 3 * 943.
+  output: {me_tanf: [0, 11_082]}
+
+- name: Family without income followed by a farm family
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      c: {age: 8}
+      d: {age: 5}
+      farmer: {age: 35, farm_operations_income: 48_000}
+      a: {age: 8}
+      b: {age: 5}
+    tax_units: &farm_last
+      first: {members: [parent, c, d]}
+      second: {members: [farmer, a, b]}
+    spm_units: *farm_last
+    households:
+      first: {members: [parent, c, d], state_code: ME}
+      second: {members: [farmer, a, b], state_code: ME}
+  # First gets 9 * 917 + 3 * 943, second counts 1,946 > 1,078.
+  output: {me_tanf: [11_082, 0]}
+
+- name: Texas farm family retains its own state grant
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, farm_operations_income: 12_000}}
+    households:
+      first: {members: [parent, older, younger], state_code: TX}
+  # Maine pays zero outside Maine. Texas pays 9 * 382 + 3 * 388.
+  output: {me_tanf: 0, tanf: 4_602}
+
+- name: Maine keeps a 19-year-old student's farm rent outside the case
+  period: 2026
+  input: &student_home
+    <<: *home
+    people: &student_family
+      parent: {age: 46}
+      older: {age: 19, is_full_time_student: true, farm_rent_income: 7_800}
+      younger: {age: 10}
+    marital_units: &separate
+      adult: {members: [parent]}
+      student: {members: [older]}
+      child: {members: [younger]}
+  # Leave the three-person cap unchanged at 9 * 917 + 3 * 943.
+  output: {me_tanf: 11_082.0000}
+
+- name: Maine keeps a 19-year-old student's disability pay outside the case
+  period: 2026
+  input:
+    <<: *student_home
+    people:
+      <<: *student_family
+      older: {age: 19, is_full_time_student: true, disability_benefits: 7_800}
+  # The adult student's disability pay does not reduce the full grant.
+  output: {me_tanf: 11_082.0000}
+
+- name: Maine keeps a 19-year-old student's large farm profit outside the case
+  period: 2026
+  input:
+    <<: *student_home
+    people:
+      <<: *student_family
+      older: {age: 19, is_full_time_student: true, farm_operations_income: 24_000}
+  # The adult student's profit does not reduce the full grant.
+  output: {me_tanf: 11_082.0000}
+
+- name: Maine keeps a 19-year-old student's smaller farm profit outside the case
+  period: 2026
+  input:
+    <<: *student_home
+    people:
+      <<: *student_family
+      older: {age: 19, is_full_time_student: true, farm_operations_income: 7_800}
+  # The same exclusion applies even when counting profit would leave a grant.
+  output: {me_tanf: 11_082.0000}
+
+- name: Maine preserves the grant when a grown child could be a spouse
+  period: 2026
+  input: &grown_home
+    <<: *home
+    people: &grown_family
+      parent: {age: 45}
+      older: &grown {age: 23, farm_rent_income: 24_000}
+      younger: {age: 8}
+  # A 22-year gap makes the inferred relationship uncertain.
+  output: {me_tanf: 11_082.0000}
+
+- name: Maine preserves the grant for a grown dependent who could be a parent
+  period: 2026
+  input:
+    <<: *grown_home
+    people:
+      <<: *grown_family
+      older: {<<: *grown, is_tax_unit_dependent: true}
+  # The dependent is 15 years older than the youngest child.
+  output: {me_tanf: 11_082.0000}
+
+- name: Maine counts the parent's farm rent beside an adult student
+  period: 2026
+  input:
+    <<: *student_home
+    people:
+      <<: *student_family
+      parent: {age: 46, farm_rent_income: 6_000}
+      older: {age: 19, is_full_time_student: true}
+  # Count 500 per month for the head, leaving 9 * 552 + 3 * 578.
+  output: {me_tanf: 6_702.0000}
+
+- name: Maine preserves the grant at a twelve-year spouse gap
+  period: 2026
+  input: &couple
+    <<: *home
+    people: &couple_family
+      parent: {age: 46}
+      older: &spouse {age: 34, farm_rent_income: 6_000}
+      younger: {age: 10}
+  # At exactly twelve years the spouse could be a grown child.
+  output: {me_tanf: 11_082.0000}
+
+- name: Maine counts spouse rent at an eleven-and-a-half-year gap
+  period: 2026
+  input:
+    <<: *couple
+    people: {<<: *couple_family, older: {<<: *spouse, age: 34.5}}
+  # The gap is below twelve, leaving 9 * 552 + 3 * 578.
+  output: {me_tanf: 6_702.0000}
+
+- name: Maine counts spouse rent at an eleven-year gap
+  period: 2026
+  input:
+    <<: *couple
+    people: {<<: *couple_family, older: {<<: *spouse, age: 35}}
+  # Count 500 a month, leaving 9 * 552 + 3 * 578.
+  output: {me_tanf: 6_702.0000}
+
+- name: Maine preserves the head's grant at a twelve-year spouse gap
+  period: 2026
+  input:
+    <<: *couple
+    people: &farming_couple
+      <<: *couple_family
+      parent: {age: 46, farm_operations_income: 12_000}
+      older: {age: 34}
+  # The uncertainty applies to the whole home, including the head.
+  output: {me_tanf: 11_082.0000}
+
+- name: Maine counts the head's profit at an eleven-year spouse gap
+  period: 2026
+  input:
+    <<: *couple
+    people: {<<: *farming_couple, older: {age: 35}}
+  # (1,000 - 108) / 2 = 446, leaving 9 * 606 + 3 * 632.
+  output: {me_tanf: 7_350.0000}
+
+- name: Maine counts farm rent at age seventeen
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *student_family, older: {age: 17, farm_rent_income: 6_000}}
+  # A minor's 500 per month leaves 9 * 552 + 3 * 578.
+  output: {me_tanf: 6_702.0000}
+
+- name: Maine preserves the grant at age eighteen
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *student_family, older: {age: 18, farm_rent_income: 6_000}}
+  # The older child is no longer a minor and holds neither filing role.
+  output: {me_tanf: 11_082.0000}
+
+- name: Maine student with rent followed by a parent with rent
+  period: 2026
+  input:
+    people:
+      <<: *student_family
+      farmer: {age: 35, farm_rent_income: 6_000}
+      a: {age: 8}
+      b: {age: 5}
+    marital_units:
+      <<: *separate
+      farmer_unit: {members: [farmer]}
+      a_unit: {members: [a]}
+      b_unit: {members: [b]}
+    tax_units: &student_first
+      first: {members: [parent, older, younger]}
+      second: {members: [farmer, a, b]}
+    spm_units: *student_first
+    households:
+      first: {members: [parent, older, younger], state_code: ME}
+      second: {members: [farmer, a, b], state_code: ME}
+  # Only the second home counts 500 per month.
+  output: {me_tanf: [11_082.0000, 6_702.0000]}
+
+- name: Maine parent with rent followed by a student with rent
+  period: 2026
+  input:
+    people:
+      farmer: {age: 35, farm_rent_income: 6_000}
+      a: {age: 8}
+      b: {age: 5}
+      parent: {age: 46}
+      older: {age: 19, is_full_time_student: true, farm_rent_income: 7_800}
+      younger: {age: 10}
+    marital_units:
+      farmer_unit: {members: [farmer]}
+      a_unit: {members: [a]}
+      b_unit: {members: [b]}
+      adult: {members: [parent]}
+      student: {members: [older]}
+      child: {members: [younger]}
+    tax_units: &student_last
+      first: {members: [farmer, a, b]}
+      second: {members: [parent, older, younger]}
+    spm_units: *student_last
+    households:
+      first: {members: [farmer, a, b], state_code: ME}
+      second: {members: [parent, older, younger], state_code: ME}
+  # Reversing the homes still counts only the parent's 500 per month.
+  output: {me_tanf: [6_702.0000, 11_082.0000]}

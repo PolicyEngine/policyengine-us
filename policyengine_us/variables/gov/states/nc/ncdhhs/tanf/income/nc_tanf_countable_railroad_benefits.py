@@ -1,5 +1,12 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nc.ncdhhs.tanf.nc_tanf_excluded_non_parent_adult import (
+    may_be_unnamed_parent,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
+    co_resident_parent_indices,
+    household_member_indices,
+    linked_child_count,
     is_parent_of_child_in_spm_unit,
 )
 
@@ -32,9 +39,58 @@ class nc_tanf_countable_railroad_benefits(Variable):
         age_limit = parameters(period).gov.states.nc.ncdhhs.tanf.eligibility.age_limit
         child = person("age", period) < age_limit
         parent = is_parent_of_child_in_spm_unit(person, period, child)
+        # WF-114, effective January 1, 2024, section I.
+        if period.start >= (2024, 1, 1):
+            parent = parent | missing_second_parent(person, period, child)
         parent_or_spouse = person.marital_unit.any(parent)
         # A parent needs parent ids, is_parent or own_children_in_household. With
         # none of them, the inputs can't tell a parent from a caretaker, and the
         # adult's benefits stay out. A unit without a child is ineligible.
         counted = child | parent_or_spouse | ~person.spm_unit.any(child)
         return where(counted, countable, 0)
+
+
+def missing_second_parent(person, period, child):
+    """Does the household count require a child in this unit with one blank id?"""
+    spare = person("own_children_in_household", period) - linked_child_count(
+        person, period
+    )
+    adult = ~child & (spare > 0)
+    if not np.any(adult):
+        return adult
+
+    age = person("age", period)
+    first, second = co_resident_parent_indices(person, period)
+    blank_first = person("parent_1_id", period) == 0
+    blank_second = person("parent_2_id", period) == 0
+    partial = child & (blank_first ^ blank_second)
+    units = person.spm_unit.reference_entity.members_entity_id
+    own = np.arange(person.count)
+    possible = np.zeros(person.count, dtype=int)
+    alternatives = np.zeros(person.count, dtype=int)
+    # The count covers the whole household, including grown children and
+    # children in other units. Already linked children used up their count.
+    for member in household_member_indices(person):
+        candidate = (
+            adult
+            & (member >= 0)
+            & (age >= age[member] + PARENT_AGE_GAP)
+            & (blank_first[member] | blank_second[member])
+            & (first[member] != own)
+            & (second[member] != own)
+        )
+        in_unit = partial[member] & (units[member] == units)
+        possible += candidate
+        alternatives += candidate & ~in_unit
+
+    # Two adults cannot both claim the same remaining parent slot.
+    required = where(adult & (spare <= possible), max_(spare - alternatives, 0), 0)
+    consistent = person.spm_unit.sum(required) <= person.spm_unit.sum(partial)
+    # An impossible count or evidence of another relationship cannot
+    # establish parenthood. Keep the shared rule for two blank ids.
+    return (
+        (required > 0)
+        & consistent
+        & may_be_unnamed_parent(person, period, child)
+        & ~person.marital_unit.any(person("is_grandparent_raising_grandchild", period))
+    )

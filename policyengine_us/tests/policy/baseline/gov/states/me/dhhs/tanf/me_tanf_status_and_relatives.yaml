@@ -1,0 +1,738 @@
+# Rule 120A IV B(4)(a). At $1,400 a month, ($1,400 - $108) / 2 = $646.
+# A spouse leaves $146 and $134 countable. Nine months at $640 and three
+# at $671 pay $7,773. A child instead leaves $350 and $343, paying $5,310.
+- name: The worker keeps the need of an excluded spouse at both monthly payment limits.
+  period: 2026
+  input:
+    people:
+      pay4800_adult: {age: 35, employment_income: 4800}
+      pay4800_partner: {age: 36, immigration_status: UNDOCUMENTED}
+      pay4800_kid0: {age: 8}
+      pay10200_adult: {age: 35, employment_income: 10200}
+      pay10200_partner: {age: 36, immigration_status: UNDOCUMENTED}
+      pay10200_kid0: {age: 8}
+      pay13296_adult: {age: 35, employment_income: 13296}
+      pay13296_partner: {age: 36, immigration_status: UNDOCUMENTED}
+      pay13296_kid0: {age: 8}
+      pay15695_88_adult: {age: 35, employment_income: 15695.88}
+      pay15695_88_partner: {age: 36, immigration_status: UNDOCUMENTED}
+      pay15695_88_kid0: {age: 8}
+      pay15696_adult: {age: 35, employment_income: 15696}
+      pay15696_partner: {age: 36, immigration_status: UNDOCUMENTED}
+      pay15696_kid0: {age: 8}
+      pay15696_12_adult: {age: 35, employment_income: 15696.12}
+      pay15696_12_partner: {age: 36, immigration_status: UNDOCUMENTED}
+      pay15696_12_kid0: {age: 8}
+      pay16800_adult: {age: 35, employment_income: 16800}
+      pay16800_partner: {age: 36, immigration_status: UNDOCUMENTED}
+      pay16800_kid0: {age: 8}
+      pay24000_adult: {age: 35, employment_income: 24000}
+      pay24000_partner: {age: 36, immigration_status: UNDOCUMENTED}
+      pay24000_kid0: {age: 8}
+      pay32159_88_adult: {age: 35, employment_income: 32159.88}
+      pay32159_88_partner: {age: 36, immigration_status: UNDOCUMENTED}
+      pay32159_88_kid0: {age: 8}
+      pay32160_adult: {age: 35, employment_income: 32160}
+      pay32160_partner: {age: 36, immigration_status: UNDOCUMENTED}
+      pay32160_kid0: {age: 8}
+      pay32160_12_adult: {age: 35, employment_income: 32160.12}
+      pay32160_12_partner: {age: 36, immigration_status: UNDOCUMENTED}
+      pay32160_12_kid0: {age: 8}
+    marital_units:
+      pay4800: {members: [pay4800_adult, pay4800_partner]}
+      pay4800_kid0: {members: [pay4800_kid0]}
+      pay10200: {members: [pay10200_adult, pay10200_partner]}
+      pay10200_kid0: {members: [pay10200_kid0]}
+      pay13296: {members: [pay13296_adult, pay13296_partner]}
+      pay13296_kid0: {members: [pay13296_kid0]}
+      pay15695_88: {members: [pay15695_88_adult, pay15695_88_partner]}
+      pay15695_88_kid0: {members: [pay15695_88_kid0]}
+      pay15696: {members: [pay15696_adult, pay15696_partner]}
+      pay15696_kid0: {members: [pay15696_kid0]}
+      pay15696_12: {members: [pay15696_12_adult, pay15696_12_partner]}
+      pay15696_12_kid0: {members: [pay15696_12_kid0]}
+      pay16800: {members: [pay16800_adult, pay16800_partner]}
+      pay16800_kid0: {members: [pay16800_kid0]}
+      pay24000: {members: [pay24000_adult, pay24000_partner]}
+      pay24000_kid0: {members: [pay24000_kid0]}
+      pay32159_88: {members: [pay32159_88_adult, pay32159_88_partner]}
+      pay32159_88_kid0: {members: [pay32159_88_kid0]}
+      pay32160: {members: [pay32160_adult, pay32160_partner]}
+      pay32160_kid0: {members: [pay32160_kid0]}
+      pay32160_12: {members: [pay32160_12_adult, pay32160_12_partner]}
+      pay32160_12_kid0: {members: [pay32160_12_kid0]}
+    tax_units:
+      pay4800: {members: [pay4800_adult, pay4800_partner, pay4800_kid0]}
+      pay10200: {members: [pay10200_adult, pay10200_partner, pay10200_kid0]}
+      pay13296: {members: [pay13296_adult, pay13296_partner, pay13296_kid0]}
+      pay15695_88: {members: [pay15695_88_adult, pay15695_88_partner, pay15695_88_kid0]}
+      pay15696: {members: [pay15696_adult, pay15696_partner, pay15696_kid0]}
+      pay15696_12: {members: [pay15696_12_adult, pay15696_12_partner, pay15696_12_kid0]}
+      pay16800: {members: [pay16800_adult, pay16800_partner, pay16800_kid0]}
+      pay24000: {members: [pay24000_adult, pay24000_partner, pay24000_kid0]}
+      pay32159_88: {members: [pay32159_88_adult, pay32159_88_partner, pay32159_88_kid0]}
+      pay32160: {members: [pay32160_adult, pay32160_partner, pay32160_kid0]}
+      pay32160_12: {members: [pay32160_12_adult, pay32160_12_partner, pay32160_12_kid0]}
+    spm_units:
+      pay4800: {members: [pay4800_adult, pay4800_partner, pay4800_kid0]}
+      pay10200: {members: [pay10200_adult, pay10200_partner, pay10200_kid0]}
+      pay13296: {members: [pay13296_adult, pay13296_partner, pay13296_kid0]}
+      pay15695_88: {members: [pay15695_88_adult, pay15695_88_partner, pay15695_88_kid0]}
+      pay15696: {members: [pay15696_adult, pay15696_partner, pay15696_kid0]}
+      pay15696_12: {members: [pay15696_12_adult, pay15696_12_partner, pay15696_12_kid0]}
+      pay16800: {members: [pay16800_adult, pay16800_partner, pay16800_kid0]}
+      pay24000: {members: [pay24000_adult, pay24000_partner, pay24000_kid0]}
+      pay32159_88: {members: [pay32159_88_adult, pay32159_88_partner, pay32159_88_kid0]}
+      pay32160: {members: [pay32160_adult, pay32160_partner, pay32160_kid0]}
+      pay32160_12: {members: [pay32160_12_adult, pay32160_12_partner, pay32160_12_kid0]}
+    households:
+      pay4800: {members: [pay4800_adult, pay4800_partner, pay4800_kid0], state_code: ME}
+      pay10200: {members: [pay10200_adult, pay10200_partner, pay10200_kid0], state_code: ME}
+      pay13296: {members: [pay13296_adult, pay13296_partner, pay13296_kid0], state_code: ME}
+      pay15695_88: {members: [pay15695_88_adult, pay15695_88_partner, pay15695_88_kid0], state_code: ME}
+      pay15696: {members: [pay15696_adult, pay15696_partner, pay15696_kid0], state_code: ME}
+      pay15696_12: {members: [pay15696_12_adult, pay15696_12_partner, pay15696_12_kid0], state_code: ME}
+      pay16800: {members: [pay16800_adult, pay16800_partner, pay16800_kid0], state_code: ME}
+      pay24000: {members: [pay24000_adult, pay24000_partner, pay24000_kid0], state_code: ME}
+      pay32159_88: {members: [pay32159_88_adult, pay32159_88_partner, pay32159_88_kid0], state_code: ME}
+      pay32160: {members: [pay32160_adult, pay32160_partner, pay32160_kid0], state_code: ME}
+      pay32160_12: {members: [pay32160_12_adult, pay32160_12_partner, pay32160_12_kid0], state_code: ME}
+  output:
+    me_tanf: [8289, 8289, 8289, 8289, 8289, 8280, 7773, 4173, 93, 93, 90]
+
+- name: Marriage and parent links determine whose need the worker can deduct.
+  period: 2026
+  input:
+    people:
+      separate_adult: {age: 35, employment_income: 16800}
+      separate_partner: {age: 36, immigration_status: UNDOCUMENTED}
+      separate_kid0: {age: 8}
+      unmarried_adult: {age: 35, employment_income: 16800}
+      unmarried_child: {age: 36, immigration_status: UNDOCUMENTED}
+      unmarried_kid0: {age: 8}
+      own_adult: {age: 35, employment_income: 16800}
+      own_child: {age: 8}
+      own_kid0: {age: 10, immigration_status: UNDOCUMENTED}
+      elsewhere_adult: {age: 35, employment_income: 16800}
+      elsewhere_child: {age: 8}
+      elsewhere_kid0: {age: 10, parent_1_id: 9001, parent_2_id: 9002, immigration_status: UNDOCUMENTED}
+      both_adult: {age: 35, employment_income: 16800}
+      both_partner: {age: 36, immigration_status: UNDOCUMENTED}
+      both_kid0: {age: 8}
+      both_kid1: {age: 10, immigration_status: UNDOCUMENTED}
+    marital_units:
+      separate: {members: [separate_adult, separate_partner]}
+      separate_kid0: {members: [separate_kid0]}
+      unmarried_adult: {members: [unmarried_adult]}
+      unmarried_child: {members: [unmarried_child]}
+      unmarried_kid0: {members: [unmarried_kid0]}
+      own_adult: {members: [own_adult]}
+      own_child: {members: [own_child]}
+      own_kid0: {members: [own_kid0]}
+      elsewhere_adult: {members: [elsewhere_adult]}
+      elsewhere_child: {members: [elsewhere_child]}
+      elsewhere_kid0: {members: [elsewhere_kid0]}
+      both: {members: [both_adult, both_partner]}
+      both_kid0: {members: [both_kid0]}
+      both_kid1: {members: [both_kid1]}
+    tax_units:
+      separate: {members: [separate_adult, separate_kid0]}
+      separate_own: {members: [separate_partner]}
+      unmarried: {members: [unmarried_adult, unmarried_kid0]}
+      unmarried_own: {members: [unmarried_child]}
+      own: {members: [own_adult, own_child, own_kid0]}
+      elsewhere: {members: [elsewhere_adult, elsewhere_child, elsewhere_kid0]}
+      both: {members: [both_adult, both_partner, both_kid0, both_kid1]}
+    spm_units:
+      separate: {members: [separate_adult, separate_partner, separate_kid0]}
+      unmarried: {members: [unmarried_adult, unmarried_child, unmarried_kid0]}
+      own: {members: [own_adult, own_child, own_kid0]}
+      elsewhere: {members: [elsewhere_adult, elsewhere_child, elsewhere_kid0]}
+      both: {members: [both_adult, both_partner, both_kid0, both_kid1]}
+    households:
+      separate: {members: [separate_adult, separate_partner, separate_kid0], state_code: ME}
+      unmarried: {members: [unmarried_adult, unmarried_child, unmarried_kid0], state_code: ME}
+      own: {members: [own_adult, own_child, own_kid0], state_code: ME}
+      elsewhere: {members: [elsewhere_adult, elsewhere_child, elsewhere_kid0], state_code: ME}
+      both: {members: [both_adult, both_partner, both_kid0, both_kid1], state_code: ME}
+  output:
+    me_tanf: [7773, 1737, 5310, 1737, 8289]
+
+- name: An excluded child alone cannot qualify a parent but pregnancy can.
+  period: 2026
+  input:
+    people:
+      unpaid_adult: {age: 35}
+      unpaid_child: {age: 8, immigration_status: UNDOCUMENTED}
+      paid_adult: {age: 35, employment_income: 16800}
+      paid_child: {age: 8, immigration_status: UNDOCUMENTED}
+      due_adult: {age: 35, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01"}
+      due_child: {age: 8, immigration_status: UNDOCUMENTED}
+    marital_units:
+      unpaid_adult: {members: [unpaid_adult]}
+      unpaid_child: {members: [unpaid_child]}
+      paid_adult: {members: [paid_adult]}
+      paid_child: {members: [paid_child]}
+      due_adult: {members: [due_adult]}
+      due_child: {members: [due_child]}
+    tax_units:
+      unpaid: {members: [unpaid_adult, unpaid_child]}
+      paid: {members: [paid_adult, paid_child]}
+      due: {members: [due_adult, due_child]}
+    spm_units:
+      unpaid: {members: [unpaid_adult, unpaid_child]}
+      paid: {members: [paid_adult, paid_child]}
+      due: {members: [due_adult, due_child]}
+    households:
+      unpaid: {members: [unpaid_adult, unpaid_child], state_code: ME}
+      paid: {members: [paid_adult, paid_child], state_code: ME}
+      due: {members: [due_adult, due_child], state_code: ME}
+  output:
+    me_tanf: [0, 0, 1744]
+
+- name: Temporary protected status depends on work, age, disability and family violence.
+  period: 2026
+  input:
+    people:
+      unpaid_adult: {age: 35, immigration_status: TPS}
+      unpaid_child: {age: 8}
+      cent_adult: {age: 35, immigration_status: TPS, employment_income: 0.12}
+      cent_child: {age: 8}
+      paid_adult: {age: 35, immigration_status: TPS, employment_income: 4800}
+      paid_child: {age: 8}
+      younger_adult: {age: 64, immigration_status: TPS, employment_income: 4800}
+      younger_child: {age: 8}
+      aged_adult: {age: 65, immigration_status: TPS, employment_income: 4800}
+      aged_child: {age: 8}
+      older_adult: {age: 66, immigration_status: TPS, employment_income: 4800}
+      older_child: {age: 8}
+      blind_adult: {age: 35, is_blind: true, immigration_status: TPS, employment_income: 4800}
+      blind_child: {age: 8}
+      violence_adult: {age: 35, is_experiencing_domestic_violence: true, immigration_status: TPS, employment_income: 4800}
+      violence_child: {age: 8}
+      family_adult: {age: 35, immigration_status: TPS, employment_income: 4800}
+      family_child: {age: 8, is_experiencing_domestic_violence: true}
+      spouse_adult: {age: 35, employment_income: 16800}
+      spouse_partner: {age: 36, immigration_status: TPS}
+      spouse_kid0: {age: 8}
+      young_adult: {age: 35}
+      young_child: {age: 8, immigration_status: TPS}
+      school_adult: {age: 35}
+      school_child: {age: 18, is_in_secondary_school: true, immigration_status: TPS}
+      undocumented_adult: {age: 35, immigration_status: UNDOCUMENTED}
+      undocumented_child: {age: 8}
+      daca_adult: {age: 35, immigration_status: DACA}
+      daca_child: {age: 8}
+    marital_units:
+      unpaid_adult: {members: [unpaid_adult]}
+      unpaid_child: {members: [unpaid_child]}
+      cent_adult: {members: [cent_adult]}
+      cent_child: {members: [cent_child]}
+      paid_adult: {members: [paid_adult]}
+      paid_child: {members: [paid_child]}
+      younger_adult: {members: [younger_adult]}
+      younger_child: {members: [younger_child]}
+      aged_adult: {members: [aged_adult]}
+      aged_child: {members: [aged_child]}
+      older_adult: {members: [older_adult]}
+      older_child: {members: [older_child]}
+      blind_adult: {members: [blind_adult]}
+      blind_child: {members: [blind_child]}
+      violence_adult: {members: [violence_adult]}
+      violence_child: {members: [violence_child]}
+      family_adult: {members: [family_adult]}
+      family_child: {members: [family_child]}
+      spouse: {members: [spouse_adult, spouse_partner]}
+      spouse_kid0: {members: [spouse_kid0]}
+      young_adult: {members: [young_adult]}
+      young_child: {members: [young_child]}
+      school_adult: {members: [school_adult]}
+      school_child: {members: [school_child]}
+      undocumented_adult: {members: [undocumented_adult]}
+      undocumented_child: {members: [undocumented_child]}
+      daca_adult: {members: [daca_adult]}
+      daca_child: {members: [daca_child]}
+    tax_units:
+      unpaid: {members: [unpaid_adult, unpaid_child]}
+      cent: {members: [cent_adult, cent_child]}
+      paid: {members: [paid_adult, paid_child]}
+      younger: {members: [younger_adult, younger_child]}
+      aged: {members: [aged_adult, aged_child]}
+      older: {members: [older_adult, older_child]}
+      blind: {members: [blind_adult, blind_child]}
+      violence: {members: [violence_adult, violence_child]}
+      family: {members: [family_adult, family_child]}
+      spouse: {members: [spouse_adult, spouse_partner, spouse_kid0]}
+      young: {members: [young_adult, young_child]}
+      school: {members: [school_adult, school_child]}
+      undocumented: {members: [undocumented_adult, undocumented_child]}
+      daca: {members: [daca_adult, daca_child]}
+    spm_units:
+      unpaid: {members: [unpaid_adult, unpaid_child]}
+      cent: {members: [cent_adult, cent_child]}
+      paid: {members: [paid_adult, paid_child]}
+      younger: {members: [younger_adult, younger_child]}
+      aged: {members: [aged_adult, aged_child]}
+      older: {members: [older_adult, older_child]}
+      blind: {members: [blind_adult, blind_child]}
+      violence: {members: [violence_adult, violence_child]}
+      family: {members: [family_adult, family_child]}
+      spouse: {members: [spouse_adult, spouse_partner, spouse_kid0]}
+      young: {members: [young_adult, young_child]}
+      school: {members: [school_adult, school_child]}
+      undocumented: {members: [undocumented_adult, undocumented_child]}
+      daca: {members: [daca_adult, daca_child]}
+    households:
+      unpaid: {members: [unpaid_adult, unpaid_child], state_code: ME}
+      cent: {members: [cent_adult, cent_child], state_code: ME}
+      paid: {members: [paid_adult, paid_child], state_code: ME}
+      younger: {members: [younger_adult, younger_child], state_code: ME}
+      aged: {members: [aged_adult, aged_child], state_code: ME}
+      older: {members: [older_adult, older_child], state_code: ME}
+      blind: {members: [blind_adult, blind_child], state_code: ME}
+      violence: {members: [violence_adult, violence_child], state_code: ME}
+      family: {members: [family_adult, family_child], state_code: ME}
+      spouse: {members: [spouse_adult, spouse_partner, spouse_kid0], state_code: ME}
+      young: {members: [young_adult, young_child], state_code: ME}
+      school: {members: [school_adult, school_child], state_code: ME}
+      undocumented: {members: [undocumented_adult, undocumented_child], state_code: ME}
+      daca: {members: [daca_adult, daca_child], state_code: ME}
+  output:
+    me_tanf: [8289, 3141, 3141, 3141, 7737, 7737, 7737, 7737, 7737, 4950, 8289, 8289, 3141, 3141]
+
+- name: A separate return and a second benefit unit in one home.
+  period: 2026
+  input:
+    people:
+      count_adult: {age: 45, own_children_in_household: 1}
+      count_child: {age: 20, is_in_secondary_school: true, is_full_time_student: true}
+      count_other: {age: 22, parent_1_id: 9876}
+    marital_units:
+      count_adult: {members: [count_adult]}
+      count_child: {members: [count_child]}
+      count_other: {members: [count_other]}
+    tax_units:
+      count: {members: [count_adult]}
+      count_own: {members: [count_child]}
+      count_other: {members: [count_other]}
+    spm_units:
+      count: {members: [count_adult, count_child]}
+      count_other: {members: [count_other]}
+    households:
+      count: {members: [count_adult, count_child, count_other], state_code: ME}
+  output:
+    me_tanf: [8289, 0]
+
+- name: A separate return and a second benefit unit with another household of pupils.
+  period: 2026
+  input:
+    people:
+      count_adult: {age: 45, own_children_in_household: 1}
+      count_child: {age: 20, is_in_secondary_school: true, is_full_time_student: true}
+      count_other: {age: 22, parent_1_id: 9876}
+      second_adult: {age: 45}
+      second_child: {age: 18, is_in_secondary_school: true}
+    marital_units:
+      count_adult: {members: [count_adult]}
+      count_child: {members: [count_child]}
+      count_other: {members: [count_other]}
+      second_adult: {members: [second_adult]}
+      second_child: {members: [second_child]}
+    tax_units:
+      count: {members: [count_adult]}
+      count_own: {members: [count_child]}
+      count_other: {members: [count_other]}
+      second: {members: [second_adult, second_child]}
+    spm_units:
+      count: {members: [count_adult, count_child]}
+      count_other: {members: [count_other]}
+      second: {members: [second_adult, second_child]}
+    households:
+      count: {members: [count_adult, count_child, count_other], state_code: ME}
+      second: {members: [second_adult, second_child], state_code: ME}
+  output:
+    me_tanf: [8289, 0, 8289]
+
+- name: A pregnant full-time pupil living only with a spouse qualifies through pregnancy.
+  period: 2026
+  input:
+    people:
+      joint31_excluded_adult: {age: 31, immigration_status: UNDOCUMENTED}
+      joint31_excluded_partner: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", is_full_time_student: true}
+      separate31_excluded_adult: {age: 31, immigration_status: UNDOCUMENTED}
+      separate31_excluded_partner: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", is_full_time_student: true}
+      joint31_citizen_adult: {age: 31}
+      joint31_citizen_partner: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", is_full_time_student: true}
+      separate31_citizen_adult: {age: 31}
+      separate31_citizen_partner: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", is_full_time_student: true}
+      joint32_excluded_adult: {age: 32, immigration_status: UNDOCUMENTED}
+      joint32_excluded_partner: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", is_full_time_student: true}
+      separate32_excluded_adult: {age: 32, immigration_status: UNDOCUMENTED}
+      separate32_excluded_partner: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", is_full_time_student: true}
+      joint32_citizen_adult: {age: 32}
+      joint32_citizen_partner: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", is_full_time_student: true}
+      separate32_citizen_adult: {age: 32}
+      separate32_citizen_partner: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", is_full_time_student: true}
+      joint33_excluded_adult: {age: 33, immigration_status: UNDOCUMENTED}
+      joint33_excluded_partner: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", is_full_time_student: true}
+      separate33_excluded_adult: {age: 33, immigration_status: UNDOCUMENTED}
+      separate33_excluded_partner: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", is_full_time_student: true}
+      joint33_citizen_adult: {age: 33}
+      joint33_citizen_partner: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", is_full_time_student: true}
+      separate33_citizen_adult: {age: 33}
+      separate33_citizen_partner: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", is_full_time_student: true}
+      joint35_excluded_adult: {age: 35, immigration_status: UNDOCUMENTED}
+      joint35_excluded_partner: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", is_full_time_student: true}
+      separate35_excluded_adult: {age: 35, immigration_status: UNDOCUMENTED}
+      separate35_excluded_partner: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", is_full_time_student: true}
+      joint35_citizen_adult: {age: 35}
+      joint35_citizen_partner: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", is_full_time_student: true}
+      separate35_citizen_adult: {age: 35}
+      separate35_citizen_partner: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", is_full_time_student: true}
+    marital_units:
+      joint31_excluded: {members: [joint31_excluded_adult, joint31_excluded_partner]}
+      separate31_excluded: {members: [separate31_excluded_adult, separate31_excluded_partner]}
+      joint31_citizen: {members: [joint31_citizen_adult, joint31_citizen_partner]}
+      separate31_citizen: {members: [separate31_citizen_adult, separate31_citizen_partner]}
+      joint32_excluded: {members: [joint32_excluded_adult, joint32_excluded_partner]}
+      separate32_excluded: {members: [separate32_excluded_adult, separate32_excluded_partner]}
+      joint32_citizen: {members: [joint32_citizen_adult, joint32_citizen_partner]}
+      separate32_citizen: {members: [separate32_citizen_adult, separate32_citizen_partner]}
+      joint33_excluded: {members: [joint33_excluded_adult, joint33_excluded_partner]}
+      separate33_excluded: {members: [separate33_excluded_adult, separate33_excluded_partner]}
+      joint33_citizen: {members: [joint33_citizen_adult, joint33_citizen_partner]}
+      separate33_citizen: {members: [separate33_citizen_adult, separate33_citizen_partner]}
+      joint35_excluded: {members: [joint35_excluded_adult, joint35_excluded_partner]}
+      separate35_excluded: {members: [separate35_excluded_adult, separate35_excluded_partner]}
+      joint35_citizen: {members: [joint35_citizen_adult, joint35_citizen_partner]}
+      separate35_citizen: {members: [separate35_citizen_adult, separate35_citizen_partner]}
+    tax_units:
+      joint31_excluded: {members: [joint31_excluded_adult, joint31_excluded_partner]}
+      separate31_excluded: {members: [separate31_excluded_adult]}
+      separate31_excluded_own: {members: [separate31_excluded_partner]}
+      joint31_citizen: {members: [joint31_citizen_adult, joint31_citizen_partner]}
+      separate31_citizen: {members: [separate31_citizen_adult]}
+      separate31_citizen_own: {members: [separate31_citizen_partner]}
+      joint32_excluded: {members: [joint32_excluded_adult, joint32_excluded_partner]}
+      separate32_excluded: {members: [separate32_excluded_adult]}
+      separate32_excluded_own: {members: [separate32_excluded_partner]}
+      joint32_citizen: {members: [joint32_citizen_adult, joint32_citizen_partner]}
+      separate32_citizen: {members: [separate32_citizen_adult]}
+      separate32_citizen_own: {members: [separate32_citizen_partner]}
+      joint33_excluded: {members: [joint33_excluded_adult, joint33_excluded_partner]}
+      separate33_excluded: {members: [separate33_excluded_adult]}
+      separate33_excluded_own: {members: [separate33_excluded_partner]}
+      joint33_citizen: {members: [joint33_citizen_adult, joint33_citizen_partner]}
+      separate33_citizen: {members: [separate33_citizen_adult]}
+      separate33_citizen_own: {members: [separate33_citizen_partner]}
+      joint35_excluded: {members: [joint35_excluded_adult, joint35_excluded_partner]}
+      separate35_excluded: {members: [separate35_excluded_adult]}
+      separate35_excluded_own: {members: [separate35_excluded_partner]}
+      joint35_citizen: {members: [joint35_citizen_adult, joint35_citizen_partner]}
+      separate35_citizen: {members: [separate35_citizen_adult]}
+      separate35_citizen_own: {members: [separate35_citizen_partner]}
+    spm_units:
+      joint31_excluded: {members: [joint31_excluded_adult, joint31_excluded_partner]}
+      separate31_excluded: {members: [separate31_excluded_adult, separate31_excluded_partner]}
+      joint31_citizen: {members: [joint31_citizen_adult, joint31_citizen_partner]}
+      separate31_citizen: {members: [separate31_citizen_adult, separate31_citizen_partner]}
+      joint32_excluded: {members: [joint32_excluded_adult, joint32_excluded_partner]}
+      separate32_excluded: {members: [separate32_excluded_adult, separate32_excluded_partner]}
+      joint32_citizen: {members: [joint32_citizen_adult, joint32_citizen_partner]}
+      separate32_citizen: {members: [separate32_citizen_adult, separate32_citizen_partner]}
+      joint33_excluded: {members: [joint33_excluded_adult, joint33_excluded_partner]}
+      separate33_excluded: {members: [separate33_excluded_adult, separate33_excluded_partner]}
+      joint33_citizen: {members: [joint33_citizen_adult, joint33_citizen_partner]}
+      separate33_citizen: {members: [separate33_citizen_adult, separate33_citizen_partner]}
+      joint35_excluded: {members: [joint35_excluded_adult, joint35_excluded_partner]}
+      separate35_excluded: {members: [separate35_excluded_adult, separate35_excluded_partner]}
+      joint35_citizen: {members: [joint35_citizen_adult, joint35_citizen_partner]}
+      separate35_citizen: {members: [separate35_citizen_adult, separate35_citizen_partner]}
+    households:
+      joint31_excluded: {members: [joint31_excluded_adult, joint31_excluded_partner], state_code: ME}
+      separate31_excluded: {members: [separate31_excluded_adult, separate31_excluded_partner], state_code: ME}
+      joint31_citizen: {members: [joint31_citizen_adult, joint31_citizen_partner], state_code: ME}
+      separate31_citizen: {members: [separate31_citizen_adult, separate31_citizen_partner], state_code: ME}
+      joint32_excluded: {members: [joint32_excluded_adult, joint32_excluded_partner], state_code: ME}
+      separate32_excluded: {members: [separate32_excluded_adult, separate32_excluded_partner], state_code: ME}
+      joint32_citizen: {members: [joint32_citizen_adult, joint32_citizen_partner], state_code: ME}
+      separate32_citizen: {members: [separate32_citizen_adult, separate32_citizen_partner], state_code: ME}
+      joint33_excluded: {members: [joint33_excluded_adult, joint33_excluded_partner], state_code: ME}
+      separate33_excluded: {members: [separate33_excluded_adult, separate33_excluded_partner], state_code: ME}
+      joint33_citizen: {members: [joint33_citizen_adult, joint33_citizen_partner], state_code: ME}
+      separate33_citizen: {members: [separate33_citizen_adult, separate33_citizen_partner], state_code: ME}
+      joint35_excluded: {members: [joint35_excluded_adult, joint35_excluded_partner], state_code: ME}
+      separate35_excluded: {members: [separate35_excluded_adult, separate35_excluded_partner], state_code: ME}
+      joint35_citizen: {members: [joint35_citizen_adult, joint35_citizen_partner], state_code: ME}
+      separate35_citizen: {members: [separate35_citizen_adult, separate35_citizen_partner], state_code: ME}
+  output:
+    me_tanf: [1744, 1744, 1744, 1744, 1744, 1744, 1744, 1744, 1744, 1744, 1744, 1744, 1744, 1744, 1744, 1744]
+
+- name: A named parent excluded from aid qualifies a full-time pupil. Attendance may be missing.
+  period: 2026
+  input:
+    people:
+      full_adult: {age: 42, person_id: 201, immigration_status: UNDOCUMENTED}
+      full_child: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", is_full_time_student: true, parent_1_id: 201, person_id: 211}
+      missing_adult: {age: 42, person_id: 202, immigration_status: UNDOCUMENTED}
+      missing_child: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", parent_1_id: 202, person_id: 212}
+      part_adult: {age: 42, person_id: 203, immigration_status: UNDOCUMENTED}
+      part_child: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", is_full_time_student: false, parent_1_id: 203, person_id: 213}
+    marital_units:
+      full_adult: {members: [full_adult]}
+      full_child: {members: [full_child]}
+      missing_adult: {members: [missing_adult]}
+      missing_child: {members: [missing_child]}
+      part_adult: {members: [part_adult]}
+      part_child: {members: [part_child]}
+    tax_units:
+      full: {members: [full_adult, full_child]}
+      missing: {members: [missing_adult, missing_child]}
+      part: {members: [part_adult, part_child]}
+    spm_units:
+      full: {members: [full_adult, full_child]}
+      missing: {members: [missing_adult, missing_child]}
+      part: {members: [part_adult, part_child]}
+    households:
+      full: {members: [full_adult, full_child], state_code: ME}
+      missing: {members: [missing_adult, missing_child], state_code: ME}
+      part: {members: [part_adult, part_child], state_code: ME}
+  output:
+    # A blank counts as full time, alone and beside others. Only the entered false
+    # leaves the grant for a pregnancy. 9 * 260 + 3 * 267 = 3,141 and 4 * 436 = 1,744.
+    me_tanf: [3141, 3141, 1744]
+
+- name: A pregnant full-time pupil living only with a spouse qualifies through pregnancy.
+  period: 2024
+  input:
+    people:
+      joint35_excluded_adult: {age: 35, immigration_status: UNDOCUMENTED}
+      joint35_excluded_partner: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2024-04-01", is_full_time_student: true}
+      separate35_excluded_adult: {age: 35, immigration_status: UNDOCUMENTED}
+      separate35_excluded_partner: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2024-04-01", is_full_time_student: true}
+    marital_units:
+      joint35_excluded: {members: [joint35_excluded_adult, joint35_excluded_partner]}
+      separate35_excluded: {members: [separate35_excluded_adult, separate35_excluded_partner]}
+    tax_units:
+      joint35_excluded: {members: [joint35_excluded_adult, joint35_excluded_partner]}
+      separate35_excluded: {members: [separate35_excluded_adult]}
+      separate35_excluded_own: {members: [separate35_excluded_partner]}
+    spm_units:
+      joint35_excluded: {members: [joint35_excluded_adult, joint35_excluded_partner]}
+      separate35_excluded: {members: [separate35_excluded_adult, separate35_excluded_partner]}
+    households:
+      joint35_excluded: {members: [joint35_excluded_adult, joint35_excluded_partner], state_code: ME}
+      separate35_excluded: {members: [separate35_excluded_adult, separate35_excluded_partner], state_code: ME}
+  output:
+    me_tanf: [1029, 1029]
+
+- name: A named parent excluded from aid qualifies a full-time pupil. Attendance may be missing.
+  period: 2024
+  input:
+    people:
+      full_adult: {age: 42, person_id: 201, immigration_status: UNDOCUMENTED}
+      full_child: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2024-04-01", is_full_time_student: true, parent_1_id: 201, person_id: 211}
+      missing_adult: {age: 42, person_id: 202, immigration_status: UNDOCUMENTED}
+      missing_child: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2024-04-01", parent_1_id: 202, person_id: 212}
+      part_adult: {age: 42, person_id: 203, immigration_status: UNDOCUMENTED}
+      part_child: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2024-04-01", is_full_time_student: false, parent_1_id: 203, person_id: 213}
+    marital_units:
+      full_adult: {members: [full_adult]}
+      full_child: {members: [full_child]}
+      missing_adult: {members: [missing_adult]}
+      missing_child: {members: [missing_child]}
+      part_adult: {members: [part_adult]}
+      part_child: {members: [part_child]}
+    tax_units:
+      full: {members: [full_adult, full_child]}
+      missing: {members: [missing_adult, missing_child]}
+      part: {members: [part_adult, part_child]}
+    spm_units:
+      full: {members: [full_adult, full_child]}
+      missing: {members: [missing_adult, missing_child]}
+      part: {members: [part_adult, part_child]}
+    households:
+      full: {members: [full_adult, full_child], state_code: ME}
+      missing: {members: [missing_adult, missing_child], state_code: ME}
+      part: {members: [part_adult, part_child], state_code: ME}
+  output:
+    # 9 * 205 + 3 * 254 = 2,607 and 3 * 343 = 1,029, as in the case for 2026.
+    me_tanf: [2607, 2607, 1029]
+
+- name: A parent on another return can establish residence even when excluded from aid.
+  period: 2026
+  input:
+    people:
+      unknown_adult: {age: 39, immigration_status: UNDOCUMENTED}
+      unknown_child: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", is_full_time_student: true}
+      named_adult: {age: 39, person_id: 101, immigration_status: UNDOCUMENTED}
+      named_child: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", is_full_time_student: true, parent_1_id: 101, person_id: 102}
+      counted_adult: {age: 39, own_children_in_household: 1, immigration_status: UNDOCUMENTED}
+      counted_child: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", is_full_time_student: true}
+      citizen_adult: {age: 39}
+      citizen_child: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", is_full_time_student: true}
+    marital_units:
+      unknown_adult: {members: [unknown_adult]}
+      unknown_child: {members: [unknown_child]}
+      named_adult: {members: [named_adult]}
+      named_child: {members: [named_child]}
+      counted_adult: {members: [counted_adult]}
+      counted_child: {members: [counted_child]}
+      citizen_adult: {members: [citizen_adult]}
+      citizen_child: {members: [citizen_child]}
+    tax_units:
+      unknown: {members: [unknown_adult]}
+      unknown_own: {members: [unknown_child]}
+      named: {members: [named_adult]}
+      named_own: {members: [named_child]}
+      counted: {members: [counted_adult]}
+      counted_own: {members: [counted_child]}
+      citizen: {members: [citizen_adult]}
+      citizen_own: {members: [citizen_child]}
+    spm_units:
+      unknown: {members: [unknown_adult, unknown_child]}
+      named: {members: [named_adult, named_child]}
+      counted: {members: [counted_adult, counted_child]}
+      citizen: {members: [citizen_adult, citizen_child]}
+    households:
+      unknown: {members: [unknown_adult, unknown_child], state_code: ME}
+      named: {members: [named_adult, named_child], state_code: ME}
+      counted: {members: [counted_adult, counted_child], state_code: ME}
+      citizen: {members: [citizen_adult, citizen_child], state_code: ME}
+  output:
+    me_tanf: [1744, 3141, 3141, 8289]
+
+- name: Unrelated homes keep their own status, spouse allowance and pupil eligibility.
+  period: 2026
+  input:
+    people:
+      worker_adult: {age: 35, employment_income: 16800}
+      worker_partner: {age: 36, immigration_status: UNDOCUMENTED}
+      worker_kid0: {age: 8}
+      school_adult: {age: 35}
+      school_child: {age: 18, is_in_secondary_school: true, immigration_status: TPS}
+    marital_units:
+      worker: {members: [worker_adult, worker_partner]}
+      worker_kid0: {members: [worker_kid0]}
+      school_adult: {members: [school_adult]}
+      school_child: {members: [school_child]}
+    tax_units:
+      worker: {members: [worker_adult, worker_partner, worker_kid0]}
+      school: {members: [school_adult, school_child]}
+    spm_units:
+      worker: {members: [worker_adult, worker_partner, worker_kid0]}
+      school: {members: [school_adult, school_child]}
+    households:
+      worker: {members: [worker_adult, worker_partner, worker_kid0], state_code: ME}
+      school: {members: [school_adult, school_child], state_code: ME}
+  output:
+    me_tanf: [7773, 8289]
+
+- name: A pupil with temporary protected status needs federal status from age 19.
+  period: 2026
+  input:
+    people:
+      age17_adult: {age: 45}
+      age17_child: {age: 17, is_in_secondary_school: true, is_full_time_student: true, immigration_status: TPS}
+      age18_adult: {age: 45}
+      age18_child: {age: 18, is_in_secondary_school: true, is_full_time_student: true, immigration_status: TPS}
+      age19_adult: {age: 45}
+      age19_child: {age: 19, is_in_secondary_school: true, is_full_time_student: true, immigration_status: TPS}
+      age20_adult: {age: 45}
+      age20_child: {age: 20, is_in_secondary_school: true, is_full_time_student: true, immigration_status: TPS}
+    marital_units:
+      age17_adult: {members: [age17_adult]}
+      age17_child: {members: [age17_child]}
+      age18_adult: {members: [age18_adult]}
+      age18_child: {members: [age18_child]}
+      age19_adult: {members: [age19_adult]}
+      age19_child: {members: [age19_child]}
+      age20_adult: {members: [age20_adult]}
+      age20_child: {members: [age20_child]}
+    tax_units:
+      age17: {members: [age17_adult, age17_child]}
+      age18: {members: [age18_adult, age18_child]}
+      age19: {members: [age19_adult, age19_child]}
+      age20: {members: [age20_adult, age20_child]}
+    spm_units:
+      age17: {members: [age17_adult, age17_child]}
+      age18: {members: [age18_adult, age18_child]}
+      age19: {members: [age19_adult, age19_child]}
+      age20: {members: [age20_adult, age20_child]}
+    households:
+      age17: {members: [age17_adult, age17_child], state_code: ME}
+      age18: {members: [age18_adult, age18_child], state_code: ME}
+      age19: {members: [age19_adult, age19_child], state_code: ME}
+      age20: {members: [age20_adult, age20_child], state_code: ME}
+  output:
+    me_tanf: [8289, 8289, 0, 0]
+
+- name: A child excluded for status in month 09 of 2019.
+  period: 2019-09
+  input:
+    people:
+      parent: {age: {2019: 35}}
+      child: {age: {2019: 8}, immigration_status: {2019: UNDOCUMENTED}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      family: {members: [parent, child], state_code: {2019: ME}}
+  output:
+    me_tanf: 444
+
+- name: A child excluded for status in month 10 of 2019.
+  period: 2019-10
+  input:
+    people:
+      parent: {age: {2019: 35}}
+      child: {age: {2019: 8}, immigration_status: {2019: UNDOCUMENTED}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      family: {members: [parent, child], state_code: {2019: ME}}
+  output:
+    me_tanf: 0
+
+- name: A child excluded for status in month 11 of 2019.
+  period: 2019-11
+  input:
+    people:
+      parent: {age: {2019: 35}}
+      child: {age: {2019: 8}, immigration_status: {2019: UNDOCUMENTED}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      family: {members: [parent, child], state_code: {2019: ME}}
+  output:
+    me_tanf: 0
+
+- name: Before June 2024 the worker keeps the need of an excluded spouse on either return.
+  period: 2023-06
+  input:
+    people:
+      joint_adult: {age: {2023: 35}, employment_income_before_lsr: {2023: 16800}}
+      joint_partner: {age: {2023: 36}, immigration_status: {2023: UNDOCUMENTED}}
+      joint_kid: {age: {2023: 8}}
+      separate_adult: {age: {2023: 35}, employment_income_before_lsr: {2023: 16800}}
+      separate_partner: {age: {2023: 36}, immigration_status: {2023: UNDOCUMENTED}}
+      separate_kid: {age: {2023: 8}}
+    marital_units:
+      joint: {members: [joint_adult, joint_partner]}
+      joint_kid: {members: [joint_kid]}
+      separate: {members: [separate_adult, separate_partner]}
+      separate_kid: {members: [separate_kid]}
+    tax_units:
+      joint: {members: [joint_adult, joint_partner, joint_kid]}
+      separate: {members: [separate_adult, separate_kid]}
+      separate_own: {members: [separate_partner]}
+    spm_units:
+      joint: {members: [joint_adult, joint_partner, joint_kid]}
+      separate: {members: [separate_adult, separate_partner, separate_kid]}
+    households:
+      joint: {members: [joint_adult, joint_partner, joint_kid], state_code: {2023: ME}}
+      separate: {members: [separate_adult, separate_partner, separate_kid], state_code: {2023: ME}}
+  output:
+    # ($1,400 - $108) / 2 = $646. The spouse's need is $379, which leaves $267.
+    # Two people: min($597 - $267, $497) = $330. At $646 the grant would be $0.
+    me_tanf_dependent_allocation: [379, 379]
+    me_tanf: [330, 330]

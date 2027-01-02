@@ -347,3 +347,14 @@
     # The third adult has no spouse and keeps the $92.16 individual amount.
     wi_ssp_regular: [143.47, 0, 92.16]
     wi_ssp: [143.47, 0, 92.16]
+
+- name: Case 21, Wisconsin SSI-E and regular payment before the 2026 increase.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    age: 68
+    wi_ssi_e_certified: true
+  output:
+    # DMS Operations Memo 26-12, $83.78 regular plus $95.99 SSI-E.
+    wi_ssp: 179.77

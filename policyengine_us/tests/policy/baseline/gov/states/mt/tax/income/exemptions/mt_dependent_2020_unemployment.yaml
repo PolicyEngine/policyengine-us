@@ -1,0 +1,78 @@
+# MCA 15-30-2101(10) excludes all compensation. Under 15-30-2114(5)(a)
+# the parent's remaining income may equal the $2,560 exemption.
+- name: Interest above the Montana exemption
+  period: 2020
+  input: &home
+    people: &people
+      filer: {age: 44, employment_income: 85_000, is_tax_unit_head: true}
+      spouse: {age: 43, is_tax_unit_spouse: true}
+      parent: &parent
+        age: 68
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        unemployment_compensation: 10_200
+        taxable_interest_income: 3_000
+    tax_units: {unit: {members: [filer, spouse, parent]}}
+    marital_units: {couple: {members: [filer, spouse]}, single: {members: [parent]}}
+    households: {home: {members: [filer, spouse, parent], state_code: MT}}
+  output:
+    # Losing the exemption adds 2,560 x 6.9% = 176.64 to Montana tax.
+    mt_income_tax: 4254.4000
+    income_tax: 2729.0000
+    mt_dependent_gross_income: [0, 0, 3000.0000]
+    mt_dependent_exemptions_person: [0, 0, 0]
+
+- name: Interest at the Montana exemption
+  period: 2020
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, taxable_interest_income: 2560}
+  output:
+    mt_dependent_gross_income: [0, 0, 2560.0000]
+    mt_dependent_exemptions_person: [0, 0, 2560.0000]
+
+- name: Interest one cent above the Montana exemption
+  period: 2020
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, taxable_interest_income: 2560.01}
+  output:
+    mt_dependent_gross_income: [0, 0, 2560.0100]
+    mt_dependent_exemptions_person: [0, 0, 0]
+
+- name: Interest one cent below the Montana exemption
+  period: 2020
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, taxable_interest_income: 2559.99}
+  output:
+    mt_dependent_gross_income: [0, 0, 2559.9900]
+    mt_dependent_exemptions_person: [0, 0, 2560.0000]
+
+- name: Fully excluded compensation leaves no Montana income
+  period: 2020
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, taxable_interest_income: 0, unemployment_compensation: 5000}
+  output:
+    mt_dependent_gross_income: [0, 0, 0]
+    mt_dependent_exemptions_person: [0, 0, 2560.0000]
+
+- name: Montana removes the remaining 3800 of compensation
+  period: 2020
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, taxable_interest_income: 0, unemployment_compensation: 14000}
+  output:
+    mt_dependent_gross_income: [0, 0, 0]
+    mt_dependent_exemptions_person: [0, 0, 2560.0000]

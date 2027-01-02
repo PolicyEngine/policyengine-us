@@ -1,7 +1,6 @@
+from policyengine_core.errors import ParameterNotFoundError
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
-    reported,
-)
+from policyengine_us.tools.general import has_input_for_period
 
 
 class ut_fep_child_support_deduction(Variable):
@@ -24,35 +23,67 @@ class ut_fep_child_support_deduction(Variable):
 
     def formula(spm_unit, period, parameters):
         in_case = spm_unit("ut_fep_all_adults_in_case", period.this_year)
+        if period.start.year >= 2008:
+            in_case = in_case & ~ssi_in_month(spm_unit, period)
         return where(in_case, add(spm_unit, period, ["child_support_expense"]), 0)
 
     def formula_2009_03_01(spm_unit, period, parameters):
-        person = spm_unit.members
-        in_case = person.spm_unit("ut_fep_all_adults_in_case", period.this_year)
-        entered, share = months_without_entry(person, period)
-        paid_this_month = person("ut_fep_child_support_paid", period)
-        return spm_unit.sum(where(entered, paid_this_month, where(in_case, share, 0)))
+        return support_cents(spm_unit, period) / 100
+
+
+def ssi_in_month(spm_unit, period):
+    # R986-200-205(2)(a). Match entitlement and take-up on the same person.
+    person = spm_unit.members
+    receipt = person("receives_ssi", period)
+    try:
+        paid = person("ssi", period) > 0
+        entitled = person("ssi_if_takes_up", period) > 0
+        take_up = person("takes_up_ssi_if_eligible", period.this_year)
+        receipt = receipt | paid | (entitled & take_up)
+    except ParameterNotFoundError:
+        # Historical SSI parameters can be missing. Keep reported receipt.
+        pass
+    return spm_unit.any(receipt)
+
+
+def cents(amount):
+    """Recover cents only when they reproduce the stored amount exactly."""
+    raw = amount.astype(np.float64) * 100
+    whole = np.rint(raw)
+    return where((whole / 100).astype(amount.dtype) == amount, whole, raw)
+
+
+def support_cents(spm_unit, period):
+    person = spm_unit.members
+    in_case = spm_unit("ut_fep_all_adults_in_case", period.this_year)
+    allowed = spm_unit.project(in_case & ~ssi_in_month(spm_unit, period))
+    entered, share = months_without_entry(person, period)
+    paid = cents(person("ut_fep_child_support_paid", period))
+    return spm_unit.sum(where(entered, paid, where(allowed, share, 0)))
 
 
 def months_without_entry(person, period):
-    """Whether this month has its own amount, and else its share of the rest.
+    """Return the current month entry mask and the unallocated share in cents.
 
     The payer's monthly amounts come out of the year's support first, so the
     year never counts more than the larger of the two.
     """
     name = "ut_fep_child_support_paid"
     year = period.this_year
-    entered_now = reported(person, name, period)
+    entered_now = np.zeros(person.count, dtype=bool)
     blank_months = np.zeros(person.count)
     known = np.zeros(person.count)
     for month in year.get_subperiods(MONTH):
-        entered = reported(person, name, month)
+        # Read even a blank month so a later branch write invalidates the share.
+        paid = person(name, month)
+        if not has_input_for_period(person.simulation, name, month):
+            blank_months += 1
+            continue
+        entered = (paid != 0) | ~np.signbit(paid)
+        if month == period:
+            entered_now = entered
         blank_months += ~entered
-        known += where(entered, person(name, month), 0)
-    rest = max_(person("child_support_expense", year) - known, 0)
-    share = where(
-        blank_months == MONTHS_IN_YEAR,
-        person("child_support_expense", period),
-        rest / max_(blank_months, 1),
-    )
+        known += where(entered, cents(paid), 0)
+    rest = max_(cents(person("child_support_expense", year)) - known, 0)
+    share = rest / max_(blank_months, 1)
     return entered_now, share

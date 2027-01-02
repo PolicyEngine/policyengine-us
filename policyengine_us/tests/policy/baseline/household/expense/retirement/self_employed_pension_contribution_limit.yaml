@@ -777,3 +777,136 @@
     # and one deductible catch-up of 8,000, 8,000 or zero.
     self_employed_pension_roth_catch_up_required: [false, false, true]
     self_employed_pension_contribution_ald_person: [148_605.31, 148_605.31, 140_605.31]
+
+- name: Employer-only farms cannot use regular or age catch-up room
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40, 55, 40]
+    farm_operations_income: [50_000, 55_000, 50_000, 50_000]
+    self_employed_pension_elective_deferrals: [0, 0, 0, -2]
+    self_employed_pension_contributions_desired: [20_000, 20_000, 22_000, 20_000]
+  output:
+    # 20% of profit after half of 15.3% x 92.35% SE tax. Only -1 means unknown.
+    self_employed_pension_contribution_limit: [9_293.52, 10_222.87, 9_293.52, 9_293.52]
+    self_employed_pension_contributions: [9_293.52, 10_222.87, 9_293.52, 9_293.52]
+    # Form 7206 line 13 retains 80% of the same net earnings.
+    self_employed_health_insurance_earned_income_limit: [37_174.09, 40_891.50, 37_174.09, 37_174.09]
+
+- name: Partnership employer payments alone at age 55
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 55
+    partnership_self_employment_net_earnings: 50_000
+    self_employed_pension_elective_deferrals: 0
+    self_employed_pension_contributions_desired: 22_000
+  output:
+    self_employed_pension_contribution_limit: 9_293.52
+    self_employed_pension_contributions: 9_293.52
+
+- name: Farm with no split reported keeps unused room
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    farm_operations_income: 50_000
+    self_employed_pension_contributions_desired: 20_000
+  output:
+    self_employed_pension_contribution_limit: 33_793.52
+    self_employed_pension_contributions: 20_000
+
+- name: Independent farms with zero, unknown and pretax deferrals
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40, 40]
+    farm_operations_income: [50_000, 50_000, 50_000]
+    self_employed_pension_elective_deferrals: [0, -1, 2_000]
+    self_employed_pension_roth_elective_deferrals: [100, 100, 0]
+    self_employed_pension_contributions_desired: [20_000, 20_000, 20_000]
+  output:
+    # Add zero, 24,500 or 2,000. No Roth share without a positive report.
+    self_employed_pension_contribution_limit: [9_293.52, 33_793.52, 11_293.52]
+    self_employed_pension_contributions: [9_293.52, 20_000, 11_293.52]
+
+- name: Separate shop and partnership limits share a single deferral report
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40, 40]
+    self_employment_income: [30_000, 30_000, 30_000]
+    partnership_self_employment_net_earnings: [20_000, 20_000, 20_000]
+    self_employed_partnership_has_separate_pension_limits: [true, true, true]
+    self_employed_pension_elective_deferrals: [0, 2_000, 2_000]
+    self_employed_pension_roth_elective_deferrals: [0, 0, 3_000]
+    self_employed_pension_contributions_desired: [20_000, 20_000, 20_000]
+  output:
+    # 20% of combined net earnings plus at most one deductible 2,000.
+    self_employed_pension_contribution_limit: [9_293.52, 11_293.52, 9_293.52]
+    self_employed_pension_contributions: [9_293.52, 11_293.52, 9_293.52]
+    # The partnership can carry its employer share plus deductible deferrals.
+    self_employed_health_insurance_earned_income_limit: [22_304.45, 22_304.45, 22_304.45]
+
+- name: Own Roth deferrals use workplace room but leave only the employer deduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    employment_income: 30_000
+    self_employment_income: 30_000
+    traditional_401k_contributions_desired: 23_500
+    self_employed_pension_elective_deferrals: 2_000
+    self_employed_pension_roth_elective_deferrals: 2_000
+    self_employed_pension_contributions_desired: 6_000
+  output:
+    traditional_401k_contributions: 21_500
+    self_employed_pension_contribution_limit: 5_576.11
+    self_employed_pension_contributions: 5_576.11
+
+- name: Omitted Roth share keeps the own deferral deductible
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    employment_income: 30_000
+    self_employment_income: 30_000
+    traditional_401k_contributions_desired: 23_500
+    self_employed_pension_elective_deferrals: 2_000
+    self_employed_pension_contributions_desired: 6_000
+  output:
+    traditional_401k_contributions: 21_500
+    self_employed_pension_contribution_limit: 7_576.11
+    self_employed_pension_contributions: 6_000
+
+- name: Unrelated shop owners report different Roth shares of the same gross amount
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: [35, 35]
+    employment_income: [30_000, 30_000]
+    self_employment_income: [30_000, 30_000]
+    traditional_401k_contributions_desired: [23_500, 23_500]
+    self_employed_pension_elective_deferrals: [2_000, 2_000]
+    self_employed_pension_roth_elective_deferrals: [2_000, 0]
+    self_employed_pension_contributions_desired: [6_000, 6_000]
+  output:
+    # Both use 2,000 of 23,500. Step 21 removes only the first person's Roth.
+    traditional_401k_contributions: [21_500, 21_500]
+    savers_credit_qualified_contributions: [23_500, 23_500]
+    self_employed_pension_contribution_limit: [5_576.11, 7_576.11]
+    self_employed_pension_contributions: [5_576.11, 6_000]
+
+- name: Gross Roth deferrals use compensation and annual additions before step 21
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40, 55, 55]
+    self_employed_pension_earned_income: [10_000, 400_000, 100_000, 100_000]
+    self_employed_pension_sponsor_prior_year_fica_wages: [0, 0, 160_000, 160_000]
+    self_employed_pension_elective_deferrals: [8_000, 2_000, 26_500, 26_500]
+    self_employed_pension_roth_elective_deferrals: [8_000, 2_000, 2_000, 5_000]
+  output:
+    # (10,000 + 8,000)/2 - 8,000; 72,000 - 2,000; then 20,000 + 26,500
+    # less the Roth total including the required 2,000 catch-up only once.
+    self_employed_pension_contribution_limit: [1_000, 70_000, 44_500, 41_500]

@@ -1,0 +1,13 @@
+description: Virginia excludes electric bills at or below this amount from cooling assistance under the Energy Assistance Program.
+values:
+  # Zero preserves the positive-bill test before the May 2022 rule.
+  2015-01-01: 0
+  2022-05-01: 0.99
+
+metadata:
+  unit: currency-USD
+  period: year
+  label: Virginia EAP cooling assistance largest bill not paid
+  reference:
+    - title: Virginia Energy Assistance Manual, Volume IX, Chapter J.7.g Payment of Electric Bill (May 2022), page 10
+      href: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/eap/Complete_Manual.pdf#page=128

@@ -1,0 +1,269 @@
+# Annual value above the paid tier for 180 school days:
+# Both meals = (2.46 - 0.40 + 4.60 - 0.44) * 180 = 1,119.60.
+# Breakfast = (2.46 - 0.40) * 180 = 370.80 in 2026.
+# Breakfast = (2.54 - 0.42) * 180 = 381.60 in 2027.
+- name: California private pupil above the reduced-price limit
+  period: 2026
+  input: &california
+    people:
+      parent: &parent {age: 35, employment_income_before_lsr: 90000}
+      pupil: &private {age: 8, is_in_k12_nonpublic_school: true}
+    spm_units:
+      family: {members: [parent, pupil], meets_school_meal_categorical_eligibility: false}
+    households:
+      home: {members: [parent, pupil], state_code: CA}
+  # 90,000 > 21,640 * 1.85 = 40,034. Neither meal adds to the paid tier.
+  output: &paid
+    free_school_meals: 0.0000
+    reduced_price_school_meals: 0.0000
+    school_meal_tier: PAID
+    school_meal_breakfast_tier: PAID
+
+- name: Colorado private pupil
+  period: 2026
+  input: &colorado
+    <<: *california
+    households: {home: {members: [parent, pupil], state_code: CO}}
+  output: *paid  # 90,000 > 40,034 and no state meals, so 0.
+
+- name: Arkansas private pupil
+  period: 2026
+  input: &arkansas
+    <<: *california
+    households: {home: {members: [parent, pupil], state_code: AR}}
+  output: *paid  # 90,000 > 40,034 and no state breakfast, so 0.
+
+- name: Delaware private pupil
+  period: 2026
+  input: &delaware
+    <<: *california
+    households: {home: {members: [parent, pupil], state_code: DE}}
+  output: *paid  # 90,000 > 40,034 and no state breakfast, so 0.
+
+- name: South Carolina private pupil
+  period: 2027
+  input: &south_carolina
+    <<: *california
+    households: {home: {members: [parent, pupil], state_code: SC}}
+  output: *paid  # Above 185% and no state breakfast, so 0.
+
+- name: Massachusetts private pupil keeps both meals
+  period: 2026
+  input:
+    <<: *california
+    households: {home: {members: [parent, pupil], state_code: MA}}
+  # 6.22 * 180 = 1,119.60.
+  output: &both
+    free_school_meals: 1119.6000
+    reduced_price_school_meals: 0.0000
+    school_meal_tier: FREE
+    school_meal_breakfast_tier: FREE
+
+- name: Pennsylvania private pupil keeps breakfast
+  period: 2026
+  input:
+    <<: *california
+    households: {home: {members: [parent, pupil], state_code: PA}}
+  # 2.06 * 180 = 370.80. Lunch remains paid.
+  output: &breakfast
+    <<: *both
+    free_school_meals: 370.8000
+    school_meal_tier: PAID
+
+- name: Florida private pupil without universal meals
+  period: 2026
+  input:
+    <<: *california
+    households: {home: {members: [parent, pupil], state_code: FL}}
+  output: *paid  # 90,000 > 40,034, so 0.
+
+- name: California public pupil
+  period: 2026
+  input:
+    <<: *california
+    people: &public
+      parent: {<<: *parent, is_in_k12_nonpublic_school: false}
+      pupil: {age: 8, is_in_k12_nonpublic_school: false}
+  output: *both  # 6.22 * 180 = 1,119.60.
+
+- name: Colorado public pupil
+  period: 2026
+  input: {<<: *colorado, people: *public}
+  output: *both  # 6.22 * 180 = 1,119.60.
+
+- name: Arkansas public pupil
+  period: 2026
+  input: {<<: *arkansas, people: *public}
+  output: *breakfast  # 2.06 * 180 = 370.80.
+
+- name: Delaware public pupil
+  period: 2026
+  input: {<<: *delaware, people: *public}
+  output: *breakfast  # 2.06 * 180 = 370.80.
+
+- name: South Carolina public pupil
+  period: 2027
+  input: {<<: *south_carolina, people: *public}
+  # 2.12 * 180 = 381.60.
+  output: &breakfast_2027 {<<: *breakfast, free_school_meals: 381.6000}
+
+- name: California with school type omitted
+  period: 2026
+  input:
+    <<: *california
+    people: &unspecified {parent: *parent, pupil: {age: 8}}
+  output: *both  # 6.22 * 180 = 1,119.60.
+
+- name: Colorado with school type omitted
+  period: 2026
+  input: {<<: *colorado, people: *unspecified}
+  output: *both  # 6.22 * 180 = 1,119.60.
+
+- name: Arkansas with school type omitted
+  period: 2026
+  input: {<<: *arkansas, people: *unspecified}
+  output: *breakfast  # 2.06 * 180 = 370.80.
+
+- name: Delaware with school type omitted
+  period: 2026
+  input: {<<: *delaware, people: *unspecified}
+  output: *breakfast  # 2.06 * 180 = 370.80.
+
+- name: South Carolina with school type omitted
+  period: 2027
+  input: {<<: *south_carolina, people: *unspecified}
+  output: *breakfast_2027  # 2.12 * 180 = 381.60.
+
+- name: California private pupil at 130 percent
+  period: 2026
+  input:
+    <<: *california
+    people: {parent: {age: 35, employment_income_before_lsr: 28132}, pupil: *private}
+  output: *both  # 21,640 * 1.30 = 28,132 inclusive, so 6.22 * 180.
+
+- name: California private pupil one dollar above 130 percent
+  period: 2026
+  input:
+    <<: *california
+    people: {parent: {age: 35, employment_income_before_lsr: 28133}, pupil: *private}
+  # 28,132 < 28,133 <= 40,034. (2.16 - 0.40 + 4.20 - 0.44) * 180 = 993.60.
+  output: &reduced
+    free_school_meals: 0.0000
+    reduced_price_school_meals: 993.6000
+    school_meal_tier: REDUCED
+    school_meal_breakfast_tier: REDUCED
+
+- name: California private pupil at 185 percent
+  period: 2026
+  input:
+    <<: *california
+    people: {parent: {age: 35, employment_income_before_lsr: 40034}, pupil: *private}
+  output: *reduced  # 21,640 * 1.85 = 40,034 inclusive, so 5.52 * 180.
+
+- name: California private pupil one dollar above 185 percent
+  period: 2026
+  input:
+    <<: *california
+    people: {parent: {age: 35, employment_income_before_lsr: 40035}, pupil: *private}
+  output: *paid  # 40,035 > 40,034, so 0.
+
+- name: California with two private pupils
+  period: 2026
+  input: &siblings
+    people:
+      parent: *parent
+      pupil: *private
+      sibling: {age: 14, is_in_k12_nonpublic_school: true}
+    spm_units:
+      family: {members: [parent, pupil, sibling], meets_school_meal_categorical_eligibility: false}
+    households:
+      home: {members: [parent, pupil, sibling], state_code: CA}
+  output: {free_school_meals: 0.0000}  # Two paid pupils, 2 * 0.
+
+- name: California gives universal meals only to the public sibling
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      parent: *parent
+      pupil: *private
+      sibling: {age: 14, is_in_k12_nonpublic_school: false}
+  output: {free_school_meals: 1119.6000}  # Public pupil 6.22 * 180, private pupil 0.
+
+- name: California private pupil and a sibling below school age
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      parent: *parent
+      pupil: *private
+      sibling: &preschooler {age: 3, is_in_k12_nonpublic_school: true}
+  output: {free_school_meals: 0.0000}  # Only one pupil, 1 * 0.
+
+- name: California family without any K-12 pupils keeps the state flag
+  period: 2026
+  input:
+    <<: *california
+    people: {parent: *parent, pupil: *preschooler}
+  # No pupils to exclude, 0 * 1,119.60.
+  output: {state_has_universal_free_school_meals: true, free_school_meals: 0.0000}
+
+- name: California private pupil with categorical eligibility
+  period: 2026
+  input:
+    <<: *california
+    spm_units:
+      family: {members: [parent, pupil], meets_school_meal_categorical_eligibility: true}
+  output: *both  # Federal free tier, 6.22 * 180.
+
+- name: California private pupil before the state program
+  period: 2022
+  input: *california
+  output: {state_has_universal_free_school_meals: false}  # January precedes July 2022.
+
+- name: California private pupil after the state program starts
+  period: 2023
+  input: *california
+  output: {state_has_universal_free_school_meals: false}  # January 2023, public only.
+
+- name: California private and unspecified, Colorado private, Massachusetts private
+  period: 2026
+  input:
+    people:
+      a: *parent
+      b: *private
+      c: *parent
+      d: {age: 8}
+      e: *parent
+      f: *private
+      g: *parent
+      h: *private
+    spm_units:
+      first: &one {members: [a, b], meets_school_meal_categorical_eligibility: false}
+      second: &two {members: [c, d], meets_school_meal_categorical_eligibility: false}
+      third: &three {members: [e, f], meets_school_meal_categorical_eligibility: false}
+      fourth: &four {members: [g, h], meets_school_meal_categorical_eligibility: false}
+    households:
+      first: &h1 {members: [a, b], state_code: CA}
+      second: &h2 {members: [c, d], state_code: CA}
+      third: &h3 {members: [e, f], state_code: CO}
+      fourth: &h4 {members: [g, h], state_code: MA}
+  # Only the second and fourth families receive 6.22 * 180 each.
+  output: {free_school_meals: [0.0000, 1119.6000, 0.0000, 1119.6000]}
+
+- name: Same four families in reverse order
+  period: 2026
+  input:
+    people:
+      g: *parent
+      h: *private
+      e: *parent
+      f: *private
+      c: *parent
+      d: {age: 8}
+      a: *parent
+      b: *private
+    spm_units: {fourth: *four, third: *three, second: *two, first: *one}
+    households: {fourth: *h4, third: *h3, second: *h2, first: *h1}
+  # Only the first and third families receive 6.22 * 180 each.
+  output: {free_school_meals: [1119.6000, 0.0000, 1119.6000, 0.0000]}

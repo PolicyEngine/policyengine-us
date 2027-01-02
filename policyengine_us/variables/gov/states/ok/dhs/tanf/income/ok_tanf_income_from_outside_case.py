@@ -1,6 +1,10 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.states.ok.dhs.tanf.income.ok_tanf_dependent_care_deduction import (
+    pay_eligible_for_care,
+)
 from policyengine_us.variables.gov.states.ok.dhs.tanf.eligibility.ok_tanf_is_assistance_unit_member import (
+    _before_birth,
     _receives_ssi,
 )
 from policyengine_us.variables.gov.states.ok.dhs.tanf.eligibility.ok_tanf_left_out_by_age_or_status import (
@@ -21,7 +25,8 @@ def _outside_income(spm_unit, period, parameters, ssi_dependent_exempts, members
     # OAC 340:10-3-26(2): an SSI or SSP recipient may receive support
     # for a member. If a child is excluded, the payee alone is ambiguous.
     support_received = max_(person("child_support_received", period), 0)
-    excluded_child = ~member & ~adult & ~outside
+    excluded = ~member & ~_before_birth(person, period)
+    excluded_child = excluded & ~adult & ~outside
     excluded_adult = ~member & adult & (ssi | (person("ok_ssp", period) > 0))
     support_payee = outside | (excluded_adult & ~person.spm_unit.any(excluded_child))
 
@@ -30,7 +35,7 @@ def _outside_income(spm_unit, period, parameters, ssi_dependent_exempts, members
     separate_return_spouse = (
         adult
         & person.family("is_married", year)
-        & (person.family.sum(adult) == 2)
+        & (person.family.sum(~dependent) == 2)
         & person.family.any(adult & member)
         & ~person.tax_unit.any(adult & member)
         & ~person.family.any(adult & person("is_separated", year))
@@ -56,7 +61,11 @@ def _outside_income(spm_unit, period, parameters, ssi_dependent_exempts, members
     # Care costs come off that pay too. Take what the members' own pay leaves
     # of the deduction for the children in the case.
     unused_care = spm_unit.project(
-        max_(spm_unit("ok_tanf_dependent_care_deduction", period) - members_pay, 0)
+        max_(
+            spm_unit("ok_tanf_dependent_care_deduction", period)
+            - pay_eligible_for_care(spm_unit, period, members_pay),
+            0,
+        )
     )
     noncitizen_pay = noncitizen * net_earned
     total_pay = person.spm_unit.sum(noncitizen_pay)
@@ -70,7 +79,7 @@ def _outside_income(spm_unit, period, parameters, ssi_dependent_exempts, members
     # (2): unearned income counts in full.
     unearned = person("tanf_gross_unearned_income", period) - support_received
     # (3): the needs of the spouse and of dependents outside the case.
-    needs = p.need_standard.calc(1 + person.tax_unit.sum(dependent & ~member))
+    needs = p.need_standard.calc(1 + person.tax_unit.sum(dependent & excluded))
     # (4): support paid to people outside the home.
     support_paid = add(person, period, ["child_support_expense", "alimony_expense"])
     share = max_(net_earned + unearned - needs - max_(support_paid, 0), 0)
@@ -86,11 +95,20 @@ def outside_income_beside(spm_unit, period, parameters, members_pay):
     members' countable pay (ok_tanf_countable_earned_income) is known.
     """
     name = "ok_tanf_income_from_outside_case"
-    if has_input_for_period(spm_unit.simulation, name, period):
-        return spm_unit(name, period)
+    supplied = has_input_for_period(spm_unit.simulation, name, period)
+    if supplied:
+        entered = spm_unit(name, period)
+        missing = np.signbit(entered)
+        if not missing.any():
+            return entered
+    if (period.start.year, period.start.month) < (2015, 10):
+        return entered if supplied else spm_unit.filled_array(0.0)
     # The same date as in the variable's two formulas.
     before_revision = (period.start.year, period.start.month) < (2025, 10)
-    return _outside_income(spm_unit, period, parameters, before_revision, members_pay)
+    calculated = _outside_income(
+        spm_unit, period, parameters, before_revision, members_pay
+    )
+    return where(missing, calculated, entered) if supplied else calculated
 
 
 class ok_tanf_income_from_outside_case(Variable):
@@ -99,13 +117,15 @@ class ok_tanf_income_from_outside_case(Variable):
     label = "Oklahoma TANF income from adults outside the assistance unit"
     unit = USD
     definition_period = MONTH
+    # In a supplied array, distinguish an omitted unit from an entered zero.
+    default_value = -0.0
     documentation = (
         "What counts when ok_tanf_adult_outside_case takes an adult out of "
         "the case: child support that the adult receives, and part of the "
         "income of a stepparent or of another member's spouse. The spouse is "
         "the other person in the member's marital unit or, on separate returns, "
-        "the only other nondependent adult in a family entered as married "
-        "when neither adult is separated. Support received by an adult excluded "
+        "one of exactly two nondependents in a family entered as married. "
+        "Both must be adults and neither separated. Support received by an adult excluded "
         "by SSI or the state supplement also counts unless a child at home "
         "is outside the case. The model doesn't "
         "deduct the care costs of the spouse's own dependents. From July 2023 "

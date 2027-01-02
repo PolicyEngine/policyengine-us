@@ -1912,3 +1912,294 @@
   output:
     # 2,450 fails July's 2,498.24 but meets January's 2,397.68 for 17 x 114.
     me_ui: [0, 1938]
+
+- name: A separately filing spouse can share the marital unit with a stepchild
+  period: 2026
+  input:
+    people:
+      claimant1:
+        person_id: 11
+        age: 48
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 32000
+        weeks_unemployed: 26
+      spouse1:
+        person_id: 12
+        age: 46
+        is_tax_unit_head: true
+      child1:
+        person_id: 13
+        age: 4
+        is_tax_unit_dependent: true
+        parent_1_id: 12
+        parent_2_id: 19
+      claimant2:
+        person_id: 21
+        age: 48
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 32000
+        weeks_unemployed: 26
+      spouse2:
+        person_id: 22
+        age: 46
+        is_tax_unit_head: true
+      child2:
+        person_id: 23
+        age: 4
+        is_tax_unit_dependent: true
+        parent_1_id: 22
+        parent_2_id: 29
+      claimant3:
+        person_id: 31
+        age: 48
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 32000
+        weeks_unemployed: 26
+      spouse3:
+        person_id: 32
+        age: 46
+        is_tax_unit_head: true
+      child3:
+        person_id: 33
+        age: 4
+        is_tax_unit_dependent: true
+        parent_1_id: 38
+        parent_2_id: 39
+    tax_units:
+      return1: {members: [claimant1, child1]}
+      separate1: {members: [spouse1]}
+      return2: {members: [claimant2, child2]}
+      separate2: {members: [spouse2]}
+      return3: {members: [claimant3, child3]}
+      separate3: {members: [spouse3]}
+    marital_units:
+      couple1: {members: [claimant1, spouse1, child1]}
+      couple2: {members: [claimant2, spouse2]}
+      child2: {members: [child2]}
+      couple3: {members: [claimant3, spouse3, child3]}
+    households:
+      home1: {members: [claimant1, spouse1, child1], state_code: ME}
+      home2: {members: [claimant2, spouse2, child2], state_code: ME}
+      home3: {members: [claimant3, spouse3, child3], state_code: ME}
+  output:
+    # 25 x (400 + 25) inside or outside the marital unit. Other parents give 25 x 400.
+    me_ui: [10625, 0, 0, 10625, 0, 0, 10000, 0, 0]
+
+- name: Only the adult children with evidence of qualifying incapacity count without study
+  period: 2026
+  input:
+    people:
+      mother1:
+        person_id: 11
+        age: 48
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 32000
+        weeks_unemployed: 20
+      sister1:
+        person_id: 12
+        age: 46
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 2860
+        me_ui_second_high_quarter_wages: 2860
+        me_ui_base_period_wages: 10400
+        weeks_unemployed: 26
+      child1:
+        person_id: 13
+        age: 4
+        is_tax_unit_dependent: true
+        parent_1_id: 11
+        parent_2_id: 19
+      adult1:
+        person_id: 14
+        age: 20
+        is_tax_unit_dependent: true
+        parent_1_id: 11
+        parent_2_id: 19
+        me_ui_child_meets_incapacity_conditions: true
+      mother2:
+        person_id: 21
+        age: 48
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 32000
+        weeks_unemployed: 20
+      sister2:
+        person_id: 22
+        age: 46
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 32000
+        weeks_unemployed: 26
+      child2:
+        person_id: 23
+        age: 4
+        is_tax_unit_dependent: true
+        parent_1_id: 21
+        parent_2_id: 29
+      adult2:
+        person_id: 24
+        age: 20
+        is_tax_unit_dependent: true
+        parent_1_id: 21
+        parent_2_id: 29
+        me_ui_child_meets_incapacity_conditions: true
+      mother3:
+        person_id: 31
+        age: 48
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 32000
+        weeks_unemployed: 20
+      sister3:
+        person_id: 32
+        age: 46
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 2860
+        me_ui_second_high_quarter_wages: 2860
+        me_ui_base_period_wages: 10400
+        weeks_unemployed: 26
+      child3:
+        person_id: 33
+        age: 4
+        is_tax_unit_dependent: true
+        parent_1_id: 31
+        parent_2_id: 39
+      adult3:
+        person_id: 34
+        age: 20
+        is_tax_unit_dependent: true
+        parent_1_id: 31
+        parent_2_id: 39
+    tax_units:
+      return1: {members: [mother1, sister1, child1, adult1]}
+      return2: {members: [mother2, sister2, child2, adult2]}
+      return3: {members: [mother3, sister3, child3, adult3]}
+    marital_units:
+      mother1: {members: [mother1]}
+      sister1: {members: [sister1]}
+      child1: {members: [child1]}
+      adult1: {members: [adult1]}
+      mother2: {members: [mother2]}
+      sister2: {members: [sister2]}
+      child2: {members: [child2]}
+      adult2: {members: [adult2]}
+      mother3: {members: [mother3]}
+      sister3: {members: [sister3]}
+      child3: {members: [child3]}
+      adult3: {members: [adult3]}
+    households:
+      home1: {members: [mother1, sister1, child1, adult1], state_code: ME}
+      home2: {members: [mother2, sister2, child2, adult2], state_code: ME}
+      home3: {members: [mother3, sister3, child3, adult3], state_code: ME}
+  output:
+    # 19 x (400 + 50) or 19 x (400 + 25), plus 25 x the other rate.
+    me_ui: [8550, 3250, 0, 0, 8550, 10000, 0, 0, 8075, 3250, 0, 0]
+
+- name: Continuing claims include the modeled waiting week even when served last year
+  period: 2026
+  input:
+    people:
+      mother1:
+        person_id: 11
+        age: 48
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 32000
+        weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: -25
+      sister1:
+        person_id: 12
+        age: 46
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 2860
+        me_ui_second_high_quarter_wages: 2860
+        me_ui_base_period_wages: 10400
+        weeks_unemployed: 20
+        unemployment_insurance_benefit_year_start_day: 74
+      child1:
+        person_id: 13
+        age: 4
+        is_tax_unit_dependent: true
+        parent_1_id: 11
+        parent_2_id: 19
+      mother2:
+        person_id: 21
+        age: 48
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 32000
+        weeks_unemployed: 10
+        unemployment_insurance_benefit_year_start_day: -25
+      sister2:
+        person_id: 22
+        age: 46
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 2860
+        me_ui_second_high_quarter_wages: 2860
+        me_ui_base_period_wages: 10400
+        weeks_unemployed: 20
+        unemployment_insurance_benefit_year_start_day: 74
+      child2:
+        person_id: 23
+        age: 4
+        is_tax_unit_dependent: true
+        parent_1_id: 21
+        parent_2_id: 29
+      mother3:
+        person_id: 31
+        age: 48
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 32000
+        weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: -25
+      sister3:
+        person_id: 32
+        age: 46
+        is_tax_unit_spouse: true
+        me_ui_high_quarter_wages: 2860
+        me_ui_second_high_quarter_wages: 2860
+        me_ui_base_period_wages: 10400
+        weeks_unemployed: 26
+        unemployment_insurance_benefit_year_start_day: 74
+      child3:
+        person_id: 33
+        age: 4
+        is_tax_unit_dependent: true
+        parent_1_id: 31
+        parent_2_id: 39
+    tax_units:
+      return1: {members: [mother1, sister1, child1]}
+      return2: {members: [mother2, sister2, child2]}
+      return3: {members: [mother3, sister3, child3]}
+    marital_units:
+      mother1: {members: [mother1]}
+      sister1: {members: [sister1]}
+      child1: {members: [child1]}
+      mother2: {members: [mother2]}
+      sister2: {members: [sister2]}
+      child2: {members: [child2]}
+      mother3: {members: [mother3]}
+      sister3: {members: [sister3]}
+      child3: {members: [child3]}
+    households:
+      home1: {members: [mother1, sister1, child1], state_code: ME}
+      home2: {members: [mother2, sister2, child2], state_code: ME}
+      home3: {members: [mother3, sister3, child3], state_code: ME}
+  output:
+    # 10 or 9 x 425 plus 19 x 130. With 25 sister weeks the total is 7,500.
+    me_ui: [4250, 2470, 0, 3825, 2470, 0, 4250, 3250, 0]

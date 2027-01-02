@@ -1,0 +1,212 @@
+- name: Weekly hours link the toddler to the teen parent's bill.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &weekly
+    people: &family
+      head: &head {person_id: 1, age: 44, employment_income: 24000, is_tax_unit_dependent: false}
+      teen: &teen {person_id: 2, age: 17, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 9600}
+      baby: &week
+        person_id: 3
+        age: 1
+        is_tax_unit_dependent: true
+        parent_2_id: 2
+        childcare_days_per_week: 5
+        childcare_hours_per_week: 40
+    tax_units:
+      a: {members: &a [head, teen, baby]}
+    spm_units:
+      a: &bill {members: *a, spm_unit_pre_subsidy_childcare_expenses: 9600}
+    households:
+      a: {members: *a, state_code: DE}
+  # The linked $9,600 bill pays the state rate, 39 x 290 + 13 x 319.
+  output: {de_poc: 15457.0000}
+
+- name: Daily hours link the same bill.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *weekly
+    people:
+      <<: *family
+      baby: &day {person_id: 3, age: 1, is_tax_unit_dependent: true, parent_2_id: 2, childcare_days_per_week: 5, childcare_hours_per_day: 8}
+  # Five days at eight hours also pay 39 x 290 + 13 x 319.
+  output: {de_poc: 15457.0000}
+
+- name: Zero daily and weekly hours leave the bill with the teen.
+  period: 2026
+  input:
+    <<: *weekly
+    people:
+      <<: *family
+      baby: {<<: *week, childcare_hours_per_week: 0, childcare_hours_per_day: 0}
+  # No attendance, so 9,600 - 9,600 remains for the toddler.
+  output: {de_poc: 0.0000}
+
+- name: Missing hours leave the bill with the teen.
+  period: 2026
+  input:
+    <<: *weekly
+    people:
+      <<: *family
+      baby: {person_id: 3, age: 1, is_tax_unit_dependent: true, parent_2_id: 2, childcare_days_per_week: 5}
+  # No attendance, so 9,600 - 9,600 remains.
+  output: {de_poc: 0.0000}
+
+- name: A reported zero charge controls even with weekly care.
+  period: 2026
+  input:
+    <<: *weekly
+    people:
+      <<: *family
+      baby: {<<: *week, pre_subsidy_childcare_expenses: 0}
+  # The toddler's own $0 bill leaves no payable charge.
+  output: {de_poc: 0.0000}
+
+- name: Weekly hours alone cannot identify the teen as a parent.
+  period: 2026
+  input:
+    <<: *weekly
+    people:
+      <<: *family
+      baby: {person_id: 3, age: 1, is_tax_unit_dependent: true, childcare_days_per_week: 5, childcare_hours_per_week: 40}
+  # No link, so 9,600 - 9,600 remains.
+  output: {de_poc: 0.0000}
+
+- name: One weekly hour for the teen keeps the teen's own bill.
+  period: 2026
+  input:
+    <<: *weekly
+    people:
+      <<: *family
+      teen: {<<: *teen, childcare_hours_per_week: 1}
+  # The teen uses all 9,600, leaving zero for the toddler.
+  output: {de_poc: 0.0000}
+
+- name: Daily and weekly care in separate homes both link the teen's bill.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &paired
+    people: &pair
+      <<: *family
+      h: *head
+      t: *teen
+      b: *day
+    tax_units:
+      a: {members: *a}
+      b: {members: &b [h, t, b]}
+    spm_units:
+      a: *bill
+      b: {<<: *bill, members: *b}
+    households:
+      a: {members: *a, state_code: DE}
+      b: {members: *b, state_code: DE}
+  # Each gets 39 x 290 + 13 x 319 even when only one reports weekly hours.
+  output: {de_poc: [15457.0000, 15457.0000]}
+
+- name: Daily care first and weekly care second link both bills.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *paired
+    people: {<<: *pair, baby: *day, b: *week}
+  # Each still gets 39 x 290 + 13 x 319.
+  output: {de_poc: [15457.0000, 15457.0000]}
+
+- name: Both siblings count when one reports daily hours and one weekly hours.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &siblings
+    people:
+      head: *head
+      young: &young_day {age: 1, is_tax_unit_dependent: true, childcare_days_per_week: 5, childcare_hours_per_day: 8}
+      older: &older_week {age: 4, is_tax_unit_dependent: true, childcare_days_per_week: 5, childcare_hours_per_week: 40}
+    tax_units:
+      a: {members: &kids [head, young, older]}
+    spm_units:
+      a: &shared {members: *kids, spm_unit_pre_subsidy_childcare_expenses: 12000}
+    households:
+      a: {members: *kids, state_code: DE}
+  # 39 x (290 + 255) + 13 x (319 + 280.50) = 29,048.50.
+  output: &both
+    de_poc:
+      2026-09: 2361.6667  # 545 x 52 / 12
+      2026-10: 2597.8333  # 599.50 x 52 / 12
+
+- name: Both siblings report weekly hours.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &two_weekly
+    <<: *siblings
+    people: &weeks
+      head: *head
+      young: &young_week {<<: *older_week, age: 1}
+      older: *older_week
+  # Both attend, so 545 and 599.50 x 52 / 12.
+  output: *both
+
+- name: Both siblings report daily hours.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *siblings
+    people:
+      head: *head
+      young: *young_day
+      older: {<<: *young_day, age: 4}
+  # Both attend, so 545 and 599.50 x 52 / 12.
+  output: *both
+
+- name: Neither sibling reports hours.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *siblings
+    people:
+      head: *head
+      young: &young {age: 1, is_tax_unit_dependent: true, childcare_days_per_week: 5}
+      older: &older {<<: *young, age: 4}
+  # With no hours the two shares stay capped at 2 x 6,000.
+  output: {de_poc: 12000.0000}
+
+- name: Weekly care changes from capped bills to full rates in July 2024.
+  period: 2024
+  absolute_error_margin: 0.001
+  input: *two_weekly
+  output:
+    de_poc:
+      2024-06: 1000.0000  # 12,000 / 12
+      2024-07: 2361.6667  # (290 + 255) x 52 / 12
+
+- name: Weekly hours in the first home leave the second home's cap intact.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &two_homes
+    people:
+      <<: *weeks
+      h: *head
+      y: *young
+      o: *older
+    tax_units:
+      a: {members: *kids}
+      b: {members: &others [h, y, o]}
+    spm_units:
+      a: *shared
+      b: {<<: *shared, members: *others}
+    households:
+      a: {members: *kids, state_code: DE}
+      b: {members: *others, state_code: DE}
+  output:
+    de_poc:
+      2026-09: [2361.6667, 1000.0000]  # 545 x 52 / 12 and 12,000 / 12
+      2026-10: [2597.8333, 1000.0000]  # 599.50 x 52 / 12 and 12,000 / 12
+
+- name: Weekly hours in the second home leave the first home's cap intact.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_homes
+    people: {head: *head, young: *young, older: *older, h: *head, y: *young_week, o: *older_week}
+  output:
+    de_poc:
+      2026-09: [1000.0000, 2361.6667]  # 12,000 / 12 and 545 x 52 / 12
+      2026-10: [1000.0000, 2597.8333]  # 12,000 / 12 and 599.50 x 52 / 12

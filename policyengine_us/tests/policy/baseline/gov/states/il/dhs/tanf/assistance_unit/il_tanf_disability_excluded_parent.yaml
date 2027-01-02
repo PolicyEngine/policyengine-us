@@ -1,0 +1,555 @@
+# PM 08-01-07-c and PM 10-04-04. MR 25.39 and WAG 25-03-05
+# give the first level for nine months and the second for three.
+- &annual
+  name: 1 - SSDI at the SSI level leaves one child
+  period: 2026
+  absolute_error_margin: 0.5
+  input: &one
+    people:
+      p: &disabled {age: 40, immigration_status: CITIZEN, social_security_disability: 11928}
+      c: &child {age: 8, immigration_status: CITIZEN}
+    tax_units: {t: {members: [p, c]}}
+    spm_units: {s: {members: [p, c]}}
+    households: {h: {members: [p, c], state_code: IL}}
+  output: {il_tanf: 4128} # 9 × 342 + 3 × 350
+
+- <<: *annual
+  name: 2 - SSDI of 800 leaves two children
+  input: &two
+    people:
+      p: {<<: *disabled, social_security_disability: 9600}
+      c: *child
+      d: &young {age: 5, immigration_status: CITIZEN}
+    tax_units: {t: {members: [p, c, d]}}
+    spm_units: {s: {members: [p, c, d]}}
+    households: {h: {members: [p, c, d], state_code: IL}}
+  output: {il_tanf: 5586} # 9 × 463 + 3 × 473
+
+- <<: *annual
+  name: 3 - WAG 08-01-07-c Example 1
+  input:
+    <<: *two
+    people: {p: &example {<<: *disabled, social_security_disability: 4560}, c: *child, d: *young}
+  output: {il_tanf: 5586} # 380 > 324, 9 × 463 + 3 × 473
+
+- <<: *annual
+  name: 4 - Equality at the January difference
+  input:
+    <<: *two
+    people: {p: {<<: *disabled, social_security_disability: 3768}, c: *child, d: *young}
+  output: {il_tanf: 9384} # 314 = 777 - 463, 9 × 777 + 3 × 797
+
+- <<: *annual
+  name: 5 - One dollar above the January difference
+  input:
+    <<: *two
+    people: {p: {<<: *disabled, social_security_disability: 3780}, c: *child, d: *young}
+  output: {il_tanf: 6558} # 314 < 315 <= 324, 9 × 463 + 3 × 797
+
+- <<: *annual
+  name: 6 - Equality at the October difference
+  input:
+    <<: *two
+    people: {p: {<<: *disabled, social_security_disability: 3888}, c: *child, d: *young}
+  output: {il_tanf: 6558} # 324 = 797 - 473, 9 × 463 + 3 × 797
+
+- <<: *annual
+  name: 7 - One dollar above the October difference
+  input:
+    <<: *two
+    people: {p: {<<: *disabled, social_security_disability: 3900}, c: *child, d: *young}
+  output: {il_tanf: 5586} # 325 > 324, 9 × 463 + 3 × 473
+
+- <<: *annual
+  name: 8 - Married parent at the January difference
+  input: &couple
+    people:
+      p: {<<: *disabled, social_security_disability: 1920}
+      q: &spouse {age: 38, immigration_status: CITIZEN}
+      c: *child
+    marital_units: {m: {members: [p, q]}, k: {members: [c]}}
+    tax_units: {t: {members: [p, q, c]}}
+    spm_units: {s: {members: [p, q, c]}}
+    households: {h: {members: [p, q, c], state_code: IL}}
+  output: {il_tanf: 9384} # 160 = 777 - 617, 9 × 777 + 3 × 797
+
+- <<: *annual
+  name: 9 - Married parent just over the January difference
+  input:
+    <<: *couple
+    people: {p: {<<: *disabled, social_security_disability: 1932}, q: *spouse, c: *child}
+  output: {il_tanf: 7944} # 160 < 161 <= 166, 9 × 617 + 3 × 797
+
+- <<: *annual
+  name: 10 - One married parent excluded
+  input:
+    <<: *couple
+    people: {p: *disabled, q: *spouse, c: *child}
+  output: {il_tanf: 7446} # 9 × 617 + 3 × 631
+
+- <<: *annual
+  name: 11 - Other parent earns 600 monthly
+  input:
+    <<: *couple
+    people: {p: *disabled, q: {<<: *spouse, employment_income: 7200}, c: *child}
+  output: {il_tanf: 5646} # 7446 - 7200 / 4
+
+- <<: *annual
+  name: 12 - Recompare the second disability payment for two people
+  input:
+    <<: *couple
+    people:
+      p: {<<: *disabled, social_security_disability: 2400}
+      q: {<<: *spouse, social_security_disability: 2400}
+      c: *child
+  output: {il_tanf: 7446} # 166 < 200 < 275, 9 × 617 + 3 × 631
+
+- <<: *annual
+  name: 13 - Both parents excluded
+  input:
+    <<: *couple
+    people: {p: *disabled, q: {<<: *disabled, age: 38}, c: *child}
+  output: {il_tanf: 4128} # 2 × 994 offset, 9 × 342 + 3 × 350
+
+- <<: *annual
+  name: 14 - Liability above three payment levels and SSI
+  input:
+    <<: *one
+    people: {p: {<<: *disabled, social_security_disability: 30000}, c: *child}
+  # 2500 - 994 - 3 × (456 or 466) = 138 or 108.
+  output: {il_tanf: 2562} # 9 × (342 - 138) + 3 × (350 - 108)
+
+- <<: *annual
+  name: 15 - Liability leaves the minimum January grant
+  input:
+    <<: *one
+    people: {p: {<<: *disabled, social_security_disability: 32436}, c: *child}
+  output: {il_tanf: 126} # 9 × (342 - 341) + 3 × (350 - 311)
+
+- <<: *annual
+  name: 16 - Liability exhausts the January grant
+  input:
+    <<: *one
+    people: {p: {<<: *disabled, social_security_disability: 32448}, c: *child}
+  output: {il_tanf: 114} # 9 × (342 - 342) + 3 × (350 - 312)
+
+- <<: *annual
+  name: 17 - Child dependent benefit still counts
+  input:
+    <<: *one
+    people: {p: *disabled, c: {<<: *child, social_security_dependents: 2400}}
+  output: {il_tanf: 1728} # 4128 - 2400
+
+- <<: *annual
+  name: 18 - Private pension below the liability allowance
+  input:
+    <<: *one
+    people: {p: {<<: *disabled, taxable_private_pension_income: 3600}, c: *child}
+  output: {il_tanf: 4128} # 300 < 3 × 456, 9 × 342 + 3 × 350
+
+- <<: *annual
+  name: 19 - SSI and Social Security
+  input:
+    <<: *one
+    people:
+      p: &ssi_social
+        age: 40
+        immigration_status: CITIZEN
+        social_security: 6000
+        receives_ssi: &ssi
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+      c: *child
+  output: {il_tanf: 4128} # 500 < 994, 9 × 342 + 3 × 350
+
+- <<: *annual
+  name: 20 - SSI and wages
+  input:
+    <<: *one
+    people: {p: &worker {age: 40, immigration_status: CITIZEN, receives_ssi: *ssi, employment_income: 3600}, c: *child}
+  output: {il_tanf: 4128} # 300 < 994, 9 × 342 + 3 × 350
+
+- <<: *annual
+  name: 21 - SSI alone
+  input:
+    <<: *one
+    people: {p: {age: 40, immigration_status: CITIZEN, receives_ssi: *ssi}, c: *child}
+  output: {il_tanf: 4128} # 9 × 342 + 3 × 350
+
+- <<: *annual
+  name: 22 - Married SSI recipient with Social Security
+  input:
+    <<: *couple
+    people: {p: *ssi_social, q: *spouse, c: *child}
+  output: {il_tanf: 7446} # 500 < 994, 9 × 617 + 3 × 631
+
+- <<: *annual
+  name: 23 - Railroad disability
+  input:
+    <<: *two
+    people:
+      p: &rail {age: 40, immigration_status: CITIZEN, railroad_benefits: 9600, railroad_disability_benefits: 9600}
+      c: *child
+      d: *young
+  output: {il_tanf: 5586} # 800 > 324, 9 × 463 + 3 × 473
+
+- <<: *annual
+  name: 24 - Unspecified railroad benefits
+  input:
+    <<: *two
+    people: {p: {age: 40, immigration_status: CITIZEN, railroad_benefits: 9600}, c: *child, d: *young}
+  output: {il_tanf: 0} # 800 > 797
+
+- <<: *annual
+  name: 25 - Unspecified Social Security
+  input:
+    <<: *one
+    people: {p: {age: 40, immigration_status: CITIZEN, social_security: 11928}, c: *child}
+  output: {il_tanf: 0} # 994 > 631
+
+- <<: *annual
+  name: 26 - Veterans benefits without a rating
+  input:
+    <<: *one
+    people: {p: {age: 40, immigration_status: CITIZEN, veterans_benefits: 11928}, c: *child}
+  output: {il_tanf: 0} # 994 > 631
+
+- <<: *annual
+  name: 27 - Retirement benefits
+  input:
+    <<: *one
+    people: {p: {age: 40, immigration_status: CITIZEN, social_security_retirement: 3000}, c: *child}
+  output: {il_tanf: 4446} # 7446 - 3000
+
+- <<: *annual
+  name: 28 - Older adult on a separate return above the family level
+  input: &separate
+    people:
+      p: &parent {age: 30, immigration_status: CITIZEN}
+      q: &older {<<: *disabled, age: 56}
+      c: &four {age: 4, immigration_status: CITIZEN}
+    tax_units: {t: {members: [p, c]}, u: {members: [q]}}
+    spm_units: {s: {members: [p, q, c]}}
+    households: {h: {members: [p, q, c], state_code: IL}}
+  output: {il_tanf: 7446} # 994 >= 797, 9 × 617 + 3 × 631
+
+- <<: *annual
+  name: 29 - Older adult below the family level
+  input:
+    <<: *separate
+    people: {p: *parent, q: {<<: *older, social_security_disability: 1200}, c: *four}
+  output: {il_tanf: 8184} # 9384 - 1200
+
+- <<: *annual
+  name: 30 - Unmarried parents without links above the family level
+  input:
+    <<: *separate
+    people: {p: *disabled, q: *spouse, c: *child}
+  output: {il_tanf: 7446} # 994 >= 797, 9 × 617 + 3 × 631
+
+- <<: *annual
+  name: 31 - Unlinked adult and payment exactly at October level
+  input:
+    <<: *separate
+    people: {p: {<<: *disabled, social_security_disability: 9564}, q: *spouse, c: *child}
+  output: {il_tanf: 7446} # 797 >= both levels, 9 × 617 + 3 × 631
+
+- <<: *annual
+  name: 32 - Unlinked adult and payment exactly at January level
+  input:
+    <<: *separate
+    people: {p: {<<: *disabled, social_security_disability: 9324}, q: *spouse, c: *child}
+  output: {il_tanf: 5613} # 9 × 617 + 3 × (797 - 777)
+
+- <<: *annual
+  name: 33 - Unlinked adult one dollar below January level
+  input:
+    <<: *separate
+    people: {p: {<<: *disabled, social_security_disability: 9312}, q: *spouse, c: *child}
+  output: {il_tanf: 72} # 9384 - 9312
+
+- <<: *annual
+  name: 34 - Unlinked adult and payment of 400
+  input:
+    <<: *separate
+    people: {p: &small {<<: *disabled, social_security_disability: 4800}, q: *spouse, c: *child}
+  output: {il_tanf: 4584} # 9384 - 4800
+
+- <<: *annual
+  name: 35 - Parent IDs tie both adults to the child
+  input:
+    <<: *separate
+    people:
+      p: {<<: *small, person_id: 1}
+      q: &linked {<<: *spouse, person_id: 2}
+      c: &both {<<: *child, parent_1_id: 1, parent_2_id: 2}
+  output: {il_tanf: 7446} # 400 > 166, 9 × 617 + 3 × 631
+
+- <<: *annual
+  name: 36 - Counts of own children cannot identify a shared child
+  input:
+    <<: *separate
+    people:
+      p: {<<: *small, own_children_in_household: 1}
+      q: {<<: *spouse, own_children_in_household: 1}
+      c: *child
+  output: {il_tanf: 4584} # 9384 - 4800
+
+- <<: *annual
+  name: 37 - Unlinked older adult on SSI
+  input:
+    <<: *separate
+    people: {p: *parent, q: {<<: *ssi_social, age: 56}, c: *four}
+  output: {il_tanf: 1446} # 7446 - 6000
+
+- <<: *annual
+  name: 38 - Unlinked parents with SSI
+  input:
+    <<: *separate
+    people: {p: *ssi_social, q: *spouse, c: *child}
+  output: {il_tanf: 1446} # 7446 - 6000
+
+- <<: *annual
+  name: 39 - Linked parents with SSI
+  input:
+    <<: *separate
+    people: {p: {<<: *ssi_social, person_id: 1}, q: *linked, c: *both}
+  output: {il_tanf: 7446} # 500 < 994, 9 × 617 + 3 × 631
+
+- <<: *annual
+  name: 40 - Calculated SSI
+  input:
+    <<: *one
+    people: {p: {<<: *disabled, meets_ssi_disability_criteria: true, social_security_disability: 5760}, c: *child}
+  output: {il_tanf: 4128} # 480 < 994, 9 × 342 + 3 × 350
+
+- name: WAG 10-04-04 mother with four children
+  period: 2026-10
+  input:
+    people:
+      p: {age: {2026: 40}, immigration_status: &citizen {2026: CITIZEN}, receives_ssi: *ssi, social_security: {2026: 5748}, employment_income: {2026: 23820}}
+      a: &age4 {age: {2026: 4}, immigration_status: *citizen}
+      b: {age: {2026: 6}, immigration_status: *citizen}
+      c: &age8 {age: {2026: 8}, immigration_status: *citizen}
+      d: {age: {2026: 10}, immigration_status: *citizen}
+    tax_units: {t: {members: [p, a, b, c, d]}}
+    spm_units: {s: {members: [p, a, b, c, d]}}
+    households: {h: {members: [p, a, b, c, d], state_code: &il {2026: IL}}}
+  # 1985 - 199 + 479 - 994 - 1398 = -127. WAG four-child level.
+  output: {il_tanf_parent_liability: 0.0000, il_tanf: 702}
+
+- name: WAG 08-01-07-c Example 2
+  period: 2026-10
+  input: &three
+    people: &family
+      p: &father {age: {2026: 40}, immigration_status: *citizen, social_security_disability: {2026: 12216}, employment_income: {2026: 5200}}
+      c: *age8
+      d: {age: {2026: 5}, immigration_status: *citizen}
+      e: *age4
+    tax_units: {t: {members: [p, c, d, e]}}
+    spm_units: {s: {members: [p, c, d, e]}}
+    households: {h: {members: [p, c, d, e], state_code: *il}}
+  # 5200 / 12 - 199 + 1018 - 994 < 1398. Round 797 × 0.75.
+  output: {il_tanf_parent_liability: 0.0000, il_tanf: 598}
+
+- name: Example 2 with higher wages
+  period: 2026-10
+  input:
+    <<: *three
+    people: {<<: *family, p: &higher {<<: *father, employment_income: {2026: 20400}}}
+  # 1700 - 199 + 1018 - 994 - 1398 = 127. 598 - 127 = 471.
+  output: {il_tanf_parent_liability: 127.0000, il_tanf: 471}
+
+- name: Example 2 with higher wages and support
+  period: 2026-10
+  input:
+    <<: *three
+    people: {<<: *family, p: {<<: *higher, child_support_expense: {2026: 1200}}}
+  # 127 - 1200 / 12 = 27. 598 - 27 = 571.
+  output: {il_tanf_parent_liability: 27.0000, il_tanf: 571}
+
+- name: Enrolled couple budgets only the remaining wages
+  period: 2026-10
+  input:
+    <<: *couple
+    people:
+      p: &earner {<<: *father, social_security_disability: {2026: 11928}, employment_income: {2026: 3600}}
+      q: &second {age: {2026: 38}, immigration_status: *citizen, employment_income: {2026: 7200}}
+      c: *age8
+    households: &monthly_home {h: {members: [p, q, c], state_code: *il}}
+    spm_units: {s: {members: [p, q, c], is_tanf_enrolled: true}}
+  output: {il_tanf: 481} # 300 - 199 < 1398, 631 - 600 / 4
+
+- name: Applicant cannot deduct the excluded worker's IED
+  period: 2026-01
+  input:
+    <<: *couple
+    people: {p: *earner, q: {<<: *second, employment_income: {2026: 10800}}, c: *age8}
+    households: *monthly_home
+  output: {il_tanf: 0} # 900 - 265 = 635 > 617
+
+- name: January 2024 two children alone
+  period: 2024-01
+  input:
+    <<: *two
+    people:
+      p: {age: {2024: 40}, immigration_status: {2024: CITIZEN}, social_security_disability: {2024: 9600}}
+      c: {age: {2024: 8}, immigration_status: {2024: CITIZEN}}
+      d: {age: {2024: 5}, immigration_status: {2024: CITIZEN}}
+    households: {h: {members: [p, c, d], state_code: {2024: IL}}}
+  output: {il_tanf: 431} # Round 575 × 0.75
+
+- name: September 2018 county tables
+  period: 2018-09
+  input: &start
+    <<: *one
+    people:
+      p: {age: {2018: 40}, immigration_status: {2018: CITIZEN}, social_security_disability: {2018: 11928}}
+      c: {age: {2018: 8}, immigration_status: {2018: CITIZEN}}
+    households: {h: {members: [p, c], state_code: {2018: IL}}}
+  output:
+    people:
+      p: {il_tanf_disability_excluded_parent: false} # Before the FPG levels
+
+- name: October 2018 first FPG levels
+  period: 2018-10
+  input: *start
+  output:
+    people:
+      p: {il_tanf_disability_excluded_parent: true} # 994 exceeds the difference
+
+- <<: *annual
+  name: Unlinked adult and high liability
+  input:
+    <<: *separate
+    people: {p: {<<: *disabled, social_security_disability: 32436}, q: *spouse, c: *child}
+  # 9 × (617 - 341) + 3 × (631 - 311). A relative instead of a
+  # second parent would leave only the child eligible (home 15).
+  output: {il_tanf: 3444}
+
+- <<: *annual
+  name: Independent households in order
+  input:
+    people:
+      a: &a {<<: *disabled, person_id: 11}
+      ac: &ac {<<: *child, person_id: 12}
+      b: &b {<<: *example, person_id: 21}
+      bc: &bc {<<: *child, person_id: 22}
+      bd: &bd {<<: *young, person_id: 23}
+      f: &f {<<: *worker, person_id: 31}
+      fc: &fc {<<: *child, person_id: 32}
+      r: &r {<<: *rail, person_id: 41}
+      rc: &rc {<<: *child, person_id: 42}
+      rd: &rd {<<: *young, person_id: 43}
+      u: &u {<<: *small, person_id: 51}
+      uq: &uq {<<: *spouse, person_id: 52}
+      uc: &uc {<<: *child, person_id: 53}
+      l: &l {<<: *small, person_id: 61}
+      lq: &lq {<<: *spouse, person_id: 62}
+      lc: &lc {<<: *child, person_id: 63, parent_1_id: 61, parent_2_id: 62}
+      z: &z {age: 40, immigration_status: CITIZEN, person_id: 71}
+      zc: &zc {<<: *child, person_id: 72}
+    tax_units:
+      ta: &ta {members: [a, ac]}
+      tb: &tb {members: [b, bc, bd]}
+      tf: &tf {members: [f, fc]}
+      tr: &tr {members: [r, rc, rd]}
+      tu: &tu {members: [u, uc]}
+      tuq: &tuq {members: [uq]}
+      tl: &tl {members: [l, lc]}
+      tlq: &tlq {members: [lq]}
+      tz: &tz {members: [z, zc]}
+    spm_units:
+      sa: *ta
+      sb: *tb
+      sf: *tf
+      sr: *tr
+      su: &su {members: [u, uq, uc]}
+      sl: &sl {members: [l, lq, lc]}
+      sz: *tz
+    households:
+      ha: &ha {<<: *ta, state_code: IL}
+      hb: &hb {<<: *tb, state_code: IL}
+      hf: &hf {<<: *tf, state_code: IL}
+      hr: &hr {<<: *tr, state_code: IL}
+      hu: &hu {<<: *su, state_code: IL}
+      hl: &hl {<<: *sl, state_code: IL}
+      hz: &hz {<<: *tz, state_code: IL}
+  # Homes 1, 3, 20, 23, 34, 35 and 9 × 617 + 3 × 631.
+  output: {il_tanf: [4128, 5586, 4128, 5586, 4584, 7446, 7446]}
+
+- <<: *annual
+  name: Independent households in reverse order
+  input:
+    people:
+      z: *z
+      zc: *zc
+      l: *l
+      lq: *lq
+      lc: *lc
+      u: *u
+      uq: *uq
+      uc: *uc
+      r: *r
+      rc: *rc
+      rd: *rd
+      f: *f
+      fc: *fc
+      b: *b
+      bc: *bc
+      bd: *bd
+      a: *a
+      ac: *ac
+    tax_units:
+      tz: *tz
+      tl: *tl
+      tlq: *tlq
+      tu: *tu
+      tuq: *tuq
+      tr: *tr
+      tf: *tf
+      tb: *tb
+      ta: *ta
+    spm_units: {sz: *tz, sl: *sl, su: *su, sr: *tr, sf: *tf, sb: *tb, sa: *ta}
+    households: {hz: *hz, hl: *hl, hu: *hu, hr: *hr, hf: *hf, hb: *hb, ha: *ha}
+  # 9 × 617 + 3 × 631, then homes 35, 34, 23, 20, 3 and 1.
+  output: {il_tanf: [7446, 7446, 4584, 5586, 4128, 5586, 4128]}
+
+- name: Disability and filing unit - only the first family enters SSI
+  period: 2026
+  input:
+    people:
+      b: &pensioner {age: 40, immigration_status: CITIZEN, taxable_private_pension_income: 6000, ssi: 6168}
+      bc: *child
+      a: &beneficiary {age: 40, immigration_status: CITIZEN, meets_ssi_disability_criteria: true, social_security_disability: 2400}
+      ac: *child
+    tax_units: &two_cases
+      b: &entered {members: [b, bc]}
+      a: &calculated {members: [a, ac]}
+    spm_units: *two_cases
+    households:
+      b: &entered_home {<<: *entered, state_code: IL}
+      a: &calculated_home {<<: *calculated, state_code: IL}
+  # Both parents receive SSI. Under PM 10-04-04, $500 and $200 per
+  # month are each below $994. Each child gets 9 × 342 + 3 × 350.
+  output: {il_tanf: [4128.0000, 4128.0000]}
+
+- name: Disability and filing unit - only the second family enters SSI
+  period: 2026
+  input:
+    people: {a: *beneficiary, ac: *child, b: *pensioner, bc: *child}
+    tax_units: &reverse_cases {a: *calculated, b: *entered}
+    spm_units: *reverse_cases
+    households: {a: *calculated_home, b: *entered_home}
+  # Reversing the families leaves each child with 9 × 342 + 3 × 350.
+  output: {il_tanf: [4128.0000, 4128.0000]}

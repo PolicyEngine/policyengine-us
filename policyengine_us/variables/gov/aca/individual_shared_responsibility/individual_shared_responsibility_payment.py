@@ -1,5 +1,45 @@
+from policyengine_core.holders.holder import boolean_from_text
+from policyengine_core.periods import period as parse_period
 from policyengine_us.model_api import *
 from policyengine_us.tools.section_911 import section_911_gross_exclusion
+from policyengine_us.variables.gov.aca.individual_shared_responsibility.individual_shared_responsibility_household_income import (
+    cents,
+    claimed_dependent_elsewhere,
+    gross_income_2014,
+    input_rows,
+)
+
+
+def coverage_gaps(person, period, months):
+    name = "lacks_required_health_coverage"
+    gaps = [person(name, month) for month in months]
+    # Core dispatches an annual stock across the whole array. If another
+    # person entered January alone, that can also fill their later months.
+    rows = input_rows(person)
+    if not rows:
+        return gaps
+    # A multi-month input can also be stored as one span without filling
+    # individual months. Read those spans without changing the shared arrays.
+    gaps = [gap.copy() for gap in gaps]
+    for i, key in enumerate(person.ids):
+        row = rows.get(key, {}).get(name)
+        if isinstance(row, dict):
+            spans = []
+            for start, value in row.items():
+                if isinstance(value, (str, bytes)):
+                    value = boolean_from_text(value)
+                if value is not None:
+                    spans.append((parse_period(start), value))
+            # The shortest entries covering each month decide, with any true entry breaking a tie.
+            for month, gap in zip(months, gaps):
+                covering = [
+                    (span.size_in_days, value)
+                    for span, value in spans
+                    if span.contains(month)
+                ]
+                shortest = min((days for days, _ in covering), default=None)
+                gap[i] = any(value for days, value in covering if days == shortest)
+    return gaps
 
 
 class individual_shared_responsibility_payment(Variable):
@@ -18,7 +58,7 @@ class individual_shared_responsibility_payment(Variable):
         "https://www.irs.gov/pub/irs-drop/n-14-76.pdf#page=3",
     )
 
-    def formula_2015_01_01(tax_unit, period, parameters):
+    def formula_2014_01_01(tax_unit, period, parameters):
         p = parameters(period).gov.aca.individual_shared_responsibility
         amount = p.applicable_dollar_amount
         if amount == 0 and p.income_rate == 0:
@@ -26,24 +66,32 @@ class individual_shared_responsibility_payment(Variable):
 
         person = tax_unit.members
         months = period.get_subperiods(MONTH)
-        gaps = [person("lacks_required_health_coverage", month) for month in months]
+        gaps = coverage_gaps(person, period, months)
         if not any(gap.any() for gap in gaps):
             return 0
 
         claimed_elsewhere = (
-            person("is_tax_unit_head", period)
-            & person.tax_unit("head_is_dependent_elsewhere", period)
-        ) | (
-            person("is_tax_unit_spouse", period)
-            & person.tax_unit("spouse_is_dependent_elsewhere", period)
+            (
+                person("is_tax_unit_head", period)
+                & person.tax_unit("head_is_dependent_elsewhere", period)
+            )
+            | (
+                person("is_tax_unit_spouse", period)
+                & person.tax_unit("spouse_is_dependent_elsewhere", period)
+            )
+            | claimed_dependent_elsewhere(person, period)
         )
-        income = tax_unit("individual_shared_responsibility_household_income", period)
+        income = (
+            cents(tax_unit("individual_shared_responsibility_household_income", period))
+            / 100
+        )
         threshold = tax_unit(
             "individual_shared_responsibility_filing_threshold", period
         )
         percentage = p.income_rate * max_(income - threshold, 0)
         total = 0
         cap = 0
+        monthly_premium = round(p.bronze_premium * 100)
         for month, gap in zip(months, gaps):
             liable = gap & ~claimed_elsewhere
             if not liable.any():
@@ -53,17 +101,22 @@ class individual_shared_responsibility_payment(Variable):
             units = tax_unit.sum(liable * where(child, p.child_rate, 1))
             flat = amount * min_(units, p.family_cap_multiple)
             total = total + where(count > 0, max_(flat, percentage), 0)
-            cap = cap + p.bronze_premium * min_(count, p.bronze_family_size_limit)
+            cap = cap + monthly_premium * min_(count, p.bronze_family_size_limit)
 
         # Section 5000A(e)(2) tests household income. Notice 2014-76
         # also exempts the household based on the filers' gross income.
-        gross_income = add(tax_unit, period, ["irs_gross_income"]) + (
-            section_911_gross_exclusion(tax_unit, period)
-        )
+        if period.start.year == 2014:
+            filer = ~person("is_tax_unit_dependent", period)
+            gross = filer * gross_income_2014(person, period, parameters)
+        else:
+            gross = cents(person("irs_gross_income", period))
+        gross_income = (
+            tax_unit.sum(gross) + cents(section_911_gross_exclusion(tax_unit, period))
+        ) / 100
         exempt = (
-            (np.round(income.astype(np.float64) - threshold, 2) < 0)
-            | (np.round(gross_income.astype(np.float64) - threshold, 2) < 0)
+            (income < threshold)
+            | (gross_income < threshold)
             | (income == 0)
             | (gross_income == 0)
         )
-        return where(exempt, 0, min_(total / len(months), cap))
+        return where(exempt, 0, min_(total / len(months), cap / 100))

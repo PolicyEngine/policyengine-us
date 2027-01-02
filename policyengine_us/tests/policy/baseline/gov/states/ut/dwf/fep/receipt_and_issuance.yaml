@@ -100,10 +100,10 @@
   output:
     # $456 x 1.85 = $843.60 inclusive. ($843.59 - $100) / 2 = $371.795,
     # then $371.80 and $371.805. All pass net. $531 - $371.795 = $159.205
-    # and $531 - $371.80 = $159.20. $843.61 fails gross.
+    # and $531 - $371.80 = $159.20. Both pay $159. $843.61 fails gross.
     ut_fep_gross_income_eligible: {2026-01: true, 2026-02: true, 2026-03: false}
     ut_fep_net_income_eligible: {2026-01: true, 2026-02: true, 2026-03: true}
-    ut_fep: {2026-01: 159.205, 2026-02: 159.20, 2026-03: 0}
+    ut_fep: {2026-01: 159, 2026-02: 159, 2026-03: 0}
 
 - name: Confirmed applicants must be strictly below the two-person net limit
   period: 2026-01
@@ -116,9 +116,9 @@
     tanf_gross_earned_income: {2026-01: 555.99, 2026-02: 556, 2026-03: 556.01}
   output:
     # Less $100 gives $455.99, $456 and $456.01. Only January passes.
-    # The grant is $531 - $455.99 / 2 = $303.005.
+    # The grant is $531 - $455.99 / 2 = $303.005, paying $303.
     ut_fep_net_income_eligible: {2026-01: true, 2026-02: false, 2026-03: false}
-    ut_fep: {2026-01: 303.005, 2026-02: 0, 2026-03: 0}
+    ut_fep: {2026-01: 303, 2026-02: 0, 2026-03: 0}
 
 - name: A cent above the per-worker allowance takes half a cent off the grant
   period: 2026-01
@@ -131,8 +131,8 @@
     tanf_gross_earned_income: {2026-01: 99.99, 2026-02: 100, 2026-03: 100.01}
   output:
     # max(wages - $100, $0) gives $0, $0 and $0.01. The first two pay $531.
-    # In March $531 - $0.01 / 2 = $530.995.
-    ut_fep: {2026-01: 531, 2026-02: 531, 2026-03: 530.995}
+    # In March $531 - $0.01 / 2 = $530.995, paying $530.
+    ut_fep: {2026-01: 531, 2026-02: 531, 2026-03: 530}
 
 - name: Deduct support after the recipient disregard at the strict net limit
   period: 2026-01
@@ -149,9 +149,9 @@
   output:
     # $500 + $316 = $816 gross. ($500 - $100) / 2 + $316 = $516.
     # Less support gives $456.01, $456 and $455.99. Only March passes.
-    # The grant is $531 - $455.99 = $75.01.
+    # The grant is $531 - $455.99 = $75.01, paying $75.
     ut_fep_net_income_eligible: {2026-01: false, 2026-02: false, 2026-03: true}
-    ut_fep: {2026-01: 0, 2026-02: 0, 2026-03: 75.01}
+    ut_fep: {2026-01: 0, 2026-02: 0, 2026-03: 75}
 
 - name: Only the worker with a prior payment gets the early deduction
   period: 2026-01
@@ -245,11 +245,11 @@
       second_home: {members: [applicant, child_b], state_code: {2025: UT, 2026: UT}}
   output:
     # $10,123.20 / 12 = $843.60, exactly 185% of $456. After the December
-    # payment ($843.60 - $100) / 2 = $371.80 < $456. $531 - $371.80 = $159.20.
+    # payment ($843.60 - $100) / 2 = $371.80 < $456. $531 - $371.80 = $159.20, paying $159.
     # Without one, $743.60 fails Test 2.
     ut_fep_gross_income_eligible: [true, true]
     ut_fep_net_income_eligible: [true, false]
-    ut_fep: [159.20, 0]
+    ut_fep: [159, 0]
 
 - name: Four and five cents of monthly support at the strict net limit
   period: 2026-01
@@ -278,6 +278,233 @@
   output:
     # $556.04 - $100 - $0.04 = $456.00, which fails the strict limit.
     # $0.60 a year is $0.05 a month: $455.99 passes, and the grant is
-    # $531 - ($456.04 / 2 - $0.05) = $303.03.
+    # $531 - ($456.04 / 2 - $0.05) = $303.03, paying $303.
     ut_fep_net_income_eligible: [false, true]
-    ut_fep: [0, 303.03]
+    ut_fep: [0, 303]
+
+- name: One resident parent ID and an unmatched child count in separate marital units
+  period: 2026
+  input:
+    people:
+      both_worker: {age: 33, person_id: 1, own_children_in_household: 1, employment_income: 8040, child_support_expense: 1440}
+      both_adult: {age: 31, person_id: 2, own_children_in_household: 1}
+      both_child: {age: 3, person_id: 3, parent_1_id: 1}
+      unrelated_worker: {age: 33, person_id: 1, own_children_in_household: 1, employment_income: 8040, child_support_expense: 1440}
+      unrelated_adult: {age: 31, person_id: 2, own_children_in_household: 0}
+      unrelated_child: {age: 3, person_id: 3, parent_1_id: 1}
+      second_slot_worker: {age: 33, person_id: 1, own_children_in_household: 1, employment_income: 8040, child_support_expense: 1440}
+      second_slot_adult: {age: 31, person_id: 2, own_children_in_household: 1}
+      second_slot_child: {age: 3, person_id: 3, parent_2_id: 1}
+      gap_11_worker: {age: 33, person_id: 1, own_children_in_household: 1, employment_income: 8040, child_support_expense: 1440}
+      gap_11_adult: {age: 44, person_id: 2, own_children_in_household: 1}
+      gap_11_child: {age: 3, person_id: 3, parent_1_id: 1}
+      gap_12_worker: {age: 33, person_id: 1, own_children_in_household: 1, employment_income: 8040, child_support_expense: 1440}
+      gap_12_adult: {age: 45, person_id: 2, own_children_in_household: 1}
+      gap_12_child: {age: 3, person_id: 3, parent_1_id: 1}
+      gap_13_worker: {age: 33, person_id: 1, own_children_in_household: 1, employment_income: 8040, child_support_expense: 1440}
+      gap_13_adult: {age: 46, person_id: 2, own_children_in_household: 1}
+      gap_13_child: {age: 3, person_id: 3, parent_1_id: 1}
+    marital_units:
+      both_worker: {members: [both_worker]}
+      both_adult: {members: [both_adult]}
+      both_child: {members: [both_child]}
+      unrelated_worker: {members: [unrelated_worker]}
+      unrelated_adult: {members: [unrelated_adult]}
+      unrelated_child: {members: [unrelated_child]}
+      second_slot_worker: {members: [second_slot_worker]}
+      second_slot_adult: {members: [second_slot_adult]}
+      second_slot_child: {members: [second_slot_child]}
+      gap_11_worker: {members: [gap_11_worker]}
+      gap_11_adult: {members: [gap_11_adult]}
+      gap_11_child: {members: [gap_11_child]}
+      gap_12_worker: {members: [gap_12_worker]}
+      gap_12_adult: {members: [gap_12_adult]}
+      gap_12_child: {members: [gap_12_child]}
+      gap_13_worker: {members: [gap_13_worker]}
+      gap_13_adult: {members: [gap_13_adult]}
+      gap_13_child: {members: [gap_13_child]}
+    spm_units:
+      both: {members: [both_worker, both_adult, both_child]}
+      unrelated: {members: [unrelated_worker, unrelated_adult, unrelated_child]}
+      second_slot: {members: [second_slot_worker, second_slot_adult, second_slot_child]}
+      gap_11: {members: [gap_11_worker, gap_11_adult, gap_11_child]}
+      gap_12: {members: [gap_12_worker, gap_12_adult, gap_12_child]}
+      gap_13: {members: [gap_13_worker, gap_13_adult, gap_13_child]}
+    tax_units:
+      both: {members: [both_worker, both_adult, both_child]}
+      unrelated: {members: [unrelated_worker, unrelated_adult, unrelated_child]}
+      second_slot: {members: [second_slot_worker, second_slot_adult, second_slot_child]}
+      gap_11: {members: [gap_11_worker, gap_11_adult, gap_11_child]}
+      gap_12: {members: [gap_12_worker, gap_12_adult, gap_12_child]}
+      gap_13: {members: [gap_13_worker, gap_13_adult, gap_13_child]}
+    households:
+      both: {members: [both_worker, both_adult, both_child], state_code: UT}
+      unrelated: {members: [unrelated_worker, unrelated_adult, unrelated_child], state_code: UT}
+      second_slot: {members: [second_slot_worker, second_slot_adult, second_slot_child], state_code: UT}
+      gap_11: {members: [gap_11_worker, gap_11_adult, gap_11_child], state_code: UT}
+      gap_12: {members: [gap_12_worker, gap_12_adult, gap_12_child], state_code: UT}
+      gap_13: {members: [gap_13_worker, gap_13_adult, gap_13_child], state_code: UT}
+  output:
+    # $670 - $100 - $120 = $450 < $568. Without support $570 fails.
+    # A gap of 12 years or more requires a direct link to the older adult.
+    # 12 x ($662 - $570 / 2 + $120) = $5,964.
+    ut_fep_all_adults_in_case: [true, false, true, true, false, false]
+    ut_fep: [5964, 0, 5964, 5964, 0, 0]
+
+- name: Only December SSI blocks the annual support share for that month
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 8400
+        child_support_expense: 2400
+        receives_ssi:
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: true
+      child: {age: 5}
+      other:
+        age: 40
+        employment_income: 8400
+        child_support_expense: 2400
+        receives_ssi:
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+      other_child: {age: 5}
+    spm_units:
+      family: {members: [parent, child]}
+      control: {members: [other, other_child]}
+    tax_units:
+      family: {members: [parent, child]}
+      control: {members: [other, other_child]}
+    households:
+      family: {members: [parent, child], state_code: UT}
+      control: {members: [other, other_child], state_code: UT}
+  output:
+    # $700 - $100 - $200 = $400 < $456, and $531 - ($600 / 2 - $200) = $431.
+    # The parent gets SSI in December and leaves with the wages: $383 for the
+    # child. 11 x $431 + $383 = $5,124 vs 12 x $431 = $5,172.
+    ut_fep_child_support_deduction: {2026-11: [200, 200], 2026-12: [0, 200]}
+    ut_fep: {2026-11: [431, 431], 2026-12: [383, 431], 2026: [5124, 5172]}
+
+- name: Calculated SSI requires payment or entitlement with take-up in the month
+  period: 2026-01
+  input:
+    state_code: {2026: UT}
+    age: {2026: 40}
+    child_support_expense: {2026: 2400}
+    receives_ssi: {2026-01: false, 2026-02: false, 2026-03: false}
+    ssi: {2026-01: 0, 2026-02: 1, 2026-03: 0}
+    ssi_if_takes_up: {2026-01: 0, 2026-02: 0, 2026-03: 1}
+    takes_up_ssi_if_eligible: {2026: true}
+  output:
+    # Only January can use its $2,400 / 12 annual share.
+    ut_fep_child_support_deduction: {2026-01: 200, 2026-02: 0, 2026-03: 0}
+
+- name: Drop cents from each monthly award after deducting support
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 4806, child_support_expense: 12}
+      child: {age: 5}
+      other: {age: 40, employment_income: 4806, child_support_expense: 2.40}
+      other_child: {age: 5}
+    spm_units:
+      family: {members: [parent, child]}
+      control: {members: [other, other_child]}
+    tax_units:
+      family: {members: [parent, child]}
+      control: {members: [other, other_child]}
+    households:
+      family: {members: [parent, child], state_code: UT}
+      control: {members: [other, other_child], state_code: UT}
+  output:
+    # ($400.50 - $100) / 2 = $150.25. $531 - $150.25 plus $1 or
+    # $0.20 gives $381.75 or $380.95. Pay 12 x $381 or 12 x $380.
+    ut_fep: {2026-01: [381, 380], 2026: [4572, 4560]}
+
+- name: DWS 610-3 begins in November 2013 at the one-dollar minimum
+  period: 2013-10
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      above: {age: {2013: 40}, tanf_gross_unearned_income: {2013-10: 398.01, 2013-11: 398.01}}
+      child_a: {age: {2013: 5}}
+      exact: {age: {2013: 40}, tanf_gross_unearned_income: {2013-10: 398, 2013-11: 398}}
+      child_b: {age: {2013: 5}}
+      below: {age: {2013: 40}, tanf_gross_unearned_income: {2013-10: 397.99, 2013-11: 397.99}}
+      child_c: {age: {2013: 5}}
+    spm_units:
+      a: {members: [above, child_a]}
+      b: {members: [exact, child_b]}
+      c: {members: [below, child_c]}
+    households:
+      a: {members: [above, child_a], state_code: {2013: UT}}
+      b: {members: [exact, child_b], state_code: {2013: UT}}
+      c: {members: [below, child_c], state_code: {2013: UT}}
+  output:
+    # $399 less income gives $0.99, $1 and $1.01. November denies the
+    # first and drops the final cent from the third.
+    ut_fep_eligible: {2013-10: [true, true, true], 2013-11: [false, true, true]}
+    ut_fep: {2013-10: [0.99, 1, 1.01], 2013-11: [0, 1, 1]}
+
+- name: Monthly support overrides start in March 2009 even in an SSI month
+  period: 2009-01
+  input:
+    state_code: {2009: UT}
+    age: {2009: 40}
+    child_support_expense: {2009: 1200}
+    receives_ssi: {2009-01: true, 2009-02: false, 2009-03: true}
+    ut_fep_child_support_paid: {2009-02: 0, 2009-03: 50}
+  output:
+    # January SSI bars the share. February still uses $1,200 / 12.
+    # March counts the actual $50 despite SSI.
+    ut_fep_child_support_deduction: {2009-01: 0, 2009-02: 100, 2009-03: 50}
+
+- name: A fractional support share just below half a cent still reduces the award
+  period: 2026-01
+  input:
+    state_code: {2026: UT}
+    age: {2026: 40}
+    spm_unit_size: {2026: 2}
+    ut_fep_demographic_eligible: true
+    tanf_gross_earned_income: 100.01
+    child_support_expense: {2026: 0.05}
+  output:
+    # $531 - $0.01 / 2 + $0.05 / 12 is strictly below $531.
+    ut_fep: 530
+
+- name: Split unearned income leaves exactly one dollar for the family
+  period: 2013-11
+  input:
+    people:
+      parent: {age: {2013: 40}, tanf_gross_unearned_income: 300.01}
+      child: {age: {2013: 5}, tanf_gross_unearned_income: 97.99}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2013: UT}}
+  output:
+    # $399 - $300.01 - $97.99 = $1. Both people's cents count.
+    ut_fep_eligible: true
+    ut_fep: 1

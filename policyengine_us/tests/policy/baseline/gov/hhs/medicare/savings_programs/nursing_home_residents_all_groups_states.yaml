@@ -1,0 +1,266 @@
+# Nursing home residents in states that pay the Part B premium for everybody on
+# Medicaid (CMS manual for state payment of Medicare premiums, chapter 1, section
+# 1.6.3 and appendix 1.D). 2026: 12 x $202.90 = $2,434.80. The QI limit is $21,546
+# for one person and $29,214 for two. The payment starts in the second month after
+# the first month on Medicaid (42 CFR 407.47(d)(1)), or goes on if a savings program
+# paid before. An entry for 2026 alone doesn't show care before January, so a single
+# resident above the limits owes January and February, 2 x $202.90 = $405.80.
+
+# Alone $23,000 - $240 = $22,760 is above $21,546. The spouse at home has $4,760,
+# which is QMB, and $9,000 in the bank, which rule out SSI and other Medicaid.
+- name: Florida pays for a resident above the limit for one person
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &couple
+    people:
+      resident: &funded
+        age: 70
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 23_000
+        is_in_medicaid_facility: true
+      spouse: &retiree
+        age: 70
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 5_000
+        bank_account_assets: 9_000
+    marital_units: &pair
+      pair: {members: [resident, spouse]}
+    tax_units: *pair
+    spm_units: *pair
+    households:
+      pair: {members: [resident, spouse], state_code: FL}
+  output:
+    msp_category: {2026-02: [NONE, QMB]}
+    msp_part_b_premium_coverage: [0.0000, 2434.8000]
+    medicaid_part_b_buy_in_premium_coverage: [2434.8000, 0.0000]
+    medicare_part_b_premium: [0.0000, 0.0000]
+
+# Nobody on Medicaid: the resident owes the premium.
+- name: Florida doesn't pay for the same resident without Medicaid
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      resident: &private
+        age: 70
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 23_000
+        ssi_lives_in_medical_treatment_facility: true
+      spouse: *retiree
+  output: &resident_owes
+    msp_category: {2026-02: [NONE, QMB]}
+    medicare_part_b_premium: [2434.8000, 0.0000]
+
+# The website enters the default of every plain input.
+- name: The same couple without Medicaid and with the defaults entered
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      resident:
+        <<: *private
+        ssi_medicaid_pays_majority_of_care: false
+        ssi_temporary_institutionalization_applies: false
+        is_in_medicaid_facility: false
+        receives_medicaid: false
+      spouse:
+        <<: *retiree
+        ssi_lives_in_medical_treatment_facility: false
+        ssi_medicaid_pays_majority_of_care: false
+        ssi_temporary_institutionalization_applies: false
+        is_in_medicaid_facility: false
+        receives_medicaid: false
+  output: *resident_owes
+
+# January to June the two are tested together, $27,760, which is QI. From July
+# Florida pays through Medicaid. Each part is 6 x $202.90 = $1,217.40. The payment
+# runs on without a gap, because it ends only when somebody leaves all Medicaid
+# groups (42 CFR 407.48(c)).
+- name: Medicaid-paid care from July adds to the help before it
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      resident:
+        <<: *funded
+        is_in_medicaid_facility: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      spouse: *retiree
+  output:
+    msp_category: {2026-02: [QI, QI], 2026-08: [NONE, QMB]}
+    msp_part_b_premium_coverage: [1217.4000, 2434.8000]
+    medicaid_part_b_buy_in_premium_coverage: [1217.4000, 0.0000]
+    medicare_part_b_premium: [0.0000, 0.0000]
+
+# $15,000 - $240 = $14,760 is QMB all year, so the months from July don't count
+# twice. Florida's own limit for older people is 88% of $15,960 = $14,044.80, so
+# no other Medicaid pays before July. Income of $120,000 two years before adds
+# 12 x $81.20 = $974.40, which the resident owes.
+- name: A month is paid only once
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: FL
+    age: 70
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 15_000
+    medicare_irmaa_magi_two_years_prior: 120_000
+    is_in_medicaid_facility: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+  output:
+    msp_part_b_premium_coverage: 2434.8000
+    medicaid_part_b_buy_in_premium_coverage: 1217.4000
+    medicare_part_b_premium: 974.4000
+
+# $28,200 - $240 = $27,960 is above every limit. Georgia, Ohio, New Jersey and
+# Washington have the agreement. Texas, Kentucky and Tennessee don't.
+- name: The state's agreement decides for single residents above the limits
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      fl: &above {<<: *funded, taxable_pension_income: 28_200}
+      tx: *above
+      ga: *above
+      ky: *above
+      oh: *above
+      tn: *above
+      nj: *above
+      wa: *above
+    marital_units: &states
+      fl: {members: [fl]}
+      tx: {members: [tx]}
+      ga: {members: [ga]}
+      ky: {members: [ky]}
+      oh: {members: [oh]}
+      tn: {members: [tn]}
+      nj: {members: [nj]}
+      wa: {members: [wa]}
+    tax_units: *states
+    spm_units: *states
+    families: *states
+    households:
+      fl: {members: [fl], state_code: FL}
+      tx: {members: [tx], state_code: TX}
+      ga: {members: [ga], state_code: GA}
+      ky: {members: [ky], state_code: KY}
+      oh: {members: [oh], state_code: OH}
+      tn: {members: [tn], state_code: TN}
+      nj: {members: [nj], state_code: NJ}
+      wa: {members: [wa], state_code: WA}
+  output:
+    medicare_part_b_premium: [405.8000, 2434.8000, 405.8000, 2434.8000, 405.8000, 2434.8000, 405.8000, 405.8000]
+
+# $21,786 - $240 = $21,546 is the QI limit for one person. On Medicaid Florida
+# pays on both sides of it, above it from March. Without Medicaid only the lower
+# one is QI.
+- name: One dollar apart at the limit for one person in Florida
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      paid_below: {<<: *funded, taxable_pension_income: 21_785}
+      paid_at: {<<: *funded, taxable_pension_income: 21_786}
+      private_below: {<<: *private, taxable_pension_income: 21_785}
+      private_at: {<<: *private, taxable_pension_income: 21_786}
+    marital_units: &limit
+      paid_below: {members: [paid_below]}
+      paid_at: {members: [paid_at]}
+      private_below: {members: [private_below]}
+      private_at: {members: [private_at]}
+    tax_units: *limit
+    spm_units: *limit
+    families: *limit
+    households:
+      paid_below: {members: [paid_below], state_code: FL}
+      paid_at: {members: [paid_at], state_code: FL}
+      private_below: {members: [private_below], state_code: FL}
+      private_at: {members: [private_at], state_code: FL}
+  output:
+    medicare_part_b_premium: [0.0000, 405.8000, 0.0000, 2434.8000]
+
+# The wages of the spouse don't count, and $60,000 in the bank are above the
+# limit of the savings programs. Medicaid is entered in three other ways.
+- name: Florida pays however the Medicaid is entered
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mostly: {<<: *private, ssi_medicaid_pays_majority_of_care: true}
+      worker: {age: 60, employment_income: 40_000}
+      receives: {<<: *private, receives_medicaid: true, bank_account_assets: 60_000}
+      enrolled: {<<: *private, medicaid_enrolled: true}
+    marital_units: &ways
+      a: {members: [mostly, worker]}
+      b: {members: [receives]}
+      c: {members: [enrolled]}
+    tax_units: *ways
+    spm_units: *ways
+    families: *ways
+    households:
+      a: {members: [mostly, worker], state_code: FL}
+      b: {members: [receives], state_code: FL}
+      c: {members: [enrolled], state_code: FL}
+  output:
+    medicare_part_b_premium: [405.8000, 0.0000, 405.8000, 405.8000]
+
+- name: The Florida couple beside a Texas couple with the same entries
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: *funded
+      spouse: *retiree
+      texan: *funded
+      wife: *retiree
+    marital_units: &homes
+      a: {members: [resident, spouse]}
+      b: {members: [texan, wife]}
+    tax_units: *homes
+    spm_units: *homes
+    families: *homes
+    households:
+      a: &a {members: [resident, spouse], state_code: FL}
+      b: &b {members: [texan, wife], state_code: TX}
+  output:
+    medicare_part_b_premium: [0.0000, 0.0000, 2434.8000, 0.0000]
+
+- name: The same two couples in the other order
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      texan: *funded
+      wife: *retiree
+      resident: *funded
+      spouse: *retiree
+    marital_units: &reverse
+      b: {members: [texan, wife]}
+      a: {members: [resident, spouse]}
+    tax_units: *reverse
+    spm_units: *reverse
+    families: *reverse
+    households: {b: *b, a: *a}
+  output:
+    medicare_part_b_premium: [2434.8000, 0.0000, 0.0000, 0.0000]
+
+# 2023: the QI limit is $19,683 for one person and $26,622 for two. Alone
+# $21,000 - $240 = $20,760, together $25,760. The list of states starts in 2024
+# and counts for earlier years too. 12 x $164.90 = $1,978.80 in Texas.
+- name: The same rule before 2024
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: &earlier {<<: *funded, taxable_pension_income: 21_000}
+      spouse: *retiree
+      texan: *earlier
+      wife: *retiree
+    marital_units: *homes
+    tax_units: *homes
+    spm_units: *homes
+    families: *homes
+    households: {a: *a, b: *b}
+  output:
+    medicare_part_b_premium: [0.0000, 0.0000, 1978.8000, 0.0000]

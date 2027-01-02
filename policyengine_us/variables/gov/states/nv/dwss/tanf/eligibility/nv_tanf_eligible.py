@@ -6,16 +6,30 @@ class nv_tanf_eligible(Variable):
     entity = SPMUnit
     label = "Nevada TANF eligible"
     definition_period = MONTH
-    reference = "https://dss.nv.gov/TANF/TANF_FAQ/"
+    reference = (
+        "https://dss.nv.gov/TANF/TANF_FAQ/",
+        "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/eligibility/chapter-a-300--household-determination-nov-2024-ada.pdf#page=6",
+    )
     defined_for = StateCode.NV
 
     def formula(spm_unit, period, parameters):
         demographic_eligible = spm_unit("nv_tanf_demographic_eligible", period)
 
-        # Must have at least one U.S. citizen or qualified immigrant
-        immigration_eligible = (
-            add(spm_unit, period.this_year, ["is_citizen_or_legal_immigrant"]) > 0
-        )
+        # The size-one table minimum cannot qualify an otherwise ineligible unit.
+        person = spm_unit.members
+        meets_requirement = person("nv_tanf_meets_immigration_requirement", period)
+        qualifies = meets_requirement
+        if period.start >= (2015, 5, 1):
+            # A-1010.2.1 allows benefits for the remaining eligible members.
+            member = person("nv_tanf_is_assistance_unit_member", period)
+            outside = person("nv_tanf_exclude_outside_earnings", period)
+            qualifies = qualifies & member & ~outside
+            # A-323: the only child must meet the citizenship requirement.
+            child = person("is_person_demographic_tanf_eligible", period)
+            qualifies = qualifies & spm_unit.project(
+                spm_unit.any(child & meets_requirement) | ~spm_unit.any(child)
+            )
+        immigration_eligible = spm_unit.any(qualifies)
 
         # Must meet income eligibility
         income_eligible = spm_unit("nv_tanf_income_eligible", period)

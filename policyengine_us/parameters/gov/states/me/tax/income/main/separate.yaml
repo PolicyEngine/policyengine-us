@@ -6,7 +6,7 @@ metadata:
   period: year
   label: Maine State income tax rates for separate filers
   reference:
-    - title: Maine §5111. Imposition and rate of tax 1-F
+    - title: Maine §5111. Imposition and rate of tax 1-D, 1-E and 1-F
       href: https://www.mainelegislature.org/legis/statutes/36/title36sec5111.html
     - title: §5403. Annual adjustments for inflation 1(A)
       href: https://legislature.maine.gov/statutes/36/title36sec5403.html
@@ -26,11 +26,17 @@ metadata:
       href: https://www.maine.gov/revenue/sites/maine.gov.revenue/files/2026-05/ind_tax_rate_sched_2026_rev.pdf#page=1
 brackets:
   - threshold:
+      2015-01-01: 0
+      2016-01-01: 0
       2017-01-01: 0
     rate:
+      2015-01-01: 0
+      2016-01-01: 0.058
       2017-01-01: 0.058
   - threshold:
       values:
+        2015-01-01: 5_200
+        2016-01-01: 21_050
         2017-01-01: 21_050
         2021-01-01: 22_450
         2022-01-01: 23_000
@@ -45,9 +51,13 @@ brackets:
             type: downwards
             interval: 50
     rate:
+      2015-01-01: 0.065
+      2016-01-01: 0.0675
       2017-01-01: 0.0675
   - threshold:
       values:
+        2015-01-01: 20_900
+        2016-01-01: 37_500
         2017-01-01: 50_000
         2021-01-01: 53_150
         2022-01-01: 54_450
@@ -62,4 +72,6 @@ brackets:
             type: downwards
             interval: 50
     rate:
+      2015-01-01: 0.0795
+      2016-01-01: 0.0715
       2017-01-01: 0.0715

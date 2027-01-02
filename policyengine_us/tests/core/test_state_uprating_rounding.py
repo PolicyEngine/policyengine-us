@@ -152,8 +152,12 @@ def test_ar_income_tax_bounds_round_to_nearest_100_from_2026():
 
 
 def test_nm_low_income_rebate_amounts_round_to_whole_dollars():
+    from policyengine_us.parameters.uprating_extensions import (
+        extend_nm_cpi_u_indexed_amounts,
+    )
+
     amount = SYSTEM.parameters.gov.states.nm.tax.income.rebates.low_income.amount
-    index = SYSTEM.parameters.gov.irs.uprating
+    credit = SYSTEM.parameters.gov.states.nm.tax.income.credits.ctc.amount
     exemption_names = (
         "one_exemption",
         "two_exemptions",
@@ -169,23 +173,47 @@ def test_nm_low_income_rebate_amounts_round_to_whole_dollars():
     for exemption_name in exemption_names:
         scale = getattr(amount, exemption_name)
         for bracket in scale.brackets:
-            uprating = bracket.amount.metadata.get("uprating")
-            if isinstance(uprating, dict) and "rounding" in uprating:
-                projected_amounts.append(bracket.amount("2027-01-01"))
+            if bracket.amount("2026-01-01") > 0:
+                projected_amounts.append(bracket.amount)
 
     assert len(projected_amounts) == 121
-    assert all(value == round(value) for value in projected_amounts)
+    for parameter in projected_amounts + [b.amount for b in credit.brackets]:
+        previous = parameter("2026-01-01")
+        for year in range(2027, 2101):
+            value = parameter(f"{year}-01-01")
+            assert value == floor(value) and value >= previous
+            previous = value
     # FYI-109, 2026 table, modified gross income of $0 to $1,000: $230 for
     # one exemption and $538 for five.
     assert amount.one_exemption.brackets[0].amount("2026-01-01") == 230
     assert amount.five_exemptions.brackets[0].amount("2026-01-01") == 538
-    # Expected 2027 values follow the loaded index from the published 2026
-    # amounts, so a CPI refresh moves them without breaking the test.
-    factor = index("2027-01-01") / index("2026-01-01")
-    assert amount.one_exemption.brackets[0].amount("2027-01-01") == round(230 * factor)
-    assert amount.five_exemptions.brackets[0].amount("2027-01-01") == round(
-        538 * factor
+    # NMSA 7-2-14(F): floor($195 x 336.940 / 274.310) = $239.
+    assert amount.one_exemption.brackets[0].amount("2027-01-01") == 239
+    # Five exemptions: floor($455 x 336.940 / 274.310) = $558.
+    assert amount.five_exemptions.brackets[0].amount("2027-01-01") == 558
+    assert credit.brackets[0].amount("2026-01-01") == 656
+
+    # Double the 2021 index exactly, then reverse the increase. The first
+    # rebate must stay at 2 x $195, and the credit must retain its peak too.
+    september = Parameter(
+        "cpi_u_nsa_september",
+        data={
+            "2021-09-01": 274.310,
+            "2022-09-01": 296.808,
+            "2025-09-01": 324.800,
+            "2026-09-01": 548.620,
+            "2027-09-01": 274.310,
+        },
     )
+    parameters = _raw_state_indexing_parameters(
+        "nm", cpi=SimpleNamespace(cpi_u_nsa_september=september)
+    )
+    extend_nm_cpi_u_indexed_amounts(parameters, end_year=2028)
+    tax = parameters.gov.states.nm.tax.income
+    rebate = tax.rebates.low_income.amount.one_exemption.brackets[0].amount
+    child = tax.credits.ctc.amount.brackets[0].amount
+    assert rebate("2028-01-01") == rebate("2027-01-01") == 390
+    assert child("2028-01-01") == child("2027-01-01") == 1_109
 
 
 def test_or_dependent_standard_deduction_uses_published_then_rounded_values():
@@ -580,10 +608,6 @@ def test_az_joint_standard_deduction_is_twice_the_single_amount():
     # return is 200% of the single amount, so the Arizona joint amount,
     # indexed in the same manner, is twice the Arizona single amount.
     amount = SYSTEM.parameters.gov.states.az.tax.income.deductions.standard.amount
-    assert amount.JOINT.metadata["uprating"] == {
-        "parameter": "gov.states.az.tax.income.deductions.standard.amount.SINGLE",
-        "rounding": {"type": "nearest", "interval": 100},
-    }
     for year in range(2025, 2101):
         period = f"{year}-01-01"
         assert amount.JOINT(period) == 2 * amount.SINGLE(period), year

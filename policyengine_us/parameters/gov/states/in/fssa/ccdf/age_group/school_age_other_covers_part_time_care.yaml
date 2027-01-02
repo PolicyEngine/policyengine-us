@@ -1,0 +1,17 @@
+description: Indiana pays part-time care for a school-age child by the week, and no longer by the day or the hour, under the Child Care and Development Fund program.
+
+# Through October 13, 2024, part-time care had daily and hourly rates, which the
+# model leaves out. A weekly School Age Other rate would overstate them.
+values:
+  2023-07-30: false
+  2024-10-14: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Indiana CCDF School Age Other weekly rate covers part-time care
+  reference:
+    - title: Indiana CCDF Policy Manual (effective January 29, 2024), Part-Time Authorizations
+      href: https://web.archive.org/web/20241016032451/https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=34
+    - title: Indiana CCDF Policy Manual (effective October 14, 2024), Part-Time Authorizations
+      href: https://web.archive.org/web/20260119175332/https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=33

@@ -1765,7 +1765,8 @@
     tn_ccap_copay: [0, 296.70]
     tn_ccap: [0, 3303.30]
 
-# Hours establish care independently. No waiver, $3,600 - 12 x $98.90.
+# No resident parent or caretaker under 45 CFR 98.20(a)(3).
+# Even with 35 hours, zero qualifying children means $0 copay and $0 aid.
 - name: Case 57, Lone eighteen-year-old with scheduled care (2025).
   period: 2025
   absolute_error_margin: 0.01
@@ -1790,8 +1791,8 @@
         state_code: TN
         county_str: DAVIDSON_COUNTY_TN
   output:
-    tn_ccap_copay: 1186.80
-    tn_ccap: 2413.20
+    tn_ccap_copay: 0
+    tn_ccap: 0
 
 # Before modeled coverage, no fee even with an assigned bill.
 - name: Case 58, Assigned preschool care (2023).

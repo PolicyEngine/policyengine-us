@@ -324,3 +324,117 @@
     # 22% of 6,000, the amount for two or more children born in the year.
     mn_cdcc: 1_320
     mn_income_tax: -2_008.79
+
+- name: A business loss reduces combined newborn earnings to 250 or zero
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      a1: {age: 30, employment_income: 4_000}
+      b1: {age: 30, self_employment_income: -3_750}
+      c1: {age: 0}
+      a2: {age: 30, employment_income: 4_000}
+      b2: {age: 30, self_employment_income: -4_000}
+      c2: {age: 0}
+    tax_units:
+      first: {members: [a1, b1, c1], filing_status: JOINT}
+      second: {members: [a2, b2, c2], filing_status: JOINT}
+    households:
+      first: {members: [a1, b1, c1], state_code: MN}
+      second: {members: [a2, b2, c2], state_code: MN}
+  output:
+    # 35% of 250, plus the 23.38 working family credit on the first return.
+    mn_cdcc: [87.50, 0]
+    mn_income_tax: [-110.88, 0]
+
+- name: The five-year-old's own bill adds to deemed newborn expenses
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a: {age: 30, employment_income: 30_000}
+      parent_b: {age: 30, employment_income: 15_000}
+      infant: {age: 0}
+      older: {age: 5, pre_subsidy_childcare_expenses: 3_000}
+    tax_units:
+      unit: {members: [parent_a, parent_b, infant, older], filing_status: JOINT, tax_unit_childcare_expenses: 3_000}
+    households:
+      home: {members: [parent_a, parent_b, infant, older], state_code: MN}
+  output:
+    # M1CD steps 4a-4c. 119.71 less 20% of (3,000 + 3,000).
+    mn_cdcc: 1_200
+    mn_income_tax: -1_080.29
+
+- name: The infant's own bill cannot count twice
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a: {age: 30, employment_income: 30_000}
+      parent_b: {age: 30, employment_income: 15_000}
+      infant: {age: 0, pre_subsidy_childcare_expenses: 3_000}
+      older: {age: 5}
+    tax_units:
+      unit: {members: [parent_a, parent_b, infant, older], filing_status: JOINT, tax_unit_childcare_expenses: 3_000}
+    households:
+      home: {members: [parent_a, parent_b, infant, older], state_code: MN}
+  output:
+    mn_cdcc: 600
+    mn_income_tax: -480.29
+
+- name: Separate households identify different children receiving care
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a1: {age: 30, employment_income: 30_000}
+      parent_b1: {age: 30, employment_income: 15_000}
+      infant1: {age: 0}
+      older1: {age: 5, pre_subsidy_childcare_expenses: 3_000}
+      parent_a2: {age: 30, employment_income: 30_000}
+      parent_b2: {age: 30, employment_income: 15_000}
+      infant2: {age: 0, pre_subsidy_childcare_expenses: 3_000}
+      older2: {age: 5}
+    tax_units:
+      unit1: {members: [parent_a1, parent_b1, infant1, older1], filing_status: JOINT, tax_unit_childcare_expenses: 3_000}
+      unit2: {members: [parent_a2, parent_b2, infant2, older2], filing_status: JOINT, tax_unit_childcare_expenses: 3_000}
+    households:
+      home1: {members: [parent_a1, parent_b1, infant1, older1], state_code: MN}
+      home2: {members: [parent_a2, parent_b2, infant2, older2], state_code: MN}
+  output:
+    mn_cdcc: [1_200, 600]
+    mn_income_tax: [-1_080.29, -480.29]
+
+- name: Grandparents claiming one or two newborns with absent or unknown parents
+  period: 2018
+  absolute_error_margin: 0.03
+  input:
+    people:
+      parent_a1: {age: 30, employment_income: 10_000, person_id: 1}
+      parent_b1: {age: 30, person_id: 2}
+      infant1: {age: 0, person_id: 3, parent_1_id: 9}
+      parent_a2: {age: 30, employment_income: 10_000, person_id: 1}
+      parent_b2: {age: 30, person_id: 2}
+      infant2: {age: 0, person_id: 3}
+      parent_a3: {age: 30, employment_income: 10_000, person_id: 1}
+      parent_b3: {age: 30, person_id: 2}
+      infant3: {age: 0, person_id: 3, parent_1_id: 9}
+      twin3: {age: 0, person_id: 4, parent_1_id: 9}
+      parent_a4: {age: 30, employment_income: 10_000, person_id: 1}
+      parent_b4: {age: 30, person_id: 2}
+      infant4: {age: 0, person_id: 3}
+      twin4: {age: 0, person_id: 4}
+    tax_units:
+      unit1: {members: [parent_a1, parent_b1, infant1], filing_status: JOINT}
+      unit2: {members: [parent_a2, parent_b2, infant2], filing_status: JOINT}
+      unit3: {members: [parent_a3, parent_b3, infant3, twin3], filing_status: JOINT}
+      unit4: {members: [parent_a4, parent_b4, infant4, twin4], filing_status: JOINT}
+    households:
+      home1: {members: [parent_a1, parent_b1, infant1], state_code: MN}
+      home2: {members: [parent_a2, parent_b2, infant2], state_code: MN}
+      home3: {members: [parent_a3, parent_b3, infant3, twin3], state_code: MN}
+      home4: {members: [parent_a4, parent_b4, infant4, twin4], state_code: MN}
+  output:
+    # Without parent IDs, 35% of 3,000 per infant still counts.
+    mn_cdcc: [0, 1_050, 0, 2_100]
+    mn_income_tax: [-935, -1_985, -1_100, -3_200]

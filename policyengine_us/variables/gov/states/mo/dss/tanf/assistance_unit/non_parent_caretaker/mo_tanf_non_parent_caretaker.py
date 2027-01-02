@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.mo.dss.tanf.assistance_unit._mo_tanf_parent_links import (
     established_parent_indices,
+    non_parent_caretaker,
     tax_unit_parent,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
@@ -33,7 +34,7 @@ class mo_tanf_non_parent_caretaker(Variable):
         status_eligible = person("mo_tanf_immigration_status_eligible", period)
         case_child = dependent_child & status_eligible
         caretaker = head_or_spouse & ~is_dependent & person.tax_unit.any(case_child)
-        non_parent = person("mo_tanf_is_non_parent_caretaker", period.this_year)
+        non_parent = non_parent_caretaker(person, period, dependent_child)
         # 13 CSR 40-2.300(5)(D) admits a needy non-parent caretaker relative
         # or guardian only "if there are no natural or adoptive parents in
         # the home", and DSS Manual 0210.005.10 excludes "A legal guardian

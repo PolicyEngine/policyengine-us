@@ -1,0 +1,32 @@
+- name: An entry for one worker leaves the income tests of another worker alone
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 45
+        is_disabled: true
+        employment_income: 50_000
+        social_security_disability: 20_000
+        ssi_countable_resources: 10_000
+      person2:
+        age: 45
+        is_disabled: true
+        employment_income: 100_000
+        ssi_countable_resources: 10_000
+        ca_wdp_passed_income_tests: 3
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    households:
+      household1:
+        members: [person1]
+        state_code: CA
+      household2:
+        members: [person2]
+        state_code: CA
+  output:
+    # The second worker earns too much, whatever is entered.
+    ca_wdp_income_eligible: [true, false]
+    ca_wdp_eligible: [true, false]

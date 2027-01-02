@@ -52,6 +52,9 @@ from policyengine_us.variables.household.demographic.person.immigration_status i
 
 YEARS = (2023, 2024, 2025)
 STATES = ("CA", "CO", "FL", "IN", "KY", "LA", "MO", "MT", "NY", "OK")
+# Months in which a supplement's own amounts change. Oklahoma's cap falls from
+# $41 to $40 in April 2025.
+SUPPLEMENT_CHANGE_MONTHS = {("OK", 2025): (4,)}
 SUPPLEMENTS = {
     "AK": "ak_ssp",
     "AL": "al_ssp",
@@ -334,9 +337,12 @@ def test_months_match_when_nothing_changes_within_the_year(results, year):
     ):
         values = _months(out, year, name)
         _assert_constant(values)
-    for name in ("ssi", *(SUPPLEMENTS[state] for state in STATES)):
-        values = _months(out, year, name)
-        _assert_constant(values)
+    _assert_constant(_months(out, year, "ssi"))
+    for state in STATES:
+        values = _months(out, year, SUPPLEMENTS[state])
+        starts = SUPPLEMENT_CHANGE_MONTHS.get((state, year), ())
+        for months in np.split(values, [month - 1 for month in starts]):
+            _assert_constant(months)
     np.testing.assert_allclose(
         out[year][:N],
         12 * _months(out, year, "ssi_countable_income_monthly")[0],
@@ -552,6 +558,7 @@ def test_couple_food_pmv_uses_payment_rate_and_splits_countable_income(month):
         "ssi_receives_shelter_from_others_in_household": zero.astype(bool),
         "ssi_food_from_others_only_on_or_after_food_exclusion": zero.astype(bool),
         "ssi_shelter_support_value": zero,
+        "receives_veterans_pension": zero.astype(bool),
         "ssi_marital_earned_income": zero,
         "ssi_blind_or_disabled_working_student_exclusion": zero,
         "ssi_blind_or_disabled_working_student_exclusion_monthly": zero,
@@ -562,13 +569,24 @@ def test_couple_food_pmv_uses_payment_rate_and_splits_countable_income(month):
         "ssi_income_deemed_from_ineligible_spouse_monthly": zero,
         "is_ssi_aged_blind_disabled": np.ones(3, dtype=bool),
         "is_child": zero.astype(bool),
+        # All three qualify by disability, so no payment waits for a birthday.
+        "age": np.full(3, 50.0),
+        "social_security_birth_month": zero,
+        "social_security_birth_day": zero,
+        "is_blind": zero.astype(bool),
+        "is_ssi_disabled": np.ones(3, dtype=bool),
+        "ssi_claim_is_joint": zero.astype(bool),
     }
 
     def person(name, period):
         return values[name]
 
+    person.count = 3
+
     # No one here has a student exclusion, so a couple's total is each row's zero.
     person.marital_unit = SimpleNamespace(sum=lambda values: values)
+    # Nobody here is without a residence.
+    person.household = lambda name, period: np.zeros(3, dtype=bool)
     # Direct formula calls supply monthly values and no annual overrides.
     # Keep the normal annual-input check with an empty input receipt store.
     person.simulation = SimpleNamespace(
@@ -579,6 +597,7 @@ def test_couple_food_pmv_uses_payment_rate_and_splits_countable_income(month):
         ),
         tax_benefit_system=system,
         _get_visible_branch_names=lambda: ("default",),
+        _get_recorded_input_array=lambda name, period: None,
     )
 
     def parameters(period):

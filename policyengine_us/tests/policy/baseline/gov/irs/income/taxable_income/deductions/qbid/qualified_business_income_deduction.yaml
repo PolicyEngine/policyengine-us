@@ -1089,3 +1089,74 @@
     # 20% of (60,000 - 4,238.865 - 15,750 - 20,000).
     qualified_business_income_deduction: 4_002.23
     income_tax: 1_682.57
+
+- name: Passive driving tips leave the owner's active S corporation or rental income intact
+  period: 2026
+  absolute_error_margin: 0.004
+  input:
+    people:
+      shareholder: &passive_driver
+        age: 40
+        taxable_interest_income: 50_000
+        treasury_tipped_occupation_code: 802
+        self_employment_income: 300
+        self_employment_income_without_material_participation: 300
+        tip_income: 100
+        self_employment_tip_income: 100
+        s_corp_income: 1_000
+      landlord: &landlord_driver
+        <<: *passive_driver
+        s_corp_income: 0
+        rental_income: 1_000
+      below: {<<: *landlord_driver, rental_income: 999.99}
+      above: {<<: *landlord_driver, rental_income: 1_000.01}
+    tax_units:
+      a: {members: [shareholder], filing_status: SINGLE}
+      b: {members: [landlord], filing_status: SINGLE}
+      c: {members: [below], filing_status: SINGLE}
+      d: {members: [above], filing_status: SINGLE}
+  output:
+    # 300 - 100 passive leaves the entire distribution or rent active.
+    passive_qualified_business_income: [200, 200, 200, 200]
+    qualified_business_income: [1_200, 1_200, 1_199.99, 1_200.01]
+    # Section 199A(i) gives 400 at 1,000 active. Below, 20% × 1,199.99.
+    qualified_business_income_deduction: [400, 400, 239.998, 400]
+
+- name: Passive driving tips cannot erase an active rental loss on a joint return
+  period: 2026
+  input:
+    people:
+      owner: {<<: *landlord_driver, rental_income: -100}
+      spouse: {age: 40, s_corp_income: 1_000}
+    tax_units:
+      joint: {members: [owner, spouse], filing_status: JOINT}
+  output:
+    # Active income is 1,000 - 100 = 900. Use 20% × (200 - 100 + 1,000).
+    qualified_business_income_deduction: 220
+
+- name: Only tips left after the return phaseout reduce passive income
+  period: 2026
+  input:
+    <<: *landlord_driver
+    filing_status: SINGLE
+    adjusted_gross_income: 151_000
+    tip_income: 200
+    self_employment_tip_income: 200
+  output:
+    # One full 1,000 increment removes 100 of the 200 tips.
+    qbi_tip_income_exclusion: 100
+    passive_qualified_business_income: 200
+    qualified_business_income_deduction: 400
+
+- name: Two possible tipped businesses retain the existing allocation
+  period: 2026
+  input:
+    <<: *landlord_driver
+    rental_income: 0
+    self_employment_income: 1_300
+    self_employment_tax_ald_person: 0
+  output:
+    # Either Schedule C business could have paid the tips. Active QBI
+    # remains 1,300 - 100 - 300 = 900, below the minimum threshold.
+    passive_qualified_business_income: 300
+    qualified_business_income_deduction: 240

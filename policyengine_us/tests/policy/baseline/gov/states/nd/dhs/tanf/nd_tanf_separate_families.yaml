@@ -1681,3 +1681,404 @@
       home2: {members: [a2, b2, c2, d2], state_code: ND}
   output:
     nd_tanf: [10575, 10575]
+
+- name: Annual unemployment of 0 and 8400 with 6000 paid by the first parent
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, unemployment_compensation: 0, child_support_expense: 6000}
+      b: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c: {age: 36, person_id: 3, unemployment_compensation: 8400}
+      d: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 9336
+
+- name: Annual unemployment of 14100 and 0 with 0 paid by the first parent
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, unemployment_compensation: 14100, child_support_expense: 0}
+      b: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c: {age: 36, person_id: 3, unemployment_compensation: 0}
+      d: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 8868
+
+- name: Annual unemployment of 8867.88 and 0 with 1200 paid by the first parent
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, unemployment_compensation: 8867.88, child_support_expense: 1200}
+      b: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c: {age: 36, person_id: 3, unemployment_compensation: 0}
+      d: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 10068
+
+- name: Annual unemployment of 8868 and 0 with 1200 paid by the first parent
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, unemployment_compensation: 8868, child_support_expense: 1200}
+      b: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c: {age: 36, person_id: 3, unemployment_compensation: 0}
+      d: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 8868
+
+- name: Annual unemployment of 8868.12 and 0 with 1200 paid by the first parent
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, unemployment_compensation: 8868.12, child_support_expense: 1200}
+      b: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c: {age: 36, person_id: 3, unemployment_compensation: 0}
+      d: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 8868
+
+- name: Only one grant reaches the ten dollar minimum
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, unemployment_compensation: 8748.12}
+      b: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c: {age: 36, person_id: 3, unemployment_compensation: 8748.12}
+      d: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 83}
+      e: {age: 37, person_id: 5, unemployment_compensation: 8747.76}
+      f: {age: 8, person_id: 6, parent_1_id: 5, parent_2_id: 85}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+      e: {members: [e, f]}
+    spm_units:
+      family: {members: [a, b, c, d, e, f]}
+    households:
+      home: {members: [a, b, c, d, e, f], state_code: ND}
+  output:
+    nd_tanf: 120
+
+# $739 for eleven months and $689 in April. March support is unsettled
+# only for the recipient. The other return gets $739 - ($700 - $100) all year.
+- name: March and April receipts on one return and payments on another
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1}
+      b: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81, nd_tanf_child_support_received: {2026-03: 50, 2026-04: 50}}
+      c: {age: 36, person_id: 3, unemployment_compensation: 8400, child_support_expense: 1200}
+      d: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 10486
+
+# Neither family pays both types. Each gets 12 x ($739 - $600).
+- name: Child support and alimony paid on different returns
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, unemployment_compensation: 8400, alimony_expense: 1200}
+      b: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c: {age: 36, person_id: 3, unemployment_compensation: 8400, child_support_expense: 1200}
+      d: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 3336
+
+# $1,500 exceeds even the combined $1,478. The second family gets 12 x $739.
+- name: One income exceeds the combined standard
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 1, unemployment_compensation: 18000}
+      b: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c: {age: 36, person_id: 3}
+      d: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+    tax_units:
+      a: {members: [a, b]}
+      c: {members: [c, d]}
+    spm_units:
+      family: {members: [a, b, c, d]}
+    households:
+      home: {members: [a, b, c, d], state_code: ND}
+  output:
+    nd_tanf: 8868
+
+- name: Gross unearned income of 600 a month entered for one parent
+  period: 2026
+  input:
+    people:
+      a1: {age: 35, person_id: 1, nd_tanf_gross_unearned_income: &gross_600 {2026-01: 600, 2026-02: 600, 2026-03: 600, 2026-04: 600, 2026-05: 600, 2026-06: 600, 2026-07: 600, 2026-08: 600, 2026-09: 600, 2026-10: 600, 2026-11: 600, 2026-12: 600}}
+      b1: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c1: {age: 36, person_id: 3}
+      d1: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+      a2: {age: 35, person_id: 1}
+      b2: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c2: {age: 36, person_id: 3, nd_tanf_gross_unearned_income: *gross_600}
+      d2: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+    marital_units:
+      a1: {members: [a1]}
+      b1: {members: [b1]}
+      c1: {members: [c1]}
+      d1: {members: [d1]}
+      a2: {members: [a2]}
+      b2: {members: [b2]}
+      c2: {members: [c2]}
+      d2: {members: [d2]}
+    tax_units:
+      a1: {members: [a1, b1]}
+      c1: {members: [c1, d1]}
+      a2: {members: [a2, b2]}
+      c2: {members: [c2, d2]}
+    spm_units:
+      family1: {members: [a1, b1, c1, d1]}
+      family2: {members: [a2, b2, c2, d2]}
+    households:
+      home1: {members: [a1, b1, c1, d1], state_code: ND}
+      home2: {members: [a2, b2, c2, d2], state_code: ND}
+  output:
+    # Each home gets 12 x ($739 - $600 + $739), whichever family has the income.
+    nd_tanf: [10_536, 10_536]
+
+- name: Entered gross unearned income a cent around the standard beside 100 of support paid
+  period: 2026
+  input:
+    people:
+      a1: {age: 35, person_id: 1, nd_tanf_gross_unearned_income: {2026-01: 738.99, 2026-02: 738.99, 2026-03: 738.99, 2026-04: 738.99, 2026-05: 738.99, 2026-06: 738.99, 2026-07: 738.99, 2026-08: 738.99, 2026-09: 738.99, 2026-10: 738.99, 2026-11: 738.99, 2026-12: 738.99}, child_support_expense: 1_200}
+      b1: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c1: {age: 36, person_id: 3}
+      d1: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+      a2: {age: 35, person_id: 1, nd_tanf_gross_unearned_income: {2026-01: 739, 2026-02: 739, 2026-03: 739, 2026-04: 739, 2026-05: 739, 2026-06: 739, 2026-07: 739, 2026-08: 739, 2026-09: 739, 2026-10: 739, 2026-11: 739, 2026-12: 739}, child_support_expense: 1_200}
+      b2: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c2: {age: 36, person_id: 3}
+      d2: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+      a3: {age: 35, person_id: 1, nd_tanf_gross_unearned_income: {2026-01: 739.01, 2026-02: 739.01, 2026-03: 739.01, 2026-04: 739.01, 2026-05: 739.01, 2026-06: 739.01, 2026-07: 739.01, 2026-08: 739.01, 2026-09: 739.01, 2026-10: 739.01, 2026-11: 739.01, 2026-12: 739.01}, child_support_expense: 1_200}
+      b3: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c3: {age: 36, person_id: 3}
+      d3: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+    marital_units:
+      a1: {members: [a1]}
+      b1: {members: [b1]}
+      c1: {members: [c1]}
+      d1: {members: [d1]}
+      a2: {members: [a2]}
+      b2: {members: [b2]}
+      c2: {members: [c2]}
+      d2: {members: [d2]}
+      a3: {members: [a3]}
+      b3: {members: [b3]}
+      c3: {members: [c3]}
+      d3: {members: [d3]}
+    tax_units:
+      a1: {members: [a1, b1]}
+      c1: {members: [c1, d1]}
+      a2: {members: [a2, b2]}
+      c2: {members: [c2, d2]}
+      a3: {members: [a3, b3]}
+      c3: {members: [c3, d3]}
+    spm_units:
+      family1: {members: [a1, b1, c1, d1]}
+      family2: {members: [a2, b2, c2, d2]}
+      family3: {members: [a3, b3, c3, d3]}
+    households:
+      home1: {members: [a1, b1, c1, d1], state_code: ND}
+      home2: {members: [a2, b2, c2, d2], state_code: ND}
+      home3: {members: [a3, b3, c3, d3], state_code: ND}
+  output:
+    # $738.99 is below $739: 12 x ($739 - $738.99 + $100, rounded down to $100, + $739).
+    # At $739 and $739.01 only the other family gets 12 x $739.
+    nd_tanf: [10_068, 8_868, 8_868]
+
+- name: Income from three sources a cent around the standard for the year
+  period: 2026
+  input:
+    people:
+      a1: {age: 35, person_id: 1, unemployment_compensation: 8_770.80, veterans_benefits: 12.24, miscellaneous_income: 84.95, child_support_expense: 3_600}
+      b1: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c1: {age: 36, person_id: 3, unemployment_compensation: 18_000}
+      d1: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+      a2: {age: 35, person_id: 1, unemployment_compensation: 8_770.80, veterans_benefits: 12.24, miscellaneous_income: 84.96, child_support_expense: 3_600}
+      b2: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c2: {age: 36, person_id: 3, unemployment_compensation: 18_000}
+      d2: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+      a3: {age: 35, person_id: 1, unemployment_compensation: 8_770.80, veterans_benefits: 12.24, miscellaneous_income: 84.97, child_support_expense: 3_600}
+      b3: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c3: {age: 36, person_id: 3, unemployment_compensation: 18_000}
+      d3: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+    marital_units:
+      a1: {members: [a1]}
+      b1: {members: [b1]}
+      c1: {members: [c1]}
+      d1: {members: [d1]}
+      a2: {members: [a2]}
+      b2: {members: [b2]}
+      c2: {members: [c2]}
+      d2: {members: [d2]}
+      a3: {members: [a3]}
+      b3: {members: [b3]}
+      c3: {members: [c3]}
+      d3: {members: [d3]}
+    tax_units:
+      a1: {members: [a1, b1]}
+      c1: {members: [c1, d1]}
+      a2: {members: [a2, b2]}
+      c2: {members: [c2, d2]}
+      a3: {members: [a3, b3]}
+      c3: {members: [c3, d3]}
+    spm_units:
+      family1: {members: [a1, b1, c1, d1]}
+      family2: {members: [a2, b2, c2, d2]}
+      family3: {members: [a3, b3, c3, d3]}
+    households:
+      home1: {members: [a1, b1, c1, d1], state_code: ND}
+      home2: {members: [a2, b2, c2, d2], state_code: ND}
+      home3: {members: [a3, b3, c3, d3], state_code: ND}
+  output:
+    # The standard is 12 x $739 = $8,868. $8,770.80 + $12.24 + $84.95 is a cent below it,
+    # so the first family gets $300.0008 rounded down to $300 for each of twelve months.
+    # The other family has $1,500 a month and gets nothing.
+    nd_tanf: [3_600, 0, 0]
+
+- name: A grant a cent around the minimum for the year after support paid
+  period: 2026
+  input:
+    people:
+      a1: {age: 35, person_id: 1, unemployment_compensation: 8_712.12, miscellaneous_income: 120.12, child_support_expense: 84.23}
+      b1: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c1: {age: 36, person_id: 3}
+      d1: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+      a2: {age: 35, person_id: 1, unemployment_compensation: 8_712.12, miscellaneous_income: 120.12, child_support_expense: 84.24}
+      b2: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c2: {age: 36, person_id: 3}
+      d2: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+      a3: {age: 35, person_id: 1, unemployment_compensation: 8_712.12, miscellaneous_income: 120.12, child_support_expense: 84.25}
+      b3: {age: 7, person_id: 2, parent_1_id: 1, parent_2_id: 81}
+      c3: {age: 36, person_id: 3}
+      d3: {age: 6, person_id: 4, parent_1_id: 3, parent_2_id: 82}
+    marital_units:
+      a1: {members: [a1]}
+      b1: {members: [b1]}
+      c1: {members: [c1]}
+      d1: {members: [d1]}
+      a2: {members: [a2]}
+      b2: {members: [b2]}
+      c2: {members: [c2]}
+      d2: {members: [d2]}
+      a3: {members: [a3]}
+      b3: {members: [b3]}
+      c3: {members: [c3]}
+      d3: {members: [d3]}
+    tax_units:
+      a1: {members: [a1, b1]}
+      c1: {members: [c1, d1]}
+      a2: {members: [a2, b2]}
+      c2: {members: [c2, d2]}
+      a3: {members: [a3, b3]}
+      c3: {members: [c3, d3]}
+    spm_units:
+      family1: {members: [a1, b1, c1, d1]}
+      family2: {members: [a2, b2, c2, d2]}
+      family3: {members: [a3, b3, c3, d3]}
+    households:
+      home1: {members: [a1, b1, c1, d1], state_code: ND}
+      home2: {members: [a2, b2, c2, d2], state_code: ND}
+      home3: {members: [a3, b3, c3, d3], state_code: ND}
+  output:
+    # $8,868 - ($8,712.12 + $120.12 - $84.24) = $120, or exactly $10 a month.
+    # A cent less support paid leaves $9.9992, below the minimum of $10. The other family
+    # gets 12 x $739.
+    nd_tanf: [8_868, 8_988, 8_988]

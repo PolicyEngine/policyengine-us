@@ -5,11 +5,14 @@ from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.usda.snap.eligibility._tanf_cash_this_month import (
     tanf_cash_this_month,
 )
-from policyengine_us.variables.gov.usda.snap.eligibility.work_requirements.meets_snap_abawd_work_requirements import (
-    calculated_abawd_work_requirements,
-)
 from policyengine_us.variables.gov.usda.snap.eligibility.student.meets_snap_non_parent_student_exception import (
     entered_by_person,
+)
+from policyengine_us.variables.gov.usda.snap.eligibility.work_requirements._exempt_from_tanf_work_rule import (
+    exempt_from_tanf_work_rule_by_age,
+)
+from policyengine_us.variables.gov.usda.snap.eligibility.work_requirements.meets_snap_abawd_work_requirements import (
+    calculated_abawd_work_requirements,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     is_parent_of_child_in_spm_unit,
@@ -179,7 +182,8 @@ def follows_tanf_work_rule(person, period, parameters):
         )
         identified = reported_dc_sanction(unit, period) & (unit.sum(failed) == 1)
         compliant = compliant & ~(failed & unit.project(identified))
-    return compliant
+    # Only a parent subject to the state's work rule can qualify this way.
+    return compliant & ~exempt_from_tanf_work_rule_by_age(person, period, parameters)
 
 
 class meets_snap_work_requirements_person(Variable):
@@ -221,13 +225,14 @@ class meets_snap_work_requirements_person(Variable):
         time_limit = "meets_snap_abawd_work_requirements"
         if has_input_for_period(person.simulation, time_limit, period):
             entered = entered_by_person(person, time_limit, period)
+            follows_tanf_rule = follows_tanf_rule & ~entered
+            # Core stores false for everybody whose answer is blank.
             if not entered.all():
                 abawd_work_requirements = where(
                     entered,
                     abawd_work_requirements,
                     calculated_abawd_work_requirements(person, period, parameters),
                 )
-            follows_tanf_rule = follows_tanf_rule & ~entered
         return where(
             has_household_child,
             general_work_requirements,

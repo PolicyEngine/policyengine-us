@@ -34,10 +34,6 @@ class ssi_medical_facility_rate_applies(Variable):
         return _medicaid_pays_majority_in_facility(person, period)
 
     def formula_1996_12_01(person, period, parameters):
-        return person("ssi_lives_in_medical_treatment_facility", period) & (
-            person("ssi_medicaid_pays_majority_of_care", period)
-            | (
-                (person("age_in_month", period) < 18)
-                & person("ssi_private_insurance_helps_pay_majority_of_care", period)
-            )
+        return _medicaid_pays_majority_in_facility(person, period) | person(
+            "ssi_medical_facility_rate_due_to_combined_coverage", period
         )

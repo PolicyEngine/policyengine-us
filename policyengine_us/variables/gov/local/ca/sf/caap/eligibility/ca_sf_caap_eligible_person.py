@@ -31,11 +31,15 @@ class ca_sf_caap_eligible_person(Variable):
         # ca_capi is computed at the SPM-unit level, so unit receipt is projected
         # down and intersected with the person-level categorical flag, which is
         # what ca_capi's own payment standard and countable income are masked by.
-        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-        receives_capi = person("ca_capi_eligible_person", period.this_year) & (
-            person.spm_unit("ca_capi", period.this_year) > 0
-        )
         immigration_status_eligible = person(
             "ca_sf_caap_immigration_status_eligible", period
         )
-        return ~receives_ssi & ~receives_capi & immigration_status_eligible
+        return ~receives_ssi_or_capi(person, period) & immigration_status_eligible
+
+
+def receives_ssi_or_capi(person, period):
+    receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+    receives_capi = person("ca_capi_eligible_person", period.this_year) & (
+        person.spm_unit("ca_capi", period.this_year) > 0
+    )
+    return receives_ssi | receives_capi

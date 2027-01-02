@@ -376,3 +376,221 @@ def test_unspecified_roles_leave_ended_pay_and_december_birthday_unchanged(
             False if self_supported else {"2027": True}
         )
         assert "is_tax_unit_dependent" not in result["birthday"]
+
+
+_SHARE = "share_of_care_and_support_costs_paid_by_tax_filer"
+
+
+@pytest.mark.parametrize(
+    "pair, status, second, teen, axis, expected",
+    [
+        ("second", None, {}, {}, False, True),
+        ("second", "JOINT", {}, {}, False, True),
+        ("second", None, {}, {"employment_income": {"2024": 1000}}, False, True),
+        ("second", None, {}, {}, True, True),
+        (None, None, {"is_tax_unit_spouse": True}, {}, False, True),
+        (None, "JOINT", {}, {}, False, None),
+        ("second", "HEAD_OF_HOUSEHOLD", {}, {}, False, None),
+        ("second", None, {"is_tax_unit_dependent": True}, {}, False, None),
+        ("teen", None, {}, {}, False, None),
+        # The ages of 26 USC 152(c)(3) for a child with pay.
+        ("second", None, {}, {"age": 18}, False, True),
+        ("second", None, {}, {"age": 19}, False, None),
+        ("second", None, {}, {"age": 23, "is_full_time_student": True}, False, True),
+        ("second", None, {}, {"age": 24, "is_full_time_student": True}, False, None),
+        # A grown person younger than a spouse needs less pay than the couple.
+        ("second", None, {"employment_income": 1000}, {"age": 30}, False, None),
+        ("second", None, {"employment_income": 1000.01}, {"age": 30}, False, True),
+        (
+            "second",
+            None,
+            {"employment_income_before_lsr": {"2024": 1000.01}},
+            {"age": 30},
+            False,
+            True,
+        ),
+        ("second", None, {"employment_income": "many"}, {"age": 30}, False, None),
+        ("second", None, {"employment_income": 9000}, {"age": 44}, False, True),
+        ("second", None, {"employment_income": 9000}, {"age": 45}, False, None),
+        ("second", None, {"employment_income": 9000}, {"age": 30}, True, None),
+        (
+            None,
+            None,
+            {"is_tax_unit_spouse": True, "employment_income": 9000},
+            {"age": 30},
+            False,
+            True,
+        ),
+        # A loss isn't pay, and it can't show that the couple supports anybody.
+        (
+            "second",
+            None,
+            {},
+            {"age": 30, "employment_income": 0, "self_employment_income": -5000},
+            False,
+            None,
+        ),
+        # Without pay, an older person may support a couple without pay.
+        (
+            "second",
+            None,
+            {"employment_income": 9000},
+            {"age": 70, "employment_income": 0},
+            False,
+            True,
+        ),
+        ("second", None, {}, {"age": 70, "employment_income": 0}, False, None),
+        ("second", None, {}, {"age": 44, "employment_income": 0}, False, True),
+        (None, "JOINT", {}, {"age": 70, "employment_income": 0}, False, None),
+        (
+            "second",
+            None,
+            {},
+            {"claimed_as_dependent_on_another_return": True},
+            False,
+            None,
+        ),
+        ("second", None, {}, {_SHARE: 0.5}, False, None),
+        ("second", None, {}, {_SHARE: 0.51}, False, True),
+        ("second", None, {"is_parent_of_filer_or_spouse": True}, {}, False, None),
+        ("second", None, {"is_grandparent_of_filer_or_spouse": True}, {}, False, None),
+        ("second", None, {}, {"is_related_to_head_or_spouse": False}, False, None),
+        ("second", None, {}, {"is_tax_unit_dependent": False}, False, False),
+        (None, None, None, {}, False, None),
+    ],
+)
+def test_working_teen_with_two_identified_filers(
+    pair, status, second, teen, axis, expected
+):
+    people = {"first": {"age": 45}}
+    if second is not None:
+        people["second"] = {"age": 43, **second}
+        if second.get("is_tax_unit_spouse"):
+            people["first"]["is_tax_unit_head"] = True
+    people["teen"] = {"age": 17, "employment_income": 1000, **teen}
+    people["younger"] = {"age": 8, "is_tax_unit_dependent": True}
+    unit = {"members": list(people)}
+    situation = {"people": people, "tax_units": {"family": unit}}
+    if status:
+        unit["filing_status"] = status
+    if pair or second is None:
+        spouses = ["first", pair] if pair else []
+        marriages = {
+            name: {"members": [name]} for name in people if name not in spouses
+        }
+        if spouses:
+            marriages["couple"] = {"members": spouses}
+        situation["marital_units"] = marriages
+    if axis:
+        situation["axes"] = [
+            [
+                {
+                    "name": "employment_income",
+                    "period": "2025",
+                    "index": 2,
+                    "min": 0,
+                    "max": 5000,
+                    "count": 2,
+                }
+            ]
+        ]
+    result = complete_missing_tax_unit_roles(situation, "2025")["people"]["teen"]
+    if expected is None:
+        assert "is_tax_unit_dependent" not in result
+    elif expected:
+        assert result["is_tax_unit_dependent"] == {"2025": True}
+    else:
+        assert result["is_tax_unit_dependent"] is False
+
+
+@pytest.mark.parametrize("listed", [False, True])
+def test_adult_without_pay_needs_a_listed_tax_unit(listed):
+    people = {
+        "first": {"age": 45, "employment_income": 50000},
+        "second": {"age": 43},
+        "older": {"age": 70},
+        "younger": {"age": 8, "is_tax_unit_dependent": True},
+    }
+    situation = {
+        "people": people,
+        "marital_units": {
+            "couple": {"members": ["first", "second"]},
+            "older": {"members": ["older"]},
+            "younger": {"members": ["younger"]},
+        },
+    }
+    if listed:
+        situation["tax_units"] = {"family": {"members": list(people)}}
+    result = complete_missing_tax_unit_roles(situation, "2025")["people"]["older"]
+    assert ("is_tax_unit_dependent" in result) is listed
+
+
+@pytest.mark.parametrize("other", [None, "first", "last"])
+@pytest.mark.parametrize(
+    "income, dependent",
+    [
+        ({}, True),
+        ({"taxable_private_pension_income": 96_000}, False),
+        ({"taxable_interest_income": 1}, False),
+        ({"social_security_retirement": 12_000}, True),
+        ({"ssi_reported": 12_000}, True),
+    ],
+)
+def test_older_parent_with_a_working_couple(other, income, dependent):
+    people = {
+        "earner": {"age": 45, "employment_income": 190_000},
+        "spouse": {"age": 43},
+        "parent": {"age": 71, **income},
+    }
+    marriages = {
+        "couple": {"members": ["earner", "spouse"]},
+        "parent": {"members": ["parent"]},
+    }
+    # Trigger completion either on this return or only on the unrelated one.
+    if other is None:
+        people["child"] = {"age": 8, "is_tax_unit_dependent": True}
+        marriages["child"] = {"members": ["child"]}
+    units = {"family": {"members": list(people)}}
+    if other:
+        people["other"] = {"age": 50, "is_tax_unit_dependent": False}
+        marriages["other"] = {"members": ["other"]}
+        units["other"] = {"members": ["other"]}
+        if other == "first":
+            people = {"other": people["other"], **people}
+            marriages = {"other": marriages["other"], **marriages}
+            units = {"other": units["other"], **units}
+    situation = {
+        "people": people,
+        "marital_units": marriages,
+        "tax_units": units,
+        "households": deepcopy(units),
+    }
+    result = complete_missing_tax_unit_roles(situation, "2026")["people"]
+    if dependent:
+        assert result["parent"]["is_tax_unit_dependent"] == {"2026": True}
+    else:
+        assert "is_tax_unit_dependent" not in result["parent"]
+    if other:
+        assert result["other"]["is_tax_unit_dependent"] is False
+
+
+@pytest.mark.parametrize(
+    "age, interest, dependent",
+    [
+        (44, 0.01, True),
+        (45, 0.01, False),
+        (46, 0.01, False),
+        (46, 0, True),
+        (46, -0.01, True),
+    ],
+)
+def test_other_income_at_the_older_spouses_age(age, interest, dependent):
+    people = {
+        "first": {"age": 45, "employment_income": 190_000, "is_tax_unit_head": True},
+        "second": {"age": 43, "is_tax_unit_spouse": True},
+        "relative": {"age": age, "taxable_interest_income": interest},
+        "child": {"age": 8, "is_tax_unit_dependent": True},
+    }
+    situation = {"people": people, "tax_units": {"family": {"members": list(people)}}}
+    result = complete_missing_tax_unit_roles(situation, "2026")["people"]["relative"]
+    assert ("is_tax_unit_dependent" in result) is dependent

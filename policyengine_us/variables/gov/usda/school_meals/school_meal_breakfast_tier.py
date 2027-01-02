@@ -8,13 +8,20 @@ from policyengine_us.variables.gov.usda.school_meals.school_meal_tier import (
 
 
 def school_meal_breakfast_tier_from(
-    spm_unit, period, parameters, tier, last_year_limits=False
+    spm_unit,
+    period,
+    parameters,
+    tier,
+    last_year_limits=False,
+    include_state_universal=True,
 ):
     """Apply breakfast-specific state policies to a tier for both meals."""
     # The tier for both meals already includes state coverage of both
     # meals, so only breakfast-specific state policies apply here.
-    universal_free_breakfast = spm_unit(
-        "state_has_universal_free_school_breakfast", period
+    universal_free_breakfast = (
+        spm_unit("state_has_universal_free_school_breakfast", period)
+        if include_state_universal
+        else False
     )
     state = spm_unit.household("state_code_str", period)
     p = parameters(period).gov.usda.school_meals

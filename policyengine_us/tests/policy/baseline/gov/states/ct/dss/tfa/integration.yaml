@@ -894,3 +894,188 @@
   output:
     # Both mothers stay in, and $2,500 a month is above the need standard for three.
     ct_tfa: [0, 0, 8668]
+
+# New applicants get a $90 disregard per earner. The mother's $2,410 plus
+# $360 exceeds both $1,222 and $1,253. With a sister only $360 counts,
+# so the grant is 2 x $709 + 10 x $725.
+
+- name: Child identifies the separately filing mother
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 42, person_id: 101, employment_income_before_lsr: 5400}
+      child_a: {age: 7, parent_2_id: 102}
+      mother_a: {age: 20, person_id: 102, parent_1_id: 101, employment_income_before_lsr: 30000}
+    tax_units:
+      family_a: {members: [parent_a, child_a]}
+      separate_a: {members: [mother_a]}
+    marital_units:
+      parent_a: {members: [parent_a]}
+      child_a: {members: [child_a]}
+      mother_a: {members: [mother_a]}
+    spm_units:
+      a: {members: [parent_a, child_a, mother_a]}
+    households:
+      a: {members: [parent_a, child_a, mother_a], state_code: CT}
+  output:
+    ct_tfa_unit_size: {2026-01: 3}
+    ct_tfa_countable_income_at_application: {2026-01: 2770}
+    ct_tfa: 0
+
+- name: Mother reports one child while grandmother claims the child
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 42, person_id: 101, employment_income_before_lsr: 5400}
+      child_a: {age: 7}
+      mother_a: {age: 20, person_id: 102, parent_1_id: 101, employment_income_before_lsr: 30000, own_children_in_household: 1}
+    tax_units:
+      family_a: {members: [parent_a, child_a]}
+      separate_a: {members: [mother_a]}
+    marital_units:
+      parent_a: {members: [parent_a]}
+      child_a: {members: [child_a]}
+      mother_a: {members: [mother_a]}
+    spm_units:
+      a: {members: [parent_a, child_a, mother_a]}
+    households:
+      a: {members: [parent_a, child_a, mother_a], state_code: CT}
+  output:
+    ct_tfa_unit_size: {2026-01: 3}
+    ct_tfa_countable_income_at_application: {2026-01: 2770}
+    ct_tfa: 0
+
+- name: Mother participates as caretaker on a separate return
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 42, person_id: 101, employment_income_before_lsr: 5400}
+      child_a: {age: 7}
+      mother_a: {age: 20, person_id: 102, parent_1_id: 101, employment_income_before_lsr: 30000, ct_tfa_role: PARTICIPATING_CARETAKER}
+    tax_units:
+      family_a: {members: [parent_a, child_a]}
+      separate_a: {members: [mother_a]}
+    marital_units:
+      parent_a: {members: [parent_a]}
+      child_a: {members: [child_a]}
+      mother_a: {members: [mother_a]}
+    spm_units:
+      a: {members: [parent_a, child_a, mother_a]}
+    households:
+      a: {members: [parent_a, child_a, mother_a], state_code: CT}
+  output:
+    ct_tfa_unit_size: {2026-01: 3}
+    ct_tfa_countable_income_at_application: {2026-01: 2770}
+    ct_tfa: 0
+
+- name: Only the older sister links to the parent and roles are absent
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 42, person_id: 101, employment_income_before_lsr: 5400}
+      child_a: {age: 7}
+      sister_a: {age: 20, person_id: 102, parent_1_id: 101, employment_income_before_lsr: 30000}
+    tax_units:
+      family_a: {members: [parent_a, child_a]}
+      separate_a: {members: [sister_a]}
+    marital_units:
+      parent_a: {members: [parent_a]}
+      child_a: {members: [child_a]}
+      sister_a: {members: [sister_a]}
+    spm_units:
+      a: {members: [parent_a, child_a, sister_a]}
+    households:
+      a: {members: [parent_a, child_a, sister_a], state_code: CT}
+  output:
+    ct_tfa_unit_size: {2026-01: 2}
+    ct_tfa_countable_income_at_application: {2026-01: 360}
+    ct_tfa: 8668
+
+- name: Only the older sister links to the parent and all roles are unstated
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 42, person_id: 101, employment_income_before_lsr: 5400, ct_tfa_role: NOT_STATED}
+      child_a: {age: 7, ct_tfa_role: NOT_STATED}
+      sister_a: {age: 20, person_id: 102, parent_1_id: 101, employment_income_before_lsr: 30000, ct_tfa_role: NOT_STATED}
+    tax_units:
+      family_a: {members: [parent_a, child_a]}
+      separate_a: {members: [sister_a]}
+    marital_units:
+      parent_a: {members: [parent_a]}
+      child_a: {members: [child_a]}
+      sister_a: {members: [sister_a]}
+    spm_units:
+      a: {members: [parent_a, child_a, sister_a]}
+    households:
+      a: {members: [parent_a, child_a, sister_a], state_code: CT}
+  output:
+    ct_tfa_unit_size: {2026-01: 2}
+    ct_tfa_countable_income_at_application: {2026-01: 360}
+    ct_tfa: 8668
+
+- name: A participating mother does not affect an unrelated sister with no role
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 42, person_id: 101, employment_income_before_lsr: 5400}
+      child_a: {age: 7}
+      mother_a: {age: 20, person_id: 102, parent_1_id: 101, employment_income_before_lsr: 30000, ct_tfa_role: PARTICIPATING_CARETAKER}
+      parent_b: {age: 42, person_id: 201, employment_income_before_lsr: 5400}
+      child_b: {age: 7}
+      sister_b: {age: 20, person_id: 202, parent_1_id: 201, employment_income_before_lsr: 30000}
+    tax_units:
+      family_a: {members: [parent_a, child_a]}
+      separate_a: {members: [mother_a]}
+      family_b: {members: [parent_b, child_b]}
+      separate_b: {members: [sister_b]}
+    marital_units:
+      parent_a: {members: [parent_a]}
+      child_a: {members: [child_a]}
+      mother_a: {members: [mother_a]}
+      parent_b: {members: [parent_b]}
+      child_b: {members: [child_b]}
+      sister_b: {members: [sister_b]}
+    spm_units:
+      a: {members: [parent_a, child_a, mother_a]}
+      b: {members: [parent_b, child_b, sister_b]}
+    households:
+      a: {members: [parent_a, child_a, mother_a], state_code: CT}
+      b: {members: [parent_b, child_b, sister_b], state_code: CT}
+  output:
+    ct_tfa_unit_size: {2026-01: [3, 2]}
+    ct_tfa_countable_income_at_application: {2026-01: [2770, 360]}
+    ct_tfa: [0, 8668]
+
+- name: A linked mother does not affect an unrelated sister with unstated roles
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 42, person_id: 101, employment_income_before_lsr: 5400}
+      child_a: {age: 7, parent_2_id: 102}
+      mother_a: {age: 20, person_id: 102, parent_1_id: 101, employment_income_before_lsr: 30000}
+      parent_b: {age: 42, person_id: 201, employment_income_before_lsr: 5400, ct_tfa_role: NOT_STATED}
+      child_b: {age: 7, ct_tfa_role: NOT_STATED}
+      sister_b: {age: 20, person_id: 202, parent_1_id: 201, employment_income_before_lsr: 30000, ct_tfa_role: NOT_STATED}
+    tax_units:
+      family_a: {members: [parent_a, child_a]}
+      separate_a: {members: [mother_a]}
+      family_b: {members: [parent_b, child_b]}
+      separate_b: {members: [sister_b]}
+    marital_units:
+      parent_a: {members: [parent_a]}
+      child_a: {members: [child_a]}
+      mother_a: {members: [mother_a]}
+      parent_b: {members: [parent_b]}
+      child_b: {members: [child_b]}
+      sister_b: {members: [sister_b]}
+    spm_units:
+      a: {members: [parent_a, child_a, mother_a]}
+      b: {members: [parent_b, child_b, sister_b]}
+    households:
+      a: {members: [parent_a, child_a, mother_a], state_code: CT}
+      b: {members: [parent_b, child_b, sister_b], state_code: CT}
+  output:
+    ct_tfa_unit_size: {2026-01: [3, 2]}
+    ct_tfa_countable_income_at_application: {2026-01: [2770, 360]}
+    ct_tfa: [0, 8668]

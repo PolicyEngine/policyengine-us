@@ -11,7 +11,15 @@ metadata:
   reference:
     - title: HUD FY2025 Fair Market Rent Schedule, Burlington-South Burlington MSA
       href: https://www.huduser.gov/portal/datasets/fmr/fmr2025/FY2025_FMR_Schedule.pdf#page=51
+    - title: HUD FY 2026 Fair Market Rents
+      href: https://www.federalregister.gov/documents/2025/08/22/2025-16060
+    - title: HUD FY 2027 Fair Market Rents
+      href: https://www.huduser.gov/portal/datasets/fmr/fmr2027/FY27_FMRs.xlsx
 3:
   2025-01-01: 2_491
+  2026-01-01: 2_745
+  2027-01-01: 2_733
 4:
   2025-01-01: 2_567
+  2026-01-01: 2_833
+  2027-01-01: 2_845

@@ -1,0 +1,315 @@
+# Publication 501, Joint Return Test: whether a couple files only to get back
+# withheld or estimated tax is asked of each year's return. An answer for one
+# year therefore doesn't change the next year's credit.
+#
+# Each Texas couple has $30,000 of wages in 2025. The 2024 guideline for two is
+# $20,440 and $30,000 / $20,440 = 146%. Below 150% the 2025 contribution is 0%
+# of income, so the credit is the whole benchmark of 12 * $1,200 = $14,400. A
+# couple who file only for a refund in 2025 claim none of it.
+
+- name: An answer for 2024 leaves the 2025 credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head_a:
+        age: 35
+        employment_income: 30_000
+        is_aca_ptc_eligible: true
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: true
+      spouse_a:
+        age: 34
+        is_aca_ptc_eligible: true
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: true
+    tax_units:
+      couple_a:
+        members: [head_a, spouse_a]
+        filing_status: JOINT
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: true
+        slcsp: 14_400
+        aca_joint_return_refund_only: {2024: true}
+    households:
+      home_a:
+        members: [head_a, spouse_a]
+        state_code: TX
+  output:
+    # 12 * $1,200 - 0% * $30,000 = $14,400.
+    files_return_for_aca_ptc: true
+    aca_ptc: 14_400
+    used_aca_ptc: 14_400
+
+- name: An answer for 2025 ends the 2025 credit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head_a:
+        age: 35
+        employment_income: 30_000
+        is_aca_ptc_eligible: true
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: true
+      spouse_a:
+        age: 34
+        is_aca_ptc_eligible: true
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: true
+    tax_units:
+      couple_a:
+        members: [head_a, spouse_a]
+        filing_status: JOINT
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: true
+        slcsp: 14_400
+        aca_joint_return_refund_only: {2025: true}
+    households:
+      home_a:
+        members: [head_a, spouse_a]
+        state_code: TX
+  output:
+    # The return claims no credit.
+    files_return_for_aca_ptc: false
+    aca_ptc: 0
+    used_aca_ptc: 0
+
+- name: An answer for 2024 beside a couple who answer for 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head_a:
+        age: 35
+        employment_income: 30_000
+        is_aca_ptc_eligible: true
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: true
+      spouse_a:
+        age: 34
+        is_aca_ptc_eligible: true
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: true
+      head_b:
+        age: 35
+        employment_income: 30_000
+        is_aca_ptc_eligible: true
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: true
+      spouse_b:
+        age: 34
+        is_aca_ptc_eligible: true
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: true
+    tax_units:
+      couple_a:
+        members: [head_a, spouse_a]
+        filing_status: JOINT
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: true
+        slcsp: 14_400
+        aca_joint_return_refund_only: {2024: true}
+      couple_b:
+        members: [head_b, spouse_b]
+        filing_status: JOINT
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: true
+        slcsp: 14_400
+        aca_joint_return_refund_only: {2025: true}
+    households:
+      home_a:
+        members: [head_a, spouse_a]
+        state_code: TX
+      home_b:
+        members: [head_b, spouse_b]
+        state_code: TX
+  output:
+    # Only the second couple's 2025 return is for a refund alone.
+    files_return_for_aca_ptc: [true, false]
+    aca_ptc: [14_400, 0]
+    used_aca_ptc: [14_400, 0]
+
+- name: An answer for 2025 beside a couple who answer for 2024
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head_a:
+        age: 35
+        employment_income: 30_000
+        is_aca_ptc_eligible: true
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: true
+      spouse_a:
+        age: 34
+        is_aca_ptc_eligible: true
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: true
+      head_b:
+        age: 35
+        employment_income: 30_000
+        is_aca_ptc_eligible: true
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: true
+      spouse_b:
+        age: 34
+        is_aca_ptc_eligible: true
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: true
+    tax_units:
+      couple_a:
+        members: [head_a, spouse_a]
+        filing_status: JOINT
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: true
+        slcsp: 14_400
+        aca_joint_return_refund_only: {2025: true}
+      couple_b:
+        members: [head_b, spouse_b]
+        filing_status: JOINT
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: true
+        slcsp: 14_400
+        aca_joint_return_refund_only: {2024: true}
+    households:
+      home_a:
+        members: [head_a, spouse_a]
+        state_code: TX
+      home_b:
+        members: [head_b, spouse_b]
+        state_code: TX
+  output:
+    # Only the first couple's 2025 return is for a refund alone.
+    files_return_for_aca_ptc: [false, true]
+    aca_ptc: [0, 14_400]
+    used_aca_ptc: [0, 14_400]
+
+- name: An answer for 2024 beside a couple without an answer
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head_a:
+        age: 35
+        employment_income: 30_000
+        is_aca_ptc_eligible: true
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: true
+      spouse_a:
+        age: 34
+        is_aca_ptc_eligible: true
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: true
+      head_b:
+        age: 35
+        employment_income: 30_000
+        is_aca_ptc_eligible: true
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: true
+      spouse_b:
+        age: 34
+        is_aca_ptc_eligible: true
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: true
+    tax_units:
+      couple_a:
+        members: [head_a, spouse_a]
+        filing_status: JOINT
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: true
+        slcsp: 14_400
+        aca_joint_return_refund_only: {2024: true}
+      couple_b:
+        members: [head_b, spouse_b]
+        filing_status: JOINT
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: true
+        slcsp: 14_400
+    households:
+      home_a:
+        members: [head_a, spouse_a]
+        state_code: TX
+      home_b:
+        members: [head_b, spouse_b]
+        state_code: TX
+  output:
+    # Neither couple answered for 2025: $14,400 each.
+    files_return_for_aca_ptc: [true, true]
+    aca_ptc: [14_400, 14_400]
+    used_aca_ptc: [14_400, 14_400]
+
+- name: A couple without an answer beside an answer for 2024
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head_a:
+        age: 35
+        employment_income: 30_000
+        is_aca_ptc_eligible: true
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: true
+      spouse_a:
+        age: 34
+        is_aca_ptc_eligible: true
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: true
+      head_b:
+        age: 35
+        employment_income: 30_000
+        is_aca_ptc_eligible: true
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: true
+      spouse_b:
+        age: 34
+        is_aca_ptc_eligible: true
+        pays_aca_premium: true
+        is_aca_marketplace_enrollee: true
+    tax_units:
+      couple_a:
+        members: [head_a, spouse_a]
+        filing_status: JOINT
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: true
+        slcsp: 14_400
+      couple_b:
+        members: [head_b, spouse_b]
+        filing_status: JOINT
+        tax_unit_is_filer: true
+        takes_up_aca_if_eligible: true
+        slcsp: 14_400
+        aca_joint_return_refund_only: {2024: true}
+    households:
+      home_a:
+        members: [head_a, spouse_a]
+        state_code: TX
+      home_b:
+        members: [head_b, spouse_b]
+        state_code: TX
+  output:
+    # Neither couple answered for 2025: $14,400 each.
+    files_return_for_aca_ptc: [true, true]
+    aca_ptc: [14_400, 14_400]
+    used_aca_ptc: [14_400, 14_400]
+
+- name: An answer for 2026 leaves Washington's 2027 state aid
+  # At $31,000 the couple accept the 2027 credit, so both members get
+  # Washington's amount for 2027: 2 * 12 * $35 = $840.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 62, social_security_retirement: 31_000}
+      b: {age: 60}
+    tax_units:
+      couple:
+        members: [a, b]
+        filing_status: JOINT
+        takes_up_aca_if_eligible: true
+        aca_joint_return_refund_only: {2026: true}
+    households:
+      home: {members: [a, b], state_code: WA}
+  output:
+    aca_joint_return_refund_only: false
+    wa_cascade_care_savings: 840

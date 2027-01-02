@@ -2,8 +2,17 @@ from policyengine_us.model_api import *
 
 
 class dc_ui_quarters_with_wages(Variable):
-    """District of Columbia UI quarters with wages. This is a direct input because
-    PolicyEngine cannot derive the number of quarters with wages from annual data. It defaults to zero.
+    documentation = """
+    Number of base-period quarters in which covered wages were received, for
+    the claim being modeled. dc_ui_base_period_wages says which quarters and
+    which wages to use, and which to leave out. Count all of them here, even
+    those the law may take away because of an earlier claim. What is left after
+    that goes in dc_ui_quarters_with_wages_after_removal.
+
+    A later year without its own value keeps the last number entered.
+
+    Direct input, zero by default; annual data cannot derive the number of
+    quarters with wages.
     """
 
     value_type = int

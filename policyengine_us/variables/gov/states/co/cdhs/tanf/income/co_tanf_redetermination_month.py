@@ -7,10 +7,14 @@ class co_tanf_redetermination_month(Variable):
     label = "Colorado Works child support redetermination month"
     documentation = (
         "Calendar month (1–12) of a renewal in the annual budget. "
-        "The default of 0 uses the first month of the budget for enrolled units. "
+        "From April 2017, blank or zero means the first budget month and "
+        "six months later for enrolled units (§§ 3.605.5.C and 3.606.1.E). "
         "For units enrolled at the start, either renewal identifies both "
         "decisions six months apart. Otherwise only the named month counts "
-        "and only if enrolled then. After denial, aid resumes at the next "
+        "and only if enrolled then. Report zero current support each month "
+        "after payments stop. Six missing reports preserve a denial, which "
+        "can cost $3,720 for a parent with two children in 2026. "
+        "After denial, aid resumes at the next "
         "passing renewal. Section 3.604.4.C allows earlier reapplication, "
         "but the model does not know whether the family reapplied."
     )

@@ -13,4 +13,9 @@ class ca_scc_general_assistance(Variable):
     def formula(spm_unit, period, parameters):
         base = spm_unit("ca_scc_general_assistance_base_amount", period)
         countable = spm_unit("ca_scc_general_assistance_countable_income", period)
-        return base - max_(countable, 0)
+        grant = base - max_(countable, 0)
+        if period.start.year >= 2025:
+            return min_(
+                grant, spm_unit("ca_scc_general_assistance_separate_cases", period)
+            )
+        return grant

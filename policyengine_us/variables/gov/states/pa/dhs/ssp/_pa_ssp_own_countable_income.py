@@ -16,11 +16,15 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ism.ssi_pmv_applie
 )
 
 
-def pa_ssp_own_countable_income(person, period, parameters):
+def pa_ssp_own_countable_income(
+    person, period, parameters, counts_in_kind_support=True
+):
     """One person's SSI countable income without the spouse's, in float64.
 
     This is the month's budget times twelve. The student exclusion and in-kind
     support can differ between months, and yearly amounts keep their cents.
+    Medicaid's tests leave in-kind support out where the state's rules do. The
+    supplement counts it.
     """
     year = period.this_year
 
@@ -72,6 +76,7 @@ def pa_ssp_own_countable_income(person, period, parameters):
         actual = ssi_own_shelter_support_value(person, period).astype(float)
         value = where(actual > 0, min_(presumed, actual), presumed)
         in_kind = helped * np.round(value * MONTHS_IN_YEAR, 2)
+    in_kind = in_kind * counts_in_kind_support
 
     # Halving earnings leaves half cents.
     return np.round(

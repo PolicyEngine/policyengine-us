@@ -7,6 +7,7 @@ values:
   2024-01-01: 81
   2025-01-01: 83
   2026-01-01: 85
+  2027-01-01: 87
 
 metadata:
   unit: currency-USD
@@ -15,6 +16,8 @@ metadata:
   reference:
     - title: S.C. Code Regs. 126-910(G)
       href: https://www.law.cornell.edu/regulations/south-carolina/R-126-910
+    - title: SCDHHS MB# 26-061 - 2027 COLA Adjustments for CRCFs
+      href: https://www.scdhhs.gov/communications/social-security-and-supplemental-security-income-cost-living-increases-and
     - title: SCDHHS MB# 26-001 - 2026 COLA Adjustments
       href: https://www.scdhhs.gov/communications/social-security-and-supplemental-security-income-cost-living-adjustment-increases-0
     - title: SCDHHS 2025 COLA Bulletin

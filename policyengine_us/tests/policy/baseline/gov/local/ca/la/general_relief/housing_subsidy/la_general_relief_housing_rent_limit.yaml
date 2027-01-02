@@ -1,0 +1,249 @@
+# DPSS 46-103. Rent inputs are annual. The grant before rent is $221 or $375.
+- name: Single participant at $600 a month
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input: &single
+    age: {2026: 40}
+    rent: {2026: 7200}
+    state_code: {2026: CA}
+    in_la: {2026: true}
+    is_homeless: {2026: true}
+    la_general_relief_housing_subsidy_program_eligible: {2026: true}
+  # $7,200 > $575 x 12. No aid or contribution, so cash is $221 x 12 = $2,652.
+  output:
+    la_general_relief_housing_subsidy_amount: 0.0000
+    la_general_relief_rent_contribution: 0.0000
+    la_general_relief_housing_subsidy: 0.0000
+    la_general_relief_housing_subsidy_paid: {2026-06: 0.0000, 2026: 0.0000}
+    la_general_relief: {2026-06: 221.0000, 2026: 2652.0000}
+
+- name: Single participant one cent above the monthly maximum
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *single
+    rent: {2026: 6900.12}
+  # $6,900.12 > $6,900. No payment, cash = $221 - $0.
+  output: &single_no_payment
+    la_general_relief_housing_subsidy_amount: 0.0000
+    la_general_relief_rent_contribution: 0.0000
+    la_general_relief_housing_subsidy: 0.0000
+    la_general_relief_housing_subsidy_paid: 0.0000
+    la_general_relief: 221.0000
+
+- name: Single participant exactly at the maximum
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *single
+    rent: {2026: 6900}
+  # $6,900 / 12 = $475 aid + $100 contribution. Cash = $221 - $100.
+  output: &single_full_payment
+    la_general_relief_housing_subsidy_amount: 475.0000
+    la_general_relief_rent_contribution: 100.0000
+    la_general_relief_housing_subsidy: 575.0000
+    la_general_relief_housing_subsidy_paid: 475.0000
+    la_general_relief: 121.0000
+
+- name: Single participant one cent below the monthly maximum
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *single
+    rent: {2026: 6899.88}
+  # min($475 + $100, $6,899.88 / 12) = $574.99. Aid = $574.99 - $100, cash = $221 - $100.
+  output:
+    la_general_relief_housing_subsidy_amount: 475.0000
+    la_general_relief_rent_contribution: 100.0000
+    la_general_relief_housing_subsidy: 574.9900
+    la_general_relief_housing_subsidy_paid: 474.9900
+    la_general_relief: 121.0000
+
+- name: Single participant without rent
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *single
+    rent: {2026: 0}
+  # min($475, $0) = $0. No contribution, cash = $221.
+  output: *single_no_payment
+
+- name: Spouses filing separately at $1,200 a month
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input: &couple
+    people:
+      a: {age: {2026: 40}, rent: {2026: 14400}}
+      b: &adult {age: {2026: 40}}
+    families:
+      pair: &pair {members: [a, b]}
+    marital_units:
+      pair: *pair
+    tax_units: &separate
+      a: {members: [a]}
+      b: {members: [b]}
+    spm_units:
+      pair: {members: [a, b], la_general_relief_housing_subsidy_program_eligible: {2026: true}}
+    households:
+      pair: {members: [a, b], in_la: {2026: true}, state_code: {2026: CA}, is_homeless: {2026: true}}
+  # $14,400 > $1,150 x 12. No aid or contribution, cash = $375 x 12 = $4,500.
+  output:
+    la_general_relief_housing_subsidy_amount: 0.0000
+    la_general_relief_rent_contribution: 0.0000
+    la_general_relief_housing_subsidy: 0.0000
+    la_general_relief_housing_subsidy_paid: {2026-06: 0.0000, 2026: 0.0000}
+    la_general_relief: {2026-06: 375.0000, 2026: 4500.0000}
+
+- name: Spouses filing separately one cent above the monthly maximum
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      a: {age: {2026: 40}, rent: {2026: 13800.12}}
+      b: *adult
+  # $13,800.12 > $13,800. No payment, cash = $375 - $0.
+  output: &couple_no_payment
+    la_general_relief_housing_subsidy_amount: 0.0000
+    la_general_relief_rent_contribution: 0.0000
+    la_general_relief_housing_subsidy: 0.0000
+    la_general_relief_housing_subsidy_paid: 0.0000
+    la_general_relief: 375.0000
+
+- name: Spouses filing separately exactly at the maximum
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      a: {age: {2026: 40}, rent: {2026: 13800}}
+      b: *adult
+  # $13,800 / 12 = $950 aid + $200 contribution. Cash = $375 - $200.
+  output:
+    la_general_relief_housing_subsidy_amount: 950.0000
+    la_general_relief_rent_contribution: 200.0000
+    la_general_relief_housing_subsidy: 1150.0000
+    la_general_relief_housing_subsidy_paid: 950.0000
+    la_general_relief: 175.0000
+
+- name: Joint filers at $1,200 a month
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    families:
+      pair: {members: [a, b], is_married: {2026: true}}
+    tax_units:
+      pair: *pair
+  # $14,400 / 12 > $1,150 on a joint return too. Cash = $375 - $0.
+  output: *couple_no_payment
+
+- name: Housemates with a shared $1,000 rent
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      a: {age: {2026: 40}, rent: {2026: 12000}}
+      b: *adult
+    families: *separate
+    marital_units: *separate
+  # $1,000 may be $500 each. Keep $475 + $100 and $221 - $100 cash.
+  output: *single_full_payment
+
+- name: Spouse ineligible for aid with $600 shared rent
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      a: {age: {2026: 40}, rent: {2026: 7200}}
+      b: {age: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}}
+  # $600 covers two people but only one participant. Keep $475 + $100 and $221 - $100 cash.
+  output: *single_full_payment
+
+- name: December before the first full year of the schedule
+  period: 2021-12
+  absolute_error_margin: 0.001
+  input:
+    age: {2021: 40}
+    rent: {2021: 7200}
+    state_code: {2021: CA}
+    in_la: {2021: true}
+    is_homeless: {2021: true}
+    la_general_relief_housing_subsidy_program_eligible: {2021: true}
+  # Before 2022 keep min($600, $475 + $100) and $221 - $100 cash.
+  output: *single_full_payment
+
+- name: January of the first full year of the schedule
+  period: 2022-01
+  absolute_error_margin: 0.001
+  input:
+    age: {2022: 40}
+    rent: {2022: 7200}
+    state_code: {2022: CA}
+    in_la: {2022: true}
+    is_homeless: {2022: true}
+    la_general_relief_housing_subsidy_program_eligible: {2022: true}
+  # $7,200 / 12 > $575. No payment, cash = $221 - $0.
+  output: *single_no_payment
+
+- name: Single above and at limit, couple above limit and housemates together
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input: &mixed
+    people:
+      high: {age: {2026: 40}, rent: {2026: 7200}}
+      exact: {age: {2026: 40}, rent: {2026: 6900}}
+      a: {age: {2026: 40}, rent: {2026: 14400}}
+      b: *adult
+      c: {age: {2026: 40}, rent: {2026: 12000}}
+      d: *adult
+    families: &groups
+      high: {members: [high]}
+      exact: {members: [exact]}
+      pair: *pair
+      c: {members: [c]}
+      d: {members: [d]}
+    marital_units: *groups
+    tax_units:
+      <<: *separate
+      high: {members: [high]}
+      exact: {members: [exact]}
+      c: {members: [c]}
+      d: {members: [d]}
+    spm_units:
+      high: &high {members: [high], la_general_relief_housing_subsidy_program_eligible: {2026: true}}
+      exact: &exact {members: [exact], la_general_relief_housing_subsidy_program_eligible: {2026: true}}
+      pair: &spouses {members: [a, b], la_general_relief_housing_subsidy_program_eligible: {2026: true}}
+      shared: &shared {members: [c, d], la_general_relief_housing_subsidy_program_eligible: {2026: true}}
+    households:
+      high: &home {members: [high], in_la: {2026: true}, state_code: {2026: CA}, is_homeless: {2026: true}}
+      exact: {<<: *home, members: [exact]}
+      pair: {<<: *home, members: [a, b]}
+      shared: {<<: *home, members: [c, d]}
+  # $600 and $1,200 exceed the limits. Only the $575 and shared cases pay $475 + $100, leaving $121.
+  output:
+    la_general_relief_housing_subsidy_amount: [0.0000, 475.0000, 0.0000, 475.0000]
+    la_general_relief_rent_contribution: [0.0000, 100.0000, 0.0000, 100.0000]
+    la_general_relief_housing_subsidy: [0.0000, 575.0000, 0.0000, 575.0000]
+    la_general_relief_housing_subsidy_paid: [0.0000, 475.0000, 0.0000, 475.0000]
+    la_general_relief: [221.0000, 121.0000, 375.0000, 121.0000]
+
+- name: Same four SPM units in reverse order
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *mixed
+    spm_units:
+      shared: *shared
+      pair: *spouses
+      exact: *exact
+      high: *high
+  # Shared and exact keep $475 + $100 and $121 cash. The other two retain $375 and $221.
+  output:
+    la_general_relief_housing_subsidy_amount: [475.0000, 0.0000, 475.0000, 0.0000]
+    la_general_relief_rent_contribution: [100.0000, 0.0000, 100.0000, 0.0000]
+    la_general_relief_housing_subsidy: [575.0000, 0.0000, 575.0000, 0.0000]
+    la_general_relief_housing_subsidy_paid: [475.0000, 0.0000, 475.0000, 0.0000]
+    la_general_relief: [121.0000, 375.0000, 121.0000, 221.0000]

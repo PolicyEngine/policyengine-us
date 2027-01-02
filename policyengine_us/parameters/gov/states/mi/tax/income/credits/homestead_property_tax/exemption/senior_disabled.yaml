@@ -19,6 +19,7 @@ brackets:
   - threshold:
       2018-01-01: 6_000
     amount:
+      2017-01-01: 0.035
       2018-01-01: 0.032
       
 metadata:
