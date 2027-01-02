@@ -171,6 +171,12 @@ def first_month(spm_unit, period, programs, parameters):
             ):
                 # A blank qualifies from January only if the student gets a grant.
                 hidden = hidden & qualifies_for_pell(spm_unit, period, parameters)
+            if name == "tanf" and hidden.any():
+                hidden = (
+                    hidden
+                    & spm_unit("takes_up_tanf_if_eligible", period)
+                    & (spm_unit("tanf_if_takes_up", period) > 0)
+                )
             first = where(hidden, 1, first)
     if by_month:
         for number, month in enumerate(period.get_subperiods(MONTH), 1):
@@ -179,7 +185,19 @@ def first_month(spm_unit, period, programs, parameters):
                 if name in PERSON_ANSWERS + UNIT_ANSWERS:
                     received = received | last_own_answer(spm_unit, name, month)
                 else:
-                    received = received | hidden_by_entry(spm_unit, name, month)
+                    hidden = hidden_by_entry(spm_unit, name, month)
+                    # Keep EBB's treatment of blank SNAP before ACP began.
+                    if (
+                        name == "snap"
+                        and hidden.any()
+                        and parameters(period).gov.fcc.acp.amount.standard > 0
+                    ):
+                        hidden = (
+                            hidden
+                            & spm_unit("takes_up_snap_if_eligible", period)
+                            & (spm_unit("snap_if_takes_up", month) > 0)
+                        )
+                    received = received | hidden
             if "wic" in by_month:
                 received = received | tanf_hidden_from_wic(spm_unit, month)
             first = where((first == NO_MONTH) & received, number, first)
@@ -241,6 +259,14 @@ def first_month_of_meals(spm_unit, period, parameters):
     # Household eligibility can restore a masked approval, but its start
     # still depends on the months of assistance below.
     household_category = spm_unit("meets_school_meal_categorical_eligibility", period)
+    hidden_category = hidden_by_entry(
+        spm_unit, "meets_school_meal_categorical_eligibility", period
+    )
+    own_receipt = first_month(
+        spm_unit, period, ["receives_snap", "receives_tanf"], parameters
+    )
+    own_start = where(spm_unit("tanf", period) > 0, 1, own_receipt)
+    household_category = household_category | (hidden_category & (own_start < NO_MONTH))
     qualifies = own | (spm_unit.any(in_school) & household_category)
     masked = (
         masked_school
@@ -255,6 +281,7 @@ def first_month_of_meals(spm_unit, period, parameters):
     # Coverage runs from the first month of SNAP or TANF through December.
     covered = spm_unit("school_meal_categorical_eligibility_months", period)
     starts = where(covered > 0, NO_MONTH - covered, 1)
+    starts = where(hidden_category & (covered == 0), own_start, starts)
     receipt = ["snap", "receives_snap", "receives_tanf"]
     starts = min_(starts, first_month(spm_unit, period, receipt, parameters))
     first = where(approved, where(all_year, 1, starts), NO_MONTH)

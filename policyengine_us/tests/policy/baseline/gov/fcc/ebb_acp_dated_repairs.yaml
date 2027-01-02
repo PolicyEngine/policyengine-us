@@ -392,3 +392,157 @@
       b: {<<: *april_tanf, members: [b, d]}
   # Independent approval gives 12 x $30 = $360. April–December gives 9 x $30 = $270.
   output: {acp: [360.0000, 270.0000]}
+
+- name: Own January TANF beside both reported meal approval and category
+  period: 2023
+  input: &category_pair
+    people: *school_families
+    tax_units: *families
+    households: *non_tribal_fl
+    spm_units:
+      a: *january_tanf
+      b: &both_meals {<<: *reported_meals, meets_school_meal_categorical_eligibility: true}
+  # 7 CFR 245.6(c)(1) and 47 USC 1752. January and July TANF cover
+  # both school years, matching approval for 12 x $30 = $360 each.
+  output: {acp: [360.0000, 360.0000]}
+
+- name: Own January TANF after both reported meal approval and category
+  period: 2023
+  input:
+    <<: *category_pair
+    spm_units:
+      a: {<<: *both_meals, members: [a, c]}
+      b: {<<: *january_tanf, members: [b, d]}
+  # Approval and January/July TANF each cover 12 x $30 = $360.
+  output: {acp: [360.0000, 360.0000]}
+
+- name: Own April TANF beside both reported meal approval and category
+  period: 2023
+  input:
+    <<: *category_pair
+    spm_units:
+      a: *april_tanf
+      b: *both_meals
+  # April–June and July–December give 9 x $30 = $270. Approval gives 12 x $30 = $360.
+  output:
+    acp: [270.0000, 360.0000]
+    acp_monthly:
+      2023-03: [0.0000, 30.0000]
+      2023-04: [30.0000, 30.0000]
+      2023-05: [30.0000, 30.0000]
+
+- name: Own April TANF after both reported meal approval and category
+  period: 2023
+  input:
+    <<: *category_pair
+    spm_units:
+      a: {<<: *both_meals, members: [a, c]}
+      b: {<<: *april_tanf, members: [b, d]}
+  # Approval gives 12 x $30 = $360. April and July TANF give 9 x $30 = $270.
+  output: {acp: [360.0000, 270.0000]}
+
+- name: Own December SNAP beside a Tribal net bill and zero TANF
+  period: 2022
+  input: &oh_pair
+    people: *workers
+    tax_units: *returns
+    households: *tribal
+    spm_units:
+      a: *late
+      b: &net_tanf {members: [b], broadband_cost_after_lifeline: 1200, tanf: 0, receives_snap: {2022-12: true}}
+  # 47 USC 1752. Both net bills exceed $75. December alone gives 1 x $75 each.
+  output: {acp: [75.0000, 75.0000]}
+
+- name: Own December SNAP after a Tribal net bill and zero TANF
+  period: 2022
+  input:
+    <<: *oh_pair
+    spm_units:
+      a: {<<: *net_tanf, members: [a]}
+      b: {<<: *late, members: [b]}
+  # One qualifying month each at the Tribal cap of $75.
+  output: {acp: [75.0000, 75.0000]}
+
+- name: Own December SNAP beside only zero TANF
+  period: 2022
+  input:
+    <<: *oh_pair
+    spm_units:
+      a: *late
+      b: {members: [b], tanf: 0}
+  # December pays 1 x $75. No service costs give $0.
+  output: {acp: [75.0000, 0.0000]}
+
+- name: Own December SNAP after only zero TANF
+  period: 2022
+  input:
+    <<: *oh_pair
+    spm_units:
+      a: {members: [a], tanf: 0}
+      b: {<<: *late, members: [b]}
+  # No service costs give $0. December pays 1 x $75.
+  output: {acp: [0.0000, 75.0000]}
+
+- name: Own December SNAP beside a net bill and zero SNAP
+  period: 2022
+  input: &oh_non_tribal
+    <<: *oh_pair
+    households: *homes
+    spm_units:
+      a: *late
+      b: &net_snap {members: [b], broadband_cost_after_lifeline: 1200, snap: 0, receives_snap: {2022-12: true}}
+  # 47 USC 1752. Both net bills exceed $30. December alone gives 1 x $30 each.
+  output: {acp: [30.0000, 30.0000]}
+
+- name: Own December SNAP after a net bill and zero SNAP
+  period: 2022
+  input:
+    <<: *oh_non_tribal
+    spm_units:
+      a: {<<: *net_snap, members: [a]}
+      b: {<<: *late, members: [b]}
+  # December alone gives 1 x $30 each outside Tribal lands.
+  output: {acp: [30.0000, 30.0000]}
+
+- name: Own December SNAP beside only zero SNAP
+  period: 2022
+  input:
+    <<: *oh_non_tribal
+    spm_units:
+      a: *late
+      b: {members: [b], snap: 0}
+  # December pays 1 x $30. No service costs give $0.
+  output: {acp: [30.0000, 0.0000]}
+
+- name: Own December SNAP after only zero SNAP
+  period: 2022
+  input:
+    <<: *oh_non_tribal
+    spm_units:
+      a: {members: [a], snap: 0}
+      b: {<<: *late, members: [b]}
+  # No service costs give $0. December pays 1 x $30.
+  output: {acp: [0.0000, 30.0000]}
+
+- name: Own approval blank beside a reported approval for ACP
+  period: 2023
+  input:
+    <<: *category_pair
+    spm_units:
+      a: &december_pupil {members: [a, c], broadband_cost: 1440, snap: 0, receives_snap: {2023-12: true}}
+      b: *reported_meals
+  # Without Community Eligibility Provision enrollment, December pays 1 x $30.
+  # Under 47 CFR 54.1800(j)(3), enrollment would give 12 x $30 = $360
+  # like the approved family, but the blank entry cannot show it.
+  output: {acp: [30.0000, 360.0000]}
+
+- name: Own approval entered for a Community Eligibility Provision pupil
+  period: 2023
+  input:
+    <<: *category_pair
+    spm_units:
+      a: {<<: *december_pupil, is_approved_for_free_or_reduced_price_school_meals: true}
+      b: *reported_meals
+  # 47 CFR 54.1800(j)(3). Approval represents school enrollment for ACP.
+  # Both families qualify for 12 x $30 = $360.
+  output: {acp: [360.0000, 360.0000]}
