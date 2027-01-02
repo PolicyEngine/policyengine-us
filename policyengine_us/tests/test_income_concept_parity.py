@@ -523,6 +523,7 @@ FORMULA_READS = {
     "wi_cts": RECEIPT,
     "wi_ssi_e": SPLITS,
     "wi_ssp_regular": COUNTS,
+    "wi_works": f"{INCOME_TEST} and {RECEIPT}",
     # The supplement goes to couples on SSI, so it asks whether the spouse gets it.
     "wy_ssp": RECEIPT,
 }
@@ -749,6 +750,7 @@ RULED_READS = {
     "wa_sfa": {"child_support_received", "ssi"},
     "wa_tanf": {"child_support_received", "ssi"},
     "wi_cts": {"ssi", "wi_ssp_regular"},
+    "wi_works": {"ssi", "wi_ssi_e", "wi_ssp", "wi_ssp_regular"},
     "wy_ssp": {"ssi"},
 }
 # Ruled formulas that read a variable by a name they compute, in their own text
@@ -839,6 +841,8 @@ READS_BY_COMPUTED_NAME = {
     "wa_rca",
     "wa_sfa",
     "wa_tanf",
+    # qualified_applicants checks receipt of wi_ssi_e, wi_ssp and wi_ssp_regular.
+    "wi_works",
     # They look up entered SSI through monthly_input and payment_allocation, to
     # tell an older claim from one based on age (_ssi_age_attainment.py).
     "ca_state_supplement_person",
