@@ -1,7 +1,26 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
+    income_is_in_case,
+)
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.gov.states.ky.dcbs.ktap.income.ky_ktap_gross_earned_income import (
     gross_without_losses,
+    is_clear_member,
 )
+
+
+def farm_rent(person, period):
+    """MS 2770 D.2, revised September 1, 2021: farm profit without own work."""
+    year = period.this_year
+    rent = max_(person("farm_rent_income", year), 0)
+    if period.start < (2021, 9, 1) or not np.any(rent > 0):
+        return np.zeros(person.count)
+    included = income_is_in_case(person, year) & is_clear_member(person, year)
+    # An entered monthly total already holds the rent.
+    entered = reported(person, "tanf_gross_unearned_income", period)
+    return where(included & ~entered, rent, 0) / MONTHS_IN_YEAR
 
 
 class ky_ktap_gross_unearned_income(Variable):
@@ -11,6 +30,7 @@ class ky_ktap_gross_unearned_income(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
+        # PDF pages 135, 151-152
         "https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIII.pdf#page=135",
         "https://apps.legislature.ky.gov/law/kar/downloads/docs/13744/document.engrossed.pdf#page=8",
         "https://apps.legislature.ky.gov/law/kar/downloads/docs/10142/document.engrossed.pdf#page=8",
@@ -28,6 +48,7 @@ class ky_ktap_gross_unearned_income(Variable):
             parameters(period).gov.hhs.tanf.cash.income.sources,
             ("rental_income",),
         )
+        income = income + farm_rent(person, period)
         gross_unearned = spm_unit.sum(
             where(
                 member,

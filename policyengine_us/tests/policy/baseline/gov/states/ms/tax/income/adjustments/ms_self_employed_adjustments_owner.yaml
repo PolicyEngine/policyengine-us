@@ -1,0 +1,343 @@
+# Form 80-105 lines 58 and 51 follow the business earnings of the insured
+# or plan participant under IRC 162(l)(2)(A) and 404(a)(8)(C).
+# Half the SE tax is 80,000 * .9235 * .153 / 2 = 5,651.82.
+- name: Sole owner takes the health insurance adjustment
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &base
+    people:
+      a: &owner {age: 45, self_employment_income: 80_000}
+      b: &worker {age: 43, employment_income: 4_000}
+    tax_units:
+      unit: &health {members: [a, b], self_employed_health_insurance_ald: 4_000}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: MS}
+  output: &sole
+    # (74,348.18 - 4,000 - 12,000 - 4,600 - 10,000) * .044
+    ms_self_employed_health_insurance_adjustment: [4000.0000, 0.0000]
+    ms_income_tax_before_credits_unit: 1924.9199
+
+- name: Sole owner takes the retirement adjustment
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    tax_units: &retirement
+      unit: {members: [a, b], self_employed_pension_contribution_ald: 4_000}
+  output:
+    # The same 4,000 reduces the owner's taxable excess to 43,748.18.
+    ms_self_employed_retirement_adjustment: [4000.0000, 0.0000]
+    ms_income_tax_before_credits_unit: 1924.9199
+
+- name: Both adjustments belong to the sole owner
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &both
+    <<: *base
+    tax_units:
+      unit: {<<: *health, self_employed_pension_contribution_ald: 4_000}
+  output:
+    # (43,748.18 - 4,000) * .044
+    ms_self_employed_health_insurance_adjustment: [4000.0000, 0.0000]
+    ms_self_employed_retirement_adjustment: [4000.0000, 0.0000]
+    ms_income_tax_before_credits_unit: 1748.9199
+
+- name: Insurance cannot reduce the other spouse's wages
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &low
+    <<: *base
+    people:
+      a: {age: 45, self_employment_income: 9_000}
+      b: {age: 43, employment_income: 80_000}
+  output:
+    # Owner below 10,000. Wages pay (80,000 - 16,600 - 10,000) * .044.
+    ms_self_employed_health_insurance_adjustment: [4000.0000, 0.0000]
+    ms_income_tax_before_credits_unit: 2349.6000
+
+- name: Retirement cannot reduce the other spouse's wages
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *low
+    tax_units: *retirement
+  output:
+    # Only the wage earner pays tax, 53,400 * .044.
+    ms_self_employed_retirement_adjustment: [4000.0000, 0.0000]
+    ms_income_tax_before_credits_unit: 2349.6000
+
+- name: Changing the head label leaves the deduction with the owner
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    people:
+      a: {<<: *owner, is_tax_unit_head: false, is_tax_unit_spouse: true}
+      b: {<<: *worker, is_tax_unit_head: true, is_tax_unit_spouse: false}
+  # The owner's excess remains 43,748.18 at 4.4%.
+  output: *sole
+
+- name: Both columns exceed the threshold
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    people:
+      a: *owner
+      b: {age: 43, employment_income: 60_000}
+  output:
+    # (74,348.18 + 60,000 - 4,000 - 16,600 - 20,000) * .044
+    ms_self_employed_health_insurance_adjustment: [4000.0000, 0.0000]
+    ms_income_tax_before_credits_unit: 4124.9199
+
+- name: One dollar of earnings makes a second owner possible
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    people:
+      a: *owner
+      b: {<<: *worker, self_employment_income: 1}
+  output: &split
+    # 4,000 / 2 each. (47,748.18 - 2,000) * .044
+    ms_self_employed_health_insurance_adjustment: [2000.0000, 2000.0000]
+    ms_income_tax_before_credits_unit: 2012.9199
+
+- name: Zero earnings leave one owner
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    people:
+      a: *owner
+      b: {<<: *worker, self_employment_income: 0}
+  # (47,748.18 - 4,000) * .044
+  output: *sole
+
+- name: A loss supplies no earned income for a plan
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    people:
+      a: *owner
+      b: {<<: *worker, self_employment_income: -1_000}
+  # The second column stays below 10,000. The owner pays 43,748.18 * .044.
+  output: *sole
+
+- name: Two businesses leave the plan owner unknown
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    people:
+      a: *owner
+      b: &second {age: 43, self_employment_income: 4_000}
+  # Each takes 2,000. Only 45,748.18 is taxed at 4.4%.
+  output: *split
+
+- name: Wages alone cannot identify an owner
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    people:
+      a: &wages {age: 45, employment_income: 80_000}
+      b: *worker
+  output: &unknown
+    # Each takes 2,000. (80,000 - 2,000 - 16,600 - 10,000) * .044
+    ms_self_employed_health_insurance_adjustment: [2000.0000, 2000.0000]
+    ms_income_tax_before_credits_unit: 2261.6000
+
+- name: A personal amount overrides inferred ownership
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    people:
+      a: *owner
+      b: {<<: *worker, self_employed_health_insurance_ald_person: 4_000}
+  output:
+    # No deduction in the first column, 47,748.18 * .044.
+    ms_self_employed_health_insurance_adjustment: [0.0000, 4000.0000]
+    ms_income_tax_before_credits_unit: 2100.9199
+
+- name: Partnership income leaves a second owner possible
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    people:
+      a: *owner
+      b: {<<: *worker, partnership_income: 10_000}
+  output:
+    # Unknown plan owner, 4,000 / 2.
+    ms_self_employed_health_insurance_adjustment: [2000.0000, 2000.0000]
+
+- name: A sole farmer has earnings for both deductions
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *both
+    people:
+      a: {age: 45, farm_operations_income: 80_000}
+      b: *worker
+  output:
+    # Only the farmer can take either 4,000.
+    ms_self_employed_health_insurance_adjustment: [4000.0000, 0.0000]
+    ms_self_employed_retirement_adjustment: [4000.0000, 0.0000]
+
+- name: Shareholder wages identify the owner for insurance only
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *both
+    people:
+      a: &shareholder {<<: *wages, s_corp_shareholder_medicare_wages: 80_000}
+      b: *worker
+  output:
+    # Form 7206 counts the wages. Retirement still splits 4,000 / 2.
+    ms_self_employed_health_insurance_adjustment: [4000.0000, 0.0000]
+    ms_self_employed_retirement_adjustment: [2000.0000, 2000.0000]
+
+- name: A dependent's business does not count as a second filer business
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: *owner
+      b: *worker
+      child: {age: 17, self_employment_income: 3_000}
+    tax_units:
+      unit: {<<: *health, members: [a, b, child]}
+    marital_units:
+      couple: {members: [a, b]}
+      minor: {members: [child]}
+    households:
+      home: {members: [a, b, child], state_code: MS}
+  output:
+    # The dependent exemption reduces tax to (43,748.18 - 1,500) * .044.
+    ms_self_employed_health_insurance_adjustment: [4000.0000, 0.0000, 0.0000]
+    ms_income_tax_before_credits_unit: 1858.9199
+
+- name: Business ownership does not identify the HSA holder
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    tax_units:
+      unit: {<<: *health, health_savings_account_ald: 3_000}
+  output:
+    # Half the HSA reduces the owner's excess, (43,748.18 - 1,500) * .044.
+    ms_self_employed_health_insurance_adjustment: [4000.0000, 0.0000]
+    ms_health_savings_account_adjustment: [1500.0000, 1500.0000]
+    ms_income_tax_before_credits_unit: 1858.9199
+
+- name: Sole owner under the 2026 rate
+  period: 2026
+  absolute_error_margin: 0.01
+  input: *base
+  output:
+    # 43,748.18 * .04
+    ms_self_employed_health_insurance_adjustment: [4000.0000, 0.0000]
+    ms_income_tax_before_credits_unit: 1749.9272
+
+- name: Sole owner under the 2022 brackets
+  period: 2022
+  absolute_error_margin: 0.01
+  input: *base
+  output:
+    # 5,000 * .04 + 43,748.18 * .05
+    ms_self_employed_health_insurance_adjustment: [4000.0000, 0.0000]
+    ms_income_tax_before_credits_unit: 2387.4090
+
+- name: One, two and zero owners in separate returns
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &mixed
+    people:
+      a: *owner
+      b: *worker
+      c: *owner
+      d: *second
+      e: *wages
+      f: *worker
+    tax_units:
+      one: *health
+      two: {<<: *health, members: [c, d]}
+      zero: {<<: *health, members: [e, f]}
+    marital_units:
+      ab: {members: [a, b]}
+      cd: {members: [c, d]}
+      ef: {members: [e, f]}
+    households:
+      first: {members: [a, b], state_code: MS}
+      second: {members: [c, d], state_code: MS}
+      third: {members: [e, f], state_code: MS}
+  output:
+    # 4.4% of 43,748.18, 45,748.18 and 51,400 respectively.
+    ms_self_employed_health_insurance_adjustment: [4000.0000, 0.0000, 2000.0000, 2000.0000, 2000.0000, 2000.0000]
+    ms_income_tax_before_credits_unit: [1924.9199, 2012.9199, 2261.6000]
+
+- name: Zero, two and one owners in reverse order
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *mixed
+    people:
+      a: *wages
+      b: *worker
+      c: *owner
+      d: *second
+      e: *owner
+      f: *worker
+    tax_units:
+      zero: *health
+      two: {<<: *health, members: [c, d]}
+      one: {<<: *health, members: [e, f]}
+  output:
+    # 4.4% of 51,400, 45,748.18 and 43,748.18 respectively.
+    ms_self_employed_health_insurance_adjustment: [2000.0000, 2000.0000, 2000.0000, 2000.0000, 4000.0000, 0.0000]
+    ms_income_tax_before_credits_unit: [2261.6000, 2012.9199, 1924.9199]
+
+- name: Explicit zeros have the same effect as omitted business income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    people:
+      a: *owner
+      b:
+        <<: *worker
+        self_employment_income: 0
+        farm_operations_income: 0
+        partnership_income: 0
+        s_corp_income: 0
+  # The sole owner pays 43,748.18 * .044.
+  output: *sole
+
+- name: Only the lower earning spouse has reported business earnings
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    people:
+      a: *wages
+      b: &small {age: 43, self_employment_income: 9_000}
+  output:
+    # The spouse stays below 10,000. The head pays 53,400 * .044.
+    ms_self_employed_health_insurance_adjustment: [0.0000, 4000.0000]
+    ms_income_tax_before_credits_unit: 2349.6000
+
+- name: Reported shareholder wages make both spouses possible owners
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *base
+    people:
+      a: *shareholder
+      b: *small
+  # Each takes 2,000. The head pays 51,400 * .044.
+  output: *unknown

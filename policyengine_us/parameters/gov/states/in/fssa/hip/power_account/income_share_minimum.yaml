@@ -1,0 +1,10 @@
+description: Indiana requires each enrolled adult to contribute at least this amount each month under the Healthy Indiana Plan income-based POWER account rule.
+metadata:
+  unit: currency-USD
+  period: month
+  label: Indiana HIP minimum monthly income-based contribution per adult
+  reference:
+    - title: "Healthy Indiana Plan Special Terms and Conditions, VII.2.a and VII.3 #page 17-18"
+      href: https://www.in.gov/fssa/hip/files/HIP_CMS_Approved_STC_Technical_Corrections_5.14.15.pdf#page=17
+values:
+  2015-01-01: 1

@@ -36,6 +36,8 @@ TOTALS = [
     "other_net_gain_person",
     # Business and capital losses.
     "loss_ald",
+    "net_operating_loss_deduction",
+    "net_operating_loss_deduction_person",
     "limited_business_loss",
     "capital_losses_allowed_against_gains",
     "limited_capital_loss",
@@ -147,6 +149,9 @@ def own_income(person, period, parameters, side, dependent=False):
                 irs.gross_income.pre_tax_contributions,
             )
             pickup = whole_cents(person("md_famli_employer_pickup", period), side)
+            pickup = pickup + whole_cents(
+                person("co_famli_employer_pickup", period), side
+            )
             amount = max_(wages - deducted, 0) + pickup
         elif source == "taxable_disability_benefits" and not entered:
             benefits = whole_cents(person("disability_benefits", period), side)

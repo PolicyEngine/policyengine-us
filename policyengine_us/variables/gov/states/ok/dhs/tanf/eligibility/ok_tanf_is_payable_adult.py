@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states.ok.dhs.tanf.eligibility.ok_tanf_assistance_unit_size import (
     _pregnant_without_child_in_case,
 )
@@ -30,8 +31,9 @@ class ok_tanf_is_payable_adult(Variable):
     def formula(person, period, parameters):
         year = period.this_year
         member = person("ok_tanf_is_assistance_unit_member", period)
-        full_time_secondary = person("is_in_secondary_school", year) & person(
-            "is_full_time_student", year
+        full_time_secondary = person("is_in_secondary_school", year) & (
+            person("is_full_time_student", year)
+            | ~reported(person, "is_full_time_student", year)
         )
         age_limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
         past_limit = person("age", year) >= where(

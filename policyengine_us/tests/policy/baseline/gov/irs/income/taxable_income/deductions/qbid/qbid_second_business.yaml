@@ -1,0 +1,192 @@
+# 26 USC 199A(b)(2)-(3), 26 CFR 1.199A-1(d)(2)(iii)-(iv).
+# Joint phase-in starts at $394,600 and spans $100,000 in 2025.
+- name: Separate property limits on a joint return
+  period: 2025
+  input:
+    filing_status: JOINT
+    taxable_income_less_qbid: 600_000
+    qualified_business_income: 51_000
+    unadjusted_basis_qualified_property: 440_000
+    second_business_qualified_income: 1_000
+    second_business_unadjusted_basis_property: 400_000
+  output:
+    # min(10,000, 1,000) + min(200, 10,000).
+    qbid_amount: 1_200.0000
+    qualified_business_income_deduction: 1_200.0000
+
+- name: Exchanging the two businesses preserves the deduction
+  period: 2025
+  input:
+    filing_status: JOINT
+    taxable_income_less_qbid: 600_000
+    qualified_business_income: 51_000
+    unadjusted_basis_qualified_property: 440_000
+    second_business_qualified_income: 50_000
+    second_business_unadjusted_basis_property: 40_000
+  output:
+    # 200 + 1,000.
+    qbid_amount: 1_200.0000
+
+- name: Half the excess over each business limit is disallowed
+  period: 2025
+  input:
+    filing_status: JOINT
+    taxable_income_less_qbid: 444_600
+    qualified_business_income: 51_000
+    unadjusted_basis_qualified_property: 440_000
+    second_business_qualified_income: 1_000
+    second_business_unadjusted_basis_property: 400_000
+  output:
+    # 10,000 - 0.5 * (10,000 - 1,000) + 200.
+    qbid_amount: 5_700.0000
+
+- name: Below the threshold neither limit applies
+  period: 2025
+  input:
+    filing_status: JOINT
+    taxable_income_less_qbid: 394_599
+    qualified_business_income: 51_000
+    unadjusted_basis_qualified_property: 440_000
+    second_business_qualified_income: 1_000
+    second_business_unadjusted_basis_property: 400_000
+  output:
+    # 20% of 50,000 plus 20% of 1,000.
+    qbid_amount: 10_200.0000
+
+- name: Loss reduces profit and the losing business supplies no wages
+  period: 2025
+  input:
+    filing_status: JOINT
+    taxable_income_less_qbid: 444_600
+    qualified_business_income: 40_000
+    w2_wages_from_qualified_business: 54_000
+    second_business_qualified_income: -10_000
+    second_business_w2_wages: 50_000
+  output:
+    # 20% * (50,000 - 10,000) = 8,000. Only 4,000 wages remain.
+    # 8,000 - 0.5 * (8,000 - 2,000).
+    qbid_amount: 5_000.0000
+
+- name: Service business retains its own wages and property
+  period: 2025
+  input:
+    filing_status: JOINT
+    taxable_income_less_qbid: 444_600
+    qualified_business_income: 51_000
+    unadjusted_basis_qualified_property: 480_000
+    w2_wages_from_qualified_business: 4_000
+    sstb_qualified_business_income: 10_000
+    sstb_w2_wages_from_qualified_business: 4_000
+    sstb_unadjusted_basis_qualified_property: 40_000
+    second_business_qualified_income: 1_000
+    second_business_unadjusted_basis_property: 400_000
+  output:
+    # 5,500 + 200 plus SSTB 0.5 * min(2,000, 2,000).
+    qbid_amount: 6_700.0000
+
+- name: Reformed rate applies to both profits in the phase-in
+  period: 2025
+  input:
+    gov.irs.deductions.qbi.max.rate: 0.23
+    filing_status: JOINT
+    taxable_income_less_qbid: 444_600
+    qualified_business_income: 51_000
+    unadjusted_basis_qualified_property: 440_000
+    second_business_qualified_income: 1_000
+    second_business_unadjusted_basis_property: 400_000
+  output:
+    # 11,500 - 0.5 * (11,500 - 1,000) + 230.
+    qbid_amount: 6_480.0000
+
+- name: Separate businesses beside an aggregated return
+  period: 2025
+  input:
+    people:
+      split:
+        qualified_business_income: 51_000
+        unadjusted_basis_qualified_property: 440_000
+        second_business_qualified_income: 1_000
+        second_business_unadjusted_basis_property: 400_000
+      pooled:
+        qualified_business_income: 51_000
+        unadjusted_basis_qualified_property: 440_000
+    tax_units:
+      a: {members: [split], filing_status: JOINT, taxable_income_less_qbid: 600_000}
+      b: {members: [pooled], filing_status: JOINT, taxable_income_less_qbid: 600_000}
+    households:
+      first: {members: [split]}
+      second: {members: [pooled]}
+  output:
+    # Separate 1,000 + 200 versus pooled min(10,200, 11,000).
+    qbid_amount: [1_200.0000, 10_200.0000]
+
+- name: Aggregated return first beside separate businesses
+  period: 2025
+  input:
+    people:
+      pooled:
+        qualified_business_income: 51_000
+        unadjusted_basis_qualified_property: 440_000
+      split:
+        qualified_business_income: 51_000
+        unadjusted_basis_qualified_property: 440_000
+        second_business_qualified_income: 1_000
+        second_business_unadjusted_basis_property: 400_000
+    tax_units:
+      a: {members: [pooled], filing_status: JOINT, taxable_income_less_qbid: 600_000}
+      b: {members: [split], filing_status: JOINT, taxable_income_less_qbid: 600_000}
+    households:
+      first: {members: [pooled]}
+      second: {members: [split]}
+  output:
+    # Pooled min(10,200, 11,000) versus separate 1,000 + 200.
+    qbid_amount: [10_200.0000, 1_200.0000]
+
+- name: Second business cannot claim the service business allocation
+  period: 2025
+  input:
+    filing_status: JOINT
+    taxable_income_less_qbid: 600_000
+    qualified_business_income: 51_000
+    w2_wages_from_qualified_business: 12_000
+    unadjusted_basis_qualified_property: 160_000
+    sstb_qualified_business_income: 10_000
+    sstb_w2_wages_from_qualified_business: 8_000
+    sstb_unadjusted_basis_qualified_property: 80_000
+    second_business_qualified_income: 50_000
+    second_business_w2_wages: 12_000
+    second_business_unadjusted_basis_property: 160_000
+  output:
+    # First cap zero. Second max(2,000, 1,000 + 2,000). SSTB excluded.
+    qbid_amount: 3_000.0000
+
+- name: Legacy service designation ignores all second business inputs
+  period: 2025
+  input:
+    filing_status: JOINT
+    taxable_income_less_qbid: 444_600
+    business_is_sstb: true
+    qualified_business_income: 51_000
+    w2_wages_from_qualified_business: 2_000
+    unadjusted_basis_qualified_property: 440_000
+    second_business_qualified_income: 1_000
+    second_business_w2_wages: 2_000
+    second_business_unadjusted_basis_property: 400_000
+  output:
+    # Half of 10,200 remains eligible and is below half the 11,500 cap.
+    qbid_amount: 5_100.0000
+
+- name: Second loss shared proportionately with eligible service profit
+  period: 2025
+  input:
+    filing_status: JOINT
+    taxable_income_less_qbid: 444_600
+    qualified_business_income: 10_000
+    second_business_qualified_income: -30_000
+    sstb_qualified_business_income: 40_000
+    w2_wages_from_qualified_business: 20_000
+    sstb_w2_wages_from_qualified_business: 20_000
+  output:
+    # 40,000 and 20,000 eligible profits each retain half after the loss.
+    # First 4,000 reduced by half for zero wages, SSTB 2,000 below cap.
+    qbid_amount: 4_000.0000

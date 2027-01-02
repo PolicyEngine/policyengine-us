@@ -1,0 +1,14 @@
+description: South Dakota allows children who turn thirteen during certification to continue receiving Child Care Assistance through the end of certification while below this age.
+
+values:
+  2026-08-01: 14
+
+metadata:
+  unit: year
+  period: year
+  label: South Dakota CCA continuing child age limit
+  reference:
+    - title: South Dakota Child Care Assistance Policy Manual (Aug. 2026), Section 4.3 Age of Child
+      href: https://dss.sd.gov/docs/childcare/assistance/BEES_CCA_Policy_Manual.pdf#page=18
+    - title: 45 CFR 98.21(a)(1)(ii)(F) - Changes in age during eligibility
+      href: https://www.law.cornell.edu/cfr/text/45/98.21

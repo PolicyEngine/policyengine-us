@@ -257,7 +257,7 @@
     me_tanf_standard_of_need: {2026-01: 565}
     me_tanf: {2026-01: 495}
 
-- name: A pregnant minor gets an adult-only grant when she lives alone.
+- name: A pregnant minor alone needs a due date or pregnancy month for payment.
   period: 2026
   input:
     people:
@@ -285,13 +285,15 @@
       with_brother: {members: [with_brother, brother], state_code: ME}
       not_pregnant: {members: [not_pregnant], state_code: ME}
   output:
-    # Chapter II E(2)(b) and E(3)(b): adult included, size 1, for the first. The law
-    # pays from the sixth month of pregnancy. The model doesn't test the month at any
-    # age. The others stay on the child-only chart: an adult relative lives in the
-    # home, the unit has another child, or nobody is a caretaker.
+    # Section 3762(3)(B)(5). The adult chart still applies, but without
+    # a due date or month there is no evidence of delivery within 90 days.
+    # The lone applicant therefore receives zero in both months.
     me_tanf_standard_of_need: {2026-01: [500, 296, 500, 565, 296]}
     me_tanf_maximum_benefit: {2026-01: [436, 260, 436, 495, 260]}
-    me_tanf: {2026-01: [436, 260, 0, 495, 260], 2026-10: [448, 267, 0, 509, 267]}
+    # Rule 124A II E(1): "a child must be living with a specified relative".
+    # The last minor lives alone and is not pregnant under E(2)(b), so
+    # neither the $260 nor the $267 maximum is payable.
+    me_tanf: {2026-01: [0, 260, 0, 495, 0], 2026-10: [0, 267, 0, 509, 0]}
 
 - name: The minor parent keeps the adult chart while siblings use the child-only chart in 2021.
   period: 2021
@@ -349,3 +351,38 @@
   output:
     # No income: both get 444, then the minor parent gets 456 and siblings 329.
     me_tanf: {2019-09: [444, 444], 2019-10: [456, 329]}
+
+- name: A lone pregnant minor qualifies within 90 days and siblings need a caretaker.
+  period: 2026
+  input:
+    people:
+      first_minor: {age: 17, rent: 0, is_pregnant: true, current_pregnancy_month: {2026-04: 1}, me_tanf_expected_delivery_date: {2026-04: "2026-12-30"}}
+      second_minor: {age: 17, rent: 7200, is_pregnant: true, current_pregnancy_month: {2026-04: 1}, me_tanf_expected_delivery_date: {2026-04: "2026-12-30"}}
+      fallback_minor: {age: 17, rent: 0, is_pregnant: true, current_pregnancy_month: {2026-04: 1}}
+      free_brother: {age: 17, rent: 0, person_id: 1}
+      free_sister: {age: 1, parent_1_id: 9, parent_2_id: 8}
+      renting_brother: {age: 17, rent: 7200, person_id: 1}
+      renting_sister: {age: 1, parent_1_id: 9, parent_2_id: 8}
+    tax_units:
+      first0: {members: [first_minor]}
+      second0: {members: [second_minor]}
+      fallback0: {members: [fallback_minor]}
+      free0: {members: [free_brother, free_sister]}
+      renting0: {members: [renting_brother, renting_sister]}
+    spm_units:
+      first: {members: [first_minor], me_tanf_benefit_receipt_date: {2026-09: "2026-09-30", 2026-10: "2026-10-01"}}
+      second: {members: [second_minor], me_tanf_benefit_receipt_date: {2026-09: "2026-09-30", 2026-10: "2026-10-02"}}
+      fallback: {members: [fallback_minor]}
+      free: {members: [free_brother, free_sister]}
+      renting: {members: [renting_brother, renting_sister]}
+    households:
+      first: {members: [first_minor], state_code: ME}
+      second: {members: [second_minor], state_code: ME}
+      fallback: {members: [fallback_minor], state_code: ME}
+      free: {members: [free_brother, free_sister], state_code: ME}
+      renting: {members: [renting_brother, renting_sister], state_code: ME}
+  output:
+    # Section 3762(3)(B)(5). September 30 is 91 days out, October 1 and 2 are 90 and 89.
+    # Months 7-9 also give 3 * 448 = 1344 or 3 * (448 + 300) = 2244 with rent.
+    # Rule 124A II E(1) gives neither basic nor housing payments without a caretaker.
+    me_tanf: {2026: [1344, 2244, 1344, 0, 0], 2026-09: [0, 0, 0, 0, 0], 2026-10: [448, 748, 448, 0, 0]}

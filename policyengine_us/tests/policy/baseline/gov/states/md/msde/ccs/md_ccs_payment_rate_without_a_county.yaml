@@ -1,0 +1,65 @@
+# Two hours is one service unit. Informal regular weekly rates are
+# Montgomery 177 / 3 = 59 and Allegany 83 / 3 = 27.6667. Parents get zero.
+- name: Montgomery then no county
+  period: 2026-01
+  input:
+    people: &people
+      parent1: &parent
+        age: 30
+        employment_income: 40000
+        is_tax_unit_head_or_spouse: true
+      child1: &child
+        age: 3
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 2
+        md_ccs_provider_type: INFORMAL
+      parent2: *parent
+      child2: *child
+    tax_units: &units
+      first: {members: [parent1, child1]}
+      second: {members: [parent2, child2]}
+    spm_units: *units
+    households:
+      first: {members: [parent1, child1], state_code: MD, county: MONTGOMERY_COUNTY_MD}
+      second: {members: [parent2, child2], state_code: MD}
+  output:
+    md_ccs_payment_rate: [0, 59.0000, 0, 27.6667]
+
+- name: No county then Montgomery
+  period: 2026-01
+  input:
+    people: *people
+    tax_units: *units
+    spm_units: *units
+    households:
+      first: {members: [parent1, child1], state_code: MD}
+      second: {members: [parent2, child2], state_code: MD, county: MONTGOMERY_COUNTY_MD}
+  output:
+    md_ccs_payment_rate: [0, 27.6667, 0, 59.0000]
+
+# Main stops on both unusable names. Use Allegany's one-unit rate.
+- name: Virginia county defaults to Allegany
+  period: 2026-01
+  input:
+    people: &family
+      parent1: *parent
+      child1: *child
+    tax_units: &unit
+      first: {members: [parent1, child1]}
+    spm_units: *unit
+    households:
+      first: {members: [parent1, child1], state_code: MD, county_str: FAIRFAX_COUNTY_VA}
+  output:
+    md_ccs_payment_rate: [0, 27.6667]
+
+- name: Nonexistent county defaults to Allegany
+  period: 2026-01
+  input:
+    people: *family
+    tax_units: *unit
+    spm_units: *unit
+    households:
+      first: {members: [parent1, child1], state_code: MD, county_str: NOT_A_COUNTY_MD}
+  output:
+    md_ccs_payment_rate: [0, 27.6667]

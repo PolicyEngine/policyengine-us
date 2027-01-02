@@ -45,7 +45,8 @@ CO:
   # state_covers_reduced_price_copay_breakfast_only). Not modeled: school food
   # authorities opt in and give annual notice of participation, and must
   # maximize federal reimbursement, including the community eligibility
-  # provision for schools that qualify; only public schools are covered.
+  # provision for schools that qualify. The model excludes families whose
+  # pupils all attend private schools because only public schools are covered.
   2023-07-01:
     value: true
     metadata:

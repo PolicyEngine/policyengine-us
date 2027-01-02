@@ -6,17 +6,23 @@ description: Idaho provides this base Rocky Mountain Power electric heating bene
 2:
   1:
     2025-10-01: 407
+    2026-10-01: 450
   2:
     2025-10-01: 424
+    2026-10-01: 469
   3:
     2025-10-01: 441
+    2026-10-01: 488
 3:
   1:
     2025-10-01: 461
+    2026-10-01: 510
   2:
     2025-10-01: 481
+    2026-10-01: 532
   3:
     2025-10-01: 500
+    2026-10-01: 553
 
 metadata:
   propagate_metadata_to_children: true
@@ -32,3 +38,5 @@ metadata:
   reference:
     - title: Idaho PY26 LIHEAP Benefit Determination Chart
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/ID_BenefitMatrix_Heating_2026.pdf#page=1
+    - title: Idaho PY27 LIHEAP Benefit Determination Chart
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/ID_BenefitMatrix_2027.pdf#page=1

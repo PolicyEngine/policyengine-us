@@ -4,7 +4,11 @@ from policyengine_us.model_api import *
 def fip_standard(size, max_size, schedule):
     capped_size = max_(1, min_(size, max_size)).astype(int)
     extra = max_(size - capped_size, 0)
-    return where(size > 0, schedule.main[capped_size] + schedule.additional * extra, 0)
+    # Look up one amount for each size, not one by name for every home: the income
+    # tests ask for a standard some 250 times a month.
+    sizes, place = np.unique(capped_size, return_inverse=True)
+    main = schedule.main[sizes][place]
+    return where(size > 0, main + schedule.additional * extra, 0)
 
 
 # Amounts are stored in single precision, so an exact tie can land a few

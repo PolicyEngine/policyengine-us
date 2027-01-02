@@ -1,0 +1,17 @@
+description: Indiana pays the School Age Other reimbursement rate during school breaks, and this is the first full month of the summer break under the Child Care and Development Fund program.
+
+# The state reads break dates from each school's calendar. June and July stand for
+# the summer break here, because Indiana schools close in late May and open again
+# between late July and the middle of August.
+values:
+  2023-07-30: 6
+
+metadata:
+  unit: month
+  period: year
+  label: Indiana CCDF summer school break start month
+  reference:
+    - title: Indiana CCDF Provider Manual (October 2026), CCDF Reimbursement Rate Categories
+      href: https://www.in.gov/fssa/carefinder/files/CCDF-Provider-Manual.pdf#page=15
+    - title: Indiana OECOSL, Pay by Enrollment Reminders and Voucher Updates (October 2025), School Calendars
+      href: https://www.in.gov/dA/1880c0b8ba/October2025WebinarPBE.pdf#page=9

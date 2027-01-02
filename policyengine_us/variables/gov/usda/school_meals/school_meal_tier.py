@@ -50,6 +50,7 @@ def compute_school_meal_tier(
     include_federal_waiver=True,
     include_household_category=True,
     last_year_limits=False,
+    include_state_universal=True,
 ):
     """Return the common SPM-unit school meal tier.
 
@@ -94,7 +95,11 @@ def compute_school_meal_tier(
         categorical_eligibility = False
     # States with universal free meal policies provide the free tier
     # to all students regardless of household income.
-    state_universal = spm_unit("state_has_universal_free_school_meals", period)
+    state_universal = (
+        spm_unit("state_has_universal_free_school_meals", period)
+        if include_state_universal
+        else False
+    )
     # Federal pandemic waivers let schools serve free meals to all
     # students through June 30, 2022. They approved no family for free or
     # reduced-price meals, so is_approved_for_free_or_reduced_price_school_meals

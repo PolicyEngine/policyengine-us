@@ -1,0 +1,363 @@
+# 68 O.S. § 2906 and Form 538-H. Each variant keeps the same home
+# unless it overrides the people or income below.
+- name: Disabled spouse with unknown claimant conditions
+  period: 2025
+  input: &couple
+    people:
+      head: &head {age: 50, real_estate_taxes: 500}
+      spouse: &spouse {age: 48, is_disabled: true}
+    tax_units:
+      unit: {members: [head, spouse], ok_gross_income: 9_000}
+    marital_units:
+      pair: {members: [head, spouse]}
+    households:
+      home: {members: [head, spouse], state_code: OK}
+  # Spouse can claim by default. min(200, 500 - 90) = 200.
+  output: {ok_ptc: 200.0000}
+
+- name: Both spouses meet claimant conditions
+  period: 2025
+  input:
+    <<: *couple
+    people:
+      head: {<<: *head, ok_ptc_meets_claimant_conditions: true}
+      spouse: {<<: *spouse, ok_ptc_meets_claimant_conditions: true}
+  # Disabled spouse qualifies. min(200, 500 - 90) = 200.
+  output: {ok_ptc: 200.0000}
+
+- name: Only disabled spouse cannot claim
+  period: 2025
+  input: &excluded_spouse
+    <<: *couple
+    people:
+      head: *head
+      spouse: &excluded {<<: *spouse, ok_ptc_meets_claimant_conditions: false}
+  # Head is 50 and not disabled, so no claimant and no credit.
+  output: {ok_ptc: 0.0000}
+
+- name: Only the nondisabled head is ruled out
+  period: 2025
+  input:
+    <<: *couple
+    people:
+      head: {<<: *head, ok_ptc_meets_claimant_conditions: false}
+      spouse: *spouse
+  # Spouse still qualifies. min(200, 500 - 90) = 200.
+  output: {ok_ptc: 200.0000}
+
+- name: Both disabled and only the head can claim
+  period: 2025
+  input:
+    <<: *couple
+    people:
+      head: &disabled_head {<<: *head, is_disabled: true}
+      spouse: *excluded
+  # Disabled head qualifies. min(200, 500 - 90) = 200.
+  output: {ok_ptc: 200.0000}
+
+- name: Both disabled and neither can claim
+  period: 2025
+  input:
+    <<: *couple
+    people:
+      head: {<<: *disabled_head, ok_ptc_meets_claimant_conditions: false}
+      spouse: *excluded
+  # Neither can claim, so the credit is zero despite 410 of excess tax.
+  output: {ok_ptc: 0.0000}
+
+- name: Single owner aged 70
+  period: 2025
+  input: &single
+    people:
+      head: &senior {age: 70, real_estate_taxes: 400}
+    tax_units:
+      unit: {members: [head], ok_gross_income: 9_000}
+    marital_units:
+      single: {members: [head]}
+    households:
+      home: {members: [head], state_code: OK}
+  # Age 70 qualifies. min(200, 400 - 90) = 200.
+  output: {ok_ptc: 200.0000}
+
+- name: Single person aged 70 cannot claim
+  period: 2025
+  input:
+    <<: *single
+    people:
+      head: &excluded_senior {<<: *senior, ok_ptc_meets_claimant_conditions: false}
+  # Sole claimant ruled out, so 310 of excess tax yields zero.
+  output: {ok_ptc: 0.0000}
+
+- name: Head aged 70 can claim when spouse aged 60 cannot
+  period: 2025
+  input:
+    <<: *couple
+    people:
+      head: *senior
+      spouse: {age: 60, ok_ptc_meets_claimant_conditions: false}
+  # Head qualifies. min(200, 400 - 90) = 200.
+  output: {ok_ptc: 200.0000}
+
+- name: Head aged 70 cannot claim and spouse is 60
+  period: 2025
+  input:
+    <<: *couple
+    people:
+      head: *excluded_senior
+      spouse: {age: 60}
+  # Only the head meets the age test and is ruled out, so zero.
+  output: {ok_ptc: 0.0000}
+
+- name: Single person at the minimum age
+  period: 2025
+  input:
+    <<: *single
+    people:
+      head: {<<: *senior, age: 65}
+  # Age 65 qualifies. min(200, 400 - 90) = 200.
+  output: {ok_ptc: 200.0000}
+
+- name: Single person below the minimum age
+  period: 2025
+  input:
+    <<: *single
+    people:
+      head: {<<: *senior, age: 64}
+  # Age 64 without disability fails the age test, so zero.
+  output: {ok_ptc: 0.0000}
+
+- name: Single person at the minimum age cannot claim
+  period: 2025
+  input:
+    <<: *single
+    people:
+      head: {<<: *excluded_senior, age: 65}
+  # Age 65 alone cannot overcome exclusion, so zero.
+  output: {ok_ptc: 0.0000}
+
+- name: A dependent cannot rule out a disabled spouse
+  period: 2025
+  input:
+    people:
+      head: *head
+      spouse: *spouse
+      child: {age: 10, ok_ptc_meets_claimant_conditions: false}
+    tax_units:
+      unit: {members: [head, spouse, child], ok_gross_income: 9_000}
+    marital_units:
+      pair: {members: [head, spouse]}
+      single: {members: [child]}
+    households:
+      home: {members: [head, spouse, child], state_code: OK}
+  # Spouse still qualifies. min(200, 500 - 90) = 200.
+  output: {ok_ptc: 200.0000}
+
+- name: Disabled spouse at the income limit
+  period: 2025
+  input:
+    <<: *couple
+    tax_units: &limit
+      unit: {members: [head, spouse], ok_gross_income: 12_000}
+  # Income of 12,000 qualifies. min(200, 500 - 120) = 200.
+  output: {ok_ptc: 200.0000}
+
+- name: Disabled spouse above the income limit
+  period: 2025
+  input:
+    <<: *couple
+    tax_units:
+      unit: {members: [head, spouse], ok_gross_income: 12_001}
+  # 12,001 exceeds 12,000, so zero.
+  output: {ok_ptc: 0.0000}
+
+- name: Disabled spouse cannot claim at the income limit
+  period: 2025
+  input:
+    <<: *excluded_spouse
+    tax_units: *limit
+  # Income qualifies but no claimant remains, so zero.
+  output: {ok_ptc: 0.0000}
+
+- name: Disabled spouse with a small property tax bill
+  period: 2025
+  input:
+    <<: *couple
+    people:
+      head: &small {<<: *head, real_estate_taxes: 150}
+      spouse: *spouse
+  # min(200, 150 - 90) = 60.
+  output: {ok_ptc: 60.0000}
+
+- name: Disabled spouse cannot claim the partial credit
+  period: 2025
+  input:
+    <<: *couple
+    people:
+      head: *small
+      spouse: *excluded
+  # No claimant remains, so the 60 excess yields zero.
+  output: {ok_ptc: 0.0000}
+
+- name: Disabled spouse in 2021
+  period: 2021
+  input: *couple
+  # min(200, 500 - 90) = 200.
+  output: {ok_ptc: 200.0000}
+
+- name: Disabled spouse cannot claim in 2021
+  period: 2021
+  input: *excluded_spouse
+  # No eligible claimant, so zero despite 410 of excess tax.
+  output: {ok_ptc: 0.0000}
+
+- name: Disabled spouse in 2026
+  period: 2026
+  input: *couple
+  # min(200, 500 - 90) = 200.
+  output: {ok_ptc: 200.0000}
+
+- name: Disabled spouse cannot claim in 2026
+  period: 2026
+  input: *excluded_spouse
+  # No eligible claimant, so zero despite 410 of excess tax.
+  output: {ok_ptc: 0.0000}
+
+- name: Only the middle home loses the credit
+  period: 2025
+  input:
+    people:
+      a: *head
+      b: *spouse
+      c: *head
+      d: *excluded
+      e: *senior
+    tax_units:
+      one: &one {members: [a, b], ok_gross_income: 9_000}
+      two: &two {members: [c, d], ok_gross_income: 9_000}
+      five: &five {members: [e], ok_gross_income: 9_000}
+    marital_units:
+      pair1: {members: [a, b]}
+      pair2: {members: [c, d]}
+      single: {members: [e]}
+    households:
+      first: &first {members: [a, b], state_code: OK}
+      second: &second {members: [c, d], state_code: OK}
+      third: &third {members: [e], state_code: OK}
+  # 500 - 90 capped at 200, no claimant, 400 - 90 capped at 200.
+  output: {ok_ptc: [200.0000, 0.0000, 200.0000]}
+
+- name: Reversing the homes keeps each credit with its own tax unit
+  period: 2025
+  input:
+    people:
+      e: *senior
+      c: *head
+      d: *excluded
+      a: *head
+      b: *spouse
+    tax_units:
+      five: *five
+      two: *two
+      one: *one
+    marital_units:
+      single: {members: [e]}
+      pair2: {members: [c, d]}
+      pair1: {members: [a, b]}
+    households:
+      third: *third
+      second: *second
+      first: *first
+  # 400 - 90 capped at 200, no claimant, 500 - 90 capped at 200.
+  output: {ok_ptc: [200.0000, 0.0000, 200.0000]}
+
+- name: An answer for 2025 does not rule out an owner who turns 65 in 2026
+  period: 2026
+  input: &birthday
+    people:
+      head: &turns_65
+        age: {2025: 64, 2026: 65}
+        real_estate_taxes: {2025: 400, 2026: 400}
+        ok_ptc_meets_claimant_conditions: {2025: false}
+    tax_units:
+      unit:
+        members: [head]
+        ok_gross_income: &both_years {2025: 9_000, 2026: 9_000}
+    marital_units:
+      single: {members: [head]}
+    households:
+      home: {members: [head], state_code: &ok_both_years {2025: OK, 2026: OK}}
+  # 2025: aged 64 and not disabled, so zero. 2026: aged 65 with no answer,
+  # min(200, 400 - 90) = 200.
+  output:
+    ok_ptc: {2025: 0.0000, 2026: 200.0000}
+
+- name: An answer repeated for 2026 rules out the same owner
+  period: 2026
+  input:
+    <<: *birthday
+    people:
+      head:
+        <<: *turns_65
+        ok_ptc_meets_claimant_conditions: {2025: false, 2026: false}
+  # Aged 65 in 2026 but ruled out for that year too.
+  output:
+    ok_ptc: {2025: 0.0000, 2026: 0.0000}
+
+- name: Two owners with answers for different years
+  period: 2026
+  input:
+    people:
+      a: *turns_65
+      b: &only_2026
+        age: {2025: 70, 2026: 71}
+        real_estate_taxes: {2025: 400, 2026: 400}
+        ok_ptc_meets_claimant_conditions: {2026: false}
+    tax_units:
+      one: &one_a {members: [a], ok_gross_income: *both_years}
+      two: &two_b {members: [b], ok_gross_income: *both_years}
+    marital_units:
+      one: {members: [a]}
+      two: {members: [b]}
+    households:
+      one: &home_a {members: [a], state_code: *ok_both_years}
+      two: &home_b {members: [b], state_code: *ok_both_years}
+  # Each owner alone: a gets 0, then 200. b gets 400 - 90 capped at 200, then 0.
+  output:
+    ok_ptc: {2025: [0.0000, 200.0000], 2026: [200.0000, 0.0000]}
+
+- name: Two owners with answers for different years in the reverse order
+  period: 2026
+  input:
+    people:
+      b: *only_2026
+      a: *turns_65
+    tax_units: {two: *two_b, one: *one_a}
+    marital_units:
+      two: {members: [b]}
+      one: {members: [a]}
+    households: {two: *home_b, one: *home_a}
+  output:
+    ok_ptc: {2025: [200.0000, 0.0000], 2026: [0.0000, 200.0000]}
+
+- name: A couple's ages and disability entered for the return need no roles
+  period: 2025
+  input:
+    people:
+      head: {age: 70, tax_unit_role_input: HEAD}
+      spouse: {age: 60}
+    tax_units:
+      unit:
+        members: [head, spouse]
+        age_head: 70
+        age_spouse: 60
+        head_is_disabled: false
+        spouse_is_disabled: false
+        ok_gross_income: 9_000
+        ok_ptc_homestead_property_taxes: 400
+    marital_units:
+      pair: {members: [head, spouse]}
+    households:
+      home: {members: [head, spouse], state_code: OK}
+  # Nobody is ruled out, so a role for only one spouse stops nothing.
+  # Age 70 qualifies. min(200, 400 - 90) = 200.
+  output: {ok_ptc: 200.0000}

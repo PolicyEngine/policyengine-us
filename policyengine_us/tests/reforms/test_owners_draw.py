@@ -495,12 +495,12 @@ def test_future_parameter_activation_captures_cap_and_preserves_baseline(paused_
     # Covered earnings retain the earning year's classification when the
     # calculation/payment year is inactive. The 62-year-old's sole draw was
     # earned at age 61, after the age-60 indexing year, so no wage indexing
-    # applies: 138,525 / (35 * 12) = 329.8214286.
+    # applies: 138,525 / (35 * 12) = 329.8214286, cut to the dollar.
     assert reformed.calculate("owners_draw_credited_earnings", 2036)[
         1
     ] == pytest.approx(138_525)
     assert reformed.calculate("owners_draw_credited_earnings", 2037)[1] == 0
-    assert reformed.calculate("ss_aime", 2037)[1] == pytest.approx(138_525 / 420)
+    assert reformed.calculate("ss_aime", 2037)[1] == 138_525 // 420
 
     # Neither the captured current-law path nor the shared baseline was mutated
     # by removing the tax ceiling in the reformed simulation.
@@ -1255,6 +1255,21 @@ def _zero_earlier_earnings(simulation, year):
         simulation.set_input("total_self_employment_income", historic_year, zeros)
 
 
+def _assert_average_after(simulation, year, covered, supplied):
+    """The earnings of ``year`` count from the next January on, in whole dollars."""
+    np.testing.assert_allclose(
+        simulation.calculate("ss_aime", year), supplied, atol=0.02
+    )
+    simulation.set_input("age", year + 1, np.full(len(covered), 63))
+    computed = supplied == 0
+    following = simulation.calculate("ss_aime", year + 1)[computed]
+    average = covered[computed] / 420
+    np.testing.assert_array_equal(following, np.floor(following))
+    # One cent of the year's earnings either way, from single precision.
+    assert np.all(following <= average + 0.001)
+    assert np.all(following > average - 1.001)
+
+
 def _release_simulation_reference(simulation):
     """Release holder ownership while retaining the test's readonly policy cache."""
     policy = simulation.tax_benefit_system
@@ -1546,12 +1561,12 @@ def test_generated_benefit_credit_cap_override_and_historical_lookback(
         credited.calculate("owners_draw_credited_earnings", year), adjusted, atol=0.02
     )
     annual_cap = p.gov.ssa.social_security.wage_base
-    # At age 62 the current year's earnings are after the indexing year. All
-    # earlier supplied earnings default to zero, so the annual ledger gives a
-    # hand-computable AIME with no projection or wage-indexing dependency.
+    # Earnings at 62 are after the indexing year, and they count from the next
+    # January on (42 U.S.C. 415(f)(2)). All earlier supplied earnings default to
+    # zero, so the annual ledger gives a hand-computable AIME with no projection
+    # or wage-indexing dependency.
     covered = np.minimum(wages + se + adjusted, annual_cap)
-    expected = np.where(supplied > 0, supplied, covered / 420)
-    np.testing.assert_allclose(credited.calculate("ss_aime", year), expected, atol=0.02)
+    _assert_average_after(credited, year, covered, supplied)
     assert np.all(covered <= annual_cap)
     # Calling every lookback year explicitly catches a disabled-year formula
     # reading the net-earnings floor before its first defined year (2013).
@@ -1569,19 +1584,17 @@ def test_generated_benefit_credit_cap_override_and_historical_lookback(
     no_credit = _private_simulation(private_draw_system, off_situation)
     _zero_earlier_earnings(no_credit, off_year)
     # Every owner is 62 in this separate scoring-year fixture, with zero
-    # earnings in all 45 prior years. Main's baseline AIME therefore uses
-    # only current wages plus gross SE earnings, capped at that year's wage
-    # base, divided by 35 * 12; a positive supplied AIME still takes priority.
+    # earnings in all 45 prior years. The baseline AIME of the next year
+    # therefore uses only this year's wages plus gross SE earnings, capped at
+    # its wage base, divided by 35 * 12; a positive supplied AIME still takes
+    # priority.
     # This independent baseline oracle avoids a third simulation. The
     # disabled-reform differential above also checks main's public helper.
     off_cap = no_credit.tax_benefit_system.parameters(
         f"{off_year}-01-01"
     ).gov.ssa.social_security.wage_base
-    expected_off = np.where(
-        supplied > 0, supplied, np.minimum(wages + se, off_cap) / 420
-    )
-    actual_off = no_credit.calculate("ss_aime", off_year)
-    np.testing.assert_array_equal(actual_off, expected_off.astype(actual_off.dtype))
+    covered_off = np.minimum(wages + se, off_cap)
+    _assert_average_after(no_credit, off_year, covered_off, supplied)
     np.testing.assert_array_equal(
         no_credit.calculate("owners_draw_credited_earnings", off_year),
         np.zeros(len(batch)),

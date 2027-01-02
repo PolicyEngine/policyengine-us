@@ -1,8 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.tools.state_eitc_helpers import eitc_filing_status_eligible
 from policyengine_us.variables.gov.irs.credits.earned_income.eitc import (
     election_earnings,
 )
+from policyengine_us.variables.gov.irs.tax_unit_is_filer import files_a_return
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
@@ -29,6 +31,12 @@ class medicaid_expects_to_file(Variable):
         expects = tax_unit("tax_unit_is_filer", period) | tax_unit(
             "medicaid_applicant_expects_to_file", period
         )
+        # One unit's entry leaves false for the others, which isn't their answer.
+        # Who files can't be worked out before the first modeled year.
+        blank = ~reported(tax_unit, "tax_unit_is_filer", period)
+        modeled = period.start.year >= FIRST_MODELED_YEAR
+        if modeled and blank.any() and not blank.all():
+            expects |= blank & files_a_return(tax_unit, period)
         person = tax_unit.members
         # The child test that ignores state entries about part-time school.
         child = person("is_irs_qualifying_child", period)

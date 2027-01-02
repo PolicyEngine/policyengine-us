@@ -1777,9 +1777,11 @@
     households:
       g0: {members: [a, b, c, d, e], state_code: ME}
   output:
-    # Both adults support the first child and one of them the second child too. One
-    # income can't be split between two needs, so each return's own allocation stands.
-    me_tanf: 11082
+    # Both adults support the first child, and only the first adult the second child.
+    # Rule 120A IV B(4)(a), E(5). (508 - 108)/2 = 200 and (1108 - 108)/2 = 500 remain.
+    # The second adult reserves 296 then 303, the first adult 200 for the other child.
+    # 9 * (1052 - 204) + 3 * (1078 - 197) = 10275.
+    me_tanf: 10275
 
 - name: Overlapping supporters in 2024
   period: 2024

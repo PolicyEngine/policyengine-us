@@ -48,11 +48,14 @@ class de_liheap_countable_income(Variable):
             - spm_unit.sum(where(excluded_earner, payroll_tax, 0) + excluded_state_tax),
             0,
         )
+        net_profit = person("self_employment_income", period) + max_(
+            person("sstb_self_employment_income", period), 0
+        )
+        if period.start.year >= 2021:
+            net_profit = max_(net_profit, 0)
         city_earnings = where(
             person.household("in_wilmington", period),
-            person("employment_income", period)
-            + person("self_employment_income", period)
-            + max_(person("sstb_self_employment_income", period), 0),
+            person("employment_income", period) + net_profit,
             person("de_wilmington_nonresident_earnings", period),
         )
         city_rate = parameters(period).gov.local.de.wilmington.tax.income.rate

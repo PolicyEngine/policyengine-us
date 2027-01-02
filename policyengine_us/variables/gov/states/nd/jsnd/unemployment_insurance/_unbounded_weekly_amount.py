@@ -2,18 +2,16 @@ import numpy as np
 
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states._ui_requalifying import read_at_claim_start
-from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
 
 
 def nd_ui_unbounded_weekly_amount(
     high_quarter, second_high_quarter, third_high_quarter, divisor
 ):
     """1/65 of the two highest quarters and half the third, in whole dollars."""
-    # Work in whole cents before dividing and rounding down.
-    two_and_half_quarters_cents = (
-        whole_cents(high_quarter)
-        + whole_cents(second_high_quarter)
-        + whole_cents(third_high_quarter) / 2
+    # Work in cents before dividing and rounding down. The inputs are in double
+    # precision; rounding to a millionth of a cent only removes float64 noise.
+    two_and_half_quarters_cents = np.round(
+        (high_quarter + second_high_quarter + third_high_quarter / 2) * 100, 6
     )
     return np.floor(two_and_half_quarters_cents / (divisor * 100))
 

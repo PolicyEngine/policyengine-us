@@ -1,0 +1,16 @@
+description: Indiana charges this share of monthly household income for Healthy Indiana Plan POWER accounts during the income-based contribution period.
+metadata:
+  unit: /1
+  period: month
+  label: Indiana HIP POWER account household income share
+  reference:
+    - title: "Healthy Indiana Plan Special Terms and Conditions, VII.2.a and VII.3 #page 17-18"
+      href: https://www.in.gov/fssa/hip/files/HIP_CMS_Approved_STC_Technical_Corrections_5.14.15.pdf#page=17
+    - title: Indiana HIP 2.0 Interim Evaluation Report
+      href: https://www.in.gov/fssa/hip/files/Lewin_IN-HIP-2-0-Interim-Evaluation-Report_FINAL.pdf#page=10
+    - title: 405 IAC 10-10-3
+      href: https://www.law.cornell.edu/regulations/indiana/405-IAC-10-10-3
+values:
+  0000-01-01: 0
+  2015-02-01: 0.02
+  2018-01-01: 0

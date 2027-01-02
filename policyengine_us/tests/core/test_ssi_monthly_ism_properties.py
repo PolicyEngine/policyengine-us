@@ -558,6 +558,7 @@ def test_couple_food_pmv_uses_payment_rate_and_splits_countable_income(month):
         "ssi_receives_shelter_from_others_in_household": zero.astype(bool),
         "ssi_food_from_others_only_on_or_after_food_exclusion": zero.astype(bool),
         "ssi_shelter_support_value": zero,
+        "receives_veterans_pension": zero.astype(bool),
         "ssi_marital_earned_income": zero,
         "ssi_blind_or_disabled_working_student_exclusion": zero,
         "ssi_blind_or_disabled_working_student_exclusion_monthly": zero,
@@ -584,6 +585,8 @@ def test_couple_food_pmv_uses_payment_rate_and_splits_countable_income(month):
 
     # No one here has a student exclusion, so a couple's total is each row's zero.
     person.marital_unit = SimpleNamespace(sum=lambda values: values)
+    # Nobody here is without a residence.
+    person.household = lambda name, period: np.zeros(3, dtype=bool)
     # Direct formula calls supply monthly values and no annual overrides.
     # Keep the normal annual-input check with an empty input receipt store.
     person.simulation = SimpleNamespace(

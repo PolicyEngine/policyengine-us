@@ -315,8 +315,9 @@
     households:
       home: {members: [mother, student], state_code: {"2026": WY}}
   output:
-    # At 17: $700 - $600 = $100. At 18: $700 + $600 - $600 = $700.
-    wy_power_countable_earned_income: {"2026-07": 100, "2026-08": 700}
+    # At 17 the pupil's wages are exempt: 700 - 600 = 100.
+    # At 18 §906.B.1 gives each worker 600: (700 - 600) + (600 - 600) = 100.
+    wy_power_countable_earned_income: {"2026-07": 100, "2026-08": 100}
 
 - name: Part-time and minor-parent wages count while full-time college wages are exempt.
   period: 2026-07

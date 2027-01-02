@@ -49,6 +49,7 @@ class meets_medicaid_medically_needy_limits(Variable):
         "https://www.ecfr.gov/current/title-42/section-435.845#p-435.845(a)",
         "http://services.dpw.state.pa.us/oimpolicymanuals/ma/361_MNO_Deductions/361_5_Medical_Expense_Deductions.htm",
         "https://www.ecfr.gov/current/title-20/section-416.1202#p-416.1202(b)",
+        "https://legislature.maine.gov/statutes/22/title22sec3174-AA.html",
         # Virginia M0530.300-301, PDF pages 83-85.
         "https://www.dmas.virginia.gov/media/mghpujpo/m05-1-1-26.pdf#page=83",
     )
@@ -145,10 +146,21 @@ def meets_limits(
         mn.limit.assets.couple[state],
         mn.limit.assets.individual[state],
     )
-
-    couple_passes = (income <= income_limit) & meets_limit_after_deeming(
+    within_asset_limit = meets_limit_after_deeming(
         own_assets, parental_share, asset_limit
     )
+    if np.any(state == "ME"):
+        # 22 M.R.S. § 3174-AA(2) covers all Medicaid asset tests. As in
+        # Maine's optional ABD test, modeled SSI resources are savings.
+        me = parameters(period).gov.states.me.dhhs.medicaid.savings_exclusion
+        exclusion = where(is_joint, me.couple, me.individual)
+        # A total at the limit fails, so compare whole cents, with the share.
+        remaining = max_(round_to_cents(own_assets + parental_share) - exclusion, 0)
+        within_asset_limit = where(
+            state == "ME", remaining < asset_limit, within_asset_limit
+        )
+
+    couple_passes = (income <= income_limit) & within_asset_limit
     if couple_only:
         return is_aged_blind_or_disabled & in_category & couple_passes
 

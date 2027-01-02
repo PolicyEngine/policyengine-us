@@ -89,7 +89,8 @@
   input:
     state_code: AK
     age: 70
-    self_employment_income: 45_324
+    # SSI counts 92.35% of the profit: $49,078.51 × 0.9235 = $45,324.
+    self_employment_income: 49_078.51
   output:
     # ($45,324 / 12 - $20 - $65) / 2 = $1,846, above $1,845.
     ak_ssp_eligible: false
@@ -114,7 +115,8 @@
     people:
       claimant:
         age: 70
-        self_employment_income: 66_588
+        # SSI counts 92.35% of the profit: $72,103.95 × 0.9235 = $66,588.
+        self_employment_income: 72_103.95
       spouse:
         age: 70
     marital_units:

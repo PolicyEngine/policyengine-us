@@ -85,3 +85,50 @@
     is_permanently_disabled_veteran: true
   output:
     is_usda_disabled: true
+
+- name: Case 11, government disability retirement for a permanent disability makes a person USDA disabled.
+  # Clause (5) of the definition in 7 CFR 271.2: "disability retirement benefits
+  # from a governmental agency because of a disability considered permanent".
+  period: 2026
+  # In order: a federal plan, a state or local plan, a military plan, a federal
+  # plan without a permanent disability, and a company plan with one.
+  input:
+    age: [40, 40, 40, 40, 40]
+    ssi: [0, 0, 0, 0, 0]
+    disability_benefits: [12_000, 12_000, 12_000, 12_000, 12_000]
+    disability_benefits_from_federal_plan: [12_000, 0, 0, 12_000, 0]
+    disability_benefits_from_state_or_local_plan: [0, 12_000, 0, 0, 0]
+    disability_benefits_from_military_plan: [0, 0, 12_000, 0, 0]
+    is_permanently_and_totally_disabled: [true, true, true, false, true]
+  output:
+    is_usda_disabled: [true, true, true, false, false]
+
+- name: Case 12, a direct answer about permanent government disability retirement replaces the estimate.
+  # First: disability retired pay entered in military_retirement_pay, for a
+  # permanent disability. Second: pay from a federal plan for a disability that
+  # Social Security expects to improve.
+  period: 2026
+  input:
+    age: [40, 40]
+    ssi: [0, 0]
+    military_retirement_pay: [18_000, 0]
+    disability_benefits: [0, 18_000]
+    disability_benefits_from_federal_plan: [0, 18_000]
+    is_permanently_and_totally_disabled: [false, true]
+    receives_permanent_federal_or_military_disability_retirement: [true, false]
+  output:
+    is_usda_disabled: [true, false]
+
+- name: Case 13, a no about one kind of government plan doesn't cancel a yes about the other.
+  # First: a permanent disability pension from a city. Second: military disability
+  # retired pay for a permanent disability. Third: neither.
+  period: 2026
+  input:
+    age: [40, 40, 40]
+    ssi: [0, 0, 0]
+    taxable_public_pension_income: [18_000, 0, 0]
+    military_retirement_pay: [0, 18_000, 0]
+    receives_permanent_state_or_local_disability_retirement: [true, false, false]
+    receives_permanent_federal_or_military_disability_retirement: [false, true, false]
+  output:
+    is_usda_disabled: [true, true, false]

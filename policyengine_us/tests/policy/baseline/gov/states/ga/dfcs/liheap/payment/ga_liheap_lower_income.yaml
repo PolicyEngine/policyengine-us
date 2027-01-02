@@ -1,0 +1,20 @@
+# FY2027 matrix step 1: the printed Level I limit and the first cent above it for each
+# household size from 1 to 16. Four people have a lower share of state median income
+# than the other sizes:
+# https://liheapch.acf.gov/docs/2027/benefits-matrices/GA_BenefitMatrix_2027.xlsx
+- name: Case 1, all sixteen published FY2027 Level I limits are inclusive.
+  period: 2027
+  input:
+    state_code: [GA, GA, GA, GA, GA, GA, GA, GA, GA, GA, GA, GA, GA, GA, GA, GA, GA, GA,
+      GA, GA, GA, GA, GA, GA, GA, GA, GA, GA, GA, GA, GA, GA]
+    ga_liheap_household_size: [1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10,
+      10, 11, 11, 12, 12, 13, 13, 14, 14, 15, 15, 16, 16]
+    ga_liheap_income: [14_127, 14_127.01, 18_474, 18_474.01, 22_820, 22_820.01, 26_477,
+      26_477.01, 31_514, 31_514.01, 35_861, 35_861.01, 36_676, 36_676.01, 37_491,
+      37_491.01, 38_306, 38_306.01, 39_121, 39_121.01, 39_936, 39_936.01, 40_751,
+      40_751.01, 41_566, 41_566.01, 42_381, 42_381.01, 43_196, 43_196.01, 44_011,
+      44_011.01]
+  output:
+    ga_liheap_lower_income: [true, false, true, false, true, false, true, false, true,
+      false, true, false, true, false, true, false, true, false, true, false, true,
+      false, true, false, true, false, true, false, true, false, true, false]

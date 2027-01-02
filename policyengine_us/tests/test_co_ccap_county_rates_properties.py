@@ -25,7 +25,9 @@ recompute each rate by the rule, apart from the model's formulas:
    rate for the care, nor the charges less the fee; the capped fee never
    exceeds the fee or the reimbursement; and the payment plus the capped fee
    equals the reimbursement.
-4. More charges never lower the payment, and a higher fee never raises it.
+4. At fixed rates, days and fee, raising the existing bill cannot lower
+   payment. A higher fee cannot raise payment. Adding regular care can
+   switch an after-school rate to a lower regular rate.
 5. 3.128(T) bars a provider from charging a CCCAP family more than the daily
    reimbursement rate, so the provider absorbs each eligible child's charges
    above the county rate. `childcare_expenses` leaves after-school care out,
@@ -290,7 +292,11 @@ def simulate(period, units, variables, months=None):
     )
     for u, unit in enumerate(units):
         parent = f"parent_{u}"
-        people[parent] = {"age": {year: PARENT_AGE}}
+        # College meets the activity requirement in 3.111(G)(4).
+        people[parent] = {
+            "age": {year: PARENT_AGE},
+            "is_full_time_college_student": {year: True},
+        }
         marital_units[f"marital_unit_{parent}"] = {"members": [parent]}
         members = [parent]
         for c, child in enumerate(unit["children"]):
@@ -677,8 +683,9 @@ def test_more_charges_never_lower_the_payment_and_a_higher_fee_never_raises_it(
     month, unit, more_charge, more_fee
 ):
     first, *others = unit["children"]
+    bill = "after_school" if first["after_school"] and not first["charge"] else "charge"
     costlier = dict(
-        unit, children=[{**first, "charge": first["charge"] + more_charge}, *others]
+        unit, children=[{**first, bill: first[bill] + more_charge}, *others]
     )
     pricier_fee = dict(unit, fee=unit["fee"] + more_fee)
     paid = simulate(month, [unit, costlier, pricier_fee], ["co_ccap_subsidy"])[
@@ -857,3 +864,40 @@ def test_the_write_off_follows_the_program(change, absorbed, expense):
         assert float(simulation.calculate(name, 2026)[0]) == pytest.approx(
             expense, abs=TOLERANCE
         )
+
+
+def test_one_cent_of_regular_care_switches_the_adams_after_school_rate():
+    # Compare both bills in one simulation with the same actual income and fee.
+    people, homes, units = {}, {}, {}
+    for name, annual_regular in (("after", 0), ("both", 0.12)):
+        parent, pupil = f"parent_{name}", f"pupil_{name}"
+        people[parent] = {"age": {2026: 32}, "employment_income": {2026: 12_000}}
+        people[pupil] = {
+            "age": {2026: 9},
+            "is_tax_unit_dependent": {2026: True},
+            "childcare_hours_per_day": {2026: 3},
+            "childcare_attending_days_per_month": {2026: 16},
+            "co_quality_rating_of_child_care_facility": {2026: 1},
+            "after_school_expenses": {2026: 5_760},
+            "pre_subsidy_childcare_expenses": {2026: annual_regular},
+        }
+        units[name] = {"members": [parent, pupil]}
+        homes[name] = {
+            **units[name],
+            "state_code": {2026: "CO"},
+            "county": {2026: "ADAMS_COUNTY_CO"},
+        }
+    simulation = Simulation(
+        situation={
+            "people": people,
+            "households": homes,
+            "spm_units": units,
+            "tax_units": units,
+            "families": units,
+        }
+    )
+    # 16 x $22.95 - $5 = $362.20 versus 16 x $20.53 - $5 = $323.48.
+    after, both = simulation.calculate("co_child_care_subsidies", 2026)
+    assert after == pytest.approx(4_346.40, abs=TOLERANCE)
+    assert both == pytest.approx(3_881.76, abs=TOLERANCE)
+    assert after - both == pytest.approx(464.64, abs=TOLERANCE)

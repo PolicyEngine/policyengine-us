@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    entered_values,
+    reported,
+)
 from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
     covered_children_charges,
 )
@@ -55,6 +59,22 @@ class dc_kccatc(Variable):
         kccatc_care_expenses = where(
             settled, tax_unit.sum(charges), total_care_expenses * ratio
         )
-        kccatc = min_(kccatc_care_expenses, max_kccatc)
+        # Only an entered payment can show that a dependent paid part of
+        # the bill. When one return enters a payment, Core stores zero for
+        # returns that omitted it.
+        name = "tax_unit_childcare_expenses"
+        payment_entered = reported(tax_unit, name, period)
+        entries = entered_values(tax_unit, name, period)
+        if entries is not None:
+            # A positive entry stored as zero is for another twelve months.
+            payment_entered &= (total_care_expenses > 0) | np.array(
+                [entry == 0 for entry in entries]
+            )
+        kccatc_care_expenses = where(
+            payment_entered,
+            min_(kccatc_care_expenses, total_care_expenses),
+            kccatc_care_expenses,
+        )
+        kccatc = min_(max_(kccatc_care_expenses, 0), max_kccatc)
         # return calculated kccatc amount if income eligible
         return income_eligible * kccatc

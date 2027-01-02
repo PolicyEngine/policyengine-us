@@ -1,6 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_core.periods import instant
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import (
+    is_enrolled,
+)
 
 
 def _rounded_tier_amount(scale, income_cents, monthly_fpg, size_11_180_bound):
@@ -36,7 +39,7 @@ class ks_ccap_family_share(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ks.dcf.ccap.family_share
         income = spm_unit("ks_ccap_countable_income", period)
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = spm_unit("ks_ccap_family_size", period)
         state_group = spm_unit.household("state_group_str", period.this_year)
         # CCAP requires a child, so the schedule starts at a family of 2;
         # families larger than the F-1 maximum use the largest column's values.
@@ -83,5 +86,5 @@ class ks_ccap_family_share(Variable):
         share_cap = spm_unit("ks_ccap_family_share_cap", period)
         deduction = where(share_cap >= 0, min_(deduction, share_cap), deduction)
         # KEESM 7541 assesses the family share for income-eligible non-TANF clients.
-        is_tanf = spm_unit("is_tanf_enrolled", period)
+        is_tanf = is_enrolled(spm_unit, period)
         return where(is_tanf, 0, deduction)

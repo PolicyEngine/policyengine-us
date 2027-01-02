@@ -1,7 +1,7 @@
 """Shared annual indexing and highest-years selection for AIME calculations.
 
-The legacy variable retains its existing year window and precision. The opt-in
-history service supplies a complete career and requests statutory cent rounding.
+The yearly variable passes arrays of whole cents and rounds each indexed year
+itself. The opt-in history service passes exact money and requests the rounding.
 """
 
 from decimal import Decimal
@@ -28,7 +28,7 @@ def highest_earnings(earnings, years=35):
     """Select and zero-pad the highest years along the last array dimension.
 
     Object arrays preserve Decimal cents for the history service. Numeric arrays
-    preserve the legacy variable's NumPy arithmetic and summation order.
+    stay NumPy arrays.
     """
     values = np.asarray(earnings)
     selected = np.sort(values, axis=-1)[..., ::-1][..., :years]

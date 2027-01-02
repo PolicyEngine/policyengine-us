@@ -1,0 +1,638 @@
+# Rules 118A, 120A and 124A: who counts as a parent, a spouse or an absent parent when entries conflict.
+
+- name: An is_parent entry identifies a minor parent beside an absent father's ID.
+  period: 2026
+  input:
+    people:
+      flag_older: {age: 17, person_id: 1, tax_unit_role_input: HEAD, pre_subsidy_rent: 7_200, is_parent: true}
+      flag_baby: {age: 1, person_id: 2, parent_1_id: 9, tax_unit_role_input: DEPENDENT}
+      count_older: {age: 17, person_id: 1, tax_unit_role_input: HEAD, pre_subsidy_rent: 7_200, own_children_in_household: 1}
+      count_baby: {age: 1, person_id: 2, parent_1_id: 9, tax_unit_role_input: DEPENDENT}
+      siblings_older: {age: 17, person_id: 1, tax_unit_role_input: HEAD, pre_subsidy_rent: 7_200}
+      siblings_baby: {age: 1, person_id: 2, parent_1_id: 9, parent_2_id: 8, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      flag_older: {members: [flag_older]}
+      flag_baby: {members: [flag_baby]}
+      count_older: {members: [count_older]}
+      count_baby: {members: [count_baby]}
+      siblings_older: {members: [siblings_older]}
+      siblings_baby: {members: [siblings_baby]}
+    tax_units:
+      flag_0: {members: [flag_older, flag_baby]}
+      count_0: {members: [count_older, count_baby]}
+      siblings_0: {members: [siblings_older, siblings_baby]}
+    spm_units:
+      flag: {members: [flag_older, flag_baby]}
+      count: {members: [count_older, count_baby]}
+      siblings: {members: [siblings_older, siblings_baby]}
+    households:
+      flag: {members: [flag_older, flag_baby], state_code: ME}
+      count: {members: [count_older, count_baby], state_code: ME}
+      siblings: {members: [siblings_older, siblings_baby], state_code: ME}
+  output:
+    # Rule 124A II E(1) and E(3)(b). A mother of 17 who files for her baby is the caretaker.
+    # Rent of 600 is above half of 686 or 705, so 300 is added: 9 * 986 + 3 * 1,005 = 11,889.
+    # A sister whose two IDs name people elsewhere isn't his child, and the two get nothing.
+    me_tanf: {2026-01: [986, 986, 0], 2026-10: [1_005, 1_005, 0], 2026: [11_889, 11_889, 0]}
+
+- name: An is_parent answer of false leaves a brother and a sister without a caretaker.
+  period: 2026
+  input:
+    people:
+      siblings_older: {age: 17, person_id: 1, tax_unit_role_input: HEAD, pre_subsidy_rent: 7_200, is_parent: false}
+      siblings_baby: {age: 1, person_id: 2, parent_1_id: 9, parent_2_id: 8, tax_unit_role_input: DEPENDENT}
+      count_older: {age: 17, person_id: 1, tax_unit_role_input: HEAD, pre_subsidy_rent: 7_200, own_children_in_household: 1}
+      count_baby: {age: 1, person_id: 2, parent_1_id: 9, tax_unit_role_input: DEPENDENT}
+      flag_older: {age: 17, person_id: 1, tax_unit_role_input: HEAD, pre_subsidy_rent: 7_200, is_parent: true}
+      flag_baby: {age: 1, person_id: 2, parent_1_id: 9, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      siblings_older: {members: [siblings_older]}
+      siblings_baby: {members: [siblings_baby]}
+      count_older: {members: [count_older]}
+      count_baby: {members: [count_baby]}
+      flag_older: {members: [flag_older]}
+      flag_baby: {members: [flag_baby]}
+    tax_units:
+      siblings_0: {members: [siblings_older, siblings_baby]}
+      count_0: {members: [count_older, count_baby]}
+      flag_0: {members: [flag_older, flag_baby]}
+    spm_units:
+      siblings: {members: [siblings_older, siblings_baby]}
+      count: {members: [count_older, count_baby]}
+      flag: {members: [flag_older, flag_baby]}
+    households:
+      siblings: {members: [siblings_older, siblings_baby], state_code: ME}
+      count: {members: [count_older, count_baby], state_code: ME}
+      flag: {members: [flag_older, flag_baby], state_code: ME}
+  output:
+    # Rule 124A II E(1) and E(3)(b). A mother of 17 who files for her baby is the caretaker.
+    # Rent of 600 is above half of 686 or 705, so 300 is added: 9 * 986 + 3 * 1,005 = 11,889.
+    me_tanf: {2026: [0, 11_889, 11_889]}
+
+- name: A second parent ID that repeats the first keeps the need of both children.
+  period: 2026
+  input:
+    people:
+      repeated_first: {age: 35, person_id: 1, own_children_in_household: 3}
+      repeated_earner: {age: 35, person_id: 2, employment_income_before_lsr: 24_000, own_children_in_household: 3}
+      repeated_shared: {age: 8, parent_1_id: 1, parent_2_id: 2, ssi: 7_200}
+      repeated_other: {age: 7, parent_1_id: 1, parent_2_id: 1, ssi: 7_200}
+      repeated_child: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      named_first: {age: 35, person_id: 1, own_children_in_household: 3}
+      named_earner: {age: 35, person_id: 2, employment_income_before_lsr: 24_000, own_children_in_household: 3}
+      named_shared: {age: 8, parent_1_id: 1, parent_2_id: 2, ssi: 7_200}
+      named_other: {age: 7, parent_1_id: 1, parent_2_id: 2, ssi: 7_200}
+      named_child: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      elsewhere_first: {age: 35, person_id: 1, own_children_in_household: 3}
+      elsewhere_earner: {age: 35, person_id: 2, employment_income_before_lsr: 24_000, own_children_in_household: 2}
+      elsewhere_shared: {age: 8, parent_1_id: 1, parent_2_id: 2, ssi: 7_200}
+      elsewhere_other: {age: 7, parent_1_id: 1, parent_2_id: 9, ssi: 7_200}
+      elsewhere_child: {age: 5, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      repeated_first: {members: [repeated_first]}
+      repeated_earner: {members: [repeated_earner]}
+      repeated_shared: {members: [repeated_shared]}
+      repeated_other: {members: [repeated_other]}
+      repeated_child: {members: [repeated_child]}
+      named_first: {members: [named_first]}
+      named_earner: {members: [named_earner]}
+      named_shared: {members: [named_shared]}
+      named_other: {members: [named_other]}
+      named_child: {members: [named_child]}
+      elsewhere_first: {members: [elsewhere_first]}
+      elsewhere_earner: {members: [elsewhere_earner]}
+      elsewhere_shared: {members: [elsewhere_shared]}
+      elsewhere_other: {members: [elsewhere_other]}
+      elsewhere_child: {members: [elsewhere_child]}
+    tax_units:
+      repeated_0: {members: [repeated_first]}
+      repeated_1: {members: [repeated_earner, repeated_shared, repeated_other, repeated_child]}
+      named_0: {members: [named_first]}
+      named_1: {members: [named_earner, named_shared, named_other, named_child]}
+      elsewhere_0: {members: [elsewhere_first]}
+      elsewhere_1: {members: [elsewhere_earner, elsewhere_shared, elsewhere_other, elsewhere_child]}
+    spm_units:
+      repeated: {members: [repeated_first, repeated_earner, repeated_shared, repeated_other, repeated_child]}
+      named: {members: [named_first, named_earner, named_shared, named_other, named_child]}
+      elsewhere: {members: [elsewhere_first, elsewhere_earner, elsewhere_shared, elsewhere_other, elsewhere_child]}
+    households:
+      repeated: {members: [repeated_first, repeated_earner, repeated_shared, repeated_other, repeated_child], state_code: ME}
+      named: {members: [named_first, named_earner, named_shared, named_other, named_child], state_code: ME}
+      elsewhere: {members: [elsewhere_first, elsewhere_earner, elsewhere_shared, elsewhere_other, elsewhere_child], state_code: ME}
+  output:
+    # (2,000 - 108) / 2 = 946. The need of two children is 565, then 579.
+    # 9 * (1,052 - 381) + 3 * (1,078 - 367) = 8,172.
+    # With the other parent elsewhere, the earner covers only 296, then 303, of the shared child:
+    # 9 * (1,052 - 650) + 3 * (1,078 - 643) = 4,923.
+    me_tanf: {2026-01: [671, 671, 402], 2026-10: [711, 711, 435], 2026: [8_172, 8_172, 4_923]}
+
+- name: A repeated parent ID without own-child counts, after another family.
+  period: 2026
+  input:
+    people:
+      elsewhere_first: {age: 35, person_id: 1}
+      elsewhere_earner: {age: 35, person_id: 2, employment_income_before_lsr: 24_000}
+      elsewhere_shared: {age: 8, parent_1_id: 1, parent_2_id: 2, ssi: 7_200}
+      elsewhere_other: {age: 7, parent_1_id: 9, parent_2_id: 1, ssi: 7_200}
+      elsewhere_child: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      first_first: {age: 35, person_id: 1}
+      first_earner: {age: 35, person_id: 2, employment_income_before_lsr: 24_000}
+      first_shared: {age: 8, parent_1_id: 1, parent_2_id: 2, ssi: 7_200}
+      first_other: {age: 7, parent_1_id: 1, parent_2_id: 1, ssi: 7_200}
+      first_child: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      earner_first: {age: 35, person_id: 1}
+      earner_earner: {age: 35, person_id: 2, employment_income_before_lsr: 24_000}
+      earner_shared: {age: 8, parent_1_id: 1, parent_2_id: 2, ssi: 7_200}
+      earner_other: {age: 7, parent_1_id: 2, parent_2_id: 2, ssi: 7_200}
+      earner_child: {age: 5, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      elsewhere_first: {members: [elsewhere_first]}
+      elsewhere_earner: {members: [elsewhere_earner]}
+      elsewhere_shared: {members: [elsewhere_shared]}
+      elsewhere_other: {members: [elsewhere_other]}
+      elsewhere_child: {members: [elsewhere_child]}
+      first_first: {members: [first_first]}
+      first_earner: {members: [first_earner]}
+      first_shared: {members: [first_shared]}
+      first_other: {members: [first_other]}
+      first_child: {members: [first_child]}
+      earner_first: {members: [earner_first]}
+      earner_earner: {members: [earner_earner]}
+      earner_shared: {members: [earner_shared]}
+      earner_other: {members: [earner_other]}
+      earner_child: {members: [earner_child]}
+    tax_units:
+      elsewhere_0: {members: [elsewhere_first]}
+      elsewhere_1: {members: [elsewhere_earner, elsewhere_shared, elsewhere_other, elsewhere_child]}
+      first_0: {members: [first_first]}
+      first_1: {members: [first_earner, first_shared, first_other, first_child]}
+      earner_0: {members: [earner_first]}
+      earner_1: {members: [earner_earner, earner_shared, earner_other, earner_child]}
+    spm_units:
+      elsewhere: {members: [elsewhere_first, elsewhere_earner, elsewhere_shared, elsewhere_other, elsewhere_child]}
+      first: {members: [first_first, first_earner, first_shared, first_other, first_child]}
+      earner: {members: [earner_first, earner_earner, earner_shared, earner_other, earner_child]}
+    households:
+      elsewhere: {members: [elsewhere_first, elsewhere_earner, elsewhere_shared, elsewhere_other, elsewhere_child], state_code: ME}
+      first: {members: [first_first, first_earner, first_shared, first_other, first_child], state_code: ME}
+      earner: {members: [earner_first, earner_earner, earner_shared, earner_other, earner_child], state_code: ME}
+  output:
+    # (2,000 - 108) / 2 = 946. The need of two children is 565, then 579.
+    # 9 * (1,052 - 381) + 3 * (1,078 - 367) = 8,172.
+    # With the other parent elsewhere, the earner covers only 296, then 303, of the shared child:
+    # 9 * (1,052 - 650) + 3 * (1,078 - 643) = 4,923.
+    me_tanf: {2026: [4_923, 8_172, 8_172]}
+
+- name: A known marriage outweighs an answer that a pupil does not maintain the home.
+  period: 2026
+  input:
+    people:
+      lower_older: {age: 19, tax_unit_role_input: HEAD}
+      lower_pupil: {age: 17, person_id: 1, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 9_600, tax_unit_role_input: SPOUSE, me_tanf_minor_maintains_home: false}
+      lower_baby: {age: 0, tax_unit_role_input: DEPENDENT}
+      higher_older: {age: 19, tax_unit_role_input: HEAD}
+      higher_pupil: {age: 17, person_id: 1, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 13_200, tax_unit_role_input: SPOUSE, me_tanf_minor_maintains_home: false}
+      higher_baby: {age: 0, tax_unit_role_input: DEPENDENT}
+      blank_older: {age: 19, tax_unit_role_input: HEAD}
+      blank_pupil: {age: 17, person_id: 1, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 9_600, tax_unit_role_input: SPOUSE}
+      blank_baby: {age: 0, tax_unit_role_input: DEPENDENT}
+      separate_older: {age: 19, person_id: 2}
+      separate_pupil: {age: 17, person_id: 1, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 9_600, me_tanf_minor_maintains_home: false}
+      separate_baby: {age: 0, parent_1_id: 1, parent_2_id: 2}
+      unmarried_older: {age: 19, person_id: 2}
+      unmarried_pupil: {age: 17, person_id: 1, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 9_600, me_tanf_minor_maintains_home: false}
+      unmarried_baby: {age: 0, parent_1_id: 1, parent_2_id: 2}
+      mother_mother: {age: 39, person_id: 3}
+      mother_pupil: {age: 17, person_id: 1, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 9_600, parent_1_id: 3, me_tanf_minor_maintains_home: false}
+      mother_baby: {age: 0, parent_1_id: 1}
+    marital_units:
+      lower_couple: {members: [lower_older, lower_pupil]}
+      lower_baby: {members: [lower_baby]}
+      higher_couple: {members: [higher_older, higher_pupil]}
+      higher_baby: {members: [higher_baby]}
+      blank_couple: {members: [blank_older, blank_pupil]}
+      blank_baby: {members: [blank_baby]}
+      separate_couple: {members: [separate_older, separate_pupil]}
+      separate_baby: {members: [separate_baby]}
+      unmarried_older: {members: [unmarried_older]}
+      unmarried_pupil: {members: [unmarried_pupil]}
+      unmarried_baby: {members: [unmarried_baby]}
+      mother_mother: {members: [mother_mother]}
+      mother_pupil: {members: [mother_pupil]}
+      mother_baby: {members: [mother_baby]}
+    tax_units:
+      lower_0: {members: [lower_older, lower_pupil, lower_baby]}
+      higher_0: {members: [higher_older, higher_pupil, higher_baby]}
+      blank_0: {members: [blank_older, blank_pupil, blank_baby]}
+      separate_0: {members: [separate_older]}
+      separate_1: {members: [separate_pupil, separate_baby]}
+      unmarried_0: {members: [unmarried_older]}
+      unmarried_1: {members: [unmarried_pupil, unmarried_baby]}
+      mother_0: {members: [mother_mother]}
+      mother_1: {members: [mother_pupil, mother_baby]}
+    spm_units:
+      lower: {members: [lower_older, lower_pupil, lower_baby]}
+      higher: {members: [higher_older, higher_pupil, higher_baby]}
+      blank: {members: [blank_older, blank_pupil, blank_baby]}
+      separate: {members: [separate_older, separate_pupil, separate_baby]}
+      unmarried: {members: [unmarried_older, unmarried_pupil, unmarried_baby]}
+      mother: {members: [mother_mother, mother_pupil, mother_baby]}
+    households:
+      lower: {members: [lower_older, lower_pupil, lower_baby], state_code: ME}
+      higher: {members: [higher_older, higher_pupil, higher_baby], state_code: ME}
+      blank: {members: [blank_older, blank_pupil, blank_baby], state_code: ME}
+      separate: {members: [separate_older, separate_pupil, separate_baby], state_code: ME}
+      unmarried: {members: [unmarried_older, unmarried_pupil, unmarried_baby], state_code: ME}
+      mother: {members: [mother_mother, mother_pupil, mother_baby], state_code: ME}
+  output:
+    # Rule 118A II E(3)(b). A married minor parent maintains the home, so the wages count.
+    # (800 - 108) / 2 = 346: 9 * (1,052 - 346) + 3 * (1,078 - 346) = 8,550.
+    # (1,100 - 108) / 2 = 496: 9 * (1,052 - 496) + 3 * (1,078 - 496) = 6,750.
+    # The fifth pupil isn't married, but lives with the baby's other parent and no adult relative.
+    # She maintains the home too: 8,550, the same as without an answer.
+    # A pupil beside her own mother stays a child, and the wages are left out: 9 * 917 + 3 * 943 = 11,082.
+    me_tanf: {2026-01: [706, 556, 706, 706, 706, 917], 2026-10: [732, 582, 732, 732, 732, 943], 2026: [8_550, 6_750, 8_550, 8_550, 8_550, 11_082]}
+
+- name: The same married pupil after the other families.
+  period: 2026
+  input:
+    people:
+      mother_mother: {age: 39, person_id: 3}
+      mother_pupil: {age: 17, person_id: 1, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 9_600, parent_1_id: 3, me_tanf_minor_maintains_home: false}
+      mother_baby: {age: 0, parent_1_id: 1}
+      blank_older: {age: 19, tax_unit_role_input: HEAD}
+      blank_pupil: {age: 17, person_id: 1, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 9_600, tax_unit_role_input: SPOUSE}
+      blank_baby: {age: 0, tax_unit_role_input: DEPENDENT}
+      lower_older: {age: 19, tax_unit_role_input: HEAD}
+      lower_pupil: {age: 17, person_id: 1, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 9_600, tax_unit_role_input: SPOUSE, me_tanf_minor_maintains_home: false}
+      lower_baby: {age: 0, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      mother_mother: {members: [mother_mother]}
+      mother_pupil: {members: [mother_pupil]}
+      mother_baby: {members: [mother_baby]}
+      blank_couple: {members: [blank_older, blank_pupil]}
+      blank_baby: {members: [blank_baby]}
+      lower_couple: {members: [lower_older, lower_pupil]}
+      lower_baby: {members: [lower_baby]}
+    tax_units:
+      mother_0: {members: [mother_mother]}
+      mother_1: {members: [mother_pupil, mother_baby]}
+      blank_0: {members: [blank_older, blank_pupil, blank_baby]}
+      lower_0: {members: [lower_older, lower_pupil, lower_baby]}
+    spm_units:
+      mother: {members: [mother_mother, mother_pupil, mother_baby]}
+      blank: {members: [blank_older, blank_pupil, blank_baby]}
+      lower: {members: [lower_older, lower_pupil, lower_baby]}
+    households:
+      mother: {members: [mother_mother, mother_pupil, mother_baby], state_code: ME}
+      blank: {members: [blank_older, blank_pupil, blank_baby], state_code: ME}
+      lower: {members: [lower_older, lower_pupil, lower_baby], state_code: ME}
+  output:
+    # Rule 118A II E(3)(b). A married minor parent maintains the home, so the wages count.
+    # (800 - 108) / 2 = 346: 9 * (1,052 - 346) + 3 * (1,078 - 346) = 8,550.
+    # A pupil beside her own mother stays a child, and the wages are left out: 9 * 917 + 3 * 943 = 11,082.
+    me_tanf: {2026: [11_082, 8_550, 8_550]}
+
+- name: A head and a spouse entered for one return are a known marriage.
+  period: 2026
+  input:
+    people:
+      couple_older: {age: 19, is_tax_unit_head: true}
+      couple_pupil: {age: 17, person_id: 1, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 9_600, is_tax_unit_spouse: true, me_tanf_minor_maintains_home: false}
+      couple_baby: {age: 0}
+    marital_units:
+      couple_older: {members: [couple_older]}
+      couple_pupil: {members: [couple_pupil]}
+      couple_baby: {members: [couple_baby]}
+    tax_units:
+      couple_0: {members: [couple_older, couple_pupil, couple_baby]}
+    spm_units:
+      couple: {members: [couple_older, couple_pupil, couple_baby]}
+    households:
+      couple: {members: [couple_older, couple_pupil, couple_baby], state_code: ME}
+  output:
+    # Rule 118A II E(3)(b). A married minor parent maintains the home, so the wages count.
+    # (800 - 108) / 2 = 346: 9 * (1,052 - 346) + 3 * (1,078 - 346) = 8,550.
+    me_tanf: {2026: 8_550}
+
+- name: Two entered filers of one return are a known marriage, unlike a mother and her pupil.
+  period: 2026
+  input:
+    people:
+      couple_older: {age: 19, is_tax_unit_head_or_spouse: true}
+      couple_pupil: {age: 17, person_id: 1, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 9_600, is_tax_unit_head_or_spouse: true, me_tanf_minor_maintains_home: false}
+      couple_baby: {age: 0}
+      mother_mother: {age: 39, is_tax_unit_head_or_spouse: true}
+      mother_pupil: {age: 17, person_id: 1, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 9_600, me_tanf_minor_maintains_home: false}
+      mother_baby: {age: 0}
+    marital_units:
+      couple_older: {members: [couple_older]}
+      couple_pupil: {members: [couple_pupil]}
+      couple_baby: {members: [couple_baby]}
+      mother_mother: {members: [mother_mother]}
+      mother_pupil: {members: [mother_pupil]}
+      mother_baby: {members: [mother_baby]}
+    tax_units:
+      couple_0: {members: [couple_older, couple_pupil, couple_baby]}
+      mother_0: {members: [mother_mother, mother_pupil, mother_baby]}
+    spm_units:
+      couple: {members: [couple_older, couple_pupil, couple_baby]}
+      mother: {members: [mother_mother, mother_pupil, mother_baby]}
+    households:
+      couple: {members: [couple_older, couple_pupil, couple_baby], state_code: ME}
+      mother: {members: [mother_mother, mother_pupil, mother_baby], state_code: ME}
+  output:
+    # Rule 118A II E(3)(b). A married minor parent maintains the home, so the wages count.
+    # (800 - 108) / 2 = 346: 9 * (1,052 - 346) + 3 * (1,078 - 346) = 8,550.
+    # A pupil beside her own mother stays a child, and the wages are left out: 9 * 917 + 3 * 943 = 11,082.
+    me_tanf: {2026: [8_550, 11_082]}
+
+- name: A cent more a year than a whole-dollar grant allows costs a dollar in every month.
+  period: 2026
+  input:
+    people:
+      below_parent: {age: 30, employment_income_before_lsr: 11_999.99}
+      below_child: {age: 8}
+      whole_parent: {age: 30, employment_income_before_lsr: 12_000}
+      whole_child: {age: 8}
+      above_parent: {age: 30, employment_income_before_lsr: 12_000.01}
+      above_child: {age: 8}
+    marital_units:
+      below_parent: {members: [below_parent]}
+      below_child: {members: [below_child]}
+      whole_parent: {members: [whole_parent]}
+      whole_child: {members: [whole_child]}
+      above_parent: {members: [above_parent]}
+      above_child: {members: [above_child]}
+    tax_units:
+      below_0: {members: [below_parent, below_child]}
+      whole_0: {members: [whole_parent, whole_child]}
+      above_0: {members: [above_parent, above_child]}
+    spm_units:
+      below: {members: [below_parent, below_child]}
+      whole: {members: [whole_parent, whole_child]}
+      above: {members: [above_parent, above_child]}
+    households:
+      below: {members: [below_parent, below_child], state_code: ME}
+      whole: {members: [whole_parent, whole_child], state_code: ME}
+      above: {members: [above_parent, above_child], state_code: ME}
+  output:
+    # Rule 120A IV G(6) rounds the payment down. (1,000 - 108) / 2 = 446: 9 * 340 + 3 * 359 = 4,137.
+    # 12,000.01 a year counts 446.0004 a month: 339.9996 and 358.9996 are paid as 339 and 358.
+    # 9 * 339 + 3 * 358 = 4,125. At 11,999.99, 340.0004 and 359.0004 are paid as 340 and 359.
+    me_tanf: {2026-01: [340, 340, 339], 2026-10: [359, 359, 358], 2026: [4_137, 4_137, 4_125]}
+
+- name: One absent parent's ID leaves open that the older minor is the other parent.
+  period: 2026
+  input:
+    people:
+      mother_older: {age: 17, person_id: 1, tax_unit_role_input: HEAD, pre_subsidy_rent: 7_200, is_mother: true}
+      mother_baby: {age: 1, person_id: 2, parent_1_id: 9, tax_unit_role_input: DEPENDENT}
+      blank_older: {age: 17, person_id: 1, tax_unit_role_input: HEAD, pre_subsidy_rent: 7_200}
+      blank_baby: {age: 1, person_id: 2, parent_1_id: 9, tax_unit_role_input: DEPENDENT}
+      repeated_older: {age: 17, person_id: 1, tax_unit_role_input: HEAD, pre_subsidy_rent: 7_200}
+      repeated_baby: {age: 1, person_id: 2, parent_1_id: 9, parent_2_id: 9, tax_unit_role_input: DEPENDENT}
+      elsewhere_older: {age: 17, person_id: 1, tax_unit_role_input: HEAD, pre_subsidy_rent: 7_200}
+      elsewhere_baby: {age: 1, person_id: 2, parent_1_id: 9, parent_2_id: 8, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      mother_older: {members: [mother_older]}
+      mother_baby: {members: [mother_baby]}
+      blank_older: {members: [blank_older]}
+      blank_baby: {members: [blank_baby]}
+      repeated_older: {members: [repeated_older]}
+      repeated_baby: {members: [repeated_baby]}
+      elsewhere_older: {members: [elsewhere_older]}
+      elsewhere_baby: {members: [elsewhere_baby]}
+    tax_units:
+      mother_0: {members: [mother_older, mother_baby]}
+      blank_0: {members: [blank_older, blank_baby]}
+      repeated_0: {members: [repeated_older, repeated_baby]}
+      elsewhere_0: {members: [elsewhere_older, elsewhere_baby]}
+    spm_units:
+      mother: {members: [mother_older, mother_baby]}
+      blank: {members: [blank_older, blank_baby]}
+      repeated: {members: [repeated_older, repeated_baby]}
+      elsewhere: {members: [elsewhere_older, elsewhere_baby]}
+    households:
+      mother: {members: [mother_older, mother_baby], state_code: ME}
+      blank: {members: [blank_older, blank_baby], state_code: ME}
+      repeated: {members: [repeated_older, repeated_baby], state_code: ME}
+      elsewhere: {members: [elsewhere_older, elsewhere_baby], state_code: ME}
+  output:
+    # Rule 124A II E(1) and E(3)(b). A mother of 17 maintains the home: 9 * 986 + 3 * 1,005 = 11,889, with 300 for rent.
+    # One ID, or the same one twice, doesn't say who the other parent is. Two IDs that name
+    # people elsewhere leave two minors without a caretaker.
+    me_tanf: {2026-01: [986, 986, 986, 0], 2026-10: [1_005, 1_005, 1_005, 0], 2026: [11_889, 11_889, 11_889, 0]}
+
+- name: The same minors in the other order.
+  period: 2026
+  input:
+    people:
+      elsewhere_older: {age: 17, person_id: 1, tax_unit_role_input: HEAD, pre_subsidy_rent: 7_200}
+      elsewhere_baby: {age: 1, person_id: 2, parent_1_id: 9, parent_2_id: 8, tax_unit_role_input: DEPENDENT}
+      repeated_older: {age: 17, person_id: 1, tax_unit_role_input: HEAD, pre_subsidy_rent: 7_200}
+      repeated_baby: {age: 1, person_id: 2, parent_1_id: 9, parent_2_id: 9, tax_unit_role_input: DEPENDENT}
+      blank_older: {age: 17, person_id: 1, tax_unit_role_input: HEAD, pre_subsidy_rent: 7_200}
+      blank_baby: {age: 1, person_id: 2, parent_1_id: 9, tax_unit_role_input: DEPENDENT}
+      mother_older: {age: 17, person_id: 1, tax_unit_role_input: HEAD, pre_subsidy_rent: 7_200, is_mother: true}
+      mother_baby: {age: 1, person_id: 2, parent_1_id: 9, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      elsewhere_older: {members: [elsewhere_older]}
+      elsewhere_baby: {members: [elsewhere_baby]}
+      repeated_older: {members: [repeated_older]}
+      repeated_baby: {members: [repeated_baby]}
+      blank_older: {members: [blank_older]}
+      blank_baby: {members: [blank_baby]}
+      mother_older: {members: [mother_older]}
+      mother_baby: {members: [mother_baby]}
+    tax_units:
+      elsewhere_0: {members: [elsewhere_older, elsewhere_baby]}
+      repeated_0: {members: [repeated_older, repeated_baby]}
+      blank_0: {members: [blank_older, blank_baby]}
+      mother_0: {members: [mother_older, mother_baby]}
+    spm_units:
+      elsewhere: {members: [elsewhere_older, elsewhere_baby]}
+      repeated: {members: [repeated_older, repeated_baby]}
+      blank: {members: [blank_older, blank_baby]}
+      mother: {members: [mother_older, mother_baby]}
+    households:
+      elsewhere: {members: [elsewhere_older, elsewhere_baby], state_code: ME}
+      repeated: {members: [repeated_older, repeated_baby], state_code: ME}
+      blank: {members: [blank_older, blank_baby], state_code: ME}
+      mother: {members: [mother_older, mother_baby], state_code: ME}
+  output:
+    # The same four homes as above.
+    me_tanf: [0, 11_889, 11_889, 11_889]
+
+- name: An entered allocation counts in its own months and only for its own family.
+  period: 2026
+  input:
+    people:
+      entered_worker: {age: 41, person_id: 11, employment_income_before_lsr: 12_120}
+      entered_other: {age: 41, person_id: 22}
+      entered_older: {age: 11, person_id: 33, parent_1_id: 22, receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      entered_younger: {age: 2, person_id: 44, parent_1_id: 22}
+      blank_worker: {age: 41, person_id: 11, employment_income_before_lsr: 12_120}
+      blank_other: {age: 41, person_id: 22}
+      blank_older: {age: 11, person_id: 33, parent_1_id: 22, receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      blank_younger: {age: 2, person_id: 44, parent_1_id: 22}
+      first_worker: {age: 41, person_id: 11, employment_income_before_lsr: 12_120}
+      first_other: {age: 41, person_id: 22}
+      first_older: {age: 11, person_id: 33, parent_1_id: 22, receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      first_younger: {age: 2, person_id: 44, parent_1_id: 22}
+    marital_units:
+      entered_worker: {members: [entered_worker]}
+      entered_other: {members: [entered_other]}
+      entered_older: {members: [entered_older]}
+      entered_younger: {members: [entered_younger]}
+      blank_worker: {members: [blank_worker]}
+      blank_other: {members: [blank_other]}
+      blank_older: {members: [blank_older]}
+      blank_younger: {members: [blank_younger]}
+      first_worker: {members: [first_worker]}
+      first_other: {members: [first_other]}
+      first_older: {members: [first_older]}
+      first_younger: {members: [first_younger]}
+    tax_units:
+      entered_0: {members: [entered_worker]}
+      entered_1: {members: [entered_other, entered_older, entered_younger]}
+      blank_0: {members: [blank_worker]}
+      blank_1: {members: [blank_other, blank_older, blank_younger]}
+      first_0: {members: [first_worker]}
+      first_1: {members: [first_other, first_older, first_younger]}
+    spm_units:
+      entered: {members: [entered_worker, entered_other, entered_older, entered_younger], me_tanf_dependent_allocation: {2026-01: 296, 2026-02: 296, 2026-03: 296, 2026-04: 296, 2026-05: 296, 2026-06: 296, 2026-07: 296, 2026-08: 296, 2026-09: 296, 2026-10: 303, 2026-11: 303, 2026-12: 303}}
+      blank: {members: [blank_worker, blank_other, blank_older, blank_younger]}
+      first: {members: [first_worker, first_other, first_older, first_younger], me_tanf_dependent_allocation: {2026-01: 296}}
+    households:
+      entered: {members: [entered_worker, entered_other, entered_older, entered_younger], state_code: ME}
+      blank: {members: [blank_worker, blank_other, blank_older, blank_younger], state_code: ME}
+      first: {members: [first_worker, first_other, first_older, first_younger], state_code: ME}
+  output:
+    # Rule 120A IV B(4)(a). (1,010 - 108) / 2 = 451. No ID names the worker as a parent, so without an
+    # entry nothing is set aside: 9 * (1,052 - 451) + 3 * (1,078 - 451) = 7,290.
+    # With the need of the child on SSI entered, 296 and from October 303, 155 and 148 count:
+    # 9 * 897 + 3 * 930 = 10,863. Entered for January only: 897 + 8 * 601 + 3 * 627 = 7,586.
+    me_tanf: {2026-01: [897, 601, 897], 2026-02: [897, 601, 601], 2026: [10_863, 7_290, 7_586]}
+
+- name: An entered allocation counts in the other order.
+  period: 2026
+  input:
+    people:
+      first_worker: {age: 41, person_id: 11, employment_income_before_lsr: 12_120}
+      first_other: {age: 41, person_id: 22}
+      first_older: {age: 11, person_id: 33, parent_1_id: 22, receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      first_younger: {age: 2, person_id: 44, parent_1_id: 22}
+      blank_worker: {age: 41, person_id: 11, employment_income_before_lsr: 12_120}
+      blank_other: {age: 41, person_id: 22}
+      blank_older: {age: 11, person_id: 33, parent_1_id: 22, receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      blank_younger: {age: 2, person_id: 44, parent_1_id: 22}
+      entered_worker: {age: 41, person_id: 11, employment_income_before_lsr: 12_120}
+      entered_other: {age: 41, person_id: 22}
+      entered_older: {age: 11, person_id: 33, parent_1_id: 22, receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      entered_younger: {age: 2, person_id: 44, parent_1_id: 22}
+    marital_units:
+      first_worker: {members: [first_worker]}
+      first_other: {members: [first_other]}
+      first_older: {members: [first_older]}
+      first_younger: {members: [first_younger]}
+      blank_worker: {members: [blank_worker]}
+      blank_other: {members: [blank_other]}
+      blank_older: {members: [blank_older]}
+      blank_younger: {members: [blank_younger]}
+      entered_worker: {members: [entered_worker]}
+      entered_other: {members: [entered_other]}
+      entered_older: {members: [entered_older]}
+      entered_younger: {members: [entered_younger]}
+    tax_units:
+      first_0: {members: [first_worker]}
+      first_1: {members: [first_other, first_older, first_younger]}
+      blank_0: {members: [blank_worker]}
+      blank_1: {members: [blank_other, blank_older, blank_younger]}
+      entered_0: {members: [entered_worker]}
+      entered_1: {members: [entered_other, entered_older, entered_younger]}
+    spm_units:
+      first: {members: [first_worker, first_other, first_older, first_younger], me_tanf_dependent_allocation: {2026-01: 296}}
+      blank: {members: [blank_worker, blank_other, blank_older, blank_younger]}
+      entered: {members: [entered_worker, entered_other, entered_older, entered_younger], me_tanf_dependent_allocation: {2026-01: 296, 2026-02: 296, 2026-03: 296, 2026-04: 296, 2026-05: 296, 2026-06: 296, 2026-07: 296, 2026-08: 296, 2026-09: 296, 2026-10: 303, 2026-11: 303, 2026-12: 303}}
+    households:
+      first: {members: [first_worker, first_other, first_older, first_younger], state_code: ME}
+      blank: {members: [blank_worker, blank_other, blank_older, blank_younger], state_code: ME}
+      entered: {members: [entered_worker, entered_other, entered_older, entered_younger], state_code: ME}
+  output:
+    # The same three families as above.
+    me_tanf: [7_586, 7_290, 10_863]
+
+- name: An answer of false doesn't take the wages of a home's only caretakers out.
+  period: 2026
+  input:
+    people:
+      alone_pupil: {age: 17, person_id: 1, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 9_600, is_tax_unit_head: true, me_tanf_minor_maintains_home: false}
+      alone_baby: {age: 0, parent_1_id: 1}
+      minors_pupil: {age: 17, person_id: 1, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 9_600, me_tanf_minor_maintains_home: false}
+      minors_husband: {age: 17, person_id: 2, me_tanf_minor_maintains_home: true}
+      minors_baby: {age: 0, parent_1_id: 1, parent_2_id: 2}
+      partners_pupil: {age: 17, person_id: 1, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 9_600, is_tax_unit_head: true, me_tanf_minor_maintains_home: false}
+      partners_partner: {age: 19, person_id: 2}
+      partners_baby: {age: 0, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      alone_pupil: {members: [alone_pupil]}
+      alone_baby: {members: [alone_baby]}
+      minors_couple: {members: [minors_pupil, minors_husband]}
+      minors_baby: {members: [minors_baby]}
+      partners_pupil: {members: [partners_pupil]}
+      partners_partner: {members: [partners_partner]}
+      partners_baby: {members: [partners_baby]}
+    tax_units:
+      alone_0: {members: [alone_pupil, alone_baby]}
+      minors_0: {members: [minors_pupil, minors_husband, minors_baby]}
+      partners_0: {members: [partners_pupil, partners_partner, partners_baby]}
+    spm_units:
+      alone: {members: [alone_pupil, alone_baby]}
+      minors: {members: [minors_pupil, minors_husband, minors_baby]}
+      partners: {members: [partners_pupil, partners_partner, partners_baby]}
+    households:
+      alone: {members: [alone_pupil, alone_baby], state_code: ME}
+      minors: {members: [minors_pupil, minors_husband, minors_baby], state_code: ME}
+      partners: {members: [partners_pupil, partners_partner, partners_baby], state_code: ME}
+  output:
+    # Rule 118A II E(3)(b). A minor parent who is married or lives with no adult relative maintains the home.
+    # (800 - 108) / 2 = 346. A pupil alone with her baby: 9 * (786 - 346) + 3 * (805 - 346) = 5,337.
+    # Two married minors, or a pupil and the baby's other parent: 9 * (1,052 - 346) + 3 * (1,078 - 346) = 8,550.
+    me_tanf: {2026-01: [440, 706, 706], 2026-10: [459, 732, 732], 2026: [5_337, 8_550, 8_550]}
+
+- name: The same pupils in the other order.
+  period: 2026
+  input:
+    people:
+      partners_pupil: {age: 17, person_id: 1, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 9_600, is_tax_unit_head: true, me_tanf_minor_maintains_home: false}
+      partners_partner: {age: 19, person_id: 2}
+      partners_baby: {age: 0, parent_1_id: 1, parent_2_id: 2}
+      minors_pupil: {age: 17, person_id: 1, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 9_600, me_tanf_minor_maintains_home: false}
+      minors_husband: {age: 17, person_id: 2, me_tanf_minor_maintains_home: true}
+      minors_baby: {age: 0, parent_1_id: 1, parent_2_id: 2}
+      alone_pupil: {age: 17, person_id: 1, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 9_600, is_tax_unit_head: true, me_tanf_minor_maintains_home: false}
+      alone_baby: {age: 0, parent_1_id: 1}
+    marital_units:
+      partners_pupil: {members: [partners_pupil]}
+      partners_partner: {members: [partners_partner]}
+      partners_baby: {members: [partners_baby]}
+      minors_couple: {members: [minors_pupil, minors_husband]}
+      minors_baby: {members: [minors_baby]}
+      alone_pupil: {members: [alone_pupil]}
+      alone_baby: {members: [alone_baby]}
+    tax_units:
+      partners_0: {members: [partners_pupil, partners_partner, partners_baby]}
+      minors_0: {members: [minors_pupil, minors_husband, minors_baby]}
+      alone_0: {members: [alone_pupil, alone_baby]}
+    spm_units:
+      partners: {members: [partners_pupil, partners_partner, partners_baby]}
+      minors: {members: [minors_pupil, minors_husband, minors_baby]}
+      alone: {members: [alone_pupil, alone_baby]}
+    households:
+      partners: {members: [partners_pupil, partners_partner, partners_baby], state_code: ME}
+      minors: {members: [minors_pupil, minors_husband, minors_baby], state_code: ME}
+      alone: {members: [alone_pupil, alone_baby], state_code: ME}
+  output:
+    # The same three homes as above.
+    me_tanf: [8_550, 8_550, 5_337]

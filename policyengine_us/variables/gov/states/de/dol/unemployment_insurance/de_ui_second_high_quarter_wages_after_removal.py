@@ -11,7 +11,8 @@ class de_ui_second_high_quarter_wages_after_removal(Variable):
 
     Used only for a claimant who falls short of de_ui_meets_requalifying_test.
     Left at zero while the total left is above the highest quarter left, that
-    claimant gets nothing. If the law takes nothing away, enter the amount in
+    claimant gets nothing, unless the total left is all of
+    de_ui_base_period_wages. If the law takes nothing away, enter the amount in
     de_ui_second_high_quarter_wages here too.
 
     For a claim that continues past January 1, enter the same amount again for

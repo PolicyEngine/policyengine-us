@@ -12,6 +12,32 @@
 # unreviewed.
 version: 1
 candidates:
+- id: us:qualified-tips-sstb-transition
+  program: federal-income-tax
+  years:
+    from: 2025
+    to: 2028
+    type: tax
+  question: Does a taxpayer in a listed tipped occupation qualify for the tip deduction when the business is a specified service trade or business during the IRS transition?
+  sources:
+  - kind: statute
+    citation: 26 U.S.C. 224(d)(2)(B) and the paragraph following (d)(2)(C)
+    url: https://www.law.cornell.edu/uscode/text/26/224#d_2_B
+  - kind: guidance
+    citation: IRS Notice 2025-69, Part III.A.1 and III.A.2, pp. 15–16 and 18
+    url: https://www.irs.gov/pub/irs-drop/n-25-69.pdf#page=15
+  readings:
+    statute: The trade or business in which the person receives the tips must be outside the specified service trade or business definition. For an employee the employer's business governs.
+    other: For IRS enforcement and administration, treat employees and non-employees in a listed occupation as receiving tips outside a specified service trade or business until January 1 of the first calendar year following publication of final regulations on this specific determination and associated reporting.
+  example: A single filer with a valid SSN and $5,000 of tips from a listed occupation in a specified service trade or business has a $0 deduction under the statutory exclusion, or $5,000 under the IRS transition if all other requirements are met and modified AGI is $100,000.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/irs/income/taxable_income/deductions/tip_income/tip_income_deduction_occupation_requirement_met.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11145
+  state: ruled
+  note: The model applies the statutory exclusion by default. A study may explicitly enable the administrative transition for a covered period. Treasury Decision 10044 reserved the applicable paragraph and did not end the transition.
 - id: us-sc:oss-net-income-limit-equality
   program: optional-state-supplementation
   years:
@@ -1067,6 +1093,40 @@ candidates:
   state: ruled
   note: PolicyEngine follows DFA's tie-down practice where the General Assembly leaves the rounding direction
     unspecified.
+- id: us-ar:bracket-adjustment-step-spacing
+  program: income-tax
+  years:
+    from: 2026
+    type: tax
+  question: Do Arkansas's bracket adjustment steps above the high-income threshold stay $100 apart when indexed,
+    or is each step's bound adjusted and rounded on its own?
+  sources:
+  - kind: statute
+    citation: A.C.A. 26-51-201(d)(1), as amended by Act 532 of 2023, section 2
+    url: https://www.arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2023R%2FPublic%2FACT532.pdf#page=4
+  - kind: statute
+    citation: A.C.A. 26-51-201(a)(4)(C), as amended by Act 1 of 2026, section 1
+    url: https://www.arkleg.state.ar.us/Home/FTPDocument?path=%2FACTS%2F2026S1%2FPublic%2FACT1.pdf#page=2
+  - kind: agency-practice
+    citation: Arkansas DFA 2026 Indexed Tax Brackets
+    url: https://www.dfa.arkansas.gov/wp-content/uploads/2026_TaxBrackets.pdf#page=1
+  - kind: agency-practice
+    citation: Arkansas DFA 2026 Regular Income Tax Table, file p.8
+    url: https://www.dfa.arkansas.gov/wp-content/uploads/2026_TaxTables.pdf#page=8
+  readings:
+    statute: The General Assembly requires the secretary to adjust the bracket amounts and round to the nearest
+      $100, which moves the fifth step's $95,100 bound to $98,000 ($97,953 before rounding).
+    other: DFA indexes the first step to $97,500 and keeps the 30 steps $100 apart, so its fifth step starts above
+      $97,900 and every later step $100 below the statute's reading.
+  example: At $100,000 of taxable income the 2026 table prints $3,567 and the statute's reading gives $3,557.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ar/tax/income/rates/main/high_income/bracket_adjustment.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/14860
+  state: unreviewed
+  note: The difference is $10 from $97,901 through $100,500 of taxable income and nothing above that.
 - id: us-ar:casualty-loss-aggregate-agi-floor
   program: income-tax
   years:
@@ -1222,6 +1282,9 @@ candidates:
   - kind: guidance
     citation: Arkansas DFA Withholding Tax Formula, effective January 1, 2026
     url: https://www.dfa.arkansas.gov/wp-content/uploads/Withholding-Tax-Formula.pdf#page=1
+  - kind: agency-practice
+    citation: Arkansas DFA 2026 Indexed Tax Brackets
+    url: https://www.dfa.arkansas.gov/wp-content/uploads/2026_TaxBrackets.pdf#page=1
   readings:
     statute: The General Assembly requires an adjustment for each calendar year under 26-51-201(a)(5) and (d)(1)
       but names no first year for the tables Act 1 of 2026 enacts.
@@ -1237,8 +1300,8 @@ candidates:
   state: ruled
   note: PolicyEngine settled this in November 2026 by indexing the tables from 2026, as DFA did for each newly
     enacted table on its 2022 through 2024 cards. DFA published the withholding formula before BLS published CPI
-    through August 2026, which the secretary needs for the 2026 adjustment. PolicyEngine follows the cards until
-    DFA publishes a 2026 indexed card. It reads the same tables for Arkansas withholding, so it estimates 2026
+    through August 2026, which the secretary needs for the 2026 adjustment. DFA's 2026 card indexes the tables for
+    2026 as well. PolicyEngine reads the same tables for Arkansas withholding, so it estimates 2026
     withholding from the indexed bounds, not the formula's.
 - id: us-ar:gambling-loss-deduction-before-2015
   program: income-tax
@@ -1302,7 +1365,7 @@ candidates:
   program: income-tax
   years:
     from: 2014
-    to: 2025
+    to: 2026
     type: tax
   question: Above the regular tax table, does Arkansas use the Indexed Tax Brackets formula or the lower booklet
     shortcut anchored to the last row?
@@ -1322,11 +1385,15 @@ candidates:
   - kind: instructions
     citation: AR1000F booklet note above the table, 2024 and 2025
     url: https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf#page=30
+  - kind: instructions
+    citation: 2026 Regular Income Tax Table note, file p.8
+    url: https://www.dfa.arkansas.gov/wp-content/uploads/2026_TaxTables.pdf#page=8
   readings:
     statute: 'Recorded as silent: no statutory formula above the table has been identified.'
     other: The bracket card applies its formula to exact income; the booklet adds the top rate to the last row's
       tax, producing less tax.
-  example: The booklet shortcut is $1.60 below the card formula in 2024 and $1.70 below it in 2025.
+  example: The booklet shortcut is $1.60 below the card formula in 2024, $1.70 below it in 2025 and $1.90 below
+    it in 2026.
   pe_us:
     follows: gap-fill
     code:
@@ -4253,6 +4320,108 @@ candidates:
   note: PE-US applies the regulation's definition, which section 31-234 incorporates, and does not add the guide's
     unemployment condition (ct_ui_dependent_allowance.yaml Case 4). The official regulation text gives "Effective
     October 31, 1967"; the years start with the guide version checked in December 2026.
+- id: us-dc:additional-deductions-standard-deduction-filers
+  program: income-tax
+  years:
+    from: 2026
+    to: 2028
+    type: tax
+  question: Do the additional deductions in D.C. Code 47-1803.04(e), which from 2026 include the federal deductions
+    for qualified tips, qualified overtime, personal car loan interest and the enhanced senior deduction (through 2028
+    under current federal law), reach a filer who takes the standard deduction, or only one who itemizes? And does an
+    itemizer take them inside the itemized deductions that subsection (c)(2) reduces by 5% of DC adjusted gross income
+    above $200,000 ($100,000 married filing separately), or before DC adjusted gross income and outside that reduction?
+  sources:
+  - kind: statute
+    citation: D.C. Code § 47-1803.04(a)(1), (b), (c)(2) and (e), added by D.C. Law 26-189, sec. 7112(e)
+    url: https://code.dccouncil.gov/us/dc/council/laws/26-189#%C2%A77112(e)
+  - kind: instructions
+    citation: 2025 D-40 booklet, Standard Deduction (PDF p. 13) and Schedule I Calculation B lines 8, 9 and 15
+      (PDF p. 64)
+    url: https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf#page=64
+  - kind: guidance
+    citation: CFO fiscal impact statement, Fiscal Year 2027 Budget Support Act of 2026, Subtitle VII(I), PDF pp.105-106
+    url: https://app.cfo.dc.gov/services/fiscal_impact/pdf/spring09/FIS%20Fiscal%20Year%202027%20Budget%20Support%20Act%20of%202026.pdf#page=105
+  readings:
+    statute: Subsection (e) allows its deductions "in computing net income of any individual", and (b) bars other
+      additions to the standard deduction "except as otherwise provided in this chapter". Standard-deduction filers
+      deduct the allowed amounts alongside the standard deduction. For itemizers, (a)(1) puts the (e) deductions
+      inside itemized deductions, (c)(2)(A) reduces "the amount of the itemized deductions otherwise allowable", and
+      (c)(2)(B)(ii) leaves out only the medical, investment interest, and casualty, theft and wagering loss
+      deductions, so itemizers include the allowed amounts in the nonexempt itemized pool before the reduction.
+    other: Subsection (a)(1) allows "either the standard deduction or itemized deductions (including the additional
+      deductions set forth in subsection (e) of this section, if applicable)", which, read alone, attaches them to
+      itemized deductions only.
+    instructions: The 2025 D-40 booklet subtracts the (e)(1) teacher deductions and the (e)(2) qualified opportunity
+      fund deduction on Schedule I, Calculation B, lines 8, 9 and 15, whose total goes to D-40 line 14 as a
+      subtraction from federal adjusted gross income. Placed there, the four new deductions would lower DC adjusted
+      gross income for every filer and stay outside the itemized deductions that subsection (c)(2) reduces.
+  example: A married couple aged 67 and 65 with $45,000 of military retired pay and $30,000 of Social Security in 2026
+    has DC AGI of $45,000 and a $33,300 standard deduction. With the two $6,000 senior deductions their DC tax is $0;
+    limited to itemizers, they get no senior deduction and owe $502. A single filer in 2026 with $250,000 of wages, a
+    $15,000 tips deduction, $1,000 of real estate taxes and $18,000 of DC income tax withheld itemizes on the federal
+    return, so on the DC return too. DC allows no income tax deduction, so the filer owes $18,502.50 with the tips
+    deduction inside the reduction (1,000 + 15,000 - 5% of 50,000 = $13,500 of deductions) and $18,375 with it on
+    Schedule I (DC AGI of $235,000, whose $1,750 reduction leaves none of the $1,000).
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/dc/tax/income/deductions/additional/sources.yaml
+    - policyengine_us/variables/gov/states/dc/tax/income/deductions/dc_additional_deductions.py
+    - policyengine_us/variables/gov/states/dc/tax/income/deductions/dc_deduction_joint.py
+    - policyengine_us/variables/gov/states/dc/tax/income/deductions/dc_itemized_deductions.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10806
+  state: ruled
+  note: On who gets the deductions, both readings come from the statute. PolicyEngine-US takes (e)'s operative words,
+    "any individual", with the canon of one meaning per section. OTR's 2025 D-40 booklet quotes § 47-1803.04(b) and
+    lists the (e)(1) and (e)(2) deductions as Schedule I subtractions available regardless of itemization. The fiscal
+    impact statement describes the four new deductions as available to "District taxpayers" and lists no separate
+    revenue for them against a February baseline that "did not assume any decoupling from OBBBA provisions". On where
+    an itemizer takes them, PolicyEngine-US follows the text of (a)(1) and (c)(2) over the Schedule I placement,
+    because the statute comes first and the agency breaks only true ties. It deducts the four amounts in computing DC
+    taxable income and uses DC adjusted gross income before those amounts for the reduction. If OTR puts the new
+    deductions on Schedule I, the filer with DC tax withholding in the example keeps the full $15,000 tips
+    deduction, including the $1,500 that the model's reduction absorbs. A second $250,000 filer with $20,000
+    of deductible mortgage interest and $1,000 of real estate taxes already keeps the full $15,000 in the model.
+    The $2,500 reduction is smaller than that filer's other deductions. Schedule I would lower DC adjusted gross
+    income to $235,000 and the reduction to $1,750 for both filers. The act, booklet and fiscal impact statement
+    passages are captured under source_conflicts/sources/us-dc/.
+- id: us-dc:basic-standard-deduction-2026-amount
+  program: income-tax
+  years:
+    from: 2026
+    to: 2026
+    type: tax
+  question: Which basic standard deduction amounts apply in 2026 under the District's new cost-of-living rule?
+  sources:
+  - kind: statute
+    citation: D.C. Law 26-189, sec. 7112(b), adding D.C. Code § 47-1801.04(3A)
+    url: https://code.dccouncil.gov/us/dc/council/laws/26-189#%C2%A77112(b)
+  - kind: statute
+    citation: D.C. Code § 47-1801.04(11), cost-of-living adjustment
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/47-1801.04#(11)
+  - kind: form
+    citation: 2026 D-40ES booklet, Worksheet to Estimate DC Tax Payments, line 2b (PDF p. 10)
+    url: https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2026_D40ES_Book_wLinks04012026.pdf#page=10
+  readings:
+    statute: Section 47-1801.04(3A)(B) sets the 2026 base year to 2025. The preceding calendar year in
+      § 47-1801.04(11)(A) is also 2025, so the adjustment is zero and the $15,000, $22,500 and $30,000 amounts
+      in § 47-1801.04(3A)(A)(ii) apply.
+    other: The estimated-payment worksheet directs filers to use the federal amounts of $16,100, $24,150 and
+      $32,200, including $32,200 for joint filers.
+  example: A married couple filing jointly in 2026 has a $30,000 basic standard deduction under the statute and
+    a $32,200 basic amount under the estimated-payment worksheet.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/dc/tax/income/deductions/standard/amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10806
+  state: ruled
+  note: The March 2026 booklet predates the October 2, 2026 effective date of D.C. Law 26-189. Section 7113
+    applies the subtitle as of January 1, 2025, except as otherwise provided. The act, D.C. Code and D-40ES
+    passages are captured under source_conflicts/sources/us-dc/.
 - id: us-dc:eitc-no-tin-child-schedule-before-2023
   program: income-tax
   years:
@@ -5633,7 +5802,7 @@ candidates:
   program: liheap
   years:
     from: 2025
-    to: 2026
+    to: 2027
     type: federal-fiscal
   question: Is a Florida household whose energy costs are wholly included in unsubsidized rent, with no obligation of its own,
     eligible for LIHEAP?
@@ -5701,8 +5870,44 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10740
   state: unreviewed
   note: PE-US follows the October 2025 matrix (base_amount.yaml, fl_liheap.py) for heating and for the cooling route PR
-    10740 adds, which can pay $350, below the printed $400 minimum. The draft FFY2027 plan, section 2.6, estimates a $200
-    minimum and a $700 maximum, matching it.
+    10740 adds, which can pay $350, below the printed $400 minimum. FY2027 is us-fl:liheap-fy2027-payment-range.
+- id: us-fl:liheap-fy2027-payment-range
+  program: liheap
+  years:
+    from: 2027
+    to: 2027
+    type: federal-fiscal
+  question: Does Florida's FY2027 Home Energy benefit follow the payment matrix, up to $950 with $250 for a member age 60
+    or older, or the FY2027 state plan, which estimates a $900 maximum and lists $100 for an older adult under cooling?
+  sources:
+  - kind: plan
+    citation: "FY2027 LIHEAP State Plan items 2.4 and 2.6 (heating), 3.4 and 3.6 (cooling) #page 9,12"
+    url: https://liheapch.acf.gov/docs/2027/state-plans/FL_Plan_2027.pdf#page=9
+  - kind: form
+    citation: FFY 2027 LIHEAP payment matrix, effective October 1, 2026
+    url: https://liheapch.acf.gov/docs/2027/benefits-matrices/FL_BenefitMatrix_Heating_2027.pdf
+  - kind: form
+    citation: The same matrix, posted for cooling
+    url: https://liheapch.acf.gov/docs/2027/benefits-matrices/FL_BenefitMatrix_Cooling_2027.pdf
+  - kind: manual
+    citation: Florida LIHEAP manual Part 200 Q.4, p.9
+    url: https://liheapch.acf.gov/sites/default/files/webfiles/docs/2023/manuals/FL_PolicyManual_2023.pdf#page=9
+  readings:
+    statute: No statute is supplied; the manual requires the current matrix, which pays a $350 base and $600 of
+      additions, "up to $950", for heating and for cooling.
+    other: Plan items 2.6 and 3.6 estimate a $900 maximum. Item 2.4 lists the matrix's additions, which reach $950 with
+      the $350 base, but item 3.4 keeps the FY2026 $100 for an older adult.
+  example: A 70-year-old with $24,852 of Social Security and no heating, who pays a $1,873 electricity bill for cooling,
+    receives $500 under the matrix and $350 under plan item 3.4.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/fl/commerce/liheap/payment/supplement.yaml
+    - policyengine_us/variables/gov/states/fl/commerce/liheap/fl_liheap.py
+    prs: []
+  state: open
+  note: PE-US follows the matrix for both seasons and applies no $900 cap. The plan copy on FloridaCommerce's website, a
+    PDF saved November 4, 2026, still lists the FY2026 additions and a $700 maximum.
 - id: us-fl:liheap-income-floor-vs-smi-limit
   program: liheap
   years:
@@ -5743,7 +5948,7 @@ candidates:
   program: liheap
   years:
     from: 2025
-    to: 2026
+    to: 2027
     type: federal-fiscal
   question: Is Florida LIHEAP's heating income limit 60% of state median income (with 150% of the poverty guideline
     from size 9 under manual part 900.01D and the FY2025 plan and matrix), or 150% of the poverty guideline for every
@@ -5786,7 +5991,8 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/9969
   state: unreviewed
   note: PE-US follows part 900.01D and the FY2025 matrix in FY2025, and the FY2026 plan and matrix from FY2026, since
-    the manual says to follow the current benefit matrix (page 9) (fl_liheap_income_limit.py, fpg_rate.yaml).
+    the manual says to follow the current benefit matrix (page 9) (fl_liheap_income_limit.py, fpg_rate.yaml). The
+    FY2027 plan (item 2.1, page 8) and matrix also set 60% of SMI for every size.
 - id: us-fl:liheap-large-household-contract-limit
   program: liheap
   years:
@@ -5817,7 +6023,7 @@ candidates:
   program: liheap
   years:
     from: 2025
-    to: 2026
+    to: 2027
     type: federal-fiscal
   question: Does Florida LIHEAP exclude all minors' income, as the current application and portal FAQ do, or count
     the income of 16- and 17-year-olds who do not attend school full time, as manual part 1200.01D does?
@@ -5883,7 +6089,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/9969
   state: unreviewed
-  note: 'PE-US uses 60% of SMI for size 13, within the federal ceiling, for the limit and the payment bands (fl_liheap_income_limit.py). Distinguish the federal maximum from Florida''s chosen limit and verify the apparently erroneous row.'
+  note: 'PE-US uses 60% of SMI for size 13, within the federal ceiling, for the limit and the payment bands (fl_liheap_income_limit.py). Distinguish the federal maximum from Florida''s chosen limit and verify the apparently erroneous row. The FY2027 matrix prints 60% of SMI at size 13 ($99,255).'
 - id: us-fl:ui-base-period-wage-ratio-equality
   program: unemployment-insurance
   years:
@@ -6033,7 +6239,7 @@ candidates:
   program: liheap
   years:
     from: 2025
-    to: 2026
+    to: 2027
     type: federal-fiscal
   question: Does Georgia LIHEAP pay the FY2026 matrix cooling amounts ($500 at Level I, $400 at Level II, with no senior
     maximum), although the PAMMS LIHEAP chapter sets benefits of $350 to $400 and gives seniors 60 and older the $400
@@ -6070,7 +6276,7 @@ candidates:
   state: ruled
   note: 'Ruled 2026-11-13 by the project lead; the ruling record is https://github.com/PolicyEngine/policyengine-us/pull/10746#issuecomment-6863978318. The FY2026 matrix and plan
     item 16.1 control the cooling amounts over the PAMMS chapter (effective October 2020) and the January 2022 manual.
-    FY2027 has no posted matrix, so the FY2026 amounts carry forward.'
+    The FY2027 matrix prints the same amounts.'
 - id: us-ga:liheap-income-floor-vs-smi-limit
   program: liheap
   years:
@@ -6105,7 +6311,8 @@ candidates:
   note: 'PE-US follows the statute: income below 110% of the prior year''s poverty guideline, rounded to cents,
     qualifies even above the 60% SMI limit. The comment says the limit and the printed matrices fall below that
     floor from size 16 in FY2025 and FY2026 and that Georgia''s plans assure the floor (ga_liheap_income_eligible.py, gov/hhs/liheap/fpg_floor.yaml,
-    eligibility/fpg_year_lag.yaml, ga_liheap_income_limit.py).'
+    eligibility/fpg_year_lag.yaml, ga_liheap_income_limit.py). In FY2027 every printed limit is above the floor,
+    which binds from size 17.'
 - id: us-ga:liheap-lawful-noncitizen-household-members
   program: liheap
   years:
@@ -6231,6 +6438,34 @@ candidates:
   state: ruled
   note: PE-US bars the credit when it pays the household SNAP in any month of the year or the household reports
     receipt (`receives_snap`).
+- id: us-ga:low-income-credit-from-age-65
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Does a filer of 65 or older get double Georgia's low income credit, or one more unit?
+  sources:
+  - kind: statute
+    citation: O.C.G.A. 48-7A-3(b)
+    url: https://unicourt.github.io/cic-code-ga/transforms/ga/ocga/r86/gov.ga.ocga.title.48.html#t48c7As48-7A-3
+  - kind: instructions
+    citation: 2025 IT-511, Low Income Credit Worksheet, lines 2 and 3, page 35
+    url: https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download#page=35
+  readings:
+    statute: Each taxpayer aged 65 or older may claim double the credit, so the units for children double too.
+    other: The worksheet adds one unit for each filer aged 65 or older and leaves the units for children unchanged.
+  example: In 2025, a 67-year-old filer with their own eight-year-old child and $15,200 in wages gets 3 units
+    of $5 ($15) on the worksheet or double 2 units of $5 ($20) under the statute, before the limit to tax owed.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/ga/tax/income/credits/ga_low_income_credit_potential.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/14963
+  state: open
+  note: For a filer aged 65 or older filing alone, both readings give 2 units. They differ only with a dependent
+    child or on a joint return. The statute does not say how to double the credit when only one spouse is 65
+    or older. That question needs an answer before the model changes.
 - id: us-ga:child-credit-dependent-filer-child
   program: income-tax
   years:
@@ -6331,7 +6566,8 @@ candidates:
   note: 'PE-US follows the manual: every household needs an energy burden, which a subsidized renter with heat in
     rent shows through a heating bill or a direct electric bill, and the comment records that FY2026 plan item 2.3
     answers No to differing policies for subsidized renters (ga_liheap_eligible.py, eligibility/_ga_liheap_housing.py).
-    Verify that the plan addresses the same circumstances.'
+    Verify that the plan addresses the same circumstances. FY2027 plan item 2.3 (page 8) states the manual''s rule, so
+    the two agree from FY2027.'
 - id: us-ga:ui-new-employer-rate-2023
   program: unemployment-insurance
   years:
@@ -8623,6 +8859,393 @@ candidates:
     the same checklist. The ruling covers VA benefits, general assistance, minors'' earnings and id_aabd; Part B netting
     under plan 1.9 and miscellaneous_income, pfml_benefits, life_insurance_benefits, gi_cash_assistance and capital_gains,
     which stay uncounted, are unchanged and outside it.'
+- id: us-id:military-retirement-employment-2025-filing-test
+  program: income-tax
+  years:
+    from: 2025
+    to: 2025
+    type: tax
+  question: Idaho Code 63-3022A(1)(b)(iii) requires income from employment sufficient "to be required to file a
+    federal return under section 6012(a)(1) of the Internal Revenue Code". For taxable years 2018 to 2025, 26 U.S.C.
+    6012(f) provides that "subsection (a)(1) shall not apply" and sets its own test. Which test decides a 2025 return?
+  sources:
+  - kind: statute
+    citation: Idaho Code 63-3022A(1)(b)(iii)
+    url: https://legislature.idaho.gov/statutesrules/idstat/title63/t63ch30/sect63-3022a/
+  - kind: statute
+    citation: 26 U.S.C. 6012(f)
+    url: https://www.law.cornell.edu/uscode/text/26/6012#f
+  - kind: statute
+    citation: 26 U.S.C. 6012(a)(1)(A) and (B)
+    url: https://www.law.cornell.edu/uscode/text/26/6012#a_1
+  - kind: instructions
+    citation: 2025 Form 39R instructions, line 8e, PDF page 45
+    url: https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=45
+  - kind: instructions
+    citation: 2025 Form 1040 instructions, Chart A, PDF page 9
+    url: https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf#page=9
+  - kind: guidance
+    citation: IRS Publication 501 (2025), Table 1 and Filing Requirements for Most Taxpayers, PDF pages 2-3
+    url: https://www.irs.gov/pub/irs-prior/p501--2025.pdf#page=2
+  readings:
+    statute: Section 6012(f), the federal requirement in force for 2025. The income must exceed the standard deduction,
+      which includes the additions for age and blindness. Idaho Code 63-3004 defines the Internal Revenue Code as that
+      code "as amended and in effect" on a set date, and the code so adopted replaces the (a)(1) test with (f) for 2025.
+    other: Apply the thresholds of section 6012(a)(1)(A) and (B) to 2025 as though (f) didn't displace them, so income of
+      at least the basic standard deduction plus the additions for age, without blindness, qualifies. Or read "(a)(1)"
+      literally, so that nobody qualifies under (iii) for 2025, a year for which (a)(1) requires no return. The Form
+      39R instructions drop the section number and say "required to file a federal return". The IRS's 2025 Chart A and
+      Publication 501 Table 1 give the (a)(1) thresholds for 2025, a return at gross income of "at least" an amount
+      that rises for age only ("Age is a factor in determining if you must file a return only if you are 65 or
+      older").
+  example: In 2025 a single recipient aged 45 with $15,750 of wages and $30,000 of military retired pay fails under
+    section 6012(f), because the wages don't exceed the $15,750 standard deduction, and deducts $0. The (a)(1)
+    threshold admits wages equal to $15,750, for a $30,000 deduction. A blind recipient with $17,750 of wages fails
+    under (f), whose threshold is $17,750, and meets the (a)(1) threshold of $15,750.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/id/tax/income/deductions/retirement_benefits/id_retirement_benefits_deduction_military_employment_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10715
+  state: ruled
+  note: Ruled 2026-11-11 for section 6012(f) under the statute-first rule (CONTRIBUTING.md#source-conflicts), the
+    reading David Trimmer's review recommended (https://github.com/PolicyEngine/policyengine-us/pull/10715#issuecomment-6748990819).
+    It is the federal filing requirement in force for 2025, the instructions'
+    wording points to it, and the literal reading would leave (iii) without effect for 2025, the year from which 2025
+    House Bills 40 and 479 apply it. From 2026 section 6012(f) no longer applies, and the model uses section
+    6012(a)(1)(A) and (B). The 2025 cases at $15,750 and $15,751 of wages and the blind filer's case at $17,750 in
+    id_retirement_benefits_deduction_military_employment_eligible.yaml pin the reading. Chart A of the 2025 Form 1040
+    instructions and Publication 501 Table 1 would require a return of both example filers, at wages equal to the
+    standard deduction and without the blindness addition. That federal conflict is its own open candidate,
+    us:filing-chart-a-blindness-and-equality, under which tax_unit_is_required_to_file follows section 6012(f); this
+    entry follows the statute the same way.
+- id: us-id:military-retirement-employment-includes-self-employment
+  program: income-tax
+  years:
+    from: 2025
+    type: tax
+  question: Idaho Code 63-3022A(1)(b)(iii) admits the military retirement benefits of a recipient who "Was employed
+    during the tax year and received sufficient income from such employment to be required to file a federal return".
+    Does income from a business or farm count as income from such employment, or do wages alone?
+  sources:
+  - kind: statute
+    citation: Idaho Code 63-3022A(1)(b)(iii)
+    url: https://legislature.idaho.gov/statutesrules/idstat/title63/t63ch30/sect63-3022a/
+  - kind: instructions
+    citation: 2025 Form 39R instructions, line 8e, PDF page 45
+    url: https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=45
+  - kind: statute
+    citation: 26 U.S.C. 6012(a)(1) and (f)
+    url: https://www.law.cornell.edu/uscode/text/26/6012
+  readings:
+    statute: A self-employed recipient is employed, and gross income from a business or farm is income from that
+      employment. Section 63-3022A doesn't define "employed", and the gross income test it borrows from section 6012
+      counts business and farm income, measured before business expenses (Schedule C line 7, Schedule F line 9).
+    other: Only an employee is employed, so wages alone count. The Form 39R instructions repeat the statute's words and
+      take neither side.
+  example: In 2025 a single recipient aged 45 with $20,000 of gross income from a business (Schedule C line 7) and
+    $30,000 of military retired pay deducts $30,000 when that income counts, since $20,000 exceeds the $15,750
+    threshold, and $0 on the wages-only reading.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/id/tax/income/deductions/retirement_benefits/military/employment/income_sources.yaml
+    - policyengine_us/variables/gov/states/id/tax/income/deductions/retirement_benefits/id_retirement_benefits_deduction_military_employment_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10715
+  state: ruled
+  note: The model follows the November 9 review recommendation and counts gross income from a business or farm (business_gross_income and
+    farm_gross_income, Schedule C line 7 and Schedule F line 9, the measure Chart A of the Form 1040 instructions
+    names for gross income from a business), as it counts wages. For a person without business_gross_income_reported
+    or farm_gross_income_reported (a negative amount, by default -1), that person's net profits
+    (self_employment_income, sstb_self_employment_income, farm_operations_income), each floored at zero, stand in.
+    Partnership and S corporation income doesn't count. The wages-only reading would deny the deduction to a
+    recipient who earns the same income from a business. The statement of purpose of 2025 House Bill 40, which under Joint Rule 18 is not
+    an expression of legislative intent, describes "undisabled veterans under age 62 who are also employed and earn
+    sufficient income to owe federal income taxes". Removing business_gross_income and farm_gross_income from
+    income_sources.yaml gives the wages-only reading, apart from excluded foreign self-employment income, which
+    foreign_earned_income_exclusion_gross_person (Form 2555 line 43) still carries.
+- id: us-id:military-retirement-employment-joint-threshold
+  program: income-tax
+  years:
+    from: 2025
+    type: tax
+  question: For the employment test of Idaho Code 63-3022A(1)(b)(iii) on a joint return, which amount must the
+    recipient's income from employment reach, the joint return's filing threshold by itself, an unmarried individual's
+    threshold, or any amount once the couple's combined gross income requires a return?
+  sources:
+  - kind: statute
+    citation: Idaho Code 63-3022A(1)(b)(iii)
+    url: https://legislature.idaho.gov/statutesrules/idstat/title63/t63ch30/sect63-3022a/
+  - kind: statute
+    citation: 26 U.S.C. 6012(a)(1)(A)(iv), (B) and (f)(2)
+    url: https://www.law.cornell.edu/uscode/text/26/6012
+  - kind: instructions
+    citation: 2025 Form 39R instructions, line 8e, PDF page 45
+    url: https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=45
+  readings:
+    statute: The recipient's own income from employment, by itself, must reach the threshold of the return the recipient
+      files, which on a joint return is the joint threshold. "Sufficient income from such employment" makes that income
+      the measure, and section 6012 gives an individual who files jointly no threshold but the joint one
+      ((a)(1)(A)(iv), and (f)(2) for 2018 to 2025).
+    other: Combine the spouses' gross income, as section 6012(a)(1)(A)(iv) and (f)(2)(A) do, so that any income from
+      employment admits a recipient whose joint return is required. Or compare the recipient's income with an unmarried
+      individual's threshold. The Form 39R instructions repeat the statute's words and take no side.
+  example: On a 2026 joint return, a recipient aged 45 with $20,000 of wages and $30,000 of military retired pay, whose
+    spouse earns $40,000, fails the test, because $20,000 is under the $32,200 joint threshold, and deducts $0, although
+    the couple must file. The combined-income reading and the unmarried threshold of $16,100 both admit the recipient,
+    who then deducts $30,000.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/id/tax/income/deductions/retirement_benefits/id_retirement_benefits_deduction_military_employment_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10715
+  state: ruled
+  note: The model follows the November 9 review recommendation. A threshold for each spouse has no footing in section 6012, and admitting any income from
+    employment once the couple must file would read "sufficient ... from such employment" out of the statute. The 2026
+    joint cases in id_retirement_benefits_deduction_military_employment_eligible.yaml pin the reading, including the
+    recipient with $20,000 of wages whose spouse earns $40,000.
+- id: us-id:military-retirement-employment-joint-filing-exception
+  program: income-tax
+  years:
+    from: 2025
+    type: tax
+  question: When another taxpayer can claim the head or spouse of a joint return, does the Idaho employment test keep
+    the ordinary joint threshold, or does it also apply the section 63(c)(5) limit on the couple's standard deduction
+    and, from 2026, the loss of the joint-return exception under 26 U.S.C. 6012(a)(1)(A)(iv)?
+  sources:
+  - kind: statute
+    citation: Idaho Code 63-3022A(1)(b)(iii)
+    url: https://legislature.idaho.gov/statutesrules/idstat/title63/t63ch30/sect63-3022a/
+  - kind: statute
+    citation: 26 U.S.C. 6012(a)(1)(A)(iv)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleF-chap61-subchapA-partII-subpartB-sec6012.htm
+  - kind: instructions
+    citation: 2025 Form 39R instructions, line 8e, PDF page 45
+    url: https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=45
+  readings:
+    statute: Idaho asks whether the recipient's employment income is sufficient on its own. Under the income-only
+      reading, compare those dollars with the joint threshold and leave out the other spouse's claimability.
+    other: Idaho expressly names section 6012(a)(1), so also apply the caveat after clause (iv) when another taxpayer
+      is entitled to claim the spouse. Form 39R does not address that circumstance.
+  example: In 2026 a joint filer aged 45 with $20,000 of wages and a spouse who can be claimed is below the
+    $32,200 Idaho employment threshold. The modeled federal filing requirement is true because the taxpayer
+    loses the joint-return exception and their wages exceed the federal exemption amount of zero. A joint filer
+    with $5,000 of wages and $15,000 of gross business income ($20,000) also fails, although the section 63(c)(5)
+    limit cuts the couple's basic standard deduction to $5,450.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/id/tax/income/deductions/retirement_benefits/id_retirement_benefits_deduction_military_employment_eligible.py
+    - policyengine_us/tools/filing_requirement.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10715
+  state: open
+  note: The Idaho model uses the income-only reading. The Idaho employment test asks whether the recipient's earnings
+    alone meet the threshold for that filing status. The federal model separately tests whether the exception applies.
+    The threshold is the ordinary joint one, also in 2025 ($31,500). When someone can claim the head or spouse,
+    section_6012_gross_income_thresholds gives Idaho the full joint standard deduction, not the section 63(c)(5)
+    limited one the federal test uses. An unmarried recipient someone can claim keeps the limited amount.
+- id: us-id:military-retirement-employment-self-employment-tax-return
+  program: income-tax
+  years:
+    from: 2025
+    type: tax
+  question: Does a recipient meet the employment test of Idaho Code 63-3022A(1)(b)(iii) with net earnings from
+    self-employment of $400 or more, which require a self-employment tax return under 26 U.S.C. 6017, given that the
+    Form 39R instructions say "required to file a federal return" without naming a section?
+  sources:
+  - kind: statute
+    citation: Idaho Code 63-3022A(1)(b)(iii)
+    url: https://legislature.idaho.gov/statutesrules/idstat/title63/t63ch30/sect63-3022a/
+  - kind: instructions
+    citation: 2025 Form 39R instructions, line 8e, PDF page 45
+    url: https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=45
+  - kind: statute
+    citation: 26 U.S.C. 6017
+    url: https://www.law.cornell.edu/uscode/text/26/6017
+  readings:
+    statute: No. The statute requires a return "under section 6012(a)(1) of the Internal Revenue Code", the gross income
+      test, and net earnings of $400 don't meet that test.
+    other: The instructions' words, "required to file a federal return", could reach any federal return requirement,
+      section 6017's included.
+  example: In 2025 a single recipient aged 45 with $5,000 of gross income from a business, no business expenses and
+    $30,000 of military retired pay deducts $0 under the statute, because $5,000 doesn't exceed $15,750. If section
+    6017's requirement counted, the recipient would deduct $30,000.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/id/tax/income/deductions/retirement_benefits/id_retirement_benefits_deduction_military_employment_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10715
+  state: ruled
+  note: Ruled 2026-11-11 for the statute, as David Trimmer's review recommended
+    (https://github.com/PolicyEngine/policyengine-us/pull/10715#issuecomment-6748990819). The instructions shorten the statute's words and state no different rule. The
+    2025 case with $5,000 of gross business income in
+    id_retirement_benefits_deduction_military_employment_eligible.yaml pins the reading.
+- id: us-id:military-retirement-survivor-routes
+  program: income-tax
+  years:
+    from: 2025
+    type: tax
+  question: From 2025, Idaho Code 63-3022A(1)(b) counts military retirement benefits paid "to a retired member of the
+    military services of the United States, or the unremarried widow or widower of such member, who" is classified
+    as disabled, has reached 62, or meets the employment test. IDAPA 35.01.01.130.02, dated 4-6-23, says such a
+    survivor "who is sixty-five (65) or older, or sixty-two (62) and disabled, is eligible for the deduction, even
+    though the deceased spouse was not eligible at the time of death", and the 2025 Form 39R instructions' survivor
+    paragraph refers to "the age/disability requirements". Does an unremarried survivor qualify through the
+    statute's routes, including the employment test under 62, or only through the rule's age and disability
+    conditions?
+  sources:
+  - kind: statute
+    citation: Idaho Code 63-3022A(1)(b), as amended by 2025 House Bills 40 and 479
+    url: https://legislature.idaho.gov/statutesrules/idstat/title63/t63ch30/sect63-3022a/
+  - kind: statute
+    citation: 2025 House Bill 40, section 2, file page 5
+    url: https://legislature.idaho.gov/wp-content/uploads/sessioninfo/2025/legislation/H0040.pdf#page=5
+  - kind: regulation
+    citation: IDAPA 35.01.01.130.02, PDF page 22
+    url: https://files.dfm.idaho.gov/dfm-admin-website/rules/current/35/350101.pdf#page=22
+  - kind: instructions
+    citation: 2025 Form 39R instructions, line 8e and the Part One survivor paragraph, PDF pages 45-46
+    url: https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=45
+  readings:
+    statute: The statute's three tests apply to the survivor as to the member, since "who" follows both. House Bill 40,
+      section 2 (file page 5), the first 2025 text, which House Bill 479 restated as (1)(b)(i)-(iii), says so plainly;
+      it admits the benefits "regardless of the age or disability classification of the retired member or of the
+      unremarried widow or widower", provided that "a person receiving such retirement benefits who is not disabled
+      and has not attained the age of sixty-two (62) years" was employed. The rule and the instructions can stand
+      with it. Rule 130.02 states a sufficient condition, adopted before the 2025
+      amendment, to settle that a survivor qualifies "even though the deceased spouse was not eligible at the time
+      of death"; it doesn't say only those survivors qualify, and every survivor it admits, being at least 62, also
+      meets (1)(b)(ii). In the instructions, line 8e lists the three tests for retired service members; the
+      survivor paragraph, which says a survivor "might be eligible" if they meet the age and disability
+      requirements, sits in Part One of the two-part qualification "for all other retirees", whose Part Two lists
+      civil service, firefighter and police benefits but not military ones.
+    other: Read rule 130.02 and the survivor paragraph as the only routes for a survivor, so an unremarried widow or
+      widower of a military retiree qualifies only at 65, or at 62 with a disability.
+  example: In 2025 an unremarried widow aged 50 with $20,000 of wages and $25,000 of military survivor benefits deducts
+    $25,000 under the statute, since her wages exceed the $15,750 single threshold, and $0 if the rule's conditions
+    were the only routes. A widow aged 62 without a disability deducts her benefits under (1)(b)(ii) and would deduct
+    nothing under the exclusive reading.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/id/tax/income/deductions/retirement_benefits/id_retirement_benefits_deduction_military_eligible_person.py
+    - policyengine_us/variables/gov/states/id/tax/income/deductions/retirement_benefits/id_eligible_military_retirement_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10715
+  state: ruled
+  note: Ruled 2026-11-21 for the statute under the statute-first rule (CONTRIBUTING.md#source-conflicts). Read as a
+    sufficient condition, the rule doesn't flatly contradict the amended statute, so the reading needs no referral
+    to the project lead; read as exclusive, it would, and the project lead would decide. The 2025 cases in
+    id_retirement_benefits_deduction.yaml pin the reading, among them the working widow aged 50 and the widow aged
+    62, who each deduct $25,000, and the widow aged 50 with no job or disability, who deducts nothing. Section
+    63-3022A is in the Axiom corpus; the rule and the instructions pages are captured in
+    source_conflicts/sources/us-id/idapa-35-01-01-130-2023-p22-23.txt and form-39r-instructions-2025-p45-46.txt.
+- id: us-id:retirement-benefits-deduction-earnings-adjustment
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Does Idaho Code 63-3022A(2)(d) adjust the published maximum for each claimant's earnings or refer to
+    the computation of the maximum that the State Tax Commission publishes?
+  sources:
+  - kind: statute
+    citation: Idaho Code 63-3022A(2)(a)-(d)
+    url: https://legislature.idaho.gov/statutesrules/idstat/title63/t63ch30/sect63-3022a/
+  - kind: instructions
+    citation: 2025 Form 39R instructions, lines 8a-8d, PDF page 45
+    url: https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=45
+  - kind: guidance
+    citation: Social Security Administration, Retirement Earnings Test Exempt Amounts, 2025 row and withholding rule
+    url: https://www.ssa.gov/oact/cola/rtea.html
+  readings:
+    statute: Reading (2)(d) as a claimant-specific adjustment, apply the Social Security earnings test to a
+      claimant's earnings as if the maximum were their own Social Security benefit.
+    other: Reading (2)(d) as part of the definition of the published maximum, use the amount the State Tax Commission
+      publishes. Form 39R uses one maximum per filing status and includes no separate earnings adjustment.
+  example: A 2025 single filer aged 63 with $50,000 of wages and $50,000 of military retired pay deducts $48,216
+    using the published maximum. Applying the lower earnings limit to the claimant would subtract
+    ($50,000 - $23,400) / 2 = $13,300 from the maximum and leave a $34,916 deduction.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/id/tax/income/deductions/retirement_benefits/cap.yaml
+    - policyengine_us/variables/gov/states/id/tax/income/deductions/retirement_benefits/id_retirement_benefits_deduction.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10715
+  state: open
+  note: The model uses the published maximum pending a ruling on whether claimant earnings adjust it.
+- id: us-id:retirement-benefits-deduction-railroad-disability-offset
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Do Railroad Retirement disability and survivor annuities reduce Idaho's retirement deduction cap, or only
+    Railroad retirement annuities?
+  sources:
+  - kind: statute
+    citation: Idaho Code 63-3022A(3)
+    url: https://legislature.idaho.gov/statutesrules/idstat/title63/t63ch30/sect63-3022a/
+  - kind: instructions
+    citation: 2025 Form 39R instructions, line 8b, PDF page 45
+    url: https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=45
+  readings:
+    statute: Section 63-3022A(3) names "federal railroad retirement act and federal social security act retirement
+      benefits". If "retirement benefits" limits both acts, as the SSDI reading takes it for Social Security, a
+      Railroad disability or survivor annuity doesn't reduce the cap.
+    other: Form 39R line 8b takes the Railroad amounts on Forms RRB-1099 and RRB-1099-R and "Any railroad retirement
+      disability benefit included as wages", so every Railroad benefit reduces the cap.
+  example: A 2025 single filer aged 50 classified as disabled, with $30,000 of Railroad disability benefits and $40,000
+    of military retired pay, deducts $48,216 - $30,000 = $18,216 on the form or $40,000 if only retirement annuities
+    count.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/id/tax/income/deductions/retirement_benefits/id_retirement_benefits_deduction.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10715
+  state: open
+  note: The model follows the form because railroad_benefits is one amount for retirement, disability, spouse and survivor
+    annuities. That differs from us-id:retirement-benefits-deduction-ssdi-offset, which leaves Social Security
+    disability out, so a ruling should settle the two together.
+- id: us-id:retirement-benefits-deduction-ssdi-offset
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: Does Idaho reduce the retirement deduction cap by the disability, survivor and dependent benefits reported on
+    Form SSA-1099, or by Social Security retirement benefits alone?
+  sources:
+  - kind: statute
+    citation: Idaho Code 63-3022A(3)
+    url: https://legislature.idaho.gov/statutesrules/idstat/title63/t63ch30/sect63-3022a/
+  - kind: instructions
+    citation: 2025 Form 39R instructions, line 8c, PDF page 45
+    url: https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=45
+  - kind: guidance
+    citation: IRS Publication 915 (2025), PDF pages 2 and 5
+    url: https://www.irs.gov/pub/irs-prior/p915--2025.pdf#page=2
+  readings:
+    statute: Section 63-3022A(3) says federal Social Security Act retirement benefits, which excludes SSDI. The model
+      also leaves out survivor and dependent benefits.
+    other: Form 39R line 8c directs taxpayers to SSA-1099 Box 5. Box 5 can include SSDI, survivor and
+      dependent benefits.
+  example: A 2025 single filer aged 50 with $30,000 of SSDI and $40,000 of military retired pay deducts $40,000
+    under the statute or $48,216 - $30,000 = $18,216 under the Box 5 reading. A 2025 single filer
+    aged 66 with $20,000 of survivor and dependent benefits and $60,000 of military retired pay deducts $48,216 under
+    the statute or $28,216 under the Box 5 reading.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/id/tax/income/deductions/retirement_benefits/id_retirement_benefits_deduction.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10715
+  state: open
+  note: The model follows the statute. SSDI can establish disability for eligibility without reducing the cap.
 - id: us-id:salt-phase-down-subtraction
   program: income-tax
   years:
@@ -8832,14 +9455,15 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/parameters/gov/states/il/hfs/hbwd/premium/exceptional_amount.yaml
-    - policyengine_us/parameters/gov/states/il/hfs/hbwd/premium/earned.yaml
-    - policyengine_us/parameters/gov/states/il/hfs/hbwd/premium/unearned.yaml
+    - policyengine_us/parameters/gov/states/il/hfs/hbwd/premium/matrix.yaml
+    - policyengine_us/parameters/gov/states/il/hfs/hbwd/premium/band_starts.yaml
     - policyengine_us/variables/gov/states/il/hfs/hbwd/il_hbwd_premium.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10372
   state: ruled
-  note: 'Ruled 2026-10-27 for the regulation''s 79 by the project lead for the Medicaid fixes; the ruling record is
+  note: 'PE-US now reads all 441 premiums from the regulation in every month, including the 79 in this cell. The
+    following records the ruling and the original implementation in PR 10372.
+    Ruled 2026-10-27 for the regulation''s 79 by the project lead for the Medicaid fixes; the ruling record is
     https://github.com/PolicyEngine/policyengine-us/pull/10372#issuecomment-6451385205. Under "Regulations are law" the
     regulation binds, and the written canons have no exception for an apparent typesetting error, so the 69 in the
     HFS chart and the HFS 3792 brochure does not override it. From April 2022 PE-US applies the printed 79 at
@@ -9801,6 +10425,116 @@ candidates:
     prs: []
   state: unreviewed
   note: PolicyEngine follows the federal rule for these statuses, against the words of the state statute and the manual. For the other ineligible immigration statuses, such as undocumented people, battered noncitizens and trafficking survivors, it counts all of the income from April 2026, which 7 CFR 273.11(c)(3)(i) allows. Permanent residents in the five-year wait may fall outside the statute, because subsection (a) lists permanent residence among the criteria that allow SNAP, and the wait comes from 8 U.S.C. 1612. The manual names no exception for them. Manual 3440.95.00 still counts "A pro-rata share of dependent care expenses" paid by or billed to an ineligible alien, while 3445.50.00 counts all of the member's expenses; PolicyEngine follows 3445.50.00 where it counts all of the income. Captures of the texts are source_conflicts/sources/us-in/sea-1-2026-p4-5.txt and source_conflicts/sources/us-in/snap-tanf-manual-3400-2026-12-p30-p31-p35.txt.
+- id: us-in:ccdf-part-time-voucher-copay-order
+  program: child-care-assistance
+  years:
+    from: 2025
+    type: calendar
+    note: Part-time vouchers restarted on October 12, 2025.
+  question: Does a part-time voucher pay half of the reimbursement rate before the copay, or half of what is left after it?
+  sources:
+  - kind: manual
+    citation: Indiana CCDF Policy Manual, effective October 4, 2026, pages 36, 37 and 44
+    url: https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=36
+  - kind: manual
+    citation: Indiana CCDF Provider Manual, October 2026, pages 13 and 14
+    url: https://www.in.gov/fssa/carefinder/files/CCDF-Provider-Manual.pdf#page=13
+  - kind: guidance
+    citation: Indiana OECOSL, Pay by Enrollment Reminders and Voucher Updates, October 2025, page 3
+    url: https://www.in.gov/dA/1880c0b8ba/October2025WebinarPBE.pdf#page=3
+  readings:
+    policy-manual: Providers receive half of the authorized subsidy, and the subsidy is the rate less the copay.
+    webinar: The voucher is reimbursed for half of the full-time rate. The provider manual says this once, and half of the full-time subsidy twice.
+  example: An infant in a Marion County licensed center in 2026 has a rate of $1,781 a month. With a $100 copay and a part-time voucher, the subsidy is $840.50 under the policy manual and $790.50 if the copay comes off half of the rate.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/in/fssa/ccdf/in_ccdf.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13312
+  state: unreviewed
+  note: No statute sets the amount. The model follows the policy manual, which defines the subsidy. A family's copay comes off the youngest child's rate first, then the next youngest's (Provider Manual, page 14).
+- id: us-in:ccdf-fewer-than-two-days-of-care
+  program: child-care-assistance
+  years:
+    from: 2026
+    type: calendar
+    note: Policy Manual effective October 4, 2026.
+  question: Can a family that needs care on fewer than two days a week have a voucher?
+  sources:
+  - kind: manual
+    citation: Indiana CCDF Policy Manual, effective October 4, 2026, page 36
+    url: https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=36
+  - kind: manual
+    citation: Indiana CCDF Provider Manual, October 2026, pages 11 to 13
+    url: https://www.in.gov/fssa/carefinder/files/CCDF-Provider-Manual.pdf#page=11
+  readings:
+    policy-manual: If the family doesn't request at least two days of care, no voucher is authorized.
+    provider-manual: A part-time voucher can't be authorized for fewer than two days, but every family is eligible for a full-time voucher whatever its schedule. Full-time care means at least three days a week.
+  example: An infant in a Marion County licensed center one day a week in November 2026 has a ceiling of $1,781 a month on a full-time voucher, and nothing if no voucher is authorized.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/gov/states/in/fssa/ccdf/rates/in_ccdf_has_part_time_voucher.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13312
+  state: unreviewed
+  note: The model doesn't read days of care. It assumes a full-time voucher unless a part-time one is entered.
+- id: us-in:ccdf-kindergarten-group-at-six
+  program: child-care-assistance
+  years:
+    from: 2024
+    to: 2026
+    type: calendar
+    note: From January 29, 2024 through October 3, 2026. Both manuals effective in October 2026 use the narrower group.
+  question: Did a child of six who was in school have the kindergarten or the school-age reimbursement rate?
+  sources:
+  - kind: manual
+    citation: Indiana CCDF Policy Manual, effective October 14, 2024, page 38
+    url: https://web.archive.org/web/20260119175332/https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=38
+  - kind: manual
+    citation: Indiana CCDF Provider Manual, February 2025, page 12
+    url: https://web.archive.org/web/20250527224734/https://www.in.gov/fssa/carefinder/files/CCDF-Provider-Manual.pdf#page=12
+  readings:
+    policy-manual: The kindergarten group holds "a child enrolled in half-day kindergarten or a child six (6) years of age regardless of whether they are attending kindergarten". The edition effective January 29, 2024, page 37, has the same words.
+    provider-manual: The kindergarten group holds "a child enrolled in half-day kindergarten or a child six (6) years of age, but has not started school". The school-age group includes "children attending all-day kindergarten".
+  example: A child of six in school at a Marion County licensed center in January 2026 has a ceiling of $745.33 a month at the kindergarten rate and $234 at the school-age rate.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/in/fssa/ccdf/rates/in_ccdf_age_group.py
+    - policyengine_us/parameters/gov/states/in/fssa/ccdf/age_group/kindergarten_ends_at_school_start.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13312
+  state: unreviewed
+  note: The model follows the Policy Manual, because it tells the eligibility offices which age group to select "based on date of birth and school participation". From October 4, 2026 its page 41 reads "a child that turns six (6) years of age and has not started school yet", as the Provider Manual does on page 15.
+- id: us-in:ccdf-benton-level-3-toddler-rate
+  program: child-care-assistance
+  years:
+    from: 2025
+    type: calendar
+    note: Rates effective October 5, 2025.
+  question: What is the weekly ceiling for a toddler in a Benton County licensed center at Paths to QUALITY level 3?
+  sources:
+  - kind: guidance
+    citation: Indiana OECOSL reimbursement schedule and county classification, pages 1 and 2
+    url: https://www.in.gov/fssa/carefinder/files/6399-Indiana-3-Region-Classification_v3.pdf#page=1
+  - kind: guidance
+    citation: Indiana OECOSL, Provider reimbursements, Benton County
+    url: https://www.in.gov/fssa/carefinder/provider-reimbursements/
+  readings:
+    schedule: $315 for toddlers in every rural county, Benton included. The 2025 final report, page 3, has the same amount.
+    web-page: $389 for Benton County, the amount in the infant column. The page shows $315 for the other 38 rural counties.
+  example: A child of two in a Benton County level 3 licensed center in January 2026 has a ceiling of $1,365 a month under the schedule and $1,685.67 on the web page.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/in/fssa/ccdf/rates/full_time_by_region.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11318
+    - https://github.com/PolicyEngine/policyengine-us/pull/13312
+  state: unreviewed
+  note: The web page repeats the infant amount in the toddler column, which looks like a copying error.
 - id: us-ks:2021-2023-exemptions-dependent-filer
   program: income-tax
   years:
@@ -12385,8 +13119,8 @@ candidates:
     from: 2021
     to: 2024
     type: tax
-  question: Does a claimable filer whose claimant meets the refund-only filing exception receive the additional
-    dependent exemption, or does the child's exemption first satisfy the personal exemption requirement?
+  question: When a claimable filer's claimant need not file and files only to get back withheld or estimated tax, does
+    the filer receive the additional dependent exemption, or does the child's exemption first satisfy the personal exemption requirement?
   sources:
   - kind: statute
     citation: Pre-2025 La. R.S. 47:294, introductory paragraph and Subsections A and B; Act 11 of 2024 Third Extraordinary Session, pages 7 and 161
@@ -12401,17 +13135,31 @@ candidates:
     citation: 2022 IT-540 instructions, Lines 6A through 6F, PDF page 2
     url: https://dam.ldr.la.gov/taxforms/IT540iWEB(2022)D1.pdf#page=2
   - kind: instructions
+    citation: 2022 IT-540 instructions, notes on Lines 6D, 6E and 6F, PDF page 15
+    url: https://dam.ldr.la.gov/taxforms/IT540iWEB(2022)D1.pdf#page=15
+  - kind: instructions
     citation: 2023 IT-540 instructions, Lines 6A through 6F, PDF page 3
     url: https://dam.ldr.la.gov/taxforms/IT540i%20WEB(2023)%20INSTRUCTIONS.pdf#page=3
   - kind: instructions
-    citation: 2022 Louisiana Tax Table, single and married-separate filers, PDF page 1
+    citation: 2021 Louisiana Tax Table, PDF pages 1 (single and separate), 3 (joint and surviving spouse) and 7 (head of household)
+    url: https://dam.ldr.la.gov/taxforms/IT540TT%20(2021).pdf#page=1
+  - kind: instructions
+    citation: 2022 Louisiana Tax Table, PDF pages 1 (single and separate), 3 (joint and surviving spouse) and 7 (head of household)
     url: https://dam.ldr.la.gov/taxforms/IT540(2022)%20Tax%20Table.pdf#page=1
   - kind: instructions
-    citation: 2023 Louisiana Tax Table, single and married-separate filers, PDF page 1
+    citation: 2023 Louisiana Tax Table, PDF pages 1 (single and separate), 3 (joint and surviving spouse) and 7 (head of household)
     url: https://dam.ldr.la.gov/taxforms/IT540(2023)%20TT.pdf#page=1
   - kind: instructions
-    citation: 2024 IT-540 instructions, Lines 6A through 6F and single-filer tax table, PDF pages 3 and 18
+    citation: 2024 IT-540 booklet, Lines 6A through 6F, tax tables and Form IT-540, PDF pages 3, 18, 20, 24 and 32
     url: https://dam.ldr.la.gov/taxforms/IT540i%20WEB%20(2024)D18%20INSTRUCTIONS.pdf#page=3
+  - kind: statute
+    citation: Pre-2025 La. R.S. 47:295(A) and (B), tax tables; Act 11 of 2024 Third Extraordinary Session, page 8, and
+      Acts 2021, No. 395, page 5
+    url: https://www.legis.la.gov/legis/ViewDocument.aspx?d=1235793#page=5
+  - kind: statute
+    citation: Acts 2021, No. 378, section 1, pages 2 and 3, enacting R.S. 47:297.16(A)(2) and 297.17(A)(2), later
+      numbered 297.20(A)(2) and 297.21(A)(2); Act 11 of 2024 repealed both paragraphs
+    url: https://www.legis.la.gov/legis/ViewDocument.aspx?d=1231325#page=2
   - kind: guidance
     citation: IRS Publication 501 (2024), Dependent Taxpayer Test, PDF page 11
     url: https://www.irs.gov/pub/irs-prior/p501--2024.pdf#page=11
@@ -12420,17 +13168,18 @@ candidates:
     url: https://dam.ldr.la.gov/lawspolicies/RR%2018-001%20Personal%20Exemptions.pdf
   readings:
     statute: In the introductory paragraph of pre-2025 R.S. 47:294, legislators required taxpayers to claim the same
-      exemptions as on their federal return. Congress zeroed a claimable filer's federal exemption amount under section
-      151(d)(2). One reading treats that as losing the filer's exemption, allocates the child's exemption to Subsection A
-      and leaves none for B. Another distinguishes the amount from the count, uses the filer's exemption for A and claims
-      the child's exemption under B.
+      exemptions as on their federal return, where section 151(d)(2) sets a claimable filer's own exemption amount to
+      zero. Subsection B allows $1,000 for each exemption "in excess of those required to qualify" for Subsection A,
+      but A sets its amount by filing status and names no exemption that a return must have. One reading uses the
+      child's exemption to satisfy A and leaves none for B. Another takes A as the filer's own personal exemption and
+      claims the child's exemption under B.
     other: >-
       In its 2021-2024 Lines 6A and 6B instructions, LDR requires the federal number of exemptions unless "you are
       listed as a dependent on someone else’s return" or another listed condition applies. LDR counts the filer on
       Line 6A even when someone else claims them, and federal dependents on Line 6C. LDR subtracts one from that
-      total in its 2022-2024 single-filer tables, leaving one additional exemption for the child.
-  example: A 2024 claimable single filer aged 20 with one child aged 4 and a refund-only claimant receives
-    $1,000 for the child, $4,500 for the filer, and $5,500 in total exemptions, without blind or aged exemptions.
+      total in its 2021-2024 single-filer tables, leaving one additional exemption for the child.
+  example: A 2024 claimable single filer aged 20 with one child aged 4, whose claimant need not file and files only
+    to get back withheld or estimated tax, receives $1,000 for the child, $4,500 for the filer, and $5,500 in total exemptions, without blind or aged exemptions.
   pe_us:
     follows: gap-fill
     code:
@@ -12444,18 +13193,32 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10045
     - https://github.com/PolicyEngine/policyengine-us/pull/10833
-  state: unreviewed
-  note: PE-US retains the agency tie-break reading pending project-lead confirmation. Legislators supplied filing-status
-    amounts in A without identifying which exemptions satisfy A when they wrote B. Both statutory readings remain
-    open. The cited instructions start in 2021, so this entry does not assess earlier years. The legislature replaced
-    the exemptions from 2025 in Act 11 under section 6. For a single filer without blind, aged or adoption adjustments, LDR counts
-    the filer and one federal dependent as two exemptions. LDR uses one for the personal allowance and adds
-    $1,000 for the child. Keep the formula and the existing filing-exception case unchanged. PE-US treats the joint
-    spouse by analogy with the head; the cited Louisiana instructions do not resolve the claimable spouse's
-    Line 6B exemption. LDR distinguished exemption counts from amounts for 151(d)(5) in Revenue Ruling 18-001,
-    without addressing 151(d)(2) or this class. No cited LDR ruling or court holding resolves this class.
-    Full-page official text captures accompany this entry under source_conflicts/sources/us-la/; Revenue Ruling
-    18-001 page 2 quotes the pre-2025 statute without Act 11's strikethrough extraction ambiguity.
+    - https://github.com/PolicyEngine/policyengine-us/pull/14343
+  state: open
+  note: PE-US follows LDR and allows $1,000 for each federal dependent, before any adoption adjustment. The words
+    "those required to qualify" leave the question open, because A combines the personal exemption
+    and standard deduction in one amount for each filing status and does not say which exemptions satisfy it. Under this
+    repository's rule that the administering agency breaks such ties, PE-US follows LDR, which counts the filer on Line
+    6A and builds $1,000 into its tables for each exemption over a set number. Before 2025, R.S. 47:295(A) set the tax
+    from the secretary's tables, and 47:295(B) required those tables to deduct the exemptions in 47:294. In Act 378 of
+    2021, legislators replaced "the dependency deduction authorized in R.S. 47:294" for certain adopted children, and
+    LDR's 2022 booklet calls it "the $1,000 dependency deduction which is built into the tax tables". The strongest
+    point for the other reading is the introductory paragraph's rule to claim the same exemptions as on the federal
+    return, which LDR restates in Revenue Ruling 18-001. If only the child counts federally, no exemption exceeds one.
+    That ruling addresses the zero amount in 151(d)(5), not 151(d)(2) or this class, and LDR's Line 6A instruction names
+    the filer whom someone else claimed. PE-US sets A's amount by filing status, whether or not another taxpayer can
+    claim the filer, and adds B's $1,000 for each dependent. Kansas's food sales tax credit counts "every exemption
+    claimed" on the federal return, with dependents limited to children under 18 (K.S.A. 79-32,271(d)). Under
+    us-ks:food-sales-credit-exemption-count, a claimable filer's child can count, but the filer adds none for
+    themself. Louisiana's B turns on which exemptions A requires, so the child's can count even when the filer has no
+    federal exemption of their own. This reading covers every filing status except joint. LDR allows $1,000 for each
+    exemption over one to single, separate and head-of-household filers, and over two to a surviving spouse, who marks a
+    second box on Line 6A. PE-US treats both spouses on a joint return alike, but the instructions do not say whether a
+    claimable spouse counts on Line 6B. From 2022 to 2024, Line 6E removes a child in the adoption deduction from the
+    count, and PE-US does not model that deduction. Searches on 2026-12-30 found no LDR rule or ruling and no court or
+    Board of Tax Appeals decision on this class. The cited instructions start in 2021, so this entry does not assess
+    earlier years. In Act 11, legislators replaced the exemptions with a larger standard deduction from 2025. Page
+    captures are in source_conflicts/sources/us-la/; Revenue Ruling 18-001 page 2 quotes the pre-2025 statute.
 - id: us-la:liheap-plan-income-checklist
   program: liheap
   years:
@@ -12817,6 +13580,29 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11453
   state: ruled
   note: The July advisory directs providers to use FY 2026 rates for services before July 1, 2026. The original chart publishes the rate for those services. The motion sets the new rate beginning July 1, 2026.
+- id: us-ma:tafdc-first-cousin-once-removed
+  program: tafdc
+  years:
+    from: 2005
+    type: calendar
+  question: Does a first cousin once removed qualify as a TAFDC caretaker?
+  sources:
+  - kind: statute
+    citation: Massachusetts General Laws chapter 118, section 1, definition of parent
+    url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter118/Section1
+  - kind: regulation
+    citation: 106 CMR 703.310(A)(1)(a)
+    url: https://www.law.cornell.edu/regulations/massachusetts/106-CMR-703-310
+  readings:
+    statute: A narrow reading of first cousins excludes first cousins once removed.
+    other: The regulation treats removal by one generation as consistent with first cousin status. The project lead adopted this permissible reading. Second and third cousins do not qualify.
+  example: A six-year-old living with a first cousin once removed meets the TAFDC relationship test and cannot qualify the cousin as an unrelated EAEDC caretaker.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ma/dta/tcap/tafdc/is_tafdc_related_to_head_or_spouse.py
+    prs: []
+  state: ruled
 - id: us-ma:claim-of-right-federal-deduction-eligibility
   program: income-tax
   years:
@@ -15675,6 +16461,77 @@ candidates:
     Follows the statute under CONTRIBUTING.md's statute-first principle. The
     2020 M1MT line 4 included the M1NC line 6 add-back of that year, so the
     department has carried M1NC adjustments into the AMT before.
+- id: us-mn:amt-regular-tax-after-credits
+  program: income-tax
+  years:
+    from: 2015
+    type: tax
+  question: >-
+    Does Minnesota's alternative minimum tax compare the tentative minimum tax
+    with the regular tax after the nonrefundable credits, or with the tax from
+    the table before them?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.091, subds. 1 and 2(d)
+    url: https://www.revisor.mn.gov/statutes/cite/290.091#stat.290.091.2
+  - kind: statute
+    citation: Minn. Stat. 290.091, subd. 2(d) (2014 edition)
+    url: https://www.revisor.mn.gov/statutes/2014/cite/290.091
+  - kind: form
+    citation: 2026 Schedule M1MT, final draft of October 1, 2026, lines 27-29
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-10/m1mt-26.pdf#page=1
+  readings:
+    statute: >-
+      The minimum tax is the excess of the tentative minimum tax over the
+      regular tax, which is "reduced by the sum of the nonrefundable credits
+      allowed under this chapter".
+    other: >-
+      Line 28 takes the tax from the table (line 10 of Form M1), and the
+      credits come off after the minimum tax.
+  example: >-
+    In 2026 a couple with wages of $100,000 and $50,000 and 11 children has a
+    tax of $3,448.65 from the table, a marriage credit of $159.65 and a
+    tentative minimum tax of $3,545.78. The tax is $3,545.78 under the statute
+    and $3,386.13 under the schedule.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/tax/income/amt/mn_amt.py
+    prs: []
+  state: unreviewed
+- id: us-mn:student-loan-earned-income
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: >-
+    Do taxable pensions and Social Security benefits count as earned income
+    for Minnesota's student loan credit?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.0682, subd. 1(c)
+    url: https://www.revisor.mn.gov/statutes/cite/290.0682#stat.290.0682.1
+  - kind: statute
+    citation: Minn. Stat. 290.0675, subd. 1(b)
+    url: https://www.revisor.mn.gov/statutes/cite/290.0675#stat.290.0675.1
+  - kind: form
+    citation: 2026 Schedule M1SLC, line 6
+    url: null
+  readings:
+    statute: >-
+      Earned income has the meaning of the marriage credit, which includes
+      taxable pensions and Social Security benefits.
+    other: Line 6 takes wages and self-employment income only.
+  example: >-
+    A surviving spouse of 62 with a taxable private pension of $47,000 pays
+    $6,000 on a loan of $15,000 for their own education in 2026. The credit is
+    $500 under the statute and $0 under the schedule.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/tax/income/credits/student_loan/mn_student_loan_credit_person.py
+    prs: []
+  state: unreviewed
 - id: us-mo:ccs-chart-guideline-year-2026
   program: child-care-assistance
   years:
@@ -21516,6 +22373,34 @@ candidates:
   state: unreviewed
   note: 'PE-US pays the $360 minimum in SFY2026, matching Section 803 V, both plans and the SFY2027 manual. Code not
     yet on main: gov.states.nv.dwss.liheap.payment.minimum, nv_liheap.'
+- id: us-ny:chplus-free-coverage-limit
+  program: chip
+  years:
+    from: 2022
+    type: calendar
+  question: Does a New York family with income above 222 and below 223 percent of the poverty level owe a Child Health Plus premium?
+  sources:
+  - kind: statute
+    citation: N.Y. Public Health Law 2510(9)(e)(i) and (ii)
+    url: https://www.nysenate.gov/legislation/laws/PBH/2510
+  - kind: guidance
+    citation: NY State of Health, 2026 Income Levels for Medicaid, Child Health Plus and Essential Plan
+    url: https://info.nystateofhealth.ny.gov/sites/default/files/2026%20Income%20Levels_for%20Medicaid,%20CHPlus%20&%20EP.pdf
+  - kind: agency-practice
+    citation: New York State Department of Health, Child Health Plus, Eligibility and Cost, revised February 2026
+    url: https://www.health.ny.gov/health_care/child_health_plus/eligibility_and_cost.htm
+  readings:
+    statute: From October 1, 2022 no payment is required for children "whose family household income is less than two hundred twenty-three percent of the non-farm federal poverty level".
+    other: The chart lists "Free CHPlus" at "< 222% FPL" and the "$15 Premium" at ">222% to 250% FPL". The Department's table ends free insurance for a family of four at $6,105 a month, which is 222 percent.
+  example: In 2026 a couple with two school-age children and $73,400 in wages is at 222.4 percent. The statute charges nothing. The chart charges $30 a month, or $360 a year.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ny/hhs/chip/premium/per_child.yaml
+    - policyengine_us/parameters/gov/states/ny/hhs/chip/premium/family_cap.yaml
+    prs: []
+  state: ruled
+  note: PolicyEngine follows the statute. The two limits are $330 of yearly income apart for a family of four in 2026.
 - id: us-ny:child-care-credit-self-employment-earned-income
   program: income-tax
   years:
@@ -28460,6 +29345,168 @@ candidates:
     entry takes precedence. Without a mark each child's payment offsets only that child's itemized bill, including
     for poverty expenses. On a single unit bill a payment for reported free care stays separate unless the child's
     marked program includes a preschooler and everyone with a positive share of that bill.
+- id: us-vt:ccfap-income-schedule-large-families-and-rounding
+  program: child-care-assistance
+  years:
+    from: 2022
+    type: calendar
+  question: Do the CCFAP income limit and the income level without a co-payment follow the family's own poverty guideline
+    where the department's printed schedule is lower, as for a family of 7 or more?
+  sources:
+  - kind: statute
+    citation: 33 V.S.A. § 3512(a)(2)
+    url: https://legislature.vermont.gov/statutes/section/33/035/03512
+  - kind: regulation
+    citation: CCFAP Regulations section II B 2, page 7 (PDF page 9)
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Regulations.pdf#page=9
+  - kind: guidance
+    citation: CCFAP Income Guidelines, effective March 22, 2026
+    url: https://dcf.vermont.gov/benefits/ccfap/income-guidelines
+  - kind: guidance
+    citation: CCFAP Income Guidelines, effective March 23, 2025
+    url: https://outside.vermont.gov/dept/DCF/Policies%20Procedures%20Guidance/CCFAP-Income-Guidelines.pdf#page=1
+  readings:
+    statute: Families with annual gross income up to and including 575 percent of the current poverty guidelines, adjusted
+      for family size, shall be eligible, and those at or below 175 percent shall not have a co-payment.
+    other: Section II B 2 requires monthly gross income at or below the schedule's levels. The schedule stops at a column
+      for 6 or more and prints whole dollars, some of them below the exact percentage.
+  example: In June 2026 a family of eight with $300,000 a year ($25,000 a month) is under 575 percent of its guideline
+    ($320,390) and above the last row for 6 or more ($21,256 a month). It is eligible under the statute and ineligible
+    under the schedule.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/vt/dcf/ccfap/eligibility/vt_ccfap_income_eligible.py
+    - policyengine_us/variables/gov/states/vt/dcf/ccfap/vt_ccfap_family_share.py
+    prs: []
+  state: unreviewed
+  note: The model admits income up to the higher of the two levels and charges no share up to the higher of the two at 175
+    percent. The statute leaves the other shares to the Commissioner, so they follow the printed column. No document
+    says how the department treats a family of 7 or more between the two levels. For a family of 5 at 300 percent the
+    printable copy of the March 22, 2026 schedule shows $9,607, and the web page shows $9,670, the exact amount.
+- id: us-vt:ccfap-income-schedule-effective-date
+  program: child-care-assistance
+  years:
+    from: 2023
+    type: calendar
+  question: Do CCFAP's income limit and family share move to a year's poverty guidelines when HHS issues them in January or
+    when the department's schedule for that year takes effect?
+  sources:
+  - kind: statute
+    citation: 33 V.S.A. § 3512(a)(2)
+    url: https://legislature.vermont.gov/statutes/section/33/035/03512
+  - kind: regulation
+    citation: CCFAP Regulations section II B 2, page 7 (PDF page 9)
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Regulations.pdf#page=9
+  - kind: guidance
+    citation: CCFAP Income Guidelines, effective March 22, 2026
+    url: https://dcf.vermont.gov/benefits/ccfap/income-guidelines
+  - kind: guidance
+    citation: CCFAP Income Guidelines, effective March 23, 2025
+    url: https://outside.vermont.gov/dept/DCF/Policies%20Procedures%20Guidance/CCFAP-Income-Guidelines.pdf#page=1
+  - kind: guidance
+    citation: HHS, Annual Update of the HHS Poverty Guidelines, January 15, 2026
+    url: https://www.govinfo.gov/content/pkg/FR-2026-01-15/html/2026-00755.htm
+  readings:
+    statute: Eligibility runs up to 575 percent of current federal poverty guidelines, and the 2026 guidelines took effect
+      on January 13, 2026.
+    other: Section II B 2 requires monthly gross income at or below the schedule's levels, and the schedule with the 2026
+      guidelines took effect on March 22, 2026. The federal notice gives January 13 "unless an office administering a program
+      using the guidelines specifies a different effective date for that particular program".
+  example: In February 2026 a couple with an infant and $155,000 a year is under 575 percent of the 2026 guideline
+    ($157,090) and above the last row in effect ($12,770 a month, or $153,240 a year). It is eligible under the first reading
+    and ineligible under the second.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/vt/dcf/ccfap/income/schedule.yaml
+    - policyengine_us/variables/gov/states/vt/dcf/ccfap/_income_schedule.py
+    prs: []
+  state: unreviewed
+  note: The model moves to a year's guidelines on the day that year's schedule takes effect, and that month counts each schedule
+    by its days.
+- id: us-vt:ccfap-act-76-income-limit-start
+  program: child-care-assistance
+  years:
+    from: 2024
+    to: 2024
+    type: calendar
+  question: Did families between the old and the new CCFAP income limit qualify from the day Act 76 raised it, April 1 and October
+    1, 2024, or from the first day of the department's schedule, April 7 and October 6, 2024?
+  sources:
+  - kind: statute
+    citation: Act 76 of 2023, sections 5a and 5c, with the effective dates in section 47(b)(3) and (5), page 73
+    url: https://legislature.vermont.gov/Documents/2024/Docs/ACTS/ACT076/ACT076%20As%20Enacted.pdf#page=73
+  - kind: guidance
+    citation: Vermont DCF, Child Care Financial Assistance (archived April 12, 2024)
+    url: https://web.archive.org/web/20240412162340/https://dcf.vermont.gov/benefits/ccfap
+  - kind: guidance
+    citation: CCFAP Income Guidelines, effective April 7, 2024
+    url: https://web.archive.org/web/20240326042727/https://outside.vermont.gov/dept/DCF/Shared%20Documents/Benefits/CCFAP-Income-Guidelines-Effective-April-2024.pdf#page=1
+  - kind: guidance
+    citation: CCFAP Income Guidelines, effective October 6, 2024
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/Benefits/CCFAP-Income-Guidelines.pdf#page=1
+  readings:
+    statute: Families with annual gross income up to and including 400 percent of the current poverty guidelines are eligible
+      from April 1, 2024, and up to and including 575 percent from October 1, 2024.
+    other: The department's page gives the income guidelines "effective 2/26/2023 through 4/6/2024" and "effective 4/7/2024".
+      The first schedule with rows above 400 percent is effective October 6, 2024.
+  example: A family of three with $98,701 a year is above the last row of the February 26, 2023 schedule ($7,251 a month)
+    and within 400 percent of the 2024 guideline ($103,280). It is eligible on April 1, 2024 under the first reading and on
+    April 7 under the second.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/vt/dcf/ccfap/income/fpl_limit.yaml
+    - policyengine_us/parameters/gov/states/vt/dcf/ccfap/income/schedule.yaml
+    - policyengine_us/variables/gov/states/vt/dcf/ccfap/_income_schedule.py
+    prs: []
+  state: unreviewed
+  note: No document gives these families a share for April 1 to 6 or October 1 to 5, so the model pays them nothing for those
+    days. The end of the co-payment through 175 percent needs no share, and the model applies it from April 1, 2024.
+- id: us-vt:ccfap-act-76-rate-increase-start
+  program: child-care-assistance
+  years:
+    from: 2023
+    to: 2023
+    type: calendar
+  question: Did CCFAP's 35 percent higher state rates and the end of its limit at the provider's rate start on December 17,
+    2023 or on January 1, 2024?
+  sources:
+  - kind: guidance
+    citation: Vermont DCF, Act 76 FAQs, revised June 10, 2024, section 2 A, question 1, pages 3 and 4
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/Act76/ACT-76-FAQs.pdf#page=3
+  - kind: guidance
+    citation: Vermont DCF, Report on Adjustment of Child Care Financial Assistance Program Rates, January 15, 2024, PDF page
+      6 and table 1
+    url: https://legislature.vermont.gov/assets/Legislative-Reports/Act-76-CCFAP-Rates-Jan-2024.pdf#page=6
+  - kind: guidance
+    citation: Vermont DCF, CCFAP Rates Per Act 76, the rate sheet with columns for July 2, 2023, January 1, 2024 and July 1,
+      2024
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/Act76/CCFAP-Rate-Increase-Per-Act-76.pdf
+  - kind: statute
+    citation: Act 76 of 2023, section 6(b)(1), page 17, with the effective date in section 47(b)(2), page 73
+    url: https://legislature.vermont.gov/Documents/2024/Docs/ACTS/ACT076/ACT076%20As%20Enacted.pdf#page=17
+  readings:
+    statute: The department adjusts the rates on January 1, 2024. The older rate sheet has the 35 percent increase on that
+      date and pays up to the provider's regular rate until December 31, 2023.
+    other: The FAQs have both changes "Effective with the CCFAP service period beginning December 17". The state report has
+      the rates and payment "regardless of the providers' published private pay tuition rate" from December 17, 2023.
+  example: A couple with $50,000 a year has a $75 weekly share and a 4-year-old in full-time center care for $10,000 a year.
+    The state pays $1,025.59 for December 2023 if both changes start on December 17, and $508.33 if they start on January
+    1.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/vt/dcf/ccfap/income/schedule.yaml
+    - policyengine_us/parameters/gov/states/vt/dcf/ccfap/rates/licensed_center.yaml
+    - policyengine_us/parameters/gov/states/vt/dcf/ccfap/rates/pays_above_provider_charge.yaml
+    - policyengine_us/parameters/gov/states/vt/dcf/ccfap/rates/registered_home.yaml
+    - policyengine_us/variables/gov/states/vt/dcf/ccfap/vt_ccfap_child_rate.py
+    prs: []
+  state: unreviewed
+  note: The model follows the two later documents, which describe the change after it was made. The rate sheet's file dates
+    from July 28, 2023, before it. December 2023 counts 16 days of the older rates and 15 of the new ones.
 - id: us-vt:liheap-income-maximum-large-households
   program: liheap
   years:
@@ -28845,6 +29892,73 @@ candidates:
     no input of its own. Line 13 also adds back a net operating loss deduction (Schedule 1 line 8a), which (18)(A) does
     not list; this model has no federal net operating loss deduction. Cases 6, 7 and 11 to 16 in
     vt_renter_credit_income.yaml pin the statute reading. PolicyEngine has recorded no ruling.'
+- id: us-vt:renter-credit-phase-out-before-maximum
+  program: renter-credit
+  years:
+    from: 2026
+    type: tax
+  question: Does the income phase-out start from the full share of fair market rent, with the maximum applied to the
+    result, or from a base already held to the maximum?
+  sources:
+  - kind: statute
+    citation: 32 V.S.A. § 6066(b)(1) and (b)(1)(B)(iii), as amended by 2026 Act 169, sections 8 and 10
+    url: https://legislature.vermont.gov/statutes/section/32/154/06066
+  - kind: calculator
+    citation: TY2026 Renter Credit Website Calculator, Calculator sheet cells G13, G15 and G17, and Base Credit Amounts
+      sheet
+    url: https://tax.vermont.gov/document/renter-credit-website-calculator
+  readings:
+    statute: Between the two income limits the credit is the income share multiplied by 12.5 percent of fair market rent
+      (10 percent again from 2027). The credit as a whole may not exceed $3,250 ($2,500 again from 2027).
+    other: The calculator's base amounts are already held to $3,250, and it multiplies that base by the income share.
+  example: 'Chittenden County, four people, 2026 income of $60,000: $4,250 x 21,060 / 43,660 gives $2,050 under the statute.
+    The calculator starts from $3,250 and gives $1,568.'
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/vt/tax/income/credits/renter/fair_market_rent.yaml
+    - policyengine_us/variables/gov/states/vt/tax/income/credits/renter/vt_renter_credit.py
+    prs: []
+  state: ruled
+  note: 'The statute governs. From 2026 fair_market_rent.yaml holds HUD''s own rents, and vt_renter_credit.py applies the
+    maximum after the phase-out. In 2026 only Chittenden County''s three- and four-bedroom rents exceed the maximum. With
+    the 2027 rents, homes in every county except Essex and Orleans can. The cases "Chittenden uses full HUD rent before
+    phase-out" and "Washington three people use full HUD rent before phase-out in 2027" in
+    vt_renter_credit_2026_and_2027.yaml pin the reading. The years through 2025 are in
+    us-vt:renter-credit-phase-out-before-maximum-through-2025.'
+- id: us-vt:renter-credit-phase-out-before-maximum-through-2025
+  program: renter-credit
+  years:
+    from: 2021
+    to: 2025
+    type: tax
+  question: Did the income phase-out start from the full share of fair market rent, with the $2,500 maximum applied to the
+    result, or from a base already held to $2,500?
+  sources:
+  - kind: statute
+    citation: 32 V.S.A. § 6066(b)(1) and (b)(1)(B)(iii)
+    url: https://legislature.vermont.gov/statutes/section/32/154/06066
+  - kind: calculator
+    citation: TY2025 Renter Credit Website Calculator, Calculator sheet and Base Credit Amounts sheet
+    url: https://tax.vermont.gov/sites/tax/files/documents/2025%20Renter%20Credit%20Website%20Calculator.xlsx
+  readings:
+    statute: Between the two income limits the credit is the income share multiplied by 10 percent of fair market rent.
+      The credit as a whole may not exceed $2,500.
+    other: The calculator's base amounts are already held to $2,500, and it multiplies that base by the income share.
+  example: 'Chittenden County, four people, 2025 income of $60,000: $3,080 x 24,370 / 45,420 gives $1,653 under the statute.
+    The calculator starts from $2,500 and gives $1,341.'
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/vt/tax/income/credits/renter/fair_market_rent.yaml
+    - policyengine_us/variables/gov/states/vt/tax/income/credits/renter/vt_renter_credit.py
+    prs: []
+  state: open
+  note: 'Through 2025 fair_market_rent.yaml holds Chittenden County''s largest rents at $2,083 a month. Ten percent of a
+    year of it is $2,499.60, which rounds to $2,500, so PE-US reproduces the department''s amounts. That covers four bedrooms in 2021 and 2023 to
+    2025, and three bedrooms in 2024 and 2025. A 2025 claim that enters vt_renter_credit_months_rented starts from HUD''s
+    own rent instead (reported_rental_period/chittenden_fair_market_rent.yaml). Whether the other claims through 2025 move
+    to the statute is open. From 2026 see us-vt:renter-credit-phase-out-before-maximum.'
 - id: us-vt:renter-credit-statewide-average-fmr
   program: renter-credit
   years:
@@ -29213,7 +30327,7 @@ candidates:
   program: liheap
   years:
     from: 2026
-    to: 2026
+    to: 2027
     type: federal-fiscal
   question: Does every eligible Washington household receive the plan's $250 minimum regular heating benefit, or
     does the award follow the worksheet's share of the annual heat cost?
@@ -29242,7 +30356,8 @@ candidates:
   note: PE-US applies the plan minimum and maximum, then caps the award at the reported annual heating cost, as chosen
     on 2026-10-06; no Washington source states the cap. A household whose heat is included in rent, with a known fuel
     and no reported cost, now receives the $250 minimum with no cost cap, because the surrogate heat cost schedule
-    is not published.
+    is not published. The FY2027 plan (section 2.6, page 10) keeps the $250 minimum, and the FY2027 benefit matrix
+    workbook prints no minimum.
 - id: us-wa:liheap-plan-agency-income-items
   program: liheap
   years:
@@ -29551,12 +30666,12 @@ candidates:
     regulation: The department waives copayments for eligible consumers "age 21 years or younger who attend high school or are working towards completing a high school equivalency certificate".
   example: In January 2026 a parent age 22 attends high school, has one child and earns $28,000. With an $800 monthly bill the statute pays $800. The rule charges the $65 copayment and pays $735.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
     - policyengine_us/variables/gov/states/wa/dcyf/wccc/copay/wa_wccc_copay_waived.py
     - policyengine_us/parameters/gov/states/wa/dcyf/wccc/copay/teen_parent_age_limit.yaml
     prs: []
-  state: unreviewed
+  state: ruled
 - id: us-wa:wccc-snap-eligible-or-receiving
   program: child-care-assistance
   years:
@@ -32049,7 +33164,8 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/irs/tax_unit_is_required_to_file.py
+    - policyengine_us/variables/gov/irs/tax_unit_is_required_to_file_under_section_6012.py
+    - policyengine_us/tools/filing_requirement.py
     - policyengine_us/parameters/gov/irs/income/filing_requirement/standard_deduction_rule/applies.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10137
@@ -32078,7 +33194,8 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/irs/tax_unit_is_required_to_file.py
+    - policyengine_us/variables/gov/irs/tax_unit_is_required_to_file_under_section_6012.py
+    - policyengine_us/tools/filing_requirement.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10135
     - https://github.com/PolicyEngine/policyengine-us/pull/10590
@@ -32108,7 +33225,7 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/irs/tax_unit_is_required_to_file.py
+    - policyengine_us/variables/gov/irs/tax_unit_is_required_to_file_under_section_6012.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10135
     - https://github.com/PolicyEngine/policyengine-us/pull/10137
@@ -32192,7 +33309,8 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/irs/tax_unit_is_required_to_file.py
+    - policyengine_us/variables/gov/irs/tax_unit_is_required_to_file_under_section_6012.py
+    - policyengine_us/tools/filing_requirement.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10590
   state: ruled
@@ -32413,6 +33531,47 @@ candidates:
     (b)(1)(C)(ii)(II), which is for a parent who "is not a single parent". Under the repository's rule that the
     administering agency breaks such ties, the model follows the guide and counts filers who receive the credit and
     do not file jointly.
+- id: us:pell-grant-award-above-remaining-cost
+  program: pell-grant
+  years:
+    from: 2015
+    to: 2023
+    type: program
+    note: A period is the award year that starts in it. The Student Aid Index replaced the expected family contribution from 2024-25.
+  question: Does a Pell Grant stop at the cost of attendance less the expected family contribution when the payment
+    schedule's $100 rows and columns give more?
+  sources:
+  - kind: statute
+    citation: 20 U.S.C. 1070a(b)(3) and (b)(4), 2018 edition
+    url: https://www.govinfo.gov/content/pkg/USCODE-2018-title20/html/USCODE-2018-title20-chap28-subchapIV-partA-subpart1-sec1070a.htm
+  - kind: regulation
+    citation: 34 CFR 690.62, July 1, 2022 edition
+    url: https://www.govinfo.gov/content/pkg/CFR-2022-title34-vol4/pdf/CFR-2022-title34-vol4-sec690-62.pdf
+  - kind: guidance
+    citation: GEN-23-02, 2023-2024 Federal Pell Grant Payment Schedule, full-time table (PDF pages 4-5)
+    url: https://fsapartners.ed.gov/sites/default/files/2023-01/2023-24PaymentSchedule.pdf#page=4
+  - kind: manual
+    citation: 2023-2024 Federal Student Aid Handbook, Volume 7, Chapter 2
+    url: https://fsapartners.ed.gov/knowledge-center/fsa-handbook/2023-2024/vol7/ch2-calculating-pell-grants
+  readings:
+    statute: Section 1070a(b)(3) reduces the grant until the grant and the expected family contribution together do not
+      exceed the cost of attendance. Section 1070a(b)(4) then allows no grant below the minimum for the academic year.
+    other: The schedule takes the middle of each $100 row of costs and of each $100 column of contributions, and the
+      handbook says that the Scheduled Award is always taken from the schedule. A cell can exceed the remaining cost
+      by up to $100.
+  example: In 2023-24 a student with a cost of attendance of $4,000 and an expected family contribution of 3,300 has
+    $700 of remaining cost, below the $750 minimum, so the statute gives no grant. The schedule's cell gives $800.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/ed/pell_grant/pell_grant.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11057
+  state: unreviewed
+  note: 34 CFR 690.62 says that the award is based upon the schedules and does not lift the statute's limit, so the model
+    takes the scheduled award and then applies the limit. The two readings differ only for costs less than $50 above
+    the year's maximum grant or below it. The model tests the published minimum, which is at most $40.50 above ten
+    percent of the maximum.
 - id: us:medicaid-abd-budgeting-together-stricter-than-ssi
   program: medicaid
   years:
@@ -33222,7 +34381,8 @@ candidates:
   pe_us:
     follows: statute
     code:
-    - policyengine_us/variables/gov/irs/tax_unit_is_required_to_file.py
+    - policyengine_us/variables/gov/irs/tax_unit_is_required_to_file_under_section_6012.py
+    - policyengine_us/tools/filing_requirement.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10137
     - https://github.com/PolicyEngine/policyengine-us/pull/10590
@@ -33248,6 +34408,12 @@ candidates:
   - kind: guidance
     citation: State BBCE charts (e.g. CA, CO, DC, AZ)
     url: null
+  - kind: guidance
+    citation: Ohio Food Assistance Change Transmittal 101, October 1, 2024, gross income standards (200% of poverty)
+    url: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/Food%20Assistance/Food%20Assistance%20Change%20Letters/2024/FACT_101_-_October_1_2024_Mass_Change.pdf#page=3
+  - kind: guidance
+    citation: Ohio Food Assistance Change Transmittal 105, October 1, 2025, gross income standards (200% of poverty)
+    url: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/Food%20Assistance/Food%20Assistance%20Change%20Letters/2025/FACT_105_-_October_1_2025_Mass_Change.pdf#page=3
   - kind: manual
     citation: Minnesota DHS Combined Manual 0019.06, Gross Income Limits, issued 10/2025 (archived)
     url: https://web.archive.org/web/20251204200921/https://www.dhs.state.mn.us/main/idcplg/?IdcService=GET_DYNAMIC_CONVERSION&RevisionSelectionMethod=LatestReleased&dDocName=cm_001906
@@ -33276,13 +34442,18 @@ candidates:
     - policyengine_us/variables/gov/hhs/tanf/non_cash/meets_tanf_non_cash_gross_income_test.py
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross_hheod.yaml
     - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/hi/round_gross_fpg.yaml
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross_limit_rounded_up_states.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/9243
     - https://github.com/PolicyEngine/policyengine-us/pull/11245
     - https://github.com/PolicyEngine/policyengine-us/pull/11339
+    - https://github.com/PolicyEngine/policyengine-us/pull/15313
   state: open
   note: For Hawaii from October 2026, PE-US fills the rounding gap using the administering agency's chart for both
     household types. Each row, including the per-person increment above eight, doubles the published 100% standard.
+    For Ohio from October 2024, PE-US follows the state's tables too. Ohio Adm. Code 5101:4-4-11(A) has the state
+    issue its income standards in them, and they round 200% up to the next dollar.
+    The October 2024 table is in source_conflicts/sources/us-oh/fact-101-2024-p3.txt.
     The choice for other state charts remains open. PR 11245 applies the exact 130% to
     Mississippi's elderly or disabled BBCE screen from October 2015 to June 2019 (gross_hheod.yaml), so for one
     person in FY2018 gross income from $1,306.51 to $1,307 fails the screen here though the state table admits it.
@@ -33606,6 +34777,43 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10630
   state: ruled
   note: "Keeps the regulation's order. Ruled by the project lead, 2026-11-02: https://github.com/PolicyEngine/policyengine-us/pull/10630#issuecomment-6840530008"
+- id: us:ssi-sga-self-employment-loss
+  program: ssi
+  years:
+    from: 1975
+    type: calendar
+  question: In the SSI substantial gainful activity test, does a self-employment loss reduce the wages of a person
+    who has both wages and a business?
+  sources:
+  - kind: regulation
+    citation: 20 CFR 416.971 to 416.975
+    url: https://www.ecfr.gov/current/title-20/chapter-III/part-416/subpart-I
+  - kind: regulation
+    citation: 20 CFR 404.1081(c)
+    url: https://www.ssa.gov/OP_Home/cfr20/404/404-1081.htm
+  - kind: manual
+    citation: POMS DI 10505.015 D.3
+    url: https://secure.ssa.gov/poms.nsf/lnx/0410505015
+  - kind: manual
+    citation: POMS DI 10510.012 B
+    url: https://secure.ssa.gov/poms.nsf/lnx/0410510012
+  readings:
+    statute: No statute or regulation settles it. One reading sums wages and net self-employment earnings, so a
+      business loss reduces wages.
+    other: 'POMS DI 10505.015 D.3: "When an individual has wages and has a loss from self-employment, do not use the
+      loss to reduce total earnings." Losses still net between businesses (20 CFR 404.1081(c), POMS DI 10510.012 B).'
+  example: With $21,600 of 2026 wages ($1,800 a month) and a $6,000 farm loss, SGA earnings stay $1,800 a month,
+    above the $1,690 SGA amount, so the person is engaged in SGA; netting the loss would leave $1,300 and no SGA.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/ssa/ssi/eligibility/income/ssi_engaged_in_sga.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10532
+  state: ruled
+  note: 'The regulations do not settle the question, so the administering agency''s reading governs. SGA earnings are
+    wages plus the net of the business earned-income sources floored at zero; ssi_earned_income keeps the signed
+    amount for SSI payment income. Code not yet on main: the floor in ssi_engaged_in_sga.py.'
 - id: us:ssi-spousal-deeming-child-scope
   program: ssi
   years:
@@ -35144,6 +36352,33 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11368
   state: open
+- id: us-mn:mfip-housing-grant-child-only-cases
+  program: mfip
+  years:
+    from: 2015
+    type: calendar
+    note: The housing assistance grant started on July 1, 2015.
+  question: Does a family get the MFIP housing assistance grant if only its children are in the MFIP unit, because its only parent gets SSI or is undocumented?
+  sources:
+  - kind: statute
+    citation: Minnesota Statutes section 142G.32, subdivision 1(a)(2), with section 142G.01, subdivision 8
+    url: https://www.revisor.mn.gov/statutes/cite/142G.32#stat.142G.32.1
+  - kind: manual
+    citation: Minnesota Combined Manual 0013.03.09, MFIP housing assistance grant, issue date 07/2026, PDF page 373
+    url: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-086994.pdf#page=373
+  - kind: agency-practice
+    citation: Minnesota DHS, MFIP and DWP characteristics of cases and people, December 2017 (DHS-4219T), PDF page 11
+    url: https://www.lrl.mn.gov/docs/2020/other/200398.pdf#page=11
+  readings:
+    statute: A child-only case, a unit that "does not include a caregiver, but only includes a minor child", gets no grant.
+    other: The manual excludes only units of relative caregivers who aren't in the grant themselves. The state's report says that 58 percent of child-only cases get the grant.
+  example: In October 2026 a parent on SSI with one child and no other income gets no housing assistance grant under the statute, and $120 a month under the manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/dcyf/mfip/housing_assistance_grant/mn_mfip_housing_assistance_grant_eligible.py
+    prs: []
+  state: unreviewed
 - id: us-wi:school-property-credit-lookup-tables
   program: school-property-tax-credit
   years:
@@ -35186,6 +36421,162 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11003
   state: ruled
   note: The exact percentage is retained under the statute-first rule. Section 71.06(3) authorizes taxable-income tax tables before credits, not school-credit expense tables. Relevant official text and rows are captured in source_conflicts/sources/us-wi/school-property-credit-statute-2025.txt and school-property-credit-instructions-2025.txt. Source-derived cases are in the variable-named school-credit potential YAML file. Registration and markers follow the post-merge process in CONTRIBUTING.md; no unregistered marker is added here.
+- id: us-ia:separate-filer-senior-exemption
+  program: income-tax
+  years:
+    from: 2023
+    to: 2025
+    type: tax
+  question: Which low-income exemption limits apply to married separate filers when either spouse is 65?
+  sources:
+  - kind: statute
+    citation: Iowa Code 422.5(3)(a) and (c), p. 2
+    url: https://www.legis.iowa.gov/docs/code/2025/422.5.pdf#page=2
+  - kind: regulation
+    citation: Iowa Admin. Code r. 701-301.5(13)a(1), b and e, ch. 301 p. 8 (amended effective February 14, 2024)
+    url: https://www.legis.iowa.gov/docs/iac/chapter/701.301.pdf#page=8
+  - kind: instructions
+    citation: 2023 IA 1040 Expanded Instructions, p. 12
+    url: https://revenue.iowa.gov/media/2811/download?inline#page=12
+  - kind: instructions
+    citation: 2024 IA 1040 Expanded Instructions, p. 10
+    url: https://revenue.iowa.gov/media/4152/download?inline#page=10
+  - kind: instructions
+    citation: 2025 IA 1040 Expanded Instructions, p. 11 (exemption) and p. 5 (who must file)
+    url: https://revenue.iowa.gov/media/4435/download?inline#page=11
+  readings:
+    statute: If either spouse is 65 by year-end, each separate return has a $24,000 limit and the couple has a $32,000 combined limit. The rule names separate filers and gives them the same amounts. The exemption is unavailable when either spouse elects to carry a net operating loss.
+    other: The separate-filer exemption instructions list individual and combined limits of $9,000 and $13,500 without a senior exception.
+  example: In 2025, separate filers aged 64 and 65 with $24,000 and $8,000 of modified income both qualify under the statute.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/tax/income/ia_is_tax_exempt.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11296
+  state: ruled
+  note: Ruled on December 24, 2026. The 2025 instructions' own filing line on p. 5 uses $24,000, so the instructions disagree with themselves. The 2025 separate-filer instructions excerpt is in source_conflicts/sources/us-ia/ia1040-2025-separate-filer-exemption.txt and the rule's text is in source_conflicts/sources/us-ia/iac-701-301-5.txt. The rule's separate-filer wording took effect on February 14, 2024, so for tax year 2023 the authority is the statute.
+
+- id: us-ia:separate-filer-income-tax-reduction
+  program: income-tax
+  years:
+    from: 2023
+    to: 2025
+    type: tax
+  question: Can a married separate filer use the statutory tax reduction when the spouses meet the combined income limit?
+  sources:
+  - kind: statute
+    citation: Iowa Code 422.5(2)(a)-(b) and (3)(a)-(b), pp. 1–2
+    url: https://www.legis.iowa.gov/docs/code/2025/422.5.pdf#page=1
+  - kind: regulation
+    citation: Iowa Admin. Code r. 701-301.5(11)b and c and (13)b, d and e, ch. 301 pp. 7–8 (amended effective February 14, 2024)
+    url: https://www.legis.iowa.gov/docs/iac/chapter/701.301.pdf#page=7
+  - kind: regulation
+    citation: Iowa Admin. Code r. 701-301.9 and 701-301.15(2), alternate tax
+    url: https://www.legis.iowa.gov/docs/iac/chapter/701.301.pdf
+  - kind: instructions
+    citation: 2023 IA 1040 Expanded Instructions, p. 19
+    url: https://revenue.iowa.gov/media/2811/download?inline#page=19
+  - kind: instructions
+    citation: 2024 IA 1040 Expanded Instructions, p. 18
+    url: https://revenue.iowa.gov/media/4152/download?inline#page=18
+  - kind: form
+    citation: 2025 Iowa Income Tax Reduction Worksheet (41-146), p. 1
+    url: https://revenue.iowa.gov/media/4387/download?inline#page=1
+  - kind: form
+    citation: 2025 Iowa Alternate Tax Worksheet (41-145)
+    url: https://revenue.iowa.gov/media/4386/download?inline
+  readings:
+    statute: The tax cannot reduce a separate filer's modified income below the individual amount when combined modified income meets the couple's limit and neither spouse elects to carry a net operating loss. Rule 701-301.5 names separate filers and gives them the same reduction. The alternate tax is available only when combined income exceeds the limit.
+    other: The department provides the reduction worksheet for filing status 1, Single, which leaves the first filer in the example owing $193.08. Rules 701-301.9 and 701-301.15(2) and the alternate-tax worksheet tax separate filers on combined income in excess of $13,500 or $32,000 without saying that income must exceed it, which taken literally leaves couples at or under the limit owing nothing.
+  example: In 2025, two 66-year-old separate filers with $24,010 and $3,000 of modified income have $27,010 combined. The first filer's tax is capped at $10 and the second owes $0.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/tax/income/ia_reduced_tax.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11296
+  state: ruled
+  note: 'Ruled on December 24, 2026. The alternate-tax worksheet, read literally, multiplies $27,010 - $32,000 by 4.3% and gives a negative amount in the example. The statute offers the alternate tax only above the limit, and the reduction in rule 701-301.5(11)b and (13)d would do nothing for separate filers if every couple at or under the limit already owed $0. The statute has a backwards step: at $24,010 and $7,990 the first filer owes $10, and at $24,010 and $7,991 the alternate tax is $0.04 for the couple and credits cover it. The bar for couples who elect to carry a loss comes from 422.5(2)(a) and (3)(a); rule 701-301.5(11) does not state it. For tax year 2023 the authority is the statute, because the rule''s separate-filer wording took effect on February 14, 2024. The 2025 worksheet excerpt is in source_conflicts/sources/us-ia/ia1040-2025-tax-reduction.txt and the rule''s text is in source_conflicts/sources/us-ia/iac-701-301-5.txt.'
+
+- id: us-ia:separate-filer-senior-combined-limit-boundary
+  program: income-tax
+  years:
+    from: 2024
+    type: tax
+  question: Do separate filers whose combined modified income is exactly at the limit ($13,500, or $32,000 if either is 65) qualify for the exemption and tax reduction?
+  sources:
+  - kind: statute
+    citation: Iowa Code 422.5(2)(a), p. 1, and (3)(a) and (c), p. 2
+    url: https://www.legis.iowa.gov/docs/code/2025/422.5.pdf#page=1
+  - kind: regulation
+    citation: Iowa Admin. Code r. 701-301.5(11)c and (13)e, ch. 301 pp. 7–8
+    url: https://www.legis.iowa.gov/docs/iac/chapter/701.301.pdf#page=7
+  readings:
+    statute: Neither spouse gets the benefit if combined net income "exceeds thirty-two thousand dollars", so exactly $32,000 qualifies. The $13,500 limit of 422.5(2)(a) works the same way.
+    other: The rule says combined net income "must be less than $32,000 for either of them to qualify", so exactly $32,000 does not. Rule 301.5(11)c has the same words at $13,500.
+  example: In 2025, two 66-year-old separate filers with $24,010 and $7,990 of modified income have exactly $32,000. The statute caps the first filer's tax at $10. Without the reduction the filer owes $193.08.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/tax/income/_separate_filers.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11296
+  state: unreviewed
+  note: The text of rule 301.5(13)e is in source_conflicts/sources/us-ia/iac-701-301-5.txt. The words of (11)c are the same at $13,500.
+
+- id: us-ia:low-income-claimant-senior-limit
+  program: income-tax
+  years:
+    from: 2023
+    type: tax
+  question: Which income limit bars a claimed dependent from the senior relief, the $24,000 or $32,000 of the senior subsection or a limit set by the claimant's own age?
+  sources:
+  - kind: statute
+    citation: Iowa Code 422.5(3)(a) and (c), p. 2
+    url: https://www.legis.iowa.gov/docs/code/2025/422.5.pdf#page=2
+  - kind: regulation
+    citation: Iowa Admin. Code r. 701-301.5(13), ch. 301 p. 8
+    url: https://www.legis.iowa.gov/docs/iac/chapter/701.301.pdf#page=8
+  readings:
+    statute: The senior subsection sets the claimant's limit at $24,000 or $32,000 whenever it covers the filer, because either spouse is 65.
+    other: The rule is narrower and looks at the claimant's age.
+  example: In 2025, a 23-year-old separate filer with $24,010 of wages is claimed by a single parent with $15,000 of net income and has a 65-year-old spouse with $3,000. Under the statute the parent is within the $24,000 limit and the filer owes $10. With a $9,000 limit for a parent under 65 the filer owes $273.88.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/tax/income/ia_claimed_filer_income_disqualified.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11296
+  state: unreviewed
+  note: Rule 701-301.5(13)c(1) exempts the claimed person if the claimant 'has a net income of $9,000 or less ($24,000 or less if the person is 65 years of age or older)'.
+
+- id: us-ia:lump-sum-relief-exclusion
+  program: income-tax
+  years:
+    from: 2025
+    type: tax
+  question: Does a Form 4972 distribution that is exempt from Iowa's lump-sum tax count toward low-income relief?
+  sources:
+  - kind: statute
+    citation: Iowa Code 422.5(7)(a) and (b) (2026), pp. 3–4
+    url: https://www.legis.iowa.gov/docs/code/2026/422.5.pdf#page=3
+  - kind: instructions
+    citation: 2025 IA 1040 Expanded Instructions, pp. 10 and 13
+    url: https://revenue.iowa.gov/media/4435/download?inline#page=10
+  readings:
+    statute: Separately taxed Form 4972 distributions count in modified income only to the extent Iowa taxes them, for tax years beginning in 2025 or later.
+    other: The line 4 add-backs list any lump-sum distribution separately taxed on Form 4972. The line 6 instructions describe the Iowa exemption.
+  example: In 2025, an 89-year-old single filer with $23,900 of wages and a $500 Iowa-exempt distribution has $23,900 of modified income and is exempt. Counting the $500 gives $24,400, over the $24,000 limit.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ia/tax/income/ia_modified_income.py
+    - policyengine_us/variables/gov/states/ia/tax/income/ia_exempt_lump_sum_distributions.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11296
+  state: unreviewed
+
 - id: us-mt:tanf-five-year-bar-calendar-anniversary
   program: tanf
   years:
@@ -35240,6 +36631,61 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11065
   state: ruled
   note: PolicyEngine applies the statute-first principle. The readings divide the same total between the two programs when a household's discount is equal under both, so they differ in each program's reported amount and not in what the household receives. On who is protected, the model follows the guidance. The statute names a household that "qualified" before the effective date, and DA 21-1524, paragraph 14, requires that it was also enrolled with a provider by the cutoff. A household that qualified and had not enrolled gets the Affordable Connectivity Program from January, which is up to $20 a month less for January and February 2022 off Tribal lands.
+- id: us:ssi-nese-tax-paid
+  program: ssi
+  years:
+    from: 1990
+    type: calendar
+  question: Does the employer-equivalent deduction from net self-employment earnings depend on whether a person paid self-employment Social Security tax?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. §§ 411(a)(11) and 1382a(a)(1)(B)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapII-sec411.htm
+  - kind: manual
+    citation: SSA POMS SI 00820.210 A.3
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0500820210
+  readings:
+    statute: Apply the deduction to positive net business profit regardless of whether self-employment tax was paid. The separate tax floor does not define net earnings under Title XVI.
+    other: Apply the deduction only if Social Security tax is paid.
+  example: Annual farm profit of $300 is $277.05 of net self-employment earnings under the statute and $300 under the POMS condition.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/ssa/ssi/eligibility/income/ssi_earned_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10532
+  state: ruled
+  note: The SI 00820.210 A.3 excerpt is in source_conflicts/sources/us/poms-si-00820-210-a3-excerpt.txt.
+
+- id: us:ssi-nese-payroll-tax-holiday
+  program: ssi
+  years:
+    from: 2011
+    to: 2012
+    type: calendar
+  question: Which deduction rate applies to positive business profit during the payroll tax holiday?
+  sources:
+  - kind: statute
+    citation: 42 U.S.C. § 411(a)(11)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapII-sec411.htm
+  - kind: statute
+    citation: Pub. L. 111-312 § 601, as amended, note to 26 U.S.C. § 1401
+    url: https://www.govinfo.gov/content/pkg/USCODE-2012-title26/html/USCODE-2012-title26-subtitleA-chap2-sec1401.htm
+  - kind: manual
+    citation: SSA POMS SI 00820.210 A.3
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0500820210
+  readings:
+    statute: Half the reduced 13.3 percent self-employment tax rate is 6.65 percent in 2011 and 2012.
+    other: SI 00820.210 A.3 specifies a 7.65 percent deduction.
+  example: For $1,000 of profit subject to self-employment tax, net earnings are $933.50 under the statute and $923.50 under the manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/ssa/ssi/income/historical_nese_deduction_rate.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10532
+  state: ruled
+  note: The manual excerpt is in source_conflicts/sources/us/poms-si-00820-210-a3-excerpt.txt.
 
 - id: us-co:dac-inclusive-income-limit
   program: disability_assistance_credit
@@ -44529,9 +45975,8 @@ candidates:
   program: renter-credit
   years:
     from: 2025
-    to: 2025
     type: tax
-  question: Does the $2,500 maximum limit the renter credit after the rental months and the income phase-out, or the annual fair market rent amount before them?
+  question: Does the maximum ($2,500, and $3,250 in 2026) limit the renter credit after the rental months and the income phase-out, or the annual fair market rent amount before them?
   sources:
   - kind: statute
     citation: 2020 Vt. Act 160 § 3, 32 V.S.A. § 6066(b)(1) and (b)(1)(E)
@@ -44539,10 +45984,13 @@ candidates:
   - kind: calculator
     citation: 2025 Vermont Renter Credit Website Calculator, Calculator sheet G13 and G17 and Base Credit Amounts table
     url: https://tax.vermont.gov/sites/tax/files/documents/2025%20Renter%20Credit%20Website%20Calculator.xlsx
+  - kind: calculator
+    citation: 2026 Vermont Renter Credit Website Calculator, Calculator sheet G7, G13 and G17 and Base Credit Amounts table
+    url: https://tax.vermont.gov/document/renter-credit-website-calculator
   readings:
     statute: The maximum limits the credit, so apply the rental-month fraction and the income phase-out to the fair market rent amount first.
-    other: The Department's workbook starts from its table of annual amounts, already capped at $2,500, and applies the phase-out and the rental-month fraction to that.
-  example: An otherwise eligible unsubsidized Chittenden household with four exemptions and six rental months has a $1,540 prorated amount. Prorating the capped annual $2,500 amount instead gives $1,250. With twelve months, eight people, four exemptions and $82,780 of income, midway through the phase-out, the amounts are $1,540 and $1,250.
+    other: The Department's workbook starts from its table of annual amounts, already capped at the maximum, and applies the phase-out and the rental-month fraction to that.
+  example: An otherwise eligible unsubsidized Chittenden household with four exemptions and six rental months has a $1,540 prorated amount. Prorating the capped annual $2,500 amount instead gives $1,250. With twelve months, eight people, four exemptions and $82,780 of income, midway through the phase-out, the amounts are $1,540 and $1,250. In 2026 the first household gets $4,250 x 6/12 = $2,125 instead of $3,250 x 6/12 = $1,625.
   pe_us:
     follows: statute
     code:
@@ -44551,7 +45999,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11095
   state: unreviewed
-  note: Applies to unsubsidized claims for 2025 that report the rental months. Only Chittenden County returns with three or more exemptions have a fair market rent amount above the maximum. Claims that don't report the months, and other years, still follow the Department's capped table. For a home shared with another tax unit the model halves the credit after the cap, as it did before this entry. Like the workbook, the model rounds the year's credit to whole dollars before it applies the months. The workbook's cell G17 multiplies a subsidized claim by the months too, and the model does not; the capture lacks cell G10, which would show whether the workbook's rent is annualized. source_conflicts/sources/us-vt/2025-renter-credit-calculator-cells.json holds the workbook's formulas.
+  note: Applies to unsubsidized claims from 2025 on that report the rental months. Through 2026, only Chittenden County returns with three or more exemptions have a fair market rent amount above the maximum. Claims through 2025 that don't report the months still follow the Department's capped table. From 2026 they follow the statute as well (us-vt:renter-credit-phase-out-before-maximum). For a home shared with another tax unit the model halves the credit after the cap, as it did before this entry. Like the workbook, the model rounds the year's credit to whole dollars before it applies the months. The workbook's cell G17 multiplies a subsidized claim by the months too, and the model does not; the capture lacks cell G10, which would show whether the workbook's rent is annualized. source_conflicts/sources/us-vt/2025-renter-credit-calculator-cells.json holds the workbook's formulas.
 - id: us-wa:wccc-ffn-hourly-rate
   program: wccc
   years:
@@ -45080,6 +46528,38 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12179
   state: unreviewed
+- id: us-ca:calworks-unborn-childs-father-needs
+  program: tanf
+  years:
+    from: 1997
+    type: calendar
+  question: Do the needs of an undocumented father of an unborn child count in the CalWORKs family maximum if he has no income and the pregnant person has no child at home?
+  sources:
+  - kind: regulation
+    citation: CDSS Manual of Policies and Procedures 82-832.1(c)
+    url: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/23EAS.pdf#page=20
+  - kind: regulation
+    citation: CDSS Manual of Policies and Procedures 44-133.51, .514 and .521 (PDF pages 52-53)
+    url: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=52
+  - kind: agency-practice
+    citation: Los Angeles County DPSS CalWORKs ePolicy 44-205.6, Father of Unborn, released September 8, 2020, on my.dpss.lacounty.gov under CalWORKs, composition
+    url: null
+  - kind: guidance
+    citation: CDSS All-County Letter 97-57, October 6, 1997
+    url: https://www.cdss.ca.gov/lettersnotices/entres/getinfo/acl97/97-57.PDF
+  readings:
+    statute: No. An excluded parent's needs count only if he has income, and 44-133.514 names fathers of unborn children among these parents. The exception in 44-133.521 is for people who would be eligible but for their alien status. Section 82-832.1(c) excludes an unborn child's father whatever his status.
+    other: Yes. The county counts the needs of a parent of the unborn without income if that parent is undocumented. The state letter says that the needs of an undocumented live-in spouse must be considered.
+  example: In Los Angeles in 2025 a pregnant citizen earns $18,000 and lives with her undocumented husband, who has no income. The yearly grant is $4,608 if his needs don't count and $6,960 if they do. Without any income it is $10,008 either way.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ca/cdss/tanf/cash/eligibility/ca_tanf_pregnant_person_only.py
+    - policyengine_us/variables/gov/states/ca/cdss/tanf/cash/ca_tanf_grant_before_minimum.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/15125
+  state: unreviewed
+  note: Pull request 15125 counted his needs. The code now follows the manual. The sources still need capturing.
 - id: us-me:tanf-secondary-student-age-limit
   program: tanf
   years:
@@ -45168,6 +46648,235 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11509
   state: unreviewed
+- id: us-wv:heptc-separate-return-income
+  program: wv_homestead_excess_property_tax_credit
+  years:
+    from: 2025
+    type: tax
+  question: Does gross household income include the income of a relative living in the home who files separately?
+  sources:
+  - kind: statute
+    citation: West Virginia Code 11-21-23(d)(1)
+    url: https://code.wvlegislature.gov/11-21-23/
+  - kind: form
+    citation: 2025 IT-140, Schedule HEPTC-1, line 4e, PDF page 11
+    url: https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf#page=11
+  readings:
+    statute: Start with federal adjusted gross income on the owner's return and make the four listed additions.
+    form: Add the income of household members who file separately.
+  example: In 2026 a single owner earns $60,000, pays $3,000 in property tax and lives with a brother earning $20,000
+    on another return. At 4% of $60,000 the credit is $600 and state income tax is $1,266.10. At 4% of $80,000
+    the credit is zero and tax is $1,866.10.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wv/tax/income/credits/heptc/wv_gross_household_income.py
+    - policyengine_us/parameters/gov/states/wv/tax/income/credits/heptc/gross_household_income/sources.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10927
+  state: unreviewed
+  note: The model sums income within the tax unit. The separate question of family size concerns the income limit.
+- id: us-mn:msa-facility-income-exclusions-without-ssi
+  program: msa
+  years:
+    from: 2026
+    type: calendar
+  question: Which SSI income exclusions apply to a Medicaid facility resident who receives no SSI?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 256D.435 subd. 4a
+    url: https://www.revisor.mn.gov/statutes/cite/256D.435
+  - kind: guidance
+    citation: Minnesota House Research Department, Minnesota Supplemental Aid, page 5
+    url: https://www.house.mn.gov/hrd/pubs/pap_MSA.pdf#page=5
+  - kind: manual
+    citation: Minnesota DHS Health Care Programs Eligibility Policy Manual, Appendix F, Clothing and Personal Needs Allowance
+    url: https://hcopub.dhs.state.mn.us/epm/appendix_f.htm
+  readings:
+    statute: Apply SSI's $20 general exclusion and exclude the first $65 of remaining wages and half the balance.
+    other: The House summary omits these exclusions for facility residents. Reading its list as complete counts all income.
+  example: With $120 monthly Social Security in 2026, the $132 allowance leaves $32 a month after the $20 exclusion,
+    or $384 a year. Counting all $120 leaves $12 a month, or $144 a year.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/dhs/msa/eligibility/mn_msa_net_income_eligible.py
+    - policyengine_us/variables/gov/states/mn/dhs/msa/mn_msa_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13696
+  state: unreviewed
+  note: The model removes the general exclusion for residents on the SSI payment track only.
+- id: us-mn:msa-excess-resources-without-excess-income
+  program: msa
+  years:
+    from: 2023
+    type: calendar
+  question: Can a couple receive Minnesota Supplemental Aid when savings alone put them over SSI's resource limit?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 256D.425 subd. 1
+    url: https://www.revisor.mn.gov/statutes/cite/256D.425
+  - kind: statute
+    citation: Minn. Stat. 256D.425 subd. 2(b)
+    url: https://www.revisor.mn.gov/statutes/cite/256D.425
+  - kind: statute
+    citation: Minn. Stat. 256P.02 subd. 2
+    url: https://www.revisor.mn.gov/statutes/cite/256P.02
+  readings:
+    statute: Subdivision 2(b) includes excess resources and allows the state resource test when SSI is unavailable.
+    other: Reading subdivision 1 as exhaustive limits the exception to excess income.
+  example: In 2023 a couple receiving aid since before 1994 has no income and $5,000 in savings. They exceed SSI's
+    $3,000 limit but pass the $10,000 state test under subdivision 2(b). Subdivision 1 alone would exclude them.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/dhs/msa/eligibility/mn_msa_eligible_person.py
+    - policyengine_us/variables/gov/states/mn/dhs/msa/eligibility/mn_msa_resource_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13724
+  state: unreviewed
+  note: The model applies subdivision 2(b) to the spouses' combined resources even without excess income.
+- id: us-mn:msa-pre-1994-couple-waiver-standard
+  program: msa
+  years:
+    from: 2019
+    type: calendar
+  question: Does a couple receiving aid since before 1994 keep the higher living-alone standard when a spouse qualifies for a home and community-based services waiver?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 256D.44 subds. 2 and 3(b), (e)
+    url: https://www.revisor.mn.gov/statutes/cite/256D.44
+  - kind: manual
+    citation: Minnesota DHS Combined Manual 0020.21, March 2019, pages 14–15
+    url: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/dhs-310362.pdf#page=14
+  readings:
+    statute: Subdivision 2 directs waiver cases to the ordinary living-alone standard.
+    other: Page 15 lists "$1,263 PRE-1994" for waiver couples in 2019, preserving the $15 monthly premium.
+  example: In 2023 a couple living alone with a waiver has $1,351 countable income after the $20 exclusion from
+    the $1,371 SSI rate. The ordinary $1,462 standard gives $1,332 a year and the protected $1,477 gives $1,512.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/dhs/msa/payment/mn_msa_payment_category.py
+    - policyengine_us/parameters/gov/states/mn/dhs/msa/assistance_standard/amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13724
+  state: unreviewed
+  note: Either spouse's waiver selects the ordinary couple rate even when both spouses report continuous receipt since before 1994.
+- id: us-az:tanf-no-shelter-payment-rate
+  program: tanf
+  years:
+    from: 2010
+    type: calendar
+  question: What percentage of the 1992 poverty level sets the cash assistance standard for a parent and child without shelter costs?
+  sources:
+  - kind: statute
+    citation: A.R.S. 46-207(D)
+    url: https://www.azleg.gov/ars/46/00207.htm
+  - kind: statute
+    citation: A.R.S. 46-207.01
+    url: https://www.azleg.gov/ars/46/00207-01.htm
+  - kind: regulation
+    citation: Arizona Administrative Code R6-12-705(B) and (C)
+    url: https://www.law.cornell.edu/regulations/arizona/Ariz-Admin-Code-SS-R6-12-705
+  readings:
+    statute: Reduce the full 36% standard by 37%, leaving 36% × 0.63 = 22.68%.
+    other: Paragraph (B) sets the reduced standard at 23%.
+  example: In 2026 a parent and child with a $163.70 monthly pension and no shelter costs fall below the $10 monthly
+    payment minimum at 22.68% and receive $0. At 23%, ($9,190 × 0.23 ÷ 12 − $163.70) × 12 gives $149.30 a year
+    before monthly rounding, or $149.28 if each monthly payment is rounded to $12.44.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/az/hhs/tanf/eligibility/az_tanf_payment_standard.py
+    - policyengine_us/parameters/gov/states/az/hhs/tanf/payment_standard/reduction.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13586
+  state: unreviewed
+  note: The model keeps the fractional standard until the final grant calculation. Child-only cases have a separate rule.
+- id: us-ok:tanf-work-expense-child-outside-case
+  program: tanf
+  years:
+    from: 2020
+    type: calendar
+  question: Must the child under six be in the TANF case for a recipient working 20 to 29 hours a week to deduct $240 a month?
+  sources:
+  - kind: plan
+    citation: Oklahoma TANF State Plan, work expense deduction
+    url: https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=15
+  - kind: instructions
+    citation: Oklahoma DHS, OAC 340:10-3-33, Instructions to Staff 3
+    url: https://web.archive.org/web/20250804032420/https://oklahoma.gov/okdhs/library/policy/current/oac-340/chapter-10/subchapter-3/parts-3/individual-earned-income-exemptions.html
+  readings:
+    plan: Only children in the case count toward the lower hours threshold.
+    instructions: A caretaker of any child under six can use the lower threshold.
+  example: A recipient works 20 hours a week and cares for an eight-year-old in the case and a three-year-old on SSI
+    outside it. The plan allows $120 a month and the instruction $240, increasing aid by up to $720 a year.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/ok/dhs/tanf/income/ok_tanf_work_expense_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11650
+  state: unreviewed
+  note: From July 2020 the model follows the staff instruction for recipients by checking all children in the family.
+- id: us-sc:ccap-minor-parent-earnings
+  program: ccap
+  years:
+    from: 2025
+    type: calendar
+  question: Does South Carolina count the wages of a minor who is also a parent in the child care assistance family?
+  sources:
+  - kind: manual
+    citation: South Carolina child care policy manual, October 2026, family table, pages 40–42
+    url: https://scchildcare.org/media/4ajlv0j0/october2026policymanual.pdf#page=40
+  - kind: manual
+    citation: South Carolina child care policy manual, October 2026, income exclusions, page 43
+    url: https://scchildcare.org/media/4ajlv0j0/october2026policymanual.pdf#page=43
+  readings:
+    table: Count all income of a "teen adult parent".
+    other: Exclude the earnings of "any minor", including a parent.
+  example: In 2026 a 16-year-old mother earns $6,000 on her mother's return. Her mother earns $72,000. Counting both
+    incomes gives $0 in aid. Excluding the young mother's wages gives $4,960.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/sc/dss/ccap/sc_ccap_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13450
+  state: unreviewed
+  note: The model follows the table when it identifies the teen as a parent. Without that information it excludes
+    her wages as a minor's earnings. Setting own_children_in_household to 1 identifies her as a parent.
+- id: us-in:tanf-permanent-residents-after-five-years
+  program: tanf
+  years:
+    from: 2026
+    type: calendar
+  question: Does a permanent resident who entered after August 22, 1996 still need a military or veteran connection for Indiana TANF after five years?
+  sources:
+  - kind: statute
+    citation: 8 U.S.C. 1613
+    url: https://www.law.cornell.edu/uscode/text/8/1613
+  - kind: manual
+    citation: Indiana FSSA SNAP/TANF Program Policy Manual, chapter 2400, page 12
+    url: https://www.in.gov/fssa/dfr/files/2400.pdf#page=12
+  readings:
+    statute: The federal bar expires after five years. Applying that time limit alone permits otherwise eligible permanent residents to participate.
+    other: The manual's military service or veteran requirement still restricts participation after five years.
+  example: In 2026 a mother and two children with no income are all permanent residents who entered after the cutoff,
+    have completed five years and have no military connection. The federal time limit alone gives $513 a month,
+    or $6,156 a year. The manual excludes all three and gives $0.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/in/fssa/tanf/eligibility/in_tanf_is_participating_member.py
+    - policyengine_us/variables/gov/states/in/fssa/tanf/eligibility/in_tanf_minimum_grant_eligible.py
+    - policyengine_us/parameters/gov/states/in/fssa/tanf/amount_of_assistance/amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13726
+  state: unreviewed
+  note: Regular participation checks qualified status and SSI receipt. The minimum grant checks the federal waiting period.
+    Neither imposes the manual's additional restriction after five years.
 - id: us-pr:eitc-phase-out-income
   program: income-tax
   years:
@@ -45200,3 +46909,152 @@ candidates:
     prs: []
   state: unreviewed
   note: In 2025 a single 45-year-old with no children, $18,000 of wages and $3,000 of interest gets $1,794 under Schedule CT or $1,513.50 using adjusted gross income.
+- id: us-ca:child-care-full-time-weekly-hours
+  program: child-care-assistance
+  years:
+    from: 2024
+    type: calendar
+    note: Effective no later than March 1, 2024. An agency could adopt the definition earlier, and the model starts it on that date.
+  question: How many certified hours a week make subsidized child care full-time, 25 or 30?
+  sources:
+  - kind: statute
+    citation: California Welfare and Institutions Code section 10213.5(al)(1)-(4)
+    url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?sectionNum=10213.5.&lawCode=WIC
+  - kind: regulation
+    citation: 5 CCR section 18075(c)-(f)
+    url: https://www.law.cornell.edu/regulations/california/5-CCR-18075
+  - kind: guidance
+    citation: CDSS Child Care Bulletin 24-04, March 8, 2024, pages 1 and 2 (PDF pages 2 and 3)
+    url: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/CCBs/2024/CCB_24-04.pdf#page=3
+  readings:
+    statute: Care certified for 25 or more hours a week is full-time no later than March 1, 2024.
+    regulation: Care certified for 30 hours or more a week is full-time.
+  example: A two-year-old in a Los Angeles County center for 25 hours a week in 2026 has a weekly ceiling of $309.93 as full-time care and $227.58 as part-time care.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ca/cdss/tanf/child_care/child_care_time/weekly_care/weekly_child_care_hours_threshold.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13311
+  state: unreviewed
+  note: The bulletin says the regulation conflicts with the statute and applies the statute's definitions to every listed program, CalWORKs Stages One, Two and Three and the Alternative Payment Program among them. The statute lets the department implement the definitions by bulletin until it adopts regulations.
+- id: us-ca:child-care-hours-beyond-52-5
+  program: child-care-assistance
+  years:
+    from: 2024
+    type: calendar
+    note: Care from March 1, 2024, when the bulletin's definitions apply.
+  question: Can an hourly provider still be paid by the hour for care beyond 52.5 hours a week?
+  sources:
+  - kind: regulation
+    citation: 5 CCR section 18075(a)(3)
+    url: https://www.law.cornell.edu/regulations/california/5-CCR-18075
+  - kind: guidance
+    citation: CDSS Child Care Bulletin 24-04, March 8, 2024, page 3 (PDF page 4)
+    url: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/CCBs/2024/CCB_24-04.pdf#page=4
+  readings:
+    regulation: The hourly rate covers the certified need beyond 52.5 hours a week that the provider's full-time rate leaves out.
+    bulletin: Hourly care may only be used for fewer than 25 hours a week or an unplanned need. The list leaves out care beyond 52.5 hours.
+  example: A child of three in a Los Angeles County center for 60 hours a week in 2026, billed by the hour, has a ceiling of $1,801.61 a month under the regulation and $1,343.03 under the bulletin.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ca/cdss/tanf/child_care/reimbursement/ca_calworks_child_care_payment.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13311
+  state: unreviewed
+  note: The bulletin restates the definitions to change 30 hours to 25 and doesn't say that it ends this use.
+- id: us-oh:snap-bbce-gross-income-limit
+  program: snap
+  years:
+    from: 2025
+    type: federal-fiscal
+  question: From October 1, 2024, is Ohio's gross income limit for SNAP broad-based categorical eligibility 200 percent of the poverty guideline, or still 130 percent, for a household without an elderly or disabled member?
+  sources:
+  - kind: regulation
+    citation: Ohio Adm. Code 5101:4-2-02(B)(1), effective October 1, 2024
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/4/2/5101$4-2-02_20241001.pdf#page=1
+  - kind: regulation
+    citation: Ohio Adm. Code 5101:4-2-02(B)(1), effective November 1, 2026
+    url: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/4/2/5101$4-2-02_20261101.pdf#page=1
+  - kind: guidance
+    citation: Ohio Food Assistance Transmittal Letter 451, August 9, 2024
+    url: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/Food%20Assistance/Food%20Assistance%20Transmittal%20Letters/2024/FATL_451_-_BBCE.pdf#page=1
+  - kind: guidance
+    citation: USDA FNS, Broad-Based Categorical Eligibility chart, November 2026, Ohio row
+    url: https://www.fns.usda.gov/sites/default/files/resource-files/snap-BBCEstatesChart-Nov2026.pdf#page=3
+  readings:
+    regulation: The limit is 200 percent, at or below, with or without an elderly or disabled member. The household must be given a notice and a text message about the Ohio careline. Letter 451 announces the same limit and date.
+    chart: USDA's chart lists Ohio at 130 percent.
+  example: One person of 40 without a disability and with $2,000 a month in October 2024 and with both careline messages is within the rule's limit ($2,510) and over the chart's 130 percent, which Ohio prints as $1,632.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/income_limit/gross.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/15313
+  state: ruled
+  note: Follows the state's regulation over USDA's chart, which is guidance. The chart still names the Ohio Benefit Bank, which the rule no longer uses. The model assumes that the household gets the careline notice and text message. Paragraph (D) of the rule still bars some households, such as after an intentional program violation. Copies of the texts are in source_conflicts/sources/us-oh/ and source_conflicts/sources/us/fns-snap-bbce-states-chart-2026-11-p3.txt.
+- id: us-la:snap-bbce-resource-test
+  program: snap
+  years:
+    from: 2027
+    type: federal-fiscal
+  question: Does a Louisiana household that receives a non-cash TANF/MOE funded service, and so may be broad-based
+    categorically eligible for SNAP, still have its resources compared with the SNAP resource limit from late 2026, as
+    the SNAP Policy Manual (B-1020 from October 1, 2026; E-280 from November 15, 2026) directs, or is it considered to
+    have met the resource factor, as LAC 67:III.1987.E.3 says? The two manual sections also give different start
+    dates.
+  sources:
+  - kind: regulation
+    citation: LAC 67:III.1987.E.3 and E.5, as codified by the Office of the State Register (Title 67, December 2026)
+    url: https://www.doa.la.gov/media/oq1j3hys/67.docx
+  - kind: manual
+    citation: Louisiana SNAP Policy Manual E-280, Categorically Eligible Households, E-281-1 (effective November 15,
+      2026)
+    url: https://public.powerdms.com/LADCFS/documents/398402
+  - kind: manual
+    citation: Louisiana SNAP Policy Manual B-1020, Whose Resources Are Considered, B-1022 (effective October 1, 2026)
+    url: https://public.powerdms.com/LADCFS/documents/398825
+  - kind: manual
+    citation: Louisiana SNAP Policy Manual B-1030, Resource Limits (effective October 1, 2026)
+    url: https://public.powerdms.com/LADCFS/documents/398860
+  - kind: guidance
+    citation: USDA FNS, SNAP Broad-Based Categorical Eligibility chart (November 2026), Louisiana row and footnote 3
+    url: https://www.fns.usda.gov/sites/default/files/resource-files/snap-BBCEstatesChart-Nov2026.pdf#page=2
+  readings:
+    statute: No statute is supplied; LAC 67:III.1987.E.3 says households which are broad-based categorically eligible
+      are considered to have met the resource eligibility factor without additional verification, so a household that
+      qualifies for broad-based categorical eligibility through the service has no SNAP resource test.
+    other: The manual counts the resources of every member of a broad-based categorically eligible household and
+      compares the verified countable resources with the applicable resource limit (B-1030 $3,000, or $4,750 with a
+      member aged 60 or over or disabled), from October 1, 2026 in B-1020 and November 15, 2026 in E-280. USDA's
+      November 2026 chart lists Louisiana's TANF/MOE program asset limit as the SNAP asset limit, without a date.
+  example: In December 2026 a three-person Louisiana household that receives the service and meets every other SNAP
+    eligibility factor, with no elderly or disabled member, gross income under 200% of the poverty guidelines and
+    $3,500 in countable resources, is SNAP-eligible under the regulation's reading and not under the manual's, which
+    compares the $3,500 with the $3,000 limit.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/hhs/tanf/non_cash/la/uses_snap_asset_limit.yaml
+    - policyengine_us/variables/gov/hhs/tanf/non_cash/meets_tanf_non_cash_asset_test.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11969
+  state: ruled
+  note: PolicyEngine follows the manual, the text Louisiana's caseworkers apply, and USDA's chart agrees with it.
+    Ruled by the project lead, 2027-01-01. The limit starts on November 15, 2026, E-280's date; monthly formulas read
+    the parameter at the start of the month, so December 2026 is the first month affected. The readings may be
+    reconciled. Section 1987.E says such households may be considered broad-based categorically eligible, E.5 keeps
+    every other SNAP eligibility factor, and USDA's chart gives the TANF/MOE program itself the SNAP asset limit, so
+    the resource comparison can be read as a condition of the TANF/MOE service rather than a SNAP resource test. On
+    that reading only the manual's verification step, which PolicyEngine does not model, differs from E.3. From
+    October 1 to November 14, 2026 the manual's sections disagree. B-1020 and B-1030 (both effective October 1, 2026;
+    B-1030 marks a deletion, ***, where its October 1, 2024 version said the resource test is not applied to
+    broad-based categorically eligible households) count these resources, while E-280's October 1, 2025 version, in
+    force until November 15, excluded them. The captures in source_conflicts/sources/us-la/ hold the regulation
+    (lac-67-iii-1987-20261202.txt), the current manual sections (e-280-snap-20261115-p1-2.txt,
+    b-1020-snap-20261001-p1-2.txt and b-1030-snap-20261001-p1.txt) and the earlier versions they replaced
+    (e-280-snap-20251001-p1-2.txt, b-1020-snap-20220701-p1.txt and b-1030-snap-20241001-p1.txt, from the PDFs the
+    Axiom corpus fetched on July 17, 2026). The chart capture is
+    source_conflicts/sources/us/fns-snap-bbce-states-chart-2026-11-p2.txt.

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dhss.tanf.income.de_tanf_mother_income import (
+    mother_income,
+)
 from policyengine_us.variables.gov.states.de.dhss.tanf.income.earned.de_tanf_earned_income_disregard_month import (
     received_tanf,
 )
@@ -50,4 +53,18 @@ class de_tanf_net_income_eligible(Variable):
         standard_of_need = spm_unit("de_tanf_standard_of_need", period)
         recipient_eligible = np.round(standard_of_need - countable_income, 3) > 0
 
-        return where(is_recipient, recipient_eligible, applicant_eligible)
+        ordinary = where(is_recipient, recipient_eligible, applicant_eligible)
+        # DSSM 4010 tests both parents against three-person need and
+        # the mother alone against the one-person applicant limit.
+        couple = spm_unit("de_tanf_due_month_couple", period)
+        if not np.any(couple):
+            return ordinary
+        # This test takes only the work expense off her wages.
+        gross = spm_unit.members("de_tanf_gross_earned_income", period)
+        after_expense = max_(gross - p.deductions.work_expense, 0)
+        mother = mother_income(spm_unit, period, parameters, after_expense)
+        # A family with aid in the last four months keeps the recipient test.
+        both = where(is_recipient, countable_income, applicant_net_income)
+        both_pass = np.round(standard_of_need - both, 3) > 0
+        mother_passes = is_recipient | (np.round(payment_standard - mother, 3) > 0)
+        return where(couple, both_pass & mother_passes, ordinary)

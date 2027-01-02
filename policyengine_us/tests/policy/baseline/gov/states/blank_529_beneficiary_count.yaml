@@ -1,0 +1,513 @@
+- name: PA blank and explicit zero counts alongside an unrelated positive count
+  period: 2025
+  input:
+    people:
+      a: {age: 40, employment_income: 60000, investment_in_529_plan_indv: 10000}
+      b: {age: 40, employment_income: 60000, investment_in_529_plan_indv: 25000, count_529_contribution_beneficiaries: 1}
+      c: {age: 40, employment_income: 60000, investment_in_529_plan_indv: 10000, count_529_contribution_beneficiaries: 0}
+    tax_units:
+      a_unit: {members: [a]}
+      b_unit: {members: [b]}
+      c_unit: {members: [c]}
+    households:
+      a_home: {members: [a], state_code: PA}
+      b_home: {members: [b], state_code: PA}
+      c_home: {members: [c], state_code: PA}
+  output:
+    # min(payment, 19000) leaves 50000 or 41000 taxed at 3.07%.
+    pa_529_plan_deduction: [10000, 19000, 10000]
+    pa_income_tax_before_forgiveness: [1535, 1258.70, 1535]
+
+- name: PA positive count first and blank count second
+  period: 2025
+  input:
+    people:
+      first: {age: 40, employment_income: 60000, investment_in_529_plan_indv: 25000, count_529_contribution_beneficiaries: 1}
+      second: {age: 40, employment_income: 60000, investment_in_529_plan_indv: 10000}
+    tax_units:
+      one: {members: [first]}
+      two: {members: [second]}
+    households:
+      home1: {members: [first], state_code: PA}
+      home2: {members: [second], state_code: PA}
+  output:
+    # min(25000, 19000) and min(10000, 19000).
+    pa_529_plan_deduction: [19000, 10000]
+
+- name: PA blank and zero counts in 2026
+  period: 2026
+  input:
+    people:
+      a: {age: 40, employment_income: 60000, investment_in_529_plan_indv: 10000}
+      b: {age: 40, employment_income: 60000, investment_in_529_plan_indv: 10000, count_529_contribution_beneficiaries: 0}
+    tax_units:
+      one: {members: [a]}
+      two: {members: [b]}
+    households:
+      home1: {members: [a], state_code: PA}
+      home2: {members: [b], state_code: PA}
+  output:
+    # 10000 below cap, (60000 - 10000) * 3.07% = 1535.
+    pa_529_plan_deduction: [10000, 10000]
+    pa_income_tax_before_forgiveness: [1535, 1535]
+
+- name: PA cents around one cap and two reported beneficiaries
+  period: 2025
+  absolute_error_margin: 0.002
+  input:
+    people:
+      a: {age: 40, employment_income: 100000, investment_in_529_plan_indv: 18999.99}
+      b: {age: 40, employment_income: 100000, investment_in_529_plan_indv: 19000}
+      c: {age: 40, employment_income: 100000, investment_in_529_plan_indv: 19000.01}
+      d: {age: 40, employment_income: 100000, investment_in_529_plan_indv: 25000, count_529_contribution_beneficiaries: 2}
+    tax_units:
+      one: {members: [a]}
+      two: {members: [b]}
+      three: {members: [c]}
+      four: {members: [d]}
+    households:
+      home1: {members: [a], state_code: PA}
+      home2: {members: [b], state_code: PA}
+      home3: {members: [c], state_code: PA}
+      home4: {members: [d], state_code: PA}
+  output:
+    # min(payment, 19000) for a-c, min(25000, 2 * 19000) for d.
+    pa_529_plan_deduction: [18999.99, 19000, 19000, 25000]
+
+- name: PA first modeled cap
+  period: 2021
+  input:
+    people:
+      a: {age: 40, employment_income: 100000, investment_in_529_plan_indv: 20000}
+    tax_units:
+      unit: {members: [a]}
+    households:
+      home: {members: [a], state_code: PA}
+  output:
+    # min(20000, 15000) = 15000.
+    pa_529_plan_deduction: 15000
+
+- name: PA before the first modeled cap
+  period: 2020
+  input:
+    people:
+      a: {age: 40, employment_income: 100000, investment_in_529_plan_indv: 10000}
+    tax_units:
+      unit: {members: [a]}
+    households:
+      home: {members: [a], state_code: PA}
+  output:
+    # Preserve zero beneficiaries times the cap = 0.
+    pa_529_plan_deduction: 0
+
+- name: PA each contributor gets a cap with a blank or shared count
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 41, employment_income: 50000, investment_in_529_plan_indv: 25000}
+      b: {age: 40, employment_income: 50000, investment_in_529_plan_indv: 25000}
+      c: {age: 41, employment_income: 50000, investment_in_529_plan_indv: 10000, count_529_contribution_beneficiaries: 1}
+      d: {age: 40, employment_income: 50000, investment_in_529_plan_indv: 10000}
+    tax_units:
+      one: {members: [a, b], filing_status: JOINT}
+      two: {members: [c, d], filing_status: JOINT}
+    households:
+      home1: {members: [a, b], state_code: PA}
+      home2: {members: [c, d], state_code: PA}
+  output:
+    # 2 * min(payment, 19000) leaves 62000 or 80000 taxed at 3.07%.
+    pa_529_plan_deduction: [38000, 20000]
+    pa_income_tax_before_forgiveness: [1903.40, 2456]
+
+- name: PA return amount below one cap
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 41, employment_income: 50000}
+      b: {age: 40, employment_income: 50000}
+    tax_units:
+      unit: {members: [a, b], filing_status: JOINT, investment_in_529_plan: 4000}
+    households:
+      home: {members: [a, b], state_code: PA}
+  output:
+    # (100000 - min(4000, 19000)) * 3.07% = 2947.20.
+    pa_529_plan_deduction: 4000
+    pa_income_tax_before_forgiveness: 2947.20
+
+- name: PA return amount above one cap
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 41, employment_income: 50000}
+      b: {age: 40, employment_income: 50000}
+    tax_units:
+      unit: {members: [a, b], filing_status: JOINT, investment_in_529_plan: 50000}
+    households:
+      home: {members: [a, b], state_code: PA}
+  output:
+    # (100000 - min(50000, 19000)) * 3.07% = 2486.70.
+    pa_529_plan_deduction: 19000
+    pa_income_tax_before_forgiveness: 2486.70
+
+- name: PA only parent payments qualify
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 41, employment_income: 50000, investment_in_529_plan_indv: 1000}
+      b: {age: 15, is_tax_unit_dependent: true, investment_in_529_plan_indv: 4000}
+      c: {age: 41, employment_income: 50000}
+      d: {age: 15, is_tax_unit_dependent: true, investment_in_529_plan_indv: 4000}
+    tax_units:
+      one: {members: [a, b], filing_status: HEAD_OF_HOUSEHOLD}
+      two: {members: [c, d], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home1: {members: [a, b], state_code: PA}
+      home2: {members: [c, d], state_code: PA}
+  output:
+    # Exclude 4000 each, leaving 49000 or 50000 taxed at 3.07%.
+    pa_529_plan_deduction: [1000, 0]
+    pa_income_tax_before_forgiveness: [1504.30, 1535]
+
+- name: PA return amount includes a dependent payment
+  period: 2025
+  input:
+    people:
+      a: {age: 41, employment_income: 50000}
+      b: {age: 15, is_tax_unit_dependent: true, investment_in_529_plan_indv: 4000}
+    tax_units:
+      unit: {members: [a, b], filing_status: HEAD_OF_HOUSEHOLD, investment_in_529_plan: 5000}
+    households:
+      home: {members: [a, b], state_code: PA}
+  output:
+    # min(5000 - 4000, 19000) = 1000.
+    pa_529_plan_deduction: 1000
+
+- name: KS joint and single payments at their caps
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 45, employment_income: 120000, investment_in_529_plan_indv: 6000}
+      b: {age: 43, employment_income: 0}
+      c: {age: 40, employment_income: 60000, investment_in_529_plan_indv: 3000}
+    tax_units:
+      one: {members: [a, b], filing_status: JOINT}
+      two: {members: [c], filing_status: SINGLE}
+    households:
+      home1: {members: [a, b], state_code: KS}
+      home2: {members: [c], state_code: KS}
+  output:
+    # Joint: 120000 - 6000 - 8240 - 18320 = 87440.
+    # 46000 * 5.2% + 41440 * 5.58% = 4704.352 ($4704.35).
+    # Single: 60000 - 3000 - 3605 - 9160 = 44235.
+    # 23000 * 5.2% + 21235 * 5.58% = 2380.913 ($2380.91).
+    ks_529_plan_subtraction: [6000, 3000]
+    ks_income_tax_before_credits: [4704.352, 2380.913]
+
+- name: KS blank joint count alongside unrelated single with two beneficiaries
+  period: 2026
+  input:
+    people:
+      a: {age: 45, employment_income: 120000, investment_in_529_plan_indv: 6000}
+      b: {age: 43, employment_income: 0}
+      c: {age: 40, employment_income: 60000, investment_in_529_plan_indv: 5000, count_529_contribution_beneficiaries: 2}
+    tax_units:
+      one: {members: [a, b], filing_status: JOINT}
+      two: {members: [c], filing_status: SINGLE}
+    households:
+      home1: {members: [a, b], state_code: KS}
+      home2: {members: [c], state_code: KS}
+  output:
+    # min(6000, 6000) and min(5000, 2 * 3000).
+    ks_529_plan_subtraction: [6000, 5000]
+
+- name: KS cents around the caps and other nonjoint statuses
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 45, employment_income: 120000, investment_in_529_plan_indv: 5999.99}
+      b: {age: 43, employment_income: 0}
+      c: {age: 45, employment_income: 120000, investment_in_529_plan_indv: 6000.01}
+      d: {age: 43, employment_income: 0}
+      e: {age: 40, employment_income: 60000, investment_in_529_plan_indv: 2999.99}
+      f: {age: 40, employment_income: 60000, investment_in_529_plan_indv: 3000.01}
+      g: {age: 40, employment_income: 60000, investment_in_529_plan_indv: 5000}
+      h: {age: 40, employment_income: 60000, investment_in_529_plan_indv: 5000}
+    tax_units:
+      one: {members: [a, b], filing_status: JOINT}
+      two: {members: [c, d], filing_status: JOINT}
+      three: {members: [e], filing_status: SINGLE}
+      four: {members: [f], filing_status: SINGLE}
+      five: {members: [g], filing_status: SEPARATE}
+      six: {members: [h], filing_status: SURVIVING_SPOUSE}
+    households:
+      home1: {members: [a, b], state_code: KS}
+      home2: {members: [c, d], state_code: KS}
+      home3: {members: [e], state_code: KS}
+      home4: {members: [f], state_code: KS}
+      home5: {members: [g], state_code: KS}
+      home6: {members: [h], state_code: KS}
+  output:
+    # min(payment, 6000) for joint and min(payment, 3000) for all others.
+    ks_529_plan_subtraction: [5999.99, 6000, 2999.99, 3000, 3000, 3000]
+
+- name: KS head of household return amount
+  period: 2026
+  input:
+    people:
+      a: {age: 40}
+      b: {age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [a, b], filing_status: HEAD_OF_HOUSEHOLD, investment_in_529_plan: 5000}
+    households:
+      home: {members: [a, b], state_code: KS}
+  output:
+    # min(5000, 3000) = 3000.
+    ks_529_plan_subtraction: 3000
+
+- name: KS exclude dependent payments only for the missing count
+  period: 2026
+  input:
+    people:
+      a: {age: 40, investment_in_529_plan_indv: 1000}
+      b: {age: 10, is_tax_unit_dependent: true, investment_in_529_plan_indv: 4000}
+      c: {age: 40}
+      d: {age: 10, is_tax_unit_dependent: true, investment_in_529_plan_indv: 4000}
+      e: {age: 40, investment_in_529_plan_indv: 1000, count_529_contribution_beneficiaries: 1}
+      f: {age: 10, is_tax_unit_dependent: true, investment_in_529_plan_indv: 4000}
+    tax_units:
+      one: {members: [a, b], filing_status: HEAD_OF_HOUSEHOLD}
+      two: {members: [c, d], filing_status: HEAD_OF_HOUSEHOLD}
+      three: {members: [e, f], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home1: {members: [a, b], state_code: KS}
+      home2: {members: [c, d], state_code: KS}
+      home3: {members: [e, f], state_code: KS}
+  output:
+    # Blank: 5000 - 4000 and 4000 - 4000. Count one preserves min(5000, 3000).
+    ks_529_plan_subtraction: [1000, 0, 3000]
+
+- name: KS first modeled joint cap
+  period: 2021
+  input:
+    people:
+      a: {age: 45, employment_income: 120000, investment_in_529_plan_indv: 6000}
+      b: {age: 43, employment_income: 0}
+    tax_units:
+      unit: {members: [a, b], filing_status: JOINT}
+    households:
+      home: {members: [a, b], state_code: KS}
+  output:
+    # min(6000, 6000) = 6000.
+    ks_529_plan_subtraction: 6000
+
+- name: KS before the first modeled joint cap
+  period: 2020
+  input:
+    people:
+      a: {age: 45, employment_income: 120000, investment_in_529_plan_indv: 6000}
+      b: {age: 43, employment_income: 0}
+    tax_units:
+      unit: {members: [a, b], filing_status: JOINT}
+    households:
+      home: {members: [a, b], state_code: KS}
+  output:
+    # Preserve zero beneficiaries times the cap = 0.
+    ks_529_plan_subtraction: 0
+
+- name: PA and KS missing and explicit zero payments
+  period: 2025
+  input:
+    people:
+      a: {age: 40}
+      b: {age: 40, investment_in_529_plan_indv: 0, count_529_contribution_beneficiaries: 0}
+      c: {age: 40}
+      d: {age: 40, investment_in_529_plan_indv: 0, count_529_contribution_beneficiaries: 0}
+    tax_units:
+      one: {members: [a]}
+      two: {members: [b]}
+      three: {members: [c]}
+      four: {members: [d]}
+    households:
+      home1: {members: [a], state_code: PA}
+      home2: {members: [b], state_code: PA}
+      home3: {members: [c], state_code: KS}
+      home4: {members: [d], state_code: KS}
+  output:
+    # min(0, cap) = 0 in either state.
+    pa_529_plan_deduction: [0, 0, 0, 0]
+    ks_529_plan_subtraction: [0, 0, 0, 0]
+
+- name: PA zero total entered after payments stopped
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a:
+        age: {2024: 40, 2025: 41}
+        employment_income: {2024: 60000, 2025: 60000}
+        investment_in_529_plan_indv: {2024: 19000}
+    tax_units:
+      unit: {members: [a], investment_in_529_plan: {2025: 0}}
+    households:
+      home: {members: [a], state_code: {2024: PA, 2025: PA}}
+  output:
+    # Last year's payment carries over, but the entered total is 0.
+    # 60000 * 3.07% = 1842.
+    pa_529_plan_deduction: 0
+    pa_income_tax_before_forgiveness: 1842
+
+- name: PA totals of zero and one dollar beside a blank one
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 40, employment_income: 60000, investment_in_529_plan_indv: 10000}
+      b: {age: 40, employment_income: 60000, investment_in_529_plan_indv: 10000}
+      c: {age: 40, employment_income: 60000, investment_in_529_plan_indv: 10000}
+    tax_units:
+      one: {members: [a], investment_in_529_plan: 0}
+      two: {members: [b], investment_in_529_plan: 1}
+      three: {members: [c]}
+    households:
+      home1: {members: [a], state_code: PA}
+      home2: {members: [b], state_code: PA}
+      home3: {members: [c], state_code: PA}
+  output:
+    # An entered total replaces the payment. The blank one keeps min(10000, 19000).
+    # 60000, 59999 and 50000 at 3.07%.
+    pa_529_plan_deduction: [0, 1, 10000]
+    pa_income_tax_before_forgiveness: [1842, 1841.9693, 1535]
+
+- name: PA blank total before the entered ones
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 40, employment_income: 60000, investment_in_529_plan_indv: 10000}
+      b: {age: 40, employment_income: 60000, investment_in_529_plan_indv: 10000}
+      c: {age: 40, employment_income: 60000, investment_in_529_plan_indv: 10000}
+    tax_units:
+      one: {members: [a]}
+      two: {members: [b], investment_in_529_plan: 1}
+      three: {members: [c], investment_in_529_plan: 0}
+    households:
+      home1: {members: [a], state_code: PA}
+      home2: {members: [b], state_code: PA}
+      home3: {members: [c], state_code: PA}
+  output:
+    # min(10000, 19000), then the entered 1 and 0.
+    pa_529_plan_deduction: [10000, 1, 0]
+    pa_income_tax_before_forgiveness: [1535, 1841.9693, 1842]
+
+- name: PA zero total for a couple beside a larger blank return
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 41, employment_income: 50000, investment_in_529_plan_indv: 12000}
+      b: {age: 40, employment_income: 50000, investment_in_529_plan_indv: 12000}
+      c: {age: 41, employment_income: 50000, investment_in_529_plan_indv: 12000}
+      d: {age: 40, employment_income: 50000, investment_in_529_plan_indv: 12000}
+      e: {age: 9, is_tax_unit_dependent: true}
+    tax_units:
+      one: {members: [a, b], filing_status: JOINT, investment_in_529_plan: 0}
+      two: {members: [c, d, e], filing_status: JOINT}
+    households:
+      home1: {members: [a, b], state_code: PA}
+      home2: {members: [c, d, e], state_code: PA}
+  output:
+    # The entered 0, and 12000 + 12000. 100000 and 76000 at 3.07%.
+    pa_529_plan_deduction: [0, 24000]
+    pa_income_tax_before_forgiveness: [3070, 2333.20]
+
+- name: KS own payment beside another return's total
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 40, employment_income: 60000, investment_in_529_plan_indv: 3000}
+      b: {age: 40, employment_income: 60000}
+    tax_units:
+      one: {members: [a], filing_status: SINGLE}
+      two: {members: [b], filing_status: SINGLE, investment_in_529_plan: 500}
+    households:
+      home1: {members: [a], state_code: KS}
+      home2: {members: [b], state_code: KS}
+  output:
+    # min(3000, 3000) and min(500, 3000).
+    # 60000 - 3000 - 3605 - 9160 = 44235. 23000 * 5.2% + 21235 * 5.58% = 2380.913.
+    # 60000 - 500 - 3605 - 9160 = 46735. 23000 * 5.2% + 23735 * 5.58% = 2520.413.
+    ks_529_plan_subtraction: [3000, 500]
+    ks_income_tax_before_credits: [2380.913, 2520.413]
+
+- name: KS another return's total before the own payment
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 40, employment_income: 60000}
+      b: {age: 40, employment_income: 60000, investment_in_529_plan_indv: 3000}
+    tax_units:
+      one: {members: [a], filing_status: SINGLE, investment_in_529_plan: 500}
+      two: {members: [b], filing_status: SINGLE}
+    households:
+      home1: {members: [a], state_code: KS}
+      home2: {members: [b], state_code: KS}
+  output:
+    # min(500, 3000) and min(3000, 3000), taxed as in the case above.
+    ks_529_plan_subtraction: [500, 3000]
+    ks_income_tax_before_credits: [2520.413, 2380.913]
+
+- name: KS entered zero total and an entered count beside another return's total
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 40, employment_income: 60000, investment_in_529_plan_indv: 3000}
+      b: {age: 40, employment_income: 60000, investment_in_529_plan_indv: 5000, count_529_contribution_beneficiaries: 2}
+      c: {age: 40, employment_income: 60000}
+    tax_units:
+      one: {members: [a], filing_status: SINGLE, investment_in_529_plan: 0}
+      two: {members: [b], filing_status: SINGLE}
+      three: {members: [c], filing_status: SINGLE, investment_in_529_plan: 500}
+    households:
+      home1: {members: [a], state_code: KS}
+      home2: {members: [b], state_code: KS}
+      home3: {members: [c], state_code: KS}
+  output:
+    # The entered 0, min(5000, 2 * 3000) and min(500, 3000).
+    ks_529_plan_subtraction: [0, 5000, 500]
+
+- name: KS totals with and without the child's payment
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 40, investment_in_529_plan_indv: 356}
+      a_child: {age: 10, is_tax_unit_dependent: true, investment_in_529_plan_indv: 300}
+      b: {age: 40, investment_in_529_plan_indv: 356}
+      b_child: {age: 10, is_tax_unit_dependent: true, investment_in_529_plan_indv: 300}
+      c: {age: 40, investment_in_529_plan_indv: 356}
+      c_child: {age: 10, is_tax_unit_dependent: true, investment_in_529_plan_indv: 300}
+      d: {age: 40, investment_in_529_plan_indv: 900}
+      d_child: {age: 10, is_tax_unit_dependent: true, investment_in_529_plan_indv: 1300}
+    tax_units:
+      one: {members: [a, a_child], filing_status: HEAD_OF_HOUSEHOLD, investment_in_529_plan: 356}
+      two: {members: [b, b_child], filing_status: HEAD_OF_HOUSEHOLD, investment_in_529_plan: 656}
+      three: {members: [c, c_child], filing_status: HEAD_OF_HOUSEHOLD, investment_in_529_plan: 356.01}
+      four: {members: [d, d_child], filing_status: HEAD_OF_HOUSEHOLD, investment_in_529_plan: 900}
+    households:
+      home1: {members: [a, a_child], state_code: KS}
+      home2: {members: [b, b_child], state_code: KS}
+      home3: {members: [c, c_child], state_code: KS}
+      home4: {members: [d, d_child], state_code: KS}
+  output:
+    # 356 is the filer's own payment. 656 = 356 + 300 holds the child's 300.
+    # 356.01 is neither, so the child's 300 comes off. 900 is the filer's own.
+    ks_529_plan_subtraction: [356, 356, 56.01, 900]

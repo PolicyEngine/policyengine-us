@@ -642,8 +642,8 @@
       unit: {members: [woman, husband], state_code: MT}
   output:
     # Manual 603-1 and ARM 37.78.406(5): $500 is less than $90 + $464, so by law
-    # she gets $425. The model counts him too: $575 - ($500 - $200) x 75% = $350.
-    mt_tanf: 350
+    # she gets $425. Nothing is deemed against the payment for one.
+    mt_tanf: 425
 
 - name: Grandparents raising a grandchild count one relative when both parents are named elsewhere.
   period: 2026-01

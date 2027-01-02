@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.co.ccap.rates.co_ccap_adams_after_school_authorization import (
+    AdamsAfterSchoolAuthorization,
+)
 from policyengine_us.variables.gov.states.co.ccap.co_ccap_child_in_part_time_care import (
     FIRST_GRADE_AGE,
 )
@@ -12,6 +15,31 @@ from policyengine_us.variables.gov.states.co.ccap.rates.co_ccap_provider_type im
 from policyengine_us.variables.gov.states.co.ccap.rates.co_ccap_quality_tier import (
     COCCAPQualityTier,
 )
+
+
+def adams_after_school(person, period):
+    year = period.this_year
+    # Without days the model assumes five days a week. Keep the
+    # regular estimate when the actual schedule is unknown.
+    days_reported = (person("childcare_days_per_week", year) > 0) | (
+        person("childcare_attending_days_per_month", year) > 0
+    )
+    after_school = (
+        days_reported
+        & person("is_in_k12_school", year)
+        & (person("age_in_month", period) >= FIRST_GRADE_AGE)
+        & (person("after_school_expenses", year) > 0)
+        & (person("co_ccap_childcare_charges", period) == 0)
+        & (
+            person("co_ccap_provider_type", period)
+            == COCCAPProviderType.LICENSED_CENTER
+        )
+        & (person("co_ccap_quality_tier", period) == COCCAPQualityTier.TIER_1_2)
+    )
+    adams = reports_adams(person, year) & (
+        rate_county(person, period) == "ADAMS_COUNTY_CO"
+    )
+    return after_school & adams
 
 
 class co_ccap_daily_rate(Variable):
@@ -40,7 +68,7 @@ class co_ccap_daily_rate(Variable):
         cents = np.round(full_time_rate * 100) * np.round(unit * 100) / 100
         regular = np.floor(cents + 0.5) / 100
 
-        # The plan gives one daily ceiling regardless of care unit.
+        # The ordinary after-school ceiling covers both day lengths.
         p = parameters(period).gov.states.co.ccap.rates
         rates = p.after_school.TIER_1_2
         if "ADAMS_COUNTY_CO" not in rates:
@@ -48,25 +76,19 @@ class co_ccap_daily_rate(Variable):
         rate = rates.ADAMS_COUNTY_CO
         if rate <= 0:
             return regular
-        year = period.this_year
-        # Without days the model assumes five days a week. Keep the
-        # regular estimate when the actual schedule is unknown.
-        days_reported = (person("childcare_days_per_week", year) > 0) | (
-            person("childcare_attending_days_per_month", year) > 0
+        approval = person("co_ccap_adams_after_school_authorization", period)
+        part_time = (approval == AdamsAfterSchoolAuthorization.DISABILITY_PART_TIME) & (
+            unit == p.care_unit.amounts[0]
         )
-        after_school = (
-            days_reported
-            & person("is_in_k12_school", year)
-            & (person("age_in_month", period) >= FIRST_GRADE_AGE)
-            & (person("after_school_expenses", year) > 0)
-            & (person("co_ccap_childcare_charges", period) == 0)
-            & (
-                person("co_ccap_provider_type", period)
-                == COCCAPProviderType.LICENSED_CENTER
-            )
-            & (person("co_ccap_quality_tier", period) == COCCAPQualityTier.TIER_1_2)
+        full_time = (approval == AdamsAfterSchoolAuthorization.DISABILITY_FULL_TIME) & (
+            unit == p.care_unit.amounts[1]
         )
-        adams = reports_adams(person, year) & (
-            rate_county(person, period) == "ADAMS_COUNTY_CO"
+        ceiling = select(
+            [part_time, full_time],
+            [
+                p.after_school.DISABILITY_PART_TIME.ADAMS_COUNTY_CO,
+                p.after_school.DISABILITY_FULL_TIME.ADAMS_COUNTY_CO,
+            ],
+            default=rate,
         )
-        return where(after_school & adams, rate, regular)
+        return where(adams_after_school(person, period), ceiling, regular)

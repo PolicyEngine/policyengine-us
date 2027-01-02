@@ -10,7 +10,7 @@ class snap_shared_bill_payer_is_known(Variable):
         "Whether the entries show who pays the bills that are entered for the "
         "whole SPM unit, such as a mortgage or child care. They do if "
         "share_of_spm_unit_bills_paid is entered, if Texas treats all bills as "
-        "paid by the prorated members, or if every member who doesn't count in "
+        "paid by the prorated members, or if everyone at home who doesn't count in "
         "full is a child who can't be the payer: under 18, without income or "
         "wages, not a parent and not the head or spouse of a tax unit. In that "
         "last case an adult who counts in full has to live there, and a member "
@@ -39,8 +39,9 @@ class snap_shared_bill_payer_is_known(Variable):
             | person("is_tax_unit_head_or_spouse", year)
         )
         unit_aid = add(spm_unit, period, p.unearned_spm_unit) > 0
+        resident = person("is_snap_institution_resident", period)
         only_full_count_members_pay = (
-            ~spm_unit.any(~counts_in_full & can_pay)
+            ~spm_unit.any(~counts_in_full & ~resident & can_pay)
             & spm_unit.any(counts_in_full & adult)
             & (spm_unit.any(counts_in_full & has_income) | unit_aid)
         )

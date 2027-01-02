@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import
     medicaid_external_claimed_sum,
 )
 from policyengine_us.variables.household.demographic.person.is_qualifying_relative_dependent import (
+    meets_qualifying_relative_tests,
     unclaimable_unrelated_person,
 )
 
@@ -16,6 +17,7 @@ class is_aca_tax_family_member(Variable):
     reference = (
         "https://uscode.house.gov/us/usc/t26/s36B/#c-1-D",
         "https://uscode.house.gov/us/usc/t26/s152/#b-1",
+        "https://uscode.house.gov/us/usc/t26/s152/#d-1-B",
         "https://www.law.cornell.edu/cfr/text/26/1.36B-1#d_2",
         "https://www.law.cornell.edu/cfr/text/26/1.36B-2#b_3",
         "https://www.irs.gov/pub/irs-prior/i8962--2025.pdf#page=8",
@@ -48,17 +50,67 @@ class is_aca_tax_family_member(Variable):
         "cutoff. Explicit roles are "
         "needed when ages cannot distinguish filers from dependents. A "
         "dependent on a return with an applicable taxpayer is a member even if "
-        "another taxpayer could also claim them: this return claims them."
+        "another taxpayer could also claim them: this return claims them. "
+        "A listed relative aged 24 or older with employer coverage or Medicare "
+        "who fails the section 152 tests is outside the family. A relative "
+        "without such coverage stays in the family because the model cannot "
+        "calculate a second credit for them."
     )
 
     def formula(person, period, parameters):
         filer = person("is_aca_filer", period)
         claimable, can_claim = aca_filer_claims(person, period)
-        excluded = unclaimable_unrelated_person(person, period, parameters)
+        excluded = unclaimable_unrelated_person(
+            person, period, parameters
+        ) | unclaimable_relative_with_own_cover(person, period, parameters)
         dependent_member = (
             person.tax_unit.reference_entity.project(can_claim) & ~excluded
         )
         return where(filer, ~claimable, dependent_member)
+
+
+def unclaimable_relative_with_own_cover(person, period, parameters):
+    """Listed relatives whom the return can't claim and who can't get the credit.
+
+    From 24 on, section 152 allows the claim only with less gross income than
+    the exemption amount, or for someone permanently and totally disabled.
+    Cover at work or Medicare bars the credit for the person either way, so
+    leaving the family takes no credit of their own away.
+    """
+    # The test of who must file has no amounts before 2015, so 2014, the
+    # credit's first year, stays as it was.
+    if period.start.year < 2015:
+        return person.filled_array(False)
+    student_limit = parameters(period).gov.irs.dependent.ineligible_age.student
+    listed = (
+        person("is_tax_unit_dependent", period)
+        & (person("age", period) >= student_limit)
+        & (person.marital_unit.nb_persons() == 1)
+    )
+    if not listed.any():
+        return listed
+    # These answers leave open whose dependent the person is. Social Security
+    # and the Railroad Retirement Board both pay for disabilities that can keep
+    # a person claimable at any age under section 152(c)(3)(B).
+    unsettled = (
+        person("is_disabled", period)
+        | (person("social_security_disability", period) > 0)
+        | (person("railroad_disability_benefits", period) > 0)
+        | person("claimed_as_dependent_on_another_return", period)
+        | person("medicaid_has_known_claiming_tax_unit", period)
+    )
+    candidate = (
+        listed
+        & (person("has_esi", period) | person("is_medicare_eligible", period))
+        & ~unsettled
+    )
+    if not candidate.any():
+        return candidate
+    return (
+        candidate
+        & ~person("is_irs_qualifying_child", period)
+        & ~meets_qualifying_relative_tests(person, period, parameters)
+    )
 
 
 def claimed_in_other_tax_unit(person, period):

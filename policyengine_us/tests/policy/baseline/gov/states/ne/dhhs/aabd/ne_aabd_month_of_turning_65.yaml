@@ -1,0 +1,305 @@
+# 469 NAC 2-005.01(A) and 3-004 require age 65 for age-based payments.
+# Model the full month of attainment because the application date is unknown.
+# Age is attained the day before the birthday (20 CFR 416.120(c)(4)).
+# SSI begins the following month (20 CFR 416.501).
+
+- name: A December 2 birthday leaves only December for state aid
+  period: 2026
+  input:
+    state_code: NE
+    age: 65
+    social_security_birth_month: 12
+    social_security_birth_day: 2
+  output:
+    # December pays 1 x $564. SSI starts next January.
+    ne_aabd: 564.0000
+    ssi: 0.0000
+
+- name: December rent reaches the shelter cap
+  period: 2026
+  input:
+    state_code: NE
+    age: 65
+    social_security_birth_month: 12
+    social_security_birth_day: 2
+    rent: 6_000
+  output:
+    # $564 + min($6,000 / 12, $281) = $845 before SSI starts next year.
+    ne_aabd: 845.0000
+    ssi: 0.0000
+
+- name: Retirement income reduces the December payment
+  period: 2026
+  input:
+    state_code: NE
+    age: 65
+    social_security_birth_month: 12
+    social_security_birth_day: 2
+    rent: 6_000
+    social_security_retirement: 7_200
+  output:
+    # $564 + $281 - ($7,200 / 12 - $20) = $265. SSI starts next year.
+    ne_aabd: 265.0000
+    ssi: 0.0000
+
+- name: July state aid precedes five months of SSI
+  period: 2026
+  input:
+    state_code: NE
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+  output:
+    # July pays $564. August through December pay 5 x $994 above need.
+    ne_aabd: 564.0000
+    ssi: 4_970.0000
+
+- name: Assisted living leaves a monthly shortfall after SSI starts
+  period: 2026
+  input:
+    state_code: NE
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    ne_aabd_alternate_living_arrangement:
+      2026-01: ASSISTED_LIVING_FACILITY
+      2026-02: ASSISTED_LIVING_FACILITY
+      2026-03: ASSISTED_LIVING_FACILITY
+      2026-04: ASSISTED_LIVING_FACILITY
+      2026-05: ASSISTED_LIVING_FACILITY
+      2026-06: ASSISTED_LIVING_FACILITY
+      2026-07: ASSISTED_LIVING_FACILITY
+      2026-08: ASSISTED_LIVING_FACILITY
+      2026-09: ASSISTED_LIVING_FACILITY
+      2026-10: ASSISTED_LIVING_FACILITY
+      2026-11: ASSISTED_LIVING_FACILITY
+      2026-12: ASSISTED_LIVING_FACILITY
+  output:
+    # $1,447 in July + 5 x ($1,447 - $994) = $3,712. SSI is 5 x $994.
+    ne_aabd: 3_712.0000
+    ssi: 4_970.0000
+
+- name: An August 1 birthday means attainment on July 31
+  period: 2026
+  input:
+    state_code: NE
+    age: 65
+    social_security_birth_month: 8
+    social_security_birth_day: 1
+  output:
+    # July pays $564. SSI covers need from August for 5 x $994.
+    ne_aabd: 564.0000
+    ssi: 4_970.0000
+
+- name: An August 2 birthday means attainment on August 1
+  period: 2026
+  input:
+    state_code: NE
+    age: 65
+    social_security_birth_month: 8
+    social_security_birth_day: 2
+  output:
+    # August pays $564. SSI covers need from September for 4 x $994.
+    ne_aabd: 564.0000
+    ssi: 3_976.0000
+
+- name: A January 15 birthday leaves one month before SSI
+  period: 2026
+  input:
+    state_code: NE
+    age: 65
+    social_security_birth_month: 1
+    social_security_birth_day: 15
+  output:
+    # January pays $564. SSI covers need from February for 11 x $994.
+    ne_aabd: 564.0000
+    ssi: 10_934.0000
+
+- name: A January 1 birthday means attainment the previous December
+  period: 2026
+  input:
+    state_code: NE
+    age: 65
+    social_security_birth_month: 1
+    social_security_birth_day: 1
+  output:
+    # SSI pays 12 x $994, covering $564 every month.
+    ne_aabd: 0.0000
+    ssi: 11_928.0000
+
+- name: An omitted birth month keeps annual eligibility
+  period: 2026
+  input:
+    state_code: NE
+    age: 65
+    social_security_birth_day: 2
+  output:
+    # Annual eligibility gives 12 x $994, covering $564 every month.
+    ne_aabd: 0.0000
+    ssi: 11_928.0000
+
+- name: Disability qualifies independently of the December birthday
+  period: 2026
+  input:
+    state_code: NE
+    age: 65
+    social_security_birth_month: 12
+    social_security_birth_day: 2
+    is_ssi_disabled: true
+  output:
+    # Disability gives 12 x $994, covering $564 every month.
+    ne_aabd: 0.0000
+    ssi: 11_928.0000
+
+- name: Blindness qualifies independently of the December birthday
+  period: 2026
+  input:
+    state_code: NE
+    age: 65
+    social_security_birth_month: 12
+    social_security_birth_day: 2
+    is_blind: true
+  output:
+    # Blindness gives 12 x $994, covering $564 every month.
+    ne_aabd: 0.0000
+    ssi: 11_928.0000
+
+- name: Reported monthly SSI shows a claim predating age 65
+  period: 2026
+  input:
+    state_code: NE
+    age: 65
+    social_security_birth_month: 12
+    social_security_birth_day: 2
+    receives_ssi:
+      2026-01: true
+      2026-02: true
+      2026-03: true
+      2026-04: true
+      2026-05: true
+      2026-06: true
+      2026-07: true
+      2026-08: true
+      2026-09: true
+      2026-10: true
+      2026-11: true
+      2026-12: true
+  output:
+    # The older claim pays 12 x $994, covering $564 every month.
+    ne_aabd: 0.0000
+    ssi: 11_928.0000
+
+- name: Without an SSI application assisted living qualifies only in July
+  period: 2026
+  input:
+    state_code: NE
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    takes_up_ssi_if_eligible: false
+    ne_aabd_alternate_living_arrangement:
+      2026-01: ASSISTED_LIVING_FACILITY
+      2026-02: ASSISTED_LIVING_FACILITY
+      2026-03: ASSISTED_LIVING_FACILITY
+      2026-04: ASSISTED_LIVING_FACILITY
+      2026-05: ASSISTED_LIVING_FACILITY
+      2026-06: ASSISTED_LIVING_FACILITY
+      2026-07: ASSISTED_LIVING_FACILITY
+      2026-08: ASSISTED_LIVING_FACILITY
+      2026-09: ASSISTED_LIVING_FACILITY
+      2026-10: ASSISTED_LIVING_FACILITY
+      2026-11: ASSISTED_LIVING_FACILITY
+      2026-12: ASSISTED_LIVING_FACILITY
+  output:
+    # July pays 1 x $1,447. From August the filing rule blocks aid and SSI is declined.
+    ne_aabd: 1_447.0000
+    ssi: 0.0000
+
+- name: Age 64 is below the threshold all year
+  period: 2026
+  input:
+    state_code: NE
+    age: 64
+    social_security_birth_month: 12
+    social_security_birth_day: 2
+  output:
+    # No qualifying months for either payment.
+    ne_aabd: 0.0000
+    ssi: 0.0000
+
+- name: Age 66 is above the threshold all year
+  period: 2026
+  input:
+    state_code: NE
+    age: 66
+    social_security_birth_month: 12
+    social_security_birth_day: 2
+  output:
+    # SSI pays 12 x $994, covering $564 every month.
+    ne_aabd: 0.0000
+    ssi: 11_928.0000
+
+- name: A joint SSI claim keeps annual eligibility for both spouses
+  period: 2026
+  input:
+    people:
+      older: {age: 70}
+      younger: {age: 65, social_security_birth_month: 7, social_security_birth_day: 15}
+    marital_units:
+      marriage: {members: [older, younger]}
+    tax_units:
+      joint: {members: [older, younger]}
+    spm_units:
+      unit: {members: [older, younger]}
+    households:
+      home: {members: [older, younger], state_code: NE}
+  output:
+    # $1,491 covers the $887 couple need. Each receives 12 x $1,491 / 2.
+    ne_aabd: [0.0000, 0.0000]
+    ssi: [8_946.0000, 8_946.0000]
+
+- name: A December birthday leaves the next household's blank month unchanged
+  period: 2026
+  input:
+    people:
+      known: {age: 65, social_security_birth_month: 12, social_security_birth_day: 2}
+      blank: {age: 65, social_security_birth_day: 2}
+    marital_units:
+      a: {members: [known]}
+      b: {members: [blank]}
+    tax_units:
+      a: {members: [known]}
+      b: {members: [blank]}
+    spm_units:
+      a: {members: [known]}
+      b: {members: [blank]}
+    households:
+      a: {members: [known], state_code: NE}
+      b: {members: [blank], state_code: NE}
+  output:
+    # December pays 1 x $564 before SSI. The other home gets 12 x $994 above need.
+    ne_aabd: [564.0000, 0.0000]
+    ssi: [0.0000, 11_928.0000]
+
+- name: A blank month leaves the next household's December birthday unchanged
+  period: 2026
+  input:
+    people:
+      blank: {age: 65, social_security_birth_day: 2}
+      known: {age: 65, social_security_birth_month: 12, social_security_birth_day: 2}
+    marital_units:
+      a: {members: [blank]}
+      b: {members: [known]}
+    tax_units:
+      a: {members: [blank]}
+      b: {members: [known]}
+    spm_units:
+      a: {members: [blank]}
+      b: {members: [known]}
+    households:
+      a: {members: [blank], state_code: NE}
+      b: {members: [known], state_code: NE}
+  output:
+    # The first home gets 12 x $994 above need. December pays 1 x $564 before SSI.
+    ne_aabd: [0.0000, 564.0000]
+    ssi: [11_928.0000, 0.0000]

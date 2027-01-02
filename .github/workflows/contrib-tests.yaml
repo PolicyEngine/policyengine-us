@@ -20,23 +20,17 @@ jobs:
       matrix:
         include:
           - group: states-shard-1
-            target: test-yaml-structural-heavy-shard-1
+            target: test-yaml-structural-pair-1
           - group: states-shard-2
-            target: test-yaml-structural-heavy-shard-2
+            target: test-yaml-structural-pair-2
           - group: states-shard-3
-            target: test-yaml-structural-heavy-shard-3
+            target: test-yaml-structural-pair-3
           - group: states-shard-4
-            target: test-yaml-structural-heavy-shard-4
+            target: test-yaml-structural-pair-4
           - group: other-shard-1
             target: test-yaml-structural-other
-          - group: other-shard-2a
-            target: test-yaml-structural-other-shard-2a
-          - group: other-shard-2b
-            target: test-yaml-structural-other-shard-2b
           - group: other-shard-3
             target: test-yaml-structural-other-shard-3
-          - group: congress
-            target: test-yaml-structural-congress
     steps:
       - name: Checkout repo
         uses: actions/checkout@v6

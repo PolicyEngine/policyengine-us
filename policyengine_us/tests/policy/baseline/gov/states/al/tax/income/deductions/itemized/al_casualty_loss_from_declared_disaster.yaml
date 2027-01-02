@@ -1,0 +1,208 @@
+- name: Full disaster loss lowers federal tax and Alabama's deduction for it
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: AL
+    age: 39
+    employment_income: 37_000
+    casualty_loss: 34_800
+    casualty_loss_from_declared_disaster: 34_800
+  output:
+    # Both losses: 34,800 - 100 - 3,700. Withholding on 37,000 - 3,000
+    # is 2% of 500 + 4% of 2,500 + 5% of 31,000 = 1,660.
+    casualty_loss_deduction: 31_000
+    al_casualty_loss_deduction: 31_000
+    al_federal_income_tax_deduction: 434  # 10% of (37,000 - 31,000 - 1,660)
+    # 37,000 - 31,000 - 2,830.50 - 434 - 1,500 = 1,235.50
+    al_income_tax: 39.42  # 10 + 4% of 735.50
+
+- name: Half disaster loss leaves federal standard deduction larger
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: AL
+    age: 39
+    employment_income: 37_000
+    casualty_loss: 34_800
+    casualty_loss_from_declared_disaster: 17_400
+  output:
+    # 17,400 - 100 - 3,700 = 13,600. 13,600 + 1,660 < 15,750.
+    casualty_loss_deduction: 13_600
+    al_casualty_loss_deduction: 13_600
+    al_federal_income_tax_deduction: 2_311.50  # 10% of 11,925 + 12% of 9,325
+    # 37,000 - 13,600 - 2,830.50 - 2,311.50 - 1,500 = 16,758
+    al_income_tax: 797.90  # 110 + 5% of 13,758
+
+- name: Explicitly ordinary loss gives no deduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: AL
+    age: 39
+    employment_income: 37_000
+    casualty_loss: 34_800
+    casualty_loss_from_declared_disaster: 0
+  output:
+    # No eligible loss on either return.
+    casualty_loss_deduction: 0
+    al_casualty_loss_deduction: 0
+    al_federal_income_tax_deduction: 2_311.50  # 10% of 11,925 + 12% of 9,325
+    # 37,000 - 2,830.50 - 2,311.50 - 1,500 = 30,358
+    al_income_tax: 1_477.90  # 110 + 5% of 27,358
+
+- name: Unstated cause keeps the whole Alabama loss
+  period: 2025
+  absolute_error_margin: 0.01
+  input: {age: 39, state_code: AL, employment_income: 37_000, casualty_loss: 34_800}
+  output:
+    casualty_loss_deduction: 0  # No stated disaster loss
+    al_casualty_loss_deduction: 31_000  # 34,800 - 100 - 3,700
+    al_federal_income_tax_deduction: 2_311.50  # 10% of 11,925 + 12% of 9,325
+    al_income_tax: 0  # 37,000 - 31,000 - 2,830.50 - 2,311.50 - 1,500 < 0
+
+- name: Ordinary 2021 loss
+  period: 2021
+  input:
+    age: 39
+    state_code: AL
+    al_agi: 1_000
+    casualty_loss: 2_000
+    casualty_loss_from_declared_disaster: 0
+  output:
+    al_casualty_loss_deduction: 0  # max(0 - 100 - 100, 0)
+
+- name: Partial 2021 disaster loss
+  period: 2021
+  input:
+    age: 39
+    state_code: AL
+    al_agi: 1_000
+    casualty_loss: 2_000
+    casualty_loss_from_declared_disaster: 500
+  output:
+    al_casualty_loss_deduction: 300  # 500 - 100 - 100
+
+- name: Full 2021 disaster loss
+  period: 2021
+  input:
+    age: 39
+    state_code: AL
+    al_agi: 1_000
+    casualty_loss: 2_000
+    casualty_loss_from_declared_disaster: 2_000
+  output:
+    al_casualty_loss_deduction: 1_800  # 2,000 - 100 - 100
+
+- name: All losses before the federal restriction
+  period: 2017
+  input:
+    age: 39
+    state_code: AL
+    al_agi: 37_000
+    casualty_loss: 34_800
+    casualty_loss_from_declared_disaster: 17_400
+  output:
+    al_casualty_loss_deduction: 31_000  # 34,800 - 100 - 3,700
+
+- name: Only the disaster portion from 2018
+  period: 2018
+  input:
+    age: 39
+    state_code: AL
+    al_agi: 37_000
+    casualty_loss: 34_800
+    casualty_loss_from_declared_disaster: 17_400
+  output:
+    al_casualty_loss_deduction: 13_600  # 17,400 - 100 - 3,700
+
+- name: Loss at the reduction
+  period: 2025
+  input: {age: 39, state_code: AL, al_agi: 0, casualty_loss: 100}
+  output:
+    al_casualty_loss_deduction: 0  # 100 - 100
+
+- name: Loss one dollar above the reduction
+  period: 2025
+  input: {age: 39, state_code: AL, al_agi: 0, casualty_loss: 101}
+  output:
+    al_casualty_loss_deduction: 1  # 101 - 100
+
+- name: Negative income cannot create a loss
+  period: 2025
+  input: {age: 39, state_code: AL, al_agi: -10_000}
+  output:
+    al_casualty_loss_deduction: 0  # max(0 - 100, 0) - 0
+
+- name: Negative income cannot enlarge a loss
+  period: 2025
+  input: {age: 39, state_code: AL, al_agi: -1_000, casualty_loss: 300}
+  output:
+    al_casualty_loss_deduction: 200  # 300 - 100 - 0
+
+- name: Dependent's loss stays out
+  period: 2025
+  input:
+    people:
+      parent: {age: 39, casualty_loss: 3_000}
+      child: {age: 10, is_tax_unit_dependent: true, casualty_loss: 2_000}
+    tax_units:
+      unit: {members: [parent, child], al_agi: 10_000}
+    households:
+      home: {members: [parent, child], state_code: AL}
+  output:
+    al_casualty_loss_deduction: 1_900  # 3,000 - 100 - 1,000
+
+- name: Spouse with no disaster entry keeps the whole loss
+  period: 2025
+  input:
+    people:
+      head: {age: 39, casualty_loss: 1_500, casualty_loss_from_declared_disaster: 1_500}
+      spouse: {age: 39, casualty_loss: 3_000}
+    tax_units:
+      unit: {members: [head, spouse], al_agi: 10_000}
+    households:
+      home: {members: [head, spouse], state_code: AL}
+  output:
+    al_casualty_loss_deduction: 3_400  # 1,500 + 3,000 - 100 - 1,000
+
+- name: Alabama follows federal reactivation
+  period: 2025
+  input:
+    age: 39
+    state_code: AL
+    al_agi: 20_000
+    casualty_loss: 5_000
+    casualty_loss_from_declared_disaster: 0
+    gov.irs.deductions.itemized.casualty.active: true
+  output:
+    al_casualty_loss_deduction: 2_900  # 5,000 - 100 - 2,000
+
+- name: First family alone states zero
+  period: 2025
+  input:
+    people:
+      first: {age: 39, casualty_loss: 34_800, casualty_loss_from_declared_disaster: 0}
+      second: {age: 39, casualty_loss: 34_800}
+    tax_units:
+      a: {members: [first], al_agi: 37_000}
+      b: {members: [second], al_agi: 37_000}
+    households:
+      a: {members: [first], state_code: AL}
+      b: {members: [second], state_code: AL}
+  output:
+    al_casualty_loss_deduction: [0, 31_000]  # Zero eligible and 34,800 - 100 - 3,700
+
+- name: Second family alone states zero
+  period: 2025
+  input:
+    people:
+      first: {age: 39, casualty_loss: 34_800}
+      second: {age: 39, casualty_loss: 34_800, casualty_loss_from_declared_disaster: 0}
+    tax_units:
+      a: {members: [first], al_agi: 37_000}
+      b: {members: [second], al_agi: 37_000}
+    households:
+      a: {members: [first], state_code: AL}
+      b: {members: [second], state_code: AL}
+  output:
+    al_casualty_loss_deduction: [31_000, 0]  # 34,800 - 100 - 3,700 and zero eligible

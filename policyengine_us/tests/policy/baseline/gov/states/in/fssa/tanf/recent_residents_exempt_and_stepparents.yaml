@@ -1,0 +1,193 @@
+# Grants for 2026: $513 for three, $409 for two, $248 for one.
+- name: A permanent resident keeps an earlier exempt status
+  period: 2026-01
+  input: &adjusted
+    people:
+      a1: &refugee {age: 30, immigration_status: {2025: REFUGEE, 2026: LEGAL_PERMANENT_RESIDENT}, years_since_us_entry: 2}
+      a2: &refugee_child {<<: *refugee, age: 4}
+      a3: {<<: *refugee, age: 7}
+      b1: &resident {age: 30, immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}, years_since_us_entry: 2}
+      b2: &resident_child {<<: *resident, age: 4}
+      b3: {<<: *resident, age: 7}
+      c1: {<<: *refugee, immigration_status: {2025: CUBAN_HAITIAN_ENTRANT, 2026: LEGAL_PERMANENT_RESIDENT}}
+      c2: {<<: *refugee_child, immigration_status: {2025: ASYLEE, 2026: LEGAL_PERMANENT_RESIDENT}}
+      d1: {<<: *refugee, immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}}
+      d2: {<<: *refugee_child, immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}}
+    tax_units: &adjusted_units
+      a: {members: [a1, a2, a3]}
+      b: {members: [b1, b2, b3]}
+      c: {members: [c1, c2]}
+      d: {members: [d1, d2]}
+    spm_units: *adjusted_units
+    households:
+      a: {members: [a1, a2, a3], state_code: IN}
+      b: {members: [b1, b2, b3], state_code: IN}
+      c: {members: [c1, c2], state_code: IN}
+      d: {members: [d1, d2], state_code: IN}
+  output:
+    # FSSA 2402.20.05.05 and 2402.20.15 to .40. B has no earlier status. In D
+    # parole for a year doesn't lift the wait after the change of status.
+    in_tanf: [513, 0, 409, 0]
+
+- name: The same homes in the other order
+  period: 2026-01
+  input:
+    <<: *adjusted
+    tax_units: &adjusted_units_reversed
+      d: {members: [d1, d2]}
+      c: {members: [c1, c2]}
+      b: {members: [b1, b2, b3]}
+      a: {members: [a1, a2, a3]}
+    spm_units: *adjusted_units_reversed
+    households:
+      d: {members: [d1, d2], state_code: IN}
+      c: {members: [c1, c2], state_code: IN}
+      b: {members: [b1, b2, b3], state_code: IN}
+      a: {members: [a1, a2, a3], state_code: IN}
+  output:
+    in_tanf: [0, 409, 0, 513]
+
+- name: A veteran's child claimed by the other parent
+  period: 2026-01
+  input: &separate_returns
+    people: &separate_people
+      mother: {age: 30, person_id: 1}
+      father: &veteran {age: 32, person_id: 2, is_veteran: true}
+      child: {age: 7, parent_1_id: 1, parent_2_id: 2, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+    marital_units:
+      a: {members: [mother]}
+      b: {members: [father]}
+      c: {members: [child]}
+    tax_units:
+      a: {members: [mother, child]}
+      b: {members: [father]}
+    spm_units:
+      a: &three {members: [mother, father, child]}
+    households:
+      a: {<<: *three, state_code: IN}
+  output:
+    in_tanf: 513 # FSSA 2402.20.45 exempts a veteran's child. Three take part.
+
+- name: Neither parent served
+  period: 2026-01
+  input:
+    <<: *separate_returns
+    people:
+      <<: *separate_people
+      father: {<<: *veteran, is_veteran: false}
+  output:
+    in_tanf: 0 # The only child is in the first five years.
+
+- name: Another home's entry leaves a veteran's children exempt
+  period: 2026-01
+  input: &beside
+    people: &beside_people
+      a1: {age: 30, is_veteran: true}
+      a2: {age: 4, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      a3: {age: 7, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      b1: {age: 30, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, is_snap_alien_military_connected: true}
+      b2: {age: 4, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, is_snap_alien_military_connected: true}
+    marital_units:
+      a: {members: [a1]}
+      b: {members: [a2]}
+      c: {members: [a3]}
+      d: {members: [b1]}
+      e: {members: [b2]}
+    tax_units: &beside_units
+      a: {members: [a1, a2, a3]}
+      b: {members: [b1, b2]}
+    spm_units: *beside_units
+    households:
+      a: {members: [a1, a2, a3], state_code: IN}
+      b: {members: [b1, b2], state_code: IN}
+  output:
+    in_tanf: [513, 409]
+
+- name: The other home comes first
+  period: 2026-01
+  input:
+    <<: *beside
+    tax_units: &beside_units_reversed
+      b: {members: [b1, b2]}
+      a: {members: [a1, a2, a3]}
+    spm_units: *beside_units_reversed
+    households:
+      b: {members: [b1, b2], state_code: IN}
+      a: {members: [a1, a2, a3], state_code: IN}
+  output:
+    in_tanf: [409, 513]
+
+- name: An entered no goes before the parent's service
+  period: 2026-01
+  input:
+    <<: *beside
+    people:
+      <<: *beside_people
+      a2: {age: 4, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, is_snap_alien_military_connected: false}
+      a3: {age: 7, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, is_snap_alien_military_connected: false}
+  output:
+    in_tanf: [0, 409]
+
+- name: A stepfather counts beside a mother outside the grant
+  period: 2026-01
+  input: &stepfamily
+    people: &stepfamily_people
+      mother: {age: 30, person_id: 1, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      stepfather: &stepfather {age: 32, person_id: 2, immigration_status: UNDOCUMENTED, tanf_gross_earned_income: 1_000}
+      child1: {age: 4, parent_1_id: 1, parent_2_id: 99}
+      child2: {age: 7, parent_1_id: 1, parent_2_id: 99}
+    marital_units:
+      a: {members: [mother, stepfather]}
+      b: {members: [child1]}
+      c: {members: [child2]}
+    tax_units:
+      a: &four {members: [mother, stepfather, child1, child2]}
+    spm_units:
+      a: *four
+    households:
+      a: {<<: *four, state_code: IN}
+  output:
+    # FSSA 3450.45.05. $1,000 - $90 - $248 = $662 > $409.
+    in_tanf: 0
+
+- name: The stepfather earns 600 dollars
+  period: 2026-01
+  input:
+    <<: *stepfamily
+    people:
+      <<: *stepfamily_people
+      stepfather: {<<: *stepfather, tanf_gross_earned_income: 600}
+  output:
+    in_tanf: 147 # $409 - ($600 - $90 - $248)
+
+- name: A husband entered as no parent is the stepfather
+  period: 2026-01
+  input:
+    <<: *stepfamily
+    people:
+      mother: {age: 30, person_id: 1, is_parent: true, immigration_status: UNDOCUMENTED, tanf_gross_earned_income: 100}
+      stepfather: {<<: *stepfather, is_parent: false, tanf_gross_earned_income: 600}
+      child1: {age: 4, parent_1_id: 1}
+      child2: {age: 7, parent_1_id: 1}
+  output:
+    # The mother's $100 - $90 is below $248. $409 - ($600 - $90 - $248).
+    in_tanf: 147
+
+- name: A grandfather is no stepparent when the mother names both grandparents
+  period: 2026-01
+  input:
+    people:
+      grandfather: {age: 54, person_id: 1, is_tax_unit_head: true, own_children_in_household: 1, immigration_status: UNDOCUMENTED, tanf_gross_earned_income: 1_000}
+      grandmother: {age: 52, person_id: 2, is_tax_unit_spouse: true}
+      mother: {age: 27, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      child: {age: 6, person_id: 4}
+    tax_units:
+      a: &generations {members: [grandfather, grandmother, mother, child]}
+    spm_units:
+      a: *generations
+    households:
+      a: {<<: *generations, state_code: IN}
+  output:
+    # His income isn't deemed. The model counts the grandmother as a third
+    # member, although the mother is the caretaker.
+    in_tanf: 513

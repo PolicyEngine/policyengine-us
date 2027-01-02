@@ -437,3 +437,17 @@
     # partnership_income and s_corp_income are both zero, so the combined
     # amount entered directly is used: max(50,000, 0) = 50,000.
     nm_modified_gross_income: 50_000
+
+- name: NM capital gains are not reduced by own or estate or trust carryovers
+  period: 2025
+  input:
+    state_code: NM
+    # The year's own long-term gain is 7,000, less carryovers of 2,000 and
+    # 3,000.
+    long_term_capital_gains: 2_000
+    own_long_term_capital_loss_carryover: 2_000
+    estate_or_trust_long_term_capital_loss_carryover: 3_000
+  output:
+    # 2,000 + 2,000 + 3,000 = 7,000.
+    nm_modified_gross_income_long_term_capital_gains: 7_000
+    nm_modified_gross_income: 7_000

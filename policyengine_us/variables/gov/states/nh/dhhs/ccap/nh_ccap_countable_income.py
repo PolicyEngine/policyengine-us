@@ -10,6 +10,9 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 from policyengine_us.variables.gov.states.nh.dhhs.ccap.eligibility.nh_ccap_student_earnings_unsettled import (
     student_earnings_status,
 )
+from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_assistance_group_member import (
+    assistance_group_member,
+)
 
 
 def all_source_income(spm_unit, period, parameters):
@@ -29,7 +32,10 @@ def excluded_relatives(person, period):
     parents[step[care & (step >= 0)]] = True
     status = person("nh_ccap_caretaker_relative_status", year)
     caretaker = status == status.possible_values.EXCLUDED
-    raising = person("is_grandparent_raising_grandchild", year)
+    # He-C 6910.06(c)(5) counts a caretaker who also applies for an own child.
+    raising = person("is_grandparent_raising_grandchild", year) & (
+        status != status.possible_values.NOT_EXCLUDED
+    )
     return ~parents & (
         raising | caretaker | (grandparents & reliable_ids(person, year))
     )
@@ -40,7 +46,10 @@ def annual_countable_income(spm_unit, period, parameters):
     person = spm_unit.members
     year = period.this_year
     dependent_student, _ = student_earnings_status(person, year, p)
-    relative = excluded_relatives(person, period)
+    # He-C 6910.07(j): a partner outside the assistance group adds no income.
+    uncounted = excluded_relatives(person, period) | ~assistance_group_member(
+        person, year
+    )
     cents = person("nh_ccap_employment_income_cents", year)
     exact = cents.astype(np.float64) / 100
     # Pool annual sources before prorating. Dividing each member's
@@ -49,7 +58,7 @@ def annual_countable_income(spm_unit, period, parameters):
     ambiguous = np.zeros(person.count, dtype=bool)
     for source in p.earned_sources + p.sources:
         amount = person(source, year)
-        excluded = relative | (dependent_student & (source in p.earned_sources))
+        excluded = uncounted | (dependent_student & (source in p.earned_sources))
         stored = amount.astype(np.float64)
         nearest = np.round(stored, 2)
         restored = where(nearest.astype(amount.dtype) == amount, nearest, stored)
@@ -66,13 +75,29 @@ def annual_countable_income(spm_unit, period, parameters):
     return spm_unit.sum(annual), ~spm_unit.any(ambiguous)
 
 
+def income_without_excluded_relatives(spm_unit, period, parameters):
+    # A pupil's open kinship leaves only the pupil's wages open. He-C
+    # 6910.06(c)(1) and (5) still leave out a known grandparent or caretaker.
+    total = all_source_income(spm_unit, period, parameters)
+    person = spm_unit.members
+    relative = excluded_relatives(person, period)
+    if not relative.any():
+        return total
+    p = parameters(period).gov.states.nh.dhhs.ccap.income.countable_income
+    income = add(person, period, p.earned_sources + p.sources)
+    counted = spm_unit.sum(where(relative, 0, income))
+    return where(spm_unit.any(relative), counted, total)
+
+
 def calculated_income(spm_unit, period, parameters):
     annual, _ = annual_countable_income(spm_unit, period, parameters)
     monthly = annual / MONTHS_IN_YEAR
     unsettled = spm_unit("nh_ccap_student_earnings_unsettled", period.this_year)
     if unsettled.any():
         return where(
-            unsettled, all_source_income(spm_unit, period, parameters), monthly
+            unsettled,
+            income_without_excluded_relatives(spm_unit, period, parameters),
+            monthly,
         )
     return monthly
 

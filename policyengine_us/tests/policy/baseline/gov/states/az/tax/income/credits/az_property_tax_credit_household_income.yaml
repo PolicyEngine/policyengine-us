@@ -336,3 +336,40 @@
     # Table 2, 2,951 - 3,100 -> 412 (at 2,500 it would be 502); property
     # taxes 0.15 x 6,000 = 900.
     az_property_tax_credit: [412, 0]
+
+- name: Wages and gains in cents reach the income limit
+  period: 2025
+  input:
+    people:
+      at_the_limit:
+        age: 70
+        real_estate_taxes: 800
+        employment_income: 710.10
+        long_term_capital_gains: 930.59
+        long_term_capital_loss_carryover: 2_110.31
+      other_amounts:
+        age: 70
+        real_estate_taxes: 800
+        employment_income: 1_400.20
+        long_term_capital_gains: 1_652.70
+        long_term_capital_loss_carryover: 698.10
+      a_cent_less:
+        age: 70
+        real_estate_taxes: 800
+        employment_income: 710.10
+        long_term_capital_gains: 930.58
+        long_term_capital_loss_carryover: 2_110.31
+    tax_units:
+      at_the_limit: {members: [at_the_limit]}
+      other_amounts: {members: [other_amounts]}
+      a_cent_less: {members: [a_cent_less]}
+    households:
+      at_the_limit: {members: [at_the_limit], state_code: AZ}
+      other_amounts: {members: [other_amounts], state_code: AZ}
+      a_cent_less: {members: [a_cent_less], state_code: AZ}
+  output:
+    # 710.10 + 930.59 + 2,110.31 = 3,751.00, and 1,400.20 + 1,652.70 + 698.10
+    # = 3,751.00.
+    az_property_tax_credit_household_income: [3_751, 3_751, 3_750.99]
+    # Schedule 1: 3,751 and up -> 0; 3,651 to under 3,751 -> 56.
+    az_property_tax_credit: [0, 0, 56]

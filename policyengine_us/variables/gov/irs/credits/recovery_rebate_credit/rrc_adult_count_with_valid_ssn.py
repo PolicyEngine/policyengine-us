@@ -30,7 +30,7 @@ class rrc_adult_count_with_valid_ssn(Variable):
         claimable = person("claimable_as_dependent_on_another_return", period)
         eligible = has_valid_ssn & ~claimable
         count = tax_unit.sum(head_or_spouse & eligible)
-        if period.start.year != 2021:
+        if period.start.year not in (2020, 2021):
             return count
 
         # Identify the two joint filers before testing either one's eligibility.
@@ -42,9 +42,11 @@ class rrc_adult_count_with_valid_ssn(Variable):
             & person("is_related_to_head_or_spouse", period)
         )
         remaining = tax_unit.sum(candidate)
-        complete = identified + remaining == 2
+        answer = tax_unit("rrc_absent_joint_filer_eligible", period)
+        # NO identifies the second filer as absent, so the relative is someone else.
+        absent_ineligible = (identified == 1) & (answer == answer.possible_values.NO)
+        complete = (identified + remaining == 2) & ~absent_ineligible
         additional = where(complete, tax_unit.sum(candidate & eligible), 0)
         missing = (identified == 1) & (remaining == 0)
-        answer = tax_unit("rrc_absent_joint_filer_eligible", period)
         absent = missing & (answer == answer.possible_values.YES)
         return where(joint, min_(count + additional + absent, 2), count)

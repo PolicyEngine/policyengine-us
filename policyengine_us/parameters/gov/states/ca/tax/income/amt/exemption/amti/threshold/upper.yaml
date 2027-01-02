@@ -18,6 +18,8 @@ metadata:
     href: https://www.ftb.ca.gov/forms/2024/2024-540-p-instructions.html#G-Alternative-Minimum-Taxable-Income-AMTI-Exclusion
   - title: 2025 Instructions for Schedule P (540)
     href: https://www.ftb.ca.gov/forms/2025/2025-540-p-instructions.html
+  - title: 2026 Instructions for Schedule P (540), line 22
+    href: https://www.ftb.ca.gov/forms/2026/2026-540-p-instructions.html
   # The legal code does not specify the amounts without pointing to the IRS code
   - title: Cal. Rev. & Tax. Code § 17062
     href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17062
@@ -29,6 +31,7 @@ JOINT:
     2023-01-01: 900_771
     2024-01-01: 930_498
     2025-01-01: 958_413
+    2026-01-01: 991_000
 HEAD_OF_HOUSEHOLD:
   values:
     2021-01-01: 605_043
@@ -36,6 +39,7 @@ HEAD_OF_HOUSEHOLD:
     2023-01-01: 675_575
     2024-01-01: 697_870
     2025-01-01: 718_804
+    2026-01-01: 743_241
 SURVIVING_SPOUSE:
   values:
     2021-01-01: 806_727
@@ -43,6 +47,7 @@ SURVIVING_SPOUSE:
     2023-01-01: 900_771
     2024-01-01: 930_498
     2025-01-01: 958_413
+    2026-01-01: 991_000
 SINGLE:
   values:
     2021-01-01: 605_043
@@ -50,6 +55,7 @@ SINGLE:
     2023-01-01: 675_575
     2024-01-01: 697_870
     2025-01-01: 718_804
+    2026-01-01: 743_241
 SEPARATE:
   values:
     2021-01-01: 403_348
@@ -57,3 +63,4 @@ SEPARATE:
     2023-01-01: 450_368
     2024-01-01: 465_231
     2025-01-01: 479_188
+    2026-01-01: 495_480

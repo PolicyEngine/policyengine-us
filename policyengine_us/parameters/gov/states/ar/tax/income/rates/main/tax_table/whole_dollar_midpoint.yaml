@@ -10,8 +10,8 @@ description: Arkansas uses the midpoint of the whole-dollar incomes in each regu
 values:
   2014-01-01: false
   2022-01-01: true
-  # No Regular Income Tax Table has been published for 2026 or later, so the
-  # model carries this value forward.
+  # Every row of the 2026 table matches the 2026 Indexed Tax Brackets card with
+  # either setting.
 metadata:
   unit: bool
   period: year

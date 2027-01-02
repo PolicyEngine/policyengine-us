@@ -1,0 +1,236 @@
+# 2026 Program Design (a), (b) and 26 CFR 1.36B-3(d).
+# F pays 0% in California. Federal contribution = 31,725 * .0419 / 12
+# = 110.773125, so federal assistance is at most 489.226875 per month.
+- name: F has only two coverage months
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &family
+    people:
+      parent: &parent {age: 37, employment_income: 31725}
+      child: &child {age: 9}
+    tax_units:
+      family:
+        <<: &unit {members: [parent, child], slcsp: 7200}
+        monthly_enrolled_coverage_family_premium: &two
+          2026-01: 600
+          2026-02: 600
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+    households:
+      home: {members: [parent, child], state_code: CA}
+  output:
+    ca_premium_subsidy: 221.5463  # 2 * 110.773125
+
+- name: Federal credit covers the entire cheaper plan
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    tax_units:
+      family: {<<: *unit, monthly_enrolled_coverage_family_premium: 5400}
+  output:
+    ca_premium_subsidy: 0.0000  # 12 * (450 - 450)
+
+- name: F switches to the benchmark in July
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    tax_units:
+      family:
+        <<: *unit
+        monthly_enrolled_coverage_family_premium:
+          2026-01: 450
+          2026-02: 450
+          2026-03: 450
+          2026-04: 450
+          2026-05: 450
+          2026-06: 450
+          2026-07: 600
+          2026-08: 600
+          2026-09: 600
+          2026-10: 600
+          2026-11: 600
+          2026-12: 600
+  output:
+    ca_premium_subsidy: 664.6388  # 6 * 0 + 6 * 110.773125
+
+- name: F defaults to the benchmark
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &blank
+    <<: *family
+    tax_units:
+      family: *unit
+  output:
+    ca_premium_subsidy: 1329.2775  # 12 * 110.773125
+
+- name: Annual negative website entry also defaults to the benchmark
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    tax_units:
+      family: {<<: *unit, monthly_enrolled_coverage_family_premium: -1}
+  output:
+    ca_premium_subsidy: 1329.2775  # -1 / 12 is missing, so 12 * 110.773125
+
+# G at 159% FPL pays 25,000 * .0462 / 12 = 96.25 federally and
+# 25,000 * .03622 / 12 = 75.458333... in CA. Monthly limits are
+# 500 - 96.25 = 403.75 and 500 - 75.458333... = 424.541666...
+- name: G defaults to the benchmark
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &adult {age: 35, employment_income: 25000, state_code: CA, slcsp: 6000}
+  output:
+    ca_premium_subsidy: 249.5000  # 25,000 * (.0462 - .03622)
+
+- name: G pays 410 per month
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *adult
+    monthly_enrolled_coverage_family_premium: 4920
+  output:
+    ca_premium_subsidy: 75.0000  # 12 * (410 - 403.75)
+
+- name: G at the federal limit
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *adult
+    monthly_enrolled_coverage_family_premium: 4845
+  output:
+    ca_premium_subsidy: 0.0000  # 12 * (403.75 - 403.75)
+
+- name: G one cent above the federal limit
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *adult
+    monthly_enrolled_coverage_family_premium: 4845.12
+  output:
+    ca_premium_subsidy: 0.1200  # 12 * (403.76 - 403.75)
+
+- name: G just below the exact state limit
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *adult
+    monthly_enrolled_coverage_family_premium: 5094.48
+  output:
+    ca_premium_subsidy: 249.4800  # 12 * (424.54 - 403.75)
+
+- name: G just above the state limit
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *adult
+    monthly_enrolled_coverage_family_premium: 5094.60
+  output:
+    ca_premium_subsidy: 249.5000  # 424.55 exceeds the cap, so 5094.50 - 4845
+
+- name: F reports the annual federal credit
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    tax_units:
+      family: {<<: *unit, aca_ptc: 5870.72}
+  output:
+    ca_premium_subsidy: 1329.2800  # 7200 - 5870.72
+
+- name: F has only two benchmark months and no annual federal award
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    tax_units:
+      family: {members: [parent, child], slcsp: *two}
+  output:
+    ca_premium_subsidy: 1200.0000  # 2 * 600 - max(0, 1200 - 1329.2775)
+
+- name: F has six Medicaid months before Marketplace coverage
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people:
+      parent: {<<: *parent, medicaid_transitional_coverage_months: 6}
+      child: *child
+    tax_units:
+      family:
+        <<: *unit
+        monthly_enrolled_coverage_family_premium:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 600
+          2026-08: 600
+          2026-09: 600
+          2026-10: 600
+          2026-11: 600
+          2026-12: 600
+  output:
+    assigned_ca_premium_subsidy: 664.6388  # All 6 * 110.773125 fall outside Medicaid
+
+- name: Two months beside a family with no price entry
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &pair
+    people:
+      parent: *parent
+      child: *child
+      other: *parent
+      dependent: *child
+    tax_units:
+      first: {<<: *unit, monthly_enrolled_coverage_family_premium: *two}
+      second: &other {members: [other, dependent], slcsp: 7200}
+    households:
+      a: {members: [parent, child], state_code: CA}
+      b: {members: [other, dependent], state_code: CA}
+  output:
+    ca_premium_subsidy: [221.5463, 1329.2775]  # [2, 12] * 110.773125
+
+- name: Blank price beside two months
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    tax_units:
+      first: *unit
+      second: {<<: *other, monthly_enrolled_coverage_family_premium: *two}
+  output:
+    ca_premium_subsidy: [1329.2775, 221.5463]  # [12, 2] * 110.773125
+
+- name: A reported federal award affects only its own family
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    tax_units:
+      first: {<<: *unit, monthly_enrolled_coverage_family_premium: *two}
+      second: {<<: *other, aca_ptc: 5870.72}
+  output:
+    ca_premium_subsidy: [221.5463, 1329.2800]  # 2 * 110.773125 and 7200 - 5870.72
+
+- name: F in Texas with two months of coverage
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    households:
+      home: {members: [parent, child], state_code: TX}
+  output:
+    ca_premium_subsidy: 0.0000  # Outside California

@@ -1,0 +1,17 @@
+- name: An unemployment repayment leaves SSI unchanged without child support
+  period: 2026
+  input:
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 1_000 * 12
+    total_unemployment_compensation: -100 * 12
+    child_support_received: 0
+  output:
+    # This only checks that the change leaves people without support
+    # unaffected. How SSI should treat negative amounts is a question for main.
+    # $20 - (-$100) = $120 left to exclude from wages.
+    # ($1,000 - $120 - $65) / 2 = $407.50 per month.
+    ssi_countable_income_monthly:
+      2026-01: 407.50
+    # ($994 - $407.50) x 12 = $586.50 x 12.
+    ssi: 7_038

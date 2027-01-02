@@ -69,6 +69,11 @@ def excludes_account_interest(person, period, parameters):
 
 
 def unearned_source(person, period, source):
+    if source == "strike_benefits":
+        # 7 CFR 273.9(b)(2)(ii) counts strike pay, but (c)(1) excludes goods.
+        total = person(source, period.this_year)
+        goods = person("strike_benefits_in_kind", period.this_year)
+        return (total - clip(goods, 0, max_(total, 0))) / MONTHS_IN_YEAR
     if source != "total_unemployment_compensation":
         return add(person, period, [source])
     # A complete monthly record counts in its months where

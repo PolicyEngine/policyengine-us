@@ -46,6 +46,7 @@ def yearly(person, period, name, side):
         wages = cents(person("employment_income", period), side)
         deducted = cents(person("pre_tax_contributions", period), -side)
         pickup = cents(person("md_famli_employer_pickup", period), side)
+        pickup = pickup + cents(person("co_famli_employer_pickup", period), side)
         total = max_(wages - deducted, 0) + pickup
     elif isinstance(parts, list):
         total = sum(yearly(person, period, part, side) for part in parts)

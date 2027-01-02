@@ -1,0 +1,250 @@
+# 47 CFR 54.1606(b) and 54.1806(b) require confirmation before service.
+# Count the first qualifying month in full. $720 / 12 - $9.25 = $50.75,
+# enough for either standard cap. The Tribal household pays $110 before Lifeline,
+# so at least $110 - $34.25 = $75.75 is left, with or without the Tribal supplement.
+- name: EBB for November SNAP, Tribal November SNAP, May SNAP, January SNAP, early exit and no SNAP
+  period: 2021
+  input: &adults
+    age: [39, 39, 39, 39, 39, 39]
+    employment_income: [48000, 48000, 48000, 48000, 48000, 48000]
+    broadband_cost: [720, 1320, 720, 720, 720, 720]
+    state_code: [OH, OH, OH, OH, OH, OH]
+    is_on_tribal_land: [false, true, false, false, false, false]
+    receives_snap:
+      2021-01: [false, false, false, true, true, false]
+      2021-04: [false, false, false, true, false, false]
+      2021-05: [false, false, true, true, false, false]
+      2021-11: [true, true, true, true, false, false]
+  output:
+    # November and December at $50 or $75, or all eight funded months at $50.
+    ebb: [100.0000, 150.0000, 400.0000, 400.0000, 400.0000, 0.0000]
+    ebb_monthly:
+      2021-10: [0.0000, 0.0000, 50.0000, 50.0000, 50.0000, 0.0000]
+      2021-11: [50.0000, 75.0000, 50.0000, 50.0000, 50.0000, 0.0000]
+
+- name: ACP for November SNAP, Tribal November SNAP, May SNAP, January SNAP, early exit and no SNAP
+  period: 2022
+  input:
+    <<: *adults
+    receives_snap:
+      2022-01: [false, false, false, true, true, false]
+      2022-04: [false, false, false, true, false, false]
+      2022-05: [false, false, true, true, false, false]
+      2022-11: [true, true, true, true, false, false]
+  output:
+    # 2 x $30, 2 x $75, 8 x $30, 12 x $30 twice, then no receipt.
+    acp: [60.0000, 150.0000, 240.0000, 360.0000, 360.0000, 0.0000]
+    acp_monthly:
+      2022-10: [0.0000, 0.0000, 30.0000, 30.0000, 30.0000, 0.0000]
+      2022-11: [30.0000, 75.0000, 30.0000, 30.0000, 30.0000, 0.0000]
+
+- name: November SNAP opens two months of ACP in 2023
+  period: 2023
+  input: &adult
+    age: 39
+    state_code: OH
+    employment_income: 48000
+    broadband_cost: 720
+    receives_snap: {2023-01: false, 2023-11: true}
+  output:
+    acp: 60.0000 # 2 x $30
+    acp_monthly: {2023-10: 0.0000, 2023-11: 30.0000}
+
+- name: School meals under the 2021 waiver depend on SNAP unless the child independently qualifies
+  period: 2021
+  input: &school
+    people:
+      p1: &parent {age: 36, employment_income: 69000}
+      c1: &child {age: 10, is_in_k12_school: true}
+      p2: *parent
+      c2: *child
+      p3: *parent
+      c3: *child
+      p4: *parent
+      c4: {<<: *child, is_migratory_child: true}
+    spm_units:
+      late: {members: [p1, c1], broadband_cost: 1200, receives_snap: {2021-11: true}}
+      full: {members: [p2, c2], broadband_cost: 1200, receives_snap: {2021-01: true}}
+      early: {members: [p3, c3], broadband_cost: 1200, receives_snap: {2021-01: true, 2021-04: false}}
+      migrant: {members: [p4, c4], broadband_cost: 1200, receives_snap: {2021-11: true}}
+    households:
+      h1: {members: [p1, c1], state_code: OH}
+      h2: {members: [p2, c2], state_code: OH}
+      h3: {members: [p3, c3], state_code: OH}
+      h4: {members: [p4, c4], state_code: OH}
+  output:
+    ebb: [100.0000, 400.0000, 400.0000, 400.0000] # 2 or 8 x $50
+    ebb_monthly:
+      2021-10: [0.0000, 50.0000, 50.0000, 50.0000]
+      2021-11: [50.0000, 50.0000, 50.0000, 50.0000]
+
+- name: School meal approval based on November SNAP starts ACP in November 2022
+  period: 2022
+  input:
+    <<: *school
+    spm_units:
+      late: {members: [p1, c1], broadband_cost: 1200, receives_snap: {2022-11: true}}
+      full: {members: [p2, c2], broadband_cost: 1200, receives_snap: {2022-01: true}}
+      early: {members: [p3, c3], broadband_cost: 1200, receives_snap: {2022-01: true, 2022-04: false}}
+      migrant: {members: [p4, c4], broadband_cost: 1200, receives_snap: {2022-11: true}}
+  output:
+    acp: [60.0000, 360.0000, 360.0000, 360.0000] # 2 or 12 x $30
+    acp_monthly:
+      2022-10: [0.0000, 30.0000, 30.0000, 30.0000]
+      2022-11: [30.0000, 30.0000, 30.0000, 30.0000]
+
+- name: School meal approval based on November SNAP starts ACP in November 2023
+  period: 2023
+  input:
+    <<: *school
+    spm_units:
+      late: {members: [p1, c1], broadband_cost: 1200, receives_snap: {2023-11: true}}
+      full: {members: [p2, c2], broadband_cost: 1200, receives_snap: {2023-01: true}}
+      early: {members: [p3, c3], broadband_cost: 1200, receives_snap: {2023-01: true, 2023-04: false}}
+      migrant: {members: [p4, c4], broadband_cost: 1200, receives_snap: {2023-11: true}}
+  output:
+    acp: [60.0000, 360.0000, 360.0000, 360.0000] # 2 or 12 x $30
+    acp_monthly:
+      2023-10: [0.0000, 30.0000, 30.0000, 30.0000]
+      2023-11: [30.0000, 30.0000, 30.0000, 30.0000]
+
+- name: October WIC opens ACP and ending WIC does not cut off November
+  period: 2022
+  input:
+    state_code: OH
+    age: 29
+    is_pregnant: true
+    employment_income: 56000
+    broadband_cost: 720
+    receives_wic: {2022-10: true, 2022-11: false}
+  output:
+    acp: 90.0000 # October through December, 3 x $30
+    acp_monthly: {2022-09: 0.0000, 2022-10: 30.0000, 2022-11: 30.0000}
+
+- name: Prior EBB enrollment reserves January and February for EBB
+  period: 2022
+  input:
+    <<: &november {<<: *adult, receives_snap: {2022-11: true}}
+    enrolled_in_ebb: true
+  output:
+    ebb: 100.0000 # 2 x $50
+    acp: 300.0000 # 10 x $30
+
+- name: Entered ACP eligibility covers the year before reported SNAP
+  period: 2022
+  input: {<<: *november, is_acp_eligible: true}
+  output: {acp: 360.0000} # 12 x $30
+
+- name: January ACP enrollment through an unreported provider program
+  period: 2022
+  input: {<<: *november, acp_first_month: 1}
+  output: {acp: 360.0000} # 12 x $30
+
+- name: A yearly Pell Grant qualifies from January
+  period: 2022
+  input: {<<: *november, pell_grant: 1}
+  output: {acp: 360.0000} # 12 x $30
+
+- name: Entered EBB eligibility covers every funded month
+  period: 2021
+  input: {<<: *adult, receives_snap: {2021-11: true}, is_ebb_eligible: true}
+  output: {ebb: 400.0000} # May through December, 8 x $50
+
+- name: Entered first month preserves earlier EBB enrollment
+  period: 2021
+  input: {<<: *adult, receives_snap: {2021-11: true}, ebb_first_month: 1}
+  output: {ebb: 400.0000} # 8 x $50
+
+- name: The 2024 freeze still distinguishes February from November SNAP
+  period: 2024
+  input:
+    age: [39, 39]
+    employment_income: [48000, 48000]
+    state_code: [OH, OH]
+    broadband_cost: [720, 720]
+    receives_snap: {2024-02: [true, false], 2024-11: [true, true]}
+  output:
+    acp: [134.0000, 0.0000] # 4 x $30 plus $14 in May, or too late
+    acp_monthly: {2024-01: [30.0000, 0.0000]}
+
+- name: No ACP funding in 2025
+  period: 2025
+  input: {<<: *adult, receives_snap: {2025-11: true}}
+  output: {acp: 0.0000, acp_first_month: 1}
+
+- name: Lifeline income qualification includes 135 percent of $12880
+  period: 2021
+  input: &limits
+    age: [39, 39]
+    state_code: [FL, FL]
+    employment_income: [17388, 17388.01]
+    broadband_cost: [720, 720]
+    snap: [0, 0]
+    receives_snap: {2021-01: [false, false], 2021-11: [true, true]}
+  output:
+    ebb: [400.0000, 100.0000] # 8 or 2 x $50
+
+- name: ACP income qualification includes 200 percent of $13590
+  period: 2022
+  input:
+    <<: *limits
+    employment_income: [27180, 27180.01]
+    receives_snap: {2022-01: [false, false], 2022-11: [true, true]}
+  output:
+    acp: [360.0000, 60.0000] # 12 or 2 x $30
+
+- name: Explicit nonreceipt in every month gives no ACP discount
+  period: 2022
+  input:
+    <<: *adult
+    receives_snap:
+      2022-01: false
+      2022-02: false
+      2022-03: false
+      2022-04: false
+      2022-05: false
+      2022-06: false
+      2022-07: false
+      2022-08: false
+      2022-09: false
+      2022-10: false
+      2022-11: false
+      2022-12: false
+  output:
+    acp: 0.0000 # No qualifying month.
+
+- name: Both first months default to January before funding begins
+  period: 2020
+  input: {<<: *adult, receives_snap: {2020-11: true}}
+  output: {ebb_first_month: 1, acp_first_month: 1}
+
+- name: November SNAP, January SNAP and income qualify independently
+  period: 2022
+  input: &mixed
+    age: [39, 39, 39]
+    state_code: [OH, OH, OH]
+    employment_income: [48000, 48000, 27000]
+    broadband_cost: [720, 720, 720]
+    receives_snap: {2022-01: [false, true, false], 2022-11: [true, true, false]}
+  output:
+    acp: [60.0000, 360.0000, 360.0000] # 2, 12 and 12 x $30
+
+- name: Reversing the three households preserves their start months
+  period: 2022
+  input:
+    <<: *mixed
+    employment_income: [27000, 48000, 48000]
+    receives_snap: {2022-01: [false, true, false], 2022-11: [false, true, true]}
+  output:
+    acp: [360.0000, 360.0000, 60.0000] # 12, 12 and 2 x $30
+
+- name: Entered Lifeline amount qualifies only the unit with a positive entry
+  period: 2022
+  input:
+    <<: *limits
+    state_code: [OH, OH]
+    employment_income: [48000, 48000]
+    receives_snap: {2022-11: [true, true]}
+    lifeline: [111, 0]
+  output:
+    acp: [360.0000, 60.0000] # 12 or 2 x $30

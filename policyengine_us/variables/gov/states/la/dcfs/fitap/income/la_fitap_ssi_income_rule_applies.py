@@ -13,7 +13,8 @@ class la_fitap_ssi_income_rule_applies(Variable):
     documentation = (
         "Keep the previous calculation all year if countable gross earnings "
         "exceed the standard deduction in any month. The remaining months of "
-        "the lifetime deduction are unknown. Child support received by an "
+        "the lifetime deduction are unknown. Earnings of somebody outside the "
+        "filing unit do not matter here. Child support received by an "
         "adult on SSI is ambiguous when children have different SSI statuses "
         "or the adult may be a grown child. Parent IDs or a tax role other "
         "than head or spouse identify a possible grown child unless an own "
@@ -48,6 +49,7 @@ class la_fitap_ssi_income_rule_applies(Variable):
             excluded = person("la_fitap_ssi_recipient_excluded", month)
             earnings = person("tanf_gross_earned_income", month)
             counts = ~excluded | np.logical_not(income.exclude_ssi_recipient_income)
+            counts &= ~person("la_fitap_outside_filing_unit", month)
             above_standard = spm_unit.any(
                 counts & (earnings > income.deductions.standard)
             )

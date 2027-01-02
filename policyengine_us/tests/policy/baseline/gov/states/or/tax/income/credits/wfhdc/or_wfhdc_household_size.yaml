@@ -1,0 +1,383 @@
+# Schedule OR-WFHDC section 3 and ORS 315.264(3). The youngest child
+# is four, so use the YOUNG column and round 10 * income / FPG up.
+- name: An unrelated dependent partner is excluded
+  period: 2025
+  input: &home
+    people: &people
+      parent: &parent
+        age: 30
+        employment_income: 52_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      child: &child
+        age: 4
+        employment_income: 0
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+      partner: &partner
+        <<: *child
+        age: 30
+        is_related_to_head_or_spouse: false
+    tax_units:
+      family: &family
+        members: &three [parent, partner, child]
+        tax_unit_childcare_expenses: 12_000
+    households:
+      family: &house {members: *three, state_code: OR}
+  # 3 - 1 = 2. 52,000 / 21,150 -> row 25. 12,000 * 18% = 2,160.
+  output: &two_result
+    or_wfhdc_household_size: 2
+    or_wfhdc_income_category: 25
+    or_working_family_household_and_dependent_care_credit: 2_160.0000
+
+- name: Excluding the partner lowers the rate at 45,000
+  period: 2025
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, employment_income: 45_000}}
+  # 45,000 / 21,150 -> row 22. 12,000 * 38% = 4,560.
+  output:
+    or_wfhdc_household_size: 2
+    or_wfhdc_income_category: 22
+    or_working_family_household_and_dependent_care_credit: 4_560.0000
+
+- name: Excluding the partner raises the rate at 20,000
+  period: 2025
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, employment_income: 20_000}}
+  # 20,000 / 21,150 -> row 10. 12,000 * 73% = 8,760.
+  output:
+    or_wfhdc_household_size: 2
+    or_wfhdc_income_category: 10
+    or_working_family_household_and_dependent_care_credit: 8_760.0000
+
+- name: The two-person income limit is inclusive
+  period: 2025
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, employment_income: 63_450}}
+  # 63,450 = 3 * 21,150 -> row 30. 12,000 * 4% = 480.
+  output:
+    or_wfhdc_household_size: 2
+    or_wfhdc_eligible: true
+    or_wfhdc_income_category: 30
+    or_working_family_household_and_dependent_care_credit: 480.0000
+
+- name: One dollar over the two-person limit
+  period: 2025
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, employment_income: 63_451}}
+  # 63,451 > 3 * 21,150, so no eligible row or credit.
+  output:
+    or_wfhdc_household_size: 2
+    or_wfhdc_eligible: false
+    or_wfhdc_income_category: 0
+    or_working_family_household_and_dependent_care_credit: 0.0000
+
+- name: Neither the unrelated partner nor their fourteen-year-old counts
+  period: 2025
+  input:
+    people: {<<: *people, teen: {<<: *partner, age: 14}}
+    tax_units:
+      family: {<<: *family, members: &four [parent, partner, child, teen]}
+    households:
+      family: {<<: *house, members: *four}
+  # 4 - 2 = 2. 52,000 / 21,150 -> row 25. 12,000 * 18% = 2,160.
+  output: *two_result
+
+- name: Spouses with seven children use the eight-person guideline
+  period: 2025
+  input: &nine
+    people: &large
+      head: &head {<<: *parent, age: 40, employment_income: 70_000}
+      spouse: &spouse
+        age: 38
+        employment_income: 50_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+      c4: *child
+      c6: &six {<<: *child, age: 6}
+      c8: &eight {<<: *child, age: 8}
+      c10: &ten {<<: *child, age: 10}
+      c13: &thirteen {<<: *child, age: 13}
+      c15: &fifteen {<<: *child, age: 15}
+      c17: {<<: *child, age: 17}
+    tax_units:
+      couple: &couple
+        members: &nine_members [head, spouse, c4, c6, c8, c10, c13, c15, c17]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 24_000
+    households:
+      couple: &large_house {members: *nine_members, state_code: OR}
+  # min(9, 8) = 8. 120,000 / 54,150 -> row 23. 24,000 * 33% = 7,920.
+  output: &eight_result
+    or_wfhdc_household_size: 8
+    or_wfhdc_income_category: 23
+    or_working_family_household_and_dependent_care_credit: 7_920.0000
+
+- name: Spouses with six children already use the eight-person guideline
+  period: 2025
+  input:
+    people:
+      head: *head
+      spouse: *spouse
+      c4: *child
+      c6: *six
+      c8: *eight
+      c10: *ten
+      c13: *thirteen
+      c15: *fifteen
+    tax_units:
+      couple: {<<: *couple, members: &eight_members [head, spouse, c4, c6, c8, c10, c13, c15]}
+    households:
+      couple: {<<: *large_house, members: *eight_members}
+  # 120,000 / 54,150 -> row 23. 24,000 * 33% = 7,920.
+  output: *eight_result
+
+- name: Nine people at the eight-person income limit
+  period: 2025
+  input:
+    <<: *nine
+    people:
+      <<: *large
+      head: &higher {<<: *head, employment_income: 90_000}
+      spouse: {<<: *spouse, employment_income: 72_450}
+  # 90,000 + 72,450 = 3 * 54,150 -> row 30. 24,000 * 4% = 960.
+  output:
+    or_wfhdc_household_size: 8
+    or_wfhdc_eligible: true
+    or_wfhdc_income_category: 30
+    or_working_family_household_and_dependent_care_credit: 960.0000
+
+- name: Nine people one dollar over the eight-person income limit
+  period: 2025
+  input:
+    <<: *nine
+    people:
+      <<: *large
+      head: *higher
+      spouse: {<<: *spouse, employment_income: 72_451}
+  # 90,000 + 72,451 > 3 * 54,150, so no eligible row or credit.
+  output:
+    or_wfhdc_household_size: 8
+    or_wfhdc_eligible: false
+    or_wfhdc_income_category: 0
+    or_working_family_household_and_dependent_care_credit: 0.0000
+
+- name: Keep the unrelated partner in 2018
+  period: 2018
+  input: &early
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, employment_income: 40_000}}
+  # 40,000 / 20,780 -> row 20. 12,000 * 45% = 5,400.
+  output: &three_result
+    or_wfhdc_household_size: 3
+    or_wfhdc_income_category: 20
+    or_working_family_household_and_dependent_care_credit: 5_400.0000
+
+- name: Exclude the unrelated partner beginning in 2019
+  period: 2019
+  input: *early
+  # 40,000 / 16,910 -> row 24. 12,000 * 28% = 3,360.
+  output:
+    or_wfhdc_household_size: 2
+    or_wfhdc_income_category: 24
+    or_working_family_household_and_dependent_care_credit: 3_360.0000
+
+- name: No household cap in 2015
+  period: 2015
+  input: *nine
+  # 2 spouses + 7 children = 9.
+  output: {or_wfhdc_household_size: 9}
+
+- name: Cap starts in 2016
+  period: 2016
+  input: *nine
+  # min(2 + 7, 8) = 8.
+  output: {or_wfhdc_household_size: 8}
+
+- name: Missing relationship defaults to related
+  period: 2025
+  input:
+    <<: *home
+    people: {<<: *people, partner: &blank {<<: *child, age: 30}}
+  # 52,000 / 26,650 -> row 20. 12,000 * 45% = 5,400.
+  output: *three_result
+
+- name: All three people entered as related
+  period: 2025
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, is_related_to_head_or_spouse: true}
+      child: {<<: *child, is_related_to_head_or_spouse: true}
+      partner: {<<: *partner, is_related_to_head_or_spouse: true}
+  # 52,000 / 26,650 -> row 20. 12,000 * 45% = 5,400.
+  output: *three_result
+
+- name: A fifteen-year-old cousin is related by blood
+  period: 2025
+  input:
+    <<: *home
+    people:
+      <<: *people
+      partner: {<<: *child, age: 15, is_related_to_head_or_spouse: true}
+  # 52,000 / 26,650 -> row 20. 12,000 * 45% = 5,400.
+  output: *three_result
+
+- name: An unrelated qualifying adult counts
+  period: 2025
+  input:
+    <<: *home
+    people:
+      <<: *people
+      partner: {<<: *partner, is_disabled: true, is_incapable_of_self_care: true}
+  # 52,000 / 26,650 -> row 20. 12,000 * 45% = 5,400.
+  output: *three_result
+
+- name: Parent and child alone
+  period: 2025
+  input:
+    people: {parent: *parent, child: *child}
+    tax_units: {family: {<<: *family, members: [parent, child]}}
+    households: {family: {<<: *house, members: [parent, child]}}
+  # 52,000 / 21,150 -> row 25. 12,000 * 18% = 2,160.
+  output: *two_result
+
+- name: Explicit unrelated partner, omitted relationship and nine people together
+  period: 2025
+  input:
+    people: &mixed
+      <<: [*people, *large]
+      other_parent: *parent
+      other_partner: *blank
+      other_child: *child
+    tax_units:
+      family: *family
+      other: &other {<<: *family, members: &others [other_parent, other_partner, other_child]}
+      couple: *couple
+    households:
+      family: *house
+      other: &other_house {<<: *house, members: *others}
+      couple: *large_house
+  # 12,000 * 18%, 12,000 * 45%, 24,000 * 33%.
+  output:
+    or_wfhdc_household_size: [2, 3, 8]
+    or_wfhdc_income_category: [25, 20, 23]
+    or_working_family_household_and_dependent_care_credit: [2_160.0000, 5_400.0000, 7_920.0000]
+
+- name: Reversing household order preserves each credit
+  period: 2025
+  input:
+    people: *mixed
+    tax_units: {couple: *couple, other: *other, family: *family}
+    households: {couple: *large_house, other: *other_house, family: *house}
+  # 24,000 * 33%, 12,000 * 45%, 12,000 * 18%.
+  output:
+    or_wfhdc_household_size: [8, 3, 2]
+    or_wfhdc_income_category: [23, 20, 25]
+    or_working_family_household_and_dependent_care_credit: [7_920.0000, 5_400.0000, 2_160.0000]
+
+# 26 USC 152(c)(2) lists the relatives who can be a qualifying child. A
+# partner's child isn't one, so age under 13 doesn't bring them in.
+- name: Neither the unrelated partner nor their twelve-year-old counts
+  period: 2025
+  input: &blended
+    people: &blended_people
+      parent: &lower {<<: *parent, employment_income: 28_000}
+      partner: *partner
+      child: *child
+      twelve: {<<: *partner, age: 12}
+    tax_units:
+      family: &blended_tax {<<: *family, members: &blended_members [parent, partner, child, twelve]}
+    households:
+      family: &blended_house {<<: *house, members: *blended_members}
+  # 4 - 2 = 2. 28,000 / 21,150 -> row 14. 12,000 * 59% = 7,080.
+  output: &blended_result
+    or_wfhdc_household_size: 2
+    or_wfhdc_income_category: 14
+    or_working_family_household_and_dependent_care_credit: 7_080.0000
+
+- name: The partner's child at thirteen gives the same household
+  period: 2025
+  input:
+    <<: *blended
+    people: {<<: *blended_people, twelve: {<<: *partner, age: 13}}
+  # 4 - 2 = 2. 28,000 / 21,150 -> row 14. 12,000 * 59% = 7,080.
+  output: *blended_result
+
+- name: The partner and their twelve-year-old at 51,000
+  period: 2025
+  input:
+    <<: *blended
+    people: {<<: *blended_people, parent: {<<: *parent, employment_income: 51_000}}
+    tax_units:
+      family: {<<: *blended_tax, tax_unit_childcare_expenses: 9_600}
+  # 51,000 / 21,150 -> row 25. 9,600 * 18% = 1,728.
+  output:
+    or_wfhdc_household_size: 2
+    or_wfhdc_income_category: 25
+    or_working_family_household_and_dependent_care_credit: 1_728.0000
+
+- name: The filer's own twelve-year-old counts
+  period: 2025
+  input:
+    <<: *blended
+    people: {<<: *blended_people, twelve: {<<: *child, age: 12}}
+  # 4 - 1 = 3. 28,000 / 26,650 -> row 11. 12,000 * 73% = 8,760.
+  output:
+    or_wfhdc_household_size: 3
+    or_wfhdc_income_category: 11
+    or_working_family_household_and_dependent_care_credit: 8_760.0000
+
+- name: An unrelated adult entered only as incapable of self-care counts
+  period: 2025
+  input:
+    <<: *home
+    people: &incapable_people
+      parent: {<<: *parent, employment_income: 51_000}
+      child: *child
+      partner: {<<: *partner, age: 36, is_incapable_of_self_care: true}
+    tax_units:
+      family: &incapable_tax {<<: *family, tax_unit_childcare_expenses: 9_600}
+  # 51,000 / 26,650 -> row 20. 9,600 * 45% = 4,320.
+  output:
+    or_wfhdc_household_size: 3
+    or_wfhdc_income_category: 20
+    or_working_family_household_and_dependent_care_credit: 4_320.0000
+
+- name: A blended family beside a family with an incapable adult
+  period: 2025
+  input:
+    people: &both_people
+      <<: *incapable_people
+      b_parent: *lower
+      b_partner: *partner
+      b_child: *child
+      b_twelve: {<<: *partner, age: 12}
+    tax_units:
+      blended: &b_tax {<<: *blended_tax, members: &b_members [b_parent, b_partner, b_child, b_twelve]}
+      family: *incapable_tax
+    households:
+      blended: &b_house {<<: *house, members: *b_members}
+      family: *house
+  # 12,000 * 59%, 9,600 * 45%.
+  output:
+    or_wfhdc_household_size: [2, 3]
+    or_working_family_household_and_dependent_care_credit: [7_080.0000, 4_320.0000]
+
+- name: The same two families in reverse order
+  period: 2025
+  input:
+    people: *both_people
+    tax_units: {family: *incapable_tax, blended: *b_tax}
+    households: {family: *house, blended: *b_house}
+  # 9,600 * 45%, 12,000 * 59%.
+  output:
+    or_wfhdc_household_size: [3, 2]
+    or_working_family_household_and_dependent_care_credit: [4_320.0000, 7_080.0000]

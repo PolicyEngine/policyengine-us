@@ -1,0 +1,80 @@
+# D.C. Code 47-1806.15 limits the credit to what the filer paid. One return
+# enters its payment for 2022 and the other enters it bare, which Core stores
+# for the twelve months from the default period, July 2022. Core then keeps a
+# zero for the second return in 2022, which isn't its payment.
+- name: 2022 DC one return dates its payment and the other enters it for July
+  period: 2022-07
+  input:
+    people:
+      filer1: &filer {age: {2022: 35}, is_tax_unit_head: {2022: true}, employment_income: {2022: 60_000}}
+      child1: &child_300 {age: {2022: 2}, is_tax_unit_dependent: {2022: true}, pre_subsidy_childcare_expenses: {2022: 300}}
+      filer2: *filer
+      child2: &child_1000 {age: {2022: 2}, is_tax_unit_dependent: {2022: true}, pre_subsidy_childcare_expenses: {2022: 1_000}}
+    tax_units:
+      first: {members: &one [filer1, child1], tax_unit_childcare_expenses: {2022: 300}}
+      second: {members: &two [filer2, child2], tax_unit_childcare_expenses: 1_000}
+    spm_units:
+      first: {members: *one, child_care_subsidies: {2022: 0}}
+      second: {members: *two, child_care_subsidies: {2022: 0}}
+    households:
+      first: {members: *one, state_code: {2022: DC}}
+      second: {members: *two, state_code: {2022: DC}}
+  output:
+    # min(300, 300, 1,045) and min(1,000, 1,045).
+    dc_kccatc: {2022: [300, 1_000]}
+
+- name: 2022 DC the same two returns in the other order
+  period: 2022-07
+  input:
+    people:
+      filer1: *filer
+      child1: *child_1000
+      filer2: *filer
+      child2: *child_300
+    tax_units:
+      first: {members: *one, tax_unit_childcare_expenses: 1_000}
+      second: {members: *two, tax_unit_childcare_expenses: {2022: 300}}
+    spm_units:
+      first: {members: *one, child_care_subsidies: {2022: 0}}
+      second: {members: *two, child_care_subsidies: {2022: 0}}
+    households:
+      first: {members: *one, state_code: {2022: DC}}
+      second: {members: *two, state_code: {2022: DC}}
+  output:
+    dc_kccatc: {2022: [1_000, 300]}
+
+- name: 2022 DC the return with the July entry by itself
+  period: 2022-07
+  input:
+    people:
+      filer2: *filer
+      child2: *child_1000
+    tax_units:
+      second: {members: *two, tax_unit_childcare_expenses: 1_000}
+    spm_units:
+      second: {members: *two, child_care_subsidies: {2022: 0}}
+    households:
+      second: {members: *two, state_code: {2022: DC}}
+  output:
+    dc_kccatc: {2022: 1_000}
+
+- name: 2022 DC a dated zero still removes the credit beside a dated payment
+  period: 2022-07
+  input:
+    people:
+      filer1: *filer
+      child1: *child_300
+      filer2: *filer
+      child2: *child_1000
+    tax_units:
+      first: {members: *one, tax_unit_childcare_expenses: {2022: 300}}
+      second: {members: *two, tax_unit_childcare_expenses: {2022: 0}}
+    spm_units:
+      first: {members: *one, child_care_subsidies: {2022: 0}}
+      second: {members: *two, child_care_subsidies: {2022: 0}}
+    households:
+      first: {members: *one, state_code: {2022: DC}}
+      second: {members: *two, state_code: {2022: DC}}
+  output:
+    # A dependent paid the second family's $1,000.
+    dc_kccatc: {2022: [300, 0]}

@@ -21,9 +21,11 @@ class is_irs_qualifying_child(Variable):
     tests unchanged. Programs that compare the child's age to the
     filer's age do so separately.
 
-    The model has no placement input. For an eligible foster child or a
-    child placed for adoption under IRC 152(f)(1), set
-    is_related_to_head_or_spouse to true.
+    For an eligible foster child or a child placed for adoption under
+    IRC 152(f)(1), set is_related_to_head_or_spouse to true. For a
+    separated filer's brother, sister, niece, nephew or grandchild,
+    head_of_household_eligible reads is_in_foster_care in any month
+    of the year as evidence of placement.
     """
 
     def formula(person, period, parameters):

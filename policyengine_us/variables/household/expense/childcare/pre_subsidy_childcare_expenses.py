@@ -61,6 +61,31 @@ class pre_subsidy_childcare_expenses(Variable):
         return share * shares_bill
 
 
+def restore_ga_family_bill(spm_unit, period, bill, minors_only):
+    """Keep a Georgia family's bill when entries by child suppress the split.
+
+    CAPS decides family by family (see ga_caps_child_payment): a charge above
+    zero itemizes the family's bill, and otherwise the family's total goes to
+    the children without an entered charge. Read the bill the same way here.
+    """
+    total = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
+    missing = (bill == 0) & (total > 0)
+    if not missing.any() or holds_dataset_inputs(spm_unit.simulation):
+        return bill
+    person = spm_unit.members
+    minor = person("is_child", period)
+    # With a child under 18 the ordinary split goes to the children, unless
+    # this family says who shares the bill.
+    entered = reported(person, "shares_childcare_bill", period)
+    assigned = entered & person("shares_childcare_bill", period)
+    shares = where(person.spm_unit.any(entered), assigned, minor)
+    shares = shares & ~reports_childcare_charge(person, period)
+    counted = shares & minor if minors_only else shares
+    fraction = spm_unit.sum(counted) / max_(spm_unit.sum(shares), 1)
+    restore = missing & spm_unit.any(minor) & spm_unit.any(shares)
+    return where(restore, total * fraction, bill)
+
+
 def get_minors_childcare_charge(person, period):
     """Each person's pre-subsidy charge, less an 18-year-old's split of a bill.
 
@@ -81,10 +106,15 @@ def get_minors_childcare_charge(person, period):
     return charge * person("is_child", year)
 
 
+def annual_charge_cents(amount):
+    """Recover cents before adding charges or dividing an annual bill."""
+    return np.rint(amount.astype(np.float64) * 100)
+
+
 def get_childcare_bill(spm_unit, period, minors_only=False):
     """Annual cost before subsidies.
 
-    Texas adds its CCS provider charges. Vermont, North Carolina and Wyoming
+    Texas adds its CCS provider charges. Florida, Vermont, North Carolina and Wyoming
     can retain a family bill when individual entries suppress the usual split.
     """
     person = spm_unit.members
@@ -94,6 +124,10 @@ def get_childcare_bill(spm_unit, period, minors_only=False):
         charge = person("pre_subsidy_childcare_expenses", period)
     bill = spm_unit.sum(charge)
     state = spm_unit.household("state_code", period)
+    in_georgia = state == StateCode.GA
+    if in_georgia.any():
+        restored = restore_ga_family_bill(spm_unit, period, bill, minors_only)
+        bill = where(in_georgia, restored, bill)
     in_texas = state == StateCode.TX
     if in_texas.any():
         bill = where(in_texas, get_tx_ccs_gross_expenses(spm_unit, period), bill)
@@ -101,6 +135,29 @@ def get_childcare_bill(spm_unit, period, minors_only=False):
     if in_vermont.any():
         restored = restore_vt_pooled_bill(spm_unit, period, bill, minors_only)
         bill = where(in_vermont, restored, bill)
+
+    # Florida first models School Readiness in October 2025. A partial
+    # list suppresses the default split, but the regular bill still includes
+    # the missing minor charges. Keep separate after-school costs out.
+    in_fl = (state == StateCode.FL) & (period.start.year >= 2025)
+    if in_fl.any() and not holds_dataset_inputs(spm_unit.simulation):
+        minor = person("is_child", period)
+        has_charge = reports_childcare_charge(person, period)
+        entered = reported(person, "shares_childcare_bill", period)
+        shares = where(
+            person.spm_unit.any(entered), person("shares_childcare_bill", period), minor
+        )
+        partial = (
+            in_fl
+            & spm_unit.any(minor & has_charge & (charge > 0))
+            & spm_unit.any(minor & shares & ~has_charge)
+            & ~spm_unit.any(~minor & has_charge)
+        )
+        if partial.any():
+            total = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
+            listed = spm_unit.sum(where(has_charge, annual_charge_cents(charge), 0))
+            restore = partial & (annual_charge_cents(total) >= listed)
+            bill = where(restore, total, bill)
 
     in_nc = state == StateCode.NC
     # First full calendar year after Wyoming's May 7, 2025 daily rule.
@@ -236,7 +293,8 @@ def childcare_charge_allocation(tax_unit, period, teen_reporters=None):
         all_local = (local > 0) & (local == spm_unit.sum(teen_reporters))
         names_payer = where(all_local, other_payer, names_payer)
     usable = (
-        spm_unit.any(charge > 0)
+        # A free place also says who can't be the reason for a family bill.
+        (spm_unit.any(charge > 0) | (spm_unit.any(has_charge) & (gross > 0)))
         & ~names_payer
         & ((gross == entered) | (gross == total))
     )

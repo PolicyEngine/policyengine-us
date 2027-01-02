@@ -1,0 +1,83 @@
+# IRC 1291(a), (c). The filer allocates $3,000 to this year and
+# $7,000 to 2019-24 at 37% = $2,590. The tax on $87,250 is
+# 11,925 * .10 + 36,550 * .12 + 38,775 * .22 = $14,109.
+- name: Form 8621 line 16e enters regular tax without interest
+  period: 2025
+  input:
+    age: 40
+    employment_income: 100_000
+    miscellaneous_income: 3_000
+    pfic_deferred_tax: 2_590
+  output:
+    taxable_income: 87250.0000
+    regular_tax_before_credits: 14109.0000
+    income_tax_before_credits: 16699.0000
+    income_tax_before_refundable_credits: 16699.0000
+
+- name: Schedule 2 line 17p adds interest after credits
+  period: 2025
+  input:
+    age: 40
+    employment_income: 100_000
+    miscellaneous_income: 3_000
+    pfic_deferred_tax: 2_590
+    pfic_deferred_tax_interest: 400
+  output:
+    income_tax_before_credits: 16699.0000
+    income_tax_before_refundable_credits: 17099.0000
+
+- name: Form 6251 line 10 includes deferred tax but excludes interest
+  period: 2025
+  input:
+    regular_tax_before_credits: 1_000
+    amt_base_tax: 4_000
+    amt_part_iii_required: false
+    pfic_deferred_tax: 2_590
+    pfic_deferred_tax_interest: 400
+  output:
+    # 4,000 - (1,000 + 2,590)
+    alternative_minimum_tax: 410.0000
+    income_tax_before_refundable_credits: 4400.0000
+
+- name: Excess child tax credit offsets deferred tax and leaves interest due
+  period: 2025
+  input:
+    regular_tax_before_credits: 1_000
+    non_refundable_ctc: 2_200
+    pfic_deferred_tax: 800
+    pfic_deferred_tax_interest: 400
+  output:
+    income_tax_capped_non_refundable_credits: 1800.0000
+    income_tax_before_refundable_credits: 400.0000
+
+- name: First household reports both amounts and Oregon keeps its original basis
+  period: 2025
+  input:
+    people:
+      a: {age: 40, pfic_deferred_tax: 500, pfic_deferred_tax_interest: 60}
+      b: {age: 40}
+    tax_units:
+      first: {members: [a], regular_tax_before_credits: 1000}
+      second: {members: [b], regular_tax_before_credits: 1200}
+    households:
+      first: {members: [a], state_code: OR}
+      second: {members: [b], state_code: OR}
+  output:
+    income_tax_before_refundable_credits: [1560.0000, 1200.0000]
+    or_federal_tax_liability_subtraction: [1000.0000, 1200.0000]
+
+- name: Second household reports both amounts and Oregon keeps its original basis
+  period: 2025
+  input:
+    people:
+      b: {age: 40}
+      a: {age: 40, pfic_deferred_tax: 500, pfic_deferred_tax_interest: 60}
+    tax_units:
+      first: {members: [b], regular_tax_before_credits: 1200}
+      second: {members: [a], regular_tax_before_credits: 1000}
+    households:
+      first: {members: [b], state_code: OR}
+      second: {members: [a], state_code: OR}
+  output:
+    income_tax_before_refundable_credits: [1200.0000, 1560.0000]
+    or_federal_tax_liability_subtraction: [1200.0000, 1000.0000]

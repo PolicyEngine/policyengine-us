@@ -26,9 +26,10 @@ class de_ui_weekly_benefit_amount_with_all_wages(Variable):
     reference = "https://delcode.delaware.gov/title19/c033/sc02/index.html"
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.de.dol.unemployment_insurance.wba
         return weekly_benefit_amount(
             person("de_ui_high_quarter_wages", period),
             person("de_ui_second_high_quarter_wages", period),
-            p,
+            person,
+            period,
+            parameters,
         )

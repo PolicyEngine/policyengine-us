@@ -4,7 +4,11 @@ from policyengine_us.model_api import *
 
 # Each state program whose rules bar providers from collecting charges above
 # its rate, and the variable holding those charges.
-WRITE_OFFS = {"co_child_care_subsidies": "co_ccap_charges_above_rate"}
+WRITE_OFFS = {
+    "co_child_care_subsidies": "co_ccap_charges_above_rate",
+    "dc_child_care_subsidies": "dc_ccsp_charges_above_rate",
+    "oh_child_care_subsidies": "oh_ccap_charges_above_rate",
+}
 
 
 def subsidy_in_effect(population, name, period, parameters):
