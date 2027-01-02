@@ -1,6 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    linked_child_count,
+    identified_parent,
+)
+from policyengine_us.variables.gov.states.me.dhhs.ccap.eligibility.me_ccap_outside_family import (
+    monthly_status,
 )
 from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
     reports_childcare_charge,
@@ -30,13 +33,10 @@ class me_ccap(Variable):
 
 
 def reports_own_care(person, year):
-    # Filers, spouses and other parents capable of self-care may report
-    # the family bill. Only other entries itemize the recipient's care.
-    parent = (person("own_children_in_household", year) > 0) | (
-        linked_child_count(person, year) > 0
-    )
+    # An adult who can care for themselves pays for care and does not receive it.
+    capable = ~person("is_incapable_of_self_care", year)
     payer = person("is_tax_unit_head_or_spouse", year) | (
-        parent & ~person("is_incapable_of_self_care", year)
+        capable & ((person("age", year) >= 18) | identified_parent(person, year))
     )
     return reports_childcare_charge(person, year) & ~payer
 
@@ -65,7 +65,29 @@ def _award(spm_unit, period, parameters, limit_to_family):
         matches = np.rint(spm_unit.sum(charges.astype(np.float64)) * 100) == np.rint(
             total.astype(np.float64) * 100
         )
-        eligible = spm_unit.sum(charges * is_eligible_child) / MONTHS_IN_YEAR
+        # A 13-year-old may still be in the 12-month eligibility period
+        # (10-148 C.M.R. ch. 6 §3.A.6 and 45 CFR 98.21(a)(1)(ii)(F)).
+        # Definition 22 covers ages 13 to 18 when incapable of self-care.
+        limits = parameters(period).gov.states.me.dhhs.ccap.age_limit
+        age = person("age_in_month", period)
+        may_be_covered = (
+            person("is_tax_unit_dependent", year)
+            & person("is_ccdf_immigration_eligible_child", year)
+            & ~monthly_status(person, period, "me_ccap_outside_family")
+            & (
+                (age < limits.child + 1)
+                | (
+                    person("is_incapable_of_self_care", year)
+                    & (age < limits.special_needs)
+                )
+            )
+        )
+        if limit_to_family:
+            may_be_covered &= person("me_ccap_family_member", period)
+        eligible = (
+            spm_unit.sum(charges * (is_eligible_child | may_be_covered))
+            / MONTHS_IN_YEAR
+        )
         actual_expenses = where(
             spm_unit.any(entered) & matches,
             min_(actual_expenses, eligible),

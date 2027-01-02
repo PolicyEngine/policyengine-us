@@ -368,7 +368,7 @@
       2024-07: [1_335.0133, 1_920.0133, 1_335.0133]
       2024-08: [1_531.8333, 2_227.3333, 1_531.8333]
 
-- name: Cumberland preschoolers with free, paid and partly itemized care beside a thirteen-year-old.
+- name: Cumberland preschoolers with free, paid and partly itemized care beside a fourteen-year-old.
   keywords: [dated_five]
   period: 2024
   input: &itemized
@@ -376,7 +376,7 @@
     people:
       p: *worker
       c: {<<: *daily, pre_subsidy_childcare_expenses: 0}
-      b: &teen {<<: *school, age: 13, childcare_hours_per_week: 35, pre_subsidy_childcare_expenses: 22_000}
+      b: &teen {<<: *school, age: 14, childcare_hours_per_week: 35, pre_subsidy_childcare_expenses: 22_000}
       q: *worker
       d: &paid {<<: *daily, pre_subsidy_childcare_expenses: 5_200}
       e: {<<: *teen, pre_subsidy_childcare_expenses: 16_800}
@@ -397,7 +397,7 @@
       2024-07: [0.0000, 433.3333, 1_140.0133]
       2024-08: [0.0000, 433.3333, 1_300.0000]
 
-- name: Partial bill before paid and free preschool care with a thirteen-year-old.
+- name: Partial bill before paid and free preschool care with a fourteen-year-old.
   keywords: [dated_five]
   period: 2024
   input:
@@ -527,3 +527,233 @@
   output:
     # Chapter 6. Only the schoolchild has care. $171.76 x 52/12, zero fee.
     me_ccap: {2026-01: 744.2933}
+
+- name: Cumberland itemized care at ages 13 and 14 in separate homes.
+  keywords: [covered_charge]
+  period: 2024
+  input: &age_pair
+    people:
+      p: &working_head {<<: *worker, age: 35, weekly_hours_worked_before_lsr: 35, tax_unit_role_input: HEAD}
+      c: &little {<<: *school, age: 4, tax_unit_role_input: DEPENDENT, childcare_hours_per_week: 35, pre_subsidy_childcare_expenses: 9_000}
+      b: &thirteen {<<: *little, age: 13, pre_subsidy_childcare_expenses: 3_000}
+      q: *working_head
+      d: &small_bill {<<: *little, pre_subsidy_childcare_expenses: 4_500}
+      e: &big_bill {<<: *little, age: 14, pre_subsidy_childcare_expenses: 4_000}
+    tax_units: {a: *one, b: *two}
+    spm_units:
+      a: &twelve {<<: *one, spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      b: &eight_second {<<: *two, spm_unit_pre_subsidy_childcare_expenses: 8_500}
+    households:
+      a: *county
+      b: {<<: *county, members: [q, d, e]}
+  output:
+    # Chapter 6 §3.A.6 and 45 CFR 98.21 protect the current period at 13.
+    # With zero fee and $263.08 x 52 > $12,000, pay $9,000 + $3,000.
+    # At 14 only $4,500 remains from $8,500 less $4,000.
+    me_ccap: [12_000.0000, 4_500.0000]
+
+- name: Cumberland itemized care with the fourteen-year-old's home first.
+  keywords: [covered_charge]
+  period: 2024
+  input:
+    <<: *age_pair
+    spm_units: {b: *eight_second, a: *twelve}
+  output:
+    # Section 3.A.6 leaves $8,500 - $4,000 first and $9,000 + $3,000 second.
+    me_ccap: [4_500.0000, 12_000.0000]
+
+- name: Cumberland fourteen-year-old unable to care for themselves.
+  keywords: [covered_charge]
+  period: 2024
+  input:
+    <<: *part_week
+    people:
+      p: *working_head
+      c: {<<: *little, pre_subsidy_childcare_expenses: 6_000}
+      b: {<<: *big_bill, is_incapable_of_self_care: true, pre_subsidy_childcare_expenses: 6_000}
+    spm_units: {a: *twelve}
+  output:
+    # Definition 22 includes age 14. Both $6,000 charges fit under $263.08 x 52.
+    me_ccap: 12_000.0000
+
+- name: Cumberland child turns 13 in July within the eligibility period.
+  keywords: [covered_charge]
+  period: 2024
+  input: &birthday
+    <<: *part_week
+    people:
+      p: *working_head
+      c: *small_bill
+      b:
+        <<: *big_bill
+        age: 13
+        monthly_age:
+          2024-01: 12
+          2024-02: 12
+          2024-03: 12
+          2024-04: 12
+          2024-05: 12
+          2024-06: 12
+          2024-07: 13
+          2024-08: 13
+          2024-09: 13
+          2024-10: 13
+          2024-11: 13
+          2024-12: 13
+    spm_units:
+      a: {<<: *one, spm_unit_pre_subsidy_childcare_expenses: 8_500}
+  output:
+    # Section 3.A.6 keeps both halves of the $4,000 charge plus $4,500.
+    me_ccap: 8_500.0000
+
+- name: Cumberland dependents unable to care for themselves at ages 18, 19 and 20.
+  keywords: [covered_charge]
+  period: 2024
+  input:
+    <<: *centers
+    people:
+      p: *working_head
+      c: *small_bill
+      b: &needs_help {<<: *big_bill, age: 18, is_incapable_of_self_care: true}
+      q: *working_head
+      d: *small_bill
+      e: {<<: *needs_help, age: 19}
+      r: *working_head
+      f: *small_bill
+      g: {<<: *needs_help, age: 20}
+    spm_units:
+      a: {<<: *one, spm_unit_pre_subsidy_childcare_expenses: 8_500}
+      b: *eight_second
+      c: {<<: *three, spm_unit_pre_subsidy_childcare_expenses: 8_500}
+  output:
+    # Definition 22 includes $4,500 + $4,000 through 18, then only $4,500.
+    me_ccap: [8_500.0000, 4_500.0000, 4_500.0000]
+
+- name: Cumberland adult unable to care for themselves has an individual bill at 25.
+  keywords: [covered_charge]
+  period: 2024
+  input:
+    <<: *birthday
+    people:
+      p: *working_head
+      c: *small_bill
+      b: {<<: *needs_help, age: 25}
+  output:
+    # Definition 22 excludes the adult's own care, leaving $8,500 - $4,000.
+    me_ccap: 4_500.0000
+
+- name: Cumberland student pays the family bill without a parent entry.
+  keywords: [covered_charge]
+  period: 2024
+  input: &student_bill
+    <<: *part_week
+    people: &student_home
+      p: {<<: *working_head, age: 53, employment_income: 16_000}
+      c: &student_payer {age: 21, tax_unit_role_input: DEPENDENT, is_full_time_student: true, employment_income: 2_500, weekly_hours_worked_before_lsr: 8, pre_subsidy_childcare_expenses: 5_700}
+      b: {<<: *school, age: 4, tax_unit_role_input: DEPENDENT, childcare_hours_per_week: 35}
+    spm_units:
+      a: {<<: *one, spm_unit_pre_subsidy_childcare_expenses: 5_700}
+  output: &student_award
+    # Chapter 6. The capable adult pays for the preschooler. With zero fee,
+    # min($5,700, $263.08 x 52) = $5,700 regardless of the parent entry.
+    me_ccap: 5_700.0000
+
+- name: Cumberland student pays with a parent flag alone.
+  keywords: [covered_charge]
+  period: 2024
+  input:
+    <<: *student_bill
+    people:
+      <<: *student_home
+      c: {<<: *student_payer, is_parent: true}
+  output: *student_award
+
+- name: Cumberland student pays with an own-child count alone.
+  keywords: [covered_charge]
+  period: 2024
+  input:
+    <<: *student_bill
+    people:
+      <<: *student_home
+      c: {<<: *student_payer, own_children_in_household: 1}
+  output: *student_award
+
+- name: Cumberland parent reports care beside two zero-hour children and a teenager with blank hours.
+  keywords: [covered_charge]
+  period: 2026
+  input:
+    people:
+      p: &bill_head {<<: *working_head, pre_subsidy_childcare_expenses: 18_000}
+      c: &zero_four {<<: *school, age: 4, tax_unit_role_input: DEPENDENT, childcare_hours_per_week: 0}
+      b: &zero_eight {<<: *zero_four, age: 8}
+      t: {<<: *school, age: 15, tax_unit_role_input: DEPENDENT}
+    tax_units: {a: &four_people {members: [p, c, b, t]}}
+    spm_units:
+      a: {<<: *four_people, spm_unit_pre_subsidy_childcare_expenses: 18_000}
+    households:
+      a: {<<: *county, members: [p, c, b, t]}
+  output:
+    # Chapter 6 excludes care at 15. Neither younger child uses care.
+    me_ccap: 0.0000
+
+- name: Cumberland parent reports care with only two zero-hour children.
+  keywords: [covered_charge]
+  period: 2026
+  input:
+    <<: *part_week
+    people:
+      p: {<<: *bill_head, pre_subsidy_childcare_expenses: 20_000}
+      c: *zero_four
+      b: *zero_eight
+    spm_units: {a: *parent_bill}
+  output:
+    # Chapter 6. ($225 + $171.76) x 52 exceeds $20,000. Pay $20,000 / 12.
+    me_ccap: {2026-01: 1_666.6667}
+
+- name: Cumberland capable dependents reporting charges at ages 17, 18 and 19.
+  keywords: [covered_charge]
+  period: 2024
+  input:
+    <<: *centers
+    people:
+      p: *working_head
+      c: *small_bill
+      b: {<<: *big_bill, age: 17}
+      q: *working_head
+      d: *small_bill
+      e: {<<: *big_bill, age: 18}
+      r: *working_head
+      f: *small_bill
+      g: {<<: *big_bill, age: 19}
+    spm_units:
+      a: {<<: *one, spm_unit_pre_subsidy_childcare_expenses: 8_500}
+      b: *eight_second
+      c: {<<: *three, spm_unit_pre_subsidy_childcare_expenses: 8_500}
+  output:
+    # At 17 exclude $4,000 for ineligible care. An adult payer leaves a
+    # partial breakdown, so the preschool cap covers all $8,500.
+    me_ccap: [4_500.0000, 8_500.0000, 8_500.0000]
+
+- name: Cumberland parent pays beside a zero-hour preschooler and a dependent with blank hours at 17, 18 or 19.
+  keywords: [covered_charge]
+  period: 2026
+  input:
+    <<: *centers
+    people:
+      p: &eleven_head {<<: *bill_head, pre_subsidy_childcare_expenses: 11_000}
+      c: *zero_four
+      b: &blank_teen {<<: *school, age: 17, tax_unit_role_input: DEPENDENT}
+      q: *eleven_head
+      d: *zero_four
+      e: {<<: *blank_teen, age: 18}
+      r: *eleven_head
+      f: *zero_four
+      g: {<<: *blank_teen, age: 19}
+    spm_units:
+      a: {<<: *one, spm_unit_pre_subsidy_childcare_expenses: 11_000}
+      b: {<<: *two, spm_unit_pre_subsidy_childcare_expenses: 11_000}
+      c: {<<: *three, spm_unit_pre_subsidy_childcare_expenses: 11_000}
+  output:
+    # No covered care at 17. With only adults beside the preschooler,
+    # Chapter 6's $225 x 52 covers the full $11,000 with no fee.
+    me_ccap: [0.0000, 11_000.0000, 11_000.0000]

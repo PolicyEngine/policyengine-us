@@ -52,7 +52,12 @@ def _outside_care(person, period, entered_category):
         & ~reports_own_care(person, year)
         & (charge > 0)
     )
-    open_child = child & ~entered_zero & ~shows_care
+    open_child = (
+        (child | (person("age_in_month", period) < 18))
+        & ~paid
+        & ~entered_zero
+        & ~shows_care
+    )
     in_care = person.spm_unit.any(shows_care) | (
         person.spm_unit.any(paid) & person.spm_unit.any(open_child)
     )
