@@ -833,3 +833,35 @@ def test_household_head_with_undated_wage_axis_beside_dated_worker():
         np.testing.assert_allclose(
             together[:, order.index("dated")], 3_583.2000, rtol=0, atol=0.001
         )
+
+
+def test_parent_sharing_home_with_adult_child_on_separate_return():
+    def parent_charges(order, shared_return=False):
+        people = {
+            "parent": {"age": {2026: 70}, "employment_income": {2026: 920_000}},
+            "child": {"age": {2024: 18, 2026: 20}},
+        }
+        units = {name: {"members": [name]} for name in order}
+        if shared_return:
+            units = {"parent": {"members": order}}
+        sim = Simulation(
+            tax_benefit_system=SYSTEM,
+            situation={
+                "people": {name: people[name] for name in order},
+                "tax_units": units,
+                "households": {"home": {"members": order}},
+            },
+        )
+        return history_results(sim)[list(units).index("parent"), 1:].sum()
+
+    # CMS 2026 single. Both the actual $920,000 and the estimate
+    # $920,000 * (16,685,900 / 346,588) / (18,810,400 / 352,304)
+    # exceed $500,000: 12 * (202.90 + 487 + 91). On one return the
+    # child's 2024 age counts, leaving zero entered wages: 12 * 202.90.
+    solo = parent_charges(["parent"])
+    assert solo == pytest.approx(9_370.8000, abs=0.001)
+    for order in (["parent", "child"], ["child", "parent"]):
+        assert parent_charges(order) == solo
+    assert parent_charges(["parent", "child"], shared_return=True) == pytest.approx(
+        2_434.8000, abs=0.001
+    )

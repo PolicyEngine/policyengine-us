@@ -51,7 +51,7 @@ class medicare_irmaa_magi_two_years_prior(Variable):
         "(medicare_irmaa_tax_year_magi for that year). Callers may provide "
         "this value directly for the benefit year, including zero for a "
         "known zero MAGI. "
-        "When the household holds no input for the year two years prior or "
+        "When the tax unit holds no input for the year two years prior or "
         "any earlier year, every input would read as its default there, so "
         "PolicyEngine instead uses the IRMAA MAGI of the earliest year it "
         "holds inputs for (no earlier than 2015, the first year it models), "
@@ -59,12 +59,12 @@ class medicare_irmaa_magi_two_years_prior(Variable):
         "calibration.gov.cbo.income_by_source.adjusted_gross_income_per_capita, "
         "the index that extends single-year datasets to later years. A "
         "single-year dataset thus supplies its own year's income to the two "
-        "benefit years whose income year precedes it. Any input the household "
+        "benefit years whose income year precedes it. Any input the tax unit "
         "holds for the year two years prior, or earlier, turns this off: the "
-        "year's inputs are then taken as given. Another household's input in "
-        "the same simulation doesn't. An array set after the simulation was "
-        "built is an input of every household, and a dataset counts as one "
-        "household. "
+        "year's inputs are then taken as given. Inputs specific to another "
+        "return in the same home do not count. An array set after the "
+        "simulation was built counts for every return, and a dataset "
+        "shares one input history. "
         "When the earliest input year is the benefit year itself, as for a "
         "household entered for one year or a dataset's own year, the income "
         "two years prior is imputed from the benefit year's income, so the "
@@ -87,9 +87,8 @@ class medicare_irmaa_magi_two_years_prior(Variable):
     def formula(tax_unit, period, parameters):
         prior_period = period.offset(-2, "year")
         simulation = tax_unit.simulation
-        # Each return follows its own household's inputs, not a neighbor's.
-        # Without any, the benefit year stands in.
-        first_input_year = tax_unit.min(earliest_input_year_by_household(simulation))
+        # Without inputs for this return, the benefit year stands in.
+        first_input_year = tax_unit.min(earliest_input_year_by_tax_unit(simulation))
         first_input_year = where(
             np.isfinite(first_input_year), first_input_year, period.start.year
         )

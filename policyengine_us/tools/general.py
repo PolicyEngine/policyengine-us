@@ -494,6 +494,17 @@ def earliest_input_year_by_household(simulation):
     records, as in a dataset, or with a single household, this is
     earliest_input_year.
     """
+    return _earliest_input_year_by_group(
+        simulation, simulation.populations["household"]
+    )
+
+
+def earliest_input_year_by_tax_unit(simulation):
+    """For each person, count only inputs reaching their own return."""
+    return _earliest_input_year_by_group(simulation, simulation.populations["tax_unit"])
+
+
+def _earliest_input_year_by_group(simulation, groups):
     from policyengine_us.tools.marital_units import _dated_values
     from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
         PRE_RESPONSE_INPUTS,
@@ -508,10 +519,9 @@ def earliest_input_year_by_household(simulation):
         or {}
     )
     people = len(situation.get("people") or {})
-    households = simulation.populations["household"]
     # Axes repeat the people and groups of the records in the same order.
     cells = simulation.persons.count // people if people else 1
-    if not people or households.count == cells:
+    if not people or groups.count == cells:
         first = earliest_input_year(simulation)
         return np.full(simulation.persons.count, np.inf if first is None else first)
 
@@ -570,8 +580,8 @@ def earliest_input_year_by_household(simulation):
         if len(candidates) == 1:
             default = candidates.pop()
 
-    household_of = households.members_entity_id[:people]
-    first = np.full(households.count // cells, np.inf)
+    group_of = groups.members_entity_id[:people]
+    first = np.full(groups.count // cells, np.inf)
     for row, name, values in inputs:
         for start, _ in _dated_values({name: values}, name, default):
             # Without a default period, an undated entry applies in every
@@ -596,11 +606,11 @@ def earliest_input_year_by_household(simulation):
                         if population.entity.is_person
                         else population.members_entity_id[:people] == row
                     )
-                    home = household_of[members]
-                    first[home] = np.minimum(first[home], year)
+                    affected = group_of[members]
+                    first[affected] = np.minimum(first[affected], year)
 
     first = np.minimum(first, min((year for _, year in set_later), default=np.inf))
-    return np.tile(first, cells)[households.members_entity_id]
+    return np.tile(first, cells)[groups.members_entity_id]
 
 
 def on_federal_return(person, period):
