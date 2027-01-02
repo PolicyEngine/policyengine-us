@@ -276,7 +276,9 @@ def return_agi(tax_unit, period, year, parameters, *, separated=False):
                     )
                 ]
                 allowed = unit("loss_ald", year)
-                signed = unit.sum(filer * np.sum(whole_dollars(losses), axis=0))
+                signed = whole_dollars(
+                    unit.sum(filer * (losses[0] + losses[1]))
+                ) + whole_dollars(unit.sum(filer * losses[2]))
                 # An entered deduction is a return total. Remove the losses
                 # already on the signed lines in the same whole dollars.
                 # For a computed deduction isolate the remainder in cents.

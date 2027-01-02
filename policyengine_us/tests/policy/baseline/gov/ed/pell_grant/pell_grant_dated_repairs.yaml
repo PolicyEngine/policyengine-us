@@ -221,3 +221,61 @@
       entered: {pell_grant: 5615}
       blank: {pell_grant: 5615}
       below: {pell_grant: 5615}
+
+# 2022 Schedule 1 lines 3 and 6 round once per return. Two losses of
+# 49, 50 or 51 cents total 98, 100 or 102 cents, all rounding to $1.
+# The entered $1 therefore leaves $0 to deduct again on Form 1040.
+- name: Whole-dollar losses across businesses and spouses on the same Schedule 1 line
+  period: 2024
+  input:
+    people:
+      small:
+        <<: *loss
+        employment_income: {2022: 23784, 2024: 23784}
+        self_employment_income: &small {2022: -0.49, 2024: -0.49}
+        sstb_self_employment_income: *small
+      half:
+        <<: *loss
+        employment_income: &wages {2022: 23783, 2024: 23783}
+        self_employment_income: &half {2022: -0.50, 2024: -0.50}
+        sstb_self_employment_income: *half
+      business:
+        <<: *loss
+        employment_income: *wages
+        self_employment_income: *small
+      spouse_business: &joint_spouse
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_spouse: {2022: true, 2024: true}
+        self_employment_income: *small
+      farm:
+        <<: *loss
+        employment_income: *wages
+        self_employment_income: 0
+        farm_operations_income: &farm {2022: -0.51, 2024: -0.51}
+      spouse_farm: {<<: *joint_spouse, self_employment_income: 0, farm_operations_income: *farm}
+    tax_units:
+      a: {<<: &deduction {<<: *filed, loss_ald: {2022: 1}}, members: [small]}
+      b: {<<: *deduction, members: [half]}
+      c: {<<: *deduction, members: [business, spouse_business]}
+      d: {<<: *deduction, members: [farm, spouse_farm]}
+    marital_units: &families
+      a: {members: [small]}
+      b: {members: [half]}
+      c: {members: [business, spouse_business]}
+      d: {members: [farm, spouse_farm]}
+    spm_units: *families
+    households:
+      a: {members: [small], state_code: TX}
+      b: {members: [half], state_code: TX}
+      c: {members: [business, spouse_business], state_code: TX}
+      d: {members: [farm, spouse_farm], state_code: TX}
+  output:
+    # Wages less $1. Only 23,784 - 1 exceeds 13,590 x 175% = 23,782.50.
+    pell_grant_primary_income: [23783, 23782, 23782, 23782]
+    people:
+      # (23,783 - 1,094 - 1,820 - 17,310) / 2 rounds to 1,780.
+      small: {pell_grant: 5615}  # 7,395 - 1,780
+      # 23,782 qualifies for the maximum even at the one-person limit.
+      half: {pell_grant: 7395}
+      business: {pell_grant: 7395}
+      farm: {pell_grant: 7395}
