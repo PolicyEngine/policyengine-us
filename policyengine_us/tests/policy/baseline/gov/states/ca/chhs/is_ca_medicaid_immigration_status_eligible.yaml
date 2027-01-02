@@ -933,7 +933,40 @@
     receives_medicaid: [false, false, false, false]
     is_ca_medicaid_immigration_status_eligible: [true, false, true, false]
 
-- name: Case 68, the input has no effect outside California.
+# Before the freeze, California's age schedule reaches visa holders and
+# lawfully present asylum applicants only if they are already enrolled. It
+# covers every age in 2025.
+- name: Case 68, already enrolled visa holders and asylum applicants with work permits pass in 2025.
+  period: 2025
+  input:
+    people:
+      visa_holder_enrolled:
+        age: 35
+        immigration_status: NONIMMIGRANT
+        ca_medi_cal_already_enrolled: true
+      visa_holder_applicant:
+        age: 35
+        immigration_status: NONIMMIGRANT
+      asylum_applicant_enrolled:
+        age: 35
+        immigration_status: ASYLUM_APPLICANT
+        has_asylum_application_employment_authorization: true
+        ca_medi_cal_already_enrolled: true
+      asylum_applicant_new:
+        age: 35
+        immigration_status: ASYLUM_APPLICANT
+        has_asylum_application_employment_authorization: true
+      undocumented_new:
+        age: 35
+        immigration_status: UNDOCUMENTED
+    households:
+      household:
+        members: [visa_holder_enrolled, visa_holder_applicant, asylum_applicant_enrolled, asylum_applicant_new, undocumented_new]
+        state_code: CA
+  output:
+    is_ca_medicaid_immigration_status_eligible: [true, false, true, false, true]
+
+- name: Case 69, the input has no effect outside California.
   period: 2026
   input:
     age: 35

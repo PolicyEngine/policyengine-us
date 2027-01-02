@@ -8,7 +8,7 @@ medicaid_enrolled or chip_enrolled, or receives_medicaid or receives_chip when
 somebody tells the model which coverage a person has.
 
 This checks the variable and parameter files as text, so a name in a comment
-fails too.
+fails too. Only the file that defines an answer may name it.
 """
 
 from pathlib import Path
@@ -18,27 +18,35 @@ ANSWERS = (
     "has_medicaid_health_coverage_at_interview",
     "has_chip_health_coverage_at_interview",
 )
+DEFINITIONS = "variables/household/expense/health"
 
 
 def readers(root):
     files = [*root.glob("variables/**/*.py"), *root.glob("parameters/**/*.yaml")]
     assert files, f"no variable or parameter files under {root}"
-    return sorted(
-        str(path.relative_to(root))
-        for path in files
-        if path.stem not in ANSWERS
-        and any(answer in path.read_text(encoding="utf-8") for answer in ANSWERS)
-    )
+    found = set()
+    for path in files:
+        text, name = path.read_text(encoding="utf-8"), path.relative_to(root).as_posix()
+        for answer in ANSWERS:
+            if answer in text and name != f"{DEFINITIONS}/{answer}.py":
+                found.add(name)
+    return sorted(found)
 
 
 def test_no_rule_reads_the_survey_answers():
     assert readers(PACKAGE) == []
 
 
-def test_a_formula_and_a_list_entry_are_both_caught(tmp_path):
-    (tmp_path / "variables").mkdir()
-    (tmp_path / "parameters").mkdir()
-    (tmp_path / "variables/rule.py").write_text(f'person("{ANSWERS[0]}", period)')
-    (tmp_path / "parameters/list.yaml").write_text(f"- {ANSWERS[1]}\n")
-    (tmp_path / f"variables/{ANSWERS[0]}.py").write_text(f"class {ANSWERS[0]}: ...")
-    assert readers(tmp_path) == ["parameters/list.yaml", "variables/rule.py"]
+def test_everything_but_a_definition_of_its_own_answer_is_caught(tmp_path):
+    medicaid, chip = ANSWERS
+    files = {
+        "variables/rule.py": f'person("{medicaid}", period)',
+        "parameters/list.yaml": f"- {chip}\n",
+        f"parameters/{medicaid}.yaml": f"- {medicaid}\n",
+        f"{DEFINITIONS}/{medicaid}.py": f"class {medicaid}: ...",
+        f"{DEFINITIONS}/{chip}.py": f'class {chip}: person("{medicaid}", period)',
+    }
+    for name, text in files.items():
+        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / name).write_text(text, encoding="utf-8")
+    assert readers(tmp_path) == sorted(set(files) - {f"{DEFINITIONS}/{medicaid}.py"})

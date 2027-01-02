@@ -249,7 +249,8 @@
         state_code: CA
   output:
     is_ca_medicaid_immigration_status_eligible: [true, true, true]
-    # The adult limit is 138% of the poverty line, 1.38 x $15,960 =
-    # $22,024.80 for one person in 2026.
+    # The adult limit for one person in 2026 is $1,836 a month, 138% of the
+    # poverty line rounded up to the dollar: $15,000 is under 12 x $1,836 =
+    # $22,032 and $60,000 is over it.
     is_medicaid_eligible: [true, false, true]
     medicaid_enrolled: [true, false, false]
