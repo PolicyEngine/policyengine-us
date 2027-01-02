@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.head_start.head_start_gross_income import (
+    head_start_family_income,
+)
 from policyengine_us.variables.gov.hhs.head_start.head_start_housing_cost import (
     PERSON_HOUSING_COSTS,
 )
@@ -31,10 +34,11 @@ class is_head_start_income_eligible(Variable):
             outside_mask = person("is_outside_head_start_family", period)
             outside = spm_unit.sum(outside_mask)
             income = head_start_person_income(person, period, parameters)
-            remaining = spm_unit.sum(where(outside_mask, 0, income))
-            # An entered unit total can still include the excluded relatives.
-            entered = (
-                abs(spm_unit("head_start_gross_income", period) - remaining) > 0.005
+            # Compare at stored precision so rounding cannot mimic an entry.
+            entered = spm_unit(
+                "head_start_gross_income", period
+            ) != head_start_family_income(spm_unit, period, parameters).astype(
+                np.float32
             )
             size = spm_unit.sum(~outside_mask)
             state_group = person.household("state_group_str", period)
@@ -47,17 +51,22 @@ class is_head_start_income_eligible(Variable):
             housing = parameters(period).gov.hhs.head_start.housing_cost_adjustment
             applies = spm_unit("head_start_applies_housing_cost_adjustment", period)
             full_gross = where(
-                entered, spm_unit("head_start_gross_income", period), spm_unit.sum(income)
+                entered,
+                spm_unit("head_start_gross_income", period),
+                spm_unit.sum(income),
             )
             full_cost = add(spm_unit, period, housing.housing_cost_sources)
-            elder = spm_unit.any(outside_mask & (linked_child_count(person, period) > 0))
+            elder = spm_unit.any(
+                outside_mask & (linked_child_count(person, period) > 0)
+            )
             unassigned = add(
                 spm_unit,
                 period,
                 [
                     source
                     for source in housing.housing_cost_sources
-                    if source not in PERSON_HOUSING_COSTS and source != "mortgage_payments"
+                    if source not in PERSON_HOUSING_COSTS
+                    and source != "mortgage_payments"
                 ],
             )
             if "mortgage_payments" in housing.housing_cost_sources:
