@@ -90,4 +90,11 @@ class is_outside_head_start_family(Variable):
             parameters,
         )
         unnamed = person.spm_unit.any(minor & (first < 0) & (second < 0))
-        return own_unit & tied & supports_itself & ~unnamed
+        outside = own_unit & tied & supports_itself & ~unnamed
+        marital_unit = person.marital_unit
+        couple = (marital_unit.sum(person.filled_array(1)) == 2) & (
+            marital_unit.sum(units) == 2 * units
+        )
+        # Keep a spouse whose return includes a child or caregiver.
+        follows = couple & marital_unit.any(outside) & own_unit
+        return outside | tax_unit.any(follows)
