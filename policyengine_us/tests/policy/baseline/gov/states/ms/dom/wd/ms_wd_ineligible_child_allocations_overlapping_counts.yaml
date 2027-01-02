@@ -1,0 +1,557 @@
+- name: Both adults report two of three siblings in one of two homes.
+  period: 2026-06
+  input: &homes
+    people: &people
+      worker: &worker
+        age: {2026: 30}
+        person_id: {2026: 1}
+        parent_1_id: {2026: 9}
+        own_children_in_household: {2026: 2}
+        disability_benefits: {2026: 18_000}
+        employment_income: {2026: 12_000}
+        monthly_hours_worked: {2026: 50}
+        is_disabled: {2026: true}
+        meets_ssi_disability_criteria: {2026: true}
+      spouse: &spouse
+        age: {2026: 30}
+        person_id: {2026: 2}
+        own_children_in_household: {2026: 2}
+        disability_benefits: {2026: 10_000}
+      first: &first {age: {2026: 11}, person_id: {2026: 3}, parent_1_id: {2026: 9}}
+      second: &second {<<: *first, age: {2026: 8}, person_id: {2026: 4}}
+      third: {<<: *first, age: {2026: 7}, person_id: {2026: 5}}
+      other_worker: {<<: *worker, own_children_in_household: {2026: 1}}
+      other_spouse: {<<: *spouse, own_children_in_household: {2026: 1}, disability_benefits: {2026: 15_600}}
+      fourth: *first
+      fifth: *second
+    marital_units:
+      couple: {members: [worker, spouse]}
+      a: {members: [first]}
+      b: {members: [second]}
+      c: {members: [third]}
+      other: {members: [other_worker, other_spouse]}
+      d: {members: [fourth]}
+      e: {members: [fifth]}
+    tax_units:
+      one: {members: [worker, spouse, first, second, third]}
+      two: {members: [other_worker, other_spouse, fourth, fifth]}
+    households:
+      one: {members: [worker, spouse, first, second, third], state_code: {2026: MS}}
+      two: {members: [other_worker, other_spouse, fourth, fifth], state_code: {2026: MS}}
+  output: &covered
+    # Chapter 400.11 and 400.12.02. 2 x (1491 - 994) x 12 covers 10000.
+    # (18000 - 600) / 12. The other home has one certain child, (33000 - 5964) / 12.
+    ms_wd_countable_unearned_income: [1450.0000, 1450.0000, 0, 0, 0, 2253.0000, 2253.0000, 0, 0]
+
+- name: One shared child suffices in 2025.
+  period: 2025-06
+  input: &pair
+    people: &pair_people
+      worker: &adopter
+        age: {2025: 29, 2026: 30, 2027: 31}
+        person_id: {2025: 1, 2026: 1, 2027: 1}
+        parent_1_id: {2025: 9, 2026: 9, 2027: 9}
+        own_children_in_household: &one {2025: 1, 2026: 1, 2027: 1}
+        disability_benefits: {2025: 18_000, 2026: 18_000, 2027: 18_000}
+        employment_income: {2025: 12_000, 2026: 12_000, 2027: 12_000}
+        monthly_hours_worked: {2025: 50, 2026: 50, 2027: 50}
+        is_disabled: &disabled {2025: true, 2026: true, 2027: true}
+        meets_ssi_disability_criteria: *disabled
+      spouse: &partner
+        age: {2025: 29, 2026: 30, 2027: 31}
+        person_id: {2025: 2, 2026: 2, 2027: 2}
+        own_children_in_household: *one
+        disability_benefits: {2025: 4_200, 2026: 4_200, 2027: 4_200}
+      first:
+        age: {2025: 11, 2026: 11, 2027: 11}
+        person_id: {2025: 3, 2026: 3, 2027: 3}
+        parent_1_id: {2025: 9, 2026: 9, 2027: 9}
+      second:
+        age: {2025: 8, 2026: 8, 2027: 8}
+        person_id: {2025: 4, 2026: 4, 2027: 4}
+        parent_1_id: {2025: 9, 2026: 9, 2027: 9}
+    marital_units:
+      couple: {members: [worker, spouse]}
+      a: {members: [first]}
+      b: {members: [second]}
+    tax_units:
+      one: {members: [worker, spouse, first, second]}
+    households:
+      one: {members: [worker, spouse, first, second], state_code: {2025: MS, 2026: MS, 2027: MS}}
+  output: &one_covered
+    # 483 x 12 > 4200, leaving (18000 - 600) / 12.
+    ms_wd_countable_unearned_income: [1450.0000, 1450.0000, 0, 0]
+
+- name: One shared child suffices in 2026.
+  period: 2026-06
+  input: *pair
+  # 497 x 12 > 4200, leaving (18000 - 600) / 12.
+  output: *one_covered
+
+- name: One shared child suffices in 2027.
+  period: 2027-06
+  input: *pair
+  # 515 x 12 > 4200, leaving (18000 - 600) / 12.
+  output: *one_covered
+
+- name: One dollar below two allocations with unequal counts.
+  period: 2026-06
+  input:
+    <<: *homes
+    people:
+      <<: *people
+      worker: *adopter
+      spouse: {<<: *spouse, disability_benefits: {2026: 11_927}}
+  # max(1, 2) x 5964 covers 11927. (18000 - 600) / 12.
+  output: *covered
+
+- name: One cent below two allocations.
+  period: 2026-06
+  input:
+    <<: *homes
+    people:
+      <<: *people
+      spouse: {<<: *spouse, disability_benefits: {2026: 11_927.99}}
+  # 11927.99 < 2 x 5964. (18000 - 600) / 12.
+  output: *covered
+
+- name: Exactly two allocations.
+  period: 2026-06
+  input:
+    <<: *homes
+    people:
+      <<: *people
+      spouse: {<<: *spouse, disability_benefits: {2026: 11_928}}
+  # 11928 = 2 x 5964. (18000 - 600) / 12.
+  output: *covered
+
+- name: One cent above two allocations leaves the number unresolved.
+  period: 2026-06
+  input:
+    <<: *homes
+    people:
+      <<: *people
+      spouse: {<<: *spouse, disability_benefits: {2026: 11_928.01}}
+  output:
+    # (17400 + 11928.01 - 2 x 5964) / 12. Other home (33000 - 5964) / 12.
+    ms_wd_countable_unearned_income: [1450.0008, 1450.0008, 0, 0, 0, 2253.0000, 2253.0000, 0, 0]
+
+- name: One dollar above two allocations leaves the number unresolved.
+  period: 2026-06
+  input:
+    <<: *homes
+    people:
+      <<: *people
+      spouse: {<<: *spouse, disability_benefits: {2026: 11_929}}
+  output:
+    # (17400 + 11929 - 2 x 5964) / 12. Other home (33000 - 5964) / 12.
+    ms_wd_countable_unearned_income: [1450.0833, 1450.0833, 0, 0, 0, 2253.0000, 2253.0000, 0, 0]
+
+- name: Unequal allocations remain unresolved even at low spouse income.
+  period: 2026-06
+  input:
+    <<: *pair
+    people:
+      <<: *pair_people
+      second: {<<: *second, disability_benefits: {2026: 6_000}}
+  output:
+    # 497 versus max(0, 497 - 500). Retain (18000 + 4200 - 600) / 12.
+    ms_wd_countable_unearned_income: [1800.0000, 1800.0000, 0, 450.0000]
+
+- name: Both adults report one child but the two adoptions are unidentified.
+  period: 2026-06
+  input: &unidentified
+    <<: *pair
+    people: &unidentified_people
+      <<: *pair_people
+      spouse: {<<: *partner, disability_benefits: {2026: 15_600}}
+  output:
+    # At least one child counts. (18000 + 15600 - 600 - 5964) / 12.
+    ms_wd_countable_unearned_income: [2253.0000, 2253.0000, 0, 0]
+
+- name: Two distinct adoptive parents identified.
+  period: 2026-06
+  input:
+    <<: *unidentified
+    people:
+      <<: *unidentified_people
+      first: {<<: *first, parent_2_id: {2026: 1}}
+      second: {<<: *second, parent_2_id: {2026: 2}}
+  output:
+    # (33000 - 2 x 5964) / 12.
+    ms_wd_countable_unearned_income: [1756.0000, 1756.0000, 0, 0]
+
+- name: An adopted sibling with only the birth parent recorded in 2027.
+  period: 2027-06
+  input: &missing
+    <<: *pair
+    people: &missing_people
+      <<: *pair_people
+      # Both adult anchors include counts, so specify the adults directly.
+      worker:
+        age: {2027: 31}
+        person_id: {2027: 1}
+        parent_1_id: {2027: 9}
+        disability_benefits: {2027: 18_000}
+        employment_income: {2027: 12_000}
+        monthly_hours_worked: {2027: 50}
+        is_disabled: {2027: true}
+        meets_ssi_disability_criteria: {2027: true}
+      spouse:
+        age: {2027: 31}
+        person_id: {2027: 2}
+        disability_benefits: {2027: 15_600}
+  output:
+    # Without adoption information retain (18000 + 15600 - 600) / 12.
+    ms_wd_countable_unearned_income: [2750.0000, 2750.0000, 0, 0]
+
+- name: An adoptive parent identified in 2027.
+  period: 2027-06
+  input:
+    <<: *missing
+    people:
+      <<: *missing_people
+      worker: *adopter
+      spouse: {<<: *partner, own_children_in_household: {2027: 0}, disability_benefits: {2027: 15_600}}
+      first: {age: {2027: 11}, person_id: {2027: 3}, parent_1_id: {2027: 9}, parent_2_id: {2027: 1}}
+  output:
+    # (33000 - 6180) / 12.
+    ms_wd_countable_unearned_income: [2235.0000, 2235.0000, 0, 0]
+
+- name: Spouse earnings take total income one cent above one allocation.
+  period: 2026-06
+  input:
+    <<: *pair
+    people:
+      <<: *pair_people
+      spouse: {<<: *partner, employment_income: {2026: 1_764.01}}
+  output:
+    # Chapter 400.12.02 deducts 5964 from 4200 unearned first. (18000 - 600) / 12.
+    ms_wd_countable_unearned_income: [1450.0000, 1450.0000, 0, 0]
+
+- name: WD review, two reports of one adoption guarantee one child.
+  period: 2026-06
+  input: &review_pair
+    <<: *pair
+    people: &review_people
+      worker: &review_worker {<<: *worker, age: {2026: 35}, monthly_hours_worked: {2026: 60}, own_children_in_household: {2026: 1}}
+      spouse: &review_spouse {<<: *spouse, age: {2026: 36}, own_children_in_household: {2026: 1}, disability_benefits: {2026: 15_000}}
+      first: *first
+      second: &ten {<<: *second, age: {2026: 10}}
+  output:
+    # Chapter 400.11 and 400.12.02. (18000 + 15000 - 600 - 5964) / 12.
+    # Separate adoptions would give (26436 - 5964) / 12 instead.
+    ms_wd_countable_unearned_income: [2203.0000, 2203.0000, 0, 0]
+
+- name: WD review, counts of two and one leave a cent.
+  period: 2026-06
+  input:
+    people:
+      <<: *review_people
+      worker: {<<: *review_worker, own_children_in_household: {2026: 2}}
+      spouse: {<<: *review_spouse, disability_benefits: {2026: 11_928.01}}
+      third: {<<: *first, age: {2026: 9}, person_id: {2026: 5}}
+    marital_units:
+      couple: {members: [worker, spouse]}
+      a: {members: [first]}
+      b: {members: [second]}
+      c: {members: [third]}
+    tax_units:
+      one: {members: [worker, spouse, first, second, third]}
+    households:
+      one: {members: [worker, spouse, first, second, third], state_code: {2026: MS}}
+  output:
+    # Chapter 400.12.02. (17400 + 11928.01 - 2 x 5964) / 12.
+    ms_wd_countable_unearned_income: [1450.0008, 1450.0008, 0, 0, 0]
+
+- name: WD review, the smaller possible allocation leaves a cent.
+  period: 2026-06
+  input:
+    <<: *review_pair
+    people:
+      <<: *review_people
+      spouse: {<<: *review_spouse, own_children_in_household: {2026: 0}, disability_benefits: {2026: 4_764.01}}
+      second: {<<: *ten, disability_benefits: {2026: 1_200}}
+  output:
+    # Chapter 400.12.02. (17400 + 4764.01 - (5964 - 1200)) / 12.
+    # The second child's own budget is (1200 - 600) / 12.
+    ms_wd_countable_unearned_income: [1450.0008, 1450.0008, 0, 50.0000]
+
+- name: WD review, two of three siblings with both parents recorded.
+  period: 2026-06
+  input: &three_full
+    people: &full_people
+      worker: &two_count {<<: *review_worker, parent_2_id: {2026: 8}, own_children_in_household: {2026: 2}}
+      spouse: &zero_count {<<: *review_spouse, own_children_in_household: {2026: 0}}
+      first: &brother {<<: *first, parent_2_id: {2026: 8}}
+      second: &sister {<<: *ten, parent_2_id: {2026: 8}}
+      third: &nine {<<: *brother, age: {2026: 9}, person_id: {2026: 5}}
+    marital_units:
+      couple: {members: [worker, spouse]}
+      a: {members: [first]}
+      b: {members: [second]}
+      c: {members: [third]}
+    tax_units:
+      one: {members: [worker, spouse, first, second, third]}
+    households:
+      one: {members: [worker, spouse, first, second, third], state_code: {2026: MS}}
+  output:
+    # Chapter 400.11 and 400.12.02. (32400 - 2 x 5964) / 12.
+    ms_wd_countable_unearned_income: [1706.0000, 1706.0000, 0, 0, 0]
+
+- name: WD review, two full siblings exhaust the spouse's benefits.
+  period: 2026-06
+  input:
+    <<: *three_full
+    people:
+      <<: *full_people
+      spouse: {<<: *zero_count, disability_benefits: {2026: 11_928}}
+  output:
+    # (17400 + 11928 - 2 x 5964) / 12.
+    ms_wd_countable_unearned_income: [1450.0000, 1450.0000, 0, 0, 0]
+
+- name: WD review, one of two siblings with both parents recorded.
+  period: 2026-06
+  input: &two_full
+    <<: *review_pair
+    people: &two_people
+      worker: &one_count {<<: *two_count, own_children_in_household: {2026: 1}}
+      spouse: *zero_count
+      first: *brother
+      second: *sister
+  output:
+    # (32400 - 5964) / 12 for either adoption.
+    ms_wd_countable_unearned_income: [2203.0000, 2203.0000, 0, 0]
+
+- name: WD review, one full sibling exhausts the spouse's benefits.
+  period: 2026-06
+  input:
+    <<: *two_full
+    people:
+      <<: *two_people
+      spouse: {<<: *zero_count, disability_benefits: {2026: 5_000}}
+  output:
+    # (17400 + max(0, 5000 - 5964)) / 12.
+    ms_wd_countable_unearned_income: [1450.0000, 1450.0000, 0, 0]
+
+- name: WD review, neither full sibling is adopted.
+  period: 2026-06
+  input:
+    <<: *two_full
+    people:
+      <<: *two_people
+      worker: &no_adoption {<<: *one_count, own_children_in_household: {2026: 0}}
+  output:
+    # Chapter 400.11 excludes siblings alone. (18000 + 15000 - 600) / 12.
+    ms_wd_countable_unearned_income: [2700.0000, 2700.0000, 0, 0]
+
+- name: WD review, a grown sibling thirteen years younger may explain the count.
+  period: 2026-06
+  input: &grown_home
+    <<: *three_full
+    people: &grown_people
+      <<: *full_people
+      worker: *one_count
+      third: &grown {<<: *nine, age: {2026: 22}, is_full_time_student: {2026: false}}
+  output: &no_minor
+    # No certain minor adoption. (18000 + 15000 - 600) / 12.
+    ms_wd_countable_unearned_income: [2700.0000, 2700.0000, 0, 0, 0]
+
+- name: WD review, a grown sibling twelve years younger may explain the count.
+  period: 2026-06
+  input:
+    <<: *grown_home
+    people:
+      <<: *grown_people
+      third: {<<: *grown, age: {2026: 23}}
+  # The age gap is inclusive. No certain minor adoption.
+  output: *no_minor
+
+- name: WD review, a grown sibling eleven years younger cannot explain the count.
+  period: 2026-06
+  input:
+    <<: *grown_home
+    people:
+      <<: *grown_people
+      third: {<<: *grown, age: {2026: 24}}
+  output:
+    # One minor must count. (32400 - 5964) / 12.
+    ms_wd_countable_unearned_income: [2203.0000, 2203.0000, 0, 0, 0]
+
+- name: WD review, the only child without IDs is on the grandparents' return.
+  period: 2026-06
+  input:
+    people:
+      worker: *one_count
+      spouse: *zero_count
+      grandparent1: &gp1 {age: {2026: 60}, person_id: {2026: 9}}
+      grandparent2: &gp2 {age: {2026: 58}, person_id: {2026: 8}}
+      brother: *brother
+      baby: {age: {2026: 2}, person_id: {2026: 4}}
+    marital_units:
+      couple: {members: [worker, spouse]}
+      grandparents: {members: [grandparent1, grandparent2]}
+      a: {members: [brother]}
+      b: {members: [baby]}
+    tax_units:
+      parents: {members: [worker, spouse]}
+      others: {members: [grandparent1, grandparent2, brother, baby]}
+    households:
+      one: {members: [worker, spouse, grandparent1, grandparent2, brother, baby], state_code: {2026: MS}}
+  output:
+    # Chapter 400.11 includes the baby only. (32400 - 5964) / 12.
+    ms_wd_countable_unearned_income: [2203.0000, 2203.0000, 0, 0, 0, 0]
+
+- name: WD review, the grandparents claim only the worker's brother.
+  period: 2026-06
+  input:
+    people:
+      worker: *no_adoption
+      spouse: *zero_count
+      grandparent1: *gp1
+      grandparent2: *gp2
+      brother: *brother
+    marital_units:
+      couple: {members: [worker, spouse]}
+      grandparents: {members: [grandparent1, grandparent2]}
+      a: {members: [brother]}
+    tax_units:
+      parents: {members: [worker, spouse]}
+      others: {members: [grandparent1, grandparent2, brother]}
+    households:
+      one: {members: [worker, spouse, grandparent1, grandparent2, brother], state_code: {2026: MS}}
+  output:
+    # Chapter 400.11 excludes the brother. (18000 + 15000 - 600) / 12.
+    ms_wd_countable_unearned_income: [2700.0000, 2700.0000, 0, 0, 0]
+
+- name: Count guarantee, both report two including a linked stepchild.
+  period: 2026-06
+  input: &linked_home
+    people: &linked_people
+      worker: &reporter
+        <<: *worker
+        age: {2026: 35}
+        monthly_hours_worked: {2026: 60}
+      spouse: &reporting_spouse
+        <<: *spouse
+        age: {2026: 36}
+        disability_benefits: {2026: 30_000}
+      first: &stepchild {age: {2026: 5}, person_id: {2026: 3}, parent_1_id: {2026: 2}, parent_2_id: {2026: 50}}
+      second: {<<: *second, age: {2026: 9}, parent_2_id: {2026: 8}}
+      third: &eleven {<<: *first, person_id: {2026: 5}, parent_2_id: {2026: 8}}
+    marital_units: &three_units
+      couple: {members: [worker, spouse]}
+      a: {members: [first]}
+      b: {members: [second]}
+      c: {members: [third]}
+    tax_units:
+      joint: {members: [worker, spouse, first, second, third]}
+    households:
+      home: {members: [worker, spouse, first, second, third], state_code: {2026: MS}}
+  output:
+    # Ch. 400.11 and 400.12.02. One linked plus one certain child.
+    # (18000 + 30000 - 600 - 2 x (1491 - 994) x 12) / 12 = 35472 / 12.
+    ms_wd_countable_unearned_income: [2956.0000, 2956.0000, 0, 0, 0]
+
+- name: Count guarantee, lower benefits with the same two reports.
+  period: 2026-06
+  input:
+    <<: *linked_home
+    people:
+      <<: *linked_people
+      spouse: {<<: *reporting_spouse, disability_benefits: {2026: 18_000}}
+  output:
+    # (18000 + 18000 - 600 - 2 x 5964) / 12 = 23472 / 12.
+    ms_wd_countable_unearned_income: [1956.0000, 1956.0000, 0, 0, 0]
+
+- name: Count guarantee, two deductions from spouse wages before the premium.
+  period: 2026-06
+  input:
+    <<: *linked_home
+    people:
+      <<: *linked_people
+      worker: {<<: *reporter, employment_income: {2026: 60_000}}
+      spouse: {<<: *reporting_spouse, disability_benefits: {2026: 0}, employment_income: {2026: 30_000}}
+  output:
+    # Appendix A-5. Floor at 5% of ((90000 - 2 x 5964) / 12 - 65) / 2.
+    # Floor(161.025) = 161 per month, or 1932 annually.
+    ms_wd_premium: [161.0000, 0, 0, 0, 0]
+
+- name: Count guarantee, three reports per adult include a grown child.
+  period: 2026-06
+  input: &adult_home
+    <<: *linked_home
+    people: &adult_people
+      worker: &three_worker {<<: *reporter, own_children_in_household: {2026: 3}}
+      spouse: &sixteen {<<: *reporting_spouse, disability_benefits: {2026: 16_000}, own_children_in_household: {2026: 3}}
+      first: *first
+      second: &ten_open {<<: *second, age: {2026: 10}}
+      third: {<<: *first, age: {2026: 22}, person_id: {2026: 5}}
+    tax_units:
+      joint: {members: [worker, spouse, first, second]}
+      separate: {members: [third]}
+  output:
+    # One grown child leaves two minors. (18000 + 16000 - 600 - 2 x 5964) / 12 = 21472 / 12.
+    ms_wd_countable_unearned_income: [1789.3333, 1789.3333, 0, 0, 0]
+
+- name: Count guarantee, two reports per adult may include the adult aged 22.
+  period: 2026-06
+  input:
+    <<: *adult_home
+    people:
+      <<: *adult_people
+      worker: *reporter
+      spouse: {<<: *sixteen, own_children_in_household: {2026: 2}}
+      first: {<<: *first, age: {2026: 10}}
+      second: *second
+  output:
+    # (33400 - 5964) / 12 = 27436 / 12. If both minors were adopted,
+    # enter the adoptive IDs for 33400 - 2 x 5964 = 21472 annually.
+    ms_wd_countable_unearned_income: [2286.3333, 2286.3333, 0, 0, 0]
+
+- name: Count guarantee, three of four siblings with just one open slot.
+  period: 2026-06
+  input: &four_home
+    people: &four_people
+      worker: *three_worker
+      spouse: {<<: *reporting_spouse, own_children_in_household: {2026: 0}, disability_benefits: {2026: 25_000}}
+      first: {<<: *first, parent_2_id: {2026: 8}}
+      second: {<<: *ten_open, parent_2_id: {2026: 8}}
+      third: {<<: *eleven, age: {2026: 8}}
+      fourth: &six {<<: *first, age: {2026: 6}, person_id: {2026: 6}}
+    marital_units:
+      <<: *three_units
+      d: {members: [fourth]}
+    tax_units:
+      joint: {members: [worker, spouse, first, second, third, fourth]}
+    households:
+      home: {members: [worker, spouse, first, second, third, fourth], state_code: {2026: MS}}
+  output: &three_deductions
+    # One open plus two full slots. (18000 + 25000 - 600 - 3 x 5964) / 12 = 24508 / 12.
+    ms_wd_countable_unearned_income: [2042.3333, 2042.3333, 0, 0, 0, 0]
+
+- name: Count guarantee, worker reports three including the linked child.
+  period: 2026-06
+  input:
+    <<: *four_home
+    people:
+      <<: *four_people
+      first: {<<: *stepchild, age: {2026: 4}}
+      second: *second
+      third: {<<: *first, age: {2026: 10}, person_id: {2026: 5}}
+      fourth: {<<: *six, age: {2026: 12}}
+  # One linked plus two more. (42400 - 3 x 5964) / 12 = 24508 / 12.
+  output: *three_deductions
+
+- name: Count guarantee, spouse reports three including the linked child.
+  period: 2026-06
+  input:
+    <<: *four_home
+    people:
+      <<: *linked_people
+      worker: {<<: *reporter, own_children_in_household: {2026: 0}}
+      spouse: {<<: *reporting_spouse, own_children_in_household: {2026: 3}}
+      fourth: {<<: *six, parent_2_id: {2026: 8}}
+  output:
+    # One linked plus two more. (18000 + 30000 - 600 - 3 x 5964) / 12 = 29508 / 12.
+    ms_wd_countable_unearned_income: [2459.0000, 2459.0000, 0, 0, 0, 0]

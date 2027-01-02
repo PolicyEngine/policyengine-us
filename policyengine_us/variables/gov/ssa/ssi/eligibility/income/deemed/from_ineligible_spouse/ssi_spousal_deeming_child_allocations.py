@@ -3,10 +3,12 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
     _ssi_spouse_index,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
     has_parent_ids,
     household_has_parent_ids,
     household_member_indices,
+    linked_child_count,
     unlinked_parent,
 )
 
@@ -56,12 +58,15 @@ class ssi_spousal_deeming_child_allocations(Variable):
         )
 
 
-def ssi_spousal_child_allocation_total(person, period, allocation):
+def ssi_spousal_child_allocation_total(
+    person, period, allocation, include_siblings=True
+):
     """Sum the children's monthly allocations from an ineligible spouse's income.
 
     Callers can supply allocations after applying their program's child
     definition, as for ssi_parental_child_allocation_total, while keeping the
-    same relationship scope.
+    same relationship scope. A state whose rule names only the couple's
+    children passes include_siblings=False.
     """
     # In 416.1160(d), SSA defines an ineligible child as a co-resident
     # child, not eligible for SSI, of you, of your spouse, or 'of your
@@ -96,6 +101,48 @@ def ssi_spousal_child_allocation_total(person, period, allocation):
         unlinked | (has_spouse & unlinked[safe_spouse])
     )
     linked_child = has_parent_ids(person, period)
+    if not include_siblings:
+        # Mississippi Chapter 400.11: a sibling or stepsibling may also
+        # be an adopted child. Include candidates whose income leaves
+        # no allocation when checking whether the count identifies them.
+        reported = person("own_children_in_household", period.this_year)
+        remaining = reported - linked_child_count(person, period)
+        children = person("is_child", period.this_year) | person(
+            "is_ssi_ineligible_child", period
+        )
+        age = person("age", period.this_year)
+        open_slot = (parent_1 == 0) | (parent_2 == 0)
+        candidates = np.zeros(person.count, dtype=int)
+        minors = np.zeros(person.count, dtype=int)
+        younger_adults = np.zeros(person.count, dtype=int)
+        for member in household_member_indices(person):
+            safe = np.maximum(member, 0)
+            unassigned = (
+                (member >= 0)
+                & (member != own_index)
+                & (member != spouse)
+                & (first[safe] != own_index)
+                & (second[safe] != own_index)
+            )
+            # A stepchild can explain the count even with both parents recorded.
+            tied = has_spouse & ((first[safe] == spouse) | (second[safe] == spouse))
+            candidates += unassigned & children[safe] & (open_slot[safe] | tied)
+            minors += unassigned & children[safe]
+            # A grown child can explain the count without an allocation.
+            younger_adults += (
+                unassigned
+                & ~children[safe]
+                & (open_slot[safe] | tied)
+                & (age - age[safe] >= PARENT_AGE_GAP)
+            )
+        covers_all = (younger_adults == 0) & (minors > 0) & (remaining >= minors)
+        covers_children = (
+            (younger_adults == 0) & (candidates > 0) & (remaining >= candidates)
+        )
+        counted = np.zeros(person.count, dtype=int)
+        grown = np.zeros(person.count, dtype=int)
+        candidate_cents = []
+        annual_cents = np.rint(allocation.astype(np.float64) * MONTHS_IN_YEAR * 100)
     total = np.zeros(person.count)
     for child in household_member_indices(person):
         safe = np.maximum(child, 0)
@@ -114,15 +161,76 @@ def ssi_spousal_child_allocation_total(person, period, allocation):
                 )
         # Only a person with a co-resident spouse has income deemed, so
         # only that person's total takes their siblings.
-        sibling = has_spouse & (shares_parent | names_parent_spouse)
+        sibling = include_siblings & has_spouse & (shares_parent | names_parent_spouse)
+        possible = False
+        if not include_siblings:
+            # The spouse's row refers to the same household member.
+            possible = (
+                has_spouse
+                & (child >= 0)
+                & (child != own_index)
+                & (child != spouse)
+                & children[safe]
+                & open_slot[safe]
+                & ~named
+                & ~named_spouse
+            )
+            # A full count also identifies a child with no sibling link.
+            sibling = possible & (covers_children | covers_children[safe_spouse])
+            # Both birth parents may be recorded for an adopted sibling.
+            related = shares_parent | names_parent_spouse
+            related_to_couple = related | (has_spouse & related[safe_spouse])
+            # A grown stepchild or adopted sibling can explain one position.
+            grown += (
+                (child >= 0)
+                & (child != own_index)
+                & (child != spouse)
+                & ~children[safe]
+                & (open_slot[safe] | named | named_spouse | related_to_couple)
+                & (age - age[safe] >= PARENT_AGE_GAP)
+            )
+            full = (
+                has_spouse
+                & (child >= 0)
+                & (child != own_index)
+                & (child != spouse)
+                & children[safe]
+                & ~open_slot[safe]
+                & ~named
+                & ~named_spouse
+                & related_to_couple
+            )
+            sibling |= full & (covers_all | covers_all[safe_spouse])
         presumed = may_presume & (
             (tax_unit[safe] == tax_unit) | (tax_unit[safe] == spouse_tax_unit)
         )
+        if not include_siblings:
+            # A count covering every candidate also reaches another return.
+            presumed |= possible & (covers_children | covers_children[safe_spouse])
         counts = (
             (child >= 0)
             & (child != own_index)
             & (child != spouse)
             & where(linked_child[safe], named | named_spouse | sibling, presumed)
         )
+        if not include_siblings:
+            counted += counts & children[safe]
+            counts &= np.isfinite(allocation[safe])
+            # A minor without a sibling link can also fill the reported
+            # count. Never allocate again for a child already counted.
+            unknown = (possible | full) & ~counts & np.isfinite(annual_cents[safe])
+            candidate_cents.append(where(unknown, annual_cents[safe], np.inf))
         total += where(counts, allocation[safe], 0)
+    if not include_siblings:
+        # Chapter 400.11 covers either spouse's children. The reports may
+        # overlap completely, so only the larger remainder is certain.
+        needed = reported - counted - grown
+        minimum = where(has_spouse, np.maximum(needed, needed[safe_spouse]), 0)
+        if np.any(minimum > 0):
+            ordered = np.sort(candidate_cents, axis=0)
+            guaranteed = np.clip(minimum, 0, np.isfinite(ordered).sum(axis=0))
+            deduction = np.zeros(person.count)
+            for rank, cents in enumerate(ordered):
+                deduction += where(rank < guaranteed, cents, 0)
+            total += deduction / (100 * MONTHS_IN_YEAR)
     return total
