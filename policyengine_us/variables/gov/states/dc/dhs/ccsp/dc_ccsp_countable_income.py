@@ -172,14 +172,10 @@ def adjusted_standards(spm_unit, period, parameters):
     size = spm_unit.sum(members)
     group = spm_unit.household("state_group_str", year)
     adjusted = fpg(size, group, year, parameters)
-    if has_input_for_period(spm_unit.simulation, "dc_ccsp_countable_income", period):
-        income = spm_unit("dc_ccsp_countable_income", period)
-        annual = np.rint(income.astype(np.float64) * 100) * 12 / 100
-    else:
-        sources = parameters(
-            period
-        ).gov.states.dc.dhs.ccsp.income.countable_income.sources
-        annual = annual_family_income(spm_unit, period, members, sources)
+    # Only smaller families use these standards. A unit total includes
+    # income from people outside the applicant's family (§2.5.5).
+    sources = parameters(period).gov.states.dc.dhs.ccsp.income.countable_income.sources
+    annual = annual_family_income(spm_unit, period, members, sources)
     return changed, annual, adjusted, size
 
 
@@ -203,7 +199,7 @@ def fee_ratio(person, period, parameters, members=None):
     cents = annual_family_cents(unit, period, members, sources)
     if has_input_for_period(unit.simulation, "dc_ccsp_countable_income", period):
         monthly = unit("dc_ccsp_countable_income", period).astype(np.float64)
-        cents = where(monthly != 0, np.rint(monthly * 100) * 12, cents)
+        cents = where(~changed & (monthly != 0), np.rint(monthly * 100) * 12, cents)
 
     # The scale prints the top income of each row, 150% of the guideline for
     # the last row without a fee. A cent more belongs to the next row, so

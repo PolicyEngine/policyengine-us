@@ -11,6 +11,7 @@ from policyengine_us.variables.gov.states.dc.dhs.ccsp.eligibility.dc_ccsp_eligib
 from policyengine_us.variables.gov.states.dc.dhs.ccsp.eligibility.qualified_activity_or_need.dc_ccsp_caregiver import (
     caregiver_matches,
     child_rule,
+    shared_only_child,
 )
 
 
@@ -47,14 +48,37 @@ def family_fees(spm_unit, period, parameters, fees):
     year = period.this_year
     caregiver = person("dc_ccsp_caregiver", period)
     child = person("is_child", year)
+    dependent = person("is_tax_unit_dependent", period)
+    head_start = child & person("is_enrolled_in_head_start", year)
+    if head_start.any():
+        # Two returns with one child each can describe sisters or the
+        # parents of both children. Keep the combined schedule until a
+        # relationship establishes which family receives the waiver.
+        unit = person.spm_unit
+        separate_returns = (
+            (person.tax_unit.nb_persons() == 2)
+            & (person.tax_unit.sum(child & dependent) == 1)
+            & (person.marital_unit.nb_persons() == 1)
+        )
+        unclear = (
+            (unit.nb_persons() == 4)
+            & (unit.sum(child) == 2)
+            & (unit.sum(head_start) == 1)
+            & (unit.sum(caregiver & ~child & separate_returns) == 2)
+            & ~unit.any(
+                (person("parent_1_id", year) != 0)
+                | (person("parent_2_id", year) != 0)
+                | (person("own_children_in_household", year) > 0)
+            )
+        )
+        head_start = head_start & ~unclear
     reported = (
-        (child & person("is_enrolled_in_head_start", year))
+        head_start
         | ((child | caregiver) & person("is_experiencing_domestic_violence", year))
         | (caregiver & person("is_in_substance_use_treatment_program", period))
     )
     # A dependent caregiver and their children already belong to the
     # applicant's family under §2.5.5, even in a three-generation home.
-    dependent = person("is_tax_unit_dependent", period)
     dependent_adult = dependent & ~child & ~caregiver
     separate = (person.spm_unit.sum(caregiver & ~dependent) > 1) | person.spm_unit.any(
         dependent_adult
@@ -65,7 +89,8 @@ def family_fees(spm_unit, period, parameters, fees):
     members = family_members(spm_unit, period)
     result = where(person.spm_unit.any(reported & members), 0, fees)
     settled, _ = caregiver_matches(person, period, caregiver)
-    remaining = caregiver & separate & settled
+    # Neither parent should be assessed again without the other (§2.5.5).
+    remaining = caregiver & separate & settled & ~shared_only_child(person, period)
     if not remaining.any():
         return result
 

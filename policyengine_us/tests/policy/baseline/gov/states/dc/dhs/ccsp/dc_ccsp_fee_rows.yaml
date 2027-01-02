@@ -533,3 +533,144 @@
   output:
     # $22,500 < 150% × $21,640. The second family still pays 10 × $10.43.
     dc_ccsp_copay: {2026-01: 104.3000}
+
+- name: Two working parents each count the only child without IDs
+  keywords: &relationships [fee-relationships]
+  period: 2025
+  absolute_error_margin: 0.001
+  input: &counted_child
+    people:
+      mother: &working {<<: *mother, own_children_in_household: 1, employment_income: 28500}
+      father: &working2 {age: 32, person_id: 4, own_children_in_household: 1, employment_income: 28500}
+      baby: &unnamed {<<: *baby, parent_1_id: 0, parent_2_id: 0}
+    tax_units:
+      first: {members: [mother, baby]}
+      second: {members: [father]}
+    spm_units:
+      family: {<<: *family, members: &trio [mother, father, baby]}
+    households:
+      home: {members: *trio, state_code: DC}
+  # $57,000 / $26,650 = 213.9%. 120 × $5.10.
+  output: {dc_ccsp_copay: 612.0000}
+
+- name: One parent ID and two counts include the student parent
+  keywords: *relationships
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &student_home
+    <<: *counted_child
+    people: &student_family
+      mother: {<<: *working, employment_income: 48000}
+      father: &student {<<: *working2, employment_income: 0, is_full_time_student: true}
+      baby: {<<: *unnamed, parent_1_id: 1}
+  # $48,000 / $27,320 = 175.7%. 120 × $3.13.
+  output: {dc_ccsp_copay: 375.6000}
+
+- name: A dependent student is still the second parent
+  keywords: *relationships
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *student_home
+    people:
+      <<: *student_family
+      father: {<<: *student, is_tax_unit_dependent: true}
+    tax_units:
+      first: {members: *trio}
+  # Same three people and income, 120 × $3.13.
+  output:
+    dc_ccsp_caregiver: {2026-01: [true, true, false]}
+    dc_ccsp_copay: 375.6000
+
+- name: The lower earner reports domestic violence
+  keywords: *relationships
+  period: 2025
+  absolute_error_margin: 0.001
+  input: &exempt_home
+    <<: *counted_child
+    people: &exempt_people
+      mother: {<<: *working, employment_income: 4000, is_experiencing_domestic_violence: true}
+      father: {<<: *working2, employment_income: 55000}
+      baby: *unnamed
+  # Section 5.2 waives 120 × $5.33 ($59,000 / $26,650 = 221.4%).
+  output: {dc_ccsp_copay: 0.0000}
+
+- name: The lower earner receives treatment
+  keywords: *relationships
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *exempt_home
+    people:
+      <<: *exempt_people
+      mother: {<<: *working, employment_income: 4000, is_in_substance_use_treatment_program: true}
+  # Section 5.2 waives the same family fee.
+  output: {dc_ccsp_copay: 0.0000}
+
+- name: The monthly total for two families cannot replace either family's wages
+  keywords: *relationships
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *shared
+    people:
+      sister1: {<<: *low_parent, employment_income: 26200}
+      pupil1: *older
+      sister2: {<<: *high_parent, employment_income: 53000}
+      baby2: *other_baby
+    spm_units:
+      unit:
+        <<: *family
+        members: *sisters
+        dc_ccsp_countable_income:
+          2026-01: 6600
+          2026-02: 6600
+          2026-03: 6600
+          2026-04: 6600
+          2026-05: 6600
+          2026-06: 6600
+          2026-07: 6600
+          2026-08: 6600
+          2026-09: 6600
+          2026-10: 6600
+          2026-11: 6600
+          2026-12: 6600
+  # $26,200 < $32,460. $53,000 / $21,640 = 244.9%. 120 × $7.24.
+  output: {dc_ccsp_copay: 868.8000}
+
+- name: Separate returns alone do not identify the Head Start family
+  keywords: *relationships
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &unclear
+    <<: *shared
+    people: &unclear_people
+      sister1: {<<: *low_parent, employment_income: 22000}
+      pupil1: {<<: *pupil, parent_1_id: 0, parent_2_id: 0}
+      sister2: {<<: *high_parent, employment_income: 55000}
+      baby2: {<<: *other_baby, parent_1_id: 0, parent_2_id: 0}
+  # Keep the combined schedule at $77,000 / $33,000 = 233.3%. 120 × ($6.95 + $0.60).
+  output: {dc_ccsp_copay: 906.0000}
+
+- name: IDs identify the two sisters' separate families
+  keywords: *relationships
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *unclear
+    people: {<<: *unclear_people, pupil1: *pupil, baby2: *other_baby}
+  # Only the second family pays. $55,000 / $21,640 = 254.2%. 120 × $7.53.
+  output: {dc_ccsp_copay: 903.6000}
+
+- name: Counts covering both children identify a shared Head Start family
+  keywords: *relationships
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *unclear
+    people:
+      <<: *unclear_people
+      sister1: {<<: *low_parent, employment_income: 22000, own_children_in_household: 2}
+      sister2: {<<: *high_parent, employment_income: 55000, own_children_in_household: 2}
+  # Section 5.2 waives both siblings' fees.
+  output: {dc_ccsp_copay: 0.0000}
