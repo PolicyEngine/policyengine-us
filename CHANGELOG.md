@@ -1,3 +1,18 @@
+## [2.306.86] - 2027-01-02
+
+### Fixed
+
+- From December 2019, Maine child care aid leaves out a child with zero hours or days and no other sign of care when someone else receives care. A bill or a time category can show care even without hours. In Cumberland County in 2026, with $20,000 in wages, a $20,000 center bill and an eight-year-old at home, yearly aid falls from $8,931.52 to $0 if only a 13-year-old attends full time, and from $20,000 to $15,600 if only a four-year-old attends full time. Entering weekly hours for one child also keeps the other children's daily schedules. Until May 2025, a child without any schedule counts as a quarter-time child if a time category is entered for a sibling, and no longer as part-time.
+- From 2025, New Mexico's low income comprehensive tax rebate isn't paid if everybody who could claim it on the return was in custody in more than six calendar months of the year.
+  From July 2024, a pregnant woman whose only children can't get New Mexico's cash aid because of their immigration status gets the grant for one person in her last three months.
+- Texas energy assistance uses each person's reported annual Medicare Part B premium when deducting Medicare payments from Social Security.
+  From 2024, only qualified members determine the poverty guideline for eligibility and the benefit tier in mixed households. Adults' income still counts whatever their immigration status.
+  Households without a qualified member receive nothing in any year. Both income tests keep full household size through 2023. In 2024, the median income test also uses qualified household size. The annual calculation counts qualifying citizens of Micronesia, the Marshall Islands and Palau for all of 2024. A severely disabled US citizen and a Micronesian partner with $14,000 in wages and $3,000 in electricity bills receive $2,300 even if a decision before March 9 would have paid $2,200.
+  Texas uses the same qualification rules for older adults, people with disabilities and young children when deciding how many bills to pay. A 70-year-old Micronesian resident with no income and $3,000 in bills receives $2,400 for 2024 even though a decision before March 9 would have paid nothing.
+  From 2023, a qualified member who reports a means-tested veterans pension qualifies the household whatever its income. From 2024, the pension doesn't count as income.
+  Three kinds of homes can end further from the law until repairs due January 15, 2027. Somebody from a country with a Compact of Free Association whose aid was decided before March 9, 2024, counts as qualified for all of 2024: a citizen with $14,000 of wages and a disabled partner from such a country get $2,300 instead of $1,200. A veteran with a means-tested pension and other veterans benefits in one year gets $1,800 instead of $1,200 for 2026, because nobody can enter the two apart. And in a home with two tax returns, a veteran with such a pension and a private survivor's pension gets $1,800 instead of $1,500.
+
+
 ## [2.306.85] - 2027-01-02
 
 ### Fixed
