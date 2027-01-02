@@ -1,0 +1,195 @@
+- name: A child whose disabled parent receives SSI keeps the one-person grant
+  # 441-41.26(2)"d" excludes the parent's $1,500. $1,000 <= $2,000.
+  # The parent's $700 SSI is excluded too. $183 - $0 = $183.
+  period: 2026-01
+  input:
+    people:
+      parent: &parent {age: 32, person_id: 1, is_disabled: true, ssi: 700, bank_account_assets: 1_500}
+      child: &child {age: 8, person_id: 3, parent_1_id: 1, bank_account_assets: 1_000}
+    tax_units:
+      family: &family {members: [parent, child]}
+    spm_units:
+      family: *family
+    households:
+      family: &home {members: [parent, child], state_code: IA}
+  output:
+    ia_fip_resources_eligible: true
+    ia_fip: 183
+
+- name: An SSI parent beside a parent without SSI and a family reporting only total cash
+  # Without SSI both balances count ($2,500 > $2,000). An undivided
+  # $2,500 stays over the limit. The first child's $1,000 still gives $183.
+  period: 2026-01
+  input:
+    people:
+      parent: *parent
+      child: *child
+      other: &other {age: 32, person_id: 4, ssi: 0, bank_account_assets: 1_500}
+      theirs: &theirs {age: 8, person_id: 5, parent_1_id: 4, bank_account_assets: 1_000}
+      third: {age: 32, person_id: 6, ssi: 700}
+      youngest: {age: 8, person_id: 7, parent_1_id: 6}
+    tax_units:
+      family: *family
+      other: &pair {members: [other, theirs]}
+      third: {members: [third, youngest]}
+    spm_units:
+      family: *family
+      other: *pair
+      third: {members: [third, youngest], spm_unit_cash_assets: 2_500}
+    households:
+      family: *home
+      other: &neighbor {members: [other, theirs], state_code: IA}
+      third: {members: [third, youngest], state_code: IA}
+  output:
+    ia_fip_resources_eligible: [true, false, false]
+    ia_fip: [183, 0, 0]
+
+- name: The parent without SSI comes first and the SSI parent also owns land
+  # $2,500 > $2,000. The SSI parent's land and savings are both excluded,
+  # leaving the same $1,000 and $183 grant for the child.
+  period: 2026-01
+  input:
+    people:
+      other: *other
+      theirs: *theirs
+      parent:
+        <<: *parent
+        ia_fip_available_real_estate_equity: 3_000
+      child: *child
+    tax_units:
+      other: *pair
+      family: *family
+    spm_units:
+      other: *pair
+      family: *family
+    households:
+      other: *neighbor
+      family: *home
+  output:
+    ia_fip: [0, 183]
+
+- name: Two unmarried parents with one child each and distinct absent parents
+  # Manual 4-C p. 53 and 441-41.28(2). Two groups of two, each with
+  # $719 of need and $361 basic needs. $361 + $361 = $722.
+  period: 2026-01
+  input:
+    people:
+      first: &first {age: 32, person_id: 1, ia_fip_reported_caretaker_role: PARENT}
+      second: &second {age: 34, person_id: 2, ia_fip_reported_caretaker_role: PARENT}
+      older: &older {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 91}
+      younger: &younger {age: 6, person_id: 8, parent_1_id: 2, parent_2_id: 92}
+    tax_units: &taxes
+      a: &a {members: [first, older]}
+      b: &b {members: [second, younger]}
+    spm_units:
+      both: &both {members: [first, older, second, younger]}
+    households:
+      both: &together {members: [first, older, second, younger], state_code: IA}
+  output:
+    ia_fip_standard_of_need: 1_438
+    ia_fip_payment_standard: 722
+    ia_fip: 722
+
+- name: Independent families followed by a neighbor above the asset limit
+  # $361 twice. The unrelated pair has $1,500 + $1,000 > $2,000.
+  period: 2026-01
+  input:
+    people:
+      first: *first
+      second: *second
+      older: *older
+      younger: *younger
+      other: *other
+      theirs: *theirs
+    tax_units:
+      a: *a
+      b: *b
+      other: *pair
+    spm_units:
+      both: *both
+      other: *pair
+    households:
+      both: *together
+      other: *neighbor
+  output:
+    ia_fip: [722, 0]
+
+- name: A neighbor above the asset limit followed by two independent families
+  # $2,500 > $2,000 for the neighbor. $361 + $361 for the two families.
+  period: 2026-01
+  input:
+    people:
+      other: *other
+      theirs: *theirs
+      first: *first
+      second: *second
+      older: *older
+      younger: *younger
+    tax_units:
+      other: *pair
+      a: *a
+      b: *b
+    spm_units:
+      other: *pair
+      both: *both
+    households:
+      other: *neighbor
+      both: *together
+  output:
+    ia_fip: [0, 722]
+
+- name: The younger child has both parents at home
+  # A common child makes one family of four. $495 - $0 = $495.
+  period: 2026-01
+  input:
+    people:
+      first: *first
+      second: *second
+      older: *older
+      younger: {age: 6, person_id: 8, parent_1_id: 2, parent_2_id: 1}
+    tax_units: *taxes
+    spm_units:
+      both: *both
+    households:
+      both: *together
+  output:
+    ia_fip: 495
+
+- name: One family's child has savings above the applicant limit
+  # $2,001 > $2,000. Only the other family gets its $361.
+  period: 2026-01
+  input:
+    people:
+      first: *first
+      second: *second
+      older:
+        <<: *older
+        bank_account_assets: 2_001
+      younger: *younger
+    tax_units: *taxes
+    spm_units:
+      both: *both
+    households:
+      both: *together
+  output:
+    ia_fip_resources_eligible: true
+    ia_fip: 361
+
+- name: One parent receives Social Security above that family's standard
+  # $4,800 / 12 = $400 > $361. The second family keeps its $361.
+  period: 2026-01
+  input:
+    people:
+      first:
+        <<: *first
+        social_security: 4_800
+      second: *second
+      older: *older
+      younger: *younger
+    tax_units: *taxes
+    spm_units:
+      both: *both
+    households:
+      both: *together
+  output:
+    ia_fip: 361

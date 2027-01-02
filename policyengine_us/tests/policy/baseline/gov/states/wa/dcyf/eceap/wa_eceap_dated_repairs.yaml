@@ -1,0 +1,260 @@
+- name: A dependent teenager's wages count only when the teenager is a parent.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: {2025: 27_000, 2026: 27_000}}
+      child: {age: 4}
+      teen: {age: 16, employment_income: {2025: 18_000}}
+      other: {age: 35, employment_income: {2025: 27_000, 2026: 27_000}}
+      preschooler: {age: 4}
+      young_parent: {age: 16, own_children_in_household: 1, employment_income: {2025: 18_000}}
+    tax_units:
+      first: {members: [parent, child, teen]}
+      second: {members: [other, preschooler, young_parent]}
+    spm_units:
+      first: {members: [parent, child, teen], tanf: {2025: 0, 2026: 0}}
+      second: {members: [other, preschooler, young_parent], tanf: {2025: 0, 2026: 0}}
+    households:
+      first: {members: [parent, child, teen], state_code: WA}
+      second: {members: [other, preschooler, young_parent], state_code: WA}
+  output:
+    # PAO-44(1). $27,000 < $139,313 × .84 × .36 = $42,128.25.
+    # With a parent marker retain $27,000 + $18,000 = $45,000.
+    # Keep the model's previous $0 for the second family. Under PAO-44
+    # only the 16-year-old parent's $18,000 counts, giving $15,638.
+    # Naming her as the child's ECEAP parent separates the families.
+    wa_eceap: [0, 15_638.0000, 0, 0, 0, 0]
+
+- name: A named teenage parent's railroad annuity counts but Social Security does not.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 17, person_id: 1, employment_income: {2025: 20_000}, railroad_benefits: {2025: 10_000}}
+      child: {age: 1, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      other: {age: 17, person_id: 3, employment_income: {2025: 20_000}, social_security: {2025: 10_000}}
+      toddler: {age: 1, person_id: 4, wa_eceap_parent_or_guardian_1_id: 3}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other, toddler]}
+    spm_units:
+      # Test the income route without independent Basic Food eligibility.
+      first: {members: [parent, child], tanf: {2025: 0}, is_snap_eligible: false, snap: 0}
+      second: {members: [other, toddler], tanf: {2025: 0}, is_snap_eligible: false, snap: 0}
+    households:
+      first: {members: [parent, child], state_code: WA}
+      second: {members: [other, toddler], state_code: WA}
+  output:
+    # PAO-45(4)(h). $20,000 + $10,000 = $30,000 exceeds $21,640 × 1.30
+    # but falls below $139,313 × .68 × .50 from July. $20,000 passes both.
+    # $23,645 / 12 = $1,970.4167 monthly, or $11,822.50 for July–December.
+    wa_birth_to_three_eceap:
+      2026-06: [0, 0, 0, 1_970.4167]
+      2026-07: [0, 1_970.4167, 0, 1_970.4167]
+
+- name: A resident spouse claimed by a grandparent counts but an age-inferred partner does not.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 22, person_id: 1, employment_income: {2025: 15_200, 2026: 76_000}}
+      child: {age: 1, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_applicant_family_size: 3}
+      spouse: {age: 21, is_tax_unit_dependent: true, employment_income: {2025: 79_000, 2026: 0}}
+      grandparent: {age: 51, employment_income: {2025: 99_000, 2026: 99_000}}
+      other: {age: 22, person_id: 3, employment_income: {2025: 15_200, 2026: 76_000}}
+      toddler: {age: 1, person_id: 4, wa_eceap_parent_or_guardian_1_id: 3, wa_eceap_applicant_family_size: 3}
+      adult: {age: 21, employment_income: {2025: 79_000, 2026: 0}}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      single: {members: [grandparent]}
+      first_child: {members: [child]}
+      inferred: {members: [other, adult], is_couple_inferred_from_ages: true}
+      second_child: {members: [toddler]}
+    tax_units:
+      first: {members: [parent, child]}
+      grand: {members: [grandparent, spouse]}
+      second: {members: [other, toddler, adult]}
+    spm_units:
+      first: {members: [parent, child, spouse, grandparent], tanf: {2025: 0, 2026: 0}}
+      second: {members: [other, toddler, adult], tanf: {2025: 0, 2026: 0}}
+    households:
+      first: {members: [parent, child, spouse, grandparent], state_code: WA}
+      second: {members: [other, toddler, adult], state_code: WA}
+  output:
+    # PAO-42(1)(a). $15,200 + $79,000 = $94,200 exceeds both $27,320 × 1.30
+    # and $139,313 × .84 × .50. The inferred pair keeps only $15,200.
+    # $23,645 / 12 = $1,970.4167.
+    wa_birth_to_three_eceap:
+      2026-06: [0, 0, 0, 0, 0, 1_970.4167, 0]
+      2026-07: [0, 0, 0, 0, 0, 1_970.4167, 0]
+
+# PAO-44. For three people $30,000 + $15,000 exceeds $27,320 × 1.30
+# but is below $139,313 × .84 × .50. July–December pays six months
+# at $23,645 / 12 = $1,970.4167, or $11,822.50 in all.
+- name: A teenage mother's own child count identifies her as a parent.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      father: &father {age: 20, employment_income: {2025: 30_000}}
+      mother: &mother {age: 17, employment_income: {2025: 15_000}, own_children_in_household: 1}
+      baby: &baby {age: 1}
+    tax_units:
+      family: &family {members: [father, mother, baby]}
+    spm_units:
+      family: &parents {members: [father, mother, baby], tanf: {2025: 0, 2026: 0}, is_snap_eligible: false, snap: 0}
+    households:
+      family: &home {members: [father, mother, baby], state_code: WA}
+  output:
+    wa_birth_to_three_eceap: &half_year
+      2026-06: [0, 0, 0]
+      2026-07: [0, 0, 1_970.4167]
+      2026: [0, 0, 11_822.5000]
+
+- name: A later family's parent flag leaves the mother's wages in income.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      father: *father
+      mother: *mother
+      baby: *baby
+      other: &other {age: 35, is_parent: true}
+    tax_units:
+      family: *family
+      other: &single {members: [other]}
+    spm_units:
+      family: *parents
+      other: &alone {members: [other], tanf: {2025: 0, 2026: 0}, is_snap_eligible: false, snap: 0}
+    households:
+      family: *home
+      other: &other_home {members: [other], state_code: WA}
+  output:
+    wa_birth_to_three_eceap:
+      2026-06: [0, 0, 0, 0]
+      2026-07: [0, 0, 1_970.4167, 0]
+      2026: [0, 0, 11_822.5000, 0]
+
+- name: An earlier family's parent flag leaves the mother's wages in income.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      other: *other
+      father: *father
+      mother: *mother
+      baby: *baby
+    tax_units:
+      other: *single
+      family: *family
+    spm_units:
+      other: *alone
+      family: *parents
+    households:
+      other: *other_home
+      family: *home
+  output:
+    wa_birth_to_three_eceap:
+      2026-06: [0, 0, 0, 0]
+      2026-07: [0, 0, 0, 1_970.4167]
+      2026: [0, 0, 0, 11_822.5000]
+
+- name: A lone teenage parent's wages count without a parent flag.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 17, employment_income: {2025: 30_000}}
+      baby: *baby
+    tax_units:
+      family: {members: [parent, baby]}
+    spm_units:
+      family: {members: [parent, baby], tanf: {2025: 0, 2026: 0}, is_snap_eligible: false, snap: 0}
+    households:
+      family: {members: [parent, baby], state_code: WA}
+  output:
+    # $28,132 < $30,000 < $139,313 × .68 × .50 = $47,366.42.
+    wa_birth_to_three_eceap:
+      2026-06: [0, 0]
+      2026-07: [0, 1_970.4167]
+      2026: [0, 11_822.5000]
+
+- name: A teenage spouse's wages count without a child count.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      father: *father
+      mother: {age: 17, employment_income: {2025: 15_000}}
+      baby: *baby
+    marital_units:
+      couple: {members: [father, mother]}
+      child: {members: [baby]}
+    tax_units:
+      family: *family
+    spm_units:
+      family: *parents
+    households:
+      family: *home
+  output:
+    wa_birth_to_three_eceap: *half_year
+
+# $27,000 alone passes the three-person limit of $42,128.25.
+- name: Only the preschooler has an explicit dependent flag.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: &worker {age: 35, employment_income: {2025: 27_000, 2026: 27_000}}
+      child: {age: 4, is_tax_unit_dependent: true}
+      teen: &teen {age: 16, employment_income: {2025: 18_000}}
+    tax_units:
+      family: &siblings {members: [parent, child, teen]}
+    spm_units:
+      family: &preschool {members: [parent, child, teen], tanf: {2025: 0, 2026: 0}}
+    households:
+      family: &siblings_home {members: [parent, child, teen], state_code: WA}
+  output:
+    wa_eceap: [0, 15_638.0000, 0]
+
+- name: A later family's dependent flag leaves the sibling's wages out.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: *worker
+      child: {age: 4}
+      teen: *teen
+      other: &dependent {age: 16, is_tax_unit_dependent: true}
+    tax_units:
+      family: *siblings
+      other: *single
+    spm_units:
+      family: *preschool
+      other: *alone
+    households:
+      family: *siblings_home
+      other: *other_home
+  output:
+    wa_eceap: [0, 15_638.0000, 0, 0]
+
+- name: An earlier family's dependent flag leaves the sibling's wages out.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      other: *dependent
+      parent: *worker
+      child: {age: 4}
+      teen: *teen
+    tax_units:
+      other: *single
+      family: *siblings
+    spm_units:
+      other: *alone
+      family: *preschool
+    households:
+      other: *other_home
+      family: *siblings_home
+  output:
+    wa_eceap: [0, 0, 15_638.0000, 0]

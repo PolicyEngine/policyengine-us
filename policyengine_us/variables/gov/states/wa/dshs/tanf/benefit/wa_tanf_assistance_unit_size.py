@@ -191,7 +191,7 @@ def _part_time_student_counts(person, student, period, parameters):
 
     year = period.this_year
     spm_unit = person.spm_unit
-    support_paid, care = _support_and_care_costs(spm_unit, period)
+    support_paid, care = _support_and_care_costs(spm_unit, period, parameters)
     has_wages = person("tanf_gross_earned_income", period) > 0
     could_be_parent = _may_have_own_child_in_unit(person, period)
     older_student = (

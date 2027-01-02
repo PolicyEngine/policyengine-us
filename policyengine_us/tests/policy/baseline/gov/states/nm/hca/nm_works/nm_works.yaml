@@ -149,3 +149,85 @@
   output:
     # $439 - $437 = $2.
     nm_works: 2
+
+- name: NM pregnant citizen with an undocumented six-year-old qualifies through pregnancy alone
+  period: 2026-10
+  input:
+    people:
+      mother: &pregnant_applicant
+        age: {2026: 35}
+        immigration_status: {2026: CITIZEN}
+        is_pregnant: {2026: true}
+        current_pregnancy_month:
+          2026-04: 1
+          2026-05: 2
+          2026-06: 3
+          2026-07: 4
+          2026-08: 5
+          2026-09: 6
+          2026-10: 7
+          2026-11: 8
+          2026-12: 9
+        nm_works_pregnancy_medically_verified: &verified
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+        nm_works_unborn_child_eligible: *verified
+      child: &excluded_child {age: {2026: 6}, immigration_status: {2026: UNDOCUMENTED}}
+    tax_units:
+      first: &first_group {members: [mother, child]}
+    spm_units:
+      first: *first_group
+    households:
+      first: &first_home {members: [mother, child], state_code: {2026: NM}}
+  output:
+    # 8.102.400.12(B)(1) and state plan 9.3-9.4. Only the mother
+    # participates from month seven. October to December: 3 x $327 = $981.
+    nm_works_pregnancy_only: true
+    nm_works:
+      2026-09: 0.0000
+      2026-10: 327.0000
+      2026-11: 327.0000
+      2026-12: 327.0000
+
+- name: NM pregnant mothers with an undocumented child and a citizen child in separate homes
+  period: 2026-10
+  input:
+    people:
+      mother: *pregnant_applicant
+      child: *excluded_child
+      neighbor: *pregnant_applicant
+      citizen: &included_child {age: {2026: 6}, immigration_status: {2026: CITIZEN}}
+    tax_units:
+      first: *first_group
+      second: &second_group {members: [neighbor, citizen]}
+    spm_units: {first: *first_group, second: *second_group}
+    households:
+      first: *first_home
+      second: &second_home {members: [neighbor, citizen], state_code: {2026: NM}}
+  output:
+    # With zero income, the one- and two-person standards pay $327 and $439.
+    nm_works_pregnancy_only: [true, false]
+    nm_works: [327.0000, 439.0000]
+
+- name: NM pregnant mothers with a citizen child and an undocumented child in separate homes
+  period: 2026-10
+  input:
+    people:
+      neighbor: *pregnant_applicant
+      citizen: *included_child
+      mother: *pregnant_applicant
+      child: *excluded_child
+    tax_units: {second: *second_group, first: *first_group}
+    spm_units: {second: *second_group, first: *first_group}
+    households: {second: *second_home, first: *first_home}
+  output:
+    # The citizen child keeps the first household at the two-person standard.
+    nm_works_pregnancy_only: [false, true]
+    nm_works: [439.0000, 327.0000]

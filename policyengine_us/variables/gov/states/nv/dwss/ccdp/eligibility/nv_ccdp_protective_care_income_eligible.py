@@ -1,6 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states.nv.dwss.ccdp.eligibility.nv_ccdp_protective_care_group import (
     child_of_foster_teen,
+    foster_parent_is_minor,
     nv_ccdp_child_in_month,
 )
 from policyengine_us.variables.gov.states.nv.dwss.ccdp.eligibility._nv_ccdp_income import (
@@ -34,7 +36,10 @@ class nv_ccdp_protective_care_income_eligible(Variable):
         served, teen = child_of_foster_teen(person, period, parameters)
         pupil = np.zeros(person.count, dtype=bool)
         pupil[teen[served]] = True
-        pupil &= person("is_in_k12_school", year)
+        school = person("is_in_k12_school", year) | ~reported(
+            person, "is_in_k12_school", year
+        )
+        pupil &= school & foster_parent_is_minor(person, period, parameters)
         annual_income = annual_income - pupil * person("employment_income", year)
         group_income = np.bincount(group, weights=annual_income)[group]
         monthly_income = nv_ccdp_monthly_income(group_income)

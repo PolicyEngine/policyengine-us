@@ -1,0 +1,230 @@
+# Louisiana SNAP Policy Manual E-281-SNAP-PO: a household is categorically eligible when
+# all members get FITAP, KCSP or SSI. That includes a FITAP recipient "whose benefits are
+# less than $10" and the payee for KCSP. Such a household has no asset test.
+# https://public.powerdms.com/LADCFS/documents/398402
+- name: FITAP family of two whose $6 grant isn't paid, with $3,500 in savings
+  # The flat amount for two is $376. $376 - $370 = $6, below the $10 minimum.
+  period: 2026-12
+  absolute_error_margin: 0.01
+  input: &small_grant
+    people:
+      parent: &parent
+        age: {2026: 30}
+        unemployment_compensation: {2026: 4_440}
+      child: {age: {2026: 4}}
+    spm_units:
+      spm_unit: &unit
+        members: [parent, child]
+        snap_assets: {2026: 3_500}
+        snap_utility_allowance_type: NONE
+    tax_units: {tax_unit: {members: [parent, child]}}
+    households: {household: {members: [parent, child], state_code: {2026: LA}}}
+  output:
+    la_fitap_eligible: true
+    la_fitap: 0
+    la_snap_cash_aid_covers_household: true
+    # SNAP leaves out the savings of cash aid recipients.
+    snap_countable_resources: 0
+    meets_snap_categorical_eligibility: true
+    # $370 - $217 = $153. 30% is $45.90, up to $46, and $562 - $46 = $516.
+    snap: 516
+
+- name: The same family doesn't take up FITAP
+  period: 2026-12
+  input:
+    <<: *small_grant
+    spm_units:
+      spm_unit:
+        <<: *unit
+        takes_up_tanf_if_eligible: {2026: false}
+  output:
+    la_snap_cash_aid_covers_household: false
+    snap: 0
+
+- name: The same family with an entered payment of $0
+  period: 2026-12
+  input:
+    <<: *small_grant
+    spm_units:
+      spm_unit:
+        <<: *unit
+        tanf: {2026: 0}
+  output:
+    la_snap_cash_aid_covers_household: false
+
+- name: Aunt and a child with a kinship care subsidy, $3,500 in savings
+  period: 2026-12
+  input: &kinship
+    people:
+      aunt: &aunt {age: {2026: 45}}
+      child: &kinship_child
+        age: {2026: 8}
+        la_fitap_receives_kinship_care_subsidy: {2026: true}
+    spm_units:
+      spm_unit: {members: [aunt, child], snap_assets: {2026: 3_500}}
+    tax_units: {tax_unit: {members: [aunt, child]}}
+    households: {household: {members: [aunt, child], state_code: {2026: LA}}}
+  output:
+    la_snap_cash_aid_covers_household: true
+    snap_countable_resources: 0
+    meets_snap_categorical_eligibility: true
+
+- name: Aunt, uncle and a child with a kinship care subsidy have only one payee
+  period: 2026-12
+  input:
+    people:
+      aunt: *aunt
+      uncle: {age: {2026: 47}}
+      child: *kinship_child
+    spm_units:
+      spm_unit: {members: [aunt, uncle, child], snap_assets: {2026: 3_500}}
+    tax_units: {tax_unit: {members: [aunt, uncle, child]}}
+    households: {household: {members: [aunt, uncle, child], state_code: {2026: LA}}}
+  output:
+    la_snap_cash_aid_covers_household: false
+    meets_snap_categorical_eligibility: false
+
+- name: Uncle on SSI, aunt named as payee
+  period: 2026-12
+  input:
+    people:
+      aunt: {age: {2026: 45}, la_fitap_is_kinship_care_payee: {2026: true}}
+      uncle: {age: {2026: 47}, receives_ssi: true}
+      child: *kinship_child
+    spm_units:
+      spm_unit: {members: [aunt, uncle, child], snap_assets: {2026: 3_500}}
+    tax_units: {tax_unit: {members: [aunt, uncle, child]}}
+    households: {household: {members: [aunt, uncle, child], state_code: {2026: LA}}}
+  output:
+    la_snap_cash_aid_covers_household: true
+
+- name: The aunt on SSI is the payee, so nothing covers the uncle
+  period: 2026-12
+  input:
+    people:
+      aunt: {age: {2026: 45}, receives_ssi: true, la_fitap_is_kinship_care_payee: {2026: true}}
+      uncle: {age: {2026: 47}}
+      child: *kinship_child
+    spm_units:
+      spm_unit: {members: [aunt, uncle, child], snap_assets: {2026: 3_500}}
+    tax_units: {tax_unit: {members: [aunt, uncle, child]}}
+    households: {household: {members: [aunt, uncle, child], state_code: {2026: LA}}}
+  output:
+    la_snap_cash_aid_covers_household: false
+
+- name: One adult on SSI, no payee named
+  period: 2026-12
+  input:
+    people:
+      aunt: {age: {2026: 45}, receives_ssi: true}
+      uncle: {age: {2026: 47}}
+      child: *kinship_child
+    spm_units:
+      spm_unit: {members: [aunt, uncle, child], snap_assets: {2026: 3_500}}
+    tax_units: {tax_unit: {members: [aunt, uncle, child]}}
+    households: {household: {members: [aunt, uncle, child], state_code: {2026: LA}}}
+  output:
+    la_snap_cash_aid_covers_household: false
+
+- name: A family without cash aid isn't covered
+  period: 2026-12
+  input:
+    people:
+      parent: {age: {2026: 30}, employment_income: {2026: 24_000}}
+      child: {age: {2026: 8}}
+    spm_units:
+      spm_unit: {members: [parent, child], snap_assets: {2026: 3_500}}
+    tax_units: {tax_unit: {members: [parent, child]}}
+    households: {household: {members: [parent, child], state_code: {2026: LA}}}
+  output:
+    la_snap_cash_aid_covers_household: false
+    meets_snap_categorical_eligibility: false
+
+- name: The $6 grant beside another home that enters its own TANF
+  period: 2026-12
+  input:
+    people:
+      parent: *parent
+      child: {age: {2026: 4}}
+      other_parent: *parent
+      other_child: {age: {2026: 4}}
+    spm_units:
+      first: {members: [parent, child], snap_assets: {2026: 3_500}}
+      second: {members: [other_parent, other_child], snap_assets: {2026: 3_500}, tanf: {2026: 0}}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    households:
+      first: {members: [parent, child], state_code: {2026: LA}}
+      second: {members: [other_parent, other_child], state_code: {2026: LA}}
+  output:
+    la_snap_cash_aid_covers_household: [true, false]
+
+- name: An enrolled family enters the $0 that it is paid
+  period: 2026-12
+  input:
+    <<: *small_grant
+    spm_units:
+      spm_unit:
+        <<: *unit
+        tanf: {2026: 0}
+        is_tanf_enrolled: {2026-12: true}
+  output:
+    la_snap_cash_aid_covers_household: true
+
+- name: A grown brother without aid in the home of the $6 family
+  # 7 CFR 273.8(e)(17) leaves out the parent's savings, but the brother's count.
+  period: 2026-12
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        tax_unit_role_input: {2026: HEAD}
+        unemployment_compensation: {2026: 4_440}
+        bank_account_assets: {2026: 3_500}
+      child: {age: {2026: 10}, tax_unit_role_input: {2026: DEPENDENT}}
+      brother: {age: {2026: 20}, tax_unit_role_input: {2026: DEPENDENT}, bank_account_assets: {2026: 400}}
+    spm_units: {spm_unit: {members: [parent, child, brother]}}
+    tax_units: {tax_unit: {members: [parent, child, brother]}}
+    marital_units: {m1: {members: [parent]}, m2: {members: [child]}, m3: {members: [brother]}}
+    households: {household: {members: [parent, child, brother], state_code: {2026: LA}}}
+  output:
+    la_fitap_outside_filing_unit: [false, false, true]
+    la_snap_cash_aid_recipient: [true, true, false]
+    la_snap_cash_aid_covers_household: false
+    snap_countable_resources: 400
+    meets_snap_categorical_eligibility: true
+
+- name: The $6 family says that it isn't enrolled
+  period: 2026-12
+  input:
+    <<: *small_grant
+    spm_units:
+      spm_unit:
+        <<: *unit
+        is_tanf_enrolled: {2026: false}
+  output:
+    la_snap_cash_aid_covers_household: false
+
+- name: The $6 family says that it takes FITAP up and enters $0
+  period: 2026-12
+  input:
+    <<: *small_grant
+    spm_units:
+      spm_unit:
+        <<: *unit
+        takes_up_tanf_if_eligible: {2026: true}
+        tanf: {2026: 0}
+  output:
+    la_snap_cash_aid_covers_household: true
+
+- name: An entered tanf_if_takes_up of $0 doesn't speak against aid
+  period: 2026-12
+  input:
+    <<: *small_grant
+    spm_units:
+      spm_unit:
+        <<: *unit
+        tanf_if_takes_up: {2026: 0}
+  output:
+    la_snap_cash_aid_covers_household: true
