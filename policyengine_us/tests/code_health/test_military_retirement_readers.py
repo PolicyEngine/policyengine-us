@@ -54,6 +54,9 @@ ALLOWED_PYTHON_FILES = {
     "variables/gov/hhs/tanf/cash/income/_military_pension.py": (
         "adds both parts, because an entered total makes other people's total read zero"
     ),
+    "variables/gov/states/de/dhss/tanf/income/unearned/de_tanf_gross_unearned_income.py": (
+        "reads both parts of the total only where nobody entered the person's total, because another family's entry blanks it"
+    ),
     "variables/gov/states/il/dhs/ccap/il_ccap_countable_military_retirement_pay.py": (
         "Illinois CCAP counts retired pay but exempts federal survivor benefits under 01.02.03(27)"
     ),
