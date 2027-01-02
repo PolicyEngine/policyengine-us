@@ -2027,3 +2027,59 @@
     # 30 < 7 x 52 / 12. Even 18.5 x 30 x 795 / 5,550 = 79.5 < 80.
     # Only January to May qualify. 5 x (298 - ceil(0.3 x (900 - 209))).
     snap: 450
+
+- name: Kansas worker without December wages entered lives alone
+  keywords: [paid_month_hours]
+  period: 2026
+  input:
+    people:
+      adult: &missing_december
+        age: 35
+        weekly_hours_worked_before_lsr: 25
+        weeks_worked: 36
+        snap_abawd_countable_months_used: 3
+        employment_income: 7200
+        monthly_employment_income: {2026-01: 555, 2026-02: 555, 2026-03: 555, 2026-04: 555, 2026-05: 555, 2026-06: 555, 2026-07: 645, 2026-08: 645, 2026-09: 645, 2026-10: 645, 2026-11: 645}
+    tax_units: *one_adult
+    spm_units: *one_adult
+    households:
+      single: *ks_home
+  output:
+    # 25 x 36 / 12 = 75 hours, below 80, with all three months used.
+    snap: 0
+
+- name: Kansas worker without December wages entered beside a yearly default
+  keywords: [paid_month_hours]
+  period: 2026
+  input:
+    people:
+      worker: *missing_december
+      other: &yearly_default {age: 35, monthly_employment_income: {2026: -1}, snap_abawd_countable_months_used: 3}
+    tax_units: &worker_first
+      one: {members: [worker]}
+      two: {members: [other]}
+    spm_units: *worker_first
+    households:
+      one: {members: [worker], state_code: KS}
+      two: {members: [other], state_code: KS}
+  output:
+    # The other home supplies no hours. The worker still averages 75 < 80.
+    snap: [0, 0]
+
+- name: Kansas yearly default before a worker without December wages entered
+  keywords: [paid_month_hours]
+  period: 2026
+  input:
+    people:
+      other: *yearly_default
+      worker: *missing_december
+    tax_units: &worker_last
+      one: {members: [other]}
+      two: {members: [worker]}
+    spm_units: *worker_last
+    households:
+      one: {members: [other], state_code: KS}
+      two: {members: [worker], state_code: KS}
+  output:
+    # Reversing the homes leaves both below 80 hours (0 and 75).
+    snap: [0, 0]

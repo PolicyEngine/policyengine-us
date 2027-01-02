@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.usda.snap.income.wa_rca_for_possible_snap_member import (
     left_out_students,
@@ -78,6 +79,11 @@ def hours_in_paid_months(person, year, pay, weekly_hours):
     usual = person("weekly_hours_worked_before_lsr", year)
     weeks = person("weeks_worked", year)
     months = year.get_subperiods(MONTH)
+    # Another person's yearly default can carry November into a blank
+    # December. Estimate hours only from the worker's own entries.
+    complete = np.all(
+        [reported(person, "monthly_employment_income", m) for m in months], axis=0
+    )
     wages = np.array(
         [person("monthly_employment_income", m) for m in months], dtype=np.float64
     )
@@ -100,7 +106,7 @@ def hours_in_paid_months(person, year, pay, weekly_hours):
     share = where(filled & (month * paid >= FULL_MONTH_SHARE * total), 1, share)
     hours = usual * where(weeks > 0, min_(share, 1), 1)
     # Keep usual hours when the annual averaging option is off.
-    hours = where(pay > 0, max_(weekly_hours, hours), weekly_hours)
+    hours = where(complete & (pay > 0), max_(weekly_hours, hours), weekly_hours)
     # In 64 bits a stored average of 80 hours a month would fall just short.
     return hours.astype(weekly_hours.dtype)
 
