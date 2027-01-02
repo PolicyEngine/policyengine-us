@@ -240,8 +240,8 @@
   period: 2026
   input: &married
     people:
-      teen: *pregnant
-      spouse: {age: 19}
+      teen: {<<: *pregnant, is_tax_unit_spouse: true}
+      spouse: {age: 19, is_tax_unit_head: true}
     marital_units:
       couple: &couple {members: [teen, spouse]}
     tax_units:
@@ -259,8 +259,75 @@
   input:
     <<: *married
     people:
-      teen: {age: 17, wy_power_emancipated: true}
-      spouse: {age: 19, is_pregnant: true}
+      teen: {age: 17, wy_power_emancipated: true, is_tax_unit_spouse: true}
+      spouse: {age: 19, is_pregnant: true, is_tax_unit_head: true}
   output:
     # The pregnant spouse qualifies the pair. Table II pays 6 × (847 + 882) = 10,374.
     wy_power: 10374.0000
+
+- name: POWER applicant with a spouse on SSI and an emancipated only child
+  period: 2026
+  input: &ssi_home
+    people:
+      parent: &first_parent {age: 39, person_id: 1}
+      spouse: &ssi_parent {age: 38, person_id: 3, ssi: 3600} # 12 × 300
+      teen: *teen
+    marital_units:
+      parents: &parents {members: [parent, spouse]}
+      teen: *teen_only
+    tax_units:
+      home: &trio {members: [parent, spouse, teen]}
+    spm_units:
+      home: *trio
+    households:
+      home: &trio_home {members: [parent, spouse, teen], state_code: WY}
+  output:
+    # Ch. 1 §9(a)(iii) excludes the teen. Adult SSI gives no §503 claim.
+    # No dependent child in any month, so 12 × 0 = 0.
+    wy_power_parent_of_ssi_child: {2026-01: [false, false, false]}
+    wy_power: 0.0000
+
+- name: POWER applicant with a spouse on SSI beside an unrelated eligible family
+  period: 2026
+  input:
+    people:
+      parent: *first_parent
+      spouse: *ssi_parent
+      teen: *teen
+      adult: *adult
+      pupil: *pupil
+    marital_units:
+      parents: *parents
+      teen: *teen_only
+      adult: {members: [adult]}
+      pupil: {members: [pupil]}
+    tax_units:
+      home: *trio
+      other: *other
+    spm_units:
+      home: *trio
+      other: *other
+    households:
+      home: *trio_home
+      other: *second
+  output:
+    # §9(a)(iii) and §503 give the first family 12 × 0 = 0.
+    # Table II pays the unrelated pair 6 × (847 + 882) = 10,374.
+    wy_power: [0.0000, 10374.0000]
+
+- name: POWER applicant with a spouse on SSI and an emancipated nonstudent turning 18 in July
+  period: 2026
+  input:
+    <<: *ssi_home
+    people:
+      parent: *first_parent
+      spouse: *ssi_parent
+      teen:
+        <<: *teen
+        age: 18
+        is_full_time_student: false
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+  output:
+    # Emancipated through June under §9(a)(iii), then a nonstudent at 18
+    # under W.S. 42-2-104(b). No §503 claim, so 6 × 0 + 6 × 0 = 0.
+    wy_power: {2026-06: 0.0000, 2026-07: 0.0000, 2026: 0.0000}
