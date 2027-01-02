@@ -18,13 +18,16 @@ class is_optional_senior_or_disabled_income_eligible(Variable):
         "for its optional pathway for aged, blind, or disabled individuals who "
         "are not otherwise SSI-eligible. The limits are income maxima, so "
         "income exactly equal to the limit qualifies, except in states whose "
-        "rules require income below the limit (Idaho and Oregon)."
+        "rules require income below the limit (Idaho and Oregon). Alaska first "
+        "rounds monthly income to the nearest dollar."
     )
     definition_period = YEAR
     reference = (
         "https://uscode.house.gov/us/usc/t42/s1396a/#m",
         "https://ch461rules.odhs.oregon.gov/rules/461-155-0250.pdf#page=1",
         "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=39",
+        "https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.40.350&secEnd=7.40.350",
+        "https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.100.400&secEnd=7.100.400",
     )
 
     def formula(person, period, parameters):
@@ -42,10 +45,16 @@ class is_optional_senior_or_disabled_income_eligible(Variable):
         income_limit = person(
             "medicaid_optional_senior_or_disabled_income_limit", period
         )
+        state = person.household("state_code_str", period)
+        # Alaska adds the month's countable income and rounds the total "to the
+        # nearest dollar" (7 AAC 40.350(3), applied by 7 AAC 100.400(a)(19)).
+        # Fixing the cents first keeps an exact half dollar rounding up.
+        monthly_income = np.round(income / MONTHS_IN_YEAR, 2)
+        whole_dollar_income = np.floor(monthly_income + 0.5) * MONTHS_IN_YEAR
+        income = where(state == "AK", whole_dollar_income, income)
         # Most states cover income at or below the limit; Idaho requires
         # allowances that "are more than their income" (IDAPA 16.03.05.500)
         # and Oregon adjusted income "below the standard" (OAR 461-155-0250(3)).
-        state = person.household("state_code_str", period)
         p = parameters(
             period
         ).gov.hhs.medicaid.eligibility.categories.senior_or_disabled.income.limit
