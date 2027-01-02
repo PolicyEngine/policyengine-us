@@ -296,3 +296,99 @@
       b: {<<: *full_may, acp_may_2024_discount: 14.01}
   # DA 24-342 limits May to $14. Add min(discount, $14) to 4 x $24.
   output: {acp: [109.9900, 110.0000]}
+
+- name: Household TANF meals from January beside reported approval for ACP
+  period: 2023
+  input:
+    people: &school_families {a: *parent, c: *pupil, b: *parent, d: *pupil}
+    tax_units: *families
+    households: &non_tribal_fl
+      a: {members: [a, c], state_code: FL, is_on_tribal_land: false}
+      b: {members: [b, d], state_code: FL, is_on_tribal_land: false}
+    spm_units:
+      a: &january_tanf
+        members: [a, c]
+        broadband_cost: 1440
+        # Isolate reported December SNAP from a calculated TANF-based allotment.
+        snap: 0
+        receives_tanf: {2023-01: true, 2023-07: true}
+        receives_snap: {2023-12: true}
+      b: &reported_meals
+        members: [b, d]
+        broadband_cost: 1440
+        snap: 0
+        is_approved_for_free_or_reduced_price_school_meals: true
+  # 7 CFR 245.6(c)(1) and 47 USC 1752. January and July TANF cover
+  # both school years. Each family receives 12 x $30 = $360.
+  output: {acp: [360.0000, 360.0000]}
+
+- name: Household TANF meals from January after reported approval for ACP
+  period: 2023
+  input:
+    people: *school_families
+    tax_units: *families
+    households: *non_tribal_fl
+    spm_units:
+      a: {<<: *reported_meals, members: [a, c]}
+      b: {<<: *january_tanf, members: [b, d]}
+  # Independent approval and January/July TANF each give 12 x $30 = $360.
+  output: {acp: [360.0000, 360.0000]}
+
+- name: Household TANF meals from January beside reported approval for EBB
+  period: 2021
+  input:
+    people: *school_families
+    tax_units: *families
+    households: *non_tribal_fl
+    spm_units:
+      a: &ebb_tanf
+        <<: *january_tanf
+        receives_tanf: {2021-01: true, 2021-07: true}
+        receives_snap: {2021-12: true}
+      b: *reported_meals
+  # Both qualify before the May launch. May–December EBB pays 8 x $50 = $400.
+  output: {ebb: [400.0000, 400.0000]}
+
+- name: Household TANF meals from January after reported approval for EBB
+  period: 2021
+  input:
+    people: *school_families
+    tax_units: *families
+    households: *non_tribal_fl
+    spm_units:
+      a: {<<: *reported_meals, members: [a, c]}
+      b: {<<: *ebb_tanf, members: [b, d]}
+  # Both approvals cover all eight funded months, 8 x $50 = $400 each.
+  output: {ebb: [400.0000, 400.0000]}
+
+- name: Household TANF meals from April beside reported approval for ACP
+  period: 2023
+  input:
+    people: *school_families
+    tax_units: *families
+    households: *non_tribal_fl
+    spm_units:
+      a: &april_tanf
+        <<: *january_tanf
+        receives_tanf: {2023-04: true, 2023-07: true}
+      b: *reported_meals
+  # April TANF covers April–June and July TANF covers July–December.
+  # 9 x $30 = $270 versus 12 x $30 = $360 for independent approval.
+  output:
+    acp: [270.0000, 360.0000]
+    acp_monthly:
+      2023-03: [0.0000, 30.0000]
+      2023-04: [30.0000, 30.0000]
+      2023-05: [30.0000, 30.0000]
+
+- name: Household TANF meals from April after reported approval for ACP
+  period: 2023
+  input:
+    people: *school_families
+    tax_units: *families
+    households: *non_tribal_fl
+    spm_units:
+      a: {<<: *reported_meals, members: [a, c]}
+      b: {<<: *april_tanf, members: [b, d]}
+  # Independent approval gives 12 x $30 = $360. April–December gives 9 x $30 = $270.
+  output: {acp: [360.0000, 270.0000]}
