@@ -1,26 +1,129 @@
-- name: Living in SF, Neither eligible for federal or state eitc
+# SFHSA's 2024 application requires a claimed federal EITC (or a CalEITC for an
+# ITIN filer) and at least one qualifying dependent child.
+
+- name: San Francisco parent with neither credit
   period: 2023
   input:
-    county_str: SAN_FRANCISCO_COUNTY_CA
-    ca_eitc_eligible: false
-    eitc_eligible: false
+    people:
+      parent: {age: 35, employment_income: 0}
+      child: {age: 8}
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        eitc: 0
+        ca_eitc: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+        county_str: SAN_FRANCISCO_COUNTY_CA
   output:
     ca_sf_wftc: 0
 
-- name: Living in SF, Eligible for state eitc
+- name: San Francisco parent who claims the CalEITC only
   period: 2023
   input:
-    county_str: SAN_FRANCISCO_COUNTY_CA
-    ca_eitc_eligible: true
-    eitc_eligible: false
+    people:
+      parent: {age: 35, employment_income: 0}
+      child: {age: 8}
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        eitc: 0
+        ca_eitc: 100
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+        county_str: SAN_FRANCISCO_COUNTY_CA
   output:
     ca_sf_wftc: 250
 
-- name: Don't live in SF, Eligible for federal eitc
+- name: Parent outside San Francisco who claims the federal EITC
   period: 2023
   input:
-    county_str: ALPINE_COUNTY_CA
-    ca_eitc_eligible: false
-    eitc_eligible: true
+    people:
+      parent: {age: 35, employment_income: 0}
+      child: {age: 8}
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        eitc: 100
+        ca_eitc: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+        county_str: ALPINE_COUNTY_CA
   output:
     ca_sf_wftc: 0
+
+- name: San Francisco parent with wages in the federal EITC range
+  period: 2024
+  input:
+    people:
+      parent: {age: 35, employment_income: 36_000}
+      child: {age: 8}
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+        county_str: SAN_FRANCISCO_COUNTY_CA
+  output:
+    ca_sf_wftc: 250
+
+- name: San Francisco parent with wages above the federal EITC range
+  period: 2024
+  input:
+    people:
+      parent: {age: 35, employment_income: 200_000}
+      child: {age: 8}
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+        county_str: SAN_FRANCISCO_COUNTY_CA
+  output:
+    eitc: 0
+    ca_eitc: 0
+    ca_sf_wftc: 0
+
+- name: San Francisco worker without a child who receives both credits
+  period: 2024
+  input:
+    people:
+      worker: {age: 35, employment_income: 9_000}
+    tax_units:
+      tax_unit:
+        members: [worker]
+    households:
+      household:
+        members: [worker]
+        state_code: CA
+        county_str: SAN_FRANCISCO_COUNTY_CA
+  output:
+    ca_sf_wftc: 0
+
+- name: San Francisco parent with an ITIN who claims the CalEITC
+  period: 2024
+  input:
+    people:
+      parent: {age: 35, employment_income: 15_000, ssn_card_type: NONE, has_tin: true}
+      child: {age: 8, ssn_card_type: NONE, has_tin: true}
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+        county_str: SAN_FRANCISCO_COUNTY_CA
+  output:
+    eitc: 0
+    ca_sf_wftc: 250
