@@ -12,13 +12,8 @@ from policyengine_us.variables.gov.states.nm.hca.nm_works.eligibility.nm_works_e
     support_through_noncitizen,
 )
 
-OWN_INCOME = [
-    "nm_works_countable_earned_income",
-    "nm_works_countable_unearned_income",
-]
 
-
-def nm_works_deemed_income(spm_unit, period, parameters):
+def deemed_income_fraction(spm_unit, period, parameters):
     # 8.102.520.13(B) to (D) NMAC, the same text since November 15, 2007.
     person = spm_unit.members
     ineligible = ineligible_noncitizen(person, period, parameters)
@@ -36,7 +31,7 @@ def nm_works_deemed_income(spm_unit, period, parameters):
     income = max_(earned - p.work_incentive.non_member.amount * scale, 0) + unearned
     total = spm_unit.sum(where(ineligible, income, 0))
     members = spm_unit.sum(person("nm_works_eligible_group_member", period))
-    return total * members / (scale * max_(members + spm_unit.sum(ineligible), 1))
+    return total * members, max_(members + spm_unit.sum(ineligible), 1)
 
 
 class nm_works_countable_income(Variable):
@@ -53,9 +48,18 @@ class nm_works_countable_income(Variable):
     defined_for = StateCode.NM
 
     def formula(spm_unit, period, parameters):
-        return add(spm_unit, period, OWN_INCOME) + nm_works_deemed_income(
-            spm_unit, period, parameters
-        )
+        # 8.102.620.9(B)(4) NMAC drops cents only after combining income.
+        # Recover annual half-cents from the 50% disregard only if they
+        # reproduce the monthly value exactly, preserving finer inputs.
+        scale = 100 * MONTHS_IN_YEAR
+        earned = spm_unit("nm_works_countable_earned_income", period)
+        half_cents = np.rint(earned * scale * 2) / 2
+        wages = where(half_cents / scale == earned, half_cents, earned * scale)
+        unearned = spm_unit("nm_works_countable_unearned_income", period)
+        cents = np.rint(unearned * scale)
+        other = where(cents / scale == unearned, cents, unearned * scale)
+        share, people = deemed_income_fraction(spm_unit, period, parameters)
+        return ((wages + other) * people + share) / (scale * people)
 
 
 def floor_nm_works_countable_income(income):

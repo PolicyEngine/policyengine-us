@@ -614,3 +614,40 @@
     # 8.102.620.9(B)(4). 12 x ($663 - $377) = $3,432.
     # $641 exceeds both $549 (9 months) and $550 (3 months).
     nm_works: [3_432, 0]
+
+- name: NM Works 2026 grant one cent below, at and above 100 dollars from three sources
+  period: 2026
+  absolute_error_margin: 0.00005
+  input:
+    people:
+      a: &wages_pension {age: 35, person_id: 1, employment_income_before_lsr: 2_460.24, pension_income: 359.52}
+      b: &prorated_wages {age: 34, person_id: 2, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 2_040.36}
+      c: {age: 7, parent_1_id: 1, parent_2_id: 2}
+      d: {<<: *wages_pension, person_id: 4, pension_income: 359.64}
+      e: {<<: *prorated_wages, person_id: 5}
+      f: {age: 7, parent_1_id: 4, parent_2_id: 5}
+      g: {<<: *wages_pension, person_id: 7, pension_income: 359.76}
+      h: {<<: *prorated_wages, person_id: 8}
+      i: {age: 7, parent_1_id: 7, parent_2_id: 8}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [d, e]}
+      third: {members: [g, h]}
+      child1: {members: [c]}
+      child2: {members: [f]}
+      child3: {members: [i]}
+    tax_units: &three_sources
+      below: {members: [a, b, c]}
+      exact: {members: [d, e, f]}
+      above: {members: [g, h, i]}
+    spm_units: *three_sources
+    households:
+      below: {members: [a, b, c], state_code: NM}
+      exact: {members: [d, e, f], state_code: NM}
+      above: {members: [g, h, i], state_code: NM}
+  output:
+    # 8.102.520.12-.13 NMAC. ($205.02 - $125)/2 = $40.01 and
+    # ($170.03 - $125) x 2/3 = $30.02. Add $29.96, $29.97 or $29.98.
+    nm_works_countable_income: {2026-01: [99.9900, 100.0000, 100.0100]}
+    # 8.102.620.9(B)(4). 12 x ($439 - $99) or 12 x ($439 - $100).
+    nm_works: [4_080, 4_068, 4_068]
