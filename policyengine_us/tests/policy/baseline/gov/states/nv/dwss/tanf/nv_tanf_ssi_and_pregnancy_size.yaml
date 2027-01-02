@@ -1424,3 +1424,91 @@
     # A-332 and C-140: 12 x $254 for a child alone, $418 monthly with a
     # presumed relative (gaps 45 and 46), or $320 monthly with a father in the case.
     nv_tanf: [3048.0000, 3048.0000, 5016.0000, 5016.0000, 3840.0000, 3048.0000]
+
+- name: An SSI parent and a secondary pupil beside a student
+  keywords: [payee_repair]
+  period: 2026
+  input:
+    people:
+      parent: &school_parent {age: 63, person_id: 1, receives_ssi: true}
+      pupil: &linked_pupil {age: 18, is_in_secondary_school: true, parent_1_id: 1}
+      neighbor: &student_neighbor {age: 30, is_full_time_student: true}
+    spm_units:
+      family: &school_family {members: [parent, pupil]}
+      other: &neighbor_unit {members: [neighbor]}
+    households:
+      family: &school_home {<<: *school_family, state_code: NV}
+      other: &neighbor_home {<<: *neighbor_unit, state_code: NV}
+  output:
+    # A-323, A-332(5), C-140: only the pupil counts, 12 x $254.
+    # The unrelated student has no child and gets nothing.
+    nv_tanf: [3048.0000, 0.0000]
+
+- name: A student beside an SSI parent and a secondary pupil
+  keywords: [payee_repair]
+  period: 2026
+  input:
+    people:
+      neighbor: *student_neighbor
+      parent: *school_parent
+      pupil: *linked_pupil
+    spm_units: {other: *neighbor_unit, family: *school_family}
+    households: {other: *neighbor_home, family: *school_home}
+  output:
+    # A-323, A-332(5), C-140: no child next door, 12 x $254 for the pupil.
+    nv_tanf: [0.0000, 3048.0000]
+
+- name: An outside aunt and a secondary pupil beside a student
+  keywords: [payee_repair]
+  period: 2026
+  input:
+    people:
+      aunt: &school_aunt {<<: *aunt42, employment_income_before_lsr: 48000}
+      pupil: &unlinked_pupil {age: 18, is_in_secondary_school: true}
+      neighbor: *student_neighbor
+    spm_units:
+      family: &pupil_unit {members: [aunt, pupil]}
+      other: *neighbor_unit
+    households:
+      family: &pupil_home {<<: *pupil_unit, state_code: NV}
+      other: *neighbor_home
+  output:
+    # A-323, A-630, C-140: $48,000 / 12 exceeds both one-child ceilings
+    # ($3,587 and $3,658). The other home has no child.
+    nv_tanf: [0.0000, 0.0000]
+
+- name: A student beside an outside aunt and a secondary pupil
+  keywords: [payee_repair]
+  period: 2026
+  input:
+    people:
+      neighbor: *student_neighbor
+      aunt: *school_aunt
+      pupil: *unlinked_pupil
+    spm_units: {other: *neighbor_unit, family: *pupil_unit}
+    households: {other: *neighbor_home, family: *pupil_home}
+  output:
+    # A-323, A-630, C-140: no child next door, $4,000 exceeds $3,587 and $3,658.
+    nv_tanf: [0.0000, 0.0000]
+
+- name: A monthly age next door leaves the aunt and secondary pupils at their own ages
+  keywords: [payee_repair]
+  period: 2026-01
+  input:
+    people:
+      aunt: {age: {"2026": 42}, nv_tanf_support_status: OUTSIDE_NO_DUTY}
+      a: {age: {"2026": 17}, is_in_secondary_school: {"2026": true}}
+      b: {age: {"2026": 18}, is_in_secondary_school: {"2026": true}}
+      c: {age: {"2026": 19}, is_in_secondary_school: {"2026": true}}
+      d: {age: {"2026": 20}, is_in_secondary_school: {"2026": true}}
+      neighbor: {age_in_month: 30}
+    spm_units:
+      family: &school_ages {members: [aunt, a, b, c, d]}
+      other: *neighbor_unit
+    households:
+      family: {<<: *school_ages, state_code: {"2026": NV}}
+      other: {<<: *neighbor_unit, state_code: {"2026": NV}}
+  output:
+    # A-323 covers secondary pupils under 19. Only the aunt is outside under A-630.
+    nv_tanf_is_dependent_child: [false, true, true, false, false, false]
+    nv_tanf_exclude_outside_earnings: [true, false, false, false, false, false]

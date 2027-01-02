@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
@@ -123,7 +126,7 @@ class nv_tanf_exclude_outside_earnings(Variable):
         adult_age = parameters(
             period
         ).gov.hhs.tanf.cash.eligibility.age_limit.non_student
-        adult = person("age_in_month", period) >= adult_age
+        adult = each_age_in_month(person, period) >= adult_age
         return adult & ~child & ~parent & (outside | determined)
 
 

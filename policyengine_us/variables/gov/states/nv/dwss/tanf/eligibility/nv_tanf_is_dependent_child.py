@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 
 
 class nv_tanf_is_dependent_child(Variable):
@@ -19,11 +25,15 @@ class nv_tanf_is_dependent_child(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-        age = person("age_in_month", period)
+        age = each_age_in_month(person, period)
         year = period.this_year
         secondary_school = person("is_in_secondary_school", year) | person(
             "is_in_k12_school", year
         )
-        full_time_secondary = secondary_school & person("is_full_time_student", year)
+        full_time_secondary = secondary_school & where(
+            reported(person, "is_full_time_student", year),
+            person("is_full_time_student", year),
+            True,
+        )
         child_age = (age < p.non_student) | ((age < p.student) & full_time_secondary)
         return person("nv_tanf_is_assistance_unit_member", period) & child_age

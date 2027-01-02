@@ -201,7 +201,7 @@ def nv_tanf_has_other_adult_or_parent(spm_unit, period, parameters):
     person = spm_unit.members
     outside = person("nv_tanf_exclude_outside_earnings", period)
     adult_age = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit.non_student
-    adult = person("age_in_month", period) >= adult_age
+    adult = each_age_in_month(person, period) >= adult_age
     child = person("nv_tanf_is_dependent_child", period)
     parent = person("nv_tanf_is_obligated_parent", period)
     # A-332: a nonmember who meets the citizenship requirement is another payee.
