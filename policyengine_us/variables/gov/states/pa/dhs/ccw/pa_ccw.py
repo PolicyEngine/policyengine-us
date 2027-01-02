@@ -45,6 +45,18 @@ class pa_ccw(Variable):
                 person("childcare_attending_days_per_month", year) > 0
             )
             # Inputs span all families. Each family is judged by its own.
+            priced = reports_childcare_charge(person, year)
+            missing = in_care & ~priced
+            remainder = total - spm_unit.sum(charges)
+            # One blank price is determined even when the remainder is zero.
+            infer = (
+                (total > 0)
+                & (remainder >= 0)
+                & (spm_unit.sum(missing) == 1)
+                & spm_unit.any(in_care & priced)
+            )
+            inferred = missing & spm_unit.project(infer)
+            charges = where(inferred, spm_unit.project(remainder), charges)
             maximum = person("pa_ccw_maximum_monthly_payment", period)
             maximum_cents = np.rint(maximum.astype(np.float64) * 100 * MONTHS_IN_YEAR)
             add_on = "pa_ccw_daily_add_on"
@@ -66,7 +78,7 @@ class pa_ccw(Variable):
                 & spm_unit.all(
                     where(
                         in_care,
-                        reports_childcare_charge(person, year),
+                        priced | inferred,
                         (charges == 0) | sibling,
                     )
                 )

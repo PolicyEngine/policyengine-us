@@ -139,7 +139,8 @@
     spm_units:
       unit: *small
   output:
-    pa_ccw: 1_044.0000  # Family bill 1,200 - 156
+    # Manual 305.4.1. The remaining bill is 14,400 - 14,400 = 0.
+    pa_ccw: 818.0000  # min(1,200, 974) + 0 - 156
 
 - name: Case 9, family total only.
   period: 2026-01
@@ -336,8 +337,9 @@
       c: &home_c {<<: *erie, members: *c}
       d: &home_d {<<: *erie, members: *d}
   output:
-    # Subtract 156 from 974 + 400, 1,600, 800 + 400 and 1,200 respectively.
-    pa_ccw: [1_218.0000, 1_444.0000, 1_044.0000, 1_044.0000]
+    # D has 14,400 - 14,400 = 0 left for the pupil under manual 305.4.1.
+    # Subtract 156 from 974 + 400, 1,600, 800 + 400 and 974 + 0 respectively.
+    pa_ccw: [1_218.0000, 1_444.0000, 1_044.0000, 818.0000]
 
 - name: Case 20, reverse the four families.
   period: 2026-01
@@ -360,8 +362,9 @@
     spm_units: {d: *unit_d, c: *unit_c, b: *unit_b, a: *unit_a}
     households: {d: *home_d, c: *home_c, b: *home_b, a: *home_a}
   output:
-    # Subtract 156 from 1,200, 800 + 400, 1,600 and 974 + 400 respectively.
-    pa_ccw: [1_044.0000, 1_044.0000, 1_444.0000, 1_218.0000]
+    # D has 14,400 - 14,400 = 0 left for the pupil under manual 305.4.1.
+    # Subtract 156 from 974 + 0, 800 + 400, 1,600 and 974 + 400 respectively.
+    pa_ccw: [818.0000, 1_044.0000, 1_444.0000, 1_218.0000]
 
 # Manual 305.4.1, Erie, January 2025. The first two children get
 # min(2,400 / 12, 20 * (48.70 + 13.20)) + min(20,000 / 12, 20 * 32.18)
@@ -422,3 +425,62 @@
     # No second award. A gets 843.60 - 37 * 52 / 12. B's actual bills
     # are 14,856 and 7,544, both covered, so (22,400 - 37 * 52) / 12.
     pa_ccw: [683.2667, 1706.3333]
+
+# Manual 305.4.1. With no copayment the annual limits are
+# (48.70 + 13.20) * 240 = 14,856 and 32.18 * 240 = 7,723.20.
+- name: Care case, the total determines the toddler bill.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &residual
+    <<: *home
+    people: &partial
+      mother: *mother
+      toddler: &missing_toddler {<<: *unpriced_toddler, pa_ccw_daily_add_on: 13.20}
+      pupil: &priced_pupil {<<: *pupil, pre_subsidy_childcare_expenses: 3_000}
+    spm_units:
+      unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 23_000}
+    households:
+      home: &waived {<<: *erie, is_homeless: true}
+  output:
+    pa_ccw: 1_488.0000  # (min(23000 - 3000, 14856) + 3000) / 12
+
+- name: Care case, the total determines the school bill.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *residual
+    people:
+      mother: *mother
+      toddler: {<<: *missing_toddler, pre_subsidy_childcare_expenses: 20_000}
+      pupil: {<<: *unpriced, pa_ccw_daily_add_on: 0}
+    spm_units:
+      unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 22_000}
+  output:
+    pa_ccw: 1_404.6667  # (min(20000, 14856) + min(22000 - 20000, 7723.20)) / 12
+
+- name: Care case, residual prices a cent below, at and a cent above the cap.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: *mother
+      a2: *missing_toddler
+      a3: *priced_pupil
+      b1: *mother
+      b2: *missing_toddler
+      b3: *priced_pupil
+      c1: *mother
+      c2: *missing_toddler
+      c3: *priced_pupil
+    tax_units: {a: *tax_a, b: *tax_b, c: *tax_c}
+    spm_units:
+      a: {<<: *tax_a, spm_unit_pre_subsidy_childcare_expenses: 17_855.99}
+      b: {<<: *tax_b, spm_unit_pre_subsidy_childcare_expenses: 17_856}
+      c: {<<: *tax_c, spm_unit_pre_subsidy_childcare_expenses: 17_856.01}
+    households:
+      a: {<<: *home_a, is_homeless: true}
+      b: {<<: *home_b, is_homeless: true}
+      c: {<<: *home_c, is_homeless: true}
+  output:
+    # (min(total - 3000, 14856) + 3000) / 12
+    pa_ccw: [1487.9992, 1488.0000, 1488.0000]
