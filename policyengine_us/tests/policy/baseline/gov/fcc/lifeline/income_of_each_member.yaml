@@ -1,0 +1,201 @@
+# 47 CFR 54.409(a)(1): income "at or below 135%". For twelve people in 2025 that
+# is 1.35 x (15,650 + 11 x 5,500) = $102,802.50. The stored wages of the first
+# home add up to $102,802.505, which isn't a cent above the limit.
+- name: Twelve people at the limit before a home with an entered ratio
+  period: 2025
+  input:
+    people:
+      exact_1: {age: 45, employment_income: 65_600.02, ssi: 0, medicaid_enrolled: false}
+      exact_2: {age: 44, employment_income: 33_000.01, ssi: 0, medicaid_enrolled: false}
+      exact_3: {age: 19, is_tax_unit_dependent: true, employment_income: 4_202.47, ssi: 0, medicaid_enrolled: false}
+      exact_4: {age: 4, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      exact_5: {age: 5, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      exact_6: {age: 6, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      exact_7: {age: 7, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      exact_8: {age: 8, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      exact_9: {age: 9, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      exact_10: {age: 10, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      exact_11: {age: 11, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      exact_12: {age: 12, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      above_1: {age: 45, employment_income: 65_600.02, ssi: 0, medicaid_enrolled: false}
+      above_2: {age: 44, employment_income: 33_000.01, ssi: 0, medicaid_enrolled: false}
+      above_3: {age: 19, is_tax_unit_dependent: true, employment_income: 4_202.48, ssi: 0, medicaid_enrolled: false}
+      above_4: {age: 4, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      above_5: {age: 5, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      above_6: {age: 6, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      above_7: {age: 7, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      above_8: {age: 8, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      above_9: {age: 9, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      above_10: {age: 10, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      above_11: {age: 11, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      above_12: {age: 12, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      adult: {age: 45, ssi: 0, medicaid_enrolled: false}
+    tax_units:
+      exact: {members: [exact_1, exact_2, exact_3, exact_4, exact_5, exact_6, exact_7, exact_8, exact_9, exact_10, exact_11, exact_12]}
+      above: {members: [above_1, above_2, above_3, above_4, above_5, above_6, above_7, above_8, above_9, above_10, above_11, above_12]}
+      entered: {members: [adult]}
+    families:
+      exact: {members: [exact_1, exact_2, exact_3, exact_4, exact_5, exact_6, exact_7, exact_8, exact_9, exact_10, exact_11, exact_12]}
+      above: {members: [above_1, above_2, above_3, above_4, above_5, above_6, above_7, above_8, above_9, above_10, above_11, above_12]}
+      entered: {members: [adult]}
+    spm_units:
+      exact: {members: [exact_1, exact_2, exact_3, exact_4, exact_5, exact_6, exact_7, exact_8, exact_9, exact_10, exact_11, exact_12], snap: 0, phone_cost: 600}
+      above: {members: [above_1, above_2, above_3, above_4, above_5, above_6, above_7, above_8, above_9, above_10, above_11, above_12], snap: 0, phone_cost: 600}
+      entered: {members: [adult], snap: 0, phone_cost: 600, fcc_fpg_ratio: 1}
+    households:
+      exact: {members: [exact_1, exact_2, exact_3, exact_4, exact_5, exact_6, exact_7, exact_8, exact_9, exact_10, exact_11, exact_12], state_code: WY}
+      above: {members: [above_1, above_2, above_3, above_4, above_5, above_6, above_7, above_8, above_9, above_10, above_11, above_12], state_code: WY}
+      entered: {members: [adult], state_code: WY}
+  output:
+    # 65,600.02 + 33,000.01 + 4,202.47 = 102,802.50. The second home has a cent more.
+    is_lifeline_income_eligible: [true, false, true]
+    lifeline: [111, 0, 111]
+
+- name: Twelve people at the limit after a home with an entered ratio
+  period: 2025
+  input:
+    people:
+      adult: {age: 45, ssi: 0, medicaid_enrolled: false}
+      above_1: {age: 45, employment_income: 65_600.02, ssi: 0, medicaid_enrolled: false}
+      above_2: {age: 44, employment_income: 33_000.01, ssi: 0, medicaid_enrolled: false}
+      above_3: {age: 19, is_tax_unit_dependent: true, employment_income: 4_202.48, ssi: 0, medicaid_enrolled: false}
+      above_4: {age: 4, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      above_5: {age: 5, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      above_6: {age: 6, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      above_7: {age: 7, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      above_8: {age: 8, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      above_9: {age: 9, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      above_10: {age: 10, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      above_11: {age: 11, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      above_12: {age: 12, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      exact_1: {age: 45, employment_income: 65_600.02, ssi: 0, medicaid_enrolled: false}
+      exact_2: {age: 44, employment_income: 33_000.01, ssi: 0, medicaid_enrolled: false}
+      exact_3: {age: 19, is_tax_unit_dependent: true, employment_income: 4_202.47, ssi: 0, medicaid_enrolled: false}
+      exact_4: {age: 4, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      exact_5: {age: 5, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      exact_6: {age: 6, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      exact_7: {age: 7, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      exact_8: {age: 8, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      exact_9: {age: 9, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      exact_10: {age: 10, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      exact_11: {age: 11, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+      exact_12: {age: 12, is_tax_unit_dependent: true, ssi: 0, medicaid_enrolled: false}
+    tax_units:
+      entered: {members: [adult]}
+      above: {members: [above_1, above_2, above_3, above_4, above_5, above_6, above_7, above_8, above_9, above_10, above_11, above_12]}
+      exact: {members: [exact_1, exact_2, exact_3, exact_4, exact_5, exact_6, exact_7, exact_8, exact_9, exact_10, exact_11, exact_12]}
+    families:
+      entered: {members: [adult]}
+      above: {members: [above_1, above_2, above_3, above_4, above_5, above_6, above_7, above_8, above_9, above_10, above_11, above_12]}
+      exact: {members: [exact_1, exact_2, exact_3, exact_4, exact_5, exact_6, exact_7, exact_8, exact_9, exact_10, exact_11, exact_12]}
+    spm_units:
+      entered: {members: [adult], snap: 0, phone_cost: 600, fcc_fpg_ratio: 1}
+      above: {members: [above_1, above_2, above_3, above_4, above_5, above_6, above_7, above_8, above_9, above_10, above_11, above_12], snap: 0, phone_cost: 600}
+      exact: {members: [exact_1, exact_2, exact_3, exact_4, exact_5, exact_6, exact_7, exact_8, exact_9, exact_10, exact_11, exact_12], snap: 0, phone_cost: 600}
+    households:
+      entered: {members: [adult], state_code: WY}
+      above: {members: [above_1, above_2, above_3, above_4, above_5, above_6, above_7, above_8, above_9, above_10, above_11, above_12], state_code: WY}
+      exact: {members: [exact_1, exact_2, exact_3, exact_4, exact_5, exact_6, exact_7, exact_8, exact_9, exact_10, exact_11, exact_12], state_code: WY}
+  output:
+    is_lifeline_income_eligible: [true, false, true]
+    lifeline: [111, 0, 111]
+
+# 47 CFR 54.400(f): care benefits that are taxable (IRC 129, 152(b)(1)) count in
+# the federal income. California counts income "whether taxable or non-taxable",
+# so it counts the benefits either way, and once.
+- name: A dependent's taxed care benefits end the federal discount in California
+  period: 2025
+  input:
+    people:
+      phone_parent: {age: 45, employment_income: 26_000, ssi: 0, medicaid_enrolled: false}
+      phone_child: {age: 25, is_tax_unit_dependent: true, employment_income: 4_000, dependent_care_employer_benefits: 2_000, taxable_dependent_care_benefits_reported: 2_000, ssi: 0, medicaid_enrolled: false}
+      internet_parent: {age: 45, employment_income: 26_000, ssi: 0, medicaid_enrolled: false}
+      internet_child: {age: 25, is_tax_unit_dependent: true, employment_income: 4_000, dependent_care_employer_benefits: 2_000, taxable_dependent_care_benefits_reported: 2_000, ssi: 0, medicaid_enrolled: false}
+      untaxed_parent: {age: 45, employment_income: 26_000, ssi: 0, medicaid_enrolled: false}
+      untaxed_child: {age: 25, is_tax_unit_dependent: true, employment_income: 4_000, dependent_care_employer_benefits: 2_000, taxable_dependent_care_benefits_reported: 0, ssi: 0, medicaid_enrolled: false}
+    tax_units:
+      phone: {members: [phone_parent, phone_child]}
+      internet: {members: [internet_parent, internet_child]}
+      untaxed: {members: [untaxed_parent, untaxed_child]}
+    families:
+      phone: {members: [phone_parent, phone_child]}
+      internet: {members: [internet_parent, internet_child]}
+      untaxed: {members: [untaxed_parent, untaxed_child]}
+    spm_units:
+      phone: {members: [phone_parent, phone_child], snap: 0, phone_cost: 600}
+      internet: {members: [internet_parent, internet_child], snap: 0, broadband_cost: 600}
+      untaxed: {members: [untaxed_parent, untaxed_child], snap: 0, broadband_cost: 600}
+    households:
+      phone: {members: [phone_parent, phone_child], state_code: CA, is_on_tribal_land: false}
+      internet: {members: [internet_parent, internet_child], state_code: CA, is_on_tribal_land: false}
+      untaxed: {members: [untaxed_parent, untaxed_child], state_code: CA, is_on_tribal_land: false}
+  output:
+    # Taxed benefits: 26,000 + 4,000 = 30,000, above 1.35 x 21,150 = 28,552.50
+    # and below California's 31,700. 12 x 19 = 228 for a phone, nothing for
+    # internet. Untaxed benefits leave 28,000 and the federal test is met.
+    lifeline: [228, 0, 228]
+
+- name: An entered ratio already holds a dependent's taxed care benefits
+  period: 2025
+  input:
+    people:
+      ratio_parent: {age: 45, employment_income: 28_000, ssi: 0, medicaid_enrolled: false}
+      ratio_child: {age: 25, is_tax_unit_dependent: true, employment_income: 4_000, dependent_care_employer_benefits: 2_000, taxable_dependent_care_benefits_reported: 2_000, ssi: 0, medicaid_enrolled: false}
+      calc_parent: {age: 45, employment_income: 28_000, ssi: 0, medicaid_enrolled: false}
+      calc_child: {age: 25, is_tax_unit_dependent: true, employment_income: 4_000, dependent_care_employer_benefits: 2_000, taxable_dependent_care_benefits_reported: 2_000, ssi: 0, medicaid_enrolled: false}
+    tax_units:
+      ratio: {members: [ratio_parent, ratio_child]}
+      calc: {members: [calc_parent, calc_child]}
+    families:
+      ratio: {members: [ratio_parent, ratio_child]}
+      calc: {members: [calc_parent, calc_child]}
+    spm_units:
+      ratio: {members: [ratio_parent, ratio_child], snap: 0, phone_cost: 600, fcc_fpg_ratio: 1.513}
+      calc: {members: [calc_parent, calc_child], snap: 0, phone_cost: 600}
+    households:
+      ratio: {members: [ratio_parent, ratio_child], state_code: CA, is_on_tribal_land: false}
+      calc: {members: [calc_parent, calc_child], state_code: CA, is_on_tribal_land: false}
+  output:
+    # 28,000 + 4,000 = 32,000, or about 1.513 x 21,150. That is above 31,700 and within
+    # 32,600 from June: 7 x 19 = 133.
+    lifeline: [133, 133]
+
+- name: An entered ratio after a home without one
+  period: 2025
+  input:
+    people:
+      calc_parent: {age: 45, employment_income: 28_000, ssi: 0, medicaid_enrolled: false}
+      calc_child: {age: 25, is_tax_unit_dependent: true, employment_income: 4_000, dependent_care_employer_benefits: 2_000, taxable_dependent_care_benefits_reported: 2_000, ssi: 0, medicaid_enrolled: false}
+      ratio_parent: {age: 45, employment_income: 28_000, ssi: 0, medicaid_enrolled: false}
+      ratio_child: {age: 25, is_tax_unit_dependent: true, employment_income: 4_000, dependent_care_employer_benefits: 2_000, taxable_dependent_care_benefits_reported: 2_000, ssi: 0, medicaid_enrolled: false}
+    tax_units:
+      calc: {members: [calc_parent, calc_child]}
+      ratio: {members: [ratio_parent, ratio_child]}
+    families:
+      calc: {members: [calc_parent, calc_child]}
+      ratio: {members: [ratio_parent, ratio_child]}
+    spm_units:
+      calc: {members: [calc_parent, calc_child], snap: 0, phone_cost: 600}
+      ratio: {members: [ratio_parent, ratio_child], snap: 0, phone_cost: 600, fcc_fpg_ratio: 1.513}
+    households:
+      calc: {members: [calc_parent, calc_child], state_code: CA, is_on_tribal_land: false}
+      ratio: {members: [ratio_parent, ratio_child], state_code: CA, is_on_tribal_land: false}
+  output:
+    lifeline: [133, 133]
+
+- name: Entered FCC income already holds a dependent's taxed care benefits
+  period: 2025
+  input:
+    people:
+      home_parent: {age: 45, employment_income: 28_000, fcc_gross_income_person: 28_000, ssi: 0, medicaid_enrolled: false}
+      home_child: {age: 25, is_tax_unit_dependent: true, employment_income: 4_000, dependent_care_employer_benefits: 2_000, taxable_dependent_care_benefits_reported: 2_000, fcc_gross_income_person: 4_000, ssi: 0, medicaid_enrolled: false}
+    tax_units:
+      home: {members: [home_parent, home_child]}
+    families:
+      home: {members: [home_parent, home_child]}
+    spm_units:
+      home: {members: [home_parent, home_child], snap: 0, phone_cost: 600}
+    households:
+      home: {members: [home_parent, home_child], state_code: CA, is_on_tribal_land: false}
+  output:
+    lifeline: 133

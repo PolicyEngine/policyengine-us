@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.states.co.ccap.co_ccap_eligible import (
 from policyengine_us.variables.gov.states.co.ccap.co_ccap_parameter_instant import (
     co_ccap_parameter_instant,
 )
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 
 
 class co_ccap_child_eligible(Variable):
@@ -28,14 +31,15 @@ class co_ccap_child_eligible(Variable):
     def formula(person, period, parameters):
         instant_str = co_ccap_parameter_instant(period)
         p = parameters(instant_str).gov.states.co.ccap
-        # Section 3.111(F) extends the age limit for verified care needs or
-        # court supervision. The model uses disability as a proxy for care needs.
+        # Section 3.111(F) covers children unable to care for themselves or
+        # under court supervision. Disability remains a proxy for care needs.
         disabled = person("is_disabled", period.this_year)
+        incapable = person("is_incapable_of_self_care", period.this_year)
         court_supervision = person("is_under_court_supervision", period.this_year)
         age_limit = where(
-            disabled | court_supervision, p.disabled_age_limit, p.age_limit
+            disabled | incapable | court_supervision, p.disabled_age_limit, p.age_limit
         )
-        age = person("age_in_month", period)
+        age = each_age_in_month(person, period)
         age_eligible = age < age_limit
         custody = person("co_ccap_child_custody_status", period)
         in_custody = where(

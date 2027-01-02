@@ -1,0 +1,101 @@
+- name: A separate marital unit on the parent's return does not make a stepparent
+  period: 2026
+  input: &single
+    people: &people
+      partner: {age: 45, person_id: 1, own_children_in_household: 1}
+      parent: {age: 38, person_id: 2, own_children_in_household: 1, employment_income: 24_000, weekly_hours_worked_before_lsr: 40}
+      grown: {age: 20, person_id: 3, parent_1_id: 1}
+      child: {age: 4, person_id: 4, parent_1_id: 2, parent_2_id: 99}
+    marital_units: &separate
+      a: {members: [partner]}
+      b: {members: [parent]}
+      c: {members: [grown]}
+      d: {members: [child]}
+    tax_units: &returns
+      first: {members: [partner, parent, child]}
+      second: {members: [grown]}
+    spm_units: &units
+      one: {members: [partner, parent, grown, child], spm_unit_pre_subsidy_childcare_expenses: 6_000}
+    households: &homes
+      first_home: {members: [partner, parent, grown, child], state_code: UT}
+  output:
+    # R986-700-710(4)(a): only the working parent counts. Monthly income
+    # 24,000 / 12 - 100 - 100 = 1,800, no copay. 12 x min(500, 875) = 6,000.
+    ut_ccap_is_client: [false, true, false, false]
+    ut_ccap: 6_000.0000
+
+- name: A nonworking spouse is a stepparent in the shared marital unit
+  period: 2026
+  input:
+    <<: *single
+    marital_units:
+      pair: {members: [partner, parent]}
+      c: {members: [grown]}
+      d: {members: [child]}
+  output:
+    # The second client works zero hours, so no care is payable.
+    ut_ccap_is_client: [true, true, false, false]
+    ut_ccap: 0.0000
+
+- name: Separate adults receive care before a household with a nonworking spouse
+  period: 2026
+  input:
+    people:
+      <<: *people
+      step: &step {age: 45, person_id: 5, own_children_in_household: 1}
+      worker: &worker {age: 38, person_id: 6, own_children_in_household: 1, employment_income: 24_000, weekly_hours_worked_before_lsr: 40}
+      adult: &adult {age: 20, person_id: 7, parent_1_id: 5}
+      minor: &minor {age: 4, person_id: 8, parent_1_id: 6, parent_2_id: 99}
+    marital_units:
+      <<: *separate
+      pair: &pair {members: [step, worker]}
+      e: &e {members: [adult]}
+      f: &f {members: [minor]}
+    tax_units:
+      <<: *returns
+      third: &third {members: [step, worker, minor]}
+      fourth: *e
+    spm_units:
+      <<: *units
+      two: &two {members: [step, worker, adult, minor], spm_unit_pre_subsidy_childcare_expenses: 6_000}
+    households:
+      <<: *homes
+      second_home: &second_home {members: [step, worker, adult, minor], state_code: UT}
+  output:
+    # 12 x 500 for the single client, zero for the inactive couple.
+    ut_ccap: [6_000.0000, 0.0000]
+
+- name: A household with a nonworking spouse precedes the separate adults
+  period: 2026
+  input:
+    people:
+      step: *step
+      worker: *worker
+      adult: *adult
+      minor: *minor
+      partner: {age: 45, person_id: 1, own_children_in_household: 1}
+      parent: {age: 38, person_id: 2, own_children_in_household: 1, employment_income: 24_000, weekly_hours_worked_before_lsr: 40}
+      grown: {age: 20, person_id: 3, parent_1_id: 1}
+      child: {age: 4, person_id: 4, parent_1_id: 2, parent_2_id: 99}
+    marital_units:
+      pair: *pair
+      e: *e
+      f: *f
+      a: {members: [partner]}
+      b: {members: [parent]}
+      c: {members: [grown]}
+      d: {members: [child]}
+    tax_units:
+      third: *third
+      fourth: *e
+      first: {members: [partner, parent, child]}
+      second: {members: [grown]}
+    spm_units:
+      two: *two
+      one: {members: [partner, parent, grown, child], spm_unit_pre_subsidy_childcare_expenses: 6_000}
+    households:
+      second_home: *second_home
+      first_home: {members: [partner, parent, grown, child], state_code: UT}
+  output:
+    # Same activity test and 12 x 500 in reverse order.
+    ut_ccap: [0.0000, 6_000.0000]

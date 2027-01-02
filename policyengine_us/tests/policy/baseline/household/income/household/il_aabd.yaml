@@ -1,0 +1,212 @@
+- name: Illinois AABD enters the 2023 household and SPM lists once
+  period: 2023
+  input: &isolated
+    age: 30
+    state_code: IL
+    snap: 0
+    household_health_benefits: 0
+    household_tax_before_refundable_credits: 0
+    household_refundable_tax_credits: 0
+    spm_unit_taxes: 0
+    spm_unit_spm_expenses: 0
+    il_aabd: {2023-01: 100}
+  output: &hundred
+    household_state_benefits: 100
+    household_benefits: 100
+    household_net_income: 100
+    spm_unit_benefits: 100
+    spm_unit_net_income: 100
+
+- name: Illinois AABD enters the 2024 household and SPM lists once
+  period: 2024
+  input: {<<: *isolated, il_aabd: {2024-01: 100}}
+  output: *hundred
+
+- name: Illinois AABD enters the 2025 household and SPM lists once
+  period: 2025
+  input: {<<: *isolated, il_aabd: {2025-01: 100}}
+  output: *hundred
+
+- name: Illinois AABD enters the 2026 household and SPM lists once
+  period: 2026
+  input: {<<: *isolated, il_aabd: {2026-01: 100}}
+  output: *hundred
+
+- name: Nonuniform reported Illinois AABD payments sum into annual benefits
+  period: 2024
+  input: {<<: *isolated, il_aabd: {2024-02: 100, 2024-08: 25}}
+  output:
+    # Only February and August have payments. 100 + 25 = 125.
+    household_state_benefits: 125
+    spm_unit_benefits: 125
+
+- name: A Wisconsin resident's person payment is excluded
+  period: 2024
+  input:
+    age: 30
+    state_code: WI
+    snap: 0
+    il_aabd_person: {2024-01: 100}
+  output:
+    il_aabd: 0
+    household_state_benefits: 0
+    spm_unit_benefits: 0
+
+- name: Two Illinois recipients in one SPM unit
+  period: 2024
+  input: &two
+    people:
+      first: {age: 30, il_aabd_person: {2024-01: 100}}
+      second: {age: 30, il_aabd_person: {2024-01: 200}}
+    households:
+      home: {members: [first, second], state_code: IL}
+    spm_units:
+      both: {members: [first, second], snap: 0}
+  output:
+    # The household and unit both get 100 + 200.
+    household_state_benefits: 300
+    spm_unit_benefits: 300
+
+- name: Two Illinois recipients in separate SPM units
+  period: 2024
+  input:
+    <<: *two
+    spm_units:
+      first: {members: [first], snap: 0}
+      second: {members: [second], snap: 0}
+    tax_units:
+      first: {members: [first]}
+      second: {members: [second]}
+  output:
+    household_state_benefits: 300
+    spm_unit_benefits: [100, 200]
+
+- name: Calculated Illinois AABD cash reaches annual household and SPM resources
+  period: 2024
+  absolute_error_margin: 0.02
+  input: &calculated
+    age: 68
+    state_code: IL
+    county_str: COOK_COUNTY_IL
+    ssi: 0
+    snap: 0
+    acp: 0
+    commodity_supplemental_food_program: 0
+    spm_unit_energy_subsidy: 0
+    spm_unit_capped_housing_subsidy: 0
+    household_health_benefits: 0
+    household_tax_before_refundable_credits: 0
+    household_refundable_tax_credits: 0
+    spm_unit_taxes: 0
+    spm_unit_spm_expenses: 0
+  output:
+    # (764.90 + 62.43) x 12 = 9,927.96.
+    il_aabd: 9_927.96
+    household_state_benefits: 9_927.96
+    household_benefits: 9_927.96
+    spm_unit_benefits: 9_927.96
+
+- name: Calculated Illinois AABD cash uses the January 2026 grant adjustment
+  period: 2026
+  absolute_error_margin: 0.02
+  input: *calculated
+  output:
+    # (816.90 + 62.43) x 12 = 10,551.96.
+    il_aabd: 10_551.96
+    household_state_benefits: 10_551.96
+    household_benefits: 10_551.96
+    spm_unit_benefits: 10_551.96
+
+- name: A single Illinois renter's annual state benefits include the full AABD award
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: IL
+    county_str: COOK_COUNTY_IL
+    rent: 7_200
+    electricity_expense: 1_200
+    gas_expense: 900
+    water_expense: 480
+  output:
+    # 816.90 + 62.43 + 97 + 21.25 = 997.58. SSI counts at 994 - 25.
+    # (997.58 - 969) x 12 = 342.96. SNAP already budgets this payment.
+    il_aabd: 342.96
+    household_state_benefits: 342.96
+
+- name: Calculated monthly Illinois award is counted once per month
+  period: 2024
+  input:
+    <<: *calculated
+    il_aabd_countable_income:
+      2024-01: 727.33
+      2024-02: 727.33
+      2024-03: 727.33
+      2024-04: 727.33
+      2024-05: 727.33
+      2024-06: 727.33
+      2024-07: 727.33
+      2024-08: 727.33
+      2024-09: 727.33
+      2024-10: 727.33
+      2024-11: 727.33
+      2024-12: 727.33
+  output:
+    # (764.90 + 62.43 - 727.33) x 12 = 1,200.
+    il_aabd: {2024-01: 100, '2024': 1_200}
+    household_state_benefits: 1_200
+    spm_unit_benefits: 1_200
+
+# The CBO and SPM lists have a version of their own from 2025 on.
+- name: Illinois AABD enters the 2026 CBO means-tested transfers once
+  period: 2026
+  input:
+    age: 30
+    state_code: IL
+    medicaid: 0
+    chip: 0
+    snap: 0
+    housing_assistance: 0
+    ssi: 0
+    tanf: 0
+    free_school_meals: 0
+    reduced_price_school_meals: 0
+    spm_unit_energy_subsidy: 0
+    general_assistance: 0
+    part_d_lis: 0
+    wic: 0
+    msp_cost: 0
+    il_aabd: {2026-01: 100}
+  output:
+    cbo_household_means_tested_transfers: 100
+
+- name: Illinois cash regression for the 2022 SPM list
+  period: 2022
+  input: {<<: *isolated, il_aabd: {2022-01: 100}}
+  output:
+    # January's reported $100 plus eleven months at zero, counted once.
+    spm_unit_benefits: 100.0000
+    spm_unit_net_income: 100.0000
+
+- name: Illinois cash regression for the 2024 CBO list
+  period: 2024
+  input:
+    age: 30
+    state_code: IL
+    medicaid: 0
+    chip: 0
+    snap: 0
+    housing_assistance: 0
+    ssi: 0
+    tanf: 0
+    free_school_meals: 0
+    reduced_price_school_meals: 0
+    spm_unit_energy_subsidy: 0
+    general_assistance: 0
+    part_d_lis: 0
+    wic: 0
+    msp_cost: 0
+    il_aabd: {2024-01: 100}
+  output:
+    # January's reported $100 is the only transfer in the year.
+    cbo_household_means_tested_transfers: 100.0000

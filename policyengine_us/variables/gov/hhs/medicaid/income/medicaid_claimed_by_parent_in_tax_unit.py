@@ -10,15 +10,13 @@ from policyengine_us.variables.gov.hhs.medicaid.income._non_filer_household impo
     claimed_spouse_index,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
+    group_member_indices,
     has_parent_ids,
     tax_unit_parent_indices,
     unlinked_parent,
 )
-
-# A filer less than this many years older than a dependent isn't presumed to be
-# the dependent's parent when nothing is entered about anybody's parents.
-PARENT_AGE_GAP = 12
 
 
 class medicaid_claimed_by_parent_in_tax_unit(Variable):
@@ -42,9 +40,22 @@ class medicaid_claimed_by_parent_in_tax_unit(Variable):
         # filer's children are named by no parent id; without links this is
         # is_parent.
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        has_parent_filer_in_tax_unit = person.tax_unit.any(
-            unlinked_parent(person, period) & head_or_spouse
+        # Under (f)(2)(i), a reported relationship can rebut the presumption
+        # that the filer claims their child. Age alone cannot.
+        has_parent_filer_in_tax_unit = (
+            person.tax_unit.any(unlinked_parent(person, period) & head_or_spouse)
+            & person("is_related_to_head_or_spouse", period)
+            & ~person("is_parent_of_filer_or_spouse", period)
         )
+        # The partner of a filer isn't the filer's child, in full-time study or not.
+        household_head = head_or_spouse & person("is_household_head", period)
+        home = person.household.reference_entity.members_entity_id
+        partner_of_filer = np.zeros(person.count, dtype=bool)
+        for filer in group_member_indices(person.tax_unit):
+            partner_of_filer |= (
+                (filer >= 0) & household_head[filer] & (home[filer] == home)
+            )
+        partner_of_filer &= person("is_unmarried_partner_of_household_head", period)
         # When two returns each claim one spouse of a married couple, a filer at
         # least PARENT_AGE_GAP years older is the presumed parent of the spouse
         # they claim, even of one of 19 or older (in_law_rule). If a filer of
@@ -79,10 +90,14 @@ class medicaid_claimed_by_parent_in_tax_unit(Variable):
                 | (age < limit.non_student)
                 | person.tax_unit("medicaid_expects_to_file", period)
             )
-        inferred_parent = ~claimed_by_in_law & (
-            person("is_qualifying_child_dependent", period)
-            | has_parent_filer_in_tax_unit
-            | claims_one_spouse
+        inferred_parent = (
+            ~claimed_by_in_law
+            & ~partner_of_filer
+            & (
+                person("is_qualifying_child_dependent", period)
+                | has_parent_filer_in_tax_unit
+                | claims_one_spouse
+            )
         )
         # A dependent's own ids name their parents. Parenthood does not depend
         # on residence, so resolve the ids among the members of the claiming

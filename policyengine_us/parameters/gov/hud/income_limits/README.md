@@ -32,6 +32,9 @@ counties (FIPS `09001`-`09015`) that FY2024 used, the same transition noted in
 the FMR README. When a county row is absent from the latest bundled year the
 loader carries forward that county's most recent earlier year, so legacy CT
 counties still resolve via their FY2024 rows.
+For years before FY2025, the loader gives each planning region the limits of
+the former county containing the most towns in that region because the limits
+table has no town rows. No rows were added to the CSV.
 
 ## Refresh
 

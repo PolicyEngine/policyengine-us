@@ -39,6 +39,8 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
         "https://www.dhcs.ca.gov/services/medi-cal/eligibility/letters/Documents/20-24.pdf#page=3",
         "https://www.dhcs.ca.gov/services/medi-cal/eligibility/letters/Documents/20-18.pdf#page=2",
         "https://www.law.cornell.edu/regulations/california/22-CCR-50555.2",
+        "https://www.law.cornell.edu/regulations/california/22-CCR-50030",
+        "https://www.law.cornell.edu/regulations/california/22-CCR-50041",
         "https://www.law.cornell.edu/uscode/text/42/1395r#i",
         "https://www.law.cornell.edu/cfr/text/20/416.1163",
         # One-third of a child's support payments: SSI, Minnesota, Virginia
@@ -133,26 +135,36 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
         # Spouses filing separately share both tax units' dependent premiums.
         # Exclude another couple's dependents and dependents of a tax unit
         # where the couple are dependents.
+        # The family is the children under 21 and their parents (22 CCR
+        # 50030, 50041), so an individual budget counts no other dependent,
+        # such as the applicant's own parent. A couple's budget still counts
+        # every unmarried dependent.
         spouse = _ssi_spouse_index(person, period)
         safe_spouse = np.maximum(spouse, 0)
         unmarried_dependent = person("is_tax_unit_dependent", period) & (spouse < 0)
-        dependents_premiums = where(
-            person("is_tax_unit_head_or_spouse", period),
-            person.tax_unit.sum(where(unmarried_dependent, own_premiums, 0)),
-            0,
-        )
         tax_unit_id = person.tax_unit.reference_entity.members_entity_id
         spouse_in_another_tax_unit = (spouse >= 0) & (
             tax_unit_id[safe_spouse] != tax_unit_id
         )
-        family_dependents_premiums = dependents_premiums + where(
-            spouse_in_another_tax_unit, dependents_premiums[safe_spouse], 0
-        )
+
+        def dependents_total(counted):
+            own = where(
+                person("is_tax_unit_head_or_spouse", period),
+                person.tax_unit.sum(where(counted, own_premiums, 0)),
+                0,
+            )
+            return own + where(spouse_in_another_tax_unit, own[safe_spouse], 0)
+
+        age_limit = parameters(
+            period
+        ).gov.hhs.medicaid.eligibility.categories.medically_needy.categories.child.age_limit
+        child = person("age", period.this_year) < age_limit[state]
         premiums = where(
             couple_computation,
             _ssi_couple_total(person, period, own_premiums)
-            + family_dependents_premiums,
-            own_premiums,
+            + dependents_total(unmarried_dependent),
+            own_premiums
+            + where(state == "CA", dependents_total(unmarried_dependent & child), 0),
         )
         deducts_premiums = p.deducts_health_insurance_premiums[state].astype(bool)
         # MC 176 (ACWDL 00-57) lines 16-17 subtract the additional disregard

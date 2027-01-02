@@ -4,6 +4,20 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
+def _has_approved_hours(person, period):
+    """Whether approved hours establish activity this month.
+
+    Zero rules out this month's authorization through approved hours. A blank
+    (-1) can rely on another month because WAC 110-15-0020(2) checks activity
+    at application and reapplication.
+    """
+    name = "wa_wccc_approved_activity_hours"
+    hours = person(name, period)
+    months = period.this_year.get_subperiods(MONTH)
+    some_month = np.maximum.reduce([person(name, month) for month in months]) > 0
+    return (hours > 0) | ((hours < 0) & some_month)
+
+
 def _has_idle_second_parent(spm_unit, period):
     """Whether an eligible child names a claimed parent without any activity.
 
@@ -43,10 +57,11 @@ def _has_idle_second_parent(spm_unit, period):
         | (person("medicaid_community_engagement_work_program_hours", year) > 0)
         | person("is_snap_workfare_participant", year)
         # WAC 110-15-0020(2) asks at application and reapplication, so a work
-        # program in one month keeps the aid for the year.
+        # program in one month keeps aid for the year.
         | any_month(
             person, year, ["is_in_work_program", "is_snap_work_program_participant"]
         )
+        | _has_approved_hours(person, period)
         | person("is_full_time_student", year)
         | person("is_full_time_college_student", year)
         | person("is_part_time_college_student", year)

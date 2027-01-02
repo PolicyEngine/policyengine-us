@@ -74,8 +74,8 @@
     ma_eaedc_non_financial_eligible: false
     ma_eaedc_income_eligible: true
     ma_eaedc_assets_limit_eligible: true
-    # Jan-Mar 2025 (pre-FY25): 522*3 = 1566; Apr-Dec 2025 (post-FY25): 574.2*9 = 5167.8
-    ma_eaedc_standard_assistance: 6_733.80
+    # Jan-Mar use the model’s own $522 x 3 = $1,566. Apr-Dec: $573.90 x 9 = $5,165.10.
+    ma_eaedc_standard_assistance: 6_731.10
     ma_eaedc_net_income: 6_087.6
     # ma_eaedc_living_arrangement: E
     ma_eaedc: 0
@@ -111,3 +111,197 @@
       2026-09: 1_253
       2026-10: 753
       2026: 9_536 # 12 × $753 + $500
+
+- name: A ward receives $300 monthly survivor income
+  period: 2025-05
+  input: &mixed
+    people: &people
+      parent: {age: {2025: 40}, rent: {2025: 12_000}}
+      child: {age: {2025: 6}}
+      ward: &ward
+        age: {2025: 7}
+        is_tafdc_related_to_head_or_spouse: {2025: false}
+        ma_tcap_gross_unearned_income: 300
+    spm_units:
+      family: {members: &members [parent, child, ward], ma_eaedc_living_arrangement: A}
+    tax_units:
+      family: {members: *members}
+    households:
+      family: {members: *members, state_code: {2025: MA}}
+  output: &two_people
+    # The two-person rent standard less zero countable income.
+    ma_tafdc: 753
+    ma_tafdc_countable_unearned_income: 0
+    ma_eaedc: 0
+
+- name: A ward receives $800 monthly survivor income
+  period: 2025-05
+  input:
+    <<: *mixed
+    people:
+      <<: *people
+      ward: {<<: *ward, ma_tcap_gross_unearned_income: 800}
+  output: *two_people
+
+- name: An 18-year-old student ward heads a separate return
+  period: 2025-05
+  input:
+    <<: *mixed
+    people:
+      <<: *people
+      ward: &student
+        <<: *ward
+        age: {2025: 18}
+        is_in_secondary_school: {2025: true}
+        ma_tcap_gross_unearned_income: 0
+    tax_units: &separate
+      family: {members: [parent, child]}
+      student: {members: [ward]}
+  output: *two_people
+
+- name: A younger ward with an explicit head role stays outside the unit
+  period: 2025-05
+  input:
+    <<: *mixed
+    people:
+      <<: *people
+      ward: {<<: *ward, tax_unit_role_input: {2025: HEAD}}
+    tax_units: *separate
+  output: *two_people
+
+- name: The model still counts an unrelated 19-year-old, whom 704.305(A)(1) does not list
+  period: 2025-05
+  input:
+    <<: *mixed
+    people:
+      <<: *people
+      ward: {<<: *student, age: {2025: 19}}
+    tax_units: *separate
+  output:
+    # The model leaves out an unrelated student only below 19, so it uses the
+    # three-person rent row of $901. By 704.305(A)(1) the unit is the parent and
+    # the child, whose row is $753.
+    ma_tafdc_payment_standard: 901
+
+- name: A ward's earnings and support deduction cannot change the parent's income
+  period: 2025-05
+  input:
+    <<: *mixed
+    people:
+      <<: *people
+      parent: {age: {2025: 40}, rent: {2025: 12_000}, ma_tcap_gross_unearned_income: 100}
+      ward:
+        <<: *ward
+        employment_income_before_lsr: {2025: 24_000}
+        alimony_income: {2025: 3_600}
+  output:
+    # Only the parent's $100 counts. $753 - $100 = $653.
+    ma_tafdc_countable_unearned_income: 100
+    ma_tafdc_earned_income_after_deductions: 0
+    ma_tafdc: 653
+
+- name: A nonstudent ward turns 18 in May with $300 monthly income
+  period: 2025-05
+  input:
+    <<: *mixed
+    people:
+      <<: *people
+      ward:
+        <<: *ward
+        age: {2025: 17}
+        monthly_age: {2025-04: 17, 2025-05: 18}
+        is_in_secondary_school: {2025: false}
+        ma_tcap_gross_unearned_income: {2025-04: 300, 2025-05: 300}
+  output:
+    # April excludes the ward and income ($753 - $0). From age 18 the
+    # existing adult rule counts both ($901 - $300), unlike 704.305(A)(1).
+    ma_tafdc_assistance_unit_member:
+      2025-04: [true, true, false]
+      2025-05: [true, true, true]
+    ma_tafdc_payment_standard: {2025-04: 753, 2025-05: 901}
+    ma_tafdc_countable_unearned_income: {2025-04: 0, 2025-05: 300}
+    ma_tafdc: {2025-04: 753, 2025-05: 601}
+
+- name: Unrelated pregnant pupil with survivor benefits
+  keywords: [ma_tcap_unit_membership]
+  period: 2026-05
+  input:
+    people:
+      guardian: &guardian {age: {2026: 40}, rent: {2026: 12_000}}
+      pupil:
+        age: {2026: 17}
+        is_in_secondary_school: {2026: true}
+        is_pregnant: {2026: true}
+        current_pregnancy_month: {2026: 6}
+        is_tafdc_related_to_head_or_spouse: {2026: false}
+        social_security_survivors: {2026: 9_600}
+    tax_units:
+      family: {members: &pair [guardian, pupil]}
+    spm_units:
+      family: {members: *pair}
+    households:
+      family: {members: *pair, state_code: {2026: MA}}
+  output:
+    # 704.305(A)(4) includes the pregnant applicant. Her $9,600 / 12
+    # exceeds both the $604 single standard and the modeled $753 for two.
+    ma_tafdc_assistance_unit_member: [true, true]
+    ma_tafdc_countable_unearned_income: 800.0000
+    ma_tafdc: 0.0000
+
+- name: Unrelated student parent reporting a child beside an explicit parent
+  keywords: [ma_tcap_unit_membership]
+  period: 2026-05
+  input:
+    people:
+      adult: &adult {age: {2026: 24}, rent: {2026: 12_000}, own_children_in_household: {2026: 1}}
+      student: &student_parent
+        age: {2026: 18}
+        is_in_secondary_school: {2026: true}
+        is_tafdc_related_to_head_or_spouse: {2026: false}
+        own_children_in_household: {2026: 1}
+      toddler: &toddler {age: {2026: 2}}
+      explicit: &explicit {<<: *guardian, is_parent: {2026: true}}
+      child: *toddler
+    tax_units:
+      adult: &adult_return {members: [adult, toddler]}
+      student: &student_return {members: [student]}
+      explicit: &explicit_return {members: &two [explicit, child]}
+    marital_units: &unmarried
+      adult: {members: [adult]}
+      student: {members: [student]}
+      toddler: {members: [toddler]}
+      explicit: {members: [explicit]}
+      child: {members: [child]}
+    spm_units:
+      parents: &three_unit {members: &three [adult, student, toddler]}
+      explicit: *explicit_return
+    households:
+      parents: &three_home {members: *three, state_code: {2026: MA}}
+      explicit: &two_home {members: *two, state_code: {2026: MA}}
+  output:
+    # 704.305(A)(1)(b) includes both parents. With no income the
+    # private housing rows for three and two pay in full.
+    ma_tafdc_assistance_unit_member: [true, true, true, true, true]
+    ma_tafdc: [901.0000, 753.0000]
+
+- name: Unrelated student parent reporting a child after an explicit parent
+  keywords: [ma_tcap_unit_membership]
+  period: 2026-05
+  input:
+    people:
+      explicit: *explicit
+      child: *toddler
+      adult: *adult
+      student: *student_parent
+      toddler: *toddler
+    tax_units:
+      explicit: *explicit_return
+      adult: *adult_return
+      student: *student_return
+    marital_units: *unmarried
+    spm_units: {explicit: *explicit_return, parents: *three_unit}
+    households: {explicit: *two_home, parents: *three_home}
+  output:
+    # Same two private housing rows in reverse order.
+    ma_tafdc_assistance_unit_member: [true, true, true, true, true]
+    ma_tafdc: [753.0000, 901.0000]

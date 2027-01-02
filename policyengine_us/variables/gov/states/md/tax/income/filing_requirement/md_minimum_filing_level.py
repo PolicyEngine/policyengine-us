@@ -1,4 +1,33 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.own_entries import reported
+from policyengine_us.variables.gov.states.md.tax.income.credits.poverty_line.md_poverty_line_credit_income_level import (
+    _earns_too_much,
+)
+
+
+def filing_status_for_standard_deduction(tax_unit, period, parameters):
+    """Use the single deduction if zero-filled income alone implied HoH."""
+    status = tax_unit("filing_status", period)
+    if period.start.year < 2025 or not has_input_for_period(
+        tax_unit.simulation, "dependent_gross_income", period
+    ):
+        return status
+    # IRC 2(b)(1). An unmarried parent needs a qualifying person. Keep
+    # explicit statuses and returns with another possible qualifying person.
+    person = tax_unit.members
+    statuses = status.possible_values
+    inferred = (status == statuses.HEAD_OF_HOUSEHOLD) & ~reported(
+        tax_unit, "filing_status", period
+    )
+    blank = ~reported(person, "dependent_gross_income", period)
+    lost = blank & _earns_too_much(person, period, parameters)
+    remaining = person("is_tax_unit_dependent", period) & ~lost
+    separated = tax_unit.any(
+        person("is_tax_unit_head_or_spouse", period) & person("is_separated", period)
+    )
+    single = inferred & tax_unit.any(lost) & ~tax_unit.any(remaining) & ~separated
+    return statuses.encode(where(single, statuses.SINGLE, status.decode()))
 
 
 class md_minimum_filing_level(Variable):
@@ -31,7 +60,9 @@ class md_minimum_filing_level(Variable):
         # single level, not the limited federal standard deduction. § 6012(a)
         # also counts the exemption amount, which is zero from 2018.
         p = parameters(period).gov.irs.deductions.standard
-        filing_status = tax_unit("filing_status", period)
+        filing_status = filing_status_for_standard_deduction(
+            tax_unit, period, parameters
+        )
         aged_count = tax_unit("aged_head", period).astype(int) + tax_unit(
             "aged_spouse", period
         ).astype(int)

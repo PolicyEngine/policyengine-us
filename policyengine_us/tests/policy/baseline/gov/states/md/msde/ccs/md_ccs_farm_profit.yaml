@@ -1,0 +1,188 @@
+- name: Maryland counts positive farm profit in full when gross income is missing.
+  period: 2025-01
+  input:
+    people:
+      a: &profit {age: 35, farm_operations_income: 20_000}
+      b: &both {<<: *profit, farm_income: 5_000}
+      c: &election {age: 35, farm_income: 5_000}
+      d: &loss {age: 35, employment_income: 30_000, farm_operations_income: -3_000}
+      e: &below {<<: *profit, employment_income: 62_116.99}
+      f: &above {<<: *profit, employment_income: 62_117.01}
+      ca: &child {age: 4}
+      cb: *child
+      cc: *child
+      cd: *child
+      ce: *child
+      cf: *child
+    spm_units:
+      profit: &a {members: [a, ca], md_ccs_enrolled: false}
+      both: &b {<<: *a, members: [b, cb]}
+      election: &c {<<: *a, members: [c, cc]}
+      loss: &d {<<: *a, members: [d, cd]}
+      below: &e {<<: *a, members: [e, ce]}
+      above: &f {<<: *a, members: [f, cf]}
+    households:
+      first: &ha {members: [a, ca], state_code: MD}
+      second: &hb {members: [b, cb], state_code: MD}
+      third: &hc {members: [c, cc], state_code: MD}
+      fourth: &hd {members: [d, cd], state_code: MD}
+      fifth: &he {members: [e, ce], state_code: MD}
+      sixth: &hf {members: [f, cf], state_code: MD}
+  output:
+    # COMAR 13A.14.06.03F(8)(a)(i) deducts expenses from gross only.
+    # Divide 20,000, 20,000, 5,000, 30,000 and 62,117 ± 0.01 + 20,000 by 12.
+    # Both 82,116.99 and 82,117.01 exceed the 76,117 application limit.
+    md_ccs_countable_income: [1_666.6667, 1_666.6667, 416.6667, 2_500.0000, 6_843.0825, 6_843.0842]
+    md_ccs_income_eligible: [true, true, true, true, false, false]
+
+- name: Maryland farm households retain their results in reverse order.
+  period: 2025-01
+  input:
+    people:
+      f: *above
+      e: *below
+      d: *loss
+      c: *election
+      b: *both
+      a: *profit
+      cf: *child
+      ce: *child
+      cd: *child
+      cc: *child
+      cb: *child
+      ca: *child
+    spm_units: {above: *f, below: *e, loss: *d, election: *c, both: *b, profit: *a}
+    households: {sixth: *hf, fifth: *he, fourth: *hd, third: *hc, second: *hb, first: *ha}
+  output:
+    # (62,117 ± 0.01 + 20,000) / 12 exceeds 76,117 / 12 in both homes.
+    # The other annual amounts in reverse order are 30,000, 5,000, 20,000 and 20,000.
+    # With no gross or profit, use the election (26 USC 1301): 5,000 / 12.
+    md_ccs_countable_income: [6_843.0842, 6_843.0825, 2_500.0000, 416.6667, 1_666.6667, 1_666.6667]
+    md_ccs_income_eligible: [false, false, true, true, true, true]
+
+- name: Maryland farm income at the application limit with and without reported gross
+  period: 2025-01
+  input:
+    people:
+      a: {<<: *profit, employment_income: 56_116.99}
+      b: {<<: *profit, employment_income: 56_117}
+      c: {<<: *profit, employment_income: 56_117.01}
+      d: &gross {age: 35, farm_gross_income_reported: 20_000, employment_income: 62_116.99}
+      e: {<<: *gross, employment_income: 62_117}
+      f: {<<: *gross, employment_income: 62_117.01}
+      ca: *child
+      cb: *child
+      cc: *child
+      cd: *child
+      ce: *child
+      cf: *child
+    spm_units: {net_low: *a, net_at: *b, net_high: *c, gross_low: *d, gross_at: *e, gross_high: *f}
+    households: {first: *ha, second: *hb, third: *hc, fourth: *hd, fifth: *he, sixth: *hf}
+  output:
+    # 56,117 + 20,000 = 62,117 + 70% × 20,000 = 76,117. Divide each annual amount by 12.
+    md_ccs_countable_income: [6_343.0825, 6_343.0833, 6_343.0842, 6_343.0825, 6_343.0833, 6_343.0842]
+    md_ccs_income_eligible: [true, true, false, true, true, false]
+
+- name: Maryland farm income distinguishes reported zero from missing gross in unrelated families
+  period: 2025-01
+  input:
+    people:
+      a: &farmer {age: 35, employment_income: 30_000, farm_operations_income: 10_000}
+      b: *loss
+      c: {<<: *farmer, farm_gross_income_reported: 0}
+      d: &reported {<<: *farmer, farm_gross_income_reported: 20_000, farm_income: 5_000}
+      e: {<<: *reported, farm_operations_income: -3_000}
+      ca: *child
+      cb: *child
+      cc: *child
+      cd: *child
+      ce: *child
+    spm_units: {profit: *a, loss: *b, zero: *c, gross_profit: *d, gross_loss: *e}
+    households: {first: *ha, second: *hb, third: *hc, fourth: *hd, fifth: *he}
+  output:
+    # Add 10,000, 0, 0, 14,000 and 14,000 to 30,000 of wages, then divide by 12.
+    md_ccs_countable_income: [3_333.3333, 2_500.0000, 2_500.0000, 3_666.6667, 3_666.6667]
+
+- name: Maryland farm income changes in the first full month after the March 2015 revision
+  period: 2015
+  input:
+    state_code: MD
+    age: 35
+    employment_income: 42_000
+    farm_operations_income: 12_000
+  output:
+    # 42,000 / 12 before April, then (42,000 + 12,000) / 12.
+    md_ccs_countable_income:
+      "2015-03": 3_500.0000
+      "2015-04": 4_500.0000
+      "2015-05": 4_500.0000
+
+- name: Maryland counts only the election above family farm profit without reported gross
+  period: 2025-01
+  input:
+    people:
+      a: &wages {age: 35, employment_income: 38_000, farm_income: 6_000}
+      b: &with_loss {<<: *wages, farm_operations_income: -3_000}
+      c: *profit
+      partner: *election
+      d: &marker {age: 35, employment_income: 64_000, farm_operations_income: 14_000, farm_income: 14_000, farm_gross_income_reported: -0.005}
+      e: &tiny {<<: *marker, farm_gross_income_reported: -0.001}
+      f: &missing {<<: *marker, farm_gross_income_reported: -1}
+      g: &gross_only {<<: *election, employment_income: 30_000, farm_gross_income_reported: 20_000}
+      ca: *child
+      cb: *child
+      cc: *child
+      cd: *child
+      ce: *child
+      cf: *child
+      cg: *child
+    spm_units:
+      election: *a
+      loss: *b
+      couple: &couple {members: &family [c, partner, cc], md_ccs_enrolled: false}
+      half_cent: *d
+      tenth_cent: *e
+      missing: *f
+      gross: &g {<<: *a, members: [g, cg]}
+    households:
+      first: *ha
+      second: *hb
+      third: &home {members: *family, state_code: MD}
+      fourth: *hd
+      fifth: *he
+      sixth: *hf
+      seventh: &hg {members: [g, cg], state_code: MD}
+  output:
+    # Without gross, use (38,000 + 6,000) / 12 even with a loss, then
+    # max(20,000, 5,000) / 12 for the couple (26 USC 1301). Each negative
+    # marker leaves (64,000 + 14,000) / 12, above 76,117 / 12. COMAR
+    # 13A.14.06.03F(8)(a)(i) gives (30,000 + 70% × 20,000) / 12 with gross.
+    md_ccs_countable_income: [3_666.6667, 3_666.6667, 1_666.6667, 6_500.0000, 6_500.0000, 6_500.0000, 3_666.6667]
+    md_ccs_income_eligible: [true, true, true, false, false, false, true]
+
+- name: Maryland counts only the election above family farm profit without reported gross in reverse order
+  period: 2025-01
+  input:
+    people:
+      g: *gross_only
+      f: *missing
+      e: *tiny
+      d: *marker
+      partner: *election
+      c: *profit
+      b: *with_loss
+      a: *wages
+      cg: *child
+      cf: *child
+      ce: *child
+      cd: *child
+      cc: *child
+      cb: *child
+      ca: *child
+    spm_units: {gross: *g, missing: *f, tenth_cent: *e, half_cent: *d, couple: *couple, loss: *b, election: *a}
+    households: {seventh: *hg, sixth: *hf, fifth: *he, fourth: *hd, third: *home, second: *hb, first: *ha}
+  output:
+    # Divide 30,000 + 70% × 20,000, three lots of 64,000 + 14,000,
+    # family profit of 20,000 and two lots of 38,000 + 6,000 by 12.
+    md_ccs_countable_income: [3_666.6667, 6_500.0000, 6_500.0000, 6_500.0000, 1_666.6667, 3_666.6667, 3_666.6667]
+    md_ccs_income_eligible: [true, false, false, false, true, true, true]

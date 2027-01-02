@@ -12,4 +12,4 @@ class nm_additions(Variable):
     )
     defined_for = StateCode.NM
 
-    adds = ["nm_other_additions"]
+    adds = ["nm_other_additions", "net_operating_loss_deduction"]

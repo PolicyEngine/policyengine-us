@@ -1,4 +1,38 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg as poverty_guideline
+
+
+def ceap_qualified(spm_unit, period, parameters):
+    person = spm_unit.members
+    entered = reported(person, "is_citizen_or_legal_immigrant", period)
+    qualified = person("is_citizen_or_legal_immigrant", period)
+    # 8 USC 1641(b)(8), Pub. L. 118-42: COFA residents qualified on
+    # March 9. Use the year-end list for the indivisible annual benefit.
+    date = period.stop if period.start.year == 2024 else period
+    p = parameters(date).gov.dhs.immigration
+    status = person("immigration_status", period).decode_to_str()
+    by_status = (status == "CITIZEN") | np.isin(status, p.qualified_noncitizen_status)
+    return where(entered, qualified, by_status)
+
+
+def ceap_fpg(spm_unit, period, parameters, qualified):
+    # Keep the full household guideline through 2023. The FY 2023 plan
+    # is silent on mixed household size, and the FY 2024–26 plans and
+    # current 10 TAC 6.309(c) do not establish the rule for earlier years.
+    guideline = spm_unit("spm_unit_fpg", period)
+    if period.start.year < 2024:
+        return guideline
+    # 10 TAC 6.309(c)(1)-(2): in mixed households all adults' income
+    # counts, but only qualified members determine the guideline.
+    size = spm_unit.sum(qualified)
+    mixed = (size > 0) & spm_unit.any(~qualified)
+    if not np.any(mixed):
+        return guideline
+    group = spm_unit.household("state_group_str", period)
+    return where(
+        mixed, poverty_guideline(max_(size, 1), group, period, parameters), guideline
+    )
 
 
 class tx_ceap(Variable):
@@ -26,7 +60,8 @@ class tx_ceap(Variable):
         p = parameters(period).gov.states.tx.tdhca.ceap.utility_assistance
 
         income = spm_unit("tx_ceap_countable_income", period)
-        fpg = spm_unit("spm_unit_fpg", period)
+        qualified = ceap_qualified(spm_unit, period, parameters)
+        fpg = ceap_fpg(spm_unit, period, parameters, qualified)
 
         # Determine FPG ratio for income bracket
         fpg_ratio = where(fpg > 0, income / fpg, 0)
@@ -64,4 +99,4 @@ class tx_ceap(Variable):
             vulnerable, energy_expenses, energy_expenses * bill_share
         )
 
-        return min_(max_amount, payable_expenses)
+        return where(spm_unit.any(qualified), min_(max_amount, payable_expenses), 0)

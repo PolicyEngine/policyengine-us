@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_ss_magi import (
     dependent_income_and_deductions,
+    reconstructed_amount,
 )
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.taxable_dependent_care_benefits import (
     care_benefits_are_open,
@@ -10,6 +11,7 @@ from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_inco
 
 class dependent_taxable_uc_agi(Variable):
     value_type = float
+    dtype = np.float64
     entity = Person
     label = (
         "Dependent's adjusted gross income for the unemployment compensation exclusion"
@@ -50,11 +52,28 @@ class dependent_taxable_uc_agi(Variable):
                 income = income + dependent_line_1e(person, period, parameters)
             # IRC 85(c)(2)(B): without regard to section 85, so without the
             # compensation (worksheet line 2 leaves out Schedule 1, line 7).
-            income -= max_(0, person("total_unemployment_compensation", period))
+            compensation = (
+                reconstructed_amount(
+                    person, period, parameters, "total_unemployment_compensation"
+                )
+                if with_line_1e
+                else person("total_unemployment_compensation", period)
+            )
+            income -= max_(0, compensation)
             # IRC 85(c)(2)(A): after section 86 (worksheet line 1 includes Form
             # 1040, line 6b).
-            income += person("dependent_taxable_social_security", period)
-            return income - add(person, period, deductions)
+            taxable_ss = person("dependent_taxable_social_security", period)
+            deducted = add(person, period, deductions)
+            agi = income + taxable_ss - deducted
+            # IRC 85(c)(1) requires strictly less than $150,000. Preserve
+            # the entered fractions when both adjustments are exact cents.
+            # Otherwise retain the precision of the calculated adjustments.
+            taxable_ss = np.float64(taxable_ss)
+            deducted = np.float64(deducted)
+            exact = (taxable_ss == np.round(taxable_ss, 2)) & (
+                deducted == np.round(deducted, 2)
+            )
+            return where(exact, np.round(agi, 9), agi.astype(np.float32))
 
         agi = exclusion_agi(with_line_1e=True)
         is_open = care_benefits_are_open(person, period, parameters)

@@ -51,6 +51,12 @@ RAW = "military_retirement_pay"
 SURVIVORS = "military_retirement_pay_survivors"
 
 ALLOWED_PYTHON_FILES = {
+    "variables/gov/hhs/tanf/cash/income/_military_pension.py": (
+        "adds both parts, because an entered total makes other people's total read zero"
+    ),
+    "variables/gov/states/de/dhss/tanf/income/unearned/de_tanf_gross_unearned_income.py": (
+        "reads both parts of the total only where nobody entered the person's total, because another family's entry blanks it"
+    ),
     "variables/gov/states/il/dhs/ccap/il_ccap_countable_military_retirement_pay.py": (
         "Illinois CCAP counts retired pay but exempts federal survivor benefits under 01.02.03(27)"
     ),
@@ -76,6 +82,10 @@ ALLOWED_PYTHON_FILES = {
     # Reads the total, and both parts only if another person's entry hides it.
     "variables/gov/states/il/dhs/tanf/income/unearned/il_tanf_gross_unearned_income.py": (
         "adds the retiree pay and survivor annuities when the total is hidden"
+    ),
+    # Checks whether a total leaves out an entry that it adds up.
+    "variables/gov/usda/_ssi_entries_of_others.py": (
+        "check of totals that somebody left blank"
     ),
 }
 

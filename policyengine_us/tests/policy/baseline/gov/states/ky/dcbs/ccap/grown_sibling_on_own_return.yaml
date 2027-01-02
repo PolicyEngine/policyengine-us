@@ -1,0 +1,346 @@
+# 922 KAR 2:160 sections 1(28), 4(1), 8(2), 10 and 11.
+- name: A grown sibling's practice income does not count.
+  period: 2025
+  input: &home
+    people:
+      parent: &parent
+        age: 48
+        person_id: 1
+        own_children_in_household: 2
+        employment_income: 12_000
+        weekly_hours_worked_before_lsr: 30
+      child: &child
+        age: 4
+        person_id: 2
+        parent_1_id: 1
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 24_000
+      adult:
+        age: 25
+        person_id: 3
+        parent_1_id: 1
+        sstb_self_employment_income: 36_000
+        weekly_hours_worked_before_lsr: 40
+    tax_units:
+      claimant: &claimant {members: [parent, child]}
+      separate: &separate {members: [adult]}
+    spm_units:
+      family: &family {members: [parent, child, adult]}
+    households:
+      household: &household {<<: *family, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # $12,000 / 12 = $1,000 for two, no fee. 20 x 12 x $41 = $9,840.
+    ky_ccap: 9_840.0000
+    ky_ccap_is_caretaker:
+      2025-01: [true, false, false]
+
+- name: A grown sibling's wages do not count.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: *child
+      adult: &sibling
+        age: 25
+        person_id: 3
+        parent_1_id: 1
+        employment_income: 36_000
+        weekly_hours_worked_before_lsr: 40
+  output:
+    # Only $1,000 a month for two counts. 240 x ($41 - $0) = $9,840.
+    ky_ccap: 9_840.0000
+    ky_ccap_is_caretaker:
+      2025-01: [true, false, false]
+
+- name: A sibling who does not work cannot trigger the two-parent hours test.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: *child
+      adult: {age: 25, person_id: 3, parent_1_id: 1}
+  output:
+    # 30 hours meets 20 alone. $1,000 for two has no fee, 240 x $41 = $9,840.
+    ky_ccap: 9_840.0000
+    ky_ccap_is_caretaker:
+      2025-01: [true, false, false]
+
+- name: Neither joint filer on the sibling's return is a caretaker.
+  period: 2025
+  input:
+    people:
+      parent: *parent
+      child: *child
+      adult: *sibling
+      spouse: {age: 26, person_id: 4, employment_income: 10_000, weekly_hours_worked_before_lsr: 20}
+    tax_units:
+      claimant: *claimant
+      separate: {members: [adult, spouse]}
+    spm_units:
+      family: {members: [parent, child, adult, spouse]}
+    households:
+      household: {<<: *household, members: [parent, child, adult, spouse]}
+  output:
+    # Exclude both wages. $12,000 / 12 for two has no fee, 240 x $41 = $9,840.
+    ky_ccap: 9_840.0000
+    ky_ccap_is_caretaker:
+      2025-01: [true, false, false, false]
+
+- name: Without a shared parent ID the younger filer remains a possible parent.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: *child
+      adult: &unlinked {age: 25, person_id: 3, employment_income: 36_000, weekly_hours_worked_before_lsr: 40}
+  output:
+    # $48,000 / 12 = $4,000 for three, fee $12 - $1. 240 x ($41 - $11) = $7,200.
+    ky_ccap: 7_200.0000
+    ky_ccap_is_caretaker:
+      2025-01: [true, false, true]
+
+- name: A separate filer aged 45 can be the other parent.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: *child
+      adult: &older {<<: *unlinked, age: 45}
+  output:
+    # $4,000 a month for three has an $11 fee. 240 x ($41 - $11) = $7,200.
+    ky_ccap: 7_200.0000
+    ky_ccap_is_caretaker:
+      2025-01: [true, false, true]
+
+- name: The child already names a second parent outside the household.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: {<<: *child, parent_2_id: 99}
+      adult: *sibling
+  output:
+    # No open slot. $1,000 for two has no fee, 240 x $41 = $9,840.
+    ky_ccap: 9_840.0000
+    ky_ccap_is_caretaker:
+      2025-01: [true, false, false]
+
+- name: The sibling explicitly reports no children.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: *child
+      adult: {<<: *sibling, own_children_in_household: 0}
+  output:
+    # One caretaker earns $1,000 a month. 240 x ($41 - $0) = $9,840.
+    ky_ccap: 9_840.0000
+    ky_ccap_is_caretaker:
+      2025-01: [true, false, false]
+
+- name: A child naming nobody could be the younger filer's child.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: {<<: *child, parent_1_id: 0}
+      adult: *sibling
+  output:
+    # Both filers count. $4,000 for three costs $11 a day, 240 x $30 = $7,200.
+    ky_ccap: 7_200.0000
+    ky_ccap_is_caretaker:
+      2025-01: [true, false, true]
+
+- name: A sibling of one child could be the parent of another who names nobody.
+  period: 2025
+  input:
+    people:
+      parent: *parent
+      child: *child
+      adult: *sibling
+      other: {age: 6, person_id: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 0}
+    tax_units:
+      claimant: {members: [parent, child, other]}
+      separate: *separate
+    spm_units:
+      family: {members: [parent, child, adult, other]}
+    households:
+      household: {<<: *household, members: [parent, child, adult, other]}
+  output:
+    # $4,000 for four costs $12 - $2. Only one attends, 240 x ($41 - $10) = $7,440.
+    ky_ccap: 7_440.0000
+    ky_ccap_is_caretaker:
+      2025-01: [true, false, true, false]
+
+- name: The sibling's link does not exclude a possible parent in the next home.
+  period: 2025
+  input:
+    people:
+      parent: *parent
+      child: *child
+      adult: *sibling
+      parent2: *parent
+      child2: *child
+      adult2: *older
+    tax_units:
+      claimant: *claimant
+      separate: *separate
+      claimant2: &claimant2 {members: [parent2, child2]}
+      separate2: &separate2 {members: [adult2]}
+    spm_units:
+      family: *family
+      family2: &family2 {members: [parent2, child2, adult2]}
+    households:
+      household: *household
+      household2: &household2 {<<: *household, members: [parent2, child2, adult2]}
+  output:
+    # $1,000 for two and $4,000 for three. 240 x $41 = $9,840 and 240 x $30 = $7,200.
+    ky_ccap: [9_840.0000, 7_200.0000]
+    ky_ccap_is_caretaker:
+      2025-01: [true, false, false, true, false, true]
+
+- name: The possible parent still counts when that home comes first.
+  period: 2025
+  input:
+    people:
+      parent2: *parent
+      child2: *child
+      adult2: *older
+      parent: *parent
+      child: *child
+      adult: *sibling
+    tax_units:
+      claimant2: *claimant2
+      separate2: *separate2
+      claimant: *claimant
+      separate: *separate
+    spm_units:
+      family2: *family2
+      family: *family
+    households:
+      household2: *household2
+      household: *household
+  output:
+    # $4,000 for three and $1,000 for two. 240 x $30 = $7,200 and 240 x $41 = $9,840.
+    ky_ccap: [7_200.0000, 9_840.0000]
+    ky_ccap_is_caretaker:
+      2025-01: [true, false, true, true, false, false]
+
+- name: In 2018 the grown sibling and joint-filing spouse are outside the care family.
+  period: 2018
+  input:
+    people:
+      parent: *parent
+      child: *child
+      adult: *sibling
+      spouse: &spouse {age: 26, person_id: 4, employment_income: 10_000, weekly_hours_worked_before_lsr: 20}
+      parent2: &higher_wages {<<: *parent, employment_income: 19_200}
+      child2: *child
+      adult2: *sibling
+    tax_units:
+      claimant: *claimant
+      separate: &joint {members: [adult, spouse]}
+      claimant2: *claimant2
+      separate2: *separate2
+    spm_units:
+      family: &four {members: [parent, child, adult, spouse]}
+      family2: *family2
+    households:
+      household: &home_four {<<: *household, members: [parent, child, adult, spouse]}
+      household2: *household2
+  output:
+    # August 2016 Section 7(2) counts the applicant and responsible adult.
+    # $12,000 / 12 = $1,000 for two, fee $3, 240 x $38 = $9,120.
+    # $19,200 / 12 = $1,600 for two, fee $8, 240 x $33 = $7,920.
+    ky_ccap: [9_120.0000, 7_920.0000]
+    ky_ccap_family_size:
+      2018-01: [2, 2]
+
+- name: In 2018 the single sibling's household comes first and both families count two.
+  period: 2018
+  input:
+    people:
+      parent2: *higher_wages
+      child2: *child
+      adult2: *sibling
+      parent: *parent
+      child: *child
+      adult: *sibling
+      spouse: *spouse
+    tax_units:
+      claimant2: *claimant2
+      separate2: *separate2
+      claimant: *claimant
+      separate: *joint
+    spm_units:
+      family2: *family2
+      family: *four
+    households:
+      household2: *household2
+      household: *home_four
+  output:
+    # Section 7(2) excludes both siblings and the joint-filing spouse.
+    # $19,200 / 12 = $1,600 for two, fee $8, 240 x $33 = $7,920.
+    # $12,000 / 12 = $1,000 for two, fee $3, 240 x $38 = $9,120.
+    ky_ccap: [7_920.0000, 9_120.0000]
+    ky_ccap_family_size:
+      2018-01: [2, 2]
+
+- name: The grown sibling stays outside the family from May through July 2019.
+  period: 2019
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: *child
+      adult: *sibling
+  output:
+    # Section 7(2) in May and Sections 1(28) and 8(2) from June count
+    # only the parent and child. $12,000 / 12 = $1,000 for two.
+    # Each month pays 20 x ($41 - $3) = $760.
+    ky_ccap:
+      2019-05: 760.0000
+      2019-06: 760.0000
+      2019-07: 760.0000
+    ky_ccap_is_caretaker:
+      2019-05: [true, false, false]
+      2019-06: [true, false, false]
+      2019-07: [true, false, false]
+
+- name: A grown son without work on a separate return does not disqualify the parent in 2018.
+  keywords: [closing]
+  period: 2018
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: *child
+      adult: {age: 25, person_id: 3, parent_1_id: 1}
+  output:
+    # 30 hours meets the single-parent floor. $1,000 for two costs $3 a day.
+    ky_ccap: 9_120.0000
+
+- name: The first full month of the August 2016 regulation excludes the grown sibling.
+  keywords: [closing]
+  period: 2016
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: *child
+      adult: *sibling
+  output:
+    ky_ccap_is_caretaker:
+      2016-08: [true, false, true]
+      2016-09: [true, false, false]
+      2016-10: [true, false, false]

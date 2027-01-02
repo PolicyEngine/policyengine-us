@@ -190,14 +190,14 @@
   output:
     il_tanf: 431 # $631 - ($800 - $600)
 
-- name: Applicant deducts care for a child aged 12 before the earnings deduction
+- name: Ordinary care for an applicant's child aged 12 is paid directly
   period: 2026-10
   input:
     <<: *age_twelve
     spm_units:
       unit: {members: [parent, child], is_tanf_enrolled: false, childcare_expenses: {2026: 1200}}
   output:
-    il_tanf: 456 # $631 - ($800 - $100) / 4
+    il_tanf: 431 # $631 - ($800 - $600), with no deduction for ordinary care.
 
 - name: Qualifying care for a child aged 5 in the program
   period: 2026-10
@@ -347,3 +347,115 @@
       unit: {members: [parent, spouse, child], is_tanf_enrolled: true, childcare_expenses: {2026: 1200}}
   output:
     il_tanf: 196 # Floor($631 - $100 - ($600 - $797 / 3))
+
+- name: Applicant with an excluded parent, ordinary care and $460 monthly interest
+  period: 2026
+  input: &excluded_applicant
+    people:
+      parent: &excluded_worker
+        age: 30
+        employment_income: 3_048
+        taxable_interest_income: 5_520
+        immigration_status: UNDOCUMENTED
+        is_tax_unit_head_or_spouse: true
+        ssi: 0
+      child: &citizen_child
+        age: 11
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        ssi: 0
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false, childcare_expenses: 6_444}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      unit: {members: [parent, child], state_code: IL}
+  output:
+    # Divert wages first, then interest. $714 - $617/2 = $405.50 and
+    # $714 - $631/2 = $398.50 exceed the $342 and $350 child-only levels.
+    il_tanf_childcare_deduction: 0
+    il_tanf: 0
+
+- name: Applicant with an excluded parent, ordinary care and $300 monthly interest
+  period: 2026
+  input: &lower_interest
+    <<: *excluded_applicant
+    people:
+      parent: {<<: *excluded_worker, taxable_interest_income: 3_600}
+      child: *citizen_child
+  output:
+    # $554 less the parent's share leaves $245.50 then $238.50.
+    # Drop cents monthly. 9 x $96 + 3 x $111 = $1,197.
+    il_tanf_childcare_deduction: 0
+    il_tanf: 1_197
+
+- name: Same excluded parent with $460 monthly interest and no care
+  period: 2026
+  input:
+    <<: *excluded_applicant
+    spm_units: &without_care
+      unit: {members: [parent, child], is_tanf_enrolled: false, childcare_expenses: 0}
+  output:
+    il_tanf: 0 # Same income above both child-only levels.
+
+- name: Same excluded parent with $300 monthly interest and no care
+  period: 2026
+  input:
+    <<: *lower_interest
+    spm_units: *without_care
+  output:
+    il_tanf: 1_197 # 9 x $96 + 3 x $111
+
+- name: Applicant deducts care at age 13 after the earnings exemption
+  period: 2026-10
+  input: &teen_applicant
+    <<: *ordinary_care
+    people:
+      parent: *eligible_worker
+      child: {<<: *eligible_child, age: {2026: 13}}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false, childcare_expenses: {2026: 1200}}
+  output:
+    il_tanf: 531 # $631 - ($800 - $600 - $100)
+
+- name: Applicant deducts care at age 14 after the earnings exemption
+  period: 2026-10
+  input:
+    <<: *teen_applicant
+    people:
+      parent: *eligible_worker
+      child: {<<: *eligible_child, age: {2026: 14}}
+  output:
+    il_tanf: 531 # $631 - ($800 - $600 - $100)
+
+- name: Qualifying prepaid care at intake applies only to the applicant who entered it
+  period: 2026-10
+  input: &two_applicants
+    people: &applicant_people
+      parent1: *eligible_worker
+      child1: {<<: *eligible_child, il_tanf_qualifying_childcare_expenses: 100}
+      parent2: {<<: *eligible_worker, il_tanf_qualifying_childcare_expenses: 0}
+      child2: {<<: *eligible_child, il_tanf_qualifying_childcare_expenses: 0}
+    spm_units:
+      first: {members: [parent1, child1], is_tanf_enrolled: false, childcare_expenses: {2026: 1200}}
+      second: {members: [parent2, child2], is_tanf_enrolled: false, childcare_expenses: {2026: 1200}}
+    tax_units:
+      first: {members: [parent1, child1]}
+      second: {members: [parent2, child2]}
+    households:
+      first: {members: [parent1, child1], state_code: {2026: IL}}
+      second: {members: [parent2, child2], state_code: {2026: IL}}
+  output:
+    il_tanf_childcare_deduction: [100, 0]
+    il_tanf: [531, 431] # $631 - ($800 - $600) plus only the first family's $100.
+
+- name: A prepaid entry in another family leaves a teen's family expenses available
+  period: 2026-10
+  input:
+    <<: *two_applicants
+    people:
+      <<: *applicant_people
+      child2: {<<: *eligible_child, age: {2026: 13}, il_tanf_qualifying_childcare_expenses: 0}
+  output:
+    il_tanf_childcare_deduction: [100, 100]
+    il_tanf: [531, 531] # Both families deduct $100 after the $600 exemption.

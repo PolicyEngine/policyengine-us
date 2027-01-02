@@ -3,6 +3,7 @@ values:
   2022-02-27:
     - employment_income
     - self_employment_income
+    - sstb_self_employment_income
     - farm_operations_income
     - rental_income
     # social_security already includes SSA disability, retirement, and
@@ -49,6 +50,7 @@ values:
   2026-08-01:
     - employment_income
     - self_employment_income
+    - sstb_self_employment_income
     - farm_operations_income
     - rental_income
     - social_security

@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
-from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_start_day import (
-    read_at_benefit_year_start,
+from policyengine_us.variables.gov.states.unemployment_insurance_benefits_already_paid import (
+    read_for_known_balance,
 )
 
 
@@ -32,4 +32,6 @@ class wy_ui_weekly_benefit_amount(Variable):
             limits = q.gov.states.wy.dws.unemployment_insurance.wba
             return min_(max_(unbounded_amount, limits.min_amount), limits.max_amount)
 
-        return read_at_benefit_year_start(person, period, parameters, bounded_amount)
+        return read_for_known_balance(
+            person, period, parameters, "2023-07-02", bounded_amount
+        )

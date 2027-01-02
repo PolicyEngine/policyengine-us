@@ -1,0 +1,136 @@
+# Connecticut DSS January 2026 standards and UPM 4520.15, 5030.15:
+# $400 shelter + $197.35 personal needs - ($1,020 pension - $562) = $139.35.
+# SNAP counts the calculated payment as income. Without an entry it cannot
+# establish disability. Rent of $450 is below half of $950.35 or $942.35.
+# $1,159.35 - $209 or $217 gives a 30% charge of $286 or $283 rounded up.
+# Both benefits are at the minimum: 9 x $24 + 3 x $25 = $291.
+- name: A Connecticut renter leaves the state payment blank
+  period: 2026
+  input: &renter
+    state_code: CT
+    age: 50
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    pension_income: 12_240
+    rent: 5_400
+  output:
+    ct_ssp_person:
+      2026-01: 139.3500
+    is_usda_disabled: false
+    snap: 291.0000
+
+# 7 CFR 271.2(3) and 273.9(d)(6): with the payment entered all year,
+# $450 + $976 - $950.35 / 2 = $950.825 exceeds $950.35. From October,
+# $450 + $1,010 - $942.35 / 2 = $988.825 exceeds $942.35.
+# No net income remains: 9 x $298 + 3 x $306 = $3,600.
+- name: The same renter reports Connecticut payments all year
+  period: 2026
+  input:
+    <<: *renter
+    ct_ssp_person: &payments
+      2026-01: 139.35
+      2026-02: 139.35
+      2026-03: 139.35
+      2026-04: 139.35
+      2026-05: 139.35
+      2026-06: 139.35
+      2026-07: 139.35
+      2026-08: 139.35
+      2026-09: 139.35
+      2026-10: 139.35
+      2026-11: 139.35
+      2026-12: 139.35
+  output:
+    is_usda_disabled: true
+    snap: 3_600.0000
+
+- name: Eleven payments and an explicit zero do not cover the year
+  period: 2026
+  input:
+    <<: *renter
+    ct_ssp_person: {<<: *payments, 2026-12: 0}
+  output:
+    is_usda_disabled: false
+
+- name: A Nebraska renter reports AABD payments all year
+  period: 2026
+  input:
+    <<: *renter
+    state_code: NE
+    ne_aabd: *payments
+  output:
+    is_usda_disabled: true
+
+# Leave housing assistance and net rent blank. Minnesota MFIP checks the
+# parent's SNAP immigration status. Calculating either CT SSP or NE AABD
+# here would ask for rent, housing assistance, TANF and MFIP again.
+# Massachusetts still counts its calculated $114.39 each month (106 CMR
+# 327.330), since $1,014 - $20 = $994 leaves no federal SSI due.
+- name: Connecticut and Nebraska renters beside Massachusetts and Minnesota renters
+  period: 2026
+  input:
+    people:
+      ct: &adult
+        age: 50
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 12_168
+        pre_subsidy_rent: 12_000
+      ne: *adult
+      ma: *adult
+      mn: &parent
+        age: 35
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        pre_subsidy_rent: 12_000
+      child: {age: 6}
+    tax_units: &units
+      c: {members: [ct]}
+      n: {members: [ne]}
+      m: {members: [ma]}
+      f: {members: [mn, child]}
+    spm_units: *units
+    families: *units
+    marital_units: &marriages
+      c: {members: [ct]}
+      n: {members: [ne]}
+      m: {members: [ma]}
+      f: {members: [mn]}
+      k: {members: [child]}
+    households:
+      c: &ct {members: [ct], state_code: CT, tenure_type: RENTED}
+      n: &ne {members: [ne], state_code: NE, tenure_type: RENTED}
+      m: &ma {members: [ma], state_code: MA, tenure_type: RENTED}
+      f: &mn {members: [mn, child], state_code: MN, tenure_type: RENTED}
+  output:
+    is_usda_disabled: [false, false, true, false, false]
+
+- name: The same four homes in reverse order
+  period: 2026
+  input:
+    people:
+      mn: *parent
+      child: {age: 6}
+      ma: *adult
+      ne: *adult
+      ct: *adult
+    tax_units: &reverse
+      f: {members: [mn, child]}
+      m: {members: [ma]}
+      n: {members: [ne]}
+      c: {members: [ct]}
+    spm_units: *reverse
+    families: *reverse
+    marital_units:
+      f: {members: [mn]}
+      k: {members: [child]}
+      m: {members: [ma]}
+      n: {members: [ne]}
+      c: {members: [ct]}
+    households:
+      f: *mn
+      m: *ma
+      n: *ne
+      c: *ct
+  output:
+    is_usda_disabled: [false, false, true, false, false]

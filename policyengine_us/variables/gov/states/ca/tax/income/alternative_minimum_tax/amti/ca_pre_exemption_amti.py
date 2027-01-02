@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.tax.income.ca_net_operating_loss_deduction import (
+    available_ca_loss,
+)
 
 
 class ca_pre_exemption_amti(Variable):
@@ -33,4 +36,11 @@ class ca_pre_exemption_amti(Variable):
         )
         adjustments = tax_unit("ca_amti_adjustments", period)
         limitation = tax_unit("ca_itemized_deductions_limitation", period)
-        return signed_taxable_income + adjustments - limitation
+        income = signed_taxable_income + adjustments - limitation
+        loss = available_ca_loss(tax_unit, period, parameters)
+        if not loss.any():
+            return income
+        # Schedule P line 20 replaces the regular deduction with the AMT loss.
+        p = parameters(period).gov.states.ca.tax.income.net_operating_loss
+        before_loss = income + tax_unit("ca_net_operating_loss_deduction", period)
+        return before_loss - min_(loss, p.amt_limit_rate * max_(0, before_loss))

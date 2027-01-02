@@ -145,7 +145,7 @@
     # ($720 - $1) / 12 = $59.92 a month: 4 x $30 + $14.
     acp: 134
 
-- name: October WIC alone qualifies in 2022 when ACP ran all year
+- name: October WIC opens the discount from October 2022
   period: 2022
   input:
     state_code: OH
@@ -157,9 +157,10 @@
       2022-10: true
       2022-11: false
   output:
-    acp: 360
+    # 47 CFR 54.1806(b) bars earlier service. October through December = 3 x $30.
+    acp: 90
 
-- name: October WIC alone qualifies in 2023 when ACP ran all year
+- name: October WIC opens the discount from October 2023
   period: 2023
   input:
     state_code: OH
@@ -171,7 +172,8 @@
       2023-10: true
       2023-11: false
   output:
-    acp: 360
+    # 47 CFR 54.1806(b) bars earlier service. October through December = 3 x $30.
+    acp: 90
 
 - name: Entered Lifeline no longer qualifies if a reform takes Lifeline off the ACP list
   period: 2024

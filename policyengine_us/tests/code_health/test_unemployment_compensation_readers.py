@@ -38,9 +38,14 @@ ALLOWED_PYTHON_FILES = {
     # Input uprating keeps the raw input on the SOI series.
     "reforms/ssa/trustees_2025.py": "uprating under the 2025 Trustees reform",
     "tools/default_uprating.py": "default input uprating",
+    # Runs before the simulation and only looks for entries.
+    "tools/tax_unit_roles.py": "checks whether an income was entered",
     # The adapter that reads the reported amount and falls back to modeled UI.
     "variables/household/income/person/total_unemployment_compensation.py": (
         "total_unemployment_compensation formula"
+    ),
+    "variables/gov/irs/income/taxable_income/adjusted_gross_income/irs_gross_income/social_security/dependent_taxable_ss_magi.py": (
+        "reported amount kept in full cents beside total_unemployment_compensation"
     ),
     # Check whether prior-year income inputs exist, so they name the input.
     "variables/gov/states/va/dss/eap/va_eap_last_fall_known.py": (
@@ -53,6 +58,10 @@ ALLOWED_PYTHON_FILES = {
     # hides the total.
     "variables/gov/states/il/dhs/tanf/income/unearned/il_tanf_gross_unearned_income.py": (
         "reads the reported amount when the total is hidden"
+    ),
+    # Checks whether a total leaves out an entry that it adds up.
+    "variables/gov/usda/_ssi_entries_of_others.py": (
+        "check of totals that somebody left blank"
     ),
 }
 

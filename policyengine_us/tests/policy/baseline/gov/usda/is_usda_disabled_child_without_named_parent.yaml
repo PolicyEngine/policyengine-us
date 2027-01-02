@@ -1,0 +1,115 @@
+# A disabled child of 10 in Pennsylvania has $1,020 of survivor benefits a month. SSI counts
+# $1,000, which is above $994, and the state adds up to $22.10, so $16.10 is left. SSI counts
+# a parent's pay and savings only if somebody's count of own children or a parent id shows
+# who the parent is. Nobody enters either here.
+
+# One parent's savings count for the child above $2,000 (20 CFR 416.1202(b)). Of $5,000,
+# $3,000 count, which is above the child's own $2,000 limit. Of $2,000 nothing counts.
+- name: Pennsylvania child and an adult's savings without a named parent
+  period: 2026
+  input:
+    people:
+      adult_1: &with_savings {age: 40, bank_account_assets: 5_000, rent: 8_400}
+      child_1: &child
+        age: 10
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        social_security_survivors: 12_240
+        other_medical_expenses: 1_260
+      adult_2: {age: 40, bank_account_assets: 2_000, rent: 8_400}
+      child_2: *child
+    tax_units: &two_families
+      unit_1: {members: [adult_1, child_1]}
+      unit_2: {members: [adult_2, child_2]}
+    spm_units: *two_families
+    families: *two_families
+    marital_units: &all_apart
+      unit_1: {members: [adult_1]}
+      unit_2: {members: [child_1]}
+      unit_3: {members: [adult_2]}
+      unit_4: {members: [child_2]}
+    households: &two_homes
+      unit_1: {members: [adult_1, child_1], state_code: PA, tenant_pays_utilities: false}
+      unit_2: {members: [adult_2, child_2], state_code: PA, tenant_pays_utilities: false}
+  output:
+    is_usda_disabled: [false, false, false, true]
+
+# SSI counts half of a parent's pay, after $20 and $65, above $994 a month (20 CFR
+# 416.1165(d)). Of $1,988 nothing counts for the child, whoever the parent is. Of $2,400
+# a parent's ($2,400 - $20 - $65) / 2 - $994 = $163.50 counts, and no supplement is due.
+# SNAP with $2,400: $1,036.10 + $1,920 - $209 = $2,747.10, less $126.45 of excess shelter.
+# 30% of the rest is above the $546 for two people, so $24 a month, and $25 from October.
+# SNAP with $1,988 and the status: $2,626.50 - $209 - $70 = $2,347.50, less $1,500 + $857
+# - $1,173.75 = $1,183.25. $546 - $350 = $196 a month, and $562 - $337 = $225 from October.
+- name: Pennsylvania child and an adult's pay without a named parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult_1: &with_pay {age: 40, employment_income: 28_800, rent: 18_000}
+      child_1: *child
+      adult_2: {age: 40, employment_income: 23_856, rent: 18_000}
+      child_2: *child
+    tax_units: *two_families
+    spm_units: *two_families
+    families: *two_families
+    marital_units: *all_apart
+    households: *two_homes
+  output:
+    is_usda_disabled: [false, false, false, true]
+    snap: [291, 2_439]
+
+# The second home enters one own child. That says nothing about the first home.
+- name: Pennsylvania child without a named parent beside a home that names one
+  period: 2026
+  input:
+    people:
+      adult_1: *with_savings
+      child_1: *child
+      adult_2: &named_parent {age: 40, own_children_in_household: 1, bank_account_assets: 2_000, rent: 8_400}
+      child_2: *child
+    tax_units: *two_families
+    spm_units: *two_families
+    families: *two_families
+    marital_units: *all_apart
+    households: *two_homes
+  output:
+    is_usda_disabled: [false, false, false, true]
+
+- name: The same Pennsylvania homes with the named parent first
+  period: 2026
+  input:
+    people:
+      adult_1: *named_parent
+      child_1: *child
+      adult_2: *with_savings
+      child_2: *child
+    tax_units: *two_families
+    spm_units: *two_families
+    families: *two_families
+    marital_units: *all_apart
+    households: *two_homes
+  output:
+    is_usda_disabled: [false, true, false, false]
+
+# A grandparent's pay never counts for the child (20 CFR 416.1160(d)), so the supplement is
+# due. The first home says so with a count of zero, the second with an absent parent's id.
+# SNAP: $2,956.10 - $209 - $70 = $2,677.10, less $1,500 + $857 - $1,338.55 = $1,018.45 of
+# excess shelter. $546 - $498 = $48 a month, and $76 from October.
+- name: Pennsylvania child whose home says that no parent lives there
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult_1: {<<: *with_pay, age: 58, own_children_in_household: 0}
+      child_1: *child
+      adult_2: {<<: *with_pay, age: 59}
+      child_2: {<<: *child, parent_1_id: 99}
+    tax_units: *two_families
+    spm_units: *two_families
+    families: *two_families
+    marital_units: *all_apart
+    households: *two_homes
+  output:
+    is_usda_disabled: [false, true, false, true]
+    snap: [660, 660]

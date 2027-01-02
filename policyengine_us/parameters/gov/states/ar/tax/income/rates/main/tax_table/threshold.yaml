@@ -13,9 +13,10 @@ description: Arkansas uses the regular income tax table for net taxable income b
 # The note gives less tax than the formula, by the same amount for every
 # income at or above the threshold: $3.19 (2014), $3.69 (2015), $3.36 (2016),
 # $3.46 (2017), $3.26 (2018), $3.36 (2019), $3.30 (2020), $2.50 (2021),
-# $2.80 (2022), $2.30 (2023), $1.60 (2024) and $1.70 (2025). Neither source
-# settles which applies above the table, where there are no rows for the
-# card's formula to match, so keep the formula unless a DFA source does.
+# $2.80 (2022), $2.30 (2023), $1.60 (2024), $1.70 (2025) and $1.90 (2026).
+# Neither source settles which applies above the table, where there are no
+# rows for the card's formula to match, so keep the formula unless a DFA
+# source does.
 values:
   2014-01-01: 50_000
   2016-01-01: 86_001
@@ -24,9 +25,9 @@ values:
   2021-01-01: 91_001
   2022-01-01: 94_001
   2023-01-01: 100_001
-  # No Regular Income Tax Table has been published for 2026 or later, so the
-  # model carries this value forward and applies the table method to the
-  # 2026+ statutory schedules below it.
+  # The model applies the table method to the 2026+ statutory schedules below
+  # this amount.
+  2026-01-01: 100_501
 metadata:
   unit: currency-USD
   period: year
@@ -56,6 +57,8 @@ metadata:
     href: https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000F_and_AR1000NR_Instructions.pdf#page=34
   - title: 2025 AR1000F and AR1000NR Instructions, 2025 Regular Income Tax Table
     href: https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf#page=34
+  - title: Arkansas Tax Tables, 2026, Regular Income Tax Table
+    href: https://www.dfa.arkansas.gov/wp-content/uploads/2026_TaxTables.pdf#page=8
   - title: 2021 Indexed Tax Brackets (a formula must match the table exactly)
     href: https://www.dfa.arkansas.gov/wp-content/uploads/TaxBrackets_2021.pdf#page=1
   - title: 2024 Indexed Tax Brackets (a formula must match the table exactly)

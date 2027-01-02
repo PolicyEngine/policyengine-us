@@ -30,6 +30,31 @@ def monthly_report(person, name, period, stored):
     return np.asarray([0 if x is None else x for x in values], dtype=np.int32)
 
 
+def protection_marks(person, period):
+    """Carry each person's foster status forward until their next answer."""
+    name = "is_in_foster_care"
+    foster = person("is_in_foster_care", period)
+    simulation = person.simulation
+    inputs = simulation.get_holder(name).get_input_periods(simulation.branch_name)
+    if len(inputs) > 1:
+        # Core carries the latest whole array. In sparse household records
+        # a blank in a later array must not cancel an earlier true answer.
+        for when in sorted(inputs, key=lambda p: p.start):
+            if when.start > period.start:
+                break
+            answers = entered_values(person, name, when)
+            if answers is not None:
+                supplied = np.array([x is not None for x in answers])
+                foster = np.where(supplied, np.asarray(answers, dtype=bool), foster)
+    # Section 5 covers the applicant's family, not unrelated residents.
+    member = person("ky_ccap_is_family_member", period)
+    services = person("receives_or_needs_protective_services", period.this_year)
+    # A foster child may have a separate return with no adult claimant.
+    adult = person("age_in_month", period) >= 18
+    child_only_return = ~person.tax_unit.any(adult)
+    return (member & (foster | services)) | (foster & child_only_return)
+
+
 def care_role(person, period):
     name = "ky_ccap_is_applicant_or_responsible_adult"
     stored = person("ky_ccap_is_applicant_or_responsible_adult", period)
@@ -237,10 +262,28 @@ def parents(person, period, role, child):
     names_one = open_child & has_parent_ids(person, year)
     claimant = tax.any(names_one) & ~tax.any(identified)
     separate = ~tax.any(child) & (family_count(person, period, identified) < 2)
+    # A grown sibling could still be a different child's parent. Exclude
+    # the filer's whole return only if every child with a missing parent
+    # ID shares the same parent with the filer.
+    first, second = co_resident_parent_indices(person, year)
+    open_links = linked_child_count(person, year, open_child)
+    shared = np.maximum(
+        np.where(first >= 0, open_links[first], 0),
+        np.where(second >= 0, open_links[second], 0),
+    )
+    # Section 7(2) took effect August 17, 2016. September was the first
+    # full month counting only the applicant and responsible adult.
+    from_september_2016 = (period.start.year, period.start.month) >= (2016, 9)
+    sibling = (
+        from_september_2016
+        & (shared > 0)
+        & (shared == person.household.sum(open_child))
+    )
     possible = (
         (role == 0)
         & filer
         & (claimant | separate)
+        & ~tax.any(filer & sibling)
         & ~claims_parent
         & blank
         # A blank filer cannot rely on a spouse who declined this month.
@@ -256,6 +299,46 @@ def unsettled_adult(person, period):
     """Whether only a child count describes a filer or an adult they claim."""
     child = person("ky_ccap_eligible_child", period)
     return parents(person, period, care_role(person, period), child)[2]
+
+
+def open_filer(person, period, role, child, filer):
+    """A filer who could be the other parent of a claimed parent's child."""
+    # Section 7(2) counts the applicant and responsible adult. Estimate
+    # responsibility only between the first full months of the two rules.
+    if not (2016, 9) <= (period.start.year, period.start.month) < (2019, 6):
+        return False
+
+    year = period.this_year
+    tax = person.tax_unit
+    tax_id = tax.reference_entity.members_entity_id
+    age = person("age_in_month", period)
+    first, second = co_resident_parent_indices(person, year)
+    named = np.maximum(first, second)
+    blank_id = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
+    eligible = (
+        child
+        & blank_id
+        & (named >= 0)
+        & (age[named] >= 18)
+        & ~filer[named]
+        & (tax_id[named] == tax_id)
+    )
+    youngest = tax.min(np.where(eligible, age, np.inf))
+
+    # As in parents(), an all-zero default is not a child-count report.
+    counts = person("own_children_in_household", year)
+    evidence = person.household.any(counts > 0) | household_has_parent_ids(person, year)
+    answered = reported(person, "own_children_in_household", year) & evidence
+    return (
+        filer
+        & (role == 0)
+        & ~tax.any(filer & (role == 2))
+        & ~answered
+        & ~reported(person, "is_parent", year)
+        & (linked_child_count(person, year) == 0)
+        & (age >= 18)
+        & (age >= youngest + PARENT_AGE_GAP)
+    )
 
 
 def caregivers(person, period):
@@ -286,4 +369,9 @@ def caregivers(person, period):
         & (person.tax_unit.any(child) | ~person.spm_unit.any(child))
     )
     primary = known | other | estimated
-    return primary | unsettled | (unknown & spouse_of(person, year, primary))
+    return (
+        primary
+        | unsettled
+        | open_filer(person, period, role, child, filer)
+        | (unknown & spouse_of(person, year, primary))
+    )

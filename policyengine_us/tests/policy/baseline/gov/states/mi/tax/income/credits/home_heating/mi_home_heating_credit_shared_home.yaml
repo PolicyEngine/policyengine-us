@@ -1,0 +1,192 @@
+- name: Two unrelated leaseholders share the allowance before resources come off
+  period: 2025
+  input: &shared_home
+    people:
+      F: &filer
+        age: 40
+        employment_income: 11_600
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      U: &resident
+        age: 31
+        taxable_interest_income: 9_000
+        is_related_to_head_or_spouse: false
+        lived_with_tax_filer_all_year: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+    tax_units:
+      return: &shared
+        members: [F, U]
+        mi_home_heating_credit_claimants_sharing_home: 2
+    households:
+      home: {members: [F, U], state_code: MI}
+  output:
+    mi_exemptions_count: 1
+    mi_household_resources: 11_600
+    # (815 / 2 - 406) * 0.60
+    mi_standard_home_heating_credit: 1.5000
+    mi_home_heating_credit: 0.9000
+
+- name: Heating expenses already represent the claimant's share
+  period: 2025
+  input:
+    <<: *shared_home
+    tax_units:
+      return: {<<: *shared, heating_expenses: 1_500}
+  output:
+    # (1,500 - 11,600 * 0.11) * 0.70, then 60% of the larger credit
+    mi_alternate_home_heating_credit: 156.8000
+    mi_home_heating_credit: 94.0800
+
+- name: Two claimants with heat billed separately
+  period: 2025
+  input: &two
+    state_code: MI
+    mi_home_heating_credit_claimants_sharing_home: 2
+    mi_exemptions_count: 1
+    mi_household_resources: 5_000
+    mi_home_heating_credit_heat_included_in_rent: false
+  output:
+    # (407.50 - 175) * 0.60
+    mi_home_heating_credit: 139.5000
+
+- name: Heat included in rent halves the reduced shared allowance
+  period: 2025
+  input:
+    <<: *two
+    mi_home_heating_credit_heat_included_in_rent: true
+  output:
+    mi_home_heating_credit: 69.7500
+
+- name: Three claimants on one lease keep the unrounded share
+  period: 2025
+  input:
+    <<: *two
+    mi_home_heating_credit_claimants_sharing_home: 3
+    mi_household_resources: 7_500
+  output:
+    # (1,027 / 3 - 262.50) * 0.60
+    mi_home_heating_credit: 47.9000
+
+- name: Brody keeps the full increment for his dependent son
+  period: 2025
+  input: &brody
+    <<: *two
+    mi_household_resources: 7_500
+    mi_exemptions_count: 2
+  output:
+    # (815 / 2 + (1,027 - 815) - 262.50) * 0.60
+    mi_home_heating_credit: 214.2000
+
+- name: Shared allowance with a dependent under the 2021 table
+  period: 2021
+  input: *brody
+  output:
+    # 672 / 2 + (846 - 672) - 262.50
+    mi_home_heating_credit: 247.5000
+
+- name: A dependent takes the shared table lookup above six
+  period: 2025
+  input:
+    <<: *brody
+    mi_home_heating_credit_claimants_sharing_home: 6
+  output:
+    # (1,662 / 6 + 212 - 262.50) * 0.60
+    mi_home_heating_credit: 135.9000
+
+- name: Seven claimants include the extra amount in both table lookups
+  period: 2025
+  input:
+    <<: *brody
+    mi_home_heating_credit_claimants_sharing_home: 7
+  output:
+    # ((1,662 + 212) / 7 + 212 - 262.50) * 0.60
+    mi_home_heating_credit: 130.3286
+
+- name: Zero exemptions still give the claimant one personal share
+  period: 2025
+  input:
+    <<: *two
+    mi_exemptions_count: 0
+  output:
+    mi_home_heating_credit: 139.5000
+
+- name: Ten dollars below the shared cutoff
+  period: 2025
+  input:
+    <<: *two
+    mi_household_resources: 11_632.86
+  output:
+    # (407.50 - 11,632.86 * 0.035) * 0.60
+    mi_home_heating_credit: 0.2099
+
+- name: Ten dollars above the shared cutoff
+  period: 2025
+  input:
+    <<: *two
+    mi_household_resources: 11_652.86
+  output:
+    mi_home_heating_credit: 0.0000
+
+- name: Resources below the single ceiling can exhaust the shared allowance
+  period: 2025
+  input:
+    <<: *two
+    mi_household_resources: 12_000
+  output:
+    mi_home_heating_credit: 0.0000
+
+- name: An unrelated resident alone does not establish another claim
+  period: 2025
+  input:
+    <<: *shared_home
+    tax_units:
+      return: &single {members: [F, U]}
+  output: &full_credit
+    # (604 - 406) * 0.60
+    mi_home_heating_credit: 118.8000
+
+- name: Only one claimant on the lease
+  period: 2025
+  input:
+    <<: *shared_home
+    tax_units:
+      return: {<<: *single, mi_home_heating_credit_claimants_sharing_home: 1}
+  output: *full_credit
+
+- name: Zero claimants defaults to one for the calculation
+  period: 2025
+  input:
+    <<: *shared_home
+    tax_units:
+      return: {<<: *single, mi_home_heating_credit_claimants_sharing_home: 0}
+  output: *full_credit
+
+- name: An explicit count leaves the next household's default intact
+  period: 2025
+  input: &pair
+    people:
+      F: *filer
+      U: *resident
+      G: *filer
+      V: *resident
+    tax_units:
+      first: *shared
+      second: {members: [G, V]}
+    households:
+      one: {members: [F, U], state_code: MI}
+      two: {members: [G, V], state_code: MI}
+  output:
+    mi_home_heating_credit: [0.9000, 118.8000]
+
+- name: An explicit count leaves the preceding household's default intact
+  period: 2025
+  input:
+    <<: *pair
+    tax_units:
+      first: *single
+      second: {<<: *shared, members: [G, V]}
+  output:
+    mi_home_heating_credit: [118.8000, 0.9000]

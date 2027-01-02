@@ -7,10 +7,15 @@
 # *_before_lsr / *_before_response input keys that production's Simulation
 # wrapper backfills (issue #8802). Outputs re-pinned to current model values
 # under the corrected inputs.
-# In all seven cases the $350 monthly childcare deduction covers $4,000/12
-# of gross earnings. The four-person grant is $938 a month through September
-# (IDHS MR 25.39) and $963 from October (IDHS WAG 25-03-05).
-# Annual il_tanf = 9 x $938 + 3 x $963 = $11,331.
+# All seven cases enter $4,000 of gross earnings for the year, $333.33 a month,
+# for a family that applies. Three quarters is exempt (IDHS PM 08-01-02-c), so
+# $83.33 counts. Both children are under 13, so the state usually pays for
+# their care directly. That care counts in the first income test but doesn't
+# lower the income that sets the grant (89 Ill. Adm. Code 112.143(b)(1),
+# IDHS PM 08-01-02-d). The four-person payment level is $938 through September
+# (IDHS MR 25.39) and $963 from October (IDHS WAG 25-03-05). Monthly grants
+# drop their cents (IDHS PM 10-01-02): $938 - $83.33 pays $854 and
+# $963 - $83.33 pays $879. Annual il_tanf = 9 x $854 + 3 x $879 = $10,323.
 - name: signature_39 (6 reqs, +3 dupes)
   period: 2026
   absolute_error_margin: 0.1
@@ -265,7 +270,7 @@
     spm_units:
       spm_unit:
         il_liheap_income_eligible: true
-        il_tanf: 11331.0
+        il_tanf: 10323.0
         lifeline: 111.0
         school_meal_daily_subsidy: 7.06
         school_meal_tier: 0
@@ -516,7 +521,7 @@
     spm_units:
       spm_unit:
         il_liheap_income_eligible: true
-        il_tanf: 11331.0
+        il_tanf: 10323.0
         lifeline: 111.0
         school_meal_daily_subsidy: 7.06
         school_meal_tier: 0
@@ -771,7 +776,7 @@
     spm_units:
       spm_unit:
         il_liheap_income_eligible: true
-        il_tanf: 11331.0
+        il_tanf: 10323.0
         lifeline: 111.0
         school_meal_daily_subsidy: 7.06
         school_meal_tier: 0
@@ -1021,7 +1026,7 @@
     spm_units:
       spm_unit:
         il_liheap_income_eligible: true
-        il_tanf: 11331.0
+        il_tanf: 10323.0
         lifeline: 111.0
         school_meal_daily_subsidy: 7.06
         school_meal_tier: 0
@@ -1275,7 +1280,7 @@
     spm_units:
       spm_unit:
         il_liheap_income_eligible: true
-        il_tanf: 11331.0
+        il_tanf: 10323.0
         lifeline: 111.0
         school_meal_daily_subsidy: 7.06
         school_meal_tier: 0
@@ -1525,7 +1530,7 @@
     spm_units:
       spm_unit:
         il_liheap_income_eligible: true
-        il_tanf: 11331.0
+        il_tanf: 10323.0
         lifeline: 111.0
         school_meal_daily_subsidy: 7.06
         school_meal_tier: 0
@@ -1775,7 +1780,7 @@
     spm_units:
       spm_unit:
         il_liheap_income_eligible: true
-        il_tanf: 11331.0
+        il_tanf: 10323.0
         lifeline: 111.0
         school_meal_daily_subsidy: 7.06
         school_meal_tier: 0

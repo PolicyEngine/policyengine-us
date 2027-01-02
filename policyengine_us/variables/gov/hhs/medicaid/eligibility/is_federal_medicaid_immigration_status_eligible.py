@@ -26,6 +26,10 @@ class is_federal_medicaid_immigration_status_eligible(Variable):
         "narrowing that starts October 1, 2026 applies to yearly Medicaid only "
         "from 2027. Medicare Savings Programs (QMB, SLMB and QI) and their "
         "premium calculations use the status list for each month. "
+        "Medicare Savings Programs read years_since_us_entry as the years "
+        "complete on January 1 and add the months since then, so enter a "
+        "fraction (4.5 for an entry in July) to have the wait end inside "
+        "the year. "
         "Medicare Savings Programs take a person's own yearly entry first, "
         "but from October 1, 2026 only for statuses that 42 U.S.C. "
         "1396b(v)(5) keeps, Compact residents among them, and under the "
@@ -106,6 +110,11 @@ def federal_medicaid_immigration_status_eligible(person, period, parameters):
         immigration_status_str, p.bar_exempt_immigration_statuses
     )
     years_since_entry = person("years_since_us_entry", year)
+    if period.unit == MONTH:
+        months_elapsed = period.start.month - 1
+        years_since_entry = np.round(
+            years_since_entry + months_elapsed / MONTHS_IN_YEAR, 4
+        )
     past_five_year_bar = years_since_entry >= p.five_year_bar_years
     # 8 USC 1613(b)(2) exempts veterans, active duty members and their
     # spouses and dependent children from the five-year bar, the same
@@ -136,3 +145,15 @@ def federal_medicaid_immigration_status_eligible(person, period, parameters):
             eligible_immigration_status | compact | lawfully_residing_option_eligible
         )
     return where(own, answer, eligible)
+
+
+def yearly_federal_medicaid_immigration_status_eligible(person, year, parameters):
+    """Keep each yearly answer as entered, including after September 2026."""
+    name = "is_federal_medicaid_immigration_status_eligible"
+    own = _has_own_answer(person, name, year)
+    if own.all():
+        return person(name, year)
+    eligible = federal_medicaid_immigration_status_eligible(person, year, parameters)
+    if not own.any():
+        return eligible
+    return where(own, person(name, year), eligible)

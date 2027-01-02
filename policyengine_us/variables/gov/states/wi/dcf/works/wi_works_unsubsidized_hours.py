@@ -5,6 +5,7 @@ from policyengine_us.variables.gov.states.wi.dcf.works._applicants import (
     dependent_children,
     qualified_applicants,
     reported_values,
+    unit_values,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     household_has_parent_ids,
@@ -26,16 +27,20 @@ class wi_works_unsubsidized_hours(Variable):
         "and the agency can place the parent who works less, so that parent's "
         "hours set the Community Service Job payment. With positive weeks_worked, "
         "months explicitly marked false for wi_works_in_unsubsidized_employment "
-        "have zero hours if all weeks fit in the remaining months. Those months "
-        "use usual hours with all twelve answers, or share hours equally "
-        "with partial answers. If weeks do not fit, use the annual average. "
+        "have zero hours unless work exceeds the remaining months by at least "
+        "one month, in which case use the annual average. Use usual hours in "
+        "the remaining months if work falls short by less than a week or "
+        "runs over by less than a month. For a shortfall of a week or more, "
+        "use usual hours with all twelve answers or spread hours evenly "
+        "over the remaining months with partial answers. "
         "Even twelve answers do not show how many usual hours are subsidized "
-        "or when they change. People with both kinds of work or changing "
-        "hours should report their unsubsidized weekly hours in this "
-        "variable for each month. "
+        "or when they change. W-2 Manual 7.4.1.5 counts hours in a subsidized "
+        "job that W-2 does not fund like unsubsidized hours. People with such "
+        "a job in a month marked false, or with changing hours, should enter "
+        "the weekly hours of both kinds of job together in this variable for "
+        "each month. "
         "Zero weeks worked means not reported and keeps usual "
-        "hours. Weeks that fill the months not marked false, give or take part "
-        "of a week, keep them too in those months. "
+        "hours. "
         "Only without parent links do claimants count first, because "
         "own_children_in_household also counts adult children. Other custodial "
         "parents come next. A unit with none of "
@@ -48,13 +53,17 @@ class wi_works_unsubsidized_hours(Variable):
     )
 
     def formula(spm_unit, period, parameters):
+        return payment_hours(spm_unit, period, parameters, use_input=False)
+
+
+def payment_hours(spm_unit, period, parameters, *, use_input=True):
+    def calculate():
         person = spm_unit.members
         usual_hours = person("weekly_hours_worked_before_lsr", period.this_year)
         weeks = person("weeks_worked", period.this_year)
         averaged_hours = usual_hours * min_(weeks, WEEKS_IN_YEAR) / WEEKS_IN_YEAR
         hours = max_(0, where(weeks > 0, averaged_hours, usual_hours))
-        # False may also mean subsidized work. Only redistribute weeks
-        # when the entire job could fit outside the reported months.
+        # False may also mean subsidized work.
         months = period.this_year.get_subperiods(MONTH)
         reports = np.stack(
             [
@@ -76,13 +85,15 @@ class wi_works_unsubsidized_hours(Variable):
         active_hours = where(complete, usual_hours, active_hours)
         adjusted = where(excluded[period.start.month - 1], 0, max_(0, active_hours))
         hours = where(fits, adjusted, hours)
-        # weeks_worked is whole and a month has 52 / 12 weeks, so a job that
-        # fills the remaining months can miss them by part of a week. Both
-        # sides are in twelfths of a week.
+        # Whole weeks can fall short by part of a week. As a modeling choice,
+        # allow the job to extend into the first marked month without filling
+        # it. A full month or more of excess keeps the annual average.
+        # In twelfths of a week, one week is 12 and one month is 52.
         filled = (
             (weeks > 0)
             & (available < MONTHS_IN_YEAR)
-            & (np.abs(worked - capacity) < MONTHS_IN_YEAR)
+            & (worked > capacity - MONTHS_IN_YEAR)
+            & (worked < capacity + WEEKS_IN_YEAR)
         )
         job_hours = where(excluded[period.start.month - 1], 0, max_(0, usual_hours))
         hours = where(filled, job_hours, hours)
@@ -108,3 +119,7 @@ class wi_works_unsubsidized_hours(Variable):
         parents = where(spm_unit.project(spm_unit.any(placed)), placed, parents)
         fewest_hours = spm_unit.min(where(parents, hours, np.inf))
         return where(np.isfinite(fewest_hours), fewest_hours, 0)
+
+    if use_input:
+        return unit_values(spm_unit, "wi_works_unsubsidized_hours", period, calculate)
+    return calculate()

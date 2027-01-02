@@ -116,5 +116,7 @@ class ar_liheap_countable_income(Variable):
         )
         # Manual page 58: round monthly countable income to the nearest whole
         # dollar before the income limit and band tests.
-        monthly_income = np.floor(annual_income / MONTHS_IN_YEAR + 0.5)
+        recent = spm_unit("liheap_recent_monthly_income", period)
+        monthly = where(recent >= 0, recent, annual_income / MONTHS_IN_YEAR)
+        monthly_income = np.floor(monthly + 0.5)
         return monthly_income * MONTHS_IN_YEAR

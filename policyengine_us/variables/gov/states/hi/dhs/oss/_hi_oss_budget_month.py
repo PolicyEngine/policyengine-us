@@ -8,6 +8,9 @@ from policyengine_us.variables.gov.ssa.ssi._ssi_living_arrangement_amount import
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions_monthly,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_need_based_pension import (
+    ssi_need_based_pension,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_earned_income import (
     ssi_earned_income_before_nese_deduction,
 )
@@ -124,9 +127,15 @@ def _award(person, period, parameters, income_month, benefit_increase=0):
         income_month,
         _monthly_income(person, income_month, parameters, "unearned"),
     )
-    own = countable(
-        earned, unearned + shelter(where(joint, federal.couple, federal.individual))
-    ) / where(joint, 2, 1)
+    # 20 CFR 416.1124(c)(12): the general exclusion cannot reduce a
+    # need-based VA pension. Restore each spouse's yearly cents first.
+    pension = ssi_need_based_pension(person, income_month).astype(float)
+    pension = np.round(pension * MONTHS_IN_YEAR, 2) / MONTHS_IN_YEAR
+    pension = min_(_joint_total(person, income_month, pension), max_(unearned, 0))
+    other = (
+        unearned - pension + shelter(where(joint, federal.couple, federal.individual))
+    )
+    own = (countable(earned, other) + pension) / where(joint, 2, 1)
     combined = countable(
         earned + _deemed_income(person, income_month, parameters, "earned"),
         unearned

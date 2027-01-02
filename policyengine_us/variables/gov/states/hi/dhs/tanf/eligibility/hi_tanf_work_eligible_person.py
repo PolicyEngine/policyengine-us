@@ -27,9 +27,12 @@ def computed_work_eligibility(person, period):
         (person("age_in_month", period) >= 18)
         & ~person("hi_tanf_child_eligible", period)
     ) | person("hi_tanf_independent_minor_parent", period)
+    return adult & adult_work_eligibility(person, period)
+
+
+def adult_work_eligibility(person, period):
     return (
-        adult
-        & person("hi_tanf_unit_member", period)
+        person("hi_tanf_unit_member", period)
         & (person("age_in_month", period) < 65)
         & ~person("hi_tanf_work_exempt", period)
         & ~person("is_disabled", period.this_year)
