@@ -84,16 +84,34 @@ def used_credit_for_marketplace_months(
         premium = max_(0, premium - annual_minimum * share)
         minimum = annual_minimum / MONTHS_IN_YEAR
     fallback = min_(available, premium)
-    # Annual overrides do not tell us how to split the amount across months.
-    # Return before the Medicaid share, whose rules have no parameters before 2015.
-    if any(
-        has_input_for_period(tax_unit.simulation, name, period)
-        for name in (
-            "aca_ptc_coverage_family_premium",
-            "aca_ptc_for_marketplace_months",
-        )
-    ):
+    sim = tax_unit.simulation
+    if has_input_for_period(sim, "aca_ptc_for_marketplace_months", period):
         return fallback
+
+    if has_input_for_period(sim, "aca_ptc_coverage_family_premium", period):
+        # A matching total confirms that the entered prices already cover
+        # just this family. Otherwise the annual amount has no dated split.
+        name = "monthly_selected_marketplace_plan_premium_proxy"
+        months = period.get_subperiods(MONTH)
+        if (
+            annual_minimum is not None
+            or has_input_for_period(sim, "aca_ptc", period)
+            or not all(has_input_for_period(sim, name, m) for m in months)
+        ):
+            return fallback
+        prices = monthly_values(tax_unit, months, name)
+        total = prices.sum(axis=0, dtype=np.float64)
+        consistent = (prices >= 0).all(axis=0) & (np.abs(total - premium) <= 0.01)
+        if not consistent.any():
+            return fallback
+        share = tax_unit("marketplace_share_of_year_outside_family_medicaid", period)
+        matches, credits = matched_monthly_credits(
+            tax_unit, period, tax_unit("aca_ptc", period), share, cap_by_month=True
+        )
+        used = np.zeros(tax_unit.count)
+        for month, credit in credits.items():
+            used += min_(credit, tax_unit(name, month))
+        return where(consistent & matches, used, fallback)
 
     share = tax_unit("marketplace_share_of_year_outside_family_medicaid", period)
     if annual_minimum is None and not has_input_for_period(

@@ -107,3 +107,48 @@
     households: *homes
   output:
     used_aca_ptc: [2567.1000, 1800.0000, 1800.0000]
+
+- name: NJ adult and PA couple with child confirm annual family premiums beside inconsistent total
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: &couple_neighbors
+      a: *adult
+      parent: {age: 38, employment_income: 53300}
+      spouse: {age: 38}
+      child: {age: 9}
+      c: *adult
+    tax_units:
+      a: &confirmed
+        members: [a]
+        slcsp: *varying
+        monthly_selected_marketplace_plan_premium_proxy: *prices
+        aca_ptc_coverage_family_premium: 5400
+      pa: &couple
+        members: [parent, spouse, child]
+        slcsp: {2026-01: 100, 2026-02: 100, 2026-03: 831, 2026-04: 831, 2026-05: 831, 2026-06: 831, 2026-07: 831, 2026-08: 831, 2026-09: 831, 2026-10: 831, 2026-11: 831, 2026-12: 831}
+        monthly_selected_marketplace_plan_premium_proxy: {2026-01: 640, 2026-02: 640, 2026-03: 450, 2026-04: 450, 2026-05: 450, 2026-06: 450, 2026-07: 450, 2026-08: 450, 2026-09: 450, 2026-10: 450, 2026-11: 450, 2026-12: 450}
+        aca_ptc_coverage_family_premium: 5780
+      c: &inconsistent
+        <<: *confirmed
+        members: [c]
+        aca_ptc_coverage_family_premium: 5399
+    households: &couple_homes
+      a: *home_a
+      pa: {members: [parent, spouse, child], state_code: PA}
+      c: *home_c
+  output:
+    # NJ 6 x 300. PA 2 x 640 + 10 x 450 = 5780, contribution
+    # 53300 x .066 / 12 = 293.15, so 10 x min(537.85, 450).
+    # 5399 differs from 5400, leaving min(5399, 6 x 427.85).
+    used_aca_ptc: [1800.0000, 4500.0000, 2567.1000]
+
+- name: NJ inconsistent family total before PA couple and NJ adult with matching totals
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: *couple_neighbors
+    tax_units: {c: *inconsistent, pa: *couple, a: *confirmed}
+    households: *couple_homes
+  output:
+    used_aca_ptc: [2567.1000, 4500.0000, 1800.0000]
