@@ -331,3 +331,19 @@
   output:
     tn_ccap: [3_122.7000, 0.0000]
     tn_ccap_copay: [477.3000, 0.0000]
+
+- name: Closing caretaker, one absent parent and a blank second parent slot
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *partner_home
+    people:
+      <<: *sibling_people
+      young: {<<: *minor, parent_2_id: 0}
+      student: {<<: *working_sibling, age: 40}
+  output:
+    # The adult may be the parent. October through December cost
+    # 3 x floor(floor($39,000 / 12 x 5%) / 4.3) x 4.3 = $477.30.
+    # The benefit is $3,600 - $477.30 = $3,122.70.
+    tn_ccap: 3_122.7000
+    tn_ccap_copay: 477.3000
