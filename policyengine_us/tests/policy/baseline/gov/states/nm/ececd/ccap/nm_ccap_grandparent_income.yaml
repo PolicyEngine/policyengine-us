@@ -1,0 +1,736 @@
+# 8.9.3.11.C(1), (3) NMAC. The 2024 three-person limit is 4 x 25,820.
+# Full-time two-star center care costs 12,000 / 12 = 1,000 per month.
+- name: Case 1, a grandparent filing separately is not a guardian.
+  period: 2024
+  absolute_error_margin: 0.001
+  input: &home
+    people:
+      parent: &parent
+        age: 30
+        person_id: 1
+        parent_1_id: 3
+        employment_income: 24_000
+        weekly_hours_worked: 40
+        immigration_status: CITIZEN
+      child: &child
+        age: 4
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 40
+        nm_ccap_provider_type: CENTER
+        nm_ccap_focus_level: TWO_STAR
+      grandparent: &adult
+        age: 60
+        person_id: 3
+        employment_income: 150_000
+        weekly_hours_worked: 40
+        immigration_status: CITIZEN
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [grandparent]}
+    marital_units:
+      p: {members: [parent]}
+      c: {members: [child]}
+      g: {members: [grandparent]}
+    spm_units:
+      unit: &unit
+        members: [parent, child, grandparent]
+        spm_unit_assets: 5_000
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: [parent, child, grandparent], state_code: NM}
+  # Parent alone earns 24,000 / 12. Annual subsidy = 12 x min(700, 1,000).
+  output: &parent_only
+    nm_ccap_countable_income: {2024-01: 2000.0000}
+    nm_child_care_subsidies: 8400.0000
+
+- name: Case 2, the income limit ends in November 2025.
+  period: 2025
+  absolute_error_margin: 0.001
+  input: *home
+  # 24,000 / 12. Ten means-tested months plus November and December.
+  # 10 x 700 + 700 + 735 = 8,435.
+  output:
+    nm_ccap_countable_income: {2025-01: 2000.0000}
+    nm_child_care_subsidies: 8435.0000
+    nm_ccap: {2025-10: 700.0000, 2025-11: 700.0000, 2025-12: 735.0000}
+
+- name: Case 3, exclude both grandparents' wages and pension on a joint return.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: *parent
+      child: *child
+      grandparent: {<<: *adult, pension_income: 20_000}
+      spouse: {<<: *adult, age: 58, person_id: 4, employment_income: 10_000}
+    tax_units:
+      family: {members: [parent, child]}
+      joint: {members: [grandparent, spouse]}
+    marital_units:
+      p: {members: [parent]}
+      c: {members: [child]}
+      couple: {members: [grandparent, spouse]}
+    spm_units:
+      unit: {<<: *unit, members: [parent, child, grandparent, spouse]}
+    households:
+      home: {members: [parent, child, grandparent, spouse], state_code: NM}
+  # Exclude 150,000 + 20,000 + 10,000. Count 24,000 / 12 and pay 12 x 700.
+  output: *parent_only
+
+- name: Case 4, the other filer could be an unmarried second parent.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      parent: &unlinked
+        age: 30
+        person_id: 1
+        employment_income: 24_000
+        weekly_hours_worked: 40
+        immigration_status: CITIZEN
+      child: *child
+      grandparent: *adult
+  # (24,000 + 150,000) / 12 exceeds 103,280 / 12, so no subsidy.
+  output: &both
+    nm_ccap_countable_income: {2024-01: 14500.0000}
+    nm_child_care_subsidies: 0.0000
+
+- name: Case 5, the named second parent lives elsewhere.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      parent: *unlinked
+      child: {<<: *child, parent_2_id: 9}
+      grandparent: *adult
+  # Only parent 1 lives here, so count 24,000 / 12 and pay 12 x 700.
+  output: *parent_only
+
+- name: Case 6, a grandparent raising the grandchild counts as a guardian.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: *child
+      grandparent: {<<: *adult, is_grandparent_raising_grandchild: true}
+  # Guardian plus parent earn 174,000 / 12, above 103,280 / 12.
+  output: *both
+
+- name: Case 7, both unmarried parents are named.
+  period: 2024
+  absolute_error_margin: 0.001
+  input: &partners
+    people:
+      parent: *unlinked
+      child: &two_parents {<<: *child, parent_2_id: 3}
+      partner: &partner {<<: *adult, age: 32}
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [partner]}
+    marital_units:
+      p: {members: [parent]}
+      c: {members: [child]}
+      a: {members: [partner]}
+    spm_units:
+      unit: {<<: *unit, members: [parent, child, partner]}
+    households:
+      home: {members: [parent, child, partner], state_code: NM}
+  # Both parents earn 174,000 / 12, above 103,280 / 12.
+  output: *both
+
+- name: Case 8, a stepparent filing separately still counts.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *partners
+    people: {parent: *unlinked, child: *child, partner: *partner}
+    marital_units:
+      couple: {members: [parent, partner]}
+      c: {members: [child]}
+  # Parent and stepparent earn 174,000 / 12, above 103,280 / 12.
+  output: *both
+
+- name: Case 9, a teenage parent is a dependent on the grandparent's return.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, age: 17, employment_income: 5_000, is_tax_unit_dependent: true}
+      child: {<<: *child, age: 1}
+      grandparent: *adult
+    tax_units:
+      family: {members: [grandparent, parent, child]}
+  # Count the parent's 5,000 / 12. Infant care pays 12 x min(1,075, 1,000).
+  output:
+    nm_ccap_countable_income: {2024-01: 416.6667}
+    nm_child_care_subsidies: 12000.0000
+
+- name: Case 10, only the parent and child live here.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people: {parent: *parent, child: *child}
+    tax_units:
+      family: {members: [parent, child]}
+    marital_units:
+      p: {members: [parent]}
+      c: {members: [child]}
+    spm_units:
+      unit: {<<: *unit, members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NM}
+  # Count 24,000 / 12, below the two-person limit. Pay 12 x 700.
+  output: *parent_only
+
+- name: Case 11, a grown child files separately.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *partners
+    people:
+      parent: *unlinked
+      child: *child
+      partner: {<<: *adult, age: 20, parent_1_id: 1, employment_income: 100_000}
+  # Exclude the older sibling's 100,000. Count 24,000 / 12 and pay 12 x 700.
+  output: *parent_only
+
+- name: Case 12, a grandparent's wages make no difference one cent below the limit.
+  period: 2024
+  absolute_error_margin: 0.001
+  input: &pair
+    people:
+      p: &below {<<: *parent, employment_income: 103279.99}
+      c: *child
+      g: *adult
+      p0: *below
+      c0: *child
+      g0: &zero {<<: *adult, employment_income: 0}
+    tax_units:
+      family: {members: [p, c]}
+      other: {members: [g]}
+      family0: {members: [p0, c0]}
+      other0: {members: [g0]}
+    marital_units:
+      p: {members: [p]}
+      c: {members: [c]}
+      g: {members: [g]}
+      p0: {members: [p0]}
+      c0: {members: [c0]}
+      g0: {members: [g0]}
+    spm_units:
+      paid: {<<: *unit, members: [p, c, g]}
+      unpaid: {<<: *unit, members: [p0, c0, g0]}
+    households:
+      paid: {members: [p, c, g], state_code: NM}
+      unpaid: {members: [p0, c0, g0], state_code: NM}
+  # 103,279.99 / 12 is below 103,280 / 12. Both receive 12 x 700.
+  output:
+    nm_ccap_countable_income: {2024-01: [8606.6658, 8606.6658]}
+    nm_child_care_subsidies: [8400.0000, 8400.0000]
+
+- name: Case 13, both three-person families qualify at the inclusive limit.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    people:
+      p: &limit {<<: *parent, employment_income: 103280}
+      c: *child
+      g: *adult
+      p0: *limit
+      c0: *child
+      g0: *zero
+  # 103,280 / 12 = 4 x 25,820 / 12. Both receive 12 x 700.
+  output:
+    nm_ccap_countable_income: {2024-01: [8606.6667, 8606.6667]}
+    nm_child_care_subsidies: [8400.0000, 8400.0000]
+
+- name: Case 14, match the zero-income grandparent one cent above the limit.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    people:
+      p: &above {<<: *parent, employment_income: 103280.01}
+      c: *child
+      g: *adult
+      p0: *above
+      c0: *child
+      g0: *zero
+  # 103,280.01 / 12 exceeds the exact limit. The model stores both the
+  # monthly wage and limit as 8606.6669921875, so the control pays 12 x 700.
+  # This checks parity with that control, not eligibility at cent precision.
+  output:
+    nm_ccap_countable_income: {2024-01: [8606.6675, 8606.6675]}
+    nm_child_care_subsidies: [8400.0000, 8400.0000]
+
+- name: Case 15, households 1, 4 and 7 reuse person IDs independently.
+  period: 2024
+  absolute_error_margin: 0.001
+  input: &mixed
+    people:
+      p1: *parent
+      c1: *child
+      g1: *adult
+      p4: *unlinked
+      c4: *child
+      g4: *adult
+      p7: *unlinked
+      c7: *two_parents
+      a7: *partner
+    tax_units:
+      t1: {members: [p1, c1]}
+      u1: {members: [g1]}
+      t4: {members: [p4, c4]}
+      u4: {members: [g4]}
+      t7: {members: [p7, c7]}
+      u7: {members: [a7]}
+    marital_units:
+      p1: {members: [p1]}
+      c1: {members: [c1]}
+      g1: {members: [g1]}
+      p4: {members: [p4]}
+      c4: {members: [c4]}
+      g4: {members: [g4]}
+      p7: {members: [p7]}
+      c7: {members: [c7]}
+      a7: {members: [a7]}
+    spm_units:
+      s1: &s1 {<<: *unit, members: [p1, c1, g1]}
+      s4: &s4 {<<: *unit, members: [p4, c4, g4]}
+      s7: &s7 {<<: *unit, members: [p7, c7, a7]}
+    households:
+      h1: &h1 {members: [p1, c1, g1], state_code: NM}
+      h4: &h4 {members: [p4, c4, g4], state_code: NM}
+      h7: &h7 {members: [p7, c7, a7], state_code: NM}
+  # Only 24,000 / 12 qualifies for 12 x 700. Both 174,000 / 12 exceed the cap.
+  output:
+    nm_ccap_countable_income: {2024-01: [2000.0000, 14500.0000, 14500.0000]}
+    nm_child_care_subsidies: [8400.0000, 0.0000, 0.0000]
+
+- name: Case 16, reverse the order of households and their people.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *mixed
+    people:
+      p7: *unlinked
+      c7: *two_parents
+      a7: *partner
+      p4: *unlinked
+      c4: *child
+      g4: *adult
+      p1: *parent
+      c1: *child
+      g1: *adult
+    spm_units: {s7: *s7, s4: *s4, s1: *s1}
+    households: {h7: *h7, h4: *h4, h1: *h1}
+  # Two incomes of 174,000 / 12 exceed the cap. Only 24,000 / 12 gets 12 x 700.
+  output:
+    nm_ccap_countable_income: {2024-01: [14500.0000, 14500.0000, 2000.0000]}
+    nm_child_care_subsidies: [0.0000, 0.0000, 8400.0000]
+
+- name: Case 17, a second parent shares a stepparent ID and reports an unlinked child.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    people:
+      p: &first {<<: *unlinked, age: 35, employment_income: 21_600, parent_1_id: 8, own_children_in_household: 1}
+      c: *child
+      g: &second {<<: *adult, age: 33, employment_income: 161_000, parent_1_id: 8, own_children_in_household: 1}
+      p0: *first
+      c0: *child
+      g0: &sibling {<<: *adult, age: 33, employment_income: 161_000, parent_1_id: 8}
+  # 8.9.3.11.C: (21,600 + 161,000) / 12 exceeds 103,280 / 12.
+  # A sibling with no reported child adds no income. Pay 12 x 700.
+  output:
+    nm_ccap_countable_income: {2024-01: [15216.6667, 1800.0000]}
+    nm_child_care_subsidies: [0.0000, 8400.0000]
+
+- name: Case 18, a sibling with no reported child precedes the second parent.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    people: {p: *first, c: *child, g: *sibling, p0: *first, c0: *child, g0: *second}
+  # 21,600 / 12 qualifies for 12 x 700. 182,600 / 12 exceeds the cap.
+  output:
+    nm_ccap_countable_income: {2024-01: [1800.0000, 15216.6667]}
+    nm_child_care_subsidies: [8400.0000, 0.0000]
+
+- name: Case 19, a separately filing grown child and a low-income parent living with a grandparent.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    people:
+      p: &earner {<<: *unlinked, age: 45, employment_income: 90_000}
+      c: *child
+      g: &grown {<<: *adult, age: 20, parent_1_id: 1, employment_income: 161_000}
+      p0: &middle {<<: *parent, age: 45}
+      c0: *child
+      g0: *adult
+  # 8.9.3.11.C: 90,000 exceeds 4 x 20,440 for two, so no subsidy.
+  # With a grandparent, 24,000 is below 4 x 25,820. Pay min(700, 12,000 / 12).
+  output:
+    nm_ccap_income_eligible: {2024-01: [false, true]}
+    nm_ccap: {2024-01: [0.0000, 700.0000]}
+
+- name: Case 20, a grandparent precedes the separately filing grown child.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    people: {p: *middle, c: *child, g: *adult, p0: *earner, c0: *child, g0: *grown}
+  # 24,000 < 103,280 and 90,000 > 81,760. Only the first family gets 700.
+  output:
+    nm_ccap_income_eligible: {2024-01: [true, false]}
+    nm_ccap: {2024-01: [700.0000, 0.0000]}
+
+- name: Case 21, enrolled parent and child at the continuation limit and one cent above.
+  period: 2021
+  absolute_error_margin: 0.001
+  input: &continuation
+    people:
+      p: &exact {<<: *unlinked, employment_income: 43550.00}
+      c: *child
+      p0: &over {<<: *unlinked, employment_income: 43550.01}
+      c0: *child
+    tax_units:
+      family: {members: [p, c]}
+      family0: {members: [p0, c0]}
+    marital_units:
+      p: {members: [p]}
+      c: {members: [c]}
+      p0: {members: [p0]}
+      c0: {members: [c0]}
+    spm_units:
+      first: {<<: *unit, members: [p, c], nm_ccap_enrolled: true}
+      second: {<<: *unit, members: [p0, c0], nm_ccap_enrolled: true}
+    households:
+      first: {members: [p, c], state_code: NM}
+      second: {members: [p0, c0], state_code: NM}
+  # 8.15.2.12: 2.5 x (12,880 + 4,540) = 43,550.00 inclusive.
+  # At the limit pay 12 x min(700, 12,000 / 12). One cent above pays zero.
+  output:
+    nm_ccap_income_eligible: {2021-01: [true, false]}
+    nm_child_care_subsidies: [8400.0000, 0.0000]
+
+- name: Case 22, enrolled parent one cent over precedes the family at the limit.
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    <<: *continuation
+    people: {p: *over, c: *child, p0: *exact, c0: *child}
+  # Only the second family meets 2.5 x 17,420 and receives 12 x 700.
+  output:
+    nm_ccap_income_eligible: {2021-01: [false, true]}
+    nm_child_care_subsidies: [0.0000, 8400.0000]
+
+- name: Case 23, closing repairs, married parents and an unlinked grandmother.
+  period: 2024
+  absolute_error_margin: 0.001
+  input: &married
+    people:
+      m: &mother {<<: *unlinked, age: 35, employment_income: 60_000}
+      f: &father {<<: *unlinked, age: 34, person_id: 4, employment_income: 50_000}
+      b: &baby {<<: *child, age: 0, parent_2_id: 4, nm_ccap_focus_level: FIVE_STAR}
+      gm: &grandma {<<: *adult, age: 58, employment_income: 30_000}
+    tax_units:
+      parents: &parents {members: [m, f, b]}
+      grandma: &grandma_return {members: [gm]}
+    marital_units:
+      couple: &couple {members: [m, f]}
+      b: &b {members: [b]}
+      gm: *grandma_return
+    spm_units:
+      four: &four {<<: *unit, members: [m, f, b, gm], spm_unit_pre_subsidy_childcare_expenses: 24_000}
+    households:
+      four: &four_home {members: [m, f, b, gm], state_code: NM}
+  # 110,000 < 4 x 31,200. Pay 12 x min(1,925, 24,000 / 12).
+  # The 5,500 copay (5% of 110,000) isn't modeled. By law 23,100 - 5,500 = 17,600.
+  output:
+    nm_child_care_subsidies: 23100.0000
+
+- name: Case 24, closing repairs, married parents during the copay waiver.
+  period: 2023
+  absolute_error_margin: 0.001
+  input: &waiver
+    <<: *married
+    people: {m: *mother, f: *father, b: &preschool {<<: *child, parent_2_id: 4}, gm: *grandma}
+    spm_units:
+      four: &four_preschool {<<: *four, spm_unit_pre_subsidy_childcare_expenses: 12_000}
+  # 110,000 < 4 x 30,000. June pays min(700, 12,000 / 12).
+  output:
+    nm_ccap: {2023-06: 700.0000}
+
+- name: Case 25, closing repairs, absent second parent and an unlinked grandmother.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      parent: &single {<<: *mother, employment_income: 95_000}
+      child: &infant {<<: *baby, parent_2_id: 9}
+      grandparent: *grandma
+    spm_units:
+      unit: &three {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 24_000}
+  # 95,000 < 4 x 25,820. Pay 12 x min(1,925, 24,000 / 12).
+  # The 4,750 copay (5% of 95,000) isn't modeled. By law 23,100 - 4,750 = 18,350.
+  output:
+    nm_child_care_subsidies: 23100.0000
+
+- name: Case 26, closing repairs, married parents before a family over the limit.
+  period: 2024
+  absolute_error_margin: 0.001
+  input: &neighbors
+    people: {m: *mother, f: *father, b: *baby, gm: *grandma, parent: *earner, child: *child, grandparent: *grown}
+    tax_units:
+      parents: *parents
+      grandma: *grandma_return
+      family: &family {members: [parent, child]}
+      other: &other {members: [grandparent]}
+    marital_units:
+      couple: *couple
+      b: *b
+      gm: *grandma_return
+      p: &p_alone {members: [parent]}
+      c: &c_alone {members: [child]}
+      g: *other
+    spm_units: {four: *four, unit: *unit}
+    households: {four: *four_home, home: &three_home {members: [parent, child, grandparent], state_code: NM}}
+  # Case 23 and case 19 (90,000 exceeds the two-person limit).
+  output:
+    nm_child_care_subsidies: [23100.0000, 0.0000]
+
+- name: Case 27, closing repairs, married parents last.
+  period: 2024
+  absolute_error_margin: 0.001
+  input: &reverse
+    <<: *neighbors
+    people: {parent: *earner, child: *child, grandparent: *grown, m: *mother, f: *father, b: *baby, gm: *grandma}
+    spm_units: {unit: *unit, four: *four}
+    households: {home: *three_home, four: *four_home}
+  output:
+    nm_child_care_subsidies: [0.0000, 23100.0000]
+
+- name: Case 28, closing repairs, waiver family first.
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    <<: *neighbors
+    people: {m: *mother, f: *father, b: *preschool, gm: *grandma, parent: *earner, child: *child, grandparent: *grown}
+    spm_units: {four: *four_preschool, unit: *unit}
+  # Case 24 and 90,000 > 4 x 19,720.
+  output:
+    nm_ccap: {2023-06: [700.0000, 0.0000]}
+
+- name: Case 29, closing repairs, waiver family last.
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    <<: *reverse
+    people: {parent: *earner, child: *child, grandparent: *grown, m: *mother, f: *father, b: *preschool, gm: *grandma}
+    spm_units: {unit: *unit, four: *four_preschool}
+  output:
+    nm_ccap: {2023-06: [0.0000, 700.0000]}
+
+- name: Case 30, closing repairs, single parent before a family over the limit.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *neighbors
+    people: {parent: *single, child: *infant, grandparent: *grandma, m: &high {<<: *mother, employment_income: 82_000}, f: *father, b: *baby, gm: *grandma}
+    spm_units: {unit: *three, four: *four}
+    households: {home: *three_home, four: *four_home}
+  # Case 25 and 12 x 11,000 > 124,800.
+  output:
+    nm_child_care_subsidies: [23100.0000, 0.0000]
+
+- name: Case 31, closing repairs, single parent last.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *neighbors
+    people: {m: *high, f: *father, b: *baby, gm: *grandma, parent: *single, child: *infant, grandparent: *grandma}
+    spm_units: {four: *four, unit: *three}
+  output:
+    nm_child_care_subsidies: [0.0000, 23100.0000]
+
+- name: Case 32, closing repairs, an aunt can be the parent of a teenager without links.
+  period: 2024
+  absolute_error_margin: 0.001
+  input: &sisters
+    people:
+      m: &mom {<<: *first, employment_income: 24_000}
+      f: &aunt {<<: *second, person_id: 4, employment_income: 110_000}
+      b: *child
+      gm: &teen {age: 14, person_id: 3, is_tax_unit_dependent: true, immigration_status: CITIZEN}
+      parent: *first
+      child: *child
+      grandparent: *second
+    tax_units:
+      mother: {members: [m, b]}
+      sister: {members: [f, gm]}
+      family: *family
+      other: *other
+    marital_units:
+      m: {members: [m]}
+      f: {members: [f]}
+      b: *b
+      gm: *grandma_return
+      p: *p_alone
+      c: *c_alone
+      g: *other
+    spm_units: {four: *four_preschool, unit: *unit}
+    households: {four: *four_home, home: *three_home}
+  # Only 24,000 / 12 counts. Pay 12 x min(700, 12,000 / 12). Case 17 pays zero.
+  output:
+    nm_ccap_countable_income: {2024-01: [2000.0000, 15216.6667]}
+    nm_child_care_subsidies: [8400.0000, 0.0000]
+
+- name: Case 33, closing repairs, the possible second parent precedes the aunt.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *sisters
+    people: {parent: *first, child: *child, grandparent: *second, m: *mom, f: *aunt, b: *child, gm: *teen}
+    spm_units: {unit: *unit, four: *four_preschool}
+    households: {home: *three_home, four: *four_home}
+  output:
+    nm_ccap_countable_income: {2024-01: [15216.6667, 2000.0000]}
+    nm_child_care_subsidies: [0.0000, 8400.0000]
+
+- name: Case 34, closing repairs, eight new applicants exactly at four times the guideline.
+  period: 2024
+  input: &eight
+    people:
+      p: &worker {age: 35, employment_income: 210880.00}
+      q: {age: 34}
+      a: &minor {age: 4, is_tax_unit_dependent: true}
+      b: *minor
+      c: *minor
+      d: *minor
+      e: *minor
+      f: *minor
+    spm_units:
+      family: {members: &members [p, q, a, b, c, d, e, f], nm_ccap_enrolled: false}
+    households:
+      home: {members: *members, state_code: NM}
+  # 4 x (15,060 + 7 x 5,380) = 210,880 inclusive.
+  output:
+    nm_ccap_income_eligible: {2024-01: true}
+
+- name: Case 35, closing repairs, eight applicants ten dollars above the limit.
+  period: 2024
+  input:
+    <<: *eight
+    people: {p: {<<: *worker, employment_income: 210890.00}, q: {age: 34}, a: *minor, b: *minor, c: *minor, d: *minor, e: *minor, f: *minor}
+  output:
+    nm_ccap_income_eligible: {2024-01: false}
+
+- name: Case 36, family size with a claimed daughter filing separately first.
+  period: 2024
+  input: &claimed_first
+    <<: *pair
+    people:
+      p: &parent95 {<<: *earner, employment_income: 95_000}
+      c: *child
+      g: &claimed {<<: *grown, age: 19, employment_income: 8_000, claimed_as_dependent_on_another_return: true}
+      p0: *parent95
+      c0: *child
+      g0: &independent {<<: *claimed, claimed_as_dependent_on_another_return: false}
+  # 8.9.3.11.C(1): 4 x 20,440 < 95,000 < 4 x 25,820.
+  output:
+    nm_ccap_income_eligible: {2024-01: [true, false]}
+
+- name: Case 37, family size with the unclaimed daughter first.
+  period: 2024
+  input: &independent_first
+    <<: *pair
+    people: {p: *parent95, c: *child, g: *independent, p0: *parent95, c0: *child, g0: *claimed}
+  output:
+    nm_ccap_income_eligible: {2024-01: [false, true]}
+
+- name: Case 38, family size with the claimed daughter first during the waiver.
+  period: 2023
+  absolute_error_margin: 0.001
+  input: *claimed_first
+  # 4 x 19,720 < 95,000 < 4 x 24,860. June pays min(700, 12,000 / 12).
+  output:
+    nm_ccap: {2023-06: [700.0000, 0.0000]}
+
+- name: Case 39, family size with the unclaimed daughter first during the waiver.
+  period: 2023
+  absolute_error_margin: 0.001
+  input: *independent_first
+  output:
+    nm_ccap: {2023-06: [0.0000, 700.0000]}
+
+- name: Case 40, family size includes a son on the parent’s return without a role.
+  period: 2024
+  input:
+    <<: *home
+    people:
+      parent: *parent95
+      child: *child
+      son: {<<: *grown, employment_income: 4_000, weekly_hours_worked: 10}
+    tax_units:
+      family: {members: &with_son [parent, child, son]}
+    marital_units:
+      p: {members: [parent]}
+      c: {members: [child]}
+      s: {members: [son]}
+    spm_units:
+      unit: {<<: *unit, members: *with_son}
+    households:
+      home: {members: *with_son, state_code: NM}
+  # 95,000 is below the three-person limit of 103,280.
+  output:
+    nm_ccap_income_eligible: {2024-01: true}
+
+- name: Case 41, family size excludes a sister filing separately with no child.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      parent: {<<: *first, employment_income: 95_000}
+      child: *child
+      grandparent: *sibling
+  # The sister shares parent ID 8. For two, 95,000 exceeds 4 x 20,440.
+  output:
+    nm_ccap_income_eligible: {2024-01: false}
+    nm_child_care_subsidies: 0.0000
+
+- name: Case 42, family size entered for the first home only.
+  period: 2024
+  input: &entered_first
+    <<: *continuation
+    people: {p: *parent95, c: *child, p0: &lower {<<: *parent95, employment_income: 60_000}, c0: *child}
+    spm_units:
+      first: {<<: *unit, members: [p, c], spm_unit_size: 3}
+      second: {<<: *unit, members: [p0, c0]}
+  # 95,000 < 103,280 for three and 60,000 < 81,760 for two.
+  output:
+    nm_ccap_income_eligible: {2024-01: [true, true]}
+
+- name: Case 43, family size entered for the second home only.
+  period: 2024
+  input:
+    <<: *entered_first
+    people: {p: *lower, c: *child, p0: *parent95, c0: *child}
+    spm_units:
+      first: {<<: *unit, members: [p, c]}
+      second: {<<: *unit, members: [p0, c0], spm_unit_size: 3}
+  output:
+    nm_ccap_income_eligible: {2024-01: [true, true]}

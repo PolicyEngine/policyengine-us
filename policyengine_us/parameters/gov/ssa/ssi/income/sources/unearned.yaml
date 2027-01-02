@@ -24,7 +24,7 @@ values:
     - gi_cash_assistance
     # (b) Alimony and support payments.
     - alimony_income
-    - child_support_received
+    - ssi_child_support_income
     - financial_assistance
     # (c) Dividends, interest, and certain royalties.
     - dividend_income
@@ -55,7 +55,7 @@ values:
     - military_retirement_income
     - gi_cash_assistance
     - alimony_income
-    - child_support_received
+    - ssi_child_support_income
     - financial_assistance
     - ssi_rental_income
 metadata:

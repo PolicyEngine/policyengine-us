@@ -876,11 +876,11 @@
       home: {members: [parent, student, child], state_code: {2026: WA}}
       other_home: {members: [other_parent, full_time_student, other_child], state_code: {2026: WA}}
   output:
-    # The entry for the second student sets the first one to false, so these wages
-    # count: ($1,000 - $500) / 2 = $250. The deduction of $706 - $570 = $136 comes
-    # off them, and $570 - $114 = $456. The wages of the full-time student don't
-    # count (WAC 388-450-0070(2)(a)).
-    wa_tanf: [456, 570]
+    # The entry for the second student says nothing about the first one, whose
+    # school is taken as full time, as in a calculation without the other home.
+    # The wages of full-time students don't count (WAC 388-450-0070(2)(a)):
+    # $570 for the student and the child, without the parent on SSI.
+    wa_tanf: [570, 570]
 
 - name: SSI that the model works out doesn't take anybody out of the unit
   period: 2026-11
@@ -2598,3 +2598,184 @@
     wa_tanf: 8472
     wa_sfa: 8472
     wa_rca: 8472
+
+- name: Only the family and month with confirmed post-approval care lose the possible deduction
+  period: 2026-10
+  input:
+    people:
+      confirmed: &care_worker
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+        employment_income_before_lsr: {2026: 19_452}
+      infant: &care_infant
+        age: {2026: 1}
+        immigration_status: {2026: CITIZEN}
+        is_tax_unit_dependent: {2026: true}
+        pre_subsidy_childcare_expenses: {2026: 2_400}
+      unknown: *care_worker
+      second: *care_infant
+      exact: {<<: *care_worker, employment_income_before_lsr: {2026: 19_440}}
+      third: *care_infant
+      fractional: {<<: *care_worker, employment_income_before_lsr: {2026: 19_212}}
+      fourth: *care_infant
+    spm_units:
+      confirmed: {members: [confirmed, infant], wa_cash_care_after_approval: true}
+      unknown: {members: [unknown, second]}
+      exact: {members: [exact, third], wa_cash_care_after_approval: true}
+      fractional: {members: [fractional, fourth], wa_cash_care_after_approval: true}
+    households:
+      confirmed: {members: [confirmed, infant], state_code: {2026: WA}}
+      unknown: {members: [unknown, second], state_code: {2026: WA}}
+      exact: {members: [exact, third], state_code: {2026: WA}}
+      fractional: {members: [fractional, fourth], state_code: {2026: WA}}
+  output:
+    # WAC 388-412-0005(4)-(5). $570 - (wages - $500) / 2 gives
+    # $9.50, $9.50, $10 and $19.50. Issue whole dollars from $10
+    # when timing is known. November has no timing entries.
+    wa_tanf:
+      2026-10: [0, 9.5, 10, 19]
+      2026-11: [9.5, 9.5, 10, 19.5]
+
+- name: Eligible sibling aged 19 in secondary school alone
+  period: 2026
+  input:
+    people: &school_family
+      parent: &school_parent {age: 40, immigration_status: CITIZEN}
+      child: &school_child {age: 8, immigration_status: UNDOCUMENTED, is_tax_unit_dependent: true}
+      pupil: &school_pupil {age: 19, immigration_status: CITIZEN, is_tax_unit_dependent: true, is_in_secondary_school: true}
+    household: {state_code: WA}
+  output:
+    # WAC 388-400-0010(2)(c)-(d) and 388-404-0005(3) cover pupils aged
+    # 19 and 20. Parent and pupil get 12 x $570 under WAC 388-478-0020.
+    wa_tanf: 6840.0000
+
+- name: Eligible sibling aged 20 in secondary school alone
+  period: 2026
+  input:
+    people:
+      <<: *school_family
+      pupil: &school_twenty {<<: *school_pupil, age: 20}
+    household: {state_code: WA}
+  output:
+    # The same two people qualify for 12 x $570.
+    wa_tanf: 6840.0000
+
+- name: Eligible sibling with a full-time entry in the following home
+  period: 2026
+  input:
+    people:
+      <<: *school_family
+      p20: *school_parent
+      c20: *school_child
+      s20: *school_twenty
+      p19part: *school_parent
+      c19part: *school_child
+      s19part: &part_nineteen {<<: *school_pupil, wa_tanf_attends_school_part_time: true}
+      p20part: *school_parent
+      c20part: *school_child
+      s20part: &part_twenty {<<: *school_twenty, wa_tanf_attends_school_part_time: true}
+      other: *school_parent
+      full: &school_full {<<: *school_pupil, age: 17, is_full_time_student: true}
+    spm_units:
+      nineteen: {members: &nineteen [parent, child, pupil]}
+      twenty: {members: &twenty [p20, c20, s20]}
+      part19: {members: &part19 [p19part, c19part, s19part]}
+      part20: {members: &part20 [p20part, c20part, s20part]}
+      other: {members: &school_other [other, full]}
+    households:
+      nineteen: &home19 {members: *nineteen, state_code: WA}
+      twenty: &home20 {members: *twenty, state_code: WA}
+      part19: &home19part {members: *part19, state_code: WA}
+      part20: &home20part {members: *part20, state_code: WA}
+      other: &home_full {members: *school_other, state_code: WA}
+  output:
+    # Full-time attendance is assumed for each pupil separately. Parent and
+    # pupil get 12 x $570. Part-time attendance leaves no eligible child
+    # under WAC 388-400-0005(3), so those two families get $0.
+    wa_tanf: [6840.0000, 6840.0000, 0.0000, 0.0000, 6840.0000]
+
+- name: Eligible sibling with a full-time entry in the preceding home
+  period: 2026
+  input:
+    people:
+      other: *school_parent
+      full: *school_full
+      parent: *school_parent
+      child: *school_child
+      pupil: *school_pupil
+      p20: *school_parent
+      c20: *school_child
+      s20: *school_twenty
+      p19part: *school_parent
+      c19part: *school_child
+      s19part: *part_nineteen
+      p20part: *school_parent
+      c20part: *school_child
+      s20part: *part_twenty
+    spm_units:
+      other: {members: *school_other}
+      nineteen: {members: *nineteen}
+      twenty: {members: *twenty}
+      part19: {members: *part19}
+      part20: {members: *part20}
+    households:
+      other: *home_full
+      nineteen: *home19
+      twenty: *home20
+      part19: *home19part
+      part20: *home20part
+  output:
+    # Reordering leaves 12 x $570 for each qualifying pair and $0 otherwise.
+    wa_tanf: [6840.0000, 6840.0000, 6840.0000, 0.0000, 0.0000]
+
+- name: Eligible sibling through the birth month without monthly ages
+  period: 2026
+  input:
+    people:
+      parent: *school_parent
+      child: *school_child
+      pupil: &out_of_school {<<: *school_pupil, age: 18, is_in_secondary_school: false, social_security_birth_month: 12}
+      july_parent: *school_parent
+      july_child: *school_child
+      july: {<<: *out_of_school, social_security_birth_month: 7}
+      jan_parent: *school_parent
+      jan_child: *school_child
+      jan: {<<: *out_of_school, social_security_birth_month: 1}
+    spm_units:
+      december: {members: *nineteen}
+      july: {members: &july_family [july_parent, july_child, july]}
+      january: {members: &jan_family [jan_parent, jan_child, jan]}
+    households:
+      december: *home19
+      july: {members: *july_family, state_code: WA}
+      january: {members: *jan_family, state_code: WA}
+  output:
+    # DSHS Age Requirements includes the whole month of the 18th birthday.
+    # The two-person standard is $570 for 12, 7 and 1 months respectively.
+    wa_tanf: [6840.0000, 3990.0000, 570.0000]
+
+- name: Eligible sibling at the school age boundaries and with explicit attendance
+  period: 2026
+  input:
+    people:
+      p18: *school_parent
+      c18: *school_child
+      s18: {<<: *school_pupil, age: 18}
+      p21: *school_parent
+      c21: *school_child
+      s21: {<<: *school_pupil, age: 21}
+      parent: *school_parent
+      child: *school_child
+      pupil: {<<: *school_pupil, is_full_time_student: false}
+    spm_units:
+      eighteen: {members: &family18 [p18, c18, s18]}
+      twenty_one: {members: &family21 [p21, c21, s21]}
+      part_time: {members: *nineteen}
+    households:
+      eighteen: {members: *family18, state_code: WA}
+      twenty_one: {members: *family21, state_code: WA}
+      part_time: *home19
+  output:
+    # WAC 388-404-0005(1)(b), (3). At 18 the pupil qualifies for TANF
+    # (12 x $570). At 21 or with explicit part-time study at 19, no child qualifies.
+    wa_tanf: [6840.0000, 0.0000, 0.0000]

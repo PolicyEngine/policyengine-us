@@ -508,11 +508,15 @@
       u1: {members: [p2, p3], state_code: IL, county: COOK_COUNTY_IL}
       u2: {members: [p4, p5], state_code: IL, county: COOK_COUNTY_IL}
   output:
-    # ($46,500 - $900) / 12 = $3,800. Only the child's wages are
-    # omitted. $6,300 exceeds $21,150 x 3.5 / 12 = $6,168.75.
+    # $46,500 / 12 - $75 = $3,800. Child wages are excluded. Spouse
+    # wages and child dividends each add $2,500 to the unit total.
+    # $6,300 exceeds $21,150 x 3.5 / 12 = $6,168.75. Under § 120.510(f)(3)
+    # the third worker can omit the child and dividends, unlike a spouse.
+    # $3,875 - $75 = $3,800 < $15,650 x 3.5 / 12 = $4,564.58.
+    # Both qualifying workers pay $94 x 12 = $1,128.
     il_hbwd_countable_income: {"2025-06": [3800, 6300, 6300]}
-    il_hbwd_eligible: {"2025-06": [true, false, false, false, false, false]}
-    il_hbwd_premium: [1128, 0, 0, 0, 0, 0]
+    il_hbwd_eligible: {"2025-06": [true, false, false, false, true, false]}
+    il_hbwd_premium: [1128, 0, 0, 0, 1128, 0]
 
 - name: Monthly unit entries at the first excluded dollar with a zero and a blank
   period: 2025

@@ -5,6 +5,7 @@ values:
   2023-01-01: 2_425 # Redundancy per legal code.
   2024-01-01: 2_775 # $2,050 plus COLA since 2011.
   2025-01-01: 2_850
+  2026-01-01: 2_925
 metadata:
   uprating:
     parameter: gov.irs.uprating
@@ -27,3 +28,5 @@ metadata:
       href: https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/2024/individual/il-1040-instr.pdf#page=8
     - title: Illinois Department of Revenue 2025 Form IL-1040 Instructions
       href: https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-instr.pdf#page=8
+    - title: Illinois Department of Revenue Informational Bulletin FY 2026-15
+      href: https://tax.illinois.gov/research/publications/bulletins/fy-2026-15.html

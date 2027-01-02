@@ -2,8 +2,8 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input impo
     annual_input,
 )
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_spouse._spouse_income_after_support import (
-    ineligible_spouse_income_after_support,
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_spouse._ssi_monthly_spousal_deeming import (
+    ssi_spouse_deemed_unearned_income,
 )
 
 
@@ -28,12 +28,4 @@ class ssi_unearned_income_deemed_from_ineligible_spouse_monthly(Variable):
         if supplied is not None:
             return supplied / MONTHS_IN_YEAR
 
-        # First, (a) determine the ineligible spouse's income, less the
-        # support the spouse pays (416.1161(a)(10)).
-        ineligible_spousal_unearned_income, _ = ineligible_spouse_income_after_support(
-            person, period
-        )
-
-        # Next, (b) determine and subtract allocations for ineligible children.
-        child_allocations = person("ssi_spousal_deeming_child_allocations", period)
-        return max_(0, ineligible_spousal_unearned_income - child_allocations)
+        return ssi_spouse_deemed_unearned_income(person, period)
