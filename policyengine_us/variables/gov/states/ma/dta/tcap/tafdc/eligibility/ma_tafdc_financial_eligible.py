@@ -1,7 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     has_parent_ids,
+    is_parent_of_child_in_spm_unit,
 )
 
 
@@ -26,14 +28,12 @@ class ma_tafdc_financial_eligible(Variable):
             spm_unit("receives_tanf", period),
         )
         # For clients without a duration, apply 704.281(B) for eligibility.
-        # The grant's default six months do not establish unused months.
         person = spm_unit.members
         months = person("ma_tafdc_full_disregard_months", period.this_year)
         in_unit = person("ma_tafdc_assistance_unit_member", period) & ~person(
             "ma_tafdc_excluded_from_teen_parent_unit", period
         )
-        # Without relationship information a separately filing adult could
-        # be a sibling or a second parent. Retain the prior income test here.
+        # A link to one parent cannot establish another adult's role.
         year = period.this_year
         limits = parameters(period).gov.states.ma.dta.tcap.tafdc.eligibility.age_limit
         adult = person("age_in_month", period) >= where(
@@ -41,17 +41,27 @@ class ma_tafdc_financial_eligible(Variable):
             limits.student_dependent,
             limits.dependent,
         )
-        relationships = (
-            has_parent_ids(person, year)
-            | (person("own_children_in_household", year) > 0)
-            | person("is_parent", year)
+        child = in_unit & ~adult
+        related = person("is_tafdc_related_to_head_or_spouse", year)
+        parent = is_parent_of_child_in_spm_unit(person, year, child & related)
+        spouse = (person.marital_unit.nb_persons() == 2) & person.marital_unit.any(
+            parent
         )
-        ambiguous = (
-            ~spm_unit.any(relationships)
-            & (spm_unit.sum(adult) > 1)
-            & spm_unit.any(adult & (person.tax_unit.nb_persons() == 1))
-            & spm_unit.any(~adult)
+        # Without IDs use the child's return, guarding against a grown
+        # dependent inferred to be the head's spouse from age alone.
+        head = person("is_tax_unit_head", year)
+        age = person("age_in_month", period)
+        head_age = person.tax_unit.max(where(head, age, 0))
+        marriage = person.marital_unit.reference_entity.members_entity_id
+        with_head = marriage == person.tax_unit.max(where(head, marriage, -1))
+        filer = (
+            person.tax_unit.any(child & ~has_parent_ids(person, year))
+            & person("is_tax_unit_head_or_spouse", year)
+            & ~person("is_tax_unit_dependent", year)
+            & (with_head | (head_age < age + PARENT_AGE_GAP))
         )
+        known = person("is_pregnant", year) | parent | spouse | filer
+        ambiguous = spm_unit.any(in_unit & adult & ~known) & spm_unit.any(~adult)
         partial = person("ma_tafdc_partially_disregarded_earned_income", period)
         earned = where(
             months >= 0,

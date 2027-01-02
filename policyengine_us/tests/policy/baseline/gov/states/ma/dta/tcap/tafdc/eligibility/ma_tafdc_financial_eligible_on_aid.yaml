@@ -1,5 +1,5 @@
 # 106 CMR 704.260(B)(1)(c) and 704.281. Private housing throughout.
-- name: A client with constant wages gets an annual-averaged earned income disregard matching six full and six partial months
+- name: A client with constant wages above the prior limit gets the partial disregard when duration is missing
   period: 2026
   input: &client
     people: &family
@@ -13,10 +13,10 @@
     households:
       home: {members: *members, state_code: MA}
   output:
-    # (1,800 - 200) / 2 for six months, zero for six, averages 400.
-    ma_tafdc_applicable_income_grant_amount: 4_800.0000
-    ma_tafdc_potential_main_benefit: 6_012.0000  # (901 - 400) * 12
-    ma_tafdc: 7_012.0000  # 6,012 + 2 * 500 in September
+    # 704.281(B) with no full months left counts (1,800 - 200) / 2 = 800.
+    ma_tafdc_applicable_income_grant_amount: 9_600.0000  # 12 * 800
+    ma_tafdc_potential_main_benefit: 1_212.0000  # (901 - 800) * 12
+    ma_tafdc: 2_212.0000  # 1,212 + 2 * 500 in September
 
 - name: An applicant with no enrollment entry fails the income test
   period: 2026
@@ -115,12 +115,12 @@
           2026-11: true
           2026-12: true
   output:
-    # Applicant income exceeds 901. The model spreads the disregard
-    # over the year, so July onward counts (1,800 - 200) / 4 = 400.
+    # Applicant income exceeds 901. From July 704.281(B) counts
+    # (1,800 - 200) / 2 = 800, leaving 901 - 800 = 101.
     ma_tafdc:
       2026-06: 0.0000
-      2026-07: 501.0000
-      2026: 4_006.0000  # 6 * 501 + 2 * 500
+      2026-07: 101.0000
+      2026: 1_606.0000  # 6 * 101 + 2 * 500
 
 - name: Two parents and three children on aid with one earner
   period: 2026
@@ -174,8 +174,8 @@
       first: {members: *members, state_code: MA}
       second: {members: *others, state_code: MA}
   output:
-    # Client gets 12 * (901 - 400) + 1,000. Applicant income exceeds 901.
-    ma_tafdc: [7_012.0000, 0.0000]
+    # 704.281(B) gives 12 * (901 - (1,800 - 200) / 2) + 1,000. Applicant fails.
+    ma_tafdc: [2_212.0000, 0.0000]
 
 - name: Applicant followed by unrelated client
   period: 2026
@@ -185,8 +185,8 @@
       applicant: {members: *others}
       client: {members: *members, is_tanf_enrolled: true}
   output:
-    # Applicant fails. Client still gets 12 * (901 - 400) + 1,000.
-    ma_tafdc: [0.0000, 7_012.0000]
+    # Applicant fails. 704.281(B) gives 12 * (901 - (1,800 - 200) / 2) + 1,000.
+    ma_tafdc: [0.0000, 2_212.0000]
 
 - name: Client income test with no duration entered uses the partial disregard
   period: 2026
@@ -251,9 +251,9 @@
       applicant: &override {members: *others, is_tanf_enrolled: false, receives_tanf: true}
       client: &recipient {members: *members, receives_tanf: true}
   output:
-    # 704.280 leaves 1,200 > 901. Under 704.281 the client gets
-    # 12 * (901 - (1,800 - 200) / 4) + 2 * 500.
-    ma_tafdc: [0.0000, 7_012.0000]
+    # 704.280 leaves 1,200 > 901. Under 704.281(B) the client gets
+    # 12 * (901 - (1,800 - 200) / 2) + 2 * 500.
+    ma_tafdc: [0.0000, 2_212.0000]
 
 - name: Client income test uses reported receipt before a separate applicant
   period: 2026
@@ -263,8 +263,9 @@
       client: *recipient
       applicant: *override
   output:
-    # Same 704.281 annual average of 400 and 704.280 income of 1,200.
-    ma_tafdc: [7_012.0000, 0.0000]
+    # 704.281(B) gives 12 * (901 - (1,800 - 200) / 2) + 1,000.
+    # The explicit applicant still has 1,200 > 901 under 704.280.
+    ma_tafdc: [2_212.0000, 0.0000]
 
 - name: Monthly TAFDC pay rises after the full disregard ends
   period: 2026
@@ -872,3 +873,253 @@
   output:
     # Neither count alone identifies which three of four people are children.
     ma_tafdc_assistance_unit_member: {2026-01: [true, true, true, true, true]}
+
+# 704.305(A)(1) excludes grown siblings and grandparents. Under 704.281(B)
+# each worker counts half of monthly wages above $200 after exhaustion.
+- name: A grown tax dependent on the same return has no parent links
+  keywords: [adult_review]
+  period: 2026
+  input:
+    <<: *client
+    people:
+      parent: &worker45 {age: 45, employment_income_before_lsr: 22_800, ma_tafdc_full_disregard_months: 0}
+      older: {age: 20, is_tax_unit_dependent: true}
+      younger: {age: 5}
+  output:
+    ma_tafdc: 0.0000  # (1,900 - 200) / 2 = 850 > 753.
+
+- name: A mother counts one child and the grandmother files alone
+  keywords: [adult_review]
+  period: 2026
+  input: &grandmother
+    <<: *client
+    people: &three_generations
+      parent: {<<: *worker45, age: 30, own_children_in_household: 1}
+      older: {age: 58}
+      younger: {age: 5}
+    tax_units:
+      family: {members: [parent, younger]}
+      separate: {members: [older]}
+  output:
+    ma_tafdc: 0.0000  # (1,900 - 200) / 2 = 850 > 753.
+
+- name: A mother counts two children and the grandmother files alone
+  keywords: [adult_review]
+  period: 2026
+  input:
+    people:
+      <<: *three_generations
+      parent: {<<: *worker45, age: 30, own_children_in_household: 2, employment_income_before_lsr: 25_200}
+      child: {age: 8}
+    tax_units:
+      family: {members: [parent, child, younger]}
+      separate: {members: [older]}
+    spm_units:
+      unit: {members: &four_members [parent, older, child, younger], is_tanf_enrolled: true}
+    households:
+      home: {members: *four_members, state_code: MA}
+  output:
+    ma_tafdc: 0.0000  # (2,100 - 200) / 2 = 950 > 901.
+
+- name: A child names one parent but the separate adult filer is unidentified
+  keywords: [adult_review]
+  period: 2026
+  input:
+    <<: *grandmother
+    people:
+      parent: {<<: *worker45, person_id: 1, employment_income_before_lsr: 21_600}
+      older: {age: 20, person_id: 2}
+      younger: {age: 5, person_id: 3, parent_1_id: 1}
+  output:
+    ma_tafdc: 0.0000  # For a sibling, (1,800 - 200) / 2 = 800 > 753.
+
+- name: Unmarried parents filing apart each count three children
+  keywords: [adult_review]
+  period: 2026
+  input:
+    <<: *married_apart
+    people:
+      <<: *unlinked_children
+      worker: {<<: *counting_worker, employment_income_before_lsr: 27_600}
+    tax_units: *four_returns
+    marital_units:
+      first: {members: [worker]}
+      second: {members: [spouse]}
+      third: {members: [twenty]}
+      fourth: {members: [older]}
+      fifth: {members: [young]}
+    spm_units:
+      one: {members: *unlinked_five, is_tanf_enrolled: true}
+  output:
+    ma_tafdc: 0.0000  # (2,300 - 200) / 2 = 1,050 > 901.
+
+- name: Only the younger child names both parents beside an adult adoptee
+  keywords: [adult_review]
+  period: 2026
+  input:
+    people:
+      parent: {<<: *worker45, age: 31, person_id: 1, own_children_in_household: 2, employment_income_before_lsr: 25_200}
+      child: {age: 30, person_id: 2}
+      older: {age: 20, person_id: 3}
+      younger: {age: 5, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      couple: {members: [parent, child]}
+    tax_units:
+      family: {members: [parent, child, younger]}
+      separate: {members: [older]}
+    spm_units:
+      unit: {members: *four_members, is_tanf_enrolled: true}
+    households:
+      home: {members: *four_members, state_code: MA}
+  output:
+    ma_tafdc: 0.0000  # (2,100 - 200) / 2 = 950 > 901.
+
+- name: No duration and only the client income test passes
+  keywords: [adult_review]
+  period: 2026
+  input:
+    <<: *client
+    people:
+      <<: *family
+      parent: {age: 35, employment_income_before_lsr: 23_976}
+  output:
+    # 704.281(B) with no months left gives 12 * (901 - 899) + 2 * 500.
+    ma_tafdc: 1_024.0000
+
+- name: Work starts in July with six full months left
+  keywords: [adult_review]
+  period: 2026
+  input: &late_start
+    <<: *client
+    people:
+      <<: *family
+      parent: &late_worker
+        <<: *monthly_worker
+        employment_income_before_lsr: 6_000
+        ma_tcap_gross_earned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 1_000
+          2026-08: 1_000
+          2026-09: 1_000
+          2026-10: 1_000
+          2026-11: 1_000
+          2026-12: 1_000
+  output:
+    # 704.281(A) excludes all six paid months. 12 * 901 + 2 * 500.
+    ma_tafdc: 11_812.0000
+
+- name: Work resumes after three unpaid months
+  keywords: [adult_review]
+  period: 2026
+  input:
+    <<: *client
+    people:
+      <<: *family
+      parent:
+        <<: *monthly_worker
+        employment_income_before_lsr: 7_100
+        ma_tcap_gross_earned_income:
+          2026-01: 500
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 2_200
+          2026-06: 2_200
+          2026-07: 2_200
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+  output:
+    # 704.281(A) preserves five months after January. 12 * 901 + 2 * 500.
+    ma_tafdc: 11_812.0000
+
+- name: An inferred spouse eleven years younger shares the child's return
+  keywords: [adult_review]
+  period: 2026
+  input: &age_gap
+    <<: *client
+    people: &gap_people
+      parent: {<<: *worker45, age: 31}
+      older: {age: 20}
+      younger: {age: 5}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [older]}
+      third: {members: [younger]}
+  output:
+    # Below the inference threshold, 704.281(B) counts 850 <= 901.
+    ma_tafdc_financial_eligible: {2026-01: true}
+
+- name: A possible grown sibling twelve years younger shares the return
+  keywords: [adult_review]
+  period: 2026
+  input:
+    <<: *age_gap
+    people: {<<: *gap_people, parent: {<<: *worker45, age: 32}}
+  output:
+    # At the threshold keep the prior test, 1,900 - 3 * 200 > 901.
+    ma_tafdc_financial_eligible: {2026-01: false}
+
+- name: A possible grown sibling thirteen years younger shares the return
+  keywords: [adult_review]
+  period: 2026
+  input:
+    <<: *age_gap
+    people: {<<: *gap_people, parent: {<<: *worker45, age: 33}}
+  output:
+    # Above the threshold keep the prior test, 1,900 - 3 * 200 > 901.
+    ma_tafdc_financial_eligible: {2026-01: false}
+
+- name: Missing duration either side of the prior income test
+  keywords: [adult_review]
+  period: 2026
+  input:
+    <<: *client
+    spm_units:
+      unit:
+        members: *members
+        is_tanf_enrolled: true
+        ma_tafdc_applicable_income_for_financial_eligibility:
+          2026-01: 900.99
+          2026-02: 901
+          2026-03: 901.01
+  output:
+    # 704.260 includes equality. Average six months at (1,800 - 200) / 2
+    # and six at zero through 901, then count the full partial amount.
+    ma_tafdc_applicable_income_grant_amount: {2026-01: 400.0000, 2026-02: 400.0000, 2026-03: 800.0000}
+
+- name: Pay before enrollment does not use the six month maximum
+  keywords: [adult_review]
+  period: 2026
+  input:
+    <<: *client
+    people:
+      <<: *family
+      parent: {age: 35, employment_income_before_lsr: 12_000, ma_tafdc_full_disregard_months: 7}
+    spm_units:
+      unit:
+        members: *members
+        is_tanf_enrolled: {2026-01: false, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true}
+  output:
+    # 704.281(A) covers February through July. Month seven counts
+    # (1,000 - 200) / 2 under (B), as does the month before enrollment.
+    ma_tafdc_applicable_income_grant_amount: {2026-01: 400.0000, 2026-06: 0.0000, 2026-07: 0.0000, 2026-08: 400.0000}
+
+- name: Five months left when work starts in July
+  keywords: [adult_review]
+  period: 2026
+  input:
+    <<: *late_start
+    people:
+      <<: *family
+      parent: {<<: *late_worker, ma_tafdc_full_disregard_months: 5}
+  output:
+    # 704.281(A) ends in November. December counts (1,000 - 200) / 2.
+    ma_tafdc_applicable_income_grant_amount: {2026-11: 0.0000, 2026-12: 400.0000}

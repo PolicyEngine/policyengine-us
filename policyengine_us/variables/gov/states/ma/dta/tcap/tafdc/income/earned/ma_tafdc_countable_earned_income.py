@@ -1,4 +1,19 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
+from policyengine_us.variables.gov.states.ma.dta.tcap.tafdc.income.earned.ma_tafdc_partially_disregarded_earned_income import (
+    gross_earnings,
+)
+
+
+def on_aid(person, period):
+    unit = person.spm_unit.reference_entity
+    return unit.project(
+        where(
+            reported(unit, "is_tanf_enrolled", period),
+            unit("is_tanf_enrolled", period),
+            unit("receives_tanf", period),
+        )
+    )
 
 
 class ma_tafdc_countable_earned_income(Variable):
@@ -11,10 +26,8 @@ class ma_tafdc_countable_earned_income(Variable):
     defined_for = StateCode.MA
 
     def formula(person, period, parameters):
-        # Count entered months from January for both the test and the grant.
-        # Only an unknown duration retains the annual grant approximation.
         p = parameters(period).gov.states.ma.dta.tcap.tafdc.earned_income_disregard
-        total_earned_income = person("ma_tcap_gross_earned_income", period)
+        total_earned_income = gross_earnings(person, period, parameters)
         full_disregard_eligible = person(
             "ma_tafdc_full_earned_income_disregard_eligible", period.this_year
         )
@@ -23,10 +36,24 @@ class ma_tafdc_countable_earned_income(Variable):
         )
         months = person("ma_tafdc_full_disregard_months", period.this_year)
         duration = p.full_disregard.applicable_months
+        enrolled = on_aid(person, period)
+        # Do not assume unused months when only the client test admits a family.
+        above_standard = person.spm_unit(
+            "ma_tafdc_applicable_income_for_financial_eligibility", period
+        ) > person.spm_unit("ma_tafdc_payment_standard", period)
+        # 704.281(A) preserves the balance through breaks in employment.
+        paid = enrolled & (total_earned_income > 0)
+        used = np.zeros(person.count, dtype=int)
+        if np.any(paid & (months > 0)):
+            for offset in range(1, period.start.month):
+                prior = period.offset(-offset)
+                used += on_aid(person, prior) & (
+                    gross_earnings(person, prior, parameters) > 0
+                )
         full_disregard_share = where(
             months < 0,
-            duration / MONTHS_IN_YEAR,
-            period.start.month <= min_(months, duration),
+            where(enrolled & above_standard, 0, duration / MONTHS_IN_YEAR),
+            paid & (used < min_(months, duration)),
         )
         fully_disregarded_income = total_earned_income * (
             1 - p.full_disregard.percentage
