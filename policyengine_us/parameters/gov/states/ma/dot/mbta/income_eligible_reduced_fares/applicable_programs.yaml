@@ -1,7 +1,7 @@
 description: Massachusetts Bay Transportation Authority (MBTA) provides the income-eligible reduced fare program to applicants who are enrolled in at least one of the following programs.
 values:
   2024-01-01:
-    - ma_eaedc_member_grant
+    - ma_eaedc
     - ma_tafdc
     - snap
     - receives_snap # Reported SNAP receipt, for households the model gives a $0 allotment.

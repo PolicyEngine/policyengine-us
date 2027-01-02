@@ -59,6 +59,11 @@ ALLOWED = {
     (
         "ma_mbta_enrolled_in_applicable_programs",
         "adds",
+        "ma_eaedc",
+    ): "baseline enrollment from positive SPM-unit EAEDC benefits",
+    (
+        "ma_mbta_enrolled_in_applicable_programs",
+        "adds",
         "ma_tafdc",
     ): "baseline enrollment from positive SPM-unit TAFDC benefits",
     (
