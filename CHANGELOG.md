@@ -1,3 +1,15 @@
+## [2.306.54] - 2027-01-02
+
+### Fixed
+
+- Idaho now counts long-term care premiums used on Schedule A when choosing between itemized and standard deductions.
+  Idaho keeps health premiums deducted on Schedule 1 off Form 39R worksheet line 1 unless the return reports its own exclusion, regardless of another return's entries.
+  The long-term care amount counted on Schedule A cannot exceed eligible premiums left after the Schedule 1 deduction.
+  Idaho now subtracts excluded employer dependent-care benefits from care expenses as well as from the deduction limit.
+- SSI now counts both parents’ income and deducts the couple’s allowance when a blind or disabled child’s `parent_1_id` and `parent_2_id` name two parents at home who don’t get SSI or public income maintenance, even if they are unmarried and file separate returns. Every other blind or disabled child on the two returns has to name the same parents. In 2026, if one parent earns $35,796 and the other has no income, the child gets $11,928 instead of $6,708. If each earns $24,000, the child gets $6,570 instead of $11,928. For parents on separate returns, neither income counts after the month in which `monthly_age` shows that the child turns 18.
+- From July 2016 through June 2021, Wyoming's SSI supplement now uses the individual rate when a recipient's spouse is aged, blind or disabled but not eligible for SSI, for example because of immigration status. For a full year, that changes $333.60 to $300 in the recipient's own household and $366.84 to $344.64 in another person's household.
+
+
 ## [2.306.53] - 2027-01-02
 
 ### Fixed
