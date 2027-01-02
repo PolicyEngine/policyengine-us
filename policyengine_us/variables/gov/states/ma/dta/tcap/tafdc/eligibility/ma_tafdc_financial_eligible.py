@@ -56,8 +56,17 @@ class ma_tafdc_financial_eligible(Variable):
         head_age = person.tax_unit.max(where(head, age, 0))
         marriage = person.marital_unit.reference_entity.members_entity_id
         with_head = marriage == person.tax_unit.max(where(head, marriage, -1))
+        # A shared return alone cannot establish a spouse when a single
+        # non-head explicitly reports no children.
+        single_nonparent = (
+            ~head
+            & (person.marital_unit.nb_persons() == 1)
+            & reported(person, "own_children_in_household", year)
+            & (person("own_children_in_household", year) == 0)
+        )
         filer = (
             person.tax_unit.any(child & ~has_parent_ids(person, year))
+            & ~single_nonparent
             & person("is_tax_unit_head_or_spouse", year)
             & ~person("is_tax_unit_dependent", year)
             & (with_head | (head_age < age + PARENT_AGE_GAP))

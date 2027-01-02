@@ -1123,3 +1123,172 @@
   output:
     # 704.281(A) ends in November. December counts (1,000 - 200) / 2.
     ma_tafdc_applicable_income_grant_amount: {2026-11: 0.0000, 2026-12: 400.0000}
+
+- name: A resident mother counts the child who names only the absent father
+  keywords: [resident_parent]
+  period: 2026
+  input: &resident
+    <<: *age_gap
+    people: &residents
+      parent: &resident_mother {age: 32, person_id: 1, parent_1_id: 2, own_children_in_household: 1, employment_income_before_lsr: 20_520, ma_tafdc_full_disregard_months: 0}
+      older: &grandparent {age: 59, person_id: 2, own_children_in_household: 1}
+      younger: &six {age: 6, person_id: 3, parent_1_id: 9}
+    tax_units: &resident_returns
+      family: {members: [parent, younger]}
+      separate: {members: [older]}
+  output:
+    # 704.305(A)(1) includes the mother. Even the two-person standard
+    # is below (1,710 - 200) / 2 = 755 under 704.281(B).
+    ma_tafdc_assistance_unit_member: {2026-01: [true, true, true]}
+    ma_tafdc: 0.0000
+
+- name: The same mother earns less and the grandmother still files alone
+  keywords: [resident_parent]
+  period: 2026
+  input:
+    <<: *resident
+    people: {<<: *residents, parent: {<<: *resident_mother, employment_income_before_lsr: 14_400}}
+  output:
+    # 704.305(A)(1) gives 12 * (753 - (1,200 - 200) / 2) + 500 = 3,536.
+    # The model still counts grandmother, adding 12 * (901 - 753).
+    ma_tafdc: 5_312.0000
+
+- name: The child also identifies the resident mother
+  keywords: [resident_parent]
+  period: 2026
+  input:
+    <<: *resident
+    people: {<<: *residents, younger: {<<: *six, parent_2_id: 1}}
+  output:
+    ma_tafdc: 0.0000  # (1,710 - 200) / 2 = 755 > 753.
+
+- name: An aunt reports no children and files with the parent and child
+  keywords: [resident_parent]
+  period: 2026
+  input: &aunt_home
+    <<: *age_gap
+    people: &aunt_people
+      parent: &aunt_house_worker {age: 35, employment_income_before_lsr: 22_440, own_children_in_household: 1, ma_tafdc_full_disregard_months: 0}
+      older: &aunt {age: 25, own_children_in_household: 0}
+      younger: &seven {age: 7}
+  output:
+    # 704.305(A)(1) leaves two. (1,870 - 200) / 2 = 835 > 753.
+    ma_tafdc: 0.0000
+
+- name: The aunt is also listed as a dependent
+  keywords: [resident_parent]
+  period: 2026
+  input:
+    <<: *aunt_home
+    people: {<<: *aunt_people, older: {<<: *aunt, is_tax_unit_dependent: true}}
+  output:
+    ma_tafdc: 0.0000  # 835 > 753 as above.
+
+- name: An omitted count leaves the second adult's role open
+  keywords: [resident_parent]
+  period: 2026
+  input:
+    <<: *aunt_home
+    people: {<<: *aunt_people, older: {age: 25}}
+  output:
+    # As a second parent, 12 * (901 - (1,870 - 200) / 2) + 500.
+    ma_tafdc: 1_292.0000
+
+- name: The resident mother and the aunt live in different homes
+  keywords: [resident_parent]
+  period: 2026
+  input: &resident_and_aunt
+    <<: *pair
+    people:
+      <<: *residents
+      other: *aunt_house_worker
+      big: *aunt
+      small: *seven
+    tax_units: {<<: *resident_returns, joint: {members: *others}}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [older]}
+      c: {members: [younger]}
+      d: {members: [other]}
+      e: {members: [big]}
+      f: {members: [small]}
+    spm_units:
+      first: &mother_unit {members: *members, is_tanf_enrolled: true}
+      second: &aunt_unit {members: *others, is_tanf_enrolled: true}
+  output:
+    ma_tafdc: [0.0000, 0.0000]  # 755 and 835 both exceed 753.
+
+- name: The aunt's home comes first
+  keywords: [resident_parent]
+  period: 2026
+  input:
+    <<: *resident_and_aunt
+    people:
+      other: *aunt_house_worker
+      big: *aunt
+      small: *seven
+      parent: *resident_mother
+      older: *grandparent
+      younger: *six
+    spm_units: {first: *aunt_unit, second: *mother_unit}
+    households:
+      first: {members: *others, state_code: MA}
+      second: {members: *members, state_code: MA}
+  output:
+    ma_tafdc: [0.0000, 0.0000]  # 835 and 755 both exceed 753.
+
+- name: Eleven years is too small a gap to infer parenthood from a count
+  keywords: [resident_parent]
+  period: 2026
+  input: &count_gap
+    <<: *resident
+    people: &count_people
+      <<: *residents
+      parent: {<<: *resident_mother, age: 28}
+      younger: {<<: *six, age: 17, parent_2_id: 9}
+  output:
+    ma_tafdc_assistance_unit_member: {2026-01: [false, true, true]}
+
+- name: At twelve years a repeated absent ID leaves a parent slot open
+  keywords: [resident_parent]
+  period: 2026
+  input:
+    <<: *count_gap
+    people: {<<: *count_people, parent: {<<: *resident_mother, age: 29}}
+  output:
+    ma_tafdc_assistance_unit_member: {2026-01: [true, true, true]}
+
+- name: A thirteen year gap also permits the count to identify a parent
+  keywords: [resident_parent]
+  period: 2026
+  input:
+    <<: *count_gap
+    people: {<<: *count_people, parent: {<<: *resident_mother, age: 30}}
+  output:
+    ma_tafdc_assistance_unit_member: {2026-01: [true, true, true]}
+
+- name: Two distinct absent IDs leave no open parent slot
+  keywords: [resident_parent]
+  period: 2026
+  input:
+    <<: *resident
+    people: {<<: *residents, younger: {<<: *six, parent_2_id: 8}}
+  output:
+    ma_tafdc_assistance_unit_member: {2026-01: [false, true, true]}
+
+- name: A grown sibling's count could refer to another adult at home
+  keywords: [resident_parent]
+  period: 2026
+  input:
+    people:
+      <<: *residents
+      adult: {age: 20, person_id: 4}
+    tax_units:
+      <<: *resident_returns
+      adult: {members: [adult]}
+    spm_units:
+      unit: {members: &four_residents [parent, older, younger, adult]}
+    households:
+      home: {members: *four_residents, state_code: MA}
+  output:
+    ma_tafdc_assistance_unit_member: {2026-01: [false, true, true, true]}
