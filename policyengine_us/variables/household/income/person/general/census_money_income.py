@@ -26,8 +26,8 @@ def county_income(person, group, period, name, age, fallback):
             continue
         available = adult & ~studies_full_time(person, month)
         counted = available & person(COUNTY_RECIPIENT_TESTS[name], month)
-        # Santa Clara can pay a single grant to a tax dependent even
-        # though only heads and spouses count toward the grant size.
+        # The modeled Santa Clara grant is worked out for a head or spouse.
+        # A tax dependent can still be the person it's counted for here.
         eligible = (
             available & meets_personal_conditions(person, month)
             if name == "ca_scc_general_assistance"
@@ -88,7 +88,9 @@ class census_money_income(Variable):
         "adult sharing a family and SPM unit with a child, when available. "
         "Across families, San Francisco CAAP and Santa Clara and San Mateo "
         "General Assistance go to the oldest eligible adult each month, "
-        "splitting full grants equally across separate single cases. Otherwise, as "
+        "splitting the full modeled grant equally among unmarried eligible adults. In "
+        "Santa Clara and San Francisco that gives each less than a full single "
+        "grant. Otherwise, as "
         "for other unassigned payments, they go to the oldest member. "
         "The variable covers people of every "
         "age, while Census asks the income questions of people 15 and older "
