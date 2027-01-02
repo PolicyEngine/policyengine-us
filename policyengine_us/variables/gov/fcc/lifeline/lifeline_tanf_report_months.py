@@ -16,7 +16,7 @@ class lifeline_tanf_report_months(Variable):
         "https://www.govinfo.gov/content/pkg/FR-2016-05-24/pdf/2016-11284.pdf",
     ]
 
-    def formula(spm_unit, period, parameters):
+    def formula_2015(spm_unit, period, parameters):
         programs = parameters(period).gov.fcc.lifeline.categorical_eligibility
         full_year = np.full(spm_unit.count, MONTHS_IN_YEAR, dtype=int)
         if "receives_tanf" not in programs:

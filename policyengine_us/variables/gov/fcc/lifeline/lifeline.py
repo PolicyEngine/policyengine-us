@@ -120,7 +120,7 @@ class lifeline(Variable):
                 max_amount = where(by_month, np.round(discounts, 2), max_amount)
         phone_broadband_cost = add(spm_unit, period, ["phone_cost", "broadband_cost"])
         amount = min_(phone_broadband_cost, max_amount)
-        if "receives_tanf" in p.fcc.lifeline.categorical_eligibility:
+        if 2015 <= period.start.year <= 2016:
             months = spm_unit("lifeline_tanf_report_months", period)
             return amount * (months / MONTHS_IN_YEAR)
         return amount
