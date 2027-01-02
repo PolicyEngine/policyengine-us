@@ -706,3 +706,59 @@
   output:
     # Compare the supplied totals directly. Only 4,299.99 is below 4,300.
     is_qualifying_relative_dependent: [false, false, false, true]
+
+- name: Michigan support figures beside an unrelated adult with an explicit no
+  period: 2025
+  input:
+    people:
+      a: &mi_filer {age: 40, employment_income: 11_600, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+      guest_a: &mi_figures
+        age: 31
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        is_related_to_head_or_spouse: false
+        lived_with_tax_filer_all_year: true
+        care_and_support_payments_from_tax_filer: 4_000
+        care_and_support_costs: 10_000
+      b: *mi_filer
+      guest_b: &mi_no
+        age: 31
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        is_related_to_head_or_spouse: false
+        lived_with_tax_filer_all_year: true
+        tax_filer_provides_over_half_of_support: false
+    tax_units:
+      a: &mi_a {members: [a, guest_a]}
+      b: &mi_b {members: [b, guest_b]}
+    households:
+      a: &home_a {<<: *mi_a, state_code: MI}
+      b: &home_b {<<: *mi_b, state_code: MI}
+  output: &mi_single
+    # IRC 152(d)(1)(C): 4,000 / 10,000 = 40%, and B also fails.
+    # Each gets (604 - 11,600 * 0.035) * 0.60.
+    mi_home_heating_credit: [118.8000, 118.8000]
+
+- name: Michigan support figures after the unrelated adult with an explicit no
+  period: 2025
+  input:
+    people: {b: *mi_filer, guest_b: *mi_no, a: *mi_filer, guest_a: *mi_figures}
+    tax_units: {b: *mi_b, a: *mi_a}
+    households: {b: *home_b, a: *home_a}
+  output: *mi_single
+
+- name: Michigan support figures just above half beside an explicit no
+  period: 2025
+  input:
+    people:
+      a: *mi_filer
+      guest_a: {<<: *mi_figures, care_and_support_payments_from_tax_filer: 5_001}
+      b: *mi_filer
+      guest_b: *mi_no
+    tax_units: {a: *mi_a, b: *mi_b}
+    households: {a: *home_a, b: *home_b}
+  output:
+    # 5,001 > 10,000 / 2, so A gets (815 - 406) * 0.60.
+    mi_home_heating_credit: [245.4000, 118.8000]
