@@ -1,0 +1,537 @@
+# Ohio, 2026. The guideline is $15,960 + $5,680 per additional person.
+# Annual places use FY 2024 spending and enrollment with the model's CPI adjustment.
+# Head Start = $308,591,400 * 328.4 / 304.7 / 21,315 = $15,603.7569.
+# Early Head Start = $120,657,354 * 328.4 / 304.7 / 6,081 = $21,385.0115.
+- name: A grown child supports themselves on a separate return
+  period: 2026
+  input: &home
+    people: &people
+      parent: &parent {age: 42, person_id: 1, employment_income: 17_000}
+      child: &child {age: 3, person_id: 2, parent_1_id: 1}
+      relative: &grown {age: 20, person_id: 3, parent_1_id: 1, employment_income: 40_000}
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [relative]}
+    spm_units:
+      unit: {members: [parent, child, relative]}
+    households:
+      home: {members: [parent, child, relative], state_code: OH}
+  output: &place
+    # $40,000 > $15,960 leaves $17,000 <= $21,640. Only the 3-year-old
+    # gets $332,594,078.6347 / 21,315 = $15,603.7569.
+    is_outside_head_start_family: [false, false, true]
+    head_start_gross_income: 17_000.0000
+    is_head_start_income_eligible: [true, true, true]
+    head_start: [0.0000, 15_603.7569, 0.0000]
+
+- name: A separate return without a link to the parent is insufficient
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      relative: &unlinked {age: 20, person_id: 3, employment_income: 40_000}
+  output: &included
+    # $17,000 + $40,000 > $27,320.
+    is_outside_head_start_family: [false, false, false]
+    head_start_gross_income: 57_000.0000
+    is_head_start_income_eligible: [false, false, false]
+    head_start: [0.0000, 0.0000, 0.0000]
+
+- name: The grown child stays at the one-person guideline
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: &earner {<<: *parent, employment_income: 21_000}
+      child: *child
+      relative: {<<: *grown, employment_income: 15_960}
+  output:
+    # $21,000 + $15,960 = $36,960 > $27,320.
+    is_outside_head_start_family: [false, false, false]
+    head_start_gross_income: 36_960.0000
+    is_head_start_income_eligible: [false, false, false]
+
+- name: One dollar above the one-person guideline
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *earner
+      child: *child
+      relative: {<<: *grown, employment_income: 15_961}
+  output:
+    # $15,961 > $15,960 leaves $21,000 <= $21,640.
+    is_outside_head_start_family: [false, false, true]
+    head_start_gross_income: 21_000.0000
+    is_head_start_income_eligible: [true, true, true]
+
+- name: The parent qualifies at the two-person guideline
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, employment_income: 21_640}}
+  output:
+    # $61,640 - $40,000 = $21,640, exactly the limit.
+    is_outside_head_start_family: [false, false, true]
+    head_start_gross_income: 21_640.0000
+    is_head_start_income_eligible: [true, true, true]
+
+- name: The parent misses the smaller guideline by one dollar
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, employment_income: 21_641}}
+  output:
+    # $61,641 - $40,000 = $21,641 > $21,640.
+    is_outside_head_start_family: [false, false, true]
+    head_start_gross_income: 21_641.0000
+    is_head_start_income_eligible: [false, false, false]
+
+- name: A young adult parent names a self-supporting grandmother
+  period: 2026
+  input: &grandmother_home
+    <<: *home
+    people: &generations
+      parent: &young {age: 22, person_id: 1, parent_1_id: 4, employment_income: 14_000}
+      child: *child
+      relative: &grandmother {age: 48, person_id: 4, employment_income: 45_000}
+  output: &young_place
+    # $59,000 - $45,000 = $14,000 <= $21,640 for one $332,594,078.6347 / 21,315 place.
+    <<: *place
+    head_start_gross_income: 14_000.0000
+
+- name: The adult child explains the grandmother's count of one child
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *generations
+      relative: {<<: *grandmother, own_children_in_household: 1}
+  # One linked adult accounts for one child, leaving $14,000 <= $21,640.
+  output: *young_place
+
+- name: Grandmother claims both generations
+  period: 2026
+  input:
+    <<: *grandmother_home
+    tax_units: {joint: {members: [relative, parent, child]}}
+  output: &shared
+    # One return includes the minor, so $14,000 + $45,000 > $27,320.
+    <<: *included
+    head_start_gross_income: 59_000.0000
+
+- name: Grandmother is the parent of a minor
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *generations, parent: {<<: *young, age: 17}}
+  # At 17 the parent is a minor, so $59,000 > $27,320.
+  output: *shared
+
+- name: One pension supports both grandparents
+  period: 2026
+  input: &joint
+    people: &couple
+      parent: {<<: *parent, parent_1_id: 4}
+      child: *child
+      relative: &retired {age: 70, person_id: 4, taxable_pension_income: 40_000}
+      spouse: {age: 68, person_id: 5}
+    tax_units:
+      family: {members: [parent, child]}
+      grandparents: {members: [relative, spouse], filing_status: JOINT}
+    spm_units:
+      unit: {members: [parent, child, relative, spouse]}
+    households:
+      home: {members: [parent, child, relative, spouse], state_code: OH}
+  output:
+    # $40,000 + $0 > $21,640 leaves two people with $17,000 <= $21,640.
+    # One preschooler gets $332,594,078.6347 / 21,315 = $15,603.7569.
+    is_outside_head_start_family: [false, false, true, true]
+    head_start_gross_income: 17_000.0000
+    is_head_start_income_eligible: [true, true, true, true]
+    head_start: [0.0000, 15_603.7569, 0.0000, 0.0000]
+
+- name: Both grandparents stay at their joint guideline
+  period: 2026
+  input:
+    <<: *joint
+    people: {<<: *couple, relative: {<<: *retired, taxable_pension_income: 21_640}}
+  output:
+    # $21,640 + $0 = $21,640.
+    is_outside_head_start_family: [false, false, false, false]
+
+- name: Both grandparents leave one dollar above their joint guideline
+  period: 2026
+  input:
+    <<: *joint
+    people: {<<: *couple, relative: {<<: *retired, taxable_pension_income: 21_641}}
+  output:
+    # $21,641 + $0 > $21,640.
+    is_outside_head_start_family: [false, false, true, true]
+
+- name: A child names the second parent on a separate return
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: {<<: *child, parent_2_id: 3}
+      relative: &partner {<<: *unlinked, age: 25}
+  # Both parents count, so $17,000 + $40,000 > $27,320.
+  output: *included
+
+- name: An unmarried second parent reports one child
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, relative: {<<: *partner, own_children_in_household: 1}}
+  # One unexplained child keeps the $40,000 in the $57,000 total.
+  output: *included
+
+- name: A partner has no parent links or reported children
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, relative: *partner}
+  # No link establishes a relative, so $57,000 > $27,320.
+  output: *included
+
+- name: One minor names no resident parent
+  period: 2026
+  input:
+    people: {<<: *people, sibling: {age: 4, person_id: 5}}
+    tax_units:
+      family: {members: [parent, child, sibling]}
+      separate: {members: [relative]}
+    spm_units:
+      unit: {members: [parent, child, relative, sibling]}
+    households:
+      home: {members: [parent, child, relative, sibling], state_code: OH}
+  output:
+    # Keep all four people and $17,000 + $40,000 > $33,000.
+    is_outside_head_start_family: [false, false, false, false]
+    head_start_gross_income: 57_000.0000
+    is_head_start_income_eligible: [false, false, false, false]
+
+- name: A low-income family qualifies at either size
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, employment_income: 5_000}
+      child: *child
+      relative: {<<: *grown, employment_income: 16_000}
+  output:
+    # $21,000 <= $27,320 and $21,000 - $16,000 <= $21,640.
+    is_outside_head_start_family: [false, false, true]
+    head_start_gross_income: 5_000.0000
+    is_head_start_income_eligible: [true, true, true]
+
+- name: Farm profit supports the grown child
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      relative: {age: 20, person_id: 3, parent_1_id: 1, farm_operations_income: 40_000}
+  output: &farm
+    # $40,000 profit > $15,960 leaves $17,000 <= $21,640.
+    is_outside_head_start_family: [false, false, true]
+    head_start_gross_income: 17_000.0000
+    is_head_start_income_eligible: [true, true, true]
+
+- name: Farm loss cannot offset the grown child's pay
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      relative: {<<: *grown, employment_income: 20_000, farm_operations_income: -40_000}
+  # $20,000 + max(-$40,000, 0) > $15,960 leaves $37,000 - $20,000.
+  output: *farm
+
+- name: Early Head Start uses the same family
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, child: {<<: *child, age: 1}}
+  output:
+    # $17,000 <= $21,640. Ohio spends $130,042,254.8526 / 6,081 per slot.
+    <<: *farm
+    early_head_start: [0.0000, 21_385.0115, 0.0000]
+
+- name: Before 2021 the whole unit counts
+  period: 2020
+  input: *home
+  output:
+    # $17,000 + $40,000 = $57,000 > $21,720.
+    is_outside_head_start_family: [false, false, false]
+    head_start_gross_income: 57_000.0000
+    is_head_start_income_eligible: [false, false, false]
+
+- name: The exclusion begins in 2021
+  period: 2021
+  input: *home
+  # $40,000 > $12,880 leaves $17,000 <= $12,880 + $4,540.
+  output: *farm
+
+- name: Parent IDs resolve within each household
+  period: 2026
+  input:
+    people:
+      a: *parent
+      b: *child
+      c: *grown
+      d: *parent
+      e: *child
+      f: *unlinked
+      g: *young
+      h: *child
+      i: *grandmother
+      j: &single {age: 42, employment_income: 17_000}
+      k: &kid {age: 3}
+    tax_units:
+      t1: {members: [a, b]}
+      t2: {members: [c]}
+      t3: {members: [d, e]}
+      t4: {members: [f]}
+      t5: {members: [g, h]}
+      t6: {members: [i]}
+      t7: {members: [j, k]}
+    spm_units:
+      one: {members: [a, b, c]}
+      two: {members: [d, e, f]}
+      three: {members: [g, h, i]}
+      four: {members: [j, k]}
+    households:
+      one: {members: [a, b, c], state_code: OH}
+      two: {members: [d, e, f], state_code: OH}
+      three: {members: [g, h, i], state_code: OH}
+      four: {members: [j, k], state_code: OH}
+  output:
+    # $17,000 + $40,000 > $27,320. The other three have $17,000, $14,000
+    # and $17,000 <= $21,640, each with one $332,594,078.6347 / 21,315 place.
+    is_outside_head_start_family: [false, false, true, false, false, false, false, false, true, false, false]
+    head_start_gross_income: [17_000.0000, 57_000.0000, 14_000.0000, 17_000.0000]
+    is_head_start_income_eligible: [true, true, true, false, false, false, true, true, true, true, true]
+    head_start: [0.0000, 15_603.7569, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 15_603.7569, 0.0000, 0.0000, 15_603.7569]
+
+- name: Reversing households preserves each result
+  period: 2026
+  input:
+    people:
+      j: *single
+      k: *kid
+      g: *young
+      h: *child
+      i: *grandmother
+      d: *parent
+      e: *child
+      f: *unlinked
+      a: *parent
+      b: *child
+      c: *grown
+    tax_units:
+      t7: {members: [j, k]}
+      t5: {members: [g, h]}
+      t6: {members: [i]}
+      t3: {members: [d, e]}
+      t4: {members: [f]}
+      t1: {members: [a, b]}
+      t2: {members: [c]}
+    spm_units:
+      four: {members: [j, k]}
+      three: {members: [g, h, i]}
+      two: {members: [d, e, f]}
+      one: {members: [a, b, c]}
+    households:
+      four: {members: [j, k], state_code: OH}
+      three: {members: [g, h, i], state_code: OH}
+      two: {members: [d, e, f], state_code: OH}
+      one: {members: [a, b, c], state_code: OH}
+  output:
+    # $17,000, $14,000 and $17,000 <= $21,640. Only $57,000 > $27,320.
+    # Each qualifying child gets $332,594,078.6347 / 21,315 = $15,603.7569.
+    is_outside_head_start_family: [false, false, false, false, true, false, false, false, false, false, true]
+    head_start_gross_income: [17_000.0000, 14_000.0000, 57_000.0000, 17_000.0000]
+    is_head_start_income_eligible: [true, true, true, true, true, false, false, false, true, true, true]
+    head_start: [0.0000, 15_603.7569, 0.0000, 15_603.7569, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 15_603.7569, 0.0000]
+
+# Ohio, 2026. Under 45 CFR 1305.2 a parent supporting the adult child
+# keeps that child in the family. Annual spending per full-year place:
+# Head Start: $308,591,400 * 328.4 / 304.7 / 21,315 = $15,603.7569.
+# Early Head Start: $120,657,354 * 328.4 / 304.7 / 6,081 = $21,385.0115.
+- name: Parental support keeps the adult child in the first family only
+  period: 2026
+  input:
+    people:
+      a: &worker {<<: *parent, employment_income: 18_000}
+      b: &baby {age: 1, person_id: 4, parent_1_id: 1}
+      c: *child
+      d: &supported
+        <<: *grown
+        age: 21
+        employment_income: 31_000
+        parent_provides_over_half_of_support: true
+      e: *worker
+      f: *baby
+      g: *child
+      h: &independent {<<: *supported, parent_provides_over_half_of_support: false}
+    tax_units:
+      t1: {members: [a, b, c]}
+      t2: {members: [d]}
+      t3: {members: [e, f, g]}
+      t4: {members: [h]}
+    spm_units:
+      # No SNAP receipt qualifying either family independently of income.
+      one: {members: [a, b, c, d], snap: 0}
+      two: {members: [e, f, g, h], snap: 0}
+    households:
+      one: {members: [a, b, c, d], state_code: OH}
+      two: {members: [e, f, g, h], state_code: OH}
+  output:
+    # $18,000 + $31,000 > $15,960 + 3 * $5,680. Only the second
+    # family qualifies at $18,000 <= $27,320 for both places above.
+    is_outside_head_start_family: [false, false, false, false, false, false, false, true]
+    head_start_gross_income: [49_000.0000, 18_000.0000]
+    early_head_start: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 21_385.0115, 0.0000, 0.0000]
+    head_start: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 15_603.7569, 0.0000]
+
+- name: Parental support keeps the adult child in the second family only
+  period: 2026
+  input:
+    people:
+      e: *worker
+      f: *baby
+      g: *child
+      h: *independent
+      a: *worker
+      b: *baby
+      c: *child
+      d: *supported
+    tax_units:
+      t3: {members: [e, f, g]}
+      t4: {members: [h]}
+      t1: {members: [a, b, c]}
+      t2: {members: [d]}
+    spm_units:
+      two: {members: [e, f, g, h], snap: 0}
+      one: {members: [a, b, c, d], snap: 0}
+    households:
+      two: {members: [e, f, g, h], state_code: OH}
+      one: {members: [a, b, c, d], state_code: OH}
+  output:
+    # $18,000 <= $27,320 earns both places above. $49,000 > $33,000 earns neither.
+    is_outside_head_start_family: [false, false, false, true, false, false, false, false]
+    head_start_gross_income: [18_000.0000, 49_000.0000]
+    early_head_start: [0.0000, 21_385.0115, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+    head_start: [0.0000, 0.0000, 15_603.7569, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Parental support counts a separately filing adult earning 36000
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *worker
+      child: *child
+      relative: {<<: *supported, employment_income: 36_000}
+  output:
+    # $18,000 + $36,000 > $27,320, so no place.
+    <<: *included
+    head_start_gross_income: 54_000.0000
+
+- name: Parental support preserves three people with entered gross income
+  period: 2026
+  input: &entered
+    <<: *home
+    people:
+      parent: {<<: *parent, employment_income: 8_000}
+      child: *child
+      relative: {<<: *supported, employment_income: 17_000}
+    spm_units:
+      # Isolate the income test from categorical eligibility.
+      unit: {members: [parent, child, relative], head_start_gross_income: 25_000, snap: 0, tanf: 0}
+  output:
+    # $8,000 + $17,000 <= $15,960 + 2 * $5,680 qualifies for one place above.
+    is_outside_head_start_family: [false, false, false]
+    head_start_countable_income: 25_000.0000
+    is_head_start_income_eligible: [true, true, true]
+    head_start: [0.0000, 15_603.7569, 0.0000]
+
+# 45 CFR 1302.12(c)(1)(i) includes equality. With parental support,
+# the three-person limit is $15,960 + 2 * $5,680 = $27,320.
+- name: Parental support and income one cent below the three-person limit
+  period: 2026
+  input:
+    <<: *entered
+    spm_units:
+      unit: {members: [parent, child, relative], head_start_gross_income: 27_319.99}
+  output:
+    is_head_start_income_eligible: [true, true, true]
+
+- name: Parental support and income at the three-person limit
+  period: 2026
+  input:
+    <<: *entered
+    spm_units:
+      unit: {members: [parent, child, relative], head_start_gross_income: 27_320}
+  output:
+    is_head_start_income_eligible: [true, true, true]
+
+- name: Parental support and income one cent above the three-person limit
+  period: 2026
+  input:
+    <<: *entered
+    spm_units:
+      unit: {members: [parent, child, relative], head_start_gross_income: 27_320.01}
+  output:
+    is_head_start_income_eligible: [false, false, false]
+
+- name: Another household entering its tax unit guideline leaves the grown child in the family
+  period: 2026
+  input: &two_homes
+    people:
+      parent: &parent_20k {<<: *parent, employment_income: 20_000}
+      child: *child
+      relative: {<<: *grown, employment_income: 10_000}
+      neighbor: &neighbor {age: 35, person_id: 4}
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [relative]}
+      other: {members: [neighbor], tax_unit_fpg: 20_000}
+    spm_units:
+      # Neither home qualifies through SNAP or TANF.
+      unit: {members: [parent, child, relative], snap: 0, tanf: 0}
+      other: {members: [neighbor], snap: 0, tanf: 0}
+    households:
+      home: {members: [parent, child, relative], state_code: OH}
+      other: {members: [neighbor], state_code: OH}
+  output:
+    # 45 CFR 1305.2 and 1302.12(c)(1)(i). $10,000 < $15,960 keeps
+    # all three together. $20,000 + $10,000 > $15,960 + 2 × $5,680.
+    # The neighbor has no income or eligible child.
+    is_outside_head_start_family: [false, false, false, false]
+    head_start_gross_income: [30_000.0000, 0.0000]
+    head_start: [0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Another household entering its tax unit size leaves the grown child in the family
+  period: 2026
+  input:
+    <<: *two_homes
+    people:
+      parent: *parent_20k
+      child: *child
+      relative: {<<: *grown, employment_income: 12_000}
+      neighbor: *neighbor
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [relative]}
+      other: {members: [neighbor], tax_unit_size: 2}
+  output:
+    # 45 CFR 1305.2 and 1302.12(c)(1)(i). $12,000 < $15,960 keeps
+    # all three together. $20,000 + $12,000 > $15,960 + 2 × $5,680.
+    # The neighbor has no income or eligible child.
+    is_outside_head_start_family: [false, false, false, false]
+    head_start_gross_income: [32_000.0000, 0.0000]
+    head_start: [0.0000, 0.0000, 0.0000, 0.0000]

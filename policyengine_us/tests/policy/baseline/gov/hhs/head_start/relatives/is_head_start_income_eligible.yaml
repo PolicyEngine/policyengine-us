@@ -1,0 +1,615 @@
+# 45 CFR 1305.2 and 1302.12(c). The 2026 guideline is $15,960
+# plus $5,680 per additional person in the contiguous states.
+- name: Washington guardian IDs stay within the child's household
+  period: 2026
+  input:
+    people:
+      a: &parent {age: 26, person_id: 1, parent_1_id: 4, employment_income: 15_000}
+      b: &child {age: 3, person_id: 2, parent_1_id: 1, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_parent_or_guardian_2_id: 4}
+      c: {<<: *child, age: 1, person_id: 3}
+      d: &grandparent {age: 56, person_id: 4, employment_income: 68_000}
+      e: *parent
+      f: {<<: *child, wa_eceap_parent_or_guardian_2_id: 0}
+      g: {age: 1, person_id: 3, parent_1_id: 1}
+      h: *grandparent
+    tax_units:
+      first: {members: [a, b, c]}
+      guardian: {members: [d]}
+      second: {members: [e, f, g]}
+      independent: {members: [h]}
+    spm_units:
+      one: {members: [a, b, c, d], snap: 0, tanf: 0}
+      two: {members: [e, f, g, h], snap: 0, tanf: 0}
+    households:
+      one: {members: [a, b, c, d], state_code: WA}
+      two: {members: [e, f, g, h], state_code: WA}
+  output:
+    # $15,000 + $68,000 > $33,000. In the other home $15,000 <= $27,320.
+    # $120,059,507 * 328.4 / 304.7 / 5,719 and $74,431,945 * 328.4 / 304.7 / 3,140.
+    is_outside_head_start_family: [false, false, false, false, false, false, false, true]
+    head_start: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 22_625.9672, 0.0000, 0.0000]
+    early_head_start: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 25_548.2063, 0.0000]
+
+- name: The first Washington guardian entry also keeps a grandparent
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      child: {<<: *child, wa_eceap_parent_or_guardian_1_id: 4, wa_eceap_parent_or_guardian_2_id: 1}
+      grandparent: *grandparent
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [grandparent]}
+    spm_units:
+      unit: {members: [parent, child, grandparent], snap: 0, tanf: 0}
+    households:
+      home: {members: [parent, child, grandparent], state_code: WA}
+  output:
+    # $15,000 + $68,000 > $27,320.
+    head_start: [0.0000, 0.0000, 0.0000]
+
+- name: A pregnant separate filer cannot use her parent's lower income
+  period: 2026
+  input: &home
+    people: &people
+      parent: &earner {age: 42, person_id: 1, employment_income: 15_000}
+      child: &sibling {age: 9, person_id: 2, parent_1_id: 1}
+      applicant: &adult {age: 22, person_id: 3, parent_1_id: 1, employment_income: 85_000, is_pregnant: true}
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [applicant]}
+    spm_units:
+      unit: &unit {members: [parent, child, applicant], snap: 0, tanf: 0}
+    households:
+      home: {members: [parent, child, applicant], state_code: OH}
+  output:
+    # $15,000 <= $21,640, but $85,000 > $15,960.
+    is_head_start_income_eligible: [true, true, false]
+    early_head_start: [0.0000, 0.0000, 0.0000]
+
+- name: California Tribal residence cannot confer a gas discount through an ineligible applicant
+  period: 2026
+  input:
+    <<: *home
+    people:
+      # Medicaid enrollment would qualify the household for CARE independently.
+      parent: {<<: *earner, takes_up_medicaid_if_eligible: false}
+      child: {<<: *sibling, takes_up_medicaid_if_eligible: false}
+      applicant: {<<: *adult, employment_income: 105_000}
+    spm_units:
+      unit: {<<: *unit, gas_expense: 600}
+    households:
+      home: {members: [parent, child, applicant], state_code: CA, is_on_tribal_land: true}
+  output:
+    # $105,000 > $15,960. No place, so no $600 * 20% discount.
+    early_head_start: [0.0000, 0.0000, 0.0000]
+    ca_care_gas_discount: 0.0000
+
+- name: The pregnant daughter earning 12000 gets an Ohio place
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      applicant: {<<: *adult, employment_income: 12_000}
+  output:
+    # $12,000 <= $15,960. $120,657,354 * 328.4 / 304.7 / 6,081.
+    early_head_start: [0.0000, 0.0000, 21_385.0115]
+
+- name: Ohio cannot distinguish an independent grown child from one with omitted support
+  period: 2026
+  input: &ohio
+    people: &family
+      parent: *earner
+      child: {age: 4, person_id: 2, parent_1_id: 1}
+      baby: {age: 1, person_id: 3, parent_1_id: 1}
+      relative: &grown {age: 20, person_id: 4, parent_1_id: 1, employment_income: 48_000}
+    tax_units:
+      family: {members: [parent, child, baby]}
+      separate: {members: [relative]}
+    spm_units:
+      unit: {members: [parent, child, baby, relative], snap: 0, tanf: 0}
+    households:
+      home: {members: [parent, child, baby, relative], state_code: OH}
+  output: &places
+    # $15,000 <= $27,320. This overstates eligibility if support was omitted.
+    # $308,591,400 * 328.4 / 304.7 / 21,315 and $120,657,354 * 328.4 / 304.7 / 6,081.
+    head_start: [0.0000, 15_603.7569, 0.0000, 0.0000]
+    early_head_start: [0.0000, 0.0000, 21_385.0115, 0.0000]
+
+- name: Reporting parental support keeps the grown child in the Ohio family
+  period: 2026
+  input:
+    <<: *ohio
+    people:
+      <<: *family
+      relative: {<<: *grown, parent_provides_over_half_of_support: true}
+  output:
+    # $15,000 + $48,000 = $63,000 > $33,000.
+    head_start: [0.0000, 0.0000, 0.0000, 0.0000]
+    early_head_start: [0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: A guardian whom no child names looks like an independent grandparent
+  period: 2026
+  input:
+    <<: *ohio
+    people:
+      <<: *family
+      parent: *parent
+      relative: {<<: *grandparent, employment_income: 48_000}
+  # $15,000 <= $27,320 gives the same two places. A guardian would put
+  # the family at $15,000 + $48,000 > $33,000.
+  output: *places
+
+# Supply membership directly to test the applicant's limit independently
+# of the income proxy that ordinarily keeps low earners in the family.
+- name: Pregnant applicants one cent below, at and one cent above their own guideline
+  period: 2026
+  input:
+    people:
+      parent: {<<: *earner, employment_income: 50_000, is_outside_head_start_family: false}
+      a: &outside {age: 22, is_pregnant: true, is_outside_head_start_family: true, employment_income: 15_959.99}
+      b: {<<: *outside, employment_income: 15_960}
+      c: {<<: *outside, employment_income: 15_960.01}
+    tax_units: &units
+      family: {members: [parent]}
+      first: {members: [a]}
+      second: {members: [b]}
+      third: {members: [c]}
+    spm_units:
+      unit: {members: [parent, a, b, c]}
+    households: &households
+      home: {members: [parent, a, b, c], state_code: OH}
+  output:
+    # $50,000 > $15,960. Section 1302.12(c) includes equality.
+    is_head_start_income_eligible: [false, true, true, false]
+
+- name: Pregnant applicants one cent below, at and one cent above the discretionary limit
+  period: 2026
+  input:
+    people:
+      parent: {<<: *earner, is_outside_head_start_family: false}
+      a: {<<: *outside, employment_income: 20_747.99}
+      b: {<<: *outside, employment_income: 20_748}
+      c: {<<: *outside, employment_income: 20_748.01}
+    tax_units: *units
+    spm_units:
+      unit: {members: [parent, a, b, c], head_start_uses_discretionary_income_limit: true}
+    households: *households
+  output:
+    # $15,960 * 1.30 = $20,748. Section 1302.12(d) excludes equality.
+    is_head_start_income_eligible: [true, true, false, false]
+
+- name: The pregnant applicant counts her spouse and the spouse's income
+  period: 2026
+  input:
+    people:
+      parent: {<<: *earner, employment_income: 50_000, is_outside_head_start_family: false}
+      applicant: {<<: *outside, employment_income: 17_000}
+      spouse: {age: 24, employment_income: 4_640, is_outside_head_start_family: true}
+    tax_units:
+      family: {members: [parent]}
+      couple: {members: [applicant, spouse], filing_status: JOINT}
+    spm_units:
+      unit: {members: [parent, applicant, spouse]}
+    households:
+      home: {members: [parent, applicant, spouse], state_code: OH}
+  output:
+    # $17,000 + $4,640 = $15,960 + $5,680. Only the applicant uses this test.
+    is_head_start_income_eligible: [false, true, false]
+
+- name: Family income includes the pregnant applicant's separately filing spouse
+  period: 2026
+  input: &married
+    people: &couple_people
+      parent: {<<: *earner, employment_income: 50_000}
+      child: *sibling
+      applicant: {<<: *adult, employment_income: 18_000, rent: 12_000}
+      spouse: {age: 26, person_id: 4, employment_income: 44_000}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [child]}
+      couple: {members: [applicant, spouse]}
+    tax_units:
+      family: {members: [parent, child]}
+      wife: {members: [applicant]}
+      husband: {members: [spouse]}
+    spm_units:
+      unit: &married_unit {<<: *unit, members: [parent, child, applicant, spouse], head_start_applies_housing_cost_adjustment: true}
+    households:
+      home: {members: [parent, child, applicant, spouse], state_code: OH}
+  output: &no_place
+    # $12,000 < 30% * ($18,000 + $44,000) = $18,600. $62,000 > $21,640.
+    early_head_start: [0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Family income counts the same spouse once on a joint return
+  period: 2026
+  input:
+    <<: *married
+    tax_units:
+      family: {members: [parent, child]}
+      joint: {members: [applicant, spouse], filing_status: JOINT}
+  # The same $62,000 exceeds the two-person guideline.
+  output: *no_place
+
+- name: Family income entered for three people retains their full guideline
+  period: 2026
+  input: &entered
+    <<: *home
+    people:
+      parent: {<<: *earner, employment_income: 8_000}
+      child: {<<: *sibling, age: 3}
+      applicant: {<<: *adult, age: 20, employment_income: 17_000, is_pregnant: false}
+    spm_units:
+      unit: {<<: *unit, head_start_gross_income: 25_000}
+  output: &one_place
+    # $8,000 + $17,000 <= $15,960 + 2 * $5,680 = $27,320.
+    # Ohio Head Start = $308,591,400 * 328.4 / 304.7 / 21,315.
+    head_start: [0.0000, 15_603.7569, 0.0000]
+
+- name: Family income entered one cent below the full guideline
+  period: 2026
+  input:
+    <<: *entered
+    spm_units:
+      unit: {<<: *unit, head_start_gross_income: 27_319.99}
+  # $27,320 - $0.01 still qualifies for the same place.
+  output: *one_place
+
+- name: Family income entered exactly at the full guideline
+  period: 2026
+  input:
+    <<: *entered
+    spm_units:
+      unit: {<<: *unit, head_start_gross_income: 27_320}
+  # Section 1302.12(c) includes equality at $27,320.
+  output: *one_place
+
+- name: Family income entered one cent above the full guideline
+  period: 2026
+  input:
+    <<: *entered
+    spm_units:
+      unit: {<<: *unit, head_start_gross_income: 27_320.01}
+  output:
+    # $27,320 + $0.01 exceeds the guideline.
+    head_start: [0.0000, 0.0000, 0.0000]
+
+- name: Family housing costs from a separate spouse fall one cent short
+  period: 2026
+  input: &spouse_costs
+    <<: *married
+    people: &spouse_payers
+      <<: *couple_people
+      applicant: {<<: *adult, employment_income: 18_000}
+      spouse: &spouse_payer {age: 26, person_id: 4, employment_income: 4_000, rent: 3_000, real_estate_taxes: 960, home_mortgage_interest: 2_999.99}
+    spm_units:
+      unit: {<<: *married_unit, mortgage_payments: 3_000}
+  output:
+    # $22,000 + 30% * $22,000 - $6,959.99 = $21,640.01 > $21,640.
+    is_head_start_income_eligible: [false, false, false, false]
+
+- name: Family housing costs at the mortgage cap reach the couple's guideline
+  period: 2026
+  input:
+    <<: *spouse_costs
+    people:
+      <<: *spouse_payers
+      spouse: {<<: *spouse_payer, home_mortgage_interest: 3_000}
+  output:
+    # $22,000 + $6,600 - ($3,000 + $960 + $3,000) = $21,640.
+    is_head_start_income_eligible: [false, false, true, false]
+
+- name: Family housing costs cannot exceed payments by a cent of interest
+  period: 2026
+  input:
+    <<: *spouse_costs
+    people:
+      <<: *spouse_payers
+      spouse: {<<: *spouse_payer, real_estate_taxes: 959.99, home_mortgage_interest: 3_000.01}
+  output:
+    # Only $3,000 counts toward the mortgage. $28,600 - $6,959.99 = $21,640.01.
+    is_head_start_income_eligible: [false, false, false, false]
+
+- name: Family income matching the remaining income uses the smaller guideline
+  period: 2026
+  input: &matching
+    <<: *entered
+    people:
+      parent: {<<: *earner, employment_income: 25_000}
+      child: {<<: *sibling, age: 3}
+      applicant: {<<: *adult, age: 20, employment_income: 17_000, is_pregnant: false}
+  output:
+    # The $25,000 total matches the parent's earnings and exceeds $21,640.
+    head_start: [0.0000, 0.0000, 0.0000]
+
+- name: Family income a cent below the remaining income keeps the unit guideline
+  period: 2026
+  input:
+    <<: *matching
+    spm_units:
+      unit: {<<: *unit, head_start_gross_income: 24_999.99}
+  # $25,000 - $0.01 <= $27,320 qualifies for the Ohio place above.
+  output: *one_place
+
+- name: Family income a cent above the remaining income keeps the unit guideline
+  period: 2026
+  input:
+    <<: *matching
+    spm_units:
+      unit: {<<: *unit, head_start_gross_income: 25_000.01}
+  # $25,000 + $0.01 <= $27,320 qualifies for the Ohio place above.
+  output: *one_place
+
+- name: Relative repair - two income sources do not imply an entered total
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *earner, employment_income: 22_018.42}
+      child: {<<: *sibling, age: 3}
+      applicant: {<<: *adult, is_pregnant: false, employment_income: 150_746.05, self_employment_income: 4_747.01}
+  output:
+    # $150,746.05 + $4,747.01 > $15,960. The remaining $22,018.42 > $21,640.
+    head_start: [0.0000, 0.0000, 0.0000]
+
+# Ohio annual places from funding, CPI and enrollment:
+# $308,591,400 * 328.4 / 304.7 / 21,315 = $15,603.7569
+# $120,657,354 * 328.4 / 304.7 / 6,081 = $21,385.0115
+- name: Relative repair - husband on a second return leaves with the daughter
+  period: 2026
+  input: &split
+    <<: *married
+    people: &split_people
+      parent: &worker {<<: *earner, employment_income: 24_000}
+      child: &young {<<: *sibling, age: 3}
+      applicant: &daughter {<<: *adult, age: 20, employment_income: 39_000, is_pregnant: false}
+      spouse: &low {age: 21, person_id: 4, employment_income: 1_000}
+    spm_units:
+      unit: &four {<<: *married_unit, head_start_applies_housing_cost_adjustment: false}
+  output:
+    # $39,000 > $15,960. Removing both spouses leaves $24,000 > $21,640.
+    is_outside_head_start_family: [false, false, true, true]
+    head_start_gross_income: 24_000.0000
+    head_start: &zero_four [0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Relative repair - husband pays rent outside the family
+  period: 2026
+  input:
+    <<: *married
+    people:
+      parent: {<<: *worker, employment_income: 28_000}
+      child: *young
+      applicant: {<<: *daughter, is_pregnant: true, employment_income: 50_000}
+      spouse: {<<: *low, employment_income: 4_000, rent: 18_500}
+  output:
+    # No inside rent. $28,000 and $54,000 - ($18,500 - $16,200) both exceed $21,640.
+    head_start_housing_cost: 0.0000
+    head_start_countable_income: 28_000.0000
+    head_start: *zero_four
+    early_head_start: *zero_four
+
+- name: Relative repair - grandparents on two returns leave together
+  period: 2026
+  input:
+    <<: *split
+    people:
+      parent: {<<: *worker, parent_1_id: 3}
+      child: *young
+      applicant: {age: 70, person_id: 3, employment_income: 45_000}
+      spouse: {<<: *low, age: 68}
+  output:
+    # $45,000 > $15,960. $24,000 > the two-person $21,640.
+    head_start: *zero_four
+
+- name: Relative repair - pregnant wife follows the separately filing son
+  period: 2026
+  input: &son_home
+    <<: *split
+    people: &son_people
+      parent: &modest {<<: *worker, employment_income: 17_000}
+      child: *sibling
+      applicant: {<<: *daughter, age: 22, employment_income: 40_000}
+      spouse: &wife {<<: *low, is_pregnant: true}
+  output:
+    # $40,000 + $1,000 > $21,640.
+    early_head_start: *zero_four
+
+- name: Relative repair - removing a high earning husband restores a place
+  period: 2026
+  input:
+    <<: *split
+    people:
+      <<: *split_people
+      parent: {<<: *worker, employment_income: 16_000}
+      applicant: {<<: *daughter, employment_income: 18_500}
+      spouse: {<<: *low, employment_income: 44_000}
+  output:
+    # $18,500 > $15,960 and $16,000 <= $21,640.
+    head_start: &child_place [0.0000, 15_603.7569, 0.0000, 0.0000]
+
+- name: Relative repair - unlinked pregnant partner keeps the full test
+  period: 2026
+  input: &unlinked
+    <<: *son_home
+    people: &partner_people
+      <<: *son_people
+      spouse: {<<: *wife, employment_income: 9_000}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [child]}
+      third: {members: [applicant]}
+      fourth: {members: [spouse]}
+  output:
+    # $17,000 + $40,000 + $9,000 > $33,000.
+    early_head_start: *zero_four
+
+- name: Relative repair - unlinked applicant does not change the child's test
+  period: 2026
+  input:
+    <<: *unlinked
+    people: {<<: *partner_people, child: *young}
+  output:
+    # $26,000 <= $27,320 for the child. $66,000 > $33,000 for the applicant.
+    head_start: *child_place
+    early_head_start: *zero_four
+
+- name: Relative repair - the father's wife is linked through marriage
+  period: 2026
+  input:
+    <<: *son_home
+    people:
+      <<: *son_people
+      spouse: {<<: *wife, age: 40, employment_income: 0}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      daughter: {members: [applicant]}
+  output:
+    # $17,000 + $0 <= $27,320.
+    early_head_start: [0.0000, 0.0000, 0.0000, 21_385.0115]
+
+- name: Relative repair - grandfather's unassigned mortgage
+  period: 2026
+  input: &owner
+    <<: *home
+    people: &generations
+      parent: &buyer {<<: *worker, age: 25, parent_1_id: 3, employment_income: 24_200}
+      child: *young
+      applicant: &elder {age: 56, person_id: 3, employment_income: 48_000}
+    spm_units:
+      unit: &loan {<<: *unit, mortgage_payments: 16_000, head_start_applies_housing_cost_adjustment: true}
+  output:
+    # $24,200 > $21,640 and $72,200 > $27,320 with no excess over 30%.
+    head_start_housing_cost: 0.0000
+    head_start: [0.0000, 0.0000, 0.0000]
+
+- name: Relative repair - interest identifies the parent as payer
+  period: 2026
+  input:
+    <<: *owner
+    people:
+      <<: *generations
+      parent: {<<: *buyer, home_mortgage_interest: 16_000}
+  output:
+    # $24,200 - ($16,000 - $7,260) = $15,460 <= $21,640.
+    head_start_countable_income: 15_460.0000
+    head_start: [0.0000, 15_603.7569, 0.0000]
+
+- name: Relative repair - unassigned mortgage preserves full unit eligibility
+  period: 2026
+  input:
+    <<: *owner
+    people:
+      <<: *generations
+      parent: {<<: *buyer, employment_income: 22_000}
+      applicant: {<<: *elder, employment_income: 16_500}
+    spm_units:
+      unit: {<<: *loan, mortgage_payments: 30_000}
+  output:
+    # $38,500 - ($30,000 - $11,550) = $20,050 <= $27,320.
+    head_start: [0.0000, 15_603.7569, 0.0000]
+
+- name: Relative repair - insurance without a payer preserves the pregnant applicant's place
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *worker, employment_income: 6_500}
+      child: *sibling
+      applicant: {<<: *daughter, employment_income: 18_000, is_pregnant: true}
+    spm_units:
+      unit: {<<: *unit, homeowners_insurance: 10_000, head_start_applies_housing_cost_adjustment: true}
+  output:
+    # $24,500 - ($10,000 - $7,350) = $21,850 <= $27,320.
+    early_head_start: [0.0000, 0.0000, 21_385.0115]
+
+- name: Relative repair - full statutory limit includes equality
+  period: 2026
+  input: &boundary
+    <<: *owner
+    people:
+      <<: *generations
+      parent: {<<: *buyer, employment_income: 22_000}
+      applicant: {<<: *elder, employment_income: 16_500}
+    spm_units:
+      unit: {<<: *loan, mortgage_payments: 22_730}
+  # $38,500 * 1.30 - $22,730 = $27,320.
+  output: *one_place
+
+- name: Relative repair - full statutory limit minus one cent
+  period: 2026
+  input:
+    <<: *boundary
+    spm_units:
+      unit: {<<: *loan, mortgage_payments: 22_730.01}
+  # $50,050 - $22,730.01 = $27,319.99.
+  output: *one_place
+
+- name: Relative repair - full statutory limit plus one cent
+  period: 2026
+  input:
+    <<: *boundary
+    spm_units:
+      unit: {<<: *loan, mortgage_payments: 22_729.99}
+  output:
+    # $50,050 - $22,729.99 = $27,320.01.
+    head_start: [0.0000, 0.0000, 0.0000]
+
+- name: Relative repair - full discretionary limit excludes equality
+  period: 2026
+  input: &discretionary_home
+    <<: *owner
+    people:
+      <<: *generations
+      parent: {<<: *buyer, employment_income: 30_000}
+      applicant: {<<: *elder, employment_income: 20_000}
+    spm_units:
+      unit: &optional_loan {<<: *loan, mortgage_payments: 29_484, head_start_uses_discretionary_income_limit: true}
+  output:
+    # $65,000 - $29,484 = 130% * $27,320 = $35,516. $30,000 > $28,132.
+    head_start: [0.0000, 0.0000, 0.0000]
+
+- name: Relative repair - full discretionary limit minus one cent
+  period: 2026
+  input:
+    <<: *discretionary_home
+    spm_units:
+      unit: {<<: *optional_loan, mortgage_payments: 29_484.01}
+  # $65,000 - $29,484.01 = $35,515.99.
+  output: *one_place
+
+- name: Relative repair - full discretionary limit plus one cent
+  period: 2026
+  input:
+    <<: *discretionary_home
+    spm_units:
+      unit: {<<: *optional_loan, mortgage_payments: 29_483.99}
+  output:
+    # $65,000 - $29,483.99 = $35,516.01.
+    head_start: [0.0000, 0.0000, 0.0000]
+
+- name: Relative repair - an unassigned cent affects only its own household
+  period: 2026
+  input:
+    people:
+      a: &small {<<: *worker, employment_income: 6_500}
+      b: *sibling
+      c: &expecting {<<: *daughter, employment_income: 18_000, is_pregnant: true}
+      d: *small
+      e: *sibling
+      f: *expecting
+    tax_units:
+      first: {members: [a, b]}
+      first_applicant: {members: [c]}
+      second: {members: [d, e]}
+      second_applicant: {members: [f]}
+    spm_units:
+      one: {<<: *unit, members: [a, b, c], head_start_applies_housing_cost_adjustment: true, homeowners_insurance: 0.01}
+      two: {<<: *unit, members: [d, e, f], head_start_applies_housing_cost_adjustment: true, homeowners_insurance: 0}
+    households:
+      one: {members: [a, b, c], state_code: OH}
+      two: {members: [d, e, f], state_code: OH}
+  output:
+    # Only the first keeps the $24,500 <= $27,320 test. Alone $18,000 > $15,960.
+    early_head_start: [0.0000, 0.0000, 21_385.0115, 0.0000, 0.0000, 0.0000]

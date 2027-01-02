@@ -1,4 +1,4 @@
-description: USDA counts each person's net income from these businesses for WIC income eligibility.
+description: USDA counts each person's positive net income from these businesses for WIC income eligibility.
 values:
   2009-01-01:
     - sstb_self_employment_income

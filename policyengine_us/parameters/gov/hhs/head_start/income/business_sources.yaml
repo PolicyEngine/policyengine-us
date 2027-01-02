@@ -1,4 +1,4 @@
-description: The Administration for Children and Families counts each person's net income from these businesses for Head Start and Early Head Start.
+description: The Administration for Children and Families counts each person's positive net income from these businesses for Head Start and Early Head Start.
 values:
   2021-01-01:
     - sstb_self_employment_income
