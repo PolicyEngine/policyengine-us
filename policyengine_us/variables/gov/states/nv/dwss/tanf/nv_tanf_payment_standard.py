@@ -7,6 +7,7 @@ from policyengine_us.variables.gov.states.nv.dwss.tanf.income.nv_tanf_gross_earn
 from policyengine_us.variables.gov.states.nv.dwss.tanf.nv_tanf_standard_unit_size import (
     nv_tanf_is_child,
     nv_tanf_relative_raises_children,
+    nv_tanf_reports_no_children,
 )
 
 
@@ -57,8 +58,11 @@ class nv_tanf_payment_standard(Variable):
         children = spm_unit.sum(child & in_case).astype(int)
         # A minor parent can also have a support duty.
         parent = nv_tanf_identified_parent(person, period)
-        sole_relative = (
-            (spm_unit.sum(outside_relative) == 1)
+        relatives = spm_unit.sum(outside_relative)
+        caregivers = on_ssi & nv_tanf_reports_no_children(person, period)
+        shared_care = (relatives > 1) & ~spm_unit.any(~child & ~caregivers)
+        non_parent_case = (
+            ((relatives == 1) | shared_care)
             & ~spm_unit.any(parent | (in_case & ~child & ~outside_relative))
             & (children > 0)
         )
@@ -68,4 +72,4 @@ class nv_tanf_payment_standard(Variable):
             p.payment_standard.non_parent_amount[index]
             + extra * p.payment_standard.non_parent_additional_person
         )
-        return where(sole_relative, allowance, ordinary)
+        return where(non_parent_case, allowance, ordinary)

@@ -154,6 +154,13 @@ def nv_tanf_is_child(person, period, parameters):
     return age < where(pupil, limit.student, limit.non_student)
 
 
+def nv_tanf_reports_no_children(person, period):
+    year = period.this_year
+    return reported(person, "own_children_in_household", year) & (
+        person("own_children_in_household", year) == 0
+    )
+
+
 def nv_tanf_relative_raises_children(person, period, parameters):
     """Whether somebody is a relative who raises the children without a parent.
 
@@ -170,9 +177,7 @@ def nv_tanf_relative_raises_children(person, period, parameters):
     identified_parent = nv_tanf_identified_parent(person, period)
     # A minor can be a parent too. Missing counts cannot rule that out.
     year = period.this_year
-    no_children = reported(person, "own_children_in_household", year) & (
-        person("own_children_in_household", year) == 0
-    )
+    no_children = nv_tanf_reports_no_children(person, period)
     first = person("parent_1_id", year)
     second = person("parent_2_id", year)
     complete = (first != 0) & (second != 0) & (first != second)
@@ -182,10 +187,10 @@ def nv_tanf_relative_raises_children(person, period, parameters):
     absent = complete & (parent_1 < 0) & (parent_2 < 0)
     has_child = person.spm_unit.any(child)
     all_absent = has_child & ~person.spm_unit.any(child & ~absent)
-    # A-332(1): a sole adult on SSI reporting no own children can be the
-    # payee at any age gap. A parent identified below still takes precedence.
-    sole_caregiver = has_child & (person.spm_unit.sum(~child) == 1) & no_children
-    relative |= (all_absent | sole_caregiver) & nv_tanf_on_ssi(person, period)
+    # A-332(1): one or more SSI payees can qualify at any age gap.
+    on_ssi = nv_tanf_on_ssi(person, period)
+    caregivers = has_child & ~person.spm_unit.any(~child & ~(on_ssi & no_children))
+    relative |= (all_absent | caregivers) & on_ssi
     relative &= ~child & ~identified_parent
     # Only a child with an open parent slot can have an unnamed parent here.
     unresolved_child = child & ~complete

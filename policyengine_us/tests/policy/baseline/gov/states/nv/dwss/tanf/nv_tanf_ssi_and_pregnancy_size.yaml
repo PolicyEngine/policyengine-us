@@ -1534,3 +1534,22 @@
     # A-332(1), C-140: two absent parents rule out the teen, 12 x $478.
     # With neither ID the teen could be a parent, so retain 12 x $320.
     nv_tanf: [5736.0000, 3840.0000]
+
+- name: Married relatives on SSI both report no own children
+  keywords: [payee_repair]
+  period: 2026
+  input:
+    people:
+      aunt: {age: 48, receives_ssi: true, own_children_in_household: 0}
+      uncle: {age: 50, receives_ssi: true, own_children_in_household: 0}
+      niece: *age7
+    marital_units:
+      couple: {members: [aunt, uncle]}
+      child: {members: [niece]}
+    spm_units:
+      family: &shared_care {members: [aunt, uncle, niece]}
+    households:
+      family: {<<: *shared_care, state_code: NV}
+  output:
+    # A-332(1), C-140: two payees, one eligible child, 12 x $418.
+    nv_tanf: 5016.0000
