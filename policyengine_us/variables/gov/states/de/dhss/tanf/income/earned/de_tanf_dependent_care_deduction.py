@@ -61,6 +61,22 @@ class de_tanf_dependent_care_deduction(Variable):
             free = (
                 (cost == 0) & ~np.signbit(cost) & (person("care_expenses", period) <= 0)
             )
+            # With nobody outside the unit, the payer's bill must cover a member.
+            bill = (
+                spm_unit.sum(
+                    cost
+                    * (
+                        is_member
+                        & person("is_adult", year)
+                        & ~is_dependent
+                        & ~incapacitated_adult
+                    )
+                )
+                > 0
+            )
+            all_free = spm_unit.sum(care_recipient & ~free) == 0
+            everybody_in = ~spm_unit.any(~is_member)
+            free = free & ~spm_unit.project(bill & all_free & everybody_in)
             total_max = spm_unit.sum(max_per_person * care_recipient * ~free)
             share = cost / spm_unit.project(where(total_cost > 0, total_cost, 1))
             own_cost = spm_unit.project(childcare_expenses) * share

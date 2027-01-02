@@ -305,3 +305,17 @@
   output:
     de_tanf_dependent_care_deduction: {2026-01: 175.0000}
     de_tanf: 4_257.0000
+
+- name: Parent pays the only child's bill despite a zero on the child
+  period: 2026
+  input:
+    people:
+      parent: *payer
+      child: {<<: *child, pre_subsidy_childcare_expenses: 0}
+    spm_units:
+      unit: {members: [parent, child], childcare_expenses: 2_100}
+    households:
+      home: {members: [parent, child], state_code: DE}
+  # DSSM 4004.2(4) allows 2,100 / 12 = 175. Earnings of 500 - 90 - 175
+  # are below both standards, so 9 * 270 + 3 * 324 = 3,402.
+  output: {de_tanf: 3_402.0000}
