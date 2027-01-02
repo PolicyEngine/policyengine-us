@@ -1,0 +1,370 @@
+# D.C. Code section 4-205.22(b)(1) counts what another adult at home contributes. The
+# model keeps some of these adults in the unit and then counts their own income
+# already. Payments for 2026: $504 for one, $629 for two, $803 for three, $983 for four.
+- name: One parent ID and a brother who gives less than his counted wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &open
+    people: &people
+      mother: &mother {age: 35, person_id: 1, employment_income: 1_920, weekly_hours_worked: 35, dc_tanf_household_member_contribution: 2_400}
+      child: &child {age: 8, person_id: 2, is_tax_unit_dependent: true, parent_1_id: 1}
+      brother: &brother {age: 30, person_id: 3, employment_income: 6_408, weekly_hours_worked: 20}
+    tax_units: &units
+      family: {members: [mother, child]}
+      separate: {members: [brother]}
+    spm_units: &home {unit: {members: [mother, child, brother]}}
+    households: &place
+      residence: {members: [mother, child, brother], state_code: DC}
+  # His $534 - $160 = $374 counts and covers the $200. 12 x ($803 - $374).
+  # By law 12 x ($629 - $200), the same.
+  output: {dc_tanf: 5_148.0000}
+
+- name: The brother gives exactly his counted wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *open
+    people: {<<: *people, mother: {<<: *mother, dc_tanf_household_member_contribution: 4_488}}
+  output: {dc_tanf: 5_148.0000}  # $4,488 / 12 = $374. 12 x ($803 - $374)
+
+- name: The brother gives more than his counted wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *open
+    people: {<<: *people, mother: {<<: *mother, dc_tanf_household_member_contribution: 4_800}}
+  output: {dc_tanf: 4_836.0000}  # 12 x ($803 - $374 - ($400 - $374))
+
+- name: The brother has no wages, so all of his contribution counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *open
+    people: {<<: *people, brother: {age: 30, person_id: 3}}
+  output: {dc_tanf: 7_236.0000}  # 12 x ($803 - $200)
+
+- name: The mother's own wages do not cover the contribution.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *open
+    people:
+      mother: {<<: *mother, employment_income: 6_408}
+      child: {age: 8, person_id: 2, is_tax_unit_dependent: true}
+      brother: {age: 30, person_id: 3}
+  output: {dc_tanf: 2_748.0000}  # 12 x ($803 - ($534 - $160) - $200)
+
+- name: Two children with one parent ID each.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *open
+    people: {<<: *people, second: {<<: *child, age: 6, person_id: 4}}
+    tax_units:
+      family: {members: [mother, child, second]}
+      separate: {members: [brother]}
+    spm_units: {unit: {members: [mother, child, second, brother]}}
+    households:
+      residence: {members: [mother, child, second, brother], state_code: DC}
+  output: {dc_tanf: 7_308.0000}  # 12 x ($983 - $374), by law 12 x ($803 - $200) = $7,236
+
+- name: A brother of 18 files his own return.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *open
+    people:
+      <<: *people
+      child: &named {<<: *child, parent_2_id: 99}
+      brother: {<<: *brother, age: 18}
+  output: {dc_tanf: 5_148.0000}  # 12 x ($803 - $374), by law 12 x ($629 - $200)
+
+- name: The brother claims the child.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *open
+    people: {<<: *people, child: *named}
+    tax_units:
+      family: {members: [mother]}
+      separate: {members: [brother, child]}
+  output: {dc_tanf: 5_148.0000}  # 12 x ($803 - $374), by law 12 x ($629 - $200)
+
+- name: A parent on SSI with small wages, and the contribution is entered on the child.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *open
+    people:
+      mother: {age: 35, person_id: 1, ssi: 9_600, employment_income: 1_200, weekly_hours_worked: 5}
+      child: {<<: *named, dc_tanf_household_member_contribution: 2_712}
+      brother: {<<: *brother, employment_income: 8_220, weekly_hours_worked: 40}
+  # The parent's $100 is disregarded. $685 - $160 = $525 covers the $226. 12 x ($803 - $525).
+  # By law 12 x ($504 - $226), the same.
+  output: {dc_tanf: 3_336.0000}
+
+- name: A contribution entered for January through June only.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *open
+    people:
+      mother: &half_year
+        <<: *mother
+        dc_tanf_household_member_contribution: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500}
+      child: *named
+      brother: &outside {<<: *brother, employment_income: 7_008}
+  # Both IDs leave him out. The months without an entry count nothing.
+  output: {dc_tanf: 4_548.0000}  # 6 x ($629 - $500) + 6 x $629
+
+- name: Three homes, one with another half-year and one with a brother who is counted.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m1: *half_year
+      c1: *named
+      b1: *outside
+      m2: &m2
+        <<: *mother
+        person_id: 4
+        dc_tanf_household_member_contribution: {2026-07: 900, 2026-08: 900, 2026-09: 900, 2026-10: 900, 2026-11: 900, 2026-12: 900}
+      c2: &c2 {<<: *named, person_id: 5, parent_1_id: 4, parent_2_id: 98}
+      b2: &b2 {<<: *outside, person_id: 6}
+      m3: &m3 {<<: *mother, person_id: 7}
+      c3: &c3 {<<: *child, person_id: 8, parent_1_id: 7}
+      b3: &b3 {<<: *brother, person_id: 9}
+    tax_units:
+      f1: &f1 {members: [m1, c1]}
+      s1: &s1 {members: [b1]}
+      f2: &f2 {members: [m2, c2]}
+      s2: &s2 {members: [b2]}
+      f3: &f3 {members: [m3, c3]}
+      s3: &s3 {members: [b3]}
+    spm_units:
+      u1: &u1 {members: [m1, c1, b1]}
+      u2: &u2 {members: [m2, c2, b2]}
+      u3: &u3 {members: [m3, c3, b3]}
+    households:
+      h1: &h1 {<<: *u1, state_code: DC}
+      h2: &h2 {<<: *u2, state_code: DC}
+      h3: &h3 {<<: *u3, state_code: DC}
+  output:
+    # 6 x $129 + 6 x $629, 6 x $629 + 6 x $0, 12 x ($803 - $374), each as on its own.
+    dc_tanf: [4_548.0000, 3_774.0000, 5_148.0000]
+
+- name: The same three homes in reverse order.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m3: *m3
+      c3: *c3
+      b3: *b3
+      m2: *m2
+      c2: *c2
+      b2: *b2
+      m1: *half_year
+      c1: *named
+      b1: *outside
+    tax_units: {f3: *f3, s3: *s3, f2: *f2, s2: *s2, f1: *f1, s1: *s1}
+    spm_units: {u3: *u3, u2: *u2, u1: *u1}
+    households: {h3: *h3, h2: *h2, h1: *h1}
+  output:
+    # 12 x ($803 - $374), 6 x $629 + 6 x $0, 6 x $129 + 6 x $629.
+    dc_tanf: [5_148.0000, 3_774.0000, 4_548.0000]
+
+# $1,920 / 12 = $160 of wages, all disregarded. With one parent ID the
+# model keeps the brother and his loss: $803 - $2,400 / 12 + $1,200 / 12
+# = $703. The second ID excludes him and gives the $629 - $200 = $429 due.
+- name: Household evidence, a rental loss alone with one parent ID.
+  period: 2026
+  input:
+    <<: *open
+    people:
+      mother: &pension {age: 35, person_id: 1, employment_income: 1_920, weekly_hours_worked: 35, pension_income: 2_400}
+      child: *child
+      brother: &loss {age: 30, person_id: 3, rental_income: -1_200}
+  output: {dc_tanf: {2026-01: 703.0000}}
+
+- name: Household evidence, a rental loss beside a contribution.
+  period: 2026
+  input: &loss_first
+    people: &loss_people
+      m1: *pension
+      c1: *child
+      b1: *loss
+      m3: *m3
+      c3: *c3
+      b3: *b3
+    tax_units: {f1: *f1, s1: *s1, f3: *f3, s3: *s3}
+    spm_units: {u1: *u1, u3: *u3}
+    households: {h1: *h1, h3: *h3}
+  # The other brother's $6,408 / 12 - $160 = $374 covers $200. $803 - $374 = $429.
+  output: {dc_tanf: {2026-01: [703.0000, 429.0000]}}
+
+- name: Household evidence, the contribution comes first.
+  period: 2026
+  input: &loss_last
+    people: &last_people
+      m3: *m3
+      c3: *c3
+      b3: *b3
+      m1: *pension
+      c1: *child
+      b1: *loss
+    tax_units: {f3: *f3, s3: *s3, f1: *f1, s1: *s1}
+    spm_units: {u3: *u3, u1: *u1}
+    households: {h3: *h3, h1: *h1}
+  output: {dc_tanf: {2026-01: [429.0000, 703.0000]}}  # $803 - $374, $803 - $200 + $100.
+
+- name: Household evidence, two IDs exclude the loss beside a contribution.
+  period: 2026
+  input:
+    <<: *loss_first
+    people: {<<: *loss_people, c1: *named}
+  output: {dc_tanf: {2026-01: [429.0000, 429.0000]}}  # $629 - $200, $803 - $374.
+
+- name: Household evidence, two IDs exclude the loss with the contribution first.
+  period: 2026
+  input:
+    <<: *loss_last
+    people: {<<: *last_people, c1: *named}
+  output: {dc_tanf: {2026-01: [429.0000, 429.0000]}}  # $803 - $374, $629 - $200.
+
+- name: DC closing, the husband's wages cannot offset the brother's contribution.
+  period: 2026
+  input: &gift_from_brother
+    people: &gift_people
+      mother: {<<: *mother, is_household_head: true, dc_tanf_household_member_contribution: 1_200}
+      child: *named
+      husband: {age: 36, person_id: 4, is_household_spouse: true, employment_income: 4_320, weekly_hours_worked: 35}
+      unrelated: {age: 9, person_id: 5, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, ssi: 9_600}
+      brother: {<<: *brother, employment_income: 5_280, weekly_hours_worked: 35}
+    tax_units:
+      <<: *units
+      his: {members: [husband, unrelated]}
+    spm_units: {unit: &five {members: [mother, child, husband, unrelated, brother]}}
+    households: {residence: {<<: *five, state_code: DC}}
+  # Sections 4-205.15(a)(1A) and 4-205.22(b)(1), 12 x (803 - (360 - 160) - 100).
+  output: {dc_tanf: 6_036.0000}
+
+- name: DC closing, case 53 with a contribution and disregarded child support.
+  period: 2026
+  input: &support_home
+    people: &support_people
+      kid0: &recipient {age: 9, is_tax_unit_dependent: true, dc_tanf_household_member_contribution: 2_400}
+      parent: {age: 45, ssi: 9_600}
+      filer: {age: 29, employment_income: 1_920, weekly_hours_worked: 35, child_support_received: 3_600}
+      unrelated: {age: 8, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [filer, unrelated]}
+    spm_units: {unit: &four_with_ssi {members: [parent, kid0, filer, unrelated]}}
+    households: {home: {<<: *four_with_ssi, state_code: DC}}
+  # Section 4-205.11(a)(8) disregards all $300. With the filer, 12 x (629 - 200).
+  output: {dc_tanf: 5_148.0000}
+
+- name: DC closing, the IDs rule out the separate filer in case 53.
+  period: 2026
+  input:
+    <<: *support_home
+    people:
+      <<: *support_people
+      kid0: {<<: *recipient, person_id: 2, parent_1_id: 1, parent_2_id: 99}
+      parent: {age: 45, person_id: 1, ssi: 9_600}
+      filer: {age: 29, person_id: 3, employment_income: 1_920, weekly_hours_worked: 35, child_support_received: 3_600}
+      unrelated: {age: 8, person_id: 4, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+  output: {dc_tanf: 3_648.0000}  # Only the child, 12 x (504 - 200).
+
+- name: DC closing, the grandmother of 49 counts her grown daughter.
+  period: 2026
+  input: &generations
+    people: &generations_people
+      mother: {<<: *mother, parent_1_id: 3}
+      child: *named
+      grandmother: &grandmother {age: 49, person_id: 3, own_children_in_household: 1, employment_income: 6_408, weekly_hours_worked: 35}
+    tax_units:
+      family: {members: [mother, child]}
+      separate: {members: [grandmother]}
+    spm_units: {unit: &three_generations {members: [mother, child, grandmother]}}
+    households: {home: {<<: *three_generations, state_code: DC}}
+  # Section 4-205.15(d) excludes the grandmother. Only her gift counts, 12 x (629 - 200).
+  output: {dc_tanf: 5_148.0000}
+
+- name: DC closing, the grandmother of 50 counts her grown daughter.
+  period: 2026
+  input:
+    <<: *generations
+    people: {<<: *generations_people, grandmother: {<<: *grandmother, age: 50}}
+  output: {dc_tanf: 5_148.0000}  # At a 15-year gap, still 12 x (629 - 200).
+
+- name: DC closing, the grandmother of 51 counts her grown daughter.
+  period: 2026
+  input:
+    <<: *generations
+    people: {<<: *generations_people, grandmother: {<<: *grandmother, age: 51}}
+  output: {dc_tanf: 5_148.0000}  # Above the gap, still 12 x (629 - 200).
+
+- name: DC closing, a shared marital unit also rules out the husband as giver.
+  period: 2026
+  input:
+    <<: *gift_from_brother
+    people:
+      <<: *gift_people
+      mother: {<<: *mother, dc_tanf_household_member_contribution: 1_200}
+      husband: {age: 36, person_id: 4, employment_income: 4_320, weekly_hours_worked: 35}
+    marital_units:
+      couple: {members: [mother, husband]}
+      first: {members: [child]}
+      second: {members: [unrelated]}
+      third: {members: [brother]}
+  output: {dc_tanf: 6_036.0000}  # 12 x (803 - (360 - 160) - 100)
+
+- name: Grandmother of 49 counts her grown daughter without the daughter's parent ID
+  period: 2026
+  input:
+    <<: *generations
+    people: {<<: *generations_people, mother: *mother}
+  # Both IDs rule her out as the child's parent. Sections 4-205.15(d) and
+  # 4-205.22(b)(1) leave only her contribution, 12 x ($629 - $200).
+  output: {dc_tanf: 5_148.0000}
+
+# The only child names the mother and the father reports being a parent.
+# Sections 4-205.15(a), (d) and 4-205.22(b)(1) count the father's wages and
+# the brother's contribution separately, 12 x ($803 - ($360 - $160) - $100).
+- name: Entered father, mother reports the brother's contribution
+  period: 2026
+  input: &both_parents
+    people: &parents_people
+      mother: {<<: *mother, dc_tanf_household_member_contribution: 1_200}
+      child: *child
+      father: &entered_father {age: 36, person_id: 3, employment_income: 4_320, is_parent: true}
+      brother: {age: 34, person_id: 4}
+    tax_units:
+      family: {members: [mother, child]}
+      his: {members: [father]}
+      separate: {members: [brother]}
+    marital_units:
+      first: {members: [mother]}
+      second: {members: [child]}
+      third: {members: [father]}
+      fourth: {members: [brother]}
+    spm_units: {unit: &parents_home {members: [mother, child, father, brother]}}
+    households: {home: {<<: *parents_home, state_code: DC}}
+  output: {dc_tanf: 6_036.0000}
+
+- name: Entered father, father reports the brother's contribution
+  period: 2026
+  input:
+    <<: *both_parents
+    people:
+      <<: *parents_people
+      mother: &no_gift {<<: *mother, dc_tanf_household_member_contribution: 0}
+      father: {<<: *entered_father, dc_tanf_household_member_contribution: 1_200}
+  output: {dc_tanf: 6_036.0000}
+
+- name: Entered father, both parents are known even without a contribution
+  period: 2026
+  input: {<<: *both_parents, people: {<<: *parents_people, mother: *no_gift}}
+  output: {dc_tanf: 7_236.0000}  # 12 x ($803 - ($360 - $160)).

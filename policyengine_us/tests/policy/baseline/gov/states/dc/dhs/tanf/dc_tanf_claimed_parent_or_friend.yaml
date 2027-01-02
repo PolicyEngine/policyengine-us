@@ -154,14 +154,15 @@
   # $3,500 > $3,000.
   output: {dc_tanf: 0}
 
-- name: A dependent of 19 leaves the existing work sanction in place
+- name: A dependent of 19 is outside the unit and brings no work sanction
   period: 2026
   absolute_error_margin: 0.01
   input:
     <<: *four
     people: {<<: *no_savings, older: {<<: *older, age: 19}}
-  # Three people with a 6% sanction, 12 x $803 x 0.94.
-  output: {dc_tanf: 9057.84}
+  # A sibling counts only under 18, or under 19 as a student (§ 4-205.15(a)(2)).
+  # The filer and the child of 7, 12 x $629.
+  output: {dc_tanf: 7548}
 
 - name: A thirteen-year gap alone does not establish parenthood
   period: 2026

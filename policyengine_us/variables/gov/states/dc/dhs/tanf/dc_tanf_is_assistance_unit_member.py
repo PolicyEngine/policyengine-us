@@ -1,6 +1,10 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.marital_units import couples_by_household
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.variables.gov.states.dc.dhs.dc_pap_eligible_child import (
+    within_child_age_limit,
+)
 from policyengine_us.variables.gov.states.dc.dhs.gac.dc_gac_countable_resources import (
     dc_cash_assets,
 )
@@ -208,15 +212,70 @@ def dc_tanf_parent_entries(person, period, child):
     # who lives with a grandparent. So the count shows a parent of the children
     # only if it covers everybody in the home who is young enough.
     own_children = person("own_children_in_household", year)
-    parent_of_all = ~child & (own_children >= max_(younger, max_(children, 1)))
+    # A grown child who names this parent uses up one place in the count,
+    # even when their ages are less than the assumed parent age gap apart.
+    grown = linked_child_count(person, year, age >= CHILD_AGE_LIMIT)
+    parent_of_all = (
+        ~child & (own_children >= younger) & (own_children - grown >= max_(children, 1))
+    )
     # One family also has a child who shares a parent with each of the others.
     one_family = home.any(parent_of_all | (child & (siblings == children)))
     linked = linked_child_count(person, year, child) > 0
     parent_unknown = child & ((ids[0] == 0) | (ids[1] == 0))
     parent = parent_of_all | linked
     named = (children > 0) & ~home.any(parent_unknown)
+    # With one child and one resident parent named, an explicit parent
+    # entry can fill the remaining slot if only that child fits the age
+    # gap. This evidence is independent of who reports a contribution.
+    entered = (
+        person("is_parent", year)
+        & (own_children == 0)
+        & (linked_child_count(person, year) == 0)
+        & ~unrelated
+        & (younger == 1)
+        & (younger_children == 1)
+    )
+    pair = (
+        (children == 1)
+        & home.any(parent_unknown)
+        & home.any(linked)
+        & (home.sum(entered) == 1)
+    )
+    parent |= pair & entered
+    named |= pair
     others_named = named & ~child & ~parent
     return younger_children > 0, parent, others_named, one_family
+
+
+def dc_tanf_parent_spouse(person, year, linked):
+    """Use the same marriage evidence for membership and contributions."""
+    home = person.spm_unit
+    together = person.tax_unit("cohabitating_spouses", year)
+    spouse = person.marital_unit.any(linked) | (together & home.any(linked & together))
+    hh_head = person("is_household_head", year)
+    hh_spouse = person("is_household_spouse", year)
+    spouse |= (hh_spouse & home.any(linked & hh_head)) | (
+        hh_head & home.any(linked & hh_spouse)
+    )
+    # A family or a single return identifies the pair only with two adults.
+    adult = person("age", year) >= CHILD_AGE_LIMIT
+    counted = adult | linked
+    two_adults = (home.sum(adult) == 2) | (home.sum(counted) == 2)
+    married = home.any(together)
+    if has_input_for_period(person.simulation, "is_married", year):
+        married = married | person.family("is_married", year)
+        family = person.family
+        pair = (family.sum(adult) == 2) | (family.sum(counted) == 2)
+        spouse |= family("is_married", year) & pair & family.any(linked)
+    spouse |= two_adults & home.any(linked) & married
+    # Tax roles in another home can hide a couple. Match partners within
+    # each copy of the households when a simulation has several points.
+    couples = couples_by_household(person.simulation)
+    if couples is not None:
+        partner, _ = couples
+        paired = linked.reshape(-1, len(partner))[:, partner]
+        spouse |= ((partner >= 0) & paired).ravel()
+    return spouse
 
 
 class dc_tanf_is_assistance_unit_member(Variable):
@@ -230,6 +289,8 @@ class dc_tanf_is_assistance_unit_member(Variable):
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.15#(d)",
         "https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA_Policy_Manual_Combined.pdf#page=92",
         "https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA_Policy_Manual_Combined.pdf#page=101",
+        # Section 1.12, multiple generations in the home.
+        "https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA_Policy_Manual_Combined.pdf#page=104",
     )
     defined_for = StateCode.DC
 
@@ -261,11 +322,9 @@ class dc_tanf_is_assistance_unit_member(Variable):
         own_children = person("own_children_in_household", year)
         # An explicit is_parent in another home can replace inferred
         # values with false. Preserve this family's own links and counts.
+        linked_count = linked_child_count(person, year)
         is_parent = (
-            person("is_parent", year)
-            | parent
-            | (own_children > 0)
-            | (linked_child_count(person, year) > 0)
+            person("is_parent", year) | parent | (own_children > 0) | (linked_count > 0)
         )
         counted = home.any(~child & (own_children > 0))
         if has_input_for_period(person.simulation, "is_parent", year):
@@ -279,11 +338,74 @@ class dc_tanf_is_assistance_unit_member(Variable):
             & no_parent
             & home.any(receives_ssi & (claims | parent))
         )
+        # A parent lives here, and both ids of every child of the unit name other
+        # people than this adult. A caretaker relative joins the unit only if neither
+        # parent lives in the home (4-205.15(d)). An adult who is pregnant can qualify
+        # alone, and a stepparent is in the unit by (a)(1A). Every adult beside a parent
+        # who is a minor stays, at 18 a full-time high school student (4-201.01(5A)).
+        # That parent is a child too, so the minor's own parent, or a relative who looks
+        # after the minor, can share one unit with the minor and the baby (ESA Policy
+        # Manual, part IV, 1.4 and 1.12). If not, the income of the minor's own parent
+        # counts by 4-205.22(d)(1).
+        linked = linked_child_count(person, year, related_child) > 0
+        young = within_child_age_limit(person, period, parameters)
+        minor = linked & young
+        # The income and savings of a parent on SSI count by 4-205.11(b), but the model
+        # can still leave them out. A home where they matter keeps its result.
+        on_ssi = linked & receives_ssi
+        money = add(
+            person,
+            period,
+            ["dc_tanf_gross_earned_income", "dc_tanf_gross_unearned_income"],
+        )
+        own_savings = dc_cash_assets(person, period)
+        family_savings = home.sum(own_savings * (linked | related_child))
+        parent_counts = home.any(on_ssi & (money > 0)) | (
+            home.any(on_ssi & (own_savings > 0))
+            & (np.round(family_savings, 2) > limits.standard)
+        )
+        # An extra child in the count may name a stepparent instead.
+        # Grown children who name this adult already explain their share. An entry
+        # of is_parent that neither a count nor an id explains means a child too,
+        # such as a student of 18 with a tax return of their own.
+        more_children = (own_children > linked_count) | (
+            person("is_parent", year) & (own_children == 0) & (linked_count == 0)
+        )
+        # A minor with a tax return of their own can be a dependent child, or the
+        # brother or sister of one, too (4-201.01(5A), 4-205.15(a)(2)). Whoever that
+        # minor's id names is a parent in this family or in a second one, and stays.
+        own_return = young & ~person("is_tax_unit_dependent", period)
+        named_by_minor = linked_child_count(person, year, own_return) > 0
+        # A separately filing sibling may also have a parent here. With one
+        # ID missing, the entries cannot distinguish that parent from a guest.
+        open_parent = own_return & (
+            (person("parent_1_id", year) == 0) ^ (person("parent_2_id", year) == 0)
+        )
+        spouse = dc_tanf_parent_spouse(person, year, linked)
+        stranger |= (
+            others_named
+            & home.any(linked)
+            & ~parent_counts
+            & ~claims
+            & ~receives_ssi
+            & ~unrelated
+            & (person("age", year) >= CHILD_AGE_LIMIT)
+            & ~young
+            & ~person("is_pregnant", year)
+            & ~spouse
+            & ~more_children
+            & ~named_by_minor
+            & ~home.any(open_parent)
+            & ~home.any(minor)
+        )
 
         # A parent is in the unit. A grown child or another relative isn't, but the
         # model counts them. For somebody without a child on their own tax return,
         # only own_children_in_household or a parent id tells which.
-        unknown = person("dc_tanf_is_possible_relative", period) & ~stranger
+        settled_spouse = spouse & home.any(linked & ~receives_ssi)
+        unknown = (
+            person("dc_tanf_is_possible_relative", period) & ~stranger & ~settled_spouse
+        )
         unknown_adult = home.any(unknown & ~receives_ssi)
         # Until that is entered, people on SSI stay in the unit if the income of
         # either one, or the hours of the person on SSI, can change the grant.

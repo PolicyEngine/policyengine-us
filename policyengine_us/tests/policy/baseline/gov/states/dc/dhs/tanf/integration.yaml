@@ -779,10 +779,12 @@
   output:
     # Nobody works, so a unit with an adult loses 6%. If the grown child is the parent,
     # there are two units: 504 + 629 * 0.94 = 1,095.26. The model pays one, so the parent
-    # on SSI stays in: 983 * 0.94 = 924.02. Homes 4 and 5 show brothers and sisters:
-    # 803 * 0.94 = 754.82. In home 6 the grown child of 20 is too young to be a parent of
-    # the child of 10.
-    dc_tanf: [924.02, 924.02, 924.02, 754.82, 754.82, 754.82]
+    # on SSI stays in: 983 * 0.94 = 924.02. In home 4 both IDs rule out the sibling
+    # of 20, too old under 4-205.15(a)(2). The parent receives SSI, so the two
+    # children alone get $629 without a sanction. Homes 5 and 6 lack both IDs.
+    # In home 6 the grown child of 20 is too young to be a parent of the child of 10.
+    # Both homes get 803 * 0.94 = 754.82.
+    dc_tanf: [924.02, 924.02, 924.02, 629, 754.82, 754.82]
 
 - name: Case 26, other homes where children are on two tax returns.
   period: 2026-09
@@ -1016,12 +1018,14 @@
   output:
     # A relative's savings don't count by law, and parent and child would get $629. $3,500
     # is over the limit of $3,000 for a unit without anybody of 60 or older, so the
-    # grandparent stays in, unless the other adult is a parent. With $3,000 the
+    # grandparent stays in when parentage is unclear. In home 3 both IDs rule out
+    # the other adult under 4-205.15(d). Their $3,500 is outside the unit and the
+    # grandparent on SSI stays out, leaving $629 for two. With $3,000 the
     # grandparent is out. In homes 5 and 6 the grandparent has $2,000 too. For two parents
     # they don't count: 803 - (700 - 160) = $263. If the other adult is a relative, the
     # law gives 629 - 540 = $89, but the model still pays for the relative. So in home 5
     # the grandparent stays in, and $5,000 is over $4,500.
-    dc_tanf: [983, 0, 983, 803, 0, 263]
+    dc_tanf: [983, 0, 629, 803, 0, 263]
 
 - name: Case 31, the work sanction is still 6% in October 2026.
   period: 2026-10
@@ -1790,14 +1794,11 @@
       home_5: {members: [parent_on_ssi_5, child_5, other_child_5, relative_5], state_code: {2026: DC}}
       home_6: {members: [parent_on_ssi_6, child_6, other_child_6, relative_6], state_code: {2026: DC}}
   output:
-    # By law the relative is not in the unit, and the children get $629. The model counts the
-    # relative. With the parent on SSI in the unit too it is 983 * 0.75 = $737.25, which is nearer to
-    # that than 803 * 0.94 = $754.82 without the parent. But everybody together has 1,970 + 2,990 =
-    # $4,960 here, over the limit of $3,000, and would get nothing. So the parent stays out: $754.82.
-    # With $3,000 together the parent is in, and with one cent more out. With a parent of 61 the
-    # limit is $4,750 from October 2026: 1,970 + 2,780 meets it, and one cent more doesn't. In
-    # the last home $4,960 is entered for all, and the parent lists 1,970 of it.
-    dc_tanf: [754.82, 737.25, 754.82, 737.25, 754.82, 754.82]
+    # In all six homes both IDs rule out the relative under 4-205.15(d).
+    # The parent's $1,970 is below $3,000 without the relative's savings,
+    # including when the total is pooled. The parent receives SSI, leaving
+    # two children and no work sanction, so each home gets $629.
+    dc_tanf: [629, 629, 629, 629, 629, 629]
 
 - name: Case 47, a grown child with an own tax return, with and without countable income in October 2026.
   period: 2026-10

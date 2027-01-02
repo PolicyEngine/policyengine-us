@@ -1,0 +1,217 @@
+- name: No contribution reported by the mother.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &home
+    people: &people
+      mother: &mother {age: 35, person_id: 1, employment_income: 1_920, weekly_hours_worked: 35}
+      child: &child {age: 8, person_id: 2, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 99}
+      brother: &brother {age: 30, person_id: 3, employment_income: 18_000, weekly_hours_worked: 40}
+    tax_units:
+      family: {members: [mother, child]}
+      separate: {members: [brother]}
+    spm_units:
+      unit: {members: [mother, child, brother]}
+    households:
+      residence: {members: [mother, child, brother], state_code: DC}
+  # The mother's $160/month is disregarded and her brother is outside the unit.
+  output: {dc_tanf: 7_548.0000}  # 12 x $629
+
+- name: Explicit zeros for everyone give the same grant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      mother: {<<: *mother, dc_tanf_household_member_contribution: 0}
+      child: {<<: *child, dc_tanf_household_member_contribution: 0}
+      brother: {<<: *brother, dc_tanf_household_member_contribution: 0}
+  output: {dc_tanf: 7_548.0000}  # 12 x ($629 - $0)
+
+- name: Support exceeds the payment for two.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people: &high
+      <<: *people
+      mother: &high_mother {<<: *mother, dc_tanf_household_member_contribution: 10_800}
+  output: {dc_tanf: 0.0000}  # $10,800 / 12 = $900 > $629
+
+- name: The mother's reported support reduces the grant dollar for dollar.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: &partial {<<: *mother, dc_tanf_household_member_contribution: 3_600}
+  output: {dc_tanf: 3_948.0000}  # 12 x ($629 - $3,600 / 12)
+
+- name: Support just below the payment leaves a small grant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, dc_tanf_household_member_contribution: 7_200}
+  output: {dc_tanf: 348.0000}  # 12 x ($629 - $600)
+
+- name: Support exactly equals the payment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, dc_tanf_household_member_contribution: 7_548}
+  output: {dc_tanf: 0.0000}  # 12 x ($629 - $629)
+
+- name: Support ends in June.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother:
+        <<: *mother
+        dc_tanf_household_member_contribution:
+          2026-01: 900
+          2026-02: 900
+          2026-03: 900
+          2026-04: 900
+          2026-05: 900
+          2026-06: 900
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+  output: {dc_tanf: 3_774.0000}  # 6 x $0 + 6 x $629
+
+- name: The support is reported on the child.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: {<<: *child, dc_tanf_household_member_contribution: 3_600}
+  output: {dc_tanf: 3_948.0000}  # 12 x ($629 - $300)
+
+- name: The brother contributes even without wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: *partial
+      brother: {<<: *brother, employment_income: 0}
+  output: {dc_tanf: 3_948.0000}  # 12 x ($629 - $300) under § 4-205.22(b)(1)
+
+- name: Three homes report no support, $900 and $300 per month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m1: *mother
+      c1: *child
+      b1: *brother
+      m2: &m2 {<<: *high_mother, person_id: 4}
+      c2: &c2 {<<: *child, person_id: 5, parent_1_id: 4, parent_2_id: 98}
+      b2: &b2 {<<: *brother, person_id: 6}
+      m3: &m3 {<<: *partial, person_id: 7}
+      c3: &c3 {<<: *child, person_id: 8, parent_1_id: 7, parent_2_id: 97}
+      b3: &b3 {<<: *brother, person_id: 9}
+    tax_units:
+      f1: &f1 {members: [m1, c1]}
+      t1: &t1 {members: [b1]}
+      f2: &f2 {members: [m2, c2]}
+      t2: &t2 {members: [b2]}
+      f3: &f3 {members: [m3, c3]}
+      t3: &t3 {members: [b3]}
+    spm_units:
+      u1: &u1 {members: [m1, c1, b1]}
+      u2: &u2 {members: [m2, c2, b2]}
+      u3: &u3 {members: [m3, c3, b3]}
+    households:
+      h1: &h1 {<<: *u1, state_code: DC}
+      h2: &h2 {<<: *u2, state_code: DC}
+      h3: &h3 {<<: *u3, state_code: DC}
+  # Each home gets 12 x max($629 - its own monthly support, $0).
+  output: {dc_tanf: [7_548.0000, 0.0000, 3_948.0000]}
+
+- name: Reversing the homes preserves each grant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m3: *m3
+      c3: *c3
+      b3: *b3
+      m2: *m2
+      c2: *c2
+      b2: *b2
+      m1: *mother
+      c1: *child
+      b1: *brother
+    tax_units: {f3: *f3, t3: *t3, f2: *f2, t2: *t2, f1: *f1, t1: *t1}
+    spm_units: {u3: *u3, u2: *u2, u1: *u1}
+    households: {h3: *h3, h2: *h2, h1: *h1}
+  # 12 x ($629 - $300), 12 x $0, 12 x $629.
+  output: {dc_tanf: [3_948.0000, 0.0000, 7_548.0000]}
+
+- name: Maryland control without a contribution.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &maryland
+    <<: *home
+    households:
+      residence: {members: [mother, child, brother], state_code: MD}
+  # Outside DC. Truncate weekly wages separately, then ($36 + $346) x 4 x 60% = $916.80 > $773.
+  output: {dc_tanf: 0.0000, md_tca: 0.0000}
+
+- name: Maryland ignores the DC contribution.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *maryland
+    people: *high
+  # Outside DC. The same earnings alone exceed Maryland's $773 standard after deductions.
+  output: {dc_tanf: 0.0000, md_tca: 0.0000}
+
+# D.C. pays no grant below $10 a month (§ 4-205.51) and drops the cents (§ 4-208.04).
+- name: The contribution leaves exactly ten dollars a month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people: {<<: *people, mother: {<<: *mother, dc_tanf_household_member_contribution: 7_428}}
+  output: {dc_tanf: 120.0000}  # 12 x ($629 - $619)
+
+- name: The contribution is one cent a month higher.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people: {<<: *people, mother: {<<: *mother, dc_tanf_household_member_contribution: 7_428.12}}
+  output: {dc_tanf: 0.0000}  # $629 - $619.01 = $9.99, $9 in whole dollars
+
+- name: The contribution leaves nine dollars a month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people: {<<: *people, mother: {<<: *mother, dc_tanf_household_member_contribution: 7_440}}
+  output: {dc_tanf: 0.0000}  # $629 - $620 = $9 < $10
+
+- name: A contribution with fifty cents leaves a grant in whole dollars.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people: {<<: *people, mother: {<<: *mother, dc_tanf_household_member_contribution: 3_606}}
+  output: {dc_tanf: 3_936.0000}  # $629 - $300.50 = $328.50, 12 x $328

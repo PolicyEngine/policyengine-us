@@ -1,0 +1,122 @@
+# D.C. Code section 4-205.22(b)(2) and (d)(1): the income of a minor parent's own parent
+# counts for the minor parent's family if all three generations live together. Her own
+# parent can also share one unit with her and the baby (4-205.15(a)(1) and the ESA Policy
+# Manual, PDF pages 97 and 104).
+- name: A mother of 17 lives with her own mother, who has wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &three_generations
+    people: &generations
+      mother: &young {age: 17, person_id: 1, is_tax_unit_head: true, is_tax_unit_dependent: false, employment_income: 1_920, weekly_hours_worked: 35}
+      infant: &infant {age: 1, person_id: 2, is_tax_unit_head: false, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 99}
+      grandmother: &grandmother {age: 42, person_id: 3, is_tax_unit_head: true, is_tax_unit_dependent: false, employment_income: 36_000, weekly_hours_worked: 40}
+    tax_units:
+      family: {members: [mother, infant]}
+      separate: {members: [grandmother]}
+    spm_units:
+      unit: {members: [mother, infant, grandmother]}
+    households:
+      residence: {members: [mother, infant, grandmother], state_code: DC}
+  # The model counts $3,000 - $160 = $2,840 > $803. By law $3,000 - $90 - $504 = $2,406 > $629.
+  output: {dc_tanf: 0.0000}
+
+- name: The mother of 17 lives with her own mother, who has no income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *three_generations
+    people:
+      <<: *generations
+      grandmother: &idle {<<: *grandmother, employment_income: 0, weekly_hours_worked: 0}
+  output: {dc_tanf: 9_636.0000}  # One unit without countable income, 12 x 803 for three
+
+- name: At 18 and out of high school the mother is no minor, and her own mother's wages do not count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *three_generations
+    people: {<<: *generations, mother: {<<: *young, age: 18}}
+  output: {dc_tanf: 7_548.0000}  # 12 x 629 for two
+
+- name: The three generations without income beside a family with a brother.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: *young
+      infant: *infant
+      grandmother: *idle
+      other_mother: &other_mother {age: 35, person_id: 11, is_tax_unit_head: true, is_tax_unit_dependent: false, employment_income: 1_920, weekly_hours_worked: 35}
+      other_child: &other_child {age: 8, person_id: 12, is_tax_unit_head: false, is_tax_unit_dependent: true, parent_1_id: 11, parent_2_id: 98}
+      brother: &brother {age: 30, person_id: 13, is_tax_unit_head: true, is_tax_unit_dependent: false}
+    tax_units: &returns
+      family: &young_family {members: [mother, infant]}
+      separate: &older {members: [grandmother]}
+      other_family: &other_family {members: [other_mother, other_child]}
+      other_separate: &other_adult {members: [brother]}
+    spm_units: &units
+      unit: &three {members: [mother, infant, grandmother]}
+      other_unit: &others {members: [other_mother, other_child, brother]}
+    households:
+      residence: &first_home {<<: *three, state_code: DC}
+      other_residence: &second_home {<<: *others, state_code: DC}
+  output: {dc_tanf: [9_636.0000, 7_548.0000]}  # 12 x 803 and 12 x 629 without the brother
+
+- name: The same two homes in the other order.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      other_mother: *other_mother
+      other_child: *other_child
+      brother: *brother
+      mother: *young
+      infant: *infant
+      grandmother: *idle
+    tax_units: {other_family: *other_family, other_separate: *other_adult, family: *young_family, separate: *older}
+    spm_units: {other_unit: *others, unit: *three}
+    households: {other_residence: *second_home, residence: *first_home}
+  output: {dc_tanf: [7_548.0000, 9_636.0000]}  # 12 x 629 and 12 x 803
+
+# Under 19 and in high school full time she is a minor too (4-201.01(5A)).
+- name: A mother of 18 in high school lives with her own mother, who has no income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &high_school
+    <<: *three_generations
+    people: &student_generations
+      <<: *generations
+      mother: &student_mother {<<: *young, age: 18, is_in_secondary_school: true}
+      grandmother: *idle
+  output: {dc_tanf: 9_636.0000}  # One unit without countable income, 12 x 803 for three
+
+- name: The mother of 18 in high school lives with her own mother, who has wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *high_school
+    people: {<<: *student_generations, grandmother: *grandmother}
+  # The model counts $3,000 - $160 = $2,840 > $803. By law $3,000 - $90 - $504 = $2,406 > $629.
+  output: {dc_tanf: 0.0000}
+
+- name: A mother of 18 in high school part time is no minor, and her own mother's wages do not count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *high_school
+    people:
+      <<: *student_generations
+      mother: {<<: *student_mother, is_full_time_student: false}
+      grandmother: *grandmother
+  output: {dc_tanf: 7_548.0000}  # 12 x 629 for two
+
+- name: A mother of 18 out of school names her own mother, whose wages do not count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *high_school
+    people:
+      <<: *student_generations
+      mother: {<<: *young, age: 18, parent_1_id: 3}
+      grandmother: *grandmother
+  output: {dc_tanf: 7_548.0000}  # 12 x 629 for two

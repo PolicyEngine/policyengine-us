@@ -21,6 +21,8 @@ values:
     # D.C. Code 4-205.05(4) counts District and federal public assistance payments
     - general_assistance
     - social_security
+    # D.C. Code § 4-205.22(b)(1) counts only the support actually contributed.
+    - dc_tanf_household_member_contribution
 
 metadata:
   unit: list
@@ -31,3 +33,5 @@ metadata:
       href: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.05#(4)
     - title: DC ESA Policy Manual, Part VI, Section 4.10 (Disability Benefits)
       href: https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA_Policy_Manual_Combined.pdf#page=261
+    - title: Code of the District of Columbia | § 4-205.22(b)(1)
+      href: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.22#(b)(1)

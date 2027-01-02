@@ -1,0 +1,214 @@
+- name: A separately filing stepparent claims only an unrelated child on SSI.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &home
+    people: &people
+      mother: &mother {age: 35, person_id: 1, employment_income: 1_920, weekly_hours_worked: 35}
+      child: &child {age: 8, person_id: 2, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 99}
+      adult: &adult {age: 36, person_id: 3}
+      other: &other {age: 10, person_id: 4, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, ssi: 9_600}
+    tax_units:
+      family: {members: [mother, child]}
+      separate: {members: [adult, other]}
+    marital_units:
+      couple: {members: [mother, adult]}
+      minor: {members: [child]}
+      dependent: {members: [other]}
+    spm_units:
+      unit: {members: [mother, child, adult, other]}
+    households:
+      home: {members: [mother, child, adult, other], state_code: DC}
+  # Section 4-205.15(a)(1A) includes the stepparent, (e)(1) excludes the SSI child.
+  # $1,920 / 12 = $160 is disregarded, leaving 12 x $803 for three.
+  output: {dc_tanf: 9_636.0000}
+
+- name: The stepparent's savings count across separate returns.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: &saver {<<: *adult, bank_account_assets: 3_500}
+  output: {dc_tanf: 0.0000}  # $3,500 > $3,000, so 12 x $0.
+
+- name: The stepparent holds exactly the resource limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {<<: *adult, bank_account_assets: 3_000}
+  output: {dc_tanf: 9_636.0000}  # $3,000 is allowed, so 12 x $803.
+
+- name: The stepparent holds one dollar above the limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {<<: *adult, bank_account_assets: 3_001}
+  output: {dc_tanf: 0.0000}  # $3,001 > $3,000, so 12 x $0.
+
+- name: Both parent IDs rule out the unmarried brother.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &single
+    <<: *home
+    marital_units:
+      parent: {members: [mother]}
+      relative: {members: [adult]}
+      minor: {members: [child]}
+      dependent: {members: [other]}
+  output: {dc_tanf: 7_548.0000}  # Section 4-205.15(d) leaves two, 12 x $629.
+
+- name: The excluded brother's savings do not count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people: {<<: *people, adult: *saver}
+  output: {dc_tanf: 7_548.0000}  # Ignore his $3,500, leaving 12 x $629.
+
+- name: One parent ID and the mother's count leave a possible father.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      <<: *people
+      mother: {<<: *mother, own_children_in_household: 1}
+      child: {age: 8, person_id: 2, is_tax_unit_dependent: true, parent_1_id: 1}
+      adult: *saver
+  output: {dc_tanf: 0.0000}  # A father's $3,500 exceeds $3,000, so 12 x $0.
+
+- name: A pregnant sister can qualify independently.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      <<: *people
+      adult: {<<: *adult, is_pregnant: true}
+  # The model keeps one unit at 12 x $803. Separate units would get
+  # 12 x $629 plus $504 for each month she qualifies.
+  output: {dc_tanf: 9_636.0000}
+
+- name: The mother on SSI leaves only her child in the unit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      <<: *people
+      mother: {age: 35, person_id: 1, ssi: 9_600}
+  # Both SSI recipients and the brother are excluded, leaving 12 x $504.
+  output: {dc_tanf: 6_048.0000}
+
+- name: Separate homes keep their own marriages and resources.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m1: *mother
+      c1: *child
+      a1: *adult
+      o1: *other
+      m2: &m2 {<<: *mother, person_id: 21}
+      c2: &c2 {<<: *child, person_id: 22, parent_1_id: 21, parent_2_id: 92}
+      a2: &a2 {<<: *saver, person_id: 23}
+      o2: &o2 {<<: *other, person_id: 24}
+      m3: &m3 {<<: *mother, person_id: 31}
+      c3: &c3 {<<: *child, person_id: 32, parent_1_id: 31, parent_2_id: 93}
+      a3: &a3 {<<: *saver, person_id: 33}
+      o3: &o3 {<<: *other, person_id: 34}
+      m4: &m4 {<<: *mother, person_id: 41}
+      c4: &c4 {<<: *child, person_id: 42, parent_1_id: 41, parent_2_id: 94}
+    tax_units:
+      family1: &f1 {members: [m1, c1]}
+      separate1: &s1 {members: [a1, o1]}
+      family2: &f2 {members: [m2, c2]}
+      separate2: &s2 {members: [a2, o2]}
+      family3: &f3 {members: [m3, c3]}
+      separate3: &s3 {members: [a3, o3]}
+      family4: &f4 {members: [m4, c4]}
+    marital_units:
+      couple1: &pair1 {members: [m1, a1]}
+      minor1: &minor1 {members: [c1]}
+      other1: &other1 {members: [o1]}
+      couple2: &pair2 {members: [m2, a2]}
+      minor2: &minor2 {members: [c2]}
+      other2: &other2 {members: [o2]}
+      parent3: &parent3 {members: [m3]}
+      minor3: &minor3 {members: [c3]}
+      brother3: &brother3 {members: [a3]}
+      other3: &other3 {members: [o3]}
+      parent4: &parent4 {members: [m4]}
+      minor4: &minor4 {members: [c4]}
+    spm_units:
+      unit1: &u1 {members: [m1, c1, a1, o1]}
+      unit2: &u2 {members: [m2, c2, a2, o2]}
+      unit3: &u3 {members: [m3, c3, a3, o3]}
+      unit4: *f4
+    households:
+      home1: &h1 {<<: *u1, state_code: DC}
+      home2: &h2 {<<: *u2, state_code: DC}
+      home3: &h3 {<<: *u3, state_code: DC}
+      home4: &h4 {<<: *f4, state_code: DC}
+  # 12 x $803, $0 because $3,500 > $3,000, then 12 x $629 for each pair.
+  output: {dc_tanf: [9_636.0000, 0.0000, 7_548.0000, 7_548.0000]}
+
+- name: Reversing the four homes preserves each payment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m4: *m4
+      c4: *c4
+      m3: *m3
+      c3: *c3
+      a3: *a3
+      o3: *o3
+      m2: *m2
+      c2: *c2
+      a2: *a2
+      o2: *o2
+      m1: *mother
+      c1: *child
+      a1: *adult
+      o1: *other
+    tax_units:
+      family4: *f4
+      family3: *f3
+      separate3: *s3
+      family2: *f2
+      separate2: *s2
+      family1: *f1
+      separate1: *s1
+    marital_units:
+      parent4: *parent4
+      minor4: *minor4
+      parent3: *parent3
+      minor3: *minor3
+      brother3: *brother3
+      other3: *other3
+      couple2: *pair2
+      minor2: *minor2
+      other2: *other2
+      couple1: *pair1
+      minor1: *minor1
+      other1: *other1
+    spm_units:
+      unit4: *f4
+      unit3: *u3
+      unit2: *u2
+      unit1: *u1
+    households:
+      home4: *h4
+      home3: *h3
+      home2: *h2
+      home1: *h1
+  # Two pairs at 12 x $629, $0 above $3,000, then 12 x $803 for three.
+  output: {dc_tanf: [7_548.0000, 7_548.0000, 0.0000, 9_636.0000]}
