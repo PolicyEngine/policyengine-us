@@ -2,10 +2,46 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
+    household_member_indices,
     is_parent_of_child_in_spm_unit,
     linked_child_count,
     possible_parent,
 )
+
+
+def parent_of_dependent(person, period, children):
+    year = period.this_year
+    parent = is_parent_of_child_in_spm_unit(person, year, children)
+    unmatched = person("own_children_in_household", year) > linked_child_count(
+        person, year
+    )
+    if not np.any(unmatched & ~parent):
+        return parent
+
+    # A count covers only co-residents. An absent parent's ID can leave
+    # room for a resident parent, but the count could mean a grown child
+    # or someone in a different assistance unit instead.
+    first = person("parent_1_id", year)
+    second = person("parent_2_id", year)
+    open_slot = (first == 0) | (second == 0) | (first == second)
+    age = person("age_in_month", period)
+    unit = person.spm_unit.reference_entity.members_entity_id
+    linked_first, linked_second = co_resident_parent_indices(person, year)
+    index = np.arange(person.count)
+    dependent = np.zeros(person.count, dtype=bool)
+    other = np.zeros(person.count, dtype=bool)
+    for member in household_member_indices(person):
+        possible = (
+            (member >= 0)
+            & open_slot[member]
+            & (age >= age[member] + PARENT_AGE_GAP)
+            & (linked_first[member] != index)
+            & (linked_second[member] != index)
+        )
+        in_unit = children[member] & (unit[member] == unit)
+        dependent |= possible & in_unit
+        other |= possible & ~in_unit
+    return parent | (unmatched & dependent & ~other)
 
 
 class ma_tafdc_assistance_unit_member(Variable):
@@ -79,7 +115,7 @@ class ma_tafdc_assistance_unit_member(Variable):
             person("ma_tafdc_teen_parent_living_with_parents", year)
         )
         # An unmatched count cannot identify which of several filers it means.
-        dependent_parent = is_parent_of_child_in_spm_unit(person, year, child & related)
+        dependent_parent = parent_of_dependent(person, period, child & related)
         candidate = separate & ~child & ~dependent_parent & ~pregnant & ~linked
         inferred = candidate & (person.spm_unit.sum(candidate) == 1)
         grown_child = ~child & (linked | known_child | inferred) & ~teen_unit

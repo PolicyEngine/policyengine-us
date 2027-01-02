@@ -1,9 +1,11 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.own_entries import reported
+from policyengine_us.variables.gov.states.ma.dta.tcap.tafdc.ma_tafdc_assistance_unit_member import (
+    parent_of_dependent,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     has_parent_ids,
-    is_parent_of_child_in_spm_unit,
 )
 
 
@@ -43,7 +45,7 @@ class ma_tafdc_financial_eligible(Variable):
         )
         child = in_unit & ~adult
         related = person("is_tafdc_related_to_head_or_spouse", year)
-        parent = is_parent_of_child_in_spm_unit(person, year, child & related)
+        parent = parent_of_dependent(person, period, child & related)
         spouse = (person.marital_unit.nb_persons() == 2) & person.marital_unit.any(
             parent
         )
