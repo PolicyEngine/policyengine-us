@@ -1,3 +1,10 @@
+## [2.306.105] - 2027-01-02
+
+### Fixed
+
+- From 2026, use the reported federal care base below both limits and compare limits in cents so a binding cap preserves eligible expenses. Use each donor’s Arizona filing status when entered and federal status otherwise. Apply the combined 2015 gift limit for single, head of household and joint returns. A couple that enters only Arizona’s joint status, beside another home that enters a federal one, now has the limits of a joint return. With $800 of ordinary gifts and $900 of foster gifts in 2026, its credit is $1,700 instead of $1,138, and its increased standard deduction is $562 lower.
+
+
 ## [2.306.104] - 2027-01-02
 
 ### Fixed
