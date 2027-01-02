@@ -587,3 +587,55 @@
   # dependency. § 31-234 gives 26 x ($400 + $15) = $10,790. The last record
   # for b shows zero paid against costs, giving 26 x $400 = $10,400.
   output: *mixed
+
+- name: CT dated repair - claimant reporting zero paid over two years
+  period: 2026
+  input:
+    <<: *home
+    people:
+      claimant: *worker
+      child: &two_year_zero
+        <<: *child
+        care_and_support_costs: {"year:2026:2": 32_000}
+        care_and_support_payments_from_tax_filer: {"year:2026:2": 0}
+  # § 31-234 excludes 0 / 32,000 support. 26 x $400 = $10,400.
+  output:
+    people: {claimant: *without_child}
+
+- name: CT dated repair - claimant with two years of costs and no payment entry
+  period: 2026
+  input:
+    <<: *home
+    people:
+      claimant: *worker
+      child: &two_year_blank
+        <<: *child
+        care_and_support_costs: {"year:2026:2": 32_000}
+  # Dependency remains the fallback. 26 x ($400 + $15) = $10,790.
+  output: *supported
+
+- name: CT dated repair - two-year zero payment before a blank payment
+  period: 2026
+  input:
+    people:
+      first: *worker
+      a: *two_year_zero
+      second: *other_worker
+      b: &other_blank {<<: *two_year_blank, person_id: 4, parent_1_id: 3}
+    tax_units: {u1: *u1, u2: *u2}
+    households: {h1: *h1, h2: *h2}
+  # Only the blank retains the 26 x $15 allowance.
+  output: &zero_then_blank
+    people: {first: *without_child, second: *with_child}
+
+- name: CT dated repair - blank payment before a two-year zero payment
+  period: 2026
+  input:
+    people:
+      second: *other_worker
+      b: *other_blank
+      first: *worker
+      a: *two_year_zero
+    tax_units: {u2: *u2, u1: *u1}
+    households: {h2: *h2, h1: *h1}
+  output: *zero_then_blank

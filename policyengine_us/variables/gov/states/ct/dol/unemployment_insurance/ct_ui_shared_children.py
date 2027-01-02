@@ -99,7 +99,15 @@ def mainly_supported_elsewhere(person, period):
     )
     _, costs, sources = support_figures(person, period)
     payment_entered = np.zeros(person.count, dtype=bool)
+    simulation = person.simulation
+    entries = simulation.get_holder(PAYMENTS).get_input_periods(
+        branch_name=simulation.branch_name
+    )
     for year, from_year in sources:
-        payment_entered |= from_year & reported(person, PAYMENTS, year)
+        # Support figures group annual and multi-year entries by start date.
+        # Check the original period to distinguish a reported zero from a blank.
+        for entry in entries:
+            if entry.unit == YEAR and entry.start == year.start:
+                payment_entered |= from_year & reported(person, PAYMENTS, entry)
     known_support = (share > 0) | ((costs > 0) & payment_entered)
     return known_support & (share <= 0.5)
