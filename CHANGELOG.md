@@ -1,3 +1,17 @@
+## [2.306.47] - 2027-01-02
+
+### Fixed
+
+- Illinois HBWD leaves a linked minor out of a parent's income test when the entries say that nobody else can claim the minor, and the minor is entered as head of a return or, without a head entry, files a return with no adult on it.
+  With one parent missing, an own-child entry or a gap under 16 years from the named parent can qualify a filer for the two-person limit ($1,428 yearly at $59,000 in the 2025 example). A filer without either, such as a grandparent, no longer counts a child whose named parent lives there, and isn't eligible at $59,000.
+  Workers can leave out a child and the child's income to qualify ($1,128 yearly in the 2025 dividend example).
+  When only ages suggest marriage, HBWD keeps savings separate for parents and children and for people at least 16 years apart ($672 yearly for the 2025 worker living with a mother).
+  Rent still counts toward income but cannot establish employment. A loss no longer cancels work in another activity.
+- SNAP leaves ineligible noncitizens and ineligible students out when it asks whether everybody in a home gets SSI.
+- SNAP's count of three months without enough work restarts when a State's own 36-month period starts, in eight States whose official pages give the date. A Rhode Island adult of 30 without work gets $910 for September through November 2026 instead of $0, and somebody who used three months from January gets $1,804 instead of $894. Maryland's new period started in July 2026, and those of Illinois, Pennsylvania and Washington start in January 2027. If one person enters whether a month counts toward the limit (`is_snap_abawd_countable_month`), everybody else's month is still worked out.
+- Correct Connecticut Care 4 Kids payments for dependent parents with separate care charges at a confirmed uniform hourly price, grown children who are entered as head of the household or who file jointly when every minor names a parent, and teens claiming a sibling. Keep one family's child eligibility entry from reducing another family's payment.
+
+
 ## [2.306.46] - 2027-01-02
 
 ### Fixed
