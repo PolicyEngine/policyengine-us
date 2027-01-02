@@ -1,0 +1,3 @@
+Utah's child care aid takes the husband or wife of a child's parent from the marital unit and no longer from the tax return. A working parent shares a return with an unrelated adult who has a grown child at home and doesn't work. If the two are in separate marital units, the parent gets $6,000 in 2026 instead of $0. If such an adult is the parent's husband or wife and files separately, the parent gets $0 instead of $4,800.
+
+For 2024, West Virginia's homestead excess property tax credit leaves out homeowners who claimed the disabled veterans' property tax credit. One with $45,000 of wages and $2,500 of property tax gets $0 instead of $700.
