@@ -73,8 +73,9 @@ def own_dependents(tax_unit, period):
     # Without status, require support from the pair when a nonspouse
     # entry would otherwise exclude them. A minor's wages do not veto it.
     identifiable = ~tax_unit.any(outside_adult) & (pair_income | ~tax_unit.any(entered))
+    own_entry = tax_unit.any(entered)
     inferred = candidate & tax_unit.project(
-        only_pair & ~supported_parents & (stated | identifiable)
+        ~own_entry | (only_pair & ~supported_parents & (stated | identifiable))
     )
     couple = (
         pair
