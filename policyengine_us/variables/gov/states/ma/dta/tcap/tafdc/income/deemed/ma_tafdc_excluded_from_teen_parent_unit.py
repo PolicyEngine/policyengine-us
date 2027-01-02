@@ -55,8 +55,11 @@ class ma_tafdc_excluded_from_teen_parent_unit(Variable):
             # A relative with a child or a pregnancy of her own can have a unit of
             # her own, which one amount for the home cannot show. She stays as before.
             dependent = person("ma_tafdc_eligible_dependent", year)
+            # Under 704.320(B) a dependent sibling belongs with the
+            # parents even when a grown sibling claims them for tax.
+            sibling = dependent & child_of_deeming_parent & ~teen_or_child
             own_case = (
-                dependent | person("ma_tafdc_pregnancy_eligible", year)
+                (dependent & ~sibling) | person("ma_tafdc_pregnancy_eligible", year)
             ) & ~teen_or_child
             # 106 CMR 704.305(A)(1)(b) requires each parent of a child in
             # the unit, including a dependent sibling in the parents' unit.
@@ -74,5 +77,6 @@ class ma_tafdc_excluded_from_teen_parent_unit(Variable):
                 & person.tax_unit.any(relative)
                 & ~person.tax_unit.any(own_case)
                 & ~other_parent
+                & ~(sibling & ~own_unit)
             )
         return outside & ~teen_or_child

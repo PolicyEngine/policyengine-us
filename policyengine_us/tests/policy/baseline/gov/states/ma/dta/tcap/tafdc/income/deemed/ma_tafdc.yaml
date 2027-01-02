@@ -108,3 +108,32 @@
       j: {members: *second, state_code: MA}
   output:
     ma_tafdc: [9_456.0000, 11_076.0000]
+
+- name: Working brother claims a dependent sibling of the teen
+  # 704.320(B). G, T, B and A get 952 * 12 + 3 * 450 + 300.
+  period: 2023
+  input: &siblings
+    <<: *grandmother
+    people: &siblings_people
+      G: *mother
+      T: *teen
+      B: *baby
+      R: &worker {<<: *earner, employment_income_before_lsr: 14976}
+      A: &sibling {<<: *teen, person_id: 5}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R, A]}
+  output:
+    ma_tafdc: 13_074.0000
+
+- name: Working brother claims his own child
+  # His child gives him a case of his own, so retain the joint calculation.
+  # (1,085 - (1,248 - 200) / 4) * 12 + 3 * 450 + 300.
+  period: 2023
+  input:
+    <<: *siblings
+    people:
+      <<: *siblings_people
+      A: {<<: *sibling, age: 5, parent_1_id: 4}
+  output:
+    ma_tafdc: 11_526.0000
