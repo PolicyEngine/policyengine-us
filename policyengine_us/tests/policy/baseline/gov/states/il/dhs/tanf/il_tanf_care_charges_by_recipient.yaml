@@ -1101,3 +1101,85 @@
   output:
     # SSA POMS SI CHI00830.403, Group II: 12 x ($307 - ($880 / 4 - ($150 - $40))).
     il_tanf: 2364
+
+- name: Explicit shares preserve the second teen's matching share
+  period: 2026
+  input: &matched_bill
+    <<: *free_four
+    people: &matched_people
+      parent: {<<: *parent, age: 35, employment_income: 19200}
+      younger: {<<: *young, age: 4, shares_childcare_bill: false}
+      older: &first_sharer {<<: *teen, shares_childcare_bill: true, pre_subsidy_childcare_expenses: 1800}
+      oldest: {<<: *young, age: 16, shares_childcare_bill: true}
+    spm_units:
+      unit: &split_bill {<<: *unit, members: *four, spm_unit_pre_subsidy_childcare_expenses: 3600}
+  output:
+    # WAG 25-03-05 and PM 08-01-02-d. Each $150 share is below $175.
+    il_tanf: 10131 # 9 x $938 + 3 x $963 - 12 x ($400 - $300)
+
+- name: Explicit shares with a charge one annual cent below the split
+  period: 2026
+  input:
+    <<: *matched_bill
+    people:
+      <<: *matched_people
+      older: {<<: *first_sharer, pre_subsidy_childcare_expenses: 1799.99}
+  output:
+    il_tanf_childcare_deduction: 1799.9900 # Only the entered charge is certain.
+
+- name: Explicit shares with a charge one annual cent above the split
+  period: 2026
+  input:
+    <<: *matched_bill
+    people:
+      <<: *matched_people
+      older: {<<: *first_sharer, pre_subsidy_childcare_expenses: 1800.01}
+  output:
+    il_tanf_childcare_deduction: 1800.0100
+
+- name: Explicit shares for a teen parent alone with a net bill
+  period: 2026
+  input: &sole_home
+    <<: *home
+    people: &sole_people
+      parent: &worker45 {<<: *parent, age: 45, person_id: 1, employment_income: 11520}
+      younger: &baby1 {<<: *young, age: 1, person_id: 2, parent_1_id: 3}
+      older: &sole_teen {<<: *young, age: 17, person_id: 3, parent_1_id: 1, shares_childcare_bill: true}
+    spm_units:
+      unit: &sole_bill {members: *three, is_tanf_enrolled: true, childcare_expenses: 1800}
+  output:
+    il_tanf: 8304 # $9,384 - 12 x ($960 / 4 - $150)
+
+- name: Explicit shares for a teen parent with the baby excluded
+  period: 2026
+  input:
+    <<: *sole_home
+    people:
+      <<: *sole_people
+      younger: {<<: *baby1, shares_childcare_bill: false}
+  output:
+    il_tanf: 8304
+
+- name: Explicit shares for a teen parent with equal gross and net bills
+  period: 2026
+  input:
+    <<: *sole_home
+    spm_units:
+      unit: {<<: *sole_bill, spm_unit_pre_subsidy_childcare_expenses: 1800, child_care_subsidies: 0}
+  output:
+    il_tanf: 8304
+
+- name: Explicit shares beside another family with a matching charge
+  period: 2026
+  input:
+    <<: *free_pair
+    people:
+      <<: *matched_people
+      other_parent: *worker45
+      other_younger: *baby1
+      other_older: *sole_teen
+    spm_units:
+      first: {<<: *split_bill, childcare_expenses: 3600}
+      second: {<<: *sole_bill, members: *others}
+  output:
+    il_tanf: [10131, 8304]

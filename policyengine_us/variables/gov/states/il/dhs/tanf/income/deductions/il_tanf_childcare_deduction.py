@@ -153,17 +153,18 @@ def il_tanf_annual_care_bill(spm_unit, period, parameters):
         spm_unit.simulation, "pre_subsidy_childcare_expenses", year
     ):
         return bill
-    restore = (
-        ~spm_unit.any(reports_childcare_charge(person, year))
-        & spm_unit.any(
-            reported(person, "shares_childcare_bill", year)
-            & person("shares_childcare_bill", year)
-        )
-        & ~reported(spm_unit, "childcare_expenses", year)
-    )
+    entered = reported(person, "shares_childcare_bill", year)
+    marked = entered & person("shares_childcare_bill", year)
+    restore = spm_unit.any(marked) & ~reported(spm_unit, "childcare_expenses", year)
     if not restore.any():
         return bill
     gross = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
+    # A matching itemized share also suppresses the automatic split.
+    restore &= ~spm_unit.any(reports_childcare_charge(person, year)) | (
+        il_tanf_matching_shares(spm_unit, period, gross, entered, marked)
+    )
+    if not restore.any():
+        return bill
     if subsidies_available:
         subsidy = spm_unit("child_care_subsidies", year)
     return where(restore, max_(gross - subsidy, 0), bill)
@@ -172,6 +173,30 @@ def il_tanf_annual_care_bill(spm_unit, period, parameters):
 def il_tanf_monthly_charge(annual):
     # Recover annual cents from float32 storage before dividing.
     return np.round(annual.astype(np.float64), 2) / MONTHS_IN_YEAR
+
+
+def il_tanf_matching_shares(spm_unit, period, bill, entered, marked):
+    """Complete a partial split only when every entered charge agrees."""
+    person = spm_unit.members
+    year = period.this_year
+    itemized = reports_childcare_charge(person, year)
+    dependent = person("is_tax_unit_dependent", period)
+    excluded = (dependent & (person("age_in_month", period) < 13)) | person(
+        "il_tanf_care_is_paid_directly", period
+    )
+    # Compare annual cents before dividing into monthly shares.
+    amount = person("pre_subsidy_childcare_expenses", year)
+    cents = np.rint(amount.astype(np.float64) * 100)
+    total = np.rint(bill.astype(np.float64) * 100)
+    matches = cents * spm_unit.project(spm_unit.sum(marked)) == spm_unit.project(total)
+    return (
+        spm_unit("is_tanf_enrolled", period)
+        & spm_unit.any(marked & itemized & (cents > 0))
+        & spm_unit.any(marked & ~itemized)
+        & ~spm_unit.any(excluded & (~entered | marked))
+        & ~spm_unit.any(marked & (~dependent | (itemized & ~matches)))
+        & ~spm_unit.any(~marked & itemized & (cents > 0))
+    )
 
 
 def il_tanf_recipient_charges(spm_unit, period):
@@ -196,11 +221,28 @@ def il_tanf_recipient_charges(spm_unit, period):
     marked = entered & person("shares_childcare_bill", year)
     all_recipients = spm_unit.any(marked) & ~spm_unit.any(marked & ~recipient)
     use_shares = all_recipients & ~spm_unit.any(charge > 0)
+    # A dependent parent named alone receives the care, even when the
+    # linked baby has no charge. An unassigned parent's bill stays ambiguous.
+    sole_parent = (
+        marked
+        & reporter
+        & person("is_tax_unit_dependent", period)
+        & (person("age_in_month", period) >= 13)
+        & ~reported_charge
+    )
+    count = spm_unit.sum(marked)
+    use_shares |= (
+        spm_unit("is_tanf_enrolled", period)
+        & (count == 1)
+        & spm_unit.any(sole_parent)
+        & ~spm_unit.any(charge > 0)
+    )
     bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
     use_net = (bill == 0) & reported(spm_unit, "childcare_expenses", year)
     if use_net.any():
         bill = where(use_net, spm_unit("childcare_expenses", year), bill)
-    share = il_tanf_monthly_charge(bill) / max_(spm_unit.sum(marked), 1)
+    use_shares |= il_tanf_matching_shares(spm_unit, period, bill, entered, marked)
+    share = il_tanf_monthly_charge(bill) / max_(count, 1)
     return where(
         spm_unit.project(use_shares) & marked,
         spm_unit.project(share),
