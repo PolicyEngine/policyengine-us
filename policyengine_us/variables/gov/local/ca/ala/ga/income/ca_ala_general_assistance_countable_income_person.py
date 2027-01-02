@@ -100,7 +100,10 @@ def capi_received(person, period, parameters):
             [value * dated for value, dated, _ in months.values()], axis=0, dtype=float
         )
     )
-    rest = np.round(unit("ca_capi", year).astype(float) - own, 2)
+    # Compare whole cents before subtracting. An annual personal entry can
+    # spread fractional cents across months, so sum those months first.
+    family_cents = np.rint(unit("ca_capi", year).astype(np.float64) * 100)
+    rest = (family_cents - np.rint(own * 100)) / 100
     eligible = person("ca_capi_eligible_person", year) & status_allowed
     other = ~entered & eligible
     # A relative's own income can exhaust CAPI. A personal entry suppresses

@@ -207,3 +207,63 @@
   output:
     # The unrelated adult gets 12 x 336. Child gets 12 x 326.
     ca_ala_general_assistance: [4_032.0000, 3_912.0000]
+
+- name: Alameda CAPI balance when a pension rules out the parent
+  period: 2026
+  input:
+    <<: *family
+    people:
+      parent: {<<: *parent, age: 90, pension_income: 18_000}
+      child: {<<: *child, age: 69, ca_capi_person: {2026-12: 1_233.94}}
+    spm_units: {family: {<<: *pair, ca_capi: 14_807.28}}
+  output:
+    # GA 9-4-3.1 separates the cases. The parent's 1,500 pension precludes
+    # CAPI. (14,807.28 - 1,233.94) / 11 = 1,233.94 exceeds 336, as in December.
+    ca_ala_general_assistance: 0.0000
+
+- name: Alameda CAPI matches sixty payments in whole cents
+  period: 2026
+  input: &six
+    people:
+      a: &paid
+        <<: *child
+        ca_capi_person: &payments
+          2026-01: 0
+          2026-02: 1_200.06
+          2026-03: 1_200.06
+          2026-04: 1_200.06
+          2026-05: 1_200.06
+          2026-06: 1_200.06
+          2026-07: 1_200.06
+          2026-08: 1_200.06
+          2026-09: 1_200.06
+          2026-10: 1_200.06
+          2026-11: 1_200.06
+      b: *paid
+      c: *paid
+      d: *paid
+      e: *paid
+      f: {<<: *paid, ca_capi_person: {<<: *payments, 2026-11: 1_200.04}}
+    tax_units: &separate_cases
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+    marital_units: *separate_cases
+    spm_units: {family: {members: &all_six [a, b, c, d, e, f], ca_capi: 72_003.58}}
+    households: {home: {<<: *home, members: *all_six}}
+  output:
+    # GA 9-5-1.2. 59 x 1,200.06 + 1,200.04 = 72,003.58. January and
+    # December have no payments, leaving 2 x 6 x 336.
+    ca_ala_general_assistance: 4_032.0000
+
+- name: Alameda CAPI one cent left for December across six cases
+  period: 2026
+  input:
+    <<: *six
+    spm_units: {family: {members: *all_six, ca_capi: 72_003.59}}
+  output:
+    # GA 9-5-1.2. The extra cent reduces December by 0.01, so 4,032 - 0.01.
+    ca_ala_general_assistance: 4_031.9900
