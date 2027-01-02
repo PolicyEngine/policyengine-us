@@ -29,9 +29,10 @@
       c: {members: *c, state_code: NJ}
   output:
     # CC-230, no copay. 1_265.66 + (54_000 - 53_988) / 12,
-    # however the other two divide the dollar. With no known excess,
-    # retain the shared estimate min(54_000 / 12, 3 * 1_265.66).
-    nj_ccap: {2027-01: [1_266.6600, 3_796.9800, 3_796.9800]}
+    # however the other two divide the dollar. With no charges entered,
+    # use min(54_000 / 12, 3 * 1_265.66). A known 12 / 12 limits the
+    # third family's total to 1 + 2 * 1_265.66 = 2_532.32.
+    nj_ccap: {2027-01: [1_266.6600, 3_796.9800, 2_532.3200]}
 
 - name: NJ CCAP, an excluded sibling with or without attendance and a known split.
   period: 2025
@@ -223,3 +224,139 @@
     # care leaves 11_400 - 11_400 = 0. A capable adult's copy leaves
     # 12 * min(11_400 / 12, preschool rate) with no copay.
     nj_ccap: [0.0000, 11_400.0000, 11_400.0000, 0.0000]
+
+- name: NJ CCAP, incomplete entries for a sibling without a schedule.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p1: &full {age: 35, employment_income: 24_000, weekly_hours_worked_before_lsr: 35}
+      a1: &paid {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 35, pre_subsidy_childcare_expenses: 12_000}
+      b1: &school {age: 8, is_tax_unit_dependent: true}
+      p2: *full
+      a2: *paid
+      b2: {<<: *school, age: 14}
+      p3: *full
+      a3: *paid
+      b3: *school
+      p4: {<<: *worker, weekly_hours_worked_before_lsr: 12}
+      a4: {<<: *child, pre_subsidy_childcare_expenses: 3_000}
+      b4: {age: 4, is_tax_unit_dependent: true, nj_ccap_child_in_active_authorization: true}
+      c4: *school
+      p5: *full
+      a5: *paid
+      b5: *school
+      p6: *full
+      a6: *paid
+      b6: *school
+    tax_units:
+      a: {members: &pair1 [p1, a1, b1]}
+      b: {members: &pair2 [p2, a2, b2]}
+      c: {members: &pair3 [p3, a3, b3]}
+      d: {members: &mixed [p4, a4, b4, c4]}
+      e: {members: &pair5 [p5, a5, b5]}
+      f: {members: &pair6 [p6, a6, b6]}
+    spm_units:
+      a: &total {members: *pair1, spm_unit_pre_subsidy_childcare_expenses: 15_000}
+      b: {<<: *total, members: *pair2}
+      c: {members: *pair3, spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      d: {<<: *bill, members: *mixed, spm_unit_pre_subsidy_childcare_expenses: 9_000}
+      e: {members: *pair5, spm_unit_pre_subsidy_childcare_expenses: 11_999.99}
+      f: {members: *pair6, spm_unit_pre_subsidy_childcare_expenses: 12_000.01}
+    households:
+      a: {members: *pair1, state_code: NJ}
+      b: {members: *pair2, state_code: NJ}
+      c: {members: *pair3, state_code: NJ}
+      d: {members: *mixed, state_code: NJ}
+      e: {members: *pair5, state_code: NJ}
+      f: {members: *pair6, state_code: NJ}
+  output:
+    # No copay. 12 * (1_000 + 250) for two eligible children, below
+    # CC-230 rates. At 14 the sibling is excluded. At 12 work hours
+    # the extra 6_000 could be unauthorized, so keep only 12 * 250.
+    # Pool only the positive balance above the entered 12_000.
+    nj_ccap: [15_000.0000, 12_000.0000, 12_000.0000, 3_000.0000, 12_000.0000, 12_000.0100]
+
+- name: NJ CCAP, incomplete entries with one renewing child in 2025.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p: {<<: *worker22, employment_income: 16_676}
+      q: {age: 32, is_full_time_student: true}
+      a: {<<: *child, age: 3, pre_subsidy_childcare_expenses: 2_580}
+      b: &renew {<<: *child, nj_ccap_child_in_active_authorization: false}
+    tax_units:
+      unit: {members: &both [p, q, a, b]}
+    spm_units:
+      unit: {<<: *bill, members: *both, spm_unit_pre_subsidy_childcare_expenses: 32_520}
+    households:
+      unit: {members: *both, state_code: NJ}
+  output:
+    # CC-230, no copay. 2_580 / 12 + min(29_940 / 12, rate).
+    # 2 * (215 + 288.68 * 52 / 12) + 10 * (215 + 1_262.50) = 17_706.89.
+    nj_ccap:
+      2025-02: 1_465.9467
+      2025-03: 1_477.5000
+      2025-10: 1_477.5000
+
+- name: NJ CCAP, incomplete entries with three renewing children in 2026.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p1: *worker22
+      a1: {<<: *renew, age: 3, pre_subsidy_childcare_expenses: 12}
+      b1: {<<: *renew, pre_subsidy_childcare_expenses: 12}
+      c1: *renew
+    tax_units:
+      unit: {members: *a}
+    spm_units:
+      unit: *bill
+    households:
+      unit: {members: *a, state_code: NJ}
+  output:
+    # CC-230, no copay. 2 * 12 + 3 * 1_262.50 + 9 * 1_265.66.
+    nj_ccap: 15_202.4400
+
+- name: NJ CCAP, incomplete entries with only a free place scheduled.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p1: &working {<<: *worker, employment_income: 26_000, weekly_hours_worked_before_lsr: 31}
+      a1: {<<: *child, pre_subsidy_childcare_expenses: 0}
+      b1: {age: 3, is_tax_unit_dependent: true, nj_ccap_child_in_active_authorization: true, pre_subsidy_childcare_expenses: 9_600}
+      p2: {<<: *worker, weekly_hours_worked_before_lsr: 35}
+      a2: {<<: *paid, pre_subsidy_childcare_expenses: 0}
+    tax_units:
+      a: {members: *pair1}
+      b: {members: &single [p2, a2]}
+    spm_units:
+      a: &paid_bill {members: *pair1, spm_unit_pre_subsidy_childcare_expenses: 9_600}
+      b: {<<: *paid_bill, members: *single}
+    households:
+      a: {members: *pair1, state_code: NJ}
+      b: {members: *single, state_code: NJ}
+  output:
+    # 12 * 800 below the preschool rate, no copay. In b the only
+    # place is free, contradicting the bill. Keep main's estimate.
+    nj_ccap: [9_600.0000, 9_600.0000]
+
+- name: NJ CCAP, incomplete entries with a dependent teen parent reporting the bill.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p1: *working
+      q1: {<<: *student, age: 17, own_children_in_household: 1, pre_subsidy_childcare_expenses: 8_400}
+      a1: *child
+    tax_units:
+      unit: {members: *one}
+    spm_units:
+      unit: {members: *one, spm_unit_pre_subsidy_childcare_expenses: 8_400}
+    households:
+      unit: {members: *one, state_code: NJ}
+  output:
+    # The teen reports the child's bill. 12 * 700 below CC-230, no copay.
+    nj_ccap: 8_400.0000
