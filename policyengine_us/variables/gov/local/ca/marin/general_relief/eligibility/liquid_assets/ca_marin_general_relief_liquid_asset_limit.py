@@ -4,31 +4,46 @@ from policyengine_us.model_api import *
 def has_married_case(spm_unit, period):
     """Whether the General Relief case of this home is a married couple's.
 
-    Use the spouses' residence this month when only they can apply.
-    With another applicant the shared limit still follows tax filing.
+    Use spouses' residence this month unless they share a return and
+    report living apart or custody all year. A decree still separates
+    them. With no marital pair, retain the inferred tax spouse when
+    return roles are missing. With a two-person marital unit and an
+    eligible applicant outside it, the shared limit follows tax filing.
     In 2026, if that adult owns $700, joint filers and the adult can
     receive $6,138 instead of $3,816. Separate filers with another
     applicant still face the single limit even if the spouses own it.
+    The January 15, 2027 follow-ups cover separate cases on one
+    return, year-long absences and a second couple who cannot apply.
     """
     person = spm_unit.members
     year = period.this_year
     spm_unit_id = person.spm_unit.reference_entity.members_entity_id
     marital_unit = person.marital_unit
     household_id = person.household.reference_entity.members_entity_id
-    apart = (
-        marital_unit("marital_unit_lived_apart", year)
-        | person("is_separated", year)
-        | person("is_separated_under_decree", year)
-        | person("is_incarcerated", period)
+    apart_all_year = marital_unit("marital_unit_lived_apart", year) | person(
+        "is_separated", year
     )
+    in_custody = person("is_incarcerated", period)
+    decree = person("is_separated_under_decree", year)
+    apart = apart_all_year | decree | in_custody
     if period.start.month >= 7:
         apart = apart | person.tax_unit(
             "eitc_spouses_lived_apart_last_six_months", year
         )
+    # A joint return can still describe a single pooled case for the
+    # year. is_separated itself suppresses the inferred tax spouse.
+    tax_unit_id = person.tax_unit.reference_entity.members_entity_id
+    same_return = marital_unit.max(tax_unit_id) == marital_unit.min(tax_unit_id)
+    custody_months = person("is_incarcerated", year, options=[ADD])
+    keep_joint = (
+        same_return
+        & marital_unit.any(apart_all_year | (custody_months == MONTHS_IN_YEAR))
+        & ~marital_unit.any(decree)
+    )
     here = (
         (marital_unit.max(spm_unit_id) == spm_unit_id)
         & (marital_unit.max(household_id) == household_id)
-        & ~apart
+        & (~apart | keep_joint)
     )
     paired = marital_unit.nb_persons() == 2
     spouse = paired & (marital_unit.sum(here) == 2)
@@ -36,10 +51,14 @@ def has_married_case(spm_unit, period):
     other_applicant = spm_unit.any(
         paired & (person.spm_unit.sum(applicant) > marital_unit.sum(applicant))
     )
+    inferred_spouse = spm_unit.any(
+        person("is_tax_unit_spouse", year)
+        & ~person.tax_unit("tax_unit_roles_supplied", year)
+    )
     return where(
         other_applicant,
         spm_unit("spm_unit_is_married", year),
-        spm_unit.any(spouse & applicant),
+        spm_unit.any(spouse & applicant) | (~spm_unit.any(paired) & inferred_spouse),
     )
 
 
