@@ -544,3 +544,22 @@
   output:
     # The older loss cannot raise the base. 25% x $100, $100 and $99.99.
     az_long_term_capital_gains_subtraction: [25.0000, 25.0000, 24.9975]
+
+- name: Annual classification - older sibling alone has explicit nonfiler roles
+  period: 2025
+  input:
+    people:
+      sibling:
+        age: 50
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        long_term_capital_gains: 50_000
+      filer: {age: 40, long_term_capital_gains: 40_000}
+    tax_units:
+      return: {members: [sibling, filer]}
+    households:
+      home: {members: [sibling, filer], state_code: AZ}
+  output:
+    # Only the younger filer counts. 25% x $40,000 = $10,000.
+    az_long_term_capital_gains_subtraction: 10_000.0000

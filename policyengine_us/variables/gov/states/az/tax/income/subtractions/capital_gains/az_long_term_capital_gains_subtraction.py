@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
     filer_schedule_d_lines,
     person_schedule_d_gains,
@@ -36,6 +37,14 @@ class az_long_term_capital_gains_subtraction(Variable):
         # Federal aggregation can include other related nondependents.
         head = person("is_tax_unit_head", period)
         spouse = person("is_tax_unit_spouse", period)
+        # A sibling's explicit false can fill a missing head flag with false.
+        # Keep the federal filer when only one possible head remains.
+        missing = ~person.tax_unit.any(head)
+        if missing.any():
+            candidate = (
+                federal & ~spouse & ~reported(person, "is_tax_unit_head", period)
+            )
+            head = head | (missing & candidate & (person.tax_unit.sum(candidate) == 1))
         marital_unit = person.marital_unit.reference_entity.members_entity_id
         with_head = marital_unit == person.tax_unit.max(where(head, marital_unit, -1))
         filer = federal & (

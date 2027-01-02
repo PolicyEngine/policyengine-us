@@ -369,3 +369,26 @@
   output:
     # Only the last return exceeds $278,000. 7% x $0.01 = $0.0007.
     wa_capital_gains_tax: [0.0000, 0.0000, 0.0007]
+
+- name: Annual classification - only the nonfiling sibling has explicit roles
+  period: 2025
+  input:
+    people:
+      filer: {age: 45, long_term_capital_gains: 620_000}
+      sibling:
+        age: 40
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        long_term_capital_gains: 0
+        long_term_capital_gains_exempt_from_wa_capital_gains_tax: 160_000
+    marital_units:
+      first: {members: [filer]}
+      second: {members: [sibling]}
+    tax_units:
+      return: {members: [filer, sibling]}
+    households:
+      home: {members: [filer, sibling], state_code: WA}
+  output:
+    # The sibling's exemption belongs elsewhere. 7% x ($620,000 - $278,000).
+    wa_capital_gains_tax: 23_940.0000
