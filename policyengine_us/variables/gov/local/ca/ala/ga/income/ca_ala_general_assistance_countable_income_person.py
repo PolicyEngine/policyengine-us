@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.cdss.capi.ca_capi_person import (
+    ca_capi_person,
+)
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
@@ -12,6 +15,15 @@ def capi_in_month(person, month, parameters):
     """
     amount = person("ca_capi_person", month)
     entered = reported(person, "ca_capi_person", month)
+    # One home's input suppresses the formula for every home in this month.
+    unit_entered = person.spm_unit.any(entered)
+    if np.any(entered) and not np.all(unit_entered):
+        calculated = where(
+            person("ca_capi_eligible_person", month.this_year),
+            ca_capi_person.formula(person, month, parameters),
+            0,
+        )
+        amount = where(unit_entered, amount, calculated)
     aged_threshold = parameters(month).gov.ssa.ssi.eligibility.aged_threshold
     can_receive = (
         entered
