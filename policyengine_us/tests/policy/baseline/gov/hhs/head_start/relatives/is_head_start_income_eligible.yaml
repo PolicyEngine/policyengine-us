@@ -129,7 +129,7 @@
     head_start: [0.0000, 0.0000, 0.0000, 0.0000]
     early_head_start: [0.0000, 0.0000, 0.0000, 0.0000]
 
-- name: Ohio has no entry to distinguish a guardian from an independent grandparent
+- name: A guardian whom no child names looks like an independent grandparent
   period: 2026
   input:
     <<: *ohio
