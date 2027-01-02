@@ -18,11 +18,20 @@ def _ssi_has_ineligible_resident_parent(person, period):
     """
     year = period.this_year
     ineligible = person("is_ssi_ineligible_parent", year)
-    # A child count cannot say which child belongs to the parent.
     fallback = person.tax_unit.any(ineligible)
+    child = person("is_child", year)
+    counts = person("own_children_in_household", year)
+    away = child & person("ssi_lives_in_another_persons_household", period)
+    # Without IDs, use the residence entry only when the adults' counts
+    # cover all the other children and leave exactly one guest.
+    home = person.household
+    one_extra = (home.sum(child) == home.sum(counts * ~child) + 1) & (
+        home.sum(away) == 1
+    )
     linked = has_parent_ids(person, year)
+    guest = away & one_extra & ~linked
     if not np.any(linked):
-        return fallback
+        return fallback & ~guest
 
     spouse = _ssi_spouse_index(person, year)
     qualifying = ineligible | ((spouse >= 0) & ineligible[np.maximum(spouse, 0)])
@@ -35,13 +44,14 @@ def _ssi_has_ineligible_resident_parent(person, period):
     # The test for the whole return then decides.
     one = person("parent_1_id", year)
     two = person("parent_2_id", year)
-    # The IDs may name an absent parent and that parent's spouse, while the
-    # other parent lives at home. So the child counts have to agree too: each
-    # adult on the return reports own children, and as many children at home
-    # name that adult. A count left out reads as 0 and settles nothing.
-    counts = person("own_children_in_household", year)
-    open_count = ~person("is_child", year) & (
-        (counts == 0) | (counts != linked_child_count(person, year))
-    )
-    settled = (one != 0) & (two != 0) & (one != two) & ~person.tax_unit.any(open_count)
-    return resident | (fallback & ~settled)
+    both = (one != 0) & (two != 0) & (one != two)
+    # Two absent parents plus residence elsewhere identify a guest even
+    # when the host didn't enter a count.
+    guest |= away & both & (first < 0) & (second < 0)
+    # The IDs may instead name an absent parent and that parent's spouse.
+    # Check for unaccounted children on other returns in the home too.
+    named = linked_child_count(person, year)
+    open_count = ~child & ((counts == 0) | (counts != named))
+    unaccounted = home.any(~child & (counts > named))
+    settled = both & ~person.tax_unit.any(open_count) & ~unaccounted
+    return resident | (fallback & ~settled & ~guest)

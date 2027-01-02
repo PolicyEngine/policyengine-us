@@ -1025,3 +1025,17 @@
     # Without SSI: $1,014 - $20 = $994 is above $755.33.
     # With $1 of SSI: $1,055 - ($994 - $20) = $81.
     mn_msa_person: [0, 0, 0, 81]
+
+- name: Child support in kind - mother on another return reports both children
+  period: 2026
+  input:
+    <<: *other_return
+    people:
+      <<: *two_parents
+      young: {<<: *young, parent_2_id: 81}
+      displaced: {<<: *both_fees, parent_1_id: 98, parent_2_id: 99}
+      parent: {age: 35, person_id: 81, own_children_in_household: 2}
+  output:
+    # The second child is covered by the mother's count. In arrangement C,
+    # CM 0020.21 gives max(0, 755.33 + 57 + 49.70 - (994 - 20)) x 12.
+    mn_msa: 0.0000
