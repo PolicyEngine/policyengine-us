@@ -57,6 +57,9 @@ class de_tanf_dependent_care_deduction(Variable):
             # Allocate the amount paid in proportion to the reported charges.
             cost = person("pre_subsidy_childcare_expenses", year)
             total_cost = spm_unit.sum(cost)
+            # A reported zero means free care (the default is -0.0).
+            free = (cost == 0) & ~np.signbit(cost)
+            total_max = spm_unit.sum(max_per_person * care_recipient * ~free)
             share = cost / spm_unit.project(where(total_cost > 0, total_cost, 1))
             own_cost = spm_unit.project(childcare_expenses) * share
             # A member who needs no care can only report the family's bill.
