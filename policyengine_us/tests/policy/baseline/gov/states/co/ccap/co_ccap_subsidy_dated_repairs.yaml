@@ -431,3 +431,28 @@
     people: {<<: *lone_family, a: {<<: *caretaker, age: 19}}
   # 3.111(J)(1), 3.124(P): still $1,500 monthly. 12 x ($600 - $15) = $7,020.
   output: *low_wages
+
+- name: Denver teen earnings for a sibling on the adult's return
+  period: 2026
+  input: &sibling_home
+    people: &sibling_workers
+      a: {age: 38, employment_income: 18_000, person_id: 1}
+      b: {age: 17, employment_income: 14_400, person_id: 2}
+      c: {age: 3, childcare_hours_per_day: 8, pre_subsidy_childcare_expenses: 9_600, person_id: 3}
+    tax_units: *family
+    spm_units: *family
+    marital_units: *singles
+    households: {one: *denver}
+  # 3.111(J)(1) excludes the sibling's wages. Under 3.124(P),
+  # $18,000 / 12 is below poverty, so $9,600 - 12 x $15 = $9,420.
+  output: &sibling_award
+    co_ccap_countable_income: {2026-01: 1500.0000}
+    co_ccap_subsidy: 9420.0000
+
+- name: Denver teen earnings for a sibling filing a separate return
+  period: 2026
+  input:
+    <<: *sibling_home
+    tax_units: *apart
+  # Filing separately leaves the same 1% fee on $1,500 a month.
+  output: *sibling_award
