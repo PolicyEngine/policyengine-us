@@ -32,7 +32,7 @@ class ar_tea_gross_earned_income(Variable):
         year = period.this_year
         share = person("partnership_income", year)
         passive = max_(person("passive_partnership_s_corp_income", year), 0)
-        # Use Schedule K-1 box 14 only when the share is missing.
+        # Use Schedule K-1 box 14 only when the share is zero or missing.
         active = where(
             share == 0,
             person("partnership_self_employment_net_earnings", year),
