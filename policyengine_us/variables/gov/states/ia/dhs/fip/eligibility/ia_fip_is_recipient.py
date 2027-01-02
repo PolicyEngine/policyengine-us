@@ -11,14 +11,17 @@ class ia_fip_is_recipient(Variable):
         "minimum-payment or rounding rules and any other exceptions in effect for "
         "the month. Use the person's Iowa FIP status even if no payment was reported. "
         "Enter false for a month whose assistance is subject to recoupment because the "
-        "person was ineligible. In the month being tested, true marks the unit as a "
-        "current recipient for the resource limit, as is_tanf_enrolled does. In the "
-        "month before the month of application, true gives an applicant unit the "
-        "recipient resource limit. When enrolled families are budgeted separately, "
+        "person was ineligible. In a home with a single budget, true in the month "
+        "being tested marks the whole unit as a current recipient for the resource "
+        "limit, and true in the month before the month of application gives an "
+        "applicant unit the recipient resource limit. In a home with separate "
+        "budgets, both count only for the person's own family. When enrolled families are budgeted separately, "
         "mark at least one person in each continuing family. If nobody is marked "
         "this month, all enrolled families skip the initial net income test and "
         "use the recipient resource limit. Otherwise only marked families skip "
-        "that test. Prior receipt can still qualify a family for the higher limit."
+        "that test. Prior receipt can still qualify a family for the higher limit. "
+        "Enter the mark for every month in which the family receives assistance. "
+        "A month without it counts as not receiving."
     )
     definition_period = MONTH
     reference = (
