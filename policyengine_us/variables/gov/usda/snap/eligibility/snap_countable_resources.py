@@ -39,7 +39,13 @@ class snap_countable_resources(Variable):
         person = spm_unit.members
         sources = parameters(period).gov.usda.snap.asset_test.sources
         year = period.this_year
-        student = person("is_snap_ineligible_student", period)
+        # Before 2015 the student test lacks inputs. Keep the earlier
+        # resource calculation, including the other exclusions below.
+        student = (
+            person("is_snap_ineligible_student", period)
+            if period.start.year >= 2015
+            else np.zeros(person.count, dtype=bool)
+        )
         # Use each person's own work or program answer first. For missing
         # answers, check their job, program, disability and age. TANF
         # recipients' savings stay out either way (7 CFR 273.8(e)(17)).
