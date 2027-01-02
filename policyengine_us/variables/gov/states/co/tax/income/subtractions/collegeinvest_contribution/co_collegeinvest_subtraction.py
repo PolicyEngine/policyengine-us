@@ -16,6 +16,8 @@ def _cannot_claim_earner(person, period, earner, candidate):
     excluded = (nb_persons >= 2) & person.tax_unit.any(parent)
     head = person("is_household_head", period)
     partner = person("is_unmarried_partner_of_household_head", period)
+    # In a two-person home the partner identifies the other member as head.
+    head = head | ((nb_persons == 2) & ~partner & household.any(partner))
     excluded |= (partner & person.tax_unit.any(head & earner)) | (
         head & person.tax_unit.any(partner & earner)
     )
