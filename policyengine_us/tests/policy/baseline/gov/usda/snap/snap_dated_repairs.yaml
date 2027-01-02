@@ -222,3 +222,66 @@
   output:
     # 9 x 24 + 3 x 36 versus 24 + 8 x 141 + 3 x 156.
     snap: [324, 1_620]
+
+# Arkansas SNAP § 1622.2 and Texas Works B-412 allow one student
+# to claim care of this child. Under 7 CFR 273.11(d), the other
+# student's wages are excluded. For each home the caregiver and child
+# have no income, so USDA's two-person maximum is 9 x 546 + 3 x 562 = 6,600.
+- name: Student parents on one return in Arkansas with a working head
+  period: 2026
+  input:
+    people:
+      worker: &working_student
+        <<: *head
+        is_full_time_college_student: true
+        employment_income: 3_000
+        weekly_hours_worked_before_lsr: 5
+      student: *student
+      child: &toddler {<<: *child, age: 3}
+    marital_units: &separate {a: *a, b: *b, c: *c}
+    tax_units: {one: *one}
+    spm_units:
+      one: &no_tanf {<<: *one, takes_up_tanf_if_eligible: false}
+    households:
+      one: &arkansas_home {<<: *one, state_code: AR}
+  output:
+    meets_snap_parent_exception: {2026-01: [false, true, false]}
+    snap: 6_600
+
+- name: Student parents on one return in Texas with zero wages and dependent first
+  period: 2026
+  input:
+    people:
+      student: *student
+      worker: &unpaid_student {<<: *working_student, employment_income: 0, weekly_hours_worked_before_lsr: 0}
+      child: *toddler
+    marital_units: *separate
+    tax_units: {one: *one}
+    spm_units: {one: *no_tanf}
+    households:
+      one: &texas_home {<<: *one, state_code: TX}
+  output:
+    meets_snap_parent_exception: {2026-01: [true, false, false]}
+    snap: 6_600
+
+- name: Student parents on one return with unpaid Texas head first beside a working Arkansas head
+  period: 2026
+  input:
+    people:
+      worker: *unpaid_student
+      student: *student
+      child: *toddler
+      filer: {<<: *working_student, person_id: 20}
+      other: {<<: *student, person_id: 21}
+      younger: {<<: *toddler, person_id: 22, parent_1_id: 20, parent_2_id: 21}
+    marital_units: {<<: *separate, d: *d, e: *e, f: *f}
+    tax_units: {one: *one, two: *two}
+    spm_units:
+      one: *no_tanf
+      two: {<<: *two, takes_up_tanf_if_eligible: false}
+    households:
+      one: *texas_home
+      two: {<<: *two, state_code: AR}
+  output:
+    meets_snap_parent_exception: {2026-01: [true, false, false, false, true, false]}
+    snap: [6_600, 6_600]

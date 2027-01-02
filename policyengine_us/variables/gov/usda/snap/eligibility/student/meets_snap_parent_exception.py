@@ -53,7 +53,6 @@ class meets_snap_parent_exception(Variable):
         year = period.this_year
         is_parent = person("is_tax_unit_head_or_spouse", year)
         spm_unit = person.spm_unit
-        parent_count = spm_unit.sum(is_parent)
 
         p = parameters(period).gov.usda.snap.student
         spm_unit_ages = spm_unit.members("age_in_month", period)
@@ -108,6 +107,7 @@ class meets_snap_parent_exception(Variable):
             | is_parent_of(is_young_child & (unit[parent_1] == unit), parent_1)
             | is_parent_of(is_young_child & (unit[parent_2] == unit), parent_2)
         )
+        caregiver_count = spm_unit.sum(caregiver)
         eligible_caregiver = caregiver & immigration_eligible
 
         # Exception 8 takes full-time study and a child under 12 whose only
@@ -345,6 +345,6 @@ class meets_snap_parent_exception(Variable):
         # Exception 8: single parent enrolled full-time, child under 12.
         exception_8 = is_full_time_student & (
             is_single_parent
-            | (is_parent & (parent_count == 1) & has_child_under_single_parent_limit)
+            | (is_parent & (caregiver_count == 1) & has_child_under_single_parent_limit)
         )
         return caregiver & (exception_5 | exception_8)
