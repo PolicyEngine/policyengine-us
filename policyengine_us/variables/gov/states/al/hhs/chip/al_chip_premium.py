@@ -18,8 +18,8 @@ class al_chip_premium(Variable):
         "family maximum, tiered by the tax unit's income using inclusive "
         "monthly dollar ceilings derived from the year's poverty guidelines. "
         "American Indian and Alaska Native children owe no premium under "
-        "42 CFR 457.535. When the return reports enrollment for some "
-        "children, a sibling with no enrollment or take-up answer is "
+        "42 CFR 457.535. When anyone on the return answers the enrollment "
+        "question, a child with no enrollment or take-up answer is "
         "treated as unenrolled."
     )
     definition_period = YEAR
@@ -37,8 +37,7 @@ class al_chip_premium(Variable):
         person = tax_unit.members
         # Preserve blank answers only within a partially answered return.
         entered = _entered(person, "chip_enrolled", period)
-        child = person("age", period) < parameters(period).gov.hhs.chip.child.max_age
-        answered = tax_unit.project(tax_unit.any(child & entered))
+        answered = tax_unit.project(tax_unit.any(entered))
         use_enrollment = (
             ~answered | entered | _entered(person, "takes_up_chip_if_eligible", period)
         )
