@@ -1,0 +1,127 @@
+- name: Continuing claims use the second prior month's wages separately for each couple
+  period: 2026
+  input:
+    people:
+      a: {age: 70}
+      start:
+        age: 50
+        employment_income: 5000
+        monthly_employment_income: &start {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 2500, 2026-12: 2500}
+      b: {age: 70}
+      raise:
+        age: 50
+        employment_income: 13236
+        monthly_employment_income: {2026-01: 903, 2026-02: 903, 2026-03: 903, 2026-04: 903, 2026-05: 903, 2026-06: 903, 2026-07: 903, 2026-08: 903, 2026-09: 903, 2026-10: 903, 2026-11: 2103, 2026-12: 2103}
+      c: {age: 70}
+      july:
+        age: 50
+        employment_income: {2025: 12000, 2026: 21000}
+        monthly_employment_income: {2025-01: 1000, 2025-02: 1000, 2025-03: 1000, 2025-04: 1000, 2025-05: 1000, 2025-06: 1000, 2025-07: 1000, 2025-08: 1000, 2025-09: 1000, 2025-10: 1000, 2025-11: 1000, 2025-12: 1000, 2026-01: 1000, 2026-02: 1000, 2026-03: 1000, 2026-04: 1000, 2026-05: 1000, 2026-06: 1000, 2026-07: 2500, 2026-08: 2500, 2026-09: 2500, 2026-10: 2500, 2026-11: 2500, 2026-12: 2500}
+      d: {age: 70}
+      winter:
+        age: 50
+        employment_income: 0
+        monthly_employment_income: {<<: *start, 2025-11: 2500, 2025-12: 1500, 2026-11: 0, 2026-12: 0}
+      e: {age: 70}
+      fallback:
+        age: 50
+        employment_income: 4000
+        monthly_employment_income: {<<: *start, 2026-01: 1500, 2026-02: 2500, 2026-11: 0, 2026-12: 0}
+      f: {age: 70}
+      gap:
+        age: 50
+        employment_income: 8000
+        monthly_employment_income: {<<: *start, 2026-03: 4000, 2026-04: 1500, 2026-05: 2500, 2026-11: 0, 2026-12: 0}
+    marital_units:
+      m1: {members: [a, start]}
+      m2: {members: [b, raise]}
+      m3: {members: [c, july]}
+      m4: {members: [d, winter]}
+      m5: {members: [e, fallback]}
+      m6: {members: [f, gap]}
+    households:
+      h1: {members: [a, start], state_code: DE}
+      h2: {members: [b, raise], state_code: DE}
+      h3: {members: [c, july], state_code: DE}
+      h4: {members: [d, winter], state_code: DE}
+      h5: {members: [e, fallback], state_code: DE}
+      h6: {members: [f, gap], state_code: DE}
+  output:
+    # 20 CFR 416.420 and 416.1163. Cap 1491 - max(0, wages - 85)/2 at 994.
+    # 0, 903 and 1000 give 994. November raises leave 12 x 994.
+    # July raise gives 8 x 994 + 4 x 283.50. Prior November and December
+    # give 283.50 + 783.50 + 10 x 994. Without them January counts three
+    # times, giving 3 x 783.50 + 283.50 + 8 x 994.
+    # March fails. April and May use current pay, June and July repeat it.
+    # 7 x 994 + 2 x (783.50 + 283.50) = 9092.
+    ssi: [11928.0000, 0.0000, 11928.0000, 0.0000, 9086.0000, 0.0000, 11007.0000, 0.0000, 10586.0000, 0.0000, 9092.0000, 0.0000]
+
+- name: March eligibility uses March wages even when January had no wages
+  period: 2026
+  input:
+    people:
+      a: {age: 70}
+      below:
+        age: 50
+        employment_income: 3066.99
+        monthly_employment_income: &march {<<: *start, 2026-03: 3066.99, 2026-11: 0, 2026-12: 0}
+      b: {age: 70}
+      at:
+        age: 50
+        employment_income: 3067
+        monthly_employment_income: {<<: *march, 2026-03: 3067}
+      c: {age: 70}
+      above:
+        age: 50
+        employment_income: 3067.01
+        monthly_employment_income: {<<: *march, 2026-03: 3067.01}
+    marital_units:
+      m1: {members: [a, below]}
+      m2: {members: [b, at]}
+      m3: {members: [c, above]}
+    households:
+      h1: {members: [a, below], state_code: DE}
+      h2: {members: [b, at], state_code: DE}
+      h3: {members: [c, above], state_code: DE}
+  output:
+    # 416.1163 and 416.420. 2 x 1491 + 85 = 3067 exhausts SSI.
+    # Only the first claim continues and receives January's full 994.
+    ssi:
+      2026-03: [994.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: State-only months preserve continuity until the combined rate is exhausted
+  period: 2026
+  input:
+    people:
+      delaware: {age: 70}
+      de_worker:
+        age: 50
+        employment_income: 15589
+        monthly_employment_income: {<<: *march, 2026-02: 3700, 2026-03: 3962.99, 2026-06: 3963, 2026-09: 3963.01}
+      district: {age: 70, dc_ossp_living_arrangement: OS_A}
+      dc_worker:
+        age: 50
+        employment_income: 24703
+        monthly_employment_income: {<<: *march, 2026-02: 5200, 2026-03: 6500.99, 2026-06: 6501, 2026-09: 6501.01}
+    marital_units:
+      m1: {members: [delaware, de_worker]}
+      m2: {members: [district, dc_worker]}
+    households:
+      h1: {members: [delaware, de_worker], state_code: DE, de_ssp_living_arrangement: CERTIFIED_RESIDENTIAL_CARE_HOME}
+      h2: {members: [district, dc_worker], state_code: DC}
+  output:
+    # 416.420 and SI 01320.430 D. Limits are 85 + 2 x (1491 + 448)
+    # and 85 + 2 x (1491 + 1717). March is one cent below and uses
+    # January's zero wages. June and September fail at and above the limit.
+    # April uses February pay. 1939 - (3700 - 85)/2 = 131.50 in DE,
+    # and 3208 - (5200 - 85)/2 = 650.50 in DC, below both individual caps.
+    de_ssp:
+      2026-03: [140.0000, 0.0000, 0.0000, 0.0000]
+      2026-04: [131.5000, 0.0000, 0.0000, 0.0000]
+      2026-06: [0.0000, 0.0000, 0.0000, 0.0000]
+      2026-09: [0.0000, 0.0000, 0.0000, 0.0000]
+    dc_ossp:
+      2026-03: [0.0000, 0.0000, 681.0000, 0.0000]
+      2026-04: [0.0000, 0.0000, 650.5000, 0.0000]
+      2026-06: [0.0000, 0.0000, 0.0000, 0.0000]
+      2026-09: [0.0000, 0.0000, 0.0000, 0.0000]

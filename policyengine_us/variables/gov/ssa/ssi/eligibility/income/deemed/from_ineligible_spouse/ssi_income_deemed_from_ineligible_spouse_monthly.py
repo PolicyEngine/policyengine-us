@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input impo
     annual_input,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_spouse._ssi_monthly_spousal_deeming import (
+    payment_spouse_income,
     ssi_spouse_deemed_income,
 )
 
@@ -14,6 +15,7 @@ class ssi_income_deemed_from_ineligible_spouse_monthly(Variable):
     definition_period = MONTH
     unit = USD
     reference = (
+        "https://www.ecfr.gov/current/title-20/section-416.420",
         "https://www.ssa.gov/OP_Home/cfr20/416/416-1163.htm",
         "https://secure.ssa.gov/poms.nsf/lnx/0501320150",
         "https://secure.ssa.gov/poms.nsf/lnx/0501320400",
@@ -22,7 +24,11 @@ class ssi_income_deemed_from_ineligible_spouse_monthly(Variable):
         "Monthly combined countable income less the claimant's own countable "
         "income when spousal deeming applies. Both budgets include the "
         "claimant's in-kind support before applying one general exclusion. "
-        "Supplied legacy annual deemed income takes precedence."
+        "Supplied legacy annual deemed income takes precedence. With all twelve "
+        "spouse wages entered, current income tests eligibility. Continuing "
+        "payments use wages two months earlier. January and February use last "
+        "November and December respectively, substituting January wages for "
+        "each missing entry. The first two months after a gap use current wages."
     )
 
     def formula(person, period, parameters):
@@ -32,12 +38,13 @@ class ssi_income_deemed_from_ineligible_spouse_monthly(Variable):
         if supplied is not None:
             return supplied / MONTHS_IN_YEAR
 
-        return income_deemed_from_ineligible_spouse(
+        current = income_deemed_from_ineligible_spouse(
             person,
             period,
             parameters,
             person("ssi_in_kind_support_and_maintenance_monthly", period),
         )
+        return payment_spouse_income(person, period, parameters, current)
 
 
 def income_deemed_from_ineligible_spouse(person, period, parameters, in_kind_support):

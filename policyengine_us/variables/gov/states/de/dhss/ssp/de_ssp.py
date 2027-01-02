@@ -35,6 +35,12 @@ class de_ssp(Variable):
         supplement = max_(0, per_person_amount - reduction)
         # SI 01320.430 D compares state awards before applying the federal cap.
         deeming = person("is_ssi_spousal_deeming_applies_monthly", period)
+        # A state-only payment can still carry a reduction from spouse wages
+        # two months earlier after current wages fall below the deeming limit.
+        if has_input_for_period(person.simulation, "monthly_employment_income", period):
+            deeming = deeming | (
+                person("ssi_income_deemed_from_ineligible_spouse_monthly", period) > 0
+            )
         if deeming.any():
             own_balance = person("uncapped_ssi_without_spousal_deeming", period)
             individual = max_(0, p.individual - max_(0, -own_balance))

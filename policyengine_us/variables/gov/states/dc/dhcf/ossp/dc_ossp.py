@@ -29,6 +29,12 @@ class dc_ossp(Variable):
         income_excess = max_(0, -uncapped_ssi)
         supplement = max_(0, payment_standard - income_excess)
         deeming = person("is_ssi_spousal_deeming_applies_monthly", period)
+        # Earlier wages can still reduce a state-only payment after the
+        # current month's wages fall below the deeming limit.
+        if has_input_for_period(person.simulation, "monthly_employment_income", period):
+            deeming = deeming | (
+                person("ssi_income_deemed_from_ineligible_spouse_monthly", period) > 0
+            )
         if deeming.any():
             # SI 01320.430 D uses the full couple rate for the claimant's
             # arrangement, even when the spouse is outside the facility.
