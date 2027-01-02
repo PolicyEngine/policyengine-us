@@ -3,6 +3,9 @@ from policyengine_us.tools.marital_units import couples_by_household
 from policyengine_us.variables.gov.states.ak.dpa.atap.ak_atap_assistance_unit_size import (
     _unit_roles,
 )
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
@@ -35,7 +38,8 @@ class ak_atap_outside_grown_child(Variable):
     def formula(person, period, parameters):
         year = period.this_year
         limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-        age = person("age", year)
+        # Count the sibling's income while they are still under the limit.
+        age = each_age_in_month(person, period)
         secondary = person("is_in_secondary_school", year)
         child = age < where(secondary, limit.student, limit.non_student)
 

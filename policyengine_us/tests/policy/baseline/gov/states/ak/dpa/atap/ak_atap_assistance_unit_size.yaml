@@ -217,3 +217,21 @@
     ak_atap_assistance_unit_size: {2026-01: 2}
     ak_atap_countable_income: {2026-01: 1_885.7500}
     ak_atap: {2026-01: 0}
+
+- name: Retained survivor benefits of a sibling filing separately and turning 18 in December
+  period: 2026
+  input:
+    <<: *birthday
+    people:
+      parent: {<<: *parent, age: 40}
+      pupil: {<<: *part, is_tax_unit_dependent: true}
+      sibling: {<<: *sibling, is_tax_unit_head: true, survivor_benefits: 24_000}
+    tax_units:
+      a: {members: [parent, pupil]}
+      b: {members: [sibling]}
+  output:
+    # Under 7 AAC 45.325 and 45.335, 24,000 / 12 = 2,000 counts at 17.
+    # 11 × max(0, 1,908 - 2,000) = 0. No qualifying child in December.
+    ak_atap_outside_grown_child: {2026-11: [false, true, false], 2026-12: [false, true, true]}
+    ak_atap_countable_income: {2026-01: 2_000.0000, 2026-11: 2_000.0000, 2026-12: 0.0000}
+    ak_atap: 0
