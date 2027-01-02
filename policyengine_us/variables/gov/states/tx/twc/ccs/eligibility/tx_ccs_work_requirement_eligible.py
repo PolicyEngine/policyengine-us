@@ -15,6 +15,7 @@ from policyengine_us.variables.gov.states.tx.twc.ccs.tx_ccs_teen_parent_applican
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
+    co_resident_parent_indices,
     group_member_indices,
     household_member_indices,
     linked_child_count,
@@ -84,37 +85,57 @@ def parent_by_count(person, period, child, linked, first, second):
     parent_1 = person("parent_1_id", year)
     parent_2 = person("parent_2_id", year)
     open_slot = (parent_1 == 0) | (parent_2 == 0)
-    person_id = person("person_id", year)
     eligible = person("tx_ccs_eligible_child", period)
     index = np.arange(person.count)
     linked_outside = person.filled_array(False)
     possible_grown = np.zeros(person.count, dtype=int)
-    outside = np.zeros(person.count, dtype=int)
+    # Every named child uses one count, even across units or at close ages.
+    resident_first, resident_second = co_resident_parent_indices(person, year)
+    named_count = linked_child_count(person, year)
+    outside = named_count.copy()
     available = np.zeros(person.count, dtype=int)
-    for member in household_member_indices(person):
+
+    def outside_option(member):
         gap = age - age[member]
-        younger = (member >= 0) & (gap >= PARENT_AGE_GAP)
+        named = (resident_first[member] == index) | (resident_second[member] == index)
+        same_unit = unit[member] == unit
+        grown = same_unit & linked[member] & (gap >= 11)
+        option = (
+            (member >= 0)
+            & (member != index)
+            & ~named
+            & ~(same_unit & child[member])
+            & (open_slot[member] | (parent_1[member] == parent_2[member]))
+            & (eligible[member] | (gap >= PARENT_AGE_GAP) | grown)
+        )
+        return option, option & grown
+
+    for member in household_member_indices(person):
         same_unit = (member >= 0) & (unit[member] == unit)
         in_family = child[member] & same_unit
         named = (first[member] == index) | (second[member] == index)
         linked_outside |= same_unit & eligible[member] & ~in_family & named
-        # Two distinct IDs can rule out this adult even for absent parents.
-        possible = (
-            open_slot[member]
-            | (parent_1[member] == parent_2[member])
-            | (parent_1[member] == person_id)
-            | (parent_2[member] == person_id)
-        )
-        # An adoptive or step-parent can be only eleven years older.
-        grown = same_unit & linked[member] & (gap >= 11) & possible
-        possible_grown += grown & ~named & ~in_family
-        outside += ~in_family & possible & (younger | grown)
-        available += younger & in_family & open_slot[member]
+        option, grown = outside_option(member)
+        possible_grown += grown
+        outside += option
+        available += in_family & open_slot[member] & ~named & (member != index)
+
+    # An adult whose count needs every option leaves no choice about
+    # those slots. A child with two open slots can still take two parents.
+    needs_all = (count > named_count) & (count == outside + available)
+    if np.any(needs_all):
+        slots = (parent_1 == 0).astype(int) + (parent_2 == 0)
+        for member in household_member_indices(person):
+            option, grown = outside_option(member)
+            taken = person.household.sum(needs_all & option)
+            reserved = option & ~needs_all & (taken == slots[member]) & (taken > 0)
+            outside -= reserved
+            possible_grown -= reserved & grown
     # When the missing link could be to either generation, retain a
     # parent already named by another eligible child in this unit.
     required = outside - where(linked_outside, possible_grown, 0)
     return (
-        (count > linked_child_count(person, year))
+        (count > named_count)
         & (count > required)
         & (available > 0)
         & (count <= outside + available)
@@ -129,8 +150,9 @@ class tx_ccs_work_requirement_eligible(Variable):
         "Enter parent_1_id and parent_2_id for the child and for a parent "
         "living with a grandparent, using each parent's person_id. Without "
         "links ruling them out, grandparents who file still count. "
-        "The own-child count considers possible children at least 12 years "
-        "younger, or 11 years for a named parent of a child in care. "
+        "Named children count regardless of age. A count can identify a "
+        "parent of a child in care even at a close age, including when "
+        "another adult's count requires the last open slot outside care. "
         "When either generation could explain the count, an adult named "
         "by another eligible child still counts. Enter the missing parent "
         "ID on the grown parent or on the child in care to resolve this. "

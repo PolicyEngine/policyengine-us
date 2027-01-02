@@ -729,3 +729,127 @@
     # Both children outside care can explain the count. §809.50(a)(1):
     # 35 >= 25. §809.19(a)(2)(B): 12 × (300 - 29.72).
     tx_ccs: 3_243.3600
+
+- name: Dallas constrained counts reserve the last outside slot in only one home
+  period: 2026
+  input:
+    people:
+      worker: &two_children {<<: *sole, own_children_in_household: 2}
+      other: *second
+      child: *preschool
+      sibling: &closed {<<: *eight, parent_2_id: 91}
+      oldest: &open {<<: *ten, parent_1_id: 92, parent_2_id: 0}
+      adult: *sole
+      guest: *second
+      kid: *preschool
+      older: *closed
+      last: *open
+    marital_units:
+      <<: *separate
+      e: {members: [oldest]}
+      f: {members: [adult]}
+      g: {members: [guest]}
+      h: {members: [kid]}
+      i: {members: [older]}
+      j: {members: [last]}
+    tax_units:
+      a: {members: *all_five}
+      b: {members: &alternative [adult, guest, kid, older, last]}
+    spm_units:
+      a: &small_bill {<<: *review, spm_unit_pre_subsidy_childcare_expenses: 2_400}
+      b: {<<: *small_bill, members: *alternative}
+    households:
+      a: {<<: *home, members: *all_five}
+      b: {<<: *home, members: *alternative}
+  output:
+    # Only the first worker needs the ten-year-old's open slot.
+    # §809.50(a): 35 + 0 < 50, but 35 >= 25 with one identified parent.
+    # §809.19: 12 × (2,400 / 12 - 29.72).
+    tx_ccs: [0.0000, 2_043.3600]
+
+- name: Dallas constrained counts identify both parents at fifty hours
+  period: 2020
+  input:
+    <<: *five_people
+    people:
+      worker: {<<: *two_children, weekly_hours_worked: 20}
+      other: {<<: *second, weekly_hours_worked: 30}
+      child: *preschool
+      sibling: *closed
+      oldest: *open
+    spm_units: {a: *small_bill}
+  output:
+    # §809.50(a)(2): 20 + 30 = 50. §809.19 with April and May waived:
+    # 10 × (2,400 / 12 - 29.72) + 2 × 200.
+    tx_ccs: 2_102.8000
+
+- name: Dallas constrained counts require the care child eleven years younger
+  period: 2026
+  input: &young_parent
+    <<: *four_people
+    people: &care_gap
+      worker: *sole
+      other: &young {<<: *second, age: 22}
+      child: &eleven {<<: *preschool, age: 11}
+      sibling: *closed
+    spm_units: {a: {<<: *small_bill, members: *group}}
+  output:
+    # §809.50(a)(2): 35 + 0 < 50.
+    tx_ccs: 0.0000
+
+- name: Dallas constrained counts include the younger parent at fifty hours
+  period: 2026
+  input:
+    <<: *young_parent
+    people:
+      <<: *care_gap
+      worker: &twenty_hours {<<: *sole, weekly_hours_worked: 20}
+      other: &thirty_hours {<<: *young, weekly_hours_worked: 30}
+  output:
+    # §809.50(a)(2): 20 + 30 = 50. §809.19: 12 × (200 - 29.72).
+    tx_ccs: 2_043.3600
+
+- name: Dallas constrained counts include a named outside child eleven years younger
+  period: 2026
+  input:
+    <<: *young_parent
+    people: &outside_gap
+      <<: *care_gap
+      child: *preschool
+      sibling: {<<: *closed, age: 11}
+  output:
+    # §809.50(a)(2): 35 + 0 < 50.
+    tx_ccs: 0.0000
+
+- name: Dallas constrained counts with the outside link at fifty hours
+  period: 2027
+  input:
+    <<: *young_parent
+    people: {<<: *outside_gap, worker: *twenty_hours, other: *thirty_hours}
+  output:
+    # §809.50(a)(2): 20 + 30 = 50. §809.19: 12 × (200 - 29.72).
+    tx_ccs: 2_043.3600
+
+- name: Dallas constrained counts at a ten-year gap and forty-nine hours
+  period: 2026
+  input:
+    <<: *young_parent
+    people:
+      <<: *care_gap
+      worker: {<<: *sole, weekly_hours_worked: 19}
+      other: {<<: *thirty_hours, age: 21}
+  output:
+    # §809.50(a)(2): 19 + 30 = 49 < 50.
+    tx_ccs: 0.0000
+
+- name: Dallas constrained counts at a twelve-year gap and fifty-one hours
+  period: 2026
+  input:
+    <<: *young_parent
+    people:
+      <<: *outside_gap
+      worker: {<<: *sole, weekly_hours_worked: 21}
+      other: {<<: *thirty_hours, age: 23}
+  output:
+    # §809.50(a)(2): 21 + 30 = 51 > 50. §809.19: 12 × (200 - 29.72).
+    tx_ccs: 2_043.3600
