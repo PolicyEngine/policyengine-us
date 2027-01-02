@@ -1247,7 +1247,9 @@
       parent: {<<: *resident_mother, age: 28}
       younger: {<<: *six, age: 17, parent_2_id: 9}
   output:
-    ma_tafdc_assistance_unit_member: {2026-01: [false, true, true]}
+    # 704.305(A)(1)(b) includes the resident mother. Her return identifies
+    # her as the claimant even though the age gap cannot establish parenthood.
+    ma_tafdc_assistance_unit_member: {2026-01: [true, true, true]}
 
 - name: At twelve years a repeated absent ID leaves a parent slot open
   keywords: [resident_parent]
@@ -1291,4 +1293,249 @@
     households:
       home: {members: *four_residents, state_code: MA}
   output:
-    ma_tafdc_assistance_unit_member: {2026-01: [false, true, true, true]}
+    # 704.305(A)(1)(b) includes the resident mother claiming the child.
+    # The other adults' roles remain unresolved, so both stay in the model.
+    ma_tafdc_assistance_unit_member: {2026-01: [true, true, true, true]}
+
+# 704.281(A)-(B). The maximum is 12 * 901 + 2 * 500 = 11,812.
+# Each partial month counts (900 - 200) / 2 = 350 at $900 pay.
+- name: Six months entered without an aid entry
+  keywords: [aid_year]
+  period: 2026
+  input: &no_aid_entry
+    <<: *client
+    people: &six_month_family
+      <<: *family
+      parent: &six_month_worker {age: 35, employment_income_before_lsr: 10_800, ma_tafdc_full_disregard_months: 6}
+    spm_units:
+      unit: {members: *members}
+  output:
+    ma_tafdc: 9_712.0000  # 11,812 - 6 * 350
+
+- name: Six months entered at higher pay without an aid entry
+  keywords: [aid_year]
+  period: 2026
+  input:
+    <<: *no_aid_entry
+    people: {<<: *family, parent: {<<: *six_month_worker, employment_income_before_lsr: 13_200}}
+  output:
+    ma_tafdc: 9_112.0000  # 11,812 - 6 * (1,100 - 200) / 2
+
+- name: Three months entered without an aid entry
+  keywords: [aid_year]
+  period: 2026
+  input:
+    <<: *no_aid_entry
+    people: {<<: *family, parent: {<<: *six_month_worker, ma_tafdc_full_disregard_months: 3}}
+  output:
+    ma_tafdc: 8_662.0000  # 11,812 - 9 * 350
+
+- name: Zero months entered without an aid entry
+  keywords: [aid_year]
+  period: 2026
+  input:
+    <<: *no_aid_entry
+    people: {<<: *family, parent: {<<: *six_month_worker, ma_tafdc_full_disregard_months: 0}}
+  output:
+    ma_tafdc: 7_612.0000  # 11,812 - 12 * 350
+
+- name: Six months entered while enrolled
+  keywords: [aid_year]
+  period: 2026
+  input:
+    <<: *client
+    people: *six_month_family
+  output:
+    ma_tafdc: 9_712.0000  # 11,812 - 6 * 350
+
+- name: No months or aid entry
+  keywords: [aid_year]
+  period: 2026
+  input:
+    <<: *no_aid_entry
+    people: {<<: *family, parent: {age: 35, employment_income_before_lsr: 10_800}}
+  output:
+    ma_tafdc: 9_712.0000  # Default six months, 11,812 - 6 * 350.
+
+- name: Family without an aid entry followed by an enrolled family
+  keywords: [aid_year]
+  period: 2026
+  input: &six_month_pair
+    <<: *pair
+    people:
+      <<: *six_month_family
+      other: *six_month_worker
+      big: &eight_year_old {age: 8}
+      small: &five_year_old {age: 5}
+    spm_units:
+      first: &no_entry_unit {members: *members}
+      second: &enrolled_unit {members: *others, is_tanf_enrolled: true}
+  output:
+    ma_tafdc: [9_712.0000, 9_712.0000]  # Each gets 11,812 - 6 * 350.
+
+- name: Enrolled family followed by a family without an aid entry
+  keywords: [aid_year]
+  period: 2026
+  input:
+    <<: *six_month_pair
+    people:
+      other: *six_month_worker
+      big: *eight_year_old
+      small: *five_year_old
+      parent: *six_month_worker
+      older: *eight_year_old
+      younger: *five_year_old
+    spm_units: {first: *enrolled_unit, second: *no_entry_unit}
+    households:
+      first: {members: *others, state_code: MA}
+      second: {members: *members, state_code: MA}
+  output:
+    ma_tafdc: [9_712.0000, 9_712.0000]  # Each gets 11,812 - 6 * 350.
+
+- name: Adoptive mother claims a seventeen-year-old naming an absent parent
+  keywords: [aid_year]
+  period: 2026
+  input:
+    <<: *resident
+    people:
+      <<: *residents
+      parent: {<<: *resident_mother, age: 28}
+      younger: {<<: *six, age: 17}
+  output:
+    # 704.305(A)(1)(b) includes the mother. 704.281(B) counts
+    # (1,710 - 200) / 2 = 755 > 753 for two.
+    ma_tafdc: 0.0000
+
+- name: Mother claims a child while her adult brother files separately
+  keywords: [aid_year]
+  period: 2021
+  input: &four_resident_home
+    people:
+      parent: {<<: *resident_mother, age: 38}
+      older: {<<: *grandparent, own_children_in_household: 2}
+      younger: *six
+      adult: {age: 20, person_id: 4, parent_1_id: 2, own_children_in_household: 0}
+    tax_units:
+      <<: *resident_returns
+      adult: {members: [adult]}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [older]}
+      third: {members: [younger]}
+      fourth: {members: [adult]}
+    spm_units:
+      unit: {members: *four_residents, is_tanf_enrolled: true}
+    households:
+      home: {members: *four_residents, state_code: MA}
+  output:
+    # 704.305(A)(1) leaves mother and child. 755 exceeds both
+    # 2021 two-person standards (580 and 629).
+    ma_tafdc: 0.0000
+
+- name: A fourth adult leaves the mother's child count ambiguous
+  keywords: [aid_year]
+  period: 2026
+  input:
+    <<: *four_resident_home
+    people:
+      <<: *residents
+      parent: {<<: *resident_mother, employment_income_before_lsr: 14_400}
+      adult: {age: 20, person_id: 4}
+  output:
+    # 704.281(B) counts (1,200 - 200) / 2 = 500. With four retained,
+    # 12 * (1,043 - 500) + 500. Under 704.305(A)(1) only two belong,
+    # giving 12 * (753 - 500) + 500 = 3,536.
+    ma_tafdc: 7_016.0000
+
+- name: Mother claims a child without reporting a child count
+  keywords: [aid_year]
+  period: 2026
+  input:
+    <<: *resident
+    people:
+      <<: *residents
+      parent: {age: 32, person_id: 1, parent_1_id: 2, employment_income_before_lsr: 20_520, ma_tafdc_full_disregard_months: 0}
+  output:
+    ma_tafdc: 0.0000  # 704.305(A)(1)(b) includes her, 755 > 753.
+
+- name: Father linked to his mother is married to the named parent
+  keywords: [aid_year]
+  period: 2026
+  input:
+    people:
+      father: {age: 27, person_id: 1, parent_1_id: 4, employment_income_before_lsr: 25_200, ma_tafdc_full_disregard_months: 0}
+      mother: {age: 25, person_id: 2}
+      baby: {age: 1, person_id: 3, parent_1_id: 2}
+      grandmother: {age: 52, person_id: 4}
+    tax_units:
+      family: {members: [father, mother, baby]}
+      separate: {members: [grandmother]}
+    marital_units:
+      couple: {members: [father, mother]}
+      child: {members: [baby]}
+      separate: {members: [grandmother]}
+    spm_units:
+      unit: {members: &with_grandmother [father, mother, baby, grandmother], is_tanf_enrolled: true}
+    households:
+      home: {members: *with_grandmother, state_code: MA}
+  output:
+    # Both parents belong under 704.305(A)(1)(b). (2,100 - 200) / 2 = 950 > 901.
+    ma_tafdc: 0.0000
+
+- name: School attendance unanswered at eighteen
+  keywords: [aid_year]
+  period: 2026
+  input: &school_home
+    <<: *client
+    people: &school_family
+      parent: {age: 45, person_id: 1}
+      older: &eighteen {age: 18, person_id: 2, parent_1_id: 1}
+      younger: {age: 10, person_id: 3, parent_1_id: 1}
+  output:
+    # Preserve three members but only one confirmed dependent, 12 * 901 + 500.
+    ma_tafdc: 11_312.0000
+
+- name: Secondary school explicitly ruled out at eighteen
+  keywords: [aid_year]
+  period: 2026
+  input:
+    <<: *school_home
+    people: {<<: *school_family, older: {<<: *eighteen, is_in_secondary_school: false}}
+  output:
+    ma_tafdc: 9_536.0000  # 703.200 and 704.305, 12 * 753 + 500.
+
+- name: Secondary school confirmed at eighteen
+  keywords: [aid_year]
+  period: 2026
+  input:
+    <<: *school_home
+    people: {<<: *school_family, older: {<<: *eighteen, is_in_secondary_school: true}}
+  output:
+    ma_tafdc: 11_812.0000  # 703.200 and 704.305, 12 * 901 + 2 * 500.
+
+- name: One full month without an aid entry
+  keywords: [aid_year]
+  period: 2026
+  input:
+    <<: *no_aid_entry
+    people: {<<: *family, parent: {<<: *six_month_worker, ma_tafdc_full_disregard_months: 1}}
+  output:
+    ma_tafdc: 7_962.0000  # 704.281, 11,812 - 11 * 350.
+
+- name: Five full months without an aid entry
+  keywords: [aid_year]
+  period: 2026
+  input:
+    <<: *no_aid_entry
+    people: {<<: *family, parent: {<<: *six_month_worker, ma_tafdc_full_disregard_months: 5}}
+  output:
+    ma_tafdc: 9_362.0000  # 704.281, 11,812 - 7 * 350.
+
+- name: Seven entered months without an aid entry are capped at six
+  keywords: [aid_year]
+  period: 2026
+  input:
+    <<: *no_aid_entry
+    people: {<<: *family, parent: {<<: *six_month_worker, ma_tafdc_full_disregard_months: 7}}
+  output:
+    ma_tafdc: 9_712.0000  # 704.281(A), 11,812 - 6 * 350.

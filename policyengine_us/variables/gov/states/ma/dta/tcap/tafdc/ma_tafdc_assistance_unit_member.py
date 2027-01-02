@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
@@ -118,8 +119,34 @@ class ma_tafdc_assistance_unit_member(Variable):
         dependent_parent = parent_of_dependent(person, period, child & related)
         candidate = separate & ~child & ~dependent_parent & ~pregnant & ~linked
         inferred = candidate & (person.spm_unit.sum(candidate) == 1)
-        grown_child = ~child & (linked | known_child | inferred) & ~teen_unit
-        # A grown sibling's own adult children do not make the sibling
-        # the parent of a dependent in this assistance unit.
-        parent = where(grown_child, dependent_parent, parent)
+        settled = (age >= p.student_dependent) | reported(
+            person, "is_in_secondary_school", year
+        )
+        grown_child = ~child & settled & (linked | known_child | inferred) & ~teen_unit
+        # A return can identify a possible parent when the dependent has
+        # no link in the unit and room for another parent.
+        id_1 = person("parent_1_id", year)
+        id_2 = person("parent_2_id", year)
+        open_slot = (id_1 == 0) | (id_2 == 0) | (id_1 == id_2)
+        unplaced = (
+            child
+            & related
+            & person("is_tax_unit_dependent", year)
+            & ~linked
+            & open_slot
+        )
+        claims = (
+            person("is_tax_unit_head", year)
+            & person.tax_unit.any(unplaced)
+            & ~known_child
+        )
+        kept = dependent_parent | claims
+        # An age-based pairing could be a parent and a grown child.
+        kept = kept | (
+            (person.marital_unit.nb_persons() == 2)
+            & ~person.marital_unit("is_couple_inferred_from_ages", year)
+            & person.marital_unit.any(kept)
+            & ~known_child
+        )
+        parent = where(grown_child, kept, parent)
         return ((~child | related) & ~grown_child) | parent | pregnant
