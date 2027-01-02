@@ -65,6 +65,11 @@ def own_dependents(tax_unit, period):
 
 
 def net_529_contributions(tax_unit, period):
+    # 2017 Minn. Laws, 1st Spec. Sess., ch. 1, art. 1, sec. 7.
+    # The subtraction starts in the same tax year as the credit.
+    # https://www.revisor.mn.gov/laws/2017/1/1/#laws.1.7.0
+    if period.start.year < 2017:
+        return tax_unit.filled_array(0.0)
     # Schedule M1529, line 1 counts only what the filer and spouse paid.
     person = tax_unit.members
     payments = person("investment_in_529_plan_indv", period)
