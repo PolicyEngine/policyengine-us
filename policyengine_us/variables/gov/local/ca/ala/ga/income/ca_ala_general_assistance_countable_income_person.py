@@ -3,7 +3,7 @@ from policyengine_us.variables.gov.local.ca.ala.ga.eligibility.ca_ala_general_as
     capi_spouse_without_schedule,
 )
 from policyengine_us.variables.gov.states.ca.cdss.capi.ca_capi_person import (
-    ca_capi_person,
+    capi_amount,
 )
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
@@ -23,7 +23,7 @@ def capi_in_month(person, month, parameters, status_allowed):
     if np.any(entered) and not np.all(unit_entered):
         calculated = where(
             person("ca_capi_eligible_person", month.this_year),
-            ca_capi_person.formula(person, month, parameters),
+            capi_amount(person, month, parameters),
             0,
         )
         amount = where(unit_entered, amount, calculated)
