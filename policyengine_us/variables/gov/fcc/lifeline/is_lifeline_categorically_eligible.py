@@ -91,69 +91,82 @@ class is_lifeline_categorically_eligible(Variable):
     ]
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.fcc.lifeline
-        household = spm_unit.household
-        is_on_tribal_land = household("is_on_tribal_land", period)
-        # 47 CFR 54.409(a)(2) asks which benefits the household receives. The sign-up
-        # month is not an input, so any month counts. A subscriber must report losing
-        # the benefit (54.410(d)(3)(ii)), but the discount here runs all year.
-        programs = p.categorical_eligibility
-        special = {
-            "medicaid_enrolled",
-            "liheap",
-            "tanf",
-            "receives_tanf",
-            "received_federal_free_lunch",
-        }
-        other_programs = [name for name in programs if name not in special]
-        non_tribal_lifeline_programs = any_month(spm_unit, period, other_programs)
-        tribal_programs = p.tribal_categorical_eligibility
-        # Annual amounts have no receipt month. Use the January list.
-        if "liheap" in programs and has_input_for_period(
-            spm_unit.simulation, "liheap", period
-        ):
-            # Modeled regular payments only start in 2023.
-            non_tribal_lifeline_programs |= spm_unit("liheap", period) > 0
-        if "tanf" in programs:
-            any_report = np.zeros(spm_unit.count, dtype=bool)
-            listed_report = np.zeros(spm_unit.count, dtype=bool)
-            for month in period.get_subperiods(MONTH):
-                receipt = spm_unit("receives_tanf", month)
-                any_report |= receipt
-                if "receives_tanf" in parameters(month).gov.fcc.lifeline.categorical_eligibility:
-                    listed_report |= receipt
-            # TANF can miss income supplied only as a gross total.
-            person = spm_unit.members
-            entered_gross = spm_unit.any(
-                reported(person, "irs_gross_income", period)
-                | reported(person, "fcc_gross_income_person", period)
-            )
-            non_tribal_lifeline_programs |= listed_report | (
-                (spm_unit("tanf", period) > 0)
-                & ~(any_report & ~listed_report)
-                & (~entered_gross | reported(spm_unit, "tanf", period))
-            )
-            tribal_programs = [name for name in tribal_programs if name != "tanf"]
-        if "received_federal_free_lunch" in programs:
-            non_tribal_lifeline_programs |= federal_free_lunch(
-                spm_unit, period, parameters
-            )
-        if "medicaid_enrolled" in programs:
-            # D.C. Law 26-189 § 5123 provides local Alliance coverage.
-            # Under 47 CFR 54.409(a)(2), the same person must qualify
-            # for federal Medicaid and be enrolled in the District.
-            person = spm_unit.members
-            in_dc = person.household("state_code_str", period) == "DC"
-            enrolled = medicaid_enrollment_for_wic_and_lifeline(person, period)
-            federal_status = person(
-                "is_federal_medicaid_immigration_status_eligible", period
-            )
-            non_tribal_lifeline_programs |= spm_unit.any(
-                enrolled & (~in_dc | federal_status)
-            )
-        tribal_lifeline_programs = any_month(spm_unit, period, tribal_programs)
-        # 47 CFR 54.409(b): households on Tribal lands qualify through the
-        # standard programs in (a) or through the Tribal-specific programs.
-        return non_tribal_lifeline_programs | (
-            is_on_tribal_land & tribal_lifeline_programs
+        eligible = other_lifeline_programs(spm_unit, period, parameters)
+        programs = parameters(period).gov.fcc.lifeline.categorical_eligibility
+        if "tanf" not in programs:
+            return eligible
+        any_report, listed_report = tanf_reports(spm_unit, period, parameters)
+        # TANF can miss income supplied only as a gross total.
+        person = spm_unit.members
+        entered_gross = spm_unit.any(
+            reported(person, "irs_gross_income", period)
+            | reported(person, "fcc_gross_income_person", period)
         )
+        annual = (
+            (spm_unit("tanf", period) > 0)
+            & ~(any_report & ~listed_report)
+            & (~entered_gross | reported(spm_unit, "tanf", period))
+        )
+        tribal = spm_unit.household("is_on_tribal_land", period)
+        return eligible | annual | listed_report | (tribal & any_report)
+
+
+def tanf_reports(spm_unit, period, parameters):
+    any_report = np.zeros(spm_unit.count, dtype=bool)
+    listed_report = np.zeros(spm_unit.count, dtype=bool)
+    for month in period.get_subperiods(MONTH):
+        receipt = spm_unit("receives_tanf", month)
+        any_report |= receipt
+        if (
+            "receives_tanf"
+            in parameters(month).gov.fcc.lifeline.categorical_eligibility
+        ):
+            listed_report |= receipt
+    return any_report, listed_report
+
+
+def other_lifeline_programs(spm_unit, period, parameters):
+    p = parameters(period).gov.fcc.lifeline
+    household = spm_unit.household
+    is_on_tribal_land = household("is_on_tribal_land", period)
+    # Monthly TANF reports limit the discount only when no other route applies.
+    programs = p.categorical_eligibility
+    special = {
+        "medicaid_enrolled",
+        "liheap",
+        "tanf",
+        "receives_tanf",
+        "received_federal_free_lunch",
+    }
+    other_programs = [name for name in programs if name not in special]
+    non_tribal_lifeline_programs = any_month(spm_unit, period, other_programs)
+    tribal_programs = p.tribal_categorical_eligibility
+    # Annual amounts have no receipt month. Use the January list.
+    if "liheap" in programs and has_input_for_period(
+        spm_unit.simulation, "liheap", period
+    ):
+        # Modeled regular payments only start in 2023.
+        non_tribal_lifeline_programs |= spm_unit("liheap", period) > 0
+    if "tanf" in programs:
+        tribal_programs = [
+            name for name in tribal_programs if name not in ("tanf", "receives_tanf")
+        ]
+    if "received_federal_free_lunch" in programs:
+        non_tribal_lifeline_programs |= federal_free_lunch(spm_unit, period, parameters)
+    if "medicaid_enrolled" in programs:
+        # D.C. Law 26-189 § 5123 provides local Alliance coverage.
+        # Under 47 CFR 54.409(a)(2), the same person must qualify
+        # for federal Medicaid and be enrolled in the District.
+        person = spm_unit.members
+        in_dc = person.household("state_code_str", period) == "DC"
+        enrolled = medicaid_enrollment_for_wic_and_lifeline(person, period)
+        federal_status = person(
+            "is_federal_medicaid_immigration_status_eligible", period
+        )
+        non_tribal_lifeline_programs |= spm_unit.any(
+            enrolled & (~in_dc | federal_status)
+        )
+    tribal_lifeline_programs = any_month(spm_unit, period, tribal_programs)
+    # 47 CFR 54.409(b): households on Tribal lands qualify through the
+    # standard programs in (a) or through the Tribal-specific programs.
+    return non_tribal_lifeline_programs | (is_on_tribal_land & tribal_lifeline_programs)
