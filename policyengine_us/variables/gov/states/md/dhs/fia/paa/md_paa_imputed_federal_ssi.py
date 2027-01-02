@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusi
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._monthly_input import (
     monthly_input,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    ssi_abd_couple,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
     ssi_age_reached,
     ssi_payment_deferred,
@@ -40,9 +43,11 @@ class md_paa_imputed_federal_ssi(Variable):
         imputed_ssi = person("ssi_if_takes_up", period)
         # The fallbacks start with the applicant's own federal earnings,
         # including the SSI self-employment deduction and student exclusion.
-        separate = person("ssi_claim_is_joint", period.this_year) & (
-            ssi_facility_separates_spouses(person, period)
-        )
+        # A facility also separates spouses without a joint claim.
+        separate = (
+            person("ssi_claim_is_joint", period.this_year)
+            & ssi_facility_separates_spouses(person, period)
+        ) | ssi_abd_couple(person, period, separated=True)
         earned = where(
             separate,
             person("ssi_earned_income", period),

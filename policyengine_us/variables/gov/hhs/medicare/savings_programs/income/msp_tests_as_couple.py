@@ -8,6 +8,7 @@ from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_spo
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
+    ssi_abd_couple,
 )
 
 
@@ -72,6 +73,14 @@ class msp_tests_as_couple(Variable):
         couple_fpg = individual_fpg + fpg.additional_person[state_group]
         deemed_test_is_stricter = (
             deemed_countable * individual_fpg > own_countable * couple_fpg
+        )
+        # Two aged, blind or disabled spouses of whom one fails SSI's citizenship
+        # test have no joint claim (416.1801(c)). A medical facility or a public
+        # institution separates them all the same.
+        abd = person("is_ssi_aged_blind_disabled", year)
+        abd_spouses = abd & (spouse >= 0) & abd[np.maximum(spouse, 0)]
+        split_by_facility = split_by_facility | (
+            abd_spouses & ~ssi_abd_couple(person, period)
         )
         apart = (
             split_by_facility

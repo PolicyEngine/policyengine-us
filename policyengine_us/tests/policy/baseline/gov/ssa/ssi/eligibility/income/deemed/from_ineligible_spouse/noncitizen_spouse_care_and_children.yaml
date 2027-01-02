@@ -1,0 +1,128 @@
+# 2026 federal benefit rates: $994 for one person, $1,491 for a couple, $30 in a facility
+# that Medicaid mostly pays for. The spouse's income is deemed above $1,491 - $994 = $497 a
+# month (20 CFR 416.1163(d)).
+- name: An entered facility arrangement leaves each spouse their own income on both sides of the rate difference.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      citizen1: {age: 70}
+      spouse1: {age: 69, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, pension_income: 5_964, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY}
+      citizen2: {age: 70}
+      spouse2: {age: 69, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, pension_income: 5_964.12, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY}
+      citizen3: {age: 70}
+      spouse3: {age: 69, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, pension_income: 19_200, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY}
+      citizen4: {age: 70, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY}
+      spouse4: {age: 69, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, pension_income: 5_964.12}
+      citizen5: {age: 70, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY}
+      spouse5: {age: 69, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, pension_income: 19_200}
+    marital_units:
+      m1: {members: [citizen1, spouse1]}
+      m2: {members: [citizen2, spouse2]}
+      m3: {members: [citizen3, spouse3]}
+      m4: {members: [citizen4, spouse4]}
+      m5: {members: [citizen5, spouse5]}
+    tax_units:
+      t1: {members: [citizen1, spouse1]}
+      t2: {members: [citizen2, spouse2]}
+      t3: {members: [citizen3, spouse3]}
+      t4: {members: [citizen4, spouse4]}
+      t5: {members: [citizen5, spouse5]}
+    households:
+      h1: {members: [citizen1, spouse1], state_code: TX}
+      h2: {members: [citizen2, spouse2], state_code: TX}
+      h3: {members: [citizen3, spouse3], state_code: TX}
+      h4: {members: [citizen4, spouse4], state_code: TX}
+      h5: {members: [citizen5, spouse5], state_code: TX}
+  output:
+    # 416.414(b)(3): the citizens have no income of their own, so 994 at home and 30 in care.
+    ssi: [994, 0, 994, 0, 994, 0, 30, 0, 30, 0]
+
+- name: Private insurance for a married 17-year-old leaves the spouse's pension subject to deeming and the citizen gets $311.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      citizen1: {age: 19, is_blind: true, is_tax_unit_head: true}
+      spouse1: {age: 17, is_blind: true, is_tax_unit_spouse: true, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 0, pension_income: 14_400, ssi_lives_in_medical_treatment_facility: true, ssi_private_insurance_helps_pay_majority_of_care: true}
+      citizen2: {age: 19, is_blind: true, is_tax_unit_head: true}
+      spouse2: {age: 17, is_blind: true, is_tax_unit_spouse: true, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 0, pension_income: 14_400}
+      citizen3: {age: 19, is_blind: true, is_tax_unit_head: true}
+      spouse3: {age: 18, is_blind: true, is_tax_unit_spouse: true, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 0, pension_income: 14_400, ssi_lives_in_medical_treatment_facility: true, ssi_private_insurance_helps_pay_majority_of_care: true}
+    marital_units:
+      m1: {members: [citizen1, spouse1]}
+      m2: {members: [citizen2, spouse2]}
+      m3: {members: [citizen3, spouse3]}
+    tax_units:
+      t1: {members: [citizen1, spouse1]}
+      t2: {members: [citizen2, spouse2]}
+      t3: {members: [citizen3, spouse3]}
+    households:
+      h1: {members: [citizen1, spouse1], state_code: TX}
+      h2: {members: [citizen2, spouse2], state_code: TX}
+      h3: {members: [citizen3, spouse3], state_code: TX}
+  output:
+    # 42 USC 1382(e)(1)(B) limits the private insurance rule to children
+    # under 18. Marriage rules out child status under 42 USC 1382c(c).
+    # In all three homes, 14,400 / 12 = 1,200 exceeds 1,491 - 994 = 497.
+    # Under 20 CFR 416.1163 each citizen gets 1,491 - (1,200 - 20) = 311.
+    # Each ineligible spouse gets zero.
+    ssi: [311, 0, 311, 0, 311, 0]
+
+- name: A child without parent IDs counts as the couple's own child for the allocation.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      citizen: {age: 70}
+      spouse: {age: 69, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, pension_income: 11_400}
+      child: {age: 8}
+    marital_units:
+      couple: {members: [citizen, spouse]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [citizen, spouse, child]}
+    households:
+      home: {members: [citizen, spouse, child], state_code: TX}
+  output:
+    # 416.1163(b): the child's allocation is 497. 950 - 497 = 453 is not above 497, so
+    # nothing is deemed.
+    ssi: [994, 0, 0]
+
+- name: A grandchild whose parent ID names a parent outside the home brings no allocation.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      citizen: {age: 70}
+      spouse: {age: 69, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, pension_income: 11_400}
+      grandchild: {age: 8, parent_1_id: 990_000}
+    marital_units:
+      couple: {members: [citizen, spouse]}
+      grandchild: {members: [grandchild]}
+    tax_units:
+      family: {members: [citizen, spouse, grandchild]}
+    households:
+      home: {members: [citizen, spouse, grandchild], state_code: TX}
+  output:
+    # 416.1160(d) counts only a child of the claimant, the spouse or the claimant's
+    # parents. 950 is above 497: 1,491 - (950 - 20) = 561.
+    ssi: [561, 0, 0]
+
+- name: Private insurance for a 19-year-old spouse also leaves the pension subject to deeming.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      citizen: {age: 19, is_blind: true, is_tax_unit_head: true}
+      spouse: {age: 19, is_blind: true, is_tax_unit_spouse: true, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 0, pension_income: 14_400, ssi_lives_in_medical_treatment_facility: true, ssi_private_insurance_helps_pay_majority_of_care: true}
+    marital_units:
+      couple: {members: [citizen, spouse]}
+    tax_units:
+      family: {members: [citizen, spouse]}
+    households:
+      home: {members: [citizen, spouse], state_code: TX}
+  output:
+    # 42 USC 1382(e)(1)(B) gives no child rate. Under 20 CFR 416.1163,
+    # 1,491 - (14,400 / 12 - 20) = 311. The ineligible spouse gets zero.
+    ssi: [311.0000, 0.0000]

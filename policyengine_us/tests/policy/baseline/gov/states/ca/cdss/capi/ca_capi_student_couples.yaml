@@ -1,0 +1,181 @@
+# POMS SI 00820.510 E.2 gives an eligible couple one student exclusion: $2,410 a month
+# and $9,730 a year in 2026. MPP 49-005(e)(3) makes a CAPI recipient's spouse an
+# eligible spouse if the spouse gets CAPI, SSI or SSP. The standard of a couple with two
+# blind spouses is $2,324.35 a month, and that of two aged spouses $2,098.83.
+- name: Two CAPI students share one student exclusion at, below and above the monthly limit.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: {age: 20, is_blind: true, is_full_time_student: true, employment_income: 16_080, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, is_tax_unit_head: true}
+      a2: {age: 21, is_blind: true, is_full_time_student: true, employment_income: 16_320, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, is_tax_unit_spouse: true}
+      b1: {age: 20, is_blind: true, is_full_time_student: true, employment_income: 4_800, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, is_tax_unit_head: true}
+      b2: {age: 21, is_blind: true, is_full_time_student: true, employment_income: 24_119.88, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, is_tax_unit_spouse: true}
+      c1: {age: 20, is_blind: true, is_full_time_student: true, employment_income: 4_800, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, is_tax_unit_head: true}
+      c2: {age: 21, is_blind: true, is_full_time_student: true, employment_income: 24_120, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, is_tax_unit_spouse: true}
+      d1: {age: 20, is_blind: true, is_full_time_student: true, employment_income: 4_800, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, is_tax_unit_head: true}
+      d2: {age: 21, is_blind: true, is_full_time_student: true, employment_income: 24_120.12, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, is_tax_unit_spouse: true}
+    marital_units:
+      a: {members: [a1, a2]}
+      b: {members: [b1, b2]}
+      c: {members: [c1, c2]}
+      d: {members: [d1, d2]}
+    tax_units:
+      a: {members: [a1, a2]}
+      b: {members: [b1, b2]}
+      c: {members: [c1, c2]}
+      d: {members: [d1, d2]}
+    spm_units:
+      a: {members: [a1, a2]}
+      b: {members: [b1, b2]}
+      c: {members: [c1, c2]}
+      d: {members: [d1, d2]}
+    households:
+      a: {members: [a1, a2], state_code: CA}
+      b: {members: [b1, b2], state_code: CA}
+      c: {members: [c1, c2], state_code: CA}
+      d: {members: [d1, d2], state_code: CA}
+  output:
+    # Wages of 1,340 + 1,360 = 2,700, then 400 + 2,009.99, 400 + 2,010 and 400 + 2,010.01.
+    # Each spouse gets half of 2,324.35 less the couple's countable income.
+    # January: (2,700 - 2,410 - 85) / 2 = 102.50. 2,324.35 - 102.50 = 2,221.85, half 1,110.925.
+    #   The others have at most 0.01 left, which the $20 exclusion covers: 1,162.175.
+    # May: 9,730 - 4 x 2,410 = 90 is left (90.04 after 4 x 2,409.99).
+    #   (2,700 - 90 - 85) / 2 = 1,262.50. 1,061.85, half 530.925.
+    #   (2,409.99 - 90.04 - 85) / 2 = 1,117.475. 1,206.875, half 603.4375.
+    #   (2,410 - 90 - 85) / 2 = 1,117.50. 1,206.85, half 603.425.
+    #   (2,410.01 - 90 - 85) / 2 = 1,117.505. 1,206.845, half 603.4225.
+    # June on: nothing is left. (2,700 - 85) / 2 = 1,307.50. 1,016.85, half 508.425.
+    #   1,162.495, 1,162.50 and 1,162.505: halves of 580.9275, 580.925 and 580.9225.
+    ca_capi_person:
+      2026-01: [1_110.925, 1_110.925, 1_162.175, 1_162.175, 1_162.175, 1_162.175, 1_162.175, 1_162.175]
+      2026-04: [1_110.925, 1_110.925, 1_162.175, 1_162.175, 1_162.175, 1_162.175, 1_162.175, 1_162.175]
+      2026-05: [530.925, 530.925, 603.4375, 603.4375, 603.425, 603.425, 603.4225, 603.4225]
+      2026-06: [508.425, 508.425, 580.9275, 580.9275, 580.925, 580.925, 580.9225, 580.9225]
+      2026-12: [508.425, 508.425, 580.9275, 580.9275, 580.925, 580.925, 580.9225, 580.9225]
+
+- name: A CAPI student shares the exclusion with a spouse paid SSI, but not with a spouse paid neither SSI nor SSP.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      citizen1: {age: 20, is_blind: true, is_full_time_student: true, employment_income: 16_080, takes_up_ssi_if_eligible: true, is_tax_unit_head: true}
+      noncitizen1: {age: 21, is_blind: true, is_full_time_student: true, employment_income: 16_320, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, is_tax_unit_spouse: true}
+      citizen2: {age: 20, is_blind: true, is_full_time_student: true, employment_income: 16_080, takes_up_ssi_if_eligible: false, is_tax_unit_head: true}
+      noncitizen2: {age: 21, is_blind: true, is_full_time_student: true, employment_income: 16_320, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, is_tax_unit_spouse: true}
+    marital_units:
+      paid: {members: [citizen1, noncitizen1]}
+      unpaid: {members: [citizen2, noncitizen2]}
+    tax_units:
+      paid: {members: [citizen1, noncitizen1]}
+      unpaid: {members: [citizen2, noncitizen2]}
+    spm_units:
+      paid: {members: [citizen1, noncitizen1]}
+      unpaid: {members: [citizen2, noncitizen2]}
+    households:
+      paid: {members: [citizen1, noncitizen1], state_code: CA}
+      unpaid: {members: [citizen2, noncitizen2], state_code: CA}
+  output:
+    # SSI pays the citizen alone and keeps a separate exclusion (E.1). The wages of 1,340
+    # are excluded through July (7 x 1,340 = 9,380). August: 350 is left,
+    # (1,340 - 350 - 85) / 2 = 452.50 and 994 - 452.50 = 541.50. September:
+    # (1,340 - 85) / 2 = 627.50 and 994 - 627.50 = 366.50. The supplement is 324.32.
+    ssi:
+      2026-01: [994, 0, 0, 0]
+      2026-05: [994, 0, 0, 0]
+      2026-08: [541.5, 0, 0, 0]
+      2026-09: [366.5, 0, 0, 0]
+    ca_state_supplement_person:
+      2026-01: [324.32, 0, 0, 0]
+      2026-05: [324.32, 0, 0, 0]
+      2026-08: [324.32, 0, 0, 0]
+      2026-09: [324.32, 0, 0, 0]
+    # Paid spouse, one exclusion for both: 2,324.35 less the couple's countable income and
+    # the citizen's SSI and SSP.
+    #   January: 2,324.35 - 102.50 - 1,318.32 = 903.53.
+    #   May: 2,324.35 - 1,262.50 - 1,318.32 is below 0.
+    #   August: 2,324.35 - 1,307.50 - 865.82 = 151.03.
+    #   September: 2,324.35 - 1,307.50 - 690.82 = 326.03.
+    # Unpaid spouse, an ineligible spouse (MPP 49-005(i)(2)), two exclusions: the wages of
+    # 1,360 are excluded through July (7 x 1,360 = 9,520).
+    #   January and May: 994 + 324.32 = 1,318.32.
+    #   August: 210 is left. Alone (1,360 - 210 - 85) / 2 = 532.50, together
+    #   (990 + 1,150 - 85) / 2 = 1,027.50. min(994 - 532.50, 1,491 - 1,027.50) + 324.32 = 785.82.
+    #   September: together 1,307.50. 1,491 - 1,307.50 + 324.32 = 507.82.
+    ca_capi_person:
+      2026-01: [0, 903.53, 0, 1_318.32]
+      2026-05: [0, 0, 0, 1_318.32]
+      2026-08: [0, 151.03, 0, 785.82]
+      2026-09: [0, 326.03, 0, 507.82]
+
+- name: An unrelated aged couple and a couple with one working student keep their CAPI beside two working students.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      aged1: {age: 70, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, is_tax_unit_head: true}
+      aged2: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, is_tax_unit_spouse: true}
+      student1: {age: 20, is_blind: true, is_full_time_student: true, employment_income: 16_080, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, is_tax_unit_head: true}
+      student2: {age: 21, is_blind: true, is_full_time_student: true, employment_income: 16_320, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, is_tax_unit_spouse: true}
+      worker: {age: 20, is_blind: true, is_full_time_student: true, employment_income: 16_080, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, is_tax_unit_head: true}
+      partner: {age: 21, is_blind: true, is_full_time_student: true, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, is_tax_unit_spouse: true}
+      aged3: {age: 70, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, is_tax_unit_head: true}
+      aged4: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, is_tax_unit_spouse: true}
+    marital_units:
+      before: {members: [aged1, aged2]}
+      students: {members: [student1, student2]}
+      one_worker: {members: [worker, partner]}
+      after: {members: [aged3, aged4]}
+    tax_units:
+      before: {members: [aged1, aged2]}
+      students: {members: [student1, student2]}
+      one_worker: {members: [worker, partner]}
+      after: {members: [aged3, aged4]}
+    spm_units:
+      before: {members: [aged1, aged2]}
+      students: {members: [student1, student2]}
+      one_worker: {members: [worker, partner]}
+      after: {members: [aged3, aged4]}
+    households:
+      before: {members: [aged1, aged2], state_code: CA}
+      students: {members: [student1, student2], state_code: CA}
+      one_worker: {members: [worker, partner], state_code: CA}
+      after: {members: [aged3, aged4], state_code: CA}
+  output:
+    # Aged couples: 2,098.83 / 2 = 1,049.415. The two students are as in the first case.
+    # One worker: 1,340 is excluded through July (7 x 1,340 = 9,380). August: 350 is left,
+    # (1,340 - 350 - 85) / 2 = 452.50. (2,324.35 - 452.50) / 2 = 935.925. September:
+    # (1,340 - 85) / 2 = 627.50. (2,324.35 - 627.50) / 2 = 848.425.
+    ca_capi_person:
+      2026-01: [1_049.415, 1_049.415, 1_110.925, 1_110.925, 1_162.175, 1_162.175, 1_049.415, 1_049.415]
+      2026-05: [1_049.415, 1_049.415, 530.925, 530.925, 1_162.175, 1_162.175, 1_049.415, 1_049.415]
+      2026-08: [1_049.415, 1_049.415, 508.425, 508.425, 935.925, 935.925, 1_049.415, 1_049.415]
+      2026-09: [1_049.415, 1_049.415, 508.425, 508.425, 848.425, 848.425, 1_049.415, 1_049.415]
+
+- name: An entered student exclusion counts as given in the couple's CAPI budget.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      student1: {age: 20, is_blind: true, is_full_time_student: true, employment_income: 16_080, ssi_blind_or_disabled_working_student_exclusion: 6_000, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, is_tax_unit_head: true}
+      student2: {age: 21, is_blind: true, is_full_time_student: true, employment_income: 16_320, ssi_blind_or_disabled_working_student_exclusion: 6_000, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, is_tax_unit_spouse: true}
+      aged1: {age: 70, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, is_tax_unit_head: true}
+      aged2: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, is_tax_unit_spouse: true}
+    marital_units:
+      students: {members: [student1, student2]}
+      aged: {members: [aged1, aged2]}
+    tax_units:
+      students: {members: [student1, student2]}
+      aged: {members: [aged1, aged2]}
+    spm_units:
+      students: {members: [student1, student2]}
+      aged: {members: [aged1, aged2]}
+    households:
+      students: {members: [student1, student2], state_code: CA}
+      aged: {members: [aged1, aged2], state_code: CA}
+  output:
+    # 6,000 / 12 = 500 each. (2,700 - 1,000 - 85) / 2 = 807.50.
+    # (2,324.35 - 807.50) / 2 = 758.425 in every month.
+    ca_capi_person:
+      2026-01: [758.425, 758.425, 1_049.415, 1_049.415]
+      2026-12: [758.425, 758.425, 1_049.415, 1_049.415]

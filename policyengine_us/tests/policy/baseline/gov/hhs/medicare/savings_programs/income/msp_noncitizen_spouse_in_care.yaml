@@ -1,0 +1,94 @@
+# The spouse is aged, blind or disabled but fails SSI's citizenship test, so SSI has no
+# joint claim (20 CFR 416.1801(c)). 2026 guideline for one person: $15,960 / 12 = $1,330 a
+# month. For two: $21,640 / 12 = $1,803.33. An ineligible spouse's income above
+# $1,491 - $994 = $497 a month is deemed (416.1163(d)) if the two live together.
+- name: A facility that Medicaid pays for separates a noncitizen's income from the spouse's Medicare Savings Program test.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      citizen1: {age: 70, pension_income: 12_000}
+      spouse1: {age: 62, meets_ssi_disability_criteria: true, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, pension_income: 19_200, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true}
+      citizen2: {age: 70, pension_income: 12_000, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true}
+      spouse2: {age: 62, meets_ssi_disability_criteria: true, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, pension_income: 19_200}
+      citizen3: {age: 70, pension_income: 16_080}
+      spouse3: {age: 62, meets_ssi_disability_criteria: true, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, pension_income: 5_964, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true}
+      citizen4: {age: 70, pension_income: 16_080}
+      spouse4: {age: 62, meets_ssi_disability_criteria: true, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, pension_income: 5_964.12, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true}
+      citizen5: {age: 70, pension_income: 16_080}
+      spouse5: {age: 62, meets_ssi_disability_criteria: true, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, pension_income: 5_964.12}
+    marital_units:
+      m1: {members: [citizen1, spouse1]}
+      m2: {members: [citizen2, spouse2]}
+      m3: {members: [citizen3, spouse3]}
+      m4: {members: [citizen4, spouse4]}
+      m5: {members: [citizen5, spouse5]}
+    tax_units:
+      t1: {members: [citizen1, spouse1]}
+      t2: {members: [citizen2, spouse2]}
+      t3: {members: [citizen3, spouse3]}
+      t4: {members: [citizen4, spouse4]}
+      t5: {members: [citizen5, spouse5]}
+    spm_units:
+      s1: {members: [citizen1, spouse1]}
+      s2: {members: [citizen2, spouse2]}
+      s3: {members: [citizen3, spouse3]}
+      s4: {members: [citizen4, spouse4]}
+      s5: {members: [citizen5, spouse5]}
+    households:
+      h1: {members: [citizen1, spouse1], state_code: TX}
+      h2: {members: [citizen2, spouse2], state_code: TX}
+      h3: {members: [citizen3, spouse3], state_code: TX}
+      h4: {members: [citizen4, spouse4], state_code: TX}
+      h5: {members: [citizen5, spouse5], state_code: TX}
+  output:
+    # 416.414(b)(3): with one of the two in care, each has their own income.
+    # 1 and 2: 1,000 - 20 = 980 and 1,600 - 20 = 1,580. Deemed, the citizen would have
+    #   1,000 + 1,600 - 20 = 2,580, above 135% of the couple guideline (2,434.50).
+    # 3 and 4: 1,340 - 20 = 1,320, and 497 - 20 = 477 or 497.01 - 20 = 477.01.
+    # 5, both at home: 497.01 is above 497, so 1,340 + 497.01 - 20 = 1,817.01 for each.
+    msp_tests_as_couple: [false, false, false, false, false, false, false, false, true, true]
+    msp_countable_income: [980, 1_580, 980, 1_580, 1_320, 477, 1_320, 477.01, 1_817.01, 1_817.01]
+    msp_fpg: [1_330, 1_330, 1_330, 1_330, 1_330, 1_330, 1_330, 1_330, 1_803.33, 1_803.33]
+    # Only the citizens are on Medicare. 120% of the couple guideline is 2,164.
+    is_qmb_eligible: [true, false, true, false, true, false, true, false, false, false]
+    is_slmb_eligible: [false, false, false, false, false, false, false, false, true, false]
+
+- name: An entered facility arrangement separates a noncitizen's income from the spouse's Medicare Savings Program test.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      citizen: {age: 70, pension_income: 12_000}
+      spouse: {age: 62, meets_ssi_disability_criteria: true, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, pension_income: 19_200, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY}
+    marital_units:
+      couple: {members: [citizen, spouse]}
+    tax_units:
+      couple: {members: [citizen, spouse]}
+    households:
+      home: {members: [citizen, spouse], state_code: TX}
+  output:
+    # As the first couple above: 1,000 - 20 = 980 and 1,600 - 20 = 1,580.
+    msp_tests_as_couple: [false, false]
+    msp_countable_income: [980, 1_580]
+    is_qmb_eligible: [true, false]
+
+- name: A public institution separates a noncitizen's income from the spouse's Medicare Savings Program test.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      citizen: {age: 70, pension_income: 12_000}
+      spouse: {age: 62, meets_ssi_disability_criteria: true, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 24, pension_income: 19_200, ssi_in_public_institution_full_month: true}
+    marital_units:
+      couple: {members: [citizen, spouse]}
+    tax_units:
+      couple: {members: [citizen, spouse]}
+    households:
+      home: {members: [citizen, spouse], state_code: TX}
+  output:
+    # 416.1160(d) and 416.1801(c): a resident of a public institution isn't a member of the
+    # household, so nothing is deemed: 1,000 - 20 = 980 and 1,600 - 20 = 1,580.
+    msp_tests_as_couple: [false, false]
+    msp_countable_income: [980, 1_580]
+    is_qmb_eligible: [true, false]

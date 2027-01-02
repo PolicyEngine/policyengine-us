@@ -2,6 +2,7 @@
 
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_senior_or_disabled_marital_unearned_income import (
+    medicaid_in_kind_support,
     medicaid_senior_or_disabled_marital_unearned_income,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
@@ -16,6 +17,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_inelig
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_income,
     _ssi_spouse_index,
+    ssi_abd_couple,
 )
 
 
@@ -25,23 +27,23 @@ def medicaid_senior_or_disabled_in_kind_support(
     """SSI's in-kind support and maintenance for a month, where the state counts it.
 
     SSI's methods apply (42 CFR 435.601(b)) unless the state's own rule leaves
-    the support out or limits it. `optional_pathway` is true for the budget of the
-    optional senior or disabled pathway, which some people enter through SSI's group.
+    the support out or limits it. Two aged, blind or disabled spouses have one value,
+    whatever SSI's citizenship test says of either. `optional_pathway` is true for the
+    budget of the optional senior or disabled pathway, which some people enter through
+    SSI's group.
     """
     support = person("ssi_in_kind_support_and_maintenance_monthly", period)
     if not np.any(support):
         return support
+    couple = ssi_abd_couple(person, period)
+    value = medicaid_in_kind_support(person, period, parameters, couple)
     state = person.household("state_code_str", period)
     # Colorado (10 CCR 2505-10 8.100.5) and Indiana (IHCPPM 2815.10.00) cap the
     # support at one-third of the federal benefit rate, without SSI's extra $20.
     # NOTE: Colorado values a declared amount at one-third of the recipient's
     # share of the rent. SSI's value stands in for that here.
     ssi = parameters(period).gov.ssa.ssi
-    benefit_rate = where(
-        person("ssi_couple_computation_applies", period),
-        ssi.amount.couple,
-        ssi.amount.individual,
-    )
+    benefit_rate = where(couple, ssi.amount.couple, ssi.amount.individual)
     is_capped = np.isin(state, ["CO", "IN"])
     cap = where(is_capped, benefit_rate * ssi.income.ism.pmv_fbr_fraction, np.inf)
     p = parameters(
@@ -50,7 +52,7 @@ def medicaid_senior_or_disabled_in_kind_support(
     counts = p.counts_in_kind_support[state].astype(bool)
     if optional_pathway:
         counts = counts | _tested_as_ssi_group(person, period, parameters)
-    counted = counts * min_(support, cap)
+    counted = counts * min_(value, cap)
     # Keep the precision, so nobody else in the calculation rounds differently.
     return counted.astype(support.dtype)
 
@@ -82,7 +84,7 @@ def _tested_as_ssi_group(person, period, parameters):
         return ssi_group_only
     fails_test = ~person("is_medicaid_immigration_status_eligible", year)
     spouse = np.maximum(_ssi_spouse_index(person, year), 0)
-    shares_budget = person("ssi_couple_computation_applies", period)
+    shares_budget = ssi_abd_couple(person, period)
     return ssi_group_only & (fails_test | (shares_budget & fails_test[spouse]))
 
 
@@ -107,7 +109,11 @@ def change_from_in_kind_support(person, period, support, cash_income, spouse_add
         person, period, "ssi_blind_or_disabled_working_student_exclusion_monthly"
     )
     earned = earned - min_(max_(earned, 0), student_exclusion)
-    unearned = medicaid_senior_or_disabled_marital_unearned_income(person, period)
+    # The callers use no change for two aged, blind or disabled spouses, who share
+    # one budget.
+    unearned = medicaid_senior_or_disabled_marital_unearned_income(
+        person, period, ssi_abd_couple(person, period)
+    )
     cash_earned, cash_unearned = [income.astype(float) for income in cash_income]
     earned, unearned = [
         where(np.abs(own - cash) < 0.005, cash, own)

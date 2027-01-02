@@ -81,7 +81,7 @@
         state_code: CA
         living_arrangements_allow_for_food_preparation: true
   output:
-    # Both spouses are aged, so the SSI couple computation applies.
+    # Both spouses qualify for CAPI, so MPP 49-055.4 splits the standard.
     # Couple standard 2,098.83 with no offset; each member receives one-half
     # (MPP 49-055.4): 2,098.83 / 2 = 1,049.415.
     ca_capi_payment_standard: [1_049.415, 1_049.415]
@@ -575,7 +575,8 @@
   output:
     # The unrelated facility input does not separate these spouses. Only
     # their two shares of the aged couple standard count: 2,098.83 / 2.
-    ssi_couple_computation_applies: [true, true, false]
+    # Neither spouse passes the SSI status test (20 CFR 416.1160(d)).
+    ssi_couple_computation_applies: [false, false, false]
     ca_capi_payment_standard: [1_049.415, 1_049.415, 0]
     ca_capi_person: [1_049.415, 1_049.415, 0]
 

@@ -135,23 +135,53 @@ def _ssi_monthly_joint_claim(person, period):
     )
 
 
+def ssi_abd_couple(person, period, *, separated=False):
+    """Co-resident ABD spouses, regardless of citizenship (416.414(b)).
+
+    At home two qualifying spouses are a couple. From 1975 a spouse
+    failing the citizenship test is an ineligible spouse and the other
+    claims as an individual subject to deeming (416.1801(c), 416.1163).
+    Both are individuals without a residence (SI 01310.140 B.1.b) or in
+    a month apart (416.1160). With one in covered care, both use their
+    own income (416.414(b)(3)), regardless of joint claim status.
+    """
+    spouse = _ssi_spouse_index(person, period)
+    partner = np.maximum(spouse, 0)
+    abd = person("is_ssi_aged_blind_disabled", period.this_year)
+    pair = (spouse >= 0) & abd & abd[partner]
+    # The living arrangement includes a supplied one, as in Medicaid's
+    # spouses_split_by_facility. It keeps a temporary stay under 416.212 at home.
+    arrangement = person("ssi_federal_living_arrangement", period)
+    facility = arrangement == arrangement.possible_values.MEDICAL_TREATMENT_FACILITY
+    split = facility != facility[partner]
+    return pair & (split if separated else ~split)
+
+
+def ssi_separate_budgets(person, period):
+    """Whether two aged, blind or disabled spouses have separate budgets this month.
+
+    416.414(b)(3) counts each spouse's own income while a facility separates
+    them, also if SSI's citizenship test keeps them from a joint claim
+    (416.1801(c)). ``period`` is the month.
+    """
+    year = period.this_year
+    spouse = _ssi_spouse_index(person, year)
+    abd = person("is_ssi_aged_blind_disabled", year)
+    pair = (spouse >= 0) & abd & abd[np.maximum(spouse, 0)]
+    joint = person("ssi_claim_is_joint", year)
+    together = where(
+        joint,
+        person("ssi_couple_computation_applies", period),
+        ssi_abd_couple(person, period),
+    )
+    return _ssi_reported_apart(person, period) | ((joint | pair) & ~together)
+
+
 def _ssi_reported_apart(person, period):
     """Whether either spouse's entry says that SSI treats them as living apart."""
     apart = person("ssi_household_separation_applies", period)
     spouse = person("ssi_co_resident_spouse_index", period.this_year)
     return apart | ((spouse >= 0) & apart[np.maximum(spouse, 0)])
-
-
-def _ssi_separate_budgets(person, period):
-    """Whether one spouse's business loss stays out of the other's SSI budget.
-
-    It does in a month in which SSI pays two eligible spouses on separate
-    budgets, and in a month apart from any spouse.
-    """
-    return _ssi_reported_apart(person, period) | (
-        person("ssi_claim_is_joint", period.this_year)
-        & ~person("ssi_couple_computation_applies", period)
-    )
 
 
 def _ssi_eligible_apart_from_means(person, period):
@@ -173,9 +203,8 @@ def _ssi_eligible_apart_from_means(person, period):
 def _ssi_resource_couple(person, period):
     """Whether 416.1205(b) combines a joint claim's resources.
 
-    A joint claim pairs two aged, blind or disabled spouses. When one of them
-    fails the citizenship condition, they are not an eligible couple
-    (416.1801(c)), so the other's resources are tested with the spouse's
+    A spouse who fails the citizenship condition prevents a joint claim
+    (416.1801(c)). Even with a supplied joint flag, their resources are
     deemed under 416.1202(a), with the ineligible-spouse exclusions.
     """
     eligible = _ssi_eligible_apart_from_means(person, period)
@@ -215,7 +244,7 @@ def _ssi_couple_total(person, period, values):
     return values + where(spouse >= 0, values[np.maximum(spouse, 0)], 0)
 
 
-def _ssi_couple_income(person, period, variable):
+def _ssi_couple_income(person, period, variable, *, couple_computation=None):
     """A person's income, plus the spouse's when the couple computation applies.
 
     416.1802(b)(1) counts an eligible couple's combined income. 416.414(b)(3)
@@ -227,7 +256,8 @@ def _ssi_couple_income(person, period, variable):
     status of the year's last month, which is how Core reads a monthly status
     over a year.
     """
-    couple_computation = person("ssi_couple_computation_applies", period)
+    if couple_computation is None:
+        couple_computation = person("ssi_couple_computation_applies", period)
     income = person(variable, period)
     if not np.any(income) or not np.any(couple_computation):
         return income
@@ -240,9 +270,7 @@ def _ssi_couple_larger(person, period, values):
 
     In-kind support and maintenance has one value for an eligible couple
     (20 CFR 416.1147(c)), so support entered for one spouse counts for both.
-    Other people keep their own value, and so does a couple in which one
-    spouse fails SSI's citizenship condition, although the couple computation
-    still covers that pair (issue 10481). ``period`` is the month.
+    Other people keep their own value. ``period`` is the month.
     """
     couple_computation = person("ssi_couple_computation_applies", period)
     if not np.any(values) or not np.any(couple_computation):
@@ -254,7 +282,7 @@ def _ssi_couple_larger(person, period, values):
     return where(eligible_couple, np.maximum(values, values[spouse]), values)
 
 
-def _ssi_couple_budget_total(person, period, values):
+def _ssi_couple_budget_total(person, period, values, *, couple_computation=None):
     """A couple's total: both spouses' values plus their dependents'.
 
     A dependent is an unmarried tax dependent who shares the marital unit of
@@ -262,10 +290,12 @@ def _ssi_couple_budget_total(person, period, values):
     couple's dependent and an unrelated member of a default marital unit stay
     out. ``period`` is the year of the spouse test.
     """
+    if couple_computation is None:
+        couple_computation = person("ssi_couple_computation_applies", period)
     dependent = (
         person("is_tax_unit_dependent", period)
         & (_ssi_spouse_index(person, period) < 0)
-        & person.marital_unit.any(person("ssi_couple_computation_applies", period))
+        & person.marital_unit.any(couple_computation)
     )
     return _ssi_couple_total(person, period, values) + person.tax_unit.sum(
         where(dependent, values, 0)

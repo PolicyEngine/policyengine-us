@@ -7,6 +7,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._monthly_input imp
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_eligible_apart_from_means,
+    ssi_abd_couple,
 )
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
@@ -116,12 +117,19 @@ class il_aabd_cash_status_eligible_person(Variable):
         declines = ~receives_ssi & ~applies_for_ssi
         eligible = _ssi_eligible_apart_from_means(person, year)
         arrangement = person("ssi_federal_living_arrangement", period)
+        p = parameters(period).gov.ssa.ssi
+        couple = person("ssi_couple_computation_applies", period)
+        # Beside a spouse who can't qualify, SSI already pays the individual
+        # amount, but from the couple's monthly entries as they stand. Test
+        # those months below too. This variable is defined only for people who
+        # meet SSI's conditions other than income.
+        alone = ~couple & ~eligible[spouse] & ssi_abd_couple(person, period)
+        alone = alone & (not p.abolish_ssi)
         individual = (
             valid
             & declines
             & ~noncitizen
-            & payable
-            & person("ssi_couple_computation_applies", period)
+            & ((couple & payable) | alone)
             & (arrangement == arrangement.possible_values.OWN_HOUSEHOLD)
             & (~eligible[spouse] | declines[spouse])
         )
@@ -138,6 +146,11 @@ class il_aabd_cash_status_eligible_person(Variable):
             ).astype(np.float64)
             no_spouse_income = (earned[spouse] == 0) & (
                 (unearned[spouse] + support[spouse]) == 0
+            )
+            # 20 CFR 416.1163(d)(1): beside a spouse who can't qualify, only
+            # deemed income counts.
+            no_spouse_income = no_spouse_income | (
+                alone & ~person("is_ssi_spousal_deeming_applies_monthly", period)
             )
             # 20 CFR 416.420 and 416.1111(a) take each month by itself.
             # Net earnings from self-employment stay a yearly average (b).
@@ -157,7 +170,6 @@ class il_aabd_cash_status_eligible_person(Variable):
             # 20 CFR 416.1112(c)(8) excludes a blind worker's expenses of
             # earning wages. Without a positive entry for this worker, keep
             # average income for the working month.
-            p = parameters(period).gov.ssa.ssi
             blind = person("is_blind", year) & (
                 person("age", year) < p.eligibility.aged_threshold
             )

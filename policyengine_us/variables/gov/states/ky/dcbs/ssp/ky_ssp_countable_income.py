@@ -14,6 +14,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_inelig
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_income,
     _ssi_spouse_index,
+    ssi_abd_couple,
 )
 from policyengine_us.variables.gov.states.ky.dcbs.ssp.ky_ssp_earned_income_deemed_from_ineligible_spouse import (
     _ky_ssp_spouse_deemed_earned_income,
@@ -121,10 +122,13 @@ def _ky_ssp_spouse_deemed_income(
         deeming_applies = annual_input(person, period, "is_ssi_spousal_deeming_applies")
     if deeming_applies is None:
         # As in SSI, no spouse's income counts in a month at the $30 facility
-        # rate (20 CFR 416.1163(f)(5)).
+        # rate (20 CFR 416.1163(f)(5)), or while a facility separates two aged,
+        # blind or disabled spouses (416.1160(a)(1), 416.414(b)(3)).
         arrangement = person("ssi_federal_living_arrangement", period)
-        deeming_applies = person("is_ssi_aged_blind_disabled", period) & (
-            arrangement != arrangement.possible_values.MEDICAL_TREATMENT_FACILITY
+        deeming_applies = (
+            person("is_ssi_aged_blind_disabled", period)
+            & (arrangement != arrangement.possible_values.MEDICAL_TREATMENT_FACILITY)
+            & ~ssi_abd_couple(person, period, separated=True)
         )
     # §8(3)-(6) conserves income after the joint disregard, also where the
     # deeming decision is supplied.

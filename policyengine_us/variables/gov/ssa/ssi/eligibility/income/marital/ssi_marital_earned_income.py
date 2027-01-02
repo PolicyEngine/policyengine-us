@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_income,
-    _ssi_separate_budgets,
+    ssi_separate_budgets,
 )
 
 
@@ -27,7 +27,13 @@ class ssi_marital_earned_income(Variable):
             person, period, "ssi_earned_income_after_spousal_loss"
         )
         # In a month with separate budgets, a spouse's loss stays out as well.
-        separate = _ssi_separate_budgets(person, period)
+        # At home, pool earnings for two eligible spouses. From 1975 a
+        # spouse failing citizenship is ineligible and the individual
+        # claimant uses deeming (416.1801(c), 416.1163). Each is treated
+        # individually when homeless (SI 01310.140 B.1.b), apart
+        # (416.1160), or when one has the covered facility rate above.
         return where(
-            separate, max_(person("ssi_earned_income", period), 0), pooled_earnings
+            ssi_separate_budgets(person, period),
+            max_(person("ssi_earned_income", period), 0),
+            pooled_earnings,
         )

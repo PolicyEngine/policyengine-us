@@ -841,11 +841,9 @@
       household:
         members: [citizen, noncitizen]
   output:
-    # NOTE: SSI should pay the citizen the individual rate less the $800 of
-    # Social Security: $914 - ($800 - $20) = $134. The model pays half the
-    # couple's budget (issue 10481): ($1,371 - ($800 + $477 - $20)) / 2 = $57.
-    # Leaving out January's food would pay $295.50, further from $134.
-    ssi: [57, 0]
+    # The spouse cannot receive SSI, so the citizen gets the individual rate
+    # less countable Social Security (20 CFR 416.1163): $914 - ($800 - $20) = $134.
+    ssi: [134, 0]
 
 - name: Case 9i, shelter for one spouse from September 2026 lowers the couple's payments from November.
   period: 2026

@@ -11,8 +11,8 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_student_exclu
     ssi_student_exclusion,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
-    _ssi_separate_budgets,
     _ssi_spouse_index,
+    ssi_separate_budgets,
 )
 
 
@@ -57,6 +57,21 @@ def ssi_budget_earned_in_month(person, month, *, parent_wages=None):
     return where(entered, max_(own + spouse_loss, 0), average)
 
 
+def ssi_student_budget_earnings(person, month):
+    """A month's wages to which a blind or disabled student's exclusion applies."""
+    eligible = person(
+        "is_ssi_blind_or_disabled_working_student_exclusion_eligible",
+        month.this_year,
+    )
+    earned = ssi_budget_earned_in_month(person, month)
+    own = max_(0, ssi_earned_in_month(person, month))
+    if np.any(earned != own):
+        # A spouse's loss reduces wages in a budget the spouses share,
+        # not in separate budgets (20 CFR 416.414(b)(3)).
+        earned = where(ssi_separate_budgets(person, month), own, earned)
+    return where(eligible, max_(0, earned), 0)
+
+
 class ssi_blind_or_disabled_working_student_exclusion_monthly(Variable):
     value_type = float
     entity = Person
@@ -75,18 +90,9 @@ class ssi_blind_or_disabled_working_student_exclusion_monthly(Variable):
         if supplied is not None:
             return supplied / MONTHS_IN_YEAR
 
-        eligible = person(
-            "is_ssi_blind_or_disabled_working_student_exclusion_eligible",
-            period.this_year,
+        return ssi_student_exclusion(
+            person,
+            period,
+            parameters,
+            lambda month: ssi_student_budget_earnings(person, month),
         )
-
-        def student_earnings(month):
-            earned = ssi_budget_earned_in_month(person, month)
-            own = max_(0, ssi_earned_in_month(person, month))
-            if np.any(earned != own):
-                # A spouse's loss reduces wages in a budget the spouses share,
-                # not in separate budgets (20 CFR 416.414(b)(3)).
-                earned = where(_ssi_separate_budgets(person, month), own, earned)
-            return where(eligible, max_(0, earned), 0)
-
-        return ssi_student_exclusion(person, period, parameters, student_earnings)

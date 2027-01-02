@@ -12,7 +12,7 @@ from policyengine_us.variables.gov.ssa.ssi._ssi_living_arrangement_amount import
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_income,
     _ssi_couple_total,
-    _ssi_separate_budgets,
+    ssi_separate_budgets,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions_monthly,
@@ -37,7 +37,7 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
             couple_computation, _ssi_couple_total(person, year, values), values
         )
 
-    separate = _ssi_separate_budgets(person, period)
+    separate = ssi_separate_budgets(person, period)
 
     def annual_cents(source):
         amount = person(source, year)

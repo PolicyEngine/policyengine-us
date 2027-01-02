@@ -310,3 +310,42 @@
   output:
     ssi: [791, 0]
     ak_ssp: [100, 0]
+
+- name: Case 10, aged spouse ineligible for SSI because of immigration status.
+  period: 2026-01
+  input:
+    people:
+      claimant: {age: 70, immigration_status: CITIZEN}
+      spouse: {age: 68, immigration_status: UNDOCUMENTED}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: AK}
+  output:
+    # Alaska APA Standards, January 2026, A2S less federal SSI = 1,515 - 994.
+    ak_ssp: [521, 0]
+    ak_ssp_claim_type: [COUPLE_ONE_ELIGIBLE, INDIVIDUAL]
+
+- name: One Alaska claimant counts spouse income only while living together.
+  period: 2026-01
+  input:
+    people:
+      a: {age: 70, social_security_retirement: 1812}
+      b: {age: 68, immigration_status: UNDOCUMENTED, pension_income: 10188}
+      c: {age: 70, social_security_retirement: 984}
+      d: {age: 68, immigration_status: UNDOCUMENTED, pension_income: 7776, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true}
+    marital_units:
+      together: {members: [a, b]}
+      apart: {members: [c, d]}
+    tax_units:
+      together: {members: [a, b]}
+      apart: {members: [c, d]}
+    households:
+      together: {members: [a, b], state_code: AK}
+      apart: {members: [c, d], state_code: AK}
+  output:
+    # 7 AAC 40.300, 40.370: 151 + 849 - 20 = 980, SSI = 1491 - 980.
+    # APA = 1515 - (980 + 511) = 24. In care 40.240(c)(3) separates
+    # budgets, so SSI = 994 - (82 - 20) and APA = 1356 - 932 - 62.
+    ssi: [511, 0, 932, 0]
+    ak_ssp: [24, 0, 362, 0]

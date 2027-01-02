@@ -19,8 +19,10 @@ def ssi_countable_income(
     earned_income=None,
     spousal_deemed=None,
     in_kind_support=None,
+    student_exclusion=None,
+    couple_computation=None,
 ):
-    """Apply SSI exclusions, using supplied income components when available.
+    """Apply SSI exclusions, allowing Medicaid to supply its own couple budget.
 
     ``unearned_income`` replaces the person's own (or eligible couple's
     combined) unearned income for a program that counts sources SSI excludes.
@@ -29,13 +31,14 @@ def ssi_countable_income(
     """
     # SI 00820.510 E.2 applies one student exclusion to the same spouses
     # whose wages enter the budget.
-    exclusion = _ssi_couple_income(
-        person, period, "ssi_blind_or_disabled_working_student_exclusion_monthly"
-    )
+    if student_exclusion is None:
+        student_exclusion = _ssi_couple_income(
+            person, period, "ssi_blind_or_disabled_working_student_exclusion_monthly"
+        )
     # SSI's marital income variables already combine eligible spouses' income.
     if earned_income is None:
         earned_income = person("ssi_marital_earned_income", period)
-    earned_income = max_(0, earned_income - exclusion)
+    earned_income = max_(0, earned_income - student_exclusion)
 
     if unearned_income is None:
         unearned_income = person("ssi_marital_unearned_income", period)
@@ -59,7 +62,8 @@ def ssi_countable_income(
     )
 
     # Each eligible spouse takes half the couple's countable income.
-    both_eligible = person("ssi_couple_computation_applies", period)
+    if couple_computation is None:
+        couple_computation = person("ssi_couple_computation_applies", period)
 
     # Add deemed spouse income after excluding the individual's own income.
     if spousal_deemed is None:
@@ -74,7 +78,7 @@ def ssi_countable_income(
         ~is_aged_blind_disabled,
         0,
         where(
-            both_eligible,
+            couple_computation,
             personal_countable / 2,
             personal_countable + spousal_deemed,
         ),

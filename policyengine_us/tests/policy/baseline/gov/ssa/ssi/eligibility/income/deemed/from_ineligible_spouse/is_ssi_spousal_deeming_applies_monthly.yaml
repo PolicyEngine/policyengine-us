@@ -406,3 +406,102 @@
         state_code: AL
   output:
     is_ssi_spousal_deeming_applies_monthly: {1984-01: [false, false], 1984-12: [false, false]}
+
+- name: One spouse in a Medicaid-funded facility separates two aged spouses for income deeming.
+  period: 2026-01
+  input:
+    people:
+      a: {age: 70}
+      b: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 39, pension_income: 18000, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true}
+      c: {age: 70, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true}
+      d: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 39, pension_income: 12000}
+      e: {age: 70}
+      f: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 39, pension_income: 18000, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true}
+      g: {age: 70}
+      h: {age: 68, immigration_status: UNDOCUMENTED, pension_income: 18000, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: false}
+    marital_units:
+      spouse_away: {members: [a, b]}
+      claimant_away: {members: [c, d]}
+      california: {members: [e, f]}
+      private_pay: {members: [g, h]}
+    tax_units:
+      spouse_away: {members: [a, b]}
+      claimant_away: {members: [c, d]}
+      california: {members: [e, f]}
+      private_pay: {members: [g, h]}
+    households:
+      spouse_away: {members: [a, b], state_code: TX}
+      claimant_away: {members: [c, d], state_code: TX}
+      california: {members: [e, f], state_code: CA}
+      private_pay: {members: [g, h], state_code: TX}
+  output:
+    # 416.414(b), 416.1160(a): own income zero, so 994 at home or 30
+    # in care. Without majority funding, 1,491 - (1,500 - 20) = 11.
+    ssi: [994, 0, 30, 0, 994, 0, 11, 0]
+
+- name: A temporary stay at the community rate keeps deeming, and an entered facility arrangement ends it.
+  period: 2026-01
+  input:
+    people:
+      a: {age: 70, ssi_lives_in_medical_treatment_facility: true, ssi_medicaid_pays_majority_of_care: true, ssi_temporary_institutionalization_applies: true}
+      b: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 39, pension_income: 18000}
+      c: {age: 70, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY}
+      d: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 39, pension_income: 18000}
+      e: {age: 70}
+      f: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 39, pension_income: 18000, ssi_federal_living_arrangement: MEDICAL_TREATMENT_FACILITY}
+    marital_units:
+      temporary: {members: [a, b]}
+      claimant_away: {members: [c, d]}
+      spouse_away: {members: [e, f]}
+    tax_units:
+      temporary: {members: [a, b]}
+      claimant_away: {members: [c, d]}
+      spouse_away: {members: [e, f]}
+    households:
+      temporary: {members: [a, b], state_code: TX}
+      claimant_away: {members: [c, d], state_code: TX}
+      spouse_away: {members: [e, f], state_code: TX}
+  output:
+    # 416.212 continues the community calculation: 1,491 - (1,500 - 20) = 11.
+    # 416.414(b)(3): with one spouse at the $30 rate, own income of zero counts.
+    is_ssi_spousal_deeming_applies_monthly: [true, false, false, false, false, false]
+    ssi: [11, 0, 30, 0, 994, 0]
+
+- name: Deeming above the rate difference cannot increase individual SSI.
+  period: 2026-01
+  input:
+    people:
+      a: {age: 70, pension_income: 3600}
+      b: {age: 68, immigration_status: UNDOCUMENTED, pension_income: 5964}
+      c: {age: 70, pension_income: 3600}
+      d: {age: 68, immigration_status: UNDOCUMENTED, pension_income: 5976}
+      e: {age: 70}
+      f: {age: 68, immigration_status: UNDOCUMENTED, pension_income: 5976}
+      g: {age: 50, is_disabled: true, meets_ssi_disability_criteria: true}
+      h: {age: 68, immigration_status: UNDOCUMENTED}
+      i: {age: 70, immigration_status: UNDOCUMENTED}
+      j: {age: 68, immigration_status: UNDOCUMENTED}
+    marital_units:
+      at: {members: [a, b]}
+      above: {members: [c, d]}
+      capped: {members: [e, f]}
+      disabled: {members: [g, h]}
+      neither: {members: [i, j]}
+    tax_units:
+      at: {members: [a, b]}
+      above: {members: [c, d]}
+      capped: {members: [e, f]}
+      disabled: {members: [g, h]}
+      neither: {members: [i, j]}
+    households:
+      at: {members: [a, b], state_code: TX}
+      above: {members: [c, d], state_code: TX}
+      capped: {members: [e, f], state_code: TX}
+      disabled: {members: [g, h], state_code: TX}
+      neither: {members: [i, j], state_code: TX}
+  output:
+    # 416.1163(d)-(e): $497 does not trigger deeming, so 994 - 280 = 714.
+    # At $498, min(714, 1491 - 300 - 498 + 20) = 713. With no own
+    # income min(994, 1491 - 498 + 20) = 994. Only eligible people collect.
+    is_ssi_spousal_deeming_applies_monthly: [false, false, true, false, true, false, false, false, false, false]
+    ssi: [714, 0, 713, 0, 994, 0, 994, 0, 0, 0]

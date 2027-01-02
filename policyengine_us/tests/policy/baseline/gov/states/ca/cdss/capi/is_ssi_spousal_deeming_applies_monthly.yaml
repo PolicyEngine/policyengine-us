@@ -1,0 +1,59 @@
+- name: California SSI deems the spouse's pension before CAPI began (1985-01).
+  period: 1985-01
+  input:
+    people:
+      a: {age: 70, immigration_status: CITIZEN}
+      b: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 39, pension_income: 3600}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: CA}
+  output:
+    # MPP 49-005(b). 488 - (3,600 / 12 - 20) = 208.
+    is_ssi_spousal_deeming_applies_monthly: [true, false]
+    ssi: [208, 0]
+
+- name: California SSI deems the spouse's pension before CAPI began (1997-01).
+  period: 1997-01
+  input:
+    people:
+      a: {age: 70, immigration_status: CITIZEN}
+      b: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 39, pension_income: 3600}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: CA}
+  output:
+    # MPP 49-005(b). 726 - (3,600 / 12 - 20) = 446.
+    is_ssi_spousal_deeming_applies_monthly: [true, false]
+    ssi: [446, 0]
+
+- name: California SSI deems the spouse's pension before CAPI began (1998-11).
+  period: 1998-11
+  input:
+    people:
+      a: {age: {1998: 70}, immigration_status: {1998: CITIZEN}}
+      b: {age: {1998: 68}, immigration_status: {1998: LEGAL_PERMANENT_RESIDENT}, ssi_qualifying_quarters_earnings: {1998: 39}, pension_income: {1998: 3600}}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: {1998: CA}}
+  output:
+    # MPP 49-005(b). 741 - (3,600 / 12 - 20) = 461.
+    is_ssi_spousal_deeming_applies_monthly: [true, false]
+    ssi: [461, 0]
+
+- name: California SSI excludes the CAPI spouse's income in its first month (1998-12).
+  period: 1998-12
+  input:
+    people:
+      a: {age: {1998: 70}, immigration_status: {1998: CITIZEN}}
+      b: {age: {1998: 68}, immigration_status: {1998: LEGAL_PERMANENT_RESIDENT}, ssi_qualifying_quarters_earnings: {1998: 39}, pension_income: {1998: 3600}}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: {1998: CA}}
+  output:
+    # MPP 49-005(b). CAPI starts, so SSI pays the full individual rate.
+    is_ssi_spousal_deeming_applies_monthly: [false, false]
+    ssi: [494, 0]

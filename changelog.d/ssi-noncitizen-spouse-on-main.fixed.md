@@ -1,0 +1,1 @@
+SSI now treats a spouse who fails the citizenship or qualified-noncitizen test as an ineligible spouse and applies the income deeming rules. In 2026, a Texas senior with no income whose ineligible spouse receives $1,000 a month in Social Security receives $6,132 a year in SSI instead of $3,066. California CAPI accounts for the spouse’s actual SSI and state supplement payments.

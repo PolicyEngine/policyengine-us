@@ -875,3 +875,67 @@
       2024-01: [false, false]
       2024-02: [false, false]
       2024-03: [true, false]
+
+- name: Blind worker and a citizen spouse who also declines
+  period: 2024
+  input:
+    <<: *couple
+    people:
+      claimant:
+        age: 30
+        is_blind: true
+        takes_up_ssi_if_eligible: false
+        employment_income: 20340
+        ssi_marital_earned_income:
+          2024-01: 2200
+          2024-02: 2200
+          2024-03: 2200
+          2024-04: 2200
+          2024-05: 2200
+          2024-06: 2200
+          2024-07: 1190
+          2024-08: 1190
+          2024-09: 1190
+          2024-10: 1190
+          2024-11: 1190
+          2024-12: 1190
+        il_aabd_expense_exemption_person: *straddling_expenses
+      spouse: {age: 67, takes_up_ssi_if_eligible: false}
+  output:
+    # Alone, SSI counts (2200 - 85) / 2 - 100 = 957.50, above 943, then
+    # (1190 - 85) / 2 - 90 = 462.50. The spouse has no income.
+    il_aabd_cash_status_eligible_person:
+      2024-01: [true, false]
+      2024-07: [false, false]
+
+- name: Income deemed from a spouse who can't qualify
+  period: 2024
+  input:
+    people:
+      a: &no_income {age: 70, takes_up_ssi_if_eligible: false}
+      sa: {<<: *spouse, employment_income: 18000}
+      b: *no_income
+      sb: {<<: *spouse, employment_income: 36000}
+    marital_units: *by_age
+    tax_units: *by_age
+    spm_units: *by_age
+    households:
+      first: *home_a
+      second: *home_b
+  output:
+    # 20 CFR 416.1163(d)(2). 1415 - (1500 - 85) / 2 = 707.50 is payable.
+    # (3000 - 85) / 2 = 1457.50 leaves nothing of 1415.
+    il_aabd_cash_status_eligible_person:
+      2024-01: [false, false, true, false]
+
+- name: No month of SSI is payable once SSI is abolished
+  period: 2024
+  input:
+    <<: *couple
+    gov.ssa.ssi.abolish_ssi: true
+    people:
+      claimant: *no_income
+      spouse: *spouse
+  output:
+    il_aabd_cash_status_eligible_person:
+      2024-01: [true, false]

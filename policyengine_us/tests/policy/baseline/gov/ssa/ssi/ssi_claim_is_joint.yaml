@@ -335,3 +335,89 @@
     # unit. A parent and child aren't husband and wife, so neither is the
     # other's eligible spouse (20 CFR 416.1801(c), 416.1806).
     ssi_claim_is_joint: [false, false]
+
+- name: Married SSI applicants with different citizenship and qualifying quarter histories.
+  period: 2026-01
+  input:
+    people:
+      applicant: {age: 70, immigration_status: CITIZEN}
+      spouse: {age: 70, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 39, social_security_retirement: 12_000}
+      no_income: {age: 70, immigration_status: CITIZEN}
+      excluded: {age: 70, immigration_status: UNDOCUMENTED}
+      qualified: {age: 70, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 40}
+      partner: {age: 70, immigration_status: CITIZEN}
+      first: {age: 70, immigration_status: CITIZEN}
+      second: {age: 70, immigration_status: CITIZEN}
+    marital_units:
+      a: {members: [applicant, spouse]}
+      b: {members: [no_income, excluded]}
+      c: {members: [qualified, partner]}
+      d: {members: [first, second]}
+    tax_units:
+      a: {members: [applicant, spouse]}
+      b: {members: [no_income, excluded]}
+      c: {members: [qualified, partner]}
+      d: {members: [first, second]}
+    households:
+      a: {members: [applicant, spouse], state_code: TX}
+      b: {members: [no_income, excluded], state_code: TX}
+      c: {members: [qualified, partner], state_code: TX}
+      d: {members: [first, second], state_code: TX}
+  output:
+    ssi_claim_is_joint: [false, false, false, false, true, true, true, true]
+    is_ssi_eligible_spouse: [false, false, false, false, false, true, false, true]
+    is_ssi_ineligible_spouse: [false, true, false, true, false, false, false, false]
+    # 20 CFR 416.1163: 1,000 - 20 = 980. The other couples have no income.
+    ssi_countable_income_monthly: [980, 980, 0, 0, 0, 0, 0, 0]
+    # min(994, 1,491 - 980) = 511. Joint claims pay 1,491 / 2 each.
+    ssi: [511, 0, 994, 0, 745.50, 745.50, 745.50, 745.50]
+
+- name: Before 1975 the joint test uses only aged, blind or disabled status.
+  period: 1974
+  input:
+    people:
+      a: {age: 70, is_ssi_aged_blind_disabled: true, is_tax_unit_head: true, immigration_status: CITIZEN}
+      b: {age: 68, is_ssi_aged_blind_disabled: true, is_tax_unit_spouse: true, immigration_status: UNDOCUMENTED}
+    marital_units:
+      couple: {members: [a, b]}
+    tax_units:
+      couple: {members: [a, b]}
+  output:
+    ssi_claim_is_joint: [true, true]
+    is_ssi_ineligible_spouse: [false, false]
+
+- name: From January 1975 both spouses must meet the SSI status test.
+  period: 1975
+  input:
+    people:
+      a: {age: 70, is_ssi_aged_blind_disabled: true, is_tax_unit_head: true, immigration_status: CITIZEN}
+      b: {age: 68, is_ssi_aged_blind_disabled: true, is_tax_unit_spouse: true, immigration_status: UNDOCUMENTED}
+    marital_units:
+      couple: {members: [a, b]}
+    tax_units:
+      couple: {members: [a, b]}
+  output:
+    ssi_claim_is_joint: [false, false]
+    is_ssi_ineligible_spouse: [false, true]
+
+- name: The ineligible spouse's income must exceed the federal rate difference.
+  period: 2026-01
+  input:
+    people:
+      a: {age: 70}
+      b: {age: 70, immigration_status: UNDOCUMENTED, pension_income: 5963.88}
+      c: {age: 70}
+      d: {age: 70, immigration_status: UNDOCUMENTED, pension_income: 5964}
+      e: {age: 70}
+      f: {age: 70, immigration_status: UNDOCUMENTED, pension_income: 5964.12}
+    marital_units:
+      below: {members: [a, b]}
+      at: {members: [c, d]}
+      above: {members: [e, f]}
+    households:
+      below: {members: [a, b], state_code: TX}
+      at: {members: [c, d], state_code: TX}
+      above: {members: [e, f], state_code: TX}
+  output:
+    # 416.1163(d): 1,491 - 994 = 497. Monthly amounts 496.99, 497, 497.01.
+    is_ssi_spousal_deeming_applies_monthly: [false, false, false, false, true, false]

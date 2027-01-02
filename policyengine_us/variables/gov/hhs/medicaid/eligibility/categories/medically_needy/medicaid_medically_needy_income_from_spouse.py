@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    ssi_abd_couple,
+)
 from policyengine_us.variables.gov.hhs.medicaid.income._couple_standard import (
     spouses_split_by_facility,
 )
@@ -123,4 +126,6 @@ class medicaid_medically_needy_income_from_spouse(Variable):
         # because its maximum value falls once SSI deems income (POMS SI 01320.150
         # B.1).
         deemed = ssi_deemed_income_with_counted_support(person, period, parameters)
-        return where(budgeted_together | split, counted - deemed, 0)
+        # Two aged, blind or disabled spouses already share one budget.
+        adjust = (budgeted_together | split) & ~ssi_abd_couple(person, period)
+        return where(adjust, counted - deemed, 0)

@@ -1,4 +1,4 @@
-"""Check Maryland PAA and California SSP against changes to one month's ISM."""
+"""Check Maryland PAA and California SSI/SSP against changes to one month's ISM."""
 
 import numpy as np
 import pytest
@@ -19,6 +19,7 @@ VARIABLES = (
     "md_paa_countable_income",
     "md_paa_imputed_federal_ssi",
     "md_paa",
+    "ssi",
     "ca_state_supplement_person",
 )
 
@@ -62,12 +63,6 @@ def _situation(profiles, annual_earned, annual_unearned):
                     md_paa_eligible={YEAR: True},
                     md_paa_total_cost_of_care={YEAR: 18_000},
                 )
-            else:
-                # Hold paid SSI fixed to isolate the CAPI split budget.
-                # The spouse has no income, so the claimant's own income
-                # controls the split. Let both states compute countable
-                # income because an annual override affects every row.
-                values["ssi"] = {YEAR: 7_200}
             situation["people"][person] = values
             if state == "CA":
                 spouse = f"{unit}_spouse"
@@ -95,6 +90,14 @@ def _situation(profiles, annual_earned, annual_unearned):
 
 def _monthly(simulation, variable):
     return np.stack([simulation.calculate(variable, month) for month in MONTHS])
+
+
+def _california_payment(simulation):
+    # A spouse on CAPI has no joint claim with the citizen (20 CFR 416.1801(c)).
+    # SSA pays the citizen SSI and SSP together, from the citizen's own income.
+    return _monthly(simulation, "ssi") + _monthly(
+        simulation, "ca_state_supplement_person"
+    )
 
 
 @settings(max_examples=8, deadline=None, database=None, derandomize=True)
@@ -157,7 +160,7 @@ def test_state_readers_keep_a_december_ism_change_in_december(
 
     constant = rows["constant", "CA", "CITIZEN"]
     changed = rows["changed", "CA", "CITIZEN"]
-    payment = results["ca_state_supplement_person"][-1]
+    payment = results["ssi"][-1] + results["ca_state_supplement_person"][-1]
     assert payment[constant] - payment[changed] == pytest.approx(extra, abs=0.011)
 
 
@@ -191,11 +194,11 @@ def test_constant_ism_keeps_the_annual_exclusion_result(
         )
 
     index = rows["constant", "CA", "CITIZEN"]
-    payment = _monthly(simulation, "ca_state_supplement_person")[:, index]
+    payment = _california_payment(simulation)[:, index]
     # POMS SI 01415.056 B.2.a gives the 2024 aged standard of $1,182.94.
     # Federal administration rounds a positive balance and pays at least $1.
     # https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415056
-    balance = max(1_182.94 - 600 - countable, 0)
+    balance = max(1_182.94 - countable, 0)
     if balance == 0:
         np.testing.assert_allclose(payment, 0, atol=0.01)
     else:
@@ -229,7 +232,7 @@ def test_state_readers_keep_a_small_ism_exclusion_in_its_month(
     situation, rows = _situation(profiles, annual_earned, 0)
     simulation = Simulation(tax_benefit_system=system, situation=situation)
     countable = _monthly(simulation, "md_paa_countable_income")
-    supplement = _monthly(simulation, "ca_state_supplement_person")
+    payment = _california_payment(simulation)
 
     for name, profile in profiles.items():
         expected = [
@@ -243,23 +246,19 @@ def test_state_readers_keep_a_small_ism_exclusion_in_its_month(
 
     constant = rows["constant", "CA", "CITIZEN"]
     changed = rows["changed", "CA", "CITIZEN"]
-    np.testing.assert_allclose(
-        supplement[:11, constant], supplement[:11, changed], atol=0.01
-    )
+    np.testing.assert_allclose(payment[:11, constant], payment[:11, changed], atol=0.01)
     # SSA applies the same exclusions to this person's own income in each
     # month (20 CFR 416.1112(c)). In December, as in every other month, it
-    # pays the 2024 aged standard of $1,182.94, less $600 of SSI and that
-    # month's countable income, rounded up to the cent. For example, $10 of
-    # ISM and $200 of earnings leave 0 + (200 - 65 - 10) / 2 = $62.50
-    # countable and a $520.44 payment; a December ISM of $25 leaves
-    # (25 - 20) + (200 - 65) / 2 = $72.50 and a $510.44 payment.
+    # pays the 2024 aged standard of $1,182.94 less that month's countable
+    # income, as SSI and SSP. For example, $10 of ISM and $200 of earnings
+    # leave 0 + (200 - 65 - 10) / 2 = $62.50 countable and pay $1,120.44; a
+    # December ISM of $25 leaves (25 - 20) + (200 - 65) / 2 = $72.50 and
+    # pays $1,110.44.
     for name, profile in profiles.items():
         expected = [
-            1_182.94
-            - 600
-            - _maryland_reference_countable(annual_earned / 12, monthly_ism)
+            1_182.94 - _maryland_reference_countable(annual_earned / 12, monthly_ism)
             for monthly_ism in profile
         ]
         np.testing.assert_allclose(
-            supplement[:, rows[name, "CA", "CITIZEN"]], expected, atol=0.011
+            payment[:, rows[name, "CA", "CITIZEN"]], expected, atol=0.011
         )
