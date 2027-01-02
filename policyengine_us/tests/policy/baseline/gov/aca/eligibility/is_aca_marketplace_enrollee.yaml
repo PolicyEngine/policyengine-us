@@ -576,3 +576,57 @@
     medicaid_enrolled: [false, false, false, false]
     is_aca_marketplace_enrollee: [true, true, true, false]
     is_aca_ptc_eligible: [true, true, true, false]
+
+# Texas ends CHIP at 201% of the poverty guideline plus the 5-point disregard,
+# which this family is over. A child who is still on CHIP gets no credit.
+- name: A child who receives CHIP gets no credit, and a survey answer of CHIP alone changes nothing.
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 40, employment_income: 55_000}
+      child_a: {age: 8, receives_chip: true}
+      parent_b: {age: 40, employment_income: 55_000}
+      child_b: {age: 8, has_chip_health_coverage_at_interview: true}
+    tax_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+    spm_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+    families:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+    marital_units:
+      a: {members: [parent_a]}
+      b: {members: [child_a]}
+      c: {members: [parent_b]}
+      d: {members: [child_b]}
+    households:
+      a: {members: [parent_a, child_a], state_code: TX}
+      b: {members: [parent_b, child_b], state_code: TX}
+  output:
+    is_chip_eligible: [false, false, false, false]
+    is_aca_ptc_eligible: [true, false, true, true]
+
+- name: Saying that one child receives CHIP leaves a brother or sister on CHIP.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 45_000}
+      first: {age: 13, receives_chip: true}
+      second: {age: 12}
+    tax_units:
+      tax_unit: {members: [parent, first, second]}
+    spm_units:
+      spm_unit: {members: [parent, first, second]}
+    families:
+      family: {members: [parent, first, second]}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [first]}
+      c: {members: [second]}
+    households:
+      household: {members: [parent, first, second], state_code: NY}
+  output:
+    chip_enrolled: [false, true, true]
+    is_aca_ptc_eligible: [false, false, false]

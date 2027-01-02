@@ -5,6 +5,7 @@ values:
     - medicaid_enrolled
     - receives_medicaid
     - is_chip_eligible
+    - receives_chip
     - medicare_enrolled
     - has_other_means_tested_health_coverage_at_interview
     - has_tricare_health_coverage_at_interview
