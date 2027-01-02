@@ -7,6 +7,10 @@ metadata:
   breakdown:
     - state_code
   reference:
+    - title: Arkansas SNAP Policy Manual, July 2026, § 1622.2, Criteria 3 (section dated February 1, 2020)
+      href: https://humanservices.arkansas.gov/wp-content/uploads/SNAP-Policy-Manual-07.01.2026.pdf#page=76
+    - title: Arkansas SNAP Policy Manual, February 2020, § 1622.2, Criteria 3
+      href: https://humanservices.arkansas.gov/wp-content/uploads/Complete_SNAP_Manual.pdf#page=382
     - title: California DSS All County Letter 20-08, February 12, 2020, CalFresh Student Eligibility Handbook, page 9
       href: https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACLs/2020/20-08.pdf#page=13
     - title: California DSS All County Letter 24-31, CalFresh Student Eligibility Handbook, page 13
@@ -33,6 +37,9 @@ AL:
   2005-01-01: false
 AR:
   2005-01-01: false
+  # § 1622.2, Criteria 3: "the individual who provides the majority of the
+  # actual care of the child will be considered the eligible student".
+  2020-02-01: true
 AZ:
   2005-01-01: false
 CA:

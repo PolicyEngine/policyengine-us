@@ -1,17 +1,15 @@
 # Arkansas SNAP Manual 1622.2 gives the claim to the parent providing
 # most care, then most financial support, then the household's choice.
-# The model uses lower net income here ($8,000 x 80% < $14,000).
-# Under 7 CFR 273.5(b)(8) and 273.11(d), $5,433 assumes the earner
-# provides most care for the four-year-old.
-# The other parent's $6,000 and alimony leave. Monthly contributions
-# are ceil(30% x ($6,400 / 12 - $209 or $217)) = $98 or $95.
-# 9 x ($546 - $98) + 3 x ($562 - $95) = $5,433.
+# The parent without a job provides most care for the four-year-old.
+# Under 7 CFR 273.5(b)(8) and 273.11(d), exclude the earner's $6,000
+# and wages. The carer and child have $0 and receive the maximum
+# in either household order, 9 x $546 + 3 x $562 = $6,600.
 - name: Two student parents on separate returns share one four-year-old
   period: 2026
   input: &parents
     people: &family
-      earner: &earner {age: 35, person_id: 1, is_full_time_college_student: true, weekly_hours_worked_before_lsr: 15, employment_income_before_lsr: 8000}
-      saver: &saver {age: 32, person_id: 2, is_full_time_college_student: true, alimony_income: 14000, bank_account_assets: 6000}
+      earner: &earner {age: 35, person_id: 1, is_full_time_college_student: true, weekly_hours_worked_before_lsr: 15, employment_income_before_lsr: 8000, bank_account_assets: 6000}
+      saver: &saver {age: 32, person_id: 2, is_full_time_college_student: true}
       child: &child {age: 4, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_tax_unit_dependent: true}
     marital_units: &single {a: {members: [earner]}, b: {members: [saver]}, c: {members: [child]}}
     tax_units: &returns {a: {members: [earner, child]}, b: {members: [saver]}}
@@ -19,31 +17,31 @@
     households: {home: &home {members: *members, state_code: AR}}
   output: &benefit
     snap_countable_resources: {2026-01: 0.0000}
-    snap: 5433
+    snap: 6600
 
-# A truthful no does not give the child a claim. Same $5,433 above.
-- name: The parent with alimony reports no non-parent exception
+# A truthful no does not give the child a claim. Same $6,600 above.
+- name: The carer reports no non-parent exception
   period: 2026
   input:
     <<: *parents
     people: {<<: *family, saver: {<<: *saver, meets_snap_non_parent_student_exception: false}}
   output: *benefit
 
-- name: The parent with alimony reports no work exception
+- name: The carer reports no work exception
   period: 2026
   input:
     <<: *parents
     people: {<<: *family, saver: {<<: *saver, meets_snap_work_exception: false}}
   output: *benefit
 
-- name: The parent with alimony reports no qualifying program
+- name: The carer reports no qualifying program
   period: 2026
   input:
     <<: *parents
     people: {<<: *family, saver: {<<: *saver, is_snap_employment_training_or_work_incentive_student: false}}
   output: *benefit
 
-- name: The parent with alimony reports no USDA disability
+- name: The carer reports no USDA disability
   period: 2026
   input:
     <<: *parents
@@ -63,7 +61,7 @@
     spm_units: {family: *unit, n: *neighbor}
     households: {home: *home, n: &next {members: [other], state_code: AR}}
   output:
-    snap: [5433, 1473]
+    snap: [6600, 1473]
 
 - name: Worker reporting a non-parent exception before the student parents
   period: 2026
@@ -74,35 +72,33 @@
     spm_units: {n: *neighbor, family: *unit}
     households: {n: *next, home: *home}
   output:
-    snap: [1473, 5433]
+    snap: [1473, 6600]
 
-# The model selects the earner ($12,000 x 80% < $14,000). If the
-# earner provides most care, only the earner's $1,000 counts.
-# With the same contribution as the neighbor but two members,
-# 9 x ($546 - $178) + 3 x ($562 - $175) = $4,473.
+# Only the carer's $1,000 counts under 7 CFR 273.11(d). With the
+# earner's income excluded, 9 x $546 + 3 x $562 = $6,600 in either order.
 - name: Named student parents with savings beside a worker entering a total
   period: 2026
   input: &totals
     <<: *pair
     people: &savers
-      earner: &working_parent {<<: *earner, employment_income_before_lsr: 12000, bank_account_assets: 1000}
-      saver: *saver
+      earner: &working_parent {<<: *earner, employment_income_before_lsr: 12000}
+      saver: &saving_parent {<<: *saver, bank_account_assets: 1000}
       child: *child
       other: *other
     spm_units: {family: *unit, n: &total {members: [other], snap_assets: 1000}}
   output:
     snap_countable_resources: {2026-01: [1000.0000, 1000.0000]}
-    snap: [4473, 1473]
+    snap: [6600, 1473]
 
 - name: Worker entering a total before the named student parents with savings
   period: 2026
   input:
     <<: *reversed
-    people: {other: *other, earner: *working_parent, saver: *saver, child: *child}
+    people: {other: *other, earner: *working_parent, saver: *saving_parent, child: *child}
     spm_units: {n: *total, family: *unit}
   output:
     snap_countable_resources: {2026-01: [1000.0000, 1000.0000]}
-    snap: [1473, 4473]
+    snap: [1473, 6600]
 
 # At 20 hours the earner qualifies independently (7 CFR 273.5(b)(5)).
 # The second parent can claim the child. $1,000 + $6,000 > $5,500.
@@ -247,7 +243,7 @@
   period: 2026
   input:
     people:
-      aunt: {<<: *working_parent, age: 28, is_female: true}
+      aunt: {<<: *working_parent, age: 28, is_female: true, bank_account_assets: 1000}
       mother: {age: 26, is_female: true, person_id: 2, is_full_time_college_student: true, is_usda_disabled: false, bank_account_assets: 6000}
       child: {age: 4, person_id: 3, parent_1_id: 2, is_tax_unit_dependent: true}
     marital_units: {a: {members: [aunt]}, b: {members: [mother]}, c: {members: [child]}}
@@ -257,3 +253,60 @@
   output:
     snap_countable_resources: {2026-01: 6000.0000}
     snap: 0
+
+# Arkansas SNAP Manual 1622.2, Criteria 3. The parent without a job
+# provides most care despite higher income. Count $6,500 > $5,500
+# and exclude the earner's $900 under 7 CFR 273.11(d).
+- name: Arkansas care claim when the nonworking parent receives alimony
+  period: 2026
+  input:
+    <<: *parents
+    people: &alimony_family
+      earner: &worker16 {<<: *earner, age: 36, employment_income_before_lsr: 13200, weekly_hours_worked_before_lsr: 16, bank_account_assets: 900}
+      saver: &recipient {<<: *saver, age: 33, alimony_income: 14400, bank_account_assets: 6500, is_usda_disabled: false}
+      child: {<<: *child, age: 3}
+  output:
+    snap_countable_resources: {2026-01: 6500.0000}
+    snap: 0
+
+# Only the earner's $900 counts. $13,200 x 80% / 12 = $880.
+# Round 30% of ($880 - $209 or $217) up to $202 or $199.
+# 9 x ($546 - $202) + 3 x ($562 - $199) = $4,185.
+- name: Arkansas care claim entered for the worker despite longer hours
+  period: 2026
+  input:
+    <<: *parents
+    people:
+      <<: *alimony_family
+      earner: {<<: *worker16, meets_snap_parent_exception: true}
+      saver: {<<: *recipient, meets_snap_parent_exception: false}
+  output:
+    snap_countable_resources: {2026-01: 900.0000}
+    snap: 4185
+
+# Exclude the worker's $6,400 and wages. The carer and child have
+# no income or savings, so receive 9 x $546 + 3 x $562 = $6,600.
+- name: Arkansas care claim with only the worker's own savings
+  period: 2026
+  input:
+    <<: *parents
+    people:
+      <<: *alimony_family
+      earner: {<<: *worker16, bank_account_assets: 6400}
+      saver: {<<: *saver, age: 33, is_usda_disabled: false}
+  output: *benefit
+
+# No accounts count. $14,400 / 12 = $1,200 in unearned income.
+# Round 30% of ($1,200 - $209 or $217) up to $298 or $295.
+# 9 x ($546 - $298) + 3 x ($562 - $295) = $3,033.
+- name: Arkansas care claim with alimony and no savings
+  period: 2026
+  input:
+    <<: *parents
+    people:
+      <<: *alimony_family
+      earner: {<<: *worker16, bank_account_assets: 0}
+      saver: {<<: *recipient, bank_account_assets: 0}
+  output:
+    snap_countable_resources: {2026-01: 0.0000}
+    snap: 3033
