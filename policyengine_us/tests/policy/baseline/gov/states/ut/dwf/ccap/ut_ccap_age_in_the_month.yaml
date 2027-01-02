@@ -234,3 +234,52 @@
       child: {age: 18, ut_ccap_special_needs_approved: true, childcare_hours_per_week: 40}
   # No month below 18 is established.
   output: {ut_ccap: 0.0000}
+
+- name: A disabled child turning 18 in November has a special-needs denial
+  keywords: *dated
+  period: 2026
+  input:
+    <<: *pension_home
+    people:
+      parent: *earner
+      child: &denial {<<: *pension, taxable_private_pension_income: 0, is_disabled: true, ut_ccap_special_needs_approved: false}
+  # R986-700-702 and -717. No approval or court supervision, so age 13
+  # ends eligibility. Zero covered months at the school-age rate.
+  output: {ut_ccap: 0.0000}
+
+- name: A disabled child turning 18 has no reported decision
+  keywords: *dated
+  period: 2026
+  input:
+    <<: *pension_home
+    people:
+      parent: *earner
+      child: &undecided
+        age: 18
+        monthly_age: *birthday
+        is_disabled: true
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 15_840
+  # Without a decision the disability proxy preserves the ordinary cap,
+  # 10 x min($1,320, $660) = $6,600.
+  output: {ut_ccap: 6600.0000}
+
+- name: A disabled child with a denial precedes a neighbor with no decision
+  keywords: *dated
+  period: 2026
+  input:
+    people: {parent: *earner, child: *denial, other: *earner, youth: *undecided}
+    spm_units: {unit: *full_bill, next: &next_bill {<<: *full_bill, members: [other, youth]}}
+    households: {home: *local, next: &nearby {<<: *local, members: [other, youth]}}
+  # Only the blank decision retains 10 x $660.
+  output: {ut_ccap: [0.0000, 6600.0000]}
+
+- name: A disabled child with no decision precedes a neighbor with a denial
+  keywords: *dated
+  period: 2026
+  input:
+    people: {other: *earner, youth: *undecided, parent: *earner, child: *denial}
+    spm_units: {next: *next_bill, unit: *full_bill}
+    households: {next: *nearby, home: *local}
+  # Only the first family receives 10 x $660.
+  output: {ut_ccap: [6600.0000, 0.0000]}

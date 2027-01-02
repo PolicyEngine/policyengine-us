@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.household.demographic.age.age_in_month import (
     each_age_in_month,
 )
@@ -22,14 +23,17 @@ class ut_ccap_age_and_status_eligible_child(Variable):
         age = each_age_in_month(person, period)
         # R986-700-702(5)(b) extends the age limit for children under court
         # supervision or meeting R986-700-717 special-needs requirements.
-        # is_disabled proxies the latter, without assigning it to court cases.
+        # Disability proxies special needs only without a DWS decision.
         # The r986700.pdf edition (last changed March 31, 2022) numbers this
         # rule (4)(b); State Plan FFY 2025-2027 2.2.1(b)-(c) also covers it.
         approved = person("ut_ccap_special_needs_approved", period)
-        is_disabled = person("is_disabled", period.this_year)
+        decision = reported(person, "ut_ccap_special_needs_approved", period)
+        special_needs = where(
+            decision, approved, person("is_disabled", period.this_year)
+        )
         under_court_supervision = person("is_under_court_supervision", period.this_year)
         age_limit = where(
-            approved | is_disabled | under_court_supervision,
+            special_needs | under_court_supervision,
             p.disabled_child_age_limit,
             p.child_age_limit,
         )
