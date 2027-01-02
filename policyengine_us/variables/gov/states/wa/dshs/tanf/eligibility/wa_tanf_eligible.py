@@ -3,6 +3,7 @@ from policyengine_core.periods import instant
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistance_unit_size import (
     get_wa_left_out_for_school,
+    get_wa_pregnancy_partner,
     get_wa_ssi_applies,
 )
 from policyengine_us.variables.gov.states.wa.dshs.tanf.eligibility.wa_tanf_demographic_eligible import (
@@ -35,6 +36,7 @@ class wa_tanf_eligible(Variable):
             tanf
             & ~get_wa_ssi_applies(person, period, parameters)
             & ~get_wa_left_out_for_school(person, period, parameters)
+            & ~get_wa_pregnancy_partner(person, period, parameters)
         )
         if period.start >= instant("2015-01-01"):
             # WAC 388-400-0005(3). As in SFA, a child on SSI can qualify

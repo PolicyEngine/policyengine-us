@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.general import reform_changed_variable
 from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistance_unit_size import (
     get_wa_left_out_for_school,
+    get_wa_pregnancy_partner,
     get_wa_ssi_applies,
 )
 from policyengine_us.variables.gov.states.wa.dshs.tanf.eligibility.wa_tanf_income_eligible import (
@@ -54,7 +55,9 @@ def _filers(person, year, parameters, candidate):
     follows the rules of those two variables: the oldest adult, from a
     couple if there is one, and the head's partner, or else the next-oldest
     adult who can't be the head's qualifying child by age or disability.
-    Somebody whose own entry says no isn't chosen.
+    If every candidate declines the head role, the oldest can still file.
+    A grown child can care for the younger child unless the first filer's
+    count identifies another child beyond those linked by ID.
     """
     head = _entries(person, "is_tax_unit_head", year)
     spouse = _entries(person, "is_tax_unit_spouse", year)
@@ -89,7 +92,23 @@ def _filers(person, year, parameters, candidate):
     may_be_claimed = ((age < age_limit) & (age < first_age)) | person(
         "is_permanently_and_totally_disabled", year
     )
-    others = candidate & ~first
+    parent1, parent2 = co_resident_parent_indices(person, year)
+    # A co-resident parent may head a different return.
+    unnamed_child = (
+        person("own_children_in_household", year) - linked_child_count(person, year)
+    ) > 0
+    child_of_first = (
+        (parent1 >= 0)
+        & first[parent1]
+        & (unit[parent1] == unit)
+        & unnamed_child[parent1]
+    ) | (
+        (parent2 >= 0)
+        & first[parent2]
+        & (unit[parent2] == unit)
+        & unnamed_child[parent2]
+    )
+    others = candidate & ~first & ~child_of_first
     first_marital_unit = tax_unit.max(where(first, marital_unit, -1))
     partner = others & pair & (marital_unit == first_marital_unit)
     others = where(tax_unit.any(partner), partner, others & ~may_be_claimed)
@@ -156,9 +175,11 @@ def _is_caretaker(person, period, parameters, children, adult):
 
     index = np.arange(person.count)
     caretaker = np.zeros(person.count, dtype=bool)
+    filing_for_child = np.zeros(person.count, dtype=bool)
     for member in group_member_indices(person.spm_unit):
         parent = (first[member] == index) | (second[member] == index)
-        # With one slot blank, include the named parent's spouse.
+        # An absent parent doesn't displace a resident stepparent.
+        one_parent = (first[member] >= 0) ^ (second[member] >= 0)
         named = np.maximum(first[member], second[member])
         married = couple & (marital_unit == marital_unit[named])
         joint_filers = (
@@ -169,11 +190,10 @@ def _is_caretaker(person, period, parameters, children, adult):
             & candidate[named]
         )
         parent |= (
-            linked[member]
-            & blank_id[member]
+            one_parent
             & adult
             & adult[named]
-            & (married | joint_filers)
+            & (married | (blank_id[member] & joint_filers))
         )
         parent |= (
             (unmatched > possible)
@@ -181,13 +201,15 @@ def _is_caretaker(person, period, parameters, children, adult):
             & (age >= age[member] + PARENT_AGE_GAP)
         )
         same_return = tax_unit == tax_unit[member]
-        caretaker |= (
-            (member >= 0)
-            & (member != index)
-            & children[member]
-            & (parent | (~linked[member] & same_return & filer))
-        )
-    return caretaker
+        qualifies = (member >= 0) & (member != index) & children[member]
+        caretaker |= qualifies & parent
+        filing_for_child |= qualifies & ~linked[member] & same_return & filer
+
+    # A responsible spouse can file separately (WAC 388-454-0010(1)(b)).
+    unit = person.spm_unit.reference_entity.members_entity_id
+    same_unit = marriage.min(unit) == marriage.max(unit)
+    spouse_cares = adult & couple & same_unit & marriage.any(filing_for_child)
+    return caretaker | filing_for_child | spouse_cares
 
 
 class wa_sfa_eligible(Variable):
@@ -200,6 +222,8 @@ class wa_sfa_eligible(Variable):
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-400-0005",
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-400-0010",
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-404-0005",
+        "https://app.leg.wa.gov/wac/default.aspx?cite=388-408-0015",
+        "https://app.leg.wa.gov/wac/default.aspx?cite=388-454-0010",
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-408-0020",
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-424-0015",
         "https://www.dshs.wa.gov/income-special-types",
@@ -231,7 +255,8 @@ class wa_sfa_eligible(Variable):
         alone = person.spm_unit.nb_persons() == 1
         basis = child | person("is_pregnant", period) | caretaker | alone
         has_sfa_eligible_immigrant = spm_unit.any(sfa & in_unit & basis)
-        has_tanf_eligible_immigrant = spm_unit.any(tanf & in_unit)
+        partner = get_wa_pregnancy_partner(person, period, parameters)
+        has_tanf_eligible_immigrant = spm_unit.any(tanf & in_unit & ~partner)
         immigration_pathway = has_sfa_eligible_immigrant & ~has_tanf_eligible_immigrant
 
         # Pathway B: 19-20 year old student, per WAC 388-400-0010(2)(c) and

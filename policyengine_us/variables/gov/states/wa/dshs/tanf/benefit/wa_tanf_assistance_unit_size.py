@@ -1,6 +1,7 @@
 from policyengine_core.periods import instant
 
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states.wa.dshs.tanf.eligibility.wa_tanf_demographic_eligible import (
     get_wa_too_old_for_part_time_school,
 )
@@ -10,6 +11,9 @@ from policyengine_us.variables.gov.states.wa.dshs.tanf.income.wa_tanf_student_ea
 )
 from policyengine_us.variables.gov.usda.snap.eligibility.student.meets_snap_non_parent_student_exception import (
     entered_by_person,
+)
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     has_parent_ids,
@@ -309,6 +313,99 @@ def get_wa_left_out_for_status(person, period, parameters):
     )
 
 
+def get_wa_pregnancy_partner(person, period, parameters):
+    """The other adult when pregnancy alone qualifies a two-adult family.
+
+    Under WAC 388-408-0015(2) only the applicant receives aid. Check for
+    children before SSI exclusions, including the separate SFA student path.
+    """
+    year = period.this_year
+    pregnant = person("is_pregnant", year)
+    unit = person.spm_unit
+    partner = ~pregnant & unit.any(pregnant) & (unit.nb_persons() == 2)
+    if not np.any(partner):
+        return partner
+    p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+    student = person("is_in_secondary_school", year)
+    age = person("age", year)
+    child = (age < where(student, p.student, p.non_student)) & ~(
+        get_wa_too_old_for_part_time_school(person, period, parameters)
+    )
+    turns_18 = partner & ~student & (age == p.non_student)
+    if np.any(turns_18):
+        # WAC 388-404-0005 and DSHS age guidance include the birthday month.
+        # Without this person's own timing information, keep the prior unit
+        # for the year instead of assuming a partner from January onward.
+        birth_month = person("social_security_birth_month", year)
+        dated = (
+            (birth_month > 0)
+            | reported(person, "monthly_age", period)
+            | reported(person, "age_in_month", period)
+        )
+        # A gap after an entered age of 18 cannot put the child back in.
+        for month in year.get_subperiods(MONTH)[: period.start.month - 1]:
+            if not np.any(turns_18 & ~dated):
+                break
+            entered = reported(person, "monthly_age", month) | reported(
+                person, "age_in_month", month
+            )
+            dated |= entered & (each_age_in_month(person, month) >= p.non_student)
+        child |= turns_18 & (
+            ~dated
+            | (each_age_in_month(person, period) < p.non_student)
+            | (each_age_in_month(person, period.last_month) < p.non_student)
+            | (birth_month >= period.start.month)
+        )
+    # Another person's student entry leaves a false value for a missing answer.
+    not_entered = has_input_for_period(
+        person.simulation, "is_full_time_student", year
+    ) and ~entered_by_person(person, "is_full_time_student", year)
+    pathway = parameters(period).gov.states.wa.dshs.sfa.student_pathway
+    older_student = (
+        student
+        & not_entered
+        & pathway.age_eligible.calc(person("age", year))
+        & ~person("wa_tanf_attends_school_part_time", year)
+    )
+    partner &= ~unit.any(
+        child | older_student | person("wa_sfa_student_pathway_eligible", period)
+    )
+    couple = unit("wa_tanf_two_member_couple", year)
+    inferred = couple == couple.possible_values.BY_AGES
+    # With ages alone, keep the former unit and income rules together
+    # whenever pooling or the spouse deduction could change counted income.
+    if period.start >= instant("2024-08-01") and np.any(partner & inferred):
+        disregard = parameters(
+            period
+        ).gov.states.wa.dshs.tanf.income.deductions.earned_income_disregard
+        earnings = max_(person("tanf_gross_earned_income", period), 0)
+        other = person("tanf_gross_unearned_income", period)
+        uncertain = (unit.sum(earnings) > disregard.amount) | unit.any(other != 0)
+        partner &= ~(inferred & uncertain)
+    return partner
+
+
+def get_wa_pregnancy_income_members(person, period, parameters):
+    """From WSR 24-11-019, omit an unmarried partner and count a spouse."""
+    if period.start < instant("2024-08-01"):
+        empty = np.zeros(person.count, dtype=bool)
+        return empty, empty
+    partner = get_wa_pregnancy_partner(person, period, parameters)
+    if not np.any(partner):
+        return partner, partner
+    couple = person.spm_unit("wa_tanf_two_member_couple", period.this_year)
+    spouse = couple != couple.possible_values.NONE
+    # If the applicant cannot receive TANF or SFA, keep a possible RCA
+    # recipient in the unit used for the payment standard.
+    eligible = person("wa_tanf_immigration_status_eligible", period) | person(
+        "wa_sfa_immigration_status_eligible", period
+    )
+    applicant_eligible = person.spm_unit.any(
+        person("is_pregnant", period.this_year) & eligible
+    )
+    return partner & ~spouse & applicant_eligible, partner & spouse
+
+
 def get_wa_income_left_out(person, period, parameters):
     """Exclude income for SSI, part-time school or a child left out for status.
 
@@ -318,6 +415,8 @@ def get_wa_income_left_out(person, period, parameters):
     left_out = get_wa_ssi_income_left_out(
         person, period, parameters
     ) | get_wa_left_out_for_school(person, period, parameters)
+    unmarried, _ = get_wa_pregnancy_income_members(person, period, parameters)
+    left_out |= unmarried
     for_status = get_wa_left_out_for_status(person, period, parameters)
     if not np.any(for_status):
         return left_out
@@ -349,7 +448,10 @@ def get_wa_ssi_income_deduction(spm_unit, period, parameters):
     # difference to take off.
     if period.start < instant("2015-01-01"):
         return 0
-    left_out = get_wa_left_out_for_school(spm_unit.members, period, parameters)
+    unmarried, _ = get_wa_pregnancy_income_members(spm_unit.members, period, parameters)
+    left_out = unmarried | get_wa_left_out_for_school(
+        spm_unit.members, period, parameters
+    )
     family = spm_unit("spm_unit_size", period.this_year) - spm_unit.sum(
         left_out
     ).astype(int)
@@ -380,7 +482,12 @@ class wa_tanf_assistance_unit_size(Variable):
         "dependent of 21 or older on SSI, who has other income, could be the parent "
         "of a child in the family. Parent ids or own_children_in_household show "
         "whether that is so. Everybody also counts if a business loss lowers "
-        "somebody's other earnings."
+        "somebody's other earnings. From August 2024, when pregnancy alone "
+        "qualifies two adults, pay for one. Pool spouses' income, apply the "
+        "family earnings disregard once and deduct the difference between "
+        "the two-person and one-person standards down to zero income. An "
+        "unmarried partner brings neither income nor a deduction. Enter marital "
+        "units when ages alone leave the income treatment uncertain."
     )
     definition_period = MONTH
     defined_for = StateCode.WA
@@ -388,12 +495,19 @@ class wa_tanf_assistance_unit_size(Variable):
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-408-0020",
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-404-0005",
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-450-0106",
+        "https://app.leg.wa.gov/wac/default.aspx?cite=388-408-0015",
+        "https://app.leg.wa.gov/wac/default.aspx?cite=388-450-0100",
+        "https://app.leg.wa.gov/wac/default.aspx?cite=388-450-0130",
+        "https://lawfilesext.leg.wa.gov/law/wsr/2024/11/24-11-019.htm",
     )
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
+        unmarried, spouse = get_wa_pregnancy_income_members(person, period, parameters)
         left_out = (
-            get_wa_left_out_for_ssi(person, period, parameters)
+            unmarried
+            | spouse
+            | get_wa_left_out_for_ssi(person, period, parameters)
             | get_wa_left_out_for_school(person, period, parameters)
             | get_wa_left_out_for_status(person, period, parameters)
         )

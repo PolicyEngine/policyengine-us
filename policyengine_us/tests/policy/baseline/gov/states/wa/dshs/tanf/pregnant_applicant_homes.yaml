@@ -1,0 +1,454 @@
+# WAC 388-408-0015(2): without a dependent child at home, only the pregnant
+# applicant is in the unit. In 2026 the grant is $450 a month for one and $570
+# for two (WAC 388-478-0020). Gross wages must be below $1,640 a month for a family
+# of two and $1,912 for three (WAC 388-478-0035). The family for that limit
+# includes the unborn child, a husband at home, and a child who would be in the
+# unit but for the school rule (WAC 388-450-0165(1)).
+- name: A head entered in another home leaves three couples as they are alone
+  period: 2026-01
+  input:
+    people:
+      wife: &wife {age: {2026: 28}, is_pregnant: {2026: true}}
+      husband: &husband {age: {2026: 32}, employment_income_before_lsr: {2026: 24_000}}
+      low_wife: *wife
+      low_husband: &low_husband {age: {2026: 32}, employment_income_before_lsr: {2026: 12_000}}
+      unstated: *wife
+      adult: *husband
+      neighbor: &neighbor {age: {2026: 40}, is_tax_unit_head: {2026: true}}
+    tax_units:
+      joint: &joint {members: [wife, husband], filing_status: {2026: JOINT}}
+      low: &low {members: [low_wife, low_husband], filing_status: {2026: JOINT}}
+      unstated: &unstated {members: [unstated, adult]}
+      neighbor: &single {members: [neighbor]}
+    spm_units:
+      joint: &joint_unit {members: [wife, husband]}
+      low: &low_unit {members: [low_wife, low_husband]}
+      unstated: *unstated
+      neighbor: *single
+    households:
+      joint: &joint_home {members: [wife, husband], state_code: {2026: WA}}
+      low: &low_home {members: [low_wife, low_husband], state_code: {2026: WA}}
+      unstated: &unstated_home {members: [unstated, adult], state_code: {2026: WA}}
+      neighbor: &neighbor_home {members: [neighbor], state_code: {2026: WA}}
+  output:
+    # $2,000 > $1,912 for the joint couple. At $1,000 the other one gets
+    # $450 - (($1,000 - $500) / 2 - $120). Only ages suggest the third couple, so
+    # both count as before: $2,000 > $1,640.
+    wa_tanf: [0, 320, 0, 0]
+
+- name: A head entered in the first home leaves three later couples as they are alone
+  period: 2026-01
+  input:
+    people:
+      neighbor: *neighbor
+      unstated: *wife
+      adult: *husband
+      low_wife: *wife
+      low_husband: *low_husband
+      wife: *wife
+      husband: *husband
+    tax_units: {neighbor: *single, unstated: *unstated, low: *low, joint: *joint}
+    spm_units: {neighbor: *single, unstated: *unstated, low: *low_unit, joint: *joint_unit}
+    households: {neighbor: *neighbor_home, unstated: *unstated_home, low: *low_home, joint: *joint_home}
+  output:
+    wa_tanf: [0, 0, 320, 0]
+
+- name: The joint couple alone is over the limit for three
+  period: 2026-01
+  input:
+    people:
+      wife: *wife
+      husband: *husband
+    tax_units: {joint: *joint}
+    spm_units: {joint: *joint_unit}
+    households: {joint: *joint_home}
+  output:
+    wa_tanf: 0
+
+- name: A pregnant parent's student of 18 in part-time school counts for the gross limit
+  period: 2026
+  input:
+    people:
+      parent: &parent {age: 38, is_pregnant: true, person_id: 1}
+      below: &below {age: 18, person_id: 2, parent_1_id: 1, is_in_secondary_school: true, wa_tanf_attends_school_part_time: true, employment_income_before_lsr: 22_943.88}
+      second_parent: *parent
+      at: {<<: *below, employment_income_before_lsr: 22_944}
+      third_parent: *parent
+      unlinked: {<<: *below, parent_1_id: 0, employment_income_before_lsr: 24_000}
+      applicant: {age: 20, is_pregnant: true, person_id: 1}
+      partner: {<<: *below, parent_1_id: 0, employment_income_before_lsr: 24_000}
+    marital_units:
+      parent: {members: [parent]}
+      below: {members: [below]}
+      second_parent: {members: [second_parent]}
+      at: {members: [at]}
+      third_parent: {members: [third_parent]}
+      unlinked: {members: [unlinked]}
+      applicant: {members: [applicant]}
+      partner: {members: [partner]}
+    tax_units: &four
+      first: {members: [parent, below]}
+      second: {members: [second_parent, at]}
+      third: {members: [third_parent, unlinked]}
+      fourth: {members: [applicant, partner]}
+    spm_units: *four
+    households:
+      first: {members: [parent, below], state_code: WA}
+      second: {members: [second_parent, at], state_code: WA}
+      third: {members: [third_parent, unlinked], state_code: WA}
+      fourth: {members: [applicant, partner], state_code: WA}
+  output:
+    # $1,911.99 < $1,912 for three. $1,912 and $2,000 aren't below it. An
+    # applicant of 20 can't be the parent of somebody of 18, and an unmarried
+    # partner's wages don't count. 12 x $450 for one.
+    wa_tanf: [5_400, 0, 0, 5_400]
+
+- name: A pregnant parent's student turns 18 in June
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      student:
+        <<: *below
+        employment_income_before_lsr: 24_000
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+    marital_units:
+      parent: {members: [parent]}
+      student: {members: [student]}
+    tax_units:
+      family: {members: [parent, student]}
+    spm_units:
+      family: {members: [parent, student]}
+    households:
+      family: {members: [parent, student], state_code: WA}
+  output:
+    # A child until June: 6 x $570 for two. From July $2,000 > $1,912.
+    wa_tanf: 3_420
+
+- name: Pregnancy household with a secondary student of 19 alone
+  period: 2026
+  input:
+    people:
+      mother: &student_mother {age: 40, person_id: 1, is_pregnant: true}
+      student: &older_pupil {age: 19, person_id: 2, parent_1_id: 1, is_in_secondary_school: true}
+    marital_units: &student_singles
+      mother: {members: [mother]}
+      student: {members: [student]}
+    tax_units: &student_return
+      pair: {members: [mother, student]}
+    spm_units: *student_return
+    households: &student_house
+      pair: {members: [mother, student], state_code: WA}
+  output:
+    # WAC 388-404-0005 and 388-478-0020. Two people at $570 x 12.
+    wa_tanf: 6_840
+
+- name: Pregnancy household with only the mother's student answer
+  period: 2026
+  input:
+    people:
+      mother: {<<: *student_mother, is_full_time_student: false}
+      student: *older_pupil
+    marital_units: *student_singles
+    tax_units: *student_return
+    spm_units: *student_return
+    households: *student_house
+  output:
+    # Her answer leaves the student's two-person grant at $570 x 12.
+    wa_tanf: 6_840
+
+- name: Pregnancy household beside an unrelated full-time student
+  period: 2026
+  input:
+    people:
+      mother: *student_mother
+      student: *older_pupil
+      neighbor: {age: 30, is_full_time_student: true}
+    marital_units:
+      <<: *student_singles
+      neighbor: {members: [neighbor]}
+    tax_units: &student_returns
+      <<: *student_return
+      neighbor: {members: [neighbor]}
+    spm_units: *student_returns
+    households:
+      <<: *student_house
+      neighbor: {members: [neighbor], state_code: WA}
+  output:
+    # $570 x 12 for two. The neighbor has no child or pregnancy.
+    wa_tanf: [6_840, 0]
+
+- name: Pregnancy household with a reported child of 18 at the gross limit
+  period: 2026
+  input:
+    people:
+      mother: &young_mother {age: 32, is_pregnant: true, own_children_in_household: 1}
+      student: &part_pupil {age: 18, is_in_secondary_school: true, wa_tanf_attends_school_part_time: true, employment_income_before_lsr: 22_944}
+      applicant: {age: 32, is_pregnant: true}
+      other: *part_pupil
+      below_mother: *young_mother
+      below_pupil: {<<: *part_pupil, employment_income_before_lsr: 22_943.88}
+      above_mother: *young_mother
+      above_pupil: {<<: *part_pupil, employment_income_before_lsr: 22_944.12}
+    marital_units:
+      <<: *student_singles
+      applicant: {members: [applicant]}
+      other: {members: [other]}
+      below_mother: {members: [below_mother]}
+      below_pupil: {members: [below_pupil]}
+      above_mother: {members: [above_mother]}
+      above_pupil: {members: [above_pupil]}
+    tax_units: &pupil_returns
+      <<: *student_return
+      unknown: {members: [applicant, other]}
+      below: {members: [below_mother, below_pupil]}
+      above: {members: [above_mother, above_pupil]}
+    spm_units: *pupil_returns
+    households:
+      <<: *student_house
+      unknown: {members: [applicant, other], state_code: WA}
+      below: {members: [below_mother, below_pupil], state_code: WA}
+      above: {members: [above_mother, above_pupil], state_code: WA}
+  output:
+    # WAC 388-450-0165 and 388-478-0035. $22,944 / 12 = $1,912 fails
+    # the strict limit for three, as does $1,912.01. At $1,911.99 or
+    # with an unrelated pupil whose wages do not count, pay $450 x 12.
+    wa_tanf: [0, 5_400, 5_400, 0]
+
+- name: Pregnancy household with an unmarried refugee in the first year
+  period: 2026
+  input:
+    people:
+      applicant: {age: 29, is_pregnant: true, immigration_status: UNDOCUMENTED}
+      partner: {age: 34, immigration_status: REFUGEE, years_since_us_entry: 0}
+    marital_units: &refugee_singles
+      applicant: {members: [applicant]}
+      partner: {members: [partner]}
+    tax_units: *refugee_singles
+    spm_units:
+      pair: {members: [applicant, partner]}
+    households:
+      pair: {members: [applicant, partner], state_code: WA}
+  output:
+    # WAC 388-478-0020 and 388-450-0130. RCA pays the refugee
+    # ($570 - ($570 - $450)) x 12. The applicant lacks TANF or SFA status.
+    wa_rca: 5_400
+    wa_tanf: 0
+    wa_sfa: 0
+
+- name: Pregnancy household at each end of the older student age range
+  period: 2026
+  input:
+    people:
+      mother: &answered {<<: *student_mother, is_full_time_student: false}
+      student: {<<: *older_pupil, age: 18}
+      second: *answered
+      nineteen: *older_pupil
+      third: *answered
+      twenty: {<<: *older_pupil, age: 20}
+      fourth: *answered
+      older: {<<: *older_pupil, age: 21}
+      fifth: *answered
+      oldest: {<<: *older_pupil, age: 22}
+    marital_units:
+      <<: *student_singles
+      second: {members: [second]}
+      nineteen: {members: [nineteen]}
+      third: {members: [third]}
+      twenty: {members: [twenty]}
+      fourth: {members: [fourth]}
+      older: {members: [older]}
+      fifth: {members: [fifth]}
+      oldest: {members: [oldest]}
+    tax_units: &age_returns
+      <<: *student_return
+      second: {members: [second, nineteen]}
+      third: {members: [third, twenty]}
+      fourth: {members: [fourth, older]}
+      fifth: {members: [fifth, oldest]}
+    spm_units: *age_returns
+    households:
+      <<: *student_house
+      second: {members: [second, nineteen], state_code: WA}
+      third: {members: [third, twenty], state_code: WA}
+      fourth: {members: [fourth, older], state_code: WA}
+      fifth: {members: [fifth, oldest], state_code: WA}
+  output:
+    # WAC 388-404-0005. The child at 18 and students at 19 and 20
+    # give $570 x 12. From 21 the applicant alone gets $450 x 12.
+    wa_tanf: [6_840, 6_840, 6_840, 5_400, 5_400]
+
+# WAC 388-404-0005 and DSHS age guidance include the birthday month.
+# WAC 388-478-0020 pays $570 for two or $450 for one from January 2024.
+- name: Nonstudent birthday in December or November of 2024
+  period: 2024
+  input: &birthday_homes
+    people:
+      citizen: &expecting {age: 35, is_pregnant: true, person_id: 1}
+      dec: &december {age: 18, is_in_secondary_school: false, person_id: 2, parent_1_id: 1, social_security_birth_month: 12}
+      daca: &expecting_daca {<<: *expecting, person_id: 3, immigration_status: DACA}
+      dec_d: {<<: *december, person_id: 4, parent_1_id: 3}
+      undocumented: &expecting_undoc {<<: *expecting, person_id: 5, immigration_status: UNDOCUMENTED}
+      dec_u: {<<: *december, person_id: 6, parent_1_id: 5}
+      citizen_n: {<<: *expecting, person_id: 7}
+      nov: &november {<<: *december, person_id: 8, parent_1_id: 7, social_security_birth_month: 11}
+      daca_n: {<<: *expecting_daca, person_id: 9}
+      nov_d: {<<: *november, person_id: 10, parent_1_id: 9}
+      undocumented_n: {<<: *expecting_undoc, person_id: 11}
+      nov_u: {<<: *november, person_id: 12, parent_1_id: 11}
+    marital_units: &birthday_singles
+      citizen: {members: [citizen]}
+      dec: {members: [dec]}
+      daca: {members: [daca]}
+      dec_d: {members: [dec_d]}
+      undocumented: {members: [undocumented]}
+      dec_u: {members: [dec_u]}
+      citizen_n: {members: [citizen_n]}
+      nov: {members: [nov]}
+      daca_n: {members: [daca_n]}
+      nov_d: {members: [nov_d]}
+      undocumented_n: {members: [undocumented_n]}
+      nov_u: {members: [nov_u]}
+    tax_units: *birthday_singles
+    spm_units:
+      a: {members: [citizen, dec]}
+      b: {members: [daca, dec_d]}
+      c: {members: [undocumented, dec_u]}
+      d: {members: [citizen_n, nov]}
+      e: {members: [daca_n, nov_d]}
+      f: {members: [undocumented_n, nov_u]}
+    households:
+      a: {members: [citizen, dec], state_code: WA}
+      b: {members: [daca, dec_d], state_code: WA}
+      c: {members: [undocumented, dec_u], state_code: WA}
+      d: {members: [citizen_n, nov], state_code: WA}
+      e: {members: [daca_n, nov_d], state_code: WA}
+      f: {members: [undocumented_n, nov_u], state_code: WA}
+  output: &birthday_grants
+    # December gives 12 x $570 TANF or 12 x $450 for the child alone.
+    # November gives 11 x $570 plus $450 TANF (citizen) or SFA (DACA).
+    # With an undocumented parent only the child receives 11 x $450.
+    wa_tanf: [6840.0000, 6840.0000, 5400.0000, 6720.0000, 6270.0000, 4950.0000]
+    wa_sfa: [0, 0, 0, 0, 450.0000, 0]
+
+- name: Nonstudent birthday in December or November of 2025
+  period: 2025
+  input: *birthday_homes
+  # Same standards as 2024 for 12 or 11 months, then $450 for an eligible parent.
+  output: *birthday_grants
+
+- name: Nonstudent birthday in December or November of 2026
+  period: 2026
+  input: *birthday_homes
+  # Same standards as 2024 for 12 or 11 months, then $450 for an eligible parent.
+  output: *birthday_grants
+
+- name: Nonstudent birthday in June beside a family with monthly ages
+  period: 2026
+  input:
+    people:
+      mother: *expecting
+      teen: &june_teen
+        age: 18
+        person_id: 2
+        parent_1_id: 1
+        is_in_secondary_school: false
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+      applicant: &monthly_applicant
+        <<: *expecting_daca
+        monthly_age: {2026-01: 35, 2026-02: 35, 2026-03: 35, 2026-04: 35, 2026-05: 35, 2026-06: 35, 2026-07: 35, 2026-08: 35, 2026-09: 35, 2026-10: 35, 2026-11: 35, 2026-12: 35}
+      child: &feb_teen
+        <<: *june_teen
+        person_id: 4
+        parent_1_id: 3
+        monthly_age: {2026-01: 17, 2026-02: 18, 2026-03: 18, 2026-04: 18, 2026-05: 18, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+    marital_units: &monthly_singles
+      mother: {members: [mother]}
+      teen: {members: [teen]}
+      applicant: {members: [applicant]}
+      child: {members: [child]}
+    tax_units: *monthly_singles
+    spm_units:
+      june: &june_unit {members: [mother, teen]}
+      feb: &feb_unit {members: [applicant, child]}
+    households:
+      june: &june_home {members: [mother, teen], state_code: WA}
+      feb: &feb_home {members: [applicant, child], state_code: WA}
+  output:
+    # June gives 6 x $570 + 6 x $450 TANF. February gives 2 x $570
+    # TANF and then 10 x $450 SFA for the applicant with DACA.
+    wa_tanf: [6120.0000, 1140.0000]
+    wa_sfa: [0, 4500.0000]
+    wa_tanf_assistance_unit_size:
+      2026-01: [2, 2]
+      2026-02: [2, 2]
+      2026-03: [2, 1]
+      2026-05: [2, 1]
+      2026-06: [2, 1]
+      2026-07: [1, 1]
+
+- name: Nonstudent birthday in February before a family without monthly ages
+  period: 2026
+  input:
+    people:
+      applicant: *monthly_applicant
+      child: *feb_teen
+      mother: *expecting
+      teen: {age: 18, person_id: 2, parent_1_id: 1, is_in_secondary_school: false}
+    marital_units: *monthly_singles
+    tax_units: *monthly_singles
+    spm_units:
+      feb: *feb_unit
+      undated: *june_unit
+    households:
+      feb: *feb_home
+      undated: *june_home
+  output:
+    # 2 x $570 TANF then 10 x $450 SFA. With no timing information
+    # keep the previous annual grant of 12 x $570 for the other family.
+    wa_tanf: [1140.0000, 6840.0000]
+    wa_sfa: [4500.0000, 0]
+
+- name: Nonstudent birthday with ages 17 to 19 and another person's direct age entry
+  period: 2026
+  input:
+    people:
+      first: *expecting
+      younger: {age: 17, person_id: 2, parent_1_id: 1}
+      second: *expecting_daca
+      turning:
+        age: 18
+        person_id: 4
+        parent_1_id: 3
+        age_in_month: {2026-05: 17, 2026-06: 18, 2026-07: 18}
+      third: {<<: *expecting, person_id: 5}
+      older: {age: 19, person_id: 6, parent_1_id: 5}
+    marital_units: &direct_singles
+      first: {members: [first]}
+      younger: {members: [younger]}
+      second: {members: [second]}
+      turning: {members: [turning]}
+      third: {members: [third]}
+      older: {members: [older]}
+    tax_units: *direct_singles
+    spm_units:
+      a: {members: [first, younger]}
+      b: {members: [second, turning]}
+      c: {members: [third, older]}
+    households:
+      a: {members: [first, younger], state_code: WA}
+      b: {members: [second, turning], state_code: WA}
+      c: {members: [third, older], state_code: WA}
+  output:
+    # $570 for two through June, then $450 SFA for the DACA parent.
+    # At 17 both receive $570 together. At 19 only the parent gets $450.
+    wa_tanf:
+      2026-05: [570.0000, 570.0000, 450.0000]
+      2026-06: [570.0000, 570.0000, 450.0000]
+      2026-07: [570.0000, 0, 450.0000]
+      2026-08: [570.0000, 0, 450.0000]
+    wa_sfa:
+      2026-05: [0, 0, 0]
+      2026-06: [0, 0, 0]
+      2026-07: [0, 450.0000, 0]
+      2026-08: [0, 450.0000, 0]
