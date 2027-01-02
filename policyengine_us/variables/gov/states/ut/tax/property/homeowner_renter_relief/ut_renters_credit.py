@@ -25,4 +25,9 @@ class ut_renters_credit(Variable):
             "ut_homeowner_renter_relief_household_income", period
         )
         rent = add(tax_unit, period, ["rent"])
-        return min_(rent * p.renter.rate.calc(income), p.maximum.calc(income))
+        credit = min_(rent * p.renter.rate.calc(income), p.maximum.calc(income))
+        # Owners can pass shared eligibility on prior-year income even when
+        # current income exceeds the renter limit by less than a dollar.
+        if period.start.year == 2024:
+            return where(income <= p.income_limit, credit, 0)
+        return credit

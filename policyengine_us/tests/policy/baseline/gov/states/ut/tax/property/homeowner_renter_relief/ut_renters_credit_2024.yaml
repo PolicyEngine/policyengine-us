@@ -519,3 +519,48 @@
   output:
     # $39,797 <= $40,841 <= $44,221. min($1,400, $262) = $262.
     ut_homeowners_credit: 262.0000
+
+- name: Renter limit in 2024 applies independently to qualifying owners who also rent.
+  period: 2024
+  input:
+    people:
+      below:
+        age: 70
+        employment_income: {2023: 10_000, 2024: 42_622.99}
+        rent: 12_000
+        real_estate_taxes: 100
+      at:
+        age: 70
+        employment_income: {2023: 10_000, 2024: 42_623}
+        rent: 12_000
+        real_estate_taxes: 100
+      above:
+        age: 70
+        employment_income: {2023: 10_000, 2024: 42_623.01}
+        rent: 12_000
+        real_estate_taxes: 100
+      last_cent:
+        age: 70
+        employment_income: {2023: 10_000, 2024: 42_623.99}
+        rent: 12_000
+        real_estate_taxes: 100
+    tax_units:
+      below: {members: [below]}
+      at: {members: [at]}
+      above: {members: [above]}
+      last_cent: {members: [last_cent]}
+    households:
+      below: {members: [below], state_code: {2023: UT, 2024: UT}}
+      at: {members: [at], state_code: {2023: UT, 2024: UT}}
+      above: {members: [above], state_code: {2023: UT, 2024: UT}}
+      last_cent: {members: [last_cent], state_code: {2023: UT, 2024: UT}}
+  output:
+    # Section 59-2a-305: $10,000 <= $40,840, so min($100, $1,312) = $100 each.
+    # Section 59-2a-205: through $42,623, min(2.5% x $12,000, $204)
+    # = min($300, $204) = $204. Both higher incomes give $0.
+    # Combined credits are $100 + $204 = $304 or $100 + $0 = $100.
+    # Only the renter amount is cash.
+    ut_homeowners_credit: [100.0000, 100.0000, 100.0000, 100.0000]
+    ut_renters_credit: [204.0000, 204.0000, 0.0000, 0.0000]
+    taxsim_state_property_tax_credit: [304.0000, 304.0000, 100.0000, 100.0000]
+    state_property_tax_refunds: [204.0000, 204.0000, 0.0000, 0.0000]
