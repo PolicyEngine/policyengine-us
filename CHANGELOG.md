@@ -1,3 +1,16 @@
+## [2.308.5] - 2027-01-02
+
+### Fixed
+
+- Wyoming child care assistance now applies the work requirement to an idle second parent when a reported child count identifies the child in care despite missing parent IDs. This can reduce 2026 assistance for a two-year-old from $7,468.80 to $0. When each parent's count matches separately linked children and the worker's income is low enough for no copay, the worker's infant gets $8,726.40 in both 2025 and 2026. The model still compares income with the guideline for the whole home, and it doesn't yet join children who share an absent parent. This removes $1,740 a year for the idle parent's paid care. If an unlinked minor or grown child could explain the idle adult's count and no child in care names that adult, the infant keeps $8,726.40. If a child in care names the idle adult, an unlinked extra child at home can leave $0 in 2026. That can overpay a shared infant by $8,726.40 a year unless both parents are identified.
+
+  With two children in care and one child reported by each adult, the counts alone cannot identify either child. In 2025 and 2026 the payment stays at $8,638.08 for 19 infant days and one school-age day a month. Naming each child's parent gives $8,290.08 for separate families. If the other child names the idle parent and a second parent, the idle parent's count is fully linked and the worker's count can only mean the infant, 20 infant days qualify for $8,726.40 each year. This excludes $1,392 for four paid school-age days a month.
+
+  An idle tax spouse or spouse identified by a two-person marital unit still has to participate. When the worker omits their count, separating families requires both parent IDs on every child in care. On separate returns a missing link to a shared older child then leaves $0 in 2026. If the children are separate, entering the worker's matching count restores $8,290.08 for 19 infant days a month. On one return, incomplete entries can leave $9,074.40 or $10,118.40 instead of $8,726.40 for 20 infant days and one or four paid school-age days a month.
+
+  A child outside care who names only an absent parent can explain the idle adult's count. This preserves $7,680 a year for a separate toddler but can overpay a shared toddler by $7,680. An unlinked adult only 11 years younger than the idle parent still cannot explain the count. A separate toddler then gets $5,120 in 2025 and $0 in 2026 instead of $7,680 each year. Naming the resident parent on the older child or both parents on the toddler resolves the ambiguity.
+
+
 ## [2.308.4] - 2027-01-02
 
 ### Fixed
