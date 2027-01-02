@@ -1,3 +1,12 @@
+## [2.306.59] - 2027-01-02
+
+### Fixed
+
+- From 2021, a spouse's U.S. government interest no longer uses up other Ohio additions in the test for Ohio's joint filing credit, and estate royalties no longer count, up to the spouse's net estate income.
+  Leave claimed dependents who fail the federal dependent tests out of Ohio's exemption credit from 2025.
+- Utah child care aid compares the family's copayment with the charges entered on its members if no bill is entered for the family.
+
+
 ## [2.306.58] - 2027-01-02
 
 ### Fixed
