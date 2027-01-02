@@ -8,7 +8,10 @@ class az_charitable_contributions_credit_potential(Variable):
     unit = USD
     definition_period = YEAR
     defined_for = StateCode.AZ
-    reference = "https://law.justia.com/codes/arizona/2022/title-43/section-43-1088/"
+    reference = (
+        "https://www.azleg.gov/ars/43/01088.htm",
+        "https://azdor.gov/forms/tax-credits-forms/credit-contributions-qualifying-charitable-organizations",
+    )
 
     def formula(tax_unit, period, parameters):
         p = parameters(
@@ -26,7 +29,13 @@ class az_charitable_contributions_credit_potential(Variable):
         capped_charitable_contributions = min_(
             charitable_contributions, p.qualifying_organization[filing_status]
         )
-        capped_foster_care_contributions = min_(
-            foster_care_contributions, p.qualifying_foster[filing_status]
-        )
+        foster_limit = p.qualifying_foster[filing_status]
+        if period.start.year == 2015:
+            # Form 321 lines 2-8 count ordinary gifts against the combined
+            # ceiling for single, head of household and joint returns.
+            separate = filing_status == filing_status.possible_values.SEPARATE
+            foster_limit = where(
+                separate, foster_limit, foster_limit - capped_charitable_contributions
+            )
+        capped_foster_care_contributions = min_(foster_care_contributions, foster_limit)
         return capped_charitable_contributions + capped_foster_care_contributions

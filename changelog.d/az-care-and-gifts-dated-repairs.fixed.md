@@ -1,0 +1,1 @@
+Correct Arizona’s dependent care subtraction from 2026 when reported expenses fall below both federal limits. Use Arizona filing status for charitable credits and apply the combined 2015 gift limit for single, head of household and joint returns.
