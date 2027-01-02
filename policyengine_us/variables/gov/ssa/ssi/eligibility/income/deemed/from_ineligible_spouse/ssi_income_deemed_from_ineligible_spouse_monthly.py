@@ -27,8 +27,9 @@ class ssi_income_deemed_from_ineligible_spouse_monthly(Variable):
         "Supplied legacy annual deemed income takes precedence. With all twelve "
         "spouse wages entered, current income tests eligibility. Continuing "
         "payments use wages two months earlier. January and February use last "
-        "November and December respectively, substituting January wages for "
-        "each missing entry. The first two months after a gap use current wages."
+        "November and December respectively. An annual total can supply one "
+        "missing wage, otherwise January replaces an unknown budget. The first "
+        "three payments after a gap use the first eligible month's wages."
     )
 
     def formula(person, period, parameters):

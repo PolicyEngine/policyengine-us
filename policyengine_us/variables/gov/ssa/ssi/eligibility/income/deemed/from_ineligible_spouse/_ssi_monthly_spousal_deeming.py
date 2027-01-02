@@ -12,6 +12,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_student_exclu
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_spouse._spouse_income_after_support import (
     _monthly_earned_income,
+    _prior_wages,
     ineligible_spouse_income_after_support,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
@@ -40,6 +41,20 @@ def ssi_spouse_deemed_earned_income(
     unearned, earned = ineligible_spouse_income_after_support(
         person, period, earned=earned_income
     )
+    if earned_income is None and has_input_for_period(
+        person.simulation, "monthly_employment_income", period
+    ):
+        # Apply the fallback before both the deeming threshold and exclusions.
+        fallback = missing_spouse_schedule(
+            person, period, parameters, person("is_ssi_aged_blind_disabled", period)
+        )
+        if fallback.any():
+            _, average = ineligible_spouse_income_after_support(
+                person,
+                period,
+                earned=person("ssi_earned_income_after_spousal_loss", period),
+            )
+            earned = where(fallback, average, earned)
     # SI 00820.510 E.1 gives a student spouse a separate exclusion even if the
     # claimant is also a working student.
     student_exclusion = ssi_student_exclusion(
@@ -63,7 +78,53 @@ def ssi_spouse_deemed_unearned_income(person, period, allocations=None):
     return max_(0, unearned - allocations)
 
 
-def _within_income_limits(person, month, parameters, deemed, rate_month=None):
+def missing_spouse_schedule(person, period, parameters, candidates):
+    """Keep annual deeming for a claim requiring an unrecorded state rate."""
+    missing = np.zeros(person.count, dtype=bool)
+    state = person.household("state_code", period)
+    home = person.household("de_ssp_living_arrangement", period)
+    de = (
+        candidates
+        & (state == StateCode.DE)
+        & person("is_adult", period.this_year)
+        & (home == home.possible_values.CERTIFIED_RESIDENTIAL_CARE_HOME)
+    )
+    dc = candidates & (state == StateCode.DC)
+    if not (de | dc).any():
+        return missing
+    spouse = _ssi_spouse_index(person, period)
+    safe = np.maximum(spouse, 0)
+    relevant = (
+        (de | dc) & (spouse >= 0) & person("is_ssi_ineligible_spouse", period)[safe]
+    )
+    if not relevant.any():
+        return missing
+    year = period.this_year.offset(-1)
+    pay = _prior_wages(person, year)
+    relevant &= (pay[-2:, safe] >= 0).any(axis=0)
+    for month in period.this_year.get_subperiods(MONTH):
+        if not relevant.any() or not has_input_for_period(
+            person.simulation, "monthly_employment_income", month
+        ):
+            return missing
+        relevant &= person("monthly_employment_income", month)[safe] >= 0
+    for month in year.get_subperiods(MONTH)[-2:]:
+        present = relevant & (pay[month.start.month - 1, safe] >= 0)
+        if (present & de).any():
+            rates = parameters(month).gov.states.de.dhss.ssp.amount
+            if not hasattr(rates, "individual") or not hasattr(rates, "couple"):
+                missing |= present & de
+        if (present & dc).any():
+            rates = parameters(month).gov.states.dc.dhcf.ossp.payment
+            # All DC arrangements, including NONE, start together.
+            if not hasattr(rates.individual, "NONE") or not hasattr(
+                rates.couple, "NONE"
+            ):
+                missing |= present & dc
+    return missing
+
+
+def _within_income_limits(person, month, parameters, deemed, active, rate_month=None):
     """Test current income against both budgets, including state-only payments."""
     p = parameters(rate_month or month).gov
     rates = p.ssa.ssi.amount
@@ -81,6 +142,13 @@ def _within_income_limits(person, month, parameters, deemed, rate_month=None):
         & (home == home.possible_values.CERTIFIED_RESIDENTIAL_CARE_HOME)
     )
     dc = state == StateCode.DC
+    de &= active
+    dc &= active
+    # SI 02005.001 C.3 includes equality in the federal test. The
+    # state-only comparison still requires a positive supplement.
+    own = ssi_countable_income(person, month, parameters, spousal_deemed=0)
+    individual_ok = own <= individual
+    couple_ok = own + deemed <= couple
     if de.any():
         individual += de * p.states.de.dhss.ssp.amount.individual
         couple += de * p.states.de.dhss.ssp.amount.couple
@@ -88,8 +156,7 @@ def _within_income_limits(person, month, parameters, deemed, rate_month=None):
         arrangement = person("dc_ossp_living_arrangement", month)
         individual += dc * p.states.dc.dhcf.ossp.payment.individual[arrangement]
         couple += dc * p.states.dc.dhcf.ossp.payment.couple[arrangement]
-    own = ssi_countable_income(person, month, parameters, spousal_deemed=0)
-    return (own < individual) & (own + deemed < couple)
+    return (individual_ok | (own < individual)) & (couple_ok | (own + deemed < couple))
 
 
 def payment_spouse_income(person, period, parameters, current):
@@ -121,25 +188,44 @@ def payment_spouse_income(person, period, parameters, current):
     if not continuing.any():
         return current
 
-    continuing &= _within_income_limits(person, period, parameters, current)
+    continuing &= ~missing_spouse_schedule(person, period, parameters, continuing)
+    continuing &= _within_income_limits(person, period, parameters, current, continuing)
     budget = period.offset(-2)
+    restart = np.zeros(person.count, dtype=bool)
     for month in (period.offset(-1), budget):
         if not continuing.any():
             return current
+        eligible = np.ones(person.count, dtype=bool)
         if has_input_for_period(person.simulation, "is_ssi_eligible", month):
-            continuing &= person("is_ssi_eligible", month)
+            eligible &= person("is_ssi_eligible", month)
         if month.this_year == period.this_year:
             deemed = ssi_spouse_deemed_income(person, month, parameters)
-            continuing &= _within_income_limits(person, month, parameters, deemed)
-        elif has_input_for_period(person.simulation, name, month):
-            # Prior-year wage entries need no prior-year demographic record.
-            present = person(name, month)[safe] >= 0
-            prior, _ = _wage_budget(person, period, parameters, spouse, month)
-            continuing &= ~present | _within_income_limits(
-                person, period, parameters, prior, rate_month=month
+            eligible &= _within_income_limits(
+                person, month, parameters, deemed, continuing
             )
+        else:
+            # Prior-year wage entries need no prior-year demographic record.
+            wages = _prior_wages(person, month.this_year)
+            present = continuing & (wages[month.start.month - 1, safe] >= 0)
+            if present.any():
+                prior, _ = _wage_budget(person, period, parameters, spouse, month)
+                eligible &= ~present | _within_income_limits(
+                    person, period, parameters, prior, present, rate_month=month
+                )
+        if month == budget:
+            # 416.420(b). The second payment uses the first eligible month.
+            # For the third payment that month is already two months back.
+            restart = continuing & ~eligible
+        else:
+            continuing &= eligible
 
     payment, applies = _wage_budget(person, period, parameters, spouse, budget)
+    if restart.any():
+        first, first_applies = _wage_budget(
+            person, period, parameters, spouse, period.offset(-1)
+        )
+        payment = where(restart, first, payment)
+        applies = where(restart, first_applies, applies)
     # uncapped_ssi uses the current month's rate. Express the budget-month
     # reduction against that rate when the spouse crosses the deeming threshold.
     rates = parameters(period).gov.ssa.ssi.amount

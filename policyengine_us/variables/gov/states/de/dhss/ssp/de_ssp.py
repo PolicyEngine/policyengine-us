@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_spouse._ssi_monthly_spousal_deeming import (
+    missing_spouse_schedule,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
 )
@@ -41,6 +44,7 @@ class de_ssp(Variable):
             deeming = deeming | (
                 person("ssi_income_deemed_from_ineligible_spouse_monthly", period) > 0
             )
+            deeming &= ~missing_spouse_schedule(person, period, parameters, deeming)
         if deeming.any():
             own_balance = person("uncapped_ssi_without_spousal_deeming", period)
             individual = max_(0, p.individual - max_(0, -own_balance))

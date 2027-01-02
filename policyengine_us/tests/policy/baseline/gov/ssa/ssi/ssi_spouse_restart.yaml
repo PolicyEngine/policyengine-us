@@ -1,0 +1,188 @@
+- name: Equality preserves the March payment and shifts the zero to May
+  period: 2026
+  input:
+    people:
+      a: {age: 70}
+      worker:
+        age: 50
+        employment_income: {2025: 15976, 2026: 33976}
+        monthly_employment_income: {2025-01: 1001, 2025-02: 1001, 2025-03: 1001, 2025-04: 1001, 2025-05: 1001, 2025-06: 1001, 2025-07: 1001, 2025-08: 1001, 2025-09: 1001, 2025-10: 1001, 2025-11: 2983, 2025-12: 2983, 2026-01: 2983, 2026-02: 2983, 2026-03: 3067, 2026-04: 2983, 2026-05: 1079, 2026-06: 2983, 2026-07: 2983, 2026-08: 2983, 2026-09: 2983, 2026-10: 2983, 2026-11: 2983, 2026-12: 2983}
+    marital_units:
+      m: {members: [a, worker]}
+    households:
+      h: {members: [a, worker], state_code: DE}
+  output:
+    # SI 02005.001 C.3 and 20 CFR 416.420. 1491 - (wages - 85)/2
+    # gives 42, 0 and 994. March remains eligible. 10 x 42 + 994 = 1414.
+    ssi:
+      2026-03: [42.0000, 0.0000]
+      2026-05: [0.0000, 0.0000]
+      2026-07: [994.0000, 0.0000]
+      2026: [1414.0000, 0.0000]
+
+- name: April earnings set the first three payments after March ineligibility
+  period: 2026
+  input:
+    people:
+      a: {age: 70}
+      worker:
+        age: 50
+        employment_income: 22512
+        monthly_employment_income: &pay {2026-01: 1501, 2026-02: 1501, 2026-03: 5001, 2026-04: 2501, 2026-05: 1501, 2026-06: 1501, 2026-07: 1501, 2026-08: 1501, 2026-09: 1501, 2026-10: 1501, 2026-11: 1501, 2026-12: 1501}
+    marital_units:
+      m: {members: [a, worker]}
+    households:
+      h: {members: [a, worker], state_code: DE}
+  output:
+    # 416.420(b). March exceeds 1491. 8 x (1491 - 708) + 3 x (1491 - 1208).
+    ssi: [7113.0000, 0.0000]
+
+- name: April earnings set the restart payments at the 2025 rate
+  period: 2025
+  input:
+    people:
+      a: {age: 70}
+      worker:
+        age: 50
+        employment_income: 22512
+        monthly_employment_income: {2025-01: 1501, 2025-02: 1501, 2025-03: 5001, 2025-04: 2501, 2025-05: 1501, 2025-06: 1501, 2025-07: 1501, 2025-08: 1501, 2025-09: 1501, 2025-10: 1501, 2025-11: 1501, 2025-12: 1501}
+    marital_units:
+      m: {members: [a, worker]}
+    households:
+      h: {members: [a, worker], state_code: DE}
+  output:
+    # 416.420(b). 8 x (1450 - 708) + 3 x (1450 - 1208) = 6662.
+    ssi: [6662.0000, 0.0000]
+
+- name: Premiums and business losses belong to the year of the budget wages
+  period: 2026
+  input:
+    people:
+      a: {age: 70}
+      premium:
+        age: 50
+        employment_income: {2025: 2923, 2026: 19212}
+        pre_tax_health_insurance_premiums: {2025: 600, 2026: 0}
+        monthly_employment_income: {<<: &raise {<<: *pay, 2026-03: 1501, 2026-04: 1501, 2026-07: 1701, 2026-08: 1701, 2026-09: 1701, 2026-10: 1701, 2026-11: 1701, 2026-12: 1701}, 2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0, 2025-05: 0, 2025-06: 0, 2025-07: 0, 2025-08: 0, 2025-09: 0, 2025-10: 0, 2025-11: 0, 2025-12: 2923}
+      b: {age: 70}
+      prior:
+        age: 50
+        employment_income: {2025: 24412, 2026: 19212}
+        self_employment_income: {2025: -6000, 2026: 0}
+        monthly_employment_income: &loss {<<: *raise, 2025-01: 2001, 2025-02: 2001, 2025-03: 2001, 2025-04: 2001, 2025-05: 2001, 2025-06: 2001, 2025-07: 2001, 2025-08: 2001, 2025-09: 2001, 2025-10: 2001, 2025-11: 2101, 2025-12: 2301}
+      c: {age: 70}
+      current:
+        age: 50
+        employment_income: {2025: 24412, 2026: 19212}
+        self_employment_income: {2025: 0, 2026: -6000}
+        monthly_employment_income: *loss
+    marital_units:
+      m1: {members: [a, premium]}
+      m2: {members: [b, prior]}
+      m3: {members: [c, current]}
+    households:
+      h1: {members: [a, premium], state_code: DE}
+      h2: {members: [b, prior], state_code: DE}
+      h3: {members: [c, current], state_code: DE}
+  output:
+    # SI 00820.102. Only December pays wages. 2923 - 600 = 2323.
+    # 994 + 1491 - (2323 - 85)/2 + 6 x 783 + 4 x 683 = 8796.
+    # 416.1111(b), SI 00820.210. 6000/12 = 500 off each month's wages.
+    # Prior loss gives 733 + 633 + 6 x 783 + 4 x 683 = 8796.
+    # Current loss gives 483 + 383 + 6 x 994 + 4 x 933 = 10562.
+    ssi: [8796.0000, 0.0000, 8796.0000, 0.0000, 10562.0000, 0.0000]
+
+- name: The annual total supplies the missing December restart budget
+  period: 2018
+  input:
+    people:
+      a: {age: 70}
+      worker:
+        age: 50
+        employment_income: {2017: 27212, 2018: 19212}
+        monthly_employment_income: {2017-01: 2301, 2017-02: 2301, 2017-03: 2301, 2017-04: 2301, 2017-05: 2301, 2017-06: 2301, 2017-07: 2301, 2017-08: 2301, 2017-09: 2301, 2017-10: 2301, 2017-11: 2301, 2018-01: 1501, 2018-02: 1501, 2018-03: 1501, 2018-04: 1501, 2018-05: 1501, 2018-06: 1501, 2018-07: 1701, 2018-08: 1701, 2018-09: 1701, 2018-10: 1701, 2018-11: 1701, 2018-12: 1701}
+    marital_units:
+      m: {members: [a, worker]}
+    households:
+      h: {members: [a, worker], state_code: DE}
+  output:
+    # 416.420(b). November's 1108 exceeds 1103. December is 27212 - 11 x
+    # 2301 = 1901. 2 x (1125 - 908) + 6 x 417 + 4 x 317 = 4204.
+    ssi: [4204.0000, 0.0000]
+
+- name: December eligibility uses the earlier federal rate to the cent
+  period: 2026
+  input:
+    people:
+      a: {age: 70}
+      below:
+        age: 50
+        employment_income: {2025: 28295.99, 2026: 20212}
+        monthly_employment_income: &dec {<<: *raise, 2025-01: 2301, 2025-02: 2301, 2025-03: 2301, 2025-04: 2301, 2025-05: 2301, 2025-06: 2301, 2025-07: 2301, 2025-08: 2301, 2025-09: 2301, 2025-10: 2301, 2025-11: 2301, 2025-12: 2984.99, 2026-02: 1701, 2026-03: 1701, 2026-04: 1701, 2026-05: 1701, 2026-06: 1701}
+      b: {age: 70}
+      at:
+        age: 50
+        employment_income: {2025: 28296, 2026: 20212}
+        monthly_employment_income: {<<: *dec, 2025-12: 2985}
+      c: {age: 70}
+      above:
+        age: 50
+        employment_income: {2025: 28296.01, 2026: 20212}
+        monthly_employment_income: {<<: *dec, 2025-12: 2985.01}
+    marital_units:
+      m1: {members: [a, below]}
+      m2: {members: [b, at]}
+      m3: {members: [c, above]}
+    households:
+      h1: {members: [a, below], state_code: DE}
+      h2: {members: [b, at], state_code: DE}
+      h3: {members: [c, above], state_code: DE}
+  output:
+    # SI 02005.001 C.3. (2985 - 85)/2 = 1450. Continuing claims get
+    # 383 + 41 (+ 0.005 below) + 783 + 9 x 683. Above, 3 x 783 + 9 x 683.
+    ssi: [7354.0050, 0.0000, 7354.0000, 0.0000, 8496.0000, 0.0000]
+
+- name: Only the Delaware couple needing the unavailable 1991 schedule uses the annual comparison
+  period: 1992
+  input:
+    people:
+      a: {age: 70}
+      history:
+        age: 50
+        employment_income: {1991: 27212, 1992: 19212}
+        monthly_employment_income: {<<: &de {1992-01: 1501, 1992-02: 1501, 1992-03: 1501, 1992-04: 1501, 1992-05: 1501, 1992-06: 1501, 1992-07: 1701, 1992-08: 1701, 1992-09: 1701, 1992-10: 1701, 1992-11: 1701, 1992-12: 1701}, 1991-11: 2301, 1991-12: 1901}
+      b: {age: 70}
+      missing: {age: 50, employment_income: 19212, monthly_employment_income: *de}
+    marital_units:
+      m1: {members: [a, history]}
+      m2: {members: [b, missing]}
+    households:
+      h1: {members: [a, history], state_code: DE, de_ssp_living_arrangement: CERTIFIED_RESIDENTIAL_CARE_HOME}
+      h2: {members: [b, missing], state_code: DE, de_ssp_living_arrangement: CERTIFIED_RESIDENTIAL_CARE_HOME}
+  output:
+    # Missing schedule fallback is 12 x (140 + 633 - (1601 - 85)/2).
+    # Without history SI 01320.430 D gives 12 x min(140, 448 - excess),
+    # since even 808 - 633 = 175 leaves 273.
+    de_ssp: [180.0000, 0.0000, 1680.0000, 0.0000]
+
+- name: Only the District couple needing the unavailable 2010 schedule uses average wages
+  period: 2011
+  input:
+    people:
+      a: {age: 70, dc_ossp_living_arrangement: NONE}
+      history:
+        age: 50
+        employment_income: {2010: 27212, 2011: 19212}
+        monthly_employment_income: {<<: &dc {2011-01: 1501, 2011-02: 1501, 2011-03: 1501, 2011-04: 1501, 2011-05: 1501, 2011-06: 1501, 2011-07: 1701, 2011-08: 1701, 2011-09: 1701, 2011-10: 1701, 2011-11: 1701, 2011-12: 1701}, 2010-11: 2301, 2010-12: 1901}
+      b: {age: 70, dc_ossp_living_arrangement: NONE}
+      missing: {age: 50, employment_income: 19212, monthly_employment_income: *dc}
+    marital_units:
+      m1: {members: [a, history]}
+      m2: {members: [b, missing]}
+    households:
+      h1: {members: [a, history], state_code: DC}
+      h2: {members: [b, missing], state_code: DC}
+  output:
+    # Missing schedule fallback is 12 x (1011 - (1601 - 85)/2).
+    # Without history January supplies both missing budgets, 8 x 303 + 4 x 203.
+    ssi: [3036.0000, 0.0000, 3236.0000, 0.0000]

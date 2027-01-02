@@ -52,9 +52,9 @@
     # July raise gives 8 x 994 + 4 x 283.50. Prior November and December
     # give 283.50 + 783.50 + 10 x 994. Without them January counts three
     # times, giving 3 x 783.50 + 283.50 + 8 x 994.
-    # March fails. April and May use current pay, June and July repeat it.
-    # 7 x 994 + 2 x (783.50 + 283.50) = 9092.
-    ssi: [11928.0000, 0.0000, 11928.0000, 0.0000, 9086.0000, 0.0000, 11007.0000, 0.0000, 10586.0000, 0.0000, 9092.0000, 0.0000]
+    # 416.420(b). March fails. April through June use April pay, July uses May.
+    # 7 x 994 + 3 x 783.50 + 283.50 = 9592.
+    ssi: [11928.0000, 0.0000, 11928.0000, 0.0000, 9086.0000, 0.0000, 11007.0000, 0.0000, 10586.0000, 0.0000, 9592.0000, 0.0000]
 
 - name: March eligibility uses March wages even when January had no wages
   period: 2026
@@ -85,9 +85,10 @@
       h3: {members: [c, above], state_code: DE}
   output:
     # 416.1163 and 416.420. 2 x 1491 + 85 = 3067 exhausts SSI.
-    # Only the first claim continues and receives January's full 994.
+    # SI 02005.001 C.3 includes equality. The first two claims receive
+    # January's 994 in March. The third exceeds the limit and receives 0.
     ssi:
-      2026-03: [994.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+      2026-03: [994.0000, 0.0000, 994.0000, 0.0000, 0.0000, 0.0000]
 
 - name: State-only months preserve continuity until the combined rate is exhausted
   period: 2026

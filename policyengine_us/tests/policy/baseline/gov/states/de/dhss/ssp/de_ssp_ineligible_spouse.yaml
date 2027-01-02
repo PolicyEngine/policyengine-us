@@ -132,5 +132,6 @@
     # Both incomplete and absent entries use 18000 / 12 = 1500:
     # 12 x (1491 - (1500 - 85) / 2) = 9402.
     # January can deduct only 100, leaving 500 for February.
-    # February pays 783.50 on 1500 net, plus 11 x 994 = 11717.50.
+    # April pays 1491 - (1500 - 85)/2 = 783.50 on February's net wages,
+    # plus 11 x 994 = 11717.50 (20 CFR 416.420).
     ssi: [11928.0000, 0.0000, 11928.0000, 0.0000, 11928.0000, 0.0000, 9402.0000, 0.0000, 9402.0000, 0.0000, 11717.5000, 0.0000]

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_spouse._ssi_monthly_spousal_deeming import (
+    missing_spouse_schedule,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
     ssi_payment_deferred,
 )
@@ -35,6 +38,7 @@ class dc_ossp(Variable):
             deeming = deeming | (
                 person("ssi_income_deemed_from_ineligible_spouse_monthly", period) > 0
             )
+            deeming &= ~missing_spouse_schedule(person, period, parameters, deeming)
         if deeming.any():
             # SI 01320.430 D uses the full couple rate for the claimant's
             # arrangement, even when the spouse is outside the facility.

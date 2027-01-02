@@ -6,10 +6,30 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
 )
 
 
+def _prior_wages(person, year):
+    """Keep explicit zeroes and recover a single missing paycheck per person."""
+    name = "monthly_employment_income"
+    pay = np.full((MONTHS_IN_YEAR, person.count), -1.0)
+    for i, month in enumerate(year.get_subperiods(MONTH)):
+        if has_input_for_period(person.simulation, name, month):
+            pay[i] = person(name, month)
+    # Situation inputs move to the pre-response wage variable at setup.
+    if has_input_for_period(person.simulation, "employment_income", year) or (
+        has_input_for_period(person.simulation, "employment_income_before_lsr", year)
+    ):
+        missing = pay < 0
+        total = person("employment_income", year).astype(np.float64)
+        reported = np.rint(np.maximum(pay, 0) * 100).sum(axis=0)
+        remainder = (np.rint(total * 100) - reported) / 100
+        recover = (missing.sum(axis=0) == 1) & (remainder >= 0)
+        pay = np.where(missing & recover, remainder, pay)
+    return pay
+
+
 def _monthly_earned_income(person, period, spouse, wage_month=None):
     average = person("ssi_earned_income_after_spousal_loss", period)
     # Read the input for cache invalidation, but ignore carried-over pay.
-    wages = person("monthly_employment_income", period)
+    person("monthly_employment_income", period)
     if not has_input_for_period(person.simulation, "monthly_employment_income", period):
         return average
 
@@ -27,14 +47,29 @@ def _monthly_earned_income(person, period, spouse, wage_month=None):
         dtype=np.float64,
     )
     complete = np.all(pay >= 0, axis=0)
+    index = (wage_month or period).start.month - 1
+    earlier_year = wage_month is not None and wage_month.this_year != year
+    adjusted = _net_budget_earnings(
+        person, year, spouse, pay, 0 if earlier_year else index
+    )
+    if earlier_year:
+        prior = _prior_wages(person, wage_month.this_year)
+        # Only a missing prior budget falls back to January's net earnings.
+        if np.any(prior[index] >= 0):
+            earlier = _net_budget_earnings(
+                person, wage_month.this_year, spouse, prior, index
+            )
+            adjusted = where(prior[index] >= 0, earlier, adjusted)
+    return where((spouse >= 0) & complete, max_(0, adjusted), average)
+
+
+def _net_budget_earnings(person, year, spouse, pay, index):
+    # 416.1111(b) allocates annual business earnings within their own year.
     earned = person("ssi_earned_income", year).astype(np.float64)
     annual = person("employment_income", year).astype(np.float64)
     premiums = max_(0, person("pre_tax_health_insurance_premiums", year))
     annual_net = annual - min_(max_(0, annual), premiums)
-    monthly_net = wages.astype(np.float64)
-    if wage_month is not None:
-        index = wage_month.start.month - 1 if wage_month.this_year == year else 0
-        monthly_net = pay[index]
+    monthly_net = pay[index]
     if np.any(premiums > 0):
         # Settle the lowest wages first. Each capped month leaves its
         # unused share for the remaining months, separately for each person.
@@ -44,19 +79,9 @@ def _monthly_earned_income(person, period, spouse, wage_month=None):
             share = remaining / (MONTHS_IN_YEAR - i)
             remaining -= np.minimum(amount, share)
         monthly_net = max_(0, monthly_net - share)
-    if wage_month is not None and wage_month.this_year != year:
-        # A prior November or December can be entered on its own. Ignore
-        # carried values and keep January's net pay for each missing entry.
-        prior = person("monthly_employment_income", wage_month)
-        if has_input_for_period(
-            person.simulation, "monthly_employment_income", wage_month
-        ):
-            monthly_net = where(prior >= 0, prior, monthly_net)
     # SI 00820.210 B.2.c also deducts the claimant's excess business loss.
     loss = min_(0, earned[np.maximum(spouse, 0)])
-    adjusted = monthly_net + (earned - annual_net + loss) / MONTHS_IN_YEAR
-    # A missing entry is -1. Explicit zero replaces the average.
-    return where((spouse >= 0) & complete, max_(0, adjusted), average)
+    return monthly_net + (earned - annual_net + loss) / MONTHS_IN_YEAR
 
 
 def ineligible_spouse_income_after_support(
