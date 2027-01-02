@@ -149,6 +149,57 @@ def nv_tanf_ssi_amount(person, period):
     return where(entered, amount, modeled)
 
 
+def nv_tanf_is_child(person, period, parameters):
+    # A-323: presume full-time attendance unless the pupil reports otherwise.
+    year = period.this_year
+    full_time = where(
+        reported(person, "is_full_time_student", year),
+        person("is_full_time_student", year),
+        True,
+    )
+    pupil = (
+        person("is_in_secondary_school", year) | person("is_in_k12_school", year)
+    ) & full_time
+    limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+    # Another home's entry for age_in_month leaves everybody else at zero.
+    age = each_age_in_month(person, period)
+    return age < where(pupil, limit.student, limit.non_student)
+
+
+def nv_tanf_reports_no_children(person, period):
+    year = period.this_year
+    return reported(person, "own_children_in_household", year) & (
+        person("own_children_in_household", year) == 0
+    )
+
+
+def _january_payee(person, period):
+    # A-332(1b): a relative on SSI is only the payee, even at first payment.
+    parameters = person.simulation.tax_benefit_system.get_parameters_at_instant
+    child = nv_tanf_is_child(person, period, parameters)
+    year = period.this_year
+    first = person("parent_1_id", year)
+    second = person("parent_2_id", year)
+    complete = (first != 0) & (second != 0) & (first != second)
+    linked = is_parent_of_child_in_spm_unit(person, period, child & complete)
+    absent = ~person.spm_unit.any((child & ~complete) | linked)
+    by_ids = absent & nv_tanf_reports_no_children(person, period)
+
+    # Keep the existing age fallback for children under 18.
+    age = each_age_in_month(person, period)
+    youngest = person.spm_unit.min(where(age < 18, age, np.inf))
+    status = person("nv_tanf_support_status", period)
+    outside = status == NVTANFSupportStatus.OUTSIDE_NO_DUTY
+    unspecified = status == NVTANFSupportStatus.UNSPECIFIED
+    by_age = age - youngest >= RELATIVE_AGE_GAP
+    adult = ~child & person.spm_unit.any(child)
+    return (
+        adult
+        & ~nv_tanf_identified_parent(person, period)
+        & (outside | (unspecified & (by_age | by_ids)))
+    )
+
+
 def nv_tanf_on_ssi(person, period):
     # A-323 and A-332, item 5, edition of November 2024.
     if period.start < (2024, 11, 1):
@@ -163,22 +214,13 @@ def nv_tanf_on_ssi(person, period):
     month = period.last_month
     paid_before = person("receives_ssi", month)
     if period.start.month == 1:
-        # A-332(1b): a presumed relative remains a payee even when
-        # December's SSI amount was zero. An explicit receipt flag wins.
-        age = each_age_in_month(person, period)
-        youngest = person.spm_unit.min(where(age < 18, age, np.inf))
-        status = person("nv_tanf_support_status", period)
-        presumed_relative = (
-            (status == NVTANFSupportStatus.UNSPECIFIED)
-            & ~nv_tanf_identified_parent(person, period)
-            & (age - youngest >= RELATIVE_AGE_GAP)
-        )
+        # An explicit December receipt flag wins even for a payee.
         return on_ssi & where(
             reported(person, "receives_ssi", month),
             paid_before,
             ~reported(person, "ssi", month)
             | (nv_tanf_ssi_amount(person, month) > 0)
-            | presumed_relative,
+            | _january_payee(person, period),
         )
     return on_ssi & where(
         reported(person, "receives_ssi", month),

@@ -1991,3 +1991,132 @@
     # the January parent 11 x $254, ordinary units 12 x $386 or $320,
     # and $400 countable wages exceed the $386 allowance.
     nv_tanf: [5016.0000, 5016.0000, 2794.0000, 5016.0000, 4632.0000, 4632.0000, 4632.0000, 3840.0000, 3840.0000, 4632.0000, 0.0000, 4632.0000]
+
+- name: January payee with both parents living elsewhere
+  period: 2026
+  input:
+    people:
+      a: &jan_relative
+        age: 42
+        person_id: 1
+        own_children_in_household: 0
+        ssi: {2025-12: 0, 2026: 3600}
+      b: &absent_parents {age: 7, person_id: 2, parent_1_id: 91, parent_2_id: 92}
+    spm_units: {a: &payee_unit {members: [a, b]}}
+    households: {a: &payee_home {<<: *payee_unit, state_code: NV}}
+  output:
+    # A-332(1b) leaves only the child on C-140, 12 x $418.
+    nv_tanf: 5016.0000
+
+- name: January payee with wages
+  period: 2026
+  input:
+    people:
+      a: {<<: *jan_relative, employment_income: 4800}
+      b: *absent_parents
+    spm_units: {a: *payee_unit}
+    households: {a: *payee_home}
+  output:
+    # A-332(1b) excludes the payee's $400 monthly wages, 12 x $418.
+    nv_tanf: 5016.0000
+
+- name: January payee with disability insurance
+  period: 2026
+  input:
+    people:
+      a: {<<: *jan_relative, social_security_disability: 2400}
+      b: *absent_parents
+    spm_units: {a: *payee_unit}
+    households: {a: *payee_home}
+  output:
+    # A-332(1b) excludes the payee's $200 monthly SSDI, 12 x $418.
+    nv_tanf: 5016.0000
+
+- name: January payee with two siblings
+  period: 2026
+  input:
+    people:
+      a: *jan_relative
+      b: {<<: *absent_parents, age: 11}
+      c: {<<: *absent_parents, age: 6, person_id: 3}
+    spm_units: {a: &payee_three {members: [a, b, c]}}
+    households: {a: &payee_three_home {<<: *payee_three, state_code: NV}}
+  output:
+    # C-140 pays the two-child allowance, 12 x $478.
+    nv_tanf: 5736.0000
+
+- name: January payee with a secondary pupil of eighteen
+  period: 2026
+  input:
+    people:
+      a: {<<: *jan_relative, age: 65}
+      b: {<<: *absent_parents, age: 18, is_in_secondary_school: true}
+    spm_units: {a: *payee_unit}
+    households: {a: *payee_home}
+  output:
+    # A-323 counts the pupil as a child, 12 x $418 under C-140.
+    nv_tanf: 5016.0000
+
+- name: January payee outside the case with wages in 2025
+  period: 2025
+  input:
+    people:
+      a:
+        <<: *jan_relative
+        nv_tanf_support_status: OUTSIDE_NO_DUTY
+        employment_income: 4800
+        ssi: {2024-12: 0, 2025: 3600}
+      b: *absent_parents
+    spm_units: {a: *payee_unit}
+    households: {a: *payee_home}
+  output:
+    # A-332(1b) excludes wages. C-140 changes in April, 3 x $320 + 9 x $418.
+    nv_tanf: 4722.0000
+
+- name: January payee joins another SSI payee outside the case
+  period: 2026
+  input:
+    people:
+      a: &outside_payee {<<: *jan_relative, nv_tanf_support_status: OUTSIDE_NO_DUTY}
+      b: {age: 7, person_id: 2}
+      c: {<<: *outside_payee, person_id: 3, age: 44, ssi: {2025-12: 300, 2026: 3600}}
+    spm_units: {a: *payee_three}
+    households: {a: *payee_three_home}
+  output:
+    # Both adults are payees under A-332(1b), leaving 12 x $418.
+    nv_tanf: 5016.0000
+
+- name: January payee control with a parent paid SSI only in January
+  period: 2026
+  input:
+    people:
+      c: &jan_parent
+        age: 36
+        person_id: 3
+        ssi: {<<: *january_only, 2026-01: 400}
+      d: &jan_child {age: 6, person_id: 4, parent_1_id: 3}
+    spm_units: {c: &parent_pair {members: [c, d]}}
+    households: {c: &parent_pair_home {<<: *parent_pair, state_code: NV}}
+  output:
+    # A-332(5) keeps the parent in January. SSI ends before February, 12 x $320.
+    nv_tanf: 3840.0000
+
+- name: January payee beside a parent
+  period: 2026
+  input:
+    people: {a: *jan_relative, b: *absent_parents, c: *jan_parent, d: *jan_child}
+    spm_units: {a: *payee_unit, c: *parent_pair}
+    households: {a: *payee_home, c: *parent_pair_home}
+  output:
+    # A-332(1b) and (5), respectively 12 x $418 and 12 x $320.
+    nv_tanf: [5016.0000, 3840.0000]
+
+- name: January payee after a parent
+  period: 2026
+  input:
+    people: {c: *jan_parent, d: *jan_child, a: *jan_relative, b: *absent_parents}
+    spm_units: {c: *parent_pair, a: *payee_unit}
+    households: {c: *parent_pair_home, a: *payee_home}
+  output:
+    # Same C-140 amounts in reverse, 12 x $320 and 12 x $418.
+    nv_tanf: [3840.0000, 5016.0000]

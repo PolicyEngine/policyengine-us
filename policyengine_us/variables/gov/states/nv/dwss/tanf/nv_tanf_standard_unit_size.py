@@ -6,7 +6,9 @@ from policyengine_us.variables.gov.states.nv.dwss.tanf.income.nv_tanf_gross_earn
     NVTANFSupportStatus,
     RELATIVE_AGE_GAP,
     nv_tanf_identified_parent,
+    nv_tanf_is_child,
     nv_tanf_on_ssi,
+    nv_tanf_reports_no_children,
 )
 from policyengine_us.variables.household.demographic.age.age_in_month import (
     each_age_in_month,
@@ -134,30 +136,6 @@ def nv_tanf_rests_on_pregnancy(spm_unit, period, parameters):
     # because of SSI.
     child = nv_tanf_is_child(person, period, parameters)
     return spm_unit.any(person("is_pregnant", year)) & ~spm_unit.any(child)
-
-
-def nv_tanf_is_child(person, period, parameters):
-    # A-323: presume full-time attendance unless the pupil reports otherwise.
-    year = period.this_year
-    full_time = where(
-        reported(person, "is_full_time_student", year),
-        person("is_full_time_student", year),
-        True,
-    )
-    pupil = (
-        person("is_in_secondary_school", year) | person("is_in_k12_school", year)
-    ) & full_time
-    limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-    # Another home's entry for age_in_month leaves everybody else at zero.
-    age = each_age_in_month(person, period)
-    return age < where(pupil, limit.student, limit.non_student)
-
-
-def nv_tanf_reports_no_children(person, period):
-    year = period.this_year
-    return reported(person, "own_children_in_household", year) & (
-        person("own_children_in_household", year) == 0
-    )
 
 
 def nv_tanf_relative_raises_children(person, period, parameters, *, for_size=False):
