@@ -12,6 +12,9 @@ class is_snap_institution_resident(Variable):
         "means living there and receiving most meals there. Do not enter "
         "these for a hospital stay of a few days. A month covered by "
         "ssi_temporary_institutionalization_applies stays with the household. "
+        "For two or more consecutive full months in jail, the model treats "
+        "each of those months as institutional residence. "
+        "7 CFR 273.1(b)(7)(vi) sets no duration cutoff. "
         "The treatment center exception covers a participant and children "
         "living there. Enter money sent home as income of the recipient, "
         "for example as financial_assistance. For a spouse at home see "
@@ -36,4 +39,16 @@ class is_snap_institution_resident(Variable):
         child_of_treated = person("is_child", period.this_year) & person.spm_unit.any(
             treated
         )
-        return in_facility & ~short_stay & ~treated & ~child_of_treated
+
+        def in_jail_all_month(month):
+            return person("is_incarcerated", month) & person(
+                "ssi_in_public_institution_full_month", month
+            )
+
+        jailed = in_jail_all_month(period)
+        if jailed.any():
+            jailed = jailed & (
+                in_jail_all_month(period.last_month)
+                | in_jail_all_month(period.offset(1))
+            )
+        return jailed | (in_facility & ~short_stay & ~treated & ~child_of_treated)

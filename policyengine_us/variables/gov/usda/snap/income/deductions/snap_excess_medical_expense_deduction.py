@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 from policyengine_us.variables.gov.usda.snap.income.snap_income_standard_helpers import (
     exceeds_snap_limit,
 )
@@ -15,7 +21,12 @@ def excess_medical_expense_deduction(spm_unit, period, parameters, rounding):
     # members and prorated ineligible members are not household
     # members, so their expenses do not count.
     person = spm_unit.members
-    elderly = person("is_usda_elderly", period.this_year)
+    threshold = parameters(period).gov.usda.elderly_age_threshold
+    elderly = where(
+        reported(person, "is_usda_elderly", period.this_year),
+        person("is_usda_elderly", period.this_year),
+        each_age_in_month(person, period) >= threshold,
+    )
     disabled = person("is_usda_disabled", period.this_year)
     nonmember = person("is_snap_nonhousehold_member", period)
     prorated = person("is_snap_prorated_income_member", period)

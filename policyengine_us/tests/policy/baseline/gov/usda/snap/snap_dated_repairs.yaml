@@ -1,0 +1,318 @@
+# 7 CFR 273.1(b)(7)(vi) sets no duration cutoff. The model treats each
+# of two or more consecutive full months in jail as institutional residence.
+# Under 7 CFR 273.11(d), the resident's wages and savings do not count at home.
+- name: Arkansas worker in jail all year leaves one adult without income
+  period: 2026
+  input:
+    people:
+      # The adult at home meets the time limit through qualifying activity.
+      a: &adult {age: 35, meets_snap_abawd_work_requirements: true}
+      b: &worker
+        age: 32
+        employment_income: 30_000
+        bank_account_assets: 10_000
+        is_incarcerated: true
+        ssi_in_public_institution_full_month: true
+    spm_units:
+      first: &ab {members: [a, b]}
+    households:
+      first: &ar {members: [a, b], state_code: AR}
+  output:
+    snap_countable_resources: {2026-01: 0.0000}
+    snap_income_counted_share: {2026-01: [1.0000, 0.0000]}
+    # One person at the maximum, 9 x 298 + 3 x 306.
+    snap: 3_600
+
+- name: Worker in jail across New Year beside a worker away for January only
+  period: 2026
+  input:
+    people:
+      a: *adult
+      b: &winter
+        <<: *worker
+        is_incarcerated: &months {2025-12: true, 2026-01: true}
+        ssi_in_public_institution_full_month: *months
+      c: *adult
+      d: &short
+        <<: *worker
+        is_incarcerated: {2026-01: true}
+        ssi_in_public_institution_full_month: {2026-01: true}
+    spm_units:
+      first: *ab
+      second: &cd {members: [c, d]}
+    households:
+      first: *ar
+      second: &ar2 {members: [c, d], state_code: AR}
+  output:
+    # A single month leaves both wages and the $10,000 account in the unit.
+    snap_countable_resources: {2026-01: [0.0000, 10_000.0000]}
+    snap_income_counted_share: {2026-01: [1.0000, 0.0000, 1.0000, 1.0000]}
+    snap: {2026-01: [298, 0]}
+
+- name: January-only absence first and two full months across New Year second
+  period: 2026
+  input:
+    people: {c: *adult, d: *short, a: *adult, b: *winter}
+    spm_units: {second: *cd, first: *ab}
+    households: {second: *ar2, first: *ar}
+  output:
+    # The short stay keeps $10,000, the other adult gets the one-person maximum.
+    snap_countable_resources: {2026-01: [10_000.0000, 0.0000]}
+    snap_income_counted_share: {2026-01: [1.0000, 1.0000, 1.0000, 0.0000]}
+    snap: {2026-01: [0, 298]}
+
+- name: Texas renter turns 60 in July and receives energy assistance through September
+  period: 2026
+  input:
+    people:
+      renter: &birthday
+        age: 60
+        monthly_age: {2026-01: 59, 2026-02: 59, 2026-03: 59, 2026-04: 59, 2026-05: 59, 2026-06: 59, 2026-07: 60, 2026-08: 60, 2026-09: 60, 2026-10: 60, 2026-11: 60, 2026-12: 60}
+        employment_income: 18_000
+        rent: 7_200
+        snap_allowable_medical_expenses: 2_400
+    spm_units:
+      tx: &texas
+        members: [renter]
+        heat_expense_included_in_rent: true
+        has_snap_qualifying_energy_assistance: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: false, 2026-11: false, 2026-12: false}
+    households:
+      tx: &tx {members: [renter], state_code: TX}
+  output:
+    # 7 CFR 273.9(d)(3). From July, 2,400 / 12 - 35 = 165.
+    snap_excess_medical_expense_deduction: {2026-06: 0.0000, 2026-07: 165.0000}
+    # 1,500 x .8 less 209 (217 from October), medical and excess shelter.
+    # Net 991 - 104 = 887, 826 - 632 = 194, 818 - 191 = 627.
+    # 6 x (298 - 267) + 3 x (298 - 59) + 3 x (306 - 189).
+    snap: 1_254
+
+- name: July birthday beside a Texas renter already 60 in January
+  period: 2026
+  input:
+    people:
+      renter: *birthday
+      older: &older {age: 60, employment_income: 18_000, rent: 7_200, snap_allowable_medical_expenses: 2_400}
+    spm_units:
+      tx: *texas
+      other: &other {<<: *texas, members: [older]}
+    households:
+      tx: *tx
+      other: &tx2 {members: [older], state_code: TX}
+  output:
+    # The older renter deducts 165 and gets the heating allowance all nine months.
+    # 9 x 239 + 3 x 117 = 2,502.
+    snap: [1_254, 2_502]
+
+- name: Texas renter already 60 first and July birthday second
+  period: 2026
+  input:
+    people: {older: *older, renter: *birthday}
+    spm_units: {other: *other, tx: *texas}
+    households: {other: *tx2, tx: *tx}
+  output:
+    # Six months at 31 instead of 239 reduces 2,502 by 1,248.
+    snap: [2_502, 1_254]
+
+# 7 USC 2015(e)(5)(A). The four-year-old names the student as a parent.
+# Idaho rule 771.03 excludes each month receiving SNAP from the credit.
+- name: Idaho worker claims a student who is the second parent of their four-year-old
+  period: 2026
+  input:
+    people:
+      worker: &head {age: 34, employment_income: 15_000, person_id: 10, tax_unit_role_input: HEAD}
+      student: &student {age: 30, person_id: 11, tax_unit_role_input: DEPENDENT, is_full_time_college_student: true}
+      child: &child {age: 4, person_id: 12, tax_unit_role_input: DEPENDENT, parent_1_id: 10, parent_2_id: 11}
+    marital_units:
+      a: &a {members: [worker]}
+      b: &b {members: [student]}
+      c: &c {members: [child]}
+    tax_units:
+      one: &one {members: [worker, student, child]}
+    spm_units:
+      one: &receiving {<<: *one, snap: 3_600}
+    households:
+      one: &idaho {<<: *one, state_code: ID}
+  output:
+    # All three receive SNAP for 12 months, 3 x 155 x 0/12.
+    id_grocery_credit: 0.0000
+    is_snap_excluded_member: {2026-01: [false, false, false]}
+
+- name: Student named first beside an Idaho dependent student without a parent link
+  period: 2026
+  input:
+    people:
+      worker: *head
+      student: *student
+      child: {<<: *child, parent_1_id: 11, parent_2_id: 10}
+      filer: *head
+      other: *student
+      younger: &unlinked {<<: *child, parent_1_id: 0, parent_2_id: 0}
+    marital_units:
+      a: *a
+      b: *b
+      c: *c
+      d: &d {members: [filer]}
+      e: &e {members: [other]}
+      f: &f {members: [younger]}
+    tax_units:
+      one: *one
+      two: &two {members: [filer, other, younger]}
+    spm_units:
+      one: *receiving
+      two: &second {<<: *two, snap: 3_600}
+    households:
+      one: *idaho
+      two: &idaho2 {<<: *two, state_code: ID}
+  output:
+    # Only the unlinked student remains outside SNAP, 155 x 12/12.
+    id_grocery_credit: [0.0000, 155.0000]
+
+- name: Unlinked Idaho student first and student named second by a child in another home
+  period: 2026
+  input:
+    people: {filer: *head, other: *student, younger: *unlinked, worker: *head, student: *student, child: *child}
+    marital_units: {d: *d, e: *e, f: *f, a: *a, b: *b, c: *c}
+    tax_units: {two: *two, one: *one}
+    spm_units: {two: *second, one: *receiving}
+    households: {two: *idaho2, one: *idaho}
+  output:
+    # The same 12 qualifying months belong to the first student only.
+    id_grocery_credit: [155.0000, 0.0000]
+
+# 7 USC 2014(e)(6)(C)(iv)(I). As in has_snap_qualifying_energy_assistance.yaml,
+# $1,250 retirement and $650.50 rent. Without heat net is 911 in January.
+# With heat net is 523 through September and 497 from October.
+- name: Kentucky renter uses a singular SPM unit with only January excluded from assistance
+  period: 2026
+  input:
+    people:
+      senior: &senior {age: 70, social_security_retirement: 15_000, rent: 7_806}
+    spm_unit: &winter_home
+      members: [senior]
+      heat_expense_included_in_rent: true
+      has_snap_qualifying_energy_assistance: {2026: true, 2026-01: false}
+    households:
+      ky: &ky {members: [senior], state_code: KY}
+  output:
+    # (298 - 274) + 8 x (298 - 157) + 3 x (306 - 150).
+    snap: {2026-01: 24, 2026-02: 141, 2026-10: 156, 2026: 1_620}
+
+- name: Kentucky renter with a January override beside a renter with no assistance
+  period: 2026
+  input:
+    people: {senior: *senior, neighbor: *senior}
+    spm_units:
+      first: *winter_home
+      next: &no_heat
+        members: [neighbor]
+        heat_expense_included_in_rent: true
+        has_snap_qualifying_energy_assistance: {2026: false}
+    households:
+      ky: *ky
+      next: &ky2 {members: [neighbor], state_code: KY}
+  output:
+    # Without assistance, 9 x 24 + 3 x (306 - 270).
+    snap: [1_620, 324]
+
+- name: Kentucky renter without assistance first and January override second
+  period: 2026
+  input:
+    people: {neighbor: *senior, senior: *senior}
+    spm_units: {next: *no_heat, first: *winter_home}
+    households: {next: *ky2, ky: *ky}
+  output:
+    # 9 x 24 + 3 x 36 versus 24 + 8 x 141 + 3 x 156.
+    snap: [324, 1_620]
+
+# Arkansas SNAP § 1622.2 and Texas Works B-412 allow one student
+# to claim care of this child. Under 7 CFR 273.11(d), the other
+# student's wages are excluded. For each home the caregiver and child
+# have no income, so USDA's two-person maximum is 9 x 546 + 3 x 562 = 6,600.
+- name: Student parents on one return in Arkansas with a working head
+  period: 2026
+  input:
+    people:
+      worker: &working_student
+        <<: *head
+        is_full_time_college_student: true
+        employment_income: 3_000
+        weekly_hours_worked_before_lsr: 5
+      student: *student
+      child: &toddler {<<: *child, age: 3}
+    marital_units: &separate {a: *a, b: *b, c: *c}
+    tax_units: {one: *one}
+    spm_units:
+      one: &no_tanf {<<: *one, takes_up_tanf_if_eligible: false}
+    households:
+      one: &arkansas_home {<<: *one, state_code: AR}
+  output:
+    meets_snap_parent_exception: {2026-01: [false, true, false]}
+    snap: 6_600
+
+- name: Student parents on one return in Texas with zero wages and dependent first
+  period: 2026
+  input:
+    people:
+      student: *student
+      worker: &unpaid_student {<<: *working_student, employment_income: 0, weekly_hours_worked_before_lsr: 0}
+      child: *toddler
+    marital_units: *separate
+    tax_units: {one: *one}
+    spm_units: {one: *no_tanf}
+    households:
+      one: &texas_home {<<: *one, state_code: TX}
+  output:
+    meets_snap_parent_exception: {2026-01: [true, false, false]}
+    snap: 6_600
+
+- name: Student parents on one return with unpaid Texas head first beside a working Arkansas head
+  period: 2026
+  input:
+    people:
+      worker: *unpaid_student
+      student: *student
+      child: *toddler
+      filer: {<<: *working_student, person_id: 20}
+      other: {<<: *student, person_id: 21}
+      younger: {<<: *toddler, person_id: 22, parent_1_id: 20, parent_2_id: 21}
+    marital_units: {<<: *separate, d: *d, e: *e, f: *f}
+    tax_units: {one: *one, two: *two}
+    spm_units:
+      one: *no_tanf
+      two: {<<: *two, takes_up_tanf_if_eligible: false}
+    households:
+      one: *texas_home
+      two: {<<: *two, state_code: AR}
+  output:
+    meets_snap_parent_exception: {2026-01: [true, false, false, false, true, false]}
+    snap: [6_600, 6_600]
+
+- name: January care choice beside a student grandmother and her dependent daughter
+  period: 2026
+  input:
+    people:
+      worker: {<<: *working_student, employment_income: 12_000, snap_under_six_care: {2026-01: "YES"}}
+      student: *student
+      child: *toddler
+      filer: {<<: *unpaid_student, age: 45, person_id: 20}
+      other: {<<: *student, age: 23, person_id: 21, parent_1_id: 20}
+      younger: {<<: *toddler, person_id: 22, parent_1_id: 21, parent_2_id: 0}
+    marital_units: {<<: *separate, d: *d, e: *e, f: *f}
+    tax_units: {one: *one, two: *two}
+    spm_units:
+      one: *no_tanf
+      two: {<<: *two, takes_up_tanf_if_eligible: false}
+    households:
+      one: *arkansas_home
+      two: {<<: *two, state_code: GA}
+  output:
+    # Arkansas § 1622.2 and Georgia § 3245 allow one claim per child.
+    # The daughter is the recorded parent in both months.
+    meets_snap_parent_exception:
+      2026-01: [true, false, false, false, true, false]
+      2026-02: [false, true, false, false, true, false]
+    # January wages are 12,000 / 12. Under 7 CFR 273.10(e)(2), January
+    # pays 546 - ceil(0.30 x (1,000 x 0.80 - 209)) = 368. With the worker
+    # excluded under 273.11(d), 368 + 8 x 546 + 3 x 562 = 6,422.
+    # Georgia has no income all year, so 9 x 546 + 3 x 562 = 6,600.
+    snap: [6_422, 6_600]
