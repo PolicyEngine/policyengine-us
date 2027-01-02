@@ -1031,7 +1031,7 @@
     people:
       a: {age: 45, employment_income: 30_000}
       b: {age: 40, employment_income: 30_000, investment_in_529_plan_indv: 1_000}
-      x: &other_spouse {age: 43, is_tax_unit_spouse: true}
+      x: &spouse43 {age: 43, is_tax_unit_spouse: true}
     marital_units:
       spouses: &listed_pair {members: [a, b]}
       other: &other_member {members: [x]}
@@ -1053,7 +1053,7 @@
       b: {age: 9}
       c: {age: 72}
       d: {age: 70, investment_in_529_plan_indv: 1_000}
-      x: *other_spouse
+      x: *spouse43
     marital_units:
       filer: {members: [a]}
       child: {members: [b]}
