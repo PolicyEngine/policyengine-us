@@ -616,7 +616,7 @@
   output:
     wv_works: [0.0000, 1452.0000]  # 4,000 > 991, then 6 * (542 - 0.6 * 500).
 
-- name: Dated repair - farmer reports zero before the harvest
+- name: Matching harvest receipts count once across all twelve months
   period: 2026
   input:
     <<: *home
@@ -637,8 +637,8 @@
           2026-10: 1200
           2026-11: 1200
           2026-12: 1200
-  # 6 * 542 before harvest. Each later 1,200 exceeds 991.
-  output: {wv_works: 3252.0000}
+  # Manual 4.5.4.A.1. 6 * 1,200 / 12 = 600. 12 * (542 - 0.6 * 600) = 2,184.
+  output: {wv_works: 2184.0000}
 
 - name: Dated repair - farmer with a zero and no positive report
   period: 2026
@@ -648,7 +648,7 @@
   # Keep the annual average. 12 * (542 - 0.6 * 600).
   output: {wv_works: 2184.0000}
 
-- name: Dated repair - harvest farmer before unrelated farmer with only a zero
+- name: Matching harvest receipts and an unrelated lone zero both keep the annual average
   period: 2026
   input: &harvest_pair
     people: {<<: *harvest, second: *zero_only, x: *older, y: *younger}
@@ -659,12 +659,95 @@
     households:
       first: &first_wv {<<: *first_farm, state_code: WV}
       second: &second_wv {<<: *second_farm, state_code: WV}
-  output: {wv_works: [3252.0000, 2184.0000]}  # 6 * 542, 12 * 182.
+  # Manual 4.5.4.A.1. Both count 7,200 / 12 = 600. Each gets 12 * (542 - 0.6 * 600).
+  output: {wv_works: [2184.0000, 2184.0000]}
 
-- name: Dated repair - farmer with only a zero before unrelated harvest farmer
+- name: A lone zero and unrelated matching harvest receipts keep the average in reverse order
   period: 2026
   input:
     <<: *harvest_pair
     spm_units: {second: *second_farm, first: *first_farm}
     households: {second: *second_wv, first: *first_wv}
-  output: {wv_works: [2184.0000, 3252.0000]}  # 12 * 182, 6 * 542.
+  # Manual 4.5.4.A.1. Each gets 12 * (542 - 0.6 * (7,200 / 12)) = 2,184.
+  output: {wv_works: [2184.0000, 2184.0000]}
+
+- name: Seasonal average gives the minimum grant even in harvest months
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent:
+        age: 35
+        farm_operations_income: 10380
+        tanf_gross_earned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 1730
+          2026-08: 1730
+          2026-09: 1730
+          2026-10: 1730
+          2026-11: 1730
+          2026-12: 1730
+  # 6 * 1,730 / 12 = 865 < 991. 542 - 0.6 * 865 = 23, raised to 35 * 12.
+  output: {wv_works: 420.0000}
+
+- name: Seasonal average applies 99 cents below and above annual profit
+  period: 2026
+  input:
+    <<: *harvest_pair
+    people:
+      <<: *harvest
+      parent: {<<: *small, tanf_gross_earned_income: {2026-12: 7199.01}}
+      second: {<<: *small, tanf_gross_earned_income: {2026-12: 7200.99}}
+      x: *older
+      y: *younger
+  # Both count 7,200 / 12 = 600. Each gets 12 * (542 - 0.6 * 600).
+  output: {wv_works: [2184.0000, 2184.0000]}
+
+- name: Seasonal average applies exactly one dollar below and above annual profit
+  period: 2026
+  input:
+    <<: *harvest_pair
+    people:
+      <<: *harvest
+      parent: {<<: *small, tanf_gross_earned_income: {2026-12: 7199}}
+      second: {<<: *small, tanf_gross_earned_income: {2026-12: 7201}}
+      x: *older
+      y: *younger
+  # Both count 7,200 / 12 = 600. Each gets 12 * (542 - 0.6 * 600).
+  output: {wv_works: [2184.0000, 2184.0000]}
+
+- name: Seasonal average stops one cent beyond either dollar boundary
+  period: 2026
+  input:
+    <<: *harvest_pair
+    people:
+      <<: *harvest
+      parent: {<<: *small, tanf_gross_earned_income: {2026-01: 0, 2026-12: 7198.99}}
+      second: {<<: *small, tanf_gross_earned_income: {2026-01: 0, 2026-12: 7201.01}}
+      x: *older
+      y: *younger
+  # Both December totals exceed 991. Each gets 11 * (542 - 0.6 * 600).
+  output: {wv_works: [2002.0000, 2002.0000]}
+
+- name: Seasonal average for one farmer leaves a wage earner's matching total alone
+  period: 2026
+  input:
+    <<: *harvest_pair
+    people:
+      <<: *harvest
+      parent: {<<: *small, tanf_gross_earned_income: {2026-12: 7200}}
+      second:
+        <<: *small
+        employment_income_before_lsr: 1200
+        tanf_gross_earned_income: {2026-12: 7200}
+      x: *older
+      y: *younger
+  # First gets 12 * (542 - 0.6 * 600). Second counts (7,200 + 1,200) / 12
+  # for 11 * (542 - 0.6 * 700), then 7,200 > 991 in December.
+  output: {wv_works: [2184.0000, 1342.0000]}

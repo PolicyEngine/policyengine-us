@@ -38,20 +38,33 @@ def _parents_farm_profit(person, period, parameters, gross_earned):
 
     sources = parameters(period).gov.hhs.tanf.cash.income.sources.earned
     listed = add(person, period, sources)
-    # A positive monthly total confirms this person's seasonal reporting.
-    # Only their own entered zeros replace the average in other months.
     name = "tanf_gross_earned_income"
     entered = reported(person, name, period)
     own_total = (np.abs(gross_earned - listed) >= 0.01) | (entered & (gross_earned > 0))
-    zero = entered & (gross_earned == 0)
-    if np.any(zero):
+    # Manual 4.5.4.A.1 averages seasonal receipts over the year they cover.
+    # Without wages, matching receipts (within $1) describe the same profit.
+    annual = person("farm_operations_income", year).astype(np.float64)
+    candidate = (
+        member
+        & ~on_ssi
+        & entered
+        & (annual > 0)
+        & (person("employment_income_before_lsr", year) == 0)
+    )
+    average = np.zeros(person.count, dtype=bool)
+    if np.any(candidate):
+        receipts = np.zeros(person.count, dtype=np.float64)
         for month in year.get_subperiods(MONTH):
-            own_total |= (
-                zero & reported(person, name, month) & (person(name, month) > 0)
-            )
+            amounts = person(name, month).astype(np.float64)
+            receipts += where(reported(person, name, month), np.rint(amounts * 100), 0)
+        average = (
+            candidate
+            & (receipts > 0)
+            & (np.abs(receipts - np.rint(annual * 100)) <= 100)
+        )
     # Manual 4.5.4.A disallows net losses against other earnings.
     profit = max_(person("farm_operations_income", period), 0)
-    return where(member & ~on_ssi & ~own_total, profit, 0)
+    return where(member & ~on_ssi & (~own_total | average), profit, 0), average
 
 
 class wv_works_gross_earned_income(Variable):
@@ -88,5 +101,5 @@ class wv_works_gross_earned_income(Variable):
         enrolled = in_secondary_school(person, period)
         exempt = under_18 & (dependent_child | enrolled)
         gross_earned = person("tanf_gross_earned_income", period)
-        farm = _parents_farm_profit(person, period, parameters, gross_earned)
-        return where(exempt, 0, gross_earned + farm)
+        farm, averaged = _parents_farm_profit(person, period, parameters, gross_earned)
+        return where(exempt, 0, where(averaged, farm, gross_earned + farm))
