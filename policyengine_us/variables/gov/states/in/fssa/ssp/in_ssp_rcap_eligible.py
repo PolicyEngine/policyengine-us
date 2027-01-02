@@ -19,7 +19,7 @@ def _rcap_base_eligible(person, period, parameters):
         person, period, parameters
     )
     receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-    age = person("age", period.this_year)
+    age = person("age_in_month", period)
     p = parameters(period).gov.states["in"].fssa.ssp
     age_eligible = age >= p.age_threshold
     living_arrangement = person("in_ssp_living_arrangement", period)

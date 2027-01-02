@@ -159,10 +159,11 @@
         state_code: IN
   output:
     # SSI: earned $200 - $100 = $100; ($100 - $20 - $65) / 2 = $7.50
-    # countable, so the $30 facility SSI is $22.50. SAPN budgets earned
-    # income without the loss: ($200 - $85) / 2 = $57.50.
-    # $52 - $22.50 - $57.50 < 0, so SAPN is $0.
+    # countable, so the $30 facility SSI is $22.50. SAPN budgets the full
+    # $200 of wages, without the loss or SSI's disregards (405 IAC
+    # 2-3-21(1)): $22.50 + $200 = $222.50, more than the $52 allowance.
     ssi: 22.5
+    in_ssp_sapn_budgeted_income: 222.5
     in_ssp_sapn: 0
 
 - name: Case 7, a Schedule C loss does not reduce wages.
@@ -182,7 +183,8 @@
         members: [person1]
         state_code: IN
   output:
-    # Same budget as the farm case: $52 - $22.50 - $57.50 < 0.
+    # Same budget as the farm case: $22.50 + $200 = $222.50.
+    in_ssp_sapn_budgeted_income: 222.5
     in_ssp_sapn: 0
 
 - name: Case 8, a partnership loss does not reduce wages.
@@ -202,7 +204,8 @@
         members: [person1]
         state_code: IN
   output:
-    # Same budget as the farm case: $52 - $22.50 - $57.50 < 0.
+    # Same budget as the farm case: $22.50 + $200 = $222.50.
+    in_ssp_sapn_budgeted_income: 222.5
     in_ssp_sapn: 0
 
 - name: Case 9, business losses net against business gains before the floor.
@@ -225,11 +228,12 @@
   output:
     # Business net is $0, so nothing is restored. Earned $100 a month;
     # ($100 - $85) / 2 = $7.50 countable; SSI $30 - $7.50 = $22.50.
-    # SAPN = $52 - $22.50 - $7.50 = $22.
+    # SAPN budgets $22.50 + $100 = $122.50, more than $52.
     ssi: 22.5
-    in_ssp_sapn: 22
+    in_ssp_sapn_budgeted_income: 122.5
+    in_ssp_sapn: 0
 
-- name: Case 10, a working student's restored Schedule C earnings stay inside the student exclusion.
+- name: Case 10, the student exclusion does not reduce a working student's budget.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -251,12 +255,12 @@
     # The 2026 blind or disabled working student exclusion (20 CFR
     # 416.1112(c)(3)) is up to $2,410 a month. SSI earnings after the loss
     # are $100 a month and the exclusion takes all of it, so SSI pays the
-    # full $30. With the loss counted as zero, earnings are $200 and the
-    # exclusion still takes all of it, so the budget is $0.
-    # SAPN = $52 - $30 - $0 = $22.
-    in_ssp_sapn: 22
+    # full $30. SAPN counts income that SSI disregards, so the full $200 of
+    # wages stays in the budget: $30 + $200 = $230, more than $52.
+    in_ssp_sapn_budgeted_income: 230
+    in_ssp_sapn: 0
 
-- name: Case 11, a positive SAPN pins the restored farm loss.
+- name: Case 11, a farm loss as large as the wages leaves them in the budget.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -274,12 +278,13 @@
         state_code: IN
   output:
     # SSI: earnings $100 - $100 = $0 a month, so SSI pays the full $30.
-    # SAPN budgets earnings without the loss: ($100 - $20 - $65) / 2 =
-    # $7.50. SAPN = $52 - $30 - $7.50 = $14.50, below the $22 maximum.
+    # SAPN budgets the $100 of wages without the loss: $30 + $100 = $130,
+    # more than $52. With the loss it would budget $30 and pay $22.
     ssi: 30
-    in_ssp_sapn: 14.5
+    in_ssp_sapn_budgeted_income: 130
+    in_ssp_sapn: 0
 
-- name: Case 12, no adjustment for a person who is not aged, blind or disabled.
+- name: Case 12, wages count in full when SSI receipt is only reported.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -297,14 +302,12 @@
         members: [person1]
         state_code: IN
   output:
-    # SSI countable income is zero for a person who is not aged, blind or
-    # disabled, and the loss-offset adjustment takes the same gate, so the
-    # budget stays $0. SAPN = min($52 - $0 - $0, $22) = $22. Restoring the
-    # $100 loss regardless of the gate would budget ($200 - $85) / 2 -
-    # ($100 - $85) / 2 = $50, leaving $2.
-    in_ssp_sapn: 22
+    # The model calculates no SSI for a person who is not aged, blind or
+    # disabled. SAPN still budgets the $200 of wages, more than $52.
+    in_ssp_sapn_budgeted_income: 200
+    in_ssp_sapn: 0
 
-- name: Case 13, both facility spouses share the earnings Indiana restores.
+- name: Case 13, one facility spouse's farm loss does not reduce the other's wages.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -331,10 +334,13 @@
         members: [first, second]
         state_code: IN
   output:
-    # Indiana budgets ($250 - $85) / 2 = $82.50 and $0 of SSI.
-    # Each spouse receives ($104 - $82.50) / 2 = $10.75.
+    # SSI takes the $40 loss off the other spouse's $250 of wages:
+    # ($210 - $85) / 2 = $62.50 exceeds the couple's $60. Indiana budgets
+    # the full $250 for the second spouse, more than the $52 allowance. The
+    # first has no income to budget and gets the $22 maximum.
     ssi: [0, 0]
-    in_ssp_sapn: [10.75, 10.75]
+    in_ssp_sapn_budgeted_income: [0, 250]
+    in_ssp_sapn: [22, 0]
 
 - name: Case 14, Indiana excludes the community spouse's earnings from SAPN.
   period: 2026-01
@@ -392,7 +398,39 @@
         members: [first, second]
         state_code: IN
   output:
-    # Indiana budgets $60 of SSI and ($150 - $85) / 2 of countable wages.
-    # Each spouse receives ($104 - $92.50) / 2 = $5.75.
+    # SSI takes the first spouse's loss off the couple's wages and pays each
+    # $30. Each budget, $30 + $100 and $30 + $50, is more than $52.
     ssi: [30, 30]
-    in_ssp_sapn: [5.75, 5.75]
+    in_ssp_sapn_budgeted_income: [130, 80]
+    in_ssp_sapn: [0, 0]
+
+- name: Case 16, Indiana personal needs supplement with full institutional SSI.
+  period: 2018-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 70
+    medicaid_enrolled: true
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+    is_in_medicaid_facility: true
+  output:
+    ssi: 30
+    in_ssp_sapn_eligible: true
+    # POMS SI CHI01401.001, $52 allowance less $30 federal SSI.
+    in_ssp_sapn: 22
+
+- name: Case 17, temporary institutionalization without the federal reduction.
+  period: 2022-01
+  input:
+    state_code: IN
+    age: 70
+    medicaid_enrolled: true
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+    ssi_temporary_institutionalization_applies: true
+    ssi: 841
+  output:
+    # 405 IAC 7-1-1(a)(2) requires the reduced institutional rate.
+    in_ssp_sapn_eligible: false
+    in_ssp: 0

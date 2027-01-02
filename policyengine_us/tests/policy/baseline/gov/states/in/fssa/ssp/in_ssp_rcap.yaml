@@ -258,3 +258,26 @@
     # Income after exemptions is $1,458, $1,078, $1,456 and $1,548.
     in_ssp_rcap_eligible: [true, true, true, false]
     in_ssp_rcap: [11.06, 15.42, 43.56, 0]
+
+- name: Indiana offsets the current federal benefit in licensed and county facilities.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2017: 68, 2026: 77}
+        in_resides_in_licensed_residential_facility: {2017: true, 2026: true}
+      person2:
+        age: {2017: 68, 2026: 77}
+        in_resides_in_unlicensed_residential_facility: {2017: true, 2026: true}
+    households:
+      household1: {members: [person1], state_code: {2017: IN, 2026: IN}}
+      household2: {members: [person2], state_code: {2017: IN, 2026: IN}}
+  output:
+    # FSSA RCAP Provider Guide FAQ 4, SSA Indiana Table 1. The modeled
+    # monthly maximum is the daily rate times 365/12 less federal SSI.
+    # Licensed $49.35/day, county home $37/day.
+    ssi: {2017-01: [735, 735], 2026-12: [994, 994]}
+    in_ssp_rcap_eligible: {2017-01: [true, true], 2026-12: [true, true]}
+    in_ssp_rcap: {2017-01: [766.06, 390.42], 2026-12: [507.06, 131.42]}
+    in_ssp: {2017-01: [766.06, 390.42], 2026-12: [507.06, 131.42]}

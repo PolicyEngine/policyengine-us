@@ -465,7 +465,6 @@ FORMULA_READS = {
         "branch that keeps the Social Security inputs"
     ),
     "in_ssp_rcap": OFFSET,
-    "in_ssp_sapn": OFFSET,
     "ks_tanf": f"{INCOME_TEST}; {RECEIPT}",
     # Cash reduces the grant and is never added to it.
     "la_general_relief_base_amount": f"{INCOME_TEST} and {RECEIPT}",
@@ -622,13 +621,6 @@ RULED_READS = {
         "ssi",
     },
     "in_ssp_rcap": {"ssi"},
-    "in_ssp_sapn": {
-        "social_security_dependents",
-        "social_security_disability",
-        "social_security_retirement",
-        "social_security_survivors",
-        "ssi",
-    },
     "ks_tanf": {"child_support_received", "ssi"},
     # Aid identifies case members and earnings determine deductions only.
     "la_general_relief_base_amount": {
@@ -769,11 +761,11 @@ RULED_READS = {
 # SSI's helpers, to test whether income uses up the payment standard.
 # mo_ssp reads each month of is_receiving_unemployment_compensation, to find the
 # months in which unemployment pay counts.
-# id_aabd and in_ssp_sapn pass SSI's earned and countable income to helpers
-# that check whether a caller supplied them, and put the state's measure of
-# business income through SSI's budget on a branch, whose helpers check which
-# overridden variables and Social Security sources the simulation holds. The
-# result is the income that lowers the payment.
+# id_aabd passes SSI's earned and countable income to helpers that check
+# whether a caller supplied them, and puts the state's measure of business
+# income through SSI's budget on a branch, whose helpers check which overridden
+# variables and Social Security sources the simulation holds. The result is the
+# income that lowers the payment.
 # The scan cannot see which variables these reads reach, so a formula that
 # starts to read by a computed name needs a reading first.
 # ne_aabd loops over its own list of earnings and SSI's unearned income sources
@@ -797,7 +789,6 @@ READS_BY_COMPUTED_NAME = {
     "hi_oss",
     "ia_ssa",
     "id_aabd",
-    "in_ssp_sapn",
     "ks_tanf",
     # Both cash source lists determine reductions, never additions.
     "la_general_relief_base_amount",
