@@ -1,0 +1,774 @@
+# As in integration.yaml, January backcasts the March 2026 rates.
+# The bill of 11,000 / 12 is below the center rate of 221 * 52 / 12.
+- name: Practice profit exceeds the initial limit.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &family
+    people: &people
+      parent: &high
+        age: 35
+        weekly_hours_worked_before_lsr: 40
+        immigration_status: CITIZEN
+        sstb_self_employment_income: 90_000
+      child: &child
+        age: 4
+        immigration_status: CITIZEN
+        ga_caps_provider_type: CENTER
+        ga_caps_care_type: FULL_TIME
+        ga_caps_quality_rating: NONE
+    tax_units:
+      tax: {members: [parent, child]}
+    spm_units:
+      unit: &unit
+        members: [parent, child]
+        ga_caps_priority_group_eligible: true
+        spm_unit_pre_subsidy_childcare_expenses: 11_000
+    households:
+      home: &home
+        members: [parent, child]
+        state_code: GA
+        county_str: FULTON_COUNTY_GA
+  output: &over
+    # 90,000 / 12 = 7,500. Annual profit exceeds both 30,121 and 64,006.
+    ga_caps_countable_income: 7500.0000
+    ga_caps_income_eligible: false
+    ga_caps: 0.0000
+
+- name: Practice profit exceeds the continuing limit.
+  period: 2026-01
+  input: &enrolled
+    <<: *family
+    spm_units:
+      unit: &continuing {<<: *unit, ga_caps_enrolled: true}
+  output: *over
+
+- name: Farm profit exceeds the initial limit.
+  period: 2026-01
+  input:
+    <<: *family
+    people: &farm_family
+      parent: &farmer
+        age: 35
+        weekly_hours_worked_before_lsr: 40
+        immigration_status: CITIZEN
+        farm_operations_income: 90_000
+      child: *child
+  output: *over
+
+- name: Farm profit exceeds the continuing limit.
+  period: 2026-01
+  input:
+    <<: *enrolled
+    people: *farm_family
+  output: *over
+
+- name: Practice profit at and one dollar above each annual limit.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &limits
+    people:
+      a: {<<: *high, sstb_self_employment_income: 30_121}
+      b: *child
+      c: {<<: *high, sstb_self_employment_income: 30_122}
+      d: *child
+      e: {<<: *high, sstb_self_employment_income: 64_006}
+      f: *child
+      g: {<<: *high, sstb_self_employment_income: 64_007}
+      h: *child
+    tax_units:
+      one: &ab {members: [a, b]}
+      two: &cd {members: [c, d]}
+      three: &ef {members: [e, f]}
+      four: {members: [g, h]}
+    spm_units:
+      one: &first {<<: *unit, members: [a, b]}
+      two: {<<: *unit, members: [c, d]}
+      three: {<<: *continuing, members: [e, f]}
+      four: {<<: *continuing, members: [g, h]}
+    households:
+      one: &one {<<: *home, members: [a, b]}
+      two: &two {<<: *home, members: [c, d]}
+      three: &three {<<: *home, members: [e, f]}
+      four: {<<: *home, members: [g, h]}
+  output: &boundary
+    # [30,121, 30,122, 64,006, 64,007] / 12. Both limits are inclusive.
+    ga_caps_countable_income: [2510.0833, 2510.1667, 5333.8333, 5333.9167]
+    ga_caps_income_eligible: [true, false, true, false]
+
+- name: Farm profit at and one dollar above each annual limit.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *limits
+    people:
+      a: {<<: *farmer, farm_operations_income: 30_121}
+      b: *child
+      c: {<<: *farmer, farm_operations_income: 30_122}
+      d: *child
+      e: {<<: *farmer, farm_operations_income: 64_006}
+      f: *child
+      g: {<<: *farmer, farm_operations_income: 64_007}
+      h: *child
+  output: *boundary
+
+- name: Enrolled parent with practice profit.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *enrolled
+    people:
+      parent: &practice {<<: *high, sstb_self_employment_income: 36_000}
+      child: *child
+  output: &profit
+    # 36,000 / 12 = 3,000. Floor(36,000 * 7% / 52) = 48 weekly.
+    # Fee = 48 * 52 / 12 = 208. Aid = (11,000 - 48 * 52) / 12.
+    ga_caps_countable_income: 3000.0000
+    ga_caps_income_eligible: true
+    ga_caps_family_fee: 208.0000
+    ga_caps: 708.6667
+
+- name: Enrolled parent with equivalent ordinary business profit.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *enrolled
+    people:
+      parent: {age: 35, weekly_hours_worked_before_lsr: 40, immigration_status: CITIZEN, self_employment_income: 36_000}
+      child: *child
+  output: *profit
+
+# The manual doesn't settle a loss. The model counts it as zero.
+- name: The model doesn't take a farm loss off wages.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people:
+      parent: {<<: *farmer, employment_income: 40_000, farm_operations_income: -20_000}
+      child: *child
+  output:
+    # (40,000 + max(-20,000, 0)) / 12.
+    ga_caps_countable_income: 3333.3333
+    ga_caps_income_eligible: false
+
+- name: Ordinary self-employment losses retain their existing treatment.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people:
+      parent: {age: 35, weekly_hours_worked_before_lsr: 40, immigration_status: CITIZEN, employment_income: 40_000, self_employment_income: -20_000}
+      child: *child
+  output:
+    # (40,000 - 20,000) / 12.
+    ga_caps_countable_income: 1666.6667
+    ga_caps_income_eligible: true
+
+- name: A minor's farm profit is excluded.
+  period: 2026-01
+  input:
+    <<: *family
+    people:
+      parent: &worker {age: 35, weekly_hours_worked_before_lsr: 40, immigration_status: CITIZEN, employment_income: 24_000}
+      child: {age: 16, immigration_status: CITIZEN, farm_operations_income: 12_000}
+  output:
+    # Only adult wages count, 24,000 / 12.
+    ga_caps_countable_income: 2000.0000
+
+- name: Wages alone.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *family
+    people:
+      parent: *worker
+      child: *child
+  output:
+    # Floor(24,000 * 7% / 52) = 32. Aid = (11,000 - 32 * 52) / 12.
+    ga_caps_countable_income: 2000.0000
+    ga_caps_family_fee: 138.6667
+    ga_caps: 778.0000
+
+- name: Practice and wage families assessed together.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &mixed
+    people:
+      a: *high
+      b: *child
+      c: *practice
+      d: *child
+      e: *worker
+      f: *child
+    tax_units:
+      one: *ab
+      two: *cd
+      three: *ef
+    spm_units:
+      one: *first
+      two: &second {<<: *continuing, members: [c, d]}
+      three: &third {<<: *unit, members: [e, f]}
+    households:
+      one: *one
+      two: *two
+      three: *three
+  output:
+    # Same individual results. At 90,000 the fee formula gives 121 * 52 / 12.
+    ga_caps_countable_income: [7500.0000, 3000.0000, 2000.0000]
+    ga_caps_income_eligible: [false, true, true]
+    ga_caps_family_fee: [524.3333, 208.0000, 138.6667]
+    ga_caps: [0.0000, 708.6667, 778.0000]
+
+- name: Wage and practice families assessed in reverse order.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *mixed
+    tax_units:
+      three: *ef
+      two: *cd
+      one: *ab
+    spm_units:
+      three: *third
+      two: *second
+      one: *first
+    households:
+      three: *three
+      two: *two
+      one: *one
+  output:
+    ga_caps_countable_income: [2000.0000, 3000.0000, 7500.0000]
+    ga_caps_income_eligible: [true, true, false]
+    ga_caps_family_fee: [138.6667, 208.0000, 524.3333]
+    ga_caps: [778.0000, 708.6667, 0.0000]
+
+# CAPS/00-5, 5.4: the family unit holds the parents and their children of 17
+# or younger. "grandparents shall not be counted as members of the same family
+# unit". The model's family size still counts everybody in the SPM unit except
+# children in foster care.
+- name: A grandmother's practice profit is excluded.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &three_generations
+    people:
+      parent: &lower_wage {age: 35, weekly_hours_worked_before_lsr: 40, immigration_status: CITIZEN, employment_income: 18_000}
+      child: *child
+      grandmother: &grandmother {age: 60, weekly_hours_worked_before_lsr: 40, immigration_status: CITIZEN, sstb_self_employment_income: 36_000}
+    tax_units: &two_returns
+      tax: {members: [parent, child]}
+      own: {members: [grandmother]}
+    spm_units:
+      unit: &unit_of_three {<<: *unit, members: [parent, child, grandmother]}
+    households:
+      home: &home_of_three {<<: *home, members: [parent, child, grandmother]}
+  output: &parent_alone
+    # 18,000 / 12. Floor(18,000 * 5% / 52) = 17. Aid = (11,000 - 17 * 52) / 12.
+    ga_caps_countable_income: 1500.0000
+    ga_caps_income_eligible: true
+    ga_caps_family_fee: 73.6667
+    ga_caps: 843.0000
+
+- name: A nineteen-year-old child's farm profit is excluded.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {<<: *lower_wage, age: 45, tax_unit_role_input: HEAD}
+      child: {<<: *child, tax_unit_role_input: DEPENDENT}
+      older: {age: 19, immigration_status: CITIZEN, farm_operations_income: 24_000, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax: {members: [parent, child, older]}
+    spm_units:
+      unit: {<<: *unit, members: [parent, child, older]}
+    households:
+      home: {<<: *home, members: [parent, child, older]}
+  # 18,000 / 12, with the same fee of 17 a week.
+  output: *parent_alone
+
+- name: Practice profit of the second parent counts.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: *lower_wage
+      child: *child
+      father: {age: 35, weekly_hours_worked_before_lsr: 40, immigration_status: CITIZEN, sstb_self_employment_income: 12_000}
+    tax_units:
+      tax: {members: [parent, father, child]}
+    spm_units:
+      unit: {<<: *unit, members: [parent, child, father]}
+    households:
+      home: {<<: *home, members: [parent, child, father]}
+  output:
+    # (18,000 + 12,000) / 12. Floor(30,000 * 7% / 52) = 40.
+    # Aid = (11,000 - 40 * 52) / 12.
+    ga_caps_countable_income: 2500.0000
+    ga_caps_family_fee: 173.3333
+    ga_caps: 743.3333
+
+- name: A three-generation home beside a parent with a practice.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &two_homes
+    people:
+      parent: *lower_wage
+      child: *child
+      grandmother: *grandmother
+      c: *practice
+      d: *child
+    tax_units:
+      <<: *two_returns
+      two: *cd
+    spm_units:
+      unit: *unit_of_three
+      two: *second
+    households:
+      home: *home_of_three
+      two: *two
+  output:
+    # Each home gets what it gets alone, 843.0000 and 708.6667.
+    ga_caps_countable_income: [1500.0000, 3000.0000]
+    ga_caps: [843.0000, 708.6667]
+
+- name: The same two homes in reverse order.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_homes
+    tax_units:
+      two: *cd
+      own: {members: [grandmother]}
+      tax: {members: [parent, child]}
+    spm_units:
+      two: *second
+      unit: *unit_of_three
+    households:
+      two: *two
+      home: *home_of_three
+  output:
+    ga_caps_countable_income: [3000.0000, 1500.0000]
+    ga_caps: [708.6667, 843.0000]
+
+# CAPS/00-5, 5.4.3: a parent aged 17 or younger and their child form
+# their own family unit. The grandmother's profit is outside that unit.
+- name: Minor parent named by the baby on the grandmother's return.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people: &generations
+      grandmother: &filer {<<: *grandmother, age: 45, person_id: 1, own_children_in_household: 1}
+      parent: &minor
+        age: 17
+        person_id: 2
+        parent_1_id: 1
+        own_children_in_household: 1
+        immigration_status: CITIZEN
+      child: &baby {<<: *child, age: 1, person_id: 3, parent_1_id: 2}
+    tax_units:
+      tax: &shared_return {members: [grandmother, parent, child]}
+    spm_units:
+      unit: *unit_of_three
+    households:
+      home: *home_of_three
+  output:
+    # No income or fee. The full bill is covered, 11,000 / 12.
+    ga_caps_countable_income: 0.0000
+    ga_caps_family_fee: 0.0000
+    ga_caps: 916.6667
+
+- name: Minor parent before an unrelated family reporting is_parent.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *generations
+      c: &reporting_parent {<<: *practice, person_id: 4, is_parent: true}
+      d: &other_child {<<: *child, person_id: 5}
+    tax_units:
+      tax: *shared_return
+      two: *cd
+    spm_units:
+      unit: *unit_of_three
+      two: *second
+    households:
+      home: *home_of_three
+      two: *two
+  output:
+    # Only the enrolled family pays floor(36,000 * 7% / 52) = 48 weekly.
+    # Income = 36,000 / 12. Fee = 48 * 52 / 12. Aid = 11,000 / 12 - 208.
+    ga_caps_countable_income: [0.0000, 3000.0000]
+    ga_caps_family_fee: [0.0000, 208.0000]
+    ga_caps: [916.6667, 708.6667]
+
+- name: Minor parent after an unrelated family reporting is_parent.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      c: *reporting_parent
+      d: *other_child
+      grandmother: *filer
+      parent: *minor
+      child: *baby
+    tax_units:
+      two: *cd
+      tax: *shared_return
+    spm_units:
+      two: *second
+      unit: *unit_of_three
+    households:
+      two: *two
+      home: *home_of_three
+  output:
+    # Reversing the families leaves the same $48 and $0 weekly fees.
+    ga_caps_countable_income: [3000.0000, 0.0000]
+    ga_caps_family_fee: [208.0000, 0.0000]
+    ga_caps: [708.6667, 916.6667]
+
+# Under section 5.4 the grandmother's practice stays outside the family unit.
+# The mother reports one child and files separately. Her wages are 18,000 / 12.
+# Floor(18,000 * 5% / 52) = 17 a week leaves (11,000 - 17 * 52) / 12.
+- name: Child count with a grandmother claiming the child, alone.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people: &claimed_by_grandmother
+      mother: {<<: *lower_wage, age: 25, own_children_in_household: 1}
+      child: *child
+      grandmother: {<<: *grandmother, age: 55}
+    tax_units: &claimed_returns
+      own: {members: [mother]}
+      tax: {members: [grandmother, child]}
+    spm_units:
+      unit: &claimed_unit {<<: *unit, members: [mother, child, grandmother]}
+    households:
+      home: &claimed_home {<<: *home, members: [mother, child, grandmother]}
+  output: *parent_alone
+
+- name: Child count with a grandmother claiming the child before a family entering is_parent.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *claimed_by_grandmother
+      c: *reporting_parent
+      d: *other_child
+    tax_units:
+      <<: *claimed_returns
+      two: *cd
+    spm_units: {unit: *claimed_unit, two: *second}
+    households: {home: *claimed_home, two: *two}
+  output:
+    # Enrolled family earns 36,000 / 12 and receives (11,000 - 48 * 52) / 12.
+    ga_caps_countable_income: [1500.0000, 3000.0000]
+    ga_caps: [843.0000, 708.6667]
+
+- name: Child count with a grandmother claiming the child after a family entering is_parent.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      c: *reporting_parent
+      d: *other_child
+      mother: {<<: *lower_wage, age: 25, own_children_in_household: 1}
+      child: *child
+      grandmother: {<<: *grandmother, age: 55}
+    tax_units:
+      two: *cd
+      own: {members: [mother]}
+      tax: {members: [grandmother, child]}
+    spm_units: {two: *second, unit: *claimed_unit}
+    households: {two: *two, home: *claimed_home}
+  output:
+    # Same weekly fees in reverse order, 48 and 17.
+    ga_caps_countable_income: [3000.0000, 1500.0000]
+    ga_caps: [708.6667, 843.0000]
+
+- name: Child count for a practice owner before a family entering is_parent.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &counted_owner {<<: *high, own_children_in_household: 1}
+      b: *child
+      c: *reporting_parent
+      d: *other_child
+    tax_units: {one: *ab, two: *cd}
+    spm_units: {one: *first, two: *second}
+    households: {one: *one, two: *two}
+  output:
+    # 90,000 / 12 exceeds the initial limit. The enrolled family still pays 48 a week.
+    ga_caps_countable_income: [7500.0000, 3000.0000]
+    ga_caps: [0.0000, 708.6667]
+
+- name: Child count for a practice owner after a family entering is_parent.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people: {c: *reporting_parent, d: *other_child, a: *counted_owner, b: *child}
+    tax_units: {two: *cd, one: *ab}
+    spm_units: {two: *second, one: *first}
+    households: {two: *two, one: *one}
+  output:
+    # Same 36,000 and 90,000 annual profits in reverse order.
+    ga_caps_countable_income: [3000.0000, 7500.0000]
+    ga_caps: [708.6667, 0.0000]
+
+# Sections 6.8.1.7 and 6.8.1.8 excuse the parent with a disability when the
+# other parent works. The child names only the parent on the separate return.
+- name: Child count missing for the working parent before a family entering is_parent.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &working_parent {<<: *lower_wage, person_id: 1}
+      b: &named_child {<<: *child, person_id: 2, parent_1_id: 3}
+      e: &disabled_parent {age: 35, person_id: 3, is_disabled: true, immigration_status: CITIZEN}
+      c: *reporting_parent
+      d: *other_child
+    tax_units: {one: *ab, separate: &separate {members: [e]}, two: *cd}
+    spm_units:
+      one: &parents {<<: *unit, members: [a, b, e], spm_unit_pre_subsidy_childcare_expenses: 6_000}
+      two: *second
+    households:
+      one: &parents_home {<<: *home, members: [a, b, e]}
+      two: *two
+  output:
+    # Wages of 18,000 / 12 leave (6,000 - 17 * 52) / 12 in aid.
+    ga_caps_countable_income: [1500.0000, 3000.0000]
+    ga_caps: [426.3333, 708.6667]
+
+- name: Child count missing for the working parent after a family entering is_parent.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people: {c: *reporting_parent, d: *other_child, a: *working_parent, b: *named_child, e: *disabled_parent}
+    tax_units: {two: *cd, one: *ab, separate: *separate}
+    spm_units: {two: *second, one: *parents}
+    households: {two: *two, one: *parents_home}
+  output:
+    # Same weekly fees in reverse order, 48 and 17, with bills of 11,000 and 6,000.
+    ga_caps_countable_income: [3000.0000, 1500.0000]
+    ga_caps: [708.6667, 426.3333]
+
+# Both adults report one own child. The grandmother's is the mother, and the
+# mother's is the child on the grandmother's return. Section 5.4.3 leaves the
+# grandmother out, so the mother's 18,000 / 12 and the weekly fee of 17 stay.
+- name: Own child counts of a mother and a grandmother who claims the child, alone.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &both_counts
+    people: &both_count
+      mother: &counted_mother {<<: *lower_wage, age: 25, own_children_in_household: 1}
+      child: *child
+      grandmother: &counted_grandmother {<<: *grandmother, age: 55, own_children_in_household: 1}
+    tax_units: *claimed_returns
+    spm_units: {unit: *claimed_unit}
+    households: {home: *claimed_home}
+  output: *parent_alone
+
+- name: Own child counts of a mother and a grandmother before a family entering is_parent.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *both_count
+      c: *reporting_parent
+      d: *other_child
+    tax_units:
+      <<: *claimed_returns
+      two: *cd
+    spm_units: {unit: *claimed_unit, two: *second}
+    households: {home: *claimed_home, two: *two}
+  output:
+    # Weekly fees of 17 and 48, as alone.
+    ga_caps_countable_income: [1500.0000, 3000.0000]
+    ga_caps: [843.0000, 708.6667]
+
+- name: Own child counts of a mother and a grandmother after a family entering is_parent.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      c: *reporting_parent
+      d: *other_child
+      mother: *counted_mother
+      child: *child
+      grandmother: *counted_grandmother
+    tax_units:
+      two: *cd
+      own: {members: [mother]}
+      tax: {members: [grandmother, child]}
+    spm_units: {two: *second, unit: *claimed_unit}
+    households: {two: *two, home: *claimed_home}
+  output:
+    ga_caps_countable_income: [3000.0000, 1500.0000]
+    ga_caps: [708.6667, 843.0000]
+
+- name: The same mother and grandmother when the child names the mother.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *both_counts
+    people:
+      mother: {<<: *counted_mother, person_id: 1}
+      child: {<<: *child, person_id: 2, parent_1_id: 1}
+      grandmother: {<<: *counted_grandmother, person_id: 3}
+  output: *parent_alone
+
+- name: The same mother and grandmother entering is_parent instead of a count.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *both_counts
+    people:
+      mother: {<<: *lower_wage, age: 25, is_parent: true}
+      child: *child
+      grandmother: {<<: *grandmother, age: 55, is_parent: true}
+  output: *parent_alone
+
+- name: Grandmother who reports two grown children at home.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *both_count
+      grandmother: {<<: *counted_grandmother, own_children_in_household: 2}
+      uncle: {age: 22, immigration_status: CITIZEN, weekly_hours_worked_before_lsr: 40}
+    tax_units:
+      <<: *claimed_returns
+      uncle: {members: [uncle]}
+    spm_units:
+      unit: {<<: *unit, members: [mother, child, grandmother, uncle]}
+    households:
+      home: {<<: *home, members: [mother, child, grandmother, uncle]}
+  output: *parent_alone
+
+- name: Grandmother who claims both her grown daughter and the child.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *both_counts
+    people:
+      mother: {<<: *counted_mother, age: 20, tax_unit_role_input: DEPENDENT}
+      child: {<<: *child, tax_unit_role_input: DEPENDENT}
+      grandmother: {<<: *counted_grandmother, age: 45, tax_unit_role_input: HEAD}
+    tax_units:
+      tax: {members: [grandmother, mother, child]}
+  output: *parent_alone
+
+# Section 5.4 keeps unmarried adults with a child in common in one family unit,
+# so the mother's 18,000 and the father's 36,000 both count, 54,000 / 12.
+- name: Unmarried parents fifteen years apart on separate returns.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &two_parents
+    people:
+      mother: &mother_of_30 {<<: *counted_mother, age: 30}
+      child: *child
+      father: &father_of_45 {<<: *practice, age: 45, own_children_in_household: 1}
+    tax_units: &parents_apart
+      own: {members: [mother]}
+      tax: {members: [father, child]}
+    spm_units:
+      unit: {<<: *unit, members: [mother, child, father]}
+    households:
+      home: {<<: *home, members: [mother, child, father]}
+  output: &both_parents
+    ga_caps_countable_income: 4500.0000
+    ga_caps: 0.0000
+
+- name: Mother and grandmother sixteen years apart.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *both_counts
+    people:
+      mother: *counted_mother
+      child: *child
+      grandmother: {<<: *counted_grandmother, age: 41}
+  output: *parent_alone
+
+- name: Married parents twenty years apart on one return.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_parents
+    people:
+      mother: {<<: *mother_of_30, tax_unit_role_input: SPOUSE}
+      child: {<<: *child, tax_unit_role_input: DEPENDENT}
+      father: {<<: *father_of_45, age: 50, tax_unit_role_input: HEAD}
+    tax_units:
+      tax: {members: [father, mother, child]}
+  output: *both_parents
+
+- name: Married parents twenty years apart on separate returns.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_parents
+    people:
+      mother: *mother_of_30
+      child: *child
+      father: {<<: *father_of_45, age: 50}
+    marital_units:
+      couple: {members: [mother, father]}
+      child: {members: [child]}
+  output: *both_parents
+
+- name: Father with a practice beside his sister, who claims her own child.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      father: *father_of_45
+      child: *child
+      sister: {age: 28, immigration_status: CITIZEN, weekly_hours_worked_before_lsr: 40, own_children_in_household: 1}
+      nephew: {age: 2, immigration_status: CITIZEN}
+    tax_units:
+      tax: {members: [father, child]}
+      own: {members: [sister, nephew]}
+    spm_units:
+      unit: {<<: *unit, members: [father, child, sister, nephew]}
+    households:
+      home: {<<: *home, members: [father, child, sister, nephew]}
+  output:
+    # The sister's return carries her child, so the father's count is his own
+    # child of 4. 36,000 / 12.
+    ga_caps_countable_income: 3000.0000
+
+- name: Father with a practice who also claims his grown daughter's baby.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      father: {<<: *father_of_45, own_children_in_household: 2}
+      child: *child
+      daughter: {age: 22, immigration_status: CITIZEN, weekly_hours_worked_before_lsr: 40, own_children_in_household: 1}
+      baby: {age: 1, immigration_status: CITIZEN}
+    tax_units:
+      tax: {members: [father, child, baby]}
+      own: {members: [daughter]}
+    spm_units:
+      unit: {<<: *unit, members: [father, child, daughter, baby]}
+    households:
+      home: {<<: *home, members: [father, child, daughter, baby]}
+  output:
+    # His count of two reaches beyond the daughter, to his child of 4.
+    # 36,000 / 12.
+    ga_caps_countable_income: 3000.0000
+
+# Section 5.4.3, Multi-Generational Households, C: with legal custody the
+# grandparent is in the family unit. The mother has no income.
+- name: Grandmother raising the child in the mother's place.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *both_counts
+    people:
+      mother: {age: 25, immigration_status: CITIZEN, weekly_hours_worked_before_lsr: 40, own_children_in_household: 1}
+      child: *child
+      grandmother: {<<: *counted_grandmother, is_grandparent_raising_grandchild: true}
+  output:
+    # 36,000 / 12.
+    ga_caps_countable_income: 3000.0000

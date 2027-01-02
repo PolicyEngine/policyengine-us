@@ -45,6 +45,7 @@ class ia_fedtax_deduction(Variable):
                 "unreported_payroll_tax",
                 "qualified_retirement_penalty",
                 "recapture_of_investment_credit",
+                "household_employment_tax",
             ],
         )
         agg_tax = max_(0.0, us_tax - added_back)

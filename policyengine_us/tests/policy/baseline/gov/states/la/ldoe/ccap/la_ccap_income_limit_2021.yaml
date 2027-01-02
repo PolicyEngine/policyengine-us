@@ -106,12 +106,16 @@
     la_ccap_income_eligible: false
     la_ccap: 0.0000
 
-- name: Preserve the earlier fallback through January 2021
+- name: The limit of 55 percent still applies in January 2021
   period: 2021-01
   input: *applicant
   output:
-    # $3,200 < round($77,354 x 0.68 / 12 x 0.85) = $3,726.
-    la_ccap_income_eligible: true
+    # $38,400 / 12 = $3,200. Two-person SMI = $77,354 x 0.68 / 12 = $4,383.39.
+    # At 55%, $2,410.87 rounds to $2,411, below $3,200. Even the October
+    # 2020 estimate gives only $79,467 x 0.68 / 12 x 0.55 = $2,476.72.
+    # https://www.doa.la.gov/media/exwpdmqs/1601.pdf#page=47
+    # https://www.doa.la.gov/media/4hwpirah/2102.pdf#page=86
+    la_ccap_income_eligible: false
 
 - name: Initial limit falls in February 2021
   period: 2021-02

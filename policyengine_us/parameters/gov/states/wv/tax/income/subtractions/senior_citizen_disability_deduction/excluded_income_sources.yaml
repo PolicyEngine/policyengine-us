@@ -8,6 +8,10 @@ values:
     # Line numbers below are from the 2025 form.
     - military_service_income # Line 36
     - salt_refund_income # Line 38
+  2025-01-01:
+    - military_service_income # Line 36
+    - salt_refund_income # Line 38
+    - wv_railroad_income_subtraction_person # Line 40
     # Filers deduct 529 contribution payments separately under section
     # 11-21-12a; only income receipts enter this list.
 

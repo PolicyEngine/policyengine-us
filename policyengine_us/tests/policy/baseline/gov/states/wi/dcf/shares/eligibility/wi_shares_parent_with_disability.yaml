@@ -1,0 +1,1560 @@
+# DCF 201.039(4)(a) and Wisconsin Shares Handbook section 5.2. Only an entry
+# of wi_shares_certified_exempt_from_activity excuses a parent. Cases 1 to 31
+# have none, and Cases 48 to 71 repeat homes from here with the entry.
+- name: Case 1, employed parent and a spouse who can't care for themselves.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input: &couple
+    people: &family
+      worker: &worker
+        age: {2026: 35}
+        tax_unit_role_input: &head {2026: HEAD}
+        employment_income: {2026: 48_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      spouse: &spouse
+        age: {2026: 34}
+        tax_unit_role_input: {2026: SPOUSE}
+        is_incapable_of_self_care: {2026: true}
+        weekly_hours_worked_before_lsr: {2026: 0}
+      child: &child
+        age: {2026: 2}
+        tax_unit_role_input: {2026: DEPENDENT}
+        childcare_hours_per_week: {2026: 36}
+        pre_subsidy_childcare_expenses: {2026: 12_000}
+    tax_units:
+      joint: &three
+        members: [worker, spouse, child]
+    marital_units:
+      couple: {members: [worker, spouse]}
+      child_unit: {members: [child]}
+    spm_units:
+      family: *three
+    households:
+      home: &home
+        <<: *three
+        state_code: {2026: WI}
+        county_str: {2026: ADAMS_COUNTY_WI}
+  output:
+    # Nobody entered the exemption, so the idle parent has to be in an activity.
+    wi_shares_parent_in_approved_activity: [true, false, false]
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 2, idle spouse capable of self-care.
+  period: 2026-06
+  input:
+    <<: *couple
+    people:
+      <<: *family
+      spouse: &idle
+        <<: *spouse
+        is_incapable_of_self_care: {2026: false}
+  output:
+    # One of two parents fails the activity test, so no aid.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 3, no self-care information reported.
+  period: 2026-06
+  input:
+    <<: *couple
+    people:
+      <<: *family
+      spouse:
+        age: {2026: 34}
+        tax_unit_role_input: {2026: SPOUSE}
+        weekly_hours_worked_before_lsr: {2026: 0}
+  output:
+    # No activity or exemption for the spouse, so no aid.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 4, both parents work.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      <<: *family
+      spouse: {<<: *spouse, weekly_hours_worked_before_lsr: {2026: 10}}
+  output:
+    # Ten hours qualifies independently. Same income, 1,000 - 1.97 x 152.
+    wi_shares_activity_eligible: true
+    wi_shares: 700.5600
+
+- name: Case 5, two idle parents cannot excuse each other.
+  period: 2026-06
+  input:
+    <<: *couple
+    people:
+      <<: *family
+      worker: {<<: *spouse, age: {2026: 35}, tax_unit_role_input: *head}
+  output:
+    # Zero independently active parents, at least one required.
+    wi_shares_activity_eligible: false
+
+- name: Case 6, full-time student and a spouse who can't care for themselves.
+  period: 2026-06
+  input:
+    <<: *couple
+    people:
+      <<: *family
+      worker: &student
+        age: {2026: 35}
+        tax_unit_role_input: *head
+        weekly_hours_worked_before_lsr: {2026: 0}
+        is_full_time_student: {2026: true}
+      spouse: {<<: *spouse, is_full_time_student: {2026: false}}
+  output:
+    # Nobody entered the exemption, so the idle parent has to be in an activity.
+    wi_shares_activity_eligible: false
+
+- name: Case 7, an only parent cannot claim the exemption.
+  period: 2026-06
+  input:
+    people:
+      parent: &parent
+        <<: *spouse
+        tax_unit_role_input: *head
+        social_security_disability: {2026: 20_000}
+      child: *child
+    tax_units:
+      single: &two
+        members: [parent, child]
+    marital_units:
+      adult: {members: [parent]}
+      minor: {members: [child]}
+    spm_units:
+      family: *two
+    households:
+      home: {<<: *home, members: [parent, child]}
+  output:
+    # No second parent, so no exemption and no aid.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 8, working grandmother is not the child's other parent.
+  period: 2026-06
+  input: &own_mother
+    people: &own_mother_home
+      parent: {<<: *parent, person_id: {2026: 1}, parent_1_id: {2026: 3}}
+      child: {<<: *child, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      grandmother:
+        <<: *worker
+        person_id: {2026: 3}
+        age: {2026: 58}
+        employment_income: {2026: 30_000}
+    tax_units:
+      single: *two
+      separate: {members: [grandmother]}
+    marital_units:
+      adult: {members: [parent]}
+      minor: {members: [child]}
+      elder: {members: [grandmother]}
+    spm_units:
+      family: {members: [parent, child, grandmother]}
+    households:
+      home: {<<: *home, members: [parent, child, grandmother]}
+  output:
+    # The child's only parent is idle. The adult's own parent cannot qualify them.
+    wi_shares_activity_eligible: false
+
+- name: Case 9, unmarried parents linked by their child.
+  period: 2026-06
+  input: &unmarried
+    <<: *couple
+    people: &linked
+      worker: {<<: *worker, person_id: {2026: 1}}
+      spouse: &other {<<: *spouse, tax_unit_role_input: *head, person_id: {2026: 2}}
+      child: &linked_child
+        <<: *child
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 2}
+    tax_units:
+      first: {members: [worker, child]}
+      second: {members: [spouse]}
+    marital_units:
+      first: {members: [worker]}
+      second: {members: [spouse]}
+      minor: {members: [child]}
+  output:
+    # Nobody entered the exemption, so the idle parent has to be in an activity.
+    wi_shares_activity_eligible: false
+
+- name: Case 10, reversed parent links.
+  period: 2026-06
+  input:
+    <<: *unmarried
+    people:
+      <<: *linked
+      child: {<<: *linked_child, parent_1_id: {2026: 2}, parent_2_id: {2026: 1}}
+  output:
+    # Nobody entered the exemption, so the idle parent has to be in an activity.
+    wi_shares_activity_eligible: false
+
+- name: Case 11, one parent link.
+  period: 2026-06
+  input:
+    <<: *unmarried
+    people:
+      <<: *linked
+      child: {<<: *child, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+  output:
+    # One link cannot establish a pair across returns.
+    wi_shares_activity_eligible: false
+
+- name: Case 12, no parent links.
+  period: 2026-06
+  input:
+    <<: *unmarried
+    people:
+      <<: *linked
+      child: {<<: *child, person_id: {2026: 3}}
+  output:
+    # Separate returns and zero links give no exemption.
+    wi_shares_activity_eligible: false
+
+- name: Case 13, issue 14467 with lower wages.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      <<: *family
+      worker: {<<: *worker, employment_income: {2026: 36_000}}
+  output:
+    # Nobody entered the exemption, so the idle parent has to be in an activity.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 14, July precedes the amendment.
+  period: 2019-07
+  input: &couple_2019
+    <<: *couple
+    people:
+      worker:
+        age: {2019: 35}
+        tax_unit_role_input: {2019: HEAD}
+        employment_income: {2019: 48_000}
+        weekly_hours_worked_before_lsr: {2019: 40}
+      spouse:
+        age: {2019: 34}
+        tax_unit_role_input: {2019: SPOUSE}
+        is_incapable_of_self_care: {2019: true}
+        weekly_hours_worked_before_lsr: {2019: 0}
+      child:
+        age: {2019: 2}
+        tax_unit_role_input: {2019: DEPENDENT}
+        childcare_hours_per_week: {2019: 36}
+        pre_subsidy_childcare_expenses: {2019: 12_000}
+    households:
+      home:
+        <<: *three
+        state_code: {2019: WI}
+        county_str: {2019: ADAMS_COUNTY_WI}
+  output:
+    # Before August 2019 only one of two parents qualifies.
+    wi_shares_activity_eligible: false
+
+- name: Case 16, four families in one calculation.
+  period: 2026-06
+  input: &four_families
+    people: &four_people
+      a1: &a1 {<<: *worker, person_id: {2026: 1}}
+      a2: &a2 {<<: *spouse, person_id: {2026: 2}}
+      a3: &a3 {<<: *child, person_id: {2026: 3}}
+      b1: &b1 {<<: *worker, person_id: {2026: 4}}
+      b2: &b2 {<<: *idle, person_id: {2026: 5}}
+      b3: &b3 {<<: *child, person_id: {2026: 6}}
+      c1: &c1 {<<: *parent, person_id: {2026: 7}}
+      c2: &c2 {<<: *child, person_id: {2026: 8}}
+      d1: &d1 {<<: *worker, person_id: {2026: 9}}
+      d2: &d2 {<<: *other, person_id: {2026: 10}}
+      d3: &d3
+        <<: *child
+        person_id: {2026: 11}
+        parent_1_id: {2026: 9}
+        parent_2_id: {2026: 10}
+    tax_units:
+      a: &a {members: [a1, a2, a3]}
+      b: &b {members: [b1, b2, b3]}
+      c: &c {members: [c1, c2]}
+      d: &d {members: [d1, d3]}
+      e: &e {members: [d2]}
+    marital_units:
+      ma: {members: [a1, a2]}
+      ma3: {members: [a3]}
+      mb: {members: [b1, b2]}
+      mb3: {members: [b3]}
+      mc1: {members: [c1]}
+      mc2: {members: [c2]}
+      md1: {members: [d1]}
+      md2: *e
+      md3: {members: [d3]}
+    spm_units:
+      a: *a
+      b: *b
+      c: *c
+      d: &both {members: [d1, d2, d3]}
+    households:
+      a: &ha {<<: *home, members: [a1, a2, a3]}
+      b: &hb {<<: *home, members: [b1, b2, b3]}
+      c: &hc {<<: *home, members: [c1, c2]}
+      d: &hd {<<: *home, members: [d1, d2, d3]}
+  output:
+    # Each family has an idle parent, and nobody entered an exemption.
+    wi_shares_activity_eligible: [false, false, false, false]
+
+- name: Case 17, four families in reverse order.
+  period: 2026-06
+  input: &four_reversed
+    people: &reversed
+      d1: *d1
+      d2: *d2
+      d3: *d3
+      c1: *c1
+      c2: *c2
+      b1: *b1
+      b2: *b2
+      b3: *b3
+      a1: *a1
+      a2: *a2
+      a3: *a3
+    tax_units:
+      d: *d
+      e: *e
+      c: *c
+      b: *b
+      a: *a
+    marital_units:
+      md1: {members: [d1]}
+      md2: *e
+      md3: {members: [d3]}
+      mc1: {members: [c1]}
+      mc2: {members: [c2]}
+      mb: {members: [b1, b2]}
+      mb3: {members: [b3]}
+      ma: {members: [a1, a2]}
+      ma3: {members: [a3]}
+    spm_units:
+      d: *both
+      c: *c
+      b: *b
+      a: *a
+    households:
+      d: *hd
+      c: *hc
+      b: *hb
+      a: *ha
+  output:
+    # Each family has an idle parent, and nobody entered an exemption.
+    wi_shares_activity_eligible: [false, false, false, false]
+
+- name: Case 18, disability alone does not establish the exemption.
+  period: 2026-06
+  input:
+    <<: *couple
+    people:
+      <<: *family
+      spouse: &disabled
+        age: {2026: 34}
+        tax_unit_role_input: {2026: SPOUSE}
+        weekly_hours_worked_before_lsr: {2026: 0}
+        is_disabled: {2026: true}
+  output:
+    # With these entries a doctor could certify inability both to participate
+    # and to care for the child ($700.56 as in Case 48). Otherwise $0 is due.
+    # Disability alone cannot distinguish the two families.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 19, disability and inability to provide self-care.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      <<: *family
+      spouse: {<<: *spouse, is_disabled: {2026: true}}
+  output:
+    # Neither entry is a statement that rules out both an activity and the care
+    # of the child.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 20, permanent and total disability alone.
+  period: 2026-06
+  input:
+    <<: *couple
+    people:
+      <<: *family
+      spouse:
+        age: {2026: 34}
+        tax_unit_role_input: {2026: SPOUSE}
+        weekly_hours_worked_before_lsr: {2026: 0}
+        is_permanently_and_totally_disabled: {2026: true}
+  output:
+    # Inability to work alone says nothing about providing care.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 21, unmarried parents with disability alone.
+  period: 2026-06
+  input:
+    <<: *unmarried
+    people:
+      <<: *linked
+      spouse: {<<: *disabled, tax_unit_role_input: *head, person_id: {2026: 2}}
+  output:
+    # Both links identify the parents but do not establish inability to care.
+    wi_shares_activity_eligible: false
+
+- name: Case 22, three generations on one return without tax roles.
+  period: 2026-06
+  input: &generations_home
+    people: &generations_people
+      grandmother: &grandmother
+        person_id: {2026: 1}
+        age: {2026: 57}
+        employment_income: {2026: 18_000}
+        weekly_hours_worked_before_lsr: {2026: 35}
+      parent: &grown
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+        age: {2026: 32}
+        is_incapable_of_self_care: {2026: true}
+        weekly_hours_worked_before_lsr: {2026: 0}
+      grandchild: &grandchild
+        person_id: {2026: 3}
+        parent_1_id: {2026: 2}
+        age: {2026: 3}
+        childcare_hours_per_week: {2026: 32}
+        pre_subsidy_childcare_expenses: {2026: 6_000}
+    tax_units:
+      generations: &generations {members: [grandmother, parent, grandchild]}
+    marital_units:
+      elder: &elder {members: [grandmother]}
+      adult: &adult {members: [parent]}
+      minor: &minor {members: [grandchild]}
+    spm_units:
+      generations: *generations
+    households:
+      generations: &hg {<<: *home, members: [grandmother, parent, grandchild]}
+  output:
+    # The working grandmother is the sole parent's mother, never their spouse.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 23, spouse's mother files separately.
+  period: 2026-06
+  input: &with_grandmother
+    people: &and_grandmother
+      worker: *a1
+      spouse: {<<: *a2, parent_1_id: {2026: 4}}
+      child: *a3
+      grandmother:
+        <<: *worker
+        person_id: {2026: 4}
+        age: {2026: 58}
+        employment_income: {2026: 30_000}
+    tax_units:
+      joint: *three
+      separate: *elder
+    marital_units:
+      couple: {members: [worker, spouse]}
+      child_unit: {members: [child]}
+      elder: *elder
+    spm_units:
+      family: {members: [worker, spouse, child, grandmother]}
+    households:
+      home: {<<: *home, members: [worker, spouse, child, grandmother]}
+  output:
+    # Nobody entered the exemption, so the idle parent has to be in an activity.
+    wi_shares_activity_eligible: false
+
+- name: Case 24, disability alone, a spouse who can't care for themselves and a sole parent together.
+  period: 2026-06
+  input: &three_families
+    people: &three_kinds
+      b1: *b1
+      b2: &disabled_b2 {<<: *disabled, person_id: {2026: 5}}
+      b3: *b3
+      a1: &worker7 {<<: *worker, person_id: {2026: 7}}
+      a2: &spouse8 {<<: *spouse, person_id: {2026: 8}}
+      a3: &child9 {<<: *child, person_id: {2026: 9}}
+      grandmother: *grandmother
+      parent: *grown
+      grandchild: *grandchild
+    tax_units:
+      b: *b
+      a: *a
+      g: *generations
+    marital_units:
+      mb: &mb {members: [b1, b2]}
+      mb3: &mb3 {members: [b3]}
+      ma: &ma {members: [a1, a2]}
+      ma3: &ma3 {members: [a3]}
+      elder: *elder
+      adult: *adult
+      minor: *minor
+    spm_units:
+      b: *b
+      a: *a
+      g: *generations
+    households:
+      b: *hb
+      a: *ha
+      g: *hg
+  output:
+    # Each family has an idle parent, and nobody entered an exemption.
+    wi_shares_activity_eligible: [false, false, false]
+
+- name: Case 25, the same three families in reverse order.
+  period: 2026-06
+  input: &three_reversed
+    people: &kinds_reversed
+      grandmother: *grandmother
+      parent: *grown
+      grandchild: *grandchild
+      a1: *worker7
+      a2: *spouse8
+      a3: *child9
+      b1: *b1
+      b2: *disabled_b2
+      b3: *b3
+    tax_units:
+      g: *generations
+      a: *a
+      b: *b
+    marital_units:
+      elder: *elder
+      adult: *adult
+      minor: *minor
+      ma: *ma
+      ma3: *ma3
+      mb: *mb
+      mb3: *mb3
+    spm_units:
+      g: *generations
+      a: *a
+      b: *b
+    households:
+      g: *hg
+      a: *ha
+      b: *hb
+  output:
+    # Each family has an idle parent, and nobody entered an exemption.
+    wi_shares_activity_eligible: [false, false, false]
+
+- name: Case 26, the grandparents of an idle parent's child do not excuse each other.
+  period: 2026-06
+  input: &extended
+    people: &extended_people
+      grandfather: &grandfather
+        <<: *worker
+        person_id: {2026: 21}
+        age: {2026: 57}
+        employment_income: {2026: 30_000}
+      grandmother: &excused_grandmother
+        <<: *spouse
+        person_id: {2026: 22}
+        age: {2026: 55}
+      daughter: &daughter
+        person_id: {2026: 23}
+        age: {2026: 28}
+        tax_unit_role_input: {2026: DEPENDENT}
+        parent_1_id: {2026: 21}
+        parent_2_id: {2026: 22}
+        weekly_hours_worked_before_lsr: {2026: 0}
+      toddler: &toddler {<<: *child, person_id: {2026: 24}, parent_1_id: {2026: 23}}
+    tax_units:
+      extended: &four {members: [grandfather, grandmother, daughter, toddler]}
+    marital_units:
+      elders: &elders {members: [grandfather, grandmother]}
+      daughter: &daughter_alone {members: [daughter]}
+      toddler: &toddler_alone {members: [toddler]}
+    spm_units:
+      extended: *four
+    households:
+      extended: &home_of_four {<<: *home, members: [grandfather, grandmother, daughter, toddler]}
+  output:
+    # Handbook 4.1: the daughter and her child are the assistance group. She
+    # is its only parent and in no activity, so $0 is due.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 27, the same daughter works.
+  period: 2026-06
+  input:
+    <<: *extended
+    people:
+      <<: *extended_people
+      daughter: {<<: *daughter, weekly_hours_worked_before_lsr: {2026: 10}}
+  output:
+    # By Handbook 4.1 aid is due: the child's only parent is in an activity. The
+    # model still asks the grandmother, who has no activity and no exemption.
+    wi_shares_activity_eligible: false
+
+- name: Case 28, the grandparents beside a couple.
+  period: 2026-06
+  input: &grandparents_first
+    people: &grandparents_and_couple
+      grandfather: *grandfather
+      grandmother: *excused_grandmother
+      daughter: *daughter
+      toddler: *toddler
+      a1: *worker7
+      a2: *spouse8
+      a3: *child9
+    tax_units: {extended: *four, a: *a}
+    marital_units:
+      elders: *elders
+      daughter: *daughter_alone
+      toddler: *toddler_alone
+      ma: *ma
+      ma3: *ma3
+    spm_units: {extended: *four, a: *a}
+    households: {extended: *home_of_four, a: *ha}
+  output:
+    # Each family has an idle parent, and nobody entered an exemption.
+    wi_shares_activity_eligible: [false, false]
+
+- name: Case 29, the couple beside the grandparents.
+  period: 2026-06
+  input: &couple_first
+    people: &couple_and_grandparents
+      a1: *worker7
+      a2: *spouse8
+      a3: *child9
+      grandfather: *grandfather
+      grandmother: *excused_grandmother
+      daughter: *daughter
+      toddler: *toddler
+    tax_units: {a: *a, extended: *four}
+    marital_units:
+      ma: *ma
+      ma3: *ma3
+      elders: *elders
+      daughter: *daughter_alone
+      toddler: *toddler_alone
+    spm_units: {a: *a, extended: *four}
+    households: {a: *ha, extended: *home_of_four}
+  output:
+    # The order changes neither family.
+    wi_shares_activity_eligible: [false, false]
+
+- name: Case 30, spouses on a joint return who live apart all year.
+  period: 2026-06
+  input: &living_apart
+    <<: *couple
+    spm_units:
+      away: {members: [worker]}
+      family: {members: [spouse, child]}
+    households:
+      away: {<<: *home, members: [worker]}
+      home: {<<: *home, members: [spouse, child]}
+  output:
+    # DCF 201.02(17) asks for a parent in the same household. The child's
+    # home has one parent, who is in no activity, so $0 is due.
+    wi_shares_activity_eligible: [true, false]
+    wi_shares: [0.0000, 0.0000]
+
+- name: Case 31, certification omitted for an inactive spouse incapable of self-care.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input: *couple
+  output:
+    # The state asks for a statement on both limits, and nobody entered one.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 32, certification denied despite inability to provide self-care.
+  period: 2026-10
+  input:
+    <<: *couple
+    people:
+      <<: *family
+      spouse: &denied
+        <<: *spouse
+        wi_shares_certified_exempt_from_activity: {2026-10: false}
+  output:
+    # The idle spouse has no exemption, so the family gets no aid.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 33, certification omitted with twenty usual hours of work.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      <<: *family
+      spouse: {<<: *spouse, weekly_hours_worked_before_lsr: {2026: 20}}
+  output:
+    # Work qualifies independently under Handbook 5.1. No exemption applies.
+    # Wages and costs are unchanged, so 1,000 - 152 x 1.97.
+    wi_shares_activity_eligible: true
+    wi_shares: 700.5600
+
+- name: Case 34, annual certification without a reported disability.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      <<: *family
+      spouse:
+        <<: *idle
+        wi_shares_certified_exempt_from_activity: {2026: true}
+  output:
+    # The certification covers October beside a working parent (Handbook 5.2).
+    # As in Case 31, 1,000 - 152 x 1.97.
+    wi_shares_activity_eligible: true
+    wi_shares: 700.5600
+
+- name: Case 35, certification for an only parent.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        <<: *parent
+        wi_shares_certified_exempt_from_activity: {2026-10: true}
+      child: *child
+    tax_units: {single: *two}
+    marital_units: {adult: *adult, minor: {members: [child]}}
+    spm_units: {family: *two}
+    households:
+      home: {<<: *home, members: [parent, child]}
+  output:
+    # No other parent participates, so Handbook 5.2 allows no exemption.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 36, certification omitted beside a denial.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input: &blank_and_denied
+    people: &blank_then_denied
+      a1: *a1
+      a2: *a2
+      a3: *a3
+      b1: *b1
+      b2: &denied_b2 {<<: *denied, person_id: {2026: 5}}
+      b3: *b3
+    tax_units: {a: *a, b: *b}
+    marital_units: {ma: *ma, ma3: *ma3, mb: *mb, mb3: *mb3}
+    spm_units: {a: *a, b: *b}
+    households: {a: *ha, b: *hb}
+  output:
+    # Without an entry A is treated like B, who entered false.
+    wi_shares_activity_eligible: [false, false]
+    wi_shares: [0.0000, 0.0000]
+
+- name: Case 37, certification denied beside an omitted entry.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input: &denied_and_blank
+    people: &denied_then_blank
+      b1: *b1
+      b2: *denied_b2
+      b3: *b3
+      a1: *a1
+      a2: *a2
+      a3: *a3
+    tax_units: {b: *b, a: *a}
+    marital_units: {mb: *mb, mb3: *mb3, ma: *ma, ma3: *ma3}
+    spm_units: {b: *b, a: *a}
+    households: {b: *hb, a: *ha}
+  output:
+    # The order changes neither family.
+    wi_shares_activity_eligible: [false, false]
+    wi_shares: [0.0000, 0.0000]
+
+# The model applies the exemption from January 2026, because it has no
+# copayment schedules of 2019 through 2025. With $47,900 in wages the amount by
+# law is the same in both months: 47,900 / 26,650 = 179.7% FPL in 2025 and
+# 47,900 / 27,320 = 175.3% FPL in 2026, both in the 175% row at $1.97 an hour.
+- name: Case 38, December 2025 with the exemption entered.
+  period: 2025-12
+  input: &couple_2025
+    <<: *couple
+    people: &family_2025
+      worker: &worker_2025
+        age: {2025: 35}
+        tax_unit_role_input: {2025: HEAD}
+        employment_income: {2025: 47_900}
+        weekly_hours_worked_before_lsr: {2025: 40}
+      spouse: &excused_2025
+        age: {2025: 34}
+        tax_unit_role_input: {2025: SPOUSE}
+        is_incapable_of_self_care: {2025: true}
+        weekly_hours_worked_before_lsr: {2025: 0}
+        wi_shares_certified_exempt_from_activity: {2025-12: true}
+      child: &child_2025
+        age: {2025: 2}
+        tax_unit_role_input: {2025: DEPENDENT}
+        childcare_hours_per_week: {2025: 36}
+        pre_subsidy_childcare_expenses: {2025: 12_000}
+    households:
+      home: &home_2025
+        <<: *three
+        state_code: {2025: WI}
+        county_str: {2025: ADAMS_COUNTY_WI}
+  output:
+    # $0 as for every idle parent before 2026. By law 1,000 - 1.97 x 152 = 700.56.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 39, December 2025 with the exemption denied.
+  period: 2025-12
+  input:
+    <<: *couple_2025
+    people:
+      <<: *family_2025
+      spouse:
+        <<: *excused_2025
+        wi_shares_certified_exempt_from_activity: {2025-12: false}
+  output:
+    # One of two parents is in no activity and not excused, so $0 is due.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 40, December 2025 without an entry.
+  period: 2025-12
+  input:
+    <<: *couple_2025
+    people:
+      <<: *family_2025
+      spouse:
+        age: {2025: 34}
+        tax_unit_role_input: {2025: SPOUSE}
+        is_incapable_of_self_care: {2025: true}
+        weekly_hours_worked_before_lsr: {2025: 0}
+  output:
+    # $0 as in Case 38. By law 700.56 if the state excuses the parent.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 41, January 2026 with the exemption entered.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &couple_from_2026
+    <<: *couple
+    people: &family_from_2026
+      worker: &worker_from_2026 {<<: *worker, employment_income: {2026: 47_900}}
+      spouse: &excused_from_2026
+        <<: *spouse
+        wi_shares_certified_exempt_from_activity: {2026-01: true}
+      child: *child
+  output:
+    # 12,000 / 12 = 1,000 below 153 x 8.75 and 1,330.53. 1,000 - 1.97 x 152.
+    wi_shares_activity_eligible: true
+    wi_shares: 700.5600
+
+- name: Case 42, January 2026 with the exemption denied.
+  period: 2026-01
+  input:
+    <<: *couple_from_2026
+    people:
+      <<: *family_from_2026
+      spouse: &denied_from_2026
+        <<: *spouse
+        wi_shares_certified_exempt_from_activity: {2026-01: false}
+  output:
+    # One of two parents is in no activity and not excused, so $0 is due.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 43, January 2026 without an entry.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple_from_2026
+    people:
+      <<: *family_from_2026
+      spouse: *spouse
+  output:
+    # Nobody entered the exemption, so the idle parent has to be in an activity.
+    # With the entry it is $700.56, as in Case 41.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 44, December 2025 with an excused parent's family first and a working couple second.
+  period: 2025-12
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: *worker_2025
+      a2: *excused_2025
+      a3: *child_2025
+      b1: *worker_2025
+      b2: &working_2025
+        age: {2025: 34}
+        tax_unit_role_input: {2025: SPOUSE}
+        weekly_hours_worked_before_lsr: {2025: 10}
+      b3: *child_2025
+    tax_units: {a: *a, b: *b}
+    marital_units: {ma: *ma, ma3: *ma3, mb: *mb, mb3: *mb3}
+    spm_units: {a: *a, b: *b}
+    households:
+      a: &ha_2025 {<<: *home_2025, members: [a1, a2, a3]}
+      b: &hb_2025 {<<: *home_2025, members: [b1, b2, b3]}
+  output:
+    # A has $0 as in Case 38. B has two working parents, 1,000 - 1.97 x 152.
+    wi_shares_activity_eligible: [false, true]
+    wi_shares: [0.0000, 700.5600]
+
+- name: Case 45, December 2025 with the same two families in reverse order.
+  period: 2025-12
+  absolute_error_margin: 0.001
+  input:
+    people:
+      b1: *worker_2025
+      b2: *working_2025
+      b3: *child_2025
+      a1: *worker_2025
+      a2: *excused_2025
+      a3: *child_2025
+    tax_units: {b: *b, a: *a}
+    marital_units: {mb: *mb, mb3: *mb3, ma: *ma, ma3: *ma3}
+    spm_units: {b: *b, a: *a}
+    households: {b: *hb_2025, a: *ha_2025}
+  output:
+    # The order changes neither family's amount.
+    wi_shares_activity_eligible: [true, false]
+    wi_shares: [700.5600, 0.0000]
+
+- name: Case 46, January 2026 with an excused parent's family first and a denied one second.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: *worker_from_2026
+      a2: *excused_from_2026
+      a3: *child
+      b1: *worker_from_2026
+      b2: *denied_from_2026
+      b3: *child
+    tax_units: {a: *a, b: *b}
+    marital_units: {ma: *ma, ma3: *ma3, mb: *mb, mb3: *mb3}
+    spm_units: {a: *a, b: *b}
+    households: {a: *ha, b: *hb}
+  output:
+    # A has 1,000 - 1.97 x 152. B's parent isn't excused, so $0 is due.
+    wi_shares_activity_eligible: [true, false]
+    wi_shares: [700.5600, 0.0000]
+
+- name: Case 47, January 2026 with the same two families in reverse order.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      b1: *worker_from_2026
+      b2: *denied_from_2026
+      b3: *child
+      a1: *worker_from_2026
+      a2: *excused_from_2026
+      a3: *child
+    tax_units: {b: *b, a: *a}
+    marital_units: {mb: *mb, mb3: *mb3, ma: *ma, ma3: *ma3}
+    spm_units: {b: *b, a: *a}
+    households: {b: *hb, a: *ha}
+  output:
+    # The order changes neither family's amount.
+    wi_shares_activity_eligible: [false, true]
+    wi_shares: [0.0000, 700.5600]
+
+# From here on the exemption is entered as true for the whole year. It stands
+# for a statement from a doctor, physician assistant, nurse practitioner,
+# psychiatrist or psychologist on both limits (DCF 201.039(4)(a)). Cases 48 to
+# 71 repeat homes from above.
+- name: Case 48, Case 1 with the exemption entered.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input: &excused_couple
+    <<: *couple
+    people: &excused_family
+      <<: *family
+      spouse: &excused
+        <<: *spouse
+        wi_shares_certified_exempt_from_activity: &entered {2026: true}
+  output:
+    # Only the spouse needs the exemption. No SSI disability is reported.
+    wi_shares_parent_in_approved_activity: [true, true, false]
+    wi_shares_activity_eligible: true
+    # 12,000 / 12 = 1,000 below both 8.75 x 153 and 1,330.53.
+    # 48,000 / 27,320 = 175.7% FPL. 1,000 - 1.97 x 152 = 700.56.
+    wi_shares: 700.5600
+
+- name: Case 49, Case 6 with the exemption entered.
+  period: 2026-06
+  input:
+    <<: *couple
+    people:
+      <<: *family
+      worker: *student
+      spouse: {<<: *excused, is_full_time_student: {2026: false}}
+  output:
+    # The student's approved activity allows the spouse's exemption.
+    wi_shares_activity_eligible: true
+
+- name: Case 50, Case 9 with the exemption entered.
+  period: 2026-06
+  input:
+    <<: *unmarried
+    people: &excused_linked
+      <<: *linked
+      spouse: &excused_other {<<: *other, wi_shares_certified_exempt_from_activity: *entered}
+  output:
+    # Two linked parents, one working, one exempt.
+    wi_shares_activity_eligible: true
+
+- name: Case 51, Case 10 with the exemption entered.
+  period: 2026-06
+  input:
+    <<: *unmarried
+    people:
+      <<: *excused_linked
+      child: {<<: *linked_child, parent_1_id: {2026: 2}, parent_2_id: {2026: 1}}
+  output:
+    # The second link identifies the worker, so the first parent is exempt.
+    wi_shares_activity_eligible: true
+
+- name: Case 52, Case 13 with the exemption entered.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      <<: *excused_family
+      worker: {<<: *worker, employment_income: {2026: 36_000}}
+  output:
+    # No SSI from the self-care entry. 36,000 / 27,320 = 131.8% FPL.
+    # 1,000 - 1.39 x 152 = 788.72 per month, or 9,464.64 per year.
+    wi_shares_activity_eligible: true
+    wi_shares: 788.7200
+
+- name: Case 53, Case 16 with the exemption entered for A, C and D.
+  period: 2026-06
+  input:
+    <<: *four_families
+    people:
+      <<: *four_people
+      a2: &excused_a2 {<<: *a2, wi_shares_certified_exempt_from_activity: *entered}
+      c1: &excused_c1 {<<: *c1, wi_shares_certified_exempt_from_activity: *entered}
+      d2: &excused_d2 {<<: *d2, wi_shares_certified_exempt_from_activity: *entered}
+  output:
+    # Only A and D have an exempt parent beside a working one. C has one parent.
+    wi_shares_activity_eligible: [true, false, false, true]
+
+- name: Case 54, Case 17 with the exemption entered for A, C and D.
+  period: 2026-06
+  input:
+    <<: *four_reversed
+    people:
+      <<: *reversed
+      a2: *excused_a2
+      c1: *excused_c1
+      d2: *excused_d2
+  output:
+    # D and A qualify independently. C is single and nobody excused B's parent.
+    wi_shares_activity_eligible: [true, false, false, true]
+
+- name: Case 55, Case 19 with the exemption entered.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      <<: *family
+      spouse: {<<: *excused, is_disabled: {2026: true}}
+  output:
+    # Countable wages for SSI are (4,000 - 497 - 20 - 65) / 2 = 1,709 > 1,491.
+    # Same 1,000 - 1.97 x 152.
+    wi_shares_activity_eligible: true
+    wi_shares: 700.5600
+
+- name: Case 56, Case 23 with the exemption entered.
+  period: 2026-06
+  input:
+    <<: *with_grandmother
+    people:
+      <<: *and_grandmother
+      spouse: {<<: *excused_a2, parent_1_id: {2026: 4}}
+  output:
+    # A mother on another return does not displace the working spouse.
+    wi_shares_activity_eligible: true
+
+- name: Case 57, Case 24 with the exemption entered for the couple and the sole parent.
+  period: 2026-06
+  input:
+    <<: *three_families
+    people:
+      <<: *three_kinds
+      a2: &excused8 {<<: *spouse8, wi_shares_certified_exempt_from_activity: *entered}
+      parent: &excused_grown {<<: *grown, wi_shares_certified_exempt_from_activity: *entered}
+  output:
+    # Only the middle family has both an active parent and an exempt parent.
+    wi_shares_activity_eligible: [false, true, false]
+
+- name: Case 58, Case 25 with the exemption entered for the couple and the sole parent.
+  period: 2026-06
+  input:
+    <<: *three_reversed
+    people:
+      <<: *kinds_reversed
+      a2: *excused8
+      parent: *excused_grown
+  output:
+    # Reordering cannot transfer the working spouse to the sole parent.
+    wi_shares_activity_eligible: [false, true, false]
+
+- name: Case 59, Case 27 with the grandmother's exemption entered.
+  period: 2026-06
+  input:
+    <<: *extended
+    people:
+      <<: *extended_people
+      grandmother: &entered_grandmother
+        <<: *excused_grandmother
+        wi_shares_certified_exempt_from_activity: *entered
+      daughter: {<<: *daughter, weekly_hours_worked_before_lsr: {2026: 10}}
+  output:
+    # The child's only parent is in an activity.
+    wi_shares_activity_eligible: true
+
+- name: Case 60, Case 28 with both exemptions entered.
+  period: 2026-06
+  input:
+    <<: *grandparents_first
+    people:
+      <<: *grandparents_and_couple
+      grandmother: *entered_grandmother
+      a2: *excused8
+  output:
+    # Only the second family's excused parent is beside a working parent.
+    wi_shares_activity_eligible: [false, true]
+
+- name: Case 61, Case 29 with both exemptions entered.
+  period: 2026-06
+  input:
+    <<: *couple_first
+    people:
+      <<: *couple_and_grandparents
+      a2: *excused8
+      grandmother: *entered_grandmother
+  output:
+    wi_shares_activity_eligible: [true, false]
+
+- name: Case 62, Case 31 with the exemption entered.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input: *excused_couple
+  output:
+    # 12,000 / 12 = 1,000 below 153 x 8.75 and 1,330.53. At 48,000 / 27,320
+    # = 175.7% FPL the family pays 152 x 1.97, leaving 1,000 - 299.44.
+    wi_shares_activity_eligible: true
+    wi_shares: 700.5600
+
+- name: Case 63, Case 36 with the exemption entered for A.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    <<: *blank_and_denied
+    people:
+      <<: *blank_then_denied
+      a2: *excused_a2
+  output:
+    # A receives 1,000 - 152 x 1.97. B reported no exemption.
+    wi_shares_activity_eligible: [true, false]
+    wi_shares: [700.5600, 0.0000]
+
+- name: Case 64, Case 37 with the exemption entered for A.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    <<: *denied_and_blank
+    people:
+      <<: *denied_then_blank
+      a2: *excused_a2
+  output:
+    # B still fails the activity test. A receives 1,000 - 152 x 1.97.
+    wi_shares_activity_eligible: [false, true]
+    wi_shares: [0.0000, 700.5600]
+
+- name: Case 65, Case 5 with both exemptions entered.
+  period: 2026-06
+  input:
+    <<: *couple
+    people:
+      <<: *excused_family
+      worker: {<<: *excused, age: {2026: 35}, tax_unit_role_input: *head}
+  output:
+    # Two idle parents cannot excuse each other.
+    wi_shares_activity_eligible: false
+
+- name: Case 66, Case 8 with the exemption entered.
+  period: 2026-06
+  input:
+    <<: *own_mother
+    people:
+      <<: *own_mother_home
+      parent:
+        <<: *parent
+        person_id: {2026: 1}
+        parent_1_id: {2026: 3}
+        wi_shares_certified_exempt_from_activity: *entered
+  output:
+    # The child's only parent is idle. Her own mother's work doesn't excuse her.
+    wi_shares_activity_eligible: false
+
+- name: Case 67, Case 11 with the exemption entered.
+  period: 2026-06
+  input:
+    <<: *unmarried
+    people:
+      <<: *excused_linked
+      child: {<<: *child, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+  output:
+    # One link cannot establish a pair across returns.
+    wi_shares_activity_eligible: false
+
+- name: Case 68, Case 12 with the exemption entered.
+  period: 2026-06
+  input:
+    <<: *unmarried
+    people:
+      <<: *excused_linked
+      child: {<<: *child, person_id: {2026: 3}}
+  output:
+    # Separate returns and zero links give no exemption.
+    wi_shares_activity_eligible: false
+
+- name: Case 69, Case 22 with the exemption entered.
+  period: 2026-06
+  input:
+    <<: *generations_home
+    people: {<<: *generations_people, parent: *excused_grown}
+  output:
+    # The working grandmother is the sole parent's mother, never their spouse.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 70, Case 26 with the grandmother's exemption entered.
+  period: 2026-06
+  input:
+    <<: *extended
+    people: &entered_extended {<<: *extended_people, grandmother: *entered_grandmother}
+  output:
+    # Handbook 4.1: the daughter and her child are the assistance group. She
+    # is its only parent and in no activity, so $0 is due.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 71, Case 30 with the exemption entered.
+  period: 2026-06
+  input: {<<: *living_apart, people: *excused_family}
+  output:
+    # The child's home has one parent, who is in no activity.
+    wi_shares_activity_eligible: [true, false]
+    wi_shares: [0.0000, 0.0000]
+
+# Without entered roles the model takes the two oldest adults of a return for a
+# couple. Separate marital units say that they aren't married.
+- name: Case 72, working grandmother and a sole parent without a parent ID for her.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input: &no_link_home
+    <<: *generations_home
+    people: &no_link_people
+      grandmother: &working_grandmother
+        <<: *grandmother
+        employment_income: {2026: 48_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      parent: &sole_parent {<<: *excused_grown, parent_1_id: {2026: 0}}
+      grandchild: &her_child
+        <<: *grandchild
+        age: {2026: 2}
+        childcare_hours_per_week: {2026: 36}
+        pre_subsidy_childcare_expenses: {2026: 12_000}
+  output:
+    # The child names one parent, who is in no activity. Handbook 5.2 gives an
+    # only parent no exemption. Taken for a couple they got 1,000 - 1.97 x 152.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 73, the home of Case 72 before a couple with an exempt parent.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      grandmother: *working_grandmother
+      parent: *sole_parent
+      grandchild: *her_child
+      a1: *worker7
+      a2: *excused8
+      a3: *child9
+    tax_units: {g: *generations, a: *a}
+    marital_units: {elder: *elder, adult: *adult, minor: *minor, ma: *ma, ma3: *ma3}
+    spm_units: {g: *generations, a: *a}
+    households: {g: *hg, a: *ha}
+  output:
+    wi_shares_activity_eligible: [false, true]
+    wi_shares: [0.0000, 700.5600]
+
+- name: Case 74, the home of Case 72 after a couple with an exempt parent.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: *worker7
+      a2: *excused8
+      a3: *child9
+      grandmother: *working_grandmother
+      parent: *sole_parent
+      grandchild: *her_child
+    tax_units: {a: *a, g: *generations}
+    marital_units: {ma: *ma, ma3: *ma3, elder: *elder, adult: *adult, minor: *minor}
+    spm_units: {a: *a, g: *generations}
+    households: {a: *ha, g: *hg}
+  output:
+    wi_shares_activity_eligible: [true, false]
+    wi_shares: [700.5600, 0.0000]
+
+- name: Case 75, the home of Case 72 without marital units.
+  period: 2026-06
+  input:
+    people: *no_link_people
+    tax_units: {generations: *generations}
+    spm_units: {generations: *generations}
+    households: {generations: *hg}
+  output:
+    # The model pairs the two by age, but the child names only the daughter.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 76, couple without roles, marital units or parent IDs.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      worker: &plain_worker
+        age: {2026: 35}
+        employment_income: {2026: 48_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      spouse: &plain_excused
+        age: {2026: 34}
+        weekly_hours_worked_before_lsr: {2026: 0}
+        wi_shares_certified_exempt_from_activity: *entered
+      child: &plain_child
+        age: {2026: 2}
+        childcare_hours_per_week: {2026: 36}
+        pre_subsidy_childcare_expenses: {2026: 12_000}
+    tax_units: {joint: *three}
+    spm_units: {family: *three}
+    households: {home: *home}
+  output:
+    # Nothing speaks against the couple that the model builds from their ages.
+    wi_shares_activity_eligible: true
+    wi_shares: 700.5600
+
+- name: Case 77, unmarried parents on one return without roles, both named by the child.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input: &one_return
+    people:
+      worker: {<<: *plain_worker, person_id: {2026: 1}}
+      spouse: {<<: *plain_excused, person_id: {2026: 2}}
+      child: &plain_linked
+        <<: *plain_child
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 2}
+    tax_units: {joint: *three}
+    marital_units:
+      first: {members: [worker]}
+      second: {members: [spouse]}
+      minor: {members: [child]}
+    spm_units: {family: *three}
+    households: {home: *home}
+  output:
+    # DCF 201.02(17) counts a nonmarital coparent in the same home.
+    wi_shares_activity_eligible: true
+    wi_shares: 700.5600
+
+- name: Case 78, entered roles name the spouse in spite of separate marital units.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *one_return
+    people:
+      worker: {<<: *plain_worker, tax_unit_role_input: *head}
+      spouse: {<<: *plain_excused, tax_unit_role_input: {2026: SPOUSE}}
+      child: {<<: *plain_child, tax_unit_role_input: {2026: DEPENDENT}}
+  output:
+    wi_shares_activity_eligible: true
+    wi_shares: 700.5600
+
+- name: Case 79, an entered spouse flag does the same.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *one_return
+    people:
+      worker: {<<: *plain_worker, is_tax_unit_head: {2026: true}}
+      spouse: {<<: *plain_excused, is_tax_unit_spouse: {2026: true}}
+      child: *plain_child
+  output:
+    wi_shares_activity_eligible: true
+    wi_shares: 700.5600
+
+- name: Case 80, working stepfather, and the child names only the exempt mother.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *one_return
+    people:
+      worker: {<<: *plain_worker, person_id: {2026: 1}}
+      spouse: {<<: *plain_excused, person_id: {2026: 2}}
+      child: {<<: *plain_linked, parent_1_id: {2026: 2}, parent_2_id: {2026: 0}}
+    marital_units:
+      couple: {members: [worker, spouse]}
+      child_unit: {members: [child]}
+  output:
+    # DCF 201.02(17) counts the spouse of a parent in the same home.
+    wi_shares_activity_eligible: true
+    wi_shares: 700.5600
+
+# Grandparents, one of them exempt, and a grown daughter in no activity. $0 is
+# due for the daughter's own child (Handbook 4.1).
+- name: Case 81, the daughter's own child is known only by her child count.
+  period: 2026-06
+  input:
+    <<: *extended
+    people:
+      <<: *entered_extended
+      daughter: {<<: *daughter, own_children_in_household: {2026: 1}}
+      toddler: {<<: *child, person_id: {2026: 24}}
+  output:
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 82, the grandparents also have a child of ten, and only the toddler is in care.
+  period: 2026-06
+  input: &with_ten
+    people: &with_ten_people
+      <<: *entered_extended
+      son: &son
+        person_id: {2026: 25}
+        age: {2026: 10}
+        tax_unit_role_input: {2026: DEPENDENT}
+        parent_1_id: {2026: 21}
+        parent_2_id: {2026: 22}
+    tax_units:
+      extended: &five {members: [grandfather, grandmother, daughter, toddler, son]}
+    marital_units:
+      elders: *elders
+      daughter: *daughter_alone
+      toddler: *toddler_alone
+      son: {members: [son]}
+    spm_units: {extended: *five}
+    households:
+      extended: {<<: *home, members: [grandfather, grandmother, daughter, toddler, son]}
+  output:
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 83, only the grandparents' child of ten is in care.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *with_ten
+    people:
+      <<: *with_ten_people
+      toddler:
+        person_id: {2026: 24}
+        parent_1_id: {2026: 23}
+        age: {2026: 2}
+        tax_unit_role_input: {2026: DEPENDENT}
+      son:
+        <<: *son
+        childcare_hours_per_week: {2026: 20}
+        pre_subsidy_childcare_expenses: {2026: 3_600}
+  output:
+    # The son's parents are one worker and one exempt parent. 3,600 / 12 = 300
+    # below 131 x 7.29. 30,000 / 38,680 = 77.6% FPL has no copayment.
+    wi_shares_activity_eligible: true
+    wi_shares: 300.0000
+
+- name: Case 84, a daughter of 16 who goes to school full time.
+  period: 2026-06
+  input:
+    <<: *extended
+    people:
+      <<: *entered_extended
+      daughter: {<<: *daughter, age: {2026: 16}, is_full_time_student: {2026: true}}
+  output:
+    # Handbook 5.2, Example 3: one grandparent works, one is exempt and the
+    # teen parent is in high school.
+    wi_shares_activity_eligible: true
+
+- name: Case 85, the exemption is entered for May only.
+  period: 2026-06
+  input: &may_only
+    <<: *couple
+    people:
+      <<: *family
+      spouse: &excused_in_may
+        <<: *spouse
+        wi_shares_certified_exempt_from_activity: {2026-05: true}
+  output:
+    # An entry counts for the month or the year that it names.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 86, the home of Case 85 in May.
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input: *may_only
+  output:
+    wi_shares_activity_eligible: true
+    wi_shares: 700.5600
+
+- name: Case 87, the home of Case 85 beside an entry for June.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: *a1
+      a2: {<<: *excused_in_may, person_id: {2026: 2}}
+      a3: *a3
+      b1: *b1
+      b2:
+        <<: *spouse
+        person_id: {2026: 5}
+        wi_shares_certified_exempt_from_activity: {2026-06: true}
+      b3: *b3
+    tax_units: {a: *a, b: *b}
+    marital_units: {ma: *ma, ma3: *ma3, mb: *mb, mb3: *mb3}
+    spm_units: {a: *a, b: *b}
+    households: {a: *ha, b: *hb}
+  output:
+    # Neither home's entry changes the other's months.
+    wi_shares_activity_eligible: [false, true]
+    wi_shares: [0.0000, 700.5600]
+
+- name: Case 88, the worker claims the child's exempt second parent as a dependent.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *one_return
+    people:
+      worker: {<<: *plain_worker, person_id: {2026: 1}, tax_unit_role_input: *head}
+      spouse: {<<: *plain_excused, person_id: {2026: 2}, tax_unit_role_input: {2026: DEPENDENT}}
+      child: {<<: *plain_linked, tax_unit_role_input: {2026: DEPENDENT}}
+  output:
+    # Unlike a grown daughter, this dependent is beside the child's other parent.
+    wi_shares_parent_in_approved_activity: [true, true, false]
+    wi_shares_activity_eligible: true
+    wi_shares: 700.5600

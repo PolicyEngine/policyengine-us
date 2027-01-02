@@ -12,7 +12,10 @@ values:
     # NOTE: 112.110(aa) disregards disability-based Social Security, Railroad
     # Retirement and 100% VA disability payments up to the one-person SSI
     # payment level. PM 08-01-07-c limits that to a parent's own disability.
-    # This list counts them in full.
+    # Countable income deducts a parent's Social Security and Railroad
+    # Retirement disability payments up to the SSI level. Veterans and
+    # Black Lung payments count in full because no input identifies a
+    # 100% disability rating or Black Lung benefits.
     # NOTE: 112.110(cc) and IDHS PM 08-01-07-q exempt up to $50 a quarter of
     # petty income, such as cash gifts and prizes. No input singles out petty
     # income. financial_assistance is help from friends or relatives, which PM

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 class VACCSPCareAgeGroup(Enum):
@@ -7,6 +10,11 @@ class VACCSPCareAgeGroup(Enum):
     TWO_YEAR_OLD = "2 year old"
     PRESCHOOL = "Pre-School"
     SCHOOL_AGE = "School Age"
+
+
+def first_school_age_year(age_months, age_groups):
+    start = next(reversed(age_groups.thresholds), np.inf)
+    return (age_months >= start) & (age_months < start + MONTHS_IN_YEAR)
 
 
 class va_ccsp_care_age_group(Variable):
@@ -28,9 +36,18 @@ class va_ccsp_care_age_group(Variable):
         age_months = person("age", period) * MONTHS_IN_YEAR
         rates = parameters(period).gov.states.va.dss.ccsp.maximum_reimbursement_rate
         age_groups = rates.care_age_group
-        in_school = person("is_in_k12_school", period)
-        school_age_start = next(reversed(age_groups.thresholds), np.inf)
-        preschool = (age_months == school_age_start) & ~in_school
+        # From age five, a blank entry means in school, also beside another
+        # person's entry.
+        in_school = person("is_in_k12_school", period) | ~reported(
+            person, "is_in_k12_school", period
+        )
+        # August 2023 is handled at monthly lookup only.
+        if period.start.year == 2023:
+            preschool = (
+                age_months == next(reversed(age_groups.thresholds), np.inf)
+            ) & ~in_school
+        else:
+            preschool = first_school_age_year(age_months, age_groups) & ~in_school
         return where(
             preschool, VACCSPCareAgeGroup.PRESCHOOL.index, age_groups.calc(age_months)
         )

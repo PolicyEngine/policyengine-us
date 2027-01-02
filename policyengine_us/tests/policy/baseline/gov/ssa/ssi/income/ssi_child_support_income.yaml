@@ -1,0 +1,569 @@
+- name: Support entered for the parent is the child's income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        meets_ssi_disability_criteria: true
+        child_support_received: 3_600
+      child:
+        child_support_for_beneficiary: 3_600
+        age: 10
+        meets_ssi_disability_criteria: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+  output:
+    ssi_child_support_income: [0, 3_600]
+    # The support is the child's income (POMS SI 00830.420 B.1), and one-third
+    # is excluded: $300 - $100 - $20 = $180 a month counts.
+    # Parent: $994 x 12. Child: ($994 - $180) x 12
+    ssi: [11_928, 9_768]
+
+- name: Support entered for the child gives the same payments
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        meets_ssi_disability_criteria: true
+      child:
+        age: 10
+        meets_ssi_disability_criteria: true
+        child_support_received: 3_600
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+  output:
+    ssi_child_support_income: [0, 3_600]
+    # The support is the child's income (POMS SI 00830.420 B.1), and one-third
+    # is excluded: $300 - $100 - $20 = $180 a month counts.
+    # Parent: $994 x 12. Child: ($994 - $180) x 12
+    ssi: [11_928, 9_768]
+
+- name: An explicit amount identifies the beneficiary in a mixed household
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        meets_ssi_disability_criteria: true
+        person_id: 1
+        child_support_received: 3_600
+      child:
+        child_support_for_beneficiary: 3_600
+        age: 10
+        meets_ssi_disability_criteria: true
+        person_id: 2
+        parent_1_id: 1
+      other_child:
+        age: 9
+        person_id: 3
+        parent_1_id: 99
+    tax_units:
+      tax_unit:
+        members: [parent, child, other_child]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [child]
+      unit2:
+        members: [other_child]
+    households:
+      household:
+        members: [parent, child, other_child]
+  output:
+    # The other child's ids name a parent who lives elsewhere.
+    ssi_child_support_income: [0, 3_600, 0]
+
+- name: Support for two children has two equal explicit allocations
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        meets_ssi_disability_criteria: true
+        child_support_received: 7_200
+      child:
+        child_support_for_beneficiary: 3_600
+        age: 10
+        meets_ssi_disability_criteria: true
+      sibling:
+        child_support_for_beneficiary: 3_600
+        age: 8
+    tax_units:
+      tax_unit:
+        members: [parent, child, sibling]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [child]
+      unit2:
+        members: [sibling]
+    households:
+      household:
+        members: [parent, child, sibling]
+  output:
+    ssi_child_support_income: [0, 3_600, 3_600]
+    # As above for the parent and the child. The sibling isn't disabled.
+    ssi: [11_928, 9_768, 0]
+
+- name: An adult with no child at home keeps the support as their own income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 70
+        child_support_received: 3_600
+    tax_units:
+      tax_unit:
+        members: [adult]
+    marital_units:
+      unit0:
+        members: [adult]
+    households:
+      household:
+        members: [adult]
+  output:
+    ssi_child_support_income: [3_600]
+    # No child's exclusion: ($994 - ($300 - $20)) x 12
+    ssi: [8_568]
+
+- name: An ineligible sibling's support lowers the sibling's allocation in full
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        employment_income: 36_000
+        child_support_received: 3_600
+      child:
+        child_support_for_beneficiary: 1_800
+        age: 10
+        meets_ssi_disability_criteria: true
+        person_id: 2
+        parent_1_id: 1
+      sibling:
+        child_support_for_beneficiary: 1_800
+        age: 8
+        person_id: 3
+        parent_1_id: 1
+    tax_units:
+      tax_unit:
+        members: [parent, child, sibling]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [child]
+      unit2:
+        members: [sibling]
+    households:
+      household:
+        members: [parent, child, sibling]
+  output:
+    # $150 a month for each child. The one-third exclusion doesn't apply to an
+    # ineligible child in a deeming computation (POMS SI 00830.420).
+    ssi_child_support_income: [0, 1_800, 1_800]
+    # Sibling's allocation: $1,491 - $994 - $150 = $347
+    # Parent: ($3,000 - $347 - $20 - $65) / 2 - $994 = $290 is deemed
+    # Child: $150 - $50 + $290 - $20 = $370. ($994 - $370) x 12
+    ssi: [0, 7_488, 0]
+
+- name: A grown child's own support doesn't move to a younger sibling
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 45
+      grown_child:
+        age: 19
+        is_full_time_student: false
+        meets_ssi_disability_criteria: true
+        child_support_received: 3_600
+      child:
+        age: 8
+        meets_ssi_disability_criteria: true
+    tax_units:
+      tax_unit:
+        members: [parent, grown_child, child]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [grown_child]
+      unit2:
+        members: [child]
+    households:
+      household:
+        members: [parent, grown_child, child]
+  output:
+    # No parent roles are entered. The support is the 19-year-old's income.
+    ssi_child_support_income: [0, 3_600, 0]
+    # ($994 - ($300 - $20)) x 12 for the 19-year-old, and $994 x 12
+    ssi: [0, 8_568, 11_928]
+
+- name: Support entered for the head's wife is the child's income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      father:
+        age: 45
+      mother:
+        age: 43
+        child_support_received: 3_600
+      child:
+        child_support_for_beneficiary: 3_600
+        age: 8
+        meets_ssi_disability_criteria: true
+    tax_units:
+      tax_unit:
+        members: [father, mother, child]
+    marital_units:
+      unit0:
+        members: [father, mother]
+      unit1:
+        members: [child]
+    households:
+      household:
+        members: [father, mother, child]
+  output:
+    ssi_child_support_income: [0, 0, 3_600]
+
+- name: Support entered for a student parent is the child's income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 20
+        is_full_time_student: true
+        meets_ssi_disability_criteria: true
+        child_support_received: 3_600
+      child:
+        child_support_for_beneficiary: 3_600
+        age: 2
+        meets_ssi_disability_criteria: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+  output:
+    # The toddler's $300 a month leaves the student parent at $994.
+    # The toddler receives $994 - ($300 - $100 - $20) = $814 a month.
+    ssi_child_support_income: [0, 3_600]
+    ssi: [11_928, 9_768]
+
+- name: Support stays with an adult who lives only with other adults
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 70
+        child_support_received: 3_600
+      roommate:
+        age: 69
+    tax_units:
+      tax_unit:
+        members: [adult, roommate]
+    marital_units:
+      unit0:
+        members: [adult]
+      unit1:
+        members: [roommate]
+    households:
+      household:
+        members: [adult, roommate]
+  output:
+    # Nobody here is a child, so the support stays.
+    ssi_child_support_income: [3_600, 0]
+
+- name: All $600 is for the younger sibling of a disabled child
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        meets_ssi_disability_criteria: true
+        child_support_received: 600 * 12
+      older:
+        age: 10
+        meets_ssi_disability_criteria: true
+      younger:
+        age: 8
+        child_support_for_beneficiary: 600 * 12
+    tax_units:
+      family:
+        members: [parent, older, younger]
+    marital_units:
+      adult:
+        members: [parent]
+      first:
+        members: [older]
+      second:
+        members: [younger]
+  output:
+    # An equal split would give the older child $994 - ($300 - $100 - $20)
+    # = $814. Without any of this support both recipients get $994 x 12.
+    ssi_child_support_income: [0, 0, 7_200]
+    ssi: [11_928, 11_928, 0]
+
+- name: Alabama siblings with the same linked parent and only one beneficiary
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 40
+        meets_ssi_disability_criteria: true
+        child_support_received: 315 * 12
+      older:
+        person_id: 2
+        parent_1_id: 1
+        age: 10
+        meets_ssi_disability_criteria: true
+      younger:
+        person_id: 3
+        parent_1_id: 1
+        age: 8
+        child_support_for_beneficiary: 315 * 12
+    tax_units:
+      family:
+        members: [parent, older, younger]
+    marital_units:
+      adult:
+        members: [parent]
+      first:
+        members: [older]
+      second:
+        members: [younger]
+    households:
+      home:
+        members: [parent, older, younger]
+        state_code: AL
+  output:
+    # Splitting by parent links would give ($994 - ($315 / 2 x 2/3 - $20))
+    # x 12 = $10,908 for the older child. The full grant is $994 x 12.
+    ssi_child_support_income: [0, 0, 3_780]
+    ssi: [11_928, 11_928, 0]
+
+- name: Retained support for a deceased child and routed support in unrelated families
+  period: 2026
+  input:
+    people:
+      holder:
+        age: 40
+        person_id: 1
+        meets_ssi_disability_criteria: true
+        child_support_received: 900 * 12
+        child_support_retained: 900 * 12
+      surviving_child:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+      other_holder:
+        age: 40
+        person_id: 1
+        meets_ssi_disability_criteria: true
+        child_support_received: 900 * 12
+      beneficiary:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+        child_support_holder_id: 1
+        child_support_for_beneficiary: 900 * 12
+        child_support_from_resident_parent: 900 * 12
+    tax_units:
+      first:
+        members: [holder, surviving_child]
+      second:
+        members: [other_holder, beneficiary]
+    marital_units:
+      first:
+        members: [holder]
+      second:
+        members: [surviving_child]
+      third:
+        members: [other_holder]
+      fourth:
+        members: [beneficiary]
+    families:
+      first:
+        members: [holder, surviving_child]
+      second:
+        members: [other_holder, beneficiary]
+    spm_units:
+      first:
+        members: [holder, surviving_child]
+      second:
+        members: [other_holder, beneficiary]
+    households:
+      first:
+        members: [holder, surviving_child]
+      second:
+        members: [other_holder, beneficiary]
+  output:
+    # The first holder keeps the deceased child's payment. In the other home
+    # the resident payer's support counts in full for the named child.
+    # ($994 - ($900 - $20)) x 12 = $1,368. The second holder gets $994 x 12.
+    ssi_child_support_income: [10_800, 0, 0, 10_800]
+    ssi_child_support_exclusion: [0, 0, 0, 0]
+    ssi: [1_368, 0, 11_928, 1_368]
+
+- name: A parent link alone does not assign support
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        child_support_received: 3_600
+      child:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+  output:
+    ssi_child_support_income: [3_600, 0]
+
+- name: Allocations that together exceed receipts stay with the holder
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        child_support_received: 3_600
+      first:
+        age: 10
+        child_support_for_beneficiary: 2_400
+      second:
+        age: 8
+        child_support_for_beneficiary: 2_400
+  output:
+    # $2,400 + $2,400 exceeds $3,600. Neither claim has priority.
+    ssi_child_support_income: [3_600, 0, 0]
+
+- name: Two holders and no holder ID leave the payment unassigned
+  period: 2026
+  input:
+    people:
+      first:
+        age: 40
+        person_id: 1
+        child_support_received: 3_600
+      second:
+        age: 41
+        person_id: 2
+        child_support_received: 2_400
+      child:
+        age: 10
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+        child_support_for_beneficiary: 1_200
+  output:
+    ssi_child_support_income: [3_600, 2_400, 0]
+
+- name: A holder ID disambiguates two receipts and the balance stays with the holder
+  period: 2026
+  input:
+    people:
+      first:
+        age: 40
+        person_id: 1
+        child_support_received: 3_600
+      second:
+        age: 41
+        person_id: 2
+        child_support_received: 2_400
+      child:
+        age: 10
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+        child_support_holder_id: 1
+        child_support_for_beneficiary: 1_200
+  output:
+    # Transfer $1,200 from the first holder's $3,600 and leave the second alone.
+    ssi_child_support_income: [2_400, 2_400, 1_200]
+
+- name: Two shares use the full receipt to the cent
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 40, child_support_received: 5_000.01}
+      first: {age: 10, child_support_for_beneficiary: 2_500.01}
+      second: {age: 8, child_support_for_beneficiary: 2_500}
+  output:
+    ssi_child_support_income: [0, 2_500.01, 2_500]
+
+- name: Two shares exceed the receipt by one cent
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 40, child_support_received: 5_000.01}
+      first: {age: 10, child_support_for_beneficiary: 2_500.02}
+      second: {age: 8, child_support_for_beneficiary: 2_500}
+  output:
+    ssi_child_support_income: [5_000.01, 0, 0]
+
+- name: Two shares leave one cent with the parent
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 40, child_support_received: 5_000.01}
+      first: {age: 10, child_support_for_beneficiary: 2_500}
+      second: {age: 8, child_support_for_beneficiary: 2_500}
+  output:
+    ssi_child_support_income: [0.01, 2_500, 2_500]
+
+- name: The amount left after retaining one cent moves in full
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 40
+        child_support_received: 4_320
+        child_support_retained: 0.01
+      child: {age: 10, child_support_for_beneficiary: 4_319.99}
+  output:
+    ssi_child_support_income: [0.01, 4_319.99]

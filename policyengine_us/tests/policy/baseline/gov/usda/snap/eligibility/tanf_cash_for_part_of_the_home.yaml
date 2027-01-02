@@ -471,14 +471,15 @@
     snap_counts_pay_by_month: [false, true]
     snap: [0, 2_661]
 
+# The list of immigration statuses begins in 2018, so each answer is entered.
 - name: Missouri B with reported cash in January 2010
   period: 2010-01
   input:
     <<: *b
     people:
-      grandma: {age: 50, person_id: 1, tax_unit_role_input: HEAD, ssi: 0, meets_snap_general_work_requirements: true}
-      mother: {<<: *daughter, ssi: 0, meets_snap_general_work_requirements: true}
-      baby: {<<: *baby, ssi: 0, meets_snap_general_work_requirements: true}
+      grandma: {age: 50, person_id: 1, tax_unit_role_input: HEAD, ssi: 0, meets_snap_general_work_requirements: true, is_snap_immigration_status_eligible: true}
+      mother: {<<: *daughter, ssi: 0, meets_snap_general_work_requirements: true, is_snap_immigration_status_eligible: true}
+      baby: {<<: *baby, ssi: 0, meets_snap_general_work_requirements: true, is_snap_immigration_status_eligible: true}
     spm_units:
       unit:
         members: [grandma, mother, baby]

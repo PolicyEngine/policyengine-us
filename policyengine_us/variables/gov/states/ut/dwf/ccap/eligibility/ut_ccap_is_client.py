@@ -11,6 +11,8 @@ def _parents_of_grown_children_only(person, period):
     Each child under 18 must name a parent in the unit. The person must be a
     parent of such a parent, or every child must name two parents. Somebody
     with an own count that the ids don't explain can be a child's parent.
+    A parent by marriage also counts (45 CFR 98.2), so the spouse of a named
+    parent stays when the two file together.
     """
     unit = person.spm_unit
     units = unit.reference_entity.members_entity_id
@@ -25,13 +27,20 @@ def _parents_of_grown_children_only(person, period):
         local = child & (index >= 0) & (units[index] == units)
         named[index[local]] = True
         has_parent |= local
+    couple = person("is_tax_unit_head_or_spouse", period)
+    returns = person.tax_unit.reference_entity.members_entity_id
     grandparent = np.zeros(person.count, dtype=bool)
+    paired_with_own_child = np.zeros(person.count, dtype=bool)
     for index in rows:
         local = named & ~child & (index >= 0) & (units[index] == units)
         grandparent[index[local]] = True
+        # A return without a married couple can pair a parent with a grown child.
+        local = local & couple & (returns[index] == returns)
+        paired_with_own_child[index[local]] = True
+    spouse = couple & person.tax_unit.any(named & couple) & ~paired_with_own_child
     settled = unit.any(child) & ~unit.any(child & ~has_parent)
     ruled_out = grandparent | ~unit.any(child & ~both_named)
-    return settled & ruled_out & ~named & ~possible_parent(person, period)
+    return settled & ruled_out & ~named & ~spouse & ~possible_parent(person, period)
 
 
 class ut_ccap_is_client(Variable):

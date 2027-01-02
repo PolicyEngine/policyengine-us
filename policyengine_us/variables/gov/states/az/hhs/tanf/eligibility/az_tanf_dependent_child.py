@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     household_member_indices,
@@ -81,7 +82,8 @@ class az_tanf_student_meets_requirements(Variable):
     documentation = (
         "Enter 1 for qualifying study and completion before 19, or 2 for no. "
         "Enter 2 if the pupil will finish school after turning 19. "
-        "At 0 assume secondary enrollment meets the requirements. "
+        "At 0 assume secondary enrollment meets the requirements unless "
+        "the student is reported as part-time. "
         "Student status ends for this test in the month after it ends at school."
     )
     definition_period = MONTH
@@ -103,9 +105,13 @@ class az_tanf_dependent_child(Variable):
         p = parameters(period).gov.states.az.hhs.tanf.eligibility.age_limit
         age = person("age_in_month", period)
         finding = person("az_tanf_student_meets_requirements", period)
+        year = period.this_year
+        part_time = reported(person, "is_full_time_student", year) & ~person(
+            "is_full_time_student", year
+        )
         student = where(
             finding == 0,
-            person("is_in_secondary_school", period.this_year),
+            person("is_in_secondary_school", year) & ~part_time,
             finding == 1,
         )
         age_eligible = (age >= 0) & (age < where(student, p.student, p.non_student))

@@ -12,3 +12,6 @@ class in_nol_add_back(Variable):
     )
     # use federal variables if they are added later
     defined_for = StateCode.IN
+
+    def formula(tax_unit, period, parameters):
+        return tax_unit("net_operating_loss_deduction", period)

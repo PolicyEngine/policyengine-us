@@ -1,0 +1,284 @@
+# 18 NYCRR 352.3(a)(1), monthly shelter schedule with children.
+- name: Rensselaer parent and child
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, pre_subsidy_rent: 6000}
+      child: {age: 8}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NY, county: RENSSELAER_COUNTY_NY}
+  output:
+    ny_tanf: 6012  # floor(291.50 + min(500, 210)) * 12
+
+- name: Erie parent and two children
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, pre_subsidy_rent: 9600}
+      a: {age: 8}
+      b: {age: 4}
+    tax_units:
+      unit: {members: [parent, a, b]}
+    spm_units:
+      unit: {members: [parent, a, b]}
+    households:
+      home: {members: [parent, a, b], state_code: NY, county: ERIE_COUNTY_NY}
+  output:
+    ny_tanf: 8280  # (389 + min(800, 301)) * 12
+
+- name: Westchester parent and two children
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, pre_subsidy_rent: 18000}
+      a: {age: 8}
+      b: {age: 4}
+    tax_units:
+      unit: {members: [parent, a, b]}
+    spm_units:
+      unit: {members: [parent, a, b]}
+    households:
+      home: {members: [parent, a, b], state_code: NY, county: WESTCHESTER_COUNTY_NY}
+  output:
+    ny_tanf: 9780  # (389 + min(1500, 426)) * 12
+
+- name: Nassau parent and three children
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, pre_subsidy_rent: 24000}
+      a: {age: 8}
+      b: {age: 4}
+      c: {age: 1}
+    tax_units:
+      unit: {members: [parent, a, b, c]}
+    spm_units:
+      unit: {members: [parent, a, b, c]}
+    households:
+      home: {members: [parent, a, b, c], state_code: NY, county: NASSAU_COUNTY_NY}
+  output:
+    ny_tanf: 12024  # floor(501.70 + min(2000, 501)) * 12
+
+- name: Kings parent and two children use the city schedule
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, pre_subsidy_rent: 18000}
+      a: {age: 8}
+      b: {age: 4}
+    tax_units:
+      unit: {members: [parent, a, b]}
+    spm_units:
+      unit: {members: [parent, a, b]}
+    households:
+      home: {members: [parent, a, b], state_code: NY, county: KINGS_COUNTY_NY}
+  output:
+    ny_tanf: 9468  # (389 + min(1500, 400)) * 12
+
+- name: Parent and two children without a county keep the city schedule
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, pre_subsidy_rent: 18000}
+      a: {age: 8}
+      b: {age: 4}
+    tax_units:
+      unit: {members: [parent, a, b]}
+    spm_units:
+      unit: {members: [parent, a, b]}
+    households:
+      home: {members: [parent, a, b], state_code: NY}
+  output:
+    ny_tanf: 9468  # (389 + min(1500, 400)) * 12
+
+- name: Erie below the county maximum
+  period: 2026-01
+  input: {state_code: NY, county: ERIE_COUNTY_NY, spm_unit_size: 3, pre_subsidy_rent: 3600}
+  output:
+    ny_tanf_shelter_allowance: 300.0000  # min(3600 / 12, 301)
+
+- name: Erie at the county maximum
+  period: 2026-01
+  input: {state_code: NY, county: ERIE_COUNTY_NY, spm_unit_size: 3, pre_subsidy_rent: 3612}
+  output:
+    ny_tanf_shelter_allowance: 301.0000  # min(3612 / 12, 301)
+
+- name: Erie above the county maximum
+  period: 2026-01
+  input: {state_code: NY, county: ERIE_COUNTY_NY, spm_unit_size: 3, pre_subsidy_rent: 3624}
+  output:
+    ny_tanf_shelter_allowance: 301.0000  # min(3624 / 12, 301)
+
+- name: Suffolk at the city maximum
+  period: 2026-01
+  input: {state_code: NY, county: SUFFOLK_COUNTY_NY, spm_unit_size: 3, pre_subsidy_rent: 4800}
+  output:
+    ny_tanf_shelter_allowance: 400.0000  # min(4800 / 12, 447)
+
+- name: Suffolk above the city maximum
+  period: 2026-01
+  input: {state_code: NY, county: SUFFOLK_COUNTY_NY, spm_unit_size: 3, pre_subsidy_rent: 4812}
+  output:
+    ny_tanf_shelter_allowance: 401.0000  # min(4812 / 12, 447)
+
+- name: Suffolk at the county maximum
+  period: 2026-01
+  input: {state_code: NY, county: SUFFOLK_COUNTY_NY, spm_unit_size: 3, pre_subsidy_rent: 5364}
+  output:
+    ny_tanf_shelter_allowance: 447.0000  # min(5364 / 12, 447)
+
+- name: Suffolk above the county maximum
+  period: 2026-01
+  input: {state_code: NY, county: SUFFOLK_COUNTY_NY, spm_unit_size: 3, pre_subsidy_rent: 5376}
+  output:
+    ny_tanf_shelter_allowance: 447.0000  # min(5376 / 12, 447)
+
+- name: Rensselaer in the amendment month
+  period: 2016
+  input: {state_code: NY, county: RENSSELAER_COUNTY_NY, spm_unit_size: 2, pre_subsidy_rent: 6000}
+  output:
+    ny_tanf_shelter_allowance:
+      2016-06: 283.0000  # min(6000 / 12, 283) before July
+
+- name: Rensselaer in the first full month after amendment
+  period: 2016
+  input: {state_code: NY, county: RENSSELAER_COUNTY_NY, spm_unit_size: 2, pre_subsidy_rent: 6000}
+  output:
+    ny_tanf_shelter_allowance:
+      2016-07: 210.0000  # min(6000 / 12, 210)
+
+- name: Essex one person
+  period: 2026-01
+  input: {state_code: NY, county: ESSEX_COUNTY_NY, spm_unit_size: 1, pre_subsidy_rent: 12000}
+  output:
+    ny_tanf_shelter_allowance: 199.0000  # min(12000 / 12, 199, 277)
+
+- name: Essex seven people
+  period: 2026-01
+  input: {state_code: NY, county: ESSEX_COUNTY_NY, spm_unit_size: 7, pre_subsidy_rent: 12000}
+  output:
+    ny_tanf_shelter_allowance: 366.0000  # min(12000 / 12, 366)
+
+- name: Essex eight people
+  period: 2026-01
+  input: {state_code: NY, county: ESSEX_COUNTY_NY, spm_unit_size: 8, pre_subsidy_rent: 12000}
+  output:
+    ny_tanf_shelter_allowance: 368.0000  # min(12000 / 12, 368)
+
+- name: Essex ten people use the eight plus column
+  period: 2026-01
+  input: {state_code: NY, county: ESSEX_COUNTY_NY, spm_unit_size: 10, pre_subsidy_rent: 12000}
+  output:
+    ny_tanf_shelter_allowance: 368.0000  # min(12000 / 12, 368)
+
+- name: Westchester one person keeps the city ceiling
+  period: 2026-01
+  input: {state_code: NY, county: WESTCHESTER_COUNTY_NY, spm_unit_size: 1, pre_subsidy_rent: 12000}
+  output:
+    ny_tanf_shelter_allowance: 277.0000  # min(12000 / 12, 295, 277)
+
+- name: Rensselaer by county
+  period: 2026-01
+  input: {state_code: NY, county: RENSSELAER_COUNTY_NY, spm_unit_size: 2, pre_subsidy_rent: 6000}
+  output:
+    ny_tanf_shelter_allowance: 210.0000  # min(6000 / 12, 210)
+
+- name: Rensselaer by county string
+  period: 2026-01
+  input: {state_code: NY, county_str: RENSSELAER_COUNTY_NY, spm_unit_size: 2, pre_subsidy_rent: 6000}
+  output:
+    ny_tanf_shelter_allowance: 210.0000  # min(6000 / 12, 210)
+
+- name: Rensselaer by FIPS
+  period: 2026-01
+  input: {state_code: NY, county_fips: "36083", spm_unit_size: 2, pre_subsidy_rent: 6000}
+  output:
+    ny_tanf_shelter_allowance: 210.0000  # min(6000 / 12, 210)
+
+- name: Blank FIPS keeps the city schedule
+  period: 2026-01
+  input: {state_code: NY, county_fips: "", spm_unit_size: 2, pre_subsidy_rent: 6000}
+  output:
+    ny_tanf_shelter_allowance: 283.0000  # min(6000 / 12, 283)
+
+- name: Invalid FIPS keeps the city schedule
+  period: 2026-01
+  input: {state_code: NY, county_fips: "99999", spm_unit_size: 2, pre_subsidy_rent: 6000}
+  output:
+    ny_tanf_shelter_allowance: 283.0000  # min(6000 / 12, 283)
+
+- name: Outside the city without a county
+  period: 2026-01
+  input: {state_code: NY, in_nyc: false, spm_unit_size: 2, pre_subsidy_rent: 6000}
+  output:
+    ny_tanf_shelter_allowance: 283.0000  # min(6000 / 12, 283)
+
+- name: Each household uses only its own county entry
+  period: 2026-01
+  input:
+    people:
+      a: {pre_subsidy_rent: 6000}
+      b: {}
+      c: {pre_subsidy_rent: 6000}
+      d: {}
+      e: {pre_subsidy_rent: 6000}
+      f: {}
+      g: {pre_subsidy_rent: 6000}
+      h: {}
+      i: {pre_subsidy_rent: 6000}
+      j: {}
+    spm_units:
+      rensselaer: {members: [a, b]}
+      missing: {members: [c, d]}
+      albany: {members: [e, f]}
+      kings: {members: [g, h]}
+      texas: {members: [i, j]}
+    households:
+      rensselaer: {members: [a, b], state_code: NY, county: RENSSELAER_COUNTY_NY}
+      missing: {members: [c, d], state_code: NY}
+      albany: {members: [e, f], state_code: NY, county_fips: "36001"}
+      kings: {members: [g, h], state_code: NY, county: KINGS_COUNTY_NY}
+      texas: {members: [i, j], state_code: TX, county: HARRIS_COUNTY_TX}
+  output:
+    # min(6000 / 12, each of 210, city 283, 219, city 283), then zero outside NY.
+    ny_tanf_shelter_allowance: [210.0000, 283.0000, 219.0000, 283.0000, 0.0000]
+
+- name: Reversing household order preserves each allowance
+  period: 2026-01
+  input:
+    people:
+      i: {pre_subsidy_rent: 6000}
+      j: {}
+      g: {pre_subsidy_rent: 6000}
+      h: {}
+      e: {pre_subsidy_rent: 6000}
+      f: {}
+      c: {pre_subsidy_rent: 6000}
+      d: {}
+      a: {pre_subsidy_rent: 6000}
+      b: {}
+    spm_units:
+      texas: {members: [i, j]}
+      kings: {members: [g, h]}
+      albany: {members: [e, f]}
+      missing: {members: [c, d]}
+      rensselaer: {members: [a, b]}
+    households:
+      texas: {members: [i, j], state_code: TX, county: HARRIS_COUNTY_TX}
+      kings: {members: [g, h], state_code: NY, county: KINGS_COUNTY_NY}
+      albany: {members: [e, f], state_code: NY, county_fips: "36001"}
+      missing: {members: [c, d], state_code: NY}
+      rensselaer: {members: [a, b], state_code: NY, county: RENSSELAER_COUNTY_NY}
+  output:
+    # Zero outside NY, then min(6000 / 12, each of city 283, 219, city 283, 210).
+    ny_tanf_shelter_allowance: [0.0000, 283.0000, 219.0000, 283.0000, 210.0000]
+
+- name: Explicit default county and blank FIPS keep the city schedule
+  period: 2026-01
+  input: {state_code: NY, county: UNKNOWN, county_fips: "", spm_unit_size: 2, pre_subsidy_rent: 6000}
+  output:
+    ny_tanf_shelter_allowance: 283.0000  # min(6000 / 12, 283)

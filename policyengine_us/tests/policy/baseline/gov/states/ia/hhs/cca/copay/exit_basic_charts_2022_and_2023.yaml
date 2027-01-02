@@ -1,9 +1,10 @@
 # Annual inputs use the case year. Only the four-year-old receives care.
+# The parent is paid once a month, so a month's wages are a twelfth of the year's.
 - name: Four people at $5,500 a month reach B in October 2022.
   period: 2022
   input: &four
     people: &people
-      parent: &parent {age: 35, employment_income: 66_000, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      parent: &parent {age: 35, employment_income: 66_000, ia_cca_employment_pay_frequency: MONTHLY, weekly_hours_worked_before_lsr: 40, person_id: 1}
       child: &child
         age: 4
         parent_1_id: 1

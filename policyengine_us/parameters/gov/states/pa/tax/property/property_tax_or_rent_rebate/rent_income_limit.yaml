@@ -1,0 +1,13 @@
+description: Pennsylvania counts rent up to this income under the Property Tax/Rent Rebate program.
+values:
+  2006-01-01: 15_000
+  2023-01-01: .inf
+metadata:
+  unit: currency-USD
+  period: year
+  label: Pennsylvania Property Tax/Rent Rebate separate renter income limit
+  reference:
+    - title: Pennsylvania Department of Revenue, 2023 Property Tax/Rent Rebate statistical report, income parameters
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/news-and-statistics/reportsstats/ptrr/stats/documents/2023_ptrr_stats.pdf#page=11
+    - title: Pennsylvania Department of Revenue, 2023 Property Tax/Rent Rebate statistical report, income limits after Act 7 of 2023
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/news-and-statistics/reportsstats/ptrr/stats/documents/2023_ptrr_stats.pdf#page=12

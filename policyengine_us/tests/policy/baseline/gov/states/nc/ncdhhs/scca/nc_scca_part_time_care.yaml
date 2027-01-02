@@ -1,0 +1,576 @@
+# Wake County, 2027. Full fee = $30,000 / 12 x 10% = $250.
+# Chapter 8 pp. 8-9: floor($250 x 75%) = $187 for part-time care.
+- name: Three-quarter care with a bill above the reduced market rate
+  period: 2027
+  input: &wake
+    people:
+      parent: &parent
+        age: 30
+        employment_income: 30_000
+        weekly_hours_worked_before_lsr: 40
+      child: &part
+        age: 3
+        pre_subsidy_childcare_expenses: 18_000
+        childcare_hours_per_week: 25
+    households:
+      home: &home
+        members: [parent, child]
+        state_code: NC
+        county_str: WAKE_COUNTY_NC
+  output:
+    # 1,256 x .75 - 187 = 755 per month, times 12.
+    nc_scca_market_rate: {2027-01: [0, 1_256]}
+    nc_scca_parent_fee: {2027-01: 187}
+    nc_scca_maximum_payment: {2027-01: 755}
+    nc_scca: {2027-01: 755}
+    nc_child_care_subsidies: 9_060
+
+- name: Reduced fee when the bill is below both rates
+  period: 2027
+  input:
+    <<: *wake
+    people:
+      parent: *parent
+      child: &low {<<: *part, pre_subsidy_childcare_expenses: 8_400}
+  output:
+    # 8,400 / 12 - 187 = 513.
+    nc_scca: {2027-01: 513}
+    nc_child_care_subsidies: 6_156
+
+- name: Half-time care has the same fee as three-quarter care
+  period: 2027
+  input:
+    <<: *wake
+    people:
+      parent: *parent
+      child: {<<: *part, childcare_hours_per_week: 15}
+  output:
+    # 1,256 / 2 - 187 = 441.
+    nc_scca: {2027-01: 441}
+    nc_child_care_subsidies: 5_292
+
+- name: Exactly 17 hours stays at half time
+  period: 2027
+  input:
+    <<: *wake
+    people:
+      parent: *parent
+      child: {<<: *part, childcare_hours_per_week: 17}
+  output: &half
+    # 628 - 187 = 441.
+    nc_scca: {2027-01: 441}
+    nc_child_care_subsidies: 5_292
+
+- name: Just over 17 hours rounds up to three-quarter time
+  period: 2027
+  input:
+    <<: *wake
+    people:
+      parent: *parent
+      child: {<<: *part, childcare_hours_per_week: 17.01}
+  output: &three_quarters
+    # 942 - 187 = 755.
+    nc_scca: {2027-01: 755}
+    nc_child_care_subsidies: 9_060
+
+- name: 18 hours is three-quarter time
+  period: 2027
+  input:
+    <<: *wake
+    people:
+      parent: *parent
+      child: {<<: *part, childcare_hours_per_week: 18}
+  output: *three_quarters # 942 - 187 = 755.
+
+- name: Exactly 31 hours keeps the lower fee
+  period: 2027
+  input:
+    <<: *wake
+    people:
+      parent: *parent
+      child: {<<: *part, childcare_hours_per_week: 31}
+  output: *three_quarters # 942 - 187 = 755.
+
+- name: Just over 31 hours restores the full rate and fee
+  period: 2027
+  input:
+    <<: *wake
+    people:
+      parent: *parent
+      child: {<<: *part, childcare_hours_per_week: 31.01}
+  output: &full
+    # 1,256 - 250 = 1,006.
+    nc_scca: {2027-01: 1_006}
+    nc_child_care_subsidies: 12_072
+
+- name: 32 hours is full time
+  period: 2027
+  input:
+    <<: *wake
+    people:
+      parent: *parent
+      child: {<<: *part, childcare_hours_per_week: 32}
+  output: *full # 1,256 - 250 = 1,006.
+
+- name: 55 hours is full time with a monthly bill of 1500
+  period: 2027
+  input:
+    <<: *wake
+    people:
+      parent: *parent
+      child: {<<: *part, childcare_hours_per_week: 55}
+  output: *full # 1,256 - 250 = 1,006.
+
+- name: 55 hours is full time with a monthly bill of 3000
+  period: 2027
+  input:
+    <<: *wake
+    people:
+      parent: *parent
+      child: &extended
+        age: 3
+        pre_subsidy_childcare_expenses: 36_000
+        childcare_hours_per_week: 55
+  output: *full # 1,256 - 250 = 1,006.
+
+- name: Just over 55 hours raises the cap
+  period: 2027
+  input:
+    <<: *wake
+    people:
+      parent: *parent
+      child: {<<: *extended, childcare_hours_per_week: 55.01}
+  output: &one_and_half
+    # 1,256 x 1.5 - 250 = 1,634.
+    nc_scca: {2027-01: 1_634}
+    nc_child_care_subsidies: 19_608
+
+- name: 60 hours pays time and a half
+  period: 2027
+  input:
+    <<: *wake
+    people:
+      parent: *parent
+      child: {<<: *extended, childcare_hours_per_week: 60}
+  output: *one_and_half # 1,884 - 250 = 1,634.
+
+- name: Exactly 72 hours still pays time and a half
+  period: 2027
+  input:
+    <<: *wake
+    people:
+      parent: *parent
+      child: {<<: *extended, childcare_hours_per_week: 72}
+  output: *one_and_half # 1,884 - 250 = 1,634.
+
+- name: 73 hours pays 175 percent
+  period: 2027
+  input:
+    <<: *wake
+    people:
+      parent: *parent
+      child: {<<: *extended, childcare_hours_per_week: 73}
+  output: &one_and_three_quarters
+    # 1,256 x 1.75 - 250 = 1,948.
+    nc_scca: {2027-01: 1_948}
+    nc_child_care_subsidies: 23_376
+
+- name: Exactly 86 hours still pays 175 percent
+  period: 2027
+  input:
+    <<: *wake
+    people:
+      parent: *parent
+      child: {<<: *extended, childcare_hours_per_week: 86}
+  output: *one_and_three_quarters # 2,198 - 250 = 1,948.
+
+- name: 87 hours pays twice the full rate
+  period: 2027
+  input:
+    <<: *wake
+    people:
+      parent: *parent
+      child: {<<: *extended, childcare_hours_per_week: 87}
+  output:
+    # 1,256 x 2 - 250 = 2,262.
+    nc_scca: {2027-01: 2_262}
+    nc_child_care_subsidies: 27_144
+
+- name: Five days of five hours each
+  period: 2027
+  input:
+    <<: *wake
+    people:
+      parent: *parent
+      child: &daily
+        age: 3
+        pre_subsidy_childcare_expenses: 18_000
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 5
+  output: *three_quarters # 5 x 5 = 25 hours, 942 - 187 = 755.
+
+- name: Full-time infant keeps the full family fee
+  period: 2027
+  input: &siblings
+    people:
+      parent: *parent
+      child: *part
+      sibling: &infant
+        age: 1
+        pre_subsidy_childcare_expenses: 18_000
+        childcare_hours_per_week: 40
+    households:
+      home: {<<: *home, members: [parent, child, sibling]}
+  output:
+    # 942 + min(1,525, 1,500) - 250 = 2,192.
+    nc_scca_parent_fee: {2027-01: 250}
+    nc_scca: {2027-01: 2_192}
+    nc_child_care_subsidies: 26_304
+
+- name: Two part-time children share one reduced fee and keep fractional rates
+  period: 2027
+  input:
+    <<: *siblings
+    people:
+      parent: *parent
+      child: *part
+      sibling: {<<: *infant, childcare_hours_per_week: 20}
+  output:
+    # 942 + 1,525 x .75 - 187 = 1,898.75.
+    nc_scca: {2027-01: 1_898.75}
+    nc_child_care_subsidies: 22_785
+
+- name: A sibling with no hours or share of the bill does not set the fee
+  period: 2027
+  input:
+    <<: *siblings
+    people:
+      parent: *parent
+      child: *part
+      sibling: {age: 8}
+  output:
+    # Only the preschooler has a bill, 942 - 187 = 755.
+    nc_scca_parent_fee: {2027-01: 187}
+    nc_scca: {2027-01: 755}
+    nc_child_care_subsidies: 9_060
+
+- name: A school-age sibling can share a pooled bill and keeps the full fee
+  period: 2027
+  input:
+    <<: *siblings
+    people:
+      parent: *parent
+      child: {age: 3, childcare_hours_per_week: 25}
+      sibling: {age: 8}
+    spm_units:
+      unit:
+        members: [parent, child, sibling]
+        spm_unit_pre_subsidy_childcare_expenses: 18_000
+  output:
+    # min(1,500, 942 + 455) - 250 = 1,147.
+    nc_scca_parent_fee: {2027-01: 250}
+    nc_scca: {2027-01: 1_147}
+    nc_child_care_subsidies: 13_764
+
+- name: Unknown hours retain the full rate and fee
+  period: 2027
+  input:
+    <<: *wake
+    people:
+      parent: *parent
+      child: &unknown {age: 3, pre_subsidy_childcare_expenses: 18_000}
+  output: *full # 1,256 - 250 = 1,006.
+
+- name: Unrelated households with high, low and unknown-hours bills
+  period: 2027
+  input: &combined
+    people:
+      p1: *parent
+      c1: *part
+      p2: *parent
+      c2: *low
+      p3: *parent
+      c3: *unknown
+    spm_units: &units
+      first: {members: [p1, c1]}
+      second: {members: [p2, c2]}
+      third: {members: [p3, c3]}
+    families: *units
+    tax_units: *units
+    households:
+      first: {<<: *home, members: [p1, c1]}
+      second: {<<: *home, members: [p2, c2]}
+      third: {<<: *home, members: [p3, c3]}
+  output:
+    # 942 - 187, 700 - 187, 1,256 - 250.
+    nc_scca: {2027-01: [755, 513, 1_006]}
+    nc_child_care_subsidies: [9_060, 6_156, 12_072]
+
+- name: Reverse the three unrelated households
+  period: 2027
+  input:
+    <<: *combined
+    people:
+      p1: *parent
+      c1: *unknown
+      p2: *parent
+      c2: *low
+      p3: *parent
+      c3: *part
+  output:
+    # 1,256 - 250, 700 - 187, 942 - 187.
+    nc_scca: {2027-01: [1_006, 513, 755]}
+    nc_child_care_subsidies: [12_072, 6_156, 9_060]
+
+- name: A weekly entry elsewhere does not suppress a daily schedule
+  period: 2027
+  input:
+    <<: *combined
+    people:
+      p1: *parent
+      c1: *daily
+      p2: *parent
+      c2: *low
+      p3: *parent
+      c3: *unknown
+  output:
+    # 5 x 5 hours gives 942 - 187, then 700 - 187 and 1,256 - 250.
+    nc_scca: {2027-01: [755, 513, 1_006]}
+
+- name: The payment and fee both change in May 2026
+  period: 2026
+  input: *wake
+  output:
+    # 4 x (1,256 - 250) + 8 x (942 - 187) = 10,064.
+    nc_scca:
+      2026-01: 1_006
+      2026-02: 1_006
+      2026-03: 1_006
+      2026-04: 1_006
+      2026-05: 755
+    nc_child_care_subsidies: 10_064
+
+- name: Part-time care in 2025 keeps the previous amount
+  period: 2025
+  input: *wake
+  output:
+    # 12 x (1,256 - 250) = 12,072.
+    nc_scca: {2025-01: 1_006}
+    nc_child_care_subsidies: 12_072
+
+- name: Part-time care in 2024 keeps the previous amount
+  period: 2024
+  input: *wake
+  output:
+    # 12 x (1,256 - 250) = 12,072.
+    nc_scca: {2024-01: 1_006}
+    nc_child_care_subsidies: 12_072
+
+- name: The school-age rate already accounts for the school day
+  period: 2027
+  input:
+    <<: *wake
+    people:
+      parent: {<<: *parent, employment_income: 24_000}
+      child: {age: 8, pre_subsidy_childcare_expenses: 6_000, childcare_hours_per_week: 15}
+  output:
+    # 455 - 24,000 / 12 x .10 = 255.
+    nc_scca: {2027-01: 255}
+    nc_child_care_subsidies: 3_060
+
+- name: A CPS referral waives the fee for the supervised teen at 25 hours
+  period: 2027-01
+  input:
+    people:
+      person1: {age: 30}
+      person2: {age: 35}
+      person3:
+        age: 17
+        is_disabled: false
+        is_under_court_supervision: true
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 25
+        nc_scca_has_cps_referral: true
+    spm_units:
+      unit:
+        members: [person1, person2, person3]
+        nc_scca_need_eligible: true
+        nc_scca_countable_income: 2_150
+        spm_unit_pre_subsidy_childcare_expenses: 120_000
+    households:
+      home:
+        members: [person1, person2, person3]
+        state_code: NC
+        county_str: ALAMANCE_COUNTY_NC
+  output:
+    # The referral waives all of the $2,150 x 10% = $215 fee.
+    nc_scca_parent_fee: 0
+    nc_scca: 323
+
+# Chapter 8 p. 8: the fee is for a family "receiving subsidized child care
+# assistance", and follows the child with the highest level of that care.
+- name: A sibling in free care for 40 hours leaves the lower fee
+  period: 2027
+  input:
+    <<: *siblings
+    people:
+      parent: &low_wage {<<: *parent, employment_income: 24_000}
+      child: &short {age: 3, pre_subsidy_childcare_expenses: 11_520, childcare_hours_per_week: 23}
+      sibling: &free {age: 1, pre_subsidy_childcare_expenses: 0, childcare_hours_per_week: 40}
+  output:
+    # Fee floor(24,000 / 12 x .10 x .75) = 150. min(960, 942) - 150 = 792.
+    nc_scca_parent_fee: {2027-01: 150}
+    nc_scca: {2027-01: 792}
+    nc_child_care_subsidies: 9_504
+
+- name: A sibling with a bill of their own for 40 hours brings the full fee
+  period: 2027
+  input:
+    <<: *siblings
+    people:
+      parent: *low_wage
+      child: *short
+      sibling: {<<: *free, pre_subsidy_childcare_expenses: 1_200}
+  output:
+    # 942 + 1,200 / 12 - 24,000 / 12 x .10 = 942 + 100 - 200 = 842.
+    nc_scca_parent_fee: {2027-01: 200}
+    nc_scca: {2027-01: 842}
+    nc_child_care_subsidies: 10_104
+
+- name: A 5-year-old who takes no share of the family's bill gets none of it
+  period: 2027
+  input:
+    <<: *siblings
+    people:
+      parent: *low_wage
+      child: &long {age: 4, childcare_hours_per_week: 60, shares_childcare_bill: true}
+      sibling: &apart {age: 5, shares_childcare_bill: false}
+    spm_units: &long_bill
+      unit: {members: [parent, child, sibling], spm_unit_pre_subsidy_childcare_expenses: 39_600}
+  output:
+    # min(39,600 / 12, 1,256 x 1.5) - 200 = 1,884 - 200 = 1,684.
+    nc_scca_parent_fee: {2027-01: 200}
+    nc_scca: {2027-01: 1_684}
+    nc_child_care_subsidies: 20_208
+
+- name: An 8-year-old who takes no share, with no answer for the other child
+  period: 2027
+  input:
+    <<: *siblings
+    people:
+      parent: *low_wage
+      child: {age: 4, childcare_hours_per_week: 60}
+      sibling: {age: 8, shares_childcare_bill: false}
+    spm_units: *long_bill
+  output:
+    # min(39,600 / 12, 1,256 x 1.5) - 200 = 1,884 - 200 = 1,684.
+    nc_scca: {2027-01: 1_684}
+    nc_child_care_subsidies: 20_208
+
+- name: A sibling who takes no share of the bill leaves the lower fee
+  period: 2027
+  input:
+    <<: *siblings
+    people:
+      parent: *parent
+      child: &pooled {age: 3, childcare_hours_per_week: 25}
+      sibling: *apart
+    spm_units:
+      unit: {members: [parent, child, sibling], spm_unit_pre_subsidy_childcare_expenses: 18_000}
+  output:
+    # min(18,000 / 12, 942) - floor(250 x .75) = 942 - 187 = 755.
+    nc_scca_parent_fee: {2027-01: 187}
+    nc_scca: {2027-01: 755}
+    nc_child_care_subsidies: 9_060
+
+- name: One family's sharing answers leave the next family's bill alone
+  period: 2027
+  input:
+    people:
+      p1: *low_wage
+      c1: *long
+      s1: *apart
+      p2: *parent
+      c2: *pooled
+      s2: {age: 8}
+    spm_units:
+      first: {members: [p1, c1, s1], spm_unit_pre_subsidy_childcare_expenses: 39_600}
+      second: {members: [p2, c2, s2], spm_unit_pre_subsidy_childcare_expenses: 18_000}
+    families: &two_families
+      first: {members: [p1, c1, s1]}
+      second: {members: [p2, c2, s2]}
+    tax_units: *two_families
+    households: &two_homes
+      first: {<<: *home, members: [p1, c1, s1]}
+      second: {<<: *home, members: [p2, c2, s2]}
+  output:
+    # 1,884 - 200 = 1,684. min(1,500, 942 + 455) - 250 = 1,147 as alone.
+    nc_scca: {2027-01: [1_684, 1_147]}
+    nc_child_care_subsidies: [20_208, 13_764]
+
+- name: The family without sharing answers comes first
+  period: 2027
+  input:
+    people:
+      p1: *parent
+      c1: *pooled
+      s1: {age: 8}
+      p2: *low_wage
+      c2: *long
+      s2: *apart
+    spm_units:
+      first: {members: [p1, c1, s1], spm_unit_pre_subsidy_childcare_expenses: 18_000}
+      second: {members: [p2, c2, s2], spm_unit_pre_subsidy_childcare_expenses: 39_600}
+    families: *two_families
+    tax_units: *two_families
+    households: *two_homes
+  output:
+    # min(1,500, 942 + 455) - 250 = 1,147 as alone. 1,884 - 200 = 1,684.
+    nc_scca: {2027-01: [1_147, 1_684]}
+    nc_child_care_subsidies: [13_764, 20_208]
+
+- name: Dated repair, Wake families with free care for 90 or 25 hours beside a sole bill recipient
+  period: 2027
+  absolute_error_margin: 0.001
+  input: &wake_pools
+    people:
+      p1: *low_wage
+      c1: &pool_child {age: 3, childcare_hours_per_week: 25}
+      s1: &free_long {age: 4, childcare_hours_per_week: 90, pre_subsidy_childcare_expenses: 0}
+      p2: *low_wage
+      c2: *pool_child
+      s2: &free_short {<<: *free_long, childcare_hours_per_week: 25}
+      o2: {age: 8, shares_childcare_bill: false}
+      p3: *low_wage
+      c3: {<<: *pool_child, shares_childcare_bill: false}
+      s3: *free_short
+    families: &pool_groups
+      one: &pool_one {members: [p1, c1, s1]}
+      two: &pool_two {members: [p2, c2, s2, o2]}
+      three: &pool_three {members: [p3, c3, s3]}
+    tax_units: *pool_groups
+    households:
+      one: {<<: [*pool_one, *home]}
+      two: {<<: [*pool_two, *home]}
+      three: {<<: [*pool_three, *home]}
+    spm_units:
+      one: &large_pool {<<: *pool_one, spm_unit_pre_subsidy_childcare_expenses: 39_600}
+      two: &small_pool {<<: *pool_two, spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      three: &sole_pool {<<: *pool_three, spm_unit_pre_subsidy_childcare_expenses: 12_000}
+  # Chapter 8: only paid care sets the fee. In the third family nobody
+  # else can take the bill, so the zero cannot establish free care.
+  # min(3,300 or 1,000, 1,256 x .75) - floor(24,000 / 12 x .10 x .75)
+  # = 942 - 150 = 792 per month, or 9,504 a year.
+  output:
+    nc_scca_parent_fee: {2027-01: [150, 150, 150]}
+    nc_child_care_subsidies: [9504.0000, 9504.0000, 9504.0000]
+
+- name: Dated repair, sole Wake recipient first beside two families with free siblings
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    <<: *wake_pools
+    spm_units: {three: *sole_pool, two: *small_pool, one: *large_pool}
+  output:
+    nc_scca_parent_fee: {2027-01: [150, 150, 150]}
+    nc_child_care_subsidies: [9504.0000, 9504.0000, 9504.0000]

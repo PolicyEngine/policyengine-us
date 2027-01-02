@@ -99,7 +99,7 @@
     me_tanf_demographic_eligible: true
     me_tanf_eligible: true
 
-- name: Below 19 the school entry alone makes a pupil a child.
+- name: Below 19 a pupil who lives alone is no eligible child.
   period: 2026-01
   input:
     people:
@@ -118,9 +118,10 @@
       h18n: {members: [p18n], state_code: ME}
       h19: {members: [p19], state_code: ME}
   output:
-    # At 17 no school entry is needed. At 18 school suffices for attendance,
-    # but the pupil lives alone and fails Rule 118A II E(1).
-    me_tanf_demographic_eligible: [true, false, false, false]
+    # Rule 124A II E(1): "a child must be living with a specified relative".
+    # At 17 no school entry is needed under A(2)(a), but the pupil lives
+    # alone and fails E(1), just like the pupil of 18.
+    me_tanf_demographic_eligible: [false, false, false, false]
 
 - name: A pupil who turns 19 during the year still needs a relative at home.
   period: 2026-08

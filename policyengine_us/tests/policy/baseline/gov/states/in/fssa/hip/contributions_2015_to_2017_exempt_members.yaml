@@ -1,0 +1,317 @@
+# Healthy Indiana Plan terms of 2015, IV.2 and IV.7.c, and footnote 10 of the
+# State's interim evaluation report: who is outside the plan or owes nothing.
+- name: Indiana HIP charges no pregnant member
+  period: 2016
+  input:
+    state_code: IN
+    age: 40
+    employment_income: 14_400
+    is_pregnant: true
+  output:
+    in_hip_power_account_contribution: 0.0000  # Pregnant women are exempt
+
+- name: Indiana HIP charges the same member without a pregnancy
+  period: 2016
+  input:
+    state_code: IN
+    age: 40
+    employment_income: 14_400
+    is_pregnant: false
+  output:
+    in_hip_power_account_contribution: 288.0000  # 14,400 × 2%
+
+- name: Indiana HIP charges no member 59 days after a pregnancy
+  period: 2016
+  input:
+    state_code: IN
+    age: 40
+    employment_income: 14_400
+    count_days_postpartum: 59
+  output:
+    in_hip_power_account_contribution: 0.0000  # Pregnancy coverage lasts 60 days
+
+- name: Indiana HIP charges a member 60 days after a pregnancy
+  period: 2016
+  input:
+    state_code: IN
+    age: 40
+    employment_income: 14_400
+    count_days_postpartum: 60
+  output:
+    in_hip_power_account_contribution: 288.0000  # 14,400 × 2%, the model's Medicaid pregnancy group ends on day 59
+
+- name: Indiana HIP charges no American Indian member
+  period: 2016
+  input:
+    state_code: IN
+    age: 40
+    employment_income: 15_000
+    is_american_indian_or_alaska_native_for_medicaid_ce: true
+  output:
+    in_hip_power_account_contribution: 0.0000  # Exempt under IV.7.c
+
+- name: Indiana HIP has no undocumented members
+  period: 2016
+  input:
+    state_code: IN
+    age: 40
+    employment_income: 15_000
+    immigration_status: UNDOCUMENTED
+  output:
+    in_hip_power_account_contribution: 0.0000  # Not eligible for the plan
+
+- name: Indiana HIP charges a member with every exemption entered as absent
+  period: 2016
+  input:
+    state_code: IN
+    age: 40
+    employment_income: 15_000
+    is_pregnant: false
+    is_american_indian_or_alaska_native_for_medicaid_ce: false
+    immigration_status: CITIZEN
+    takes_up_medicaid_if_eligible: true
+  output:
+    in_hip_power_account_contribution: 300.0000  # 15,000 × 2%
+
+- name: Indiana parent on SSI is outside HIP
+  period: 2015
+  input:
+    people: &parent_and_child
+      parent: {age: 40, employment_income: 2_400, receives_ssi: {2015-01: true}}
+      child: {age: 8}
+    tax_units: {home: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: IN}}
+  output:
+    in_hip_power_account_contribution: 0.0000  # SSI brings its own Medicaid
+
+- name: Indiana parent with the same pay and no SSI is a HIP member
+  period: 2015
+  input:
+    people:
+      <<: *parent_and_child
+      parent: {age: 40, employment_income: 2_400}
+    tax_units: {home: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: IN}}
+  output:
+    in_hip_power_account_contribution: 44.0000  # 11 × (2,400 × 2% / 12)
+
+- name: Indiana HIP still charges the husband of a pregnant member
+  period: 2016
+  input:
+    people:
+      husband: {age: 40, employment_income: 20_000}
+      wife: {age: 30, is_pregnant: true}
+    marital_units: {couple: {members: [husband, wife]}}
+    tax_units: {joint: {members: [husband, wife]}}
+    households: {home: {members: [husband, wife], state_code: IN}}
+  output:
+    in_hip_power_account_contribution: 400.0000  # max(20,000 × 2%, 12 × 1)
+
+- name: Indiana pregnant member before an unrelated member
+  period: 2016
+  input:
+    people:
+      a: {age: 40, employment_income: 14_400, is_pregnant: true}
+      b: {age: 40, employment_income: 15_000}
+    marital_units: {a: {members: [a]}, b: {members: [b]}}
+    families: {a: {members: [a]}, b: {members: [b]}}
+    spm_units: {a: {members: [a]}, b: {members: [b]}}
+    tax_units: {a: {members: [a]}, b: {members: [b]}}
+    households:
+      a: {members: [a], state_code: IN}
+      b: {members: [b], state_code: IN}
+  output:
+    in_hip_power_account_contribution: [0.0000, 300.0000]  # Exempt, then 15,000 × 2%
+
+- name: Indiana member before an unrelated pregnant member
+  period: 2016
+  input:
+    people:
+      a: {age: 40, employment_income: 15_000}
+      b: {age: 40, employment_income: 14_400, is_pregnant: true}
+    marital_units: {a: {members: [a]}, b: {members: [b]}}
+    families: {a: {members: [a]}, b: {members: [b]}}
+    spm_units: {a: {members: [a]}, b: {members: [b]}}
+    tax_units: {a: {members: [a]}, b: {members: [b]}}
+    households:
+      a: {members: [a], state_code: IN}
+      b: {members: [b], state_code: IN}
+  output:
+    in_hip_power_account_contribution: [300.0000, 0.0000]  # 15,000 × 2%, then exempt
+
+- name: Another home's day count after a pregnancy exempts only its own member
+  period: 2016
+  input:
+    people:
+      a: {age: 40, employment_income: 15_000}
+      b: {age: 30, employment_income: 14_400, count_days_postpartum: 59}
+    marital_units: {a: {members: [a]}, b: {members: [b]}}
+    families: {a: {members: [a]}, b: {members: [b]}}
+    spm_units: {a: {members: [a]}, b: {members: [b]}}
+    tax_units: {a: {members: [a]}, b: {members: [b]}}
+    households:
+      a: {members: [a], state_code: IN}
+      b: {members: [b], state_code: IN}
+  output:
+    in_hip_power_account_contribution: [300.0000, 0.0000]  # 15,000 × 2%, then exempt
+
+- name: The same two homes with the day count first
+  period: 2016
+  input:
+    people:
+      a: {age: 30, employment_income: 14_400, count_days_postpartum: 59}
+      b: {age: 40, employment_income: 15_000}
+    marital_units: {a: {members: [a]}, b: {members: [b]}}
+    families: {a: {members: [a]}, b: {members: [b]}}
+    spm_units: {a: {members: [a]}, b: {members: [b]}}
+    tax_units: {a: {members: [a]}, b: {members: [b]}}
+    households:
+      a: {members: [a], state_code: IN}
+      b: {members: [b], state_code: IN}
+  output:
+    in_hip_power_account_contribution: [0.0000, 300.0000]  # Exempt, then 15,000 × 2%
+
+- name: A day count of zero exempts its own member only
+  period: 2016
+  input:
+    people:
+      a: {age: 30, employment_income: 14_400, count_days_postpartum: 0}
+      b: {age: 40, employment_income: 15_000}
+    marital_units: {a: {members: [a]}, b: {members: [b]}}
+    families: {a: {members: [a]}, b: {members: [b]}}
+    spm_units: {a: {members: [a]}, b: {members: [b]}}
+    tax_units: {a: {members: [a]}, b: {members: [b]}}
+    households:
+      a: {members: [a], state_code: IN}
+      b: {members: [b], state_code: IN}
+  output:
+    in_hip_power_account_contribution: [0.0000, 300.0000]  # The day of the birth, then 15,000 × 2%
+
+- name: A wife's day count after a pregnancy leaves her husband charged
+  period: 2016
+  input:
+    people:
+      husband: {age: 40, employment_income: 20_000}
+      wife: {age: 30, count_days_postpartum: 59}
+    marital_units: {couple: {members: [husband, wife]}}
+    tax_units: {joint: {members: [husband, wife]}}
+    households: {home: {members: [husband, wife], state_code: IN}}
+  output:
+    in_hip_power_account_contribution: 400.0000  # max(20,000 × 2%, 12 × 1)
+
+- name: Indiana HIP charges no member who enters only the number of pregnancies
+  period: 2016
+  input:
+    state_code: IN
+    age: 40
+    employment_income: 14_400
+    current_pregnancies: 1
+  output:
+    in_hip_power_account_contribution: 0.0000  # Pregnant women are exempt
+
+- name: Indiana HIP charges no member marked as under 60 days after a pregnancy
+  period: 2016
+  input:
+    state_code: IN
+    age: 40
+    employment_income: 14_400
+    under_60_days_postpartum: true
+  output:
+    in_hip_power_account_contribution: 0.0000  # Pregnancy coverage lasts 60 days
+
+- name: Indiana HIP has no members with DACA
+  period: 2016
+  input:
+    state_code: IN
+    age: 40
+    employment_income: 15_000
+    immigration_status: DACA
+  output:
+    in_hip_power_account_contribution: 0.0000  # Not a status that Medicaid covers
+
+- name: Indiana HIP has no members with a nonimmigrant status
+  period: 2016
+  input:
+    state_code: IN
+    age: 40
+    employment_income: 15_000
+    immigration_status: NONIMMIGRANT
+  output:
+    in_hip_power_account_contribution: 0.0000  # Not a status that Medicaid covers
+
+- name: Indiana HIP has no members in their first five years of permanent residence
+  period: 2016
+  input:
+    state_code: IN
+    age: 40
+    employment_income: 15_000
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    years_since_us_entry: 4
+  output:
+    in_hip_power_account_contribution: 0.0000  # Medicaid waits five years
+
+- name: Indiana HIP charges a permanent resident after five years
+  period: 2016
+  input:
+    state_code: IN
+    age: 40
+    employment_income: 15_000
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    years_since_us_entry: 5
+  output:
+    in_hip_power_account_contribution: 300.0000  # 15,000 × 2%
+
+- name: Indiana HIP charges a refugee without a wait
+  period: 2016
+  input:
+    state_code: IN
+    age: 40
+    employment_income: 15_000
+    immigration_status: REFUGEE
+    years_since_us_entry: 0
+  output:
+    in_hip_power_account_contribution: 300.0000  # 15,000 × 2%
+
+- name: Indiana adult with DACA before an unrelated member
+  period: 2016
+  input:
+    people:
+      a: {age: 40, employment_income: 15_000, immigration_status: DACA}
+      b: {age: 40, employment_income: 15_000}
+    marital_units: {a: {members: [a]}, b: {members: [b]}}
+    families: {a: {members: [a]}, b: {members: [b]}}
+    spm_units: {a: {members: [a]}, b: {members: [b]}}
+    tax_units: {a: {members: [a]}, b: {members: [b]}}
+    households:
+      a: {members: [a], state_code: IN}
+      b: {members: [b], state_code: IN}
+  output:
+    in_hip_power_account_contribution: [0.0000, 300.0000]  # No member, then 15,000 × 2%
+
+- name: Indiana member before an unrelated adult with DACA
+  period: 2016
+  input:
+    people:
+      a: {age: 40, employment_income: 15_000}
+      b: {age: 40, employment_income: 15_000, immigration_status: DACA}
+    marital_units: {a: {members: [a]}, b: {members: [b]}}
+    families: {a: {members: [a]}, b: {members: [b]}}
+    spm_units: {a: {members: [a]}, b: {members: [b]}}
+    tax_units: {a: {members: [a]}, b: {members: [b]}}
+    households:
+      a: {members: [a], state_code: IN}
+      b: {members: [b], state_code: IN}
+  output:
+    in_hip_power_account_contribution: [300.0000, 0.0000]  # 15,000 × 2%, then no member
+
+- name: Indiana wife in the plan owes the household share beside a husband with DACA
+  period: 2016
+  input:
+    people:
+      husband: {age: 40, employment_income: 20_000, immigration_status: DACA}
+      wife: {age: 30}
+    marital_units: {couple: {members: [husband, wife]}}
+    tax_units: {joint: {members: [husband, wife]}}
+    households: {home: {members: [husband, wife], state_code: IN}}
+  output:
+    in_hip_power_account_contribution: 400.0000  # max(20,000 × 2%, 12 × 1)

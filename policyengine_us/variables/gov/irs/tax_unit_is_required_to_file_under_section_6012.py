@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.filing_requirement import (
+    section_6012_gross_income_thresholds,
+)
 from policyengine_us.tools.section_911 import section_911_gross_exclusion
 
 
@@ -21,7 +24,8 @@ class tax_unit_is_required_to_file_under_section_6012(Variable):
     2026, with a zero exemption amount, a married individual filing separately
     must file even with no gross income. A filer with gross income whose
     spouse heads another return counts as filing separately even if the
-    filing status says single, unless they have an EITC qualifying child.
+    filing status says single, unless they have an EITC qualifying child
+    or are a head of household living apart under section 7703(b).
     That test applies to every filer, including one who can be claimed as a
     dependent (with the section 63(c)(5) limited basic standard deduction),
     and section 6012(a)(1)(C) adds that filer's unearned income and standard
@@ -37,6 +41,7 @@ class tax_unit_is_required_to_file_under_section_6012(Variable):
     """
     definition_period = YEAR
     reference = (
+        "https://uscode.house.gov/us/usc/t26/s7703/#b",
         # Section 6012(f) for 2018 to 2025, and 6012(a)(1)(A) and (B) in other
         # years.
         "https://www.law.cornell.edu/uscode/text/26/6012",
@@ -76,61 +81,43 @@ class tax_unit_is_required_to_file_under_section_6012(Variable):
             0 if p.income.exemption.suspended else p.income.exemption.amount
         )
         filing_status = tax_unit("filing_status", period)
-        separate = (filing_status == filing_status.possible_values.SEPARATE) | (
-            tax_unit("eitc_childless_filer_with_spouse_on_another_return", period)
-            & (gross_income > 0)
-        )
         head_can_be_claimed = tax_unit("head_is_dependent_elsewhere", period)
         spouse_can_be_claimed = tax_unit("spouse_is_dependent_elsewhere", period)
 
-        # Section 6012(f), for 2018 to 2025: no return is required when gross
-        # income does not exceed the standard deduction, which includes the
-        # additional standard deduction for age and for blindness. A married
-        # individual filing separately must file with any gross income.
-        threshold = where(
-            separate,
-            exemption_amount,
-            tax_unit("standard_deduction", period) + exemption_amount,
+        # Section 6012(f), for 2018 to 2025: gross income over the standard
+        # deduction requires a return, and any gross income does on a
+        # separate return. Section 6012(a)(1)(A) and (B), from 2026 (and
+        # before 2018): gross income of at least the exemption amount for
+        # each spouse plus the basic standard deduction and the additions for
+        # age requires one. section_6012_gross_income_thresholds sets out
+        # both thresholds; the Idaho military retirement employment test
+        # applies them too.
+        # Section 7703(b) still applies to section 6012 after the 2021
+        # change to the EITC's definition of a married filer.
+        unmarried_head = (
+            filing_status == filing_status.possible_values.HEAD_OF_HOUSEHOLD
+        ) & tax_unit("eitc_spouses_lived_apart_last_six_months", period)
+        standard_deduction_threshold, basic_threshold = (
+            section_6012_gross_income_thresholds(
+                tax_unit,
+                period,
+                parameters,
+                counts_as_separate=(
+                    tax_unit(
+                        "eitc_childless_filer_with_spouse_on_another_return", period
+                    )
+                    & (gross_income > 0)
+                    & ~unmarried_head
+                ),
+            )
         )
         # Compared to the cent: incomes are stored in 32 bits, so their total
         # can come out a fraction of a cent off.
-        income_over_standard_deduction = np.round(gross_income - threshold, 2) > 0
-
-        # Section 6012(a)(1)(A) and (B), from 2026 (and before 2018): no return
-        # is required when gross income is less than the exemption amount for
-        # each spouse plus the basic standard deduction, raised by one
-        # additional standard deduction for each spouse aged 65 or older
-        # (section 63(f)(1)). Blindness does not raise it, and gross income
-        # equal to it requires a return. The WFTCA contributed reform's bonus
-        # guaranteed deduction is an increase to the basic standard deduction
-        # (zero unless that reform is on).
-        #
-        # A married individual filing separately has no exception. With an
-        # exemption amount of zero, (A) reaches even an individual with no
-        # gross income, since no gross income is "less than" zero.
-        # For a filer who can be claimed as a dependent, basic_standard_deduction
-        # is already the section 63(c)(5) limited amount.
-        aged_count = tax_unit("aged_head", period).astype(int) + tax_unit(
-            "aged_spouse", period
-        ).astype(int)
-        basic_threshold = (
-            exemption_amount * tax_unit("head_spouse_count", period)
-            + tax_unit("basic_standard_deduction", period)
-            + tax_unit("bonus_guaranteed_deduction", period)
-            + aged_count * p.deductions.standard.aged_or_blind.amount[filing_status]
+        income_over_standard_deduction = (
+            np.round(gross_income - standard_deduction_threshold, 2) > 0
         )
-        # Section 6012(a)(1)(C)(ii): the (A) exception does not apply "to any
-        # individual ... for whom the standard deduction is zero under section
-        # 63(c)(6)". separate_filer_itemizes is PE-US's only 63(c)(6) path, so
-        # the threshold falls to the exemption amount, without the age
-        # addition, whatever the filing status.
-        no_exception = separate | tax_unit("separate_filer_itemizes", period)
         income_at_least_basic_threshold = (
-            np.round(
-                gross_income - where(no_exception, exemption_amount, basic_threshold),
-                2,
-            )
-            >= 0
+            np.round(gross_income - basic_threshold, 2) >= 0
         )
 
         # Section 6012(a)(1)(A)(iv), the joint-return exception, "shall not

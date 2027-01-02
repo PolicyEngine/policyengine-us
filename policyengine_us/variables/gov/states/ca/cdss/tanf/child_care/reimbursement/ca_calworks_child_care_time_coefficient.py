@@ -1,4 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.cdss.tanf.child_care.child_care_time._care_schedule import (
+    billed_time_category,
+    care_schedule,
+    reports_no_care,
+)
 
 
 class ca_calworks_child_care_time_coefficient(Variable):
@@ -10,22 +15,26 @@ class ca_calworks_child_care_time_coefficient(Variable):
     reference = "https://my.dpss.lacounty.gov/public/en/home/epolicy/program/child-care/regional-market-rate-ceilings.html"
 
     def formula(person, period, parameters):
-        time_category = person("ca_calworks_child_care_time_category", period)
-        time_categories = time_category.possible_values
-        hours_per_day = person("childcare_hours_per_day", period.this_year)
-        days_per_month = person("childcare_attending_days_per_month", period.this_year)
-        days_per_week = person("childcare_days_per_week", period.this_year)
-        # Weekly billing covers each week of the month; care reported through
-        # either shared attendance input implies care every week.
-        in_care = (days_per_week > 0) | (days_per_month > 0)
-        weeks_per_month = in_care * WEEKS_IN_YEAR / MONTHS_IN_YEAR
+        time_category = billed_time_category(person, period, parameters)
+        schedule = care_schedule(person, period, parameters)
+        # Weekly billing covers each week of the month. Days or weekly hours
+        # entered for the child imply care every week.
+        days = (schedule.days_per_week > 0) | (schedule.days_per_month > 0)
+        hours_alone = where(days | schedule.mixed_years, 0, schedule.hours_per_week)
+        weeks_per_month = (days | (hours_alone > 0)) * WEEKS_IN_YEAR / MONTHS_IN_YEAR
+        # With only the hours a week, count the fewest days that they fit in.
+        fewest_days = np.ceil(hours_alone / 24) * weeks_per_month
+        days_per_month = where(
+            schedule.days_per_month > 0, schedule.days_per_month, fewest_days
+        )
 
-        return select(
+        coefficient = select(
             [
-                time_category == time_categories.HOURLY,
-                time_category == time_categories.DAILY,
-                time_category == time_categories.WEEKLY,
+                time_category == "HOURLY",
+                time_category == "DAILY",
+                time_category == "WEEKLY",
             ],
-            [hours_per_day * days_per_month, days_per_month, weeks_per_month],
+            [schedule.hours_per_month, days_per_month, weeks_per_month],
             default=1,  # Monthly.
         )
+        return where(reports_no_care(person, period), 0, coefficient)

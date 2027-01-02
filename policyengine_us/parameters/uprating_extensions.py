@@ -271,8 +271,8 @@ AR_INCOME_TAX_INDEX = "gov.states.ar.tax.income.uprating"
 # us-ar:first-indexed-year-after-act-1-2026. Neither (a)(5) nor (d) names it.
 # DFA indexed newly enacted tables in its 2022-2024 cards, but lists unindexed
 # bounds in its withholding formula effective January 2026, before the
-# adjustment's August 2026 CPI window ends. We follow the cards' timing
-# pending DFA's 2026 card.
+# adjustment's August 2026 CPI window ends. DFA's 2026 card indexes Act 1's
+# tables for 2026 too.
 AR_FIRST_INDEXED_YEAR = 2026
 
 
@@ -853,6 +853,16 @@ def extend_mi_homestead_credit(parameters: ParameterNode, end_year: int) -> None
             adjusted = amount * Decimal(str(cpi(date))) / prior_cpi
             amount = 100 * (adjusted / 100).quantize(Decimal(1), rounding=ROUND_HALF_UP)
             parameter.update(start=instant(date), value=int(amount))
+
+    # MCL 211.27a(2)(a) caps annual growth at 5%. Use CPI-U as a proxy
+    # after the last published State Tax Commission multiplier.
+    index = credit.taxable_value_index
+    last_year = int(index.values_list[0].instant_str[:4])
+    for year in range(last_year + 1, end_year + 1):
+        date = f"{year}-01-01"
+        prior = f"{year - 1}-01-01"
+        multiplier = min(1.05, cpi(date) / cpi(prior))
+        index.update(start=instant(date), value=index(prior) * multiplier)
 
     # Table B's resource limit is the upper end of the last band with a
     # positive credit under the phase-out in MCL 206.520(8).
@@ -2203,7 +2213,10 @@ def _round_aca_applicable_percentage(rate: Fraction) -> float:
 def extend_aca_required_contribution_percentage(
     parameters: ParameterNode, end_year: int = 2100
 ) -> None:
-    """Project ACA applicable percentage tables after the last IRS-published year.
+    """Project ACA applicable percentages and employer coverage affordability.
+
+    Under 26 U.S.C. 36B(c)(2)(C)(iv), the employer affordability percentage
+    uses the same indexing method, starting from its own last published value.
 
     Under 26 U.S.C. 36B(b)(3)(A)(ii), Rev. Proc. 2014-37 sections 3-4,
     90 FR 27074 (June 25, 2025, final adoption at 90 FR 27169), and Rev. Proc.
@@ -2280,7 +2293,10 @@ def extend_aca_required_contribution_percentage(
             )
         return Fraction(Decimal(repr(raw)))
 
-    targets = (rcp.initial, rcp.final)
+    esi = getattr(parameters.gov.aca, "esi_affordability_percentage", None)
+    targets = [rcp.initial, rcp.final]
+    if esi is not None:
+        targets.append(esi)
     target_years = []
     for param in targets:
         last_year = last_year_of(param)
@@ -2294,10 +2310,12 @@ def extend_aca_required_contribution_percentage(
     if not active_targets:
         return
 
-    # Validate both active rate arrays before computing or writing either target.
+    # Validate all active rates before writing any projections.
     validated_bases = []
     for parameter, last_year, anchor_year in active_targets:
         raw_base_rates = parameter(f"{anchor_year}-01-01")
+        if parameter is esi:
+            raw_base_rates = [raw_base_rates]
         if not isinstance(raw_base_rates, (list, tuple)) or not raw_base_rates:
             raise ValueError(
                 f"{parameter.name} on {anchor_year}-01-01 must be a non-empty "
@@ -2360,7 +2378,10 @@ def extend_aca_required_contribution_percentage(
             projected = [
                 _round_aca_applicable_percentage(rate * ratio) for rate in base_rates
             ]
-            parameter.update(period=f"year:{year}-01-01:1", value=projected)
+            parameter.update(
+                period=f"year:{year}-01-01:1",
+                value=projected[0] if parameter is esi else projected,
+            )
         parameter.update(
             start=instant(f"{end_year}-01-01"),
             value=parameter(f"{end_year}-01-01"),

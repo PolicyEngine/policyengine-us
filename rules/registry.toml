@@ -134,6 +134,23 @@ job = "RestPython"
 invocation = "rest_python_shards.py run"
 
 [[rule]]
+id = "us.formulas.finite-number-defaults"
+category = "formulas"
+statement = "The default of every float variable is a finite number, because the web API publishes each default as JSON, which has no infinity."
+rationale = "policyengine_us/tests/code_health/test_variable_defaults.py"
+scope = ["policyengine_us/variables/**/*.py"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_us/tests/code_health/test_variable_defaults.py"]
+[[rule.ci]]
+workflow = ".github/workflows/python-tests.yaml"
+job = "RestPython"
+invocation = "rest_python_shards.py run"
+
+[[rule]]
 id = "us.formulas.military-retirement-readers"
 category = "formulas"
 statement = "Outside gov/irs and tax folders, code reads military_retirement_income, not military_retirement_pay, an income list names military_retirement_pay only together with the survivor annuities, and each dated list that counts pension income also counts military retirement. The test records the exceptions."
@@ -828,17 +845,17 @@ job = "RestPython"
 invocation = "rest_python_shards.py run"
 
 [[rule]]
-id = "us.ci.push-versioning-superseded"
+id = "us.ci.version-main"
 category = "ci"
-statement = "The release job skips its version change only when main already holds a later commit."
-rationale = "policyengine_us/tests/code_health/test_push_versioning_superseded.py"
-scope = [".github/workflows/push.yaml"]
+statement = "After a merge, main gets one version with every merge before it, once main is quiet or the first merge has waited for almost half an hour."
+rationale = "policyengine_us/tests/code_health/test_version_main.py"
+scope = [".github/workflows/push.yaml", ".github/version_main.py"]
 tier = "mechanical"
 status = "enforced"
 autofix = false
 [rule.enforcer]
 kind = "pytest"
-nodes = ["policyengine_us/tests/code_health/test_push_versioning_superseded.py"]
+nodes = ["policyengine_us/tests/code_health/test_version_main.py"]
 [[rule.ci]]
 workflow = ".github/workflows/python-tests.yaml"
 job = "RestPython"
@@ -1183,6 +1200,22 @@ path = "policyengine_us/variables/gov/hhs/medicaid/eligibility/long_term_care/fi
 finding = "policyengine_us.system.system"
 reason = "It asks whether the reform changed a variable's definition, and reads current law's parameter values."
 until = "Each place uses the variable's own value, or a variable defined for what it needs, or asks core whether the reform changed the definition (https://github.com/PolicyEngine/policyengine-us/issues/13051)."
+
+[[include.exception]]
+rule = "core.formulas.formula-functions"
+path = "policyengine_us/reforms/state_dependent_exemptions/repeal_state_dependent_exemptions.py"
+function = "create_repeal_state_dependent_exemptions.reform.apply.in_base_exemptions.formula"
+finding = "indiana.get_formula(period)(tax_unit, period, parameters)"
+reason = "The reform keeps the baseline's amount while the repeal isn't in effect. The formula that it replaces is the only place that has this amount, so it calls that formula."
+until = "The baseline and the reform share a function that both call."
+
+[[include.exception]]
+rule = "core.formulas.formula-functions"
+path = "policyengine_us/reforms/state_dependent_exemptions/repeal_state_dependent_exemptions.py"
+function = "create_repeal_state_dependent_exemptions.reform.apply.ma_income_tax_exemption_threshold.formula"
+finding = "massachusetts.get_formula(period)(tax_unit, period, parameters)"
+reason = "The reform keeps the baseline's amount while the repeal isn't in effect. The formula that it replaces is the only place that has this amount, so it calls that formula."
+until = "The baseline and the reform share a function that both call."
 
 [[include.exception]]
 rule = "core.formulas.formula-functions"

@@ -317,3 +317,163 @@
   # 29,500 - 2,400 = 27,100 first. 29,000 - 6,000 = 23,000 second.
   output:
     hud_adjusted_income: [27_100.0000, 23_000.0000]
+
+- name: Monthly ages limit a family bill to the six months before July.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *single
+    people:
+      parent: *parent
+      child: &july
+        age: 13
+        monthly_age: &half
+          2026-01: 12
+          2026-02: 12
+          2026-03: 12
+          2026-04: 12
+          2026-05: 12
+          2026-06: 12
+          2026-07: 13
+          2026-08: 13
+          2026-09: 13
+          2026-10: 13
+          2026-11: 13
+          2026-12: 13
+  # 30,000 - 500 - 2,400 * 6/12 = 28,300. 30% = 8,490. Aid = 10,800 - 8,490.
+  output: &six_months
+    hud_adjusted_income: 28_300.0000
+    hud_ttp: 8_490.0000
+    housing_assistance: 2_310.0000
+
+- name: Monthly ages limit the child's own charge to the six months before July.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *single
+    people:
+      parent: *parent
+      child: {<<: *july, pre_subsidy_childcare_expenses: 2_400}
+    spm_units: *individual
+  # 29,500 - 2,400 * 6/12 = 28,300. 30% = 8,490. Aid = 10,800 - 8,490.
+  output: *six_months
+
+- name: Monthly ages show only January qualifies.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *single
+    people:
+      parent: *parent
+      child:
+        age: 13
+        monthly_age:
+          <<: *half
+          2026-02: 13
+          2026-03: 13
+          2026-04: 13
+          2026-05: 13
+          2026-06: 13
+  # 30,000 - 500 - 2,400 * 1/12 = 29,300.
+  output: {hud_adjusted_income: 29_300.0000}
+
+- name: Monthly ages show all but December qualify.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *single
+    people:
+      parent: *parent
+      child:
+        age: 13
+        monthly_age: &eleven
+          <<: *half
+          2026-07: 12
+          2026-08: 12
+          2026-09: 12
+          2026-10: 12
+          2026-11: 12
+  # 30,000 - 500 - 2,400 * 11/12 = 27,300.
+  output: {hud_adjusted_income: 27_300.0000}
+
+- name: Monthly ages show the child is 12 all year despite yearly age 13.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *single
+    people:
+      parent: *parent
+      child:
+        age: 13
+        monthly_age: {<<: *eleven, 2026-12: 12}
+  # 30,000 - 500 - 2,400 * 12/12 = 27,100.
+  output: {hud_adjusted_income: 27_100.0000}
+
+- name: Monthly ages stop care in October despite yearly age 12.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *single
+    people:
+      parent: *parent
+      child:
+        age: 12
+        monthly_age: {<<: *half, 2026-07: 12, 2026-08: 12, 2026-09: 12}
+  # 30,000 - 500 - 2,400 * 9/12 = 27,700.
+  output: {hud_adjusted_income: 27_700.0000}
+
+- name: Monthly ages identify an eight-year-old beside a teen without a yearly age for the younger child.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *mixed
+    people:
+      parent: *parent
+      older: {age: 14}
+      young:
+        pre_subsidy_childcare_expenses: 6_000
+        monthly_age:
+          2026-01: 8
+          2026-02: 8
+          2026-03: 8
+          2026-04: 8
+          2026-05: 8
+          2026-06: 8
+          2026-07: 8
+          2026-08: 8
+          2026-09: 8
+          2026-10: 8
+          2026-11: 8
+          2026-12: 8
+    spm_units:
+      family: *siblings
+  # Only the teen gets the yearly dependent deduction. 30,000 - 500 - 6,000 = 23,500.
+  output: {hud_adjusted_income: 23_500.0000}
+
+- name: Monthly ages in the first home leave the second home at yearly age 13.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    people:
+      parent: *parent
+      child: *july
+      adult: *parent
+      other_child: {age: 13}
+  # 29,500 - 2,400 * 6/12 = 28,300 first. 29,500 - 0 second.
+  output:
+    hud_adjusted_income: [28_300.0000, 29_500.0000]
+
+- name: Monthly ages in the second home leave the first home at yearly age 13.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    people:
+      parent: *parent
+      child: {age: 13}
+      adult: *parent
+      other_child: *july
+  # 29,500 - 0 first. 29,500 - 2,400 * 6/12 = 28,300 second.
+  output:
+    hud_adjusted_income: [29_500.0000, 28_300.0000]

@@ -6,7 +6,10 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_earned_income 
     ssi_earned_income_before_nese_deduction,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
-    _ssi_spouse_index,
+    _co_resident_spouse_index,
+)
+from policyengine_us.variables.gov.states.mn.dhs.msa.mn_msa_living_arrangement import (
+    effective_arrangement,
 )
 
 
@@ -28,7 +31,8 @@ class mn_msa_gross_income(Variable):
     def formula(person, period, parameters):
         year = period.this_year
         earned = ssi_earned_income_before_nese_deduction(person, year, parameters)
-        spouse = _ssi_spouse_index(person, year)
+        # MSA keeps spouses without a residence a couple, as in msa_couple_total.
+        spouse = _co_resident_spouse_index(person, year)
         safe_spouse = np.maximum(spouse, 0)
         spouse_earned = where(spouse >= 0, earned[safe_spouse], 0)
         supplied_earned = annual_input(
@@ -52,6 +56,28 @@ class mn_msa_gross_income(Variable):
                 "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
                 "ssi_unearned_income_deemed_from_ineligible_parent_monthly",
             ],
+        )
+        # Exclude deemed income in the same months as mn_msa_person.
+        category = person("mn_msa_payment_category", period)
+        LA = category.possible_values
+        federal = person("ssi_federal_living_arrangement", period)
+        state_only_facility = (
+            (category == LA.MEDICAID_FACILITY)
+            & (effective_arrangement(person, period) != LA.UNSETTLED)
+            & (federal != federal.possible_values.MEDICAL_TREATMENT_FACILITY)
+        )
+        income -= where(
+            state_only_facility,
+            add(
+                person,
+                period,
+                [
+                    "ssi_earned_income_deemed_from_ineligible_spouse_monthly",
+                    "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
+                    "ssi_unearned_income_deemed_from_ineligible_parent_monthly",
+                ],
+            ),
+            0,
         )
         # MSA gross income is measured before deductions and disregards.
         # Its net-income calculation adopts SSI exclusions (256D.435),

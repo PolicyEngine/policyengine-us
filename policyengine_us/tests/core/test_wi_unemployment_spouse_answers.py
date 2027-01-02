@@ -104,3 +104,40 @@ def test_identical_replacement_keeps_claiming_parents_yes():
         simulation.calculate("wi_unemployment_compensation_subtraction", 2026)[0]
         == 1_500
     )
+
+
+@pytest.mark.parametrize(
+    "replacement, expected",
+    [
+        (None, [7_500, 7_500]),
+        ([False, True], [1_500, 7_500]),
+        ([True, True], [7_500, 7_500]),
+    ],
+)
+def test_six_month_replacement_answers_every_return(replacement, expected):
+    name = "eitc_spouses_lived_apart_last_six_months"
+    situation = {
+        "people": {
+            person: {
+                "age": {2026: age},
+                "is_separated": {2026: True},
+                "employment_income": {2026: 6_000},
+                "unemployment_compensation": {2026: 9_000},
+            }
+            for person, age in (("a", 35), ("b", 34))
+        },
+    }
+    for entity in ("marital_units", "tax_units", "families", "spm_units", "households"):
+        situation[entity] = {person: {"members": [person]} for person in ("a", "b")}
+    for home in situation["households"].values():
+        home["state_code"] = {2026: "WI"}
+    situation["tax_units"]["b"][name] = {2026: True}
+    simulation = Simulation(situation=situation)
+    if replacement is not None:
+        simulation.set_input(name, 2026, replacement)
+    # Schedule SB, box B subtracts half of 15,000 above a base of zero
+    # for an explicit no, or 12,000 for a blank or yes, from 9,000.
+    assert (
+        simulation.calculate("wi_unemployment_compensation_subtraction", 2026).tolist()
+        == expected
+    )

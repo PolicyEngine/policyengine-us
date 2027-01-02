@@ -1,0 +1,170 @@
+# Appendix A limits for two and three people are $3,151 and $3,981.
+# Tier II center cost is min(8,520 / 12, 20 x 38) = $710 per month.
+- name: Case 1, practice profit alone exceeds the two-person limit.
+  period: 2026
+  input: &home
+    people:
+      mother: &high {person_id: 1, age: 30, weekly_hours_worked_before_lsr: 40, sstb_self_employment_income: 60_000}
+      child: &care
+        person_id: 2
+        age: 4
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        wv_ccap_provider_type: CENTER
+        wv_ccap_quality_tier: TIER_II
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 8_520
+    tax_units: &two {unit: {members: [mother, child]}}
+    spm_units: *two
+    households: {home: {members: [mother, child], state_code: WV}}
+  # Section 5.2.2 counts $60,000 / 12 = $5,000 > $3,151.
+  output: {wv_ccap: 0.0000}
+
+- name: Case 2, practice profit sets the same fee as wages.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: &low {<<: *high, sstb_self_employment_income: 30_000}
+      child: *care
+  # $2,500 / $1,703.33 = 146.8%. (710 - 20 x 7.25) x 12 = $6,780.
+  output: {wv_ccap: 6_780.0000}
+
+- name: Case 3a, profit exactly at the limit qualifies.
+  period: 2026
+  input:
+    <<: *home
+    people: {mother: {<<: *high, sstb_self_employment_income: 37_812}, child: *care}
+  # $37,812 / 12 = $3,151. (710 - 20 x 9.25) x 12 = $6,300.
+  output: {wv_ccap: 6_300.0000}
+
+- name: Case 3b, profit one dollar a month above the limit.
+  period: 2026
+  input:
+    <<: *home
+    people: {mother: {<<: *high, sstb_self_employment_income: 37_824}, child: *care}
+  # $37,824 / 12 = $3,152 > $3,151.
+  output: {wv_ccap: 0.0000}
+
+- name: Case 4a, a practice loss cannot offset wages.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: {<<: *high, employment_income: 30_000, sstb_self_employment_income: -12_000}
+      child: *care
+  # Section 4.3.7 leaves $30,000 / 12 = $2,500. (710 - 20 x 7.25) x 12.
+  output: {wv_ccap: 6_780.0000}
+
+- name: Case 4b, zero practice profit leaves wages unchanged.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: &wages {<<: *high, employment_income: 30_000, sstb_self_employment_income: 0}
+      child: *care
+  # ($30,000 + 0) / 12 = $2,500. (710 - 20 x 7.25) x 12.
+  output: {wv_ccap: 6_780.0000}
+
+- name: Case 5, the existing treatment of other business losses remains.
+  period: 2026
+  input:
+    <<: *home
+    people: {mother: {<<: *low, self_employment_income: -12_000}, child: *care}
+  # ($30,000 - $12,000) / 12 = $1,500 pending a separate §4.3.7 fix.
+  output: {wv_ccap_countable_income: {2026-06: 1_500.0000}}
+
+- name: Case 6, both named parents live with the child.
+  period: 2026
+  input: &parents
+    people:
+      mother: *wages
+      child: {<<: *care, parent_1_id: 1, parent_2_id: 3}
+      other: &other {<<: *low, person_id: 3, age: 32}
+    tax_units: {a: {members: [mother, child]}, b: {members: [other]}}
+    spm_units: &three {unit: {members: [mother, child, other]}}
+    households: {home: {members: [mother, child, other], state_code: WV}}
+  # ($30,000 + $30,000) / 12 = $5,000 > $3,981.
+  output: {wv_ccap: 0.0000}
+
+- name: Case 7, the second parent is absent and the other adult is excluded.
+  period: 2026
+  input:
+    <<: *parents
+    people:
+      mother: *wages
+      child: {<<: *care, parent_1_id: 1, parent_2_id: 9}
+      other: *other
+  # Only $30,000 / 12 = $2,500 counts. (710 - 20 x 7.25) x 12.
+  output: {wv_ccap: 6_780.0000}
+
+- name: Case 8, a dependent teenager's practice profit is excluded.
+  period: 2026
+  input:
+    <<: *parents
+    people:
+      mother: {<<: *wages, age: 40, employment_income: 36_000}
+      child: *care
+      other: {<<: *other, age: 16, is_tax_unit_dependent: true, sstb_self_employment_income: 6_000}
+    tax_units: *three
+  # Section 5.2.5.11 leaves $3,000 for three. (710 - 20 x 4.25) x 12.
+  output: {wv_ccap: 7_500.0000}
+
+- name: Case 9, TANF enrollment preserves income eligibility.
+  period: 2026
+  input:
+    <<: *home
+    spm_units: {unit: {members: [mother, child], is_tanf_enrolled: true}}
+  # TANF bypasses the limit even though $60,000 / 12 > $3,151.
+  output: {wv_ccap_income_eligible: {2026-06: true}}
+
+- name: Case 10, profit counts before the October 2024 family rules.
+  period: 2024-06
+  input:
+    <<: *home
+    people:
+      mother: {person_id: {2024: 1}, age: {2024: 30}, weekly_hours_worked_before_lsr: {2024: 40}, sstb_self_employment_income: {2024: 60_000}}
+      child:
+        person_id: {2024: 2}
+        age: {2024: 4}
+        is_tax_unit_dependent: {2024: true}
+        immigration_status: {2024: CITIZEN}
+        wv_ccap_provider_type: CENTER
+        wv_ccap_quality_tier: TIER_II
+        childcare_attending_days_per_month: {2024: 20}
+        pre_subsidy_childcare_expenses: {2024: 8_520}
+    households: {home: {members: [mother, child], state_code: {2024: WV}}}
+  # The January 2024 list includes self-employment. $60,000 / 12 = $5,000.
+  output: {wv_ccap_countable_income: 5_000.0000}
+
+- name: Case 11a, separate households with high profit, moderate profit and wages.
+  period: 2026
+  input: &batch
+    people: {a: *high, b: *care, c: *low, d: *care, e: *wages, f: *care}
+    tax_units: &units {one: {members: [a, b]}, two: {members: [c, d]}, three: {members: [e, f]}}
+    spm_units: *units
+    households:
+      one: {members: [a, b], state_code: WV}
+      two: {members: [c, d], state_code: WV}
+      three: {members: [e, f], state_code: WV}
+  # $5,000 exceeds $3,151. Both $2,500 homes get (710 - 20 x 7.25) x 12.
+  output: {wv_ccap: [0.0000, 6_780.0000, 6_780.0000]}
+
+- name: Case 11b, reversing household order preserves each award.
+  period: 2026
+  input:
+    <<: *batch
+    people: {a: *wages, b: *care, c: *low, d: *care, e: *high, f: *care}
+  # Both $2,500 homes get (710 - 20 x 7.25) x 12. $5,000 exceeds $3,151.
+  output: {wv_ccap: [6_780.0000, 6_780.0000, 0.0000]}
+
+- name: From December 2026 another business loss cannot offset practice profit.
+  period: 2026
+  input:
+    <<: *home
+    people: {mother: {<<: *low, self_employment_income: -12_000}, child: *care}
+  # §4.3.7 changes income from (30,000 - 12,000) / 12 to 30,000 / 12.
+  # Subtract 20 x $4.25 then 20 x $7.25 from $710. 11 x 625 + 565 = 7,440.
+  output:
+    wv_ccap_countable_income: {2026-11: 1_500.0000, 2026-12: 2_500.0000}
+    wv_ccap: {2026-11: 625.0000, 2026-12: 565.0000, 2026: 7_440.0000}

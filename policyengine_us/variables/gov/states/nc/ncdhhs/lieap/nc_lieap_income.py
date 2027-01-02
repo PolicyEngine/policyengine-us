@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 class nc_lieap_income(Variable):
@@ -41,12 +44,8 @@ class nc_lieap_income(Variable):
         # the model tests. A household shows them when it applies. Any household can
         # apply from January 1 through March 31 while funds last, and households with
         # a person aged 60 or over or a disabled person with DAAS services also in
-        # December (Section 300.02 A, pages 1-2). The model reads December for
-        # everybody, as it does in SNAP's disability status below. Flags count when
-        # true in one of these months, and amounts when positive.
-        months = [
-            period.first_month.offset(number, "month") for number in (0, 1, 2, 11)
-        ]
+        # the preceding December (Section 300.02 A, pages 1-2).
+        months = [period.first_month.offset(number, "month") for number in (0, 1, 2)]
         listed = np.logical_or.reduce(
             [
                 add(person, month, [program]) > 0
@@ -54,6 +53,31 @@ class nc_lieap_income(Variable):
                 for program in p.medical_deduction_programs
             ]
         )
+        elderly = person("age", period) >= p.elderly_age
+        # Annual age is reached by year end. For the December opening
+        # (300.02 A), prefer each member's reported age that month.
+        december = period.first_month.offset(-1, "month")
+        december_age = person("age", period) - 1
+        entered_age = reported(person, "monthly_age", december)
+        if np.any(entered_age):
+            december_age = where(
+                entered_age, person("monthly_age", december), december_age
+            )
+        december_eligible = spm_unit.any(
+            included
+            & (
+                (december_age >= p.elderly_age)
+                | person("nc_lieap_is_daas_disabled", period)
+            )
+        )
+        # Only SSI has monthly entries. Leave missing prior-year amounts unknown
+        # instead of simulating benefits for the preceding year.
+        for name in ("receives_ssi", "ssi"):
+            entered = spm_unit.project(december_eligible) & reported(
+                person, name, december
+            )
+            if np.any(entered):
+                listed |= entered & (person(name, december) > 0)
         federal_or_military = person(
             "receives_permanent_federal_or_military_disability_retirement", period
         )
@@ -68,12 +92,13 @@ class nc_lieap_income(Variable):
             | person("is_permanently_and_totally_disabled", period)
             | federal_or_military
         )
-        # A household can enter SNAP's disability status itself. That status also
-        # counts federal and military disability retirement, which the manual
-        # doesn't name.
-        snap_disabled = person("is_usda_disabled", period) & ~federal_or_military
+        # Only accept an entered SNAP status. Its formula also counts SSI outside
+        # the season and survivors without a disability of their own.
+        snap_disabled = reported(person, "is_usda_disabled", period)
+        if np.any(snap_disabled):
+            snap_disabled &= person("is_usda_disabled", period) & ~federal_or_military
         specified = (
-            (person("age", period) >= p.elderly_age)
+            elderly
             | listed
             | disabled_survivor
             | snap_disabled

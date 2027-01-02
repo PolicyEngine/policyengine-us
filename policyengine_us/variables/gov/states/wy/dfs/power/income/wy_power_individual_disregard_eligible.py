@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.wy.dfs.power.income.wy_power_student_earnings_exempt import (
-    secondary_pupil,
-)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
 )
@@ -13,15 +10,17 @@ class wy_power_individual_disregard_eligible(Variable):
     label = "Eligible for Wyoming POWER's individual worker disregard"
     definition_period = MONTH
     reference = (
-        "https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-900-extended-menu/"
+        "https://dfs.wyo.gov/accordions/snap-and-power-policy-manual-900-extended-menu/",
+        "https://wyoleg.gov/statutes/compress/title42.pdf#page=10",
     )
     documentation = (
         "DFS §906.B.1 covers eligible workers including caretaker "
         "relatives. Infer applicant status for adults and parents, and "
         "for the sole member of a unit. If the adults receive SSI, infer "
-        "it for the children who are left. Treat minors and 18-year-old "
-        "secondary students living with their parents in the unit as "
-        "children unless their own child lives with them. Supply eligibility "
+        "it for the children who are left. Treat minors living with their "
+        "parents in the unit as children unless their own child lives with "
+        "them. A secondary student of 18 is a working recipient with an "
+        "allowance of their own. Supply eligibility "
         "directly when these roles differ."
     )
     defined_for = StateCode.WY
@@ -36,7 +35,7 @@ class wy_power_individual_disregard_eligible(Variable):
         with_parent = ((first >= 0) & (unit[first] == unit) & member[first]) | (
             (second >= 0) & (unit[second] == unit) & member[second]
         )
-        child = (age < 18) | ((age == 18) & secondary_pupil(person, period))
+        child = age < 18
         adult = (age >= 18) | person("is_parent", year)
         only_children_left = person.spm_unit.any(~member) & ~person.spm_unit.any(
             member & adult

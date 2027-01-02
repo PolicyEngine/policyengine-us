@@ -1,0 +1,1221 @@
+# LAC 28:CLXV.103 and 509.A.5.a. In June 2026, $24,000 / 12 = $2,000,
+# 29% of $6,869.59 for three. No fee, so 22 x $31.50 = $693 per child.
+- name: Case 1, zero hours alone answer nothing.
+  # A grandparent claims the parent and the child. A parent in training enters 0
+  # hours of work too, so only the grandparent's 40 >= 20 count: 22 x $31.50.
+  period: 2026-06
+  input: &home
+    people: &family
+      grandparent: &grandparent
+        person_id: {2026: 1}
+        age: {2026: 50}
+        employment_income: {2026: 24_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        tax_unit_role_input: {2026: HEAD}
+      parent: &parent
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+        age: {2026: 25}
+        weekly_hours_worked_before_lsr: {2026: 0}
+        tax_unit_role_input: {2026: DEPENDENT}
+      child: &child
+        <<: &unlinked
+          person_id: {2026: 3}
+          age: {2026: 4}
+          childcare_hours_per_week: {2026: 40}
+          pre_subsidy_childcare_expenses: {2026: 15_600}
+          tax_unit_role_input: {2026: DEPENDENT}
+        parent_1_id: {2026: 2}
+    tax_units: {return: &three {members: [grandparent, parent, child]}}
+    spm_units: {home: *three}
+    households:
+      home: {<<: *three, state_code: {2026: LA}}
+  output:
+    la_ccap_activity_eligible: true
+    la_ccap: 693.0000
+
+- name: Case 2, the parent says no to training.
+  # Either parent field identifies the parent. 0 < 20 hours and no training, $0.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: &idle {<<: *parent, is_in_work_program: false}
+      child: {<<: *unlinked, parent_2_id: {2026: 2}}
+  output: &denied
+    la_ccap_activity_eligible: false
+    la_ccap: 0.0000
+
+- name: Case 3, exactly 20 hours.
+  # $7,600 / (52 x 20) exceeds $7.25. No fee, 22 x $31.50.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: &working
+        <<: *parent
+        weekly_hours_worked_before_lsr: {2026: 20}
+        employment_income: {2026: 7_600}
+  output: &paid
+    la_ccap_activity_eligible: true
+    la_ccap: 693.0000
+
+- name: Case 4, one hour short.
+  # 19 < 20 even at the same pay, so $0.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *working, weekly_hours_worked_before_lsr: {2026: 19}}
+  output: *denied
+
+- name: Case 5, full-time student.
+  # Full-time study excuses the 20 hours.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, is_full_time_student: {2026: true}}
+  output: &passes {la_ccap_activity_eligible: true}
+
+- name: Case 6, full-time college.
+  # College study can satisfy the requirement despite 0 work hours.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: &college {<<: *parent, is_full_time_college_student: {2026: true}}
+  output: *passes
+
+- name: Case 7, part-time college.
+  # Study hours are unknown, so 0 work hours cannot establish a shortfall.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, is_part_time_college_student: {2026: true}}
+  output: *passes
+
+- name: Case 8, secondary school.
+  # Education could supply the missing 20 hours.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, is_in_secondary_school: {2026: true}}
+  output: *passes
+
+- name: Case 9, disability.
+  # Disability may excuse all 20 hours.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, is_disabled: {2026: true}}
+  output: *passes
+
+- name: Case 10, permanent and total disability.
+  # The parent may be exempt even with 0 hours.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, is_permanently_and_totally_disabled: {2026: true}}
+  output: *passes
+
+- name: Case 11, unable to care for self.
+  # The grandparent's 40 hours exceed 20 if the parent needs care.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, is_incapable_of_self_care: {2026: true}}
+  output: *passes
+
+- name: Case 12, pay without hours.
+  # $5,000 leaves weekly hours unknown. Keep 22 x $31.50.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, employment_income: {2026: 5_000}}
+  output: *paid
+
+- name: Case 13, verified hours meet the minimum.
+  # 40 and 20 both meet 20.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      grandparent: &verified {<<: *grandparent, la_ccap_minimum_wage_weekly_hours: 40}
+      parent: {<<: *parent, la_ccap_minimum_wage_weekly_hours: 20}
+  output: *passes
+
+- name: Case 14, only ten of forty hours count.
+  # 10 verified hours < 20 despite 40 total.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      grandparent: *verified
+      parent:
+        <<: *parent
+        employment_income: {2026: 5_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        la_ccap_minimum_wage_weekly_hours: 10
+  output: {la_ccap_activity_eligible: false}
+
+- name: Case 15, child names no parent.
+  # Only the grandparent is known to be responsible. 40 >= 20, 22 x $31.50.
+  period: 2026-06
+  input:
+    <<: *home
+    people: {<<: *family, child: *unlinked}
+  output: *paid
+
+- name: Case 16, two children name different parents.
+  # Cannot split the household, so keep 2 x 22 x $31.50.
+  period: 2026-06
+  input: &two_children
+    people:
+      <<: *family
+      older:
+        <<: &older
+          person_id: {2026: 4}
+          age: {2026: 6}
+          parent_1_id: {2026: 2}
+          childcare_hours_per_week: {2026: 40}
+          pre_subsidy_childcare_expenses: {2026: 15_600}
+          tax_unit_role_input: {2026: DEPENDENT}
+        parent_1_id: {2026: 1}
+    tax_units: {return: &four {members: [grandparent, parent, child, older]}}
+    spm_units: {home: *four}
+    households:
+      home: {<<: *four, state_code: {2026: LA}}
+  output:
+    la_ccap_activity_eligible: true
+    la_ccap: 1_386.0000
+
+- name: Case 17, both children name a parent without training.
+  # 0 < 20 hours for their common parent, so both lose aid.
+  period: 2026-06
+  input:
+    <<: *two_children
+    people: {<<: *family, parent: *idle, older: *older}
+  output: *denied
+
+- name: Case 18, parent aged 17.
+  # 17 < 18, so the grandparent's 40 hours suffice.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, age: {2026: 17}}
+  output: *passes
+
+- name: Case 19, parent files separately.
+  # As a filer the parent already fails with 0 < 20 hours.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, tax_unit_role_input: {2026: HEAD}}
+    tax_units:
+      first: {members: [grandparent, child]}
+      second: {members: [parent]}
+  output: *denied
+
+- name: Case 20, father claims the child and grandparent claims the mother without training.
+  # Father's 40 hours cannot replace the mother's missing 20.
+  period: 2026-06
+  input: &two_parents
+    people: &with_father
+      <<: *family
+      parent: *idle
+      child: {<<: *child, parent_2_id: {2026: 4}}
+      father:
+        <<: *grandparent
+        person_id: {2026: 4}
+        age: {2026: 27}
+        employment_income: {2026: 26_400}
+    tax_units:
+      first: {members: [grandparent, parent]}
+      second: {members: [father, child]}
+    spm_units: {home: &both {members: [grandparent, parent, child, father]}}
+    households:
+      home: {<<: *both, state_code: {2026: LA}}
+  output: *denied
+
+- name: Case 21, both parents work.
+  # 20 and 40 hours qualify. No fee, 22 x $31.50.
+  period: 2026-06
+  input:
+    <<: *two_parents
+    people: {<<: *with_father, parent: *working}
+  output: *paid
+
+- name: Case 22, March 2025.
+  # Before the April edition only the grandparent's 40 >= 20 is tested.
+  period: 2025-03
+  input: &earlier
+    <<: *home
+    people:
+      grandparent:
+        person_id: {2025: 1}
+        age: {2025: 50}
+        employment_income: {2025: 24_000}
+        weekly_hours_worked_before_lsr: {2025: 40}
+        tax_unit_role_input: {2025: HEAD}
+      parent:
+        person_id: {2025: 2}
+        parent_1_id: {2025: 1}
+        age: {2025: 25}
+        weekly_hours_worked_before_lsr: {2025: 0}
+        tax_unit_role_input: {2025: DEPENDENT}
+      child:
+        person_id: {2025: 3}
+        parent_1_id: {2025: 2}
+        age: {2025: 4}
+        childcare_hours_per_week: {2025: 40}
+        pre_subsidy_childcare_expenses: {2025: 15_600}
+        tax_unit_role_input: {2025: DEPENDENT}
+    households:
+      home: {<<: *three, state_code: {2025: LA}}
+  output: *passes
+
+- name: Case 23, a no to full-time study in 2025.
+  # The test of the claimed parent starts in April, so 3 x $693 = $2,079.
+  period: 2025
+  input:
+    <<: *earlier
+    people:
+      grandparent:
+        person_id: {2025: 1}
+        age: {2025: 50}
+        employment_income: {2025: 24_000}
+        weekly_hours_worked_before_lsr: {2025: 40}
+        tax_unit_role_input: {2025: HEAD}
+      parent:
+        person_id: {2025: 2}
+        parent_1_id: {2025: 1}
+        age: {2025: 25}
+        weekly_hours_worked_before_lsr: {2025: 0}
+        is_full_time_student: {2025: false}
+        tax_unit_role_input: {2025: DEPENDENT}
+      child:
+        person_id: {2025: 3}
+        parent_1_id: {2025: 2}
+        age: {2025: 4}
+        childcare_hours_per_week: {2025: 40}
+        pre_subsidy_childcare_expenses: {2025: 15_600}
+        tax_unit_role_input: {2025: DEPENDENT}
+  output:
+    la_ccap: 2_079.0000
+    la_ccap_eligible: {2025-03: true, 2025-04: false}
+
+- name: Case 24, a full-time student in a separate home.
+  # 0 and no training fail, 20 passes, college study protects the third, 40 passes.
+  period: 2026-06
+  input:
+    people:
+      <<: *family
+      parent: *idle
+      g2: &g2 {<<: *grandparent, person_id: {2026: 4}}
+      p2: &p2 {<<: *working, person_id: {2026: 5}, parent_1_id: {2026: 4}}
+      c2: &c2 {<<: *child, person_id: {2026: 6}, parent_1_id: {2026: 5}}
+      g3: &g3 {<<: *grandparent, person_id: {2026: 7}}
+      p3: &p3 {<<: *college, person_id: {2026: 8}, parent_1_id: {2026: 7}}
+      c3: &c3 {<<: *child, person_id: {2026: 9}, parent_1_id: {2026: 8}}
+      single: &single
+        <<: *grandparent
+        person_id: {2026: 10}
+        age: {2026: 30}
+        is_full_time_student: {2026: true}
+      toddler: &toddler
+        <<: *child
+        person_id: {2026: 11}
+        parent_1_id: {2026: 10}
+        age: {2026: 3}
+    tax_units: &forward
+      a: *three
+      b: &b {members: [g2, p2, c2]}
+      c: &c {members: [g3, p3, c3]}
+      d: &d {members: [single, toddler]}
+    spm_units: *forward
+    households:
+      a: &ha {<<: *three, state_code: {2026: LA}}
+      b: &hb {<<: *b, state_code: {2026: LA}}
+      c: &hc {<<: *c, state_code: {2026: LA}}
+      d: &hd {<<: *d, state_code: {2026: LA}}
+  output:
+    la_ccap_activity_eligible: [false, true, true, true]
+
+- name: Case 25, the same families in reverse.
+  # 40, college and 20 pass. Only the last parent's 0 without training fails.
+  period: 2026-06
+  input:
+    people:
+      single: *single
+      toddler: *toddler
+      g3: *g3
+      p3: *p3
+      c3: *c3
+      g2: *g2
+      p2: *p2
+      c2: *c2
+      grandparent: *grandparent
+      parent: *idle
+      child: *child
+    tax_units: &reverse {d: *d, c: *c, b: *b, a: *three}
+    spm_units: *reverse
+    households: {d: *hd, c: *hc, b: *hb, a: *ha}
+  output:
+    la_ccap_activity_eligible: [true, true, true, false]
+
+- name: Case 26, the household reports meeting the activity test.
+  # The report can cover approved training or a job-search waiver under §509.A.5.e.
+  period: 2026-06
+  input:
+    <<: *home
+    spm_units:
+      home: &reported {<<: *three, meets_ccdf_activity_test: {2026: true}}
+  output: *paid
+
+- name: Case 27, both children name a parent with reported activity.
+  # The report covers both children, so 2 x 22 x $31.50.
+  period: 2026-06
+  input:
+    <<: *two_children
+    people: {<<: *family, older: *older}
+    spm_units:
+      home: {<<: *four, meets_ccdf_activity_test: {2026: true}}
+  output:
+    la_ccap_activity_eligible: true
+    la_ccap: 1_386.0000
+
+- name: Case 28, monthly work program participation.
+  # Training can meet §509.A.5 without paid work.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, is_in_work_program: true}
+  output: *paid
+
+- name: Case 29, ten hours of work and ten of training.
+  # $4,000 / 520 exceeds $7.25 and training can cover the remaining hours.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent:
+        <<: *parent
+        employment_income: {2026: 4_000}
+        weekly_hours_worked_before_lsr: {2026: 10}
+        weekly_snap_work_program_hours: {2026: 10}
+  output: *paid
+
+- name: Case 30, ten hours of work alone.
+  # Without training the same 10 hours fall short of 20.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent:
+        <<: *parent
+        employment_income: {2026: 4_000}
+        weekly_hours_worked_before_lsr: {2026: 10}
+  output: *denied
+
+- name: Case 31, technical school.
+  # Technical study may meet the education requirement.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, technical_institution_student: {2026: true}}
+  output: *passes
+
+- name: Case 32, four-year college.
+  # College attendance leaves qualifying study hours open.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, four_year_college_student: {2026: true}}
+  output: *passes
+
+- name: Case 33, SNAP work incentive student.
+  # This student entry can indicate qualifying education.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, is_snap_work_incentive_student: {2026: true}}
+  output: *passes
+
+- name: Case 34, partnership earnings without usual hours.
+  # $8,200 can cover 20 hours a week at $7.25.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: &partner
+        <<: *parent
+        partnership_income: {2026: 8_200}
+        partnership_self_employment_net_earnings: {2026: 8_200}
+  output: *paid
+
+- name: Case 35, partnership earnings with ten usual hours.
+  # The stated 10 hours fall short regardless of earnings.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *partner, weekly_hours_worked_before_lsr: {2026: 10}}
+  output: *denied
+
+- name: Case 36, work last week without usual hours.
+  # Last week's work leaves the usual weekly average open.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, hours_worked_last_week: {2026: 20}}
+  output: *paid
+
+- name: Case 37, monthly work without usual hours.
+  # An override of calculated monthly hours also shows work.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {<<: *parent, monthly_hours_worked: {2026: 87}}
+  output: *paid
+
+- name: Case 38, the grandparent has no work.
+  # The household report does not excuse a filer from the existing test.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      grandparent:
+        <<: *grandparent
+        employment_income: {2026: 0}
+        weekly_hours_worked_before_lsr: {2026: 0}
+    spm_units: {home: *reported}
+  output: {la_ccap_activity_eligible: false}
+
+- name: Case 39, activity reported in April 2025.
+  # The report applies from the first month of the claimed parent test.
+  period: 2025-04
+  input:
+    <<: *earlier
+    spm_units:
+      home: {<<: *three, meets_ccdf_activity_test: {2025: true}}
+  output: *passes
+
+- name: Case 40, only the first family reports activity.
+  # Both parents work 10 < 20 hours. The report gives the first 22 x $31.50.
+  period: 2026-06
+  input:
+    people:
+      <<: *family
+      parent: &ten {<<: *parent, weekly_hours_worked_before_lsr: {2026: 10}}
+      g2: *g2
+      p2: &ten_second {<<: *ten, person_id: {2026: 5}, parent_1_id: {2026: 4}}
+      c2: *c2
+    tax_units: {a: *three, b: *b}
+    spm_units: {a: *reported, b: *b}
+    households: {a: *ha, b: *hb}
+  output: {la_ccap: [693.0000, 0.0000]}
+
+- name: Case 41, only the second family reports activity.
+  # Reversing the order must keep the report with its own family.
+  period: 2026-06
+  input:
+    people:
+      g2: *g2
+      p2: *ten_second
+      c2: *c2
+      grandparent: *grandparent
+      parent: *ten
+      child: *child
+    tax_units: {b: *b, a: *three}
+    spm_units: {b: *b, a: *reported}
+    households: {b: *hb, a: *ha}
+  output: {la_ccap: [0.0000, 693.0000]}
+
+- name: Case 42, disability benefits beside a no to training.
+  # Section 509.A.5.a: receipt of SSDI or SSI establishes the disability, and so
+  # does a veterans' rating of at least 70%. ($24,000 + $6,000) / 12 = $2,500 is
+  # 36% of $6,869.59, no fee, so 22 x $31.50. Maine's entry for a rating of 100%
+  # counts like the others. The last family gets no benefit.
+  period: 2026-06
+  input:
+    people:
+      g1: {<<: *grandparent, person_id: {2026: 1}}
+      p1: {<<: *idle, person_id: {2026: 2}, parent_1_id: {2026: 1}, social_security_disability: {2026: 6_000}}
+      c1: {<<: *child, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+      g2: {<<: *grandparent, person_id: {2026: 4}}
+      p2: {<<: *idle, person_id: {2026: 5}, parent_1_id: {2026: 4}, ssi: 500}
+      c2: {<<: *child, person_id: {2026: 6}, parent_1_id: {2026: 5}}
+      g3: {<<: *grandparent, person_id: {2026: 7}}
+      p3: {<<: *idle, person_id: {2026: 8}, parent_1_id: {2026: 7}, receives_ssi: true}
+      c3: {<<: *child, person_id: {2026: 9}, parent_1_id: {2026: 8}}
+      g4: {<<: *grandparent, person_id: {2026: 10}}
+      p4: {<<: *idle, person_id: {2026: 11}, parent_1_id: {2026: 10}, is_fully_disabled_service_connected_veteran: {2026: true}}
+      c4: {<<: *child, person_id: {2026: 12}, parent_1_id: {2026: 11}}
+      g6: {<<: *grandparent, person_id: {2026: 16}}
+      p6: {<<: *idle, person_id: {2026: 17}, parent_1_id: {2026: 16}, is_service_connected_disabled_veteran: {2026: true}, is_va_100_percent_permanent_service_connected_disabled_veteran: {2026: true}}
+      c6: {<<: *child, person_id: {2026: 18}, parent_1_id: {2026: 17}}
+      g5: {<<: *grandparent, person_id: {2026: 13}}
+      p5: {<<: *idle, person_id: {2026: 14}, parent_1_id: {2026: 13}, social_security_disability: {2026: 0}}
+      c5: {<<: *child, person_id: {2026: 15}, parent_1_id: {2026: 14}}
+    tax_units: &benefits
+      f1: &benefits1 {members: [g1, p1, c1]}
+      f2: &benefits2 {members: [g2, p2, c2]}
+      f3: &benefits3 {members: [g3, p3, c3]}
+      f4: &benefits4 {members: [g4, p4, c4]}
+      f6: &benefits6 {members: [g6, p6, c6]}
+      f5: &benefits5 {members: [g5, p5, c5]}
+    spm_units: *benefits
+    households:
+      f1: {<<: *benefits1, state_code: {2026: LA}}
+      f2: {<<: *benefits2, state_code: {2026: LA}}
+      f3: {<<: *benefits3, state_code: {2026: LA}}
+      f4: {<<: *benefits4, state_code: {2026: LA}}
+      f6: {<<: *benefits6, state_code: {2026: LA}}
+      f5: {<<: *benefits5, state_code: {2026: LA}}
+  output:
+    la_ccap: [693.0000, 693.0000, 693.0000, 693.0000, 693.0000, 0.0000]
+
+- name: Case 43, training entered for another program beside a no to a disability.
+  # Training of 20 hours meets 509.A.5.a.ii. Each entry can stand for it, so
+  # 22 x $31.50. The last family enters 0 hours.
+  period: 2026-06
+  input:
+    people:
+      g1: {<<: *grandparent, person_id: {2026: 1}}
+      p1: {<<: &able {<<: *parent, is_disabled: {2026: false}}, person_id: {2026: 2}, parent_1_id: {2026: 1}, is_snap_employment_training_student: {2026: true}}
+      c1: {<<: *child, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+      g2: {<<: *grandparent, person_id: {2026: 4}}
+      p2: {<<: *able, person_id: {2026: 5}, parent_1_id: {2026: 4}, is_snap_employment_training_or_work_incentive_student: {2026: true}}
+      c2: {<<: *child, person_id: {2026: 6}, parent_1_id: {2026: 5}}
+      g3: {<<: *grandparent, person_id: {2026: 7}}
+      p3: {<<: *able, person_id: {2026: 8}, parent_1_id: {2026: 7}, is_snap_work_program_participant: true}
+      c3: {<<: *child, person_id: {2026: 9}, parent_1_id: {2026: 8}}
+      g4: {<<: *grandparent, person_id: {2026: 10}}
+      p4: {<<: *able, person_id: {2026: 11}, parent_1_id: {2026: 10}, medicaid_community_engagement_work_program_hours: {2026: 87}}
+      c4: {<<: *child, person_id: {2026: 12}, parent_1_id: {2026: 11}}
+      g5: {<<: *grandparent, person_id: {2026: 13}}
+      p5: {<<: *able, person_id: {2026: 14}, parent_1_id: {2026: 13}, medicaid_community_engagement_less_than_half_time_education_hours: {2026: 87}}
+      c5: {<<: *child, person_id: {2026: 15}, parent_1_id: {2026: 14}}
+      g6: {<<: *grandparent, person_id: {2026: 16}}
+      p6: {<<: *able, person_id: {2026: 17}, parent_1_id: {2026: 16}, medicaid_community_engagement_work_program_hours: {2026: 0}}
+      c6: {<<: *child, person_id: {2026: 18}, parent_1_id: {2026: 17}}
+    tax_units: &programs
+      f1: &programs1 {members: [g1, p1, c1]}
+      f2: &programs2 {members: [g2, p2, c2]}
+      f3: &programs3 {members: [g3, p3, c3]}
+      f4: &programs4 {members: [g4, p4, c4]}
+      f5: &programs5 {members: [g5, p5, c5]}
+      f6: &programs6 {members: [g6, p6, c6]}
+    spm_units: *programs
+    households:
+      f1: {<<: *programs1, state_code: {2026: LA}}
+      f2: {<<: *programs2, state_code: {2026: LA}}
+      f3: {<<: *programs3, state_code: {2026: LA}}
+      f4: {<<: *programs4, state_code: {2026: LA}}
+      f5: {<<: *programs5, state_code: {2026: LA}}
+      f6: {<<: *programs6, state_code: {2026: LA}}
+  output:
+    la_ccap: [693.0000, 693.0000, 693.0000, 693.0000, 693.0000, 0.0000]
+
+- name: Case 44, another family's later months.
+  # The first parent's last entry is June's yes and stands until December,
+  # 12 x $693 = $8,316. The second enters a yes from July on. Nothing
+  # answers before, so the earlier result stays, 12 x $693. The third stops in
+  # July, but §§512.A and 519 preserve January certification for at least
+  # 12 months, so 12 x $693 = $8,316 for that family too.
+  period: 2026
+  input:
+    people:
+      g1: {<<: *grandparent, person_id: {2026: 1}}
+      p1: {<<: *parent, person_id: {2026: 2}, parent_1_id: {2026: 1}, is_in_work_program: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true}}
+      c1: {<<: *child, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+      g2: {<<: *grandparent, person_id: {2026: 4}}
+      p2: {<<: *parent, person_id: {2026: 5}, parent_1_id: {2026: 4}, is_in_work_program: {2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      c2: {<<: *child, person_id: {2026: 6}, parent_1_id: {2026: 5}}
+      g3: {<<: *grandparent, person_id: {2026: 7}}
+      p3: {<<: *parent, person_id: {2026: 8}, parent_1_id: {2026: 7}, is_in_work_program: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      c3: {<<: *child, person_id: {2026: 9}, parent_1_id: {2026: 8}}
+    tax_units: &months
+      f1: &months1 {members: [g1, p1, c1]}
+      f2: &months2 {members: [g2, p2, c2]}
+      f3: &months3 {members: [g3, p3, c3]}
+    spm_units: *months
+    households:
+      f1: {<<: *months1, state_code: {2026: LA}}
+      f2: {<<: *months2, state_code: {2026: LA}}
+      f3: {<<: *months3, state_code: {2026: LA}}
+  output:
+    la_ccap: [8_316.0000, 8_316.0000, 8_316.0000]
+
+- name: Case 45, the same families in reverse.
+  # Under §§512.A and 519, the first family's January certification continues
+  # after training stops. As in Case 44, all three get 12 x $693 = $8,316.
+  period: 2026
+  input:
+    people:
+      g3: {<<: *grandparent, person_id: {2026: 7}}
+      p3: {<<: *parent, person_id: {2026: 8}, parent_1_id: {2026: 7}, is_in_work_program: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      c3: {<<: *child, person_id: {2026: 9}, parent_1_id: {2026: 8}}
+      g2: {<<: *grandparent, person_id: {2026: 4}}
+      p2: {<<: *parent, person_id: {2026: 5}, parent_1_id: {2026: 4}, is_in_work_program: {2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      c2: {<<: *child, person_id: {2026: 6}, parent_1_id: {2026: 5}}
+      g1: {<<: *grandparent, person_id: {2026: 1}}
+      p1: {<<: *parent, person_id: {2026: 2}, parent_1_id: {2026: 1}, is_in_work_program: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true}}
+      c1: {<<: *child, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+    tax_units: &months_reversed
+      f3: &months_reversed3 {members: [g3, p3, c3]}
+      f2: &months_reversed2 {members: [g2, p2, c2]}
+      f1: &months_reversed1 {members: [g1, p1, c1]}
+    spm_units: *months_reversed
+    households:
+      f3: {<<: *months_reversed3, state_code: {2026: LA}}
+      f2: {<<: *months_reversed2, state_code: {2026: LA}}
+      f1: {<<: *months_reversed1, state_code: {2026: LA}}
+  output:
+    la_ccap: [8_316.0000, 8_316.0000, 8_316.0000]
+
+- name: Case 46, the first family alone.
+  # 12 x $693 = $8,316, as beside the others.
+  period: 2026
+  input:
+    people:
+      g1: {<<: *grandparent, person_id: {2026: 1}}
+      p1: {<<: *parent, person_id: {2026: 2}, parent_1_id: {2026: 1}, is_in_work_program: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true}}
+      c1: {<<: *child, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+    tax_units: &months_alone
+      f1: &months_alone1 {members: [g1, p1, c1]}
+    spm_units: *months_alone
+    households:
+      f1: {<<: *months_alone1, state_code: {2026: LA}}
+  output:
+    la_ccap: 8_316.0000
+
+- name: Case 47, benefits under different names beside a no to training.
+  # No family's entry may hide another's. Each of the first seven parents gets or
+  # qualifies for a benefit for a disability (509.A.5.a). At most $24,000 + $6,000
+  # or $2,000 + $994 of SSI a month: $2,994 is 44% of $6,869.59, no fee, so
+  # 22 x $31.50. The last family enters zeros and a no.
+  period: 2026-06
+  input:
+    people:
+      g1: {<<: *grandparent, person_id: {2026: 1}}
+      p1: {<<: *idle, person_id: {2026: 2}, parent_1_id: {2026: 1}, social_security_disability_reported: {2026: 6_000}}
+      c1: {<<: *child, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+      g2: {<<: *grandparent, person_id: {2026: 4}}
+      p2: {<<: *idle, person_id: {2026: 5}, parent_1_id: {2026: 4}, social_security_disability: {2026: 6_000}}
+      c2: {<<: *child, person_id: {2026: 6}, parent_1_id: {2026: 5}}
+      g3: {<<: *grandparent, person_id: {2026: 7}}
+      p3: {<<: *idle, person_id: {2026: 8}, parent_1_id: {2026: 7}, meets_ssi_disability_criteria: {2026: true}}
+      c3: {<<: *child, person_id: {2026: 9}, parent_1_id: {2026: 8}}
+      g4: {<<: *grandparent, person_id: {2026: 10}}
+      p4: {<<: *idle, person_id: {2026: 11}, parent_1_id: {2026: 10}, ssi: 500}
+      c4: {<<: *child, person_id: {2026: 12}, parent_1_id: {2026: 11}}
+      g5: {<<: *grandparent, person_id: {2026: 13}}
+      p5: {<<: *idle, person_id: {2026: 14}, parent_1_id: {2026: 13}, social_security: {2026: 6_000}}
+      c5: {<<: *child, person_id: {2026: 15}, parent_1_id: {2026: 14}}
+      g6: {<<: *grandparent, person_id: {2026: 16}}
+      p6: {<<: *idle, person_id: {2026: 17}, parent_1_id: {2026: 16}, social_security_dependents: {2026: 6_000}}
+      c6: {<<: *child, person_id: {2026: 18}, parent_1_id: {2026: 17}}
+      g7: {<<: *grandparent, person_id: {2026: 19}}
+      p7: {<<: *idle, person_id: {2026: 20}, parent_1_id: {2026: 19}, social_security_survivors: {2026: 6_000}}
+      c7: {<<: *child, person_id: {2026: 21}, parent_1_id: {2026: 20}}
+      g8: {<<: *grandparent, person_id: {2026: 22}}
+      p8: {<<: *idle, person_id: {2026: 23}, parent_1_id: {2026: 22}, social_security_disability_reported: {2026: 0}, meets_ssi_disability_criteria: {2026: false}, social_security: {2026: 0}}
+      c8: {<<: *child, person_id: {2026: 24}, parent_1_id: {2026: 23}}
+    tax_units: &names
+      f1: &names1 {members: [g1, p1, c1]}
+      f2: &names2 {members: [g2, p2, c2]}
+      f3: &names3 {members: [g3, p3, c3]}
+      f4: &names4 {members: [g4, p4, c4]}
+      f5: &names5 {members: [g5, p5, c5]}
+      f6: &names6 {members: [g6, p6, c6]}
+      f7: &names7 {members: [g7, p7, c7]}
+      f8: &names8 {members: [g8, p8, c8]}
+    spm_units: *names
+    households:
+      f1: {<<: *names1, state_code: {2026: LA}}
+      f2: {<<: *names2, state_code: {2026: LA}}
+      f3: {<<: *names3, state_code: {2026: LA}}
+      f4: {<<: *names4, state_code: {2026: LA}}
+      f5: {<<: *names5, state_code: {2026: LA}}
+      f6: {<<: *names6, state_code: {2026: LA}}
+      f7: {<<: *names7, state_code: {2026: LA}}
+      f8: {<<: *names8, state_code: {2026: LA}}
+  output:
+    la_ccap: [693.0000, 693.0000, 693.0000, 693.0000, 693.0000, 693.0000, 693.0000, 0.0000]
+
+- name: Case 48, the same families in reverse.
+  # 22 x $31.50 for all but the family with zeros, as before.
+  period: 2026-06
+  input:
+    people:
+      g8: {<<: *grandparent, person_id: {2026: 22}}
+      p8: {<<: *idle, person_id: {2026: 23}, parent_1_id: {2026: 22}, social_security_disability_reported: {2026: 0}, meets_ssi_disability_criteria: {2026: false}, social_security: {2026: 0}}
+      c8: {<<: *child, person_id: {2026: 24}, parent_1_id: {2026: 23}}
+      g7: {<<: *grandparent, person_id: {2026: 19}}
+      p7: {<<: *idle, person_id: {2026: 20}, parent_1_id: {2026: 19}, social_security_survivors: {2026: 6_000}}
+      c7: {<<: *child, person_id: {2026: 21}, parent_1_id: {2026: 20}}
+      g6: {<<: *grandparent, person_id: {2026: 16}}
+      p6: {<<: *idle, person_id: {2026: 17}, parent_1_id: {2026: 16}, social_security_dependents: {2026: 6_000}}
+      c6: {<<: *child, person_id: {2026: 18}, parent_1_id: {2026: 17}}
+      g5: {<<: *grandparent, person_id: {2026: 13}}
+      p5: {<<: *idle, person_id: {2026: 14}, parent_1_id: {2026: 13}, social_security: {2026: 6_000}}
+      c5: {<<: *child, person_id: {2026: 15}, parent_1_id: {2026: 14}}
+      g4: {<<: *grandparent, person_id: {2026: 10}}
+      p4: {<<: *idle, person_id: {2026: 11}, parent_1_id: {2026: 10}, ssi: 500}
+      c4: {<<: *child, person_id: {2026: 12}, parent_1_id: {2026: 11}}
+      g3: {<<: *grandparent, person_id: {2026: 7}}
+      p3: {<<: *idle, person_id: {2026: 8}, parent_1_id: {2026: 7}, meets_ssi_disability_criteria: {2026: true}}
+      c3: {<<: *child, person_id: {2026: 9}, parent_1_id: {2026: 8}}
+      g2: {<<: *grandparent, person_id: {2026: 4}}
+      p2: {<<: *idle, person_id: {2026: 5}, parent_1_id: {2026: 4}, social_security_disability: {2026: 6_000}}
+      c2: {<<: *child, person_id: {2026: 6}, parent_1_id: {2026: 5}}
+      g1: {<<: *grandparent, person_id: {2026: 1}}
+      p1: {<<: *idle, person_id: {2026: 2}, parent_1_id: {2026: 1}, social_security_disability_reported: {2026: 6_000}}
+      c1: {<<: *child, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+    tax_units: &names_reversed
+      f8: &names_reversed8 {members: [g8, p8, c8]}
+      f7: &names_reversed7 {members: [g7, p7, c7]}
+      f6: &names_reversed6 {members: [g6, p6, c6]}
+      f5: &names_reversed5 {members: [g5, p5, c5]}
+      f4: &names_reversed4 {members: [g4, p4, c4]}
+      f3: &names_reversed3 {members: [g3, p3, c3]}
+      f2: &names_reversed2 {members: [g2, p2, c2]}
+      f1: &names_reversed1 {members: [g1, p1, c1]}
+    spm_units: *names_reversed
+    households:
+      f8: {<<: *names_reversed8, state_code: {2026: LA}}
+      f7: {<<: *names_reversed7, state_code: {2026: LA}}
+      f6: {<<: *names_reversed6, state_code: {2026: LA}}
+      f5: {<<: *names_reversed5, state_code: {2026: LA}}
+      f4: {<<: *names_reversed4, state_code: {2026: LA}}
+      f3: {<<: *names_reversed3, state_code: {2026: LA}}
+      f2: {<<: *names_reversed2, state_code: {2026: LA}}
+      f1: {<<: *names_reversed1, state_code: {2026: LA}}
+  output:
+    la_ccap: [0.0000, 693.0000, 693.0000, 693.0000, 693.0000, 693.0000, 693.0000, 693.0000]
+
+- name: Case 49, only the total of Social Security beside a no to training.
+  # $6,000 a year can be a disabled grown child's benefit, so 22 x $31.50. The
+  # second family enters $0 and has no other activity.
+  period: 2026-06
+  input:
+    people:
+      g1: {<<: *grandparent, person_id: {2026: 1}}
+      p1: {<<: *idle, person_id: {2026: 2}, parent_1_id: {2026: 1}, social_security: {2026: 6_000}}
+      c1: {<<: *child, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+      g2: {<<: *grandparent, person_id: {2026: 4}}
+      p2: {<<: *idle, person_id: {2026: 5}, parent_1_id: {2026: 4}, social_security: {2026: 0}}
+      c2: {<<: *child, person_id: {2026: 6}, parent_1_id: {2026: 5}}
+    tax_units: &totals
+      f1: &totals1 {members: [g1, p1, c1]}
+      f2: &totals2 {members: [g2, p2, c2]}
+    spm_units: *totals
+    households:
+      f1: {<<: *totals1, state_code: {2026: LA}}
+      f2: {<<: *totals2, state_code: {2026: LA}}
+  output:
+    la_ccap: [693.0000, 0.0000]
+
+- name: Case 50, a parent who meets the disability criteria of SSI, alone.
+  # 22 x $31.50, as beside the family that enters an SSI amount.
+  period: 2026-06
+  input:
+    people:
+      g1: {<<: *grandparent, person_id: {2026: 1}}
+      p1: {<<: *parent, person_id: {2026: 2}, parent_1_id: {2026: 1}, meets_ssi_disability_criteria: {2026: true}}
+      c1: {<<: *child, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+    tax_units: &criteria
+      f1: &criteria1 {members: [g1, p1, c1]}
+    spm_units: *criteria
+    households:
+      f1: {<<: *criteria1, state_code: {2026: LA}}
+  output:
+    la_ccap: 693.0000
+
+- name: Case 51, a retirement benefit is not one for a disability.
+  # Grown daughters claim a parent of 63 and that parent's child of 4. A
+  # retirement benefit leaves the 20 hours due, a benefit for a disability
+  # doesn't: $0 and 22 x $31.50.
+  period: 2026-06
+  input:
+    people:
+      g1: {<<: *grandparent, person_id: {2026: 1}, parent_1_id: {2026: 2}, age: {2026: 30}}
+      p1: {<<: *idle, person_id: {2026: 2}, parent_1_id: {2026: 0}, age: {2026: 63}, social_security_retirement: {2026: 6_000}}
+      c1: {<<: *child, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+      g2: {<<: *grandparent, person_id: {2026: 4}, parent_1_id: {2026: 5}, age: {2026: 30}}
+      p2: {<<: *idle, person_id: {2026: 5}, parent_1_id: {2026: 0}, age: {2026: 63}, social_security_disability: {2026: 6_000}}
+      c2: {<<: *child, person_id: {2026: 6}, parent_1_id: {2026: 5}}
+    tax_units: &retired
+      f1: &retired1 {members: [g1, p1, c1]}
+      f2: &retired2 {members: [g2, p2, c2]}
+    spm_units: *retired
+    households:
+      f1: {<<: *retired1, state_code: {2026: LA}}
+      f2: {<<: *retired2, state_code: {2026: LA}}
+  output:
+    la_ccap: [0.0000, 693.0000]
+
+# Bulletin 139 §§103, 509.A.5.a and 515. The claimed parent receives
+# disability benefits on a parent's record. ($24,000 + $6,000) / 12 =
+# $2,500, still in the zero-fee band. Each child gets 22 x $31.50 = $693.
+- name: Case 52, reported benefit on a deceased parent's record alone.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: &survivor_report
+        <<: *parent
+        social_security_survivors_reported: {2026: 6_000}
+  output: *paid
+
+- name: Case 53, reported benefit on a living parent's record alone.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: &dependent_report
+        <<: *parent
+        social_security_dependents_reported: {2026: 6_000}
+  output: *paid
+
+- name: Case 54, reported benefit for a survivor beside a direct amount.
+  period: 2026-06
+  input: &survivor_pair
+    people:
+      <<: *family
+      parent: *survivor_report
+      g2: *g2
+      p2: &direct_survivor
+        <<: &second_parent
+          <<: *parent
+          person_id: {2026: 5}
+          parent_1_id: {2026: 4}
+        social_security_survivors: {2026: 6_000}
+      c2: *c2
+    tax_units: &pair_units {a: *three, b: *b}
+    spm_units: *pair_units
+    households: {a: *ha, b: *hb}
+  output: &both_paid
+    la_ccap_activity_eligible: [true, true]
+    la_ccap: [693.0000, 693.0000]
+
+- name: Case 55, reported benefit for a survivor after a direct amount.
+  period: 2026-06
+  input: &reverse_survivor_pair
+    people:
+      g2: *g2
+      p2: *direct_survivor
+      c2: *c2
+      grandparent: *grandparent
+      parent: *survivor_report
+      child: *child
+    tax_units: &reverse_pair_units {b: *b, a: *three}
+    spm_units: *reverse_pair_units
+    households: {b: *hb, a: *ha}
+  output: *both_paid
+
+- name: Case 56, reported benefit for a dependent beside a direct amount.
+  period: 2026-06
+  input:
+    <<: *survivor_pair
+    people:
+      <<: *family
+      parent: *dependent_report
+      g2: *g2
+      p2: &direct_dependent
+        <<: *second_parent
+        social_security_dependents: {2026: 6_000}
+      c2: *c2
+  output: *both_paid
+
+- name: Case 57, reported benefit for a dependent after a direct amount.
+  period: 2026-06
+  input:
+    <<: *reverse_survivor_pair
+    people:
+      g2: *g2
+      p2: *direct_dependent
+      c2: *c2
+      grandparent: *grandparent
+      parent: *dependent_report
+      child: *child
+  output: *both_paid
+
+- name: Case 58, reported benefit and direct benefit for survivors without a disability who file as heads.
+  # §509.A.5.a. Neither head works the required 20 hours. An ordinary
+  # survivor benefit does not excuse either head, so both receive $0.
+  period: 2026-06
+  input:
+    people:
+      parent: &reported_head
+        <<: *survivor_report
+        parent_1_id: {2026: 0}
+        tax_unit_role_input: {2026: HEAD}
+        is_disabled: {2026: false}
+      child: *child
+      p2: &direct_head
+        <<: *direct_survivor
+        parent_1_id: {2026: 0}
+        tax_unit_role_input: {2026: HEAD}
+        is_disabled: {2026: false}
+      c2: *c2
+    tax_units: &heads
+      a: &first_head {members: [parent, child]}
+      b: &second_head {members: [p2, c2]}
+    spm_units: *heads
+    households:
+      a: &head_a {<<: *first_head, state_code: {2026: LA}}
+      b: &head_b {<<: *second_head, state_code: {2026: LA}}
+  output: &heads_denied
+    la_ccap_activity_eligible: [false, false]
+    la_ccap: [0.0000, 0.0000]
+
+- name: Case 59, reported benefit for a survivor without a disability after a direct amount.
+  # Both heads still have 0 < 20 hours, so $0 each.
+  period: 2026-06
+  input:
+    people:
+      p2: *direct_head
+      c2: *c2
+      parent: *reported_head
+      child: *child
+    tax_units: &reverse_heads {b: *second_head, a: *first_head}
+    spm_units: *reverse_heads
+    households: {b: *head_b, a: *head_a}
+  output: *heads_denied
+
+- name: Case 60, one no for each question and a family without an answer.
+  # A no to training, to full-time study or to a disability leaves 0 < 20 hours,
+  # so $0. Nothing tells whether the last parent is in training: 22 x $31.50.
+  period: 2026-06
+  input:
+    people:
+      g1: {<<: *grandparent, person_id: {2026: 1}}
+      p1: {<<: *idle, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      c1: {<<: *child, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+      g2: {<<: *grandparent, person_id: {2026: 4}}
+      p2: {<<: *parent, person_id: {2026: 5}, parent_1_id: {2026: 4}, is_full_time_student: {2026: false}}
+      c2: {<<: *child, person_id: {2026: 6}, parent_1_id: {2026: 5}}
+      g3: {<<: *grandparent, person_id: {2026: 7}}
+      p3: {<<: *able, person_id: {2026: 8}, parent_1_id: {2026: 7}}
+      c3: {<<: *child, person_id: {2026: 9}, parent_1_id: {2026: 8}}
+      g4: {<<: *grandparent, person_id: {2026: 10}}
+      p4: {<<: *parent, person_id: {2026: 11}, parent_1_id: {2026: 10}}
+      c4: {<<: *child, person_id: {2026: 12}, parent_1_id: {2026: 11}}
+    tax_units: &questions
+      f1: &questions1 {members: [g1, p1, c1]}
+      f2: &questions2 {members: [g2, p2, c2]}
+      f3: &questions3 {members: [g3, p3, c3]}
+      f4: &questions4 {members: [g4, p4, c4]}
+    spm_units: *questions
+    households:
+      f1: {<<: *questions1, state_code: {2026: LA}}
+      f2: {<<: *questions2, state_code: {2026: LA}}
+      f3: {<<: *questions3, state_code: {2026: LA}}
+      f4: {<<: *questions4, state_code: {2026: LA}}
+  output:
+    la_ccap: [0.0000, 0.0000, 0.0000, 693.0000]
+
+- name: Case 61, the same families in reverse.
+  # 22 x $31.50 for the family without an answer, as before.
+  period: 2026-06
+  input:
+    people:
+      g4: {<<: *grandparent, person_id: {2026: 10}}
+      p4: {<<: *parent, person_id: {2026: 11}, parent_1_id: {2026: 10}}
+      c4: {<<: *child, person_id: {2026: 12}, parent_1_id: {2026: 11}}
+      g3: {<<: *grandparent, person_id: {2026: 7}}
+      p3: {<<: *able, person_id: {2026: 8}, parent_1_id: {2026: 7}}
+      c3: {<<: *child, person_id: {2026: 9}, parent_1_id: {2026: 8}}
+      g2: {<<: *grandparent, person_id: {2026: 4}}
+      p2: {<<: *parent, person_id: {2026: 5}, parent_1_id: {2026: 4}, is_full_time_student: {2026: false}}
+      c2: {<<: *child, person_id: {2026: 6}, parent_1_id: {2026: 5}}
+      g1: {<<: *grandparent, person_id: {2026: 1}}
+      p1: {<<: *idle, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      c1: {<<: *child, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+    tax_units: &questions_reversed
+      f4: &questions_reversed4 {members: [g4, p4, c4]}
+      f3: &questions_reversed3 {members: [g3, p3, c3]}
+      f2: &questions_reversed2 {members: [g2, p2, c2]}
+      f1: &questions_reversed1 {members: [g1, p1, c1]}
+    spm_units: *questions_reversed
+    households:
+      f4: {<<: *questions_reversed4, state_code: {2026: LA}}
+      f3: {<<: *questions_reversed3, state_code: {2026: LA}}
+      f2: {<<: *questions_reversed2, state_code: {2026: LA}}
+      f1: {<<: *questions_reversed1, state_code: {2026: LA}}
+  output:
+    la_ccap: [693.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Case 62, policyengine.org fills every blank with a no.
+  # Everybody has the default, so the entries say as little as in Case 1.
+  # 22 x $31.50.
+  period: 2026-06
+  input: &filled_home
+    <<: *home
+    people: &filled
+      grandparent: {<<: *grandparent, is_in_work_program: {2026: false}, is_disabled: {2026: false}}
+      parent: &filled_parent {<<: *parent, is_in_work_program: {2026: false}, is_disabled: {2026: false}}
+      child: {<<: *child, is_in_work_program: {2026: false}, is_disabled: {2026: false}}
+  output: *paid
+
+- name: Case 63, a no to full-time study beside filled blanks.
+  # The website leaves that blank alone, so the no is the parent's own. 0 < 20, $0.
+  period: 2026-06
+  input:
+    <<: *filled_home
+    people:
+      <<: *filled
+      parent: {<<: *filled_parent, is_full_time_student: {2026: false}}
+  output: *denied
+
+- name: Case 64, everybody says no to a disability and nobody is asked about training.
+  # The blank for training shows that no website filled the home. 0 < 20, $0.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      grandparent: {<<: *grandparent, is_disabled: {2026: false}}
+      parent: *able
+      child: {<<: *child, is_disabled: {2026: false}}
+  output: *denied
+
+- name: Case 65, a job search of three months after a no to training.
+  # Section 509.A.5.e waives the 20 hours for 90 days. Three certified months
+  # from January x $693 = $2,079, and nothing from April on.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: *idle
+    spm_units:
+      home:
+        <<: *three
+        la_ccap_certified_while_seeking_work: {2026-01: true, 2026-02: true, 2026-03: true}
+  output:
+    la_ccap: 2_079.0000
+    la_ccap_eligible: {2026-03: true, 2026-04: false}
+
+- name: Case 66, a claimed parent of 19 in K-12 beside another home's study entry.
+  # Section 509.A.5.a.ii covers 25 hours of school a week. The other parent
+  # works 40 hours. Both children get 22 x $31.50 = $693 without a fee.
+  period: 2026-06
+  input:
+    people:
+      <<: *family
+      parent: &pupil {<<: *parent, age: {2026: 19}, is_in_k12_school: {2026: true}, is_disabled: {2026: false}}
+      single: *single
+      toddler: *toddler
+    tax_units: &pupils
+      a: *three
+      d: *d
+    spm_units: *pupils
+    households:
+      a: *ha
+      d: *hd
+  output: &pupils_paid
+    la_ccap_activity_eligible: [true, true]
+    la_ccap: [693.0000, 693.0000]
+
+- name: Case 67, the same claimed parent and working parent in reverse order.
+  # Both still meet 20 hours, so each gets 22 x $31.50 = $693.
+  period: 2026-06
+  input:
+    people:
+      single: *single
+      toddler: *toddler
+      grandparent: *grandparent
+      parent: *pupil
+      child: *child
+    tax_units: &pupils_reversed
+      d: *d
+      a: *three
+    spm_units: *pupils_reversed
+    households:
+      d: *hd
+      a: *ha
+  output: *pupils_paid
+
+- name: Case 68, the claimed parent of 19 in K-12 alone.
+  # 25 hours of school meet the 20-hour rule, so 12 x 22 x $31.50 = $8,316.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: *pupil
+  output:
+    la_ccap: 8_316.0000
+
+- name: Case 69, a claimed parent starts training in July after six months without it.
+  # Section 509.A.5.a.ii applies from July only, so 6 x 22 x $31.50 = $4,158.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent:
+        <<: *parent
+        is_in_work_program: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+  output:
+    la_ccap: 4_158.0000
+    la_ccap_activity_eligible: {2026-06: false, 2026-07: true, 2026-08: true}
+
+- name: Case 70, a claimed parent pauses training in July and August.
+  # Sections 512.A and 519 keep January certification in force for both
+  # months of the break, so 12 x 22 x $31.50 = $8,316.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent:
+        <<: *parent
+        is_in_work_program: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: false, 2026-08: false, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+  output:
+    la_ccap: 8_316.0000

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
     annual_charge_cents,
 )
@@ -20,13 +23,15 @@ class fl_sr_payment_above_bill(Variable):
     documentation = (
         "Florida pays the scheduled rate less one family copay. The family "
         "receives credit only for regular charges up to the scheduled rates, "
-        "less that copay. With a positive unit bill, compare totals if any "
-        "eligible child in care lacks a charge, otherwise compare totals by "
-        "provider type. Without a unit bill compare each child separately. "
+        "less that copay. With a positive unit bill, compare by provider type. "
+        "Assign the balance to the sole covered child sharing the bill without "
+        "a charge. Pool totals if several need charges or the balance for a "
+        "missing charge is negative. Without a unit bill compare each child separately. "
         "A reported zero is a charge of zero. With no bills, the entire "
         "payment stays with the provider. Before pooling incomplete charges, "
-        "subtract positive reported charges for people outside the program "
-        "or without care days, unless those charges exceed the unit bill."
+        "subtract charges for people outside the program or without care days, "
+        "unless those charges exceed the unit bill. A filer or spouse can "
+        "report the family bill."
     )
     reference = (
         "https://flrules.org/gateway/RuleNo.asp?ID=6M-4.400",
@@ -53,11 +58,28 @@ class fl_sr_payment_above_bill(Variable):
             spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
         )
         if np.any(unit_bill > 0):
-            reported = reports_childcare_charge(person, year)
-            missing = spm_unit.any(attending & ~reported)
+            has_charge = reports_childcare_charge(person, year)
+            entered = reported(person, "shares_childcare_bill", year)
+            shares = where(
+                person.spm_unit.any(entered),
+                person("shares_childcare_bill", year),
+                True,
+            )
+            missing = attending & ~has_charge & shares
+            count = spm_unit.sum(missing)
             annual = annual_charge_cents(person("pre_subsidy_childcare_expenses", year))
-            other = spm_unit.sum(where(reported & ~attending, annual, 0))
+            filer = person("is_tax_unit_head_or_spouse", year)
+            other = spm_unit.sum(where(has_charge & ~attending & ~filer, annual, 0))
             available = where(unit_bill >= other, unit_bill - other, unit_bill)
+            # Only entered charges constrain the balance, not automatic shares.
+            known = spm_unit.sum(where(attending & has_charge, annual, 0))
+            assign = (count == 1) & (available >= known)
+            balance = (available - known) / (100 * MONTHS_IN_YEAR)
+            attending_charge = where(
+                missing & spm_unit.project(assign),
+                spm_unit.project(balance),
+                attending_charge,
+            )
             available = available / (100 * MONTHS_IN_YEAR)
             # A unit total with complete charges identifies provider types,
             # but cannot distinguish providers within one type.
@@ -70,7 +92,8 @@ class fl_sr_payment_above_bill(Variable):
                 for kind in provider.possible_values
             )
             pooled = min_(available, spm_unit.sum(scheduled))
-            covered = where(unit_bill > 0, where(missing, pooled, by_type), covered)
+            pool = (count > 0) & ~assign
+            covered = where(unit_bill > 0, where(pool, pooled, by_type), covered)
         copay = spm_unit("fl_sr_copay", period)
         paid_on_bill = max_(covered - copay, 0)
         return max_(payment - paid_on_bill, 0)

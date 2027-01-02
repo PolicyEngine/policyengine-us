@@ -19,7 +19,7 @@
     # 500 is below 600.
     wy_power: 10374
 
-- name: A parent already uses the full disregard.
+- name: Parent and pupil of 18 each have 600 of their own.
   period: 2026
   input:
     people:
@@ -34,10 +34,10 @@
     households:
       home: {members: [adult, worker], state_code: WY}
   output:
-    # 10,374 - 12 * (700 + 600 - 600).
-    wy_power: 1974
+    # §906.B.1: 10,374 - 12 * (700 - 600 + 600 - 600) = 9,174.
+    wy_power: 9174
 
-- name: An 18-year-old uses the remaining 300.
+- name: Parent and pupil of 18 both earn less than 600.
   period: 2026
   input:
     people:
@@ -52,8 +52,8 @@
     households:
       home: {members: [adult, worker], state_code: WY}
   output:
-    # 10,374 - 12 * (800 - 600).
-    wy_power: 7974
+    # §906.B.1: 300 and 500 are each below 600, so 10,374 - 12 * 0 = 10,374.
+    wy_power: 10374
 
 - name: Unmarried parents retain separate wage limits.
   period: 2026

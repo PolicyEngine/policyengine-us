@@ -1,14 +1,21 @@
 description: The government counts these sources as benefits paid by local agencies.
 values:
-  2023-01-01:
+  0000-01-01:
     - co_denver_property_tax_relief
+  2022-01-01:
+    - co_denver_property_tax_relief
+    - la_general_relief
   2025-01-01:
     - co_denver_property_tax_relief
     - ca_sf_caap
     - ca_scc_general_assistance
     - ca_smc_general_assistance
+    - la_general_relief
 
 metadata:
   unit: list
   period: year
   label: Household local benefits
+  reference:
+    - title: ABP 392 General Relief Information Sheet, county funding and cash grants
+      href: https://file.lacounty.gov/SDSInter/dpss/1147880_intake-packet-gr-english.pdf#page=4

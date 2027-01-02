@@ -109,7 +109,11 @@ class ca_ala_general_assistance_eligible_person(Variable):
     label = "Eligible person for Alameda County General Assistance"
     definition_period = MONTH
     defined_for = "in_ala"
-    reference = "https://socialservices.alamedacountyca.gov/acssa-assets/PDF/GA-Policies/GA-Regulations.pdf#page=19"
+    reference = (
+        "https://socialservices.alamedacountyca.gov/acssa-assets/PDF/GA-Policies/GA-Regulations.pdf#page=19",
+        "https://socialservices.alamedacountyca.gov/acssa-assets/PDF/GA-Policies/GA-Regulations.pdf#page=29",
+        "https://socialservices.alamedacountyca.gov/acssa-assets/PDF/GA-Policies/GA-Regulations.pdf#page=30",
+    )
 
     def formula(person, period, parameters):
         age_eligible = person("ca_ala_general_assistance_age_eligible", period)
@@ -137,6 +141,7 @@ class ca_ala_general_assistance_eligible_person(Variable):
             & personal_property_eligible
             & immigration_status_eligible
             & ~receives_ssi_or_ssp
+            & ~person("ca_tanf_receives_capi", year)
             & ~supported_by_calworks(person, period, parameters)
             & can_apply
         )

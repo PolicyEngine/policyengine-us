@@ -26,4 +26,6 @@ class vt_ccfap_care_schedule(Variable):
         # A sibling's weekly input can leave this child's weekly hours at zero.
         use_daily = (hours <= 0) & (days > 0) & (daily_hours > 0)
         hours = where(use_daily, days * daily_hours, hours)
-        return p.hours.calc(hours)
+        # Section I B 3: part time is up to 25 hours, and extended care is over 50.
+        # In 32 bits a product of days and hours can land just above a limit.
+        return p.hours.calc(np.round(hours, 5), right=True)
