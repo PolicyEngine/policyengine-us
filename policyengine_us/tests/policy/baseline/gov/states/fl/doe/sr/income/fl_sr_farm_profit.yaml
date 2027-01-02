@@ -1,4 +1,4 @@
-- name: Farm profit counts once and a farm loss offsets Florida wages.
+- name: Florida counts farm profit once and a farm loss leaves wages unchanged.
   period: 2026-01
   input:
     people:

@@ -178,7 +178,7 @@
         employment_income: 9_000
         self_employment_income: 2_000
         sstb_self_employment_income: 1_500
-        farm_operations_income: 500
+        farm_income: 500
         tip_income: 2_000
         interest_income: 600
     spm_units:
@@ -189,7 +189,7 @@
         members: [parent, child, student]
         state_code: FL
   output:
-    # Tips are included in wages. Exclude 9_000 + 2_000 + 1_500 + 500.
+    # Tips are included in wages. Exclude student earnings and ignore the 500 election.
     # Countable income is (35_000 + 600) / 12 = 2_966.67.
     fl_sr_countable_income: 2_966.67
 
@@ -321,3 +321,27 @@
   output:
     # (62_000.01 + 4_000) / 12 = 5_500.00083. A cent more would be 5_500.00167.
     fl_sr_countable_income: [5_500.00083, 5_500.00083, 5_500.00083]
+
+- name: Florida farm income earned by an enrolled high school student is excluded
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income: 35_000}
+      child: {age: 4}
+      student:
+        age: 18
+        fl_sr_school_enrollment: {"2026-01": HIGH_SCHOOL}
+        fl_sr_student_history_qualifies: {"2026-01": true}
+        employment_income: 9_000
+        self_employment_income: 2_000
+        sstb_self_employment_income: 1_500
+        farm_operations_income: 500
+        tip_income: 2_000
+        interest_income: 600
+    spm_units:
+      spm_unit: {members: [parent, child, student]}
+    households:
+      household: {members: [parent, child, student], state_code: FL}
+  output:
+    # Only parental wages and student interest count: (35,000 + 600) / 12.
+    fl_sr_countable_income: 2_966.6667
