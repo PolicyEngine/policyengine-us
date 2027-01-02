@@ -231,12 +231,7 @@ def ssi_parental_deemed_income(
         )
     )
     if federal_children:
-        guest = (
-            recipients
-            & ~resident_parent
-            & person("ssi_lives_in_another_persons_household", period)
-            & tax_unit.any(ineligible_parent)
-        )
+        guest = recipients & ~resident_parent & tax_unit.any(ineligible_parent)
         if np.any(guest):
             paired, other = _parents_sharing_a_home_with_guests(
                 person, period, ineligible_parent, guest

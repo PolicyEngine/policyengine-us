@@ -579,3 +579,17 @@
   output:
     # The ward uses no place on the mother's return. 2068.50 still exceeds 994 x 2/3.
     ssi: [0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Parent pairing - a guest with no support entry names two absent parents
+  period: 2026
+  input:
+    <<: *shared_home
+    people: &paired_people
+      host: *sole
+      parent: &other_parent {age: 38, person_id: 4, own_children_in_household: 1, employment_income: 0}
+      own: {<<: *shared, age: 4}
+      guest: {age: 10, person_id: 3, parent_1_id: 91, parent_2_id: 92, is_blind: true}
+  output:
+    # 416.1165(d)(3) allows the couple rate. (4000 - 85)/2 - 1491 - 20
+    # = 446.50. 12 x (994 - 446.50) = 6570. The guest gets 12 x 994.
+    ssi: [0.0000, 0.0000, 6_570.0000, 11_928.0000]
