@@ -66,6 +66,13 @@ class ma_tafdc_excluded_from_teen_parent_unit(Variable):
             # the unit, including a dependent sibling in the parents' unit.
             child_in_unit = child_of_teen_parent | (~own_unit & dependent)
             other_parent = linked_child_count(person, year, child_in_unit) > 0
+            # A child count can include a child whose second parent ID is
+            # missing. Do not reuse children already identified by their IDs.
+            unlinked = person("own_children_in_household", year) > linked_child_count(
+                person, year
+            )
+            open_link = child_in_unit & ((first < 0) | (second < 0))
+            other_parent |= unlinked & person.spm_unit.any(open_link)
             outside = outside | (
                 person.spm_unit.any(teen_parent)
                 & person.tax_unit.any(relative)

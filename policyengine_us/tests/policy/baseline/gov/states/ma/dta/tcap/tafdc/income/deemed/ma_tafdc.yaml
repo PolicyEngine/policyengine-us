@@ -34,3 +34,50 @@
       a: {members: [A]}
   output:
     ma_tafdc: 9_156.0000
+
+- name: Father with one child by count claims the teen's adult brother
+  # 704.305(A)(1)(b). Father's 24,000 / 12 - 3 * 200 > 901.
+  period: 2026
+  input: &father_home
+    <<: *grandmother
+    people: &father_family
+      G: &working {person_id: 1, age: 45, is_tax_unit_head: true, employment_income_before_lsr: 17400}
+      T: *teen
+      B: *child
+      R: &brother {person_id: 4, age: 25, parent_1_id: 1, is_tax_unit_head: false, is_tax_unit_dependent: true}
+      A: &father {person_id: 5, age: 22, is_tax_unit_head: true, employment_income_before_lsr: 24000, own_children_in_household: 1}
+  output:
+    ma_tafdc: 0.0000
+
+- name: Filer with no children claims the teen's adult brother
+  # Two receive 753 * 12 + 2 * 500.
+  period: 2026
+  input:
+    <<: *father_home
+    people:
+      <<: *father_family
+      A: {<<: *father, own_children_in_household: 0}
+  output:
+    ma_tafdc: 10_036.0000
+
+- name: Partner counts two children but only the student names him
+  # Five people, 11,880 / 12 = 990. Jan-Sep 990 - 990 = 0.
+  # Oct-Dec (1,085 - 990) * 3 plus September clothing 3 * 400.
+  period: 2022
+  input:
+    people:
+      G: &mother {person_id: 1, age: 45, is_tax_unit_head: true}
+      T: *teen
+      B: *child
+      P: {person_id: 4, age: 45, is_tax_unit_head: true, taxable_interest_income: 11880, own_children_in_household: 2}
+      R: {person_id: 5, age: 20, parent_1_id: 1, parent_2_id: 4, is_full_time_student: true, is_tax_unit_head: false, is_tax_unit_dependent: true}
+      C: {person_id: 6, age: 10, parent_1_id: 1, is_tax_unit_head: false, is_tax_unit_dependent: true}
+    tax_units:
+      g: {members: [G, T, B, C]}
+      p: {members: [P, R]}
+    spm_units:
+      s: {members: &six [G, T, B, P, R, C]}
+    households:
+      h: {members: *six, state_code: MA}
+  output:
+    ma_tafdc: 1_485.0000
