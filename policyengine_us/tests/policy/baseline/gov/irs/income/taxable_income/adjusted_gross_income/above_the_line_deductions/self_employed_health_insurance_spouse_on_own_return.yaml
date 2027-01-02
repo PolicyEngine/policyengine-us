@@ -1,0 +1,259 @@
+# 26 U.S.C. 162(l)(2)(B) bars premiums for months when the taxpayer can
+# join a subsidized plan of the spouse's employer, even on separate returns.
+# Assume full-year coverage. A's $50,000 profit leaves room for all premiums
+# under the earned income limit. B pays no premiums and deducts $0.
+
+- &separate
+  name: Spouse offers family access across returns
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &home
+    people: &couple
+      a: &business
+        age: 45
+        is_self_employed: true
+        self_employment_income: 50_000
+        health_insurance_premiums: 6_000
+      b: &employee
+        age: 45
+        employment_income: 40_000
+        offered_esi: true
+        esi_family_coverage_offered: true
+    tax_units:
+      ta: {members: [a]}
+      tb: {members: [b]}
+    marital_units:
+      ab: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: TX}
+  output:
+    # All $6,000 barred. A's AGI = 50,000 - 50,000 x .9235 x .153 / 2.
+    # B's AGI equals wages. A's tax = (46,467.6125 - 15,750) x .8
+    # x .12 - 11,925 x .02. B's = (40,000 - 15,750) x .12 - 11,925 x .02.
+    self_employed_health_insurance_employer_plan_eligible: [true, true]
+    self_employed_health_insurance_ald: [0.0000, 0.0000]
+    adjusted_gross_income: [46467.6125, 40000.0000]
+    income_tax_before_credits: [2710.3908, 2671.5000]
+
+- <<: *separate
+  name: Family access also bars Medicare Part B premiums
+  input:
+    <<: *home
+    people:
+      a:
+        age: 68
+        is_self_employed: true
+        self_employment_income: 50_000
+        medicare_part_b_premiums_reported: 2_220
+      b: *employee
+  # $2,220 less $2,220 barred = $0.
+  output: &barred
+    self_employed_health_insurance_employer_plan_eligible: [true, true]
+    self_employed_health_insurance_ald: [0.0000, 0.0000]
+
+- <<: *separate
+  name: Enrollment establishes the spouse's plan
+  input:
+    <<: *home
+    people:
+      a: *business
+      b: {age: 45, employment_income: 40_000, has_esi: true, esi_family_coverage_offered: true}
+  # Family access bars all $6,000.
+  output: *barred
+
+- <<: *separate
+  name: Employer contributions establish the spouse's plan
+  input:
+    <<: *home
+    people:
+      a: *business
+      b:
+        age: 45
+        employment_income: 40_000
+        employer_contribution_to_health_insurance_premiums_category: SOME
+        esi_family_coverage_offered: true
+  # Family access bars all $6,000.
+  output: *barred
+
+- <<: *separate
+  name: No family offer recorded
+  input:
+    <<: *home
+    people:
+      a: *business
+      b: &individual {age: 45, employment_income: 40_000, offered_esi: true}
+  # Only B has documented access. A keeps $6,000.
+  output: &allowed
+    self_employed_health_insurance_employer_plan_eligible: [false, true]
+    self_employed_health_insurance_ald: [6000.0000, 0.0000]
+
+- <<: *separate
+  name: Family flag alone does not establish an employer plan
+  input:
+    <<: *home
+    people:
+      a: *business
+      b: {age: 45, employment_income: 40_000, esi_family_coverage_offered: true}
+  # Neither has a plan. A keeps $6,000.
+  output:
+    self_employed_health_insurance_employer_plan_eligible: [false, false]
+    self_employed_health_insurance_ald: [6000.0000, 0.0000]
+
+- <<: *separate
+  name: Plan excludes the self-employed spouse
+  input:
+    <<: *home
+    people:
+      a: {<<: *business, esi_family_coverage_eligible: false}
+      b: *employee
+  # No access for A, so all $6,000 count.
+  output: *allowed
+
+- <<: *separate
+  name: Separation decree recorded on the business owner
+  input:
+    <<: *home
+    people:
+      a: {<<: *business, is_separated_under_decree: true}
+      b: *employee
+  # A's decree prevents attribution. A keeps $6,000.
+  output: *allowed
+
+- <<: *separate
+  name: Separation decree recorded on the employee
+  input:
+    <<: *home
+    people:
+      a: *business
+      b: {<<: *employee, is_separated_under_decree: true}
+  # B's decree prevents attribution. A keeps $6,000.
+  output: *allowed
+
+- <<: *separate
+  name: Unmarried adults sharing a home
+  input:
+    <<: *home
+    marital_units:
+      ma: {members: [a]}
+      mb: {members: [b]}
+  # B is not A's spouse. A keeps $6,000.
+  output: *allowed
+
+- <<: *separate
+  name: Two returns alone do not imply marriage
+  input: &implicit
+    people: *couple
+    tax_units:
+      ta: {members: [a]}
+      tb: {members: [b]}
+    households:
+      home: {members: [a, b], state_code: TX}
+  # No spouse identified. A keeps $6,000.
+  output: *allowed
+
+- <<: *separate
+  name: Two explicit separate statuses infer a married couple
+  input:
+    <<: *implicit
+    tax_units:
+      ta: {members: [a], filing_status: SEPARATE}
+      tb: {members: [b], filing_status: SEPARATE}
+  # The inferred spouse's plan bars all $6,000.
+  output: *barred
+
+- <<: *separate
+  name: Joint return still bars both filers
+  input:
+    <<: *home
+    tax_units:
+      joint: {members: [a, b]}
+  # All $6,000 barred, so the joint deduction is $0.
+  output:
+    self_employed_health_insurance_employer_plan_eligible: [true, true]
+    self_employed_health_insurance_ald: [0.0000]
+
+- <<: *separate
+  name: Spouse's employer also counts in 2018
+  period: 2018
+  # The same full-year bar excludes all $6,000.
+  output: *barred
+
+- <<: *separate
+  name: Employee first in both people and returns
+  input:
+    <<: *home
+    people: {b: *employee, a: *business}
+    tax_units:
+      tb: {members: [b]}
+      ta: {members: [a]}
+  output:
+    # $0 each. B has wages only and A deducts half of SE tax as above.
+    self_employed_health_insurance_employer_plan_eligible: [true, true]
+    self_employed_health_insurance_ald: [0.0000, 0.0000]
+    adjusted_gross_income: [40000.0000, 46467.6125]
+
+- <<: *separate
+  name: Only the first couple has a family offer
+  input:
+    people: {a: *business, b: *employee, c: *business, d: *individual}
+    tax_units:
+      ta: {members: [a]}
+      tb: {members: [b]}
+      tc: {members: [c]}
+      td: {members: [d]}
+    marital_units:
+      ab: {members: [a, b]}
+      cd: {members: [c, d]}
+    households:
+      one: {members: [a, b], state_code: TX}
+      two: {members: [c, d], state_code: TX}
+  output:
+    # B's plan bars A's $6,000. C keeps $6,000.
+    self_employed_health_insurance_employer_plan_eligible: [true, true, false, true]
+    self_employed_health_insurance_ald: [0.0000, 0.0000, 6000.0000, 0.0000]
+
+- <<: *separate
+  name: Only the second couple has a family offer
+  input:
+    people: {c: *business, d: *individual, a: *business, b: *employee}
+    tax_units:
+      tc: {members: [c]}
+      td: {members: [d]}
+      ta: {members: [a]}
+      tb: {members: [b]}
+    marital_units:
+      cd: {members: [c, d]}
+      ab: {members: [a, b]}
+    households:
+      two: {members: [c, d], state_code: TX}
+      one: {members: [a, b], state_code: TX}
+  output:
+    # C still keeps $6,000. B's plan still bars A's $6,000.
+    self_employed_health_insurance_employer_plan_eligible: [false, true, true, true]
+    self_employed_health_insurance_ald: [6000.0000, 0.0000, 0.0000, 0.0000]
+
+- <<: *separate
+  name: A separation decree affects only the first family
+  input:
+    people:
+      a: *business
+      b: {<<: *employee, is_separated_under_decree: true}
+      c: *business
+      d: *employee
+    tax_units:
+      ta: {members: [a]}
+      tb: {members: [b]}
+      tc: {members: [c]}
+      td: {members: [d]}
+    marital_units:
+      ab: {members: [a, b]}
+      cd: {members: [c, d]}
+    households:
+      one: {members: [a, b], state_code: TX}
+      two: {members: [c, d], state_code: TX}
+  output:
+    # IRC 7703(a)(2) treats A and B as unmarried. A deducts the smaller
+    # of $6,000 and $50,000 x (1 - .9235 x .153 / 2) = $46,467.6125.
+    # IRC 162(l)(2)(B) bars all 12 months for C. B and D paid no premiums.
+    self_employed_health_insurance_employer_plan_eligible: [false, true, true, true]
+    self_employed_health_insurance_ald: [6000.0000, 0.0000, 0.0000, 0.0000]

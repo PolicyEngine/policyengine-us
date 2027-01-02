@@ -1,0 +1,439 @@
+- name: August wages exceed the charge even without unemployment pay that month
+  period: 2026
+  input:
+    <<: &single
+      households:
+        home: {members: [resident], state_code: MO}
+      families: &one
+        unit: {members: [resident]}
+      tax_units: *one
+      marital_units: *one
+      spm_units: *one
+    people:
+      resident: &high
+        <<: &annual_ui
+          <<: &annual
+            <<: &base
+              age: 70
+              social_security: 0
+              ssi_countable_resources: 0
+              employment_income: 14400
+              mo_ssp_living_arrangement:
+                2026-01: NONE
+                2026-02: NONE
+                2026-03: NONE
+                2026-04: NONE
+                2026-05: NONE
+                2026-06: NONE
+                2026-07: NONE
+                2026-08: RCF_LEVEL_I
+                2026-09: NONE
+                2026-10: NONE
+                2026-11: NONE
+                2026-12: NONE
+              mo_snc_facility_base_charge: {2026-08: 1320}
+            ssi:
+              2026-01: 0
+              2026-02: 0
+              2026-03: 0
+              2026-04: 0
+              2026-05: 0
+              2026-06: 0
+              2026-07: 0
+              2026-08: 0
+              2026-09: 0
+              2026-10: 0
+              2026-11: 0
+              2026-12: 0
+          total_unemployment_compensation: 960
+          unemployment_compensation: 960
+          unemployment_compensation_start_month: 7
+          weeks_unemployed: 8
+          is_receiving_unemployment_compensation: {2026-08: false}
+        monthly_employment_income: &series
+          2026-01: 1500
+          2026-02: 1400
+          2026-03: 1300
+          2026-04: 1100
+          2026-05: 1000
+          2026-06: 900
+          2026-07: 1500
+          2026-08: 1400
+          2026-09: 1300
+          2026-10: 1100
+          2026-11: 1000
+          2026-12: 900
+  # $1,400 + $0 > $1,320, so neither grant nor allowance.
+  output:
+    mo_snc_countable_income: {2026-08: 1400}
+    mo_ssp: 0
+
+- name: A full year of care with two identical six-month wage cycles
+  period: 2026
+  input:
+    <<: *single
+    people:
+      resident: &full
+        <<: *annual
+        monthly_employment_income: *series
+        mo_ssp_living_arrangement:
+          2026-01: RCF_LEVEL_I
+          2026-02: RCF_LEVEL_I
+          2026-03: RCF_LEVEL_I
+          2026-04: RCF_LEVEL_I
+          2026-05: RCF_LEVEL_I
+          2026-06: RCF_LEVEL_I
+          2026-07: RCF_LEVEL_I
+          2026-08: RCF_LEVEL_I
+          2026-09: RCF_LEVEL_I
+          2026-10: RCF_LEVEL_I
+          2026-11: RCF_LEVEL_I
+          2026-12: RCF_LEVEL_I
+        mo_snc_facility_base_charge:
+          2026-01: 1320
+          2026-02: 1320
+          2026-03: 1320
+          2026-04: 1320
+          2026-05: 1320
+          2026-06: 1320
+          2026-07: 1320
+          2026-08: 1320
+          2026-09: 1320
+          2026-10: 1320
+          2026-11: 1320
+          2026-12: 1320
+  # 2 × (0 + 0 + (20 + 50) + 3 × (156 + 50)) = 1,376.
+  output:
+    mo_ssp: 1376
+
+- name: Lower August wages reach the Level I cap
+  period: 2026
+  input:
+    <<: *single
+    people:
+      resident: &low
+        <<: *annual
+        monthly_employment_income: &low_pay
+          <<: *series
+          2026-05: 1400
+          2026-08: 1000
+  # $1,320 - $1,000 = $320, capped at $156, plus $50.
+  output:
+    mo_ssp: 206
+
+- name: August wages one dollar below the charge
+  period: 2026
+  input:
+    <<: *single
+    people:
+      resident:
+        <<: *annual
+        monthly_employment_income: {<<: *series, 2026-08: 1319, 2026-09: 1381}
+  # $1,320 - $1,319 + $50 = $51.
+  output:
+    mo_ssp: 51
+
+- name: August wages equal the charge
+  period: 2026
+  input:
+    <<: *single
+    people:
+      resident:
+        <<: *annual
+        monthly_employment_income: {<<: *series, 2026-08: 1320, 2026-09: 1380}
+  # $1,320 - $1,320 = $0, so no allowance.
+  output:
+    mo_ssp: 0
+
+- name: August wages one dollar above the charge
+  period: 2026
+  input:
+    <<: *single
+    people:
+      resident:
+        <<: *annual
+        monthly_employment_income: {<<: *series, 2026-08: 1321, 2026-09: 1379}
+  # $1,320 - $1,321 < $0, so no grant or allowance.
+  output:
+    mo_ssp: 0
+
+- name: Unpaid August with only annual wages
+  period: 2026
+  input:
+    <<: *single
+    people:
+      resident: *annual_ui
+  # $1,320 - $14,400 / 12 + $50 = $170.
+  output:
+    mo_ssp: 170
+
+- name: High August wages do not reduce another resident's grant
+  period: 2026
+  input:
+    <<: &pair
+      households:
+        first: {members: [a], state_code: MO}
+        second: {members: [b], state_code: MO}
+      families: &two
+        first: {members: [a]}
+        second: {members: [b]}
+      marital_units: *two
+      tax_units: *two
+      spm_units: *two
+    people:
+      a: *high
+      b: *annual_ui
+  # $1,400 exceeds $1,320. The other resident gets $1,320 - $1,200 + $50.
+  output:
+    mo_ssp: [0, 170]
+
+- name: The same unpaid August with annual wages first
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      a: *annual_ui
+      b: *high
+  # $1,320 - $1,200 + $50 = $170 first, then no gap at $1,400.
+  output:
+    mo_ssp: [170, 0]
+
+- name: Steady wages in full-year care
+  period: 2026
+  input:
+    <<: *single
+    people:
+      resident:
+        <<: *full
+        monthly_employment_income:
+          2026-01: 1200
+          2026-02: 1200
+          2026-03: 1200
+          2026-04: 1200
+          2026-05: 1200
+          2026-06: 1200
+          2026-07: 1200
+          2026-08: 1200
+          2026-09: 1200
+          2026-10: 1200
+          2026-11: 1200
+          2026-12: 1200
+  # 12 × ($1,320 - $1,200 + $50) = $2,040.
+  output:
+    mo_ssp: 2040
+
+- name: Missing December wages keep the annual average
+  period: 2026
+  input:
+    <<: *single
+    people:
+      resident:
+        <<: *annual
+        monthly_employment_income:
+          2026-01: 1500
+          2026-02: 1400
+          2026-03: 1300
+          2026-04: 1100
+          2026-05: 1400
+          2026-06: 900
+          2026-07: 1500
+          2026-08: 1000
+          2026-09: 1300
+          2026-10: 1100
+          2026-11: 1000
+  # $1,320 - $14,400 / 12 + $50 = $170.
+  output:
+    mo_ssp: 170
+
+- name: The yearly missing wage marker keeps the annual average
+  period: 2026
+  input:
+    <<: *single
+    people:
+      resident: {<<: *annual, monthly_employment_income: -1}
+  # $1,320 - $1,200 + $50 = $170.
+  output:
+    mo_ssp: 170
+
+- name: No monthly wages
+  period: 2026
+  input:
+    <<: *single
+    people:
+      resident: *annual
+  # $1,320 - $1,200 + $50 = $170.
+  output:
+    mo_ssp: 170
+
+- name: Monthly wages exceed annual wages by $1.01
+  period: 2026
+  input:
+    <<: *single
+    people:
+      resident: {<<: *low, employment_income: 14398.99}
+  # $1,320 - $14,398.99 / 12 rounds to $120, plus $50.
+  output:
+    mo_ssp: 170
+
+- name: Monthly wages fall short of annual wages by $1.01
+  period: 2026
+  input:
+    <<: *single
+    people:
+      resident: {<<: *low, employment_income: 14401.01}
+  # $1,320 - $14,401.01 / 12 rounds to $120, plus $50.
+  output:
+    mo_ssp: 170
+
+- name: Monthly wages exceed annual wages by exactly one dollar
+  period: 2026
+  input:
+    <<: *single
+    people:
+      resident: {<<: *low, employment_income: 14399}
+  # $1 difference is allowed. $1,320 - $1,000 exceeds $156, plus $50.
+  output:
+    mo_ssp: 206
+
+- name: Calculated SSI stays paired with average wages
+  period: 2026
+  input:
+    <<: *single
+    people:
+      resident:
+        <<: *base
+        monthly_employment_income: *low_pay
+        mo_snc_facility_base_charge: {2026-08: 1700}
+  # $1,700 - $1,200 - $436.50 = $63.50, rounded to $64, plus $50.
+  output:
+    mo_ssp: 114
+
+- name: Lower August wages do not raise another resident's grant
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      a: *annual
+      b: *low
+  # $1,320 - $1,200 + $50 = $170. The $320 gap gives $156 + $50.
+  output:
+    mo_ssp: [170, 206]
+
+- name: SNC with yearly SSI keeps average wages
+  period: 2026
+  input:
+    <<: *single
+    people:
+      resident: &yearly_ssi
+        <<: *full
+        employment_income: 15600
+        monthly_employment_income:
+          2026-01: 1800
+          2026-02: 1800
+          2026-03: 1800
+          2026-04: 1800
+          2026-05: 1800
+          2026-06: 1800
+          2026-07: 800
+          2026-08: 800
+          2026-09: 800
+          2026-10: 800
+          2026-11: 800
+          2026-12: 800
+        ssi: {2026: 4638}
+        mo_snc_facility_base_charge:
+          2026-01: 2100
+          2026-02: 2100
+          2026-03: 2100
+          2026-04: 2100
+          2026-05: 2100
+          2026-06: 2100
+          2026-07: 2100
+          2026-08: 2100
+          2026-09: 2100
+          2026-10: 2100
+          2026-11: 2100
+          2026-12: 2100
+  # ($15,600 + $4,638) / 12 = $1,686.50. The $413.50 gap exceeds
+  # the Level I cap, so 12 × ($156 + $50 allowance) = $2,472.
+  output:
+    mo_snc_countable_income: {2026-01: 1686.5000}
+    mo_ssp: 2472
+
+- name: SNC with monthly SSI counts each month's wages
+  period: 2026
+  input:
+    <<: *single
+    people:
+      resident: &monthly_ssi
+        <<: *yearly_ssi
+        ssi:
+          2026-01: 136.50
+          2026-02: 136.50
+          2026-03: 136.50
+          2026-04: 136.50
+          2026-05: 136.50
+          2026-06: 136.50
+          2026-07: 636.50
+          2026-08: 636.50
+          2026-09: 636.50
+          2026-10: 636.50
+          2026-11: 636.50
+          2026-12: 636.50
+  # $1,800 + $136.50 = $1,936.50 and $800 + $636.50 = $1,436.50.
+  # Both gaps exceed $156 at $2,100, so 12 × ($156 + $50) = $2,472.
+  output:
+    mo_snc_countable_income: {2026-01: 1936.5000, 2026-07: 1436.5000}
+    mo_ssp: 2472
+
+- name: SNC with zero yearly SSI counts each month's wages
+  period: 2026
+  input:
+    <<: *single
+    people:
+      resident:
+        <<: *full
+        ssi: {2026: 0}
+        monthly_employment_income:
+          2026-01: 1500
+          2026-02: 1500
+          2026-03: 1500
+          2026-04: 1500
+          2026-05: 1500
+          2026-06: 1500
+          2026-07: 900
+          2026-08: 900
+          2026-09: 900
+          2026-10: 900
+          2026-11: 900
+          2026-12: 900
+  # $1,500 covers $1,320. The other six months have a $420 gap,
+  # so the Level I cap and allowance give 6 × ($156 + $50) = $1,236.
+  output:
+    mo_ssp: 1236
+
+- name: SNC with yearly SSI first and monthly SSI second
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      a: *yearly_ssi
+      b: *monthly_ssi
+  # January incomes are $20,238 / 12 and $1,800 + $136.50.
+  # Both gaps exceed $156 all year, so each gets 12 × ($156 + $50).
+  output:
+    mo_snc_countable_income: {2026-01: [1686.5000, 1936.5000]}
+    mo_ssp: [2472, 2472]
+
+- name: SNC with monthly SSI first and yearly SSI second
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      a: *monthly_ssi
+      b: *yearly_ssi
+  # January incomes are $1,800 + $136.50 and $20,238 / 12.
+  # Both gaps exceed $156 all year, so each gets 12 × ($156 + $50).
+  output:
+    mo_snc_countable_income: {2026-01: [1936.5000, 1686.5000]}
+    mo_ssp: [2472, 2472]

@@ -18,4 +18,7 @@ class mi_standard_deduction_tier_three_eligible(Variable):
 
         older_spouse_birth_year = tax_unit("older_spouse_birth_year", period)
 
-        return p.birth_year.calc(older_spouse_birth_year)
+        older_spouse_age = period.start.year - older_spouse_birth_year
+        return p.birth_year.calc(older_spouse_birth_year) & (
+            older_spouse_age >= p.age_threshold
+        )

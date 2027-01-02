@@ -50,6 +50,12 @@ class is_snap_resource_excluded_person(Variable):
                 person, period, parameters, grant=True
             )
             individually_excluded = receives_ssi | (withheld_adc & covered)
+        # Louisiana's unpaid FITAP grants and kinship care subsidies cover only
+        # some of the people in a larger SNAP unit too.
+        if (spm_unit.household("state_code_str", period) == "LA").any():
+            individually_excluded = individually_excluded | person(
+                "la_snap_cash_aid_recipient", period
+            )
         # 7 CFR 273.8(e)(17) excludes only recipients' resources. Oklahoma
         # identifies nonrecipients from October 2015. SSI suffices on its own.
         if period.start >= (2015, 10, 1):
