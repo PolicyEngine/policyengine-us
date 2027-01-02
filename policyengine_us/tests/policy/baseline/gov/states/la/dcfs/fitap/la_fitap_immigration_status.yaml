@@ -600,3 +600,14 @@
       <<: *adults
       other: {<<: *other, survivor_benefits: 2160}
   output: {la_fitap: 2352} # Presumed parent, 12 x (376 - 180). A housemate leaves 12 x 376.
+
+- name: Lone parent with two eligible children and annual wages of 960
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      parent: {<<: *mother, employment_income_before_lsr: 960}
+      child: *child
+      other: {person_id: 3, age: 12}
+  # LAC 67:III.1229(C)(1) leaves max(960 / 12 - 120, 0) = 0.
+  output: {la_fitap: 5808} # Three recipients, 12 x (484 - 0).

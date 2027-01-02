@@ -7,27 +7,6 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
-class child_support_for_beneficiary(Variable):
-    value_type = float
-    dtype = np.float64
-    entity = Person
-    label = "Child support held by another person for this beneficiary"
-    unit = USD
-    definition_period = YEAR
-    documentation = (
-        "Enter the beneficiary's share of child_support_received reported by "
-        "the holder. This share is part of the receipt, not additional income."
-    )
-
-
-class child_support_holder_id(Variable):
-    value_type = int
-    entity = Person
-    label = "Person ID of the holder of this beneficiary's child support"
-    definition_period = YEAR
-    documentation = "Use a nonzero person_id in the same SPM unit, or zero if unknown."
-
-
 class la_fitap_filing_unit_income(Variable):
     value_type = float
     entity = SPMUnit
@@ -64,7 +43,7 @@ class la_fitap_filing_unit_income(Variable):
         )
         # B-620-8: move only the named share across the filing unit boundary.
         year = period.this_year
-        share = person("child_support_for_beneficiary", year)
+        share = person("child_support_for_beneficiary", year).astype(np.float64)
         if np.any(share > 0):
             excluded = (outside | siblings) & (held_for_child == 0)
             beneficiary_out = (

@@ -311,8 +311,6 @@
       younger: {age: 4}
   output: {la_fitap: 2508} # 11 × (484 - 300) + 484
 
-# LAC 67:III.1229(G). The case size still counts the sister, as it did without the
-# annuity. By law she stays out of it too, 12 × 376 = 4512.
 - name: An undocumented sister draws a survivor annuity
   period: 2026
   input:
