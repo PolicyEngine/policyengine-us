@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 
 
 def sra_attending_days(person, period):
@@ -14,12 +15,15 @@ def sra_attending_days(person, period):
     daily = person("childcare_hours_per_day", year)
     from_hours = np.divide(hours, daily, out=np.zeros_like(hours), where=daily > 0)
     days = where(weekly > 0, weekly, from_hours)
+    zero_week = ((weekly == 0) & reported(person, "childcare_days_per_week", year)) | (
+        (hours == 0) & reported(person, "childcare_hours_per_week", year)
+    )
     paid = person("pre_subsidy_childcare_expenses", period) > 0
     # Assume a 22-day month when care is evident but no schedule is known.
     inferred = where(
         days > 0,
         days * WEEKS_IN_YEAR / MONTHS_IN_YEAR,
-        where(paid | (hours > 0), 22, 0),
+        where((hours > 0) | (paid & ~zero_week), 22, 0),
     )
     return where(missing, inferred, monthly)
 
