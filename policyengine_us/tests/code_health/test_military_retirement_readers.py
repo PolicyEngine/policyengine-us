@@ -76,6 +76,10 @@ ALLOWED_PYTHON_FILES = {
     "variables/gov/states/wy/dfs/lieap/wy_lieap_countable_income.py": (
         "wy_lieap_countable_income adds the retiree pay and survivor annuities"
     ),
+    # Checks whether a total leaves out an entry that it adds up.
+    "variables/gov/usda/_ssi_entries_of_others.py": (
+        "check of totals that somebody left blank"
+    ),
 }
 
 # Illinois CCAP 01.02.03 item 27 exempts federal survivor benefits, so
