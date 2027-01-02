@@ -1,0 +1,2 @@
+Exclude a childless adult sibling identified by parent links and a reported zero child count, unless the sibling is pregnant, or is 18 and in secondary school or has no school entry.
+Also exclude a grandparent with Pennsylvania TANF income when the parent of the children lives in the same unit, unless the grandparent is pregnant, gets SSI, is named by a parent ID as the parent of a child in the case, or reports more children than the parent links name.

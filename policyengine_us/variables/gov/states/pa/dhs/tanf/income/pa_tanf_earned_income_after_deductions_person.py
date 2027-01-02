@@ -39,4 +39,5 @@ class pa_tanf_earned_income_after_deductions_person(Variable):
         )
         after_wed = max_(after_eid - wed_amount, 0)
 
-        return where(disregard_eligible, after_wed, gross_earned)
+        included = ~person("pa_tanf_excluded_relative", period)
+        return included * where(disregard_eligible, after_wed, gross_earned)
