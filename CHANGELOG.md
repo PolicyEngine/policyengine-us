@@ -1,3 +1,17 @@
+## [2.307.7] - 2027-01-02
+
+### Fixed
+
+- Count dependents on both spouses’ separate returns when selecting Formula C and calculating the number-in-college divisor for independent students’ pre-2024 Pell Grants.
+  Before 2024, check each spouse’s other income on its own, and look at both spouses’ returns for health savings account deductions, early withdrawal penalties and alimony paid, when deciding on the simplified Pell Grant formula.
+  For Pell Grants from a prior-year return filed in whole dollars, total the losses of both filers and round business losses (Schedule 1, line 3) and farm losses (line 6) separately. An entered `loss_ald` is taken for the return’s whole-dollar total.
+- The federal child and dependent care credit now counts separately billed after-school care that families pay for qualifying children. In 2025, a single parent earning $60,000 who pays $2,000 for this care receives a $400 annual credit. State credits calculated as a share of the federal credit follow this change.
+- Utah's child care aid takes the husband or wife of a child's parent from the marital unit and no longer from the tax return. A working parent shares a return with an unrelated adult who has a grown child at home and doesn't work. If the two are in separate marital units, the parent gets $6,000 in 2026 instead of $0. If such an adult is the parent's husband or wife and files separately, the parent gets $0 instead of $4,800.
+
+  For 2024, West Virginia's homestead excess property tax credit leaves out homeowners who claimed the disabled veterans' property tax credit. One with $45,000 of wages and $2,500 of property tax gets $0 instead of $700.
+- Correct Nebraska ADC grants for pregnant applicants by excluding income from outside the unborn-only unit from January 2015, carrying late 2014 pregnancy reports into 2015, and counting up to three qualifying months before the first reported pregnancy month, unless the person has any entry, even a zero from before this pregnancy, in the nine months before.
+
+
 ## [2.307.6] - 2027-01-02
 
 ### Fixed

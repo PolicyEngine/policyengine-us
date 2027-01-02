@@ -1,1 +1,0 @@
-The federal child and dependent care credit now counts separately billed after-school care that families pay for qualifying children. In 2025, a single parent earning $60,000 who pays $2,000 for this care receives a $400 annual credit. State credits calculated as a share of the federal credit follow this change.
