@@ -21,3 +21,17 @@
   output:
     ar_gross_income_indiv: 60_000
     ar_gross_income_joint: 60_000
+
+- name: Arkansas excludes the gift portion of strike benefits
+  period: 2025
+  input:
+    state_code: AR
+    age: 40
+    employment_income: 50_000
+    strike_benefits: 10_000
+    tax_exempt_strike_benefits: 3_000
+  output:
+    # 50,000 + (10,000 - 3,000). Only wages bear 7.65% payroll tax.
+    ar_gross_income_indiv: 57_000
+    ar_gross_income_joint: 57_000
+    employee_payroll_tax: 3_825

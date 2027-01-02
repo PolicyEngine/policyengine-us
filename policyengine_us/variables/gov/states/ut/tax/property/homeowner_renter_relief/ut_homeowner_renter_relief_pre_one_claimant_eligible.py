@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ut.tax.property.homeowner_renter_relief.ut_homeowner_renter_relief_candidate_income import (
+    payer_income,
+)
 
 
 class ut_homeowner_renter_relief_pre_one_claimant_eligible(Variable):
@@ -21,14 +24,10 @@ class ut_homeowner_renter_relief_pre_one_claimant_eligible(Variable):
         statuses = filing_status.possible_values
         age_eligible = (age_head >= p.age_threshold) | (age_spouse >= p.age_threshold)
         surviving_spouse = filing_status == statuses.SURVIVING_SPOUSE
-        renter_income = tax_unit.household(
-            "ut_homeowner_renter_relief_household_income", period
-        )
-        homeowner_income = tax_unit.household(
-            "ut_homeowner_renter_relief_household_income", period.last_year
-        )
         rent = add(tax_unit, period, ["rent"])
         real_estate_taxes = add(tax_unit, period, ["real_estate_taxes"])
+        renter_income = payer_income(tax_unit, period, rent)
+        homeowner_income = payer_income(tax_unit, period.last_year, real_estate_taxes)
         income_eligible = ((rent > 0) & (renter_income <= p.income_limit)) | (
             (real_estate_taxes > 0) & (homeowner_income <= p.income_limit)
         )

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ut.tax.property.homeowner_renter_relief.ut_homeowner_renter_relief_candidate_income import (
+    payer_income,
+)
 
 
 class ut_renters_credit(Variable):
@@ -20,9 +23,13 @@ class ut_renters_credit(Variable):
     defined_for = "ut_homeowner_renter_relief_eligible"
 
     def formula(tax_unit, period, parameters):
-        p = parameters(period).gov.states.ut.tax.property.homeowner_renter_relief
-        income = tax_unit.household(
-            "ut_homeowner_renter_relief_household_income", period
-        )
         rent = add(tax_unit, period, ["rent"])
-        return min_(rent * p.renter.rate.calc(income), p.maximum.calc(income))
+        return renter_amount(tax_unit, period, parameters, rent)
+
+
+def renter_amount(tax_unit, period, parameters, rent):
+    p = parameters(period).gov.states.ut.tax.property.homeowner_renter_relief
+    income = payer_income(tax_unit, period, rent)
+    return min_(
+        rent.astype(np.float64) * p.renter.rate.calc(income), p.maximum.calc(income)
+    )

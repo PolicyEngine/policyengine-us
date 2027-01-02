@@ -21,3 +21,17 @@
   output:
     ia_gross_income: 60_000
     ia_net_income: 60_000
+
+- name: Iowa excludes the gift portion of strike benefits
+  period: 2022
+  input:
+    state_code: IA
+    age: 40
+    employment_income: 50_000
+    strike_benefits: 10_000
+    tax_exempt_strike_benefits: 3_000
+  output:
+    # 50,000 + (10,000 - 3,000). Only wages bear 7.65% payroll tax.
+    ia_gross_income: 57_000
+    ia_net_income: 57_000
+    employee_payroll_tax: 3_825

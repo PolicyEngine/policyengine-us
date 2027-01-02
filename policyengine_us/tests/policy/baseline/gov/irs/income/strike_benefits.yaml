@@ -329,3 +329,81 @@
   output:
     irs_gross_income: 10_000
     adjusted_gross_income: 10_000
+
+- name: Three-child EITC counts taxable strike benefits but payroll taxes use wages alone
+  period: 2025
+  input:
+    people:
+      mixed: {age: 40, employment_income: 5_000, strike_benefits: 8_000, tax_exempt_strike_benefits: 3_000}
+      a: {age: 6}
+      b: {age: 7}
+      c: {age: 8}
+      wages: {age: 40, employment_income: 10_000}
+      d: {age: 6}
+      e: {age: 7}
+      f: {age: 8}
+      control: {age: 40, employment_income: 5_000}
+    tax_units:
+      first: {members: [mixed, a, b, c]}
+      second: {members: [wages, d, e, f]}
+      third: {members: [control]}
+    households:
+      first_home: {members: [mixed, a, b, c], state_code: TX}
+      second_home: {members: [wages, d, e, f], state_code: TX}
+      third_home: {members: [control], state_code: TX}
+  output:
+    # 45% of (5,000 + 8,000 - 3,000) or 10,000. Childless rate 7.65%.
+    eitc_earned_income: [10_000, 10_000, 5_000]
+    eitc: [4_500, 4_500, 382.5]
+    # 7.65% of wages regardless of the amount of strike benefits.
+    employee_payroll_tax: [382.5, 765, 382.5]
+
+- name: Dependent unemployment before the one-year exclusion
+  period: 2019
+  input:
+    people:
+      head: {age: 45, employment_income: 50_000}
+      student: {age: 20, is_tax_unit_dependent: true, is_full_time_student: true, strike_benefits: 2_000, unemployment_compensation: 3_000}
+    tax_units:
+      unit: {members: [head, student]}
+  output:
+    # 2,000 strike benefits + 3,000 unemployment.
+    dependent_adjusted_gross_income: [0, 5_000]
+
+- name: Dependent unemployment during the one-year exclusion
+  period: 2020
+  input:
+    people:
+      head: {age: 45, employment_income: 50_000}
+      student: {age: 20, is_tax_unit_dependent: true, is_full_time_student: true, strike_benefits: 2_000, unemployment_compensation: 3_000}
+    tax_units:
+      unit: {members: [head, student]}
+  output:
+    # IRC 85(c) excludes all 3,000, leaving the 2,000 strike benefits.
+    dependent_adjusted_gross_income: [0, 2_000]
+
+- name: Unemployment is taxable again before strike benefits enter worksheet earnings
+  period: 2021
+  input:
+    people:
+      head: {age: 45, employment_income: 50_000}
+      student: {age: 20, is_tax_unit_dependent: true, is_full_time_student: true, strike_benefits: 2_000, unemployment_compensation: 3_000}
+    tax_units:
+      unit: {members: [head, student]}
+  output:
+    # 2,000 + 3,000 in AGI, neither on the 2021 worksheet.
+    dependent_adjusted_gross_income: [0, 5_000]
+    standard_deduction_worksheet_earned_income_person: [50_000, 0]
+
+- name: Line 1h brings strike benefits into dependent worksheet earnings
+  period: 2022
+  input:
+    people:
+      head: {age: 45, employment_income: 50_000}
+      student: {age: 20, is_tax_unit_dependent: true, is_full_time_student: true, strike_benefits: 2_000, unemployment_compensation: 3_000}
+    tax_units:
+      unit: {members: [head, student]}
+  output:
+    # Of 5,000 AGI only the 2,000 strike benefits enter line 1z.
+    dependent_adjusted_gross_income: [0, 5_000]
+    standard_deduction_worksheet_earned_income_person: [50_000, 2_000]
