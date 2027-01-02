@@ -1,0 +1,129 @@
+- name: Texas parent pays only for the younger child while the older turns 13 in July
+  period: 2026
+  input:
+    people:
+      parent: {age: 36, employment_income: 60_000}
+      younger: {age: 5, pre_subsidy_childcare_expenses: 6_000}
+      older:
+        age: 13
+        pre_subsidy_childcare_expenses: 0
+        monthly_age:
+          2026-01: 12
+          2026-02: 12
+          2026-03: 12
+          2026-04: 12
+          2026-05: 12
+          2026-06: 12
+          2026-07: 13
+          2026-08: 13
+          2026-09: 13
+          2026-10: 13
+          2026-11: 13
+          2026-12: 13
+    families:
+      family: {members: [parent, younger, older]}
+    tax_units:
+      unit: {members: [parent, younger, older]}
+    spm_units:
+      unit:
+        members: [parent, younger, older]
+        child_care_subsidies: 0
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+    households:
+      home: {members: [parent, younger, older], state_code: TX}
+  output:
+    # 26 CFR 1.21-2(a)(3)-(4). Two people at any time, no proration.
+    cdcc_limit: 6_000.0000
+    cdcc: 2_100.0000  # 35% of $6,000, below $3,948 tax.
+
+- name: Texas child aged 13 with no monthly age or birthday
+  period: 2026
+  input:
+    people:
+      parent: {age: 36, employment_income: 60_000}
+      younger: {age: 5}
+      older: {age: 13}
+    tax_units:
+      unit: {members: [parent, younger, older], tax_unit_childcare_expenses: 6_000}
+    households:
+      home: {members: [parent, younger, older], state_code: TX}
+  output:
+    cdcc: 1_050.0000  # Only one known qualifying child, 35% of $3,000.
+
+- name: A Texas child aged 12 in June beside an unrelated child with yearly age only
+  period: 2026
+  input:
+    people:
+      a: {age: 36, employment_income: 60_000}
+      b: {age: 5}
+      c: {age: 13, monthly_age: {2026-06: 12}}
+      d: {age: 36, employment_income: 60_000}
+      e: {age: 5}
+      f: {age: 13}
+    families:
+      first: {members: [a, b, c]}
+      second: {members: [d, e, f]}
+    spm_units:
+      first: {members: [a, b, c]}
+      second: {members: [d, e, f]}
+    tax_units:
+      first: {members: [a, b, c], tax_unit_childcare_expenses: 6_000}
+      second: {members: [d, e, f], tax_unit_childcare_expenses: 6_000}
+    households:
+      first: {members: [a, b, c], state_code: TX}
+      second: {members: [d, e, f], state_code: TX}
+  output:
+    cdcc: [2_100.0000, 1_050.0000]  # 35% of $6,000 and $3,000.
+
+- name: Texas child with yearly age only comes before the family reporting June age
+  period: 2026
+  input:
+    people:
+      d: {age: 36, employment_income: 60_000}
+      e: {age: 5}
+      f: {age: 13}
+      a: {age: 36, employment_income: 60_000}
+      b: {age: 5}
+      c: {age: 13, monthly_age: {2026-06: 12}}
+    families:
+      first: {members: [d, e, f]}
+      second: {members: [a, b, c]}
+    spm_units:
+      first: {members: [d, e, f]}
+      second: {members: [a, b, c]}
+    tax_units:
+      first: {members: [d, e, f], tax_unit_childcare_expenses: 6_000}
+      second: {members: [a, b, c], tax_unit_childcare_expenses: 6_000}
+    households:
+      first: {members: [d, e, f], state_code: TX}
+      second: {members: [a, b, c], state_code: TX}
+  output:
+    cdcc: [1_050.0000, 2_100.0000]  # 35% of $3,000 and $6,000.
+
+- name: Texas parent reports an only child's pre-birthday care and July birth month
+  period: 2026
+  input:
+    people:
+      parent: {age: 36, employment_income: 60_000}
+      child: {age: 13, social_security_birth_month: 7, pre_subsidy_childcare_expenses: 2_000}
+    tax_units:
+      unit: {members: [parent, child], tax_unit_childcare_expenses: 2_000}
+    households:
+      home: {members: [parent, child], state_code: TX}
+  output:
+    cdcc: 700.0000  # 35% of $2,000, all before July.
+
+- name: Student spouse with one young child and one turning 13 in July
+  period: 2026
+  input:
+    people:
+      worker: {age: 36, employment_income: 60_000}
+      student: {age: 35, is_full_time_student: true}
+      younger: {age: 5}
+      older: {age: 13, social_security_birth_month: 7}
+    tax_units:
+      unit: {members: [worker, student, younger, older]}
+  output:
+    # IRC 21(d)(2). Twelve months at $500 for two qualifying individuals.
+    cdcc_credit_earned_income_limit: 6_000.0000
+    count_cdcc_eligible: 1  # Independent state rules retain the shared count.

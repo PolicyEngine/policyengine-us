@@ -53,9 +53,15 @@ class cdcc_limit(Variable):
         # Section 21(e)(10) limits the credit. Keep the section 21(b)
         # count used by section 129 and independent state rules intact.
         person = tax_unit.members
+        # 26 CFR 1.21-2(a)(1), (3)-(4): count everyone qualifying at any
+        # time, even if all the expenses were for a different child.
+        turning = person("cdcc_child_turning_13", period)
+        capped_count_cdcc_eligible = min_(
+            p.eligibility.max, capped_count_cdcc_eligible + tax_unit.sum(turning)
+        )
         tin = has_taxpayer_number(person, period)
         if not tin.all():
-            eligible = person("is_cdcc_eligible", period)
+            eligible = person("is_cdcc_eligible", period) | turning
             filer = person("is_tax_unit_head_or_spouse", period)
             identified = eligible & tin
             count = tax_unit.sum(identified & ~filer) + tax_unit.any(identified & filer)

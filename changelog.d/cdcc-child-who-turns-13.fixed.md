@@ -1,0 +1,1 @@
+Count children who turn 13 during the year toward the federal child and dependent care credit limit when a monthly age or birthday shows they were under 13. This can raise the 2026 credit by $1,050 for a parent earning $60,000 who pays $6,000 for a younger child.

@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.tools.tin_inputs import has_taxpayer_number
 from policyengine_us.variables.gov.irs.credits.cdcc.cdcc_limit import (
     credit_exclusion,
@@ -15,10 +16,22 @@ def identified_care_expenses(tax_unit, period):
     """
     expenses = tax_unit("cdcc_qualified_care_expenses", period)
     person = tax_unit.members
+    turning = person("cdcc_child_turning_13", period)
+    # With no other qualifying person the shared expense calculation
+    # returns zero. Only restore this child's own pre-birthday charges.
+    only_turning = tax_unit.any(turning) & (
+        tax_unit("count_cdcc_eligible", period) == 0
+    )
+    if only_turning.any():
+        name = "pre_subsidy_childcare_expenses"
+        own = turning & reported(person, name, period)
+        charges = tax_unit.sum(own * person(name, period))
+        paid = tax_unit("cdcc_qualifying_childcare_expenses", period)
+        expenses = where(only_turning, max_(0, min_(charges, paid)), expenses)
     tin = has_taxpayer_number(person, period)
     if tin.all():
         return expenses
-    eligible = person("is_cdcc_eligible", period)
+    eligible = person("is_cdcc_eligible", period) | turning
     missing = eligible & ~tin
     child = person("is_child", period)
     childcare = tax_unit("cdcc_qualifying_childcare_expenses", period)
