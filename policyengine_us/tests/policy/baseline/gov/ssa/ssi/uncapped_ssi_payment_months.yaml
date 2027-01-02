@@ -1,5 +1,7 @@
 # 42 USC 1382(c)(7) and 20 CFR 416.420. The attainment month pays
-# nothing. The first payable month counts three times, the next once.
+# nothing. The first payable month counts three times and the next once.
+# Income from a source that has ended by the second month counts only in the
+# first.
 - name: October 4 birthday leaves two payments
   period: 2024
   input:
