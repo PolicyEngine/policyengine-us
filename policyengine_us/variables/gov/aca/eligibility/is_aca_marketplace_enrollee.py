@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.hhs.basic_health_program.is_basic_health_program_eligible import (
     eligible_for_bhp_except_medicaid,
 )
@@ -130,7 +131,7 @@ class is_aca_marketplace_enrollee(Variable):
         "155.305(f)(1)(ii)(B)), and 26 CFR 1.36B-2(c)(2)(v) keeps that "
         "finding for the coverage period. The finding is the person's own, so "
         "a family member whose coverage got no advance payments keeps these "
-        "bars. A supplied receives_medicaid, receives_chip or "
+        "bars. A supplied receives_medicaid, receives_chip, chip_enrolled or "
         "has_qualifying_non_marketplace_health_coverage_at_interview still "
         "bars the credit. A survey answer that the person has Medicaid or "
         "CHIP does not. The model is annual, so the finding holds for the "
@@ -220,6 +221,19 @@ class is_aca_marketplace_enrollee(Variable):
                 ),
                 is_coverage_eligible,
             )
+
+        # An entered chip_enrolled of true means that the person is on CHIP, even
+        # if the model finds them ineligible, for example in a year of
+        # continuous coverage. Calculated enrollment is not read, because
+        # is_chip_eligible already bars. CHIP that covers only an unborn child
+        # is not the pregnant person's own coverage (CMS SHO 14-002, p. 5).
+        chip_entered = reported(person, "chip_enrolled", period)
+        if chip_entered.any():
+            category = person("chip_category", period)
+            own_chip = person("chip_enrolled", period) & (
+                category != category.possible_values.PREGNANT_FCEP
+            )
+            is_coverage_eligible = is_coverage_eligible & ~(chip_entered & own_chip)
 
         in_coverage_gap = in_medicaid_coverage_gap(person, period, parameters)
 

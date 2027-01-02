@@ -630,3 +630,58 @@
   output:
     chip_enrolled: [false, true, true]
     is_aca_ptc_eligible: [false, false, false]
+
+# chip_enrolled is normally calculated. Someone who enters it as true says that
+# the child is on CHIP, whatever the survey answer and the model's own test.
+- name: An entered CHIP enrollment bars the credit with or without a survey answer.
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 40, employment_income: 55_000}
+      child_a: {age: 8, chip_enrolled: true}
+      parent_b: {age: 40, employment_income: 55_000}
+      child_b: {age: 8, chip_enrolled: true, has_chip_health_coverage_at_interview: true}
+      parent_c: {age: 40, employment_income: 55_000}
+      child_c: {age: 8, chip_enrolled: false, has_chip_health_coverage_at_interview: true}
+    tax_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+      c: {members: [parent_c, child_c]}
+    spm_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+      c: {members: [parent_c, child_c]}
+    families:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+      c: {members: [parent_c, child_c]}
+    marital_units:
+      a: {members: [parent_a]}
+      b: {members: [child_a]}
+      c: {members: [parent_b]}
+      d: {members: [child_b]}
+      e: {members: [parent_c]}
+      f: {members: [child_c]}
+    households:
+      a: {members: [parent_a, child_a], state_code: TX}
+      b: {members: [parent_b, child_b], state_code: TX}
+      c: {members: [parent_c, child_c], state_code: TX}
+  output:
+    is_chip_eligible: [false, false, false, false, false, false]
+    is_aca_ptc_eligible: [true, false, true, false, true, true]
+
+# CMS SHO 14-002, p. 5: CHIP that covers only the unborn child does not keep
+# the pregnant person from the credit.
+- name: An entered CHIP enrollment for an unborn child does not bar the pregnant person.
+  period: 2026
+  input:
+    state_code: TX
+    age: 30
+    employment_income: 45_000
+    is_pregnant: true
+    is_medicaid_eligible: false
+    is_chip_eligible: false
+    chip_category: PREGNANT_FCEP
+    chip_enrolled: true
+  output:
+    is_aca_marketplace_enrollee: true
