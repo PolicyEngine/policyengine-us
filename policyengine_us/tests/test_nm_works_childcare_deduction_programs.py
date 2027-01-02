@@ -87,7 +87,12 @@ def test_only_new_mexicos_program_is_worked_out():
     simulation.calculate("nm_works_childcare_deduction", MONTH)
     assert calculated(simulation, "nm_child_care_subsidies")
     assert not calculated(simulation, "child_care_subsidies")
-    assert not calculated(simulation, "tx_child_care_subsidies")
+    listed = simulation.tax_benefit_system.parameters(
+        f"{YEAR}-01-01"
+    ).gov.hhs.ccdf.child_care_subsidy_programs
+    others = [name for name in listed if name != "nm_child_care_subsidies"]
+    assert len(others) > 40
+    assert not [name for name in others if calculated(simulation, name)]
 
 
 @pytest.mark.parametrize(

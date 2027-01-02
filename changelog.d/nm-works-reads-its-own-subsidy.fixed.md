@@ -1,1 +1,1 @@
-Work out only New Mexico's child care program, not every state's, for New Mexico Works' child care deduction. Calculations that need the other states' programs for nothing else run faster, and no amount changes.
+Leave out other states' child care programs when New Mexico Works' child care deduction needs the family's subsidy. Calculations that need those programs for nothing else run faster, and no amount changes.
