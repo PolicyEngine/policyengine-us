@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
+    co_resident_parent_indices,
+    group_member_indices,
+)
 
 
 def student_income_exempt(person, period, age, p):
@@ -7,7 +13,34 @@ def student_income_exempt(person, period, age, p):
     claimed = person("claimed_as_dependent_on_another_return", period)
     dependent = person("is_tax_unit_dependent", period)
     possible_claimant = ~claimed & ~dependent & (age >= p.earned_income_min_age)
-    claimant_at_home = person.spm_unit.sum(possible_claimant) > 0
+    first, second = co_resident_parent_indices(person, period)
+    parent_1 = person("parent_1_id", period)
+    parent_2 = person("parent_2_id", period)
+    both_named = (parent_1 != 0) & (parent_2 != 0) & (parent_1 != parent_2)
+    claim = "medicaid_claiming_tax_unit_id"
+    residence = "lives_with_claiming_taxpayer"
+    claimant = person(claim, period)
+    returns = person.tax_unit("tax_unit_id", period)
+    return_at_home = np.zeros(person.count, dtype=bool)
+    parent_at_home = np.zeros(person.count, dtype=bool)
+    eligible_parent = np.zeros(person.count, dtype=bool)
+    older_adult = np.zeros(person.count, dtype=bool)
+    for member in group_member_indices(person.spm_unit):
+        present = member >= 0
+        return_at_home |= present & (returns[member] == claimant)
+        parent = present & ((first == member) | (second == member))
+        parent_at_home |= parent
+        eligible_parent |= parent & possible_claimant[member]
+        older_adult |= (
+            present & possible_claimant[member] & (age[member] >= age + PARENT_AGE_GAP)
+        )
+    # Infer a parent only if neither is present and a parent slot is open.
+    inferred = eligible_parent | (~parent_at_home & ~both_named & older_adult)
+    claimant_at_home = where(
+        reported(person, claim, period) & (claimant != 0),
+        return_at_home,
+        where(reported(person, residence, period), person(residence, period), inferred),
+    )
     return (
         person("is_full_time_college_student", period)
         & (dependent | (claimed & claimant_at_home))

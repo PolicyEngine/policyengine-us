@@ -2469,6 +2469,249 @@
       d: {members: [d, s4], state_code: DE}
       e: {members: [e, s5], state_code: DE}
   output:
-    # Only b and c have both an adult and a student under 22 (429.2).
-    # The other students each contribute 12,000 - 966 - 212.25.
-    de_liheap_countable_income: [10_821.7500, 0.0000, 0.0000, 10_821.7500, 10_821.7500]
+    # Under 429.2 none has a known claimant or plausible parent at home.
+    # Each contributes 12,000 - 966 payroll - 212.25 state = 10,821.75.
+    de_liheap_countable_income: [10_821.7500, 10_821.7500, 10_821.7500, 10_821.7500, 10_821.7500]
+
+# Manual 429.2 and the two-person oil matrices. In 2026 bands 3, 4, 5
+# pay 1,432, 853, 570. In 2027 bands 3 and 4 pay 934 and 649.
+- name: Delaware claimant - outside return overrides a yes answer in 2026
+  period: 2026
+  input: &outside_home
+    people:
+      adult: &adult {age: 34, person_id: 1, employment_income: 18_000}
+      student: &outside
+        <<: *claimed_student
+        age: 21
+        person_id: 2
+        employment_income: 11_500
+        parent_1_id: 11
+        parent_2_id: 900050
+        medicaid_claiming_tax_unit_id: 3
+        lives_with_claiming_taxpayer: true
+    tax_units: &returns
+      adult: {members: [adult], tax_unit_id: 1}
+      student: {members: [student], tax_unit_id: 2}
+    spm_units: &oil_home
+      shared: &shared_oil {members: [adult, student], heating_type: FUEL_OIL, fuel_oil_expense: 1_000, spm_unit_paycheck_withholdings: 3_200}
+    households: &shared_home
+      shared: {members: [adult, student], state_code: DE}
+  # 18,000 + 11,500 - 3,200 = 26,300, above the 25,852 band 4 ceiling.
+  output: {de_liheap: 570}
+
+- name: Delaware claimant - outside return in 2027
+  period: 2027
+  input: *outside_home
+  # 26,300 now falls in band 4.
+  output: {de_liheap: 649}
+
+- name: Delaware claimant - resident return overrides a no answer in 2026
+  period: 2026
+  input: &inside_home
+    <<: *outside_home
+    people:
+      adult: *adult
+      student: &inside {<<: *outside, medicaid_claiming_tax_unit_id: 1, lives_with_claiming_taxpayer: false}
+  # Only the adult counts. 18,000 - 2,200 adult withholding = 15,800,
+  # band 3 in both years even with the estimated split of the 3,200.
+  output: {de_liheap: 1_432}
+
+- name: Delaware claimant - resident return in 2027
+  period: 2027
+  input: *inside_home
+  output: {de_liheap: 934}
+
+- name: Delaware claimant - younger housemate in 2026
+  period: 2026
+  input: &young_home
+    people:
+      young: &young {age: 19, taxable_interest_income: 14_000}
+      filer: &filer {<<: *claimed_student, employment_income: 8_400}
+    tax_units: &young_returns
+      young: {members: [young]}
+      filer: {members: [filer]}
+    spm_units:
+      young: &young_oil {members: [young, filer], heating_type: FUEL_OIL, fuel_oil_expense: 1_000}
+    households:
+      young: &young_house {members: [young, filer], state_code: DE}
+  # 14,000 + 8,400 = 22,400 before deductions. Even after payroll
+  # deductions of 8,400 x 8.05% = 676.20 this stays in band 4 both years.
+  output: {de_liheap: 853}
+
+- name: Delaware claimant - younger housemate in 2027
+  period: 2027
+  input: *young_home
+  output: {de_liheap: 649}
+
+- name: Delaware claimant - presumed parent and separate student return in 2026
+  period: 2026
+  input: &parent_home
+    people:
+      parent: &parent {age: 44, employment_income: 20_100}
+      child: &child {<<: *claimed_student, age: 21, employment_income: 23_000}
+    tax_units: &parent_returns
+      parent: {members: [parent]}
+      child: {members: [child]}
+    spm_units:
+      parent: &parent_oil {members: [parent, child], heating_type: FUEL_OIL, fuel_oil_expense: 1_000}
+    households:
+      parent: &parent_house {members: [parent, child], state_code: DE}
+  # Exclude 23,000. Even before income tax, 20,100 - 20,100 x 8.05%
+  # = 18,481.95, below the band 3 ceiling in both years.
+  output: {de_liheap: 1_432}
+
+- name: Delaware claimant - presumed parent and separate student return in 2027
+  period: 2027
+  input: *parent_home
+  output: {de_liheap: 934}
+
+# Same four calculations in both orders. Return 3 is present but lives
+# elsewhere. Its only member nets 58,000 - 11,800 = 46,200, over the
+# one-person limits of 39,342 and 40,380, so that home gets zero.
+- name: Delaware claimant - separate homes in 2026
+  period: 2026
+  input: &together
+    people:
+      adult: *adult
+      student: *outside
+      sibling: &sibling {<<: *adult, person_id: 4}
+      resident: &resident {<<: *inside, person_id: 5, medicaid_claiming_tax_unit_id: 4}
+      young: *young
+      filer: *filer
+      parent: *parent
+      child: *child
+      remote: &remote {age: 58, person_id: 11, employment_income: 58_000}
+    tax_units:
+      <<: *returns
+      sibling: &sibling_return {members: [sibling], tax_unit_id: 4}
+      resident: &resident_return {members: [resident], tax_unit_id: 5}
+      young: &young_return {members: [young], tax_unit_id: 6}
+      filer: &filer_return {members: [filer], tax_unit_id: 7}
+      parent: &parent_return {members: [parent], tax_unit_id: 8}
+      child: &child_return {members: [child], tax_unit_id: 9}
+      remote: &remote_return {members: [remote], tax_unit_id: 3}
+    spm_units:
+      shared: *shared_oil
+      sibling: &sibling_oil {<<: *shared_oil, members: [sibling, resident]}
+      young: *young_oil
+      parent: *parent_oil
+      remote: &remote_oil {<<: *shared_oil, members: [remote], spm_unit_paycheck_withholdings: 11_800}
+    households:
+      <<: *shared_home
+      sibling: &sibling_house {members: [sibling, resident], state_code: DE}
+      young: *young_house
+      parent: *parent_house
+      remote: &remote_house {members: [remote], state_code: DE}
+  output: {de_liheap: [570, 1_432, 853, 1_432, 0]}
+
+- name: Delaware claimant - separate homes in 2027
+  period: 2027
+  input: *together
+  output: {de_liheap: [649, 934, 649, 934, 0]}
+
+- name: Delaware claimant - separate homes reversed in 2026
+  period: 2026
+  input: &reversed
+    people:
+      remote: *remote
+      parent: *parent
+      child: *child
+      young: *young
+      filer: *filer
+      sibling: *sibling
+      resident: *resident
+      adult: *adult
+      student: *outside
+    tax_units:
+      remote: *remote_return
+      parent: *parent_return
+      child: *child_return
+      young: *young_return
+      filer: *filer_return
+      sibling: *sibling_return
+      resident: *resident_return
+      adult: {members: [adult], tax_unit_id: 1}
+      student: {members: [student], tax_unit_id: 2}
+    spm_units:
+      remote: *remote_oil
+      parent: *parent_oil
+      young: *young_oil
+      sibling: *sibling_oil
+      shared: *shared_oil
+    households:
+      remote: *remote_house
+      parent: *parent_house
+      young: *young_house
+      sibling: *sibling_house
+      shared: {members: [adult, student], state_code: DE}
+  output: {de_liheap: [0, 1_432, 853, 1_432, 570]}
+
+- name: Delaware claimant - separate homes reversed in 2027
+  period: 2027
+  input: *reversed
+  output: {de_liheap: [0, 934, 649, 934, 649]}
+
+- name: Delaware claimant - age gap, named parents and residence in 2026
+  period: 2026
+  input: &claimant_evidence
+    people:
+      a: {<<: *young, age: 31}
+      b: {<<: *young, age: 32}
+      c: {<<: *young, age: 33}
+      d: {<<: *young, age: 44}
+      e: {<<: *young, person_id: 51}
+      f: {<<: *young, age: 44}
+      g: {<<: *young, age: 18}
+      h: {<<: *young, age: 18}
+      s1: *filer
+      s2: *filer
+      s3: *filer
+      s4: {<<: *filer, parent_1_id: 91, parent_2_id: 92}
+      s5: {<<: *filer, parent_2_id: 51}
+      s6: {<<: *filer, lives_with_claiming_taxpayer: false}
+      s7: {<<: *filer, lives_with_claiming_taxpayer: true}
+      s8: *filer
+    tax_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      h: {members: [h]}
+      s1: {members: [s1]}
+      s2: {members: [s2]}
+      s3: {members: [s3]}
+      s4: {members: [s4]}
+      s5: {members: [s5]}
+      s6: {members: [s6]}
+      s7: {members: [s7]}
+      s8: {members: [s8]}
+    spm_units:
+      a: {<<: *young_oil, members: [a, s1]}
+      b: {<<: *young_oil, members: [b, s2]}
+      c: {<<: *young_oil, members: [c, s3]}
+      d: {<<: *young_oil, members: [d, s4]}
+      e: {<<: *young_oil, members: [e, s5]}
+      f: {<<: *young_oil, members: [f, s6]}
+      g: {<<: *young_oil, members: [g, s7]}
+      h: {<<: *young_oil, members: [h, s8]}
+    households:
+      a: {members: [a, s1], state_code: DE}
+      b: {members: [b, s2], state_code: DE}
+      c: {members: [c, s3], state_code: DE}
+      d: {members: [d, s4], state_code: DE}
+      e: {members: [e, s5], state_code: DE}
+      f: {members: [f, s6], state_code: DE}
+      g: {members: [g, s7], state_code: DE}
+      h: {members: [h, s8], state_code: DE}
+  # Gaps 11/12/13, two absent parents, named resident, explicit no/yes,
+  # and an 18-year-old housemate. Excluding 8,400 leaves 14,000 (band 3).
+  # Including it gives band 4 as in the younger housemate case above.
+  output: {de_liheap: [853, 1_432, 1_432, 853, 1_432, 853, 1_432, 853]}
+
+- name: Delaware claimant - age gap, named parents and residence in 2027
+  period: 2027
+  input: *claimant_evidence
+  output: {de_liheap: [649, 934, 934, 649, 934, 649, 934, 649]}
