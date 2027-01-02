@@ -708,3 +708,208 @@
     # ($660 - $225)/2 = $217.50, so 9 x ($549 - $217) + 3 x ($550 - $217).
     # ($660 - $125) x 2/3 = $356.6667, so 12 x ($439 - $356).
     nm_works: [3_924, 3_924, 3_987, 996]
+
+- name: NM Works roster repair includes the spouse on a joint return
+  period: 2026
+  input:
+    people:
+      a: &listed {age: 35, nm_works_benefit_group_member: true}
+      b: &earner750 {age: 34, employment_income_before_lsr: 9_000}
+      c: {age: 7}
+      d: *listed
+      e: {<<: *earner750, immigration_status: UNDOCUMENTED}
+      f: {age: 7}
+      g: *listed
+      h: {age: 34, employment_income_before_lsr: 20_400}
+      i: {age: 7}
+      j: *listed
+      k: *earner750
+      l: {age: 7}
+      m: {age: 4}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [d, e]}
+      third: {members: [g, h]}
+      fourth: {members: [j, k]}
+      c: {members: [c]}
+      f: {members: [f]}
+      i: {members: [i]}
+      l: {members: [l]}
+      m: {members: [m]}
+    tax_units: &joint_families
+      first: {members: [a, b, c]}
+      second: {members: [d, e, f]}
+      third: {members: [g, h, i]}
+      fourth: {members: [j, k, l, m]}
+    spm_units: *joint_families
+    households:
+      first: {members: [a, b, c], state_code: NM}
+      second: {members: [d, e, f], state_code: NM}
+      third: {members: [g, h, i], state_code: NM}
+      fourth: {members: [j, k, l, m], state_code: NM}
+  output:
+    # State Plan 9.3, 9.8 and 8.102.520.12-.13, .620.9(B)(4) NMAC.
+    # ($750 - $225)/2 drops to $262. 9 x (549 - 262) + 3 x (550 - 262).
+    # ($750 - $125) x 2/3 drops to $416. 12 x (439 - 416).
+    # ($1,700 - $225)/2 exceeds $550. Four people get 12 x (663 - 262).
+    nm_works: [3_447, 276, 0, 4_812]
+
+- name: NM Works roster repair includes a separate filer who alone reports both children
+  period: 2026
+  input:
+    people:
+      a: *listed
+      b: &reports_both {<<: *earner750, own_children_in_household: 2}
+      c: {age: 7}
+      d: {age: 4}
+      e: *listed
+      f: {<<: *reports_both, immigration_status: UNDOCUMENTED}
+      g: {age: 7}
+      h: {age: 4}
+      i: *listed
+      j: {<<: *reports_both, employment_income_before_lsr: 20_400}
+      k: {age: 7}
+      l: {age: 4}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      h: {members: [h]}
+      i: {members: [i]}
+      j: {members: [j]}
+      k: {members: [k]}
+      l: {members: [l]}
+    tax_units:
+      first: {members: [a, c, d]}
+      b: {members: [b]}
+      second: {members: [e, g, h]}
+      f: {members: [f]}
+      third: {members: [i, k, l]}
+      j: {members: [j]}
+    spm_units:
+      first: {members: [a, b, c, d]}
+      second: {members: [e, f, g, h]}
+      third: {members: [i, j, k, l]}
+    households:
+      first: {members: [a, b, c, d], state_code: NM}
+      second: {members: [e, f, g, h], state_code: NM}
+      third: {members: [i, j, k, l], state_code: NM}
+  output:
+    # 8.102.520.12-.13 and .620.9(B)(4) NMAC. ($750 - $225)/2 drops
+    # to $262, giving 12 x (663 - 262). ($750 - $125) x 3/4 drops to
+    # $468, giving 9 x (549 - 468) + 3 x (550 - 468). ($1,700 - $225)/2 > $663.
+    nm_works: [4_812, 975, 0]
+
+- name: NM Works roster repair keeps a linked grandmother out beside another entry
+  period: 2026
+  input:
+    people:
+      a: &middle_generation {age: 35, person_id: 1, parent_1_id: 2, employment_income_before_lsr: 10_800}
+      b: &young_generation {age: 5, parent_1_id: 1}
+      c: &older_generation {age: 62, person_id: 2}
+      d: &neighbor {age: 32, nm_works_benefit_group_member: true}
+      e: {age: 6}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+    tax_units:
+      parent: {members: [a, b]}
+      grandmother: {members: [c]}
+      neighbor: {members: [d, e]}
+    spm_units:
+      family: {members: [a, b, c]}
+      neighbor: {members: [d, e]}
+    households:
+      family: {members: [a, b, c], state_code: NM}
+      neighbor: {members: [d, e], state_code: NM}
+  output:
+    # 8.102.400.11(B), .520.12 and .620.9(B)(4) NMAC. Exclude the
+    # grandmother. ($900 - $125)/2 drops to $387. 12 x (439 - 387), 12 x 439.
+    nm_works: [624, 5_268]
+
+- name: NM Works roster repair keeps a linked grandmother out in reverse order
+  period: 2026
+  input:
+    people:
+      d: *neighbor
+      e: {age: 6}
+      a: *middle_generation
+      b: *young_generation
+      c: *older_generation
+    marital_units:
+      d: {members: [d]}
+      e: {members: [e]}
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+    tax_units:
+      neighbor: {members: [d, e]}
+      parent: {members: [a, b]}
+      grandmother: {members: [c]}
+    spm_units:
+      neighbor: {members: [d, e]}
+      family: {members: [a, b, c]}
+    households:
+      neighbor: {members: [d, e], state_code: NM}
+      family: {members: [a, b, c], state_code: NM}
+  output:
+    # 8.102.400.11(B), .520.12 and .620.9(B)(4) NMAC. 12 x 439 and
+    # 12 x (439 - 387) after dropping cents from ($900 - $125)/2.
+    nm_works: [5_268, 624]
+
+- name: NM Works roster repair leaves three conflicting parent counts unresolved
+  period: 2026
+  input:
+    people:
+      a: {<<: *listed, own_children_in_household: 2}
+      b: *reports_both
+      c: {age: 36, own_children_in_household: 2}
+      d: {age: 7}
+      e: {age: 4}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+    tax_units:
+      family: {members: [a, d, e]}
+      b: {members: [b]}
+      c: {members: [c]}
+    spm_units:
+      family: {members: [a, b, c, d, e]}
+    households:
+      family: {members: [a, b, c, d, e], state_code: NM}
+  output:
+    # Three claims do not identify the parents. Keep the listed adult
+    # and both children under 8.102.400.10 NMAC. 9 x $549 + 3 x $550.
+    nm_works: 6_591
+
+- name: NM Works roster repair accepts a reported spouse without a paired marital unit
+  period: 2026
+  input:
+    people:
+      a: *listed
+      b: {<<: *earner750, is_tax_unit_spouse: true}
+      c: {age: 7}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+    tax_units:
+      family: {members: [a, b, c]}
+    spm_units:
+      family: {members: [a, b, c]}
+    households:
+      family: {members: [a, b, c], state_code: NM}
+  output:
+    # State Plan 9.3 and 9.8. ($750 - $225)/2 drops to $262.
+    # 9 x ($549 - $262) + 3 x ($550 - $262).
+    nm_works: 3_447

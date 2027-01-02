@@ -130,7 +130,7 @@
     nm_works_gross_income_eligible: [true, true]
     nm_works: [439, 439]
 
-- name: Only an entered false takes a person out of the group.
+- name: A blank child joins a partial roster and an entered false leaves it.
   period: 2026-01
   input:
     people:
