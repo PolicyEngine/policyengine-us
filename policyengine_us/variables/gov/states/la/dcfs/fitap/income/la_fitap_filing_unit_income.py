@@ -46,13 +46,12 @@ class la_fitap_filing_unit_income(Variable):
         share = person("child_support_for_beneficiary", year).astype(np.float64)
         if np.any(share > 0):
             excluded = (outside | siblings) & (held_for_child == 0)
+            ssi = person("la_fitap_ssi_recipient_excluded", period)
             beneficiary_out = (
-                outside
-                | ~person("is_citizen_or_legal_immigrant", year)
-                | person("la_fitap_ssi_recipient_excluded", period)
+                outside | ~person("is_citizen_or_legal_immigrant", year) | ssi
             )
             theirs = theirs + spm_unit.sum(
-                _support_adjustment(person, year, share, excluded, beneficiary_out)
+                _support_adjustment(person, year, share, excluded, beneficiary_out, ssi)
             )
         # Back to cents, so that the subtraction leaves no float digits
         # that would cost a dollar when the deficit is rounded down.
@@ -60,16 +59,21 @@ class la_fitap_filing_unit_income(Variable):
         return where(theirs != 0, max_(rest, 0), countable)
 
 
-def _support_adjustment(person, year, share, excluded, beneficiary_out):
+def _support_adjustment(person, year, share, excluded, beneficiary_out, ssi):
     """Change in excluded support, in monthly dollars, by holder."""
     holder = person("child_support_holder_id", year)
     ids = person("person_id", year)
+    receipts = person("child_support_received", year).astype(np.float64)
+    receives = receipts > 0
+    sole_holder = receives & (person.spm_unit.sum(receives) == 1)
+    # Countable income already removed the adult's flagged SSI support.
+    flagged = person("la_fitap_support_for_excluded_recipient", year)
     assigned = np.zeros(person.count)
     for row in group_member_indices(person.spm_unit):
-        holds = (row >= 0) & (holder[row] != 0) & (holder[row] == ids)
+        holds = (row >= 0) & where(holder[row] == 0, sole_holder, holder[row] == ids)
         crosses = beneficiary_out[row] != excluded
+        crosses &= ~(flagged & ssi[row])
         assigned += where(holds & crosses, max_(np.rint(share[row] * 100), 0), 0)
-    receipts = person("child_support_received", year).astype(np.float64)
     cents = min_(assigned, max_(np.rint(receipts * 100), 0))
     return where(excluded, -cents, cents) / (100 * MONTHS_IN_YEAR)
 
