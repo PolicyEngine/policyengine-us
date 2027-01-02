@@ -40,6 +40,7 @@ def _beside_named_parents(person, period, parameters, child):
         & (second_row >= 0)
         & (unit[first_row] == unit)
         & (unit[second_row] == unit)
+        & ~receives_ssi[first_row]
         & (marriage[first_row] == marriage[second_row])
         & (person.marital_unit.nb_persons()[first_row] == 2)
         & ~both_parents_home(person, year)

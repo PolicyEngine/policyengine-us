@@ -495,3 +495,16 @@
   output:
     # No balance from $485. Step 7 rejects $356.01 >= $356.
     ga_tanf: 0.0000
+
+- name: Married stepparent budget with SSI mother and unrelated earner
+  period: 2026
+  input:
+    <<: *named
+    people:
+      <<: *named_people
+      mother: {<<: *mom, receives_ssi: true}
+      father: *unpaid
+      friend: {<<: *friend, employment_income_before_lsr: 12_000}
+  output:
+    # Section 1205 excludes the friend's $1,000. Caretaker and child get 12 x $235.
+    ga_tanf: 2_820.0000
