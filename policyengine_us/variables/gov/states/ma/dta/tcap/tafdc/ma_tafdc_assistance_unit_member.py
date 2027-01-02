@@ -1,5 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
+    co_resident_parent_indices,
     linked_child_count,
     possible_parent,
 )
@@ -13,7 +15,7 @@ class ma_tafdc_assistance_unit_member(Variable):
     defined_for = StateCode.MA
     documentation = (
         "An unrelated child stays outside the unit unless the child is a "
-        "parent or pregnant. The model counts every adult in the home, such as a "
+        "parent or pregnant. The model can still count other adults, such as a "
         "grandparent or an unrelated adult. 106 CMR 704.305(A)(1) does not list "
         "them. It lists the dependent child, the child's parent and the "
         "child's siblings who are themselves dependent children."
@@ -27,15 +29,39 @@ class ma_tafdc_assistance_unit_member(Variable):
         # Pregnancy eligibility does not extend the ordinary child age limits.
         p = parameters(period).gov.states.ma.dta.tcap.tafdc.eligibility.age_limit
         student = person("is_in_secondary_school", period.this_year)
-        child = person("age_in_month", period) < where(
-            student, p.student_dependent, p.dependent
-        )
+        age = person("age_in_month", period)
+        child = age < where(student, p.student_dependent, p.dependent)
         related = person("is_tafdc_related_to_head_or_spouse", period.this_year)
         # Another family's is_parent input can leave this one false, so the
         # person's own children count too.
-        parent = possible_parent(person, period.this_year) | (
-            linked_child_count(person, period.this_year) > 0
-        )
+        year = period.this_year
+        linked_children = linked_child_count(person, year)
+        parent = possible_parent(person, year) | (linked_children > 0)
         # 106 CMR 704.305(A)(4): a pregnant applicant is the unit.
         pregnant = person("is_pregnant", period.this_year)
-        return ~child | related | parent | pregnant
+        # 704.305(A)(1) includes siblings only while dependent. The separate
+        # teen-parent unit rules already handle relatives in those homes.
+        first, second = co_resident_parent_indices(person, year)
+        unit = person.spm_unit.reference_entity.members_entity_id
+        linked = ((first >= 0) & (unit[first] == unit)) | (
+            (second >= 0) & (unit[second] == unit)
+        )
+        # Without links, a separate return is evidence only when an older
+        # parent reports more children than are on that parent's return.
+        extra_child = person("own_children_in_household", year) > max_(
+            person.tax_unit.sum(child & related), linked_children
+        )
+        parent_age = person.spm_unit.max(where(extra_child, age, 0))
+        separate = (
+            related
+            & (person.tax_unit.nb_persons() == 1)
+            & (parent_age >= age + PARENT_AGE_GAP)
+        )
+        teen_unit = person.spm_unit.any(
+            person("ma_tafdc_teen_parent_living_with_parents", year)
+        )
+        # An unmatched count cannot identify which of several filers it means.
+        candidate = separate & ~child & ~parent & ~pregnant & ~linked
+        inferred = candidate & (person.spm_unit.sum(candidate) == 1)
+        grown_child = ~child & (linked | inferred) & ~teen_unit
+        return ((~child | related) & ~grown_child) | parent | pregnant

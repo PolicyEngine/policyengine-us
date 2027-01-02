@@ -346,3 +346,162 @@
   output:
     # Full disregard gives zero through June. July counts 1,000 > 901.
     ma_tafdc_financial_eligible: {2026-05: true, 2026-06: true, 2026-07: false}
+
+- name: Monthly TAFDC income exceeds the standard without a grown sibling
+  period: 2026
+  input: &siblings
+    <<: *client
+    people: &linked
+      parent: &mother
+        person_id: 1
+        age: 45
+        own_children_in_household: 2
+        employment_income_before_lsr: 21_600
+        ma_tafdc_full_disregard_months: 0
+      older: &sibling {person_id: 2, age: 20, parent_1_id: 1, employment_income_before_lsr: 1_200}
+      younger: {person_id: 3, age: 5, parent_1_id: 1}
+    tax_units:
+      tax: {members: [parent, younger]}
+      separate: {members: [older]}
+  output:
+    # 704.305(A)(1) leaves two people. (1,800 - 200) / 2 = 800 > 753.
+    ma_tafdc_assistance_unit_member: {2026-09: [true, false, true]}
+    ma_tafdc_payment_standard: {2026-09: 753.0000}
+    ma_tafdc: 0.0000
+
+- name: Monthly TAFDC grant for two with a separately filing grown sibling
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      <<: *linked
+      parent: &lower {<<: *mother, employment_income_before_lsr: 18_600}
+  output:
+    # (1,550 - 200) / 2 = 675. One allowance gives 12 * (753 - 675) + 500.
+    ma_tafdc: 1_436.0000
+
+- name: Monthly TAFDC sibling at 17 remains a dependent
+  period: 2026
+  input:
+    <<: *client
+    people:
+      <<: *linked
+      parent: &high {<<: *mother, employment_income_before_lsr: 22_800}
+      older: {<<: *sibling, age: 17}
+  output:
+    # (1,900 - 200) / 2 = 850. The sibling earns 100 < 200.
+    # Three members and two allowances give 12 * (901 - 850) + 1,000.
+    ma_tafdc: 1_612.0000
+
+- name: Monthly TAFDC sibling at 18 outside secondary school files separately
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      <<: *linked
+      parent: *high
+      older: {<<: *sibling, age: 18, is_in_secondary_school: false}
+  output:
+    # At the nonstudent limit, (1,900 - 200) / 2 = 850 > 753 for two.
+    ma_tafdc: 0.0000
+
+- name: Monthly TAFDC sibling at 19 with a parent link on the same return
+  period: 2026
+  input:
+    <<: *client
+    people:
+      <<: *linked
+      parent: *high
+      older: {<<: *sibling, age: 19, is_in_secondary_school: true}
+  output:
+    # Even the student limit ends at 19. Two members give 850 > 753.
+    ma_tafdc: 0.0000
+
+- name: Monthly TAFDC separate return without links beside an unrelated family
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: *lower
+      older: {age: 20, employment_income_before_lsr: 1_200}
+      younger: {age: 5}
+      other: {age: 35, employment_income_before_lsr: 21_600, ma_tafdc_full_disregard_months: 0}
+      big: {age: 8}
+      small: {age: 5}
+    tax_units:
+      first: {members: [parent, younger]}
+      separate: {members: [older]}
+      second: {members: *others}
+    spm_units:
+      first: {members: *members, is_tanf_enrolled: true}
+      second: {members: *others, is_tanf_enrolled: true}
+  output:
+    # First family has 12 * (753 - 675) + 500. The other keeps three
+    # members and gets 12 * (901 - (1,800 - 200) / 2) + 2 * 500.
+    ma_tafdc: [1_436.0000, 2_212.0000]
+
+- name: Monthly TAFDC separate filer eleven years younger without links
+  period: 2026
+  input: &unlinked
+    <<: *siblings
+    people: &unlinked_people
+      parent: {<<: *mother, age: 31}
+      older: {age: 20}
+      younger: {age: 5}
+  output:
+    # At 31 - 20 = 11 the model cannot infer parenthood and keeps three.
+    ma_tafdc_payment_standard: {2026-01: 901.0000}
+
+- name: Monthly TAFDC separate filer twelve years younger without links
+  period: 2026
+  input:
+    <<: *unlinked
+    people: {<<: *unlinked_people, parent: {<<: *mother, age: 32}}
+  output:
+    # At 32 - 20 = 12 the model infers a grown sibling, leaving two.
+    ma_tafdc_payment_standard: {2026-01: 753.0000}
+
+- name: Monthly TAFDC separate filer thirteen years younger without links
+  period: 2026
+  input:
+    <<: *unlinked
+    people: {<<: *unlinked_people, parent: {<<: *mother, age: 33}}
+  output:
+    # At 33 - 20 = 13 the same two-person row applies.
+    ma_tafdc_payment_standard: {2026-01: 753.0000}
+
+- name: Monthly TAFDC student sibling at 18 remains a dependent
+  period: 2026
+  input:
+    <<: *client
+    people:
+      <<: *linked
+      older: {<<: *sibling, age: 18, is_in_secondary_school: true}
+  output:
+    # 18 < 19 for a secondary student, so the standard covers three.
+    ma_tafdc_payment_standard: {2026-01: 901.0000}
+
+- name: Monthly TAFDC student sibling at 20 is past the student limit
+  period: 2026
+  input:
+    <<: *client
+    people:
+      <<: *linked
+      older: {<<: *sibling, is_in_secondary_school: true}
+  output:
+    # 20 > 19, so only the parent and younger child count.
+    ma_tafdc_payment_standard: {2026-01: 753.0000}
+
+- name: Monthly TAFDC partial earnings either side of the standard after June
+  period: 2026
+  input:
+    <<: *client
+    people:
+      <<: *family
+      parent:
+        <<: *monthly_worker
+        employment_income_before_lsr: 6_006
+        ma_tcap_gross_earned_income: {2026-07: 2_001.98, 2026-08: 2_002, 2026-09: 2_002.02}
+  output:
+    # (Pay - 200) / 2 gives 900.99, 901, 901.01. Equality qualifies.
+    ma_tafdc_financial_eligible: {2026-07: true, 2026-08: true, 2026-09: false}
