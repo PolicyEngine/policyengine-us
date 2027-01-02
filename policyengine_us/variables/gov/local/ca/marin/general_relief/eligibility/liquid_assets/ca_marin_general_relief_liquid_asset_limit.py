@@ -12,8 +12,9 @@ def has_married_case(spm_unit, period):
     In 2026, if that adult owns $700, joint filers and the adult can
     receive $6,138 instead of $3,816. Separate filers with another
     applicant still face the single limit even if the spouses own it.
-    The January 15, 2027 follow-ups cover separate cases on one
-    return, year-long absences and a second couple who cannot apply.
+    For two spouses alone on one return, the savings test checks
+    individual balances from July when they report six months apart,
+    or all year for reported separation without return roles.
     """
     person = spm_unit.members
     year = period.this_year

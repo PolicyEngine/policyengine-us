@@ -30,4 +30,30 @@ class ca_marin_general_relief_liquid_asset_eligible(Variable):
         separate = spm_unit.any(~included) & divided
         cash = where(separate, np.round(spm_unit.sum(own * included), 2), cash)
         limit = spm_unit("ca_marin_general_relief_liquid_asset_limit", period)
-        return cash <= limit
+        # A shared return doesn't establish shared savings for separated
+        # spouses (sections 4.6 and 4.7.3). Where only the two spouses
+        # share the grant, check each balance against the single limit.
+        tax = person.tax_unit
+        marital_id = person.marital_unit.reference_entity.members_entity_id
+        tax_id = tax.reference_entity.members_entity_id
+        pair = (
+            (spm_unit.nb_persons() == 2)
+            & (spm_unit.min(marital_id) == spm_unit.max(marital_id))
+            & (spm_unit.min(tax_id) == spm_unit.max(tax_id))
+            & spm_unit.all(tax.nb_persons() == 2)
+        )
+        separated = spm_unit.any(person("is_separated", year))
+        apart = separated & ~spm_unit.any(tax("tax_unit_roles_supplied", year))
+        if period.start.month >= 7:
+            apart = apart | (
+                ~separated
+                & spm_unit.any(tax("eitc_spouses_lived_apart_last_six_months", year))
+            )
+        single = parameters(
+            period
+        ).gov.local.ca.marin.general_relief.eligibility.limit.liquid_assets.single
+        return where(
+            pair & divided & apart,
+            spm_unit.max(own) <= single,
+            cash <= limit,
+        )
