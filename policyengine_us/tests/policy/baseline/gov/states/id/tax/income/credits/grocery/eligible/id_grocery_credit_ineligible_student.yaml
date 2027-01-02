@@ -1,0 +1,47 @@
+# Idaho Code 63-3024A(5) takes the credit from a person who receives food
+# assistance. A student who can't get SNAP isn't in the SNAP household
+# (7 CFR 273.5(d)).
+- name: A worker on SNAP with a student who can't get it
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 45, employment_income_before_lsr: 12000, weekly_hours_worked_before_lsr: 20, bank_account_assets: 2500}
+      student: {age: 20, is_tax_unit_dependent: true, is_full_time_college_student: true, bank_account_assets: 6000}
+    tax_units:
+      return: {members: [worker, student]}
+    spm_units:
+      unit: {members: [worker, student]}
+    households:
+      home: {members: [worker, student], state_code: ID}
+  output:
+    # 9 x ($298 - $178) + 3 x ($306 - $175) = $1,473 for the worker.
+    snap: 1473
+    # Only the student's $155 is left.
+    id_grocery_credit: 155
+
+- name: A student, a disabled student and a dependent who isn't a student in homes on SNAP
+  period: 2026-01
+  input:
+    people:
+      worker1: &worker {age: {2026: 45}}
+      student1: {age: {2026: 20}, is_tax_unit_dependent: {2026: true}, is_full_time_college_student: {2026: true}}
+      worker2: *worker
+      student2: {age: {2026: 20}, is_tax_unit_dependent: {2026: true}, is_full_time_college_student: {2026: true}, is_disabled: {2026: true}}
+      worker3: *worker
+      child: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      t1: {members: [worker1, student1]}
+      t2: {members: [worker2, student2]}
+      t3: {members: [worker3, child]}
+    spm_units:
+      s1: {members: [worker1, student1], snap: 100}
+      s2: {members: [worker2, student2], snap: 100}
+      s3: {members: [worker3, child], snap: 100}
+    households:
+      h1: {members: [worker1, student1], state_code: {2026: ID}}
+      h2: {members: [worker2, student2], state_code: {2026: ID}}
+      h3: {members: [worker3, child], state_code: {2026: ID}}
+  output:
+    # A disabled student can get SNAP (7 CFR 273.5(b)(2)).
+    id_grocery_credit_qualifying_month: [false, true, false, false, false, false]
