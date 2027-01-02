@@ -191,19 +191,21 @@
   output: {ok_ui_monetarily_eligible: false, ok_ui: 0}
 
 # Four quarters with a highest quarter of $1,000 can contain at most
-# 4 x $1,000 = $4,000, less than the reported $4,000.01 base-period total.
+# 4 x $1,000 = $4,000, less than the reported $4,000.03 base-period total.
 # The inconsistent wage record fails, so $0 is payable.
 - name: Base-period wages cannot exceed four times high-quarter wages
   period: 2026
   input:
     people:
       person:
-        ok_ui_base_period_taxable_wages: 4_000.01
-        ok_ui_base_period_wages: 4_000.01
+        ok_ui_base_period_taxable_wages: 4_000.03
+        ok_ui_base_period_wages: 4_000.03
         ok_ui_high_quarter_wages: 1_000
         ok_ui_high_quarter_taxable_wages: 1_000
         weeks_unemployed: 3
     households: {household: {members: [person], state_code: OK}}
+  # Rounding an even split over four quarters to the cent explains at most two cents, so
+  # three cents is the least that can't happen.
   output: {ok_ui_monetarily_eligible: false, ok_ui: 0}
 
 # High-quarter taxable wages are the taxable wages of the quarter in which

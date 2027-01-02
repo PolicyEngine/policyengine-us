@@ -1,0 +1,12 @@
+- name: Wyoming accepts two cents above four equal quarters and rejects three
+  period: 2026
+  input:
+    state_code: [WY, WY, WY, WY, WY]
+    weeks_unemployed: [26, 26, 26, 26, 26]
+    wy_ui_base_period_wages: [20_000.01, 20_000.02, 20_000.03, 30_001, 30_001.01]
+    wy_ui_high_quarter_wages: [5_000, 5_000, 5_000, 7_500.25, 7_500.25]
+  output:
+    # W = floor(0.04 × 5,000) = 200. Pay 26 × 200 = 5,200 < 0.30 × B.
+    # W = floor(0.04 × 7,500.25) = 300. Pay 26 × 300 = 7,800 < 0.30 × B.
+    wy_ui_monetarily_eligible: [true, true, false, true, true]
+    wy_ui: [5_200, 5_200, 0, 7_800, 7_800]

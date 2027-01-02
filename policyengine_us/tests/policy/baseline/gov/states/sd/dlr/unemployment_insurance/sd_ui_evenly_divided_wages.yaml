@@ -1,0 +1,36 @@
+- name: South Dakota accepts four equal rounded quarters left after removal
+  period: 2026
+  input:
+    people:
+      unpaid: &unpaid
+        # Full quarters of 10,400, 9,440, 780 and 780 total 21,400.
+        sd_ui_high_quarter_wages: 10_400
+        sd_ui_base_period_wages: 21_400
+        sd_ui_high_quarter_wages_after_removal: 780
+        sd_ui_base_period_wages_after_removal: 3_120.01
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_400
+      both:
+        <<: *unpaid
+        unemployment_insurance_received_in_prior_benefit_year: true
+      paid:
+        <<: *unpaid
+        unemployment_insurance_has_prior_benefit_year: false
+        unemployment_insurance_received_in_prior_benefit_year: true
+      last:
+        <<: *unpaid
+        sd_ui_base_period_wages_after_removal: 3_120.02
+      outside:
+        <<: *unpaid
+        sd_ui_base_period_wages_after_removal: 3_120.03
+    households:
+      household:
+        members: [unpaid, both, paid, last, outside]
+        state_code: SD
+  output:
+    # Requalification 23. Full W = 10,400 / 26 = 400. Later wages
+    # 1,400 < 4 × 400, so use the remainder. W = floor(780 / 26) = 30.
+    # Outside wages >= 3,120.01 - 780 = 2,340.01 >= 20 × 30.
+    # Pay min(10 × 30, 26 × 30) = 300 through 3,120.02.
+    sd_ui: [300, 300, 300, 300, 0]

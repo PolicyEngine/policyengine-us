@@ -1,0 +1,14 @@
+- name: Illinois accepts two extra cents across four equal quarters
+  period: 2026
+  input:
+    state_code: [IL, IL, IL, IL, IL]
+    weeks_unemployed: [26, 26, 26, 26, 26]
+    il_ui_base_period_wages: [16_000.01, 16_000.02, 16_000.03, 30_001, 30_001.01]
+    il_ui_high_quarter_wages: [4_000, 4_000, 4_000, 7_500.25, 7_500.25]
+    il_ui_second_high_quarter_wages: [4_000, 4_000, 4_000, 7_500.25, 7_500.25]
+  output:
+    # Average wage = round(8,000 / 26) = 308. W = ceil(0.47 × 308) = 145.
+    # Maximum = 26 × 145 = 3,770. After the waiting week pay 25 × 145 = 3,625.
+    # At 15,000.50 / 26 the rounded wage is 577. Pay 25 × ceil(0.47 × 577).
+    il_ui_monetarily_eligible: [true, true, false, true, true]
+    il_ui: [3_625, 3_625, 0, 6_800, 6_800]

@@ -1,0 +1,35 @@
+- name: DC accepts a one-cent difference on two quarters left after removal
+  period: 2026
+  input:
+    people:
+      unpaid: &unpaid
+        dc_ui_high_quarter_wages: 6_000
+        dc_ui_base_period_wages: 12_000
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 4_000
+        dc_ui_base_period_wages_after_removal: 8_000.01
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 350
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_000
+      both:
+        <<: *unpaid
+        unemployment_insurance_received_in_prior_benefit_year: true
+      paid:
+        <<: *unpaid
+        unemployment_insurance_has_prior_benefit_year: false
+        unemployment_insurance_received_in_prior_benefit_year: true
+      outside:
+        <<: *unpaid
+        dc_ui_base_period_wages_after_removal: 8_000.02
+    households:
+      household:
+        members: [unpaid, both, paid, outside]
+        state_code: DC
+  output:
+    # Requalification 35. Later wages 3,000 < 10 × 350, so use the remainder.
+    # 8,000.01 >= 1.5 × 4,000 = 6,000. W = floor(4,000 / 26) = 153.
+    # M = 26 × 153 = 3,978. Pay 9 × 153 = 1,377 for all three histories.
+    # At 8,000.02, two quarters cannot round to 4,000 each.
+    dc_ui: [1_377, 1_377, 1_377, 0]

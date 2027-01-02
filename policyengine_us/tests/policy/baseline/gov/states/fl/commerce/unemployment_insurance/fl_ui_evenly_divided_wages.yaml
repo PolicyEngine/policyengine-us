@@ -1,0 +1,31 @@
+- name: Florida checks the rounding limit against the paid quarter count
+  period: 2026
+  input:
+    people:
+      four: &four
+        fl_ui_high_quarter_wages: 2_600
+        fl_ui_base_period_wages: 10_400.01
+        fl_ui_quarters_with_wages: 4
+        weeks_unemployed: 26
+      last: {<<: *four, fl_ui_base_period_wages: 10_400.02}
+      beyond: {<<: *four, fl_ui_base_period_wages: 10_400.03}
+      pair: &two
+        <<: *four
+        fl_ui_base_period_wages: 5_200.01
+        fl_ui_quarters_with_wages: 2
+      over_pair: {<<: *two, fl_ui_base_period_wages: 5_200.02}
+      split:
+        <<: *four
+        fl_ui_high_quarter_wages: 7_500.25
+        fl_ui_base_period_wages: 30_001.01
+    households:
+      household:
+        members: [four, last, beyond, pair, over_pair, split]
+        state_code: FL
+  output:
+    # All B exceed 3,400 and 1.5H. After waiting, 25 weeks exhaust the maximum.
+    # W = 2,600 / 26 = 100. For four quarters, floor(min(2,600.0025,
+    # 6,325, 12 x 100)) = 1,200. For two, 5,200.01 / 4 = 1,300.0025 > 1,200.
+    # W = min(275, floor(7,500.25 / 26)) = 275. 12 x 275 = 3,300 < 6,325 and B/4.
+    fl_ui_monetarily_eligible: [true, true, false, true, false, true]
+    fl_ui: [1_200, 1_200, 0, 1_200, 0, 3_300]

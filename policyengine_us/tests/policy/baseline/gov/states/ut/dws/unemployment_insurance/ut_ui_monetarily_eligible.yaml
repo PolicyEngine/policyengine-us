@@ -112,15 +112,17 @@
   output:
     ut_ui_monetarily_eligible: {2026: true, 2027: true}
 
-- name: Utah wage record one cent above two high quarters
+- name: Utah wage record two cents above two high quarters
   period: 2026
   input:
     state_code: UT
     ut_ui_high_quarter_wages: 3_000.27
-    ut_ui_base_period_wages: 6_000.55
+    ut_ui_base_period_wages: 6_000.56
     ut_ui_quarters_with_wages: 2
   output:
-    # $6,000.55 exceeds 2 x $3,000.27 = $6,000.54.
+    # Rounding an even split over two quarters to the cent explains at most one cent, so
+    # two cents is the least that can't happen.
+    # $6,000.56 exceeds 2 x $3,000.27 = $6,000.54.
     ut_ui_monetarily_eligible: false
 
 - name: Utah wage record with three equal quarters carried forward

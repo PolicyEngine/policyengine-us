@@ -160,12 +160,16 @@ def test_extended_base_period_records_fit(length):
 
 
 def test_extended_base_period_bounds():
-    # B <= 8H and Q <= 8 with eight quarters; four is the default.
-    assert fits([800_000], [100_000], n=8).tolist() == [True]
-    assert fits([800_001], [100_000], n=8).tolist() == [False]
+    # B <= 8H and Q <= 8 with eight quarters; four is the default. Rounding an even
+    # split to the cent can add half a cent a quarter.
+    assert fits([800_000, 800_004], [100_000] * 2, n=8).tolist() == [True, True]
+    assert fits([800_005], [100_000], n=8).tolist() == [False]
     assert fits([800_000], [100_000], q=[8], n=8).tolist() == [True]
     assert fits([100_000], [100_000], q=[9], n=8).tolist() == [False]
-    assert fits([500_001], [100_000], q=[5], n=8).tolist() == [False]
+    assert fits([500_002, 500_003], [100_000] * 2, q=[5, 5], n=8).tolist() == [
+        True,
+        False,
+    ]
     assert fits([100_001], [100_000], q=[1], n=8).tolist() == [False]
     # Eight quarters with wages need seven cents beyond the high quarter.
     assert fits([100_007], [100_000], q=[8], n=8).tolist() == [True]
@@ -183,8 +187,9 @@ def test_extended_base_period_bounds():
 
 
 def test_default_is_four_quarters():
-    # Called without the argument and with 4, at and above the bound.
-    b = stored([400_000, 400_001, 500_000])
+    # Called without the argument and with 4, at the bound and a cent above what
+    # rounding an even split explains.
+    b = stored([400_000, 400_003, 500_000])
     h = stored([100_000, 100_000, 100_000])
     q = np.int32([4, 4, 5])
     for count in (None, q):
@@ -200,7 +205,9 @@ def test_default_is_four_quarters():
 def test_other_limits(n):
     # Quarters of $100, so that every total is far below $32,768.
     assert fits([n * 10_000], [10_000], n=n).tolist() == [True]
-    assert fits([n * 10_000 + 1], [10_000], n=n).tolist() == [False]
+    # Rounding an even split explains half a cent a quarter, and nothing for one.
+    most = n * 10_000 + n // 2
+    assert fits([most, most + 1], [10_000] * 2, n=n).tolist() == [True, False]
     assert fits([n * 10_000], [10_000], q=[n], n=n).tolist() == [True]
     assert fits([10_000], [10_000], q=[n + 1], n=n).tolist() == [False]
 
@@ -322,15 +329,18 @@ def test_how_far_high_wages_can_miss_a_sum_or_multiple():
 
 
 def test_a_cent_too_much_can_pass_with_higher_wages():
-    # Four quarters of $8,191.75 make $32,767, and of $8,192 make $32,768.
-    assert fits([3_276_701], [819_175]).tolist() == [False]
-    assert fits([3_276_801, 3_276_802], [819_200] * 2).tolist() == [True, False]
+    # Equal quarters: here the cents come from rounding an even split, two for four
+    # quarters and three for seven. Four quarters of $8,191.75 make $32,767, and of
+    # $8,192 make $32,768.
+    assert fits([3_276_702, 3_276_703], [819_175] * 2).tolist() == [True, False]
+    assert fits([3_276_802, 3_276_803], [819_200] * 2).tolist() == [True, False]
     # Seven quarters of $4,096.24 make $28,673.68.
-    assert fits([2_867_369, 2_867_370], [409_624] * 2, q=[7, 7], n=8).tolist() == [
+    assert fits([2_867_371, 2_867_372], [409_624] * 2, q=[7, 7], n=8).tolist() == [
         True,
         False,
     ]
-    # $16,384.05 and three quarters of $4,096.16 make $28,672.53.
+    # Uneven quarters: the cent comes from storage. $16,384.05 and three quarters of
+    # $4,096.16 make $28,672.53.
     assert fits([2_867_254, 2_867_255], [1_638_405] * 2, [409_616] * 2).tolist() == [
         True,
         False,
@@ -387,7 +397,8 @@ def test_second_quarter_links_to_the_consecutive_pair_and_the_count():
 
 
 # Impossible records one cent outside each identity, beside the record on its
-# boundary, all below $131,072. Amounts in cents: (B, H, S, C, Q).
+# boundary, all below $131,072. Where the record can be an even split, the boundary
+# includes the cents that rounding it explains. Amounts in cents: (B, H, S, C, Q).
 BOUNDARIES = {
     "high quarter positive": ((4, 1, None, None, None), (4, 0, None, None, None)),
     "high quarter at most base": (
@@ -395,8 +406,8 @@ BOUNDARIES = {
         (4_999_99, 5_000_00, None, None, None),
     ),
     "base at most four high quarters": (
-        (20_000_00, 5_000_00, None, None, None),
-        (20_000_01, 5_000_00, None, None, None),
+        (20_000_02, 5_000_00, None, None, None),
+        (20_000_03, 5_000_00, None, None, None),
     ),
     "second quarter at most high": (
         (10_000_00, 5_000_00, 5_000_00, None, None),
@@ -419,8 +430,12 @@ BOUNDARIES = {
         (9_000_00, 5_000_00, 3_000_00, 8_000_01, None),
     ),
     "consecutive at most twice high": (
-        (10_000_00, 5_000_00, None, 10_000_00, None),
         (10_000_01, 5_000_00, None, 10_000_01, None),
+        (10_000_02, 5_000_00, None, 10_000_02, None),
+    ),
+    "consecutive at most twice high, in an uneven record": (
+        (12_000_00, 5_000_00, None, 10_000_00, None),
+        (12_000_00, 5_000_00, None, 10_000_01, None),
     ),
     "consecutive at most base": (
         (6_000_00, 5_000_00, None, 6_000_00, None),
@@ -435,12 +450,12 @@ BOUNDARIES = {
         (5_000_01, 5_000_00, None, None, 1),
     ),
     "base at most two quarters times high": (
-        (10_000_00, 5_000_00, None, None, 2),
         (10_000_01, 5_000_00, None, None, 2),
+        (10_000_02, 5_000_00, None, None, 2),
     ),
     "base at most three quarters times high": (
-        (15_000_00, 5_000_00, None, None, 3),
         (15_000_01, 5_000_00, None, None, 3),
+        (15_000_02, 5_000_00, None, None, 3),
     ),
     "a zero second quarter means base equals high": (
         (5_000_00, 5_000_00, 0, None, None),
@@ -597,7 +612,7 @@ def test_scalar_and_empty_inputs():
             np.zeros(0, np.int32),
         )
     assert scalar.shape == () and bool(scalar)
-    assert not bool(ui_wage_record_fits(400.01, 100.0))
+    assert not bool(ui_wage_record_fits(400.03, 100.0))
     assert empty.shape == (0,) and empty.dtype == bool
 
 
@@ -640,9 +655,10 @@ def test_base_period_wage_shortfall_preserves_remaining_bounds():
     assert fits([24_000_00], [30_000_00], q=[3], short=True).tolist() == [True]
     # Every wage reused: no credits and no credited quarters.
     assert fits([0], [30_000_00], q=[0], short=True).tolist() == [True]
-    # B <= nH, B <= Q x H and Q = 1 (B <= H) still bind.
-    assert fits([12_000_01], [3_000_00], short=True).tolist() == [False]
-    assert fits([6_000_01], [3_000_00], q=[2], short=True).tolist() == [False]
+    # B <= nH, B <= Q x H and Q = 1 (B <= H) still bind, past the cents that rounding
+    # an even split explains: two for four quarters, one for two.
+    assert fits([12_000_03], [3_000_00], short=True).tolist() == [False]
+    assert fits([6_000_02], [3_000_00], q=[2], short=True).tolist() == [False]
     assert fits([3_000_01], [3_000_00], q=[1], short=True).tolist() == [False]
     assert fits([3_000_00], [3_000_00], q=[5], short=True).tolist() == [False]
     # So do B <= H + 3S (S = 0 means B <= H), B <= 2C, S <= H and H <= C.
@@ -905,15 +921,16 @@ def test_cents_that_shrank_can_still_be_refused():
 
 
 def test_a_grown_total_that_no_record_gives_fails():
-    # Four quarters of $5,150.1339 give $20,600.5356. A total a cent and a half
-    # above that is too much, though both amounts have a fraction of a cent.
+    # Four quarters of $5,150.1339 give $20,600.5356. Rounding an even split explains
+    # two cents, or four if incomes doubled since, and storage 0.59. The next total
+    # that can be stored is too much, though both amounts have a fraction of a cent.
     high = np.float32([5_150.1339, 5_150.1339])
-    total = np.float32([20_600.5356, 20_600.5506])
+    total = np.float32([20_600.5356, 20_600.58203125])
     assert ui_wage_record_fits(total, high).tolist() == [True, False]
-    # This total is 0.78 cents above four quarters. Rounding explains up to 0.59.
-    assert not ui_wage_record_fits(
-        np.float32(19_576.734375), np.float32(4_894.181640625)
-    )
+    # This total is 4.69 cents above four quarters, and the one before it 4.49.
+    high = np.float32([4_894.181640625] * 2)
+    total = np.float32([19_576.771484375, 19_576.7734375])
+    assert ui_wage_record_fits(total, high).tolist() == [True, False]
 
 
 def test_a_grown_record_needs_wages_in_each_quarter_it_counts():

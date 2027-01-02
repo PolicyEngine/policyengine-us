@@ -1,0 +1,34 @@
+- name: Alaska allows one cent for two paid quarters and four cents for eight
+  period: 2026
+  input:
+    people:
+      pair: &two
+        ak_ui_base_period_wages: 2_500.01
+        ak_ui_high_quarter_wages: 1_250
+        ak_ui_quarters_with_wages: 2
+        weeks_unemployed: 26
+      over_pair: {<<: *two, ak_ui_base_period_wages: 2_500.02}
+      extended: &eight
+        ak_ui_base_period_wages: 40_000.02
+        ak_ui_high_quarter_wages: 5_000
+        ak_ui_quarters_with_wages: 8
+        weeks_unemployed: 26
+      last: {<<: *eight, ak_ui_base_period_wages: 40_000.04}
+      beyond: {<<: *eight, ak_ui_base_period_wages: 40_000.05}
+      split:
+        ak_ui_base_period_wages: 30_001.01
+        ak_ui_high_quarter_wages: 7_500.25
+        ak_ui_quarters_with_wages: 4
+        weeks_unemployed: 26
+    households:
+      household:
+        members: [pair, over_pair, extended, last, beyond, split]
+        state_code: AK
+  output:
+    # No concentration adjustment. One waiting week leaves 25 weeks.
+    # 2 <= 2,500.01 / 1,250 < 2.5 gives 20 weeks at 56 = 1,120.
+    # B/H >= 3.5 gives 26 weeks for both longer records.
+    # 56 + 2 x floor(37,500.02 / 250) = 356, also at .04. 25 x 356 = 8,900.
+    # 56 + 2 x floor(27,501.01 / 250) = 276. 25 x 276 = 6,900.
+    ak_ui_monetarily_eligible: [true, false, true, true, false, true]
+    ak_ui: [1_120, 0, 8_900, 8_900, 0, 6_900]

@@ -295,7 +295,7 @@
     people:
       person1:
         la_ui_high_quarter_wages: 4_000
-        la_ui_base_period_wages: 16_000.01
+        la_ui_base_period_wages: 16_000.03
         weeks_unemployed: 10
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 12_000
@@ -305,7 +305,8 @@
         state_code: LA
   output:
     # Impossible on purpose: four quarters of at most 4,000 cannot add to more than
-    # 16,000. 16,000.01 meets 1,200 and 1.5 x 4,000 = 6,000.
+    # 16,000, or two cents more where an even split was rounded to the cent. 16,000.03
+    # meets 1,200 and 1.5 x 4,000 = 6,000.
     la_ui_meets_base_period_test: false
     la_ui_meets_requalifying_test: false
     la_ui_monetarily_eligible: false
@@ -1189,7 +1190,7 @@
         unemployment_insurance_insured_wages_since_prior_benefit_year: 4_999.99
       person12: # Case 12
         la_ui_high_quarter_wages: 4_000
-        la_ui_base_period_wages: 16_000.01
+        la_ui_base_period_wages: 16_000.03
         weeks_unemployed: 10
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true

@@ -4927,7 +4927,7 @@
         dc_ui_base_period_wages: 12_000
         dc_ui_quarters_with_wages: 3
         dc_ui_high_quarter_wages_after_removal: 4_000
-        dc_ui_base_period_wages_after_removal: 8_000.01
+        dc_ui_base_period_wages_after_removal: 8_000.02
         dc_ui_quarters_with_wages_after_removal: 2
         weeks_unemployed: 10
         unemployment_insurance_has_prior_benefit_year: true
@@ -4938,7 +4938,7 @@
         dc_ui_base_period_wages: 12_000
         dc_ui_quarters_with_wages: 3
         dc_ui_high_quarter_wages_after_removal: 4_000
-        dc_ui_base_period_wages_after_removal: 8_000.01
+        dc_ui_base_period_wages_after_removal: 8_000.02
         dc_ui_quarters_with_wages_after_removal: 2
         weeks_unemployed: 10
         unemployment_insurance_has_prior_benefit_year: true
@@ -4950,7 +4950,7 @@
         dc_ui_base_period_wages: 12_000
         dc_ui_quarters_with_wages: 3
         dc_ui_high_quarter_wages_after_removal: 4_000
-        dc_ui_base_period_wages_after_removal: 8_000.01
+        dc_ui_base_period_wages_after_removal: 8_000.02
         dc_ui_quarters_with_wages_after_removal: 2
         weeks_unemployed: 10
         unemployment_insurance_received_in_prior_benefit_year: true
@@ -4980,7 +4980,7 @@
         state_code: DC
   output:
     # Every claimant received 3,000 for work since, below 10 x 350. In each pair of
-    # groups, the first can happen and the second, a cent more, can't.
+    # groups, the first can happen and the second, a cent or two more, can't.
     # First pair: 1,000 in January 2025 is lost. A late commission of 5,000 for earlier
     # work, received February 14, and 1,500 in each of the next two quarters for work
     # since are left. The highest quarter and the total both fall by 1,000. If the total
@@ -4991,7 +4991,8 @@
     # Third pair: 2,000 in October-December 2024 and 2,000 in January 2025 are lost. A
     # late commission of 4,000 received February 14 is left, with 1,000 of another and
     # 3,000 for work since in April-June. Two quarters of at most 4,000 hold no more
-    # than 8,000.
+    # than 8,000. Rounding an even split to the cent explains one cent more, so here the
+    # second claimant has two.
     # floor(5,000 / 26) = 192; 26 x 192 = 4,992; 8,000 >= 1.5 x 5,000. floor(4,000 / 26)
     # = 153; 26 x 153 = 3,978; 9 x 153 = 1,377.
     dc_ui_meets_requalifying_test: [

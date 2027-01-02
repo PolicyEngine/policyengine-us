@@ -1,0 +1,47 @@
+- name: Oklahoma checks the rounding of total and taxable wages independently
+  period: 2026
+  input:
+    people:
+      both: &claim
+        ok_ui_base_period_taxable_wages: 4_000.01
+        ok_ui_base_period_wages: 4_000.01
+        ok_ui_high_quarter_wages: 1_000
+        ok_ui_high_quarter_taxable_wages: 1_000
+        weeks_unemployed: 3
+      total_limit: {<<: *claim, ok_ui_base_period_wages: 4_000.02}
+      over_total: {<<: *claim, ok_ui_base_period_wages: 4_000.03}
+      taxable_limit: &taxable
+        <<: *claim
+        ok_ui_high_quarter_wages: 1_500
+        ok_ui_base_period_wages: 6_000
+        ok_ui_base_period_taxable_wages: 4_000.02
+      over_taxable: {<<: *taxable, ok_ui_base_period_taxable_wages: 4_000.03}
+      split: &split
+        ok_ui_base_period_wages: 30_001.01
+        ok_ui_base_period_taxable_wages: 30_001.01
+        ok_ui_high_quarter_wages: 7_500.25
+        ok_ui_high_quarter_taxable_wages: 7_500.25
+        weeks_unemployed: 3
+      no_taxable_high:
+        ok_ui_base_period_wages: 30_001.01
+        ok_ui_high_quarter_wages: 7_500.25
+        ok_ui_base_period_taxable_wages: 0.01
+        weeks_unemployed: 3
+      taxable_exceeds_total: {<<: *split, ok_ui_base_period_wages: 30_001}
+      taxable_high_exceeds_high:
+        <<: *split
+        ok_ui_high_quarter_taxable_wages: 7_500.26
+    households:
+      household:
+        members: [both, total_limit, over_total, taxable_limit, over_taxable,
+          split, no_taxable_high, taxable_exceeds_total, taxable_high_exceeds_high]
+        state_code: OK
+  output:
+    # T >= 1,500 and B >= 1.5H. W = floor(1,000 / 23) = 43.
+    # min(16 x 43, 14,000, floor(.475 x 4,000.01)) = 688, also at B = 6,000.
+    # The waiting week leaves 2 x 43 = 86. With taxable wages across employers,
+    # floor(7,500.25 / 23) = 326 gives 2 x 326 = 652 < 16 x 326.
+    # One taxable cent meets the alternative test at B >= 24,200 but still
+    # requires a positive taxable high quarter.
+    ok_ui_monetarily_eligible: [true, true, false, true, false, true, false, false, false]
+    ok_ui: [86, 86, 0, 86, 0, 652, 0, 0, 0]

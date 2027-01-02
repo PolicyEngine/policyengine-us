@@ -301,13 +301,13 @@
         hi_ui_weekly_benefit_amount: 5
         hi_ui: 125
 
-- name: Case 15, base-period wages one cent above four high quarters.
+- name: Case 15, base-period wages three cents above four high quarters.
   period: 2026
   input:
     people:
       person1:
         hi_ui_high_quarter_wages: 32.50
-        hi_ui_base_period_wages: 130.01
+        hi_ui_base_period_wages: 130.03
         hi_ui_quarters_with_wages: 4
         weeks_unemployed: 26
     households:
@@ -317,8 +317,10 @@
   output:
     people:
       person1:
-        # $130.01 >= 26 x $5 = $130 and 4 >= 2 pass the statutory tests.
-        # B > 4 x $32.50 = $130 by one cent, so both payments are $0.
+        # Rounding an even split over four quarters to the cent explains at most two cents, so
+        # three cents is the least that can't happen.
+        # $130.03 >= 26 x $5 = $130 and 4 >= 2 pass the statutory tests.
+        # B > 4 x $32.50 = $130 by three cents, so both payments are $0.
         hi_ui_monetarily_eligible: false
         hi_ui_weekly_payable: 0
         hi_ui: 0
@@ -390,13 +392,13 @@
         hi_ui_weekly_benefit_amount: 500
         hi_ui: 12_500
 
-- name: Case 19, base-period wages one cent above the two paid quarters' maximum.
+- name: Case 19, base-period wages two cents above the two paid quarters' maximum.
   period: 2026
   input:
     people:
       person1:
         hi_ui_high_quarter_wages: 10_500
-        hi_ui_base_period_wages: 21_000.01
+        hi_ui_base_period_wages: 21_000.02
         hi_ui_quarters_with_wages: 2
         weeks_unemployed: 26
     households:
@@ -406,8 +408,10 @@
   output:
     people:
       person1:
-        # $21,000.01 >= 26 x $500 = $13,000 and 2 >= 2 pass the statutory tests.
-        # B <= 4H = $42,000 but B > 2 x $10,500 by one cent, so both payments are $0.
+        # Rounding an even split over two quarters to the cent explains at most one cent, so
+        # two cents is the least that can't happen.
+        # $21,000.02 >= 26 x $500 = $13,000 and 2 >= 2 pass the statutory tests.
+        # B <= 4H = $42,000 but B > 2 x $10,500 by two cents, so both payments are $0.
         hi_ui_monetarily_eligible: false
         hi_ui_weekly_payable: 0
         hi_ui: 0

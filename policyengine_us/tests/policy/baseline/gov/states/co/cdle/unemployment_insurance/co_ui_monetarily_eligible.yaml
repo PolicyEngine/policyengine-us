@@ -182,12 +182,12 @@
     co_ui_weekly_benefit_amount: 28
     co_ui: 728
 
-- name: Base wages one cent above four times the high quarter
+- name: Base wages three cents above four times the high quarter
   period: 2026
   input:
     people:
       claimant:
-        co_ui_base_period_wages: 2_500.01
+        co_ui_base_period_wages: 2_500.03
         co_ui_high_quarter_wages: 625
         co_ui_second_high_quarter_wages: 625
         co_ui_highest_consecutive_two_quarter_wages: 1_250
@@ -197,8 +197,10 @@
         members: [claimant]
         state_code: CO
   output:
-    # B = $2,500.01 exceeds 4 × H = H + 3 × S = 2 × C = $2,500
-    # by one cent. WBA = floor(0.60 × $1,250 / 26) = $28 and
+    # Rounding an even split over four quarters to the cent explains at most two cents, so
+    # three cents is the least that can't happen.
+    # B = $2,500.03 exceeds 4 × H = H + 3 × S = 2 × C = $2,500
+    # by three cents. WBA = floor(0.60 × $1,250 / 26) = $28 and
     # B ≥ $2,500, so only wage consistency gates both payments to $0.
     co_ui_monetarily_eligible: false
     co_ui_weekly_payable: 0

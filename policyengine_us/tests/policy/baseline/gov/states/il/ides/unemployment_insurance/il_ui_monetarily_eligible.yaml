@@ -234,21 +234,23 @@
     il_ui_weekly_benefit_amount: 145
     il_ui: 3_625
 
-- name: Base wages one cent above four times the high quarter
+- name: Base wages three cents above four times the high quarter
   period: 2026
   input:
     people:
       claimant:
         il_ui_high_quarter_wages: 4_000
         il_ui_second_high_quarter_wages: 4_000
-        il_ui_base_period_wages: 16_000.01
+        il_ui_base_period_wages: 16_000.03
         weeks_unemployed: 26
     households:
       household:
         members: [claimant]
         state_code: IL
   output:
-    # B = $16,000.01 > 4 x H = H + 3 x S = $16,000.
+    # Rounding an even split over four quarters to the cent explains at most two cents, so
+    # three cents is the least that can't happen.
+    # B = $16,000.03 > 4 x H = H + 3 x S = $16,000.
     # B >= $1,600 and B - H = $12,000.01 >= $440; only consistency fails.
     # Eligibility gates the otherwise $145 WBA and all benefit amounts to $0.
     il_ui_monetarily_eligible: false

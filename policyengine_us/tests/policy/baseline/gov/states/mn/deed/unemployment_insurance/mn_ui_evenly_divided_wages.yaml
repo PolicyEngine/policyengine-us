@@ -1,0 +1,13 @@
+- name: Minnesota accepts two cents above four equal quarters and rejects three
+  period: 2026
+  input:
+    state_code: [MN, MN, MN, MN, MN]
+    weeks_unemployed: [26, 26, 26, 26, 26]
+    mn_ui_base_period_wages: [10_400.01, 10_400.02, 10_400.03, 30_001, 30_001.01]
+    mn_ui_high_quarter_wages: [2_600, 2_600, 2_600, 7_500.25, 7_500.25]
+  output:
+    # W = floor(max(0.5 × B / 52, 0.5 × 2,600 / 13)) = 100.
+    # Maximum = min(floor(B / 3), 26 × 100) = 2,600. Pay 25 × 100 after waiting.
+    # At H = 7,500.25, floor(max(B / 104, H / 26)) = 288. Pay 25 × 288.
+    mn_ui_monetarily_eligible: [true, true, false, true, true]
+    mn_ui: [2_500, 2_500, 0, 7_200, 7_200]

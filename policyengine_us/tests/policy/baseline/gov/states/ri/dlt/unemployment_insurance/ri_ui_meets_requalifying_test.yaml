@@ -500,7 +500,7 @@
       person1:
         ri_ui_high_quarter_wages: 5_200
         ri_ui_second_high_quarter_wages: 5_200
-        ri_ui_base_period_wages: 10_399.99
+        ri_ui_base_period_wages: 10_399.98
         weeks_unemployed: 10
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280
@@ -509,8 +509,8 @@
         members: [person1]
         state_code: RI
   output:
-    # Impossible on purpose: two quarters of 5,200 cannot add to one cent less than
-    # 10,400. 10,399.99 meets 7,800 and 6,400.
+    # Impossible on purpose: two quarters of 5,200 cannot add to two cents less than
+    # 10,400. Rounding an even split to the cent explains one. 10,399.98 meets 7,800 and 6,400.
     ri_ui_meets_requalifying_test: true
     ri_ui_monetarily_eligible: false
     ri_ui: 0
@@ -1719,10 +1719,10 @@
         unemployment_insurance_prior_weekly_benefit_amount: 200
         unemployment_insurance_insured_wages_since_prior_benefit_year: 20_000
         unemployment_insurance_wages_since_prior_benefit_year: 27_500
-      person12: # impossible: total one cent below two quarters
+      person12: # impossible: total two cents below two quarters
         ri_ui_high_quarter_wages: 5_200
         ri_ui_second_high_quarter_wages: 5_200
-        ri_ui_base_period_wages: 10_399.99
+        ri_ui_base_period_wages: 10_399.98
         weeks_unemployed: 10
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
@@ -1849,10 +1849,10 @@
         unemployment_insurance_prior_weekly_benefit_amount: 200
         unemployment_insurance_insured_wages_since_prior_benefit_year: 20_000
         unemployment_insurance_wages_since_prior_benefit_year: 27_500
-      person29: # impossible: total one cent below two quarters
+      person29: # impossible: total two cents below two quarters
         ri_ui_high_quarter_wages: 5_200
         ri_ui_second_high_quarter_wages: 5_200
-        ri_ui_base_period_wages: 10_399.99
+        ri_ui_base_period_wages: 10_399.98
         weeks_unemployed: 10
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 1_280

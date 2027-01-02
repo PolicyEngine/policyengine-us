@@ -93,11 +93,27 @@ So every real record passes, as entered or grown, unless incomes fell and some o
 its quarters held only a cent or a few. That holds for amounts under $2 trillion.
 They reach float32 through float64, whose own rounding can add a cent far above
 that. In exchange, a record that is off by a little can pass too, and more so the
-larger the wages: by a cent for four equal quarters from a total of $32,768, and for
-some other records from about $28,670; by six cents for four quarters of
-$41,666.67; and by 43 cents for four of $500,000.
+larger the wages: by a cent for some records from a total of about $28,670; by six
+cents for four quarters of $41,666.67; and by 43 cents for four of $500,000. Equal
+quarters can be off by a little at any size, as the next paragraph says.
 
-The paragraphs above describe ui_wage_record_fits. The module also has two
+One exception lets claimants divide B evenly and round each paid quarter
+to the same cent amount H. This checks entries only. No state requires an
+even split. For q = Q if supplied, or any q from 2 through n otherwise, B
+can miss qH by at most floor(q/2) cents. S must equal H. C can be twice H
+or the rounded share 2B/q (so qC can miss 2B by at most floor(q/2) cents).
+It is H if the wages came in two quarters that aren't neighbors.
+Either direction of a half-cent tie works. Only inputs at $131,072 or more
+need an allowance for lost whole cents in these sums.
+
+A fraction of a cent signals growth. Compare stored amounts then, doubling
+the cent allowances and allowing the three storage roundings above. This
+covers growth up to a doubling and is wider than needed for smaller increases.
+The model's per-capita adjusted gross income index first doubles from 2026
+after 21 years (1.957 times in 2046, 2.029 in 2047). A grown record that
+happens to land on whole cents can still be refused.
+
+The module also has two
 helpers for a state's own benefit formulas, whole_cents and reaches_multiple. They use
 float64 and allow for no reading error: each amount counts as its nearest whole
 cent, and the comparison is exact on those cents. Their docstrings say what that
@@ -246,6 +262,65 @@ def _sum_test(amounts):
     return at_most_zero
 
 
+def evenly_divided_wages(
+    base_period_wages,
+    high_quarter_wages,
+    second_high_quarter_wages=None,
+    highest_two_consecutive_quarter_wages=None,
+    quarters_with_wages=None,
+    max_base_period_quarters=4,
+):
+    """Can equal shares of the total give the entered rounded quarters?"""
+    amounts = {"b": base_period_wages, "h": high_quarter_wages}
+    if second_high_quarter_wages is not None:
+        amounts["s"] = second_high_quarter_wages
+    if highest_two_consecutive_quarter_wages is not None:
+        amounts["c"] = highest_two_consecutive_quarter_wages
+
+    cents = {}
+    errors = {}
+    stored = {}
+    valid = True
+    grown = False
+    for name, amount in amounts.items():
+        cents[name], ok = _read(amount)
+        valid = valid & ok
+        errors[name] = reading_error_cents(amount)
+        stored[name] = _stored_cents(amount)
+        grown = grown | stored[name][2]
+    valid = valid & (cents["h"] >= 1)
+    if "s" in amounts:
+        valid = valid & (cents["s"] == cents["h"])
+
+    def matches(left, a, right, b, allowance):
+        # Compare a * left and b * right in cents, weighting each input's
+        # error by the number of times it appears in the comparison.
+        x, dx, _ = stored[left]
+        y, dy, _ = stored[right]
+        return np.where(
+            grown,
+            np.abs(a * x - b * y) <= 2 * allowance + _ROUNDINGS * (a * dx + b * dy),
+            np.abs(a * cents[left] - b * cents[right])
+            <= allowance + a * errors[left] + b * errors[right],
+        )
+
+    fits = False
+    for q in range(2, max_base_period_quarters + 1):
+        candidate = matches("b", 1, "h", q, q // 2)
+        if quarters_with_wages is not None:
+            with np.errstate(invalid="ignore"):
+                candidate = candidate & (np.asarray(quarters_with_wages) == q)
+        if "c" in amounts:
+            candidate = candidate & (
+                matches("c", 1, "h", 2, 0)
+                | matches("c", q, "b", 2, q // 2)
+                # Two paid quarters that aren't neighbors.
+                | ((q == 2) & matches("c", 1, "h", 1, 0))
+            )
+        fits = fits | candidate
+    return valid & fits
+
+
 def ui_wage_record_fits(
     base_period_wages,
     high_quarter_wages,
@@ -256,8 +331,9 @@ def ui_wage_record_fits(
     base_period_wages_can_fall_short=False,
 ):
     """False where each person's wage inputs cannot come from a real base
-    period with wages, under the identities in the module docstring. True
-    does not prove that they can.
+    period with wages, under the identities in the module docstring, and are
+    not an even split of one that was rounded to cents. True does not prove
+    that they can.
 
     Pass base-period and high-quarter wages, and the second-highest quarter's
     wages, the highest two consecutive quarters' wages and the number of
@@ -350,6 +426,15 @@ def ui_wage_record_fits(
             # hold B's wages can leave it out, so Q = 1 with S > 0 fits there.
             fits = fits & ((s != 0) | (q <= 1)) & (short | (q != 1) | (s == 0))
 
+    if not np.all(fits):
+        fits = fits | evenly_divided_wages(
+            base_period_wages,
+            high_quarter_wages,
+            second_high_quarter_wages,
+            highest_two_consecutive_quarter_wages,
+            quarters_with_wages,
+            n,
+        )
     return np.asarray(fits, dtype=bool)
 
 

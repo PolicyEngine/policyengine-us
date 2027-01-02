@@ -1,0 +1,28 @@
+- name: Utah accepts a cent above two equal quarters even without weeks claimed
+  period: 2026
+  input:
+    state_code: UT
+    ut_ui_high_quarter_wages: 3_000.27
+    ut_ui_base_period_wages: 6_000.55
+    ut_ui_quarters_with_wages: 2
+  output:
+    # B >= max(5,500, 1.5 × 3,000.27). W = floor(3,000.27 / 26) - 5 = 110.
+    # floor(0.27 × B) = 1,620 gives floor(1,620 / 110) = 14 weeks, none claimed.
+    ut_ui_monetarily_eligible: true
+    ut_ui_max_weeks: 14
+    ut_ui: 0
+
+- name: Utah pays up to the duration limit for rounded equal quarters
+  period: 2026
+  input:
+    state_code: [UT, UT, UT, UT]
+    weeks_unemployed: [26, 26, 26, 26]
+    ut_ui_high_quarter_wages: [3_000.27, 3_000.27, 7_500.25, 7_500.25]
+    ut_ui_base_period_wages: [6_000.55, 6_000.56, 30_001, 30_001.01]
+    ut_ui_quarters_with_wages: [2, 2, 4, 4]
+  output:
+    # Pay 14 × 110 = 1,540 at one cent over 2H. Two extra cents fail.
+    # W = floor(7,500.25 / 26) - 5 = 283. floor(8,100 / 283) exceeds 26.
+    # After one waiting week, pay 25 × 283 = 7,075.
+    ut_ui_monetarily_eligible: [true, false, true, true]
+    ut_ui: [1_540, 0, 7_075, 7_075]

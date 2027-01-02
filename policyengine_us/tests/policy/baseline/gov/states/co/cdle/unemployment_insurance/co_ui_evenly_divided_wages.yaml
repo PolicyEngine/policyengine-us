@@ -1,0 +1,32 @@
+- name: Four equal Colorado quarters can leave two cents unallocated
+  period: 2026
+  input:
+    state_code: [CO, CO, CO, CO, CO]
+    weeks_unemployed: [26, 26, 26, 26, 26]
+    co_ui_base_period_wages: [2_500.01, 2_500.02, 2_500.03, 30_001, 30_001.01]
+    co_ui_high_quarter_wages: [625, 625, 625, 7_500.25, 7_500.25]
+    co_ui_second_high_quarter_wages: [625, 625, 625, 7_500.25, 7_500.25]
+    co_ui_highest_consecutive_two_quarter_wages: [1_250, 1_250, 1_250, 15_000.50, 15_000.50]
+  output:
+    # W = floor(0.60 × 1,250 / 26) = 28. B >= max(2,500, 40 × 28).
+    # Pay min(26 × 28, B / 3) = 728. Three extra cents fail the record check.
+    # At C = 15,000.50, W = floor(0.60 × C / 26) = 346. Pay 26 × 346 < B / 3.
+    co_ui_monetarily_eligible: [true, true, false, true, true]
+    co_ui: [728, 728, 0, 8_996, 8_996]
+
+- name: Two equal Colorado quarters need not be neighbors
+  period: 2026
+  input:
+    state_code: [CO, CO, CO, CO]
+    weeks_unemployed: [26, 26, 26, 26]
+    co_ui_base_period_wages: [5_000, 5_000.01, 5_000.02, 7_500.01]
+    co_ui_high_quarter_wages: [2_500, 2_500, 2_500, 2_500]
+    co_ui_second_high_quarter_wages: [2_500, 2_500, 2_500, 2_500]
+    co_ui_highest_consecutive_two_quarter_wages: [2_500, 2_500, 2_500, 2_500]
+  output:
+    # With a quarter without wages between or beside them, the best pair holds one paid
+    # quarter. W = floor(0.60 × 2,500 / 26) = 57. B >= max(2,500, 40 × 57 = 2,280).
+    # Pay min(26 × 57, B / 3) = 1,482. Two extra cents fail the record check. So do
+    # three paid quarters, because two of any three out of four are neighbors.
+    co_ui_monetarily_eligible: [true, true, false, false]
+    co_ui: [1_482, 1_482, 0, 0]

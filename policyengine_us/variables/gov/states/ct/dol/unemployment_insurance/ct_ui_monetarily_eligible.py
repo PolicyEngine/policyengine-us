@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states._ui_claim_wages import claim_wages
+from policyengine_us.variables.gov.states._ui_wage_records import evenly_divided_wages
 
 
 class ct_ui_monetarily_eligible(Variable):
@@ -25,7 +26,8 @@ class ct_ui_monetarily_eligible(Variable):
     and B <= H + 3 * S because each of the other two quarters is no greater
     than the second-highest quarter. These identities also apply to
     construction workers, whose rate uses H alone under § 31-231a(a)(1),
-    because S is still a quarter in the same base period.
+    because S is still a quarter in the same base period. An even split can
+    miss these limits by the cents that rounding each quarter explains.
 
     The test applies to Connecticut residents (defined_for StateCode.CT) and
     treats them as Connecticut claimants. Interstate claims are not modeled:
@@ -70,6 +72,8 @@ class ct_ui_monetarily_eligible(Variable):
             & (second <= high)
             & (high + second <= base)
             & (base <= high + 3 * second)
+        ) | evenly_divided_wages(
+            base_period_wages, high_quarter_wages, second_high_quarter_wages
         )
         return (
             wages_are_consistent
