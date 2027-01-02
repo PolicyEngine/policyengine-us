@@ -1,3 +1,10 @@
+## [2.308.4] - 2027-01-02
+
+### Fixed
+
+- Sum monthly Medicaid Buy-In premiums, and round Alaska's average monthly countable income for the year to the nearest dollar for optional Medicaid eligibility. Count an uninsured full-time student aged 18 or older who lives in another home as away at school for the claimant's Medicaid coverage test, unless a parent ID names somebody in that home. Include the reported AGI of a linked one-person return in Marketplace credits if the person has no income of their own entered or calculated, and the AGI means that they must file or an entry says so. Keep an unrelated household's role entries from removing a married couple's Medicare Part A spouse discount.
+
+
 ## [2.308.3] - 2027-01-02
 
 ### Fixed
