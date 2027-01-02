@@ -247,7 +247,8 @@
     spm_units:
       h0: {members: [p0_0, p0_1], broadband_cost: 720}
   output:
-    lifeline: 0
+    # 47 CFR 54.409(a)(2) lists Medicaid, and any month counts: 12 x $9.25.
+    lifeline: 111
 
 - name: Alabama Lifeline with 12 family months
   period: 2026
