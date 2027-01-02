@@ -18,5 +18,5 @@ class mt_tanf_payment_eligible_child(Variable):
         return (
             eligible_child
             & eligible_requirements
-            & ~child_outside_family(person, period)
+            & ~child_outside_family(person, period, parameters)
         )

@@ -436,7 +436,7 @@ def _case_grant(person, period, parameters, outside, deemed):
     """Grant for the children and all filers who aren't outside, from July 2023."""
     home = person.spm_unit
     child = person("mt_tanf_eligible_child", period)
-    member = child | (is_tanf_parent(person, period) & ~outside)
+    member = (child & ~outside) | (is_tanf_parent(person, period) & ~outside)
     member = member & person("mt_tanf_payment_eligible_requirements", period)
     earned, after_disregards, unearned, support = _amounts(
         person, period, parameters, outside, deemed
@@ -591,9 +591,14 @@ def _outside_the_childrens_case(person, period, parameters):
     return outside & ~keeps_everybody, where(keeps_everybody, 0, deemed)
 
 
-def child_outside_family(person, period):
-    """Manual 201-1: a child with neither a parent nor a sibling in the case."""
-    if period.start < instant("2021-07-01"):
+def child_outside_family(person, period, parameters):
+    """A child whom the parent can leave out.
+
+    Manual 201-1 leaves out an unrelated child. It doesn't require a related
+    child other than a sibling, but all children for whom aid is requested
+    share one unit.
+    """
+    if period.start < instant("2023-07-01"):
         return person.filled_array(False)
     year = period.this_year
     child = person("mt_tanf_eligible_child", period)
@@ -625,13 +630,20 @@ def child_outside_family(person, period):
             | (second == second[other])
         )
         outside &= ~((other >= 0) & child[other] & resident[other] & sibling)
-    return outside
+    if not outside.any():
+        return outside
+    nobody = person.filled_array(False)
+    better = _case_grant(person, period, parameters, outside, 0) > _case_grant(
+        person, period, parameters, nobody, 0
+    )
+    related = person("is_related_to_head_or_spouse", year)
+    return outside & (~related | better)
 
 
 def outside_case(person, period, parameters):
     """Adults who aren't in the case, and the income deemed from them."""
     outside, deemed = _outside_the_childrens_case(person, period, parameters)
-    outside = outside | child_outside_family(person, period)
+    outside = outside | child_outside_family(person, period, parameters)
     beside = _beside_expecting_woman(person, period, parameters)
     if not beside.any():
         return outside, deemed

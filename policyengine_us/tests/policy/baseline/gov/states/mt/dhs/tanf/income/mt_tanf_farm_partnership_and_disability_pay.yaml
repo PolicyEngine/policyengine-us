@@ -501,7 +501,8 @@
       older: {age: 14, person_id: 3, parent_1_id: 902, parent_2_id: 903, disability_benefits: 7_440}
     households:
       home: {members: [parent, younger, older], state_code: MT}
-  # Manual 201-1, only the parent and younger child qualify. 12 * 575.
+  # Manual 201-1 doesn't require the older child, so the parent can leave
+  # the child and the $620 a month out. 12 * 575.
   output: {mt_tanf: 6_900.0000}
 
 - name: Dated repair, half sibling with disability pay shares the absent parent
@@ -555,3 +556,92 @@
     households: {other: *neighbor_home, family: *combined_home}
   # TANF 001 in reverse order. No child next door, then 12 * 875 = 10,500.
   output: {mt_tanf: [0.0000, 10_500.0000]}
+
+- name: Related child with two absent parents and no income
+  period: 2026
+  input: &relatives
+    <<: *absent_parents
+    people: &relatives_people
+      parent: *case_parent
+      younger: *own
+      older: &relative {age: 14, person_id: 3, parent_1_id: 902, parent_2_id: 903}
+  # Manual 201-1 puts both children in one case. TANF 001 gives 12 * 725.
+  output: {mt_tanf: 8_700.0000}
+
+- name: Related child with two absent parents and a working caretaker
+  period: 2026
+  input:
+    <<: *relatives
+    people:
+      <<: *relatives_people
+      parent: {<<: *case_parent, employment_income_before_lsr: 12_000}
+  # ARM 37.78.406 and TANF 001 give 12 * (725 - (1,000 - 200) * 0.75).
+  output: {mt_tanf: 1_500.0000}
+
+- name: Related child brings less disability pay than the grant increase
+  period: 2026
+  input:
+    <<: *relatives
+    people:
+      <<: *relatives_people
+      older: {<<: *relative, disability_benefits: 1_788}
+  # TANF 001 gives 12 * (725 - 149), more than 12 * 575.
+  output: {mt_tanf: 6_912.0000}
+
+- name: Related child brings more disability pay than the grant increase
+  period: 2026
+  input:
+    <<: *relatives
+    people:
+      <<: *relatives_people
+      older: {<<: *relative, disability_benefits: 1_812}
+  # Manual 201-1 allows omission. 12 * 575 exceeds 12 * (725 - 151).
+  output: {mt_tanf: 6_900.0000}
+
+- name: Unrelated child with two absent parents and no income
+  period: 2026
+  input:
+    <<: *relatives
+    people:
+      <<: *relatives_people
+      older: {<<: *relative, is_related_to_head_or_spouse: false}
+  # Manual 201-1 excludes the unrelated child. TANF 001 gives 12 * 575.
+  output: {mt_tanf: 6_900.0000}
+
+- name: Related child before a neighbor reporting parenthood
+  period: 2026
+  input:
+    people:
+      parent: *case_parent
+      younger: *own
+      older: *relative
+      neighbor: *neighbor
+    marital_units: &relative_singles
+      parent: {members: [parent]}
+      younger: {members: [younger]}
+      older: {members: [older]}
+      neighbor: *alone
+    tax_units: &relatives_first
+      family: &three {members: [parent, younger, older]}
+      other: *alone
+    spm_units: *relatives_first
+    households:
+      family: &three_home {<<: *three, state_code: MT}
+      other: *neighbor_home
+  # TANF 001 gives 12 * 725 for three. No child next door.
+  output: {mt_tanf: [8_700.0000, 0.0000]}
+
+- name: Related child after a neighbor reporting parenthood
+  period: 2026
+  input:
+    people:
+      neighbor: *neighbor
+      parent: *case_parent
+      younger: *own
+      older: *relative
+    marital_units: *relative_singles
+    tax_units: &relatives_last {other: *alone, family: *three}
+    spm_units: *relatives_last
+    households: {other: *neighbor_home, family: *three_home}
+  # No child next door, then 12 * 725 under TANF 001.
+  output: {mt_tanf: [0.0000, 8_700.0000]}
