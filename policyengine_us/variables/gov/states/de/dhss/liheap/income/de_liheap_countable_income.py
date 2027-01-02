@@ -61,18 +61,27 @@ class de_liheap_countable_income(Variable):
                 ],
             ) - add(spm_unit, period, ["excess_advance_ptc_repayment"])
             paycheck = where(supplied, paycheck, estimate)
-        counted_wages = spm_unit.sum(
-            where(excluded_earner, 0, max_(person("employment_income", period), 0))
-        )
+        # Use the unearned source totals, including military survivor
+        # annuities and IRA distributions, without adding their parts again.
+        pay_sources = [
+            "employment_income",
+            "military_basic_pay",
+            "pension_income",
+            "military_retirement_income",
+            "retirement_distributions",
+        ]
+        pay = sum(max_(person(source, period), 0) for source in pay_sources)
+        counted_pay = spm_unit.sum(where(~excluded_earner, pay, 0))
         # Remove excluded members' identifiable taxes before applying the cap.
         withholding = max_(
             paycheck
             - spm_unit.sum(where(excluded_earner, payroll_tax, 0) + excluded_state_tax),
             0,
         )
-        # An estimate can include tax on interest, but a paycheck deduction
-        # cannot exceed the wages of earners whose income counts.
-        withholding = where(supplied, withholding, min_(withholding, counted_wages))
+        # An estimate can include tax on interest, but withholding cannot exceed
+        # the pay and pensions it is taken from. Manual 415 and 416 count
+        # pensions net after deductions.
+        withholding = where(supplied, withholding, min_(withholding, counted_pay))
         net_profit = person("self_employment_income", period) + max_(
             person("sstb_self_employment_income", period), 0
         )
