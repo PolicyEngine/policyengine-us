@@ -1,0 +1,288 @@
+# Manual §4070-3 D requires activity from each parent. In 2027 the
+# two-person award is 10,800 / 12 - 3% × (24,000 / 12) = 840 monthly.
+- name: A wholly passive partnership is not work
+  period: 2027
+  input: &business
+    people:
+      parent: &owner {age: 40, immigration_status: CITIZEN, weekly_hours_worked_before_lsr: 0, partnership_income: 24_000, passive_partnership_s_corp_income: 24_000}
+      child: &child {age: 4, immigration_status: CITIZEN, ak_ccap_provider_type: LICENSED_CENTER, ak_ccap_care_schedule: FT_MONTH}
+    spm_units:
+      unit: &bill {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 10_800}
+    households:
+      home: &home {members: [parent, child], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_child_care_subsidies: 0.0000  # 24,000 - 24,000 = 0 active profit.
+
+- name: A wholly passive S corporation is not work
+  period: 2027
+  input:
+    <<: *business
+    people:
+      parent: {<<: *owner, partnership_income: 0, s_corp_income: 24_000}
+      child: *child
+  output:
+    ak_child_care_subsidies: 0.0000  # No active profit or hours.
+
+- name: A wholly passive combined K-1 is not work
+  period: 2027
+  input:
+    <<: *business
+    people:
+      parent: {<<: *owner, partnership_income: 0, partnership_s_corp_income: 24_000}
+      child: *child
+  output:
+    ak_child_care_subsidies: 0.0000  # No active profit or hours.
+
+- name: A cent of active profit remains across two businesses
+  period: 2027
+  input:
+    <<: *business
+    people:
+      parent: {<<: *owner, partnership_income: 12_000, s_corp_income: 12_000, passive_partnership_s_corp_income: 23_999.99}
+      child: *child
+  output:
+    ak_child_care_subsidies: 10_080.0000  # All profit counts for the fee. 12 × 840.
+
+- name: Passive amount one cent above profit cannot establish activity
+  period: 2027
+  input:
+    <<: *business
+    people:
+      parent: {<<: *owner, passive_partnership_s_corp_income: 24_000.01}
+      child: *child
+  output:
+    ak_child_care_subsidies: 0.0000  # No positive remainder.
+
+- name: Active owner without a passive entry or reported hours
+  period: 2027
+  input: &unclassified
+    <<: *business
+    people:
+      parent: {age: 40, immigration_status: CITIZEN, partnership_income: 24_000}
+      child: *child
+  output:
+    ak_child_care_subsidies: 10_080.0000  # 12 × 840.
+
+- name: Passive owner omitting the classification has identical entries
+  period: 2027
+  input: *unclassified
+  output:
+    ak_child_care_subsidies: 10_080.0000  # 12 × 840 inferred, legally zero without work.
+
+# With no links the three-person schedule gives 900 - 3% × 2,000 = 840
+# through October and 900 - 2% × 2,000 = 860 thereafter.
+- name: An inactive possible co-parent on one return leaves the award at zero
+  period: 2027
+  input: &open
+    people:
+      parent: &farm {age: 40, person_id: 1, immigration_status: CITIZEN, farm_operations_income: 24_000}
+      child: &minor {<<: *child, person_id: 2}
+      other: &other {age: 29, person_id: 3, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+    marital_units:
+      a: &a {members: [parent]}
+      b: &b {members: [child]}
+      c: &c {members: [other]}
+    tax_units:
+      t: &t {members: [parent, child, other]}
+    spm_units:
+      u: &u {<<: *bill, members: [parent, child, other]}
+    households:
+      h: &h {<<: *home, members: [parent, child, other]}
+  output:
+    ak_child_care_subsidies: 0.0000  # Main stays at zero because the entries fit two families.
+
+- name: An explicit zero rules out the other adult as a parent
+  period: 2027
+  input:
+    <<: *open
+    people: &zero
+      parent: *farm
+      child: *minor
+      other: {<<: *other, own_children_in_household: 0}
+  output:
+    ak_child_care_subsidies: 10_120.0000  # 10 × 840 + 2 × 860.
+
+- name: Both IDs name others including an absent parent
+  period: 2027
+  input:
+    <<: *open
+    people: &absent
+      parent: *farm
+      child: {<<: *minor, parent_1_id: 1, parent_2_id: 99}
+      other: *other
+  output:
+    ak_child_care_subsidies: 10_080.0000  # Two family members, 12 × 840.
+
+- name: Second ID names the inactive parent
+  period: 2027
+  input:
+    <<: *open
+    people: &named
+      parent: *farm
+      child: {<<: *minor, parent_1_id: 1, parent_2_id: 3}
+      other: *other
+  output:
+    ak_child_care_subsidies: 0.0000  # One of two parents fails.
+
+- name: Separate returns and only one named parent leave the second open
+  period: 2027
+  input:
+    <<: *open
+    people:
+      parent: {<<: *farm, own_children_in_household: 1}
+      child: {<<: *minor, parent_1_id: 1}
+      other: {<<: *other, is_tax_unit_dependent: false}
+    tax_units:
+      first: {members: [parent, child]}
+      second: *c
+  output:
+    ak_child_care_subsidies: 0.0000  # An inactive co-parent is possible.
+
+- name: Open relationship beside a family reporting counts
+  period: 2027
+  input: &pair
+    people:
+      parent: *farm
+      child: *minor
+      other: *other
+      worker: &worker {<<: *farm, own_children_in_household: 1}
+      kid: &kid {<<: *minor, parent_1_id: 1}
+    tax_units: {t: *t, second: &second {members: [worker, kid]}}
+    families: {first: *t, second: *second}
+    marital_units: {a: *a, b: *b, c: *c, d: &d {members: [worker]}, e: &e {members: [kid]}}
+    spm_units: {u: *u, v: &v {<<: *bill, members: [worker, kid]}}
+    households: {h: *h, i: &i {<<: *home, members: [worker, kid]}}
+  output:
+    ak_child_care_subsidies: [0.0000, 10_080.0000]  # Possible inactive parent, 12 × 840.
+
+- name: Explicit zero beside a family reporting counts
+  period: 2027
+  input:
+    <<: *pair
+    people: {<<: *zero, worker: *worker, kid: *kid}
+  output:
+    ak_child_care_subsidies: [10_120.0000, 10_080.0000]  # 10 × 840 + 2 × 860, 12 × 840.
+
+- name: Absent second parent beside a family reporting counts
+  period: 2027
+  input:
+    <<: *pair
+    people: {<<: *absent, worker: *worker, kid: *kid}
+  output:
+    ak_child_care_subsidies: [10_080.0000, 10_080.0000]  # Both 12 × 840.
+
+- name: Named inactive parent beside a family reporting counts
+  period: 2027
+  input:
+    <<: *pair
+    people: {<<: *named, worker: *worker, kid: *kid}
+  output:
+    ak_child_care_subsidies: [0.0000, 10_080.0000]  # Inactive parent, 12 × 840.
+
+- name: Family reporting counts before the open relationship
+  period: 2027
+  input: &reverse
+    people:
+      worker: *worker
+      kid: *kid
+      parent: *farm
+      child: *minor
+      other: *other
+    tax_units: {second: *second, t: *t}
+    families: {second: *second, first: *t}
+    marital_units: {d: *d, e: *e, a: *a, b: *b, c: *c}
+    spm_units: {v: *v, u: *u}
+    households: {i: *i, h: *h}
+  output:
+    ak_child_care_subsidies: [10_080.0000, 0.0000]  # 12 × 840, possible inactive parent.
+
+- name: Family reporting counts before the explicit zero
+  period: 2027
+  input:
+    <<: *reverse
+    people: {worker: *worker, kid: *kid, parent: *farm, child: *minor, other: {<<: *other, own_children_in_household: 0}}
+  output:
+    ak_child_care_subsidies: [10_080.0000, 10_120.0000]  # 12 × 840, 10 × 840 + 2 × 860.
+
+- name: Family reporting counts before the absent parent
+  period: 2027
+  input:
+    <<: *reverse
+    people: {worker: *worker, kid: *kid, parent: *farm, child: {<<: *minor, parent_1_id: 1, parent_2_id: 99}, other: *other}
+  output:
+    ak_child_care_subsidies: [10_080.0000, 10_080.0000]  # Both 12 × 840.
+
+- name: Family reporting counts before the named inactive parent
+  period: 2027
+  input:
+    <<: *reverse
+    people: {worker: *worker, kid: *kid, parent: *farm, child: {<<: *minor, parent_1_id: 1, parent_2_id: 3}, other: *other}
+  output:
+    ak_child_care_subsidies: [10_080.0000, 0.0000]  # 12 × 840, inactive parent.
+
+- name: Fourteen years older is below the parent inference gap
+  period: 2027
+  input:
+    <<: *open
+    people: {parent: *farm, child: *minor, other: {<<: *other, age: 18}}
+  output:
+    ak_ccap_parent_in_eligible_activity: {2027-01: true}
+
+- name: Fifteen years older reaches the parent inference gap
+  period: 2027
+  input:
+    <<: *open
+    people: {parent: *farm, child: *minor, other: {<<: *other, age: 19}}
+  output:
+    ak_ccap_parent_in_eligible_activity: {2027-01: false}
+
+- name: Sixteen years older exceeds the parent inference gap
+  period: 2027
+  input:
+    <<: *open
+    people: {parent: *farm, child: *minor, other: {<<: *other, age: 20}}
+  output:
+    ak_ccap_parent_in_eligible_activity: {2027-01: false}
+
+- name: A dependent sister with the same missing links looks like a possible parent
+  period: 2027
+  input: *open
+  output:
+    ak_child_care_subsidies: 0.0000  # Main stays at zero. A known sister would leave 12 × 840.
+
+- name: The second adult's only counted child is the farmer
+  period: 2027
+  input:
+    <<: *open
+    people:
+      parent: {<<: *farm, parent_1_id: 3}
+      child: {<<: *minor, parent_1_id: 1}
+      other: {<<: *other, age: 62, own_children_in_household: 1}
+  output:
+    ak_child_care_subsidies: 10_080.0000  # Grandparent excluded, 12 × (900 - 60).
+
+- name: An active combined K-1 keeps the passive portion in income
+  period: 2027
+  input:
+    <<: *business
+    people:
+      parent: {<<: *owner, partnership_income: 0, partnership_s_corp_income: 24_000, passive_partnership_s_corp_income: 12_000}
+      child: *child
+  output:
+    ak_child_care_subsidies: 10_080.0000  # 12 × (900 - 3% × 2,000).
+
+- name: Passive profit does not cancel work reported in hours
+  period: 2026-01
+  input:
+    <<: *business
+    people:
+      parent: {<<: *owner, weekly_hours_worked_before_lsr: 30}
+      child: *child
+  output:
+    ak_ccap: 820.0000  # 900 - 4% × (24,000 / 12).
+
+- name: Passive profit alone fails on the earlier schedule too
+  period: 2026-01
+  input: *business
+  output:
+    ak_ccap: 0.0000  # 24,000 - 24,000 = 0 active profit.

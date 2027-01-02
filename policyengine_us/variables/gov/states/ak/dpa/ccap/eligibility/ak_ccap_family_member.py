@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.hhs.hhs_smi import smi_size_factor
 from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
@@ -16,22 +17,66 @@ def ccap_parent_activity(person, period):
     has_earning = (
         add(person, period, ["employment_income", "self_employment_income"]) > 0
     )
-    # January 2023 manual §§4080-2 H–J: assess each business separately.
-    if period.start.year >= 2023:
-        partnership = person("partnership_income", period)
-        corporation = person("s_corp_income", period)
-        # As for countable earnings, use the total only without separate amounts.
-        combined_only = (partnership == 0) & (corporation == 0)
-        has_earning |= (
-            (person("sstb_self_employment_income", period) > 0)
-            | (person("farm_operations_income", period) > 0)
-            | (partnership > 0)
-            | (corporation > 0)
-            | (combined_only & (person("partnership_s_corp_income", period) > 0))
-        )
     hours_worked = person("weekly_hours_worked", period.this_year)
     is_student = person("is_full_time_student", period.this_year)
-    return has_earning | (hours_worked > 0) | is_student
+    activity = has_earning | (hours_worked > 0) | is_student
+    # January 2023 manual §§4080-2 H–J: assess each business separately.
+    if period.start.year >= 2023:
+        year = period.this_year
+        partnership = person("partnership_income", year).astype(np.float64)
+        corporation = person("s_corp_income", year).astype(np.float64)
+        # As for countable earnings, use the total only without separate amounts.
+        combined_only = (partnership == 0) & (corporation == 0)
+        profit = where(
+            combined_only,
+            person("partnership_s_corp_income", year),
+            max_(partnership, 0) + max_(corporation, 0),
+        )
+        # The passive subset is income but does not establish work. Compare
+        # annual cents before dividing the income into monthly amounts.
+        passive = person("passive_partnership_s_corp_income", year).astype(np.float64)
+        business = (
+            (person("sstb_self_employment_income", period) > 0)
+            | (person("farm_operations_income", period) > 0)
+            | (np.rint(profit * 100) > np.rint(max_(passive, 0) * 100))
+        )
+        if np.any(business & ~activity):
+            inactive = ~(activity | business)
+            activity |= business & ~possible_inactive_parent(person, period, inactive)
+    return activity
+
+
+def possible_inactive_parent(person, period, inactive):
+    """Keep the prior activity result if an inactive adult could be a co-parent."""
+    year = period.this_year
+    # A reported zero, unlike a blank filled with zero, rules out parenthood.
+    candidate = (
+        inactive
+        & person("is_adult", year)
+        & ~reported(person, "own_children_in_household", year)
+        & (person("own_children_in_household", year) == 0)
+    )
+    if not np.any(candidate):
+        return person.filled_array(False)
+    first = person("parent_1_id", year)
+    second = person("parent_2_id", year)
+    incomplete = person("ak_ccap_child_eligible", period) & (
+        (first == 0) | (second == 0)
+    )
+    age = person("age", year)
+    ids = person("person_id", year)
+    unit = person.spm_unit.reference_entity.members_entity_id
+    possible = person.filled_array(False)
+    for member in group_member_indices(person.household):
+        possible |= (
+            candidate
+            & (member >= 0)
+            & (unit == unit[member])
+            & incomplete[member]
+            & (age - age[member] >= PARENT_AGE_GAP)
+            & ((ids == 0) | ((ids != first[member]) & (ids != second[member])))
+        )
+    return person.spm_unit.any(possible)
 
 
 def ccap_family(person, period, parameters):
