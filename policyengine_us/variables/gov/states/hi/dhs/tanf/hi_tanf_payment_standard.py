@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    entered_values,
+)
 from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import (
     full_time_student,
     has_entry,
@@ -6,6 +9,7 @@ from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import (
     is_enrolled,
 )
 from policyengine_us.variables.gov.states.hi.dhs.tanf.eligibility.hi_tanf_work_eligible_person import (
+    adult_work_eligibility,
     computed_work_eligibility,
 )
 from policyengine_us.variables.gov.states.hi.dhs.tanf._income import (
@@ -63,26 +67,44 @@ class hi_tanf_payment_standard(Variable):
         if period.start < (2009, 9, 1):
             work_eligible = spm_unit.any(working & ~student_parent)
         else:
-            # Each adult in the grant must be a minor parent in school.
-            # Adults include people 18 or older who are no longer dependent
-            # children, even if exempt from work. A minor is an adult only as
-            # the head of household, and only an adult can be work-eligible
-            # (HAR 17-656.1-2). Without an entered head, each minor parent
-            # counts.
+            # Under HAR 17-656.1-2 only the head can be an adult under 18.
+            # Without a head or a grown adult, cut only for a minor parent
+            # who must work and is out of school. The website defaults every
+            # head answer to false, so use a denial only if a grown adult
+            # in this grant hasn't also denied being head.
             minor = person("age_in_month", period) < 18
-            grown = ~minor & ~person("hi_tanf_child_eligible", period)
+            grown = member & ~minor & ~person("hi_tanf_child_eligible", period)
             head = member & (minor | grown) & person("is_household_head", year)
-            adult = member & where(
-                minor & spm_unit.project(spm_unit.any(head)),
-                head,
-                work | minor_parent | grown,
+            has_head = spm_unit.any(head)
+            possible_head = minor & member & (work | minor_parent)
+            answers = entered_values(person, "is_household_head", year)
+            if answers is not None:
+                denied = np.array([answer is False for answer in answers])
+                possible_head = possible_head & ~(
+                    denied & spm_unit.project(spm_unit.any(grown & ~denied))
+                )
+            adult = grown | head | (possible_head & ~spm_unit.project(has_head))
+
+            # A minor head beside a minor parent has their own work status.
+            open_head = (
+                minor
+                & head
+                & ~minor_parent
+                & spm_unit.project(spm_unit.any(member & minor_parent))
             )
-            # A minor head who isn't known as a parent has no work status, so
-            # the other minors keep theirs.
-            known_head = spm_unit.any(head & (minor_parent | grown))
-            working = working & (adult | ~spm_unit.project(known_head))
-            work_eligible = spm_unit.any(working) & spm_unit.any(
-                adult & ~student_parent & ~(minor & head & enrolled)
+            # The student exception covers a minor head who is any specified
+            # relative of the child, not only a parent (HAR 17-656.1-2).
+            student_head = minor & head & enrolled
+            if np.any(open_head):
+                work = where(
+                    open_head & ~entered, adult_work_eligibility(person, period), work
+                )
+            working = adult & work
+            work_eligible = where(
+                has_head | spm_unit.any(grown),
+                spm_unit.any(working)
+                & spm_unit.any(adult & ~student_parent & ~student_head),
+                spm_unit.any(working & ~student_parent),
             )
         months = spm_unit("hi_tanf_full_months_received", period)
         # The month after an entered zero follows at most one full month.

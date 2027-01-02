@@ -29,6 +29,7 @@ def parents_raising_child(person, year, age):
         counted
         & (home.sum(counted) == 2)
         & close_in_age
+        & ~home.any(counted & person("is_parent_of_filer_or_spouse", year))
         & ~home.any(has_parent_ids(person, year))
     )
     return (home.nb_persons() == 3) & (linked | inferred)
@@ -43,7 +44,9 @@ class me_tanf_is_child_in_assistance_unit(Variable):
         "for a child and two identified parents living alone with their child. "
         "Enter me_tanf_minor_maintains_home when another adult lives there "
         "and the minor maintains the home. A separate return alone does not "
-        "identify a relative or exclude an adult from assistance."
+        "identify a relative or exclude an adult from assistance. Without "
+        "parent IDs, enter is_parent_of_filer_or_spouse for a pupil's own "
+        "parent who is less than 12 years older than the pupil."
     )
     definition_period = MONTH
     defined_for = StateCode.ME

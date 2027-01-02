@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_assistance_group_member import (
+    assistance_group_size,
+)
 from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_countable_income import (
     annual_countable_income,
     monthly_income_and_override,
@@ -44,7 +47,7 @@ class nh_ccap_cost_share(Variable):
         countable_income, supplied = monthly_income_and_override(
             spm_unit, period, parameters
         )
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = assistance_group_size(spm_unit, period.this_year)
         state_group = spm_unit.household("state_group_str", period.this_year)
         guideline_date = nh_ccap_table_date(period, p.fpg_lag_months)
         annual_fpg = fpg(size, state_group, guideline_date, parameters)

@@ -1,0 +1,746 @@
+# In 2025, (2.37 + 4.43 - 0.39 - 0.42) * 180 / 12 = $89.85 per month.
+- &fl
+  name: January SNAP covers the rest of the school year.
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &family
+    people: &people
+      parent: {age: 39, employment_income: 80_000}
+      child: {age: 8}
+    spm_units:
+      unit:
+        <<: &unit {members: [parent, child], snap: 0, tanf: 0}
+        receives_snap: &january
+          2025-01: true
+          2025-02: false
+          2025-03: false
+          2025-04: false
+          2025-05: false
+          2025-06: false
+          2025-07: false
+          2025-08: false
+          2025-09: false
+          2025-10: false
+          2025-11: false
+          2025-12: false
+    households:
+      home: {members: [parent, child], state_code: FL}
+  # January through June = 6 * 89.85.
+  output: &six
+    school_meal_categorical_eligibility_months: 6
+    school_meal_net_subsidy: 539.10
+
+- <<: *fl
+  name: January through June SNAP covers six months.
+  input:
+    <<: *family
+    spm_units:
+      unit:
+        <<: *unit
+        receives_snap: &spring
+          <<: &through_may
+            2025-01: true
+            2025-02: true
+            2025-03: true
+            2025-04: true
+            2025-05: true
+            2025-06: false
+            2025-07: false
+            2025-08: false
+            2025-09: false
+            2025-10: false
+            2025-11: false
+            2025-12: false
+          2025-06: true
+  # 6 * 89.85, with no determination after June.
+  output: *six
+
+- <<: *fl
+  name: March through May SNAP covers March through June.
+  input:
+    <<: *family
+    spm_units:
+      unit:
+        <<: *unit
+        receives_snap: &march {<<: *through_may, 2025-01: false, 2025-02: false}
+  # 4 * 89.85.
+  output: {school_meal_categorical_eligibility_months: 4, school_meal_net_subsidy: 359.40}
+
+- <<: *fl
+  name: June SNAP ends with the school year.
+  input:
+    <<: *family
+    spm_units:
+      unit:
+        <<: *unit
+        receives_snap: &june
+          <<: &never
+            2025-01: false
+            2025-02: false
+            2025-03: false
+            2025-04: false
+            2025-05: false
+            2025-06: false
+            2025-07: false
+            2025-08: false
+            2025-09: false
+            2025-10: false
+            2025-11: false
+            2025-12: false
+          2025-06: true
+  # 1 * 89.85.
+  output: &one {school_meal_categorical_eligibility_months: 1, school_meal_net_subsidy: 89.85}
+
+- <<: *fl
+  name: July SNAP starts a new school year.
+  input:
+    <<: *family
+    spm_units:
+      unit:
+        <<: *unit
+        receives_snap: {<<: *never, 2025-07: true}
+  # July through December = 6 * 89.85.
+  output: *six
+
+- <<: *fl
+  name: June and July SNAP span two school years.
+  input:
+    <<: *family
+    spm_units:
+      unit:
+        <<: *unit
+        receives_snap: {<<: *june, 2025-07: true}
+  # (1 + 6) * 89.85.
+  output: {school_meal_categorical_eligibility_months: 7, school_meal_net_subsidy: 628.95}
+
+- <<: *fl
+  name: August through November SNAP covers December too.
+  input:
+    <<: *family
+    spm_units:
+      unit:
+        <<: *unit
+        receives_snap: &august
+          <<: &october
+            <<: &november
+              2025-01: false
+              2025-02: false
+              2025-03: false
+              2025-04: false
+              2025-05: false
+              2025-06: false
+              2025-07: false
+              2025-08: false
+              2025-09: false
+              2025-10: false
+              2025-11: true
+              2025-12: false
+            2025-10: true
+          2025-08: true
+          2025-09: true
+  # 5 * 89.85.
+  output: &five {school_meal_categorical_eligibility_months: 5, school_meal_net_subsidy: 449.25}
+
+- <<: *fl
+  name: November SNAP covers two months.
+  input:
+    <<: *family
+    spm_units: {unit: {<<: *unit, receives_snap: *november}}
+  # 2 * 89.85.
+  output: {school_meal_categorical_eligibility_months: 2, school_meal_net_subsidy: 179.70}
+
+- <<: *fl
+  name: January through November SNAP covers both halves.
+  input:
+    <<: *family
+    spm_units:
+      unit:
+        <<: *unit
+        receives_snap: &eleven
+          <<: *spring
+          2025-07: true
+          2025-08: true
+          2025-09: true
+          2025-10: true
+          2025-11: true
+  # (6 + 6) * 89.85.
+  output: &full {school_meal_categorical_eligibility_months: 12, school_meal_net_subsidy: 1078.20}
+
+- <<: *fl
+  name: SNAP in January through March and October through November.
+  input:
+    <<: *family
+    spm_units:
+      unit:
+        <<: *unit
+        receives_snap: {<<: *october, 2025-01: true, 2025-02: true, 2025-03: true}
+  # (6 + 3) * 89.85.
+  output: {school_meal_categorical_eligibility_months: 9, school_meal_net_subsidy: 808.65}
+
+- <<: *fl
+  name: TANF in January through May covers June too.
+  input:
+    <<: *family
+    spm_units: {unit: {<<: *unit, receives_tanf: *through_may}}
+  # 6 * 89.85.
+  output: *six
+
+- <<: *fl
+  name: January through March SNAP and August through October TANF.
+  input:
+    <<: *family
+    spm_units:
+      unit:
+        <<: *unit
+        receives_snap: &first_quarter {<<: *january, 2025-02: true, 2025-03: true}
+        receives_tanf: {<<: *august, 2025-11: false}
+  # (6 + 5) * 89.85.
+  output: {school_meal_categorical_eligibility_months: 11, school_meal_net_subsidy: 988.35}
+
+- <<: *fl
+  name: January through May SNAP replaces half a year of reduced-price meals.
+  input:
+    <<: *family
+    people: &reduced {<<: *people, parent: {age: 39, employment_income: 33_000}}
+    spm_units: {unit: {<<: *unit, receives_snap: *through_may}}
+  # 6 * 89.85 + (2.07 + 4.03 - 0.81) * 90 = 539.10 + 476.10.
+  output:
+    <<: *six
+    school_meal_net_subsidy: 1015.20
+    free_school_meals: 539.10
+    reduced_price_school_meals: 476.10
+
+- <<: *fl
+  name: January through May SNAP also counts in 2023.
+  period: 2023
+  input:
+    <<: *family
+    spm_units:
+      unit:
+        <<: *unit
+        receives_snap: &early23
+          2023-01: true
+          2023-02: true
+          2023-03: true
+          2023-04: true
+          2023-05: true
+          2023-06: false
+          2023-07: false
+          2023-08: false
+          2023-09: false
+          2023-10: false
+          2023-11: false
+          2023-12: false
+  # (2.11 + 3.93 - 0.35 - 0.37) * 90.
+  output: {<<: *six, school_meal_net_subsidy: 478.80}
+
+- &ga
+  <<: *fl
+  name: Georgia January SNAP bridges the July 2025 income limit change.
+  input: &georgia
+    people: &ga_people {<<: *people, parent: {age: 39, employment_income: 38_471}}
+    spm_units:
+      unit:
+        <<: &ga_unit
+          <<: *unit
+          is_approved_for_free_or_reduced_price_school_meals: {2024: false}
+        receives_snap: *january
+    households:
+      home: {members: [parent, child], state_code: GA}
+  # 6 SNAP months + 6 months below $39,128 with copays paid = 12 * 89.85.
+  output: &bridge {<<: *six, school_meal_net_subsidy: 1078.20}
+
+- <<: *ga
+  name: Georgia January SNAP in 2025 with computed benefits.
+  input:
+    <<: *georgia
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_approved_for_free_or_reduced_price_school_meals: {2024: false}
+        receives_snap: *january
+  # (6 SNAP + 6 income) * 89.85.
+  output: *bridge
+
+- <<: *ga
+  name: Georgia March through May SNAP leaves two months above $37,814.
+  input:
+    <<: *georgia
+    spm_units: {unit: {<<: *ga_unit, receives_snap: *march}}
+  # (4 SNAP + 6 income) * 89.85.
+  output: {school_meal_categorical_eligibility_months: 4, school_meal_net_subsidy: 898.50}
+
+- &ga26
+  <<: *ga
+  name: Georgia January SNAP bridges the July 2026 income limit change.
+  period: 2026
+  input: &georgia26
+    <<: *georgia
+    people: {<<: *people, parent: {age: 39, employment_income: 39_581}}
+    spm_units:
+      unit:
+        <<: &computed26
+          members: [parent, child]
+          is_approved_for_free_or_reduced_price_school_meals: {2025: false}
+          receives_snap:
+            2026-01: true
+            2026-02: false
+            2026-03: false
+            2026-04: false
+            2026-05: false
+            2026-06: false
+            2026-07: false
+            2026-08: false
+            2026-09: false
+            2026-10: false
+            2026-11: false
+            2026-12: false
+        snap: 0
+        tanf: 0
+  # (2.46 + 4.60 - 0.40 - 0.44) * (90 SNAP + 90 income).
+  output: &bridge26 {<<: *six, school_meal_net_subsidy: 1119.60}
+
+- <<: *ga26
+  name: Georgia January SNAP in 2026 with computed benefits.
+  input:
+    <<: *georgia26
+    spm_units: {unit: *computed26}
+  # (6 SNAP + 6 income) * 93.30.
+  output: *bridge26
+
+- <<: *ga
+  name: Georgia one dollar above the July limit.
+  input:
+    <<: *georgia
+    people: {<<: *people, parent: {age: 39, employment_income: 39_129}}
+  # Only 6 SNAP months * 89.85.
+  output: *six
+
+- <<: *ga
+  name: Georgia at the July limit.
+  input:
+    <<: *georgia
+    people: {<<: *people, parent: {age: 39, employment_income: 39_128}}
+  # $39,128 qualifies from July, so (6 + 6) * 89.85.
+  output: *bridge
+
+- &oh
+  <<: *fl
+  name: Ohio TANF through November qualifies for the 2024 broadband discount.
+  period: 2024
+  input: &ohio
+    people: {<<: *people, parent: {age: 39, employment_income: 69_000}}
+    spm_units:
+      unit:
+        <<: &broadband {<<: *unit, broadband_cost: 1_200}
+        receives_tanf: &tanf24
+          2024-01: true
+          2024-02: true
+          2024-03: true
+          2024-04: true
+          2024-05: true
+          2024-06: true
+          2024-07: true
+          2024-08: true
+          2024-09: true
+          2024-10: true
+          2024-11: true
+          2024-12: false
+    households:
+      home: {members: [parent, child], state_code: OH}
+  # 12 months of meal eligibility open 4 * $30 + $14.
+  output: {school_meal_categorical_eligibility_months: 12, acp: 134}
+
+- <<: *oh
+  name: Ohio March through May TANF qualifies through school meals in 2023.
+  period: 2023
+  input:
+    <<: *ohio
+    spm_units:
+      unit:
+        <<: *broadband
+        receives_tanf: {<<: *early23, 2023-01: false, 2023-02: false}
+  # March through June = 4 months, enough for approval in 2023.
+  output: {school_meal_categorical_eligibility_months: 4, is_acp_eligible: true}
+
+- &none
+  <<: *fl
+  name: No reported receipt above the income limit.
+  input: &no_report
+    <<: *family
+    spm_units: {unit: *unit}
+  # Zero qualifying months * 89.85.
+  output: &zero {school_meal_categorical_eligibility_months: 0, school_meal_net_subsidy: 0}
+
+- <<: *none
+  name: Twelve negative monthly reports.
+  input:
+    <<: *family
+    spm_units: {unit: {<<: *unit, receives_snap: *never}}
+  # 0 * 89.85.
+  output: *zero
+
+- <<: *none
+  name: Annual false flags as entered on the website.
+  input: &website
+    <<: *family
+    spm_units: {unit: {<<: *unit, receives_snap: false, receives_tanf: false}}
+  # 0 * 89.85.
+  output: *zero
+
+- <<: *none
+  name: Annual false flags with reduced-price income.
+  input: {<<: *website, people: *reduced}
+  # No categorical months, (2.07 + 4.03 - 0.81) * 180.
+  output: {<<: *zero, school_meal_net_subsidy: 952.20}
+
+- <<: *fl
+  name: December SNAP alone.
+  input:
+    <<: *family
+    spm_units:
+      unit:
+        <<: *unit
+        receives_snap: &december {<<: *never, 2025-12: true}
+  # 1 * 89.85.
+  output: *one
+
+- <<: *fl
+  name: August through December SNAP.
+  input:
+    <<: *family
+    spm_units:
+      unit:
+        <<: *unit
+        receives_snap: {<<: *august, 2025-12: true}
+  # 5 * 89.85.
+  output: *five
+
+- <<: *fl
+  name: All twelve months of SNAP.
+  input:
+    <<: *family
+    spm_units:
+      unit:
+        <<: *unit
+        receives_snap: {<<: *eleven, 2025-12: true}
+  # 12 * 89.85.
+  output: *full
+
+- <<: *fl
+  name: January through March and December SNAP retain the annual count.
+  input:
+    <<: *family
+    spm_units:
+      unit:
+        <<: *unit
+        receives_snap: {<<: *first_quarter, 2025-12: true}
+  # Existing December route counts from January, 12 * 89.85.
+  output: *full
+
+- <<: *fl
+  name: A positive January SNAP amount retains the annual count.
+  input:
+    <<: *family
+    spm_units:
+      unit:
+        <<: *unit
+        snap: &paid
+          <<: &unpaid
+            2025-01: 0
+            2025-02: 0
+            2025-03: 0
+            2025-04: 0
+            2025-05: 0
+            2025-06: 0
+            2025-07: 0
+            2025-08: 0
+            2025-09: 0
+            2025-10: 0
+            2025-11: 0
+            2025-12: 0
+          2025-01: 100
+  # Existing amount route counts 12 * 89.85.
+  output: *full
+
+- <<: *fl
+  name: January SNAP without school meal take-up.
+  input:
+    <<: *family
+    spm_units:
+      unit: {<<: *unit, receives_snap: *january, takes_up_school_meals_if_eligible: false}
+  # Six eligible months * zero meals.
+  output: {<<: *six, school_meal_net_subsidy: 0}
+
+- <<: *fl
+  name: Entered ineligibility overrides January SNAP.
+  input:
+    <<: *family
+    spm_units:
+      unit: {<<: *unit, receives_snap: *january, meets_school_meal_categorical_eligibility: false}
+  # 0 * 89.85.
+  output: *zero
+
+- <<: *ga
+  name: Georgia July through November SNAP overlaps income eligibility.
+  input:
+    <<: *georgia
+    spm_units:
+      unit:
+        <<: *ga_unit
+        receives_snap: {<<: *august, 2025-07: true}
+  # July through December count once, 6 * 89.85.
+  output: *six
+
+- <<: *ga
+  name: Georgia without receipt or prior approval.
+  input: &ga_none
+    <<: *georgia
+    spm_units: {unit: *ga_unit}
+  # 0 SNAP months + 6 income months * 89.85.
+  output: &income {<<: *zero, school_meal_net_subsidy: 539.10}
+
+- <<: *ga
+  name: Georgia entered months count back from December despite spring SNAP.
+  input:
+    <<: *georgia
+    spm_units:
+      unit:
+        <<: *ga_unit
+        receives_snap: *through_may
+        school_meal_categorical_eligibility_months: 3
+  # SNAP from January ends the 2024 limits, whatever months are entered, and
+  # $38,471 is below the July 2025 limit, 12 * 89.85.
+  output: {<<: *bridge, school_meal_categorical_eligibility_months: 3}
+
+- <<: *ga
+  name: Georgia without an entry for prior approval.
+  input: {<<: *georgia, spm_units: {unit: *unit}}
+  # Current income limits for 12 * 89.85.
+  output: &income_year {<<: *zero, school_meal_net_subsidy: 1078.20}
+
+- <<: *ga
+  name: Georgia at the earlier income limit without receipt.
+  input:
+    <<: *ga_none
+    people: {<<: *people, parent: {age: 39, employment_income: 37_814}}
+  # $37,814 qualifies in both halves, 12 * 89.85.
+  output: *income_year
+
+- <<: *oh
+  name: Ohio January through May TANF qualifies for the 2024 broadband discount.
+  input:
+    <<: *ohio
+    spm_units:
+      unit:
+        <<: *broadband
+        receives_tanf: &early24
+          <<: *tanf24
+          2024-06: false
+          2024-07: false
+          2024-08: false
+          2024-09: false
+          2024-10: false
+          2024-11: false
+  # 47 U.S.C. 1752(a)(6): the child's approval in January opens 4 * $30 + $14.
+  output: {school_meal_categorical_eligibility_months: 6, acp: 134}
+
+- <<: *oh
+  name: Ohio March through August TANF falls short of the 2024 ACP test.
+  input:
+    <<: *ohio
+    spm_units:
+      unit:
+        <<: *broadband
+        receives_tanf: {<<: *early24, 2024-01: false, 2024-02: false, 2024-06: true, 2024-07: true, 2024-08: true}
+  # 4 + 6 = 10 months < 11, no discount.
+  output: {school_meal_categorical_eligibility_months: 10, acp: 0}
+
+- <<: *fl
+  name: Five Florida households keep their own receipt months.
+  input:
+    people: &ten
+      p1: &parent {age: 39, employment_income: 80_000}
+      c1: &child {age: 8}
+      p2: *parent
+      c2: *child
+      p3: *parent
+      c3: *child
+      p4: *parent
+      c4: *child
+      p5: *parent
+      c5: *child
+    spm_units:
+      u1: &u1 {members: [p1, c1], snap: *unpaid, tanf: 0, receives_snap: *january}
+      u2: &u2 {members: [p2, c2], snap: *unpaid, tanf: 0}
+      u3: &u3 {members: [p3, c3], snap: *unpaid, tanf: 0, receives_snap: *december}
+      u4: &u4 {members: [p4, c4], snap: *paid, tanf: 0}
+      u5: &u5 {members: [p5, c5], snap: *unpaid, tanf: 0, receives_snap: *march}
+    households:
+      h1: &h1 {members: [p1, c1], state_code: FL}
+      h2: &h2 {members: [p2, c2], state_code: FL}
+      h3: &h3 {members: [p3, c3], state_code: FL}
+      h4: &h4 {members: [p4, c4], state_code: FL}
+      h5: &h5 {members: [p5, c5], state_code: FL}
+  # January, none, December, January amount, March through May, each count * 89.85.
+  output:
+    school_meal_categorical_eligibility_months: [6, 0, 1, 12, 4]
+    school_meal_net_subsidy: [539.10, 0, 89.85, 1078.20, 359.40]
+
+- <<: *fl
+  name: Reversing the five Florida households only reverses the results.
+  input:
+    people: *ten
+    spm_units: {u5: *u5, u4: *u4, u3: *u3, u2: *u2, u1: *u1}
+    households: {h5: *h5, h4: *h4, h3: *h3, h2: *h2, h1: *h1}
+  # [4, 12, 1, 0, 6] * 89.85.
+  output:
+    school_meal_categorical_eligibility_months: [4, 12, 1, 0, 6]
+    school_meal_net_subsidy: [359.40, 1078.20, 89.85, 0, 539.10]
+
+- <<: *oh
+  name: Ohio January TANF with a reported approval keeps the 2024 discount.
+  input:
+    <<: *ohio
+    spm_units:
+      unit:
+        <<: *broadband
+        is_approved_for_free_or_reduced_price_school_meals: true
+        receives_tanf: &january24
+          <<: *early24
+          2024-02: false
+          2024-03: false
+          2024-04: false
+          2024-05: false
+  # January is before enrollment closed on February 8, 4 * $30 + $14.
+  output: {school_meal_categorical_eligibility_months: 6, acp: 134}
+
+- <<: *oh
+  name: Ohio February and August TANF starts before the 2024 ACP freeze.
+  input:
+    <<: *ohio
+    spm_units:
+      unit:
+        <<: *broadband
+        receives_tanf: {<<: *january24, 2024-01: false, 2024-02: true, 2024-08: true}
+  # 5 + 5 = 10 months from February, 4 * $30 + $14.
+  output: {school_meal_categorical_eligibility_months: 10, acp: 134}
+
+- <<: *oh
+  name: Ohio March TANF starts after the 2024 ACP freeze.
+  input:
+    <<: *ohio
+    spm_units:
+      unit:
+        <<: *broadband
+        receives_tanf: {<<: *january24, 2024-01: false, 2024-03: true}
+  # March through June, too late for the discount.
+  output: {school_meal_categorical_eligibility_months: 4, acp: 0}
+
+- <<: *fl
+  name: Months entered for one family leave the receipt of two others alone.
+  input:
+    people: &six_people
+      p1: *parent
+      c1: *child
+      p2: *parent
+      c2: *child
+      p3: *parent
+      c3: *child
+    spm_units:
+      u1: &e1
+        members: [p1, c1]
+        snap: *unpaid
+        tanf: 0
+        receives_snap: *december
+        school_meal_categorical_eligibility_months: 3
+      u2: &e2 {members: [p2, c2], snap: *unpaid, tanf: 0, receives_snap: *november}
+      u3: &e3 {members: [p3, c3], snap: *unpaid, tanf: 0, receives_snap: *march}
+    households: {h1: *h1, h2: *h2, h3: *h3}
+  # 3 entered months, November and December, March through June, each * 89.85.
+  output: {school_meal_net_subsidy: [269.55, 179.70, 359.40]}
+
+- <<: *fl
+  name: Months entered for the last family leave the receipt of two others alone.
+  input:
+    people: *six_people
+    spm_units: {u3: *e3, u2: *e2, u1: *e1}
+    households: {h3: *h3, h2: *h2, h1: *h1}
+  # [4, 2, 3] * 89.85.
+  output: {school_meal_net_subsidy: [359.40, 179.70, 269.55]}
+
+- <<: *ga
+  name: Months entered for one Georgia family leave another's half years alone.
+  input:
+    people:
+      p1: &ga_parent {age: 39, employment_income: 38_471}
+      c1: *child
+      p2: *ga_parent
+      c2: *child
+    spm_units:
+      u1:
+        <<: *ga_unit
+        members: [p1, c1]
+        receives_snap: *through_may
+        school_meal_categorical_eligibility_months: 3
+      u2: {<<: *ga_unit, members: [p2, c2], receives_snap: *march}
+    households:
+      h1: {members: [p1, c1], state_code: GA}
+      h2: {members: [p2, c2], state_code: GA}
+  # SNAP from January ends the 2024 limits, 12 * 89.85. March through June by SNAP
+  # and July through December by income, (4 + 6) * 89.85.
+  output: {school_meal_net_subsidy: [1078.20, 898.50]}
+
+- <<: *oh
+  name: Months entered for one Ohio family leave two others' 2024 discounts alone.
+  input:
+    people:
+      p1: &oh_parent {age: 39, employment_income: 69_000}
+      c1: *child
+      p2: *oh_parent
+      c2: *child
+      p3: *oh_parent
+      c3: *child
+    spm_units:
+      u1: {<<: *broadband, members: [p1, c1], school_meal_categorical_eligibility_months: 3}
+      u2:
+        <<: *broadband
+        members: [p2, c2]
+        receives_tanf: {<<: *january24, 2024-01: false, 2024-11: true}
+      u3: {<<: *broadband, members: [p3, c3], receives_tanf: *january24}
+    households:
+      h1: {members: [p1, c1], state_code: OH}
+      h2: {members: [p2, c2], state_code: OH}
+      h3: {members: [p3, c3], state_code: OH}
+  # No receipt, receipt after the freeze, and January: 4 * $30 + $14.
+  output: {acp: [0, 0, 134]}
+
+- <<: *fl
+  name: Florida entered months take the place of spring SNAP.
+  input:
+    <<: *family
+    spm_units:
+      unit: {<<: *unit, receives_snap: *through_may, school_meal_categorical_eligibility_months: 3}
+  # 3 entered months * 89.85.
+  output: {school_meal_net_subsidy: 269.55}
+
+- <<: *fl
+  name: Florida families between two years' income limits with January SNAP, or May and August TANF.
+  input:
+    people:
+      p1: &between {age: 39, employment_income: 38_600}
+      c1: *child
+      p2: *between
+      c2: *child
+    spm_units:
+      u1: {<<: *ga_unit, members: [p1, c1], receives_snap: *january}
+      u2:
+        <<: *ga_unit
+        members: [p2, c2]
+        receives_tanf: {<<: *never, 2025-05: true, 2025-08: true}
+    households: {h1: *h1, h2: *h2}
+  # Above $37,814 through June, below $39,128 from July: reduced-price meals are
+  # (2.07 + 4.03 - 0.81) * 15 = 79.35 a month. SNAP through June, then reduced,
+  # 6 * 89.85 + 6 * 79.35. Nothing through April, TANF in May, June and August
+  # through December, reduced in July, 7 * 89.85 + 79.35.
+  output: {school_meal_net_subsidy: [1015.20, 708.30]}

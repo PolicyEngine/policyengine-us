@@ -18,6 +18,10 @@ from policyengine_us.typing import Formula
 USD = "currency-USD"
 
 
+def _program_definition(entity, name):
+    return entity.entity.get_variable(name)
+
+
 def any_month(entity, period, programs):
     """Whether any listed program applies at some time in the period.
 
@@ -26,7 +30,7 @@ def any_month(entity, period, programs):
     add up to more than zero over the period. A group counts its members. A flag
     with a formula is calculated for every month.
     """
-    listed = [entity.entity.get_variable(name) for name in programs]
+    listed = [_program_definition(entity, name) for name in programs]
     flags = [
         v.name for v in listed if v.definition_period == MONTH and v.value_type is bool
     ]
@@ -123,6 +127,21 @@ def float32_at_most(amount):
     nearest = amount.astype(np.float32)
     below = np.nextafter(nearest, np.float32(-np.inf))
     return np.where(nearest.astype(np.float64) > amount, below, nearest)
+
+
+def reported_by_month(entity, period, flags):
+    """For each month of the period, whether any of these monthly yes/no
+    inputs is true.
+
+    A flag that a reform gives a formula, ``adds``, ``subtracts`` or a
+    ``defined_for`` is left out: Core reads it for the year in December alone.
+    """
+    inputs = [
+        name
+        for name in flags
+        if reads_each_month(_program_definition(entity, name), period)
+    ]
+    return [add(entity, month, inputs) > 0 for month in period.get_subperiods(MONTH)]
 
 
 def has_input_for_period(simulation, variable, period):
@@ -426,6 +445,14 @@ def earliest_input_year(simulation):
     that read this cache their result, so inputs set after they have run do
     not change it.
     """
+    return min(
+        (period.start.year for _, _, period in _visible_inputs(simulation)),
+        default=None,
+    )
+
+
+def _visible_inputs(simulation):
+    """Stored input keys that count toward the start of the input history."""
     visible_branches = set(simulation._get_visible_branch_names())
     variables = simulation.tax_benefit_system.variables
     periods_by_variable = {}
@@ -446,13 +473,113 @@ def earliest_input_year(simulation):
             and not variables[variable].is_neutralized
         ):
             periods_by_variable.setdefault(variable, set()).add((branch_name, period))
-    years = [
-        period.start.year
-        for variable, input_keys in periods_by_variable.items()
-        for branch_name, period in input_keys
-        & set(simulation.get_holder(variable).get_known_branch_periods())
+    for variable, input_keys in periods_by_variable.items():
+        stored = simulation.get_holder(variable).get_known_branch_periods()
+        for branch_name, period in input_keys.intersection(stored):
+            yield variable, branch_name, period
+
+
+def earliest_input_year_by_household(simulation):
+    """For each person, the earliest year their household holds an input for.
+
+    earliest_input_year asks this of everybody at once, so an unrelated
+    household's input moves its answer. The same inputs count here. Infinity
+    stands for a household without any.
+
+    The stored arrays can't tell whose input a value is: once one person
+    supplies a variable, Core fills the year with defaults for everybody else.
+    The situation's own records can. A group's input counts for the household
+    of each member. An array set after the simulation was built holds a value
+    for everybody, zeros included, so it counts for every household. Without
+    records, as in a dataset, or with a single household, this is
+    earliest_input_year.
+    """
+    from policyengine_us.tools.marital_units import _dated_values
+    from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
+        PRE_RESPONSE_INPUTS,
+    )
+    from policyengine_us.variables.input.employer_payroll import (
+        _PAYROLL_OVERRIDE_NAMES,
+    )
+
+    situation = (
+        getattr(simulation, "situation_input", None)
+        or getattr(simulation, "_ltss_builder_input", None)
+        or {}
+    )
+    people = len(situation.get("people") or {})
+    households = simulation.populations["household"]
+    # Axes repeat the people and groups of the records in the same order.
+    cells = simulation.persons.count // people if people else 1
+    if not people or households.count == cells:
+        first = earliest_input_year(simulation)
+        return np.full(simulation.persons.count, np.inf if first is None else first)
+
+    # The model stores inputs of these variables under another name. It renames
+    # them before it builds the arrays, so they don't look like one set later.
+    renamed = {
+        **PRE_RESPONSE_INPUTS,
+        **_PAYROLL_OVERRIDE_NAMES,
+        "state_code_str": "state_code",
+    }
+    stored = set()
+    set_later = []
+    for name, branch, period in _visible_inputs(simulation):
+        if period.start is None:
+            continue
+        stored.add((name, period.start.year))
+        later = getattr(simulation.get_holder(name), "_ltss_set_inputs", ())
+        if (branch, period) in later:
+            set_later.append(period.start.year)
+
+    default = (
+        getattr(simulation, "_ltss_builder_default_period", None)
+        or simulation.default_input_period
+    )
+    inputs = [
+        (row, name, values)
+        for population in simulation.populations.values()
+        for row, record in enumerate(
+            (situation.get(population.entity.plural) or {}).values()
+        )
+        for name, values in record.items()
     ]
-    return min(years, default=None)
+    inputs += [
+        (axis.get("index") or 0, axis["name"], {axis.get("period") or default: True})
+        for group in situation.get("axes") or ()
+        for axis in group
+    ]
+    household_of = households.members_entity_id[:people]
+    first = np.full(households.count // cells, np.inf)
+    for row, name, values in inputs:
+        for start, _ in _dated_values({name: values}, name, default):
+            # Without a default period, an undated entry applies in every
+            # year stored under the original or renamed input.
+            years = (
+                [start.year]
+                if start is not None
+                else sorted(
+                    {
+                        year
+                        for stored_name, year in stored
+                        if stored_name in (name, renamed.get(name, name))
+                    }
+                )
+            )
+            for input_year in years:
+                own = {(name, input_year), (renamed.get(name, name), input_year)}
+                for stored_name, year in own & stored:
+                    population = simulation.get_holder(stored_name).population
+                    members = (
+                        row
+                        if population.entity.is_person
+                        else population.members_entity_id[:people] == row
+                    )
+                    home = household_of[members]
+                    first[home] = np.minimum(first[home], year)
+
+    first = np.minimum(first, min(set_later, default=np.inf))
+    return np.tile(first, cells)[households.members_entity_id]
 
 
 def on_federal_return(person, period):

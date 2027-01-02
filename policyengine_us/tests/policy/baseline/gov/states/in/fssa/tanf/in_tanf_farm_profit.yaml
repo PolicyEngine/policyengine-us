@@ -156,7 +156,7 @@
       <<: *people
       p: {age: 35}
       a: {age: 16, is_full_time_student: true, is_in_secondary_school: true, self_employment_income: 6_000}
-  output: *reduced  # 12 × (513 - 125)
+  output: *full  # 470 IAC 10.3-4-4(a)(9) excludes pupil self-employment income. Pay 12 × 513.
 
 - name: Only the first family has farm profit
   period: 2026
@@ -307,3 +307,113 @@
   period: 2026
   input: {<<: *two, people: {<<: *both, p: *farmer, q: *total}}
   output: {in_tanf: [4_656.0000, 4_956.0000]}  # The same two grants
+
+- name: Entered months hold the whole seasonal profit
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: &season {age: 35, farm_operations_income: 9_000, tanf_gross_earned_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 3_000, 2026-11: 3_000, 2026-12: 3_000}}}}
+  output: {in_tanf: 4_617.0000}  # Section 3410.10: the zeros leave the profit in its season. 9 × 513, and 3,000 - 90 > 513 from October.
+
+- name: Entered months hold a part of the profit
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, farm_operations_income: 4_800, tanf_gross_earned_income: {2026-10: 400, 2026-11: 400, 2026-12: 400}}}}
+  output: {in_tanf: 4_956.0000}  # 1,200 < 4,800, so the other months get 4,800 / 12. 12 × (513 - 400 / 4).
+
+- name: Six months without earnings and six months of profit
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, farm_operations_income: 4_800, tanf_gross_earned_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 800, 2026-08: 800, 2026-09: 800, 2026-10: 800, 2026-11: 800, 2026-12: 800}}}}
+  output: {in_tanf: 3_078.0000}  # 6 × 513, and 800 - 90 > 513 from July.
+
+- name: A seasonal farmer first and a farmer with yearly profit second
+  period: 2026
+  input: {<<: *two, people: {<<: *both, p: *season, q: *farmer}}
+  output: {in_tanf: [4_617.0000, 4_656.0000]}  # 9 × 513 and 12 × (513 - 125)
+
+- name: A farmer with yearly profit first and a seasonal farmer second
+  period: 2026
+  input: {<<: *two, people: {<<: *both, p: *farmer, q: *season}}
+  output: {in_tanf: [4_656.0000, 4_617.0000]}  # The same two grants
+
+- name: Extra wages in one entered month beside a yearly job and yearly profit
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, employment_income: 4_800, farm_operations_income: 1_200, tanf_gross_earned_income: {2026-01: 1_500}}}}
+  output: {in_tanf: 4_268.0000}  # 1,500 isn't the profit of 1,200. 11 × (513 - 500 / 4), and 1,500 - 90 > 513 in January.
+
+- name: Wages and a twelfth of the profit in each entered month
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: &side {age: 35, farm_operations_income: 1_200, tanf_gross_earned_income: {2026-01: 700, 2026-02: 700, 2026-03: 700}}}}
+  output: {in_tanf: 4_392.0000}  # 2,100 holds other pay. 9 × (513 - 100 / 4), and 700 - 90 > 513 until March.
+
+- name: Entered months exceed the profit by more than a dollar a month
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, farm_operations_income: 9_000, tanf_gross_earned_income: {2026-10: 3_000, 2026-11: 3_000, 2026-12: 3_013}}}}
+  output: {in_tanf: 0.0000}  # 9,013 holds other pay, and 9,000 / 12 - 90 > 513.
+
+- name: A season in whole dollars below the profit
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, farm_operations_income: 8_000, tanf_gross_earned_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 1_333, 2026-08: 1_333, 2026-09: 1_333, 2026-10: 1_333, 2026-11: 1_333, 2026-12: 1_333}}}}
+  output: {in_tanf: 3_078.0000}  # 6 × 1,333 = 7,998. 6 × 513, and 1,333 - 90 > 513 from July.
+
+- name: A season in whole dollars above the profit
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, farm_operations_income: 10_000, tanf_gross_earned_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 1_667, 2026-08: 1_667, 2026-09: 1_667, 2026-10: 1_667, 2026-11: 1_667, 2026-12: 1_667}}}}
+  output: {in_tanf: 3_078.0000}  # 6 × 1,667 = 10,002. 6 × 513, and 1,667 - 90 > 513 from July.
+
+- name: Wages beside yearly profit first and a seasonal farmer second
+  period: 2026
+  input: {<<: *two, people: {<<: *both, p: *side, q: *season}}
+  output: {in_tanf: [4_392.0000, 4_617.0000]}  # 9 × (513 - 25) and 9 × 513
+
+- name: A seasonal farmer first and wages beside yearly profit second
+  period: 2026
+  input: {<<: *two, people: {<<: *both, p: *season, q: *side}}
+  output: {in_tanf: [4_617.0000, 4_392.0000]}  # The same two grants
+
+- name: Half a year of equal wages and profit matches the year's profit
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: &even {age: 35, employment_income: 4_800, farm_operations_income: 4_812, tanf_gross_earned_income: &half {2026-01: 801, 2026-02: 801, 2026-03: 801, 2026-04: 801, 2026-05: 801, 2026-06: 801}}}}
+  output: {in_tanf: 0.0000}  # 6 × 801 = 4,806 by chance. Each month has 400 + 401, and 801 - 90 > 513.
+
+- name: Half a year of equal self-employment income and farm profit matches too
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, self_employment_income: 4_800, farm_operations_income: 4_812, tanf_gross_earned_income: *half}}}
+  output: {in_tanf: 0.0000}  # 400 + 401 in each month, and 801 - 90 > 513
+
+- name: Three months of wages match the year's profit
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, employment_income: 4_800, farm_operations_income: 1_200, tanf_gross_earned_income: {2026-01: 400, 2026-02: 400, 2026-03: 400}}}}
+  output: {in_tanf: 4_731.0000}  # 3 × 400 = 1,200 by chance. 3 × (513 - 400 / 4) + 9 × (513 - 500 / 4)
+
+- name: A season beside wages entered as zero
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {<<: *season, employment_income: 0, self_employment_income: 0}}}
+  output: {in_tanf: 4_617.0000}  # Section 3410.10. 9 × 513, and 3,000 - 90 > 513 from October.
+
+- name: Yearly profit beside wages first and the same totals without yearly wages second
+  period: 2026
+  input: {<<: *two, people: {<<: *both, p: *even, q: &spring {age: 35, farm_operations_income: 4_812, tanf_gross_earned_income: *half}}}
+  output: {in_tanf: [0.0000, 2_476.5000]}  # 801 - 90 > 513 all year. Wages until June only: 6 × (513 - 401 / 4) from July
+
+- name: The same totals without yearly wages first and yearly profit beside wages second
+  period: 2026
+  input: {<<: *two, people: {<<: *both, p: *spring, q: *even}}
+  output: {in_tanf: [2_476.5000, 0.0000]}  # The same two grants
+
+- name: A year's farm profit comes in from October to December
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: &harvest {age: 35, farm_operations_income: 9_000, tanf_gross_earned_income: {2026-10: 3_000, 2026-11: 3_000, 2026-12: 3_000}}}}
+  output: {in_tanf: 0.0000}  # Section 3410.10 and 470 IAC 10.3-4-4(b)(6): 9,000 / 12 - 90 > 513.
+
+- name: A year's farm profit first and a season second
+  period: 2026
+  input: {<<: *two, people: {<<: *both, p: *harvest, q: *season}}
+  output: {in_tanf: [0.0000, 4_617.0000]}  # 750 - 90 > 513 all year, and 9 × 513
+
+- name: A season first and a year's farm profit second
+  period: 2026
+  input: {<<: *two, people: {<<: *both, p: *season, q: *harvest}}
+  output: {in_tanf: [4_617.0000, 0.0000]}  # The same two grants
+
+- name: A January total equals a small profit of the whole year
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, farm_operations_income: 480, tanf_gross_earned_income: {2026-01: 480}}}}
+  output: {in_tanf: 5_926.0000}  # 513 - 480 / 4 in January, and 11 × (513 - 40 / 4)

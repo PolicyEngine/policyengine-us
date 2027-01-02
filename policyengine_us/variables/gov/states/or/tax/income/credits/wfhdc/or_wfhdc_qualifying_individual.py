@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 
 
 class or_wfhdc_qualifying_individual(Variable):
@@ -31,15 +34,30 @@ class or_wfhdc_qualifying_individual(Variable):
             disabled = disabled | person("is_incapable_of_self_care", period)
             # IRC 21(b)(1), (e)(5): a dependent must live with the filer for more
             # than half of the year, so a noncustodial parent's child doesn't count.
-            dependent = dependent & person(
+            resident = person(
                 "eitc_child_lived_with_taxpayer_more_than_half_year", period
             )
+            dependent = dependent & resident
         filer = person("is_tax_unit_head_or_spouse", period)
         married = person.tax_unit("tax_unit_married", period)
         dependent_filer = person.tax_unit(
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )
-        child = dependent & (age <= p.child_age_limit) & ~dependent_filer
+        child_candidate = dependent
+        if period.start.year >= 2016:
+            # IRC 21(e)(5) and Schedule OR-WFHDC line 12 retain a custodial
+            # parent's child even when the other parent claims the exemption.
+            released = (
+                ~filer
+                & person("claimed_as_dependent_on_another_return", period)
+                & resident
+            )
+            # Care before the thirteenth birthday qualifies under IRC 21(b)(1).
+            age = each_age_in_month(person, period.first_month)
+            child_candidate = (dependent | released) & person(
+                "is_related_to_head_or_spouse", period
+            )
+        child = child_candidate & (age <= p.child_age_limit) & ~dependent_filer
         disabled_dependent = dependent & disabled
         disabled_spouse = filer & disabled & married
         return child | disabled_dependent | disabled_spouse

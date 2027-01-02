@@ -1,6 +1,7 @@
 description: South Carolina adds these amounts to the federal income base to determine state taxable income.
 values:
   2021-01-01:
+    - sc_net_operating_loss_addition
     - sc_state_tax_addback
     # - Out-of-state losses
     # - Expenses related to National Guard and Military Reserve Income
@@ -9,11 +10,13 @@ values:
     - qualified_business_income_deduction
     - sc_other_additions
   2025-01-01:
+    - sc_net_operating_loss_addition
     - sc_state_tax_addback
     - qualified_business_income_deduction
     - sc_obbba_addback
     - sc_other_additions
   2026-01-01:
+    - sc_net_operating_loss_addition
     # Under Act 110, the federal AGI starting point precedes the standard,
     # itemized, qualified business income, and Schedule 1-A deductions.
     - sc_other_additions

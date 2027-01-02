@@ -1,1 +1,0 @@
-Montana's itemized casualty loss deduction now counts reported losses from federally declared disasters for 2018 through 2023. With $40,000 of Montana adjusted gross income and a $22,000 loss entirely from a declared disaster, the deduction is $17,900 instead of $0.

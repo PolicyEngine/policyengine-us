@@ -34,10 +34,12 @@ PAYMENTS = (
     "regular_child_care_charges_providers_absorb",
 )
 
-# The part of each program's payment that covers after-school care. Colorado's
-# is the only state program that adds after_school_expenses to the charges it
-# pays. Vermont's reads them only to see which children share a bill.
-AFTER_SCHOOL_SUBSIDIES = {"co_child_care_subsidies": "co_ccap_after_school_subsidy"}
+# Colorado and South Dakota add after_school_expenses to the charges they
+# pay. Vermont reads them only to see which children share a bill.
+AFTER_SCHOOL_SUBSIDIES = {
+    "co_child_care_subsidies": "co_ccap_after_school_subsidy",
+    "sd_child_care_subsidies": "sd_cca_after_school_subsidy",
+}
 
 
 def payment_names(spm_unit, period, parameters):

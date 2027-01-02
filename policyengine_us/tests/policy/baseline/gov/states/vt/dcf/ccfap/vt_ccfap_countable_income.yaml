@@ -260,17 +260,18 @@
     vt_ccfap_family_share: 1_841.67
 
 - <<: *threshold
-  name: Income is one annual dollar above 575 percent of FPL after support.
+  name: Income is one annual dollar above the schedule's last row after support.
   input:
     <<: *threshold_input
     people:
       <<: *threshold_people
       parent:
         <<: *threshold_parent
-        employment_income: {2026: 163_091}
+        employment_income: {2026: 163_093}
   output:
-    # ($163,091 - $6,000) / 12 = $13,090.92, above the $13,090.83 limit.
-    vt_ccfap_countable_income: 13_090.92
+    # The March 22, 2026 schedule prints 575 percent as $13,091 a month, or $157,092
+    # a year. ($163,093 - $6,000) / 12 = $13,091.08.
+    vt_ccfap_countable_income: 13_091.08
     vt_ccfap_income_eligible: false
     vt_ccfap_family_share: 1_841.67
 

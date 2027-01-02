@@ -28,6 +28,7 @@ class ca_additions(Variable):
             period,
             [
                 "ca_hsa_addition",
+                "net_operating_loss_deduction",
                 "ca_educator_expense_addition",
                 "ca_other_additions",
                 "charitable_contributions_ald",

@@ -1,0 +1,267 @@
+# October 2026. WAG 25-03-05 gives $631 for two and $797 for three.
+# WAG 25-03-02 gives initial deductions of $271 and $342 respectively.
+# Annual wages and family care are twelve times the monthly amounts.
+- name: Ordinary care counts at intake only
+  period: 2026-10
+  input: &home
+    people: &pair
+      parent: &parent
+        age: {2026: 30}
+        immigration_status: {2026: CITIZEN}
+        is_tax_unit_head: {2026: true}
+        employment_income: {2026: 10896}
+      child: &child
+        age: {2026: 2}
+        immigration_status: {2026: CITIZEN}
+        is_tax_unit_dependent: {2026: true}
+    households:
+      home: {members: &two [parent, child], state_code: {2026: IL}}
+    tax_units:
+      return: {members: *two}
+    spm_units:
+      unit: &unit
+        members: *two
+        is_tanf_enrolled: false
+        childcare_expenses: {2026: 2100}
+  output:
+    il_tanf_countable_earned_income_for_initial_eligibility: 462 # $908 - $175 - $271
+    il_tanf_childcare_deduction: 0
+    il_tanf: 404 # $631 - $908 / 4
+
+- name: No bill at intake
+  period: 2026-10
+  input:
+    <<: *home
+    spm_units:
+      unit: {<<: *unit, childcare_expenses: {2026: 0}}
+  output:
+    il_tanf: 0 # $908 - $271 = $637 > $630
+
+- name: Application month paid in advance
+  period: 2026-10
+  input:
+    <<: *home
+    people:
+      <<: *pair
+      child: {<<: *child, il_tanf_qualifying_childcare_expenses: 175}
+  output:
+    il_tanf: 579 # $631 - $227 + $175
+
+- name: Enrolled family with ordinary care
+  period: 2026-10
+  input:
+    <<: *home
+    spm_units:
+      unit: {<<: *unit, is_tanf_enrolled: true}
+  output:
+    il_tanf: 404 # $631 - $227
+
+- name: Intake limit with $1076 wages and $174.99 care at age 2
+  period: 2026-10
+  input:
+    <<: *home
+    people:
+      <<: *pair
+      parent: {<<: *parent, employment_income: {2026: 12912}}
+    spm_units:
+      unit: {<<: *unit, childcare_expenses: {2026: 2099.88}}
+  output:
+    il_tanf: 0 # $1076 - $174.99 - $271 = $630.01 > $630
+
+- name: Intake limit with $1076 wages and $175 care at age 2
+  period: 2026-10
+  input:
+    <<: *home
+    people:
+      <<: *pair
+      parent: {<<: *parent, employment_income: {2026: 12912}}
+    spm_units:
+      unit: {<<: *unit, childcare_expenses: {2026: 2100}}
+  output:
+    il_tanf: 362 # $1076 - $175 - $271 = $630. $631 - $269
+
+- name: Intake limit with $1076 wages and $175.01 care at age 2
+  period: 2026-10
+  input:
+    <<: *home
+    people:
+      <<: *pair
+      parent: {<<: *parent, employment_income: {2026: 12912}}
+    spm_units:
+      unit: {<<: *unit, childcare_expenses: {2026: 2100.12}}
+  output:
+    il_tanf: 362 # $175 cap leaves $630. $631 - $269
+
+- name: Intake limit with $1076.01 wages and $175 care at age 2
+  period: 2026-10
+  input:
+    <<: *home
+    people:
+      <<: *pair
+      parent: {<<: *parent, employment_income: {2026: 12912.12}}
+    spm_units:
+      unit: {<<: *unit, childcare_expenses: {2026: 2100}}
+  output:
+    il_tanf: 362 # Drop paycheck cents. $631 - $1076 / 4
+
+- name: Intake limit with $1077 wages and $175 care at age 2
+  period: 2026-10
+  input:
+    <<: *home
+    people:
+      <<: *pair
+      parent: {<<: *parent, employment_income: {2026: 12924}}
+    spm_units:
+      unit: {<<: *unit, childcare_expenses: {2026: 2100}}
+  output:
+    il_tanf: 0 # $1077 - $175 - $271 = $631 > $630
+
+- name: Intake limit with $1101 wages and $200 care at age 1
+  period: 2026-10
+  input:
+    <<: *home
+    people:
+      <<: *pair
+      parent: {<<: *parent, employment_income: {2026: 13212}}
+      child: {<<: *child, age: {2026: 1}}
+    spm_units:
+      unit: {<<: *unit, childcare_expenses: {2026: 2400}}
+  output:
+    il_tanf: 355 # $1101 - $200 - $271 = $630. Floor($631 - $275.25)
+
+- name: Intake limit with $1101 wages and $199 care at age 1
+  period: 2026-10
+  input:
+    <<: *home
+    people:
+      <<: *pair
+      parent: {<<: *parent, employment_income: {2026: 13212}}
+      child: {<<: *child, age: {2026: 1}}
+    spm_units:
+      unit: {<<: *unit, childcare_expenses: {2026: 2388}}
+  output:
+    il_tanf: 0 # $1101 - $199 - $271 = $631 > $630
+
+- name: Grandparent raising a child with $480 wages and $80 care at age 7
+  period: 2026-10
+  input:
+    <<: *home
+    people:
+      <<: *pair
+      parent: {<<: *parent, age: {2026: 61}, employment_income: {2026: 5760}}
+      child: {<<: *child, age: {2026: 7}}
+    spm_units:
+      unit: {<<: *unit, childcare_expenses: {2026: 960}}
+  output:
+    il_tanf: 511 # $631 - $480 / 4
+
+- name: Unassigned care with a younger child and a teen
+  period: 2026-10
+  input: &mixed
+    people: &siblings
+      parent: &worker {<<: *parent, employment_income: {2026: 9600}}
+      child: &young {<<: *child, age: {2026: 5}}
+      older: &teen {<<: *child, age: {2026: 14}}
+    households:
+      home: {members: &three [parent, child, older], state_code: {2026: IL}}
+    tax_units:
+      return: {members: *three}
+    spm_units:
+      unit: &mixed_unit {<<: *unit, members: *three, childcare_expenses: {2026: 1920}}
+  output:
+    il_tanf: 637 # $797 - ($800 - $160) / 4
+
+- name: Zero entries leave the recipient unknown
+  period: 2026-10
+  input:
+    <<: *mixed
+    people:
+      parent: {<<: *worker, il_tanf_qualifying_childcare_expenses: 0}
+      child: {<<: *young, il_tanf_qualifying_childcare_expenses: 0}
+      older: {<<: *teen, il_tanf_qualifying_childcare_expenses: 0}
+  output:
+    il_tanf: 637 # $797 - ($800 - $160) / 4
+
+- name: Identified teen care follows the exemption
+  period: 2026-10
+  input:
+    <<: *mixed
+    people:
+      <<: *siblings
+      older: &recipient {<<: *teen, il_tanf_qualifying_childcare_expenses: 160}
+  output:
+    il_tanf: 757 # $797 - $800 / 4 + $160
+
+- name: Capable dependent student and younger child
+  period: 2026-10
+  input:
+    <<: *mixed
+    people:
+      <<: *siblings
+      parent: {<<: *parent, employment_income: {2026: 8400}}
+      older:
+        <<: *child
+        age: {2026: 21}
+        is_full_time_college_student: {2026: true}
+        is_incapable_of_self_care: {2026: false}
+    spm_units:
+      unit: {<<: *mixed_unit, childcare_expenses: {2026: 2100}}
+  output:
+    il_tanf: 499 # Floor($631 - ($700 - $175) / 4)
+
+- name: Unmarried dependent parent and young child
+  period: 2026-10
+  input: &parents
+    <<: *mixed
+    people:
+      parent: {<<: *parent, is_parent: {2026: true}, employment_income: {2026: 11040}}
+      child: {<<: *child, age: {2026: 3}}
+      older: &second
+        <<: *child
+        age: {2026: 30}
+        is_parent: {2026: true}
+        employment_income: {2026: 0}
+        is_tax_unit_spouse: {2026: false}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [older]}
+      minor: {members: [child]}
+    spm_units:
+      unit: {<<: *mixed_unit, childcare_expenses: {2026: 1848}}
+  output:
+    il_tanf: 439 # Floor($631 - ($920 - $154) / 4)
+
+- name: Full family expense at intake and one teen limit for the grant
+  period: 2026-10
+  input:
+    <<: *parents
+    people:
+      parent: {<<: *parent, is_parent: {2026: true}, employment_income: {2026: 13200}}
+      child: {<<: *teen, il_tanf_qualifying_childcare_expenses: 221}
+      older: *second
+    spm_units:
+      unit: {<<: *mixed_unit, childcare_expenses: {2026: 2652}}
+  output:
+    il_tanf_countable_earned_income_for_initial_eligibility: 608 # $1100 - $221 - $271
+    il_tanf_childcare_deduction: 175 # min($221, $175)
+    il_tanf: 531 # $631 - $1100 / 4 + $175
+
+- name: Only the second family identifies the teen
+  period: 2026-10
+  input:
+    people:
+      <<: *siblings
+      other_parent: *worker
+      other_child: *young
+      other_teen: *recipient
+    households:
+      first: {members: *three, state_code: {2026: IL}}
+      second: {members: &others [other_parent, other_child, other_teen], state_code: {2026: IL}}
+    tax_units:
+      first: {members: *three}
+      second: {members: *others}
+    spm_units:
+      first: *mixed_unit
+      second: {<<: *mixed_unit, members: *others}
+  output:
+    il_tanf: [637, 757] # $797 - ($800 - $160) / 4 and $797 - $800 / 4 + $160

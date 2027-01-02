@@ -236,7 +236,7 @@
     ky_ccap_is_caretaker:
       2025-01: [true, false, true, true, false, false]
 
-- name: Before June 2019 the grown sibling and joint-filing spouse stay in the family size.
+- name: In 2018 the grown sibling and joint-filing spouse are outside the care family.
   period: 2018
   input:
     people:
@@ -259,14 +259,14 @@
       household: &home_four {<<: *household, members: [parent, child, adult, spouse]}
       household2: *household2
   output:
-    # Preserve the earlier model's $41 rate and whole-unit income.
-    # $58,000 / 12 for four costs $15 a day, 240 x ($41 - $15) = $6,240.
-    # $55,200 / 12 for three costs $13 a day, 240 x ($41 - $13) = $6,720.
-    ky_ccap: [6_240.0000, 6_720.0000]
+    # August 2016 Section 7(2) counts the applicant and responsible adult.
+    # $12,000 / 12 = $1,000 for two, fee $3, 240 x $38 = $9,120.
+    # $19,200 / 12 = $1,600 for two, fee $8, 240 x $33 = $7,920.
+    ky_ccap: [9_120.0000, 7_920.0000]
     ky_ccap_family_size:
-      2018-01: [4, 3]
+      2018-01: [2, 2]
 
-- name: Before June 2019 the single sibling's household can come first.
+- name: In 2018 the single sibling's household comes first and both families count two.
   period: 2018
   input:
     people:
@@ -289,12 +289,14 @@
       household2: *household2
       household: *home_four
   output:
-    # $4,600 for three and $58,000 / 12 for four. 240 x $28 and 240 x $26.
-    ky_ccap: [6_720.0000, 6_240.0000]
+    # Section 7(2) excludes both siblings and the joint-filing spouse.
+    # $19,200 / 12 = $1,600 for two, fee $8, 240 x $33 = $7,920.
+    # $12,000 / 12 = $1,000 for two, fee $3, 240 x $38 = $9,120.
+    ky_ccap: [7_920.0000, 9_120.0000]
     ky_ccap_family_size:
-      2018-01: [3, 4]
+      2018-01: [2, 2]
 
-- name: The grown sibling leaves the family in June 2019.
+- name: The grown sibling stays outside the family from May through July 2019.
   period: 2019
   input:
     <<: *home
@@ -303,13 +305,42 @@
       child: *child
       adult: *sibling
   output:
-    # May counts $4,000 for three, 20 x ($41 - $13) = $560.
-    # June and July count $1,000 for two, 20 x ($41 - $3) = $760.
+    # Section 7(2) in May and Sections 1(28) and 8(2) from June count
+    # only the parent and child. $12,000 / 12 = $1,000 for two.
+    # Each month pays 20 x ($41 - $3) = $760.
     ky_ccap:
-      2019-05: 560.0000
+      2019-05: 760.0000
       2019-06: 760.0000
       2019-07: 760.0000
     ky_ccap_is_caretaker:
-      2019-05: [true, false, true]
+      2019-05: [true, false, false]
       2019-06: [true, false, false]
       2019-07: [true, false, false]
+
+- name: A grown son without work on a separate return does not disqualify the parent in 2018.
+  keywords: [closing]
+  period: 2018
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: *child
+      adult: {age: 25, person_id: 3, parent_1_id: 1}
+  output:
+    # 30 hours meets the single-parent floor. $1,000 for two costs $3 a day.
+    ky_ccap: 9_120.0000
+
+- name: The first full month of the August 2016 regulation excludes the grown sibling.
+  keywords: [closing]
+  period: 2016
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: *child
+      adult: *sibling
+  output:
+    ky_ccap_is_caretaker:
+      2016-08: [true, false, true]
+      2016-09: [true, false, false]
+      2016-10: [true, false, false]

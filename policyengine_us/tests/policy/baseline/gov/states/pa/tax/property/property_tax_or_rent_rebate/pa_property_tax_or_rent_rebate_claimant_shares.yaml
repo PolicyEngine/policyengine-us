@@ -1,0 +1,472 @@
+- name: Half a cent of taxable Social Security does not move income across the limit.
+  period: 2026
+  input:
+    people:
+      below: &retiree
+        age: 68
+        employment_income: 45_079.94
+        social_security_retirement: 10_000.10
+        rent: 6_000
+        ssi: 0
+        pa_ssp: 0
+      at: {<<: *retiree, employment_income: 45_079.95}
+      above: {<<: *retiree, employment_income: 45_079.96}
+      joint_head: {<<: *retiree, employment_income: 42_079.80}
+      joint_spouse:
+        age: 67
+        social_security_retirement: 6_000.30
+        ssi: 0
+        pa_ssp: 0
+    tax_units:
+      below: {members: [below]}
+      at: {members: [at]}
+      above: {members: [above]}
+      joint: {members: [joint_head, joint_spouse]}
+    marital_units:
+      below: {members: [below]}
+      at: {members: [at]}
+      above: {members: [above]}
+      joint: {members: [joint_head, joint_spouse]}
+    households:
+      below: {members: [below], state_code: PA}
+      at: {members: [at], state_code: PA}
+      above: {members: [above], state_code: PA}
+      joint: {members: [joint_head, joint_spouse], state_code: PA}
+  output:
+    # Taxable benefits are 85% x 10,000.10 = 8,500.085. Half the benefits count:
+    # 45,079.94 + 5,000.05 = 50,079.99, 45,079.95 + 5,000.05 = 50,080.00 and
+    # 45,079.96 + 5,000.05 = 50,080.01 against the limit of 50,080. The couple has
+    # 42,079.80 + 5,000.05 + 3,000.15 = 50,080.00. min(380, 20% x 6,000) = 380.
+    pa_property_tax_or_rent_rebate: [380, 380, 0, 380]
+
+- name: Rent of an adult dependent who could be a claimant counts with the spouses' rent.
+  period: 2025
+  input:
+    people:
+      a: &younger {age: 61, employment_income: 7_800, ssi: 0, pa_ssp: 0}
+      b: &older {age: 67, employment_income: 4_000, rent: 1_000, ssi: 0, pa_ssp: 0}
+      c: &dependent
+        age: 19
+        rent: 2_700
+        ssi: 0
+        pa_ssp: 0
+        is_tax_unit_dependent: true
+        is_permanently_and_totally_disabled: true
+      d: {<<: *younger}
+      e: {<<: *older}
+      f: {<<: *dependent, is_permanently_and_totally_disabled: false}
+      g: {<<: *younger}
+      h: {<<: *older}
+      i: {<<: *dependent, age: 65, is_permanently_and_totally_disabled: false}
+      j: {<<: *younger}
+      k: {<<: *older}
+      l: {<<: *dependent, age: 64, is_permanently_and_totally_disabled: false}
+    tax_units:
+      a: {members: [a], filing_status: SEPARATE}
+      bc: {members: [b, c], filing_status: SEPARATE}
+      d: {members: [d], filing_status: SEPARATE}
+      ef: {members: [e, f], filing_status: SEPARATE}
+      g: {members: [g], filing_status: SEPARATE}
+      hi: {members: [h, i], filing_status: SEPARATE}
+      j: {members: [j], filing_status: SEPARATE}
+      kl: {members: [k, l], filing_status: SEPARATE}
+    marital_units:
+      ab: {members: [a, b]}
+      c: {members: [c]}
+      de: {members: [d, e]}
+      f: {members: [f]}
+      gh: {members: [g, h]}
+      i: {members: [i]}
+      jk: {members: [j, k]}
+      l: {members: [l]}
+    households:
+      abc: {members: [a, b, c], state_code: PA}
+      def: {members: [d, e, f], state_code: PA}
+      ghi: {members: [g, h, i], state_code: PA}
+      jkl: {members: [j, k, l], state_code: PA}
+  output:
+    # 61 Pa. Code 401.54 counts members "who meet the qualifications of a claimant":
+    # the disabled dependent of 19 and the one of 65, not the others of 19 and 64.
+    # Income 11,800, maximum 770. 20% x (1,000 + 2,700) = 740. 20% x 1,000 = 200.
+    pa_property_tax_or_rent_rebate: [0, 740, 0, 200, 0, 740, 0, 200]
+
+- name: Property tax paid by an adult dependent counts only if that person could be a claimant.
+  period: 2025
+  input:
+    people:
+      a: &wages {age: 61, employment_income: 7_800, ssi: 0, pa_ssp: 0}
+      b: &owner {age: 67, employment_income: 4_000, real_estate_taxes: 200, ssi: 0, pa_ssp: 0}
+      c: &co_owner
+        age: 19
+        real_estate_taxes: 300
+        ssi: 0
+        pa_ssp: 0
+        is_tax_unit_dependent: true
+        is_permanently_and_totally_disabled: false
+      d: {<<: *wages}
+      e: {<<: *owner}
+      f: {<<: *co_owner, is_permanently_and_totally_disabled: true}
+    tax_units:
+      a: {members: [a], filing_status: SEPARATE}
+      bc: {members: [b, c], filing_status: SEPARATE}
+      d: {members: [d], filing_status: SEPARATE}
+      ef: {members: [e, f], filing_status: SEPARATE}
+    marital_units:
+      ab: {members: [a, b]}
+      c: {members: [c]}
+      de: {members: [d, e]}
+      f: {members: [f]}
+    households:
+      abc: {members: [a, b, c], state_code: PA}
+      def: {members: [d, e, f], state_code: PA}
+  output:
+    # 200 without the dependent's share, 200 + 300 = 500 with it.
+    pa_property_tax_or_rent_rebate: [0, 200, 0, 500]
+
+- name: The only spouse within the income limit claims without being named.
+  period: 2026
+  input:
+    people:
+      a: &first {age: 65, ssi: 0, pa_ssp: 0, employment_income: 3_000, rent: 2_400}
+      b: &second
+        age: 66
+        ssi: 0
+        pa_ssp: 0
+        employment_income: 50_000
+        pa_property_tax_or_rent_rebate_income_while_apart: 46_000
+        rent: 2_400
+      c: {<<: *first}
+      d:
+        <<: *second
+        employment_income: 47_080
+        pa_property_tax_or_rent_rebate_income_while_apart: 43_080
+      e: {<<: *first}
+      f:
+        <<: *second
+        employment_income: 47_080.01
+        pa_property_tax_or_rent_rebate_income_while_apart: 43_080.01
+    tax_units:
+      a: {members: [a], filing_status: SEPARATE}
+      b: {members: [b], filing_status: SEPARATE}
+      c: {members: [c], filing_status: SEPARATE}
+      d: {members: [d], filing_status: SEPARATE}
+      e: {members: [e], filing_status: SEPARATE}
+      f: {members: [f], filing_status: SEPARATE}
+    marital_units:
+      ab: {members: [a, b]}
+      cd: {members: [c, d]}
+      ef: {members: [e, f]}
+    households:
+      ab: {members: [a, b], state_code: PA}
+      cd: {members: [c, d], state_code: PA}
+      ef: {members: [e, f], state_code: PA}
+  output:
+    # The first spouse's claim income is 3,000 + 4,000 = 7,000 in each home. The
+    # second's is 50,000 + 3,000 = 53,000, then 50,080.00, then 50,080.01.
+    # Over the limit of 50,080 only the first can claim: 20% x 4,800 = 960.
+    # At the limit both can, so each return keeps its own rent: 20% x 2,400 = 480,
+    # and 380 at most for the second.
+    pa_property_tax_or_rent_rebate: [960, 0, 480, 380, 960, 0]
+
+- name: One renter's entry of taxable benefits leaves the other renters' rebates alone.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      before: &entered
+        age: 68
+        social_security_retirement: 10_000
+        irs_gross_income: 51_500
+        rent: 6_000
+        ssi: 0
+        pa_ssp: 0
+      enters: {<<: *entered, taxable_social_security: 8_500}
+      after: {<<: *entered}
+      share_only: {<<: *entered, taxable_social_security: 8_500}
+      at: {<<: *entered, irs_gross_income: 51_610}
+      above: {<<: *entered, irs_gross_income: 51_610.01}
+    tax_units:
+      before: {members: [before], tax_unit_taxable_social_security: 8_500}
+      enters: {members: [enters], tax_unit_taxable_social_security: 8_500}
+      after: {members: [after], tax_unit_taxable_social_security: 8_500}
+      share_only: {members: [share_only]}
+      at: {members: [at], tax_unit_taxable_social_security: 8_500}
+      above: {members: [above], tax_unit_taxable_social_security: 8_500}
+    marital_units:
+      before: {members: [before]}
+      enters: {members: [enters]}
+      after: {members: [after]}
+      share_only: {members: [share_only]}
+      at: {members: [at]}
+      above: {members: [above]}
+    households:
+      before: {members: [before], state_code: PA}
+      enters: {members: [enters], state_code: PA}
+      after: {members: [after], state_code: PA}
+      share_only: {members: [share_only], state_code: PA}
+      at: {members: [at], state_code: PA}
+      above: {members: [above], state_code: PA}
+  output:
+    # Taxable benefits leave the gross income once and half the benefits count:
+    # 51,500 - 8,500 + 5,000 = 48,000. 51,610 - 8,500 + 5,000 = 48,110 is the
+    # limit of 2025, and one cent more is above it. min(380, 20% x 6,000) = 380.
+    pa_property_tax_or_rent_rebate_income: [48_000, 48_000, 48_000, 48_000, 48_110, 48_110.01]
+    pa_property_tax_or_rent_rebate: [380, 380, 380, 380, 380, 0]
+
+- name: Calculated taxable benefits also leave an entered gross income once.
+  period: 2025
+  input:
+    people:
+      before: &with_wages
+        age: 68
+        employment_income: 43_000
+        social_security_retirement: 10_000
+        irs_gross_income: 51_500
+        rent: 6_000
+        ssi: 0
+        pa_ssp: 0
+      enters: {<<: *with_wages, taxable_social_security: 8_500}
+      after: {<<: *with_wages}
+    tax_units:
+      before: {members: [before]}
+      enters: {members: [enters]}
+      after: {members: [after]}
+    marital_units:
+      before: {members: [before]}
+      enters: {members: [enters]}
+      after: {members: [after]}
+    households:
+      before: {members: [before], state_code: PA}
+      enters: {members: [enters], state_code: PA}
+      after: {members: [after], state_code: PA}
+  output:
+    # Taxable benefits: 43,000 + 5,000 = 48,000 of combined income, so 85% x
+    # (48,000 - 34,000) + 4,500 = 16,400, at most 85% x 10,000 = 8,500.
+    # 51,500 - 8,500 + 5,000 = 48,000. min(380, 20% x 6,000) = 380.
+    pa_property_tax_or_rent_rebate: [380, 380, 380]
+
+- name: Rent of a qualifying adult dependent belongs in the assistance-months entry.
+  period: 2025
+  input:
+    people:
+      a: &all_months
+        age: 61
+        employment_income: 7_400
+        rent: 2_400
+        ssi: 0
+        pa_ssp: 0
+        pa_property_tax_or_rent_rebate_public_assistance_months: 6
+        pa_property_tax_or_rent_rebate_rent_paid_in_public_assistance_months: 7_200
+      b: {<<: *all_months, age: 67, employment_income: 4_000}
+      c: &disabled_dependent
+        age: 18
+        rent: 2_400
+        ssi: 0
+        pa_ssp: 0
+        is_tax_unit_dependent: true
+        is_permanently_and_totally_disabled: true
+      d: &half_months
+        <<: *all_months
+        pa_property_tax_or_rent_rebate_rent_paid_in_public_assistance_months: 3_600
+      e: {<<: *half_months, age: 67, employment_income: 4_000}
+      f: {<<: *disabled_dependent}
+    tax_units:
+      ac: {members: [a, c], filing_status: SEPARATE}
+      b: {members: [b], filing_status: SEPARATE}
+      df: {members: [d, f], filing_status: SEPARATE}
+      e: {members: [e], filing_status: SEPARATE}
+    spm_units:
+      abc: {members: [a, b, c], tanf: 600}
+      def: {members: [d, e, f], tanf: 600}
+    marital_units:
+      ab: {members: [a, b]}
+      c: {members: [c]}
+      de: {members: [d, e]}
+      f: {members: [f]}
+    households:
+      abc: {members: [a, b, c], state_code: PA}
+      def: {members: [d, e, f], state_code: PA}
+  output:
+    # Income is 7,400 + 4,000 + 200 + 200 = 11,800, maximum 770. The home's rent
+    # is 3 x 2,400 = 7,200. If all of it falls in the assistance months, nothing
+    # is left. If half does, 20% x (7,200 - 3,600) = 720 on one return.
+    pa_property_tax_or_rent_rebate: [0, 0, 720, 0]
+
+- name: A claimed parent's property tax or rent counts only in the claimant's household.
+  period: 2025
+  input:
+    people:
+      a: &elder_owner {age: 67, employment_income: 4_000, real_estate_taxes: 200, ssi: 0, pa_ssp: 0}
+      b: &younger_earner {age: 61, employment_income: 39_000, ssi: 0, pa_ssp: 0}
+      c: &claimed_parent {age: 85, is_tax_unit_dependent: true, real_estate_taxes: 200, ssi: 0, pa_ssp: 0}
+      d: {<<: *elder_owner}
+      e: {<<: *younger_earner}
+      f: {<<: *claimed_parent}
+      g: &elder_renter {age: 67, employment_income: 4_000, rent: 1_000, ssi: 0, pa_ssp: 0}
+      h: {<<: *younger_earner}
+      i: &claimed_renter {age: 85, is_tax_unit_dependent: true, rent: 6_000, ssi: 0, pa_ssp: 0}
+      j: {<<: *elder_renter}
+      k: {<<: *younger_earner}
+      l: {<<: *claimed_renter}
+    tax_units:
+      a: {members: [a], filing_status: SEPARATE}
+      bc: {members: [b, c], filing_status: SEPARATE}
+      d: {members: [d], filing_status: SEPARATE}
+      ef: {members: [e, f], filing_status: SEPARATE}
+      g: {members: [g], filing_status: SEPARATE}
+      hi: {members: [h, i], filing_status: SEPARATE}
+      j: {members: [j], filing_status: SEPARATE}
+      kl: {members: [k, l], filing_status: SEPARATE}
+    marital_units:
+      ab: {members: [a, b]}
+      c: {members: [c]}
+      de: {members: [d, e]}
+      f: {members: [f]}
+      gh: {members: [g, h]}
+      i: {members: [i]}
+      jk: {members: [j, k]}
+      l: {members: [l]}
+    households:
+      ab: {members: [a, b], state_code: PA}
+      c: {members: [c], state_code: PA}
+      def: {members: [d, e, f], state_code: PA}
+      gh: {members: [g, h], state_code: PA}
+      i: {members: [i], state_code: PA}
+      jkl: {members: [j, k, l], state_code: PA}
+  output:
+    # Income 4,000 + 39,000 = 43,000, maximum 380. 61 Pa. Code 401.54 counts the
+    # shares of "other members of the household" who qualify as claimants.
+    # Property tax: 200 with the parent elsewhere, min(380, 200 + 200) = 380 in
+    # one home. Rent: 20% x 1,000 = 200 with the parent elsewhere,
+    # min(380, 20% x (1,000 + 6,000)) = 380 in one home.
+    pa_property_tax_or_rent_rebate: [200, 0, 380, 0, 200, 0, 380, 0]
+
+- name: Payroll deductions beside taxable Social Security do not move income across the limit.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      below: &deferring
+        age: 68
+        employment_income: 43_108.56
+        traditional_401k_contributions: 2_000.17
+        social_security_retirement: 10_002.86
+        rent: 6_000
+        ssi: 0
+        pa_ssp: 0
+      at: {<<: *deferring, employment_income: 43_108.57}
+      above: {<<: *deferring, employment_income: 43_108.58}
+    tax_units:
+      below: {members: [below]}
+      at: {members: [at]}
+      above: {members: [above]}
+    marital_units:
+      below: {members: [below]}
+      at: {members: [at]}
+      above: {members: [above]}
+    households:
+      below: {members: [below], state_code: PA}
+      at: {members: [at], state_code: PA}
+      above: {members: [above], state_code: PA}
+  output:
+    # Gross wages and half the benefits, 10,002.86 / 2 = 5,001.43, count:
+    # 43,108.56 + 5,001.43 = 48,109.99, then 48,110.00, the limit of 2025, then
+    # 48,110.01. min(380, 20% x 6,000) = 380.
+    pa_property_tax_or_rent_rebate_income: [48_109.99, 48_110, 48_110.01]
+    pa_property_tax_or_rent_rebate: [380, 380, 0]
+
+- name: Another renter's entered gross income leaves a renter's rebate alone.
+  period: 2025
+  input:
+    people:
+      before: &benefits_entered
+        age: 68
+        employment_income: 26_000
+        social_security_retirement: 41_000
+        taxable_social_security: 15_125
+        rent: 6_000
+        ssi: 0
+        pa_ssp: 0
+      enters:
+        age: 68
+        social_security_retirement: 10_000
+        irs_gross_income: 51_500
+        rent: 6_000
+        ssi: 0
+        pa_ssp: 0
+      after: {<<: *benefits_entered}
+    tax_units:
+      before: {members: [before]}
+      enters: {members: [enters], tax_unit_taxable_social_security: 8_500}
+      after: {members: [after]}
+    marital_units:
+      before: {members: [before]}
+      enters: {members: [enters]}
+      after: {members: [after]}
+    households:
+      before: {members: [before], state_code: PA}
+      enters: {members: [enters], state_code: PA}
+      after: {members: [after], state_code: PA}
+  output:
+    # Wages and half the benefits count: 26,000 + 20,500 = 46,500 for the first
+    # and the last, 51,500 - 8,500 + 5,000 = 48,000 for the one between them.
+    # The limit of 2025 is 48,110, and min(380, 20% x 6,000) = 380.
+    pa_property_tax_or_rent_rebate_income: [46_500, 48_000, 46_500]
+    pa_property_tax_or_rent_rebate: [380, 380, 380]
+
+- name: A couple's gross income entered for one spouse loses both spouses' taxable benefits.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      head:
+        age: 68
+        social_security_retirement: 6_000
+        irs_gross_income: 51_500
+        rent: 6_000
+        ssi: 0
+        pa_ssp: 0
+      spouse: {age: 67, social_security_retirement: 4_000, ssi: 0, pa_ssp: 0}
+    tax_units:
+      joint: {members: [head, spouse], tax_unit_taxable_social_security: 8_500}
+    marital_units:
+      couple: {members: [head, spouse]}
+    households:
+      home: {members: [head, spouse], state_code: PA}
+  output:
+    # 51,500 - 8,500 + 3,000 + 2,000 = 48,000. min(380, 20% x 6,000) = 380.
+    pa_property_tax_or_rent_rebate_income: [48_000]
+    pa_property_tax_or_rent_rebate: [380]
+
+- name: A nonfiling spouse's 2020 unemployment pay and Social Security count to the cent.
+  period: 2020
+  absolute_error_margin: 0.005
+  input:
+    people:
+      claimant: {age: 70, is_tax_unit_head: true, employment_income: 12_000.10, ssi: 0, pa_ssp: 0}
+      spouse:
+        age: 68
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        unemployment_compensation: 10_500.37
+        social_security_retirement: 4_000.10
+        ssi: 0
+        pa_ssp: 0
+      grown_child: {age: 46, is_tax_unit_head: true, employment_income: 65_000, ssi: 0, pa_ssp: 0}
+    tax_units:
+      claim: {members: [claimant]}
+      other: {members: [grown_child, spouse]}
+    marital_units:
+      couple: {members: [claimant, spouse]}
+      single: {members: [grown_child]}
+    families:
+      family: {members: [claimant, spouse, grown_child]}
+    spm_units:
+      unit: {members: [claimant, spouse, grown_child]}
+    households:
+      home: {members: [claimant, spouse, grown_child], state_code: PA}
+  output:
+    # The spouse's federal gross income is 10,500.37 - 10,200 + 85% x 4,000.10 =
+    # 3,700.455, below 4,300. Pennsylvania counts all of the unemployment pay and
+    # half the benefits: 12,000.10 + 10,500.37 + 2,000.05 = 24,500.52.
+    pa_property_tax_or_rent_rebate_income: [24_500.52, 65_000]
