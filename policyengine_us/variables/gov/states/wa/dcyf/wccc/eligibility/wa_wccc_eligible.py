@@ -113,11 +113,17 @@ def _has_idle_second_parent(spm_unit, period, parameters):
     youngest = person.household.min(
         where(~minor & ~counted & ((parent_1 == 0) | (parent_2 == 0)), age, 999)
     )
+    # The older adult cannot be the younger one's parent when both
+    # of the younger adult's parents are known to live elsewhere.
+    parents_elsewhere = both_known & (first < 0) & (second < 0)
+    younger_parents_elsewhere = person.spm_unit.any(
+        counted & (2 * age < counted_ages) & parents_elsewhere
+    )
     shared = (
         person.spm_unit.any(child & open_children)
         & (person.spm_unit.sum(counted) == 2)
         & person.spm_unit.any(counted & asked & ~waived_student)
-        & (abs(2 * age - counted_ages) < PARENT_AGE_GAP)
+        & ((abs(2 * age - counted_ages) < PARENT_AGE_GAP) | younger_parents_elsewhere)
         & ~person.spm_unit.any(
             counted & (linked_child_count(person, year, ~minor & ~both_known) > 0)
         )
@@ -145,17 +151,25 @@ def _has_idle_second_parent(spm_unit, period, parameters):
         & ~asked
         & ~outside
     )
-    # With an open slot and no count, a relative close to the head's age
-    # could be a co-parent. Preserve eligibility under the prior activity test.
-    head_age = person.tax_unit.sum(where(person("is_tax_unit_head", year), age, 0))
+    # A single count can identify a co-parent if no other adult could
+    # explain it. Without a count, keep the age test even with known IDs.
+    head = person("is_tax_unit_head", year)
+    head_age = person.tax_unit.sum(where(head, age, 0))
+    head_parents_elsewhere = person.tax_unit.any(head & parents_elsewhere)
+    counts_child = (
+        (remaining > 0) & (remaining <= minors) & (person.household.sum(age >= 18) == 2)
+    )
     second_parent |= (
         new_only
         & ~asked
         & ~minor
         & ~outside
-        & (person("own_children_in_household", year) == 0)
+        & ((person("own_children_in_household", year) == 0) | counts_child)
         & person.spm_unit.any(child & ((parent_1 == 0) | (parent_2 == 0)))
-        & (abs(age - head_age) < PARENT_AGE_GAP)
+        & (
+            (abs(age - head_age) < PARENT_AGE_GAP)
+            | (counts_child & head_parents_elsewhere)
+        )
     )
     # A minor who denies student-parent status cannot qualify again from
     # age-imputed K-12 attendance or the full-time status it implies.

@@ -1140,7 +1140,8 @@
   input:
     <<: *practice_home
     people: {<<: *practice_people, parent: {<<: *idle, age: 47}}
-  # 47 - 32 = 15. Only the worker parents the toddler, 12 × ($400 - $0).
+  # 47 - 32 = 15, and no ID says whose child the worker is. The older adult's
+  # count can mean the worker. 12 × ($400 - $0) = $4,800.
   output: *full_care
 
 - name: Grandparent counts the worker at a 16 year gap
@@ -1235,3 +1236,189 @@
     <<: *farm_first
     people: *settled_homes
   output: {wa_wccc: [4_800.0000, 0.0000, 0.0000]}
+
+# WAC 110-15-0015 and 110-15-0020(2)(a) require activity from both
+# parents here. An idle second parent means 12 × $0 = $0 each year.
+- name: Only the claimed adult counts the toddler who names the practice owner
+  keywords: [idle_own_count]
+  period: 2026
+  input:
+    <<: *practice_home
+    people: &one_count
+      worker: &known_owner {age: 32, person_id: 1, tax_unit_role_input: HEAD, sstb_self_employment_income: 12_000, parent_1_id: 91, parent_2_id: 92}
+      parent: &known_idle {<<: *idle, age: 33, parent_1_id: 93, parent_2_id: 94}
+      child: *linked_toddler
+  output: *no_care
+
+- name: Only the claimed adult counts the toddler without parent IDs
+  keywords: [idle_own_count]
+  period: 2026
+  input:
+    <<: *practice_home
+    people: {<<: *one_count, child: *toddler}
+  output: *no_care
+
+- name: Only the claimed adult counts the five-year-old
+  keywords: [idle_own_count]
+  period: 2026
+  input:
+    <<: *practice_home
+    people: &only_count
+      worker: &young_owner {age: 29, person_id: 1, tax_unit_role_input: HEAD, sstb_self_employment_income: 14_302}
+      parent: {<<: *idle, age: 36}
+      child: {<<: *linked_toddler, age: 5}
+  # 36 - 29 = 7. The count identifies the idle parent, 12 × $0.
+  output: *no_care
+
+- name: Both adults count the infant at a 15 year gap with parents elsewhere
+  keywords: [idle_own_count]
+  period: 2026
+  input:
+    <<: *practice_home
+    people: &known_farm
+      worker: {age: 32, person_id: 1, tax_unit_role_input: HEAD, farm_operations_income: 12_000, parent_1_id: 91, parent_2_id: 92, own_children_in_household: 1}
+      parent: &older_idle {<<: *known_idle, age: 47}
+      child: {<<: *linked_toddler, age: 1}
+  # 47 - 32 = 15, but neither adult counts the other. 12 × $0.
+  output: *no_care
+
+- name: One count at a 15 year gap can refer to the practice owner
+  keywords: [idle_own_count]
+  period: 2026
+  input:
+    <<: *practice_home
+    people: &older_home
+      worker: &older_owner {<<: *young_owner, age: 40, sstb_self_employment_income: 10_430}
+      parent: {<<: *idle, age: 55}
+      child: {<<: *linked_toddler, age: 4}
+  # 55 - 40 = 15. $10,430 falls in the zero copay tier.
+  # The bill is below the center ceiling, 12 × ($400 - $0) = $4,800.
+  output: *full_care
+
+- name: The practice owner names the older adult as a parent
+  keywords: [idle_own_count]
+  period: 2026
+  input:
+    <<: *practice_home
+    people: {<<: *older_home, worker: {<<: *older_owner, parent_1_id: 2}}
+  # A grandparent need not work. 12 × ($400 - $0) = $4,800.
+  output: *full_care
+
+- name: The only count precedes a household reporting all zeros
+  keywords: [idle_own_count]
+  period: 2026
+  input:
+    people: &mixed_counts
+      <<: *only_count
+      farmer: {age: 32, person_id: 1, tax_unit_role_input: HEAD, farm_operations_income: 12_000, own_children_in_household: 0}
+      relative: {<<: *parent, age: 55, own_children_in_household: 0}
+      infant: {<<: *linked_toddler, own_children_in_household: 0}
+    tax_units: {practice: *practice_tax, farm: *farm_tax}
+    spm_units: {practice: *practice_spm, farm: *relative_spm}
+    households: {practice: *house, farm: *relative_house}
+  # Idle co-parent, 12 × $0. Older relative, 12 × ($400 - $0).
+  output: {wa_wccc: [0.0000, 4800.0000]}
+
+- name: The only count follows a household reporting all zeros
+  keywords: [idle_own_count]
+  period: 2026
+  input:
+    people: *mixed_counts
+    tax_units: {farm: *farm_tax, practice: *practice_tax}
+    spm_units: {farm: *relative_spm, practice: *practice_spm}
+    households: {farm: *relative_house, practice: *house}
+  # Older relative, 12 × ($400 - $0). Idle co-parent, 12 × $0.
+  output: {wa_wccc: [4800.0000, 0.0000]}
+
+- name: One count at a 14 year gap identifies the idle parent
+  keywords: [idle_own_count]
+  period: 2026
+  input:
+    <<: *practice_home
+    people: {<<: *older_home, parent: {<<: *idle, age: 54}}
+  # 54 - 40 < 15. Idle parent, 12 × $0.
+  output: *no_care
+
+- name: One count at a 16 year gap can refer to the practice owner
+  keywords: [idle_own_count]
+  period: 2026
+  input:
+    <<: *practice_home
+    people: {<<: *older_home, parent: {<<: *idle, age: 56}}
+  # 56 - 40 > 15. Older relative, 12 × ($400 - $0).
+  output: *full_care
+
+- name: One count at a 15 year gap cannot refer to the owner with parents elsewhere
+  keywords: [idle_own_count]
+  period: 2026
+  input:
+    <<: *practice_home
+    people: {<<: *one_count, parent: *older_idle}
+  # 47 - 32 = 15. Only the toddler can be counted, 12 × $0.
+  output: *no_care
+
+- name: Both adults count the infant at a 14 year gap with parents elsewhere
+  keywords: [idle_own_count]
+  period: 2026
+  input:
+    <<: *practice_home
+    people: {<<: *known_farm, parent: {<<: *known_idle, age: 46}}
+  # 46 - 32 < 15. Idle parent, 12 × $0.
+  output: *no_care
+
+- name: Both adults count the infant at a 16 year gap with parents elsewhere
+  keywords: [idle_own_count]
+  period: 2026
+  input:
+    <<: *practice_home
+    people: {<<: *known_farm, parent: {<<: *known_idle, age: 48}}
+  # 48 - 32 > 15. Neither counts the other, 12 × $0.
+  output: *no_care
+
+- name: A 17-year-old with two known parents leaves one open child
+  keywords: [idle_own_count]
+  period: 2026
+  input:
+    <<: *two_home
+    people: &with_teen
+      <<: *older_home
+      parent: {<<: *idle, age: 41}
+      sibling: {<<: *sibling, age: 17, parent_1_id: 95, parent_2_id: 96}
+  # The count must mean the four-year-old. Idle parent, 12 × $0.
+  output: *no_care
+
+- name: An 18-year-old can explain the claimed adult's count
+  keywords: [idle_own_count]
+  period: 2026
+  input:
+    <<: *two_home
+    people: {<<: *with_teen, sibling: {<<: *sibling, age: 18}}
+  # A third adult can be the relative's child. 12 × ($400 - $0).
+  output: *full_care
+
+- name: A 19-year-old can explain the claimed adult's count
+  keywords: [idle_own_count]
+  period: 2026
+  input:
+    <<: *two_home
+    people: {<<: *with_teen, sibling: {<<: *sibling, age: 19}}
+  # A third adult can be the relative's child. 12 × ($400 - $0).
+  output: *full_care
+
+- name: Zero children leaves the age test in place despite known parents
+  keywords: [idle_own_count]
+  period: 2026
+  input:
+    <<: *practice_home
+    people: {<<: *one_count, parent: {<<: *older_idle, own_children_in_household: 0}}
+  # 47 - 32 = 15. No count links the relative, 12 × ($400 - $0).
+  output: *full_care
+
+- name: A count above the number of open children cannot establish parenthood
+  keywords: [idle_own_count]
+  period: 2026
+  input:
+    <<: *practice_home
+    people: {<<: *one_count, parent: {<<: *older_idle, own_children_in_household: 2}}
+  # 2 > 1. No reliable link to the older relative, 12 × ($400 - $0).
+  output: *full_care
