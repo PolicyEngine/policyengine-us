@@ -40,12 +40,16 @@ class ca_oc_general_relief_countable_vehicle_value(Variable):
             years = home.project(latest_year(home, name, period))
             return spm_unit.value_from_first_person(years)
 
-        # Section 60.4.c tests net value. A newer valuation replaces old
-        # equity, but direct equity still takes precedence for the same year.
+        # Section 60.4.c tests net value. Without a current loan, even
+        # zero or negative net equity is an answer when this home entered it.
         value_year = home_year("household_vehicles_value")
         equity_year = home_year("household_vehicles_equity")
-        use_equity = (reported_equity > 0) & (equity_year >= value_year)
-        equity = where(use_equity, reported_equity, round_to_cents(max_(net_value, 0)))
+        current_year = period.start.year
+        has_loan = home_year("household_vehicles_debt") == current_year
+        use_equity = ((reported_equity > 0) & (equity_year >= value_year)) | (
+            (equity_year == current_year) & ~has_loan
+        )
+        equity = round_to_cents(max_(where(use_equity, reported_equity, net_value), 0))
         exempt_equity = round_to_cents(
             newest_entry(spm_unit, "ca_oc_general_relief_exempt_vehicle_equity", period)
         )
@@ -55,22 +59,38 @@ class ca_oc_general_relief_countable_vehicle_value(Variable):
         exempt_year = latest_year(
             spm_unit, "ca_oc_general_relief_exempt_vehicle_equity", period
         )
-        one_vehicle = spm_unit.household("household_vehicles_owned", period) == 1
-        # For one car, an uncapped current exemption identifies its net
+        vehicles = spm_unit.household("household_vehicles_owned", period)
+        one_vehicle = vehicles == 1
+        has_count = home_year("household_vehicles_owned") == current_year
+        has_exemption = (exempt_year == current_year) & (exempt_equity >= 0)
+        # A new price alone cannot establish a payoff. For multiple cars
+        # the total also cannot identify the largest qualifying vehicle.
+        # Keep the previous balance and exclusion until the gap is filled.
+        incomplete = (
+            (gross_value > 0)
+            & (value_year > equity_year)
+            & (
+                (~has_loan & (~has_exemption | ~has_count))
+                | ((vehicles > 1) & ~has_exemption)
+            )
+        )
+        equity = where(incomplete & (reported_equity > 0), reported_equity, equity)
+        # For one car, a qualifying current exemption identifies its net
         # value unless the home supplied equity or a current loan (even zero).
-        current_year = period.start.year
         infer_equity = (
             one_vehicle
             & ~use_equity
-            & (exempt_year == current_year)
-            & (home_year("household_vehicles_debt") != current_year)
+            & has_exemption
+            & ~has_loan
             & (exempt_equity > 0)
             & (exempt_equity < gross_value)
-            & (exempt_equity < p.vehicle_exclusion)
+            & (exempt_equity <= p.vehicle_exclusion)
         )
         equity = where(infer_equity, exempt_equity, equity)
         newer = where(use_equity, equity_year, value_year) > exempt_year
-        keep_exemption = (exempt_equity >= 0) & ~(one_vehicle & newer)
+        keep_exemption = (exempt_equity >= 0) & (
+            ~(one_vehicle & newer) | (incomplete & (exempt_equity > 0))
+        )
         exempt_equity = where(keep_exemption, exempt_equity, equity)
         exemption = where(
             exempt_equity <= p.vehicle_exclusion, min_(exempt_equity, equity), 0
