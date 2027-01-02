@@ -164,11 +164,12 @@
     families: *all_three
     spm_units: *all_three
     households: *generations_home
-  # Both report the only child. Under (f)(2)(ii), 55,000 > 44,268.
-  # The filer exceeds 29,868 for two and the other parent exceeds 22,032.
+  # IRC 152(c)(4)(C): 30,000 > 25,000 so the grandparent can claim
+  # the child. 30,000 > 29,868 and 25,000 > 22,032. Under (f)(2)(i)
+  # and (f)(3) the child counts the parent, 25,000 < 35,064 for two.
   output:
-    medicaid_household_size: [2, 1, 3]
-    is_medicaid_eligible: [false, false, false]
+    medicaid_household_size: [2, 1, 2]
+    is_medicaid_eligible: [false, false, true]
 
 - name: Naming the listing return as the claimant doesn't save a failed claim
   period: 2026
@@ -344,11 +345,11 @@
       grandparent: {age: 55, employment_income: 10000, own_children_in_household: 1, is_tax_unit_head: true}
       parent: {age: 28, employment_income: 25000, own_children_in_household: 1, is_tax_unit_dependent: true}
       child: {age: 5, is_tax_unit_dependent: true}
-  # Two parents report the only child. The filer can claim the child,
-  # so (f)(1) leaves the other parent alone at 25,000 > 22,032.
+  # IRC 152(c)(4)(C): 10,000 < 25,000. The parent claims the
+  # child under (f)(1), so 25,000 < 29,868 for two.
   output:
     people:
-      parent: {medicaid_household_size: 1, medicaid_household_income: 25000.0000, is_medicaid_eligible: false}
+      parent: {medicaid_household_size: 2, medicaid_household_income: 25000.0000, is_medicaid_eligible: true}
 
 # Both counts cover both children. Under (f)(2)(ii) and (f)(3) each child
 # counts both parents and the sibling. 40,000 + 25,000 > 53,460 for four.
@@ -544,13 +545,14 @@
       grandparent: {age: 56, employment_income: 24400, own_children_in_household: 1, is_tax_unit_head: true}
       parent: {age: 29, employment_income: 32100, own_children_in_household: 1, is_tax_unit_dependent: true}
       child: {age: 4, is_tax_unit_dependent: true}
-  # Both report the only child. Under (f)(1) the filer claims the child,
-  # 24,400 < 29,868 and 32,100 > 22,032. Under (f)(2)(ii), 56,500 > 44,268.
+  # IRC 152(c)(4)(C): 24,400 < 32,100. Under (f)(1)-(2) the
+  # grandparent has 24,400 > 22,032 alone. With the child the parent
+  # has 32,100 > 29,868 but the child has 32,100 < 35,064.
   output:
     people:
-      grandparent: {medicaid_household_size: 2, medicaid_household_income: 24400.0000, is_medicaid_eligible: true}
-      parent: {medicaid_household_size: 1, medicaid_household_income: 32100.0000, is_medicaid_eligible: false}
-      child: {is_medicaid_eligible: false}
+      grandparent: {medicaid_household_size: 1, medicaid_household_income: 24400.0000, is_medicaid_eligible: false}
+      parent: {medicaid_household_size: 2, medicaid_household_income: 32100.0000, is_medicaid_eligible: false}
+      child: {is_medicaid_eligible: true}
 
 - name: Claim repair one cent below the tie
   period: 2026
@@ -635,11 +637,11 @@
       grandparent: {age: 50, employment_income: 40000, own_children_in_household: 1, is_tax_unit_head: true}
       parent: {age: 25, employment_income: 12000, own_children_in_household: 1, is_tax_unit_dependent: true}
       child: *child_of_5
-  # Both report the only child. Under (f)(3) the nonfiling parent is
-  # still a parent. 40,000 + 12,000 = 52,000 > 44,268.
+  # Under (f)(2)(i) and (f)(3), count the resident parent even
+  # though the grandparent claims the child. 12,000 < 35,064 for two.
   output:
     people:
-      child: {medicaid_household_size: 3, medicaid_household_income: 52000.0000, is_medicaid_eligible: false}
+      child: {medicaid_household_size: 2, medicaid_household_income: 12000.0000, is_medicaid_eligible: true}
 
 - name: Claim repair counts a nonfiling parent without links
   period: 2026
@@ -1177,6 +1179,7 @@
     medicaid: [7266.6659, 0.0000, 0.0000, 0.0000, 7266.6659, 5742.4732]
 
 - name: A student on the listed parent's return has siblings living with both parents
+  keywords: &listed_cases [listed_parent_households]
   period: 2026
   input: &siblings_home
     people: &student_family
@@ -1212,6 +1215,7 @@
       older: *both_parents
 
 - name: At 18 the student still counts in each younger sibling's household
+  keywords: *listed_cases
   period: 2026
   input:
     <<: *siblings_home
@@ -1224,6 +1228,7 @@
       older: {medicaid_household_size: 5, medicaid: 0.0000}
 
 - name: At 20 the student still shares the return but not the siblings' household
+  keywords: *listed_cases
   period: 2026
   input:
     <<: *siblings_home
@@ -1233,6 +1238,7 @@
 # Pennsylvania 2026. MACPAC Exhibit 22, uprated by 16,486/15,474 x
 # 13,082/12,442, gives 7,266.6659 from 6,486.92 and 5,742.4732 from 5,126.28.
 - name: Unmarried partners thirteen years apart keep the original return without links
+  keywords: *listed_cases
   period: 2026
   input:
     <<: *grandparent_home
@@ -1248,6 +1254,7 @@
     medicaid: [0.0000, 7266.6659, 0.0000]
 
 - name: Seventeen years between adults without relationship entries
+  keywords: *listed_cases
   period: 2026
   input:
     <<: *grandparent_home
@@ -1258,6 +1265,7 @@
   output: *original_return
 
 - name: Eighteen years between adults without relationship entries
+  keywords: *listed_cases
   period: 2026
   input:
     <<: *grandparent_home
@@ -1269,6 +1277,7 @@
     medicaid: [0.0000, 7266.6659, 5742.4732]
 
 - name: Nineteen years between adults without relationship entries
+  keywords: *listed_cases
   period: 2026
   input:
     <<: *grandparent_home
@@ -1276,8 +1285,84 @@
   output: *different_generations
 
 - name: At eighteen years a partner entry prevents the inference
+  keywords: *listed_cases
   period: 2026
   input:
     <<: *grandparent_home
     people: {<<: *unlinked_adults, grandparent: {<<: *filer43, age: 48}}
   output: *original_return
+
+- name: A grandparent and parent each report one child
+  keywords: *listed_cases
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people: &one_each
+      grandparent: &counted_head {<<: *filer43, age: 52, employment_income: 24700, own_children_in_household: 1}
+      parent: &counted_parent {<<: *unmarked, employment_income: 26700, own_children_in_household: 1}
+      child: &counted_child {<<: *eight, age: 4}
+  # IRC 152(c)(4)(C). 24,700 < 26,700. The parent claims the child.
+  # 24,700 > 22,032 alone. 26,700 < 29,868 and 35,064 for two.
+  output: &successive
+    <<: *different_generations
+    medicaid_household_income: [24700.0000, 26700.0000, 26700.0000]
+
+- name: Two counts of one at a thirteen year gap
+  keywords: *listed_cases
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people: {<<: *one_each, grandparent: {<<: *counted_head, age: 43}}
+  # Shared parents under (f)(1)-(3). 24,700 < 29,868, 26,700 > 22,032
+  # and 24,700 + 26,700 = 51,400 > 44,268 for three.
+  output: &shared_counts
+    medicaid_household_size: [2, 1, 3]
+    medicaid: [7266.6659, 0.0000, 0.0000]
+
+- name: Two counts of one at a seventeen year gap
+  keywords: *listed_cases
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people: {<<: *one_each, grandparent: {<<: *counted_head, age: 47}}
+  output: *shared_counts
+
+- name: Two counts of one at an eighteen year gap
+  keywords: *listed_cases
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people: {<<: *one_each, grandparent: {<<: *counted_head, age: 48}}
+  output: *successive
+
+- name: Two counts of one at a nineteen year gap
+  keywords: *listed_cases
+  period: 2026
+  input:
+    <<: *grandparent_home
+    people: {<<: *one_each, grandparent: {<<: *counted_head, age: 49}}
+  output: *successive
+
+- name: Only the second of two unrelated homes reports an unmarried partner
+  keywords: *listed_cases
+  period: 2026
+  input:
+    people:
+      <<: *one_each
+      first: *counted_head
+      second: {<<: *counted_parent, is_unmarried_partner_of_household_head: true}
+      young: *counted_child
+    marital_units:
+      <<: *apart
+      first: {members: [first]}
+      second: {members: [second]}
+      young: {members: [young]}
+    tax_units: *partner_units
+    families: *partner_units
+    spm_units: *partner_units
+    households:
+      couple: {<<: *generations, state_code: PA}
+      relatives: {<<: *relatives, state_code: PA}
+  # Same limits as above. Only the second child counts 51,400.
+  output:
+    medicaid: [0.0000, 7266.6659, 5742.4732, 7266.6659, 0.0000, 0.0000]

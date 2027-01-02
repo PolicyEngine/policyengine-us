@@ -66,6 +66,19 @@ def child_of_listed_partner_and_filer(person, period):
     )
 
 
+def one_child_each(person, period, claimed_child):
+    """Both adults report one child and no ID explains either count."""
+    own = person("own_children_in_household", period)
+    head = person("is_tax_unit_head", period)
+    return (
+        (person.tax_unit.sum(claimed_child) == 1)
+        & (person.tax_unit.sum(person("is_tax_unit_dependent", period)) == 2)
+        & (own == 1)
+        & (person.tax_unit.max(head * own) == 1)
+        & ~person.tax_unit.any(has_parent_ids(person, period))
+    )
+
+
 def shares_claimed_children(person, period, claimed_child):
     # Even across generations, infer a second parent if their count
     # covers all the children and the head's exceeds the older dependents.
@@ -75,15 +88,10 @@ def shares_claimed_children(person, period, claimed_child):
         person("is_tax_unit_dependent", period) & ~claimed_child
     )
     filer_own = person.tax_unit.max(person("is_tax_unit_head", period) * own)
-    # Two counts of one identify the only child regardless of the adults'
-    # ages, unless an ID already accounts for one of those counts.
-    only_child = (
-        (children == 1)
-        & (grown == 1)
-        & (own == 1)
-        & (filer_own == 1)
-        & ~person.tax_unit.any(has_parent_ids(person, period))
-    )
+    # The filer's count may refer to the grown dependent instead.
+    only_child = one_child_each(
+        person, period, claimed_child
+    ) & ~likely_different_generations(person, period)
     return only_child | ((own > 0) & (own >= children) & (filer_own > grown))
 
 
@@ -158,7 +166,7 @@ def possible_second_parent(person, period, failed):
     return child & possible
 
 
-def listed_parent_adjustment(person, period, values):
+def listed_parent_adjustment(person, period, values, member_values=None):
     """Adjust the shared tax total for each applicant under 435.603(f)."""
     failed = person("medicaid_listed_claim_fails", period)
     if not np.any(failed):
@@ -186,11 +194,29 @@ def listed_parent_adjustment(person, period, values):
     age = person("age", period)
     partner = np.abs(person.tax_unit.max(head * age) - age) < PARENT_AGE_GAP
     head_count = person.tax_unit.max(head * person("own_children_in_household", period))
-    restore = failed & where(
-        partner,
-        no_parent_entries(person, period),
-        ~person("medicaid_listed_adult_must_file", period)
-        & (head_count < person.tax_unit.sum(dependent)),
+    # Under (f)(2)(i) and (f)(3), even if the grandparent can claim
+    # the child, the child counts the resident parent instead.
+    listed_parent = (
+        failed
+        & one_child_each(person, period, unlinked_child)
+        & likely_different_generations(person, period)
+    )
+    grandchild = unlinked_child & person.tax_unit.any(listed_parent)
+    # A resident parent's earnings count even below the filing limit.
+    if member_values is None:
+        member_values = values
+    adjustment += grandchild * person.tax_unit.sum(
+        member_values * listed_parent - values * head
+    )
+    restore = (
+        failed
+        & ~listed_parent
+        & where(
+            partner,
+            no_parent_entries(person, period),
+            ~person("medicaid_listed_adult_must_file", period)
+            & (head_count < person.tax_unit.sum(dependent)),
+        )
     )
     return adjustment + unlinked_child * person.tax_unit.sum(values * restore)
 

@@ -83,7 +83,9 @@ class medicaid_listed_claim_fails(Variable):
         # generations, keep the original household for all three applicants.
         age = person("age", period)
         head_age = person.tax_unit.max(person("is_tax_unit_head", period) * age)
-        youngest = person.tax_unit.min(where(listed_parent_child(person, period), age, np.inf))
+        youngest = person.tax_unit.min(
+            where(listed_parent_child(person, period), age, np.inf)
+        )
         possible_partners = (
             no_parent_entries(person, period)
             & (np.abs(head_age - age) >= PARENT_AGE_GAP)

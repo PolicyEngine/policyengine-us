@@ -56,7 +56,11 @@ class medicaid_household_income(Variable):
         "claims) are added signed and excluded from the relatives' "
         "groups. In a child-age applicant's household, a parent who is also "
         "child-age is counted only as a parent. Unmarried co-resident parents "
-        "are each counted only when positive. Without parent links, two "
+        "are each counted only when positive. When both adults report one "
+        "child without links, a gap of 18 years or more suggests successive "
+        "generations unless either is marked as an unmarried partner. The "
+        "child then counts the resident parent even below the filing limit. "
+        "Without parent links, two "
         "listed dependents on different returns in a two-person marital unit "
         "share a household if they live together and are not separated. "
         "Each person's dependent_lives_with_spouse answer decides who shares "
@@ -163,7 +167,7 @@ def calculated_medicaid_household_income(person, period, parameters):
         tax_member_income,
     )
     tax_household_income = tax_household_income + listed_parent_adjustment(
-        person, period.this_year, tax_member_income
+        person, period.this_year, tax_member_income, member_income
     )
     known_claiming_tax_unit = person("medicaid_has_known_claiming_tax_unit", period)
     claimant_tax_household_income = medicaid_claiming_tax_unit_value(
