@@ -292,8 +292,10 @@ PENSION_EXCEPTIONS = {
         {"2021-01-01"},
         "45 CFR 1305.2 defines the family by support, relationship and caregiving, "
         "excluding a self-supporting grandparent's pension, which the formula counts "
-        "unless parent IDs link the grandparent, they file separately and their "
-        "income is above their own guideline",
+        "unless parent IDs link the grandparent, they file separately, their "
+        "income is above their own guideline, every minor names a resident parent, "
+        "and neither the grandparent nor anyone on their return is a minor, "
+        "a minor's parent, a possible parent or a named guardian",
     ),
     "gov/hud/annual_income/sources/unearned.yaml": PensionException(
         {"2024-01-01"},
