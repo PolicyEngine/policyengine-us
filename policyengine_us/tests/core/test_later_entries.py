@@ -740,7 +740,13 @@ def test_a_copy_enters_a_value_only_where_it_changes_one_in_delaware(person):
 def test_a_copy_in_one_family_in_delaware(parent_answer, changed):
     simulation = working_teen(parent_answer)
     answers = simulation.calculate(SCHOOL, YEAR).copy()
-    if changed is not None:
+    if changed == 1 and parent_answer is None:
+        # With both answers blank, age 15 already implies K-12 attendance.
+        # A full-time student outside K-12 still qualifies under DSSM 11003.9.1(6)(E).
+        assert answers.tolist() == [False, True]
+        simulation.set_input(STUDENT, YEAR, [False, True])
+        answers[1] = False
+    elif changed is not None:
         answers[changed] = True
     simulation.set_input(SCHOOL, YEAR, answers)
     # The child of 15 has no answer of its own, or is in school.
