@@ -270,3 +270,86 @@
     # or 168.90. At 403, 161.20 x 1.059 gives 170.70, up 1.30.
     ss_aime: [401, 400, 401, 403]
     ss_pia: [169.4000, 169.4000, 169.4000, 170.7000]
+
+- name: Inferred entitlement at 62 depends on being 62 throughout December
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first: &december_worker
+        age: 63
+        birth_year: 1963
+        social_security_birth_month: 12
+        social_security_birth_day: 1
+        ss_claiming_age: 62
+        employment_income: &indexed_wages
+          <<: *wages
+          2012: 0
+          2022: 63795.13
+          2023: 5782
+      second: {<<: *december_worker, social_security_birth_day: 2}
+      third: {<<: *december_worker, social_security_birth_day: 3}
+      fourth: {<<: *december_worker, social_security_birth_day: 4}
+      last: {<<: *december_worker, social_security_birth_day: 31}
+    households:
+      a: {members: [first]}
+      b: {members: [second]}
+      c: {members: [third]}
+      d: {members: [fourth]}
+      e: {members: [last]}
+  output:
+    # RS 00201.001 and GN 00302.400 allow December 2025 through the
+    # December 2 birthday. Later birthdays must wait until January 2026.
+    # 42 USC 415: (10 x 66,621.80 + 5,782) / 420 gives 1,600, or 1,602
+    # with 840 more. At .90 through 1,226 and .32 above, cut to dimes:
+    # 1,223.00 and 1,223.70, then 1,257.20 and 1,257.90 after 2.8%.
+    # The 0.70 increase fails the $1 test only for the 2025 claims.
+    ss_pia: [1257.2000, 1257.2000, 1257.9000, 1257.9000, 1257.9000]
+
+- name: Inferred entitlement at 63 for a January 1 birthday depends on the claim month
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      omitted: &new_year
+        <<: *december_worker
+        social_security_birth_month: 1
+        ss_claiming_age: 63
+      january: {<<: *new_year, social_security_retirement_entitlement_month: 1}
+      november: {<<: *new_year, social_security_retirement_entitlement_month: 11}
+      december: {<<: *new_year, social_security_retirement_entitlement_month: 12}
+    households:
+      a: {members: [omitted]}
+      b: {members: [january]}
+      c: {members: [november]}
+      d: {members: [december]}
+  output:
+    # GN 00302.400: age 63 runs from December 31, 2025 through December
+    # 30, 2026. An omitted month defaults to January. Under 42 USC 415,
+    # (10 x 63,795.13 + 5,782) / 420 gives 1,532, or 1,534 with 840 more.
+    # At .90 through 1,174 and .32 above, cut to dimes after each step:
+    # 1,171.10 / 1,171.80, +2.5% 1,200.30 / 1,201.00, +2.8% 1,233.90 /
+    # 1,234.60. Only December treats the 0.70 as a sub-dollar recomputation.
+    ss_pia: [1234.6000, 1234.6000, 1234.6000, 1233.9000]
+
+- name: Inferred entitlement without a birth date can be corrected by entering the year
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      omitted: &undated
+        age: 63
+        ss_claiming_age: 62
+        employment_income: {<<: *indexed_wages, 2023: 14182}
+      earlier: {<<: *undated, social_security_retirement_entitlement_year: 2025}
+      later: {<<: *undated, social_security_retirement_entitlement_year: 2026}
+    households:
+      a: {members: [omitted]}
+      b: {members: [earlier]}
+      c: {members: [later]}
+  output:
+    # RS 00201.001: a December 3-31 birthday requires the later year.
+    # 42 USC 415: (666,218 + 14,182) / 420 = 1,620, or 1,622 with 840.
+    # .90 through 1,226 and .32 above gives 1,229.40 and 1,230.10 after
+    # truncation, then 1,263.80 and 1,264.50 at +2.8%. 0.70 is below $1.
+    ss_pia: [1263.8000, 1263.8000, 1264.5000]
