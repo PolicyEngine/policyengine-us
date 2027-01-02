@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._newest_entry import newest_entry
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
 )
@@ -14,10 +15,23 @@ def outside_family(spm_unit, period, parameters):
     """
     person = spm_unit.members
     year = period.this_year
-    p = parameters(period).gov.states.oh.dcy.ccap.income.countable_income
-    minor = person("age", year) < p.minor_age_limit
-    # A child who turned 18 during the eligibility period keeps the aid.
+    p = parameters(period).gov.states.oh.dcy.ccap
+    age = person("age", year)
+    minor = age < p.income.countable_income.minor_age_limit
     child = minor | person("oh_ccap_eligible_child", period)
+    # OAC 5180:6-1-02(B)(3). A later enrollment entry for another family
+    # can mask this family's answer in the monthly child eligibility test.
+    continuing = ~minor & person("oh_ccap_child_age_continuation", period)
+    if np.any(continuing):
+        enrolled = newest_entry(spm_unit, "oh_ccap_enrolled", period)
+        limit = p.eligibility.special_needs_child_age_limit
+        child |= (
+            continuing
+            & spm_unit.project(enrolled)
+            & person("oh_ccap_special_needs", period)
+            & (age < limit + p.eligibility.continuing_child_age_extension)
+            & person("is_ccdf_immigration_eligible_child", year)
+        )
     filer = person("is_tax_unit_head_or_spouse", year)
     units = spm_unit.members_entity_id
     links = [

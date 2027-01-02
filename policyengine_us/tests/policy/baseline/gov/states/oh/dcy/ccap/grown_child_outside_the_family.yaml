@@ -507,3 +507,74 @@
   # 15,191.80 - 9 * 156 - 3 * 160 and 15,191.80 - 9 * 465 - 3 * 427.
   output:
     oh_child_care_subsidies: [13307.8000, 9725.8000]
+
+- name: Age continuation at 18 with January enrollment alone.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &continuation
+    people: &continuing_family
+      ma: *mother
+      ta: *toddler
+      oa: &turning_18
+        <<: *unpaid
+        age: 18
+        immigration_status: CITIZEN
+        oh_ccap_special_needs: true
+        oh_ccap_child_age_continuation: {2026-01: true, 2026-12: false}
+    tax_units: {a: *a}
+    spm_units: {a: *enrolled_in_january}
+    households: {a: *ha}
+  # OAC 5180:6-1-02(B)(3). Floor(26,000 / 12) = 2,166 is below the
+  # guideline for three through November. December has two members.
+  # 292.15 * 52 - round(ceil(21,640 * 1.25 / 12) * 0.084) = 15,191.80 - 189.
+  output: {oh_child_care_subsidies: 15002.8000}
+
+- name: Age continuation at 18 before a family entering later months.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: {<<: *continuing_family, mb: *lower, tb: *toddler}
+    tax_units: {a: *a, b: *breturn}
+    spm_units: {a: *enrolled_in_january, b: *enrolled_later}
+    households: {a: *ha, b: *hb_two}
+  # 15,191.80 - 189 for A. B pays 9 * 156 + 3 * 160 from 15,191.80.
+  output: {oh_child_care_subsidies: [15002.8000, 13307.8000]}
+
+- name: Age continuation at 18 after a family entering later months.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: {mb: *lower, tb: *toddler, ma: *mother, ta: *toddler, oa: *turning_18}
+    tax_units: {b: *breturn, a: *a}
+    spm_units: {b: *enrolled_later, a: *enrolled_in_january}
+    households: {b: *hb_two, a: *ha}
+  # 15,191.80 - 9 * 156 - 3 * 160 for B and 15,191.80 - 189 for A.
+  output: {oh_child_care_subsidies: [13307.8000, 15002.8000]}
+
+- name: Age continuation at 17 is unnecessary for a minor.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *continuation
+    people: {<<: *continuing_family, oa: {<<: *turning_18, age: 17}}
+  # 2,166 for three all year. No copay, so 292.15 * 52.
+  output: {oh_child_care_subsidies: 15191.8000}
+
+- name: Age continuation at 19 has expired even with enrollment.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *continuation
+    people: {<<: *continuing_family, oa: {<<: *turning_18, age: 19}}
+  # 2,166 for two all year. 292.15 * 52 - 9 * 185 - 3 * 189.
+  output: {oh_child_care_subsidies: 12959.8000}
+
+- name: Age continuation at 18 ends with the family's own February answer.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *continuation
+    spm_units:
+      a: {<<: *a, oh_ccap_enrolled: {2026-01: true, 2026-02: false}}
+  # Three in January, two thereafter. 292.15 * 52 - 8 * 185 - 3 * 189.
+  output: {oh_child_care_subsidies: 13144.8000}
