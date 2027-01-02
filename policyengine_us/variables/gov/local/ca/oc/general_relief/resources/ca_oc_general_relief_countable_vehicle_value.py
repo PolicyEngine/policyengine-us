@@ -59,30 +59,35 @@ class ca_oc_general_relief_countable_vehicle_value(Variable):
         exempt_year = latest_year(
             spm_unit, "ca_oc_general_relief_exempt_vehicle_equity", period
         )
-        vehicles = spm_unit.household("household_vehicles_owned", period)
+        vehicles = spm_unit.value_from_first_person(
+            home.project(newest_entry(home, "household_vehicles_owned", period))
+        )
         one_vehicle = vehicles == 1
         has_count = home_year("household_vehicles_owned") == current_year
         # Only -1 denotes an unknown exemption. Other negative entries
         # cannot qualify a car or reinstate an older balance.
         has_exemption = (exempt_year == current_year) & (exempt_equity != -1)
-        # A new price alone cannot establish a payoff. For multiple cars
-        # the total also cannot identify the largest qualifying vehicle.
-        # Keep the previous balance and exclusion until the gap is filled.
-        incomplete = (
-            (gross_value > 0)
-            & (value_year > equity_year)
-            & (
-                (~has_loan & (~has_exemption | ~has_count))
-                | ((vehicles > 1) & ~has_exemption)
+        current_single = one_vehicle & has_count & has_exemption
+
+        def incomplete_report():
+            # Without a loan, one car's exemption cannot establish a fleet's
+            # equity. A zero exemption gives no balance even for one car.
+            return (
+                (gross_value > 0)
+                & (value_year > equity_year)
+                & (
+                    (~has_loan & (~current_single | (exempt_equity == 0)))
+                    | ((vehicles > 1) & ~has_exemption)
+                )
             )
-        )
+
+        incomplete = incomplete_report()
         equity = where(incomplete & (reported_equity > 0), reported_equity, equity)
         # For one car, a qualifying current exemption identifies its net
         # value unless the home supplied equity or a current loan (even zero).
         infer_equity = (
-            one_vehicle
+            current_single
             & ~use_equity
-            & has_exemption
             & ~has_loan
             & (exempt_equity > 0)
             & (exempt_equity < gross_value)
@@ -91,7 +96,8 @@ class ca_oc_general_relief_countable_vehicle_value(Variable):
         equity = where(infer_equity, exempt_equity, equity)
         newer = where(use_equity, equity_year, value_year) > exempt_year
         keep_exemption = (exempt_equity >= 0) & (
-            ~(one_vehicle & newer) | (incomplete & (exempt_equity > 0))
+            ~(one_vehicle & newer)
+            | (incomplete & ((exempt_equity > 0) | (reported_equity > 0)))
         )
         exempt_equity = where(keep_exemption, exempt_equity, equity)
         exemption = where(

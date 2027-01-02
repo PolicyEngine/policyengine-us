@@ -112,8 +112,11 @@
       d: {<<: *car, members: [d]}
       e: {<<: *car, members: [e]}
   output:
-    # Above the limit, zero and unknown leave the entire $6,200.
-    ca_oc_general_relief_countable_vehicle_value: [0.0000, 6200.0000, 6200.0000, 0.0000, 6200.0000]
+    # Under 60.4.c, a and d are fully exempt. Above the limit and
+    # invalid -0.01 (only -1 means unknown) leave the entire 6,200.
+    # c: No loan entry. Prior equity 4,100 less zero exclusion = 4,100.
+    ca_oc_general_relief_countable_vehicle_value: [0.0000, 6200.0000, 4100.0000, 0.0000, 6200.0000]
+    ca_oc_general_relief: [4260.0000, 0.0000, 0.0000, 4260.0000, 0.0000]
 
 - name: Older exemptions and aggregate vehicle values do not identify one car's current equity
   period: 2026
@@ -127,11 +130,11 @@
       c: {<<: *unit, members: [c]}
     households:
       a: *car
-      b: {<<: *car, members: [b], household_vehicles_owned: 2}
-      c: {<<: *third_car, household_vehicles_owned: 0}
+      b: {<<: *car, members: [b], household_vehicles_owned: 2, household_vehicles_debt: 0}
+      c: {<<: *third_car, household_vehicles_owned: 0, household_vehicles_debt: 0}
   output:
     # a: No current loan or exemption. Prior 4,100 - 4,100 = 0.
-    # b,c: With a reported count other than one, 6,200 - 4,100 = 2,100.
+    # b,c: With the loan paid off, 6,200 - 0 - 4,100 = 2,100.
     ca_oc_general_relief_countable_vehicle_value: [0.0000, 2100.0000, 2100.0000]
 
 - name: Exempt equity a cent below, equal to or a cent above gross value
