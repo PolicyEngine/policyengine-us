@@ -1,3 +1,10 @@
+## [2.306.77] - 2027-01-02
+
+### Changed
+
+- Main gets its next version sooner when merges follow each other closely.
+
+
 ## [2.306.76] - 2027-01-02
 
 ### Fixed
