@@ -30,7 +30,13 @@ class ma_scb_eaedc(Variable):
             entered = reported(unit, "ma_eaedc", month)
             membership = person("ma_eaedc_reported_assistance_unit_membership", month)
             identified = unit.any(membership != membership.possible_values.UNSPECIFIED)
-            whole = tax_unit.any(filer & unit.project(entered & ~identified))
+            # An unspecified dependent may have applied separately but
+            # has no reported share of the filer's payment.
+            included = membership == membership.possible_values.INCLUDED
+            filer_only = included & (person.spm_unit.sum(included) == 1)
+            whole = tax_unit.any(
+                filer & unit.project(entered) & (~unit.project(identified) | filer_only)
+            )
             grant = person("ma_eaedc_member_grant", month)
             separate = person("ma_eaedc_separate_applicant", month)
             own = tax_unit.sum(where(filer & separate, grant, 0))
