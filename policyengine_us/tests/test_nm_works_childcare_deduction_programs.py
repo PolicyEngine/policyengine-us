@@ -25,6 +25,21 @@ class no_national_total(Reform):
         self.replace_variable(child_care_subsidies)
 
 
+class tx_child_care_subsidies(Variable):
+    value_type = float
+    entity = SPMUnit
+    definition_period = ANNUAL
+    label = "Texas child care subsidies"
+
+    def formula(spm_unit, period, parameters):
+        return spm_unit.filled_array(600.0)
+
+
+class texas_pays_everywhere(Reform):
+    def apply(self):
+        self.replace_variable(tx_child_care_subsidies)
+
+
 def two_families(neighbor=None, **entries):
     """A family with one bill of $1,200, beside one that enters what it pays.
 
@@ -85,6 +100,8 @@ def test_only_new_mexicos_program_is_worked_out():
         ({"nm_child_care_subsidies": 0, "tx_child_care_subsidies": 600}, None, 50),
         # A reform whose total pays nothing leaves $1,200 / 12 = $100.
         ({"nm_child_care_subsidies": 600}, no_national_total, 100),
+        # A reform can let another state's program pay the family.
+        ({"nm_child_care_subsidies": 0}, texas_pays_everywhere, 50),
         # A neighbor's entry leaves a total of zero for this family.
         (
             {

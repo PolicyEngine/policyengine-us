@@ -26,10 +26,18 @@ def subsidy_for_new_mexico(spm_unit, year, parameters):
     program = "nm_child_care_subsidies"
     simulation = spm_unit.simulation
     programs = parameters(year).gov.hhs.ccdf.child_care_subsidy_programs or []
+    system = simulation.tax_benefit_system
+    worked_out = simulation.get_holder(total).get_known_periods(
+        branch_name=simulation.branch_name
+    )
     if (
-        simulation.compares_with_current_law
-        or program not in programs
-        or reform_changed_variable(simulation.tax_benefit_system, total, year)
+        # Read a total that the simulation already holds.
+        year in worked_out
+        or simulation.compares_with_current_law
+        or programs.count(program) != 1
+        or any(
+            reform_changed_variable(system, name, year) for name in [total, *programs]
+        )
         # An entry can change the total or give another state's payment.
         or any_entered(simulation, {total, *programs} - {program})
     ):
