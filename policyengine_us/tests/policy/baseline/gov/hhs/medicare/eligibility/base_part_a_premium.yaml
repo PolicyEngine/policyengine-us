@@ -221,3 +221,53 @@
     medicare_quarters_of_coverage: 20
   output:
     base_part_a_premium: 12_228  # $1,019 * 12 months
+
+- name: Dated repair Medicare siblings with prior-year ages beside a student
+  # 42 USC 1395i-2(d)(4)(B). Ages alone do not show marriage.
+  # 29 quarters cost $518 x 12 = $6,216 and 30 cost $285 x 12 = $3,420.
+  period: 2025
+  input:
+    people:
+      a: &older {age: {2024: 70}, is_medicare_eligible: true, medicare_quarters_of_coverage: 29}
+      b: &younger {age: {2024: 69}, is_medicare_eligible: true, medicare_quarters_of_coverage: 30}
+      other: &student {is_full_time_student: true, is_medicare_eligible: false}
+    tax_units: &returns
+      pair: &pair {members: [a, b]}
+      other: &single {members: [other]}
+    households: *returns
+  output:
+    base_part_a_premium: [6216, 3420, 0]
+
+- name: Dated repair student listed before Medicare siblings
+  period: 2025
+  input:
+    people: {other: *student, a: *older, b: *younger}
+    tax_units: &reversed {other: *single, pair: *pair}
+    households: *reversed
+  output:
+    base_part_a_premium: [0, 6216, 3420]
+
+- name: Dated repair Medicare joint filers before a neighbor who reports head status
+  # Marriage established by the joint return. A spouse's 30 quarters
+  # reduce the 29-quarter premium from $565 to $311 x 12 = $3,732.
+  period: 2026
+  input:
+    people:
+      a: &first_spouse {<<: *older, age: 70}
+      b: &second_spouse {<<: *younger, age: 69}
+      other: &head {is_tax_unit_head: true, is_medicare_eligible: false}
+    tax_units:
+      pair: &joint {<<: *pair, filing_status: JOINT}
+      other: *single
+    households: *returns
+  output:
+    base_part_a_premium: [3732, 3732, 0]
+
+- name: Dated repair neighbor reporting head status before Medicare joint filers
+  period: 2026
+  input:
+    people: {other: *head, a: *first_spouse, b: *second_spouse}
+    tax_units: {other: *single, pair: *joint}
+    households: *reversed
+  output:
+    base_part_a_premium: [0, 3732, 3732]

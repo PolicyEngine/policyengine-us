@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
     group_member_indices,
     linked_child_count,
 )
@@ -17,7 +18,7 @@ class meets_medicaid_adult_group_child_coverage_requirement(Variable):
         "parents are the people a co-resident child's parent ids name, "
         "whoever claims the child; the head and spouse of a tax unit also "
         "count as the caretakers of its dependents in their home, and of one "
-        "entered alone in a household, such as a student at school. People "
+        "entered alone or away at school without a co-resident parent. People "
         "who are not a parent or caretaker of such a child meet the requirement."
     )
     definition_period = YEAR
@@ -62,14 +63,23 @@ class meets_medicaid_adult_group_child_coverage_requirement(Variable):
         # A dependent entered alone in a household is away at school. With no
         # other parent there, the claim rests on living with the filer (26
         # U.S.C. 152(c)(1)(B)), absences at school included (IRS Pub. 501).
-        alone = person.household.nb_persons() == 1
+        # An adult full-time student may share housing at school. A parent
+        # named in that home is evidence of residence there instead.
+        first, second = co_resident_parent_indices(person, period)
+        away_at_school = (
+            (person("age", period) >= 18)
+            & person("is_full_time_student", period)
+            & (first < 0)
+            & (second < 0)
+        )
+        away = (person.household.nb_persons() == 1) | away_at_school
 
         def lives_with_any(children):
             # A dependent on the return can live in another home.
             claimed_child = in_care & children
             claims = np.zeros(person.count, dtype=bool)
             for member in group_member_indices(person.tax_unit):
-                at_home = (home[member] == home) | alone[member]
+                at_home = (home[member] == home) | away[member]
                 claims |= (member >= 0) & claimed_child[member] & at_home
             is_named = linked_child_count(person, period, children) > 0
             return (is_filer & claims) | is_named
