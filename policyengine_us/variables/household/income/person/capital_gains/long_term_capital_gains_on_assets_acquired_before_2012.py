@@ -12,7 +12,9 @@ class long_term_capital_gains_on_assets_acquired_before_2012(Variable):
         "acquired before January 1, 2012, or on an unknown date. Enter a "
         "net loss as a negative amount. For a gift or an "
         "inheritance, use the date the giver or deceased person bought the "
-        "asset. A blank means none for that year."
+        "asset. On a joint return, enter each spouse's amount even when "
+        "they cancel. A blank counts as zero for that year regardless of "
+        "earlier entries."
     )
     reference = (
         "https://www.azleg.gov/ars/43/01022.htm",
