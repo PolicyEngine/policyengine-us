@@ -521,7 +521,7 @@
     ms_tanf: 1716
 
 - name: Mississippi pupil review - only a full support allocation settles an otherwise ambiguous receipt.
-  period: 2026-05
+  period: 2026
   input:
     people:
       parent: *holder
@@ -543,4 +543,4 @@
   output:
     # Before the June birthday, $1,199.99 leaves one cent unassigned
     # and $1,200.01 exceeds receipts. Only $1,200 identifies every cent.
-    ms_tanf_case_is_unsettled: [true, false, true]
+    ms_tanf_case_is_unsettled: {2026-05: [true, false, true]}
