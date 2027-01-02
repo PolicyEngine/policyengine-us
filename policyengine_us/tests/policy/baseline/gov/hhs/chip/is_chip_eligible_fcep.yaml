@@ -731,7 +731,8 @@
     is_chip_fcep_eligible_person: true
 
 # A noncitizen whose pregnancy is covered through unborn-child CHIP can report
-# that coverage as Medicaid. The two people differ only in the survey answer.
+# that coverage as Medicaid. The first two people differ only in the survey
+# answer. The third receives Medicaid.
 - name: A survey answer of Medicaid does not keep a pregnant person off unborn-child CHIP.
   period: 2026
   input:
