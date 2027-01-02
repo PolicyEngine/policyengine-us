@@ -84,9 +84,11 @@
       2024-10: [true, false]
       2024-11: [false, false]
   output:
-    lifeline: [111, 111]
+    # 47 CFR 54.409(a)(2) and 54.403(a)(1): October and May start
+    # 3 and 8 months of Lifeline at $9.25 per month, respectively.
+    lifeline: [27.7500, 74.0000]
     # DA 24-23 para. 21 closed ACP enrollment February 8. Both are too
-    # late for ACP ($0), while Lifeline still pays $9.25 x 12 each.
+    # late for ACP ($0).
     acp: [0, 0]
 
 - name: SNAP payments from October through December cannot qualify through Lifeline
@@ -102,7 +104,8 @@
       2024-11: 100
       2024-12: 100
   output:
-    lifeline: 111
+    # 47 CFR 54.409(a)(2) and 54.403(a)(1): October to December, 3 x $9.25.
+    lifeline: 27.7500
     acp: 0
 
 - name: August SSI or Tribal TANF receipt alone is too late for ACP on Tribal land

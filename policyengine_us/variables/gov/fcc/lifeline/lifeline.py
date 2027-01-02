@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.fcc.lifeline.lifeline_first_month import (
+    coverage_start,
+)
 from policyengine_us.variables.gov.fcc.lifeline.is_lifeline_income_eligible import (
     california_months,
     cents,
@@ -23,20 +26,17 @@ def monthly_bills(spm_unit, period, phone_cost):
     rest = max_(year_cost - where(known, bills, 0).sum(axis=0), 0)
     share = rest / max_((~known).sum(axis=0), 1)
     phone = phone_cost.astype(np.float64) / MONTHS_IN_YEAR
-    return where(known, bills, share) + phone, known.any(axis=0)
+    return where(known, bills, share) + phone, known
 
 
-class lifeline(Variable):
+class lifeline_monthly_rate(Variable):
     value_type = float
+    dtype = np.float64
     entity = SPMUnit
-    label = "Lifeline"
-    documentation = (
-        "Amount of Lifeline phone and broadband benefit. "
-        "From 2025 on, bills entered by the month limit the discount month by month."
-    )
+    label = "Monthly Lifeline rate before the bill limit and Kansas phone supplement"
     definition_period = YEAR
+    quantity_type = STOCK
     unit = USD
-    defined_for = "is_lifeline_eligible"
     reference = "https://www.ecfr.gov/current/title-47/section-54.403"
 
     def formula(spm_unit, period, parameters):
@@ -75,13 +75,36 @@ class lifeline(Variable):
         )
         # Get TX supplement for the specific month (now properly defined as MONTH period)
         tx_supplement = spm_unit("tx_lifeline_supplement", period.first_month)
+        return federal_monthly_amount + tx_supplement
+
+
+class lifeline(Variable):
+    value_type = float
+    entity = SPMUnit
+    label = "Lifeline"
+    documentation = (
+        "Amount of Lifeline phone and broadband benefit. Entered bills limit "
+        "December-only coverage in 2016, coverage starting after January in "
+        "2017 through 2024 and all coverage from 2025."
+    )
+    definition_period = YEAR
+    unit = USD
+    defined_for = "is_lifeline_eligible"
+    reference = "https://www.ecfr.gov/current/title-47/section-54.403"
+
+    def formula(spm_unit, period, parameters):
+        p = parameters(period).gov
+        state_code = spm_unit.household("state_code_str", period)
         ks_supplement = spm_unit("ks_lifeline_supplement", period.first_month)
         phone_cost = spm_unit("phone_cost", period)
         # Service type is not represented separately, so standalone
         # voice-only federal discount limits are not modeled here.
-        ks_supplement_amount = min_(phone_cost, ks_supplement * MONTHS_IN_YEAR)
-        total_monthly_amount = federal_monthly_amount + tx_supplement
-        max_amount = total_monthly_amount * MONTHS_IN_YEAR + ks_supplement_amount
+        first = coverage_start(spm_unit, period)
+        covered = MONTHS_IN_YEAR + 1 - first
+        share = covered / MONTHS_IN_YEAR
+        ks_supplement_amount = min_(phone_cost * share, ks_supplement * covered)
+        total_monthly_amount = spm_unit("lifeline_monthly_rate", period)
+        max_amount = total_monthly_amount * covered + ks_supplement_amount
         state_only = np.zeros(spm_unit.count, dtype=bool)
         ca = p.states.ca.fcc.lifeline
         if ca.in_effect and (state_code == "CA").any():
@@ -109,14 +132,30 @@ class lifeline(Variable):
                     covered_bill = np.rint(bill * months / MONTHS_IN_YEAR) / 100
                     state_amount = min_(covered_bill, months * ca.max_amount)
                     max_amount = where(state_only, state_amount, max_amount)
-        if period.start.year >= 2025:
-            bills, by_month = monthly_bills(spm_unit, period, phone_cost)
+        phone_broadband_cost = add(spm_unit, period, ["phone_cost", "broadband_cost"])
+        cost_limit = where(state_only, 1, share) * phone_broadband_cost
+        if period.start.year >= 2016:
+            bills, known = monthly_bills(spm_unit, period, phone_cost)
             # Homes that qualify only by California's income limits get a discount
             # for a phone, not internet. Only the internet bill comes by the month.
-            by_month = by_month & ~state_only
+            by_month = known.any(axis=0) & ~state_only
+            # The program test starts in December 2016. Eleven earlier bills
+            # and the annual total determine December just like a direct entry.
+            if period.start.year == 2016:
+                by_month &= (first == MONTHS_IN_YEAR) & (
+                    known[-1] | known[:-1].all(axis=0)
+                )
+            # Before 2025, keep the annual calculation for full-year coverage.
+            if period.start.year < 2025:
+                by_month &= first > 1
             if by_month.any():
-                discounts = min_(bills, total_monthly_amount).sum(axis=0)
+                active = np.arange(1, MONTHS_IN_YEAR + 1)[:, None] >= first
+                # The covered bills already exclude months before eligibility.
+                active_cost = np.round(where(active, bills, 0).sum(axis=0), 2)
+                cost_limit = where(by_month, active_cost, cost_limit)
+                discounts = where(active, min_(bills, total_monthly_amount), 0).sum(
+                    axis=0
+                )
                 discounts += ks_supplement_amount
                 max_amount = where(by_month, np.round(discounts, 2), max_amount)
-        phone_broadband_cost = add(spm_unit, period, ["phone_cost", "broadband_cost"])
-        return min_(phone_broadband_cost, max_amount)
+        return min_(cost_limit, max_amount)

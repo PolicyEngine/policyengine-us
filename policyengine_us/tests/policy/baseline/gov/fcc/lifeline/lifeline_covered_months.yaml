@@ -1,0 +1,290 @@
+# 47 CFR 54.403(a)(1), (3). Apply Lifeline before the second discount.
+# The first six bills are $20 each (the remaining $120 divided by six).
+# July: 3 x ($2 + $9.25) = $33.75, leaving 3 x ($20 - $9.25) = $32.25.
+# November: $2 + $9.25 = $11.25, leaving $20 - $9.25 = $10.75.
+- name: EBB uses the Lifeline amount on each covered bill
+  period: 2021
+  input: &mixed
+    state_code: [OH, OH]
+    age: [39, 39]
+    employment_income: [48000, 48000]
+    phone_cost: [0, 0]
+    broadband_cost: [186, 222]
+    receives_snap: {2021-07: [true, false], 2021-11: [true, true]}
+    fcc_monthly_broadband_cost:
+      2021-07: [2, 20]
+      2021-08: [20, 20]
+      2021-09: [2, 20]
+      2021-10: [20, 20]
+      2021-11: [2, 2]
+      2021-12: [20, 20]
+  output:
+    lifeline: [33.7500, 11.2500]
+    ebb: [32.2500, 10.7500]
+
+- name: ACP uses the Lifeline amount on each covered bill in 2022
+  period: 2022
+  input:
+    <<: *mixed
+    receives_snap: {2022-07: [true, false], 2022-11: [true, true]}
+    fcc_monthly_broadband_cost:
+      2022-07: [2, 20]
+      2022-08: [20, 20]
+      2022-09: [2, 20]
+      2022-10: [20, 20]
+      2022-11: [2, 2]
+      2022-12: [20, 20]
+  output: &residual
+    lifeline: [33.7500, 11.2500]
+    acp: [32.2500, 10.7500]
+
+- name: ACP uses the Lifeline amount on each covered bill in 2023
+  period: 2023
+  input:
+    <<: *mixed
+    receives_snap: {2023-07: [true, false], 2023-11: [true, true]}
+    fcc_monthly_broadband_cost:
+      2023-07: [2, 20]
+      2023-08: [20, 20]
+      2023-09: [2, 20]
+      2023-10: [20, 20]
+      2023-11: [2, 2]
+      2023-12: [20, 20]
+  output: *residual
+
+- name: Tribal ACP covers only the cent above the monthly Lifeline limit
+  period: 2023
+  input:
+    age: 39
+    state_code: AZ
+    is_on_tribal_land: true
+    employment_income: 48000
+    receives_snap: {2023-10: true}
+    broadband_cost: 462.75
+    fcc_monthly_broadband_cost: {2023-10: 34.24, 2023-11: 34.25, 2023-12: 34.26}
+  output:
+    # $34.24 + 2 x ($9.25 + $25), leaving $34.26 - $34.25.
+    lifeline: 102.7400
+    acp: 0.0100
+
+- name: December SNAP and service begin together in 2016
+  period: 2016
+  input:
+    state_code: OH
+    age: 39
+    employment_income: 48000
+    receives_snap: {2016-12: true}
+    phone_cost: 0
+    broadband_cost: 9.25
+    fcc_monthly_broadband_cost:
+      2016-01: 0
+      2016-02: 0
+      2016-03: 0
+      2016-04: 0
+      2016-05: 0
+      2016-06: 0
+      2016-07: 0
+      2016-08: 0
+      2016-09: 0
+      2016-10: 0
+      2016-11: 0
+      2016-12: 9.25
+  output:
+    lifeline: 9.2500 # One covered bill, min($9.25, $9.25).
+
+- name: Explicit December enrollment caps only the covered bill in 2016
+  period: 2016
+  input:
+    state_code: [OH, OH, OH]
+    is_lifeline_eligible: [true, true, true]
+    lifeline_first_month: [12, 12, 12]
+    broadband_cost: [9.24, 9.25, 9.26]
+    fcc_monthly_broadband_cost: {2016-12: [9.24, 9.25, 9.26]}
+  output:
+    lifeline: [9.2400, 9.2500, 9.2500] # min(December bill, $9.25)
+
+- name: November SNAP beside a household entering November enrollment
+  period: 2025
+  input:
+    people:
+      a: &adult {age: 39, employment_income: 48000}
+      b: *adult
+    households:
+      first: {members: [a], state_code: OH}
+      second: {members: [b], state_code: OH}
+    spm_units:
+      first: {members: [a], broadband_cost: 600, receives_snap: {2025-11: true}, lifeline_first_month: 11}
+      second: {members: [b], broadband_cost: 600, receives_snap: {2025-11: true}}
+  output:
+    lifeline: [18.5000, 18.5000] # Each gets 2 x min($600 / 12, $9.25).
+
+- name: An entered December bill in 2015 precedes the December 2016 rule
+  period: 2015
+  input: &explicit
+    state_code: OH
+    is_lifeline_eligible: true
+    lifeline_first_month: 12
+    broadband_cost: 9.25
+    fcc_monthly_broadband_cost: {2015-12: 9.25}
+  output:
+    lifeline: 0.7708 # Previous annual allocation, $9.25 / 12.
+
+- name: An entered December bill in 2017 still gets the monthly limit
+  period: 2017
+  input:
+    <<: *explicit
+    fcc_monthly_broadband_cost: {2017-12: 9.25}
+  output:
+    lifeline: 9.2500 # min($9.25, $9.25)
+
+- name: ACP starts before Lifeline on bills around the standard limit
+  period: 2023
+  input:
+    state_code: OH
+    is_lifeline_eligible: true
+    lifeline_first_month: 10
+    is_acp_eligible: true
+    acp_first_month: 9
+    broadband_cost: 37
+    fcc_monthly_broadband_cost: {2023-09: 9.25, 2023-10: 9.24, 2023-11: 9.25, 2023-12: 9.26}
+  output:
+    lifeline: 27.7400 # $9.24 + 2 x $9.25
+    acp: 9.2600 # September $9.25 plus December $9.26 - $9.25
+
+- name: July SNAP with annual or concentrated broadband costs
+  period: 2025
+  input:
+    age: [39, 39]
+    state_code: [OH, OH]
+    employment_income: [48000, 48000]
+    broadband_cost: [55.50, 55.50]
+    receives_snap: {2025-07: [true, true]}
+    fcc_monthly_broadband_cost:
+      2025-01: &off [-1, 0]
+      2025-02: *off
+      2025-03: *off
+      2025-04: *off
+      2025-05: *off
+      2025-06: *off
+      2025-07: &on [-1, 9.25]
+      2025-08: *on
+      2025-09: *on
+      2025-10: *on
+      2025-11: *on
+      2025-12: *on
+  output:
+    lifeline: [27.7500, 55.5000] # 6 x ($55.50 / 12) or 6 x $9.25.
+
+# 47 CFR 54.403(a)(1), (3) and 47 USC 1752(a)(6)-(7).
+# Divide yearly service evenly. Apply Lifeline first only from the SNAP month.
+- name: Yearly bill with October Lifeline and January ACP in Ohio
+  period: 2023
+  input: &ohio
+    state_code: OH
+    age: 39
+    medicaid_enrolled: false
+    employment_income: 26_000
+    receives_snap: {2023-10: true}
+    phone_cost: 0
+    broadband_cost: 240
+  output:
+    lifeline: 27.7500 # 3 x $9.25
+    acp: 212.2500 # 9 x $20 + 3 x ($20 - $9.25)
+
+- name: Yearly bill with October Lifeline and January ACP on Tribal land
+  period: 2023
+  input:
+    <<: *ohio
+    state_code: SD
+    is_on_tribal_land: true
+    broadband_cost: 720
+  output:
+    lifeline: 102.7500 # 3 x ($9.25 + $25)
+    acp: 617.2500 # 9 x $60 + 3 x ($60 - $34.25)
+
+- name: Yearly bill with both discounts starting in November
+  period: 2023
+  input:
+    <<: *ohio
+    employment_income: 60_000
+    receives_snap: {2023-11: true}
+  output:
+    lifeline: 18.5000 # 2 x $9.25
+    acp: 21.5000 # 2 x ($20 - $9.25)
+
+- name: Yearly bill above the ACP cap even after Lifeline
+  period: 2023
+  input:
+    <<: *ohio
+    broadband_cost: 600
+  output:
+    lifeline: 27.7500 # 3 x $9.25
+    acp: 360.0000 # $50 - $9.25 exceeds $30, so 12 x $30.
+
+- name: Yearly bill with May Lifeline in the final ACP year
+  period: 2024
+  input:
+    <<: *ohio
+    receives_snap: {2024-05: true}
+  output:
+    lifeline: 74.0000 # 8 x $9.25
+    acp: 90.7500 # 4 x $20 + min($14, $20 - $9.25) under DA 24-342.
+
+- name: Yearly bill beside an unrelated home reporting a monthly bill
+  period: 2023
+  input:
+    state_code: [OH, OH]
+    age: [39, 39]
+    medicaid_enrolled: [false, false]
+    employment_income: [26_000, 26_000]
+    receives_snap: {2023-10: [true, true]}
+    phone_cost: [0, 0]
+    broadband_cost: [240, 240]
+    fcc_monthly_broadband_cost: {2023-01: [-1, 20]}
+  output:
+    lifeline: [27.7500, 27.7500] # 3 x $9.25 each
+    acp: [212.2500, 212.2500] # Each has 9 x $20 + 3 x $10.75.
+
+- name: Yearly bill one cent below, at and above twice the 2024 poverty guideline
+  period: 2024
+  input:
+    state_code: [OH, OH, OH]
+    age: [39, 39, 39]
+    medicaid_enrolled: [false, false, false]
+    employment_income: [30119.99, 30120, 30120.01]
+    receives_snap: {2024-02: [true, true, true]}
+    phone_cost: [0, 0, 0]
+    broadband_cost: [240, 240, 240]
+  output:
+    lifeline: [101.7500, 101.7500, 101.7500] # 11 x $9.25
+    # At or below 2 x $15,060, January adds $20 to 4 x $10.75.
+    # Above it, preserve the existing 2024 enrollment estimate of 5 x $10.75.
+    acp: [63.0000, 63.0000, 53.7500]
+
+- name: Yearly bill fixes the only missing month in December 2016
+  period: 2016
+  input:
+    state_code: [OH, AZ]
+    is_on_tribal_land: [false, true]
+    age: [39, 39]
+    medicaid_enrolled: [false, false]
+    employment_income: [48_000, 48_000]
+    receives_snap: {2016-12: [true, true]}
+    phone_cost: [0, 0]
+    broadband_cost: [9.25, 34.25]
+    fcc_monthly_broadband_cost:
+      2016-01: &zero [0, 0]
+      2016-02: *zero
+      2016-03: *zero
+      2016-04: *zero
+      2016-05: *zero
+      2016-06: *zero
+      2016-07: *zero
+      2016-08: *zero
+      2016-09: *zero
+      2016-10: *zero
+      2016-11: *zero
+  output:
+    # December is the year less eleven zeros. Under 47 CFR 54.403(a)(1), (3)
+    # the single covered bill equals the $9.25 or $9.25 + $25 monthly limit.
+    lifeline: [9.2500, 34.2500]

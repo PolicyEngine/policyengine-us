@@ -22,9 +22,9 @@ class is_lifeline_categorically_eligible(Variable):
         p = parameters(period).gov.fcc.lifeline
         household = spm_unit.household
         is_on_tribal_land = household("is_on_tribal_land", period)
-        # 47 CFR 54.409(a)(2) asks which benefits the household receives. The sign-up
-        # month is not an input, so any month counts. A subscriber must report losing
-        # the benefit (54.410(d)(3)(ii)), but the discount here runs all year.
+        # 47 CFR 54.409(a)(2) asks which benefits the household receives. Any month
+        # of receipt makes the home eligible. The discount runs from
+        # lifeline_first_month through December, and losing the benefit does not end it.
         programs = p.categorical_eligibility
         other_programs = [name for name in programs if name != "medicaid_enrolled"]
         non_tribal_lifeline_programs = any_month(spm_unit, period, other_programs)

@@ -1,0 +1,491 @@
+# 47 CFR 54.409(a)(2), 54.405(a) and 54.403(a)(1), (3).
+- name: Ohio SNAP starts in November
+  period: 2025
+  input: &november
+    age: 39
+    state_code: OH
+    employment_income: 48000
+    broadband_cost: 720
+    receives_snap: {2025-11: true}
+  output:
+    lifeline_first_month: 11
+    lifeline: 18.5000 # 2 x $9.25
+
+- name: Tribal support starts with SNAP
+  period: 2025
+  input: {<<: *november, is_on_tribal_land: true}
+  output:
+    lifeline: 68.5000 # 2 x ($9.25 + $25)
+
+- name: January SNAP or low income qualifies for all twelve months
+  period: 2025
+  input:
+    age: [39, 39, 39]
+    state_code: [OH, OH, OH]
+    employment_income: [48000, 12000, 12000]
+    broadband_cost: [720, 720, 720]
+    takes_up_snap_if_eligible: [false, false, false]
+    receives_snap:
+      2025-01: [true, true, false]
+      2025-11: [true, true, true]
+  output:
+    lifeline_first_month: [1, 1, 1]
+    # $12,000 < 135% of $15,650. Each receives 12 x $9.25.
+    lifeline: [111.0000, 111.0000, 111.0000]
+
+- name: Earlier enrollment can be entered
+  period: 2025
+  input: {<<: *november, lifeline_first_month: 1}
+  output:
+    lifeline: 111.0000 # 12 x $9.25
+
+- name: Annual cost is spread over twelve months
+  period: 2025
+  input: {<<: *november, broadband_cost: 60}
+  output:
+    lifeline: 10.0000 # 2 x ($60 / 12)
+
+- name: Only November and December internet bills count
+  period: 2025
+  input:
+    <<: *november
+    broadband_cost: 72
+    fcc_monthly_broadband_cost:
+      2025-01: 6
+      2025-02: 6
+      2025-03: 6
+      2025-04: 6
+      2025-05: 6
+      2025-06: 6
+      2025-07: 6
+      2025-08: 6
+      2025-09: 6
+      2025-10: 6
+      2025-11: 6
+      2025-12: 6
+  output:
+    lifeline: 12.0000 # 2 x min($6, $9.25)
+
+- name: July SNAP with state discounts and Texas income eligibility
+  period: 2025
+  input:
+    age: [39, 39, 39, 39]
+    state_code: [TX, KS, CA, TX]
+    employment_income: [48000, 48000, 48000, 23000]
+    broadband_cost: [720, 720, 720, 720]
+    phone_cost: [0, 240, 0, 0]
+    receives_snap: {2025-07: [true, true, true, true]}
+  output:
+    lifeline_first_month: [7, 7, 7, 1]
+    # 6 x ($9.25 + $3.50), 6 x ($9.25 + $7.77), 6 x $19.
+    # $23,000 <= 150% of $15,650, so Texas pays 12 x $12.75.
+    lifeline: [76.5000, 102.1200, 114.0000, 153.0000]
+
+- name: July SNAP before monthly internet bills
+  period: 2023
+  input: {<<: *november, receives_snap: {2023-07: true}}
+  output:
+    lifeline: 55.5000 # 6 x $9.25
+
+- name: November SNAP beside one month of May SNAP
+  period: 2025
+  input: &pair
+    people:
+      a: &adult {age: 39, employment_income: 48000}
+      b: *adult
+    households:
+      first: {members: [a], state_code: OH}
+      second: {members: [b], state_code: OH}
+    spm_units:
+      first: {members: [a], broadband_cost: 720, receives_snap: {2025-11: true}}
+      second: {members: [b], broadband_cost: 720, receives_snap: {2025-05: true, 2025-06: false}}
+  output:
+    lifeline_first_month: [11, 5]
+    lifeline: [18.5000, 74.0000] # 2 and 8 x $9.25
+
+- name: May and November SNAP in reverse order
+  period: 2025
+  input:
+    <<: *pair
+    spm_units:
+      first: {members: [a], broadband_cost: 720, receives_snap: {2025-05: true, 2025-06: false}}
+      second: {members: [b], broadband_cost: 720, receives_snap: {2025-11: true}}
+  output:
+    lifeline_first_month: [5, 11]
+    lifeline: [74.0000, 18.5000] # 8 and 2 x $9.25
+
+# The other home reports income eligibility and twelve $60 bills.
+# Its discount is always 12 x $9.25 = $111 under 47 CFR 54.403(a).
+- name: Covered bills starting in November beside reported income eligibility
+  period: 2025
+  input:
+    <<: *pair
+    spm_units:
+      first: &late
+        members: [a]
+        receives_snap: {2025-11: true}
+        phone_cost: 0
+        broadband_cost: 90
+        fcc_monthly_broadband_cost: &late_bills
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 0
+          2025-11: 45
+          2025-12: 45
+      second: &reported
+        members: [b]
+        receives_snap: {2025-07: true, 2025-11: true}
+        takes_up_snap_if_eligible: false
+        is_lifeline_income_eligible: true
+        phone_cost: 0
+        broadband_cost: 720
+        fcc_monthly_broadband_cost:
+          2025-01: 60
+          2025-02: 60
+          2025-03: 60
+          2025-04: 60
+          2025-05: 60
+          2025-06: 60
+          2025-07: 60
+          2025-08: 60
+          2025-09: 60
+          2025-10: 60
+          2025-11: 60
+          2025-12: 60
+  output:
+    lifeline_first_month: [11, 1]
+    lifeline: [18.5000, 111.0000] # 2 x min($45, $9.25)
+
+- name: Covered bills starting in November in reverse order
+  period: 2025
+  input:
+    <<: *pair
+    spm_units: {second: *reported, first: *late}
+  output:
+    lifeline_first_month: [1, 11]
+    lifeline: [111.0000, 18.5000] # 12 and 2 x $9.25
+
+- name: Covered bills on Tribal land starting in July
+  period: 2025
+  input: &tribal_pair
+    people:
+      a: &higher {age: 39, employment_income: 60000}
+      b: *adult
+    households:
+      first: {members: [a], state_code: AZ, is_on_tribal_land: true}
+      second: {members: [b], state_code: OH, is_on_tribal_land: false}
+    spm_units:
+      first: &tribal
+        <<: *late
+        receives_snap: {2025-07: true}
+        broadband_cost: 205.50
+        fcc_monthly_broadband_cost:
+          <<: *late_bills
+          2025-07: 34.25
+          2025-08: 34.25
+          2025-09: 34.25
+          2025-10: 34.25
+          2025-11: 34.25
+          2025-12: 34.25
+      second: *reported
+  output:
+    lifeline: [205.5000, 111.0000] # 6 x ($9.25 + $25)
+
+- name: Covered bills on Tribal land in reverse order
+  period: 2025
+  input:
+    <<: *tribal_pair
+    spm_units: {second: *reported, first: *tribal}
+  output:
+    lifeline: [111.0000, 205.5000] # 6 x $34.25
+
+- name: Covered bills after a July price increase
+  period: 2025
+  input: &increase_pair
+    <<: *pair
+    people: {a: *higher, b: *adult}
+    spm_units:
+      first: &increase
+        <<: *tribal
+        broadband_cost: 84
+        fcc_monthly_broadband_cost:
+          2025-01: 2
+          2025-02: 2
+          2025-03: 2
+          2025-04: 2
+          2025-05: 2
+          2025-06: 2
+          2025-07: 12
+          2025-08: 12
+          2025-09: 12
+          2025-10: 12
+          2025-11: 12
+          2025-12: 12
+      second: *reported
+  output:
+    lifeline: [55.5000, 111.0000] # 6 x min($12, $9.25)
+
+- name: Covered bills after a July price increase in reverse order
+  period: 2025
+  input:
+    <<: *increase_pair
+    spm_units: {second: *reported, first: *increase}
+  output:
+    lifeline: [111.0000, 55.5000] # 6 x $9.25
+
+- name: Covered months for Ohio income eligibility beside a reported answer
+  period: 2025
+  input: &oh_income
+    <<: *pair
+    people: {a: {age: 39, employment_income: 12000}, b: *adult}
+    spm_units:
+      first: &low
+        members: [a]
+        broadband_cost: 720
+        phone_cost: 0
+        takes_up_snap_if_eligible: false
+        receives_snap: {2025-11: true}
+      second: *reported
+  output:
+    lifeline_first_month: [1, 1]
+    lifeline: [111.0000, 111.0000] # $12,000 < 1.35 x $15,650, so 12 x $9.25
+
+- name: Covered months for Ohio income eligibility in reverse order
+  period: 2025
+  input:
+    <<: *oh_income
+    spm_units: {second: *reported, first: *low}
+  output:
+    lifeline_first_month: [1, 1]
+    lifeline: [111.0000, 111.0000] # Both get 12 x $9.25
+
+- name: Covered months for Texas income eligibility beside a reported answer
+  period: 2025
+  input: &tx_income
+    people: {a: {age: 39, employment_income: 23000}, b: *adult}
+    households:
+      first: {members: [a], state_code: TX}
+      second: {members: [b], state_code: OH}
+    spm_units:
+      first: &texan {<<: *low, receives_snap: {2025-07: true}}
+      second: *reported
+  output:
+    lifeline_first_month: [1, 1]
+    # $23,000 < 1.50 x $15,650, so 12 x ($9.25 + $3.50).
+    lifeline: [153.0000, 111.0000]
+
+- name: Covered months for Texas income eligibility in reverse order
+  period: 2025
+  input:
+    <<: *tx_income
+    spm_units: {second: *reported, first: *texan}
+  output:
+    lifeline_first_month: [1, 1]
+    lifeline: [111.0000, 153.0000] # 12 x $9.25 and 12 x $12.75
+
+- name: Covered months before modeled income data
+  period: 2014
+  input: &early
+    people: {a: *adult, b: *adult}
+    households:
+      first: {members: [a], state_code: OK, is_on_tribal_land: true}
+      second: {members: [b], state_code: OH}
+    spm_units:
+      first: {members: [a], is_lifeline_eligible: true, broadband_cost: 720}
+      second: {members: [b], broadband_cost: 720}
+  output:
+    lifeline: [411.0000, 0.0000] # 12 x ($9.25 + $25), blank eligibility defaults false
+
+- name: Covered bills starting with July SNAP in 2024
+  period: 2024
+  input:
+    <<: *november
+    receives_snap: {2024-07: true}
+    broadband_cost: 60
+    phone_cost: 0
+    fcc_monthly_broadband_cost:
+      2024-01: 0
+      2024-02: 0
+      2024-03: 0
+      2024-04: 0
+      2024-05: 0
+      2024-06: 0
+      2024-07: 10
+      2024-08: 10
+      2024-09: 10
+      2024-10: 10
+      2024-11: 10
+      2024-12: 10
+  output:
+    lifeline: 55.5000 # 6 x min($10, $9.25)
+
+- name: Covered bills at the standard monthly limit and one cent either side
+  period: 2025
+  input:
+    age: [39, 39, 39]
+    state_code: [OH, OH, OH]
+    employment_income: [48000, 48000, 48000]
+    phone_cost: [0, 0, 0]
+    broadband_cost: [55.44, 55.50, 55.56]
+    receives_snap: {2025-07: [true, true, true]}
+    fcc_monthly_broadband_cost:
+      2025-01: &zeros [0, 0, 0]
+      2025-02: *zeros
+      2025-03: *zeros
+      2025-04: *zeros
+      2025-05: *zeros
+      2025-06: *zeros
+      2025-07: &near [9.24, 9.25, 9.26]
+      2025-08: *near
+      2025-09: *near
+      2025-10: *near
+      2025-11: *near
+      2025-12: *near
+  output:
+    lifeline: [55.4400, 55.5000, 55.5000] # 6 x min(bill, $9.25)
+
+- name: Covered months with no schedule spread the annual cost evenly
+  period: 2025
+  input: {<<: *november, receives_snap: {2025-07: true}, broadband_cost: 55.50, phone_cost: 0}
+  output:
+    lifeline: 27.7500 # 6 x ($55.50 / 12)
+
+- name: Covered months for earlier Tribal enrollment
+  period: 2025
+  input: {<<: *november, state_code: AZ, is_on_tribal_land: true, lifeline_first_month: 1}
+  output:
+    lifeline: 411.0000 # 12 x ($9.25 + $25)
+
+# Hold eligibility fixed on both sides of the first modeled year.
+- name: Covered months in the first modeled year
+  period: 2015
+  input:
+    <<: *early
+    spm_units:
+      first: {members: [a], is_lifeline_eligible: true, broadband_cost: 720}
+      second: {members: [b], is_lifeline_eligible: false, broadband_cost: 720}
+  output:
+    lifeline: [411.0000, 0.0000] # 12 x $34.25 for the eligible home
+
+- name: Covered months in the year before monthly capping
+  period: 2016
+  input: &dated
+    age: 39
+    state_code: OH
+    is_lifeline_eligible: true
+    lifeline_first_month: 7
+    broadband_cost: 60
+    phone_cost: 0
+    fcc_monthly_broadband_cost: {2016-01: 0, 2016-02: 0, 2016-03: 0, 2016-04: 0, 2016-05: 0, 2016-06: 0}
+  output:
+    lifeline: 30.0000 # Existing annual allocation before 2017, 6/12 x $60
+
+- name: Covered bills in the first year of monthly capping
+  period: 2017
+  input:
+    <<: *dated
+    fcc_monthly_broadband_cost: {2017-01: 0, 2017-02: 0, 2017-03: 0, 2017-04: 0, 2017-05: 0, 2017-06: 0}
+  output:
+    lifeline: 55.5000 # 6 x min($60 / 6, $9.25)
+
+- name: Covered bills in the year after monthly capping begins
+  period: 2018
+  input:
+    <<: *dated
+    fcc_monthly_broadband_cost: {2018-01: 0, 2018-02: 0, 2018-03: 0, 2018-04: 0, 2018-05: 0, 2018-06: 0}
+  output:
+    lifeline: 55.5000 # 6 x min($60 / 6, $9.25)
+
+- name: Covered months at income limits beside an explicit false answer
+  period: 2025
+  input:
+    people:
+      a: {age: 39, medicaid_enrolled: false, employment_income: 21127.49}
+      b: {age: 39, medicaid_enrolled: false, employment_income: 21127.50}
+      c: {age: 39, medicaid_enrolled: false, employment_income: 21127.51}
+      d: {age: 39, medicaid_enrolled: false, employment_income: 23474.99}
+      e: {age: 39, medicaid_enrolled: false, employment_income: 23475}
+      f: {age: 39, medicaid_enrolled: false, employment_income: 23475.01}
+      g: {age: 39, medicaid_enrolled: false, employment_income: 22000}
+      h: {age: 39, medicaid_enrolled: false, employment_income: 12000}
+    households:
+      a: {members: [a], state_code: OH}
+      b: {members: [b], state_code: OH}
+      c: {members: [c], state_code: OH}
+      d: {members: [d], state_code: TX}
+      e: {members: [e], state_code: TX}
+      f: {members: [f], state_code: TX}
+      g: {members: [g], state_code: CA}
+      h: {members: [h], state_code: OH}
+    spm_units:
+      a: *low
+      b: {<<: *low, members: [b]}
+      c: {<<: *low, members: [c]}
+      d: {<<: *low, members: [d]}
+      e: {<<: *low, members: [e]}
+      f: {<<: *low, members: [f]}
+      g: {<<: *low, members: [g]}
+      h: {<<: *low, members: [h], is_lifeline_income_eligible: false}
+  output:
+    # 1.35 and 1.50 x $15,650 include equality. California covers $22,000
+    # in January ($23,400 limit). An explicit false leaves November SNAP.
+    lifeline_first_month: [1, 1, 11, 1, 1, 11, 1, 11]
+
+- name: Covered months when every household answers the income test
+  period: 2025
+  input:
+    people:
+      a: {age: 39, medicaid_enrolled: false, employment_income: 12000}
+      b: {age: 39, medicaid_enrolled: false, employment_income: 12000}
+    households:
+      a: {members: [a], state_code: OH}
+      b: {members: [b], state_code: OH}
+    spm_units:
+      a: {<<: *low, is_lifeline_income_eligible: false}
+      b: {<<: *low, members: [b], is_lifeline_income_eligible: true}
+  output:
+    # A false answer leaves November SNAP. A true one counts from January.
+    lifeline_first_month: [11, 1]
+
+- name: Covered bills for January and July starts together in 2024
+  period: 2024
+  input: &two_starts
+    age: [39, 39]
+    state_code: [OH, OH]
+    is_lifeline_eligible: [true, true]
+    lifeline_first_month: [1, 7]
+    broadband_cost: [60, 60]
+    phone_cost: [0, 0]
+    fcc_monthly_broadband_cost:
+      2024-01: &no_service [0, 0]
+      2024-02: *no_service
+      2024-03: *no_service
+      2024-04: *no_service
+      2024-05: *no_service
+      2024-06: *no_service
+  output:
+    # The full year keeps min($60, $111). July starts get 6 x min($10, $9.25).
+    lifeline: [60.0000, 55.5000]
+
+- name: Covered bills for January and July starts together in 2025
+  period: 2025
+  input:
+    <<: *two_starts
+    fcc_monthly_broadband_cost: {2025-01: *no_service, 2025-02: *no_service, 2025-03: *no_service, 2025-04: *no_service, 2025-05: *no_service, 2025-06: *no_service}
+  output:
+    lifeline: [55.5000, 55.5000] # Both get 6 x min($10, $9.25)
+
+- name: Covered bills for January and July starts together in 2026
+  period: 2026
+  input:
+    <<: *two_starts
+    fcc_monthly_broadband_cost: {2026-01: *no_service, 2026-02: *no_service, 2026-03: *no_service, 2026-04: *no_service, 2026-05: *no_service, 2026-06: *no_service}
+  output:
+    lifeline: [55.5000, 55.5000] # Both get 6 x min($10, $9.25)
