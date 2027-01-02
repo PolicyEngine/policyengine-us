@@ -13,8 +13,10 @@ EARNED_SOURCES = (
 
 
 def counts_only_profit(source, period):
-    # Manual §4.3.7 (December 1, 2026 edition). No earlier edition verified.
-    return period.start.year >= 2026 and source in (
+    # Until December 1, 2026, the October 1, 2024 edition applied. Sections
+    # 5.2.2 and 5.2.3 only define net income as receipts minus expenses.
+    # The December edition's §4.3.7 counts a loss as zero.
+    return period.start >= (2026, 12, 1) and source in (
         "self_employment_income",
         "farm_operations_income",
     )
