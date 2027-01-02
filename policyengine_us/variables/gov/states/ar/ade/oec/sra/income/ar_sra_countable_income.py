@@ -19,7 +19,8 @@ def _raises_child(person, period):
     year = period.this_year
     minor = person("is_child", year)
     # FSU §4.1 asks for the parents of the children who need the care.
-    child = minor & person("is_ar_sra_age_eligible", period)
+    # FSU §5.6.1 extends care through age 18 for disability or court supervision.
+    child = person("is_ar_sra_age_eligible", period)
     first, second = co_resident_parent_indices(person, year)
     unlinked_child = child & (first < 0) & (second < 0)
     custodian = person("is_tax_unit_head_or_spouse", year) & person.tax_unit.any(
@@ -43,7 +44,7 @@ def _excluded_adult(person, period, parameters):
     adult = person("age", year) >= p.eligibility.adult_age_threshold
     if not p.in_effect:
         return np.zeros(person.count, dtype=bool)
-    child = person("is_child", year) & person("is_ar_sra_age_eligible", period)
+    child = person("is_ar_sra_age_eligible", period)
     first, second = co_resident_parent_indices(person, year)
     unit = person.spm_unit.reference_entity.members_entity_id
     linked = (first >= 0) & adult[first] & (unit[first] == unit)
@@ -65,7 +66,7 @@ def sra_adult(person, period, parameters):
 
 
 def sra_smi(spm_unit, period, parameters):
-    """Adjust the calculated family size, respecting a supplied SMI."""
+    """Both entered and calculated HHS medians describe the full SPM unit."""
     year = period.this_year
     monthly = spm_unit("hhs_smi", period)
     size = spm_unit("spm_unit_size", year)
@@ -73,7 +74,7 @@ def sra_smi(spm_unit, period, parameters):
     factor = smi_size_factor(size - excluded, year, parameters)
     original = smi_size_factor(size, year, parameters)
     adjusted = (monthly * (factor / original)).astype(monthly.dtype)
-    return where(reported(spm_unit, "hhs_smi", year), monthly, adjusted)
+    return where(excluded == 0, monthly, adjusted)
 
 
 class ar_sra_countable_income(Variable):
