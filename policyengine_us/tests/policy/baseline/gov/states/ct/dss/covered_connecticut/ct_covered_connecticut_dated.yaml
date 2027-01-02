@@ -581,3 +581,61 @@
     monthly_selected_marketplace_plan_premium_proxy: *through_november
   # The sole enrollee owes 1,500 - 803.75.
   output: {ct_covered_connecticut: 696.2500}
+
+- name: CT dated repair - December buyer after eleven low positive benchmarks
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &low_buyer
+    <<: *single_buyer
+    tax_units:
+      first: &low_plan
+        members: [a]
+        selected_marketplace_plan_benchmark_ratio: 1.2
+        monthly_selected_marketplace_plan_premium_proxy: {<<: *through_november, 2026-12: 1_200}
+        slcsp:
+          2026-01: 10
+          2026-02: 10
+          2026-03: 10
+          2026-04: 10
+          2026-05: 10
+          2026-06: 10
+          2026-07: 10
+          2026-08: 10
+          2026-09: 10
+          2026-10: 10
+          2026-11: 10
+          2026-12: 1_000
+  # IRC 36B(b)(2) gives 1,000 - 96.25 in December even though
+  # 11 x 10 + 1,000 < 1,155. Connecticut pays 1,200 - 903.75.
+  output: {ct_covered_connecticut: 296.2500}
+
+- name: CT dated repair - December buyer with zero annual credit and a positive December credit
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *low_buyer
+    tax_units:
+      first: {<<: *low_plan, aca_ptc: 0}
+  # The same monthly credit leaves 1,200 - 903.75.
+  output: {ct_covered_connecticut: 296.2500}
+
+- name: CT dated repair - low early benchmarks before a buyer with equal monthly benchmarks
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: {a: *adult, b: *adult}
+    tax_units:
+      first: *low_plan
+      second: &flat_plan {<<: *low_plan, members: [b], slcsp: 12_000}
+    households: {one: *one, two: *two}
+  # Both have the same December benchmark and pay 1,200 - 903.75.
+  output: {ct_covered_connecticut: [296.2500, 296.2500]}
+
+- name: CT dated repair - equal monthly benchmarks before a buyer with low early benchmarks
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: {b: *adult, a: *adult}
+    tax_units: {second: *flat_plan, first: *low_plan}
+    households: {two: *two, one: *one}
+  output: {ct_covered_connecticut: [296.2500, 296.2500]}

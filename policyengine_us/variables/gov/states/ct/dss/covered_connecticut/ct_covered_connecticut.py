@@ -53,7 +53,8 @@ class ct_covered_connecticut(Variable):
         "$0 in monthly_selected_marketplace_plan_premium_proxy, including at "
         "the benchmark when the quoted prices agree with it. For partial-year "
         "coverage, entered monthly coverage-family premiums take precedence. "
-        "Twelve monthly premiums above $0 are not read. If any covered "
+        "Monthly coverage-family premiums entered as positive amounts for "
+        "all twelve months are not read. If any covered "
         "month lacks a positive benchmark, the annual estimate applies. "
         "A cheaper plan can cost less than the credit, so the model floors "
         "the remaining premium at zero. When only some "
@@ -147,22 +148,34 @@ class ct_covered_connecticut(Variable):
             has_credit = aca_ptc > 0
             missing_month = (benchmark == 0).any(axis=0)
             no_credit_amount = False
-            if (partial & (missing_month | (aca_ptc == 0))).any():
+            varying = np.ptp(benchmark, axis=0) > 0
+            if (partial & (varying | missing_month | (aca_ptc == 0))).any():
                 # A short benchmark history can exhaust the annual credit
                 # even when a covered month has a positive credit.
                 required = max_(0, tax_unit("aca_magi", period)) * tax_unit(
                     "aca_required_contribution_percentage", period
                 )
-                contribution = where(
-                    missing_month, required / MONTHS_IN_YEAR, contribution
+                monthly_required = required / MONTHS_IN_YEAR
+                # A low month cannot offset another month's credit. When
+                # the federal amount already sums monthly credits, its
+                # difference from the benchmark understates the contribution.
+                monthly_credit = max_(0, benchmark - monthly_required)
+                monthly_total = monthly_credit.sum(axis=0, dtype=np.float64)
+                use_required = missing_month | (
+                    varying & (aca_ptc == monthly_total.astype(aca_ptc.dtype))
                 )
                 if not federal_credit_abolished(parameters, period):
-                    has_credit |= (
-                        missing_month & (aca_ptc == 0) & (slcsp_annual <= required)
+                    exhausted = (
+                        (aca_ptc == 0)
+                        & (slcsp_annual <= required)
+                        & (monthly_total > 0)
                     )
+                    use_required |= exhausted
+                    has_credit |= exhausted
                     # An entered credit can leave a stored zero for another
                     # household whose calculated credit would be positive.
                     no_credit_amount = (aca_ptc == 0) & (slcsp_annual > required)
+                contribution = where(use_required, monthly_required, contribution)
             credit = where(has_credit, max_(0, benchmark - contribution), 0)
             # Keep the quoted cents when the plan matches the benchmark.
             quoted = use_months & (price_ratio == 1) & (entered >= 0)
