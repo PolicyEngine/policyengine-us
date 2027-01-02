@@ -708,6 +708,10 @@ _CHUNK_SAFE_POPULATION_READERS = {
     # including branches, clones and snapshots. An entered prior-year zero
     # therefore counts regardless of how many SPM units the simulation holds.
     "gov/states/wa/dcyf/eceap/wa_eceap_income_eligible.py": "dataset inputs",
+    # Skips the loop that carries each family's own newest status forward when
+    # the simulation holds one SPM unit. Core then carries that unit's newest
+    # entry itself, so a chunk of one unit gives the status that the loop gives.
+    "gov/states/dc/dhs/tanf/work_requirement/dc_tanf_work_sanction.py": "same result",
 }
 _POPULATION_SIGNAL = re.compile(
     r"MicroSeries|[\"'](?:"
