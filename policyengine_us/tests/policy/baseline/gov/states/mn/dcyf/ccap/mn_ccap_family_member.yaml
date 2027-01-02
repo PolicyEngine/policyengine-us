@@ -1,0 +1,111 @@
+# Minn. Stat. 142E.01 subd. 14. The parent and toddler form a family
+# of two. DHS-6413N charges $46 biweekly on $37,000, so the monthly
+# payment is $1,000 - $46 * 26 / 12 = $900.3333. Without a resolved
+# link keep three people and $55,000, giving $1,000 - $102 * 26 / 12.
+- name: A working adult child names the toddler's parent in November 2025.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 45, person_id: 1, employment_income: 37_000, weekly_hours_worked_before_lsr: 40}
+      adult: {age: 20, person_id: 2, parent_1_id: 1, employment_income: 18_000}
+      toddler: {age: 2, person_id: 3, parent_1_id: 1, childcare_hours_per_week: 45}
+    tax_units:
+      primary: {members: [parent, toddler]}
+      separate: {members: [adult]}
+    spm_units:
+      family: {members: [parent, toddler, adult], spm_unit_pre_subsidy_childcare_expenses: 12_000, is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, toddler, adult], state_code: MN, county: HENNEPIN_COUNTY_MN}
+  output:
+    mn_ccap_family_member: [true, false, true]
+    mn_ccap_countable_income: {2025-11: 3_083.3333}  # 37,000 / 12
+    mn_ccap: {2025-11: 900.3333}
+
+- name: A linked working adult child lives in the first home and an unlinked adult in the second.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 45, person_id: 1, employment_income: 37_000, weekly_hours_worked_before_lsr: 40}
+      adult: {age: 20, person_id: 2, parent_2_id: 1, employment_income: 18_000}
+      toddler: {age: 2, person_id: 3, parent_1_id: 1, childcare_hours_per_week: 45}
+      other: {age: 45, person_id: 4, employment_income: 37_000, weekly_hours_worked_before_lsr: 40}
+      worker: {age: 20, person_id: 5, employment_income: 18_000, own_children_in_household: 0}
+      child: {age: 2, person_id: 6, parent_1_id: 4, childcare_hours_per_week: 45}
+    tax_units:
+      primary: {members: [parent, toddler]}
+      separate: {members: [adult]}
+      second: {members: [other, child]}
+      worker_unit: {members: [worker]}
+    spm_units:
+      family: {members: [parent, toddler, adult], spm_unit_pre_subsidy_childcare_expenses: 12_000, is_tanf_enrolled: false}
+      unrelated: {members: [other, child, worker], spm_unit_pre_subsidy_childcare_expenses: 12_000, is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, toddler, adult], state_code: MN, county: HENNEPIN_COUNTY_MN}
+      neighbor: {members: [other, child, worker], state_code: MN, county: HENNEPIN_COUNTY_MN}
+  output:
+    mn_ccap: {2026-09: [900.3333, 779.0000]}
+
+- name: An unlinked adult lives in the first home and a linked working adult child in the second.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      other: {age: 45, person_id: 4, employment_income: 37_000, weekly_hours_worked_before_lsr: 40}
+      worker: {age: 20, person_id: 5, employment_income: 18_000, own_children_in_household: 0}
+      child: {age: 2, person_id: 6, parent_1_id: 4, childcare_hours_per_week: 45}
+      parent: {age: 45, person_id: 1, employment_income: 37_000, weekly_hours_worked_before_lsr: 40}
+      adult: {age: 20, person_id: 2, parent_2_id: 1, employment_income: 18_000}
+      toddler: {age: 2, person_id: 3, parent_1_id: 1, childcare_hours_per_week: 45}
+    tax_units:
+      second: {members: [other, child]}
+      worker_unit: {members: [worker]}
+      primary: {members: [parent, toddler]}
+      separate: {members: [adult]}
+    spm_units:
+      unrelated: {members: [other, child, worker], spm_unit_pre_subsidy_childcare_expenses: 12_000, is_tanf_enrolled: false}
+      family: {members: [parent, toddler, adult], spm_unit_pre_subsidy_childcare_expenses: 12_000, is_tanf_enrolled: false}
+    households:
+      neighbor: {members: [other, child, worker], state_code: MN, county: HENNEPIN_COUNTY_MN}
+      home: {members: [parent, toddler, adult], state_code: MN, county: HENNEPIN_COUNTY_MN}
+  output:
+    mn_ccap: {2026-09: [779.0000, 900.3333]}
+
+- name: A supported full-time student stays while a working adult sibling leaves the family.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 45, person_id: 1, employment_income: 37_000, weekly_hours_worked_before_lsr: 40}
+      student: {age: 20, person_id: 2, parent_1_id: 1, is_full_time_student: true, parent_provides_over_half_of_support: true, is_tax_unit_dependent: true, employment_income: 18_000}
+      sibling: {age: 18, person_id: 3, parent_1_id: 1, interest_income: 1_200, alimony_expense: 600}
+      toddler: {age: 2, person_id: 4, parent_1_id: 1, childcare_hours_per_week: 45}
+    tax_units:
+      primary: {members: [parent, toddler, student]}
+      separate: {members: [sibling]}
+    spm_units:
+      family: {members: [parent, toddler, student, sibling], spm_unit_pre_subsidy_childcare_expenses: 12_000, is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, toddler, student, sibling], state_code: MN, county: HENNEPIN_COUNTY_MN}
+  output:
+    # Neither the sibling's interest nor their deductions count.
+    # DHS-6413O size 3 at $55,000 gives $1,000 - $96 * 26 / 12.
+    mn_ccap_family_member: [true, true, false, true]
+    mn_ccap_countable_income: {2026-10: 4_583.3333}  # (37,000 + 18,000) / 12
+    mn_ccap: {2026-10: 792.0000}
+
+- name: A parent earns one dollar above the two-person entry limit with a grown child at home.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1, employment_income: 46_023}
+      adult: {age: 20, person_id: 2, parent_1_id: 1}
+      toddler: {age: 2, person_id: 3, parent_1_id: 1}
+    spm_units:
+      family: {members: [parent, toddler, adult], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, toddler, adult], state_code: MN}
+  output:
+    # DHS-6413N p. 5: round(97,919 * 0.47) = 46,022 < 46,023.
+    mn_ccap_income_eligible: {2026-01: false}

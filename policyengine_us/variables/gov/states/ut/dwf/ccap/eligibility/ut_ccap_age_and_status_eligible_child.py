@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 
 
 class ut_ccap_age_and_status_eligible_child(Variable):
@@ -16,7 +19,7 @@ class ut_ccap_age_and_status_eligible_child(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ut.dwf.ccap.eligibility
-        age = person("age", period.this_year)
+        age = each_age_in_month(person, period)
         # R986-700-702(5)(b) extends the age limit for children under court
         # supervision or meeting R986-700-717 special-needs requirements.
         # is_disabled proxies the latter, without assigning it to court cases.

@@ -41,7 +41,9 @@
   output:
     has_chip_disqualifying_health_coverage: true
 
-- name: Case 5, child has Medicaid coverage reported at interview.
+# Surveys often record CHIP as Medicaid. Modeled enrollment decides whether a
+# child is on Medicaid, so a survey answer alone does not bar CHIP.
+- name: Case 5, a survey answer that the child has Medicaid does not disqualify.
   period: 2024
   input:
     people:
@@ -50,7 +52,7 @@
         is_medicaid_eligible: false
         has_medicaid_health_coverage_at_interview: true
   output:
-    has_chip_disqualifying_health_coverage: true
+    has_chip_disqualifying_health_coverage: false
 
 - name: Case 6, person has Medicare coverage.
   period: 2024

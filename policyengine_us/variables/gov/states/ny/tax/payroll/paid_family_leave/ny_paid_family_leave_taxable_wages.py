@@ -15,13 +15,14 @@ class ny_paid_family_leave_employment_excluded(Variable):
         "carries forward to later years until another replaces it. Enter "
         "false for the first year the worker is covered again. Once one "
         "worker in a run answers for a year, the other workers' earlier "
-        "answers stop carrying forward for that year. In a run with several "
-        "workers, enter an answer for every worker and every year. "
+        "answers stop carrying forward for that year and all later blank "
+        "years. Enter an answer for every worker and every year. "
         "This exclusion cannot split pay between jobs. For mixed jobs, "
         "enter each year's covered wages in ny_paid_family_leave_taxable_wages "
-        "for every worker in the run. For 2018, enter each worker's covered "
-        "wages after applying each week's cap in "
-        "ny_paid_family_leave_weekly_capped_wages."
+        "for every worker in the run. For 2018, enter covered wages after "
+        "weekly caps in ny_paid_family_leave_weekly_capped_wages. For a "
+        "state worker paid before and after the May 2018 switch, follow "
+        "that input's instructions for combining the two periods."
     )
     definition_period = YEAR
     default_value = False

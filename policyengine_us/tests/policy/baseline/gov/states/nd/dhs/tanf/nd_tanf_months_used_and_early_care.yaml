@@ -1,0 +1,267 @@
+# Months of the wage disregard that belong to a stepparent, start again after a layoff
+# or are entered before 2015, and care costs until March 2026 that the Child Care
+# Assistance Program (CCAP) pays in part.
+#
+# Standards from October 2025: one caretaker and one child $739, two caretakers and one
+# child $962. A stepparent's own standard is $523. Wages of $600, $800, $900 and $1,000
+# are $420, $584, $657 and $730 after the work expense of 27% or $180.
+
+- name: A stepparent's months change nothing for a family that already gets TANF
+  period: 2026
+  input:
+    people:
+      parent1: &earns_600 {age: 30, person_id: 1, employment_income_before_lsr: 7_200}
+      spouse1: &earns_800 {age: 32, person_id: 2, employment_income_before_lsr: 9_600}
+      child1: &both_ids {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 99}
+      parent2: *earns_600
+      spouse2: {<<: *earns_800, nd_tanf_disregard_months_used: 12}
+      child2: *both_ids
+      parent3: {<<: *earns_600, nd_tanf_disregard_months_used: 12}
+      spouse3: *earns_800
+      child3: *both_ids
+    spm_units:
+      nothing_entered: {members: &trio_1 [parent1, spouse1, child1], is_tanf_enrolled: &all_year {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      stepparents_months: {members: &trio_2 [parent2, spouse2, child2], is_tanf_enrolled: *all_year}
+      parents_months: {members: &trio_3 [parent3, spouse3, child3], is_tanf_enrolled: *all_year}
+    tax_units: &trio_returns
+      return_1: {members: *trio_1}
+      return_2: {members: *trio_2}
+      return_3: {members: *trio_3}
+    households: &trio_homes
+      home_1: {members: *trio_1, state_code: ND}
+      home_2: {members: *trio_2, state_code: ND}
+      home_3: {members: *trio_3, state_code: ND}
+  output:
+    # Both spouses stay in the budget. 1 and 2: $962 less 50%, 65% and 75% of $1,004 is
+    # $460, $309.40 and $209: 6 * $460 + 3 * $309 + 3 * $209 = $4,314.
+    # 3: the parent's $420 counts in full and the calendar share of $584 beside it:
+    # $250, $162.40 and $104: 6 * $250 + 3 * $162 + 3 * $104 = $2,298.
+    nd_tanf:
+      2026: [4_314, 4_314, 2_298]
+      2026-01: [460, 460, 250]
+      2026-07: [309, 309, 162]
+      2026-10: [209, 209, 104]
+
+- name: A stepparent's months change nothing with one parent id and a cost of care
+  period: 2026
+  input:
+    people:
+      parent1: &one_child {<<: *earns_600, own_children_in_household: 1}
+      spouse1: &earns_1000 {age: 32, person_id: 2, employment_income_before_lsr: 12_000}
+      child1: &one_id {age: 8, person_id: 3, parent_1_id: 1}
+      parent2: *one_child
+      spouse2: {<<: *earns_1000, nd_tanf_disregard_months_used: 12}
+      child2: *one_id
+      parent3: *one_child
+      spouse3: {<<: *earns_1000, nd_tanf_disregard_months_used: 12}
+      child3: *both_ids
+    spm_units:
+      nothing_entered: &care_in_july
+        members: *trio_1
+        nd_tanf_work_child_care_expenses: {2026-07: 120}
+        nd_tanf_ccap_pays_for_care: {2026-07: PAYS_NOTHING}
+      stepparents_months: {<<: *care_in_july, members: *trio_2}
+      absent_parent_named: {<<: *care_in_july, members: *trio_3}
+    tax_units: *trio_returns
+    households: *trio_homes
+  output:
+    # 1 and 2: $962 less 50%, 65% and 75% of $1,150 is $387, $214.50 and $99.50. July
+    # adds $120: 6 * $387 + $334 + 2 * $214 + 3 * $99 = $3,381.
+    # 3: $730 - $523 = $207 of the stepparent's income counts and covers the $120.
+    # $739 - $207 less 50%, 65% and 75% of $420 is $322, $259 and $217:
+    # 6 * $322 + $379 + 2 * $259 + 3 * $217 = $3,480.
+    nd_tanf:
+      2026: [3_381, 3_381, 3_480]
+      2026-01: [387, 387, 322]
+      2026-07: [334, 334, 379]
+      2026-10: [99, 99, 217]
+
+- name: A second parent's months count beside an incapacitated parent with one id
+  period: 2026-04
+  input:
+    people:
+      parent1: &incapacitated {age: {2026: 34}, person_id: {2026: 1}, is_disabled: {2026: true}, ssi: 0}
+      spouse1: &twelve_used {age: {2026: 36}, person_id: {2026: 2}, employment_income_before_lsr: {2026: 10_800}, nd_tanf_disregard_months_used: {2026: 12}, ssi: 0}
+      child1: {age: {2026: 7}, person_id: {2026: 3}, parent_1_id: {2026: 1}, ssi: 0}
+      parent2: *incapacitated
+      spouse2: *twelve_used
+      child2: {age: {2026: 7}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 99}, ssi: 0}
+    spm_units:
+      one_id: {members: &pair_1 [parent1, spouse1, child1]}
+      two_ids: {members: &pair_2 [parent2, spouse2, child2]}
+    tax_units:
+      return_1: {members: *pair_1}
+      return_2: {members: *pair_2}
+    households:
+      home_1: {members: *pair_1, state_code: {2026: ND}}
+      home_2: {members: *pair_2, state_code: {2026: ND}}
+  output:
+    # 1: the spouse can be the child's other parent, so the months count: $962 - $657.
+    # 2: the spouse is a stepparent: $739 - ($657 - $523).
+    nd_tanf: [305, 605]
+
+- name: CCAP pays a part of a bill before April 2026, so the payer doesn't matter
+  period: 2026
+  input: &early_ccap
+    people:
+      parent1: *earns_600
+      spouse1: *earns_800
+      child1: *both_ids
+      parent2: *earns_600
+      spouse2: *earns_800
+      child2: *both_ids
+      parent3: *earns_600
+      spouse3: *earns_800
+      child3: *both_ids
+    spm_units:
+      balance_in_march: &balance_in_march
+        members: *trio_1
+        nd_tanf_work_child_care_expenses: {2026-03: 10}
+        nd_tanf_ccap_pays_for_care: {2026-03: PAYS}
+      balance_in_every_month: &balance_in_every_month
+        members: *trio_2
+        nd_tanf_work_child_care_expenses: {2026-01: 10, 2026-02: 10, 2026-03: 10, 2026-04: 10, 2026-05: 10, 2026-06: 10, 2026-07: 10, 2026-08: 10, 2026-09: 10, 2026-10: 10, 2026-11: 10, 2026-12: 10}
+        nd_tanf_ccap_pays_for_care: PAYS
+      own_bill_in_march: &own_bill_in_march
+        members: *trio_3
+        nd_tanf_work_child_care_expenses: {2026-03: 10}
+        nd_tanf_ccap_pays_for_care: {2026-03: PAYS_NOTHING}
+    tax_units: *trio_returns
+    households: *trio_homes
+  output:
+    # 1 and 2: nothing comes off, so $584 - $523 = $61 and the counted share of $420
+    # count: $739 less $271, $334 and $376: 6 * $468 + 3 * $405 + 3 * $363 = $5,112.
+    # 3: nobody says who paid, so both spouses stay in the budget as in the first case.
+    nd_tanf:
+      2026: [5_112, 5_112, 4_314]
+      2026-03: [468, 468, 460]
+      2026-04: [468, 468, 460]
+      2026-07: [405, 405, 309]
+      2026-10: [363, 363, 209]
+
+- name: The families with early bills in reverse order
+  period: 2026
+  input:
+    <<: *early_ccap
+    spm_units:
+      own_bill_in_march: *own_bill_in_march
+      balance_in_every_month: *balance_in_every_month
+      balance_in_march: *balance_in_march
+  output:
+    nd_tanf: {2026: [4_314, 5_112, 5_112]}
+
+- name: After a layoff the months of the disregard start again
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        tanf_gross_earned_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 900, 2026-05: 900, 2026-06: 900, 2026-07: 900, 2026-08: 900, 2026-09: 900, 2026-10: 900, 2026-11: 900, 2026-12: 900}
+        nd_tanf_disregard_months_used: {2026-04: 0, 2026-05: 1, 2026-06: 2, 2026-07: 3, 2026-08: 4, 2026-09: 5, 2026-10: 6, 2026-11: 7, 2026-12: 8}
+      child: {age: 8}
+    spm_units:
+      family: {members: [parent, child]}
+    tax_units:
+      return_1: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: ND}
+  output:
+    # Fewer than six months in a row were used before the layoff, so April is month 1
+    # (400-19-105-25). $739 without wages, then $739 less 50% or 65% of $657:
+    # 3 * $739 + 6 * $410 + 3 * $311 = $5,610.
+    nd_tanf: {2026: 5_610, 2026-03: 739, 2026-04: 410, 2026-10: 311}
+
+- name: Months used can be entered for January 2014
+  period: 2014-01
+  absolute_error_margin: 0.01
+  input: &in_2014
+    people:
+      # The ages of the deprivation test have no value before 2015. The two entries of
+      # false stand for formulas that need federal amounts from later years.
+      none_used: &worker_in_2014
+        age: {2014: 30}
+        tanf_gross_earned_income: 900
+        nd_tanf_is_minor_parent: false
+        nd_tanf_is_full_time_student: false
+        nd_tanf_disregard_months_used: {2014: 0}
+      all_used: {<<: *worker_in_2014, nd_tanf_disregard_months_used: {2014: 12}}
+      not_entered: {<<: *worker_in_2014, nd_tanf_disregard_months_used: {2014: -1}}
+    households:
+      home: {members: [none_used, all_used, not_entered], state_code: {2014: ND}}
+  output:
+    # $900 - $243 = $657. Half of it counts in month 1, and all of it after month 12.
+    nd_tanf_countable_earned_income_person: [328.50, 657, 328.50]
+
+- name: Months used can be entered for July 2014
+  period: 2014-07
+  absolute_error_margin: 0.01
+  input: *in_2014
+  output:
+    # $657 * 65% in month 7.
+    nd_tanf_countable_earned_income_person: [427.05, 657, 427.05]
+
+- name: Months used in 2015, the first year with the ages of the deprivation test
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      none_used: {age: 30, tanf_gross_earned_income: 10_800, nd_tanf_disregard_months_used: 0}
+      all_used: {age: 30, tanf_gross_earned_income: 10_800, nd_tanf_disregard_months_used: 12}
+      not_entered: {age: 30, tanf_gross_earned_income: 10_800}
+    households:
+      home: {members: [none_used, all_used, not_entered], state_code: ND}
+  output:
+    # $657 * (6 * 0.5 + 3 * 0.65 + 3 * 0.75) = $4,730.40, and $657 * 12 = $7,884.
+    nd_tanf_countable_earned_income_person:
+      2015: [4_730.40, 7_884, 4_730.40]
+      2015-01: [328.50, 657, 328.50]
+
+# Another family's entry of nd_ccap stores 0 for every family without one. That matters
+# only in a month with a cost of care and no answer in nd_tanf_ccap_pays_for_care.
+- name: Another family's CCAP entry in a month without care changes nothing for a stepfamily
+  period: 2026
+  input: &beside_ccap_entry
+    people:
+      parent1: &earns_700 {age: 30, person_id: 1, employment_income_before_lsr: 8_400}
+      spouse1: *earns_800
+      child1: *both_ids
+      parent2: {age: 30, person_id: 1, employment_income_before_lsr: 10_800}
+      child2: {age: 8, person_id: 2}
+      parent3: *earns_700
+      spouse3: *earns_800
+      child3: *both_ids
+    spm_units: &around_the_entry
+      no_answer: &confirmed_july_bill
+        members: *trio_1
+        nd_tanf_work_child_care_expenses: {2026-07: 120}
+        nd_tanf_parent_paid_for_care: {2026-07: "YES"}
+      entry: {members: &entry_pair [parent2, child2], nd_ccap: {2026-04: 0}}
+      answer:
+        <<: *confirmed_july_bill
+        members: *trio_3
+        nd_tanf_ccap_pays_for_care: {2026-07: PAYS_NOTHING}
+    tax_units:
+      return_1: {members: *trio_1}
+      return_2: {members: *entry_pair}
+      return_3: {members: *trio_3}
+    households:
+      home_1: {members: *trio_1, state_code: ND}
+      home_2: {members: *entry_pair, state_code: ND}
+      home_3: {members: *trio_3, state_code: ND}
+  output:
+    # 1 and 3, as alone: $739 - $61 less 50%, 65% and 75% of $511 is $422, $345 and
+    # $294. July adds $120: 6 * $422 + $465 + 2 * $345 + 3 * $294 = $4,569.
+    # 2: $739 less 50%, 65% and 75% of $657: 6 * $410 + 3 * $311 + 3 * $246 = $4,131.
+    nd_tanf: {2026: [4_569, 4_131, 4_569]}
+
+- name: Another family's CCAP entry in the month of the bill matters only without an answer
+  period: 2026
+  input:
+    <<: *beside_ccap_entry
+    spm_units:
+      <<: *around_the_entry
+      entry: {members: *entry_pair, nd_ccap: {2026-07: 0}}
+  output:
+    # 1 keeps both spouses in the grant, as before the claim: $962 less 50%, 65% and 75%
+    # of $1,095 is $414, $250 and $140: 6 * $414 + $370 + 2 * $250 + 3 * $140 = $3,774.
+    nd_tanf: {2026: [3_774, 4_131, 4_569]}

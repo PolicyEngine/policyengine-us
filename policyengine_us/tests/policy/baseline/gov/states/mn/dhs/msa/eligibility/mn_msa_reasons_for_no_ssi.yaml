@@ -1,0 +1,166 @@
+- name: July 15 birthday starts age-based MSA in August.
+  period: 2026
+  input:
+    state_code: MN
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+  output:
+    # 256D.425 subd. 1 and 20 CFR 416.501 exclude July.
+    # $1,055 - ($994 - $20) = $81 for five months.
+    mn_msa_person:
+      2026-07: 0.0000
+      2026-08: 81.0000
+      2026-09: 81.0000
+      2026-10: 81.0000
+      2026-11: 81.0000
+      2026-12: 81.0000
+      2026: 405.0000
+
+- name: July 1 birthday attains age 65 on June 30.
+  period: 2026
+  input:
+    state_code: MN
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 1
+  output:
+    # July is payable under 20 CFR 416.120(c)(4) and 416.501.
+    mn_msa_person: {2026-07: 81.0000}  # $1,055 - ($994 - $20)
+
+- name: Pension alone exhausts SSI in the attainment month.
+  period: 2026
+  input:
+    state_code: MN
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    taxable_private_pension_income: {2026: 12_168}
+  output:
+    # $12,168 / 12 - $20 = $994, leaving $0 SSI.
+    mn_msa_person: {2026-07: 61.0000}  # $1,055 - $994
+
+- name: Unclaimed SSI would cover the full federal rate.
+  period: 2026
+  input:
+    state_code: MN
+    age: 70
+    takes_up_ssi_if_eligible: false
+  output:
+    # $994 - $0 remains payable, so 256D.425 subd. 1 excludes all 12 months.
+    mn_msa_person: 0.0000
+
+- name: A pension exhausts SSI even if the person does not claim it.
+  period: 2026
+  input:
+    state_code: MN
+    age: 70
+    takes_up_ssi_if_eligible: false
+    taxable_private_pension_income: {2026: 12_168}
+  output:
+    # $994 - ($12,168 / 12 - $20) = $0 SSI.
+    mn_msa_person: {2026-07: 61.0000}  # $1,055 - $994
+
+- name: Permanent residents need 40 qualifying quarters unless receiving SSI.
+  period: 2026
+  input:
+    people:
+      zero: &resident
+        age: 70
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 0
+      short: &short {<<: *resident, ssi_qualifying_quarters_earnings: 39}
+      qualified: {<<: *resident, ssi_qualifying_quarters_earnings: 40}
+      reported:
+        <<: *short
+        taxable_private_pension_income: 11_928
+        receives_ssi: true
+    marital_units: &residents
+      a: {members: [zero]}
+      b: {members: [short]}
+      c: {members: [qualified]}
+      d: {members: [reported]}
+    tax_units: *residents
+    spm_units: *residents
+    households:
+      a: {members: [zero], state_code: MN}
+      b: {members: [short], state_code: MN}
+      c: {members: [qualified], state_code: MN}
+      d: {members: [reported], state_code: MN}
+  output:
+    # 0 and 39 fail the quarters test. Both recipients get
+    # $1,055 - ($994 - $20) = $81 per month, or $972 per year.
+    # The reported recipient's pension is $11,928 / 12 = $994.
+    mn_msa_person:
+      2026-07: [0.0000, 0.0000, 81.0000, 81.0000]
+      2026: [0.0000, 0.0000, 972.0000, 972.0000]
+
+- name: Savings above the SSI limit still meet the Minnesota limit.
+  period: 2026
+  input:
+    state_code: MN
+    age: 70
+    ssi_countable_resources: 2_001
+  output:
+    # 256D.425 subd. 2(b) allows $2,001 through $10,000.
+    mn_msa_person: {2026-07: 1_055.0000}  # $1,055 - $0 income
+
+- name: One spouse declines SSI while the other receives it.
+  period: 2026
+  input:
+    people:
+      first: {age: 70, takes_up_ssi_if_eligible: false}
+      second: {age: 70}
+    marital_units: &couple
+      pair: {members: [first, second]}
+    tax_units: *couple
+    spm_units: *couple
+    households:
+      home: {members: [first, second], state_code: MN}
+  output:
+    # Only the recipient gets a share of ($1,582 - ($1,491 - $20)) / 2.
+    mn_msa_person: {2026-07: [0.0000, 55.5000]}
+
+- name: A single claimant gets the individual supplement.
+  period: 2026
+  input:
+    state_code: MN
+    age: 70
+  output:
+    mn_msa_person: {2026-07: 81.0000}  # $1,055 - ($994 - $20)
+
+- name: Declining SSI leaves the next household's payment intact.
+  period: 2026
+  input:
+    people:
+      declines: {age: 70, takes_up_ssi_if_eligible: false}
+      claims: {age: 70}
+    marital_units: &forward
+      a: {members: [declines]}
+      b: {members: [claims]}
+    tax_units: *forward
+    spm_units: *forward
+    households:
+      a: {members: [declines], state_code: MN}
+      b: {members: [claims], state_code: MN}
+  output:
+    # Only the claimant receives $1,055 - ($994 - $20).
+    mn_msa_person: {2026-07: [0.0000, 81.0000]}
+
+- name: Declining SSI leaves the preceding household's payment intact.
+  period: 2026
+  input:
+    people:
+      claims: {age: 70}
+      declines: {age: 70, takes_up_ssi_if_eligible: false}
+    marital_units: &reverse
+      a: {members: [claims]}
+      b: {members: [declines]}
+    tax_units: *reverse
+    spm_units: *reverse
+    households:
+      a: {members: [claims], state_code: MN}
+      b: {members: [declines], state_code: MN}
+  output:
+    # Only the claimant receives $1,055 - ($994 - $20).
+    mn_msa_person: {2026-07: [81.0000, 0.0000]}

@@ -3,7 +3,7 @@
 # accident and #9006 restored it. The rebate parameters have their own 2026
 # values, so a qualifying 2026 household must flow through the year-keyed list.
 
-- name: PA rebate flows into the aggregate in 2026
+- name: PA rebate including the homeowner supplement flows into the aggregate in 2026
   period: 2026
   input:
     people:
@@ -21,5 +21,18 @@
         members: [person1]
         state_code: PA
   output:
-    pa_property_tax_or_rent_rebate: 1_000
-    taxsim_state_property_tax_credit: 1_000
+    # $2,000 exceeds 15% of $8,550 ($1,282.50). Section 1304(a)(2)(ii)
+    # adds 50% of $1,000, so the sole credit is $1,000 + $500 = $1,500.
+    pa_property_tax_or_rent_rebate: 1_500
+    taxsim_state_property_tax_credit: 1_500
+
+- name: PA claim year check - the 2014 aggregate predates the rebate age threshold
+  period: 2014
+  input:
+    state_code: PA
+    county_str: YORK_COUNTY_PA
+    age: 35
+    employment_income: 12_000
+    real_estate_taxes: 3_400
+  output:
+    taxsim_state_property_tax_credit: 0.0000
