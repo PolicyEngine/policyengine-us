@@ -3,18 +3,25 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     co_resident_parent_indices,
     tax_unit_parent_indices,
 )
+from policyengine_us.variables.household.demographic.person.is_qualifying_relative_dependent import (
+    meets_qualifying_relative_income_test,
+)
 
 
 def _cannot_claim_earner(person, period, earner, candidate):
-    # IRC 152(c)(2): disability does not waive the relationship test.
-    # The only other person at home must be the earner's child.
+    # IRC 152(c)(2): disability does not waive the qualifying child
+    # relationship test. The caller checks qualifying relatives separately.
+    # The count identifies the payer only if every other member is a child.
     household = person.household
-    parent = earner & (person("own_children_in_household", period) == 1)
+    nb_persons = household.nb_persons()
+    parent = earner & (person("own_children_in_household", period) >= nb_persons - 1)
     home_id = household.members_entity_id
     same_home = person.tax_unit.max(where(earner, home_id, -1)) == home_id
-    excluded = (household.nb_persons() == 2) & person.tax_unit.any(parent)
+    excluded = (nb_persons >= 2) & person.tax_unit.any(parent)
     head = person("is_household_head", period)
     partner = person("is_unmarried_partner_of_household_head", period)
+    # In a two-person home the partner identifies the other member as head.
+    head = head | ((nb_persons == 2) & ~partner & household.any(partner))
     excluded |= (partner & person.tax_unit.any(head & earner)) | (
         head & person.tax_unit.any(partner & earner)
     )
@@ -134,8 +141,8 @@ class co_collegeinvest_subtraction(Variable):
         if has_input_for_period(tax_unit.simulation, "is_tax_unit_head", period):
             supplied = supplied | tax_unit.any(head)
 
-        # Gross income at the exemption amount rules out a qualifying relative
-        # (26 U.S.C. 152(d)(1)(B)). A permanently and totally disabled adult
+        # Gross income at the exemption amount normally rules out a qualifying
+        # relative (IRC 152(d)(1)(B)). A permanently and totally disabled adult
         # can still be a qualifying child at any age (152(c)(3)(B)).
         income = members("irs_gross_income", period).astype(float).round(2)
         income = where(members("is_tax_unit_head_or_spouse", period), income, 0)
@@ -156,9 +163,31 @@ class co_collegeinvest_subtraction(Variable):
         conflict = candidate & tax_unit.project(tax_unit.any(earner))
         if np.any(conflict):
             eligible = tax_unit.project(tax_unit.any(earner & disabled))
-            candidate &= ~conflict | (
-                eligible & ~_cannot_claim_earner(members, period, earner, conflict)
+            excluded = _cannot_claim_earner(members, period, earner, conflict)
+            # IRC 152(d)(4): even when the payer cannot claim the earner
+            # as a child, qualifying workshop wages can allow a relative.
+            workshop = (
+                earner & disabled & (members("sheltered_workshop_pay", period) > 0)
             )
+            if np.any(workshop):
+                relative = workshop & meets_qualifying_relative_income_test(
+                    members,
+                    period,
+                    parameters,
+                    income,
+                    limit,
+                    includes_care_benefits=True,
+                )
+                relative &= members(
+                    "tax_filer_provides_over_half_of_support", period
+                ) | members("is_claimed_under_multiple_support_agreement", period)
+                partner = members("is_unmarried_partner_of_household_head", period)
+                resident = members("lived_with_tax_filer_all_year", period) & members(
+                    "eitc_child_lived_with_taxpayer_more_than_half_year", period
+                )
+                relative &= ~tax_unit.project(tax_unit.any(partner)) | resident
+                excluded &= ~tax_unit.project(tax_unit.any(relative))
+            candidate &= ~conflict | (eligible & ~excluded)
         earner = where(tax_unit.project(tax_unit.any(candidate)), candidate, earner)
         filer = where(tax_unit.project(supplied), head & filers, earner)
         # Core can store false head flags here for another family's entry.

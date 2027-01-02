@@ -85,16 +85,11 @@ class md_poverty_line_credit_income_level(Variable):
         filer_is_dependent = tax_unit("head_or_spouse_is_dependent_elsewhere", period)
         exemptions = tax_unit("md_personal_exemptions_count", period)
         state_group = tax_unit.household("state_group_str", period)
-        guideline = tax_unit("tax_unit_fpg", period)
         # The Maryland resident booklet documents this rule for tax year 2025.
         if period.start.year >= 2025:
-            lost = tax_unit.sum(_earns_too_much(tax_unit.members, period, parameters))
-            size = tax_unit("tax_unit_size", period)
-            guideline = where(
-                lost > 0, fpg(size - lost, state_group, period, parameters), guideline
-            )
+            return fpg(exemptions, state_group, period, parameters)
         return where(
             filer_is_dependent,
             fpg(exemptions, state_group, period, parameters),
-            guideline,
+            tax_unit("tax_unit_fpg", period),
         )

@@ -52,26 +52,35 @@ class md_personal_exemptions_count(Variable):
         if period.start.year < 2025:
             return size - where(no_dependents, dependents, 0)
 
-        person = tax_unit.members
-        lost = person("is_tax_unit_dependent", period) & ~person(
-            "meets_irc_152_dependent_tests", period
-        )
-        # The federal test sees zero on blank rows beside an entered total.
-        if has_input_for_period(person.simulation, "dependent_gross_income", period):
-            lost = lost | _earns_too_much(person, period, parameters)
-
-        # A table without school columns cannot distinguish students from
-        # nonstudents. Preserve their existing exemption in the student ages.
-        if entered_values(person, "is_full_time_student", period) is None and not any(
-            has_input_for_period(person.simulation, name, period)
-            for name in (
-                "is_full_time_student",
-                "is_full_time_college_student",
-                "is_in_k12_school",
-                "is_in_secondary_school",
-            )
-        ):
-            ages = parameters(period).gov.irs.dependent.ineligible_age
-            age = person("age", period)
-            lost = lost & ((age < ages.non_student) | (age >= ages.student))
+        lost = disqualified_dependents(tax_unit.members, period, parameters)
         return size - where(no_dependents, dependents, tax_unit.sum(lost))
+
+
+def disqualified_dependents(person, period, parameters, over_limit=None):
+    """Claimed dependents who fail Maryland's IRC 152 tests from 2025."""
+    lost = person("is_tax_unit_dependent", period) & ~person(
+        "meets_irc_152_dependent_tests", period
+    )
+    # The federal test sees zero on blank rows beside an entered total.
+    if over_limit is None and has_input_for_period(
+        person.simulation, "dependent_gross_income", period
+    ):
+        over_limit = _earns_too_much(person, period, parameters)
+    if over_limit is not None:
+        lost = lost | over_limit
+
+    # A table without school columns cannot distinguish students from
+    # nonstudents. Preserve their existing exemption in the student ages.
+    if entered_values(person, "is_full_time_student", period) is None and not any(
+        has_input_for_period(person.simulation, name, period)
+        for name in (
+            "is_full_time_student",
+            "is_full_time_college_student",
+            "is_in_k12_school",
+            "is_in_secondary_school",
+        )
+    ):
+        ages = parameters(period).gov.irs.dependent.ineligible_age
+        age = person("age", period)
+        lost = lost & ((age < ages.non_student) | (age >= ages.student))
+    return lost

@@ -4,6 +4,9 @@ from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states.md.tax.income.credits.poverty_line.md_poverty_line_credit_income_level import (
     _earns_too_much,
 )
+from policyengine_us.variables.gov.states.md.tax.income.exemptions.md_personal_exemptions_count import (
+    disqualified_dependents,
+)
 
 
 def filing_status_for_standard_deduction(tax_unit, period, parameters):
@@ -21,8 +24,10 @@ def filing_status_for_standard_deduction(tax_unit, period, parameters):
         tax_unit, "filing_status", period
     )
     blank = ~reported(person, "dependent_gross_income", period)
-    lost = blank & _earns_too_much(person, period, parameters)
-    remaining = person("is_tax_unit_dependent", period) & ~lost
+    over_limit = _earns_too_much(person, period, parameters)
+    disqualified = disqualified_dependents(person, period, parameters, over_limit)
+    lost = blank & over_limit & disqualified
+    remaining = person("is_tax_unit_dependent", period) & ~disqualified
     separated = tax_unit.any(
         person("is_tax_unit_head_or_spouse", period) & person("is_separated", period)
     )

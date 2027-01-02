@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.md.tax.income.exemptions.md_personal_exemptions_count import (
+    disqualified_dependents,
+)
 
 
 class md_aged_dependent_exemption(Variable):
@@ -20,6 +23,8 @@ class md_aged_dependent_exemption(Variable):
         # These apply to dependents over the age of 65
         person = tax_unit.members
         dependent = person("is_tax_unit_dependent", period)
+        if period.start.year >= 2025:
+            dependent = dependent & ~disqualified_dependents(person, period, parameters)
         age = person("age", period)
         elderly = age >= p.age
         # § 10-211(b)(2) counts dependents "as defined in § 152 of the Internal

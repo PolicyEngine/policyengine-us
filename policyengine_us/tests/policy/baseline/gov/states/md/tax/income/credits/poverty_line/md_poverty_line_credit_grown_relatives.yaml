@@ -438,3 +438,179 @@
     md_personal_exemptions_count: [2, 1]
     md_income_tax: [0.0000, 661.9000]
     md_local_income_tax_before_refundable_credits: [0.0000, 481.2800]
+
+# IRC 152(d): 40% fails the support test, 51% passes. The second
+# return has two exemptions and wages below its HoH filing threshold.
+- name: Baltimore adult children with 40 and 51 percent support in 2025
+  keywords: [dated_repairs]
+  # $20,500 - $3,350 - $3,200 = $13,950. State $90 + .0475 × $10,950,
+  # city .032 × $13,950. The second guideline is $15,650 + $5,500.
+  period: 2025
+  input: &support_pair
+    <<: *pair
+    people:
+      a: &worker {<<: *parent, age: 50, employment_income: 20_500}
+      older: &unsupported {<<: *child, age: 27, employment_income: 1_000, share_of_care_and_support_costs_paid_by_tax_filer: 0.4}
+      b: *worker
+      younger: &supported {<<: *unsupported, share_of_care_and_support_costs_paid_by_tax_filer: 0.51}
+  output:
+    md_poverty_line_credit_income_level: [15_650.0000, 21_150.0000]
+    md_poverty_line_credit: [0.0000, 0.0000]
+    md_local_poverty_line_credit: [0.0000, 0.0000]
+    md_income_tax: [610.1250, 0.0000]
+    md_local_income_tax_before_refundable_credits: [446.4000, 0.0000]
+
+- name: Baltimore adult children with 51 and 40 percent support in 2025
+  keywords: [dated_repairs]
+  period: 2025
+  input: &support_reverse
+    <<: *reverse
+    people: {b: *worker, younger: *supported, a: *worker, older: *unsupported}
+  output:
+    md_income_tax: [0.0000, 610.1250]
+    md_local_income_tax_before_refundable_credits: [0.0000, 446.4000]
+
+- name: Baltimore adult children with 40 and 51 percent support in 2026
+  keywords: [dated_repairs]
+  # $20,500 - $3,400 - $3,200 = $13,900. State $90 + .0475 × $10,900,
+  # city .032 × $13,900. The second guideline is $15,960 + $5,680.
+  period: 2026
+  input: *support_pair
+  output:
+    md_poverty_line_credit_income_level: [15_960.0000, 21_640.0000]
+    md_poverty_line_credit: [0.0000, 0.0000]
+    md_local_poverty_line_credit: [0.0000, 0.0000]
+    md_income_tax: [607.7500, 0.0000]
+    md_local_income_tax_before_refundable_credits: [444.8000, 0.0000]
+
+- name: Baltimore adult children with 51 and 40 percent support in 2026
+  keywords: [dated_repairs]
+  period: 2026
+  input: *support_reverse
+  output:
+    md_income_tax: [0.0000, 607.7500]
+    md_local_income_tax_before_refundable_credits: [0.0000, 444.8000]
+
+- name: Baltimore parents with blank gross and reported gross of 6300, 6500 or 5199
+  keywords: [dated_repairs]
+  # IRC 152(d): $7,000 fails even when blank. Only $5,199 < $5,200
+  # preserves HoH under IRC 2(b). Single taxable amounts are wages less
+  # $3,350 + $3,200, or $18,450 and $73,450. HoH has $25,000 - $6,700
+  # - $6,400 = $11,900. State $90 + 4.75% above $3,000, city 3.2%.
+  period: 2025
+  input:
+    people:
+      a: &low_wage {<<: *worker, employment_income: 25_000}
+      b: &unreported {<<: *child, age: 27, employment_income: 7_000}
+      c: &reported63 {<<: *child, age: 25, employment_income: 6_300, dependent_gross_income: 6_300}
+      d: &high_wage {<<: *worker, employment_income: 80_000}
+      e: *unreported
+      f: &reported65 {<<: *child, age: 25, employment_income: 6_500, dependent_gross_income: 6_500}
+      g: *low_wage
+      h: *unreported
+      i: &below_limit {<<: *child, age: 25, employment_income: 5_199, dependent_gross_income: 5_199}
+    marital_units: &individuals
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      h: {members: [h]}
+      i: {members: [i]}
+    tax_units:
+      low: &low_unit {members: [a, b, c]}
+      high: &high_unit {members: [d, e, f]}
+      eligible: &eligible_unit {members: [g, h, i]}
+    households:
+      low: &low_city {<<: *city, members: [a, b, c]}
+      high: &high_city {<<: *city, members: [d, e, f]}
+      eligible: &eligible_city {<<: *city, members: [g, h, i]}
+  output:
+    md_minimum_filing_level: [15_750.0000, 15_750.0000, 23_625.0000]
+    md_standard_deduction: [3_350.0000, 3_350.0000, 6_700.0000]
+    md_income_tax: [823.8750, 3_436.3750, 512.7500]
+    md_local_income_tax_before_refundable_credits: [590.4000, 2_350.4000, 380.8000]
+
+- name: Baltimore qualifying relative before two families with no qualifying relatives
+  keywords: [dated_repairs]
+  period: 2025
+  input:
+    people:
+      g: *low_wage
+      h: *unreported
+      i: *below_limit
+      d: *high_wage
+      e: *unreported
+      f: *reported65
+      a: *low_wage
+      b: *unreported
+      c: *reported63
+    marital_units: *individuals
+    tax_units: {eligible: *eligible_unit, high: *high_unit, low: *low_unit}
+    households: {eligible: *eligible_city, high: *high_city, low: *low_city}
+  output:
+    md_income_tax: [512.7500, 3_436.3750, 823.8750]
+    md_local_income_tax_before_refundable_credits: [380.8000, 2_350.4000, 590.4000]
+
+- name: Baltimore filer with a 72-year-old parent receiving 50000 Social Security
+  keywords: [dated_repairs]
+  # IRC 86: $4,000 + .5 × $50,000 = $29,000. Taxable benefits are
+  # .5 × ($29,000 - $25,000) = $2,000. Gross $6,000 fails IRC 152(d).
+  # No § 10-211(b)(2) exemption. $73,450 taxable as above.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      parent: *high_wage
+      child: &senior {<<: *child, age: 72, is_parent_of_filer_or_spouse: true, employment_income: 4_000, social_security_retirement: 50_000}
+  output:
+    md_aged_dependent_exemption: 0.0000
+    md_income_tax: 3_436.3750
+    md_local_income_tax_before_refundable_credits: 2_350.4000
+
+- name: Baltimore parent with computed gross of 6000 before parent reporting 5000
+  keywords: [dated_repairs]
+  # $46,000 benefits give $1,000 taxable, so $5,000 < $5,200.
+  # $80,000 - $6,700 - 3 × $3,200 = $63,700 including the aged exemption.
+  period: 2025
+  input:
+    <<: *pair
+    people:
+      a: *high_wage
+      older: *senior
+      b: *high_wage
+      younger: &qualifying_senior {<<: *senior, social_security_retirement: 46_000, dependent_gross_income: 5_000}
+  output:
+    md_aged_dependent_exemption: [0.0000, 3_200.0000]
+    md_income_tax: [3_436.3750, 2_973.2500]
+    md_local_income_tax_before_refundable_credits: [2_350.4000, 2_038.4000]
+
+- name: Baltimore parent reporting 5000 before parent with computed gross of 6000
+  keywords: [dated_repairs]
+  period: 2025
+  input:
+    <<: *reverse
+    people: {b: *high_wage, younger: *qualifying_senior, a: *high_wage, older: *senior}
+  output:
+    md_aged_dependent_exemption: [3_200.0000, 0.0000]
+    md_income_tax: [2_973.2500, 3_436.3750]
+    md_local_income_tax_before_refundable_credits: [2_038.4000, 2_350.4000]
+
+- name: Baltimore adult children with 40 percent support with and without a multiple support agreement
+  # IRC 152(d)(3) allows the first claim. $20,500 is below the two-person
+  # guideline of $15,650 + $5,500 = $21,150, leaving no tax.
+  # Without an agreement 40% fails. $20,500 - $3,350 - $3,200 = $13,950.
+  # State $90 + 4.75% x $10,950 = $610.1250, city 3.2% x $13,950 = $446.4000.
+  period: 2025
+  input:
+    <<: *support_pair
+    people:
+      a: *worker
+      older: {<<: *unsupported, is_claimed_under_multiple_support_agreement: true}
+      b: *worker
+      younger: *unsupported
+  output:
+    md_income_tax: [0.0000, 610.1250]
+    md_local_income_tax_before_refundable_credits: [0.0000, 446.4000]

@@ -1,0 +1,228 @@
+# IRC 152(d)(1)(B), (4): $7,000 - $7,000 = $0 < $4,400 in 2022.
+# The supporting adult paid $20,000 for each of two beneficiaries.
+# C.R.S. 39-22-104(4)(i)(II): min($40,000, 2 x $20,000) = $40,000.
+# Without the exclusion $7,000 >= $4,400 and one limit gives $20,000.
+- name: Disabled parent supported by an adult child
+  period: 2022
+  input: &single
+    people:
+      a: &parent
+        age: 56
+        own_children_in_household: 1
+        employment_income: 7_000
+        sheltered_workshop_pay: 7_000
+        is_permanently_and_totally_disabled: true
+        investment_in_529_plan_indv: 1_200
+        count_529_contribution_beneficiaries: 1
+        share_of_care_and_support_costs_paid_by_tax_filer: 0.6
+      b: &payer {age: 31, investment_in_529_plan_indv: 40_000, count_529_contribution_beneficiaries: 2}
+    marital_units: &adults {a: {members: [a]}, b: {members: [b]}}
+    tax_units:
+      first: &return {members: [a, b], filing_status: SINGLE, investment_in_529_plan: 40_000}
+    households:
+      first: &home {members: [a, b], state_code: CO}
+  output: &two {co_collegeinvest_subtraction: 40_000.0000}
+
+- name: Disabled parent before a parent without workshop pay
+  period: 2022
+  input: &pair
+    people: {a: *parent, b: *payer, c: &regular {<<: *parent, sheltered_workshop_pay: 0}, d: *payer}
+    marital_units: &four {<<: *adults, c: {members: [c]}, d: {members: [d]}}
+    tax_units: {first: *return, second: &other {<<: *return, members: [c, d]}}
+    households: {first: *home, second: &next {<<: *home, members: [c, d]}}
+  output: &forward {co_collegeinvest_subtraction: [40_000.0000, 20_000.0000]}
+
+- name: Disabled parent after a parent without workshop pay
+  period: 2022
+  input: &reverse
+    people: {c: *regular, d: *payer, a: *parent, b: *payer}
+    marital_units: *four
+    tax_units: {second: *other, first: *return}
+    households: {second: *next, first: *home}
+  output: &back {co_collegeinvest_subtraction: [20_000.0000, 40_000.0000]}
+
+- name: Disabled parent with two children including the adult payer
+  period: 2022
+  input:
+    people: {a: &both {<<: *parent, own_children_in_household: 2}, b: *payer, e: &child {age: 15}}
+    marital_units: {<<: *adults, e: {members: [e]}}
+    tax_units: {first: &family {<<: *return, members: [a, b, e], filing_status: HEAD_OF_HOUSEHOLD}}
+    households: {first: &three {<<: *home, members: [a, b, e]}}
+  output: *two
+
+- name: Two children before ordinary wages
+  period: 2022
+  input:
+    people: {a: *both, b: *payer, e: *child, c: *regular, d: *payer}
+    marital_units: &five {<<: *four, e: {members: [e]}}
+    tax_units: {first: *family, second: *other}
+    households: {first: *three, second: *next}
+  output: *forward
+
+- name: Two children after ordinary wages
+  period: 2022
+  input:
+    people: {c: *regular, d: *payer, a: *both, b: *payer, e: *child}
+    marital_units: *five
+    tax_units: {second: *other, first: *family}
+    households: {second: *next, first: *three}
+  output: *back
+
+- name: Payer marked as unmarried partner
+  period: 2022
+  input:
+    <<: *single
+    people: {a: &worker {<<: *parent, own_children_in_household: 0}, b: &partner {<<: *payer, is_unmarried_partner_of_household_head: true}}
+  output: *two
+
+- name: Payer marked as partner before ordinary wages
+  period: 2022
+  input:
+    <<: *pair
+    people: {a: *worker, b: *partner, c: *regular, d: *payer}
+  output: *forward
+
+- name: Payer marked as partner after ordinary wages
+  period: 2022
+  input:
+    <<: *reverse
+    people: {c: *regular, d: *payer, a: *worker, b: *partner}
+  output: *back
+
+- name: Earner marked as unmarried partner
+  period: 2022
+  input:
+    <<: *single
+    people: {a: &marked {<<: *worker, is_unmarried_partner_of_household_head: true}, b: *payer}
+  output: *two
+
+- name: Earner marked as partner before ordinary wages
+  period: 2022
+  input:
+    <<: *pair
+    people: {a: *marked, b: *payer, c: *regular, d: *payer}
+  output: *forward
+
+- name: Earner marked as partner after ordinary wages
+  period: 2022
+  input:
+    <<: *reverse
+    people: {c: *regular, d: *payer, a: *marked, b: *payer}
+  output: *back
+
+# $7,000 - $1,700.01 = $5,299.99 < $5,300. Two limits in 2026
+# allow min($40,000, 2 x $26,200) = $40,000. Without workshop pay
+# $7,000 >= $5,300, so one limit gives min($40,000, $26,200) = $26,200.
+- name: Parent one cent below the 2026 limit
+  period: 2026
+  input:
+    <<: *single
+    people: {a: &below {<<: *parent, sheltered_workshop_pay: 1_700.01}, b: *payer}
+  output: *two
+
+- name: Parent without workshop pay in 2026
+  period: 2026
+  input:
+    <<: *single
+    people: {a: *regular, b: *payer}
+  output: &one {co_collegeinvest_subtraction: 26_200.0000}
+
+- name: Parent below the limit before ordinary wages
+  period: 2026
+  input:
+    <<: *pair
+    people: {a: *below, b: *payer, c: *regular, d: *payer}
+  output: &first {co_collegeinvest_subtraction: [40_000.0000, 26_200.0000]}
+
+- name: Parent below the limit after ordinary wages
+  period: 2026
+  input:
+    <<: *reverse
+    people: {c: *regular, d: *payer, a: *below, b: *payer}
+  output: &last {co_collegeinvest_subtraction: [26_200.0000, 40_000.0000]}
+
+- name: Partner one cent below the 2026 limit
+  period: 2026
+  input:
+    <<: *single
+    people: {a: &partial {<<: *marked, sheltered_workshop_pay: 1_700.01}, b: *payer}
+  output: *two
+
+- name: Partner below the limit before ordinary wages
+  period: 2026
+  input:
+    <<: *pair
+    people: {a: *partial, b: *payer, c: *regular, d: *payer}
+  output: *first
+
+- name: Partner below the limit after ordinary wages
+  period: 2026
+  input:
+    <<: *reverse
+    people: {c: *regular, d: *payer, a: *partial, b: *payer}
+  output: *last
+
+# $7,000 - $1,700 = $5,300 and $7,000 - $1,699.99 = $5,300.01.
+# Neither is below $5,300. Both returns have one $26,200 limit.
+- name: Parent at the 2026 limit and partner one cent above
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      a: {<<: *parent, sheltered_workshop_pay: 1_700}
+      b: *payer
+      c: {<<: *marked, sheltered_workshop_pay: 1_699.99}
+      d: *payer
+  output:
+    co_collegeinvest_subtraction: [26_200.0000, 26_200.0000]
+
+- name: Parent one cent below the 2022 limit and partner exactly at it
+  # $7,000 - $2,600.01 = $4,399.99 allows 2 x $20,000 = $40,000.
+  # $7,000 - $2,600 = $4,400 fails the strict test, leaving 1 x $20,000.
+  period: 2022
+  input:
+    <<: *pair
+    people:
+      a: {<<: *parent, sheltered_workshop_pay: 2_600.01}
+      b: *payer
+      c: {<<: *marked, sheltered_workshop_pay: 2_600}
+      d: *payer
+  output: *forward
+
+- name: Parent one cent above the 2022 limit
+  # $7,000 - $2,599.99 = $4,400.01 > $4,400, leaving 1 x $20,000.
+  period: 2022
+  input:
+    <<: *single
+    people: {a: {<<: *parent, sheltered_workshop_pay: 2_599.99}, b: *payer}
+  output: {co_collegeinvest_subtraction: 20_000.0000}
+
+- name: Parent without workshop pay in 2022
+  # $7,000 >= $4,400, so min($40,000, 1 x $20,000) = $20,000.
+  period: 2022
+  input:
+    <<: *single
+    people: {a: *regular, b: *payer}
+  output: {co_collegeinvest_subtraction: 20_000.0000}
+
+- name: Partner paying for two beneficiaries one cent below the 2026 income limit for the earner
+  # $7,000 - $1,700.01 < $5,300, so min($40,000, 2 x $26,200) = $40,000.
+  period: 2026
+  input:
+    <<: *single
+    people: {a: &unmarked {<<: *worker, sheltered_workshop_pay: 1_700.01}, b: *partner}
+  output: *two
+
+- name: Partner payer before ordinary wages in 2026
+  period: 2026
+  input:
+    <<: *pair
+    people: {a: *unmarked, b: *partner, c: *regular, d: *payer}
+  output: *first
+
+- name: Partner payer after ordinary wages in 2026
+  period: 2026
+  input:
+    <<: *reverse
+    people: {c: *regular, d: *payer, a: *unmarked, b: *partner}
+  output: *last
