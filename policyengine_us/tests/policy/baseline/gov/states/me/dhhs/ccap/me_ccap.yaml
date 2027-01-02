@@ -320,3 +320,49 @@
     # Benefit = min(833.33, 1,300) = $833.33.
     # Benefit capped at expenses, NOT inflated by negative income.
     me_ccap: 833.33
+
+- name: Cumberland siblings with blank or full schedules beside a family without a category.
+  keywords: [dated_five]
+  period: 2024
+  input: &centers
+    people:
+      p: &worker {age: 30, employment_income: 18_000, weekly_hours_worked_before_lsr: 40}
+      c: &full {age: 4, immigration_status: CITIZEN, me_ccap_provider_type: LICENSED_CENTER, me_ccap_time_category: FULL_TIME}
+      b: &school {age: 8, immigration_status: CITIZEN, me_ccap_provider_type: LICENSED_CENTER}
+      q: *worker
+      d: *full
+      e: {<<: *school, childcare_hours_per_week: 35}
+      r: *worker
+      f: &daily {<<: *school, age: 4, childcare_hours_per_day: 7, childcare_days_per_week: 5}
+      g: *school
+    tax_units:
+      a: &one {members: [p, c, b]}
+      b: &two {members: [q, d, e]}
+      c: &three {members: [r, f, g]}
+    spm_units:
+      a: &blank {<<: *one, spm_unit_pre_subsidy_childcare_expenses: 32_000}
+      b: &scheduled {<<: *two, spm_unit_pre_subsidy_childcare_expenses: 32_000}
+      c: &no_category {<<: *three, spm_unit_pre_subsidy_childcare_expenses: 32_000}
+    households:
+      a: &county {<<: *one, state_code: ME, county_str: CUMBERLAND_COUNTY_ME}
+      b: {<<: *county, members: [q, d, e]}
+      c: {<<: *county, members: [r, f, g]}
+  output:
+    # Zero fee. July uses (263.08 + 135, 180 or 45) x 52/12.
+    # August uses (300 + 160.50, 214 or 53.50) x 52/12.
+    # Only the blank sibling beside an entered category defaults to part time.
+    me_ccap:
+      2024-07: [1_725.0133, 1_920.0133, 1_335.0133]
+      2024-08: [1_995.5000, 2_227.3333, 1_531.8333]
+
+- name: Cumberland family with no category before scheduled and blank siblings.
+  keywords: [dated_five]
+  period: 2024
+  input:
+    <<: *centers
+    spm_units: {c: *no_category, b: *scheduled, a: *blank}
+  output:
+    # Quarter, full and part-time school rates plus preschool, times 52/12.
+    me_ccap:
+      2024-07: [1_335.0133, 1_920.0133, 1_725.0133]
+      2024-08: [1_531.8333, 2_227.3333, 1_995.5000]
