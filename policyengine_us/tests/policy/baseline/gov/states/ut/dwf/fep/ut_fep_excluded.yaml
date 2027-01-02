@@ -141,3 +141,119 @@
       f: {members: [p, q, c, other], state_code: UT}
   output:
     ut_fep: 7944.0000  # 12 * 662 for the three family members
+
+- name: An absent parent ID leaves room for the resident parent alongside a stepparent
+  keywords: [family_membership]
+  period: 2026
+  input:
+    people:
+      p: {age: 35, person_id: 1}
+      spouse: {age: 33, person_id: 2, own_children_in_household: 0}
+      worker: {age: 34, person_id: 3, own_children_in_household: 1, employment_income: 24000}
+      c: {age: 6, person_id: 4, parent_1_id: 1, parent_2_id: 99}
+      q: {age: 35, person_id: 1}
+      partner: {age: 33, person_id: 2, own_children_in_household: 0}
+      other: {age: 34, person_id: 3, own_children_in_household: 1}
+      d: {age: 6, person_id: 4, parent_1_id: 98, parent_2_id: 1}
+    tax_units:
+      f: {members: [p, spouse, c]}
+      w: {members: [worker]}
+      g: {members: [q, partner, d]}
+      o: {members: [other]}
+    spm_units:
+      f: {members: [p, spouse, worker, c]}
+      g: {members: [q, partner, other, d]}
+    households:
+      f: {members: [p, spouse, worker, c], state_code: UT}
+      g: {members: [q, partner, other, d], state_code: UT}
+  output:
+    # R986-200-205(1) includes both parents and the spouse. Table 1 pays
+    # 12 * 775 without income. (24000 / 12 - 100) / 2 = 950 exceeds 775.
+    ut_fep: [0.0000, 9300.0000]
+
+- name: Negative school verification excludes the 18-year-old alongside another nonparent
+  keywords: [family_membership]
+  period: 2026
+  input:
+    people:
+      p: {age: 35, person_id: 1}
+      c: {age: 6, person_id: 2, parent_1_id: 1}
+      a: {age: 33, person_id: 3, own_children_in_household: 0, employment_income: 7056}
+      student:
+        age: 18
+        person_id: 4
+        own_children_in_household: 0
+        is_in_secondary_school: true
+        ut_fep_school_completion_verified:
+          2026-01: NOT_VERIFIED
+          2026-02: NOT_VERIFIED
+          2026-03: NOT_VERIFIED
+          2026-04: NOT_VERIFIED
+          2026-05: NOT_VERIFIED
+          2026-06: NOT_VERIFIED
+          2026-07: NOT_VERIFIED
+          2026-08: NOT_VERIFIED
+          2026-09: NOT_VERIFIED
+          2026-10: NOT_VERIFIED
+          2026-11: NOT_VERIFIED
+          2026-12: NOT_VERIFIED
+    tax_units:
+      f: {members: [p, c]}
+      a: {members: [a]}
+      s: {members: [student]}
+    spm_units:
+      f: {members: [p, c, a, student]}
+    households:
+      f: {members: [p, c, a, student], state_code: UT}
+  output:
+    # Neither outside adult contributes income. Table 1 pays 12 * 531.
+    ut_fep: 6372.0000
+
+- name: Monthly school verification matters only at age 18
+  keywords: [family_membership]
+  period: 2026-01
+  input:
+    people:
+      p: {age: {2026: 35}, person_id: {2026: 1}}
+      c: {age: {2026: 6}, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      pupil:
+        age: {2026: 18}
+        monthly_age: {2026-01: 17, 2026-02: 18, 2026-03: 18, 2026-04: 19}
+        person_id: {2026: 3}
+        own_children_in_household: {2026: 0}
+        is_in_secondary_school: {2026: true}
+        ut_fep_school_completion_verified:
+          2026-01: NOT_VERIFIED
+          2026-02: VERIFIED
+          2026-03: NOT_VERIFIED
+          2026-04: VERIFIED
+    tax_units:
+      f: {members: [p, c]}
+      s: {members: [pupil]}
+    spm_units:
+      f: {members: [p, c, pupil]}
+    households:
+      f: {members: [p, c, pupil], state_code: {2026: UT}}
+  output:
+    # Table 1 pays 662 for three at 17 and verified 18, 531 for two
+    # at unverified 18 and at 19 even with a positive answer.
+    ut_fep: {2026-01: 662.0000, 2026-02: 662.0000, 2026-03: 531.0000, 2026-04: 531.0000}
+
+- name: Annual support belongs to the sole included adult on a separate return
+  keywords: [family_membership]
+  period: 2026
+  input:
+    people:
+      p: {age: 35, person_id: 1, employment_income: 4800, child_support_expense: 1572}
+      c: {age: 6, person_id: 2, parent_1_id: 1}
+      a: {age: 33, person_id: 3, own_children_in_household: 0}
+    tax_units:
+      f: {members: [p, c]}
+      a: {members: [a]}
+    spm_units:
+      f: {members: [p, c, a]}
+    households:
+      f: {members: [p, c, a], state_code: UT}
+  output:
+    # DWS 441-4 and Table 1. 12 * (531 - (4800 / 12 - 100) / 2 + 1572 / 12).
+    ut_fep: 6144.0000
