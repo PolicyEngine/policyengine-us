@@ -129,6 +129,17 @@ class ssi_counts_pay_by_month(Variable):
                 counts &= ~person(name, month)
             category = person("ia_ssa_category", month)
             counts &= category == category.possible_values.REGULAR
+        if np.any(mn & counts):
+            # 20 CFR 416.420(a) and Combined Manual 0022.06 apply November
+            # and December wages to January and February of the next year.
+            wages = [
+                person("monthly_employment_income", month).astype(np.float64)
+                for month in period.get_subperiods(MONTH)
+            ]
+            earlier = sum(wages[:10])
+            late = max_(wages[10], wages[11])
+            rate = parameters(period).gov.ssa.ssi.amount.individual
+            counts &= ~mn | (earlier > 0) | (late > 2 * rate)
         return counts
 
 
