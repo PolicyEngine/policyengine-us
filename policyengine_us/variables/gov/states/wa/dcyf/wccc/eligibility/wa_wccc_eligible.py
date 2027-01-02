@@ -128,9 +128,15 @@ def _has_idle_second_parent(spm_unit, period, parameters):
         )
         | person("is_full_time_college_student", year)
         # WAC 110-15-0045(1)(e)(ii) asks for work or work-study beside part-time
-        # courses. Approved hours count both. Part-time college alone keeps the
-        # aid only where no adult of the home is outside the family.
-        | (person("is_part_time_college_student", year) & ~person.spm_unit.any(outside))
+        # courses. Do not extend the existing part-time-only allowance to
+        # families qualifying through farm work or an excluded relative.
+        | (
+            person("is_part_time_college_student", year)
+            & ~person.spm_unit.any(outside)
+            & ~person.spm_unit.any(
+                asked & (person("farm_operations_income", year) != 0)
+            )
+        )
         | person("four_year_college_student", year)
         | person("technical_institution_student", year)
         | person("is_snap_work_incentive_student", year)
