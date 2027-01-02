@@ -1,0 +1,1 @@
+Keep the SNAP heating and cooling allowance until recertification for households certified before July 4, 2025 that report qualifying energy assistance, through June 2026 at the latest. For a Texas worker earning $1,200 a month with $800 rent including heat, this adds $462 in 2025 and up to $576 in 2026.

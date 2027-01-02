@@ -6,10 +6,12 @@ description: The following states give the Standard Utility Allowance to a house
 # has_snap_qualifying_energy_assistance records each qualifying month.
 # The law requires an elderly or disabled member from July 4, 2025. The model
 # reads heat_and_eat_requires_elderly_disabled at the start of each month,
-# so August 2025 is the first month with this condition. For households
-# certified before July 4, only Georgia and Kentucky have verified periods
-# in heat_and_eat_until_recertification. Elsewhere the condition applies
-# from August even before the next recertification.
+# so August 2025 is the first month with this condition. Through June 2026,
+# a household without such a member can report true in any participating
+# state only if certified before July 4, 2025. Enter false from the first
+# month of a new application on or after July 4, from recertification, or
+# from an earlier cutoff if the state knows the household's utility costs
+# and ends the allowance, as USDA permits.
 AK:
   2010-01-01: false
   2021-10-01: true

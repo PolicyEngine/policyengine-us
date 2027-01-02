@@ -1,0 +1,168 @@
+# Texas through September 2025: 1,200 - 240 - 204 = 756.
+# Shelter is min(712, 800 + 434 - 378) = 712. Net 44 gives 292 - 14 = 278.
+# Without SUA, deduct 422. Net 334 gives 292 - 101 = 191.
+# October 2025 through September 2026: 1,200 - 240 - 209 = 751.
+# Shelter is min(744, 800 + 445 - 375.50) = 744. Net 7 gives 298 - 3 = 295.
+# Without SUA, deduct 424.50. Net 326.50 rounds to 327, giving 298 - 99 = 199.
+# 9 x 278 + 3 x 295 = 3,387.
+- name: Texas keeps the allowance for a worker certified before July 4
+  period: 2025
+  input: &worker
+    state_code: TX
+    age: 40
+    weekly_hours_worked_before_lsr: 30
+    employment_income: 14_400
+    rent: 9_600
+    heating_type: NATURAL_GAS
+    heat_expense_included_in_rent: true
+    has_snap_qualifying_energy_assistance: true
+  output:
+    snap:
+      2025-08: 278
+      2025-09: 278
+      2025-10: 295
+      2025-12: 295
+      2025: 3_387
+
+# In October 2026, 1,200 - 240 - 217 = 743. Deduct 800 - 371.50.
+# Net 314.50 rounds to 315, giving 306 - 95 = 211.
+# 6 x 295 + 3 x 199 + 3 x 211 = 3,000.
+- name: Texas ends the twelve-month transition after June 2026
+  period: 2026
+  input: *worker
+  output:
+    snap_utility_allowance_type:
+      2026-06: SUA
+      2026-07: NONE
+    snap:
+      2026-01: 295
+      2026-06: 295
+      2026-07: 199
+      2026-09: 199
+      2026-10: 211
+      2026: 3_000
+
+- name: A Texas applicant in September has no qualifying months
+  period: 2025
+  input:
+    <<: *worker
+    has_snap_qualifying_energy_assistance:
+      2025-09: false
+      2025-10: false
+      2025-11: false
+      2025-12: false
+  output:
+    snap:
+      2025-09: 191
+      2025-10: 199
+
+- name: A Texas worker omitting assistance gets no SUA
+  period: 2025
+  input:
+    state_code: TX
+    age: 40
+    weekly_hours_worked_before_lsr: 30
+    employment_income: 14_400
+    rent: 9_600
+    heating_type: NATURAL_GAS
+    heat_expense_included_in_rent: true
+  output:
+    snap:
+      2025-08: 191
+
+- name: Explicit defaults for the entire year give the same Texas benefit
+  period: 2025
+  input:
+    <<: *worker
+    has_snap_qualifying_energy_assistance: -1
+  output:
+    snap:
+      2025-08: 191
+
+- name: December recertification ends the Texas allowance that month
+  period: 2025
+  input:
+    <<: *worker
+    has_snap_qualifying_energy_assistance:
+      2025: true
+      2025-12: false
+  output:
+    snap:
+      2025-11: 295
+      2025-12: 199
+
+# Net 1,400 - 204 - (800 + 434 - 598) = 560. SNAP is 292 - 168 = 124.
+- name: An elderly Texas renter still qualifies in August
+  period: 2025
+  input:
+    <<: *worker
+    age: 70
+    weekly_hours_worked_before_lsr: 0
+    employment_income: 0
+    social_security_retirement: 16_800
+  output:
+    snap:
+      2025-08: 124
+
+- name: Only the first Texas worker was certified before July 4
+  period: 2025
+  input: &pair
+    state_code: [TX, TX]
+    age: [40, 40]
+    weekly_hours_worked_before_lsr: [30, 30]
+    employment_income: [14_400, 14_400]
+    rent: [9_600, 9_600]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    heat_expense_included_in_rent: [true, true]
+    has_snap_qualifying_energy_assistance: [true, false]
+  output:
+    snap:
+      2025-09: [278, 191]
+      2025-10: [295, 199]
+
+- name: Only the second Texas worker was certified before July 4
+  period: 2025
+  input:
+    <<: *pair
+    has_snap_qualifying_energy_assistance: [false, true]
+  output:
+    snap:
+      2025-09: [191, 278]
+      2025-10: [199, 295]
+
+# California reads the qualifying month. Hawaii has no modeled SUA.
+- name: California distinguishes ongoing coverage from a new application
+  period: 2026
+  input:
+    <<: *pair
+    state_code: [CA, CA]
+  output:
+    snap_utility_allowance_type:
+      2026-01: [SUA, NONE]
+
+- name: Hawaii remains outside the transition
+  period: 2026
+  input:
+    <<: *worker
+    state_code: HI
+  output:
+    snap_utility_allowance_type:
+      2026-01: NONE
+
+# Both states already allow the remainder of a twelve-month certification.
+- name: Georgia and Kentucky retain coverage in August 2025
+  period: 2025
+  input: &manuals
+    <<: *pair
+    state_code: [GA, KY]
+    has_snap_qualifying_energy_assistance: [true, true]
+  output:
+    snap_utility_allowance_type:
+      2025-08: [SUA, SUA]
+
+- name: Georgia and Kentucky require a qualifying member in July 2026
+  period: 2026
+  input: *manuals
+  output:
+    snap_utility_allowance_type:
+      2026-07: [NONE, NONE]

@@ -1,9 +1,8 @@
 description: These states keep the Standard Utility Allowance for energy assistance until the next recertification of a household without an elderly or disabled member under the Supplemental Nutrition Assistance Program.
-# Only Georgia and Kentucky's certification periods have been checked. In every
-# other state the model requires an elderly or disabled member for the energy
-# assistance allowance from August 2025, the first full month after the law.
-# The monthly entry has_snap_qualifying_energy_assistance says
-# how long the assistance counts for a household.
+# The federal twelve-month certification limit applies across states that read
+# has_snap_qualifying_energy_assistance. The monthly entry records when the
+# household recertifies or the state ends the allowance earlier. The model
+# cannot identify reservation households with a 24-month certification.
 values:
   2010-01-01: []
   # Since this date, the law asks for an elderly or disabled member
@@ -12,17 +11,67 @@ values:
   # before at its next recertification. Georgia's manual asks for the member only from
   # November 1, 2025 (MT-85); the model uses the law's date for Georgia too.
   2025-07-04:
+    - AK
+    - AL
+    - AR
+    - AZ
+    - CA
+    - CO
+    - CT
+    - DC
+    - DE
+    - FL
     - GA
+    - IA
+    - ID
+    - IL
+    - IN
+    - KS
     - KY
-  # Georgia (Chart 3105.1, MT-82) and Kentucky (MS 6600) certify these households for 12
-  # months at most. So June 2026 is the last month of a period that was certified before
-  # July 4, 2025.
+    - LA
+    - MA
+    - MD
+    - ME
+    - MI
+    - MN
+    - MO
+    - MS
+    - MT
+    - NC
+    - ND
+    - NE
+    - NH
+    - NJ
+    - NM
+    - NV
+    - NY
+    - OH
+    - OK
+    - OR
+    - PA
+    - RI
+    - SC
+    - SD
+    - TN
+    - TX
+    - UT
+    - VA
+    - VT
+    - WA
+    - WI
+    - WV
+    - WY
+  # Under 7 CFR 273.10(f), a twelve-month period certified before July 4, 2025
+  # ends by June 2026. Georgia (Chart 3105.1, MT-82) and Kentucky (MS 6600)
+  # specify the same twelve-month limit for these households.
   2026-07-01: []
 metadata:
   unit: list
   period: month
   label: SNAP states keeping the standard utility allowance for energy assistance until recertification
   reference:
+    - title: 7 CFR 273.10(f) - Certification periods
+      href: https://www.law.cornell.edu/cfr/text/7/273.10#f
     - title: USDA FNS, SNAP Implementation of the One Big Beautiful Bill Act of 2025 - Treatment of Energy Assistance Payments, August 29, 2025 (archived February 21, 2026)
       href: https://web.archive.org/web/20260221193826/https://www.fns.usda.gov/snap/admin/energy-assistance-payments
     - title: Georgia SNAP Manual Transmittal 85, effective November 1, 2025

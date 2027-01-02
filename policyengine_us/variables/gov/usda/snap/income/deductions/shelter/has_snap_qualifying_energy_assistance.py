@@ -17,7 +17,12 @@ class has_snap_qualifying_energy_assistance(Variable):
         "next January. For an approval in the year before, enter true for the months "
         "in which it still counts. From August 2025 to June 2026, an entry of true for "
         "a household without an elderly or disabled member is only for one that was "
-        "certified before July 4, 2025. Enter false from its next recertification. "
+        "certified before July 4, 2025. In every state that reads this entry, "
+        "enter false for households without such a member from their first month "
+        "if they applied on or after July 4, 2025, or from their next recertification "
+        "if certified earlier. If the state ends the allowance sooner because it "
+        "knows the household's utility costs, as USDA permits, enter false from "
+        "that month. "
         "Enter true (1) or false (0) for all twelve months. A yearly entry sets "
         "all twelve unless a month has its own entry, which takes precedence. "
         "A monthly answer does not carry forward. For January approval with "
@@ -43,9 +48,7 @@ class has_snap_qualifying_energy_assistance(Variable):
         "from October 2021. As in Georgia, a missing month counts as false and no "
         "full year of entries is needed. Enter true for the month of a payment of "
         "more than $20 a year and the next 12 months. A payment in March 2025 "
-        "counts through March 2026. From August 2025, a true entry in these other "
-        "states gives the allowance only to a household with an elderly or disabled "
-        "member, even before its next recertification."
+        "counts through March 2026 if the household remains eligible."
     )
     definition_period = MONTH
     reference = (
