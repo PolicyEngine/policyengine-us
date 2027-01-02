@@ -674,3 +674,258 @@
       sister2: {<<: *high_parent, employment_income: 55000, own_children_in_household: 2}
   # Section 5.2 waives both siblings' fees.
   output: {dc_ccsp_copay: 0.0000}
+
+- name: A single count identifies the unnamed parent of the only child
+  keywords: &closing [fee-other-parent]
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &one_count
+    <<: *student_home
+    people:
+      mother: {<<: *mother, employment_income: 60563}
+      father: &counting_student {<<: *student, age: 34, employment_income: 138}
+      baby: &one_link {<<: *unnamed, age: 3, parent_1_id: 1}
+  # ($60,563 + $138) / $27,320 = 222.2%. 120 × $5.33.
+  output: {dc_ccsp_copay: 639.6000}
+
+- name: Domestic violence reported by the counted parent waives the family fee
+  keywords: *closing
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *one_count
+    people:
+      mother: {<<: *mother, employment_income: 58514}
+      father: {<<: *counting_student, employment_income: 15, is_experiencing_domestic_violence: true}
+      baby: {<<: *one_link, age: 4}
+  # ($58,514 + $15) / $27,320 = 214.2%. Section 5.2 waives 120 × $5.10.
+  output: {dc_ccsp_copay: 0.0000}
+
+- name: Treatment reported by the counted parent waives the family fee
+  keywords: *closing
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *one_count
+    people:
+      mother: {<<: *mother, employment_income: 58541}
+      father: {<<: *counting_student, employment_income: 1162, is_in_substance_use_treatment_program: true}
+      baby: {<<: *one_link, age: 1}
+  # ($58,541 + $1,162) / $27,320 = 218.5%. Section 5.2 waives 120 × $5.10.
+  output: {dc_ccsp_copay: 0.0000}
+
+- name: An older relative cannot explain either parent's count
+  keywords: *closing
+  period: 2025
+  absolute_error_margin: 0.001
+  input: &relative_home
+    people: &with_relative
+      mother: {<<: *working, employment_income: 51000}
+      father: &other_parent {<<: *working2, age: 34, employment_income: 4500}
+      baby: {<<: *one_link, age: 2}
+      relative: {age: 56, person_id: 6, employment_income: 10000}
+    tax_units:
+      first: {members: [mother, baby]}
+      second: {members: [father]}
+      third: {members: [relative]}
+    spm_units:
+      family: {<<: *family, members: &with_older_relative [mother, father, baby, relative]}
+    households:
+      home: {members: *with_older_relative, state_code: DC}
+  # Section 2.5.5 excludes the relative. ($51,000 + $4,500) / $26,650 = 208.3%. 120 × $4.87.
+  output: {dc_ccsp_copay: 584.4000}
+
+- name: The second parent's waiver still applies with an older relative at home
+  keywords: *closing
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *relative_home
+    people:
+      <<: *with_relative
+      father: {<<: *other_parent, is_experiencing_domestic_violence: true}
+  # Section 5.2 waives the family's 120 × $4.87.
+  output: {dc_ccsp_copay: 0.0000}
+
+- name: Different incomplete parent links alone do not establish separate families
+  keywords: *closing
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &partial_links
+    <<: *shared
+    people: &partial_people
+      sister1: &first_adult {<<: *low_parent, age: 31, employment_income: 18600}
+      pupil1: {<<: *older, parent_2_id: 0}
+      sister2: &second_adult {<<: *high_parent, age: 33, employment_income: 54000}
+      baby2: {<<: *other_baby, parent_2_id: 0}
+  # ($18,600 + $54,000) / $33,000 = 220%. 120 × ($5.10 + $1.82).
+  output: {dc_ccsp_copay: 830.4000}
+
+- name: Head Start waives the combined fee with two incomplete links
+  keywords: *closing
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *partial_links
+    people:
+      <<: *partial_people
+      pupil1: {<<: *pupil, parent_2_id: 0}
+  # Section 5.2 waives 120 × ($5.10 + $1.82) for the shared family.
+  output: {dc_ccsp_copay: 0.0000}
+
+- name: A count in another household does not change the combined fee
+  keywords: *closing
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *partial_people
+      mother: {<<: *mother, employment_income: 60563}
+      father: *counting_student
+      baby: *one_link
+    tax_units:
+      first: {members: [sister1, pupil1]}
+      second: {members: [sister2, baby2]}
+      third: {members: [mother, baby]}
+      fourth: {members: [father]}
+    spm_units:
+      first: {<<: *family, members: *sisters}
+      second: {<<: *family, members: *trio}
+    households:
+      first: {members: *sisters, state_code: DC}
+      second: {members: *trio, state_code: DC}
+  # At 220% and 222.2% respectively, 120 × ($5.10 + $1.82) and 120 × $5.33.
+  output: {dc_ccsp_copay: [830.4000, 639.6000]}
+
+- name: Nine years between adults leaves only the child to explain the count
+  keywords: *closing
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *one_count
+    people: &age_gap
+      mother: {<<: *mother, employment_income: 60563}
+      father: {<<: *counting_student, age: 39}
+      baby: *one_link
+  # $60,701 / $27,320 = 222.2%. 120 × $5.33.
+  output: {dc_ccsp_copay: 639.6000}
+
+- name: At ten years the count could refer to the named adult
+  keywords: *closing
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *one_count
+    people:
+      <<: *age_gap
+      father: {<<: *counting_student, age: 40}
+  # Retain the named parent's fee under the age assumption. $60,563 / $21,640 = 279.9%. 120 × $9.73.
+  output: {dc_ccsp_copay: 1167.6000}
+
+- name: At eleven years the count still has another explanation
+  keywords: *closing
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *one_count
+    people:
+      <<: *age_gap
+      father: {<<: *counting_student, age: 41}
+  # The same two-person schedule at 279.9% gives 120 × $9.73.
+  output: {dc_ccsp_copay: 1167.6000}
+
+- name: One count without links still allows a shared Head Start family
+  keywords: *closing
+  period: 2025
+  absolute_error_margin: 0.001
+  input: &one_count_no_links
+    <<: *shared
+    people: &no_links
+      sister1: {<<: *first_adult, own_children_in_household: 1}
+      pupil1: {<<: *pupil, parent_1_id: 0, parent_2_id: 0}
+      sister2: *second_adult
+      baby2: {<<: *other_baby, parent_1_id: 0, parent_2_id: 0}
+  # Section 5.2 waives 120 × ($5.33 + $1.90) at $72,600 / $32,150 = 225.8%.
+  output: {dc_ccsp_copay: 0.0000}
+
+- name: The sisters' complete links limit Head Start to the first family
+  keywords: *closing
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *one_count_no_links
+    people:
+      <<: *no_links
+      pupil1: {<<: *pupil, parent_2_id: 8}
+      baby2: *other_baby
+  # $54,000 / $21,150 = 255.3%. Only the second family pays 120 × $7.53.
+  output: {dc_ccsp_copay: 903.6000}
+
+- name: A shared parent connects the half siblings for Head Start
+  keywords: *closing
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *one_count_no_links
+    people:
+      <<: *no_links
+      pupil1: {<<: *pupil, parent_2_id: 4}
+      baby2: *other_baby
+  # Section 5.2 waives the shared family's 120 × ($5.33 + $1.90).
+  output: {dc_ccsp_copay: 0.0000}
+
+- name: The monthly total alone gives no wages for the student parent
+  keywords: *closing
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &student_total
+    <<: *one_count
+    people: &generations
+      mother: &student_mother {age: 30, person_id: 1, parent_2_id: 4, is_full_time_student: true}
+      father: &grandparent {age: 55, person_id: 4}
+      baby: {<<: *baby, age: 2}
+    spm_units:
+      family:
+        <<: *family
+        members: *trio
+        dc_ccsp_countable_income:
+          2026-01: 3500
+          2026-02: 3500
+          2026-03: 3500
+          2026-04: 3500
+          2026-05: 3500
+          2026-06: 3500
+          2026-07: 3500
+          2026-08: 3500
+          2026-09: 3500
+          2026-10: 3500
+          2026-11: 3500
+          2026-12: 3500
+  # The total cannot be assigned to the student. Recorded $0 < 150% × $21,640.
+  output: {dc_ccsp_copay: 0.0000}
+
+- name: The student earns the entire monthly total
+  keywords: *closing
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *student_total
+    people:
+      <<: *generations
+      mother: {<<: *student_mother, employment_income: 42000}
+      father: {<<: *grandparent, employment_income: 0}
+  # $3,500 × 12 / $21,640 = 194.1%. 120 × $3.48.
+  output: {dc_ccsp_copay: 417.6000}
+
+- name: The grandparent earns part of the monthly total
+  keywords: *closing
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *student_total
+    people:
+      <<: *generations
+      mother: {<<: *student_mother, employment_income: 18000}
+      father: {<<: *grandparent, employment_income: 24000}
+  # Section 2.5.5 excludes $24,000. The student's $18,000 is below $32,460.
+  output: {dc_ccsp_copay: 0.0000}

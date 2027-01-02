@@ -13,6 +13,9 @@ from policyengine_us.variables.gov.states.dc.dhs.ccsp.eligibility.qualified_acti
     child_rule,
     shared_only_child,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    linked_child_count,
+)
 
 
 def _job_search_waiver(spm_unit, period, parameters):
@@ -50,26 +53,28 @@ def family_fees(spm_unit, period, parameters, fees):
     child = person("is_child", year)
     dependent = person("is_tax_unit_dependent", period)
     head_start = child & person("is_enrolled_in_head_start", year)
+    unit = person.spm_unit
+    separate_returns = (
+        (person.tax_unit.nb_persons() == 2)
+        & (person.tax_unit.sum(child & dependent) == 1)
+        & (person.marital_unit.nb_persons() == 1)
+    )
+    two_returns = (
+        (unit.nb_persons() == 4)
+        & (unit.sum(child) == 2)
+        & (unit.sum(caregiver & ~child & separate_returns) == 2)
+    )
+    first = person("parent_1_id", year) != 0
+    second = person("parent_2_id", year) != 0
+    counted = person("own_children_in_household", year) > 0
     if head_start.any():
         # Two returns with one child each can describe sisters or the
         # parents of both children. Keep the combined schedule until a
         # relationship establishes which family receives the waiver.
-        unit = person.spm_unit
-        separate_returns = (
-            (person.tax_unit.nb_persons() == 2)
-            & (person.tax_unit.sum(child & dependent) == 1)
-            & (person.marital_unit.nb_persons() == 1)
-        )
         unclear = (
-            (unit.nb_persons() == 4)
-            & (unit.sum(child) == 2)
+            two_returns
             & (unit.sum(head_start) == 1)
-            & (unit.sum(caregiver & ~child & separate_returns) == 2)
-            & ~unit.any(
-                (person("parent_1_id", year) != 0)
-                | (person("parent_2_id", year) != 0)
-                | (person("own_children_in_household", year) > 0)
-            )
+            & ~unit.any(first | second | counted)
         )
         head_start = head_start & ~unclear
     reported = (
@@ -91,7 +96,15 @@ def family_fees(spm_unit, period, parameters, fees):
     settled, _ = caregiver_matches(person, period, caregiver)
     # Neither parent should be assessed again without the other (§2.5.5).
     shared = shared_only_child(person, period, caregiver)
-    remaining = caregiver & separate & settled & ~shared
+    # One different name per child still fits two parents of both children.
+    # Keep their joint schedule and waiver unless further entries distinguish them.
+    incomplete = (
+        two_returns
+        & ~unit.any(counted | (~child & (first | second)))
+        & (unit.sum(child & (first ^ second)) == 2)
+        & (unit.sum(caregiver & (linked_child_count(person, period, child) == 1)) == 2)
+    )
+    remaining = caregiver & separate & settled & ~shared & ~incomplete
     if not remaining.any():
         return result
 

@@ -87,9 +87,16 @@ def shared_only_child(person, period, caregiver):
     year = period.this_year
     child = person("is_child", year)
     open_slot = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
-    parent = caregiver & ~child & (person("own_children_in_household", year) == 1)
+    named = linked_child_count(person, period, child) > 0
+    age = person("age", year)
+    youngest_adult = person.household.min(where(child, np.inf, age))
+    counted = (person("own_children_in_household", year) == 1) & (
+        age - youngest_adult < POSSIBLE_CHILD_AGE_GAP
+    )
+    parent = caregiver & ~child & (named | counted)
     return (
-        (person.household.nb_persons() == 3)
+        (person.household.sum(child) == 1)
+        & (person.spm_unit.sum(caregiver) == 2)
         & (person.spm_unit.sum(parent) == 2)
         & person.spm_unit.any(child & open_slot)
     )
