@@ -1,0 +1,73 @@
+- name: Only a child excluded for SSI can qualify a caretaker alone
+  period: 2026
+  input:
+    people:
+      parent: &parent {age: 30, immigration_status: CITIZEN}
+      child: {age: 5, immigration_status: CITIZEN, in_tanf_is_nonrecipient: true, tanf_gross_unearned_income: 6_000}
+      other: *parent
+      recipient: {age: 5, immigration_status: CITIZEN, receives_ssi: true}
+    tax_units: &units
+      a: &declined {members: [parent, child]}
+      b: &ssi {members: [other, recipient]}
+    spm_units: *units
+    households:
+      a: {<<: *declined, state_code: IN}
+      b: {<<: *ssi, state_code: IN}
+  output:
+    # FSSA 2414.05.00 gives no exception for declining aid ($6,000 / 12
+    # = $500 monthly income). With SSI, 3050.10.00 gives 12 x $248.
+    in_tanf: [0.0000, 2976.0000]
+
+- name: A declining aunt explicitly reports no children of her own without parent IDs
+  period: 2026
+  input:
+    people:
+      a: &aunt {age: 39, immigration_status: CITIZEN, is_parent: false, own_children_in_household: 0, in_tanf_is_nonrecipient: true, tanf_gross_earned_income: 7_200}
+      n: &niece {age: 8, immigration_status: CITIZEN}
+      b: {<<: *aunt, tanf_gross_earned_income: 7_728}
+      o: *niece
+      c: {<<: *aunt, tanf_gross_earned_income: 8_400}
+      p: *niece
+    tax_units:
+      a: &low {members: [a, n]}
+      b: &middle {members: [b, o]}
+      c: &high {members: [c, p]}
+    spm_units:
+      a: {<<: *low, is_tanf_enrolled: true}
+      b: {<<: *middle, is_tanf_enrolled: true}
+      c: {<<: *high, is_tanf_enrolled: true}
+    households:
+      a: {<<: *low, state_code: IN}
+      b: {<<: *middle, state_code: IN}
+      c: {<<: *high, state_code: IN}
+  output:
+    # FSSA 3450.45.05 and 3050.10.00. None of the aunt's $600, $644
+    # or $700 monthly wages count. Each niece gets 12 x ($248 - $0).
+    in_tanf: [2976.0000, 2976.0000, 2976.0000]
+
+- name: A February entry in another family leaves the aunt's January decision in force
+  period: 2026
+  input:
+    people:
+      aunt: {age: 35, person_id: 1, is_tax_unit_head: true, in_tanf_is_nonrecipient: {2026-01: true}}
+      spouse: {age: 37, person_id: 2, immigration_status: UNDOCUMENTED, tanf_gross_earned_income: 8_964}
+      niece: {age: 8, parent_1_id: 98, parent_2_id: 99}
+      other: {age: 35, in_tanf_is_nonrecipient: {2026-02: true, 2026-03: false}}
+      child: {age: 8, parent_1_id: 96, parent_2_id: 97}
+    marital_units:
+      a: {members: [aunt, spouse]}
+      b: {members: [niece]}
+      c: {members: [other]}
+      d: {members: [child]}
+    tax_units: &families
+      a: &first {members: [aunt, spouse, niece]}
+      b: &second {members: [other, child]}
+    spm_units: *families
+    households:
+      a: {<<: *first, state_code: IN}
+      b: {<<: *second, state_code: IN}
+  output:
+    # FSSA 3450.45.05 and 3050.10.00. The spouse's $8,964 / 12 = $747
+    # is excluded all year, giving 12 x $248. The second adult opts out
+    # only in February, so that family gets 11 x $409 + $248.
+    in_tanf: [2976.0000, 4747.0000]
