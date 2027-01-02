@@ -95,13 +95,23 @@ def possible_inactive_parent(person, period, inactive):
     ids = person("person_id", year)
     unit = person.spm_unit.reference_entity.members_entity_id
     possible = person.filled_array(False)
+    # Only a filer at least 15 years younger can be the child that a count means.
+    filers = person("is_tax_unit_head_or_spouse", year)
+    could_mean_filer = person.filled_array(False)
+    for member in group_member_indices(person.household):
+        could_mean_filer |= (
+            (member >= 0)
+            & (unit == unit[member])
+            & filers[member]
+            & (age - age[member] >= PARENT_AGE_GAP)
+        )
     for member in group_member_indices(person.household):
         possible |= (
             candidate
             & (member >= 0)
             & (unit == unit[member])
             & incomplete[member]
-            & (unknown | partly_named[member] | not_filers_parent)
+            & (unknown | partly_named[member] | not_filers_parent | ~could_mean_filer)
             & (young_unknown | (age - age[member] >= gap))
             & ((ids == 0) | ((ids != first[member]) & (ids != second[member])))
         )

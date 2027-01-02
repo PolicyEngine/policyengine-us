@@ -1080,3 +1080,96 @@
     people: {parent: {<<: *paid35, parent_1_id: 3}, child: *minor, other: {<<: *yes49, own_children_in_household: 2}}
   output:
     ak_child_care_subsidies: 0.0000  # §4070-3 D, one remaining child and no work, 12 × 0.
+
+# §§4070-4 A.2.c and 4070-3 D require both parents at home to be active.
+# Below a 15-year gap the count can only mean the child. One inactive
+# parent means 12 × $0, even if the farmer leaves the count blank.
+- name: Co-parent count three years above the farmer
+  period: 2026
+  input: &older_partner
+    <<: *only_count
+    people:
+      parent: &farm33 {<<: *farm, age: 33}
+      child: *minor
+      other: &partner36 {<<: *dependent, age: 36}
+  output:
+    ak_child_care_subsidies: 0.0000
+
+- name: Co-parent count three years above the farmer on the new schedule
+  period: 2027
+  input: *older_partner
+  output:
+    ak_child_care_subsidies: 0.0000
+
+- name: Co-parent count cannot mean a farmer fourteen years younger
+  period: 2026
+  input:
+    <<: *only_count
+    people: {parent: *farm33, child: *minor, other: {<<: *dependent, age: 47}}
+  output:
+    ak_child_care_subsidies: 0.0000
+
+# At 15 years the count could mean the farmer. Keep the three-person
+# estimate on $24,000 / 12 monthly income and an $8,640 / 12 bill.
+- name: Co-parent count could mean a farmer fifteen years younger
+  period: 2026
+  input: &gap15
+    <<: *only_count
+    people: {parent: *farm33, child: *minor, other: {<<: *dependent, age: 48}}
+  output:
+    ak_child_care_subsidies: 7_680.0000  # 12 × (720 - 4% × 2,000).
+
+- name: Co-parent count at fifteen years on the new schedule
+  period: 2027
+  input: *gap15
+  output:
+    ak_child_care_subsidies: 8_160.0000  # 12 × (720 - 2% × 2,000).
+
+- name: Co-parent count could mean a farmer sixteen years younger
+  period: 2026
+  input:
+    <<: *only_count
+    people: {parent: *farm33, child: *minor, other: {<<: *dependent, age: 49}}
+  output:
+    ak_child_care_subsidies: 7_680.0000  # 12 × (720 - 4% × 2,000).
+
+- name: Co-parent count with a working uncle who reports no children
+  period: 2026
+  input:
+    people:
+      parent: {<<: *farm33, own_children_in_household: 1}
+      child: *minor
+      other: *partner36
+      sibling: {age: 40, is_tax_unit_dependent: true, employment_income: 12_000, own_children_in_household: 0}
+    marital_units: {a: *a, b: *b, c: *c, s: {members: [sibling]}}
+    tax_units: {t: *four}
+    spm_units: {u: {<<: [*four, *care]}}
+    households: {h: {<<: [*four, *h]}}
+  output:
+    ak_ccap_parent_in_eligible_activity: {2026-01: false}  # §4070-3 D, one inactive parent.
+
+# Only the lone farmer qualifies. The two-person fee is 4% × $2,000,
+# leaving 12 × ($720 - $80) regardless of household order.
+- name: Co-parent count before a lone farmer
+  period: 2026
+  input:
+    people: {parent: *farm33, child: *minor, other: *partner36, worker: *farm33, kid: *minor}
+    tax_units: {t: *t, second: *second}
+    families: {first: *t, second: *second}
+    marital_units: {a: *a, b: *b, c: *c, d: *d, e: *e}
+    spm_units: {u: *care, v: &lone_care {<<: *care, members: [worker, kid]}}
+    households: {h: *h, i: *i}
+  output:
+    ak_child_care_subsidies: [0.0000, 7_680.0000]
+
+- name: Co-parent count after a lone farmer
+  period: 2026
+  input:
+    people: {worker: *farm33, kid: *minor, parent: *farm33, child: *minor, other: *partner36}
+    tax_units: {second: *second, t: *t}
+    families: {second: *second, first: *t}
+    marital_units: {d: *d, e: *e, a: *a, b: *b, c: *c}
+    spm_units: {v: *lone_care, u: *care}
+    households: {i: *i, h: *h}
+  output:
+    ak_child_care_subsidies: [7_680.0000, 0.0000]
