@@ -79,6 +79,10 @@ ALLOWED_PYTHON_FILES = {
     "variables/gov/states/wy/dfs/lieap/wy_lieap_countable_income.py": (
         "wy_lieap_countable_income adds the retiree pay and survivor annuities"
     ),
+    # Reads the total, and both parts only if another person's entry hides it.
+    "variables/gov/states/il/dhs/tanf/income/unearned/il_tanf_gross_unearned_income.py": (
+        "adds the retiree pay and survivor annuities when the total is hidden"
+    ),
     # Checks whether a total leaves out an entry that it adds up.
     "variables/gov/usda/_ssi_entries_of_others.py": (
         "check of totals that somebody left blank"

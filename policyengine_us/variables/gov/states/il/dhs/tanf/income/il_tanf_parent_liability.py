@@ -9,6 +9,9 @@ from policyengine_us.variables.gov.states.il.dhs.tanf.assistance_unit.il_tanf_di
 from policyengine_us.variables.gov.states.il.dhs.tanf.income.earned.il_tanf_countable_gross_earned_income import (
     il_tanf_budgeted_earnings,
 )
+from policyengine_us.variables.gov.states.il.dhs.tanf.income.unearned.il_tanf_gross_unearned_income import (
+    il_tanf_hidden_disability,
+)
 
 
 class il_tanf_parent_liability(Variable):
@@ -47,8 +50,12 @@ class il_tanf_parent_liability(Variable):
         published = p.amount.calc(size)
         deduction = where(published > 0, published, max_(p.rate * fpg - level, 0))
         wages = spm_unit.sum(outside * il_tanf_budgeted_earnings(person, period))
+        # Another person's entry of a Social Security total can hide the payment
+        # that takes a parent out of the case. The parent still owes from it.
+        hidden = il_tanf_hidden_disability(person, period.this_year) / MONTHS_IN_YEAR
+        hidden = hidden * ~person("il_tanf_case_unknown", period)
         unearned = spm_unit.sum(
-            outside * person("il_tanf_gross_unearned_income", period)
+            outside * (person("il_tanf_gross_unearned_income", period) + hidden)
         )
         ssi_level = parameters(period).gov.ssa.ssi.amount.individual
         income = max_(wages - deduction, 0) + unearned - parents * ssi_level
