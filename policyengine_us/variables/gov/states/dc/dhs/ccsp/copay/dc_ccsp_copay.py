@@ -155,6 +155,20 @@ def family_fees(spm_unit, period, parameters, fees):
     # With no counts or adult links, keep the joint schedule on two returns.
     incomplete = one_link_each & (both | (unlinked_adults & ~unit.any(counted)))
     incomplete |= uncertain | possible_parent
+    # A single entered total cannot be allocated to two families without
+    # individual incomes. Keep the combined schedule in that case.
+    if has_input_for_period(spm_unit.simulation, "dc_ccsp_countable_income", period):
+        monthly = unit("dc_ccsp_countable_income", period)
+        supplied = np.isfinite(monthly) & ((monthly != 0) | ~np.signbit(monthly))
+        sources = parameters(
+            period
+        ).gov.states.dc.dhs.ccsp.income.countable_income.sources
+        has_income = np.zeros(person.count, dtype=bool)
+        for source in sources:
+            has_income |= person(source, year) != 0
+            if has_input_for_period(person.simulation, source, period):
+                has_income |= person(source, period) != 0
+        incomplete |= supplied & ~unit.any(has_income)
     remaining = caregiver & separate & (settled | siblings) & ~shared & ~incomplete
     if not remaining.any():
         return result
