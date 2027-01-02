@@ -1,3 +1,48 @@
+## [2.307.3] - 2027-01-02
+
+### Changed
+
+- CI now uses measured run times to spread baseline state tests across five runners without increasing the total number of runners.
+
+### Fixed
+
+- Delaware cash aid now counts a parent's workers' compensation, disability pay from a job and military pension as unearned income. For a parent with two children and $24,000 in workers' compensation, the 2026 grant falls from $4,257 to $0.
+
+  When the entries establish that two people on a return are parent and grown child, the model no longer treats either as a stepparent. An entered military pension total no longer hides another family's retired or survivor pay. If a grandfather reports only one child and that child is the grown parent, his pension is left out. An aunt can report that she is not a parent. Their 2026 grants stay at $5,127 and $3,402 respectively until the extra adult is marked outside the unit, giving the $4,257 and $2,532 due.
+
+  When children identify their parent in the assistance unit and do not name the stepparent, only the part of a stepparent's $15,000 military pension above the one-person need standard counts. The 2026 grant stays at $5,127, or $4,257 as due when the stepparent is marked outside the unit.
+
+  The model subtracts each entered monthly unearned income total from the person's yearly workers' compensation, disability pay and military pension, and spreads what is left over the months without one. Reporting the full $11,400 in January leaves February through December at zero income and pays $3,919 in 2026 or $4,455 in 2027. Reporting zero in January instead leaves all $11,400 for the other eleven months and pays $405 in 2027.
+
+  Six limits remain. Amounts below are annual grants before the change, now and under the rule, in that order.
+
+  - A grandfather claims two unlinked grandchildren and reports no own-child count, even if the grown parent identifies him. With a $21,600 pension in 2026 the grants are $5,127 / $0 / $4,257. With $19,200 in 2027 they are $5,856 / $0 / $4,860. Link the children to their parent and set the grandfather's `de_tanf_is_assistance_unit_member` to false.
+  - An aunt claiming one child without relationship details receives $3,402 / $0 / $2,532 with $9,000 of compensation in 2026 and $3,888 / $0 / $2,892 with $9,600 in 2027. Enter `is_parent: false`, zero own children and assistance unit membership of false for her.
+  - Children on a joint return omit parent IDs or name the stepparent as a parent. The full $14,400 or $15,000 pension counts in 2026, giving $5,127 / $0 / $4,257. Outside the unit, a $24,000 pension can instead be missed, giving $4,257 / $4,257 / $0. Identify only the parent in the unit and mark the stepparent outside it.
+  - Without monthly entries, compensation paid only in January is spread over the year. For $11,400 in 2026 the grants are $4,257 / $0 / $3,919. For $11,400 or $12,000 in 2027 they are $4,860 / $0 / $4,455. Enter the full January receipt in `tanf_gross_unearned_income`.
+  - Compensation paid only in February is spread as well, if January is entered as zero and February is left out. For $4,800 the grants are $4,257 / $338 / $3,919 in 2026 and $4,860 / $405 / $4,455 in 2027. Enter the February receipt.
+  - A 42-year-old parent and a 20-year-old grown child can still look like spouses when only the 10-year-old names the parent. With $24,000 of compensation for the grown child in 2026 the grants are $4,257 / $0 / $3,402. Enter the grown child's `parent_1_id` or report both children in the parent's `own_children_in_household`.
+- Use each Missouri filer's reported partnership and S corporation total, including zero, for the business subtraction. Add the separate amounts only when that filer omits the total.
+  Allocate gifts to the donating spouse for Montana's 2017 itemized deduction limit and apply the residence test to the additional disability exemption through 2023.
+  Match Oklahoma property tax credit eligibility to the spouse who can claim. An owner under 65 disabled for only part of 2025 can still receive $200 instead of $0 if the claimant answer is blank.
+  Estimate unused Oklahoma faculty preceptor awards from reported tax for up to five subsequent years. A reported balance lacks an award year, so after 2031 it can erase an unexpired credit. For example, $535 left from a 2028 award can appear as $0 in both 2032 and 2033.
+- Apply New Mexico Works' monthly child care limit to each child's own expenses when the family reports enough information to identify them.
+  Before July 2024, count both parents for the New Mexico Works earnings deduction when their child's parent IDs name both, neither is undocumented, and only they and children under 18 are in the case, even when one parent claims the other as a dependent.
+- SNAP now recognizes 38 state supplements for people who meet SSI blindness or disability criteria even when their income rules out federal SSI. California's supplement counts from 2020, the first full year after people on it could get SNAP (June 1, 2019). For a disabled California renter of 45 with a $1,100 monthly pension, $400.50 monthly rent including utilities and $100 in monthly medical expenses, 2026 SNAP rises from $291 to $2,622. A supplement counts only when it is entered or calculated for all twelve months of the year. Enter zero for one that isn't paid. The same status raises New York's regular HEAP payment (from $461 to $496 for a disabled renter who pays for gas heat) and adds a medical deduction to Oklahoma's LIHEAP income test.
+
+  For Connecticut SSP and Nebraska AABD, enter each month's payment. Calculating these payments can require the same SNAP disability decision through rent and housing assistance. For a disabled Connecticut renter with a $1,020 monthly pension and $450 rent, 2026 SNAP stays at $291 with no entry and rises to $3,600 with $139.35 entered each month. In Massachusetts, a disabled renter with a $1,014 monthly pension, $300 rent and a $114.39 monthly supplement gets $3,039 instead of $312 in 2026 because the utility allowance increases the shelter deduction.
+- Deduct state net operating losses carried into the year in California, Georgia, Idaho, Kentucky, Michigan, North Carolina and Wisconsin when filers report their state balances.
+- Mississippi TANF now disregards the wages of a qualifying student without a child before the known month of their 18th birthday. For a parent and a pupil earning $500 a month who turns 18 in June 2026, this raises aid by $206 a month from January through May, or $1,030 for the year.
+
+  The disregard includes a dependent minor who stays under 18 all year and raises a baby, when the household head is an adult who is in the case or receives SSI. At $500 in monthly wages in 2026, the family gets $2,832 with the caretaker on SSI or $3,120 with the caretaker included. A second parent's wages and an excluded pupil's prorated wages still count.
+
+  When a student spouse reports all the younger children as their own and each child names the other parent, the family keeps the parental budget. With two children in 2026, monthly wages of $429 give $2,604 a year, and $0.01 or $300 gives $3,408. For one child of six or younger without a second parent ID or child count, the model retains the parental budget. At $872.33 a month in 2026 this pays $0, while identifying an absent parent gives a stepparent household $120.
+
+  Support fully assigned to an included child stays with that child even when the parent holding it is under 21, if the child's entry names that parent in `child_support_holder_id`. With $100 a month in support and a parent on SSI turning 21 in June 2026, the child gets $1,716 a year.
+
+  A matching birth date can supply the month. A child turning 18 on the first day has no eligible day that month. Without the pupil's birth information, a parent's monthly ages cannot establish the birthday. For a pupil earning $500 a month, the earlier 2026 amounts remain $236 with only the parent's February age and $2,832 with all twelve ages. Entering the pupil's own February 15 or December 15 birthday gives $266 or $2,626 respectively.
+
+
 ## [2.307.2] - 2027-01-02
 
 ### Fixed

@@ -1,4 +1,0 @@
-Use each Missouri filer's reported partnership and S corporation total, including zero, for the business subtraction. Add the separate amounts only when that filer omits the total.
-Allocate gifts to the donating spouse for Montana's 2017 itemized deduction limit and apply the residence test to the additional disability exemption through 2023.
-Match Oklahoma property tax credit eligibility to the spouse who can claim. An owner under 65 disabled for only part of 2025 can still receive $200 instead of $0 if the claimant answer is blank.
-Estimate unused Oklahoma faculty preceptor awards from reported tax for up to five subsequent years. A reported balance lacks an award year, so after 2031 it can erase an unexpired credit. For example, $535 left from a 2028 award can appear as $0 in both 2032 and 2033.
