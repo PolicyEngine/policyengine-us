@@ -92,7 +92,25 @@ def ne_personal_exemption_filer_count(tax_unit, period):
     joint = filing_status == filing_status.possible_values.JOINT
     separate = filing_status == filing_status.possible_values.SEPARATE
     alone = tax_unit.nb_persons() == 1
-    hidden_joint = tax_unit.any(spouse) & ~(joint | separate)
+    # Another return's entry can hide a marriage, but an inferred spouse
+    # outside the head's marital unit can be an adult dependent.
+    status_hidden = (
+        (
+            has_input_for_period(tax_unit.simulation, "filing_status", period)
+            | has_input_for_period(tax_unit.simulation, "tax_unit_married", period)
+        )
+        & ~reported(tax_unit, "filing_status", period)
+        & ~reported(tax_unit, "tax_unit_married", period)
+    )
+    marital_unit = person.marital_unit.reference_entity.members_entity_id
+    head_marital_unit = tax_unit.project(tax_unit.max(where(head, marital_unit, -1)))
+    spouse_in_couple = (marital_unit == head_marital_unit) & (
+        person.marital_unit.nb_persons() == 2
+    )
+    married_spouse = spouse & (
+        spouse_in_couple | reported(person, "is_tax_unit_spouse", period)
+    )
+    hidden_joint = status_hidden & tax_unit.any(married_spouse) & ~(joint | separate)
     filers = head | (spouse & tax_unit.project(joint | hidden_joint | alone))
     # Through 2017 the credits follow the filers' own federal exemptions, which
     # a filer whom another taxpayer can claim doesn't have.
