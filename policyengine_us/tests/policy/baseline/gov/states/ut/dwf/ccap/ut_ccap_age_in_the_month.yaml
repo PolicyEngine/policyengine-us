@@ -144,3 +144,52 @@
     ut_ccap_age_and_status_eligible_child: [false, true]
     ut_ccap_age_group: [SCHOOL_AGE, UNDER_TWO]
     ut_ccap: 1_156.0000
+
+# R986-700-710(4)(d)(i) and (5). Through October, ($18,000 + $60,000)
+# / 12 - $100 - $100 = $6,300, above even 85% of two-person SMI
+# ($122,407 x .68 x .85 / 12 rounded to $5,896 in October).
+# From November the child is 18, outside both extensions in R986-700-702.
+- name: An approved child receives a pension before turning 18 in November
+  keywords: &dated [dated_child_care]
+  period: 2026
+  input: &pension_home
+    people:
+      parent: &earner {age: 35, employment_income: 18_000, weekly_hours_worked_before_lsr: 40, own_children_in_household: 1}
+      child: &pension
+        age: 18
+        monthly_age: &birthday {
+          2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17,
+          2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17,
+          2026-11: 18, 2026-12: 18}
+        ut_ccap_special_needs_approved: true
+        taxable_private_pension_income: 60_000
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 15_840
+    spm_units: {unit: &full_bill {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 15_840}}
+    households: {home: &local {members: [parent, child], state_code: UT}}
+  output:
+    ut_ccap_gross_income: {2026-10: 6500.0000, 2026-11: 1500.0000}
+    ut_ccap: 0.0000
+
+- name: A court-supervised child receives a pension before turning 18 in November
+  keywords: *dated
+  period: 2026
+  input:
+    <<: *pension_home
+    people:
+      parent: *earner
+      child: {<<: *pension, ut_ccap_special_needs_approved: false, is_under_court_supervision: true}
+  # The same $6,300 exceeds the entry limit, then age 18 bars payment.
+  output: {ut_ccap: 0.0000}
+
+- name: An approved child turns 18 in November without pension income
+  keywords: *dated
+  period: 2026
+  input:
+    <<: *pension_home
+    people:
+      parent: *earner
+      child: {<<: *pension, taxable_private_pension_income: 0}
+  # $1,500 - $200 = $1,300 countable, no copay. Table 11 licensed center
+  # pays 10 x min($15,840 / 12, $1,230) = $12,300.
+  output: {ut_ccap: 12300.0000}

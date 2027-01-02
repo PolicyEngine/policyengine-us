@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 
 
 class ut_ccap_gross_income(Variable):
@@ -24,10 +27,9 @@ class ut_ccap_gross_income(Variable):
         # is not a parent is not counted (R986-700-710(4)(f)), while a
         # child's unearned income, such as child support paid on the
         # child's behalf, remains countable (R986-700-710(4)(d)(i));
-        # is_child matches Utah Code 15-2-1, which sets the period of
-        # minority at ages below 18.
+        # Utah Code 15-2-1 ends minority at 18.
         is_client = person("ut_ccap_is_client", period.this_year)
-        is_child = person("is_child", period.this_year)
+        is_child = each_age_in_month(person, period) < 18
         earned_income = add(person, period, p.sources.earned)
         for source in p.sources.business:
             earned_income = earned_income + max_(person(source, period), 0)
