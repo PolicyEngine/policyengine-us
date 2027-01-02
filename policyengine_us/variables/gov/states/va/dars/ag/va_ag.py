@@ -20,7 +20,18 @@ class va_ag(Variable):
         rate = person("va_ag_care_rate", period)
         days = person("va_ag_partial_month_days", period)
         partial_month = (days > 0) & (days < period.days)
-        rate = where(partial_month, rate / p.proration_days * days, rate)
-        need = rate + p.personal_needs_allowance
-        deficiency = max_(need - person("va_ag_countable_income", period), 0)
-        return np.floor(deficiency + 0.5)
+        # Recover input cents before proration so float storage cannot move
+        # a half-dollar tie. Keep the divisor until the final dollar rounding.
+        rate_cents = np.rint(rate.astype(np.float64) * 100).astype(np.int64)
+        allowance_cents = np.rint(np.float64(p.personal_needs_allowance) * 100).astype(
+            np.int64
+        )
+        income = person("va_ag_countable_income", period)
+        income_cents = np.rint(income.astype(np.float64) * 100).astype(np.int64)
+        denom = int(round(p.proration_days))
+        care_scaled = where(
+            partial_month, rate_cents * days.astype(np.int64), rate_cents * denom
+        )
+        need_scaled = care_scaled + allowance_cents * denom
+        deficiency_scaled = np.maximum(need_scaled - income_cents * denom, 0)
+        return ((deficiency_scaled + 50 * denom) // (100 * denom)).astype(np.float32)

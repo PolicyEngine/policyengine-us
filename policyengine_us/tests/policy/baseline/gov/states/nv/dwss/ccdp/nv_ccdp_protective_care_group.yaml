@@ -1,0 +1,696 @@
+# Nevada Child Care Manual, July 2024, MS 216.4.3.1, 219 and 450.1.
+# Clark County bills of $7,200 / 12 = $600 are below the monthly cap.
+- name: A foster pupil's toddler has an inactive parent in another unit at home.
+  period: 2026
+  input: &split
+    people: &people
+      worker: &worker {person_id: 1, age: 35, employment_income: 84_000, is_licensed_foster_parent: true}
+      teen: &teen {person_id: 2, age: 17, is_in_foster_care: true, is_in_k12_school: true, is_tax_unit_dependent: true, employment_income: 3_000}
+      child: &child {person_id: 3, age: 2, parent_1_id: 2, parent_2_id: 4, is_tax_unit_dependent: true, immigration_status: CITIZEN, pre_subsidy_childcare_expenses: 7_200}
+      partner: &partner {person_id: 4, age: 18}
+    tax_units: &units {a: &family {members: [worker, teen, child]}, b: &other {members: [partner]}}
+    spm_units: *units
+    households: {h: &home {members: [worker, teen, child, partner], state_code: NV, county: CLARK_COUNTY_NV}}
+  # Both resident parents must qualify. No months payable in either unit.
+  output: {nv_ccdp: [0.0000, 0.0000]}
+
+- name: The inactive resident parent also prevents payment from July 2024.
+  period: 2024
+  input: *split
+  # $7,000 monthly wages exceed the ordinary limit before July, then no activity.
+  output: {nv_ccdp: [0.0000, 0.0000]}
+
+- name: The toddler's other parent works in a separate unit at home.
+  period: 2026
+  input: &working
+    <<: *split
+    people: {<<: *people, partner: &active {<<: *partner, employment_income: 3_000}}
+  # Both parents work. The foster group owes no fee, 12 x $600.
+  output: {nv_ccdp: [7200.0000, 0.0000]}
+
+- name: An inactive parent in another unit lives next door to a working family.
+  period: 2026
+  input: &neighbors
+    people: &mixed
+      <<: *people
+      adult: *worker
+      pupil: *teen
+      baby: *child
+      employed: *active
+    tax_units: &four {a: *family, b: *other, c: &second {members: [adult, pupil, baby]}, d: &last {members: [employed]}}
+    spm_units: *four
+    households: {h: *home, j: &next {<<: *home, members: [adult, pupil, baby, employed]}}
+  # Only the working family qualifies for 12 x $600.
+  output: {nv_ccdp: [0.0000, 0.0000, 7200.0000, 0.0000]}
+
+- name: The working family comes before the home with an inactive parent.
+  period: 2026
+  input: &reverse
+    people: &reversed
+      adult: *worker
+      pupil: *teen
+      baby: *child
+      employed: *active
+      worker: *worker
+      teen: *teen
+      child: *child
+      partner: *partner
+    tax_units: &back {c: *second, d: *last, a: *family, b: *other}
+    spm_units: *back
+    households: {j: *next, h: *home}
+  # Only the first family qualifies for 12 x $600.
+  output: {nv_ccdp: [7200.0000, 0.0000, 0.0000, 0.0000]}
+
+- name: In 2024 only the neighboring working family qualifies from July.
+  period: 2024
+  input: *neighbors
+  # Ordinary income too high through June, then 6 x $600 for the working home.
+  output: {nv_ccdp: [0.0000, 0.0000, 3600.0000, 0.0000]}
+
+- name: In 2024 the working home comes before the inactive parent's home.
+  period: 2024
+  input: *reverse
+  # July through December pay 6 x $600 to the first home.
+  output: {nv_ccdp: [3600.0000, 0.0000, 0.0000, 0.0000]}
+
+- name: A foster pupil turns 18 in July 2024 without an open certificate.
+  period: 2024
+  input: &birthday
+    people: &birthday_people
+      worker: *worker
+      teen: &turns {<<: *teen, employment_income: 0, monthly_age: &july {
+        2024-07: 18, 2024-08: 18, 2024-09: 18, 2024-10: 18, 2024-11: 18, 2024-12: 18,
+        2025-07: 18, 2025-08: 18, 2025-09: 18, 2025-10: 18, 2025-11: 18, 2025-12: 18}}
+      child: &only {<<: *child, parent_2_id: 0}
+    tax_units: {a: *family}
+    spm_units: {a: *family}
+    households: {h: &single {<<: *home, members: [worker, teen, child]}}
+  # Ordinary income exceeds the limit through June. Already 18 in July,
+  # the parent has no adult activity and never qualifies under MS 216.4.3.1.
+  output: {nv_ccdp: 0.0000}
+
+- name: A foster pupil qualifies through June before turning 18 in July 2025.
+  period: 2025
+  input: *birthday
+  # MS 450.1 school attendance as a minor covers 6 x $600.
+  output: {nv_ccdp: 3600.0000}
+
+- name: A foster pupil turns 18 with ordinary income below the limit.
+  period: 2025
+  input:
+    <<: *birthday
+    people: {<<: *birthday_people, worker: {<<: *worker, employment_income: 18_000}}
+  # Even at $1,500/month, school alone covers only the minor months, 6 x $600.
+  output: {nv_ccdp: 3600.0000}
+
+- name: A foster pupil stays 17 throughout 2025.
+  period: 2025
+  input:
+    <<: *birthday
+    people: {<<: *birthday_people, teen: &young {<<: *teen, employment_income: 0}}
+  # All 12 months as a minor qualify, 12 x $600.
+  output: {nv_ccdp: 7200.0000}
+
+- name: A July birthday in 2025 leaves another foster pupil's annual age intact.
+  period: 2025
+  input: &pair
+    people:
+      <<: *birthday_people
+      adult: *worker
+      pupil: *young
+      baby: *only
+    tax_units: &two {a: *family, c: *second}
+    spm_units: *two
+    households: {h: *single, j: &nearby {<<: *home, members: [adult, pupil, baby]}}
+  # Six minor months versus twelve, each at $600.
+  output: {nv_ccdp: [3600.0000, 7200.0000]}
+
+- name: A pupil aged 17 comes before a neighbor turning 18 in July 2025.
+  period: 2025
+  input: &pair_back
+    people:
+      adult: *worker
+      pupil: *young
+      baby: *only
+      worker: *worker
+      teen: *turns
+      child: *only
+    tax_units: &two_back {c: *second, a: *family}
+    spm_units: *two_back
+    households: {j: *nearby, h: *single}
+  # Twelve minor months versus six, each at $600.
+  output: {nv_ccdp: [7200.0000, 3600.0000]}
+
+- name: Only the neighbor still aged 17 qualifies in July 2024.
+  period: 2024
+  input: *pair
+  # Before July neither qualifies. Only the second home receives 6 x $600.
+  output: {nv_ccdp: [0.0000, 3600.0000]}
+
+- name: The pupil still aged 17 comes before the July 2024 birthday.
+  period: 2024
+  input: *pair_back
+  # Only the first home receives July through December, 6 x $600.
+  output: {nv_ccdp: [3600.0000, 0.0000]}
+
+- name: A lower-income birthday household comes before a pupil aged 17.
+  period: 2025
+  input:
+    <<: *pair
+    people:
+      worker: &low {<<: *worker, employment_income: 18_000}
+      teen: *turns
+      child: *only
+      adult: *worker
+      pupil: *young
+      baby: *only
+  # School covers six and twelve minor months respectively at $600.
+  output: {nv_ccdp: [3600.0000, 7200.0000]}
+
+- name: A pupil aged 17 comes before the lower-income birthday household.
+  period: 2025
+  input:
+    <<: *pair_back
+    people:
+      adult: *worker
+      pupil: *young
+      baby: *only
+      worker: *low
+      teen: *turns
+      child: *only
+  # School covers twelve and six minor months respectively at $600.
+  output: {nv_ccdp: [7200.0000, 3600.0000]}
+
+# MS 216.4.3.1 keeps the pair together. Under MS 306.48 wages count
+# from July. $250/month passes, $3,000/month exceeds the two-person
+# limit. At $600/month the awards cover twelve and six months.
+- name: July birthdays with lower wages first.
+  keywords: &closing [foster_activity]
+  period: 2025
+  input:
+    <<: *pair
+    people: &jobs
+      worker: *worker
+      teen: &job {<<: *teen, monthly_age: *july}
+      child: *only
+      adult: *worker
+      pupil: &high {<<: *job, employment_income: 36_000}
+      baby: *only
+  output: {nv_ccdp: [7200.0000, 3600.0000]}
+
+- name: July birthdays with higher wages first.
+  keywords: *closing
+  period: 2025
+  input:
+    <<: *pair_back
+    people: &jobs_back
+      adult: *worker
+      pupil: *high
+      baby: *only
+      worker: *worker
+      teen: *job
+      child: *only
+  output: {nv_ccdp: [3600.0000, 7200.0000]}
+
+# Ordinary income bars January to June. Work covers December after
+# school eligibility ends, so both homes get July to December at $600.
+- name: A working pupil turns 18 in December before a younger neighbor.
+  keywords: *closing
+  period: 2024
+  input:
+    <<: *pair
+    people: {<<: *jobs, teen: &dec {<<: *teen, monthly_age: {2024-12: 18}}, pupil: *young}
+  output: {nv_ccdp: [3600.0000, 3600.0000]}
+
+- name: The younger neighbor comes before the December birthday.
+  keywords: *closing
+  period: 2024
+  input:
+    <<: *pair_back
+    people: {<<: *jobs_back, teen: *dec, pupil: *young}
+  output: {nv_ccdp: [3600.0000, 3600.0000]}
+
+# The license holder's $24,000 does not enter the foster group's
+# income or copay. Both homes get 12 x $600.
+- name: A working pupil with a July birthday lives with a lower-paid license holder.
+  keywords: *closing
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      <<: *jobs
+      worker: &lower {<<: *worker, employment_income: 24_000}
+      teen: &summer {<<: *teen, monthly_age: {2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}}
+      pupil: *young
+  output: {nv_ccdp: [7200.0000, 7200.0000]}
+
+- name: The lower-paid license holder comes second.
+  keywords: *closing
+  period: 2026
+  input:
+    <<: *pair_back
+    people: {<<: *jobs_back, worker: *lower, teen: *summer, pupil: *young}
+  output: {nv_ccdp: [7200.0000, 7200.0000]}
+
+# MS 216.4.2 and 219 require the license holder's activity while
+# the pupil is a minor. Only the adult months qualify, 6 x $600.
+- name: Inactive license holders with the July birthday first.
+  keywords: *closing
+  period: 2025
+  input:
+    <<: *pair
+    people: {<<: *jobs, worker: &idle {<<: *worker, employment_income: 0}, adult: *idle, pupil: *teen}
+  output: {nv_ccdp: [3600.0000, 0.0000]}
+
+- name: Inactive license holders with the 17-year-old first.
+  keywords: *closing
+  period: 2025
+  input:
+    <<: *pair_back
+    people: {<<: *jobs_back, worker: *idle, adult: *idle, pupil: *teen}
+  output: {nv_ccdp: [0.0000, 3600.0000]}
+
+# MS 219, 430 and 460. Only the second parent with a plan qualifies.
+# Twelve months at $600 in 2026, six from July in 2024.
+- name: A separate unit reports the second parent's plan first.
+  keywords: *closing
+  period: 2026
+  input: &planned
+    <<: *neighbors
+    people: {<<: *mixed, employed: *partner}
+    spm_units: {<<: *four, b: &plan {<<: *other, meets_ccdf_activity_test: true}}
+  output: {nv_ccdp: [7200.0000, 0.0000, 0.0000, 0.0000]}
+
+- name: The second parent without a plan comes first.
+  keywords: *closing
+  period: 2026
+  input: &planned_back
+    <<: *reverse
+    people: {<<: *reversed, employed: *partner}
+    spm_units: {<<: *back, b: *plan}
+  output: {nv_ccdp: [0.0000, 0.0000, 7200.0000, 0.0000]}
+
+- name: A separate unit reports the second parent's plan first in 2024.
+  keywords: *closing
+  period: 2024
+  input: *planned
+  output: {nv_ccdp: [3600.0000, 0.0000, 0.0000, 0.0000]}
+
+- name: The parent without a plan comes first in 2024.
+  keywords: *closing
+  period: 2024
+  input: *planned_back
+  output: {nv_ccdp: [0.0000, 0.0000, 3600.0000, 0.0000]}
+
+# MS 450.1 covers only the minor pupil, 12 x $600. At 18 or 19,
+# school alone does not qualify, regardless of a neighbor's age input.
+- name: An 18-year-old pupil lives alone with the license holder and toddler.
+  keywords: *closing
+  period: 2026
+  input:
+    <<: *birthday
+    people: {<<: *birthday_people, teen: &eighteen {<<: *young, age: 18}}
+  output: {nv_ccdp: 0.0000}
+
+- name: An 18-year-old pupil precedes a neighbor entering monthly ages.
+  keywords: *closing
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      <<: *jobs
+      teen: *eighteen
+      pupil: &explicit
+        <<: *young
+        age_in_month: {
+          2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17,
+          2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 17}
+  output: {nv_ccdp: [0.0000, 7200.0000]}
+
+- name: A neighbor entering monthly ages precedes an 18-year-old pupil.
+  keywords: *closing
+  period: 2026
+  input:
+    <<: *pair_back
+    people: {<<: *jobs_back, teen: *eighteen, pupil: *explicit}
+  output: {nv_ccdp: [7200.0000, 0.0000]}
+
+- name: A 19-year-old pupil precedes a neighbor entering monthly ages.
+  keywords: *closing
+  period: 2026
+  input:
+    <<: *pair
+    people: {<<: *jobs, teen: &nineteen {<<: *young, age: 19}, pupil: *explicit}
+  output: {nv_ccdp: [0.0000, 7200.0000]}
+
+- name: A neighbor entering monthly ages precedes a 19-year-old pupil.
+  keywords: *closing
+  period: 2026
+  input:
+    <<: *pair_back
+    people: {<<: *jobs_back, teen: *nineteen, pupil: *explicit}
+  output: {nv_ccdp: [7200.0000, 0.0000]}
+
+- name: Neither 17-year-old parent reports school.
+  keywords: &named [named_parent_school]
+  period: 2026
+  input: &blank
+    <<: *split
+    people: &blank_people
+      <<: *people
+      teen: &unspecified {person_id: 2, age: 17, is_in_foster_care: true, is_tax_unit_dependent: true, employment_income: 3_000}
+      partner: &seventeen {<<: *partner, age: 17}
+  # MS 219 and 450.1. Both minors default to school, 12 x $600.
+  output: {nv_ccdp: [7200.0000, 0.0000]}
+
+- name: The neighboring pupil reports school after the parents who leave it blank.
+  keywords: *named
+  period: 2026
+  input:
+    <<: *neighbors
+    people: {<<: *mixed, teen: *unspecified, partner: *seventeen}
+  # The neighbor's answer changes neither minor's default, 12 x $600 per home.
+  output: {nv_ccdp: [7200.0000, 0.0000, 7200.0000, 0.0000]}
+
+- name: The neighboring pupil reports school before the parents who leave it blank.
+  keywords: *named
+  period: 2026
+  input:
+    <<: *reverse
+    people: {<<: *reversed, teen: *unspecified, partner: *seventeen}
+  # Both homes still qualify for 12 x $600 under MS 219 and 450.1.
+  output: {nv_ccdp: [7200.0000, 0.0000, 7200.0000, 0.0000]}
+
+- name: Only the foster pupil reports school and neither parent works.
+  keywords: *named
+  period: 2026
+  input:
+    <<: *blank
+    people: {<<: *blank_people, teen: *young}
+  # Reported and presumed attendance both qualify, 12 x $600.
+  output: {nv_ccdp: [7200.0000, 0.0000]}
+
+- name: The neighbor reports child status after two minor pupils.
+  keywords: *named
+  period: 2026
+  input:
+    <<: *neighbors
+    people:
+      <<: *mixed
+      worker: *low
+      partner: &student {<<: *seventeen, is_in_k12_school: true}
+      pupil: &declared {<<: *teen, is_child: true}
+  # MS 450.1 uses the pupils' ages. Both homes qualify for 12 x $600.
+  output: {nv_ccdp: [7200.0000, 0.0000, 7200.0000, 0.0000]}
+
+- name: The neighbor reports child status before two minor pupils.
+  keywords: *named
+  period: 2026
+  input:
+    <<: *reverse
+    people: {<<: *reversed, worker: *low, partner: *student, pupil: *declared}
+  # Reversing the homes preserves 12 x $600 each under MS 450.1.
+  output: {nv_ccdp: [7200.0000, 0.0000, 7200.0000, 0.0000]}
+
+- name: The second parent turns 18 in December.
+  keywords: *named
+  period: 2026
+  input: &winter
+    <<: *split
+    people:
+      <<: *people
+      partner: &winter_student
+        <<: *partner
+        is_in_k12_school: true
+        monthly_age: &november {
+          2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17,
+          2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 18,
+          2024-01: 17, 2024-02: 17, 2024-03: 17, 2024-04: 17, 2024-05: 17, 2024-06: 17,
+          2024-07: 17, 2024-08: 17, 2024-09: 17, 2024-10: 17, 2024-11: 17, 2024-12: 18}
+  # MS 450.1 covers school through November, 11 x $600.
+  output: {nv_ccdp: [6600.0000, 0.0000]}
+
+- name: The second parent turns 18 in December 2024.
+  keywords: *named
+  period: 2024
+  input: *winter
+  # Over ordinary income through June, then July through November, 5 x $600.
+  output: {nv_ccdp: [3000.0000, 0.0000]}
+
+- name: The second parent turns 18 in July.
+  keywords: *named
+  period: 2026
+  input:
+    <<: *split
+    people:
+      <<: *people
+      partner:
+        <<: *winter_student
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 18}
+  # School qualifies through June only, 6 x $600. Yearly age is 18 thereafter.
+  output: {nv_ccdp: [3600.0000, 0.0000]}
+
+- name: The toddler has an open certificate on the second parent's December birthday.
+  keywords: *named
+  period: 2026
+  input:
+    <<: *winter
+    spm_units: {<<: *units, a: {<<: *family, nv_ccdp_in_certification_period: true}}
+  # MS 210 and 211 preserve January eligibility, 12 x $600.
+  output: {nv_ccdp: [7200.0000, 0.0000]}
+
+- name: The second parent reports no school at 17.
+  keywords: *named
+  period: 2026
+  input:
+    <<: *split
+    people: {<<: *people, partner: {<<: *seventeen, is_in_k12_school: false}}
+  # The explicit answer rules out school and there is no job, 0 x $600.
+  output: {nv_ccdp: [0.0000, 0.0000]}
+
+- name: School alone does not qualify the second parent at 18.
+  keywords: *named
+  period: 2026
+  input:
+    <<: *split
+    people: {<<: *people, partner: {<<: *partner, is_in_k12_school: true}}
+  # At the MS 450.1 limit no month qualifies, 0 x $600.
+  output: {nv_ccdp: [0.0000, 0.0000]}
+
+- name: School alone does not qualify the second parent at 19.
+  keywords: *named
+  period: 2026
+  input:
+    <<: *split
+    people: {<<: *people, partner: {<<: *student, age: 19}}
+  # Above the MS 450.1 limit no month qualifies, 0 x $600.
+  output: {nv_ccdp: [0.0000, 0.0000]}
+
+- name: The adult second parent has an approved activity in their own unit.
+  keywords: *named
+  period: 2026
+  input:
+    <<: *split
+    spm_units: {<<: *units, b: *plan}
+  # The separate plan satisfies MS 219, 12 x $600.
+  output: {nv_ccdp: [7200.0000, 0.0000]}
+
+- name: No license is entered and an idle parent lives with the July birthday pupil.
+  keywords: *named
+  period: 2025
+  input: &unrecorded
+    <<: *split
+    people: &unrecorded_people
+      <<: *people
+      worker: {person_id: 1, age: 35, employment_income: 84_000}
+      teen: &july_pupil
+        <<: *eighteen
+        monthly_age: {2025-01: 17, 2025-02: 17, 2025-03: 17, 2025-04: 17, 2025-05: 17, 2025-06: 17, 2025-07: 18}
+  # MS 219 requires the idle parent to qualify even before July, 0 x $600.
+  output: {nv_ccdp: [0.0000, 0.0000]}
+
+- name: No license is entered and an idle parent lives with the 17-year-old pupil.
+  keywords: *named
+  period: 2026
+  input:
+    <<: *unrecorded
+    people: {<<: *unrecorded_people, teen: *young}
+  # The named second parent has no activity all year, 0 x $600.
+  output: {nv_ccdp: [0.0000, 0.0000]}
+
+- name: No license is entered and the second parent works.
+  keywords: *named
+  period: 2026
+  input:
+    <<: *unrecorded
+    people: {<<: *unrecorded_people, teen: *young, partner: *active}
+  # School and the second parent's job satisfy MS 219, 12 x $600.
+  output: {nv_ccdp: [7200.0000, 0.0000]}
+
+- name: A working foster pupil reaches yearly age 18 in July.
+  keywords: *named
+  period: 2025
+  input:
+    <<: *birthday
+    people: {<<: *birthday_people, teen: &working_july {<<: *july_pupil, employment_income: 3_000}}
+  # MS 216.4.3.1 keeps the group. After June $3,000 / 12 = $250 counts
+  # under MS 306.48 and remains below the limit, 12 x $600.
+  output: {nv_ccdp: 7200.0000}
+
+- name: A working foster pupil reaches yearly age 18 in December 2024.
+  keywords: *named
+  period: 2024
+  input:
+    <<: *birthday
+    people: {<<: *birthday_people, teen: {<<: *working_july, monthly_age: *november}}
+  # Ordinary income too high through June. The group qualifies July through
+  # December including $250 countable in December, 6 x $600.
+  output: {nv_ccdp: 3600.0000}
+
+- name: A foster pupil without work reaches yearly age 18 in July.
+  keywords: *named
+  period: 2025
+  input:
+    <<: *birthday
+    people: {<<: *birthday_people, teen: *july_pupil}
+  # MS 450.1 covers school only while a minor, 6 x $600.
+  output: {nv_ccdp: 3600.0000}
+
+- name: A foster pupil earning $36,000 reaches yearly age 18 in July.
+  keywords: *named
+  period: 2025
+  input:
+    <<: *birthday
+    people: {<<: *birthday_people, teen: {<<: *july_pupil, employment_income: 36_000}}
+  # MS 306.48 exempts wages through June. Then $3,000 per month exceeds
+  # the group limit, leaving 6 x $600.
+  output: {nv_ccdp: 3600.0000}
+
+- name: A working foster pupil reaches yearly age 18 in July with an idle license holder.
+  keywords: *named
+  period: 2025
+  input:
+    <<: *birthday
+    people: {<<: *birthday_people, worker: *idle, teen: *working_july}
+  # MS 216.4.2 requires the license holder's activity through June.
+  # The adult parent's job qualifies from July, 6 x $600.
+  output: {nv_ccdp: 3600.0000}
+
+- name: A foster pupil is 18 with no monthly ages or job.
+  keywords: *named
+  period: 2025
+  input:
+    <<: *birthday
+    people: {<<: *birthday_people, teen: *eighteen}
+  # No minor month and no adult activity, 0 x $600.
+  output: {nv_ccdp: 0.0000}
+
+- name: The second parent reports TANF receipt in a separate unit.
+  keywords: &cash [second_parent_tanf]
+  period: 2026
+  input: &receipt
+    <<: *split
+    people: {<<: *people, partner: &twenty {<<: *partner, age: 20}}
+    spm_units: {a: *family, b: &recipient {<<: *other, receives_tanf: true}}
+  # POC 410 covers the second parent. Only the toddler's unit gets 12 x $600.
+  output: {nv_ccdp: [7200.0000, 0.0000]}
+
+- name: A neighbor reports TANF enrollment after the second parent reports receipt.
+  keywords: *cash
+  period: 2026
+  input: &cash_neighbors
+    <<: *neighbors
+    people: &cash_people {<<: *mixed, partner: *twenty}
+    spm_units: {a: *family, b: *recipient, c: &enrolled {<<: *second, is_tanf_enrolled: true}, d: *last}
+  # Receipt covers the first partner and work covers the other, 12 x $600 each.
+  output: {nv_ccdp: [7200.0000, 0.0000, 7200.0000, 0.0000]}
+
+- name: A neighbor reports TANF enrollment before the second parent reports receipt.
+  keywords: *cash
+  period: 2026
+  input:
+    <<: *reverse
+    people: {<<: *reversed, partner: *twenty}
+    spm_units: {c: *enrolled, d: *last, a: *family, b: *recipient}
+  # Work and TANF still qualify the respective homes for 12 x $600 each.
+  output: {nv_ccdp: [7200.0000, 0.0000, 7200.0000, 0.0000]}
+
+- name: The second parent's TANF receipt counts beside an enrolled neighbor in 2024.
+  keywords: *cash
+  period: 2024
+  input: *cash_neighbors
+  # $7,000 monthly wages bar ordinary aid through June, then 6 x $600 each.
+  output: {nv_ccdp: [3600.0000, 0.0000, 3600.0000, 0.0000]}
+
+- name: A neighbor's TANF enrollment cannot cover an inactive second parent.
+  keywords: *cash
+  period: 2026
+  input:
+    <<: *cash_neighbors
+    spm_units: {a: *family, b: *other, c: *enrolled, d: *last}
+  # MS 219 leaves the first family 0 months and the working family 12 x $600.
+  output: {nv_ccdp: [0.0000, 0.0000, 7200.0000, 0.0000]}
+
+- name: The second parent's explicit non-enrollment overrides TANF receipt.
+  keywords: *cash
+  period: 2026
+  input:
+    <<: *receipt
+    spm_units: {a: *family, b: {<<: *recipient, is_tanf_enrolled: false}}
+  # No POC 410 referral or other activity for the second parent, 0 x $600.
+  output: {nv_ccdp: [0.0000, 0.0000]}
+
+- name: The second parent's TANF receipt counts beside an enrolled neighbor without a recorded license in the first home.
+  keywords: *cash
+  period: 2026
+  input:
+    <<: *cash_neighbors
+    people: {<<: *cash_people, worker: {person_id: 1, age: 35, employment_income: 84_000}}
+  # The pupil works and TANF covers the partner. Both homes get 12 x $600.
+  output: {nv_ccdp: [7200.0000, 0.0000, 7200.0000, 0.0000]}
+
+- name: The toddler's unit reports TANF receipt before an enrolled neighbor.
+  keywords: &own_cash [toddler_unit_tanf]
+  period: 2026
+  input: &own_first
+    <<: *cash_neighbors
+    spm_units: {a: &own_receipt {<<: *family, receives_tanf: true}, b: *other, c: *enrolled, d: *last}
+  # POC 410 covers both toddler units for 12 x ($7,200 / 12). Neither partner has a bill.
+  output: {nv_ccdp: [7200.0000, 0.0000, 7200.0000, 0.0000]}
+
+- name: The toddler's unit reports TANF receipt after an enrolled neighbor.
+  keywords: *own_cash
+  period: 2026
+  input: &own_last
+    <<: *reverse
+    people: &own_reversed {<<: *reversed, partner: *twenty}
+    spm_units: {c: *enrolled, d: *last, a: *own_receipt, b: *other}
+  # POC 410 still covers both bills for 12 x $600 each.
+  output: {nv_ccdp: [7200.0000, 0.0000, 7200.0000, 0.0000]}
+
+- name: Without a recorded license the toddler's unit reports TANF receipt first.
+  keywords: *own_cash
+  period: 2026
+  input:
+    <<: *own_first
+    people: {<<: *cash_people, worker: &no_license_worker {person_id: 1, age: 35, employment_income: 84_000}}
+  # POC 410 covers both bills regardless of the license, 12 x $600 each.
+  output: {nv_ccdp: [7200.0000, 0.0000, 7200.0000, 0.0000]}
+
+- name: Without a recorded license the toddler's unit reports TANF receipt last.
+  keywords: *own_cash
+  period: 2026
+  input:
+    <<: *own_last
+    people: {<<: *own_reversed, worker: *no_license_worker}
+  # Reversing the homes leaves 12 x $600 each under POC 410.
+  output: {nv_ccdp: [7200.0000, 0.0000, 7200.0000, 0.0000]}
+
+- name: The toddler's unit explicitly reports no enrollment despite TANF receipt.
+  keywords: *own_cash
+  period: 2026
+  input:
+    <<: *receipt
+    spm_units: {a: {<<: *own_receipt, is_tanf_enrolled: false}, b: *other}
+  # Without POC 410 the inactive second parent fails MS 219, 0 x $600.
+  output: {nv_ccdp: [0.0000, 0.0000]}

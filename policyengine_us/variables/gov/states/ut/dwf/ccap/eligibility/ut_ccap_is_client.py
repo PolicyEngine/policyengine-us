@@ -11,8 +11,9 @@ def _parents_of_grown_children_only(person, period):
     Each child under 18 must name a parent in the unit. The person must be a
     parent of such a parent, or every child must name two parents. Somebody
     with an own count that the ids don't explain can be a child's parent.
-    A parent by marriage also counts (45 CFR 98.2), so the spouse of a named
-    parent stays when the two file together.
+    A parent by marriage who lives in the home also counts (45 CFR 98.2,
+    R986-200-205(1)), so the spouse of a named parent stays when the two
+    share a marital unit. A couple that lived apart isn't told apart yet.
     """
     unit = person.spm_unit
     units = unit.reference_entity.members_entity_id
@@ -37,7 +38,7 @@ def _parents_of_grown_children_only(person, period):
         # A return without a married couple can pair a parent with a grown child.
         local = local & couple & (returns[index] == returns)
         paired_with_own_child[index[local]] = True
-    spouse = couple & person.tax_unit.any(named & couple) & ~paired_with_own_child
+    spouse = couple & person.marital_unit.any(named & couple) & ~paired_with_own_child
     settled = unit.any(child) & ~unit.any(child & ~has_parent)
     ruled_out = grandparent | ~unit.any(child & ~both_named)
     return settled & ruled_out & ~named & ~spouse & ~possible_parent(person, period)

@@ -492,6 +492,54 @@
   # Reversing the families gives ($725 - $600) * 12 and $575 * 12.
   output: {mt_tanf: [1_500.0000, 6_900.0000]}
 
+- name: Filing caretaker with farm profit beside an unrelated family without income
+  period: 2026
+  input:
+    people:
+      grandmother: {age: 60, person_id: 1, farm_operations_income: 24_000}
+      grandchild: {age: 8, person_id: 2, parent_1_id: 101, parent_2_id: 102}
+      parent: {age: 40, person_id: 3}
+      child: {age: 8, person_id: 4, parent_1_id: 3}
+    tax_units: &two_returns
+      first: &first_home {members: [grandmother, grandchild]}
+      second: &second_home {members: [parent, child]}
+    spm_units: *two_returns
+    households:
+      first: {<<: *first_home, state_code: MT}
+      second: {<<: *second_home, state_code: MT}
+  # TANF 001: $24,000 / 12 exceeds $1,162. The other family gets $575 * 12.
+  output: {mt_tanf: [0.0000, 6_900.0000]}
+
+- name: Farm profit of an Indiana aunt when both parents live elsewhere
+  period: 2026
+  input: &aunt_home
+    people: &relatives
+      aunt: {age: 43, person_id: 1, farm_operations_income: 4_800}
+      child: {age: 8, person_id: 2, parent_1_id: 101, parent_2_id: 102}
+    tax_units: {unit: {members: &pair_members [aunt, child]}}
+    spm_units: {unit: {members: *pair_members}}
+    households: {home: {members: *pair_members, state_code: IN}}
+  output: {in_tanf: 3_708.0000}  # 12 * (409 - 400 / 4).
+
+- name: Farm profit of a Louisiana aunt when both parents live elsewhere
+  period: 2026
+  input:
+    <<: *aunt_home
+    people: {<<: *relatives, aunt: {age: 43, person_id: 1, farm_operations_income: 24_000}}
+    households: {home: {members: *pair_members, state_code: LA}}
+  # With the aunt included, 2,000 - 120 - 900 = 980 exceeds 376.
+  output: {la_fitap: 0.0000}
+
+- name: Farm profit of a Missouri aunt when both parents live elsewhere
+  period: 2026
+  input:
+    <<: *aunt_home
+    people:
+      <<: *relatives
+      aunt: {age: 43, person_id: 1, farm_operations_income: 24_000, mo_tanf_is_non_parent_caretaker: true}
+    households: {home: {members: *pair_members, state_code: MO}}
+  output: {mo_tanf: 1_632.0000}  # 12 * 136 for the child alone.
+
 - name: Dated repair, child with disability pay names two absent parents
   period: 2026
   input: &absent_parents
@@ -559,7 +607,7 @@
 
 - name: Related child with two absent parents and no income
   period: 2026
-  input: &relatives
+  input: &relative_people
     <<: *absent_parents
     people: &relatives_people
       parent: *case_parent
@@ -571,7 +619,7 @@
 - name: Related child with two absent parents and a working caretaker
   period: 2026
   input:
-    <<: *relatives
+    <<: *relative_people
     people:
       <<: *relatives_people
       parent: {<<: *case_parent, employment_income_before_lsr: 12_000}
@@ -581,7 +629,7 @@
 - name: Related child brings less disability pay than the grant increase
   period: 2026
   input:
-    <<: *relatives
+    <<: *relative_people
     people:
       <<: *relatives_people
       older: {<<: *relative, disability_benefits: 1_788}
@@ -591,7 +639,7 @@
 - name: Related child brings more disability pay than the grant increase
   period: 2026
   input:
-    <<: *relatives
+    <<: *relative_people
     people:
       <<: *relatives_people
       older: {<<: *relative, disability_benefits: 1_812}
@@ -601,7 +649,7 @@
 - name: Unrelated child with two absent parents and no income
   period: 2026
   input:
-    <<: *relatives
+    <<: *relative_people
     people:
       <<: *relatives_people
       older: {<<: *relative, is_related_to_head_or_spouse: false}

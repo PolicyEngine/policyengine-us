@@ -17,7 +17,9 @@ import shlex
 import threading
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor
 from concurrent.futures import wait as futures_wait
+from math import fsum
 from pathlib import Path
+from statistics import median
 from typing import FrozenSet, List, Dict, Optional, Tuple
 from xml.etree import ElementTree
 
@@ -58,6 +60,105 @@ def batch_cost(batch_paths: List[str]) -> int:
     return sum(
         count_yaml_files(Path(p)) if Path(p).is_dir() else 1 for p in batch_paths
     )
+
+
+BASELINE_STATES = Path(__file__).resolve().parent / "policy/baseline/gov/states"
+# Median minutes per folder over nine full CI runs on January 1, 2027,
+# adjusted for runner speed, from the "finished in" lines of the Baseline state
+# jobs. They only decide how even the shards are: every batch runs either way.
+STATE_MINUTES = {
+    "ak": 3.9,
+    "al": 4.7,
+    "ar": 6.9,
+    "az": 6.9,
+    "ca": 17.7,
+    "co": 9.8,
+    "ct": 5.5,
+    "dc": 13.0,
+    "de": 4.9,
+    "fl": 4.2,
+    "ga": 6.8,
+    "hi": 7.2,
+    "household": 1.1,
+    "ia": 9.6,
+    "id": 6.8,
+    "il": 7.6,
+    "in": 6.2,
+    "ks": 5.1,
+    "ky": 4.7,
+    "la": 4.5,
+    "ma": 8.1,
+    "md": 9.0,
+    "me": 5.9,
+    "mi": 5.6,
+    "mn": 9.8,
+    "mo": 6.5,
+    "ms": 2.6,
+    "mt": 20.0,
+    "nc": 3.8,
+    "nd": 5.2,
+    "ne": 7.4,
+    "nh": 3.0,
+    "nj": 7.2,
+    "nm": 8.8,
+    "nv": 1.9,
+    "ny": 11.6,
+    "oh": 4.4,
+    "ok": 5.1,
+    "or": 6.6,
+    "pa": 4.4,
+    "ri": 4.4,
+    "sc": 3.0,
+    "sd": 2.3,
+    "tax": 1.8,
+    "tn": 4.2,
+    "tx": 8.6,
+    "ut": 4.0,
+    "va": 7.5,
+    "vt": 3.6,
+    "wa": 10.1,
+    "wi": 9.2,
+    "wv": 2.9,
+    "wy": 3.3,
+}
+
+
+def state_batch_minutes(test_path: Path, batches: List[List[str]]) -> List[float]:
+    """Share a folder's time among its batches in proportion to file count."""
+    rates = {}
+    for name, minutes in STATE_MINUTES.items():
+        files = count_yaml_files(test_path / name)
+        if files:
+            rates[name] = minutes / files
+    # With no measured folders left, balance by file count alone.
+    fallback = median(rates.values()) if rates else 1.0
+
+    def estimate(path):
+        if path.is_dir():
+            return STATE_MINUTES.get(path.name, fallback * count_yaml_files(path))
+        return rates.get(path.relative_to(test_path).parts[0], fallback)
+
+    # fsum gives every Python version the same total, and so the same shards.
+    # sum doesn't: Python 3.12 changed how it rounds.
+    return [fsum(estimate(Path(path)) for path in batch) for batch in batches]
+
+
+def shard_batches(
+    test_path: Path, batches: List[List[str]], shard_idx: int, shard_count: int
+) -> List[List[str]]:
+    if test_path.resolve() != BASELINE_STATES:
+        return batches[shard_idx - 1 :: shard_count]
+
+    # Longest first. Ties go to the earlier batch and the lower shard number.
+    minutes = state_batch_minutes(test_path, batches)
+    loads = [0.0] * shard_count
+    selected = []
+    for i in sorted(range(len(batches)), key=minutes.__getitem__, reverse=True):
+        shard = min(range(shard_count), key=loads.__getitem__)
+        loads[shard] += minutes[i]
+        if shard == shard_idx - 1:
+            selected.append(i)
+    return [batches[i] for i in sorted(selected)]
 
 
 # --- Reform-combo memory weighting ------------------------------------------
@@ -1475,15 +1576,9 @@ def main():
     # Split into batches
     batches = split_into_batches(test_path, args.batches, exclude_list, args.mode)
 
-    # Apply sharding: slice every Nth batch starting from the shard index.
-    # Alphabetical subfolder ordering means new folders auto-distribute by
-    # position rather than requiring manual re-assignment per runner.
-    # (An earlier special case pinned RI's batches to the last shard because
-    # RI was far heavier than any other state; combo-weight packing now caps
-    # every batch at the same budget, so the plain stride applies.)
     if shard_count is not None:
         all_batch_count = len(batches)
-        batches = batches[shard_idx - 1 :: shard_count]
+        batches = shard_batches(test_path, batches, shard_idx, shard_count)
         print(
             f"Sharding: running shard {shard_idx}/{shard_count} "
             f"({len(batches)} of {all_batch_count} batches)"

@@ -10,12 +10,12 @@ class tx_lifeline_eligible(Variable):
     label = "Eligible for the Texas Lifeline supplement"
     documentation = (
         "Texas uses the federal Lifeline test with its own income limit. "
-        "It also counts programs such as CHIP and energy aid, reported CHIP or "
-        "Medicaid coverage and a home in public housing. "
+        "It also counts programs such as CHIP and energy aid, supplied CHIP or "
+        "Medicaid receipt and a home in public housing. "
         "A CEAP benefit or a positive LIHEAP payment counts as energy aid. "
         "An amount entered for housing assistance, Medicaid or CHIP counts as well."
         " For a child on CHIP above the modeled income limit, enter true for "
-        "has_chip_health_coverage_at_interview."
+        "receives_chip."
     )
     definition_period = YEAR
     defined_for = StateCode.TX

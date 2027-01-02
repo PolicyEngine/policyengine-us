@@ -81,9 +81,9 @@
     ct_covered_connecticut: 0
     assigned_ct_covered_connecticut: 0
 
-- name: Silver at 120 percent of the benchmark or Gold entered as Silver.
-  # 1,155 + 0.20 x 11,186.34 = 3,392.27. Only Bronze and Silver are
-  # available, so Gold would use the same entry but gets $0 by law.
+- name: Silver at 120 percent of the benchmark.
+  # 1,155 + 0.20 x 11,186.34 = 3,392.27.
+  # Gold has its own entry and gets $0. This case covers Silver only.
   period: 2026
   absolute_error_margin: 0.01
   input:

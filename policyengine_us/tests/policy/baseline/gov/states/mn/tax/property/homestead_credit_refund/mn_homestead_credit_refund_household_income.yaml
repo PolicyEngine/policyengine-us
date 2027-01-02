@@ -425,3 +425,27 @@
   output:
     # 30,000 - 4,150
     mn_homestead_credit_refund_household_income: 25_850
+
+- name: Household income excludes nontaxable Social Security for a claimable but unclaimed spouse
+  period: 2025
+  input:
+    people:
+      claimant:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 8_000
+        ssi: 0
+        general_assistance: 0
+        mn_msa_person: 0
+      spouse:
+        age: 19
+        is_tax_unit_spouse: true
+        social_security: 2_000
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: false
+    tax_units: {tax_unit: {members: [claimant, spouse]}}
+    households: {household: {members: [claimant, spouse], state_code: MN}}
+  output:
+    # $8,000 in the claimant's wages + $0 of the dependent spouse's $2,000
+    # nontaxable Social Security under Minn. Stat. § 290A.03, subd. 5.
+    mn_homestead_credit_refund_household_income: 8_000

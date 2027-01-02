@@ -1,0 +1,299 @@
+# 2023-24 EFC Table C6 and 20 USC 1087qq(a)(3). Divide the rounded
+# contribution by the number in college before finding the payment column.
+- name: Separate filers with a preschooler, a college child, both or neither
+  period: 2023
+  input:
+    people:
+      preschool: &adult
+        age: 45
+        is_tax_unit_head: true
+        employment_income: 60000
+        pell_grant_head_allowances: 50000
+        is_full_time_college_student: true
+        pell_grant_months_in_school: 9
+        cost_of_attending_college: 20000
+      spouse1: &spouse {age: 44, is_tax_unit_head: true}
+      young1: &young {age: 4, is_tax_unit_dependent: true}
+      college: {<<: *adult, employment_income: 70000}
+      spouse2: *spouse
+      older2: &older {age: 19, is_tax_unit_dependent: true, is_full_time_college_student: true}
+      both: {<<: *adult, employment_income: 75810, pell_grant_head_allowances: 46000}
+      young3: *young
+      spouse3: *spouse
+      older3: *older
+      neither: *adult
+      spouse4: *spouse
+    tax_units:
+      a: {members: [preschool], pell_grant_primary_income: 60000}
+      b: {members: [spouse1, young1]}
+      c: {members: [college], pell_grant_primary_income: 70000}
+      d: {members: [spouse2, older2]}
+      e: {members: [both, young3], pell_grant_primary_income: 75810}
+      f: {members: [spouse3, older3]}
+      g: {members: [neither], pell_grant_primary_income: 60000}
+      h: {members: [spouse4]}
+    marital_units:
+      a: {members: [preschool, spouse1]}
+      b: {members: [young1]}
+      c: {members: [college, spouse2]}
+      d: {members: [older2]}
+      e: {members: [both, spouse3]}
+      f: {members: [young3]}
+      g: {members: [older3]}
+      h: {members: [neither, spouse4]}
+    spm_units:
+      first: {members: &first [preschool, spouse1, young1]}
+      second: {members: &second [college, spouse2, older2], broadband_cost: 600}
+      third: {members: &third [both, young3, spouse3, older3]}
+      fourth: {members: &fourth [neither, spouse4]}
+    households:
+      first: {members: *first, state_code: TX}
+      second: {members: *second, state_code: TX}
+      third: {members: *third, state_code: TX}
+      fourth: {members: *fourth, state_code: TX}
+  output:
+    people:
+      # 10,000 x .22 = 2,200. 7,395 - 2,150 = 5,245.
+      preschool: {pell_grant_efc: 2200, pell_grant: 5245}
+      # (18,900 x .22 + 1,100 x .25) / 2 = 2,216.50. 7,395 - 2,250.
+      college: {pell_grant_efc: 2217, pell_grant: 5145}
+      # (4,158 + 1,225 + 1,392 + 1,210 x .34) rounds to 7,186.
+      # 7,186 / 2 = 3,593. 7,395 - 3,550 = 3,845.
+      both: {pell_grant_efc: 3593, pell_grant: 3845}
+      # Formula B uses 10,000 / 2 = 5,000. 7,395 - 4,950.
+      neither: {pell_grant_efc: 5000, pell_grant: 2445}
+    spm_units:
+      # Pell qualifies the family for 12 months at the $30 ACP cap.
+      second: {acp: 360}
+
+# 2023-24 EFC guide pp. 4-7. The parents contribute (35,000 - 35,000)
+# x .22 = 0. With Schedule 1 and no benefit the student's assets contribute
+# 35,000 x .20 = 7,000 > 6,656. Otherwise EFC is zero and Pell is 7,395.
+- name: Students whose parents deduct an HSA, offset rents, file separately or earn wages alone
+  period: 2023
+  input:
+    people:
+      parent1: &worker {age: 45, is_tax_unit_head: true, employment_income: 35000, medicaid_enrolled: false, ssi: 0, wic: 0}
+      hsa: &saver
+        age: 19
+        is_tax_unit_dependent: true
+        is_full_time_college_student: true
+        cost_of_attending_college: 7500
+        pell_grant_months_in_school: 9
+        pell_grant_countable_assets: 35000
+        pell_grant_head_allowances: 35000
+        medicaid_enrolled: false
+        ssi: 0
+        wic: 0
+      parent2: {<<: *worker, rental_income: 1}
+      joint: {age: 44, is_tax_unit_spouse: true, rental_income: -1, medicaid_enrolled: false, ssi: 0, wic: 0}
+      rents: *saver
+      parent3: *worker
+      other: {<<: *worker, employment_income: 0, rental_income: 1}
+      split: *saver
+      parent4: *worker
+      wages: *saver
+    tax_units:
+      a: {members: &a [parent1, hsa], pell_grant_primary_income: 35000, health_savings_account_ald: 100}
+      b: {members: &b [parent2, joint, rents], pell_grant_primary_income: 35000}
+      c: {members: [parent3, split], pell_grant_primary_income: 35000}
+      other: {members: [other]}
+      d: {members: &d [parent4, wages], pell_grant_primary_income: 35000}
+    marital_units:
+      a: {members: [parent1]}
+      b: {members: [parent2, joint]}
+      c: {members: [parent3, other]}
+      d: {members: [parent4]}
+      e: {members: [hsa]}
+      f: {members: [rents]}
+      g: {members: [split]}
+      h: {members: [wages]}
+    spm_units:
+      a: &none {members: *a, snap: 0, school_meal_net_subsidy: 0, tanf: 0}
+      b: {<<: *none, members: *b}
+      c: {<<: *none, members: &c [parent3, other, split]}
+      d: {<<: *none, members: *d}
+    households:
+      a: {members: *a, state_code: TX}
+      b: {members: *b, state_code: TX}
+      c: {members: *c, state_code: TX}
+      d: {members: *d, state_code: TX}
+  output:
+    people:
+      hsa: {pell_grant_efc: 7000, pell_grant: 0}
+      rents: {pell_grant_efc: 7000, pell_grant: 0}
+      split: {pell_grant_efc: 7000, pell_grant: 0}
+      wages: {pell_grant_efc: 0, pell_grant: 7395}
+
+# IRC 2(b)(1)(A)(i) and 20 USC 1070a(a)(2)(D), (b)(1). With SAI 8,000
+# only the maximum and minimum apply. The baby's open parent slot and
+# the partner's child count do not establish who pays over half the upkeep.
+- name: Students living with a partner who claims a baby and reports one or two children
+  period: 2026
+  input: &cohabiting
+    people:
+      low: &student
+        person_id: 1
+        age: {2024: 38, 2026: 40}
+        is_tax_unit_head: {2024: true, 2026: true}
+        employment_income: {2024: 30000, 2026: 30000}
+        own_children_in_household: 1
+        pell_grant_sai: 8000
+        is_full_time_college_student: true
+        cost_of_attending_college: 20000
+      partner1: &partner {person_id: 2, age: 29, is_tax_unit_head: true, own_children_in_household: 1}
+      baby1: &baby {person_id: 3, age: 1, is_tax_unit_dependent: true, parent_1_id: 2}
+      child1: &child {person_id: 4, age: 5, is_tax_unit_dependent: true, parent_1_id: 5}
+      father1: &father {person_id: 5, age: 36, is_tax_unit_head: true, employment_income: 62000}
+      high: {<<: *student, person_id: 6, employment_income: {2024: 54000, 2026: 54000}}
+      partner2: {<<: *partner, person_id: 7}
+      baby2: {<<: *baby, person_id: 8, parent_1_id: 7}
+      child2: {<<: *child, person_id: 9, parent_1_id: 10}
+      father2: {<<: *father, person_id: 10}
+      shared: {<<: *student, person_id: 11}
+      partner3: {<<: *partner, person_id: 12, own_children_in_household: 2}
+      baby3: {<<: *baby, person_id: 13, parent_1_id: 12}
+      child3: {<<: *child, person_id: 14, parent_1_id: 15}
+      father3: {<<: *father, person_id: 15}
+    tax_units: &returns
+      a: {members: [low], pell_grant_uses_second_preceding_tax_year: true}
+      b: {members: [partner1, baby1]}
+      c: {members: [father1, child1]}
+      d: {members: [high], pell_grant_uses_second_preceding_tax_year: true}
+      e: {members: [partner2, baby2]}
+      f: {members: [father2, child2]}
+      g: {members: [shared], pell_grant_uses_second_preceding_tax_year: true}
+      h: {members: [partner3, baby3]}
+      i: {members: [father3, child3]}
+    households:
+      home1: {members: [low, partner1, baby1, child1], state_name: &ca {2024: CA, 2026: CA}}
+      away1: {members: [father1], state_name: *ca}
+      home2: {members: [high, partner2, baby2, child2], state_name: *ca}
+      away2: {members: [father2], state_name: *ca}
+      home3: {members: [shared, partner3, baby3, child3], state_name: *ca}
+      away3: {members: [father3], state_name: *ca}
+  output:
+    people:
+      # With no filing status or EITC establishing single-parent treatment,
+      # 15,060 x 175% = 26,355 < 30,000 < 15,060 x 350% = 52,710.
+      low: {pell_grant: 740}
+      # 54,000 exceeds 52,710 and SAI 8,000 exceeds 7,395.
+      high: {pell_grant: 0}
+      # Reporting both children leaves the same limits as for low.
+      shared: {pell_grant: 740}
+
+# Schedule 1 line 3 rounds -999.50 to -1,000. The entered 1,000 leaves
+# 1,000 - 1,000 = 0 more to deduct. Without an entry the loss is already
+# on line 3. At -999.49 the entered deduction leaves 1,000 - 999 = 1.
+# All three have AGI 24,783 - 1,000 = 23,783 > 13,590 x 175% = 23,782.50.
+# Payroll tax rounds to 345 + 1,475 in each case. The 2022 Tax Table gives
+# 1,094 on 10,833. (23,783 - 1,094 - 1,820 - 17,310) / 2 = 1,779.50,
+# rounded to 1,780. 7,395 - 1,780 = 5,615.
+- name: Students with an entered or calculated loss at the half-dollar boundary
+  period: 2024
+  input:
+    people:
+      entered: &loss
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_head: {2022: true, 2024: true}
+        is_full_time_college_student: true
+        cost_of_attending_college: 20000
+        employment_income: {2022: 24783, 2024: 24783}
+        self_employment_income: {2022: -999.50, 2024: -999.50}
+      blank: *loss
+      below: {<<: *loss, self_employment_income: {2022: -999.49, 2024: -999.49}}
+    tax_units:
+      first: {<<: &filed {pell_grant_uses_second_preceding_tax_year: true, pell_grant_return_filed_in_whole_dollars: true}, members: [entered], loss_ald: {2022: 1000}}
+      second: {<<: *filed, members: [blank]}
+      third: {<<: *filed, members: [below], loss_ald: {2022: 1000}}
+    marital_units: &singles
+      first: {members: [entered]}
+      second: {members: [blank]}
+      third: {members: [below]}
+    spm_units: *singles
+    households:
+      first: {members: [entered], state_code: TX}
+      second: {members: [blank], state_code: TX}
+      third: {members: [below], state_code: TX}
+  output:
+    pell_grant_primary_income: [23783, 23783, 23783]
+    people:
+      entered: {pell_grant: 5615}
+      blank: {pell_grant: 5615}
+      below: {pell_grant: 5615}
+
+# 2022 Schedule 1 lines 3 and 6 round once per return. Two losses of
+# 49, 50 or 51 cents total 98, 100 or 102 cents, all rounding to $1.
+# The entered $1 therefore leaves $0 to deduct again on Form 1040.
+- name: Whole-dollar losses across businesses and spouses on the same Schedule 1 line
+  period: 2024
+  input:
+    people:
+      small:
+        <<: *loss
+        employment_income: {2022: 23784, 2024: 23784}
+        self_employment_income: &small {2022: -0.49, 2024: -0.49}
+        sstb_self_employment_income: *small
+      half:
+        <<: *loss
+        employment_income: &wages {2022: 23783, 2024: 23783}
+        self_employment_income: &half {2022: -0.50, 2024: -0.50}
+        sstb_self_employment_income: *half
+      business:
+        <<: *loss
+        employment_income: *wages
+        self_employment_income: *small
+      spouse_business: &joint_spouse
+        age: {2022: 33, 2024: 35}
+        is_tax_unit_spouse: {2022: true, 2024: true}
+        self_employment_income: *small
+      farm:
+        <<: *loss
+        employment_income: *wages
+        self_employment_income: 0
+        farm_operations_income: &farm {2022: -0.51, 2024: -0.51}
+      spouse_farm: {<<: *joint_spouse, self_employment_income: 0, farm_operations_income: *farm}
+    tax_units:
+      a: {<<: &deduction {<<: *filed, loss_ald: {2022: 1}}, members: [small]}
+      b: {<<: *deduction, members: [half]}
+      c: {<<: *deduction, members: [business, spouse_business]}
+      d: {<<: *deduction, members: [farm, spouse_farm]}
+    marital_units: &families
+      a: {members: [small]}
+      b: {members: [half]}
+      c: {members: [business, spouse_business]}
+      d: {members: [farm, spouse_farm]}
+    spm_units: *families
+    households:
+      a: {members: [small], state_code: TX}
+      b: {members: [half], state_code: TX}
+      c: {members: [business, spouse_business], state_code: TX}
+      d: {members: [farm, spouse_farm], state_code: TX}
+  output:
+    # Wages less $1. Only 23,784 - 1 exceeds 13,590 x 175% = 23,782.50.
+    pell_grant_primary_income: [23783, 23782, 23782, 23782]
+    people:
+      # (23,783 - 1,094 - 1,820 - 17,310) / 2 rounds to 1,780.
+      small: {pell_grant: 5615}  # 7,395 - 1,780
+      # 23,782 qualifies for the maximum even at the one-person limit.
+      half: {pell_grant: 7395}
+      business: {pell_grant: 7395}
+      farm: {pell_grant: 7395}
+
+- name: Students who maintain the home and enter head of household on the 2024 return
+  period: 2026
+  input:
+    <<: *cohabiting
+    tax_units:
+      <<: *returns
+      a: {<<: &maintains {pell_grant_uses_second_preceding_tax_year: true, filing_status: {2024: HEAD_OF_HOUSEHOLD}}, members: [low]}
+      d: {<<: *maintains, members: [high]}
+      g: {<<: *maintains, members: [shared]}
+  output:
+    people:
+      # 20 USC 1070a(a)(2)(D), (b)(1). Both 30,000 incomes fall below
+      # 15,060 x 225% = 33,885 regardless of the partner's count.
+      low: {pell_grant: 7395}
+      shared: {pell_grant: 7395}
+      # 33,885 < 54,000 < 15,060 x 400% = 60,240. Only the minimum applies.
+      high: {pell_grant: 740}

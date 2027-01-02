@@ -1,0 +1,14 @@
+description: California suspends net operating loss deductions for high-income filers in these years.
+values:
+  2019-01-01: false
+  2020-01-01: true
+  2022-01-01: false
+  2024-01-01: true
+  2027-01-01: false
+metadata:
+  unit: bool
+  period: year
+  label: California net operating loss suspension applies
+  reference:
+    - title: 2025 FTB 3805V instructions, suspension of net operating losses
+      href: https://www.ftb.ca.gov/forms/2025/2025-3805v-instructions.html

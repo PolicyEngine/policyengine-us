@@ -36,7 +36,9 @@
   output:
     snap_earned_income: [1_200.02, 1_200.02, 1_200.02]
     snap_dependent_care_deduction: [237.00, 237.00, 237.01]
-    snap: {2026-06: [843, 843, 844], 2026-09: [843, 843, 844], 2026-10: [874, 874, 874]}
+    # June and September, third family: 1,200.02 - 240 - 223 - 237.01 = 500.01.
+    # 30% is 150.003, rounded up to 151. 994 - 151 = 843 (7 USC 2017(a)).
+    snap: {2026-06: [843, 843, 843], 2026-09: [843, 843, 843], 2026-10: [874, 874, 874]}
 
 - name: Florida, one of five can't get SNAP, rent of 609.87, 609.88 and 609.89 a month
   period: 2026-06
@@ -72,7 +74,9 @@
       h2: {members: [adult_2_0, child_2_0, child_2_1, child_2_2, child_2_3], state_code: {2026: FL}}
   output:
     snap_excess_shelter_expense_deduction: [216.98, 216.98, 216.99]
-    snap: {2026-06: [837, 837, 838], 2026-10: [869, 869, 869]}
+    # June, third family: 1,200 - 240 - 223 - 216.99 = 520.01.
+    # 30% is 156.003, rounded up to 157. 994 - 157 = 837 (7 USC 2017(a)).
+    snap: {2026-06: [837, 837, 837], 2026-10: [869, 869, 869]}
 
 - name: Florida, one of five can't get SNAP and pays child support of 1,904.76 and 1,904.77 a year
   period: 2026-06

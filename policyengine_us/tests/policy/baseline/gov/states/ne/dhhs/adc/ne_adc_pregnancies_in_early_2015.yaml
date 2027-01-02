@@ -1,0 +1,214 @@
+# 468 NAC 2-007.01 includes the pregnant adult and spouse in an unborn-only
+# unit. Form 468-000-322 pays $222 + $71 per additional member through August.
+- name: Unmarried partner receives Social Security while the applicant is in months six to nine
+  period: 2015
+  input: &partners
+    people:
+      applicant: &march
+        age: {2015: 30}
+        is_pregnant: {2015: true}
+        current_pregnancy_month: {2015-03: 6, 2015-04: 7, 2015-05: 8, 2015-06: 9}
+      partner: &partner {age: {2015: 32}, social_security: {2015: 3_600}}
+    marital_units: &separate
+      applicant: {members: [applicant]}
+      partner: {members: [partner]}
+    tax_units: *separate
+    spm_units: &couple
+      couple: {members: [applicant, partner]}
+    households:
+      couple: &couple_home {members: [applicant, partner], state_code: {2015: NE}}
+  output:
+    ne_adc: {2015: 1_172.0000}  # March–June, 4 × $293 without the partner's income.
+
+- name: Pregnant adult daughter lives with parents earning $10,800
+  period: 2015
+  input:
+    people:
+      daughter: &daughter {<<: *march, age: {2015: 25}}
+      mother: &mother {age: {2015: 50}, employment_income: {2015: 10_800}}
+      father: &father {age: {2015: 52}}
+    marital_units: &generations
+      daughter: {members: [daughter]}
+      parents: {members: [mother, father]}
+    tax_units: *generations
+    spm_units:
+      family: &family {members: [daughter, mother, father]}
+    households:
+      family: &family_home {<<: *family, state_code: {2015: NE}}
+  output:
+    ne_adc: {2015: 1_172.0000}  # March–June, 4 × $293 without the parents' earnings.
+
+- name: A spouse's Social Security still reduces the unborn child's grant
+  period: 2015
+  input:
+    <<: *partners
+    marital_units: *couple
+    tax_units: *couple
+  output:
+    ne_adc: {2015: 256.0000}  # Three members, 4 × ($364 − $3,600 / 12).
+
+- name: Unmarried partners first and the daughter with earning parents second
+  period: 2015
+  input:
+    people: &both
+      applicant: *march
+      partner: *partner
+      daughter: *daughter
+      mother: *mother
+      father: *father
+    marital_units: &groups {<<: [*separate, *generations]}
+    tax_units: *groups
+    spm_units: {couple: {members: [applicant, partner]}, family: *family}
+    households: {couple: *couple_home, family: *family_home}
+  output:
+    ne_adc: {2015: [1_172.0000, 1_172.0000]}  # Each gets 4 × $293.
+
+- name: Daughter with earning parents first and unmarried partners second
+  period: 2015
+  input:
+    people:
+      daughter: *daughter
+      mother: *mother
+      father: *father
+      applicant: *march
+      partner: *partner
+    marital_units: *groups
+    tax_units: *groups
+    spm_units: {family: *family, couple: {members: [applicant, partner]}}
+    households: {family: *family_home, couple: *couple_home}
+  output:
+    ne_adc: {2015: [1_172.0000, 1_172.0000]}  # Each gets 4 × $293.
+
+# Neb. Rev. Stat. 43-504(2) and 468 NAC 1-004 cover the expected birth
+# month and the three preceding months.
+- name: November 2014 month one establishes an April through July grant
+  period: 2015
+  input: &alone
+    people:
+      woman: &november
+        age: {2015: 32}
+        is_pregnant: {2015: true}
+        current_pregnancy_month: {2014-11: 1}
+    spm_units:
+      one: &one {members: [woman]}
+    households:
+      one: &home {<<: *one, state_code: {2015: NE}}
+  output:
+    ne_adc: {2015: 1_172.0000}  # Months 6–9 are April–July, 4 × $293.
+
+- name: January zero ends the pregnancy reported in November
+  period: 2015
+  input:
+    <<: *alone
+    people:
+      woman: &ended
+        <<: *november
+        current_pregnancy_month: {2014-11: 1, 2015-01: 0}
+  output:
+    ne_adc: {2015: 0.0000}  # No qualifying months.
+
+- name: November pregnancy first and neighbor with January zero second
+  period: 2015
+  input:
+    people: {woman: *november, neighbor: *ended}
+    spm_units: &pair
+      one: *one
+      two: &two {members: [neighbor]}
+    households: &homes
+      one: *home
+      two: &next {<<: *two, state_code: {2015: NE}}
+  output:
+    ne_adc: {2015: [1_172.0000, 0.0000]}  # Only the first receives 4 × $293.
+
+- name: Neighbor with January zero first and November pregnancy second
+  period: 2015
+  input:
+    people: {neighbor: *ended, woman: *november}
+    spm_units: {two: *two, one: *one}
+    households: {two: *next, one: *home}
+  output:
+    ne_adc: {2015: [0.0000, 1_172.0000]}  # Only the second receives 4 × $293.
+
+- name: Plain arrays first report month eight in July and nine in August
+  period: 2015
+  input:
+    age: [30]
+    state_code: [NE]
+    is_pregnant: [true]
+    current_pregnancy_month: {2015-07: [8], 2015-08: [9]}
+  output:
+    ne_adc: [1_172.0000]  # May–August, 4 × $293.
+
+- name: Plain arrays with July month eight before a neighbor reporting zeros
+  period: 2015
+  input: &arrays
+    age: [30, 30]
+    state_code: [NE, NE]
+    is_pregnant: [true, true]
+    current_pregnancy_month: {2015-07: [8, 0], 2015-08: [9, 0]}
+  output:
+    ne_adc: [1_172.0000, 0.0000]  # Only the first gets 4 × $293.
+
+- name: Plain arrays with zeros before a neighbor reporting July month eight
+  period: 2015
+  input:
+    <<: *arrays
+    current_pregnancy_month: {2015-07: [0, 8], 2015-08: [0, 9]}
+  output:
+    ne_adc: [0.0000, 1_172.0000]  # Only the second gets 4 × $293.
+
+- name: Plain array zero in June blocks inference from July
+  period: 2015
+  input:
+    age: [30]
+    state_code: [NE]
+    is_pregnant: [true]
+    current_pregnancy_month: {2015-06: [0], 2015-07: [8], 2015-08: [9]}
+  output:
+    ne_adc: [586.0000]  # July and August only, 2 × $293.
+
+- name: First pregnancy entry is month nine in August
+  period: 2015
+  input:
+    <<: *alone
+    people:
+      woman: &august {<<: *november, current_pregnancy_month: {2015-08: 9}}
+  output:
+    ne_adc: {2015: 1_172.0000}  # May–August, 4 × $293.
+
+# LB607, Neb. Rev. Stat. 43-512(3). From September floor(55% × $667) = $366.
+- name: First pregnancy entry is month nine in September
+  period: 2015
+  input:
+    <<: *alone
+    people:
+      woman: &september {<<: *november, current_pregnancy_month: {2015-09: 9}}
+  output:
+    ne_adc: {2015: 1_245.0000}  # June–September, 3 × $293 + $366.
+
+- name: June zero prevents inferring earlier months from September month nine
+  period: 2015
+  input:
+    <<: *alone
+    people:
+      woman: {<<: *november, current_pregnancy_month: {2015-06: 0, 2015-09: 9}}
+  output:
+    ne_adc: {2015: 366.0000}  # Only September, 1 × $366.
+
+- name: August birth before September birth in unrelated homes
+  period: 2015
+  input:
+    people: {woman: *august, neighbor: *september}
+    spm_units: *pair
+    households: *homes
+  output:
+    ne_adc: {2015: [1_172.0000, 1_245.0000]}  # 4 × $293 and 3 × $293 + $366.
+
+- name: September birth before August birth in unrelated homes
+  period: 2015
+  input:
+    people: {woman: *september, neighbor: *august}
+    spm_units: *pair
+    households: *homes
+  output:
+    ne_adc: {2015: [1_245.0000, 1_172.0000]}  # 3 × $293 + $366 and 4 × $293.

@@ -1,4 +1,20 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
+
+
+def qualifying_people(person, period, parameters):
+    name = "is_person_demographic_tanf_eligible"
+    eligible = person(name, period)
+    entered = reported(person, name, period)
+    if not np.any(entered):
+        return eligible
+    # A person entry suppresses the federal formula across all homes.
+    # Restore its yearly age and pregnancy tests only in units with no entry.
+    limits = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+    student = person("is_in_secondary_school", period)
+    limit = where(student, limits.student, limits.non_student)
+    default = (person("age", period.this_year) < limit) | person("is_pregnant", period)
+    return where(person.spm_unit.any(entered), eligible, default)
 
 
 class wy_power_eligible(Variable):
@@ -13,11 +29,14 @@ class wy_power_eligible(Variable):
         # Use federal demographic eligibility (minor child or pregnant)
         demographic_eligible = spm_unit("is_demographic_tanf_eligible", period)
         member = spm_unit.members("wy_power_unit_member", period)
-        qualifying_person = spm_unit.members(
-            "is_person_demographic_tanf_eligible", period
+        qualifying_person = qualifying_people(spm_unit.members, period, parameters)
+        demographic_eligible = where(
+            reported(spm_unit, "is_demographic_tanf_eligible", period),
+            demographic_eligible,
+            spm_unit.any(qualifying_person),
         )
-        # Per Section 503: the parent of a child on SSI stays eligible, though
-        # Section 507 leaves the child out of the unit
+        # Under §§503 and 507, a parent can qualify through a dependent
+        # child excluded for SSI. An emancipated minor cannot qualify a parent.
         parent = spm_unit.members("wy_power_parent_of_ssi_child", period)
         demographic_eligible = where(
             spm_unit.any(~member),

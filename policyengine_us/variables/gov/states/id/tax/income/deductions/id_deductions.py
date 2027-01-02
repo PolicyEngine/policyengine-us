@@ -24,6 +24,6 @@ class id_deductions(Variable):
             "standard_deduction", period
         ) + id_non_itemizer_charitable_deduction(tax_unit, period, parameters)
         itemizes = tax_unit("id_itemizes", period)
-        # The election accounts for the associated health premium subtraction.
+        # The election accounts for both health and long-term care premium subtractions.
         # Qualified business income and Schedule 1-A deductions are separate.
         return where(itemizes, itm_ded, std_ded)

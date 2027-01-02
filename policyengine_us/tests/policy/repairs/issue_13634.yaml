@@ -1,0 +1,263 @@
+# 26 USC 36B(c)(2)(C)(iv) applies the credit table's indexing method to
+# employer affordability. Rev. Proc. 2026-26 section 3.02 sets 2027 at
+# 10.22%. Later rates are cumulative projections rounded to 0.01 percentage point.
+- name: In 2028 only the worker with an affordable offer loses the credit.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 60
+        employment_income: 40_000
+        offered_esi: true
+        esi_self_only_required_contribution: 4_120
+      neighbor:
+        age: 60
+        employment_income: 40_000
+    tax_units:
+      first: {members: [worker]}
+      second: {members: [neighbor]}
+    families:
+      first: {members: [worker]}
+      second: {members: [neighbor]}
+    spm_units:
+      first: {members: [worker]}
+      second: {members: [neighbor]}
+    marital_units:
+      first: {members: [worker]}
+      second: {members: [neighbor]}
+    households:
+      first:
+        members: [worker]
+        state_code: TX
+        county: HARRIS_COUNTY_TX
+      second:
+        members: [neighbor]
+        state_code: TX
+        county: HARRIS_COUNTY_TX
+  output:
+    # $4,088 (2027 limit) < $4,120 <= $40,000 x 10.33% = $4,132.
+    # Without an offer, $17,757.83 - $40,000 x 8.48% = $14,365.83.
+    offered_aca_disqualifying_esi: [true, false]
+    aca_ptc: [0, 14_365.83]
+
+- name: The projected 2028 affordability limit is inclusive.
+  period: 2028
+  input:
+    age: 60
+    state_code: TX
+    county: HARRIS_COUNTY_TX
+    employment_income: 40_000
+    offered_esi: true
+    esi_self_only_required_contribution: 4_132
+  output:
+    # $40,000 x 10.33% = $4,132, so the offer bars the credit.
+    offered_aca_disqualifying_esi: true
+    aca_ptc: 0
+
+- name: One cent above the projected 2028 limit leaves the credit intact.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    age: 60
+    state_code: TX
+    county: HARRIS_COUNTY_TX
+    employment_income: 40_000
+    offered_esi: true
+    esi_self_only_required_contribution: 4_132.01
+  output:
+    # $4,132.01 > $4,132. Credit = $17,757.83 - $40,000 x 8.48%.
+    offered_aca_disqualifying_esi: false
+    aca_ptc: 14_365.83
+
+- name: The 2029 projection avoids chaining rounded annual rates.
+  period: 2029
+  input:
+    employment_income: 40_000
+    offered_esi: true
+    esi_self_only_required_contribution: 4_188.01
+  output:
+    # $40,000 x 10.47% = $4,188, one cent below the offer.
+    offered_aca_disqualifying_esi: false
+
+- name: The 2030 projection continues to raise the affordability limit.
+  period: 2030
+  input:
+    employment_income: 40_000
+    offered_esi: true
+    esi_self_only_required_contribution: 4_224
+  output:
+    # $40,000 x 10.56% = $4,224.
+    offered_aca_disqualifying_esi: true
+
+- name: Family coverage at the projected 2028 limit bars the spouse.
+  period: 2028
+  input:
+    people:
+      worker:
+        age: 42
+        employment_income: 40_000
+        offered_esi: true
+        esi_self_only_required_contribution: 2_000
+        esi_family_coverage_offered: true
+        esi_family_required_contribution: 4_132
+      spouse:
+        age: 39
+        employment_income: 0
+        offered_esi: false
+        esi_family_coverage_eligible: true
+    tax_units:
+      joint:
+        members: [worker, spouse]
+        filing_status: JOINT
+    households:
+      home:
+        members: [worker, spouse]
+        state_code: TX
+        county: HARRIS_COUNTY_TX
+  output:
+    # Both shares are at or below $40,000 x 10.33% = $4,132.
+    offered_aca_disqualifying_esi: [true, true]
+
+- name: Family coverage one cent above the projected 2028 limit bars only the worker.
+  period: 2028
+  input:
+    people:
+      worker:
+        age: 42
+        employment_income: 40_000
+        offered_esi: true
+        esi_self_only_required_contribution: 2_000
+        esi_family_coverage_offered: true
+        esi_family_required_contribution: 4_132.01
+      spouse:
+        age: 39
+        employment_income: 0
+        offered_esi: false
+        esi_family_coverage_eligible: true
+    tax_units:
+      joint:
+        members: [worker, spouse]
+        filing_status: JOINT
+    households:
+      home:
+        members: [worker, spouse]
+        state_code: TX
+        county: HARRIS_COUNTY_TX
+  output:
+    # Only the $2,000 self-only share is within the $4,132 limit.
+    offered_aca_disqualifying_esi: [true, false]
+
+# 26 CFR 1.36B-2(c)(3)(v)(A)(1)-(2): the required contribution must
+# not exceed household income times the applicable rate. For both offers
+# the projected 2028 limit is $35,100 x 1,033 / 10,000 = $3,625.83.
+- name: Projected cent boundary for a single worker one cent below the limit.
+  period: 2028
+  input:
+    age: 60
+    state_code: TX
+    county: HARRIS_COUNTY_TX
+    employment_income: 35_100
+    offered_esi: true
+    esi_self_only_required_contribution: 3_625.82
+  output:
+    # $3,625.82 < $3,625.83, so no member qualifies for credit.
+    offered_aca_disqualifying_esi: true
+    aca_ptc: 0
+
+- name: Projected cent boundary for a single worker exactly at the limit.
+  period: 2028
+  input:
+    age: 60
+    state_code: TX
+    county: HARRIS_COUNTY_TX
+    employment_income: 35_100
+    offered_esi: true
+    esi_self_only_required_contribution: 3_625.83
+  output:
+    # Equality makes the worker's coverage affordable and the credit zero.
+    offered_aca_disqualifying_esi: true
+    aca_ptc: 0
+
+- name: Projected cent boundary for a single worker one cent above the limit.
+  period: 2028
+  input:
+    age: 60
+    state_code: TX
+    county: HARRIS_COUNTY_TX
+    employment_income: 35_100
+    offered_esi: true
+    esi_self_only_required_contribution: 3_625.84
+  output:
+    # $3,625.84 > $3,625.83, so the worker remains eligible.
+    offered_aca_disqualifying_esi: false
+    is_aca_ptc_eligible: true
+
+- name: Projected cent boundary for a family offer one cent below the limit.
+  period: 2028
+  input:
+    people:
+      worker:
+        age: 42
+        employment_income: 35_100
+        offered_esi: true
+        esi_self_only_required_contribution: 2_000
+        esi_family_coverage_offered: true
+        esi_family_required_contribution: 3_625.82
+      spouse:
+        age: 39
+        esi_family_coverage_eligible: true
+    tax_units:
+      joint: {members: [worker, spouse], filing_status: JOINT}
+    households:
+      home: {members: [worker, spouse], state_code: TX, county: HARRIS_COUNTY_TX}
+  output:
+    # Both $2,000 and $3,625.82 are below $3,625.83, leaving no credit.
+    offered_aca_disqualifying_esi: [true, true]
+    aca_ptc: 0
+
+- name: Projected cent boundary for a family offer exactly at the limit.
+  period: 2028
+  input:
+    people:
+      worker:
+        age: 42
+        employment_income: 35_100
+        offered_esi: true
+        esi_self_only_required_contribution: 2_000
+        esi_family_coverage_offered: true
+        esi_family_required_contribution: 3_625.83
+      spouse:
+        age: 39
+        esi_family_coverage_eligible: true
+    tax_units:
+      joint: {members: [worker, spouse], filing_status: JOINT}
+    households:
+      home: {members: [worker, spouse], state_code: TX, county: HARRIS_COUNTY_TX}
+  output:
+    # $2,000 bars the worker and equality bars the spouse, leaving no credit.
+    offered_aca_disqualifying_esi: [true, true]
+    aca_ptc: 0
+
+- name: Projected cent boundary for a family offer one cent above the limit.
+  period: 2028
+  input:
+    people:
+      worker:
+        age: 42
+        employment_income: 35_100
+        offered_esi: true
+        esi_self_only_required_contribution: 2_000
+        esi_family_coverage_offered: true
+        esi_family_required_contribution: 3_625.84
+      spouse:
+        age: 39
+        esi_family_coverage_eligible: true
+    tax_units:
+      joint: {members: [worker, spouse], filing_status: JOINT}
+    households:
+      home: {members: [worker, spouse], state_code: TX, county: HARRIS_COUNTY_TX}
+  output:
+    # $2,000 < $3,625.83 < $3,625.84, so only the spouse remains eligible.
+    offered_aca_disqualifying_esi: [true, false]
+    is_aca_ptc_eligible: [false, true]
