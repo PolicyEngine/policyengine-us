@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
+    PARENT_AGE_GAP,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     group_member_indices,
     linked_child_count,
@@ -33,6 +36,7 @@ class ak_ccap_parent_in_eligible_activity(Variable):
         # everyone already naming this adult, including grown children.
         year = period.this_year
         own = person("own_children_in_household", year)
+        unclear = person.filled_array(False)
         if period.start.year >= FIRST_MODELED_YEAR and np.any(own > 0):
             remaining = own - linked_child_count(person, year)
             age = person("age", year)
@@ -42,6 +46,8 @@ class ak_ccap_parent_in_eligible_activity(Variable):
             eligible = person("ak_ccap_child_eligible", period)
             unit = spm_unit.members_entity_id
             other = np.zeros(person.count, dtype=int)
+            matches = np.zeros(person.count, dtype=int)
+            minors = np.zeros(person.count, dtype=int)
             in_care = person.filled_array(False)
             for member in group_member_indices(person.household):
                 # A blank slot can belong to this person only once. Do not
@@ -54,19 +60,45 @@ class ak_ccap_parent_in_eligible_activity(Variable):
                 )
                 match = eligible[member] & (unit == unit[member])
                 in_care |= available & match
+                matches += available & match
                 other += available & ~match
-            required |= (age >= 16) & in_care & (remaining > other)
-            # If both adults count the sole unlinked child, neither can
-            # explain the other's count merely by being younger.
+                minors += available & ~match & (age[member] < 18)
+            by_count = (age >= 18) & in_care & (remaining > other)
+            covers = remaining >= matches + other
+            # Two adults less than 15 years apart who each count one child share
+            # the sole unlinked minor. With a larger gap the younger can be the
+            # older one's child.
             adult = person("is_adult", year)
             counted = adult & (remaining == 1)
             shared = (
                 (spm_unit.sum(counted) == 2)
                 & (spm_unit("spm_unit_size", year) == 3)
                 & spm_unit.any(~adult & eligible & (first == 0) & (second == 0))
+                & (
+                    spm_unit.max(where(counted, age, -np.inf))
+                    - spm_unit.min(where(counted, age, np.inf))
+                    < PARENT_AGE_GAP
+                )
             )
-            required |= counted & spm_unit.project(shared)
+            pair = counted & spm_unit.project(shared)
+            new = (by_count | pair) & ~required
+            unclear = new & ((~pair & ~covers) | person("is_disabled", year))
+            unclear |= (
+                ~required
+                & (age >= 18)
+                & in_care
+                & (remaining > 0)
+                & (remaining <= other)
+                & (minors > 0)
+            )
+            required |= new & ~unclear
         individually_eligible = ccap_parent_activity(person, period)
+        stays = spm_unit.project(spm_unit.any(unclear & ~individually_eligible))
+        individually_eligible = where(
+            stays,
+            ccap_parent_activity(person, period, business_evidence=False),
+            individually_eligible,
+        )
         n_parents = spm_unit.sum(required)
         n_failing_parents = spm_unit.sum(required & ~individually_eligible)
         all_parents_qualify = (n_parents >= 1) & (n_failing_parents == 0)

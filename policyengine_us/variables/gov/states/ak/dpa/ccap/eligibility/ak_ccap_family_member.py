@@ -12,7 +12,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
-def ccap_parent_activity(person, period):
+def ccap_parent_activity(person, period, business_evidence=True):
     """Individual work or study under manual §4070-3 D."""
     has_earning = (
         add(person, period, ["employment_income", "self_employment_income"]) > 0
@@ -21,7 +21,7 @@ def ccap_parent_activity(person, period):
     is_student = person("is_full_time_student", period.this_year)
     activity = has_earning | (hours_worked > 0) | is_student
     # January 2023 manual §§4080-2 H–J: assess each business separately.
-    if period.start.year >= 2023:
+    if business_evidence and period.start.year >= 2023:
         year = period.this_year
         partnership = person("partnership_income", year).astype(np.float64)
         corporation = person("s_corp_income", year).astype(np.float64)
@@ -61,7 +61,10 @@ def possible_inactive_parent(person, period, inactive):
     # another child. A spare count can refer to the child or to the farmer.
     unknown = ~reported(person, "own_children_in_household", year) & (own == 0)
     spare = own > linked_child_count(person, year)
-    candidate = inactive & (age >= 16) & (unknown | spare)
+    not_filers_parent = reported(
+        person, "is_parent_of_filer_or_spouse", year
+    ) & ~person("is_parent_of_filer_or_spouse", year)
+    candidate = inactive & (((age >= 16) & unknown) | spare)
     if not np.any(candidate):
         return person.filled_array(False)
     first = person("parent_1_id", year)
@@ -83,7 +86,7 @@ def possible_inactive_parent(person, period, inactive):
             & (member >= 0)
             & (unit == unit[member])
             & incomplete[member]
-            & (unknown | partly_named[member])
+            & (unknown | partly_named[member] | not_filers_parent)
             & (young_unknown | (age - age[member] >= gap))
             & ((ids == 0) | ((ids != first[member]) & (ids != second[member])))
         )
@@ -320,7 +323,7 @@ class ak_ccap_family_member(Variable):
         "If any eligible child lacks an "
         "ID linking them to an adult in the SPM unit, everyone in it counts "
         "except a dependent grandparent whose only child is the adult "
-        "raising the sole unlinked minor. "
+        "raising the sole unlinked minor and whom that adult names as a parent. "
         "A child who turns 18 during certification can stay until renewal "
         "when their age at certification is known."
     )

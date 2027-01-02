@@ -594,3 +594,268 @@
     people: {parent: *young_farmer, child: *minor, other: *dependent}
   output:
     ak_child_care_subsidies: 0.0000  # Both count the only child. One inactive, 12 × 0.
+
+# §4070-4 A.1. At a gap of 15 years the worker can explain the older
+# adult's count. The 2025 contribution is 4% × (24,000 / 12) = 80.
+- name: Reported count can refer to the 35-year-old worker
+  period: 2025
+  input:
+    <<: *only_count
+    people:
+      parent: &earner {age: 35, employment_income: 24_000, own_children_in_household: 1}
+      child: *minor
+      other: *grandparent
+  output:
+    ak_child_care_subsidies: 7_680.0000  # 12 × (720 - 80).
+
+- name: Reported count implies a shared child at a 14-year gap
+  period: 2025
+  input:
+    <<: *only_count
+    people: {parent: *earner, child: *minor, other: &partner49 {<<: *dependent, age: 49}}
+  output:
+    ak_child_care_subsidies: 0.0000  # §4070-3 D, one parent inactive.
+
+- name: Reported count at a 15-year gap
+  period: 2025
+  input:
+    <<: *only_count
+    people: {parent: *earner, child: *minor, other: {<<: *dependent, age: 50}}
+  output:
+    ak_child_care_subsidies: 7_680.0000  # 12 × (720 - 80).
+
+- name: Reported count at a 16-year gap
+  period: 2025
+  input:
+    <<: *only_count
+    people: {parent: *earner, child: *minor, other: {<<: *dependent, age: 51}}
+  output:
+    ak_child_care_subsidies: 7_680.0000  # 12 × (720 - 80).
+
+- name: Reported count of one each can describe separate families
+  period: 2025
+  input: &two_minors
+    <<: *only_count
+    people:
+      parent: *earner
+      child: *minor
+      other: *dependent
+      sibling: &six {<<: *child, age: 6}
+    marital_units: {a: *a, b: *b, c: *c, s: {members: [sibling]}}
+    tax_units: {t: &four {members: [parent, child, other, sibling]}}
+    spm_units: {u: {<<: [*four, *care]}}
+    households: {h: {<<: [*four, *h]}}
+  output:
+    # §4070-4 A.2.d separates parents with no shared child.
+    ak_ccap_parent_in_eligible_activity: {2025-01: true}
+
+- name: Reported counts of two each cover both children
+  period: 2025
+  input:
+    <<: *two_minors
+    people:
+      parent: {<<: *earner, own_children_in_household: 2}
+      child: *minor
+      other: {<<: *dependent, own_children_in_household: 2}
+      sibling: *six
+  output:
+    ak_child_care_subsidies: 0.0000  # §4070-3 D, one shared parent inactive.
+
+- name: Reported count can include a grown daughter with her own baby
+  period: 2025
+  input:
+    <<: *two_minors
+    people:
+      parent: {<<: *earner, age: 45, own_children_in_household: 2}
+      child: *six
+      other: {<<: *dependent, age: 19}
+      sibling: &baby {<<: *child, age: 1}
+  output:
+    # 7 AAC 41.013(1) separates the adult daughter's family.
+    ak_ccap_parent_in_eligible_activity: {2025-01: true}
+
+- name: Reported count leaves a farmer and two children unresolved
+  period: 2025
+  input:
+    <<: *two_minors
+    people: {parent: {<<: *farm, age: 35}, child: *minor, other: *dependent, sibling: *six}
+  output:
+    ak_child_care_subsidies: 0.0000  # Unclear parentage keeps the prior zero.
+
+- name: Reported count by a 16-year-old parent outside school
+  period: 2025
+  input:
+    <<: *only_count
+    people:
+      parent: &forty {<<: *earner, age: 40}
+      child: *baby
+      other: &young {<<: *sixteen_other, own_children_in_household: 1}
+  output:
+    # §4070-4 A.2.e permits inclusion with the working parent.
+    ak_child_care_subsidies: 7_680.0000  # 12 × (720 - 80).
+
+- name: Reported count by a 17-year-old parent outside school
+  period: 2025
+  input:
+    <<: *only_count
+    people: {parent: *forty, child: *baby, other: {<<: *young, age: 17}}
+  output:
+    ak_child_care_subsidies: 7_680.0000  # §4070-4 A.2.e, 12 × (720 - 80).
+
+- name: Reported count by an inactive parent at age 18
+  period: 2025
+  input:
+    <<: *only_count
+    people: {parent: *forty, child: *baby, other: {<<: *young, age: 18}}
+  output:
+    ak_child_care_subsidies: 0.0000  # §4070-3 D, inactive adult parent.
+
+- name: Reported count by an inactive parent at age 19
+  period: 2025
+  input:
+    <<: *only_count
+    people: {parent: *forty, child: *baby, other: {<<: *young, age: 19}}
+  output:
+    ak_child_care_subsidies: 0.0000  # §4070-3 D, inactive adult parent.
+
+- name: Reported count by a disabled partner of a wage earner
+  period: 2025
+  input:
+    <<: *only_count
+    people: {parent: *earner, child: *minor, other: &disabled {<<: *dependent, is_disabled: true}}
+  output:
+    # §4070-3 D.6.b if certified, 12 × (720 - 80).
+    ak_child_care_subsidies: 7_680.0000
+
+- name: Reported count by a disabled partner of a farmer
+  period: 2025
+  input:
+    <<: *only_count
+    people: {parent: *farmer, child: *minor, other: *disabled}
+  output:
+    ak_child_care_subsidies: 0.0000  # Disability alone leaves certification unclear.
+
+- name: Reported counts in two homes with the grandparent first
+  period: 2025
+  input: &two_gaps
+    people: {parent: *earner, child: *minor, other: *grandparent, worker: *earner, kid: *minor, dependent: *partner49}
+    tax_units: *two_returns
+    families: *two_returns
+    marital_units: {a: *a, b: *b, c: *c, d: *d, e: *e, f: {members: [dependent]}}
+    spm_units: {u: *care, v: {<<: *care, members: [worker, kid, dependent]}}
+    households: {h: *h, i: {<<: *h, members: [worker, kid, dependent]}}
+  output:
+    ak_child_care_subsidies: [7_680.0000, 0.0000]  # 12 × (720 - 80), inactive co-parent.
+
+- name: Reported counts in two homes with the grandparent last
+  period: 2025
+  input:
+    <<: *two_gaps
+    people: {parent: *earner, child: *minor, other: *partner49, worker: *earner, kid: *minor, dependent: *grandparent}
+  output:
+    ak_child_care_subsidies: [0.0000, 7_680.0000]  # Inactive co-parent, 12 × (720 - 80).
+
+# §4070-3 D. A count can identify an inactive second parent even below
+# age 16. With only the farmer active the award is 12 × 0.
+- name: Reported count by a 15-year-old with a two-year-old naming the farmer
+  period: 2026
+  input: &young_home
+    <<: *only_count
+    people:
+      parent: &grower36 {<<: *farm, age: 36}
+      child: &toddler {<<: *kid, age: 2}
+      other: {<<: *young, age: 15}
+    spm_units: {u: &seven {<<: *care, spm_unit_pre_subsidy_childcare_expenses: 8_400}}
+  output:
+    ak_child_care_subsidies: 0.0000
+
+- name: Reported count by a 15-year-old on the new schedule
+  period: 2027
+  input: *young_home
+  output:
+    ak_child_care_subsidies: 0.0000
+
+- name: Reported count by a 14-year-old with a baby naming the farmer
+  period: 2026
+  input:
+    <<: *young_home
+    people: {parent: *grower36, child: {<<: *toddler, age: 1}, other: {<<: *young, age: 14}}
+  output:
+    ak_child_care_subsidies: 0.0000
+
+- name: Reported count by a 16-year-old with a two-year-old naming the farmer
+  period: 2026
+  input:
+    <<: *young_home
+    people: {parent: *grower36, child: *toddler, other: *young}
+  output:
+    ak_child_care_subsidies: 0.0000
+
+- name: Reported count cannot mean the farmer when the older adult says so
+  period: 2026
+  input: &unrelated
+    <<: *young_home
+    people:
+      parent: &grower29 {<<: *farm, age: 29}
+      child: *minor
+      other: {<<: *dependent, age: 51, is_parent_of_filer_or_spouse: false}
+  output:
+    ak_child_care_subsidies: 0.0000  # §4070-3 D, one inactive parent.
+
+- name: Reported count excludes the farmer on the new schedule
+  period: 2027
+  input: *unrelated
+  output:
+    ak_child_care_subsidies: 0.0000  # §4070-3 D, one inactive parent.
+
+- name: Reported count can mean the farmer when the relationship is omitted
+  period: 2026
+  input: &unspecified
+    <<: *young_home
+    people: {parent: *grower29, child: *minor, other: {<<: *dependent, age: 51}}
+  output:
+    ak_child_care_subsidies: 7_440.0000  # 12 × (700 - 4% × 2,000).
+
+- name: Reported count can mean the farmer on the new schedule
+  period: 2027
+  input: *unspecified
+  output:
+    # Retain the three-person estimate, 12 × (700 - 2% × 2,000).
+    ak_child_care_subsidies: 7_920.0000
+
+# The 14-year-old can explain the count. Keep the prior activity decision
+# for each income source until the younger child's parents are identified.
+- name: Reported count may refer to a child outside care in a farm household
+  period: 2026
+  input: &mixed_ages
+    <<: *two_minors
+    people: &farm_children
+      parent: *grower36
+      child: *minor
+      other: {<<: *dependent, age: 31}
+      sibling: {age: 14, immigration_status: CITIZEN}
+    spm_units: {u: {<<: [*four, *seven]}}
+  output:
+    ak_child_care_subsidies: 0.0000  # §4070-3 D if the inactive parent has the four-year-old.
+
+- name: Reported count in a farm household with mixed ages on the new schedule
+  period: 2027
+  input: *mixed_ages
+  output:
+    ak_child_care_subsidies: 0.0000  # Same possible inactive parent.
+
+- name: Reported count may refer to a child outside care in a wage household
+  period: 2026
+  input: &wage_children
+    <<: *mixed_ages
+    people:
+      <<: *farm_children
+      parent: {age: 36, person_id: 1, immigration_status: CITIZEN, employment_income: 24_000}
+  output:
+    ak_child_care_subsidies: 7_680.0000  # 12 × (700 - 3% × 2,000).
+
+- name: Reported count in a wage household with mixed ages on the new schedule
+  period: 2027
+  input: *wage_children
+  output:
+    ak_child_care_subsidies: 7_920.0000  # 12 × (700 - 2% × 2,000).
