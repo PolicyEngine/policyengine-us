@@ -1,3 +1,24 @@
+## [2.308.3] - 2027-01-02
+
+### Fixed
+
+- Use each person's age in the month, where a monthly age is entered, for Michigan child care assistance, including siblings under 18 and children applying before their 13th birthday.
+  Before a named parent's 18th birthday, count that parent's work hours if the parent isn't entered or assumed to be a student, and read an SSI recipient's own-child count if it covers every possible child. Compare the 15-year age gap in whole months.
+  At a 179-month gap, the model can assign the SSI waiver to a preschooler when the recipient's only child is the older dependent. In the 2027 example this pays $7,878 instead of $7,488. Naming the recipient on the older dependent resolves the ambiguity.
+  When a minor parent's hours raise the shared authorization, limit each child's payment to their own parents' hours if the parent links and hours are complete. A child without complete parent links still gets the higher shared hours.
+- Alaska Adult Public Assistance now calculates the personal needs payment separately for each spouse when both live in a Medicaid facility.
+  When only one spouse has wages or a pension and the months of receipt are entered, Alaska counts the income in those months. Otherwise it counts a twelfth each month. A January-only $2,640 pension or $5,820 in wages leaves 23 monthly payments, totaling $1,035 in 2011–2016 and $3,910 in 2017–2027.
+  When both spouses receive all their wages or pensions in January and each exceeds the payment cutoff, the couple receives $3,740 in 2026. Monthly receipts also count when annual amounts are missing.
+  In 2026, two months of $500 in combined pensions or $1,000 in combined wages, divided equally, leave $3,400. When the spouses actually alternate these two receipts, the same entries still give $3,400 instead of $3,740.
+  Without yearly shares, a repeated $300 January total keeps the joint calculation of $3,860 for pensions or $4,032.50 for wages. Separate shares are needed to distinguish equal payments from a $290 and $10 split.
+  In 2026, $400 a month in combined receipts, with only the two $100 monthly pensions entered as annual amounts, leaves $480 a year. If the annual Social Security amounts are entered as well, the result stays at $240.
+  When one resident reports a full year of wages matching the annual amount, Alaska subtracts that resident’s net earnings from positive combined receipts if no month gives a negative remainder. Premiums are spread in proportion to gross pay, even when the reported net receipts show uneven deductions. One earner with $100 and $545 net in turn gets $3,015 with the spouse instead of $3,060. Zero wages still allow other earnings. A remaining annual balance is spread over missing months. Alternating $500 wages with one annual amount missing, alternating $570 wages with eleven combined months, and $700 wages that change hands in September each leave $2,040 a year.
+  With $545 through November and one resident paid through June, a missing second annual wage leaves $2,210 if December is omitted or zero. Another $545 in December would leave $2,040. Alternating $545 net checks leave $2,040 even with $55 premiums on six $600 checks or a one-cent February difference. With $923.50 of monthly business income for the other resident instead, the couple gets $1,020.
+  With equal annual shares and identical recurring totals alone, the joint calculation gives $2,310 for $500 monthly wages or $2,160 for $240 monthly pensions in 2026. Alternating recipients are due $2,040 and steady equal recipients $2,820 or $2,400. Swapping $500 or $240 and a penny in January and February gives $3,784.99 or $3,759.98 instead of $3,740.
+  Without receipt months, $6,000 of wages or $2,880 of pension for one resident gives $2,040 in 2026 even if a January lump sum would leave $3,910. A single $300 January wage entry without annual shares gives $4,002.50 even if $150 each would leave $4,075. With $504 monthly combined wages, annual shares of $2,520 and $3,528 give $2,796 for steady pay, even if alternating five and seven months would leave $2,040. After one spouse earns $600 a month through June, spreading the other’s $3,600 over July through December gives $2,040 even if July alone would leave $2,890.
+  The comparable SSI calculation uses the student’s reported pay months. In 2026 a blind full-time student aged 20 earning $1,500 through June each month and a spouse without income receive $4,080 together. A $150 monthly need-based VA pension counts in full, leaving $1,440 with a spouse’s $150 monthly Social Security or $2,640 with no other income.
+
+
 ## [2.308.2] - 2027-01-02
 
 ### Fixed
