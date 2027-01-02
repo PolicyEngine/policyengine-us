@@ -1,8 +1,6 @@
 description: North Dakota excludes this share of earned income as a time limited percentage disregard under the Temporary Assistance for Needy Families program.
-# NOTE: This uses calendar month as a proxy for participation months.
-# The disregard cycle resets each January (month 1).
-# In reality, TLP tracks cumulative participation months, but PolicyEngine
-# currently lacks the infrastructure to track state over time.
+# Participation month is one plus months already used. The calendar month
+# stands in for unknown history and for stepparents in an unresolved budget.
 
 brackets:
   - threshold:
@@ -17,12 +15,10 @@ brackets:
       1997-07-01: 10
     amount:
       1997-07-01: 0.25   # Months 10-12: 25%
-  # NOTE: Threshold 13 commented out because calendar month proxy only goes 1-12.
-  # In actual ND TANF policy, TLP ends after 12 months of participation (0% disregard).
-  # - threshold:
-  #     1997-07-01: 13
-  #   amount:
-  #     1997-07-01: 0.0    # Months 13+: 0%
+  - threshold:
+      1997-07-01: 13
+    amount:
+      1997-07-01: 0.0    # No disregard after 12 months
 
 metadata:
   type: single_amount
