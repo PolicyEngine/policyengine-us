@@ -365,6 +365,632 @@
       2024-03: 81
       2024-04: 0
 
+- name: A displaced child shares a return with another child on SSI in four unrelated homes
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt: &aunt_1 {age: 40, employment_income: 10_800, person_id: 1, own_children_in_household: 1}
+      own: &own_2 {age: 4, is_blind: true, person_id: 2, parent_1_id: 1}
+      guest: &guest_3 {age: 10, is_blind: true, person_id: 3, parent_1_id: 99, parent_2_id: 98, mn_msa_is_displaced_by_disaster: true}
+      second_aunt: *aunt_1
+      second_own: {<<: *own_2, parent_1_id: 0, parent_2_id: 1}
+      ward: {<<: *guest_3, parent_1_id: 98, parent_2_id: 99, mn_msa_uses_representative_payee: true, mn_msa_has_guardian: true}
+      mother: {<<: *aunt_1, own_children_in_household: 2}
+      sibling: *own_2
+      daughter: {<<: *guest_3, parent_1_id: 1, parent_2_id: 0}
+      adult: {<<: *aunt_1, own_children_in_household: 1}
+      younger: {<<: *own_2, parent_1_id: 0}
+      older: {<<: *guest_3, parent_1_id: 0, parent_2_id: 0}
+    marital_units:
+      aunt: {members: [aunt]}
+      own: {members: [own]}
+      guest: {members: [guest]}
+      second_aunt: {members: [second_aunt]}
+      second_own: {members: [second_own]}
+      ward: {members: [ward]}
+      mother: {members: [mother]}
+      sibling: {members: [sibling]}
+      daughter: {members: [daughter]}
+      adult: {members: [adult]}
+      younger: {members: [younger]}
+      older: {members: [older]}
+    tax_units: &shared_returns
+      first: &first_members {members: [aunt, own, guest]}
+      second: &second_members {members: [second_aunt, second_own, ward]}
+      linked: &linked_members {members: [mother, sibling, daughter]}
+      unknown: &unknown_members {members: [adult, younger, older]}
+    spm_units: *shared_returns
+    households:
+      first: {<<: *first_members, state_code: MN}
+      second: {<<: *second_members, state_code: MN}
+      linked: {<<: *linked_members, state_code: MN}
+      unknown: {<<: *unknown_members, state_code: MN}
+  output:
+    ssi:
+      2026-01: [0, 994, 994, 0, 994, 994, 0, 994, 994, 0, 994, 994]
+    # Combined Manual 0020.21 requires A. Both children have $994 - $20
+    # = $974, above $755.33. Only the two guests get $1,055 - $974.
+    # The ward also gets $57 + 5% of $994, or $187.70 total per month.
+    mn_msa_person:
+      2026-01: [0, 0, 81, 0, 0, 187.70, 0, 0, 0, 0, 0, 0]
+    mn_msa: [972, 2_252.40, 0, 0]
+    ssi_federal_living_arrangement:
+      2026-01:
+        - OWN_HOUSEHOLD
+        - CHILD_IN_PARENTAL_HOUSEHOLD
+        - OWN_HOUSEHOLD
+        - OWN_HOUSEHOLD
+        - CHILD_IN_PARENTAL_HOUSEHOLD
+        - OWN_HOUSEHOLD
+        - OWN_HOUSEHOLD
+        - CHILD_IN_PARENTAL_HOUSEHOLD
+        - CHILD_IN_PARENTAL_HOUSEHOLD
+        - OWN_HOUSEHOLD
+        - CHILD_IN_PARENTAL_HOUSEHOLD
+        - CHILD_IN_PARENTAL_HOUSEHOLD
+
+- name: The mother reports both children even though the older one names only the absent parent
+  period: 2026
+  input: &mother_home
+    people: &mother_family
+      adult: &mother_two {age: 39, employment_income: 9_600, person_id: 1, own_children_in_household: 2}
+      young: &young {age: 5, is_blind: true, person_id: 2, parent_1_id: 1}
+      displaced: &displaced {age: 12, is_blind: true, person_id: 3, parent_1_id: 81, mn_msa_is_displaced_by_disaster: true}
+    marital_units: &three_singles
+      adult: {members: [adult]}
+      young: {members: [young]}
+      displaced: {members: [displaced]}
+    tax_units: &one_return
+      family: &three_members {members: [adult, young, displaced]}
+    spm_units: *one_return
+    households:
+      family: &mn_three {<<: *three_members, state_code: MN}
+  output:
+    ssi:
+      2026-01: [0, 994, 994]
+    ssi_federal_living_arrangement:
+      2026-01: [OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD]
+    mn_msa: 0
+
+- name: Both fees leave countable income above the shared standard
+  period: 2026
+  input: &mother_fees
+    <<: *mother_home
+    people:
+      <<: *mother_family
+      displaced: &both_fees {<<: *displaced, mn_msa_uses_representative_payee: true, mn_msa_has_guardian: true}
+  output:
+    # $994 - $20 = $974 exceeds $755.33 + $57 + $49.70 = $862.03.
+    mn_msa: 0
+
+- name: Both fees apply to the earlier full SSI exception through March 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input: *mother_fees
+  output:
+    # $1,004 + $54 + 5% of $943 - ($943 - $20) = $182.15.
+    # From April, Combined Manual 0020.21 requires arrangement A.
+    mn_msa:
+      2024-01: 182.15
+      2024-02: 182.15
+      2024-03: 182.15
+      2024-04: 0
+      2024: 546.45
+
+- name: Both fees in the mother's household in 2025
+  period: 2025
+  input: *mother_fees
+  output:
+    mn_msa: 0
+
+- name: Both fees in the mother's household in 2027
+  period: 2027
+  input: *mother_fees
+  output:
+    mn_msa: 0
+
+- name: An omitted count leaves the second parent unknown
+  period: 2026
+  input: &unknown_home
+    <<: *mother_home
+    people: &unknown_family
+      <<: *mother_family
+      adult: &unknown_adult {age: 39, employment_income: 9_600, person_id: 1}
+  output:
+    mn_msa: 0
+
+- name: The website's default zero counts leave the second parent unknown
+  period: 2026
+  input:
+    <<: *mother_home
+    people:
+      adult: {<<: *unknown_adult, own_children_in_household: 0}
+      young: {<<: *young, own_children_in_household: 0}
+      displaced: {<<: *displaced, own_children_in_household: 0}
+  output:
+    mn_msa: 0
+
+- name: Naming the mother in the second slot establishes residence without a count
+  period: 2026
+  input:
+    <<: *unknown_home
+    people:
+      <<: *unknown_family
+      displaced: {<<: *displaced, parent_2_id: 1}
+  output:
+    mn_msa: 0
+
+- name: Repeating the absent parent ID still leaves one parent unknown
+  period: 2026
+  input:
+    <<: *mother_home
+    people:
+      <<: *mother_family
+      displaced: {<<: *displaced, parent_2_id: 81}
+  output:
+    mn_msa: 0
+
+- name: Two absent parents identify the guest on the host's return
+  period: 2026
+  input: &guest_home
+    <<: *mother_home
+    people: &guest_family
+      <<: *mother_family
+      adult: &host_one {<<: *unknown_adult, own_children_in_household: 1}
+      displaced: {<<: *displaced, parent_2_id: 82}
+  output:
+    # Twelve months at $1,055 - ($994 - $20), plus any fees below.
+    mn_msa: 972
+
+- name: Guest with a representative payee
+  period: 2026
+  input:
+    <<: *guest_home
+    people:
+      <<: *guest_family
+      displaced: {<<: *displaced, parent_2_id: 82, mn_msa_uses_representative_payee: true}
+  output:
+    mn_msa: 1_656
+
+- name: Guest with a guardian
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *guest_home
+    people:
+      <<: *guest_family
+      displaced: {<<: *displaced, parent_2_id: 82, mn_msa_has_guardian: true}
+  output:
+    mn_msa: 1_568.40
+
+- name: Guest with both fees
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *guest_home
+    people:
+      <<: *guest_family
+      displaced: {<<: *both_fees, parent_2_id: 82}
+  output:
+    mn_msa: 2_252.40
+
+- name: Guest names the absent parent in the second slot
+  period: 2026
+  input:
+    <<: *guest_home
+    people:
+      <<: *guest_family
+      displaced: &second_slot {<<: *displaced, parent_1_id: 0, parent_2_id: 81}
+  output:
+    # A guest needs two distinct absent parent IDs and a matching positive
+    # child count for every adult on the return. One ID puts the child
+    # in C under the fallback. CM 0020.21 gives $755.33 < $994 - $20.
+    mn_msa: 0
+
+- name: Second slot with a representative payee
+  period: 2026
+  input:
+    <<: *guest_home
+    people:
+      <<: *guest_family
+      displaced: {<<: *second_slot, mn_msa_uses_representative_payee: true}
+  output:
+    # One ID leaves C. $755.33 + $57 = $812.33 < $974.
+    mn_msa: 0
+
+- name: Second slot with a guardian
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *guest_home
+    people:
+      <<: *guest_family
+      displaced: {<<: *second_slot, mn_msa_has_guardian: true}
+  output:
+    # One ID leaves C. $755.33 + 5% of $994 = $805.03 < $974.
+    mn_msa: 0
+
+- name: Second slot with both fees
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *guest_home
+    people:
+      <<: *guest_family
+      displaced: {<<: *second_slot, mn_msa_uses_representative_payee: true, mn_msa_has_guardian: true}
+  output:
+    # One ID leaves C. $755.33 + $57 + $49.70 = $862.03 < $974.
+    mn_msa: 0
+
+- name: Two absent parent IDs leave residence open without a child count
+  period: 2026
+  input:
+    <<: *unknown_home
+    people:
+      <<: *unknown_family
+      displaced: {<<: *displaced, parent_2_id: 82}
+  output:
+    # A guest should get 12 × ($1,055 - $974) = $972. A count of 1
+    # settles it. Without it, C applies and CM 0020.21 (January 2026)
+    # gives $755.33 < $994 - $20.
+    mn_msa: 0
+
+- name: The displaced child's own parent on a separate return is eligible for SSI
+  period: 2026
+  input: &other_return
+    people: &two_parents
+      adult: {<<: *host_one, age: 38}
+      young: {<<: *young, age: 4}
+      displaced: {<<: *displaced, age: 11, parent_2_id: 82}
+      parent: {age: 35, is_blind: true, person_id: 81, own_children_in_household: 1}
+    marital_units:
+      <<: *three_singles
+      parent: &parent_return {members: [parent]}
+    tax_units:
+      <<: *one_return
+      parent: *parent_return
+    spm_units:
+      home: &four_members {members: [adult, young, displaced, parent]}
+    households:
+      home: {<<: *four_members, state_code: MN}
+  output:
+    mn_msa: 972
+
+- name: Without counts the working adult may be the other parent
+  period: 2026
+  input:
+    <<: *other_return
+    people:
+      <<: *two_parents
+      adult: {<<: *unknown_adult, age: 38}
+      displaced: {<<: *displaced, age: 11}
+      parent: {age: 35, is_blind: true, person_id: 81}
+  output:
+    mn_msa: 0
+
+- name: An unlinked eight year old leaves the mother's second child unidentified
+  period: 2026
+  input: &four_home
+    people:
+      <<: *mother_family
+      sibling: {age: 8, person_id: 4}
+    marital_units:
+      <<: *three_singles
+      sibling: {members: [sibling]}
+    tax_units: &four_return
+      family: &four_family {members: [adult, young, displaced, sibling]}
+    spm_units: *four_return
+    households:
+      family: {<<: *four_family, state_code: MN}
+  output:
+    mn_msa: 0
+
+- name: Linking the eight year old leaves the displaced child's other parent unknown
+  period: 2026
+  input:
+    <<: *four_home
+    people:
+      <<: *mother_family
+      sibling: {age: 8, person_id: 4, parent_1_id: 1}
+  output:
+    # A guest needs a second distinct absent ID and a matching positive
+    # child count for every adult on the return to get the higher standard.
+    # With one ID, C gives $755.33 < $974.
+    mn_msa: 0
+
+- name: Two absent parents identify the guest only in the second home
+  period: 2026
+  input:
+    people:
+      <<: *unknown_family
+      host: *host_one
+      child: *young
+      guest: {<<: *displaced, parent_2_id: 82}
+    marital_units:
+      <<: *three_singles
+      host: {members: [host]}
+      child: {members: [child]}
+      guest: {members: [guest]}
+    tax_units: &two_returns
+      family: *three_members
+      other: &other_members {members: [host, child, guest]}
+    spm_units: *two_returns
+    households:
+      family: *mn_three
+      other: {<<: *other_members, state_code: MN}
+  output:
+    mn_msa: [0, 972]
+
+- name: The worker's displaced child names only the absent parent
+  period: 2026
+  input: &worker_home
+    people: &worker_family
+      worker: {<<: &worker {age: 38, person_id: 1, employment_income: 10_505}, own_children_in_household: 2}
+      partner: &partner {age: 38, person_id: 4, own_children_in_household: 1}
+      younger: &partner_child {age: 4, person_id: 2, is_blind: true, parent_2_id: 4}
+      older: &older_child {<<: *both_fees, age: 9, parent_1_id: 91}
+    marital_units: &worker_singles
+      worker: {members: [worker]}
+      partner: {members: [partner]}
+      younger: {members: [younger]}
+      older: {members: [older]}
+    tax_units: &worker_return
+      family: &worker_members {members: [worker, partner, younger, older]}
+    spm_units: *worker_return
+    households:
+      family: &worker_household {<<: *worker_members, state_code: MN}
+  output:
+    ssi_federal_living_arrangement:
+      2026-01: [OWN_HOUSEHOLD, OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD]
+    # In C, $994 - $20 = $974 exceeds $755.33 + $57 + $49.70 = $862.03.
+    mn_msa: 0
+
+- name: The worker's displaced child loses the full SSI exception in April 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input: *worker_home
+  output:
+    # CM 0020.21 allows $1,004 + $54 + $47.15 - $923 for three months.
+    mn_msa:
+      2024-01: 182.15
+      2024-02: 182.15
+      2024-03: 182.15
+      2024-04: 0
+      2024-05: 0
+      2024: 546.45
+
+- name: The partner's count cannot resolve the worker's omitted count
+  period: 2026
+  input: &unknown_worker_home
+    <<: *worker_home
+    people: &unknown_worker_family
+      <<: *worker_family
+      worker: *worker
+      younger: &shared_child {<<: *partner_child, parent_1_id: 1}
+  output:
+    mn_msa: 0
+
+- name: The displaced child names the worker in the second slot
+  period: 2026
+  input:
+    <<: *unknown_worker_home
+    people:
+      <<: *unknown_worker_family
+      older: {<<: *older_child, parent_2_id: 1}
+  output:
+    mn_msa: 0
+
+- name: The worker reports one child and the guest names two absent parents
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *worker_home
+    people:
+      <<: *unknown_worker_family
+      worker: &one_child_worker {<<: *worker, own_children_in_household: 1}
+      older: &confirmed_guest {<<: *older_child, parent_2_id: 92}
+  output:
+    # In A, 12 x ($1,055 + $57 + $49.70 - $974).
+    mn_msa: 2_252.40
+
+- name: The worker reports one child and the guest names only one absent parent
+  period: 2026
+  input:
+    <<: *worker_home
+    people:
+      <<: *unknown_worker_family
+      worker: *one_child_worker
+  output:
+    mn_msa: 0
+
+- name: The worker's child and an unrelated guest use their own homes' parent IDs
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &two_worker_homes
+    people:
+      <<:
+        - &host_family
+          host: *one_child_worker
+          other_partner: *partner
+          child: *shared_child
+          guest: *confirmed_guest
+        - *worker_family
+    marital_units:
+      <<: *worker_singles
+      host: {members: [host]}
+      other_partner: {members: [other_partner]}
+      child: {members: [child]}
+      guest: {members: [guest]}
+    tax_units: &worker_returns
+      family: *worker_members
+      other: &guest_members {members: [host, other_partner, child, guest]}
+    spm_units: *worker_returns
+    households:
+      family: *worker_household
+      other: &guest_household {<<: *guest_members, state_code: MN}
+  output:
+    mn_msa: [0, 2_252.40]
+
+- name: The unrelated guest comes first and only the guest gets the higher standard
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *two_worker_homes
+    people:
+      <<: [*worker_family, *host_family]
+    tax_units: &reversed_returns
+      other: *guest_members
+      family: *worker_members
+    spm_units: *reversed_returns
+    households:
+      other: *guest_household
+      family: *worker_household
+  output:
+    mn_msa: [2_252.40, 0]
+
+- name: Reported child counts - two children but only one names the worker
+  period: 2026
+  input: &count_home
+    <<: *mother_home
+    people: &count_family
+      adult: {<<: &count_worker {age: 42, person_id: 1, employment_income: 11_400}, own_children_in_household: 2}
+      young: &count_young {<<: *young, age: 3}
+      displaced: &count_older {<<: *both_fees, age: 11, parent_1_id: 8, parent_2_id: 9}
+  output:
+    # The IDs may name the absent parent and that parent's spouse.
+    # In C, $994 - $20 = $974 exceeds $755.33 + $57 + $49.70 = $862.03.
+    ssi_federal_living_arrangement:
+      2026-01: [OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD]
+    mn_msa: 0.0000
+
+- name: Reported child counts - the worker's older child in 2025
+  period: 2025
+  input: *count_home
+  output:
+    # $737.33 + $55 + $48.35 is less than $967 - $20.
+    mn_msa: 0.0000
+
+- name: Reported child counts - the disaster exception changes in April 2024
+  period: 2024
+  absolute_error_margin: 0.001
+  input: *count_home
+  output:
+    # CM 0020.21 allows $1,004 + $54 + $47.15 - $923 through March.
+    # From April the $721 standard leaves no payment in C.
+    mn_msa:
+      2024-01: 182.1500
+      2024-02: 182.1500
+      2024-03: 182.1500
+      2024-04: 0.0000
+      2024-05: 0.0000
+      2024: 546.4500
+
+- name: Reported child counts - worker omits the count
+  period: 2026
+  input:
+    <<: *count_home
+    people:
+      <<: *count_family
+      adult: *count_worker
+  output:
+    mn_msa: 0.0000
+
+- name: Reported child counts - explicit zeros leave residence open
+  period: 2026
+  input:
+    <<: *count_home
+    people:
+      adult: {<<: *count_worker, own_children_in_household: 0}
+      young: {<<: *count_young, own_children_in_household: 0}
+      displaced: {<<: *count_older, own_children_in_household: 0}
+  output:
+    mn_msa: 0.0000
+
+- name: Reported child counts - the second ID names the worker
+  period: 2026
+  input:
+    <<: *count_home
+    people:
+      <<: *count_family
+      displaced: {<<: *count_older, parent_2_id: 1}
+  output:
+    mn_msa: 0.0000
+
+- name: Reported child counts - the younger child accounts for the host's one child
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *count_home
+    people: &count_guest_family
+      <<: *count_family
+      adult: &count_host {<<: *count_worker, own_children_in_household: 1}
+  output:
+    # 12 × ($1,055 + $57 + $49.70 - $974).
+    mn_msa: 2_252.4000
+
+- name: Reported child counts - a grown child on the return has no count
+  period: 2026
+  input:
+    people:
+      <<: *count_guest_family
+      grown: {age: 20, person_id: 4}
+    marital_units:
+      <<: *three_singles
+      grown: {members: [grown]}
+    tax_units: &grown_return
+      family: &grown_members {members: [adult, young, displaced, grown]}
+    spm_units: *grown_return
+    households:
+      family: {<<: *grown_members, state_code: MN}
+  output:
+    # A guest should get $2,252.40. No entry yet distinguishes a grown
+    # child with no children from an adult whose count is missing.
+    mn_msa: 0.0000
+
+- name: Reported child counts - only the second home has a matching count
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &count_homes
+    people:
+      <<:
+        - &count_visitors
+          host: *count_host
+          child: *count_young
+          guest: *count_older
+        - *count_family
+    marital_units:
+      <<: *three_singles
+      host: {members: [host]}
+      child: {members: [child]}
+      guest: {members: [guest]}
+    tax_units: &count_returns
+      family: *three_members
+      other: &count_members {members: [host, child, guest]}
+    spm_units: *count_returns
+    households:
+      family: *mn_three
+      other: &count_other {<<: *count_members, state_code: MN}
+  output:
+    mn_msa: [0.0000, 2_252.4000]
+
+- name: Reported child counts - only the first home has a matching count
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *count_homes
+    people:
+      <<: [*count_family, *count_visitors]
+    tax_units: &count_reversed
+      other: *count_members
+      family: *three_members
+    spm_units: *count_reversed
+    households:
+      other: *count_other
+      family: *mn_three
+  output:
+    mn_msa: [2_252.4000, 0.0000]
+
 - name: A homeless blind child whose own income ends SSI lives with others
   # Combined Manual 0020.21 gives the standard for living alone for "being
   # homeless" to somebody who "receives SSI with Federal Living Arrangement A".
@@ -399,3 +1025,17 @@
     # Without SSI: $1,014 - $20 = $994 is above $755.33.
     # With $1 of SSI: $1,055 - ($994 - $20) = $81.
     mn_msa_person: [0, 0, 0, 81]
+
+- name: Child support in kind - mother on another return reports both children
+  period: 2026
+  input:
+    <<: *other_return
+    people:
+      <<: *two_parents
+      young: {<<: *young, parent_2_id: 81}
+      displaced: {<<: *both_fees, parent_1_id: 98, parent_2_id: 99}
+      parent: {age: 35, person_id: 81, own_children_in_household: 2}
+  output:
+    # The second child is covered by the mother's count. In arrangement C,
+    # CM 0020.21 gives max(0, 755.33 + 57 + 49.70 - (994 - 20)) x 12.
+    mn_msa: 0.0000

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_has_ineligible_resident_parent import (
+    _ssi_resident_parent_status,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_parental_deeming_child import (
     _ssi_parental_deeming_child,
 )
@@ -16,24 +19,23 @@ def household_arrangements(person, period):
 
     A caller tests these in order, after any medical facility test.
     """
-    # 20 CFR § 416.1165: Child under 18 with ineligible parent
-    # in the tax unit. Under-22 students are excluded because
-    # is_ssi_ineligible_parent keys off is_child (age < 18);
-    # extending to under-22 students requires updating the
-    # deeming framework.
-    has_ineligible_parent = (
-        person.tax_unit.sum(person.tax_unit.members("is_ssi_ineligible_parent", period))
-        > 0
-    )
+    # 20 CFR 416.1160(d) and 416.1165 require the child's own parent.
+    # Under 416.1132(b)(3) a parent whose income SSI deems is never the
+    # other person. When that parent lives there too, 416.1148 still
+    # applies the one-third reduction or the presumed value.
+    in_another_household = person("ssi_lives_in_another_persons_household", period)
+    resident_parent, uncertain = _ssi_resident_parent_status(person, period)
     child_in_parental = (
-        _ssi_parental_deeming_child(person, period) & has_ineligible_parent
+        (~in_another_household | uncertain)
+        & _ssi_parental_deeming_child(person, period)
+        & resident_parent
     )
 
     # 20 CFR § 416.1131–1133: In another person's household
     # AND receives shelter AND others pay all meals (the
     # one-third reduction gateway conditions)
     another_household = (
-        person("ssi_lives_in_another_persons_household", period)
+        in_another_household
         & person("ssi_receives_shelter_from_others_in_household", period)
         & person("ssi_others_pay_all_meals", period)
     )
@@ -50,6 +52,7 @@ class ssi_federal_living_arrangement(Variable):
     reference = (
         "https://www.law.cornell.edu/cfr/text/20/416.1132",
         "https://www.law.cornell.edu/cfr/text/20/416.1131",
+        "https://www.law.cornell.edu/cfr/text/20/416.1148",
         "https://www.law.cornell.edu/cfr/text/20/416.1165",
         "https://www.ecfr.gov/current/title-20/section-416.212",
         "https://www.ecfr.gov/current/title-20/section-416.414",
@@ -57,7 +60,7 @@ class ssi_federal_living_arrangement(Variable):
 
     def formula(person, period, parameters):
         # Classification priority: medical facility first, then child
-        # in parental household, then another person's household,
+        # in parental household or another person's household,
         # then own household as residual.
         # Section 416.212 continues the ordinary community calculation.
         # Keep the underlying coverage test intact for section 416.211.

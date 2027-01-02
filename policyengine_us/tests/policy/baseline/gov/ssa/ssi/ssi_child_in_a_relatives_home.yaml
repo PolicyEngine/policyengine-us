@@ -1,0 +1,611 @@
+# Federal SSI in 2026 is $994 a month. The one-third reduction leaves
+# $662.6667 a month, $7,952 a year (20 CFR 416.1131). The presumed value of
+# shelter is $994 / 3 + $20 = $351.3333 a month (416.1140). After the $20
+# general exclusion it takes away $331.3333 and leaves the same $662.6667.
+
+- name: A grandmother gives shelter and all meals to a grandchild whose mother files separately
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &grandmother_home
+    people: &grandmother_family
+      grandmother: {age: 60, person_id: 1}
+      mother: &mother {age: 30, person_id: 2, employment_income: 6_000}
+      child: &grandchild
+        age: 8
+        person_id: 3
+        parent_1_id: 2
+        is_blind: true
+        ssi_lives_in_another_persons_household: true
+        ssi_receives_shelter_from_others_in_household: true
+        ssi_others_pay_all_meals: true
+    marital_units: &grandmother_singles
+      grandmother: {members: [grandmother]}
+      mother: {members: [mother]}
+      child: {members: [child]}
+    tax_units:
+      grandmother: {members: [grandmother, child]}
+      mother: {members: [mother]}
+    households:
+      home: {members: [grandmother, mother, child], state_code: TX}
+  output:
+    # 416.1132(b): the grandmother supplies the support, and the mother isn't
+    # the other person. ($500 - $85) / 2 is under the mother's $994 allowance.
+    ssi_federal_living_arrangement:
+      2026-01: [OWN_HOUSEHOLD, OWN_HOUSEHOLD, ANOTHER_PERSONS_HOUSEHOLD]
+    ssi: [0, 0, 7_952]
+
+- name: A grandmother gives shelter but not all meals
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *grandmother_home
+    people:
+      <<: *grandmother_family
+      child: {<<: *grandchild, ssi_others_pay_all_meals: false}
+  output:
+    # 416.1148(b)(1): shelter from anybody but the parent counts at its
+    # presumed value.
+    ssi_federal_living_arrangement:
+      2026-01: [OWN_HOUSEHOLD, OWN_HOUSEHOLD, OWN_HOUSEHOLD]
+    ssi: [0, 0, 7_952]
+
+- name: A mother on a separate return gives the shelter and meals in her own home
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *grandmother_home
+    people:
+      <<: *grandmother_family
+      child: {<<: *grandchild, ssi_lives_in_another_persons_household: false}
+  output:
+    # 416.1148(b)(1): what the parent gives isn't the child's income.
+    ssi_federal_living_arrangement:
+      2026-01: [OWN_HOUSEHOLD, OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD]
+    ssi: [0, 0, 11_928]
+
+- name: The one-third reduction and deeming apply together on the mother's return
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *grandmother_home
+    people:
+      <<: *grandmother_family
+      mother: {<<: *mother, employment_income: 30_000}
+    tax_units:
+      grandmother: {members: [grandmother]}
+      mother: {members: [mother, child]}
+  output:
+    # 416.1148(a). ($2,500 - $85) / 2 - $994 = $213.50 a month is deemed.
+    # 12 x ($662.6667 - ($213.50 - $20)) = $5,630.
+    ssi_federal_living_arrangement:
+      2026-01: [OWN_HOUSEHOLD, OWN_HOUSEHOLD, ANOTHER_PERSONS_HOUSEHOLD]
+    ssi: [0, 0, 5_630]
+
+- name: A host's income leaves out the guest who gets shelter and all meals
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &host_home
+    people: &host_family
+      host: &host {age: 40, person_id: 1, own_children_in_household: 1, employment_income: 57_612}
+      own: &own {age: 5, person_id: 2, parent_1_id: 1, is_blind: true}
+      guest: &guest
+        age: 10
+        person_id: 3
+        parent_1_id: 98
+        parent_2_id: 99
+        is_blind: true
+        ssi_lives_in_another_persons_household: true
+        ssi_receives_shelter_from_others_in_household: true
+        ssi_others_pay_all_meals: true
+    marital_units: &host_singles
+      host: {members: [host]}
+      own: {members: [own]}
+      guest: {members: [guest]}
+    tax_units:
+      host: &host_members {members: [host, own, guest]}
+    households:
+      host: &host_household {<<: *host_members, state_code: TX}
+  output:
+    # ($4,801 - $85) / 2 - $994 = $1,364 a month goes to the host's own child,
+    # which is over $994 + $20. The guest keeps $7,952.
+    ssi_unearned_income_deemed_from_ineligible_parent: [0, 16_368, 0]
+    ssi: [0, 0, 7_952]
+
+- name: A host's income leaves out the guest who gets shelter but not all meals
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *host_home
+    people:
+      <<: *host_family
+      guest: {<<: *guest, ssi_others_pay_all_meals: false}
+  output:
+    ssi: [0, 0, 7_952]
+
+- name: Host wages just under the point at which the host's own child loses SSI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *host_home
+    people:
+      <<: *host_family
+      host: {<<: *host, employment_income: 49_200}
+  output:
+    # ($4,100 - $85) / 2 - $994 = $1,013.50. 12 x ($994 - ($1,013.50 - $20)) = $6.
+    ssi: [0, 6, 7_952]
+
+- name: Host wages just over the point at which the host's own child loses SSI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *host_home
+    people:
+      <<: *host_family
+      host: {<<: *host, employment_income: 49_224}
+  output:
+    # ($4,102 - $85) / 2 - $994 = $1,014.50, and $1,014.50 - $20 is over $994.
+    ssi: [0, 0, 7_952]
+
+- name: Without a child count the host's income still goes to both children
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *host_home
+    people:
+      <<: *host_family
+      host: {<<: *host, own_children_in_household: 0}
+      guest: {<<: *guest, ssi_lives_in_another_persons_household: false}
+  output:
+    # The guest isn't settled, so the test for the whole return stays.
+    # 2 children x 12 x ($994 - ($1,364 / 2 - $20)) = 2 x $3,984.
+    ssi: [0, 3_984, 3_984]
+
+- name: A family without parent IDs next to the host's home keeps its shares
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &two_homes
+    people:
+      host: *host
+      own: *own
+      guest: *guest
+      parent: &parent {age: 41, own_children_in_household: 2, employment_income: 57_612}
+      older: &older {age: 9, is_blind: true}
+      younger: &younger {age: 6, is_blind: true}
+    marital_units:
+      <<: *host_singles
+      parent: {members: [parent]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    tax_units:
+      host: *host_members
+      neighbors: &neighbor_members {members: [parent, older, younger]}
+    households:
+      host: *host_household
+      neighbors: &neighbor_household {<<: *neighbor_members, state_code: TX}
+  output:
+    # Each neighbor child takes half of $1,364: 12 x ($994 - ($682 - $20)).
+    ssi: [0, 0, 7_952, 0, 3_984, 3_984]
+
+- name: The family without parent IDs comes first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *two_homes
+    people:
+      parent: *parent
+      older: *older
+      younger: *younger
+      host: *host
+      own: *own
+      guest: *guest
+    tax_units:
+      neighbors: *neighbor_members
+      host: *host_members
+    households:
+      neighbors: *neighbor_household
+      host: *host_household
+  output:
+    ssi: [0, 3_984, 3_984, 0, 0, 7_952]
+
+- name: Child support in kind - two absent parents and no host count
+  period: 2026
+  input:
+    <<: *host_home
+    people:
+      <<: *host_family
+      host: {age: 40, person_id: 1, employment_income: 57_612}
+  output:
+    # 416.1165 gives the host's own child (4801 - 85)/2 - 994 = 1364
+    # before the $20 exclusion, above $994. The guest gets 12 x 994 x 2/3.
+    ssi: [0.0000, 0.0000, 7_952.0000]
+
+- name: Child support in kind - one reported child and a niece without IDs
+  period: 2026
+  input: &aunt_home
+    <<: *host_home
+    people: &aunt_family
+      host: &aunt {age: 40, own_children_in_household: 1, employment_income: 40_008}
+      own: {age: 5}
+      guest:
+        age: 10
+        is_blind: true
+        ssi_lives_in_another_persons_household: true
+        ssi_receives_shelter_from_others_in_household: true
+        ssi_others_pay_all_meals: true
+  output:
+    # No parent to deem from under 416.1160(d). 416.1131 pays 12 x 994 x 2/3.
+    ssi: [0.0000, 0.0000, 7_952.0000]
+
+- name: Child support in kind - no reported child and no parent links
+  period: 2026
+  input:
+    <<: *aunt_home
+    people:
+      <<: *aunt_family
+      host: {<<: *aunt, own_children_in_household: 0}
+  output:
+    # No identified parent. 12 x 994 x 2/3 under 416.1131.
+    ssi: [0.0000, 0.0000, 7_952.0000]
+
+- name: Child support in kind - a parent reports both children
+  period: 2026
+  input:
+    <<: *aunt_home
+    people:
+      <<: *aunt_family
+      host: {<<: *aunt, own_children_in_household: 2}
+  output:
+    # 416.1165 and 416.1148(a). (3334 - 497 - 85)/2 - 994 = 382.
+    # 12 x (994 x 2/3 - (382 - 20)) = 3608.
+    ssi: [0.0000, 0.0000, 3_608.0000]
+
+- name: Child support in kind - unmarried parents on separate returns and a guest
+  period: 2026
+  input:
+    people:
+      host: {<<: *host, employment_income: 24_000}
+      own: {<<: *own, parent_2_id: 4}
+      guest: *guest
+      parent: {age: 38, person_id: 4, employment_income: 24_000}
+    marital_units:
+      <<: *host_singles
+      parent: {members: [parent]}
+    tax_units:
+      host: *host_members
+      parent: {members: [parent]}
+    households:
+      home: {members: [host, own, guest, parent], state_code: TX}
+  output:
+    # 416.1165 pools both parents. 12 x (994 - ((4000 - 85)/2 - 1491 - 20))
+    # = 6570. The guest receives 12 x 994 x 2/3 under 416.1131.
+    ssi: [0.0000, 6_570.0000, 7_952.0000, 0.0000]
+
+- name: Child support in kind - outside shelter in the parental home
+  period: 2026
+  input:
+    people:
+      mother: {age: 30, person_id: 1}
+      child: {age: 8, parent_1_id: 1, is_blind: true, ssi_receives_outside_shelter_support: true}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [mother, child]}
+    households:
+      home: {members: [mother, child], state_code: TX}
+  output:
+    # 416.1148(b)(1) and 416.1140. 12 x (994 - (994/3 + 20 - 20)) = 7952.
+    ssi: [0.0000, 7_952.0000]
+
+- name: Child support in kind - one niece and two siblings in unrelated homes
+  period: 2026
+  input:
+    people:
+      <<: *aunt_family
+      parent: {<<: *aunt, own_children_in_household: 2}
+      older: {age: 10, is_blind: true, ssi_lives_in_another_persons_household: true,
+              ssi_receives_shelter_from_others_in_household: true, ssi_others_pay_all_meals: true}
+      younger: {age: 5}
+    marital_units:
+      <<: *host_singles
+      parent: {members: [parent]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    tax_units:
+      host: *host_members
+      neighbors: *neighbor_members
+    households:
+      host: *host_household
+      neighbors: *neighbor_household
+  output:
+    # 416.1131 pays the niece 994 x 2/3 x 12. Only the sibling has
+    # 416.1165 income of (3334 - 497 - 85)/2 - 994 = 382 per month.
+    # 7952 - 12 x (382 - 20) = 3608.
+    ssi: [0.0000, 0.0000, 7_952.0000, 0.0000, 3_608.0000, 0.0000]
+
+- name: Resident counts - the absent parent and stepparent do not displace the worker
+  period: 2026
+  input: &relative
+    people: &relative_people
+      host: &worker {<<: *host, age: 41, employment_income: 75_000, own_children_in_household: 2}
+      own: {<<: *own, age: 4}
+      guest: {<<: *guest, age: 11, parent_1_id: 91, parent_2_id: 92}
+      relative: {age: 65, person_id: 4, employment_income: 45_000}
+    marital_units:
+      <<: *host_singles
+      relative: {members: [relative]}
+    tax_units:
+      host: *host_members
+      relative: {members: [relative]}
+    households:
+      home: {members: [host, own, guest, relative], state_code: TX}
+  output:
+    # 416.1165 and 416.1148. ((6250 - 85)/2 - 994)/2 - 20 = 1024.25
+    # exceeds both 994 and 994 x 2/3.
+    ssi: [0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Resident counts - two unmarried parents report the same child on separate returns
+  period: 2026
+  input: &shared_home
+    people: &shared_people
+      host: {<<: *host, age: 41, employment_income: 44_376}
+      parent: {age: 38, person_id: 4, own_children_in_household: 1}
+      own: &shared {<<: *own, age: 13, parent_2_id: 4}
+      guest: &visitor {<<: *guest, age: 13, parent_1_id: 0, parent_2_id: 0, ssi_others_pay_all_meals: false}
+    marital_units:
+      <<: *host_singles
+      parent: {members: [parent]}
+    tax_units:
+      host: *host_members
+      parent: {members: [parent]}
+    households:
+      home: &shared_members {members: [host, parent, own, guest], state_code: TX}
+  output: &shared_result
+    # 416.1165 gives (3698 - 85)/2 - 1491 = 315.50. 12 x (994 - 315.50 + 20)
+    # = 8382. Under 416.1140, 12 x (994 - (994/3 + 20) + 20) = 7952.
+    ssi: [0.0000, 0.0000, 8_382.0000, 7_952.0000]
+
+- name: Resident counts - a single absent ID leaves both parents' counts exhausted
+  period: 2026
+  input:
+    <<: *shared_home
+    people:
+      <<: *shared_people
+      guest: {<<: *visitor, parent_1_id: 98}
+  # Same 315.50 deemed to the shared child and 994/3 net shelter for the guest.
+  output: *shared_result
+
+- name: Resident counts - both parents and the guest on one return
+  period: 2026
+  input:
+    <<: *shared_home
+    people:
+      <<: *shared_people
+      host: {<<: *host, age: 41, employment_income: 71_976}
+      own: {<<: *shared, age: 8}
+      guest: {<<: *visitor, age: 6}
+    tax_units:
+      host: {members: [host, parent, own, guest]}
+  output:
+    # (5998 - 85)/2 - 1491 - 20 = 1445.50 exceeds 994.
+    # Only the guest receives 12 x (994 - 994/3) under 416.1140.
+    ssi: [0.0000, 0.0000, 0.0000, 7_952.0000]
+
+- name: Resident counts - one absent ID and one linked child
+  period: 2026
+  input:
+    <<: *host_home
+    people:
+      host: *host
+      own: {<<: *own, age: 4}
+      guest: {<<: *guest, age: 12, parent_2_id: 0}
+  output: &single_result
+    # 416.1165 gives (4801 - 85)/2 - 994 - 20 = 1344 > 994.
+    # 416.1131 leaves the guest 12 x 994 x 2/3.
+    ssi: [0.0000, 0.0000, 7_952.0000]
+
+- name: Resident counts - the linked child identifies the host without a count
+  period: 2026
+  input:
+    <<: *host_home
+    people:
+      host: {age: 40, person_id: 1, employment_income: 57_612}
+      own: {<<: *own, age: 4}
+      guest: {<<: *guest, age: 12, parent_1_id: 0, parent_2_id: 0}
+  # Same 1344 countable and 12 x 994 x 2/3 for the guest.
+  output: *single_result
+
+- name: Resident counts - the other adult's child names both parents
+  period: 2026
+  input: &two_returns
+    <<: *shared_home
+    people: &two_families
+      host: &sole {<<: *host, employment_income: 48_000}
+      parent: {age: 60, person_id: 4, employment_income: 48_000}
+      own: {age: 5, person_id: 2, parent_1_id: 4, parent_2_id: 95}
+      guest: &unknown {<<: *guest, parent_1_id: 0, parent_2_id: 0}
+    tax_units:
+      host: {members: [host, guest]}
+      parent: {members: [parent, own]}
+  output:
+    # 416.1165 gives (4000 - 85)/2 - 994 - 20 = 943.50 > 994 x 2/3.
+    ssi: [0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Resident counts - an open slot on the other return leaves the worker's child uncertain
+  period: 2026
+  input:
+    <<: *two_returns
+    people:
+      <<: *two_families
+      own: {age: 5, person_id: 2, parent_1_id: 4}
+  output:
+    # Keep the return estimate 12 x (994 - 943.50) = 606 until IDs
+    # distinguish the worker's child (0) from a guest (12 x 994 x 2/3).
+    ssi: [0.0000, 0.0000, 0.0000, 606.0000]
+
+- name: Resident counts - two unlinked children and one reported child
+  period: 2026
+  input:
+    <<: *aunt_home
+    people:
+      <<: *aunt_family
+      host: *sole
+  output:
+    # Guest estimate under 416.1131 is 12 x 994 x 2/3. If this is the
+    # worker's child, (4000 - 497 - 85)/2 - 994 - 20 = 695 > 994 x 2/3.
+    ssi: [0.0000, 0.0000, 7_952.0000]
+
+- name: Resident counts - the worker's child and a guest in unrelated homes
+  period: 2026
+  input:
+    <<: *two_homes
+    people:
+      host: *sole
+      own: {age: 5}
+      guest: {<<: *unknown, parent_1_id: 1}
+      parent: *sole
+      older: *unknown
+      younger: {age: 5, parent_1_id: 1}
+  output:
+    # Only the first recipient names the worker. Even after a 497 allocation,
+    # (4000 - 497 - 85)/2 - 994 - 20 = 695 exceeds 994 x 2/3.
+    # The second worker's count is exhausted. 416.1131 pays 12 x 994 x 2/3.
+    ssi: [0.0000, 0.0000, 0.0000, 0.0000, 7_952.0000, 0.0000]
+
+- name: Resident counts - the younger child takes the excess above the reduced rate
+  period: 2026
+  input:
+    <<: *relative
+    people:
+      <<: *relative_people
+      host: {<<: *worker, employment_income: 60_000}
+  output:
+    # 416.1165 gives (5000 - 85)/2 - 994 = 1463.50. The older child
+    # absorbs 994 x 2/3 + 20. The younger gets the balance of the rates,
+    # 12 x (994 + 994 x 2/3 + 40 - 1463.50) = 2798.
+    ssi: [0.0000, 2_798.0000, 0.0000, 0.0000]
+
+- name: Resident counts - the child on the other return also names the worker
+  period: 2026
+  input:
+    <<: *two_returns
+    people:
+      <<: *two_families
+      own: {age: 5, person_id: 2, parent_1_id: 4, parent_2_id: 1}
+  output:
+    # Both parents belong to the five-year-old. Under 416.1131 the
+    # unrelated recipient gets 12 x 994 x 2/3 = 7952.
+    ssi: [0.0000, 0.0000, 0.0000, 7_952.0000]
+
+- name: Return counts - a ward on the grandmother's return leaves the mother's count intact
+  period: 2026
+  input: &ward_home
+    people: &ward_people
+      grandmother: {age: 60, employment_income: 20_000}
+      ward: {age: 5}
+      mother: &reporting_mother {age: 35, employment_income: 75_000, own_children_in_household: 1}
+      child: &supported_child
+        age: 10
+        is_blind: true
+        ssi_lives_in_another_persons_household: true
+        ssi_receives_shelter_from_others_in_household: true
+        ssi_others_pay_all_meals: true
+    marital_units: &ward_singles
+      grandmother: {members: [grandmother]}
+      ward: {members: [ward]}
+      mother: {members: [mother]}
+      child: {members: [child]}
+    tax_units: &ward_returns
+      grandmother: {members: [grandmother, ward]}
+      mother: {members: [mother, child]}
+    households:
+      home: {members: [grandmother, ward, mother, child], state_code: TX}
+  output:
+    # 416.1148(a) and 416.1165 apply together. (6250 - 85)/2 - 994 - 20
+    # = 2068.50 exceeds the reduced rate of 994 x 2/3.
+    ssi: [0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Return counts - the mother earns 48000 and reports her only child
+  period: 2026
+  input:
+    <<: *ward_home
+    people:
+      <<: *ward_people
+      mother: {<<: *reporting_mother, employment_income: 48_000}
+  output:
+    # (4000 - 85)/2 - 994 - 20 = 943.50 exceeds 994 x 2/3.
+    ssi: [0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Return counts - the mother earns 30000 and reports her only child
+  period: 2026
+  input:
+    <<: *ward_home
+    people:
+      <<: *ward_people
+      mother: {<<: *reporting_mother, employment_income: 30_000}
+  output:
+    # (2500 - 85)/2 - 994 - 20 = 193.50. 12 x (994 x 2/3 - 193.50) = 5630.
+    ssi: [0.0000, 0.0000, 0.0000, 5_630.0000]
+
+- name: Return counts - the mother reports both children on her return
+  period: 2026
+  input:
+    <<: *ward_home
+    people:
+      <<: *ward_people
+      mother: {<<: *reporting_mother, own_children_in_household: 2}
+      sibling: {age: 6}
+    marital_units:
+      <<: *ward_singles
+      sibling: {members: [sibling]}
+    tax_units:
+      <<: *ward_returns
+      mother: {members: [mother, child, sibling]}
+    households:
+      home: {members: [grandmother, ward, mother, child, sibling], state_code: TX}
+  output:
+    # After the sibling allocation (6250 - 497 - 85)/2 - 994 - 20 = 1820 > 994 x 2/3.
+    ssi: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Return counts - the ward names two absent parents
+  period: 2026
+  input:
+    <<: *ward_home
+    people:
+      grandmother: {age: 60, person_id: 1, employment_income: 20_000}
+      ward: {age: 5, person_id: 2, parent_1_id: 91, parent_2_id: 92}
+      mother: {<<: *reporting_mother, person_id: 3}
+      child: {<<: *supported_child, person_id: 4}
+  output:
+    # The ward uses no place on the mother's return. 2068.50 still exceeds 994 x 2/3.
+    ssi: [0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Parent pairing - a guest with no support entry names two absent parents
+  period: 2026
+  input:
+    <<: *shared_home
+    people: &paired_people
+      host: *sole
+      parent: &other_parent {age: 38, person_id: 4, own_children_in_household: 1, employment_income: 0}
+      own: {<<: *shared, age: 4}
+      guest: {age: 10, person_id: 3, parent_1_id: 91, parent_2_id: 92, is_blind: true}
+  output:
+    # 416.1165(d)(3) allows the couple rate. (4000 - 85)/2 - 1491 - 20
+    # = 446.50. 12 x (994 - 446.50) = 6570. The guest gets 12 x 994.
+    ssi: [0.0000, 0.0000, 6_570.0000, 11_928.0000]
+
+- name: Parent pairing - only December is a full month in a public institution
+  period: 2026
+  input:
+    <<: *shared_home
+    people:
+      <<: *paired_people
+      parent:
+        <<: *other_parent
+        ssi_in_public_institution_full_month:
+          2026-12: true
+      guest: {<<: *guest, parent_1_id: 91, parent_2_id: 92}
+  output:
+    # December uses 994 instead of 1491, leaving 547.50 - 497 = 50.50.
+    # 11 x 547.50 + 50.50 = 6073. Under 416.1131 the guest gets 12 x 994 x 2/3.
+    ssi: [0.0000, 0.0000, 6_073.0000, 7_952.0000]

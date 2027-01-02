@@ -187,3 +187,121 @@
         members: [person1, person2]
   output:
     ssi_federal_living_arrangement: [OWN_HOUSEHOLD, OWN_HOUSEHOLD]
+
+- name: Only the child of the resident aunt belongs in C on a shared return
+  period: 2026
+  input:
+    people:
+      aunt: {age: 40, employment_income: 10_800, person_id: 1, own_children_in_household: 1}
+      child: {age: 4, is_blind: true, person_id: 2, parent_1_id: 1}
+      guest: {age: 10, is_blind: true, person_id: 3, parent_1_id: 99, parent_2_id: 98, mn_msa_is_displaced_by_disaster: true}
+    marital_units:
+      aunt: {members: [aunt]}
+      child: {members: [child]}
+      guest: {members: [guest]}
+    tax_units:
+      unit: &shared {members: [aunt, child, guest]}
+    spm_units:
+      unit: *shared
+    households:
+      home: {<<: *shared, state_code: MN}
+  output:
+    ssi_federal_living_arrangement:
+      2026-01: [OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD, OWN_HOUSEHOLD]
+    ssi:
+      2026-01: [0, 994, 994]
+
+- name: An ineligible stepparent without a count leaves the guest in the parental household
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, person_id: 1, is_blind: true, own_children_in_household: 1}
+      spouse: {age: 41, person_id: 2}
+      child: {age: 4, person_id: 3, is_blind: true, parent_2_id: 1}
+      guest: {age: 10, person_id: 4, is_blind: true, parent_1_id: 98, parent_2_id: 99}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      guest: {members: [guest]}
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [spouse, guest]}
+    households:
+      home: {members: [parent, spouse, child, guest], state_code: MN}
+  output:
+    # Under 20 CFR 416.1160(d), the ineligible spouse of the resident
+    # parent counts for the child. Without the spouse's child count,
+    # the guest's return also puts the guest in C.
+    is_ssi_ineligible_parent: [false, true, false, false]
+    ssi_federal_living_arrangement:
+      2026-01: [OWN_HOUSEHOLD, OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD]
+
+- name: Conflicting resident identities keep the return test while an absent ID does not
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, person_id: 1, own_children_in_household: 1}
+      child: {age: 4, person_id: 2, parent_1_id: 1, is_blind: true}
+      first: {age: 42, person_id: 7}
+      second: {age: 45, person_id: 7}
+      ambiguous: {age: 10, person_id: 3, parent_1_id: 7, is_blind: true}
+      guest: {age: 11, person_id: 4, parent_1_id: 99, parent_2_id: 98, is_blind: true}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      first: {members: [first]}
+      second: {members: [second]}
+      ambiguous: {members: [ambiguous]}
+      guest: {members: [guest]}
+    tax_units:
+      family: {members: [parent, child, ambiguous, guest]}
+      first: {members: [first]}
+      second: {members: [second]}
+    households:
+      home: {members: [parent, child, first, second, ambiguous, guest]}
+  output:
+    ssi_federal_living_arrangement:
+      2026-01: [OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD, OWN_HOUSEHOLD, OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD, OWN_HOUSEHOLD]
+
+- name: Without a child count the aunt could be the second parent on the shared return
+  period: 2026
+  input:
+    people:
+      aunt: {age: 40, employment_income: 10_800, person_id: 1}
+      child: {age: 4, is_blind: true, person_id: 2, parent_1_id: 1}
+      guest: {age: 10, is_blind: true, person_id: 3, parent_1_id: 99, mn_msa_is_displaced_by_disaster: true}
+    marital_units:
+      aunt: {members: [aunt]}
+      child: {members: [child]}
+      guest: {members: [guest]}
+    tax_units:
+      unit: *shared
+    spm_units:
+      unit: *shared
+    households:
+      home: {<<: *shared, state_code: MN}
+  output:
+    ssi_federal_living_arrangement:
+      2026-01: [OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD]
+
+- name: Reported child counts - the child names both the parent and the stepparent
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, person_id: 1, is_blind: true, own_children_in_household: 1}
+      spouse: {age: 41, person_id: 2, own_children_in_household: 1}
+      child: {age: 4, person_id: 3, is_blind: true, parent_1_id: 2, parent_2_id: 1}
+      guest: {age: 10, person_id: 4, is_blind: true, parent_1_id: 98, parent_2_id: 99}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      guest: {members: [guest]}
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [spouse, guest]}
+    households:
+      home: {members: [parent, spouse, child, guest], state_code: MN}
+  output:
+    is_ssi_ineligible_parent: [false, true, false, false]
+    ssi_federal_living_arrangement:
+      2026-01: [OWN_HOUSEHOLD, OWN_HOUSEHOLD, CHILD_IN_PARENTAL_HOUSEHOLD, OWN_HOUSEHOLD]
