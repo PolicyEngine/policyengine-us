@@ -25,6 +25,7 @@ from policyengine_us.variables.gov.states.wa.dshs.tanf.income.wa_tanf_student_ea
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    linked_child_count,
 )
 
 
@@ -688,7 +689,16 @@ def _may_be_child_of_pregnant_member(person, period):
     open_id = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
     age = person("age", year)
     her_age = person.spm_unit.max(where(pregnant, age, 0))
-    return named | (open_id & (her_age - age >= YEARS_BETWEEN_PARENT_AND_CHILD))
+    # With just one other person, a reported child can settle a short age gap.
+    unnamed_child = (
+        person("own_children_in_household", year) - linked_child_count(person, year)
+    ) > 0
+    reported_child = (person.spm_unit.nb_persons() == 2) & person.spm_unit.any(
+        pregnant & unnamed_child
+    )
+    return named | (
+        open_id & (reported_child | (her_age - age >= YEARS_BETWEEN_PARENT_AND_CHILD))
+    )
 
 
 def _wa_cash_income_eligible(
