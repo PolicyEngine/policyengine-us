@@ -28,6 +28,7 @@ class wv_homestead_excess_property_tax_credit_eligible(Variable):
         "https://code.wvlegislature.gov/11-21-23/",
         # PDF pages 11, 21
         "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf#page=11",
+        "https://tax.wv.gov/Documents/PIT/2024/it140.PersonalIncomeTaxFormsAndInstructions.2024.pdf#page=11",
         "https://tax.wv.gov/Documents/TaxForms/2021/it140.pdf#page=13",
         "https://tax.wv.gov/Documents/PIT/2022/PersonalIncomeTaxFormsAndInstructions.2022.pdf#page=14",
     )
@@ -48,6 +49,10 @@ class wv_homestead_excess_property_tax_credit_eligible(Variable):
             fpg(family_size, state_group, period, parameters),
         )
         qualifies = _qualifies_for_heptc(tax_unit, period, parameters, guideline)
+        # The 2024 HEPTC worksheet bars a simultaneous disabled veteran claim.
+        if period.start.year == 2024:
+            dv_claim = tax_unit("wv_sctc_disabled_veteran_credit_claim_status", period)
+            qualifies = qualifies & (dv_claim != dv_claim.possible_values.CLAIMED)
         # W. Va. Code 11-21-23(g): from 2012 no credit for a homestead owned
         # in part by a person who is not a low income person.
         co_owner_bar = tax_unit("wv_heptc_co_owner_over_income_limit", period)
