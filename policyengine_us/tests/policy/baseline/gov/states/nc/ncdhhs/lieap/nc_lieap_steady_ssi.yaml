@@ -1,0 +1,205 @@
+# EP-300.09 A and B.4.a, .10 and .12 B. Natural gas, FY2026.
+- name: Steady SSI puts four people over the limit
+  period: 2026
+  input:
+    people:
+      parent: &parent {age: 50, taxable_private_pension_income: 37_200, ssi: 0}
+      recipient: &recipient {age: 25, ssi: &steady {2025-12: 600, 2026-01: 600, 2026-02: 600, 2026-03: 600, 2026-04: 600, 2026-05: 600, 2026-06: 600, 2026-07: 600, 2026-08: 600, 2026-09: 600, 2026-10: 600, 2026-11: 600, 2026-12: 600}}
+      child: &child {age: 8, ssi: 0}
+      older: &older {age: 12, ssi: 0}
+    tax_units:
+      parent: &return {members: [parent, child, older]}
+      recipient: &separate {members: [recipient]}
+    spm_units:
+      four: &four {members: [parent, recipient, child, older], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+    households:
+      four: &home {members: [parent, recipient, child, older], state_code: NC}
+  output:
+    # 37,200 / 12 + 600 - 85 = 3,615 > 3,483.
+    nc_lieap: 0.0000
+
+- name: Steady SSI puts two people over the limit
+  period: 2026
+  input:
+    people: {high: &high {<<: *parent, taxable_private_pension_income: 25_200}, second: *recipient}
+    spm_units: {high: &pair {<<: *four, members: [high, second]}}
+    households: {high: &pair_home {<<: *home, members: [high, second]}}
+  output:
+    # 25,200 / 12 + 600 - 85 = 2,615 > 2,291.
+    nc_lieap: 0.0000
+
+- name: Steady SSI changes the two-person payment band
+  period: 2026
+  input:
+    people: {low: &low {<<: *parent, taxable_private_pension_income: 12_000}, third: *recipient}
+    spm_units: {low: &small {<<: *four, members: [low, third]}}
+    households: {low: &small_home {<<: *home, members: [low, third]}}
+  output:
+    # 1,146 < 12,000 / 12 + 600 - 85 = 1,515 <= 2,291.
+    nc_lieap: 300.0000
+
+- name: Excluded pensioner fails the unprorated gross test with steady SSI
+  period: 2026
+  input:
+    people: {high: &excluded {<<: *parent, immigration_status: UNDOCUMENTED, taxable_private_pension_income: 14_400}, second: *recipient}
+    spm_units: {high: *pair}
+    households: {high: *pair_home}
+  output:
+    # 14,400 / 12 + 600 = 1,800 > 1,695 before proration.
+    nc_lieap: 0.0000
+
+- name: Excluded pensioner passes gross but changes band after proration
+  period: 2026
+  input:
+    people: {low: &prorated {<<: *excluded, taxable_private_pension_income: 12_000}, third: *recipient}
+    spm_units: {low: *small}
+    households: {low: *small_home}
+  output:
+    # 1,000 + 600 <= 1,695. Half the pension + 600 - 85 = 1,015 > 848.
+    nc_lieap: 300.0000
+
+- name: April SSI starts after the application season
+  period: 2026
+  input:
+    people: {late: &late {age: 50, taxable_private_pension_income: 10_008, ssi: {<<: *steady, 2025-12: 0, 2026-01: 0, 2026-02: 0, 2026-03: 0}}}
+    spm_units: {late: &single {<<: *four, members: [late]}}
+    households: {late: &single_home {<<: *home, members: [late]}}
+  output:
+    # 10,008 / 12 = 834 <= 848. Annual averaging added 9 x 600 / 12 = 450.
+    nc_lieap: 400.0000
+
+- name: Only the preceding December has SSI for a senior
+  period: 2026
+  input:
+    people: {early: &early {age: 61, taxable_private_pension_income: 10_800, ssi: {2025-12: 600, 2026-01: 0, 2026-02: 0, 2026-03: 0}}}
+    spm_units: {early: &senior {<<: *four, members: [early]}}
+    households: {early: &senior_home {<<: *home, members: [early]}}
+  output:
+    # Season sum approximation (10,800 + 600) / 12 - 85 = 865 <= 978.
+    nc_lieap_income: 10_380.0000
+    nc_lieap: 400.0000
+
+- name: Steady SSI beside April and December payments
+  period: 2026
+  input:
+    people: {parent: *parent, recipient: *recipient, child: *child, older: *older, high: *high, second: *recipient, low: *low, third: *recipient, late: *late, early: *early}
+    tax_units: {parent: *return, recipient: *separate, high: &h {members: [high]}, second: &s {members: [second]}, low: &l {members: [low]}, third: &t {members: [third]}, late: &a {members: [late]}, early: &d {members: [early]}}
+    spm_units: {four: *four, high: *pair, low: *small, late: *single, early: *senior}
+    households: {four: *home, high: *pair_home, low: *small_home, late: *single_home, early: *senior_home}
+  output:
+    # Monthly incomes above in order: 3,615, 2,615, 1,515, 834, 865.
+    nc_lieap: [0.0000, 0.0000, 300.0000, 400.0000, 400.0000]
+
+- name: April and December payments before steady SSI
+  period: 2026
+  input:
+    people: {early: *early, late: *late, low: *low, third: *recipient, high: *high, second: *recipient, parent: *parent, recipient: *recipient, child: *child, older: *older}
+    tax_units: {early: *d, late: *a, low: *l, third: *t, high: *h, second: *s, parent: *return, recipient: *separate}
+    spm_units: {early: *senior, late: *single, low: *small, high: *pair, four: *four}
+    households: {early: *senior_home, late: *single_home, low: *small_home, high: *pair_home, four: *home}
+  output:
+    # Same monthly incomes in reverse order.
+    nc_lieap: [400.0000, 400.0000, 300.0000, 0.0000, 0.0000]
+
+- name: Excluded pensioners before an April start
+  period: 2026
+  input:
+    people: {high: *excluded, second: *recipient, low: *prorated, third: *recipient, late: *late}
+    spm_units: {high: *pair, low: *small, late: *single}
+    households: {high: *pair_home, low: *small_home, late: *single_home}
+  output:
+    # Gross 1,800 fails, prorated net 1,015 pays 300, net 834 pays 400.
+    nc_lieap: [0.0000, 300.0000, 400.0000]
+
+- name: April start before excluded pensioners
+  period: 2026
+  input:
+    people: {late: *late, low: *prorated, third: *recipient, high: *excluded, second: *recipient}
+    spm_units: {late: *single, low: *small, high: *pair}
+    households: {late: *single_home, low: *small_home, high: *pair_home}
+  output:
+    # Same gross test and proration in reverse order.
+    nc_lieap: [400.0000, 300.0000, 0.0000]
+
+- name: Changing SSI keeps the season sum without an application month
+  period: 2026
+  input:
+    people:
+      high: *high
+      second: &february {age: 25, ssi: {<<: *steady, 2025-12: 0, 2026-01: 0}}
+      low: *low
+      third: *february
+      early: &fall {age: 61, taxable_private_pension_income: 23_880, ssi: {2025-12: 600, 2026-01: 30, 2026-02: 30, 2026-03: 30, 2026-04: 30, 2026-05: 30, 2026-06: 30, 2026-07: 30, 2026-08: 30, 2026-09: 30, 2026-10: 30, 2026-11: 30, 2026-12: 30}}
+      late: {<<: *fall, taxable_private_pension_income: 12_240}
+    spm_units: {high: *pair, low: *small, early: *senior, late: *single}
+    households: {high: *pair_home, low: *small_home, early: *senior_home, late: *single_home}
+  output:
+    # February start adds 1,200 / 12 - 85 = 15 to 2,100 and 1,000.
+    # March applications use 600 - 85 instead: 2,615 and 1,515 ($0 and $300).
+    # Fall adds (600 + 90) / 12 - 85 = -27.50 to 1,990 and 1,020.
+    # March uses 30 - 85 instead: 1,935 and 965 ($300 and $400).
+    nc_lieap: [300.0000, 400.0000, 0.0000, 300.0000]
+
+- name: Only complete equal payments qualify including December when open
+  period: 2026
+  input:
+    people:
+      below: {age: 25, ssi: {2026-01: 600, 2026-02: 599.99, 2026-03: 600}}
+      equal: {age: 25, ssi: {2026-01: 600, 2026-02: 600, 2026-03: 600}}
+      above: {age: 25, ssi: {2026-01: 600, 2026-02: 600.01, 2026-03: 600}}
+      missing: {age: 25, ssi: {2026-01: 600, 2026-03: 600}}
+      senior: {age: 61, ssi: {2026-01: 600, 2026-02: 600, 2026-03: 600}}
+      complete: {age: 61, ssi: *steady}
+    spm_units:
+      below: {members: [below]}
+      equal: {members: [equal]}
+      above: {members: [above]}
+      missing: {members: [missing]}
+      senior: {members: [senior]}
+      complete: {members: [complete]}
+    households:
+      below: {members: [below], state_code: NC}
+      equal: {members: [equal], state_code: NC}
+      above: {members: [above], state_code: NC}
+      missing: {members: [missing], state_code: NC}
+      senior: {members: [senior], state_code: NC}
+      complete: {members: [complete], state_code: NC}
+  output:
+    # EP-300.09 A: steady 600 x 12. Otherwise 3 x 600 +/- .01,
+    # 2 x 600 without February or 3 x 600 without an open December.
+    nc_lieap_gross_income_person: [1_799.9900, 7_200.0000, 1_800.0100, 1_200.0000, 1_800.0000, 7_200.0000]
+
+- name: Steady SSI at and a cent either side of the two-person limits
+  period: 2026
+  input:
+    people:
+      a: {<<: *parent, taxable_private_pension_income: 7_571.88}
+      b: *recipient
+      c: {<<: *parent, taxable_private_pension_income: 7_572}
+      d: *recipient
+      e: {<<: *parent, taxable_private_pension_income: 7_572.12}
+      f: *recipient
+      g: {<<: *parent, taxable_private_pension_income: 21_311.88}
+      h: *recipient
+      i: {<<: *parent, taxable_private_pension_income: 21_312}
+      j: *recipient
+      k: {<<: *parent, taxable_private_pension_income: 21_312.12}
+      l: *recipient
+    spm_units:
+      ab: {<<: *four, members: [a, b]}
+      cd: {<<: *four, members: [c, d]}
+      ef: {<<: *four, members: [e, f]}
+      gh: {<<: *four, members: [g, h]}
+      ij: {<<: *four, members: [i, j]}
+      kl: {<<: *four, members: [k, l]}
+    households:
+      ab: {<<: *home, members: [a, b]}
+      cd: {<<: *home, members: [c, d]}
+      ef: {<<: *home, members: [e, f]}
+      gh: {<<: *home, members: [g, h]}
+      ij: {<<: *home, members: [i, j]}
+      kl: {<<: *home, members: [k, l]}
+  output:
+    # EP-300.09 and .12: 7,572 / 12 + 600 - 85 = 1,146 (last $400).
+    # 21,312 / 12 + 600 - 85 = 2,291 (last $300). 0.12 / 12 = 0.01.
+    nc_lieap: [400.0000, 400.0000, 300.0000, 300.0000, 300.0000, 0.0000]

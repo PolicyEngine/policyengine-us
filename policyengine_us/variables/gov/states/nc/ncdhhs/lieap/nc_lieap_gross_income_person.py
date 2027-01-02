@@ -20,15 +20,30 @@ def countable_ssi(person, period, p):
     # EP-300.02 A allows January through March and, for some households,
     # the preceding December. Never impute a prior-year payment.
     seasonal = np.zeros(person.count)
+    steady = monthly.copy()
+    january = np.zeros(person.count)
     for month, entered in zip(months[:3], entries[:3]):
+        steady &= entered
         if np.any(entered):
-            seasonal += where(entered, person("ssi", month), 0)
+            payment = person("ssi", month)
+            seasonal += where(entered, payment, 0)
+            if month == months[0]:
+                january = payment.astype(np.float64)
+            else:
+                steady &= payment == january
     december = period.first_month.offset(-1, "month")
     entered = reported(person, "ssi", december) & monthly
-    if np.any(entered):
+    if np.any(entered | steady):
         unit = person.spm_unit.reference_entity
         eligible = unit.project(december_access(unit, period, p))
-        seasonal += where(entered & eligible, person("ssi", december), 0)
+        steady &= ~eligible | entered
+        if np.any(entered & eligible):
+            payment = person("ssi", december)
+            seasonal += where(entered & eligible, payment, 0)
+            steady &= ~eligible | (payment == january)
+    # EP-300.09 A: a steady monthly payment represents a full month.
+    # Without an application month, keep the season sum for gaps or changes.
+    seasonal = where(steady, january * MONTHS_IN_YEAR, seasonal)
     return where(monthly, seasonal, annual)
 
 

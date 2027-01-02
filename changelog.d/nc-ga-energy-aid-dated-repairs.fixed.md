@@ -1,3 +1,5 @@
-North Carolina LIEAP now counts reported monthly SSI only during the household's application season and uses reported March ages for medical deductions and income and resource limits.
+North Carolina LIEAP counts the full monthly SSI payment when every month in the application season has the same reported amount. The season covers January through March and, for households that can apply early, the preceding December. If payments differ or entries are missing, the model uses the sum of reported payments in that season as annual SSI because it lacks the application month. It also uses reported March ages for medical deductions and income and resource limits.
+
+For example, in FY2026 a 50-year-old heating with gas on an $834 monthly pension who starts receiving $600 monthly SSI in April now gets $400 instead of $300. For March applicants, the approximation can still give a different yearly award from the prior-month rule. With SSI starting in February, it can pay $300 instead of $0 or $400 instead of $300. With SSI falling from $600 in December to $30 in January, it can pay $0 instead of $300 or $300 instead of $400.
 
 Georgia LIHEAP now treats households as ineligible for regular cooling assistance in fiscal years 2015 through 2019, when neither income level paid a benefit.
