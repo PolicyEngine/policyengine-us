@@ -1,1 +1,0 @@
-The federal child and dependent care credit now checks the six-month living-apart rule for separate filers, the care recipient's taxpayer identification number, and shared residence for dependents and spouses incapable of self-care. Each correction removes a $1,050 annual credit in the affected 2026 examples with $3,000 of care and a 35% rate.
