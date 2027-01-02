@@ -1,6 +1,7 @@
 """Annual cents for Nebraska budget comparisons, before monthly display."""
 
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
 )
@@ -11,8 +12,10 @@ from policyengine_us.variables.household.demographic.age.age_in_month import (
     each_age_in_month,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
     household_member_indices,
+    linked_child_count,
 )
 
 
@@ -63,46 +66,62 @@ def liquid_cents(person, year, parameters):
     return source_cents(person, year, sources)
 
 
-def second_parent_by_count(person, year, minor, first, second, named, count):
-    # A minor with two distinct IDs can only be counted by those parents,
+def second_parent_by_count(person, period, minor, first, second, named, count):
+    year = period.this_year
+    # A child with two distinct IDs can only be counted by those parents,
     # even when one or both live elsewhere.
     id_1 = person("parent_1_id", year)
     id_2 = person("parent_2_id", year)
-    closed = minor & (id_1 != 0) & (id_2 != 0) & (id_1 != id_2)
+    closed = (id_1 != 0) & (id_2 != 0) & (id_1 != id_2)
     possible = person.household.sum(minor & ~closed).astype(int)
     # The reported count includes adult children. Remove each linked
     # adult once per parent before comparing with the possible minors.
     remaining = count.copy()
     for parent in (first, second):
-        np.add.at(possible, parent[closed & (parent >= 0)], 1)
+        np.add.at(possible, parent[minor & closed & (parent >= 0)], 1)
         np.subtract.at(remaining, parent[~minor & (parent >= 0)], 1)
 
-    # Only fill a missing second parent when exactly one other named
-    # adult reports every minor they could parent.
-    candidate = ~minor & named & (remaining > 0) & (remaining == possible)
+    # A grown child may also explain the count. Use the shared age-gap
+    # assumption only for missing links, never to override an entered ID.
+    age = person("age", year)
+    rows = np.arange(person.count)
+    for member in household_member_indices(person):
+        possible += (
+            (member >= 0)
+            & ~minor[member]
+            & ~closed[member]
+            & (first[member] != rows)
+            & (second[member] != rows)
+            & (age >= age[member] + PARENT_AGE_GAP)
+        )
+
+    unanswered = ~reported(person, "own_children_in_household", year) & (
+        ~reported(person, "is_parent", year) | person("is_parent", year)
+    )
+    spare = remaining > linked_child_count(person, year, minor)
+    candidate = ~minor & named & spare & (remaining == possible)
     known = np.maximum(first, second)
     open_slot = minor & ~closed & (known >= 0)
     matches = np.zeros(person.count, dtype=int)
     inferred = np.full(person.count, -1)
+    uncertain = ~minor & spare & (remaining < possible)
+    silent = ~minor & unanswered
+    missing = np.zeros(person.count, dtype=bool)
+    spouse = _ssi_spouse_index(person, period)
+    unlinked = ~minor & ~named & spare
     ambiguous = np.zeros(person.count, dtype=bool)
     for member in household_member_indices(person):
-        match = open_slot & (member >= 0) & (member != known) & candidate[member]
+        other = open_slot & (member >= 0) & (member != known)
+        match = other & candidate[member]
         matches += match
         inferred[match] = member[match]
-        # A sibling's other parent with no count could also be the
-        # applicant's parent. Neither an unrelated adult nor a closed
-        # applicant link creates this uncertainty.
-        sibling = open_slot & (member >= 0) & closed[member]
-        for shared, other in ((first, second), (second, first)):
-            adult = other[member]
-            ambiguous |= (
-                sibling
-                & (shared[member] == known)
-                & (adult >= 0)
-                & ~minor[adult]
-                & (count[adult] == 0)
-            )
-    return where(matches == 1, inferred, -1), ambiguous
+        plausible = other & (age[member] >= age + PARENT_AGE_GAP)
+        missing |= plausible & silent[member]
+        ambiguous |= plausible & uncertain[member]
+        # SSI already includes a co-resident spouse in the parent's pool.
+        ambiguous |= other & unlinked[member] & (spouse[member] != known)
+    ambiguous |= (matches > 1) | ((matches == 0) & missing)
+    return where((matches == 1) & ~ambiguous, inferred, -1), ambiguous
 
 
 def parental_cents(person, period, parameters):
@@ -122,22 +141,16 @@ def parental_cents(person, period, parameters):
         named[parent[minor & (parent >= 0)]] = True
     count = person("own_children_in_household", period.this_year)
     inferred, ambiguous = second_parent_by_count(
-        person, period.this_year, minor, first, second, named, count
+        person, period, minor, first, second, named, count
     )
     if not np.any((linked & (federal > 0)) | (inferred >= 0)):
         return cents(federal)
-    unlinked_adult = ~minor & ~named & (count > 0)
-    spouse = _ssi_spouse_index(person, period)
     known = np.maximum(first, second)
     first = where(inferred >= 0, known, first)
     second = where(inferred >= 0, inferred, second)
-    incomplete = np.zeros(person.count, dtype=bool)
     rows = np.arange(person.count)
     siblings = np.zeros(person.count, dtype=int)
     for member in household_member_indices(person):
-        partner = spouse[member]
-        counted_spouse = (partner >= 0) & ((partner == first) | (partner == second))
-        incomplete |= (member >= 0) & unlinked_adult[member] & ~counted_spouse
         shared = (
             (first >= 0) & ((first == first[member]) | (first == second[member]))
         ) | ((second >= 0) & ((second == first[member]) | (second == second[member])))
@@ -153,8 +166,6 @@ def parental_cents(person, period, parameters):
     # SSI already includes a resident spouse. For a newly identified pair
     # the first parent's savings alone may generate no federal excess.
     add_parent = (inferred >= 0) & (parents == 1)
-    # Retain SSI's existing result while the second parent is unresolved.
-    incomplete |= ambiguous & (parents == 1) & ~add_parent
     size = parents + add_parent + siblings
     allowance = (
         where(size > 1, p.pair, p.single) + max_(0, size - 2) * p.additional_sibling
@@ -170,7 +181,7 @@ def parental_cents(person, period, parameters):
     # the state share, so half a cent is not perturbed by a float ratio.
     divisor = np.rint(federal_excess / where(federal > 0, federal * 100, 1))
     allocated = np.rint(excess / max_(1, divisor))
-    apply_allowance = linked & ~incomplete & ~multiple & (federal > 0) & (divisor >= 1)
+    apply_allowance = linked & ~ambiguous & ~multiple & (federal > 0) & (divisor >= 1)
     result = where(apply_allowance, allocated, cents(federal))
     if np.any(add_parent):
         pair_cents = cents(savings[known]) + cents(savings[inferred])
