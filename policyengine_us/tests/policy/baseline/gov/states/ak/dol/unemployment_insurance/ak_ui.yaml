@@ -391,3 +391,37 @@
     unemployment_insurance_benefits_already_paid: [680, 2_448]
   output:
     ak_ui: [1_088, 0]
+
+# December 29, 2024. AS 23.20.350 gives 56 + 2 x (12,500 - 2,500) / 250
+# = 136. The ratio 12,500 / 7,500 gives 18 weeks. After 1,000 paid,
+# 18 x 136 - 1,000 = 1,448 covers the last week's 136.
+- name: Alaska across two New Years with wages entered once
+  period: 2026
+  input: &ak_claim
+    state_code: {2024: AK, 2025: AK, 2026: AK}
+    ak_ui_high_quarter_wages: {2024: 7_500}
+    ak_ui_base_period_wages: {2024: 12_500}
+    ak_ui_quarters_with_wages: 2
+    unemployment_insurance_benefit_year_start_day: -368
+    unemployment_insurance_benefits_already_paid: 1_000
+    weeks_unemployed: 1
+  output: &ak_payment
+    ak_ui_weekly_benefit_amount: 136
+    ak_ui_maximum_benefit_amount: 2_448
+    ak_ui: 136
+
+- name: Alaska across two New Years with wages entered twice
+  period: 2026
+  input:
+    <<: *ak_claim
+    ak_ui_high_quarter_wages: {2024: 7_500, 2025: 7_500}
+    ak_ui_base_period_wages: {2024: 12_500, 2025: 12_500}
+  output: *ak_payment
+
+- name: Alaska across two New Years with wages entered three times
+  period: 2026
+  input:
+    <<: *ak_claim
+    ak_ui_high_quarter_wages: {2024: 7_500, 2025: 7_500, 2026: 7_500}
+    ak_ui_base_period_wages: {2024: 12_500, 2025: 12_500, 2026: 12_500}
+  output: *ak_payment

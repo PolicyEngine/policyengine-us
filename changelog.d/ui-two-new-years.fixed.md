@@ -1,0 +1,1 @@
+Unemployment claims with a 53-week benefit year, as in Alaska, Hawaii and Montana, now keep their original base-period wages over two New Years when the wages are entered only for the year the claim began.

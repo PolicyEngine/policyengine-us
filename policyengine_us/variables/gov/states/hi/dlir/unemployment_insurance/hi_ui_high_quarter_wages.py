@@ -14,8 +14,7 @@ class hi_ui_high_quarter_wages(Variable):
     For a claim that continues past January 1, leave the new year out, and
     enter the day the benefit year began as a negative number. The amount then
     stays as it is. Without that day it grows with incomes, which can raise the
-    weekly benefit amount. For a 53-week claim that runs past two New Years,
-    enter it for the second year too.
+    weekly benefit amount.
 
     PolicyEngine cannot derive quarterly wages from annual data, so this is a
     direct input rather than a computed value; populate it through the

@@ -341,3 +341,36 @@
     weeks_unemployed: 1
   # December 29, 2024 start, one payable week ending January 3, 2026.
   output: {hi_ui: 796}
+
+# December 29, 2024. HRS 383-22(b) and 383-24 give 10,500 / 21 = 500
+# and 26 x 500 = 13,000. After 1,000 paid, the last week pays 500.
+- name: Hawaii across two New Years with wages entered once
+  period: 2026
+  input: &hi_claim
+    state_code: {2024: HI, 2025: HI, 2026: HI}
+    hi_ui_high_quarter_wages: {2024: 10_500}
+    hi_ui_base_period_wages: {2024: 21_000}
+    hi_ui_quarters_with_wages: 2
+    unemployment_insurance_benefit_year_start_day: -368
+    unemployment_insurance_benefits_already_paid: 1_000
+    weeks_unemployed: 1
+  output: &hi_payment
+    hi_ui_weekly_benefit_amount: 500
+    hi_ui_maximum_benefit_amount: 13_000
+    hi_ui: 500
+
+- name: Hawaii across two New Years with wages entered twice
+  period: 2026
+  input:
+    <<: *hi_claim
+    hi_ui_high_quarter_wages: {2024: 10_500, 2025: 10_500}
+    hi_ui_base_period_wages: {2024: 21_000, 2025: 21_000}
+  output: *hi_payment
+
+- name: Hawaii across two New Years with wages entered three times
+  period: 2026
+  input:
+    <<: *hi_claim
+    hi_ui_high_quarter_wages: {2024: 10_500, 2025: 10_500, 2026: 10_500}
+    hi_ui_base_period_wages: {2024: 21_000, 2025: 21_000, 2026: 21_000}
+  output: *hi_payment

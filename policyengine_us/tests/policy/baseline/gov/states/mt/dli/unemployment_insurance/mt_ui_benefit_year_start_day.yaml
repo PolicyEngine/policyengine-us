@@ -727,3 +727,30 @@
     mt_ui_monetarily_eligible: [true, true, true, true]
     mt_ui_weekly_benefit_amount: [217, 217, 228, 217]
     mt_ui: [1_085, 1_085, 912, 912]
+
+# A claim of December 29, 2024, whose benefit year has 53 weeks (MCA 39-51-201(3)) and
+# ends on January 3, 2026. MCA 39-51-2201: 1.9% x (10,500 + 10,500) = 399, below the
+# highest weekly amount. 1,000 was paid before 2026, so the one week left pays 399. With
+# wages that had grown with incomes it would be more.
+- name: Case 13, a claim over two New Years with wages entered for its first year only.
+  period: 2026
+  input: &case_13
+    state_code: {2024: MT, 2025: MT, 2026: MT}
+    mt_ui_high_quarter_wages: {2024: 10_500}
+    mt_ui_second_high_quarter_wages: {2024: 10_500}
+    mt_ui_base_period_wages: {2024: 30_000}
+    unemployment_insurance_benefit_year_start_day: -368
+    mt_ui_benefits_already_paid_reported: 1_000
+    weeks_unemployed: 1
+  output: &case_13_payment
+    mt_ui_weekly_benefit_amount: 399
+    mt_ui: 399
+
+- name: Case 14, the same claim with its wages entered for all three years.
+  period: 2026
+  input:
+    <<: *case_13
+    mt_ui_high_quarter_wages: {2024: 10_500, 2025: 10_500, 2026: 10_500}
+    mt_ui_second_high_quarter_wages: {2024: 10_500, 2025: 10_500, 2026: 10_500}
+    mt_ui_base_period_wages: {2024: 30_000, 2025: 30_000, 2026: 30_000}
+  output: *case_13_payment

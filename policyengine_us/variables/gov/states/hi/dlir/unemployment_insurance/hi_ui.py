@@ -156,8 +156,8 @@ class hi_ui(Variable):
       year as an earlier one.
     - Leave hi_ui_high_quarter_wages and hi_ui_base_period_wages out for the new
       year, for everyone, or enter the same amounts for all. With the claim's
-      start day entered as a negative number, the model keeps last year's.
-      Without it they grow with incomes, as for a new claim.
+      start day entered as a negative number, the model keeps those of
+      the year it began. Without it they grow with incomes, as for a new claim.
     - Also enter the new year's own weeks_unemployed, which otherwise keeps the
       last number entered, and hi_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.
