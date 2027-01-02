@@ -12,7 +12,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 def _other_parent_active(person, period, active):
     """Whether another parent of the same family is in an approved activity.
 
-    The other parent is the husband or wife on the same return, or somebody
+    The other parent is a spouse on the same or a separate return, or somebody
     whom an eligible child names as a parent beside this person. Another adult
     at home, such as a grandparent or an aunt, is not one.
     """
@@ -43,6 +43,30 @@ def _other_parent_active(person, period, active):
     returns = person.tax_unit.reference_entity.members_entity_id
     for parent in (first, second):
         beside &= ~((parent >= 0) & (returns[parent] == returns) & active_filer[parent])
+    # Match the separate-return spouse in section 4.1 (wi_shares_is_outside_group).
+    # With just two adults, a parent link between them rules out the couple.
+    unit = person.spm_unit
+    adult = person("age", year) >= 18
+    reports_spouse = (
+        adult
+        & filer
+        & (person.marital_unit.nb_persons() == 1)
+        & person.tax_unit("cohabitating_spouses", year)
+    )
+    linked_parent = np.zeros(person.count, dtype=bool)
+    related = np.zeros(person.count, dtype=bool)
+    for index in (first, second):
+        local = (index >= 0) & (units[index] == units)
+        linked_parent[index[local & ~adult]] = True
+        related |= local & adult & adult[index]
+    beside |= (
+        reports_spouse
+        & (unit.sum(adult) == 2)
+        & (unit.sum(reports_spouse) == 2)
+        & unit.any(linked_parent & reports_spouse & active)
+        & ~person.tax_unit.any(linked_parent)
+        & ~unit.any(related)
+    )
     for own, other in ((first, second), (second, first)):
         pair = child & (own >= 0) & (other >= 0)
         pair = pair & (units[own] == units) & (units[other] == units)

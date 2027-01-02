@@ -1,0 +1,140 @@
+# DCF 201.039(4)(a) and Wisconsin Shares Handbook §§ 4.1, 5.2 and 18.2.
+- name: Certified stepparents filing separately beside three controls
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &homes
+    people:
+      m1: &mother
+        age: 35
+        person_id: 1
+        employment_income: 18_000
+        weekly_hours_worked_before_lsr: 35
+        tax_unit_role_input: HEAD
+      c1: &child
+        age: 2
+        person_id: 2
+        parent_1_id: 1
+        parent_2_id: 99
+        childcare_hours_per_week: 36
+        pre_subsidy_childcare_expenses: 12_000
+        tax_unit_role_input: DEPENDENT
+      a1: &certified
+        age: 37
+        person_id: 3
+        employment_income: 0
+        weekly_hours_worked_before_lsr: 0
+        tax_unit_role_input: HEAD
+        wi_shares_certified_exempt_from_activity: {2026: true}
+      m2: &higher {<<: *mother, employment_income: 30_000}
+      c2: *child
+      a2: *certified
+      m3: *mother
+      c3: *child
+      a3: {<<: *certified, wi_shares_certified_exempt_from_activity: false}
+      m4: *higher
+      c4: *child
+      a4: *certified
+      m5: {<<: *higher, parent_1_id: 3}
+      c5: *child
+      a5: {<<: *certified, age: 60}
+    tax_units:
+      t1: {members: [m1, c1], cohabitating_spouses: true}
+      s1: {members: [a1], cohabitating_spouses: true}
+      t2: {members: [m2, c2], cohabitating_spouses: true}
+      s2: {members: [a2], cohabitating_spouses: true}
+      t3: {members: [m3, c3], cohabitating_spouses: true}
+      s3: {members: [a3], cohabitating_spouses: true}
+      t4: {members: [m4, c4], cohabitating_spouses: true}
+      s4: {members: [a4], cohabitating_spouses: false}
+      t5: {members: [m5, c5], cohabitating_spouses: true}
+      s5: {members: [a5], cohabitating_spouses: true}
+    marital_units:
+      p1: {members: [m1]}
+      k1: {members: [c1]}
+      q1: {members: [a1]}
+      p2: {members: [m2]}
+      k2: {members: [c2]}
+      q2: {members: [a2]}
+      p3: {members: [m3]}
+      k3: {members: [c3]}
+      q3: {members: [a3]}
+      p4: {members: [m4]}
+      k4: {members: [c4]}
+      q4: {members: [a4]}
+      p5: {members: [m5]}
+      k5: {members: [c5]}
+      q5: {members: [a5]}
+    spm_units:
+      u1: &one {members: [m1, c1, a1]}
+      u2: &two {members: [m2, c2, a2]}
+      u3: &three {members: [m3, c3, a3]}
+      u4: &four {members: [m4, c4, a4]}
+      u5: &five {members: [m5, c5, a5]}
+    households:
+      h1: &h1 {<<: *one, state_code: WI, county_str: ADAMS_COUNTY_WI}
+      h2: &h2 {<<: *h1, members: [m2, c2, a2]}
+      h3: &h3 {<<: *h1, members: [m3, c3, a3]}
+      h4: &h4 {<<: *h1, members: [m4, c4, a4]}
+      h5: &h5 {<<: *h1, members: [m5, c5, a5]}
+  # Recomputed from the schedule. $12,000 / 12 = $1,000 below both caps.
+  # $18,000 / $27,320 = 65.89%, no fee, so 12 x $1,000 = $12,000.
+  # $30,000 / $27,320 = 109.81%, 105% row, 12 x ($1,000 - 152 x $0.90)
+  # = $10,358.40. Without certification the idle spouse prevents payment.
+  # One report alone or a named grandmother leaves two group members.
+  # $30,000 / $21,640 = 138.63%, 12 x ($1,000 - 152 x $1.47) = $9,318.72.
+  output:
+    wi_child_care_subsidies: [12000.0000, 10358.4000, 0.0000, 9318.7200, 9318.7200]
+    # A one-sided report or a direct generational link cannot excuse the adult.
+    wi_shares_parent_in_approved_activity:
+      2026-06: [true, false, true, true, false, true, true, false, false, true, false, false, true, false, false]
+
+- name: Controls first beside the same certified stepparents in reverse order
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *homes
+    spm_units: {u5: *five, u4: *four, u3: *three, u2: *two, u1: *one}
+    households: {h5: *h5, h4: *h4, h3: *h3, h2: *h2, h1: *h1}
+  output:
+    wi_child_care_subsidies: [9318.7200, 9318.7200, 0.0000, 10358.4000, 12000.0000]
+
+- name: A linked child aged 17, 18 or 19 leaves two or three adults
+  period: 2026
+  input:
+    people:
+      m1: *mother
+      c1: &teen
+        <<: *child
+        age: 17
+        weekly_hours_worked_before_lsr: 0
+        is_full_time_student: false
+      a1: *certified
+      m2: *mother
+      c2: {<<: *teen, age: 18}
+      a2: *certified
+      m3: *mother
+      c3: {<<: *teen, age: 19}
+      a3: *certified
+    tax_units:
+      t1: {members: [m1, c1], cohabitating_spouses: true}
+      s1: {members: [a1], cohabitating_spouses: true}
+      t2: {members: [m2, c2], cohabitating_spouses: true}
+      s2: {members: [a2], cohabitating_spouses: true}
+      t3: {members: [m3, c3], cohabitating_spouses: true}
+      s3: {members: [a3], cohabitating_spouses: true}
+    marital_units:
+      p1: {members: [m1]}
+      k1: {members: [c1]}
+      q1: {members: [a1]}
+      p2: {members: [m2]}
+      k2: {members: [c2]}
+      q2: {members: [a2]}
+      p3: {members: [m3]}
+      k3: {members: [c3]}
+      q3: {members: [a3]}
+    spm_units: {u1: *one, u2: *two, u3: *three}
+    households: {h1: *h1, h2: *h2, h3: *h3}
+  # Section 4.1 counts minors for the relationship, regardless of care age.
+  output:
+    wi_shares_parent_in_approved_activity:
+      2026-06: [true, false, true, true, false, false, true, false, false]
