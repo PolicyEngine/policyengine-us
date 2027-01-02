@@ -1,0 +1,202 @@
+- name: Delaware toddler and schoolchild both attend forty hours over five days
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &care
+    people: &weekly
+      p: &worker {age: 35, employment_income: 24000}
+      t: &toddler {age: 1, childcare_hours_per_week: 40, childcare_days_per_week: 5}
+      s: &school {<<: *toddler, age: 8}
+    tax_units:
+      first: &first {members: [p, t, s]}
+    spm_units:
+      first: &bill {<<: *first, spm_unit_pre_subsidy_childcare_expenses: 28000}
+    households:
+      first: &de {<<: *first, state_code: DE}
+  # 40 / 5 >= 4. ($290 + $190) x 52 / 12, then ($319 + $190) x 52 / 12.
+  output:
+    de_poc: {2026-09: 2080.0000, 2026-10: 2205.6667}
+
+- name: Weekly schedule beside a Delaware schoolchild reporting three hours daily
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &pair
+    people:
+      <<: *weekly
+      q: *worker
+      u: *toddler
+      v: &daily {<<: *school, childcare_hours_per_day: 3}
+    tax_units:
+      first: *first
+      second: &second {members: [q, u, v]}
+    spm_units:
+      first: *bill
+      second: {<<: [*second, *bill]}
+    households:
+      first: *de
+      second: {<<: [*second, *de]}
+  # Three daily hours override the week. ($290 + $135) x 52 / 12.
+  output:
+    de_poc: {2026-09: [2080.0000, 1841.6667]}
+
+- name: Delaware schoolchild reporting three hours daily beside weekly care
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    people: {p: *worker, t: *toddler, s: *daily, q: *worker, u: *toddler, v: *school}
+  # ($290 + $135) and ($290 + $190), each x 52 / 12.
+  output:
+    de_poc: {2026-09: [1841.6667, 2080.0000]}
+
+- name: Delaware schoolchildren at four hours with omitted days and a three-day week
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    people:
+      p: *worker
+      t: *toddler
+      s: {age: 8, childcare_hours_per_week: 20}
+      q: *worker
+      u: *toddler
+      v: {age: 8, childcare_hours_per_week: 12, childcare_days_per_week: 3}
+  # Both qualify at four hours. DSSM 11006.4 pays authorized days only.
+  # ($290 + $190) x 52 / 12 versus ($290 + 3 x $38) x 52 / 12.
+  output:
+    de_poc: {2026-09: [2080.0000, 1750.6667]}
+
+- name: Delaware toddler and preschooler share a bill with hours only for the toddler
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &shared
+    <<: *care
+    people: &sharers
+      p: *worker
+      t: &young {<<: *toddler, shares_childcare_bill: true}
+      s: &older {age: 4, shares_childcare_bill: true}
+    spm_units:
+      first: &large {<<: *first, spm_unit_pre_subsidy_childcare_expenses: 34000}
+  # ($290 + $255) x 52 / 12, then ($319 + $280.50) x 52 / 12.
+  output:
+    de_poc: {2026-09: 2361.6667, 2026-10: 2597.8333}
+
+- name: Delaware preschooler sharing the bill beside one without a reported share
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &shares
+    <<: *pair
+    people:
+      <<: *sharers
+      q: *worker
+      u: *toddler
+      v: &unreported {age: 4}
+    spm_units:
+      first: *large
+      second: {<<: [*second, *large]}
+  # ($290 + $255) x 52 / 12 versus the toddler alone at $290 x 52 / 12.
+  output:
+    de_poc: {2026-09: [2361.6667, 1256.6667]}
+
+- name: Delaware preschooler without a reported share beside one sharing the bill
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *shares
+    people: {p: *worker, t: *toddler, s: *unreported, q: *worker, u: *young, v: *older}
+  # $290 x 52 / 12 versus ($290 + $255) x 52 / 12.
+  output:
+    de_poc: {2026-09: [1256.6667, 2361.6667]}
+
+- name: Delaware preschooler with a reported zero bill and a share
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *shared
+    people:
+      <<: *sharers
+      s: {<<: *older, pre_subsidy_childcare_expenses: 0}
+  # The explicit zero leaves only $290 x 52 / 12.
+  output:
+    de_poc: {2026-09: 1256.6667}
+
+- name: Delaware authorized days for schoolchildren attending four, three or five days
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p: *worker
+      s: {age: 8, childcare_hours_per_week: 32, childcare_days_per_week: 4}
+      q: *worker
+      v: {age: 8, childcare_hours_per_week: 12, childcare_days_per_week: 3}
+      r: *worker
+      w: *school
+    tax_units:
+      a: &a {members: [p, s]}
+      b: &b {members: [q, v]}
+      c: &c {members: [r, w]}
+    spm_units:
+      a: {<<: [*a, *bill]}
+      b: {<<: [*b, *bill]}
+      c: {<<: [*c, *bill]}
+    households:
+      a: {<<: [*a, *de]}
+      b: {<<: [*b, *de]}
+      c: {<<: [*c, *de]}
+  # DSSM 11006.4. $38 x (4, 3, 5) authorized days x 52.
+  output:
+    de_poc: [7904.0000, 5928.0000, 9880.0000]
+
+- name: Delaware authorized days scale only positive schedules below five days
+  period: 2026-09
+  absolute_error_margin: 0.001
+  input:
+    de_poc_eligible_child: [true, true, true, true, true, true]
+    de_poc_age_group: [SCHOOL_AGE_FULL_TIME, SCHOOL_AGE_FULL_TIME, SCHOOL_AGE_PART_TIME, TODDLER, PRESCHOOL, SCHOOL_AGE_PART_TIME]
+    childcare_days_per_week: {2026: [-1, 0, 1, 4, 5, 6]}
+  # Nonpositive days preserve the rate. One day pays $135 / 5,
+  # four pay 4 x $58, and five or more pay the weekly rate.
+  output:
+    de_poc_maximum_weekly_benefit: [190.0000, 190.0000, 27.0000, 232.0000, 255.0000, 135.0000]
+
+- name: Delaware authorized care with zero weekly hours beside omitted hours
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *shares
+    people:
+      p: *worker
+      t: *young
+      s: &zero {<<: *older, childcare_hours_per_week: 0}
+      q: *worker
+      u: *young
+      v: *older
+  # $290 alone versus $290 + $255, then $319 alone versus $319 + $280.50.
+  # Multiply each weekly amount by 52 / 12.
+  output:
+    de_poc: {2026-09: [1256.6667, 2361.6667], 2026-10: [1382.3333, 2597.8333]}
+
+- name: Delaware authorized care with omitted hours beside zero weekly hours
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *shares
+    people: {p: *worker, t: *young, s: *older, q: *worker, u: *young, v: *zero}
+  # Reverse the families. ($290 + $255) and $290, each x 52 / 12.
+  output:
+    de_poc: {2026-09: [2361.6667, 1256.6667]}
+
+- name: Delaware authorized care with zero or one daily hour on a shared bill
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *shares
+    people:
+      p: *worker
+      t: *young
+      s: {<<: *older, childcare_hours_per_day: 0}
+      q: *worker
+      u: *young
+      v: {<<: *zero, childcare_hours_per_day: 1}
+  # One positive hour establishes attendance. $290 and ($290 + $255) x 52 / 12.
+  output:
+    de_poc: {2026-09: [1256.6667, 2361.6667]}
