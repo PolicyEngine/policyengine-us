@@ -54,12 +54,24 @@ class nc_lieap_income(Variable):
             ]
         )
         elderly = person("age", period) >= p.elderly_age
+        # Annual age is reached by year end. For the December opening
+        # (300.02 A), prefer each member's reported age that month.
+        december = period.first_month.offset(-1, "month")
+        december_age = person("age", period) - 1
+        entered_age = reported(person, "monthly_age", december)
+        if np.any(entered_age):
+            december_age = where(
+                entered_age, person("monthly_age", december), december_age
+            )
         december_eligible = spm_unit.any(
-            included & (elderly | person("nc_lieap_is_daas_disabled", period))
+            included
+            & (
+                (december_age >= p.elderly_age)
+                | person("nc_lieap_is_daas_disabled", period)
+            )
         )
         # Only SSI has monthly entries. Leave missing prior-year amounts unknown
         # instead of simulating benefits for the preceding year.
-        december = period.first_month.offset(-1, "month")
         for name in ("receives_ssi", "ssi"):
             entered = spm_unit.project(december_eligible) & reported(
                 person, name, december

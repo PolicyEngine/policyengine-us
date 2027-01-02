@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wy.dfs.power.eligibility.wy_power_eligible import (
+    qualifying_people,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
@@ -146,8 +149,9 @@ class wy_power_unit_member(Variable):
         "parent_2_id, and that parent must name the grandparent(s). A named "
         "grandparent's spouse also counts. Give two families that both have "
         "dependent children a separate SPM unit each. An emancipated minor "
-        "without a baby leaves the unit when a dependent child under 18 for "
-        "the year, or a reported secondary pupil, stays with the parent."
+        "without a dependent child leaves the unit if no dependent child "
+        "remains or a qualifying sibling stays with the parent, unless "
+        "the minor or their spouse in the unit is pregnant."
         " From 2026, §1101(B) budgets a minor parent and baby separately "
         "from one resident grandparent with wages or no income. Only wages "
         "above the grandparent's disregard and allowance count. Put a "
@@ -171,7 +175,7 @@ class wy_power_unit_member(Variable):
 
 
 def _separate_relatives(person, period, parameters):
-    """Section 507 grandparents and emancipated siblings outside the unit."""
+    """Section 507 grandparents and emancipated minors outside the unit."""
     # Table II coverage starts in July 2014.
     if period.start < (2014, 7, 1):
         return person.filled_array(False), person.filled_array(False)
@@ -215,11 +219,18 @@ def _separate_relatives(person, period, parameters):
     # Keep a minor with a baby in a mixed family until separate units are given.
     # wy_power_eligible takes the age for the year, so a sibling leaves only if
     # the child who stays still counts there.
-    counted = person("is_person_demographic_tanf_eligible", period)
+    counted = qualifying_people(person, period, parameters)
     staying = dependent & ~ssi & counted
     staying_parent = _linked_parents(person, first, second, staying)
-    sibling = emancipated & ~married & ~parent & names_parent(staying_parent & ~ssi)
-    return grandparent & separate, sibling
+    # POWER Ch. 1 §9(a)(iii) also excludes an emancipated only child.
+    sibling = ~married & names_parent(staying_parent & ~ssi)
+    # Pregnancy makes the minor or the couple applicants in their own right.
+    pregnant = person("is_pregnant", year)
+    applicant = pregnant | (married & pregnant[spouse])
+    excluded = (
+        emancipated & ~parent & ~applicant & (sibling | ~person.spm_unit.any(dependent))
+    )
+    return grandparent & separate, excluded
 
 
 def _grown_child_with_other_adult(person, period, parameters):

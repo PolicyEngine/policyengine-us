@@ -1,0 +1,31 @@
+description: Nevada pays this monthly allowance for children with a non-parent relative under the Temporary Assistance for Needy Families program.
+
+metadata:
+  propagate_metadata_to_children: true
+  unit: currency-USD
+  period: month
+  breakdown:
+    - range(1, 9)
+  breakdown_labels:
+    - Children in the case
+  label: Nevada TANF non-parent payment allowance
+  reference:
+    - title: C-140 Non-parent NNCT Payment Allowance (Manual Transmittal Letter 06/25)
+      href: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/eligibility/chapter-c_140.pdf
+
+1:
+  2025-04-01: 418
+2:
+  2025-04-01: 478
+3:
+  2025-04-01: 538
+4:
+  2025-04-01: 598
+5:
+  2025-04-01: 659
+6:
+  2025-04-01: 719
+7:
+  2025-04-01: 779
+8:
+  2025-04-01: 839

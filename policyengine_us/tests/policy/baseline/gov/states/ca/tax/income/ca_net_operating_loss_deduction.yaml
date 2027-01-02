@@ -1,0 +1,90 @@
+- name: California reduces taxable income after the standard deduction
+  period: 2025
+  input:
+    state_code: CA
+    age: 40
+    employment_income: 50_000
+    ca_net_operating_loss_carryforward: 10_000
+  output:
+    ca_net_operating_loss_deduction: 10_000.0000
+    ca_taxable_income: 34_294.0000
+    # 110.79 + 303.70 + 8,030 * 4% - 153.
+    ca_income_tax: 582.6900
+    ca_pre_exemption_amti: 40_000.0000
+
+- name: Schedule P allows 90 percent of 50,000 even when the regular limit is lower
+  period: 2025
+  input:
+    state_code: CA
+    age: 40
+    employment_income: 50_000
+    ca_net_operating_loss_carryforward: 60_000
+  output:
+    ca_net_operating_loss_deduction: 44_294.0000
+    ca_pre_exemption_amti: 5_000.0000
+    ca_income_tax: 0.0000
+
+- name: California restores capital loss to signed income before flooring
+  period: 2025
+  input:
+    state_code: CA
+    ca_federal_agi: 4_000
+    ca_deductions: 6_000
+    limited_capital_loss: 3_000
+    ca_net_operating_loss_carryforward: 5_000
+  output:
+    ca_net_operating_loss_deduction: 1_000.0000
+
+- name: Business income alone reaches the threshold but half of self employment tax lowers AGI
+  period: 2025
+  input:
+    state_code: CA
+    age: 40
+    self_employment_income: 1_000_000
+    ca_net_operating_loss_carryforward: 100_000
+  output:
+    ca_net_operating_loss_deduction: 100_000.0000
+
+- name: California modified AGI is just below one million
+  period: 2025
+  input:
+    state_code: CA
+    age: 40
+    self_employment_income: 1_000_000
+    taxable_interest_income: 24_308
+    ca_net_operating_loss_carryforward: 100_000
+  output:
+    ca_net_operating_loss_deduction: 100_000.0000
+
+- name: California suspends the loss once both incomes reach one million
+  period: 2025
+  input:
+    state_code: CA
+    age: 40
+    self_employment_income: 1_000_000
+    taxable_interest_income: 24_309
+    ca_net_operating_loss_carryforward: 100_000
+  output:
+    ca_net_operating_loss_deduction: 0.0000
+
+- name: California business income misses the threshold by one dollar
+  period: 2025
+  input:
+    state_code: CA
+    age: 40
+    self_employment_income: 999_999
+    taxable_interest_income: 500_000
+    ca_net_operating_loss_carryforward: 100_000
+  output:
+    ca_net_operating_loss_deduction: 100_000.0000
+
+- name: California allows the same loss between suspension periods
+  period: 2023
+  input:
+    state_code: CA
+    age: 40
+    self_employment_income: 1_000_000
+    taxable_interest_income: 24_309
+    ca_net_operating_loss_carryforward: 100_000
+  output:
+    ca_net_operating_loss_deduction: 100_000.0000

@@ -1,0 +1,133 @@
+# 24 CFR 5.603(b) and 5.611(a)(4) cover care before the 13th birthday.
+- name: A child turns 13 in April and the family pays a quarter of the bill.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &one
+    people:
+      worker: &worker
+        age: 40
+        employment_income: 30_000
+        weekly_hours_worked_before_lsr: 30
+        pre_subsidy_rent: 10_800
+      child: &april
+        age: 13
+        pre_subsidy_childcare_expenses: 3_600
+        monthly_age:
+          2026-01: 12
+          2026-02: 12
+          2026-03: 12
+          2026-04: 13
+          2026-05: 13
+          2026-06: 13
+          2026-07: 13
+          2026-08: 13
+          2026-09: 13
+          2026-10: 13
+          2026-11: 13
+          2026-12: 13
+    tax_units:
+      one: &single {members: [worker, child]}
+    spm_units:
+      one: &net {<<: *single, childcare_expenses: 900}
+    households:
+      one: &ny {<<: *single, state_code: NY, county_fips: "36061"}
+  # 30,000 - 500 - min(900 x 3/12, 3,600 x 3/12) = 29,275.
+  output: {hud_adjusted_income: 29_275.0000}
+
+- name: Siblings turn 13 and 14 in April and only the younger has a charge.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      adult: *worker
+      younger: &younger {<<: *april, pre_subsidy_childcare_expenses: 2_400}
+      older: &older
+        age: 14
+        monthly_age:
+          2026-01: 13
+          2026-02: 13
+          2026-03: 13
+          2026-04: 14
+          2026-05: 14
+          2026-06: 14
+          2026-07: 14
+          2026-08: 14
+          2026-09: 14
+          2026-10: 14
+          2026-11: 14
+          2026-12: 14
+    tax_units:
+      two: &siblings {members: [adult, younger, older]}
+    spm_units:
+      two: &pooled {<<: *siblings, spm_unit_pre_subsidy_childcare_expenses: 6_000}
+    households:
+      two: &home {<<: *ny, members: [adult, younger, older]}
+  # 30,000 - 2 x 500 - min(2,400 x 3/12, 6,000 - 2,400 x 9/12) = 28,400.
+  output: {hud_adjusted_income: 28_400.0000}
+
+- name: A twelve-year-old qualifies all year on the same net payment.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *one
+    people:
+      worker: *worker
+      child: &twelve {age: 12, pre_subsidy_childcare_expenses: 3_600}
+  # 30,000 - 500 - 900 x 12/12 = 28,600.
+  output: {hud_adjusted_income: 28_600.0000}
+
+- name: The child turning 13 comes before the siblings and the twelve-year-old.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      worker: *worker
+      child: *april
+      adult: *worker
+      younger: *younger
+      older: *older
+      parent: *worker
+      preteen: *twelve
+    tax_units:
+      one: *single
+      two: *siblings
+      three: &third {members: [parent, preteen]}
+    spm_units:
+      one: *net
+      two: &paid {<<: *pooled, childcare_expenses: 2_400}
+      three: &full {<<: *third, childcare_expenses: 900}
+    households:
+      one: *ny
+      two: *home
+      three: &other {<<: *ny, members: [parent, preteen]}
+  # 29,500 - 225, 29,000 - 600, 29,500 - 900.
+  output:
+    hud_adjusted_income: [29_275.0000, 28_400.0000, 28_600.0000]
+
+- name: The twelve-year-old comes before the siblings and the child turning 13.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: *worker
+      preteen: *twelve
+      adult: *worker
+      younger: *younger
+      older: *older
+      worker: *worker
+      child: *april
+    tax_units:
+      three: *third
+      two: *siblings
+      one: *single
+    spm_units:
+      three: *full
+      two: *paid
+      one: *net
+    households:
+      three: *other
+      two: *home
+      one: *ny
+  # 29,500 - 900, 29,000 - 600, 29,500 - 225.
+  output:
+    hud_adjusted_income: [28_600.0000, 28_400.0000, 29_275.0000]

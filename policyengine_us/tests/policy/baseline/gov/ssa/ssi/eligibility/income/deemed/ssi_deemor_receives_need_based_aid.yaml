@@ -1,0 +1,393 @@
+- name: Mother on aid earns $30,000
+  period: 2026
+  absolute_error_margin: 0.5
+  input: &single
+    people:
+      mother: &aided {age: 35, own_children_in_household: 1, employment_income: 30_000, ssi_receives_public_income_maintenance: true}
+      child: &child {age: 8, is_blind: true, is_tax_unit_dependent: true}
+    tax_units: {unit: {members: [mother, child]}}
+    marital_units: {mother: {members: [mother]}, child: {members: [child]}}
+    households: {home: {members: [mother, child], state_code: TX}}
+  # Without aid (2500 - 85)/2 - 994 - 20 = 193.50 counts. With aid, 12 * 994.
+  output: &full {ssi: [0, 11928.0000]}
+
+- name: Mother on aid earns $42,000
+  period: 2026
+  absolute_error_margin: 0.5
+  input: &higher
+    <<: *single
+    people: {mother: &higher_mother {<<: *aided, employment_income: 42_000}, child: *child}
+  # Exclude (3500 - 85)/2 - 1014 = 693.50, leaving 12 * 994.
+  output: *full
+
+- name: Missing entry at $30,000
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *single
+    people: {mother: &worker {age: 35, own_children_in_household: 1, employment_income: 30_000}, child: *child}
+  output: {ssi: [0, 9606.0000]} # 12 * (994 - 193.50)
+
+- name: False entry at $30,000
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *single
+    people: {mother: {<<: *worker, ssi_receives_public_income_maintenance: false}, child: *child}
+  output: {ssi: [0, 9606.0000]} # 12 * (994 - 193.50)
+
+- name: Missing entry at $42,000
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *single
+    people: {mother: &higher_worker {<<: *worker, employment_income: 42_000}, child: *child}
+  output: {ssi: [0, 3606.0000]} # 12 * (994 - 693.50)
+
+- name: False entry at $42,000
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *single
+    people: {mother: {<<: *higher_worker, ssi_receives_public_income_maintenance: false}, child: *child}
+  output: {ssi: [0, 3606.0000]} # 12 * (994 - 693.50)
+
+- name: Parent on aid at full benefit boundary
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *single
+    people: {mother: {<<: *aided, employment_income: 25_356}, child: *child}
+  output: *full # (2113 - 85)/2 - 1014 = 0, so 12 * 994.
+
+- name: Parent on aid just above full benefit boundary
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *single
+    people: {mother: {<<: *aided, employment_income: 25_380}, child: *child}
+  output: *full # Exclude (2115 - 85)/2 - 1014 = 1, so 12 * 994.
+
+- name: Parent on aid just below cutoff
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *single
+    people: {mother: {<<: *aided, employment_income: 49_188}, child: *child}
+  output: *full # Exclude (4099 - 85)/2 - 1014 = 993, so 12 * 994.
+
+- name: Parent on aid at cutoff
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *single
+    people: {mother: {<<: *aided, employment_income: 49_212}, child: *child}
+  output: *full # Exclude (4101 - 85)/2 - 1014 = 994, so 12 * 994.
+
+- name: Parent on aid above cutoff
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *single
+    people: {mother: {<<: *aided, employment_income: 60_000}, child: *child}
+  output: *full # Exclude (5000 - 85)/2 - 1014 = 1443.50, so 12 * 994.
+
+- name: Mother's pension considered for aid
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *single
+    people:
+      mother: {age: 45, own_children_in_household: 1, pension_income: 24_000, ssi_receives_public_income_maintenance: true}
+      child: *child
+  output: *full # Exclude 2000 - 20 - 994 - 20 = 966, so 12 * 994.
+
+- name: Married parents both on aid
+  period: 2026
+  absolute_error_margin: 0.5
+  input: &parents
+    people:
+      father: &father_aid {<<: *higher_mother, age: 40}
+      mother: &mother_aid {age: 38, own_children_in_household: 1, ssi_receives_public_income_maintenance: true}
+      child: *child
+    tax_units: {unit: {members: [father, mother, child]}}
+    marital_units: {parents: {members: [father, mother]}, child: {members: [child]}}
+    households: {home: {members: [father, mother, child], state_code: TX}}
+  output: {ssi: [0, 0, 11928.0000]} # Both excluded, 12 * 994.
+
+- name: Only working father on aid
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *parents
+    people: {father: *father_aid, mother: {age: 38, own_children_in_household: 1}, child: *child}
+  output: {ssi: [0, 0, 9570.0000]} # Keep 12 * (994 - (1707.50 - 1491 - 20)).
+
+- name: Only nonworking mother on aid
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *parents
+    people: {father: {<<: *higher_worker, age: 40}, mother: *mother_aid, child: *child}
+  output: {ssi: [0, 0, 9570.0000]} # Keep 12 * (994 - 196.50).
+
+- name: Brother gets an allocation
+  period: 2026
+  absolute_error_margin: 0.5
+  input: &siblings
+    people:
+      mother: &two_children {<<: *higher_worker, own_children_in_household: 2}
+      child: *child
+      brother: &brother {age: 10, is_tax_unit_dependent: true}
+    tax_units: {unit: {members: [mother, child, brother]}}
+    marital_units: {mother: {members: [mother]}, child: {members: [child]}, brother: {members: [brother]}}
+    households: {home: {members: [mother, child, brother], state_code: TX}}
+  output: {ssi: [0, 6588.0000, 0]} # (3500 - 497 - 85)/2 - 1014 = 445. Pay 12 * 549.
+
+- name: Only brother on aid
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *siblings
+    people:
+      mother: *two_children
+      child: *child
+      brother: &brother_aid {<<: *brother, ssi_receives_public_income_maintenance: true}
+  output: {ssi: [0, 3606.0000, 0]} # No allocation, 12 * (994 - 693.50).
+
+- name: Only mother on aid with two children
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *siblings
+    people: {mother: &two_aid {<<: *higher_mother, own_children_in_household: 2}, child: *child, brother: *brother}
+  output: {ssi: [0, 11928.0000, 0]} # No parental income, 12 * 994.
+
+- name: Mother and both children on aid
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *siblings
+    people:
+      mother: *two_aid
+      child: {<<: *child, ssi_receives_public_income_maintenance: true}
+      brother: *brother_aid
+  output: {ssi: [0, 11928.0000, 0]} # No parental income even without allocation, 12 * 994.
+
+- name: Working spouse on aid
+  period: 2026
+  absolute_error_margin: 0.5
+  input: &couple
+    people:
+      claimant: &claimant {age: 50, is_blind: true}
+      spouse: &spouse {age: 48, employment_income: 24_000, ssi_receives_public_income_maintenance: true}
+    tax_units: {unit: {members: [claimant, spouse]}}
+    marital_units: {couple: {members: [claimant, spouse]}}
+    households: {home: {members: [claimant, spouse], state_code: TX}}
+  output: &individual {ssi: [11928.0000, 0]} # Individual 12 * 994 instead of 12 * (1491 - 957.50).
+
+- name: Spouse on aid at full benefit boundary
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *couple
+    people: {claimant: *claimant, spouse: {<<: *spouse, employment_income: 12_948}}
+  output: *individual # 1491 - (1079 - 85)/2 = 994 even before exclusion.
+
+- name: Spouse on aid above full benefit boundary
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *couple
+    people: {claimant: *claimant, spouse: {<<: *spouse, employment_income: 12_972}}
+  output: *individual # 1491 - (1081 - 85)/2 = 993 becomes 994 monthly.
+
+- name: Spouse on aid at cutoff
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *couple
+    people: {claimant: *claimant, spouse: {<<: *spouse, employment_income: 36_804}}
+  output: *individual # 1491 - (3067 - 85)/2 = 0 becomes 994 monthly.
+
+- name: Working spouse explicitly off aid
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *couple
+    people:
+      claimant: *claimant
+      spouse: &off {<<: *spouse, ssi_receives_public_income_maintenance: false}
+  output: {ssi: [6402.0000, 0]} # 12 * (1491 - (2000 - 85)/2).
+
+- name: Claimant keeps own disability income
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *couple
+    people: {claimant: {<<: *claimant, social_security_disability: 4_800}, spouse: *spouse}
+  output: {ssi: [7368.0000, 0]} # 12 * (994 - (400 - 20)).
+
+- name: Both claimant and child receive SSI
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    people:
+      claimant: {<<: *claimant, own_children_in_household: 1}
+      spouse: {<<: *spouse, own_children_in_household: 1}
+      child: *child
+    tax_units: {unit: {members: [claimant, spouse, child]}}
+    marital_units: {couple: {members: [claimant, spouse]}, child: {members: [child]}}
+    households: {home: {members: [claimant, spouse, child], state_code: TX}}
+  output: {ssi: [11928.0000, 0, 11928.0000]} # Each gets 12 * 994 with no deemed income.
+
+- name: New York blind mother on aid with pension
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *single
+    people:
+      mother: {age: 45, own_children_in_household: 1, is_blind: true, pension_income: 12_500, ssi_receives_public_income_maintenance: true}
+      child: *child
+    households: {home: {members: [mother, child], state_code: NY}}
+  # 12500/12 - 20 > 994 for mother. Child keeps 12 * 994 without the $92 annual reduction.
+  output: *full
+
+- name: VA survivors pension with aid entry
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *single
+    people:
+      mother: {age: 40, own_children_in_household: 1, veterans_benefits: 15_311, receives_veterans_pension: true, ssi_receives_public_income_maintenance: true}
+      child: *child
+  # Keep 12 * (994 + 20 + 994 + 20) - 15311. Full survivors pension legally
+  # gives 11928 - (15311 - 11699) = 8316 under 416.1123(e)(2).
+  output: {ssi: [0, 9025.0000]}
+
+- name: VA survivors pension without aid entry
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *single
+    people:
+      mother: {age: 40, own_children_in_household: 1, veterans_benefits: 15_311, receives_veterans_pension: true}
+      child: *child
+  output: {ssi: [0, 9025.0000]} # Keep 12 * 2028 - 15311 pending dependent share ($8316 due).
+
+- name: Positive VA amount alone preserves parental deeming
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *single
+    people:
+      mother: {age: 40, own_children_in_household: 1, veterans_benefits: 15_311, ssi_receives_public_income_maintenance: true}
+      child: *child
+  output: {ssi: [0, 9025.0000]} # 12 * 2028 - 15311 ($8316 if a full survivors pension).
+
+- name: Spouse with wages and VA benefits
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *couple
+    people: {claimant: *claimant, spouse: {<<: *spouse, veterans_benefits: 12_000, employment_income: 12_000}}
+  output: {ssi: [522.0000, 0]} # 12 * (1491 - 980 - (1000 - 65)/2).
+
+- name: Linked father on separate return without aid
+  period: 2026
+  absolute_error_margin: 0.5
+  input: &separate
+    people:
+      mother: &linked_mother {<<: *aided, person_id: 1, employment_income: 72_000}
+      father: &linked_father {age: 40, person_id: 2}
+      child: &linked_child {<<: *child, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    tax_units: {one: {members: [mother, child]}, two: {members: [father]}}
+    marital_units: {mother: {members: [mother]}, father: {members: [father]}, child: {members: [child]}}
+    households: {home: {members: [mother, father, child], state_code: TX}}
+  output: {ssi: [0, 0, 0]} # (6000 - 85)/2 - 1491 - 20 exceeds 994 even with couple allowance.
+
+- name: Both linked parents on separate returns on aid
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *separate
+    people:
+      mother: *linked_mother
+      father: {<<: *linked_father, ssi_receives_public_income_maintenance: true}
+      child: *linked_child
+  output: {ssi: [0, 0, 11928.0000]} # Both excluded, 12 * 994.
+
+- name: Supplied annual deeming takes precedence
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *single
+    people:
+      mother: *aided
+      child: {<<: *child, ssi_unearned_income_deemed_from_ineligible_parent: 2_400}
+  output: {ssi: [0, 9768.0000]} # 12 * (994 - (2400/12 - 20)).
+
+- name: Four independent households with and without aid
+  period: 2026
+  absolute_error_margin: 0.5
+  input: &four
+    people:
+      m1: *higher_mother
+      c1: *child
+      m2: *higher_worker
+      c2: *child
+      a1: *claimant
+      s1: *spouse
+      a2: *claimant
+      s2: *off
+    tax_units:
+      t1: {members: [m1, c1]}
+      t2: {members: [m2, c2]}
+      t3: {members: [a1, s1]}
+      t4: {members: [a2, s2]}
+    marital_units:
+      m1: {members: [m1]}
+      c1: {members: [c1]}
+      m2: {members: [m2]}
+      c2: {members: [c2]}
+      couple1: {members: [a1, s1]}
+      couple2: {members: [a2, s2]}
+    households:
+      h1: {members: [m1, c1], state_code: TX}
+      h2: {members: [m2, c2], state_code: TX}
+      h3: {members: [a1, s1], state_code: TX}
+      h4: {members: [a2, s2], state_code: TX}
+  # Monthly amounts times 12 are based on 994, 994 - 693.50, 994 and 1491 - 957.50.
+  output: {ssi: [0, 11928.0000, 0, 3606.0000, 11928.0000, 0, 6402.0000, 0]}
+
+- name: Four independent households in reverse order
+  period: 2026
+  absolute_error_margin: 0.5
+  input:
+    <<: *four
+    people: {a2: *claimant, s2: *off, a1: *claimant, s1: *spouse, m2: *higher_worker, c2: *child, m1: *higher_mother, c1: *child}
+    households:
+      h4: {members: [a2, s2], state_code: TX}
+      h3: {members: [a1, s1], state_code: TX}
+      h2: {members: [m2, c2], state_code: TX}
+      h1: {members: [m1, c1], state_code: TX}
+  # 12 times 533.50, 994, 300.50 and 994 respectively.
+  output: {ssi: [6402.0000, 0, 11928.0000, 0, 0, 3606.0000, 0, 11928.0000]}
+
+- name: Parent on qualifying aid in 2005
+  period: 2005
+  absolute_error_margin: 0.5
+  input: *higher
+  output: {ssi: [0, 6948.0000]} # 12 * 579 instead of zero (1707.50 - 579 - 20 > 579).
+
+- name: Parent on qualifying aid in 2025
+  period: 2025
+  absolute_error_margin: 0.5
+  input: *higher
+  output: {ssi: [0, 11604.0000]} # 12 * 967 without 1707.50 - 967 - 20 = 720.50 monthly.
+
+- name: Parent on qualifying aid in 2027
+  period: 2027
+  absolute_error_margin: 0.5
+  input: *higher
+  output: {ssi: [0, 12348.0000]} # 12 * 1029 without 1707.50 - 1029 - 20 = 658.50 monthly.

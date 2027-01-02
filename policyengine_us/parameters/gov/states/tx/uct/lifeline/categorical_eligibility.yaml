@@ -7,9 +7,8 @@ values:
     - receives_tanf # Reported TANF receipt, for households the model gives a $0 benefit.
     - tx_ceap # Low Income Home Energy Assistance Program (LIHEAP).
     # Reported coverage can differ from modeled enrollment.
-    - has_chip_health_coverage_at_interview
+    - receives_chip
     - receives_medicaid
-    - has_medicaid_health_coverage_at_interview
     - receives_medicaid_long_term_care_services
     - is_in_medicaid_facility
     - is_in_public_housing # Federal Public Housing Assistance.

@@ -1,0 +1,37 @@
+description: Virginia limits income to this amount per six-month budget period for aged, blind or disabled medically needy Medicaid applicants.
+# Zero retains the statewide fallback before the available chart.
+# Section D publishes six-month totals for individuals and couples in all groups.
+group1:
+  0000-01-01: 0
+  2025-07-01: 2_460.34
+  2026-07-01: 2_531.64
+group2:
+  0000-01-01: 0
+  2025-07-01: 2_838.87
+  2026-07-01: 2_913.53
+group3:
+  0000-01-01: 0
+  2025-07-01: 3_690.53
+  2026-07-01: 3_787.59
+group1_couple:
+  0000-01-01: 0
+  2025-07-01: 3_132.06
+  2026-07-01: 3_214.38
+group2_couple:
+  0000-01-01: 0
+  2025-07-01: 3_495.33
+  2026-07-01: 3_587.26
+group3_couple:
+  0000-01-01: 0
+  2025-07-01: 4_449.18
+  2026-07-01: 4_566.19
+metadata:
+  unit: currency-USD
+  label: Virginia Medicaid medically needy six-month income limit
+  reference:
+    - title: Virginia DMAS Appendix of Income Charts, section D, ABD medically needy
+      href: https://www.dmas.virginia.gov/media/5pwpyn5o/chapter-m00-appendix-income-charts-2026-07-01.pdf#page=15
+    - title: Virginia DMAS Appendix of Income Charts, Grouping of Localities, pages 3 and 4, effective July 1, 2017
+      href: https://www.dmas.virginia.gov/media/5pwpyn5o/chapter-m00-appendix-income-charts-2026-07-01.pdf#page=3
+    - title: Virginia Medical Assistance Eligibility Manual, M1330.300 A
+      href: https://dmas.virginia.gov/media/eqyfiboa/m13-10-1-24.pdf

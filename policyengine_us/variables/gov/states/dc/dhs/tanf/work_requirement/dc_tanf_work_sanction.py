@@ -1,4 +1,24 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
+
+
+def family_sanction(spm_unit, period):
+    """Carry each family's last reported status, including an explicit UNKNOWN."""
+    name = "dc_tanf_work_sanction"
+    status = spm_unit(name, period)
+    sim = spm_unit.simulation
+    inputs = sim.get_holder(name).get_input_periods(sim.branch_name)
+    if len(inputs) < 2 or spm_unit.count == 1:
+        return status
+    # Core carries the latest array. A later answer from another family
+    # can replace this family's entry with the default in that array.
+    status = status.copy()
+    for when in sorted(inputs, key=lambda p: p.start):
+        if when.start > period.start:
+            break
+        own = reported(spm_unit, name, when)
+        status[own] = spm_unit(name, when)[own]
+    return status
 
 
 class DCTANFWorkSanction(Enum):

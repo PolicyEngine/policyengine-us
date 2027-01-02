@@ -1,0 +1,48 @@
+# Before 2018, use countable income as entered. The SSI exclusion starts
+# in February 2000. The pay deductions start in July 2000 and the list of
+# unearned income sources in July 2010, but a family can enter the amounts.
+- name: Entered grant and income in January 2000
+  period: 2000-01
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 5}
+    tax_units:
+      family: {members: [parent, child]}
+    marital_units:
+      p: {members: [parent]}
+      c: {members: [child]}
+    spm_units:
+      family:
+        members: [parent, child]
+        la_fitap_eligible: true
+        la_fitap_flat_grant: 188
+        la_fitap_countable_income: 0
+    households:
+      home: {members: [parent, child], state_code: LA}
+  output:
+    la_fitap_filing_unit_income: 0
+    la_fitap: 188 # 188 - 0.
+
+- name: Entered grant and income in the last month without a list of sources
+  period: 2010-06
+  input:
+    people:
+      parent: {age: {2010: 30}}
+      child: {age: {2010: 5}}
+    tax_units:
+      family: {members: [parent, child]}
+    marital_units:
+      p: {members: [parent]}
+      c: {members: [child]}
+    spm_units:
+      family:
+        members: [parent, child]
+        la_fitap_eligible: true
+        la_fitap_flat_grant: 188
+        la_fitap_countable_income: 100
+    households:
+      home: {members: [parent, child], state_code: {2010: LA}}
+  output:
+    la_fitap_filing_unit_income: 100
+    la_fitap: 88 # 188 - 100.

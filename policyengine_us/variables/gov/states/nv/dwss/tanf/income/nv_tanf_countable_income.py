@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nv.dwss.tanf.income.nv_tanf_gross_earned_income import (
+    nv_tanf_on_ssi,
+)
 
 
 class nv_tanf_countable_income(Variable):
@@ -31,4 +34,5 @@ class nv_tanf_countable_income(Variable):
 def nv_tanf_included_unearned_income(spm_unit, period):
     person = spm_unit.members
     outside = person("nv_tanf_exclude_outside_earnings", period)
-    return spm_unit.sum(~outside * person("tanf_gross_unearned_income", period))
+    included = ~outside & ~nv_tanf_on_ssi(person, period)
+    return spm_unit.sum(included * person("tanf_gross_unearned_income", period))

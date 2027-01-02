@@ -1,4 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.own_entries import entered_values
+from policyengine_us.variables.gov.states.md.tax.income.credits.poverty_line.md_poverty_line_credit_income_level import (
+    _earns_too_much,
+)
 
 
 class md_personal_exemptions_count(Variable):
@@ -43,4 +48,30 @@ class md_personal_exemptions_count(Variable):
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )
         dependents = tax_unit("tax_unit_dependents", period)
-        return tax_unit("tax_unit_size", period) - where(no_dependents, dependents, 0)
+        size = tax_unit("tax_unit_size", period)
+        if period.start.year < 2025:
+            return size - where(no_dependents, dependents, 0)
+
+        person = tax_unit.members
+        lost = person("is_tax_unit_dependent", period) & ~person(
+            "meets_irc_152_dependent_tests", period
+        )
+        # The federal test sees zero on blank rows beside an entered total.
+        if has_input_for_period(person.simulation, "dependent_gross_income", period):
+            lost = lost | _earns_too_much(person, period, parameters)
+
+        # A table without school columns cannot distinguish students from
+        # nonstudents. Preserve their existing exemption in the student ages.
+        if entered_values(person, "is_full_time_student", period) is None and not any(
+            has_input_for_period(person.simulation, name, period)
+            for name in (
+                "is_full_time_student",
+                "is_full_time_college_student",
+                "is_in_k12_school",
+                "is_in_secondary_school",
+            )
+        ):
+            ages = parameters(period).gov.irs.dependent.ineligible_age
+            age = person("age", period)
+            lost = lost & ((age < ages.non_student) | (age >= ages.student))
+        return size - where(no_dependents, dependents, tax_unit.sum(lost))

@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.mn.dhs.msa.mn_msa_living_arrangement import (
     MNMSALivingArrangement,
     effective_arrangement,
+    in_facility,
     msa_couple_total,
 )
 
@@ -28,11 +29,7 @@ class mn_msa_payment_category(Variable):
         # local agency's placement determination under 256I.04 subd. 1a.
         # Neither of the last two requires living in a Housing Support
         # setting.
-        federal_arrangement = person("ssi_federal_living_arrangement", period)
-        federal_values = federal_arrangement.possible_values
-        in_medicaid_facility = person("is_in_medicaid_facility", period.this_year) | (
-            federal_arrangement == federal_values.MEDICAL_TREATMENT_FACILITY
-        )
+        in_medicaid_facility = in_facility(person, period)
         living_arrangement = effective_arrangement(person, period)
         LA = MNMSALivingArrangement
         living_alone_pathway = (

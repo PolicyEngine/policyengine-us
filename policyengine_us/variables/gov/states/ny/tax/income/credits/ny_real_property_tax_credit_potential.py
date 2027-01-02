@@ -22,7 +22,13 @@ class ny_real_property_tax_credit_potential(Variable):
         rptc = parameters(period).gov.states.ny.tax.income.credits.real_property_tax
         person = tax_unit.members
         aged = person("age", period) >= rptc.elderly_age
-        rent = person("rent", period)
+        property_claimant = person("is_tax_unit_head", period) | (
+            person("is_tax_unit_spouse", period)
+            & person.tax_unit("tax_unit_is_joint", period)
+        )
+        rent_cents = np.round(person("rent", period).astype(np.float64) * 100)
+        # 606(e)(7)(D) tests rent for the residence across all returns.
+        apartment_cents = tax_unit.max(person.household.sum(rent_cents))
 
         # NOTE: Part RR of Chapter 59 of the Laws of 2025 moved the credit from
         # the household to the qualified taxpayer for tax years from 2025, all
@@ -38,7 +44,8 @@ class ny_real_property_tax_credit_potential(Variable):
             # the adjusted rent "actually paid ... by a household"; IT-214
             # line 19 counts the rent "you and all members of your household
             # paid".
-            rent_paid = tax_unit.max(person.household.sum(rent))
+            paid_cents = apartment_cents
+            limit_cents = apartment_cents
             # 606(e)(6)(A): where two or more members of a household can
             # qualify "and one of them is sixty-five years of age or more",
             # the credit is the one for those aged 65 or older. 606(e)(1)(A)(i)
@@ -56,7 +63,10 @@ class ny_real_property_tax_credit_potential(Variable):
             income = tax_unit("ny_recomputed_federal_agi", period)
             # 606(e)(1)(F)(ii): rent "actually paid ... by a qualified
             # taxpayer".
-            rent_paid = tax_unit.sum(rent)
+            paid_cents = tax_unit.sum(where(property_claimant, rent_cents, 0))
+            # 606(e)(7)(D) bars "a tenant". The 2025 IT-214-I bars "any
+            # renters of that rented property", not an owner with a lodger.
+            limit_cents = where(paid_cents > 0, apartment_cents, 0)
             # 606(e)(3)(B)(i): the elderly amounts need a qualified taxpayer,
             # spouse or claimed dependent aged 65 or older. A return on which
             # a filer can be claimed as a dependent (outside the claimant
@@ -72,8 +82,15 @@ class ny_real_property_tax_credit_potential(Variable):
         # Qualifying real property taxes stay with the tax unit in every year:
         # 606(e)(1)(E) lets a qualified taxpayer include them "only to the
         # extent that such taxpayer or the spouse of such taxpayer ... owns or
-        # has owned the residence and paid such taxes".
-        real_estate_tax = add(tax_unit, period, ["real_estate_taxes"])
+        # has owned the residence and paid such taxes". The model counts taxes
+        # paid by the head and by a jointly filing spouse. Taxes paid by a
+        # spouse on a separate return are left out.
+        taxes = person("real_estate_taxes", period).astype(np.float64)
+        real_estate_tax = (
+            tax_unit.sum(where(property_claimant, np.round(taxes * 100), 0)) / 100
+        )
+        # IT-214-I rounds the reported rent before computing its equivalent.
+        rent_paid = np.floor((paid_cents + 50) / 100)
         equivalent_rent = rent_paid * rptc.rent_tax_equivalent
         real_estate_tax_or_equiv = real_estate_tax + equivalent_rent
 
@@ -101,12 +118,8 @@ class ny_real_property_tax_credit_potential(Variable):
         # the credit at line 22. The form applies the cap to adjusted rent (net
         # of heat, gas, electricity, furnishings, and board); PolicyEngine has
         # only gross rent, so the cap is applied to gross rent. 606(e)(7)(D)
-        # tests "the adjusted rent for the residence", so through 2024 it is
-        # the household's rent.
-        property_claimant = person("is_tax_unit_head", period) | (
-            person("is_tax_unit_spouse", period)
-            & person.tax_unit("tax_unit_is_joint", period)
-        )
+        # tests "the adjusted rent for the residence".
+        apartment_rent = np.floor((limit_cents + 50) / 100)
         home_values = max_(person("primary_residence_value", period), 0)
         primary_residence_values = where(property_claimant, home_values, 0)
         reported_market_value = tax_unit(
@@ -123,18 +136,86 @@ class ny_real_property_tax_credit_potential(Variable):
         same_home = person.tax_unit(
             "ny_real_property_tax_credit_same_home_shares", period
         )
-        shares = where(property_claimant | same_home, home_values, 0)
+        # A positive LTSS share establishes ownership. Pair it with the same
+        # person's whole-home value in that month, without adding it to shares.
+        filer_owns = tax_unit.any(
+            property_claimant & ((home_values > 0) | (assessed > 0) | (taxes > 0))
+        )
+        whole_home = 0
+        share = "medicaid_ltss_home_ownership_share"
+        numerator_input = "medicaid_ltss_home_ownership_share_numerator"
+        denominator_input = "medicaid_ltss_home_ownership_share_denominator"
+        # Include prior entries, but test home values only during this year.
+        input_months = {
+            name: set(
+                person.get_holder(name).get_input_periods(
+                    branch_name=person.simulation.branch_name
+                )
+            )
+            for name in (share, numerator_input, denominator_input)
+        }
+        entries = {
+            month
+            for months in input_months.values()
+            for month in months
+            if month.start <= period.stop
+        }
+        numerator, denominator, decimal_share = -1, 0, 0
+        use_fraction = False
+        for month in sorted(entries.union(period.get_subperiods(MONTH))):
+            if month in entries:
+                # Sparse inputs pad other people with defaults. Only an
+                # explicit entry replaces that person's last answer.
+                new_num = (month in input_months[numerator_input]) & (
+                    person(
+                        "medicaid_ltss_home_ownership_share_numerator_explicit_marker",
+                        month,
+                    )
+                    > 0
+                )
+                new_den = (month in input_months[denominator_input]) & (
+                    person(
+                        "medicaid_ltss_home_ownership_share_denominator_explicit_marker",
+                        month,
+                    )
+                    > 0
+                )
+                new_decimal = (month in input_months[share]) & (
+                    person("medicaid_ltss_home_ownership_share_explicit_marker", month)
+                    > 0
+                )
+                numerator = where(new_num, person(numerator_input, month), numerator)
+                denominator = where(
+                    new_den, person(denominator_input, month), denominator
+                )
+                decimal_share = where(new_decimal, person(share, month), decimal_share)
+                # A complete exact share, including zero, wins a same-month tie.
+                use_fraction = where(
+                    new_num | new_den,
+                    (numerator >= 0) & (denominator > 0),
+                    use_fraction & ~new_decimal,
+                )
+            if month.start < period.start:
+                continue
+            owner = property_claimant & where(
+                use_fraction, numerator > 0, decimal_share > 0
+            )
+            filer_owns = filer_owns | tax_unit.any(owner)
+            value = person("medicaid_ltss_home_market_value", month)
+            whole_home = max_(whole_home, tax_unit.max(where(owner, value, 0)))
+        shared = same_home & tax_unit.project(filer_owns)
+        shares = where(property_claimant | shared, home_values, 0)
         amounts = where(shares > 0, shares, assessed)
         # Recover cents from each stored amount before summing in double precision.
         cents = np.round(amounts.astype(np.float64) * 100)
-        estimated_value = tax_unit.sum(cents) / 100
+        estimated_value = max_(tax_unit.sum(cents) / 100, whole_home)
         property_market_value = where(
             reported_market_value >= 0,
             max_(reported_market_value, largest_home_value),
             estimated_value,
         )
         meets_value_conditions = (property_market_value <= rptc.max_property_value) & (
-            rent_paid <= rptc.max_rent
+            apartment_rent <= rptc.max_rent
         )
 
         # IT-214 income limit ("$18,000 or less").

@@ -1989,3 +1989,36 @@
   output:
     people:
       claimant: {meets_medicaid_adult_group_child_coverage_requirement: true, is_medicaid_eligible: true}
+
+# The parent in Case 2, with a child who is not enrolled in Medicaid in the
+# model and whom the household says is on CHIP.
+- name: New Jersey parent whose 10-year-old receives CHIP meets the requirement.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, is_tax_unit_head: true, employment_income: 24_000}
+      child: {age: 10, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: false, receives_chip: true}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: NJ}
+  output:
+    medicaid_enrolled: [true, false]
+    meets_medicaid_adult_group_child_coverage_requirement: [true, true]
+    is_adult_for_medicaid: [true, false]
+
+# The same parent, with a child the model enrolls in nothing. The survey can
+# name the wrong program or describe another month, so it does not count.
+- name: New Jersey parent whose 10-year-old has only a survey answer of Medicaid and CHIP fails the requirement.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, is_tax_unit_head: true, employment_income: 24_000}
+      child: {age: 10, is_tax_unit_dependent: true, takes_up_medicaid_if_eligible: false, has_medicaid_health_coverage_at_interview: true, has_chip_health_coverage_at_interview: true}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: NJ}
+  output:
+    medicaid_enrolled: [false, false]
+    meets_medicaid_adult_group_child_coverage_requirement: [false, true]
