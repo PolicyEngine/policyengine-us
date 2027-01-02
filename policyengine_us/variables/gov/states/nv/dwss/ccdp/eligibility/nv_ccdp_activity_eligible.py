@@ -15,6 +15,7 @@ from policyengine_us.variables.household.demographic.age.age_in_month import (
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    household_member_indices,
     linked_child_count,
 )
 
@@ -125,10 +126,15 @@ def nv_ccdp_child_activity(spm_unit, period, parameters):
     ).gov.states.nv.dwss.ccdp.eligibility.foster_minor_parent_age_limit
     parents_ok = np.ones(person.count, dtype=bool)
     first, second = co_resident_parent_indices(person, year)
-    # MS 219 applies across poverty units. Use the ordinary activity test's
-    # unique child match only when both parents report one child at home.
+    # MS 219 applies across family and poverty units. Keep the ordinary
+    # match as a fallback where the household counts are inconclusive.
     counts = person("own_children_in_household", year)
-    missing = served & (person("parent_2_id", year) == 0) & (counts[first] == 1)
+    other = _resident_parent(person, year, served, teen_row, counts)
+    first = where((other >= 0) & (person("parent_1_id", year) == 0), other, first)
+    second = where((other >= 0) & (person("parent_2_id", year) == 0), other, second)
+    missing = (
+        served & (other < 0) & (person("parent_2_id", year) == 0) & (counts[first] == 1)
+    )
     if np.any(missing):
         _, candidate = medicaid_parent_indices(person, year)
         spouse = medicaid_established_spouse_indices(person, year)
@@ -152,6 +158,46 @@ def nv_ccdp_child_activity(spm_unit, period, parameters):
         where(served, where(has_license, with_license, without_license), result)
         | waiver
     )
+
+
+def _resident_parent(person, year, served, teen, counts):
+    """Match one outstanding child to one resident, independent of marriage."""
+    open_slot = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
+    candidate = np.full(person.count, -1)
+    missing = served & open_slot & (counts[teen] > 0)
+    if not np.any(missing):
+        return candidate
+
+    linked = linked_child_count(person, year)
+    missing &= counts[teen] == linked[teen]
+    remaining = counts - linked
+    first, second = co_resident_parent_indices(person, year)
+    age = person("age", year)
+    row = np.arange(person.count)
+    possible = np.zeros(person.count, dtype=int)
+    # Even a person with no parent IDs can explain the count. A nonzero
+    # absent-parent ID reserves its slot, and named children already count.
+    for child in household_member_indices(person):
+        possible += (
+            (child >= 0)
+            & open_slot[child]
+            & (age[child] < age)
+            & (first[child] != row)
+            & (second[child] != row)
+        )
+    unique = (remaining == 1) & (possible == 1)
+    matches = np.zeros(person.count, dtype=int)
+    for member in household_member_indices(person):
+        match = (
+            missing
+            & (member >= 0)
+            & (member != teen)
+            & unique[member]
+            & (age[member] > age)
+        )
+        candidate = where(match, member, candidate)
+        matches += match
+    return where(matches == 1, candidate, -1)
 
 
 def _ordinary_activity(spm_unit, period, child, minor, parameters=None):

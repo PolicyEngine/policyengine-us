@@ -3,6 +3,9 @@ from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill impor
     itemizes_childcare_charges,
     reports_childcare_charge,
 )
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 
 
 class ut_ccap_eligible_child(Variable):
@@ -30,10 +33,17 @@ class ut_ccap_eligible_child(Variable):
         # entered charge of 0 is in free care. The hours of such a child don't
         # show which other child the family's bill is for.
         free_care = reports_charge & ~itemizes_childcare_charges(spm_unit, year)
-        attends = person("is_child", year) & (hours > 0)
+        minor = each_age_in_month(person, period) < 18
+        attends = minor & (hours > 0)
         lists_hours = spm_unit.any(eligible & (hours > 0) & ~free_care) | (
             spm_unit.any(eligible & free_care) & spm_unit.any(attends & ~free_care)
         )
+        # A sibling with no hours doesn't start care on the scheduled
+        # child's 18th birthday. The schedule covers the whole year.
+        aged_out = ~minor & person(
+            "ut_ccap_age_and_status_eligible_child", year.first_month
+        )
+        lists_hours |= spm_unit.any(aged_out & (hours > 0) & ~reports_charge)
         p = parameters(period).gov.states.ut.dwf.ccap.rates.participation_hours
         # Without any schedule, zero hours can also mean missing information.
         need = where(
