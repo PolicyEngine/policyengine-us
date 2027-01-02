@@ -73,7 +73,6 @@ class meets_snap_parent_exception(Variable):
             "meets_snap_non_parent_student_exception", period
         )
         immigration_eligible = person("is_snap_immigration_status_eligible", period)
-        eligible_caregiver = is_parent & immigration_eligible
 
         # Parent ids can show a child's only parent in the SNAP household. An id
         # of 0 means unknown, so this takes both ids: one names an unmarried
@@ -101,6 +100,15 @@ class meets_snap_parent_exception(Variable):
         def is_parent_of(children, parent):
             parents = parent[children & (parent >= 0)]
             return np.bincount(parents, minlength=person.count) > 0
+
+        # A child under six can name a caregiver claimed as a dependent.
+        # This does not make the caregiver a joint filer or a spouse.
+        caregiver = (
+            is_parent
+            | is_parent_of(is_young_child & (unit[parent_1] == unit), parent_1)
+            | is_parent_of(is_young_child & (unit[parent_2] == unit), parent_2)
+        )
+        eligible_caregiver = caregiver & immigration_eligible
 
         # Exception 8 takes full-time study and a child under 12 whose only
         # parent in the home is the student (7 CFR 273.5(b)(10)). It doesn't
@@ -337,6 +345,6 @@ class meets_snap_parent_exception(Variable):
         # Exception 8: single parent enrolled full-time, child under 12.
         exception_8 = is_full_time_student & (
             is_single_parent
-            | ((parent_count == 1) & has_child_under_single_parent_limit)
+            | (is_parent & (parent_count == 1) & has_child_under_single_parent_limit)
         )
-        return is_parent & (exception_5 | exception_8)
+        return caregiver & (exception_5 | exception_8)

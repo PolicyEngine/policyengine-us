@@ -110,3 +110,69 @@
   output:
     # Six months at 31 instead of 239 reduces 2,502 by 1,248.
     snap: [2_502, 1_254]
+
+# 7 USC 2015(e)(5)(A). The four-year-old names the student as a parent.
+# Idaho rule 771.03 excludes each month receiving SNAP from the credit.
+- name: Idaho worker claims a student who is the second parent of their four-year-old
+  period: 2026
+  input:
+    people:
+      worker: &head {age: 34, employment_income: 15_000, person_id: 10, tax_unit_role_input: HEAD}
+      student: &student {age: 30, person_id: 11, tax_unit_role_input: DEPENDENT, is_full_time_college_student: true}
+      child: &child {age: 4, person_id: 12, tax_unit_role_input: DEPENDENT, parent_1_id: 10, parent_2_id: 11}
+    marital_units:
+      a: &a {members: [worker]}
+      b: &b {members: [student]}
+      c: &c {members: [child]}
+    tax_units:
+      one: &one {members: [worker, student, child]}
+    spm_units:
+      one: &receiving {<<: *one, snap: 3_600}
+    households:
+      one: &idaho {<<: *one, state_code: ID}
+  output:
+    # All three receive SNAP for 12 months, 3 x 155 x 0/12.
+    id_grocery_credit: 0.0000
+    is_snap_excluded_member: {2026-01: [false, false, false]}
+
+- name: Student named first beside an Idaho dependent student without a parent link
+  period: 2026
+  input:
+    people:
+      worker: *head
+      student: *student
+      child: {<<: *child, parent_1_id: 11, parent_2_id: 10}
+      filer: *head
+      other: *student
+      younger: &unlinked {<<: *child, parent_1_id: 0, parent_2_id: 0}
+    marital_units:
+      a: *a
+      b: *b
+      c: *c
+      d: &d {members: [filer]}
+      e: &e {members: [other]}
+      f: &f {members: [younger]}
+    tax_units:
+      one: *one
+      two: &two {members: [filer, other, younger]}
+    spm_units:
+      one: *receiving
+      two: &second {<<: *two, snap: 3_600}
+    households:
+      one: *idaho
+      two: &idaho2 {<<: *two, state_code: ID}
+  output:
+    # Only the unlinked student remains outside SNAP, 155 x 12/12.
+    id_grocery_credit: [0.0000, 155.0000]
+
+- name: Unlinked Idaho student first and student named second by a child in another home
+  period: 2026
+  input:
+    people: {filer: *head, other: *student, younger: *unlinked, worker: *head, student: *student, child: *child}
+    marital_units: {d: *d, e: *e, f: *f, a: *a, b: *b, c: *c}
+    tax_units: {two: *two, one: *one}
+    spm_units: {two: *second, one: *receiving}
+    households: {two: *idaho2, one: *idaho}
+  output:
+    # The same 12 qualifying months belong to the first student only.
+    id_grocery_credit: [155.0000, 0.0000]
