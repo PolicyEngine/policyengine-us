@@ -1,8 +1,10 @@
 # California CDCC (R&TC 17052.6) edge cases, 2026 parameters:
-# ca_cdcc = federal cdcc x CA match rate (50% for AGI < 40k, 43% for 40-70k,
-# 34% for 70-100k, 0% at 100k+). For 2026 the input is the federal `cdcc`
-# (liability-capped). Nonrefundable: usable only against CA liability through
-# ca_non_refundable_credits.
+# ca_cdcc = ca_federal_capped_cdcc x CA match rate (50% for AGI of 40k or
+# less, 43% over 40k but not over 70k, 34% over 70k but not over 100k, 0% over
+# 100k; each tier includes its upper limit). In these cases California and
+# federal qualifying expenses are the same and federal liability does not bind,
+# so the input equals the federal `cdcc` listed below. Nonrefundable: usable
+# only against CA liability through ca_non_refundable_credits.
 - name: ca_cdcc_hoh_40000_liability_limited (ca)
   period: 2026
   absolute_error_margin: 0.1
@@ -69,18 +71,89 @@
         # 15,000) / 2,000) x 1pp = 37%; expenses capped at 3,000 (1 child)
         # -> 3,000 x 0.37 = 1,110 (below the federal liability limit).
         cdcc: 1_110.0
-        # CA AGI 40,000 hits the 43% bracket (binding at the 40k threshold):
-        # ca_cdcc = 1,110 x 0.43 = 477.30.
-        ca_cdcc: 477.3
+        # CA AGI 40,000 is "$40,000 or less" under R&TC 17052.6(b)(2), so the
+        # 50% tier applies (binding at the 40k threshold):
+        # ca_cdcc = 1,110 x 0.50 = 555.00.
+        ca_cdcc: 555.0
         # CA HOH taxable = 40,000 - 11,800 = 28,200;
         # tax = 1% x 22,927 + 2% x (28,200 - 22,927) = 229.27 + 105.46
         # = 334.73.
         ca_income_tax_before_credits: 334.73
-        # Exemptions (158 personal + 491 dependent) + ca_cdcc 477.30
-        # = 1,126.30 > 334.73 liability.
-        ca_non_refundable_credits: 1_126.30
+        # Exemptions (158 personal + 491 dependent) + ca_cdcc 555.00
+        # = 1,204.00 > 334.73 liability.
+        ca_non_refundable_credits: 1_204.0
         # Credit stack exceeds liability -> capped at 0 (liability-limited).
         ca_income_tax_before_refundable_credits: 0.0
+- name: ca_cdcc_hoh_70000_top_of_43_percent_tier (ca)
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        age: 30
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        is_disabled: false
+        immigration_status_str: CITIZEN
+        employment_income_before_lsr: 70_000
+        long_term_capital_gains_before_response: 0
+        rent: 0
+        was_in_foster_care: false
+        is_full_time_student: false
+        ssi_countable_resources: 0
+        co_care_worker_credit_eligible_care_worker: false
+      child1:
+        age: 5
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+        is_disabled: false
+        immigration_status_str: CITIZEN
+        employment_income_before_lsr: 0
+        long_term_capital_gains_before_response: 0
+        rent: 0
+        was_in_foster_care: false
+        is_full_time_student: false
+        ssi_countable_resources: 0
+        co_care_worker_credit_eligible_care_worker: false
+    households:
+      household:
+        members: &id005
+        - head
+        - child1
+        state_code: CA
+        zip_code: '90001'
+        county_str: LOS_ANGELES_COUNTY_CA
+    spm_units:
+      spm_unit:
+        members: *id005
+        childcare_expenses: 3_000
+    tax_units:
+      tax_unit:
+        members: *id005
+        tax_unit_is_joint: false
+    families:
+      family:
+        members: *id005
+    marital_units:
+      mu_head:
+        members:
+        - head
+      mu_child1:
+        members:
+        - child1
+  output:
+    tax_units:
+      tax_unit:
+        # Federal CDCC (2026 amended structure): the first phase-out floors at
+        # 35%, and AGI is below the second phase-out's 75,000 start;
+        # 3,000 x 0.35 = 1,050.
+        cdcc: 1_050.0
+        # CA AGI 70,000 is "over $40,000 but not over $70,000" under R&TC
+        # 17052.6(b)(2), so the 43% tier applies (binding at the 70k
+        # threshold): ca_cdcc = 1,050 x 0.43 = 451.50.
+        ca_cdcc: 451.5
 - name: ca_cdcc_hoh_74000_fully_usable (ca)
   period: 2026
   absolute_error_margin: 0.1
@@ -156,7 +229,7 @@
         ca_non_refundable_credits: 1_006.0
         # 1,172.41 - 1,006.00 = 166.41 > 0: the CDCC is fully usable.
         ca_income_tax_before_refundable_credits: 166.41
-- name: ca_cdcc_agi_100000_zero_match_rate (ca)
+- name: ca_cdcc_agi_100000_top_of_34_percent_tier (ca)
   period: 2026
   absolute_error_margin: 0.1
   input:
@@ -218,6 +291,80 @@
   output:
     tax_units:
       tax_unit:
-        # CA AGI at the 100,000 threshold -> CA match rate 0% even though the
-        # federal CDCC is positive (income route; binding at the 100k cliff).
+        # Federal CDCC (2026 amended structure): the first phase-out floors at
+        # 35%; the second reduces it by ceil((100,000 - 75,000) / 2,000) x 1pp
+        # = 13pp -> 22%; 3,000 x 0.22 = 660.
+        cdcc: 660.0
+        # CA AGI 100,000 is "over $70,000 but not over $100,000" under R&TC
+        # 17052.6(b)(2), so the 34% tier applies (binding at the 100k
+        # threshold): ca_cdcc = 660 x 0.34 = 224.40.
+        ca_cdcc: 224.4
+- name: ca_cdcc_agi_100001_zero_match_rate (ca)
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      head:
+        age: 30
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        is_disabled: false
+        immigration_status_str: CITIZEN
+        employment_income_before_lsr: 100_001
+        long_term_capital_gains_before_response: 0
+        rent: 0
+        was_in_foster_care: false
+        is_full_time_student: false
+        ssi_countable_resources: 0
+        co_care_worker_credit_eligible_care_worker: false
+      child1:
+        age: 5
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+        is_disabled: false
+        immigration_status_str: CITIZEN
+        employment_income_before_lsr: 0
+        long_term_capital_gains_before_response: 0
+        rent: 0
+        was_in_foster_care: false
+        is_full_time_student: false
+        ssi_countable_resources: 0
+        co_care_worker_credit_eligible_care_worker: false
+    households:
+      household:
+        members: &id004
+        - head
+        - child1
+        state_code: CA
+        zip_code: '90001'
+        county_str: LOS_ANGELES_COUNTY_CA
+    spm_units:
+      spm_unit:
+        members: *id004
+        childcare_expenses: 3_000
+    tax_units:
+      tax_unit:
+        members: *id004
+        tax_unit_is_joint: false
+    families:
+      family:
+        members: *id004
+    marital_units:
+      mu_head:
+        members:
+        - head
+      mu_child1:
+        members:
+        - child1
+  output:
+    tax_units:
+      tax_unit:
+        # Federal CDCC: ceil((100,001 - 75,000) / 2,000) = 13 -> still 22%;
+        # 3,000 x 0.22 = 660.
+        cdcc: 660.0
+        # CA AGI 100,001 is over $100,000, so R&TC 17052.6(b)(2) allows no
+        # credit: CA match rate 0% even though the federal CDCC is positive
+        # (income route; binding just above the 100k cliff).
         ca_cdcc: 0.0
