@@ -512,3 +512,221 @@
   output:
     la_fitap_grant_withheld: false
     snap: 0
+
+# At $1,200 / 12 = $100, both standard deductions leave zero net income.
+# With $3,500 outside the grant, December fails the asset test.
+- name: Unpaid FITAP family with a grandmother, daughter and baby
+  # C-122 excludes the grandmother living with the mother. 9 x 785 + 2 x 808 = 8,681.
+  period: 2026
+  input: &generations
+    <<: *unmarried
+    people:
+      parent: &counting_adult {<<: *low_income, age: {2026: 45}, bank_account_assets: {2026: 3_500}, own_children_in_household: {2026: 1}}
+      spouse: &daughter {<<: *spouse, age: {2026: 20}, own_children_in_household: {2026: 1}}
+      child: &baby {<<: *unpaid_child, age: {2026: 1}}
+    spm_units: {spm_unit: *teen_unit}
+  output:
+    snap: {2026: 8_681, 2026-12: 0}
+
+- name: Unpaid FITAP family where the daughter names the grandmother
+  # The link confirms the same exclusion. 9 x 785 + 2 x 808 = 8,681.
+  period: 2026
+  input:
+    <<: *generations
+    people: {parent: *counting_adult, spouse: {<<: *daughter, parent_1_id: {2026: 1}}, child: *baby}
+  output:
+    snap: {2026: 8_681, 2026-12: 0}
+
+- name: Unpaid FITAP family with two counting adults 11 years apart
+  # Both presumed parents belong under C-121. 9 x 785 + 3 x 808 = 9,489.
+  period: 2026
+  input:
+    <<: *generations
+    people: {parent: *counting_adult, spouse: {<<: *daughter, age: {2026: 34}}, child: *baby}
+  output:
+    snap: {2026: 9_489, 2026-12: 808}
+
+- name: Unpaid FITAP family with two counting adults 12 years apart
+  # Counts alone no longer establish a couple. 9 x 785 + 2 x 808 = 8,681.
+  period: 2026
+  input:
+    <<: *generations
+    people: {parent: *counting_adult, spouse: {<<: *daughter, age: {2026: 33}}, child: *baby}
+  output:
+    snap: {2026: 8_681, 2026-12: 0}
+
+- name: Unpaid FITAP family with two counting adults 13 years apart
+  # Same exclusion above the boundary. 9 x 785 + 2 x 808 = 8,681.
+  period: 2026
+  input:
+    <<: *generations
+    people: {parent: *counting_adult, spouse: {<<: *daughter, age: {2026: 32}}, child: *baby}
+  output:
+    snap: {2026: 8_681, 2026-12: 0}
+
+- name: Unpaid FITAP family where only the first spouse reports raising a grandchild
+  # C-122 leaves both out. 9 x 785 + 2 x 808 = 8,681.
+  period: 2026
+  input: &grandparents
+    <<: *couple
+    people:
+      parent: {<<: *grandmother, age: {2026: 52}}
+      spouse: &other_grandparent {age: {2026: 50}}
+      child: *unpaid_child
+    spm_units: {spm_unit: *teen_unit}
+  output:
+    snap: {2026: 8_681, 2026-12: 0}
+
+- name: Unpaid FITAP family where only the second spouse reports raising a grandchild
+  # C-122 applies in either order. 9 x 785 + 2 x 808 = 8,681.
+  period: 2026
+  input:
+    <<: *grandparents
+    people:
+      parent: {<<: *unknown, age: {2026: 52}}
+      spouse: {<<: *other_grandparent, is_grandparent_raising_grandchild: {2026: true}}
+      child: *unpaid_child
+  output:
+    snap: {2026: 8_681, 2026-12: 0}
+
+- name: Unpaid FITAP family with a 20-year-old raising a 10-year-old
+  # No parent inferred. 9 x 546 + 2 x 562 = 6,038.
+  period: 2026
+  input: &young_home
+    <<: *grandmother_home
+    people:
+      parent: &young {<<: *unknown, age: {2026: 20}}
+      child: &ten {age: {2026: 10}}
+  output:
+    snap: 6_038
+
+- name: Unpaid FITAP family with a 20-year-old counting the 10-year-old
+  # The count establishes parenthood. 9 x 546 + 3 x 562 = 6,600.
+  period: 2026
+  input:
+    <<: *young_home
+    people: {parent: {<<: *young, own_children_in_household: {2026: 1}}, child: *ten}
+  output:
+    snap: 6_600
+
+- name: Unpaid FITAP family with an adult 11 years older than the child
+  # No parent inferred. 9 x 546 + 2 x 562 = 6,038.
+  period: 2026
+  input:
+    <<: *young_home
+    people: {parent: {<<: *young, age: {2026: 21}}, child: *ten}
+  output:
+    snap: 6_038
+
+- name: Unpaid FITAP family with an adult 12 years older than the child
+  # The presumed parent counts under C-121. 9 x 546 + 3 x 562 = 6,600.
+  period: 2026
+  input:
+    <<: *young_home
+    people: {parent: {<<: *young, age: {2026: 22}}, child: *ten}
+  output:
+    snap: 6_600
+
+- name: Unpaid FITAP family with an adult 13 years older than the child
+  # Same presumption above the boundary. 9 x 546 + 3 x 562 = 6,600.
+  period: 2026
+  input:
+    <<: *young_home
+    people: {parent: {<<: *young, age: {2026: 23}}, child: *ten}
+  output:
+    snap: 6_600
+
+- name: Unpaid FITAP family with an aunt outside the filing unit
+  # Her savings count. 9 x 546 + 2 x 562 = 6,038.
+  period: 2026
+  input:
+    <<: *grandmother_home
+    people:
+      parent: &outside_aunt {<<: *unknown, la_fitap_outside_filing_unit: {2026-12: true}}
+      child: *unpaid_child
+  output:
+    snap: 6_038
+
+- name: Unpaid FITAP family without the aunt's exclusion
+  # Presuming a parent adds December. 9 x 546 + 3 x 562 = 6,600.
+  period: 2026
+  input:
+    <<: *grandmother_home
+    people: {parent: *unknown, child: *unpaid_child}
+  output:
+    snap: 6_600
+
+- name: Unpaid FITAP family with both married relatives outside the filing unit
+  # The aunt's savings count. 9 x 785 + 2 x 808 = 8,681.
+  period: 2026
+  input:
+    <<: *grandparents
+    people:
+      parent: {<<: *outside_aunt, age: {2026: 40}}
+      spouse: {<<: *spouse, la_fitap_outside_filing_unit: {2026-12: true}}
+      child: *unpaid_child
+  output:
+    snap: 8_681
+
+- name: Unpaid FITAP family with a niece outside the filing unit
+  # Her savings count. 9 x 994 + 2 x 1,023 = 10,992.
+  period: 2026
+  input:
+    people:
+      parent: {<<: *low_income, age: {2026: 44}}
+      spouse: {<<: *spouse, age: {2026: 42}}
+      child: &five {<<: *unpaid_child, age: {2026: 5}}
+      niece: {age: {2026: 16}, bank_account_assets: {2026: 3_500}, la_fitap_outside_filing_unit: {2026-12: true}}
+    spm_units: {unit: {<<: *enrolled, members: &four [parent, spouse, child, niece]}}
+    tax_units: {unit: {members: *four}}
+    marital_units: {m1: {members: [parent, spouse]}, m2: {members: [child]}, m3: {members: [niece]}}
+    households: {home: {members: *four, state_code: {2026: LA}}}
+  output:
+    snap: 10_992
+
+- name: Unpaid FITAP family with both absent parents named last year
+  # The aunt's savings count. 9 x 546 + 2 x 562 = 6,038.
+  period: 2026
+  input:
+    <<: *grandmother_home
+    people:
+      parent: &adult_one {<<: *unknown, person_id: {2026: 1}}
+      child: &absent {<<: *unpaid_child, parent_1_id: {2025: 98}, parent_2_id: {2025: 99}}
+  output:
+    snap: {2026: 6_038, 2026-12: 0}
+
+- name: Unpaid FITAP family with older parent IDs before a home with newer IDs
+  # 9 x 546 + 2 x 562 = 6,038. Only the named resident parent adds $562.
+  period: 2026
+  input:
+    <<: *neighbors
+    people:
+      parent: *adult_one
+      child: *absent
+      adult: &adult_two {<<: *unknown, person_id: {2026: 3}}
+      kid: &current_ids {age: {2026: 4}, person_id: {2026: 4}, parent_1_id: {2026: 3}, parent_2_id: {2026: 97}}
+  output:
+    snap: {2026: [6_038, 6_600], 2026-12: [0, 562]}
+
+- name: Unpaid FITAP family with older parent IDs after a home with newer IDs
+  # Reversing homes preserves 9 x 546 + 3 x 562 and 9 x 546 + 2 x 562.
+  period: 2026
+  input:
+    <<: *neighbors
+    people: {parent: *adult_two, child: *current_ids, adult: *adult_one, kid: *absent}
+  output:
+    snap: {2026: [6_600, 6_038], 2026-12: [562, 0]}
+
+- name: Unpaid FITAP family with one named parent and one counting parent
+  # C-121 includes both. $350 less $209 or $217 leaves $141 or $133.
+  # Round 30% up. 9 x (785 - 43) + 3 x (808 - 40) = 8,982.
+  period: 2026
+  input:
+    <<: *unmarried
+    people:
+      parent: {<<: *unpaid_parent, age: {2026: 42}, bank_account_assets: {2026: 3_500}}
+      spouse: {<<: *spouse, age: {2026: 41}, own_children_in_household: {2026: 1}}
+      child: {<<: *five, parent_1_id: {2026: 1}}
+    spm_units: {spm_unit: *teen_unit}
+  output:
+    snap: 8_982

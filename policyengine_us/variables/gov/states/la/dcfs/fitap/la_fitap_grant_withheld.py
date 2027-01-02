@@ -5,8 +5,8 @@ from policyengine_us.variables.gov.hhs.tanf.cash._payment_decides import (
 )
 from policyengine_us.variables.gov.states._newest_entry import newest_entry
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    co_resident_parent_indices,
-    has_parent_ids,
+    PARENT_AGE_GAP,
+    _parent_indices,
 )
 
 
@@ -21,7 +21,8 @@ class la_fitap_grant_withheld(Variable):
         "entered payment of $0 means that it doesn't. A larger grant counts as not "
         "paid, because it is recouped or pending, when a parent or a couple who live "
         "only with their children under 18 enter that they are enrolled and were "
-        "paid $0."
+        "paid $0. An entry of la_fitap_outside_filing_unit settles whether "
+        "SNAP counts that person as outside the FITAP grant."
     )
     definition_period = MONTH
     defined_for = "la_fitap_eligible"
@@ -56,7 +57,9 @@ class la_fitap_grant_withheld(Variable):
 
 
 def _is_parents_with_their_children(spm_unit, period, parameters):
-    """Whether only a parent or a couple and their children under 18 live here.
+    """Whether the home holds one adult or a couple, and every child under 18
+    there is or is taken for their own. An eligible pregnant adult without
+    children passes too.
 
     FITAP has to count all of them (LAC 67:III.1203, C-120-FITAP). A pupil of 18 or
     another relative may be left out of the grant, so other homes don't pass. The
@@ -66,13 +69,29 @@ def _is_parents_with_their_children(spm_unit, period, parameters):
     person = spm_unit.members
     year = period.this_year
     limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-    child = person("age", year) < limit.non_student
+    age = person("age", year)
+    child = age < limit.non_student
     unit = spm_unit.members_entity_id
 
     def lives_here(row):
         return (row >= 0) & ~child[row] & (unit[row] == unit)
 
-    first, second = co_resident_parent_indices(person, year)
+    # Resolve the same per-person entries that determine whether IDs were given.
+    # A newer entry in another household can hide an older one in the annual rows.
+    parent_1 = newest_entry(person, "parent_1_id", year)
+    parent_2 = newest_entry(person, "parent_2_id", year)
+
+    class ParentEntries:
+        count = person.count
+
+        def __call__(self, name, period):
+            if name == "parent_1_id":
+                return parent_1
+            if name == "parent_2_id":
+                return parent_2
+            return person(name, period)
+
+    first, second = _parent_indices(ParentEntries(), year, person.household)
     names_one = lives_here(first) | lives_here(second)
     names_both = lives_here(first) & lives_here(second)
     married = ~child & lives_here(person("ssi_co_resident_spouse_index", year))
@@ -80,29 +99,52 @@ def _is_parents_with_their_children(spm_unit, period, parameters):
     children = spm_unit.sum(child)
     couple = (spm_unit.sum(married) == 2) | spm_unit.any(child & names_both)
 
-    has_ids = has_parent_ids(person, year)
+    has_ids = (parent_1 != 0) | (parent_2 != 0)
     ids_entered = spm_unit.project(spm_unit.any(child & has_ids))
     reports_count = reported(person, "own_children_in_household", year)
     counts_all = person("own_children_in_household", year) >= spm_unit.project(children)
+    raises_grandchild = newest_entry(person, "is_grandparent_raising_grandchild", year)
     says_not_theirs = (
         (reported(person, "is_parent", year) & ~person("is_parent", year))
-        | newest_entry(person, "is_grandparent_raising_grandchild", year)
+        | raises_grandchild
         | (reports_count & ~counts_all)
     )
     # Both unmarried parents can identify the family by counting every child.
-    all_count = spm_unit.all(child | (reports_count & counts_all & ~says_not_theirs))
-    couple |= all_count
+    counts_children = reports_count & counts_all & ~says_not_theirs
+    all_count = spm_unit.all(child | counts_children)
+    oldest = spm_unit.max(where(child, 0, age))
+    youngest = spm_unit.min(where(child, spm_unit.project(oldest), age))
+    # With a larger gap the older one may be the other's parent, who can't be
+    # in the grant (C-122-FITAP).
+    close_in_age = oldest - youngest < PARENT_AGE_GAP
+    couple |= all_count & close_in_age
     # A count can fill a missing link, but cannot displace two named parents.
-    parent_1 = person("parent_1_id", year)
-    parent_2 = person("parent_2_id", year)
     both_named = (parent_1 != 0) & (parent_2 != 0) & (parent_1 != parent_2)
-    own_child = names_one | ~ids_entered | (spm_unit.project(all_count) & ~both_named)
+    # One adult may be named by every child while the other counts them all.
+    named = np.concatenate(
+        [row[child & lives_here(row) & ~both_named] for row in (first, second)]
+    )
+    named_count = np.bincount(named, minlength=person.count)
+    named_by_all = (named_count > 0) & (named_count == spm_unit.project(children))
+    couple |= close_in_age & spm_unit.all(
+        child | counts_children | (named_by_all & ~says_not_theirs)
+    )
+    may_be_theirs = (
+        age + PARENT_AGE_GAP <= spm_unit.project(oldest)
+    ) | spm_unit.project(spm_unit.any(~child & person("is_parent", year)))
+    own_child = (
+        names_one
+        | (~ids_entered & may_be_theirs)
+        | (spm_unit.project(all_count) & ~both_named)
+    )
     own_child &= newest_entry(person, "is_related_to_head_or_spouse", year)
     own_child &= ~newest_entry(person, "is_in_foster_care", period)
     return (
         ((adults == 1) | ((adults == 2) & couple))
         & spm_unit.all(own_child | ~child)
         & spm_unit.any(~child & ~says_not_theirs)
+        # A relative's spouse is in the grant only if the relative is (C-122-FITAP).
+        & ~spm_unit.any(raises_grandchild)
         # An ineligible noncitizen isn't in the grant.
         & spm_unit.all(person("is_citizen_or_legal_immigrant", year))
     )
