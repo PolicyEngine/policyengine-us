@@ -231,3 +231,40 @@
   output:
     # 12 x 943 less (885 - 85)/2 eight times, ten with a January start.
     ssi: [8116.0000, 7316.0000]
+
+- name: Winter history after an October, November or December public institution stay
+  period: 2024
+  input:
+    people:
+      a: &stay
+        age: 70
+        ssi_in_public_institution_full_month: {2023-10: true}
+        employment_income: {2023: 1285, 2024: 285}
+        monthly_employment_income: {<<: *late, 2023-11: 1285, 2023-12: 0, 2024-11: 285}
+      b:
+        <<: *stay
+        ssi_in_public_institution_full_month: {2023-11: true}
+      c:
+        <<: *stay
+        ssi_in_public_institution_full_month: {2023-12: true}
+    marital_units: *units
+    families: *units
+    spm_units: *units
+    tax_units: *units
+    households: *homes
+  output:
+    # 416.211 and 416.420 restart payments in November, December or January.
+    # The final November check never repeats. Next November affects 2025.
+    ssi: [11316.0000, 11316.0000, 11316.0000] # 12 x 943 each
+
+- name: Winter history with temporary institutionalization protection
+  period: 2024
+  input:
+    people:
+      a:
+        <<: *stay
+        ssi_temporary_institutionalization_applies: {2023-10: true}
+    households: *ks
+  output:
+    # 416.212 preserves continuity, so November pay reduces January.
+    ssi: 10716.0000 # 12 x 943 - (1285 - 85)/2

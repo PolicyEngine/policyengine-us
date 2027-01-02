@@ -155,6 +155,7 @@ def payment_income(person, period, parameters, current, amount):
         eligible = (
             ~declined
             & ~january_start
+            & ~person("ssi_public_institution_exclusion_applies", month)
             & (income < parameters(month).gov.ssa.ssi.amount.individual)
         )
         if np.any(reported(person, "age", prior)):
