@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.states.nh.dhhs.ccap.eligibility.nh_ccap_activ
 from policyengine_us.variables.gov.states.nh.dhhs.ccap.eligibility.nh_ccap_student_earnings_unsettled import (
     full_time_student,
 )
+from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_reported_hours_apply import (
+    reported_hours_apply,
+)
 
 
 class nh_ccap_authorized_activity_hours(Variable):
@@ -38,7 +41,7 @@ class nh_ccap_authorized_activity_hours(Variable):
         # He-C 6910.07(q), (n): use the lower hours and round up.
         lowest_hours = spm_unit.min(where(parents, hours, np.inf))
         return where(
-            spm_unit("nh_ccap_reported_hours_apply", period),
+            reported_hours_apply(spm_unit, period, parameters),
             np.ceil(lowest_hours),
             lowest_hours,
         )

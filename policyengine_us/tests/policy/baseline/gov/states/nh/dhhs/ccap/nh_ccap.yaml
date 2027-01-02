@@ -1314,7 +1314,8 @@
     # Each young child's ids name the mother and a father who lives elsewhere. A partner
     # without a common child is outside the family (He-C 6910.07(j)), so the rule leaves
     # out the partner's $11,000 and gives $13,000. A grown child's income counts. Without
-    # the grown child's own parent id, the first two families have the same entries.
+    # the grown child's own parent id, only the ages differ between the first two
+    # families, and the model doesn't use them to decide whose income counts.
     # $27,000 is above the 2025 guideline of $26,650 for three people and below the 2026
     # one of $27,320: 26 * 245 + 26 * 250 = $12,870.
     nh_child_care_subsidies: [12_870, 12_870, 12_870]
@@ -1434,8 +1435,9 @@
       household_1: {members: [parent_1, student_1, child_1], state_code: NH}
       household_2: {members: [parent_2, student_2, child_2], state_code: NH}
   output:
-    # He-C 6910.06(c)(7) leaves out the student's wages. The lawful payment is
-    # (10 * 182.90 + 2 * 236.25) * 52 / 12 = $9,973.17 for $23,000, and $8,550.67 for
+    # He-C 6910.06(c)(7) leaves out the student's wages. With July and August as the
+    # only vacation months, the rule gives (10 * 182.90 + 2 * 236.25) * 52 / 12
+    # = $9,973.17 for $23,000 and $8,550.67 for
     # $36,900, as the next case shows. The model counts the wages. $27,000 is below
     # the 2026 guideline of $27,320 for three people, and $37,400 is below 138% of it,
     # $37,701.60. So the second family owes $5 a week all year:
@@ -1775,3 +1777,229 @@
     # not become full-time: 182.90 * 52 = $9,510.80, not $9,973.17. The dependents are
     # 27 and 40 years older than the children.
     nh_child_care_subsidies: [9_510.80, 9_510.80, 9_510.80]
+
+- name: Possible second parent with one blank id or an unexplained child count
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      f1: &full {age: 35, employment_income: 16_000, weekly_hours_worked_before_lsr: 36, person_id: 1}
+      d1: &dependent {age: 32, employment_income: 3_500, weekly_hours_worked_before_lsr: 8, person_id: 2, is_tax_unit_dependent: true}
+      c1: &school {age: 9, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 15_600}
+      f2: &fraction {<<: *full, weekly_hours_worked_before_lsr: 30.5}
+      d2: {<<: *dependent}
+      c2: &young {<<: *school, age: 4}
+      f3: {<<: *full}
+      d3: {<<: *dependent}
+      c3: {<<: *school, parent_2_id: 99}
+      f4: {<<: *full, age: 45}
+      d4: {<<: *dependent, age: 20}
+      c4: {<<: *school}
+      f5: {<<: *full}
+      d5: &older {<<: *dependent, age: 55}
+      c5: {<<: *school}
+      f6: {<<: *fraction}
+      d6: &count {<<: *older, own_children_in_household: 1}
+      c6: {<<: *young, parent_1_id: 0}
+      f7: {<<: *fraction}
+      d7: {<<: *count}
+      c7: {<<: *young}
+      f8: {<<: *fraction}
+      d8: {<<: *count}
+      c8: {<<: *young, parent_2_id: 98}
+      f9: {<<: *fraction}
+      d9: {<<: *count}
+      c9: {<<: *young, parent_2_id: 2}
+    spm_units:
+      a: {members: [f1, d1, c1]}
+      b: {members: [f2, d2, c2]}
+      c: {members: [f3, d3, c3]}
+      d: {members: [f4, d4, c4]}
+      e: {members: [f5, d5, c5]}
+      f: {members: [f6, d6, c6]}
+      g: {members: [f7, d7, c7]}
+      h: {members: [f8, d8, c8]}
+      i: {members: [f9, d9, c9]}
+    tax_units:
+      a: {members: [f1, d1, c1]}
+      b: {members: [f2, d2, c2]}
+      c: {members: [f3, d3, c3]}
+      d: {members: [f4, d4, c4]}
+      e: {members: [f5, d5, c5]}
+      f: {members: [f6, d6, c6]}
+      g: {members: [f7, d7, c7]}
+      h: {members: [f8, d8, c8]}
+      i: {members: [f9, d9, c9]}
+    households:
+      a: {members: [f1, d1, c1], state_code: NH}
+      b: {members: [f2, d2, c2], state_code: NH}
+      c: {members: [f3, d3, c3], state_code: NH}
+      d: {members: [f4, d4, c4], state_code: NH}
+      e: {members: [f5, d5, c5], state_code: NH}
+      f: {members: [f6, d6, c6], state_code: NH}
+      g: {members: [f7, d7, c7], state_code: NH}
+      h: {members: [f8, d8, c8], state_code: NH}
+      i: {members: [f9, d9, c9], state_code: NH}
+  output:
+    # He-C 6910.07(n), (p), (q) and Form 2533. No share at $19,500.
+    # If the dependent is the other parent, eight hours gives 91.45 * 52
+    # = $4,755.40 at nine or 108.39 * 52 = $5,636.28 at four (including f).
+    # Otherwise, with July and August as vacation, .03(z) and .16(e) give
+    # (10 * 182.90 + 2 * 236.25) * 52 / 12 = $9,973.1667 or 280 * 52
+    # = $14,560. Unresolved a, b, f and g keep 182.90 or 216.78 times 52.
+    nh_child_care_subsidies: [9510.8000, 11272.5600, 9973.1667, 9973.1667, 9973.1667, 11272.5600, 11272.5600, 14560.0000, 5636.2800]
+
+- name: Possible second parent reports one child among two preschoolers
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      filer: {age: 35, employment_income: 16_000, weekly_hours_worked_before_lsr: 30.5, own_children_in_household: 2, person_id: 1}
+      dependent: {age: 32, employment_income: 3_500, weekly_hours_worked_before_lsr: 8, own_children_in_household: 1, person_id: 2, is_tax_unit_dependent: true}
+      younger: {age: 4, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 15_600}
+      older: {age: 5, person_id: 4, parent_1_id: 1, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 15_600}
+    spm_units:
+      family: {members: [filer, dependent, younger, older]}
+    tax_units:
+      return: {members: [filer, dependent, younger, older]}
+    households:
+      home: {members: [filer, dependent, younger, older], state_code: NH}
+  output:
+    # He-C 6910.07(j), (q) gives both children eight hours if the adults
+    # share one child. Form 2533 gives 2 * 108.39 * 52 = $11,272.56.
+    # Neither id identifies that child. Keep 2 * 216.78 * 52 = $22,545.12.
+    # Check one month at $22,545.12 / 12 to retain precision.
+    nh_ccap: {2026-07: 1878.7600}
+
+- name: Possible second parent at just over 15 filer hours or identified by id
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      fa: &filer {age: 35, employment_income: 16_000, weekly_hours_worked_before_lsr: 15.00005, person_id: 1}
+      da: {<<: *dependent}
+      ca: &child {age: 4, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 15_600}
+      fb: {<<: *filer}
+      db: {<<: *dependent}
+      cb: {<<: *child, age: 9}
+      fc: {<<: *filer}
+      dc: {<<: *dependent}
+      cc: {<<: *child, parent_2_id: 2}
+      fd: {<<: *filer}
+      dd: {<<: *dependent}
+      cd: {<<: *child, age: 9, parent_2_id: 2}
+      fe: {<<: *filer, weekly_hours_worked_before_lsr: 36}
+      de: {<<: *dependent}
+      ce: {<<: *child, age: 9, parent_2_id: 2}
+      ff: {<<: *filer, weekly_hours_worked_before_lsr: 30.5}
+      df: {<<: *dependent}
+      cf: {<<: *child, parent_2_id: 99}
+    spm_units: &groups
+      a: {members: [fa, da, ca]}
+      b: {members: [fb, db, cb]}
+      c: {members: [fc, dc, cc]}
+      d: {members: [fd, dd, cd]}
+      e: {members: [fe, de, ce]}
+      f: {members: [ff, df, cf]}
+    tax_units: *groups
+    households:
+      a: {members: [fa, da, ca], state_code: NH}
+      b: {members: [fb, db, cb], state_code: NH}
+      c: {members: [fc, dc, cc], state_code: NH}
+      d: {members: [fd, dd, cd], state_code: NH}
+      e: {members: [fe, de, ce], state_code: NH}
+      f: {members: [ff, df, cf], state_code: NH}
+  output:
+    # He-C 6910.07(q) and Form 2533. Eight hours gives 108.39 * 52 =
+    # $5,636.28 or 91.45 * 52 = $4,755.40, also the earlier amounts
+    # with an open slot. In f only the filer is a resident parent.
+    # Under .07(n), (p), 30.5 rounds to 31 and 280 * 52 = $14,560.
+    nh_child_care_subsidies: [5636.2800, 4755.4000, 5636.2800, 4755.4000, 4755.4000, 14560.0000]
+
+- name: Possible second parent before a household that enters adult status
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      filer: &counted_filer {<<: *filer, own_children_in_household: 1}
+      other: &counted_other {<<: *dependent, own_children_in_household: 1}
+      child: {<<: *child}
+      parent: &adult {age: 35, is_adult: true, employment_income: 16_000, weekly_hours_worked_before_lsr: 36}
+      pupil: &pupil {age: 9, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 15_600}
+    spm_units: &counts_first
+      a: &counts_unit {members: [filer, other, child]}
+      b: &adult_unit {members: [parent, pupil]}
+    tax_units: *counts_first
+    households:
+      a: &counts_home {<<: *counts_unit, state_code: NH}
+      b: &adult_home {<<: *adult_unit, state_code: NH}
+  output:
+    # He-C 6910.07(q) and Form 2533 give 108.39 * 52 for eight hours.
+    # Under .03(z), (10 * 182.90 + 2 * 236.25) * 52 / 12 for the pupil.
+    nh_child_care_subsidies: [5636.2800, 9973.1667]
+
+- name: Possible second parent after a household that enters adult status
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {<<: *adult}
+      pupil: {<<: *pupil}
+      filer: {<<: *counted_filer}
+      other: {<<: *counted_other}
+      child: {<<: *child}
+    spm_units: &counts_last
+      b: *adult_unit
+      a: *counts_unit
+    tax_units: *counts_last
+    households:
+      b: *adult_home
+      a: *counts_home
+  output:
+    # The same He-C 6910.03(z) and .07(q) amounts in reverse order.
+    nh_child_care_subsidies: [9973.1667, 5636.2800]
+
+- name: Possible second parent flags entered only for the second household
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p1: &worker {age: 35, employment_income: 16_000, weekly_hours_worked_before_lsr: 36}
+      c1: {<<: *pupil}
+      p2: {<<: *worker}
+      c2: {<<: *pupil}
+    spm_units:
+      a: &automatic {members: [p1, c1]}
+      b: &entered {members: [p2, c2], nh_ccap_reported_hours_apply: {2026-07: true}, nh_ccap_filers_are_parents: {2026-08: false}}
+    tax_units:
+      a: *automatic
+      b: &second_return {members: [p2, c2]}
+    households:
+      a: &first_home {<<: *automatic, state_code: NH}
+      b: &second_home {<<: *second_return, state_code: NH}
+  output:
+    # He-C 6910.03(z) and Form 2533 give (10 * 182.90 + 2 * 236.25)
+    # * 52 / 12. Turning off August alone gives (11 * 182.90 + 236.25) * 52 / 12.
+    nh_child_care_subsidies: [9973.1667, 9741.9833]
+
+- name: Possible second parent flags entered only for the first household
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p2: {<<: *worker}
+      c2: {<<: *pupil}
+      p1: {<<: *worker}
+      c1: {<<: *pupil}
+    spm_units:
+      b: *entered
+      a: *automatic
+    tax_units:
+      b: *second_return
+      a: *automatic
+    households:
+      b: *second_home
+      a: *first_home
+  output:
+    # The same two-month and one-month vacation calculations in reverse order.
+    nh_child_care_subsidies: [9741.9833, 9973.1667]

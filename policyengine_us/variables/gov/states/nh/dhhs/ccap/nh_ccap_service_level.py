@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_child_age_category import (
     _age_in_months,
 )
+from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_reported_hours_apply import (
+    reported_hours_apply,
+)
 
 
 class NHCCAPServiceLevel(Enum):
@@ -23,7 +26,9 @@ def _level_at_age(person, period, parameters, age_months):
     has_full_time_override = (
         is_summer
         & (age_months >= p.full_time_override.min_age_months)
-        & person.spm_unit("nh_ccap_reported_hours_apply", period)
+        & person.spm_unit.project(
+            reported_hours_apply(person.spm_unit.reference_entity, period, parameters)
+        )
     )
     # He-C 6910.16(e): half-time service from age six without the override.
     receives_half_time = (

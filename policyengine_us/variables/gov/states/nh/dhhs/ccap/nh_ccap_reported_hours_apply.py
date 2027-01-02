@@ -1,7 +1,48 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_service_level import (
-    NHCCAPServiceLevel,
+from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_filers_are_parents import (
+    nh_ccap_filers_are_parents,
 )
+
+
+def _monthly_flag(spm_unit, period, parameters, name, formula):
+    """Use the formula for units omitted from a partial monthly input."""
+    value = spm_unit(name, period)
+    simulation = spm_unit.simulation
+    if not has_input_for_period(simulation, name, period):
+        return value
+    situation = (
+        simulation.situation_input
+        or getattr(simulation, "_ltss_builder_input", None)
+        or {}
+    )
+    default = getattr(simulation, "_ltss_builder_default_period", None) or getattr(
+        simulation, "default_input_period", None
+    )
+
+    def entered(entry):
+        dated = entry if isinstance(entry, dict) else {default: entry}
+        return any(
+            flag is not None and (key is None or to_period(key).contains(period))
+            for key, flag in dated.items()
+        )
+
+    units = situation.get("spm_units", {})
+    entries = [entered(unit.get(name)) for unit in units.values()]
+    # A direct array applies to every unit. Axes repeat units in order.
+    if not any(entries) or all(entries) or spm_unit.count % len(entries):
+        return value
+    supplied = np.tile(entries, spm_unit.count // len(entries))
+    return where(supplied, value, formula(spm_unit, period, parameters))
+
+
+def reported_hours_apply(spm_unit, period, parameters):
+    return _monthly_flag(
+        spm_unit,
+        period,
+        parameters,
+        "nh_ccap_reported_hours_apply",
+        nh_ccap_reported_hours_apply.formula,
+    )
 
 
 def _self_employment(person, period, parameters):
@@ -34,6 +75,10 @@ class nh_ccap_reported_hours_apply(Variable):
     reference = "https://www.gc.nh.gov/rules/state_agencies/he-c6900.html"
 
     def formula(spm_unit, period, parameters):
+        from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_service_level import (
+            NHCCAPServiceLevel,
+        )
+
         p = parameters(period).gov.states.nh.dhhs.ccap
         person = spm_unit.members
         year = period.this_year
@@ -49,4 +94,11 @@ class nh_ccap_reported_hours_apply(Variable):
         falls_short = is_self_employed & (level != NHCCAPServiceLevel.FULL_TIME.index)
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", year)
         has_shortfall = spm_unit.any(is_head_or_spouse & falls_short)
-        return spm_unit("nh_ccap_filers_are_parents", period) & ~has_shortfall
+        filers_are_parents = _monthly_flag(
+            spm_unit,
+            period,
+            parameters,
+            "nh_ccap_filers_are_parents",
+            nh_ccap_filers_are_parents.formula,
+        )
+        return filers_are_parents & ~has_shortfall
