@@ -28,7 +28,7 @@ PAY = {
 # These states work out a payment for residents at home from a twelfth of the
 # year's pay and the month's SSI. They keep the average until their own
 # budgets go by the month.
-STATES_WITH_OWN_BUDGET = ("AK", "CO", "CT", "IL", "MN", "NE", "NH", "OK")
+STATES_WITH_OWN_BUDGET = ("AK", "CO", "CT", "IL", "NE", "NH", "OK")
 # State payments that do the same, but only for people with one of these
 # entries, most of them in certified care.
 CARE_SETTINGS = (
@@ -110,7 +110,16 @@ class ssi_counts_pay_by_month(Variable):
         )
         state = person.household("state_code_str", period)
         counts &= ~np.isin(state, STATES_WITH_OWN_BUDGET)
+        # Minnesota MSA follows monthly wages, but still averages unemployment.
+        mn = state == "MN"
+        counts &= ~mn | (
+            entered["monthly_employment_income"]
+            & (person("total_unemployment_compensation", period) == 0)
+        )
         for month in period.get_subperiods(MONTH):
+            if np.any(mn & counts):
+                # A different household's entry must not complete a missing month.
+                counts &= ~mn | reported(person, "monthly_employment_income", month)
             # ssi_in_kind_support_stops dates support using average pay.
             counts &= person("ssi_in_kind_support_and_maintenance_monthly", month) == 0
             for name in CARE_SETTINGS:

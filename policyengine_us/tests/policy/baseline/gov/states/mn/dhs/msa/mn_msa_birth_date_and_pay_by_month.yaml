@@ -48,11 +48,96 @@
   period: 2026
   input:
     people: {exact: *exact, second: *second, first: *first}
-    marital_units: *units
-    families: *units
-    tax_units: *units
-    spm_units: *units
+    marital_units: &reversed_units
+      exact: {members: [exact]}
+      second: {members: [second]}
+      first: {members: [first]}
+    families: *reversed_units
+    tax_units: *reversed_units
+    spm_units: *reversed_units
     households: {exact: *exact_home, second: *second_home, first: *first_home}
   output:
     # The same six, five and six monthly payments of $81.
     mn_msa: [486.0000, 405.0000, 486.0000]
+
+- name: A worker declining SSI earns less in December
+  period: 2026
+  input:
+    people:
+      worker: &worker
+        age: 70
+        takes_up_ssi_if_eligible: false
+        employment_income: 24_852
+        monthly_employment_income: &pay
+          2026-01: 2_073
+          2026-02: 2_073
+          2026-03: 2_073
+          2026-04: 2_073
+          2026-05: 2_073
+          2026-06: 2_073
+          2026-07: 2_073
+          2026-08: 2_073
+          2026-09: 2_073
+          2026-10: 2_073
+          2026-11: 2_073
+          2026-12: 2_049
+    households:
+      worker: &worker_home {members: [worker], state_code: MN}
+  output:
+    # 20 CFR 416.1111, Minn. Stat. 256D.435: ($2,073 - $20 - $65)/2
+    # = $994, leaving $0 SSI and $1,055 - $994 = $61 MSA for 11 months.
+    # December counts ($2,049 - $85)/2 = $982. The unclaimed $12 SSI
+    # bars MSA under 256D.425, so 11 x $61 + $0 = $671.
+    uncapped_ssi: {2026-01: 0.0000, 2026-12: 12.0000}
+    mn_msa_person: {2026-01: 61.0000, 2026-11: 61.0000, 2026-12: 0.0000}
+    mn_msa: 671.0000
+
+- name: A worker reporting monthly wages beside one reporting only the annual total
+  period: 2026
+  input:
+    people:
+      worker: *worker
+      annual: &annual {age: 70, takes_up_ssi_if_eligible: false, employment_income: 24_852}
+    marital_units: &workers
+      worker: {members: [worker]}
+      annual: {members: [annual]}
+    families: *workers
+    tax_units: *workers
+    spm_units: *workers
+    households:
+      worker: *worker_home
+      annual: &annual_home {members: [annual], state_code: MN}
+  output:
+    # With no months, ($24,852 / 12 - $85)/2 = $993 leaves $1 unclaimed.
+    ssi_counts_pay_by_month: [true, false]
+    mn_msa: [671.0000, 0.0000]
+
+- name: Annual wages only followed by a worker with a December pay cut
+  period: 2026
+  input:
+    people: {annual: *annual, worker: *worker}
+    marital_units: &reversed_workers
+      annual: {members: [annual]}
+      worker: {members: [worker]}
+    families: *reversed_workers
+    tax_units: *reversed_workers
+    spm_units: *reversed_workers
+    households: {annual: *annual_home, worker: *worker_home}
+  output:
+    # Only the second worker has 11 months with no SSI left to claim.
+    mn_msa: [0.0000, 671.0000]
+
+- name: A worker reaches the MSA net limit in January and claims SSI in December
+  period: 2026
+  input:
+    state_code: MN
+    age: 70
+    takes_up_ssi_if_eligible: true
+    employment_income: 24_974
+    monthly_employment_income: {<<: *pay, 2026-01: 2_195}
+  output:
+    # ($2,195 - $85)/2 = $1,055 fails the strict net test. December's
+    # $2,049 + $994 FBR exceeds the gross cap of 3 x $994 = $2,982.
+    mn_msa_net_income_eligible: {2026-01: false, 2026-02: true}
+    mn_msa_gross_income: {2026-01: 2_195.0000, 2026-12: 3_043.0000}
+    mn_msa: 610.0000  # February through November, 10 x $61.

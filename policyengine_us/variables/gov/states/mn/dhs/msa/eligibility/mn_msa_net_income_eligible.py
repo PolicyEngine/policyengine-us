@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mn.dhs.msa.income.mn_msa_gross_income import (
+    msa_wage_adjustment,
+)
 from policyengine_us.variables.gov.states.mn.dhs.msa.mn_msa_living_arrangement import (
     effective_arrangement,
     msa_couple_total,
@@ -127,6 +130,8 @@ class mn_msa_net_income_eligible(Variable):
                 "ssi_earned_income_deemed_from_ineligible_spouse_monthly",
             ],
         )
+        adjustment = msa_wage_adjustment(person, period)
+        annual_earned = annual_earned + adjustment
         annual_unearned = add(
             person,
             period.this_year,
@@ -161,7 +166,7 @@ class mn_msa_net_income_eligible(Variable):
         # the household for more than a temporary absence (20 CFR 416.1167(a)).
         facility_countable = (
             _apply_ssi_exclusions(
-                person("ssi_earned_income", period.this_year),
+                person("ssi_earned_income", period.this_year) + adjustment,
                 person("ssi_unearned_income", period.this_year),
                 parameters,
                 period,

@@ -13,6 +13,16 @@ from policyengine_us.variables.gov.states.mn.dhs.msa.mn_msa_living_arrangement i
 )
 
 
+def msa_wage_adjustment(person, period):
+    """Replace only wages in the annual amounts used for this month's budget."""
+    by_month = person("ssi_counts_pay_by_month", period.this_year)
+    if not np.any(by_month):
+        return 0
+    wages = person("monthly_employment_income", period)
+    annual = person("employment_income", period.this_year)
+    return where(by_month, wages * MONTHS_IN_YEAR - annual, 0)
+
+
 class mn_msa_gross_income(Variable):
     value_type = float
     entity = Person
@@ -47,6 +57,7 @@ class mn_msa_gross_income(Variable):
         # Minn. Stat. 256P.06 subd. 3(2)(i) and Combined Manual 0017.15.42
         # count interest and dividends for MSA; SSI excludes them (20 CFR
         # 416.1124(c)(22)).
+        gross_earned = gross_earned + msa_wage_adjustment(person, period)
         income = gross_earned / MONTHS_IN_YEAR + add(
             person,
             period,
