@@ -23,8 +23,9 @@ class co_ccap_countable_income(Variable):
         ccap = parameters(period).gov.states.co.ccap
         p = ccap.income.countable_income
         income = add(spm_unit, period, p.sources)
-        # Section 3.111(J)(1): exclude a child's earnings unless the child
-        # is a teen parent. The first confirmed month here is January 2026.
+        # 8 CCR 1403-1-3.111(J)(1) excludes a child's earnings unless the child
+        # is a teen parent. The edition effective March 17, 2025 has this rule.
+        # The model applies it from January 2026 on.
         if period.start.year >= 2026:
             person = spm_unit.members
             child = each_age_in_month(person, period) < 18
