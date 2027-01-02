@@ -67,9 +67,10 @@ class ky_ccap_income_eligible(Variable):
                 counted
                 * ((cents(person("employment_income", period.this_year)) + 50) // 100),
             )
+            wages_only = np.abs(eligibility_income - wages) < 0.03
             eligibility_income += where(direct | exclusion_applies, 0, rounded - wages)
-            # Two float32 monthly wages can drift by two annual cents.
-            limit_cents = limit_cents + 2
+            # Allow for float32 drift only on monthly entries or wages alone.
+            limit_cents = limit_cents + where(direct | wages_only, 2, 0)
         within_limit = cents(eligibility_income) <= limit_cents
         is_tanf = spm_unit("is_tanf_enrolled", period)
         person = spm_unit.members

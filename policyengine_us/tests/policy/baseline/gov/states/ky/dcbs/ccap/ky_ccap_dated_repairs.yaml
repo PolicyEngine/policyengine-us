@@ -663,3 +663,75 @@
   output:
     # Only the single-filer family qualifies for 240 x $33.
     ky_ccap: [7_920.0000, 0.0000]
+
+- name: Jefferson renewals with two earners at and around the half-dollar boundary.
+  keywords: [closing_ccap]
+  period: 2020
+  input:
+    people:
+      p: &half {<<: *working, employment_income: 21_720.50}
+      s: &spouse30 {age: 35, weekly_hours_worked_before_lsr: 30, employment_income: 21_719.90}
+      c: &renewal {<<: *thirty, is_enrolled_in_ccdf: true}
+      q: {<<: *half, employment_income: 21_720.25}
+      t: {<<: *spouse30, employment_income: 21_720.25}
+      d: *renewal
+      r: {<<: *half, employment_income: 21_720.49}
+      u: *spouse30
+      e: *renewal
+      w: {<<: *half, employment_income: 21_720.51}
+      v: *spouse30
+      f: *renewal
+    marital_units:
+      first: {members: [p, s]}
+      second: {members: [q, t]}
+      third: {members: [r, u]}
+      fourth: {members: [w, v]}
+      one: {members: [c]}
+      two: {members: [d]}
+      three: {members: [e]}
+      four: {members: [f]}
+    tax_units: &renewals
+      a: {members: [p, s, c]}
+      b: {members: [q, t, d]}
+      c: {members: [r, u, e]}
+      d: {members: [w, v, f]}
+    spm_units: *renewals
+    households:
+      a: {<<: *home_a, members: [p, s, c]}
+      b: {<<: *home_a, members: [q, t, d]}
+      c: {<<: *home_a, members: [r, u, e]}
+      d: {<<: *home_a, members: [w, v, f]}
+  output:
+    # Section 8(6)(b)1.b. Each spouse rounds to $21,720. Heads round to
+    # $21,721, $21,720, $21,720 and $21,721. At most 2 x $21,720
+    # qualifies for Section 11's 240 days x ($7,200/240 - $13).
+    ky_ccap: [0.0000, 4_080.0000, 4_080.0000, 0.0000]
+
+- name: Jefferson renewals with interest one cent below, at and above the income limit.
+  keywords: [closing_ccap]
+  period: 2020
+  input:
+    people:
+      p: &saver {<<: *working, employment_income: 43_340.20, interest_income: 99.99}
+      c: *renewal
+      older: &ten {age: 10, childcare_hours_per_week: 0}
+      q: {<<: *saver, interest_income: 100}
+      d: *renewal
+      second: *ten
+      r: {<<: *saver, interest_income: 100.01}
+      e: *renewal
+      third: *ten
+    tax_units: &savers
+      a: {members: [p, c, older]}
+      b: {members: [q, d, second]}
+      c: {members: [r, e, third]}
+    spm_units: *savers
+    households:
+      a: {<<: *home_a, members: [p, c, older]}
+      b: {<<: *home_a, members: [q, d, second]}
+      c: {<<: *home_a, members: [r, e, third]}
+  output:
+    # Section 8 rounds only earnings. $43,340 plus interest gives
+    # $43,439.99, $43,440 and $43,440.01. Only the first two meet
+    # 200% of $21,720 and receive 240 x ($30 - $13) under Section 11.
+    ky_ccap: [4_080.0000, 4_080.0000, 0.0000]
