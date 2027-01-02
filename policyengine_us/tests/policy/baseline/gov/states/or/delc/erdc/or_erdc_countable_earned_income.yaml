@@ -153,3 +153,87 @@
     # (12,000/year) and the floored self-employment loss (0) do not net, so
     # countable self-employment is 12,000/year = 1,000/month.
     or_erdc_countable_self_employment_income: [1_000, 0]
+
+- name: Lone minor repair, a working 17-year-old with a baby and no family entries
+  period: 2026-06
+  input:
+    people:
+      parent: &minor_worker
+        age: {2026: 18}
+        monthly_age: 17
+        employment_income: {2026: 48_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      child: &infant
+        age: {2026: 1}
+        monthly_age: 1
+        or_erdc_provider_area: AREA_A
+        or_erdc_provider_type: CERTIFIED_CENTER
+        or_erdc_monthly_billed_hours: 180
+        or_erdc_monthly_billed_charge: 1_800
+    tax_units: {single: &single_return {members: [parent, child]}}
+    spm_units: {single: *single_return}
+    households: {single: &single_home {<<: *single_return, state_code: {2026: OR}}}
+  output:
+    # Worker guide p. 150 counts the caretaker's $48,000 / 12 = $4,000.
+    # OAR 414-175-0050. $4,000 >= ceil(2 x $21,640 / 12) = $3,607, so $0.
+    or_erdc_countable_earned_income: [4000.0000, 0.0000]
+    or_erdc: 0.0000
+
+- name: Lone minor repair, beside a minor with another filer and an explicitly entered parent
+  period: 2026-06
+  input: &minor_homes
+    people:
+      parent: *minor_worker
+      child: *infant
+      teen: *minor_worker
+      baby: *infant
+      adult: &second_filer
+        age: {2026: 25}
+        employment_income: {2026: 12_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      named: &named_worker {<<: *minor_worker, is_parent: {2026: true}}
+      toddler: *infant
+    tax_units:
+      single: *single_return
+      teen: {members: [teen, baby]}
+      adult: {members: [adult]}
+      named: &named_return {members: [named, toddler]}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [child]}
+      c: {members: [teen]}
+      d: {members: [baby]}
+      e: {members: [adult]}
+      f: {members: [named]}
+      g: {members: [toddler]}
+    spm_units:
+      single: *single_return
+      pair: &pair_group {members: [teen, baby, adult]}
+      named: *named_return
+    households:
+      single: *single_home
+      pair: &pair_home {<<: *pair_group, state_code: {2026: OR}}
+      named: &named_home {<<: *named_return, state_code: {2026: OR}}
+  output:
+    # The named applicant also has $4,000. With another filer the relationship
+    # is unclear. Preserve $12,000 / 12 = $1,000 counted, $1,800 less no copay.
+    or_erdc_countable_earned_income: [4000.0000, 0.0000, 0.0000, 0.0000, 1000.0000, 4000.0000, 0.0000]
+    or_erdc: [0.0000, 1800.0000, 0.0000]
+
+- name: Lone minor repair, entered parent first then two filers then lone minor
+  period: 2026-06
+  input:
+    <<: *minor_homes
+    people:
+      named: *named_worker
+      toddler: *infant
+      teen: *minor_worker
+      baby: *infant
+      adult: *second_filer
+      parent: *minor_worker
+      child: *infant
+    spm_units: {named: *named_return, pair: *pair_group, single: *single_return}
+    households: {named: *named_home, pair: *pair_home, single: *single_home}
+  output:
+    or_erdc_countable_earned_income: [4000.0000, 0.0000, 0.0000, 0.0000, 1000.0000, 4000.0000, 0.0000]
+    or_erdc: [0.0000, 1800.0000, 0.0000]
