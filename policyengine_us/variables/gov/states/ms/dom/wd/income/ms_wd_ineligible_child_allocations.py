@@ -34,10 +34,12 @@ class ms_wd_ineligible_child_allocations(Variable):
             gross = max_(unearned, 0) + max_(earned, 0)
             return max_(gross - ms_wd_annual_support(person, period), 0)
 
-        return ssi_spousal_child_allocation_total(
+        allocation = ssi_spousal_child_allocation_total(
             person,
             period,
             person("ssi_ineligible_child_allocation_monthly", period),
             include_siblings=False,
             available_annual_income=available_annual_income,
         )
+        # Chapter 400.06 applies these allocations only to a spouse's income.
+        return where(person.marital_unit.nb_persons() > 1, allocation, 0)

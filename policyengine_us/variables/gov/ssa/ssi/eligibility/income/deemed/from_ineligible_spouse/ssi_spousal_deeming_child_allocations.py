@@ -208,7 +208,8 @@ def ssi_spousal_child_allocation_total(
         # Only a partial count over unresolved children guarantees more.
         worker_sure = where(partial, remaining, 0)
         spouse_sure = where(partial[safe_spouse], remaining[safe_spouse], 0)
-        uncertain = (
+        # Without a spouse, safe_spouse would read the first person in the run.
+        uncertain = has_spouse & (
             overlap
             | ((single | single[safe_spouse]) & ~equal)
             | (partial & ~partial[safe_spouse] & (remaining[safe_spouse] > 0))
