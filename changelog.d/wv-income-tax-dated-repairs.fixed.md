@@ -1,1 +1,0 @@
-Exclude West Virginia filers who owe federal alternative minimum tax from the homestead excess property tax credit for tax years 2012 through 2024. From 2012 through 2014 the federal tax can't be calculated, so the exclusion applies only if it is entered.

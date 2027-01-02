@@ -1,3 +1,19 @@
+## [2.306.93] - 2027-01-02
+
+### Fixed
+
+- Delaware's elderly or disabled income exclusion now uses each filer's answer about total and permanent disability, falling back to general disability only when that answer is missing.
+- Montana Best Beginnings now uses a reported inability to manage self-care to determine eligibility for children who are 13 through 18 in the year. When families leave the question blank, disability still serves as the proxy. Court supervision still qualifies independently.
+- A relative’s strike pay and unemployment compensation retain fractions of a cent in the gross income test, so a filer earning $72,000 whose parent has exactly $5,300 of income in 2026 pays $7,010 before credits instead of $5,388.
+  For a covered dependent in 2026, separately entered payments totaling $90,999.99995 leave a $200 IRA deduction. A reduction just below $10 leaves the full $7,500 deduction.
+  In 2020, wages, strike pay and interest totaling $149,999.9979 allow the $10,200 unemployment exclusion. Fully excluded compensation no longer leaves a fraction of a cent in a relative’s federal gross income.
+  In 2020, a child just below $150,000 after taxable survivor benefits or a $100 IRA deduction pays $27,103.50 instead of $29,551.50. New York counts full unemployment compensation for a parent with $4,199.993 of wages and $100.006 of compensation, and allows the $1,000 exemption. Within five cents of $4,300 of federal gross income, the compensation is still rounded to a whole cent there.
+  The relative test restores reported expenses to net rent alongside strike pay or unemployment. At $4,050 of gross income in 2017, from $3,819.968 of wages, $90.006 of strike pay, $140.006 of net rent and $0.02 of expenses, the filer earning $72,000 owes $11,138.75 before credits instead of $7,890.
+  Stored wages can still hide a one-cent difference for a survivor receiving benefits. In 2020 this can leave tax at $29,551.50 instead of $27,103.50.
+- Exclude West Virginia filers who owe federal alternative minimum tax from the homestead excess property tax credit for tax years 2012 through 2024. From 2012 through 2014 the federal tax can't be calculated, so the exclusion applies only if it is entered.
+- Arizona TANF now excludes 18-year-old secondary students reported as part-time from dependent child status unless Arizona has made a qualifying student determination.
+
+
 ## [2.306.92] - 2027-01-02
 
 ### Fixed
