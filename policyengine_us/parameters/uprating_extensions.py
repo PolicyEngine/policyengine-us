@@ -2203,7 +2203,10 @@ def _round_aca_applicable_percentage(rate: Fraction) -> float:
 def extend_aca_required_contribution_percentage(
     parameters: ParameterNode, end_year: int = 2100
 ) -> None:
-    """Project ACA applicable percentage tables after the last IRS-published year.
+    """Project ACA applicable percentages and employer coverage affordability.
+
+    Under 26 U.S.C. 36B(c)(2)(C)(iv), the employer affordability percentage
+    uses the same indexing method, starting from its own last published value.
 
     Under 26 U.S.C. 36B(b)(3)(A)(ii), Rev. Proc. 2014-37 sections 3-4,
     90 FR 27074 (June 25, 2025, final adoption at 90 FR 27169), and Rev. Proc.
@@ -2280,7 +2283,10 @@ def extend_aca_required_contribution_percentage(
             )
         return Fraction(Decimal(repr(raw)))
 
-    targets = (rcp.initial, rcp.final)
+    esi = getattr(parameters.gov.aca, "esi_affordability_percentage", None)
+    targets = [rcp.initial, rcp.final]
+    if esi is not None:
+        targets.append(esi)
     target_years = []
     for param in targets:
         last_year = last_year_of(param)
@@ -2294,10 +2300,12 @@ def extend_aca_required_contribution_percentage(
     if not active_targets:
         return
 
-    # Validate both active rate arrays before computing or writing either target.
+    # Validate all active rates before writing any projections.
     validated_bases = []
     for parameter, last_year, anchor_year in active_targets:
         raw_base_rates = parameter(f"{anchor_year}-01-01")
+        if parameter is esi:
+            raw_base_rates = [raw_base_rates]
         if not isinstance(raw_base_rates, (list, tuple)) or not raw_base_rates:
             raise ValueError(
                 f"{parameter.name} on {anchor_year}-01-01 must be a non-empty "
@@ -2360,7 +2368,10 @@ def extend_aca_required_contribution_percentage(
             projected = [
                 _round_aca_applicable_percentage(rate * ratio) for rate in base_rates
             ]
-            parameter.update(period=f"year:{year}-01-01:1", value=projected)
+            parameter.update(
+                period=f"year:{year}-01-01:1",
+                value=projected[0] if parameter is esi else projected,
+            )
         parameter.update(
             start=instant(f"{end_year}-01-01"),
             value=parameter(f"{end_year}-01-01"),
