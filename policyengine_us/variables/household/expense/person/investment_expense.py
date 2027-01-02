@@ -20,11 +20,13 @@ class investment_expenses(Variable):
         "your allowed deductions, other than interest expense, directly "
         "connected with the production of investment income. Include costs "
         "such as depreciation on investment property only if deductible on "
-        "your return. For 2018 through 2025 exclude miscellaneous itemized "
+        "your return. For 2018 and later exclude miscellaneous itemized "
         "deductions such as investment fees."
     )
     definition_period = YEAR
     reference = (
         "https://www.ftb.ca.gov/forms/2025/2025-3526.pdf",
         "https://www.irs.gov/pub/irs-prior/f4952--2025.pdf#page=4",
+        # Public Law 119-21, section 70110.
+        "https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm",
     )

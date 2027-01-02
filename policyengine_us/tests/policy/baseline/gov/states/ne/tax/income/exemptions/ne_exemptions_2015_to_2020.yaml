@@ -21,28 +21,36 @@
 
 - name: Four Nebraska exemptions in 2018
   period: 2018
-  input: {state_code: NE, tax_unit_size: 4}
+  # Two filers and two dependents for whom the return takes a federal credit.
+  input: &joint_four
+    people:
+      head: {age: 40, employment_income: 80_000}
+      spouse: {age: 38}
+      child: {age: 8}
+      teenager: {age: 17}
+    tax_units: {family: {members: [head, spouse, child, teenager]}}
+    households: {home: {members: [head, spouse, child, teenager], state_code: NE}}
   output:
     # Form 1040N line 18, 4 x $134.
     ne_exemptions: 536.0000
 
 - name: Four Nebraska exemptions in 2019
   period: 2019
-  input: {state_code: NE, tax_unit_size: 4}
+  input: *joint_four
   output:
     # Form 1040N line 18, 4 x $137.
     ne_exemptions: 548.0000
 
 - name: Four Nebraska exemptions in 2020
   period: 2020
-  input: {state_code: NE, tax_unit_size: 4}
+  input: *joint_four
   output:
     # Form 1040N line 18, 4 x $140.
     ne_exemptions: 560.0000
 
 - name: Four Nebraska exemptions retain the 2021 rate
   period: 2021
-  input: {state_code: NE, tax_unit_size: 4}
+  input: *joint_four
   output:
     # 4 x $142.
     ne_exemptions: 568.0000
@@ -75,10 +83,17 @@
 - name: Nebraska tax after four exemptions in 2020
   period: 2020
   input:
-    state_code: NE
-    tax_unit_size: 4
-    ne_income_tax_before_credits: 900
-    income_tax_before_credits: 1_000
+    people:
+      head: {age: 40, employment_income: 80_000}
+      spouse: {age: 38}
+      child: {age: 8}
+      teenager: {age: 17}
+    tax_units:
+      family:
+        members: [head, spouse, child, teenager]
+        ne_income_tax_before_credits: 900
+        income_tax_before_credits: 1_000
+    households: {home: {members: [head, spouse, child, teenager], state_code: NE}}
   output:
     # $900 - 4 x $140.
     ne_income_tax_before_refundable_credits: 340.0000

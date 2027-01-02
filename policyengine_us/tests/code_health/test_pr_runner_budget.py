@@ -164,6 +164,8 @@ def test_publish_waits_for_every_release_suite():
     assert set(needs(PUSH_JOBS["Publish"])) == {
         "ReleaseLock",
         "ReleaseLockTests",
+        "Lint",
+        "SystemCA",
         "Baseline",
         "HouseholdAPIPartners",
         "Contrib",
@@ -182,6 +184,33 @@ def test_publish_waits_for_every_release_suite():
         # Only the collector runs after a failure, to report it.
         if name not in ("ReleaseLockTests", "Rest"):
             assert job["if"] == RELEASE_ONLY, name
+
+
+def test_formatting_and_the_certificate_guard_fail_releases_separately():
+    # Each job shows its own name and ends with the one check it is named for,
+    # on the release commit, beside the other, with pull requests' uv and command.
+    pr = {step["name"]: step for step in action("pr-validation")}
+    for job, shown, check, command in (
+        ("Lint", "Lint", "Check formatting", "ruff format --check ."),
+        (
+            "SystemCA",
+            "System certificate guard",
+            "Test system certificate trust guard",
+            "python -m unittest discover -s .github/tests -p test_system_ca.py -v",
+        ),
+    ):
+        assert PUSH_JOBS[job].get("name", job) == shown
+        assert needs(PUSH_JOBS[job]) == ["ReleaseLock"]
+        checkout, uv, install, last = PUSH_JOBS[job]["steps"]
+        assert checkout == {"uses": "actions/checkout@v6"}
+        assert set(uv) == {"name", "uses", "with"}
+        assert uv == pr["Install uv"]
+        assert install == {
+            "name": "Install dependencies",
+            "run": "uv sync --locked --extra dev",
+        }
+        assert last == {"name": check, "run": f"uv run --no-sync {command}"}
+        assert pr[check]["run"] == last["run"]
 
 
 def test_yaml_suites_run_two_memory_aware_workers_per_runner():

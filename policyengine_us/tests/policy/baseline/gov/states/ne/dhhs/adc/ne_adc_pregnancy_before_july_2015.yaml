@@ -2,14 +2,11 @@
 # the expected birth month and the preceding three months.
 # 468 NAC 3-006 (July 8, 2014) includes the unborn child from month six.
 # https://dhhs.ne.gov/Documents/Title-468-Complete.pdf#page=119
-# Through June the model retains 55% of $541 ($297.55) or $667 ($366.85).
-# July and August use form 468-000-322: $222, $293 or $364 for one to three.
+# Through August use form 468-000-322, $222, $293 or $364 for one to three.
 # From September LB607 pays 55% of $541, $667 or $793 ($436.15 for three),
 # rounded down to $297, $366 or $436.
 # The form of July 8, 2014 (https://dhhs.ne.gov/Documents/468-000-322.pdf) was
 # the lawful maximum from January on, and the unborn child counted then too.
-# Where the expected year isn't the lawful one, "By law" gives the lawful
-# amount and the reason.
 - name: A - April pregnancy starts qualifying in September
   period: 2015
   absolute_error_margin: 0.01
@@ -90,7 +87,7 @@
   output:
     ne_adc_eligible: {2015-02: false, 2015-03: true, 2015-06: true, 2015-07: false}
     # By law $1,172: 4 × $293, the maximum for two before September 2015.
-    ne_adc: {2015: 1_190.20}  # 4 × $297.55
+    ne_adc: {2015: 1_172}
 
 - name: D - Month eight in July implies month six in May
   period: 2015
@@ -110,7 +107,7 @@
   output:
     ne_adc_eligible: {2015-04: false, 2015-05: true, 2015-08: true, 2015-09: false}
     # By law $1,172: 4 × $293. May and June had the same maximum for two.
-    ne_adc: {2015: 1_181.10}  # 2 × $297.55 + 2 × $293
+    ne_adc: {2015: 1_172}
 
 - name: E - Married adults qualify from September
   period: 2015
@@ -136,10 +133,10 @@
     <<: *single
     people: {woman: *adult}
   output: &unknown
-    ne_adc_eligible: {2015-01: true, 2015-06: true, 2015-07: false}
+    ne_adc_eligible: {2015-01: false, 2015-06: false, 2015-07: false}
     # By law $0: aid needs a verified month of birth (43-504(2)), and none is
     # given. With one it covers at most four months.
-    ne_adc: {2015: 1_785.30}  # 6 × $297.55
+    ne_adc: {2015: 0}
 
 - name: Zero in every month gives no timing information
   period: 2015
@@ -182,9 +179,9 @@
           2015-11: 6
           2015-12: 6
   output:
-    ne_adc_eligible: {2015-01: true, 2015-06: true, 2015-07: false, 2015-08: false, 2015-09: false}
+    ne_adc_eligible: {2015-01: true, 2015-06: false, 2015-07: false, 2015-08: false, 2015-09: false}
     # By law $1,172: 4 × $293 for January to April, the month of birth.
-    ne_adc: {2015: 1_785.30}  # 6 × $297.55 + 6 × $0 since month nine was April
+    ne_adc: {2015: 1_172}
 
 - name: A four-year-old qualifies the unit independently
   period: 2015
@@ -201,7 +198,7 @@
     ne_adc_eligible: {2015-06: true, 2015-07: true, 2015-08: true, 2015-09: true}
     # By law $4,088: 8 × $293 + 4 × $436. The maximum for two was $293 from
     # January on.
-    ne_adc: {2015: 4_531.10}  # 6 × $366.85 + 2 × $293 + 4 × $436
+    ne_adc: {2015: 4_088}
 
 - name: An 18-year-old secondary school pupil qualifies the unit
   period: 2015
@@ -218,7 +215,7 @@
   # January on.
   output: *two_all_year
 
-- name: A pregnant 17-year-old qualifies as a child
+- name: A pregnant 17-year-old alone qualifies only through the unborn child
   period: 2015
   absolute_error_margin: 0.01
   input:
@@ -226,10 +223,10 @@
     people:
       woman: {<<: *april, age: {2015: 17}}
   output:
-    ne_adc_eligible: {2015-01: true, 2015-06: true, 2015-07: true, 2015-08: true, 2015-09: true}
+    ne_adc_eligible: {2015-01: false, 2015-06: false, 2015-07: false, 2015-08: false, 2015-09: true}
     # By law $1,464: 4 × $366. Alone in the home she isn't a dependent child
     # herself (468 NAC 2-006.01), so aid starts with the unborn child in month six.
-    ne_adc: {2015: 3_693.30}  # 6 × $297.55 + 2 × $222 + 4 × $366
+    ne_adc: {2015: 1_464}
 
 - name: April pregnancy in 2016 still qualifies from September
   period: 2016
@@ -274,9 +271,9 @@
       one: {members: [first], state_code: {2015: NE}}
       two: {members: [second], state_code: {2015: NE}}
   output:
-    ne_adc_eligible: {2015-06: [false, true], 2015-08: [false, false], 2015-09: [true, false]}
+    ne_adc_eligible: {2015-06: [false, false], 2015-08: [false, false], 2015-09: [true, false]}
     # By law $1,464 and $0: the second woman gives no month of birth.
-    ne_adc: {2015: [1_464, 1_785.30]}  # 4 × $366 and 6 × $297.55
+    ne_adc: {2015: [1_464, 0]}  # 4 × $366 and no verified month
 
 - name: Undated pregnancy first and April pregnancy second
   period: 2015
@@ -285,9 +282,9 @@
     <<: *neighbors
     people: {first: *adult, second: *april}
   output:
-    ne_adc_eligible: {2015-06: [true, false], 2015-08: [false, false], 2015-09: [false, true]}
+    ne_adc_eligible: {2015-06: [false, false], 2015-08: [false, false], 2015-09: [false, true]}
     # By law $0 and $1,464: the first woman gives no month of birth.
-    ne_adc: {2015: [1_785.30, 1_464]}  # 6 × $297.55 and 4 × $366
+    ne_adc: {2015: [0, 1_464]}  # No verified month and 4 × $366
 
 - name: Neighbors reach month six in September and March respectively
   period: 2015
@@ -309,10 +306,10 @@
       2015-08: [false, false]
       2015-09: [true, false]
     # By law $1,464 and $1,172: March to June pay 4 × $293 for two.
-    ne_adc: {2015: [1_464, 1_190.20]}  # 4 × $366 and 4 × $297.55
+    ne_adc: {2015: [1_464, 1_172]}  # 4 × $366 and 4 × $293
 
 # In each pair A receives 4 × $366 = $1,464 for September to December.
-# F and G exclude January only. February to June pay 5 × $297.55 = $1,487.75.
+# F and G reach month six in March and month nine in June.
 - name: F - Sparse entry of four in January alone
   period: 2015
   absolute_error_margin: 0.01
@@ -323,9 +320,9 @@
         <<: *adult
         current_pregnancy_month: {2015-01: 4}
   output: &after_january
-    ne_adc_eligible: {2015-01: false, 2015-02: true, 2015-06: true, 2015-07: false}
+    ne_adc_eligible: {2015-01: false, 2015-02: false, 2015-06: true, 2015-07: false}
     # By law $1,172: 4 × $293 for March to June. February is month five.
-    ne_adc: {2015: 1_487.7500}
+    ne_adc: {2015: 1_172}
 
 - name: F - Sparse entry of four before A
   period: 2015
@@ -336,12 +333,12 @@
   output:
     ne_adc_eligible:
       2015-01: [false, false]
-      2015-02: [true, false]
+      2015-02: [false, false]
       2015-06: [true, false]
       2015-07: [false, false]
       2015-09: [false, true]
     # By law $1,172 and $1,464: F gets 4 × $293 for March to June.
-    ne_adc: {2015: [1_487.7500, 1_464]}  # A gets 4 × $366
+    ne_adc: {2015: [1_172, 1_464]}  # A gets 4 × $366
 
 - name: F - Sparse entry of four after A
   period: 2015
@@ -352,12 +349,12 @@
   output:
     ne_adc_eligible:
       2015-01: [false, false]
-      2015-02: [false, true]
+      2015-02: [false, false]
       2015-06: [false, true]
       2015-07: [false, false]
       2015-09: [true, false]
     # By law $1,464 and $1,172: F gets 4 × $293 for March to June.
-    ne_adc: {2015: [1_464, 1_487.7500]}  # A gets 4 × $366
+    ne_adc: {2015: [1_464, 1_172]}  # A gets 4 × $366
 
 - name: G - Sparse entry of four for the year repeats every month
   period: 2015
@@ -371,7 +368,7 @@
   # By law $1,172: 4 × $293 for March to June. February is month five.
   output: *after_january
 
-# H reaches month nine in July alone. Beside A the missing July entry is zero.
+# H reaches month nine in July.
 - name: H - Sparse entry of five in March alone
   period: 2015
   absolute_error_margin: 0.01
@@ -384,7 +381,7 @@
   output:
     ne_adc_eligible: {2015-01: false, 2015-03: false, 2015-04: true, 2015-06: true, 2015-07: true}
     # By law $1,172: 4 × $293 for April to July.
-    ne_adc: {2015: 1_185.6500}  # 3 × $297.55 + $293
+    ne_adc: {2015: 1_172}
 
 - name: H - Sparse entry of five in March beside A
   period: 2015
@@ -397,13 +394,12 @@
       2015-03: [false, false]
       2015-04: [true, false]
       2015-06: [true, false]
-      2015-07: [false, false]
+      2015-07: [true, false]
       2015-09: [false, true]
     # By law $1,172 and $1,464: H gets 4 × $293 for April to July, as alone.
-    # Beside A the model loses July.
-    ne_adc: {2015: [892.6500, 1_464]}  # 3 × $297.55 and 4 × $366
+    ne_adc: {2015: [1_172, 1_464]}  # A gets 4 × $366
 
-# I qualifies in January and keeps February to June. 6 × $297.55 = $1,785.30.
+# I qualifies from January through April.
 - name: I - Sparse entry of six before A
   period: 2015
   absolute_error_margin: 0.01
@@ -418,11 +414,11 @@
     ne_adc_eligible:
       2015-01: [true, false]
       2015-02: [true, false]
-      2015-06: [true, false]
+      2015-06: [false, false]
       2015-07: [false, false]
       2015-09: [false, true]
     # By law $1,172 and $1,464: I gets 4 × $293 for January to April, the month of birth.
-    ne_adc: {2015: [1_785.3000, 1_464]}  # A gets 4 × $366
+    ne_adc: {2015: [1_172, 1_464]}  # A gets 4 × $366
 
 - name: I - Sparse entry of six after A
   period: 2015
@@ -434,11 +430,11 @@
     ne_adc_eligible:
       2015-01: [false, true]
       2015-02: [false, true]
-      2015-06: [false, true]
+      2015-06: [false, false]
       2015-07: [false, false]
       2015-09: [true, false]
     # By law $1,464 and $1,172: I gets 4 × $293 for January to April, the month of birth.
-    ne_adc: {2015: [1_464, 1_785.3000]}  # A gets 4 × $366
+    ne_adc: {2015: [1_464, 1_172]}  # A gets 4 × $366
 
 # J advances from six in January to nine in April. July through December pay $0.
 - name: J - Sparse entry of six in January alone
@@ -448,11 +444,11 @@
     <<: *single
     people: {woman: *january_six}
   output:
-    ne_adc_eligible: {2015-01: true, 2015-02: true, 2015-06: true, 2015-07: false, 2015-12: false}
+    ne_adc_eligible: {2015-01: true, 2015-02: true, 2015-06: false, 2015-07: false, 2015-12: false}
     # By law $1,172: 4 × $293 for January to April, the month of birth.
-    ne_adc: {2015: 1_785.3000}  # 6 × $297.55 + 6 × $0
+    ne_adc: {2015: 1_172}
 
-# K reaches six in March and keeps June. March to June pay 4 × $297.55 = $1,190.20.
+# K reaches six in March and keeps June.
 - name: K - Sparse entry of eight in May beside A
   period: 2015
   absolute_error_margin: 0.01
@@ -472,9 +468,9 @@
       2015-07: [false, false]
       2015-09: [false, true]
     # By law $1,172 and $1,464: K gets 4 × $293 for March to June.
-    ne_adc: {2015: [1_190.2000, 1_464]}  # A gets 4 × $366
+    ne_adc: {2015: [1_172, 1_464]}  # A gets 4 × $366
 
-- name: L - A child turning 18 in July qualifies the home through June
+- name: L - A child turning 18 in July qualifies the home through July
   keywords: [monthly_age]
   absolute_error_margin: 0.001
   period: 2015
@@ -510,10 +506,10 @@
     households:
       home: {members: [parent, child], state_code: {2015: NE}}
   output:
-    ne_adc_eligible: &through_june {2015-01: true, 2015-06: true, 2015-07: false, 2015-09: true}
+    ne_adc_eligible: &through_july {2015-01: true, 2015-06: true, 2015-07: true, 2015-09: true}
     # By law $3,515: 7 × $293 for two + 4 × $366. July, the month of the 18th
     # birthday, counts.
-    ne_adc: {2015: 3_249.3000}  # 6 × $297.55 + 4 × $366 as July's four reaches six
+    ne_adc: {2015: 3_515}
 
 - name: M - After the July birthday pregnancy month six qualifies the home
   keywords: [monthly_age]
@@ -528,10 +524,10 @@
         is_tax_unit_head: {2015: true}
       child: *july_birthday
   output:
-    ne_adc_eligible: &birthday_gap {2015-01: true, 2015-06: true, 2015-07: false, 2015-08: false, 2015-09: true}
+    ne_adc_eligible: {2015-01: true, 2015-06: true, 2015-07: true, 2015-08: false, 2015-09: true}
     # By law $3,515: 7 × $293 for two + 4 × $366. July, the month of the 18th
     # birthday, counts.
-    ne_adc: {2015: 3_249.3000}  # 6 × $297.55 + 4 × $366
+    ne_adc: {2015: 3_515}
 
 - name: N - A child turning 18 in April qualifies the home through April
   keywords: [monthly_age]
@@ -552,9 +548,9 @@
     # 468 NAC 2-007 counts the month of the 18th birthday.
     ne_adc_eligible: {2015-03: true, 2015-04: true, 2015-05: false, 2015-06: false, 2015-07: false, 2015-09: true}
     # By law $2,636: 4 × $293 for two + 4 × $366.
-    ne_adc: {2015: 2_654.2000}  # 4 × $297.55 + 4 × $366
+    ne_adc: {2015: 2_636}
 
-- name: O - A secondary school student turning 19 in July qualifies the home through June
+- name: O - A secondary school student turning 19 in July qualifies the home through July
   keywords: [monthly_age]
   absolute_error_margin: 0.001
   period: 2015
@@ -582,12 +578,12 @@
           2015-11: 19
           2015-12: 19
   output:
-    ne_adc_eligible: *through_june
+    ne_adc_eligible: *through_july
     # By law $3,515: 7 × $293 for two + 4 × $366. July, the month of the 19th
     # birthday, counts.
-    ne_adc: {2015: 3_249.3000}  # 6 × $297.55 + 4 × $366 as July's four reaches six
+    ne_adc: {2015: 3_515}
 
-- name: P - A pregnant teenager qualifies herself until turning 18 in July
+- name: P - A pregnant teenager alone turns 18 in July and qualifies in September
   keywords: [monthly_age]
   absolute_error_margin: 0.001
   period: 2015
@@ -602,10 +598,10 @@
     tax_units:
       tax: {members: [woman]}
   output:
-    ne_adc_eligible: *birthday_gap
+    ne_adc_eligible: {2015-01: false, 2015-06: false, 2015-07: false, 2015-08: false, 2015-09: true}
     # By law $1,464: 4 × $366. Alone in the home a 17-year-old isn't a dependent
     # child herself (468 NAC 2-006.01), so nothing is due before month six.
-    ne_adc: {2015: 3_249.3000}  # 6 × $297.55 + 4 × $366
+    ne_adc: {2015: 1_464}
 
 - name: Q - Yearly age 18 applies when monthly age is missing
   keywords: [monthly_age]
@@ -638,8 +634,6 @@
           2015-06: 18
   output:
     ne_adc_eligible: {2015-01: false, 2015-06: false, 2015-07: false, 2015-09: true}
-    # By law $1,757: $293 for two + 4 × $366. Somebody who is 18 in all twelve
-    # months turned 18 in January, and the month of the birthday counts.
     ne_adc: {2015: 1_464.0000}  # 4 × $366
 
 - name: S - The July birthday qualifies only the first home
@@ -660,11 +654,11 @@
   output:
     ne_adc_eligible:
       2015-06: [true, false]
-      2015-07: [false, false]
+      2015-07: [true, false]
       2015-09: [true, true]
     # By law $3,515 and $1,464: the family gets 7 × $293 + 4 × $366. July, the
     # month of the 18th birthday, counts.
-    ne_adc: {2015: [3_249.3000, 1_464.0000]}  # 6 × $297.55 + 4 × $366, then 4 × $366
+    ne_adc: {2015: [3_515, 1_464]}  # Second home gets 4 × $366
 
 - name: T - The July birthday qualifies only the second home
   keywords: [monthly_age]
@@ -684,11 +678,11 @@
   output:
     ne_adc_eligible:
       2015-06: [false, true]
-      2015-07: [false, false]
+      2015-07: [false, true]
       2015-09: [true, true]
     # By law $1,464 and $3,515: the family gets 7 × $293 + 4 × $366. July, the
     # month of the 18th birthday, counts.
-    ne_adc: {2015: [1_464.0000, 3_249.3000]}  # 4 × $366, then 6 × $297.55 + 4 × $366
+    ne_adc: {2015: [1_464, 3_515]}  # First home gets 4 × $366
 
 - name: U - A June birthday keeps June, for 18 and for 19 in secondary school
   keywords: [monthly_age]
@@ -737,7 +731,7 @@
       2015-07: [false, false, false]
       2015-09: [true, true, true]
     # By law $1,464, $3,222 and $3,222: each family gets 6 × $293 + 4 × $366.
-    ne_adc: {2015: [1_464.0000, 3_249.3000, 3_249.3000]}  # 4 × $366, then 6 × $297.55 + 4 × $366 twice
+    ne_adc: {2015: [1_464, 3_222, 3_222]}  # First home gets 4 × $366
 
 - name: V - A June birthday beside a woman without a child, the family first
   keywords: [monthly_age]
@@ -757,10 +751,10 @@
       single: {members: [woman], state_code: {2015: NE}}
   output:
     # By law $3,222 and $1,464: the family gets 6 × $293 + 4 × $366.
-    ne_adc: {2015: [3_249.3000, 1_464.0000]}  # 6 × $297.55 + 4 × $366, then 4 × $366
+    ne_adc: {2015: [3_222, 1_464]}  # Second home gets 4 × $366
 
 # W has one in January, three in March and five in May, so June is month six.
-# June pays $297.55 and months seven through nine run from July to September.
+# Months seven through nine run from July to September.
 - name: W - One, three and five in January, March and May alone
   period: 2015
   absolute_error_margin: 0.001
@@ -773,10 +767,9 @@
   output:
     ne_adc_eligible: {2015-01: false, 2015-02: false, 2015-04: false, 2015-05: false, 2015-06: true, 2015-07: true}
     # By law $1,245: 3 × $293 + $366. June had the same maximum for two as July.
-    ne_adc: {2015: 1_249.5500}  # $297.55 + 2 × $293 + $366
+    ne_adc: {2015: 1_245}
 
 # X advances from three in April to six in July and nine in October alone.
-# Beside W the missing May entry becomes zero, leaving only May and June.
 - name: X - One and three in February and April alone
   period: 2015
   absolute_error_margin: 0.001
@@ -787,12 +780,12 @@
         <<: *adult
         current_pregnancy_month: {2015-02: 1, 2015-04: 3}
   output:
-    ne_adc_eligible: {2015-01: false, 2015-02: false, 2015-03: false, 2015-04: false, 2015-05: true, 2015-06: true, 2015-07: true}
+    ne_adc_eligible: {2015-01: false, 2015-02: false, 2015-03: false, 2015-04: false, 2015-05: false, 2015-06: false, 2015-07: true}
     # By law $1,318: 2 × $293 + 2 × $366 for July to October. May and June are
     # months four and five.
-    ne_adc: {2015: 1_913.1000}  # 2 × $297.55 + 2 × $293 + 2 × $366
+    ne_adc: {2015: 1_318}
 
-- name: W before X - W advances through September and X stops in June
+- name: W before X - W advances through September and X through October
   period: 2015
   absolute_error_margin: 0.001
   input:
@@ -800,10 +793,10 @@
     people: {first: *odd_months, second: *even_months}
   output:
     # By law $1,245 and $1,318: W gets 3 × $293 + $366, and X 2 × $293 + 2 × $366
-    # for July to October, as alone. Beside W the model loses those months.
-    ne_adc: {2015: [1_249.5500, 595.1000]}  # $297.55 + 2 × $293 + $366 and 2 × $297.55
+    # for July to October, as alone.
+    ne_adc: {2015: [1_245, 1_318]}
 
-- name: W after X - X stops in June and W advances through September
+- name: W after X - X advances through October and W through September
   period: 2015
   absolute_error_margin: 0.001
   input:
@@ -811,8 +804,8 @@
     people: {first: *even_months, second: *odd_months}
   output:
     # By law $1,318 and $1,245: X gets 2 × $293 + 2 × $366 for July to October, as
-    # alone, and W 3 × $293 + $366. Beside W the model loses those months of X.
-    ne_adc: {2015: [595.1000, 1_249.5500]}  # 2 × $297.55 and $297.55 + 2 × $293 + $366
+    # alone, and W 3 × $293 + $366.
+    ne_adc: {2015: [1_318, 1_245]}
 
 - name: Y - Before 2015 a family with entered answers still gets a result
   period: 2014-06

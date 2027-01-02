@@ -1,0 +1,266 @@
+# 7 CFR 273.24(b)(3): a State may measure the three-year period with a fixed
+# clock. Where a State's own 36-month period starts, the count is zero for
+# everybody (fixed_period_start_states). The maximum for one person is $298 a
+# month through September 2026 and $306 from October 2026.
+- name: Case 1, Rhode Island's new period from September 1, 2026, without a count.
+  period: 2026
+  input:
+    age: 30
+    state_code: RI
+  output:
+    # $298 + 2 x $306 = $910.
+    snap:
+      2026-08: 0
+      2026-09: 298
+      2026-10: 306
+      2026-11: 306
+      2026-12: 0
+      2026: 910
+
+- name: Case 2, Rhode Island with three months used before 2026.
+  period: 2026
+  input:
+    age: 30
+    state_code: RI
+    snap_abawd_countable_months_used: 3
+  output:
+    snap:
+      2026-08: 0
+      2026-09: 298
+      2026-12: 0
+      2026: 910
+
+- name: Case 3, Rhode Island with no month used before 2026.
+  period: 2026
+  input:
+    age: 30
+    state_code: RI
+    snap_abawd_countable_months_used: 0
+  output:
+    # 3 x $298 from January and $910 from September = $1,804.
+    snap:
+      2026-01: 298
+      2026-03: 298
+      2026-04: 0
+      2026-08: 0
+      2026-09: 298
+      2026-11: 306
+      2026-12: 0
+      2026: 1804
+
+- name: Case 4, December requested first.
+  period: 2026
+  input:
+    age: 30
+    state_code: RI
+  output:
+    # September through November use the three months.
+    snap:
+      2026-12: 0
+
+- name: Case 5, Enough work hours in Rhode Island don't depend on the period.
+  period: 2026
+  input:
+    age: 30
+    state_code: RI
+    weekly_hours_worked_before_lsr: 18.5
+  output:
+    # 9 x $298 + 3 x $306 = $3,600.
+    snap:
+      2026: 3600
+
+- name: Case 6, Rhode Island beside a Texan with a count.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 30
+      second:
+        age: 30
+        snap_abawd_countable_months_used: 0
+    spm_units: &two_homes
+      first_unit: {members: [first]}
+      second_unit: {members: [second]}
+    tax_units: *two_homes
+    families: *two_homes
+    households:
+      first_unit: {members: [first], state_code: RI}
+      second_unit: {members: [second], state_code: TX}
+  output:
+    snap:
+      2026-01: [0, 298]
+      2026-09: [298, 0]
+      2026: [910, 894]
+
+- name: Case 7, a Texan with a count beside Rhode Island.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 30
+        snap_abawd_countable_months_used: 0
+      second:
+        age: 30
+    spm_units: *two_homes
+    tax_units: *two_homes
+    families: *two_homes
+    households:
+      first_unit: {members: [first], state_code: TX}
+      second_unit: {members: [second], state_code: RI}
+  output:
+    snap:
+      2026-01: [298, 0]
+      2026-09: [0, 298]
+      2026: [894, 910]
+
+- name: Case 8, Louisiana's period from April and Maryland's from July 2026.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 30
+      second:
+        age: 30
+    spm_units: *two_homes
+    tax_units: *two_homes
+    families: *two_homes
+    households:
+      first_unit: {members: [first], state_code: LA}
+      second_unit: {members: [second], state_code: MD}
+  output:
+    # 3 x $298 = $894 each.
+    snap:
+      2026-03: [0, 0]
+      2026-04: [298, 0]
+      2026-06: [298, 0]
+      2026-07: [0, 298]
+      2026-09: [0, 298]
+      2026-10: [0, 0]
+      2026: [894, 894]
+
+- name: Case 9, Georgia's period from December 2026.
+  period: 2026
+  input:
+    age: 30
+    state_code: GA
+  output:
+    snap:
+      2026-11: 0
+      2026-12: 306
+      2026: 306
+
+- name: Case 10, Illinois, Pennsylvania and Washington start a period in January 2027.
+  period: 2027
+  input:
+    people:
+      first:
+        age: 30
+      second:
+        age: 30
+      third:
+        age: 30
+      fourth:
+        age: 30
+    spm_units: &four_homes
+      first_unit: {members: [first]}
+      second_unit: {members: [second]}
+      third_unit: {members: [third]}
+      fourth_unit: {members: [fourth]}
+    tax_units: *four_homes
+    families: *four_homes
+    households:
+      first_unit: {members: [first], state_code: IL}
+      second_unit: {members: [second], state_code: PA}
+      third_unit: {members: [third], state_code: WA}
+      fourth_unit: {members: [fourth], state_code: TX}
+  output:
+    # 3 x $306 = $918. Texas has no statewide period.
+    snap:
+      2027-01: [306, 306, 306, 0]
+      2027-03: [306, 306, 306, 0]
+      2027-04: [0, 0, 0, 0]
+      2027: [918, 918, 918, 0]
+
+- name: Case 11, Rhode Island's period of September 2023 after the count restarts in July.
+  period: 2023
+  input:
+    age: 30
+    state_code: RI
+  output:
+    # July and August count toward the old period, September to November
+    # toward the new one: 3 x $281 + 2 x $291.
+    snap:
+      2023-07: 281
+      2023-08: 281
+      2023-09: 281
+      2023-10: 291
+      2023-11: 291
+      2023-12: 0
+
+- name: Case 12, a Washingtonian whose March doesn't count beside one without an entry.
+  period: 2027
+  input:
+    people:
+      first:
+        age: 30
+        is_snap_abawd_countable_month: {2027-03: false}
+      second:
+        age: 30
+    spm_units: *two_homes
+    tax_units: *two_homes
+    families: *two_homes
+    households:
+      first_unit: {members: [first], state_code: WA}
+      second_unit: {members: [second], state_code: WA}
+  output:
+    # The period starts in January. The first one's third countable month is
+    # April: 4 x $306 = $1,224. The second one's is March: 3 x $306 = $918.
+    snap:
+      2027-03: [306, 306]
+      2027-04: [306, 0]
+      2027-05: [0, 0]
+      2027: [1224, 918]
+
+- name: Case 13, a Washingtonian without an entry beside one whose March counts.
+  period: 2027
+  input:
+    people:
+      first:
+        age: 30
+      second:
+        age: 30
+        is_snap_abawd_countable_month: {2027-03: true}
+    spm_units: *two_homes
+    tax_units: *two_homes
+    families: *two_homes
+    households:
+      first_unit: {members: [first], state_code: WA}
+      second_unit: {members: [second], state_code: WA}
+  output:
+    snap:
+      2027-03: [306, 306]
+      2027-04: [0, 0]
+      2027: [918, 918]
+
+- name: Case 14, two Texans, and only the first one's March doesn't count.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 30
+        snap_abawd_countable_months_used: 0
+        is_snap_abawd_countable_month: {2026-03: false}
+      second:
+        age: 30
+        snap_abawd_countable_months_used: 0
+    spm_units: *two_homes
+    tax_units: *two_homes
+    families: *two_homes
+    households:
+      first_unit: {members: [first], state_code: TX}
+      second_unit: {members: [second], state_code: TX}
+  output:
+    # 4 x $298 = $1,192 and 3 x $298 = $894.
+    snap:
+      2026-04: [298, 0]
+      2026: [1192, 894]

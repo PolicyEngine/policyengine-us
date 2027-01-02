@@ -21,7 +21,7 @@ class ct_c4k_meets_activity_test(Variable):
         p = parameters(period).gov.states.ct.oec.c4k.age_threshold
         person = spm_unit.members
         # A dependent can also be the parent of a child in care.
-        child = person("ct_c4k_eligible_child", period) & has_parent_ids(
+        child = person("ct_c4k_child_in_care", period) & has_parent_ids(
             person, period.this_year
         )
         parent = is_parent_of_child_in_spm_unit(person, period.this_year, child)

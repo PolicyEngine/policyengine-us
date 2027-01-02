@@ -81,7 +81,11 @@ class state_name(Variable):
                     54: StateName.WV,
                     55: StateName.WI,
                     56: StateName.WY,
+                    66: StateName.GU,
+                    69: StateName.MP,
+                    70: StateName.PW,
                     72: StateName.PR,
+                    78: StateName.VI,
                 }
             )
             .values

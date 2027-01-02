@@ -38,13 +38,15 @@ class self_employed_health_insurance_employer_plan_eligible(Variable):
         "represent every own-business plan for both calculations. "
         "The model assumes a subsidy when a filer has ESI or an employer "
         "offer, and assumes that each joint filer can join the other's plan. "
-        "A plan of a spouse on a separate return counts if "
-        "esi_family_coverage_offered is true for that spouse and both are in "
-        "one marital unit. "
-        "The inputs identify neither the employer maintaining a plan nor its "
-        "subsidy. The model "
-        "cannot distinguish an unsubsidized plan, a spouse's plan the "
-        "taxpayer cannot join, or a parent's plan for a nondependent filer, "
+        "A spouse on another return in the same marital unit bars the "
+        "deduction when their employer plan has esi_family_coverage_offered "
+        "set to true. "
+        "Setting esi_family_coverage_eligible to false for the self-employed "
+        "person or recording a decree of separation for either spouse "
+        "prevents this bar. The inputs identify neither the employer "
+        "maintaining a plan nor its subsidy. The model cannot distinguish "
+        "an unsubsidized plan, a joint filer's plan the other filer cannot "
+        "join, or a parent's plan for a nondependent filer, "
         "such as a 25-year-old. It counts an offer recorded in offered_esi "
         "whether or not the offer is affordable or provides minimum value, "
         "because section 162(l)(2)(B) turns on eligibility to participate. It "
@@ -100,9 +102,13 @@ class self_employed_health_insurance_employer_plan_eligible(Variable):
         # Either joint filer's eligibility bars both filers. A dependent's
         # employer contribution does not establish a parent's access.
         filer_own = own & filer
-        # A spouse on a separate return counts if their plan is open to family.
+        # Section 7703(a)(2) treats spouses separated under a decree as
+        # unmarried. Either person's record settles this for both returns.
+        separated = person.marital_unit.any(person("is_separated_under_decree", period))
         family_plan = filer_own & person("esi_family_coverage_offered", period)
-        spouse_plan = person.marital_unit.any(family_plan) & person(
-            "esi_family_coverage_eligible", period
+        spouse_plan = (
+            person.marital_unit.any(family_plan)
+            & ~separated
+            & person("esi_family_coverage_eligible", period)
         )
         return own | (filer & (person.tax_unit.any(filer_own) | spouse_plan))

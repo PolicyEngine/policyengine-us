@@ -1,0 +1,681 @@
+# Missouri § 1135.025.00: one adult claims care. June: the parent without a
+# job, $768 for three. July: nobody, $536 for two. Other months: the parent
+# on the child's record, $768 - ceil(0.30 * ($1,000 * 0.80 - $204)) = $589,
+# and from October $785 - ceil(0.30 * ($800 - $209)) = $607.
+# 7 * $589 + $768 + $536 + 3 * $607 = $7,248.
+- name: Missouri answers for June and July leave the later months unanswered
+  period: 2025
+  input:
+    people:
+      grandparent1: {age: 52, person_id: 4}
+      earner1: {age: 25, person_id: 1, is_part_time_college_student: true, employment_income_before_lsr: 12_000, weekly_hours_worked_before_lsr: 15, snap_under_six_care: {2025-07: "NO"}}
+      jobless1: {age: 24, person_id: 2, is_part_time_college_student: true, snap_under_six_care: {2025-06: "YES", 2025-07: "NO"}}
+      child1: {age: 3, person_id: 3, parent_1_id: 1}
+    marital_units:
+      marital_unit1: {members: [grandparent1]}
+      marital_unit2: {members: [earner1]}
+      marital_unit3: {members: [jobless1]}
+      marital_unit4: {members: [child1]}
+    families:
+      family1: {members: [grandparent1, earner1, jobless1, child1]}
+    tax_units:
+      tax_unit1: {members: [grandparent1]}
+      tax_unit2: {members: [earner1, child1]}
+      tax_unit3: {members: [jobless1]}
+    spm_units:
+      spm_unit1: {members: [grandparent1, earner1, jobless1, child1], tanf: 0}
+    households:
+      household1: {members: [grandparent1, earner1, jobless1, child1], state_code: MO}
+  output:
+    snap: {2025-05: 589, 2025-06: 768, 2025-07: 536, 2025-08: 589, 2025: 7_248}
+
+# KEESM 2531. The parent on the child's record gets
+# $536 - ceil(0.30 * ($1,950 * 0.80 - $204)) = $129, and from October
+# $546 - ceil(0.30 * ($1,560 - $209)) = $140. The parent without a job gets
+# $536 in May and August. 7 * $129 + 2 * $536 + 3 * $140 = $2,395.
+- name: Kansas answers for May and August count in those months only
+  period: 2025
+  input:
+    people:
+      earner1: {age: 30, person_id: 1, is_part_time_college_student: true, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 15}
+      jobless1: {age: 29, person_id: 2, is_part_time_college_student: true, snap_under_six_care: {2025-05: "YES", 2025-08: "YES"}}
+      child1: {age: 3, person_id: 3, parent_1_id: 1}
+    marital_units:
+      marital_unit1: {members: [earner1]}
+      marital_unit2: {members: [jobless1]}
+      marital_unit3: {members: [child1]}
+    families:
+      family1: {members: [earner1, jobless1, child1]}
+    tax_units:
+      tax_unit1: {members: [earner1, child1]}
+      tax_unit2: {members: [jobless1]}
+    spm_units:
+      spm_unit1: {members: [earner1, jobless1, child1], tanf: 0}
+    households:
+      household1: {members: [earner1, jobless1, child1], state_code: KS}
+  output:
+    snap: {2025-04: 129, 2025-05: 536, 2025-06: 129, 2025-08: 536, 2025-09: 129, 2025: 2_395}
+
+# 7 CFR 273.5(b)(8). The sibling cares for the child except in June.
+# 8 * $768 + $536 + 3 * $785 = $9,035.
+- name: Missouri sibling who declines in June only
+  period: 2025
+  input:
+    people:
+      parent1: {age: 48}
+      sibling1: {age: 24, is_part_time_college_student: true, snap_under_six_care: {2025-06: "NO"}}
+      child1: {age: 4}
+    marital_units:
+      marital_unit1: {members: [parent1]}
+      marital_unit2: {members: [sibling1]}
+      marital_unit3: {members: [child1]}
+    families:
+      family1: {members: [parent1, sibling1, child1]}
+    tax_units:
+      tax_unit1: {members: [parent1, child1]}
+      tax_unit2: {members: [sibling1]}
+    spm_units:
+      spm_unit1: {members: [parent1, sibling1, child1], tanf: 0}
+    households:
+      household1: {members: [parent1, sibling1, child1], state_code: MO}
+  output:
+    snap: {2025-05: 768, 2025-06: 536, 2025-07: 768, 2025: 9_035}
+
+# The same family with the default entered for everybody else, as the
+# website does.
+- name: Missouri sibling who declines in June only beside entered defaults
+  period: 2025
+  input:
+    people:
+      parent1: {age: 48, snap_under_six_care: {2025: "NOT_STATED"}}
+      sibling1: {age: 24, is_part_time_college_student: true, snap_under_six_care: {2025-06: "NO"}}
+      child1: {age: 4, snap_under_six_care: {2025: "NOT_STATED"}}
+    marital_units:
+      marital_unit1: {members: [parent1]}
+      marital_unit2: {members: [sibling1]}
+      marital_unit3: {members: [child1]}
+    families:
+      family1: {members: [parent1, sibling1, child1]}
+    tax_units:
+      tax_unit1: {members: [parent1, child1]}
+      tax_unit2: {members: [sibling1]}
+    spm_units:
+      spm_unit1: {members: [parent1, sibling1, child1], tanf: 0}
+    households:
+      household1: {members: [parent1, sibling1, child1], state_code: MO}
+  output:
+    snap: {2025-05: 768, 2025-06: 536, 2025-07: 768, 2025: 9_035}
+
+# Each family keeps the amount it has alone. YES for the whole year gives
+# 9 * $536 + 3 * $546 = $6,462.
+- name: Care answers for some months stay with each family
+  period: 2025
+  input:
+    people:
+      grandparent1: {age: 52, person_id: 4}
+      earner1: {age: 25, person_id: 1, is_part_time_college_student: true, employment_income_before_lsr: 12_000, weekly_hours_worked_before_lsr: 15, snap_under_six_care: {2025-07: "NO"}}
+      jobless1: {age: 24, person_id: 2, is_part_time_college_student: true, snap_under_six_care: {2025-06: "YES", 2025-07: "NO"}}
+      child1: {age: 3, person_id: 3, parent_1_id: 1}
+      earner2: {age: 30, person_id: 1, is_part_time_college_student: true, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 15}
+      jobless2: {age: 29, person_id: 2, is_part_time_college_student: true, snap_under_six_care: {2025-05: "YES", 2025-08: "YES"}}
+      child2: {age: 3, person_id: 3, parent_1_id: 1}
+      parent3: {age: 48}
+      sibling3: {age: 24, is_part_time_college_student: true, snap_under_six_care: {2025-06: "NO"}}
+      child3: {age: 4}
+      earner4: {age: 30, person_id: 1, is_part_time_college_student: true, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 15}
+      jobless4: {age: 29, person_id: 2, is_part_time_college_student: true, snap_under_six_care: {2025: "YES"}}
+      child4: {age: 3, person_id: 3, parent_1_id: 1}
+    marital_units:
+      marital_unit1: {members: [grandparent1]}
+      marital_unit2: {members: [earner1]}
+      marital_unit3: {members: [jobless1]}
+      marital_unit4: {members: [child1]}
+      marital_unit5: {members: [earner2]}
+      marital_unit6: {members: [jobless2]}
+      marital_unit7: {members: [child2]}
+      marital_unit8: {members: [parent3]}
+      marital_unit9: {members: [sibling3]}
+      marital_unit10: {members: [child3]}
+      marital_unit11: {members: [earner4]}
+      marital_unit12: {members: [jobless4]}
+      marital_unit13: {members: [child4]}
+    families:
+      family1: {members: [grandparent1, earner1, jobless1, child1]}
+      family2: {members: [earner2, jobless2, child2]}
+      family3: {members: [parent3, sibling3, child3]}
+      family4: {members: [earner4, jobless4, child4]}
+    tax_units:
+      tax_unit1: {members: [grandparent1]}
+      tax_unit2: {members: [earner1, child1]}
+      tax_unit3: {members: [jobless1]}
+      tax_unit4: {members: [earner2, child2]}
+      tax_unit5: {members: [jobless2]}
+      tax_unit6: {members: [parent3, child3]}
+      tax_unit7: {members: [sibling3]}
+      tax_unit8: {members: [earner4, child4]}
+      tax_unit9: {members: [jobless4]}
+    spm_units:
+      spm_unit1: {members: [grandparent1, earner1, jobless1, child1], tanf: 0}
+      spm_unit2: {members: [earner2, jobless2, child2], tanf: 0}
+      spm_unit3: {members: [parent3, sibling3, child3], tanf: 0}
+      spm_unit4: {members: [earner4, jobless4, child4], tanf: 0}
+    households:
+      household1: {members: [grandparent1, earner1, jobless1, child1], state_code: MO}
+      household2: {members: [earner2, jobless2, child2], state_code: KS}
+      household3: {members: [parent3, sibling3, child3], state_code: MO}
+      household4: {members: [earner4, jobless4, child4], state_code: KS}
+  output:
+    snap: {2025: [7_248, 2_395, 9_035, 6_462]}
+
+# The same families in the opposite order.
+- name: Care answers for some months stay with each family in the opposite order
+  period: 2025
+  input:
+    people:
+      earner1: {age: 30, person_id: 1, is_part_time_college_student: true, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 15}
+      jobless1: {age: 29, person_id: 2, is_part_time_college_student: true, snap_under_six_care: {2025: "YES"}}
+      child1: {age: 3, person_id: 3, parent_1_id: 1}
+      parent2: {age: 48}
+      sibling2: {age: 24, is_part_time_college_student: true, snap_under_six_care: {2025-06: "NO"}}
+      child2: {age: 4}
+      earner3: {age: 30, person_id: 1, is_part_time_college_student: true, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 15}
+      jobless3: {age: 29, person_id: 2, is_part_time_college_student: true, snap_under_six_care: {2025-05: "YES", 2025-08: "YES"}}
+      child3: {age: 3, person_id: 3, parent_1_id: 1}
+      grandparent4: {age: 52, person_id: 4}
+      earner4: {age: 25, person_id: 1, is_part_time_college_student: true, employment_income_before_lsr: 12_000, weekly_hours_worked_before_lsr: 15, snap_under_six_care: {2025-07: "NO"}}
+      jobless4: {age: 24, person_id: 2, is_part_time_college_student: true, snap_under_six_care: {2025-06: "YES", 2025-07: "NO"}}
+      child4: {age: 3, person_id: 3, parent_1_id: 1}
+    marital_units:
+      marital_unit1: {members: [earner1]}
+      marital_unit2: {members: [jobless1]}
+      marital_unit3: {members: [child1]}
+      marital_unit4: {members: [parent2]}
+      marital_unit5: {members: [sibling2]}
+      marital_unit6: {members: [child2]}
+      marital_unit7: {members: [earner3]}
+      marital_unit8: {members: [jobless3]}
+      marital_unit9: {members: [child3]}
+      marital_unit10: {members: [grandparent4]}
+      marital_unit11: {members: [earner4]}
+      marital_unit12: {members: [jobless4]}
+      marital_unit13: {members: [child4]}
+    families:
+      family1: {members: [earner1, jobless1, child1]}
+      family2: {members: [parent2, sibling2, child2]}
+      family3: {members: [earner3, jobless3, child3]}
+      family4: {members: [grandparent4, earner4, jobless4, child4]}
+    tax_units:
+      tax_unit1: {members: [earner1, child1]}
+      tax_unit2: {members: [jobless1]}
+      tax_unit3: {members: [parent2, child2]}
+      tax_unit4: {members: [sibling2]}
+      tax_unit5: {members: [earner3, child3]}
+      tax_unit6: {members: [jobless3]}
+      tax_unit7: {members: [grandparent4]}
+      tax_unit8: {members: [earner4, child4]}
+      tax_unit9: {members: [jobless4]}
+    spm_units:
+      spm_unit1: {members: [earner1, jobless1, child1], tanf: 0}
+      spm_unit2: {members: [parent2, sibling2, child2], tanf: 0}
+      spm_unit3: {members: [earner3, jobless3, child3], tanf: 0}
+      spm_unit4: {members: [grandparent4, earner4, jobless4, child4], tanf: 0}
+    households:
+      household1: {members: [earner1, jobless1, child1], state_code: KS}
+      household2: {members: [parent2, sibling2, child2], state_code: MO}
+      household3: {members: [earner3, jobless3, child3], state_code: KS}
+      household4: {members: [grandparent4, earner4, jobless4, child4], state_code: MO}
+  output:
+    snap: {2025: [6_462, 9_035, 2_395, 7_248]}
+
+# 7 CFR 273.5(b)(10)(i) needs a child with only one parent in the unit. The
+# older child's second ID is blank, so the dependent's claim for the younger
+# child doesn't make the older child's parent a single parent. The dependent
+# and two children get 9 * $768 + 3 * $785 = $9,267.
+- name: Kansas dependent's claim does not exempt a parent who declines
+  period: 2025
+  input:
+    people:
+      parent1: {age: 38, person_id: 1, tax_unit_role_input: HEAD, is_full_time_college_student: true, snap_under_six_care: {2025: "NO"}}
+      other1: {age: 37, person_id: 2, is_part_time_college_student: true, snap_under_six_care: {2025: "NO"}}
+      student1: {age: 20, person_id: 3, tax_unit_role_input: DEPENDENT, is_part_time_college_student: true, snap_under_six_care: {2025: "YES"}}
+      older1: {age: 8, person_id: 4, tax_unit_role_input: DEPENDENT, parent_1_id: 1}
+      younger1: {age: 3, person_id: 5, tax_unit_role_input: DEPENDENT, parent_1_id: 3, parent_2_id: 9}
+    marital_units:
+      marital_unit1: {members: [parent1]}
+      marital_unit2: {members: [other1]}
+      marital_unit3: {members: [student1]}
+      marital_unit4: {members: [older1]}
+      marital_unit5: {members: [younger1]}
+    families:
+      family1: {members: [parent1, other1, student1, older1, younger1]}
+    tax_units:
+      tax_unit1: {members: [parent1, student1, older1, younger1]}
+      tax_unit2: {members: [other1]}
+    spm_units:
+      spm_unit1: {members: [parent1, other1, student1, older1, younger1], tanf: 0}
+    households:
+      household1: {members: [parent1, other1, student1, older1, younger1], state_code: KS}
+  output:
+    meets_snap_parent_exception: {2025-06: [false, false, true, false, false]}
+    snap: {2025-06: 768, 2025: 9_267}
+
+# The second ID names nobody at home, so the full-time student is a single
+# parent. Four people get 9 * $975 + 3 * $994 = $11,757.
+- name: Kansas dependent's claim beside a known single parent
+  period: 2025
+  input:
+    people:
+      parent1: {age: 38, person_id: 1, tax_unit_role_input: HEAD, is_full_time_college_student: true, snap_under_six_care: {2025: "NO"}}
+      other1: {age: 37, person_id: 2, is_part_time_college_student: true, snap_under_six_care: {2025: "NO"}}
+      student1: {age: 20, person_id: 3, tax_unit_role_input: DEPENDENT, is_part_time_college_student: true, snap_under_six_care: {2025: "YES"}}
+      older1: {age: 8, person_id: 4, tax_unit_role_input: DEPENDENT, parent_1_id: 1, parent_2_id: 9}
+      younger1: {age: 3, person_id: 5, tax_unit_role_input: DEPENDENT, parent_1_id: 3, parent_2_id: 9}
+    marital_units:
+      marital_unit1: {members: [parent1]}
+      marital_unit2: {members: [other1]}
+      marital_unit3: {members: [student1]}
+      marital_unit4: {members: [older1]}
+      marital_unit5: {members: [younger1]}
+    families:
+      family1: {members: [parent1, other1, student1, older1, younger1]}
+    tax_units:
+      tax_unit1: {members: [parent1, student1, older1, younger1]}
+      tax_unit2: {members: [other1]}
+    spm_units:
+      spm_unit1: {members: [parent1, other1, student1, older1, younger1], tanf: 0}
+    households:
+      household1: {members: [parent1, other1, student1, older1, younger1], state_code: KS}
+  output:
+    meets_snap_parent_exception: {2025-06: [true, false, true, false, false]}
+    snap: {2025-06: 975, 2025: 11_757}
+
+# Georgia § 3245: one parent claims for one child. Both IDs name parents at
+# home, so the parent who files is not a single parent. The dependent and the
+# child get 9 * $546 + 3 * $562 = $6,600.
+- name: Georgia dependent parent claims care and the full-time parent declines
+  period: 2026
+  input:
+    people:
+      head1: {age: 26, person_id: 1, tax_unit_role_input: HEAD, is_full_time_college_student: true, snap_under_six_care: {2026: "NO"}}
+      student1: {age: 23, person_id: 2, tax_unit_role_input: DEPENDENT, is_part_time_college_student: true, snap_under_six_care: {2026: "YES"}}
+      child1: {age: 3, person_id: 3, tax_unit_role_input: DEPENDENT, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      marital_unit1: {members: [head1]}
+      marital_unit2: {members: [student1]}
+      marital_unit3: {members: [child1]}
+    families:
+      family1: {members: [head1, student1, child1]}
+    tax_units:
+      tax_unit1: {members: [head1, student1, child1]}
+    spm_units:
+      spm_unit1: {members: [head1, student1, child1], tanf: 0}
+    households:
+      household1: {members: [head1, student1, child1], state_code: GA}
+  output:
+    meets_snap_parent_exception: {2026-01: [false, true, false]}
+    snap: {2026-01: 546, 2026: 6_600}
+
+# Without the other parent's claim, one filer still stands for a single
+# parent. Two people get the same $6,600.
+- name: Georgia full-time parent declines and the dependent parent gives no answer
+  period: 2026
+  input:
+    people:
+      head1: {age: 26, person_id: 1, tax_unit_role_input: HEAD, is_full_time_college_student: true, snap_under_six_care: {2026: "NO"}}
+      student1: {age: 23, person_id: 2, tax_unit_role_input: DEPENDENT, is_part_time_college_student: true}
+      child1: {age: 3, person_id: 3, tax_unit_role_input: DEPENDENT, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      marital_unit1: {members: [head1]}
+      marital_unit2: {members: [student1]}
+      marital_unit3: {members: [child1]}
+    families:
+      family1: {members: [head1, student1, child1]}
+    tax_units:
+      tax_unit1: {members: [head1, student1, child1]}
+    spm_units:
+      spm_unit1: {members: [head1, student1, child1], tanf: 0}
+    households:
+      household1: {members: [head1, student1, child1], state_code: GA}
+  output:
+    meets_snap_parent_exception: {2026-01: [true, false, false]}
+    snap: {2026-01: 546, 2026: 6_600}
+
+# An eight-year-old without IDs can still have a single parent at home. Four
+# people get $994.
+- name: Georgia full-time parent has an older child without parent IDs
+  period: 2026
+  input:
+    people:
+      head1: {age: 26, person_id: 1, tax_unit_role_input: HEAD, is_full_time_college_student: true, snap_under_six_care: {2026: "NO"}}
+      student1: {age: 23, person_id: 2, tax_unit_role_input: DEPENDENT, is_part_time_college_student: true, snap_under_six_care: {2026: "YES"}}
+      child1: {age: 3, person_id: 3, tax_unit_role_input: DEPENDENT, parent_1_id: 1, parent_2_id: 2}
+      older1: {age: 8, person_id: 4, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      marital_unit1: {members: [head1]}
+      marital_unit2: {members: [student1]}
+      marital_unit3: {members: [child1]}
+      marital_unit4: {members: [older1]}
+    families:
+      family1: {members: [head1, student1, child1, older1]}
+    tax_units:
+      tax_unit1: {members: [head1, student1, child1, older1]}
+    spm_units:
+      spm_unit1: {members: [head1, student1, child1, older1], tanf: 0}
+    households:
+      household1: {members: [head1, student1, child1, older1], state_code: GA}
+  output:
+    meets_snap_parent_exception: {2026-01: [true, true, false, false]}
+    snap: {2026-01: 994}
+
+# The three amounts stay the same in one calculation.
+- name: Georgia claims stay with each family
+  period: 2026
+  input:
+    people:
+      head1: {age: 26, person_id: 1, tax_unit_role_input: HEAD, is_full_time_college_student: true, snap_under_six_care: {2026: "NO"}}
+      student1: {age: 23, person_id: 2, tax_unit_role_input: DEPENDENT, is_part_time_college_student: true, snap_under_six_care: {2026: "YES"}}
+      child1: {age: 3, person_id: 3, tax_unit_role_input: DEPENDENT, parent_1_id: 1, parent_2_id: 2}
+      head2: {age: 26, person_id: 1, tax_unit_role_input: HEAD, is_full_time_college_student: true, snap_under_six_care: {2026: "NO"}}
+      student2: {age: 23, person_id: 2, tax_unit_role_input: DEPENDENT, is_part_time_college_student: true}
+      child2: {age: 3, person_id: 3, tax_unit_role_input: DEPENDENT, parent_1_id: 1, parent_2_id: 2}
+      head3: {age: 26, person_id: 1, tax_unit_role_input: HEAD, is_full_time_college_student: true, snap_under_six_care: {2026: "NO"}}
+      student3: {age: 23, person_id: 2, tax_unit_role_input: DEPENDENT, is_part_time_college_student: true, snap_under_six_care: {2026: "YES"}}
+      child3: {age: 3, person_id: 3, tax_unit_role_input: DEPENDENT, parent_1_id: 1, parent_2_id: 2}
+      older3: {age: 8, person_id: 4, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      marital_unit1: {members: [head1]}
+      marital_unit2: {members: [student1]}
+      marital_unit3: {members: [child1]}
+      marital_unit4: {members: [head2]}
+      marital_unit5: {members: [student2]}
+      marital_unit6: {members: [child2]}
+      marital_unit7: {members: [head3]}
+      marital_unit8: {members: [student3]}
+      marital_unit9: {members: [child3]}
+      marital_unit10: {members: [older3]}
+    families:
+      family1: {members: [head1, student1, child1]}
+      family2: {members: [head2, student2, child2]}
+      family3: {members: [head3, student3, child3, older3]}
+    tax_units:
+      tax_unit1: {members: [head1, student1, child1]}
+      tax_unit2: {members: [head2, student2, child2]}
+      tax_unit3: {members: [head3, student3, child3, older3]}
+    spm_units:
+      spm_unit1: {members: [head1, student1, child1], tanf: 0}
+      spm_unit2: {members: [head2, student2, child2], tanf: 0}
+      spm_unit3: {members: [head3, student3, child3, older3], tanf: 0}
+    households:
+      household1: {members: [head1, student1, child1], state_code: GA}
+      household2: {members: [head2, student2, child2], state_code: GA}
+      household3: {members: [head3, student3, child3, older3], state_code: GA}
+  output:
+    snap: {2026-01: [546, 546, 994]}
+
+# Georgia § 3245: "Only one parent in the AU can claim the status". The blank
+# second ID leaves open whether the dependent is a parent, so the recorded
+# parent keeps the claim. One child gives 9 * $546 + 3 * $562 = $6,600.
+- name: Georgia dependent claims care of a child whose second parent ID is blank
+  period: 2026
+  input:
+    people:
+      parent1: {age: 36, person_id: 1, tax_unit_role_input: HEAD, is_part_time_college_student: true, own_children_in_household: 1, snap_under_six_care: {2026: "NO"}}
+      student1: {age: 33, person_id: 2, tax_unit_role_input: DEPENDENT, is_part_time_college_student: true, own_children_in_household: 1, snap_under_six_care: {2026: "YES"}}
+      child1: {age: 3, person_id: 3, tax_unit_role_input: DEPENDENT, parent_1_id: 1}
+    marital_units:
+      marital_unit1: {members: [parent1]}
+      marital_unit2: {members: [student1]}
+      marital_unit3: {members: [child1]}
+    families:
+      family1: {members: [parent1, student1, child1]}
+    tax_units:
+      tax_unit1: {members: [parent1, student1, child1]}
+    spm_units:
+      spm_unit1: {members: [parent1, student1, child1], tanf: 0}
+    households:
+      household1: {members: [parent1, student1, child1], state_code: GA}
+  output:
+    meets_snap_parent_exception: {2026-01: [true, false, false]}
+    snap: {2026-01: 546, 2026: 6_600}
+
+# With $600 a month of wages: $546 - ceil(0.30 * ($480 - $209)) = $464, and
+# from October $562 - ceil(0.30 * ($480 - $217)) = $483.
+# 9 * $464 + 3 * $483 = $5,625, as without an answer.
+- name: Georgia recorded parent who works keeps the claim while the second ID is blank
+  period: 2026
+  input:
+    people:
+      parent1: {age: 36, person_id: 1, tax_unit_role_input: HEAD, is_part_time_college_student: true, employment_income_before_lsr: 7_200, weekly_hours_worked_before_lsr: 15, snap_under_six_care: {2026: "NO"}}
+      student1: {age: 25, person_id: 2, tax_unit_role_input: DEPENDENT, is_part_time_college_student: true, snap_under_six_care: {2026: "YES"}}
+      child1: {age: 4, person_id: 3, tax_unit_role_input: DEPENDENT, parent_1_id: 1}
+    marital_units:
+      marital_unit1: {members: [parent1]}
+      marital_unit2: {members: [student1]}
+      marital_unit3: {members: [child1]}
+    families:
+      family1: {members: [parent1, student1, child1]}
+    tax_units:
+      tax_unit1: {members: [parent1, student1, child1]}
+    spm_units:
+      spm_unit1: {members: [parent1, student1, child1], tanf: 0}
+    households:
+      household1: {members: [parent1, student1, child1], state_code: GA}
+  output:
+    snap: {2026-01: 464, 2026-10: 483, 2026: 5_625}
+
+# The second ID names the dependent, whose claim now leaves out the worker
+# (7 CFR 273.11(d)). 9 * $546 + 3 * $562 = $6,600.
+- name: Georgia dependent named by the second parent ID replaces the parent who works
+  period: 2026
+  input:
+    people:
+      parent1: {age: 36, person_id: 1, tax_unit_role_input: HEAD, is_part_time_college_student: true, employment_income_before_lsr: 7_200, weekly_hours_worked_before_lsr: 15, snap_under_six_care: {2026: "NO"}}
+      student1: {age: 25, person_id: 2, tax_unit_role_input: DEPENDENT, is_part_time_college_student: true, snap_under_six_care: {2026: "YES"}}
+      child1: {age: 4, person_id: 3, tax_unit_role_input: DEPENDENT, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      marital_unit1: {members: [parent1]}
+      marital_unit2: {members: [student1]}
+      marital_unit3: {members: [child1]}
+    families:
+      family1: {members: [parent1, student1, child1]}
+    tax_units:
+      tax_unit1: {members: [parent1, student1, child1]}
+    spm_units:
+      spm_unit1: {members: [parent1, student1, child1], tanf: 0}
+    households:
+      household1: {members: [parent1, student1, child1], state_code: GA}
+  output:
+    meets_snap_parent_exception: {2026-01: [false, true, false]}
+    snap: {2026-01: 546, 2026: 6_600}
+
+# The second ID names somebody who lives elsewhere, so the dependent is a
+# relative, who can't claim beside a parent. The mother declines. The child
+# alone gets 9 * $298 + 3 * $306 = $3,600.
+- name: Georgia mother declines and an aunt cannot claim
+  period: 2026
+  input:
+    people:
+      parent1: {age: 36, person_id: 1, tax_unit_role_input: HEAD, is_part_time_college_student: true, snap_under_six_care: {2026: "NO"}}
+      aunt1: {age: 33, person_id: 2, tax_unit_role_input: DEPENDENT, is_part_time_college_student: true, snap_under_six_care: {2026: "YES"}}
+      child1: {age: 3, person_id: 3, tax_unit_role_input: DEPENDENT, parent_1_id: 1, parent_2_id: 9}
+    marital_units:
+      marital_unit1: {members: [parent1]}
+      marital_unit2: {members: [aunt1]}
+      marital_unit3: {members: [child1]}
+    families:
+      family1: {members: [parent1, aunt1, child1]}
+    tax_units:
+      tax_unit1: {members: [parent1, aunt1, child1]}
+    spm_units:
+      spm_unit1: {members: [parent1, aunt1, child1], tanf: 0}
+    households:
+      household1: {members: [parent1, aunt1, child1], state_code: GA}
+  output:
+    meets_snap_parent_exception: {2026-01: [false, false, false]}
+    snap: {2026-01: 298, 2026: 3_600}
+
+# A grandparent claims the student. The father on the child's record files
+# separately and declines. Three people get 9 * $785 + 3 * $808 = $9,489.
+- name: Georgia student claimed by a grandparent beside the recorded father
+  period: 2026
+  input:
+    people:
+      grandparent1: {age: 58, person_id: 4, tax_unit_role_input: HEAD}
+      student1: {age: 27, person_id: 2, tax_unit_role_input: DEPENDENT, is_part_time_college_student: true, snap_under_six_care: {2026: "YES"}}
+      father1: {age: 30, person_id: 1, is_part_time_college_student: true, snap_under_six_care: {2026: "NO"}}
+      child1: {age: 3, person_id: 3, parent_1_id: 1}
+    marital_units:
+      marital_unit1: {members: [grandparent1]}
+      marital_unit2: {members: [student1]}
+      marital_unit3: {members: [father1]}
+      marital_unit4: {members: [child1]}
+    families:
+      family1: {members: [grandparent1, student1, father1, child1]}
+    tax_units:
+      tax_unit1: {members: [grandparent1, student1]}
+      tax_unit2: {members: [father1, child1]}
+    spm_units:
+      spm_unit1: {members: [grandparent1, student1, father1, child1], tanf: 0}
+    households:
+      household1: {members: [grandparent1, student1, father1, child1], state_code: GA}
+  output:
+    snap: {2026-01: 785, 2026: 9_489}
+
+# 7 CFR 273.5(b)(10)(i) needs a child with one parent in the unit. Both IDs
+# of the seven-year-old name parents at home. The dependent and two children
+# get 9 * $785 + 3 * $808 = $9,489.
+- name: Kansas full-time parent declines beside an older child of both parents
+  period: 2026
+  input:
+    people:
+      head1: {age: 36, person_id: 1, tax_unit_role_input: HEAD, is_full_time_college_student: true, snap_under_six_care: {2026: "NO"}}
+      student1: {age: 32, person_id: 2, tax_unit_role_input: DEPENDENT, is_part_time_college_student: true, snap_under_six_care: {2026: "YES"}}
+      child1: {age: 4, person_id: 3, tax_unit_role_input: DEPENDENT, parent_1_id: 1, parent_2_id: 2}
+      older1: {age: 7, person_id: 4, tax_unit_role_input: DEPENDENT, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      marital_unit1: {members: [head1]}
+      marital_unit2: {members: [student1]}
+      marital_unit3: {members: [child1]}
+      marital_unit4: {members: [older1]}
+    families:
+      family1: {members: [head1, student1, child1, older1]}
+    tax_units:
+      tax_unit1: {members: [head1, student1, child1, older1]}
+    spm_units:
+      spm_unit1: {members: [head1, student1, child1, older1], tanf: 0}
+    households:
+      household1: {members: [head1, student1, child1, older1], state_code: KS}
+  output:
+    meets_snap_parent_exception: {2026-01: [false, true, false, false]}
+    snap: {2026-01: 785, 2026: 9_489}
+
+# The older child's second ID names nobody at home, so the full-time student
+# is a single parent. Four people get 9 * $994 + 3 * $1,023 = $12,015.
+- name: Kansas full-time single parent of the older child declines the younger child
+  period: 2026
+  input:
+    people:
+      head1: {age: 36, person_id: 1, tax_unit_role_input: HEAD, is_full_time_college_student: true, snap_under_six_care: {2026: "NO"}}
+      student1: {age: 32, person_id: 2, tax_unit_role_input: DEPENDENT, is_part_time_college_student: true, snap_under_six_care: {2026: "YES"}}
+      child1: {age: 4, person_id: 3, tax_unit_role_input: DEPENDENT, parent_1_id: 1, parent_2_id: 2}
+      older1: {age: 7, person_id: 4, tax_unit_role_input: DEPENDENT, parent_1_id: 1, parent_2_id: 9}
+    marital_units:
+      marital_unit1: {members: [head1]}
+      marital_unit2: {members: [student1]}
+      marital_unit3: {members: [child1]}
+      marital_unit4: {members: [older1]}
+    families:
+      family1: {members: [head1, student1, child1, older1]}
+    tax_units:
+      tax_unit1: {members: [head1, student1, child1, older1]}
+    spm_units:
+      spm_unit1: {members: [head1, student1, child1, older1], tanf: 0}
+    households:
+      household1: {members: [head1, student1, child1, older1], state_code: KS}
+  output:
+    meets_snap_parent_exception: {2026-01: [true, true, false, false]}
+    snap: {2026-01: 994, 2026: 12_015}
+
+# A child under six has no parent IDs, and the older child has turned 12.
+# The dependent's claim covers the younger child. Three people get $9,489.
+- name: Georgia full-time parent declines beside a twelve-year-old
+  period: 2026
+  input:
+    people:
+      head1: {age: 36, person_id: 1, tax_unit_role_input: HEAD, is_full_time_college_student: true, own_children_in_household: 2, snap_under_six_care: {2026: "NO"}}
+      student1: {age: 33, person_id: 2, tax_unit_role_input: DEPENDENT, is_part_time_college_student: true, own_children_in_household: 2, snap_under_six_care: {2026: "YES"}}
+      child1: {age: 3, person_id: 3, tax_unit_role_input: DEPENDENT}
+      older1: {age: 12, person_id: 4, tax_unit_role_input: DEPENDENT, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      marital_unit1: {members: [head1]}
+      marital_unit2: {members: [student1]}
+      marital_unit3: {members: [child1]}
+      marital_unit4: {members: [older1]}
+    families:
+      family1: {members: [head1, student1, child1, older1]}
+    tax_units:
+      tax_unit1: {members: [head1, student1, child1, older1]}
+    spm_units:
+      spm_unit1: {members: [head1, student1, child1, older1], tanf: 0}
+    households:
+      household1: {members: [head1, student1, child1, older1], state_code: GA}
+  output:
+    meets_snap_parent_exception: {2026-01: [false, true, false, false]}
+    snap: {2026-01: 785, 2026: 9_489}
+
+# The same homes beside each other, and one Kansas home without parent IDs in
+# which the full-time parent gives no answer. The dependent claims there, and
+# two people get $6,600.
+- name: Dependents' claims stay with each family
+  period: 2026
+  input:
+    people:
+      parent1: {age: 36, person_id: 1, tax_unit_role_input: HEAD, is_part_time_college_student: true, employment_income_before_lsr: 7_200, weekly_hours_worked_before_lsr: 15, snap_under_six_care: {2026: "NO"}}
+      student1: {age: 25, person_id: 2, tax_unit_role_input: DEPENDENT, is_part_time_college_student: true, snap_under_six_care: {2026: "YES"}}
+      child1: {age: 4, person_id: 3, tax_unit_role_input: DEPENDENT, parent_1_id: 1}
+      parent2: {age: 36, person_id: 1, tax_unit_role_input: HEAD, is_part_time_college_student: true, snap_under_six_care: {2026: "NO"}}
+      aunt2: {age: 33, person_id: 2, tax_unit_role_input: DEPENDENT, is_part_time_college_student: true, snap_under_six_care: {2026: "YES"}}
+      child2: {age: 3, person_id: 3, tax_unit_role_input: DEPENDENT, parent_1_id: 1, parent_2_id: 9}
+      head3: {age: 36, person_id: 1, tax_unit_role_input: HEAD, is_full_time_college_student: true, snap_under_six_care: {2026: "NO"}}
+      student3: {age: 32, person_id: 2, tax_unit_role_input: DEPENDENT, is_part_time_college_student: true, snap_under_six_care: {2026: "YES"}}
+      child3: {age: 4, person_id: 3, tax_unit_role_input: DEPENDENT, parent_1_id: 1, parent_2_id: 2}
+      older3: {age: 7, person_id: 4, tax_unit_role_input: DEPENDENT, parent_1_id: 1, parent_2_id: 2}
+      head4: {age: 26, person_id: 1, tax_unit_role_input: HEAD, is_full_time_college_student: true}
+      student4: {age: 23, person_id: 2, tax_unit_role_input: DEPENDENT, is_part_time_college_student: true, snap_under_six_care: {2026: "YES"}}
+      child4: {age: 3, person_id: 3, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      marital_unit1: {members: [parent1]}
+      marital_unit2: {members: [student1]}
+      marital_unit3: {members: [child1]}
+      marital_unit4: {members: [parent2]}
+      marital_unit5: {members: [aunt2]}
+      marital_unit6: {members: [child2]}
+      marital_unit7: {members: [head3]}
+      marital_unit8: {members: [student3]}
+      marital_unit9: {members: [child3]}
+      marital_unit10: {members: [older3]}
+      marital_unit11: {members: [head4]}
+      marital_unit12: {members: [student4]}
+      marital_unit13: {members: [child4]}
+    families:
+      family1: {members: [parent1, student1, child1]}
+      family2: {members: [parent2, aunt2, child2]}
+      family3: {members: [head3, student3, child3, older3]}
+      family4: {members: [head4, student4, child4]}
+    tax_units:
+      tax_unit1: {members: [parent1, student1, child1]}
+      tax_unit2: {members: [parent2, aunt2, child2]}
+      tax_unit3: {members: [head3, student3, child3, older3]}
+      tax_unit4: {members: [head4, student4, child4]}
+    spm_units:
+      spm_unit1: {members: [parent1, student1, child1], tanf: 0}
+      spm_unit2: {members: [parent2, aunt2, child2], tanf: 0}
+      spm_unit3: {members: [head3, student3, child3, older3], tanf: 0}
+      spm_unit4: {members: [head4, student4, child4], tanf: 0}
+    households:
+      household1: {members: [parent1, student1, child1], state_code: GA}
+      household2: {members: [parent2, aunt2, child2], state_code: GA}
+      household3: {members: [head3, student3, child3, older3], state_code: KS}
+      household4: {members: [head4, student4, child4], state_code: KS}
+  output:
+    snap: {2026: [5_625, 3_600, 9_489, 6_600]}

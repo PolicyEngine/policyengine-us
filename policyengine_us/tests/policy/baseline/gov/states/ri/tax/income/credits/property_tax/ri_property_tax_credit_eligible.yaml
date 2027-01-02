@@ -46,7 +46,9 @@
         members: [head]
         state_code: RI
   output:
-    ri_property_tax_credit_eligible: true
+    # Section 44-33-3(2) requires receipt of a Social Security disability
+    # benefit. At 64 the disability flag alone does not qualify the head.
+    ri_property_tax_credit_eligible: false
 
 - name: Spouse above minimum age, not disabled
   period: 2021
@@ -107,7 +109,9 @@
         members: [head, spouse]
         state_code: RI
   output:
-    ri_property_tax_credit_eligible: true
+    # Both are under 65. Section 44-33-3(2) requires receipt of a Social
+    # Security disability benefit, which neither spouse receives.
+    ri_property_tax_credit_eligible: false
 
 - name: "2025 single filer who can be claimed as a dependent: property tax relief needs a claimant aged 65 or older or disabled who is not claimed as a dependent"
   period: 2025
@@ -320,12 +324,9 @@
     ri_property_tax_credit_eligible: false
     ri_property_tax_credit: 0
 
-- name: "2025 joint return where the unclaimed spouse is disabled: property tax relief stays available (the claimable spouse is the head)"
+- name: "2025 joint return where the unclaimed spouse is disabled without benefits (the claimable spouse is the head)"
   period: 2025
   input:
-    # Neither person receives SSI or the Rhode Island state supplement,
-    # which count as household income (R.I. Gen. Laws 44-33-3(7)), so
-    # household income stays $0.
     people:
       person_a:
         age: 65
@@ -352,16 +353,14 @@
         members: [person_a, person_b]
         state_code: RI
   output:
-    # The disabled, unclaimed spouse is the claimant.
-    ri_property_tax_credit_eligible: true
-    ri_property_tax_credit: 695
+    # Section 44-33-3(1)-(2) excludes the claimed head. The spouse is
+    # under 65 without a Social Security disability benefit, so no credit.
+    ri_property_tax_credit_eligible: false
+    ri_property_tax_credit: 0
 
-- name: "2025 joint return where the unclaimed spouse is disabled: property tax relief stays available (the claimable spouse is the spouse)"
+- name: "2025 joint return where the unclaimed spouse is disabled without benefits (the claimable spouse is the spouse)"
   period: 2025
   input:
-    # Neither person receives SSI or the Rhode Island state supplement,
-    # which count as household income (R.I. Gen. Laws 44-33-3(7)), so
-    # household income stays $0.
     people:
       person_b:
         age: 40
@@ -388,8 +387,10 @@
         members: [person_b, person_a]
         state_code: RI
   output:
-    ri_property_tax_credit_eligible: true
-    ri_property_tax_credit: 695
+    # Section 44-33-3(1)-(2) excludes the claimed spouse. The head is
+    # under 65 without a Social Security disability benefit, so no credit.
+    ri_property_tax_credit_eligible: false
+    ri_property_tax_credit: 0
 
 - name: 2025 single filer aged 65 who can be claimed but is not claimed is a Rhode Island property tax relief claimant
   period: 2025
@@ -623,3 +624,64 @@
         state_code: RI
   output:
     ri_property_tax_credit_eligible: false
+
+- name: Head disabled, not above minimum age, with SSDI
+  keywords: [ri_relief]
+  period: 2022
+  input:
+    people:
+      head: {age: 64, is_disabled: true, social_security_disability: 1_200}
+    tax_units:
+      tax_unit: {members: [head]}
+    households:
+      household: {members: [head], state_code: RI}
+  output:
+    # Section 44-33-3(2) counts the head's SSDI.
+    ri_property_tax_credit_eligible: true
+
+- name: Spouse disabled with SSDI
+  keywords: [ri_relief]
+  period: 2021
+  input:
+    people:
+      head: {age: 64}
+      spouse: {age: 64, is_disabled: true, social_security_disability: 1_200, is_tax_unit_spouse: true}
+    tax_units:
+      tax_unit: {members: [head, spouse], filing_status: JOINT}
+    households:
+      household: {members: [head, spouse], state_code: RI}
+  output:
+    # Section 44-33-3(2) counts the spouse's SSDI.
+    ri_property_tax_credit_eligible: true
+
+- name: 2025 joint return with SSDI for the unclaimed spouse and a claimed head
+  keywords: [ri_relief]
+  period: 2025
+  input:
+    people:
+      person_a: &claimed {age: 65, ssi: 0, ri_ssp: 0, real_estate_taxes: 500, claimed_as_dependent_on_another_return: true, is_tax_unit_head: true, is_tax_unit_spouse: false}
+      person_b: &recipient {age: 40, ssi: 0, ri_ssp: 0, is_disabled: true, social_security_disability: 1_200, real_estate_taxes: 500, is_tax_unit_head: false, is_tax_unit_spouse: true}
+    tax_units:
+      tax_unit: {members: [person_a, person_b], filing_status: JOINT}
+    households:
+      household: {members: [person_a, person_b], state_code: RI}
+  output:
+    # The unclaimed recipient qualifies. min($1,000 - 3% x $1,200, $695) = $695.
+    ri_property_tax_credit_eligible: true
+    ri_property_tax_credit: 695.0000
+
+- name: 2025 joint return with SSDI for the unclaimed head and a claimed spouse
+  keywords: [ri_relief]
+  period: 2025
+  input:
+    people:
+      person_b: {<<: *recipient, is_tax_unit_head: true, is_tax_unit_spouse: false}
+      person_a: {<<: *claimed, is_tax_unit_head: false, is_tax_unit_spouse: true}
+    tax_units:
+      tax_unit: {members: [person_b, person_a], filing_status: JOINT}
+    households:
+      household: {members: [person_b, person_a], state_code: RI}
+  output:
+    # The unclaimed recipient qualifies. min($1,000 - 3% x $1,200, $695) = $695.
+    ri_property_tax_credit_eligible: true
+    ri_property_tax_credit: 695.0000

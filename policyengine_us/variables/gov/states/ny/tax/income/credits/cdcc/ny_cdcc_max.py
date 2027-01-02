@@ -1,18 +1,57 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.irs.credits.cdcc.cdcc_limit import credit_exclusion
 from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
+    annual_charge_cents,
     childcare_charge_allocation,
 )
 
 
-def ny_childcare_expenses(tax_unit, period):
-    # Use the same basis for IT-216 line 3a and the city's under-four share.
+def ny_childcare_allocation(tax_unit, period, allocation):
+    """IT-216 line 3a childcare and whether aid reduced qualifying charges."""
     childcare = tax_unit("tax_unit_childcare_expenses", period)
-    _, exact, _ = childcare_charge_allocation(tax_unit, period)
-    if np.any(exact):
-        qualifying = tax_unit("cdcc_qualifying_childcare_expenses", period)
-        return where(exact, qualifying, childcare)
-    return childcare
+    usable, exact, unassigned = allocation
+    if not np.any(usable):
+        return childcare, False
+
+    name = "cdcc_qualifying_childcare_expenses"
+    qualifying = tax_unit(name, period)
+    own_amount = True
+    if has_input_for_period(tax_unit.simulation, name, period):
+        own_amount = reported(tax_unit, name, period)
+    # The federal ceiling can be a gross bound when another child could
+    # receive the aid. Use it as a net bill only when it accounts for the
+    # entire reduction on an itemized bill belonging to this return.
+    person = tax_unit.members
+    charges = annual_charge_cents(person("pre_subsidy_childcare_expenses", period))
+    gross = tax_unit.sum(charges)
+    eligible = tax_unit.sum(charges * person("is_cdcc_eligible", period))
+    paid = annual_charge_cents(tax_unit.spm_unit("childcare_expenses", period))
+    aid = gross - paid
+    net_known = (
+        usable
+        & own_amount
+        & (unassigned == 0)
+        & (gross == tax_unit.spm_unit.sum(charges))
+        & (aid > 0)
+        & (eligible > 0)
+        & (annual_charge_cents(qualifying) == max_(eligible - aid, 0))
+    )
+    # Line 3 column C excludes nonqualifying care even if we cannot
+    # assign the aid. A federal input on another return can leave a
+    # placeholder zero here, which supplies no ceiling for this return.
+    has_child = tax_unit.any(
+        person("is_cdcc_eligible", period) & person("is_child", period)
+    )
+    bounded = usable & has_child & own_amount
+    line_3a = where(exact | net_known, qualifying, childcare)
+    return where(bounded, min_(line_3a, qualifying), line_3a), net_known
+
+
+def ny_childcare_expenses(tax_unit, period):
+    allocation = childcare_charge_allocation(tax_unit, period)
+    return ny_childcare_allocation(tax_unit, period, allocation)[0]
 
 
 class ny_cdcc_max(Variable):

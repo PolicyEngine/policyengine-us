@@ -19,10 +19,9 @@ class nh_fanf_current_or_recent_recipient(Variable):
         received = np.zeros(spm_unit.count, dtype=bool)
         for n in range(months + 1):
             month = period.offset(-n, "month")
-            # Another family's entry stores false for a family without its own.
-            received |= where(
-                reported(spm_unit, name, month),
-                spm_unit(name, month),
-                spm_unit("receives_tanf", month),
+            # set_input can supply true after the situation was built.
+            # A stored false may just fill a blank beside another family.
+            received |= spm_unit(name, month) | (
+                ~reported(spm_unit, name, month) & spm_unit("receives_tanf", month)
             )
         return received

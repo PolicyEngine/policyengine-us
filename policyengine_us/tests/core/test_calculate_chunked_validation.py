@@ -699,11 +699,19 @@ _CHUNK_SAFE_POPULATION_READERS = {
     "gov/ssa/ssi/eligibility/resources/deemed/_ssi_spouses.py": "chunk guard",
     # The state retained-pair test makes the same one-marital-unit test.
     "gov/states/_spouses.py": "chunk guard",
+    # Skips the loop that carries each family's own newest report of receipt
+    # forward when the simulation holds one SPM unit. Core then carries that
+    # unit's newest entry itself, so a chunk of one unit gives the same answer.
+    "gov/hhs/tanf/cash/eligibility/is_tanf_enrolled.py": "same result",
     # Takes an entered zero as an answer only when the simulation holds one tax
     # unit. calculate_chunked rejects a chunk holding exactly one of several tax
     # units when the file stores either amount this applies to.
     "gov/states/wa/dor/property_tax_exemption/senior_disabled/income/"
     "wa_pte_tax_exempt_social_security.py": "chunk guard",
+    # holds_dataset_inputs is true for the whole dataset and every chunk,
+    # including branches, clones and snapshots. An entered prior-year zero
+    # therefore counts regardless of how many SPM units the simulation holds.
+    "gov/states/wa/dcyf/eceap/wa_eceap_income_eligible.py": "dataset inputs",
 }
 _POPULATION_SIGNAL = re.compile(
     r"MicroSeries|[\"'](?:"
@@ -974,3 +982,35 @@ def test_one_tax_unit_alone_reads_a_stored_zero_differently():
     # Each home in a chunk of its own would get the first answer.
     with pytest.raises(ValueError, match="exactly one tax unit"):
         untaxed(2, [0, 1])
+
+
+def test_eceap_prior_wages_in_single_household_chunks():
+    from policyengine_us import Microsimulation
+
+    current = _washington_homes(3).datasets[YEAR]
+    current.tax_unit.pop("filer_tax_exempt_social_security")
+    current.person.pop("social_security_retirement")
+    current.person["age"] = [35, 4] * 3
+    current.person["employment_income"] = [93_000, 0, 0, 0, 93_000, 0]
+    prior = current.copy()
+    prior.time_period = str(YEAR - 1)
+    prior.person["age"] = [34, 3] * 3
+    prior.person["employment_income"] = [0, 0, 93_000, 0, 14_500, 0]
+    homes = USMultiYearDataset(datasets=[prior, current])
+
+    name = "wa_eceap_income_eligible"
+    month = "2026-01"
+    whole = Microsimulation(dataset=homes).calculate(name, month, use_weights=False)
+    # PAO-45(1): use the previous calendar year, including entered zero.
+    # For two people, $0 and $14,500 qualify at $139,313 × .68 × .36,
+    # while $93,000 does not. Current wages would reverse all three results.
+    np.testing.assert_array_equal(whole[1::2], [True, False, True])
+    chunks = calculate_chunked(
+        lambda chunk: Microsimulation(dataset=chunk),
+        [name],
+        month,
+        3,
+        dataset=homes,
+        household_chunks=[0, 1, 2],
+    )
+    np.testing.assert_array_equal(chunks.entities["person"][name], whole)

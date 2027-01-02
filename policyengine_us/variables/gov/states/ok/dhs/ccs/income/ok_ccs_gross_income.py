@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ok.dhs.ccs.eligibility._determination import (
+    outside_family,
+)
 
 
 class ok_ccs_gross_income(Variable):
@@ -14,4 +17,9 @@ class ok_ccs_gross_income(Variable):
         sources = parameters(period).gov.states.ok.dhs.ccs.income.sources
         person = spm_unit.members
         partnership_s_corp_income = max_(person("partnership_s_corp_income", period), 0)
-        return add(spm_unit, period, sources) + spm_unit.sum(partnership_s_corp_income)
+        # Sum each source separately to preserve the order of additions.
+        included = ~outside_family(person, period, parameters)
+        income = 0
+        for source in sources:
+            income = income + spm_unit.sum(included * person(source, period))
+        return income + spm_unit.sum(included * partnership_s_corp_income)

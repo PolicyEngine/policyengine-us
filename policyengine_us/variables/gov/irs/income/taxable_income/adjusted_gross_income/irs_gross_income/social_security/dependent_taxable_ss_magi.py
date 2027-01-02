@@ -5,6 +5,7 @@ from policyengine_us.variables.household.demographic.person.dependent_lives_with
 from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
     DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES,
+    relative_unemployment_compensation,
 )
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.taxable_dependent_care_benefits import (
     care_benefits_are_open,
@@ -88,6 +89,21 @@ AMOUNTS_WITH_PARTS = {
 
 
 def amount_in_whole_cents(person, period, parameters, name):
+    amount = reconstructed_amount(person, period, parameters, name)
+    if name == "total_unemployment_compensation":
+        return relative_unemployment_compensation(person, period, parameters, amount)
+    if name == "rental_income":
+        # The relative test adds positive sources. Restore reported expenses
+        # once, after flooring losses, as dependent_gross_income does. The
+        # own-return calculations use reconstructed_amount for net rent.
+        expenses = reconstructed_amount(
+            person, period, parameters, "dependent_gross_income_expense_add_back"
+        )
+        return max_(0, amount) + expenses
+    return amount
+
+
+def reconstructed_amount(person, period, parameters, name):
     """Recover each person's income in 64 bits for the gross income test.
 
     Prefer whole cents whenever they reproduce the stored float32. Otherwise
@@ -119,6 +135,13 @@ def amount_in_whole_cents(person, period, parameters, name):
         parts = total(parameters(period).gov.irs.gross_income.pre_tax_contributions)
     elif name in AMOUNTS_WITH_PARTS:
         parts = total(AMOUNTS_WITH_PARTS[name])
+    elif name == "taxable_strike_benefits":
+        gift = max_(0, total(["tax_exempt_strike_benefits"]))
+        parts = max_(0, total(["strike_benefits"]) - gift)
+    elif name == "total_unemployment_compensation":
+        reported = total(["unemployment_compensation"])
+        modeled = total(["modeled_state_unemployment_compensation"])
+        parts = where(reported != 0, reported, modeled)
     else:
         return amount
     return where(np.abs(parts - amount) < 0.05, parts, amount)
@@ -161,7 +184,8 @@ def dependent_income_and_deductions(person, period, parameters, whole_cents=Fals
                 continue
             amount = add(person, period, [component])
             if whole_cents:
-                amount = amount_in_whole_cents(person, period, parameters, component)
+                # IRC 86(b)(2)(A) includes even excluded compensation.
+                amount = reconstructed_amount(person, period, parameters, component)
             if deduct_losses and component in BUSINESS_LOSS_SOURCES:
                 business_income += max_(0, amount)
                 business_loss += max_(0, -amount)
