@@ -717,3 +717,121 @@
       home9: {members: [neighbor], state_code: MO}
   output:
     mo_ssp: [0, 0, 150, 150, 1200, 100, 0, 0, 150, 0]
+
+- name: Dated payments for a Missouri resident receiving $500 in June and $100 in July
+  period: 2026
+  input:
+    people:
+      resident: &unequal_ui
+        <<: &care
+          age: 70
+          social_security: 0
+          ssi_countable_resources: 0
+          ssi: 0
+          employment_income: 14_400
+          monthly_employment_income:
+            2026-01: 1200
+            2026-02: 1200
+            2026-03: 1200
+            2026-04: 1200
+            2026-05: 1200
+            2026-06: 1000
+            2026-07: 1400
+            2026-08: 1200
+            2026-09: 1200
+            2026-10: 1200
+            2026-11: 1200
+            2026-12: 1200
+          mo_ssp_living_arrangement:
+            2026-01: NONE
+            2026-02: NONE
+            2026-03: NONE
+            2026-04: NONE
+            2026-05: NONE
+            2026-06: RCF_LEVEL_I
+            2026-07: RCF_LEVEL_I
+            2026-08: NONE
+            2026-09: NONE
+            2026-10: NONE
+            2026-11: NONE
+            2026-12: NONE
+          mo_snc_facility_base_charge: {2026-06: 1600, 2026-07: 1600}
+          unemployment_compensation: 600
+          is_receiving_unemployment_compensation:
+            2026-01: false
+            2026-02: false
+            2026-03: false
+            2026-04: false
+            2026-05: false
+            2026-06: true
+            2026-07: true
+            2026-08: false
+            2026-09: false
+            2026-10: false
+            2026-11: false
+            2026-12: false
+        monthly_unemployment_compensation: &payments
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 500
+          2026-07: 100
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+    households: &resident_home
+      home: {members: [resident], state_code: MO}
+  output:
+    # DSS 0610.025.00: 1,600 - (1,000 + 500) = 1,600 - (1,400 + 100) = 100.
+    # Each deficit is below $156. Add $50 per eligible month, 2 × 150 = 300.
+    mo_ssp: 300
+
+- name: Dated payments for a Missouri resident receiving $300 in each care month
+  period: 2026
+  input:
+    people:
+      resident:
+        <<: *care
+        monthly_unemployment_compensation: {<<: *payments, 2026-06: 300, 2026-07: 300}
+    households: *resident_home
+  output:
+    # June min(1,600 - 1,300, 156) + 50 = 206. July income of 1,700 exceeds the charge.
+    mo_ssp: 206
+
+- name: Dated payments for a Missouri resident beside a neighbor reporting only paid months
+  period: 2026
+  input:
+    people:
+      resident: *unequal_ui
+      neighbor: *care
+    families: &separate_ui
+      first: {members: [resident]}
+      second: {members: [neighbor]}
+    marital_units: *separate_ui
+    tax_units: *separate_ui
+    spm_units: *separate_ui
+    households: &ui_homes
+      home: {members: [resident], state_code: MO}
+      other: {members: [neighbor], state_code: MO}
+  output:
+    # The neighbor's 600 / 2 = 300 per paid month gives 156 + 50 in June only.
+    mo_ssp: [300, 206]
+
+- name: Dated payments for a Missouri resident following a neighbor reporting only paid months
+  period: 2026
+  input:
+    people:
+      neighbor: *care
+      resident: *unequal_ui
+    families: *separate_ui
+    marital_units: *separate_ui
+    tax_units: *separate_ui
+    spm_units: *separate_ui
+    households: *ui_homes
+  output:
+    # Same June-only $206 and two $150 grants in reverse person order.
+    mo_ssp: [206, 300]

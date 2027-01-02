@@ -17,7 +17,8 @@ class mo_snc_countable_income(Variable):
         "from modeled cash sources. It deducts railroad overpayment recoveries in "
         "the month the Railroad Retirement Board withholds them. Missouri DSS "
         "0610.005.00, 0610.010.00 and 0610.025.00 compare gross countable "
-        "income with the monthly charge. We divide unemployment pay equally "
+        "income with the monthly charge. We count unemployment pay as entered "
+        "when all twelve amounts reconcile with the year. Otherwise we divide it equally "
         "among each resident's paid months when the calendar is complete "
         "and shows at least one payment. Otherwise we estimate consecutive "
         "months from the start, wrapping into January, or use twelve equal "
@@ -128,7 +129,12 @@ def annual_snc_income_cents(person, period):
                     all_unpaid &= in_care
             benefits = where(all_unpaid, 0, benefits)
     scheduled = where(received, benefits * 12 / max_(count, 1), 0)
-    return income + where(count > 0, scheduled, benefits)
+    unemployment = where(count > 0, scheduled, benefits)
+    monthly = entered_pay(person, year, "monthly_unemployment_compensation")
+    if monthly.any():
+        received_pay = 12 * cents(person("monthly_unemployment_compensation", period))
+        unemployment = where(monthly, received_pay, unemployment)
+    return income + unemployment
 
 
 def snc_deficit_cents(person, period):
