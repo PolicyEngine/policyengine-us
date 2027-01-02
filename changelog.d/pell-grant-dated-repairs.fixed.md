@@ -1,3 +1,3 @@
 Count dependents on both spouses’ separate returns when selecting Formula C and calculating the number-in-college divisor for independent students’ pre-2024 Pell Grants.
-Check both filers’ income and adjustments for the simplified Pell Grant formula.
-When reconciling an entered loss deduction on a prior-year return for Pell Grants, total losses across filers and round business losses on Schedule 1 line 3 and farm losses on line 6 separately to whole dollars.
+Before 2024, check each spouse’s other income on its own, and look at both spouses’ returns for health savings account deductions, early withdrawal penalties and alimony paid, when deciding on the simplified Pell Grant formula.
+For Pell Grants from a prior-year return filed in whole dollars, total the losses of both filers and round business losses (Schedule 1, line 3) and farm losses (line 6) separately. An entered `loss_ald` is taken for the return’s whole-dollar total.
