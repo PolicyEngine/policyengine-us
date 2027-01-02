@@ -12,6 +12,13 @@ class co_ccap_countable_income(Variable):
     entity = SPMUnit
     definition_period = MONTH
     label = "Colorado Child Care Assistance Program countable income"
+    documentation = (
+        "From 2026, the earnings of a person under 18 are left out if an adult "
+        "is in the family unit. If that person is a parent, enter "
+        "own_children_in_household for them, name them in the child's "
+        "parent_1_id or parent_2_id, or set is_parent to true. Otherwise the "
+        "model takes them for the child's brother or sister."
+    )
     reference = (
         "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=11042&fileName=8%20CCR%201403-1#page=22",
         # PDF pages 54-55
