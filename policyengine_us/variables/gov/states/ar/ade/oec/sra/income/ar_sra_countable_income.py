@@ -70,9 +70,27 @@ def _raises_child(person, period):
     unresolved = (
         possible_parent & ~person.spm_unit.any(marked) & (~parent_answer | is_parent)
     )
-    # Keep profits that counted through another age-eligible minor when
-    # the owner may also be a parent of the child in care (FSU §4.3.6).
-    other_parent = unresolved & (linked_child_count(person, year, minor & eligible) > 0)
+    # A filer claiming another age-eligible child still counts if they
+    # may also be the parent of the child in care (FSU §§4.1, 4.3.6).
+    other_child = minor & eligible
+    claims_other = person("is_tax_unit_head_or_spouse", year) & person.tax_unit.any(
+        other_child & (first < 0) & (second < 0)
+    )
+    unnamed_parent = child & (
+        (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
+    )
+    may_share = (
+        ~minor
+        & ~raises_child
+        & ~child
+        & person.spm_unit.any(unnamed_parent)
+        & ~reported(person, "own_children_in_household", year)
+        & ~person.spm_unit.any(marked)
+        & (~parent_answer | is_parent)
+    )
+    other_parent = may_share & (
+        (linked_child_count(person, year, other_child) > 0) | claims_other
+    )
     raises_child = raises_child | marked | other_parent
     return raises_child, linked & ~unresolved
 
