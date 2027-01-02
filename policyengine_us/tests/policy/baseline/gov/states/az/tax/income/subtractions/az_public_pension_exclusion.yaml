@@ -197,3 +197,79 @@
   output:
     # A.R.S. 43-1022(2) allows min(4,000 - 2,000, 2,500) = 2,000.
     az_public_pension_exclusion: 2000
+
+# The parent is the only adult, so the model takes the parent for the head. Federal income holds the filer's wages only.
+- name: Arizona leaves out the survivor annuity of a filer's dependent parent
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 17
+        employment_income: 50_000
+        is_tax_unit_dependent: false
+      parent:
+        age: 50
+        military_retirement_pay_survivors: 3_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [filer, parent]
+    households:
+      household:
+        members: [filer, parent]
+        state_code: AZ
+  output:
+    adjusted_gross_income: 50_000
+    az_public_pension_exclusion: 0
+
+# The parent is the only adult, so the model takes the parent for the head. Federal income holds the filer's wages only.
+- name: Arizona leaves out the public pension of a filer's dependent parent
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 17
+        employment_income: 50_000
+        is_tax_unit_dependent: false
+      parent:
+        age: 50
+        taxable_public_pension_income: 3_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [filer, parent]
+    households:
+      household:
+        members: [filer, parent]
+        state_code: AZ
+  output:
+    adjusted_gross_income: 50_000
+    az_public_pension_exclusion: 0
+
+# The parent is the only adult, so the model takes the parent for the head. Federal income holds the filer's income only.
+- name: Arizona excludes $2,500 of the survivor annuity of a filer under 18 beside a dependent parent's pension
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 17
+        employment_income: 50_000
+        military_retirement_pay_survivors: 6_000
+        is_tax_unit_dependent: false
+      parent:
+        age: 50
+        taxable_public_pension_income: 3_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [filer, parent]
+    households:
+      household:
+        members: [filer, parent]
+        state_code: AZ
+  output:
+    adjusted_gross_income: 56_000
+    az_public_pension_exclusion: 2_500

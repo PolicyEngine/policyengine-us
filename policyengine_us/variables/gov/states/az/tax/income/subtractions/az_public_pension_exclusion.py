@@ -18,7 +18,9 @@ class az_public_pension_exclusion(Variable):
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.az.tax.income.subtractions.pension
         person = tax_unit.members
-        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        # The people whose income is in federal adjusted gross income. A filer
+        # under 18 can claim a parent, whom the model takes for the head.
+        on_return = on_federal_return(person, period)
         # Arizona counts SBP annuities as benefits from a plan established by
         # federal law (43-1022(2); ITR 11-3). From 2023, a surviving spouse
         # reports these payments on line 29b instead.
@@ -31,7 +33,7 @@ class az_public_pension_exclusion(Variable):
         pension_income = person(
             "taxable_in_state_and_federal_public_pension_income", period
         ) + where(on_line_29b, 0, survivor_pay)
-        eligible_pension_income = pension_income * head_or_spouse
+        eligible_pension_income = pension_income * on_return
         total_allowed_pension_exclusion = min_(
             p.public_pension_cap, eligible_pension_income
         )
