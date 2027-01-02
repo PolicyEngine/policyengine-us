@@ -1,3 +1,22 @@
+## [2.306.48] - 2027-01-02
+
+### Fixed
+
+- Delaware Purchase of Care now pays one fifth of the weekly rate for each reported day when a child attends fewer than five days a week. In 2026, a schoolchild attending three four-hour days receives $5,928 a year at a center.
+  When a sibling attends, a reported bill share can establish care if hours are missing. Reporting zero hours without any positive hours leaves only the attending sibling's benefit.
+  Daily hours still determine the school-age rate when supplied. Otherwise weekly hours are divided by reported days, assuming five days when omitted. In 2026, 20 hours over six days with days omitted can pay $9,880 instead of $7,020. A toddler and a schoolchild averaging 21.25 hours across school and summer weeks can receive $25,337 instead of $23,192 because one average cannot distinguish those schedules.
+- Ohio publicly funded child care: what the State pays a provider above the provider's own charge (ten percent more for an accredited one) now stays with that provider and no longer lowers the family's other care costs. What a provider charges above the State's rate no longer counts as the family's cost, because Ohio bars the provider from asking the family for it. In 2026, a Franklin County parent earning $24,000 with a child of 2 in an accredited center for $1,000 a month (paid $1,100), a child of 4 in another center for $1,368 (paid $1,118) and a child of 14 in private care for $591 now has care costs of $591 a month instead of $741. This works on charges entered child by child in `pre_subsidy_childcare_expenses`: one bill of $600 a month for children of 12 and 14, the younger with an accredited provider, still leaves $270 (by law $300).
+- Correct Virginia TANF grants when a younger parent turns 18, a family pays for care outside the assistance unit, or a worker switches from annual hours to a weekly schedule. In 2026 Arlington examples, a December birthday with no day supplied reduces annual aid from $11,736 to $8,172, an excluded infant with a sibling filing separately from $3,570 to $3,270, an excluded grandmother from $3,270 to $1,170, and weekly hours from February from $2,610 to $1,730.
+
+  An entered yes leaves out a relative who would otherwise count. A relative already out because of SSI or immigration status is excluded only once. If another adult is already out and no parent IDs are entered, the grant stays as before. In Arlington, a mother and two children get $7,044 a year when the grandmother receives SSI, and $5,868 when the mother receives SSI and the grandmother opts out. From July 2024, interest averaging under $10 a month per member is excluded. With $60 annual interest, a working mother can receive $1,986 instead of $0. If the grandmother has only $60 interest, the family receives $7,044 instead of $8,112.
+
+  Count child support against one separate grant. In the Arlington example with two equal grants, $650 monthly support reduces annual aid from $11,736 to $5,868. From $781 a month the joint income test still ends aid for both units. The calculation ignores the recipient and uses one $100 disregard. With $100 a month for each unit it pays $10,536 instead of $11,736.
+
+  Some details still matter. A January 1 birthday gives $11,439 instead of $11,736, also if the day is entered, unless the age is entered by month. With two older children filing separately and $4,800 spent on an excluded infant, a pooled bill gives $4,746. Individual bills give $2,346.
+
+  When an incapacitated grandmother on SSI has no care bill and the children file separately, $2,400 of pooled childcare leaves annual aid unchanged at $4,446 for two children ($4,746 under the manual) or $3,270 for one child with no weekly hours reported.
+
+
 ## [2.306.47] - 2027-01-02
 
 ### Fixed
