@@ -49,20 +49,23 @@ class ca_itemized_deductions_pre_limitation(Variable):
         ]
         deductions += [
             "ca_investment_interest_expense_deduction",
+            "ca_mortgage_interest_deduction",
             "real_estate_taxes",
             "ca_charitable_deduction",
             "ca_misc_deduction",
             "ca_wagering_losses_deduction",
             "ca_casualty_loss_deduction",
         ]
-        # Federal investment interest and mortgage insurance premiums are
-        # nested in interest_deduction. California disallows the premiums
+        # Federal investment interest, mortgage interest and mortgage insurance
+        # premiums are nested in interest_deduction. California replaces the
+        # first two (Schedule CA lines 8-9) and disallows the premiums
         # (Schedule CA line 8d), including when federal law restores them.
         return add(tax_unit, period, deductions) - add(
             tax_unit,
             period,
             [
                 "investment_interest_expense",
+                "deductible_mortgage_interest",
                 "deductible_mortgage_insurance_premiums",
             ],
         )
