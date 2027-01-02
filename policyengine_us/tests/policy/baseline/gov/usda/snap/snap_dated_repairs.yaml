@@ -4,7 +4,8 @@
   period: 2026
   input:
     people:
-      a: &adult {age: 35}
+      # The adult at home meets the time limit through qualifying activity.
+      a: &adult {age: 35, meets_snap_abawd_work_requirements: true}
       b: &worker
         age: 32
         employment_income: 30_000
