@@ -26,7 +26,7 @@
         is_tanf_enrolled: true
         childcare_expenses: {2026: 1920}
   output:
-    il_tanf: 597 # $797 - $800 / 4, with $160 paid directly
+    il_tanf: 757 # Unassigned bill: $797 - ($800 / 4 - $160)
 
 - name: Unassigned bill at the teen limit
   period: 2026-10
@@ -35,7 +35,7 @@
     spm_units:
       unit: {<<: *unit, childcare_expenses: {2026: 2100}}
   output:
-    il_tanf: 597 # $797 - $800 / 4, with $175 paid directly
+    il_tanf: 772 # $797 - ($800 / 4 - $175)
 
 - name: Unassigned bill above the teen limit
   period: 2026-10
@@ -44,7 +44,7 @@
     spm_units:
       unit: {<<: *unit, childcare_expenses: {2026: 2112}}
   output:
-    il_tanf: 597 # $797 - $800 / 4, no deduction for the $176 bill
+    il_tanf: 772 # $797 - ($800 / 4 - min($176, $175))
 
 - name: No care bill
   period: 2026-10
@@ -75,7 +75,7 @@
   output:
     il_tanf: 757 # $797 - ($800 / 4 - $1920 / 12)
 
-- name: Unassigned bill at the minimum grant
+- name: Unassigned bill with a dollar of grant before care
   period: 2026-10
   input:
     <<: *home
@@ -83,9 +83,9 @@
       <<: *people
       parent: {<<: *parent, employment_income: {2026: 38208}}
   output:
-    il_tanf: 1 # $797 - $3184 / 4
+    il_tanf: 161 # $797 - ($3184 / 4 - $160)
 
-- name: Unassigned bill at zero grant
+- name: Unassigned bill with zero grant before care
   period: 2026-10
   input:
     <<: *home
@@ -93,7 +93,7 @@
       <<: *people
       parent: {<<: *parent, employment_income: {2026: 38256}}
   output:
-    il_tanf: 0 # $797 - $3188 / 4
+    il_tanf: 160 # $797 - ($3188 / 4 - $160)
 
 - name: Applicant retains the family budget
   period: 2026-10
@@ -155,7 +155,7 @@
   output:
     il_tanf: 431 # $631 - $800 / 4
 
-- name: Age 12 still qualifies for direct payment
+- name: Age 12 does not identify who receives care
   period: 2026-10
   input:
     <<: *home
@@ -163,7 +163,7 @@
       <<: *people
       younger: &twelve {<<: *young, age: {2026: 12}}
   output:
-    il_tanf: 597 # $797 - $800 / 4
+    il_tanf: 757 # $797 - ($800 / 4 - $160)
 
 - name: Both children under 13
   period: 2026-10
@@ -184,7 +184,7 @@
       younger: {<<: *young, il_tanf_qualifying_childcare_expenses: 0}
       older: {<<: *teen, il_tanf_qualifying_childcare_expenses: 0}
   output:
-    il_tanf: 597 # $797 - $800 / 4, with $160 paid directly
+    il_tanf: 757 # Zero qualifying entries leave $797 - ($200 - $160)
 
 - name: June precedes the July 2010 amendment
   period: 2010-06
@@ -209,11 +209,11 @@
   output:
     il_tanf_childcare_deduction: 160.0000 # min($1920 / 12, $175)
 
-- name: July 2010 starts direct payment for the unassigned bill
+- name: July 2010 leaves the recipient of an unassigned bill unknown
   period: 2010-07
   input: *early
   output:
-    il_tanf_childcare_deduction: 0.0000 # $160 - $160 paid directly
+    il_tanf_childcare_deduction: 160.0000 # min($1920 / 12, $175)
 
 - name: A teen entry affects only the second family
   period: 2026-10
@@ -245,7 +245,7 @@
       c: &intake {<<: *applicant, members: *third}
       d: &teens {<<: *unit, members: *fourth}
   output:
-    il_tanf: [597, 757, 637, 757] # $797 less $200, $40, ($800 - $160) / 4, $40
+    il_tanf: [757, 757, 637, 757] # $797 less $200 - $160 on aid or ($800 - $160) / 4 at intake
 
 - name: Reversing the families leaves each grant unchanged
   period: 2026-10
@@ -259,4 +259,4 @@
       d: {members: *three}
     spm_units: {a: *teens, b: *intake, c: *identified, d: *unit}
   output:
-    il_tanf: [757, 637, 757, 597] # $797 less $40, ($800 - $160) / 4, $40, $200
+    il_tanf: [757, 637, 757, 757] # $797 less $40, ($800 - $160) / 4, $40, $40

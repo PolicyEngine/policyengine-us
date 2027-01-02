@@ -1,0 +1,132 @@
+# WAG 25-03-05 gives 9 x $777 + 3 x $797 = $9,384 for three.
+# PM 08-01-02-d limits unpaid care to $175 per older recipient.
+- name: Unassigned care retains the teen allowance
+  period: 2026
+  input: &home
+    people:
+      adult: &adult {age: 35, immigration_status: CITIZEN, is_tax_unit_head: true, employment_income: 17712}
+      child: &child {age: 7, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+      teen: &teen {<<: *child, age: 15}
+    households:
+      home: &house {members: &three [adult, child, teen], state_code: IL}
+    tax_units:
+      return: &return {members: *three}
+    spm_units:
+      unit: &unit {members: *three, is_tanf_enrolled: true, childcare_expenses: 2352}
+  output:
+    il_tanf: 7056 # $9,384 - 12 x ($1,476 / 4 - min($196, $175))
+
+- name: A teen parent's charge with no charge entered for the baby
+  period: 2026
+  input: &linked
+    <<: *home
+    people: &family
+      adult: &worker {<<: *adult, age: 45, person_id: 1, employment_income: 11520}
+      child: &baby {<<: *child, age: 1, person_id: 2, parent_1_id: 3}
+      teen: &parent {<<: *teen, age: 17, person_id: 3, parent_1_id: 1, own_children_in_household: 1, pre_subsidy_childcare_expenses: 1992}
+    spm_units:
+      unit: &bill {<<: *unit, childcare_expenses: 1992, spm_unit_pre_subsidy_childcare_expenses: 1992, child_care_subsidies: 0}
+  output:
+    il_tanf: 8496 # $9,384 - 12 x ($960 / 4 - $166)
+
+- name: Only the teen parent shares and reports the charge
+  period: 2026
+  input: &sole
+    <<: *linked
+    people: &sole_people
+      <<: *family
+      child: {<<: *baby, shares_childcare_bill: false}
+      teen: &only {<<: *parent, shares_childcare_bill: true}
+  output:
+    il_tanf: 8496 # $9,384 - 12 x ($240 - $166)
+
+- name: Only the teen parent shares a smaller charge
+  period: 2026
+  input:
+    <<: *sole
+    people:
+      <<: *sole_people
+      teen: {<<: *only, pre_subsidy_childcare_expenses: 1716}
+    spm_units:
+      unit: {<<: *bill, childcare_expenses: 1716, spm_unit_pre_subsidy_childcare_expenses: 1716}
+  output:
+    il_tanf: 8220 # $9,384 - 12 x ($240 - $143)
+
+- name: A teen parent shares equally with the baby
+  period: 2026
+  input: &shared
+    <<: *home
+    people: &sharing
+      adult: {<<: *worker, age: 35}
+      child: {<<: *baby, shares_childcare_bill: true}
+      teen: {<<: *teen, age: 17, person_id: 3, parent_1_id: 1, own_children_in_household: 1, shares_childcare_bill: true}
+    spm_units:
+      unit: &split {<<: *unit, childcare_expenses: 3984}
+  output:
+    il_tanf: 8496 # $9,384 - 12 x ($240 - $332 / 2)
+
+- name: An unitemized direct payment leaves the net bill unassigned
+  period: 2026
+  input:
+    <<: *home
+    people:
+      adult: &earner {<<: *adult, employment_income: 11520}
+      child: {<<: *teen, il_tanf_care_is_paid_directly: true}
+      teen: {<<: *teen, age: 16}
+    spm_units:
+      unit: {<<: *unit, childcare_expenses: 1800, spm_unit_pre_subsidy_childcare_expenses: 3600, child_care_subsidies: 1800}
+  output:
+    il_tanf: 8304 # $9,384 - 12 x ($240 - ($300 - $150))
+
+- name: Net shares without gross cost beside a teen parent sharing with a baby
+  period: 2026
+  input:
+    people:
+      <<: *sharing
+      worker: *earner
+      small: {<<: *child, age: 4, shares_childcare_bill: true}
+      older: {<<: *teen, shares_childcare_bill: true}
+    households:
+      a: *house
+      b: {members: &others [worker, small, older], state_code: IL}
+    tax_units:
+      a: *return
+      b: {members: *others}
+    spm_units:
+      a: *split
+      b: {<<: *unit, members: *others, childcare_expenses: 1920}
+  output:
+    il_tanf: [8496, 8424] # $6,504 + 12 x $166 or $160
+
+- name: Two marked teens exhaust the bill without the younger child's flag
+  period: 2026
+  input: &four_home
+    people: &four_people
+      adult: {<<: *adult, employment_income: 19200}
+      child: {<<: *child, age: 4}
+      teen: &first {<<: *teen, shares_childcare_bill: true, pre_subsidy_childcare_expenses: 1692}
+      older: {<<: *teen, age: 17, shares_childcare_bill: true}
+    households:
+      home: {members: &four [adult, child, teen, older], state_code: IL}
+    tax_units:
+      return: {members: *four}
+    spm_units:
+      unit: {<<: *unit, members: *four, childcare_expenses: 3384, spm_unit_pre_subsidy_childcare_expenses: 3384, child_care_subsidies: 0}
+  output:
+    il_tanf: 9915 # 9 x $938 + 3 x $963 - 12 x ($400 - 2 x $141)
+
+- name: An annual cent below half leaves only the entered charge certain
+  period: 2026
+  input:
+    <<: *four_home
+    people: {<<: *four_people, teen: {<<: *first, pre_subsidy_childcare_expenses: 1691.99}}
+  output:
+    il_tanf_childcare_deduction: 1691.9900 # $3,384 / 2 - $0.01
+
+- name: An annual cent above half leaves only the entered charge certain
+  period: 2026
+  input:
+    <<: *four_home
+    people: {<<: *four_people, teen: {<<: *first, pre_subsidy_childcare_expenses: 1692.01}}
+  output:
+    il_tanf_childcare_deduction: 1692.0100 # $3,384 / 2 + $0.01

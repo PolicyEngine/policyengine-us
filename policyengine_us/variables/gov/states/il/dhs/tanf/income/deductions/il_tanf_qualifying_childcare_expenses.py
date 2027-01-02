@@ -19,10 +19,10 @@ class il_tanf_qualifying_childcare_expenses(Variable):
     applies at intake and for the grant. At application, the rest of the
     family's bill still counts, up to the other persons' limits.
     Zeroes alone leave the family bill unassigned.
-    For families on aid with a child under 13, the bill then generally
-    counts as that child's care, which the state pays directly, so enter
-    qualifying care for an older dependent here, or as that person's charge
-    in pre_subsidy_childcare_expenses. Mark il_tanf_care_is_paid_directly
+    An unassigned bill can use older dependents' remaining allowances.
+    Enter each recipient's charge in pre_subsidy_childcare_expenses to
+    distinguish a younger child's care from an older dependent's care.
+    Mark il_tanf_care_is_paid_directly
     if the state pays that person's provider directly.
     Qualifying care also includes teens who meet the direct-payment
     exception and the legacy October 1988 exception.

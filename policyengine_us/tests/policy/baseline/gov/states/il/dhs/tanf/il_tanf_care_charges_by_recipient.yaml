@@ -70,9 +70,9 @@
       younger: *young
       older: *teen_without_charge
   output:
-    il_tanf: 597 # $797 - $200
+    il_tanf: 772 # No child named: $797 - ($200 - $2100 / 12)
 
-- name: A teen parent's charge is the bill for the younger child
+- name: A teen parent's charge can cover either dependent
   period: 2026-10
   input:
     <<: *home
@@ -81,7 +81,7 @@
       younger: {<<: *young, age: {2026: 1}}
       older: {<<: *teen, age: {2026: 17}, is_parent: {2026: true}}
   output:
-    il_tanf: 597 # $797 - $200
+    il_tanf: 772 # Keep the unassigned allowance: $797 - ($200 - $175)
 
 - name: One family's charge leaves the other family's bill unassigned
   period: 2026-10
@@ -101,7 +101,7 @@
       first: &named {<<: *unit, childcare_expenses: {2026: 2100}}
       second: &unnamed {<<: *unit, members: *others, childcare_expenses: {2026: 2100}}
   output:
-    il_tanf: [772, 597] # $797 - ($200 - $175) and $797 - $200
+    il_tanf: [772, 772] # Both get $797 - ($200 - $175)
 
 - name: The two families in the other order
   period: 2026-10
@@ -113,7 +113,7 @@
       second: {members: *three}
     spm_units: {first: *unnamed, second: *named}
   output:
-    il_tanf: [597, 772] # $797 - $200 and $797 - ($200 - $175)
+    il_tanf: [772, 772] # Both get $797 - ($200 - $175)
 
 # Applicants in March and April 2026. The payment level for two is 35% of
 # $21,150 / 12, $616.88, and MR 25.39 pays $617. The initial deduction is half
@@ -421,7 +421,7 @@
     spm_units:
       unit: &unassigned {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 1920}
   output:
-    il_tanf: 6984 # $9384 - 12 x $200
+    il_tanf: 8904 # $9384 - 12 x ($200 - $1920 / 12)
 
 - name: Recipient limit leaves a younger child sharing the bill on direct payment
   period: 2026
@@ -449,7 +449,7 @@
       first: *shared
       second: &no_share_unit {<<: *unassigned, members: *others}
   output:
-    il_tanf: [9084, 6984]
+    il_tanf: [9084, 8904] # $9384 - 12 x ($200 less $175 or $160)
 
 - name: Recipient limit with a sharing entry only in the second family
   period: 2026
@@ -459,7 +459,7 @@
     tax_units: *reverse_returns
     spm_units: {first: *no_share_unit, second: *shared}
   output:
-    il_tanf: [6984, 9084]
+    il_tanf: [8904, 9084] # $9384 - 12 x ($200 less $160 or $175)
 
 - name: Recipient limit excludes direct payment from the grant
   period: 2026
