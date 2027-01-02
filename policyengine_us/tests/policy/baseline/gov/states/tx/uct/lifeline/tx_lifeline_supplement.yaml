@@ -914,3 +914,36 @@
   output:
     tx_lifeline_supplement:
       2026-01: 3.5
+
+# 150% of the 2026 guideline of $21,640 is $32,460, so only CHIP counts.
+- name: Texas Lifeline supplement counts a child who receives CHIP
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age:
+          2026: 35
+        employment_income:
+          2026: 55_000
+      child:
+        age:
+          2026: 8
+        receives_chip:
+          2026: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: TX
+  output:
+    is_lifeline_eligible:
+      2026: false
+    chip_enrolled:
+      2026: [false, false]
+    tx_lifeline_supplement: 3.5
