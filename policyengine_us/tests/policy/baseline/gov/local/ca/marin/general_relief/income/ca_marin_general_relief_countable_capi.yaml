@@ -213,6 +213,17 @@
         immigration_status: TPS
         ca_capi_person:
           2026-01: 62
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
     households:
       household: {members: [applicant, recipient], in_marin: true}
     tax_units:

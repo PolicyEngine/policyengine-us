@@ -515,3 +515,257 @@
   output:
     # Section 4.6.3 leaves the other partner 6 x $387 = $2,322.
     ca_marin_general_relief: 2322
+
+- name: A blind child on CAPI turns 22 in September
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 45, immigration_status: CITIZEN}
+      dependent: {age: 22, monthly_age: {2026-01: 21, 2026-02: 21, 2026-03: 21, 2026-04: 21, 2026-05: 21, 2026-06: 21, 2026-07: 21, 2026-08: 21, 2026-09: 22, 2026-10: 22, 2026-11: 22, 2026-12: 22}, is_child_of_tax_head: true, is_tax_unit_dependent: true, immigration_status: LEGAL_PERMANENT_RESIDENT, is_blind: true, ssi_qualifying_quarters_earnings: 0}
+    households:
+      home: {members: [adult, dependent], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult, dependent]}
+    marital_units:
+      adult: {members: [adult]}
+      dependent: {members: [dependent]}
+    families:
+      family: {members: [adult, dependent]}
+    spm_units:
+      unit: {members: [adult, dependent]}
+  output:
+    # 8 × $1,318.32 counts before the birthday. Then 4 × $387 is payable.
+    ca_marin_general_relief_countable_capi:
+      2026: 10_546.56
+      2026-08: 1_318.32
+      2026-09: 0
+    ca_marin_general_relief:
+      2026: 1548
+      2026-08: 0
+      2026-09: 387
+      2026-12: 387
+
+- name: A blind child on CAPI turns 22 in February
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 45, immigration_status: CITIZEN}
+      dependent: {age: 22, monthly_age: {2026-01: 21, 2026-02: 22, 2026-03: 22, 2026-04: 22, 2026-05: 22, 2026-06: 22, 2026-07: 22, 2026-08: 22, 2026-09: 22, 2026-10: 22, 2026-11: 22, 2026-12: 22}, is_child_of_tax_head: true, is_tax_unit_dependent: true, immigration_status: LEGAL_PERMANENT_RESIDENT, is_blind: true, ssi_qualifying_quarters_earnings: 0}
+    households:
+      home: {members: [adult, dependent], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult, dependent]}
+    marital_units:
+      adult: {members: [adult]}
+      dependent: {members: [dependent]}
+    families:
+      family: {members: [adult, dependent]}
+    spm_units:
+      unit: {members: [adult, dependent]}
+  output:
+    # 1 × $1,318.32 counts before the birthday. Then 6 × $387 is payable.
+    ca_marin_general_relief_countable_capi:
+      2026: 1_318.32
+      2026-01: 1_318.32
+      2026-02: 0
+    ca_marin_general_relief:
+      2026: 2322
+      2026-01: 0
+      2026-02: 387
+      2026-12: 0
+
+- name: A blind child on CAPI turns 22 in December
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 45, immigration_status: CITIZEN}
+      dependent: {age: 22, monthly_age: {2026-01: 21, 2026-02: 21, 2026-03: 21, 2026-04: 21, 2026-05: 21, 2026-06: 21, 2026-07: 21, 2026-08: 21, 2026-09: 21, 2026-10: 21, 2026-11: 21, 2026-12: 22}, is_child_of_tax_head: true, is_tax_unit_dependent: true, immigration_status: LEGAL_PERMANENT_RESIDENT, is_blind: true, ssi_qualifying_quarters_earnings: 0}
+    households:
+      home: {members: [adult, dependent], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult, dependent]}
+    marital_units:
+      adult: {members: [adult]}
+      dependent: {members: [dependent]}
+    families:
+      family: {members: [adult, dependent]}
+    spm_units:
+      unit: {members: [adult, dependent]}
+  output:
+    # 11 × $1,318.32 counts before the birthday. Then 1 × $387 is payable.
+    ca_marin_general_relief_countable_capi:
+      2026: 14_501.52
+      2026-11: 1_318.32
+      2026-12: 0
+    ca_marin_general_relief:
+      2026: 387
+      2026-11: 0
+      2026-12: 387
+
+- name: Work-exempt claimant with an older applicant and a younger CAPI recipient (nonchild)
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 50, is_disabled: true, immigration_status: CITIZEN}
+      dependent: {age: 20, is_child_of_tax_head: false, is_tax_unit_dependent: true, immigration_status: LEGAL_PERMANENT_RESIDENT, is_blind: true, ssi_qualifying_quarters_earnings: 0}
+      sibling: {age: 25, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+    households:
+      home: {members: [adult, dependent, sibling], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult, dependent, sibling]}
+    marital_units:
+      adult: {members: [adult]}
+      dependent: {members: [dependent]}
+      sibling: {members: [sibling]}
+    families:
+      family: {members: [adult, dependent, sibling]}
+    spm_units:
+      unit: {members: [adult, dependent, sibling]}
+  output:
+    # The older applicant gets 6 × $387. Only an explicit nonchild
+    # answer here leaves the claimant another 12 × $387.
+    ca_marin_general_relief: 6966
+
+- name: Work-exempt claimant with an older applicant and a younger CAPI recipient (child)
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 50, is_disabled: true, immigration_status: CITIZEN}
+      dependent: {age: 20, is_child_of_tax_head: true, is_tax_unit_dependent: true, immigration_status: LEGAL_PERMANENT_RESIDENT, is_blind: true, ssi_qualifying_quarters_earnings: 0}
+      sibling: {age: 25, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+    households:
+      home: {members: [adult, dependent, sibling], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult, dependent, sibling]}
+    marital_units:
+      adult: {members: [adult]}
+      dependent: {members: [dependent]}
+      sibling: {members: [sibling]}
+    families:
+      family: {members: [adult, dependent, sibling]}
+    spm_units:
+      unit: {members: [adult, dependent, sibling]}
+  output:
+    # The older applicant gets 6 × $387. Only an explicit nonchild
+    # answer here leaves the claimant another 12 × $387.
+    ca_marin_general_relief: 2322
+
+- name: Work-exempt claimant with an older applicant and a younger CAPI recipient (unknown)
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 50, is_disabled: true, immigration_status: CITIZEN}
+      dependent: {age: 20, is_tax_unit_dependent: true, immigration_status: LEGAL_PERMANENT_RESIDENT, is_blind: true, ssi_qualifying_quarters_earnings: 0}
+      sibling: {age: 25, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+    households:
+      home: {members: [adult, dependent, sibling], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult, dependent, sibling]}
+    marital_units:
+      adult: {members: [adult]}
+      dependent: {members: [dependent]}
+      sibling: {members: [sibling]}
+    families:
+      family: {members: [adult, dependent, sibling]}
+    spm_units:
+      unit: {members: [adult, dependent, sibling]}
+  output:
+    # The older applicant gets 6 × $387. Only an explicit nonchild
+    # answer here leaves the claimant another 12 × $387.
+    ca_marin_general_relief: 2322
+
+- name: Work-exempt claimant with an older applicant and a younger CAPI recipient (nonchild, child, unknown)
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      nonchild_adult: {age: 50, is_disabled: true, immigration_status: CITIZEN}
+      nonchild_dependent: {age: 20, is_child_of_tax_head: false, is_tax_unit_dependent: true, immigration_status: LEGAL_PERMANENT_RESIDENT, is_blind: true, ssi_qualifying_quarters_earnings: 0}
+      nonchild_sibling: {age: 25, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+      child_adult: {age: 50, is_disabled: true, immigration_status: CITIZEN}
+      child_dependent: {age: 20, is_child_of_tax_head: true, is_tax_unit_dependent: true, immigration_status: LEGAL_PERMANENT_RESIDENT, is_blind: true, ssi_qualifying_quarters_earnings: 0}
+      child_sibling: {age: 25, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+      unknown_adult: {age: 50, is_disabled: true, immigration_status: CITIZEN}
+      unknown_dependent: {age: 20, is_tax_unit_dependent: true, immigration_status: LEGAL_PERMANENT_RESIDENT, is_blind: true, ssi_qualifying_quarters_earnings: 0}
+      unknown_sibling: {age: 25, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+    households:
+      nonchild_home: {members: [nonchild_adult, nonchild_dependent, nonchild_sibling], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+      child_home: {members: [child_adult, child_dependent, child_sibling], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+      unknown_home: {members: [unknown_adult, unknown_dependent, unknown_sibling], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      nonchild_unit: {members: [nonchild_adult, nonchild_dependent, nonchild_sibling]}
+      child_unit: {members: [child_adult, child_dependent, child_sibling]}
+      unknown_unit: {members: [unknown_adult, unknown_dependent, unknown_sibling]}
+    marital_units:
+      nonchild_adult: {members: [nonchild_adult]}
+      nonchild_dependent: {members: [nonchild_dependent]}
+      nonchild_sibling: {members: [nonchild_sibling]}
+      child_adult: {members: [child_adult]}
+      child_dependent: {members: [child_dependent]}
+      child_sibling: {members: [child_sibling]}
+      unknown_adult: {members: [unknown_adult]}
+      unknown_dependent: {members: [unknown_dependent]}
+      unknown_sibling: {members: [unknown_sibling]}
+    families:
+      nonchild_family: {members: [nonchild_adult, nonchild_dependent, nonchild_sibling]}
+      child_family: {members: [child_adult, child_dependent, child_sibling]}
+      unknown_family: {members: [unknown_adult, unknown_dependent, unknown_sibling]}
+    spm_units:
+      nonchild_unit: {members: [nonchild_adult, nonchild_dependent, nonchild_sibling]}
+      child_unit: {members: [child_adult, child_dependent, child_sibling]}
+      unknown_unit: {members: [unknown_adult, unknown_dependent, unknown_sibling]}
+  output:
+    # The older applicant gets 6 × $387. Only an explicit nonchild
+    # answer here leaves the claimant another 12 × $387.
+    ca_marin_general_relief: [6966, 2322, 2322]
+
+- name: Work-exempt claimant with an older applicant and a younger CAPI recipient (unknown, child, nonchild)
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      unknown_adult: {age: 50, is_disabled: true, immigration_status: CITIZEN}
+      unknown_dependent: {age: 20, is_tax_unit_dependent: true, immigration_status: LEGAL_PERMANENT_RESIDENT, is_blind: true, ssi_qualifying_quarters_earnings: 0}
+      unknown_sibling: {age: 25, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+      child_adult: {age: 50, is_disabled: true, immigration_status: CITIZEN}
+      child_dependent: {age: 20, is_child_of_tax_head: true, is_tax_unit_dependent: true, immigration_status: LEGAL_PERMANENT_RESIDENT, is_blind: true, ssi_qualifying_quarters_earnings: 0}
+      child_sibling: {age: 25, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+      nonchild_adult: {age: 50, is_disabled: true, immigration_status: CITIZEN}
+      nonchild_dependent: {age: 20, is_child_of_tax_head: false, is_tax_unit_dependent: true, immigration_status: LEGAL_PERMANENT_RESIDENT, is_blind: true, ssi_qualifying_quarters_earnings: 0}
+      nonchild_sibling: {age: 25, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+    households:
+      unknown_home: {members: [unknown_adult, unknown_dependent, unknown_sibling], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+      child_home: {members: [child_adult, child_dependent, child_sibling], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+      nonchild_home: {members: [nonchild_adult, nonchild_dependent, nonchild_sibling], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unknown_unit: {members: [unknown_adult, unknown_dependent, unknown_sibling]}
+      child_unit: {members: [child_adult, child_dependent, child_sibling]}
+      nonchild_unit: {members: [nonchild_adult, nonchild_dependent, nonchild_sibling]}
+    marital_units:
+      unknown_adult: {members: [unknown_adult]}
+      unknown_dependent: {members: [unknown_dependent]}
+      unknown_sibling: {members: [unknown_sibling]}
+      child_adult: {members: [child_adult]}
+      child_dependent: {members: [child_dependent]}
+      child_sibling: {members: [child_sibling]}
+      nonchild_adult: {members: [nonchild_adult]}
+      nonchild_dependent: {members: [nonchild_dependent]}
+      nonchild_sibling: {members: [nonchild_sibling]}
+    families:
+      unknown_family: {members: [unknown_adult, unknown_dependent, unknown_sibling]}
+      child_family: {members: [child_adult, child_dependent, child_sibling]}
+      nonchild_family: {members: [nonchild_adult, nonchild_dependent, nonchild_sibling]}
+    spm_units:
+      unknown_unit: {members: [unknown_adult, unknown_dependent, unknown_sibling]}
+      child_unit: {members: [child_adult, child_dependent, child_sibling]}
+      nonchild_unit: {members: [nonchild_adult, nonchild_dependent, nonchild_sibling]}
+  output:
+    # The older applicant gets 6 × $387. Only an explicit nonchild
+    # answer here leaves the claimant another 12 × $387.
+    ca_marin_general_relief: [2322, 2322, 6966]

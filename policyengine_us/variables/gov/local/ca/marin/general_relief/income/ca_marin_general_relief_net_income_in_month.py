@@ -29,9 +29,18 @@ class ca_marin_general_relief_net_income_in_month(Variable):
         person = spm_unit.members
         average_ssi = spm_unit.sum(person("ssi", year) * included) / MONTHS_IN_YEAR
         ssi = spm_unit.sum(person("ssi", period) * included)
-        # The unit's CAPI follows the months of its recipients' payments. It is
-        # spread evenly when no recipient is identified.
-        average_capi = spm_unit("ca_marin_general_relief_countable_capi", period)
+        capi = spm_unit("ca_marin_general_relief_countable_capi", period)
+        if period.start >= (2026, 1, 1):
+            average_capi = (
+                spm_unit("ca_marin_general_relief_countable_capi", year)
+                / MONTHS_IN_YEAR
+            )
+            return max_(net_income + ssi - average_ssi + capi - average_capi, 0)
+
+        # Through 2025 only the annual average is available. The unit's CAPI
+        # follows the months of its recipients' payments. It is spread evenly
+        # when no recipient is identified.
+        average_capi = capi
         recipients_average_capi = (
             add(spm_unit, year, ["ca_capi_person"]) / MONTHS_IN_YEAR
         )

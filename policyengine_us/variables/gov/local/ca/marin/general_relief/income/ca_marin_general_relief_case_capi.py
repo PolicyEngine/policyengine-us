@@ -1,6 +1,39 @@
 from policyengine_us.model_api import *
 
 
+def child_relationship_entered(person, year):
+    # Core fills missing cells with false when another person answers.
+    simulation = person.simulation
+    name = "is_child_of_tax_head"
+    if not has_input_for_period(simulation, name, year):
+        return person.filled_array(False)
+
+    situation = (
+        simulation.situation_input
+        or getattr(simulation, "_ltss_builder_input", None)
+        or {}
+    )
+    default = (
+        getattr(simulation, "_ltss_builder_default_period", None)
+        or simulation.default_input_period
+    )
+
+    def entered(record):
+        values = record.get(name)
+        if not isinstance(values, dict):
+            values = {default: values}
+        return any(
+            value is not None and to_period(key).start.year == year.start.year
+            for key, value in values.items()
+        )
+
+    answers = [entered(record) for record in situation.get("people", {}).values()]
+    # An array supplied directly covers everyone. Axes repeat the original rows.
+    if not any(answers) or person.count % len(answers):
+        return person.filled_array(True)
+    return np.tile(answers, person.count // len(answers))
+
+
 class ca_marin_general_relief_case_capi(Variable):
     value_type = float
     entity = Person
@@ -35,8 +68,8 @@ class ca_marin_general_relief_case_capi(Variable):
         dependent = person("is_tax_unit_dependent", year)
         # Sections 4.6 and 4.9 count an identified child's CAPI. A tax
         # claim alone does not identify the child. When an older dependent
-        # has a separate case, keep the younger dependent's payment in the
-        # claimant's case so it is not excluded from both grants.
+        # has a separate case, infer a shared case for the younger dependent
+        # only if the relationship was left blank and no partner was identified.
         separate = (
             dependent
             & ~young
@@ -49,7 +82,11 @@ class ca_marin_general_relief_case_capi(Variable):
             & young
             & (
                 person("is_child_of_tax_head", year)
-                | (person.tax_unit.any(separate) & ~partner)
+                | (
+                    person.tax_unit.any(separate)
+                    & ~partner
+                    & ~child_relationship_entered(person, year)
+                )
             )
         )
         child_capi = person.tax_unit.sum(capi * in_claimant_case)
