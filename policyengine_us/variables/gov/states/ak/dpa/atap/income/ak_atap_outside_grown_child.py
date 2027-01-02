@@ -1,8 +1,15 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.marital_units import couples_by_household
+from policyengine_us.variables.gov.states.ak.dpa.atap.ak_atap_assistance_unit_size import (
+    _unit_roles,
+)
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
+    household_member_indices,
     linked_child_count,
     possible_parent,
 )
@@ -15,7 +22,8 @@ class ak_atap_outside_grown_child(Variable):
     documentation = (
         "Under 7 AAC 45.325(c) and 45.335, exclude a grown dependent or a "
         "grown child linked to a parent in the unit unless they are a spouse "
-        "or could be a parent. Use parent_1_id and parent_2_id to identify "
+        "or could be a parent. A shared parent identifies siblings even "
+        "when their ages are far apart. Use parent_1_id and parent_2_id to identify "
         "parents, or own_children_in_household to report parenthood. Enter "
         "this variable directly when the relationships are unclear, including "
         "true for another resident without legal or financial responsibility "
@@ -32,15 +40,34 @@ class ak_atap_outside_grown_child(Variable):
     def formula(person, period, parameters):
         year = period.this_year
         limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-        age = person("age", year)
+        # Count the sibling's income while they are still under the limit.
+        age = each_age_in_month(person, period)
         secondary = person("is_in_secondary_school", year)
         child = age < where(secondary, limit.student, limit.non_student)
 
         unit = person.spm_unit
         unit_id = unit.reference_entity.members_entity_id
         names_parent = person.filled_array(False)
-        for index in co_resident_parent_indices(person, year):
-            names_parent |= (index >= 0) & (unit_id[index] == unit_id)
+        parents = co_resident_parent_indices(person, year)
+        for index in parents:
+            local = (index >= 0) & (unit_id[index] == unit_id)
+            names_parent |= local
+        # A count establishes siblings only when it covers every other
+        # resident. A smaller count leaves their identities uncertain.
+        own = person("own_children_in_household", year)
+        covers_all = (own >= 2) & (own == person.household.nb_persons() - 1)
+        counted = person.household.any(covers_all) & ~covers_all
+        sibling = person.filled_array(False)
+        # A shared parent need not live here. Compare both slots within
+        # the family before using the age gap to infer responsibility.
+        first = person("parent_1_id", year)
+        second = person("parent_2_id", year)
+        for index in household_member_indices(person):
+            local_child = (index >= 0) & (unit_id[index] == unit_id) & child[index]
+            sibling |= local_child & counted & counted[index]
+            for parent_id in (first, second):
+                same = (parent_id == first[index]) | (parent_id == second[index])
+                sibling |= local_child & (parent_id != 0) & same
         grown = ~child & (person("is_tax_unit_dependent", year) | names_parent)
 
         # A spouse's or parent's income counts under 7 AAC 45.325(b).
@@ -60,8 +87,12 @@ class ak_atap_outside_grown_child(Variable):
         parent = possible_parent(person, year) | (linked_child_count(person, year) > 0)
 
         # Keep possible parents when either of a child's parents is unknown.
-        open_slot = (person("parent_1_id", year) == 0) | (
-            person("parent_2_id", year) == 0
-        )
+        open_slot = (first == 0) | (second == 0)
         youngest = unit.min(where(child & open_slot, age, np.inf))
-        return grown & ~married & ~parent & (age - youngest < PARENT_AGE_GAP)
+        # An explicitly excluded pupil can be more than twelve years
+        # older than a sibling. Only direct contributions count (45.325(c)).
+        _, _, _, excluded_pupil = _unit_roles(unit.reference_entity, period, parameters)
+        outside = excluded_pupil | (
+            grown & (sibling | (age - youngest < PARENT_AGE_GAP))
+        )
+        return outside & ~married & ~parent

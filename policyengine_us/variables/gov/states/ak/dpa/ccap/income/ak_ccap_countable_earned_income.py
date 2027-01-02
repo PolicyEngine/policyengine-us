@@ -22,12 +22,17 @@ def _raises_child(person, year):
     child = person("is_child", year)
     first, second = co_resident_parent_indices(person, year)
     no_resident_parent = child & (first < 0) & (second < 0)
+    own = person("own_children_in_household", year)
+    linked = linked_child_count(person, year)
+    # Manual §4070-4 A.1 excludes extended family. An adult child can
+    # account for a filer's entire positive count. Zero can mean unknown.
+    accounted_for = (own > 0) & (own <= linked)
     parent = ~child & (
         (linked_child_count(person, year, child) > 0)
-        # Someone whose counted children all name them has no unlinked child here.
-        | (person("own_children_in_household", year) > linked_child_count(person, year))
+        | (own > linked)
         | (
             person("is_tax_unit_head_or_spouse", year)
+            & ~accounted_for
             & person.tax_unit.any(no_resident_parent)
         )
     )

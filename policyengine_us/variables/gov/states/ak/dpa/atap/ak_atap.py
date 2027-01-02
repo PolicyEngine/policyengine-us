@@ -49,7 +49,7 @@ class ak_atap(Variable):
         payment = min_(uncapped_payment, maximum_payment)
         if period.start.month in p.payment.summer_months:
             person = spm_unit.members
-            _, parent, incapacitated = _unit_roles(
+            _, parent, incapacitated, _ = _unit_roles(
                 spm_unit, period, parameters, require_evidence=True
             )
             # A work-incentive entry can exclude a parent, but its default

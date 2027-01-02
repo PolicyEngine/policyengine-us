@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 from policyengine_us.variables.gov.states.wi.dcf.works._applicants import (
     reported_false,
 )
@@ -27,19 +30,27 @@ class ak_atap_assistance_unit_size(Variable):
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         year = period.this_year
-        child, parent, incapacitated = _unit_roles(spm_unit, period, parameters)
+        child, parent, incapacitated, excluded = _unit_roles(
+            spm_unit, period, parameters
+        )
         children = spm_unit.sum(child)
         count_both_parents = (spm_unit.sum(parent) >= 2) & spm_unit.any(
             parent & incapacitated
         )
 
-        # Only a pregnant person living alone uses the size-one standards.
+        # A pregnant parent can be the sole assistance unit member even
+        # when an excluded 18-year-old pupil lives in the home.
         pregnant_alone = (spm_unit("spm_unit_size", year) == 1) & spm_unit.any(
             person("is_pregnant", period)
         )
+        pregnant_with_pupil = (
+            spm_unit.any(excluded)
+            & (children == 0)
+            & spm_unit.any(~excluded & person("is_pregnant", period))
+        )
         adult_included = (children > 0) & spm_unit.any(~child)
         return where(
-            pregnant_alone,
+            pregnant_alone | pregnant_with_pupil,
             1,
             where(adult_included, children + 1 + count_both_parents, 0),
         )
@@ -52,7 +63,16 @@ def _unit_roles(spm_unit, period, parameters, *, require_evidence=False):
     # for demographic eligibility but does not make her a child.
     p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
     student = person("is_in_secondary_school", year)
-    age_eligible_child = person("age", year) < where(student, p.student, p.non_student)
+    age = each_age_in_month(person, period)
+    age_limit = where(student, p.student, p.non_student)
+    age_eligible_child = age < age_limit
+    full_time = person("is_full_time_student", year)
+    part_time = (
+        student
+        & (age >= p.non_student)
+        & reported_false(person, "is_full_time_student", year)
+        & ~full_time
+    )
     # Resolve parental roles before counting qualifying children so an
     # 18-year-old secondary-school student who is a parent or spouse is
     # not counted as an additional child.
@@ -87,20 +107,24 @@ def _unit_roles(spm_unit, period, parameters, *, require_evidence=False):
     # child. Core reads a blank is_full_time_student as false once somebody
     # else has an entry, so only the pupil's own answer counts. A chart can turn
     # that answer into true, so the value itself has to be false too.
-    own_income = person("tanf_gross_earned_income", period) + person(
-        "tanf_gross_unearned_income", period
+    part_time_pupil = child & part_time
+    # Preserve the existing treatment of pupil wages outside the monthly
+    # sibling rule. A sibling who ages out still matters in the birthday
+    # month if a younger child remains in the unit.
+    sibling_ages_out = person.spm_unit.any(
+        (person("age", year) >= age_limit)
+        & (
+            age_eligible_child
+            | (each_age_in_month(person, year.first_month) < age_limit)
+        )
     )
-    part_time_pupil = (
-        child
-        & (person("age_in_month", period) >= p.non_student)
-        & reported_false(person, "is_full_time_student", year)
-        & ~person("is_full_time_student", year)
+    pupil_wages = person.spm_unit.any(
+        part_time_pupil & (person("tanf_gross_earned_income", period) != 0)
     )
-    # A part-time pupil's income still counts here. Until it's left out too, a
-    # home with such income keeps its size.
-    counted_income = person.spm_unit.any(part_time_pupil & (own_income != 0))
-    part_time_pupil = part_time_pupil & ~counted_income
-    child = child & ~(part_time_pupil & person.spm_unit.any(child & ~part_time_pupil))
+    excluded = part_time_pupil & (sibling_ages_out | ~pupil_wages)
+    # Pregnancy can independently qualify the only pupil in the home.
+    excluded &= ~person("is_pregnant", period) | person.spm_unit.any(child & ~excluded)
+    child = child & ~excluded
     # Identify parents of qualifying children across the SPM unit, keeping
     # unlinked parents when a qualifying child has an omitted parent slot.
     open_child = child & has_open_parent_slot
@@ -128,4 +152,4 @@ def _unit_roles(spm_unit, period, parameters, *, require_evidence=False):
     incapacitated = person("is_incapable_of_self_care", year) | person(
         "is_permanently_and_totally_disabled", year
     )
-    return child, parent, incapacitated
+    return child, parent, incapacitated, excluded

@@ -1,0 +1,401 @@
+- name: A nonstudent sibling turns 18 in December beside a part-time pupil of 18
+  period: 2026
+  input: &birthday
+    people: &people
+      parent: &parent {age: 35, person_id: 1, is_tax_unit_head: true, pre_subsidy_rent: 12_000}
+      pupil: &part {age: 18, person_id: 2, parent_1_id: 1, is_in_secondary_school: true, is_full_time_student: false}
+      sibling: &sibling
+        age: 18
+        person_id: 3
+        parent_1_id: 1
+        is_in_secondary_school: false
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 17, 2026-11: 17, 2026-12: 18}
+    tax_units: &units
+      a: &a {members: [parent, pupil, sibling]}
+    spm_units: *units
+    households:
+      ha: &ha {<<: *a, state_code: AK}
+  output:
+    # AS 47.27.900(9)(A). Only the sibling qualifies through November.
+    # 7 AAC 45.525 gives 11 × floor(1,908 × 821 / 1,908) + 0.
+    ak_atap: 9_031
+    ak_atap_eligible: {2026-11: true, 2026-12: false}
+
+- name: A nonstudent sibling already 18 and a part-time pupil of 18
+  period: 2026
+  input:
+    <<: *birthday
+    people: {<<: *people, sibling: &older {<<: *sibling, monthly_age: {2026-01: 18}}}
+  output:
+    ak_atap: 0.0000  # Neither child qualifies in any month.
+
+- name: December birthday beside a family with two 18-year-olds all year
+  period: 2026
+  input: &pair
+    people: &both
+      <<: *people
+      adult: *parent
+      student: *part
+      other: *older
+    tax_units: &two
+      <<: *units
+      b: &b {members: [adult, student, other]}
+    spm_units: *two
+    households: {ha: *ha, hb: &hb {<<: *b, state_code: AK}}
+  output:
+    ak_atap: [9_031, 0]  # 11 × 821 and no qualifying child.
+
+- name: Two 18-year-olds all year beside the December birthday
+  period: 2026
+  input:
+    people: {adult: *parent, student: *part, other: *older, parent: *parent, pupil: *part, sibling: *sibling}
+    tax_units: &reverse {b: *b, a: *a}
+    spm_units: *reverse
+    households: {hb: *hb, ha: *ha}
+  output:
+    ak_atap: [0, 9_031]  # No qualifying child and 11 × 821.
+
+- name: Pregnant parent with only a part-time pupil of 18
+  period: 2026
+  input: &pregnancy
+    people:
+      parent: &pregnant {<<: *parent, is_pregnant: true}
+      pupil: *part
+    tax_units: &one
+      c: &c {members: [parent, pupil]}
+    spm_units: *one
+    households: {hc: &hc {<<: *c, state_code: AK}}
+  output:
+    # 7 AAC 45.523 and 45.525. 12 × min(514, floor(1,192 × 821 / 1,908)).
+    ak_atap_assistance_unit_size: {2026-01: 1}
+    ak_atap: 6_144
+
+- name: Pregnant parent with a pupil of 18 whose attendance is unspecified
+  period: 2026
+  input:
+    <<: *pregnancy
+    people:
+      parent: *pregnant
+      pupil: &blank {age: 18, person_id: 2, parent_1_id: 1, is_in_secondary_school: true}
+  output:
+    ak_atap: 9_852  # Assume full time, 12 × 821.
+
+- name: Pregnant parents with part-time and unspecified attendance respectively
+  period: 2026
+  input:
+    people: {parent: *pregnant, pupil: *part, adult: *pregnant, student: *blank}
+    tax_units: &cd {c: *c, d: &d {members: [adult, student]}}
+    spm_units: *cd
+    households: {hc: *hc, hd: &hd {<<: *d, state_code: AK}}
+  output:
+    ak_atap: [6_144, 9_852]  # 12 × 512 and 12 × 821.
+
+- name: Pregnant parents with unspecified and part-time attendance respectively
+  period: 2026
+  input:
+    people: {adult: *pregnant, student: *blank, parent: *pregnant, pupil: *part}
+    tax_units: &dc {d: *d, c: *c}
+    spm_units: *dc
+    households: {hd: *hd, hc: *hc}
+  output:
+    ak_atap: [9_852, 6_144]  # 12 × 821 and 12 × 512.
+
+# AS 47.27.900(9)(A) and 7 AAC 45.325(c). The pupil keeps the money.
+# Under 7 AAC 45.525, floor the deficit × 821 / 1,908 each month,
+# discard payments below $10 and pay nothing after the last child ages out.
+- name: Retained penny beside a December birthday one cent below the last paying income
+  period: 2026
+  input: &retained
+    <<: *birthday
+    people: &family
+      parent: &earner {<<: *parent, age: 40, survivor_benefits: 22_617}
+      pupil: &penny {<<: *part, is_tax_unit_dependent: true, survivor_benefits: 0.12}
+      sibling: &dependent {<<: *sibling, is_tax_unit_dependent: true}
+  output:
+    # 22,617 / 12 = 1,884.75. 11 × floor(23.25 × 821 / 1,908) = 110.
+    ak_atap_assistance_unit_size: {2026-11: 2, 2026-12: 0}
+    ak_atap: 110
+
+- name: Retained penny in two families a cent apart across the payment cutoff
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      <<: *family
+      parent: {<<: *earner, survivor_benefits: 22_617.12}
+      adult: {<<: *earner, survivor_benefits: 22_617.24}
+      student: *penny
+      other: *dependent
+  output:
+    # 1,884.76 and 1,884.77 leave 23.24 and 23.23. Monthly floors
+    # are 10 and 9, so 11 × 10 = 110 and 11 × 0 = 0.
+    ak_atap: [110, 0]
+
+- name: Retained penny with parent receiving 1900 a month
+  period: 2026
+  input:
+    <<: *retained
+    people: {<<: *family, parent: {<<: *earner, survivor_benefits: 22_800}}
+  output:
+    # 1,908 - 22,800 / 12 = 8. The $3 floor is below $10.
+    ak_atap: 0
+
+- name: Retained penny one cent below two-person need
+  period: 2026
+  input:
+    <<: *retained
+    people: {<<: *family, parent: {<<: *earner, survivor_benefits: 22_895.88}}
+  output:
+    # 1,908 - 22,895.88 / 12 = 0.01. The payment floors to zero.
+    ak_atap_countable_income: {2026-01: 1_907.9900}
+    ak_atap: 0
+
+- name: Retained dollar at two-person need
+  period: 2026
+  input:
+    <<: *retained
+    people:
+      <<: *family
+      parent: {<<: *earner, survivor_benefits: 22_896}
+      pupil: &dollar {<<: *penny, survivor_benefits: 12}
+  output:
+    # 1,908 - 22,896 / 12 = 0.
+    ak_atap: 0
+
+- name: Retained dollar one cent above two-person need
+  period: 2026
+  input:
+    <<: *retained
+    people:
+      <<: *family
+      parent: {<<: *earner, survivor_benefits: 22_896.12}
+      pupil: *dollar
+  output:
+    # max(0, 1,908 - 22,896.12 / 12) = 0.
+    ak_atap: 0
+
+- name: Retained dollar with a five-year-old still eligible in December
+  period: 2026
+  input:
+    people:
+      <<: *family
+      parent: {<<: *earner, survivor_benefits: 22_200}
+      pupil: *dollar
+      young: {age: 5, person_id: 4, parent_1_id: 1, is_tax_unit_dependent: true}
+    tax_units: &four
+      a: &all_four {members: [parent, pupil, sibling, young]}
+    spm_units: *four
+    households: {ha: {<<: *all_four, state_code: AK}}
+  output:
+    # 22,200 / 12 = 1,850. Deficits of 2,149 - 1,850 and 1,908 - 1,850
+    # give floor(299 × 821 / 1,908) = 128 and floor(58 × 821 / 1,908) = 24.
+    ak_atap_assistance_unit_size: {2026-11: 3, 2026-12: 2}
+    ak_atap: 1_432  # 11 × 128 + 24.
+
+- name: Retained wages beside a sibling turning 18 in December
+  period: 2026
+  input:
+    <<: *birthday
+    people:
+      <<: *people
+      pupil: {<<: *part, is_tax_unit_dependent: true, employment_income: 6_840}
+  output:
+    # None of the 6,840 / 12 = 570 is contributed. 11 × 821 + 0 = 9,031.
+    ak_atap_assistance_unit_size: {2026-11: 2}
+    ak_atap: 9_031
+
+- name: Retained income differs from giving the full dollar to the unit
+  period: 2026
+  input:
+    <<: *retained
+    people:
+      <<: *family
+      pupil: {<<: *dollar, ak_atap_outside_grown_child: {2026-01: false}}
+  output:
+    # The January contribution leaves 23.25 - 1 = 22.25, so the $9
+    # floor is below the minimum. Membership stays at two.
+    ak_atap_assistance_unit_size: {2026-01: 2}
+    ak_atap_countable_income: {2026-01: 1_885.7500}
+    ak_atap: {2026-01: 0}
+
+- name: Retained survivor benefits of a sibling filing separately and turning 18 in December
+  period: 2026
+  input:
+    <<: *birthday
+    people:
+      parent: {<<: *parent, age: 40}
+      pupil: {<<: *part, is_tax_unit_dependent: true}
+      sibling: {<<: *sibling, is_tax_unit_head: true, survivor_benefits: 24_000}
+    tax_units:
+      a: {members: [parent, pupil]}
+      b: {members: [sibling]}
+  output:
+    # Under 7 AAC 45.325 and 45.335, 24,000 / 12 = 2,000 counts at 17.
+    # 11 × max(0, 1,908 - 2,000) = 0. No qualifying child in December.
+    ak_atap_outside_grown_child: {2026-11: [false, true, false], 2026-12: [false, true, true]}
+    ak_atap_countable_income: {2026-01: 2_000.0000, 2026-11: 2_000.0000, 2026-12: 0.0000}
+    ak_atap: 0
+
+- name: Monthly membership with a grown sibling and an unrelated part-time pupil
+  period: 2026
+  input:
+    people:
+      parent: &adult {<<: *parent, age: 42}
+      pupil: {age: 20, person_id: 2, parent_1_id: 1, is_tax_unit_head: true, survivor_benefits: 6_000}
+      sibling:
+        <<: &eight {age: 8, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true}
+        age: 9
+        monthly_age: {2026-01: 8, 2026-02: 8, 2026-03: 8, 2026-04: 8, 2026-05: 8, 2026-06: 8, 2026-07: 8, 2026-08: 8, 2026-09: 8, 2026-10: 8, 2026-11: 9}
+      adult: *adult
+      student:
+        <<: *part
+        age: 19
+        is_tax_unit_dependent: true
+        survivor_benefits: 7_200
+        monthly_age: {2026-01: 18, 2026-02: 18, 2026-03: 18, 2026-04: 18, 2026-05: 18, 2026-06: 18, 2026-07: 18, 2026-08: 19}
+      other: *eight
+    tax_units:
+      <<: &separate
+        family: {members: [parent, sibling]}
+        filer: {members: [pupil]}
+      b: *b
+    spm_units: *two
+    households: {ha: *ha, hb: *hb}
+  output:
+    # 7 AAC 45.325(c). Neither 6,000 / 12 nor 7,200 / 12 is contributed.
+    # Both units get 12 × floor(1,908 × 821 / 1,908) under 7 AAC 45.525.
+    ak_atap_assistance_unit_size: {2026-07: [2, 2], 2026-08: [2, 2]}
+    ak_atap: [9_852, 9_852]
+
+- name: Monthly membership ends in October for a separate filer turning 18
+  period: 2026
+  input:
+    <<: *birthday
+    people:
+      parent: *adult
+      pupil:
+        <<: &october
+          age: 18
+          person_id: 2
+          parent_1_id: 1
+          is_in_secondary_school: false
+          monthly_age: &until_october {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 18}
+        is_tax_unit_head: true
+        survivor_benefits: 2_400
+      sibling: &twelve {<<: *eight, age: 12}
+    tax_units: *separate
+  output:
+    # AS 47.27.900(9)(A). 2,400 / 12 counts through September.
+    # 9 × floor((2,149 - 200) × 821 / 1,908) + 3 × 821 = 9 × 838 + 2,463.
+    ak_atap_assistance_unit_size: {2026-09: 3, 2026-10: 2}
+    ak_atap: 10_005
+
+- name: Monthly membership ends in September for a full-time pupil turning 19
+  period: 2026
+  input:
+    <<: *birthday
+    people:
+      parent: *adult
+      pupil: &full
+        <<: *part
+        age: 19
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        monthly_age: {2026-01: 18, 2026-02: 18, 2026-03: 18, 2026-04: 18, 2026-05: 18, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 19}
+        survivor_benefits: 1_800
+      sibling: {<<: *eight, age: 10}
+  output:
+    # 8 × floor((2,149 - 1,800 / 12) × 821 / 1,908) + 4 × 821 = 8 × 860 + 3,284.
+    ak_atap_assistance_unit_size: {2026-08: 3, 2026-09: 2}
+    ak_atap: 10_164
+
+- name: Monthly membership ends for both twins in October
+  period: 2026
+  input:
+    people:
+      parent: *adult
+      pupil: {<<: *part, monthly_age: *until_october, is_tax_unit_dependent: true}
+      sibling: {<<: *october, person_id: 3, is_tax_unit_dependent: true, survivor_benefits: 1_200}
+      young: {<<: *twelve, person_id: 4}
+    tax_units: *four
+    spm_units: *four
+    households: {ha: {<<: *all_four, state_code: AK}}
+  output:
+    # 9 × floor((2,388 - 1,200 / 12) × 821 / 1,908) + 3 × 821 = 9 × 984 + 2,463.
+    ak_atap_assistance_unit_size: {2026-09: 4, 2026-10: 2}
+    ak_atap: 11_319
+
+- name: Monthly membership of a full-time sibling beside a part-time earner
+  period: 2026
+  input:
+    <<: *birthday
+    people:
+      parent: *adult
+      pupil: {<<: *part, is_tax_unit_dependent: true, employment_income: 7_200}
+      sibling: {<<: *full, person_id: 3, survivor_benefits: 0}
+  output:
+    # The part-time pupil keeps 7,200 / 12. Only the full-time sibling
+    # qualifies through August. 8 × 821 + 4 × 0 = 6,568.
+    ak_atap_assistance_unit_size: {2026-08: 2, 2026-09: 0}
+    ak_atap: 6_568
+
+- name: Established siblings with an absent parent and two reported children
+  period: 2026
+  input:
+    <<: *birthday
+    people:
+      parent: &reports_two {<<: *adult, own_children_in_household: 2}
+      pupil: &grown
+        age: 20
+        person_id: 2
+        parent_1_id: 99
+        is_tax_unit_dependent: true
+        is_in_secondary_school: false
+        survivor_benefits: 21_600
+      sibling:
+        <<: &younger {age: 8, person_id: 3, is_tax_unit_dependent: true, parent_2_id: 99}
+        age: 9
+        monthly_age: {2026-01: 8, 2026-02: 8, 2026-03: 8, 2026-04: 8, 2026-05: 8, 2026-06: 8, 2026-07: 8, 2026-08: 8, 2026-09: 8, 2026-10: 8, 2026-11: 8, 2026-12: 9}
+  output:
+    # 7 AAC 45.325(c), .335 and .525. The sibling keeps 21,600 / 12
+    # at both age gaps (12 and 11). 12 × floor(1,908 × 821 / 1,908).
+    ak_atap: 9_852
+
+- name: Established siblings by absent parent beside a family with one reported child
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: *adult
+      pupil: {<<: *grown, age: 21}
+      sibling: *younger
+      adult: {<<: *adult, own_children_in_household: 1}
+      student: {<<: *grown, parent_1_id: 0}
+      other: {<<: *younger, parent_2_id: 0}
+  output:
+    # 7 AAC 45.325(c), .335 and .525. At a 13-year gap the sibling
+    # keeps the money (12 × 821). In the other family the adult gives
+    # all 21,600 / 12, so 12 × floor((1,908 - 1,800) × 821 / 1,908).
+    ak_atap: [9_852, 552]
+
+- name: Established siblings by reported counts of two and three without links
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: *reports_two
+      pupil: &unlinked {<<: *grown, parent_1_id: 0}
+      sibling: &unlinked_child {<<: *younger, parent_2_id: 0}
+      adult: {<<: *adult, own_children_in_household: 3}
+      student: *unlinked
+      other: *unlinked_child
+      third: {<<: *unlinked, person_id: 4, age: 22, survivor_benefits: 0}
+    tax_units: &larger
+      <<: *units
+      b: &three_children {members: [adult, student, other, third]}
+    spm_units: *larger
+    households: {ha: *ha, hb: {<<: *three_children, state_code: AK}}
+  output:
+    # 7 AAC 45.325(c), .335 and .525. Each count covers every other
+    # resident. Neither sibling contributes. Both get 12 × 821.
+    ak_atap: [9_852, 9_852]

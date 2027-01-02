@@ -542,6 +542,19 @@ FORMULA_READS = {
 # part of the formula's variable nor a variable it is part of): what someone
 # read it with. Formulas not named here read none.
 RULED_READS = {
+    # The names are in the table that the helper for a person's own entries uses
+    # to find wages and gains. The formula asks it only who entered an answer on
+    # full-time study, to count the members of the unit.
+    "ak_atap": {
+        "employment_income",
+        "employment_income_before_lsr",
+        "long_term_capital_gains",
+        "long_term_capital_gains_before_response",
+        "self_employment_income",
+        "self_employment_income_before_lsr",
+        "sstb_self_employment_income",
+        "sstb_self_employment_income_before_lsr",
+    },
     # The first three reads identify self-employment alone. The last two
     # detect entered SSI. None of these reads adds income to the payment.
     "ak_ssp": {"employment_income", "ssi", "ssi_if_takes_up"},
@@ -817,6 +830,9 @@ RULED_READS = {
 # reach, so a formula that starts to read by a computed name needs a reading
 # first.
 READS_BY_COMPUTED_NAME = {
+    # It asks who entered an answer on full-time study, by a name that the
+    # helper for a person's own entries takes as an argument.
+    "ak_atap",
     "ak_ssp",
     # Alabama tests gross income by reading each SSI source in annual cents.
     "al_ssp",
