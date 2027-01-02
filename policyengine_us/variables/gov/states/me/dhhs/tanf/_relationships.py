@@ -198,14 +198,74 @@ def annual_child_support(spm_unit, period):
     member = person("me_tanf_is_assistance_unit_member", period)
     if np.all(member):
         return spm_unit.sum(support)
+    # Leave retained receipts and claims spanning different grants in place.
+    units = spm_unit.members_entity_id
+    grant_share = np.zeros(spm_unit.count)
+    share = person("child_support_for_beneficiary", year).astype(float)
+    holder_id = person("child_support_holder_id", year)
+    share_cents = np.rint(share * 100)
+    claimed = np.zeros(person.count, dtype=bool)
+    if np.any(share_cents > 0):
+        retained = person("child_support_retained", year).astype(float)
+        available = np.rint(support * 100) - np.maximum(np.rint(retained * 100), 0)
+        ids = person("person_id", year)
+        holder = np.zeros(person.count, dtype=int)
+        matches = np.zeros(person.count, dtype=int)
+        same_grant = np.ones(person.count, dtype=bool)
+        for other in group_member_indices(person.household):
+            match = (
+                (share_cents > 0)
+                & (other >= 0)
+                & (other != np.arange(person.count))
+                & np.where(
+                    holder_id == 0,
+                    available[other] >= share_cents,
+                    ids[other] == holder_id,
+                )
+            )
+            same_grant &= ~match | (
+                member[other] & ((matches == 0) | (units[holder] == units[other]))
+            )
+            holder[match] = other[match]
+            claimed[other[match]] = True
+            matches += match
+        cents = np.where(matches == 1, share_cents, 0)
+        total = np.bincount(holder, weights=cents, minlength=person.count)
+        excluded = np.bincount(holder, weights=cents * ~member, minlength=person.count)
+        support -= np.where(total <= available, excluded / 100, 0)
+        # The exact payee doesn't affect the grant when every possible
+        # payee is a member of it. Reserve identified claims first.
+        pooled = (holder_id == 0) & (matches > 1) & same_grant
+        if np.any(pooled & ~member):
+            grants = units[holder[pooled]]
+            requested = np.bincount(
+                grants, weights=share_cents[pooled], minlength=spm_unit.count
+            )
+            outside = np.bincount(
+                grants,
+                weights=(share_cents * ~member)[pooled],
+                minlength=spm_unit.count,
+            )
+            remaining = spm_unit.sum(np.maximum(available - total, 0) * member)
+            grant_share = np.where(requested <= remaining, outside / 100, 0)
     child = person("me_tanf_is_dependent_child", period)
     # A student may also be a parent. Only look for an included child on
     # that student's own return in this SPM unit, or a child linked by id.
     filer = person("is_tax_unit_head_or_spouse", year)
     included = member & child & ~filer
     parent = is_parent_of_child_in_spm_unit(person, year, included)
-    units = spm_unit.members_entity_id
     unnamed = included & ~has_parent_ids(person, year)
     for other in group_member_indices(person.tax_unit):
         parent |= filer & (other >= 0) & (units[other] == units) & unnamed[other]
-    return spm_unit.sum(np.where(member | ~child | parent, support, 0))
+    # Rule 120A IV D(7). A child aging out keeps their own receipts.
+    # Preserve the treatment of excluded adults and other children's payees.
+    outside_adult = (
+        (person("age_in_month", period) >= 18)
+        & ~filer
+        & ~person("me_tanf_excluded_from_assistance_group", period)
+        & ~person("receives_ssi", period)
+        & (person("ssi", period) <= 0)
+        & ~claimed
+    )
+    counted = member | parent | (~child & ~outside_adult)
+    return spm_unit.sum(np.where(counted, support, 0)) - grant_share

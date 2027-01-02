@@ -12,6 +12,71 @@ from policyengine_us.variables.gov.states.me.dhhs.tanf._relationships import (
     returns_with_shared_needs,
     support_groups,
 )
+from policyengine_us.variables.gov.states.me.dhhs.tanf.me_tanf_is_assistance_unit_member import (
+    counts_income,
+)
+
+
+def support_paid(person, period, parameters, *, withheld=False):
+    """Separate Rule 126A garnishment from the Rule 120A IV B(4)(b) balance."""
+    if period.start.date < date(2025, 11, 30):
+        return np.zeros(person.count)
+    paid = person("child_support_expense", period.this_year).astype(float)
+    if not np.any(paid > 0):
+        return np.zeros(person.count)
+    limit = parameters(period).gov.states.me.dhhs.tanf.dependent_child_age_limit
+    adult = person("age_in_month", period) >= limit.non_student
+    wages = person("employment_income_before_lsr", period.this_year).astype(float)
+    paid_cents = np.rint(max_(paid, 0) * 100)
+    # Rule 126A III B. Compensation is already net of this month's withholding.
+    name = "me_tanf_workers_compensation_withholding"
+    if has_input_for_period(person.simulation, name, period):
+        compensation_withheld = max_(person(name, period).astype(float), 0)
+        paid_cents = max_(paid_cents - np.rint(compensation_withheld * 1_200), 0)
+    withheld_cents = min_(paid_cents, np.rint(max_(wages, 0) * 100))
+    amount = withheld_cents if withheld else paid_cents - withheld_cents
+    return where(adult & counts_income(person, period), amount / 1_200, 0)
+
+
+def ordinary_earnings(person, period, parameters):
+    earned = person("me_tanf_earned_income_after_disregard_person", period)
+    withheld = support_paid(person, period, parameters, withheld=True)
+    if not np.any(withheld):
+        return earned
+    # Keep the existing student exclusion. For wages alone, start with the
+    # stored annual cents rather than a rounded monthly earnings amount.
+    p = parameters(period).gov.states.me.dhhs.tanf.earned_income
+    wages = person("employment_income_before_lsr", period.this_year).astype(float)
+    net_wages = (np.rint(wages * 100) - np.rint(withheld * 1_200)) / 1_200
+    wages_only = person("me_tanf_gross_earned_income", period) == person(
+        "employment_income_before_lsr", period
+    )
+    rate = 1 - p.percentage_disregard
+    # Match the wage exclusion in me_tanf_earned_income_after_disregard_person.
+    # Withholding from excluded wages cannot reduce self-employment income.
+    year = period.this_year
+    exclusion = p.student_wage_exclusion
+    full_time = person("me_tanf_is_full_time_student", year) & ~person(
+        "me_tanf_part_time_secondary_student", period
+    )
+    part_time = person("is_in_secondary_school", year) | person(
+        "is_part_time_college_student", year
+    )
+    below_limit = (
+        person("weekly_hours_worked_before_lsr", year) < exclusion.full_time_work_hours
+    )
+    excluded = (
+        exclusion.in_effect
+        & person("me_tanf_is_child_in_assistance_unit", period)
+        & (full_time | (part_time & below_limit))
+    )
+    # With mixed earnings the same deduction reduces the counted amount
+    # by the counted share of the garnishment.
+    return where(
+        wages_only & (withheld > 0) & (earned > 0),
+        max_(net_wages - p.flat_deduction, 0) * rate,
+        max_(earned.astype(float) - where(excluded, 0, withheld) * rate, 0),
+    )
 
 
 class me_tanf_dependent_allocation(Variable):
@@ -32,9 +97,7 @@ class me_tanf_dependent_allocation(Variable):
     defined_for = StateCode.ME
 
     def formula_2019_10_01(spm_unit, period, parameters):
-        earned = spm_unit.members(
-            "me_tanf_earned_income_after_disregard_person", period
-        )
+        earned = ordinary_earnings(spm_unit.members, period, parameters)
         return dependent_allocation(spm_unit, period, parameters, earned)
 
 
@@ -83,6 +146,8 @@ def dependent_allocation(spm_unit, period, parameters, earned=None):
     income = person("me_tanf_unearned_income_person", period).astype(float)
     if earned is not None:
         income = income + earned
+    # Income already reserved for support cannot fund a second allocation.
+    income = max_(income - support_paid(person, period, parameters), 0)
     # IV B(4)(a). Beside a supported spouse, each parent of a shared child
     # covers only their own spouse and children. IV E(5) limits two parents on
     # separate returns likewise if only one of them has the second child.

@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.me.dhhs.tanf._relationships import (
+    annual_entry,
+)
+from policyengine_us.variables.gov.states.me.dhhs.tanf.me_tanf_minor_maintains_home import (
+    infer_minor_maintains_home,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     is_parent_of_child_in_spm_unit,
 )
@@ -31,9 +37,14 @@ class me_tanf_child_only(Variable):
         adult = ~child | (parent & adult_age)
         # II E(3)(b). An excluded adult is the caretaker. Without one,
         # a minor who maintains the home can be the caretaker.
-        minor_caretaker = person("is_tax_unit_head_or_spouse", year) | person(
-            "me_tanf_minor_maintains_home", year
-        )
+        name = "me_tanf_minor_maintains_home"
+        maintains = person(name, year)
+        supplied = annual_entry(person, name, year)
+        if np.any(supplied) and not np.all(supplied):
+            # A partial input fills the remaining rows with False in Core.
+            inferred = infer_minor_maintains_home(person, year, parameters)
+            maintains = where(person.household.any(supplied), maintains, inferred)
+        minor_caretaker = person("is_tax_unit_head_or_spouse", year) | maintains
         return (
             spm_unit.any(member)
             & ~spm_unit.any(adult & member)

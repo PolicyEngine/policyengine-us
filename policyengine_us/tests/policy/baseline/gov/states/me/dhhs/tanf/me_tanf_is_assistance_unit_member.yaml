@@ -1,0 +1,734 @@
+- name: A grown child reports being a parent beside a grown nonparent
+  period: 2026
+  input:
+    people:
+      grand: &grand {age: 48, person_id: 1}
+      parent: &parent {age: 20, person_id: 2, parent_1_id: 1, is_parent: true}
+      child: &child {age: 7, person_id: 3, parent_1_id: 1}
+      baby: &baby {age: 1, person_id: 4}
+      adult: &adult {age: 48, person_id: 5}
+      sibling: &sibling {age: 20, person_id: 6, parent_1_id: 5, is_parent: false}
+      younger: &younger {age: 7, person_id: 7, parent_1_id: 5}
+      infant: &infant {age: 1, person_id: 8}
+    tax_units: &roles
+      first: &four {members: [grand, parent, child, baby]}
+      second: &three {members: [adult, sibling, younger, infant]}
+    spm_units: *roles
+    households:
+      first: &four_me {<<: *four, state_code: ME}
+      second: &three_me {<<: *three, state_code: ME}
+  # Rule 124A II A(2), F(1). The parent stays in the grant, the sibling leaves.
+  # Four get 9 * 1,155 + 3 * 1,187. Three get 9 * 917 + 3 * 943.
+  output: {me_tanf: [13_956, 11_082]}
+
+- name: A grown nonparent beside a grown child who reports being a parent
+  period: 2026
+  input:
+    people:
+      adult: *adult
+      sibling: *sibling
+      younger: *younger
+      infant: *infant
+      grand: *grand
+      parent: *parent
+      child: *child
+      baby: *baby
+    tax_units: &reverse {first: *three, second: *four}
+    spm_units: *reverse
+    households: {first: *three_me, second: *four_me}
+  # Three get 9 * 917 + 3 * 943, four get 9 * 1,155 + 3 * 1,187.
+  output: {me_tanf: [11_082, 13_956]}
+
+- name: A minor parent leaves home maintenance blank beside one who answers no
+  period: 2026
+  input:
+    people:
+      teen: &teen {age: 17, is_parent: true, is_tax_unit_dependent: true}
+      baby: &little {age: 1, parent_1_id: 99, is_tax_unit_dependent: true}
+      other: &other {<<: *teen, me_tanf_minor_maintains_home: false}
+      infant: *little
+    tax_units: &teens
+      first: &blank {members: [teen, baby]}
+      second: &answered {members: [other, infant]}
+    spm_units: *teens
+    households:
+      first: &blank_me {<<: *blank, state_code: ME}
+      second: &answered_me {<<: *answered, state_code: ME}
+  # Rule 124A II E(3)(b). Parent chart 9 * 686 + 3 * 705,
+  # child-only chart 9 * 495 + 3 * 509.
+  output: {me_tanf: [8_289, 5_982]}
+
+- name: A minor parent answers no beside one who leaves home maintenance blank
+  period: 2026
+  input:
+    people: {other: *other, infant: *little, teen: *teen, baby: *little}
+    tax_units: &teens_reverse {first: *answered, second: *blank}
+    spm_units: *teens_reverse
+    households: {first: *answered_me, second: *blank_me}
+  # Child-only 9 * 495 + 3 * 509, parent 9 * 686 + 3 * 705.
+  output: {me_tanf: [5_982, 8_289]}
+
+- name: A wage earner and a farmer pay support beside a wage earner who pays none
+  period: 2026
+  input:
+    people:
+      worker: &worker {age: 35, employment_income_before_lsr: 12_000, child_support_expense: 3_840}
+      a: &eight {age: 8}
+      b: &five {age: 5}
+      farmer: &farmer {age: 35, farm_operations_income: 12_000, child_support_expense: 3_840}
+      c: *eight
+      d: *five
+      control: &control {age: 35, employment_income_before_lsr: 12_000}
+      e: *eight
+      f: *five
+    tax_units: &working
+      first: &wages {members: [worker, a, b]}
+      second: &farm {members: [farmer, c, d]}
+      third: &none {members: [control, e, f]}
+    spm_units: *working
+    households:
+      first: &wages_me {<<: *wages, state_code: ME}
+      second: &farm_me {<<: *farm, state_code: ME}
+      third: &none_me {<<: *none, state_code: ME}
+  # 126A III B. (1,000 - 320 - 108) / 2 = 286. 9 * 766 + 3 * 792 = 9,270.
+  # IV B(4)(b). Farm income (1,000 - 108) / 2 - 320 = 126 gives the caps,
+  # 9 * 917 + 3 * 943. Without support 9 * (1,052 - 446) + 3 * (1,078 - 446).
+  output: {me_tanf: [9_270, 11_082, 7_350]}
+
+- name: A wage earner paying no support beside a farmer and a worker paying support
+  period: 2026
+  input:
+    people:
+      control: *control
+      e: *eight
+      f: *five
+      farmer: *farmer
+      c: *eight
+      d: *five
+      worker: *worker
+      a: *eight
+      b: *five
+    tax_units: &working_reverse {first: *none, second: *farm, third: *wages}
+    spm_units: *working_reverse
+    households: {first: *none_me, second: *farm_me, third: *wages_me}
+  # Without support 9 * 606 + 3 * 632. Farm income of 446 - 320 gives
+  # 9 * 917 + 3 * 943. Under 126A, wages count as (1,000 - 320 - 108) / 2
+  # = 286, giving 9 * (1,052 - 286) + 3 * (1,078 - 286) = 9,270.
+  output: {me_tanf: [7_350, 11_082, 9_270]}
+
+- name: A worker with farm rent pays support and qualifies for a Step disregard
+  period: 2026
+  input:
+    people:
+      worker:
+        <<: *worker
+        farm_rent_income: 2_400
+        me_tanf_step_earnings_disregard: {2026-01: 750, 2026-02: 0}
+      a: *eight
+      b: *five
+    household: *wages_me
+  # 126A excludes 320 from wages, leaving 2,400 / 12 = 200 rent intact.
+  # Step leaves max(1,000 - 320 - 750, 0) = 0. Ordinary earnings are
+  # (1,000 - 320 - 108) / 2 = 286. Grants are 1,052 - 200 and 852 - 286.
+  output:
+    me_tanf_countable_unearned_income: {2026-01: 200.0000}
+    me_tanf_countable_earned_income: {2026-01: 0.0000, 2026-02: 286.0000}
+    me_tanf: {2026-01: 852, 2026-02: 566}
+
+- name: A farm worker turns eighteen in February beside one who stays seventeen
+  period: 2026
+  input:
+    people:
+      parent: &forty_two {age: 42}
+      worker: &birthday
+        age: 17
+        is_in_secondary_school: false
+        farm_operations_income: 36_000
+        monthly_age: {2026-01: 17, 2026-02: 18, 2026-03: 18, 2026-04: 18, 2026-05: 18, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+      a: &ten {age: 10}
+      b: &seven {age: 7}
+      adult: *forty_two
+      teen: &seventeen {age: 17, is_in_secondary_school: false, farm_operations_income: 36_000}
+      c: *ten
+      d: *seven
+    tax_units: &farms
+      first: &leaving {members: [parent, worker, a, b]}
+      second: &staying {members: [adult, teen, c, d]}
+    spm_units: *farms
+    households:
+      first: &leaving_me {<<: *leaving, state_code: ME}
+      second: &staying_me {<<: *staying, state_code: ME}
+  # II A(2). (3,000 - 108) / 2 = 1,446 exceeds both 1,324 and 1,356.
+  # From February three remain and get 8 * 917 + 3 * 943.
+  output:
+    me_tanf_assistance_unit_size: {2026-01: [4, 4], 2026-02: [3, 4]}
+    me_tanf: [10_165, 0]
+
+- name: A seventeen-year-old farm worker beside one who turns eighteen in February
+  period: 2026
+  input:
+    people:
+      adult: *forty_two
+      teen: *seventeen
+      c: *ten
+      d: *seven
+      parent: *forty_two
+      worker: *birthday
+      a: *ten
+      b: *seven
+    tax_units: &farms_reverse {first: *staying, second: *leaving}
+    spm_units: *farms_reverse
+    households: {first: *staying_me, second: *leaving_me}
+  # 1,446 bars payment while the worker counts. After January 8 * 917 + 3 * 943.
+  output: {me_tanf: [0, 10_165]}
+
+- name: Grant membership for a college student with a baby
+  period: 2026
+  input:
+    people:
+      grand: &older {age: 45}
+      mother: &college {age: 19, is_full_time_student: true, is_in_secondary_school: false}
+      baby: &one {age: 1}
+    household: &college_me {members: [grand, mother, baby], state_code: ME}
+  # Three members get 9 * 917 + 3 * 943.
+  output: {me_tanf: 11_082}
+
+- name: Grant membership for the student before another home with a January age
+  period: 2026
+  input:
+    people:
+      grand: *older
+      mother: *college
+      baby: *one
+      adult: &january {age: 35, age_in_month: {2026-01: 35}}
+      child: *eight
+    tax_units: &students
+      first: &students_unit {members: [grand, mother, baby]}
+      second: &january_unit {members: [adult, child]}
+    spm_units: *students
+    households: {first: *college_me, second: &january_me {<<: *january_unit, state_code: ME}}
+  # Three get 9 * 917 + 3 * 943, two get 9 * 686 + 3 * 705.
+  output: {me_tanf: [11_082, 8_289]}
+
+- name: Grant membership for the student after another home with a January age
+  period: 2026
+  input:
+    people: {adult: *january, child: *eight, grand: *older, mother: *college, baby: *one}
+    tax_units: &students_reverse {first: *january_unit, second: *students_unit}
+    spm_units: *students_reverse
+    households: {first: *january_me, second: *college_me}
+  output: {me_tanf: [8_289, 11_082]}
+
+- name: Grant membership for a mother turning eighteen with an unlinked baby
+  period: 2026
+  input:
+    people:
+      grand: *forty_two
+      mother: &turning {<<: *birthday, farm_operations_income: 0}
+      baby: *one
+    household: *college_me
+  # Rule 124A II E. The mother stays, so 9 * 917 + 3 * 943.
+  output: {me_tanf: 11_082}
+
+- name: Grant membership at age gaps of fourteen, fifteen and sixteen without IDs
+  period: 2026
+  input:
+    people:
+      a: *forty_two
+      b: *turning
+      c: {age: 4}
+      d: *forty_two
+      e: *turning
+      f: {age: 3}
+      g: *forty_two
+      h: *turning
+      i: {age: 2}
+    tax_units: &gaps
+      first: &abc {members: [a, b, c]}
+      second: &def {members: [d, e, f]}
+      third: &ghi {members: [g, h, i]}
+    spm_units: *gaps
+    households: &gap_homes
+      first: {<<: *abc, state_code: ME}
+      second: {<<: *def, state_code: ME}
+      third: {<<: *ghi, state_code: ME}
+  # Only the first loses a member in February (917 + 8 * 686 + 3 * 705).
+  output: {me_tanf: [8_520, 11_082, 11_082]}
+
+- name: Grant membership for a reported parent whose child lives elsewhere
+  period: 2026
+  input:
+    people:
+      a: &linked_adult {age: 45, person_id: 1}
+      b: *parent
+      c: {<<: *child, age: 10}
+    household: {<<: *abc, state_code: ME}
+  # Rule 124A II A and E. Two get 9 * 686 + 3 * 705.
+  output: {me_tanf: 8_289}
+
+- name: Grant membership at age gaps of eleven, twelve and thirteen with an open ID
+  period: 2026
+  input:
+    people:
+      a: *linked_adult
+      b: *parent
+      c: {<<: *child, age: 9}
+      d: {age: 45, person_id: 4}
+      e: {age: 20, person_id: 5, parent_1_id: 4, is_parent: true}
+      f: {age: 8, person_id: 6, parent_1_id: 4}
+      g: {age: 45, person_id: 7}
+      h: {age: 20, person_id: 8, parent_1_id: 7, is_parent: true}
+      i: {age: 7, person_id: 9, parent_1_id: 7}
+    tax_units: *gaps
+    spm_units: *gaps
+    households: *gap_homes
+  # II A and E. All three pairs share a parent, regardless of the age gap.
+  # Two members get 9 * 686 + 3 * 705 = 8,289.
+  output: {me_tanf: [8_289, 8_289, 8_289]}
+
+- name: Grant membership when one minor answers no and another leaves it blank
+  period: 2026
+  input:
+    people:
+      a: {age: 17, is_tax_unit_dependent: true, me_tanf_minor_maintains_home: false}
+      b: {age: 16, is_tax_unit_dependent: true}
+      c: {age: 1, is_tax_unit_dependent: true}
+    household: {<<: *abc, state_code: ME}
+  # Rule 124A II E(3)(b). Child-only chart 9 * 730 + 3 * 750.
+  output: {me_tanf: 8_820}
+
+- name: Grant membership when both parent IDs name other people
+  period: 2026
+  input:
+    people:
+      a: *linked_adult
+      b: *parent
+      c: {<<: *child, parent_2_id: 99}
+    household: {<<: *abc, state_code: ME}
+  # Both parents are identified. The sibling's report cannot add a third.
+  # Two members get 9 * 686 + 3 * 705.
+  output: {me_tanf: 8_289}
+
+- name: Reported zero own children before a positive count and a blank
+  period: 2026
+  input:
+    people:
+      a: &a46 {age: 46, person_id: 1}
+      b: &away {<<: *parent, own_children_in_household: 0}
+      c: &nine {<<: *child, age: 9}
+      d: *baby
+      e: &e45 {age: 45, person_id: 5}
+      f: &away2 {<<: *sibling, is_parent: true, own_children_in_household: 0}
+      g: *younger
+      h: &h45 {age: 45, person_id: 8}
+      i: &here {age: 20, person_id: 9, parent_1_id: 8, is_parent: true, own_children_in_household: 1}
+      j: &seven_j {age: 7, person_id: 10, parent_1_id: 8}
+      k: &k45 {age: 45, person_id: 11}
+      l: &unknown {age: 20, person_id: 12, parent_1_id: 11, is_parent: true}
+      m: &seven_m {age: 7, person_id: 13, parent_1_id: 11}
+    tax_units:
+      acd: &acd {members: [a, c, d]}
+      b: &b_only {members: [b]}
+      eg: &eg {members: [e, g]}
+      f: &f_only {members: [f]}
+      hj: &hj {members: [h, j]}
+      i: &i_only {members: [i]}
+      km: &km {members: [k, m]}
+      l: &l_only {members: [l]}
+    spm_units:
+      first: &abcd {members: [a, b, c, d]}
+      second: &efg {members: [e, f, g]}
+      third: &hij {members: [h, i, j]}
+      fourth: &klm {members: [k, l, m]}
+    households:
+      first: &abcd_me {<<: *abcd, state_code: ME}
+      second: &efg_me {<<: *efg, state_code: ME}
+      third: &hij_me {<<: *hij, state_code: ME}
+      fourth: &klm_me {<<: *klm, state_code: ME}
+  # Rule 124A II A(2), E and F. Only b and f report no child at home.
+  # The blank for l cannot establish parenthood of a sibling sharing ID 11.
+  # Rules 125A and 127A give three members 9 * 917 + 3 * 943 = 11,082
+  # and two members 9 * 686 + 3 * 705 = 8,289.
+  output: {me_tanf: [11_082.0000, 8_289.0000, 11_082.0000, 8_289.0000]}
+
+- name: Reported zero own children after a blank and a positive count
+  period: 2026
+  input:
+    people:
+      k: *k45
+      l: *unknown
+      m: *seven_m
+      h: *h45
+      i: *here
+      j: *seven_j
+      e: *e45
+      f: *away2
+      g: *younger
+      a: *a46
+      b: *away
+      c: *nine
+      d: *baby
+    tax_units: {km: *km, l: *l_only, hj: *hj, i: *i_only, eg: *eg, f: *f_only, acd: *acd, b: *b_only}
+    spm_units: {first: *klm, second: *hij, third: *efg, fourth: *abcd}
+    households: {first: *klm_me, second: *hij_me, third: *efg_me, fourth: *abcd_me}
+  # Same Rule 124A groups in reverse. Three get 9 * 917 + 3 * 943,
+  # two get 9 * 686 + 3 * 705. The shared ID rules out the first inference.
+  output: {me_tanf: [8_289.0000, 11_082.0000, 8_289.0000, 11_082.0000]}
+
+- name: Maine review - shared parent and unrelated open IDs at the age boundary
+  period: 2026
+  input:
+    people:
+      a: *linked_adult
+      b: *parent
+      c: *child
+      d: {age: 45, person_id: 4}
+      e: {age: 20, parent_1_id: 4, is_parent: true}
+      f: {age: 8, parent_1_id: 98}
+      g: {age: 45, person_id: 7}
+      h: {age: 20, parent_1_id: 7, is_parent: true}
+      i: {age: 9, parent_1_id: 99}
+    tax_units: *gaps
+    spm_units: *gaps
+    households: *gap_homes
+  # Rule 124A II A and E. A shared parent or gaps of 12 and 11 years
+  # leave two members in each home. 9 * 686 + 3 * 705 = 8,289.
+  output: {me_tanf: [8_289.0000, 8_289.0000, 8_289.0000]}
+
+- name: Maine review - blank school answers beside a baby with an absent father
+  period: 2026
+  input:
+    people:
+      a: &adult46 {age: 46}
+      b: &march {age: 18, monthly_age: {2026-01: 17, 2026-02: 17}}
+      c: *eight
+      d: *forty_two
+      e: &left {<<: *march, is_in_secondary_school: false}
+      f: {age: 1, parent_1_id: 99}
+      g: *forty_two
+      h: {age: 18, monthly_age: {2026-01: 17}}
+      i: *ten
+      j: *seven
+    tax_units: &pupils
+      first: *abc
+      second: *def
+      third: &ghij {members: [g, h, i, j]}
+    spm_units: *pupils
+    households:
+      first: &abc_me {<<: *abc, state_code: ME}
+      second: {<<: *def, state_code: ME}
+      third: {<<: *ghij, state_code: ME}
+  # II A(2). Neither a blank nor the absent father's ID removes a member.
+  # 9 * 917 + 3 * 943 = 11,082. Four get 9 * 1,155 + 3 * 1,187 = 13,956.
+  output: {me_tanf: [11_082.0000, 11_082.0000, 13_956.0000]}
+
+- name: Maine review - explicit part-time study and a negative full-time answer
+  period: 2026
+  input:
+    people:
+      a: *adult46
+      b: {<<: *march, me_tanf_part_time_secondary_student: true}
+      c: *eight
+      d: *adult46
+      e: {<<: *march, is_full_time_student: false}
+      f: *eight
+      g: *adult46
+      h: *march
+      i: *eight
+    tax_units: *gaps
+    spm_units: *gaps
+    households: *gap_homes
+  # II A(2). Leaving in March gives 2 * 917 + 7 * 686 + 3 * 705 = 8,751.
+  # The third family reports nothing, so 9 * 917 + 3 * 943 = 11,082.
+  output: {me_tanf: [8_751.0000, 8_751.0000, 11_082.0000]}
+
+- name: Maine review - support withheld before the ordinary disregard
+  period: 2026
+  input:
+    people:
+      a: {age: 35, employment_income_before_lsr: 33_000, child_support_expense: 3_600}
+      b: *eight
+      c: *five
+      d: {<<: *worker, employment_income_before_lsr: 32_400}
+      e: *eight
+      f: *five
+      g: &paid {age: 35, employment_income_before_lsr: 16_800, child_support_expense: 2_400}
+      h: *eight
+      i: *five
+    tax_units: *gaps
+    spm_units: *gaps
+    households: *gap_homes
+  # 126A III B. (2,750 - 300 - 108) / 2 = 1,171 and (2,700 - 320 - 108)
+  # / 2 = 1,136 exceed both needs. (1,400 - 200 - 108) / 2 = 546.
+  # 9 * (1,052 - 546) + 3 * (1,078 - 546) = 6,150.
+  output: {me_tanf: [0.0000, 0.0000, 6_150.0000]}
+
+- name: Maine review - first full month after November 30
+  period: 2025
+  input:
+    people:
+      a: *paid
+      b: *eight
+      c: *five
+    household: *abc_me
+  # October and November (1,400 - 108) / 2 = 646. December excludes
+  # 2,400 / 12 = 200 first, leaving (1,200 - 108) / 2 = 546.
+  output:
+    me_tanf_countable_earned_income: {2025-10: 646.0000, 2025-11: 646.0000, 2025-12: 546.0000}
+
+- name: Maine review - support within one annual cent of wages
+  period: 2026
+  input:
+    people:
+      a: &rent {age: 35, employment_income_before_lsr: 120, farm_rent_income: 240, child_support_expense: 119.99}
+      b: *eight
+      c: *five
+      d: {<<: *rent, child_support_expense: 120}
+      e: *eight
+      f: *five
+      g: {<<: *rent, child_support_expense: 120.01}
+      h: *eight
+      i: *five
+    tax_units: *gaps
+    spm_units: *gaps
+    households: *gap_homes
+  # Only the excess reduces annual rent. 240 / 12 and 239.99 / 12.
+  output:
+    me_tanf_countable_unearned_income: {2026-01: [20.0000, 20.0000, 19.9992]}
+
+- name: Maine review - named support ends with March membership in 2026
+  period: 2026
+  input:
+    people:
+      a: &holder {age: 46, person_id: 1, child_support_received: 3_600}
+      b: &recipient {<<: *left, child_support_holder_id: 1, child_support_for_beneficiary: 3_600}
+      c: *eight
+    household: *abc_me
+  # IV D(7). 3,600 / 12 - 50 = 250 counts only through February.
+  # 2 * (1,052 - 250) + 7 * 686 + 3 * 705 = 8,521.
+  output: {me_tanf: 8_521.0000}
+
+- name: Maine review - named support ends with March membership in 2025
+  period: 2025
+  input:
+    people:
+      a: *holder
+      b: {<<: *recipient, monthly_age: {2025-01: 17, 2025-02: 17}}
+      c: *eight
+    household: *abc_me
+  # IV D(7). 2 * (1,030 - (3,600 / 12 - 50)) + 7 * 669 + 3 * 686 = 8,301.
+  output: {me_tanf: 8_301.0000}
+
+- name: Maine review - thirteen years apart with a shared absent parent or a different parent
+  period: 2026
+  input:
+    people:
+      a: *linked_adult
+      b: {<<: *parent, parent_2_id: 99}
+      c: {age: 7, parent_1_id: 99}
+      d: {age: 45, person_id: 4}
+      e: {age: 20, parent_1_id: 4, parent_2_id: 98, is_parent: true}
+      f: {age: 7, parent_1_id: 97}
+      g: {age: 45, person_id: 7}
+      h: {age: 20, parent_1_id: 7, is_parent: true}
+      i: {age: 7, parent_1_id: 7}
+    tax_units: *gaps
+    spm_units: *gaps
+    households: *gap_homes
+  # Rule 124A II A and E. Shared IDs 99 and 7 identify siblings. The
+  # middle gap is below 15. All three get 9 * 686 + 3 * 705 = 8,289.
+  output: {me_tanf: [8_289.0000, 8_289.0000, 8_289.0000]}
+
+- name: Maine sole holder - child leaves in April 2025
+  period: 2025
+  input:
+    people:
+      a: &payee {age: 43, child_support_received: 4_800}
+      b: &april25 {age: 18, monthly_age: {2025-01: 17, 2025-02: 17, 2025-03: 17}, is_in_secondary_school: false, child_support_for_beneficiary: 4_800}
+      c: &younger_nine {age: 9}
+    household: *abc_me
+  # Rule 120A IV D(7). Only January to March count 4,800 / 12 - 50 = 350.
+  # 3 * (1,030 - 350) + 6 * 669 + 3 * 686 = 8,112.
+  output: {me_tanf: 8_112.0000}
+
+- name: Maine sole holder - April 2026 beside two possible holders and no beneficiary
+  period: 2026
+  input:
+    people:
+      a: *payee
+      b: &april {<<: *april25, monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17}}
+      c: *younger_nine
+      d: *payee
+      e: *april
+      f: {age: 9, child_support_received: 4_800}
+      g: *payee
+      h: {<<: *april, child_support_for_beneficiary: 0}
+      i: *younger_nine
+    tax_units: *gaps
+    spm_units: *gaps
+    households: *gap_homes
+  # IV D(7). 4,800 / 12 - 50 = 350. The first home has one holder.
+  # 3 * (1,052 - 350) + 6 * 686 + 3 * 705 = 8,337.
+  # Both possible holders share a grant. Count 750 through March, then 350.
+  # 3 * (1,052 - 750) + 6 * (786 - 350) + 3 * (805 - 350) = 4,887.
+  # No beneficiary: 3 * 702 + 6 * (786 - 350) + 3 * (805 - 350) = 6,087.
+  output: {me_tanf: [8_337.0000, 4_887.0000, 6_087.0000]}
+
+- name: Maine sole holder - available support one annual cent below, at and above the share
+  period: 2026
+  input:
+    people:
+      a: {<<: *payee, child_support_retained: 0.02}
+      b: &share {<<: *april, child_support_for_beneficiary: 4_799.99}
+      c: *younger_nine
+      d: {<<: *payee, child_support_retained: 0.01}
+      e: *share
+      f: *younger_nine
+      g: *payee
+      h: *share
+      i: *younger_nine
+    tax_units: *gaps
+    spm_units: *gaps
+    households: *gap_homes
+  # IV D(7). Available receipts are 4,799.98, 4,799.99 and 4,800.00.
+  # An overdrawn share stays put: 3 * 702 + 6 * 436 + 3 * 455 = 6,087.
+  # Otherwise 0.01 / 12 is below 50: 3 * 702 + 6 * 686 + 3 * 705 = 8,337.
+  output: {me_tanf: [6_087.0000, 8_337.0000, 8_337.0000]}
+
+- name: Maine closing - compensation withholding around the annual support expense
+  period: 2026
+  input:
+    people:
+      a: &comp
+        age: 35
+        workers_compensation: 12_000
+        me_tanf_workers_compensation_withholding: {2026-01: 250, 2026-02: 250, 2026-03: 250, 2026-04: 250, 2026-05: 250, 2026-06: 250, 2026-07: 250, 2026-08: 250, 2026-09: 250, 2026-10: 250, 2026-11: 250, 2026-12: 250}
+        child_support_expense: 2_999.99
+      b: *eight
+      c: *five
+      d: {<<: *comp, child_support_expense: 3_000}
+      e: *eight
+      f: *five
+      g: {<<: *comp, child_support_expense: 3_000.01}
+      h: *eight
+      i: *five
+    tax_units: *gaps
+    spm_units: *gaps
+    households: *gap_homes
+  # Rules 126A III B and 120A IV B(4). Count 1,000 - 250 once.
+  # Only the last payer has another 0.01 / 12 to deduct.
+  # 9 * (1,052 - 750) + 3 * (1,078 - 750) = 3,702.
+  output:
+    me_tanf_countable_unearned_income:
+      2026-01: [750.0000, 750.0000, 749.9992]
+
+- name: Maine closing - compensation already net of support
+  period: 2026
+  input:
+    people:
+      a: {<<: *comp, child_support_expense: 3_000}
+      b: *eight
+      c: *five
+    household: *abc_me
+  # Rule 126A III B. 9 * (1,052 - 750) + 3 * (1,078 - 750).
+  output: {me_tanf: 3_702.0000}
+
+- name: Maine closing - siblings thirteen years apart beside a reported child
+  period: 2026
+  input:
+    people:
+      a: *linked_adult
+      b: *parent
+      c: *seven
+      d: {age: 45, person_id: 4}
+      e: {age: 20, parent_1_id: 4, is_parent: true, own_children_in_household: 1}
+      f: *seven
+      g: {age: 45, person_id: 7}
+      h: {age: 20, parent_1_id: 7, is_parent: true, own_children_in_household: 0}
+      i: *seven
+    tax_units: *gaps
+    spm_units: *gaps
+    households: *gap_homes
+  # Rule 124A II A and E. Only the reported parent with a child here
+  # gets 9 * 917 + 3 * 943. Two members get 9 * 686 + 3 * 705.
+  output: {me_tanf: [8_289.0000, 11_082.0000, 8_289.0000]}
+
+- name: Maine closing - linked adults fourteen fifteen and sixteen years older
+  period: 2026
+  input:
+    people:
+      a: *linked_adult
+      b: *parent
+      c: {age: 6}
+      d: {age: 45, person_id: 4}
+      e: {age: 20, parent_1_id: 4, is_parent: true}
+      f: *five
+      g: {age: 45, person_id: 7}
+      h: {age: 20, parent_1_id: 7, is_parent: true}
+      i: {age: 4}
+    tax_units: *gaps
+    spm_units: *gaps
+    households: *gap_homes
+  # II A and E. The 15-year proxy gives two members below the gap
+  # (9 * 686 + 3 * 705) and three otherwise (9 * 917 + 3 * 943).
+  output: {me_tanf: [8_289.0000, 11_082.0000, 11_082.0000]}
+
+- name: Maine closing - household zeros beside individual zero and blank
+  period: 2026
+  input:
+    people:
+      a: {age: 42, own_children_in_household: 0}
+      b: &no_child {<<: *turning, own_children_in_household: 0}
+      c: {age: 1, own_children_in_household: 0}
+      d: *forty_two
+      e: *no_child
+      f: *one
+      g: *forty_two
+      h: *turning
+      i: *one
+    tax_units: *gaps
+    spm_units: *gaps
+    households: *gap_homes
+  # II A and E. Only the individual zero gives 917 + 8 * 686 + 3 * 705.
+  # The other homes keep three members for 9 * 917 + 3 * 943.
+  output: {me_tanf: [11_082.0000, 8_520.0000, 11_082.0000]}
+
+- name: Maine closing - support on a departing child beside two holders and a pupil
+  period: 2026
+  input:
+    people:
+      a: {age: 45}
+      b: {<<: *april, child_support_for_beneficiary: 0, child_support_received: 4_200}
+      c: *eight
+      d: {age: 45, child_support_received: 4_200}
+      e: {<<: *april, child_support_for_beneficiary: 4_200}
+      f: {age: 8, child_support_received: 4_200}
+      g: *forty_two
+      h: {age: 18, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 4_800, self_employment_income_before_lsr: 9_600, child_support_expense: 2_400}
+      i: *eight
+    tax_units: *gaps
+    spm_units: *gaps
+    households: *gap_homes
+  # IV D(7). One receipt counts 350 - 50, two count 700 - 50.
+  # 3 * (1,052 - 300) + 6 * 686 + 3 * 705 = 8,487.
+  # 3 * (1,052 - 650) + 6 * (786 - 300) + 3 * (805 - 300) = 5,637.
+  # IV E(4). Exclude pupil wages. (800 - 108) / 2 = 346.
+  # 9 * (1,052 - 346) + 3 * (1,078 - 346) = 8,550.
+  output: {me_tanf: [8_487.0000, 5_637.0000, 8_550.0000]}
+
+- name: Maine closing - minor siblings beside a home with a maintenance answer
+  period: 2026
+  input:
+    people:
+      teen: {<<: *teen, is_parent: false}
+      baby: {age: 1, is_parent: false, is_tax_unit_dependent: true}
+      other: *other
+      infant: *little
+    tax_units: *teens
+    spm_units: *teens
+    households:
+      first: *blank_me
+      second: *answered_me
+  # II E(3)(b). Neither has a minor maintaining the home. The child-only
+  # chart gives 9 * 495 + 3 * 509 pending a separate caretaker test.
+  output: {me_tanf: [5_982.0000, 5_982.0000]}
