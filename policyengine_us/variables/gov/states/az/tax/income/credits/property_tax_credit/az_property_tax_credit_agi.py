@@ -12,7 +12,7 @@ class az_property_tax_credit_agi(Variable):
     definition_period = YEAR
     documentation = (
         "Adjusted gross income as defined for Arizona property tax credit purposes, "
-        "for members who are not dependents. Per ARS 43-1072(H)(6) and ITR 12-1, "
+        "for members on the federal return. Per ARS 43-1072(H)(6) and ITR 12-1, "
         "this starts with federal AGI and subtracts taxable Social Security (ARS "
         "43-1072(I)) and the unemployment compensation it holds, as (I) excludes "
         "Arizona unemployment insurance payments; other states' payments are "
@@ -25,7 +25,7 @@ class az_property_tax_credit_agi(Variable):
         "NOT exclude pension income, capital gains, or Arizona exemptions. "
         "Capital gains and losses are each member's Form 140PTC line D amount, with "
         "a net loss limited per member, in place of the capital gains and capital "
-        "loss deduction that federal AGI holds. Dependents' income, including their "
+        "loss deduction that federal AGI holds. Other members' income, including their "
         "line D amounts, is in az_property_tax_credit_dependent_income. Can be "
         "negative."
     )
@@ -67,19 +67,19 @@ class az_property_tax_credit_agi(Variable):
         # Capital gains and losses (Form 140PTC Part 1 line D). A.A.C.
         # R15-2C-502(C)(3) and ITR 12-1 item (7) count each member's net
         # capital gain or loss, with a net loss limited to $1,500 for each
-        # member. Federal AGI instead adds each non-dependent's positive
+        # member. Federal AGI instead adds each filer's positive
         # capital gains (irs_gross_income) and, within loss_ald, deducts the
         # return's capital losses up to its gains
         # (capital_losses_allowed_against_gains) plus a net loss limited per
         # return (limited_capital_loss). Those federal amounts are taken out
-        # and each non-dependent's line D amount is put in. Only what federal AGI
+        # and each filer's line D amount is put in. Only what federal AGI
         # actually holds is taken out: a reform that drops a source from
         # gross income or the loss deduction from the above-the-line list
         # leaves nothing to reverse. Line D still counts gains left out of
         # federal AGI, as ARS 43-1072(H)(6)(b) adds them back.
         p = parameters(period).gov.irs
         person = tax_unit.members
-        not_dependent = ~person("is_tax_unit_dependent", period)
+        on_return = on_federal_return(person, period)
         gross_income_sources = p.gross_income.sources
         capital_gains_in_agi = 0
         for source in ["capital_gains", "non_sch_d_capital_gains"]:
@@ -90,7 +90,7 @@ class az_property_tax_credit_agi(Variable):
                     else person(source, period)
                 )
                 capital_gains_in_agi += max_(0, amount)
-        federal_capital_gains = tax_unit.sum(not_dependent * capital_gains_in_agi)
+        federal_capital_gains = tax_unit.sum(on_return * capital_gains_in_agi)
         if "loss_ald" in p.ald.deductions:
             # loss_ald adds limited_business_loss (section 461(l)) and the two
             # capital parts. Its capital part is what remains after the
@@ -112,18 +112,18 @@ class az_property_tax_credit_agi(Variable):
         else:
             federal_capital_loss = 0
         line_d = tax_unit.sum(
-            not_dependent * person("az_property_tax_credit_capital_gains", period)
+            on_return * person("az_property_tax_credit_capital_gains", period)
         )
 
         # ARS 43-1072(I) excludes "payments received under Arizona state
-        # unemployment insurance laws". Federal AGI holds each non-dependent's
+        # unemployment insurance laws". Federal AGI holds each filer's
         # taxable_unemployment_compensation; all of it is taken out here, and
         # az_property_tax_credit_unemployment adds back the part paid under
         # another state's law (Form 140PTC line I). Only what federal AGI
         # holds is taken out.
         if "taxable_unemployment_compensation" in gross_income_sources:
             federal_unemployment = tax_unit.sum(
-                not_dependent * person("taxable_unemployment_compensation", period)
+                on_return * person("taxable_unemployment_compensation", period)
             )
         else:
             federal_unemployment = 0
