@@ -17,6 +17,7 @@ import shlex
 import threading
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor
 from concurrent.futures import wait as futures_wait
+from math import fsum
 from pathlib import Path
 from statistics import median
 from typing import FrozenSet, List, Dict, Optional, Tuple
@@ -124,26 +125,22 @@ STATE_MINUTES = {
 
 def state_batch_minutes(test_path: Path, batches: List[List[str]]) -> List[float]:
     """Share a folder's time among its batches in proportion to file count."""
-    counts = {
-        path.name: count_yaml_files(path)
-        for path in test_path.iterdir()
-        if path.is_dir()
-    }
-    rates = {
-        name: minutes / counts[name]
-        for name, minutes in STATE_MINUTES.items()
-        if counts.get(name)
-    }
+    rates = {}
+    for name, minutes in STATE_MINUTES.items():
+        files = count_yaml_files(test_path / name)
+        if files:
+            rates[name] = minutes / files
     # With no measured folders left, balance by file count alone.
     fallback = median(rates.values()) if rates else 1.0
 
-    def minutes(path):
+    def estimate(path):
         if path.is_dir():
-            return STATE_MINUTES.get(path.name, fallback * counts[path.name])
-        folder = path.relative_to(test_path).parts[0]
-        return rates.get(folder, fallback)
+            return STATE_MINUTES.get(path.name, fallback * count_yaml_files(path))
+        return rates.get(path.relative_to(test_path).parts[0], fallback)
 
-    return [sum(minutes(Path(path)) for path in batch) for batch in batches]
+    # fsum gives every Python version the same total, and so the same shards.
+    # sum doesn't: Python 3.12 changed how it rounds.
+    return [fsum(estimate(Path(path)) for path in batch) for batch in batches]
 
 
 def shard_batches(

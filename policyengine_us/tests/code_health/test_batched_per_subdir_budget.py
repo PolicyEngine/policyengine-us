@@ -9,6 +9,7 @@ of the same batch produced no output for 39 minutes before CI killed it.
 """
 
 import importlib.util
+import sys
 from functools import cache
 from pathlib import Path
 
@@ -139,7 +140,7 @@ def test_state_minutes_name_existing_folders():
 
 def test_state_shards_cover_every_batch_once_in_order(monkeypatch):
     # Name the folder as CI does, from the repository root.
-    monkeypatch.chdir(Path(batched.__file__).parents[2])
+    monkeypatch.chdir(BATCHER.parents[2])
     root = Path("policyengine_us/tests/policy/baseline/gov/states")
     # Reading all 6,000 files takes a minute or more, and only decides how many
     # batches a folder has. The next test covers a folder with several.
@@ -201,3 +202,45 @@ def test_state_shards_split_folder_time_and_estimate_new_files(tmp_path, monkeyp
 def test_other_paths_keep_the_stride(tmp_path, relative):
     batches = [[str(i)] for i in range(10)]
     assert _shards(tmp_path / relative, batches, 3) == [batches[i::3] for i in range(3)]
+
+
+def test_the_state_folder_under_another_name_is_one_batch(tmp_path, monkeypatch):
+    monkeypatch.setattr(batched, "BASELINE_STATES", tmp_path)
+    _write_cases(tmp_path / "ca/a.yaml", ["r1"])
+    root = tmp_path / "ca" / ".."
+    batches = batched.split_into_batches(root, 1)
+    assert batches == [[str(root)]]
+    assert _shards(root, batches, 2) == [batches, []]
+
+
+@pytest.mark.parametrize("failing", (None, "bb"))
+@pytest.mark.parametrize("states", (True, False))
+def test_the_command_runs_every_file_in_one_shard(
+    tmp_path, monkeypatch, states, failing
+):
+    if states:
+        monkeypatch.setattr(batched, "BASELINE_STATES", tmp_path)
+    _write_cases(tmp_path / "aa/a.yaml", ["r1", "r2", "r3", "r4"])
+    _write_cases(tmp_path / "aa/b.yaml", ["r5", "r6"])
+    for name in ("bb/a.yaml", "ca/a.yaml", "ca/b.yml", "new/a.yaml", "loose.yaml"):
+        _write_cases(tmp_path / name, ["r1"])
+    ran = []
+
+    def run_batch(paths, *args, **kwargs):
+        for path in map(Path, paths):
+            ran.extend(batched.yaml_files(path) if path.is_dir() else [path])
+        status = "failed" if Path(paths[0]).name == failing else "passed"
+        return {"status": status, "elapsed": 0.0}
+
+    monkeypatch.setattr(batched, "run_batch", run_batch)
+    monkeypatch.delenv(batched.WORKERS_ENV, raising=False)
+    monkeypatch.chdir(BATCHER.parents[2])
+    exits = []
+    for shard in ("1/3", "2/3", "3/3"):
+        command = [str(BATCHER), str(tmp_path), "--mode", "per-subdir"]
+        monkeypatch.setattr(sys, "argv", [*command, "--shard", shard])
+        with pytest.raises(SystemExit) as stopped:
+            batched.main()
+        exits.append(stopped.value.code)
+    assert sorted(ran) == batched.yaml_files(tmp_path)
+    assert sorted(exits) == ([0, 0, 0] if failing is None else [0, 0, 1])
