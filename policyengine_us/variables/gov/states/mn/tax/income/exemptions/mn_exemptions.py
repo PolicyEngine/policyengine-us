@@ -42,6 +42,19 @@ class mn_exemptions(Variable):
                 person("is_tax_unit_dependent", period)
                 & ~own_dependents(tax_unit, period)
             )
+            # Without an entered status a missed spouse leaves the return as
+            # head of household, so keep the earlier exemption. A return has
+            # at most two filers.
+            status = tax_unit("filing_status", period)
+            statuses = status.possible_values
+            filing_together = (status == statuses.JOINT) | (
+                reported(tax_unit, "filing_status", period)
+                & (status == statuses.SEPARATE)
+            )
+            missed_filers = max_(
+                0, 2 - tax_unit.sum(person("is_tax_unit_head_or_spouse", period))
+            )
+            extra = where(filing_together, min_(extra, missed_filers), 0)
             dependents = where(
                 reported(tax_unit, "tax_unit_dependents", period),
                 dependents,

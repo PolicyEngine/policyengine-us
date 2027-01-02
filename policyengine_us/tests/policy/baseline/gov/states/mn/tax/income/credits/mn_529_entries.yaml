@@ -1096,3 +1096,144 @@
   output:
     # M1529 counts ($900.01 - $900) x 50%.
     mn_529_contribution_credit: 0.0050
+
+- name: Minnesota missed spouse - inferred status beside a spouse entry
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &earner60 {age: 45, employment_income: 60_000}
+      b: *spouse43
+      c: &earner33 {age: 40, employment_income: 33_000}
+      d: &unmarked38 {age: 38}
+      e: &unmarked8 {age: 8}
+    marital_units:
+      first: &marked_pair {members: [a, b]}
+      second: &unmarked_pair {members: [c, d]}
+      child: &only_child {members: [e]}
+    tax_units: &marked_first
+      first: *marked_pair
+      second: &family33 {members: [c, d, e]}
+    spm_units: *marked_first
+    households:
+      first: &marked_home {<<: *marked_pair, state_code: MN}
+      second: &family_home {<<: *family33, state_code: MN}
+  output:
+    # 2026 M1 joint tax at 5.35% of ($60,000 - $30,600) and
+    # max(0, $33,000 - $30,600 - $5,300), respectively.
+    mn_income_tax_before_refundable_credits: [1_572.9000, 0.0000]
+
+- name: Minnesota missed spouse - inferred status before a spouse entry
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      c: *earner33
+      d: *unmarked38
+      e: *unmarked8
+      a: *earner60
+      b: *spouse43
+    marital_units:
+      second: *unmarked_pair
+      child: *only_child
+      first: *marked_pair
+    tax_units: &marked_last
+      second: *family33
+      first: *marked_pair
+    spm_units: *marked_last
+    households:
+      second: *family_home
+      first: *marked_home
+  output:
+    # M1 joint taxable income is zero ($33,000 < $35,900) and
+    # $60,000 - $30,600 = $29,400, taxed at 5.35%.
+    mn_income_tax_before_refundable_credits: [0.0000, 1_572.9000]
+
+- name: Minnesota missed spouse - child denies the spouse role below the joint tax threshold
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      c: *earner33
+      d: *unmarked38
+      e: &marked8 {age: 8, is_tax_unit_spouse: false}
+    marital_units: &parents_child33
+      parents: *unmarked_pair
+      child: *only_child
+    tax_units: &one_family33 {family: *family33}
+    spm_units: *one_family33
+    households: {family: *family_home}
+  output:
+    # M1 joint tax is 5.35% x max(0, $33,000 - $30,600 - $5,300).
+    mn_income_tax_before_refundable_credits: 0.0000
+
+- name: Minnesota missed spouse - child denies the spouse role with taxable wages
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      c: {age: 40, employment_income: 62_500}
+      d: *unmarked38
+      e: *marked8
+    marital_units: *parents_child33
+    tax_units: *one_family33
+    spm_units: *one_family33
+    households: {family: *family_home}
+  output:
+    # Joint law gives ($62,500 - $30,600 - $5,300) x 5.35% = $1,423.10.
+    # Inferred head of household status accounts for the remaining $123.05
+    # with ($62,500 - $23,000 - 2 x $5,300) x 5.35%.
+    mn_income_tax_before_refundable_credits: 1_546.1500
+
+- name: Minnesota missed spouse - a second married couple remains dependent
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: *earner60
+      b: *spouse43
+      c: {age: 50, employment_income: 68_000}
+      d: {age: 48}
+      e: {age: 22}
+      f: {age: 21}
+    marital_units:
+      first: *marked_pair
+      second: *unmarked_pair
+      dependents: {members: [e, f]}
+    tax_units:
+      first: &marked_joint {<<: *marked_pair, filing_status: JOINT}
+      second: {members: [c, d, e, f], filing_status: JOINT}
+    spm_units:
+      first: *marked_pair
+      second: &two_pairs {members: [c, d, e, f]}
+    households:
+      first: *marked_home
+      second: {<<: *two_pairs, state_code: MN}
+  output:
+    # M1 taxes $60,000 - $30,600 and $68,000 - $30,600 - 2 x $5,300
+    # at 5.35%. Only one spouse can be missing alongside the head.
+    mn_income_tax_before_refundable_credits: [1_572.9000, 1_433.8000]
+
+- name: Minnesota missed spouse - entered separate return beside a joint return
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: *earner60
+      b: *spouse43
+      c: {age: 45, employment_income: 30_000}
+      d: {age: 40, employment_income: 30_000}
+    marital_units: &two_returns
+      first: *marked_pair
+      second: *unmarked_pair
+    tax_units:
+      first: *marked_joint
+      second: {<<: *unmarked_pair, filing_status: SEPARATE}
+    spm_units: *two_returns
+    households:
+      first: *marked_home
+      second: {<<: *unmarked_pair, state_code: MN}
+  output:
+    # M1 taxes $60,000 - $30,600 jointly and $30,000 - $15,300
+    # separately at 5.35%. Neither spouse is a dependent.
+    mn_income_tax_before_refundable_credits: [1_572.9000, 786.4500]
