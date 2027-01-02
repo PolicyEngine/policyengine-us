@@ -161,7 +161,10 @@
   output:
     id_tafi: 3708
 
-- name: A dependent cannot be the presumed parent
+# A brother or friend can have the same entries and keeps main's amount.
+# Shared parent IDs or the child's second parent ID settle the relationship.
+# Section 125.02 counts a resident father. 60% of $1,500 is $900, above $389.
+- name: An adult claimed as a dependent may be the father
   period: 2025
   input:
     people:
@@ -179,7 +182,7 @@
     households:
       home: {members: [mother, child, adult], state_code: {2025: ID}}
   output:
-    id_tafi: 3708
+    id_tafi: 0
 
 - name: A father marked as a parent without a child count
   period: 2025
@@ -958,3 +961,116 @@
       home: {members: [mother, child, adult], state_code: {2026: ID}}
   output:
     id_tafi: {2026-06: 309, 2026-07: 309}
+
+- name: A claimed adult may be the father when the mother earns $500 a month
+  period: 2025
+  input: &claimed_home
+    people: &claimed_people
+      mother: &earning {age: 30, person_id: 1, employment_income: 6_000}
+      child: &one_parent {age: 8, parent_1_id: 1}
+      adult: &claimed {age: 32, is_tax_unit_dependent: true}
+    families: {home: &members {members: [mother, child, adult]}}
+    marital_units: &single_units
+      mother: {members: [mother]}
+      child: {members: [child]}
+      adult: {members: [adult]}
+    spm_units: {home: *members}
+    households: {home: &id_home {<<: *members, state_code: ID}}
+  output:
+    # Section 125.02 counts the parent. 12 x ($389 - 60% x $500).
+    id_tafi: 1_068
+
+- name: A claimed adult may be the father when the mother earns $250 a month
+  period: 2025
+  input:
+    <<: *claimed_home
+    people:
+      <<: *claimed_people
+      mother: {<<: *earning, employment_income: 3_000}
+  output:
+    # 12 x ($389 - 60% x $250).
+    id_tafi: 2_868
+
+- name: A claimed adult who may be the father has savings over the limit
+  period: 2025
+  input:
+    <<: *claimed_home
+    people:
+      <<: *claimed_people
+      mother: {age: 30, person_id: 1}
+      adult: {<<: *claimed, bank_account_assets: 6_000}
+  output:
+    # Section 200 counts his $6,000, above $5,000.
+    id_tafi: 0
+
+- name: A claimed adult on another return may be the father
+  period: 2025
+  input:
+    <<: *claimed_home
+    people:
+      <<: *claimed_people
+      adult: {age: 32, claimed_as_dependent_on_another_return: true}
+  output:
+    # The return makes no difference to 12 x ($389 - $300).
+    id_tafi: 1_068
+
+- name: A claimed adult shares a parent with the mother
+  period: 2025
+  input:
+    <<: *claimed_home
+    people:
+      <<: *claimed_people
+      mother: &sister {<<: *earning, parent_1_id: 99}
+      adult: &uncle {<<: *claimed, parent_1_id: 99}
+  output:
+    # Without the uncle, $309 - $300 is below the $10 minimum.
+    id_tafi: 0
+
+- name: A claimed adult cannot fill an occupied second parent slot
+  period: 2025
+  input:
+    <<: *claimed_home
+    people:
+      <<: *claimed_people
+      child: {<<: *one_parent, parent_2_id: 90}
+  output:
+    # Two members again give $9, below $10.
+    id_tafi: 0
+
+- name: A claimed adult beside a separate family with an uncle
+  period: 2025
+  input:
+    people:
+      <<: *claimed_people
+      sister: &second_mother {<<: *sister, person_id: 11}
+      niece: &niece {age: 8, parent_1_id: 11}
+      uncle: *uncle
+    marital_units: &six_singles
+      <<: *single_units
+      sister: {members: [sister]}
+      niece: {members: [niece]}
+      uncle: {members: [uncle]}
+    families: &both {home: *members, other: &others {members: [sister, niece, uncle]}}
+    spm_units: *both
+    households: {home: *id_home, other: &other_home {<<: *others, state_code: ID}}
+  output:
+    # 12 x $89 with the presumed father, $9 below the minimum without him.
+    id_tafi: [1_068, 0]
+
+- name: A claimed adult after a separate family with an uncle
+  period: 2025
+  input:
+    people:
+      sister: *second_mother
+      niece: *niece
+      uncle: *uncle
+      mother: *earning
+      child: *one_parent
+      adult: *claimed
+    marital_units: *six_singles
+    families: &reverse {other: *others, home: *members}
+    spm_units: *reverse
+    households: {other: *other_home, home: *id_home}
+  output:
+    # The same $9 below the minimum and 12 x $89 in reverse order.
+    id_tafi: [0, 1_068]

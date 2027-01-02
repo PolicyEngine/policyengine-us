@@ -80,11 +80,7 @@ def _married_couple(person, year, age):
 
 
 def _presumed_parent(person, year, age, age_limit, unresolved, named):
-    candidate = (
-        (age >= age_limit)
-        & ~_entered_dependent(person, year)
-        & ~person("claimed_as_dependent_on_another_return", year)
-    )
+    candidate = age >= age_limit
     ids = person("person_id", year)
     units = person.spm_unit.reference_entity.members_entity_id
     presumed = np.zeros(person.count, dtype=bool)
