@@ -4,7 +4,8 @@ from policyengine_us.variables.gov.hhs.tanf.cash._payment_decides import (
     _payment_decides,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    linked_child_count,
+    co_resident_parent_indices,
+    has_parent_ids,
 )
 
 
@@ -17,8 +18,9 @@ class la_fitap_grant_withheld(Variable):
         "below the $10 minimum. Entries of is_tanf_enrolled and then of "
         "takes_up_tanf_if_eligible decide whether it gets aid. Without them an "
         "entered payment of $0 means that it doesn't. A larger grant counts as not "
-        "paid, because it is recouped or pending, when the family enters that it is "
-        "enrolled and was paid $0, and the grant surely covers everybody at home."
+        "paid, because it is recouped or pending, when a parent or a couple who live "
+        "only with their children under 18 enter that they are enrolled and were "
+        "paid $0."
     )
     definition_period = MONTH
     defined_for = "la_fitap_eligible"
@@ -48,35 +50,50 @@ class la_fitap_grant_withheld(Variable):
         entered_zero = reported(spm_unit, "tanf", year) & (spm_unit("tanf", year) == 0)
         unpaid = says_enrolled & enrolled & entered_zero
         if unpaid.any():
-            unpaid &= _everybody_is_in_the_grant(spm_unit, period, parameters)
+            unpaid &= _is_parents_with_their_children(spm_unit, period, parameters)
         return below_minimum | unpaid
 
 
-def _everybody_is_in_the_grant(spm_unit, period, parameters):
-    """Whether the entries leave no doubt that the grant covers the whole home.
+def _is_parents_with_their_children(spm_unit, period, parameters):
+    """Whether only a parent or a couple and their children under 18 live here.
 
-    That is so with one adult, with a married couple, and where every adult is
-    named as a child's parent or married to one (LAC 67:III.1203, C-120-FITAP).
-    Somebody of 18 counts as an adult unless entered as in secondary school.
+    FITAP has to count all of them (LAC 67:III.1203, C-120-FITAP). A pupil of 18 or
+    another relative may be left out of the grant, so other homes don't pass. The
+    children of a home without parent ids are taken for the adults' own, unless
+    an entry speaks against it.
     """
     person = spm_unit.members
     year = period.this_year
     limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-    student = person("is_in_secondary_school", year)
-    child = person("age", year) < where(student, limit.student, limit.non_student)
-    spouse = person("ssi_co_resident_spouse_index", year)
+    child = person("age", year) < limit.non_student
     unit = spm_unit.members_entity_id
-    married = ~child & (spouse >= 0) & ~child[spouse] & (unit[spouse] == unit)
-    parent = linked_child_count(person, year, child) > 0
-    parent |= married & parent[spouse]
+
+    def lives_here(row):
+        return (row >= 0) & ~child[row] & (unit[row] == unit)
+
+    first, second = co_resident_parent_indices(person, year)
+    names_one = lives_here(first) | lives_here(second)
+    names_both = lives_here(first) & lives_here(second)
+    married = ~child & lives_here(person("ssi_co_resident_spouse_index", year))
     adults = spm_unit.sum(~child)
-    one_family = (
-        (adults <= 1)
-        | ((adults == 2) & (spm_unit.sum(married) == 2))
-        | spm_unit.all(child | parent)
+    children = spm_unit.sum(child)
+    couple = (spm_unit.sum(married) == 2) | spm_unit.any(child & names_both)
+
+    has_ids = has_parent_ids(person, year)
+    ids_entered = spm_unit.project(spm_unit.any(child & has_ids))
+    own_child = names_one | ~ids_entered
+    own_child &= person("is_related_to_head_or_spouse", year)
+    own_child &= ~person("is_in_foster_care", period)
+    says_not_theirs = (
+        reported(person, "is_parent", year) & ~person("is_parent", year)
+    ) | (
+        reported(person, "own_children_in_household", year)
+        & (person("own_children_in_household", year) < spm_unit.project(children))
     )
-    # Ineligible noncitizens and foster children aren't in the grant.
-    eligible = person("is_citizen_or_legal_immigrant", year) & ~person(
-        "is_in_foster_care", period
+    return (
+        ((adults == 1) | ((adults == 2) & couple))
+        & spm_unit.all(own_child | ~child)
+        & spm_unit.any(~child & ~says_not_theirs)
+        # An ineligible noncitizen isn't in the grant.
+        & spm_unit.all(person("is_citizen_or_legal_immigrant", year))
     )
-    return one_family & spm_unit.all(eligible)

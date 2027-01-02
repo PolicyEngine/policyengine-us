@@ -230,8 +230,8 @@
     la_snap_cash_aid_covers_household: true
 
 # LAC 67:III.1987(A)(2) and (3): a recipient whose grant is recouped or still pending
-# counts too. The homes below are enrolled, were paid $0 and have a calculated grant of
-# $10 or more.
+# counts too. In the homes below the calculated grant is $10 or more, and $0 was paid.
+# All but the second enter that they are enrolled.
 - name: An enrolled family whose $26 grant is recouped enters $0
   period: 2026-12
   input: &unpaid
@@ -258,7 +258,7 @@
     la_fitap: 26
     la_snap_cash_aid_covers_household: false
 
-- name: A married couple with a child is surely in the grant
+- name: A married couple with a child under 18
   period: 2026-12
   input: &couple
     people: {parent: *unpaid_parent, spouse: &spouse {age: {2026: 38}, person_id: {2026: 3}}, child: *unpaid_child}
@@ -269,7 +269,7 @@
   output:
     la_snap_cash_aid_covers_household: true
 
-- name: Unmarried parents whom the child names are surely in the grant
+- name: Unmarried parents whom the child names
   period: 2026-12
   input: &unmarried
     <<: *couple
@@ -278,7 +278,7 @@
   output:
     la_snap_cash_aid_covers_household: true
 
-- name: Two unmarried adults of whom nothing is said may not both be in the grant
+- name: Two unmarried adults of whom nothing is said
   period: 2026-12
   input:
     <<: *unmarried
@@ -304,18 +304,60 @@
     la_snap_cash_aid_covers_household: false
     snap: 0
 
-- name: A son of 18 in secondary school is in the grant
+- name: FITAP may leave out a son of 18 in secondary school
   period: 2026-12
   input:
     <<: *grown_son
     people: {parent: *unpaid_parent, spouse: {age: {2026: 18}, person_id: {2026: 3}, is_in_secondary_school: {2026: true}}, child: *half_sibling}
   output:
-    la_snap_cash_aid_covers_household: true
+    la_snap_cash_aid_covers_household: false
 
 - name: A son of 18 beside his mother on SSI isn't in the grant
   period: 2026-12
   input:
     <<: *grown_son
     people: {parent: {age: {2026: 40}, person_id: {2026: 1}, ssi: {2026: 11_928}}, spouse: {age: {2026: 18}, person_id: {2026: 3}, parent_1_id: {2026: 99}, is_in_secondary_school: {2026: false}}, child: *half_sibling}
+  output:
+    la_snap_cash_aid_covers_household: false
+
+- name: A daughter of 20 and her baby are a family of their own
+  period: 2026-12
+  input:
+    people:
+      mother: {age: {2026: 40}, person_id: {2026: 1}}
+      child: {age: {2026: 4}, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      daughter: {age: {2026: 20}, person_id: {2026: 3}, parent_1_id: {2026: 1}, unemployment_compensation: {2026: 4_800}, bank_account_assets: {2026: 3_500}}
+      baby: {age: {2026: 1}, person_id: {2026: 4}, parent_1_id: {2026: 3}}
+    spm_units: {spm_unit: {members: [mother, child, daughter, baby], is_tanf_enrolled: {2026: true}, tanf: {2026: 0}}}
+    tax_units: {t1: {members: [mother, child]}, t2: {members: [daughter, baby]}}
+    marital_units: {m1: {members: [mother]}, m2: {members: [child]}, m3: {members: [daughter]}, m4: {members: [baby]}}
+    households: {household: {members: [mother, child, daughter, baby], state_code: {2026: LA}}}
+  output:
+    la_snap_cash_aid_covers_household: false
+    snap: 0
+
+- name: An aunt may be left out of her niece's grant
+  period: 2026-12
+  input:
+    <<: *unpaid
+    people: {parent: *unpaid_parent, child: {<<: *unpaid_child, parent_1_id: {2026: 98}, parent_2_id: {2026: 99}}}
+  output:
+    la_snap_cash_aid_covers_household: false
+    snap: 0
+
+- name: A parent and child with an unrelated teenager
+  period: 2026-12
+  input:
+    <<: *unmarried
+    people: {parent: *unpaid_parent, spouse: {age: {2026: 16}, person_id: {2026: 3}, is_related_to_head_or_spouse: {2026: false}}, child: *unpaid_child}
+  output:
+    la_snap_cash_aid_covers_household: false
+    snap: 0
+
+- name: A parent who reports one of the two children as their own
+  period: 2026-12
+  input:
+    <<: *unmarried
+    people: {parent: {<<: *unpaid_parent, own_children_in_household: {2026: 1}}, spouse: {age: {2026: 10}, person_id: {2026: 3}}, child: *unpaid_child}
   output:
     la_snap_cash_aid_covers_household: false
