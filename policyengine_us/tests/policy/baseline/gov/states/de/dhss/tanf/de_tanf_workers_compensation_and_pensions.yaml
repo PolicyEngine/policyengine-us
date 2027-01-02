@@ -211,7 +211,7 @@
     # The flag prevents treating the filer as a parent. Keep 9 * 338 + 3 * 405.
     de_tanf: 4_257
 
-- name: A reported total covers workers' compensation
+- name: Monthly totals override a conflicting annual workers' compensation entry
   period: 2026
   input:
     <<: *home
@@ -582,3 +582,174 @@
     de_tanf_gross_unearned_income:
       2026-01: [0.0000, 252.5000, 0.0000, 0.0000]
       2026-02: [2_000.0000, 252.5000, 0.0000, 0.0000]
+
+- name: A grown child paired with the mother is not a stepparent
+  keywords: &repair [delaware_parent_payments]
+  period: 2026
+  input:
+    people:
+      mother: {age: 42, person_id: 1}
+      adult: {age: 20, person_id: 2, parent_1_id: 1, workers_compensation: 24_000}
+      child: {age: 10, person_id: 3, parent_1_id: 1}
+    tax_units: {return: &three {members: [mother, adult, child]}}
+    households: {home: {<<: *three, state_code: DE}}
+  output:
+    # DSSM 3028.1 and 4008 exclude the grown child. 9 * 270 + 3 * 324.
+    de_tanf: 3_402
+
+- name: A mother paired with her own father does not make him a stepparent
+  keywords: *repair
+  period: 2026
+  input:
+    people:
+      <<: *linked
+      parent: {<<: *identified, parent_1_id: 2}
+      grandfather: {age: 62, person_id: 2, military_retirement_pay: 24_000, de_tanf_is_assistance_unit_member: *outside}
+    tax_units: {return: &generations {members: [parent, grandfather, older, younger]}}
+    households: {home: {<<: *generations, state_code: DE}}
+  output:
+    # DSSM 4005.3 does not deem his pension. DSSM 4008 pays 9 * 338 + 3 * 405.
+    de_tanf: 4_257
+
+- name: The filer's only own child is the grown parent of two unlinked children
+  keywords: *repair
+  period: 2026
+  input: &claim
+    people: &claimants
+      grandfather: &claimant {<<: *senior, person_id: 1}
+      parent: {age: 35, person_id: 2, parent_1_id: 1}
+      older: *older
+      younger: *younger
+    tax_units: {return: &claimed {members: [grandfather, parent, older, younger]}}
+    households: {home: {<<: *claimed, state_code: DE}}
+  output:
+    # 1 - 1 = 0 minor children. Default size four gives 9 * 407 + 3 * 488.
+    # DSSM 3028.1 and 4008 give three people 9 * 338 + 3 * 405 = 4,257.
+    de_tanf: 5_127
+
+- name: The filer with one grown child is explicitly outside the unit
+  keywords: *repair
+  period: 2026
+  input:
+    <<: *claim
+    people:
+      <<: *claimants
+      grandfather: {<<: *claimant, de_tanf_is_assistance_unit_member: *outside}
+  output:
+    # DSSM 4008 pays 9 * 338 + 3 * 405.
+    de_tanf: 4_257
+
+- name: Reporting no own children also rules out the filer with one grown child
+  keywords: *repair
+  period: 2026
+  input:
+    <<: *claim
+    people:
+      <<: *claimants
+      grandfather: {<<: *claimant, own_children_in_household: 0}
+  output:
+    # 0 < 1. As at equality, no pension counts. Default size four, 9 * 407 + 3 * 488.
+    de_tanf: 5_127
+
+- name: One more own child than grown children leaves a parent
+  keywords: *repair
+  period: 2026
+  input:
+    <<: *claim
+    people:
+      <<: *claimants
+      grandfather: {<<: *claimant, own_children_in_household: 2}
+  output:
+    # 2 - 1 = 1 minor child. DSSM 4005 and 4008 count 21,600 / 12 > 488.
+    de_tanf: 0
+
+- name: An aunt's answers do not exempt a parent on another return
+  keywords: *repair
+  period: 2026
+  input:
+    people:
+      aunt: &aunt {age: 44, is_parent: false, own_children_in_household: 0, workers_compensation: 9_000}
+      niece: &seven {age: 7}
+      parent: &working {age: 44, workers_compensation: 9_000}
+      child: *seven
+    tax_units: {first: &relatives {members: [aunt, niece]}, second: &pair {members: [parent, child]}}
+    spm_units: {first: *relatives, second: *pair}
+    households:
+      first: &relative_home {<<: *relatives, state_code: DE}
+      second: &pair_home {<<: *pair, state_code: DE}
+  output:
+    # Default size two gives 9 * 270 + 3 * 324. DSSM 4008 gives the niece
+    # alone 9 * 201 + 3 * 241 = 2,532. The parent's 9,000 / 12 exceeds 324.
+    de_tanf: [3_402, 0]
+
+- name: Explicit non-parenthood alone protects the aunt in reverse order
+  keywords: *repair
+  period: 2026
+  input:
+    people: {parent: *working, child: *seven, aunt: {<<: *working, is_parent: false}, niece: *seven}
+    tax_units: {second: *pair, first: *relatives}
+    spm_units: {second: *pair, first: *relatives}
+    households: {second: *pair_home, first: *relative_home}
+  output:
+    # 750 > 324 for the parent. Default size two still pays 9 * 270 + 3 * 324.
+    de_tanf: [0, 3_402]
+
+- name: An aunt outside the unit leaves a child-only grant
+  keywords: *repair
+  period: 2026
+  input:
+    people: {aunt: {<<: *aunt, de_tanf_is_assistance_unit_member: *outside}, niece: *seven}
+    tax_units: {first: *relatives}
+    households: {first: *relative_home}
+  output:
+    # DSSM 3028.1 and 4008 give the niece 9 * 201 + 3 * 241.
+    de_tanf: 2_532
+
+- name: A military total does not mask retired pay on another return
+  keywords: *repair
+  period: 2026
+  input:
+    people:
+      p1: &direct {age: 35, military_retirement_income: 24_000}
+      a1: *older
+      b1: *younger
+      p2: &retired {age: 35, military_retirement_pay: 24_000}
+      a2: *older
+      b2: *younger
+    tax_units: {t1: *u1, t2: *u2}
+    spm_units: {u1: *u1, u2: *u2}
+    households: {h1: *h1, h2: *h2}
+  output:
+    # DSSM 4005 and 4008 count 24,000 / 12 = 2,000 > 405 for both.
+    de_tanf: [0, 0]
+
+- name: Retired pay and an entered military total in reverse order
+  keywords: *repair
+  period: 2026
+  input:
+    people: {p2: *retired, a2: *older, b2: *younger, p1: *direct, a1: *older, b1: *younger}
+    tax_units: {t2: *u2, t1: *u1}
+    spm_units: {u2: *u2, u1: *u1}
+    households: {h2: *h2, h1: *h1}
+  output:
+    # DSSM 4008 still excludes both families at 2,000 per month.
+    de_tanf: [0, 0]
+
+- name: An entered military zero overrides only that person's pay
+  keywords: *repair
+  period: 2026
+  input:
+    people:
+      p1: {<<: *retired, military_retirement_income: 0}
+      a1: *older
+      b1: *younger
+      p2: {age: 35, military_retirement_pay: 2_400, military_retirement_pay_survivors: 2_460}
+      a2: *older
+      b2: *younger
+    tax_units: {t1: *u1, t2: *u2}
+    spm_units: {u1: *u1, u2: *u2}
+    households: {h1: *h1, h2: *h2}
+  output:
+    # DSSM 4008 pays 9 * 338 + 3 * 405 at zero. (2,400 + 2,460) / 12
+    # equals 405, so the second family is never below the standard.
+    de_tanf: [4_257, 0]

@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.states.de.dhss.tanf.eligibility.de_tanf_is_assistance_unit_member import (
     counted_child_support,
+    family_ties,
     is_unit_member,
     on_ssi,
     own_total,
@@ -17,7 +18,6 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 PARENT_PAYMENTS = [
     "workers_compensation",
     "disability_benefits",
-    "military_retirement_income",
 ]
 
 
@@ -39,15 +39,37 @@ def _parent_payments(person, period, parameters, counts):
         | (
             person("is_tax_unit_head_or_spouse", year)
             & person.tax_unit.any(unlinked_child)
+            & ~(reported(person, "is_parent", year) & ~person("is_parent", year))
+            & ~(
+                reported(person, "own_children_in_household", year)
+                & (person("own_children_in_household", year) <= grown)
+            )
         )
     )
+    # A total entered on another return can blank this person's total (Core #810).
+    military = where(
+        reported(person, "military_retirement_income", year),
+        person("military_retirement_income", year),
+        person("military_retirement_pay", year)
+        + person("military_retirement_pay_survivors", year),
+    )
     annual = np.sum(
-        [person(name, year) for name in PARENT_PAYMENTS], axis=0, dtype=np.float64
+        [person(name, year) for name in PARENT_PAYMENTS] + [military],
+        axis=0,
+        dtype=np.float64,
     )
     monthly = np.round(max_(annual, 0) / MONTHS_IN_YEAR, 2)
     payments = where(parent & counts, monthly, 0)
     # DSSM 4005.3 deems income even when the stepparent is outside the unit.
-    step = adult & ~parent & person.marital_unit.any(parent & counts)
+    _, _, paired_with_parent = family_ties(
+        person, period, person("age_in_month", period)
+    )
+    step = (
+        adult
+        & ~parent
+        & person.marital_unit.any(parent & counts)
+        & ~person.marital_unit.any(paired_with_parent)
+    )
     if not np.any(step & (monthly > 0)):
         return payments
     p = parameters(period).gov.states.de.dhss.tanf.income
