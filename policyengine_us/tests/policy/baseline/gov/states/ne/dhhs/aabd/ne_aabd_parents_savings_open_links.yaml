@@ -285,10 +285,12 @@
       adult: {age: {2027: 38}, person_id: {2027: 2}, bank_account_assets: {2027: 2_300}}
       child: *applicant
       sibling: *both_ids
-  output: &one_known
-    # 469 NAC 2-009.09(E): $4,800 - $3,000 = $1,800 allows $564 - $80 = $484.
-    ne_aabd_countable_resources: [4800.0000, 2300.0000, 1800.0000, 0]
-    ne_aabd: [0, 0, 484.0000, 0]
+  output:
+    # The sibling's other parent may also be the applicant's parent.
+    # Keep SSI's $4,800 - $2,000 = $2,800 > $2,000, so no payment.
+    # Both parents under 469 NAC 2-009.09(C), (E) give $7,100 - $3,025 = $4,075.
+    ne_aabd_countable_resources: [4800.0000, 2300.0000, 2800.0000, 0]
+    ne_aabd: [0, 0, 0.0000, 0]
 
 - name: Sibling link with one reported child covers only the sibling
   period: 2027-01
@@ -297,8 +299,10 @@
     people:
       <<: *partial_members
       adult: {<<: *other_parent, own_children_in_household: {2027: 1}}
-  # One parent and a sibling leave $1,800 and a $484 payment as above.
-  output: *one_known
+  output: &one_known
+    # 469 NAC 2-009.09(E): $4,800 - $3,000 = $1,800 allows $564 - $80 = $484.
+    ne_aabd_countable_resources: [4800.0000, 2300.0000, 1800.0000, 0]
+    ne_aabd: [0, 0, 484.0000, 0]
 
 - name: Sibling link with three reported children exceeds the two possible minors
   period: 2027-01
@@ -353,3 +357,149 @@
     # Only two possible children and one sibling. $7,100 - $3,025 = $4,075 > $2,000.
     ne_aabd_countable_resources: [4800.0000, 2300.0000, 4075.0000, 0, 0]
     ne_aabd: [0, 0, 0, 0, 0]
+
+- name: Linked children exhaust two reported children beside a parent reporting three
+  period: 2027-01
+  input:
+    people:
+      parent: &a {age: {2027: 44}, person_id: {2027: 1}, bank_account_assets: {2027: 800}, own_children_in_household: {2027: 2}}
+      adult: &b {age: {2027: 43}, person_id: {2027: 2}, bank_account_assets: {2027: 6_300}, own_children_in_household: {2027: 2}}
+      child: &blind {<<: *child, age: {2027: 10}, ne_aabd_monthly_unearned_income: 0}
+      sibling: &six {<<: *both_ids, age: {2027: 6}}
+      grown: &grown {age: {2027: 20}, person_id: {2027: 5}, parent_1_id: {2027: 2}, employment_income: {2027: 12_000}}
+      mother: &mother {<<: *a, bank_account_assets: {2027: 4_800}}
+      father: &reports_three {<<: *b, bank_account_assets: {2027: 2_300}, own_children_in_household: {2027: 3}}
+      daughter: *blind
+      son: *six
+      oldest: *grown
+    marital_units:
+      <<: *separate
+      e: {members: [grown]}
+      f: {members: [mother]}
+      g: {members: [father]}
+      h: {members: [daughter]}
+      i: {members: [son]}
+      j: {members: [oldest]}
+    tax_units:
+      one: {members: [parent, child, sibling]}
+      two: {members: [adult]}
+      three: {members: [grown]}
+      four: {members: [mother, daughter, son]}
+      five: {members: [father]}
+      six: {members: [oldest]}
+    spm_units:
+      one: {members: [parent, adult, child, sibling, grown]}
+      two: {members: [mother, father, daughter, son, oldest]}
+    households:
+      one: {members: [parent, adult, child, sibling, grown], state_code: NE}
+      two: {members: [mother, father, daughter, son, oldest], state_code: NE}
+  output:
+    # 469 NAC 2-009.09(C), (E). Two less one adult leaves just the sibling.
+    # max(0, $800 - $3,000) = $0. $564 - $0 = $564/month or $6,768/year.
+    # Three less one covers both minors. $4,800 + $2,300 - ($3,000 + $25)
+    # = $4,075 > $2,000, so the second applicant receives $0.
+    ne_aabd_countable_resources: [800.0000, 6300.0000, 0.0000, 0.0000, 0.0000, 4800.0000, 2300.0000, 4075.0000, 0.0000, 0.0000]
+    ne_aabd: [0.0000, 0.0000, 564.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Linked children include a 17-year-old minor sibling
+  period: 2027-01
+  input: &five
+    people: &five_members
+      parent: *mother
+      adult: *reports_three
+      child: *blind
+      sibling: *six
+      grown: {<<: *grown, age: {2027: 17}}
+    marital_units:
+      <<: *separate
+      e: {members: [grown]}
+    tax_units:
+      one: {members: [parent, child, sibling]}
+      two: {members: [adult]}
+      three: {members: [grown]}
+    spm_units:
+      one: {members: [parent, adult, child, sibling, grown]}
+    households:
+      one: {members: [parent, adult, child, sibling, grown], state_code: NE}
+  output:
+    # Three minors, two parents and two siblings. $7,100 - $3,000 - 2 x $25 = $4,050.
+    ne_aabd_countable_resources: [4800.0000, 2300.0000, 4050.0000, 0.0000, 0.0000]
+
+- name: Linked children include an 18-year-old outside the sibling allowance
+  period: 2027-01
+  input:
+    <<: *five
+    people:
+      <<: *five_members
+      grown: {<<: *grown, age: {2027: 18}}
+  output: &one_minor_sibling
+    # Three less one adult covers both minors. $7,100 - $3,000 - $25 = $4,075.
+    ne_aabd_countable_resources: [4800.0000, 2300.0000, 4075.0000, 0.0000, 0.0000]
+
+- name: Linked children include a 19-year-old outside the sibling allowance
+  period: 2027-01
+  input:
+    <<: *five
+    people:
+      <<: *five_members
+      grown: {<<: *grown, age: {2027: 19}}
+  # As at 18, $7,100 - $3,025 = $4,075.
+  output: *one_minor_sibling
+
+- name: Linked children cannot account for four reported children
+  period: 2027-01
+  input:
+    <<: *five
+    people:
+      <<: *five_members
+      grown: *grown
+      adult: {<<: *reports_three, own_children_in_household: {2027: 4}}
+  output:
+    # Four less one exceeds two possible minors. $4,800 - $3,000 = $1,800.
+    ne_aabd_countable_resources: [4800.0000, 2300.0000, 1800.0000, 0.0000, 0.0000]
+
+- name: Linked children when neither adult reports a count and the second parent is omitted
+  period: 2027-01
+  input: &unknown
+    <<: *partial
+    people: &unknown_people
+      parent: {age: {2027: 44}, person_id: {2027: 1}, bank_account_assets: {2027: 4_800}}
+      adult: {age: {2027: 43}, person_id: {2027: 2}, bank_account_assets: {2027: 2_300}}
+      child: *blind
+      sibling: *six
+  output: &unknown_result
+    # Both parents would give $7,100 - $3,025 = $4,075. With no count,
+    # SSI gives $4,800 - $2,000 = $2,800. Both exceed $2,000, paying $0.
+    ne_aabd_countable_resources: [4800.0000, 2300.0000, 2800.0000, 0.0000]
+    ne_aabd: [0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Linked children with the same entries when only the sibling has two resident parents
+  period: 2027-01
+  input: *unknown
+  # Identical inputs retain SSI's $2,800 and $0 payment. The actual one-parent
+  # amount is $4,800 - $3,000 = $1,800, allowing $564 x 12 = $6,768.
+  output: *unknown_result
+
+- name: Linked children with a count of one identify only the sibling
+  period: 2027-01
+  input:
+    <<: *unknown
+    people:
+      <<: *unknown_people
+      adult: {<<: *other_parent, own_children_in_household: {2027: 1}}
+  output:
+    # $4,800 - $3,000 = $1,800 <= $2,000. $564 - $0 = $564.
+    ne_aabd_countable_resources: [4800.0000, 2300.0000, 1800.0000, 0.0000]
+    ne_aabd: [0.0000, 0.0000, 564.0000, 0.0000]
+
+- name: Linked children with a count of two establish both parents
+  period: 2027-01
+  input:
+    <<: *unknown
+    people:
+      <<: *unknown_people
+      adult: *other_parent
+  output:
+    # $4,800 + $2,300 - $3,025 = $4,075 > $2,000, so no payment.
+    ne_aabd_countable_resources: [4800.0000, 2300.0000, 4075.0000, 0.0000]
+    ne_aabd: [0.0000, 0.0000, 0.0000, 0.0000]

@@ -70,21 +70,39 @@ def second_parent_by_count(person, year, minor, first, second, named, count):
     id_2 = person("parent_2_id", year)
     closed = minor & (id_1 != 0) & (id_2 != 0) & (id_1 != id_2)
     possible = person.household.sum(minor & ~closed).astype(int)
+    # The reported count includes adult children. Remove each linked
+    # adult once per parent before comparing with the possible minors.
+    remaining = count.copy()
     for parent in (first, second):
         np.add.at(possible, parent[closed & (parent >= 0)], 1)
+        np.subtract.at(remaining, parent[~minor & (parent >= 0)], 1)
 
     # Only fill a missing second parent when exactly one other named
     # adult reports every minor they could parent.
-    candidate = ~minor & named & (count > 0) & (count == possible)
+    candidate = ~minor & named & (remaining > 0) & (remaining == possible)
     known = np.maximum(first, second)
     open_slot = minor & ~closed & (known >= 0)
     matches = np.zeros(person.count, dtype=int)
     inferred = np.full(person.count, -1)
+    ambiguous = np.zeros(person.count, dtype=bool)
     for member in household_member_indices(person):
         match = open_slot & (member >= 0) & (member != known) & candidate[member]
         matches += match
         inferred[match] = member[match]
-    return where(matches == 1, inferred, -1)
+        # A sibling's other parent with no count could also be the
+        # applicant's parent. Neither an unrelated adult nor a closed
+        # applicant link creates this uncertainty.
+        sibling = open_slot & (member >= 0) & closed[member]
+        for shared, other in ((first, second), (second, first)):
+            adult = other[member]
+            ambiguous |= (
+                sibling
+                & (shared[member] == known)
+                & (adult >= 0)
+                & ~minor[adult]
+                & (count[adult] == 0)
+            )
+    return where(matches == 1, inferred, -1), ambiguous
 
 
 def parental_cents(person, period, parameters):
@@ -103,7 +121,7 @@ def parental_cents(person, period, parameters):
     for parent in (first, second):
         named[parent[minor & (parent >= 0)]] = True
     count = person("own_children_in_household", period.this_year)
-    inferred = second_parent_by_count(
+    inferred, ambiguous = second_parent_by_count(
         person, period.this_year, minor, first, second, named, count
     )
     if not np.any((linked & (federal > 0)) | (inferred >= 0)):
@@ -135,6 +153,8 @@ def parental_cents(person, period, parameters):
     # SSI already includes a resident spouse. For a newly identified pair
     # the first parent's savings alone may generate no federal excess.
     add_parent = (inferred >= 0) & (parents == 1)
+    # Retain SSI's existing result while the second parent is unresolved.
+    incomplete |= ambiguous & (parents == 1) & ~add_parent
     size = parents + add_parent + siblings
     allowance = (
         where(size > 1, p.pair, p.single) + max_(0, size - 2) * p.additional_sibling
