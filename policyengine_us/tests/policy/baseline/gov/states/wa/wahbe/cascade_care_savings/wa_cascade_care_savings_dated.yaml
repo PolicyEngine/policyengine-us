@@ -1,0 +1,518 @@
+- name: Undocumented buyer with a December spike beside a buyer at the 2026 limit
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &pair
+    people:
+      a: &adult {age: 35, immigration_status: UNDOCUMENTED, employment_income: 30_000}
+      b: *adult
+    households:
+      first: &home {members: [a], state_code: WA, slcsp_age_0: 4_800}
+      second: {<<: *home, members: [b]}
+    tax_units:
+      spike: &spike
+        members: [a]
+        monthly_selected_marketplace_plan_premium_proxy:
+          2026-01: 40
+          2026-02: 40
+          2026-03: 40
+          2026-04: 40
+          2026-05: 40
+          2026-06: 40
+          2026-07: 40
+          2026-08: 40
+          2026-09: 40
+          2026-10: 40
+          2026-11: 40
+          2026-12: 2_600
+      level: &level {members: [b], selected_marketplace_plan_premium_proxy: 3_000}
+  # Section 5(1)(c)-(d): 11 * 40 + 250 and 12 * 250.
+  output: {wa_cascade_care_savings: [690.0000, 3000.0000]}
+
+- name: Level premium before the buyer with a December spike in 2026
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    tax_units: {level: *level, spike: *spike}
+  output: {wa_cascade_care_savings: [3000.0000, 690.0000]}
+
+- name: December spike and January-only premium in 2027
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    tax_units:
+      spike: &later
+        members: [a]
+        monthly_selected_marketplace_plan_premium_proxy:
+          2027-01: 40
+          2027-02: 40
+          2027-03: 40
+          2027-04: 40
+          2027-05: 40
+          2027-06: 40
+          2027-07: 40
+          2027-08: 40
+          2027-09: 40
+          2027-10: 40
+          2027-11: 40
+          2027-12: 2_600
+      january: &january
+        members: [b]
+        monthly_selected_marketplace_plan_premium_proxy:
+          2027-01: 638.96
+          2027-02: 0
+          2027-03: 0
+          2027-04: 0
+          2027-05: 0
+          2027-06: 0
+          2027-07: 0
+          2027-08: 0
+          2027-09: 0
+          2027-10: 0
+          2027-11: 0
+          2027-12: 0
+  # 11 * 40 + 185 versus 185 + 11 * 0.
+  output: {wa_cascade_care_savings: [625.0000, 185.0000]}
+
+- name: January-only premium before the December spike in 2027
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    tax_units: {january: *january, spike: *later}
+  output: {wa_cascade_care_savings: [185.0000, 625.0000]}
+
+- name: Buyer missing a December quote beside a buyer with a free December
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    tax_units:
+      missing: &missing
+        members: [a]
+        slcsp: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 60}
+        monthly_selected_marketplace_plan_premium_proxy: &sixty
+          2026-01: 60
+          2026-02: 60
+          2026-03: 60
+          2026-04: 60
+          2026-05: 60
+          2026-06: 60
+          2026-07: 60
+          2026-08: 60
+          2026-09: 60
+          2026-10: 60
+          2026-11: 60
+      free: &free
+        <<: *missing
+        members: [b]
+        monthly_selected_marketplace_plan_premium_proxy: {<<: *sixty, 2026-12: 0}
+  # 11 * 60 + the $60 December benchmark, versus 11 * 60 + 0.
+  output: {wa_cascade_care_savings: [720.0000, 660.0000]}
+
+- name: Free December before the buyer missing a December quote
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    tax_units: {free: *free, missing: *missing}
+  output: {wa_cascade_care_savings: [660.0000, 720.0000]}
+
+- name: Separate visa filer with five nonbuyers beside a family covering four children
+  period: 2027
+  absolute_error_margin: 0.001
+  input: &students
+    people:
+      filer: &visa {age: 51, immigration_status: NONIMMIGRANT, employment_income: 74_500, tax_unit_role_input: HEAD, pays_aca_premium: true}
+      s1: &student {age: 19, immigration_status: NONIMMIGRANT, tax_unit_role_input: DEPENDENT, is_full_time_student: true, pays_aca_premium: false}
+      s2: {<<: *student, age: 20}
+      s3: {<<: *student, age: 21}
+      s4: {<<: *student, age: 22}
+      s5: {<<: *student, age: 23}
+      parent: *visa
+      c1: &paying {<<: *student, age: 20, pays_aca_premium: true}
+      c2: *paying
+      c3: *paying
+      c4: *student
+    households:
+      first: {<<: *home, members: &six [filer, s1, s2, s3, s4, s5]}
+      second: {<<: *home, members: &five [parent, c1, c2, c3, c4]}
+    tax_units:
+      single: &single {members: *six, filing_status: SEPARATE}
+      family: &family {members: *five, filing_status: SEPARATE}
+  # Section 5(1)(c): 12 * 185 for one enrollee. The fourth covered
+  # child adds no premium under 45 CFR 147.102(c)(1), but counts for
+  # assistance, giving 5 * 12 * 185 below the four charged premiums.
+  output: {wa_cascade_care_savings: [2220.0000, 11100.0000]}
+
+- name: Four covered children before five nonpaying students
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    <<: *students
+    tax_units: {family: *family, single: *single}
+  output: {wa_cascade_care_savings: [11100.0000, 2220.0000]}
+
+- name: Explicit nonbuyer beside an undocumented adult with no payer entry
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &flags
+    <<: *pair
+    people:
+      a: {<<: *adult, pays_aca_premium: false}
+      b: *adult
+    tax_units:
+      nonbuyer: &no_plan {members: [a]}
+      inferred: &inferred {members: [b]}
+  # No premium versus 12 * min(250, 400 * 1.5974).
+  output: {wa_cascade_care_savings: [0.0000, 3000.0000]}
+
+- name: Undocumented adult before the explicit nonbuyer in 2026
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &reverse_flags
+    <<: *flags
+    tax_units: {inferred: *inferred, nonbuyer: *no_plan}
+  output: {wa_cascade_care_savings: [3000.0000, 0.0000]}
+
+- name: Explicit nonbuyer before the undocumented adult in 2027
+  period: 2027
+  absolute_error_margin: 0.001
+  input: *flags
+  # No premium versus 12 * min(185, 400 * 1.5974).
+  output: {wa_cascade_care_savings: [0.0000, 2220.0000]}
+
+- name: Undocumented adult before the explicit nonbuyer in 2027
+  period: 2027
+  absolute_error_margin: 0.001
+  input: *reverse_flags
+  output: {wa_cascade_care_savings: [2220.0000, 0.0000]}
+
+- name: Bronze buyer with monthly quotes beside a bronze buyer without a quote
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    tax_units:
+      quoted: &quoted
+        members: [a]
+        selected_marketplace_plan_category: BRONZE
+        lcbp: {2027-01: 75, 2027-02: 75, 2027-03: 75, 2027-04: 75, 2027-05: 75, 2027-06: 75, 2027-07: 75, 2027-08: 75, 2027-09: 75, 2027-10: 75, 2027-11: 75, 2027-12: 75}
+      unquoted: &unquoted {members: [b], selected_marketplace_plan_category: BRONZE}
+  # PY2027 Section 4(2)(c) and Section 5: 12 * 75 versus 12 * 185.
+  output: {wa_cascade_care_savings: [900.0000, 2220.0000]}
+
+- name: Unquoted bronze buyer before a buyer with monthly bronze quotes
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    tax_units: {unquoted: *unquoted, quoted: *quoted}
+  output: {wa_cascade_care_savings: [2220.0000, 900.0000]}
+
+- name: Buyers paying fifty dollars or zero before a large December premium in 2026
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    tax_units:
+      low: &low
+        members: [a]
+        monthly_selected_marketplace_plan_premium_proxy: {2026-01: 50, 2026-02: 50, 2026-03: 50, 2026-04: 50, 2026-05: 50, 2026-06: 50, 2026-07: 50, 2026-08: 50, 2026-09: 50, 2026-10: 50, 2026-11: 50, 2026-12: 2450}
+      zero: &zero
+        members: [b]
+        monthly_selected_marketplace_plan_premium_proxy: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 900}
+  # 11 * 50 + 250 versus 11 * 0 + 250.
+  output: {wa_cascade_care_savings: [800.0000, 250.0000]}
+
+- name: December-only premium before the fifty-dollar buyer in 2026
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *pair
+    tax_units: {zero: *zero, low: *low}
+  output: {wa_cascade_care_savings: [250.0000, 800.0000]}
+
+- name: Buyers with fifty-dollar, free and missing months in 2027
+  period: 2027
+  absolute_error_margin: 0.001
+  input: &three
+    people: {a: *adult, b: *adult, c: *adult}
+    households:
+      first: *home
+      second: {<<: *home, members: [b]}
+      third: {<<: *home, members: [c]}
+    tax_units:
+      low: &low27
+        members: [a]
+        monthly_selected_marketplace_plan_premium_proxy: {2027-01: 50, 2027-02: 50, 2027-03: 50, 2027-04: 50, 2027-05: 50, 2027-06: 50, 2027-07: 50, 2027-08: 50, 2027-09: 50, 2027-10: 50, 2027-11: 50, 2027-12: 2450}
+      zero: &zero27
+        members: [b]
+        monthly_selected_marketplace_plan_premium_proxy: {2027-01: 0, 2027-02: 0, 2027-03: 0, 2027-04: 0, 2027-05: 0, 2027-06: 0, 2027-07: 0, 2027-08: 0, 2027-09: 0, 2027-10: 0, 2027-11: 0, 2027-12: 900}
+      missing: &missing27
+        members: [c]
+        monthly_selected_marketplace_plan_premium_proxy: {2027-01: 75, 2027-02: 75, 2027-03: 75, 2027-04: 75, 2027-05: 75, 2027-06: 75, 2027-07: 75, 2027-08: 75, 2027-09: 75, 2027-10: 75, 2027-11: 75}
+  # December is capped at $185 in all three homes. Add 11 * 50,
+  # 11 * 0 and 11 * 75 respectively.
+  output: {wa_cascade_care_savings: [735.0000, 185.0000, 1010.0000]}
+
+- name: Buyer missing December before the free and fifty-dollar months in 2027
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    <<: *three
+    tax_units: {missing: *missing27, zero: *zero27, low: *low27}
+  output: {wa_cascade_care_savings: [1010.0000, 185.0000, 735.0000]}
+
+- name: Separate visa filer with students aged twenty and twenty-two beside a paying family
+  period: 2027
+  absolute_error_margin: 0.001
+  input: &two_students
+    people:
+      filer: &younger {<<: *visa, age: 48, employment_income: 50_000}
+      first: {<<: *student, age: 20}
+      second: {<<: *student, age: 22}
+      buyer: *younger
+      third: *paying
+      fourth: {<<: *paying, age: 22}
+    households:
+      first: {<<: *home, members: &one [filer, first, second]}
+      second: {<<: *home, members: &all [buyer, third, fourth]}
+    tax_units:
+      alone: &alone {members: *one, filing_status: SEPARATE}
+      together: &together {members: *all, filing_status: SEPARATE}
+  # Section 5(1)(c): 12 * 185 for the sole enrollee versus 3 * 12 * 185.
+  output: {wa_cascade_care_savings: [2220.0000, 6660.0000]}
+
+- name: Paying family before the separate visa filer with two nonpaying students
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_students
+    tax_units: {together: *together, alone: *alone}
+  output: {wa_cascade_care_savings: [6660.0000, 2220.0000]}
+
+- name: Closing credit case for a couple with a July increase in 2026
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &couple
+    people:
+      head: &head {age: 40, immigration_status: CITIZEN, employment_income: 33_840, tax_unit_role_input: HEAD}
+      spouse: &partner {age: 40, immigration_status: CITIZEN, tax_unit_role_input: SPOUSE}
+    households: &joint_home
+      home: {<<: *home, members: [head, spouse]}
+    tax_units:
+      joint: &joint
+        members: [head, spouse]
+        filing_status: JOINT
+        slcsp: &prices26
+          2026-01: 1800
+          2026-02: 1800
+          2026-03: 1800
+          2026-04: 1800
+          2026-05: 1800
+          2026-06: 1800
+          2026-07: 2200
+          2026-08: 2200
+          2026-09: 2200
+          2026-10: 2200
+          2026-11: 2200
+          2026-12: 2200
+        monthly_selected_marketplace_plan_premium_proxy: *prices26
+  # Section 5(1)(c)-(d): the contribution exceeds 2 * $55 each month.
+  output: {wa_cascade_care_savings: 1320.0000}
+
+- name: Closing credit case for a couple with a July increase in 2027
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      head: {<<: *head, employment_income: 34_624}
+      spouse: *partner
+    tax_units:
+      joint:
+        <<: *joint
+        slcsp: &prices27
+          2027-01: 1800
+          2027-02: 1800
+          2027-03: 1800
+          2027-04: 1800
+          2027-05: 1800
+          2027-06: 1800
+          2027-07: 2200
+          2027-08: 2200
+          2027-09: 2200
+          2027-10: 2200
+          2027-11: 2200
+          2027-12: 2200
+        monthly_selected_marketplace_plan_premium_proxy: *prices27
+  # At 160% FPL the limit is 12 * 2 * $35.
+  output: {wa_cascade_care_savings: 840.0000}
+
+- name: Closing credit case for a plan below a changing benchmark
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &discount_home
+    people:
+      a: {<<: *adult, immigration_status: CITIZEN}
+    households: {home: *home}
+    tax_units:
+      unit: &discount
+        members: [a]
+        slcsp:
+          2026-01: 900
+          2026-02: 900
+          2026-03: 900
+          2026-04: 900
+          2026-05: 900
+          2026-06: 900
+          2026-07: 1100
+          2026-08: 1100
+          2026-09: 1100
+          2026-10: 1100
+          2026-11: 1100
+          2026-12: 1100
+        monthly_selected_marketplace_plan_premium_proxy:
+          2026-01: 760
+          2026-02: 760
+          2026-03: 760
+          2026-04: 760
+          2026-05: 760
+          2026-06: 760
+          2026-07: 960
+          2026-08: 960
+          2026-09: 960
+          2026-10: 960
+          2026-11: 960
+          2026-12: 960
+  # 12 * ($30,000 * 6.17% / 12 - $140) = $171.
+  output: {wa_cascade_care_savings: 171.0000}
+
+- name: Closing credit case with an entered annual credit
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *discount_home
+    tax_units:
+      unit: {<<: *discount, aca_ptc: 9600}
+  # $800 monthly credit leaves zero for six months, then 6 * $55.
+  output: {wa_cascade_care_savings: 330.0000}
+
+- name: Closing credit case with six plan months and a level benchmark
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *discount_home
+    tax_units:
+      unit: &half
+        members: [a]
+        slcsp: 12000
+        monthly_selected_marketplace_plan_premium_proxy: &six_months
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 1000
+          2026-08: 1000
+          2026-09: 1000
+          2026-10: 1000
+          2026-11: 1000
+          2026-12: 1000
+  # Six covered months at the $55 limit.
+  output: {wa_cascade_care_savings: 330.0000}
+
+- name: Closing credit case with zero benchmark outside the six plan months
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *discount_home
+    tax_units:
+      unit: {<<: *half, slcsp: *six_months}
+  # The same six months have a net price above $55.
+  output: {wa_cascade_care_savings: 330.0000}
+
+- name: Closing credit case one cent below, at and above the monthly award limit
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *discount_home
+    tax_units:
+      unit:
+        <<: *discount
+        monthly_selected_marketplace_plan_premium_proxy:
+          <<: *six_months
+          2026-01: 800.74
+          2026-02: 800.75
+          2026-03: 800.76
+  # $900 - $154.25 credit leaves $54.99, $55 and $55.01.
+  # July through December each leave $54.25. Total = 164.99 + 325.50.
+  output: {wa_cascade_care_savings: 490.4900}
+
+- name: Closing credit case one cent below, at and above the required contribution
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *discount_home
+    tax_units:
+      unit:
+        members: [a]
+        slcsp:
+          <<: *six_months
+          2026-01: 154.24
+          2026-02: 154.25
+          2026-03: 154.26
+        monthly_selected_marketplace_plan_premium_proxy:
+          <<: *six_months
+          2026-01: 40
+          2026-02: 40
+          2026-03: 40
+  # $154.25 contribution gives credits of $0, $0 and $0.01.
+  # $40 + $40 + $39.99 + 6 * $55.
+  output: {wa_cascade_care_savings: 449.9900}
+
+- name: Closing enrollee case with a citizen and a nonbuying undocumented spouse
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head: {<<: *head, employment_income: 40_000, pays_aca_premium: true}
+      spouse: &nonbuyer {<<: *partner, immigration_status: UNDOCUMENTED, pays_aca_premium: false}
+    households:
+      home: {members: [head, spouse], state_code: WA, slcsp_age_0: 5040}
+    tax_units:
+      joint: {members: [head, spouse], filing_status: JOINT, selected_marketplace_plan_premium_proxy: 7200}
+  # $7,200 - ($8,419.824 - $40,000 * 6.07%) exceeds 12 * $55.
+  output:
+    wa_cascade_care_savings_member_eligible: [true, false]
+    wa_cascade_care_savings_member_amount: [660.0000, 0.0000]
+    wa_cascade_care_savings: 660.0000
+
+- name: Closing enrollee case with a blank payer entry and an explicit nonbuyer
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &one_buyer
+    households: *joint_home
+    tax_units:
+      joint: {members: [head, spouse], filing_status: JOINT}
+    people:
+      head: &assumed {<<: *head, immigration_status: UNDOCUMENTED, employment_income: 42_000}
+      spouse: *nonbuyer
+  # One assumed enrollee without federal subsidies gets 12 * $250.
+  output: &one_award
+    wa_cascade_care_savings_member_eligible: [true, false]
+    wa_cascade_care_savings_member_amount: [3000.0000, 0.0000]
+    wa_cascade_care_savings: 3000.0000
+
+- name: Closing enrollee case with a confirmed undocumented buyer and a nonbuyer
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *one_buyer
+    people:
+      head: {<<: *assumed, pays_aca_premium: true}
+      spouse: *nonbuyer
+  output: *one_award
