@@ -424,8 +424,9 @@
     households:
       family: {members: [parent, adult, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
   output:
-    # min(5,316 - 3,417, 0) = 0.
-    fl_sr: 3417
+    # Fla. Stat. 1002.81(14)(b): only one participates at 40 + 0 hours.
+    # min(5,316 - 0, 0) = 0.
+    fl_sr: 0.0000
     spm_unit_capped_work_childcare_expenses: 0
 
 - name: Paid co-parent
@@ -462,8 +463,9 @@
     households:
       family: {members: [parent, adult, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
   output:
-    # min(5,316 - 3,417, 0) = 0.
-    fl_sr: 3417
+    # Fla. Stat. 1002.81(14)(b): only one participates at 40 + 0 hours.
+    # min(5,316 - 0, 0) = 0.
+    fl_sr: 0.0000
     spm_unit_capped_work_childcare_expenses: 0
 
 - name: Partner flag alone

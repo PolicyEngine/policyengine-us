@@ -92,8 +92,9 @@
     households:
       family: {members: [parent, adult, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
   output:
-    # Credit is min(4,800, scheduled payment less copay).
-    household_child_care_subsidies: 4800
+    # Fla. Stat. 1002.81(14)(b): only one participates at 40 + 0 hours.
+    # No payment, so min(4,800, 0) = 0.
+    household_child_care_subsidies: 0.0000
 
 - name: A sibling charge leaves another family's pooled bill intact
   period: 2026

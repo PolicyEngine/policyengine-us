@@ -244,3 +244,661 @@
   output:
     # Keep both filers, 25 + 0 < 40.
     fl_sr: 0
+
+- name: October work test for a student parent working 25 hours with a grandparent
+  period: 2025-10
+  absolute_error_margin: 0.001
+  input: &alachua
+    people: &three_generations
+      parent: &student
+        age: {"2025": 30}
+        employment_income: {"2025": 19500}
+        weekly_hours_worked_before_lsr: {"2025": 25}
+        is_full_time_student: {"2025": true}
+        person_id: {"2025": 1}
+        parent_1_id: {"2025": 2}
+      adult:
+        age: {"2025": 55}
+        weekly_hours_worked_before_lsr: {"2025": 0}
+        own_children_in_household: {"2025": 1}
+        person_id: {"2025": 2}
+      child: &alachua_child
+        age: {"2025": 8}
+        person_id: {"2025": 3}
+        parent_1_id: {"2025": 1}
+        immigration_status: {"2025": CITIZEN}
+        childcare_hours_per_day: {"2025": 10}
+        childcare_attending_days_per_month: {"2025": 20}
+        fl_sr_provider_type: REGISTERED_FAMILY_CHILD_CARE_HOME
+    tax_units: &returns
+      first: {members: [parent, child]}
+      second: {members: [adult]}
+    spm_units: &eligible_income
+      family: {members: [parent, adult, child], is_fl_sr_income_eligible: true, fl_sr_copay: 0, meets_ccdf_activity_test: {"2025": false}}
+    households:
+      family: {members: [parent, adult, child], state_code: {"2025": FL}, county_str: {"2025": ALACHUA_COUNTY_FL}}
+  output:
+    # (14)(a): 25 >= 20 without study. 20 days x $20.75 = $415.
+    is_fl_sr_activity_eligible: true
+    fl_sr: 415.0000
+
+- name: October work test for a student parent working 19 hours with a grandparent
+  period: 2025-10
+  absolute_error_margin: 0.001
+  input:
+    <<: *alachua
+    people:
+      <<: *three_generations
+      parent: {<<: *student, weekly_hours_worked_before_lsr: {"2025": 19}}
+  output:
+    # 19 < 20 and 19 + 0 < 40 with no other activity entered.
+    is_fl_sr_activity_eligible: false
+    fl_sr: 0.0000
+
+- name: October work test for Baker co-parents working 40 and zero hours
+  period: 2025-10
+  absolute_error_margin: 0.001
+  input: &baker
+    people: &co_parents
+      parent: &worker
+        age: {"2025": 34}
+        employment_income: {"2025": 31200}
+        weekly_hours_worked_before_lsr: {"2025": 40}
+        person_id: {"2025": 1}
+      adult: &partner
+        age: {"2025": 32}
+        employment_income: {"2025": 0}
+        weekly_hours_worked_before_lsr: {"2025": 0}
+        weeks_unemployed: {"2025": 52}
+        is_disabled: {"2025": false}
+        is_full_time_student: {"2025": false}
+        person_id: {"2025": 2}
+      child: &school_age
+        <<: *alachua_child
+        parent_2_id: {"2025": 2}
+        childcare_hours_per_day: {"2025": 8}
+        childcare_attending_days_per_month: {"2025": 12}
+        fl_sr_provider_type: LICENSED_EXEMPT
+    tax_units: *returns
+    spm_units: *eligible_income
+    households:
+      family: {members: [parent, adult, child], state_code: {"2025": FL}, county_str: {"2025": BAKER_COUNTY_FL}}
+  output:
+    # (14)(b): 40 + 0 = 40 but only one participates, 52 weeks > 90 days.
+    is_fl_sr_activity_eligible: false
+    fl_sr: 0.0000
+
+- name: October work test for Baker co-parents working 40 and one hour
+  period: 2025-10
+  absolute_error_margin: 0.001
+  input:
+    <<: *baker
+    people:
+      <<: *co_parents
+      adult: {<<: *partner, weekly_hours_worked_before_lsr: {"2025": 1}, weeks_unemployed: {"2025": 0}}
+  output:
+    # Both work and 40 + 1 >= 40. 12 days x $20.46 = $245.52.
+    is_fl_sr_activity_eligible: true
+    fl_sr: 245.5200
+
+- name: October work test for a disabled parent working 40 hours and spouse working ten
+  period: 2025-10
+  absolute_error_margin: 0.001
+  input: &married
+    <<: *baker
+    people: &couple
+      parent: &disabled {<<: *worker, is_disabled: {"2025": true}}
+      adult:
+        age: {"2025": 32}
+        employment_income: {"2025": 7800}
+        weekly_hours_worked_before_lsr: {"2025": 10}
+        is_tax_unit_spouse: {"2025": true}
+        person_id: {"2025": 2}
+      child:
+        <<: *school_age
+        age: {"2025": 3}
+        childcare_hours_per_day: {"2025": 3}
+        childcare_attending_days_per_month: {"2025": 8}
+        fl_sr_provider_type: REGISTERED_FAMILY_CHILD_CARE_HOME
+    tax_units:
+      joint: {members: [parent, adult, child]}
+  output:
+    # (14)(b): 40 + 10 >= 40 even with a disability. 8 days x $17.63 = $141.04.
+    is_fl_sr_activity_eligible: true
+    fl_sr: 141.0400
+
+- name: October work test for a disabled parent working 29 hours and spouse working ten
+  period: 2025-10
+  absolute_error_margin: 0.001
+  input:
+    <<: *married
+    people:
+      <<: *couple
+      parent: {<<: *disabled, weekly_hours_worked_before_lsr: {"2025": 29}}
+  output:
+    # (14)(b): 29 + 10 < 40. Under (c) the spouse has only 10 < 20.
+    is_fl_sr_activity_eligible: false
+    fl_sr: 0.0000
+
+# Baker County, registered home, age 3, part time. Both fiscal schedules
+# pay $17.63 x 8 days less $0 copay = $141.04/month x 12 = $1,692.48.
+- name: Baker household isolation with the college student first
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      worker: &working {age: 35, employment_income: 31200, weekly_hours_worked_before_lsr: 40}
+      student: &studying {age: 32, weekly_hours_worked_before_lsr: 0, is_full_time_college_student: true}
+      toddler: &preschooler {age: 3, immigration_status: CITIZEN, childcare_hours_per_day: 3, childcare_attending_days_per_month: 8, fl_sr_provider_type: REGISTERED_FAMILY_CHILD_CARE_HOME}
+      other: &other_person {age: 45, is_full_time_student: false}
+    tax_units:
+      joint: &joint_return {members: [worker, student, toddler]}
+      separate: &separate_return {members: [other]}
+    spm_units:
+      couple: &student_unit {<<: *joint_return, fl_sr_copay: 0, meets_ccdf_activity_test: false}
+      unrelated: *separate_return
+    households:
+      couple: &student_home {<<: *joint_return, state_code: FL, county_str: BAKER_COUNTY_FL}
+      unrelated: &other_home {<<: *separate_return, state_code: FL, county_str: BAKER_COUNTY_FL}
+  output:
+    # Section 1002.81(14)(b) counts full-time study alongside 40 hours of work.
+    fl_sr: [1692.4800, 0.0000]
+
+- name: Baker household isolation with the college student last
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      other: *other_person
+      worker: *working
+      student: *studying
+      toddler: *preschooler
+    tax_units:
+      separate: *separate_return
+      joint: *joint_return
+    spm_units:
+      unrelated: *separate_return
+      couple: *student_unit
+    households:
+      unrelated: *other_home
+      couple: *student_home
+  output:
+    # Same 12 x $141.04 with the unrelated adult first.
+    fl_sr: [0.0000, 1692.4800]
+
+- name: Baker household isolation from a married grandparent on another return
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {<<: *working, age: 30, person_id: 1, parent_1_id: 3, is_tax_unit_head: true}
+      child: &linked_child {<<: *preschooler, person_id: 2, parent_1_id: 1, parent_2_id: 99}
+      gp1: {age: 55, person_id: 3, is_tax_unit_head: true, weekly_hours_worked_before_lsr: 0}
+      gp2: {age: 56, person_id: 4, is_tax_unit_spouse: true, weekly_hours_worked_before_lsr: 0}
+    tax_units:
+      single: {members: [parent, child]}
+      joint: {members: [gp1, gp2]}
+    spm_units:
+      family: {members: [parent, child, gp1, gp2], fl_sr_copay: 0, meets_ccdf_activity_test: false}
+    households:
+      family: {members: [parent, child, gp1, gp2], state_code: FL, county_str: BAKER_COUNTY_FL}
+  output:
+    # Section 1002.81(14)(a) requires 20 hours from the sole parent.
+    # 40 qualifies for 12 x 8 x $17.63 = $1,692.48.
+    is_fl_sr_activity_eligible: {"2026-01": true}
+    fl_sr: 1692.4800
+
+- name: Baker household isolation from an aunt on the same return in 2026
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &siblings
+    people:
+      parent: {<<: *working, person_id: 1, parent_1_id: 98}
+      child: *linked_child
+      aunt: {age: 32, person_id: 3, parent_1_id: 98, weekly_hours_worked_before_lsr: 0}
+    marital_units:
+      single: {members: [parent]}
+      sibling: {members: [aunt]}
+      minor: {members: [child]}
+    tax_units:
+      family: {members: [parent, child, aunt]}
+    spm_units:
+      family: {members: [parent, child, aunt], fl_sr_copay: 0, meets_ccdf_activity_test: false}
+    households:
+      family: {members: [parent, child, aunt], state_code: FL, county_str: BAKER_COUNTY_FL}
+  output:
+    # Section 1002.81(14)(a) applies to the sole working parent.
+    # 12 x 8 x $17.63 = $1,692.48.
+    fl_sr: 1692.4800
+
+- name: Baker household isolation from an aunt on the same return in 2025
+  period: 2025
+  absolute_error_margin: 0.001
+  input: *siblings
+  output:
+    # Coverage starts in October, so 3 x 8 x $17.63 = $423.12.
+    fl_sr: 423.1200
+
+# Fla. Stat. 1002.81(14)(a): the sole parent works 40 >= 20 hours.
+# Baker registered home, part time, age three, zero copay. Only one child
+# attends. Both schedules pay 8 x $17.63 = $141.04 per covered month.
+# Under (b), a spouse or co-parent with no activity fails even at 40 + 0.
+- name: Baker relatives before spouses and co-parents in 2026
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &relatives_first
+    people:
+      p1: &worker_id {<<: *working, person_id: 1}
+      r1: &relative {age: 32, person_id: 3, weekly_hours_worked_before_lsr: 0}
+      c1: *linked_child
+      p2: {<<: *working, own_children_in_household: 1}
+      r2: &no_children {<<: *relative, own_children_in_household: 0}
+      c2: *preschooler
+      p3: &sibling_parent {<<: *worker_id, parent_1_id: 98}
+      r3: &sibling_adult {<<: *relative, parent_2_id: 98}
+      c3: &one_link {<<: *linked_child, parent_2_id: 0}
+      minor3: &unlinked_minor {age: 6, immigration_status: CITIZEN}
+      p4: *sibling_parent
+      r4: {<<: *sibling_adult, own_children_in_household: 0}
+      c4: *one_link
+      minor4: *unlinked_minor
+      p5: *worker_id
+      r5: *no_children
+      c5: *linked_child
+      p6: *worker_id
+      r6: {<<: *no_children, is_tax_unit_dependent: true}
+      c6: {<<: *linked_child, parent_2_id: 3}
+      p7: {<<: *working, own_children_in_household: 1}
+      r7: {<<: *relative, own_children_in_household: 1, is_tax_unit_dependent: true}
+      c7: *preschooler
+    marital_units:
+      p1: {members: [p1]}
+      r1: {members: [r1]}
+      c1: {members: [c1]}
+      p2: {members: [p2]}
+      r2: {members: [r2]}
+      c2: {members: [c2]}
+      p3: {members: [p3]}
+      r3: {members: [r3]}
+      c3: {members: [c3]}
+      minor3: {members: [minor3]}
+      p4: {members: [p4]}
+      r4: {members: [r4]}
+      c4: {members: [c4]}
+      minor4: {members: [minor4]}
+      couple: {members: [p5, r5]}
+      c5: {members: [c5]}
+      p6: {members: [p6]}
+      r6: {members: [r6]}
+      c6: {members: [c6]}
+      p7: {members: [p7]}
+      r7: {members: [r7]}
+      c7: {members: [c7]}
+    tax_units:
+      outside: &t1 {members: [p1, r1, c1]}
+      zero: &t2 {members: [p2, r2, c2]}
+      sibling: &t3 {members: [p3, r3, c3, minor3]}
+      sibling_zero: &t4 {members: [p4, r4, c4, minor4]}
+      spouse: &t5 {members: [p5, r5, c5]}
+      linked: &t6 {members: [p6, r6, c6]}
+      counted: &t7 {members: [p7, r7, c7]}
+    spm_units:
+      outside: &u1 {<<: *t1, fl_sr_copay: 0, meets_ccdf_activity_test: false}
+      zero: &u2 {<<: [*t2, *u1]}
+      sibling: &u3 {<<: [*t3, *u1]}
+      sibling_zero: &u4 {<<: [*t4, *u1]}
+      spouse: &u5 {<<: [*t5, *u1]}
+      linked: &u6 {<<: [*t6, *u1]}
+      counted: &u7 {<<: [*t7, *u1]}
+    households:
+      outside: &h1 {<<: *t1, state_code: FL, county_str: BAKER_COUNTY_FL}
+      zero: &h2 {<<: [*t2, *h1]}
+      sibling: &h3 {<<: [*t3, *h1]}
+      sibling_zero: &h4 {<<: [*t4, *h1]}
+      spouse: &h5 {<<: [*t5, *h1]}
+      linked: &h6 {<<: [*t6, *h1]}
+      counted: &h7 {<<: [*t7, *h1]}
+  output:
+    # 12 x $141.04 for each sole parent, $0 for each inactive pair.
+    fl_sr: [1692.4800, 1692.4800, 1692.4800, 1692.4800, 0.0000, 0.0000, 0.0000]
+
+- name: Baker relatives after spouses and co-parents in 2026
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &relatives_last
+    <<: *relatives_first
+    tax_units: {counted: *t7, linked: *t6, spouse: *t5, sibling_zero: *t4, sibling: *t3, zero: *t2, outside: *t1}
+    spm_units: {counted: *u7, linked: *u6, spouse: *u5, sibling_zero: *u4, sibling: *u3, zero: *u2, outside: *u1}
+    households: {counted: *h7, linked: *h6, spouse: *h5, sibling_zero: *h4, sibling: *h3, zero: *h2, outside: *h1}
+  output:
+    # (b) pays zero, then (a) pays 12 x $141.04.
+    fl_sr: [0.0000, 0.0000, 0.0000, 1692.4800, 1692.4800, 1692.4800, 1692.4800]
+
+- name: Baker relatives before spouses and co-parents in 2025
+  period: 2025
+  absolute_error_margin: 0.001
+  input: *relatives_first
+  output:
+    # October through December, 3 x $141.04 under (a), zero under (b).
+    fl_sr: [423.1200, 423.1200, 423.1200, 423.1200, 0.0000, 0.0000, 0.0000]
+
+- name: Baker relatives after spouses and co-parents in 2025
+  period: 2025
+  absolute_error_margin: 0.001
+  input: *relatives_last
+  output:
+    # In reverse order, zero under (b), then 3 x $141.04 under (a).
+    fl_sr: [0.0000, 0.0000, 0.0000, 423.1200, 423.1200, 423.1200, 423.1200]
+
+# Section 1002.81(14)(b) requires participation by both parents. Wages
+# indicate work with missing hours. Approved training needs the yearly
+# meets_ccdf_activity_test entry to distinguish it from inactivity.
+- name: Baker relatives comparison with missing activities first
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &missing_first
+    people:
+      a: *working
+      b: &trainee {age: 32, is_tax_unit_spouse: true}
+      c: &baby {<<: *preschooler, age: 0, childcare_attending_days_per_month: 10}
+      d: *working
+      e: &earner {<<: *trainee, employment_income: 780}
+      f: *preschooler
+      g: *working
+      h: *trainee
+      i: *baby
+      j: *working
+      k: {<<: *earner, weekly_hours_worked_before_lsr: 1}
+      l: *preschooler
+    tax_units:
+      missing_training: &mt {members: [a, b, c]}
+      missing_hours: &mh {members: [d, e, f]}
+      training: &training {members: [g, h, i]}
+      hours: &hours {members: [j, k, l]}
+    spm_units:
+      missing_training: &umt {<<: *mt, fl_sr_copay: 0}
+      missing_hours: &umh {<<: *mh, fl_sr_copay: 0}
+      training: &ut {<<: *training, fl_sr_copay: 0, meets_ccdf_activity_test: true}
+      hours: &uh {<<: *hours, fl_sr_copay: 0}
+    households:
+      missing_training: &hmt {<<: [*mt, *h1]}
+      missing_hours: &hmh {<<: [*mh, *h1]}
+      training: &ht {<<: [*training, *h1]}
+      hours: &hh {<<: [*hours, *h1]}
+  output:
+    # Training without/with entry: $0 / 12 x 10 x $32.19.
+    # Both earners qualify under (b): 12 x 8 x $17.63 = $1,692.48 each.
+    fl_sr: [0.0000, 1692.4800, 3862.8000, 1692.4800]
+
+- name: Baker relatives comparison with missing activities last
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *missing_first
+    tax_units: {hours: *hours, training: *training, missing_hours: *mh, missing_training: *mt}
+    spm_units: {hours: *uh, training: *ut, missing_hours: *umh, missing_training: *umt}
+    households: {hours: *hh, training: *ht, missing_hours: *hmh, missing_training: *hmt}
+  output:
+    # Both earners qualify under (b): 12 x 8 x $17.63 = $1,692.48 each.
+    # Training with/without entry: 12 x 10 x $32.19 / $0.
+    fl_sr: [1692.4800, 3862.8000, 1692.4800, 0.0000]
+
+- name: Baker participation with wages and blank or zero hours
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &pay_cases
+    people:
+      a: *working
+      b: *earner
+      c: &ten_days {<<: *preschooler, childcare_attending_days_per_month: 10}
+      d: *working
+      e: {<<: *earner, weekly_hours_worked_before_lsr: 0}
+      f: *ten_days
+      g: *working
+      h: *trainee
+      i: *ten_days
+    tax_units: &returns3 {blank: *mt, zero: *mh, unpaid: *training}
+    spm_units: &units3
+      blank: *umt
+      zero: *umh
+      unpaid: {<<: *training, fl_sr_copay: 0}
+    households: &homes3 {blank: *hmt, zero: *hmh, unpaid: *ht}
+  output:
+    # Section 1002.81(14)(b): only the first has two workers and 40 hours.
+    # Baker registered home, part time, age 3: 12 x 10 x $17.63.
+    fl_sr: [2115.6000, 0.0000, 0.0000]
+
+- name: Baker participation with wages in the first three modeled months
+  period: 2025
+  absolute_error_margin: 0.001
+  input: *pay_cases
+  output:
+    # Same (b) test, October through December: 3 x 10 x $17.63.
+    fl_sr: [528.9000, 0.0000, 0.0000]
+
+- name: Baker participation with siblings on one return and separate marital units
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {<<: *sibling_parent, is_parent: true}
+      b: {<<: *sibling_adult, age: 42, is_parent: false}
+      c: *ten_days
+      d: *sibling_parent
+      e: {<<: *sibling_adult, age: 42}
+      f: *ten_days
+      g: &aunt25 {<<: *sibling_parent, weekly_hours_worked_before_lsr: 25}
+      h: {<<: *sibling_adult, is_parent: true}
+      i: *ten_days
+      j: *aunt25
+      k: *sibling_adult
+      l: *ten_days
+    marital_units:
+      a1: {members: [a]}
+      b1: {members: [b]}
+      c1: {members: [c]}
+      d1: {members: [d]}
+      e1: {members: [e]}
+      f1: {members: [f]}
+      g1: {members: [g]}
+      h1: {members: [h]}
+      i1: {members: [i]}
+      j1: {members: [j]}
+      k1: {members: [k]}
+      l1: {members: [l]}
+    tax_units: {answers: *mt, unknown: *mh, aunt: *training, twin: *hours}
+    spm_units:
+      answers: *umt
+      unknown: *umh
+      aunt: {<<: *training, fl_sr_copay: 0}
+      twin: *uh
+    households: {answers: *hmt, unknown: *hmh, aunt: *ht, twin: *hh}
+  output:
+    # (a) pays 12 x 10 x $17.63 for a working parent. Combined hours
+    # reach 40 in the second home. The aunt cannot qualify the idle parent.
+    # The last worker is the parent but needs the child's parent_1_id
+    # to distinguish this family from the aunt and claim the same $2,115.60.
+    fl_sr: [2115.6000, 2115.6000, 0.0000, 0.0000]
+
+- name: Baker participation with two parent answers across generations
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &generations
+    people:
+      a: {<<: &counted_worker {<<: *worker_id, own_children_in_household: 1, is_parent: true}, parent_1_id: 3}
+      b: &grand59 {<<: *relative, age: 59, is_parent: true}
+      c: *ten_days
+      d: *counted_worker
+      e: *grand59
+      f: *ten_days
+      g: *counted_worker
+      h: {<<: *grand59, age: 32}
+      i: *ten_days
+    tax_units: &separate3
+      ac: {members: [a, c]}
+      b1: {members: [b]}
+      df: {members: [d, f]}
+      e1: {members: [e]}
+      gi: {members: [g, i]}
+      h1: {members: [h]}
+    spm_units: *units3
+    households: *homes3
+  output:
+    # (a) pays 12 x 10 x $17.63 with either grandparent. Under (b)
+    # the close-age pair needs participation from both parents.
+    fl_sr: [2115.6000, 2115.6000, 0.0000]
+
+- name: Baker participation at age gaps of 14, 15 and 16 years
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *generations
+    people:
+      a: *counted_worker
+      b: {<<: *grand59, age: 49}
+      c: *ten_days
+      d: *counted_worker
+      e: {<<: *grand59, age: 50}
+      f: *ten_days
+      g: *counted_worker
+      h: {<<: *grand59, age: 51}
+      i: *ten_days
+  output:
+    # Only the first pair is inferred under (b). At 15 years or more
+    # retain the 40-hour result, 12 x 10 x $17.63.
+    fl_sr: [0.0000, 2115.6000, 2115.6000]
+
+- name: Baker participation with a married worker and a sister on another return
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: &mother25 {age: 33, own_children_in_household: 1, weekly_hours_worked_before_lsr: 25}
+      husband: &husband40 {<<: *working, own_children_in_household: 0}
+      sister: &sister28 {age: 28, weekly_hours_worked_before_lsr: 0}
+      child: *ten_days
+      m: *mother25
+      h: *husband40
+      s: {<<: *sister28, own_children_in_household: 0}
+      c: *ten_days
+    marital_units:
+      married: {members: [mother, husband]}
+      single: &single28 {members: [sister]}
+      minor: {members: [child]}
+      married2: {members: [m, h]}
+      single2: &single28b {members: [s]}
+      minor2: {members: [c]}
+    tax_units:
+      joint: {members: [mother, husband, child]}
+      separate: *single28
+      joint2: {members: [m, h, c]}
+      separate2: *single28b
+    spm_units:
+      missing: &with_sister {members: [mother, husband, sister, child], fl_sr_copay: 0}
+      reported: &with_zero {members: [m, h, s, c], fl_sr_copay: 0}
+    households:
+      missing: {members: [mother, husband, sister, child], state_code: FL, county_str: BAKER_COUNTY_FL}
+      reported: {members: [m, h, s, c], state_code: FL, county_str: BAKER_COUNTY_FL}
+  output:
+    # (b) 25 + 40 qualifies, as does 25 alone under (a) if only
+    # the mother is a parent. Both pay 12 x 10 x $17.63.
+    fl_sr: [2115.6000, 2115.6000]
+
+- name: Baker participation with disability and no general disability answer
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *pay_cases
+    people:
+      a: &worker24 {<<: *working, employment_income: 24000}
+      b: {<<: *trainee, weekly_hours_worked_before_lsr: 0, social_security_disability: 12000}
+      c: *ten_days
+      d: *worker24
+      e: {<<: *trainee, weekly_hours_worked_before_lsr: 0, is_permanently_and_totally_disabled: true}
+      f: *ten_days
+      g: *worker24
+      h: {<<: *trainee, weekly_hours_worked_before_lsr: 0, social_security_disability: 0}
+      i: *ten_days
+  output:
+    # (c) The other parent works 40 hours, above 20. With disability
+    # pay 12 x 10 x $17.63. Without it only one parent participates.
+    fl_sr: [2115.6000, 2115.6000, 0.0000]
+
+- name: Baker participation one cent around zero with blank hours
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *pay_cases
+    people:
+      a: *working
+      b: {<<: *trainee, self_employment_income: -0.01}
+      c: *ten_days
+      d: *working
+      e: {<<: *trainee, self_employment_income: 0}
+      f: *ten_days
+      g: *working
+      h: {<<: *trainee, self_employment_income: 0.01}
+      i: *ten_days
+  output:
+    # Only positive earnings indicate participation under (b): 12 x 10 x $17.63.
+    fl_sr: [0.0000, 0.0000, 2115.6000]
+
+- name: Baker participation with pay does not add hours to the combined total
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *pay_cases
+    people:
+      a: {<<: *working, weekly_hours_worked_before_lsr: 39}
+      b: {<<: *trainee, employment_income: 0.01}
+      c: *ten_days
+      d: *working
+      e: {<<: *trainee, employment_income: 0.01}
+      f: *ten_days
+      g: {<<: *working, weekly_hours_worked_before_lsr: 41}
+      h: {<<: *trainee, employment_income: 0.01}
+      i: *ten_days
+  output:
+    # (b) starts at 40 recorded hours: 12 x 10 x $17.63.
+    fl_sr: [0.0000, 2115.6000, 2115.6000]
+
+- name: Baker participation with partners or direct links across a large age gap
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *generations
+    people:
+      a: *counted_worker
+      b: {<<: *grand59, is_unmarried_partner_of_household_head: true}
+      c: *ten_days
+      d: *counted_worker
+      e: *grand59
+      f: {<<: *ten_days, parent_1_id: 1, parent_2_id: 3}
+      g: {<<: *counted_worker, parent_1_id: 3}
+      h: {<<: *grand59, is_unmarried_partner_of_household_head: true}
+      i: *ten_days
+  output:
+    # (b) excludes the first two inactive pairs. In the third home the
+    # older adult's answer describes the worker: 12 x 10 x $17.63.
+    fl_sr: [0.0000, 0.0000, 2115.6000]
+
+- name: Baker participation at zero wages and disability income
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *pay_cases
+    people:
+      a: *working
+      # SSDI cannot be negative. Only wages go a cent below zero.
+      b: {<<: *trainee, employment_income: -0.01, social_security_disability: 0}
+      c: *ten_days
+      d: *working
+      e: {<<: *trainee, employment_income: 0, social_security_disability: 0}
+      f: *ten_days
+      g: *working
+      h: {<<: *trainee, social_security_disability: 0.01}
+      i: *ten_days
+  output:
+    # Only the third has positive disability income and a worker under
+    # (c), for 12 x 10 x $17.63. Neither of the first two meets (b).
+    fl_sr: [0.0000, 0.0000, 2115.6000]
