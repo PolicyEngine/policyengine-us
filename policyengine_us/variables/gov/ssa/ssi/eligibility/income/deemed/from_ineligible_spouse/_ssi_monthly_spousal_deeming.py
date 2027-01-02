@@ -17,6 +17,12 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_inelig
     _prior_wages,
     ineligible_spouse_income_after_support,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_spouse.ssi_spousal_deeming_child_allocations import (
+    ssi_spousal_child_allocation_total,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.ssi_ineligible_child_allocation_monthly import (
+    ssi_child_allocation,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
 )
@@ -304,7 +310,15 @@ def _wage_budget(person, period, parameters, spouse, budget):
     wages = _monthly_earned_income(person, period, spouse, budget)
     year = budget.this_year
     unearned = spouse_unearned = None
+    allocations = None
     if year != period.this_year:
+        # 416.1163(b). Use the budget year's rate difference without
+        # requiring a second set of household and parent records.
+        rates = parameters(budget).gov.ssa.ssi.amount
+        child = ssi_child_allocation(
+            person, period, parameters, base_amount=rates.couple - rates.individual
+        )
+        allocations = ssi_spousal_child_allocation_total(person, period, child)
         # The annual sources include totals that can be supplied in parts.
         sources = parameters(year).gov.ssa.ssi.income.sources.unearned
         inputs = (
@@ -333,13 +347,12 @@ def _wage_budget(person, period, parameters, spouse, budget):
                 person("ssi_unearned_income", year).astype(np.float64) / MONTHS_IN_YEAR,
                 person("ssi_unearned_income", period),
             )
-            after_support, _ = ineligible_spouse_income_after_support(
-                person, period, unearned=unearned, earned=wages
-            )
-            allocations = person("ssi_spousal_deeming_child_allocations", period)
-            spouse_unearned = max_(0, after_support - allocations)
+        after_support, _ = ineligible_spouse_income_after_support(
+            person, period, unearned=unearned, earned=wages
+        )
+        spouse_unearned = max_(0, after_support - allocations)
     earned = ssi_spouse_deemed_earned_income(
-        person, period, parameters, wages, unearned_income=unearned
+        person, period, parameters, wages, allocations, unearned_income=unearned
     )
     applies = ssi_spouse_deeming_applies(
         person,
