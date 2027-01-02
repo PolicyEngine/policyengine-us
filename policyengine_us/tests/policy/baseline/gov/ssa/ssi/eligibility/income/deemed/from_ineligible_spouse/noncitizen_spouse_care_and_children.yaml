@@ -38,7 +38,7 @@
     # 416.414(b)(3): the citizens have no income of their own, so 994 at home and 30 in care.
     ssi: [994, 0, 994, 0, 994, 0, 30, 0, 30, 0]
 
-- name: Private insurance that mostly pays for a spouse's care separates the spouses only if the spouse is under 18.
+- name: Private insurance for a married 17-year-old leaves the spouse's pension subject to deeming and the citizen gets $311.
   period: 2026-01
   absolute_error_margin: 0.001
   input:
@@ -62,9 +62,12 @@
       h2: {members: [citizen2, spouse2], state_code: TX}
       h3: {members: [citizen3, spouse3], state_code: TX}
   output:
-    # 416.414(a): private insurance counts for a person under 18. The first citizen has no
-    # countable income: 994. For the others 1,200 is deemed: 1,491 - (1,200 - 20) = 311.
-    ssi: [994, 0, 311, 0, 311, 0]
+    # 42 USC 1382(e)(1)(B) limits the private insurance rule to children
+    # under 18. Marriage rules out child status under 42 USC 1382c(c).
+    # In all three homes, 14,400 / 12 = 1,200 exceeds 1,491 - 994 = 497.
+    # Under 20 CFR 416.1163 each citizen gets 1,491 - (1,200 - 20) = 311.
+    # Each ineligible spouse gets zero.
+    ssi: [311, 0, 311, 0, 311, 0]
 
 - name: A child without parent IDs counts as the couple's own child for the allocation.
   period: 2026-01
@@ -105,3 +108,21 @@
     # 416.1160(d) counts only a child of the claimant, the spouse or the claimant's
     # parents. 950 is above 497: 1,491 - (950 - 20) = 561.
     ssi: [561, 0, 0]
+
+- name: Private insurance for a 19-year-old spouse also leaves the pension subject to deeming.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      citizen: {age: 19, is_blind: true, is_tax_unit_head: true}
+      spouse: {age: 19, is_blind: true, is_tax_unit_spouse: true, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 0, pension_income: 14_400, ssi_lives_in_medical_treatment_facility: true, ssi_private_insurance_helps_pay_majority_of_care: true}
+    marital_units:
+      couple: {members: [citizen, spouse]}
+    tax_units:
+      family: {members: [citizen, spouse]}
+    households:
+      home: {members: [citizen, spouse], state_code: TX}
+  output:
+    # 42 USC 1382(e)(1)(B) gives no child rate. Under 20 CFR 416.1163,
+    # 1,491 - (14,400 / 12 - 20) = 311. The ineligible spouse gets zero.
+    ssi: [311.0000, 0.0000]
