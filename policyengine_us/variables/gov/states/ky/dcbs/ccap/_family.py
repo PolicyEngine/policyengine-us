@@ -331,6 +331,7 @@ def open_filer(person, period, role, child, filer):
     answered = reported(person, "own_children_in_household", year) & evidence
     return (
         filer
+        & (tax.sum(filer) == 1)
         & (role == 0)
         & ~tax.any(filer & (role == 2))
         & ~answered

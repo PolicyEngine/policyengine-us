@@ -625,3 +625,41 @@
   output:
     # Monthly totals x 12 are 52,400.04 and 133,040.04, above both caps.
     ky_ccap: [0.0000, 0.0000]
+
+- name: Married grandparents claiming a six-hour parent beside a single possible second parent.
+  keywords: [dated_five]
+  period: 2018
+  input: &joint_single
+    people:
+      <<: *pair_people
+      head: {<<: *claimant, person_id: 21, age: 60}
+      spouse: {age: 58, person_id: 24, tax_unit_role_input: SPOUSE, employment_income: 0, weekly_hours_worked_before_lsr: 10}
+      adult: {<<: *claimed, person_id: 22, age: 30}
+      grandchild: {<<: *named_one, person_id: 23, parent_2_id: 22}
+    marital_units:
+      <<: *singles
+      grandparents: {members: [head, spouse]}
+      grown: {members: [adult]}
+      little: {members: [grandchild]}
+    tax_units: &both_returns
+      joint: &grandparents {members: [head, spouse, adult, grandchild]}
+      left: *pair_members
+    spm_units: *both_returns
+    households:
+      joint: {<<: *pair_home, members: [head, spouse, adult, grandchild]}
+      left: *pair_home
+  output:
+    # Sections 7(2) and 4(1): neither joint filer fills the missing role.
+    # Six hours alone fails. The single filer and parent work 35 + 6 = 41
+    # hours and each works at least five, leaving 240 x ($40 - $7).
+    ky_ccap: [0.0000, 7_920.0000]
+
+- name: Single possible second parent before the married grandparents.
+  keywords: [dated_five]
+  period: 2018
+  input:
+    <<: *joint_single
+    spm_units: {left: *pair_members, joint: *grandparents}
+  output:
+    # Only the single-filer family qualifies for 240 x $33.
+    ky_ccap: [7_920.0000, 0.0000]
