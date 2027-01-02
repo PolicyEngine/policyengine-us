@@ -457,3 +457,67 @@
     # A excludes $1,500 - $500. B excludes the full $1,500.
     # $5,000 - exclusion - $600 gives $3,400 and $2,900 respectively.
     az_dependent_care_expense_subtraction: [3_400, 2_900]
+
+- name: Arizona boundary - four parents with federal care bases below and at the cap
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &care_returns
+    people:
+      a: &worker {age: 40, employment_income: 66_000}
+      aa: &child {age: 4}
+      b: *worker
+      bb: *child
+      c: *worker
+      cc: *child
+      d: *worker
+      dd: *child
+    tax_units:
+      zero: &zero_base {members: [a, aa], tax_unit_childcare_expenses: 9_200, cdcc_relevant_expenses: 0}
+      half: &half_base {<<: *zero_base, members: [b, bb], cdcc_relevant_expenses: 1_500}
+      below: &below_base {<<: *zero_base, members: [c, cc], cdcc_relevant_expenses: 2_999.99}
+      full: &full_base {<<: *zero_base, members: [d, dd], cdcc_relevant_expenses: 3_000}
+    households:
+      first: {members: [a, aa], state_code: AZ}
+      second: {members: [b, bb], state_code: AZ}
+      third: {members: [c, cc], state_code: AZ}
+      fourth: {members: [d, dd], state_code: AZ}
+  # Below both limits, 65% of $0, $1,500 and $2,999.99 remains after
+  # the 35% credit. At $3,000, subtract $1,050 from $9,200 instead.
+  output:
+    az_dependent_care_expense_subtraction: [0.0000, 975.0000, 1_949.9935, 8_150.0000]
+
+- name: Arizona boundary - parent at the care cap before three parents below it
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *care_returns
+    tax_units:
+      full: *full_base
+      below: *below_base
+      half: *half_base
+      zero: *zero_base
+  # $9,200 - $1,050, then 65% of each smaller qualifying base.
+  output:
+    az_dependent_care_expense_subtraction: [8_150.0000, 1_949.9935, 975.0000, 0.0000]
+
+- name: Arizona care - federal base a cent below, at and above the remaining cap
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *care_returns
+    tax_units:
+      below: &two_cents
+        members: [a, aa]
+        tax_unit_childcare_expenses: 9_000
+        dependent_care_assistance_qualified_expenses: 9_000
+        dependent_care_assistance_exclusion: 2_999.98
+        cdcc_relevant_expenses: 0.01
+      at: {<<: *two_cents, members: [b, bb], cdcc_relevant_expenses: 0.02}
+      above: {<<: *two_cents, members: [c, cc], cdcc_relevant_expenses: 0.03}
+      penny: {<<: *two_cents, members: [d, dd], dependent_care_assistance_exclusion: 2_999.99}
+  # IRC 21(c) leaves 3,000 - 2,999.98 = 0.02. Below it, 0.01 x 65% remains.
+  # At and above it, subtract the entered base's credit from unexcluded care:
+  # 9,000 - 2,999.98 - 35% x (0.02 or 0.03). With one cent left,
+  # 9,000 - 2,999.99 - 35% x 0.01 = 6,000.0065 under A.R.S. 43-1022(34).
+  output:
+    az_dependent_care_expense_subtraction: [0.0065, 6_000.0130, 6_000.0095, 6_000.0065]
