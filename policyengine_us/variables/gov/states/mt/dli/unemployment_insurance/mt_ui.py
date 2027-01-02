@@ -226,7 +226,8 @@ class mt_ui(Variable):
     - Leave mt_ui_high_quarter_wages, mt_ui_second_high_quarter_wages and
       mt_ui_base_period_wages out for the new year, for everyone, or enter the
       same amounts for all. With the claim's start day entered, the model keeps
-      last year's. Without it they grow with incomes, as for a new claim.
+      those of the year it began. Without it they grow with incomes, as for a
+      new claim.
     - Enter unemployment_insurance_benefit_year_start_day again too. It does not
       carry over. Left blank, it makes a continuing claim one that begins in the
       new year, with that year's minimum and maximum and a new waiting week.

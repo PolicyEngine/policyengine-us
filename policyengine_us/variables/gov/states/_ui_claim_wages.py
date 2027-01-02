@@ -11,8 +11,8 @@ def claim_wages(person):
 
     A claim rests on the wages of its base period, which ended before its benefit year
     began. So they don't change while it runs. For a negative start day, read back
-    to the year the claim began, stopping at any entry or reform formula. A 53-week
-    claim can cross January 1 twice.
+    to the year the claim began, at most two years, stopping at any entry or reform
+    formula. A 53-week claim can cross January 1 twice.
 
     Use it only for wages of the base period, not for earnings in the weeks claimed.
 

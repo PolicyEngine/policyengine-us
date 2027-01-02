@@ -1,1 +1,1 @@
-Alaska and Hawaii now keep the original base-period wages for 53-week unemployment claims that cross two New Years when wages are entered only for the year the claim began.
+Unemployment claims with a 53-week benefit year, as in Alaska, Hawaii and Montana, now keep their original base-period wages over two New Years when the wages are entered only for the year the claim began.

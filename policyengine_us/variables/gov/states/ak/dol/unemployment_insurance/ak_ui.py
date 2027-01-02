@@ -146,8 +146,8 @@ class ak_ui(Variable):
       made, and do not mark the claim's own benefit year as an earlier one.
     - Leave ak_ui_base_period_wages and ak_ui_high_quarter_wages out for the new
       year, for everyone, or enter the same amounts for all. With the claim's
-      start day entered, the model keeps last year's. Without it they grow with
-      incomes, as for a new claim. Also enter the new year's own weeks_unemployed, which
+      start day entered, the model keeps those of the year it began. Without
+      it they grow with incomes, as for a new claim. Also enter the new year's own weeks_unemployed, which
       otherwise keeps the last number entered, and ak_ui_gross_weekly_earnings,
       which grows with incomes when carried over, so enter it even if it has
       not changed. ak_ui_quarters_with_wages keeps the last count.
