@@ -91,7 +91,7 @@ def support_budget(spm_unit, period, p):
     if period.start >= (2017, 1, 1):
         # Compare before rounding the grant. Rule 6 disregards a share of
         # net earnings, including losses, after the person exclusions.
-        counted = ~(is_child | excluded)
+        counted = ~(is_child | person("nc_tanf_pupil_of_18", period) | excluded)
         net_share = 1 - p.income.earned_income_exclusion_rate
         gross = add(person, period, p.income.earned)
         normal = spm_unit.sum(where(counted, gross, 0)) * net_share

@@ -27,7 +27,12 @@ class nc_tanf_countable_earned_income(Variable):
         non_parent = person("nc_tanf_excluded_non_parent_adult", period) | person(
             "nc_tanf_non_parent_caretaker", period
         )
-        counted = ~is_child & ~is_ssi_recipient & ~non_parent
+        counted = (
+            ~is_child
+            & ~person("nc_tanf_pupil_of_18", period)
+            & ~is_ssi_recipient
+            & ~non_parent
+        )
         countable_earned = spm_unit.sum(where(counted, gross_earned, 0))
         # State Plan Financial Rules 6: 27.5% of gross earned income is excluded.
         return countable_earned * (1 - p.income.earned_income_exclusion_rate)
