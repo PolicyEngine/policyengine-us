@@ -1,10 +1,10 @@
 """Medicare IRMAA's income lookback fallback and same-year income switch.
 
 The law sets IRMAA on MAGI from two years before the benefit year. When a
-household has no entry for that year or earlier, its first input year's MAGI
+tax unit has no entry for that year or earlier, its first input year's MAGI
 stands in, deflated to the lookback year (no source before 2015). With no
 entries the estimate uses the benefit year. Zero and non-income entries
-count, and an array supplied later counts for every household. The switch
+count, and an array supplied later counts for every tax unit. The switch
 gov.simulation.medicare_irmaa_uses_current_year_income sets the charges
 from the benefit year's own MAGI instead.
 
@@ -781,3 +781,87 @@ def test_all_time_entry_does_not_start_income_history():
     assert earliest_input_year(sim) == 2024
     # CMS 2026 single tier one. 12 * (202.90 + 81.20 + 14.50).
     assert history_results(sim)[0, 1:].sum().round(2) == 3_583.2000
+
+
+def test_undated_wages_beside_another_workers_2024_wages_without_defaults():
+    workers = {
+        "dated": {"employment_income": {2024: 125_000}},
+        "undated": {"employment_income": 250_000},
+    }
+
+    def charges(order):
+        sim = history_simulation(order, workers)
+        sim.default_input_period = sim._ltss_builder_default_period = None
+        return history_results(sim)[:, 1:].sum(axis=1)
+
+    # CMS 2026 single. $125,000 is tier one. $250,000 times
+    # (16,685,900 / 346,588) / (18,810,400 / 352,304) is tier four.
+    # 12 * (202.90 + 81.20 + 14.50) and 12 * (202.90 + 446.30 + 83.30).
+    solo = np.array([charges([name])[0] for name in workers])
+    np.testing.assert_allclose(solo, [3_583.2000, 8_790.0000], rtol=0, atol=0.001)
+    for step in (1, -1):
+        np.testing.assert_array_equal(charges(list(workers)[::step]), solo[::step])
+
+
+def test_household_head_with_undated_wage_axis_beside_dated_worker():
+    workers = {
+        "dated": {"employment_income": {2024: 125_000}},
+        "varied": {"is_household_head": True},
+    }
+
+    def charges(order):
+        axis = {
+            "name": "employment_income",
+            "index": order.index("varied"),
+            "min": 0,
+            "max": 250_000,
+            "count": 2,
+        }
+        sim = history_simulation(order, workers, axes=[[axis]])
+        sim.default_input_period = sim._ltss_builder_default_period = None
+        return history_results(sim)[:, 1:].sum(axis=1).reshape(2, len(order))
+
+    # The all-time head flag supplies no year. CMS 2026 single, zero wages
+    # give 12 * 202.90, and $250,000 deflated to tier four gives
+    # 12 * (202.90 + 446.30 + 83.30). The neighbor stays in tier one,
+    # 12 * (202.90 + 81.20 + 14.50), at both chart points.
+    solo = charges(["varied"])[:, 0]
+    np.testing.assert_allclose(solo, [2_434.8000, 8_790.0000], rtol=0, atol=0.001)
+    for order in (list(workers), list(workers)[::-1]):
+        together = charges(order)
+        np.testing.assert_array_equal(together[:, order.index("varied")], solo)
+        np.testing.assert_allclose(
+            together[:, order.index("dated")], 3_583.2000, rtol=0, atol=0.001
+        )
+
+
+def test_parent_sharing_home_with_adult_child_on_separate_return():
+    def parent_charges(order, shared_return=False):
+        people = {
+            "parent": {"age": {2026: 70}, "employment_income": {2026: 920_000}},
+            "child": {"age": {2024: 18, 2026: 20}},
+        }
+        units = {name: {"members": [name]} for name in order}
+        if shared_return:
+            units = {"parent": {"members": order}}
+        sim = Simulation(
+            tax_benefit_system=SYSTEM,
+            situation={
+                "people": {name: people[name] for name in order},
+                "tax_units": units,
+                "households": {"home": {"members": order}},
+            },
+        )
+        return history_results(sim)[list(units).index("parent"), 1:].sum()
+
+    # CMS 2026 single. Both the actual $920,000 and the estimate
+    # $920,000 * (16,685,900 / 346,588) / (18,810,400 / 352,304)
+    # exceed $500,000: 12 * (202.90 + 487 + 91). On one return the
+    # child's 2024 age counts, leaving zero entered wages: 12 * 202.90.
+    solo = parent_charges(["parent"])
+    assert solo == pytest.approx(9_370.8000, abs=0.001)
+    for order in (["parent", "child"], ["child", "parent"]):
+        assert parent_charges(order) == solo
+    assert parent_charges(["parent", "child"], shared_return=True) == pytest.approx(
+        2_434.8000, abs=0.001
+    )
