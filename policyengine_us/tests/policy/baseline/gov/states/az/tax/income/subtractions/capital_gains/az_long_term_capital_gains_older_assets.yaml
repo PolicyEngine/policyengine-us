@@ -631,7 +631,8 @@
       <<: *az_brother_people
       spouse: {<<: *az_partner, is_tax_unit_spouse: false}
   output:
-    # Only the head files. 25% x $80,000.
+    # The partner entered false for both roles, so only the head's gain counts.
+    # 25% x $80,000.
     az_long_term_capital_gains_subtraction: 20_000.0000
 
 - name: Joint filer roles - both couples before a single filer
@@ -686,5 +687,132 @@
       joint: {members: [parent, partner, child, first, second], filing_status: JOINT}
     household: {state_code: AZ}
   output:
-    # Neither pair is uniquely identified. 25% x $0 identified gains.
+    # Nobody is identified, so every adult who didn't rule out filing counts. 25% x ($80,000 + $80,000).
+    az_long_term_capital_gains_subtraction: 40_000.0000
+
+- name: Filer entries - blank status and child denies both roles
+  period: 2025
+  input: &az_blank
+    people: &az_sellers
+      parent: &az_seller {age: 45, is_tax_unit_dependent: false, long_term_capital_gains: 96_000}
+      partner: {<<: *az_seller, age: 39}
+      child: &az_minor {<<: *az_child, age: 9}
+    marital_units: *az_family
+    tax_units:
+      family: {members: [parent, partner, child]}
+    household: {state_code: AZ}
+  output: &az_both
+    # A.R.S. 43-1022(22), 25% x ($96,000 + $96,000) of newer gains.
+    az_long_term_capital_gains_subtraction: 48_000.0000
+
+- name: Filer entries - blank status and child denies only spouse
+  period: 2025
+  input:
+    <<: *az_blank
+    people:
+      <<: *az_sellers
+      child: &az_no_spouse {age: 9, is_tax_unit_dependent: true, is_tax_unit_spouse: false}
+  # Both spouses count, 25% x $192,000.
+  output: *az_both
+
+- name: Filer entries - unmarried parents and child denies both roles
+  period: 2025
+  input: &az_unmarried
+    <<: *az_blank
+    people:
+      parent: *az_seller
+      partner: {age: 39, is_tax_unit_dependent: false}
+      child: *az_minor
+    marital_units: &az_apart
+      first: {members: [parent]}
+      second: {members: [partner]}
+      third: {members: [child]}
+  output: &az_one
+    # If the seller files, 25% x $96,000.
+    az_long_term_capital_gains_subtraction: 24_000.0000
+
+- name: Filer entries - single return names the seller
+  period: 2025
+  input: &az_named
+    <<: *az_unmarried
+    people: &az_adults
+      parent: &az_first {<<: *az_seller, is_related_to_head_or_spouse: true, is_tax_unit_head_or_spouse: true}
+      partner: &az_second {age: 39, is_tax_unit_dependent: false, is_related_to_head_or_spouse: true, is_tax_unit_head_or_spouse: false}
+      child: {<<: *az_second, age: 53, is_tax_unit_head: false, is_tax_unit_spouse: false}
+    tax_units: &az_single_status
+      family: {members: [parent, partner, child], filing_status: SINGLE}
+  # Named seller gets 25% x $96,000.
+  output: *az_one
+
+- name: Filer entries - single return names the other adult
+  period: 2025
+  input:
+    <<: *az_named
+    people:
+      <<: *az_adults
+      parent: {<<: *az_first, is_tax_unit_head_or_spouse: false}
+      partner: {<<: *az_second, is_tax_unit_head_or_spouse: true}
+  output: &az_none_named
+    # The named filer has no gain, 25% x $0.
     az_long_term_capital_gains_subtraction: 0.0000
+
+- name: Filer entries - joint return names the selling couple
+  period: 2025
+  input: &az_two_pairs
+    people:
+      parent: *az_first
+      partner: {<<: *az_first, age: 39}
+      child: &az_nonfiler {<<: *az_minor, is_tax_unit_head_or_spouse: false}
+      older: {<<: *az_second, age: 53}
+      younger: {<<: *az_second, age: 52}
+    marital_units:
+      <<: *az_family
+      other: {members: [older, younger]}
+    tax_units:
+      joint: {members: [parent, partner, child, older, younger], filing_status: JOINT}
+    household: {state_code: AZ}
+  # Named couple gets 25% x $192,000.
+  output: *az_both
+
+- name: Filer entries - joint return names the nonselling couple
+  period: 2025
+  input:
+    <<: *az_two_pairs
+    people:
+      parent: {<<: *az_first, is_tax_unit_head_or_spouse: false}
+      partner: {<<: *az_first, age: 39, is_tax_unit_head_or_spouse: false}
+      child: *az_nonfiler
+      older: {<<: *az_second, age: 53, is_tax_unit_head_or_spouse: true}
+      younger: {<<: *az_second, age: 52, is_tax_unit_head_or_spouse: true}
+  # Named couple gets 25% x $0.
+  output: *az_none_named
+
+- name: Filer entries - older spouse is also the default head
+  period: 2025
+  input:
+    <<: *az_blank
+    people:
+      parent: {<<: *az_parent, age: 42, is_tax_unit_spouse: true}
+      partner: {<<: *az_partner, age: 40, is_tax_unit_spouse: false}
+      child: *az_no_spouse
+  # Two spouses, 25% x ($80,000 + $80,000).
+  output: *az_pair_result
+
+- name: Filer entries - single status and no identified head
+  period: 2025
+  input:
+    <<: *az_blank
+    tax_units: *az_single_status
+  # SINGLE prevents joint inference. The unnamed fallback counts 25% x $192,000.
+  output: *az_both
+
+- name: Filer entries - younger unmarried seller and child denies only spouse
+  period: 2025
+  input:
+    <<: *az_unmarried
+    people:
+      parent: {age: 45, is_tax_unit_dependent: false}
+      partner: {<<: *az_seller, age: 39}
+      child: *az_no_spouse
+  # If the younger parent files, 25% x $96,000.
+  output: *az_one

@@ -460,7 +460,8 @@
       <<: *wa_brother_people
       spouse: {<<: *wa_partner, is_tax_unit_spouse: false}
   output:
-    # Only the head files. 7% x ($840,000 - $278,000).
+    # The partner entered false for both roles, so only the head's gain counts.
+    # 7% x ($840,000 - $278,000).
     wa_capital_gains_tax: 39_340.0000
 
 - name: Joint filer roles - both couples before a single filer
@@ -512,3 +513,120 @@
   output:
     # Both sales belong elsewhere. 7% x max($0 - $278,000, $0).
     wa_capital_gains_tax: 0.0000
+
+- name: Filer entries - blank status and child denies both roles
+  period: 2025
+  input: &wa_blank
+    people: &wa_sellers
+      parent: &wa_seller {age: 45, is_tax_unit_dependent: false, long_term_capital_gains: 880_000}
+      partner: {<<: *wa_seller, age: 39}
+      child: &wa_minor {<<: *wa_child, age: 9}
+    marital_units: *wa_family
+    tax_units:
+      family: {members: [parent, partner, child]}
+    household: {state_code: WA}
+  output: &wa_both
+    # $1,760,000 - $278,000 = $1,482,000. 7% x $1M + 9.9% x $482,000.
+    wa_capital_gains_tax: 117_718.0000
+
+- name: Filer entries - blank status and child denies only spouse
+  period: 2025
+  input:
+    <<: *wa_blank
+    people:
+      <<: *wa_sellers
+      child: &wa_no_spouse {age: 9, is_tax_unit_dependent: true, is_tax_unit_spouse: false}
+  # Both spouses count, 7% x $1M + 9.9% x $482,000.
+  output: *wa_both
+
+- name: Filer entries - unmarried parents and child denies both roles
+  period: 2025
+  input: &wa_unmarried
+    <<: *wa_blank
+    people:
+      parent: *wa_seller
+      partner: {age: 39, is_tax_unit_dependent: false}
+      child: *wa_minor
+    marital_units: &wa_apart
+      first: {members: [parent]}
+      second: {members: [partner]}
+      third: {members: [child]}
+  output: &wa_one
+    # If the seller files, 7% x ($880,000 - $278,000).
+    wa_capital_gains_tax: 42_140.0000
+
+- name: Filer entries - single return names the seller
+  period: 2025
+  input: &wa_named
+    <<: *wa_unmarried
+    people: &wa_adults
+      parent: &wa_first {<<: *wa_seller, is_related_to_head_or_spouse: true, is_tax_unit_head_or_spouse: true}
+      partner: &wa_second {age: 39, is_tax_unit_dependent: false, is_related_to_head_or_spouse: true, is_tax_unit_head_or_spouse: false}
+      child: {<<: *wa_second, age: 53, is_tax_unit_head: false, is_tax_unit_spouse: false}
+    tax_units: &wa_single_status
+      family: {members: [parent, partner, child], filing_status: SINGLE}
+  # Named seller pays 7% x $602,000.
+  output: *wa_one
+
+- name: Filer entries - single return names the other adult
+  period: 2025
+  input:
+    <<: *wa_named
+    people:
+      <<: *wa_adults
+      parent: {<<: *wa_first, is_tax_unit_head_or_spouse: false}
+      partner: {<<: *wa_second, is_tax_unit_head_or_spouse: true}
+  output: &wa_none_named
+    # No seller files, 7% x max($0 - $278,000, $0).
+    wa_capital_gains_tax: 0.0000
+
+- name: Filer entries - joint return names the selling couple
+  period: 2025
+  input: &wa_two_pairs
+    people:
+      parent: *wa_first
+      partner: {<<: *wa_first, age: 39}
+      child: &wa_nonfiler {<<: *wa_minor, is_tax_unit_head_or_spouse: false}
+      older: {<<: *wa_second, age: 53}
+      younger: {<<: *wa_second, age: 52}
+    marital_units:
+      <<: *wa_family
+      other: {members: [older, younger]}
+    tax_units:
+      joint: {members: [parent, partner, child, older, younger], filing_status: JOINT}
+    household: {state_code: WA}
+  # Named couple pays 7% x $1M + 9.9% x $482,000.
+  output: *wa_both
+
+- name: Filer entries - joint return names the nonselling couple
+  period: 2025
+  input:
+    <<: *wa_two_pairs
+    people:
+      parent: {<<: *wa_first, is_tax_unit_head_or_spouse: false}
+      partner: {<<: *wa_first, age: 39, is_tax_unit_head_or_spouse: false}
+      child: *wa_nonfiler
+      older: {<<: *wa_second, age: 53, is_tax_unit_head_or_spouse: true}
+      younger: {<<: *wa_second, age: 52, is_tax_unit_head_or_spouse: true}
+  # Named couple pays 7% x max($0 - $278,000, $0).
+  output: *wa_none_named
+
+- name: Filer entries - older spouse is also the default head
+  period: 2025
+  input:
+    <<: *wa_blank
+    people:
+      parent: {<<: *wa_seller, age: 42, is_tax_unit_spouse: true}
+      partner: {<<: *wa_seller, age: 40, is_tax_unit_spouse: false}
+      child: *wa_no_spouse
+  # Two spouses, 7% x $1M + 9.9% x $482,000.
+  output: *wa_both
+
+- name: Filer entries - single status and no identified head
+  period: 2025
+  input:
+    <<: *wa_blank
+    tax_units: *wa_single_status
+  # SINGLE prevents joint inference. The fallback counts both sales,
+  # giving 7% x $1M + 9.9% x $482,000.
+  output: *wa_both

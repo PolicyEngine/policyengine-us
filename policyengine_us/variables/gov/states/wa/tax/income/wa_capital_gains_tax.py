@@ -20,18 +20,6 @@ def capital_gains_filers(person, period, federal):
     filer = federal & (
         head | (spouse & (with_head | person("is_related_to_head_or_spouse", period)))
     )
-    # JOINT is the first filing_status condition. Use it directly for
-    # blanks to avoid evaluating unrelated filing tests in earlier years.
-    tax_unit = person.tax_unit.reference_entity
-    joint = tax_unit("tax_unit_married", period)
-    entered = reported(tax_unit, "filing_status", period)
-    if entered.any():
-        status = tax_unit("filing_status", period)
-        joint = where(entered, status == status.possible_values.JOINT, joint)
-    joint = tax_unit.project(joint)
-    if not joint.any():
-        return filer
-
     # A marital unit can span separate returns. Count only intact pairs
     # of nondependents on this return, two members per qualifying pair.
     couple = person.marital_unit
@@ -41,13 +29,47 @@ def capital_gains_filers(person, period, federal):
         & (couple.min(unit) == couple.max(unit))
         & ~couple.any(person("is_tax_unit_dependent", period))
     )
-    # A false entered for someone else can mask both roles. With a known
-    # head only the partner's own spouse answer can rule that partner out.
+    # JOINT is the first filing_status condition. Use it directly for
+    # blanks to avoid evaluating unrelated filing tests in earlier years.
+    tax_unit = person.tax_unit.reference_entity
+    joint = tax_unit("tax_unit_married", period)
+    entered = reported(tax_unit, "filing_status", period)
+    if entered.any():
+        status = tax_unit("filing_status", period)
+        joint = where(entered, status == status.possible_values.JOINT, joint)
+    together = pair & ~couple.any(person("is_separated", period))
+    joint = tax_unit.project(joint) | (together & ~tax_unit.project(entered))
+
+    # A child's false can mask either role. If the default head is also
+    # the reported spouse, the partner can still be the missing head.
     blank_spouse = ~reported(person, "is_tax_unit_spouse", period)
     unique_pair = ~person.tax_unit.any(head) & (person.tax_unit.sum(pair) == 2)
     blank_head = ~reported(person, "is_tax_unit_head", period)
-    inferred = (with_head & blank_spouse) | (unique_pair & (blank_head | blank_spouse))
-    return filer | (joint & pair & inferred)
+    head_is_spouse = person.tax_unit.any(head & spouse)
+    inferred = (with_head & (blank_spouse | (blank_head & head_is_spouse))) | (
+        unique_pair & (blank_head | blank_spouse)
+    )
+    filer = filer | (joint & pair & inferred)
+
+    def denied(name):
+        return reported(person, name, period) & ~person(name, period)
+
+    ruled_out = (denied("is_tax_unit_head") & denied("is_tax_unit_spouse")) | denied(
+        "is_tax_unit_head_or_spouse"
+    )
+    # A negative spouse answer alone does not identify the default head
+    # as the only filer among related adults.
+    unnamed = (
+        ~person.tax_unit.any(~blank_head)
+        & person.tax_unit.any(~blank_spouse)
+        & ~person.tax_unit.any(spouse)
+        & ~tax_unit.project(entered)
+        & ~person.tax_unit.any(person("is_separated", period))
+    )
+    filer = filer | (
+        federal & unnamed & ~ruled_out & person("is_related_to_head_or_spouse", period)
+    )
+    return where(person.tax_unit.any(filer), filer, federal & ~ruled_out)
 
 
 def washington_adjusted_gains(tax_unit, period, line_15):
