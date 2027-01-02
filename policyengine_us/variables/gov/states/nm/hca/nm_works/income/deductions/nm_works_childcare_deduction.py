@@ -1,8 +1,6 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import any_entered, reform_changed_variable
 from policyengine_us.tools.own_entries import reported
-from policyengine_us.variables.gov.hhs.ccdf.child_care_charges_providers_absorb import (
-    counted_programs,
-)
 from policyengine_us.variables.household.demographic.age.age_in_month import (
     each_age_in_month,
 )
@@ -19,14 +17,24 @@ from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare
 def subsidy_for_new_mexico(spm_unit, year, parameters):
     """What child_care_subsidies holds for a family in New Mexico.
 
-    Without an entry, only New Mexico's program can pay one. The total would
-    work out every state's program for every family, which doubles the time of a
-    calculation over a national dataset that enters what families pay.
+    Without an entry or a reform, only New Mexico's program can pay one. The
+    total would work out every state's program for every family, which doubles
+    the time of a calculation over a national dataset.
     """
     total = "child_care_subsidies"
     program = "nm_child_care_subsidies"
-    entered = has_input_for_period(spm_unit.simulation, total, year)
-    if entered or program not in counted_programs(spm_unit, year, parameters):
+    simulation = spm_unit.simulation
+    programs = parameters(year).gov.hhs.ccdf.child_care_subsidy_programs or []
+    others = [name for name in programs if name != program]
+    if (
+        program not in programs
+        or has_input_for_period(simulation, total, year)
+        or reform_changed_variable(simulation.tax_benefit_system, total, year)
+        # An entry can give the family another state's payment.
+        or any_entered(simulation, others)
+        # A reform can list a program that belongs to no single state.
+        or not all(name[2:] == "_child_care_subsidies" for name in others)
+    ):
         return spm_unit(total, year)
     return spm_unit(program, year)
 
