@@ -29,9 +29,17 @@ def family_tier_child_condition(person, period, parameters):
     # Inferred partners can be siblings on a child-only policy. Only an
     # entered marriage or supplied couple roles establish adult status.
     year = period.this_year
-    couple = person.tax_unit("tax_unit_roles_supplied", year) & (
-        person.tax_unit("head_spouse_count", year) == 2
-    )
+    couple = person.tax_unit("tax_unit_roles_supplied", year)
+    if couple.any():
+        # A joint return is the only status with head_spouse_count == 2.
+        # Without either input, use the joint test directly. Calculating
+        # every filing status would require retirement limits missing in 2014.
+        if has_input_for_period(
+            person.simulation, "head_spouse_count", year
+        ) or has_input_for_period(person.simulation, "filing_status", year):
+            couple = couple & (person.tax_unit("head_spouse_count", year) == 2)
+        else:
+            couple = couple & person.tax_unit("tax_unit_married", year)
     if input_rows(person.marital_unit.reference_entity):
         couple = couple | (person.marital_unit.nb_persons() == 2)
     adult_partner = couple & person("is_tax_unit_head_or_spouse", year)
