@@ -5,7 +5,7 @@ from policyengine_us.tools.general import has_input_for_period
 
 def hud_family_size(spm_unit, period):
     # Foster children and adults are occupants, not HUD family members
-    # (24 CFR 5.603). The income tables start at one person.
+    # (HUD Notice PIH 2023-27, Attachment E.2). The income tables start at one person.
     family_member = ~spm_unit.members("is_in_foster_care", period)
     count = maximum(1, spm_unit.sum(family_member).astype(int))
     # Without any entries, spm_unit_size would count every occupant.
