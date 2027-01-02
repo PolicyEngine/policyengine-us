@@ -154,3 +154,146 @@
       <<: *gap_people
       child: {<<: *child, parent_2_id: {2026: 7}}
   output: *no_child
+
+- name: Reported count for one of two siblings before a lone parent.
+  period: 2026-06
+  input:
+    people:
+      worker: &young_worker {<<: *other, age: {2026: 30}, parent_1_id: {2026: 9}}
+      spouse: &young_spouse {<<: *partner, age: {2026: 30}}
+      older: &older {age: {2026: 11}, person_id: {2026: 3}, parent_1_id: {2026: 9}}
+      younger: &younger {age: {2026: 8}, person_id: {2026: 4}, parent_1_id: {2026: 9}}
+      lone: &lone {<<: *other, age: {2026: 35}}
+      kid: &kid {age: {2026: 7}, person_id: {2026: 2}}
+    marital_units:
+      couple: {members: [worker, spouse]}
+      a: {members: [older]}
+      b: {members: [younger]}
+      c: {members: [lone]}
+      d: {members: [kid]}
+    tax_units:
+      one: {members: [worker, spouse, older, younger]}
+      two: {members: [lone, kid]}
+    households:
+      one: &couple_home {members: [worker, spouse, older, younger], state_code: {2026: MS}}
+      two: &lone_home {members: [lone, kid], state_code: {2026: MS}}
+  output:
+    # MS 400.11 and 400.12.02. (18000 + 15600 - 600) / 12 - (1491 - 994) = 2253.
+    # No spouse to deem from. (18000 - 600) / 12 = 1450 <= 15960 x 1.35 / 12 = 1795.50.
+    ms_wd_countable_unearned_income: [2253.0000, 2253.0000, 0, 0, 1450.0000, 0]
+    ms_wd_unearned_income_eligible: [true, true, true, true, true, true]
+    ms_wd_ineligible_child_allocations: [497.0000, 497.0000, 0, 0, 0, 0]
+
+- name: Reported count for one of two siblings after a lone parent.
+  period: 2026-06
+  input:
+    people:
+      lone: *lone
+      kid: *kid
+      worker: *young_worker
+      spouse: *young_spouse
+      older: *older
+      younger: *younger
+    marital_units:
+      c: {members: [lone]}
+      d: {members: [kid]}
+      couple: {members: [worker, spouse]}
+      a: {members: [older]}
+      b: {members: [younger]}
+    tax_units:
+      two: {members: [lone, kid]}
+      one: {members: [worker, spouse, older, younger]}
+    households:
+      two: *lone_home
+      one: *couple_home
+  output:
+    # MS 400.11 and 400.12.02. 17400 / 12 = 1450 <= 1795.50, 33000 / 12 - 497 = 2253.
+    ms_wd_countable_unearned_income: [1450.0000, 0, 2253.0000, 2253.0000, 0, 0]
+    ms_wd_unearned_income_eligible: [true, true, true, true, true, true]
+    ms_wd_ineligible_child_allocations: [0, 0, 497.0000, 497.0000, 0, 0]
+
+- name: Reported count can include a stepchild with two parents without adding a niece.
+  period: 2026-06
+  input:
+    people:
+      worker: *lone
+      spouse: {<<: *partner, age: {2026: 35}, own_children_in_household: {2026: 1}}
+      child: {<<: *child, age: {2026: 8}, parent_1_id: {2026: 2}, parent_2_id: {2026: 50}}
+      sister: {age: {2026: 30}, person_id: {2026: 5}}
+      niece: {age: {2026: 6}, person_id: {2026: 6}, parent_1_id: {2026: 5}}
+    marital_units:
+      couple: {members: [worker, spouse]}
+      a: {members: [child]}
+      b: {members: [sister]}
+      c: {members: [niece]}
+    tax_units:
+      one: {members: [worker, spouse, child]}
+      two: {members: [sister, niece]}
+    households:
+      one: {members: [worker, spouse, child, sister, niece], state_code: {2026: MS}}
+  output:
+    # MS 400.11 and 400.12.02. Only the spouse's child counts.
+    # (18000 + 15600 - 600) / 12 - (1491 - 994) = 2253.
+    ms_wd_countable_unearned_income: [2253.0000, 2253.0000, 0, 0, 0]
+
+- name: Reported count identifies a sibling despite an adult with two unrelated parents.
+  period: 2026-06
+  input:
+    <<: *gap
+    people:
+      worker: {<<: *other, age: {2026: 48}, parent_1_id: {2026: 90}}
+      spouse: {<<: *partner, age: {2026: 36}}
+      child: {<<: *child, age: {2026: 8}, parent_1_id: {2026: 90}}
+      adult: {<<: *adult, age: {2026: 36}, parent_1_id: {2026: 77}, parent_2_id: {2026: 78}}
+  output:
+    # MS 400.11 and 400.12.02. One adopted sibling. 33000 / 12 - (1491 - 994) = 2253.
+    ms_wd_countable_unearned_income: [2253.0000, 2253.0000, 0, 0]
+
+- name: Reported count can refer to a grown stepdaughter with two parents instead of her baby.
+  period: 2026-06
+  input:
+    people:
+      worker: *other
+      spouse: {<<: *partner, own_children_in_household: {2026: 1}}
+      daughter: {<<: *daughter, parent_1_id: {2026: 2}, parent_2_id: {2026: 50}}
+      baby: {age: {2026: 1}, person_id: {2026: 4}, parent_1_id: {2026: 3}}
+    marital_units:
+      couple: {members: [worker, spouse]}
+      a: {members: [daughter]}
+      b: {members: [baby]}
+    tax_units:
+      one: {members: [worker, spouse]}
+      two: {members: [daughter, baby]}
+    households:
+      one: {members: [worker, spouse, daughter, baby], state_code: {2026: MS}}
+  # MS 400.11 and 400.12.02. No allocation for a grandchild. (18000 + 15600 - 600) / 12 = 2750.
+  output: *no_child
+
+- name: Reported count covers the only minor who shares both birth parents with the worker.
+  period: 2026-06
+  input: &siblings
+    people: &siblings_people
+      worker: &full_sibling {<<: *young_worker, parent_2_id: {2026: 8}}
+      spouse: *young_spouse
+      child: {<<: *older, parent_2_id: {2026: 8}}
+    marital_units:
+      couple: {members: [worker, spouse]}
+      a: {members: [child]}
+    tax_units:
+      one: {members: [worker, spouse, child]}
+    households:
+      one: {members: [worker, spouse, child], state_code: {2026: MS}}
+  output:
+    # MS 400.11 and 400.12.02. One adopted sibling. (18000 + 15600 - 600) / 12 - 497 = 2253.
+    ms_wd_countable_unearned_income: [2253.0000, 2253.0000, 0]
+
+- name: Reported count of zero leaves a full sibling without an allocation.
+  period: 2026-06
+  input:
+    <<: *siblings
+    people:
+      <<: *siblings_people
+      worker: {<<: *full_sibling, own_children_in_household: {2026: 0}}
+  output:
+    # MS 400.11 and 400.12.02. No adoption. (18000 + 15600 - 600) / 12 = 2750.
+    ms_wd_countable_unearned_income: [2750.0000, 2750.0000, 0]
