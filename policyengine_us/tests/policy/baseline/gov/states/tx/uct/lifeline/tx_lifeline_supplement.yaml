@@ -476,7 +476,9 @@
 
 # In the next cases a parent and a child of 8 live on $55,000 of wages. 150% of
 # the 2026 guideline of $21,640 is $32,460, so only a listed program counts.
-- name: Texas Lifeline supplement counts a child's CHIP coverage reported at interview
+# Modeled enrollment decides who is on CHIP or Medicaid, so a survey answer
+# alone does not count.
+- name: Texas Lifeline supplement does not count a survey answer of CHIP
   period: 2026-01
   input:
     people:
@@ -506,9 +508,9 @@
       2026: false
     chip_enrolled:
       2026: [false, false]
-    tx_lifeline_supplement: 3.5
+    tx_lifeline_supplement: 0
 
-- name: Texas Lifeline supplement counts a child's Medicaid coverage reported at interview
+- name: Texas Lifeline supplement does not count a survey answer of Medicaid
   period: 2026-01
   input:
     people:
@@ -538,7 +540,7 @@
       2026: false
     medicaid_enrolled:
       2026: [false, false]
-    tx_lifeline_supplement: 3.5
+    tx_lifeline_supplement: 0
 
 - name: Texas Lifeline supplement counts a child's reported Medicaid long-term care
   period: 2026-01
