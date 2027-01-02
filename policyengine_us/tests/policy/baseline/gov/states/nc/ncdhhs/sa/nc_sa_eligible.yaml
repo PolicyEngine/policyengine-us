@@ -413,3 +413,156 @@
     # SA-3100 II.A.1: non-age status at 64 and age at 66 both qualify.
     # (1,397 + 70 - (13,200 / 12 - 20)) x 12 = 4,644 each.
     nc_sa: {2026-01: [387, 387], 2026: [4_644, 4_644]}
+
+- name: SA timing, fractional January age before February 1.
+  period: 2027
+  input:
+    state_code: NC
+    <<: &enhanced
+      age: 65
+      social_security_retirement: 12_600
+      nc_sa_care_setting: IN_HOME_ENHANCED
+    social_security_birth_month: 2
+    social_security_birth_day: 1
+    monthly_age: {2027-01: 64.99}
+  output:
+    # January 31 attainment. (1,857 + 70 - (12,600 / 12 - 20)) x 12.
+    nc_sa: {2027: 10_764, 2027-01: 897}
+
+- name: SA timing, exact February 1 date and monthly ages.
+  period: 2027
+  input:
+    state_code: NC
+    <<: &basic
+      age: 65
+      social_security_retirement: 14_400
+      nc_sa_care_setting: IN_HOME
+    ss_calculator_birth_date: "1962-02-01"
+    monthly_age: &february
+      2027-01: 64
+      2027-02: 65
+      2027-03: 65
+      2027-04: 65
+      2027-05: 65
+      2027-06: 65
+      2027-07: 65
+      2027-08: 65
+      2027-09: 65
+      2027-10: 65
+      2027-11: 65
+      2027-12: 65
+  output:
+    # January 31 attainment. (1,447 + 70 - (14,400 / 12 - 20)) x 12.
+    nc_sa: {2027: 4_044, 2027-01: 337}
+
+- name: SA timing, day one with February established by consecutive monthly ages.
+  period: 2027
+  input:
+    state_code: NC
+    <<: *enhanced
+    social_security_birth_day: 1
+    monthly_age: *february
+  output:
+    # January 31 attainment. (1,927 - (1,050 - 20)) x 12 = 10,764.
+    nc_sa: {2027: 10_764, 2027-01: 897}
+
+- name: SA timing, work expenses and an unrelated applicant with direct age.
+  period: 2027
+  input:
+    people:
+      blind:
+        <<: &december
+          <<: &employed
+            age: 65
+            employment_income: 7_200
+            social_security_retirement: 11_040
+            nc_sa_care_setting: ADULT_CARE_HOME
+            medicaid_ltss_irwe_working_when_paid: true
+            nc_sa_irwe_verified_net_cost:
+              2027-01: 50
+              2027-02: 50
+              2027-03: 50
+              2027-04: 50
+              2027-05: 50
+              2027-06: 50
+              2027-07: 50
+              2027-08: 50
+              2027-09: 50
+              2027-10: 50
+              2027-11: 50
+              2027-12: 50
+            ssi: 0
+          social_security_birth_month: 12
+          social_security_birth_day: 2
+        is_blind: true
+      disabled:
+        <<: *december
+        meets_ssi_disability_criteria: true
+      exact:
+        <<: *employed
+        ss_calculator_birth_date: "1962-12-01"
+        is_blind: true
+      unknown:
+        <<: *employed
+        is_blind: true
+      neighbor:
+        <<: *basic
+        age_in_month: {2027-01: 65}
+    marital_units:
+      a: {members: [blind]}
+      b: {members: [disabled]}
+      c: {members: [exact]}
+      d: {members: [unknown]}
+      e: {members: [neighbor]}
+    households:
+      a: {members: [blind], state_code: NC}
+      b: {members: [disabled], state_code: NC}
+      c: {members: [exact], state_code: NC}
+      d: {members: [unknown], state_code: NC}
+      e: {members: [neighbor], state_code: NC}
+  output:
+    # 1,517 - (920 - 20 + (600 - 65) / 2) = 349.50 rounds to 350.
+    # 42 USC 1382a(b)(4): before attainment add 50 for blindness,
+    # 50 / 2 otherwise. December 2 gives 11 x 400 or 375 plus 350.
+    # December 1 gives 10 x 400 + 2 x 350. Unknown uses 12 x 350
+    # (right for January 2). Neighbor gets (1,517 - 1,180) x 12.
+    nc_sa:
+      2027: [4_750, 4_475, 4_700, 4_200, 4_044]
+      2027-01: [400, 375, 400, 350, 337]
+      2027-11: [400, 375, 350, 350, 337]
+      2027-12: [350, 350, 350, 350, 337]
+
+- name: SA timing, February birth month without a day.
+  period: 2027
+  input:
+    state_code: NC
+    <<: *enhanced
+    social_security_birth_month: 2
+    monthly_age: *february
+  output:
+    # February 2 gives (1,927 - 1,030) x 11, February 1 would add 897.
+    nc_sa: {2027: 9_867}
+
+- name: SA timing, composite status leaves earlier disability unknown.
+  period: 2027
+  input:
+    people:
+      composite:
+        <<: &july_status
+          <<: *basic
+          social_security_birth_month: 7
+          is_ssi_aged_blind_disabled: true
+      disabled:
+        <<: *july_status
+        meets_ssi_disability_criteria: true
+    marital_units:
+      b: {members: [composite]}
+      c: {members: [disabled]}
+    households:
+      b: {members: [composite], state_code: NC}
+      c: {members: [disabled], state_code: NC}
+  output:
+    # SA-3100 II.A.1: (1,517 - 1,180) x 6 for age alone, x 12 with
+    # independent disability. Composite status alone cannot distinguish them.
+    nc_sa:
+      2027: [2_022, 4_044]

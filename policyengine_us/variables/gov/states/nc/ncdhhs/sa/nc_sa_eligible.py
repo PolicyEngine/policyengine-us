@@ -3,6 +3,9 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainmen
     _entered_status,
     ssi_age_reached,
 )
+from policyengine_us.variables.gov.states.nc.ncdhhs.sa.nc_sa_countable_income import (
+    sa_birthday,
+)
 from policyengine_us.variables.household.demographic.age.age_in_month import (
     each_age_in_month,
 )
@@ -56,29 +59,25 @@ class nc_sa_eligible(Variable):
         aged_threshold = parameters(period).gov.ssa.ssi.eligibility.aged_threshold
         year = period.this_year
         annual_age = np.floor(person("age", year))
-        birth_month = person("social_security_birth_month", year)
-        first = person("social_security_birth_day", year) == 1
-        turning_65 = (
-            (annual_age == aged_threshold) & (birth_month > 0) & (birth_month <= 12)
-        )
+        birth_month, first = sa_birthday(person, period, aged_threshold, age)
         # Under 20 CFR 416.120(c)(4), a first-day birthday means attainment
         # on the last day of the preceding month, even at monthly age 64.
         month = period.start.month
-        early = (
-            turning_65
-            & first
-            & (birth_month == month + 1)
-            & (age == aged_threshold - 1)
-        )
+        early = first & (birth_month == month + 1)
         # SSI exempts joint claims and entered statuses from its timing test.
         # SA-3200 I budgets one person, so use that applicant's own date.
         entered = _entered_status(person, year)
         reached = where(
-            turning_65 & (person("ssi_claim_is_joint", year) | entered),
+            (birth_month > 0)
+            & (
+                person("ssi_claim_is_joint", year)
+                | entered
+                | (person("social_security_birth_month", year) == 0)
+            ),
             month >= birth_month - first,
             ssi_age_reached(person, period, parameters),
         )
-        aged = ((age >= aged_threshold) | early) & reached
+        aged = ((age >= aged_threshold) & reached) | early
         # Only below the annual threshold can a positive composite status
         # establish blindness or disability without also meaning age alone.
         entered_non_age = (
