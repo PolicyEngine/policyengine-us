@@ -905,3 +905,57 @@
     # Manual 6.3 item 5 excludes the perinatal member. D-1820 charges
     # one fee for the sibling at $46,444 / $27,320 = 170% FPL, or $35.
     tx_chip_premium: [35.0000, 0.0000]
+
+- name: Michigan perinatal coverage after private insurance carries no premium.
+  period: 2023
+  input: &mi_perinatal
+    people:
+      adult: &mi_adult
+        age: 30
+        is_pregnant: true
+        current_pregnancies: 1
+        immigration_status: UNDOCUMENTED
+        employment_income: 34_510
+        has_non_marketplace_direct_purchase_health_coverage_at_interview: true
+        chip_enrolled: true
+    tax_units: {unit: &mi_single {members: [adult]}}
+    households: {home: &mi_home {members: [adult], state_code: MI}}
+  output:
+    # $34,510 / $19,720 = 175% FPL. Unborn-child coverage leaves
+    # zero children subject to the MIChild fee, so 0 × $10 × 12.
+    mi_chip_premium: 0.0000
+
+- name: Michigan perinatal coverage stays free beside a Wisconsin category entry.
+  period: 2023
+  input:
+    people: {adult: *mi_adult, neighbor: *wi_child}
+    tax_units: {unit: *mi_single, other: *wi_single}
+    families: {family: *mi_single, other: *wi_single}
+    households: {home: *mi_home, other: *wi_single_home}
+  output:
+    # Neither household has a child enrolled in MIChild.
+    mi_chip_premium: [0.0000, 0.0000]
+
+- name: Michigan perinatal exclusion preserves regular coverage under age 19.
+  period: 2023
+  input:
+    people:
+      a: &pregnant_child {<<: *mi_adult, age: 18, immigration_status: CITIZEN}
+      b: {<<: *pregnant_child, age: 19}
+      c: {<<: *pregnant_child, age: 20}
+      d: {<<: *mi_adult, age: 18}
+    tax_units: &mi_units
+      first: {members: [a]}
+      second: {members: [b]}
+      third: {members: [c]}
+      fourth: {members: [d]}
+    families: *mi_units
+    households:
+      first: {members: [a], state_code: MI}
+      second: {members: [b], state_code: MI}
+      third: {members: [c], state_code: MI}
+      fourth: {members: [d], state_code: MI}
+  output:
+    # 42 USC 1397jj(c)(1) and 8 USC 1611. Only the citizen under
+    # 19 can hold regular child coverage here, at $10 × 12.
+    mi_chip_premium: [120.0000, 0.0000, 0.0000, 0.0000]

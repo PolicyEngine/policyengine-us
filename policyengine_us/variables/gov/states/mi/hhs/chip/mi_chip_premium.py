@@ -25,7 +25,13 @@ class mi_chip_premium(Variable):
         exempt_child = child & person(
             "is_american_indian_or_alaska_native_for_chip", period
         )
-        has_chip_member = tax_unit.any(enrolled_in_chip(person, period) & ~exempt_child)
+        # Unborn-child coverage alone does not trigger the MIChild fee.
+        perinatal = person("is_pregnant", period) & (
+            ~child | ~person("is_chip_immigration_status_eligible", period)
+        )
+        has_chip_member = tax_unit.any(
+            enrolled_in_chip(person, period) & ~exempt_child & ~perinatal
+        )
         income_level = tax_unit("tax_unit_medicaid_income_level", period)
         p = parameters(period).gov.states.mi.hhs.chip
         return has_chip_member * p.premium.calc(income_level) * MONTHS_IN_YEAR
