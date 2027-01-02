@@ -1,7 +1,19 @@
-Use each household's own annual net broadband cost and qualifying month for EBB and ACP. For households already eligible, use college inputs to model pre-2024 Pell eligibility and assume K–12 attendance at ages 5–17 when finding the first qualifying month. Another household's meal approval no longer grants January coverage. A blank May 2024 discount keeps the applicable ceiling even when another household reports a discount. Spread annual net costs over the remaining months when the only monthly bills entered are zeros.
+Use each household's own annual net broadband cost and qualifying month for EBB and ACP. For households already eligible, use college inputs to model pre-2024 Pell eligibility and assume K–12 attendance at ages 5–17 when finding the first qualifying month. Another household's meal approval no longer grants automatic January coverage to an unapproved schoolchild, while preserving a household's own school-meal eligibility and start month. A blank May 2024 discount keeps the applicable ceiling even when another household reports a discount. Spread annual net costs over the remaining months when the only monthly bills entered are zeros.
 
-Identical entries can still describe different families. With December SNAP, a 2023 Tribal household enrolled in January or receiving an unreported Pell Grant can get $75 instead of $900. Enter acp_first_month=1 or supply pell_grant or the college facts that establish eligibility. A migratory child outside school can give a household $900 instead of $75 unless it reports is_in_k12_school=false.
+Identical entries can still describe different families. For Tribal households with December SNAP, earlier results sometimes matched the correct annual amount only because another household supplied the missing entry.
 
-For the January 15, 2027 repairs, annual totals still cannot show when prices changed. In 2024, a $471 gross line with all net charges after May can give $134 instead of $0. A $144 net line with six zero bills from July can give $110 instead of $134 if charges came early. Supply broadband_cost and the monthly gross bills in fcc_monthly_broadband_cost. Monthly bills alone can also leave 2025 Lifeline at $0 instead of $111 for twelve $50 bills. Enter broadband_cost=600.
+- With January enrollment, 2021 EBB can fall from the correct $600 to $75 and 2022–2023 ACP from $900 to $75. Enter ebb_first_month=1 or acp_first_month=1.
+- An unreported 2023 Pell Grant can reduce ACP from the correct $900 to $75. Supply pell_grant or the college facts that establish eligibility.
+- A migratory child outside school can raise 2023 ACP from the correct $75 to $900. Enter is_in_k12_school=false.
+- For a child attending school with independent meal approval left blank beside another household's approval, 2022 or 2023 ACP can fall from the correct $900 to $75. Enter is_approved_for_free_or_reduced_price_school_meals=true.
+
+If the provider passed through nothing in May 2024, a blank beside another household's May discount can raise annual ACP from the correct $300 to $335 on Tribal lands or from $120 to $134 elsewhere. Enter acp_may_2024_discount=0.
+
+For the January 15, 2027 repairs, annual totals still cannot show when prices changed. Supply broadband_cost and monthly gross bills in fcc_monthly_broadband_cost.
+
+- Beside another household's net cost, $1,440 gross on Tribal lands without Lifeline, billed only in January–April, previously gave $0. In 2021 EBB now pays $600 although all bills preceded launch. In 2022 or 2023 ACP now pays $900 although four $360 bills qualify for only $300. In 2024 a $471 non-Tribal gross line with all net charges after May can rise from the correct $0 to $134.
+- With $144 net cost, phone_cost of $480 ($111 Lifeline) and July–December zero monthly bills, 2024 non-Tribal ACP now pays $110. Previously it paid $134 alone or $120 beside another household's May discount. Equal January–June charges warrant $110, but charges of $30, $30, $30, $30, $23 and $1 warrant $134.
+
+Monthly bills alone can also leave 2025 Lifeline at $0 instead of $111 for twelve $50 bills. Enter broadband_cost=600.
 
 Annual EBB and ACP eligibility still can miss a family's only qualifying Pell Grant or school meal approval when another household supplies Pell or attendance information. Entries for TANF, Head Start, SNAP, SSI or WIC can still obscure another household's benefit timing.
