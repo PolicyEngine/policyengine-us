@@ -90,8 +90,12 @@ def shared_only_child(person, period, caregiver):
     named = linked_child_count(person, period, child) > 0
     age = person("age", year)
     youngest_adult = person.household.min(where(child, np.inf, age))
-    counted = (person("own_children_in_household", year) == 1) & (
-        age - youngest_adult < POSSIBLE_CHILD_AGE_GAP
+    # The count input requires an explicit link to any own child less
+    # than 15 years younger. A linked adult already uses up this count.
+    counted = (
+        (person("own_children_in_household", year) == 1)
+        & (age - youngest_adult < PARENT_AGE_GAP)
+        & (linked_child_count(person, period, ~child) == 0)
     )
     parent = caregiver & ~child & (named | counted)
     return (

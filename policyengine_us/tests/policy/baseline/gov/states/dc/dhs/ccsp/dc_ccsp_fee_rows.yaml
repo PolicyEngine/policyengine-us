@@ -810,7 +810,7 @@
   # $60,701 / $27,320 = 222.2%. 120 × $5.33.
   output: {dc_ccsp_copay: 639.6000}
 
-- name: At ten years the count could refer to the named adult
+- name: At ten years an unlinked adult cannot explain the count
   keywords: *closing
   period: 2026
   absolute_error_margin: 0.001
@@ -819,10 +819,10 @@
     people:
       <<: *age_gap
       father: {<<: *counting_student, age: 40}
-  # Retain the named parent's fee under the age assumption. $60,563 / $21,640 = 279.9%. 120 × $9.73.
-  output: {dc_ccsp_copay: 1167.6000}
+  # Under 15 years requires an adult link. §2.5.5 combines ($60,563 + $138) / $27,320 = 222.2%. 120 × $5.33.
+  output: {dc_ccsp_copay: 639.6000}
 
-- name: At eleven years the count still has another explanation
+- name: At eleven years the count still identifies the other parent
   keywords: *closing
   period: 2026
   absolute_error_margin: 0.001
@@ -831,8 +831,8 @@
     people:
       <<: *age_gap
       father: {<<: *counting_student, age: 41}
-  # The same two-person schedule at 279.9% gives 120 × $9.73.
-  output: {dc_ccsp_copay: 1167.6000}
+  # No adult link under 15 years. §2.5.5 combines ($60,563 + $138) / $27,320 = 222.2%. 120 × $5.33.
+  output: {dc_ccsp_copay: 639.6000}
 
 - name: One count without links still allows a shared Head Start family
   keywords: *closing
@@ -972,3 +972,122 @@
       sister2: {<<: *second_adult, employment_income: 50995, own_children_in_household: 2}
   # ($19,901 + $50,995) / $32,150 = 220.52%. 120 × ($5.33 + $1.90).
   output: {dc_ccsp_copay: 867.6000}
+
+- name: A ten year gap leaves both parents on the fee schedule
+  keywords: *count_fees
+  period: 2025
+  absolute_error_margin: 0.001
+  input: &gap_home
+    <<: *one_count
+    people: &gap_people
+      mother: {<<: *mother, employment_income: 56000}
+      father: &counted_worker {<<: *working2, age: 40, employment_income: 2400}
+      baby: {<<: *one_link, age: 2}
+  # ($56,000 + $2,400) / $26,650 = 219.14%. 120 × $5.10.
+  output: {dc_ccsp_copay: 612.0000}
+
+- name: An eleven year gap leaves both parents on the fee schedule
+  keywords: *count_fees
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *gap_home
+    people:
+      <<: *gap_people
+      father: {<<: *counted_worker, age: 41}
+  # $58,400 / $26,650 = 219.14%. 120 × $5.10.
+  output: {dc_ccsp_copay: 612.0000}
+
+- name: Treatment with a ten year gap waives only the counted parent's family fee
+  keywords: *count_fees
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: [*gap_people, *connected]
+      father: {<<: *counted_worker, is_in_substance_use_treatment_program: true}
+    tax_units:
+      first: {members: [mother, baby]}
+      second: {members: [father]}
+      third: {members: [sister1, pupil1]}
+      fourth: {members: [sister2, baby2]}
+    spm_units:
+      first: {<<: *family, members: *trio}
+      second: {<<: *family, members: *sisters}
+    households:
+      first: {members: *trio, state_code: DC}
+      second: {members: *sisters, state_code: DC}
+  # §5.2 waives 120 × $5.10. The other home still owes 120 × ($6.95 + $0.60).
+  output: {dc_ccsp_copay: [0.0000, 906.0000]}
+
+- name: Domestic violence reported by the parent ten years older waives the fee
+  keywords: *count_fees
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *gap_home
+    people:
+      <<: *gap_people
+      father: &reporting_worker {<<: *counted_worker, is_experiencing_domestic_violence: true}
+  # §5.2 waives 120 × $5.10 at 219.14%.
+  output: {dc_ccsp_copay: 0.0000}
+
+- name: Treatment reported by the parent eleven years older waives the fee
+  keywords: *count_fees
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *gap_home
+    people:
+      <<: *gap_people
+      father: {<<: *counted_worker, age: 41, is_in_substance_use_treatment_program: true}
+  # §5.2 waives 120 × $5.10 at 219.14%.
+  output: {dc_ccsp_copay: 0.0000}
+
+- name: Domestic violence reported by the parent eleven years older waives the fee
+  keywords: *count_fees
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *gap_home
+    people:
+      <<: *gap_people
+      father: {<<: *reporting_worker, age: 41}
+  # §5.2 waives 120 × $5.10 at 219.14%.
+  output: {dc_ccsp_copay: 0.0000}
+
+- name: At fourteen years an unlinked adult cannot explain the count
+  keywords: *count_fees
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *gap_home
+    people:
+      <<: *gap_people
+      father: {<<: *reporting_worker, age: 44}
+  # §5.2 waives 120 × $5.10 at 219.14%.
+  output: {dc_ccsp_copay: 0.0000}
+
+- name: At fifteen years the possible second parent's income counts but the waiver is uncertain
+  keywords: *count_fees
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *gap_home
+    people:
+      <<: *gap_people
+      father: {<<: *reporting_worker, age: 45}
+  # The count may refer to the adult. $58,400 / $26,650 = 219.14%. 120 × $5.10.
+  output: {dc_ccsp_copay: 612.0000}
+
+- name: At sixteen years retain the named parent's fee
+  keywords: *count_fees
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *gap_home
+    people:
+      <<: *gap_people
+      father: {<<: *reporting_worker, age: 46}
+  # Outside the assumed co-parent range. $56,000 / $21,150 = 264.78%. 120 × $7.82.
+  output: {dc_ccsp_copay: 938.4000}
