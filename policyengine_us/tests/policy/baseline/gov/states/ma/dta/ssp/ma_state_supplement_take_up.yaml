@@ -47,9 +47,13 @@
   output:
     # $1,014 - $20 = $994, so 106 CMR 327.330 pays 12 x $114.39.
     ma_state_supplement: 1_372.6800
-    # $1,128.39 less $209 or $217 gives rounded charges of $276 or $274.
-    # 9 x max($24, $298 - $276) + 3 x ($306 - $274) = $312.
-    snap: 312.0000
+    # 7 CFR 271.2(3), 273.9(d)(3) and (6): SSP qualifies this renter
+    # for the Massachusetts Heat and Eat utility allowance. No medical costs.
+    # $1,014 + $114.39 rounds to $1,128. Less $209 or $217 = $919 or $911.
+    # $300 + $914 - $919 / 2 rounds to $755, leaving $164.
+    # From October $300 + $945 - $911 / 2 rounds to $790, leaving $121.
+    # Round 30% up: 9 x ($298 - $50) + 3 x ($306 - $37) = $3,039.
+    snap: 3_039.0000
 
 - name: Disabled renter explicitly applies for SSI.
   period: 2026
@@ -62,9 +66,14 @@
     rent: 3_600
     takes_up_ssi_if_eligible: true
   output:
-    # As with the default, 12 x $114.39 and 9 x $24 + 3 x $32.
+    # 106 CMR 327.330: $1,014 - $20 = $994, so 12 x $114.39.
     ma_state_supplement: 1_372.6800
-    snap: 312.0000
+    # 7 CFR 271.2(3) and 273.9(d)(6): same Heat and Eat allowance,
+    # no medical deduction. $1,128 - $209 or $217 = $919 or $911.
+    # $300 + $914 - $459.50 rounds to $755. From October,
+    # $300 + $945 - $455.50 rounds to $790. Net income is $164 or $121.
+    # Round 30% up: 9 x ($298 - $50) + 3 x ($306 - $37) = $3,039.
+    snap: 3_039.0000
 
 - name: Only the first of two unrelated renters declines SSI.
   period: 2026
