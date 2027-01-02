@@ -5,9 +5,6 @@ from policyengine_us.tools.own_entries import reported as has_entry
 from policyengine_us.variables.gov.states.nv.dwss.ccdp.eligibility.nv_ccdp_protective_care_group import (
     nv_ccdp_child_in_month,
 )
-from policyengine_us.variables.household.demographic.person._parent_links import (
-    co_resident_parent_indices,
-)
 
 
 class nv_tanf_dependent_care_deduction(Variable):
@@ -18,9 +15,9 @@ class nv_tanf_dependent_care_deduction(Variable):
         "Report necessary care net of reimbursement for each child, including "
         "zero. Otherwise, general aid is split by bill when coverage differs "
         "and no net costs are supplied. Nevada aid cannot explain a lower "
-        "net cost for an uncovered child. From August 2025, a second parent "
-        "must report zero hours or no work program to be treated as available. "
-        "Report training or the necessary cost if that parent cannot give care."
+        "net cost for an uncovered child. A-660.2 places the second-parent "
+        "bar only in the SNAP column. TANF requires care to be necessary "
+        "for employment."
     )
     unit = USD
     definition_period = MONTH
@@ -78,14 +75,7 @@ class nv_tanf_dependent_care_deduction(Variable):
         if period.start >= instant("2024-11-01"):
             child_in_grant = eligible_child & ~person("receives_ssi", period)
 
-        # A-660.2 requires care for employment. A reported amount (including
-        # zero) already specifies how much care was necessary.
-        needs_care = child_in_grant
-        if period.start >= instant("2025-08-01"):
-            needs_care = child_in_grant & ~nv_tanf_second_parent_can_care(
-                spm_unit, period, child_in_grant, adult_age
-            )
-        estimated = needs_care * out_of_pocket + eligible_adult * adult_care
+        estimated = child_in_grant * out_of_pocket + eligible_adult * adult_care
         deduction = spm_unit.sum(
             where(
                 reported >= 0, reported * (child_in_grant | eligible_adult), estimated
@@ -97,7 +87,7 @@ class nv_tanf_dependent_care_deduction(Variable):
         if nv_tanf_has_input(spm_unit, "childcare_expenses", period.this_year):
             minor = age < adult_age
             use_unit_total = (
-                spm_unit.any(needs_care)
+                spm_unit.any(child_in_grant)
                 & ~spm_unit.any(minor & ~eligible_child)
                 & ~spm_unit.any((childcare > 0) | (reported >= 0))
             )
@@ -177,100 +167,6 @@ def nv_tanf_childcare_after_reimbursement(
     share = childcare / where(cost > 0, cost, 1)
     remaining = max_(childcare - max_(payment, 0) * share, 0)
     return where(spm_unit.project(entered), remaining, estimated)
-
-
-def nv_tanf_second_parent_can_care(spm_unit, period, child, adult_age):
-    """Identify children with two resident parents and one available to care.
-
-    Earnings, hours, study, disability and other reported CCDF activities
-    preserve the deduction when neither parent is available.
-    """
-    person = spm_unit.members
-    year = period.this_year
-    adult = person("age_in_month", period) >= adult_age
-    passive = max_(person("passive_partnership_s_corp_income", year), 0)
-    weekly = person("weekly_hours_worked_before_lsr", year)
-    weekly_answer = has_entry(person, "weekly_hours_worked", year)
-    # The public name also matches pre-response entries. Only read it
-    # when supplied directly, to avoid calculating a labor supply response.
-    if nv_tanf_has_input(person, "weekly_hours_worked", year):
-        direct = weekly_answer & ~has_entry(
-            person, "weekly_hours_worked_before_lsr", year
-        )
-        weekly = where(direct, person("weekly_hours_worked", year), weekly)
-    monthly = person("monthly_hours_worked", year)
-    program = person("is_in_work_program", period)
-    works = (
-        (person("employment_income_before_lsr", year) > 0)
-        | (person("self_employment_income_before_lsr", year) != 0)
-        | (person("sstb_self_employment_income_before_lsr", year) != 0)
-        | (person("tanf_gross_earned_income", period) != 0)
-        | (weekly > 0)
-        | (person("farm_operations_income", year) != 0)
-        | (person("partnership_income", year) > passive)
-        | (person("partnership_self_employment_net_earnings", year) != 0)
-        | (monthly > 0)
-        | (person("hours_worked_last_week", year) > 0)
-        | program
-        | person("is_snap_employment_training_student", year)
-        | (person("weekly_snap_work_program_hours", year) > 0)
-    )
-    studies = (
-        person("is_full_time_student", year)
-        | person("is_in_k12_school", year)
-        | person("is_full_time_college_student", year)
-        | person("is_part_time_college_student", year)
-        | person("is_snap_higher_ed_student", year)
-        | person("is_in_secondary_school", year)
-        | person("technical_institution_student", year)
-        | person("four_year_college_student", year)
-    )
-    unable = (
-        person("is_disabled", year)
-        | person("is_permanently_and_totally_disabled", year)
-        | person("is_incapable_of_self_care", year)
-        | person("is_blind", year)
-        | person("receives_ssi", period)
-        | (person("social_security_disability", year) > 0)
-    )
-    # Missing hours and program participation can hide training. Only
-    # this parent's own zero or false answer supports availability.
-    answered = (
-        (weekly_answer & (weekly == 0))
-        | (has_entry(person, "monthly_hours_worked", year) & (monthly == 0))
-        | (has_entry(person, "is_in_work_program", period) & ~program)
-    )
-    free = adult & answered & ~works & ~studies & ~unable
-
-    unit = spm_unit.members_entity_id
-    first, second = co_resident_parent_indices(person, year)
-    both = (first >= 0) & (second >= 0)
-    both = both & (unit[first] == unit) & (unit[second] == unit)
-    by_id = both & (free[first] | free[second])
-
-    # With no links, infer parents only on a return without a third adult.
-    tax = person.tax_unit
-    couple = person("is_tax_unit_head_or_spouse", year)
-    # Exclusion from the grant alone does not rule out a parent.
-    # Explicit nonparent answers block only the shared-return inference.
-    outside = person("nv_tanf_exclude_outside_earnings", period)
-    nonparent = (has_entry(person, "is_parent", year) & ~person("is_parent", year)) | (
-        has_entry(person, "own_children_in_household", year)
-        & (person("own_children_in_household", year) == 0)
-    )
-    no_ids = (person("parent_1_id", year) == 0) & (person("parent_2_id", year) == 0)
-    by_return = (
-        no_ids
-        & ~couple
-        & (tax.sum(couple) == 2)
-        & (tax.max(where(couple, unit, -np.inf)) == unit)
-        & (tax.min(where(couple, unit, np.inf)) == unit)
-        & ~tax.any(adult & ~couple)
-        & ~tax.any(couple & (outside | nonparent))
-        & tax.any(couple & free)
-    )
-    other_reason = spm_unit.project(spm_unit("meets_ccdf_activity_test", year))
-    return child & (by_id | by_return) & ~other_reason
 
 
 def nv_tanf_has_input(entity, name, period):

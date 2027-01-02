@@ -530,10 +530,6 @@ NO_RAILROAD_INCOME = {
     _STATES + "nc/ncdhhs/scca/income/sources.yaml": UNRESOLVED,
     _STATES + "nd/dhs/tanf/income/sources/unearned.yaml": SSI_RECEIPT,
     _STATES + "nh/dhhs/ccap/income/countable_income/sources.yaml": NH_CCAP,
-    _STATE_CODE + "nv/dwss/tanf/income/nv_tanf_dependent_care_deduction.py": (
-        "The formula uses SSDI receipt only to determine whether the second "
-        "parent has a disability. It counts no income."
-    ),
     _STATES + "sc/oeo/liheap/income/minor_unearned_sources.yaml": (
         MINOR_SOCIAL_SECURITY_OR_DISABILITY
     ),

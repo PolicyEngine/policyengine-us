@@ -5,32 +5,31 @@
   input: &home
     people: &family
       a: &worker {age: {2026: 30}, employment_income_before_lsr: {2026: 4800}}
-      # A-660.2 requires necessary care. State availability explicitly so
-      # work, study and disability cases must override a zero-hours answer.
+      # A-660.2 (August 2025) limits the second-parent bar to SNAP.
       b: &parent {<<: &blank_parent {age: {2026: 30}}, weekly_hours_worked_before_lsr: {2026: 0}}
       c: &child {age: {2026: 5}, pre_subsidy_childcare_expenses: {2026: 2400}}
     tax_units: {joint: {members: [a, b, c]}}
     spm_units:
       unit: &unit {members: [a, b, c], nv_child_care_subsidies: {2026: 0}}
     households: &house {home: {members: [a, b, c], state_code: {2026: NV}}}
-  # No necessary care. 386 - (400 - 90) = 76.
-  output: &available {nv_tanf_dependent_care_deduction: 0.0000, nv_tanf: 76}
+  # Necessary care counts at zero hours. 386 - (400 - 90) + 200 = 276.
+  output: &needed {nv_tanf_dependent_care_deduction: 200.0000, nv_tanf: 276}
 
-- name: 2 - At minimum grant
+- name: 2 - At minimum grant before deducting care
   period: 2026-04
   input:
     <<: *home
     people: {<<: *family, a: {<<: *worker, employment_income_before_lsr: {2026: 5640}}}
-  # 386 - 470 x 0.8 = 10.
-  output: {nv_tanf_dependent_care_deduction: 0.0000, nv_tanf: 10}
+  # A-660.2 allows 200. 386 - 470 x 0.8 + 200 = 210.
+  output: {nv_tanf_dependent_care_deduction: 200.0000, nv_tanf: 210}
 
-- name: 3 - Below minimum grant
+- name: 3 - Below minimum grant before deducting care
   period: 2026-04
   input:
     <<: *home
     people: {<<: *family, a: {<<: *worker, employment_income_before_lsr: {2026: 5652}}}
-  # 386 - 471 x 0.8 = 9.20, below 10.
-  output: {nv_tanf_dependent_care_deduction: 0.0000, nv_tanf: 0}
+  # 386 - 471 x 0.8 + 200 = 209.20. A-660.12 rounds down to 209.
+  output: {nv_tanf_dependent_care_deduction: 200.0000, nv_tanf: 209}
 
 - name: 4 - Unpaid hour of work
   period: 2026-04
@@ -38,7 +37,7 @@
     <<: *home
     people: {<<: *family, b: &busy {<<: *parent, weekly_hours_worked_before_lsr: {2026: 1}}}
   # Work requires care. 386 - 310 + 200 = 276.
-  output: &needed {nv_tanf_dependent_care_deduction: 200.0000, nv_tanf: 276}
+  output: *needed
 
 - name: 5 - Second wage
   period: 2026-04
@@ -78,7 +77,7 @@
     <<: *home
     people: {<<: *family, c: {<<: *child, nv_tanf_qualified_dependent_care_expenses: 0}}
   # No qualifying cost. 386 - 310 = 76.
-  output: *available
+  output: &no_care {nv_tanf_dependent_care_deduction: 0.0000, nv_tanf: 76}
 
 - name: 9 - Child aged sixteen
   period: 2026-04
@@ -86,9 +85,9 @@
     <<: *home
     people: {<<: *family, c: &teen {<<: *child, age: {2026: 16}}}
   # Outside age limit. 386 - 310 = 76.
-  output: *available
+  output: *no_care
 
-- name: 10 - Before second parent rule
+- name: 10 - Zero hours in July 2025
   period: 2025-07
   input: &prior
     <<: *home
@@ -102,11 +101,11 @@
   # Full care. 386 - 310 + 200 = 276.
   output: *needed
 
-- name: 11 - First month of second parent rule
+- name: 11 - Zero hours in August 2025
   period: 2025-08
   input: *prior
-  # Parent available. 386 - 310 = 76.
-  output: *available
+  # A-660.2 still allows 200. 386 - 310 + 200 = 276.
+  output: *needed
 
 - name: 12 - Unit bill with available parent
   period: 2026-04
@@ -114,8 +113,8 @@
     <<: *home
     people: {<<: *family, c: {age: {2026: 5}}}
     spm_units: {unit: &bill {<<: *unit, childcare_expenses: {2026: 2400}}}
-  # No child needs the bill. 386 - 310 = 76.
-  output: *available
+  # Unit bill of 2400 / 12 counts. 386 - 310 + 200 = 276.
+  output: *needed
 
 - name: 13 - Other qualifying activity
   period: 2026-04
@@ -134,8 +133,8 @@
       b: {<<: *parent, person_id: {2026: 2}}
       c: {<<: *child, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
     tax_units: {one: {members: [a, c]}, two: {members: [b]}}
-  # Second parent at home. 386 - 310 = 76.
-  output: *available
+  # Parent links do not bar care. 386 - 310 + 200 = 276.
+  output: *needed
 
 - name: Disability prevents care
   period: 2026-04
@@ -180,7 +179,7 @@
     tax_units: {joint: {members: [a, b, c, d]}}
     spm_units: {unit: {<<: *unit, members: [a, b, c, d]}}
     households: {home: {members: [a, b, c, d], state_code: {2026: NV}}}
-  # Third adult prevents inference. Deduct 2400 / 12.
+  # Deduct the grandchild's care, 2400 / 12.
   output: *full
 
 - name: Single working parent
@@ -365,8 +364,8 @@
       u23: &u23 {<<: *unit, members: *m23}
   # 386 - [310, 310, 360, 360, 210] + qualifying bills below.
   output:
-    nv_tanf_dependent_care_deduction: [0.0000, 200.0000, 0.0000, 200.0000, 0.0000]
-    nv_tanf: [76, 276, 26, 226, 176]
+    nv_tanf_dependent_care_deduction: [200.0000, 200.0000, 0.0000, 200.0000, 0.0000]
+    nv_tanf: [276, 276, 26, 226, 176]
 
 - name: Reverse SPM unit order for homes 23, 19, 15, 4 and 1
   period: 2026-04
@@ -375,8 +374,8 @@
     spm_units: {u23: *u23, u19: *u19, u15: *u15, u4: *u4, u1: *u1}
   # 386 - [210, 360, 360, 310, 310] + qualifying bills below.
   output:
-    nv_tanf_dependent_care_deduction: [0.0000, 200.0000, 0.0000, 200.0000, 0.0000]
-    nv_tanf: [176, 226, 26, 276, 76]
+    nv_tanf_dependent_care_deduction: [0.0000, 200.0000, 0.0000, 200.0000, 200.0000]
+    nv_tanf: [176, 226, 26, 276, 276]
 
 # A-660.2 allows only unreimbursed costs. Each bill is 1800 / 12 = 150.
 # Grant = 386 - (4560 / 12 - 90 - deduction) = 96 + deduction.
@@ -493,7 +492,7 @@
   # Estimate cannot pay the older bill. 75 + 150 = 225, grant 321.
   output: *full_other
 
-- name: Net bill - one cent establishes reimbursement
+- name: Net bill - one cent is estimated as the rest after reimbursement
   period: 2026-04
   absolute_error_margin: 0.01
   input:
@@ -562,8 +561,8 @@
   input:
     <<: *working
     people: {<<: *workers, b: {<<: *parent, partnership_income: {2026: 600}, passive_partnership_s_corp_income: {2026: 600}}}
-  # No necessary bill. 386 - 320 = 66.
-  output: {nv_tanf_dependent_care_deduction: 0.0000, nv_tanf: 66.0000}
+  # A-660.2 allows 1440 / 12. 386 - (410 - 90) + 120 = 186.
+  output: *working_grant
 
 - name: Activity - unpaid monthly hours
   period: 2026-04
@@ -575,7 +574,7 @@
   input: {<<: *working, people: {<<: *workers, b: {<<: *parent, monthly_hours_worked: {2026: 0}, hours_worked_last_week: {2026: 1}}}}
   output: *working_grant
 
-# A-660.2: a second parent in training cannot provide the necessary care.
+# A-660.2 mentions a second parent and training only in the SNAP column.
 # 386 - (4380 / 12 - 90) + 2040 / 12 = 281, or 3372 yearly.
 - name: Activity - work program
   period: 2026-04
@@ -605,8 +604,8 @@
 - name: Activity - no training reported
   period: 2026-04
   input: {<<: *training, people: {<<: *trainees, b: *blank_parent}}
-  # A-660.2 allows necessary care during training. Without an hours or
-  # program answer retain 2040 / 12 = 170. Grant = 386 - 275 + 170 = 281.
+  # A-660.2 allows employment-related care regardless of training.
+  # 2040 / 12 = 170. Grant = 386 - 275 + 170 = 281.
   output: *training_grant
 
 - name: Activity - training reported through CCDF
@@ -766,18 +765,17 @@
     spm_units:
       first: *unit
       second: &unpaid {<<: *unit, members: *def}
-  # Training requires 2388 / 12. Keep 386 - (370 - 90) + 199 = 305
-  # ($3660 yearly) when blank. A free parent leaves 106 ($1272).
-  output:
-    nv_tanf_dependent_care_deduction: [199.0000, 0.0000]
-    nv_tanf: [305, 106]
+  # In both homes A-660.2 allows 2388 / 12 = 199.
+  # 386 - (370 - 90) + 199 = 305 ($3660 yearly).
+  output: &both_199
+    nv_tanf_dependent_care_deduction: [199.0000, 199.0000]
+    nv_tanf: [305, 305]
 
 - name: Care review - no activity before unreported training
   period: 2026-04
   input: {<<: *unknown_activity, spm_units: {second: *unpaid, first: *unit}}
-  output:
-    nv_tanf_dependent_care_deduction: [0.0000, 199.0000]
-    nv_tanf: [106, 305]
+  # Reversing the homes leaves 386 - 280 + 199 = 305 each.
+  output: *both_199
 
 - name: Care review - outside adult beside a named parent
   period: 2026-04
@@ -796,18 +794,19 @@
       e: {<<: *outside_adult, person_id: {2026: 12}}
       f: {<<: *care120, parent_1_id: {2026: 11}, parent_2_id: {2026: 12}}
   # A-630 and C-140 exclude the unrelated adult. 320 - (390 - 90)
-  # + 1440 / 12 = 140 ($1680 yearly). IDs establish a free parent
-  # in the second home, so 386 - 300 = 86.
+  # + 1440 / 12 = 140 ($1680 yearly). The named parent counts
+  # in the second home and A-660.2 allows care. 386 - 300 + 120 = 206.
   output:
-    nv_tanf_dependent_care_deduction: [120.0000, 0.0000]
-    nv_tanf: [140, 86]
+    nv_tanf_dependent_care_deduction: [120.0000, 120.0000]
+    nv_tanf: [140, 206]
 
 - name: Care review - named parent before outside adult
   period: 2026-04
   input: {<<: *outsider, spm_units: {second: *unpaid, first: *unit}}
+  # Standards in reverse order. [386, 320] - 300 + 120 = [206, 140].
   output:
-    nv_tanf_dependent_care_deduction: [0.0000, 120.0000]
-    nv_tanf: [86, 140]
+    nv_tanf_dependent_care_deduction: [120.0000, 120.0000]
+    nv_tanf: [206, 140]
 
 - name: Care review - general subsidy beside Nevada subsidy
   period: 2026-04
@@ -894,11 +893,8 @@
       d: *pay370
       e: *busy
       f: *cost199
-  # A-660.2 leaves 386 - 280 = 106 with a free parent. One hour
-  # of work makes the 199 necessary, giving 305.
-  output:
-    nv_tanf_dependent_care_deduction: [0.0000, 199.0000]
-    nv_tanf: [106, 305]
+  # Zero or one weekly hour gives 386 - 280 + 199 = 305.
+  output: *both_199
 
 - name: Care review - zero monthly hours beside one monthly hour
   period: 2026-04
@@ -911,11 +907,8 @@
       d: *pay370
       e: {<<: *unknown, monthly_hours_worked: {2026: 1}}
       f: *cost199
-  # A-660.2 gives the same 386 - 280 with or without the 199 bill
-  # as for weekly hours above.
-  output:
-    nv_tanf_dependent_care_deduction: [0.0000, 199.0000]
-    nv_tanf: [106, 305]
+  # Zero or one monthly hour gives 386 - 280 + 199 = 305.
+  output: *both_199
 
 - name: Care closing - K-12 parent beside a full-time student
   period: 2026-04
@@ -928,7 +921,7 @@
       d: *worker
       e: {<<: *parent, is_full_time_student: {2026: true}}
       f: *child
-  # A-660.2 requires care during school in either order. C-140 gives
+  # A-660.2 allows employment-related care in either order. C-140 gives
   # 386 - (4800 / 12 - 90) + 2400 / 12 = 276 per month for both.
   output: &school_grants
     nv_tanf_dependent_care_deduction: [200.0000, 200.0000]
@@ -956,17 +949,18 @@
       f: *child
   # A-630 excludes the outside adult. A-660.2 and C-140 give
   # 320 - (4620 / 12 - 90) + 1620 / 12 = 160 in either order.
-  # An available parent leaves 386 - (4800 / 12 - 90) = 76.
+  # The other home gets 386 - (4800 / 12 - 90) + 2400 / 12 = 276.
   output:
-    nv_tanf_dependent_care_deduction: [135.0000, 0.0000]
-    nv_tanf: [160.0000, 76.0000]
+    nv_tanf_dependent_care_deduction: [135.0000, 200.0000]
+    nv_tanf: [160.0000, 276.0000]
 
 - name: Care closing - available parent before outside adult without a child count
   period: 2026-04
   input: {<<: *outside_pair, spm_units: {second: *unpaid, first: *unit}}
+  # 386 - 310 + 200 = 276, then 320 - 295 + 135 = 160.
   output:
-    nv_tanf_dependent_care_deduction: [0.0000, 135.0000]
-    nv_tanf: [76.0000, 160.0000]
+    nv_tanf_dependent_care_deduction: [200.0000, 135.0000]
+    nv_tanf: [276.0000, 160.0000]
 
 - name: Care closing - one direct weekly hour beside zero pre-response hours
   period: 2026-04
@@ -979,18 +973,14 @@
       d: *worker
       e: *parent
       f: *child
-  # A-660.2 and C-140 in both orders give 386 - (400 - 90) = 76
-  # at zero hours and 76 + 2400 / 12 = 276 for unpaid work.
-  output:
-    nv_tanf_dependent_care_deduction: [200.0000, 0.0000]
-    nv_tanf: [276.0000, 76.0000]
+  # A-660.2 and C-140 give 386 - (400 - 90) + 2400 / 12 = 276 each.
+  output: *school_grants
 
 - name: Care closing - zero pre-response hours before one direct weekly hour
   period: 2026-04
   input: {<<: *direct_pair, spm_units: {second: *unpaid, first: *unit}}
-  output:
-    nv_tanf_dependent_care_deduction: [0.0000, 200.0000]
-    nv_tanf: [76.0000, 276.0000]
+  # In reverse order both still receive 386 - 310 + 200 = 276.
+  output: *school_grants
 
 - name: Care closing - thirteenth birthday during certification beside redetermination
   period: 2026-04
@@ -1176,11 +1166,8 @@
       d: *worker
       e: {<<: *parent, nv_tanf_is_assistance_unit_member: false}
       f: *child
-  # A-660.2 and C-140. 386 - (400 - 90) = 76. Only the student
-  # needs 2400 / 12 in care. Exclusion alone leaves the other parent free.
-  output:
-    nv_tanf_dependent_care_deduction: [200.0000, 0.0000]
-    nv_tanf: [276.0000, 76.0000]
+  # SNAP activity leaves both TANF grants at 386 - (400 - 90) + 200 = 276.
+  output: *school_grants
 
 - name: Zero own children - excluded adult before and after August 2025
   period: 2025
@@ -1238,6 +1225,41 @@
       d: *worker
       e: {<<: *parent, own_children_in_household: {2026: 1}}
       f: *child
-  # A-660.2 allows 2400 / 12 = 200 only in the first family.
+  # A-660.2 allows 2400 / 12 = 200 in each family.
   output:
-    nv_tanf_dependent_care_deduction: [200.0000, 0.0000]
+    nv_tanf_dependent_care_deduction: [200.0000, 200.0000]
+
+- name: Necessary care - half-siblings in 2025
+  period: 2025
+  input: &half_siblings
+    people:
+      a: &earner405 {age: 30, person_id: 101, employment_income_before_lsr: 4860}
+      b: {age: 30, person_id: 102, weekly_hours_worked_before_lsr: 0, own_children_in_household: 1}
+      c: &care150 {age: 5, pre_subsidy_childcare_expenses: 1800}
+      d: {age: 8, parent_1_id: 101, parent_2_id: 102}
+    tax_units: {joint: {members: *abcd}}
+    households: {home: {members: *abcd, state_code: NV}}
+    spm_units: {unit: {members: *abcd, nv_child_care_subsidies: 0}}
+  # The only child of b is d. A-660.2 allows c's 1800 / 12 throughout.
+  # C-140 gives 452 - (4860 / 12 - 90) + 150 = 287. 12 x 287 = 3444.
+  output: &half_grant {nv_tanf: 3444.0000}
+
+- name: Necessary care - half-siblings in 2026
+  period: 2026
+  input: *half_siblings
+  # Same four-person standard and care. (452 - 315 + 150) x 12 = 3444.
+  output: *half_grant
+
+- name: Necessary care - zero hours with training unreported
+  period: 2026
+  input:
+    people:
+      a: *earner405
+      b: {age: 30, weekly_hours_worked_before_lsr: 0}
+      c: *care150
+    tax_units: {joint: {members: *abc}}
+    households: {home: {members: *abc, state_code: NV}}
+    spm_units: {unit: {members: *abc, nv_child_care_subsidies: 0}}
+  # A-660.2 allows 1800 / 12 without a training entry. C-140 gives
+  # 386 - (4860 / 12 - 90) + 150 = 221. 12 x 221 = 2652.
+  output: {nv_tanf: 2652.0000}
