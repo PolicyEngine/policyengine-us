@@ -1,0 +1,18 @@
+description: >-
+  California counts private pensions, military retirement pay and military
+  survivor annuities as unearned income for CalWORKs.
+  The model uses gross payments because it cannot isolate the income tax
+  owed on the pension that the manual deducts.
+
+metadata:
+  unit: list
+  period: month
+  label: California CalWORKs pension income sources
+  reference:
+    - title: CDSS Manual of Policies and Procedures, Eligibility and Assistance Standards, Section 44-113.32
+      href: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=41
+
+values:
+  2017-12-20:
+    - pension_income
+    - military_retirement_income

@@ -9,6 +9,7 @@ class ri_liheap_base_payment(Variable):
     label = "Rhode Island LIHEAP primary heating payment with utility enhancement"
     defined_for = StateCode.RI
     reference = (
+        "https://liheapch.acf.gov/docs/2027/benefits-matrices/RI_BenefitMatrix_2027.pdf#page=1",
         "https://liheapch.acf.gov/docs/2026/benefits-matricies/RI_BenefitMatrix_2026.pdf",
         "https://dhs.ri.gov/media/9696/download?language=en#page=1",
         # PDF pages 5-6: heat-in-rent payment and subsidized utility burden.
@@ -30,9 +31,9 @@ class ri_liheap_base_payment(Variable):
             spm_unit("heating_expense", period) > 0
         )
         # Row F (subsidized housing with a primary heating bill) applies at any
-        # income. The FY2026 matrix prints the same cells for rows E and F, so row F
-        # reads row E's band; a matrix with different row F cells would need its own
-        # amounts.
+        # income. The FY2026 and FY2027 matrices print the same cells for rows E and
+        # F, so row F reads row E's band; a matrix with different row F cells would
+        # need its own amounts.
         band = where(subsidized & primary_bill, len(p.fpg_rates) + 1, band)
         fuel = spm_unit("heating_type", period)
         fuels = fuel.possible_values

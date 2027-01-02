@@ -28,6 +28,8 @@ class al_liheap(Variable):
         # PDF pages 22-23
         "https://adeca.alabama.gov/wp-content/uploads/FY-2026-LIHEAP-Manual-1.pdf#page=22",
         "https://liheapch.acf.gov/docs/2026/state-plans/AL_Plan_2026.pdf#page=10",
+        # PDF pages 9-10, 34: sections 2.5, 2.6 and 16.1, matrix unchanged for FY2027
+        "https://liheapch.acf.gov/docs/2027/state-plans/AL_Plan_2027.pdf#page=9",
     )
 
     def formula(spm_unit, period, parameters):

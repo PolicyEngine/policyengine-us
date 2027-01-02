@@ -295,9 +295,10 @@
         # Countable: ($473 - $90) * 0.4 + ($200 - $90) * 0.4 = $197.20/mo
         # = $2,366.40/yr.
         ks_tanf_countable_income: 2_366.4
-        # Benefit = $403 - $197.20 = $205.80/mo = $2,469.60/yr.
-        ks_tanf: 2_469.6
-        tanf: 2_469.6
+        # Benefit = $403 - $197.20 = $205.80/mo. Kansas rounds a payment down
+        # to the dollar (K.A.R. 30-4-140(a), KEESM 7402): $205/mo = $2,460/yr.
+        ks_tanf: 2_460
+        tanf: 2_460
 - name: Case 5, gross income just above 30 percent of the poverty guideline is ineligible despite passing the net income test.
   period: 2026
   absolute_error_margin: 0.1

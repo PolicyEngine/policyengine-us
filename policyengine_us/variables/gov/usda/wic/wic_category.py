@@ -1,4 +1,38 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+
+
+def wic_pregnancy_month(person, period, *, history=False):
+    """Count the end month for income eligibility, but not the pregnant package."""
+    end = person("ri_pregnancy_end_date", period.this_year)
+    dated = end != np.datetime64("1970-01-01")
+    month = np.datetime64(period.start.date).astype("datetime64[M]")
+    months_since = (month - end.astype("datetime64[M]")).astype(int)
+    available = (
+        period.start.year - FIRST_MODELED_YEAR
+    ) * MONTHS_IN_YEAR + period.start.month
+    # Identical entries are indistinguishable from a carried month. Count
+    # forward from the first one, including runs that started last year.
+    term = 9
+    lookback = MONTHS_IN_YEAR if history else 0
+    repeats = last_positive = 0
+    previous = np.zeros_like(months_since)
+    for offset in range(min(available - 1, lookback + term), -1, -1):
+        entry = person("current_pregnancy_month", period.offset(-offset, "month"))
+        repeats = where(entry == previous, repeats + 1, 0)
+        previous = entry
+        if offset <= lookback:
+            # A distinct month above nine is itself positive. Its copies
+            # measure elapsed time from that entry, just like copies of nine.
+            elapsed = offset + max_(0, min_(entry, term) + repeats - term)
+            last_positive = where(entry > 0, elapsed, last_positive)
+    positive = (previous > 0) & (last_positive == 0)
+    if not history:
+        return positive & (~dated | (months_since <= 0))
+
+    inferred = ~dated & ~positive & (last_positive > 0)
+    pregnant = positive & (~dated | (months_since < 0))
+    return pregnant, dated, where(inferred, last_positive, months_since), inferred
 
 
 class WICCategory(Enum):
@@ -16,11 +50,27 @@ class wic_category(Variable):
     definition_period = MONTH
     possible_values = WICCategory
     default_value = WICCategory.NONE
-    documentation = "Demographic category for the Special Supplemental Nutrition Program for Women, Infants and Children (WIC)"
+    documentation = (
+        "Demographic category for the Special Supplemental Nutrition Program for "
+        "Women, Infants and Children (WIC). Repeated pregnancy months count "
+        "forward through month nine. A new number above nine counts for "
+        "that month only. Without a date, the six months after "
+        "the last pregnancy month are postpartum. A date in ri_pregnancy_end_date takes "
+        "precedence from the month the pregnancy ended and makes a "
+        "woman in any state postpartum from the month in which the pregnancy ended "
+        "through the sixth month after it, and not later, with or without an infant "
+        "at home. The yes-or-no entry under_60_days_postpartum doesn't say when the "
+        "pregnancy ended. Beside a foster infant under six months and without a date "
+        "or entered months, "
+        "it stands for a pregnancy that ended at the turn of the year, so it counts "
+        "from January to June. With a date, it counts only in the months before the "
+        "pregnancy ended."
+    )
     label = "WIC demographic category"
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1786#b",
         "https://www.ecfr.gov/current/title-7/part-246/section-246.2",
+        "https://www.ecfr.gov/current/title-7/section-246.7#p-246.7(g)(1)(ii)",
         # WIC Policy Memorandum 96-1: states may certify a woman who
         # breastfeeds an infant she did not give birth to.
         "https://www.fna.usda.gov/wic/non-birth-mothers-certified-breastfeeding-women",
@@ -37,10 +87,9 @@ class wic_category(Variable):
         age = person("age", year)
         tax_unit = person.tax_unit
         family = person.family
-        # 7 CFR 246.2 defines postpartum and breastfeeding women by the time
-        # since their own pregnancy (up to six months and one year), so an
-        # infant makes only its mother postpartum or breastfeeding. Without
-        # parent-child links, match each infant to at most one woman.
+        # Postpartum status depends on the woman's own pregnancy (7 CFR
+        # 246.2). A woman may breastfeed an infant she did not give birth to.
+        # Without parent-child links, match each infant to at most one woman.
         infant = age < p.age_limit.infant
         # A foster infant does not show that the caregiver was recently
         # pregnant, so leave foster infants out of the postpartum match. Keep
@@ -49,9 +98,8 @@ class wic_category(Variable):
         # for a woman who breastfeeds.
         foster_child = person("is_in_foster_care", period)
         foster_mother = family.any(foster_child & mother)
-        young_infant = (age < p.postpartum_period / MONTHS_IN_YEAR) & (
-            ~foster_child | foster_mother
-        )
+        under_six_months = age < p.postpartum_period / MONTHS_IN_YEAR
+        young_infant = under_six_months & (~foster_child | foster_mother)
         in_motherless_tax_unit = ~tax_unit.any(mother)
 
         # 1. A woman reported as breastfeeding is feeding an infant, so match
@@ -95,10 +143,36 @@ class wic_category(Variable):
         )
         postpartum = pp_in_tax_unit | pp_in_family
 
+        monthly_pregnant, entered, months_since, inferred = wic_pregnancy_month(
+            person, period, history=True
+        )
+
+        # A mother's own recent pregnancy establishes postpartum status
+        # independently of which woman was matched to the foster infant. The
+        # yes-or-no entry holds for the year. Without a date it stands for a
+        # pregnancy that ended at the turn of the year, so it counts through June.
+        foster_infant = under_six_months & foster_child
+        postpartum = postpartum | (
+            candidate
+            & person("under_60_days_postpartum", year)
+            & (entered | (period.start.month <= p.postpartum_period))
+            & (tax_unit.any(foster_infant) | family.any(foster_infant))
+        )
+
+        # 3. From the month in which the pregnancy ended, an entered date decides
+        # for her alone: postpartum through the sixth month after it (7 CFR
+        # 246.7(g)(1)(ii)).
+        postpartum = where(
+            inferred | (entered & (months_since >= 0)),
+            months_since <= p.postpartum_period,
+            postpartum,
+        )
+
         return select(
             [
                 pregnant,
                 breastfeeding_woman,
+                monthly_pregnant,
                 postpartum,
                 infant,
                 age < p.age_limit.child,
@@ -106,6 +180,7 @@ class wic_category(Variable):
             [
                 WICCategory.PREGNANT,
                 WICCategory.BREASTFEEDING,
+                WICCategory.PREGNANT,
                 WICCategory.POSTPARTUM,
                 WICCategory.INFANT,
                 WICCategory.CHILD,

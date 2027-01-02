@@ -69,6 +69,7 @@ HOUSEHOLD_ONLY = {
     "ca_care": "utility bill discount",
     "ca_fera": "utility bill discount",
     "ca_la_ez_save": "utility bill discount",
+    "lifeline": "phone and internet bill discount",
     "ga_power_iqd": "utility bill discount",
     "ca_riv_share_payment": "utility bill credit",
     # The SPM values housing assistance at a capped amount of its own.
@@ -122,6 +123,7 @@ GROSS_INCOME_IN_RESOURCES = {
     # deduction, and neither net income total subtracts them.
     "gambling_winnings": "gambling_winnings",
     "ak_permanent_fund_dividend": "ak_permanent_fund_dividend",
+    "taxable_ak_energy_relief": "ak_energy_relief",
     "taxable_alimony_income": "alimony_income",
     "military_retirement_income": "military_retirement_income",
 }
@@ -154,15 +156,21 @@ CASH_PAYMENTS = [
     ("ak_energy_relief", "person", "AK", 2026),
     ("ak_permanent_fund_dividend", "person", "AK", 2026),
     ("ca_capi", "spm_unit", "CA", 2026),
+    ("ca_sf_caap", "spm_unit", "CA", 2026),
+    ("ca_scc_general_assistance", "spm_unit", "CA", 2026),
+    ("ca_smc_general_assistance", "spm_unit", "CA", 2026),
     ("ca_la_expectant_parent_payment", "person", "CA", 2026),
     ("ca_la_infant_supplement", "household", "CA", 2026),
     ("co_denver_property_tax_relief", "spm_unit", "CO", 2026),
+    ("la_general_relief", "spm_unit", "CA", 2026),
     ("ma_eaedc", "spm_unit", "MA", 2026),
+    ("ny_safety_net_assistance", "spm_unit", "NY", 2026),
     ("nj_property_tax_relief", "tax_unit", "NJ", 2026),
     ("ny_drive_clean_rebate", "household", "NY", 2026),
     # Property tax and rent refunds paid outside the income tax.
     ("co_ptc_rebate", "tax_unit", "CO", 2026),
     ("mn_homestead_credit_refund", "tax_unit", "MN", 2026),
+    ("mn_special_refund", "tax_unit", "MN", 2025),
     ("mt_property_tax_rebate", "tax_unit", "MT", 2024),
     ("nd_renters_refund", "tax_unit", "ND", 2026),
     ("pa_property_tax_or_rent_rebate", "tax_unit", "PA", 2026),
@@ -215,6 +223,8 @@ PROPERTY_TAX_CREDITS_IN_INCOME_TAX = {
 # instead of paying cash. Neither net income total subtracts property tax, so
 # neither counts them.
 PROPERTY_TAX_BILL_REDUCTIONS = {
+    "ar_homestead_property_tax_credit": "Ark. Code 26-26-1118(a)(1)(A): reduces "
+    "real property taxes assessed on the homestead",
     "dc_senior_disabled_property_tax_relief": "D.C. Code 47-863(b)(1): a "
     "deduction in computing real property tax liability",
     "in_blind_disabled_property_tax_credit": "IC 6-1.1-51.3-0.5: applied to "
@@ -525,7 +535,7 @@ def list_in_force(path, year):
         if isinstance(members, list)
     )
     started = [members for date, members in blocks if date <= f"{year}-01-01"]
-    return set(started[-1] if started else blocks[0][1])
+    return started[-1] if started else blocks[0][1]
 
 
 def property_tax_credit_items(year):
@@ -537,7 +547,7 @@ def property_tax_credit_items(year):
 
 
 def property_tax_refunds(year):
-    return list_in_force(STATE_LISTS / "state_property_tax_refunds.yaml", year)
+    return set(list_in_force(STATE_LISTS / "state_property_tax_refunds.yaml", year))
 
 
 @pytest.mark.parametrize("year", YEARS)
@@ -553,7 +563,21 @@ def test_every_property_tax_credit_has_one_documented_route(year):
         if name in PROPERTY_TAX_CREDITS_IN_INCOME_TAX:
             path = PACKAGE / PROPERTY_TAX_CREDITS_IN_INCOME_TAX[name]
             if path.suffix == ".yaml":
-                assert name in list_in_force(path, year), f"{year}: {path}"
+                entries = list_in_force(path, year)
+                route = name
+                if name == "wv_homestead_excess_property_tax_credit":
+                    helper = "wv_property_tax_credits_applied"
+                    if year >= 2025:
+                        route = helper
+                        application = (
+                            PACKAGE
+                            / f"variables/gov/states/wv/tax/income/credits/{helper}.py"
+                        )
+                        assert f'"{name}"' in application.read_text(), application
+                        assert name not in entries, f"{year}: {path}"
+                    else:
+                        assert helper not in entries, f"{year}: {path}"
+                assert entries.count(route) == 1, f"{year}: {path}"
             else:
                 assert f'"{name}"' in path.read_text(), path
     outside = refunds - property_tax_credit_items(year)

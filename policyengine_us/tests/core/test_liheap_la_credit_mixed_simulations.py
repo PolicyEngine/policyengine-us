@@ -27,9 +27,9 @@ OUTPUTS = (
     "il_liheap",
     "il_ihwap_categorically_eligible",
     "il_ihwap_eligible",
-    "la_school_readiness_credit",
-    "la_school_readiness_credit_non_refundable",
-    "la_school_readiness_credit_refundable",
+    "la_refundable_school_readiness_credit",
+    "la_non_refundable_school_readiness_credit_potential",
+    "la_non_refundable_school_readiness_credit",
 )
 
 
@@ -82,7 +82,8 @@ def _calculate(households):
             situation["tax_units"][f"tax_unit_{i}_{j}"] = {
                 "members": members,
                 "la_refundable_cdcc": {YEAR: credit},
-                "la_non_refundable_cdcc": {YEAR: 0},
+                "la_non_refundable_cdcc_potential": {YEAR: credit},
+                "la_income_tax_before_non_refundable_credits": {YEAR: earnings * 0.03},
             }
         for group in ("families", "spm_units", "households"):
             situation[group][f"{group}_{i}"] = {"members": household_members}
@@ -111,3 +112,66 @@ def test_households_keep_their_results_in_any_state_mix(population):
     for name in OUTPUTS:
         expected = np.concatenate([result[name] for result in isolated])
         np.testing.assert_array_equal(combined[name], expected, err_msg=name)
+
+
+def test_oh_heap_replacing_identical_disability_answers():
+    # A missing answer and an explicit no both appear as False in Core.
+    flag = "is_permanently_and_totally_disabled"
+    for counties in (("ASHTABULA", "FRANKLIN"), ("FRANKLIN", "ASHTABULA")):
+        situation = {
+            group: {}
+            for group in (
+                "people",
+                "marital_units",
+                "tax_units",
+                "families",
+                "spm_units",
+                "households",
+            )
+        }
+        for county in counties:
+            person = {
+                "age": {YEAR: 35},
+                "employment_income": {YEAR: 4_200},
+                "is_disabled": {YEAR: True},
+                "ssi": {YEAR: 0},
+            }
+            if county == "FRANKLIN":
+                person[flag] = {YEAR: False}
+            situation["people"][county] = person
+            for group in ("marital_units", "tax_units", "families"):
+                situation[group][county] = {"members": [county]}
+            situation["spm_units"][county] = {
+                "members": [county],
+                "heating_type": {YEAR: "PROPANE"},
+                "heating_expense": {YEAR: 1_200},
+                "oh_pipp_plus_enrolled": {YEAR: False},
+            }
+            situation["households"][county] = {
+                "members": [county],
+                "state_code": {YEAR: "OH"},
+                "county": {YEAR: f"{county}_COUNTY_OH"},
+            }
+
+        # 304 - 50 x 0.19 = 294.50 -> 295 in Franklin. Ashtabula gets
+        # 294.50 x 1.06 = 312.17, or 546.2975 with the 1.75 multiplier.
+        for replace, blank, northern in (
+            (False, False, 546),
+            (True, False, 312),
+            (True, True, 546),
+        ):
+            simulation = Simulation(situation=situation)
+            if replace:
+                simulation.set_input(flag, YEAR, [False, False])
+            if blank:
+                simulation.set_input(
+                    "oh_liheap_disability_defaulted",
+                    YEAR,
+                    [county == "ASHTABULA" for county in counties],
+                )
+            expected = [
+                northern if county == "ASHTABULA" else 295 for county in counties
+            ]
+            np.testing.assert_array_equal(
+                simulation.calculate("oh_liheap", YEAR), expected
+            )

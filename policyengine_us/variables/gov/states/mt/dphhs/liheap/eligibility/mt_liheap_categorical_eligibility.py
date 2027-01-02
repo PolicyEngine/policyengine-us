@@ -77,7 +77,10 @@ class mt_liheap_categorical_eligibility(Variable):
                     (spm_unit("snap", application) > 0)
                     | spm_unit("receives_snap", application)
                 )
-                & spm_unit.all(~person("is_snap_excluded_member", application))
+                & spm_unit.all(
+                    ~person("is_snap_excluded_member", application)
+                    | person("is_snap_institution_resident", application)
+                )
             )
 
             # Use the preceding month's grant and filing unit together.

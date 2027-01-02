@@ -1,4 +1,4 @@
-description: Alaska limits the Permanent Fund Dividend to people with these immigration statuses.
+description: Alaska accepts these immigration statuses for the Permanent Fund Dividend without a separate nonimmigrant domicile check.
 
 values:
   # In State v. Andrade, 23 P.3d 58 (Alaska 2001), the Alaska Supreme Court
@@ -9,8 +9,10 @@ values:
   # status under 8 U.S.C. 1101 to 1189 that lets the alien adopt the United
   # States as their domicile: an immigrant, a nonimmigrant whose status
   # requires no foreign residence, a person on indefinite parole, or a
-  # conditional permanent resident. PolicyEngine has no status for the last
-  # three, so code them as LEGAL_PERMANENT_RESIDENT.
+  # conditional permanent resident. For NONIMMIGRANT, set
+  # ak_nonimmigrant_status_allows_us_domicile if the status permits U.S.
+  # domicile. Use LEGAL_PERMANENT_RESIDENT for indefinite parole or conditional
+  # permanent residence.
   #
   # PolicyEngine leaves the other statuses out. PAROLED_ONE_YEAR does not say a
   # parole runs indefinitely, and in OAH No. 25-3180-PFD an administrative law

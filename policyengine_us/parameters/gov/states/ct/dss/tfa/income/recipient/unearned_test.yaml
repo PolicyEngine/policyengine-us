@@ -1,0 +1,12 @@
+description: Connecticut requires recipients' countable unearned income to fall below the standard of need under the Temporary Family Assistance program.
+values:
+  1997-01-01: false
+  # The recipient test appears in Connecticut TANF state plans back to 2011.
+  2011-01-01: true
+metadata:
+  unit: bool
+  period: month
+  label: Connecticut TFA recipient unearned income test
+  reference:
+    - title: Connecticut TANF State Plan 2024-2026, recipient income eligibility
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/state-plans-and-federal-reports/tanf-state-plan/ct-tanf-state-plan-2024---2026---41524-amendment.pdf#page=45

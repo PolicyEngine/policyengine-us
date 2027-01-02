@@ -1,0 +1,123 @@
+# Whose SSI waives the income test for a child. BEM 703 p. 16: the child's own,
+# or that of the child's parent or substitute parent (P/SP). Page 4 names the P/SP:
+# a parent, stepparent, foster parent or legal guardian who lives in the home, or
+# the applicant if no parent, stepparent or legal guardian does.
+
+- name: A stepparent on SSI who files apart waives the stepchild.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      stepparent: {person_id: {2026: 1}, age: {2026: 36}, weekly_hours_worked_before_lsr: {2026: 20}, receives_ssi: true}
+      parent: {person_id: {2026: 2}, age: {2026: 34}, employment_income: {2026: 120_000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      infant: {person_id: {2026: 3}, parent_1_id: {2026: 2}, age: {2026: 1}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, pre_subsidy_childcare_expenses: {2026: 30_000}}
+    marital_units:
+      couple: {members: [stepparent, parent]}
+      infant: {members: [infant]}
+    tax_units:
+      apart: {members: [stepparent]}
+      tax_unit: {members: [parent, infant]}
+    spm_units: {spm_unit: {members: [stepparent, parent, infant]}}
+    households: {household: {members: [stepparent, parent, infant], state_code: {2026: MI}}}
+  output:
+    # $120,000 / 12 = $10,000 is over the limit for three. The waived infant gets
+    # 7.15 x 90 x 26 / 12 = $1,394.25 without a contribution.
+    mi_ccap_child_income_waived: [true, false, true]
+    mi_ccap: 1_394.25
+
+- name: A grandparent on SSI waives a child whose recorded parent lives elsewhere.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent: {person_id: {2026: 1}, age: {2026: 60}, employment_income: {2026: 36_000}, weekly_hours_worked_before_lsr: {2026: 40}, receives_ssi: true}
+      child: {person_id: {2026: 2}, parent_1_id: {2026: 99}, age: {2026: 4}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, pre_subsidy_childcare_expenses: {2026: 30_000}}
+    tax_units: {tax_unit: {members: [grandparent, child]}}
+    spm_units: {spm_unit: {members: [grandparent, child]}}
+    households: {household: {members: [grandparent, child], state_code: {2026: MI}}}
+  output:
+    # No parent lives in the home, so the grandparent who applies is the P/SP.
+    # 5.05 x 90 x 26 / 12 = $984.75 without a contribution.
+    mi_ccap_child_income_waived: [true, true]
+    mi_ccap_family_contribution: 0
+    mi_ccap: 984.75
+
+- name: A grandparent on SSI doesn't waive a child whose parent lives in the home.
+  period: 2026-10
+  input:
+    people:
+      grandparent: {person_id: {2026: 1}, age: {2026: 60}, employment_income: {2026: 24_000}, weekly_hours_worked_before_lsr: {2026: 40}, receives_ssi: true}
+      mother: {person_id: {2026: 2}, parent_1_id: {2026: 1}, age: {2026: 20}, is_tax_unit_dependent: {2026: true}, weekly_hours_worked_before_lsr: {2026: 40}}
+      infant: {person_id: {2026: 3}, parent_1_id: {2026: 2}, age: {2026: 1}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, pre_subsidy_childcare_expenses: {2026: 30_000}}
+    marital_units:
+      grandparent: {members: [grandparent]}
+      mother: {members: [mother]}
+      infant: {members: [infant]}
+    tax_units: {tax_unit: {members: [grandparent, mother, infant]}}
+    spm_units: {spm_unit: {members: [grandparent, mother, infant]}}
+    households: {household: {members: [grandparent, mother, infant], state_code: {2026: MI}}}
+  output:
+    # The mother is the infant's only P/SP, and she doesn't receive SSI. The
+    # grandparent is the mother's parent, but she isn't a child in care.
+    mi_ccap_child_income_waived: [true, true, false]
+
+- name: Another adult on SSI in the home doesn't waive the child.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {person_id: {2026: 1}, age: {2026: 34}, employment_income: {2026: 36_000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      other: {person_id: {2026: 2}, age: {2026: 50}, weekly_hours_worked_before_lsr: {2026: 10}, receives_ssi: true}
+      infant: {person_id: {2026: 3}, parent_1_id: {2026: 1}, age: {2026: 1}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, pre_subsidy_childcare_expenses: {2026: 30_000}}
+    marital_units:
+      parent: {members: [parent]}
+      other: {members: [other]}
+      infant: {members: [infant]}
+    tax_units:
+      tax_unit: {members: [parent, infant]}
+      other: {members: [other]}
+    spm_units: {spm_unit: {members: [parent, other, infant]}}
+    households: {household: {members: [parent, other, infant], state_code: {2026: MI}}}
+  output:
+    # The parent doesn't receive SSI. $36,000 / 12 = $3,000 is in the $15 band
+    # for two people and for three. (7.15 x 90 - 15) x 26 / 12 = $1,361.75.
+    mi_ccap_child_income_waived: [false, true, false]
+    mi_ccap: 1_361.75
+
+- name: Zeros entered for the parent ids leave the head of the return as the parent.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 34}, parent_1_id: {2026: 0}, parent_2_id: {2026: 0}, employment_income: {2026: 120_000}, weekly_hours_worked_before_lsr: {2026: 40}, receives_ssi: true}
+      infant: {age: {2026: 1}, parent_1_id: {2026: 0}, parent_2_id: {2026: 0}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, pre_subsidy_childcare_expenses: {2026: 30_000}}
+    tax_units: {tax_unit: {members: [parent, infant]}}
+    spm_units: {spm_unit: {members: [parent, infant]}}
+    households: {household: {members: [parent, infant], state_code: {2026: MI}}}
+  output:
+    # 7.15 x 90 x 26 / 12 = $1,394.25, without an income test or a contribution.
+    mi_ccap_child_income_waived: [true, true]
+    mi_ccap: 1_394.25
+
+- name: A parent's spouse on SSI who files apart waives the child without parent ids.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      spouse: {age: {2026: 36}, weekly_hours_worked_before_lsr: {2026: 20}, receives_ssi: true}
+      parent: {age: {2026: 34}, employment_income: {2026: 120_000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      infant: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, immigration_status: {2026: CITIZEN}, pre_subsidy_childcare_expenses: {2026: 30_000}}
+    marital_units:
+      couple: {members: [spouse, parent]}
+      infant: {members: [infant]}
+    tax_units:
+      apart: {members: [spouse]}
+      tax_unit: {members: [parent, infant]}
+    spm_units: {spm_unit: {members: [spouse, parent, infant]}}
+    households: {household: {members: [spouse, parent, infant], state_code: {2026: MI}}}
+  output:
+    # The parent's spouse is the infant's other parent or stepparent. $10,000 a
+    # month is over the limit for three, and the waived infant gets
+    # 7.15 x 90 x 26 / 12 = $1,394.25 without a contribution.
+    mi_ccap_child_income_waived: [true, false, true]
+    mi_ccap: 1_394.25

@@ -1,6 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
     KEEP_CENTS,
+    ROUND_TO_CENTS,
+    counted_part,
+    is_calculated,
     round_snap_amount,
     snap_rounding,
 )
@@ -17,7 +20,9 @@ def counted_earned_income(spm_unit, period, share, rounding):
     # [0, 1]. Non-countable earners remain in the attribution base, so
     # their shares are dropped rather than reattributed to countable
     # earners.
-    countable = person("snap_countable_earner", period)
+    # Self-employment is never Federal Work-Study pay, so it counts for a
+    # participant too. Only a pupil's is excluded (7 CFR 273.9(c)(7)).
+    countable = ~person("snap_excluded_child_earner", period)
     gross_self_employment = person("snap_gross_self_employment_income_person", period)
     unit_gross = spm_unit.sum(gross_self_employment)
     unit_net = spm_unit("snap_self_employment_income_after_expense_deduction", period)
@@ -27,20 +32,41 @@ def counted_earned_income(spm_unit, period, share, rounding):
     )
     each_income = rounding.each_income
     person_each_income = spm_unit.project(each_income)
+    is_counted_whole = share == 1
+    is_only_self_employed = gross_self_employment == spm_unit.project(unit_gross)
     # Where each amount rounds, each member's part of self-employment income does.
-    counted_by_person = (
+    by_person = (
         spm_unit.project(unit_net / where(unit_gross > 0, unit_gross, 1))
         * gross_self_employment
-        * countable
-        * share
     )
+    # Where a share rounds to the cent, income without costs counts as it was entered.
+    # The ratio of net to gross, near one, would add its own storage error.
+    has_no_costs = spm_unit.project(is_calculated(unit_net, unit_gross))
+    by_person = where(
+        (person_each_income == ROUND_TO_CENTS) & has_no_costs,
+        gross_self_employment,
+        by_person,
+    )
+    counted_by_person = counted_part(by_person * countable, share, person_each_income)
     counted_self_employment = where(
         each_income == KEEP_CENTS,
         counted_self_employment,
-        spm_unit.sum(round_snap_amount(counted_by_person, person_each_income)),
+        spm_unit.sum(
+            round_snap_amount(
+                counted_by_person,
+                person_each_income,
+                is_counted_whole & is_only_self_employed,
+            )
+        ),
     )
     total = (
-        spm_unit.sum(round_snap_amount(employment * share, person_each_income))
+        spm_unit.sum(
+            round_snap_amount(
+                counted_part(employment, share, person_each_income),
+                person_each_income,
+                is_counted_whole,
+            )
+        )
         + counted_self_employment
     )
     return max_(round_snap_amount(total, rounding.amount), 0)

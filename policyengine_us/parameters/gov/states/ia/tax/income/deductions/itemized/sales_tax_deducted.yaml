@@ -1,0 +1,18 @@
+description: Iowa includes the general sales tax from federal Schedule A line 5a in its itemized deductions if this is true.
+values:
+  # For 2017 the sales tax "is not currently available" as an Iowa itemized
+  # deduction (2017 expanded instructions, line 4). Earlier years take the 2017
+  # value, because their instructions were not available to check.
+  2017-01-01: false
+  2018-01-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Iowa itemized deduction for general sales tax
+  reference:
+    - title: 2017 IA 1040 expanded instructions, Schedule A line 4
+      href: https://web.archive.org/web/20190921200725/https://tax.iowa.gov/expanded-instructions/deduction-2017
+    - title: 2018 IA 1040 expanded instructions, Schedule A line 4
+      href: https://revenue.iowa.gov/media/2228/download?inline=#page=51
+    - title: 2018 IA Schedule A, line 4b
+      href: https://revenue.iowa.gov/media/2298/download?inline=#page=1

@@ -96,3 +96,80 @@
     medicaid_income_level: 0.50
   output:
     il_hbi_income_eligible: false
+
+- name: Undocumented senior at the income limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    immigration_status: UNDOCUMENTED
+    employment_income: 12870.72
+    pension_income: 3800
+    il_aabd_expense_exemption_person: 120.72
+    state_code: IL
+    county: COOK_COUNTY_IL
+  output:
+    # 12,870.72 - 600 - 12 x 10.06 + 3,800 - 300 = 15,650.
+    il_hbi_income_eligible: true
+
+- name: Undocumented senior one cent above the income limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    immigration_status: UNDOCUMENTED
+    employment_income: 12870.72
+    pension_income: 3800.01
+    il_aabd_expense_exemption_person: 120.72
+    state_code: IL
+    county: COOK_COUNTY_IL
+  output:
+    # 12,870.72 - 600 - 12 x 10.06 + 3,800 - 300 = 15,650.
+    il_hbi_income_eligible: false
+
+- name: Undocumented senior in separate households
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0:
+        age: 70
+        immigration_status: UNDOCUMENTED
+        employment_income: 12870.72
+        pension_income: 3800
+        il_aabd_expense_exemption_person: 120.72
+      p1:
+        age: 70
+        immigration_status: UNDOCUMENTED
+        employment_income: 12870.72
+        pension_income: 3800.01
+        il_aabd_expense_exemption_person: 120.72
+    tax_units:
+      unit0: {members: [p0]}
+      unit1: {members: [p1]}
+    spm_units:
+      unit0: {members: [p0]}
+      unit1: {members: [p1]}
+    families:
+      unit0: {members: [p0]}
+      unit1: {members: [p1]}
+    marital_units:
+      unit0: {members: [p0]}
+      unit1: {members: [p1]}
+    households:
+      unit0: {members: [p0], state_code: IL, county: COOK_COUNTY_IL}
+      unit1: {members: [p1], state_code: IL, county: COOK_COUNTY_IL}
+  output:
+    # 12,870.72 - 600 - 12 x 10.06 + 3,800 - 300 = 15,650.
+    il_hbi_income_eligible: [true, false]
+
+- name: An entered senior income level takes precedence over underlying wages
+  period: 2025
+  input:
+    state_code: IL
+    age: 70
+    employment_income: 1200
+    il_hbi_senior_income_level: 1.01
+  output:
+    # The entered 101% exceeds the senior limit of 100%.
+    il_hbi_income_eligible: false

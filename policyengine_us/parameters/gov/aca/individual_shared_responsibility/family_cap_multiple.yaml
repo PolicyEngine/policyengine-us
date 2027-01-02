@@ -1,0 +1,11 @@
+description: >-
+  The IRS limits the family flat amount to this multiple of the full adult amount.
+values:
+  2014-01-01: 3
+metadata:
+  unit: /1
+  period: year
+  label: Individual shared responsibility family flat amount limit
+  reference:
+    - title: 26 U.S.C. 5000A(c)(2)(A)(ii) (2016)
+      href: https://www.govinfo.gov/content/pkg/USCODE-2016-title26/html/USCODE-2016-title26-subtitleD-chap48-sec5000A.htm

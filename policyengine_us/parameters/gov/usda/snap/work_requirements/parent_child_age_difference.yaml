@@ -1,0 +1,11 @@
+description: PolicyEngine assumes a possible parent is at least this many years older than a child when SNAP student eligibility depends on an unknown parent.
+values:
+  2010-07-01: 12
+
+metadata:
+  unit: year
+  period: year
+  label: SNAP assumed minimum parent and child age difference
+  reference:
+    - title: PolicyEngine model assumption for missing parent identifiers
+      href: https://github.com/PolicyEngine/policyengine-us/blob/dba427e04bbec5254257d582a692c4ec87e3ca37/policyengine_us/variables/gov/usda/snap/eligibility/student/meets_snap_non_parent_student_exception.py#L131-L137

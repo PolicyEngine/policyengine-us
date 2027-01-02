@@ -232,7 +232,7 @@
   input:
     state_code: MI
     age: 40
-    assessed_property_value: 150_000
+    mi_homestead_taxable_value: 150_000
     real_estate_taxes: 6_000
     mi_household_resources: 30_000
   output:

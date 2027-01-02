@@ -46,7 +46,7 @@ class hi_dependent_care_benefits(Variable):
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )
         childcare_expenses = where(
-            dependent_filer, 0, tax_unit("tax_unit_childcare_expenses", period)
+            dependent_filer, 0, tax_unit("cdcc_qualifying_childcare_expenses", period)
         )
         person = tax_unit.members
         care_expenses = person("care_expenses", period)

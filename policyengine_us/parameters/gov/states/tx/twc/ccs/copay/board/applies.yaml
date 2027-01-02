@@ -7,7 +7,9 @@ description: Texas applies the Local Workforce Development Board's own parent sh
 # sooner if it was lower. The model applies the statewide scale to every family
 # from TX3C's launch, as for a family determined then. Where no Board scale
 # was found for a period, the model applies the statewide scale instead.
-# Board scales here start with BCY 2024 (October 1, 2023), so every Board
+# Dallas's scale applies from October 1, 2019, the first date for which TWC's
+# income ranges are at hand. The other Board scales
+# apply from BCY 2024 (October 1, 2023). Each Board
 # starts false and earlier periods keep the statewide scale. Without that
 # first false, the model's backdating of each parameter's earliest value
 # to 2015 would switch a Board's scale on from 2015.
@@ -29,6 +31,7 @@ TARRANT_COUNTY:
   0000-01-01: false  # No Board chart found for October 2023 to January 2025
 DALLAS_COUNTY:
   0000-01-01: false
+  2019-10-01: true
   2023-10-01: true
   2024-10-01: true
   2025-01-01: false  # Actual effective date: 2025-01-13

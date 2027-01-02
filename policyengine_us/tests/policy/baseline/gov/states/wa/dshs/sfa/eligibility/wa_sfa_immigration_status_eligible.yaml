@@ -59,13 +59,15 @@
   output:
     wa_sfa_immigration_status_eligible: false
 
-- name: Case 8, DACA recipient is not SFA-eligible (not a qualified alien).
+- name: Case 8, DACA recipient is SFA-eligible.
   period: 2024-01
   input:
     state_code: WA
     immigration_status: DACA
   output:
-    wa_sfa_immigration_status_eligible: false
+    # DSHS: "DACA individuals may be eligible for state-funded assistance, including ABD/HEN Referral, SFA, and FAP"
+    # DACA meets the nonqualified status rule and does not qualify for TANF.
+    wa_sfa_immigration_status_eligible: true
 
 - name: Case 9, a person with temporary protected status is SFA-eligible.
   period: 2026-01

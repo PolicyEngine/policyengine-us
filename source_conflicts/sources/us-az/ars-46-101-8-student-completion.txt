@@ -1,0 +1,6 @@
+Source: https://www.azleg.gov/ars/46/00101.htm
+Retrieved: 2026-12-01
+Source SHA-256: 4a5b875f2db782dbf119461b7f49959eae8e9331d473b14ee5180021d32223f9
+Extraction: Verbatim excerpt of A.R.S. § 46-101(8), extracted from the official HTML.
+
+shall be reasonably expected to complete the program before reaching age nineteen.

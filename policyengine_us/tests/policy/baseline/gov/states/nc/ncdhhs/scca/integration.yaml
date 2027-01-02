@@ -84,6 +84,7 @@
       child1:
         age: 17
         is_disabled: true
+        nc_scca_has_documented_developmental_need: true
         is_tax_unit_dependent: true
     spm_units:
       spm_unit:
@@ -122,6 +123,7 @@
       spm_unit:
         nc_scca_countable_income: 5_199
         members: [person1, person2, child1, child2]
+        nc_scca_need_eligible: true
         spm_unit_pre_subsidy_childcare_expenses: 120_000
     households:
       household:
@@ -154,6 +156,7 @@
       spm_unit:
         nc_scca_countable_income: 5_199
         members: [person1, person2, child1, child2]
+        nc_scca_need_eligible: true
         spm_unit_pre_subsidy_childcare_expenses: 120_000
     households:
       household:
@@ -277,6 +280,7 @@
       child1:
         age: 9
         is_disabled: true
+        nc_scca_has_documented_developmental_need: true
         is_tax_unit_dependent: true
       child2:
         age: 7

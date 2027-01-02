@@ -41,7 +41,29 @@ def _baseline_simulation(simulation):
     return None
 
 
-def _align_baseline_values(baseline_sim, simulation, baseline_values):
+def _baseline_person_value(baseline_sim, simulation, variable_name, period):
+    """Read a person value without mistaking a nested branch for its root."""
+    baseline_person = baseline_sim.populations["person"]
+    # With tracing enabled a nested branch can reuse the root's name and
+    # tracer. Isolate a cold read so Core can distinguish the two frames.
+    shares_branch_frame = (
+        baseline_sim.tracer is simulation.tracer
+        and baseline_sim.branch_name == simulation.branch_name
+        and baseline_sim.get_array(variable_name, period) is None
+    )
+    if not shares_branch_frame:
+        return baseline_person(variable_name, period)
+    saved_tracer = baseline_sim.tracer
+    baseline_sim.tracer = type(saved_tracer)()
+    try:
+        return baseline_person(variable_name, period)
+    finally:
+        baseline_sim.tracer = saved_tracer
+
+
+def _align_baseline_values(
+    baseline_sim, simulation, baseline_values, *, unmatched=None
+):
     """Align baseline person values to ``simulation``, handling subsampled branches."""
     base_ids = np.asarray(baseline_sim.populations["person"].ids)
     branch_ids = np.asarray(simulation.populations["person"].ids)
@@ -54,12 +76,20 @@ def _align_baseline_values(baseline_sim, simulation, baseline_values):
     unique_ids, unique_indices = np.unique(base_ids, return_index=True)
     if len(unique_ids) != len(base_ids):
         return None
+    if len(base_ids) == 0 and unmatched is not None:
+        return np.full(len(branch_ids), unmatched, dtype=baseline_values.dtype)
     if len(branch_ids) == 0:
         return np.empty(0, dtype=baseline_values.dtype)
     pos = np.searchsorted(unique_ids, branch_ids)
     in_bounds = pos < len(unique_ids)
     matched = in_bounds & (unique_ids[np.where(in_bounds, pos, 0)] == branch_ids)
     if not np.all(matched):
+        # An unknown ID gives no evidence of buy-in eligibility. Keep the
+        # index caller’s all-or-nothing fallback unless a default is supplied.
+        if unmatched is not None:
+            aligned = np.full(len(branch_ids), unmatched, dtype=baseline_values.dtype)
+            aligned[matched] = baseline_values[unique_indices[pos[matched]]]
+            return aligned
         return None
     return baseline_values[unique_indices[pos]]
 
@@ -124,31 +154,9 @@ class medicaid_slcsp_relative_cost_index(Variable):
 
         baseline_sim = _baseline_simulation(simulation)
         if baseline_sim is not None:
-            baseline_person = baseline_sim.populations["person"]
-            # A nested branch that reuses the root's branch name (e.g.
-            # "default") shares the root's tracer when trace=True. Isolate the
-            # root evaluation on a fresh tracer if its index is cold so Core's
-            # (variable, period, branch_name) cycle check does not mistake the
-            # cross-simulation baseline lookup for a self-cycle.
-            shares_branch_frame = (
-                baseline_sim.tracer is simulation.tracer
-                and baseline_sim.branch_name == simulation.branch_name
-                and baseline_sim.get_array("medicaid_slcsp_relative_cost_index", period)
-                is None
+            baseline_values = _baseline_person_value(
+                baseline_sim, simulation, "medicaid_slcsp_relative_cost_index", period
             )
-            if shares_branch_frame:
-                saved_tracer = baseline_sim.tracer
-                baseline_sim.tracer = type(saved_tracer)()
-                try:
-                    baseline_values = baseline_person(
-                        "medicaid_slcsp_relative_cost_index", period
-                    )
-                finally:
-                    baseline_sim.tracer = saved_tracer
-            else:
-                baseline_values = baseline_person(
-                    "medicaid_slcsp_relative_cost_index", period
-                )
             aligned = _align_baseline_values(baseline_sim, simulation, baseline_values)
             if aligned is not None:
                 return aligned

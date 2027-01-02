@@ -17,3 +17,7 @@ class nv_ccdp_eligible(Variable):
         asset_eligible = spm_unit("is_ccdf_asset_eligible", period.this_year)
         activity_eligible = spm_unit("nv_ccdp_activity_eligible", period)
         return has_eligible_child & income_eligible & asset_eligible & activity_eligible
+
+    def formula_2024_07_01(spm_unit, period, parameters):
+        qualified = spm_unit.any(spm_unit.members("nv_ccdp_qualified_child", period))
+        return qualified & spm_unit("is_ccdf_asset_eligible", period.this_year)

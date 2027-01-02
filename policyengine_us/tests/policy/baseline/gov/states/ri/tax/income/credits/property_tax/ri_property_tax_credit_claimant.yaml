@@ -1,0 +1,90 @@
+- name: Separate households elect the first or second filer or leave the choice blank.
+  period: 2025
+  input:
+    people:
+      a: {age: 68, real_estate_taxes: 2_600}
+      b: {age: 68, real_estate_taxes: 2_600}
+      c: {age: 68, real_estate_taxes: 2_600}
+      d: {age: 68, real_estate_taxes: 2_600}
+      e: {age: 68, real_estate_taxes: 2_600}
+      f: {age: 68, real_estate_taxes: 2_600}
+      g: {age: 68, real_estate_taxes: 2_600}
+    tax_units:
+      u1: {members: [a], ri_property_tax_income: 12_500, ri_property_tax_credit_elected: true}
+      u2: {members: [b], ri_property_tax_income: 12_500}
+      u3: {members: [c], ri_property_tax_income: 12_500}
+      u4: {members: [d], ri_property_tax_income: 12_500, ri_property_tax_credit_elected: true}
+      u5: {members: [e], ri_property_tax_income: 12_500}
+      u6: {members: [f], ri_property_tax_income: 12_500}
+      u7: {members: [g], ri_property_tax_income: 12_500}
+    households:
+      first: {members: [a, b], state_code: RI}
+      second: {members: [c, d], state_code: RI}
+      triple: {members: [e, f, g], state_code: RI}
+  output:
+    # RI-1040H p. 3 allows one claim, on the household's costs. For two,
+    # 5,200 - 6% x 25,000 = 3,700 exceeds 695. For three, 7,800 - 6% x 37,500
+    # = 5,550 exceeds 695, once.
+    ri_property_tax_household_income: [25_000, 25_000, 25_000, 25_000, 37_500, 37_500, 37_500]
+    ri_property_tax_credit_claimant: [true, false, false, true, true, false, false]
+    ri_property_tax_credit: [695, 0, 0, 695, 695, 0, 0]
+
+- name: Age, dependency and the inclusive household ceiling restrict the choice.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 64, real_estate_taxes: 2_600}
+      b: {age: 65, real_estate_taxes: 2_600}
+      c: {age: 65, real_estate_taxes: 2_600, claimed_as_dependent_on_another_return: true}
+      d: {age: 64, real_estate_taxes: 2_600}
+      e: {age: 65, real_estate_taxes: 2_600}
+      f: {age: 65, real_estate_taxes: 2_600}
+      g: {age: 65, real_estate_taxes: 2_600}
+      h: {age: 65, real_estate_taxes: 2_600}
+    tax_units:
+      u1: {members: [a], ri_property_tax_income: 12_500, ri_property_tax_credit_elected: true}
+      u2: {members: [b], ri_property_tax_income: 12_500}
+      u3: {members: [c], ri_property_tax_income: 12_500}
+      u4: {members: [d], ri_property_tax_income: 12_500}
+      u5: {members: [e], ri_property_tax_income: 20_110}
+      u6: {members: [f], ri_property_tax_income: 20_110}
+      u7: {members: [g], ri_property_tax_income: 20_110}
+      u8: {members: [h], ri_property_tax_income: 20_111}
+    households:
+      birthday: {members: [a, b], state_code: RI}
+      neither: {members: [c, d], state_code: RI}
+      limit: {members: [e, f], state_code: RI}
+      over: {members: [g, h], state_code: RI}
+  output:
+    # Only the unclaimed 65-year-old qualifies in the first two homes.
+    # At 25,000 the cap binds. At 40,220, 5,200 - 2,413.20 = 2,786.80
+    # exceeds 695. At 40,221 both fail the household income test.
+    ri_property_tax_credit_eligible: [false, true, false, false, true, true, false, false]
+    ri_property_tax_credit: [0, 695, 0, 0, 695, 0, 0, 0]
+
+- name: The chosen filer or else the first one claims the costs of the household.
+  period: 2025
+  input:
+    people:
+      a: {age: 68, real_estate_taxes: 1_600}
+      b: {age: 68, real_estate_taxes: 2_600}
+      c: {age: 68, real_estate_taxes: 1_600}
+      d: {age: 68, real_estate_taxes: 2_600}
+      e: {age: 68, real_estate_taxes: 1_500}
+    tax_units:
+      u1: {members: [a], ri_property_tax_income: 12_500, ri_property_tax_credit_elected: true}
+      u2: {members: [b], ri_property_tax_income: 12_500}
+      u3: {members: [c], ri_property_tax_income: 12_500}
+      u4: {members: [d], ri_property_tax_income: 12_500}
+      u5: {members: [e], ri_property_tax_income: 25_000}
+    households:
+      choice: {members: [a, b], state_code: RI}
+      fallback: {members: [c, d], state_code: RI}
+      zero: {members: [e], state_code: RI}
+  output:
+    # The first two homes pay 1,600 + 2,600 = 4,200. Subtract 6% x 25,000 =
+    # 1,500, which leaves 2,700 and exceeds 695 whoever claims. The last home
+    # has 1,500 - 1,500 = 0 and no claim.
+    ri_property_tax_credit_claimant: [true, false, true, false, false]
+    ri_property_tax_credit: [695, 0, 695, 0, 0]

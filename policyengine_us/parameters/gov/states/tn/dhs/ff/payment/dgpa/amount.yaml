@@ -1,35 +1,55 @@
-description: Tennessee provides up to this Differential Grant Payment Amount (DGPA) under the Families First program, based on family size.
-
-1:
-  2008-11-01: 140
-2:
-  2008-11-01: 192
-3:
-  2008-11-01: 232
-4:
-  2008-11-01: 242
-5:
-  2008-11-01: 291
-6:
-  2008-11-01: 305
-7:
-  2008-11-01: 345
-8:
-  2008-11-01: 386
-9:
-  2008-11-01: 425
-10:
-  2008-11-01: 467
+description: Tennessee adds this amount to the standard payment for Families First assistance groups that qualify for the differential grant.
 
 metadata:
-  propagate_metadata_to_children: true
-  unit: currency-USD
+  type: single_amount
+  threshold_unit: person
+  amount_unit: currency-USD
   period: month
-  breakdown:
-    - range(1, 11)
-  breakdown_labels:
-    - Family size
-  label: Tennessee Families First Differential Grant Payment Amount
+  label: Tennessee Families First differential grant supplement
   reference:
-    - title: Tennessee Administrative Code § 1240-01-50-.20
+    - title: Tennessee Administrative Code § 1240-01-50-.20 (2008), p. 27
       href: https://publications.tnsosfiles.com/rules/1240/1240-01/1240-01-50.20081124.pdf#page=27
+    - title: 2018 Welfare Rules Databook, pp. 118–119, note 10
+      href: https://acf.gov/sites/default/files/documents/opre/2018_welfare_rules_databook_final_08_07_2019_508.pdf#page=128
+    - title: 2019 Welfare Rules Databook, Table II.A.5, Tennessee, one child with a parent on SSI
+      href: https://wrd.urban.org/sites/default/files/documents/2023-09/2019%20Welfare%20Rules%20Databook%20%28final%2010%2019%202020%29.pdf#page=137
+    - title: Tennessee Administrative Code § 1240-01-50-.20(1)(g)(3) (2018)
+      href: https://publications.tnsosfiles.com/rules/1240/1240-01/1240-01-50.20181129.pdf#page=27
+    - title: Tennessee Administrative Code § 1240-01-50-.20(1)(g)(3) (2021)
+      href: https://publications.tnsosfiles.com/rules/1240/1240-01/1240-01-50.20210701.pdf#page=27
+
+brackets:
+  - threshold:
+      2008-11-01: 1
+    amount:
+      2008-11-01: 45
+      2018-12-01: 50
+      2021-07-01: 100
+  - threshold:
+      2008-11-01: 2
+    amount:
+      2008-11-01: 50
+      2018-12-01: 50
+      2021-07-01: 100
+  - threshold:
+      2008-11-01: 3
+    amount:
+      2008-11-01: 47
+      2018-12-01: 50
+      2021-07-01: 100
+  - threshold:
+      2008-11-01: 4
+    amount:
+      2008-11-01: 16
+      2018-12-01: 50
+      2021-07-01: 100
+  - threshold:
+      2008-11-01: 5
+    amount:
+      2008-11-01: 27
+      2018-12-01: 50
+      2021-07-01: 100
+  - threshold:
+      2008-11-01: 6
+    amount:
+      2008-11-01: 0

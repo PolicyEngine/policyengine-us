@@ -14,3 +14,9 @@
     state_code: CA
   output:
     ca_mental_health_services_tax: 10_000
+
+- name: Surtax is zero at the 2026 one million dollar cutoff
+  period: 2026
+  input: {state_code: CA, filing_status: JOINT, ca_taxable_income: 1000000}
+  # 1% * ($1,000,000 - $1,000,000) = $0.
+  output: {ca_mental_health_services_tax: 0}

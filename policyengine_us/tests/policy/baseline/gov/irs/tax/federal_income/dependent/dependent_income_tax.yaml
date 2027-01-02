@@ -579,3 +579,68 @@
     # Parent's taxable income: 50,000 - 23,625 = 26,375, in the 12% bracket,
     # as is the 2,300 on top. Tax: 12% x 2,300 + 10% x 2,250 = 276 + 225.
     dependent_income_tax: [0, 0, 501]
+
+- name: A student who puts their wages and taxable dependent care benefits in an IRA owes no tax (2025)
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 47
+        employment_income: 65_000
+        is_tax_unit_head: true
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        # Box 1 wages of $3,500 plus $2,000 in box 10.
+        employment_income: 5_500
+        dependent_care_employer_benefits: 2_000
+        taxable_interest_income: 5_000
+        traditional_ira_contributions: 5_500
+    tax_units:
+      tax_unit:
+        members: [parent, student]
+    households:
+      household:
+        members: [parent, student]
+        state_code: TX
+  output:
+    # AGI: 3,500 + 2,000 + 5,000 - 5,500 = 5,000.
+    dependent_adjusted_gross_income: [0, 5_000]
+    # Earned income 5,500 + 450 = 5,950, above the AGI.
+    dependent_standard_deduction: [0, 5_950]
+    dependent_taxable_income: [0, 0]
+    dependent_income_tax: [0, 0]
+    # The student must file, so their 5,000 joins the parent's 65,000.
+    medicaid_magi: 70_000
+
+- name: A dependent's own and trust carryovers use up their collectibles gain (2025)
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 350_000
+        is_tax_unit_head: true
+      child:
+        age: 10
+        long_term_capital_gains: 30_000
+        collectibles_gain_or_loss: 3_000
+        own_long_term_capital_loss_carryover: 1_000
+        estate_or_trust_long_term_capital_loss_carryover: 2_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: TX
+  output:
+    # 28% Rate Gain Worksheet: line 1 is 3,000 and line 5 is
+    # (1,000 + 2,000), so no gain is taxed at 28 percent.
+    # Net unearned income: 30,000 - 2,700 = 27,300, at the parent's 15
+    # percent rate on long-term gains: 4,095. The other 1,350 of the child's
+    # 28,650 taxable income is long-term gain below the 0 percent limit.
+    dependent_net_unearned_income: [0, 27_300]
+    dependent_income_tax: [0, 4_095]

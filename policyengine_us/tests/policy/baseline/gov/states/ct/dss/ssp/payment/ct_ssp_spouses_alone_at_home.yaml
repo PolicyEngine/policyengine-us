@@ -1,0 +1,611 @@
+# UPM 4520.15 B-C and P-4520.05 step 3. In 2026 each spouse counts
+# $745.50 - $562 = $183.50. Before shelter, $198.55 - $183.50 = $15.05.
+# A single SSI recipient counts $994 - $562 = $432.
+
+- name: Spouses split rent only in the eight months their child is in care
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 71
+        immigration_status: CITIZEN
+        rent: 6600
+        ct_ssp_monthly_mortgage_obligation: 0
+      second:
+        age: 69
+        immigration_status: CITIZEN
+        ct_ssp_monthly_mortgage_obligation: 0
+      child:
+        age: 32
+        immigration_status: CITIZEN
+        ssi_lives_in_medical_treatment_facility: &stay {2026-01: false, 2026-02: false, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: false, 2026-12: false}
+        ssi_medicaid_pays_majority_of_care: *stay
+    marital_units:
+      main: {members: [first, second]}
+      other: {members: [child]}
+    tax_units:
+      main: {members: [first, second]}
+      other: {members: [child]}
+    spm_units:
+      main: {members: [first, second, child]}
+    households:
+      main: {members: [first, second, child], state_code: CT}
+  output:
+    # At home with child, $215.05 + $15.05. Alone, $550 / 2 exceeds $200 each.
+    # 4 * $230.10 + 8 * $430.10 = $4,361.20.
+    ct_ssp: 4361.20
+    ct_ssp_shelter_allowance:
+      2026-02: [200, 0, 0]
+      2026-03: [200, 200, 0]
+      2026-11: [200, 0, 0]
+
+- name: Spouses alone all year share unequal rents
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 70
+        immigration_status: CITIZEN
+        rent: 3600
+      second:
+        age: 69
+        immigration_status: CITIZEN
+        rent: 1200
+      child:
+        age: 35
+        immigration_status: CITIZEN
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    marital_units:
+      main: {members: [first, second]}
+      other: {members: [child]}
+    tax_units:
+      main: {members: [first, second]}
+      other: {members: [child]}
+    spm_units:
+      main: {members: [first, second, child]}
+    households:
+      main: {members: [first, second, child], state_code: CT}
+  output:
+    # ($300 + $100) / 2 = $200 each. 24 * $215.05.
+    ct_ssp: 5161.20
+
+- name: Child at home all year leaves known obligations intact
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 71
+        immigration_status: CITIZEN
+        rent: 6600
+        ct_ssp_monthly_mortgage_obligation: 0
+      second:
+        age: 69
+        immigration_status: CITIZEN
+        ct_ssp_monthly_mortgage_obligation: 0
+      child:
+        age: 32
+        immigration_status: CITIZEN
+    marital_units:
+      main: {members: [first, second]}
+      other: {members: [child]}
+    tax_units:
+      main: {members: [first, second]}
+      other: {members: [child]}
+    spm_units:
+      main: {members: [first, second, child]}
+    households:
+      main: {members: [first, second, child], state_code: CT}
+  output:
+    # 12 * ($215.05 + $15.05).
+    ct_ssp: 2761.20
+
+- name: A separate unit does not imply the special disregard
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 71
+        immigration_status: CITIZEN
+        rent: 6600
+        ct_ssp_monthly_mortgage_obligation: 0
+      second:
+        age: 69
+        immigration_status: CITIZEN
+        ct_ssp_monthly_mortgage_obligation: 0
+      roommate:
+        age: 45
+        immigration_status: CITIZEN
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        ssi_lives_in_medical_treatment_facility: *stay
+        ssi_medicaid_pays_majority_of_care: *stay
+    marital_units:
+      main: {members: [first, second]}
+      other: {members: [roommate]}
+    tax_units:
+      main: {members: [first, second]}
+      other: {members: [roommate]}
+    spm_units:
+      main: {members: [first, second]}
+      other: {members: [roommate]}
+    households:
+      main: {members: [first, second, roommate], state_code: CT}
+  output:
+    # 4 * $230.10 + 8 * $430.10 for spouses. Roommate gets 8 * ($75 - $30).
+    ct_ssp: [4361.20, 360]
+
+- name: Spouses report a roommate only in the four months at home
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 71
+        immigration_status: CITIZEN
+        rent: 6600
+        ct_ssp_monthly_mortgage_obligation: 0
+        ct_ssp_lives_with_others: &home {2026-01: true, 2026-02: true, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: true, 2026-12: true}
+      second:
+        age: 69
+        immigration_status: CITIZEN
+        ct_ssp_monthly_mortgage_obligation: 0
+        ct_ssp_lives_with_others: *home
+      roommate:
+        age: 45
+        immigration_status: CITIZEN
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        ssi_lives_in_medical_treatment_facility: *stay
+        ssi_medicaid_pays_majority_of_care: *stay
+    marital_units:
+      main: {members: [first, second]}
+      other: {members: [roommate]}
+    tax_units:
+      main: {members: [first, second]}
+      other: {members: [roommate]}
+    spm_units:
+      main: {members: [first, second]}
+      other: {members: [roommate]}
+    households:
+      main: {members: [first, second, roommate], state_code: CT}
+  output:
+    # 4 * ($230.10 + 2 * ($629.90 - $562)) + 8 * $430.10. Roommate gets 8 * $45.
+    ct_ssp: [4904.40, 360]
+
+- name: A parent and child at home are not the two spouses
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 71
+        immigration_status: CITIZEN
+        rent: 6600
+        ct_ssp_monthly_mortgage_obligation: 0
+      second:
+        age: 69
+        immigration_status: CITIZEN
+        ct_ssp_monthly_mortgage_obligation: 0
+        ssi_lives_in_medical_treatment_facility: *stay
+        ssi_medicaid_pays_majority_of_care: *stay
+      child:
+        age: 32
+        immigration_status: CITIZEN
+    marital_units:
+      main: {members: [first, second]}
+      other: {members: [child]}
+    tax_units:
+      main: {members: [first, second]}
+      other: {members: [child]}
+    spm_units:
+      main: {members: [first, second, child]}
+    households:
+      main: {members: [first, second, child], state_code: CT}
+  output:
+    # 4 * $230.10 + 8 * $45. The parent at home has $198.55 + $200 below $432.
+    ct_ssp: 1280.40
+    ct_ssp_shelter_allowance:
+      2026-03: [200, 0, 0]
+
+- name: Annual mortgage goes to the only spouse at home
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 73
+        immigration_status: CITIZEN
+      second:
+        age: 60
+        immigration_status: CITIZEN
+        ssi_lives_in_medical_treatment_facility: *stay
+        ssi_medicaid_pays_majority_of_care: *stay
+    marital_units:
+      main: {members: [first, second]}
+    tax_units:
+      main: {members: [first, second]}
+    spm_units:
+      main: {members: [first, second], mortgage_payments: 7440}
+    households:
+      main: {members: [first, second], state_code: CT}
+  output:
+    # 8 * ($197.35 + min($620, $400) - $432). No benefit when together.
+    ct_ssp: 1322.80
+    ct_ssp_shelter_allowance:
+      2026-03: [400, 0]
+
+- name: Reported monthly mortgage replaces annual estimate
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 73
+        immigration_status: CITIZEN
+        ct_ssp_monthly_mortgage_obligation: 620
+      second:
+        age: 60
+        immigration_status: CITIZEN
+        ssi_lives_in_medical_treatment_facility: *stay
+        ssi_medicaid_pays_majority_of_care: *stay
+    marital_units:
+      main: {members: [first, second]}
+    tax_units:
+      main: {members: [first, second]}
+    spm_units:
+      main: {members: [first, second], mortgage_payments: 7440}
+    households:
+      main: {members: [first, second], state_code: CT}
+  output:
+    # Reported $620 reaches the $400 cap. 8 * $165.35.
+    ct_ssp: 1322.80
+    ct_ssp_shelter_allowance:
+      2026-03: [400, 0]
+
+- name: Both spouses at home share the mortgage all year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 73
+        immigration_status: CITIZEN
+      second:
+        age: 60
+        immigration_status: CITIZEN
+    marital_units:
+      main: {members: [first, second]}
+    tax_units:
+      main: {members: [first, second]}
+    spm_units:
+      main: {members: [first, second], mortgage_payments: 7440}
+    households:
+      main: {members: [first, second], state_code: CT}
+  output:
+    # $620 / 2 capped at $200. $197.35 + $200 < $432.
+    ct_ssp: 0
+
+- name: Three adults in one unit leave the mortgage payer unknown
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 73
+        immigration_status: CITIZEN
+      second:
+        age: 60
+        immigration_status: CITIZEN
+      child:
+        age: 32
+        immigration_status: CITIZEN
+    marital_units:
+      main: {members: [first, second]}
+      other: {members: [child]}
+    tax_units:
+      main: {members: [first, second]}
+      other: {members: [child]}
+    spm_units:
+      main: {members: [first, second, child], mortgage_payments: 7440}
+    households:
+      main: {members: [first, second, child], state_code: CT}
+  output:
+    # No identifiable payer. $197.35 + $0 < $432.
+    ct_ssp: 0
+    ct_ssp_shelter_allowance:
+      2026-03: [0, 0, 0]
+
+- name: Annual mortgage of $400 per month with a spouse in care
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 73
+        immigration_status: CITIZEN
+      second:
+        age: 60
+        immigration_status: CITIZEN
+        ssi_lives_in_medical_treatment_facility: *stay
+        ssi_medicaid_pays_majority_of_care: *stay
+    marital_units:
+      main: {members: [first, second]}
+    tax_units:
+      main: {members: [first, second]}
+    spm_units:
+      main: {members: [first, second], mortgage_payments: 4800}
+    households:
+      main: {members: [first, second], state_code: CT}
+  output:
+    # 8 * ($197.35 + min($400, $400) - $432).
+    ct_ssp: 1322.80
+    ct_ssp_shelter_allowance:
+      2026-03: [400, 0]
+
+- name: Annual mortgage of $400.01 per month with a spouse in care
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 73
+        immigration_status: CITIZEN
+      second:
+        age: 60
+        immigration_status: CITIZEN
+        ssi_lives_in_medical_treatment_facility: *stay
+        ssi_medicaid_pays_majority_of_care: *stay
+    marital_units:
+      main: {members: [first, second]}
+    tax_units:
+      main: {members: [first, second]}
+    spm_units:
+      main: {members: [first, second], mortgage_payments: 4800.12}
+    households:
+      main: {members: [first, second], state_code: CT}
+  output:
+    # 8 * ($197.35 + min($400.01, $400) - $432).
+    ct_ssp: 1322.80
+    ct_ssp_shelter_allowance:
+      2026-03: [400, 0]
+
+- name: A stay in care affects only the spouses in that household
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 71, immigration_status: CITIZEN, rent: 6600, ct_ssp_monthly_mortgage_obligation: 0}
+      second: {age: 69, immigration_status: CITIZEN, ct_ssp_monthly_mortgage_obligation: 0}
+      child:
+        age: 32
+        immigration_status: CITIZEN
+        ssi_lives_in_medical_treatment_facility: *stay
+        ssi_medicaid_pays_majority_of_care: *stay
+      third: {age: 71, immigration_status: CITIZEN, rent: 6600, ct_ssp_monthly_mortgage_obligation: 0}
+      fourth: {age: 69, immigration_status: CITIZEN}
+      at_home: {age: 32, immigration_status: CITIZEN}
+    marital_units:
+      a: {members: [first, second]}
+      b: {members: [child]}
+      c: {members: [third, fourth]}
+      d: {members: [at_home]}
+    tax_units:
+      a: {members: [first, second]}
+      b: {members: [child]}
+      c: {members: [third, fourth]}
+      d: {members: [at_home]}
+    spm_units:
+      one: {members: [first, second, child]}
+      two: {members: [third, fourth, at_home]}
+    households:
+      one: {members: [first, second, child], state_code: CT}
+      two: {members: [third, fourth, at_home], state_code: CT}
+  output:
+    # 4 * $230.10 + 8 * $430.10 in the first home. 12 * $230.10 in the second.
+    ct_ssp: [4361.20, 2761.20]
+
+- name: Annual defaults leave the mortgage estimate in place
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 73
+        immigration_status: CITIZEN
+        rent: 0
+        ct_ssp_monthly_mortgage_obligation: -1
+        ct_ssp_lives_with_others: false
+        ct_ssp_joint_shelter_obligation: false
+        ssi_lives_in_medical_treatment_facility: false
+        ssi_medicaid_pays_majority_of_care: false
+      second:
+        ct_ssp_monthly_mortgage_obligation: -1
+        age: 60
+        immigration_status: CITIZEN
+        rent: 0
+        ct_ssp_lives_with_others: false
+        ct_ssp_joint_shelter_obligation: false
+        ssi_lives_in_medical_treatment_facility: false
+        ssi_medicaid_pays_majority_of_care: false
+    marital_units:
+      main: {members: [first, second]}
+    tax_units:
+      main: {members: [first, second]}
+    spm_units:
+      main: {members: [first, second], mortgage_payments: 7440}
+    households:
+      main: {members: [first, second], state_code: CT}
+  output:
+    # No report and both home. $197.35 + min($310, $200) < $432.
+    ct_ssp: 0
+    ct_ssp_shelter_allowance:
+      2026-03: [200, 200]
+
+- name: Ordinary couple living alone in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 76
+        immigration_status: CITIZEN
+        rent: 5400
+      second:
+        age: 75
+        immigration_status: CITIZEN
+        rent: 5400
+    marital_units:
+      main: {members: [first, second]}
+    tax_units:
+      main: {members: [first, second]}
+    spm_units:
+      main: {members: [first, second]}
+    households:
+      main: {members: [first, second], state_code: CT}
+  output:
+    # 24 * ($198.55 + $200 - $183.50).
+    ct_ssp: 5161.20
+
+- name: Equal halves lower the supplement of spouses with Social Security
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 71
+        immigration_status: CITIZEN
+        social_security_retirement: 9600
+        rent: 2400
+        ct_ssp_monthly_mortgage_obligation: 0
+      second:
+        age: 69
+        immigration_status: CITIZEN
+        social_security_retirement: 9600
+        ct_ssp_monthly_mortgage_obligation: 0
+      child:
+        age: 35
+        immigration_status: CITIZEN
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    marital_units:
+      main: {members: [first, second]}
+      other: {members: [child]}
+    tax_units:
+      main: {members: [first, second]}
+      other: {members: [child]}
+    spm_units:
+      main: {members: [first, second, child]}
+    households:
+      main: {members: [first, second, child], state_code: CT}
+  output:
+    # Each counts $800 - $562 = $238. 24 * ($198.55 + $200 / 2 - $238).
+    ct_ssp: 1453.20
+
+- name: Annual mortgage goes to the spouse at home when the other is in care all year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 73
+        immigration_status: CITIZEN
+      second:
+        age: 60
+        immigration_status: CITIZEN
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    marital_units:
+      main: {members: [first, second]}
+    tax_units:
+      main: {members: [first, second]}
+    spm_units:
+      main: {members: [first, second], mortgage_payments: 7440}
+    households:
+      main: {members: [first, second], state_code: CT}
+  output:
+    # 12 * ($197.35 + min($620, $400) - $432).
+    ct_ssp: 1984.20
+
+- name: SSI spouses split $200 rent with their adult child in care throughout 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input: &low_rent_ssi
+    people:
+      first:
+        age: 71
+        immigration_status: CITIZEN
+        rent: 2400
+        ct_ssp_monthly_mortgage_obligation: 0
+      second:
+        age: 69
+        immigration_status: CITIZEN
+        ct_ssp_monthly_mortgage_obligation: 0
+      child:
+        age: 32
+        immigration_status: CITIZEN
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    marital_units:
+      couple: {members: [first, second]}
+      other: {members: [child]}
+    tax_units:
+      couple: {members: [first, second]}
+      other: {members: [child]}
+    spm_units:
+      home: {members: [first, second, child]}
+    households:
+      home: {members: [first, second, child], state_code: CT}
+  output:
+    ct_ssp_shelter_allowance: {2015-01: [100, 100, 0]}
+    # 24 * (171.10 + 100 - 550 + 337)
+    ct_ssp: 1394.40
+
+- name: SSI spouses split $200 rent with their adult child in care throughout 2018
+  period: 2018
+  absolute_error_margin: 0.01
+  input: *low_rent_ssi
+  output:
+    ct_ssp_shelter_allowance: {2018-01: [100, 100, 0]}
+    # 24 * (171.10 + 100 - 562.5 + 339)
+    ct_ssp: 1142.40
+
+- name: SSI spouses split $200 rent with their adult child in care throughout 2023
+  period: 2023
+  absolute_error_margin: 0.01
+  input: *low_rent_ssi
+  output:
+    ct_ssp_shelter_allowance: {2023-01: [100, 100, 0]}
+    # 24 * (181.65 + 100 - 685.5 + 482)
+    ct_ssp: 1875.60
+
+- name: SSI spouses split $200 rent with their adult child in care throughout 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input: *low_rent_ssi
+  output:
+    ct_ssp_shelter_allowance: {2024-01: [100, 100, 0]}
+    # 24 * (181.65 + 100 - 707.5 + 511)
+    ct_ssp: 2043.60
+
+- name: SSI spouses split $200 rent with their adult child in care throughout 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input: *low_rent_ssi
+  output:
+    ct_ssp_shelter_allowance: {2025-01: [100, 100, 0]}
+    # 18 * (181.65 + 100 - 725 + 535) + 6 * (198.55 + 100 - 725 + 535)
+    ct_ssp: 2301
+
+- name: SSI spouses split $200 rent with their adult child in care throughout 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input: *low_rent_ssi
+  output:
+    ct_ssp_shelter_allowance: {2026-01: [100, 100, 0]}
+    # 24 * (198.55 + 100 - 745.5 + 562)
+    ct_ssp: 2761.20

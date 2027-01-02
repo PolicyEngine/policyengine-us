@@ -1,0 +1,19 @@
+description: DC General Assistance for Children payment level by assistance unit size.
+values:
+  2022-10-01: [0, 437, 545, 696, 851, 983, 1155, 1325, 1463, 1612, 1750, 1845, 1986, 2075, 2188, 2273, 2389, 2617, 2679, 2731]
+  # Calculated under § 4-205.52(d-1)(2), not copied from a published table.
+  # Annual means in policyengine_us/parameters/gov/bls/cpi/cpi_u_nsa.yaml
+  # give 8.0% for 2022. Multiply each prior payment by 1.08 and truncate.
+  # Repeating with 4.1% for 2023 matches all 19 published FY2025 payments.
+  2023-10-01: [0, 471, 588, 751, 919, 1061, 1247, 1431, 1580, 1740, 1890, 1992, 2144, 2241, 2363, 2454, 2580, 2826, 2893, 2949]
+metadata:
+  unit: list
+  period: month
+  label: DC GAC payment level
+  reference:
+    - title: 29 DCMR § 7200.1, adopted rule R0052462
+      href: https://dcregs.dc.gov/Common/DCMR/RuleDetail.aspx?RuleId=R0052462
+    - title: D.C. Code § 4-205.52(d-1)(2)
+      href: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.52#(d-1)
+    - title: 29 DCMR § 7200.1, FY2025 final rule
+      href: https://dcregs.dc.gov/Common/NoticeDetail.aspx?NoticeId=N142377

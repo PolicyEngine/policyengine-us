@@ -1464,8 +1464,9 @@
     is_medically_needy_for_medicaid: [true, false]
     medicaid_category: [MEDICALLY_NEEDY, ADULT]
 
-# SSI deems (20,000 - 780) / 2 = 9,610 and the adjustment removes it, so the result
-# matches Case 50: 19,760 + 9,610 - 9,610 - 14,000 = 5,760, within 6,264.
+# SSI deems nothing at the $30 facility rate (20 CFR 416.1163(f)(5)), though the
+# spouse's wages are above its threshold, so there is nothing to adjust and the result
+# matches Case 50: 19,760 - 14,000 = 5,760, within 6,264.
 - name: Case 51, a facility resident has no spouse income counted above SSI's threshold.
   period: 2026
   absolute_error_margin: 0.01
@@ -1492,10 +1493,10 @@
         members: [person1, person2]
         state_code: MA
   output:
-    is_ssi_spousal_deeming_applies: [true, false]
+    is_ssi_spousal_deeming_applies: [false, false]
     medicaid_medically_needy_uses_couple_standard: [false, false]
     medicaid_medically_needy_income_limit: [6_264, 6_264]
-    medicaid_medically_needy_income_from_spouse: [-9_610, 0]
+    medicaid_medically_needy_income_from_spouse: [0, 0]
     is_medically_needy_for_medicaid: [true, false]
     medicaid_category: [MEDICALLY_NEEDY, NONE]
 
@@ -2040,3 +2041,554 @@
   output:
     medicaid_medically_needy_ssi_countable_income_monthly:
       2026-01: [0, 0, 0]
+
+# 42 CFR 435.602(a)(2)(iii): "When a couple ceases to live together, the agency
+# must count only the income of the individual spouse". 55 Pa. Code Chapter 178,
+# Appendix A: "One person…$2,400".
+- name: Pennsylvania tests spouses split by a care home one by one for the medically needy group
+  period: 2026
+  input:
+    people:
+      # 400 - 20 = 380 <= 425. Savings above 2,000 end the supplement.
+      resident_1: {age: 70, taxable_private_pension_income: 4_800, bank_account_assets: 2_300, pa_ssp_care_home: PERSONAL_CARE}
+      # The spouse at home keeps Medicaid: 1,300 - 20 = 1,280 <= 1,330.
+      home_1: {age: 70, taxable_private_pension_income: 15_600}
+      resident_2: {age: 70, taxable_private_pension_income: 4_800, bank_account_assets: 2_000.01, pa_ssp_care_home: PERSONAL_CARE}
+      home_2: {age: 70, taxable_private_pension_income: 15_600}
+      resident_3: {age: 70, taxable_private_pension_income: 4_800, bank_account_assets: 2_400.00, pa_ssp_care_home: PERSONAL_CARE}
+      home_3: {age: 70, taxable_private_pension_income: 15_600}
+      resident_4: {age: 70, taxable_private_pension_income: 4_800, bank_account_assets: 2_400.01, pa_ssp_care_home: PERSONAL_CARE}
+      home_4: {age: 70, taxable_private_pension_income: 15_600}
+      # 1,750 - 20 - 1,500 = 230 <= 425. The other spouse: 980 < 1,633.30.
+      patient: {age: 70, taxable_private_pension_income: 21_000, other_medical_expenses: 18_000, pa_ssp_care_home: PERSONAL_CARE}
+      patient_spouse: {age: 70, taxable_private_pension_income: 12_000, pa_ssp_care_home: PERSONAL_CARE}
+      # The savings can also belong to the spouse at home: 380 <= 425.
+      resident_5: {age: 70, taxable_private_pension_income: 15_600, pa_ssp_care_home: PERSONAL_CARE}
+      home_5: {age: 70, taxable_private_pension_income: 4_800, bank_account_assets: 2_300}
+    marital_units:
+      m1: {members: [resident_1, home_1]}
+      m2: {members: [resident_2, home_2]}
+      m3: {members: [resident_3, home_3]}
+      m4: {members: [resident_4, home_4]}
+      m5: {members: [patient, patient_spouse]}
+      m6: {members: [resident_5, home_5]}
+    tax_units:
+      t1: {members: [resident_1, home_1]}
+      t2: {members: [resident_2, home_2]}
+      t3: {members: [resident_3, home_3]}
+      t4: {members: [resident_4, home_4]}
+      t5: {members: [patient, patient_spouse]}
+      t6: {members: [resident_5, home_5]}
+    households:
+      h1: {members: [resident_1, home_1], state_code: PA}
+      h2: {members: [resident_2, home_2], state_code: PA}
+      h3: {members: [resident_3, home_3], state_code: PA}
+      h4: {members: [resident_4, home_4], state_code: PA}
+      h5: {members: [patient, patient_spouse], state_code: PA}
+      h6: {members: [resident_5, home_5], state_code: PA}
+  output:
+    is_medically_needy_for_medicaid:
+      [true, false, true, false, true, false, false, false, true, false, false, true]
+    medicaid_category:
+      [
+        MEDICALLY_NEEDY, SENIOR_OR_DISABLED,
+        MEDICALLY_NEEDY, SENIOR_OR_DISABLED,
+        MEDICALLY_NEEDY, SENIOR_OR_DISABLED,
+        NONE, SENIOR_OR_DISABLED,
+        MEDICALLY_NEEDY, SSI_RECIPIENT,
+        SSI_RECIPIENT, MEDICALLY_NEEDY,
+      ]
+
+# MA Handbook 361.51: a cost "may be for someone other than a member of the
+# applicant/recipient group. The CAO must use the expense only if a member is held
+# legally responsible for payment." Here the costs that each spouse owes are entered.
+- name: Pennsylvania deducts one spouse's medical costs from both incomes only while the couple counts together
+  period: 2026
+  input:
+    people:
+      # At home together: 900 + 1,400 - 20 - 3,000 is below 442.
+      husband: {age: 70, taxable_private_pension_income: 10_800, other_medical_expenses: 36_000, medicaid_medically_needy_medical_expenses: 36_000}
+      wife: {age: 70, taxable_private_pension_income: 16_800, medicaid_medically_needy_medical_expenses: 0}
+      # Split by a care home: 880 < 1,633.30, and 1,380 is above 1,330 and 425.
+      resident: {age: 70, taxable_private_pension_income: 10_800, other_medical_expenses: 36_000, medicaid_medically_needy_medical_expenses: 36_000, pa_ssp_care_home: PERSONAL_CARE}
+      at_home: {age: 70, taxable_private_pension_income: 16_800, medicaid_medically_needy_medical_expenses: 0}
+      # The spouse at home with costs of her own: 1,380 - 1,000 = 380 <= 425.
+      other_resident: {age: 70, taxable_private_pension_income: 10_800, medicaid_medically_needy_medical_expenses: 0, pa_ssp_care_home: PERSONAL_CARE}
+      other_at_home: {age: 70, taxable_private_pension_income: 16_800, other_medical_expenses: 12_000, medicaid_medically_needy_medical_expenses: 12_000}
+      # The spouse at home is held responsible for the resident's costs.
+      treated: {age: 70, taxable_private_pension_income: 10_800, other_medical_expenses: 36_000, medicaid_medically_needy_medical_expenses: 0, pa_ssp_care_home: PERSONAL_CARE}
+      responsible: {age: 70, taxable_private_pension_income: 16_800, medicaid_medically_needy_medical_expenses: 36_000}
+    marital_units:
+      m1: {members: [husband, wife]}
+      m2: {members: [resident, at_home]}
+      m3: {members: [other_resident, other_at_home]}
+      m4: {members: [treated, responsible]}
+    tax_units:
+      t1: {members: [husband, wife]}
+      t2: {members: [resident, at_home]}
+      t3: {members: [other_resident, other_at_home]}
+      t4: {members: [treated, responsible]}
+    households:
+      h1: {members: [husband, wife], state_code: PA}
+      h2: {members: [resident, at_home], state_code: PA}
+      h3: {members: [other_resident, other_at_home], state_code: PA}
+      h4: {members: [treated, responsible], state_code: PA}
+  output:
+    medicaid_category: [MEDICALLY_NEEDY, MEDICALLY_NEEDY, SSI_RECIPIENT, NONE, SSI_RECIPIENT, MEDICALLY_NEEDY, SSI_RECIPIENT, MEDICALLY_NEEDY]
+
+# The same families without that entry. Nothing says whether the spouse at home
+# is held responsible, so the couple's result stays where those costs decide.
+- name: Pennsylvania keeps the couple test where only the other spouse's medical costs decide
+  period: 2026
+  input:
+    people:
+      resident: {age: 70, taxable_private_pension_income: 10_800, other_medical_expenses: 36_000, pa_ssp_care_home: PERSONAL_CARE}
+      at_home: {age: 70, taxable_private_pension_income: 16_800}
+      # 880 + 1,380 - 1,800 = 460 is above the couple's 442.
+      low_costs_resident: {age: 70, taxable_private_pension_income: 10_800, other_medical_expenses: 21_600, pa_ssp_care_home: PERSONAL_CARE}
+      low_costs_at_home: {age: 70, taxable_private_pension_income: 16_800}
+      # Savings above 2,400 are too much for one person, whoever owes the costs.
+      savings_resident: {age: 70, taxable_private_pension_income: 10_800, other_medical_expenses: 36_000, pa_ssp_care_home: PERSONAL_CARE}
+      savings_at_home: {age: 70, taxable_private_pension_income: 16_800, bank_account_assets: 2_500}
+      # 1,680 - 1,250 = 430 is within the couple's 442 but above one person's 425.
+      income_resident: {age: 70, other_medical_expenses: 15_000, pa_ssp_care_home: PERSONAL_CARE}
+      income_at_home: {age: 70, taxable_private_pension_income: 20_400}
+    marital_units:
+      m1: {members: [resident, at_home]}
+      m2: {members: [low_costs_resident, low_costs_at_home]}
+      m3: {members: [savings_resident, savings_at_home]}
+      m4: {members: [income_resident, income_at_home]}
+    tax_units:
+      t1: {members: [resident, at_home]}
+      t2: {members: [low_costs_resident, low_costs_at_home]}
+      t3: {members: [savings_resident, savings_at_home]}
+      t4: {members: [income_resident, income_at_home]}
+    households:
+      h1: {members: [resident, at_home], state_code: PA}
+      h2: {members: [low_costs_resident, low_costs_at_home], state_code: PA}
+      h3: {members: [savings_resident, savings_at_home], state_code: PA}
+      h4: {members: [income_resident, income_at_home], state_code: PA}
+  output:
+    medicaid_category: [SSI_RECIPIENT, MEDICALLY_NEEDY, SSI_RECIPIENT, NONE, SSI_RECIPIENT, NONE, SSI_RECIPIENT, NONE]
+
+# Here the couple's supplement or Healthy Horizons limit takes the spouse who has no
+# costs, and the couple's medically needy limit doesn't. Nobody entered who owes them.
+- name: Pennsylvania keeps the couple's result in other groups where only the other spouse's medical costs decide
+  period: 2026
+  input:
+    people:
+      # Alone 1,780 - 1,400 = 380 <= 425 only if this spouse owes the costs. The
+      # couple: 2,080 is below the supplement's 1,491 + (1,347.40 + 33.30) / 2 = 2,181.35.
+      supplement_payer: {age: 70, taxable_private_pension_income: 21_600, pa_ssp_care_home: DOMICILIARY_CARE}
+      supplement_patient: {age: 70, taxable_private_pension_income: 3_600, other_medical_expenses: 16_800}
+      # In a personal care home the supplement counts each spouse alone, so the couple
+      # has no result to keep: 1,780 > 1,633.30 and 1,780 + 280 - 1,400 = 660 > 442.
+      personal_care_payer: {age: 70, taxable_private_pension_income: 21_600, pa_ssp_care_home: PERSONAL_CARE}
+      personal_care_patient: {age: 70, taxable_private_pension_income: 3_600, other_medical_expenses: 16_800, pa_ssp_care_home: PERSONAL_CARE}
+      # Wages of 3,100 a month: (3,100 - 85) / 2 = 1,507.50. Gross wages are above
+      # the supplement group's 3 * 994 = 2,982. The couple is within 1,803.33.
+      horizons_payer: {age: 70, employment_income: 37_200}
+      horizons_patient: {age: 70, other_medical_expenses: 13_200, pa_ssp_care_home: PERSONAL_CARE}
+      # Wages of 3,800 are above both limits, so the couple has no result to keep.
+      # The Medicare Savings Programs count this spouse alone, (3,800 - 85) / 2 =
+      # 1,857.50, so the Part B premium of 202.90 is the spouse's own cost. Alone
+      # 1,857.50 - 202.90 - 1,300 = 354.60 <= 425 only if this spouse owes the
+      # other's costs. The couple: 2,037.50 - 202.90 - 1,300 = 534.60 > 442.
+      gross_payer: {age: 70, employment_income: 45_600}
+      gross_patient: {age: 70, taxable_private_pension_income: 2_400, other_medical_expenses: 15_600, pa_ssp_care_home: PERSONAL_CARE}
+    marital_units:
+      m1: {members: [supplement_payer, supplement_patient]}
+      m2: {members: [personal_care_payer, personal_care_patient]}
+      m3: {members: [horizons_payer, horizons_patient]}
+      m4: {members: [gross_payer, gross_patient]}
+    tax_units:
+      t1: {members: [supplement_payer, supplement_patient]}
+      t2: {members: [personal_care_payer, personal_care_patient]}
+      t3: {members: [horizons_payer, horizons_patient]}
+      t4: {members: [gross_payer, gross_patient]}
+    households:
+      h1: {members: [supplement_payer, supplement_patient], state_code: PA}
+      h2: {members: [personal_care_payer, personal_care_patient], state_code: PA}
+      h3: {members: [horizons_payer, horizons_patient], state_code: PA}
+      h4: {members: [gross_payer, gross_patient], state_code: PA}
+  output:
+    medicaid_category: [MEDICALLY_NEEDY, SSI_RECIPIENT, NONE, SSI_RECIPIENT, MEDICALLY_NEEDY, SSI_RECIPIENT, NONE, SSI_RECIPIENT]
+
+- name: Pennsylvania follows the entry of who owes the other spouse's medical costs
+  period: 2026
+  input:
+    people:
+      # The first family of the case above. Here only the patient owes the costs.
+      payer_1: {age: 70, taxable_private_pension_income: 21_600, medicaid_medically_needy_medical_expenses: 0, pa_ssp_care_home: DOMICILIARY_CARE}
+      patient_1: {age: 70, taxable_private_pension_income: 3_600, other_medical_expenses: 16_800, medicaid_medically_needy_medical_expenses: 16_800}
+      # The second family. The other spouse is held responsible: 1,780 - 1,400 = 380.
+      payer_2: {age: 70, taxable_private_pension_income: 21_600, medicaid_medically_needy_medical_expenses: 16_800, pa_ssp_care_home: PERSONAL_CARE}
+      patient_2: {age: 70, taxable_private_pension_income: 3_600, other_medical_expenses: 16_800, medicaid_medically_needy_medical_expenses: 0, pa_ssp_care_home: PERSONAL_CARE}
+    marital_units:
+      m1: {members: [payer_1, patient_1]}
+      m2: {members: [payer_2, patient_2]}
+    tax_units:
+      t1: {members: [payer_1, patient_1]}
+      t2: {members: [payer_2, patient_2]}
+    households:
+      h1: {members: [payer_1, patient_1], state_code: PA}
+      h2: {members: [payer_2, patient_2], state_code: PA}
+  output:
+    medicaid_category: [NONE, SSI_RECIPIENT, MEDICALLY_NEEDY, SSI_RECIPIENT]
+
+# Hawaii's 2,000 individual asset limit: 178.57 + 1,547.79 + 273.64 =
+# 2,000.00. The float32 balances add to 2,000.0001 unless rounded to cents.
+- name: Three accounts that total exactly the Hawaii limit pass
+  period: 2026
+  input:
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    is_in_medicaid_medically_needy_category: true
+    is_adult_for_medicaid: false
+    is_optional_senior_or_disabled_for_medicaid: false
+    ssi_countable_income: 0
+    bank_account_assets: 178.57
+    stock_assets: 1_547.79
+    bond_assets: 273.64
+    state_code: HI
+  output:
+    is_medically_needy_for_medicaid: true
+
+# 178.57 + 1,547.79 + 273.65 = 2,000.01, a cent over the limit.
+- name: Three accounts a cent over the Hawaii limit fail
+  period: 2026
+  input:
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    is_in_medicaid_medically_needy_category: true
+    is_adult_for_medicaid: false
+    is_optional_senior_or_disabled_for_medicaid: false
+    ssi_countable_income: 0
+    bank_account_assets: 178.57
+    stock_assets: 1_547.79
+    bond_assets: 273.65
+    state_code: HI
+  output:
+    is_medically_needy_for_medicaid: false
+
+
+# A child's resources include the SSI parental share (Cases 5 and 6). The
+# first child's own income is too high for SSI, as in Case 5, so they don't
+# count in the division but are still deemed the share the three SSI-eligible
+# siblings divide (SI 01330.200 B, which sets no rounding rule for a share).
+# The parent's 2,100 is 100 over the SSI individual allowance, so the share
+# is 100 / 3 = 33.3333. The first child's 1,966.67 in one account plus the
+# share is 2,000.0033, over Massachusetts's 2,000 limit. The siblings receive
+# SSI, so they qualify through that pathway instead; the parent's 80,000 of
+# wages keeps the children out of the MAGI child groups.
+- name: A fractional parental share counts against a disabled child's asset limit
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        is_parent: true
+        employment_income_before_lsr: 80_000
+        bank_account_assets: 2_100
+      child1:
+        age: 8
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        ssi_countable_income: 21_358
+        medicaid_medically_needy_medical_expenses: 16_000
+        is_optional_senior_or_disabled_for_medicaid: false
+        bank_account_assets: 1_966.67
+      child2:
+        age: 10
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        ssi_countable_income: 0
+        is_optional_senior_or_disabled_for_medicaid: false
+      child3:
+        age: 12
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        ssi_countable_income: 0
+        is_optional_senior_or_disabled_for_medicaid: false
+      child4:
+        age: 14
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        ssi_countable_income: 0
+        is_optional_senior_or_disabled_for_medicaid: false
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2, child3, child4]
+    marital_units:
+      parent_unit:
+        members: [parent]
+      child1_unit:
+        members: [child1]
+      child2_unit:
+        members: [child2]
+      child3_unit:
+        members: [child3]
+      child4_unit:
+        members: [child4]
+    households:
+      household:
+        members: [parent, child1, child2, child3, child4]
+        state_code: MA
+  output:
+    ssi_resources_deemed_from_ineligible_parent:
+      2026-01: [0, 33.3333, 33.3333, 33.3333, 33.3333]
+    is_medically_needy_for_medicaid: [false, false, false, false, false]
+
+# With four SSI-eligible siblings the parent's 100 of excess divides as 25
+# each. The first child's 178.57 + 1,522.79 + 273.64 = 1,975.00 plus 25 is
+# 2,000.00, at the limit, and income 21,358 - 16,000 = 5,358 <= 6,264 as in
+# Case 5. That child's float32 balances add to 1,975.0001 unless rounded to
+# cents.
+- name: A child qualifies when accounts and a whole-cent parental share reach the asset limit
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        is_parent: true
+        employment_income_before_lsr: 80_000
+        bank_account_assets: 2_100
+      child1:
+        age: 8
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        ssi_countable_income: 21_358
+        medicaid_medically_needy_medical_expenses: 16_000
+        is_optional_senior_or_disabled_for_medicaid: false
+        bank_account_assets: 178.57
+        stock_assets: 1_522.79
+        bond_assets: 273.64
+      child2:
+        age: 10
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        ssi_countable_income: 0
+        is_optional_senior_or_disabled_for_medicaid: false
+      child3:
+        age: 12
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        ssi_countable_income: 0
+        is_optional_senior_or_disabled_for_medicaid: false
+      child4:
+        age: 14
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        ssi_countable_income: 0
+        is_optional_senior_or_disabled_for_medicaid: false
+      child5:
+        age: 16
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        ssi_countable_income: 0
+        is_optional_senior_or_disabled_for_medicaid: false
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2, child3, child4, child5]
+    marital_units:
+      parent_unit:
+        members: [parent]
+      child1_unit:
+        members: [child1]
+      child2_unit:
+        members: [child2]
+      child3_unit:
+        members: [child3]
+      child4_unit:
+        members: [child4]
+      child5_unit:
+        members: [child5]
+    households:
+      household:
+        members: [parent, child1, child2, child3, child4, child5]
+        state_code: MA
+  output:
+    ssi_resources_deemed_from_ineligible_parent:
+      2026-01: [0, 25, 25, 25, 25, 25]
+    is_medically_needy_for_medicaid: [false, true, false, false, false, false]
+
+# The parent's 2,100.01 is 100.01 over the SSI individual allowance, all
+# deemed to the only child, whose own income is too high for SSI. The
+# child's 1,899.99 plus 100.01 is exactly 2,000.00, at the limit.
+- name: A child qualifies when a stored parental share reaches the asset limit
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        is_parent: true
+        employment_income_before_lsr: 80_000
+        bank_account_assets: 2_100.01
+      child1:
+        age: 8
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        ssi_countable_income: 21_358
+        medicaid_medically_needy_medical_expenses: 16_000
+        is_optional_senior_or_disabled_for_medicaid: false
+        bank_account_assets: 1_899.99
+    tax_units:
+      tax_unit:
+        members: [parent, child1]
+    marital_units:
+      parent_unit:
+        members: [parent]
+      child1_unit:
+        members: [child1]
+    households:
+      household:
+        members: [parent, child1]
+        state_code: MA
+  output:
+    ssi_resources_deemed_from_ineligible_parent:
+      2026-01: [0, 100.01]
+    is_medically_needy_for_medicaid: [false, true]
+
+# (101,114.01 - 2,000) / 3 = 33,038.00333..., above the 33,038 cap.
+# The first child fails the SSI income test and receives the same share.
+- name: New York counts a parental share fractionally above the asset limit
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        is_parent: true
+        employment_income_before_lsr: 80_000
+        bank_account_assets: 101_114.01
+      child1:
+        age: 8
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        ssi_countable_income: 21_358
+        medicaid_medically_needy_medical_expenses: 16_000
+        is_optional_senior_or_disabled_for_medicaid: false
+      child2:
+        age: 10
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        ssi_countable_income: 0
+        is_optional_senior_or_disabled_for_medicaid: false
+      child3:
+        age: 12
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        ssi_countable_income: 0
+        is_optional_senior_or_disabled_for_medicaid: false
+      child4:
+        age: 14
+        is_tax_unit_dependent: true
+        is_ssi_disabled: true
+        ssi_countable_income: 0
+        is_optional_senior_or_disabled_for_medicaid: false
+    tax_units:
+      tax_unit:
+        members: [parent, child1, child2, child3, child4]
+    marital_units:
+      parent_unit:
+        members: [parent]
+      child1_unit:
+        members: [child1]
+      child2_unit:
+        members: [child2]
+      child3_unit:
+        members: [child3]
+      child4_unit:
+        members: [child4]
+    households:
+      household:
+        members: [parent, child1, child2, child3, child4]
+        state_code: NY
+  output:
+    is_medically_needy_for_medicaid: [false, false, false, false, false]
+
+# 709.44 + 2,290.56 = 3,000.00, at the couple limit. The two stored balances
+# add to a fraction of a cent more unless rounded to cents.
+- name: Two balances that total exactly the couple limit pass
+  period: 2026
+  input:
+    people:
+      first:
+        age: 50
+        is_tax_unit_head: true
+        bank_account_assets: 709.44
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        is_in_medicaid_medically_needy_category: true
+        is_adult_for_medicaid: false
+        is_optional_senior_or_disabled_for_medicaid: false
+        ssi_countable_income: 0
+      second:
+        age: 48
+        is_tax_unit_spouse: true
+        bank_account_assets: 2_290.56
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        is_in_medicaid_medically_needy_category: true
+        is_adult_for_medicaid: false
+        is_optional_senior_or_disabled_for_medicaid: false
+        ssi_countable_income: 0
+    tax_units:
+      couple:
+        members: [first, second]
+    marital_units:
+      couple:
+        members: [first, second]
+    spm_units:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: HI
+  output:
+    is_medically_needy_for_medicaid: [true, true]
+
+# 709.44 + 2,290.57 = 3,000.01, a cent over the limit.
+- name: Two balances a cent over the couple limit fail
+  period: 2026
+  input:
+    people:
+      first:
+        age: 50
+        is_tax_unit_head: true
+        bank_account_assets: 709.44
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        is_in_medicaid_medically_needy_category: true
+        is_adult_for_medicaid: false
+        is_optional_senior_or_disabled_for_medicaid: false
+        ssi_countable_income: 0
+      second:
+        age: 48
+        is_tax_unit_spouse: true
+        bank_account_assets: 2_290.57
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        is_in_medicaid_medically_needy_category: true
+        is_adult_for_medicaid: false
+        is_optional_senior_or_disabled_for_medicaid: false
+        ssi_countable_income: 0
+    tax_units:
+      couple:
+        members: [first, second]
+    marital_units:
+      couple:
+        members: [first, second]
+    spm_units:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: HI
+  output:
+    is_medically_needy_for_medicaid: [false, false]

@@ -1,0 +1,349 @@
+# PA-1000 line 8, DFO-03 pp. 38–39. The rent cap is 20% of $10,000 = $2,000.
+- name: A sale loss cannot reduce either wage
+  period: 2026
+  # 8,000 + 44,000 + max(0, 44,000 - 44,000 - 44,000) = 52,000 > 50,080, so $0.
+  input:
+    people:
+      renter: {age: 70, ssi: 0, pa_ssp: 0, employment_income: 8_000, rent: 10_000}
+      renter_spouse:
+        age: 64
+        ssi: 0
+        pa_ssp: 0
+        employment_income: 44_000
+        long_term_capital_gains: 44_000
+        short_term_capital_gains: -44_000
+        pa_property_tax_or_rent_rebate_property_sales_while_apart: 44_000
+    tax_units:
+      renter: {members: [renter, renter_spouse], filing_status: JOINT}
+    marital_units:
+      renter: {members: [renter, renter_spouse]}
+    households:
+      renter: {members: [renter, renter_spouse], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [52_000]
+    pa_property_tax_or_rent_rebate: [0]
+
+- name: A loss leaves municipal interest intact
+  period: 2026
+  # 15,000 + 3,000 + max(0, 1,000 - 4,000) = 18,000, in the $460 band.
+  # The separate spouse counts 15,000 plus the full-year interest and net gain
+  # (19,000 with interest or 15,000 with a net loss). The child counts only $30,000.
+  # Only the 70-year-olds pay rent. The others receive $0.
+  input:
+    people:
+      joint: {age: 70, ssi: 0, pa_ssp: 0, employment_income: 15_000, rent: 10_000}
+      joint_spouse:
+        age: 64
+        ssi: 0
+        pa_ssp: 0
+        employment_income: 0
+        long_term_capital_gains: 4_000
+        short_term_capital_gains: -3_000
+        tax_exempt_interest_income: 3_000
+        pa_property_tax_or_rent_rebate_property_sales_while_apart: 4_000
+      separate: {age: 70, ssi: 0, pa_ssp: 0, employment_income: 15_000, rent: 10_000}
+      separate_spouse:
+        age: 64
+        ssi: 0
+        pa_ssp: 0
+        employment_income: 0
+        long_term_capital_gains: 4_000
+        short_term_capital_gains: -3_000
+        tax_exempt_interest_income: 3_000
+        pa_property_tax_or_rent_rebate_property_sales_while_apart: 4_000
+      dependent: {age: 70, ssi: 0, pa_ssp: 0, employment_income: 15_000, rent: 10_000}
+      dependent_spouse:
+        age: 64
+        ssi: 0
+        pa_ssp: 0
+        employment_income: 0
+        long_term_capital_gains: 4_000
+        short_term_capital_gains: -3_000
+        tax_exempt_interest_income: 3_000
+        pa_property_tax_or_rent_rebate_property_sales_while_apart: 4_000
+        tax_unit_role_input: DEPENDENT
+      dependent_child: {age: 40, ssi: 0, pa_ssp: 0, employment_income: 30_000, tax_unit_role_input: HEAD}
+    tax_units:
+      joint: {members: [joint, joint_spouse], filing_status: JOINT}
+      separate: {members: [separate], filing_status: SEPARATE}
+      separate_spouse: {members: [separate_spouse], filing_status: SEPARATE}
+      dependent: {members: [dependent], filing_status: SEPARATE}
+      dependent_spouse: {members: [dependent_child, dependent_spouse], filing_status: SINGLE}
+    marital_units:
+      joint: {members: [joint, joint_spouse]}
+      separate: {members: [separate, separate_spouse]}
+      dependent: {members: [dependent, dependent_spouse]}
+      dependent_child: {members: [dependent_child]}
+    households:
+      joint: {members: [joint, joint_spouse], state_code: PA}
+      separate: {members: [separate, separate_spouse], state_code: PA}
+      dependent: {members: [dependent, dependent_spouse, dependent_child], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [18_000, 18_000, 19_000, 18_000, 30_000]
+    pa_property_tax_or_rent_rebate: [460, 460, 0, 460, 0]
+
+- name: A prior loss cannot absorb a later gain
+  period: 2026
+  # 15,000 + max(0, -2,000 + 3,000) = 16,000, in the $770 band.
+  # The separate spouse counts 15,000 plus the full-year interest and net gain
+  # (19,000 with interest or 15,000 with a net loss). The child counts only $30,000.
+  # Only the 70-year-olds pay rent. The others receive $0.
+  input:
+    people:
+      joint: {age: 70, ssi: 0, pa_ssp: 0, employment_income: 15_000, rent: 10_000}
+      joint_spouse:
+        age: 64
+        ssi: 0
+        pa_ssp: 0
+        employment_income: 0
+        long_term_capital_gains: 1_000
+        short_term_capital_gains: -3_000
+        pa_property_tax_or_rent_rebate_property_sales_while_apart: -3_000
+      separate: {age: 70, ssi: 0, pa_ssp: 0, employment_income: 15_000, rent: 10_000}
+      separate_spouse:
+        age: 64
+        ssi: 0
+        pa_ssp: 0
+        employment_income: 0
+        long_term_capital_gains: 1_000
+        short_term_capital_gains: -3_000
+        pa_property_tax_or_rent_rebate_property_sales_while_apart: -3_000
+      dependent: {age: 70, ssi: 0, pa_ssp: 0, employment_income: 15_000, rent: 10_000}
+      dependent_spouse:
+        age: 64
+        ssi: 0
+        pa_ssp: 0
+        employment_income: 0
+        long_term_capital_gains: 1_000
+        short_term_capital_gains: -3_000
+        pa_property_tax_or_rent_rebate_property_sales_while_apart: -3_000
+        tax_unit_role_input: DEPENDENT
+      dependent_child: {age: 40, ssi: 0, pa_ssp: 0, employment_income: 30_000, tax_unit_role_input: HEAD}
+    tax_units:
+      joint: {members: [joint, joint_spouse], filing_status: JOINT}
+      separate: {members: [separate], filing_status: SEPARATE}
+      separate_spouse: {members: [separate_spouse], filing_status: SEPARATE}
+      dependent: {members: [dependent], filing_status: SEPARATE}
+      dependent_spouse: {members: [dependent_child, dependent_spouse], filing_status: SINGLE}
+    marital_units:
+      joint: {members: [joint, joint_spouse]}
+      separate: {members: [separate, separate_spouse]}
+      dependent: {members: [dependent, dependent_spouse]}
+      dependent_child: {members: [dependent_child]}
+    households:
+      joint: {members: [joint, joint_spouse], state_code: PA}
+      separate: {members: [separate, separate_spouse], state_code: PA}
+      dependent: {members: [dependent, dependent_spouse, dependent_child], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [16_000, 16_000, 15_000, 16_000, 30_000]
+    pa_property_tax_or_rent_rebate: [770, 770, 0, 770, 0]
+
+- name: A separate filer keeps the spouse’s wages
+  period: 2026
+  # 46,000 + 6,000 + max(0, 0 - 8,000) = 52,000 > 50,080 for both, so $0.
+  input:
+    people:
+      renter: {age: 70, ssi: 0, pa_ssp: 0, employment_income: 46_000, rent: 10_000}
+      renter_spouse:
+        age: 64
+        ssi: 0
+        pa_ssp: 0
+        employment_income: 6_000
+        long_term_capital_gains: 8_000
+        short_term_capital_gains: -8_000
+        pa_property_tax_or_rent_rebate_property_sales_while_apart: 8_000
+    tax_units:
+      renter: {members: [renter], filing_status: SEPARATE}
+      renter_spouse: {members: [renter_spouse], filing_status: SEPARATE}
+    marital_units:
+      renter: {members: [renter, renter_spouse]}
+    households:
+      renter: {members: [renter, renter_spouse], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [52_000, 52_000]
+    pa_property_tax_or_rent_rebate: [0, 0]
+
+- name: The last qualifying dollar and the next dollar
+  period: 2026
+  # Each adds max(0, 8,000 - 8,000 - 8,000) = 0.
+  # 50,080 gets $380 and 50,081 exceeds the limit by $1, giving $0.
+  input:
+    people:
+      limit: {age: 70, ssi: 0, pa_ssp: 0, employment_income: 50_080, rent: 10_000}
+      limit_spouse:
+        age: 64
+        ssi: 0
+        pa_ssp: 0
+        employment_income: 0
+        long_term_capital_gains: 8_000
+        short_term_capital_gains: -8_000
+        pa_property_tax_or_rent_rebate_property_sales_while_apart: 8_000
+      above: {age: 70, ssi: 0, pa_ssp: 0, employment_income: 50_081, rent: 10_000}
+      above_spouse:
+        age: 64
+        ssi: 0
+        pa_ssp: 0
+        employment_income: 0
+        long_term_capital_gains: 8_000
+        short_term_capital_gains: -8_000
+        pa_property_tax_or_rent_rebate_property_sales_while_apart: 8_000
+    tax_units:
+      limit: {members: [limit, limit_spouse], filing_status: JOINT}
+      above: {members: [above, above_spouse], filing_status: JOINT}
+    marital_units:
+      limit: {members: [limit, limit_spouse]}
+      above: {members: [above, above_spouse]}
+    households:
+      limit: {members: [limit, limit_spouse], state_code: PA}
+      above: {members: [above, above_spouse], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [50_080, 50_081]
+    pa_property_tax_or_rent_rebate: [380, 0]
+
+- name: Only one of two unrelated couples reports the gain while apart
+  period: 2026
+  # 15,000 + (4,000 - 4,000) = 15,000 gives $770.
+  # 15,000 + 4,000 = 19,000 gives $460 without an entry.
+  input:
+    people:
+      reported: {age: 70, ssi: 0, pa_ssp: 0, employment_income: 15_000, rent: 10_000}
+      reported_spouse:
+        age: 64
+        ssi: 0
+        pa_ssp: 0
+        employment_income: 0
+        long_term_capital_gains: 4_000
+        pa_property_tax_or_rent_rebate_property_sales_while_apart: 4_000
+      omitted: {age: 70, ssi: 0, pa_ssp: 0, employment_income: 15_000, rent: 10_000}
+      omitted_spouse: {age: 64, ssi: 0, pa_ssp: 0, employment_income: 0, long_term_capital_gains: 4_000}
+    tax_units:
+      reported: {members: [reported, reported_spouse], filing_status: JOINT}
+      omitted: {members: [omitted, omitted_spouse], filing_status: JOINT}
+    marital_units:
+      reported: {members: [reported, reported_spouse]}
+      omitted: {members: [omitted, omitted_spouse]}
+    households:
+      reported: {members: [reported, reported_spouse], state_code: PA}
+      omitted: {members: [omitted, omitted_spouse], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [15_000, 19_000]
+    pa_property_tax_or_rent_rebate: [770, 460]
+
+- name: Legacy reporting, explicit zeros and a claimant’s own entry
+  period: 2026
+  # Legacy reporting gives 15,000 + 4,000 - 4,000 = 15,000 and $770.
+  # Both controls count 15,000 + 4,000 = 19,000 and get $460.
+  input:
+    people:
+      legacy: {age: 70, ssi: 0, pa_ssp: 0, employment_income: 15_000, rent: 10_000}
+      legacy_spouse:
+        age: 64
+        ssi: 0
+        pa_ssp: 0
+        employment_income: 0
+        long_term_capital_gains: 4_000
+        pa_property_tax_or_rent_rebate_income_while_apart: 4_000
+      zeros:
+        age: 70
+        ssi: 0
+        pa_ssp: 0
+        employment_income: 15_000
+        rent: 10_000
+        pa_property_tax_or_rent_rebate_property_sales_while_apart: 0
+      zeros_spouse:
+        age: 64
+        ssi: 0
+        pa_ssp: 0
+        employment_income: 0
+        long_term_capital_gains: 4_000
+        pa_property_tax_or_rent_rebate_property_sales_while_apart: 0
+      own:
+        age: 70
+        ssi: 0
+        pa_ssp: 0
+        employment_income: 15_000
+        rent: 10_000
+        pa_property_tax_or_rent_rebate_property_sales_while_apart: 4_000
+      own_spouse: {age: 64, ssi: 0, pa_ssp: 0, employment_income: 0, long_term_capital_gains: 4_000}
+    tax_units:
+      legacy: {members: [legacy, legacy_spouse], filing_status: JOINT}
+      zeros: {members: [zeros, zeros_spouse], filing_status: JOINT}
+      own: {members: [own, own_spouse], filing_status: JOINT}
+    marital_units:
+      legacy: {members: [legacy, legacy_spouse]}
+      zeros: {members: [zeros, zeros_spouse]}
+      own: {members: [own, own_spouse]}
+    households:
+      legacy: {members: [legacy, legacy_spouse], state_code: PA}
+      zeros: {members: [zeros, zeros_spouse], state_code: PA}
+      own: {members: [own, own_spouse], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [15_000, 19_000, 19_000]
+    pa_property_tax_or_rent_rebate: [770, 460, 460]
+
+- name: Wages, business and property sales are adjusted separately
+  period: 2026
+  # 30,000 + (20,000 - 20,000) + (5,000 - 5,000) + max(0, 4,000 - 6,000)
+  # = 30,000 gives $380. Without entries, 30,000 + 20,000 + 5,000 + 4,000
+  # = 59,000 exceeds 50,080, giving $0.
+  input:
+    people:
+      reported: {age: 70, ssi: 0, pa_ssp: 0, employment_income: 30_000, rent: 10_000}
+      reported_spouse:
+        age: 64
+        ssi: 0
+        pa_ssp: 0
+        employment_income: 20_000
+        long_term_capital_gains: 6_000
+        short_term_capital_gains: -2_000
+        partnership_s_corp_income: 5_000
+        pa_property_tax_or_rent_rebate_property_sales_while_apart: 6_000
+        pa_property_tax_or_rent_rebate_income_while_apart: 20_000
+        pa_property_tax_or_rent_rebate_business_income_while_apart: 5_000
+      omitted: {age: 70, ssi: 0, pa_ssp: 0, employment_income: 30_000, rent: 10_000}
+      omitted_spouse:
+        age: 64
+        ssi: 0
+        pa_ssp: 0
+        employment_income: 20_000
+        long_term_capital_gains: 6_000
+        short_term_capital_gains: -2_000
+        partnership_s_corp_income: 5_000
+    tax_units:
+      reported: {members: [reported, reported_spouse], filing_status: JOINT}
+      omitted: {members: [omitted, omitted_spouse], filing_status: JOINT}
+    marital_units:
+      reported: {members: [reported, reported_spouse]}
+      omitted: {members: [omitted, omitted_spouse]}
+    households:
+      reported: {members: [reported, reported_spouse], state_code: PA}
+      omitted: {members: [omitted, omitted_spouse], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [30_000, 59_000]
+    pa_property_tax_or_rent_rebate: [380, 0]
+
+- name: A spouse’s sale while apart leaves income at the inclusive limit or a cent either side.
+  period: 2026
+  input:
+    people:
+      exact: {age: 70, ssi: 0, pa_ssp: 0, employment_income: 46200.42, rent: 10000}
+      exact_spouse: {age: 64, ssi: 0, pa_ssp: 0, employment_income: 0, rent: 0, long_term_capital_gains: 6_474.39, pa_property_tax_or_rent_rebate_property_sales_while_apart: 2_594.81}
+      below: {age: 70, ssi: 0, pa_ssp: 0, employment_income: 46200.41, rent: 10000}
+      below_spouse: {age: 64, ssi: 0, pa_ssp: 0, employment_income: 0, rent: 0, long_term_capital_gains: 6_474.39, pa_property_tax_or_rent_rebate_property_sales_while_apart: 2_594.81}
+      above: {age: 70, ssi: 0, pa_ssp: 0, employment_income: 46200.43, rent: 10000}
+      above_spouse: {age: 64, ssi: 0, pa_ssp: 0, employment_income: 0, rent: 0, long_term_capital_gains: 6_474.39, pa_property_tax_or_rent_rebate_property_sales_while_apart: 2_594.81}
+    tax_units:
+      exact: {members: [exact, exact_spouse], filing_status: JOINT}
+      below: {members: [below, below_spouse], filing_status: JOINT}
+      above: {members: [above, above_spouse], filing_status: JOINT}
+    marital_units:
+      exact: {members: [exact, exact_spouse]}
+      below: {members: [below, below_spouse]}
+      above: {members: [above, above_spouse]}
+    households:
+      exact: {members: [exact, exact_spouse], state_code: PA}
+      below: {members: [below, below_spouse], state_code: PA}
+      above: {members: [above, above_spouse], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [50_080, 50_079.99, 50_080.01]
+    pa_property_tax_or_rent_rebate: [380, 380, 0]

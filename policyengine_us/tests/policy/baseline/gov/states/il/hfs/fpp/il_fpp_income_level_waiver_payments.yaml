@@ -1,0 +1,108 @@
+# IRS Notice 2014-7 and 42 CFR 435.603(e). Divide each applicant's
+# own MAGI by $21,640 and compare with 213% ($46,093.20).
+- name: Excluded waiver pay leaves $40,000 of wages.
+  period: 2026
+  absolute_error_margin: 0.000002
+  input: &caregiver
+    state_code: IL
+    age: 40
+    employment_income: 50_000
+    qualified_medicaid_waiver_payments: 10_000
+  output:
+    il_fpp_income_level: 1.848429
+    il_fpp_income_eligible: true
+
+- name: Ordinary wages count in full.
+  period: 2026
+  absolute_error_margin: 0.000002
+  input:
+    state_code: IL
+    age: 40
+    employment_income: 50_000
+  output:
+    il_fpp_income_level: 2.310536
+    il_fpp_income_eligible: false
+
+- name: Exempt interest brings the caregiver to $42,000.
+  period: 2026
+  absolute_error_margin: 0.000002
+  input:
+    <<: *caregiver
+    tax_exempt_interest_income: 2_000
+  output:
+    il_fpp_income_level: 1.940850
+    il_fpp_income_eligible: true
+
+- name: Entered AGI already excludes the pay.
+  period: 2026
+  absolute_error_margin: 0.000002
+  input:
+    <<: *caregiver
+    adjusted_gross_income_person: 40_000
+  output:
+    il_fpp_income_level: 1.848429
+    il_fpp_income_eligible: true
+
+- name: Entered Medicaid MAGI stands as entered.
+  period: 2026
+  absolute_error_margin: 0.000002
+  input:
+    <<: *caregiver
+    medicaid_magi_person: 50_000
+  output:
+    il_fpp_income_level: 2.310536
+    il_fpp_income_eligible: false
+
+- name: Only the spouse has waiver pay.
+  period: 2026
+  absolute_error_margin: 0.000002
+  input:
+    people:
+      applicant: {age: 42, employment_income: 50_000}
+      spouse: &worker
+        age: 40
+        employment_income: 50_000
+        qualified_medicaid_waiver_payments: 10_000
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    tax_units:
+      couple: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: IL}
+  output:
+    il_fpp_income_level: [2.310536, 1.848429]
+
+- name: A dependent's filing test already excludes the pay.
+  period: 2026
+  absolute_error_margin: 0.000002
+  input:
+    people:
+      parent: {age: 45, employment_income: 50_000, is_tax_unit_head_or_spouse: true, is_aca_filer: true}
+      dependent:
+        <<: *worker
+        age: 17
+        is_tax_unit_dependent: true
+        is_aca_filer: false
+    tax_units:
+      family: {members: [parent, dependent]}
+    households:
+      home: {members: [parent, dependent], state_code: IL}
+  output:
+    il_fpp_income_level: [2.310536, 1.848429]
+
+- name: Another family's entered MAGI leaves the caregiver's exclusion intact.
+  period: 2026
+  absolute_error_margin: 0.000002
+  input:
+    people:
+      first: {<<: *worker, medicaid_magi_person: 50_000}
+      second: *worker
+    tax_units:
+      first: {members: [first]}
+      second: {members: [second]}
+    households:
+      first: {members: [first], state_code: IL}
+      second: {members: [second], state_code: IL}
+  output:
+    il_fpp_income_level: [2.310536, 1.848429]
+    il_fpp_income_eligible: [false, true]

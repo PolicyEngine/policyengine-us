@@ -1,0 +1,649 @@
+# Alaska CCAP family manual sections 4270-5, 4210-2 and 4220.
+# 7 AAC 41.305(a) and 41.335(e) apply the renewal schedule every twelve months.
+- name: Low pay in months 2 through 4 with certification.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people: &pair
+      parent: {age: 34, employment_income: 48_000}
+      child: &child {age: 4, ak_ccap_provider_type: LICENSED_CENTER, ak_ccap_care_schedule: FT_MONTH}
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ak_ccap_certification_start_date: {2027: "2027-01-01"}
+        ak_ccap_countable_income: {2027-01: 4500, 2027-02: 500, 2027-03: 500, 2027-04: 500, 2027-05: 4500, 2027-06: 4500, 2027-07: 4500, 2027-08: 4500, 2027-09: 4500, 2027-10: 4500, 2027-11: 4500, 2027-12: 4500}
+    households:
+      home: &home {members: [parent, child], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    # 12 x (800 - 5% x 4,500) = 6900.
+    ak_child_care_subsidies: 6900
+
+- name: Low pay in months 2 through 5 with certification.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people: *pair
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ak_ccap_certification_start_date: {2027: "2027-01-01"}
+        ak_ccap_countable_income: {2027-01: 4500, 2027-02: 500, 2027-03: 500, 2027-04: 500, 2027-05: 500, 2027-06: 4500, 2027-07: 4500, 2027-08: 4500, 2027-09: 4500, 2027-10: 4500, 2027-11: 4500, 2027-12: 4500}
+    households:
+      home: *home
+  output:
+    # 575 + 11 x (800 - 1% x 500) = 9320.
+    ak_child_care_subsidies: 9320
+
+- name: Low pay in months 9 through 11 with certification.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people: *pair
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ak_ccap_certification_start_date: {2027: "2027-01-01"}
+        ak_ccap_countable_income: {2027-01: 4500, 2027-02: 4500, 2027-03: 4500, 2027-04: 4500, 2027-05: 4500, 2027-06: 4500, 2027-07: 4500, 2027-08: 4500, 2027-09: 500, 2027-10: 500, 2027-11: 500, 2027-12: 4500}
+    households:
+      home: *home
+  output:
+    # 12 x (800 - 225) = 6900.
+    ak_child_care_subsidies: 6900
+
+- name: Low pay in months 11 through 12 with certification.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people: *pair
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ak_ccap_certification_start_date: {2027: "2027-01-01"}
+        ak_ccap_countable_income: {2027-01: 4500, 2027-02: 4500, 2027-03: 4500, 2027-04: 4500, 2027-05: 4500, 2027-06: 4500, 2027-07: 4500, 2027-08: 4500, 2027-09: 4500, 2027-10: 4500, 2027-11: 500, 2027-12: 500}
+    households:
+      home: *home
+  output:
+    # 10 x 575 + 2 x 795 = 7340.
+    ak_child_care_subsidies: 7340
+
+- name: Low pay in months 2 through 4 without a date.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people: *pair
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ak_ccap_countable_income: {2027-01: 4500, 2027-02: 500, 2027-03: 500, 2027-04: 500, 2027-05: 4500, 2027-06: 4500, 2027-07: 4500, 2027-08: 4500, 2027-09: 4500, 2027-10: 4500, 2027-11: 4500, 2027-12: 4500}
+    households:
+      home: *home
+  output:
+    # 7 x 485 + 3 x 795 + 2 x 575 = 6930.
+    ak_child_care_subsidies: 6930
+
+- name: One low month on the earlier schedule.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: *pair
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ak_ccap_certification_start_date: {2026: "2026-01-01"}
+        ak_ccap_countable_income: {2026-01: 3700, 2026-02: 500, 2026-03: 3700, 2026-04: 3700, 2026-05: 3700, 2026-06: 3700, 2026-07: 3700, 2026-08: 3700, 2026-09: 3700, 2026-10: 3700, 2026-11: 3700, 2026-12: 3700}
+    households:
+      home: *home
+  output:
+    # 12 x (800 - 8% x 3,700) = 6,048.
+    ak_child_care_subsidies: 6048
+
+- name: Alternating income leaves only December lower.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: *pair
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ak_ccap_certification_start_date: {2026: "2026-01-01"}
+        ak_ccap_countable_income: {2026-01: 4000, 2026-02: 3000, 2026-03: 4000, 2026-04: 3000, 2026-05: 4000, 2026-06: 3000, 2026-07: 4000, 2026-08: 3000, 2026-09: 4000, 2026-10: 3000, 2026-11: 4000, 2026-12: 3000}
+    households:
+      home: *home
+  output:
+    # 11 x 480 + (800 - 6% x 3,000) = 5,900.
+    ak_child_care_subsidies: 5900
+
+- name: Three low months after New Year before November renewal.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people: *pair
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ak_ccap_certification_start_date: {2026: "2026-11-01", 2027-01: "2026-11-01", 2027-02: "2026-11-01", 2027-03: "2026-11-01", 2027-04: "2026-11-01", 2027-05: "2026-11-01", 2027-06: "2026-11-01", 2027-07: "2026-11-01", 2027-08: "2026-11-01", 2027-09: "2026-11-01", 2027-10: "2026-11-01", 2027-11: "2027-11-01", 2027-12: "2027-11-01"}
+        ak_ccap_countable_income: {2026-11: 4000, 2026-12: 4000, 2027-01: 2500, 2027-02: 2500, 2027-03: 2500, 2027-04: 4000, 2027-05: 4000, 2027-06: 4000, 2027-07: 4000, 2027-08: 4000, 2027-09: 4000, 2027-10: 4000, 2027-11: 4000, 2027-12: 4000}
+    households:
+      home: *home
+  output:
+    # 10 x (800 - 320) + 2 x (800 - 200) = 6,000.
+    ak_child_care_subsidies: 6000
+
+- name: A child turns eighteen during certification.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        person_id: {2026: 1, 2027: 1}
+        age: {2026: 39, 2027: 40}
+        employment_income: {2026: 48_000, 2027: 49_200}
+      child: &linked
+        person_id: {2026: 2, 2027: 2}
+        parent_1_id: {2026: 1, 2027: 1}
+        age: {2026: 4, 2027: 4}
+        ak_ccap_provider_type: LICENSED_CENTER
+        ak_ccap_care_schedule: FT_MONTH
+      relative:
+        person_id: {2026: 3, 2027: 3}
+        age: {2026: 17, 2027: 18}
+    tax_units: &tax
+      one: {members: [parent, child]}
+      two: {members: [relative]}
+    marital_units: &single
+      one: {members: [parent]}
+      two: {members: [child]}
+      three: {members: [relative]}
+    spm_units:
+      family: &family
+        members: [parent, child, relative]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 9_600, 2027: 9_600}
+        ak_ccap_certification_start_date: {2026: "2026-11-01", 2027-01: "2026-11-01", 2027-02: "2026-11-01", 2027-03: "2026-11-01", 2027-04: "2026-11-01", 2027-05: "2026-11-01", 2027-06: "2026-11-01", 2027-07: "2026-11-01", 2027-08: "2026-11-01", 2027-09: "2026-11-01", 2027-10: "2026-11-01", 2027-11: "2027-11-01", 2027-12: "2027-11-01"}
+    households:
+      home: &three
+        members: [parent, child, relative]
+        state_code: {2026: AK, 2027: AK}
+        county_str: {2026: ANCHORAGE_MUNICIPALITY_AK, 2027: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    # 10 x (800 - 7% x 4,000) + 2 x (800 - 5% x 4,100) = 6390.
+    ak_child_care_subsidies: 6390
+
+- name: Already eighteen at certification.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        person_id: {2026: 1, 2027: 1}
+        age: {2026: 39, 2027: 40}
+        employment_income: {2026: 48_000, 2027: 49_200}
+      child: *linked
+      relative:
+        person_id: {2026: 3, 2027: 3}
+        age: {2026: 18, 2027: 18}
+    tax_units: *tax
+    marital_units: *single
+    spm_units:
+      family: *family
+    households:
+      home: *three
+  output:
+    # 10 x 480 + 2 x 595 = 5990.
+    ak_child_care_subsidies: 5990
+
+- name: Age missing at certification.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        person_id: {2026: 1, 2027: 1}
+        age: {2026: 39, 2027: 40}
+        employment_income: {2026: 48_000, 2027: 49_200}
+      child: *linked
+      relative:
+        person_id: {2026: 3, 2027: 3}
+        age: {2027: 18}
+    tax_units: *tax
+    marital_units: *single
+    spm_units:
+      family: *family
+    households:
+      home: *three
+  output:
+    # 10 x 480 + 2 x 595 = 5990.
+    ak_child_care_subsidies: 5990
+
+- name: The older child earns 1,000 a month.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        person_id: {2026: 1, 2027: 1}
+        age: {2026: 39, 2027: 40}
+        employment_income: {2026: 48_000, 2027: 24_000}
+      child: *linked
+      relative:
+        person_id: {2026: 3, 2027: 3}
+        age: {2026: 17, 2027: 18}
+        employment_income: {2026: 0, 2027: 12_000}
+    tax_units: *tax
+    marital_units: *single
+    spm_units:
+      family: *family
+    households:
+      home: *three
+  output:
+    # 10 x (800 - 4% x 2,000) + 2 x (800 - 3% x 2,000) = 8680.
+    ak_child_care_subsidies: 8680
+
+- name: January certification after the birthday.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        person_id: {2026: 1, 2027: 1}
+        age: {2026: 39, 2027: 40}
+        employment_income: {2026: 48_000, 2027: 49_200}
+      child: *linked
+      relative:
+        person_id: {2026: 3, 2027: 3}
+        age: {2026: 17, 2027: 18}
+    tax_units: *tax
+    marital_units: *single
+    spm_units:
+      family: {<<: *family, ak_ccap_certification_start_date: {2027: "2027-01-01"}}
+    households:
+      home: *three
+  output:
+    # 12 x (800 - 5% x 4,100) = 7140.
+    ak_child_care_subsidies: 7140
+
+- name: The older child also names the parent.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        person_id: {2026: 1, 2027: 1}
+        age: {2026: 39, 2027: 40}
+        employment_income: {2026: 48_000, 2027: 49_200}
+      child: *linked
+      relative:
+        person_id: {2026: 3, 2027: 3}
+        age: {2026: 17, 2027: 18}
+        parent_1_id: {2026: 1, 2027: 1}
+    tax_units: *tax
+    marital_units: *single
+    spm_units:
+      family: *family
+    households:
+      home: *three
+  output:
+    # Three members through October, 800 - 7% x 4,000 = 520
+    ak_ccap_family_member: {2027-01: [true, true, true], 2027-10: [true, true, true]}
+    ak_ccap: {2027-01: 520, 2027-10: 520}
+
+- name: A parent who turns eighteen still counts.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        person_id: {2026: 1, 2027: 1}
+        age: {2026: 17, 2027: 18}
+        employment_income: {2026: 48_000, 2027: 49_200}
+      child: {<<: *linked, age: {2026: 0, 2027: 1}}
+      relative:
+        person_id: {2026: 3, 2027: 3}
+        age: {2026: 55, 2027: 56}
+    tax_units: *tax
+    marital_units: *single
+    spm_units:
+      family: *family
+    households:
+      home: *three
+  output:
+    # The named parent earns 49,200 / 12 = 4,100. The grandparent is outside.
+    ak_ccap_family_member: {2027-01: [true, true, false]}
+    ak_ccap_countable_earned_income: {2027-01: 4100}
+
+- name: Renew each year from 2026-11.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: { 2027: 34, 2028: 35}, employment_income: {2027: 48000, 2028: 48000}}
+      child: *child
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ak_ccap_certification_start_date: {2028: "2026-11-01"}
+        ak_ccap_countable_income: {2027-01: 4000, 2027-02: 4000, 2027-03: 4000, 2027-04: 4000, 2027-05: 4000, 2027-06: 4000, 2027-07: 4000, 2027-08: 4000, 2027-09: 4000, 2027-10: 4000, 2027-11: 4000, 2027-12: 4000, 2028-01: 4000, 2028-02: 4000, 2028-03: 4000, 2028-04: 4000, 2028-05: 4000, 2028-06: 4000, 2028-07: 4000, 2028-08: 4000, 2028-09: 4000, 2028-10: 4000, 2028-11: 4000, 2028-12: 4000}
+    households:
+      home: {members: [parent, child], state_code: {2027: AK, 2028: AK}, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    # 12 x (800 - 200) = 7200.
+    ak_child_care_subsidies: 7200
+
+- name: Renew each year from 2026-03.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: { 2026: 34, 2027: 35}, employment_income: {2026: 58800, 2027: 61200}}
+      child: *child
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ak_ccap_certification_start_date: {2027: "2026-03-01"}
+        ak_ccap_countable_income: {2026-01: 4900, 2026-02: 4900, 2026-03: 4900, 2026-04: 4900, 2026-05: 4900, 2026-06: 4900, 2026-07: 4900, 2026-08: 4900, 2026-09: 4900, 2026-10: 4900, 2026-11: 4900, 2026-12: 4900, 2027-01: 5100, 2027-02: 5100, 2027-03: 5100, 2027-04: 5100, 2027-05: 5100, 2027-06: 5100, 2027-07: 5100, 2027-08: 5100, 2027-09: 5100, 2027-10: 5100, 2027-11: 5100, 2027-12: 5100}
+    households:
+      home: {members: [parent, child], state_code: {2026: AK, 2027: AK}, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    # 2 x (800 - 441) + 10 x (800 - 306) = 5658.
+    ak_child_care_subsidies: 5658
+
+- name: Renew each year from 2025-11.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: { 2026: 34, 2027: 35}, employment_income: {2026: 58800, 2027: 61200}}
+      child: *child
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ak_ccap_certification_start_date: {2027: "2025-11-01"}
+        ak_ccap_countable_income: {2026-01: 4900, 2026-02: 4900, 2026-03: 4900, 2026-04: 4900, 2026-05: 4900, 2026-06: 4900, 2026-07: 4900, 2026-08: 4900, 2026-09: 4900, 2026-10: 4900, 2026-11: 4900, 2026-12: 4900, 2027-01: 5100, 2027-02: 5100, 2027-03: 5100, 2027-04: 5100, 2027-05: 5100, 2027-06: 5100, 2027-07: 5100, 2027-08: 5100, 2027-09: 5100, 2027-10: 5100, 2027-11: 5100, 2027-12: 5100}
+    households:
+      home: {members: [parent, child], state_code: {2026: AK, 2027: AK}, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    # 10 x 359 + 2 x 494 = 4578.
+    ak_child_care_subsidies: 4578
+
+- name: Renew each year from 2024-03.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: { 2025: 34, 2026: 35}, employment_income: {2025: 48000, 2026: 48000}}
+      child: *child
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ak_ccap_certification_start_date: {2026: "2024-03-01"}
+        ak_ccap_countable_income: {2025-01: 4000, 2025-02: 4000, 2025-03: 4000, 2025-04: 4000, 2025-05: 4000, 2025-06: 4000, 2025-07: 4000, 2025-08: 4000, 2025-09: 4000, 2025-10: 4000, 2025-11: 4000, 2025-12: 4000, 2026-01: 4000, 2026-02: 4000, 2026-03: 4000, 2026-04: 4000, 2026-05: 4000, 2026-06: 4000, 2026-07: 4000, 2026-08: 4000, 2026-09: 4000, 2026-10: 4000, 2026-11: 4000, 2026-12: 4000}
+    households:
+      home: {members: [parent, child], state_code: {2025: AK, 2026: AK}, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    # 12 x (800 - 320) = 5760.
+    ak_child_care_subsidies: 5760
+
+- name: A dated family's hold does not affect a second family without a date.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 34, employment_income: 48_000}
+      b: *child
+      c: {age: 34, employment_income: 48_000}
+      d: *child
+    tax_units:
+      one: {members: [a, b]}
+      two: {members: [c, d]}
+    spm_units:
+      one:
+        members: [a, b]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ak_ccap_certification_start_date: {2027: "2027-01-01"}
+        ak_ccap_countable_income: &dip {2027-01: 4500, 2027-02: 500, 2027-03: 500, 2027-04: 500, 2027-05: 4500, 2027-06: 4500, 2027-07: 4500, 2027-08: 4500, 2027-09: 4500, 2027-10: 4500, 2027-11: 4500, 2027-12: 4500}
+      two:
+        members: [c, d]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ak_ccap_countable_income: *dip
+    households:
+      one: {members: [a, b], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+      two: {members: [c, d], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    # 12 x 575 with a date. Without one, 7 x 485 + 3 x 795 + 2 x 575.
+    ak_child_care_subsidies: [6900, 6930]
+
+- name: The default date entered for the year is missing.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people: *pair
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ak_ccap_certification_start_date: {2027: "9999-12-31"}
+    households:
+      home: *home
+  output:
+    # 10 x (800 - 240) + 2 x (800 - 200) = 6,800.
+    ak_child_care_subsidies: 6800
+
+- name: Wages alone without dates or links.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people: *pair
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+    households:
+      home: *home
+  output:
+    # 48,000 / 12 = 4,000. Aid is 10 x 560 + 2 x 600 = 6,800.
+    ak_child_care_subsidies: 6800
+
+- name: Certified average with quarterly dips starting in January.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: *pair
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ak_ccap_certification_start_date: {2026: "2026-01-01"}
+        # (8 x 4,300 + 4 x 3,400) / 12 = 4,000 each month.
+        ak_ccap_countable_income_at_certification: {2026: 4000}
+        ak_ccap_countable_income: &quarterly {2026-01: 3400, 2026-02: 4300, 2026-03: 4300, 2026-04: 3400, 2026-05: 4300, 2026-06: 4300, 2026-07: 3400, 2026-08: 4300, 2026-09: 4300, 2026-10: 3400, 2026-11: 4300, 2026-12: 4300}
+    households:
+      home: *home
+  output:
+    # Temporary dips leave 12 x (800 - 8% x 4,000).
+    ak_ccap_copay: {2026-01: 320}
+    ak_child_care_subsidies: 5760
+
+- name: Certified average with quarterly dips starting in February.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: *pair
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ak_ccap_certification_start_date: {2026: "2026-01-01"}
+        # (8 x 4,300 + 4 x 3,400) / 12 = 4,000 each month.
+        ak_ccap_countable_income_at_certification: {2026: 4000}
+        ak_ccap_countable_income: {2026-01: 4300, 2026-02: 3400, 2026-03: 4300, 2026-04: 4300, 2026-05: 3400, 2026-06: 4300, 2026-07: 4300, 2026-08: 3400, 2026-09: 4300, 2026-10: 4300, 2026-11: 3400, 2026-12: 4300}
+    households:
+      home: *home
+  output:
+    # Temporary dips leave 12 x (800 - 8% x 4,000).
+    ak_ccap_copay: {2026-01: 320}
+    ak_child_care_subsidies: 5760
+
+- name: Only the family with a January start disregards the first dip.
+  period: 2026
+  input:
+    people:
+      a: {age: 34, employment_income: 48_000}
+      b: *child
+      c: {age: 34, employment_income: 48_000}
+      d: *child
+    tax_units:
+      one: {members: [a, b]}
+      two: {members: [c, d]}
+    spm_units:
+      one:
+        members: [a, b]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ak_ccap_certification_start_date: {2026: "2026-01-01"}
+        ak_ccap_countable_income_at_certification: {2026: 4000}
+        ak_ccap_countable_income: *quarterly
+      two:
+        members: [c, d]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ak_ccap_certification_start_date: {2026: "9999-12-31"}
+        ak_ccap_countable_income_at_certification: {2026: 4000}
+        ak_ccap_countable_income: *quarterly
+    households:
+      one: {members: [a, b], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+      two: {members: [c, d], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    # 8% x 4,000 with a date and 7% x 3,400 without one.
+    ak_ccap_copay: {2026-01: [320, 238]}
+
+- name: A named older child leaves at the December 2027 renewal.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        person_id: {2026: 1, 2027: 1, 2028: 1}
+        age: {2026: 39, 2027: 40, 2028: 41}
+        employment_income: {2026: 40_800, 2027: 40_800, 2028: 43_200}
+      child:
+        person_id: {2026: 2, 2027: 2, 2028: 2}
+        parent_1_id: {2026: 1, 2027: 1, 2028: 1}
+        age: {2026: 4, 2027: 4, 2028: 4}
+        ak_ccap_provider_type: LICENSED_CENTER
+        ak_ccap_care_schedule: FT_MONTH
+      relative:
+        person_id: {2026: 3, 2027: 3, 2028: 3}
+        parent_1_id: {2026: 1, 2027: 1, 2028: 1}
+        age: {2026: 17, 2027: 18, 2028: 19}
+    tax_units: *tax
+    marital_units: *single
+    spm_units:
+      family:
+        members: [parent, child, relative]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ak_ccap_certification_start_date: {2026: "2026-12-01", 2027: "2026-12-01", 2028: "2026-12-01"}
+    households:
+      home:
+        members: [parent, child, relative]
+        state_code: {2026: AK, 2027: AK, 2028: AK}
+        county_str: ANCHORAGE_MUNICIPALITY_AK
+  output:
+    ak_ccap_family_member:
+      2027-11: [true, true, true]
+      2027-12: [true, true, false]
+    # 11 x (800 - 4% x 3,400) + (800 - 4% x 3,600).
+    ak_child_care_subsidies: 7960
+
+- name: Alternating pay with a certified average.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people: *pair
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9600
+        ak_ccap_certification_start_date: "2019-01-01"
+        ak_ccap_countable_income_at_certification: {2019: 3800}
+        ak_ccap_countable_income: {2019-01: 2900, 2019-02: 4700, 2019-03: 2900, 2019-04: 4700, 2019-05: 2900, 2019-06: 4700, 2019-07: 2900, 2019-08: 4700, 2019-09: 2900, 2019-10: 4700, 2019-11: 2900, 2019-12: 4700}
+    households:
+      home: *home
+  output:
+    ak_child_care_subsidies: 6472
+
+- name: Quarterly dips from April with a certified average.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people: *pair
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9600
+        ak_ccap_certification_start_date: "2019-01-01"
+        ak_ccap_countable_income_at_certification: {2019: 4000}
+        ak_ccap_countable_income: {2019-01: 4000, 2019-02: 4000, 2019-03: 4000, 2019-04: 3000, 2019-05: 4500, 2019-06: 4500, 2019-07: 3000, 2019-08: 4500, 2019-09: 4500, 2019-10: 3000, 2019-11: 4500, 2019-12: 4500}
+    households:
+      home: *home
+  output:
+    ak_child_care_subsidies: 5980
+
+- name: April certification starts in a low month.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people: *pair
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9600
+        ak_ccap_certification_start_date: "2019-04-01"
+        ak_ccap_countable_income_at_certification: {2019: 4000}
+        ak_ccap_countable_income: {2019-01: 4000, 2019-02: 4000, 2019-03: 4000, 2019-04: 3400, 2019-05: 4600, 2019-06: 4000, 2019-07: 4000, 2019-08: 4000, 2019-09: 4000, 2019-10: 4000, 2019-11: 4000, 2019-12: 4000}
+    households:
+      home: *home
+  output:
+    ak_child_care_subsidies: 5842
+
+- name: October 2017 certification starts in a low month.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people: *pair
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9600
+        ak_ccap_certification_start_date: "2017-10-01"
+        ak_ccap_countable_income_at_certification: {2017: 4000}
+        ak_ccap_countable_income: {2017-01: 4000, 2017-02: 4000, 2017-03: 4000, 2017-04: 4000, 2017-05: 4000, 2017-06: 4000, 2017-07: 4000, 2017-08: 4000, 2017-09: 4000, 2017-10: 3400, 2017-11: 4000, 2017-12: 4000}
+    households:
+      home: *home
+  output:
+    ak_child_care_subsidies: 5368
+
+- name: January 2018 certification starts at zero.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people: *pair
+    spm_units:
+      family:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9600
+        ak_ccap_certification_start_date: "2018-01-01"
+        ak_ccap_countable_income_at_certification: {2018: 4000}
+        ak_ccap_countable_income: {2018-01: 0, 2018-02: 4000, 2018-03: 4000, 2018-04: 4000, 2018-05: 4000, 2018-06: 4000, 2018-07: 4000, 2018-08: 4000, 2018-09: 4000, 2018-10: 4000, 2018-11: 4000, 2018-12: 4000}
+    households:
+      home: *home
+  output:
+    ak_child_care_subsidies: 5640

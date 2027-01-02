@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
 
 
 class ga_ui_maximum_benefit_amount(Variable):
@@ -15,7 +16,9 @@ class ga_ui_maximum_benefit_amount(Variable):
     def formula_2026(person, period, parameters):
         p = parameters(period).gov.states.ga.dol.unemployment_insurance.mba
         weekly_amount = person("ga_ui_weekly_benefit_amount", period)
-        wage_cap = person("ga_ui_base_period_wages", period) * p.base_period_wages_share
+        # Whole cents, as the weekly amount reads these wages.
+        base_period_cents = whole_cents(person("ga_ui_base_period_wages", period))
+        wage_cap = base_period_cents * p.base_period_wages_share / 100
         max_weeks = person("ga_ui_max_weeks", period)
         # Candidate: us-ga:ui-minimum-benefit-duration
         full_weeks = min_(wage_cap / max_(weekly_amount, 1), max_weeks)

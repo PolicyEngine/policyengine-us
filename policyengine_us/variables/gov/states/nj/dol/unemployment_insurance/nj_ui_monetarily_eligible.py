@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nj.dol.unemployment_insurance._claim import (
+    claim_amount,
+)
 
 
 class nj_ui_monetarily_eligible(Variable):
@@ -42,12 +45,16 @@ class nj_ui_monetarily_eligible(Variable):
         # Compare whole cents in float64 so float32 inputs immediately below a
         # cent boundary cannot be rounded onto that boundary.
         wages_cents = np.round(np.asarray(wages, dtype=np.float64) * 100)
-        required_wages_cents = base_weeks * np.round(
-            np.float64(p.base_week_amount) * 100
+        base_week_amount = claim_amount(
+            person, period, parameters, lambda ui: ui.eligibility.base_week_amount
         )
+        alternative = claim_amount(
+            person, period, parameters, lambda ui: ui.eligibility.alternative_earnings
+        )
+        required_wages_cents = base_weeks * np.round(np.float64(base_week_amount) * 100)
         consistent_wage_record = wages_cents >= required_wages_cents
         base_year_test = (base_weeks >= p.base_weeks) | (
-            wages_cents >= np.round(np.float64(p.alternative_earnings) * 100)
+            wages_cents >= np.round(np.float64(alternative) * 100)
         )
         # § 43:21-4(e)(6): pay and work since an earlier benefit year began.
         requalifying_test = person("nj_ui_meets_requalifying_test", period)

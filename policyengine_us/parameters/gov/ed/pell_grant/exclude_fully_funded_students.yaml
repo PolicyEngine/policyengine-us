@@ -1,0 +1,14 @@
+description: The Department of Education denies Pell Grants when non-federal grants cover the cost of attendance if this is true.
+values:
+  0000-01-01: false
+  # The 2026 award year begins July 1, 2026.
+  2026-01-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Pell Grant exclusion for full non-federal grant funding
+  reference:
+    - title: 20 U.S.C. 1070a(d)(6)
+      href: https://www.law.cornell.edu/uscode/text/20/1070a#d_6
+    - title: 34 CFR 690.5
+      href: https://www.ecfr.gov/current/title-34/section-690.5

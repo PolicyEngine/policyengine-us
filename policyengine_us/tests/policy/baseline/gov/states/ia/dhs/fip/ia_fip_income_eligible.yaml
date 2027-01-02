@@ -397,10 +397,11 @@
     ia_fip_net_income_eligible: [false, false, true, false, true, true]
     ia_fip_countable_income_eligible: [false, false, false, false, false, true]
 
-- name: Income a third of a cent from a limit is not rounded to it
-  # Two people. gross: $15,961.84 / 12 = $1,330.15333 is above $1,330.15.
-  # net: $8,627.96 / 12 = $718.99667 is below $719.
-  # payment: $4,331.96 / 12 = $360.99667 is below $361.
+- name: Income is cut to cents before it is compared with a limit
+  # Rule 441-41.27(9)"d" drops the third digit after the decimal point.
+  # Two people. gross: $15,961.84 / 12 = $1,330.15333 counts as $1,330.15, which
+  # may equal the limit. net: $8,627.96 / 12 = $718.99667 counts as $718.99, below
+  # $719. payment: $4,331.96 / 12 = $360.99667 counts as $360.99, below $361.
   period: 2026-01
   input:
     people:
@@ -423,6 +424,6 @@
       net: {members: [b, child_b], state_code: IA}
       payment: {members: [c, child_c], state_code: IA}
   output:
-    ia_fip_gross_income_eligible: [false, true, true]
+    ia_fip_gross_income_eligible: [true, true, true]
     ia_fip_net_income_eligible: [false, true, true]
     ia_fip_countable_income_eligible: [false, false, true]

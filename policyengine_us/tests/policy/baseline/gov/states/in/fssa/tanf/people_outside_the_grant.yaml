@@ -1,0 +1,1323 @@
+- name: Undocumented mother with $0 of monthly wages and two citizen children
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother:
+        age: {2026: 32}
+        immigration_status: {2026: UNDOCUMENTED}
+        own_children_in_household: {2026: 2}
+        tanf_gross_earned_income: 0
+      child: {age: {2026: 5}, immigration_status: {2026: CITIZEN}}
+      sibling: {age: {2026: 8}, immigration_status: {2026: CITIZEN}}
+    spm_units:
+      family: {members: [mother, child, sibling]}
+    households:
+      home: {members: [mother, child, sibling], state_code: {2026: IN}}
+  output:
+    # Only the two citizen children participate. SNAP rises from $546 - ceil(30% × ($513 - $209)) = $454
+    # to $546 - ceil(30% × ($409 - $209)) = $486.
+    in_tanf_gross_income: 0
+    in_tanf_countable_income_for_eligibility: 0
+    in_tanf_countable_income_for_payment: 0
+    in_tanf: 409
+    snap: 486
+
+- name: Undocumented mother with $400 of monthly wages and two citizen children
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother:
+        age: {2026: 32}
+        immigration_status: {2026: UNDOCUMENTED}
+        own_children_in_household: {2026: 2}
+        tanf_gross_earned_income: 400
+      child: {age: {2026: 5}, immigration_status: {2026: CITIZEN}}
+      sibling: {age: {2026: 8}, immigration_status: {2026: CITIZEN}}
+    spm_units:
+      family: {members: [mother, child, sibling]}
+    households:
+      home: {members: [mother, child, sibling], state_code: {2026: IN}}
+  output:
+    # $400 - $90 - $248 = $62 deemed. $409 - $62 = $347.
+    in_tanf_gross_income: 62
+    in_tanf_countable_income_for_eligibility: 62
+    in_tanf_countable_income_for_payment: 62
+    in_tanf: 347
+
+- name: Undocumented mother with $338 of monthly wages and two citizen children
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother:
+        age: {2026: 32}
+        immigration_status: {2026: UNDOCUMENTED}
+        own_children_in_household: {2026: 2}
+        tanf_gross_earned_income: 338
+      child: {age: {2026: 5}, immigration_status: {2026: CITIZEN}}
+      sibling: {age: {2026: 8}, immigration_status: {2026: CITIZEN}}
+    spm_units:
+      family: {members: [mother, child, sibling]}
+    households:
+      home: {members: [mother, child, sibling], state_code: {2026: IN}}
+  output:
+    # $338 - $90 - $248 = $0, leaving the full $409.
+    in_tanf_gross_income: 0
+    in_tanf_countable_income_for_eligibility: 0
+    in_tanf_countable_income_for_payment: 0
+    in_tanf: 409
+
+- name: Undocumented mother with $338.01 of monthly wages and two citizen children
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother:
+        age: {2026: 32}
+        immigration_status: {2026: UNDOCUMENTED}
+        own_children_in_household: {2026: 2}
+        tanf_gross_earned_income: 338.01
+      child: {age: {2026: 5}, immigration_status: {2026: CITIZEN}}
+      sibling: {age: {2026: 8}, immigration_status: {2026: CITIZEN}}
+    spm_units:
+      family: {members: [mother, child, sibling]}
+    households:
+      home: {members: [mother, child, sibling], state_code: {2026: IN}}
+  output:
+    # $338.01 - $90 - $248 = $0.01. $409 - $0.01 = $408.99.
+    in_tanf_gross_income: 0.01
+    in_tanf_countable_income_for_eligibility: 0.01
+    in_tanf_countable_income_for_payment: 0.01
+    in_tanf: 408.99
+
+- name: Undocumented mother with $1200 of monthly wages and two citizen children
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother:
+        age: {2026: 32}
+        immigration_status: {2026: UNDOCUMENTED}
+        own_children_in_household: {2026: 2}
+        tanf_gross_earned_income: 1200
+      child: {age: {2026: 5}, immigration_status: {2026: CITIZEN}}
+      sibling: {age: {2026: 8}, immigration_status: {2026: CITIZEN}}
+    spm_units:
+      family: {members: [mother, child, sibling]}
+    households:
+      home: {members: [mother, child, sibling], state_code: {2026: IN}}
+  output:
+    # $1,200 - $90 - $248 = $862, above both the $618 gross limit and $409 grant.
+    in_tanf_gross_income: 862
+    in_tanf_countable_income_for_eligibility: 862
+    in_tanf_countable_income_for_payment: 862
+    in_tanf: 0
+
+- name: Undocumented mother with $800 of monthly wages and a citizen spouse and child
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother:
+        age: {2026: 32}
+        immigration_status: {2026: UNDOCUMENTED}
+        own_children_in_household: {2026: 1}
+        tanf_gross_earned_income: 800
+      child: {age: {2026: 5}, immigration_status: {2026: CITIZEN}}
+      spouse: {age: {2026: 33}, immigration_status: {2026: CITIZEN}}
+    spm_units:
+      family: {members: [mother, child, spouse]}
+    households:
+      home: {members: [mother, child, spouse], state_code: {2026: IN}}
+  output:
+    # The participating spouse gets no allowance. $800 - $90 - $248 = $462,
+    # below the $618 gross limit but above the $409 two-person grant.
+    in_tanf_gross_income: 462
+    in_tanf_countable_income_for_eligibility: 462
+    in_tanf_countable_income_for_payment: 462
+    in_tanf: 0
+
+- name: A parent reporting SSI contributes neither income nor needs
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 32}, receives_ssi: true, tanf_gross_unearned_income: 100}
+      child: {age: {2026: 5}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: IN}}
+  output:
+    # The child alone receives $248. None of the parent's $100 counts.
+    in_tanf_gross_income: 0
+    in_tanf: 248
+
+- name: A citizen parent and two children of whom only one participates
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 32}}
+      child: {age: {2026: 5}}
+      sibling: {age: {2026: 8}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_unearned_income: 90}
+    spm_units:
+      family: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: {2026: IN}}
+  output:
+    # Two participants receive $409. The sibling's $90 is excluded.
+    in_tanf_is_participating_member: [true, true, false]
+    in_tanf: 409
+
+- name: Neither the undocumented parent nor the undocumented child participates
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}}
+      child: {age: {2026: 5}, immigration_status: {2026: UNDOCUMENTED}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: IN}}
+  output:
+    # Zero participants means $0 even before the income test.
+    in_tanf_maximum_benefit: 0
+    in_tanf: 0
+
+- name: Citizen family with ordinary wages
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 32}, tanf_gross_earned_income: 400}
+      child: {age: {2026: 5}}
+      sibling: {age: {2026: 8}}
+    spm_units:
+      family: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: {2026: IN}}
+  output:
+    # $513 - 25% × $400 = $413.
+    in_tanf: 413
+
+- name: A caretaker living with a spouse and a grandmother aged 60
+  period: 2026-11
+  input:
+    people:
+      first: {age: {2026: 40}}
+      second: {age: {2026: 35}, tanf_gross_earned_income: 2_500}
+      grandmother: {age: {2026: 60}}
+      child: {age: {2026: 5}}
+    tax_units:
+      t: {members: [first, second, grandmother, child]}
+    spm_units:
+      family: {members: [first, second, grandmother, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [first, second, grandmother, child], state_code: {2026: IN}}
+  output:
+    # $625 exceeds $617 but $2,500 is below $2,750, preserving the $10 minimum.
+    in_tanf: 10
+
+- name: A citizen adult cannot qualify through the only child if the child cannot participate
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 32}}
+      child: {age: {2026: 5}, immigration_status: {2026: UNDOCUMENTED}}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: IN}}
+  output:
+    # No participating child remains, so no grant is payable.
+    in_tanf: 0
+
+- name: A linked child and a spouse without income increase the allowance but an SSI child does not
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 32}
+        person_id: {2026: 1}
+        immigration_status: {2026: UNDOCUMENTED}
+        tanf_gross_earned_income: 600
+        tanf_gross_unearned_income: 50
+      spouse: {age: {2026: 33}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}}
+      child: {age: {2026: 5}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      sibling: {age: {2026: 8}, person_id: {2026: 4}, parent_1_id: {2026: 1}, immigration_status: {2026: UNDOCUMENTED}}
+      youngest: {age: {2026: 2}, person_id: {2026: 5}, parent_1_id: {2026: 1}, receives_ssi: true}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      one: {members: [child]}
+      two: {members: [sibling]}
+      three: {members: [youngest]}
+    spm_units:
+      family: {members: [parent, spouse, child, sibling, youngest]}
+    households:
+      home: {members: [parent, spouse, child, sibling, youngest], state_code: {2026: IN}}
+  output:
+    # $600 - $90 + $50 - $513 = $47 deemed. $248 - $47 = $201.
+    in_tanf_gross_income: 47
+    in_tanf: 201
+
+- name: A parent's reported SSI in one family leaves another family's wage disregard intact
+  period: 2026-01
+  input:
+    people:
+      first: {age: {2026: 32}, receives_ssi: true, tanf_gross_earned_income: 400}
+      a: {age: {2026: 5}}
+      second: {age: {2026: 32}, tanf_gross_earned_income: 400}
+      b: {age: {2026: 5}}
+      c: {age: {2026: 8}}
+    spm_units:
+      one: {members: [first, a]}
+      two: {members: [second, b, c]}
+    households:
+      home_1: {members: [first, a], state_code: {2026: IN}}
+      home_2: {members: [second, b, c], state_code: {2026: IN}}
+  output:
+    # The first child gets $248 alone. The other family keeps $513 - $100.
+    in_tanf: [248, 413]
+
+- name: Wages of a mother without status count when nothing shows who the parent is
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 400}
+      child: {age: {2026: 5}}
+      sibling: {age: {2026: 8}}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [child]}
+      m2: {members: [sibling]}
+    spm_units:
+      family: {members: [mother, child, sibling]}
+    households:
+      home: {members: [mother, child, sibling], state_code: {2026: IN}}
+  output:
+    # Without a child count or parent ids she is taken for the parent, as with them:
+    # $400 - $90 - $248 = $62 deemed. $409 - $62 = $347.
+    in_tanf_gross_income: 62
+    in_tanf: 347
+
+- name: Defaults that a website stores give the same result as no entry
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 400, own_children_in_household: {2026: 0}, parent_1_id: {2026: 0}, parent_2_id: {2026: 0}, is_parent: {2026: false}}
+      child: {age: {2026: 5}, own_children_in_household: {2026: 0}, parent_1_id: {2026: 0}, parent_2_id: {2026: 0}, is_parent: {2026: false}}
+      sibling: {age: {2026: 8}, own_children_in_household: {2026: 0}, parent_1_id: {2026: 0}, parent_2_id: {2026: 0}, is_parent: {2026: false}}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [child]}
+      m2: {members: [sibling]}
+    spm_units:
+      family: {members: [mother, child, sibling]}
+    households:
+      home: {members: [mother, child, sibling], state_code: {2026: IN}}
+  output:
+    in_tanf_gross_income: 62
+    in_tanf: 347
+
+- name: A mother without status and with full-time wages leaves no grant
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2000}
+      child: {age: {2026: 5}}
+      sibling: {age: {2026: 8}}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [child]}
+      m2: {members: [sibling]}
+    spm_units:
+      family: {members: [mother, child, sibling]}
+    households:
+      home: {members: [mother, child, sibling], state_code: {2026: IN}}
+  output:
+    # $2,000 - $90 - $248 = $1,662, above the $409 grant.
+    in_tanf_gross_income: 1_662
+    in_tanf: 0
+
+- name: Wages of a father without status count beside a citizen mother
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      father: {age: {2026: 33}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 400}
+      mother: {age: {2026: 32}}
+      child: {age: {2026: 5}}
+      sibling: {age: {2026: 8}}
+    marital_units:
+      m0: {members: [father, mother]}
+      m1: {members: [child]}
+      m2: {members: [sibling]}
+    spm_units:
+      family: {members: [father, mother, child, sibling]}
+    households:
+      home: {members: [father, mother, child, sibling], state_code: {2026: IN}}
+  output:
+    # Three people get $513. $400 - $90 - $248 = $62 deemed, $513 - $62 = $451.
+    in_tanf_gross_income: 62
+    in_tanf: 451
+
+- name: Two parents without status share one allowance
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      father: {age: {2026: 33}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 700}
+      mother: {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}}
+      child: {age: {2026: 5}}
+      sibling: {age: {2026: 8}}
+    marital_units:
+      m0: {members: [father, mother]}
+      m1: {members: [child]}
+      m2: {members: [sibling]}
+    spm_units:
+      family: {members: [father, mother, child, sibling]}
+    households:
+      home: {members: [father, mother, child, sibling], state_code: {2026: IN}}
+  output:
+    # The mother without income adds to the allowance: $700 - $90 - $409 = $201.
+    # The two children get $409 - $201 = $208.
+    in_tanf_gross_income: 201
+    in_tanf: 208
+
+- name: Wages of a stepfather without status count
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: {2026: 32}, person_id: {2026: 1}}
+      stepfather: {age: {2026: 33}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 400, person_id: {2026: 2}}
+      child: {age: {2026: 5}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      sibling: {age: {2026: 8}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+    marital_units:
+      m0: {members: [mother, stepfather]}
+      m1: {members: [child]}
+      m2: {members: [sibling]}
+    spm_units:
+      family: {members: [mother, stepfather, child, sibling]}
+    households:
+      home: {members: [mother, stepfather, child, sibling], state_code: {2026: IN}}
+  output:
+    # FSSA 3450.45.05: the spouse of the children's parent. $513 - $62 = $451.
+    in_tanf_gross_income: 62
+    in_tanf: 451
+
+- name: An uncle with no sibling link fits the missing second parent
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: {2026: 32}, person_id: {2026: 1}}
+      uncle: {age: {2026: 33}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2000, person_id: {2026: 2}}
+      child: {age: {2026: 5}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      sibling: {age: {2026: 8}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [uncle]}
+      m2: {members: [child]}
+      m3: {members: [sibling]}
+    spm_units:
+      family: {members: [mother, uncle, child, sibling]}
+    households:
+      home: {members: [mother, uncle, child, sibling], state_code: {2026: IN}}
+  output:
+    # With no sibling link and an open slot, impute a parent.
+    # $2,000 - $90 - $248 = $1,662, above the $513 grant.
+    in_tanf_gross_income: 1662
+    in_tanf: 0
+
+- name: Only links to participating minors establish parenthood
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h0_mother: {age: {2026: 40}, person_id: {2026: 1}, parent_1_id: {2026: 2}}
+      h0_adult: {age: {2026: 60}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 416}
+      h0_child: {age: {2026: 5}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      h0_sibling: {age: {2026: 8}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+      h1_mother: {age: {2026: 40}, person_id: {2026: 1}, parent_1_id: {2026: 2}, parent_2_id: {2026: 91}}
+      h1_adult: {age: {2026: 60}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      h1_child: {age: {2026: 5}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 92}}
+      h2_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h2_adult: {age: {2026: 32}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      h2_child: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      h2_sibling: {age: {2026: 8}, person_id: {2026: 4}, parent_1_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}}
+    marital_units:
+      h0_mother: {members: [h0_mother]}
+      h0_adult: {members: [h0_adult]}
+      h0_child: {members: [h0_child]}
+      h0_sibling: {members: [h0_sibling]}
+      h1_mother: {members: [h1_mother]}
+      h1_adult: {members: [h1_adult]}
+      h1_child: {members: [h1_child]}
+      h2_mother: {members: [h2_mother]}
+      h2_adult: {members: [h2_adult]}
+      h2_child: {members: [h2_child]}
+      h2_sibling: {members: [h2_sibling]}
+    tax_units:
+      h0_separate: {members: [h0_adult]}
+      h0_return: {members: [h0_mother, h0_child, h0_sibling]}
+      h1_separate: {members: [h1_adult]}
+      h1_return: {members: [h1_mother, h1_child]}
+      h2_separate: {members: [h2_adult]}
+      h2_return: {members: [h2_mother, h2_child, h2_sibling]}
+    spm_units:
+      h0_family: {members: [h0_mother, h0_adult, h0_child, h0_sibling]}
+      h1_family: {members: [h1_mother, h1_adult, h1_child]}
+      h2_family: {members: [h2_mother, h2_adult, h2_child, h2_sibling]}
+    households:
+      h0_home: {members: [h0_mother, h0_adult, h0_child, h0_sibling], state_code: {2026: IN}}
+      h1_home: {members: [h1_mother, h1_adult, h1_child], state_code: {2026: IN}}
+      h2_home: {members: [h2_mother, h2_adult, h2_child, h2_sibling], state_code: {2026: IN}}
+  output:
+    # Neither the grown daughter nor the excluded child brings in wages.
+    in_tanf: [513, 409, 409]
+
+- name: Only the 17-year-old establishes a link to a minor
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h26_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h26_adult: {age: {2026: 42}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      h26_child: {age: {2026: 17}, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+      h26_sibling: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 1}, parent_2_id: {2026: 91}}
+      h27_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h27_adult: {age: {2026: 42}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      h27_child: {age: {2026: 18}, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+      h27_sibling: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 1}, parent_2_id: {2026: 91}}
+      h28_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h28_adult: {age: {2026: 42}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      h28_child: {age: {2026: 19}, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+      h28_sibling: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 1}, parent_2_id: {2026: 91}}
+    marital_units:
+      h26_mother: {members: [h26_mother]}
+      h26_adult: {members: [h26_adult]}
+      h26_child: {members: [h26_child]}
+      h26_sibling: {members: [h26_sibling]}
+      h27_mother: {members: [h27_mother]}
+      h27_adult: {members: [h27_adult]}
+      h27_child: {members: [h27_child]}
+      h27_sibling: {members: [h27_sibling]}
+      h28_mother: {members: [h28_mother]}
+      h28_adult: {members: [h28_adult]}
+      h28_child: {members: [h28_child]}
+      h28_sibling: {members: [h28_sibling]}
+    tax_units:
+      h26_separate: {members: [h26_adult]}
+      h26_return: {members: [h26_mother, h26_child, h26_sibling]}
+      h27_separate: {members: [h27_adult]}
+      h27_return: {members: [h27_mother, h27_child, h27_sibling]}
+      h28_separate: {members: [h28_adult]}
+      h28_return: {members: [h28_mother, h28_child, h28_sibling]}
+    spm_units:
+      h26_family: {members: [h26_mother, h26_adult, h26_child, h26_sibling]}
+      h27_family: {members: [h27_mother, h27_adult, h27_child, h27_sibling]}
+      h28_family: {members: [h28_mother, h28_adult, h28_child, h28_sibling]}
+    households:
+      h26_home: {members: [h26_mother, h26_adult, h26_child, h26_sibling], state_code: {2026: IN}}
+      h27_home: {members: [h27_mother, h27_adult, h27_child, h27_sibling], state_code: {2026: IN}}
+      h28_home: {members: [h28_mother, h28_adult, h28_child, h28_sibling], state_code: {2026: IN}}
+  output:
+    # At 17, $513 - ($600 - $90 - $248) = $251. At 18 and 19 no wages count.
+    in_tanf: [251, 513, 513]
+
+- name: A stepparent deducts support and alimony once
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h3_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h3_adult: {age: {2026: 32}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, child_support_expense: {2026: 1200}, tanf_gross_earned_income: 416}
+      h3_child: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      h3_sibling: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+      h4_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h4_adult: {age: {2026: 32}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, child_support_expense: {2026: 1200}, tanf_gross_earned_income: 638}
+      h4_child: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      h4_sibling: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+      h8_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h8_adult: {age: {2026: 32}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, child_support_expense: {2026: 600}, alimony_expense: {2026: 600}, tanf_gross_earned_income: 638}
+      h8_child: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      h8_sibling: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+    marital_units:
+      h3_couple: {members: [h3_mother, h3_adult]}
+      h3_child: {members: [h3_child]}
+      h3_sibling: {members: [h3_sibling]}
+      h4_couple: {members: [h4_mother, h4_adult]}
+      h4_child: {members: [h4_child]}
+      h4_sibling: {members: [h4_sibling]}
+      h8_couple: {members: [h8_mother, h8_adult]}
+      h8_child: {members: [h8_child]}
+      h8_sibling: {members: [h8_sibling]}
+    tax_units:
+      h3_return: {members: [h3_mother, h3_adult, h3_child, h3_sibling]}
+      h4_return: {members: [h4_mother, h4_adult, h4_child, h4_sibling]}
+      h8_return: {members: [h8_mother, h8_adult, h8_child, h8_sibling]}
+    spm_units:
+      h3_family: {members: [h3_mother, h3_adult, h3_child, h3_sibling]}
+      h4_family: {members: [h4_mother, h4_adult, h4_child, h4_sibling]}
+      h8_family: {members: [h8_mother, h8_adult, h8_child, h8_sibling]}
+    households:
+      h3_home: {members: [h3_mother, h3_adult, h3_child, h3_sibling], state_code: {2026: IN}}
+      h4_home: {members: [h4_mother, h4_adult, h4_child, h4_sibling], state_code: {2026: IN}}
+      h8_home: {members: [h8_mother, h8_adult, h8_child, h8_sibling], state_code: {2026: IN}}
+  output:
+    # $638 - $90 - $248 - $100 = $200. At $416 no income remains.
+    in_tanf: [513, 313, 313]
+
+- name: Stepparent wages one cent below and above the allowance
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h5_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h5_adult: {age: {2026: 32}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, child_support_expense: {2026: 1200}, tanf_gross_earned_income: 437.99}
+      h5_child: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      h5_sibling: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+      h6_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h6_adult: {age: {2026: 32}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, child_support_expense: {2026: 1200}, tanf_gross_earned_income: 438}
+      h6_child: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      h6_sibling: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+      h7_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h7_adult: {age: {2026: 32}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, child_support_expense: {2026: 1200}, tanf_gross_earned_income: 438.01}
+      h7_child: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      h7_sibling: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+    marital_units:
+      h5_couple: {members: [h5_mother, h5_adult]}
+      h5_child: {members: [h5_child]}
+      h5_sibling: {members: [h5_sibling]}
+      h6_couple: {members: [h6_mother, h6_adult]}
+      h6_child: {members: [h6_child]}
+      h6_sibling: {members: [h6_sibling]}
+      h7_couple: {members: [h7_mother, h7_adult]}
+      h7_child: {members: [h7_child]}
+      h7_sibling: {members: [h7_sibling]}
+    tax_units:
+      h5_return: {members: [h5_mother, h5_adult, h5_child, h5_sibling]}
+      h6_return: {members: [h6_mother, h6_adult, h6_child, h6_sibling]}
+      h7_return: {members: [h7_mother, h7_adult, h7_child, h7_sibling]}
+    spm_units:
+      h5_family: {members: [h5_mother, h5_adult, h5_child, h5_sibling]}
+      h6_family: {members: [h6_mother, h6_adult, h6_child, h6_sibling]}
+      h7_family: {members: [h7_mother, h7_adult, h7_child, h7_sibling]}
+    households:
+      h5_home: {members: [h5_mother, h5_adult, h5_child, h5_sibling], state_code: {2026: IN}}
+      h6_home: {members: [h6_mother, h6_adult, h6_child, h6_sibling], state_code: {2026: IN}}
+      h7_home: {members: [h7_mother, h7_adult, h7_child, h7_sibling], state_code: {2026: IN}}
+  output:
+    # $90 + $248 + $100 = $438. Only the last cent counts.
+    in_tanf: [513, 513, 512.99]
+
+- name: A stepparent can include a separate child but not a common one
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h9_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h9_adult: {age: {2026: 32}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      h9_child: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      h9_sibling: {age: {2026: 8}, person_id: {2026: 4}, parent_1_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}}
+      h10_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h10_adult: {age: {2026: 32}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      h10_child: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      h10_sibling: {age: {2026: 8}, person_id: {2026: 4}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}}
+    marital_units:
+      h9_couple: {members: [h9_mother, h9_adult]}
+      h9_child: {members: [h9_child]}
+      h9_sibling: {members: [h9_sibling]}
+      h10_couple: {members: [h10_mother, h10_adult]}
+      h10_child: {members: [h10_child]}
+      h10_sibling: {members: [h10_sibling]}
+    tax_units:
+      h9_return: {members: [h9_mother, h9_adult, h9_child, h9_sibling]}
+      h10_return: {members: [h10_mother, h10_adult, h10_child, h10_sibling]}
+    spm_units:
+      h9_family: {members: [h9_mother, h9_adult, h9_child, h9_sibling]}
+      h10_family: {members: [h10_mother, h10_adult, h10_child, h10_sibling]}
+    households:
+      h9_home: {members: [h9_mother, h9_adult, h9_child, h9_sibling], state_code: {2026: IN}}
+      h10_home: {members: [h10_mother, h10_adult, h10_child, h10_sibling], state_code: {2026: IN}}
+  output:
+    # $409 - ($600 - $90 - $409 or $248) gives $308 or $147.
+    in_tanf: [308, 147]
+
+- name: A reported count covers a sibling naming only an absent parent
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h29_mother: {age: {2026: 30}, person_id: {2026: 1}, own_children_in_household: {2026: 1}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 500}
+      h29_child: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      h29_sibling: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 91}, immigration_status: {2026: UNDOCUMENTED}}
+      h11_mother: {age: {2026: 30}, person_id: {2026: 1}, own_children_in_household: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 500}
+      h11_child: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      h11_sibling: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 91}, immigration_status: {2026: UNDOCUMENTED}}
+      h30_mother: {age: {2026: 30}, person_id: {2026: 1}, own_children_in_household: {2026: 3}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 500}
+      h30_child: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      h30_sibling: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 91}, immigration_status: {2026: UNDOCUMENTED}}
+    marital_units:
+      h29_mother: {members: [h29_mother]}
+      h29_child: {members: [h29_child]}
+      h29_sibling: {members: [h29_sibling]}
+      h11_mother: {members: [h11_mother]}
+      h11_child: {members: [h11_child]}
+      h11_sibling: {members: [h11_sibling]}
+      h30_mother: {members: [h30_mother]}
+      h30_child: {members: [h30_child]}
+      h30_sibling: {members: [h30_sibling]}
+    tax_units:
+      h29_separate: {members: [h29_child]}
+      h29_return: {members: [h29_mother, h29_sibling]}
+      h11_separate: {members: [h11_child]}
+      h11_return: {members: [h11_mother, h11_sibling]}
+      h30_separate: {members: [h30_child]}
+      h30_return: {members: [h30_mother, h30_sibling]}
+    spm_units:
+      h29_family: {members: [h29_mother, h29_child, h29_sibling]}
+      h11_family: {members: [h11_mother, h11_child, h11_sibling]}
+      h30_family: {members: [h30_mother, h30_child, h30_sibling]}
+    households:
+      h29_home: {members: [h29_mother, h29_child, h29_sibling], state_code: {2026: IN}}
+      h11_home: {members: [h11_mother, h11_child, h11_sibling], state_code: {2026: IN}}
+      h30_home: {members: [h30_mother, h30_child, h30_sibling], state_code: {2026: IN}}
+  output:
+    # At counts 1, 2 and 3, $248 - ($500 - $90 - allowance) uses $248, $409 and $409.
+    in_tanf: [86, 247, 247]
+
+- name: An unmarried parent can fill only a blank slot
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h12_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h12_adult: {age: {2026: 32}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2747}
+      h12_child: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      h12_sibling: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+      h13_mother: {age: {2026: 30}, person_id: {2026: 1}, own_children_in_household: {2026: 2}}
+      h13_adult: {age: {2026: 32}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2747}
+      h13_child: {age: {2026: 4}, person_id: {2026: 3}}
+      h13_sibling: {age: {2026: 7}, person_id: {2026: 4}}
+      h14_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h14_adult: {age: {2026: 32}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2747}
+      h14_child: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 91}}
+      h14_sibling: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 1}, parent_2_id: {2026: 91}}
+    marital_units:
+      h12_mother: {members: [h12_mother]}
+      h12_adult: {members: [h12_adult]}
+      h12_child: {members: [h12_child]}
+      h12_sibling: {members: [h12_sibling]}
+      h13_mother: {members: [h13_mother]}
+      h13_adult: {members: [h13_adult]}
+      h13_child: {members: [h13_child]}
+      h13_sibling: {members: [h13_sibling]}
+      h14_mother: {members: [h14_mother]}
+      h14_adult: {members: [h14_adult]}
+      h14_child: {members: [h14_child]}
+      h14_sibling: {members: [h14_sibling]}
+    tax_units:
+      h12_separate: {members: [h12_adult]}
+      h12_return: {members: [h12_mother, h12_child, h12_sibling]}
+      h13_separate: {members: [h13_adult]}
+      h13_return: {members: [h13_mother, h13_child, h13_sibling]}
+      h14_separate: {members: [h14_adult]}
+      h14_return: {members: [h14_mother, h14_child, h14_sibling]}
+    spm_units:
+      h12_family: {members: [h12_mother, h12_adult, h12_child, h12_sibling]}
+      h13_family: {members: [h13_mother, h13_adult, h13_child, h13_sibling]}
+      h14_family: {members: [h14_mother, h14_adult, h14_child, h14_sibling]}
+    households:
+      h12_home: {members: [h12_mother, h12_adult, h12_child, h12_sibling], state_code: {2026: IN}}
+      h13_home: {members: [h13_mother, h13_adult, h13_child, h13_sibling], state_code: {2026: IN}}
+      h14_home: {members: [h14_mother, h14_adult, h14_child, h14_sibling], state_code: {2026: IN}}
+  output:
+    # $2,747 exceeds $90 + $248 + $513. An absent parent fills the second slot.
+    in_tanf: [0, 0, 513]
+
+- name: Age differences and sibling links rule out a second parent
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h15_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h15_adult: {age: {2026: 60}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 416}
+      h15_child: {age: {2026: 4}, person_id: {2026: 3}}
+      h15_sibling: {age: {2026: 7}, person_id: {2026: 4}}
+      h16_mother: {age: {2026: 40}, person_id: {2026: 1}}
+      h16_adult: {age: {2026: 20}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 416}
+      h16_child: {age: {2026: 4}, person_id: {2026: 3}}
+      h16_sibling: {age: {2026: 7}, person_id: {2026: 4}}
+      h17_mother: {age: {2026: 30}, person_id: {2026: 1}, parent_1_id: {2026: 91}}
+      h17_adult: {age: {2026: 33}, person_id: {2026: 2}, parent_2_id: {2026: 91}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2000}
+      h17_child: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      h17_sibling: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+    marital_units:
+      h15_mother: {members: [h15_mother]}
+      h15_adult: {members: [h15_adult]}
+      h15_child: {members: [h15_child]}
+      h15_sibling: {members: [h15_sibling]}
+      h16_mother: {members: [h16_mother]}
+      h16_adult: {members: [h16_adult]}
+      h16_child: {members: [h16_child]}
+      h16_sibling: {members: [h16_sibling]}
+      h17_mother: {members: [h17_mother]}
+      h17_adult: {members: [h17_adult]}
+      h17_child: {members: [h17_child]}
+      h17_sibling: {members: [h17_sibling]}
+    tax_units:
+      h15_separate: {members: [h15_adult]}
+      h15_return: {members: [h15_mother, h15_child, h15_sibling]}
+      h16_separate: {members: [h16_adult]}
+      h16_return: {members: [h16_mother, h16_child, h16_sibling]}
+      h17_separate: {members: [h17_adult]}
+      h17_return: {members: [h17_mother, h17_child, h17_sibling]}
+    spm_units:
+      h15_family: {members: [h15_mother, h15_adult, h15_child, h15_sibling]}
+      h16_family: {members: [h16_mother, h16_adult, h16_child, h16_sibling]}
+      h17_family: {members: [h17_mother, h17_adult, h17_child, h17_sibling]}
+    households:
+      h15_home: {members: [h15_mother, h15_adult, h15_child, h15_sibling], state_code: {2026: IN}}
+      h16_home: {members: [h16_mother, h16_adult, h16_child, h16_sibling], state_code: {2026: IN}}
+      h17_home: {members: [h17_mother, h17_adult, h17_child, h17_sibling], state_code: {2026: IN}}
+  output:
+    # The mother and two children keep $513 in each home.
+    in_tanf: [513, 513, 513]
+
+- name: Uncle with blank slots or both parents named
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h18_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h18_adult: {age: {2026: 33}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2000}
+      h18_child: {age: {2026: 4}, person_id: {2026: 3}}
+      h18_sibling: {age: {2026: 7}, person_id: {2026: 4}}
+      h19_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h19_adult: {age: {2026: 33}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2000}
+      h19_child: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 91}}
+      h19_sibling: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 1}, parent_2_id: {2026: 91}}
+    marital_units:
+      h18_mother: {members: [h18_mother]}
+      h18_adult: {members: [h18_adult]}
+      h18_child: {members: [h18_child]}
+      h18_sibling: {members: [h18_sibling]}
+      h19_mother: {members: [h19_mother]}
+      h19_adult: {members: [h19_adult]}
+      h19_child: {members: [h19_child]}
+      h19_sibling: {members: [h19_sibling]}
+    tax_units:
+      h18_separate: {members: [h18_adult]}
+      h18_return: {members: [h18_mother, h18_child, h18_sibling]}
+      h19_separate: {members: [h19_adult]}
+      h19_return: {members: [h19_mother, h19_child, h19_sibling]}
+    spm_units:
+      h18_family: {members: [h18_mother, h18_adult, h18_child, h18_sibling]}
+      h19_family: {members: [h19_mother, h19_adult, h19_child, h19_sibling]}
+    households:
+      h18_home: {members: [h18_mother, h18_adult, h18_child, h18_sibling], state_code: {2026: IN}}
+      h19_home: {members: [h19_mother, h19_adult, h19_child, h19_sibling], state_code: {2026: IN}}
+  output:
+    # Without links $1,662 counts. With both slots filled no wages count.
+    in_tanf: [0, 513]
+
+- name: Parent and child must be at least 12 years apart
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h20_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h20_adult: {age: {2026: 19}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      h20_child: {age: {2026: 8}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      h21_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h21_adult: {age: {2026: 20}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      h21_child: {age: {2026: 8}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      h22_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h22_adult: {age: {2026: 21}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      h22_child: {age: {2026: 8}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+    marital_units:
+      h20_mother: {members: [h20_mother]}
+      h20_adult: {members: [h20_adult]}
+      h20_child: {members: [h20_child]}
+      h21_mother: {members: [h21_mother]}
+      h21_adult: {members: [h21_adult]}
+      h21_child: {members: [h21_child]}
+      h22_mother: {members: [h22_mother]}
+      h22_adult: {members: [h22_adult]}
+      h22_child: {members: [h22_child]}
+    tax_units:
+      h20_separate: {members: [h20_adult]}
+      h20_return: {members: [h20_mother, h20_child]}
+      h21_separate: {members: [h21_adult]}
+      h21_return: {members: [h21_mother, h21_child]}
+      h22_separate: {members: [h22_adult]}
+      h22_return: {members: [h22_mother, h22_child]}
+    spm_units:
+      h20_family: {members: [h20_mother, h20_adult, h20_child]}
+      h21_family: {members: [h21_mother, h21_adult, h21_child]}
+      h22_family: {members: [h22_mother, h22_adult, h22_child]}
+    households:
+      h20_home: {members: [h20_mother, h20_adult, h20_child], state_code: {2026: IN}}
+      h21_home: {members: [h21_mother, h21_adult, h21_child], state_code: {2026: IN}}
+      h22_home: {members: [h22_mother, h22_adult, h22_child], state_code: {2026: IN}}
+  output:
+    # When presumed, $409 - ($600 - $90 - $248) = $147.
+    in_tanf: [409, 147, 147]
+
+- name: Without an entered marriage a named parent and a second adult must be less than 16 years apart
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h23_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h23_adult: {age: {2026: 45}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      h23_child: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      h24_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h24_adult: {age: {2026: 46}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      h24_child: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      h25_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h25_adult: {age: {2026: 47}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      h25_child: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+    marital_units:
+      h23_mother: {members: [h23_mother]}
+      h23_adult: {members: [h23_adult]}
+      h23_child: {members: [h23_child]}
+      h24_mother: {members: [h24_mother]}
+      h24_adult: {members: [h24_adult]}
+      h24_child: {members: [h24_child]}
+      h25_mother: {members: [h25_mother]}
+      h25_adult: {members: [h25_adult]}
+      h25_child: {members: [h25_child]}
+    tax_units:
+      h23_separate: {members: [h23_adult]}
+      h23_return: {members: [h23_mother, h23_child]}
+      h24_separate: {members: [h24_adult]}
+      h24_return: {members: [h24_mother, h24_child]}
+      h25_separate: {members: [h25_adult]}
+      h25_return: {members: [h25_mother, h25_child]}
+    spm_units:
+      h23_family: {members: [h23_mother, h23_adult, h23_child]}
+      h24_family: {members: [h24_mother, h24_adult, h24_child]}
+      h25_family: {members: [h25_mother, h25_adult, h25_child]}
+    households:
+      h23_home: {members: [h23_mother, h23_adult, h23_child], state_code: {2026: IN}}
+      h24_home: {members: [h24_mother, h24_adult, h24_child], state_code: {2026: IN}}
+      h25_home: {members: [h25_mother, h25_adult, h25_child], state_code: {2026: IN}}
+  output:
+    # Only at 15 years does $262 count against $409.
+    in_tanf: [147, 409, 409]
+
+- name: One caretaker qualifies when SSI alone excludes the only eligible child
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother0: {age: {2026: 32}, tanf_gross_earned_income: 0}
+      child0: {age: {2026: 5}, receives_ssi: true}
+      mother1: {age: {2026: 32}, tanf_gross_earned_income: 300}
+      child1: {age: {2026: 5}, receives_ssi: true}
+      mother2: {age: {2026: 32}, tanf_gross_earned_income: 337.99}
+      child2: {age: {2026: 5}, receives_ssi: true}
+      mother3: {age: {2026: 32}, tanf_gross_earned_income: 338}
+      child3: {age: {2026: 5}, receives_ssi: true}
+      mother4: {age: {2026: 32}, tanf_gross_earned_income: 338.01}
+      child4: {age: {2026: 5}, receives_ssi: true}
+      mother5: {age: {2026: 32}}
+      father5: {age: {2026: 34}}
+      child5: {age: {2026: 5}, receives_ssi: true}
+    marital_units:
+      mother0: {members: [mother0]}
+      child0: {members: [child0]}
+      mother1: {members: [mother1]}
+      child1: {members: [child1]}
+      mother2: {members: [mother2]}
+      child2: {members: [child2]}
+      mother3: {members: [mother3]}
+      child3: {members: [child3]}
+      mother4: {members: [mother4]}
+      child4: {members: [child4]}
+      mother5: {members: [mother5, father5]}
+      child5: {members: [child5]}
+    tax_units:
+      family0: {members: [mother0, child0]}
+      family1: {members: [mother1, child1]}
+      family2: {members: [mother2, child2]}
+      family3: {members: [mother3, child3]}
+      family4: {members: [mother4, child4]}
+      family5: {members: [mother5, father5, child5]}
+    spm_units:
+      family0: {members: [mother0, child0]}
+      family1: {members: [mother1, child1]}
+      family2: {members: [mother2, child2]}
+      family3: {members: [mother3, child3]}
+      family4: {members: [mother4, child4]}
+      family5: {members: [mother5, father5, child5]}
+    households:
+      family0: {members: [mother0, child0], state_code: {2026: IN}}
+      family1: {members: [mother1, child1], state_code: {2026: IN}}
+      family2: {members: [mother2, child2], state_code: {2026: IN}}
+      family3: {members: [mother3, child3], state_code: {2026: IN}}
+      family4: {members: [mother4, child4], state_code: {2026: IN}}
+      family5: {members: [mother5, father5, child5], state_code: {2026: IN}}
+  output:
+    # FSSA 2414.05.00. Pay $248 less 25% of wages while wages less $90 are below $248.
+    in_tanf: [248, 173, 163.5025, 0, 0, 248]
+
+- name: An SSI child beside an excluded or participating sibling
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother0: {age: {2026: 32}}
+      child0: {age: {2026: 5}, receives_ssi: true}
+      sibling0: {age: {2026: 8}, immigration_status: {2026: UNDOCUMENTED}}
+      mother1: {age: {2026: 32}}
+      child1: {age: {2026: 5}, receives_ssi: true}
+      sibling1: {age: {2026: 8}}
+      mother2: {age: {2026: 32}}
+      sibling2: {age: {2026: 8}, immigration_status: {2026: UNDOCUMENTED}}
+      mother3: {age: {2026: 32}}
+      child3: {age: {2026: 5}, immigration_status: {2026: UNDOCUMENTED}, receives_ssi: true}
+    marital_units:
+      mother0: {members: [mother0]}
+      child0: {members: [child0]}
+      sibling0: {members: [sibling0]}
+      mother1: {members: [mother1]}
+      child1: {members: [child1]}
+      sibling1: {members: [sibling1]}
+      mother2: {members: [mother2]}
+      sibling2: {members: [sibling2]}
+      mother3: {members: [mother3]}
+      child3: {members: [child3]}
+    tax_units:
+      family0: {members: [mother0, child0, sibling0]}
+      family1: {members: [mother1, child1, sibling1]}
+      family2: {members: [mother2, sibling2]}
+      family3: {members: [mother3, child3]}
+    spm_units:
+      family0: {members: [mother0, child0, sibling0]}
+      family1: {members: [mother1, child1, sibling1]}
+      family2: {members: [mother2, sibling2]}
+      family3: {members: [mother3, child3]}
+    households:
+      family0: {members: [mother0, child0, sibling0], state_code: {2026: IN}}
+      family1: {members: [mother1, child1, sibling1], state_code: {2026: IN}}
+      family2: {members: [mother2, sibling2], state_code: {2026: IN}}
+      family3: {members: [mother3, child3], state_code: {2026: IN}}
+  output:
+    # One caretaker gets $248. A participating sibling gives a regular two-person grant of $409.
+    in_tanf: [248, 409, 0, 0]
+
+- name: Excluded mother alone without tax records
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2000}
+      child: {age: {2026: 5}}
+      sibling: {age: {2026: 8}}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      sibling: {members: [sibling]}
+    spm_units:
+      family0: {members: [mother, child, sibling]}
+    households:
+      family0: {members: [mother, child, sibling], state_code: {2026: IN}}
+  output:
+    # $2,000 less $90 and $248 leaves more than the children's $409 grant.
+    in_tanf: 0
+
+- name: Excluded mother beside an older parent without tax records
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother0: {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2000}
+      child0: {age: {2026: 5}}
+      sibling0: {age: {2026: 8}}
+      adult1: {age: {2026: 50}}
+      young1: {age: {2026: 6}}
+    marital_units:
+      mother0: {members: [mother0]}
+      child0: {members: [child0]}
+      sibling0: {members: [sibling0]}
+      adult1: {members: [adult1]}
+      young1: {members: [young1]}
+    spm_units:
+      family0: {members: [mother0, child0, sibling0]}
+      family1: {members: [adult1, young1]}
+    households:
+      family0: {members: [mother0, child0, sibling0], state_code: {2026: IN}}
+      family1: {members: [adult1, young1], state_code: {2026: IN}}
+  output:
+    # $2,000 less $90 and $248 leaves more than the children's $409 grant.
+    in_tanf: [0, 409]
+
+- name: Excluded mother alone with separate tax records
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2000}
+      child: {age: {2026: 5}}
+      sibling: {age: {2026: 8}}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      sibling: {members: [sibling]}
+    tax_units:
+      family0: {members: [mother, child, sibling]}
+    spm_units:
+      family0: {members: [mother, child, sibling]}
+    households:
+      family0: {members: [mother, child, sibling], state_code: {2026: IN}}
+  output:
+    # $2,000 less $90 and $248 leaves more than the children's $409 grant.
+    in_tanf: 0
+
+- name: Excluded mother beside an older parent with separate tax records
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother0: {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2000}
+      child0: {age: {2026: 5}}
+      sibling0: {age: {2026: 8}}
+      adult1: {age: {2026: 50}}
+      young1: {age: {2026: 6}}
+    marital_units:
+      mother0: {members: [mother0]}
+      child0: {members: [child0]}
+      sibling0: {members: [sibling0]}
+      adult1: {members: [adult1]}
+      young1: {members: [young1]}
+    tax_units:
+      family0: {members: [mother0, child0, sibling0]}
+      family1: {members: [adult1, young1]}
+    spm_units:
+      family0: {members: [mother0, child0, sibling0]}
+      family1: {members: [adult1, young1]}
+    households:
+      family0: {members: [mother0, child0, sibling0], state_code: {2026: IN}}
+      family1: {members: [adult1, young1], state_code: {2026: IN}}
+  output:
+    # $2,000 less $90 and $248 leaves more than the children's $409 grant.
+    in_tanf: [0, 409]
+
+- name: Couple alone without an entered tax head
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: {2026: 32}}
+      father: {age: {2026: 34}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2500}
+      child: {age: {2026: 5}}
+      sibling: {age: {2026: 8}}
+    marital_units:
+      mother: {members: [mother, father]}
+      child: {members: [child]}
+      sibling: {members: [sibling]}
+    tax_units:
+      family0: {members: [mother, father, child, sibling]}
+    spm_units:
+      family0: {members: [mother, father, child, sibling]}
+    households:
+      family0: {members: [mother, father, child, sibling], state_code: {2026: IN}}
+  output:
+    # The excluded spouse's wages exhaust the $513 grant.
+    in_tanf: 0
+
+- name: Couple beside a family that supplies a tax head
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother0: {age: {2026: 32}}
+      father0: {age: {2026: 34}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2500}
+      child0: {age: {2026: 5}}
+      sibling0: {age: {2026: 8}}
+      adult1: {age: {2026: 50}, is_tax_unit_head: {2026: true}}
+      young1: {age: {2026: 6}}
+    marital_units:
+      mother0: {members: [mother0, father0]}
+      child0: {members: [child0]}
+      sibling0: {members: [sibling0]}
+      adult1: {members: [adult1]}
+      young1: {members: [young1]}
+    tax_units:
+      family0: {members: [mother0, father0, child0, sibling0]}
+      family1: {members: [adult1, young1]}
+    spm_units:
+      family0: {members: [mother0, father0, child0, sibling0]}
+      family1: {members: [adult1, young1]}
+    households:
+      family0: {members: [mother0, father0, child0, sibling0], state_code: {2026: IN}}
+      family1: {members: [adult1, young1], state_code: {2026: IN}}
+  output:
+    # The excluded spouse's wages still exhaust the $513 grant.
+    in_tanf: [0, 409]
+
+- name: Child counts cover open slots even when the named parent is absent
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother0: {age: {2026: 30}, person_id: {2026: 1}, own_children_in_household: {2026: 2}}
+      father0: {age: {2026: 46}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2500, own_children_in_household: {2026: 2}}
+      child0: {age: {2026: 5}, parent_1_id: {2026: 1}}
+      sibling0: {age: {2026: 8}, parent_1_id: {2026: 1}}
+      mother1: {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2000, own_children_in_household: {2026: 2}}
+      child1: {age: {2026: 5}, parent_1_id: {2026: 91}}
+      sibling1: {age: {2026: 8}, parent_1_id: {2026: 91}}
+    marital_units:
+      mother0: {members: [mother0]}
+      father0: {members: [father0]}
+      child0: {members: [child0]}
+      sibling0: {members: [sibling0]}
+      mother1: {members: [mother1]}
+      child1: {members: [child1]}
+      sibling1: {members: [sibling1]}
+    tax_units:
+      other0: {members: [father0]}
+      return0: {members: [mother0, child0, sibling0]}
+      family1: {members: [mother1, child1, sibling1]}
+    spm_units:
+      family0: {members: [mother0, father0, child0, sibling0]}
+      family1: {members: [mother1, child1, sibling1]}
+    households:
+      family0: {members: [mother0, father0, child0, sibling0], state_code: {2026: IN}}
+      family1: {members: [mother1, child1, sibling1], state_code: {2026: IN}}
+  output:
+    # After $90 and $248, each excluded parent's income exhausts the grant.
+    in_tanf: [0, 0]
+
+- name: Spouses eighteen years apart without links
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother0: {age: {2026: 50}}
+      father0: {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      child0: {age: {2026: 5}}
+      sibling0: {age: {2026: 8}}
+      mother1: {age: {2026: 50}}
+      father1: {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2500}
+      child1: {age: {2026: 5}}
+      sibling1: {age: {2026: 8}}
+    marital_units:
+      mother0: {members: [mother0, father0]}
+      child0: {members: [child0]}
+      sibling0: {members: [sibling0]}
+      mother1: {members: [mother1, father1]}
+      child1: {members: [child1]}
+      sibling1: {members: [sibling1]}
+    tax_units:
+      family0: {members: [mother0, father0, child0, sibling0]}
+      family1: {members: [mother1, father1, child1, sibling1]}
+    spm_units:
+      family0: {members: [mother0, father0, child0, sibling0]}
+      family1: {members: [mother1, father1, child1, sibling1]}
+    households:
+      family0: {members: [mother0, father0, child0, sibling0], state_code: {2026: IN}}
+      family1: {members: [mother1, father1, child1, sibling1], state_code: {2026: IN}}
+  output:
+    # $600 less $90 and $248 leaves $262 against $513. At $2,500 nothing remains.
+    in_tanf: [251, 0]
+
+- name: Oldest minor with a child eleven twelve or thirteen years younger
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother0: {age: {2026: 17}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      child0: {age: {2026: 6}}
+      mother1: {age: {2026: 17}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      child1: {age: {2026: 5}}
+      mother2: {age: {2026: 17}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      child2: {age: {2026: 4}}
+    marital_units:
+      mother0: {members: [mother0]}
+      child0: {members: [child0]}
+      mother1: {members: [mother1]}
+      child1: {members: [child1]}
+      mother2: {members: [mother2]}
+      child2: {members: [child2]}
+    tax_units:
+      family0: {members: [mother0, child0]}
+      family1: {members: [mother1, child1]}
+      family2: {members: [mother2, child2]}
+    spm_units:
+      family0: {members: [mother0, child0]}
+      family1: {members: [mother1, child1]}
+      family2: {members: [mother2, child2]}
+    households:
+      family0: {members: [mother0, child0], state_code: {2026: IN}}
+      family1: {members: [mother1, child1], state_code: {2026: IN}}
+      family2: {members: [mother2, child2], state_code: {2026: IN}}
+  output:
+    # At least twelve years apart, $600 less $90 and $248 exhausts the child's $248.
+    in_tanf: [248, 0, 0]
+
+- name: June 2010 keeps both members when the only child receives SSI
+  period: 2010-06
+  input:
+    people:
+      parent: {age: {2010: 32}}
+      child: {age: {2010: 5}, receives_ssi: true}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2010: IN}}
+  output:
+    # Before the federal age limits begin, the two-person standard remains $229.
+    in_tanf_caretaker_only: false
+    in_tanf_participating_size: 2
+    in_tanf_payment_standard: 229
+
+- name: July 2010 counts one caretaker when the only child receives SSI
+  period: 2010-07
+  input:
+    people:
+      parent: {age: {2010: 32}}
+      child: {age: {2010: 5}, receives_ssi: true}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2010: IN}}
+  output:
+    # FSSA 2414.05.00 gives the caretaker the one-person standard of $139.
+    in_tanf_caretaker_only: true
+    in_tanf_participating_size: 1
+    in_tanf_payment_standard: 139
+
+- name: Indiana counts support held by an SSI parent for the child
+  period: 2026
+  input:
+    people:
+      parent: {age: 66, child_support_received: 13_200}
+      child: {age: 12, child_support_for_beneficiary: 13_200}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: IN}
+  output:
+    in_tanf: 0
+
+- name: Indiana counts support paid directly to the child of an SSI parent
+  period: 2026
+  input:
+    people:
+      parent: {age: 66}
+      child: {age: 12, child_support_received: 13_200}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: IN}
+  output:
+    in_tanf: 0

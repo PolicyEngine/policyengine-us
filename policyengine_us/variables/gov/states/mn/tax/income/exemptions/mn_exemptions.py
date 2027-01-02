@@ -15,6 +15,8 @@ class mn_exemptions(Variable):
         "https://www.revenue.state.mn.us/sites/default/files/2024-02/m1-inst-22.pdf",
         "https://www.revisor.mn.gov/statutes/cite/290.0121",
         "https://www.law.cornell.edu/uscode/text/26/152#b_1",
+        # 2018 Form M1 instructions, Worksheet for Line 5
+        "https://www.revenue.state.mn.us/sites/default/files/2023-12/m1_inst_18.pdf#page=11",
         # 2026 Form M1 instructions, Line 5 and Worksheet for Line 5.
         "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1-inst-26_1.pdf#page=14",
     )
@@ -30,7 +32,12 @@ class mn_exemptions(Variable):
         )
         dependents = where(claimable_filer, 0, tax_unit("tax_unit_dependents", period))
         p = parameters(period).gov.states.mn.tax.income.exemptions
-        exemptions = p.amount * dependents
+        # Through 2018 each filer whom nobody else can claim counted too (2018
+        # worksheet for line 5, steps 1 and 2).
+        filers = p.filers_included * tax_unit(
+            "head_spouse_count_not_dependent_elsewhere", period
+        )
+        exemptions = p.amount * (dependents + filers)
         # limit exemptions if federal AGI is above a threshold
         agi = tax_unit("adjusted_gross_income", period)
         filing_status = tax_unit("filing_status", period)

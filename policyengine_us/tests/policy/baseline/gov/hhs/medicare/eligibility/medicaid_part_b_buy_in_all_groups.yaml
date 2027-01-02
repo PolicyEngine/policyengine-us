@@ -1,0 +1,751 @@
+# 42 CFR 435.831(i)(5). Georgia's $3,804 limit requires $20,196
+# of other expenses on a pension of $24,240 after the $240 exclusion.
+
+- name: Georgia with $24240 pension and $20195.99 expenses
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: GA
+    age: 70
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 24240
+    other_medical_expenses: 20195.99
+  output:
+    medicare_part_b_premium: 2434.8
+
+- name: Georgia with $24240 pension and $20196 expenses
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: GA
+    age: 70
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 24240
+    other_medical_expenses: 20196
+  output:
+    medicare_part_b_premium: 0
+
+- name: Georgia with $24240 pension and $20196.01 expenses
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: GA
+    age: 70
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 24240
+    other_medical_expenses: 20196.01
+  output:
+    medicare_part_b_premium: 0
+
+- name: Georgia with $25300 pension and $20000 expenses
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: GA
+    age: 70
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 25300
+    other_medical_expenses: 20000
+  output:
+    medicare_part_b_premium: 2434.8
+
+- name: Georgia with $27926 pension and $21733 expenses
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: GA
+    age: 70
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 27926
+    other_medical_expenses: 21733
+  output:
+    medicare_part_b_premium: 2434.8
+
+- name: Georgia with $25300 pension and $23200 expenses
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: GA
+    age: 70
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 25300
+    other_medical_expenses: 23200
+  output:
+    medicare_part_b_premium: 0
+
+- name: Georgia with $25300 pension and $23200 expenses and IRMAA
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: GA
+    age: 70
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 25300
+    other_medical_expenses: 23200
+    medicare_irmaa_magi_two_years_prior: 125_000
+  output:
+    medicare_part_b_premium: 974.4
+
+# ACWDL 20-18 counts the full premium even when the state pays.
+# Round 1.38 x 1,330 up to $1,836 monthly.
+# 12 x 1,836 + 240 + 2,434.80 = 24,706.80.
+
+- name: California pension of $24000
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: CA
+    age: 70
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 24000
+    other_medical_expenses: 0
+  output:
+    medicare_part_b_premium: 0
+
+- name: California pension of $24000 with IRMAA
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: CA
+    age: 70
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 24000
+    other_medical_expenses: 0
+    medicare_irmaa_magi_two_years_prior: 125_000
+  output:
+    medicare_part_b_premium: 974.4
+
+- name: California pension of $24706.79
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: CA
+    age: 70
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 24706.79
+    other_medical_expenses: 0
+  output:
+    medicare_part_b_premium: 0
+
+- name: California pension of $24706.81
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: CA
+    age: 70
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 24706.81
+    other_medical_expenses: 0
+  output:
+    medicare_part_b_premium: 2434.8
+
+- name: California pension of $30000
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: CA
+    age: 70
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 30000
+    other_medical_expenses: 0
+  output:
+    medicare_part_b_premium: 2434.8
+
+- name: Georgia enrollment omitted and take-up omitted
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: GA
+    age: 70
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 24840
+    other_medical_expenses: 23340
+  output:
+    medicare_part_b_premium: 0
+
+- name: Georgia enrollment true and take-up true
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: GA
+    age: 70
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 24840
+    other_medical_expenses: 23340
+    medicaid_enrolled: true
+    takes_up_medicaid_if_eligible: true
+  output:
+    medicare_part_b_premium: 0
+
+- name: Georgia enrollment false and take-up omitted
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: GA
+    age: 70
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 24840
+    other_medical_expenses: 23340
+    medicaid_enrolled: false
+  output:
+    medicare_part_b_premium: 2434.8
+
+- name: Georgia enrollment omitted and take-up false
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: GA
+    age: 70
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 24840
+    other_medical_expenses: 23340
+    takes_up_medicaid_if_eligible: false
+  output:
+    medicare_part_b_premium: 2434.8
+
+- name: Georgia enrollment false and take-up false
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: GA
+    age: 70
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 24840
+    other_medical_expenses: 23340
+    medicaid_enrolled: false
+    takes_up_medicaid_if_eligible: false
+  output:
+    medicare_part_b_premium: 2434.8
+
+- name: Georgia enrollment true and take-up false
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: GA
+    age: 70
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 24840
+    other_medical_expenses: 23340
+    medicaid_enrolled: true
+    takes_up_medicaid_if_eligible: false
+  output:
+    medicare_part_b_premium: 0
+
+- name: Georgia declines Medicaid in the QI band
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: GA
+    age: 70
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 20100
+    other_medical_expenses: 18600
+    takes_up_medicaid_if_eligible: false
+  output:
+    medicare_part_b_premium: 2434.8
+
+- name: Illinois retains QI band coverage
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: IL
+    age: 70
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 20100
+    other_medical_expenses: 18000
+  output:
+    medicare_part_b_premium: 0
+
+- name: Pennsylvania other Medicaid excludes QI
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: PA
+    age: 70
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 20100
+    other_medical_expenses: 18000
+  output:
+    medicare_part_b_premium: 2434.8
+
+- name: GA couple in 2022 with pensions of $15000 and $12000 and bank balance of $0
+  period: 2022
+  absolute_error_margin: 0.005
+  input:
+    people:
+      first:
+        age: 70
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 15000
+        other_medical_expenses: 13000
+        bank_account_assets: 0
+      second:
+        age: 69
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 12000
+        other_medical_expenses: 11000
+    marital_units:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: GA
+  output:
+    medicare_part_b_premium: [2041.2, 2041.2]
+
+- name: PA couple in 2026 with pensions of $15000 and $12000 and bank balance of $3199.99
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      first:
+        age: 70
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 15000
+        other_medical_expenses: 13000
+        bank_account_assets: 3199.99
+      second:
+        age: 69
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 12000
+        other_medical_expenses: 11000
+    marital_units:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: PA
+  output:
+    medicare_part_b_premium: [2434.8, 2434.8]
+
+- name: PA couple in 2026 with pensions of $15000 and $12000 and bank balance of $3200
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      first:
+        age: 70
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 15000
+        other_medical_expenses: 13000
+        bank_account_assets: 3200
+      second:
+        age: 69
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 12000
+        other_medical_expenses: 11000
+    marital_units:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: PA
+  output:
+    medicare_part_b_premium: [2434.8, 2434.8]
+
+- name: PA couple in 2026 with pensions of $15000 and $12000 and bank balance of $3200.01
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      first:
+        age: 70
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 15000
+        other_medical_expenses: 13000
+        bank_account_assets: 3200.01
+      second:
+        age: 69
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 12000
+        other_medical_expenses: 11000
+    marital_units:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: PA
+  output:
+    medicare_part_b_premium: [0, 0]
+
+- name: CA SSI in December alone in 2026
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: CA
+    age: 71
+    taxable_pension_income: 33000
+    medicare_quarters_of_coverage: 40
+    receives_ssi:
+      2026-12: true
+  output:
+    medicare_part_b_premium: 2231.9
+
+- name: GA SSI in December alone in 2026
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: GA
+    age: 71
+    taxable_pension_income: 33000
+    medicare_quarters_of_coverage: 40
+    receives_ssi:
+      2026-12: true
+  output:
+    medicare_part_b_premium: 2231.9
+
+- name: PA SSI in December alone in 2026
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: PA
+    age: 71
+    taxable_pension_income: 20100
+    medicare_quarters_of_coverage: 40
+    receives_ssi:
+      2026-12: true
+  output:
+    medicare_part_b_premium: 0
+
+- name: CA SSI in December alone in 2027
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    state_code: CA
+    age: 71
+    taxable_pension_income: 33000
+    medicare_quarters_of_coverage: 40
+    receives_ssi:
+      2027-12: true
+  output:
+    medicare_part_b_premium: 2303.4
+
+- name: GA SSI in December alone in 2027
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    state_code: GA
+    age: 71
+    taxable_pension_income: 33000
+    medicare_quarters_of_coverage: 40
+    receives_ssi:
+      2027-12: true
+  output:
+    medicare_part_b_premium: 2303.4
+
+- name: PA SSI in December alone in 2027
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    state_code: PA
+    age: 71
+    taxable_pension_income: 20100
+    medicare_quarters_of_coverage: 40
+    receives_ssi:
+      2027-12: true
+  output:
+    medicare_part_b_premium: 0
+
+- name: IL disabled worker earning $8000 retains savings program coverage
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: IL
+    age: 52
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    social_security_disability: 13_080
+    months_receiving_social_security_disability: 36
+    employment_income_before_lsr: 8000
+    medicare_quarters_of_coverage: 40
+  output:
+    medicare_part_b_premium: 0
+
+- name: IL disabled worker earning $13500 retains savings program coverage
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: IL
+    age: 52
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    social_security_disability: 13_080
+    months_receiving_social_security_disability: 36
+    employment_income_before_lsr: 13500
+    medicare_quarters_of_coverage: 40
+  output:
+    medicare_part_b_premium: 0
+
+- name: IL disabled worker earning $16000 retains savings program coverage
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: IL
+    age: 52
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    social_security_disability: 13_080
+    months_receiving_social_security_disability: 36
+    employment_income_before_lsr: 16000
+    medicare_quarters_of_coverage: 40
+  output:
+    medicare_part_b_premium: 0
+
+- name: IL disabled worker earning $17520 retains savings program coverage
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: IL
+    age: 52
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    social_security_disability: 13_080
+    months_receiving_social_security_disability: 36
+    employment_income_before_lsr: 17520
+    medicare_quarters_of_coverage: 40
+  output:
+    medicare_part_b_premium: 0
+
+- name: PA disabled worker earning $8000 retains savings program coverage
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: PA
+    age: 52
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    social_security_disability: 13_080
+    months_receiving_social_security_disability: 36
+    employment_income_before_lsr: 8000
+    medicare_quarters_of_coverage: 40
+  output:
+    medicare_part_b_premium: 0
+
+- name: PA disabled worker earning $13500 retains savings program coverage
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: PA
+    age: 52
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    social_security_disability: 13_080
+    months_receiving_social_security_disability: 36
+    employment_income_before_lsr: 13500
+    medicare_quarters_of_coverage: 40
+  output:
+    medicare_part_b_premium: 0
+
+- name: PA disabled worker earning $16000 retains savings program coverage
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: PA
+    age: 52
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    social_security_disability: 13_080
+    months_receiving_social_security_disability: 36
+    employment_income_before_lsr: 16000
+    medicare_quarters_of_coverage: 40
+  output:
+    medicare_part_b_premium: 0
+
+- name: PA disabled worker earning $17520 retains savings program coverage
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: PA
+    age: 52
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    social_security_disability: 13_080
+    months_receiving_social_security_disability: 36
+    employment_income_before_lsr: 17520
+    medicare_quarters_of_coverage: 40
+  output:
+    medicare_part_b_premium: 0
+
+- name: CA disabled worker earning $8000 retains savings program coverage
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: CA
+    age: 52
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    social_security_disability: 13_080
+    months_receiving_social_security_disability: 36
+    employment_income_before_lsr: 8000
+    medicare_quarters_of_coverage: 40
+  output:
+    medicare_part_b_premium: 0
+
+- name: CA disabled worker earning $13500 retains savings program coverage
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: CA
+    age: 52
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    social_security_disability: 13_080
+    months_receiving_social_security_disability: 36
+    employment_income_before_lsr: 13500
+    medicare_quarters_of_coverage: 40
+  output:
+    medicare_part_b_premium: 0
+
+- name: CA disabled worker earning $16000 retains savings program coverage
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: CA
+    age: 52
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    social_security_disability: 13_080
+    months_receiving_social_security_disability: 36
+    employment_income_before_lsr: 16000
+    medicare_quarters_of_coverage: 40
+  output:
+    medicare_part_b_premium: 0
+
+- name: CA disabled worker earning $17520 retains savings program coverage
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: CA
+    age: 52
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    social_security_disability: 13_080
+    months_receiving_social_security_disability: 36
+    employment_income_before_lsr: 17520
+    medicare_quarters_of_coverage: 40
+  output:
+    medicare_part_b_premium: 0
+
+- name: MS disabled worker earning $8000 retains savings program coverage
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: MS
+    age: 52
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    social_security_disability: 13_080
+    months_receiving_social_security_disability: 36
+    employment_income_before_lsr: 8000
+    medicare_quarters_of_coverage: 40
+  output:
+    medicare_part_b_premium: 0
+
+- name: MS disabled worker earning $13500 retains savings program coverage
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: MS
+    age: 52
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    social_security_disability: 13_080
+    months_receiving_social_security_disability: 36
+    employment_income_before_lsr: 13500
+    medicare_quarters_of_coverage: 40
+  output:
+    medicare_part_b_premium: 0
+
+- name: MS disabled worker earning $16000 retains savings program coverage
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: MS
+    age: 52
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    social_security_disability: 13_080
+    months_receiving_social_security_disability: 36
+    employment_income_before_lsr: 16000
+    medicare_quarters_of_coverage: 40
+  output:
+    medicare_part_b_premium: 0
+
+- name: MS disabled worker earning $17520 retains savings program coverage
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: MS
+    age: 52
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    social_security_disability: 13_080
+    months_receiving_social_security_disability: 36
+    employment_income_before_lsr: 17520
+    medicare_quarters_of_coverage: 40
+  output:
+    medicare_part_b_premium: 0
+
+- name: GA disabled worker earning $8000 retains savings program coverage
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: GA
+    age: 52
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    social_security_disability: 13_080
+    months_receiving_social_security_disability: 36
+    employment_income_before_lsr: 8000
+    medicare_quarters_of_coverage: 40
+  output:
+    medicare_part_b_premium: 0
+
+- name: GA disabled worker earning $13500 retains savings program coverage
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: GA
+    age: 52
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    social_security_disability: 13_080
+    months_receiving_social_security_disability: 36
+    employment_income_before_lsr: 13500
+    medicare_quarters_of_coverage: 40
+  output:
+    medicare_part_b_premium: 0
+
+- name: GA disabled worker earning $16000 retains savings program coverage
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: GA
+    age: 52
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    social_security_disability: 13_080
+    months_receiving_social_security_disability: 36
+    employment_income_before_lsr: 16000
+    medicare_quarters_of_coverage: 40
+  output:
+    medicare_part_b_premium: 0
+
+- name: GA disabled worker earning $17520 retains savings program coverage
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: GA
+    age: 52
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    social_security_disability: 13_080
+    months_receiving_social_security_disability: 36
+    employment_income_before_lsr: 17520
+    medicare_quarters_of_coverage: 40
+  output:
+    medicare_part_b_premium: 0

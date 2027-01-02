@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
+
+DAYS_IN_YEAR = 365
 
 
 class oh_liheap_countable_income(Variable):
@@ -17,6 +20,9 @@ class oh_liheap_countable_income(Variable):
         "https://dam.assets.ohio.gov/image/upload/v1769700600/development.ohio.gov/individual/energyassistance/DETAILED_MODEL_PLAN_LIHEAP__10_01_2025.pdf#page=5",
         # 2025-2026 application Household Deductions Section; VA disabilities excluded.
         "https://www.clevelandohio.gov/sites/clevelandohio/files/aging/Home%20repair%20Applications/2025-2026_HEAP_application_B_W.pdf#page=7",
+        # 2026-2027 Guidelines, section E-2: 30-day or 12-month income.
+        # PDF pages 6-8
+        "https://liheapch.acf.gov/docs/2027/manuals/OH_PolicyManual_2027.pdf#page=6",
     )
 
     def formula(spm_unit, period, parameters):
@@ -40,9 +46,9 @@ class oh_liheap_countable_income(Variable):
         # "Earned income of a child under the age of 18"; the Guidelines govern.
         social_security = max_(person("social_security", period), 0)
         counted = where(dependent_minor, 0, income) + social_security
-        # Nonqualified members' income is not prorated or excluded. Annual
-        # inputs represent the 12-month option; a separate favorable 30-day
-        # comparison and whole-dollar document processing are not modeled.
+        # Nonqualified members' income is not prorated or excluded.
+        # Compare net amounts so recent deductions are not taken twice.
+        # Whole-dollar document processing is not modeled.
         # Existing estate/financial inputs cannot capture all principal payouts,
         # nonretirement investment draws, royalties, or legal settlements, and
         # no input holds Utility Assistance income (Appendix XXIII, page 73).
@@ -57,4 +63,21 @@ class oh_liheap_countable_income(Variable):
         # twice. Spenddown, disability premium, legal-fee, and work-expense
         # reimbursement deductions (Appendix XXIII, pages 74-75) have no input.
         deductions = add(spm_unit, period, p.deductions)
-        return max_(spm_unit.sum(counted) - deductions, 0)
+        annual = max_(spm_unit.sum(counted) - deductions, 0)
+        # Start with the July 2025 application, as for sources and deductions.
+        if period.start < (2025, 7, 1):
+            return annual
+        # An entry describes one year. Core would carry it into later ones.
+        name = "oh_liheap_recent_income"
+        if not has_input_for_period(spm_unit.simulation, name, period):
+            return annual
+        recent = spm_unit(name, period)
+        # The 2026-2027 Guidelines (page 8) print 30-day limits that are the
+        # annual limits x 30 / 365: $97,546 a year and $8,017.48 in 30 days.
+        # Page 8 also says that "whole dollar amounts are to be used without
+        # rounding", so round to cents, then drop them. That keeps a household at a printed
+        # 30-day limit eligible.
+        annualized = np.floor(
+            np.round(recent.astype(np.float64) * DAYS_IN_YEAR / p.recent_income_days, 2)
+        )
+        return where(recent >= 0, min_(annual, annualized), annual)

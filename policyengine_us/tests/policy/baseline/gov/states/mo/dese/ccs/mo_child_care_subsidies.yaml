@@ -68,3 +68,538 @@
         county: JACKSON_COUNTY_MO
   output:
     mo_child_care_subsidies: 0
+
+# Warren County, 20 days. September's $30.80 base times 50%, 75% or
+# 100%, then 1.25, covers each bill. The new $26 base alone falls short.
+- name: Continuing providers retain the higher base across October 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &warren
+    people:
+      p1: &parent
+        age: 32
+        employment_income: 24_000
+        immigration_status: CITIZEN
+        weekly_hours_worked: 35
+      c1: &child
+        age: 8
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        is_disabled: true
+        childcare_hours_per_day: 2
+        childcare_attending_days_per_month: 20
+        mo_ccs_provider_type: REGISTERED_CENTER
+      p2: *parent
+      c2: {<<: *child, childcare_hours_per_day: 4}
+      p3: *parent
+      c3: {<<: *child, childcare_hours_per_day: 5}
+      p4: *parent
+      c4: &continuing
+        <<: *child
+        mo_ccs_continuing_provider: true
+      p5: *parent
+      c5: {<<: *continuing, childcare_hours_per_day: 4}
+      p6: *parent
+      c6: {<<: *continuing, childcare_hours_per_day: 5}
+    tax_units:
+      t1: {members: [p1, c1]}
+      t2: {members: [p2, c2]}
+      t3: {members: [p3, c3]}
+      t4: {members: [p4, c4]}
+      t5: {members: [p5, c5]}
+      t6: {members: [p6, c6]}
+    spm_units:
+      s1:
+        members: [p1, c1]
+        mo_ccs_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: 4320
+      s2:
+        members: [p2, c2]
+        mo_ccs_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: 6900
+      s3:
+        members: [p3, c3]
+        mo_ccs_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: 9120
+      s4:
+        members: [p4, c4]
+        mo_ccs_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: 4320
+      s5:
+        members: [p5, c5]
+        mo_ccs_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: 6900
+      s6:
+        members: [p6, c6]
+        mo_ccs_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: 9120
+    households:
+      h1: {members: [p1, c1], state_code: MO, county: WARREN_COUNTY_MO}
+      h2: {members: [p2, c2], state_code: MO, county: WARREN_COUNTY_MO}
+      h3: {members: [p3, c3], state_code: MO, county: WARREN_COUNTY_MO}
+      h4: {members: [p4, c4], state_code: MO, county: WARREN_COUNTY_MO}
+      h5: {members: [p5, c5], state_code: MO, county: WARREN_COUNTY_MO}
+      h6: {members: [p6, c6], state_code: MO, county: WARREN_COUNTY_MO}
+  output:
+    mo_ccs:
+      2025-09: [360, 575, 760, 360, 575, 760]
+      2025-10: [325, 487.5, 650, 360, 575, 760]
+    # Nine September payments plus three October payments.
+    mo_child_care_subsidies: [4215, 6637.5, 8790, 4320, 6900, 9120]
+
+- name: Provider protection remains child-specific throughout 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: *warren
+  output:
+    mo_ccs_maximum_daily_benefit:
+      2026-01: [0, 16.25, 0, 24.375, 0, 32.5, 0, 19.25, 0, 28.875, 0, 38.5]
+    mo_child_care_subsidies: [3900, 5850, 7800, 4320, 6900, 9120]
+
+- name: Howard continuing center keeps $90 over $71.60 before funding.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a1: &worker {age: 30, immigration_status: CITIZEN, weekly_hours_worked: 30, employment_income: 32280}
+      b1: &infant
+        age: 1
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        mo_ccs_provider_type: LICENSED_CENTER
+        mo_ccs_continuing_provider: true
+      a2: {<<: *worker, employment_income: 32280}
+      b2: {<<: *infant, is_disabled: true}
+      a3: {<<: *worker, employment_income: 39600}
+      b3: *infant
+    tax_units:
+      t1: {members: [a1, b1]}
+      t2: {members: [a2, b2]}
+      t3: {members: [a3, b3]}
+    spm_units:
+      s1: {members: [a1, b1], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s2: {members: [a2, b2], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s3: {members: [a3, b3], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+    households:
+      h1: {members: [a1, b1], state_code: MO, county: HOWARD_COUNTY_MO}
+      h2: {members: [a2, b2], state_code: MO, county: HOWARD_COUNTY_MO}
+      h3: {members: [a3, b3], state_code: MO, county: HOWARD_COUNTY_MO}
+  output:
+    # 240 days at ($90 - $7.50) * .8, $90 * 1.25 * .8 and ($90 - $8.75) * .6.
+    mo_child_care_subsidies: [15840, 21600, 11700]
+
+- name: Howard determinations use the October 2023 and November 2025 charts.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a1: {<<: *worker, employment_income: 31728}
+      b1: *infant
+    tax_units:
+      t1: {members: [a1, b1]}
+    spm_units:
+      s1: {members: [a1, b1], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+    households:
+      h1: {members: [a1, b1], state_code: MO, county: HOWARD_COUNTY_MO}
+  output:
+    # $2,644 exceeds $2,465 in October and equals the November top.
+    mo_ccs:
+      2025-10: 1320
+      2025-11: 1700
+
+- name: Howard monthly tops include equality and step down one cent later.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a1: {<<: *worker, employment_income: 31727.88}
+      b1: *infant
+      a2: {<<: *worker, employment_income: 31728}
+      b2: *infant
+      a3: {<<: *worker, employment_income: 31728.12}
+      b3: *infant
+      a4: {<<: *worker, employment_income: 39131.88}
+      b4: *infant
+      a5: {<<: *worker, employment_income: 39132}
+      b5: *infant
+      a6: {<<: *worker, employment_income: 39132.12}
+      b6: *infant
+      a7: {<<: *worker, employment_income: 45467.88}
+      b7: *infant
+      a8: {<<: *worker, employment_income: 45468}
+      b8: *infant
+      a9: {<<: *worker, employment_income: 45468.12}
+      b9: *infant
+    tax_units:
+      t1: {members: [a1, b1]}
+      t2: {members: [a2, b2]}
+      t3: {members: [a3, b3]}
+      t4: {members: [a4, b4]}
+      t5: {members: [a5, b5]}
+      t6: {members: [a6, b6]}
+      t7: {members: [a7, b7]}
+      t8: {members: [a8, b8]}
+      t9: {members: [a9, b9]}
+    spm_units:
+      s1: {members: [a1, b1], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s2: {members: [a2, b2], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s3: {members: [a3, b3], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s4: {members: [a4, b4], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s5: {members: [a5, b5], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s6: {members: [a6, b6], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s7: {members: [a7, b7], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s8: {members: [a8, b8], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s9: {members: [a9, b9], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+    households:
+      h1: {members: [a1, b1], state_code: MO, county: HOWARD_COUNTY_MO}
+      h2: {members: [a2, b2], state_code: MO, county: HOWARD_COUNTY_MO}
+      h3: {members: [a3, b3], state_code: MO, county: HOWARD_COUNTY_MO}
+      h4: {members: [a4, b4], state_code: MO, county: HOWARD_COUNTY_MO}
+      h5: {members: [a5, b5], state_code: MO, county: HOWARD_COUNTY_MO}
+      h6: {members: [a6, b6], state_code: MO, county: HOWARD_COUNTY_MO}
+      h7: {members: [a7, b7], state_code: MO, county: HOWARD_COUNTY_MO}
+      h8: {members: [a8, b8], state_code: MO, county: HOWARD_COUNTY_MO}
+      h9: {members: [a9, b9], state_code: MO, county: HOWARD_COUNTY_MO}
+  output:
+    # $2,644, $3,261 and $3,789 +/- $0.01. Deduct the fee for 20 days
+    # from $1,800, then fund 100%, 80%, 60% or 50% of the remainder.
+    mo_ccs_copay:
+      2026-06: [100, 100, 150, 150, 150, 175, 175, 175, 200]
+    mo_ccs:
+      2026-06: [1700, 1700, 1320, 1320, 1320, 975, 975, 975, 800]
+
+- name: Howard totals override only their own unit and split annual cents survive deductions.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a1: {<<: *worker, employment_income: 24000}
+      b1: *infant
+      a2: {<<: *worker, employment_income: 24000}
+      b2: *infant
+      a3: {<<: *worker, employment_income: 30000.01, self_employment_income: 2028.02, health_insurance_premiums: 100.01, pre_tax_health_insurance_premiums: 200.02}
+      b3: *infant
+      a4: {<<: *worker, employment_income: 30000.01, self_employment_income: 1728}
+      b4: *infant
+      a5: {<<: *worker, employment_income: 32280}
+      b5: *infant
+    tax_units:
+      t1: {members: [a1, b1]}
+      t2: {members: [a2, b2]}
+      t3: {members: [a3, b3]}
+      t4: {members: [a4, b4]}
+      t5: {members: [a5, b5]}
+    spm_units:
+      s1: {members: [a1, b1], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000, mo_ccs_adjusted_income: {2026-06: 2644.01}}
+      s2: {members: [a2, b2], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000, mo_ccs_countable_income: {2026-06: 3261.01}}
+      s3: {members: [a3, b3], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s4: {members: [a4, b4], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s5: {members: [a5, b5], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000, mo_ccs_adjusted_income: {2026-06: 0}}
+    households:
+      h1: {members: [a1, b1], state_code: MO, county: HOWARD_COUNTY_MO}
+      h2: {members: [a2, b2], state_code: MO, county: HOWARD_COUNTY_MO}
+      h3: {members: [a3, b3], state_code: MO, county: HOWARD_COUNTY_MO}
+      h4: {members: [a4, b4], state_code: MO, county: HOWARD_COUNTY_MO}
+      h5: {members: [a5, b5], state_code: MO, county: HOWARD_COUNTY_MO}
+  output:
+    # $31,728.00 and $31,728.01 straddle the annualized $2,644 ceiling.
+    # An explicit zero gets the $1 annual minimum fee.
+    mo_ccs_copay:
+      2026-06: [150, 175, 100, 150, 0.083333]
+    mo_ccs:
+      2026-06: [1320, 975, 1700, 1320, 1799.916667]
+
+- name: A short Warren visit has no payment or fee.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &short_warren
+    people:
+      a1: &earner {<<: *worker, employment_income: 24000}
+      b1: &school
+        <<: *infant
+        age: 8
+        childcare_hours_per_day: 0.49
+        childcare_attending_days_per_month: 16
+        mo_ccs_provider_type: REGISTERED_CENTER
+    tax_units:
+      t1: {members: [a1, b1]}
+    spm_units:
+      s1: {members: [a1, b1], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 12000}
+    households:
+      h1: {members: [a1, b1], state_code: MO, county: WARREN_COUNTY_MO}
+  output:
+    mo_ccs_copay: 0
+    mo_child_care_subsidies: 0
+
+- name: Exactly half an hour in Warren earns a part unit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a1: *earner
+      b1: {<<: *school, childcare_hours_per_day: 0.5}
+    tax_units:
+      t1: {members: [a1, b1]}
+    spm_units:
+      s1: {members: [a1, b1], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 12000}
+    households:
+      h1: {members: [a1, b1], state_code: MO, county: WARREN_COUNTY_MO}
+  output:
+    # 192 days at $2.25 fee and $15.40 less that fee.
+    mo_ccs_copay: 432
+    mo_child_care_subsidies: 2524.8
+
+- name: The minimum applies separately to ordinary, protective and disability care.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a1: *earner
+      b1: {<<: *school, childcare_hours_per_day: 0.49}
+      a2: *earner
+      b2: {<<: *school, childcare_hours_per_day: 0.5}
+      a3: *earner
+      b3: {<<: *school, childcare_hours_per_day: 0}
+      a4: *earner
+      b4: {<<: *school, childcare_hours_per_day: 0.49, mo_ccs_provider_type: GROUP_HOME, mo_ccs_protective_services: true}
+      a5: *earner
+      b5: {<<: *school, childcare_hours_per_day: 0.5, mo_ccs_provider_type: GROUP_HOME, mo_ccs_protective_services: true}
+      a6: *earner
+      b6: {<<: *school, childcare_hours_per_day: 0.51, mo_ccs_provider_type: GROUP_HOME, mo_ccs_protective_services: true}
+      a7: *earner
+      b7: {<<: *school, childcare_hours_per_day: 0.49, is_disabled: true}
+      a8: *earner
+      b8: {<<: *school, childcare_hours_per_day: 0.5, is_disabled: true}
+      a9: *earner
+      b9: {<<: *school, childcare_hours_per_day: 0.51, is_disabled: true}
+    tax_units:
+      t1: {members: [a1, b1]}
+      t2: {members: [a2, b2]}
+      t3: {members: [a3, b3]}
+      t4: {members: [a4, b4]}
+      t5: {members: [a5, b5]}
+      t6: {members: [a6, b6]}
+      t7: {members: [a7, b7]}
+      t8: {members: [a8, b8]}
+      t9: {members: [a9, b9]}
+    spm_units:
+      s1: {members: [a1, b1], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 12000}
+      s2: {members: [a2, b2], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 12000}
+      s3: {members: [a3, b3], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 12000}
+      s4: {members: [a4, b4], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 12000}
+      s5: {members: [a5, b5], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 12000}
+      s6: {members: [a6, b6], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 12000}
+      s7: {members: [a7, b7], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 12000}
+      s8: {members: [a8, b8], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 12000}
+      s9: {members: [a9, b9], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 12000}
+    households:
+      h1: {members: [a1, b1], state_code: MO, county: WARREN_COUNTY_MO}
+      h2: {members: [a2, b2], state_code: MO, county: WARREN_COUNTY_MO}
+      h3: {members: [a3, b3], state_code: MO, county: WARREN_COUNTY_MO}
+      h4: {members: [a4, b4], state_code: MO, county: ST_LOUIS_COUNTY_MO}
+      h5: {members: [a5, b5], state_code: MO, county: ST_LOUIS_COUNTY_MO}
+      h6: {members: [a6, b6], state_code: MO, county: ST_LOUIS_COUNTY_MO}
+      h7: {members: [a7, b7], state_code: MO, county: WARREN_COUNTY_MO}
+      h8: {members: [a8, b8], state_code: MO, county: WARREN_COUNTY_MO}
+      h9: {members: [a9, b9], state_code: MO, county: WARREN_COUNTY_MO}
+  output:
+    # Zero hours retains the missing-duration fallback. For 192 days,
+    # protective care pays $78.75 / 2 and disability care $30.80 / 2 * 1.25.
+    mo_ccs_copay: [0, 432, 432, 0, 0, 0, 0, 0, 0]
+    mo_child_care_subsidies: [0, 2524.8, 2524.8, 0, 7560, 7560, 0, 3696, 3696]
+
+- name: The October 2023 minimum excludes short visits on both sides of November 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input: *short_warren
+  output:
+    # All 16 visits last 0.49 hours, below 0.5, so no units earn aid or a fee.
+    mo_ccs_copay:
+      2025-10: 0
+      2025-11: 0
+    mo_ccs:
+      2025-10: 0
+      2025-11: 0
+
+- name: Howard earnings at the chart boundary before and after May 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a1: &parent_mo {<<: *worker, employment_income: 39972}
+      b1: *infant
+      c1: &teen_mo {age: 16, is_tax_unit_dependent: true, employment_income: 528, is_in_k12_school: true}
+      a2: *parent_mo
+      b2: *infant
+      c2: {age: 17, is_tax_unit_dependent: true, employment_income: 528, is_in_secondary_school: true, is_full_time_student: false}
+      a3: *parent_mo
+      b3: *infant
+      c3: {<<: *teen_mo, age: 18}
+      a4: *parent_mo
+      b4: *infant
+      c4: {<<: *teen_mo, age: 19}
+      a5: *parent_mo
+      b5: *infant
+      c5: {<<: *teen_mo, is_in_k12_school: false}
+      a6: *parent_mo
+      b6: *infant
+      c6: {<<: *teen_mo, employment_income: 0, interest_income: 528}
+      a7: {<<: *worker, employment_income: 39971.99}
+      b7: *infant
+      c7: *teen_mo
+      a8: {<<: *worker, employment_income: 39972.01}
+      b8: *infant
+      c8: *teen_mo
+      a9: *parent_mo
+      b9: *infant
+      c9: {age: 16, is_tax_unit_dependent: true, employment_income: 528}
+      a10: *parent_mo
+      b10: *infant
+      c10: {age: 16, is_tax_unit_dependent: true, is_full_time_student: true, self_employment_income: 264, farm_operations_income: 264}
+    tax_units:
+      t1: {members: [a1, b1, c1]}
+      t2: {members: [a2, b2, c2]}
+      t3: {members: [a3, b3, c3]}
+      t4: {members: [a4, b4, c4]}
+      t5: {members: [a5, b5, c5]}
+      t6: {members: [a6, b6, c6]}
+      t7: {members: [a7, b7, c7]}
+      t8: {members: [a8, b8, c8]}
+      t9: {members: [a9, b9, c9]}
+      t10: {members: [a10, b10, c10]}
+    spm_units:
+      s1: {members: [a1, b1, c1], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s2: {members: [a2, b2, c2], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s3: {members: [a3, b3, c3], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s4: {members: [a4, b4, c4], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s5: {members: [a5, b5, c5], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s6: {members: [a6, b6, c6], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s7: {members: [a7, b7, c7], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s8: {members: [a8, b8, c8], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s9: {members: [a9, b9, c9], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s10: {members: [a10, b10, c10], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+    households:
+      h1: {members: [a1, b1, c1], state_code: MO, county: HOWARD_COUNTY_MO}
+      h2: {members: [a2, b2, c2], state_code: MO, county: HOWARD_COUNTY_MO}
+      h3: {members: [a3, b3, c3], state_code: MO, county: HOWARD_COUNTY_MO}
+      h4: {members: [a4, b4, c4], state_code: MO, county: HOWARD_COUNTY_MO}
+      h5: {members: [a5, b5, c5], state_code: MO, county: HOWARD_COUNTY_MO}
+      h6: {members: [a6, b6, c6], state_code: MO, county: HOWARD_COUNTY_MO}
+      h7: {members: [a7, b7, c7], state_code: MO, county: HOWARD_COUNTY_MO}
+      h8: {members: [a8, b8, c8], state_code: MO, county: HOWARD_COUNTY_MO}
+      h9: {members: [a9, b9, c9], state_code: MO, county: HOWARD_COUNTY_MO}
+      h10: {members: [a10, b10, c10], state_code: MO, county: HOWARD_COUNTY_MO}
+  output:
+    # $39,972 / 12 = $3,331. Counting $528 more gives $3,375.
+    mo_ccs_countable_income:
+      2026-06: [3331, 3331, 3375, 3375, 3375, 3375, 3330.99917, 3331.00083, 3375, 3331]
+    mo_ccs_adjusted_income:
+      2026-06: [3331, 3331, 3375, 3375, 3375, 3375, 3330.99917, 3331.00083, 3375, 3331]
+    mo_ccs_funding_rate:
+      2026-06: [1, 1, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 1]
+    # 20 * ($90 - $5) or 80% * 20 * ($90 - $7.50).
+    mo_ccs:
+      2026-04: [1320, 1320, 1320, 1320, 1320, 1320, 1320, 1320, 1320, 1320]
+      2026-05: &may_mo [1700, 1700, 1320, 1320, 1320, 1320, 1700, 1320, 1320, 1700]
+      2026-06: *may_mo
+    # Four months at $1,320 plus eight at $1,700, or twelve at $1,320.
+    mo_child_care_subsidies: [18880, 18880, 15840, 15840, 15840, 15840, 18880, 15840, 15840, 18880]
+
+- name: Warren qualifying and unknown durations in October 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a1: *earner
+      b1: {<<: *school, childcare_hours_per_day: 0.50}
+      a2: *earner
+      b2: {<<: *school, childcare_hours_per_day: 0.51}
+      a3: *earner
+      b3: {<<: *school, childcare_hours_per_day: 0}
+      a4: *earner
+      b4:
+        age: 8
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 16
+        mo_ccs_provider_type: REGISTERED_CENTER
+        mo_ccs_continuing_provider: true
+    tax_units:
+      t1: {members: [a1, b1]}
+      t2: {members: [a2, b2]}
+      t3: {members: [a3, b3]}
+      t4: {members: [a4, b4]}
+    spm_units:
+      s1: {members: [a1, b1], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 12000}
+      s2: {members: [a2, b2], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 12000}
+      s3: {members: [a3, b3], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 12000}
+      s4: {members: [a4, b4], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 12000}
+    households:
+      h1: {members: [a1, b1], state_code: MO, county: WARREN_COUNTY_MO}
+      h2: {members: [a2, b2], state_code: MO, county: WARREN_COUNTY_MO}
+      h3: {members: [a3, b3], state_code: MO, county: WARREN_COUNTY_MO}
+      h4: {members: [a4, b4], state_code: MO, county: WARREN_COUNTY_MO}
+  output:
+    # 16 * $2.25 in fees and 16 * ($15.40 - $2.25) in aid.
+    mo_ccs_copay:
+      2025-10: [36, 36, 36, 36]
+    mo_ccs:
+      2025-10: [210.4, 210.4, 210.4, 210.4]
+
+- name: Warren short visits first fall below the minimum in October 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input: *short_warren
+  output:
+    # September checks continuity only, projecting the July 2024 rate of $30.80 * 0.5.
+    mo_ccs_maximum_daily_benefit:
+      2023-09: [0, 15.4]
+      2023-10: [0, 0]
+
+- name: Howard pooled bills with and without assignments and separate charges.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a1: *parent_mo
+      b1: *infant
+      c1: &short_mo {<<: *infant, age: 8, childcare_hours_per_day: 0.49}
+      a2: *parent_mo
+      b2: {<<: *infant, shares_childcare_bill: true}
+      c2: {<<: *short_mo, shares_childcare_bill: false}
+      a3: *parent_mo
+      b3: {<<: *infant, pre_subsidy_childcare_expenses: 15000, shares_childcare_bill: true}
+      c3: {<<: *short_mo, pre_subsidy_childcare_expenses: 15000, shares_childcare_bill: false}
+      a4: *parent_mo
+      b4: {<<: *infant, shares_childcare_bill: true}
+      c4: *short_mo
+      a5: *parent_mo
+      b5: *infant
+      c5: {<<: *short_mo, shares_childcare_bill: false}
+    tax_units:
+      t1: {members: [a1, b1, c1]}
+      t2: {members: [a2, b2, c2]}
+      t3: {members: [a3, b3, c3]}
+      t4: {members: [a4, b4, c4]}
+      t5: {members: [a5, b5, c5]}
+    spm_units:
+      s1: {members: [a1, b1, c1], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s2: {members: [a2, b2, c2], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s3: {members: [a3, b3, c3], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s4: {members: [a4, b4, c4], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s5: {members: [a5, b5, c5], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+    households:
+      h1: {members: [a1, b1, c1], state_code: MO, county: HOWARD_COUNTY_MO}
+      h2: {members: [a2, b2, c2], state_code: MO, county: HOWARD_COUNTY_MO}
+      h3: {members: [a3, b3, c3], state_code: MO, county: HOWARD_COUNTY_MO}
+      h4: {members: [a4, b4, c4], state_code: MO, county: HOWARD_COUNTY_MO}
+      h5: {members: [a5, b5, c5], state_code: MO, county: HOWARD_COUNTY_MO}
+  output:
+    # Half the bill pays $1,250 - $100. The full bill pays min($2,500, $1,800) - $100.
+    mo_ccs:
+      # Under 5 CSR 25-200.060(3)(B), c5 is off the bill, so b5 gets
+      # min(30000 / 12, 20 * 90) - 20 * 5 = 1700, or 12 * 1700 = 20400.
+      2026-06: [1150, 1700, 1150, 1150, 1700]
+    mo_child_care_subsidies: [13800, 20400, 13800, 13800, 20400]

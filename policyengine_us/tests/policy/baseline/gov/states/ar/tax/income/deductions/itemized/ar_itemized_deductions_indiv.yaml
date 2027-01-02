@@ -263,6 +263,204 @@
     ar_itemized_deductions_indiv: 10_000
     ar_itemized_deductions_joint: 10_000
 
+- name: A primary AGI one dollar below the 62.5 percent boundary rounds down
+  period: 2025
+  input:
+    people:
+      head:
+        age: 42
+        ar_agi_indiv: 99_999
+        real_estate_taxes: 100_000
+      spouse:
+        age: 40
+        ar_agi_indiv: 60_001
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    # 99,999 / 160,000 = 62.499375%, which rounds to 62%.
+    # The primary gets 62,000 of the 100,000 pool. The spouse gets 38,000.
+    ar_itemized_deductions_indiv: [62_000, 38_000]
+
+- name: Swapping the primary filer at a 62.5 percent share changes Status 4 tax
+  period: 2025
+  input:
+    people:
+      higher1:
+        age: 45
+        employment_income: 100_000
+        real_estate_taxes: 100_000
+        tax_unit_role_input: HEAD
+      lower1:
+        age: 45
+        employment_income: 60_000
+        tax_unit_role_input: SPOUSE
+      higher2:
+        age: 45
+        employment_income: 100_000
+        real_estate_taxes: 100_000
+        tax_unit_role_input: SPOUSE
+      lower2:
+        age: 45
+        employment_income: 60_000
+        tax_unit_role_input: HEAD
+    tax_units:
+      tax_unit1:
+        members: [higher1, lower1]
+      tax_unit2:
+        members: [higher2, lower2]
+    households:
+      household1:
+        members: [higher1, lower1]
+        state_code: AR
+      household2:
+        members: [higher2, lower2]
+        state_code: AR
+  output:
+    ar_files_separately: [true, true]
+    ar_tax_unit_itemizes: [true, true]
+    # AR3 lines 33-35. Half-up rounding gives the primary 63% or 38% of 100,000.
+    ar_itemized_deductions_indiv: [63_000, 37_000, 62_000, 38_000]
+    # The 2025 table gives 1,025 + 496 or 1,064 + 462.
+    # Subtract 2 x 29 in personal credits and 60 for the lower earner.
+    state_income_tax_before_refundable_credits: [1_403, 1_408]
+    state_income_tax: [1_403, 1_408]
+
+- name: A primary AGI one dollar above the 62.5 percent boundary rounds up
+  period: 2025
+  input:
+    people:
+      head:
+        age: 42
+        ar_agi_indiv: 100_001
+        real_estate_taxes: 100_000
+      spouse:
+        age: 40
+        ar_agi_indiv: 59_999
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    # 100,001 / 160,000 = 62.500625%, which rounds to 63%.
+    # The primary gets 63,000 of the 100,000 pool. The spouse gets 37,000.
+    ar_itemized_deductions_indiv: [63_000, 37_000]
+
+- name: Status 4 rounds each AGI to whole dollars before taking the share, four couples in one run
+  period: 2025
+  input:
+    people:
+      head1:
+        ar_agi_indiv: 99_999.50
+        real_estate_taxes: 100_000
+      spouse1:
+        ar_agi_indiv: 60_000.49
+      head2:
+        ar_agi_indiv: 99_999.49
+        real_estate_taxes: 100_000
+      spouse2:
+        ar_agi_indiv: 60_000.49
+      head3:
+        ar_agi_indiv: 268_386.99
+        real_estate_taxes: 100_000
+      spouse3:
+        ar_agi_indiv: 65_013.01
+      head4:
+        ar_agi_indiv: 559.42
+        real_estate_taxes: 100_000
+      spouse4:
+        ar_agi_indiv: 788.58
+    tax_units:
+      tax_unit1:
+        members: [head1, spouse1]
+      tax_unit2:
+        members: [head2, spouse2]
+      tax_unit3:
+        members: [head3, spouse3]
+      tax_unit4:
+        members: [head4, spouse4]
+    households:
+      household1:
+        members: [head1, spouse1]
+        state_code: AR
+      household2:
+        members: [head2, spouse2]
+        state_code: AR
+      household3:
+        members: [head3, spouse3]
+        state_code: AR
+      household4:
+        members: [head4, spouse4]
+        state_code: AR
+  output:
+    # 2025 instructions p. 12: 50 cents rounds up and 49 cents rounds down.
+    # 1: 100,000 / 160,000 is exactly 62.5%, which rounds to 63%.
+    # 2: 99,999 / 159,999 is 62.4998%, which rounds to 62%.
+    # 3: 268,387 / 333,400 is exactly 80.5%, which rounds to 81%.
+    # 4: 559 / 1,348 is 41.47%, which rounds to 41%. With cents it would be 41.5%.
+    ar_itemized_deductions_indiv: [63_000, 37_000, 62_000, 38_000, 81_000, 19_000, 41_000, 59_000]
+
+- name: Status 4 rounds an AGI from two sources to whole dollars before taking the share
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 75_162.66
+        taxable_interest_income: 1_022.33
+        real_estate_taxes: 100_000
+      spouse:
+        age: 45
+        employment_income: 51_857.01
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_agi_indiv: [76_184.99, 51_857.01]
+    # 76,185 / 128,042 is 59.500008%, which rounds to 60%.
+    ar_itemized_deductions_indiv: [60_000, 40_000]
+
+- name: Arkansas removes mortgage insurance premiums before the 2021 AR3 split
+  period: 2021
+  input:
+    people:
+      head:
+        age: 42
+        employment_income: 45_500
+        deductible_interest_expense: 10_000
+        mortgage_insurance_premiums: 1_200
+        second_residence_mortgage_insurance_premiums: 800
+      spouse:
+        age: 40
+        employment_income: 54_500
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    # Federal interest is 10,000 + 1,200 + 800. Arkansas removes 2,000.
+    # The primary gets 46% x 10,000 = 4,600. The spouse gets 5,400.
+    adjusted_gross_income: 100_000
+    ar_agi_indiv: [45_500, 54_500]
+    deductible_mortgage_insurance_premiums: 2_000
+    interest_deduction: 12_000
+    ar_itemized_deductions_indiv: [4_600, 5_400]
+
 - name: 2026, the second spouse gets the remainder, so the shares add to 100%
   # Shared deduction: 2,000 + 10,000 - 2% * 100,000 = 10,000.
   # AR3 line 33: 54,500 / 100,000 rounds to 55%. Line 35: 10,000 - 5,500.

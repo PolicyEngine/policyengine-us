@@ -33,7 +33,7 @@
         members: [person1, person2]
         state_code: NJ
   output:
-    # FPG family of 2: 21_640; FPL ratio = 30_000/21_640 = 1.386
+    # FPG family of 2: 21_150 (2025); FPL ratio = 30_000/21_150 = 1.418
     # 1 child FT at 101-200% -> copay = 30_000 * 0.02 / 12 = 50 (CC-236 06/24)
     # annual copay = 600
     # max weekly = 291.57 (center FT base preschool); annual = 291.57 * 52 = 15_161.64
@@ -103,7 +103,7 @@
         members: [person1, person2]
         state_code: NJ
   output:
-    # FPL ratio = 15_000/21_640 = 0.693 -> copay waived ($0)
+    # FPL ratio = 15_000/21_150 (2025) = 0.709 -> copay waived ($0)
     # CC-230 (02/25), p. 1 prints 1_262.50 a month.
     # min(25_000 / 12, 1_262.50) - 0 = 1_262.50
     nj_ccap: 1_262.50
@@ -168,7 +168,7 @@
         members: [person1, person2]
         state_code: NJ
   output:
-    # FPL ratio = 42_000/21_640 = 1.941; 1 child PT at 101-200% -> 1% (CC-236 06/24)
+    # FPL ratio = 42_000/21_150 (2025) = 1.986; 1 child PT at 101-200% -> 1% (CC-236 06/24)
     # annual copay = 42_000 * 0.01 = 420
     # uncapped = max(1_200 - 420, 0) = 780
     # max weekly = 59.39 (approved home PT school age); annual = 59.39 * 52 = 3_088.28

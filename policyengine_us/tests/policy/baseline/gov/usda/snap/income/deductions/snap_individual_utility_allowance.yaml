@@ -909,3 +909,68 @@
     snap_utility_allowance_type: IUA
     snap_individual_utility_allowance:
       2026-01: 0
+
+- name: Colorado's projected phone allowance rounds up for fiscal 2028
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: IUA
+    snap_utility_region_str: CO
+    phone_expense: 600
+  output:
+    # 100 * 342.578 / 333.952 = 102.58, rounded to $103.
+    snap_individual_utility_allowance:
+      2027-10: 103
+
+- name: West Virginia counts water but excludes a prepaid-only phone
+  period: 2024
+  input:
+    state_code: WV
+    age: 35
+    employment_income: 18_000
+    rent: 7_200
+    phone_expense: 600
+    phone_expense_is_prepaid_only: true
+    water_expense: 480
+  output:
+    # Water alone adds $86. Net = 996 - (600 + 86 - 498) = 808.
+    # SNAP = 292 - ceil(808 * 0.30) = 49.
+    has_phone_expense: true
+    count_distinct_utility_expenses: 1
+    snap_individual_utility_allowance:
+      2024-10: 86
+    snap:
+      2024-10: 49
+
+- name: West Virginia excludes prepaid-only service without affecting a billed neighbor
+  period: 2024
+  input:
+    people:
+      prepaid: {age: 35, employment_income: 18_000, rent: 7_200}
+      billed: {age: 35, employment_income: 18_000, rent: 7_200}
+    spm_units:
+      first:
+        members: [prepaid]
+        phone_expense: 600
+        phone_expense_is_prepaid_only: true
+      second:
+        members: [billed]
+        phone_expense: 600
+    households:
+      first: {members: [prepaid], state_code: WV}
+      second: {members: [billed], state_code: WV}
+    tax_units:
+      first: {members: [prepaid]}
+      second: {members: [billed]}
+    families:
+      first: {members: [prepaid]}
+      second: {members: [billed]}
+  output:
+    # Net = 996 - (600 - 498) = 894, less $86 for billed service.
+    # SNAP = 292 - ceil(net * 0.30).
+    snap_utility_allowance_type:
+      2024-10: [NONE, IUA]
+    snap_individual_utility_allowance:
+      2024-10: [0, 86]
+    snap:
+      2024-10: [23, 49]

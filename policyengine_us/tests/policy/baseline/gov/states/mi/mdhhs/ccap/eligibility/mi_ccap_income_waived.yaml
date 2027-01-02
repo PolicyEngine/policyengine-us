@@ -153,3 +153,47 @@
   output:
     # Degenerate single-adult unit with no waived pathway -> false
     mi_ccap_income_waived: false
+
+- name: A foster child without child care does not qualify a sibling for payment.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 34}
+        employment_income: {2026: 120_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      spouse:
+        age: {2026: 32}
+        weekly_hours_worked_before_lsr: {2026: 20}
+      infant:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        mi_ccap_provider_type: CENTER
+        mi_ccap_star_rating: STAR_1
+        pre_subsidy_childcare_expenses: {2026: 30_000}
+      preschooler:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        mi_ccap_provider_type: CENTER
+        mi_ccap_star_rating: STAR_1
+        pre_subsidy_childcare_expenses: {2026: 0}
+        is_in_foster_care: true
+    tax_units:
+      tax_unit:
+        members: [parent, spouse, infant, preschooler]
+    spm_units:
+      spm_unit:
+        members: [parent, spouse, infant, preschooler]
+    households:
+      household:
+        members: [parent, spouse, infant, preschooler]
+        state_code: {2026: MI}
+  output:
+    # $120,000 / 12 = $10,000 exceeds the size-4 entry limit.
+    # The one child with a waiver has $0 in child care expenses and no care hours.
+    mi_ccap_income_waived: true
+    mi_ccap_eligible: false
+    mi_ccap: 0

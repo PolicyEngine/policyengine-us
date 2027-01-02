@@ -1,3 +1,7 @@
+# The cases before the last describe income tax filers, so they report the
+# federal income tax election: they supply AGI without wages, which leaves the
+# Maryland withholding estimate at zero, so line 5a would otherwise match the
+# table sales tax and Tax-General 10-218(b)(3) would remove no income taxes.
 - name: MD Itemized deductions 2024 - No phase-out (pre-2025)
   period: 2024
   absolute_error_margin: 0.01
@@ -5,6 +9,7 @@
     adjusted_gross_income: 300_000
     filing_status: JOINT
     state_code: MD
+    state_and_local_tax_election: INCOME_TAX
     itemized_deductions_less_salt: 25_000
     capped_property_taxes: 10_000
   output:
@@ -17,6 +22,7 @@
     adjusted_gross_income: 150_000
     filing_status: JOINT
     state_code: MD
+    state_and_local_tax_election: INCOME_TAX
     itemized_deductions_less_salt: 25_000
     capped_property_taxes: 10_000
   output:
@@ -29,6 +35,7 @@
     adjusted_gross_income: 200_000
     filing_status: JOINT
     state_code: MD
+    state_and_local_tax_election: INCOME_TAX
     itemized_deductions_less_salt: 25_000
     capped_property_taxes: 10_000
   output:
@@ -41,6 +48,7 @@
     adjusted_gross_income: 300_000
     filing_status: JOINT
     state_code: MD
+    state_and_local_tax_election: INCOME_TAX
     itemized_deductions_less_salt: 25_000
     capped_property_taxes: 10_000
   output:
@@ -57,6 +65,7 @@
     adjusted_gross_income: 250_000
     filing_status: SINGLE
     state_code: MD
+    state_and_local_tax_election: INCOME_TAX
     itemized_deductions_less_salt: 20_000
     capped_property_taxes: 10_000
   output:
@@ -73,6 +82,7 @@
     adjusted_gross_income: 150_000
     filing_status: SEPARATE
     state_code: MD
+    state_and_local_tax_election: INCOME_TAX
     itemized_deductions_less_salt: 15_000
     capped_property_taxes: 10_000
   output:
@@ -89,6 +99,7 @@
     adjusted_gross_income: 400_000
     filing_status: HEAD_OF_HOUSEHOLD
     state_code: MD
+    state_and_local_tax_election: INCOME_TAX
     itemized_deductions_less_salt: 30_000
     capped_property_taxes: 10_000
   output:
@@ -105,6 +116,7 @@
     adjusted_gross_income: 600_000
     filing_status: JOINT
     state_code: MD
+    state_and_local_tax_election: INCOME_TAX
     itemized_deductions_less_salt: 15_000
     capped_property_taxes: 10_000
   output:
@@ -121,6 +133,7 @@
     adjusted_gross_income: 350_000
     filing_status: SURVIVING_SPOUSE
     state_code: MD
+    state_and_local_tax_election: INCOME_TAX
     itemized_deductions_less_salt: 28_000
     capped_property_taxes: 10_000
   output:
@@ -135,6 +148,7 @@
   absolute_error_margin: 0.01
   input:
     state_code: MD
+    state_and_local_tax_election: INCOME_TAX
     filing_status: SINGLE
     adjusted_gross_income: 1_000_000
     total_itemized_taxable_income_deductions: 100_000
@@ -155,6 +169,7 @@
   absolute_error_margin: 0.01
   input:
     state_code: MD
+    state_and_local_tax_election: INCOME_TAX
     filing_status: SINGLE
     adjusted_gross_income: 1_000_000
     total_itemized_taxable_income_deductions: 110_000
@@ -174,6 +189,7 @@
   absolute_error_margin: 0.01
   input:
     state_code: MD
+    state_and_local_tax_election: INCOME_TAX
     filing_status: SINGLE
     adjusted_gross_income: 150_000
     total_itemized_taxable_income_deductions: 40_000
@@ -190,6 +206,7 @@
   absolute_error_margin: 0.01
   input:
     state_code: MD
+    state_and_local_tax_election: INCOME_TAX
     filing_status: JOINT
     adjusted_gross_income: 400_000
     total_itemized_taxable_income_deductions: 74_000
@@ -209,6 +226,7 @@
   absolute_error_margin: 0.01
   input:
     state_code: MD
+    state_and_local_tax_election: INCOME_TAX
     filing_status: SINGLE
     adjusted_gross_income: 1_000_000
     total_itemized_taxable_income_deductions: 0
@@ -217,3 +235,23 @@
     capped_property_taxes: 0
   output:
     md_itemized_deductions: 0
+
+- name: Maryland keeps an elected federal sales tax deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MD
+    filing_status: SINGLE
+    adjusted_gross_income: 80_000
+    state_withheld_income_tax: 4_000
+    local_income_tax: 0
+    state_sales_tax: 1_000
+    local_sales_tax: 0
+    real_estate_taxes: 0
+    charitable_deduction: 20_000
+    state_and_local_tax_election: SALES_TAX
+  output:
+    # Tax-General 10-218(b)(3) removes only taxes on income. Federal itemized
+    # deductions: 20,000 + 1,000 of sales tax; no section 68 reduction or
+    # Maryland phaseout at 80,000.
+    md_itemized_deductions: 21_000

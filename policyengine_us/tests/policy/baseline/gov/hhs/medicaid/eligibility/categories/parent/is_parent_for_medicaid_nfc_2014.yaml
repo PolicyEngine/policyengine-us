@@ -1,0 +1,201 @@
+# Montana's parent group needs a child who is eligible for Medicaid, and Hawaii's
+# needed an enrolled one until November 2016. The model works out a child's Medicaid
+# from 2015, the first year in its list of covered categories. In 2014 the group
+# stays without that condition. Each parent has $4,000 of wages and a child of 9.
+- name: Montana, Hawaii and California homes together in 2014
+  period: 2014
+  input:
+    people:
+      parent_mt:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 4_000
+      child_mt:
+        age: 9
+        is_tax_unit_dependent: true
+      parent_hi:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 4_000
+      child_hi:
+        age: 9
+        is_tax_unit_dependent: true
+      parent_ca:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 4_000
+      child_ca:
+        age: 9
+        is_tax_unit_dependent: true
+    tax_units:
+      mt:
+        members: [parent_mt, child_mt]
+        filing_status: HEAD_OF_HOUSEHOLD
+      hi:
+        members: [parent_hi, child_hi]
+        filing_status: HEAD_OF_HOUSEHOLD
+      ca:
+        members: [parent_ca, child_ca]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      mt:
+        members: [parent_mt, child_mt]
+        state_code: MT
+      hi:
+        members: [parent_hi, child_hi]
+        state_code: HI
+      ca:
+        members: [parent_ca, child_ca]
+        state_code: CA
+  output:
+    is_parent_for_medicaid_nfc: [true, false, true, false, true, false]
+
+- name: A Montana home alone in 2014
+  period: 2014
+  input:
+    people:
+      parent_mt:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 4_000
+      child_mt:
+        age: 9
+        is_tax_unit_dependent: true
+    tax_units:
+      mt:
+        members: [parent_mt, child_mt]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      mt:
+        members: [parent_mt, child_mt]
+        state_code: MT
+  output:
+    is_parent_for_medicaid_nfc: [true, false]
+
+# The Montana child is undocumented, and the Hawaii child declines Medicaid.
+- name: In 2014 the group does not ask for the child's Medicaid
+  period: 2014
+  input:
+    people:
+      parent_mt:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 4_000
+      child_mt:
+        age: 9
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+      parent_hi:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 4_000
+      child_hi:
+        age: 9
+        is_tax_unit_dependent: true
+        takes_up_medicaid_if_eligible: false
+    tax_units:
+      mt:
+        members: [parent_mt, child_mt]
+        filing_status: HEAD_OF_HOUSEHOLD
+      hi:
+        members: [parent_hi, child_hi]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      mt:
+        members: [parent_mt, child_mt]
+        state_code: MT
+      hi:
+        members: [parent_hi, child_hi]
+        state_code: HI
+  output:
+    is_parent_for_medicaid_nfc: [true, false, true, false]
+
+- name: From 2015 the group asks for an eligible child in Montana and an enrolled one in Hawaii
+  period: 2015
+  input:
+    people:
+      parent_mt:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 4_000
+      child_mt:
+        age: 9
+        is_tax_unit_dependent: true
+      parent_mt_undocumented:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 4_000
+      child_mt_undocumented:
+        age: 9
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+      parent_hi:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 4_000
+      child_hi:
+        age: 9
+        is_tax_unit_dependent: true
+      parent_hi_declines:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 4_000
+      child_hi_declines:
+        age: 9
+        is_tax_unit_dependent: true
+        takes_up_medicaid_if_eligible: false
+      parent_ca:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 4_000
+      child_ca:
+        age: 9
+        is_tax_unit_dependent: true
+      parent_ca_undocumented:
+        age: 35
+        is_tax_unit_head: true
+        employment_income: 4_000
+      child_ca_undocumented:
+        age: 9
+        is_tax_unit_dependent: true
+        immigration_status: UNDOCUMENTED
+    tax_units:
+      mt:
+        members: [parent_mt, child_mt]
+        filing_status: HEAD_OF_HOUSEHOLD
+      mt_undocumented:
+        members: [parent_mt_undocumented, child_mt_undocumented]
+        filing_status: HEAD_OF_HOUSEHOLD
+      hi:
+        members: [parent_hi, child_hi]
+        filing_status: HEAD_OF_HOUSEHOLD
+      hi_declines:
+        members: [parent_hi_declines, child_hi_declines]
+        filing_status: HEAD_OF_HOUSEHOLD
+      ca:
+        members: [parent_ca, child_ca]
+        filing_status: HEAD_OF_HOUSEHOLD
+      ca_undocumented:
+        members: [parent_ca_undocumented, child_ca_undocumented]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      mt:
+        members: [parent_mt, child_mt]
+        state_code: MT
+      mt_undocumented:
+        members: [parent_mt_undocumented, child_mt_undocumented]
+        state_code: MT
+      hi:
+        members: [parent_hi, child_hi]
+        state_code: HI
+      hi_declines:
+        members: [parent_hi_declines, child_hi_declines]
+        state_code: HI
+      ca:
+        members: [parent_ca, child_ca]
+        state_code: CA
+      ca_undocumented:
+        members: [parent_ca_undocumented, child_ca_undocumented]
+        state_code: CA
+  output:
+    is_parent_for_medicaid_nfc: [true, false, false, false, true, false, false, false, true, false, true, false]

@@ -276,7 +276,8 @@
         members: [parent, teen]
         state_code: IA
   output:
-    # Before ARC 0773D only a child age 14 or younger is excluded:
+    # Before ARC 0773D a non-student's earnings are excluded only through
+    # age 14:
     # (36_000 + 12_000) / 12 = 4_000
     ia_cca_countable_income: 4_000
 

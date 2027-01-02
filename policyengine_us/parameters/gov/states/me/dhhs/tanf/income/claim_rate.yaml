@@ -1,0 +1,17 @@
+description: Maine counts this share of full child-only need as unearned income when an excluded nonparent relative claims a participating child with no parent at home or on the return and every filer is identified as a nonparent under the Temporary Assistance for Needy Families program.
+values:
+  # Preserve the earlier model until the first verified rule date.
+  2013-11-01: 0
+  2024-06-04: 0.5
+
+metadata:
+  unit: /1
+  period: month
+  label: Maine TANF excluded relative tax claim share
+  reference:
+    - title: 10-144 C.M.R. Chapter 331, Rule 118A, IV D(1)
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-06/TANF%20118A%20Rule%20Pages%20%28Clean%29.pdf
+    - title: 10-144 C.M.R. Chapter 331, Rule 120A, IV D(1)
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-10/TANF%20120A%20Rule%20Pages%20%28TC%29.pdf
+    - title: 10-144 C.M.R. Chapter 331, Rule 124A, II F(2)(a)
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2025-07/TANF%20124A%20Rule%20Pages%20%28Clean%29_0.pdf

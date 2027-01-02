@@ -1,4 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.social_security.always_on import (
+    FIRST_SUPPORTED_YEAR,
+    LAST_PROJECTED_YEAR,
+    basic_amounts,
+    whole_dollar_aime,
+    worker_eligibility_years,
+)
 
 
 class ss_pia(Variable):
@@ -6,7 +13,23 @@ class ss_pia(Variable):
     entity = Person
     definition_period = YEAR
     label = "Primary Insurance Amount (PIA)"
-    documentation = "Primary Insurance Amount for Social Security benefits"
+    documentation = (
+        "Monthly basic amount for a retired worker: the formula of the year "
+        "in which the worker turns 62, then every cost-of-living increase "
+        "first paid by the end of the year asked for. An entered year of "
+        "eligibility comes first, for the retirement record or shared by the "
+        "worker's records. Otherwise it is the birth year plus 62, and "
+        "a birthday entered as January 1 counts in the year before, as the "
+        "law says. A worker younger than 62 "
+        "gets the formula of the entered year of disability. Without one it is "
+        "that of the year asked for, as for somebody whose disability "
+        "or death makes them eligible in that year. A worker who turned "
+        "62 before 1983 or a payment year before 1983 is unsupported. "
+        "These cases retain the payment year scale without increases. "
+        "Cost-of-living increases after "
+        "the published ones follow the projected price index, which ends in "
+        "2100, so later years get the amount of 2100."
+    )
     unit = USD
     reference = (
         "https://www.ssa.gov/OACT/COLA/piaformula.html",
@@ -15,13 +38,25 @@ class ss_pia(Variable):
     )
 
     def formula(person, period, parameters):
+        year = min(period.start.year, LAST_PROJECTED_YEAR)
         aime = person("ss_aime", period)
+        reduction = person("ss_wep_reduction", period)
+        tree = person.simulation.tax_benefit_system.parameters
+        eligibility_year = worker_eligibility_years(person, period, tree)
+        supported = eligibility_year >= FIRST_SUPPORTED_YEAR
 
-        p = parameters(period).gov.ssa.social_security.pia
-
-        # Calculate PIA using the marginal rate scale, less any WEP reduction
-        pia = p.formula_factors.calc(aime) - person("ss_wep_reduction", period)
-
-        # SSA rounds down to nearest 10 cents (dime)
-        # Source: https://www.ssa.gov/OACT/ProgData/retirebenefit1.html
-        return np.floor(pia * 10) / 10
+        result = np.empty(len(aime))
+        if not supported.all():
+            # Preserve the legacy approximation, including fractional AIME.
+            scale = parameters(period).gov.ssa.social_security.pia.formula_factors
+            legacy = scale.calc(aime[~supported]) - reduction[~supported]
+            result[~supported] = np.floor(legacy * 10) / 10
+        if supported.any():
+            result[supported] = basic_amounts(
+                tree,
+                whole_dollar_aime(aime[supported]),
+                reduction[supported],
+                np.minimum(eligibility_year[supported], year),
+                year,
+            )
+        return result

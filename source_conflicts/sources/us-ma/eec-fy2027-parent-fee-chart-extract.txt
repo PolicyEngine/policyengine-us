@@ -1,0 +1,23 @@
+Source: https://www.mass.gov/doc/fy27-parent-fee-chart/download
+Retrieved: 2026-11-30
+SHA-256 of original: f12b79c8d483f382201f9c5d55efd0b7249532e37d3e019de927aee2c258f873
+Parent Fee Chart, selected cells extracted with openpyxl. Column Z is displayed as a percentage.
+
+C3: EEC FINANCIAL ASSISTANCE PARENT FEE TABLE - EFFECTIVE OCTOBER 1, 2026
+C7 (step 4 excerpt): Then multiply the resulting dollar value times the percent for the family's fee level to get the monthly parent fee value.
+B11: 1
+C11: 0
+D11: 1803
+Z11: 0%
+B12: 2
+C12: 1804
+D12: 2043
+Z12: 4%
+B13: 3
+C13: 2044
+D13: 2283
+Z13: 4.45%
+B38: 28
+C38: 8044
+D38: 8272.6
+Z38: 15.6%

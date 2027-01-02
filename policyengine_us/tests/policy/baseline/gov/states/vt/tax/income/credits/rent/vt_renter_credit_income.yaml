@@ -319,3 +319,19 @@
     adjusted_gross_income: 30_000
     vt_renter_credit_capital_loss_add_back: 0
     vt_renter_credit_income: 30_000
+
+- name: Own and estate or trust carryovers absorbed by the same person's gain are both added back.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: VT
+    employment_income: 30_000
+    long_term_capital_gains: 5_000
+    own_long_term_capital_loss_carryover: 1_000
+    estate_or_trust_long_term_capital_loss_carryover: 2_000
+  output:
+    # The year's 8,000 gain less 1,000 (Schedule D line 14) and 2,000 (line
+    # 12) is 5,000, so AGI is 35,000. 6061(18)(A) adds back both: 38,000.
+    adjusted_gross_income: 35_000
+    vt_renter_credit_capital_loss_add_back: 3_000
+    vt_renter_credit_income: 38_000

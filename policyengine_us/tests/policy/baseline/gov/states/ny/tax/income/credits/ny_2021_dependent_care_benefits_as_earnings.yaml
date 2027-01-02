@@ -1,0 +1,260 @@
+# Tax year 2021. Form IT-558 addition A-022 is the part of excluded dependent
+# care benefits above $5,000. New York's credits count it as earnings: Form
+# IT-215-I (2021), Worksheet A, line 3; Form IT-213-I (2021), Worksheet C, line 4a.
+- name: 2021 entered 2021 earnings get the A-022 addition like calculated ones
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: 35, employment_income: 16_000, dependent_care_employer_benefits: 8_000, taxable_private_pension_income: 11_000}
+      child_1: {age: 3, is_tax_unit_dependent: true}
+      parent_2: {age: 35, employment_income: 16_000, dependent_care_employer_benefits: 8_000, taxable_private_pension_income: 11_000}
+      child_2: {age: 3, is_tax_unit_dependent: true}
+    tax_units:
+      entered: {members: [parent_1, child_1], dependent_care_assistance_qualified_expenses: 8_000, eitc_earned_income: 8_000}
+      left_out: {members: [parent_2, child_2], dependent_care_assistance_qualified_expenses: 8_000}
+    households:
+      entered_home: {members: [parent_1, child_1], state_code: NY}
+      left_out_home: {members: [parent_2, child_2], state_code: NY}
+  output:
+    # The second family enters nothing. The first family's entry must not
+    # change its state credits.
+    # Federal AGI 16,000 - 8,000 + 11,000 = 19,000, and 3,000 more on line 19a.
+    ny_recomputed_federal_agi: [22_000, 22_000]
+    # Earnings 8,000 + 3,000 = 11,000, x 34% = 3,740, so the maximum of 3,618.
+    # 3,618 - 15.98% x (22,000 - 19,520) = 3,221.696, x 30% = 966.5088, less
+    # the household credit of 70.
+    ny_eitc: [896.5088, 896.5088]
+    ny_supplemental_eitc: [224.1272, 224.1272]
+    # Tax 4% x (22,000 - 11,200 - 1,000) = 392.
+    # 392 - 70 - 896.5088 - 224.1272.
+    ny_income_tax: [-798.636, -798.636]
+
+- name: 2021 earnings left out by everybody give the same result
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 16_000, dependent_care_employer_benefits: 8_000, taxable_private_pension_income: 11_000}
+      child: {age: 3, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [parent, child], dependent_care_assistance_qualified_expenses: 8_000}
+    households:
+      home: {members: [parent, child], state_code: NY, in_nyc: true}
+  output:
+    # As in the case above.
+    ny_eitc: 896.5088
+    ny_income_tax: -798.636
+    # 5% of the recomputed federal credit of 3,221.696.
+    nyc_eitc: 161.0848
+
+- name: 2021 only an entry more than one dollar above own earnings is elected 2019 earnings
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: 35, employment_income: 13_000, dependent_care_employer_benefits: 6_000}
+      child_1: {age: 3, is_tax_unit_dependent: true}
+      parent_2: {age: 35, employment_income: 13_000, dependent_care_employer_benefits: 6_000}
+      child_2: {age: 3, is_tax_unit_dependent: true}
+      parent_3: {age: 35, employment_income: 13_000, dependent_care_employer_benefits: 6_000}
+      child_3: {age: 3, is_tax_unit_dependent: true}
+      parent_4: {age: 35, employment_income: 13_000, dependent_care_employer_benefits: 6_000}
+      child_4: {age: 3, is_tax_unit_dependent: true}
+    tax_units:
+      unit_1: {members: [parent_1, child_1], dependent_care_assistance_qualified_expenses: 6_000, eitc_earned_income: 6_000}
+      unit_2: {members: [parent_2, child_2], dependent_care_assistance_qualified_expenses: 6_000, eitc_earned_income: 7_000}
+      unit_3: {members: [parent_3, child_3], dependent_care_assistance_qualified_expenses: 6_000, eitc_earned_income: 7_001}
+      unit_4: {members: [parent_4, child_4], dependent_care_assistance_qualified_expenses: 6_000, eitc_earned_income: 7_002}
+    households:
+      home_1: {members: [parent_1, child_1], state_code: NY}
+      home_2: {members: [parent_2, child_2], state_code: NY}
+      home_3: {members: [parent_3, child_3], state_code: NY}
+      home_4: {members: [parent_4, child_4], state_code: NY}
+  output:
+    # Own 2021 earnings are 13,000 - 6,000 = 7,000. The choice of 2019 earnings
+    # needs lower 2021 earnings, so the first three get the addition of 1,000:
+    # (6,000 + 1,000), 8,000 and 8,000 x 34% x 30%. The last is 7,002 x 34% x 30%.
+    ny_eitc: [714, 816, 816, 714.204]
+
+- name: 2021 the A-022 addition comes before the floor at zero after a business loss
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head_1: {age: 35, employment_income: 20_000, dependent_care_employer_benefits: 6_000}
+      spouse_1: {age: 34, is_full_time_student: true, self_employment_income: -16_000}
+      child_1a: {age: 5, is_tax_unit_dependent: true}
+      child_1b: {age: 7, is_tax_unit_dependent: true}
+      head_2: {age: 35, employment_income: 20_000, dependent_care_employer_benefits: 6_000}
+      spouse_2: {age: 34, is_full_time_student: true, self_employment_income: -16_000}
+      child_2a: {age: 2, is_tax_unit_dependent: true}
+      child_2b: {age: 3, is_tax_unit_dependent: true}
+      head_3: {age: 35, employment_income: 20_000, dependent_care_employer_benefits: 6_000}
+      spouse_3: {age: 34, is_full_time_student: true}
+      child_3a: {age: 5, is_tax_unit_dependent: true}
+      child_3b: {age: 7, is_tax_unit_dependent: true}
+    tax_units:
+      unit_1: {members: [head_1, spouse_1, child_1a, child_1b], dependent_care_assistance_qualified_expenses: 6_000, tax_unit_childcare_expenses: 6_000}
+      unit_2: {members: [head_2, spouse_2, child_2a, child_2b], dependent_care_assistance_qualified_expenses: 6_000, tax_unit_childcare_expenses: 6_000}
+      unit_3: {members: [head_3, spouse_3, child_3a, child_3b], dependent_care_assistance_qualified_expenses: 6_000, tax_unit_childcare_expenses: 6_000}
+    marital_units:
+      couple_1: {members: [head_1, spouse_1]}
+      couple_2: {members: [head_2, spouse_2]}
+      couple_3: {members: [head_3, spouse_3]}
+    households:
+      home_1: {members: [head_1, spouse_1, child_1a, child_1b], state_code: NY}
+      home_2: {members: [head_2, spouse_2, child_2a, child_2b], state_code: NY}
+      home_3: {members: [head_3, spouse_3, child_3a, child_3b], state_code: NY}
+  output:
+    # 20,000 - 6,000 - 16,000 + 1,000 = -1,000, and without the loss 15,000.
+    ny_recomputed_federal_agi: [-1_000, -1_000, 15_000]
+    # Without the loss: 40% x 15,000 = 6,000, so the maximum of 5,980, x 30%.
+    ny_eitc: [0, 0, 1_794]
+    ny_supplemental_eitc: [0, 0, 448.5]
+    # 100 for each child of at least 4. Without the loss 33% of 15% x (15,000 - 3,000).
+    ny_ctc: [200, 0, 594]
+    # The payment for returns of 2021 is 100% below 10,000 of income, without a
+    # lower limit, and 75% from 10,000 to 25,000.
+    ny_additional_ctc: [200, 0, 445.5]
+    # Care credit: (6,000 - 5,000) x 35% x 110% = 385. No tax in the three homes.
+    ny_income_tax: [-785, -385, -3_667]
+
+- name: 2021 the Empire State child credit counts the A-022 addition as earnings
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: 40, employment_income: 28_000, dependent_care_employer_benefits: 10_500}
+      child_1a: {age: 8, is_tax_unit_dependent: true}
+      child_1b: {age: 14, is_tax_unit_dependent: true}
+      child_1c: {age: 16, is_tax_unit_dependent: true}
+      parent_2: {age: 40, employment_income: 28_000, dependent_care_employer_benefits: 5_000}
+      child_2a: {age: 8, is_tax_unit_dependent: true}
+      child_2b: {age: 14, is_tax_unit_dependent: true}
+      child_2c: {age: 16, is_tax_unit_dependent: true}
+      parent_3: {age: 40, employment_income: 16_000}
+      child_3: {age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      unit_1: {members: [parent_1, child_1a, child_1b, child_1c], dependent_care_assistance_qualified_expenses: 10_500}
+      unit_2: {members: [parent_2, child_2a, child_2b, child_2c], dependent_care_assistance_qualified_expenses: 10_500}
+      unit_3: {members: [parent_3, child_3]}
+    households:
+      home_1: {members: [parent_1, child_1a, child_1b, child_1c], state_code: NY}
+      home_2: {members: [parent_2, child_2a, child_2b, child_2c], state_code: NY}
+      home_3: {members: [parent_3, child_3], state_code: NY}
+  output:
+    # 28,000 - 10,500 + 5,500, 28,000 - 5,000, and wages alone.
+    ny_recomputed_federal_agi: [23_000, 23_000, 16_000]
+    # 15% x (23,000 - 3,000) = 3,000, the maximum for three children, x 33%.
+    # The third family: 15% x 13,000 is more than the maximum of 1,000.
+    ny_ctc: [990, 990, 330]
+    # 75% from 10,000 to 25,000 of income.
+    ny_additional_ctc: [742.5, 742.5, 247.5]
+    # 6,728 - 21.06% x (23,000 - 19,520) = 5,995.112, x 30%, less 80.
+    # 3,618 x 30%, less 75.
+    ny_eitc: [1_718.5336, 1_718.5336, 1_010.4]
+    # 352 - 80 - 1,718.5336 - 429.6334 - 990 - 742.50, twice.
+    # 152 - 75 - 1,010.40 - 252.60 - 330 - 247.50.
+    ny_income_tax: [-3_608.667, -3_608.667, -1_763.5]
+
+- name: 2021 elected 2019 earnings stay as they are in the child credit too
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 13_000, dependent_care_employer_benefits: 6_000}
+      child_1: {age: 5, is_tax_unit_dependent: true}
+      child_2: {age: 7, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [parent, child_1, child_2], dependent_care_assistance_qualified_expenses: 6_000, eitc_earned_income: 9_000}
+    households:
+      home: {members: [parent, child_1, child_2], state_code: NY}
+  output:
+    # IT-213-I, Worksheet C, line 4a adds nothing to 2019 earnings.
+    # 15% x (9,000 - 3,000) = 900, x 33%.
+    ny_ctc: 297
+
+- name: A negative income gets the first row of the payment tables for 2021
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, self_employment_income: -5_000}
+      child_1: {age: 5, is_tax_unit_dependent: true}
+      child_2: {age: 7, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [parent, child_1, child_2]}
+    households:
+      home: {members: [parent, child_1, child_2], state_code: NY}
+  output:
+    ny_recomputed_federal_agi: -5_000
+    # 100 for each child, and 100% of that: "less than $10,000", no lower limit.
+    ny_ctc: 200
+    ny_additional_ctc: 200
+    ny_income_tax: -400
+
+- name: A negative income gets the first row of the payment tables for 2023
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    adjusted_gross_income: -5_000
+    ny_ctc: 200
+  output:
+    ny_additional_ctc: 200
+
+- name: A negative income keeps its result for 2022, for which no payment table was found
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    adjusted_gross_income: -5_000
+    ny_ctc: 200
+  output:
+    ny_additional_ctc: 0
+
+- name: 2022 has no A-022 addition
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 28_000, dependent_care_employer_benefits: 10_500}
+      child_1: {age: 8, is_tax_unit_dependent: true}
+      child_2: {age: 14, is_tax_unit_dependent: true}
+      child_3: {age: 16, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [parent, child_1, child_2, child_3], dependent_care_assistance_qualified_expenses: 10_500}
+    households:
+      home: {members: [parent, child_1, child_2, child_3], state_code: NY}
+  output:
+    ny_dependent_care_addback: 0
+    # The federal limit is 5,000 again: 28,000 - 5,000.
+    eitc_earned_income: 23_000
+    # 6,935 - 21.06% x (23,000 - 20,130) = 6,330.578, x 30%, less 80.
+    ny_eitc: 1_819.1734
+    ny_ctc: 990
+
+- name: 2021 a couple with wages and rent only does not move
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 38, employment_income: 40_000, rent: 15_000}
+      spouse: {age: 37}
+      child_1: {age: 5, is_tax_unit_dependent: true}
+      child_2: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [head, spouse, child_1, child_2]}
+    marital_units:
+      couple: {members: [head, spouse]}
+    households:
+      home: {members: [head, spouse, child_1, child_2], state_code: NY}
+  output:
+    # 5,980 - 21.06% x (40,000 - 25,470) = 2,919.982, x 30%.
+    ny_eitc: 875.9946
+    # 33% of 2,000, and 50% of that from 25,000 to 50,000 of income.
+    ny_ctc: 660
+    ny_additional_ctc: 330
+    # Tax 4% x 17,150 + 4.5% x 4,800 = 902, less 875.9946, 218.99865, 660 and 330.
+    ny_income_tax: -1_182.99325

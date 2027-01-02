@@ -182,7 +182,15 @@ def expense_and_counted_subsidy(state, year, program, amount, bill):
         "spm_unit_pre_subsidy_childcare_expenses": {year: bill},
     }
     situation = {
-        "people": {"parent": {"age": {year: 30}}, "child": {"age": {year: 3}}},
+        # Colorado pays, and so limits the charge, while the parent works or
+        # studies (8 CCR 1403-1 3.111(B)(1)).
+        "people": {
+            "parent": {
+                "age": {year: 30},
+                "is_full_time_college_student": {year: True},
+            },
+            "child": {"age": {year: 3}},
+        },
         "tax_units": {"tax_unit": {"members": members}},
         "spm_units": {"spm_unit": spm_unit},
         "families": {"family": {"members": members}},

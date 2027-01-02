@@ -340,7 +340,7 @@
         # excluded from the marketplace SLCSP (CHIP is ineligible coverage
         # under 26 USC 36B(c)(2)).
         is_chip_eligible: true
-        chip: 1_456.51
+        chip: 2_044.21
         is_aca_ptc_eligible: false
     tax_units:
       tax_unit:
@@ -452,7 +452,7 @@
         medicaid: 0.0
         is_medicaid_eligible: false
         is_chip_eligible: true
-        chip: 1_456.51
+        chip: 2_044.21
         is_aca_ptc_eligible: false
     tax_units:
       tax_unit:

@@ -1,0 +1,349 @@
+# Section 1205. Both parents are named, but 99 lives elsewhere.
+- name: Case 1, a sister without earnings is outside the unit.
+  period: 2026
+  input: &home
+    people: &people
+      mother: &mother {person_id: 1, age: 30}
+      child: &child {person_id: 2, age: 5, parent_1_id: 1, parent_2_id: 99}
+      adult: &adult {person_id: 3, age: 28}
+    tax_units:
+      family: {members: [mother, child]}
+      separate: {members: [adult]}
+    marital_units:
+      m: {members: [mother]}
+      c: {members: [child]}
+      a: {members: [adult]}
+    spm_units:
+      family: {members: &three [mother, child, adult]}
+    households:
+      home: {members: *three, state_code: GA}
+  output: &two
+    ga_tanf_assistance_unit_size: {2026-01: 2}
+    ga_tanf: 2_820  # 12 x $235 for mother and child.
+
+- name: Case 2, the sister earns $500 per month.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {<<: *adult, employment_income_before_lsr: 6_000}
+  output: *two  # Ignore $500, pay 12 x $235.
+
+- name: Case 3, the sister earns more than the three-person gross limit.
+  period: 2026
+  input: &working
+    <<: *home
+    people: &workers
+      <<: *people
+      adult: {<<: *adult, employment_income_before_lsr: 12_000}
+  output: *two  # Ignore $1,000, pay 12 x $235.
+
+- name: Case 4, an unmarried partner earns $400 per month.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {<<: *adult, employment_income_before_lsr: 4_800}
+  output: *two  # No spousal deeming, 12 x $235.
+
+- name: Case 5, an unmarried partner earns $700 per month.
+  period: 2026
+  input:
+    <<: *home
+    people: &earner
+      <<: *people
+      adult: {<<: *adult, employment_income_before_lsr: 8_400}
+  output: *two  # No spousal deeming, 12 x $235.
+
+- name: Case 6, the grandmother receives retirement benefits.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {person_id: 3, age: 63, social_security_retirement: 10_800}
+  output: *two  # Ignore $900 per month, pay 12 x $235.
+
+- name: Case 7, an earning grandmother claims both generations.
+  period: 2026
+  input: &claimed
+    <<: *home
+    people: &dependents
+      adult: {person_id: 3, age: 50, tax_unit_role_input: HEAD, employment_income_before_lsr: 18_000}
+      mother: {person_id: 1, age: 22, tax_unit_role_input: DEPENDENT}
+      child: {<<: *child, age: 2, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      family: {members: [adult, mother, child]}
+  output: *two  # The tax head's $1,500 is outside the unit, 12 x $235.
+
+- name: Case 8, a grandmother without earnings claims both generations.
+  period: 2026
+  input:
+    <<: *claimed
+    people:
+      <<: *dependents
+      adult: {person_id: 3, age: 50, tax_unit_role_input: HEAD}
+  output: *two  # Only mother and child, 12 x $235.
+
+- name: Case 9, a friend lives with both parents.
+  period: 2026
+  input: &friends
+    people: &four
+      mother: {person_id: 1, age: 35}
+      child: {person_id: 2, age: 10, parent_1_id: 1, parent_2_id: 3}
+      father: {person_id: 3, age: 33, employment_income_before_lsr: 4_800}
+      friend: &friend {person_id: 4, age: 40}
+    tax_units:
+      family: {members: [mother, father, child]}
+      separate: {members: [friend]}
+    marital_units:
+      parents: {members: [mother, father]}
+      c: {members: [child]}
+      f: {members: [friend]}
+    spm_units:
+      family: {members: &all [mother, child, father, friend]}
+    households:
+      home: {members: *all, state_code: GA}
+  output: &parents
+    ga_tanf_assistance_unit_size: {2026-01: 3}
+    ga_tanf: 3_288  # 12 x ($424 - ($400 - $250)).
+
+- name: Case 10, the friend earns $600 per month.
+  period: 2026
+  input:
+    <<: *friends
+    people:
+      <<: *four
+      friend: {<<: *friend, employment_income_before_lsr: 7_200}
+  output: *parents  # Only the father's wages count, 12 x ($424 - $150).
+
+- name: Case 11, Section 1622 deems the stepfather's surplus.
+  period: 2026
+  input: &married
+    <<: *home
+    people: *earner
+    tax_units:
+      family: {members: [mother, adult, child]}
+    marital_units:
+      couple: {members: [mother, adult]}
+      c: {members: [child]}
+  output:
+    ga_tanf_assistance_unit_size: {2026-01: 2}
+    ga_tanf_deemed_income: {2026-01: 215}  # $700 - $250 - $235.
+    ga_tanf: 1_692  # 12 x ($356 - $215).
+
+- name: Case 12, the stepfather's surplus equals the need for two.
+  period: 2026
+  input:
+    <<: *married
+    people:
+      <<: *people
+      adult: {<<: *adult, employment_income_before_lsr: 10_092}
+  output:
+    ga_tanf_assistance_unit_size: {2026-01: 2}
+    ga_tanf_deemed_income: {2026-01: 356}  # $841 - $250 - $235.
+    ga_tanf: 0  # $356 - $356.
+
+- name: Case 13, neither spouse earns.
+  period: 2026
+  input: {<<: *married, people: *people}
+  output: *two  # No surplus, 12 x $235.
+
+- name: Case 14, the mother supports her husband.
+  period: 2026
+  input:
+    <<: *married
+    people:
+      <<: *people
+      mother: {<<: *mother, employment_income_before_lsr: 6_000}
+  output:
+    <<: *two
+    ga_tanf_ineligible_member_allocation: {2026-01: 235}  # His full need.
+    ga_tanf_countable_income: {2026-01: 15}  # $500 - $250 - $235, so 12 x $235.
+
+- name: Case 15, an undocumented sister has no responsibility budget.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {<<: *adult, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 10_800}
+  output:
+    <<: *two
+    ga_tanf_deemed_income: {2026-01: 0}  # Ignore $900, pay 12 x $235.
+
+- name: Case 16, the second parent is unknown.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: &one {person_id: 2, age: 5, parent_1_id: 1}
+  output: &unchanged
+    ga_tanf_assistance_unit_size: {2026-01: 3}
+    ga_tanf: 3_360  # Keep three people, 12 x $280.
+
+- name: Case 17, neither parent is known.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: {person_id: 2, age: 5}
+  output: *unchanged  # Keep three people, 12 x $280.
+
+- name: Case 18, the sister is 17 and her parents are unknown.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {person_id: 3, age: 17}
+  output: *unchanged  # A minor remains, 12 x $280.
+
+- name: Case 19, the sister has reached 18.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {person_id: 3, age: 18}
+  output: *two  # Exclude the adult, 12 x $235.
+
+- name: Case 20, the sister is pregnant.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {<<: *adult, current_pregnancies: 1}
+  output: &four_members
+    ga_tanf_assistance_unit_size: {2026-01: 4}
+    ga_tanf: 3_960  # Three people plus the unborn child, 12 x $330.
+
+- name: Case 21, both sisters have children in the home.
+  period: 2026
+  input:
+    people:
+      <<: *people
+      cousin: {person_id: 4, age: 3, parent_1_id: 3, parent_2_id: 97}
+    tax_units:
+      first: {members: [mother, child]}
+      second: {members: [adult, cousin]}
+    marital_units:
+      m: {members: [mother]}
+      c: {members: [child]}
+      a: {members: [adult]}
+      b: {members: [cousin]}
+    spm_units:
+      family: {members: &sisters [mother, child, adult, cousin]}
+    households:
+      home: {members: *sisters, state_code: GA}
+  output: *four_members  # Keep one four-person grant, 12 x $330.
+
+- name: Case 22, the only parent at home receives SSI.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, receives_ssi: true}
+  output: *two  # Sister as caretaker plus child, 12 x $235.
+
+- name: Case 23, a grandmother cares for a child with both parents away.
+  period: 2026
+  input:
+    people:
+      grandmother: {person_id: 1, age: 60}
+      child: {person_id: 2, age: 8, parent_1_id: 98, parent_2_id: 99}
+    tax_units:
+      family: {members: &pair [grandmother, child]}
+    marital_units:
+      g: {members: [grandmother]}
+      c: {members: [child]}
+    spm_units:
+      family: {members: *pair}
+    households:
+      home: {members: *pair, state_code: GA}
+  output: *two  # Grandmother and child, 12 x $235.
+
+- name: Case 24, both the minor mother and grandmother are parents.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      adult: {person_id: 3, age: 40}
+      mother: {person_id: 1, age: 16, parent_1_id: 3, parent_2_id: 98}
+      child: {<<: *child, age: 1}
+    tax_units:
+      family: {members: [adult, mother, child]}
+  output: *unchanged  # All three generations, 12 x $280.
+
+- name: Case 25, the stepfather remains a member beside an undocumented mother.
+  period: 2026
+  input:
+    <<: *married
+    people:
+      <<: *earner
+      mother: {<<: *mother, immigration_status: UNDOCUMENTED}
+  output:
+    # Section 1622 is not applied to him. Allocate $235 to the mother.
+    ga_tanf_deemed_income: {2026-01: 0}
+    ga_tanf_ineligible_member_allocation: {2026-01: 235}
+    ga_tanf: 1_692  # 12 x ($356 - ($700 - $250 - $235)).
+
+- name: Case 26, complete parent ids in the first home only.
+  period: 2026
+  input: &mixed
+    people:
+      <<: *workers
+      other_mother: {person_id: 4, age: 30}
+      other_child: {person_id: 5, age: 5, parent_1_id: 4}
+      other_adult: {person_id: 6, age: 28, employment_income_before_lsr: 12_000}
+    tax_units:
+      first: {members: [mother, child]}
+      sister: {members: [adult]}
+      second: {members: [other_mother, other_child]}
+      other_sister: {members: [other_adult]}
+    marital_units:
+      m: {members: [mother]}
+      c: {members: [child]}
+      a: {members: [adult]}
+      m2: {members: [other_mother]}
+      c2: {members: [other_child]}
+      a2: {members: [other_adult]}
+    spm_units:
+      first: {members: *three}
+      second: {members: &other [other_mother, other_child, other_adult]}
+    households:
+      first: {members: *three, state_code: GA}
+      second: {members: *other, state_code: GA}
+  output:
+    ga_tanf: [2_820, 0]  # 12 x $235, then $1,000 exceeds $784.
+
+- name: Case 27, complete parent ids in the second home only.
+  period: 2026
+  input:
+    <<: *mixed
+    spm_units:
+      first: {members: *other}
+      second: {members: *three}
+    households:
+      first: {members: *other, state_code: GA}
+      second: {members: *three, state_code: GA}
+  output:
+    ga_tanf: [0, 2_820]  # $1,000 exceeds $784, then 12 x $235.
+
+- name: Case 28, the working sister in 2015.
+  period: 2015
+  input: *working
+  output:
+    ga_tanf: 2_820  # Ignore $1,000, pay 12 x $235.
+
+- name: Case 29, the working sister in 2022.
+  period: 2022
+  input: *working
+  output:
+    ga_tanf: 2_820  # Ignore $1,000, pay 12 x $235.

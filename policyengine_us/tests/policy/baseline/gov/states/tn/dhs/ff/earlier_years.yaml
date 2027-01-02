@@ -1,0 +1,307 @@
+# The federal TANF age limits start in July 2010 in the model, and Tennessee's
+# payment standards in November 2008. The months between need an answer too.
+- name: TN, November 2008, a parent of 35 and a child of 4 get the standard for two
+  period: 2008-11
+  input:
+    people:
+      parent:
+        age: {2008: 35}
+      child:
+        age: {2008: 4}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2008: TN}
+  output:
+    tn_ff_payment_standard: 142
+
+- name: TN, June 2010, the same family with a parent ID
+  period: 2010-06
+  input:
+    people:
+      parent:
+        person_id: {2010: 1}
+        age: {2010: 35}
+      child:
+        person_id: {2010: 2}
+        parent_1_id: {2010: 1}
+        age: {2010: 4}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2010: TN}
+  output:
+    tn_ff_payment_standard: 142
+
+- name: TN, June 2010, a grandparent of 66 gets the supplement of the 2008 rule
+  period: 2010-06
+  input:
+    people:
+      grandparent:
+        age: {2010: 66}
+        employment_income: {2010: 24_000}
+      child:
+        age: {2010: 4}
+    spm_units:
+      spm_unit:
+        members: [grandparent, child]
+    households:
+      household:
+        members: [grandparent, child]
+        state_code: {2010: TN}
+  output:
+    # $142 + $50 for two people (rule 1240-01-50-.20 of 2008, pages 25 to 27).
+    tn_ff_payment_standard: 192
+
+- name: TN, July 2010, the grandparent gets the same as in June
+  period: 2010-07
+  input:
+    people:
+      grandparent:
+        age: {2010: 66}
+        employment_income: {2010: 24_000}
+      child:
+        age: {2010: 4}
+    spm_units:
+      spm_unit:
+        members: [grandparent, child]
+    households:
+      household:
+        members: [grandparent, child]
+        state_code: {2010: TN}
+  output:
+    tn_ff_payment_standard: 192
+
+- name: TN, June 2010, a parent on SSI leaves the standard and the supplement for one
+  period: 2010-06
+  input:
+    people:
+      parent:
+        age: {2010: 40}
+        receives_ssi: true
+      child:
+        age: {2010: 10}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2010: TN}
+  output:
+    # $95 + $45, as from July 2010.
+    tn_ff_payment_standard: 140
+
+- name: TN, June 2010, a grandchild of 18 in secondary school is no caretaker
+  period: 2010-06
+  input:
+    people:
+      grandparent:
+        age: {2010: 66}
+        employment_income: {2010: 24_000}
+      grandchild:
+        age: {2010: 18}
+        is_in_secondary_school: {2010: true}
+    spm_units:
+      spm_unit:
+        members: [grandparent, grandchild]
+    households:
+      household:
+        members: [grandparent, grandchild]
+        state_code: {2010: TN}
+  output:
+    tn_ff_payment_standard: 192
+
+- name: TN, June 2010, a grandchild of 18 and a half in secondary school is no caretaker
+  period: 2010-06
+  input:
+    people:
+      grandparent:
+        age: {2010: 66}
+        employment_income: {2010: 24_000}
+      grandchild:
+        age: {2010: 18.5}
+        is_in_secondary_school: {2010: true}
+    spm_units:
+      spm_unit:
+        members: [grandparent, grandchild]
+    households:
+      household:
+        members: [grandparent, grandchild]
+        state_code: {2010: TN}
+  output:
+    tn_ff_payment_standard: 192
+
+- name: TN, 2008-11, SSI parent aged 19 in secondary school
+  period: 2008-11
+  input:
+    people:
+      parent:
+        person_id: {2008: 1}
+        age: {2008: 19}
+        is_in_secondary_school: {2008: true}
+        receives_ssi: true
+      child:
+        person_id: {2008: 2}
+        parent_1_id: {2008: 1}
+        age: {2008: 4}
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2008: TN}
+  output:
+    # Only the child counts. Add $45 to $95 when the parent is a caretaker.
+    tn_ff_payment_standard: 140
+
+- name: TN, 2009, SSI parent aged 18 in secondary school
+  period: 2009
+  input:
+    people:
+      parent:
+        person_id: {2009: 1}
+        age: {2009: 18}
+        is_in_secondary_school: {2009: true}
+        receives_ssi: true
+      child:
+        person_id: {2009: 2}
+        parent_1_id: {2009: 1}
+        age: {2009: 4}
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2009: TN}
+  output:
+    # Only the child counts. Add $45 to $95 when the parent is a caretaker.
+    tn_ff_payment_standard: 1140
+
+- name: TN, 2009, SSI parent aged 19 in secondary school
+  period: 2009
+  input:
+    people:
+      parent:
+        person_id: {2009: 1}
+        age: {2009: 19}
+        is_in_secondary_school: {2009: true}
+        receives_ssi: true
+      child:
+        person_id: {2009: 2}
+        parent_1_id: {2009: 1}
+        age: {2009: 4}
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2009: TN}
+  output:
+    # Only the child counts. Add $45 to $95 when the parent is a caretaker.
+    tn_ff_payment_standard: 1680
+
+- name: TN, 2009, SSI parent aged 20 in secondary school
+  period: 2009
+  input:
+    people:
+      parent:
+        person_id: {2009: 1}
+        age: {2009: 20}
+        is_in_secondary_school: {2009: true}
+        receives_ssi: true
+      child:
+        person_id: {2009: 2}
+        parent_1_id: {2009: 1}
+        age: {2009: 4}
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2009: TN}
+  output:
+    # Only the child counts. Add $45 to $95 when the parent is a caretaker.
+    tn_ff_payment_standard: 1680
+
+- name: TN, 2009, SSI parent aged 18 out of secondary school
+  period: 2009
+  input:
+    people:
+      parent:
+        person_id: {2009: 1}
+        age: {2009: 18}
+        is_in_secondary_school: {2009: false}
+        receives_ssi: true
+      child:
+        person_id: {2009: 2}
+        parent_1_id: {2009: 1}
+        age: {2009: 4}
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2009: TN}
+  output:
+    # Only the child counts. Add $45 to $95 when the parent is a caretaker.
+    tn_ff_payment_standard: 1680
+
+- name: TN, 2010-06, SSI parent aged 19 in secondary school
+  period: 2010-06
+  input:
+    people:
+      parent:
+        person_id: {2010: 1}
+        age: {2010: 19}
+        is_in_secondary_school: {2010: true}
+        receives_ssi: true
+      child:
+        person_id: {2010: 2}
+        parent_1_id: {2010: 1}
+        age: {2010: 4}
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2010: TN}
+  output:
+    # Only the child counts. Add $45 to $95 when the parent is a caretaker.
+    tn_ff_payment_standard: 140
+
+- name: TN, 2010-07, SSI parent aged 19 in secondary school
+  period: 2010-07
+  input:
+    people:
+      parent:
+        person_id: {2010: 1}
+        age: {2010: 19}
+        is_in_secondary_school: {2010: true}
+        receives_ssi: true
+      child:
+        person_id: {2010: 2}
+        parent_1_id: {2010: 1}
+        age: {2010: 4}
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2010: TN}
+  output:
+    # Only the child counts. Add $45 to $95 when the parent is a caretaker.
+    tn_ff_payment_standard: 140

@@ -11,9 +11,7 @@ class ca_ala_general_assistance_base_amount(Variable):
     reference = "https://socialservices.alamedacountyca.gov/acssa-assets/PDF/GA-Policies/GA-Regulations.pdf#page=28"
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.local.ca.ala.general_assistance.amount
-        eligible_persons = spm_unit.members(
-            "ca_ala_general_assistance_eligible_person", period
-        )
-        num_eligible = spm_unit.sum(eligible_persons)
-        return where(num_eligible == 2, p.married, p.single)
+        person = spm_unit.members
+        counts = person("ca_ala_general_assistance_case_counts", period)
+        maximum = person("ca_ala_general_assistance_case_maximum", period)
+        return spm_unit.sum(counts * maximum)

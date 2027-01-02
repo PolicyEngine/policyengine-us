@@ -4,7 +4,7 @@ description: Florida sets this part-time copay share of family income by state m
 # 85% SMI eligibility ceiling. The lowest bracket charges 2.0% (the schedule shows
 # no zero-copay bracket; its "$0" cells are the income floor of the first bracket,
 # not a copay amount). Parents receiving hourly care pay up to the part-time fee.
-# The 3.0% bracket begins above 55% SMI, so its threshold is set just above 0.55.
+# The 3.0% bracket begins above 55% SMI: income at the threshold still pays 2.0%.
 metadata:
   type: single_amount
   threshold_unit: /1
@@ -21,6 +21,6 @@ brackets:
     amount:
       2025-10-01: 0.02
   - threshold:
-      2025-10-01: 0.5501
+      2025-10-01: 0.55
     amount:
       2025-10-01: 0.03

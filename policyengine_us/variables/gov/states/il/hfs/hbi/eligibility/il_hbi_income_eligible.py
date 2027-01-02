@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.il.hfs._yearly_countable_income import (
+    use_entered_amount,
+    yearly_countable_income,
+)
 
 
 class il_hbi_income_eligible(Variable):
@@ -33,9 +37,12 @@ class il_hbi_income_eligible(Variable):
         # Get appropriate income level based on age group
         # Children and adults use MAGI, seniors use AABD methodology
         magi_income_level = person("medicaid_income_level", period)
-        aabd_income_level = person("il_hbi_senior_income_level", period)
-
-        income_level = where(is_senior, aabd_income_level, magi_income_level)
+        earned, other = yearly_countable_income(person, period, parameters, senior=True)
+        stored = person("il_hbi_senior_countable_income", period).astype(float)
+        income = use_entered_amount(earned + other, stored * 100)
+        fpg = person.spm_unit("spm_unit_fpg", period).astype(float) * 100
+        level = person("il_hbi_senior_income_level", period).astype(float)
+        income = use_entered_amount(income, level * fpg)
 
         # Select appropriate income limit based on age
         income_limit = select(
@@ -48,4 +55,6 @@ class il_hbi_income_eligible(Variable):
             default=0,  # Ages 19-41 not covered
         )
 
-        return income_level <= income_limit
+        return where(
+            is_senior, income <= fpg * income_limit, magi_income_level <= income_limit
+        )

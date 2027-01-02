@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
+    filer_schedule_d_lines,
+)
 
 
 class az_long_term_capital_gains_subtraction(Variable):
@@ -10,23 +13,27 @@ class az_long_term_capital_gains_subtraction(Variable):
     defined_for = StateCode.AZ
     reference = (
         "https://www.azleg.gov/ars/43/01022.htm",
+        # PDF pages 13, 32
+        "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf#page=13",
         "https://azdor.gov/sites/default/files/2023-03/FORMS_INDIVIDUAL_2022_140i.pdf#page=31",
     )
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.az.tax.income.subtractions.capital_gains
 
-        # Per ARS 43-1022(22): subtraction is for "net long-term capital gain
-        # included in federal adjusted gross income". When there's an overall
-        # capital loss, no LTCG is included in federal AGI.
-        long_term_capital_gains = add(tax_unit, period, ["long_term_capital_gains"])
-        net_capital_gains = tax_unit("net_capital_gains", period)
-
-        # Only include LTCG when there's a net capital gain overall
-        ltcg_in_agi = where(
-            net_capital_gains > 0,
-            max_(0, long_term_capital_gains),
-            0,
+        # A.R.S. 43-1022(22) subtracts part of the net long-term capital gain
+        # included in federal AGI. The Form 140 worksheet takes the long-term
+        # gain alone: "Do not include any short-term capital gains or (losses)
+        # in this worksheet". A tax unit dependent's gains are on the
+        # dependent's own return. With an overall loss on the filers' return,
+        # no gain is in federal AGI.
+        # Capital gain distributions reported without Schedule D stay out: the
+        # instructions allow them only with evidence that the fund acquired the
+        # assets after 2011, which the inputs do not record.
+        long_term_capital_gains = tax_unit_non_dep_add(
+            tax_unit, period, ["long_term_capital_gains"]
         )
+        federal_net_gain = filer_schedule_d_lines(tax_unit, period).line_16
+        ltcg_in_agi = where(federal_net_gain > 0, max_(0, long_term_capital_gains), 0)
 
         return ltcg_in_agi * p.rate

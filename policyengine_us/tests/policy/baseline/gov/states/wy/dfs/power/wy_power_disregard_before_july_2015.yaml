@@ -1,0 +1,67 @@
+# 2015 Session Laws, Chapter 187: $200 for one recipient and $400 for a married
+# couple become $600 and $1,200 on July 1, 2015.
+
+- name: One parent with $500 of wages a month, June 2015
+  period: 2015-06
+  input:
+    people:
+      parent: {age: {2015: 35}, employment_income_before_lsr: {2015: 6_000}}
+      child: {age: {2015: 8}}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: {2015: WY}}
+  output:
+    wy_power_earned_income_disregard: 200
+    # 597 - (500 - 200) = 297
+    wy_power: 297
+
+- name: One parent with $500 of wages a month, July 2015
+  period: 2015-07
+  input:
+    people:
+      parent: {age: {2015: 35}, employment_income_before_lsr: {2015: 6_000}}
+      child: {age: {2015: 8}}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: {2015: WY}}
+  output:
+    wy_power_earned_income_disregard: 600
+    # 500 is below the disregard of 600.
+    wy_power: 613
+
+- name: Married parents with $1,400 of wages a month, subsidy in January 2015 only
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 16_800}
+      spouse: {age: 36}
+      child: {age: 8}
+    tax_units:
+      joint: {members: [parent, spouse, child]}
+    spm_units:
+      unit:
+        members: [parent, spouse, child]
+        receives_housing_assistance: true
+        wy_power_shelter_qualified:
+          2015-01: false
+          2015-02: true
+          2015-03: true
+          2015-04: true
+          2015-05: true
+          2015-06: true
+          2015-07: true
+          2015-08: true
+          2015-09: true
+          2015-10: true
+          2015-11: true
+          2015-12: true
+    households:
+      household: {members: [parent, spouse, child], state_code: WY}
+  output:
+    wy_power_earned_income_disregard: {2015-06: 400, 2015-07: 1_200}
+    # Through June 1,400 - 400 = 1,000 is above 438 and 635: no grant.
+    # From July 652 - (1,400 - 1,200) = 452, and 6 * 452 = 2,712.
+    wy_power: {2015-01: 0, 2015-02: 0, 2015-07: 452, 2015: 2_712}

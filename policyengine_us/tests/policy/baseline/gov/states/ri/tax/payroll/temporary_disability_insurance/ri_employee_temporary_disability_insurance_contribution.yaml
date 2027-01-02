@@ -40,3 +40,337 @@
     ri_temporary_disability_insurance_taxable_wages: 89_200
     # 1.3% * 89,200 = 1,159.60, the 2025 maximum contribution DLT announced.
     ri_employee_temporary_disability_insurance_contribution: 1_159.60
+
+# 2018 to 2023 rates and wage bases from the Division of Taxation's annual
+# advisories (ADV 2017-47, 2019-37 and 2020-63) and DLT's quick references.
+
+- name: Rhode Island 2018 TDI contribution stops at the 69,300 taxable wage base.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 100_000
+    state_code: RI
+  output:
+    ri_temporary_disability_insurance_taxable_wages: 69_300
+    # 1.1% * 69,300 = 762.30, the 2018 maximum in ADV 2017-47.
+    ri_employee_temporary_disability_insurance_contribution: 762.30
+    ri_employee_state_payroll_tax: 762.30
+    employee_state_payroll_tax: 762.30
+
+- name: Rhode Island 2020 TDI contribution is 1.3% of wages.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 60_000
+    state_code: RI
+  output:
+    # 1.3% * 60,000 = 780.00.
+    ri_employee_temporary_disability_insurance_contribution: 780.00
+
+- name: Rhode Island 2020 TDI contribution stops at the 72,300 taxable wage base.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 100_000
+    state_code: RI
+  output:
+    # 1.3% * 72,300 = 939.90, the 2020 maximum in ADV 2019-37.
+    ri_employee_temporary_disability_insurance_contribution: 939.90
+
+- name: Rhode Island 2021 TDI contribution stops at the 74,000 taxable wage base.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 100_000
+    state_code: RI
+  output:
+    # 1.3% * 74,000 = 962.00, the 2021 maximum in ADV 2020-63.
+    ri_employee_temporary_disability_insurance_contribution: 962.00
+
+- name: Rhode Island 2022 TDI contribution stops at the 81,500 taxable wage base.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 100_000
+    state_code: RI
+  output:
+    # 1.1% * 81,500 = 896.50.
+    ri_employee_temporary_disability_insurance_contribution: 896.50
+
+- name: Rhode Island 2023 TDI contribution stops at the 84,000 taxable wage base.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 100_000
+    state_code: RI
+  output:
+    # 1.1% * 84,000 = 924.00.
+    ri_employee_temporary_disability_insurance_contribution: 924.00
+
+- name: Rhode Island TDI exempts workers aged 14 and 15 in 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 14, employment_income: 10000}
+      b: {age: 15, employment_income: 10000}
+      c: {age: 16, employment_income: 10000}
+      d: {age: 13, employment_income: 10000}
+    households:
+      ri: {members: [a, b, c, d], state_code: RI}
+  output:
+    # Ages 14 and 15 are exempt. At ages 16 and 13, 1.1% * 10,000 = 110.
+    ri_employee_temporary_disability_insurance_contribution: [0, 0, 110, 110]
+
+- name: Rhode Island TDI contribution reads zero in 2014, before the model starts.
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 100_000
+    state_code: RI
+  output:
+    ri_employee_temporary_disability_insurance_contribution: 0
+    ri_employee_state_payroll_tax: 0
+    employee_state_payroll_tax: 0
+
+- name: Rhode Island town employees have independent TDI coverage in 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      uncovered:
+        age: 40
+        irs_employment_income: 60_000
+        ri_temporary_disability_insurance_excluded: true
+      covered:
+        age: 40
+        irs_employment_income: 60_000
+        ri_temporary_disability_insurance_excluded: false
+      default_coverage:
+        age: 40
+        irs_employment_income: 60_000
+    families:
+      a: {members: [uncovered]}
+      b: {members: [covered]}
+      c: {members: [default_coverage]}
+    households:
+      first: {members: [uncovered], state_code: RI}
+      second: {members: [covered], state_code: RI}
+      third: {members: [default_coverage], state_code: RI}
+  output:
+    ri_temporary_disability_insurance_taxable_wages: [0, 60_000, 60_000]
+    # 2022 DLT quick reference: 1.1% of $0 is $0 and of $60,000 is $660.
+    ri_employee_temporary_disability_insurance_contribution: [0, 660, 660]
+
+- name: Rhode Island covered town employee reaches the 2022 TDI wage cap.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 40
+    irs_employment_income: 100_000
+    ri_temporary_disability_insurance_excluded: false
+  output:
+    ri_temporary_disability_insurance_taxable_wages: 81_500
+    # 1.1% of min($100,000, $81,500) is $896.50.
+    ri_employee_temporary_disability_insurance_contribution: 896.50
+
+- name: Each Rhode Island household reports its own TDI exclusion.
+  period: 2026
+  absolute_error_margin: 0.002
+  input:
+    people:
+      clerk:
+        age: 35
+        irs_employment_income: 55_000
+        ri_temporary_disability_insurance_excluded: true
+        ri_temporary_disability_insurance_excluded_wages: 10_000
+      missing:
+        age: 35
+        irs_employment_income: 55_000
+        ri_temporary_disability_insurance_excluded: true
+      unknown:
+        age: 35
+        irs_employment_income: 55_000
+        ri_temporary_disability_insurance_excluded: true
+        ri_temporary_disability_insurance_excluded_wages: -1
+      website:
+        age: 35
+        irs_employment_income: 55_000
+        ri_temporary_disability_insurance_excluded: false
+        ri_temporary_disability_insurance_excluded_wages: -1
+      returned:
+        age: 35
+        irs_employment_income: 55_000
+        ri_temporary_disability_insurance_excluded: true
+        ri_temporary_disability_insurance_excluded_wages: 0
+    families:
+      clerk_family: {members: [clerk]}
+      missing_family: {members: [missing]}
+      unknown_family: {members: [unknown]}
+      website_family: {members: [website]}
+      returned_family: {members: [returned]}
+    households:
+      clerk_home: {members: [clerk], state_code: RI}
+      missing_home: {members: [missing], state_code: RI}
+      unknown_home: {members: [unknown], state_code: RI}
+      website_home: {members: [website], state_code: RI}
+      returned_home: {members: [returned], state_code: RI}
+  output:
+    ri_temporary_disability_insurance_taxable_wages: [45_000, 0, 0, 55_000, 55_000]
+    # 1.1% of $45,000 is $495 and of $55,000 is $605.
+    ri_employee_temporary_disability_insurance_contribution: [495, 0, 0, 605, 605]
+
+- name: Rhode Island applies the TDI cap only to covered wages.
+  period: 2026
+  absolute_error_margin: 0.002
+  input:
+    people:
+      shop:
+        age: 35
+        irs_employment_income: 55_000
+        ri_temporary_disability_insurance_excluded: true
+        ri_temporary_disability_insurance_excluded_wages: 40_000
+      mixed:
+        age: 35
+        irs_employment_income: 130_000
+        ri_temporary_disability_insurance_excluded: true
+        ri_temporary_disability_insurance_excluded_wages: 70_000
+      below:
+        age: 35
+        irs_employment_income: 129_999.99
+        ri_temporary_disability_insurance_excluded: true
+        ri_temporary_disability_insurance_excluded_wages: 30_000
+      limit:
+        age: 35
+        irs_employment_income: 130_000
+        ri_temporary_disability_insurance_excluded: true
+        ri_temporary_disability_insurance_excluded_wages: 30_000
+      above:
+        age: 35
+        irs_employment_income: 130_000.01
+        ri_temporary_disability_insurance_excluded: true
+        ri_temporary_disability_insurance_excluded_wages: 30_000
+      all:
+        age: 35
+        irs_employment_income: 55_000
+        ri_temporary_disability_insurance_excluded: false
+        ri_temporary_disability_insurance_excluded_wages: 55_000
+      excess:
+        age: 35
+        irs_employment_income: 55_000
+        ri_temporary_disability_insurance_excluded: false
+        ri_temporary_disability_insurance_excluded_wages: 60_000
+    families:
+      shop_family: {members: [shop]}
+      mixed_family: {members: [mixed]}
+      below_family: {members: [below]}
+      limit_family: {members: [limit]}
+      above_family: {members: [above]}
+      all_family: {members: [all]}
+      excess_family: {members: [excess]}
+    households:
+      shop_home: {members: [shop], state_code: RI}
+      mixed_home: {members: [mixed], state_code: RI}
+      below_home: {members: [below], state_code: RI}
+      limit_home: {members: [limit], state_code: RI}
+      above_home: {members: [above], state_code: RI}
+      all_home: {members: [all], state_code: RI}
+      excess_home: {members: [excess], state_code: RI}
+  output:
+    ri_temporary_disability_insurance_taxable_wages: [15_000, 60_000, 99_999.99, 100_000, 100_000, 0, 0]
+    # 1.1% of $99,999.99 rounds to the same $1,100 as at the cap.
+    ri_employee_temporary_disability_insurance_contribution: [165, 660, 1_100, 1_100, 1_100, 0, 0]
+
+- name: Rhode Island TDI for one worker with mixed wages.
+  period: 2026
+  input:
+    state_code: RI
+    age: 35
+    irs_employment_income: 55_000
+    ri_temporary_disability_insurance_excluded: true
+    ri_temporary_disability_insurance_excluded_wages: 10_000
+  output:
+    ri_temporary_disability_insurance_taxable_wages: 45_000
+    ri_employee_temporary_disability_insurance_contribution: 495
+
+- name: Rhode Island TDI for one worker with all pay excluded and no amount.
+  period: 2026
+  input:
+    state_code: RI
+    age: 35
+    irs_employment_income: 55_000
+    ri_temporary_disability_insurance_excluded: true
+  output:
+    ri_temporary_disability_insurance_taxable_wages: 0
+    ri_employee_temporary_disability_insurance_contribution: 0
+
+- name: Rhode Island TDI for one worker with all pay excluded and a negative amount.
+  period: 2026
+  input:
+    state_code: RI
+    age: 35
+    irs_employment_income: 55_000
+    ri_temporary_disability_insurance_excluded: true
+    ri_temporary_disability_insurance_excluded_wages: -1
+  output:
+    ri_temporary_disability_insurance_taxable_wages: 0
+    ri_employee_temporary_disability_insurance_contribution: 0
+
+- name: Rhode Island TDI for one worker with website defaults.
+  period: 2026
+  input:
+    state_code: RI
+    age: 35
+    irs_employment_income: 55_000
+    ri_temporary_disability_insurance_excluded: false
+    ri_temporary_disability_insurance_excluded_wages: -1
+  output:
+    ri_temporary_disability_insurance_taxable_wages: 55_000
+    ri_employee_temporary_disability_insurance_contribution: 605
+
+- name: Rhode Island TDI for one worker with an explicit zero overriding true.
+  period: 2026
+  input:
+    state_code: RI
+    age: 35
+    irs_employment_income: 55_000
+    ri_temporary_disability_insurance_excluded: true
+    ri_temporary_disability_insurance_excluded_wages: 0
+  output:
+    ri_temporary_disability_insurance_taxable_wages: 55_000
+    ri_employee_temporary_disability_insurance_contribution: 605
+
+- name: Rhode Island TDI for one worker with a job change, prior flag continues.
+  period: 2026
+  input:
+    state_code: RI
+    age: 35
+    irs_employment_income: 60_000
+    ri_temporary_disability_insurance_excluded: {2025: true}
+  output:
+    ri_temporary_disability_insurance_taxable_wages: 0
+    ri_employee_temporary_disability_insurance_contribution: 0
+
+- name: Rhode Island TDI for one worker with a job change, explicit false restores coverage.
+  period: 2026
+  input:
+    state_code: RI
+    age: 35
+    irs_employment_income: 60_000
+    ri_temporary_disability_insurance_excluded: {2025: true, 2026: false}
+  output:
+    ri_temporary_disability_insurance_taxable_wages: 60_000
+    ri_employee_temporary_disability_insurance_contribution: 660
+
+- name: Rhode Island TDI for one worker with a job change, prior dollar amount expires.
+  period: 2026
+  input:
+    state_code: RI
+    age: 35
+    irs_employment_income: 60_000
+    ri_temporary_disability_insurance_excluded: true
+    ri_temporary_disability_insurance_excluded_wages: {2025: 10_000}
+  output:
+    ri_temporary_disability_insurance_taxable_wages: 0
+    ri_employee_temporary_disability_insurance_contribution: 0

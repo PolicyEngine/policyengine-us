@@ -1,0 +1,401 @@
+- name: A displaced guest gets the living-alone standard without changing a host or another couple
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      guest: &guest {age: 73, mn_msa_is_displaced_by_disaster: true}
+      host: &adult {age: 73}
+      visitor: *adult
+      owner: *adult
+      first: &spouse {age: 73, social_security_retirement: 3_288}
+      second: {<<: *spouse, mn_msa_is_displaced_by_disaster: true}
+      host_a: &host {age: 39}
+      third: *spouse
+      fourth: *spouse
+      host_b: *host
+    marital_units: &guests
+      guest: {members: [guest]}
+      host: {members: [host]}
+      visitor: {members: [visitor]}
+      owner: {members: [owner]}
+      displaced: {members: [first, second]}
+      host_a: {members: [host_a]}
+      other: {members: [third, fourth]}
+      host_b: {members: [host_b]}
+    tax_units: *guests
+    spm_units:
+      a: {members: [guest, host]}
+      b: {members: [visitor, owner]}
+      c: {members: [first, second, host_a]}
+      d: {members: [third, fourth, host_b]}
+    households:
+      a: {members: [guest, host], state_code: MN}
+      b: {members: [visitor, owner], state_code: MN}
+      c: {members: [first, second, host_a], state_code: MN}
+      d: {members: [third, fourth, host_b], state_code: MN}
+  output:
+    # $1,055 - $974 = $81 and $1,582 - $1,471 = $111 for all twelve months.
+    mn_msa_person: [972, 0, 0, 0, 666, 666, 0, 0, 0, 0]
+    mn_msa: [972, 0, 1_332, 0]
+
+- name: Another person's household for SSI still means living with others after displacement
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    age: 73
+    mn_msa_is_displaced_by_disaster: true
+    ssi_lives_in_another_persons_household: true
+    ssi_receives_shelter_from_others_in_household: true
+    ssi_others_pay_all_meals: true
+  output:
+    mn_msa_living_arrangement: INDIVIDUAL_LIVING_WITH_OTHERS
+    # $755.33 - ($994 x 2/3 - $20).
+    mn_msa: 112.66
+
+- name: Both spouses need continuous eligibility for the pre-1994 standards
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &continuous {age: 73, social_security_retirement: 3_198, mn_msa_received_since_before_1994: true}
+      b: *continuous
+      c: *continuous
+      d: {age: 73, social_security_retirement: 3_198}
+      e: &shared
+        <<: *continuous
+        social_security_retirement: 4_854
+        ssi_lives_in_another_persons_household: true
+        ssi_receives_shelter_from_others_in_household: true
+        ssi_others_pay_all_meals: true
+      f: *shared
+    marital_units: &pairs
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+    tax_units: *pairs
+    spm_units: *pairs
+    households:
+      first: {members: [a, b], state_code: MN}
+      second: {members: [c, d], state_code: MN}
+      third: {members: [e, f], state_code: MN}
+  output:
+    # $1,597 or $1,582 less $1,471. With others, $1,321 less $974.
+    mn_msa: [1_512, 1_332, 4_164]
+
+- name: A couple entry reaches only the spouse and an individual entry stays personal
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &entered {age: 73, mn_msa_living_arrangement: COUPLE_LIVING_ALONE}
+      b: *adult
+      c: {<<: *entered, ssi_countable_resources: 5_000}
+      d: *adult
+      e: {age: 73, mn_msa_living_arrangement: INDIVIDUAL_LIVING_WITH_OTHERS}
+      f: *adult
+    marital_units: *pairs
+    tax_units: *pairs
+    spm_units: *pairs
+    households:
+      first: {members: [a, b], state_code: MN}
+      second: {members: [c, d], state_code: MN}
+      third: {members: [e, f], state_code: MN}
+  output:
+    mn_msa_payment_category: [COUPLE_LIVING_ALONE, COUPLE_LIVING_ALONE, COUPLE_LIVING_ALONE, COUPLE_LIVING_ALONE, INDIVIDUAL_LIVING_WITH_OTHERS, INDIVIDUAL_LIVING_ALONE]
+    # $1,635 - $1,524 on SSI, full standard off SSI. Unsettled spouse keeps $1,055 - $752.
+    mn_msa: [111, 1_635, 303]
+
+- name: Only the eligible spouse receives the individual supplement
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 73, social_security_retirement: {2027: 2_664}}
+      b: &ineligible {age: 73, immigration_status: UNDOCUMENTED}
+      c: *adult
+      d: *ineligible
+      e: {age: 73, social_security_retirement: {2027: 3_600}}
+      f: *ineligible
+      resident: *host
+      g: *adult
+      h: *adult
+      i: *adult
+      j: {age: 60, employment_income: {2027: 18_000}}
+    marital_units: &spouses
+      <<: *pairs
+      resident: {members: [resident]}
+      fourth: {members: [g, h]}
+      fifth: {members: [i, j]}
+    tax_units: *spouses
+    spm_units:
+      <<: *pairs
+      third: {members: [e, f, resident]}
+      fourth: {members: [g, h]}
+      fifth: {members: [i, j]}
+    households:
+      first: {members: [a, b], state_code: MN}
+      second: {members: [c, d], state_code: MN}
+      third: {members: [e, f, resident], state_code: MN}
+      fourth: {members: [g, h], state_code: MN}
+      fifth: {members: [i, j], state_code: MN}
+  output:
+    # $1,090 - ($1,029 - $20) = $81. The shared standard of $778.67 is below $1,009.
+    mn_msa: [81, 81, 0, 111, 81]
+
+- name: A homeless blind child keeps SSI and the living-alone standard whatever the parent earns
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &parent {age: 40, employment_income: 49_212, own_children_in_household: 1}
+      child: &child {age: 10, is_blind: true}
+      housed_parent: *parent
+      housed_child: *child
+      guardian_parent: *parent
+      ward: {<<: *child, mn_msa_uses_representative_payee: true, mn_msa_has_guardian: true}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      housed_parent: {members: [housed_parent]}
+      housed_child: {members: [housed_child]}
+      guardian_parent: {members: [guardian_parent]}
+      ward: {members: [ward]}
+    tax_units: &families
+      first: {members: [parent, child]}
+      second: {members: [housed_parent, housed_child]}
+      third: {members: [guardian_parent, ward]}
+    spm_units: *families
+    households:
+      first: {members: [parent, child], state_code: MN, is_homeless: true}
+      second: {members: [housed_parent, housed_child], state_code: MN}
+      third: {members: [guardian_parent, ward], state_code: MN, is_homeless: true}
+  output:
+    # Without a residence no parent's income counts (POMS SI 01310.140 B.1.b), so
+    # each homeless child gets $994 of SSI: $1,055 - ($994 - $20) = $81 a month.
+    # The ward also gets $57 for the payee and 5% of $994, $49.70, for the guardian.
+    mn_msa: [972, 0, 2_252.40]
+
+- name: Annual false entries keep a shared couple on the ordinary standard
+  period: 2026
+  input:
+    people:
+      a: &defaults {age: 73, mn_msa_is_displaced_by_disaster: false, mn_msa_received_since_before_1994: false}
+      b: *defaults
+      host: {<<: *defaults, age: 39}
+    marital_units: &ordinary
+      couple: {members: [a, b]}
+      host: {members: [host]}
+    tax_units: *ordinary
+    spm_units:
+      unit: {members: [a, b, host]}
+    households:
+      home: {members: [a, b, host], state_code: MN}
+  output:
+    mn_msa: 0
+    mn_msa_living_arrangement:
+      2026-12: [COUPLE_LIVING_WITH_OTHERS, COUPLE_LIVING_WITH_OTHERS, INDIVIDUAL_LIVING_WITH_OTHERS]
+
+- name: An ordinary SSI recipient living alone keeps the monthly supplement
+  period: 2026-01
+  input:
+    age: {2026: 73, 2027: 73}
+    state_code: {2026: MN, 2027: MN}
+  output:
+    mn_msa:
+      2026-01: 81
+      2027-01: 81
+
+- name: A presidential disaster first changes the standard in 2019
+  period: 2018-01
+  input:
+    people:
+      guest: {age: {2018: 73, 2019: 73}, mn_msa_is_displaced_by_disaster: {2018: true, 2019: true}}
+      host: {age: {2018: 39, 2019: 39}}
+    marital_units: &unrelated
+      guest: {members: [guest]}
+      host: {members: [host]}
+    tax_units: *unrelated
+    spm_units:
+      unit: {members: [guest, host]}
+    households:
+      home: {members: [guest, host], state_code: {2018: MN, 2019: MN}}
+  output:
+    mn_msa:
+      2018-12: 0
+      2019-01: 81
+
+- name: A displaced couple keeps both payee and guardian allowances
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &with_fees
+        <<: *spouse
+        mn_msa_is_displaced_by_disaster: true
+        mn_msa_uses_representative_payee: true
+        mn_msa_has_guardian: true
+      b: *with_fees
+      host: *host
+    marital_units: *ordinary
+    tax_units: *ordinary
+    spm_units:
+      unit: {members: [a, b, host]}
+    households:
+      home: {members: [a, b, host], state_code: MN}
+  output:
+    # ($111 + 2 x $57 + 2 x $100) x 12.
+    mn_msa: 5_100
+
+- name: Disaster displacement requires SSI arrangement A for shared homes in 2026
+  period: 2026
+  input:
+    people:
+      parent: &working_parent {age: 42, employment_income: 10_800, own_children_in_household: 1}
+      child: &displaced_child {age: 10, is_blind: true, mn_msa_is_displaced_by_disaster: true}
+      host: &unrelated_host {age: 47}
+      second_parent: *working_parent
+      payee_child: {<<: *displaced_child, mn_msa_uses_representative_payee: true}
+      second_host: *unrelated_host
+      guest: *guest
+      third_host: *unrelated_host
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      host: &first_return {members: [host]}
+      second_parent: {members: [second_parent]}
+      payee_child: {members: [payee_child]}
+      second_host: &second_return {members: [second_host]}
+      guest: &guest_return {members: [guest]}
+      third_host: &third_return {members: [third_host]}
+    tax_units:
+      family: {members: [parent, child]}
+      host: *first_return
+      second_family: {members: [second_parent, payee_child]}
+      second_host: *second_return
+      guest: *guest_return
+      third_host: *third_return
+    spm_units:
+      first: &first_home {members: [parent, child, host]}
+      second: &second_home {members: [second_parent, payee_child, second_host]}
+      third: &third_home {members: [guest, third_host]}
+    households:
+      first: {<<: *first_home, state_code: MN}
+      second: {<<: *second_home, state_code: MN}
+      third: {<<: *third_home, state_code: MN}
+  output:
+    ssi:
+      2026-01: [0, 994, 0, 0, 994, 0, 994, 0]
+    ssi_federal_living_arrangement:
+      2026-01:
+        - OWN_HOUSEHOLD
+        - CHILD_IN_PARENTAL_HOUSEHOLD
+        - OWN_HOUSEHOLD
+        - OWN_HOUSEHOLD
+        - CHILD_IN_PARENTAL_HOUSEHOLD
+        - OWN_HOUSEHOLD
+        - OWN_HOUSEHOLD
+        - OWN_HOUSEHOLD
+    mn_msa_living_arrangement:
+      2026-01:
+        - INDIVIDUAL_LIVING_WITH_OTHERS
+        - INDIVIDUAL_LIVING_WITH_OTHERS
+        - INDIVIDUAL_LIVING_WITH_OTHERS
+        - INDIVIDUAL_LIVING_WITH_OTHERS
+        - INDIVIDUAL_LIVING_WITH_OTHERS
+        - INDIVIDUAL_LIVING_WITH_OTHERS
+        - INDIVIDUAL_LIVING_ALONE
+        - INDIVIDUAL_LIVING_WITH_OTHERS
+    # $994 - $20 = $974 exceeds both $755.33 and $755.33 + $57.
+    # Only the guest in A gets 12 x ($1,055 - $974).
+    mn_msa: [0, 0, 972]
+
+- name: A displaced SSI guest in A gets the higher standard only for January
+  period: 2026
+  input:
+    people:
+      guest: {age: 73, mn_msa_is_displaced_by_disaster: {2026-01: true, 2026-02: false}}
+      host: *unrelated_host
+      ordinary: {age: 73, mn_msa_is_displaced_by_disaster: false}
+      second_host: *unrelated_host
+      blank: *adult
+      third_host: *unrelated_host
+    marital_units: &separate_returns
+      guest: *guest_return
+      host: *first_return
+      ordinary: {members: [ordinary]}
+      second_host: *second_return
+      blank: {members: [blank]}
+      third_host: *third_return
+    tax_units: *separate_returns
+    spm_units:
+      january: &january {members: [guest, host]}
+      ordinary: &ordinary_home {members: [ordinary, second_host]}
+      blank: &blank_home {members: [blank, third_host]}
+    households:
+      january: {<<: *january, state_code: MN}
+      ordinary: {<<: *ordinary_home, state_code: MN}
+      blank: {<<: *blank_home, state_code: MN}
+  output:
+    # $81 in January plus eleven months at $0. Annual false equals omission.
+    mn_msa: [81, 0, 0]
+
+- name: A displaced child on full SSI keeps the earlier standard through March 2024
+  period: 2024
+  input:
+    people:
+      parent: *working_parent
+      child: *displaced_child
+      host: *unrelated_host
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      host: *first_return
+    tax_units:
+      family: {members: [parent, child]}
+      host: *first_return
+    spm_units:
+      unit: *first_home
+    households:
+      home: {<<: *first_home, state_code: MN}
+  output:
+    # $1,004 - ($943 - $20) under the earlier full-rate rule. Then arrangement A is
+    # required, and $923 is more than the standard for somebody who lives with others.
+    mn_msa:
+      2024-03: 81
+      2024-04: 0
+
+- name: A homeless blind child whose own income ends SSI lives with others
+  # Combined Manual 0020.21 gives the standard for living alone for "being
+  # homeless" to somebody who "receives SSI with Federal Living Arrangement A".
+  # Somebody who "does NOT receive SSI solely due to excess income, and lives
+  # with others" gets the standard for living with others.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: &parent_with_wages {age: 40, employment_income: 49_212, own_children_in_household: 1}
+      # $1,014 a month of Social Security ends SSI.
+      without_ssi: {age: 10, is_blind: true, social_security_survivors: 12_168}
+      parent_2: *parent_with_wages
+      # $1,013 a month leaves the last $1 of SSI.
+      with_last_dollar: {age: 10, is_blind: true, social_security_survivors: 12_156}
+    marital_units:
+      parent_1: {members: [parent_1]}
+      without_ssi: {members: [without_ssi]}
+      parent_2: {members: [parent_2]}
+      with_last_dollar: {members: [with_last_dollar]}
+    tax_units: &homeless_families
+      first: {members: [parent_1, without_ssi]}
+      second: {members: [parent_2, with_last_dollar]}
+    spm_units: *homeless_families
+    households:
+      first: {members: [parent_1, without_ssi], state_code: MN, is_homeless: true}
+      second: {members: [parent_2, with_last_dollar], state_code: MN, is_homeless: true}
+  output:
+    # $994 - ($1,014 - $20) and $994 - ($1,013 - $20). No parent's income counts.
+    ssi: [0, 0, 0, 1]
+    mn_msa_living_arrangement: [INDIVIDUAL_LIVING_WITH_OTHERS, INDIVIDUAL_LIVING_WITH_OTHERS, INDIVIDUAL_LIVING_WITH_OTHERS, INDIVIDUAL_LIVING_ALONE]
+    # Without SSI: $1,014 - $20 = $994 is above $755.33.
+    # With $1 of SSI: $1,055 - ($994 - $20) = $81.
+    mn_msa_person: [0, 0, 0, 81]

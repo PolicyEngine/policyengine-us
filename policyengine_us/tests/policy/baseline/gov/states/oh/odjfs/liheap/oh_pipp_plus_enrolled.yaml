@@ -1,0 +1,29 @@
+# Franklin County, 2025: (251.75 - 0.285 * 100 * 15,650 / 15,060) * 0.724
+# = $160.8246 before rounding. PIPP Plus leaves 25%, or $40.2062.
+- name: Case 1, a gas-heated home on PIPP Plus for electricity alone gets the full HEAP payment.
+  period: 2025
+  input:
+    state_code: OH
+    county: FRANKLIN_COUNTY_OH
+    age: 35
+    immigration_status: CITIZEN
+    employment_income: 15_650
+    heating_type: NATURAL_GAS
+    heating_expense: 1_200
+    oh_pipp_plus_enrolled: false
+  output:
+    oh_liheap: 161
+
+- name: Case 2, a gas-heated home on PIPP Plus for gas gets the reduced HEAP payment.
+  period: 2025
+  input:
+    state_code: OH
+    county: FRANKLIN_COUNTY_OH
+    age: 35
+    immigration_status: CITIZEN
+    employment_income: 15_650
+    heating_type: NATURAL_GAS
+    heating_expense: 1_200
+    oh_pipp_plus_enrolled: true
+  output:
+    oh_liheap: 40

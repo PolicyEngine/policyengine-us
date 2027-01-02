@@ -1,0 +1,701 @@
+# $1,000 under the $3,000 limit. Federal credit is 20% of $1,000.
+- name: Virginia counts only the younger child's bill
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 60000}
+      child0: {age: 5, pre_subsidy_childcare_expenses: 1000}
+      child1: {age: 14, pre_subsidy_childcare_expenses: 2000}
+    spm_units:
+      home: {members: [parent, child0, child1], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, child0, child1], state_code: VA}
+  output:
+    va_child_dependent_care_expense_deduction: 1000
+    cdcc: 200
+
+# The younger child's $3,000 reaches the cap. Federal credit is 20%.
+- name: Virginia at the one-child cap
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 60000}
+      child0: {age: 5, pre_subsidy_childcare_expenses: 3000}
+      child1: {age: 14, pre_subsidy_childcare_expenses: 0.01}
+    spm_units:
+      home: {members: [parent, child0, child1], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, child0, child1], state_code: VA}
+  output:
+    va_child_dependent_care_expense_deduction: 3000
+    cdcc: 600
+
+# The older child's cent is excluded. Federal credit is 20% of $2,999.99.
+- name: Virginia one cent below the cap
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 60000}
+      child0: {age: 5, pre_subsidy_childcare_expenses: 2999.99}
+      child1: {age: 14, pre_subsidy_childcare_expenses: 0.01}
+    spm_units:
+      home: {members: [parent, child0, child1], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, child0, child1], state_code: VA}
+  output:
+    va_child_dependent_care_expense_deduction: 2999.99
+    cdcc: 599.998
+
+# Only $1,000 and $600 qualify on the respective returns. Each earns 20% federally.
+- name: Virginia keeps the two returns separate
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 60000}
+      other: {age: 36, employment_income: 60000}
+      child0: {age: 5, pre_subsidy_childcare_expenses: 1000}
+      child1: {age: 14, pre_subsidy_childcare_expenses: 2000}
+      child2: {age: 4, pre_subsidy_childcare_expenses: 600}
+    families:
+      first: {members: [parent, child0, child1]}
+      second: {members: [other, child2]}
+    tax_units:
+      first: {members: [parent, child0, child1]}
+      second: {members: [other, child2]}
+    spm_units:
+      home: {members: [parent, other, child0, child1, child2], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, other, child0, child1, child2], state_code: VA}
+  output:
+    va_child_dependent_care_expense_deduction: [1000, 600]
+    cdcc: [200, 120]
+
+# $100 is below $240 for one qualifying child. Federal credit is 20%.
+- name: Massachusetts excludes care for the teenager
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 60000}
+      child0: {age: 5, pre_subsidy_childcare_expenses: 100}
+      child1: {age: 14, pre_subsidy_childcare_expenses: 2000}
+    spm_units:
+      home: {members: [parent, child0, child1], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, child0, child1], state_code: MA}
+  output:
+    ma_dependent_care_credit: 100
+    cdcc: 20
+
+# Hawaii allows 15% of $1,000 and the federal credit is 20%.
+- name: Hawaii counts only qualifying expenses
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 60000}
+      child0: {age: 5, pre_subsidy_childcare_expenses: 1000}
+      child1: {age: 14, pre_subsidy_childcare_expenses: 2000}
+    spm_units:
+      home: {members: [parent, child0, child1], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, child0, child1], state_code: HI}
+  output:
+    hi_cdcc: 150
+    cdcc: 200
+
+# $1,000 is below the $2,400 limit. No federal tax to offset.
+- name: Montana excludes the sixteen-year-old
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 18000}
+      child0: {age: 5, pre_subsidy_childcare_expenses: 1000}
+      child1: {age: 16, pre_subsidy_childcare_expenses: 2000}
+    spm_units:
+      home: {members: [parent, child0, child1], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, child0, child1], state_code: MT}
+  output:
+    mt_child_dependent_care_expense_deduction_eligible_expenses: 1000
+    cdcc: 0
+
+# $1,000 + $2,000 is below $3,600. No federal tax to offset.
+- name: Montana covers both children under fifteen
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 18000}
+      child0: {age: 5, pre_subsidy_childcare_expenses: 1000}
+      child1: {age: 14, pre_subsidy_childcare_expenses: 2000}
+    spm_units:
+      home: {members: [parent, child0, child1], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, child0, child1], state_code: MT}
+  output:
+    mt_child_dependent_care_expense_deduction_eligible_expenses: 3000
+    cdcc: 0
+
+# 25% of $2,000 reaches $500. No federal tax to offset.
+- name: Colorado gives the full credit for one paid place
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 20000}
+      child0: {age: 5, pre_subsidy_childcare_expenses: 2000}
+      child1: {age: 14}
+    spm_units:
+      home: {members: [parent, child0, child1], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, child0, child1], state_code: CO}
+  output:
+    co_low_income_cdcc: 500
+    cdcc: 0
+
+# 25% of $1,000 is $250. No federal tax to offset.
+- name: Colorado excludes the older sibling's bill
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 20000}
+      child0: {age: 5, pre_subsidy_childcare_expenses: 1000}
+      child1: {age: 14, pre_subsidy_childcare_expenses: 2000}
+    spm_units:
+      home: {members: [parent, child0, child1], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, child0, child1], state_code: CO}
+  output:
+    co_low_income_cdcc: 250
+    cdcc: 0
+
+# $1,200 reaches the cap. Federal credit is 20% of $1,200.
+- name: DC counts all care for the three-year-old
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 60000}
+      child0: {age: 3, pre_subsidy_childcare_expenses: 1200}
+      child1: {age: 8}
+    spm_units:
+      home: {members: [parent, child0, child1], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, child0, child1], state_code: DC}
+  output:
+    dc_kccatc: 1200
+    cdcc: 240
+
+# Only $1,000 qualifies locally. Both bills earn 20% federally.
+- name: DC excludes paid care for an eight-year-old
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 60000}
+      child0: {age: 3, pre_subsidy_childcare_expenses: 1000}
+      child1: {age: 8, pre_subsidy_childcare_expenses: 3000}
+    spm_units:
+      home: {members: [parent, child0, child1], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, child0, child1], state_code: DC}
+  output:
+    dc_kccatc: 1000
+    cdcc: 800
+
+# Under-four care costs $800 and $600. Federal credit is 20% of $2,800 and $600.
+- name: DC assigns care to the correct return
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 60000}
+      other: {age: 36, employment_income: 60000}
+      child0: {age: 3, pre_subsidy_childcare_expenses: 800}
+      child1: {age: 8, pre_subsidy_childcare_expenses: 2000}
+      child2: {age: 2, pre_subsidy_childcare_expenses: 600}
+    families:
+      first: {members: [parent, child0, child1]}
+      second: {members: [other, child2]}
+    tax_units:
+      first: {members: [parent, child0, child1]}
+      second: {members: [other, child2]}
+    spm_units:
+      home: {members: [parent, other, child0, child1, child2], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, other, child0, child1, child2], state_code: DC}
+  output:
+    dc_kccatc: [800, 600]
+    cdcc: [560, 120]
+
+# 40% of $3,000 is capped at $480. No federal tax to offset.
+- name: New Mexico caps only the child in paid care
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 20000}
+      child0: {age: 3, pre_subsidy_childcare_expenses: 3000}
+      child1: {age: 8}
+    spm_units:
+      home: {members: [parent, child0, child1], child_care_subsidies: 0, tanf: 0}
+    households:
+      home: {members: [parent, child0, child1], state_code: NM}
+  output:
+    nm_cdcc_max_amount: 480
+    cdcc: 0
+
+# 40% of $1,000 plus $480 on $2,000. No federal tax to offset.
+- name: New Mexico applies separate limits to unequal bills
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 20000}
+      child0: {age: 5, pre_subsidy_childcare_expenses: 1000}
+      child1: {age: 14, pre_subsidy_childcare_expenses: 2000}
+    spm_units:
+      home: {members: [parent, child0, child1], child_care_subsidies: 0, tanf: 0}
+    households:
+      home: {members: [parent, child0, child1], state_code: NM}
+  output:
+    nm_cdcc_max_amount: 880
+    cdcc: 0
+
+# Only 40% of $1,000 counts. No federal tax to offset.
+- name: New Mexico excludes the sixteen-year-old
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 20000}
+      child0: {age: 5, pre_subsidy_childcare_expenses: 1000}
+      child1: {age: 16, pre_subsidy_childcare_expenses: 2000}
+    spm_units:
+      home: {members: [parent, child0, child1], child_care_subsidies: 0, tanf: 0}
+    households:
+      home: {members: [parent, child0, child1], state_code: NM}
+  output:
+    nm_cdcc_max_amount: 400
+    cdcc: 0
+
+# 75% of $1,364 times $2,000 / $4,000. Federal credit is 50% of $4,000.
+- name: NYC includes adult care in line 3a
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 23000}
+      child0: {age: 2, pre_subsidy_childcare_expenses: 2000}
+      adult: {age: 68, is_incapable_of_self_care: true, pre_subsidy_care_expenses: 2000}
+    spm_units:
+      home: {members: [parent, child0, adult], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, child0, adult], state_code: NY, in_nyc: true}
+  output:
+    nyc_cdcc: 511.5
+    cdcc: 2000
+
+# 75% of $1,364 times $2,000 / $4,000. Federal credit is 50% of $4,000.
+- name: NYC knows the share even with an unpaid sibling
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 23000}
+      child0: {age: 2, pre_subsidy_childcare_expenses: 2000}
+      child1: {age: 6}
+      adult: {age: 68, is_incapable_of_self_care: true, pre_subsidy_care_expenses: 2000}
+    spm_units:
+      home: {members: [parent, child0, child1, adult], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, child0, child1, adult], state_code: NY, in_nyc: true}
+  output:
+    nyc_cdcc: 511.5
+    cdcc: 2000
+
+# The baby qualifies for the $3,000 bill at 20%.
+- name: A teenage parent can report the family bill
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 50, employment_income: 60000}
+      child0: {age: 17, pre_subsidy_childcare_expenses: 3000, own_children_in_household: 1}
+      child1: {age: 1}
+    spm_units:
+      home: {members: [parent, child0, child1], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, child0, child1], state_code: FL}
+  output:
+    cdcc: 600
+
+# Keep all $3,000 at the birthday boundary. Federal credit is 20%.
+- name: Virginia preserves possible care before age thirteen
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 60000}
+      child0: {age: 5, pre_subsidy_childcare_expenses: 1000}
+      child1: {age: 13, pre_subsidy_childcare_expenses: 2000}
+    spm_units:
+      home: {members: [parent, child0, child1], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, child0, child1], state_code: VA}
+  output:
+    va_child_dependent_care_expense_deduction: 3000
+    cdcc: 600
+
+# 25% of half of $3,000. No federal tax to offset.
+- name: Colorado retains the estimate at age thirteen
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 20000}
+      child0: {age: 5, pre_subsidy_childcare_expenses: 1000}
+      child1: {age: 13, pre_subsidy_childcare_expenses: 2000}
+    spm_units:
+      home: {members: [parent, child0, child1], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, child0, child1], state_code: CO}
+  output:
+    co_low_income_cdcc: 375
+    cdcc: 0
+
+# Half of $2,000 locally and 20% of the whole bill federally.
+- name: DC retains the estimate at age four
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 60000}
+      child0: {age: 3, pre_subsidy_childcare_expenses: 1000}
+      child1: {age: 4, pre_subsidy_childcare_expenses: 1000}
+    spm_units:
+      home: {members: [parent, child0, child1], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, child0, child1], state_code: DC}
+  output:
+    dc_kccatc: 1000
+    cdcc: 400
+
+# 40% of $3,000 capped at $480. No federal tax to offset.
+- name: New Mexico retains the estimate at age fifteen
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 20000}
+      child0: {age: 5, pre_subsidy_childcare_expenses: 1000}
+      child1: {age: 15, pre_subsidy_childcare_expenses: 2000}
+    spm_units:
+      home: {members: [parent, child0, child1], child_care_subsidies: 0, tanf: 0}
+    households:
+      home: {members: [parent, child0, child1], state_code: NM}
+  output:
+    nm_cdcc_max_amount: 480
+    cdcc: 0
+
+# $3,000 capped at $2,400. No federal tax to offset.
+- name: Montana retains the estimate at age fifteen
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 18000}
+      child0: {age: 5, pre_subsidy_childcare_expenses: 1000}
+      child1: {age: 15, pre_subsidy_childcare_expenses: 2000}
+    spm_units:
+      home: {members: [parent, child0, child1], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, child0, child1], state_code: MT}
+  output:
+    mt_child_dependent_care_expense_deduction_eligible_expenses: 2400
+    cdcc: 0
+
+# The full $1,000 qualifies at 20% federally.
+- name: Virginia with one child
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 60000}
+      child0: {age: 5, pre_subsidy_childcare_expenses: 1000}
+    spm_units:
+      home: {members: [parent, child0], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, child0], state_code: VA}
+  output:
+    va_child_dependent_care_expense_deduction: 1000
+    cdcc: 200
+
+# One of two children is under four. Keep half of 75% of $1,364. Federal credit is 50% of $4,000.
+- name: NYC retains the estimated share for a pooled bill
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 23000}
+      child0: {age: 2}
+      child1: {age: 6}
+      adult: {age: 68, is_incapable_of_self_care: true, pre_subsidy_care_expenses: 2000}
+    spm_units:
+      home: {members: [parent, child0, child1, adult], child_care_subsidies: 0, spm_unit_pre_subsidy_childcare_expenses: 2000}
+    households:
+      home: {members: [parent, child0, child1, adult], state_code: NY, in_nyc: true}
+  output:
+    nyc_cdcc: 511.5
+    cdcc: 2000
+
+# The first return qualifies for $1,000 and the second for all $3,000. Both earn 20% federally.
+- name: Virginia families report itemized and total expenses together
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 60000}
+      child0: {age: 5, pre_subsidy_childcare_expenses: 1000}
+      child1: {age: 14, pre_subsidy_childcare_expenses: 2000}
+      other: {age: 35, employment_income: 60000}
+      young: {age: 5}
+      older: {age: 14}
+    families:
+      first: {members: [parent, child0, child1]}
+      second: {members: [other, young, older]}
+    tax_units:
+      first: {members: [parent, child0, child1]}
+      second: {members: [other, young, older]}
+    spm_units:
+      home: {members: [parent, child0, child1], child_care_subsidies: 0, childcare_expenses: 3000}
+      second: {members: [other, young, older], child_care_subsidies: 0, childcare_expenses: 3000}
+    households:
+      home: {members: [parent, child0, child1], state_code: VA}
+      second: {members: [other, young, older], state_code: VA}
+  output:
+    va_child_dependent_care_expense_deduction: [1000, 3000]
+    cdcc: [200, 600]
+
+# IRC 21(b) excludes the healthy sibling. ($1,500 + $1,000) x 20% = $500.
+
+- name: FL care for a dependent teen mother excludes the healthy teenager's charge
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer1: {age: 50, employment_income: 60000}
+      child1: {age: 17, is_tax_unit_dependent: true, is_incapable_of_self_care: true, own_children_in_household: 1, pre_subsidy_childcare_expenses: 1500}
+      baby1: {age: 1, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 1000}
+      sibling1: {age: 14, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 2000}
+    tax_units:
+      unit1: {members: [filer1, child1, baby1, sibling1]}
+    spm_units:
+      unit1: {members: [filer1, child1, baby1, sibling1], child_care_subsidies: 0}
+    households:
+      unit1: {members: [filer1, child1, baby1, sibling1], state_code: FL}
+  output:
+    cdcc_qualifying_childcare_expenses: 2500
+    cdcc: 500
+
+- name: VA care for a dependent teen mother excludes the healthy teenager's charge
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer1: {age: 50, employment_income: 60000}
+      child1: {age: 17, is_tax_unit_dependent: true, is_incapable_of_self_care: true, own_children_in_household: 1, pre_subsidy_childcare_expenses: 1500}
+      baby1: {age: 1, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 1000}
+      sibling1: {age: 14, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 2000}
+    tax_units:
+      unit1: {members: [filer1, child1, baby1, sibling1]}
+    spm_units:
+      unit1: {members: [filer1, child1, baby1, sibling1], child_care_subsidies: 0}
+    households:
+      unit1: {members: [filer1, child1, baby1, sibling1], state_code: VA}
+  output:
+    cdcc_qualifying_childcare_expenses: 2500
+    cdcc: 500
+
+- name: FL care for a dependent grandmother excludes the healthy teenager's charge
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer1: {age: 50, employment_income: 60000}
+      child1: {age: 68, is_tax_unit_dependent: true, is_incapable_of_self_care: true, own_children_in_household: 1, pre_subsidy_childcare_expenses: 1500}
+      baby1: {age: 5, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 1000}
+      sibling1: {age: 14, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 2000}
+    tax_units:
+      unit1: {members: [filer1, child1, baby1, sibling1]}
+    spm_units:
+      unit1: {members: [filer1, child1, baby1, sibling1], child_care_subsidies: 0}
+    households:
+      unit1: {members: [filer1, child1, baby1, sibling1], state_code: FL}
+  output:
+    cdcc_qualifying_childcare_expenses: 2500
+    cdcc: 500
+
+# A teen payer reports $3,000 for the baby ($600 credit at 20%).
+# Without a parent relationship the teen's own care earns no credit.
+
+- name: The baby names the teenage payer
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer1: {age: 50, employment_income: 60000, person_id: 11}
+      child1: {age: 17, person_id: 12, pre_subsidy_childcare_expenses: 3000}
+      baby1: {age: 1, person_id: 13, parent_1_id: 12}
+    tax_units:
+      unit1: {members: [filer1, child1, baby1]}
+    spm_units:
+      unit1: {members: [filer1, child1, baby1], child_care_subsidies: 0}
+    households:
+      unit1: {members: [filer1, child1, baby1], state_code: FL}
+  output:
+    cdcc: 600
+
+- name: The teenage payer reports being a parent
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer1: {age: 50, employment_income: 60000}
+      child1: {age: 17, pre_subsidy_childcare_expenses: 3000, is_parent: true}
+      baby1: {age: 1}
+    tax_units:
+      unit1: {members: [filer1, child1, baby1]}
+    spm_units:
+      unit1: {members: [filer1, child1, baby1], child_care_subsidies: 0}
+    households:
+      unit1: {members: [filer1, child1, baby1], state_code: FL}
+  output:
+    cdcc: 600
+
+- name: No parent information connects the teenager to the baby
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer1: {age: 50, employment_income: 60000}
+      child1: {age: 17, pre_subsidy_childcare_expenses: 3000}
+      baby1: {age: 1}
+    tax_units:
+      unit1: {members: [filer1, child1, baby1]}
+    spm_units:
+      unit1: {members: [filer1, child1, baby1], child_care_subsidies: 0}
+    households:
+      unit1: {members: [filer1, child1, baby1], state_code: FL}
+  output:
+    cdcc: 0
+
+- name: Teen payers by count, link and flag
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer1: {age: 50, employment_income: 60000}
+      child1: {age: 17, pre_subsidy_childcare_expenses: 3000, own_children_in_household: 1}
+      baby1: {age: 1}
+      filer2: {age: 50, employment_income: 60000, person_id: 11}
+      child2: {age: 17, person_id: 12, pre_subsidy_childcare_expenses: 3000}
+      baby2: {age: 1, person_id: 13, parent_1_id: 12}
+      filer3: {age: 50, employment_income: 60000}
+      child3: {age: 17, pre_subsidy_childcare_expenses: 3000, is_parent: true}
+      baby3: {age: 1}
+    tax_units:
+      unit1: {members: [filer1, child1, baby1]}
+      unit2: {members: [filer2, child2, baby2]}
+      unit3: {members: [filer3, child3, baby3]}
+    spm_units:
+      unit1: {members: [filer1, child1, baby1], child_care_subsidies: 0}
+      unit2: {members: [filer2, child2, baby2], child_care_subsidies: 0}
+      unit3: {members: [filer3, child3, baby3], child_care_subsidies: 0}
+    households:
+      unit1: {members: [filer1, child1, baby1], state_code: FL}
+      unit2: {members: [filer2, child2, baby2], state_code: FL}
+      unit3: {members: [filer3, child3, baby3], state_code: FL}
+  output:
+    cdcc: [600, 600, 600]
+
+- name: Teen payers by flag, link and count
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer1: {age: 50, employment_income: 60000}
+      child1: {age: 17, pre_subsidy_childcare_expenses: 3000, is_parent: true}
+      baby1: {age: 1}
+      filer2: {age: 50, employment_income: 60000, person_id: 11}
+      child2: {age: 17, person_id: 12, pre_subsidy_childcare_expenses: 3000}
+      baby2: {age: 1, person_id: 13, parent_1_id: 12}
+      filer3: {age: 50, employment_income: 60000}
+      child3: {age: 17, pre_subsidy_childcare_expenses: 3000, own_children_in_household: 1}
+      baby3: {age: 1}
+    tax_units:
+      unit1: {members: [filer1, child1, baby1]}
+      unit2: {members: [filer2, child2, baby2]}
+      unit3: {members: [filer3, child3, baby3]}
+    spm_units:
+      unit1: {members: [filer1, child1, baby1], child_care_subsidies: 0}
+      unit2: {members: [filer2, child2, baby2], child_care_subsidies: 0}
+      unit3: {members: [filer3, child3, baby3], child_care_subsidies: 0}
+    households:
+      unit1: {members: [filer1, child1, baby1], state_code: FL}
+      unit2: {members: [filer2, child2, baby2], state_code: FL}
+      unit3: {members: [filer3, child3, baby3], state_code: FL}
+  output:
+    cdcc: [600, 600, 600]
+
+# IRC 21(b)(2): either joint filer can pay. The spouse's $1,000 is for
+# the three-year-old, so DC counts it all and the federal credit is 20%.
+- name: A spouse unable to care for themselves pays for a child on a joint return
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 40, employment_income: 40000, is_tax_unit_head: true}
+      spouse: {age: 35, employment_income: 20000, is_tax_unit_spouse: true, is_incapable_of_self_care: true, pre_subsidy_childcare_expenses: 1000}
+      child: {age: 3}
+    tax_units:
+      joint: {members: [filer, spouse, child], filing_status: JOINT}
+    spm_units:
+      home: {members: [filer, spouse, child], child_care_subsidies: 0}
+    households:
+      home: {members: [filer, spouse, child], state_code: DC}
+  output:
+    cdcc_qualifying_childcare_expenses: 1000
+    cdcc: 200
+    dc_kccatc: 1000
+
+# The dependent pays $3,000 from her own funds. IRC 21(b)(2) counts only
+# the filer's $1,000 payment for the three-year-old, giving a $200 credit.
+# The eight-year-old's free place takes none of the DC credit.
+- name: An adult dependent unable to care for herself pays her own bill
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 45, employment_income: 60000}
+      grandmother: {age: 68, is_tax_unit_dependent: true, is_incapable_of_self_care: true, own_children_in_household: 1, pre_subsidy_childcare_expenses: 3000}
+      younger: {age: 3, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 1000}
+      older: {age: 8, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 0}
+    tax_units:
+      first: {members: [filer, grandmother, younger, older], tax_unit_childcare_expenses: 1000}
+    spm_units:
+      home: {members: [filer, grandmother, younger, older], child_care_subsidies: 0}
+    households:
+      home: {members: [filer, grandmother, younger, older], state_code: DC}
+  output:
+    childcare_expenses: 4000
+    cdcc_qualifying_childcare_expenses: 1000
+    cdcc: 200
+    dc_kccatc: 1000

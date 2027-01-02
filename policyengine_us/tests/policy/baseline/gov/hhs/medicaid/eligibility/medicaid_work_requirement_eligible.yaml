@@ -436,3 +436,21 @@
     medicaid_community_engagement_pass_through_eligible: false
   output:
     medicaid_work_requirement_eligible: false
+
+- name: Case 44, a grown son without work in a Montana TANF family without SNAP fails.
+  period: 2027
+  input:
+    people:
+      mother: {age: 42, is_disabled: true, is_tax_unit_head: true, weekly_hours_worked: 0}
+      child: {age: 15, is_tax_unit_dependent: true}
+      son: {age: 20, is_tax_unit_dependent: true, is_tax_unit_head_or_spouse: false, weekly_hours_worked: 0}
+    tax_units:
+      tax_unit: {members: [mother, child, son]}
+    spm_units:
+      spm_unit: {members: [mother, child, son], is_tanf_enrolled: true, takes_up_snap_if_eligible: false}
+    households:
+      household: {members: [mother, child, son], state_code: MT}
+  output:
+    # The mother is disabled and the child is under 19. The son is outside the
+    # TANF case, so its paid-hours test must not exempt him from Medicaid's.
+    medicaid_work_requirement_eligible: [true, true, false]

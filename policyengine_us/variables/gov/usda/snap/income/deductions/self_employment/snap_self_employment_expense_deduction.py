@@ -25,10 +25,12 @@ class snap_self_employment_expense_deduction(Variable):
         state_code = spm_unit.household("state_code", period)
         income_percentage = max_(p.rate[state_code], 0)
         # Some states allow the percentage deduction only to households that
-        # establish at least one allowable cost of doing business. The
-        # deduction is annual and reads parameters at the start of the year,
-        # so Georgia's condition, which starts in October 2021, applies from
-        # 2022.
+        # establish at least one allowable cost of doing business.
+        # Under 7 CFR 273.11(a), income less costs is averaged over the
+        # period it covers, modeled here as a year. The annual deduction
+        # reads rules on January 1, so a rule starting later in the year
+        # applies from the next year. Georgia's condition covers every
+        # modeled year.
         has_cost = spm_unit("snap_self_employment_has_allowable_cost", period)
         requires_cost = p.standard_deduction_requires_cost[state_code].astype(bool)
         percentage_allowed = has_cost | ~requires_cost

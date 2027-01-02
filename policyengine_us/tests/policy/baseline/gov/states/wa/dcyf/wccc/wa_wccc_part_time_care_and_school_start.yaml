@@ -1,0 +1,315 @@
+# Units of care for parents with less than 110 hours of activity a month, WAC
+# 110-15-0190(3), (4), (6) and (7), and the month in which a child starts school,
+# WAC 110-15-0003. The parent earns $12,000, so the copay is $0, and the bills are
+# above every ceiling. Daily rates in Adams County (Region 1) in 2026: center
+# preschool $53.18 full and $26.59 half day; center school age $53.36 full and
+# $26.68 half day through June, $46.59 and $23.30 from July; family home preschool
+# $51.14 and school age $60 full, $45 partial day.
+
+- name: Half-day center care by the entered work hours and days of care.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      parent1: {age: 30, employment_income: 12_000, weekly_hours_worked_before_lsr: 20}
+      child1: {age: 4, wa_wccc_provider_type: CENTER, wa_wccc_day_type: HALF_DAY, is_tax_unit_dependent: true}
+      parent2: {age: 30, employment_income: 12_000, weekly_hours_worked_before_lsr: 20}
+      child2: {age: 4, wa_wccc_provider_type: CENTER, wa_wccc_day_type: HALF_DAY, childcare_attending_days_per_month: 10, is_tax_unit_dependent: true}
+      parent3: {age: 30, employment_income: 12_000, weekly_hours_worked_before_lsr: 40}
+      child3: {age: 4, wa_wccc_provider_type: CENTER, wa_wccc_day_type: HALF_DAY, is_tax_unit_dependent: true}
+      parent4: {age: 30, employment_income: 12_000}
+      child4: {age: 4, wa_wccc_provider_type: CENTER, wa_wccc_day_type: HALF_DAY, is_tax_unit_dependent: true}
+      parent5: {age: 30, employment_income: 12_000, weekly_hours_worked_before_lsr: 20}
+      child5: {age: 4, wa_wccc_provider_type: CENTER, wa_wccc_day_type: HALF_DAY, wa_wccc_authorized_half_day_units: 30, is_tax_unit_dependent: true}
+      parent6: {age: 30, employment_income: 12_000, weekly_hours_worked_before_lsr: 40}
+      child6: {age: 4, wa_wccc_provider_type: CENTER, wa_wccc_day_type: HALF_DAY, childcare_attending_days_per_month: 10, is_tax_unit_dependent: true}
+      parent7: {age: 30, employment_income: 12_000, weekly_hours_worked_before_lsr: 25.38}
+      child7: {age: 4, wa_wccc_provider_type: CENTER, wa_wccc_day_type: HALF_DAY, is_tax_unit_dependent: true}
+      parent8: {age: 30, employment_income: 12_000, weekly_hours_worked_before_lsr: 25.39}
+      child8: {age: 4, wa_wccc_provider_type: CENTER, wa_wccc_day_type: HALF_DAY, is_tax_unit_dependent: true}
+      parent9: {age: 30, employment_income: 12_000, weekly_hours_worked_before_lsr: 20, is_full_time_college_student: true}
+      child9: {age: 4, wa_wccc_provider_type: CENTER, wa_wccc_day_type: HALF_DAY, is_tax_unit_dependent: true}
+      parent10a: {age: 30, employment_income: 12_000, weekly_hours_worked_before_lsr: 40}
+      parent10b: {age: 30, employment_income: 12_000, weekly_hours_worked_before_lsr: 20}
+      child10: {age: 4, wa_wccc_provider_type: CENTER, wa_wccc_day_type: HALF_DAY, is_tax_unit_dependent: true}
+    tax_units:
+      home1: {members: [parent1, child1]}
+      home2: {members: [parent2, child2]}
+      home3: {members: [parent3, child3]}
+      home4: {members: [parent4, child4]}
+      home5: {members: [parent5, child5]}
+      home6: {members: [parent6, child6]}
+      home7: {members: [parent7, child7]}
+      home8: {members: [parent8, child8]}
+      home9: {members: [parent9, child9]}
+      home10: {members: [parent10a, parent10b, child10]}
+    spm_units:
+      home1: {members: [parent1, child1], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home2: {members: [parent2, child2], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home3: {members: [parent3, child3], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home4: {members: [parent4, child4], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home5: {members: [parent5, child5], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home6: {members: [parent6, child6], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home7: {members: [parent7, child7], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home8: {members: [parent8, child8], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home9: {members: [parent9, child9], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home10: {members: [parent10a, parent10b, child10], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+    households:
+      home1: {members: [parent1, child1], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      home2: {members: [parent2, child2], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      home3: {members: [parent3, child3], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      home4: {members: [parent4, child4], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      home5: {members: [parent5, child5], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      home6: {members: [parent6, child6], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      home7: {members: [parent7, child7], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      home8: {members: [parent8, child8], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      home9: {members: [parent9, child9], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      home10: {members: [parent10a, parent10b, child10], state_code: WA, county_str: ADAMS_COUNTY_WA}
+  output:
+    # 20 hours a week are 86.7 a month. 1: 23 x $26.59 x 12. 2: 10 x $26.59 x 12.
+    # 3 to 6: the full-time package or the authorized count, 30 x $26.59 x 12.
+    # 7: 25.38 hours a week are 109.98 a month. 8: 25.39 are 110.02.
+    # 9: a full-time student has another activity. 10: two parents get care only
+    # while their activities overlap, so the parent with 20 hours decides.
+    wa_child_care_subsidies: [7_338.84, 3_190.80, 9_572.40, 9_572.40, 9_572.40, 9_572.40, 7_338.84, 9_572.40, 9_572.40, 7_338.84]
+
+- name: Partial days in a family home, full days at a center and care by a relative.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      parent1: {age: 30, employment_income: 12_000, weekly_hours_worked_before_lsr: 20}
+      child1: {age: 8, wa_wccc_provider_type: FAMILY_HOME, wa_wccc_day_type: PARTIAL_DAY, is_tax_unit_dependent: true}
+      parent2: {age: 30, employment_income: 12_000, weekly_hours_worked_before_lsr: 40}
+      child2: {age: 8, wa_wccc_provider_type: FAMILY_HOME, wa_wccc_day_type: PARTIAL_DAY, is_tax_unit_dependent: true}
+      parent3: {age: 30, employment_income: 12_000, weekly_hours_worked_before_lsr: 20}
+      child3: {age: 8, wa_wccc_provider_type: FAMILY_HOME, wa_wccc_day_type: PARTIAL_DAY, childcare_attending_days_per_month: 15, is_tax_unit_dependent: true}
+      parent4: {age: 30, employment_income: 12_000, weekly_hours_worked_before_lsr: 20}
+      child4: {age: 4, wa_wccc_provider_type: CENTER, is_tax_unit_dependent: true}
+      parent5: {age: 30, employment_income: 12_000, weekly_hours_worked_before_lsr: 20}
+      child5: {age: 4, wa_wccc_provider_type: CENTER, childcare_attending_days_per_month: 8, is_tax_unit_dependent: true}
+      parent6: {age: 30, employment_income: 12_000, weekly_hours_worked_before_lsr: 20}
+      child6: {age: 8, wa_wccc_provider_type: CENTER, childcare_attending_days_per_month: 8, is_tax_unit_dependent: true}
+      parent7: {age: 30, employment_income: 12_000, weekly_hours_worked_before_lsr: 20}
+      child7: {age: 4, wa_wccc_provider_type: IN_HOME_RELATIVE, wa_wccc_day_type: HALF_DAY, is_tax_unit_dependent: true}
+    tax_units:
+      home1: {members: [parent1, child1]}
+      home2: {members: [parent2, child2]}
+      home3: {members: [parent3, child3]}
+      home4: {members: [parent4, child4]}
+      home5: {members: [parent5, child5]}
+      home6: {members: [parent6, child6]}
+      home7: {members: [parent7, child7]}
+    spm_units:
+      home1: {members: [parent1, child1], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home2: {members: [parent2, child2], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home3: {members: [parent3, child3], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home4: {members: [parent4, child4], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home5: {members: [parent5, child5], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home6: {members: [parent6, child6], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home7: {members: [parent7, child7], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+    households:
+      home1: {members: [parent1, child1], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      home2: {members: [parent2, child2], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      home3: {members: [parent3, child3], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      home4: {members: [parent4, child4], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      home5: {members: [parent5, child5], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      home6: {members: [parent6, child6], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      home7: {members: [parent7, child7], state_code: WA, county_str: ADAMS_COUNTY_WA}
+  output:
+    # 1: 22 x $45 x 12. 2: 10 x (17 x $45 + 5 x $60) + 2 x 22 x $60 in July and August.
+    # 3: 15 x $45 x 12. 4: 23 x $53.18 x 12, as before. 5: 8 x $53.18 x 12.
+    # 6: 8 x $53.36 x 6 + 8 x $46.59 x 6, in the summer months too.
+    # 7: 115 hours x $4.50 x 12, as before.
+    wa_child_care_subsidies: [11_880, 13_290, 8_100, 14_677.68, 5_105.28, 4_797.60, 6_210]
+
+- name: Eight full days in a Region 3 center for a child of school age.
+  period: 2025
+  absolute_error_margin: 0.05
+  input:
+    people:
+      parent1: {age: 30, employment_income: 12_000, weekly_hours_worked_before_lsr: 20}
+      child1: {age: 8, wa_wccc_provider_type: CENTER, childcare_attending_days_per_month: 8, is_tax_unit_dependent: true}
+    tax_units:
+      home1: {members: [parent1, child1]}
+    spm_units:
+      home1: {members: [parent1, child1], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+    households:
+      home1: {members: [parent1, child1], state_code: WA, county_str: SNOHOMISH_COUNTY_WA}
+  output:
+    # 8 x $65.45 x 12.
+    wa_child_care_subsidies: [6_283.20]
+
+- name: A child of five by the month in which school starts.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      parent1: {age: 30, employment_income: 12_000}
+      child1: {age: 5, wa_wccc_provider_type: FAMILY_HOME, wa_wccc_school_start_month: 202609, is_tax_unit_dependent: true}
+      parent2: {age: 30, employment_income: 12_000}
+      child2: {age: 5, wa_wccc_provider_type: CENTER, wa_wccc_school_start_month: 202609, is_tax_unit_dependent: true}
+      parent3: {age: 30, employment_income: 12_000}
+      child3: {age: 5, wa_wccc_provider_type: FAMILY_HOME, is_in_k12_school: true, is_tax_unit_dependent: true}
+      parent4: {age: 30, employment_income: 12_000}
+      child4: {age: 5, wa_wccc_provider_type: FAMILY_HOME, is_in_k12_school: false, is_tax_unit_dependent: true}
+      parent5: {age: 30, employment_income: 12_000}
+      child5: {age: 5, wa_wccc_provider_type: CENTER, is_in_k12_school: false, is_tax_unit_dependent: true}
+      parent6: {age: 30, employment_income: 12_000}
+      child6: {age: 5, wa_wccc_provider_type: FAMILY_HOME, wa_wccc_school_start_month: 202609, is_in_k12_school: false, is_tax_unit_dependent: true}
+    tax_units:
+      home1: {members: [parent1, child1]}
+      home2: {members: [parent2, child2]}
+      home3: {members: [parent3, child3]}
+      home4: {members: [parent4, child4]}
+      home5: {members: [parent5, child5]}
+      home6: {members: [parent6, child6]}
+    spm_units:
+      home1: {members: [parent1, child1], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home2: {members: [parent2, child2], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home3: {members: [parent3, child3], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home4: {members: [parent4, child4], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home5: {members: [parent5, child5], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home6: {members: [parent6, child6], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+    households:
+      home1: {members: [parent1, child1], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      home2: {members: [parent2, child2], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      home3: {members: [parent3, child3], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      home4: {members: [parent4, child4], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      home5: {members: [parent5, child5], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      home6: {members: [parent6, child6], state_code: WA, county_str: ADAMS_COUNTY_WA}
+  output:
+    # Family home: preschool 22 x $51.14 = $1,125.08 a month, school age 22 x $60 =
+    # $1,320. Center: preschool 23 x $53.18 = $1,223.14 a month, school age
+    # 23 x $46.59 = $1,071.57 from September.
+    # 1 and 6: 8 x $1,125.08 + 4 x $1,320. 2: 8 x $1,223.14 + 4 x $1,071.57.
+    # 3: 12 x $1,320. 4: 12 x $1,125.08. 5: 12 x $1,223.14.
+    wa_child_care_subsidies: [14_280.64, 14_071.40, 15_840, 13_500.96, 14_677.68, 14_280.64]
+
+- name: A child of five for whom nothing about school is entered counts as in school all year.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      parent1: {age: 30, employment_income: 12_000}
+      child1: {age: 5, wa_wccc_provider_type: FAMILY_HOME, is_tax_unit_dependent: true}
+      parent2: {age: 30, employment_income: 12_000}
+      child2: {age: 5, wa_wccc_provider_type: CENTER, is_tax_unit_dependent: true}
+    tax_units:
+      home1: {members: [parent1, child1]}
+      home2: {members: [parent2, child2]}
+    spm_units:
+      home1: {members: [parent1, child1], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home2: {members: [parent2, child2], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+    households:
+      home1: {members: [parent1, child1], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      home2: {members: [parent2, child2], state_code: WA, county_str: ADAMS_COUNTY_WA}
+  output:
+    # Family home: 12 x 22 x $60. Center, school age: 23 x $53.36 = $1,227.28 a month
+    # through May, 46 x $26.68 = $1,227.28 in June, 46 x $23.30 = $1,071.80 in July and
+    # August, and 23 x $46.59 = $1,071.57 from September.
+    wa_child_care_subsidies: [15_840, 13_793.56]
+
+- name: The start month counts in the next year, and an answer for the month itself wins.
+  period: 2026-08
+  absolute_error_margin: 0.01
+  input:
+    people:
+      starts: {age: {2026: 5, 2027: 6}, is_in_k12_school: {2026: false, 2027: false}, wa_wccc_school_start_month: {2026: 202609}}
+      not_stated: {age: {2026: 5, 2027: 6}, is_in_k12_school: {2026: false, 2027: false}}
+    households:
+      home: {members: [starts, not_stated], state_code: {2026: WA, 2027: WA}}
+  output:
+    wa_wccc_is_in_school_this_month:
+      2026-08: [false, false]
+      2026-09: [true, false]
+      2026-12: [true, false]
+      2027-01: [true, false]
+
+- name: An answer for a month outweighs the start month.
+  period: 2026-10
+  input:
+    age: {2026: 5}
+    state_code: {2026: WA}
+    wa_wccc_school_start_month: {2026: 202609}
+    wa_wccc_is_in_school_this_month: {2026-10: false}
+  output:
+    wa_wccc_is_in_school_this_month: {2026-09: true, 2026-10: false, 2026-11: true}
+
+- name: The ordinary family keeps its subsidy, also with every default entered.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      parent1: {age: 30, employment_income: 12_000}
+      child1: {age: 4, wa_wccc_provider_type: CENTER, is_tax_unit_dependent: true}
+      parent2: {age: 30, employment_income: 12_000, weekly_hours_worked_before_lsr: 0}
+      child2: {age: 4, wa_wccc_provider_type: CENTER, childcare_attending_days_per_month: 0, wa_wccc_school_start_month: 0, wa_wccc_authorized_full_day_units: -1, wa_wccc_authorized_half_day_units: -1, wa_wccc_authorized_partial_day_units: -1, is_tax_unit_dependent: true}
+      parent3: {age: 30, employment_income: 12_000, weekly_hours_worked_before_lsr: 20}
+      child3: {age: 4, wa_wccc_provider_type: CENTER, wa_wccc_day_type: HALF_DAY, is_tax_unit_dependent: true}
+    tax_units:
+      home1: {members: [parent1, child1]}
+      home2: {members: [parent2, child2]}
+      home3: {members: [parent3, child3]}
+    spm_units:
+      home1: {members: [parent1, child1], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home2: {members: [parent2, child2], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+      home3: {members: [parent3, child3], spm_unit_pre_subsidy_childcare_expenses: 60_000}
+    households:
+      home1: {members: [parent1, child1], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      home2: {members: [parent2, child2], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      home3: {members: [parent3, child3], state_code: WA, county_str: ADAMS_COUNTY_WA}
+  output:
+    # 1 and 2: 23 x $53.18 x 12. 3: another family with 20 hours of work in the
+    # same run, 23 x $26.59 x 12.
+    wa_child_care_subsidies: [14_677.68, 14_677.68, 7_338.84]
+
+- name: Approved work and part-time college hours determine the estimated care package.
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      parent0: {age: 33, employment_income: 12_000, weekly_hours_worked_before_lsr: 20, is_part_time_college_student: true, wa_wccc_approved_activity_hours: 109}
+      child0: &preschooler {age: 4, is_tax_unit_dependent: true, wa_wccc_provider_type: CENTER, wa_wccc_day_type: HALF_DAY, childcare_attending_days_per_month: 10}
+      parent1: {age: 33, employment_income: 12_000, weekly_hours_worked_before_lsr: 20, is_part_time_college_student: true, wa_wccc_approved_activity_hours: 110}
+      child1: *preschooler
+      parent2: {age: 33, employment_income: 12_000, weekly_hours_worked_before_lsr: 20, is_part_time_college_student: true, wa_wccc_approved_activity_hours: 111}
+      child2: *preschooler
+      parent3: {age: 33, employment_income: 12_000, weekly_hours_worked_before_lsr: 20, is_part_time_college_student: true, wa_wccc_approved_activity_hours: -1}
+      child3: *preschooler
+      parent4: {age: 33, employment_income: 12_000, weekly_hours_worked_before_lsr: 20, is_part_time_college_student: true, wa_wccc_approved_activity_hours: 110}
+      child4: {<<: *preschooler, wa_wccc_authorized_half_day_units: 10}
+      parent5: {age: 33, employment_income: 12_000, weekly_hours_worked_before_lsr: 20, is_part_time_college_student: true, wa_wccc_approved_activity_hours: 110}
+      spouse: {age: 32, employment_income: 6_000, weekly_hours_worked_before_lsr: 20}
+      child5: *preschooler
+      parent6: {age: 33, employment_income: 12_000, weekly_hours_worked_before_lsr: 20, is_part_time_college_student: true}
+      child6: *preschooler
+    tax_units:
+      below: {members: [parent0, child0]}
+      at_limit: {members: [parent1, child1]}
+      above: {members: [parent2, child2]}
+      unknown: {members: [parent3, child3]}
+      scheduled: {members: [parent4, child4]}
+      couple: {members: [parent5, spouse, child5]}
+      missing: {members: [parent6, child6]}
+    spm_units:
+      below: {members: [parent0, child0], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+      at_limit: {members: [parent1, child1], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+      above: {members: [parent2, child2], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+      unknown: {members: [parent3, child3], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+      scheduled: {members: [parent4, child4], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+      couple: {members: [parent5, spouse, child5], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+      missing: {members: [parent6, child6], spm_unit_pre_subsidy_childcare_expenses: 36_000}
+    households:
+      below: {members: [parent0, child0], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      at_limit: {members: [parent1, child1], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      above: {members: [parent2, child2], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      unknown: {members: [parent3, child3], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      scheduled: {members: [parent4, child4], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      couple: {members: [parent5, spouse, child5], state_code: WA, county_str: ADAMS_COUNTY_WA}
+      missing: {members: [parent6, child6], state_code: WA, county_str: ADAMS_COUNTY_WA}
+  output:
+    # 20 hours/week gives 86 2/3 hours/month. At 110 approved hours the
+    # package rises from 10 to 30 half days at $26.59 each for 12 months,
+    # unless a schedule or the other parent limits care to ten days.
+    wa_child_care_subsidies: [3_190.80, 9_572.40, 9_572.40, 3_190.80, 3_190.80, 3_190.80, 3_190.80]

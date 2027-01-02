@@ -1,0 +1,12 @@
+description: Nebraska treats parents below this age as minor parents when determining the Child Care Subsidy family.
+values:
+  2017-01-09: 19
+metadata:
+  unit: year
+  period: month
+  label: Nebraska Child Care Subsidy adult age
+  reference:
+    - title: 392 NAC 2-006, Family
+      href: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/title-pdfs/Title_392.pdf/180#page=10
+    - title: Nebraska DHHS Child Care Subsidy Program Manual, 392 NAC 3-001
+      href: https://dhhs.ne.gov/Documents/Title-392-Complete.pdf#page=8

@@ -64,6 +64,12 @@ class eitc_earned_income(Variable):
 
     def formula(tax_unit, period, parameters):
         earned_income = earned_income_before_medicaid_waiver_exclusion(tax_unit, period)
+        # IRC 32(c)(2)(B)(iv), effective under Pub. L. 103-465 §723(b).
+        # Keep this out of the calculation shared with the refundable CTC.
+        if period.start.year >= 1994:
+            earned_income = earned_income - tax_unit_non_dep_sum(
+                "inmate_pay", tax_unit, period
+            )
         # Medicaid waiver payments excluded under IRS Notice 2014-7 stay in
         # employment income; EIC worksheet line 2 removes them unless the
         # person elects to include all of them (IRS Q&A 9).

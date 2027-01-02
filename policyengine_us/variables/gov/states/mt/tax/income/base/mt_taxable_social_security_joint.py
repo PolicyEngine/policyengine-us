@@ -21,8 +21,8 @@ class mt_taxable_social_security_joint(Variable):
         # Joint filers run the Taxable Social Security Benefits Schedule once
         # in a single column, combining both spouses' lines 1-9 and applying
         # the joint base amounts once (Form 2, page 6). Only head and spouse
-        # benefits, tax-exempt interest, and subtractions belong on the
-        # spouses' return (IRS Pub 915, p. 5).
+        # benefits, tax-exempt interest, adjustments and subtractions belong on
+        # the spouses' return (IRS Pub 915, p. 5).
         # line 1 total net SS amount (floored at 0 after netting repayments; IRS Pub 915 p. 15)
         social_security = max_(
             0, tax_unit.sum(person("social_security", period) * head_or_spouse)
@@ -44,9 +44,9 @@ class mt_taxable_social_security_joint(Variable):
             + tax_exempt_interest_income
         )
         # line 7: Remove the student loans from the above the line deductions
-        ald_less_student_loan = add(
+        ald_less_student_loan = tax_unit_non_dep_add(
             tax_unit, period, ["mt_applicable_ald_deductions"]
-        ) - add(tax_unit, period, ["student_loan_interest_ald"])
+        ) - tax_unit_non_dep_add(tax_unit, period, ["student_loan_interest_ald"])
         # line 8: Montana subtractions + ald
         # Subtractions Schedule line 35 includes the partial pension, annuity,
         # and IRA income exemption (line 34) and uses the joint 529 tuition
@@ -70,7 +70,12 @@ class mt_taxable_social_security_joint(Variable):
                 )
             )
         subtractions = subtractions + tax_unit("mt_pension_exemption_joint", period)
-        increased_subtractions = subtractions + ald_less_student_loan
+        # One return deducts its losses up to the joint limit, so take back
+        # what the separate columns leave out (mt_loss_ald_reallocation).
+        left_out = tax_unit.sum(
+            person("mt_loss_ald_reallocation", period) * head_or_spouse
+        )
+        increased_subtractions = subtractions + ald_less_student_loan + left_out
         # line 9: line 6 - line 8, if line 8 >= line 6, return 0
         income_reduced_by_subtractions = max_(
             0, income_increased_by_ss_and_interest - increased_subtractions

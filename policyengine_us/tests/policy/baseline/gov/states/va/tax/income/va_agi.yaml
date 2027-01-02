@@ -1,0 +1,10 @@
+- name: Virginia adds the conformity addition to tax-unit AGI
+  period: 2025
+  input:
+    state_code: VA
+    filing_status: SINGLE
+    employment_income: 80_000
+    va_conformity_addition: 10_000
+    va_other_additions: 2_000
+  output:
+    va_agi: 92_000

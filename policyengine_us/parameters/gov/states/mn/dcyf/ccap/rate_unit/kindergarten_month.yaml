@@ -1,0 +1,10 @@
+description: Minnesota recommends the school-age child care payment rate from the first Monday on or after the first day of this month following the fifth birthday.
+values:
+  2025-01-01: 9
+metadata:
+  unit: month
+  period: year
+  label: Minnesota CCAP school-age payment transition month
+  reference:
+    - title: Minnesota CCAP Policy Manual, section 9.24.6, page 327
+      href: https://www.dhs.state.mn.us/main/groups/manuals/documents/pub/mndhs-063513.pdf#page=327

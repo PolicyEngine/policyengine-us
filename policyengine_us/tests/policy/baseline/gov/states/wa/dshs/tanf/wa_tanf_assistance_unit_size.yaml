@@ -1,0 +1,37 @@
+- name: Assistance unit in 2014-12
+  period: 2014-12
+  input:
+    people:
+      parent: {age: {2014: 48}, immigration_status: {2014: UNDOCUMENTED}}
+      child: {age: {2014: 8}, immigration_status: {2014: CITIZEN}, is_tax_unit_dependent: {2014: true}}
+      younger: {age: {2014: 5}, immigration_status: {2014: CITIZEN}, is_tax_unit_dependent: {2014: true}}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      younger: {members: [younger]}
+    spm_units:
+      family_1: {members: [parent, child, younger]}
+    households:
+      family_1: {members: [parent, child, younger], state_code: {2014: WA}}
+  output:
+    # Count three before modeled standards start, then subtract one parent.
+    wa_tanf_assistance_unit_size: 3
+
+- name: Assistance unit in 2015-01
+  period: 2015-01
+  input:
+    people:
+      parent: {age: {2015: 48}, immigration_status: {2015: UNDOCUMENTED}}
+      child: {age: {2015: 8}, immigration_status: {2015: CITIZEN}, is_tax_unit_dependent: {2015: true}}
+      younger: {age: {2015: 5}, immigration_status: {2015: CITIZEN}, is_tax_unit_dependent: {2015: true}}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      younger: {members: [younger]}
+    spm_units:
+      family_1: {members: [parent, child, younger]}
+    households:
+      family_1: {members: [parent, child, younger], state_code: {2015: WA}}
+  output:
+    # Count three before modeled standards start, then subtract one parent.
+    wa_tanf_assistance_unit_size: 2

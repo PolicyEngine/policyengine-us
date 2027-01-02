@@ -1,0 +1,653 @@
+# Under 42 CFR 435.603(f)(2)(ii) and (3), a toddler of unmarried parents counts
+# both parents and the siblings under 19 at home. The teenager of 18 has no
+# parent ids, but the mother's return claims or lists them and her own child
+# count is blank. So the household has four people. Its limit is
+# 12 x ($5,665 + $138) = $69,636: $47,000 + $22,636 is within it and one cent
+# more isn't. For three people it would be 12 x ($4,690 + $114) = $57,648.
+# A dependent's wages of $3,000 need no return, so they don't count:
+# $47,000 + $19,000 = $66,000.
+- name: A half-sibling on a return of their own whom the mother's return claims stays in the toddler's household
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below_mother: {person_id: 21, age: 36, employment_income: 47_000}
+      below_father: {person_id: 22, age: 27, own_children_in_household: 1, employment_income: 19_000}
+      below_teenager: {person_id: 23, age: 18, employment_income: 3_000, medicaid_claiming_tax_unit_id: 21}
+      below_toddler: {person_id: 24, age: 3, parent_1_id: 21, has_esi: false}
+      limit_mother: {person_id: 1, age: 36, employment_income: 47_000}
+      limit_father: {person_id: 2, age: 27, own_children_in_household: 1, employment_income: 22_636}
+      limit_teenager: {person_id: 3, age: 18, medicaid_claiming_tax_unit_id: 1}
+      limit_toddler: {person_id: 4, age: 3, parent_1_id: 1, has_esi: false}
+      above_mother: {person_id: 11, age: 36, employment_income: 47_000}
+      above_father: {person_id: 12, age: 27, own_children_in_household: 1, employment_income: 22_636.01}
+      above_teenager: {person_id: 13, age: 18, medicaid_claiming_tax_unit_id: 11}
+      above_toddler: {person_id: 14, age: 3, parent_1_id: 11, has_esi: false}
+    tax_units:
+      below_first: {members: [below_mother, below_toddler], tax_unit_id: 21}
+      below_second: {members: [below_father], tax_unit_id: 22}
+      below_third: {members: [below_teenager], tax_unit_id: 23}
+      limit_first: {members: [limit_mother, limit_toddler], tax_unit_id: 1}
+      limit_second: {members: [limit_father], tax_unit_id: 2}
+      limit_third: {members: [limit_teenager], tax_unit_id: 3}
+      above_first: {members: [above_mother, above_toddler], tax_unit_id: 11}
+      above_second: {members: [above_father], tax_unit_id: 12}
+      above_third: {members: [above_teenager], tax_unit_id: 13}
+    marital_units:
+      below_mother: {members: [below_mother]}
+      below_father: {members: [below_father]}
+      below_teenager: {members: [below_teenager]}
+      below_toddler: {members: [below_toddler]}
+      limit_mother: {members: [limit_mother]}
+      limit_father: {members: [limit_father]}
+      limit_teenager: {members: [limit_teenager]}
+      limit_toddler: {members: [limit_toddler]}
+      above_mother: {members: [above_mother]}
+      above_father: {members: [above_father]}
+      above_teenager: {members: [above_teenager]}
+      above_toddler: {members: [above_toddler]}
+    families:
+      below: {members: [below_mother, below_father, below_teenager, below_toddler]}
+      limit: {members: [limit_mother, limit_father, limit_teenager, limit_toddler]}
+      above: {members: [above_mother, above_father, above_teenager, above_toddler]}
+    spm_units:
+      below: {members: [below_mother, below_father, below_teenager, below_toddler]}
+      limit: {members: [limit_mother, limit_father, limit_teenager, limit_toddler]}
+      above: {members: [above_mother, above_father, above_teenager, above_toddler]}
+    households:
+      below: {members: [below_mother, below_father, below_teenager, below_toddler], state_code: OH}
+      limit: {members: [limit_mother, limit_father, limit_teenager, limit_toddler], state_code: OH}
+      above: {members: [above_mother, above_father, above_teenager, above_toddler], state_code: OH}
+  output:
+    people:
+      below_toddler: {medicaid_household_size: 4, medicaid_household_income: 66_000, is_medicaid_eligible: true, medicaid: 5_340.08}
+      limit_toddler: {medicaid_household_size: 4, medicaid_household_income: 69_636, is_medicaid_eligible: true, medicaid: 5_340.08}
+      above_toddler: {medicaid_household_size: 4, medicaid_household_income: 69_636.01, is_medicaid_eligible: false, medicaid: 0}
+
+- name: A half-sibling of 18 on the mother's return without role entries
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      limit_mother: {person_id: 1, age: 36, employment_income: 47_000}
+      limit_father: {person_id: 2, age: 27, own_children_in_household: 1, employment_income: 22_636}
+      limit_teenager: {person_id: 3, age: 18}
+      limit_toddler: {person_id: 4, age: 3, parent_1_id: 1, has_esi: false}
+      above_mother: {person_id: 11, age: 36, employment_income: 47_000}
+      above_father: {person_id: 12, age: 27, own_children_in_household: 1, employment_income: 22_636.01}
+      above_teenager: {person_id: 13, age: 18}
+      above_toddler: {person_id: 14, age: 3, parent_1_id: 11, has_esi: false}
+    tax_units:
+      limit_first: {members: [limit_mother, limit_teenager, limit_toddler]}
+      limit_second: {members: [limit_father]}
+      above_first: {members: [above_mother, above_teenager, above_toddler]}
+      above_second: {members: [above_father]}
+    marital_units:
+      limit_mother: {members: [limit_mother]}
+      limit_father: {members: [limit_father]}
+      limit_teenager: {members: [limit_teenager]}
+      limit_toddler: {members: [limit_toddler]}
+      above_mother: {members: [above_mother]}
+      above_father: {members: [above_father]}
+      above_teenager: {members: [above_teenager]}
+      above_toddler: {members: [above_toddler]}
+    families:
+      limit: {members: [limit_mother, limit_father, limit_teenager, limit_toddler]}
+      above: {members: [above_mother, above_father, above_teenager, above_toddler]}
+    spm_units:
+      limit: {members: [limit_mother, limit_father, limit_teenager, limit_toddler]}
+      above: {members: [above_mother, above_father, above_teenager, above_toddler]}
+    households:
+      limit: {members: [limit_mother, limit_father, limit_teenager, limit_toddler], state_code: OH}
+      above: {members: [above_mother, above_father, above_teenager, above_toddler], state_code: OH}
+  output:
+    people:
+      limit_toddler: {medicaid_household_size: 4, medicaid_household_income: 69_636, is_medicaid_eligible: true, medicaid: 5_340.08}
+      above_toddler: {medicaid_household_size: 4, medicaid_household_income: 69_636.01, is_medicaid_eligible: false, medicaid: 0}
+
+# Once somebody's role is entered, the model stores false for people without an
+# entry, unless they are under 18. The teenager of 18 then isn't marked as a
+# dependent. If all roles are entered elsewhere, the mother isn't marked as the
+# filer either. The household stays the same.
+- name: A half-sibling of 18 on the mother's return when only the toddler's role is entered
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      limit_mother: {person_id: 1, age: 36, employment_income: 47_000}
+      limit_father: {person_id: 2, age: 27, own_children_in_household: 1, employment_income: 22_636}
+      limit_teenager: {person_id: 3, age: 18}
+      limit_toddler: {person_id: 4, age: 3, parent_1_id: 1, has_esi: false, is_tax_unit_dependent: true}
+      above_mother: {person_id: 11, age: 36, employment_income: 47_000}
+      above_father: {person_id: 12, age: 27, own_children_in_household: 1, employment_income: 22_636.01}
+      above_teenager: {person_id: 13, age: 18}
+      above_toddler: {person_id: 14, age: 3, parent_1_id: 11, has_esi: false, is_tax_unit_dependent: true}
+    tax_units:
+      limit_first: {members: [limit_mother, limit_teenager, limit_toddler]}
+      limit_second: {members: [limit_father]}
+      above_first: {members: [above_mother, above_teenager, above_toddler]}
+      above_second: {members: [above_father]}
+    marital_units:
+      limit_mother: {members: [limit_mother]}
+      limit_father: {members: [limit_father]}
+      limit_teenager: {members: [limit_teenager]}
+      limit_toddler: {members: [limit_toddler]}
+      above_mother: {members: [above_mother]}
+      above_father: {members: [above_father]}
+      above_teenager: {members: [above_teenager]}
+      above_toddler: {members: [above_toddler]}
+    families:
+      limit: {members: [limit_mother, limit_father, limit_teenager, limit_toddler]}
+      above: {members: [above_mother, above_father, above_teenager, above_toddler]}
+    spm_units:
+      limit: {members: [limit_mother, limit_father, limit_teenager, limit_toddler]}
+      above: {members: [above_mother, above_father, above_teenager, above_toddler]}
+    households:
+      limit: {members: [limit_mother, limit_father, limit_teenager, limit_toddler], state_code: OH}
+      above: {members: [above_mother, above_father, above_teenager, above_toddler], state_code: OH}
+  output:
+    people:
+      limit_toddler: {medicaid_household_size: 4, medicaid_household_income: 69_636, is_medicaid_eligible: true, medicaid: 5_340.08}
+      above_toddler: {medicaid_household_size: 4, medicaid_household_income: 69_636.01, is_medicaid_eligible: false, medicaid: 0}
+
+- name: A half-sibling of 18 before a home that enters its child's role
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      limit_mother: {person_id: 1, age: 36, employment_income: 47_000}
+      limit_father: {person_id: 2, age: 27, own_children_in_household: 1, employment_income: 22_636}
+      limit_teenager: {person_id: 3, age: 18}
+      limit_toddler: {person_id: 4, age: 3, parent_1_id: 1, has_esi: false}
+      above_mother: {person_id: 11, age: 36, employment_income: 47_000}
+      above_father: {person_id: 12, age: 27, own_children_in_household: 1, employment_income: 22_636.01}
+      above_teenager: {person_id: 13, age: 18}
+      above_toddler: {person_id: 14, age: 3, parent_1_id: 11, has_esi: false}
+      next_parent: {person_id: 21, age: 40}
+      next_child: {person_id: 22, age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      limit_first: {members: [limit_mother, limit_teenager, limit_toddler]}
+      limit_second: {members: [limit_father]}
+      above_first: {members: [above_mother, above_teenager, above_toddler]}
+      above_second: {members: [above_father]}
+      next: {members: [next_parent, next_child]}
+    marital_units:
+      limit_mother: {members: [limit_mother]}
+      limit_father: {members: [limit_father]}
+      limit_teenager: {members: [limit_teenager]}
+      limit_toddler: {members: [limit_toddler]}
+      above_mother: {members: [above_mother]}
+      above_father: {members: [above_father]}
+      above_teenager: {members: [above_teenager]}
+      above_toddler: {members: [above_toddler]}
+      next_parent: {members: [next_parent]}
+      next_child: {members: [next_child]}
+    families:
+      limit: {members: [limit_mother, limit_father, limit_teenager, limit_toddler]}
+      above: {members: [above_mother, above_father, above_teenager, above_toddler]}
+      next: {members: [next_parent, next_child]}
+    spm_units:
+      limit: {members: [limit_mother, limit_father, limit_teenager, limit_toddler]}
+      above: {members: [above_mother, above_father, above_teenager, above_toddler]}
+      next: {members: [next_parent, next_child]}
+    households:
+      limit: {members: [limit_mother, limit_father, limit_teenager, limit_toddler], state_code: OH}
+      above: {members: [above_mother, above_father, above_teenager, above_toddler], state_code: OH}
+      next: {members: [next_parent, next_child], state_code: OH}
+  output:
+    people:
+      limit_toddler: {medicaid_household_size: 4, medicaid_household_income: 69_636, is_medicaid_eligible: true, medicaid: 5_340.08}
+      above_toddler: {medicaid_household_size: 4, medicaid_household_income: 69_636.01, is_medicaid_eligible: false, medicaid: 0}
+
+- name: A half-sibling of 18 after a home that enters its child's role
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      next_parent: {person_id: 21, age: 40}
+      next_child: {person_id: 22, age: 8, is_tax_unit_dependent: true}
+      limit_mother: {person_id: 1, age: 36, employment_income: 47_000}
+      limit_father: {person_id: 2, age: 27, own_children_in_household: 1, employment_income: 22_636}
+      limit_teenager: {person_id: 3, age: 18}
+      limit_toddler: {person_id: 4, age: 3, parent_1_id: 1, has_esi: false}
+      above_mother: {person_id: 11, age: 36, employment_income: 47_000}
+      above_father: {person_id: 12, age: 27, own_children_in_household: 1, employment_income: 22_636.01}
+      above_teenager: {person_id: 13, age: 18}
+      above_toddler: {person_id: 14, age: 3, parent_1_id: 11, has_esi: false}
+    tax_units:
+      next: {members: [next_parent, next_child]}
+      limit_first: {members: [limit_mother, limit_teenager, limit_toddler]}
+      limit_second: {members: [limit_father]}
+      above_first: {members: [above_mother, above_teenager, above_toddler]}
+      above_second: {members: [above_father]}
+    marital_units:
+      next_parent: {members: [next_parent]}
+      next_child: {members: [next_child]}
+      limit_mother: {members: [limit_mother]}
+      limit_father: {members: [limit_father]}
+      limit_teenager: {members: [limit_teenager]}
+      limit_toddler: {members: [limit_toddler]}
+      above_mother: {members: [above_mother]}
+      above_father: {members: [above_father]}
+      above_teenager: {members: [above_teenager]}
+      above_toddler: {members: [above_toddler]}
+    families:
+      next: {members: [next_parent, next_child]}
+      limit: {members: [limit_mother, limit_father, limit_teenager, limit_toddler]}
+      above: {members: [above_mother, above_father, above_teenager, above_toddler]}
+    spm_units:
+      next: {members: [next_parent, next_child]}
+      limit: {members: [limit_mother, limit_father, limit_teenager, limit_toddler]}
+      above: {members: [above_mother, above_father, above_teenager, above_toddler]}
+    households:
+      next: {members: [next_parent, next_child], state_code: OH}
+      limit: {members: [limit_mother, limit_father, limit_teenager, limit_toddler], state_code: OH}
+      above: {members: [above_mother, above_father, above_teenager, above_toddler], state_code: OH}
+  output:
+    people:
+      limit_toddler: {medicaid_household_size: 4, medicaid_household_income: 69_636, is_medicaid_eligible: true, medicaid: 5_340.08}
+      above_toddler: {medicaid_household_size: 4, medicaid_household_income: 69_636.01, is_medicaid_eligible: false, medicaid: 0}
+
+- name: A half-sibling of 18 before a home that enters all roles
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      limit_mother: {person_id: 1, age: 36, employment_income: 47_000}
+      limit_father: {person_id: 2, age: 27, own_children_in_household: 1, employment_income: 22_636}
+      limit_teenager: {person_id: 3, age: 18}
+      limit_toddler: {person_id: 4, age: 3, parent_1_id: 1, has_esi: false}
+      above_mother: {person_id: 11, age: 36, employment_income: 47_000}
+      above_father: {person_id: 12, age: 27, own_children_in_household: 1, employment_income: 22_636.01}
+      above_teenager: {person_id: 13, age: 18}
+      above_toddler: {person_id: 14, age: 3, parent_1_id: 11, has_esi: false}
+      next_parent: {person_id: 21, age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+      next_child: {person_id: 22, age: 8, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true}
+    tax_units:
+      limit_first: {members: [limit_mother, limit_teenager, limit_toddler]}
+      limit_second: {members: [limit_father]}
+      above_first: {members: [above_mother, above_teenager, above_toddler]}
+      above_second: {members: [above_father]}
+      next: {members: [next_parent, next_child]}
+    marital_units:
+      limit_mother: {members: [limit_mother]}
+      limit_father: {members: [limit_father]}
+      limit_teenager: {members: [limit_teenager]}
+      limit_toddler: {members: [limit_toddler]}
+      above_mother: {members: [above_mother]}
+      above_father: {members: [above_father]}
+      above_teenager: {members: [above_teenager]}
+      above_toddler: {members: [above_toddler]}
+      next_parent: {members: [next_parent]}
+      next_child: {members: [next_child]}
+    families:
+      limit: {members: [limit_mother, limit_father, limit_teenager, limit_toddler]}
+      above: {members: [above_mother, above_father, above_teenager, above_toddler]}
+      next: {members: [next_parent, next_child]}
+    spm_units:
+      limit: {members: [limit_mother, limit_father, limit_teenager, limit_toddler]}
+      above: {members: [above_mother, above_father, above_teenager, above_toddler]}
+      next: {members: [next_parent, next_child]}
+    households:
+      limit: {members: [limit_mother, limit_father, limit_teenager, limit_toddler], state_code: OH}
+      above: {members: [above_mother, above_father, above_teenager, above_toddler], state_code: OH}
+      next: {members: [next_parent, next_child], state_code: OH}
+  output:
+    people:
+      limit_toddler: {medicaid_household_size: 4, medicaid_household_income: 69_636, is_medicaid_eligible: true, medicaid: 5_340.08}
+      above_toddler: {medicaid_household_size: 4, medicaid_household_income: 69_636.01, is_medicaid_eligible: false, medicaid: 0}
+
+- name: A half-sibling of 18 after a home that enters all roles
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      next_parent: {person_id: 21, age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+      next_child: {person_id: 22, age: 8, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true}
+      limit_mother: {person_id: 1, age: 36, employment_income: 47_000}
+      limit_father: {person_id: 2, age: 27, own_children_in_household: 1, employment_income: 22_636}
+      limit_teenager: {person_id: 3, age: 18}
+      limit_toddler: {person_id: 4, age: 3, parent_1_id: 1, has_esi: false}
+      above_mother: {person_id: 11, age: 36, employment_income: 47_000}
+      above_father: {person_id: 12, age: 27, own_children_in_household: 1, employment_income: 22_636.01}
+      above_teenager: {person_id: 13, age: 18}
+      above_toddler: {person_id: 14, age: 3, parent_1_id: 11, has_esi: false}
+    tax_units:
+      next: {members: [next_parent, next_child]}
+      limit_first: {members: [limit_mother, limit_teenager, limit_toddler]}
+      limit_second: {members: [limit_father]}
+      above_first: {members: [above_mother, above_teenager, above_toddler]}
+      above_second: {members: [above_father]}
+    marital_units:
+      next_parent: {members: [next_parent]}
+      next_child: {members: [next_child]}
+      limit_mother: {members: [limit_mother]}
+      limit_father: {members: [limit_father]}
+      limit_teenager: {members: [limit_teenager]}
+      limit_toddler: {members: [limit_toddler]}
+      above_mother: {members: [above_mother]}
+      above_father: {members: [above_father]}
+      above_teenager: {members: [above_teenager]}
+      above_toddler: {members: [above_toddler]}
+    families:
+      next: {members: [next_parent, next_child]}
+      limit: {members: [limit_mother, limit_father, limit_teenager, limit_toddler]}
+      above: {members: [above_mother, above_father, above_teenager, above_toddler]}
+    spm_units:
+      next: {members: [next_parent, next_child]}
+      limit: {members: [limit_mother, limit_father, limit_teenager, limit_toddler]}
+      above: {members: [above_mother, above_father, above_teenager, above_toddler]}
+    households:
+      next: {members: [next_parent, next_child], state_code: OH}
+      limit: {members: [limit_mother, limit_father, limit_teenager, limit_toddler], state_code: OH}
+      above: {members: [above_mother, above_father, above_teenager, above_toddler], state_code: OH}
+  output:
+    people:
+      limit_toddler: {medicaid_household_size: 4, medicaid_household_income: 69_636, is_medicaid_eligible: true, medicaid: 5_340.08}
+      above_toddler: {medicaid_household_size: 4, medicaid_household_income: 69_636.01, is_medicaid_eligible: false, medicaid: 0}
+
+- name: A half-sibling of 18 before a couple that enters its two roles
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      limit_mother: {person_id: 1, age: 36, employment_income: 47_000}
+      limit_father: {person_id: 2, age: 27, own_children_in_household: 1, employment_income: 22_636}
+      limit_teenager: {person_id: 3, age: 18}
+      limit_toddler: {person_id: 4, age: 3, parent_1_id: 1, has_esi: false}
+      above_mother: {person_id: 11, age: 36, employment_income: 47_000}
+      above_father: {person_id: 12, age: 27, own_children_in_household: 1, employment_income: 22_636.01}
+      above_teenager: {person_id: 13, age: 18}
+      above_toddler: {person_id: 14, age: 3, parent_1_id: 11, has_esi: false}
+      next_head: {person_id: 21, age: 40, is_tax_unit_head: true}
+      next_spouse: {person_id: 22, age: 41, is_tax_unit_spouse: true}
+    tax_units:
+      limit_first: {members: [limit_mother, limit_teenager, limit_toddler]}
+      limit_second: {members: [limit_father]}
+      above_first: {members: [above_mother, above_teenager, above_toddler]}
+      above_second: {members: [above_father]}
+      next: {members: [next_head, next_spouse]}
+    marital_units:
+      limit_mother: {members: [limit_mother]}
+      limit_father: {members: [limit_father]}
+      limit_teenager: {members: [limit_teenager]}
+      limit_toddler: {members: [limit_toddler]}
+      above_mother: {members: [above_mother]}
+      above_father: {members: [above_father]}
+      above_teenager: {members: [above_teenager]}
+      above_toddler: {members: [above_toddler]}
+      next_head: {members: [next_head, next_spouse]}
+    families:
+      limit: {members: [limit_mother, limit_father, limit_teenager, limit_toddler]}
+      above: {members: [above_mother, above_father, above_teenager, above_toddler]}
+      next: {members: [next_head, next_spouse]}
+    spm_units:
+      limit: {members: [limit_mother, limit_father, limit_teenager, limit_toddler]}
+      above: {members: [above_mother, above_father, above_teenager, above_toddler]}
+      next: {members: [next_head, next_spouse]}
+    households:
+      limit: {members: [limit_mother, limit_father, limit_teenager, limit_toddler], state_code: OH}
+      above: {members: [above_mother, above_father, above_teenager, above_toddler], state_code: OH}
+      next: {members: [next_head, next_spouse], state_code: OH}
+  output:
+    people:
+      limit_toddler: {medicaid_household_size: 4, medicaid_household_income: 69_636, is_medicaid_eligible: true, medicaid: 5_340.08}
+      above_toddler: {medicaid_household_size: 4, medicaid_household_income: 69_636.01, is_medicaid_eligible: false, medicaid: 0}
+
+- name: A half-sibling of 18 after a couple that enters its two roles
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      next_head: {person_id: 21, age: 40, is_tax_unit_head: true}
+      next_spouse: {person_id: 22, age: 41, is_tax_unit_spouse: true}
+      limit_mother: {person_id: 1, age: 36, employment_income: 47_000}
+      limit_father: {person_id: 2, age: 27, own_children_in_household: 1, employment_income: 22_636}
+      limit_teenager: {person_id: 3, age: 18}
+      limit_toddler: {person_id: 4, age: 3, parent_1_id: 1, has_esi: false}
+      above_mother: {person_id: 11, age: 36, employment_income: 47_000}
+      above_father: {person_id: 12, age: 27, own_children_in_household: 1, employment_income: 22_636.01}
+      above_teenager: {person_id: 13, age: 18}
+      above_toddler: {person_id: 14, age: 3, parent_1_id: 11, has_esi: false}
+    tax_units:
+      next: {members: [next_head, next_spouse]}
+      limit_first: {members: [limit_mother, limit_teenager, limit_toddler]}
+      limit_second: {members: [limit_father]}
+      above_first: {members: [above_mother, above_teenager, above_toddler]}
+      above_second: {members: [above_father]}
+    marital_units:
+      next_head: {members: [next_head, next_spouse]}
+      limit_mother: {members: [limit_mother]}
+      limit_father: {members: [limit_father]}
+      limit_teenager: {members: [limit_teenager]}
+      limit_toddler: {members: [limit_toddler]}
+      above_mother: {members: [above_mother]}
+      above_father: {members: [above_father]}
+      above_teenager: {members: [above_teenager]}
+      above_toddler: {members: [above_toddler]}
+    families:
+      next: {members: [next_head, next_spouse]}
+      limit: {members: [limit_mother, limit_father, limit_teenager, limit_toddler]}
+      above: {members: [above_mother, above_father, above_teenager, above_toddler]}
+    spm_units:
+      next: {members: [next_head, next_spouse]}
+      limit: {members: [limit_mother, limit_father, limit_teenager, limit_toddler]}
+      above: {members: [above_mother, above_father, above_teenager, above_toddler]}
+    households:
+      next: {members: [next_head, next_spouse], state_code: OH}
+      limit: {members: [limit_mother, limit_father, limit_teenager, limit_toddler], state_code: OH}
+      above: {members: [above_mother, above_father, above_teenager, above_toddler], state_code: OH}
+  output:
+    people:
+      limit_toddler: {medicaid_household_size: 4, medicaid_household_income: 69_636, is_medicaid_eligible: true, medicaid: 5_340.08}
+      above_toddler: {medicaid_household_size: 4, medicaid_household_income: 69_636.01, is_medicaid_eligible: false, medicaid: 0}
+
+# The mother isn't the filer, so her blank count says nothing about her
+# brother. The baby's household is the baby and both parents, with $19,000.
+- name: The brother of a mother of 18 on the grandmother's return isn't the baby's sibling
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {person_id: 1, age: 50, employment_income: 30_000}
+      mother: {person_id: 2, age: 18}
+      brother: {person_id: 3, age: 16}
+      father: {person_id: 4, age: 27, own_children_in_household: 1, employment_income: 19_000}
+      baby: {person_id: 5, age: 1, parent_1_id: 2, has_esi: false}
+    tax_units:
+      first: {members: [grandmother, mother, brother, baby]}
+      second: {members: [father]}
+    marital_units:
+      grandmother: {members: [grandmother]}
+      mother: {members: [mother]}
+      brother: {members: [brother]}
+      father: {members: [father]}
+      baby: {members: [baby]}
+    families:
+      home: {members: [grandmother, mother, brother, father, baby]}
+    spm_units:
+      home: {members: [grandmother, mother, brother, father, baby]}
+    households:
+      home: {members: [grandmother, mother, brother, father, baby], state_code: OH}
+  output:
+    people:
+      baby: {medicaid_household_size: 3, medicaid_household_income: 19_000, is_medicaid_eligible: true}
+
+- name: The brother of a mother of 18 beside a home that enters all roles
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {person_id: 1, age: 50, employment_income: 30_000}
+      mother: {person_id: 2, age: 18}
+      brother: {person_id: 3, age: 16}
+      father: {person_id: 4, age: 27, own_children_in_household: 1, employment_income: 19_000}
+      baby: {person_id: 5, age: 1, parent_1_id: 2, has_esi: false}
+      next_parent: {person_id: 21, age: 40, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+      next_child: {person_id: 22, age: 8, is_tax_unit_head: false, is_tax_unit_spouse: false, is_tax_unit_dependent: true}
+    tax_units:
+      first: {members: [grandmother, mother, brother, baby]}
+      second: {members: [father]}
+      next: {members: [next_parent, next_child]}
+    marital_units:
+      grandmother: {members: [grandmother]}
+      mother: {members: [mother]}
+      brother: {members: [brother]}
+      father: {members: [father]}
+      baby: {members: [baby]}
+      next_parent: {members: [next_parent]}
+      next_child: {members: [next_child]}
+    families:
+      home: {members: [grandmother, mother, brother, father, baby]}
+      next: {members: [next_parent, next_child]}
+    spm_units:
+      home: {members: [grandmother, mother, brother, father, baby]}
+      next: {members: [next_parent, next_child]}
+    households:
+      home: {members: [grandmother, mother, brother, father, baby], state_code: OH}
+      next: {members: [next_parent, next_child], state_code: OH}
+  output:
+    people:
+      baby: {medicaid_household_size: 3, medicaid_household_income: 19_000, is_medicaid_eligible: true}
+
+# 42 CFR 435.603(f)(2)(ii) and (f)(3)(iii). The toddler counts both parents
+# and the 16-year-old sibling, excluding the grandmother. In Ohio in 2026,
+# $47,000 + $19,000 = $66,000 is below 12 x ($5,665 + $138) = $69,636.
+# Ohio's MACPAC child cost with CMS growth is $4,767.07 x 16,486 / 15,474
+# x 13,082 / 12,442 = $5,340.0851, stored as $5,340.08496 ($5,340.08).
+- name: A dependent grandmother on the mother's return beside a couple that enters its two roles
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &home_first
+    people:
+      mother: &mother {person_id: 1, age: 36, employment_income: 47_000}
+      father: &father {person_id: 2, age: 27, own_children_in_household: 1, employment_income: 19_000}
+      grandmother: &grandmother {person_id: 3, age: 62, is_tax_unit_dependent: true}
+      teenager: &teenager {person_id: 4, age: 16, is_tax_unit_dependent: true}
+      toddler: &toddler {person_id: 5, age: 3, parent_1_id: 1, is_tax_unit_dependent: true, has_esi: false}
+      next_head: &next_head {person_id: 11, age: 40, is_tax_unit_head: true}
+      next_spouse: &next_spouse {person_id: 12, age: 38, is_tax_unit_spouse: true}
+    tax_units:
+      first: &first {members: [mother, grandmother, teenager, toddler]}
+      second: &second {members: [father]}
+      next: &couple {members: [next_head, next_spouse]}
+    marital_units:
+      mother: {members: [mother]}
+      father: {members: [father]}
+      grandmother: {members: [grandmother]}
+      teenager: {members: [teenager]}
+      toddler: {members: [toddler]}
+      next: *couple
+    families:
+      home: &home {members: [mother, father, grandmother, teenager, toddler]}
+      next: *couple
+    spm_units:
+      home: *home
+      next: *couple
+    households:
+      home: &oh_home {members: [mother, father, grandmother, teenager, toddler], state_code: OH}
+      next: &oh_next {members: [next_head, next_spouse], state_code: OH}
+  output: &covered
+    people:
+      toddler: {medicaid_household_size: 4, medicaid_household_income: 66_000.0000, is_medicaid_eligible: true, medicaid: 5_340.0800}
+
+- name: A dependent grandmother on the mother's return after a couple that enters its two roles
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &couple_first
+    people:
+      next_head: *next_head
+      next_spouse: *next_spouse
+      mother: *mother
+      father: *father
+      grandmother: *grandmother
+      teenager: *teenager
+      toddler: *toddler
+    tax_units:
+      next: *couple
+      first: *first
+      second: *second
+    marital_units:
+      next: *couple
+      mother: {members: [mother]}
+      father: {members: [father]}
+      grandmother: {members: [grandmother]}
+      teenager: {members: [teenager]}
+      toddler: {members: [toddler]}
+    families:
+      next: *couple
+      home: *home
+    spm_units:
+      next: *couple
+      home: *home
+    households:
+      next: *oh_next
+      home: *oh_home
+  output: *covered
+
+- name: A dependent grandmother on the mother's return with no other home
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &alone
+    people: &family_members
+      mother: *mother
+      father: *father
+      grandmother: *grandmother
+      teenager: *teenager
+      toddler: *toddler
+    tax_units:
+      first: *first
+      second: *second
+    marital_units:
+      mother: {members: [mother]}
+      father: {members: [father]}
+      grandmother: {members: [grandmother]}
+      teenager: {members: [teenager]}
+      toddler: {members: [toddler]}
+    families:
+      home: *home
+    spm_units:
+      home: *home
+    households:
+      home: *oh_home
+  output: *covered
+
+- name: A dependent grandmother on the mother's return with only the father entered as head
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *alone
+    people:
+      <<: *family_members
+      father: {<<: *father, is_tax_unit_head: true, is_tax_unit_spouse: false}
+  output: *covered
+
+- name: A grandmother on the mother's return without dependent entries beside a couple
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home_first
+    people:
+      mother: *mother
+      father: *father
+      grandmother: &older {person_id: 3, age: 62}
+      teenager: &sibling {person_id: 4, age: 16}
+      toddler: &child {person_id: 5, age: 3, parent_1_id: 1, has_esi: false}
+      next_head: *next_head
+      next_spouse: *next_spouse
+  output: *covered
+
+- name: A grandmother on the mother's return without dependent entries after a couple
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *couple_first
+    people:
+      next_head: *next_head
+      next_spouse: *next_spouse
+      mother: *mother
+      father: *father
+      grandmother: *older
+      teenager: *sibling
+      toddler: *child
+  output: *covered

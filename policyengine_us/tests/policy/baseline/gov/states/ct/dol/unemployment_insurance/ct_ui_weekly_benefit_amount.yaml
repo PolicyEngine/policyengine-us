@@ -267,8 +267,8 @@
     # ($20,000 + $18,000) / 2 = $19,000; / 26 = $730.77 -> $730, above the
     # $703 maximum in force on January 1, 2023 (from October 2, 2022) -> $703.
     # CT DOL gives a claim effective on or after October 1, 2023 the $721
-    # maximum; a 2023 run reads January 1, so that claim gets $721 only in a
-    # 2024 run (Case 16).
+    # maximum. Without a start day a 2023 run reads January 1, so that claim
+    # gets $721 only in a 2024 run (Case 16) or with its start day (Case 17).
     ct_ui_weekly_benefit_amount: 703
 
 - name: Case 16, from 2024 the cap is the $721 maximum.
@@ -287,3 +287,51 @@
     # $730, above the $721 maximum in force on January 1, 2024 (from
     # October 1, 2023) -> $721.
     ct_ui_weekly_benefit_amount: 721
+
+- name: Case 17, a claim from October 1, 2023 takes the new maximum in 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    ct_ui_high_quarter_wages: 20_800
+    ct_ui_second_high_quarter_wages: 20_800
+    unemployment_insurance_benefit_year_start_day: 274
+  output:
+    # Day 274 of 2023 is October 1, the first Sunday in October.
+    ct_ui_weekly_benefit_amount: 721
+
+- name: Case 18, a claim from the day before keeps the earlier maximum.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    ct_ui_high_quarter_wages: 20_800
+    ct_ui_second_high_quarter_wages: 20_800
+    unemployment_insurance_benefit_year_start_day: 273
+  output:
+    # Day 273 of 2023 is September 30.
+    ct_ui_weekly_benefit_amount: 703
+
+- name: Case 19, a claim from September 2023 keeps its maximum in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    ct_ui_high_quarter_wages: 20_800
+    ct_ui_second_high_quarter_wages: 20_800
+    unemployment_insurance_benefit_year_start_day: -106
+  output:
+    # January 1, 2024 less 106 days is September 17, 2023 (§ 31-228).
+    ct_ui_weekly_benefit_amount: 703
+
+- name: Case 20, a claim from December 2026 keeps its minimum in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    ct_ui_high_quarter_wages: 600
+    ct_ui_second_high_quarter_wages: 600
+    unemployment_insurance_benefit_year_start_day: -26
+  output:
+    # January 1, 2027 less 26 days is December 6, 2026: $44, not $45.
+    ct_ui_weekly_benefit_amount: 44

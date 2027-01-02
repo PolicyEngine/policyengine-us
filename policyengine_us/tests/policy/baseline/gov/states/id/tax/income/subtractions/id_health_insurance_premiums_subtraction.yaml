@@ -256,6 +256,49 @@
     itemized_medical_expenses: 3_000
     id_qualified_health_insurance_premiums: 3_000
 
+- name: Idaho keeps a filer's long-term care deduction off the spouse's medical premiums
+  # Form 7206 lines 1-2: https://www.irs.gov/pub/irs-prior/f7206--2025.pdf#page=1
+  # Form 39R worksheet, lines 1-9:
+  # https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=49
+  # The head deducts $1,800 eligible LTC and no medical premiums on Schedule 1.
+  # Worksheet line 1 = $3,000 spouse premiums, line 2 = $1,800 - $1,800 = $0.
+  # Schedule A subtotal: $3,000 + $0 + $9,000 bills = $12,000.
+  # Line 6: $12,000 - 7.5% of $100,000 = $4,500.
+  # Available premiums: $3,000; line 8: min($3,000, $4,500) = $3,000.
+  # Idaho itemizes because $40,000 > $31,500 + $3,000;
+  # the subtraction is $3,000 - $3,000 = $0.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 55
+        is_tax_unit_head: true
+        is_self_employed: true
+        self_employment_income: 50_000
+        long_term_health_insurance_premiums: 1_800
+        other_medical_expenses: 9_000
+      spouse:
+        age: 55
+        is_tax_unit_spouse: true
+        employment_income: 50_000
+        health_insurance_premiums: 3_000
+    tax_units:
+      unit:
+        members: [head, spouse]
+        adjusted_gross_income: 100_000
+        standard_deduction: 31_500
+        id_itemized_deductions: 40_000
+    households:
+      home: {members: [head, spouse], state_code: ID}
+  output:
+    self_employed_health_insurance_ald_long_term_care_part: [1_800, 0]
+    itemized_medical_expenses: 12_000
+    id_qualified_health_insurance_premiums: 3_000
+    id_health_insurance_premiums_medical_deduction: 4_500
+    id_health_insurance_premiums_itemized_overlap: 3_000
+    id_itemizes: true
+    id_health_insurance_premiums_subtraction: 0
+
 - name: Dependent-paid premiums cannot reduce the parent's itemized subtraction
   # Idaho Code 63-3022P; 2025 Form 39R worksheet, PDF page 49,
   # lines 1-6 and 8: $3,000 claimant costs - $2,250 floor = $750 overlap.
@@ -320,8 +363,10 @@
     id_itemizes: true
     id_health_insurance_premiums_subtraction: 2_000
 
-- name: Claimant medical overlap includes spouse expenses and excludes dependent expenses
-  # Claimants paid $5,000 premiums + $2,000 other costs; the floor is $6,000.
+- name: Claimant medical overlap includes spouse expenses and bills for a dependent
+  # 2025 Form 39R worksheet, PDF page 49, lines 1-8. The filers paid $5,000
+  # of premiums, $2,000 of their own bills and $4,000 for the dependent; the
+  # floor is $6,000. Line 8: min($5,000, $5,000), so no premiums remain.
   period: 2025
   input:
     people:
@@ -354,15 +399,233 @@
     # Federal: the filers' 5,000 of premiums and every member's 6,000 of
     # other costs, less the 6,000 floor; not the dependent's own 500.
     medical_expense_deduction: 5_000
-    id_health_insurance_premiums_medical_deduction: 1_000
+    id_health_insurance_premiums_medical_deduction: 5_000
     id_itemizes: true
-    id_health_insurance_premiums_subtraction: 4_000
+    id_health_insurance_premiums_subtraction: 0
+
+- name: Claimant medical overlap counts bills for a dependent but not the dependent's own premiums
+  # 2025 Form 39R worksheet, PDF page 49, lines 1-8: lines 1-6 take the
+  # Schedule A amounts, and Schedule A line 1 counts bills the filers paid for
+  # dependents. Other medical expenses sit on the person cared for.
+  # Premiums: the filers' 3,000 + 2,000 = 5,000; the dependent's own 500 is
+  # not theirs. Other costs: 1,000 + 1,000 + the dependent's 2,000 = 4,000.
+  # Medical deduction: 5,000 + 4,000 - 7.5% of 80,000 = 3,000.
+  # Subtraction: 5,000 - min(5,000, 3,000) = 2,000. Leaving out the
+  # dependent's bills would give 4,000.
+  # Itemized route 40,000 + 2,000 = 42,000 beats standard 31,500 + 5,000.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        health_insurance_premiums: 3_000
+        other_medical_expenses: 1_000
+        is_tax_unit_head: true
+      spouse:
+        age: 40
+        health_insurance_premiums: 2_000
+        other_medical_expenses: 1_000
+        is_tax_unit_spouse: true
+      dependent:
+        age: 20
+        health_insurance_premiums: 500
+        other_medical_expenses: 2_000
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse, dependent]
+        adjusted_gross_income: 80_000
+        standard_deduction: 31_500
+        id_itemized_deductions: 40_000
+    households:
+      household:
+        members: [head, spouse, dependent]
+        state_code: ID
+  output:
+    medical_expense_deduction: 3_000
+    id_qualified_health_insurance_premiums: 5_000
+    id_health_insurance_premiums_medical_deduction: 3_000
+    id_itemizes: true
+    id_health_insurance_premiums_subtraction: 2_000
+
+- name: A bill a parent paid for a dependent's care enters the claimant worksheet
+  # Schedule A line 1 counts "medical and dental bills you paid ... for ...
+  # All dependents you claim on your return" (2025 instructions), and Form
+  # 39R worksheet lines 3-6 take those Schedule A amounts.
+  # Medical deduction: 3,000 + 1,500 - 7.5% of 30,000 = 2,250.
+  # Subtraction: 3,000 - min(3,000, 2,250) = 750. Leaving out the child's
+  # bills would give a 750 deduction and a 2,250 subtraction.
+  # Itemized route 20,000 + 750 = 20,750 beats standard 15,750 + 3,000.
+  # Taxable income: 30,000 - 20,000 - 750 = 9,250.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        health_insurance_premiums: 3_000
+        is_tax_unit_head: true
+      child:
+        age: 10
+        other_medical_expenses: 1_500
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        adjusted_gross_income: 30_000
+        standard_deduction: 15_750
+        id_itemized_deductions: 20_000
+    households:
+      household:
+        members: [head, child]
+        state_code: ID
+  output:
+    medical_expense_deduction: 2_250
+    id_health_insurance_premiums_medical_deduction: 2_250
+    id_itemizes: true
+    id_health_insurance_premiums_subtraction: 750
+    id_taxable_income: 9_250
+
+- name: Form 39R line 6 uses Schedule A when Idaho qualifying premiums differ
+  # Line 6: $3,500 of Schedule A premiums + $500 of bills the filer paid
+  # for the child - 7.5% of $30,000 AGI = $1,750.
+  # Idaho itemizes: $20,000 interest + $1,750 exceeds $15,750 + $1,750.
+  # Line 8: min($3,500, $1,750) = $1,750. Subtraction: $3,000 - $1,750 = $1,250.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        health_insurance_premiums: 3_500
+        is_tax_unit_head: true
+      child:
+        age: 10
+        other_medical_expenses: 500
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: SINGLE
+        adjusted_gross_income: 30_000
+        interest_deduction: 20_000
+        salt_deduction: 0
+        id_salt_deduction: 0
+        id_qualified_health_insurance_premiums: 3_000
+    households:
+      household:
+        members: [head, child]
+        state_code: ID
+  output:
+    medical_expense_deduction: 1_750
+    id_health_insurance_premiums_medical_deduction: 1_750
+    id_itemized_deductions: 21_750
+    id_itemizes: true
+    id_health_insurance_premiums_subtraction: 1_250
+
+- name: Form 39R line 8 uses premiums claimed on Schedule A
+  # https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=49
+  # Line 6: $1,000 of Schedule A premiums + $5,000 of child bills paid by the
+  # filer - 7.5% of $40,000 AGI = $3,000. Line 8: min($1,000, $3,000) = $1,000.
+  # Units a and b subtract $4,000 - $1,000 = $3,000. Both $20,000 and $17,000
+  # exceed $15,750 + $1,000. Taxable income is $40,000 minus $3,000 and the
+  # itemized deductions: $17,000 and $20,000, respectively.
+  # Unit c has only $500 of available Idaho premiums. It subtracts $0,
+  # itemizes because $16,500 > $15,750 + $500, and has $23,500 taxable income.
+  period: 2025
+  input:
+    people:
+      a_head: &line_8_head
+        age: 40
+        is_tax_unit_head: true
+        health_insurance_premiums: 1_000
+      a_child: &line_8_child
+        age: 10
+        is_tax_unit_dependent: true
+        other_medical_expenses: 5_000
+      b_head: {<<: *line_8_head}
+      b_child: {<<: *line_8_child}
+      c_head: {<<: *line_8_head}
+      c_child: {<<: *line_8_child}
+    tax_units:
+      a: &line_8_unit
+        members: [a_head, a_child]
+        adjusted_gross_income: 40_000
+        standard_deduction: 15_750
+        id_itemized_deductions: 20_000
+        id_qualified_health_insurance_premiums: 4_000
+      b:
+        <<: *line_8_unit
+        members: [b_head, b_child]
+        id_itemized_deductions: 17_000
+      c:
+        <<: *line_8_unit
+        members: [c_head, c_child]
+        id_itemized_deductions: 16_500
+        id_qualified_health_insurance_premiums: 500
+    households:
+      a: {members: [a_head, a_child], state_code: ID}
+      b: {members: [b_head, b_child], state_code: ID}
+      c: {members: [c_head, c_child], state_code: ID}
+  output:
+    id_health_insurance_premiums_medical_deduction: [3_000, 3_000, 3_000]
+    id_itemizes: [true, true, true]
+    id_health_insurance_premiums_subtraction: [3_000, 3_000, 0]
+    id_taxable_income: [17_000, 20_000, 23_500]
+
+- name: Form 39R line 8 uses the exclusion reported with the actual Schedule A subtotal
+  # https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=49
+  # Actual line 1 premiums: $2,500 paid - $500 excluded = $2,000. The modeled
+  # exclusion is min($10,000 of earnings, $1,500 SE premiums, $2,500 paid)
+  # = $1,500 and would instead leave $1,000 of premiums.
+  # Line 6: $6,000 - 7.5% of $40,000 = $3,000. Line 8: min($2,000, $3,000).
+  # Idaho itemizes because $20,000 > $15,750 + $2,000. The supplied Idaho
+  # amount already reflects line 9, so the subtraction is $4,000 - $2,000.
+  period: 2025
+  input:
+    state_code: ID
+    adjusted_gross_income: 40_000
+    total_self_employment_income: 10_000
+    self_employed_health_insurance_premiums: 1_500
+    health_insurance_premiums: 2_500
+    itemized_medical_expenses: 6_000
+    itemized_medical_expenses_applied_exclusion: 500
+    id_qualified_health_insurance_premiums: 4_000
+    standard_deduction: 15_750
+    id_itemized_deductions: 20_000
+  output:
+    itemized_medical_expenses_excluded_premiums: 1_500
+    id_health_insurance_premiums_medical_deduction: 3_000
+    id_itemizes: true
+    id_health_insurance_premiums_subtraction: 2_000
+
+- name: Idaho honors zero exclusion on a supplied actual Schedule A subtotal
+  # https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=49
+  # Line 6: $6,000 - 7.5% x $40,000 = $3,000. The actual Schedule A
+  # premium component is $2,500 - $0 = $2,500, so line 8 is
+  # min($2,500, $3,000) = $2,500. Idaho itemizes because $20,000 exceeds
+  # $15,750 + $2,500. The subtraction is $2,500 - $2,500 = $0.
+  period: 2025
+  input:
+    state_code: ID
+    adjusted_gross_income: 40_000
+    total_self_employment_income: 10_000
+    self_employed_health_insurance_premiums: 1_500
+    health_insurance_premiums: 2_500
+    itemized_medical_expenses: 6_000
+    itemized_medical_expenses_is_schedule_a: true
+    id_qualified_health_insurance_premiums: 2_500
+    standard_deduction: 15_750
+    id_itemized_deductions: 20_000
+  output:
+    itemized_medical_expenses_applied_exclusion: 0
+    id_health_insurance_premiums_medical_deduction: 3_000
+    id_health_insurance_premiums_itemized_overlap: 2_500
+    id_health_insurance_premiums_subtraction: 0
 
 - name: Derived claimant medical overlap uses premiums excluding pretax payroll payments
   # Pretax payroll premiums are separate; remove only the Schedule 1 amount.
   # Qualified premiums: $6,000 - $1,000 = $5,000; floor: $30,000 * 7.5% = $2,250.
   # Federal medical: $6,000 - $1,000 + $500 - $2,250 = $3,250.
-  # Claimant overlap: min($3,250, $5,000 + $500 - $2,250) = $3,250.
+  # Line 8: min($5,000 of Schedule A premiums, $3,250 medical deduction).
   # Itemized route: $20,000 + ($5,000 - $3,250) = $21,750, exceeding
   # standard route $15,750 + $5,000 = $20,750; subtraction remains $1,750.
   period: 2025
@@ -585,3 +848,332 @@
   output:
     itemized_medical_expenses_excluded_premiums: 3_000
     id_qualified_health_insurance_premiums: 0
+
+- name: Form 39R uses a net Idaho total only when the return identifies Schedule A and lacks filer premiums
+  # Form 39R line 18 worksheet, lines 1, 6 and 8. Line 6 = 7,000 - 7.5% of
+  # 60,000 = 2,500. Line 8 uses 1,000 in a, the recorded 600 in b and
+  # zero in c, whose unmarked total does not establish Schedule A premiums.
+  # In a, taxable income = 60,000 - 32,500 = 27,500.
+  # Tax = 5.3% of (27,500 - 9,622) = 947.534, less 5.3% of each subtraction.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_head: &total_head {age: 40, is_tax_unit_head: true, employment_income: 60_000}
+      a_child: &total_child {age: 10, is_tax_unit_dependent: true}
+      b_head: {<<: *total_head, health_insurance_premiums: 600}
+      b_child: {<<: *total_child}
+      c_head: {<<: *total_head}
+      c_child: {<<: *total_child}
+    tax_units:
+      a: &total_unit
+        members: [a_head, a_child]
+        interest_deduction: 30_000
+        salt_deduction: 0
+        id_salt_deduction: 0
+        itemized_medical_expenses: 7_000
+        itemized_medical_expenses_is_schedule_a: true
+        id_qualified_health_insurance_premiums: 1_000
+      b: {<<: *total_unit, members: [b_head, b_child]}
+      c:
+        <<: *total_unit
+        members: [c_head, c_child]
+        itemized_medical_expenses_is_schedule_a: false
+    households:
+      a: {members: [a_head, a_child], state_code: ID}
+      b: {members: [b_head, b_child], state_code: ID}
+      c: {members: [c_head, c_child], state_code: ID}
+  output:
+    id_health_insurance_premiums_medical_deduction: [2_500, 2_500, 2_500]
+    id_health_insurance_premiums_itemized_overlap: [1_000, 600, 0]
+    id_health_insurance_premiums_subtraction: [0, 400, 1_000]
+    id_taxable_income: [27_500, 27_100, 26_500]
+    id_income_tax_before_non_refundable_credits: [947.534, 926.334, 894.534]
+
+- name: Supplied Schedule A exclusions preserve the spouse's premiums when Form 7206 includes long-term care
+  # Form 7206 lines 1 and 2. Both heads deduct 1,800 of long-term care.
+  # Form 39R line 1 = 3,000 - (1,800 - 1,800) in a and
+  # 6,000 - (4,800 - 1,800) in b. Line 6 = 12,000 - 7,500 = 4,500.
+  # Line 8 = min(3,000, 4,500), leaving 3,000 - 3,000 = 0.
+  period: 2025
+  input:
+    people:
+      a_head: &care_head
+        age: 55
+        is_tax_unit_head: true
+        is_self_employed: true
+        self_employment_income: 50_000
+        long_term_health_insurance_premiums: 1_800
+        other_medical_expenses: 9_000
+      a_spouse: &care_spouse
+        age: 55
+        is_tax_unit_spouse: true
+        employment_income: 50_000
+        health_insurance_premiums: 3_000
+      b_head: {<<: *care_head, health_insurance_premiums: 3_000}
+      b_spouse: {<<: *care_spouse}
+    tax_units:
+      a: &care_unit
+        members: [a_head, a_spouse]
+        adjusted_gross_income: 100_000
+        standard_deduction: 31_500
+        id_itemized_deductions: 40_000
+        itemized_medical_expenses: 12_000
+        itemized_medical_expenses_is_schedule_a: true
+        itemized_medical_expenses_applied_exclusion: 1_800
+      b:
+        <<: *care_unit
+        members: [b_head, b_spouse]
+        itemized_medical_expenses_applied_exclusion: 4_800
+    households:
+      a: {members: [a_head, a_spouse], state_code: ID}
+      b: {members: [b_head, b_spouse], state_code: ID}
+  output:
+    self_employed_health_insurance_ald_long_term_care_part: [1_800, 0, 1_800, 0]
+    id_qualified_health_insurance_premiums: [3_000, 3_000]
+    id_health_insurance_premiums_medical_deduction: [4_500, 4_500]
+    id_health_insurance_premiums_itemized_overlap: [3_000, 3_000]
+    id_health_insurance_premiums_subtraction: [0, 0]
+
+- name: Form 39R counts premiums reported only on the parent's return
+  # Line 6 = 10,425 - 7.5% of 99,000 = 3,000. Line 8 takes 2,000.
+  # Tax = 5.3% of (99,000 - 40,000 - 9,622).
+  period: 2025
+  absolute_error_margin: 0.001
+  input: &review_parent
+    people:
+      head: {age: 35, is_tax_unit_head: true, employment_income: 99_000}
+      child: {age: 16, is_tax_unit_dependent: true}
+    tax_units:
+      unit: &review_unit
+        members: [head, child]
+        id_qualified_health_insurance_premiums: 2_000
+        itemized_medical_expenses: 10_425
+        itemized_medical_expenses_is_schedule_a: true
+        id_itemized_deductions: 40_000
+    households:
+      home: {members: [head, child], state_code: ID}
+  output:
+    id_health_insurance_premiums_medical_deduction: 3_000
+    id_health_insurance_premiums_itemized_overlap: 2_000
+    id_health_insurance_premiums_subtraction: 0
+    id_income_tax_before_non_refundable_credits: 2_617.034
+
+- name: Standard deduction wins a tie after removing the double deduction
+  # 15,750 + 1,000 = 16,750. Tax = 5.3% of (80,000 - 16,750 - 4,811).
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      filer: {age: 35, employment_income: 80_000}
+    tax_units:
+      unit:
+        members: [filer]
+        id_qualified_health_insurance_premiums: 1_000
+        itemized_medical_expenses: 7_000
+        itemized_medical_expenses_is_schedule_a: true
+        id_itemized_deductions: 16_750
+    households:
+      home: {members: [filer], state_code: ID}
+  output:
+    id_itemizes: false
+    id_health_insurance_premiums_subtraction: 1_000
+    id_income_tax_before_non_refundable_credits: 3_097.267
+
+- name: A self-employed spouse's long-term care exclusion leaves the other spouse's health premiums on line 1
+  # The entire 1,000 exclusion is long-term care. Line 8 uses all
+  # 1,000 of the other spouse's health premiums.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      head:
+        age: 55
+        is_tax_unit_head: true
+        is_self_employed: true
+        self_employment_income: 50_000
+        long_term_health_insurance_premiums: 1_000
+      spouse:
+        age: 55
+        is_tax_unit_spouse: true
+        employment_income: 50_000
+        health_insurance_premiums: 1_000
+    tax_units:
+      unit:
+        members: [head, spouse]
+        itemized_medical_expenses: 12_000
+        itemized_medical_expenses_is_schedule_a: true
+        itemized_medical_expenses_applied_exclusion: 1_000
+        id_itemized_deductions: 40_000
+    households:
+      home: {members: [head, spouse], state_code: ID}
+  output:
+    id_health_insurance_premiums_itemized_overlap: 1_000
+    id_health_insurance_premiums_subtraction: 0
+    id_income_tax_before_non_refundable_credits: 1_947.86
+
+- name: The 2024 Form 39R worksheet removes the parent's duplicate deduction
+  # Line 6 = 10,425 - 7.5% of 99,000 = 3,000. The full 2,000 fits, so
+  # line 8 = min(2,000, 3,000) = 2,000 and the subtraction is zero.
+  # Tax = (99,000 - 40,000 - 9,346) * 5.695%, up 2,000 * 5.695% = 113.90.
+  period: 2024
+  absolute_error_margin: 0.001
+  input: {<<: *review_parent}
+  output:
+    id_health_insurance_premiums_medical_deduction: 3_000
+    id_health_insurance_premiums_itemized_overlap: 2_000
+    id_health_insurance_premiums_subtraction: 0
+    id_income_tax_before_non_refundable_credits: 2_827.7953
+
+- name: An unmarked subtotal without an exclusion keeps the parent's full subtraction
+  period: 2025
+  input:
+    <<: *review_parent
+    tax_units:
+      unit: {<<: *review_unit, itemized_medical_expenses_is_schedule_a: false}
+  output:
+    id_health_insurance_premiums_itemized_overlap: 0
+    id_health_insurance_premiums_subtraction: 2_000
+
+- name: The parent's 2023 return keeps the earlier treatment
+  period: 2023
+  input: {<<: *review_parent}
+  output:
+    id_health_insurance_premiums_itemized_overlap: 0
+    id_health_insurance_premiums_subtraction: 2_000
+
+- name: Long-term care leaves different amounts for health premiums on each Schedule A
+  # Line 6 = 4,000 - 7.5% of 40,000 = 1,000. Only 0, 100 or 4,000
+  # remains for line 1. Tax = 5.3% of (40,000 - 20,000 - subtraction - 4,811).
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &single_filer {age: 62, is_tax_unit_head: true, employment_income: 40_000}
+      b: {<<: *single_filer}
+      c: {<<: *single_filer}
+    tax_units:
+      a: &single_unit
+        members: [a]
+        id_itemized_deductions: 20_000
+        itemized_medical_expenses: 4_000
+        itemized_medical_expenses_is_schedule_a: true
+        itemized_medical_expenses_long_term_care_premiums: 4_000
+        id_qualified_health_insurance_premiums: 1_000
+      b: {<<: *single_unit, members: [b], itemized_medical_expenses_long_term_care_premiums: 3_900}
+      c: {<<: *single_unit, members: [c], itemized_medical_expenses_long_term_care_premiums: 0}
+    households:
+      a: &single_home {members: [a], state_code: ID}
+      b: {members: [b], state_code: ID}
+      c: {members: [c], state_code: ID}
+  output:
+    id_health_insurance_premiums_medical_deduction: [1_000, 1_000, 1_000]
+    id_health_insurance_premiums_itemized_overlap: [0, 100, 1_000]
+    id_health_insurance_premiums_subtraction: [1_000, 900, 0]
+    id_income_tax_before_non_refundable_credits: [752.017, 757.317, 805.017]
+
+- name: Long-term care fills the single filer's entire subtotal
+  period: 2025
+  absolute_error_margin: 0.001
+  input: &single_return
+    people:
+      a: {<<: *single_filer}
+    tax_units:
+      a: {<<: *single_unit}
+    households:
+      a: {<<: *single_home}
+  output:
+    id_health_insurance_premiums_medical_deduction: 1_000
+    id_health_insurance_premiums_itemized_overlap: 0
+    id_health_insurance_premiums_subtraction: 1_000
+    id_income_tax_before_non_refundable_credits: 752.017
+
+- name: Long-term care leaves the single filer room for 100 of health premiums
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *single_return
+    tax_units:
+      a: {<<: *single_unit, itemized_medical_expenses_long_term_care_premiums: 3_900}
+  output:
+    id_health_insurance_premiums_medical_deduction: 1_000
+    id_health_insurance_premiums_itemized_overlap: 100
+    id_health_insurance_premiums_subtraction: 900
+    id_income_tax_before_non_refundable_credits: 757.317
+
+- name: The single filer's full Idaho total fits without long-term care
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *single_return
+    tax_units:
+      a: {<<: *single_unit, itemized_medical_expenses_long_term_care_premiums: 0}
+  output:
+    id_health_insurance_premiums_medical_deduction: 1_000
+    id_health_insurance_premiums_itemized_overlap: 1_000
+    id_health_insurance_premiums_subtraction: 0
+    id_income_tax_before_non_refundable_credits: 805.017
+
+- name: Only bills paid by the parent reduce the space for health premiums
+  # Line 6 = 7,000 - 4,500 = 2,500. The parent pays 7,000 or 6,600,
+  # leaving 0 or 400. Without a breakdown the full 1,000 still fits.
+  # Tax = 5.3% of (27,500 - 1,000 + overlap - 9,622).
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a_head: {<<: *total_head}
+      a_child: {<<: *total_child, other_medical_expenses: 7_000}
+      b_head: {<<: *total_head}
+      b_child: {<<: *total_child, other_medical_expenses: 7_000}
+      c_head: {<<: *total_head}
+      c_child: {<<: *total_child}
+    tax_units:
+      a: {<<: *total_unit, tax_unit_dependent_paid_other_medical_expenses: 0}
+      b:
+        <<: *total_unit
+        members: [b_head, b_child]
+        tax_unit_dependent_paid_other_medical_expenses: 400
+      c: {<<: *total_unit, members: [c_head, c_child]}
+    households:
+      a: {members: [a_head, a_child], state_code: ID}
+      b: {members: [b_head, b_child], state_code: ID}
+      c: {members: [c_head, c_child], state_code: ID}
+  output:
+    id_health_insurance_premiums_medical_deduction: [2_500, 2_500, 2_500]
+    id_health_insurance_premiums_itemized_overlap: [0, 400, 1_000]
+    id_health_insurance_premiums_subtraction: [1_000, 600, 0]
+    id_income_tax_before_non_refundable_credits: [894.534, 915.734, 947.534]
+
+- name: The 2024 worksheet keeps Form 7206 long-term care separate from medical premiums
+  period: 2024
+  input:
+    people:
+      head: {<<: *care_head}
+      spouse: {<<: *care_spouse}
+    tax_units:
+      unit:
+        <<: *care_unit
+        members: [head, spouse]
+        # At age 55 only 1,760 of the 1,800 paid qualifies in 2024.
+        itemized_medical_expenses_applied_exclusion: 1_760
+    households:
+      home: {members: [head, spouse], state_code: ID}
+  output:
+    id_health_insurance_premiums_itemized_overlap: 3_000
+    id_health_insurance_premiums_subtraction: 0
+
+- name: A positive exclusion identifies the 2024 subtotal and is already reflected in it
+  # The remaining 100 is net of the 500 exclusion.
+  period: 2024
+  input:
+    <<: *single_return
+    tax_units:
+      a:
+        <<: *single_unit
+        itemized_medical_expenses_is_schedule_a: false
+        itemized_medical_expenses_applied_exclusion: 500
+        itemized_medical_expenses_long_term_care_premiums: 3_900
+  output:
+    id_health_insurance_premiums_itemized_overlap: 100
+    id_health_insurance_premiums_subtraction: 900

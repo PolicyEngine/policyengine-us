@@ -126,16 +126,16 @@
 
 # --- Edge Cases ---
 
-- name: Case 6, income just below 85% SMI threshold, eligible.
+- name: Case 6, January income above the July 2024 two-person SMI limit is ineligible.
   period: 2025-01
   input:
     people:
       person1:
         age: 30
         employment_income: 84_724
-        # 2025 NH SMI family of 2: $146,582 * 0.68 = $99,675.76/yr
-        # 85% SMI = $84,724.40/yr = $7,060.37/mo
-        # $84,724/yr = $7,060.33/mo <= $7,060.37 → eligible
+        # January 2025 still uses the July 2024 four-person median of $133,449.
+        # The two-person limit is $133,449 * 0.68 * 0.85 = $77,133.52.
+        # $84,724 exceeds that limit, so the family fails the income test.
       person2:
         age: 5
     spm_units:
@@ -146,7 +146,7 @@
         members: [person1, person2]
         state_code: NH
   output:
-    nh_ccap_income_eligible: true
+    nh_ccap_income_eligible: false
 
 - name: Case 7, income just above 85% SMI threshold, ineligible.
   period: 2025-01
@@ -226,3 +226,285 @@
         state_code: NH
   output:
     nh_ccap_income_eligible: true
+
+- name: July 2025, Case 6, income just below 85% SMI threshold, eligible.
+  period: 2025-07
+  input:
+    people:
+      person1:
+        age: {2025: 30}
+        employment_income: {2025: 84_724}
+        # 2025 NH SMI family of 2: $146,582 * 0.68 = $99,675.76/yr
+        # 85% SMI = $84,724.40/yr = $7,060.37/mo
+        # $84,724/yr = $7,060.33/mo <= $7,060.37 → eligible
+      person2:
+        age: {2025: 5}
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2025: NH}
+  output:
+    nh_ccap_income_eligible: true
+
+- name: July 2025, Case 7, income just above 85% SMI threshold, ineligible.
+  period: 2025-07
+  input:
+    people:
+      person1:
+        age: {2025: 30}
+        employment_income: {2025: 84_725}
+        # $84,725/yr = $7,060.42/mo > $7,060.37 → ineligible
+      person2:
+        age: {2025: 5}
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2025: NH}
+  output:
+    nh_ccap_income_eligible: false
+
+- name: The July two-person income limit still applies in October.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input: &licensed_care_household
+    people:
+      parent: &working_parent
+        age: {2026: 28}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 90_245}
+      child: &four_year_old
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 40}
+        nh_ccap_provider_type: {2026: LICENSED_CENTER}
+        pre_subsidy_childcare_expenses: {2026: 18_720}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: NH}
+  output:
+    # Both months use $152,580 * 0.68 * 0.85 = $88,191.24.
+    nh_ccap_income_eligible: {2026-09: false, 2026-10: false}
+    nh_ccap: {2026-09: 0, 2026-10: 0}
+
+- name: Income at the six-person state median income limit is eligible.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    <<: *licensed_care_household
+    people:
+      parent:
+        <<: *working_parent
+        employment_income: {2026: 171_194.76}
+      child: *four_year_old
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_size: {2026: 6}
+  output:
+    # $152,580 * 1.32 * 0.85 = $171,194.76 a year, or $14,266.23 a month.
+    nh_ccap_income_eligible: true
+    # ($280 - $14,266.23 * 0.07 / 4.33) * 52 / 12 = $213.93.
+    nh_ccap: 213.93
+
+- name: Split wages ten cents below, at and above the four-person SMI limit.
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 35}}
+      spouse: {age: {2026: 36}, employment_income: {2026: 126692.84}}
+      child1: {age: {2026: 4}}
+      child2: {age: {2026: 2}}
+    spm_units:
+      family: {members: [parent, spouse, child1, child2], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, spouse, child1, child2], state_code: {2026: NH}}
+    axes:
+      - - name: employment_income
+          period: 2026
+          min: 3000.06
+          max: 3000.26
+          count: 3
+  output:
+    # $3,000.16 + $126,692.84 = $152,580 * 0.85 = $129,693, inclusive.
+    nh_ccap_income_eligible: [true, true, false]
+
+- name: Split wages ten cents below, at and above the six-person SMI limit.
+  period: 2026-07
+  input:
+    people:
+      first: {age: {2026: 35}}
+      second: {age: {2026: 36}, employment_income: {2026: 90000}}
+    households:
+      home: {members: [first, second], state_code: {2026: NH}}
+    spm_units:
+      family: {members: [first, second], spm_unit_size: {2026: 6}}
+    axes:
+      - - name: employment_income
+          period: 2026
+          min: 81194.66
+          max: 81194.86
+          count: 3
+  output:
+    # $81,194.76 + $90,000 = $152,580 * 1.32 * 0.85 = $171,194.76.
+    nh_ccap_income_eligible: [true, true, false]
+
+- name: The four-person income limit increases on July 1, 2025.
+  period: 2025-07
+  input:
+    people:
+      parent: {age: {2025: 35}, employment_income: {2025: 124_000}}
+      spouse: {age: {2025: 36}}
+      child: {age: {2025: 4}}
+      sibling: {age: {2025: 8}}
+    households:
+      home: {members: [parent, spouse, child, sibling], state_code: {2025: NH}}
+    spm_units:
+      family: {members: [parent, spouse, child, sibling]}
+  output:
+    # 85% of $133,449 in June and $146,582 in July.
+    nh_ccap_income_eligible: {2025-06: false, 2025-07: true}
+
+- name: The four-person limit uses the FY 2024 median in February and December.
+  period: 2024-02
+  input:
+    people:
+      parent: {age: {2024: 35}}
+      spouse: {age: {2024: 36}}
+      child: {age: {2024: 4}}
+      sibling: {age: {2024: 8}}
+    households:
+      home: {members: [parent, spouse, child, sibling], state_code: {2024: NH}}
+    spm_units:
+      family: {members: [parent, spouse, child, sibling]}
+    axes:
+      - - name: employment_income
+          period: 2024
+          min: 113000
+          max: 120000
+          count: 8
+  output:
+    # $133,449 * 0.85 = $113,431.65. Only $113,000 qualifies.
+    nh_ccap_income_eligible:
+      2024-02: [true, false, false, false, false, false, false, false]
+      2024-12: [true, false, false, false, false, false, false, false]
+
+- name: Before 2024 a high-income parent still faces the income test.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 100_000
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 40
+        nh_ccap_provider_type: LICENSED_CENTER
+        pre_subsidy_childcare_expenses: 18_720
+    spm_units:
+      family: {members: [parent, child]}
+    tax_units:
+      return: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NH}
+  output:
+    # $100,000 exceeds $124,902 * 0.68 * 0.85, so no $280 * 52 benefit.
+    nh_ccap_countable_income: 100_000
+    nh_ccap: 0
+
+- name: Six people with split earnings one cent around the July limit.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: {2026: 30}, weekly_hours_worked_before_lsr: {2026: 40}}
+      second: {age: {2026: 32}, employment_income: {2026: 80_000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      child: *four_year_old
+      a: {age: {2026: 8}}
+      b: {age: {2026: 9}}
+      c: {age: {2026: 10}}
+    spm_units:
+      family: {members: [first, second, child, a, b, c]}
+    tax_units:
+      return: {members: [first, second, child, a, b, c]}
+    households:
+      home: {members: [first, second, child, a, b, c], state_code: {2026: NH}}
+    axes:
+      - - name: employment_income
+          period: 2026
+          min: 91194.75
+          max: 91194.77
+          count: 3
+  output:
+    # $91,194.76 + $80,000 = $152,580 * 1.32 * 85%. One cent more loses
+    # ($280 - $14,266.23 * 7% / 4.33) * 52 / 12 * 6 = $1,283.57 July-December.
+    nh_ccap_income_eligible: [true, true, false]
+    nh_ccap: [213.93, 213.93, 0]
+
+- name: One monthly override leaves another family's split wages intact.
+  period: 2026-07
+  input:
+    people:
+      first: &earner {age: {2026: 35}, employment_income: {2026: 91194.77}}
+      second: &other {age: {2026: 36}, employment_income: {2026: 80000}}
+      third: *earner
+      fourth: *other
+    spm_units:
+      reported:
+        members: [first, second]
+        spm_unit_size: {2026: 6}
+        nh_ccap_countable_income: {2026-07: 14266.23}
+      calculated: {members: [third, fourth], spm_unit_size: {2026: 6}}
+    households:
+      one: {members: [first, second], state_code: {2026: NH}}
+      two: {members: [third, fourth], state_code: {2026: NH}}
+    tax_units:
+      one: {members: [first, second]}
+      two: {members: [third, fourth]}
+  output:
+    # $14,266.23 * 12 = $171,194.76. Only the calculated unit is $0.01 over.
+    nh_ccap_income_eligible: [true, false]
+
+- name: One enrolled preschooler and an unused slot at $128,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        <<: *working_parent
+        employment_income: {2026: 128_000}
+      spouse:
+        age: 35
+        weekly_hours_worked_before_lsr: 40
+      child: *four_year_old
+      sibling:
+        age: 8
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+    spm_units:
+      family: {members: [parent, spouse, child, sibling]}
+    tax_units:
+      return: {members: [parent, spouse, child, sibling]}
+    households:
+      home: {members: [parent, spouse, child, sibling], state_code: NH}
+  output:
+    # $146,582 * 85% < $128,000 < $152,580 * 85%. Only July-December pay.
+    # The unused slot takes no share. ($280 - $128,000 / 12 * 7% / 4.33) * 26.
+    nh_ccap: 2_796.55

@@ -47,3 +47,17 @@
       92652.12]
   output:
     al_liheap_income_band: [1, 2, 2, 3, 1, 2, 2, 3]
+
+# FY2027 plan 2.5 prints one-person bands of $0-$665, $666-$1,331 and $1,332-$1,995 a month:
+# 665 x 12 = 7,980 and 1,331 x 12 = 15,972.
+# https://liheapch.acf.gov/docs/2027/state-plans/AL_Plan_2027.pdf#page=9
+- name: Case 4, FY2027 one-person band tops follow the 2026 guideline.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [AL, AL, AL, AL]
+    heating_type: [PROPANE, PROPANE, PROPANE, PROPANE]
+    al_liheap_household_size: [1, 1, 1, 1]
+    al_liheap_countable_income: [7_980, 7980.12, 15_972, 15972.12]
+  output:
+    al_liheap_income_band: [1, 2, 2, 3]

@@ -43,11 +43,10 @@ class ms_liheap_eligible(Variable):
         # Rule 6.1 A requires an obligation to pay an energy bill: the main heating
         # fuel, electricity, or energy included in the rent.
         heat_in_rent = spm_unit("heat_expense_included_in_rent", period)
-        responsible = (
-            (spm_unit("heating_expense", period) > 0)
-            | (spm_unit("pre_subsidy_electricity_expense", period) > 0)
-            | heat_in_rent
+        separately_billed = (spm_unit("heating_expense", period) > 0) | (
+            spm_unit("pre_subsidy_electricity_expense", period) > 0
         )
+        responsible = separately_billed | heat_in_rent
         subsidized = spm_unit(
             "receives_housing_assistance", period
         ) | spm_unit.household("is_in_public_housing", period)
@@ -56,8 +55,12 @@ class ms_liheap_eligible(Variable):
         # landlord evidence that the utility is "an undesignated portion of the
         # rent". The FY2026 plan (page 9) names public or subsidized housing
         # residents whose rent includes utilities and who are not billed
-        # separately for energy, in an incomplete sentence. Both are read as:
-        # subsidized housing qualifies only with separately billed energy, and
-        # the landlord-evidence route is for unsubsidized renters.
+        # separately for energy, in an incomplete sentence. We require a
+        # separate bill in subsidized housing and accept landlord evidence
+        # for unsubsidized renters.
         housing_eligible = ~subsidized | ~heat_in_rent
+        # Under Rule 6.1 A a separate bill qualifies a subsidized household
+        # even when its rent includes heat.
+        if period.start.year >= 2026:
+            housing_eligible = housing_eligible | separately_billed
         return (size > 0) & income_eligible & has_adult & responsible & housing_eligible

@@ -1,0 +1,67 @@
+- name: Pregnancy proof first obtained in October affects October only.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        current_pregnancies: 1
+        ne_child_care_subsidy_verified_unborn_children: {2026-10: 1}
+      infant:
+        age: 0
+    households:
+      home:
+        members: [parent, infant]
+        state_code: NE
+  output:
+    # September uses the two-person 2025 FPG of $21,150 / 12 and
+    # the FY 2026 two-person SMI of $118,162 * 0.68 / 12.
+    # October uses $27,320 / 12 and $121,844 * 0.84 / 12 for three.
+    # November returns to two: $21,640 / 12 and $121,844 * 0.68 / 12.
+    ne_child_care_subsidy_fpg: {2026-09: 1_762.50, 2026-10: 2_276.67, 2026-11: 1_803.33}
+    ne_child_care_subsidy_smi: {2026-09: 6_695.85, 2026-10: 8_529.08, 2026-11: 6_904.49}
+
+- name: February 2017 is the first month to count a verified unborn child.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        ne_child_care_subsidy_verified_unborn_children: {2017-01: 1, 2017-02: 1}
+      infant:
+        age: 0
+    households:
+      home:
+        members: [parent, infant]
+        state_code: NE
+  output:
+    # The January 9 revision first applies at the February month start.
+    # Both months use the 2016 table: $16,020 / 12 and $20,160 / 12.
+    ne_child_care_subsidy_fpg: {2017-01: 1_335, 2017-02: 1_680}
+
+- name: Verified unborn children are added and negative inputs cannot offset them.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult_a:
+        age: {2026: 30}
+        ne_child_care_subsidy_verified_unborn_children: 2
+      adult_b:
+        age: {2026: 30}
+        ne_child_care_subsidy_verified_unborn_children: 1
+      child:
+        age: {2026: 4}
+        ne_child_care_subsidy_verified_unborn_children: -1
+    households:
+      home:
+        members: [adult_a, adult_b, child]
+        state_code: {2026: NE}
+  output:
+    # 3 born + 2 + 1 + max(-1, 0) = 6.
+    # ($15,960 + 5 * $5,680) / 12 and $121,844 * 1.32 / 12.
+    ne_child_care_subsidy_fpg: 3_696.67
+    ne_child_care_subsidy_smi: 13_402.84
+    ne_child_care_subsidy_income_eligible: true
+    ne_child_care_subsidy_family_fee: 0

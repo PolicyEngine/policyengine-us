@@ -11,3 +11,6 @@ class stock_assets(Variable):
     definition_period = YEAR
     uprating = "gov.bls.cpi.cpi_u"
     reference = "https://secure.ssa.gov/poms.nsf/lnx/0501140220"
+
+    # Preserve cents in asset balances around million-dollar limits.
+    dtype = np.float64

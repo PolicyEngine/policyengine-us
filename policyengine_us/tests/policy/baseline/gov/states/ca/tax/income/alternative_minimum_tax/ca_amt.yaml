@@ -64,12 +64,12 @@
     ca_amt_exemption: 0
     ca_non_refundable_credits: 0
   output:
-    # Proposition 3 keeps the rates above 9.3% in 2031, so regular tax is 100,808.08
+    # Proposition 3 keeps the rates above 9.3% in 2031, so regular tax is 100,821.55
     # (see ca_income_tax_before_credits.yaml). Tentative minimum tax .07 x 1,400,000
     # = 98,000 is lower, so AMT is 0.
-    ca_income_tax_before_credits: 100_808.08
+    ca_income_tax_before_credits: 100_821.55
     ca_amt: 0
-    ca_income_tax_before_refundable_credits: 100_808.08
+    ca_income_tax_before_refundable_credits: 100_821.55
 
 - name: AMT stacks on the 2031 regular tax for a single filer with $1.6 million of AMTI
   period: 2031
@@ -82,10 +82,10 @@
     ca_amt_exemption: 0
     ca_non_refundable_credits: 0
   output:
-    # Tentative minimum tax .07 x 1,600,000 = 112,000; regular tax 100,808.08,
-    # so AMT is 112,000 - 100,808.08 = 11,191.92 and total tax is 112,000.
-    ca_income_tax_before_credits: 100_808.08
-    ca_amt: 11_191.92
+    # Tentative minimum tax .07 x 1,600,000 = 112,000; regular tax 100,821.55,
+    # so AMT is 112,000 - 100,821.55 = 11,178.45 and total tax is 112,000.
+    ca_income_tax_before_credits: 100_821.55
+    ca_amt: 11_178.45
     ca_income_tax_before_refundable_credits: 112_000
 
 
@@ -140,3 +140,23 @@
     ca_taxable_income: 104_000
     ca_pre_exemption_amti: 200_000
     ca_amti: 200_000
+
+# Line 18 restores ($300,000 - $252,203) × 6% = $2,867.82. Taxable income is
+# $152,867.82. Schedule X tax is $3,201.97 + 9.3% × ($152,867.82 - $72,724) =
+# $10,655.35. AMTI is $300,000 after adding back the $150,000 in property taxes.
+# Exemption is $61,830 - 25% × ($300,000 - $231,868) = $44,797. AMT is 7% ×
+# ($300,000 - $44,797) - $10,655.35 = $7,208.86.
+- name: Schedule P uses separate California regular tax on line 25
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    state_code: CA
+    age: 40
+    filing_status: HEAD_OF_HOUSEHOLD
+    ca_separate_return: PARTNER_ITEMIZES
+    adjusted_gross_income: 300_000
+    real_estate_taxes: 150_000
+  output:
+    ca_pre_exemption_amti: 300_000
+    ca_amt_exemption: 44_797
+    ca_amt: 7_208.86

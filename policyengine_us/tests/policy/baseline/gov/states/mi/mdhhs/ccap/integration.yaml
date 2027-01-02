@@ -616,11 +616,13 @@
       2026-01: false
       2026-09: false
       2026-10: true
-    # 3,526 < 3,606 <= 3,948 puts one child in the 30 band in January and
-    # September. In October 1,803 < 3,606 <= 3,606 puts the child in the 15 band.
+    # 3,526 < 3,606 <= 3,948 puts one child in the 30 band in January. From April
+    # 2026 a child above the income limit isn't an eligible child, so nobody owes
+    # a contribution in September. The payment is 0 either way. In October
+    # 1,803 < 3,606 <= 3,606 puts the child in the 15 band.
     mi_ccap_family_contribution:
       2026-01: 30
-      2026-09: 30
+      2026-09: 0
       2026-10: 15
     # 40 x 2 + 10 = 90 authorized hours. (643.50 - 15) x 26 / 12 = 1,361.75.
     mi_ccap:
@@ -753,6 +755,488 @@
     # Income above the limit ends eligibility, so the payment is 0.
     mi_ccap_income_eligible: false
     mi_ccap_eligible: false
-    # The standalone schedule lookup returns 78 x 1 above the 5,231 band ceiling.
-    mi_ccap_family_contribution: 78
+    # From April 2026 a child above the income limit isn't an eligible child, so
+    # nobody owes the 78 of the band above 5,231. The payment is 0 either way.
+    mi_ccap_family_contribution: 0
     mi_ccap: 0
+
+- name: Only the infant receives care when only the infant has a bill.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 34}
+        employment_income: {2026: 48_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      spouse:
+        age: {2026: 32}
+        weekly_hours_worked_before_lsr: {2026: 20}
+      infant:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        mi_ccap_provider_type: CENTER
+        mi_ccap_star_rating: STAR_1
+        pre_subsidy_childcare_expenses: {2026: 30_000}
+      preschooler:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        mi_ccap_provider_type: CENTER
+        mi_ccap_star_rating: STAR_1
+        pre_subsidy_childcare_expenses: {2026: 0}
+    tax_units:
+      tax_unit:
+        members: [parent, spouse, infant, preschooler]
+    spm_units:
+      spm_unit:
+        members: [parent, spouse, infant, preschooler]
+    households:
+      household:
+        members: [parent, spouse, infant, preschooler]
+        state_code: {2026: MI}
+  output:
+    # Size 4 and $4,000/month give $15 per child per pay period (RFT 270 p. 3).
+    # One child pays $15 x 26 / 12. Monthly benefit is (7.15 x 90 - 15) x 26 / 12.
+    mi_ccap: 1_361.75
+    mi_ccap_family_contribution: 15
+
+- name: Only the foster child qualifies when family income exceeds the limit.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 34}
+        employment_income: {2026: 120_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      spouse:
+        age: {2026: 32}
+        weekly_hours_worked_before_lsr: {2026: 20}
+      infant:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        mi_ccap_provider_type: CENTER
+        mi_ccap_star_rating: STAR_1
+        pre_subsidy_childcare_expenses: {2026: 30_000}
+      preschooler:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        mi_ccap_provider_type: CENTER
+        mi_ccap_star_rating: STAR_1
+        pre_subsidy_childcare_expenses: {2026: 30_000}
+        is_in_foster_care: true
+    tax_units:
+      tax_unit:
+        members: [parent, spouse, infant, preschooler]
+    spm_units:
+      spm_unit:
+        members: [parent, spouse, infant, preschooler]
+    households:
+      household:
+        members: [parent, spouse, infant, preschooler]
+        state_code: {2026: MI}
+  output:
+    # $120,000 / 12 = $10,000 exceeds the size-4 entry limit (RFT 270 p. 3).
+    # The foster preschooler pays $0 and receives $5.05 x 90 x 26 / 12.
+    mi_ccap: 984.75
+    mi_ccap_income_eligible: false
+    mi_ccap_income_waived: true
+    mi_ccap_family_contribution: 0
+
+- name: The infant with care hours carries the pooled bill.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 34}
+        employment_income: {2026: 48_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      spouse:
+        age: {2026: 32}
+        weekly_hours_worked_before_lsr: {2026: 20}
+      infant:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        mi_ccap_provider_type: CENTER
+        mi_ccap_star_rating: STAR_1
+        childcare_hours_per_week: {2026: 40}
+      preschooler:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        mi_ccap_provider_type: CENTER
+        mi_ccap_star_rating: STAR_1
+    tax_units:
+      tax_unit:
+        members: [parent, spouse, infant, preschooler]
+    spm_units:
+      spm_unit:
+        members: [parent, spouse, infant, preschooler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 18_000}
+    households:
+      household:
+        members: [parent, spouse, infant, preschooler]
+        state_code: {2026: MI}
+  output:
+    # The infant's share of the pooled bill is $18,000 / 12 = $1,500 per month.
+    # min(1,500, 7.15 x 90 x 26 / 12) - 15 x 26 / 12 = 1,361.75.
+    mi_ccap: 1_361.75
+    mi_ccap_family_contribution: 15
+
+- name: Missing parent links preserve the higher need across returns.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &separate_returns
+    people:
+      parent: &short_hours
+        person_id: 1
+        age: 30
+        weekly_hours_worked_before_lsr: 5
+        employment_income: 12_000
+      adult: &long_hours
+        person_id: 2
+        age: 55
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 12_000
+      infant: &center_child
+        person_id: 3
+        age: 1
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 30_000
+        # CENTER is the default provider in every month.
+        mi_ccap_star_rating:
+          2026-01: STAR_5
+          2026-02: STAR_5
+          2026-03: STAR_5
+          2026-04: STAR_5
+          2026-05: STAR_5
+          2026-06: STAR_5
+          2026-07: STAR_5
+          2026-08: STAR_5
+          2026-09: STAR_5
+          2026-10: STAR_5
+          2026-11: STAR_5
+          2026-12: STAR_5
+    tax_units:
+      parent_return: {members: [parent, infant]}
+      adult_return: {members: [adult]}
+    marital_units:
+      parent_unit: {members: [parent]}
+      adult_unit: {members: [adult]}
+      infant_unit: {members: [infant]}
+    spm_units:
+      unit: {members: [parent, adult, infant]}
+    households:
+      home: {members: [parent, adult, infant], state_code: MI}
+  output: &higher_need
+    mi_ccap_is_outside_program_group: {2026-10: [false, false, false]}
+    mi_ccap_authorized_hours: {2026-10: 90}
+    mi_ccap: {2026-03: 1_872, 2026-04: 1_872, 2026-10: 1_872, 2026: 22_464}
+
+- name: The excluded grandmother works longer than the infant's parent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *separate_returns
+    people:
+      parent: {<<: *short_hours, parent_1_id: 2}
+      adult: *long_hours
+      infant: {<<: *center_child, parent_1_id: 1, parent_2_id: 91}
+  output:
+    mi_ccap_is_outside_program_group: {2026-10: [false, true, false]}
+    # BEM 710 pp. 1-2. Only the parent's 2 x 5 + 10 hours count from April.
+    mi_ccap_authorized_hours: {2026-03: 90, 2026-04: 20, 2026-10: 20}
+    # BEM 706. The 80 hours of care cap at 20 and pay a 30-hour block.
+    # Five stars waive the contribution. The $2,500 monthly bill exceeds
+    # both 90 x $9.60 x 26 / 12 and 30 x $9.60 x 26 / 12.
+    mi_ccap:
+      2026-03: 1_872
+      2026-04: 624
+      2026-10: 624
+      2026: 11_232  # 3 x 1,872 + 9 x 624
+
+- name: A second resident parent on a separate return supplies the higher need.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *separate_returns
+    people:
+      parent: *short_hours
+      adult: *long_hours
+      infant: {<<: *center_child, parent_1_id: 1, parent_2_id: 2}
+  output: *higher_need
+
+- name: Explicit zero parent IDs and child counts preserve the higher need.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *separate_returns
+    people:
+      parent:
+        <<: *short_hours
+        parent_1_id: 0
+        parent_2_id: 0
+        own_children_in_household: 0
+      adult:
+        <<: *long_hours
+        parent_1_id: 0
+        parent_2_id: 0
+        own_children_in_household: 0
+      infant:
+        <<: *center_child
+        parent_1_id: 0
+        parent_2_id: 0
+        own_children_in_household: 0
+  output: *higher_need
+
+# BEM 703 and 710. Work hours alone cannot measure school or treatment.
+# With 30 high school class hours a week, 2 x 30 + 10 = 70 hours,
+# the 80-hour tier. BEM 706 pays the same 90-hour block as the fallback.
+# 90 x $9.60 x 26 / 12 = $1,872 per month, or 12 x $1,872 = $22,464.
+- name: A full-time student without work keeps the unit maximum.
+  period: 2026
+  absolute_error_margin: 0.0049
+  input: &student_home
+    <<: *separate_returns
+    people: &student_people
+      parent: &student
+        person_id: 1
+        age: 24
+        parent_1_id: 2
+        is_full_time_student: true
+        weekly_hours_worked_before_lsr: 0
+      adult: &grandmother
+        <<: *long_hours
+        age: 50
+        employment_income: 31_200
+        is_full_time_student: false
+      infant: &linked_infant
+        <<: *center_child
+        parent_1_id: 1
+        parent_2_id: 91
+        is_full_time_student: false
+  output: &full_year
+    mi_ccap: {2026-03: 1_872, 2026-04: 1_872, 2026-10: 1_872, 2026: 22_464}
+
+- name: Five hours of work do not measure a student's school hours.
+  period: 2026
+  absolute_error_margin: 0.0049
+  input:
+    <<: *student_home
+    people:
+      <<: *student_people
+      parent: &working_student
+        <<: *student
+        weekly_hours_worked_before_lsr: 5
+        employment_income: 3_900
+  output: *full_year
+
+- name: Five hours of work without school give a 20-hour authorization.
+  period: 2026
+  absolute_error_margin: 0.0049
+  input:
+    <<: *student_home
+    people:
+      <<: *student_people
+      parent: {<<: *working_student, is_full_time_student: false}
+  output: &short_year
+    # 2 x 5 + 10 = 20. The 30-hour block pays 30 x $9.60 x 26 / 12 = $624.
+    mi_ccap: {2026-03: 1_872, 2026-04: 624, 2026: 11_232}  # 3 x $1,872 + 9 x $624
+
+- name: An approved activity with zero work hours keeps the maximum.
+  period: 2026
+  absolute_error_margin: 0.0049
+  input: &approved_home
+    <<: *student_home
+    people:
+      <<: *student_people
+      parent: &no_work {<<: *student, is_full_time_student: false}
+    spm_units:
+      unit: {members: [parent, adult, infant], meets_ccdf_activity_test: true}
+  output: *full_year
+
+- name: Positive work hours count even with the activity test entered.
+  period: 2026
+  absolute_error_margin: 0.0049
+  input:
+    <<: *approved_home
+    people:
+      <<: *student_people
+      parent: {<<: *no_work, weekly_hours_worked_before_lsr: 0.01}
+  # ceil(2 x 0.01 + 10) = 11, the 20-hour tier and the 30-hour block.
+  output: *short_year
+
+- name: Protective services without work keep the maximum.
+  period: 2026
+  absolute_error_margin: 0.0049
+  input:
+    <<: *student_home
+    people:
+      <<: *student_people
+      parent: {<<: *no_work, receives_or_needs_protective_services: true}
+  output: *full_year
+
+- name: An adult dependent supplies 2 x 36 + 10 = 82 hours for the 90-hour tier.
+  period: 2026
+  absolute_error_margin: 0.0049
+  input: &dependent_home
+    people: &dependent_people
+      first: &first
+        person_id: 1
+        age: 20
+        weekly_hours_worked_before_lsr: 5
+        employment_income: 4_500
+        own_children_in_household: 1
+        is_full_time_student: false
+      second: &dependent
+        person_id: 2
+        parent_1_id: 3
+        age: 18
+        is_tax_unit_dependent: true
+        weekly_hours_worked_before_lsr: 36
+        employment_income: 28_080
+        own_children_in_household: 1
+        is_full_time_student: false
+      relative: &relative
+        <<: *grandmother
+        person_id: 3
+        age: 47
+        employment_income: 31_000
+        own_children_in_household: 1
+      child: &child {<<: *linked_infant, person_id: 4, parent_2_id: 2}
+    tax_units:
+      first_return: {members: [first, child]}
+      relative_return: {members: [relative, second]}
+    marital_units:
+      first_unit: {members: [first]}
+      second_unit: {members: [second]}
+      relative_unit: {members: [relative]}
+      child_unit: {members: [child]}
+    families:
+      family: {members: [first, second, relative, child]}
+    spm_units:
+      group: {members: [first, second, relative, child]}
+    households:
+      house: {members: [first, second, relative, child], state_code: MI}
+  output: *full_year
+
+- name: A dependent parent and grandmother both work 26 hours.
+  period: 2026
+  absolute_error_margin: 0.0049
+  input:
+    <<: *dependent_home
+    people:
+      <<: *dependent_people
+      second: {<<: *dependent, weekly_hours_worked_before_lsr: 26}
+      relative: {<<: *relative, weekly_hours_worked_before_lsr: 26}
+  # 2 x 26 + 10 = 62, the 80-hour tier and the 90-hour block.
+  output: *full_year
+
+- name: A dependent parent and grandmother both work 16 hours.
+  period: 2026
+  absolute_error_margin: 0.0049
+  input:
+    <<: *dependent_home
+    people:
+      <<: *dependent_people
+      second: &sixteen {<<: *dependent, weekly_hours_worked_before_lsr: 16}
+      relative: {<<: *relative, weekly_hours_worked_before_lsr: 16}
+  output:
+    # 2 x 16 + 10 = 42. The 60-hour block pays 60 x $9.60 x 26 / 12 = $1,248.
+    mi_ccap: {2026: 14_976}  # 12 x $1,248
+
+- name: A dependent parent's 16 hours replace the grandmother's 40 from April.
+  period: 2026
+  absolute_error_margin: 0.0049
+  input:
+    <<: *dependent_home
+    people:
+      <<: *dependent_people
+      second: *sixteen
+  output:
+    mi_ccap: {2026: 16_848}  # 3 x $1,872 + 9 x $1,248
+
+- name: Missing hours for a second parent keep the maximum.
+  period: 2026
+  absolute_error_margin: 0.0049
+  input: &three_returns
+    <<: *dependent_home
+    people: &three_people
+      first: {<<: *first, age: 32, parent_1_id: 3, employment_income: 4_200}
+      second: &other_parent
+        person_id: 2
+        age: 30
+        employment_income: 28_000
+        is_full_time_student: false
+      relative: {<<: *relative, age: 58, employment_income: 30_000}
+      child: *child
+    tax_units:
+      first_return: {members: [first, child]}
+      second_return: {members: [second]}
+      relative_return: {members: [relative]}
+    spm_units:
+      group: {members: [first, second, relative, child], meets_ccdf_activity_test: true}
+  output: *full_year
+
+- name: Both parents report five hours on separate returns.
+  period: 2026
+  absolute_error_margin: 0.0049
+  input:
+    <<: *three_returns
+    people:
+      <<: *three_people
+      second: {<<: *other_parent, weekly_hours_worked_before_lsr: 5}
+  output: *short_year
+
+- name: The second parent reports 40 hours on a separate return.
+  period: 2026
+  absolute_error_margin: 0.0049
+  input:
+    <<: *three_returns
+    people:
+      <<: *three_people
+      second: {<<: *other_parent, weekly_hours_worked_before_lsr: 40}
+  output: *full_year
+
+- name: The student and dependent parent each keep their own authorization.
+  period: 2026
+  absolute_error_margin: 0.0049
+  input:
+    people:
+      <<: *student_people
+      first: {<<: *first, person_id: 11}
+      second: {<<: *dependent, person_id: 12, parent_1_id: 13}
+      relative: {<<: *relative, person_id: 13}
+      child: {<<: *child, person_id: 14, parent_1_id: 11, parent_2_id: 12}
+    tax_units:
+      parent_return: {members: [parent, infant]}
+      adult_return: {members: [adult]}
+      first_return: {members: [first, child]}
+      relative_return: {members: [relative, second]}
+    marital_units:
+      parent_unit: {members: [parent]}
+      adult_unit: {members: [adult]}
+      infant_unit: {members: [infant]}
+      first_unit: {members: [first]}
+      second_unit: {members: [second]}
+      relative_unit: {members: [relative]}
+      child_unit: {members: [child]}
+    families:
+      one: {members: [parent, adult, infant]}
+      two: {members: [first, second, relative, child]}
+    spm_units:
+      unit: {members: [parent, adult, infant]}
+      group: {members: [first, second, relative, child]}
+    households:
+      home: {members: [parent, adult, infant], state_code: MI}
+      house: {members: [first, second, relative, child], state_code: MI}
+  output:
+    mi_ccap: [22_464, 22_464]

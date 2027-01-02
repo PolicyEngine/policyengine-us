@@ -1,8 +1,9 @@
 description: The United States limits the lawfully residing children and pregnant individuals option to these immigration statuses under the Medicaid program and the Children's Health Insurance Program.
 # CMS treats qualified aliens and other lawfully present noncitizens, including
-# Temporary Protected Status holders, as lawfully residing, and excludes Deferred
-# Action for Childhood Arrivals recipients. Section 71109 of Public Law 119-21
-# leaves this option unchanged.
+# Temporary Protected Status holders and people maintaining valid nonimmigrant
+# status, as lawfully residing, and excludes Deferred Action for Childhood
+# Arrivals recipients. Pending asylum applicants have separate rules under
+# SHO #10-006. Section 71109 of Public Law 119-21 leaves this option unchanged.
 values:
   2009-04-01:
     - LEGAL_PERMANENT_RESIDENT
@@ -12,13 +13,22 @@ values:
     - CUBAN_HAITIAN_ENTRANT
     - CONDITIONAL_ENTRANT
     - PAROLED_ONE_YEAR
+    # The state option continues to cover both groups under 8 U.S.C.
+    # 1641(c) without a wait (CMS SHO #26-001, table 1, pp. 25-26).
+    - QUALIFIED_BATTERED_NONCITIZEN
+    - T_STATUS_OR_PRIMA_FACIE_APPLICATION
     - TPS
+    - NONIMMIGRANT
 
 metadata:
   unit: list
   period: year
   label: Medicaid and CHIP lawfully residing option immigration statuses
   reference:
+    - title: 8 U.S.C. 1641(c) - Battered noncitizens and T status or prima facie applications
+      href: https://uscode.house.gov/us/usc/t8/s1641/#c
+    - title: "CMS SHO #26-001, table 1, pages 25-26"
+      href: https://www.medicaid.gov/federal-policy-guidance/downloads/sho26001.pdf#page=25
     - title: 42 U.S.C. 1396b(v)(4)(A)
       href: https://uscode.house.gov/us/usc/t42/s1396b/#v-4-A
     - title: Public Law 111-3, section 3(a)

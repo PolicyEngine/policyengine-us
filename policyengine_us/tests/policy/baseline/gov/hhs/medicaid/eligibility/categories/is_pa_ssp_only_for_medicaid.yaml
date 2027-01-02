@@ -74,3 +74,416 @@
     # A dollar of SSP each month accompanies reported federal SSI.
     is_pa_ssp_only_for_medicaid: false
     is_ssi_recipient_for_medicaid: true
+
+# POMS SI 01415.058 K.2.b NOTE: "Apply the payment level for couples in
+# Pennsylvania's PCBHs only in the month they move into the PCBH. You must
+# regard them as individual recipients in the month following the month of
+# move." Each spouse's own income is tested against 994 + 639.30 = 1,633.30.
+- name: PA couple living in a personal care home is tested spouse by spouse
+  period: 2026
+  input:
+    people:
+      husband: {age: 72, taxable_private_pension_income: 20_400, pa_ssp_care_home: {2025-12: PERSONAL_CARE, 2026: PERSONAL_CARE}}
+      wife: {age: 69, taxable_private_pension_income: 13_200, pa_ssp_care_home: {2025-12: PERSONAL_CARE, 2026: PERSONAL_CARE}}
+      domiciliary_husband: {age: 72, taxable_private_pension_income: 20_400, pa_ssp_care_home: DOMICILIARY_CARE}
+      domiciliary_wife: {age: 69, taxable_private_pension_income: 13_200, pa_ssp_care_home: DOMICILIARY_CARE}
+      single_neighbor: {age: 72, taxable_private_pension_income: 19_680, pa_ssp_care_home: PERSONAL_CARE}
+    marital_units:
+      m1: {members: [husband, wife]}
+      m2: {members: [domiciliary_husband, domiciliary_wife]}
+      m3: {members: [single_neighbor]}
+    tax_units:
+      t1: {members: [husband, wife]}
+      t2: {members: [domiciliary_husband, domiciliary_wife]}
+      t3: {members: [single_neighbor]}
+    households:
+      h1: {members: [husband, wife], state_code: PA}
+      h2: {members: [domiciliary_husband, domiciliary_wife], state_code: PA}
+      h3: {members: [single_neighbor], state_code: PA}
+  output:
+    # Personal care: 1,700 - 20 = 1,680 > 1,633.30; 1,100 - 20 = 1,080 < 1,633.30.
+    # Domiciliary care keeps the couple rate: 2,800 - 20 = 2,780 < 1,491 + 1,347.40.
+    # Single neighbor: 1,640 - 20 = 1,620 < 1,633.30.
+    is_pa_ssp_only_for_medicaid: [false, true, true, true, true]
+    medicaid_category:
+      [NONE, SSI_RECIPIENT, SSI_RECIPIENT, SSI_RECIPIENT, SSI_RECIPIENT]
+    is_medicaid_eligible: [false, true, true, true, true]
+
+- name: PA personal care home couples entered for the year alone, to the cent
+  period: 2026
+  input:
+    people:
+      # 12 * (1,633.30 + 20) = 19,839.60. Income must be less than the total.
+      below: {age: 70, taxable_private_pension_income: 19_839.59, pa_ssp_care_home: PERSONAL_CARE}
+      below_spouse: {age: 70, taxable_private_pension_income: 13_200, pa_ssp_care_home: PERSONAL_CARE}
+      exact: {age: 70, taxable_private_pension_income: 19_839.60, pa_ssp_care_home: PERSONAL_CARE}
+      exact_spouse: {age: 70, taxable_private_pension_income: 13_200, pa_ssp_care_home: PERSONAL_CARE}
+      # 10,000.01 + 9,839.58 = 19,839.59 and 10,000.01 + 9,839.59 = 19,839.60.
+      two_below: {age: 70, taxable_private_pension_income: 9_839.58, social_security_retirement: 10_000.01, pa_ssp_care_home: PERSONAL_CARE}
+      two_exact: {age: 70, taxable_private_pension_income: 9_839.59, social_security_retirement: 10_000.01, pa_ssp_care_home: PERSONAL_CARE}
+      # Together 3,200 - 20 = 3,180 > 1,491 + 1,357.40, but 1,580 < 1,633.30 each.
+      equal: {age: 70, taxable_private_pension_income: 19_200, pa_ssp_care_home: PERSONAL_CARE}
+      equal_spouse: {age: 70, taxable_private_pension_income: 19_200, pa_ssp_care_home: PERSONAL_CARE}
+    marital_units:
+      m1: {members: [below, below_spouse]}
+      m2: {members: [exact, exact_spouse]}
+      m3: {members: [two_below, two_exact]}
+      m4: {members: [equal, equal_spouse]}
+    tax_units:
+      t1: {members: [below, below_spouse]}
+      t2: {members: [exact, exact_spouse]}
+      t3: {members: [two_below, two_exact]}
+      t4: {members: [equal, equal_spouse]}
+    households:
+      h1: {members: [below, below_spouse], state_code: PA}
+      h2: {members: [exact, exact_spouse], state_code: PA}
+      h3: {members: [two_below, two_exact], state_code: PA}
+      h4: {members: [equal, equal_spouse], state_code: PA}
+  output:
+    is_pa_ssp_only_for_medicaid: [true, true, false, true, true, false, true, true]
+
+# POMS SI PHI01415.010, Appendix I, note 2, on the spouse who moves and the
+# spouse who "remains in a household situation": "Both are treated as
+# individuals the month following the month of move." 42 CFR 435.602(a)(2)(iii)
+# counts only a spouse's own income after a couple stops living together, so
+# Healthy Horizons tests the spouse at home against 1,330, its limit for one.
+- name: PA spouses, one in a personal care home and one at home
+  period: 2026
+  input:
+    people:
+      # Residents: 900 - 20 = 880 and 700 - 20 = 680 are below 1,633.30.
+      resident_1: {age: 70, taxable_private_pension_income: 10_800, pa_ssp_care_home: PERSONAL_CARE}
+      # At home 1,180 is not below 994 + 22.10 = 1,016.10, but is within 1,330.
+      home_1200: {age: 70, taxable_private_pension_income: 14_400}
+      resident_2: {age: 70, taxable_private_pension_income: 8_400, pa_ssp_care_home: PERSONAL_CARE}
+      # 10,000.01 + 6,199.99 = 16,200.00 = 12 * (1,330 + 20). Equal qualifies.
+      home_limit: {age: 70, taxable_private_pension_income: 6_199.99, social_security_retirement: 10_000.01}
+      resident_3: {age: 70, taxable_private_pension_income: 8_400, pa_ssp_care_home: PERSONAL_CARE}
+      home_over: {age: 70, taxable_private_pension_income: 6_200, social_security_retirement: 10_000.01}
+      resident_4: {age: 70, taxable_private_pension_income: 8_400, pa_ssp_care_home: PERSONAL_CARE}
+      home_1400: {age: 70, taxable_private_pension_income: 16_800}
+      # This couple stays a couple: 1,500 < 1,491 + 33.30 = 1,524.30.
+      independent_husband: {age: 70, taxable_private_pension_income: 12_000}
+      independent_wife: {age: 70, taxable_private_pension_income: 6_240}
+    marital_units:
+      m1: {members: [resident_1, home_1200]}
+      m2: {members: [resident_2, home_limit]}
+      m3: {members: [resident_3, home_over]}
+      m4: {members: [resident_4, home_1400]}
+      m5: {members: [independent_husband, independent_wife]}
+    tax_units:
+      t1: {members: [resident_1, home_1200]}
+      t2: {members: [resident_2, home_limit]}
+      t3: {members: [resident_3, home_over]}
+      t4: {members: [resident_4, home_1400]}
+      t5: {members: [independent_husband, independent_wife]}
+    households:
+      h1: {members: [resident_1, home_1200], state_code: PA}
+      h2: {members: [resident_2, home_limit], state_code: PA}
+      h3: {members: [resident_3, home_over], state_code: PA}
+      h4: {members: [resident_4, home_1400], state_code: PA}
+      h5: {members: [independent_husband, independent_wife], state_code: PA}
+  output:
+    medicaid_category:
+      [
+        SSI_RECIPIENT, SENIOR_OR_DISABLED,
+        SSI_RECIPIENT, SENIOR_OR_DISABLED,
+        SSI_RECIPIENT, NONE,
+        SSI_RECIPIENT, NONE,
+        SSI_RECIPIENT, SSI_RECIPIENT,
+      ]
+
+# POMS SI 00501.154 A.1 applies couple rules to spouses in the same household.
+# SI 00835.790 A.2.c: any other person in the dwelling "is in a separate
+# household from the individual/couple in non-institutional care."
+- name: PA spouses, one in a domiciliary care home and one at home
+  period: 2026
+  input:
+    people:
+      # 680 < 994 + 634.30 = 1,628.30. At home 1,380 > 1,016.10 and > 1,330.
+      resident_1: {age: 70, taxable_private_pension_income: 8_400, pa_ssp_care_home: DOMICILIARY_CARE}
+      home_1: {age: 70, taxable_private_pension_income: 16_800}
+      # 1,080 < 1,628.30. At home 1,680 > 1,330.
+      resident_2: {age: 70, taxable_private_pension_income: 13_200, pa_ssp_care_home: DOMICILIARY_CARE}
+      home_2: {age: 70, taxable_private_pension_income: 20_400}
+      # One in each kind of home: 1,480 < 1,633.30 and 1,620 < 1,628.30.
+      resident_3: {age: 70, taxable_private_pension_income: 18_000, pa_ssp_care_home: PERSONAL_CARE}
+      resident_4: {age: 70, taxable_private_pension_income: 19_680, pa_ssp_care_home: DOMICILIARY_CARE}
+    marital_units:
+      m1: {members: [resident_1, home_1]}
+      m2: {members: [resident_2, home_2]}
+      m3: {members: [resident_3, resident_4]}
+    tax_units:
+      t1: {members: [resident_1, home_1]}
+      t2: {members: [resident_2, home_2]}
+      t3: {members: [resident_3, resident_4]}
+    households:
+      h1: {members: [resident_1, home_1], state_code: PA}
+      h2: {members: [resident_2, home_2], state_code: PA}
+      h3: {members: [resident_3, resident_4], state_code: PA}
+  output:
+    medicaid_category: [SSI_RECIPIENT, NONE, SSI_RECIPIENT, NONE, SSI_RECIPIENT, SSI_RECIPIENT]
+
+# POMS SI 01110.003 A.3: "The resource limit change is effective with the month
+# that we begin treating both members of a couple as individuals".
+- name: PA care home spouses each have their own resource limit
+  period: 2026
+  input:
+    people:
+      saver: {age: 70, taxable_private_pension_income: 12_600, bank_account_assets: 2_001, pa_ssp_care_home: PERSONAL_CARE}
+      saver_spouse: {age: 70, taxable_private_pension_income: 13_200, pa_ssp_care_home: PERSONAL_CARE}
+      at_limit: {age: 70, taxable_private_pension_income: 12_600, bank_account_assets: 2_000, pa_ssp_care_home: PERSONAL_CARE}
+      at_limit_spouse: {age: 70, taxable_private_pension_income: 13_200, bank_account_assets: 2_000, pa_ssp_care_home: PERSONAL_CARE}
+      resident: {age: 70, taxable_private_pension_income: 16_800, bank_account_assets: 2_500, pa_ssp_care_home: PERSONAL_CARE}
+      younger_spouse: {age: 60}
+      other_resident: {age: 70, taxable_private_pension_income: 14_400, pa_ssp_care_home: PERSONAL_CARE}
+      other_younger_spouse: {age: 60, employment_income: 48_000}
+      # At home 1,180 is within 1,330. Handbook 319.5: "more than the resource limit".
+      resident_5: {age: 70, taxable_private_pension_income: 10_800, pa_ssp_care_home: PERSONAL_CARE}
+      home_limit: {age: 70, taxable_private_pension_income: 14_400, bank_account_assets: 2_000}
+      resident_6: {age: 70, taxable_private_pension_income: 10_800, pa_ssp_care_home: PERSONAL_CARE}
+      home_over: {age: 70, taxable_private_pension_income: 14_400, bank_account_assets: 2_001}
+    marital_units:
+      m1: {members: [saver, saver_spouse]}
+      m2: {members: [at_limit, at_limit_spouse]}
+      m3: {members: [resident, younger_spouse]}
+      m4: {members: [other_resident, other_younger_spouse]}
+      m5: {members: [resident_5, home_limit]}
+      m6: {members: [resident_6, home_over]}
+    tax_units:
+      t1: {members: [saver, saver_spouse]}
+      t2: {members: [at_limit, at_limit_spouse]}
+      t3: {members: [resident, younger_spouse]}
+      t4: {members: [other_resident, other_younger_spouse]}
+      t5: {members: [resident_5, home_limit]}
+      t6: {members: [resident_6, home_over]}
+    households:
+      h1: {members: [saver, saver_spouse], state_code: PA}
+      h2: {members: [at_limit, at_limit_spouse], state_code: PA}
+      h3: {members: [resident, younger_spouse], state_code: PA}
+      h4: {members: [other_resident, other_younger_spouse], state_code: PA}
+      h5: {members: [resident_5, home_limit], state_code: PA}
+      h6: {members: [resident_6, home_over], state_code: PA}
+  output:
+    # Residents' countable incomes of 1,030, 1,080, 1,380, 1,180 and 880 are below
+    # 1,633.30. 2,001 and 2,500 exceed 2,000. A spouse at home is no longer counted.
+    # The residents with 880 also get 994 - 880 = 114 of SSI, so they qualify
+    # through SSI and not through the supplement alone.
+    is_pa_ssp_only_for_medicaid:
+      [false, true, true, true, false, false, true, false, false, false, false, false]
+    is_ssi_recipient_for_medicaid:
+      [false, false, false, false, false, false, false, false, true, false, true, false]
+    is_optional_senior_or_disabled_for_medicaid:
+      [false, true, true, true, false, false, true, false, true, true, true, false]
+
+# 20 CFR 416.1140(a)(1): "This maximum value is one-third of your Federal benefit
+# rate plus the amount of the general income exclusion". POMS SI 00835.901 lists
+# 351.33 for one person in 2026.
+- name: PA personal care home spouses whose daughter pays part of the cost
+  period: 2026
+  input:
+    people:
+      # 1,200 + 351.33 - 20 = 1,531.33 < 1,633.30.
+      first: {age: 70, taxable_private_pension_income: 14_400, ssi_receives_outside_shelter_support: true, pa_ssp_care_home: PERSONAL_CARE}
+      second: {age: 70, taxable_private_pension_income: 8_400, ssi_receives_outside_shelter_support: true, pa_ssp_care_home: PERSONAL_CARE}
+      # 12 * (1,633.30 + 20 - 351.33) = 15,623.64.
+      below: {age: 70, taxable_private_pension_income: 15_623.63, ssi_receives_outside_shelter_support: true, pa_ssp_care_home: PERSONAL_CARE}
+      exact: {age: 70, taxable_private_pension_income: 15_623.64, ssi_receives_outside_shelter_support: true, pa_ssp_care_home: PERSONAL_CARE}
+      # 1,380 + 351.33 - 20 = 1,711.33 > 1,633.30.
+      resident: {age: 70, taxable_private_pension_income: 16_560, ssi_receives_outside_shelter_support: true, pa_ssp_care_home: PERSONAL_CARE}
+      younger_spouse: {age: 60, employment_income: 48_000}
+      # She pays 200 a month: 1,380 + 200 - 20 = 1,560 < 1,633.30.
+      lower_cost: {age: 70, taxable_private_pension_income: 16_560, ssi_receives_outside_shelter_support: true, ssi_shelter_support_value: 2_400, pa_ssp_care_home: PERSONAL_CARE}
+      other_spouse: {age: 70, taxable_private_pension_income: 8_400, pa_ssp_care_home: PERSONAL_CARE}
+      single: {age: 70, taxable_private_pension_income: 14_400, ssi_receives_outside_shelter_support: true, pa_ssp_care_home: PERSONAL_CARE}
+    marital_units:
+      m1: {members: [first, second]}
+      m2: {members: [below, exact]}
+      m3: {members: [resident, younger_spouse]}
+      m4: {members: [lower_cost, other_spouse]}
+      m5: {members: [single]}
+    tax_units:
+      t1: {members: [first, second]}
+      t2: {members: [below, exact]}
+      t3: {members: [resident, younger_spouse]}
+      t4: {members: [lower_cost, other_spouse]}
+      t5: {members: [single]}
+    households:
+      h1: {members: [first, second], state_code: PA}
+      h2: {members: [below, exact], state_code: PA}
+      h3: {members: [resident, younger_spouse], state_code: PA}
+      h4: {members: [lower_cost, other_spouse], state_code: PA}
+      h5: {members: [single], state_code: PA}
+  output:
+    # The other spouse: 700 - 20 = 680 < 994, so SSI and not the supplement alone.
+    is_pa_ssp_only_for_medicaid:
+      [true, true, true, false, false, false, true, false, true]
+    is_ssi_recipient_for_medicaid:
+      [false, false, false, false, false, false, false, true, false]
+
+# POMS SI 00820.510: up to 2,410 a month and 9,730 a year in 2026 for a blind or
+# disabled student under 22.
+- name: PA personal care home spouse who is a student keeps the student exclusion
+  period: 2026
+  input:
+    people:
+      spouse_1: {age: 30, is_blind: true, social_security_disability: 10_800, pa_ssp_care_home: PERSONAL_CARE}
+      # Wages of 1,400 don't count in January: 1,100 - 20 = 1,080 < 1,633.30.
+      student: {age: 21, is_blind: true, is_full_time_student: true, social_security_disability: 13_200, employment_income: 16_800, pa_ssp_care_home: PERSONAL_CARE}
+      spouse_2: {age: 30, is_blind: true, social_security_disability: 10_800, pa_ssp_care_home: PERSONAL_CARE}
+      # Without school 1,080 + (1,400 - 65) / 2 = 1,747.50 > 1,633.30.
+      worker: {age: 21, is_blind: true, social_security_disability: 13_200, employment_income: 16_800, pa_ssp_care_home: PERSONAL_CARE}
+      # Two students each have their own exclusion: 1,600 - 20 = 1,580 < 1,633.30.
+      # One shared exclusion would count 1,580 + (1,380 - 1,205 - 65) / 2 = 1,635.
+      both_1: {age: 21, is_blind: true, is_full_time_student: true, social_security_disability: 19_200, employment_income: 16_560, pa_ssp_care_home: PERSONAL_CARE}
+      both_2: {age: 21, is_blind: true, is_full_time_student: true, social_security_disability: 19_200, employment_income: 16_560, pa_ssp_care_home: PERSONAL_CARE}
+    marital_units:
+      m1: {members: [spouse_1, student]}
+      m2: {members: [spouse_2, worker]}
+      m3: {members: [both_1, both_2]}
+    tax_units:
+      t1: {members: [spouse_1, student]}
+      t2: {members: [spouse_2, worker]}
+      t3: {members: [both_1, both_2]}
+    households:
+      h1: {members: [spouse_1, student], state_code: PA}
+      h2: {members: [spouse_2, worker], state_code: PA}
+      h3: {members: [both_1, both_2], state_code: PA}
+  output:
+    # The two spouses with 900 a month get 994 - 880 = 114 of SSI, so they qualify
+    # through SSI and not through the supplement alone.
+    is_pa_ssp_only_for_medicaid: [false, true, false, false, true, true]
+    is_ssi_recipient_for_medicaid: [true, false, true, false, false, false]
+
+- name: PA couple that moves in in January beside a couple that already lived there
+  period: 2026
+  input:
+    people:
+      # December is entered, so January is the month of the move:
+      mover: {age: 70, taxable_private_pension_income: 20_400, pa_ssp_care_home: {2025-12: NONE, 2026: PERSONAL_CARE}}
+      # 2,800 - 20 = 2,780 < 1,491 + 1,357.40 = 2,848.40.
+      mover_spouse: {age: 70, taxable_private_pension_income: 13_200, pa_ssp_care_home: {2025-12: NONE, 2026: PERSONAL_CARE}}
+      # No December entry, so January is a later month: 1,680 > 1,633.30.
+      resident: {age: 70, taxable_private_pension_income: 20_400, pa_ssp_care_home: PERSONAL_CARE}
+      resident_spouse: {age: 70, taxable_private_pension_income: 13_200, pa_ssp_care_home: PERSONAL_CARE}
+      at_home: {age: 70, taxable_private_pension_income: 20_400}
+      at_home_spouse: {age: 70, taxable_private_pension_income: 13_200}
+    marital_units:
+      m1: {members: [mover, mover_spouse]}
+      m2: {members: [resident, resident_spouse]}
+      m3: {members: [at_home, at_home_spouse]}
+    tax_units:
+      t1: {members: [mover, mover_spouse]}
+      t2: {members: [resident, resident_spouse]}
+      t3: {members: [at_home, at_home_spouse]}
+    households:
+      h1: {members: [mover, mover_spouse], state_code: PA}
+      h2: {members: [resident, resident_spouse], state_code: PA}
+      h3: {members: [at_home, at_home_spouse], state_code: PA}
+  output:
+    is_pa_ssp_only_for_medicaid: [true, true, false, true, false, false]
+
+- name: PA spouse at home qualifies as one person from the month after the move
+  period: 2026
+  input:
+    people:
+      # June: each spouse counts half of 1,100 + 1,300 - 20 = 2,380. At home 1,190 is
+      # above 745.50 + 16.65 = 762.15.
+      resident: {age: 70, taxable_private_pension_income: 13_200, pa_ssp_care_home: {2026-05: NONE, 2026-06: PERSONAL_CARE, 2026-07: PERSONAL_CARE, 2026-08: PERSONAL_CARE, 2026-09: PERSONAL_CARE, 2026-10: PERSONAL_CARE, 2026-11: PERSONAL_CARE, 2026-12: PERSONAL_CARE}}
+      # From July 1,300 - 20 = 1,280 is within Healthy Horizons' 1,330 for one.
+      at_home: {age: 70, taxable_private_pension_income: 15_600}
+      # The same couple at home: 2,380 > 1,803.33.
+      husband: {age: 70, taxable_private_pension_income: 13_200}
+      wife: {age: 70, taxable_private_pension_income: 15_600}
+    marital_units:
+      m1: {members: [resident, at_home]}
+      m2: {members: [husband, wife]}
+    tax_units:
+      t1: {members: [resident, at_home]}
+      t2: {members: [husband, wife]}
+    households:
+      h1: {members: [resident, at_home], state_code: PA}
+      h2: {members: [husband, wife], state_code: PA}
+  output:
+    medicaid_category: [SSI_RECIPIENT, SENIOR_OR_DISABLED, NONE, NONE]
+
+- name: PA personal care home couple in 2025
+  period: 2025
+  input:
+    people:
+      husband: {age: 72, taxable_private_pension_income: 19_800, pa_ssp_care_home: PERSONAL_CARE}
+      wife: {age: 69, taxable_private_pension_income: 13_200, pa_ssp_care_home: PERSONAL_CARE}
+    marital_units:
+      m1: {members: [husband, wife]}
+    tax_units:
+      t1: {members: [husband, wife]}
+    households:
+      h1: {members: [husband, wife], state_code: PA}
+  output:
+    # 1,650 - 20 = 1,630 > 967 + 639.30 = 1,606.30; 1,100 - 20 = 1,080 is below it.
+    is_pa_ssp_only_for_medicaid: [false, true]
+
+# A run for one year doesn't show the December before it. NONE in that December
+# shows that January is the month of the move, when the couple rate applies.
+- name: PA spouses in a January move get the rates for the month of the move when December is entered
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # Both move in. 2,800 - 20 = 2,780 < 1,491 + 1,357.40 = 2,848.40.
+      # Without the December entry the model gives the first spouse 0, which is wrong.
+      first_mover: {age: 70, taxable_private_pension_income: 20_400, pa_ssp_care_home: {2025-12: NONE, 2026: PERSONAL_CARE}}
+      second_mover: {age: 70, taxable_private_pension_income: 13_200, pa_ssp_care_home: {2025-12: NONE, 2026: PERSONAL_CARE}}
+      # One moves in. SI PHI01415.010, Appendix I, on the month of the move: each gets
+      # half the couple's federal rate and "1/2 of the couple's rate" of the supplement
+      # for their own arrangement. Half of 2,100 - 20 = 2,080 is 1,040. In the home
+      # 1,040 < 745.50 + 678.70 = 1,424.20. At home 1,040 > 745.50 + 16.65 = 762.15, and
+      # 1,380 is above 1,330 afterwards.
+      resident: {age: 70, taxable_private_pension_income: 8_400, pa_ssp_care_home: {2025-12: NONE, 2026: PERSONAL_CARE}}
+      at_home: {age: 70, taxable_private_pension_income: 16_800}
+    marital_units:
+      m1: {members: [first_mover, second_mover]}
+      m2: {members: [resident, at_home]}
+    tax_units:
+      t1: {members: [first_mover, second_mover]}
+      t2: {members: [resident, at_home]}
+    households:
+      h1: {members: [first_mover, second_mover], state_code: PA}
+      h2: {members: [resident, at_home], state_code: PA}
+  output:
+    is_medicaid_eligible: [true, true, true, false]
+    medicaid: [9_231.18, 9_231.18, 9_231.18, 0]
+
+# 20 CFR 416.1147(c) counts help to either spouse for both of an eligible couple.
+# After a care home splits the couple, each spouse counts only their own.
+- name: PA help with the shelter of one spouse doesn't count for the other after a care home splits them
+  period: 2026
+  input:
+    people:
+      # 1,400 - 20 = 1,380 < 1,633.30. With the spouse's help it would be 1,731.33.
+      resident_1: {age: 70, taxable_private_pension_income: 16_800, pa_ssp_care_home: PERSONAL_CARE}
+      # 700 + 351.33 - 20 = 1,031.33 is above 1,016.10 and within 1,330.
+      helped_at_home: {age: 70, taxable_private_pension_income: 8_400, ssi_receives_outside_shelter_support: true}
+      # 1,031.33 < 1,633.30.
+      helped_resident: {age: 70, taxable_private_pension_income: 8_400, ssi_receives_outside_shelter_support: true, pa_ssp_care_home: PERSONAL_CARE}
+      # 1,340 - 20 = 1,320 <= 1,330. With the spouse's help it would be 1,671.33.
+      home_2: {age: 70, taxable_private_pension_income: 16_080}
+      # At home together, SSI counts the help once for both, at the couple's 517:
+      # 1,400 + 517 - 20 = 1,897 is above the supplement's 1,524.30. Medicaid leaves
+      # it out (55 Pa. Code 181.81 (5)): 1,400 - 20 = 1,380 is within 1,803.33.
+      husband: {age: 70, taxable_private_pension_income: 9_600, ssi_receives_outside_shelter_support: true}
+      wife: {age: 70, taxable_private_pension_income: 7_200}
+    marital_units:
+      m1: {members: [resident_1, helped_at_home]}
+      m2: {members: [helped_resident, home_2]}
+      m3: {members: [husband, wife]}
+    tax_units:
+      t1: {members: [resident_1, helped_at_home]}
+      t2: {members: [helped_resident, home_2]}
+      t3: {members: [husband, wife]}
+    households:
+      h1: {members: [resident_1, helped_at_home], state_code: PA}
+      h2: {members: [helped_resident, home_2], state_code: PA}
+      h3: {members: [husband, wife], state_code: PA}
+  output:
+    medicaid_category: [SSI_RECIPIENT, SENIOR_OR_DISABLED, SSI_RECIPIENT, SENIOR_OR_DISABLED, SENIOR_OR_DISABLED, SENIOR_OR_DISABLED]

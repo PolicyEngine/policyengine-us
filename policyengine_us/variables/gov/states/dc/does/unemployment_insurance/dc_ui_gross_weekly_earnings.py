@@ -2,8 +2,14 @@ from policyengine_us.model_api import *
 
 
 class dc_ui_gross_weekly_earnings(Variable):
-    """District of Columbia UI gross weekly earnings. This is a direct input because
-    PolicyEngine cannot derive weekly earnings from annual data. It defaults to zero.
+    documentation = """
+    Gross earnings for a claimed week. The model uses the same amount for every
+    claimed week.
+
+    For a claim that continues past January 1, enter the new year's amount even
+    if it has not changed. Left out, it grows with incomes.
+
+    Direct input, zero by default; annual data cannot derive weekly earnings.
     """
 
     value_type = float

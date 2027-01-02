@@ -1,0 +1,210 @@
+# Maryland Tax-General § 10-208(o)(3) caps each contributor's gifts
+# to each beneficiary at $2,500 per year.
+- name: Each spouse has one more beneficiary beyond the list
+  period: 2026
+  input: &partial
+    people: &people
+      head: &head {is_tax_unit_head: true, investment_in_529_plan_indv: 5_000}
+      spouse: &spouse {is_tax_unit_spouse: true}
+      a: {age: 12, md_529_contribution_from_head: 2_500}
+      b: &gift {age: 10, md_529_contribution_from_spouse: 2_500}
+      c: *gift
+      d: *gift
+    tax_units:
+      couple: &couple
+        members: &members [head, spouse, a, b, c, d]
+        filing_status: JOINT
+        investment_in_529_plan: 15_000
+    households:
+      home: &home {members: *members, state_code: MD}
+  output:
+    # Head 2 x $2,500 plus spouse 4 x $2,500.
+    md_529_deduction: 15_000.0000
+
+- name: The spouse reports the personal total instead
+  period: 2026
+  input:
+    <<: *partial
+    people:
+      head: {is_tax_unit_head: true}
+      spouse: {is_tax_unit_spouse: true, investment_in_529_plan_indv: 5_000}
+      a: *gift
+      b: &head_gift {age: 10, md_529_contribution_from_head: 2_500}
+      c: *head_gift
+      d: *head_gift
+  output:
+    # Head 4 x $2,500 plus spouse 2 x $2,500.
+    md_529_deduction: 15_000.0000
+
+- name: One cent beyond the spouse's three gifts
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *partial
+    tax_units:
+      couple: {<<: *couple, investment_in_529_plan: 12_500.01}
+  output:
+    # $5,000 + 3 x $2,500 + $0.01.
+    md_529_deduction: 12_500.0100
+
+- name: Three gifts explain the spouse's entire share
+  period: 2026
+  input:
+    <<: *partial
+    tax_units:
+      couple: {<<: *couple, investment_in_529_plan: 12_500}
+  output:
+    # $5,000 + 3 x $2,500.
+    md_529_deduction: 12_500.0000
+
+- name: The spouse without a list shares two beneficiaries
+  period: 2026
+  input: &two
+    people:
+      head: *head
+      spouse: *spouse
+      a: *head_gift
+      b: *head_gift
+    tax_units:
+      couple: &ten
+        members: &four [head, spouse, a, b]
+        filing_status: JOINT
+        investment_in_529_plan: 10_000
+    households:
+      home: {members: *four, state_code: MD}
+  output:
+    # Two contributors each give 2 x $2,500.
+    md_529_deduction: 10_000.0000
+
+- name: Only the two listed children count for the spouse without a list
+  period: 2026
+  input: &small
+    <<: *two
+    people: &small_gifts
+      head: {is_tax_unit_head: true, investment_in_529_plan_indv: 2_500}
+      spouse: *spouse
+      a: &thousand {age: 10, md_529_contribution_from_head: 1_000}
+      b: *thousand
+  output:
+    # $1,000 + $1,000 + $500 plus 2 x $2,500.
+    md_529_deduction: 7_500.0000
+
+- name: The spouse specifies one beneficiary for the remaining 7500 dollars
+  period: 2026
+  input:
+    <<: *small
+    people:
+      <<: *small_gifts
+      spouse: {is_tax_unit_spouse: true, count_529_contribution_beneficiaries: 1}
+  output:
+    # $2,500 + min($7,500, $2,500).
+    md_529_deduction: 5_000.0000
+
+- name: The spouse lists more than the available balance
+  period: 2026
+  input:
+    <<: *two
+    people:
+      head: *head
+      spouse: *spouse
+      a: *head_gift
+      b: *gift
+    tax_units:
+      couple: {<<: *ten, investment_in_529_plan: 6_000}
+  output:
+    # $1,000 cannot cover $2,500. Keep two listed pairs at $2,500.
+    md_529_deduction: 5_000.0000
+
+- name: No listed gifts retain the pooled estimate
+  period: 2026
+  input:
+    people:
+      head: *head
+      spouse: *spouse
+    tax_units:
+      couple: {<<: *ten, members: [head, spouse]}
+    households:
+      home: {members: [head, spouse], state_code: MD}
+  output:
+    # One joint limit of $5,000.
+    md_529_deduction: 5_000.0000
+
+- name: A count on the head retains the pooled estimate
+  period: 2026
+  input:
+    <<: *partial
+    people:
+      <<: *people
+      head: {<<: *head, count_529_contribution_beneficiaries: 2}
+  output:
+    # Three listed spouse gifts set the floor of 3 x $5,000.
+    md_529_deduction: 15_000.0000
+
+- name: The unlisted 5000 dollars went to one child
+  period: 2026
+  input: &ambiguous
+    people: &one_list
+      head: {is_tax_unit_head: true, investment_in_529_plan_indv: 1_000}
+      spouse: *spouse
+      a: *thousand
+      b: {age: 8}
+    tax_units:
+      couple: {<<: *ten, investment_in_529_plan: 6_000}
+    households:
+      home: {members: *four, state_code: MD}
+  output:
+    # $1,000 + min($5,000, $2,500).
+    md_529_deduction: 3_500.0000
+
+- name: Two equal unlisted gifts look identical without a count
+  period: 2026
+  input: *ambiguous
+  output:
+    # The law allows $1,000 + 2 x $2,500. Only one child is visible,
+    # so the estimate is $1,000 + $2,500.
+    md_529_deduction: 3_500.0000
+
+- name: The spouse specifies two beneficiaries for the unlisted gifts
+  period: 2026
+  input:
+    <<: *ambiguous
+    people:
+      <<: *one_list
+      spouse: {is_tax_unit_spouse: true, count_529_contribution_beneficiaries: 2}
+  output:
+    # $1,000 + 2 x $2,500.
+    md_529_deduction: 6_000.0000
+
+- name: A partial list does not supply gifts to another family
+  period: 2026
+  input:
+    people: &both
+      <<: *people
+      first: *head
+      second: *spouse
+    tax_units:
+      listed: *couple
+      pooled: &pooled {<<: *ten, members: [first, second]}
+    households:
+      home: *home
+      other: &other {members: [first, second], state_code: MD}
+  output:
+    # Six individual limits and one joint limit, respectively.
+    md_529_deduction: [15_000.0000, 5_000.0000]
+
+- name: The pooled family comes first
+  period: 2026
+  input:
+    people:
+      first: *head
+      second: *spouse
+      <<: *people
+    tax_units:
+      pooled: *pooled
+      listed: *couple
+    households:
+      other: *other
+      home: *home
+  output:
+    # One joint limit and six individual limits, respectively.
+    md_529_deduction: [5_000.0000, 15_000.0000]

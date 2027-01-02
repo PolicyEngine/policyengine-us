@@ -60,6 +60,18 @@
   output:
     il_aabd_utility_allowance: 11.9
 
+- name: Area 1 metered gas allowance for household sizes 8 through 11
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    spm_unit_size: [8, 9, 10, 11]
+    county_str: [COOK_COUNTY_IL, COOK_COUNTY_IL, COOK_COUNTY_IL, COOK_COUNTY_IL]
+    gas_expense: [240, 240, 240, 240]
+    state_code: [IL, IL, IL, IL]
+  output:
+    # 89 Ill. Adm. Code 113.259, Area 1: only sizes 9-10 receive $16.85.
+    il_aabd_utility_allowance: [16.15, 16.85, 16.85, 16.15]
+
 - name: Case 7, the deprecated metered_gas_expense input is no longer read.
   period: 2022-01
   input:
@@ -81,3 +93,49 @@
   output:
     # 89 Ill. Adm. Code § 113.259, Area 1 coal column.
     il_aabd_utility_allowance: [24.2, 24.2, 24.2, 25.1]
+
+- name: Metered gas allowance for a household of nine in De Witt County
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    spm_unit_size: 9
+    county_str: DE_WITT_COUNTY_IL
+    gas_expense: 240
+    state_code: IL
+  output:
+    # De Witt County is in Area 5 (WAG 25-03-03). 89 Ill. Adm. Code 113.259,
+    # Area 5, metered gas for 9-10 people: $14.00, below the $20 bill.
+    il_aabd_area: AREA_5
+    il_aabd_utility_allowance: 14
+
+- name: A household of nine uses the older spelling of De Witt County.
+  period: 2026-01
+  input:
+    spm_unit_size: 9
+    county_str: DEWITT_COUNTY_IL
+    gas_expense: 240
+    state_code: IL
+  output:
+    il_aabd_area: AREA_5
+    il_aabd_utility_allowance: 14
+
+- name: A De Witt County household of nine has no gas bill.
+  period: 2026-01
+  input:
+    spm_unit_size: 9
+    county: DE_WITT_COUNTY_IL
+    state_code: IL
+  output:
+    il_aabd_area: AREA_5
+    il_aabd_utility_allowance: 0
+
+- name: A Lake County household of nine stays in Area 2.
+  period: 2026-01
+  input:
+    spm_unit_size: 9
+    county_str: LAKE_COUNTY_IL
+    gas_expense: 240
+    state_code: IL
+  output:
+    il_aabd_area: AREA_2
+    il_aabd_utility_allowance: 14

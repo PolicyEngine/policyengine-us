@@ -1,0 +1,166 @@
+# ($41 - $0) × 240 = $9,840.
+- name: Case 1, a claiming mother and her dependent daughter report child counts.
+  period: 2025
+  input:
+    people:
+      mother: {age: 40, tax_unit_role_input: HEAD, own_children_in_household: 2, employment_income: 18_000, weekly_hours_worked_before_lsr: 25}
+      child: {age: 4, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN,
+              ky_ccap_provider_type: LICENSED_TYPE_I, childcare_hours_per_day: 8,
+              childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 24_000}
+      daughter: {age: 19, tax_unit_role_input: DEPENDENT, own_children_in_household: 1}
+      baby: {age: 1, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN}
+    tax_units:
+      t1: {members: [mother, child, daughter, baby]}
+    spm_units:
+      u1: {members: [mother, child, daughter, baby]}
+    households:
+      h1: {members: [mother, child, daughter, baby], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    ky_ccap_is_caretaker: {2025-01: [true, false, false, false]}
+    ky_ccap: 9_840
+
+# ($41 - $0) × 240 = $9,840.
+- name: Case 2, parent IDs identify each generation without counts.
+  period: 2025
+  input:
+    people:
+      mother: {age: 40, tax_unit_role_input: HEAD, person_id: 1, employment_income: 18_000, weekly_hours_worked_before_lsr: 25}
+      child: {age: 4, tax_unit_role_input: DEPENDENT, person_id: 2, parent_1_id: 1, immigration_status: CITIZEN,
+              ky_ccap_provider_type: LICENSED_TYPE_I, childcare_hours_per_day: 8,
+              childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 24_000}
+      daughter: {age: 19, tax_unit_role_input: DEPENDENT, person_id: 3, parent_1_id: 1}
+      baby: {age: 1, tax_unit_role_input: DEPENDENT, person_id: 4, parent_1_id: 3, immigration_status: CITIZEN}
+    tax_units:
+      t1: {members: [mother, child, daughter, baby]}
+    spm_units:
+      u1: {members: [mother, child, daughter, baby]}
+    households:
+      h1: {members: [mother, child, daughter, baby], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    ky_ccap_is_caretaker: {2025-01: [true, false, false, false]}
+    ky_ccap: 9_840
+
+# ($41 - $0) × 240 = $9,840.
+- name: Case 3, the daughter's ten hours do not affect her mother's work test.
+  period: 2025
+  input:
+    people:
+      mother: {age: 40, tax_unit_role_input: HEAD, own_children_in_household: 2, employment_income: 18_000, weekly_hours_worked_before_lsr: 25}
+      child: {age: 4, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN,
+              ky_ccap_provider_type: LICENSED_TYPE_I, childcare_hours_per_day: 8,
+              childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 24_000}
+      daughter: {age: 19, tax_unit_role_input: DEPENDENT, own_children_in_household: 1, weekly_hours_worked_before_lsr: 10}
+      baby: {age: 1, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN}
+    tax_units:
+      t1: {members: [mother, child, daughter, baby]}
+    spm_units:
+      u1: {members: [mother, child, daughter, baby]}
+    households:
+      h1: {members: [mother, child, daughter, baby], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    ky_ccap_is_caretaker: {2025-01: [true, false, false, false]}
+    ky_ccap: 9_840
+
+# 25 + 0 < 40 hours and 0 < 5 hours, so the payment is $0.
+- name: Case 4, the daughter reports that she is a responsible adult.
+  period: 2025
+  input:
+    people:
+      mother: {age: 40, tax_unit_role_input: HEAD, own_children_in_household: 2, employment_income: 18_000, weekly_hours_worked_before_lsr: 25}
+      child: {age: 4, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN,
+              ky_ccap_provider_type: LICENSED_TYPE_I, childcare_hours_per_day: 8,
+              childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 24_000}
+      daughter: {age: 19, tax_unit_role_input: DEPENDENT, own_children_in_household: 1, ky_ccap_is_applicant_or_responsible_adult: 1}
+      baby: {age: 1, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN}
+    tax_units:
+      t1: {members: [mother, child, daughter, baby]}
+    spm_units:
+      u1: {members: [mother, child, daughter, baby]}
+    households:
+      h1: {members: [mother, child, daughter, baby], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    ky_ccap_is_caretaker: {2025-01: [true, false, true, false]}
+    ky_ccap: 0
+
+# $45,600 / 12 = $3,800, ($41 - ($11 - $3)) × 240 = $7,920.
+- name: Case 5, the children name only the parent on the other return.
+  period: 2025
+  input:
+    people:
+      claimant: {age: 35, person_id: 5, employment_income: 42_000, weekly_hours_worked_before_lsr: 35}
+      partner: {age: 34, person_id: 6, employment_income: 3_600, weekly_hours_worked_before_lsr: 5}
+      youngest: {age: 4, person_id: 7, parent_1_id: 6, immigration_status: CITIZEN,
+              ky_ccap_provider_type: LICENSED_TYPE_I, childcare_hours_per_day: 8,
+              childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 24_000}
+      middle: {age: 7, person_id: 8, parent_1_id: 6, immigration_status: CITIZEN}
+      eldest: {age: 9, person_id: 9, parent_1_id: 6, immigration_status: CITIZEN}
+    tax_units:
+      t1: {members: [claimant, youngest, middle, eldest]}
+      t2: {members: [partner]}
+    spm_units:
+      u1: {members: [claimant, youngest, middle, eldest, partner]}
+    households:
+      h1: {members: [claimant, youngest, middle, eldest, partner], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    ky_ccap: 7_920
+
+# $54,000 / 12 = $4,500, ($41 - ($13 - $1)) × 240 = $6,960.
+- name: Case 6, the 18-year-old names his parent and files separately.
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, person_id: 10, employment_income: 54_000, weekly_hours_worked_before_lsr: 30}
+      preschooler: {age: 4, person_id: 11, parent_1_id: 10, immigration_status: CITIZEN,
+              ky_ccap_provider_type: LICENSED_TYPE_I, childcare_hours_per_day: 8,
+              childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 24_000}
+      son: {age: 18, person_id: 12, parent_1_id: 10, own_children_in_household: 0, employment_income: 6_000}
+    tax_units:
+      t1: {members: [parent, preschooler]}
+      t2: {members: [son]}
+    spm_units:
+      u1: {members: [parent, preschooler, son]}
+    households:
+      h1: {members: [parent, preschooler, son], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    ky_ccap_family_size: {2025-01: 3}
+    ky_ccap: 6_960
+
+# ($41 - $0, $41 - $8, $41 - $12) × 240 = ($9,840, $7,920, $6,960).
+- name: Case 7, the three unrelated families keep their separate payments.
+  period: 2025
+  input:
+    people:
+      mother: {age: 40, tax_unit_role_input: HEAD, own_children_in_household: 2, employment_income: 18_000, weekly_hours_worked_before_lsr: 25}
+      child: {age: 4, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN,
+              ky_ccap_provider_type: LICENSED_TYPE_I, childcare_hours_per_day: 8,
+              childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 24_000}
+      daughter: {age: 19, tax_unit_role_input: DEPENDENT, own_children_in_household: 1}
+      baby: {age: 1, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN}
+      claimant: {age: 35, person_id: 5, employment_income: 42_000, weekly_hours_worked_before_lsr: 35}
+      partner: {age: 34, person_id: 6, employment_income: 3_600, weekly_hours_worked_before_lsr: 5}
+      youngest: {age: 4, person_id: 7, parent_1_id: 6, immigration_status: CITIZEN,
+              ky_ccap_provider_type: LICENSED_TYPE_I, childcare_hours_per_day: 8,
+              childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 24_000}
+      middle: {age: 7, person_id: 8, parent_1_id: 6, immigration_status: CITIZEN}
+      eldest: {age: 9, person_id: 9, parent_1_id: 6, immigration_status: CITIZEN}
+      parent: {age: 40, person_id: 10, employment_income: 54_000, weekly_hours_worked_before_lsr: 30}
+      preschooler: {age: 4, person_id: 11, parent_1_id: 10, immigration_status: CITIZEN,
+              ky_ccap_provider_type: LICENSED_TYPE_I, childcare_hours_per_day: 8,
+              childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 24_000}
+      son: {age: 18, person_id: 12, parent_1_id: 10, own_children_in_household: 0, employment_income: 6_000}
+    tax_units:
+      t1: {members: [mother, child, daughter, baby]}
+      t2: {members: [claimant, youngest, middle, eldest]}
+      t3: {members: [partner]}
+      t4: {members: [parent, preschooler]}
+      t5: {members: [son]}
+    spm_units:
+      u1: {members: [mother, child, daughter, baby]}
+      u2: {members: [claimant, youngest, middle, eldest, partner]}
+      u3: {members: [parent, preschooler, son]}
+    households:
+      h1: {members: [mother, child, daughter, baby], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      h2: {members: [claimant, youngest, middle, eldest, partner], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      h3: {members: [parent, preschooler, son], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    ky_ccap: [9_840, 7_920, 6_960]

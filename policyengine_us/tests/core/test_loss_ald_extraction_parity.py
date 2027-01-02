@@ -37,12 +37,18 @@ from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_inco
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.above_the_line_deductions.loss_ald import (
     loss_ald,
 )
+from policyengine_us.variables.household.demographic.person.is_related_to_head_or_spouse import (
+    is_related_to_head_or_spouse,
+)
 from policyengine_us.variables.household.demographic.tax_unit.filing_status import (
     FilingStatus,
     filing_status,
 )
 from policyengine_us.variables.household.demographic.tax_unit.is_tax_unit_dependent import (
     is_tax_unit_dependent,
+)
+from policyengine_us.variables.household.demographic.tax_unit.is_tax_unit_head_or_spouse import (
+    is_tax_unit_head_or_spouse,
 )
 from policyengine_us.variables.household.income.person.capital_gains.capital_gains import (
     capital_gains,
@@ -119,6 +125,8 @@ def system():
         *INPUT_CLASSES,
         filing_status,
         is_tax_unit_dependent,
+        is_related_to_head_or_spouse,
+        is_tax_unit_head_or_spouse,
         other_net_gain,
         total_self_employment_income,
         partnership_s_corp_income,
@@ -269,6 +277,7 @@ def test_whole_dollar_loss_ald_matches_pre_extraction_formula(system, year):
             members.append(name)
             people[name] = {
                 "is_tax_unit_dependent": {year: dependent},
+                "is_tax_unit_head_or_spouse": {year: not dependent},
                 **{name: {year: value} for name, value in amounts.items()},
             }
         tax_units[f"t{i}"] = {

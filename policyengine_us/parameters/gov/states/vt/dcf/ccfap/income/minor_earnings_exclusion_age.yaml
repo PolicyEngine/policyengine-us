@@ -1,0 +1,10 @@
+description: Vermont excludes earned income of non-caretakers below this age under the Child Care Financial Assistance Program.
+values:
+  2009-02-09: 18
+metadata:
+  unit: year
+  period: year
+  label: Vermont CCFAP minor earnings exclusion age limit
+  reference:
+    - title: Vermont Child Care Financial Assistance Program Regulations, Section II B 2(7)
+      href: https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Regulations.pdf#page=10

@@ -1,4 +1,4 @@
-# The foster youth tax credit requires CalEITC eligibility (RTC 17052.2;
+# The foster youth tax credit requires a CalEITC above zero (RTC 17052.2;
 # FTB 3514 instructions), so a childless filer who can be claimed as a
 # dependent, or a joint return on which either spouse can be, gets none.
 # $1,189 per former foster youth aged 18-25 in 2025; earnings are below the
@@ -147,3 +147,127 @@
   output:
     # 2 x $1,189.
     ca_foster_youth_tax_credit: 2_378
+
+- name: Former foster youth filing separately in California fails the marital test
+  period: 2025
+  input:
+    state_code: CA
+    age: 20
+    employment_income: 1_000
+    was_in_foster_care: true
+    filing_status: SINGLE
+    ca_separate_return: PARTNER_METHOD_UNKNOWN
+  output:
+    ca_eitc_eligible: false
+    ca_foster_youth_tax_credit: 0
+
+# With a child, the marital test turns on whether the partners lived apart. Only
+# the second parent answers, with no.
+- name: Former foster youth with a child and a separate California return loses the credit only after entering no
+  period: 2025
+  input:
+    people:
+      a: {age: 22, employment_income: 1_000, was_in_foster_care: true}
+      b: {age: 22, employment_income: 1_000, was_in_foster_care: true}
+      ca: {age: 1}
+      cb: {age: 1}
+    tax_units:
+      blank:
+        members: [a, ca]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_METHOD_UNKNOWN
+      together:
+        members: [b, cb]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_METHOD_UNKNOWN
+        eitc_spouses_lived_apart_last_six_months: false
+    households:
+      first: {members: [a, ca], state_code: CA}
+      second: {members: [b, cb], state_code: CA}
+  output:
+    ca_eitc_eligible: [true, false]
+    ca_foster_youth_tax_credit: [1_189, 0]
+
+- name: California foster youth credit one dollar below the phase-out start
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 24
+    employment_income: 28_356
+    was_in_foster_care: true
+  output:
+    # 28,356 < 28,357, so the reduction is $0.
+    ca_foster_youth_tax_credit: 1_229
+
+- name: California foster youth credit at the phase-out start
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 24
+    employment_income: 28_357
+    was_in_foster_care: true
+  output:
+    # 1,229 - 0 × 21.58 = 1,229.
+    ca_foster_youth_tax_credit: 1_229
+
+- name: California foster youth credit one dollar above the phase-out start
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 24
+    employment_income: 28_358
+    was_in_foster_care: true
+  output:
+    # 1,229 - 1 / 100 × 21.58 = 1,228.7842.
+    ca_foster_youth_tax_credit: 1_228.7842
+
+- name: California foster youth credit halfway through the phase-out
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 24
+    employment_income: 31_204
+    was_in_foster_care: true
+  output:
+    # 1,229 - 2,847 / 100 × 21.58 = 614.6174.
+    ca_foster_youth_tax_credit: 614.6174
+
+- name: California foster youth credit at the last eligible whole dollar
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 24
+    employment_income: 34_050
+    was_in_foster_care: true
+  output:
+    # 1,229 - 5,693 / 100 × 21.58 = 0.4506.
+    ca_foster_youth_tax_credit: 0.4506
+
+- name: California foster youth credit at the exclusive CalEITC limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 24
+    employment_income: 34_051
+    was_in_foster_care: true
+  output:
+    # 34,051 is not below 34,051, so CalEITC and the credit are $0.
+    ca_foster_youth_tax_credit: 0
+
+- name: California foster youth credit one dollar above the CalEITC limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 24
+    employment_income: 34_052
+    was_in_foster_care: true
+  output:
+    # 34,052 > 34,051, so CalEITC and the credit are $0.
+    ca_foster_youth_tax_credit: 0

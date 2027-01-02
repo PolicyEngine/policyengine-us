@@ -1,0 +1,1063 @@
+# Work First pays half of the gap between the need standard and countable income.
+# The need standard is $362 a month for one person and $472 for two, $4,344 and
+# $5,664 a year. 27.5 percent of earned income is left out. Payments below $25 a
+# month, $300 a year, aren't made. Savings may be at most $3,000.
+
+- name: A left-out sibling's child support doesn't count in 2020
+  period: 2020
+  input:
+    people:
+      parent:
+        age: 34
+      child:
+        age: 7
+      sibling:
+        age: 14
+        immigration_status: UNDOCUMENTED
+        child_support_received: 2_400
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+    households:
+      family_home:
+        members: [parent, child, sibling]
+        state_code: NC
+  output:
+    # Two members: $5,664 / 2 = $2,832. With the support it was $1,632.
+    nc_tanf: 2_832
+
+- name: The same with an undocumented parent
+  period: 2020
+  input:
+    people:
+      parent:
+        age: 34
+        immigration_status: UNDOCUMENTED
+      child:
+        age: 7
+      sibling:
+        age: 14
+        immigration_status: UNDOCUMENTED
+        child_support_received: 2_400
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+    households:
+      family_home:
+        members: [parent, child, sibling]
+        state_code: NC
+  output:
+    # One member: $4,344 / 2 = $2,172. With the support it was $972.
+    nc_tanf: 2_172
+
+- name: The savings of an undocumented parent of 17 count with a parent id
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 17
+        person_id: 1
+        immigration_status: UNDOCUMENTED
+        bank_account_assets: 3_200
+      child:
+        age: 1
+        person_id: 2
+        parent_1_id: 1
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      family_home:
+        members: [parent, child]
+        state_code: NC
+  output:
+    # WF-115 I.C.2: $3,200 is above $3,000.
+    nc_tanf_countable_resources: 3_200
+    nc_tanf: 0
+
+- name: The savings of an undocumented parent of 17 count without an entry when no adult is there
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 17
+        immigration_status: UNDOCUMENTED
+        bank_account_assets: 3_200
+      child:
+        age: 1
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      family_home:
+        members: [parent, child]
+        state_code: NC
+  output:
+    nc_tanf_countable_resources: 3_200
+    nc_tanf: 0
+
+- name: The savings of a parent of 17 count beside a grandparent when an id names them
+  period: 2026
+  input:
+    people:
+      grandparent:
+        age: 45
+        person_id: 3
+      parent:
+        age: 17
+        person_id: 1
+        immigration_status: UNDOCUMENTED
+        bank_account_assets: 3_200
+      child:
+        age: 1
+        person_id: 2
+        parent_1_id: 1
+    spm_units:
+      family:
+        members: [grandparent, parent, child]
+    households:
+      family_home:
+        members: [grandparent, parent, child]
+        state_code: NC
+  output:
+    nc_tanf_countable_resources: 3_200
+    nc_tanf: 0
+
+- name: The savings of an undocumented sibling of 17 stay out
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 34
+      child:
+        age: 8
+      sibling:
+        age: 17
+        immigration_status: UNDOCUMENTED
+        bank_account_assets: 4_000
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+    households:
+      family_home:
+        members: [parent, child, sibling]
+        state_code: NC
+  output:
+    nc_tanf_countable_resources: 0
+    nc_tanf: 2_832
+
+- name: Rent of an undocumented parent is earned income
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 34
+        immigration_status: UNDOCUMENTED
+        rental_income: 4_800
+      child:
+        age: 8
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      family_home:
+        members: [parent, child]
+        state_code: NC
+  output:
+    # $4,800 x 0.725 = $3,480. ($4,344 - $3,480) / 2 = $432.
+    nc_tanf_countable_earned_income: 3_480
+    nc_tanf: 432
+
+- name: Rent of a citizen parent is earned income
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 34
+        rental_income: 4_800
+      child:
+        age: 8
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      family_home:
+        members: [parent, child]
+        state_code: NC
+  output:
+    # ($5,664 - $3,480) / 2 = $1,092.
+    nc_tanf: 1_092
+
+- name: A child in the first year of permanent residence isn't a member
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 34
+        immigration_status: UNDOCUMENTED
+      child:
+        age: 6
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 1
+      sibling:
+        age: 11
+        immigration_status: UNDOCUMENTED
+        bank_account_assets: 4_000
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+    households:
+      family_home:
+        members: [parent, child, sibling]
+        state_code: NC
+  output:
+    # WF-111 VII: five years without cash aid. Nobody is a member.
+    nc_tanf: 0
+
+- name: Permanent residence without entered years has no wait
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 34
+        immigration_status: UNDOCUMENTED
+      child:
+        age: 6
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      sibling:
+        age: 11
+        immigration_status: UNDOCUMENTED
+        bank_account_assets: 4_000
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+    households:
+      family_home:
+        members: [parent, child, sibling]
+        state_code: NC
+  output:
+    # One member: $4,344 / 2 = $2,172.
+    nc_tanf: 2_172
+
+- name: Five entered years end the wait
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 34
+        immigration_status: UNDOCUMENTED
+      child:
+        age: 6
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 5
+      sibling:
+        age: 11
+        immigration_status: UNDOCUMENTED
+        bank_account_assets: 4_000
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+    households:
+      family_home:
+        members: [parent, child, sibling]
+        state_code: NC
+  output:
+    # One member: $4,344 / 2 = $2,172.
+    nc_tanf: 2_172
+
+- name: A parent in the first year of permanent residence isn't a member, but the wages count
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 34
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 1
+        employment_income: 5_760
+      child:
+        age: 6
+      sibling:
+        age: 11
+        immigration_status: UNDOCUMENTED
+        bank_account_assets: 4_000
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+    households:
+      family_home:
+        members: [parent, child, sibling]
+        state_code: NC
+  output:
+    # ($4,344 - $5,760 x 0.725) / 2 = $84, below $300.
+    nc_tanf: 0
+
+- name: A refugee child doesn't wait
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 34
+        immigration_status: UNDOCUMENTED
+      child:
+        age: 6
+        immigration_status: REFUGEE
+        years_since_us_entry: 1
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      family_home:
+        members: [parent, child]
+        state_code: NC
+  output:
+    # WF-111 VII.A.2: one member.
+    nc_tanf: 2_172
+
+- name: A Compact resident isn't a member in 2023
+  period: 2023
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: COFA_RESIDENT
+      child:
+        age: 6
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      family_home:
+        members: [parent, child]
+        state_code: NC
+  output:
+    # Before March 9, 2024: one member.
+    nc_tanf: 2_172
+
+- name: A Compact resident is a member for all of 2024
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: COFA_RESIDENT
+      child:
+        age: 6
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      family_home:
+        members: [parent, child]
+        state_code: NC
+  output:
+    # Two members. By months: 2 x $181 + 10 x $236 = $2,722.
+    nc_tanf: 2_832
+
+- name: A Compact resident is a member in 2025
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: COFA_RESIDENT
+      child:
+        age: 6
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      family_home:
+        members: [parent, child]
+        state_code: NC
+  output:
+    # Two members: $5,664 / 2 = $2,832.
+    nc_tanf: 2_832
+
+- name: A Compact child is a member for all of 2024
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 34
+        immigration_status: UNDOCUMENTED
+      child:
+        age: 8
+        immigration_status: COFA_RESIDENT
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      family_home:
+        members: [parent, child]
+        state_code: NC
+  output:
+    # One member. By months: 10 x $181 = $1,810.
+    nc_tanf: 2_172
+
+- name: The wages of an undocumented grown child don't count
+  period: 2026
+  input:
+    people:
+      mother:
+        age: 38
+        person_id: 1
+        immigration_status: UNDOCUMENTED
+      child:
+        age: 8
+        person_id: 2
+        parent_1_id: 1
+      son:
+        age: 19
+        person_id: 3
+        immigration_status: UNDOCUMENTED
+        employment_income: 6_000
+        parent_1_id: 1
+    marital_units:
+      mother_alone:
+        members: [mother]
+      child_alone:
+        members: [child]
+      son_alone:
+        members: [son]
+    spm_units:
+      family:
+        members: [mother, child, son]
+    households:
+      family_home:
+        members: [mother, child, son]
+        state_code: NC
+  output:
+    # The son and the child share a parent, so he isn't the child's parent.
+    # One member: $4,344 / 2 = $2,172. With $6,000 x 0.725 = $4,350 it was $0.
+    nc_tanf: 2_172
+
+- name: Without ids a grown child's wages count as a parent's would
+  period: 2026
+  input:
+    people:
+      mother:
+        age: 38
+        person_id: 1
+        immigration_status: UNDOCUMENTED
+      child:
+        age: 8
+        person_id: 2
+      son:
+        age: 19
+        person_id: 3
+        immigration_status: UNDOCUMENTED
+        employment_income: 6_000
+    marital_units:
+      mother_alone:
+        members: [mother]
+      child_alone:
+        members: [child]
+      son_alone:
+        members: [son]
+    spm_units:
+      family:
+        members: [mother, child, son]
+    households:
+      family_home:
+        members: [mother, child, son]
+        state_code: NC
+  output:
+    # An unmarried father has the same entries, and his wages count.
+    nc_tanf: 0
+
+- name: The wages of the mother's undocumented brother don't count when both parents are known
+  period: 2026
+  input:
+    people:
+      mother:
+        age: 38
+        person_id: 1
+      child:
+        age: 8
+        person_id: 2
+        parent_1_id: 1
+        parent_2_id: 9
+      brother:
+        age: 33
+        person_id: 3
+        immigration_status: UNDOCUMENTED
+        employment_income: 7_200
+    marital_units:
+      mother_alone:
+        members: [mother]
+      child_alone:
+        members: [child]
+      brother_alone:
+        members: [brother]
+    spm_units:
+      family:
+        members: [mother, child, brother]
+    households:
+      family_home:
+        members: [mother, child, brother]
+        state_code: NC
+  output:
+    # The child's other parent, id 9, lives elsewhere. Two members: $2,832.
+    # With $7,200 x 0.725 = $5,220: $444 / 2 = $222, below $300.
+    nc_tanf: 2_832
+
+- name: With one blank parent id the brother can be the father, and his wages count
+  period: 2026
+  input:
+    people:
+      mother:
+        age: 38
+        person_id: 1
+      child:
+        age: 8
+        person_id: 2
+        parent_1_id: 1
+      brother:
+        age: 33
+        person_id: 3
+        immigration_status: UNDOCUMENTED
+        employment_income: 7_200
+    marital_units:
+      mother_alone:
+        members: [mother]
+      child_alone:
+        members: [child]
+      brother_alone:
+        members: [brother]
+    spm_units:
+      family:
+        members: [mother, child, brother]
+    households:
+      family_home:
+        members: [mother, child, brother]
+        state_code: NC
+  output:
+    nc_tanf: 0
+
+- name: Ids that show the mother's undocumented father keep his income out
+  period: 2026
+  input:
+    people:
+      mother:
+        age: 32
+        person_id: 1
+        parent_1_id: 3
+        employment_income: 4_800
+      child:
+        age: 6
+        person_id: 2
+        parent_1_id: 1
+      grandfather:
+        age: 69
+        person_id: 3
+        immigration_status: UNDOCUMENTED
+        employment_income: 2_400
+    marital_units:
+      mother_alone:
+        members: [mother]
+      child_alone:
+        members: [child]
+      grandfather_alone:
+        members: [grandfather]
+    spm_units:
+      family:
+        members: [mother, child, grandfather]
+    households:
+      family_home:
+        members: [mother, child, grandfather]
+        state_code: NC
+  output:
+    # Two members: ($5,664 - $4,800 x 0.725) / 2 = $1,092.
+    nc_tanf: 1_092
+
+- name: A married stepparent's wages count
+  period: 2026
+  input:
+    people:
+      mother:
+        age: 38
+        person_id: 1
+      child:
+        age: 8
+        person_id: 2
+        parent_1_id: 1
+        parent_2_id: 9
+      stepfather:
+        age: 40
+        person_id: 3
+        immigration_status: UNDOCUMENTED
+        employment_income: 7_200
+    marital_units:
+      couple:
+        members: [mother, stepfather]
+      child_alone:
+        members: [child]
+    spm_units:
+      family:
+        members: [mother, child, stepfather]
+    households:
+      family_home:
+        members: [mother, child, stepfather]
+        state_code: NC
+  output:
+    # WF-114 section I names stepparents: ($5,664 - $5,220) / 2 = $222, below $300.
+    nc_tanf: 0
+
+- name: The pension of a marked undocumented grandparent doesn't count
+  period: 2026
+  input:
+    people:
+      grandparent:
+        age: 67
+        immigration_status: UNDOCUMENTED
+        is_grandparent_raising_grandchild: true
+        pension_income: 1_320
+      child:
+        age: 8
+    spm_units:
+      family:
+        members: [grandparent, child]
+    households:
+      family_home:
+        members: [grandparent, child]
+        state_code: NC
+  output:
+    # One member: $2,172. With the pension it was ($4,344 - $1,320) / 2 = $1,512.
+    nc_tanf: 2_172
+
+- name: The savings of a marked undocumented grandparent don't count, but the child's support does
+  period: 2026
+  input:
+    people:
+      grandparent:
+        age: 67
+        immigration_status: UNDOCUMENTED
+        is_grandparent_raising_grandchild: true
+        bank_account_assets: 4_000
+        child_support_received: 1_440
+      child:
+        age: 8
+    spm_units:
+      family:
+        members: [grandparent, child]
+    households:
+      family_home:
+        members: [grandparent, child]
+        state_code: NC
+  output:
+    # ($4,344 - $1,440) / 2 = $1,452.
+    nc_tanf_countable_resources: 0
+    nc_tanf: 1_452
+
+- name: An unmarried father's wages count without ids on one return
+  period: 2026
+  input:
+    people:
+      mother:
+        age: 36
+        person_id: 1
+        immigration_status: UNDOCUMENTED
+        own_children_in_household: 1
+      father:
+        age: 35
+        person_id: 2
+        immigration_status: UNDOCUMENTED
+        employment_income: 6_000
+      child:
+        age: 8
+        person_id: 3
+    marital_units:
+      mother_alone:
+        members: [mother]
+      father_alone:
+        members: [father]
+      child_alone:
+        members: [child]
+    tax_units:
+      one:
+        members: [mother, father, child]
+    spm_units:
+      family:
+        members: [mother, father, child]
+    households:
+      family_home:
+        members: [mother, father, child]
+        state_code: NC
+  output:
+    # $6,000 x 0.725 = $4,350 is above the need standard of $4,344.
+    nc_tanf: 0
+
+- name: An unmarried father's wages count when only the mother's id is entered, on two returns
+  period: 2026
+  input:
+    people:
+      mother:
+        age: 36
+        person_id: 1
+        immigration_status: UNDOCUMENTED
+      father:
+        age: 35
+        person_id: 2
+        immigration_status: UNDOCUMENTED
+        employment_income: 6_000
+      child:
+        age: 8
+        person_id: 3
+        parent_1_id: 1
+    marital_units:
+      mother_alone:
+        members: [mother]
+      father_alone:
+        members: [father]
+      child_alone:
+        members: [child]
+    tax_units:
+      mothers:
+        members: [mother, child]
+      fathers:
+        members: [father]
+    spm_units:
+      family:
+        members: [mother, father, child]
+    households:
+      family_home:
+        members: [mother, father, child]
+        state_code: NC
+  output:
+    # $6,000 x 0.725 = $4,350 is above the need standard of $4,344.
+    nc_tanf: 0
+
+- name: An unmarried father's wages count when only the father's id is entered, on one return
+  period: 2026
+  input:
+    people:
+      mother:
+        age: 36
+        person_id: 1
+        immigration_status: UNDOCUMENTED
+        own_children_in_household: 1
+      father:
+        age: 35
+        person_id: 2
+        immigration_status: UNDOCUMENTED
+        employment_income: 6_000
+      child:
+        age: 8
+        person_id: 3
+        parent_1_id: 2
+    marital_units:
+      mother_alone:
+        members: [mother]
+      father_alone:
+        members: [father]
+      child_alone:
+        members: [child]
+    tax_units:
+      one:
+        members: [mother, father, child]
+    spm_units:
+      family:
+        members: [mother, father, child]
+    households:
+      family_home:
+        members: [mother, father, child]
+        state_code: NC
+  output:
+    # $6,000 x 0.725 = $4,350 is above the need standard of $4,344.
+    nc_tanf: 0
+
+- name: An unmarried father's wages count with both ids on two returns
+  period: 2026
+  input:
+    people:
+      mother:
+        age: 36
+        person_id: 1
+        immigration_status: UNDOCUMENTED
+      father:
+        age: 35
+        person_id: 2
+        immigration_status: UNDOCUMENTED
+        employment_income: 6_000
+      child:
+        age: 8
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+    marital_units:
+      mother_alone:
+        members: [mother]
+      father_alone:
+        members: [father]
+      child_alone:
+        members: [child]
+    tax_units:
+      mothers:
+        members: [mother, child]
+      fathers:
+        members: [father]
+    spm_units:
+      family:
+        members: [mother, father, child]
+    households:
+      family_home:
+        members: [mother, father, child]
+        state_code: NC
+  output:
+    # $6,000 x 0.725 = $4,350 is above the need standard of $4,344.
+    nc_tanf: 0
+
+- name: One family's ids leave another family's result alone
+  period: 2026
+  input:
+    people:
+      mother:
+        age: 38
+        person_id: 1
+        immigration_status: UNDOCUMENTED
+      child:
+        age: 8
+        person_id: 2
+        parent_1_id: 1
+      son:
+        age: 19
+        person_id: 3
+        immigration_status: UNDOCUMENTED
+        employment_income: 6_000
+        parent_1_id: 1
+      other_mother:
+        age: 38
+        person_id: 4
+        immigration_status: UNDOCUMENTED
+      other_child:
+        age: 8
+        person_id: 5
+      other_son:
+        age: 19
+        person_id: 6
+        immigration_status: UNDOCUMENTED
+        employment_income: 6_000
+    marital_units:
+      mother_alone:
+        members: [mother]
+      child_alone:
+        members: [child]
+      son_alone:
+        members: [son]
+      other_mother_alone:
+        members: [other_mother]
+      other_child_alone:
+        members: [other_child]
+      other_son_alone:
+        members: [other_son]
+    spm_units:
+      first:
+        members: [mother, child, son]
+      second:
+        members: [other_mother, other_child, other_son]
+    households:
+      first_home:
+        members: [mother, child, son]
+        state_code: NC
+      second_home:
+        members: [other_mother, other_child, other_son]
+        state_code: NC
+  output:
+    # As alone: $2,172 with ids and $0 without.
+    nc_tanf: [2_172, 0]
+
+- name: Support counts for the six months before enrollment
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 34
+        immigration_status: UNDOCUMENTED
+        child_support_received: 1_440
+      child:
+        age: 8
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      family_home:
+        members: [parent, child]
+        state_code: NC
+  output:
+    # ($4,344 - $1,440 x 6 / 12) / 2 = $1,812, or 6 x $121 + 6 x $181.
+    nc_tanf: 1_812
+
+- name: Support doesn't count when the family is enrolled all year
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 34
+        immigration_status: UNDOCUMENTED
+        child_support_received: 1_440
+      child:
+        age: 8
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      family_home:
+        members: [parent, child]
+        state_code: NC
+  output:
+    # $4,344 / 2 = $2,172.
+    nc_tanf: 2_172
+
+- name: Support counts all year when the family is never enrolled
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 34
+        immigration_status: UNDOCUMENTED
+        child_support_received: 1_440
+      child:
+        age: 8
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      family_home:
+        members: [parent, child]
+        state_code: NC
+  output:
+    # ($4,344 - $1,440) / 2 = $1,452.
+    nc_tanf: 1_452
+
+- name: Defaults entered for everybody give the result without entries
+  period: 2026
+  input:
+    people:
+      mother:
+        age: 38
+        person_id: 1
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 5
+        parent_1_id: 0
+        parent_2_id: 0
+        own_children_in_household: 0
+        is_grandparent_raising_grandchild: false
+      child:
+        age: 8
+        person_id: 2
+        years_since_us_entry: 5
+        parent_1_id: 0
+        parent_2_id: 0
+        own_children_in_household: 0
+        is_grandparent_raising_grandchild: false
+      brother:
+        age: 33
+        person_id: 3
+        immigration_status: UNDOCUMENTED
+        employment_income: 6_000
+        years_since_us_entry: 5
+        parent_1_id: 0
+        parent_2_id: 0
+        own_children_in_household: 0
+        is_grandparent_raising_grandchild: false
+    marital_units:
+      mother_alone:
+        members: [mother]
+      child_alone:
+        members: [child]
+      brother_alone:
+        members: [brother]
+    spm_units:
+      family:
+        members: [mother, child, brother]
+    households:
+      family_home:
+        members: [mother, child, brother]
+        state_code: NC
+  output:
+    # Two members: ($5,664 - $6,000 x 0.725) / 2 = $657.
+    nc_tanf: 657
+
+- name: The same family without entries
+  period: 2026
+  input:
+    people:
+      mother:
+        age: 38
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+      child:
+        age: 8
+      brother:
+        age: 33
+        immigration_status: UNDOCUMENTED
+        employment_income: 6_000
+    marital_units:
+      mother_alone:
+        members: [mother]
+      child_alone:
+        members: [child]
+      brother_alone:
+        members: [brother]
+    spm_units:
+      family:
+        members: [mother, child, brother]
+    households:
+      family_home:
+        members: [mother, child, brother]
+        state_code: NC
+  output:
+    nc_tanf: 657
+
+- name: A citizen parent with wages doesn't move
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 34
+        employment_income: 4_800
+      child:
+        age: 8
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      family_home:
+        members: [parent, child]
+        state_code: NC
+  output:
+    # ($5,664 - $3,480) / 2 = $1,092.
+    nc_tanf: 1_092
+
+- name: An undocumented parent of a citizen child doesn't move
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 34
+        immigration_status: UNDOCUMENTED
+      child:
+        age: 8
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      family_home:
+        members: [parent, child]
+        state_code: NC
+  output:
+    nc_tanf: 2_172

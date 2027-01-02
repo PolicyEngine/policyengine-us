@@ -12,15 +12,18 @@ metadata:
     - title: Nevada DWSS Policy Transmittal CC PT 06-25 (Oct 2, 2025) — Annual Income Changes
       href: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/care/CC_PT_06-25_ANNUAL_INCOME_CHANGES_10.02.2025.pdf#page=1
 
-# The flat $0/$90/$150 copay and two-tier copay structure took effect
-# Oct 1, 2024 (State Plan Section 2.4.v); CC PT 06-25 is the Oct 1, 2025 annual
-# income-chart refresh that restates the same percentages and bands.
-# Income up to 32.99% SMI -> $0; 33%-42% SMI -> $90; above 42% SMI -> $150.
-# The State Plan summary prose ("33%-42% -> $90, 43%-49% -> $150") leaves an
-# undefined 42%-43% gap; the operational CC PT 06-25 fee chart resolves it, with
-# the $90 band topping out at 42% SMI and the $150 band beginning just above it.
-# The scale is at-or-above, so 0.33 belongs to the $90 band and 0.4201 to the
-# $150 band (a family at exactly 42% SMI stays in the $90 band, per the chart).
+# From July 2022 through September 2024 the formula reads reimbursed and
+# percent_of_income instead. Before July 2022 Nevada set the copayment by income,
+# county, age of child and type of care (FFY 2022-2024 plan, Section 3.2.2). The
+# model does not carry that schedule, so this one stands in for those dates.
+# The flat $0/$90/$150 copay took effect October 1, 2024 (State Plan Section
+# 2.4.v). The October 2025 income-chart refresh in CC PT 06-25 kept those bands.
+# Each positive threshold is the inclusive upper end of the lower band. The
+# charts round 33% and 42% of SMI to whole dollars ($2,326 and $2,960 a month
+# for three in October 2025). Income up to the first top pays $0, income above
+# it through the second pays $90, and income above the second pays $150.
+# The operational fee charts thus resolve the gap between 42% and 43% in the
+# State Plan summary ("33%-42% -> $90, 43%-49% -> $150").
 brackets:
   - threshold:
       2024-10-01: 0
@@ -31,6 +34,6 @@ brackets:
     amount:
       2024-10-01: 90
   - threshold:
-      2024-10-01: 0.4201
+      2024-10-01: 0.42
     amount:
       2024-10-01: 150

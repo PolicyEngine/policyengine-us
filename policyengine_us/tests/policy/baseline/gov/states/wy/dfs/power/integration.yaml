@@ -855,3 +855,263 @@
         state_code: WY
   output:
     wy_power: 847
+
+- name: Case A, subsidized.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 34}
+        employment_income: {2026: 8640}
+      child:
+        age: {2026: 6}
+    spm_units:
+      unit:
+        members: [parent, child]
+        receives_housing_assistance: {2026: true}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: WY}
+  output:
+    # 8640 / 12 - 600 = 120 countable. 563 - 120 = 443.
+    wy_power_payment_standard: 563
+    wy_power_income_eligible: true
+    wy_power: 443
+
+- name: Case B, no subsidy.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 34}
+        employment_income: {2026: 8640}
+      child:
+        age: {2026: 6}
+    spm_units:
+      unit:
+        members: [parent, child]
+        receives_housing_assistance: {2026: false}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: WY}
+  output:
+    # 8640 / 12 - 600 = 120 countable. 882 - 120 = 762.
+    wy_power_payment_standard: 882
+    wy_power_income_eligible: true
+    wy_power: 762
+
+- name: Case C1, one dollar below the supplied shelter limit.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 34}
+        employment_income: {2026: 13944}
+      child:
+        age: {2026: 6}
+    spm_units:
+      unit:
+        members: [parent, child]
+        receives_housing_assistance: {2026: true}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: WY}
+  output:
+    # 13944 / 12 - 600 = 562 countable. 563 - 562 = 1.
+    wy_power_payment_standard: 563
+    wy_power_income_eligible: true
+    wy_power: 1
+
+- name: Case C2, exactly at the supplied shelter limit.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 34}
+        employment_income: {2026: 13956}
+      child:
+        age: {2026: 6}
+    spm_units:
+      unit:
+        members: [parent, child]
+        receives_housing_assistance: {2026: true}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: WY}
+  output:
+    # 13956 / 12 - 600 = 563 countable. 563 is not below 563, so no grant.
+    wy_power_payment_standard: 563
+    wy_power_income_eligible: false
+    wy_power: 0
+
+- name: Case D, subsidized before the July increase.
+  period: 2026-06
+  input:
+    people:
+      parent:
+        age: {2026: 34}
+        employment_income: {2026: 8640}
+      child:
+        age: {2026: 6}
+    spm_units:
+      unit:
+        members: [parent, child]
+        receives_housing_assistance: {2026: true}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: WY}
+  output:
+    # 8640 / 12 - 600 = 120 countable. 541 - 120 = 421.
+    wy_power_payment_standard: 541
+    wy_power_income_eligible: true
+    wy_power: 421
+
+- name: Case E, subsidized without earnings.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 34}
+        employment_income: {2026: 0}
+      child:
+        age: {2026: 6}
+    spm_units:
+      unit:
+        members: [parent, child]
+        receives_housing_assistance: {2026: true}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: WY}
+  output:
+    # No wages means 0 countable. 563 - 0 = 563.
+    wy_power_payment_standard: 563
+    wy_power_income_eligible: true
+    wy_power: 563
+
+- name: Case F, subsidized married parents with a child in common.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 34}
+        employment_income: {2026: 18000}
+      spouse:
+        age: {2026: 34}
+      child:
+        age: {2026: 6}
+    marital_units:
+      couple:
+        members: [parent, spouse]
+      dependent:
+        members: [child]
+    tax_units:
+      joint:
+        members: [parent, spouse, child]
+    spm_units:
+      unit:
+        members: [parent, spouse, child]
+        receives_housing_assistance: {2026: true}
+    households:
+      household:
+        members: [parent, spouse, child]
+        state_code: {2026: WY}
+  output:
+    # 18000 / 12 - 1200 = 300 countable. 646 - 300 = 346.
+    wy_power_payment_standard: 646
+    wy_power_income_eligible: true
+    wy_power: 346
+
+- name: Case G, disqualified without a subsidy.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 34}
+        employment_income: {2026: 8640}
+      child:
+        age: {2026: 6}
+    spm_units:
+      unit:
+        members: [parent, child]
+        receives_housing_assistance: {2026: false}
+        wy_power_shelter_qualified: {2026-10: false}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: WY}
+  output:
+    # 8640 / 12 - 600 = 120 countable. 563 - 120 = 443.
+    wy_power_payment_standard: 563
+    wy_power_income_eligible: true
+    wy_power: 443
+
+- name: Case H, subsidy takes precedence over a qualified flag.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 34}
+        employment_income: {2026: 8640}
+      child:
+        age: {2026: 6}
+    spm_units:
+      unit:
+        members: [parent, child]
+        receives_housing_assistance: {2026: true}
+        wy_power_shelter_qualified: {2026-10: true}
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: WY}
+  output:
+    # 8640 / 12 - 600 = 120 countable. 563 - 120 = 443.
+    wy_power_payment_standard: 563
+    wy_power_income_eligible: true
+    wy_power: 443
+
+- name: Case I, only one of two units at the same address receives a subsidy.
+  period: 2026-10
+  input:
+    people:
+      parent1:
+        age: {2026: 34}
+        employment_income: {2026: 8640}
+      child1:
+        age: {2026: 6}
+      parent2:
+        age: {2026: 34}
+        employment_income: {2026: 8640}
+      child2:
+        age: {2026: 6}
+    families:
+      first:
+        members: [parent1, child1]
+      second:
+        members: [parent2, child2]
+    tax_units:
+      first:
+        members: [parent1, child1]
+      second:
+        members: [parent2, child2]
+    spm_units:
+      first:
+        members: [parent1, child1]
+        receives_housing_assistance: {2026: true}
+      second:
+        members: [parent2, child2]
+        receives_housing_assistance: {2026: false}
+    households:
+      household:
+        members: [parent1, child1, parent2, child2]
+        state_code: {2026: WY}
+  output:
+    # Each has 8640 / 12 - 600 = 120 countable. 563 - 120 = 443 and 882 - 120 = 762.
+    wy_power_payment_standard: [563, 882]
+    wy_power_income_eligible: [true, true]
+    wy_power: [443, 762]

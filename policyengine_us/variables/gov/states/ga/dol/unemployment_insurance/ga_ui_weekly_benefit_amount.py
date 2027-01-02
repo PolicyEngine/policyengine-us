@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import (
+    reaches_multiple,
+    whole_cents,
+)
 
 
 class ga_ui_weekly_benefit_amount(Variable):
@@ -21,14 +25,17 @@ class ga_ui_weekly_benefit_amount(Variable):
 
     def formula_2026(person, period, parameters):
         p = parameters(period).gov.states.ga.dol.unemployment_insurance
-        high = person("ga_ui_high_quarter_wages", period)
-        second_high = person("ga_ui_second_high_quarter_wages", period)
-        base_wages = person("ga_ui_base_period_wages", period)
+        # Work in whole cents before comparing, adding and dividing.
+        high = whole_cents(person("ga_ui_high_quarter_wages", period))
+        second_high = whole_cents(person("ga_ui_second_high_quarter_wages", period))
+        base_wages = whole_cents(person("ga_ui_base_period_wages", period))
         paid_quarters = person("ga_ui_quarters_with_wages", period)
 
-        standard_ratio_met = base_wages >= p.eligibility.bpw_to_hqw_multiplier * high
-        standard_amount = (high + second_high) / p.wba.standard_divisor
-        alternate_amount = high / p.wba.alternate_divisor
+        standard_ratio_met = reaches_multiple(
+            base_wages, p.eligibility.bpw_to_hqw_multiplier, high
+        )
+        standard_amount = (high + second_high) / (p.wba.standard_divisor * 100)
+        alternate_amount = high / (p.wba.alternate_divisor * 100)
         calculated_amount = np.floor(
             where(standard_ratio_met, standard_amount, alternate_amount)
         )
@@ -36,8 +43,8 @@ class ga_ui_weekly_benefit_amount(Variable):
         weekly_amount = clip(calculated_amount, p.wba.min_amount, p.wba.max_amount)
         # Use the established weekly amount, including the statutory cap.
         # Candidate: us-ga:ui-alternate-forty-times-inclusive
-        alternate_ratio_met = (
-            base_wages >= p.eligibility.bpw_to_wba_multiplier * weekly_amount
+        alternate_ratio_met = reaches_multiple(
+            base_wages, p.eligibility.bpw_to_wba_multiplier, weekly_amount * 100
         )
         qualifies = (
             (paid_quarters >= p.eligibility.quarters_with_wages)

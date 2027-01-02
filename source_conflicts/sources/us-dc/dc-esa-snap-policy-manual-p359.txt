@@ -1,0 +1,10 @@
+Source: https://dhs.dc.gov/sites/default/files/2026-09/ESA%20SNAP%20Policy%20Manual_FY2026-9.24.26%20%281%29.pdf#page=376
+Retrieved: 2026-11-30
+Source SHA-256: 31f7e966a2356dce65be2a88036a4c335a6d4c309801153bd3a5f0c1c939b9ab
+Extraction: pdftotext -layout, PDF page 376 (printed page 359), Table 25.3.g row and date footnote.
+
+Households with at least one member
+                                                                                       All                      $4,750
+                              who is 60 or older or is disabled
+
+a Effective October 1, 2025

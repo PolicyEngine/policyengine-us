@@ -1,0 +1,11 @@
+description: Connecticut limits the earned income disregard above the poverty guideline to this many consecutive months under the Temporary Family Assistance program.
+values:
+  1997-01-01: 0
+  2024-01-01: 6
+metadata:
+  unit: month
+  period: month
+  label: Connecticut TFA consecutive months of earnings disregard
+  reference:
+    - title: Connecticut General Statutes § 17b-112(d)(2)
+      href: https://cga.ct.gov/current/pub/chap_319s.htm#sec_17b-112

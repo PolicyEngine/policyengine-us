@@ -4,5 +4,32 @@
     state_code: LA
     la_income_tax_before_non_refundable_credits: 100
     la_non_refundable_cdcc_potential: 80
+    la_non_refundable_school_readiness_credit_potential: 50
   output:
     la_non_refundable_cdcc: 80
+    la_non_refundable_school_readiness_credit: 20
+    la_non_refundable_credits: 100
+
+- name: Non-refundable school readiness credit is zero when CDCC exhausts tax liability
+  period: 2024
+  input:
+    state_code: LA
+    la_income_tax_before_non_refundable_credits: 60
+    la_non_refundable_cdcc_potential: 80
+    la_non_refundable_school_readiness_credit_potential: 160
+  output:
+    la_non_refundable_cdcc: 60
+    la_non_refundable_school_readiness_credit: 0
+    la_non_refundable_credits: 60
+
+- name: Both non-refundable credits apply in full when tax liability is sufficient
+  period: 2024
+  input:
+    state_code: LA
+    la_income_tax_before_non_refundable_credits: 300
+    la_non_refundable_cdcc_potential: 80
+    la_non_refundable_school_readiness_credit_potential: 160
+  output:
+    la_non_refundable_cdcc: 80
+    la_non_refundable_school_readiness_credit: 160
+    la_non_refundable_credits: 240

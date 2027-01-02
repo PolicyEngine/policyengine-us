@@ -43,9 +43,9 @@
       spm_unit:
         # 2026 SSI couple FBR = $1,491/mo -> $745.50 each; AABD countable
         # unearned = 745.50 - 25 flat exemption = $720.50/person.
-        # Need standard/person = 788.90 grant + 57.25 personal allowance
-        # (size 2) = $846.15. Benefit = (846.15 - 720.50) x 2 x 12 = 3,015.60.
-        il_aabd: 3_015.6
+        # Need standard/person = 816.90 grant + 57.25 personal allowance
+        # (size 2) = $874.15. Benefit = (874.15 - 720.50) x 2 x 12 = 3,687.60.
+        il_aabd: 3_687.6
 - name: il_aabd_single_renter_need_standard_boundary (il)
   period: 2026
   absolute_error_margin: 0.1
@@ -83,12 +83,12 @@
   output:
     spm_units:
       spm_unit:
-        # Need standard = 788.90 grant + 62.43 personal allowance + 97 rent
+        # Need standard = 816.90 grant + 62.43 personal allowance + 97 rent
         # allowance cap + 21.25 utilities (Cook County = Area 1: 5.55
-        # electricity + 11.90 metered gas + 3.80 water) = $969.58/mo.
+        # electricity + 11.90 metered gas + 3.80 water) = $997.58/mo.
         # Countable income = 2026 SSI FBR 994 - 25 flat exemption = $969.00.
-        # The need standard barely exceeds SSI: benefit = 0.58/mo x 12 = 6.96.
-        il_aabd: 6.96
+        # The need standard exceeds it by 28.58/mo: benefit = 28.58 x 12 = 342.96.
+        il_aabd: 342.96
 - name: il_aabd_ssi_income_exceeds_need_standard (il)
   period: 2026
   absolute_error_margin: 0.1
@@ -123,7 +123,7 @@
     spm_units:
       spm_unit:
         # Income-route ineligible: with no shelter or utility allowances the
-        # need standard is 788.90 + 62.43 = $851.33/mo, below countable SSI
+        # need standard is 816.90 + 62.43 = $879.33/mo, below countable SSI
         # income of $969.00/mo (994 FBR - 25 flat exemption).
         il_aabd: 0.0
 - name: il_aabd_not_aged_blind_disabled_ineligible (il)

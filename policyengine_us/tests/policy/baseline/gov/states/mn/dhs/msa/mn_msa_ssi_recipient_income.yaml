@@ -1,0 +1,272 @@
+# Minn. Stat. 256D.435 subd. 1: "For persons receiving Supplemental Security
+# Income benefits, the countable income used to determine eligibility and
+# benefits for Minnesota supplemental aid is the gross amount of the Federal
+# Benefit Rate (FBR) after allowing for the general income disregard in
+# subdivision 5." The disregard is $20. Combined Manual 0022.12.01 adds: "Do not
+# make any adjustments due to other income the client may have (SSA has already
+# adjusted the SSI payment)."
+#
+# In 2027 the federal rate is $1,029 for one person, $1,544 for a couple, a
+# third less in another person's household ($686 and $1,029.33) and $30 in a
+# Medicaid facility. The standards are $1,090 for one person alone, $1,635 for a
+# couple alone, $778.67 and $1,093.33 with others, and $137 in a facility.
+
+- name: SSI couples with Social Security of their own get the whole supplement in 2027
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # $247.50 and $274 a month each.
+      a: &couple_247 {age: 74, social_security_retirement: 2_970}
+      b: *couple_247
+      c: &couple_274 {age: 74, social_security_retirement: 3_288}
+      d: *couple_274
+    marital_units: &two_couples
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    tax_units: *two_couples
+    spm_units: *two_couples
+    households:
+      first: {members: [a, b], state_code: MN}
+      second: {members: [c, d], state_code: MN}
+  output:
+    mn_msa_living_arrangement: [COUPLE_LIVING_ALONE, COUPLE_LIVING_ALONE, COUPLE_LIVING_ALONE, COUPLE_LIVING_ALONE]
+    # SSI, half for each spouse: $1,544 - ($495 - $20) = $1,069 and
+    # $1,544 - ($548 - $20) = $1,016.
+    ssi: [534.50, 534.50, 508, 508]
+    mn_msa_net_income_eligible: [true, true, true, true]
+    # $1,635 - ($1,544 - $20) = $111, or $55.50 each. 12 x $111 = $1,332.
+    mn_msa_person: [55.50, 55.50, 55.50, 55.50]
+    mn_msa:
+      2027-01: [111, 111]
+      2027: [1_332, 1_332]
+
+- name: An SSI couple with Social Security of their own gets the whole supplement in 2026
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &couple_2026 {age: 74, social_security_retirement: 3_288}  # $274 a month.
+      b: *couple_2026
+    marital_units: &one_couple
+      couple: {members: [a, b]}
+    tax_units: *one_couple
+    spm_units: *one_couple
+    households:
+      home: {members: [a, b], state_code: MN}
+  output:
+    # $1,491 - ($548 - $20) = $963, or $481.50 each.
+    ssi: [481.50, 481.50]
+    # $1,582 - ($1,491 - $20) = $111.
+    mn_msa_person: [55.50, 55.50]
+    mn_msa:
+      2026-01: 111
+      2026: 1_332
+
+- name: A pension or Social Security leaves one SSI recipient's supplement at $81
+  period: 2026-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # $300 a month of Social Security, $60 of Social Security, $300 of pension.
+      retired: {age: {2026: 70}, social_security: {2026: 3_600}}
+      small: {age: {2026: 70}, social_security: {2026: 720}}
+      pensioner: {age: {2026: 70}, taxable_pension_income: {2026: 3_600}}
+    marital_units: &three_people
+      retired: {members: [retired]}
+      small: {members: [small]}
+      pensioner: {members: [pensioner]}
+    tax_units: *three_people
+    spm_units: *three_people
+    households:
+      retired: {members: [retired], state_code: {2026: MN}}
+      small: {members: [small], state_code: {2026: MN}}
+      pensioner: {members: [pensioner], state_code: {2026: MN}}
+  output:
+    # $994 - ($300 - $20) = $714. $994 - ($60 - $20) = $954.
+    ssi: [714, 954, 714]
+    mn_msa_net_income_eligible: [true, true, true]
+    mn_msa_eligible_person: [true, true, true]
+    # $1,055 - ($994 - $20) = $81.
+    mn_msa_person: [81, 81, 81]
+    mn_msa: [81, 81, 81]
+
+- name: In another person's household the reduced federal rate replaces other income
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # $274 a month of Social Security. The hosts are not in the simulation.
+      guest: &guest
+        age: 74
+        social_security_retirement: 3_288
+        ssi_lives_in_another_persons_household: true
+        ssi_receives_shelter_from_others_in_household: true
+        ssi_others_pay_all_meals: true
+      guest_a: *guest
+      guest_b: *guest
+    marital_units: &guests
+      guest: {members: [guest]}
+      couple: {members: [guest_a, guest_b]}
+    tax_units: *guests
+    spm_units: *guests
+    households:
+      guest: {members: [guest], state_code: MN}
+      couple: {members: [guest_a, guest_b], state_code: MN}
+  output:
+    mn_msa_living_arrangement: [INDIVIDUAL_LIVING_WITH_OTHERS, COUPLE_LIVING_WITH_OTHERS, COUPLE_LIVING_WITH_OTHERS]
+    # One person: $686 - ($274 - $20) = $432.
+    # Couple: $1,029.33 - ($548 - $20) = $501.33, or $250.67 each.
+    ssi: [432, 250.67, 250.67]
+    # One person: $778.67 - ($686 - $20) = $112.67.
+    # Couple: $1,093.33 - ($1,029.33 - $20) = $84.
+    mn_msa: [112.67, 84]
+
+- name: Around the income at which SSI ends, one person alone
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # $1,048, $1,049 and $1,050 a month of Social Security.
+      last_dollar: {age: 74, social_security_retirement: 12_576}
+      ended: {age: 74, social_security_retirement: 12_588}
+      above: {age: 74, social_security_retirement: 12_600}
+    marital_units: &around
+      last_dollar: {members: [last_dollar]}
+      ended: {members: [ended]}
+      above: {members: [above]}
+    tax_units: *around
+    spm_units: *around
+    households:
+      last_dollar: {members: [last_dollar], state_code: MN}
+      ended: {members: [ended], state_code: MN}
+      above: {members: [above], state_code: MN}
+  output:
+    # $1,029 - ($1,048 - $20) = $1.
+    ssi: [1, 0, 0]
+    # With $1 of SSI: $1,090 - ($1,029 - $20) = $81.
+    # Without SSI their own income counts: $1,090 - ($1,049 - $20) = $61 and
+    # $1,090 - ($1,050 - $20) = $60.
+    mn_msa: [81, 61, 60]
+
+- name: Around the income at which SSI ends, a couple alone
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # One spouse has $1,000 a month and the other $563, $564 or $565.
+      last_dollar_a: {age: 74, social_security_retirement: 12_000}
+      last_dollar_b: {age: 74, social_security_retirement: 6_756}
+      ended_a: {age: 74, social_security_retirement: 12_000}
+      ended_b: {age: 74, social_security_retirement: 6_768}
+      above_a: {age: 74, social_security_retirement: 12_000}
+      above_b: {age: 74, social_security_retirement: 6_780}
+    marital_units: &around_couples
+      last_dollar: {members: [last_dollar_a, last_dollar_b]}
+      ended: {members: [ended_a, ended_b]}
+      above: {members: [above_a, above_b]}
+    tax_units: *around_couples
+    spm_units: *around_couples
+    households:
+      last_dollar: {members: [last_dollar_a, last_dollar_b], state_code: MN}
+      ended: {members: [ended_a, ended_b], state_code: MN}
+      above: {members: [above_a, above_b], state_code: MN}
+  output:
+    # $1,544 - ($1,563 - $20) = $1, half for each spouse.
+    ssi: [0.50, 0.50, 0, 0, 0, 0]
+    # With $1 of SSI: $1,635 - ($1,544 - $20) = $111.
+    # Without SSI: $1,635 - ($1,564 - $20) = $91 and
+    # $1,635 - ($1,565 - $20) = $90.
+    mn_msa: [111, 91, 90]
+
+- name: A recipient whose spouse doesn't qualify is measured against the rate for one person
+  # Combined Manual 0020.21 gives the standard for living alone to a married
+  # person who "lives with his or her ineligible spouse and receives SSI with
+  # Federal Living Arrangement A". That rate is $1,029 for one person.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      with_earner: {age: 72}
+      earner: {age: 60, employment_income: 18_000}  # $1,500 a month.
+      with_pensioner: {age: 72}
+      pensioner: {age: 60, taxable_pension_income: 7_200}  # $600 a month.
+    marital_units: &spouses_of_60
+      first: {members: [with_earner, earner]}
+      second: {members: [with_pensioner, pensioner]}
+    tax_units: *spouses_of_60
+    spm_units: *spouses_of_60
+    households:
+      first: {members: [with_earner, earner], state_code: MN}
+      second: {members: [with_pensioner, pensioner], state_code: MN}
+  output:
+    # Both spouses have more than $1,544 - $1,029 = $515, so SSI uses the
+    # couple rate and counts their income.
+    # $1,544 - ($1,500 - $20 - $65) / 2 = $836.50. $1,544 - ($600 - $20) = $964.
+    ssi: [836.50, 0, 964, 0]
+    # $1,090 - ($1,029 - $20) = $81.
+    mn_msa_person: [81, 0, 81, 0]
+    mn_msa: [81, 81]
+
+- name: When only one spouse gets SSI, the other spouse's Social Security still counts
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      on_ssi: {age: 72}
+      not_claiming: {age: 72, social_security_retirement: 7_200, takes_up_ssi_if_eligible: false}  # $600 a month.
+    marital_units: &one_on_ssi
+      couple: {members: [on_ssi, not_claiming]}
+    tax_units: *one_on_ssi
+    spm_units: *one_on_ssi
+    households:
+      home: {members: [on_ssi, not_claiming], state_code: MN}
+  output:
+    people:
+      # $1,544 + $600 - $20 = $2,124, above $1,635.
+      on_ssi: {mn_msa_net_income_eligible: false, mn_msa_person: 0}
+
+- name: In a Medicaid facility the $30 rate replaces other income
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # $40 a month of Social Security.
+      resident:
+        age: 80
+        social_security_retirement: 480
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    marital_units: &facility_resident
+      resident: {members: [resident]}
+    tax_units: *facility_resident
+    spm_units: *facility_resident
+    households:
+      resident: {members: [resident], state_code: MN}
+  output:
+    # $30 - ($40 - $20) = $10.
+    ssi: 10
+    # No $20 disregard in a facility: $137 - $30 = $107.
+    mn_msa: 107
+
+- name: Special needs come on top of the supplement of a recipient with other income
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # $300 a month of Social Security.
+      payee: {age: 72, social_security_retirement: 3_600, mn_msa_uses_representative_payee: true}
+      renter: {age: 72, social_security_retirement: 3_600, mn_msa_housing_assistance_eligible: true}
+    marital_units: &special_needs
+      payee: {members: [payee]}
+      renter: {members: [renter]}
+    tax_units: *special_needs
+    spm_units: *special_needs
+    households:
+      payee: {members: [payee], state_code: MN}
+      renter: {members: [renter], state_code: MN}
+  output:
+    # Payee fee: $1,090 + $59 - $1,009 = $140.
+    # Housing allowance, half of the July 2026 rate of $994:
+    # $1,090 + $497 - $1,009 = $578.
+    mn_msa: [140, 578]

@@ -1,0 +1,127 @@
+# A month entered as null is no entry, and text such as "1" is a number. Neither one
+# rules a pregnancy out, so the yearly count stays (7 CFR 246.7(d)(2)(vii)).
+- name: A pregnancy month followed by a null month
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      woman: {age: 31, medicaid_enrolled: false, is_female: true, employment_income: 35000, current_pregnancy_month: {2026-04: 1, 2026-05: null}, current_pregnancies: 1}
+    tax_units:
+      home: {members: [woman]}
+    families:
+      home: {members: [woman]}
+    spm_units:
+      home: {members: [woman], snap: 0, tanf: 0}
+    households:
+      home: {members: [woman], state_code: OR}
+  output:
+    people:
+      woman:
+        wic: 774.33
+
+- name: The same woman beside an unrelated household
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      woman: {age: 31, medicaid_enrolled: false, is_female: true, employment_income: 35000, current_pregnancy_month: {2026-04: 1, 2026-05: null}, current_pregnancies: 1}
+      womanB: {age: 31, medicaid_enrolled: false, is_female: true, employment_income: 15000, current_pregnancy_month: {2026-02: 5}, current_pregnancies: 0, takes_up_wic_if_eligible: false}
+    tax_units:
+      home: {members: [woman]}
+      homeB: {members: [womanB]}
+    families:
+      home: {members: [woman]}
+      homeB: {members: [womanB]}
+    spm_units:
+      home: {members: [woman], snap: 0, tanf: 0}
+      homeB: {members: [womanB], snap: 0, tanf: 0}
+    households:
+      home: {members: [woman], state_code: OR}
+      homeB: {members: [womanB], state_code: OR}
+  output:
+    people:
+      woman:
+        wic: 774.33
+
+- name: A pregnancy month entered as text
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      woman: {age: 31, medicaid_enrolled: false, is_female: true, employment_income: 35000, current_pregnancy_month: {2026-04: '1'}, current_pregnancies: 1}
+    tax_units:
+      home: {members: [woman]}
+    families:
+      home: {members: [woman]}
+    spm_units:
+      home: {members: [woman], snap: 0, tanf: 0}
+    households:
+      home: {members: [woman], state_code: OR}
+  output:
+    people:
+      woman:
+        wic: 774.33
+
+- name: The same woman with text beside an unrelated household
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      woman: {age: 31, medicaid_enrolled: false, is_female: true, employment_income: 35000, current_pregnancy_month: {2026-04: '1'}, current_pregnancies: 1}
+      womanB: {age: 31, medicaid_enrolled: false, is_female: true, employment_income: 15000, current_pregnancy_month: {2026-02: 5}, current_pregnancies: 0, takes_up_wic_if_eligible: false}
+    tax_units:
+      home: {members: [woman]}
+      homeB: {members: [womanB]}
+    families:
+      home: {members: [woman]}
+      homeB: {members: [womanB]}
+    spm_units:
+      home: {members: [woman], snap: 0, tanf: 0}
+      homeB: {members: [womanB], snap: 0, tanf: 0}
+    households:
+      home: {members: [woman], state_code: OR}
+      homeB: {members: [womanB], state_code: OR}
+  output:
+    people:
+      woman:
+        wic: 774.33
+
+- name: A pregnancy month as text, then zero as text
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      woman: {age: 31, medicaid_enrolled: false, is_female: true, employment_income: 35000, current_pregnancy_month: {2026-01: '1', 2026-02: '0'}, current_pregnancies: 1}
+    tax_units:
+      home: {members: [woman]}
+    families:
+      home: {members: [woman]}
+    spm_units:
+      home: {members: [woman], snap: 0, tanf: 0}
+    households:
+      home: {members: [woman], state_code: OR}
+  output:
+    people:
+      woman:
+        wic: 84.9
+
+- name: Month eleven in December shows a pregnancy from February
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      woman: {age: 31, medicaid_enrolled: false, is_female: true, employment_income: 42000, current_pregnancy_month: {2026-01: 0, 2026-12: 11}, current_pregnancies: 1, is_mother: true, takes_up_wic_if_eligible: false}
+      child: {age: 3, medicaid_enrolled: false, takes_up_wic_if_eligible: {2026-01: true, 2026-02: true, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+    tax_units:
+      home: {members: [woman, child]}
+    families:
+      home: {members: [woman, child]}
+    spm_units:
+      home: {members: [woman, child], snap: 0, tanf: 0}
+    households:
+      home: {members: [woman, child], state_code: OR}
+  output:
+    people:
+      child:
+        # January has no pregnancy. February has month one.
+        wic: 59.82

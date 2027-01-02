@@ -1,0 +1,11 @@
+description: The IRS requires at least this many qualifying children for Puerto Rico residents to use the payroll tax alternative for the refundable Child Tax Credit.
+values:
+  2013-01-01: 3
+  2022-01-01: 0
+metadata:
+  unit: person
+  period: year
+  label: Minimum qualifying children for the Puerto Rico refundable Child Tax Credit payroll alternative
+  reference:
+    - title: 26 U.S.C. § 24(d)(1)(B)(ii) and (k)(2)(B)(ii)
+      href: https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapA-partIV-subpartA-sec24.htm

@@ -48,10 +48,10 @@
   output:
     dc_gac_eligible_child: [false, true]
     dc_gac_assistance_unit_size: 1
-    dc_gac_standard_payment: 450
+    dc_gac_standard_payment: 471 # Floor($437 × 1.08).
     dc_gac_countable_income: 0
     dc_gac_eligible: true
-    dc_gac: 450
+    dc_gac: 471 # $471 - $0.
 
 - name: Integration test 3
   period: 2024-01
@@ -64,7 +64,9 @@
         age: 17
         employment_income: 3_600 # $300 monthly 
         is_tax_unit_dependent: true
-        monthly_hours_worked: 120 * 12
+        is_in_secondary_school: true
+        dc_gac_is_part_time_student: true
+        dc_gac_is_full_time_employed: true
         is_full_time_student: false
         is_related_to_head_or_spouse: false
     spm_units:
@@ -80,12 +82,14 @@
   output:
     dc_gac_eligible_child: [false, true]
     dc_gac_assistance_unit_size: 1
-    dc_gac_standard_payment: 450
-    dc_gac_countable_income: 292.5
+    dc_gac_standard_payment: 471 # Floor($437 × 1.08).
+    # $300 - $7.50 - ($300 × 7.65%) = $269.55.
+    dc_gac_countable_income: 269.55
     dc_gac_eligible: true
-    dc_gac: 157.5
+    dc_gac: 201 # $471 - $269.55 = $201.45, rounded down.
 
 - name: Disabled children at and above the October 2026 GAC resource limit
+  # SSDI of $100 × 12 = $1,200 a year qualifies under 7 CFR 271.2.
   period: 2026-10
   input:
     people:
@@ -95,6 +99,7 @@
       child_at_limit:
         age:
           2026: 10
+        social_security_disability: {2026: 1_200}
         is_disabled:
           2026: true
         is_related_to_head_or_spouse:
@@ -107,6 +112,7 @@
       child_over_limit:
         age:
           2026: 10
+        social_security_disability: {2026: 1_200}
         is_disabled:
           2026: true
         is_related_to_head_or_spouse:
@@ -128,13 +134,14 @@
         state_code:
           2026: DC
   output:
-    # $4,750 meets the limit and pays $504 - $0 = $504.
+    # $4,750 meets the limit and pays $504 - $100 of SSDI = $404.
     # $4,751 exceeds $4,750 by $1 and pays $0.
     dc_gac_resources_eligible: [true, false]
     dc_gac_eligible: [true, false]
-    dc_gac: [504, 0]
+    dc_gac: [404, 0]
 
 - name: Disabled child with $4,501 in savings across the October 2026 increase
+  # SSDI of $100 × 12 = $1,200 a year qualifies under 7 CFR 271.2.
   period: 2026-10
   input:
     people:
@@ -144,6 +151,7 @@
       child:
         age:
           2026: 10
+        social_security_disability: {2026: 1_200}
         is_disabled:
           2026: true
         is_related_to_head_or_spouse:
@@ -160,7 +168,7 @@
           2026: DC
   output:
     # $4,501 exceeds September's $4,500 limit and pays $0.
-    # $4,501 is within October's $4,750 limit and pays $504 - $0 = $504.
+    # $4,501 is within October's $4,750 limit and pays $504 - $100 = $404.
     dc_gac_resources_eligible:
       2026-09: false
       2026-10: true
@@ -169,7 +177,7 @@
       2026-10: true
     dc_gac:
       2026-09: 0
-      2026-10: 504
+      2026-10: 404
 
 - name: The caretaker's savings do not count for General Assistance for Children
   period: 2026-10
@@ -200,3 +208,636 @@
     dc_gac_countable_resources: [3_000, 3_001]
     dc_gac_resources_eligible: [true, false]
     dc_gac: [504, 0]
+
+- name: GAC grant for an 18-year-old part-time secondary student
+  period: 2026-01
+  input:
+    people:
+      caretaker:
+        age: 40
+      child:
+        age: 18
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        is_full_time_student: false
+    spm_units:
+      spm_unit:
+        members: [caretaker, child]
+    tax_units:
+      tax_unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: DC
+  output:
+    # Age 18 fails the ordinary age limit of under 18. With no eligible child, the grant is $0.
+    dc_gac_eligible_child: [false, false]
+    dc_gac: 0
+
+- name: GAC grant for an 18-year-old full-time secondary student
+  period: 2026-01
+  input:
+    people:
+      caretaker:
+        age: 40
+      child:
+        age: 18
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        is_full_time_student: true
+    spm_units:
+      spm_unit:
+        members: [caretaker, child]
+    tax_units:
+      tax_unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: DC
+  output:
+    # Age 18 is under 19. The one-child standard of $504 minus $0 countable income is $504.
+    dc_gac_eligible_child: [false, true]
+    dc_gac: 504
+
+- name: A monthly part-time entry leaves another home's annual full-time enrollment intact
+  period: 2026-01
+  input:
+    people:
+      adult_a: {age: 40}
+      student_a:
+        age: 18
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        is_full_time_student: true
+        dc_pap_full_time_secondary_student: false
+      adult_b: {age: 40}
+      student_b:
+        age: 18
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        is_full_time_student: true
+    spm_units: &units
+      a: {members: [adult_a, student_a]}
+      b: {members: [adult_b, student_b]}
+    tax_units: *units
+    households:
+      a: {members: [adult_a, student_a], state_code: DC}
+      b: {members: [adult_b, student_b], state_code: DC}
+  output:
+    # At 18 only the second student qualifies. $504 - $0 = $504.
+    dc_gac: [0, 504]
+
+- name: A caretaker's monthly age cannot restore GAC to a 19-year-old student
+  period: 2026-01
+  input:
+    people:
+      caretaker: {age: 40, monthly_age: 40}
+      student:
+        age: 19
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        is_full_time_student: true
+    spm_units: {unit: {members: [caretaker, student]}}
+    tax_units: {unit: {members: [caretaker, student]}}
+    households: {home: {members: [caretaker, student], state_code: DC}}
+  output:
+    # 19 < 19 is false, so the $504 one-child grant is reduced to $0.
+    dc_gac: 0
+
+- name: A part-time entry in one home leaves a student without an entry in another home full time
+  period: 2026-01
+  input:
+    people:
+      adult_a: {age: 40}
+      student_a:
+        age: 18
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        is_full_time_student: false
+      adult_b: {age: 40}
+      student_b:
+        age: 18
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+    spm_units: &pairs
+      a: {members: [adult_a, student_a]}
+      b: {members: [adult_b, student_b]}
+    tax_units: *pairs
+    households:
+      a: {members: [adult_a, student_a], state_code: DC}
+      b: {members: [adult_b, student_b], state_code: DC}
+  output:
+    # At 18 only the second student qualifies. $504 - $0 = $504.
+    dc_gac: [0, 504]
+
+- name: Part-time pupils with missing and reported job status in separate homes
+  period: 2024-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      adult_below: {age: 40}
+      child_below:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        dc_gac_is_part_time_student: true
+        is_full_time_student: false
+        employment_income: 3600
+        monthly_hours_worked: 129
+      adult_at_limit: {age: 40}
+      child_at_limit:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        dc_gac_is_part_time_student: true
+        is_full_time_student: false
+        employment_income: 3600
+        monthly_hours_worked: 130
+      adult_above: {age: 40}
+      child_above:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        dc_gac_is_part_time_student: true
+        is_full_time_student: false
+        employment_income: 3600
+        monthly_hours_worked: 131
+      adult_inferred: {age: 40}
+      child_inferred:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        dc_gac_is_part_time_student: true
+        is_full_time_student: false
+        employment_income: 3600
+        monthly_hours_worked: 160
+      adult_reported: {age: 40}
+      child_reported:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        dc_gac_is_part_time_student: true
+        is_full_time_student: false
+        employment_income: 3600
+        monthly_hours_worked: 160
+        dc_gac_is_full_time_employed: false
+      adult_unknown: {age: 40}
+      child_unknown:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        dc_gac_is_part_time_student: true
+        is_full_time_student: false
+        employment_income: 3600
+    spm_units:
+      below: {members: [adult_below, child_below]}
+      at_limit: {members: [adult_at_limit, child_at_limit]}
+      above: {members: [adult_above, child_above]}
+      inferred: {members: [adult_inferred, child_inferred]}
+      reported: {members: [adult_reported, child_reported]}
+      unknown: {members: [adult_unknown, child_unknown]}
+    tax_units:
+      below: {members: [adult_below, child_below]}
+      at_limit: {members: [adult_at_limit, child_at_limit]}
+      above: {members: [adult_above, child_above]}
+      inferred: {members: [adult_inferred, child_inferred]}
+      reported: {members: [adult_reported, child_reported]}
+      unknown: {members: [adult_unknown, child_unknown]}
+    households:
+      below: {members: [adult_below, child_below], state_code: DC}
+      at_limit: {members: [adult_at_limit, child_at_limit], state_code: DC}
+      above: {members: [adult_above, child_above], state_code: DC}
+      inferred: {members: [adult_inferred, child_inferred], state_code: DC}
+      reported: {members: [adult_reported, child_reported], state_code: DC}
+      unknown: {members: [adult_unknown, child_unknown], state_code: DC}
+  output:
+    # 30 × 52 / 12 = 130 hours. Floor($437 × 1.08) = $471. Floor($471 - $269.55) = $201.
+    dc_gac_standard_payment: [471, 471, 471, 471, 471, 471]
+    dc_gac_countable_income: [0, 269.55, 269.55, 269.55, 0, 0]
+    dc_gac: [471, 201, 201, 201, 471, 471]
+
+- name: Part-time pupils keep the deduction above the payment level
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      adult_below: {age: 40}
+      child_below:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        dc_gac_is_part_time_student: true
+        is_full_time_student: false
+        employment_income: 6047.88
+        monthly_hours_worked: 160
+      adult_at_limit: {age: 40}
+      child_at_limit:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        dc_gac_is_part_time_student: true
+        is_full_time_student: false
+        employment_income: 6048
+        monthly_hours_worked: 160
+      adult_above: {age: 40}
+      child_above:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        dc_gac_is_part_time_student: true
+        is_full_time_student: false
+        employment_income: 6048.12
+        monthly_hours_worked: 160
+      adult_over: {age: 40}
+      child_over:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        dc_gac_is_part_time_student: true
+        is_full_time_student: false
+        employment_income: 6060
+        monthly_hours_worked: 160
+    spm_units:
+      below: {members: [adult_below, child_below]}
+      at_limit: {members: [adult_at_limit, child_at_limit]}
+      above: {members: [adult_above, child_above]}
+      over: {members: [adult_over, child_over]}
+    tax_units:
+      below: {members: [adult_below, child_below]}
+      at_limit: {members: [adult_at_limit, child_at_limit]}
+      above: {members: [adult_above, child_above]}
+      over: {members: [adult_over, child_over]}
+    households:
+      below: {members: [adult_below, child_below], state_code: DC}
+      at_limit: {members: [adult_at_limit, child_at_limit], state_code: DC}
+      above: {members: [adult_above, child_above], state_code: DC}
+      over: {members: [adult_over, child_over], state_code: DC}
+  output:
+    # Floor($504 - (wages × 0.9235 - $7.50)) gives $46 through $504.01 and $45 at $505.
+    dc_gac_income_eligible: [true, true, true, true]
+    dc_gac: [46, 46, 46, 45]
+
+- name: Recurring compensation and railroad pensions count despite rental losses
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      adult_recurring: {age: 40}
+      child_recurring:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        workers_compensation: 1200
+      adult_settlement: {age: 40}
+      child_settlement:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        workers_compensation: 12000
+        dc_gac_workers_compensation_lump_sum: 12000
+      adult_loss: {age: 40}
+      child_loss:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        workers_compensation: 1200
+        rental_income: -1200
+      adult_rail: {age: 40}
+      child_rail:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        railroad_benefits: 1200
+    spm_units:
+      recurring: {members: [adult_recurring, child_recurring]}
+      settlement: {members: [adult_settlement, child_settlement]}
+      loss: {members: [adult_loss, child_loss]}
+      rail: {members: [adult_rail, child_rail]}
+    tax_units:
+      recurring: {members: [adult_recurring, child_recurring]}
+      settlement: {members: [adult_settlement, child_settlement]}
+      loss: {members: [adult_loss, child_loss]}
+      rail: {members: [adult_rail, child_rail]}
+    households:
+      recurring: {members: [adult_recurring, child_recurring], state_code: DC}
+      settlement: {members: [adult_settlement, child_settlement], state_code: DC}
+      loss: {members: [adult_loss, child_loss], state_code: DC}
+      rail: {members: [adult_rail, child_rail], state_code: DC}
+  output:
+    # $504 - $1,200 / 12 = $404. A spent one-time settlement contributes no income.
+    dc_gac_countable_income: [100, 0, 100, 100]
+    dc_gac: [404, 504, 404, 404]
+
+- name: Full-time pupil earnings are disregarded on both sides of $450
+  period: 2024-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      adult_below: {age: 40}
+      child_below:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        employment_income: 5399.88
+        is_full_time_student: true
+      adult_at_limit: {age: 40}
+      child_at_limit:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        employment_income: 5400
+        is_full_time_student: true
+      adult_above: {age: 40}
+      child_above:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        employment_income: 5400.12
+        is_full_time_student: true
+    spm_units:
+      below: {members: [adult_below, child_below]}
+      at_limit: {members: [adult_at_limit, child_at_limit]}
+      above: {members: [adult_above, child_above]}
+    tax_units:
+      below: {members: [adult_below, child_below]}
+      at_limit: {members: [adult_at_limit, child_at_limit]}
+      above: {members: [adult_above, child_above]}
+    households:
+      below: {members: [adult_below, child_below], state_code: DC}
+      at_limit: {members: [adult_at_limit, child_at_limit], state_code: DC}
+      above: {members: [adult_above, child_above], state_code: DC}
+  output:
+    # All three have $0 countable income. Floor($437 × 1.08) - $0 = $471.
+    dc_gac_income_eligible: [true, true, true]
+    dc_gac: [471, 471, 471]
+
+- name: Only the pupil’s own enrollment and work entries count
+  period: 2026-01
+  input:
+    people:
+      adult0: {age: 40}
+      child0: {age: 17, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, employment_income: 4800}
+      adult1: {age: 40}
+      child1: {age: 17, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, employment_income: 4800, is_full_time_student: false}
+      adult2: {age: 40}
+      child2: {age: 17, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, employment_income: 3600, monthly_hours_worked: 160}
+      adult3: {age: 40}
+      child3: {age: 17, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, employment_income: 3600, dc_gac_is_part_time_student: true, monthly_hours_worked: 160}
+      adult4: {age: 40}
+      child4: {age: 17, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, employment_income: 3600, dc_gac_is_part_time_student: true, hours_worked_last_week: 29}
+      adult5: {age: 40}
+      child5: {age: 17, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, employment_income: 3600, dc_gac_is_part_time_student: true, hours_worked_last_week: 30}
+      adult6: {age: 40}
+      child6: {age: 17, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, employment_income: 3600, dc_gac_is_part_time_student: true, hours_worked_last_week: 31}
+      adult7: {age: 40}
+      child7: {age: 17, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, employment_income: 3600, dc_gac_is_part_time_student: true}
+    spm_units:
+      unit0: {members: [adult0, child0]}
+      unit1: {members: [adult1, child1]}
+      unit2: {members: [adult2, child2]}
+      unit3: {members: [adult3, child3]}
+      unit4: {members: [adult4, child4]}
+      unit5: {members: [adult5, child5]}
+      unit6: {members: [adult6, child6]}
+      unit7: {members: [adult7, child7]}
+    tax_units:
+      unit0: {members: [adult0, child0]}
+      unit1: {members: [adult1, child1]}
+      unit2: {members: [adult2, child2]}
+      unit3: {members: [adult3, child3]}
+      unit4: {members: [adult4, child4]}
+      unit5: {members: [adult5, child5]}
+      unit6: {members: [adult6, child6]}
+      unit7: {members: [adult7, child7]}
+    households:
+      unit0: {members: [adult0, child0], state_code: DC}
+      unit1: {members: [adult1, child1], state_code: DC}
+      unit2: {members: [adult2, child2], state_code: DC}
+      unit3: {members: [adult3, child3], state_code: DC}
+      unit4: {members: [adult4, child4], state_code: DC}
+      unit5: {members: [adult5, child5], state_code: DC}
+      unit6: {members: [adult6, child6], state_code: DC}
+      unit7: {members: [adult7, child7], state_code: DC}
+  output:
+    # At 30 hours a week, floor($504 - ($300 - $7.50 - $22.95)) = $234. Otherwise pay $504.
+    dc_gac: [504, 504, 504, 234, 504, 234, 234, 504]
+
+- name: Wages alone in a single household
+  period: 2026-01
+  input:
+    people:
+      adult0: {age: 40}
+      child0: {age: 17, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, employment_income: 4800}
+    spm_units:
+      unit0: {members: [adult0, child0]}
+    tax_units:
+      unit0: {members: [adult0, child0]}
+    households:
+      unit0: {members: [adult0, child0], state_code: DC}
+  output:
+    dc_gac: 504
+
+- name: Monthly hours alone in a single household
+  period: 2026-01
+  input:
+    people:
+      adult0: {age: 40}
+      child0: {age: 17, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, employment_income: 3600, monthly_hours_worked: 160}
+    spm_units:
+      unit0: {members: [adult0, child0]}
+    tax_units:
+      unit0: {members: [adult0, child0]}
+    households:
+      unit0: {members: [adult0, child0], state_code: DC}
+  output:
+    dc_gac: 504
+
+- name: Part-time enrollment and 30 weekly hours in a single household
+  period: 2026-01
+  input:
+    people:
+      adult0: {age: 40}
+      child0: {age: 17, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, employment_income: 3600, dc_gac_is_part_time_student: true, hours_worked_last_week: 30}
+    spm_units:
+      unit0: {members: [adult0, child0]}
+    tax_units:
+      unit0: {members: [adult0, child0]}
+    households:
+      unit0: {members: [adult0, child0], state_code: DC}
+  output:
+    dc_gac: 234
+
+- name: Part-time enrollment reported for the year
+  period: 2026
+  input:
+    people:
+      adult0: {age: 40}
+      child0: {age: 17, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, employment_income: 3600, dc_gac_is_part_time_student: true, monthly_hours_worked: 160}
+    spm_units:
+      unit0: {members: [adult0, child0]}
+    tax_units:
+      unit0: {members: [adult0, child0]}
+    households:
+      unit0: {members: [adult0, child0], state_code: DC}
+  output:
+    # 12 × $234 = $2,808.
+    dc_gac: 2808
+
+- name: January enrollment does not carry into February
+  period: 2026
+  input:
+    people:
+      adult0: {age: 40}
+      child0: {age: 17, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, employment_income: 3600, dc_gac_is_part_time_student: {2026-01: true}, monthly_hours_worked: 160}
+    spm_units:
+      unit0: {members: [adult0, child0]}
+    tax_units:
+      unit0: {members: [adult0, child0]}
+    households:
+      unit0: {members: [adult0, child0], state_code: DC}
+  output:
+    dc_gac: {2026-01: 234, 2026-02: 504}
+
+- name: Explicit defaults preserve the pupil disregard
+  period: 2026-01
+  input:
+    people:
+      adult0: {age: 40, is_in_secondary_school: false, hours_worked_last_week: 0, dc_gac_workers_compensation_lump_sum: 0, dc_gac_cost_of_producing_income: 0}
+      child0: {age: 17, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, employment_income: 4800, is_in_secondary_school: false, hours_worked_last_week: 0, dc_gac_workers_compensation_lump_sum: 0, dc_gac_cost_of_producing_income: 0}
+    spm_units:
+      unit0: {members: [adult0, child0]}
+    tax_units:
+      unit0: {members: [adult0, child0]}
+    households:
+      unit0: {members: [adult0, child0], state_code: DC}
+  output:
+    dc_gac: 504
+
+- name: One pupil's yearly answers leave another pupil's January answers in January
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      adult_job: {age: 40}
+      january_job:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        is_full_time_student: false
+        employment_income: 3_600
+        dc_gac_is_part_time_student: true
+        dc_gac_is_full_time_employed: {2026-01: true}
+      adult_school: {age: 40}
+      january_school:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        is_full_time_student: false
+        employment_income: 3_600
+        dc_gac_is_part_time_student: {2026-01: true}
+        dc_gac_is_full_time_employed: true
+      adult_year: {age: 40}
+      all_year:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        is_full_time_student: false
+        employment_income: 3_600
+        dc_gac_is_part_time_student: true
+        dc_gac_is_full_time_employed: true
+    spm_units: &homes
+      job: {members: [adult_job, january_job]}
+      school: {members: [adult_school, january_school]}
+      year: {members: [adult_year, all_year]}
+    tax_units: *homes
+    households:
+      job: {members: [adult_job, january_job], state_code: DC}
+      school: {members: [adult_school, january_school], state_code: DC}
+      year: {members: [adult_year, all_year], state_code: DC}
+  output:
+    # Both answers together count the wages: $504 - ($300 - $7.50 - $300 x 7.65%)
+    # = $234.45, paid as $234. In other months the wages don't count: $504.
+    dc_gac:
+      2026-01: [234, 234, 234]
+      2026-02: [504, 504, 234]
+      2026-12: [504, 504, 234]
+
+- name: A child's disability pension comes off the grant
+  period: 2026
+  input:
+    people:
+      adult0: {age: 40}
+      child0: {age: 17, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, disability_benefits: 4_800}
+      adult1: {age: 40}
+      child1: {age: 17, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, disability_benefits: 6_036}
+      adult2: {age: 40}
+      child2: {age: 17, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, disability_benefits: 6_048}
+      adult3: {age: 40}
+      child3: {age: 17, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, disability_benefits: 6_060}
+    spm_units:
+      unit0: {members: [adult0, child0]}
+      unit1: {members: [adult1, child1]}
+      unit2: {members: [adult2, child2]}
+      unit3: {members: [adult3, child3]}
+    tax_units:
+      unit0: {members: [adult0, child0]}
+      unit1: {members: [adult1, child1]}
+      unit2: {members: [adult2, child2]}
+      unit3: {members: [adult3, child3]}
+    households:
+      unit0: {members: [adult0, child0], state_code: DC}
+      unit1: {members: [adult1, child1], state_code: DC}
+      unit2: {members: [adult2, child2], state_code: DC}
+      unit3: {members: [adult3, child3], state_code: DC}
+  output:
+    # $504 less $400, $503, $504 or $505 a month.
+    dc_gac: [1_248, 12, 0, 0]
+
+- name: A child's disability pension beside another unrelated child counts only for siblings
+  # Only siblings share a unit (ESA Policy Manual, PDF page 93). In the first home
+  # nothing shows whether the children are siblings. In the second they share a
+  # parent.
+  period: 2026
+  input:
+    people:
+      adult1: {age: 40, person_id: 11}
+      first_child1: {age: 17, person_id: 12, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, disability_benefits: 4_800}
+      second_child1: {age: 15, person_id: 13, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      adult2: {age: 40, person_id: 21}
+      first_child2: {age: 17, person_id: 22, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, parent_1_id: 91, disability_benefits: 4_800}
+      second_child2: {age: 15, person_id: 23, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, parent_1_id: 91}
+    spm_units:
+      unit1: {members: [adult1, first_child1, second_child1]}
+      unit2: {members: [adult2, first_child2, second_child2]}
+    tax_units:
+      unit1: {members: [adult1, first_child1, second_child1]}
+      unit2: {members: [adult2, first_child2, second_child2]}
+    households:
+      unit1: {members: [adult1, first_child1, second_child1], state_code: DC}
+      unit2: {members: [adult2, first_child2, second_child2], state_code: DC}
+  output:
+    # $629 a month for two, and $629 - $400. If the children in the first home aren't
+    # siblings, they should get $104 + $504.
+    dc_gac: [7_548, 2_748]

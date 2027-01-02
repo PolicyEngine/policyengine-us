@@ -1,4 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nj.njdhs.wfnj.income._deeming import (
+    hours_from_profit,
+    yearly,
+    yearly_profit,
+)
 
 
 class nj_wfnj_countable_earned_income_person(Variable):
@@ -8,11 +13,22 @@ class nj_wfnj_countable_earned_income_person(Variable):
     unit = USD
     definition_period = MONTH
     defined_for = StateCode.NJ
-    reference = "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-90-3-8"
+    documentation = """
+    Earnings after the disregard. Under 20 hours a week the disregard is lower.
+    Wages without entered hours keep the higher one, so enter the weekly hours
+    of every earner. The hours from profit and the pupils' exemption need the
+    entries that nj_wfnj_family_settled names.
+    """
+    reference = (
+        "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-90-3-8",
+        # N.J.A.C. 10:90-3.8(b) and 10:90-3.19(a)7
+        "https://nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_90%20WORK%20FIRST%20NEW%20JERSEY%20PROGRAM.PDF#page=95",
+        "https://nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_90%20WORK%20FIRST%20NEW%20JERSEY%20PROGRAM.PDF#page=127",
+    )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.nj.njdhs.wfnj.income
-        gross_earned = person("tanf_gross_earned_income", period)
+        gross_earned = yearly(person("tanf_gross_earned_income", period))
         month = period.start.month
 
         # Calendar month proxy for enrollment months .
@@ -24,11 +40,27 @@ class nj_wfnj_countable_earned_income_person(Variable):
         full_time_rate = p.earned_income_disregard.calc(month)
         # N.J.A.C. 10:90-3.8(b): under 20 hours a week, the 50% rate applies
         # after the first month. Earnings without hours keep the higher rate.
-        hours = person("weekly_hours_worked", period.this_year)
-        part_time = (hours > 0) & (hours < p.part_time_disregard.hours)
+        # For the self-employed, (b)1 divides their profit by the federal
+        # minimum wage. Beside wages, reported hours can include that work, so
+        # the larger of the two numbers counts, not their sum.
+        year = period.this_year
+        settled = person.spm_unit("nj_wfnj_family_settled", period)
+        profit = yearly_profit(person, year) * settled
+        only_self_employed = (profit > 0) & (
+            person("employment_income_before_lsr", year) <= 0
+        )
+        reported_hours = person("weekly_hours_worked", year)
+        profit_hours = hours_from_profit(profit, period, parameters)
+        hours = where(
+            only_self_employed, profit_hours, max_(reported_hours, profit_hours)
+        )
+        part_time = (only_self_employed | (reported_hours > 0)) & (
+            hours < p.part_time_disregard.hours
+        )
         disregard_rate = where(
             part_time,
             min_(full_time_rate, where(month == 1, 1, p.part_time_disregard.rate)),
             full_time_rate,
         )
-        return gross_earned * (1 - disregard_rate)
+        exempt = person("nj_wfnj_exempt_student_earner", period) & settled
+        return where(exempt, 0, gross_earned * (1 - disregard_rate)) / MONTHS_IN_YEAR

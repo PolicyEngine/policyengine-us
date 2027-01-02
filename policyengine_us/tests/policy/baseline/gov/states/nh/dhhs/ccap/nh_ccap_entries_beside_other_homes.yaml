@@ -1,0 +1,95 @@
+# He-C 6910.06 leaves out the earnings of a full-time pupil who lives with a parent.
+- name: An attendance entry in another home doesn't count this home's pupil as out of school
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 93000, weekly_hours_worked_before_lsr: 40, own_children_in_household: 2}
+      child: {age: 4, childcare_hours_per_week: 40, immigration_status: CITIZEN, nh_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 14560}
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 12000}
+      student: {age: 20, is_full_time_student: true}
+    tax_units: &units
+      family: {members: [parent, child, pupil]}
+      other: {members: [student]}
+    spm_units: *units
+    households:
+      family: {members: [parent, child, pupil], state_code: NH}
+      other: {members: [student], state_code: NH}
+  output:
+    # As for the family alone.
+    nh_ccap: [8044.99, 0]
+
+- name: A school entry in another home doesn't count this home's pupil as out of school
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 93000, weekly_hours_worked_before_lsr: 40, own_children_in_household: 2}
+      child: {age: 4, childcare_hours_per_week: 40, immigration_status: CITIZEN, nh_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 14560}
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 12000}
+      student: {age: 10, is_in_k12_school: true}
+    tax_units: &school_homes
+      family: {members: [parent, child, pupil]}
+      other: {members: [student]}
+    spm_units: *school_homes
+    households:
+      family: {members: [parent, child, pupil], state_code: NH}
+      other: {members: [student], state_code: NH}
+  output:
+    # As for the family alone.
+    nh_ccap: [8044.99, 0]
+
+- name: A pupil whose own entry says part-time keeps countable wages
+  period: 2026
+  input:
+    people:
+      parent: {age: 39, employment_income: 93000, weekly_hours_worked_before_lsr: 40, own_children_in_household: 2}
+      child: {age: 4, childcare_hours_per_week: 40, immigration_status: CITIZEN, nh_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 14560}
+      pupil: {age: 17, weekly_hours_worked_before_lsr: 12, employment_income: 12000, is_full_time_student: false}
+    tax_units: &family
+      family: {members: [parent, child, pupil]}
+    spm_units: *family
+    households:
+      family: {members: [parent, child, pupil], state_code: NH}
+  output:
+    # ($93,000 + $12,000) / 12
+    nh_ccap_countable_income: 105_000
+
+- name: Countable income entered as one number for the year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, weekly_hours_worked_before_lsr: 40, own_children_in_household: 1}
+      child: {age: 4, childcare_hours_per_week: 40, immigration_status: CITIZEN, nh_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 6240}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child], nh_ccap_countable_income: 24000}
+    households:
+      family: {members: [parent, child], state_code: NH}
+  output:
+    # The weekly fee for $2,000 a month is $5. $6,240 - 52 x $5 = $5,980.
+    nh_ccap: 5980
+
+- name: Countable income entered in one home and left out in another
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, weekly_hours_worked_before_lsr: 40, own_children_in_household: 1}
+      child: {age: 4, childcare_hours_per_week: 40, immigration_status: CITIZEN, nh_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 6240}
+      parent2: {age: 30, weekly_hours_worked_before_lsr: 40, own_children_in_household: 1, employment_income: 24000}
+      child2: {age: 4, childcare_hours_per_week: 40, immigration_status: CITIZEN, nh_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 6240}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [parent2, child2]}
+    spm_units:
+      first: {members: [parent, child], nh_ccap_countable_income: 24000}
+      second: {members: [parent2, child2]}
+    households:
+      first: {members: [parent, child], state_code: NH}
+      second: {members: [parent2, child2], state_code: NH}
+  output:
+    # Both have $2,000 a month.
+    nh_ccap: [5980, 5980]

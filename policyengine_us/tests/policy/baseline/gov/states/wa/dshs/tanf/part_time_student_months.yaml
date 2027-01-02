@@ -1,0 +1,326 @@
+- name: Only a possible SSI deduction keeps the student before August
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: {2024: 68}, immigration_status: {2024: CITIZEN}, employment_income_before_lsr: {2024: 528}}
+      student1: &earner {age: {2024: 18}, immigration_status: {2024: CITIZEN}, is_tax_unit_dependent: {2024: true}, is_in_secondary_school: {2024: true}, wa_tanf_attends_school_part_time: {2024: true}, employment_income_before_lsr: {2024: 5544}}
+      child1: &young {age: {2024: 8}, immigration_status: {2024: CITIZEN}, is_tax_unit_dependent: {2024: true}}
+      recipient: &recipient {age: {2024: 39}, immigration_status: {2024: CITIZEN}, receives_ssi: &on_ssi {2024-01: true, 2024-02: true, 2024-03: true, 2024-04: true, 2024-05: true, 2024-06: true, 2024-07: true, 2024-08: true, 2024-09: true, 2024-10: true, 2024-11: true, 2024-12: true}}
+      student2: {age: {2024: 18}, immigration_status: {2024: CITIZEN}, is_tax_unit_dependent: {2024: true}, is_in_secondary_school: {2024: true}, wa_tanf_attends_school_part_time: {2024: true}, employment_income_before_lsr: {2024: 8184}}
+      child2: *young
+      spouse: *recipient
+      partner: {age: {2024: 42}, immigration_status: {2024: CITIZEN}}
+      student3: &pupil {age: {2024: 18}, immigration_status: {2024: CITIZEN}, is_tax_unit_dependent: {2024: true}, is_in_secondary_school: {2024: true}, wa_tanf_attends_school_part_time: {2024: true}}
+      child3: *young
+      senior: {age: {2024: 68}, immigration_status: {2024: CITIZEN}}
+      student4: *earner
+      child4: *young
+      reported: {age: {2024: 68}, immigration_status: {2024: CITIZEN}, receives_ssi: *on_ssi}
+      student5: *earner
+      child5: *young
+      retired: {age: {2024: 68}, immigration_status: {2024: CITIZEN}}
+      student6: {age: {2024: 18}, immigration_status: {2024: CITIZEN}, is_tax_unit_dependent: {2024: true}, is_in_secondary_school: {2024: true}, wa_tanf_attends_school_part_time: {2024: true}, employment_income_before_lsr: {2024: 6924}}
+      child6: *young
+    marital_units:
+      married: {members: [spouse, partner]}
+      worker: {members: [worker]}
+      student1: {members: [student1]}
+      child1: {members: [child1]}
+      recipient: {members: [recipient]}
+      student2: {members: [student2]}
+      child2: {members: [child2]}
+      student3: {members: [student3]}
+      child3: {members: [child3]}
+      senior: {members: [senior]}
+      student4: {members: [student4]}
+      child4: {members: [child4]}
+      reported: {members: [reported]}
+      student5: {members: [student5]}
+      child5: {members: [child5]}
+      retired: {members: [retired]}
+      student6: {members: [student6]}
+      child6: {members: [child6]}
+    spm_units:
+      working: {members: [worker, student1, child1]}
+      ssi: {members: [recipient, student2, child2]}
+      couple: {members: [spouse, partner, student3, child3]}
+      no_entry: {members: [senior, student4, child4]}
+      entered: {members: [reported, student5, child5]}
+      higher_wages: {members: [retired, student6, child6]}
+    households:
+      working: {members: [worker, student1, child1], state_code: {2024: WA}}
+      ssi: {members: [recipient, student2, child2], state_code: {2024: WA}}
+      couple: {members: [spouse, partner, student3, child3], state_code: {2024: WA}}
+      no_entry: {members: [senior, student4, child4], state_code: {2024: WA}}
+      entered: {members: [reported, student5, child5], state_code: {2024: WA}}
+      higher_wages: {members: [retired, student6, child6], state_code: {2024: WA}}
+  output:
+    # WAC 388-450-0130 and 388-478-0020. Without reported SSI the parent counts.
+    # 7 x ($570 - $44 / 2) + 5 x $570 = $6,686. The $500 disregard starts in August.
+    # Reported SSI leaves just the child ($450 x 12), or a spouse and child ($570 x 12).
+    # Without other income there is no deduction. The student's earnings stay out.
+    wa_tanf: {2024-07: [548, 450, 570, 570, 450, 570], 2024-08: [570, 450, 570, 570, 450, 570], 2024: [6686, 5400, 6840, 6840, 5400, 6840]}
+
+- name: Other income next to SSI preserves the July grant
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      spouse: *recipient
+      partner: {age: {2024: 42}, immigration_status: {2024: CITIZEN}, employment_income_before_lsr: {2024: 7200}}
+      student1: *pupil
+      child1: *young
+      single: {<<: *recipient, social_security: {2024: 3600}}
+      student2: *pupil
+      child2: *young
+      parent: {age: {2024: 39}, immigration_status: {2024: CITIZEN}}
+      recipient: {age: {2024: 9}, immigration_status: {2024: CITIZEN}, is_tax_unit_dependent: {2024: true}, receives_ssi: *on_ssi}
+      sibling: {age: {2024: 16}, immigration_status: {2024: CITIZEN}, is_tax_unit_dependent: {2024: true}, survivor_benefits: {2024: 3072}}
+      student3: *pupil
+    marital_units:
+      married: {members: [spouse, partner]}
+      student1: {members: [student1]}
+      child1: {members: [child1]}
+      single: {members: [single]}
+      student2: {members: [student2]}
+      child2: {members: [child2]}
+      parent: {members: [parent]}
+      recipient: {members: [recipient]}
+      sibling: {members: [sibling]}
+      student3: {members: [student3]}
+    spm_units:
+      couple: {members: [spouse, partner, student1, child1]}
+      single_parent: {members: [single, student2, child2]}
+      siblings: {members: [parent, recipient, sibling, student3]}
+    households:
+      couple: {members: [spouse, partner, student1, child1], state_code: {2024: WA}}
+      single_parent: {members: [single, student2, child2], state_code: {2024: WA}}
+      siblings: {members: [parent, recipient, sibling, student3], state_code: {2024: WA}}
+  output:
+    # July preserves $706 - $600/2 + ($833 - $706) = $533 for the couple.
+    # The old one-person deduction would give $570. For the single parent,
+    # $570 - $300 + ($706 - $570) = $406. The sibling's $256 leaves $706 - $256
+    # = $450, also the standard if the parent omits the sibling (WAC 388-408-0025).
+    # August pays $570 after the spouse deduction, $450 - $300 + $120 = $270,
+    # and $570 - $256 = $314. Each year is seven July amounts plus five August amounts.
+    wa_tanf: {2024-07: [533, 406, 450], 2024-08: [570, 270, 314], 2024: [6581, 4192, 4720]}
+
+- name: Only the child remains when the parent reports SSI in 2023
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2023: 39}, immigration_status: {2023: CITIZEN}, receives_ssi: {2023-01: true, 2023-02: true, 2023-03: true, 2023-04: true, 2023-05: true, 2023-06: true, 2023-07: true, 2023-08: true, 2023-09: true, 2023-10: true, 2023-11: true, 2023-12: true}}
+      student: {age: {2023: 18}, immigration_status: {2023: CITIZEN}, is_tax_unit_dependent: {2023: true}, is_in_secondary_school: {2023: true}, wa_tanf_attends_school_part_time: {2023: true}}
+      child: {age: {2023: 8}, immigration_status: {2023: CITIZEN}, is_tax_unit_dependent: {2023: true}}
+    spm_units:
+      family: {members: [parent, student, child]}
+    households:
+      family: {members: [parent, student, child], state_code: {2023: WA}}
+  output:
+    # One-person standard under WAC 388-478-0020, $417 x 12 = $5,004.
+    wa_tanf: {2023-07: 417, 2023: 5004}
+
+- name: June birthday and pupil earnings in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &adult2026 {age: {2026: 39}, immigration_status: {2026: CITIZEN}}
+      student: &june2026 {age: {2026: 18}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}, wa_tanf_attends_school_part_time: {2026: true}, employment_income_before_lsr: {2026: 7632}, monthly_age: &birthday2026 {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}}
+      child: &child2026 {age: {2026: 8}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+      high_parent: *adult2026
+      high: {<<: *june2026, employment_income_before_lsr: {2026: 24000}}
+      high_child: *child2026
+      unknown_parent: *adult2026
+      unknown: {age: {2026: 18}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}, wa_tanf_attends_school_part_time: {2026: true}, employment_income_before_lsr: {2026: 7632}}
+      unknown_child: *child2026
+      secondary_parent: *adult2026
+      secondary: {age: {2026: 18}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: false}, employment_income_before_lsr: {2026: 7632}, monthly_age: *birthday2026}
+      secondary_child: *child2026
+    spm_units:
+      birthday: {members: [parent, student, child]}
+      high: {members: [high_parent, high, high_child]}
+      unknown: {members: [unknown_parent, unknown, unknown_child]}
+      secondary: {members: [secondary_parent, secondary, secondary_child]}
+    households:
+      birthday: {members: [parent, student, child], state_code: {2026: WA}}
+      high: {members: [high_parent, high, high_child], state_code: {2026: WA}}
+      unknown: {members: [unknown_parent, unknown, unknown_child], state_code: {2026: WA}}
+      secondary: {members: [secondary_parent, secondary, secondary_child], state_code: {2026: WA}}
+  output:
+    # The DSHS age rule excludes wages through June. 6 x ($706 + $570) = $7,656.
+    # From July $2,000 fails the $1,912 gross test, leaving 6 x $706 = $4,236.
+    # Without monthly ages the unit gets 12 x $570. A pupil who is entered as not
+    # full time, without the entry for Washington, still counts in the unit, and
+    # July pays $706 - ($636 - $500)/2 = $638, so 6 x ($706 + $638) = $8,064.
+    wa_tanf: {2026-05: [706, 706, 570, 706], 2026-06: [706, 706, 570, 706], 2026-07: [570, 0, 570, 638], 2026: [7656, 4236, 6840, 8064]}
+
+- name: June birthday and pupil earnings in 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &adult2024 {age: {2024: 39}, immigration_status: {2024: CITIZEN}}
+      student: &june2024 {age: {2024: 18}, immigration_status: {2024: CITIZEN}, is_tax_unit_dependent: {2024: true}, is_in_secondary_school: {2024: true}, wa_tanf_attends_school_part_time: {2024: true}, employment_income_before_lsr: {2024: 7632}, monthly_age: &birthday2024 {2024-01: 17, 2024-02: 17, 2024-03: 17, 2024-04: 17, 2024-05: 17, 2024-06: 18, 2024-07: 18, 2024-08: 18, 2024-09: 18, 2024-10: 18, 2024-11: 18, 2024-12: 18}}
+      child: &child2024 {age: {2024: 8}, immigration_status: {2024: CITIZEN}, is_tax_unit_dependent: {2024: true}}
+    spm_units:
+      birthday: {members: [parent, student, child]}
+    households:
+      birthday: {members: [parent, student, child], state_code: {2024: WA}}
+  output:
+    # The DSHS age rule excludes wages through June. 6 x ($706 + $570) = $7,656.
+    wa_tanf: {2024-05: 706, 2024-06: 706, 2024-07: 570, 2024: 7656}
+
+- name: A pupil with exempt wages does not let a business loss offset parent wages
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 39}, immigration_status: {2026: CITIZEN}, employment_income_before_lsr: {2026: 12000}, self_employment_income_before_lsr: {2026: -7200}}
+      student: {<<: *june2026, employment_income_before_lsr: {2026: 7200}}
+      child: *child2026
+    spm_units:
+      family: {members: [parent, student, child]}
+    households:
+      family: {members: [parent, student, child], state_code: {2026: WA}}
+  output:
+    # WAC 388-450-0085(4) excludes the loss. $706 - ($1,000 - $500)/2 = $456.
+    wa_tanf: {2026-03: 456}
+
+- name: Unit size before the first modeled payment standard in 2009
+  period: 2009
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2009: 42}, immigration_status: {2009: CITIZEN}}
+      student: {age: {2009: 18}, immigration_status: {2009: CITIZEN}, is_tax_unit_dependent: {2009: true}, is_in_secondary_school: {2009: true}, wa_tanf_attends_school_part_time: {2009: true}}
+      child: {age: {2009: 9}, immigration_status: {2009: CITIZEN}, is_tax_unit_dependent: {2009: true}}
+    spm_units:
+      family: {members: [parent, student, child]}
+    households:
+      family: {members: [parent, student, child], state_code: {2009: WA}}
+  output:
+    # Before January 2015 the model keeps all three members, even before age limits start.
+    wa_tanf_assistance_unit_size: {2009-06: 3}
+
+- name: Unit size before the first modeled payment standard in 2010
+  period: 2010
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2010: 42}, immigration_status: {2010: CITIZEN}}
+      student: {age: {2010: 18}, immigration_status: {2010: CITIZEN}, is_tax_unit_dependent: {2010: true}, is_in_secondary_school: {2010: true}, wa_tanf_attends_school_part_time: {2010: true}}
+      child: {age: {2010: 9}, immigration_status: {2010: CITIZEN}, is_tax_unit_dependent: {2010: true}}
+    spm_units:
+      family: {members: [parent, student, child]}
+    households:
+      family: {members: [parent, student, child], state_code: {2010: WA}}
+  output:
+    # Before January 2015 the model keeps all three members, even before age limits start.
+    wa_tanf_assistance_unit_size: {2010-06: 3, 2010-07: 3}
+
+- name: Unit size before the first modeled payment standard in 2014
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2014: 42}, immigration_status: {2014: CITIZEN}}
+      student: {age: {2014: 18}, immigration_status: {2014: CITIZEN}, is_tax_unit_dependent: {2014: true}, is_in_secondary_school: {2014: true}, wa_tanf_attends_school_part_time: {2014: true}}
+      child: {age: {2014: 9}, immigration_status: {2014: CITIZEN}, is_tax_unit_dependent: {2014: true}}
+    spm_units:
+      family: {members: [parent, student, child]}
+    households:
+      family: {members: [parent, student, child], state_code: {2014: WA}}
+  output:
+    # Before January 2015 the model keeps all three members, even before age limits start.
+    wa_tanf_assistance_unit_size: {2014-12: 3}
+
+- name: Gross earnings at the limit with overlapping school entries
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below_parent: {age: {2026: 39}, immigration_status: {2026: CITIZEN}, employment_income_before_lsr: {2026: 10800}}
+      below: {age: {2026: 18}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}, wa_tanf_attends_school_part_time: {2026: true}, employment_income_before_lsr: {2026: 12143.88}, is_in_k12_school: {2026: true}}
+      below_child: *child2026
+      limit_parent: {age: {2026: 39}, immigration_status: {2026: CITIZEN}, employment_income_before_lsr: {2026: 10800}}
+      limit: {age: {2026: 18}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}, wa_tanf_attends_school_part_time: {2026: true}, employment_income_before_lsr: {2026: 12144}, is_in_k12_school: {2026: true}}
+      limit_child: *child2026
+    spm_units:
+      below: {members: [below_parent, below, below_child]}
+      limit: {members: [limit_parent, limit, limit_child]}
+    households:
+      below: {members: [below_parent, below, below_child], state_code: {2026: WA}}
+      limit: {members: [limit_parent, limit, limit_child], state_code: {2026: WA}}
+  output:
+    # WAC 388-450-0165 includes the student. $900 + $1,012 reaches $1,912.
+    # One cent below, $570 - ($900 - $500)/2 = $370, or $4,440 a year.
+    wa_tanf: {2026-11: [370, 0], 2026: [4440, 0]}
+
+- name: Explicit full-time flag does not override part-time attendance for gross income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 39}, immigration_status: {2026: CITIZEN}, employment_income_before_lsr: {2026: 10800}}
+      student: {age: {2026: 18}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}, wa_tanf_attends_school_part_time: {2026: true}, employment_income_before_lsr: {2026: 12144}, is_full_time_student: {2026: true}}
+      child: *child2026
+    spm_units:
+      family: {members: [parent, student, child]}
+    households:
+      family: {members: [parent, student, child], state_code: {2026: WA}}
+  output:
+    # $900 + $1,012 reaches the $1,912 gross limit for three (WAC 388-450-0165).
+    wa_tanf: {2026-11: 0}
+
+- name: Only members of the unit supply immigration status for TANF or SFA
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      undocumented_parent: {age: {2026: 39}, immigration_status: {2026: UNDOCUMENTED}}
+      undocumented: {age: {2026: 18}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}, wa_tanf_attends_school_part_time: {2026: true}}
+      undocumented_child: {age: {2026: 5}, immigration_status: {2026: UNDOCUMENTED}, is_tax_unit_dependent: {2026: true}}
+      bar_parent: {age: {2026: 39}, immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}, years_since_us_entry: {2026: 2}}
+      bar: {age: {2026: 18}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}, wa_tanf_attends_school_part_time: {2026: true}}
+      bar_child: {age: {2026: 5}, immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}, is_tax_unit_dependent: {2026: true}, years_since_us_entry: {2026: 2}}
+      citizen_parent: {age: {2026: 39}, immigration_status: {2026: CITIZEN}}
+      citizen: {age: {2026: 18}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}, wa_tanf_attends_school_part_time: {2026: true}}
+      citizen_child: {age: {2026: 5}, immigration_status: {2026: UNDOCUMENTED}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      undocumented: {members: [undocumented_parent, undocumented, undocumented_child]}
+      bar: {members: [bar_parent, bar, bar_child]}
+      citizen: {members: [citizen_parent, citizen, citizen_child]}
+    households:
+      undocumented: {members: [undocumented_parent, undocumented, undocumented_child], state_code: {2026: WA}}
+      bar: {members: [bar_parent, bar, bar_child], state_code: {2026: WA}}
+      citizen: {members: [citizen_parent, citizen, citizen_child], state_code: {2026: WA}}
+  output:
+    # WAC 388-404-0005 excludes the student. Neither undocumented member qualifies.
+    # Two residents in the bar get SFA. The two-person standard is $570 x 12 = $6,840.
+    # The undocumented child is also excluded (WAC 388-450-0106). With no
+    # eligible child the citizen parent gets $0 x 12 = $0 (WAC 388-400-0005(3)).
+    wa_tanf: {2026-11: [0, 0, 0], 2026: [0, 0, 0]}
+    wa_sfa: {2026-11: [0, 570, 0], 2026: [0, 6840, 0]}
+
+- name: Ordinary working parent and full-time student households
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: {2026: 39}, immigration_status: {2026: CITIZEN}, employment_income_before_lsr: {2026: 12000}}
+      child1: *child2026
+      parent: *adult2026
+      student: {age: {2026: 18}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}}
+      child2: *child2026
+    spm_units:
+      worker_family: {members: [worker, child1]}
+      student_family: {members: [parent, student, child2]}
+    households:
+      worker_family: {members: [worker, child1], state_code: {2026: WA}}
+      student_family: {members: [parent, student, child2], state_code: {2026: WA}}
+  output:
+    # $570 - ($1,000 - $500)/2 = $320. Three people without earnings get $706.
+    wa_tanf: {2026-11: [320, 706]}

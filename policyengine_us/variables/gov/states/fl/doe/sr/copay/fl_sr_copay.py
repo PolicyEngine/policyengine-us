@@ -19,10 +19,13 @@ class fl_sr_copay(Variable):
         # negative copay (which would otherwise inflate the benefit above
         # actual childcare expenses).
         countable_income = max_(spm_unit("fl_sr_countable_income", period), 0)
-        monthly_smi = spm_unit("fl_sr_smi", period)
-        smi_ratio = where(monthly_smi > 0, countable_income / monthly_smi, 0)
-        # Division can place an exact bracket boundary one bit below it.
-        smi_ratio = np.nextafter(smi_ratio, np.inf)
+        # The schedule lists whole dollars of annual income. A row ends at its
+        # share of the whole-dollar SMI, to the nearest dollar, and the next row
+        # starts a dollar higher. Whole-dollar income is therefore in the row
+        # when it is no more than half a dollar above the share.
+        annual_income = np.floor(np.round(countable_income * MONTHS_IN_YEAR, 2))
+        annual_smi = np.round(spm_unit("fl_sr_smi", period) * MONTHS_IN_YEAR)
+        smi_ratio = where(annual_smi > 0, (annual_income - 0.5) / annual_smi, 0)
 
         # One copay per household (6M-4.400 FAQ Q7/Q8). Full-time copay
         # percentages apply when any eligible child has full-time authorized
@@ -39,8 +42,8 @@ class fl_sr_copay(Variable):
 
         copay_rate = where(
             any_full_time,
-            p.smi_scale.full_time_rate.calc(smi_ratio),
-            p.smi_scale.part_time_rate.calc(smi_ratio),
+            p.smi_scale.full_time_rate.calc(smi_ratio, right=True),
+            p.smi_scale.part_time_rate.calc(smi_ratio, right=True),
         )
         copay = countable_income * copay_rate
         # The copay may not exceed 7% of family income (45 CFR 98.45(l)(3)).

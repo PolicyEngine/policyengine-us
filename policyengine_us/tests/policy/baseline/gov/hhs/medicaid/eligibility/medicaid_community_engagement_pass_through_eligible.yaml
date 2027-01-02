@@ -543,3 +543,40 @@
     # has no UI exemption -> subject -> passes through. Before this change:
     # any UI exempted all 12 months -> false.
     medicaid_community_engagement_pass_through_eligible: true
+
+- name: Case 25, enrolled D.C. TANF families pass through when the parents in the TANF unit meet its work rule.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_on_ssi: {age: {2026: 40}, ssi: {2026: 9_600}}
+      child: {age: {2026: 15}, is_tax_unit_dependent: {2026: true}}
+      parent_2: {age: {2026: 47}}
+      parent_on_ssi_2: {age: {2026: 30}, ssi: {2026: 9_600}, weekly_hours_worked: {2026: 40}, employment_income: {2026: 8_400}}
+      child_2: {age: {2026: 15}, is_tax_unit_dependent: {2026: true}}
+      parent_3: {age: {2026: 40}, weekly_hours_worked: {2026: 30}, employment_income: {2026: 4_800}}
+      parent_on_ssi_3: {age: {2026: 45}, ssi: {2026: 9_600}}
+      child_3: {age: {2026: 15}, is_tax_unit_dependent: {2026: true}}
+      parent_4: {age: {2026: 40}, weekly_hours_worked: {2026: 30}, employment_income: {2026: 4_800}}
+      other_parent_4: {age: {2026: 45}}
+      child_4: {age: {2026: 15}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit: {members: [parent_on_ssi, child], snap: {2026-01: 0}, is_tanf_enrolled: {2026-01: true}}
+      unit_2: {members: [parent_2, parent_on_ssi_2, child_2], snap: {2026-01: 0}, is_tanf_enrolled: {2026-01: true}}
+      unit_3: {members: [parent_3, parent_on_ssi_3, child_3], snap: {2026-01: 0}, is_tanf_enrolled: {2026-01: true}}
+      unit_4: {members: [parent_4, other_parent_4, child_4], snap: {2026-01: 0}, is_tanf_enrolled: {2026-01: true}}
+    tax_units:
+      tax_unit: {members: [parent_on_ssi, child]}
+      tax_unit_2: {members: [parent_2, parent_on_ssi_2, child_2]}
+      tax_unit_3: {members: [parent_3, parent_on_ssi_3, child_3]}
+      tax_unit_4: {members: [parent_4, other_parent_4, child_4]}
+    households:
+      home: {members: [parent_on_ssi, child], state_code: {2026: DC}}
+      home_2: {members: [parent_2, parent_on_ssi_2, child_2], state_code: {2026: DC}}
+      home_3: {members: [parent_3, parent_on_ssi_3, child_3], state_code: {2026: DC}}
+      home_4: {members: [parent_4, other_parent_4, child_4], state_code: {2026: DC}}
+  output:
+    # 42 CFR 435.554(c)(6) asks for compliance with the TANF work rule. A parent on
+    # SSI is not in the unit, so the hours of that parent do not count. In the last
+    # family two parents work 30 hours, and the rule asks for 35.
+    medicaid_community_engagement_pass_through_eligible: [true, true, false, false, false, true, true, true, false, false, false]

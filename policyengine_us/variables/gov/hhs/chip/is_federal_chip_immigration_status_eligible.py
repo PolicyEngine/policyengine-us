@@ -50,7 +50,9 @@ class is_federal_chip_immigration_status_eligible(Variable):
         # elected in both CHIP and Medicaid.
         medicaid_option = medicaid.lawfully_residing
         chip_option = p.chip.lawfully_residing
-        lawfully_residing = np.isin(status_str, medicaid_option.immigration_statuses)
+        lawfully_residing = person(
+            "has_medicaid_lawfully_residing_immigration_status", period
+        )
         state = person.household("state_code_str", period)
         age = person("age", period)
         child = (

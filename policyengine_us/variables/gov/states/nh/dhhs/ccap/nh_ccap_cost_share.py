@@ -6,8 +6,12 @@ from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_reported_hours_ap
 from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_service_level import (
     NHCCAPServiceLevel,
 )
-from policyengine_us.variables.gov.states.nh.dhhs.ccap.payment.nh_ccap_payment_rate import (
-    _supplied,
+from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_assistance_group_member import (
+    assistance_group_size,
+)
+from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_countable_income import (
+    annual_countable_income,
+    monthly_income_and_override,
 )
 
 
@@ -16,7 +20,6 @@ def _has_excluded_income(spm_unit, period, parameters):
 
     He-C 6910.06(c)(1), (5) and (7) leave out the income of a grandparent, a
     caretaker relative or a guardian, and a dependent student's earnings.
-    nh_ccap_countable_income still includes them.
     """
     p = parameters(period).gov.states.nh.dhhs.ccap.income.countable_income
     year = period.this_year
@@ -33,7 +36,7 @@ def _has_excluded_income(spm_unit, period, parameters):
     is_head_or_spouse = person("is_tax_unit_head_or_spouse", year)
     youngest_parent = spm_unit.min(where(is_head_or_spouse, age, np.inf))
     is_older_member = ~is_head_or_spouse & (age >= spm_unit.project(youngest_parent))
-    has_income = add(person, year, p.sources) != 0
+    has_income = add(person, year, p.earned_sources + p.sources) != 0
     has_dependent_income = spm_unit.any(
         is_working_student | (is_older_member & has_income)
     )
@@ -67,6 +70,23 @@ def _may_have_more_hours(spm_unit, period, parameters):
     )
 
 
+def nh_ccap_table_date(period, limit_lag_months):
+    """He-C 6910.18(e) updates both tables on the latest July 1."""
+    return (
+        period.start.offset(-limit_lag_months, MONTH)
+        .offset("first-of", YEAR)
+        .offset(limit_lag_months, MONTH)
+    )
+
+
+def prior_cost_share(spm_unit, period, parameters, income):
+    p = parameters("2023-12-31").gov.states.nh.dhhs.ccap.cost_share
+    guideline = spm_unit("spm_unit_fpg", period)
+    ratio = where(guideline > 0, income / guideline, 0)
+    rate = p.income_share_rate.calc(ratio)
+    return p.weekly_flat_amount.calc(ratio) + income * rate / p.weeks_per_month
+
+
 class nh_ccap_cost_share(Variable):
     value_type = float
     entity = SPMUnit
@@ -80,50 +100,57 @@ class nh_ccap_cost_share(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.nh.dhhs.ccap
-        year = period.this_year
         countable_income = spm_unit("nh_ccap_countable_income", period)
+        return prior_cost_share(spm_unit, period, parameters, countable_income)
 
-        # He-C 6910.18(a): the steps start above 100% and 138% of the
-        # guideline, so add up the yearly amounts in cents.
-        if _supplied(spm_unit, "nh_ccap_countable_income", period):
-            cents = np.rint(countable_income.astype(np.float64) * MONTHS_IN_YEAR * 100)
-            keeps_earlier_steps = False
-        else:
-            cents = sum(
-                spm_unit.sum(
-                    np.rint(spm_unit.members(source, year).astype(np.float64) * 100)
-                )
-                for source in p.income.countable_income.sources
-            )
-            # A higher share would take a family whose income is overstated, or
-            # whose hours are understated, further from the rule's payment.
-            keeps_earlier_steps = _has_excluded_income(
-                spm_unit, period, parameters
-            ) | _may_have_more_hours(spm_unit, period, parameters)
+    def formula_2024(spm_unit, period, parameters):
+        p = parameters(period).gov.states.nh.dhhs.ccap.cost_share
+        countable_income, supplied = monthly_income_and_override(
+            spm_unit, period, parameters
+        )
+        size = assistance_group_size(spm_unit, period.this_year)
+        state_group = spm_unit.household("state_group_str", period.this_year)
+        guideline_date = nh_ccap_table_date(period, p.fpg_lag_months)
+        annual_fpg = fpg(size, state_group, guideline_date, parameters)
+        keeps_earlier_steps = ~supplied & (
+            _has_excluded_income(spm_unit, period, parameters)
+            | _may_have_more_hours(spm_unit, period, parameters)
+        )
+        annual_fpg = where(
+            keeps_earlier_steps, spm_unit("spm_unit_fpg", period.this_year), annual_fpg
+        )
 
-        # He-C 6910.18(e): a year's guidelines take effect in July. A family that
-        # keeps its earlier steps has the current year's, higher guideline.
-        guideline = spm_unit("spm_unit_fpg", year)
-        if period.start.month < p.cost_share.fpg_update_month:
-            earlier_guideline = fpg(
-                spm_unit("spm_unit_size", year),
-                spm_unit.household("state_group_str", year),
-                year,
-                parameters,
-                year_lag=1,
+        annual, precise = annual_countable_income(spm_unit, period, parameters)
+        monthly_basis = supplied | ~precise
+        monthly = where(monthly_basis, countable_income, annual / MONTHS_IN_YEAR)
+        annual_income = where(monthly_basis, monthly * MONTHS_IN_YEAR, annual)
+        fpg_ratio = where(annual_fpg > 0, annual_income / max_(annual_fpg, 1), 0)
+
+        # Income at a published threshold stays in the lower step.
+        thresholds = set(
+            p.weekly_flat_amount.thresholds + p.income_share_rate.thresholds
+        )
+        for threshold in thresholds:
+            limit = np.round(annual_fpg * threshold, 6)
+            monthly_limit = (limit / MONTHS_IN_YEAR).astype(countable_income.dtype)
+            # Split wages can sum to one float64 step above exact equality.
+            below = where(
+                monthly_basis,
+                countable_income <= monthly_limit,
+                annual <= np.nextafter(limit, np.inf),
             )
-            guideline = where(keeps_earlier_steps, guideline, earlier_guideline)
-        guideline_cents = np.rint(guideline.astype(np.float64) * 100)
-        fpg_ratio = where(guideline_cents > 0, cents / guideline_cents, 0)
-        # It also moves up a step only from 0.01% above a limit.
+            fpg_ratio = where(below, min_(fpg_ratio, threshold), fpg_ratio)
+
         fpg_ratio = where(
             keeps_earlier_steps, np.floor(fpg_ratio * 10_000) / 10_000, fpg_ratio
         )
-
-        # "Greater than" each limit, so a ratio at the limit stays below it.
-        flat_amount = p.cost_share.weekly_flat_amount.calc(fpg_ratio, right=True)
-        income_share = p.cost_share.income_share_rate.calc(fpg_ratio, right=True)
-        return flat_amount + (
-            countable_income * income_share / p.cost_share.weeks_per_month
+        income_share_rate = p.income_share_rate.calc(fpg_ratio, right=True)
+        flat_amount = p.weekly_flat_amount.calc(fpg_ratio, right=True)
+        share = flat_amount + monthly * income_share_rate / p.weeks_per_month
+        fallback = ~supplied & spm_unit(
+            "nh_ccap_student_earnings_unsettled", period.this_year
         )
+        if fallback.any():
+            prior = prior_cost_share(spm_unit, period, parameters, countable_income)
+            return where(fallback, prior, share)
+        return share

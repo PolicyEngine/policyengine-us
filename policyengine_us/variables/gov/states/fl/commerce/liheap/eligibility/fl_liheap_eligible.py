@@ -12,6 +12,8 @@ class fl_liheap_eligible(Variable):
         "https://www.law.cornell.edu/uscode/text/42/8624#b_2_B",
         "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-73C-26-022",
         "https://www.law.cornell.edu/regulations/florida/Fla-Admin-Code-Ann-R-73C-26-023",
+        # PDF pages 5, 8
+        "https://liheapch.acf.gov/docs/2027/state-plans/FL_Plan_2027.pdf#page=5",
         # PDF pages 4-5, 8, 45
         "https://liheapch.acf.gov/docs/2026/state-plans/FL_Plan_2026.pdf#page=4",
         # PDF pages 8-9
@@ -40,8 +42,8 @@ class fl_liheap_eligible(Variable):
         guideline = fpg(size, state_group, period, parameters, year_lag=p.fpg_year_lag)
         # 42 U.S.C. 8624(b)(2)(B) bars excluding a household on income below 110%
         # of the poverty guideline. The 60% SMI limit falls below that floor from
-        # household size 15 in FY2026 and the 2027 carry-forward. The FY2026 plan
-        # assurances (page 45) and contract G(8)e (page 13) repeat the rule.
+        # household size 15 in FY2026 and FY2027. The FY2026 plan assurances
+        # (page 45) and contract G(8)e (page 13) repeat the rule.
         floor = np.round(guideline * p_hhs.fpg_floor, 2)
         income_eligible = (income <= limit) | (income < floor)
         categorical = spm_unit("fl_liheap_categorically_eligible", period)
@@ -63,7 +65,9 @@ class fl_liheap_eligible(Variable):
         # rent". This follows 900.01A, 100.01 (page 4) and FY2025 plan item
         # 2.3's utilities-in-rent answer (page 9); the same FY2025 item repeats
         # the landlord statement under Renters (page 8), and the FY2026 plan
-        # answers No to all three renter rows (page 8).
+        # answers No to all three renter rows (page 8). The FY2027 plan answers
+        # Yes only for subsidized housing, with the responsibility test applied
+        # here (page 8).
         responsible = where(
             heat_in_rent,
             ~subsidized | (heating_expense > 0),

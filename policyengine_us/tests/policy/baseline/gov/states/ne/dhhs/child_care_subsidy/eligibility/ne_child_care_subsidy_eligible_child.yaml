@@ -707,3 +707,35 @@
       home: {members: [head, mother, son], state_code: NE}
   output:
     ne_child_care_subsidy_eligible_child: [false, false, true]
+
+- name: A named mother counts in the same SPM unit but not across units
+  period: 2026-01
+  input:
+    people:
+      teen: {age: 18, person_id: 1, parent_1_id: 2, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      mother: {age: 43, person_id: 2, is_household_spouse: true}
+      head: {age: 18, person_id: 3, parent_2_id: 4, is_household_head: true, immigration_status: CITIZEN, ne_dhhs_has_special_needs: true}
+      partner: {age: 22, is_unmarried_partner_of_household_head: true}
+      other_mother: {age: 43, person_id: 4}
+    tax_units:
+      teen: {members: [teen]}
+      mother: {members: [mother]}
+      head: {members: [head]}
+      partner: {members: [partner]}
+      other_mother: {members: [other_mother]}
+    marital_units:
+      teen: {members: [teen]}
+      mother: {members: [mother]}
+      head: {members: [head]}
+      partner: {members: [partner]}
+      other_mother: {members: [other_mother]}
+    spm_units:
+      together: {members: [teen, mother]}
+      couple: {members: [head, partner]}
+      separate: {members: [other_mother]}
+    households:
+      first: {members: [teen, mother], state_code: NE}
+      second: {members: [head, partner, other_mother], state_code: NE}
+  output:
+    # Only the first teenager has a parent in the unit. The partner cannot count.
+    ne_child_care_subsidy_eligible_child: [true, false, false, false, false]

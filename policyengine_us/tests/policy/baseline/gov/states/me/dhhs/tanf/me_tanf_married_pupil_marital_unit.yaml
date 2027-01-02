@@ -1,0 +1,269 @@
+- name: Another household's negative spouse entry does not hide the pupil's marriage.
+  period: 2026
+  input:
+    people:
+      spouse: {age: 20}
+      pupil: {age: 18, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 7200}
+      baby: {age: 0}
+      mother: {age: 45}
+      parent: {age: 30, is_tax_unit_spouse: false}
+      child: {age: 5}
+    tax_units:
+      joint: {members: [spouse, pupil, baby]}
+      mother: {members: [mother]}
+      other: {members: [parent, child]}
+    marital_units:
+      couple: {members: [spouse, pupil]}
+      baby: {members: [baby]}
+      mother: {members: [mother]}
+      parent: {members: [parent]}
+      child: {members: [child]}
+    spm_units:
+      home: {members: [spouse, pupil, baby, mother]}
+      other: {members: [parent, child]}
+    households:
+      home: {members: [spouse, pupil, baby, mother], state_code: ME}
+      other: {members: [parent, child], state_code: ME}
+  output:
+    # Rule 118A II E(3)(b) and 126A III B(2)(f): the married caretaker's
+    # wages count. (7200 / 12 - 108) / 2 = 246 per month.
+    # 9 * (1324 - 246) + 3 * (1356 - 246) = 13032. Other: 9 * 686 + 3 * 705 = 8289.
+    me_tanf: {2026: [13032, 8289]}
+
+- name: The unrelated parent enters a negative spouse answer first.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, is_tax_unit_spouse: false}
+      child: {age: 5}
+      spouse: {age: 20}
+      pupil: {age: 18, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 7200}
+      baby: {age: 0}
+      mother: {age: 45}
+    tax_units:
+      other: {members: [parent, child]}
+      joint: {members: [spouse, pupil, baby]}
+      mother: {members: [mother]}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      couple: {members: [spouse, pupil]}
+      baby: {members: [baby]}
+      mother: {members: [mother]}
+    spm_units:
+      other: {members: [parent, child]}
+      home: {members: [spouse, pupil, baby, mother]}
+    households:
+      other: {members: [parent, child], state_code: ME}
+      home: {members: [spouse, pupil, baby, mother], state_code: ME}
+  output:
+    # 9 * 686 + 3 * 705 = 8289. Married caretaker: 9 * 1078 + 3 * 1110 = 13032.
+    me_tanf: {2026: [8289, 13032]}
+
+- name: The married 18-year-old pupil files for the baby without another household.
+  period: 2026
+  input:
+    people:
+      spouse: {age: 20}
+      pupil: {age: 18, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 7200}
+      baby: {age: 0}
+      mother: {age: 45}
+    tax_units:
+      joint: {members: [spouse, pupil, baby]}
+      mother: {members: [mother]}
+    marital_units:
+      couple: {members: [spouse, pupil]}
+      baby: {members: [baby]}
+      mother: {members: [mother]}
+    spm_units:
+      home: {members: [spouse, pupil, baby, mother]}
+    households:
+      home: {members: [spouse, pupil, baby, mother], state_code: ME}
+  output:
+    # Count 246 each month: 9 * 1078 + 3 * 1110 = 13032.
+    me_tanf: {2026: 13032}
+
+- name: A married 17-year-old pupil maintains a home even beside the pupil's mother.
+  period: 2026
+  input:
+    people:
+      spouse: {age: 20}
+      pupil: {age: 17, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 7200}
+      baby: {age: 0}
+      mother: {age: 45}
+    tax_units:
+      joint: {members: [spouse, pupil, baby]}
+      mother: {members: [mother]}
+    marital_units:
+      couple: {members: [spouse, pupil]}
+      baby: {members: [baby]}
+      mother: {members: [mother]}
+    spm_units:
+      home: {members: [spouse, pupil, baby, mother]}
+    households:
+      home: {members: [spouse, pupil, baby, mother], state_code: ME}
+  output:
+    # Rule 118A II E(3)(b): 9 * (1324 - 246) + 3 * (1356 - 246) = 13032.
+    me_tanf: {2026: 13032}
+
+- name: The married 17-year-old pupil and spouse live alone with their baby.
+  period: 2026
+  input:
+    people:
+      spouse: {age: 20}
+      pupil: {age: 17, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 7200}
+      baby: {age: 0}
+    tax_units:
+      joint: {members: [spouse, pupil, baby]}
+    marital_units:
+      couple: {members: [spouse, pupil]}
+      baby: {members: [baby]}
+    spm_units:
+      home: {members: [spouse, pupil, baby]}
+    households:
+      home: {members: [spouse, pupil, baby], state_code: ME}
+  output:
+    # Three people: 9 * (1052 - 246) + 3 * (1078 - 246) = 9750.
+    me_tanf: {2026: 9750}
+
+- name: Separate marital units do not establish marriage on a shared return.
+  period: 2026
+  input:
+    people:
+      adult: {age: 20}
+      pupil: {age: 18, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 7200}
+      baby: {age: 0}
+      mother: {age: 45}
+    tax_units:
+      shared: {members: [adult, pupil, baby]}
+      mother: {members: [mother]}
+    marital_units:
+      adult: {members: [adult]}
+      pupil: {members: [pupil]}
+      baby: {members: [baby]}
+      mother: {members: [mother]}
+    spm_units:
+      home: {members: [adult, pupil, baby, mother]}
+    households:
+      home: {members: [adult, pupil, baby, mother], state_code: ME}
+  output:
+    # Exclude student wages: 9 * 1155 + 3 * 1187 = 13956.
+    me_tanf: {2026: 13956}
+
+- name: A dependent 17-year-old pupil on the mother's return keeps the wage exclusion.
+  period: 2026
+  input:
+    people:
+      mother: {age: 38}
+      pupil: {age: 17, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 7200}
+    tax_units:
+      family: {members: [mother, pupil]}
+    marital_units:
+      mother: {members: [mother]}
+      pupil: {members: [pupil]}
+    spm_units:
+      home: {members: [mother, pupil]}
+    households:
+      home: {members: [mother, pupil], state_code: ME}
+  output:
+    # Rule 126A III B(2)(f): 9 * 686 + 3 * 705 = 8289.
+    me_tanf: {2026: 8289}
+
+- name: Complete roles identify the married minor filing for the baby beside a relative.
+  period: 2026
+  input:
+    people:
+      spouse: {age: 18, tax_unit_role_input: HEAD}
+      pupil: {age: 17, tax_unit_role_input: SPOUSE, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 7200}
+      baby: {age: 0, tax_unit_role_input: DEPENDENT}
+      relative: {age: 40, tax_unit_role_input: HEAD}
+    tax_units:
+      joint: {members: [spouse, pupil, baby]}
+      relative: {members: [relative]}
+    marital_units:
+      couple: {members: [spouse, pupil]}
+      baby: {members: [baby]}
+      relative: {members: [relative]}
+    spm_units:
+      home: {members: [spouse, pupil, baby, relative]}
+    households:
+      home: {members: [spouse, pupil, baby, relative], state_code: ME}
+  output:
+    # Count the spouse's wages: 9 * 1078 + 3 * 1110 = 13032.
+    me_tanf: {2026: 13032}
+
+- name: The pupil's own negative spouse answer overrides the marital unit.
+  period: 2026
+  input:
+    people:
+      spouse: {age: 20}
+      pupil: {age: 18, is_tax_unit_spouse: false, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 7200}
+      baby: {age: 0}
+      mother: {age: 45}
+    tax_units:
+      shared: {members: [spouse, pupil, baby]}
+      mother: {members: [mother]}
+    marital_units:
+      couple: {members: [spouse, pupil]}
+      baby: {members: [baby]}
+      mother: {members: [mother]}
+    spm_units:
+      home: {members: [spouse, pupil, baby, mother]}
+    households:
+      home: {members: [spouse, pupil, baby, mother], state_code: ME}
+  output:
+    # No spouse role: 9 * 1155 + 3 * 1187 = 13956.
+    me_tanf: {2026: 13956}
+
+- name: Default relationship inputs leave the entered marriage intact.
+  period: 2026
+  input:
+    people:
+      spouse: &defaults
+        age: 20
+        is_separated: false
+        tax_unit_role_input: UNSPECIFIED
+        own_children_in_household: 0
+        parent_1_id: 0
+        parent_2_id: 0
+      pupil:
+        <<: *defaults
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+        employment_income_before_lsr: 7200
+      baby: {<<: *defaults, age: 0}
+      mother: {<<: *defaults, age: 45}
+    tax_units:
+      joint: {members: [spouse, pupil, baby]}
+      mother: {members: [mother]}
+    marital_units:
+      couple: {members: [spouse, pupil], is_couple_inferred_from_ages: false}
+      baby: {members: [baby], is_couple_inferred_from_ages: false}
+      mother: {members: [mother], is_couple_inferred_from_ages: false}
+    spm_units:
+      home: {members: [spouse, pupil, baby, mother]}
+    households:
+      home: {members: [spouse, pupil, baby, mother], state_code: ME}
+  output:
+    # The married caretaker still earns 246 countable: 9 * 1078 + 3 * 1110 = 13032.
+    me_tanf: {2026: 13032}
+
+- name: Ages alone do not establish a marriage when marital units are omitted.
+  period: 2026
+  input:
+    people:
+      adult: {age: 20}
+      pupil: {age: 17, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 7200}
+      baby: {age: 0}
+      mother: {age: 45}
+    tax_units:
+      shared: {members: [adult, pupil, baby]}
+      mother: {members: [mother]}
+    spm_units:
+      home: {members: [adult, pupil, baby, mother]}
+    households:
+      home: {members: [adult, pupil, baby, mother], state_code: ME}
+  output:
+    # Without an entered couple, keep the student exclusion: 9 * 1155 + 3 * 1187 = 13956.
+    me_tanf: {2026: 13956}

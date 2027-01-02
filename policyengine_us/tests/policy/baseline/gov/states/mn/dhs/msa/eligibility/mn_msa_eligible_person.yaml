@@ -314,3 +314,46 @@
   output:
     # Aged + receives federal SSI + low resources + facility category != NONE.
     mn_msa_eligible_person: true
+
+- name: A full month in a public institution ends MSA together with SSI.
+  period: 2026-01
+  input:
+    people:
+      jailed:
+        age: 72
+        immigration_status: CITIZEN
+        ssi_in_public_institution_full_month: true
+      at_home:
+        age: 72
+        immigration_status: CITIZEN
+    marital_units:
+      jailed: {members: [jailed]}
+      at_home: {members: [at_home]}
+    tax_units:
+      jailed: {members: [jailed]}
+      at_home: {members: [at_home]}
+    spm_units:
+      jailed: {members: [jailed]}
+      at_home: {members: [at_home]}
+    households:
+      jailed: {members: [jailed], state_code: MN}
+      at_home: {members: [at_home], state_code: MN}
+  output:
+    ssi: [0, 994]
+    # 256D.425 subd. 1: only excess income leaves a person without SSI eligible.
+    mn_msa_eligible_person: [false, true]
+
+- name: Age attainment in July with a supplied birth month.
+  period: 2026
+  input:
+    state_code: MN
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+  output:
+    # Attains 65 on July 14. SSI starts in August under 20 CFR 416.501.
+    # The July wait is outside the excess-income exception in § 256D.425 subd. 1.
+    mn_msa_eligible_person:
+      2026-06: false
+      2026-07: false
+      2026-08: true

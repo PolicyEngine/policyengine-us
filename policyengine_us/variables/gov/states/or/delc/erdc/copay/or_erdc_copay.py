@@ -7,6 +7,10 @@ class or_erdc_copay(Variable):
     definition_period = MONTH
     unit = USD
     label = "Oregon ERDC monthly copay"
+    documentation = (
+        "Covers the first application in the SPM unit only. When several "
+        "families apply, or_erdc adds the payments of all of them."
+    )
     defined_for = StateCode.OR
     reference = (
         "https://secure.sos.state.or.us/oard/view.action?ruleNumber=414-175-0050"
@@ -16,7 +20,7 @@ class or_erdc_copay(Variable):
         p = parameters(period).gov.states["or"].delc.erdc
         income = spm_unit("or_erdc_countable_income", period)
         size = clip(
-            spm_unit("spm_unit_size", period.this_year),
+            spm_unit("or_erdc_filing_group_size", period),
             2,
             p.max_group_size,
         )

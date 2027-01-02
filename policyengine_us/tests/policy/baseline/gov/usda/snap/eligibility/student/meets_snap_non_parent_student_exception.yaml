@@ -93,3 +93,1459 @@
     meets_snap_non_parent_student_exception:
       2024-10: false
       2024-11: true
+
+- name: A student in a family whose CalWORKs grant is withheld under $10 meets the TANF exception
+  period: 2025
+  input:
+    people:
+      worker1: {age: 40, employment_income: 35_232}
+      student1: {age: 40, is_full_time_college_student: true, weekly_hours_worked_before_lsr: 0}
+      child1: {age: 13}
+      worker2: {age: 40, employment_income: 35_400}
+      student2: {age: 40, is_full_time_college_student: true, weekly_hours_worked_before_lsr: 0}
+      child2: {age: 13}
+      worker3: {age: 40, employment_income: 35_232}
+      student3: {age: 40, is_full_time_college_student: true, weekly_hours_worked_before_lsr: 0}
+      child3: {age: 13}
+    tax_units:
+      withheld: {members: [worker1, student1, child1]}
+      over_the_limit: {members: [worker2, student2, child2]}
+      without_take_up: {members: [worker3, student3, child3]}
+    spm_units:
+      withheld: {members: [worker1, student1, child1], is_tanf_enrolled: true}
+      over_the_limit: {members: [worker2, student2, child2], is_tanf_enrolled: true}
+      without_take_up: {members: [worker3, student3, child3], is_tanf_enrolled: true, takes_up_tanf_if_eligible: false}
+    households:
+      withheld: {members: [worker1, student1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      over_the_limit: {members: [worker2, student2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      without_take_up: {members: [worker3, student3, child3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # ($2,936 - $600) x 50% = $1,168. $1,175 - $1,168 = $7 a month is withheld,
+    # and the family is "considered to have received a payment for all other
+    # purposes" (MPP 44-315.5). At $2,950 a month the income is $1,175, so there
+    # is no grant to withhold. The last family does not take up CalWORKs.
+    ca_tanf: [0, 0, 0]
+    meets_snap_non_parent_student_exception:
+      2025-01: [false, true, false, false, false, false, false, false, false]
+    # The student counts in the SNAP household only in the first family:
+    # $2,936 x 80% - $204 = $2,144.80, and 30% of it is $644 rounded up.
+    # $768 for three - $644 = $124. For two it leaves the minimum of $23.
+    snap:
+      2025-01: [124, 23, 23]
+
+# 7 USC 2015(e)(6), 7 CFR 273.5(b)(3). Unless the student qualifies,
+# exclude both the student and their wages. Keep the full cash grant.
+# FY 2027 USDA COLA, 7 CFR 273.10(e)(2): subtract 30% of net income
+# rounded up from the maximum. October uses the repository forecast
+# (342.578 / 333.952). Annual SNAP = 9 January + 3 October payments.
+
+- name: AR student aged 19 earning $21000 on a separate return
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 9}
+      student:
+        age: 19
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 21000
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family:
+        members: [parent, spouse, child, student]
+    households:
+      home: {members: [parent, spouse, child, student], state_code: AR}
+  output:
+    tanf: 204 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, false]
+    # $204 less $217/$223 leaves $0/$0 for three.
+    snap: 808 * 9 + 828 * 3
+
+- name: AR student aged 19 earning $0 on a separate return
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 9}
+      student:
+        age: 19
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 0
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family:
+        members: [parent, spouse, child, student]
+    households:
+      home: {members: [parent, spouse, child, student], state_code: AR}
+  output:
+    tanf: 204 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, false]
+    # $204 less $217/$223 leaves $0/$0 for three.
+    snap: 808 * 9 + 828 * 3
+
+- name: AR student aged 18 earning $21000 on a separate return
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 9}
+      student:
+        age: 18
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 21000
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family:
+        members: [parent, spouse, child, student]
+    households:
+      home: {members: [parent, spouse, child, student], state_code: AR}
+  output:
+    tanf: 204 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, false]
+    # $204 less $217/$223 leaves $0/$0 for three.
+    snap: 808 * 9 + 828 * 3
+
+- name: AR student aged 18 earning $0 on a separate return
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 9}
+      student:
+        age: 18
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 0
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family:
+        members: [parent, spouse, child, student]
+    households:
+      home: {members: [parent, spouse, child, student], state_code: AR}
+  output:
+    tanf: 204 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, false]
+    # $204 less $217/$223 leaves $0/$0 for three.
+    snap: 808 * 9 + 828 * 3
+
+- name: WI student aged 19 earning $21000 on a separate return
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 9}
+      student:
+        age: 19
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 21000
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family:
+        members: [parent, spouse, child, student]
+    households:
+      home: {members: [parent, spouse, child, student], state_code: WI}
+  output:
+    tanf: 653 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, false]
+    # $653 less $217/$223 leaves $436/$430 for three.
+    snap: 677 * 9 + 699 * 3
+
+- name: WI student aged 19 earning $0 on a separate return
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 9}
+      student:
+        age: 19
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 0
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family:
+        members: [parent, spouse, child, student]
+    households:
+      home: {members: [parent, spouse, child, student], state_code: WI}
+  output:
+    tanf: 653 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, false]
+    # $653 less $217/$223 leaves $436/$430 for three.
+    snap: 677 * 9 + 699 * 3
+
+- name: WI student aged 18 earning $21000 on a separate return
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 9}
+      student:
+        age: 18
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 21000
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family:
+        members: [parent, spouse, child, student]
+    households:
+      home: {members: [parent, spouse, child, student], state_code: WI}
+  output:
+    tanf: 653 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, false]
+    # $653 less $217/$223 leaves $436/$430 for three.
+    snap: 677 * 9 + 699 * 3
+
+- name: WI student aged 18 earning $0 on a separate return
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 9}
+      student:
+        age: 18
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 0
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family:
+        members: [parent, spouse, child, student]
+    households:
+      home: {members: [parent, spouse, child, student], state_code: WI}
+  output:
+    tanf: 653 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, false]
+    # $653 less $217/$223 leaves $436/$430 for three.
+    snap: 677 * 9 + 699 * 3
+
+- name: AR student aged 17 earning $21000 on a separate return, under 18
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 9}
+      student:
+        age: 17
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 21000
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family:
+        members: [parent, spouse, child, student]
+    households:
+      home: {members: [parent, spouse, child, student], state_code: AR}
+  output:
+    tanf: 204 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, true]
+    # Minor student earnings excluded, $204 below both deductions.
+    snap: 1023 * 9 + 1049 * 3
+
+- name: AR student aged 19 earning $21000 on a separate return, reported TANF
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 9}
+      student:
+        age: 19
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 21000
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family:
+        members: [parent, spouse, child, student]
+        receives_tanf: true
+    households:
+      home: {members: [parent, spouse, child, student], state_code: AR}
+  output:
+    tanf: 204 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, true]
+    # $1,750 x 80% + $204 less $229/$235 leaves $1,375/$1,369.
+    snap: 610 * 9 + 638 * 3
+
+- name: AR student aged 19 earning $21000 on a separate return, meets work threshold
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 9}
+      student:
+        age: 19
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 20
+        employment_income: 21000
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family:
+        members: [parent, spouse, child, student]
+    households:
+      home: {members: [parent, spouse, child, student], state_code: AR}
+  output:
+    tanf: 204 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, true]
+    # $1,750 x 80% + $204 less $229/$235 leaves $1,375/$1,369.
+    snap: 610 * 9 + 638 * 3
+
+- name: WI student aged 18 earning $0 on a separate return, also in secondary school
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 9}
+      student:
+        age: 18
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 0
+        is_in_secondary_school: true
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family:
+        members: [parent, spouse, child, student]
+    households:
+      home: {members: [parent, spouse, child, student], state_code: WI}
+  output:
+    tanf: 653 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, true]
+    # $653 less $229/$235 leaves $424/$418 for four.
+    snap: 895 * 9 + 923 * 3
+
+- name: Arkansas student parent with a three-year-old receives TEA
+  period: 2027
+  input:
+    people:
+      student:
+        age: 21
+        is_full_time_college_student: true
+        own_children_in_household: 1
+      child: {age: 3}
+    tax_units:
+      family: {members: [student, child]}
+    marital_units:
+      student: {members: [student]}
+      child: {members: [child]}
+    spm_units:
+      family: {members: [student, child]}
+    households:
+      home: {members: [student, child], state_code: AR}
+  output:
+    tanf: 162 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: [true, false]
+    # $162 is below the standard deduction. Both get the full allotment.
+    snap: 562 * 9 + 576 * 3
+
+- name: Massachusetts student in month eight of pregnancy receives TAFDC
+  period: 2027
+  input:
+    age: 21
+    state_code: MA
+    is_full_time_college_student: true
+    is_pregnant: true
+    current_pregnancy_month: 8
+  output:
+    tanf: 604 * 12
+    meets_snap_non_parent_student_exception:
+      2027-01: true
+    # $604 less $217/$223 leaves $387/$381. Subtract $117/$115 from $306/$313.
+    snap: 189 * 9 + 198 * 3
+
+# WI Works pays $653. Net income for two or three is $436 ($430
+# from October), so subtract $131 ($129) from the maximum.
+# Two get $562 - $131, then $576 - $129. Three get $808 - $131,
+# then $828 - $129. A six-month-old is past the infant placement.
+
+- name: WI student parent with a 17-year-old on the same return
+  period: 2027
+  input:
+    people:
+      parent: {age: 40, is_full_time_college_student: true}
+      child: {age: 17}
+    tax_units:
+      unit0: {members: [parent, child]}
+    marital_units:
+      unit0: {members: [parent]}
+      unit1: {members: [child]}
+    households:
+      h: {members: [parent, child], state_code: WI}
+    spm_units:
+      s: {members: [parent, child]}
+  output:
+    meets_snap_non_parent_student_exception:
+      2027-01: [true, false]
+    snap: 431 * 9 + 447 * 3
+
+- name: WI student parent with a 17-year-old on a separate return
+  period: 2027
+  input:
+    people:
+      parent: {age: 40, own_children_in_household: 1, is_full_time_college_student: true}
+      child: {age: 17}
+    tax_units:
+      unit0: {members: [parent]}
+      unit1: {members: [child]}
+    marital_units:
+      unit0: {members: [parent]}
+      unit1: {members: [child]}
+    households:
+      h: {members: [parent, child], state_code: WI}
+    spm_units:
+      s: {members: [parent, child]}
+  output:
+    meets_snap_non_parent_student_exception:
+      2027-01: [true, false]
+    snap: 431 * 9 + 447 * 3
+
+- name: WI student parent of an 18-year-old secondary school pupil
+  period: 2027
+  input:
+    people:
+      parent: {age: 40, is_full_time_college_student: true}
+      pupil: {age: 18, is_in_secondary_school: true}
+    tax_units:
+      unit0: {members: [parent, pupil]}
+    marital_units:
+      unit0: {members: [parent]}
+      unit1: {members: [pupil]}
+    households:
+      h: {members: [parent, pupil], state_code: WI}
+    spm_units:
+      s: {members: [parent, pupil]}
+  output:
+    meets_snap_non_parent_student_exception:
+      2027-01: [true, false]
+
+- name: WI student parent with a pupil and an older college student
+  period: 2027
+  input:
+    people:
+      parent: {age: 40, is_full_time_college_student: true}
+      pupil: {age: 18, is_in_secondary_school: true}
+      student: {age: 20, is_full_time_college_student: true}
+    tax_units:
+      unit0: {members: [parent, pupil]}
+      unit1: {members: [student]}
+    marital_units:
+      unit0: {members: [parent]}
+      unit1: {members: [pupil]}
+      unit2: {members: [student]}
+    households:
+      h: {members: [parent, pupil, student], state_code: WI}
+    spm_units:
+      s: {members: [parent, pupil, student]}
+  output:
+    meets_snap_non_parent_student_exception:
+      2027-01: [true, false, false]
+
+- name: WI unmarried student father on his own return
+  period: 2027
+  input:
+    people:
+      mother: {age: 34}
+      child: {age: 7}
+      father: {age: 35, is_full_time_college_student: true}
+    tax_units:
+      unit0: {members: [mother, child]}
+      unit1: {members: [father]}
+    marital_units:
+      unit0: {members: [mother]}
+      unit1: {members: [child]}
+      unit2: {members: [father]}
+    households:
+      h: {members: [mother, child, father], state_code: WI}
+    spm_units:
+      s: {members: [mother, child, father]}
+  output:
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, true]
+    snap: 677 * 9 + 699 * 3
+
+- name: WI student could be the baby's mother or grown sister
+  period: 2027
+  input:
+    people:
+      mother: {age: 45, person_id: 1}
+      student: {age: 20, person_id: 2, is_full_time_college_student: true}
+      baby: {age: 0.5, person_id: 3}
+    tax_units:
+      unit0: {members: [mother, student, baby]}
+    marital_units:
+      unit0: {members: [mother]}
+      unit1: {members: [student]}
+      unit2: {members: [baby]}
+    households:
+      h: {members: [mother, student, baby], state_code: WI}
+    spm_units:
+      s: {members: [mother, student, baby]}
+  output:
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, true, false]
+    snap: 677 * 9 + 699 * 3
+
+- name: WI student reports her own baby
+  period: 2027
+  input:
+    people:
+      mother: {age: 45, person_id: 1}
+      student:
+        age: 20
+        person_id: 2
+        is_full_time_college_student: true
+        own_children_in_household: 1
+      baby: {age: 0.5, person_id: 3}
+    tax_units:
+      unit0: {members: [mother, student, baby]}
+    marital_units:
+      unit0: {members: [mother]}
+      unit1: {members: [student]}
+      unit2: {members: [baby]}
+    households:
+      h: {members: [mother, student, baby], state_code: WI}
+    spm_units:
+      s: {members: [mother, student, baby]}
+  output:
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, true, false]
+    snap: 677 * 9 + 699 * 3
+
+- name: WI both parents of the baby are known and the student is a sister
+  period: 2027
+  input:
+    people:
+      mother: {age: 45, person_id: 1}
+      student: {age: 20, person_id: 2, is_full_time_college_student: true}
+      baby: {age: 0.5, person_id: 3, parent_1_id: 1, parent_2_id: 9}
+    tax_units:
+      unit0: {members: [mother, student, baby]}
+    marital_units:
+      unit0: {members: [mother]}
+      unit1: {members: [student]}
+      unit2: {members: [baby]}
+    households:
+      h: {members: [mother, student, baby], state_code: WI}
+    spm_units:
+      s: {members: [mother, student, baby]}
+  output:
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false]
+    snap: 431 * 9 + 447 * 3
+
+- name: WI parent ids in only one household
+  period: 2027
+  input:
+    people:
+      0_mother: {age: 45, person_id: 1}
+      0_student: {age: 20, person_id: 2, is_full_time_college_student: true}
+      0_baby: {age: 0.5, person_id: 3, parent_1_id: 1, parent_2_id: 9}
+      1_mother: {age: 45, person_id: 1}
+      1_student: {age: 20, person_id: 2, is_full_time_college_student: true}
+      1_baby: {age: 0.5, person_id: 3}
+    tax_units:
+      unit_0_0: {members: [0_mother, 0_student, 0_baby]}
+      unit_1_0: {members: [1_mother, 1_student, 1_baby]}
+    marital_units:
+      unit_0_0: {members: [0_mother]}
+      unit_0_1: {members: [0_student]}
+      unit_0_2: {members: [0_baby]}
+      unit_1_0: {members: [1_mother]}
+      unit_1_1: {members: [1_student]}
+      unit_1_2: {members: [1_baby]}
+    households:
+      0_h: {members: [0_mother, 0_student, 0_baby], state_code: WI}
+      1_h: {members: [1_mother, 1_student, 1_baby], state_code: WI}
+    spm_units:
+      0_s: {members: [0_mother, 0_student, 0_baby]}
+      1_s: {members: [1_mother, 1_student, 1_baby]}
+  output:
+    snap: [5220, 8190]
+
+- name: WI explicit parent status in an unrelated household
+  period: 2027
+  input:
+    people:
+      0_mother: {age: 45, person_id: 1}
+      0_student: {age: 20, person_id: 2, is_full_time_college_student: true}
+      0_baby: {age: 0.5, person_id: 3, parent_1_id: 1, parent_2_id: 9}
+      1_mother: {age: 45, person_id: 1}
+      1_student: {age: 20, person_id: 2, is_full_time_college_student: true}
+      1_baby: {age: 0.5, person_id: 3}
+      3_mother: {age: 45, person_id: 1}
+      3_student: {age: 20, person_id: 2, is_full_time_college_student: true}
+      3_baby: {age: 0.5, person_id: 3, parent_1_id: 2, parent_2_id: 9}
+      2_mother: {age: 45, person_id: 1, is_parent: true}
+      2_student: {age: 20, person_id: 2, is_full_time_college_student: true}
+      2_baby: {age: 0.5, person_id: 3}
+    tax_units:
+      unit_0_0: {members: [0_mother, 0_student, 0_baby]}
+      unit_1_0: {members: [1_mother, 1_student, 1_baby]}
+      unit_3_0: {members: [3_mother, 3_student, 3_baby]}
+      unit_2_0: {members: [2_mother, 2_student, 2_baby]}
+    marital_units:
+      unit_0_0: {members: [0_mother]}
+      unit_0_1: {members: [0_student]}
+      unit_0_2: {members: [0_baby]}
+      unit_1_0: {members: [1_mother]}
+      unit_1_1: {members: [1_student]}
+      unit_1_2: {members: [1_baby]}
+      unit_3_0: {members: [3_mother]}
+      unit_3_1: {members: [3_student]}
+      unit_3_2: {members: [3_baby]}
+      unit_2_0: {members: [2_mother]}
+      unit_2_1: {members: [2_student]}
+      unit_2_2: {members: [2_baby]}
+    households:
+      0_h: {members: [0_mother, 0_student, 0_baby], state_code: WI}
+      1_h: {members: [1_mother, 1_student, 1_baby], state_code: WI}
+      3_h: {members: [3_mother, 3_student, 3_baby], state_code: WI}
+      2_h: {members: [2_mother, 2_student, 2_baby], state_code: WI}
+    spm_units:
+      0_s: {members: [0_mother, 0_student, 0_baby]}
+      1_s: {members: [1_mother, 1_student, 1_baby]}
+      3_s: {members: [3_mother, 3_student, 3_baby]}
+      2_s: {members: [2_mother, 2_student, 2_baby]}
+  output:
+    snap: [5220, 8190, 8190, 8190]
+
+- name: AR student aged 19 could be the parent of a six-year-old
+  period: 2027
+  input:
+    people:
+      parent: {age: 50}
+      spouse: {age: 53}
+      child: {age: 6}
+      student:
+        age: 19
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 0
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family: {members: [parent, spouse, child, student]}
+    households:
+      home: {members: [parent, spouse, child, student], state_code: AR}
+  output:
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, true]
+    # The $204 grant is below the deduction for four.
+    snap: 1023 * 9 + 1049 * 3
+
+- name: AR both parents of the six-year-old are known
+  period: 2027
+  input:
+    people:
+      parent: {age: 50, person_id: 1}
+      spouse: {age: 53, person_id: 2}
+      child: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      student:
+        age: 19
+        is_full_time_college_student: true
+        weekly_hours_worked_before_lsr: 8
+        employment_income: 0
+        person_id: 4
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+      student: {members: [student]}
+    tax_units:
+      parents: {members: [parent, spouse, child]}
+      student: {members: [student]}
+    spm_units:
+      family: {members: [parent, spouse, child, student]}
+    households:
+      home: {members: [parent, spouse, child, student], state_code: AR}
+  output:
+    meets_snap_non_parent_student_exception:
+      2027-01: [false, false, false, false]
+    # The $204 grant is below the deduction for three.
+    snap: 808 * 9 + 828 * 3
+
+- name: A zero paid share does not undo a withheld CalWORKs grant
+  period: 2025
+  input:
+    people:
+      parent: {age: 37, is_full_time_college_student: true, rent: 7_560, tanf_person: 0}
+      child: {age: 13, social_security_survivors: 11_148, tanf_person: 0}
+    tax_units:
+      family: {members: [parent, child]}
+    marital_units:
+      adult: {members: [parent]}
+      minor: {members: [child]}
+    spm_units:
+      family: {members: [parent, child], heating_cooling_expense: 600}
+    households:
+      home: {members: [parent, child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    tanf: 0
+    ca_calworks_receives_aid_with_take_up: true
+    meets_snap_non_parent_student_exception:
+      2025-01: [true, false]
+    # MPP 44-315.5 keeps both members. Net income of $13 then $0
+    # gives a rounded-up contribution of $4 then $0.
+    snap: (536 - 4) * 9 + 546 * 3
+
+- name: Arkansas student married to the child's mother files separately
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1}
+      student: {age: 31, person_id: 2, parent_1_id: 4, is_full_time_college_student: true}
+      child: {age: 13, person_id: 3, parent_1_id: 1, parent_2_id: 9}
+      grandmother: {age: 59, person_id: 4}
+    marital_units:
+      couple: {members: [mother, student]}
+      minor: {members: [child]}
+      adult: {members: [grandmother]}
+    tax_units:
+      family: {members: [mother, child]}
+      separate: {members: [student]}
+      adult: {members: [grandmother]}
+    spm_units:
+      family: {members: [mother, student, child, grandmother]}
+    households:
+      home: {members: [mother, student, child, grandmother], state_code: AR}
+  output:
+    meets_snap_non_parent_student_exception:
+      2026-01: [false, true, false, false]
+    # 20 CAR 502-402 includes the stepparent. The $204 grant is below
+    # the standard deduction, so all four receive the maximum.
+    snap: 994 * 9 + 1_023 * 3
+
+- name: Arkansas keeps the student through the month of the 18th birthday
+  period: 2026
+  input:
+    people:
+      parent1: {age: 44}
+      child1: {age: 13}
+      november:
+        age: 18
+        is_full_time_college_student: true
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+      parent2: {age: 44}
+      child2: {age: 13}
+      december:
+        age: 18
+        is_full_time_college_student: true
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 17
+    tax_units:
+      family1: {members: [parent1, child1]}
+      separate1: {members: [november]}
+      family2: {members: [parent2, child2]}
+      separate2: {members: [december]}
+    marital_units:
+      p1: {members: [parent1]}
+      c1: {members: [child1]}
+      s1: {members: [november]}
+      p2: {members: [parent2]}
+      c2: {members: [child2]}
+      s2: {members: [december]}
+    spm_units:
+      family1: {members: [parent1, child1, november]}
+      family2: {members: [parent2, child2, december]}
+    households:
+      home1: {members: [parent1, child1, november], state_code: AR}
+      home2: {members: [parent2, child2, december], state_code: AR}
+  output:
+    meets_snap_non_parent_student_exception:
+      2026-10: [false, false, true, false, false, true]
+      2026-11: [false, false, true, false, false, true]
+      2026-12: [false, false, false, false, false, true]
+    # Only the first family falls from the three-person maximum to
+    # the two-person maximum in December (20 CAR 502-909(a)).
+    # 785 x 9 + 808 x 2 + 562 and 785 x 9 + 808 x 3.
+    snap: [9243, 9489]
+
+- name: Arkansas counts only the student aunt entered as a TEA member
+  period: 2025
+  input:
+    people:
+      grandmother1: {age: 57, person_id: 1, ar_tea_unit_member: false}
+      child1: {age: 13, person_id: 2, parent_1_id: 8, parent_2_id: 9, ar_tea_unit_member: true}
+      aunt1: {age: 29, person_id: 3, parent_1_id: 1, is_full_time_college_student: true, ar_tea_unit_member: true}
+      grandmother2: {age: 57, person_id: 11, ar_tea_unit_member: true}
+      child2: {age: 13, person_id: 12, parent_1_id: 18, parent_2_id: 19, ar_tea_unit_member: true}
+      aunt2: {age: 29, person_id: 13, parent_1_id: 11, is_full_time_college_student: true, ar_tea_unit_member: false}
+    tax_units:
+      family1: {members: [grandmother1, child1]}
+      student1: {members: [aunt1]}
+      family2: {members: [grandmother2, child2]}
+      student2: {members: [aunt2]}
+    marital_units:
+      g1: {members: [grandmother1]}
+      c1: {members: [child1]}
+      a1: {members: [aunt1]}
+      g2: {members: [grandmother2]}
+      c2: {members: [child2]}
+      a2: {members: [aunt2]}
+    spm_units:
+      family1: {members: [grandmother1, child1, aunt1]}
+      family2: {members: [grandmother2, child2, aunt2]}
+    households:
+      home1: {members: [grandmother1, child1, aunt1], state_code: AR}
+      home2: {members: [grandmother2, child2, aunt2], state_code: AR}
+  output:
+    meets_snap_non_parent_student_exception:
+      2025-01: [false, false, true, false, false, false]
+    # Both grants are $162 a month. The deduction covers the grant,
+    # leaving the three-person maximum for one family and two for the other.
+    # 768 x 9 + 785 x 3 and 536 x 9 + 546 x 3.
+    snap: [9267, 6462]
+
+- name: Arkansas student aunt in TEA on a wage chart with a numeric year
+  period: 2025
+  input:
+    axes:
+      - - {name: employment_income, period: 2025, min: 0, max: 1200, count: 3}
+    people:
+      grandmother:
+        age: {2025: 57}
+        person_id: {2025: 1}
+        ar_tea_unit_member: {2025: false}
+      child:
+        age: {2025: 13}
+        person_id: {2025: 2}
+        parent_1_id: {2025: 8}
+        parent_2_id: {2025: 9}
+        ar_tea_unit_member: {2025: true}
+      aunt:
+        age: {2025: 29}
+        person_id: {2025: 3}
+        parent_1_id: {2025: 1}
+        is_full_time_college_student: {2025: true}
+        ar_tea_unit_member: {2025: true}
+    tax_units:
+      family: {members: [grandmother, child]}
+      student: {members: [aunt]}
+    marital_units:
+      g: {members: [grandmother]}
+      c: {members: [child]}
+      a: {members: [aunt]}
+    spm_units:
+      family: {members: [grandmother, child, aunt]}
+    households:
+      home: {members: [grandmother, child, aunt], state_code: {2025: AR}}
+  output:
+    meets_snap_non_parent_student_exception:
+      2025-01: [false, false, true, false, false, true, false, false, true]
+    # At zero wages, the $162 grant is below the standard deduction.
+    spm_units:
+      family0: {snap: 9267}
+
+- name: Arkansas student aunt outside TEA on a wage chart with a numeric year
+  period: 2025
+  input:
+    axes:
+      - - {name: employment_income, period: 2025, min: 0, max: 1200, count: 3}
+    people:
+      grandmother:
+        age: {2025: 57}
+        person_id: {2025: 1}
+        ar_tea_unit_member: {2025: true}
+      child:
+        age: {2025: 13}
+        person_id: {2025: 2}
+        parent_1_id: {2025: 8}
+        parent_2_id: {2025: 9}
+        ar_tea_unit_member: {2025: true}
+      aunt:
+        age: {2025: 29}
+        person_id: {2025: 3}
+        parent_1_id: {2025: 1}
+        is_full_time_college_student: {2025: true}
+        ar_tea_unit_member: {2025: false}
+    tax_units:
+      family: {members: [grandmother, child]}
+      student: {members: [aunt]}
+    marital_units:
+      g: {members: [grandmother]}
+      c: {members: [child]}
+      a: {members: [aunt]}
+    spm_units:
+      family: {members: [grandmother, child, aunt]}
+    households:
+      home: {members: [grandmother, child, aunt], state_code: {2025: AR}}
+  output:
+    meets_snap_non_parent_student_exception:
+      2025-01: [false, false, false, false, false, false, false, false, false]
+    # At zero wages, the $162 grant is below the standard deduction.
+    spm_units:
+      family0: {snap: 6462}
+
+- name: Arkansas student aunt in TEA on a wage chart with a text year
+  period: 2025
+  input:
+    axes:
+      - - {name: employment_income, period: 2025, min: 0, max: 1200, count: 3}
+    people:
+      grandmother:
+        age: {"2025": 57}
+        person_id: {"2025": 1}
+        ar_tea_unit_member: {"2025": false}
+      child:
+        age: {"2025": 13}
+        person_id: {"2025": 2}
+        parent_1_id: {"2025": 8}
+        parent_2_id: {"2025": 9}
+        ar_tea_unit_member: {"2025": true}
+      aunt:
+        age: {"2025": 29}
+        person_id: {"2025": 3}
+        parent_1_id: {"2025": 1}
+        is_full_time_college_student: {"2025": true}
+        ar_tea_unit_member: {"2025": true}
+    tax_units:
+      family: {members: [grandmother, child]}
+      student: {members: [aunt]}
+    marital_units:
+      g: {members: [grandmother]}
+      c: {members: [child]}
+      a: {members: [aunt]}
+    spm_units:
+      family: {members: [grandmother, child, aunt]}
+    households:
+      home: {members: [grandmother, child, aunt], state_code: {"2025": AR}}
+  output:
+    meets_snap_non_parent_student_exception:
+      2025-01: [false, false, true, false, false, true, false, false, true]
+    # At zero wages, the $162 grant is below the standard deduction.
+    spm_units:
+      family0: {snap: 9267}
+
+- name: Arkansas student aunt outside TEA on a wage chart with a text year
+  period: 2025
+  input:
+    axes:
+      - - {name: employment_income, period: 2025, min: 0, max: 1200, count: 3}
+    people:
+      grandmother:
+        age: {"2025": 57}
+        person_id: {"2025": 1}
+        ar_tea_unit_member: {"2025": true}
+      child:
+        age: {"2025": 13}
+        person_id: {"2025": 2}
+        parent_1_id: {"2025": 8}
+        parent_2_id: {"2025": 9}
+        ar_tea_unit_member: {"2025": true}
+      aunt:
+        age: {"2025": 29}
+        person_id: {"2025": 3}
+        parent_1_id: {"2025": 1}
+        is_full_time_college_student: {"2025": true}
+        ar_tea_unit_member: {"2025": false}
+    tax_units:
+      family: {members: [grandmother, child]}
+      student: {members: [aunt]}
+    marital_units:
+      g: {members: [grandmother]}
+      c: {members: [child]}
+      a: {members: [aunt]}
+    spm_units:
+      family: {members: [grandmother, child, aunt]}
+    households:
+      home: {members: [grandmother, child, aunt], state_code: {"2025": AR}}
+  output:
+    meets_snap_non_parent_student_exception:
+      2025-01: [false, false, false, false, false, false, false, false, false]
+    # At zero wages, the $162 grant is below the standard deduction.
+    spm_units:
+      family0: {snap: 6462}
+
+- name: Georgia includes full-time college students through age 18 in the TANF family
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 13}
+      student: {is_full_time_college_student: true}
+    axes:
+      - - {name: age, index: 2, min: 17, max: 20, count: 4, period: 2026}
+    tax_units:
+      family: {members: [parent, child, student]}
+    marital_units:
+      p: {members: [parent]}
+      c: {members: [child]}
+      s: {members: [student]}
+    spm_units:
+      family: {members: [parent, child, student]}
+    households:
+      home: {members: [parent, child, student], state_code: GA}
+  output:
+    # Georgia TANF §§ 1305 and 1347. The grant drops from $280 to $235.
+    tanf: [3360, 3360, 2820, 2820]
+    # Subtract 30% above $209/$217, rounded up, from each maximum.
+    # (785 - 22) * 9 + (808 - 19) * 3 or (546 - 8) * 9 + (562 - 6) * 3.
+    snap: [9234, 9234, 6510, 6510]
+
+- name: A student could be a parent at an age difference of 12 years
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 8}
+      student: {is_full_time_college_student: true}
+    axes:
+      - - {name: age, index: 2, min: 19, max: 21, count: 3, period: 2026}
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [student]}
+    marital_units:
+      p: {members: [parent]}
+      c: {members: [child]}
+      s: {members: [student]}
+    spm_units:
+      family: {members: [parent, child, student], tanf: 1200}
+    households:
+      home: {members: [parent, child, student], state_code: WI}
+  output:
+    meets_snap_non_parent_student_exception:
+      2026-01: [false, false, false, false, false, true, false, false, true]
+
+- name: A withheld Reach Up grant counts for the SNAP student exception and resource exclusion
+  period: 2026-01
+  input:
+    people:
+      student:
+        age: 35
+        immigration_status: CITIZEN
+        is_full_time_college_student: true
+        taxable_pension_income: 7_332
+        pre_subsidy_rent: 3_696
+      child: {age: 13}
+      control:
+        age: 35
+        immigration_status: CITIZEN
+        taxable_pension_income: 7_332
+        pre_subsidy_rent: 3_696
+      sibling: {age: 13}
+    spm_units:
+      studying: {members: [student, child]}
+      comparison: {members: [control, sibling]}
+    households:
+      first: {members: [student, child], state_code: VT, county: WASHINGTON_COUNTY_VT}
+      second: {members: [control, sibling], state_code: VT, county: WASHINGTON_COUNTY_VT}
+  output:
+    # Rule 2242(b)(1) withholds ($942 + $308) x .496 - $611 = $9.
+    # 7 CFR 273.2(j), 273.5(b)(3) and 273.8(e)(17) still count both units.
+    vt_reach_up: [0, 0]
+    meets_snap_non_parent_student_exception: [true, false, false, false]
+    is_snap_resource_excluded_person: [true, true, true, true]
+    # 7 CFR 273.10(e)(2)(ii)(A). $546 - ceil(.30 x $295) = $457.
+    snap_net_income: [295, 295]
+    snap: [457, 457]
+
+- name: Only the student in the unit with a withheld grant qualifies that month
+  period: 2026
+  input:
+    people:
+      first: {age: 35, is_full_time_college_student: true, ssi: 0}
+      second: {age: 35, is_full_time_college_student: true, ssi: 0}
+    spm_units:
+      vt: {members: [first], tanf: 0, tanf_grant_withheld: {2026-03: true}}
+      tx: {members: [second], tanf: 0}
+    households:
+      vermont: {members: [first], state_code: VT}
+      texas: {members: [second], state_code: TX}
+  output:
+    # 7 CFR 273.2(j). One month of withholding gives one month of receipt.
+    meets_snap_non_parent_student_exception:
+      2026-03: [true, false]
+      2026-04: [false, false]
+    is_snap_resource_excluded_person:
+      2026-03: [true, false]
+      2026-04: [false, false]
+
+- name: Reporting zero Reach Up with a calculated $420 grant gives no SNAP student exception
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        immigration_status: CITIZEN
+        is_full_time_college_student: true
+        taxable_pension_income: 2_400
+        pre_subsidy_rent: 3_696
+      child: {age: 13}
+    spm_units:
+      family:
+        members: [parent, child]
+        vt_reach_up: 0
+    households:
+      home: {members: [parent, child], state_code: VT, county: WASHINGTON_COUNTY_VT}
+  output:
+    # $620 - $200 exceeds the minimum. Only the child qualifies for SNAP.
+    snap: {2026-01: 298}
+
+- name: A parent share preserves the student exception when rounding eliminates the grant
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 35
+        immigration_status: CITIZEN
+        is_full_time_college_student: true
+        taxable_pension_income: 7_434
+        pre_subsidy_rent: 3_696
+      child: {age: 13}
+    spm_units:
+      family:
+        members: [parent, child]
+        vt_reach_up_receives_parent_share: true
+    households:
+      home: {members: [parent, child], state_code: VT, county: WASHINGTON_COUNTY_VT}
+  output:
+    # Rule 2242(b)(1)(i). $620 - $619.50 rounds down to zero.
+    vt_reach_up: 0
+    meets_snap_non_parent_student_exception: [true, false]
+
+- name: A withheld Reach Up grant counts for a student parent but not for a grown student beside the parent
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 13}
+      grown_student: {age: 20, is_full_time_college_student: true}
+      student_parent: {age: 40, is_full_time_college_student: true}
+      other_child: {age: 13}
+    tax_units:
+      first: {members: [parent, child, grown_student]}
+      second: {members: [student_parent, other_child]}
+    marital_units:
+      m1: {members: [parent]}
+      m2: {members: [child]}
+      m3: {members: [grown_student]}
+      m4: {members: [student_parent]}
+      m5: {members: [other_child]}
+    spm_units:
+      first: {members: [parent, child, grown_student], tanf: 0, tanf_grant_withheld: {2026-03: true}}
+      second: {members: [student_parent, other_child], tanf: 0, tanf_grant_withheld: {2026-03: true}}
+    households:
+      first: {members: [parent, child, grown_student], state_code: VT}
+      second: {members: [student_parent, other_child], state_code: VT}
+  output:
+    # 7 CFR 273.5(b)(3) asks that the student receive aid. The grant withheld
+    # under 7 CFR 273.2(j) is for the parent and the child of 13.
+    meets_snap_non_parent_student_exception:
+      2026-03: [false, false, false, true, false]
+      2026-04: [false, false, false, false, false]
+
+# $100 monthly is below the standard deduction. Two members get
+# 9 x $546 + 3 x $562 = $6,600, one gets 9 x $298 + 3 x $306 = $3,600.
+- name: California student parents with missing personal shares
+  period: 2026
+  input:
+    people:
+      missing: {age: 37, is_full_time_college_student: true}
+      missing_child: {age: 13}
+    tax_units:
+      missing: {members: [missing, missing_child]}
+    spm_units:
+      missing: {members: [missing, missing_child], tanf: 1_200}
+    households:
+      missing: {members: [missing, missing_child], state_code: CA}
+  output:
+    snap: [6_600]
+
+- name: California student parents with paid personal shares
+  period: 2026
+  input:
+    people:
+      paid: {age: 37, is_full_time_college_student: true, tanf_person: {2026: 600}}
+      paid_child: {age: 13}
+    tax_units:
+      paid: {members: [paid, paid_child]}
+    spm_units:
+      paid: {members: [paid, paid_child], tanf: 1_200}
+    households:
+      paid: {members: [paid, paid_child], state_code: CA}
+  output:
+    snap: [6_600]
+
+- name: California student parents with zero personal shares
+  period: 2026
+  input:
+    people:
+      zero: {age: 37, is_full_time_college_student: true, tanf_person: 0}
+      zero_child: {age: 13}
+    tax_units:
+      zero: {members: [zero, zero_child]}
+    spm_units:
+      zero: {members: [zero, zero_child], tanf: 1_200}
+    households:
+      zero: {members: [zero, zero_child], state_code: CA}
+  output:
+    snap: [3_600]
+
+- name: California student parents with missing, paid, zero personal shares
+  period: 2026
+  input:
+    people:
+      missing: {age: 37, is_full_time_college_student: true}
+      missing_child: {age: 13}
+      paid: {age: 37, is_full_time_college_student: true, tanf_person: {2026: 600}}
+      paid_child: {age: 13}
+      zero: {age: 37, is_full_time_college_student: true, tanf_person: 0}
+      zero_child: {age: 13}
+    tax_units:
+      missing: {members: [missing, missing_child]}
+      paid: {members: [paid, paid_child]}
+      zero: {members: [zero, zero_child]}
+    spm_units:
+      missing: {members: [missing, missing_child], tanf: 1_200}
+      paid: {members: [paid, paid_child], tanf: 1_200}
+      zero: {members: [zero, zero_child], tanf: 1_200}
+    households:
+      missing: {members: [missing, missing_child], state_code: CA}
+      paid: {members: [paid, paid_child], state_code: CA}
+      zero: {members: [zero, zero_child], state_code: CA}
+  output:
+    snap: [6_600, 6_600, 3_600]
+
+- name: California student parents with zero, paid, missing personal shares
+  period: 2026
+  input:
+    people:
+      zero: {age: 37, is_full_time_college_student: true, tanf_person: 0}
+      zero_child: {age: 13}
+      paid: {age: 37, is_full_time_college_student: true, tanf_person: {"2026": 600}}
+      paid_child: {age: 13}
+      missing: {age: 37, is_full_time_college_student: true}
+      missing_child: {age: 13}
+    tax_units:
+      zero: {members: [zero, zero_child]}
+      paid: {members: [paid, paid_child]}
+      missing: {members: [missing, missing_child]}
+    spm_units:
+      zero: {members: [zero, zero_child], tanf: 1_200}
+      paid: {members: [paid, paid_child], tanf: 1_200}
+      missing: {members: [missing, missing_child], tanf: 1_200}
+    households:
+      zero: {members: [zero, zero_child], state_code: CA}
+      paid: {members: [paid, paid_child], state_code: CA}
+      missing: {members: [missing, missing_child], state_code: CA}
+  output:
+    snap: [3_600, 6_600, 6_600]
+
+# Rule 2221(b) includes the birthday month. Three members get
+# 9 x $785 + 3 x $808 = $9,489. Losing December costs $808 - $562.
+- name: Vermont college students turning 18 with a caretaker and a Reach Up grant
+  period: 2026
+  input:
+    people:
+      parent1: {age: 40, person_id: 11}
+      child1: {age: 13, person_id: 12, parent_1_id: 11}
+      december:
+        age: 18
+        person_id: 13
+        parent_1_id: 11
+        is_full_time_college_student: true
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 17.95
+          2026-12: 18.03
+      parent2: {age: 40, person_id: 21}
+      child2: {age: 13, person_id: 22, parent_1_id: 21}
+      november:
+        age: 18
+        person_id: 23
+        parent_1_id: 21
+        is_full_time_college_student: true
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 18.03
+          2026-12: 18.03
+      parent3: {age: 40, person_id: 31}
+      child3: {age: 13, person_id: 32, parent_1_id: 31}
+      zero:
+        age: 18
+        person_id: 33
+        parent_1_id: 31
+        is_full_time_college_student: true
+        tanf_person: 0
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 17.95
+          2026-12: 18.03
+    tax_units:
+      family1: {members: [parent1, child1]}
+      december: {members: [december]}
+      family2: {members: [parent2, child2]}
+      november: {members: [november]}
+      family3: {members: [parent3, child3]}
+      zero: {members: [zero]}
+    marital_units:
+      p1: {members: [parent1]}
+      c1: {members: [child1]}
+      s1: {members: [december]}
+      p2: {members: [parent2]}
+      c2: {members: [child2]}
+      s2: {members: [november]}
+      p3: {members: [parent3]}
+      c3: {members: [child3]}
+      s3: {members: [zero]}
+    spm_units:
+      family1: {members: [parent1, child1, december], tanf: 1_200}
+      family2: {members: [parent2, child2, november], tanf: 1_200}
+      family3: {members: [parent3, child3, zero], tanf: 1_200}
+    households:
+      home1: {members: [parent1, child1, december], state_code: VT}
+      home2: {members: [parent2, child2, november], state_code: VT}
+      home3: {members: [parent3, child3, zero], state_code: VT}
+  output:
+    snap: [9_489, 9_243, 9_243]

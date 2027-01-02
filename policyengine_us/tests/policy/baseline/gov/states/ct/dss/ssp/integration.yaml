@@ -341,11 +341,10 @@
   output:
     # Both are married, so PNA = $198.55 each
     ct_ssp_personal_needs_allowance: [198.55, 198.55]
-    # Shelter: person1 = min(1000, 400) = $400; person2 = min(0, 400) = $0
-    ct_ssp_shelter_allowance: [400, 0]
-    ct_ssp_need_standard: [598.55, 198.55]
-    # person1: $400 + $198.55 = $598.55
-    # person2: $0 + $198.55 = $198.55
+    # Both spouses: min(($12,000 / 12) / 2, $200) = $200 each.
+    ct_ssp_shelter_allowance: [200, 200]
+    # Both spouses: $200 + $198.55 = $398.55 each.
+    ct_ssp_need_standard: [398.55, 398.55]
 
     # Resource check: combined $1,600 <= $2,400 couple limit
     ct_ssp_resource_eligible: [true, true]
@@ -363,7 +362,7 @@
         ssi_countable_resources: 500
 
         ct_ssp_has_therapeutic_diet: false
-        self_employment_income: -60_000_000  # Extreme negative income
+        self_employment_income: -60_000_000
         ssi: 994  # monthly SSI (kept as input for edge case)
         employment_income: 0
         rent: 12_000
@@ -381,17 +380,17 @@
         members: [person1]
         state_code: CT
   output:
-    # Benefit should be capped at need standard, not inflated by negative income.
-    # Need = $597.35
-    # Even with extreme negative income, benefit cannot exceed need standard.
-    # Countable income components are each floored at 0, so countable = $432
-    # (same as Case 1: max(0, 994 - 562) = 432, self-employment loss doesn't reduce it)
+    # The $60 million annual loss is $5 million per month.
+    # Earnings count as $0 and the $994 SSI payment is an income source.
+    # Countable unearned income is max(0, $994 - $562) = $432.
+    # The supplement is $597.35 - $432 = $165.35.
+    ct_ssp_eligible_person: true
     ct_ssp_need_standard: 597.35
     ct_ssp_countable_income: 432
     ct_ssp_person: 165.35
     ct_ssp: 165.35
 
-- name: Case 8, zero income yields maximum benefit capped at need standard.
+- name: Case 8, zero income yields no supplement.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -437,12 +436,12 @@
     # --- Eligibility ---
     ct_ssp_resource_eligible: true
     ct_ssp_income_eligible: true
-    ct_ssp_eligible_person: true
+    ct_ssp_eligible_person: false
 
     # --- Benefit ---
-    # Benefit = max(0, 597.35 - 0) = $597.35
-    ct_ssp_person: 597.35
-    ct_ssp: 597.35
+    # Gross income is $0, so there is no supplement.
+    ct_ssp_person: 0
+    ct_ssp: 0
 
 - name: Case 9, married couple one blind one aged with earnings.
   period: 2026-01
@@ -492,12 +491,11 @@
     # --- Need Standard ---
     # Both married -> PNA = $198.55 each
     ct_ssp_personal_needs_allowance: [198.55, 198.55]
-    ct_ssp_shelter_allowance: [400, 0]
-    # person1: min(1000, 400) = $400; person2: min(0, 400) = $0
+    # Both spouses: min(($12,000 / 12) / 2, $200) = $200 each.
+    ct_ssp_shelter_allowance: [200, 200]
     ct_ssp_special_needs: [0, 0]
-    ct_ssp_need_standard: [598.55, 198.55]
-    # person1: $400 + $198.55 = $598.55
-    # person2: $0 + $198.55 = $198.55
+    # Both spouses: $200 + $198.55 = $398.55 each.
+    ct_ssp_need_standard: [398.55, 398.55]
 
     # --- Income ---
     ct_ssp_unearned_income_disregard: [562, 562]
@@ -510,14 +508,12 @@
     ct_ssp_resource_eligible: [true, true]
     # Combined $1,200 <= $2,400 couple limit
     ct_ssp_income_eligible: [true, true]
-    # person1: countable $167.25 <= need $598.55 -> eligible
-    # person2: countable $167.25 <= need $198.55 -> eligible (with real SSI!)
+    # Both spouses: countable $167.25 <= need $398.55.
     ct_ssp_eligible_person: [true, true]
 
     # --- Benefit ---
-    # person1: max(0, 598.55 - 167.25) = $431.30
-    # person2: max(0, 198.55 - 167.25) = $31.30
-    ct_ssp_person: [431.30, 31.30]
+    # Both spouses: $398.55 - $167.25 = $231.30 each.
+    ct_ssp_person: [231.30, 231.30]
     ct_ssp: 462.60
 
 - name: Case 10, disregard exactly covers all unearned income.
@@ -1637,3 +1633,138 @@
     ct_ssp_eligible_person: [false, true, false, true, false, false]
     # $75 - $0.005 = $74.995.
     ct_ssp_person: [0, 74.995, 0, 74.995, 0, 0]
+
+- name: SSI spouses each paying $590 monthly rent reach the married cap in 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 71, immigration_status: CITIZEN, rent: 7080}
+      second: {age: 69, immigration_status: CITIZEN, rent: 7080}
+    marital_units:
+      couple: {members: [first, second]}
+    tax_units:
+      couple: {members: [first, second]}
+    spm_units:
+      couple: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: CT}
+  output:
+    # 24 * (171.10 + 200 - 550 + 337)
+    ct_ssp: 3794.40
+
+- name: Single SSI renter paying $590 a month in 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    age: 71
+    immigration_status: CITIZEN
+    rent: 7080
+  output:
+    # 12 * (170.06 + 400 - 733 + 337)
+    ct_ssp: 2088.72
+
+- name: Single SSI renter paying $660 a month across the October 2025 needs increase
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    age: 71
+    immigration_status: CITIZEN
+    rent: 7920
+  output:
+    # 9 * (180.55 + 400 - 967 + 535) + 3 * (197.35 + 400 - 967 + 535)
+    ct_ssp: 1833
+
+- name: Only the spouse without retirement income receives SSP in 2016
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 81
+        immigration_status: CITIZEN
+        social_security_retirement: 11268
+        rent: 4704
+        ct_ssp_monthly_mortgage_obligation: 0
+      second:
+        age: 72
+        immigration_status: CITIZEN
+        ct_ssp_monthly_mortgage_obligation: 0
+      child:
+        age: 32
+        immigration_status: CITIZEN
+        ssi_lives_in_medical_treatment_facility: &july_only {2016-07: true, 2016-08: false}
+        ssi_medicaid_pays_majority_of_care: *july_only
+    marital_units:
+      couple: {members: [first, second]}
+      other: {members: [child]}
+    tax_units:
+      couple: {members: [first, second]}
+      other: {members: [child]}
+    spm_units:
+      home: {members: [first, second, child]}
+    households:
+      home: {members: [first, second, child], state_code: CT}
+  output:
+    # SSI each = (1100 - 939 + 20) / 2 = 90.50. The first counts
+    # 939 + 90.50 - 337 = 692.50. The second counts zero and shares
+    # rent only in July, receiving 12 * 171.10 + 392 / 2.
+    ct_ssp: 2249.20
+
+- name: A zero monthly mortgage report leaves another household's annual estimate intact
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      reported: {age: 70, ct_ssp_monthly_mortgage_obligation: 0}
+      estimated: {age: 70}
+    marital_units:
+      a: {members: [reported]}
+      b: {members: [estimated]}
+    tax_units:
+      a: {members: [reported]}
+      b: {members: [estimated]}
+    spm_units:
+      a: {members: [reported], mortgage_payments: 2400}
+      b: {members: [estimated], mortgage_payments: 2400}
+    households:
+      a: {members: [reported], state_code: CT}
+      b: {members: [estimated], state_code: CT}
+  output:
+    ct_ssp_shelter_allowance: {2015-01: [0, 200]}
+
+- name: Community personal needs across July 2014
+  period: 2014
+  absolute_error_margin: 0.01
+  input: &community_needs
+    people:
+      first: {ssi_claim_is_joint: true, ct_ssp_living_arrangement: COMMUNITY_ALONE}
+      second: {ssi_claim_is_joint: true, ct_ssp_living_arrangement: COMMUNITY_SHARED}
+      alone: {ssi_claim_is_joint: false, ct_ssp_living_arrangement: COMMUNITY_ALONE}
+      shared: {ssi_claim_is_joint: false, ct_ssp_living_arrangement: COMMUNITY_SHARED}
+    households:
+      home: {members: [first, second, alone, shared], state_code: CT}
+  output:
+    ct_ssp_personal_needs_allowance:
+      2014-07: [171.10, 171.10, 170.06, 170.06]
+
+- name: Community personal needs across July 2021
+  period: 2021
+  absolute_error_margin: 0.01
+  input: *community_needs
+  output:
+    ct_ssp_personal_needs_allowance:
+      2021-06: [171.10, 171.10, 170.06, 170.06]
+      # Existing assumptions through June 2022.
+      2021-07: [181.65, 181.65, 164, 164]
+
+- name: Community personal needs across July 2022
+  period: 2022
+  absolute_error_margin: 0.01
+  input: *community_needs
+  output:
+    ct_ssp_personal_needs_allowance:
+      2022-06: [181.65, 181.65, 164, 164]
+      2022-07: [181.65, 181.65, 180.55, 180.55]

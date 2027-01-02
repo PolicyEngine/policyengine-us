@@ -40,9 +40,9 @@ Invariants:
    IRS year takes precedence and re-anchors later years, missing interior CMS
    observations and invalid target arrays raise ValueError before mutating
    either target, and module knots are immutable.
-6. Reform and contrib isolation: parametric reforms overriding 2027-2100
-   (bounded, restoring baseline in 2101, or open-ended, persisting past 2100)
-   or 2029-2100 cleanly override the extended baseline without mutating the
+6. Reform and contrib isolation: parametric reforms overriding 2027-2099
+   (bounded, restoring baseline in 2100, or open-ended, persisting past 2100)
+   or 2029-2099 cleanly override the extended baseline without mutating the
    baseline tree or contrib ACA bracket tables.
 """
 
@@ -186,18 +186,21 @@ TRUSTEES_2050_EXCESS = Fraction(1_043, 1_036) - 1
 TRUSTEES_2100_EXCESS = Fraction(1_041, 1_037) - 1
 
 
-def _synthetic_tree(initial_values, final_values, phi_values, gdp_values):
+def _synthetic_tree(
+    initial_values, final_values, phi_values, gdp_values, esi_values=None
+):
+    aca = {
+        "required_contribution_percentage": {
+            "initial": {"values": initial_values},
+            "final": {"values": final_values},
+        }
+    }
+    if esi_values is not None:
+        aca["esi_affordability_percentage"] = {"values": esi_values}
     return ParameterNode(
         "root",
         data={
-            "gov": {
-                "aca": {
-                    "required_contribution_percentage": {
-                        "initial": {"values": initial_values},
-                        "final": {"values": final_values},
-                    }
-                }
-            },
+            "gov": {"aca": aca},
             "calibration": {
                 "gov": {
                     "hhs": {
@@ -528,14 +531,14 @@ ARPA_FINAL = [0, 0.02, 0.04, 0.06, 0.085]
 
 
 @pytest.mark.parametrize(
-    "period_key, post_2100_overridden",
+    "period_key, overridden_from_2100",
     [
-        ("2027-01-01.2100-12-31", False),
+        ("2027-01-01.2099-12-31", False),
         ("2027-01-01", True),
     ],
 )
 def test_arpa_style_reform_overrides_extended_2028_plus_schedule(
-    period_key, post_2100_overridden
+    period_key, overridden_from_2100
 ):
     reform = Reform.from_dict(
         {
@@ -552,19 +555,19 @@ def test_arpa_style_reform_overrides_extended_2028_plus_schedule(
     derived = system.derive_reform_system((reform,))
     reformed_rcp = derived.parameters.gov.aca.required_contribution_percentage
 
-    # 2026 baseline untouched; 2027-2100 completely overridden by reform.
+    # 2026 baseline untouched; 2027-2099 completely overridden by reform.
     assert reformed_rcp.initial("2026-01-01") == RCP.initial("2026-01-01")
-    for year in (2027, 2028, 2030, 2035, 2036, 2050, 2100):
+    for year in (2027, 2028, 2030, 2035, 2036, 2050, 2099):
         assert reformed_rcp.initial(f"{year}-01-01") == ARPA_INITIAL
         assert reformed_rcp.final(f"{year}-01-01") == ARPA_FINAL
-    if post_2100_overridden:
-        for post_year in (2101, 2150):
+    if overridden_from_2100:
+        for post_year in (2100, 2101, 2150):
             assert reformed_rcp.initial(f"{post_year}-01-01") == ARPA_INITIAL
             assert reformed_rcp.final(f"{post_year}-01-01") == ARPA_FINAL
     else:
-        # Bounded 2027-2100 override restores the 2100 baseline rates on 2101-01-01.
-        assert reformed_rcp.initial("2101-01-01") == RCP.initial("2100-01-01")
-        assert reformed_rcp.final("2101-01-01") == RCP.final("2100-01-01")
+        # Bounded 2027-2099 override restores the baseline rates on 2100-01-01.
+        assert reformed_rcp.initial("2100-01-01") == RCP.initial("2100-01-01")
+        assert reformed_rcp.final("2100-01-01") == RCP.final("2100-01-01")
 
     # Baseline system remains unmutated.
     assert RCP.final("2028-01-01")[-1] == 0.1033
@@ -577,13 +580,13 @@ def test_future_dated_reform_preserves_2028_indexing_before_reform_start():
     reform = Reform.from_dict(
         {
             "gov.aca.required_contribution_percentage.threshold": {
-                "2029-01-01.2100-12-31": ARPA_THRESHOLDS
+                "2029-01-01.2099-12-31": ARPA_THRESHOLDS
             },
             "gov.aca.required_contribution_percentage.initial": {
-                "2029-01-01.2100-12-31": ARPA_INITIAL
+                "2029-01-01.2099-12-31": ARPA_INITIAL
             },
             "gov.aca.required_contribution_percentage.final": {
-                "2029-01-01.2100-12-31": ARPA_FINAL
+                "2029-01-01.2099-12-31": ARPA_FINAL
             },
         },
         country_id="us",
@@ -593,11 +596,11 @@ def test_future_dated_reform_preserves_2028_indexing_before_reform_start():
 
     assert reformed_rcp.final("2027-01-01")[-1] == 0.1022
     assert reformed_rcp.final("2028-01-01")[-1] == 0.1033
-    for year in (2029, 2035, 2100):
+    for year in (2029, 2035, 2099):
         assert reformed_rcp.initial(f"{year}-01-01") == ARPA_INITIAL
         assert reformed_rcp.final(f"{year}-01-01") == ARPA_FINAL
-    assert reformed_rcp.initial("2101-01-01") == RCP.initial("2100-01-01")
-    assert reformed_rcp.final("2101-01-01") == RCP.final("2100-01-01")
+    assert reformed_rcp.initial("2100-01-01") == RCP.initial("2100-01-01")
+    assert reformed_rcp.final("2100-01-01") == RCP.final("2100-01-01")
     del derived, reformed_rcp
     gc.collect()
 
@@ -666,3 +669,52 @@ def test_contrib_aca_bracket_reforms_are_not_mutated(contrib_name):
     assert list(brackets("2035-01-01").thresholds) == list(
         brackets("2027-01-01").thresholds
     )
+
+
+def test_esi_affordability_published_rates_projections_and_hold():
+    esi = PARAMETERS.gov.aca.esi_affordability_percentage
+    path = PARAMETER_DIR / "gov/aca/esi_affordability_percentage.yaml"
+    for date, expected in yaml.safe_load(path.read_text())["values"].items():
+        assert esi(str(date)) == expected, date
+
+    # Section 36B(c)(2)(C)(iv) uses the table's indexing method on the
+    # separate 2027 rate published in Rev. Proc. 2026-26 section 3.02.
+    for year, ratio in _reference_ratios().items():
+        expected = _reference_round_half_up(Fraction("0.1022") * ratio)
+        assert esi(f"{year}-01-01") == expected, year
+
+    assert esi("2028-01-01") == 0.1033
+    assert esi("2029-01-01") == 0.1047
+    assert esi("2030-01-01") == 0.1056
+    assert esi("2035-01-01") == 0.1101
+    assert esi("2050-01-01") == 0.1239
+    assert esi("2100-01-01") == 0.1617
+    for year in (2101, 2150):
+        assert esi(f"{year}-01-01") == esi("2100-01-01")
+
+
+def test_esi_affordability_newly_published_rate_reanchors_later_years():
+    tree = _synthetic_tree(
+        initial_values={"2027-01-01": [0.0215]},
+        final_values={"2027-01-01": [0.1022]},
+        phi_values={"2026-01-01": 9_000, "2027-01-01": 10_000, "2028-01-01": 11_000},
+        gdp_values={"2026-01-01": 90_000, "2027-01-01": 100_000, "2028-01-01": 100_000},
+        esi_values={"2027-01-01": 0.1022, "2028-01-01": 0.1000},
+    )
+    extend_aca_required_contribution_percentage(tree, end_year=2029)
+    esi = tree.gov.aca.esi_affordability_percentage
+    assert esi("2028-01-01") == 0.1000
+    # With GDP flat, 0.1000 x 11,000 / 10,000 = 0.1100.
+    assert esi("2029-01-01") == 0.1100
+
+
+def test_esi_affordability_is_independent_of_credit_table_rates():
+    tree = _synthetic_tree(
+        initial_values={"2027-01-01": ARPA_INITIAL},
+        final_values={"2027-01-01": ARPA_FINAL},
+        phi_values={"2026-01-01": 9_222, "2027-01-01": 9_659},
+        gdp_values={"2026-01-01": 93_752, "2027-01-01": 97_171},
+        esi_values={"2027-01-01": 0.1022},
+    )
+    extend_aca_required_contribution_percentage(tree, end_year=2028)
+    assert tree.gov.aca.esi_affordability_percentage("2028-01-01") == 0.1033

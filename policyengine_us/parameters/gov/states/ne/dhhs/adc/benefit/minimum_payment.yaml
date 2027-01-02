@@ -1,0 +1,15 @@
+description: Nebraska issues Aid to Dependent Children payments only if the monthly amount meets this minimum.
+values:
+  # The minimum predates the first modeled standard of need.
+  2015-07-01: 10
+metadata:
+  unit: currency-USD
+  period: month
+  label: Nebraska ADC minimum payment
+  reference:
+    - title: Neb. Rev. Stat. § 43-512(3)
+      href: https://nebraskalegislature.gov/laws/statutes.php?statute=43-512
+    - title: 2009 LB 288, section 7
+      href: https://nebraskalegislature.gov/FloorDocs/101/PDF/Slip/LB288.pdf#page=6
+    - title: 468 NAC 3-006
+      href: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/468%20NAC%203%20%2808-29-2022%29.pdf#page=3

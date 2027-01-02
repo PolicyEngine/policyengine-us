@@ -1,0 +1,28 @@
+description: Texas entitles a household to its Lifeline discount through participation in these programs, beyond the federal list.
+values:
+  2014-01-01:
+    - chip_enrolled
+    - tx_lifeline_approved_for_free_school_lunch
+    - tanf
+    - receives_tanf # Reported TANF receipt, for households the model gives a $0 benefit.
+    - tx_ceap # Low Income Home Energy Assistance Program (LIHEAP).
+    # Reported coverage can differ from modeled enrollment.
+    - has_chip_health_coverage_at_interview
+    - receives_medicaid
+    - has_medicaid_health_coverage_at_interview
+    - receives_medicaid_long_term_care_services
+    - is_in_medicaid_facility
+    - is_in_public_housing # Federal Public Housing Assistance.
+    # gov.fcc.lifeline.categorical_eligibility covers modeled Medicaid
+    # enrollment, SNAP, SSI and reported housing assistance.
+    # tx_lifeline_eligible tests the National School Lunch Program's Free Lunch
+    # Program itself. free_school_meals cannot stand in for it: Texas pays the
+    # charge for reduced-price meals, so the model gives those children the
+    # free tier too.
+metadata:
+  period: month
+  unit: list
+  label: Texas Lifeline qualifying programs beyond the federal list
+  reference:
+    - title: 16 Tex. Admin. Code § 26.412 - Lifeline Service Program (d)(2)
+      href: https://www.puc.texas.gov/agency/rulesnlaws/subrules/telecom/26.412/26.412.pdf#page=2

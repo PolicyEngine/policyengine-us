@@ -1,4 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ne.dhhs.adc.eligibility._pregnancy import (
+    dependent_child,
+    qualifying_pregnancy,
+)
+from policyengine_us.variables.gov.states.ne.dhhs.adc.eligibility.ne_adc_unit_member import (
+    monthly_qualification,
+)
 
 
 class ne_adc_eligible(Variable):
@@ -8,7 +15,11 @@ class ne_adc_eligible(Variable):
     definition_period = MONTH
     reference = (
         "https://dhhs.ne.gov/Pages/TANF.aspx",
-        "https://dhhs.ne.gov/Pages/Title-468.aspx",
+        "https://nebraskalegislature.gov/laws/statutes.php?statute=43-504",
+        # 468 NAC 2-007
+        "https://dhhs.ne.gov/Documents/Title-468-Complete.pdf#page=31",
+        # PDF pages 1, 4 and 6
+        "https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/468%20NAC%202%20%2808-29-2022%29.pdf#page=1",
     )
     defined_for = StateCode.NE
 
@@ -21,11 +32,22 @@ class ne_adc_eligible(Variable):
         )
         # Income eligibility
         income_eligible = spm_unit("ne_adc_income_eligible", period)
-        # Resource eligibility (YEAR variable)
-        resources_eligible = spm_unit("ne_adc_resources_eligible", period.this_year)
+        resources_eligible = spm_unit("ne_adc_resources_eligible", period)
         return (
             demographic_eligible
             & immigration_eligible
             & income_eligible
             & resources_eligible
         )
+
+    def formula_2015_01_01(spm_unit, period, parameters):
+        members = spm_unit.members
+        child = dependent_child(members, period, parameters)
+        pregnancy = qualifying_pregnancy(members, period, parameters)
+        immigration_eligible = monthly_qualification(
+            members, period, parameters, grant=True
+        )
+        has_qualifying_member = spm_unit.any(immigration_eligible & (child | pregnancy))
+        income_eligible = spm_unit("ne_adc_income_eligible", period)
+        resources_eligible = spm_unit("ne_adc_resources_eligible", period)
+        return has_qualifying_member & income_eligible & resources_eligible

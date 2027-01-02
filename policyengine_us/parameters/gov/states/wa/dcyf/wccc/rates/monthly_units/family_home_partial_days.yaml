@@ -1,0 +1,11 @@
+description: Washington sets this number of partial days in a full-time partial-day monthly unit for licensed family home providers under the Working Connections Child Care program.
+values:
+  2023-07-01: 17
+
+metadata:
+  unit: day
+  period: month
+  label: Washington WCCC partial days in a full-time partial-day unit
+  reference:
+    - title: WAC 110-15-0190(6), WCCC benefit calculations
+      href: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0190

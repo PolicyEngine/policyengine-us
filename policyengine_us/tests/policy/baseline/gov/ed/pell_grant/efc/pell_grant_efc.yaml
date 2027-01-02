@@ -77,3 +77,95 @@
     pell_grant_formula: C
   output:
     pell_grant_efc: 1_000
+
+- name: Case 9, the 2016-17 automatic zero income threshold applies to model year 2016.
+  period: 2016
+  input:
+    people:
+      person1:
+        pell_grant_formula: A
+        pell_grant_head_contribution: 2_000
+        pell_grant_dependent_contribution: 0
+      person2:
+        pell_grant_formula: A
+        pell_grant_head_contribution: 2_000
+        pell_grant_dependent_contribution: 0
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        pell_grant_primary_income: 25_000
+      tax_unit2:
+        members: [person2]
+        pell_grant_primary_income: 25_001
+  output:
+    # The 2016-17 EFC Formula Guide, p. 5, sets the threshold at 25,000.
+    pell_grant_efc: [0, 2_000]
+
+- name: Case 10, the 2019-20 automatic zero income threshold applies to model year 2019.
+  period: 2019
+  input:
+    people:
+      person1:
+        pell_grant_formula: A
+        pell_grant_head_contribution: 2_000
+        pell_grant_dependent_contribution: 0
+      person2:
+        pell_grant_formula: A
+        pell_grant_head_contribution: 2_000
+        pell_grant_dependent_contribution: 0
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        pell_grant_primary_income: 26_000
+      tax_unit2:
+        members: [person2]
+        pell_grant_primary_income: 26_001
+  output:
+    # The 2019-20 EFC Formula Guide, p. 5, sets the threshold at 26,000.
+    pell_grant_efc: [0, 2_000]
+
+- name: Case 11, the 2021-22 automatic zero income threshold applies to model year 2021.
+  period: 2021
+  input:
+    people:
+      person1:
+        pell_grant_formula: A
+        pell_grant_head_contribution: 2_000
+        pell_grant_dependent_contribution: 0
+      person2:
+        pell_grant_formula: A
+        pell_grant_head_contribution: 2_000
+        pell_grant_dependent_contribution: 0
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        pell_grant_primary_income: 27_000
+      tax_unit2:
+        members: [person2]
+        pell_grant_primary_income: 27_001
+  output:
+    # The 2021-22 EFC Formula Guide, p. 5, sets the threshold at 27,000.
+    pell_grant_efc: [0, 2_000]
+
+- name: Case 12, the 2023-24 automatic zero income threshold applies to model year 2023.
+  period: 2023
+  input:
+    people:
+      person1:
+        pell_grant_formula: A
+        pell_grant_head_contribution: 2_000
+        pell_grant_dependent_contribution: 0
+      person2:
+        pell_grant_formula: A
+        pell_grant_head_contribution: 2_000
+        pell_grant_dependent_contribution: 0
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        pell_grant_primary_income: 29_000
+      tax_unit2:
+        members: [person2]
+        pell_grant_primary_income: 29_001
+  output:
+    # The 2023-24 EFC Formula Guide, p. 5, sets the threshold at 29,000.
+    pell_grant_efc: [0, 2_000]

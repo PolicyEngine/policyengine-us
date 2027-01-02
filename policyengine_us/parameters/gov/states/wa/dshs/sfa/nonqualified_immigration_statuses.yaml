@@ -1,15 +1,29 @@
 description: Washington grants State Family Assistance to otherwise eligible residents with these nonqualified immigration statuses.
 
+# Before August 29, 2011, WAC 388-400-0010(2)(b) covered a noncitizen "permanently
+# residing in the United States under color of law": somebody who intended to stay
+# indefinitely and whose departure the immigration service wasn't enforcing. WAC
+# 388-424-0010(4) listed temporary protected status among these groups. The model
+# has no entry for that earlier category.
 values:
   0000-01-01: []
   2011-08-29:
     - TPS
+  # DACA began June 15, 2012. The model has no Washington payment
+  # amounts before January 2015.
+  2015-01-01:
+    - TPS
+    - DACA
 
 metadata:
   unit: list
   period: month
   label: Washington SFA eligible nonqualified immigration statuses
   reference:
+    - title: Washington DSHS - Definitions, Deferred Action for Childhood Arrivals
+      href: https://www.dshs.wa.gov/definitions
+    - title: DHS - Exercising Prosecutorial Discretion with Respect to Individuals Who Came to the United States as Children
+      href: https://www.dhs.gov/xlibrary/assets/s1-exercising-prosecutorial-discretion-individuals-who-came-to-us-as-children.pdf
     - title: WAC 388-424-0001(3)(b) - Citizenship and immigration status definitions
       href: https://app.leg.wa.gov/wac/default.aspx?cite=388-424-0001&pdf=true#page=2
     - title: WAC 388-424-0015(1)(b) - Immigrant eligibility restrictions for the SFA, ABD cash, and PWA programs

@@ -13,6 +13,12 @@ class dc_tanf_basic_eligibility_requirements(Variable):
         demographic_eligible = (
             add(spm_unit, period, ["dc_tanf_demographic_eligible_person"]) > 0
         )
+        # The unit needs the caretaker or a relative. If all of them get SSI,
+        # nobody is left in it.
+        person = spm_unit.members
+        member = person("dc_tanf_is_assistance_unit_member", period)
+        related = person("is_related_to_head_or_spouse", period)
+        has_member = spm_unit.any(member & related)
         income_eligible = spm_unit("dc_tanf_income_eligible", period)
         resources_eligible = spm_unit("dc_tanf_resources_eligible", period)
-        return demographic_eligible & income_eligible & resources_eligible
+        return demographic_eligible & has_member & income_eligible & resources_eligible

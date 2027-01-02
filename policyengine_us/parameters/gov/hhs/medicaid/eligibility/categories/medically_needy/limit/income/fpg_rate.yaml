@@ -7,6 +7,8 @@ metadata:
   breakdown:
     - state_code
   reference:
+    - title: 29 DCMR 901.1 - Medically needy income levels
+      href: https://dbh.dc.gov/sites/default/files/dc/sites/dmh/publication/attachments/GrievanceFinalRulemaking.pdf#page=1
     - title: Illinois Public Aid Code, 305 ILCS 5/5-2(2)(a)(ii) - Classes of persons eligible
       href: https://www.ilga.gov/Documents/legislation/ilcs/documents/030500050K5-2.htm
     - title: Illinois Department of Human Services Policy Manual PM 15-06-02-a - Community Standard
@@ -50,6 +52,9 @@ metadata:
     - title: Wisconsin Medicaid Eligibility Handbook (EBD) 39.4.1 - Elderly, Blind, or Disabled Assets and Income Table
       href: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/39/39.4.htm
 
+DC:
+  2018-01-01: 0
+  2027-01-01: 0.5
 IL:
   2018-01-01: 1
 MN:

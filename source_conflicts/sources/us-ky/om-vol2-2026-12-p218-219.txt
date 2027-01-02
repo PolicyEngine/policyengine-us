@@ -1,0 +1,102 @@
+Source: https://web.archive.org/web/20261209003309/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLII.pdf#page=218
+Pages 218-219, fetched 2026-12-25, text extracted with pdftotext -layout (poppler).
+PDF SHA256: b69ad640266082956776a98286147b864c1d0774d1fc69d143082c31d3f16f4a
+
+MS 5498                                                                            [1]
+
+Volume 2 - Supplemental Nutrition Assistance Program (SNAP)
+MS 5498 - R. 10/1/26 – OMTL - 715
+Non-Heating and Non-Cooling Costs - Basic Utility Allowance (BUA)
+
+
+The BUA is a standard utility amount budgeted monthly for households that do not
+incur heating or cooling costs. To be eligible for the BUA, the household must be
+billed for at least two of the following utility expenses:
+
+     1. Electricity (non-heating/non-cooling);
+
+     2. Water;
+
+     3. Garbage or trash;
+
+     4. Cooking fuel;
+
+     5. Telephone;
+
+     6. Excess utility cost for non-heating/non-cooling expenses for households
+        that live in public or private housing; or
+
+     7. Sewage
+
+B.   [The BUA amount for ALL households is $343.]
+
+C.   Households entitled to the BUA must use the BUA and are not allowed to use
+     actual utility expenses.
+
+D.   Households using the BUA are not allowed a separate utility deduction for a
+     telephone.
+
+E.   [Households whose only utility expense is for a telephone are only allowed the
+     telephone standard of $66.]
+
+F.   If a household reports a change of address, entitlement to the BUA ends and
+     should be re-evaluated.
+
+     Refer to MS 6765 for further procedures regarding acting on a reported change
+     of address.
+MS 5500                                                                              [1]
+
+Volume 2 - Supplemental Nutrition Assistance Program (SNAP)
+MS 5500 - R. 10/1/26 – OMTL - 715
+Treatment of Utility Expenses
+
+A.   Households who are eligible to use the Standard Utility Allowance (SUA) or
+     Basic Utility Allowance (BUA) must use the appropriate standard. Only
+     households that are not entitled to use the SUA or BUA are allowed to use
+     their actual utility expenses.
+
+     In the following instances, the household may be required to switch between
+     standards or use their actual utility expenses.
+
+     1. The household moves from a residence, which qualifies it for use of the
+        SUA, into a residence, which qualifies it for the BUA;
+
+     2. The household moves from a residence, which qualifies it for use of the
+        BUA, into a residence, which qualifies it for use of the SUA;
+
+     3. The household moves from a residence, which qualifies it for the SUA or
+        BUA, to a residence, which qualifies it for the actual utility expense; or
+
+        Example: When a household moves from a residence where they were
+        eligible for the SUA or BUA to a residence where they are billed for garbage
+        only.
+
+     4. The household includes an elderly or disabled member and is approved for
+        the Low-Income Home Energy Assistance Program (LIHEAP), which
+        qualifies it for use of the SUA, if the SUA is not currently being used in the
+        SNAP case.
+
+B.   If a household is eligible to use the SUA, apply the policy as follows:
+
+     1. Question SNAP households that include an elderly or disabled member
+        regarding receipt or approval of LIHEAP benefits resulting in a payment
+        greater than $20 in the prior 12 months at application, reapplication,
+        recertification, and change of physical address.
+
+     2. If the household indicates they are in receipt of LIHEAP benefits or have
+        been approved for LIHEAP at their current address, verify by using the
+        HEAP MASTER list, explain SUA policy, and give the recipient the SUA.
+
+     3. The deduction is allowed through their certification period beginning the
+        first month following the month of LIHEAP approval.
+
+     4. Review entitlement to the SUA at every recertification/reapplication.
+
+        If a household has both an occupied and an unoccupied home, only one
+        SUA can be used.
+
+C.   The HEAP Master list provides a statewide listing of all individuals who were
+     approved for LIHEAP during the prior 12 months.
+
+     The report contains the applicant's last name, first name, Social Security
+     Number (SSN), county of residence, and month/year of the approval.

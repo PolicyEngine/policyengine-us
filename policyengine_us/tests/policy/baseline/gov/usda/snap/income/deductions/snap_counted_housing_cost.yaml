@@ -1,0 +1,472 @@
+- name: Rent that an eligible member pays counts in full.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        snap_income_counted_share: 0.5
+      person2:
+        age: 33
+        snap_income_counted_share: 1
+        rent: 12_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        snap_expense_counted_share: 0.75
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    snap_counted_housing_cost: 1_000
+
+- name: Rent that a prorated member pays counts at that member's share.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        snap_income_counted_share: 0.5
+        rent: 12_000
+      person2:
+        age: 33
+        snap_income_counted_share: 1
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        snap_expense_counted_share: 0.75
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # $1,000 x 0.5.
+    snap_counted_housing_cost: 500
+
+- name: Rent that an ineligible student pays doesn't count.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        snap_income_counted_share: 0
+        rent: 3_000
+      person2:
+        age: 33
+        snap_income_counted_share: 1
+        rent: 9_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        snap_expense_counted_share: 0.5
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    snap_counted_housing_cost: 750
+
+- name: Property tax counts at the share of the member who pays it.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        snap_income_counted_share: 0.5
+        real_estate_taxes: 2_400
+      person2:
+        age: 33
+        snap_income_counted_share: 1
+        real_estate_taxes: 1_200
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        snap_expense_counted_share: 0.75
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # $200 x 0.5 + $100.
+    snap_counted_housing_cost: 200
+
+- name: Costs without a named payer count at the unit's share next to rent with one when the payers are entered.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        snap_income_counted_share: 0.5
+        rent: 12_000
+        share_of_spm_unit_bills_paid: 0.5
+      person2:
+        age: 33
+        snap_income_counted_share: 1
+        share_of_spm_unit_bills_paid: 0.5
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        snap_expense_counted_share: 0.75
+        homeowners_association_fees: 1_200
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # $1,000 x 0.5 + $100 x 0.75.
+    snap_counted_housing_cost: 575
+
+- name: Rent is split evenly like the other costs when nobody has said who pays those.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        snap_income_counted_share: 0.5
+        rent: 12_000
+      person2:
+        age: 33
+        snap_income_counted_share: 1
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        snap_expense_counted_share: 0.75
+        homeowners_association_fees: 1_200
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # $1,100 x 0.75.
+    snap_counted_housing_cost: 825
+
+- name: Rent is split evenly when nobody has said who pays the child care bill.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        snap_income_counted_share: 0.5
+      person2:
+        age: 33
+        snap_income_counted_share: 1
+        rent: 12_000
+      person3:
+        age: 7
+        snap_income_counted_share: 1
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        snap_expense_counted_share: 0.75
+        childcare_expenses: 2_400
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    # $1,000 x 0.75.
+    snap_counted_housing_cost: 750
+
+- name: Rent counts by payer when the payer of the child care bill is entered.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        snap_income_counted_share: 0.5
+      person2:
+        age: 33
+        snap_income_counted_share: 1
+        rent: 12_000
+        share_of_spm_unit_bills_paid: 1
+      person3:
+        age: 7
+        snap_income_counted_share: 1
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        snap_expense_counted_share: 1
+        childcare_expenses: 2_400
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    snap_counted_housing_cost: 1_000
+
+- name: A housing cost entered as a total counts at the unit's share.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        snap_income_counted_share: 0.5
+      person2:
+        age: 33
+        snap_income_counted_share: 1
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        snap_expense_counted_share: 0.75
+        housing_cost: 12_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # $1,000 x 0.75.
+    snap_counted_housing_cost: 750
+
+- name: All housing costs count when every member is eligible.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        snap_income_counted_share: 1
+        rent: 6_000
+        real_estate_taxes: 600
+      person2:
+        age: 33
+        snap_income_counted_share: 1
+        rent: 6_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        snap_expense_counted_share: 1
+        mortgage_payments: 3_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # $1,000 + $50 + $250.
+    snap_counted_housing_cost: 1_300
+
+- name: Kansas counts the eligible earner's principal-home interest in full.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      earner:
+        age: 34
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        weekly_hours_worked_before_lsr: 35
+        home_mortgage_interest: 12_960
+      adult:
+        age: 36
+        snap_abawd_countable_months_used: 3
+      child:
+        age: 15
+    spm_units:
+      home:
+        members: [earner, adult, child]
+        tanf: 0
+    households:
+      household:
+        members: [earner, adult, child]
+        state_code: KS
+  output:
+    snap_counted_housing_cost: 1_080
+    # $1,080 - $675.50. Net $1,351 - $404.50 rounds to $947.
+    snap_excess_shelter_expense_deduction: 404.5
+    snap_net_income: 947
+    snap: 261
+
+- name: Zero defaults for the other housing bills leave principal-home interest intact.
+  period: 2026-01
+  input:
+    age: 34
+    employment_income: 23_400
+    employment_income_before_lsr: 23_400
+    weekly_hours_worked_before_lsr: 35
+    state_code: KS
+    rent: 0
+    real_estate_taxes: 0
+    homeowners_association_fees: 0
+    homeowners_insurance: 0
+    mortgage_payments: 0
+    second_residence_mortgage_interest: 0
+    home_mortgage_interest: 12_960
+  output:
+    snap_counted_housing_cost: 1_080
+
+- name: Each Kansas home uses its own complete bill, including a deliberate zero.
+  period: 2026-01
+  input:
+    people:
+      owner:
+        age: 34
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        weekly_hours_worked_before_lsr: 35
+        home_mortgage_interest: 12_960
+      borrower:
+        age: 34
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        weekly_hours_worked_before_lsr: 35
+        home_mortgage_interest: 6_000
+        share_of_spm_unit_bills_paid: 1
+      reporter:
+        age: 34
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        weekly_hours_worked_before_lsr: 35
+        home_mortgage_interest: 6_000
+        share_of_spm_unit_bills_paid: 1
+      zero:
+        age: 34
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        weekly_hours_worked_before_lsr: 35
+        home_mortgage_interest: 12_960
+      vacation:
+        age: 34
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        weekly_hours_worked_before_lsr: 35
+        second_residence_mortgage_interest: 12_960
+    spm_units:
+      interest:
+        members: [owner]
+      payment:
+        members: [borrower]
+        mortgage_payments: 12_960
+      total:
+        members: [reporter]
+        housing_cost:
+          2026: 9_600
+      free:
+        members: [zero]
+        housing_cost: 0
+      second:
+        members: [vacation]
+    households:
+      h1: {members: [owner], state_code: KS}
+      h2: {members: [borrower], state_code: KS}
+      h3: {members: [reporter], state_code: KS}
+      h4: {members: [zero], state_code: KS}
+      h5: {members: [vacation], state_code: KS}
+  output:
+    snap_counted_housing_cost: [1_080, 1_080, 800, 0, 0]
+
+- name: A housing total in the first home leaves the second home's interest intact.
+  period: 2026-01
+  input:
+    people:
+      first:
+        age: 34
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        weekly_hours_worked_before_lsr: 35
+        home_mortgage_interest: 6_000
+      second:
+        age: 34
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        weekly_hours_worked_before_lsr: 35
+        home_mortgage_interest: 12_960
+    spm_units:
+      one:
+        members: [first]
+        housing_cost: 9_600
+      two:
+        members: [second]
+        housing_cost:
+          2025: 0
+    households:
+      h1: {members: [first], state_code: KS}
+      h2: {members: [second], state_code: KS}
+  output:
+    snap_counted_housing_cost: [800, 1_080]
+
+- name: Interest counts at its payer's share when nobody has said who pays the child care bill.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        snap_income_counted_share: 0.5
+        home_mortgage_interest: 2_400
+      person2:
+        age: 33
+        snap_income_counted_share: 1
+        home_mortgage_interest: 12_000
+      person3:
+        age: 7
+        snap_income_counted_share: 1
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        snap_expense_counted_share: 0.75
+        childcare_expenses: 2_400
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    # $200 x 0.5 + $1,000.
+    snap_counted_housing_cost: 1_100
+
+- name: A home that enters who pays its bills leaves the first home's shares alone.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      earner_a: {age: 34, employment_income: 23_400, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 35}
+      adult_a: {age: 36, snap_abawd_countable_months_used: 3, home_mortgage_interest: 10_800}
+      child_a: {age: 15}
+      earner_b: {age: 34, employment_income: 23_400, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 35}
+      adult_b: {age: 36, snap_abawd_countable_months_used: 3, home_mortgage_interest: 10_800, share_of_spm_unit_bills_paid: 1}
+      child_b: {age: 15}
+    spm_units:
+      home_a: {members: [earner_a, adult_a, child_a], homeowners_insurance: 600, tanf: 0}
+      home_b: {members: [earner_b, adult_b, child_b], homeowners_insurance: 600, tanf: 0}
+    households:
+      household_a: {members: [earner_a, adult_a, child_a], state_code: KS}
+      household_b: {members: [earner_b, adult_b, child_b], state_code: KS}
+  output:
+    # Interest $900 x 2/3 in both. The insurance counts at 8/9 without a payer, $44.4444,
+    # and at 2/3 if the time-limited adult pays it, $33.3333.
+    snap_counted_housing_cost: [644.4444, 633.3333]
+
+- name: A home that enters who pays its bills leaves the second home's shares alone.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      earner_b: {age: 34, employment_income: 23_400, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 35}
+      adult_b: {age: 36, snap_abawd_countable_months_used: 3, home_mortgage_interest: 10_800, share_of_spm_unit_bills_paid: 1}
+      child_b: {age: 15}
+      earner_a: {age: 34, employment_income: 23_400, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 35}
+      adult_a: {age: 36, snap_abawd_countable_months_used: 3, home_mortgage_interest: 10_800}
+      child_a: {age: 15}
+    spm_units:
+      home_b: {members: [earner_b, adult_b, child_b], homeowners_insurance: 600, tanf: 0}
+      home_a: {members: [earner_a, adult_a, child_a], homeowners_insurance: 600, tanf: 0}
+    households:
+      household_b: {members: [earner_b, adult_b, child_b], state_code: KS}
+      household_a: {members: [earner_a, adult_a, child_a], state_code: KS}
+  output:
+    # Interest $900 x 2/3 in both. The insurance counts at 8/9 without a payer, $44.4444,
+    # and at 2/3 if the time-limited adult pays it, $33.3333.
+    snap_counted_housing_cost: [633.3333, 644.4444]

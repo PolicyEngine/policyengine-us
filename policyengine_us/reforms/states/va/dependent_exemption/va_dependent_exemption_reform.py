@@ -20,7 +20,9 @@ def create_va_dependent_exemption_reform() -> Reform:
             # either spouse) can be claimed as a dependent has no dependents
             # (IRC 152(b)(1)), unless the would-be claimant meets the filing
             # exception.
-            is_dependent = person("is_tax_unit_dependent", period) & ~person.tax_unit(
+            is_dependent = person(
+                "meets_irc_152_dependent_tests", period
+            ) & ~person.tax_unit(
                 "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
             )
 
@@ -93,7 +95,9 @@ def create_va_dependent_exemption_reform() -> Reform:
             # either spouse) can be claimed as a dependent has no dependents
             # (IRC 152(b)(1)), unless the would-be claimant meets the filing
             # exception.
-            is_dependent = person("is_tax_unit_dependent", period) & ~person.tax_unit(
+            is_dependent = person(
+                "meets_irc_152_dependent_tests", period
+            ) & ~person.tax_unit(
                 "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
             )
             total_dependents = tax_unit.sum(is_dependent)

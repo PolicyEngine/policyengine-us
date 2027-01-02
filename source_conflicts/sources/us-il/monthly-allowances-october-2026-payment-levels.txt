@@ -1,0 +1,17 @@
+Source: https://www.dhs.state.il.us/page.aspx?item=12673
+Retrieved: 2026-12-01
+SHA-256 (source HTML): 74194b7b9e10c032a735c266580e7c1b27fc47683de893dc6bd790ed2e488878
+Extraction: Official table cells in row order, separated by |.
+
+WAG 25-03-05: TANF Table of Monthly Allowances
+Child-only
+SIZE OF ASSISTANCE UNIT | PAYMENT LEVEL | SIZE OF ASSISTANCE UNIT | PAYMENT LEVEL
+1 | $ 350 | 10 | $ 1468
+2 | 473 | 11 | 1592
+3 | 598 | 12 | 1716
+4 | 702 | 13 | 1841
+5 | 846 | 14 | 1964
+6 | 971 | 15 | 2089
+7 | 1095 | 16 | 2213
+8 | 1219 | 17 | 2337
+9 | 1343 | 18 | 2462

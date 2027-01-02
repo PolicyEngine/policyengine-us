@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
+    counted_part,
     round_snap_amount,
     snap_rounding,
 )
@@ -8,7 +9,8 @@ from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import
 def counted_child_support_expense(spm_unit, period, share, rounding):
     """Monthly child support paid, at each member's counted `share`."""
     expense = spm_unit.members("child_support_expense", period)
-    return round_snap_amount(spm_unit.sum(expense * share), rounding.amount)
+    counted = counted_part(expense, share, spm_unit.project(rounding.amount))
+    return round_snap_amount(spm_unit.sum(counted), rounding.amount)
 
 
 class snap_countable_child_support_expense(Variable):

@@ -176,3 +176,37 @@
     # old order refunded all $200).
     az_refundable_dependent_tax_credit: 40.625
     az_income_tax: -40.625
+
+- name: An exempt parent earns no refundable dependent credit
+  period: 2025
+  reforms: &parent_refund policyengine_us.reforms.states.az.dependent_credit.az_refundable_dependent_credit_reform
+  input: &zero_liability
+    gov.contrib.states.az.dependent_credit.refundable.in_effect: true
+    people: &parent_household
+      filer: {age: 40, is_tax_unit_head: true}
+      spouse: {age: 40, is_tax_unit_spouse: true}
+      parent: &older_dependent
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: 6_000
+        care_and_support_costs: 10_000
+    tax_units:
+      unit: {members: [filer, spouse, parent], filing_status: JOINT, az_income_tax_before_non_refundable_credits: 0}
+    households:
+      home: {members: [filer, spouse, parent], state_code: AZ}
+  output:
+    az_dependent_tax_credit_potential: 0
+    az_refundable_dependent_tax_credit: 0
+
+- name: Waiving the exemption makes the full $25 refundable at zero liability
+  period: 2025
+  reforms: *parent_refund
+  input:
+    <<: *zero_liability
+    people:
+      <<: *parent_household
+      parent: {<<: *older_dependent, az_waives_parent_exemption: true}
+  output:
+    az_dependent_tax_credit_potential: 25
+    az_refundable_dependent_tax_credit: 25

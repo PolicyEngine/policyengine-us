@@ -367,12 +367,15 @@
 
 # Pat and Sam, below, are married to each other. Pat is a dependent.
 # 2018 to 2025, 26 U.S.C. 6012(f)(2): a separate return by Sam makes Pat file
-# on any gross income. A claim to Sam by another taxpayer does not.
+# on any gross income. When both are claimed, so does combined gross income
+# above the joint deduction or either spouse's unearned income above the
+# dependent floor without additions for age or blindness.
 # Before 2018 and from 2026, the sentence after 6012(a)(1)(A)(iv): Pat must
 # file, even with no income, if Sam makes a separate return or if another
 # taxpayer can claim Sam. The same test applies to Sam when Pat is claimed.
-# Otherwise Pat files only above the dependent limit, or on reaching it before
-# 2018 and from 2026. For $1,000 of wages in 2025 and 2026 the limit is the
+# If these spouse tests permit the exception, neither files in 2018 to 2025
+# when both are claimed. Otherwise Pat files only above the dependent limit,
+# or on reaching it before 2018 and from 2026. For $1,000 of wages in 2025 and 2026 the limit is the
 # larger of $1,350 and $1,000 + $450 = $1,450.
 - name: Sam's parent's separate return does not require Pat to file in 2025.
   period: 2025
@@ -631,3 +634,756 @@
   output:
     # 3,997.41 + 286.77 + 163.22 = 4,447.40.
     medicaid_person_is_required_to_file: [true, false]
+
+- name: Pat must file when Sam has excess interest and Sam's parent files separately.
+  # $3,200 + $1,351 = $4,551 > $3,200 + $450 = $3,650, and $1,351 > $1,350.
+  # Count $27,600 + $3,200 = $30,800 and $31,400 + $1,351 = $32,751.
+  period: 2025
+  input: &ohio
+    people: &ohio_people
+      pats_parent: &ohio_pat_parent {age: 46, employment_income: 27_600, tax_unit_role_input: HEAD}
+      pat: &ohio_pat {age: 18, employment_income: 3_200, tax_unit_role_input: DEPENDENT}
+      sams_parent: &ohio_sam_parent {age: 48, employment_income: 31_400, tax_unit_role_input: HEAD}
+      sam: &ohio_sam {age: 18, taxable_interest_income: 1_351, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      pats_unit: *pats_unit
+      sams_unit: &ohio_sams_unit {members: [sams_parent, sam], filing_status: SEPARATE}
+    marital_units: &ohio_marriages
+      first_parent: {members: [pats_parent]}
+      couple: {members: [pat, sam]}
+      second_parent: {members: [sams_parent]}
+    families:
+      family: &ohio_group {members: [pats_parent, pat, sams_parent, sam]}
+    spm_units:
+      unit: *ohio_group
+    households:
+      household: &ohio_home {<<: *ohio_group, state_name: OH, household_vehicles_value: 0}
+  output: &ohio_both_file
+    medicaid_person_is_required_to_file: [true, true, true, true]
+    medicaid_magi: [30_800, 32_751]
+    aca_magi: [30_800, 32_751]
+
+- name: Both spouses must still file when Sam's parent files as head of household.
+  # The parent's status changes neither $4,551 > $3,650 nor $1,351 > $1,350.
+  period: 2025
+  input:
+    <<: *ohio
+    tax_units: &ohio_heads
+      pats_unit: *pats_unit
+      sams_unit: {members: [sams_parent, sam], filing_status: HEAD_OF_HOUSEHOLD}
+  output: *ohio_both_file
+
+- name: Neither spouse must file at the joint deduction.
+  # $3,200 + $450 = $3,650 exactly and $450 < $1,350. Count only parents' wages.
+  period: 2025
+  input:
+    <<: *ohio
+    people:
+      <<: *ohio_people
+      sam: &sam_at_limit {<<: *ohio_sam, taxable_interest_income: 450}
+  output: &ohio_parents_only
+    medicaid_person_is_required_to_file: [true, false, true, false]
+    medicaid_magi: [27_600, 31_400]
+    aca_magi: [27_600, 31_400]
+
+- name: Both spouses must file one dollar over the joint deduction.
+  # $3,200 + $451 = $3,651 > $3,650 even though $451 < $1,350.
+  # Count $27,600 + $3,200 = $30,800 and $31,400 + $451 = $31,851.
+  period: 2025
+  input:
+    <<: *ohio
+    people:
+      <<: *ohio_people
+      sam: {<<: *ohio_sam, taxable_interest_income: 451}
+  output:
+    medicaid_person_is_required_to_file: [true, true, true, true]
+    medicaid_magi: [30_800, 31_851]
+    aca_magi: [30_800, 31_851]
+
+- name: Two wage earners below the joint deduction with a separate-filing parent.
+  # $3,200 + $3,000 = $6,200 < $6,200 + $450 = $6,650. Neither has interest.
+  period: 2025
+  input: &ohio_wages
+    <<: *ohio
+    people:
+      <<: *ohio_people
+      sam: {age: 18, employment_income: 3_000, tax_unit_role_input: DEPENDENT}
+  output: *ohio_parents_only
+
+- name: Two wage earners below the joint deduction with two heads of household.
+  # $6,200 < $6,650 and $0 < $1,350 regardless of either parent's status.
+  period: 2025
+  input:
+    <<: *ohio_wages
+    tax_units: *ohio_heads
+  output: *ohio_parents_only
+
+- name: Blindness increases the joint deduction but not Sam's unearned income limit.
+  # $4,551 < $3,650 + $1,600 = $5,250, but $1,351 > $1,350 under (f)(2)(D).
+  period: 2025
+  input:
+    <<: *ohio
+    people:
+      <<: *ohio_people
+      sam: {<<: *ohio_sam, is_blind: true}
+  output: *ohio_both_file
+
+- name: One parent claims both spouses above the joint deduction.
+  # $4,551 > $3,650 and $1,351 > $1,350. Count $27,600 + $4,551 = $32,151.
+  period: 2025
+  input:
+    people:
+      pats_parent: *ohio_pat_parent
+      pat: *ohio_pat
+      sam: *ohio_sam
+    tax_units:
+      unit: {members: [pats_parent, pat, sam], filing_status: HEAD_OF_HOUSEHOLD}
+    marital_units:
+      first_parent: {members: [pats_parent]}
+      couple: {members: [pat, sam]}
+    families:
+      family: &three_people {members: [pats_parent, pat, sam]}
+    spm_units:
+      unit: *three_people
+    households:
+      household: {<<: *three_people, state_name: OH, household_vehicles_value: 0}
+  output:
+    medicaid_person_is_required_to_file: [true, true, true]
+    medicaid_magi: 32_151
+    aca_magi: 32_151
+
+- name: The joint conditions apply in 2018.
+  # $4,251 > $3,200 + $350 = $3,550 and $1,051 > $1,050.
+  # Count $27,600 + $3,200 = $30,800 and $31,400 + $1,051 = $32,451.
+  period: 2018
+  input:
+    <<: *ohio
+    people:
+      <<: *ohio_people
+      sam: {<<: *ohio_sam, taxable_interest_income: 1_051}
+  output:
+    medicaid_person_is_required_to_file: [true, true, true, true]
+    medicaid_magi: [30_800, 32_451]
+    aca_magi: [30_800, 32_451]
+
+- name: Each spouse being claimed requires the other to file in 2026.
+  # Count both incomes under (a)(1)(A), $27,600 + $3,200 and $31,400 + $1,351.
+  period: 2026
+  input: *ohio
+  output: *ohio_both_file
+
+- name: A couple over the limit and an unrelated couple at equality keep their own results.
+  # $4,551 > $3,650 in the first household. $3,650 = $3,650 in the second.
+  period: 2025
+  input:
+    people:
+      <<: *ohio_people
+      parent_a: *ohio_pat_parent
+      a: *ohio_pat
+      parent_b: *ohio_sam_parent
+      b: *sam_at_limit
+    tax_units:
+      pats_unit: *pats_unit
+      sams_unit: *ohio_sams_unit
+      unit_a: {members: [parent_a, a], filing_status: HEAD_OF_HOUSEHOLD}
+      unit_b: {members: [parent_b, b], filing_status: SEPARATE}
+    marital_units:
+      <<: *ohio_marriages
+      third_parent: {members: [parent_a]}
+      other_couple: {members: [a, b]}
+      fourth_parent: {members: [parent_b]}
+    families:
+      family: *ohio_group
+      other_family: &other_group {members: [parent_a, a, parent_b, b]}
+    spm_units:
+      unit: *ohio_group
+      other_unit: *other_group
+    households:
+      household: *ohio_home
+      other_household: {<<: *other_group, state_name: OH, household_vehicles_value: 0}
+  output:
+    medicaid_person_is_required_to_file: [true, true, true, true, true, false, true, false]
+    medicaid_magi: [30_800, 32_751, 27_600, 31_400]
+    aca_magi: [30_800, 32_751, 27_600, 31_400]
+
+# One child, with $30,000 of wages, claims both married parents. Publication
+# 501 (2025), Table 1, note **: Social Security isn't gross income unless a
+# separate return is filed or half of it plus other gross income is above
+# $32,000 on a joint return. So 26 U.S.C. 6012(f)(2)(A) and (D) count what a
+# joint return would tax: half of the excess over $32,000, up to $44,000, and
+# at most half of the benefits (26 U.S.C. 86(a)(1)). For two spouses aged 65
+# or older without wages, the 2025 joint deduction is
+# $1,350 + 2 x $1,600 = $4,550.
+- name: Parents with $6,000 of Social Security each need not file.
+  # $6,000 / 2 + $6,000 / 2 = $6,000 < $32,000, so $0 is taxable and $0 < $4,550.
+  period: 2025
+  input: &older
+    people: &older_people
+      child: &claiming_child {age: 45, employment_income: 30_000, tax_unit_role_input: HEAD}
+      parent_1: {age: 70, social_security_retirement: 6_000, tax_unit_role_input: DEPENDENT}
+      parent_2: {age: 68, social_security_retirement: 6_000, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      unit: {members: [child, parent_1, parent_2], filing_status: SINGLE}
+    marital_units: &older_marriages
+      child_alone: {members: [child]}
+      couple: {members: [parent_1, parent_2]}
+    families:
+      family: &older_group {members: [child, parent_1, parent_2]}
+    spm_units:
+      spm_unit: *older_group
+    households:
+      household: {<<: *older_group, state_name: OH, household_vehicles_value: 0}
+  output: &only_child_counts
+    medicaid_person_is_required_to_file: [true, false, false]
+    medicaid_magi: 30_000
+    aca_magi: 30_000
+
+- name: Parents with $14,400 and $6,000 of Social Security need not file.
+  # $7,200 + $3,000 = $10,200 < $32,000, so $0 is taxable and $0 < $4,550.
+  period: 2025
+  input:
+    <<: *older
+    people:
+      <<: *older_people
+      parent_1: &larger_benefit {age: 70, social_security_retirement: 14_400, tax_unit_role_input: DEPENDENT}
+  output: *only_child_counts
+
+- name: A parent with $14,400 of Social Security and one with $4,000 of wages need not file.
+  # $7,200 + $4,000 = $11,200 < $32,000, so $0 is taxable. Gross income is
+  # $4,000 < $4,000 + $450 + $1,600 = $6,050 (only one spouse is 65).
+  period: 2025
+  input:
+    <<: *older
+    people:
+      <<: *older_people
+      parent_1: *larger_benefit
+      parent_2: {age: 62, employment_income: 4_000, tax_unit_role_input: DEPENDENT}
+  output: *only_child_counts
+
+- name: A parent with $14,400 of Social Security and one with $500 of interest need not file.
+  # $7,200 + $500 = $7,700 < $32,000, so $0 is taxable. Gross income is
+  # $500 < $4,550, and $500 < $1,350.
+  period: 2025
+  input:
+    <<: *older
+    people:
+      <<: *older_people
+      parent_1: *larger_benefit
+      parent_2: {age: 68, taxable_interest_income: 500, tax_unit_role_input: DEPENDENT}
+  output: *only_child_counts
+
+- name: A parent with $3,600 of disability benefits and one with $1,000 of wages need not file.
+  # $1,800 + $1,000 = $2,800 < $32,000, so $0 is taxable. Gross income is
+  # $1,000 < $1,000 + $450 = $1,450 (neither spouse is 65).
+  period: 2025
+  input:
+    <<: *older
+    people:
+      <<: *older_people
+      parent_1: {age: 60, social_security_disability: 3_600, tax_unit_role_input: DEPENDENT}
+      parent_2: {age: 58, employment_income: 1_000, tax_unit_role_input: DEPENDENT}
+  output: *only_child_counts
+
+- name: Parents whose half benefits and wages are $50 above $32,000 need not file.
+  # $15,000 + $15,000 + $4,100 / 2 = $32,050. Taxable benefits are
+  # $50 / 2 = $25. Gross income is $30,025 < $30,000 + $450 + $3,200 = $33,650,
+  # and $25 < $1,350.
+  period: 2025
+  input:
+    <<: *older
+    people:
+      <<: *older_people
+      parent_1: {age: 70, employment_income: 15_000, social_security_retirement: 4_100, tax_unit_role_input: DEPENDENT}
+      parent_2: &working_parent {age: 68, employment_income: 15_000, tax_unit_role_input: DEPENDENT}
+  output: *only_child_counts
+
+- name: Taxable benefits of exactly $1,350 on a joint return require no return.
+  # $30,000 + $9,400 / 2 = $34,700. Taxable benefits are $2,700 / 2 = $1,350,
+  # not above $1,350. Gross income is $31,350 < $33,650.
+  period: 2025
+  input:
+    <<: *older
+    people:
+      <<: *older_people
+      parent_1: {age: 70, employment_income: 15_000, social_security_retirement: 9_400, tax_unit_role_input: DEPENDENT}
+      parent_2: *working_parent
+  output: *only_child_counts
+
+- name: Taxable benefits a cent above $1,350 on a joint return require both to file.
+  # $30,000 + $9,400.04 / 2 = $34,700.02. Taxable benefits are
+  # $2,700.02 / 2 = $1,350.01 > $1,350. Count $30,000 + $15,000 + $9,400.04 +
+  # $15,000 = $69,400.04.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *older
+    people:
+      <<: *older_people
+      parent_1: {age: 70, employment_income: 15_000, social_security_retirement: 9_400.04, tax_unit_role_input: DEPENDENT}
+      parent_2: *working_parent
+  output:
+    medicaid_person_is_required_to_file: [true, true, true]
+    medicaid_magi: 69_400.04
+    aca_magi: 69_400.04
+
+- name: Wages and taxable benefits exactly at the joint deduction require no return.
+  # Neither is 65: the joint deduction is $30,000 + $450 = $30,450.
+  # $30,000 + $5,800 / 2 = $32,900. Taxable benefits are $900 / 2 = $450, and
+  # gross income is $30,450.
+  period: 2025
+  input: &under_65
+    <<: *older
+    people: &under_65_people
+      child: *claiming_child
+      parent_1: {age: 63, employment_income: 15_000, social_security_retirement: 5_800, tax_unit_role_input: DEPENDENT}
+      parent_2: {age: 62, employment_income: 15_000, tax_unit_role_input: DEPENDENT}
+  output: *only_child_counts
+
+- name: Wages and taxable benefits a cent above the joint deduction require both to file.
+  # $30,000 + $5,800.04 / 2 = $32,900.02. Taxable benefits are
+  # $900.02 / 2 = $450.01, and gross income is $30,450.01 > $30,450. Count
+  # $30,000 + $15,000 + $5,800.04 + $15,000 = $65,800.04.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *older
+    people:
+      <<: *under_65_people
+      parent_1: {age: 63, employment_income: 15_000, social_security_retirement: 5_800.04, tax_unit_role_input: DEPENDENT}
+  output:
+    medicaid_person_is_required_to_file: [true, true, true]
+    medicaid_magi: 65_800.04
+    aca_magi: 65_800.04
+
+- name: A spouse in a tax unit of their own counts with their wages and benefits.
+  # As above, with the benefits in the other spouse's tax unit: $30,450.01 >
+  # $30,450. Only parent_1 is on the child's return, so count
+  # $30,000 + $15,000 = $45,000 there.
+  period: 2025
+  input: &two_units
+    <<: *older
+    people: &two_units_people
+      child: *claiming_child
+      parent_1: {age: 63, employment_income: 15_000, tax_unit_role_input: DEPENDENT}
+      parent_2: {age: 62, employment_income: 15_000, social_security_retirement: 5_800.04, tax_unit_role_input: HEAD, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      unit: {members: [child, parent_1], filing_status: SINGLE}
+      parent_2_unit: {members: [parent_2], filing_status: SINGLE}
+  output:
+    people:
+      parent_1: {medicaid_person_is_required_to_file: true}
+    tax_units:
+      unit: {medicaid_magi: 45_000}
+
+- name: The same spouse with four cents less of benefits leaves the couple at the joint deduction.
+  # $30,000 + $450 = $30,450, not above $30,450.
+  period: 2025
+  input:
+    <<: *two_units
+    people:
+      <<: *two_units_people
+      parent_2: {age: 62, employment_income: 15_000, social_security_retirement: 5_800, tax_unit_role_input: HEAD, claimed_as_dependent_on_another_return: true}
+  output:
+    people:
+      parent_1: {medicaid_person_is_required_to_file: false}
+    tax_units:
+      unit: {medicaid_magi: 30_000}
+
+- name: Interest above $1,350 still requires both parents to file.
+  # $1,351 > $1,350 under (f)(2)(D). Each then files a separate return, on
+  # which the other parent's $6,000 of benefits is partly taxable. Count
+  # $30,000 + $6,000 + $1,351 = $37,351.
+  period: 2025
+  input:
+    <<: *older
+    people:
+      <<: *older_people
+      parent_2: {age: 68, taxable_interest_income: 1_351, tax_unit_role_input: DEPENDENT}
+  output:
+    medicaid_person_is_required_to_file: [true, true, true]
+    medicaid_magi: 37_351
+    aca_magi: 37_351
+
+- name: A claimed couple below its joint deduction need not file on one spouse's wages of $16,000.
+  # $16,000 < $16,000 + $450 = $16,450, so (f)(2) excuses both, although
+  # $16,000 is above the $15,750 deduction of a separate return.
+  period: 2025
+  input:
+    <<: *older
+    people:
+      child: *claiming_child
+      parent_1: {age: 21, employment_income: 16_000, tax_unit_role_input: DEPENDENT}
+      parent_2: {age: 21, tax_unit_role_input: DEPENDENT}
+  output: *only_child_counts
+
+- name: Parents with $6,000 of Social Security each must both file in 2026.
+  # Each can be claimed, so section 6012(a)(1)(A) leaves neither an exception.
+  # Count $30,000 + $6,000 + $6,000 = $42,000.
+  period: 2026
+  input: *older
+  output:
+    medicaid_person_is_required_to_file: [true, true, true]
+    medicaid_magi: 42_000
+    aca_magi: 42_000
+
+# Both Texas parents earn $40,000. Only the first parent's spouse itemizes.
+# In 2025, $1,000 + $0 < min($31,500, $1,000 + $450). Neither child files.
+- name: A parent's itemizing spouse does not affect married dependents in 2025.
+  period: 2025
+  input: &texas_couples
+    people:
+      parent1: &tx_parent {age: 45, employment_income: 40_000, tax_unit_role_input: HEAD}
+      pat1: &worker {age: 18, employment_income: 1_000, tax_unit_role_input: DEPENDENT}
+      sam1: &student {age: 18, tax_unit_role_input: DEPENDENT}
+      parent2: *tx_parent
+      pat2: *worker
+      sam2: *student
+    tax_units:
+      first: {members: [parent1, pat1, sam1], filing_status: SEPARATE, separate_filer_itemizes: true}
+      second: {members: [parent2, pat2, sam2], filing_status: SEPARATE, separate_filer_itemizes: false}
+    marital_units:
+      first_parent: {members: [parent1]}
+      first_pair: {members: [pat1, sam1]}
+      second_parent: {members: [parent2]}
+      second_pair: {members: [pat2, sam2]}
+    households:
+      first_home: {members: [parent1, pat1, sam1], state_name: TX}
+      second_home: {members: [parent2, pat2, sam2], state_name: TX}
+  output:
+    medicaid_person_is_required_to_file: [true, false, false, true, false, false]
+    medicaid_magi: [40_000, 40_000]
+
+- name: Both spouses are claimed in 2026 regardless of either parent's itemizing flag.
+  # Section 6012(a)(1)(A)(iv) does not apply because another taxpayer
+  # can claim the spouse, so $40,000 + $1,000 = $41,000.
+  period: 2026
+  input: *texas_couples
+  output:
+    medicaid_person_is_required_to_file: [true, true, true, true, true, true]
+    medicaid_magi: [41_000, 41_000]
+
+- name: The joint exception starts in 2018 for two claimed spouses.
+  # The same couple must file in 2017 above. In 2018, $1,000 < $1,000 + $350.
+  period: 2018
+  input: *two_dependents
+  output: *parents_only
+
+# Sections 6012(f)(2)(A) and (a)(1)(A)(iv). Both spouses earn wages,
+# so combined earnings + $450 exceeds the joint cap in each example.
+# Sam heads a different unit, is unclaimed and does not file separately.
+- name: Combined wages one cent below the 2025 joint cap.
+  # $1,000 + $30499.99 < $31500. Equality does not require filing.
+  period: 2025
+  input: &joint_test
+    <<: *separate_spouse
+    people:
+      parent: *tx_parent
+      pat: *worker
+      sam: {age: 18, employment_income: 30499.99, tax_unit_role_input: HEAD}
+    tax_units:
+      parent_unit: {members: [parent, pat], filing_status: HEAD_OF_HOUSEHOLD}
+      sam_unit: {members: [sam], filing_status: SINGLE}
+  output:
+    people:
+      pat: {medicaid_person_is_required_to_file: false}
+
+- name: Combined wages at the 2025 joint cap.
+  # $1,000 + $30500.00 = $31500. Equality does not require filing.
+  period: 2025
+  input:
+    <<: *joint_test
+    people:
+      parent: *tx_parent
+      pat: *worker
+      sam: {age: 18, employment_income: 30500.00, tax_unit_role_input: HEAD}
+  output:
+    people:
+      pat: {medicaid_person_is_required_to_file: false}
+
+- name: Combined wages one cent above the 2025 joint cap.
+  # $1,000 + $30500.01 > $31500. Equality does not require filing.
+  period: 2025
+  input:
+    <<: *joint_test
+    people:
+      parent: *tx_parent
+      pat: *worker
+      sam: {age: 18, employment_income: 30500.01, tax_unit_role_input: HEAD}
+  output:
+    people:
+      pat: {medicaid_person_is_required_to_file: true}
+
+- name: Combined wages one cent below the 2026 joint cap.
+  # $1,000 + $31199.99 < $32200. Equality requires filing.
+  period: 2026
+  input:
+    <<: *joint_test
+    people:
+      parent: *tx_parent
+      pat: *worker
+      sam: {age: 18, employment_income: 31199.99, tax_unit_role_input: HEAD}
+  output:
+    people:
+      pat: {medicaid_person_is_required_to_file: false}
+
+- name: Combined wages at the 2026 joint cap.
+  # $1,000 + $31200.00 = $32200. Equality requires filing.
+  period: 2026
+  input:
+    <<: *joint_test
+    people:
+      parent: *tx_parent
+      pat: *worker
+      sam: {age: 18, employment_income: 31200.00, tax_unit_role_input: HEAD}
+  output:
+    people:
+      pat: {medicaid_person_is_required_to_file: true}
+
+- name: Combined wages one cent above the 2026 joint cap.
+  # $1,000 + $31200.01 > $32200. Equality requires filing.
+  period: 2026
+  input:
+    <<: *joint_test
+    people:
+      parent: *tx_parent
+      pat: *worker
+      sam: {age: 18, employment_income: 31200.01, tax_unit_role_input: HEAD}
+  output:
+    people:
+      pat: {medicaid_person_is_required_to_file: true}
+
+- name: Living apart eliminates the 2025 joint exception.
+  # Same wages as the first couple below the cap, but Pat has $1,000 > $0.
+  period: 2025
+  input: &apart
+    <<: *joint_test
+    households:
+      home: {members: [parent, pat]}
+      other: {members: [sam]}
+  output:
+    people:
+      pat: {medicaid_person_is_required_to_file: true}
+
+- name: Living apart eliminates the 2026 joint exception even below the cap.
+  # $31,499.99 < $32,200, but Pat meets the $0 exemption amount.
+  period: 2026
+  input: *apart
+  output:
+    people:
+      pat: {medicaid_person_is_required_to_file: true}
+
+# Section 6012(f)(2)(D) uses $1,350 even for a blind dependent.
+# Sam's blindness raises the joint deduction to $1,000 + $450 + $1,600
+# = $3,050, above even $1,000 + $1,350.01. Only (D) can require Pat to file.
+- name: A claimed spouse has interest one cent below the 2025 unearned limit.
+  period: 2025
+  input:
+    <<: *one_parent
+    people:
+      parent: *tx_parent
+      pat: *worker
+      sam: {age: 18, is_blind: true, taxable_interest_income: 1349.99, tax_unit_role_input: DEPENDENT}
+  output:
+    medicaid_person_is_required_to_file: [true, false, false]
+
+- name: A claimed spouse has interest at the 2025 unearned limit.
+  period: 2025
+  input:
+    <<: *one_parent
+    people:
+      parent: *tx_parent
+      pat: *worker
+      sam: {age: 18, is_blind: true, taxable_interest_income: 1350.00, tax_unit_role_input: DEPENDENT}
+  output:
+    medicaid_person_is_required_to_file: [true, false, false]
+
+- name: A claimed spouse has interest one cent above the 2025 unearned limit.
+  period: 2025
+  input:
+    <<: *one_parent
+    people:
+      parent: *tx_parent
+      pat: *worker
+      sam: {age: 18, is_blind: true, taxable_interest_income: 1350.01, tax_unit_role_input: DEPENDENT}
+  output:
+    medicaid_person_is_required_to_file: [true, true, true]
+
+# A blind dependent's joint deduction is $15,100.05 + $450 + $1,600
+# = $17,150.05. Both totals are below it. Section 6012(f)(2)(D) tests
+# only the dependent's interest, with no addition for blindness.
+- name: Exactly $1,350 of interest beside wages with cents does not require filing.
+  period: 2025
+  input: &blind_worker
+    <<: *joint_test
+    people:
+      parent: *tx_parent
+      pat: &blind_pat {age: 18, employment_income: 15_100.05, taxable_interest_income: 1_350, is_blind: true, tax_unit_role_input: DEPENDENT}
+      sam: &unclaimed {age: 18, tax_unit_role_input: HEAD}
+  output: &excluded_worker
+    people:
+      pat: {medicaid_person_is_required_to_file: false}
+    tax_units:
+      parent_unit: {medicaid_magi: 40_000, aca_magi: 40_000}
+
+- name: One cent over $1,350 beside the same wages requires filing.
+  # $40,000 + $15,100.05 + $1,350.01 = $56,450.06.
+  absolute_error_margin: 0.004
+  period: 2025
+  input:
+    <<: *blind_worker
+    people:
+      parent: *tx_parent
+      pat: {<<: *blind_pat, taxable_interest_income: 1_350.01}
+      sam: *unclaimed
+  output:
+    people:
+      pat: {medicaid_person_is_required_to_file: true}
+    tax_units:
+      parent_unit: {medicaid_magi: 56_450.06, aca_magi: 56_450.06}
+
+- name: Two unrelated families keep separate home and filing decisions.
+  # $17,000 < $17,450. In two homes the first parent counts $40,000 +
+  # $17,000 = $57,000. The second counts only $40,000. The first spouse's
+  # entered return cannot make the second spouse a filer.
+  period: 2025
+  input:
+    people:
+      a: *tx_parent
+      worker_a: &earner {<<: *worker, employment_income: 17_000}
+      spouse_a: *unclaimed
+      b: *tx_parent
+      worker_b: *earner
+      spouse_b: *unclaimed
+    tax_units:
+      first: {members: [a, worker_a], filing_status: SINGLE}
+      first_spouse: {members: [spouse_a], filing_status: SEPARATE, tax_unit_is_filer: true}
+      second: {members: [b, worker_b], filing_status: SEPARATE, separate_filer_itemizes: true}
+      second_spouse: {members: [spouse_b]}
+    marital_units:
+      a: {members: [a]}
+      first: {members: [worker_a, spouse_a]}
+      b: {members: [b]}
+      second: {members: [worker_b, spouse_b]}
+    households:
+      one: {members: [a, worker_a]}
+      two: {members: [spouse_a]}
+      three: {members: [b, worker_b, spouse_b]}
+  output:
+    medicaid_person_is_required_to_file: [true, true, false, true, false, false]
+    medicaid_magi: [57_000, 0, 40_000, 0]
+    aca_magi: [57_000, 0, 40_000, 0]
+
+- name: An unclaimed spouse with no wages leaves a $20,000 earner under the joint deduction.
+  # $20,000 > $15,750 individually but $20,000 < $20,450 jointly.
+  period: 2025
+  input: &one_earner
+    <<: *joint_test
+    people:
+      parent: *tx_parent
+      pat: {<<: *worker, employment_income: 20_000}
+      sam: *unclaimed
+  output: *excluded_worker
+
+- name: Explicit SEPARATE defeats the exception for the same $20,000 earner.
+  # Positive gross income requires filing. $40,000 + $20,000 = $60,000.
+  period: 2025
+  input:
+    <<: *one_earner
+    tax_units:
+      parent_unit: {members: [parent, pat], filing_status: HEAD_OF_HOUSEHOLD}
+      sam_unit: {members: [sam], filing_status: SEPARATE}
+  output:
+    people:
+      pat: {medicaid_person_is_required_to_file: true}
+    tax_units:
+      parent_unit: {medicaid_magi: 60_000, aca_magi: 60_000}
+
+- name: The unclaimed spouse's blindness raises the 2025 joint deduction.
+  # $1,000 + $31,200 = $32,200 < $31,500 + $1,600 = $33,100.
+  period: 2025
+  input: &blind_spouse
+    <<: *joint_test
+    people:
+      parent: *tx_parent
+      pat: *worker
+      sam: {<<: *unclaimed, employment_income: 31_200, is_blind: true}
+  output: *excluded_worker
+
+- name: Blindness does not raise the 2026 basic threshold at equality.
+  # $32,200 = $32,200. Only age could raise this threshold.
+  period: 2026
+  input: *blind_spouse
+  output:
+    people:
+      pat: {medicaid_person_is_required_to_file: true}
+    tax_units:
+      parent_unit: {medicaid_magi: 41_000, aca_magi: 41_000}
+
+- name: The joint basic test replaces individual equality in 2026.
+  # $16,100 equals the individual amount but is below $16,100 + $450.
+  # The separate section 6012(a)(1)(C)(i) test requires an excess.
+  period: 2026
+  input:
+    <<: *one_earner
+    people:
+      parent: *tx_parent
+      pat: {<<: *worker, employment_income: 16_100}
+      sam: *unclaimed
+  output: *excluded_worker
+
+- name: The unclaimed spouse's interest does not trigger the claimable spouse test.
+  # $1,000 + $1,351 < $1,450 + $1,600. Only Pat is claimable.
+  period: 2025
+  input:
+    <<: *blind_spouse
+    people:
+      parent: *tx_parent
+      pat: *worker
+      sam: {<<: *unclaimed, taxable_interest_income: 1_351, is_blind: true}
+  output: *excluded_worker
+
+- name: A dependent with benefits and an unclaimed spouse in another tax unit.
+  # Half of $6,200 is $3,100 < $32,000. Joint taxable benefits are zero,
+  # so the parent's MAGI stays $21,500 instead of $21,500 + $6,200.
+  period: 2025
+  input:
+    <<: *joint_test
+    people:
+      parent: {<<: *tx_parent, employment_income: 21_500}
+      pat: {<<: *student, social_security_survivors: 6_200}
+      sam: *unclaimed
+  output:
+    people:
+      pat: {medicaid_person_is_required_to_file: false}
+    tax_units:
+      parent_unit: {medicaid_magi: 21_500, aca_magi: 21_500}
+
+- name: An unclaimed spouse's wages count from 2018.
+  # $1,000 + $24,000 exceeds $24,000. Count $40,000 + $1,000.
+  period: 2018
+  input:
+    <<: *joint_test
+    people:
+      parent: *tx_parent
+      pat: *worker
+      sam: {<<: *unclaimed, employment_income: 24_000}
+  output:
+    people:
+      pat: {medicaid_person_is_required_to_file: true}
+    tax_units:
+      parent_unit: {medicaid_magi: 41_000, aca_magi: 41_000}
+
+- name: Pairing a dependent with the claiming parent does not pass on itemization.
+  # No marriage here. $1,000 < $1,000 + $450, so count only $40,000.
+  period: 2025
+  input:
+    <<: *parent_child
+    people:
+      parent: *tx_parent
+      child: *worker
+    tax_units:
+      unit: {members: [parent, child], filing_status: SEPARATE, separate_filer_itemizes: true}
+  output:
+    medicaid_person_is_required_to_file: [true, false]
+    medicaid_magi: 40_000
+    aca_magi: 40_000

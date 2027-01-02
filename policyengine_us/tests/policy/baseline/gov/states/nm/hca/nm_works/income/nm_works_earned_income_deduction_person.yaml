@@ -324,3 +324,30 @@
     # Percentage: $4,875 * 0.50 = $2,437.50
     # Total deduction: $125 + $2,437.50 = $2,562.50
     nm_works_earned_income_deduction_person: [2_562.5, 0]
+
+- name: Exempt wages do not generate a work incentive deduction.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        is_parent: true
+        is_tax_unit_head: true
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        employment_income_before_lsr: 2_400
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NM
+  output:
+    # The parent's earnings are $0 and the child's $2,400 / 12 = $200 is exempt.
+    # With no nonexempt earnings, both deductions are $0.
+    nm_works_earned_income_deduction_person: [0, 0]

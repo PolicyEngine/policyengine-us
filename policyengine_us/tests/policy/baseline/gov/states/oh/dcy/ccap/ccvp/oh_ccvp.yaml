@@ -1,0 +1,496 @@
+# Procedure Letter 36, pages 2 and 4: one monthly payment per child, up to the provider's private rate.
+
+- name: Family of three earning $40,000 with a toddler and a preschooler at centers.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+      person2:
+        age: 2
+        immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 24_000
+        childcare_hours_per_week: 40
+      person3:
+        age: 4
+        immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 24_000
+        childcare_hours_per_week: 40
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        oh_ccap_countable_income: 3_333.33
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: OH
+  output:
+    # Procedure Letter 36: 800 + 750.
+    oh_ccap_eligible: false
+    oh_ccap: 0
+    oh_ccvp_eligible: true
+    oh_ccvp: 1_550
+
+- name: The charge caps the payment for each child.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+      person2:
+        age: 2
+        immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 6_000
+      person3:
+        age: 4
+        immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 24_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        oh_ccap_countable_income: 3_500
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: OH
+  output:
+    # min(800, 6,000 / 12 = 500) + min(750, 2,000) = 1,250.
+    oh_ccvp: 1_250
+
+- name: Each child takes its own provider's rate.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+      person2:
+        age: 2
+        immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 24_000
+        childcare_hours_per_week: 40
+      person3:
+        age: 4
+        immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 24_000
+        childcare_hours_per_week: 40
+        oh_ccap_provider_type: HOME
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        oh_ccap_countable_income: 3_500
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: OH
+  output:
+    # Center toddler 800 + home preschooler 500.
+    oh_ccvp: 1_300
+
+- name: A child without a charge draws no payment.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+      person2:
+        age: 2
+        immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 0
+      person3:
+        age: 4
+        immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 24_000
+        childcare_hours_per_week: 40
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        oh_ccap_countable_income: 3_500
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: OH
+  output:
+    oh_ccvp: 750
+
+- name: A family over the limit draws no payment.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+      person2:
+        age: 2
+        immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 24_000
+        childcare_hours_per_week: 40
+      person3:
+        age: 4
+        immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 24_000
+        childcare_hours_per_week: 40
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        oh_ccap_countable_income: 4_443
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: OH
+  output:
+    oh_ccvp_eligible: false
+    oh_ccvp: 0
+
+- name: A family on Publicly Funded Child Care draws no voucher payment.
+  period: 2026-01
+  input:
+    people:
+      person1:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+      person2:
+        age: 2
+        immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 24_000
+        childcare_hours_per_week: 40
+      person3:
+        age: 4
+        immigration_status: CITIZEN
+        pre_subsidy_childcare_expenses: 24_000
+        childcare_hours_per_week: 40
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        oh_ccap_countable_income: 2_000
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: OH
+  output:
+    oh_ccap_eligible: true
+    oh_ccvp: 0
+
+- name: November 2026 pays the Publicly Funded Child Care rates.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2026: 30
+        weekly_hours_worked_before_lsr:
+          2026: 40
+      person2:
+        age:
+          2026: 2
+        immigration_status:
+          2026: CITIZEN
+        pre_subsidy_childcare_expenses:
+          2026: 24_000
+        childcare_hours_per_week:
+          2026: 40
+      person3:
+        age:
+          2026: 4
+        immigration_status:
+          2026: CITIZEN
+        pre_subsidy_childcare_expenses:
+          2026: 24_000
+        childcare_hours_per_week:
+          2026: 40
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        oh_ccap_countable_income: 3_500
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code:
+          2026: OH
+        county_str:
+          2026: BROWN_COUNTY_OH
+  output:
+    # Category 1 center full-time: 780 + 693.33.
+    oh_ccvp: 1_473.33
+
+- name: November 2026 adds no Step Up to Quality bonus.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2026: 30
+        weekly_hours_worked_before_lsr:
+          2026: 40
+      person2:
+        age:
+          2026: 2
+        immigration_status:
+          2026: CITIZEN
+        pre_subsidy_childcare_expenses:
+          2026: 24_000
+        childcare_hours_per_week:
+          2026: 40
+        oh_ccap_quality_tier: GOLD
+      person3:
+        age:
+          2026: 4
+        immigration_status:
+          2026: CITIZEN
+        pre_subsidy_childcare_expenses:
+          2026: 24_000
+        childcare_hours_per_week:
+          2026: 40
+        oh_ccap_quality_tier: GOLD
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        oh_ccap_countable_income: 3_500
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code:
+          2026: OH
+        county_str:
+          2026: BROWN_COUNTY_OH
+  output:
+    # H.B. 96, Section 423.190, rules out Step Up to Quality rates: 780 + 693.33.
+    oh_ccvp: 1_473.33
+
+- name: November 2026 adds the accreditation payment at an accredited gold-rated center.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2026: 30
+        weekly_hours_worked_before_lsr:
+          2026: 40
+      person2:
+        age:
+          2026: 2
+        immigration_status:
+          2026: CITIZEN
+        pre_subsidy_childcare_expenses:
+          2026: 24_000
+        childcare_hours_per_week:
+          2026: 40
+        oh_ccap_quality_tier: GOLD
+        oh_ccap_is_accredited: true
+      person3:
+        age:
+          2026: 4
+        immigration_status:
+          2026: CITIZEN
+        pre_subsidy_childcare_expenses:
+          2026: 24_000
+        childcare_hours_per_week:
+          2026: 40
+        oh_ccap_quality_tier: GOLD
+        oh_ccap_is_accredited: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        oh_ccap_countable_income: 3_500
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code:
+          2026: OH
+        county_str:
+          2026: BROWN_COUNTY_OH
+  output:
+    # H.B. 96, Section 423.190, rules out only the Step Up to Quality rates, so 5180:6-1-10(D)(1)
+    # adds 10%: 780 x 1.10 + 693.33 x 1.10 = 858 + 762.67.
+    oh_ccvp: 1_620.67
+
+- name: November 2026 caps the payment at the charge.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2026: 30
+        weekly_hours_worked_before_lsr:
+          2026: 40
+      person2:
+        age:
+          2026: 2
+        immigration_status:
+          2026: CITIZEN
+        pre_subsidy_childcare_expenses:
+          2026: 6_000
+        childcare_hours_per_week:
+          2026: 40
+      person3:
+        age:
+          2026: 4
+        immigration_status:
+          2026: CITIZEN
+        pre_subsidy_childcare_expenses:
+          2026: 24_000
+        childcare_hours_per_week:
+          2026: 40
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        oh_ccap_countable_income: 3_500
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code:
+          2026: OH
+        county_str:
+          2026: BROWN_COUNTY_OH
+  output:
+    # min(780, 500) + min(693.33, 2,000) = 1,193.33.
+    oh_ccvp: 1_193.33
+
+# A Brown County parent with $36,000 a year has a child of 2 in center care 40 hours a
+# week and a bill of $24,000 a year, $2,000 a month. One family enters the bill for the
+# unit and the other enters it on the child. Each gets the same voucher alone and beside
+# the other: Procedure Letter 36's 800 a month through October, then Category 1's 180 a
+# week, 180 * 52 / 12 = 780. The year is 10 * 800 + 2 * 780 = 9,560.
+
+- name: A family that enters one bill for the unit gets the voucher.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 30, weekly_hours_worked_before_lsr: 40, employment_income: 36_000}
+      child1: {age: 2, immigration_status: CITIZEN, childcare_hours_per_week: 40}
+    spm_units:
+      spm_unit1: {members: [parent1, child1], spm_unit_pre_subsidy_childcare_expenses: 24_000}
+    tax_units:
+      tax_unit1: {members: [parent1, child1]}
+    families:
+      family1: {members: [parent1, child1]}
+    marital_units:
+      marital_unit1: {members: [parent1]}
+      child_marital_unit1: {members: [child1]}
+    households:
+      household1: {members: [parent1, child1], state_code: OH, county_str: BROWN_COUNTY_OH}
+  output:
+    oh_ccvp:
+      2026-01: 800
+      2026-11: 780
+      2026: 9_560
+
+- name: A family that enters the bill on the child gets the voucher.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 30, weekly_hours_worked_before_lsr: 40, employment_income: 36_000}
+      child1: {age: 2, immigration_status: CITIZEN, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 24_000}
+    spm_units:
+      spm_unit1: {members: [parent1, child1]}
+    tax_units:
+      tax_unit1: {members: [parent1, child1]}
+    families:
+      family1: {members: [parent1, child1]}
+    marital_units:
+      marital_unit1: {members: [parent1]}
+      child_marital_unit1: {members: [child1]}
+    households:
+      household1: {members: [parent1, child1], state_code: OH, county_str: BROWN_COUNTY_OH}
+  output:
+    oh_ccvp:
+      2026-01: 800
+      2026-11: 780
+      2026: 9_560
+
+- name: Both families get the same voucher side by side.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 30, weekly_hours_worked_before_lsr: 40, employment_income: 36_000}
+      child1: {age: 2, immigration_status: CITIZEN, childcare_hours_per_week: 40}
+      parent2: {age: 30, weekly_hours_worked_before_lsr: 40, employment_income: 36_000}
+      child2: {age: 2, immigration_status: CITIZEN, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 24_000}
+    spm_units:
+      spm_unit1: {members: [parent1, child1], spm_unit_pre_subsidy_childcare_expenses: 24_000}
+      spm_unit2: {members: [parent2, child2]}
+    tax_units:
+      tax_unit1: {members: [parent1, child1]}
+      tax_unit2: {members: [parent2, child2]}
+    families:
+      family1: {members: [parent1, child1]}
+      family2: {members: [parent2, child2]}
+    marital_units:
+      marital_unit1: {members: [parent1]}
+      child_marital_unit1: {members: [child1]}
+      marital_unit2: {members: [parent2]}
+      child_marital_unit2: {members: [child2]}
+    households:
+      household1: {members: [parent1, child1], state_code: OH, county_str: BROWN_COUNTY_OH}
+      household2: {members: [parent2, child2], state_code: OH, county_str: BROWN_COUNTY_OH}
+  output:
+    oh_ccvp:
+      2026-01: [800, 800]
+      2026-11: [780, 780]
+      2026: [9_560, 9_560]
+
+- name: Two children split the unit's bill, and a child in reported free care takes no share.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: {2026: 30}, weekly_hours_worked_before_lsr: {2026: 40}}
+      toddler1: {age: {2026: 2}, immigration_status: {2026: CITIZEN}}
+      preschooler1: {age: {2026: 4}, immigration_status: {2026: CITIZEN}}
+      parent2: {age: {2026: 30}, weekly_hours_worked_before_lsr: {2026: 40}}
+      toddler2: {age: {2026: 2}, immigration_status: {2026: CITIZEN}}
+      preschooler2: {age: {2026: 4}, immigration_status: {2026: CITIZEN}, pre_subsidy_childcare_expenses: {2026: 0}}
+    spm_units:
+      spm_unit1:
+        members: [parent1, toddler1, preschooler1]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}
+        oh_ccap_countable_income: 3_500
+      spm_unit2:
+        members: [parent2, toddler2, preschooler2]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 24_000}
+        oh_ccap_countable_income: 3_500
+    marital_units:
+      marital_unit1: {members: [parent1]}
+      marital_unit2: {members: [toddler1]}
+      marital_unit3: {members: [preschooler1]}
+      marital_unit4: {members: [parent2]}
+      marital_unit5: {members: [toddler2]}
+      marital_unit6: {members: [preschooler2]}
+    households:
+      household1: {members: [parent1, toddler1, preschooler1], state_code: {2026: OH}}
+      household2: {members: [parent2, toddler2, preschooler2], state_code: {2026: OH}}
+  output:
+    # 12,000 / 2 / 12 = 500 for each child in the first family. In the second, the
+    # toddler takes the whole 24,000 / 12 = 2,000.
+    oh_ccvp_child_charge: [0, 500, 500, 0, 2_000, 0]
+    # 500 + 500, then min(800, 2,000).
+    oh_ccvp: [1_000, 800]
+
+- name: Only eligible children share an unitemized bill in their own family.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, weekly_hours_worked_before_lsr: 40}
+      toddler: {age: 2, immigration_status: CITIZEN}
+      teen: {age: 13, immigration_status: CITIZEN}
+      other: {age: 35, weekly_hours_worked_before_lsr: 40}
+      pupil: {age: 12, immigration_status: CITIZEN, pre_subsidy_childcare_expenses: 3_600}
+    spm_units:
+      first: {members: [parent, toddler, teen], spm_unit_pre_subsidy_childcare_expenses: 12_000, oh_ccap_countable_income: 3_750}
+      second: {members: [other, pupil], oh_ccap_countable_income: 3_000}
+    households:
+      first: {members: [parent, toddler, teen], state_code: OH}
+      second: {members: [other, pupil], state_code: OH}
+  output:
+    # Only the toddler shares $1,000. The other bill caps $375 at $300.
+    oh_ccvp: [800, 300]

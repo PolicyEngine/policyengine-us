@@ -9,6 +9,8 @@ metadata:
   reference:
   - title: Estimated Total Premium Tax Credits Received by Marketplace Enrollees | KFF 
     href: https://www.kff.org/affordable-care-act/state-indicator/average-monthly-advance-premium-tax-credit-aptc
+  - title: New Mexico Legislative Finance Committee, New Mexico Health Insurance Exchange, Chart 28 (New Mexico only)
+    href: https://www.nmlegis.gov/handouts/ALFC%20082526%20Item%202%20Eval.%20Progress%20Report%20NM%20Health%20Insurance%20Exchange.pdf#page=27
 AL:
   2024-01-01: 2_890_336_678
 AK:
@@ -73,6 +75,10 @@ NJ:
   2024-01-01: 2_162_693_661
 NM:
   2024-01-01: 308_680_329
+  # Chart 28 reports 2025 spending to the nearest million dollars.
+  2025-01-01: 443_000_000
+  # The report projects the 2026 total from spending through July 2026.
+  2026-01-01: 494_400_000
 NY:
   2024-01-01: 933_063_078
 NC:

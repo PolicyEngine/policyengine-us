@@ -385,3 +385,66 @@
     # the third adult's individual living-with-others standard is 755.33.
     # https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-073585.pdf#page=4
     mn_msa_person: [529, 529, 755.33]
+
+# 6,847.64 + 3,152.36 = 10,000.00, at the couple limit. The two stored balances
+# add to a fraction of a cent more unless rounded to cents.
+- name: Two balances that total exactly the couple limit pass
+  period: 2025-01
+  input:
+    people:
+      first:
+        age: 70
+        is_tax_unit_head: true
+        bank_account_assets: 6_847.64
+        ssi: 0
+      second:
+        age: 68
+        is_tax_unit_spouse: true
+        bank_account_assets: 3_152.36
+        ssi: 0
+    tax_units:
+      couple:
+        members: [first, second]
+    marital_units:
+      couple:
+        members: [first, second]
+    spm_units:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: MN
+  output:
+    mn_msa_resource_eligible: [true, true]
+
+# 6,847.64 + 3,152.37 = 10,000.01, a cent over the limit.
+- name: Two balances a cent over the couple limit fail
+  period: 2025-01
+  input:
+    people:
+      first:
+        age: 70
+        is_tax_unit_head: true
+        bank_account_assets: 6_847.64
+        ssi: 0
+      second:
+        age: 68
+        is_tax_unit_spouse: true
+        bank_account_assets: 3_152.37
+        ssi: 0
+    tax_units:
+      couple:
+        members: [first, second]
+    marital_units:
+      couple:
+        members: [first, second]
+    spm_units:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: MN
+  output:
+    mn_msa_resource_eligible: [false, false]

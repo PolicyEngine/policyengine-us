@@ -23,7 +23,8 @@ class il_tanf_payment_level_for_initial_eligibility(Variable):
             )
 
         fpg = spm_unit("il_tanf_assistance_unit_fpg", period)
-        return p.rate * fpg
+        published_amount = p.initial_eligibility_amount.calc(unit_size)
+        return where(published_amount > 0, published_amount, p.rate * fpg)
 
 
 def il_tanf_regional_with_adult_payment_level(spm_unit, period, regional, unit_size):

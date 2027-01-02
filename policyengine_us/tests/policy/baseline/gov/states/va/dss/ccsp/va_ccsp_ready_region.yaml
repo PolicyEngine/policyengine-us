@@ -123,3 +123,29 @@
         county: BEDFORD_COUNTY_VA
   output:
     va_ccsp_ready_region: SOUTHSIDE
+
+- name: Independent cities use their Appendix F regions.
+  period: 2024-01
+  input:
+    people:
+      a: {age: 1}
+      b: {age: 1}
+      c: {age: 1}
+      d: {age: 1}
+      e: {age: 1}
+      f: {age: 1}
+      g: {age: 1}
+      h: {age: 1}
+      i: {age: 1}
+    households:
+      winchester: {members: [a], state_code: VA, county: WINCHESTER_CITY_VA}
+      colonial: {members: [b], state_code: VA, county: COLONIAL_HEIGHTS_CITY_VA}
+      williamsburg: {members: [c], state_code: VA, county: WILLIAMSBURG_CITY_VA}
+      manassas: {members: [d], state_code: VA, county: MANASSAS_CITY_VA}
+      galax: {members: [e], state_code: VA, county: GALAX_CITY_VA}
+      buena: {members: [f], state_code: VA, county: BUENA_VISTA_CITY_VA}
+      covington: {members: [g], state_code: VA, county: COVINGTON_CITY_VA}
+      martinsville: {members: [h], state_code: VA, county: MARTINSVILLE_CITY_VA}
+      salem: {members: [i], state_code: VA, county: SALEM_CITY_VA}
+  output:
+    va_ccsp_ready_region: [BLUE_RIDGE, CENTRAL, CHESAPEAKE_BAY, NORTH_CENTRAL, SOUTHWEST, WEST, WEST, WEST, WEST]

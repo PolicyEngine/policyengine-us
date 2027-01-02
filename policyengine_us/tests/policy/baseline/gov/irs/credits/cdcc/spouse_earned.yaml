@@ -13,3 +13,50 @@
         members: [head, spouse]
   output:
     spouse_earned: 2
+
+- name: A farming spouse sets the lower earnings limit for dependent care assistance
+  period: 2025
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      employee:
+        age: 40
+        employment_income: 50_000
+        dependent_care_employer_benefits: 5_000
+      farmer:
+        age: 38
+        farm_operations_income: 4_000
+      child:
+        age: 6
+    tax_units:
+      family:
+        members: [employee, farmer, child]
+        filing_status: JOINT
+        dependent_care_assistance_qualified_expenses: 5_000
+  output:
+    # IRC 21(d) and 129(b). The lower earner has 4,000 - 4,000 * .9235
+    # * .153 / 2, below both the 5,000 benefit and qualified expenses.
+    spouse_earned: 3_717.409
+    min_head_spouse_earned: 3_717.409
+    dependent_care_assistance_exclusion: 3_717.409
+
+- name: Partnership earnings just below, at and above the other spouse's wages
+  period: 2025
+  absolute_error_margin: 0.00001
+  input:
+    people:
+      h1: {employment_income: 100}
+      p1: {partnership_self_employment_net_earnings: 99.99}
+      h2: {employment_income: 100}
+      p2: {partnership_self_employment_net_earnings: 100}
+      h3: {employment_income: 100}
+      p3: {partnership_self_employment_net_earnings: 100.01}
+    tax_units:
+      below: {members: [h1, p1], filing_status: JOINT}
+      equal: {members: [h2, p2], filing_status: JOINT}
+      above: {members: [h3, p3], filing_status: JOINT}
+  output:
+    # Below the Schedule SE tax threshold, IRC 21(d) takes the lesser
+    # of 100 and each partner's earnings without a tax adjustment.
+    spouse_earned: [99.99, 100, 100.01]
+    min_head_spouse_earned: [99.99, 100, 100]

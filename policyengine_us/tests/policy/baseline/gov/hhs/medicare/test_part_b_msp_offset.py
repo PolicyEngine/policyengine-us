@@ -262,6 +262,8 @@ def test_medicare_part_b_premium_does_not_depend_on_calculation_order():
                 "msp_asset_eligible": no_msp_eligibility,
                 # Not an SSI recipient, so no state buy-in.
                 "ssi": {"2025": 0, "2026": 0},
+                # Too much income in the tested year for Medicaid, so no state buy-in.
+                "taxable_pension_income": {"2025": 100_000, "2026": 100_000},
             }
         },
         "households": {"household": {"members": ["person"]}},

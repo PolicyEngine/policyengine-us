@@ -1,0 +1,38 @@
+# Months before July 1, 1997, when R.S. 46:231.2 took effect.
+# LAC 67:III.1133 (Louisiana Register, January 1997, page 79) builds the filing unit
+# from a dependent child, the child's parents and minor siblings:
+# https://www.doa.la.gov/media/o2jjhmva/january.pdf#page=75
+# The model has no age limit or grant amounts for 1997. Each case therefore enters
+# who is a dependent child and that a family without income passes the income test.
+
+- name: A parent with a five-year-old child is eligible in January 1997
+  period: 1997-01
+  input:
+    people:
+      parent: {age: 28, is_person_demographic_tanf_eligible: false}
+      child: {age: 5, is_person_demographic_tanf_eligible: true}
+    spm_units:
+      family: {members: [parent, child], la_fitap_income_eligible: true}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      family: {members: [parent, child], state_code: LA}
+  output:
+    is_demographic_tanf_eligible: true
+    la_fitap_eligible: true
+
+- name: A couple without a child or a pregnancy is not eligible in January 1997
+  period: 1997-01
+  input:
+    people:
+      head: {age: 28, is_person_demographic_tanf_eligible: false}
+      spouse: {age: 30, is_person_demographic_tanf_eligible: false}
+    spm_units:
+      family: {members: [head, spouse], la_fitap_income_eligible: true}
+    tax_units:
+      family: {members: [head, spouse]}
+    households:
+      family: {members: [head, spouse], state_code: LA}
+  output:
+    is_demographic_tanf_eligible: false
+    la_fitap_eligible: false

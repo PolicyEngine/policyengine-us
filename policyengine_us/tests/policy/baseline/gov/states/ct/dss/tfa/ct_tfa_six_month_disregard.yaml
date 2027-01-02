@@ -1,0 +1,1139 @@
+- name: Steady pay above the guideline, two grants of $893 and four of $915
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0:
+        age: 35
+        employment_income_before_lsr: 30000
+      p1:
+        age: 5
+      p2:
+        age: 5
+    spm_units:
+      unit:
+        members: [p0, p1, p2]
+        is_tanf_enrolled: true
+        receives_housing_assistance: false
+    households:
+      home:
+        members: [p0, p1, p2]
+        state_code: CT
+  output:
+    ct_tfa: 5446
+
+- name: Enrollment ends in June
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0:
+        age: 35
+        employment_income_before_lsr: 30000
+      p1:
+        age: 5
+      p2:
+        age: 5
+    spm_units:
+      unit:
+        members: [p0, p1, p2]
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+        receives_housing_assistance: false
+    households:
+      home:
+        members: [p0, p1, p2]
+        state_code: CT
+  output:
+    ct_tfa: 5446
+
+- name: June through December enrollment, six grants of $915
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0:
+        age: 35
+        employment_income_before_lsr: 30000
+      p1:
+        age: 5
+      p2:
+        age: 5
+    spm_units:
+      unit:
+        members: [p0, p1, p2]
+        is_tanf_enrolled:
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+        receives_housing_assistance: false
+    households:
+      home:
+        members: [p0, p1, p2]
+        state_code: CT
+  output:
+    ct_tfa: 5490
+
+- name: Exactly at the March guideline
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0:
+        age: 35
+        employment_income_before_lsr: 27324
+      p1:
+        age: 5
+      p2:
+        age: 5
+    spm_units:
+      unit:
+        members: [p0, p1, p2]
+        is_tanf_enrolled: true
+        receives_housing_assistance: false
+    households:
+      home:
+        members: [p0, p1, p2]
+        state_code: CT
+  output:
+    ct_tfa: 10936
+
+- name: One annual cent below the March guideline
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0:
+        age: 35
+        employment_income_before_lsr: 27323.99
+      p1:
+        age: 5
+      p2:
+        age: 5
+    spm_units:
+      unit:
+        members: [p0, p1, p2]
+        is_tanf_enrolled: true
+        receives_housing_assistance: false
+    households:
+      home:
+        members: [p0, p1, p2]
+        state_code: CT
+  output:
+    ct_tfa: 10936
+
+- name: One annual cent above the March guideline
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0:
+        age: 35
+        employment_income_before_lsr: 27324.01
+      p1:
+        age: 5
+      p2:
+        age: 5
+    spm_units:
+      unit:
+        members: [p0, p1, p2]
+        is_tanf_enrolled: true
+        receives_housing_assistance: false
+    households:
+      home:
+        members: [p0, p1, p2]
+        state_code: CT
+  output:
+    ct_tfa: 5446
+
+- name: Two earners together exactly at the March guideline
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0:
+        age: 35
+        employment_income_before_lsr: 1201.48
+      p1:
+        age: 35
+        employment_income_before_lsr: 26122.52
+      p2:
+        age: 5
+    spm_units:
+      unit:
+        members: [p0, p1, p2]
+        is_tanf_enrolled: true
+        receives_housing_assistance: false
+    households:
+      home:
+        members: [p0, p1, p2]
+        state_code: CT
+  output:
+    ct_tfa: 10936
+
+- name: Eight people, reduction ends in March
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0:
+        age: 35
+        employment_income_before_lsr: 95281.2
+      p1:
+        age: 5
+      p2:
+        age: 5
+      p3:
+        age: 5
+      p4:
+        age: 5
+      p5:
+        age: 5
+      p6:
+        age: 5
+      p7:
+        age: 5
+    spm_units:
+      unit:
+        members: [p0, p1, p2, p3, p4, p5, p6, p7]
+        is_tanf_enrolled: true
+        receives_housing_assistance: false
+    households:
+      home:
+        members: [p0, p1, p2, p3, p4, p5, p6, p7]
+        state_code: CT
+  output:
+    ct_tfa: 10364.8
+
+- name: Eight people, six reduced grants
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0:
+        age: 35
+        employment_income_before_lsr: 124272
+      p1:
+        age: 5
+      p2:
+        age: 5
+      p3:
+        age: 5
+      p4:
+        age: 5
+      p5:
+        age: 5
+      p6:
+        age: 5
+      p7:
+        age: 5
+    spm_units:
+      unit:
+        members: [p0, p1, p2, p3, p4, p5, p6, p7]
+        is_tanf_enrolled: true
+        receives_housing_assistance: false
+    households:
+      home:
+        members: [p0, p1, p2, p3, p4, p5, p6, p7]
+        state_code: CT
+  output:
+    ct_tfa: 8872
+
+- name: Eight people above the January limit, below the March limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0:
+        age: 35
+        employment_income_before_lsr: 128156.04
+      p1:
+        age: 5
+      p2:
+        age: 5
+      p3:
+        age: 5
+      p4:
+        age: 5
+      p5:
+        age: 5
+      p6:
+        age: 5
+      p7:
+        age: 5
+    spm_units:
+      unit:
+        members: [p0, p1, p2, p3, p4, p5, p6, p7]
+        is_tanf_enrolled: true
+        receives_housing_assistance: false
+    households:
+      home:
+        members: [p0, p1, p2, p3, p4, p5, p6, p7]
+        state_code: CT
+  output:
+    ct_tfa: 0
+
+- name: Nine people above the January limit, below the March limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0:
+        age: 35
+        employment_income_before_lsr: 141220.08
+      p1:
+        age: 5
+      p2:
+        age: 5
+      p3:
+        age: 5
+      p4:
+        age: 5
+      p5:
+        age: 5
+      p6:
+        age: 5
+      p7:
+        age: 5
+      p8:
+        age: 5
+    spm_units:
+      unit:
+        members: [p0, p1, p2, p3, p4, p5, p6, p7, p8]
+        is_tanf_enrolled: true
+        receives_housing_assistance: false
+    households:
+      home:
+        members: [p0, p1, p2, p3, p4, p5, p6, p7, p8]
+        state_code: CT
+  output:
+    ct_tfa: 0
+
+- name: Two unrounded grants followed by four whole-dollar grants
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0:
+        age: 35
+        employment_income_before_lsr: 30000
+      p1:
+        age: 5
+      p2:
+        age: 5
+    spm_units:
+      unit:
+        members: [p0, p1, p2]
+        is_tanf_enrolled: true
+        receives_housing_assistance: false
+    households:
+      home:
+        members: [p0, p1, p2]
+        state_code: CT
+  output:
+    ct_tfa: 5299.79
+
+- name: Six grants at 73% of 55% of $24,860 divided by twelve
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0:
+        age: 35
+        employment_income_before_lsr: 30000
+      p1:
+        age: 5
+      p2:
+        age: 5
+    spm_units:
+      unit:
+        members: [p0, p1, p2]
+        is_tanf_enrolled: true
+        receives_housing_assistance: false
+    households:
+      home:
+        members: [p0, p1, p2]
+        state_code: CT
+  output:
+    ct_tfa: 4990.65
+
+- name: Months before the statute took effect do not count
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0:
+        age: 35
+        employment_income_before_lsr:
+          2023: 30000
+          2024: 30000
+      p1:
+        age: 5
+      p2:
+        age: 5
+    spm_units:
+      unit:
+        members: [p0, p1, p2]
+        is_tanf_enrolled:
+          2023-10: true
+          2023-11: true
+          2023-12: true
+          2024: true
+        receives_housing_assistance: false
+    households:
+      home:
+        members: [p0, p1, p2]
+        state_code:
+          2023: CT
+          2024: CT
+  output:
+    ct_tfa: 4990.65
+
+- name: Three months used in Connecticut last year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0:
+        age: 35
+        tanf_gross_earned_income:
+          2025-10: 2500
+          2025-11: 2500
+          2025-12: 2500
+          2026-01: 2500
+          2026-02: 2500
+          2026-03: 2500
+          2026-04: 2500
+          2026-05: 2500
+          2026-06: 2500
+          2026-07: 2500
+          2026-08: 2500
+          2026-09: 2500
+          2026-10: 2500
+          2026-11: 2500
+          2026-12: 2500
+      p1:
+        age: 5
+      p2:
+        age: 5
+    spm_units:
+      unit:
+        members: [p0, p1, p2]
+        is_tanf_enrolled:
+          2025-10: true
+          2025-11: true
+          2025-12: true
+          2026: true
+        receives_housing_assistance: false
+    households:
+      home:
+        members: [p0, p1, p2]
+        state_code:
+          2025: CT
+          2026: CT
+  output:
+    ct_tfa: 2701
+
+- name: Months in Massachusetts do not count
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0:
+        age: 35
+        employment_income_before_lsr:
+          2025: 30000
+          2026: 30000
+      p1:
+        age: 5
+      p2:
+        age: 5
+    spm_units:
+      unit:
+        members: [p0, p1, p2]
+        is_tanf_enrolled:
+          2025-10: true
+          2025-11: true
+          2025-12: true
+          2026: true
+        receives_housing_assistance: false
+    households:
+      home:
+        members: [p0, p1, p2]
+        state_code:
+          2025: MA
+          2026: CT
+  output:
+    ct_tfa: 5446
+
+- name: March starts six reduced grants after two full grants
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0:
+        age: 35
+        tanf_gross_earned_income:
+          2026-01: 1000
+          2026-02: 1000
+          2026-03: 4500
+          2026-04: 4500
+          2026-05: 4500
+          2026-06: 4500
+          2026-07: 4500
+          2026-08: 4500
+          2026-09: 4500
+          2026-10: 4500
+          2026-11: 4500
+          2026-12: 4500
+      p1:
+        age: 5
+      p2:
+        age: 5
+    spm_units:
+      unit:
+        members: [p0, p1, p2]
+        is_tanf_enrolled: true
+        receives_housing_assistance: false
+    households:
+      home:
+        members: [p0, p1, p2]
+        state_code: CT
+  output:
+    ct_tfa: 6178
+
+- name: June below the guideline breaks the streak
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0:
+        age: 35
+        tanf_gross_earned_income:
+          2026-01: 2500
+          2026-02: 2500
+          2026-03: 2500
+          2026-04: 2500
+          2026-05: 2500
+          2026-06: 2000
+          2026-07: 2500
+          2026-08: 2500
+          2026-09: 2500
+          2026-10: 2500
+          2026-11: 2500
+          2026-12: 2500
+      p1:
+        age: 5
+      p2:
+        age: 5
+    spm_units:
+      unit:
+        members: [p0, p1, p2]
+        is_tanf_enrolled: true
+        receives_housing_assistance: false
+    households:
+      home:
+        members: [p0, p1, p2]
+        state_code: CT
+  output:
+    ct_tfa: 10936
+
+- name: January above 230% ends the disregard
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0:
+        age: 35
+        tanf_gross_earned_income:
+          2026-01: 5200
+          2026-02: 2400
+          2026-03: 2400
+          2026-04: 2400
+          2026-05: 2400
+          2026-06: 2400
+          2026-07: 2400
+          2026-08: 2400
+          2026-09: 2400
+          2026-10: 2400
+          2026-11: 2400
+          2026-12: 2400
+      p1:
+        age: 5
+      p2:
+        age: 5
+    spm_units:
+      unit:
+        members: [p0, p1, p2]
+        is_tanf_enrolled: true
+        receives_housing_assistance: false
+    households:
+      home:
+        members: [p0, p1, p2]
+        state_code: CT
+  output:
+    ct_tfa: 0
+
+- name: January without enrollment, February starts the disregard
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0:
+        age: 35
+        tanf_gross_earned_income:
+          2026-01: 5200
+          2026-02: 2400
+          2026-03: 2400
+          2026-04: 2400
+          2026-05: 2400
+          2026-06: 2400
+          2026-07: 2400
+          2026-08: 2400
+          2026-09: 2400
+          2026-10: 2400
+          2026-11: 2400
+          2026-12: 2400
+      p1:
+        age: 5
+      p2:
+        age: 5
+    spm_units:
+      unit:
+        members: [p0, p1, p2]
+        is_tanf_enrolled:
+          2026-01: false
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+        receives_housing_assistance: false
+    households:
+      home:
+        members: [p0, p1, p2]
+        state_code: CT
+  output:
+    ct_tfa: 5468
+
+- name: Applicant above the need standard
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0:
+        age: 35
+        employment_income_before_lsr: 30000
+      p1:
+        age: 5
+      p2:
+        age: 5
+    spm_units:
+      unit:
+        members: [p0, p1, p2]
+        is_tanf_enrolled: false
+        receives_housing_assistance: false
+    households:
+      home:
+        members: [p0, p1, p2]
+        state_code: CT
+  output:
+    ct_tfa: 0
+
+- name: Recipient below the guideline all year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0:
+        age: 35
+        employment_income_before_lsr: 26400
+      p1:
+        age: 5
+      p2:
+        age: 5
+    spm_units:
+      unit:
+        members: [p0, p1, p2]
+        is_tanf_enrolled: true
+        receives_housing_assistance: false
+    households:
+      home:
+        members: [p0, p1, p2]
+        state_code: CT
+  output:
+    ct_tfa: 10936
+
+- name: Massachusetts household
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0:
+        age: 35
+        employment_income_before_lsr: 30000
+      p1:
+        age: 5
+      p2:
+        age: 5
+    spm_units:
+      unit:
+        members: [p0, p1, p2]
+        is_tanf_enrolled: true
+        receives_housing_assistance: false
+    households:
+      home:
+        members: [p0, p1, p2]
+        state_code: MA
+  output:
+    ct_tfa: 0
+
+- name: July to December earnings entered as annual pay are spread evenly
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0:
+        age: 35
+        employment_income_before_lsr: 30000
+      p1:
+        age: 5
+      p2:
+        age: 5
+    spm_units:
+      unit:
+        members: [p0, p1, p2]
+        is_tanf_enrolled: true
+        receives_housing_assistance: false
+    households:
+      home:
+        members: [p0, p1, p2]
+        state_code: CT
+  output:
+    ct_tfa: 5446
+
+- name: July to December earnings entered monthly, six full and six reduced grants
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0:
+        age: 35
+        tanf_gross_earned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 5000
+          2026-08: 5000
+          2026-09: 5000
+          2026-10: 5000
+          2026-11: 5000
+          2026-12: 5000
+      p1:
+        age: 5
+      p2:
+        age: 5
+    spm_units:
+      unit:
+        members: [p0, p1, p2]
+        is_tanf_enrolled: true
+        receives_housing_assistance: false
+    households:
+      home:
+        members: [p0, p1, p2]
+        state_code: CT
+  output:
+    ct_tfa: 9838
+
+- name: Only the first family entered prior enrollment
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pa0:
+        age: 35
+        tanf_gross_earned_income:
+          2025-10: 2500
+          2025-11: 2500
+          2025-12: 2500
+          2026-01: 2500
+          2026-02: 2500
+          2026-03: 2500
+          2026-04: 2500
+          2026-05: 2500
+          2026-06: 2500
+          2026-07: 2500
+          2026-08: 2500
+          2026-09: 2500
+          2026-10: 2500
+          2026-11: 2500
+          2026-12: 2500
+      pa1:
+        age: 5
+      pa2:
+        age: 5
+      pb0:
+        age: 35
+        tanf_gross_earned_income:
+          2026-01: 2500
+          2026-02: 2500
+          2026-03: 2500
+          2026-04: 2500
+          2026-05: 2500
+          2026-06: 2500
+          2026-07: 2500
+          2026-08: 2500
+          2026-09: 2500
+          2026-10: 2500
+          2026-11: 2500
+          2026-12: 2500
+      pb1:
+        age: 5
+      pb2:
+        age: 5
+    spm_units:
+      aunit:
+        members: [pa0, pa1, pa2]
+        is_tanf_enrolled:
+          2025-10: true
+          2025-11: true
+          2025-12: true
+          2026: true
+        receives_housing_assistance: false
+      bunit:
+        members: [pb0, pb1, pb2]
+        is_tanf_enrolled: true
+        receives_housing_assistance: false
+    households:
+      ahome:
+        members: [pa0, pa1, pa2]
+        state_code:
+          2025: CT
+          2026: CT
+      bhome:
+        members: [pb0, pb1, pb2]
+        state_code: CT
+  output:
+    ct_tfa: [2701, 5446]
+
+- name: Pay falls in August after the aid has ended
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a0:
+        age: 35
+        tanf_gross_earned_income:
+          2026-01: 2500
+          2026-02: 2500
+          2026-03: 2500
+          2026-04: 2500
+          2026-05: 2500
+          2026-06: 2500
+          2026-07: 2500
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+      a1:
+        age: 5
+      a2:
+        age: 5
+      b0:
+        age: 35
+        tanf_gross_earned_income:
+          2026-01: 2500
+          2026-02: 2500
+          2026-03: 2500
+          2026-04: 2500
+          2026-05: 2500
+          2026-06: 2500
+          2026-07: 2500
+          2026-08: 1342.99
+          2026-09: 1342.99
+          2026-10: 1342.99
+          2026-11: 1342.99
+          2026-12: 1342.99
+      b1:
+        age: 5
+      b2:
+        age: 5
+      c0:
+        age: 35
+        tanf_gross_earned_income:
+          2026-01: 2500
+          2026-02: 2500
+          2026-03: 2500
+          2026-04: 2500
+          2026-05: 2500
+          2026-06: 2500
+          2026-07: 2500
+          2026-08: 1343
+          2026-09: 1343
+          2026-10: 1343
+          2026-11: 1343
+          2026-12: 1343
+      c1:
+        age: 5
+      c2:
+        age: 5
+      d0:
+        age: 35
+        tanf_gross_earned_income:
+          2026-01: 2500
+          2026-02: 2500
+          2026-03: 2500
+          2026-04: 2500
+          2026-05: 2500
+          2026-06: 2500
+          2026-07: 2500
+          2026-08: 2000
+          2026-09: 2000
+          2026-10: 2000
+          2026-11: 2000
+          2026-12: 2000
+      d1:
+        age: 5
+      d2:
+        age: 5
+    spm_units:
+      aunit:
+        members: [a0, a1, a2]
+        is_tanf_enrolled: true
+        receives_housing_assistance: false
+      bunit:
+        members: [b0, b1, b2]
+        is_tanf_enrolled: true
+        receives_housing_assistance: false
+      cunit:
+        members: [c0, c1, c2]
+        is_tanf_enrolled: true
+        receives_housing_assistance: false
+      dunit:
+        members: [d0, d1, d2]
+        is_tanf_enrolled: true
+        receives_housing_assistance: false
+    households:
+      ahome:
+        members: [a0, a1, a2]
+        state_code: CT
+      bhome:
+        members: [b0, b1, b2]
+        state_code: CT
+      chome:
+        members: [c0, c1, c2]
+        state_code: CT
+      dhome:
+        members: [d0, d1, d2]
+        state_code: CT
+  output:
+    # $5,446 through June, nothing in July. A new application needs less than
+    # $1,253 after the $90 deduction. Then five more grants of $915.
+    ct_tfa: [10021, 10021, 5446, 5446]
+
+- name: Months across the new year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a0:
+        age: 35
+        tanf_gross_earned_income:
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 2500
+          2025-11: 2500
+          2025-12: 2500
+          2026-01: 2500
+          2026-02: 2500
+          2026-03: 2500
+          2026-04: 2500
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+      a1:
+        age: 5
+      a2:
+        age: 5
+      b0:
+        age: 35
+        tanf_gross_earned_income:
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 0
+          2025-11: 5200
+          2025-12: 2400
+          2026-01: 2400
+          2026-02: 2400
+          2026-03: 2400
+          2026-04: 2400
+          2026-05: 2400
+          2026-06: 2400
+          2026-07: 2400
+          2026-08: 2400
+          2026-09: 2400
+          2026-10: 2400
+          2026-11: 2400
+          2026-12: 2400
+      b1:
+        age: 5
+      b2:
+        age: 5
+      c0:
+        age: 35
+        tanf_gross_earned_income:
+          2025-07: 2500
+          2025-08: 2500
+          2025-09: 2500
+          2025-10: 2500
+          2025-11: 2500
+          2025-12: 2500
+          2026-01: 2500
+          2026-02: 2500
+          2026-03: 2500
+          2026-04: 2500
+          2026-05: 2500
+          2026-06: 2500
+          2026-07: 2500
+          2026-08: 2500
+          2026-09: 2500
+          2026-10: 2500
+          2026-11: 2500
+          2026-12: 2500
+      c1:
+        age: 5
+      c2:
+        age: 5
+      d0:
+        age: 35
+        tanf_gross_earned_income:
+          2025-07: 2500
+          2025-08: 2500
+          2025-09: 2500
+          2025-10: 2500
+          2025-11: 2500
+          2025-12: 2500
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+      d1:
+        age: 5
+      d2:
+        age: 5
+    spm_units:
+      aunit:
+        members: [a0, a1, a2]
+        is_tanf_enrolled:
+          2025-07: true
+          2025-08: true
+          2025-09: true
+          2025-10: true
+          2025-11: true
+          2025-12: true
+          2026: true
+        receives_housing_assistance: false
+      bunit:
+        members: [b0, b1, b2]
+        is_tanf_enrolled:
+          2025-07: true
+          2025-08: true
+          2025-09: true
+          2025-10: true
+          2025-11: true
+          2025-12: true
+          2026: true
+        receives_housing_assistance: false
+      cunit:
+        members: [c0, c1, c2]
+        is_tanf_enrolled:
+          2025-07: true
+          2025-08: true
+          2025-09: true
+          2025-10: true
+          2025-11: true
+          2025-12: true
+          2026: true
+        receives_housing_assistance: false
+      dunit:
+        members: [d0, d1, d2]
+        is_tanf_enrolled:
+          2025-07: true
+          2025-08: true
+          2025-09: true
+          2025-10: true
+          2025-11: true
+          2025-12: true
+          2026: true
+        receives_housing_assistance: false
+    households:
+      ahome:
+        members: [a0, a1, a2]
+        state_code:
+          2025: CT
+          2026: CT
+      bhome:
+        members: [b0, b1, b2]
+        state_code:
+          2025: CT
+          2026: CT
+      chome:
+        members: [c0, c1, c2]
+        state_code:
+          2025: CT
+          2026: CT
+      dhome:
+        members: [d0, d1, d2]
+        state_code:
+          2025: CT
+          2026: CT
+  output:
+    # April is the seventh month and the last one with pay: 2 x $893 + 9 x $915.
+    # The second family passed the $5,109 limit in November 2025. The others
+    # used up six months in December, and the last one has no pay this year.
+    ct_tfa: [10021, 0, 0, 10936]

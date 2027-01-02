@@ -1,0 +1,19 @@
+Source: https://content.dcf.ks.gov/ees/KEESM/Appendix/F-5_TABLEII-TAFSharedLiving.htm
+Retrieved: 2026-11-30
+SHA256 (source HTML): b2414b052079154671f30612b8ccbfa892dc1fe0f8f403b08689428227980f07
+Extraction: HTML table and explanatory text, with whitespace normalized.
+
+TABLE II TAF SHARED LIVING ARRANGEMENTS
+Persons in Plan | I & II | III | IV | V
+100% | 100% | 100% | 100%
+1 | 168 | 170 | 175 | 186
+2 | 263 | 265 | 271 | 284
+3 | 349 | 352 | 359 | 375
+4 | 421 | 425 | 432 | 449
+5 | 487 | 490 | 499 | 517
+6 | 557 | 561 | 571 | 592
+7 | 618 | 622 | 632 | 653
+8 | 679 | 683 | 693 | 714
+For each additional person, add $61 to the100% column.
+
+Table II - This table represents 100% of the basic allowance plus a percentage reduction of the shelter allowance of 60% for one, 50% for two, 40% for three, 35% for four, 30% for five, and 20% for six or more persons in the assistance plan. This table shall be used in all TAF cases when there is a shared living arrangement with one or more persons residing in the home and not included in the budget plan. For exceptions see Table I, items (2), (3), and (4)..

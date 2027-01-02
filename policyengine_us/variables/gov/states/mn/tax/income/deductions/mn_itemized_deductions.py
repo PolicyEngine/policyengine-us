@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.expense.tax_unit.mortgage_interest_structure import (
+    mortgage_interest_within_caps,
+)
 
 
 class mn_itemized_deductions(Variable):
@@ -21,6 +24,10 @@ class mn_itemized_deductions(Variable):
         # instructions (every expense allowed as an other miscellaneous one)
         # PDF pages 1, 8-9
         "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1sa-26.pdf#page=1",
+        # 2018 Schedule M1SA, mortgage interest and Worksheet for Line 28
+        # PDF pages 4, 8
+        "https://www.revisor.mn.gov/statutes/2019/cite/290.993",
+        "https://www.revenue.state.mn.us/sites/default/files/2021-11/m1sa_18.pdf#page=4",
     )
     defined_for = StateCode.MN
 
@@ -42,6 +49,15 @@ class mn_itemized_deductions(Variable):
             itm_deds_less_salt = itm_deds_less_salt - add(
                 tax_unit, period, disallowed_interest
             )
+        if period.start.year == 2018:
+            # Section 290.993 retains the pre-TCJA limit for interest and points.
+            federal_interest = tax_unit("deductible_mortgage_interest_tax_unit", period)
+            state_interest = mortgage_interest_within_caps(
+                tax_unit, period, parameters, exclude_post_tcja_cap=True
+            )
+            itm_deds_less_salt = itm_deds_less_salt + (
+                state_interest - federal_interest
+            )
         property_taxes = tax_unit("mn_property_tax_deduction", period)
         charity_adjustment = tax_unit("mn_charitable_deduction", period) - tax_unit(
             "charitable_deduction", period
@@ -61,8 +77,14 @@ class mn_itemized_deductions(Variable):
         federal_educator_expenses = tax_unit(
             "itemized_educator_expense_deduction", period
         )
+        # From 2018 Minnesota keeps miscellaneous deductions that federal law
+        # suspends (2018 M1SA lines 19-24; Minn. Stat. 290.0122, subd. 7).
+        federal_misc = tax_unit("misc_deduction", period)
+        mn_misc = tax_unit("mn_misc_deduction", period)
         mn_itm_deds = (
             itm_deds_less_salt
+            - federal_misc
+            + mn_misc
             - federal_casualty_loss
             + mn_casualty_loss
             - federal_medical
@@ -119,4 +141,10 @@ class mn_itemized_deductions(Variable):
             excess_agi = max_(0, agi - lower_reduction_threshold)
             main_reduction_amount = lower_reduction_rate * excess_agi
             reduction = min_(alternate_reduction_amount, main_reduction_amount)
+            if p.reduction.limited_to_standard_deduction:
+                # 2018 Minn. Stat. 290.0131, subd. 12(a), and M1SA line 28
+                # worksheet, steps 12-17: the reduction stops at the
+                # standard deduction.
+                standard_deduction = tax_unit("mn_standard_deduction", period)
+                reduction = min_(reduction, max_(0, mn_itm_deds - standard_deduction))
         return max_(0, mn_itm_deds - reduction)

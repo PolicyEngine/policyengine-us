@@ -1,0 +1,236 @@
+# 2025 Form 1, line 16a. The model uses 12% of the rent share.
+# $5,600 × 20% = $1,120, giving $134.40 ($136 in the state's table).
+- name: Rent with heat alone supplies the entire school credit base.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    age: 45
+    employment_income: 52_000
+    wi_property_tax_credit_rent_with_heat: 5_600
+  output:
+    wi_property_tax_credit_rent_inputs_available: false
+    wi_property_tax_credit_rent_constituting_property_taxes: 1_120.0000
+    wi_property_tax_credit: 134.4000
+
+- name: Matching total rent counts the same payment once.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    age: 45
+    employment_income: 52_000
+    rent: 5_600
+    wi_property_tax_credit_rent_with_heat: 5_600
+  output:
+    wi_property_tax_credit_rent_constituting_property_taxes: 1_120.0000
+    wi_property_tax_credit: 134.4000
+
+- name: A cent of unclassified rent uses the total.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    age: 45
+    employment_income: 52_000
+    rent: 5_600.01
+    wi_property_tax_credit_rent_with_heat: 5_600
+  output:
+    # $5,600.01 × 20%.
+    wi_property_tax_credit_rent_constituting_property_taxes: 1_120.0020
+
+- name: Rent with heat covers only part of the year.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    age: 45
+    employment_income: 52_000
+    rent: 8_000
+    wi_property_tax_credit_rent_with_heat: 5_600
+  output:
+    # $8,000 × 20%.
+    wi_property_tax_credit_rent_constituting_property_taxes: 1_600.0000
+
+- name: Zero rent with heat and no total gives zero.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    wi_property_tax_credit_rent_with_heat: 0
+  output:
+    wi_property_tax_credit_rent_constituting_property_taxes: 0.0000
+
+- name: Zero rent with heat leaves positive rent unclassified.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    rent: 6_000
+    wi_property_tax_credit_rent_with_heat: 0
+  output:
+    # $6,000 × 20%.
+    wi_property_tax_credit_rent_constituting_property_taxes: 1_200.0000
+
+- name: Joint filers each enter one kind of rent.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 45
+        employment_income: 52_000
+        wi_property_tax_credit_rent_without_heat: 5_400
+      spouse:
+        age: 44
+        employment_income: 52_000
+        wi_property_tax_credit_rent_with_heat: 5_600
+    tax_units:
+      joint:
+        members: [filer, spouse]
+        filing_status: JOINT
+    households:
+      home:
+        members: [filer, spouse]
+        state_code: WI
+  output:
+    # $5,400 × 25% + $5,600 × 20% = $2,470. Credit = $2,470 × 12%.
+    wi_property_tax_credit_rent_constituting_property_taxes: 2_470.0000
+    wi_property_tax_credit: 296.4000
+
+# Schedule H, lines 14a-14d. At $10,000 of income subtract
+# ($10,000 - $8,060) × 8.785% = $170.429 before applying 80%.
+- name: Homestead counts rent with heat alone.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    wi_homestead_eligible: true
+    wi_homestead_income: 10_000
+    wi_property_tax_credit_rent_with_heat: 5_600
+  output:
+    # $5,600 × 20% = $1,120. ($1,120 - $170.429) × 80%.
+    wi_homestead_property_tax: 1_120.0000
+    wi_homestead_credit: 759.6568
+
+- name: Homestead counts rent without heat alone.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    wi_homestead_eligible: true
+    wi_homestead_income: 10_000
+    wi_property_tax_credit_rent_without_heat: 5_600
+  output:
+    # $5,600 × 25% = $1,400. ($1,400 - $170.429) × 80%.
+    wi_homestead_property_tax: 1_400.0000
+    wi_homestead_credit: 983.6568
+
+- name: Matching total rent preserves the 25 percent homestead share.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    wi_homestead_eligible: true
+    wi_homestead_income: 10_000
+    rent: 5_600
+    wi_property_tax_credit_rent_without_heat: 5_600
+  output:
+    wi_homestead_property_tax: 1_400.0000
+    wi_homestead_credit: 983.6568
+
+- name: A dollar short of total rent keeps the homestead estimate.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    wi_homestead_eligible: true
+    wi_homestead_income: 10_000
+    rent: 5_600
+    wi_property_tax_credit_rent_without_heat: 5_599
+  output:
+    # $5,600 × 20%.
+    wi_homestead_property_tax: 1_120.0000
+
+- name: Both credits estimate from unclassified rent.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    age: 45
+    employment_income: 52_000
+    rent: 6_000
+  output:
+    # $6,000 × 20% = $1,200. School credit = $1,200 × 12%.
+    wi_property_tax_credit_rent_constituting_property_taxes: 1_200.0000
+    wi_property_tax_credit: 144.0000
+    wi_homestead_property_tax: 1_200.0000
+
+# Apply the same shares independently to the three returns above.
+- name: With heat, unclassified and joint returns together.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      single:
+        age: 45
+        employment_income: 52_000
+        wi_property_tax_credit_rent_with_heat: 5_600
+      unknown:
+        age: 45
+        employment_income: 52_000
+        rent: 6_000
+      filer:
+        age: 45
+        employment_income: 52_000
+        wi_property_tax_credit_rent_without_heat: 5_400
+      spouse:
+        age: 44
+        employment_income: 52_000
+        wi_property_tax_credit_rent_with_heat: 5_600
+    tax_units:
+      first: {members: [single]}
+      second: {members: [unknown]}
+      third: {members: [filer, spouse], filing_status: JOINT}
+    households:
+      one: {members: [single], state_code: WI}
+      two: {members: [unknown], state_code: WI}
+      three: {members: [filer, spouse], state_code: WI}
+  output:
+    wi_property_tax_credit_rent_constituting_property_taxes: [1_120.0000, 1_200.0000, 2_470.0000]
+    wi_property_tax_credit: [134.4000, 144.0000, 296.4000]
+    wi_homestead_property_tax: [1_120.0000, 1_200.0000, 2_470.0000]
+
+- name: Joint, unclassified and with heat returns in reverse order.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 45
+        employment_income: 52_000
+        wi_property_tax_credit_rent_without_heat: 5_400
+      spouse:
+        age: 44
+        employment_income: 52_000
+        wi_property_tax_credit_rent_with_heat: 5_600
+      unknown:
+        age: 45
+        employment_income: 52_000
+        rent: 6_000
+      single:
+        age: 45
+        employment_income: 52_000
+        wi_property_tax_credit_rent_with_heat: 5_600
+    tax_units:
+      first: {members: [filer, spouse], filing_status: JOINT}
+      second: {members: [unknown]}
+      third: {members: [single]}
+    households:
+      one: {members: [filer, spouse], state_code: WI}
+      two: {members: [unknown], state_code: WI}
+      three: {members: [single], state_code: WI}
+  output:
+    wi_property_tax_credit_rent_constituting_property_taxes: [2_470.0000, 1_200.0000, 1_120.0000]
+    wi_property_tax_credit: [296.4000, 144.0000, 134.4000]
+    wi_homestead_property_tax: [2_470.0000, 1_200.0000, 1_120.0000]

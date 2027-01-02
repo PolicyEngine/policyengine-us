@@ -387,6 +387,19 @@
       false, true, false, true, false, true, false, true, false, true, false, true, false,
       true, false, true, false, true, false, true, false, true, false, true, false]
 
+- name: Florida counts the cents of net income in the test, and Texas rounds them
+  # The limit is $1,330 for one person from October 2026. Florida's rule keeps cents
+  # "at each level" until 30 percent of net income is taken.
+  period: 2026-11
+  input:
+    snap_unit_size: [1, 1, 1]
+    state_code: {2026: [FL, FL, TX]}
+    snap_gross_income: [1_547, 1_547.30, 1_547.30]
+    snap_deductions: [217, 217, 217]
+  output:
+    # 1,330, 1,330.30, and 1,330.30 rounded to 1,330
+    meets_snap_net_income_test: [true, false, true]
+
 - name: Net income less than half a cent over the limit counts as at the limit
   # Adding amounts stored in single precision can leave a fraction of a cent. The
   # limit is $1,305 for one person.

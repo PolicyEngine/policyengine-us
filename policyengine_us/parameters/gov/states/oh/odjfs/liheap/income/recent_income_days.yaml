@@ -1,0 +1,13 @@
+description: Ohio considers income over this number of days, as an alternative to the last 12 months, under the Home Energy Assistance Program.
+values:
+  2025-07-01: 30
+
+metadata:
+  unit: day
+  period: year
+  label: Ohio HEAP recent income period
+  reference:
+    - title: Ohio Energy Assistance Programs Application, July 2025-May 2026, documents needed ("previous 30 days or 12 months")
+      href: https://www.clevelandohio.gov/sites/clevelandohio/files/aging/Home%20repair%20Applications/2025-2026_HEAP_application_B_W.pdf#page=1
+    - title: Ohio 2026-2027 Energy Assistance Programs Guidelines, section E-2 ("Lowest poverty level for either 30-day or 12-month period")
+      href: https://liheapch.acf.gov/docs/2027/manuals/OH_PolicyManual_2027.pdf#page=6

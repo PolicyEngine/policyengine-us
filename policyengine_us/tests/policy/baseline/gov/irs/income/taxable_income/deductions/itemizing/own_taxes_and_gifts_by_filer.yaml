@@ -1,0 +1,2396 @@
+- name: Younger spouse pays 8000 tax and gives 0 with wages of 0
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 21, employment_income: 190000, charitable_cash_donations: 32000}
+      second: {age: 17, real_estate_taxes: 8000}
+    marital_units:
+      pair: {members: [head, second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: JOINT, state_and_local_sales_or_income_tax: 1600}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    income_tax: 22254
+    dependent_income_tax: [0, 0]
+
+- name: Younger spouse pays 0 tax and gives 30000 with wages of 0
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 21, employment_income: 190000, charitable_cash_donations: 32000}
+      second: {age: 17, charitable_cash_donations: 30000}
+    marital_units:
+      pair: {members: [head, second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: JOINT, state_and_local_sales_or_income_tax: 1600}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    income_tax: 17414
+    dependent_income_tax: [0, 0]
+
+- name: Younger spouse pays 8000 tax and gives 30000 with wages of 0
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 21, employment_income: 190000, charitable_cash_donations: 32000}
+      second: {age: 17, real_estate_taxes: 8000, charitable_cash_donations: 30000}
+    marital_units:
+      pair: {members: [head, second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: JOINT, state_and_local_sales_or_income_tax: 1600}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    income_tax: 15654
+    dependent_income_tax: [0, 0]
+
+- name: Younger spouse pays 8000 tax and gives 30000 with wages of 35000
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 21, employment_income: 155000, charitable_cash_donations: 32000}
+      second: {age: 17, employment_income: 35000, real_estate_taxes: 8000, charitable_cash_donations: 30000}
+    marital_units:
+      pair: {members: [head, second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: JOINT, state_and_local_sales_or_income_tax: 1600}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    income_tax: 9044
+    dependent_income_tax: [0, 3968]
+
+- name: Minor parent pays 7000 and child pays 0 and gives 0
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 17, employment_income: 190000, real_estate_taxes: 7000, charitable_cash_donations: 30000}
+      second: {age: 1}
+    marital_units:
+      head: {members: [head]}
+      second: {members: [second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 1500, adjusted_gross_income: 190000}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    income_tax: 25209
+    dependent_income_tax: [35138.5, 0]
+
+- name: Minor parent pays 0 and child pays 3500 and gives 4100
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 17, employment_income: 190000, charitable_cash_donations: 30000}
+      second: {age: 1, real_estate_taxes: 3500, charitable_cash_donations: 4100}
+    marital_units:
+      head: {members: [head]}
+      second: {members: [second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 1500, adjusted_gross_income: 190000}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    income_tax: 25065
+    dependent_income_tax: [35138.5, 0]
+
+- name: Minor parent pays 8000 and child pays 1000 and gives 3000
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 17, employment_income: 190000, real_estate_taxes: 8000, charitable_cash_donations: 30000}
+      second: {age: 1, real_estate_taxes: 1000, charitable_cash_donations: 3000}
+    marital_units:
+      head: {members: [head]}
+      second: {members: [second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 1500, adjusted_gross_income: 190000}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    income_tax: 24129
+    dependent_income_tax: [35138.5, 0]
+
+- name: Younger spouse pays 8000 tax and gives 0 with wages of 0 with entered roles
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 21, employment_income: 190000, charitable_cash_donations: 32000, tax_unit_role_input: HEAD}
+      second: {age: 17, real_estate_taxes: 8000, tax_unit_role_input: SPOUSE}
+    marital_units:
+      pair: {members: [head, second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: JOINT, state_and_local_sales_or_income_tax: 1600}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    income_tax: 22754
+    dependent_income_tax: [0, 0]
+
+- name: Younger spouse pays 0 tax and gives 30000 with wages of 0 with entered roles
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 21, employment_income: 190000, charitable_cash_donations: 32000, tax_unit_role_input: HEAD}
+      second: {age: 17, charitable_cash_donations: 30000, tax_unit_role_input: SPOUSE}
+    marital_units:
+      pair: {members: [head, second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: JOINT, state_and_local_sales_or_income_tax: 1600}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    income_tax: 17914
+    dependent_income_tax: [0, 0]
+
+- name: Younger spouse pays 8000 tax and gives 30000 with wages of 0 with entered roles
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 21, employment_income: 190000, charitable_cash_donations: 32000, tax_unit_role_input: HEAD}
+      second: {age: 17, real_estate_taxes: 8000, charitable_cash_donations: 30000, tax_unit_role_input: SPOUSE}
+    marital_units:
+      pair: {members: [head, second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: JOINT, state_and_local_sales_or_income_tax: 1600}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    income_tax: 16154
+    dependent_income_tax: [0, 0]
+
+- name: Younger spouse pays 8000 tax and gives 30000 with wages of 35000 with entered roles
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 21, employment_income: 155000, charitable_cash_donations: 32000, tax_unit_role_input: HEAD}
+      second: {age: 17, employment_income: 35000, real_estate_taxes: 8000, charitable_cash_donations: 30000, tax_unit_role_input: SPOUSE}
+    marital_units:
+      pair: {members: [head, second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: JOINT, state_and_local_sales_or_income_tax: 1600}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    income_tax: 16154
+    dependent_income_tax: [0, 0]
+
+- name: Minor parent pays 7000 and child pays 0 and gives 0 with entered roles
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 17, employment_income: 190000, real_estate_taxes: 7000, charitable_cash_donations: 30000, tax_unit_role_input: HEAD}
+      second: {age: 1, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      head: {members: [head]}
+      second: {members: [second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 1500, adjusted_gross_income: 190000}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    income_tax: 25709
+    dependent_income_tax: [0, 0]
+
+- name: Minor parent pays 0 and child pays 3500 and gives 4100 with entered roles
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 17, employment_income: 190000, charitable_cash_donations: 30000, tax_unit_role_input: HEAD}
+      second: {age: 1, real_estate_taxes: 3500, charitable_cash_donations: 4100, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      head: {members: [head]}
+      second: {members: [second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 1500, adjusted_gross_income: 190000}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    income_tax: 27389
+    dependent_income_tax: [0, 0]
+
+- name: Minor parent pays 8000 and child pays 1000 and gives 3000 with entered roles
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 17, employment_income: 190000, real_estate_taxes: 8000, charitable_cash_donations: 30000, tax_unit_role_input: HEAD}
+      second: {age: 1, real_estate_taxes: 1000, charitable_cash_donations: 3000, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      head: {members: [head]}
+      second: {members: [second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 1500, adjusted_gross_income: 190000}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    income_tax: 25469
+    dependent_income_tax: [0, 0]
+
+- name: Minor parent without income keeps property tax
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 17, real_estate_taxes: 8000, charitable_cash_donations: 20000}
+      second: {age: 1}
+    marital_units:
+      head: {members: [head]}
+      second: {members: [second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 1600}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    salt: 9600
+
+- name: Minor alone pays tax once on 400000
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 17, employment_income: 400000}
+    marital_units:
+      head: {members: [head]}
+    tax_units:
+      unit: {members: [head], filing_status: SINGLE, state_and_local_sales_or_income_tax: 1600}
+    households:
+      home: {members: [head], state_name: TX}
+  output:
+    income_tax: 0
+    dependent_income_tax: [105264.75]
+
+- name: Minor alone pays tax once on 260000
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 17, employment_income: 260000}
+    marital_units:
+      head: {members: [head]}
+    tax_units:
+      unit: {members: [head], filing_status: SINGLE, state_and_local_sales_or_income_tax: 1600}
+    households:
+      home: {members: [head], state_name: TX}
+  output:
+    income_tax: 0
+    dependent_income_tax: [56264.75]
+
+- name: Adult parent excludes child payments
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 39, employment_income: 202951, real_estate_taxes: 3060, charitable_cash_donations: 35543}
+      second: {age: 9, real_estate_taxes: 2543, charitable_cash_donations: 3373}
+    marital_units:
+      head: {members: [head]}
+      second: {members: [second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 1366}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    income_tax: 28614.68
+    dependent_income_tax: [0, 0]
+
+- name: Unrelated families apply different payer rules in the same calculation
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 21, employment_income: 190000, charitable_cash_donations: 32000}
+      second: {age: 17, real_estate_taxes: 8000}
+      other_head: {age: 39, employment_income: 202951, real_estate_taxes: 3060, charitable_cash_donations: 35543}
+      other_second: {age: 9, real_estate_taxes: 2543, charitable_cash_donations: 3373}
+    marital_units:
+      pair: {members: [head, second]}
+      other_head: {members: [other_head]}
+      other_second: {members: [other_second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: JOINT, state_and_local_sales_or_income_tax: 1600}
+      other_unit: {members: [other_head, other_second], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 1366}
+    households:
+      home: {members: [head, second], state_name: TX}
+      other_home: {members: [other_head, other_second], state_name: TX}
+  output:
+    income_tax: [22254, 28614.68]
+    dependent_income_tax: [0, 0, 0, 0]
+
+- name: A missing joint filer keeps payments even without a shared marriage
+  period: 2024
+  input:
+    people:
+      head: {age: 21}
+      second: {age: 17, real_estate_taxes: 8000, charitable_cash_donations: 30000}
+    marital_units:
+      first: {members: [head]}
+      other: {members: [second]}
+    tax_units:
+      unit: {members: [head, second], filing_status: JOINT, adjusted_gross_income: 190000, state_and_local_sales_or_income_tax: 1600}
+    households:
+      home: {members: [head, second], state_name: TX}
+  output:
+    salt: 9600
+    charitable_deduction: 30000
+
+- name: A shared marriage protects a missing spouse only within the same return
+  period: 2024
+  input:
+    people:
+      a: {age: 21}
+      b: {age: 17, real_estate_taxes: 8000, charitable_cash_donations: 30000}
+      c: {age: 21}
+      d: {age: 17, real_estate_taxes: 8000, charitable_cash_donations: 30000}
+      e: {age: 40}
+    marital_units:
+      together: {members: [a, b]}
+      apart: {members: [c, d]}
+      other: {members: [e]}
+    tax_units:
+      first: {members: [a, b], filing_status: SEPARATE, adjusted_gross_income: 190000, state_and_local_sales_or_income_tax: 1600}
+      second: {members: [c], filing_status: SEPARATE, adjusted_gross_income: 190000, state_and_local_sales_or_income_tax: 1600}
+      third: {members: [e, d], filing_status: HEAD_OF_HOUSEHOLD, adjusted_gross_income: 190000, state_and_local_sales_or_income_tax: 1600}
+    households:
+      home: {members: [a, b, c, d, e], state_name: TX}
+  output:
+    salt: [9600, 1600, 1600]
+    charitable_deduction: [30000, 0, 0]
+
+- name: Only filer payments reach the SALT cap at 8399.99 of property tax
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head: {age: 39, employment_income: 190000, real_estate_taxes: 8399.99}
+      child: {age: 16, is_tax_unit_dependent: true, real_estate_taxes: 2000}
+    tax_units:
+      unit: {members: [head, child], state_and_local_sales_or_income_tax: 1600}
+    households:
+      home: {members: [head, child], state_name: TX}
+  output:
+    salt: 9999.99
+    salt_deduction: 9999.99
+
+- name: Only filer payments reach the SALT cap at 8400 of property tax
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head: {age: 39, employment_income: 190000, real_estate_taxes: 8400}
+      child: {age: 17, is_tax_unit_dependent: true, real_estate_taxes: 2000}
+    tax_units:
+      unit: {members: [head, child], state_and_local_sales_or_income_tax: 1600}
+    households:
+      home: {members: [head, child], state_name: TX}
+  output:
+    salt: 10000
+    salt_deduction: 10000
+
+- name: Only filer payments reach the SALT cap at 8400.01 of property tax
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head: {age: 39, employment_income: 190000, real_estate_taxes: 8400.01}
+      child: {age: 18, is_tax_unit_dependent: true, real_estate_taxes: 2000}
+    tax_units:
+      unit: {members: [head, child], state_and_local_sales_or_income_tax: 1600}
+    households:
+      home: {members: [head, child], state_name: TX}
+  output:
+    salt: 10000.01
+    salt_deduction: 10000
+
+- name: TX counts only the spouses’ real estate taxes with inferred roles alone
+  period: 2024
+  input:
+    people:
+      head: {age: 40, employment_income: 80_000, real_estate_taxes: 5_000}
+      spouse: {age: 39, employment_income: 70_000}
+      dependent: {age: 75, real_estate_taxes: 3_000}
+    marital_units:
+      couple: {members: [head, spouse]}
+      dependent: {members: [dependent]}
+    tax_units:
+      unit: {members: [head, spouse, dependent], state_and_local_sales_or_income_tax: 1_600}
+    households:
+      home: {members: [head, spouse, dependent], state_name: TX}
+  output:
+    # 26 CFR 1.164-1: $1,600 + $5,000, excluding the dependent’s $3,000.
+    salt: 6_600
+
+- name: TX counts only the spouses’ real estate taxes with inferred roles beside another return
+  period: 2024
+  input:
+    people:
+      head: {age: 40, employment_income: 80_000, real_estate_taxes: 5_000}
+      spouse: {age: 39, employment_income: 70_000}
+      dependent: {age: 75, real_estate_taxes: 3_000}
+      other: {age: 45, is_tax_unit_dependent: false}
+    marital_units:
+      couple: {members: [head, spouse]}
+      dependent: {members: [dependent]}
+      other: {members: [other]}
+    tax_units:
+      unit: {members: [head, spouse, dependent], state_and_local_sales_or_income_tax: 1_600}
+      other: {members: [other], state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [head, spouse, dependent], state_name: TX}
+      other: {members: [other], state_name: TX}
+  output:
+    # 26 CFR 1.164-1: $1,600 + $5,000, excluding the dependent’s $3,000.
+    salt: [6_600, 0]
+
+- name: TX counts only the spouses’ real estate taxes with declared roles beside another return
+  period: 2024
+  input:
+    people:
+      head: {age: 40, employment_income: 80_000, tax_unit_role_input: HEAD, real_estate_taxes: 5_000}
+      spouse: {age: 39, employment_income: 70_000, tax_unit_role_input: SPOUSE, real_estate_taxes: 3_000}
+      dependent: {age: 75, tax_unit_role_input: DEPENDENT}
+      other: {age: 45, is_tax_unit_dependent: false}
+    marital_units:
+      couple: {members: [head, spouse]}
+      dependent: {members: [dependent]}
+      other: {members: [other]}
+    tax_units:
+      unit: {members: [head, spouse, dependent], state_and_local_sales_or_income_tax: 1_600}
+      other: {members: [other], state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [head, spouse, dependent], state_name: TX}
+      other: {members: [other], state_name: TX}
+  output:
+    # 26 CFR 1.164-1: $1,600 + $5,000 + $3,000 paid by the spouse.
+    salt: [9_600, 0]
+
+- name: TX keeps payments by a parent supporting a married child and a teen supporting an older relative
+  period: 2026
+  input:
+    people:
+      parent: {age: 60, employment_income: 150_000, charitable_cash_donations: 30_000, real_estate_taxes: 8_000}
+      child: {age: 26}
+      spouse: {age: 25}
+      teen: {age: 17, employment_income: 150_000, charitable_cash_donations: 30_000, real_estate_taxes: 7_000}
+      relative: {age: 63}
+      other: {age: 45, is_tax_unit_dependent: false}
+    marital_units:
+      parent: {members: [parent]}
+      couple: {members: [child, spouse]}
+      teen: {members: [teen]}
+      relative: {members: [relative]}
+      other: {members: [other]}
+    tax_units:
+      parent: {members: [parent, child, spouse], state_and_local_sales_or_income_tax: 1_600}
+      teen: {members: [teen, relative], state_and_local_sales_or_income_tax: 1_600}
+      other: {members: [other], state_and_local_sales_or_income_tax: 0}
+    households:
+      parent: {members: [parent, child, spouse], state_name: TX}
+      teen: {members: [teen, relative], state_name: TX}
+      other: {members: [other], state_name: TX}
+  output:
+    # IRC 170(b)(1)(I): each filer gives $30,000 less a $750 floor.
+    charitable_deduction_before_floor: [30_000, 30_000, 0]
+    charitable_deduction: [29_250, 29_250, 0]
+    salt: [9_600, 8_600, 0]
+
+- name: TX keeps all property taxes when income cannot establish the inferred filers
+  period: 2026
+  input:
+    people:
+      teen: {age: 17, employment_income: 700, real_estate_taxes: 7_000}
+      relative: {age: 63}
+      parent: {age: 60, real_estate_taxes: 8_000}
+      child: {age: 26}
+      spouse: {age: 25}
+      other: {age: 45, is_tax_unit_dependent: false}
+    marital_units:
+      teen: {members: [teen]}
+      relative: {members: [relative]}
+      parent: {members: [parent]}
+      couple: {members: [child, spouse]}
+      other: {members: [other]}
+    tax_units:
+      teen: {members: [teen, relative], state_and_local_sales_or_income_tax: 1_600}
+      parent: {members: [parent, child, spouse], state_and_local_sales_or_income_tax: 1_600}
+      other: {members: [other], state_and_local_sales_or_income_tax: 0}
+    households:
+      teen: {members: [teen, relative], state_name: TX}
+      parent: {members: [parent, child, spouse], state_name: TX}
+      other: {members: [other], state_name: TX}
+  output:
+    salt: [8_600, 9_600, 0]
+
+- name: TX excludes a child's tax whatever the child of 16 earns
+  period: 2024
+  input:
+    people:
+      h1: {age: 40, employment_income: 20_000}
+      s1: {age: 39, employment_income: 10_000}
+      r1: {age: 16, employment_income: 29_999.99, real_estate_taxes: 3_000}
+      h2: {age: 40, employment_income: 20_000}
+      s2: {age: 39, employment_income: 10_000}
+      r2: {age: 16, employment_income: 30_000, real_estate_taxes: 3_000}
+      h3: {age: 40, employment_income: 20_000}
+      s3: {age: 39, employment_income: 10_000}
+      r3: {age: 16, employment_income: 30_000.01, real_estate_taxes: 3_000}
+      other: {age: 45, is_tax_unit_dependent: false}
+    marital_units:
+      couple1: {members: [h1, s1]}
+      r1: {members: [r1]}
+      couple2: {members: [h2, s2]}
+      r2: {members: [r2]}
+      couple3: {members: [h3, s3]}
+      r3: {members: [r3]}
+      other: {members: [other]}
+    tax_units:
+      below: {members: [h1, s1, r1], state_and_local_sales_or_income_tax: 1_600}
+      equal: {members: [h2, s2, r2], state_and_local_sales_or_income_tax: 1_600}
+      above: {members: [h3, s3, r3], state_and_local_sales_or_income_tax: 1_600}
+      other: {members: [other], state_and_local_sales_or_income_tax: 0}
+    households:
+      below: {members: [h1, s1, r1], state_name: TX}
+      equal: {members: [h2, s2, r2], state_name: TX}
+      above: {members: [h3, s3, r3], state_name: TX}
+      other: {members: [other], state_name: TX}
+  output:
+    # A qualifying child may have any amount of pay (26 USC 152(c)), and the
+    # child's tax is never the couple's (26 CFR 1.164-1).
+    salt: [1_600, 1_600, 1_600, 0]
+
+- name: TX excludes a grown child's tax only below the spouses’ combined income to the cent
+  period: 2024
+  input:
+    people:
+      h1: {age: 40, employment_income: 20_000}
+      s1: {age: 39, employment_income: 10_000}
+      r1: {age: 30, employment_income: 29_999.99, real_estate_taxes: 3_000}
+      h2: {age: 40, employment_income: 20_000}
+      s2: {age: 39, employment_income: 10_000}
+      r2: {age: 30, employment_income: 30_000, real_estate_taxes: 3_000}
+      h3: {age: 40, employment_income: 20_000}
+      s3: {age: 39, employment_income: 10_000}
+      r3: {age: 30, employment_income: 30_000.01, real_estate_taxes: 3_000}
+      other: {age: 45, is_tax_unit_dependent: false}
+    marital_units:
+      couple1: {members: [h1, s1]}
+      r1: {members: [r1]}
+      couple2: {members: [h2, s2]}
+      r2: {members: [r2]}
+      couple3: {members: [h3, s3]}
+      r3: {members: [r3]}
+      other: {members: [other]}
+    tax_units:
+      below: {members: [h1, s1, r1], state_and_local_sales_or_income_tax: 1_600}
+      equal: {members: [h2, s2, r2], state_and_local_sales_or_income_tax: 1_600}
+      above: {members: [h3, s3, r3], state_and_local_sales_or_income_tax: 1_600}
+      other: {members: [other], state_and_local_sales_or_income_tax: 0}
+    households:
+      below: {members: [h1, s1, r1], state_name: TX}
+      equal: {members: [h2, s2, r2], state_name: TX}
+      above: {members: [h3, s3, r3], state_name: TX}
+      other: {members: [other], state_name: TX}
+  output:
+    # By law all three returns count $1,600. With as much pay as the couple, the
+    # entries leave open who files.
+    salt: [1_600, 4_600, 4_600, 0]
+
+- name: TX keeps the supporting parent's payments when a married child earns more
+  period: 2026
+  input:
+    people:
+      parent: {person_id: 1, age: 46, own_children_in_household: 1, employment_income: 115_000, real_estate_taxes: 7_500, charitable_cash_donations: 36_000}
+      child: {person_id: 2, age: 18, parent_1_id: 1, parent_provides_over_half_of_support: true, employment_income: 120_000}
+      spouse: {person_id: 3, age: 19}
+      other: {person_id: 4, age: 45, is_tax_unit_dependent: false}
+    marital_units:
+      parent: {members: [parent]}
+      couple: {members: [child, spouse]}
+      other: {members: [other]}
+    tax_units:
+      family: {members: [parent, child, spouse], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 1_500}
+      other: {members: [other], filing_status: SINGLE, state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [parent, child, spouse], state_name: TX}
+      other: {members: [other], state_name: TX}
+  output:
+    # The parent owes both taxes and made the entire gift.
+    salt: [9_000, 0]
+    charitable_deduction_before_floor: [36_000, 0]
+
+- name: TX keeps an earning parent's payments without support or filing status inputs in 2015
+  period: 2015
+  input: &earning_parent
+    people:
+      parent: {age: 46, employment_income: 115_000, real_estate_taxes: 6_400, charitable_cash_donations: 30_000}
+      child: {age: 18, employment_income: 120_000}
+      spouse: {age: 19}
+      other: {age: 45, is_tax_unit_dependent: false}
+    marital_units:
+      parent: {members: [parent]}
+      couple: {members: [child, spouse]}
+      other: {members: [other]}
+    tax_units:
+      family: {members: [parent, child, spouse], state_and_local_sales_or_income_tax: 1_500}
+      other: {members: [other], state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [parent, child, spouse], state_name: TX}
+      other: {members: [other], state_name: TX}
+  output:
+    salt: [7_900, 0]
+    charitable_deduction_before_floor: [30_000, 0]
+
+- name: TX keeps an earning parent's payments without support or filing status inputs in 2026
+  period: 2026
+  input: *earning_parent
+  output:
+    salt: [7_900, 0]
+    charitable_deduction_before_floor: [30_000, 0]
+
+- name: TX complete roles distinguish who supports whom when the older parent works
+  period: 2026
+  input:
+    people:
+      parent: {age: 46, employment_income: 3_000, real_estate_taxes: 6_400}
+      child: {age: 25, employment_income: 2_000}
+      spouse: {age: 24, employment_income: 2_000}
+      p1: {age: 46, employment_income: 3_000, real_estate_taxes: 6_400, tax_unit_role_input: HEAD}
+      c1: {age: 25, employment_income: 2_000, tax_unit_role_input: DEPENDENT}
+      s1: {age: 24, employment_income: 2_000, tax_unit_role_input: DEPENDENT}
+      p2: {age: 46, employment_income: 3_000, real_estate_taxes: 6_400, tax_unit_role_input: DEPENDENT}
+      c2: {age: 25, employment_income: 2_000, tax_unit_role_input: HEAD}
+      s2: {age: 24, employment_income: 2_000, tax_unit_role_input: SPOUSE}
+      other: {age: 45, is_tax_unit_dependent: false}
+    marital_units:
+      parent: {members: [parent]}
+      couple: {members: [child, spouse]}
+      p1: {members: [p1]}
+      couple1: {members: [c1, s1]}
+      p2: {members: [p2]}
+      couple2: {members: [c2, s2]}
+      other: {members: [other]}
+    tax_units:
+      inferred: {members: [parent, child, spouse], state_and_local_sales_or_income_tax: 1_500}
+      parent_files: {members: [p1, c1, s1], state_and_local_sales_or_income_tax: 1_500}
+      couple_files: {members: [p2, c2, s2], state_and_local_sales_or_income_tax: 1_500}
+      other: {members: [other], state_and_local_sales_or_income_tax: 0}
+    households:
+      inferred: {members: [parent, child, spouse], state_name: TX}
+      parent_files: {members: [p1, c1, s1], state_name: TX}
+      couple_files: {members: [p2, c2, s2], state_name: TX}
+      other: {members: [other], state_name: TX}
+  output:
+    salt: [7_900, 7_900, 1_500, 0]
+
+- name: TX counts the working teenager's tax when named as head instead of the higher earning parent
+  period: 2026
+  input:
+    people:
+      teen: {age: 17, employment_income: 2_500, real_estate_taxes: 6_400}
+      parent: {age: 63, employment_income: 3_200}
+      filer: {age: 17, employment_income: 2_500, real_estate_taxes: 6_400, tax_unit_role_input: HEAD}
+      dependent: {age: 63, employment_income: 3_200, tax_unit_role_input: DEPENDENT}
+      other: {age: 45, is_tax_unit_dependent: false}
+    marital_units:
+      teen: {members: [teen]}
+      parent: {members: [parent]}
+      filer: {members: [filer]}
+      dependent: {members: [dependent]}
+      other: {members: [other]}
+    tax_units:
+      inferred: {members: [teen, parent], state_and_local_sales_or_income_tax: 1_500}
+      declared: {members: [filer, dependent], state_and_local_sales_or_income_tax: 1_500}
+      other: {members: [other], state_and_local_sales_or_income_tax: 0}
+    households:
+      inferred: {members: [teen, parent], state_name: TX}
+      declared: {members: [filer, dependent], state_name: TX}
+      other: {members: [other], state_name: TX}
+  output:
+    salt: [1_500, 7_900, 0]
+
+- name: TX checks earnings to the cent and age against the head on each return
+  period: 2024
+  input:
+    people:
+      h1: {age: 40, employment_income: 20_000}
+      s1: {age: 39, employment_income: 10_000}
+      r1: {age: 75, real_estate_taxes: 3_000}
+      h2: {age: 40, employment_income: 20_000}
+      s2: {age: 39, employment_income: 10_000}
+      r2: {age: 75, employment_income: 0.01, real_estate_taxes: 3_000}
+      h3: {age: 40, employment_income: 20_000}
+      s3: {age: 39, employment_income: 10_000}
+      r3: {age: 40, employment_income: 3_000, real_estate_taxes: 3_000}
+      h4: {age: 40, employment_income: 20_000}
+      s4: {age: 39, employment_income: 10_000}
+      r4: {age: 39, employment_income: 3_000, real_estate_taxes: 3_000}
+      h5: {age: 40, employment_income: 20_000}
+      s5: {age: 39, employment_income: 10_000}
+      r5: {age: 41, employment_income: 0.02, real_estate_taxes: 3_000}
+      other: {age: 45, is_tax_unit_dependent: false}
+    marital_units:
+      couple1: {members: [h1, s1]}
+      r1: {members: [r1]}
+      couple2: {members: [h2, s2]}
+      r2: {members: [r2]}
+      couple3: {members: [h3, s3]}
+      r3: {members: [r3]}
+      couple4: {members: [h4, s4]}
+      r4: {members: [r4]}
+      couple5: {members: [h5, s5]}
+      r5: {members: [r5]}
+      other: {members: [other]}
+    tax_units:
+      zero: {members: [h1, s1, r1], state_and_local_sales_or_income_tax: 1_600}
+      cent: {members: [h2, s2, r2], state_and_local_sales_or_income_tax: 1_600}
+      same_age: {members: [h3, s3, r3], state_and_local_sales_or_income_tax: 1_600}
+      younger: {members: [h4, s4, r4], state_and_local_sales_or_income_tax: 1_600}
+      older: {members: [h5, s5, r5], state_and_local_sales_or_income_tax: 1_600}
+      other: {members: [other], state_and_local_sales_or_income_tax: 0}
+    households:
+      zero: {members: [h1, s1, r1], state_name: TX}
+      cent: {members: [h2, s2, r2], state_name: TX}
+      same_age: {members: [h3, s3, r3], state_name: TX}
+      younger: {members: [h4, s4, r4], state_name: TX}
+      older: {members: [h5, s5, r5], state_name: TX}
+      other: {members: [other], state_name: TX}
+  output:
+    salt: [1_600, 4_600, 4_600, 1_600, 4_600, 0]
+
+- name: TX keeps both returns calculable with entered filing status in 2013
+  period: 2013
+  input: &entered_status
+    people:
+      parent: {age: 42, employment_income: 120_000, real_estate_taxes: 2_200, charitable_cash_donations: 27_000}
+      child: {age: 18, real_estate_taxes: 1_300, charitable_cash_donations: 1_000}
+      other: {age: 35, employment_income: 88_000, real_estate_taxes: 2_000, is_tax_unit_dependent: false}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      other: {members: [other]}
+    tax_units:
+      family: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 1_500}
+      other: {members: [other], filing_status: SINGLE, state_and_local_sales_or_income_tax: 1_500}
+    households:
+      family: {members: [parent, child], state_name: TX}
+      other: {members: [other], state_name: TX}
+  output:
+    # $3,700 is correct ($1,500 + $2,200), but the model reads incomes only from 2015 on.
+    salt: [5_000, 3_500]
+
+- name: TX keeps both returns calculable with entered filing status in 2014
+  period: 2014
+  input: *entered_status
+  output:
+    # $3,700 is correct ($1,500 + $2,200), but the model reads incomes only from 2015 on.
+    salt: [5_000, 3_500]
+
+- name: TX excludes the child's tax from the first modeled year in 2015
+  period: 2015
+  input: *entered_status
+  output:
+    salt: [3_700, 3_500]
+
+- name: TX a pension or Social Security alone does not identify the supporting parent
+  period: 2026
+  input:
+    people:
+      pensioner: {age: 75, taxable_pension_income: 3_000, real_estate_taxes: 6_400}
+      child: {age: 25, employment_income: 2_000}
+      spouse: {age: 24, employment_income: 2_000}
+      filer: {age: 75, taxable_pension_income: 3_000, real_estate_taxes: 6_400, tax_unit_role_input: HEAD}
+      c1: {age: 25, employment_income: 2_000, tax_unit_role_input: DEPENDENT}
+      s1: {age: 24, employment_income: 2_000, tax_unit_role_input: DEPENDENT}
+      retired: {age: 75, social_security_retirement: 3_000, real_estate_taxes: 6_400}
+      c2: {age: 25, employment_income: 2_000}
+      s2: {age: 24, employment_income: 2_000}
+      other: {age: 45, is_tax_unit_dependent: false}
+    marital_units:
+      pensioner: {members: [pensioner]}
+      couple: {members: [child, spouse]}
+      filer: {members: [filer]}
+      couple1: {members: [c1, s1]}
+      retired: {members: [retired]}
+      couple2: {members: [c2, s2]}
+      other: {members: [other]}
+    tax_units:
+      inferred: {members: [pensioner, child, spouse], state_and_local_sales_or_income_tax: 1_500}
+      declared: {members: [filer, c1, s1], state_and_local_sales_or_income_tax: 1_500}
+      supported: {members: [retired, c2, s2], state_and_local_sales_or_income_tax: 1_500}
+      other: {members: [other], state_and_local_sales_or_income_tax: 0}
+    households:
+      inferred: {members: [pensioner, child, spouse], state_name: TX}
+      declared: {members: [filer, c1, s1], state_name: TX}
+      supported: {members: [retired, c2, s2], state_name: TX}
+      other: {members: [other], state_name: TX}
+  output:
+    # Only complete roles, a dependent answer for every member or an entered
+    # filing status distinguish a pensioner who supports the couple.
+    salt: [1_500, 7_900, 1_500, 0]
+
+- name: TX keeps a couple's payments beside a return that enters a false spouse flag
+  period: 2026
+  input:
+    people:
+      owner: {age: 40, employment_income: 80_000}
+      partner: {age: 39, employment_income: 70_000, real_estate_taxes: 6_400, charitable_cash_donations: 3_000}
+      other: {age: 45, real_estate_taxes: 2_000, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+    tax_units:
+      couple: {members: [owner, partner], state_and_local_sales_or_income_tax: 1_500}
+      other: {members: [other], state_and_local_sales_or_income_tax: 1_500}
+    households:
+      couple: {members: [owner, partner], state_name: TX}
+      other: {members: [other], state_name: TX}
+  output:
+    # $1,500 + $6,400 and $1,500 + $2,000. The partner made the $3,000 gift.
+    salt: [7_900, 3_500]
+    charitable_deduction_before_floor: [3_000, 0]
+
+- name: TX keeps a couple's payments behind a return that enters head and spouse flags
+  period: 2026
+  input:
+    people:
+      other: {age: 45, real_estate_taxes: 2_000, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+      owner: {age: 40, employment_income: 80_000}
+      partner: {age: 39, employment_income: 70_000, real_estate_taxes: 6_400, charitable_cash_donations: 3_000}
+    tax_units:
+      other: {members: [other], state_and_local_sales_or_income_tax: 1_500}
+      couple: {members: [owner, partner], state_and_local_sales_or_income_tax: 1_500}
+    households:
+      other: {members: [other], state_name: TX}
+      couple: {members: [owner, partner], state_name: TX}
+  output:
+    # The same amounts as in the other order.
+    salt: [3_500, 7_900]
+    charitable_deduction_before_floor: [0, 3_000]
+
+- name: TX leaves out a dependent's tax on a return with its own head and spouse flags
+  period: 2026
+  input:
+    people:
+      head: {age: 40, employment_income: 80_000, real_estate_taxes: 5_000, is_tax_unit_head: true}
+      spouse: {age: 39, employment_income: 70_000, is_tax_unit_spouse: true}
+      dependent: {age: 75, real_estate_taxes: 3_000}
+      other: {age: 45, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+    marital_units:
+      couple: {members: [head, spouse]}
+      dependent: {members: [dependent]}
+      other: {members: [other]}
+    tax_units:
+      unit: {members: [head, spouse, dependent], state_and_local_sales_or_income_tax: 1_600}
+      other: {members: [other], state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [head, spouse, dependent], state_name: TX}
+      other: {members: [other], state_name: TX}
+  output:
+    # 26 CFR 1.164-1: $1,600 + $5,000, excluding the dependent’s $3,000.
+    salt: [6_600, 0]
+
+- name: TX keeps both returns calculable when one names a role for only some members
+  period: 2024
+  input:
+    people:
+      parent: {age: 42, real_estate_taxes: 2_200, tax_unit_role_input: HEAD}
+      child: {age: 18, is_tax_unit_dependent: true}
+      other: {age: 35, real_estate_taxes: 2_000}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      other: {members: [other]}
+    tax_units:
+      family: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 1_500}
+      other: {members: [other], filing_status: SINGLE, state_and_local_sales_or_income_tax: 1_500}
+    households:
+      family: {members: [parent, child], state_name: TX}
+      other: {members: [other], state_name: TX}
+  output:
+    # $1,500 + $2,200 and $1,500 + $2,000.
+    salt: [3_700, 3_500]
+
+- name: TX keeps a pensioner's payments when the entered filing status rules out the couple
+  period: 2026
+  input:
+    people:
+      parent: {age: 54, taxable_private_pension_income: 96_000, real_estate_taxes: 7_200, charitable_cash_donations: 28_000}
+      child: {age: 18, employment_income: 115_000}
+      spouse: {age: 19}
+      supported: {age: 54, taxable_private_pension_income: 96_000, real_estate_taxes: 7_200, charitable_cash_donations: 28_000}
+      worker: {age: 18, employment_income: 115_000}
+      partner: {age: 19}
+      other: {age: 45, is_tax_unit_dependent: false}
+    marital_units:
+      parent: {members: [parent]}
+      couple: {members: [child, spouse]}
+      supported: {members: [supported]}
+      filers: {members: [worker, partner]}
+      other: {members: [other]}
+    tax_units:
+      parent_files: {members: [parent, child, spouse], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 1_500}
+      couple_files: {members: [supported, worker, partner], filing_status: JOINT, state_and_local_sales_or_income_tax: 1_500}
+      other: {members: [other], filing_status: SINGLE, state_and_local_sales_or_income_tax: 0}
+    households:
+      parent_files: {members: [parent, child, spouse], state_name: TX}
+      couple_files: {members: [supported, worker, partner], state_name: TX}
+      other: {members: [other], state_name: TX}
+  output:
+    # The parent who files owes $7,200 on top of $1,500 and gave $28,000. On the
+    # couple's joint return the parent is a dependent, so only $1,500 counts.
+    salt: [8_700, 1_500, 0]
+    charitable_deduction_before_floor: [28_000, 0, 0]
+
+# Teen payer calculations (2024 head of household, Schedule A lines 5b and 11).
+# With omitted or unspecified roles the older filer paid neither expense.
+# Taxable = 260,000 - 21,900 - 1,950 = 236,150.
+# Tax = 37,417 + 32% x (236,150 - 191,950) = 51,561.
+# Including the teen's separate tax gives 51,561 + 56,264.75 = 107,825.75.
+# A declared teen head deducts 28,000, leaving 232,000 taxable and 50,233 tax.
+- name: Teen payer with wages
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      teen: {age: 17, real_estate_taxes: 8000, charitable_cash_donations: 20000, employment_income: 260000}
+      relative: {age: 75}
+    marital_units:
+      teen: {members: [teen]}
+      relative: {members: [relative]}
+    tax_units:
+      unit: {members: [teen, relative], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 0, adjusted_gross_income: 260000}
+    households:
+      home: {members: [teen, relative], state_name: TX}
+  output:
+    salt: 0
+    charitable_deduction: 0
+    income_tax: 51561
+    dependent_income_tax: [56264.75, 0]
+    spm_unit_federal_tax: 107825.75
+
+- name: Teen payer with AGI alone
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      teen: {age: 17, real_estate_taxes: 8000, charitable_cash_donations: 20000}
+      relative: {age: 75}
+    marital_units:
+      teen: {members: [teen]}
+      relative: {members: [relative]}
+    tax_units:
+      unit: {members: [teen, relative], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 0, adjusted_gross_income: 260000}
+    households:
+      home: {members: [teen, relative], state_name: TX}
+  output:
+    salt: 0
+    charitable_deduction: 0
+    income_tax: 51561
+
+- name: Teen payer with declared teen head
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      teen: {age: 17, real_estate_taxes: 8000, charitable_cash_donations: 20000, employment_income: 260000, tax_unit_role_input: HEAD}
+      relative: {age: 75, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      teen: {members: [teen]}
+      relative: {members: [relative]}
+    tax_units:
+      unit: {members: [teen, relative], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 0, adjusted_gross_income: 260000}
+    households:
+      home: {members: [teen, relative], state_name: TX}
+  output:
+    salt: 8000
+    charitable_deduction: 20000
+    income_tax: 50233
+
+- name: Teen payer with declared older head
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      teen: {age: 17, real_estate_taxes: 8000, charitable_cash_donations: 20000, employment_income: 260000, tax_unit_role_input: DEPENDENT}
+      relative: {age: 75, tax_unit_role_input: HEAD}
+    marital_units:
+      teen: {members: [teen]}
+      relative: {members: [relative]}
+    tax_units:
+      unit: {members: [teen, relative], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 0, adjusted_gross_income: 260000}
+    households:
+      home: {members: [teen, relative], state_name: TX}
+  output:
+    salt: 0
+    charitable_deduction: 0
+    income_tax: 51561
+
+- name: Teen payer with older pension
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      teen: {age: 17, real_estate_taxes: 8000, charitable_cash_donations: 20000, employment_income: 260000}
+      relative: {age: 75, taxable_pension_income: 40000}
+    marital_units:
+      teen: {members: [teen]}
+      relative: {members: [relative]}
+    tax_units:
+      unit: {members: [teen, relative], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 0, adjusted_gross_income: 260000}
+    households:
+      home: {members: [teen, relative], state_name: TX}
+  output:
+    salt: 0
+    charitable_deduction: 0
+    income_tax: 51561
+
+- name: Teen payer with unspecified
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      teen: {age: 17, real_estate_taxes: 8000, charitable_cash_donations: 20000, employment_income: 260000, tax_unit_role_input: UNSPECIFIED}
+      relative: {age: 75, tax_unit_role_input: UNSPECIFIED}
+    marital_units:
+      teen: {members: [teen]}
+      relative: {members: [relative]}
+    tax_units:
+      unit: {members: [teen, relative], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 0, adjusted_gross_income: 260000}
+    households:
+      home: {members: [teen, relative], state_name: TX}
+  output:
+    salt: 0
+    charitable_deduction: 0
+    income_tax: 51561
+    dependent_income_tax: [56264.75, 0]
+    spm_unit_federal_tax: 107825.75
+
+- name: Teen payer with direct dependent
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      teen: {age: 17, real_estate_taxes: 8000, charitable_cash_donations: 20000, employment_income: 260000, is_tax_unit_dependent: true}
+      relative: {age: 75}
+    marital_units:
+      teen: {members: [teen]}
+      relative: {members: [relative]}
+    tax_units:
+      unit: {members: [teen, relative], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 0, adjusted_gross_income: 260000}
+    households:
+      home: {members: [teen, relative], state_name: TX}
+  output:
+    salt: 0
+    charitable_deduction: 0
+    income_tax: 51561
+
+# Schedule A line 5a is zero. The couple owes none of the parent's
+# property tax under 26 CFR 1.164-1(a), so line 5b is also zero.
+- name: Parent pays property tax with omitted roles
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 65, employment_income: 160000, real_estate_taxes: 8500}
+      adult: {age: 40}
+      partner: {age: 38}
+    marital_units:
+      parent: {members: [parent]}
+      adult: {members: [adult, partner]}
+    tax_units:
+      unit: {members: [parent, adult, partner], filing_status: JOINT, state_and_local_sales_or_income_tax: 0, adjusted_gross_income: 160000}
+    households:
+      home: {members: [parent, adult, partner], state_name: TX}
+  output:
+    salt: 0
+
+- name: Parent pays property tax with unspecified roles
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 65, employment_income: 160000, real_estate_taxes: 8500, tax_unit_role_input: UNSPECIFIED}
+      adult: {age: 40, tax_unit_role_input: UNSPECIFIED}
+      partner: {age: 38, tax_unit_role_input: UNSPECIFIED}
+    marital_units:
+      parent: {members: [parent]}
+      adult: {members: [adult, partner]}
+    tax_units:
+      unit: {members: [parent, adult, partner], filing_status: JOINT, state_and_local_sales_or_income_tax: 0, adjusted_gross_income: 160000}
+    households:
+      home: {members: [parent, adult, partner], state_name: TX}
+  output:
+    salt: 0
+
+# IRC 170(b)(1)(I) subtracts 0.5% x 150,000 = 750 in 2026.
+# 30,000 - 750 = 29,250, or 33,000 - 750 = 32,250 with a direct false.
+# Line 5b follows the same membership, counting 2,000 or 2,000 + 3,000.
+- name: Couple with relative flag omitted alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 40, employment_income: 150000, charitable_cash_donations: 30000, real_estate_taxes: 2000}
+      partner: {age: 38}
+      relative: {age: 75, charitable_cash_donations: 3000, real_estate_taxes: 3000}
+    marital_units:
+      filer: {members: [filer, partner]}
+      relative: {members: [relative]}
+    tax_units:
+      unit: {members: [filer, partner, relative], filing_status: JOINT, state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [filer, partner, relative], state_name: MA}
+  output:
+    salt: 2000
+    charitable_deduction: 29250
+
+- name: Couple with relative flag omitted alongside a child on another return
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 40, employment_income: 150000, charitable_cash_donations: 30000, real_estate_taxes: 2000}
+      partner: {age: 38}
+      relative: {age: 75, charitable_cash_donations: 3000, real_estate_taxes: 3000}
+      parent: {age: 35}
+      child: {age: 7, is_tax_unit_dependent: true}
+    marital_units:
+      filer: {members: [filer, partner]}
+      relative: {members: [relative]}
+      parent: {members: [parent]}
+      child: {members: [child]}
+    tax_units:
+      unit: {members: [filer, partner, relative], filing_status: JOINT, state_and_local_sales_or_income_tax: 0}
+      other: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [filer, partner, relative], state_name: MA}
+      other: {members: [parent, child], state_name: MA}
+  output:
+    salt: [2000, 0]
+    charitable_deduction: [29250, 0]
+
+- name: Couple with relative flag true alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 40, employment_income: 150000, charitable_cash_donations: 30000, real_estate_taxes: 2000}
+      partner: {age: 38}
+      relative: {age: 75, charitable_cash_donations: 3000, real_estate_taxes: 3000, is_tax_unit_dependent: true}
+    marital_units:
+      filer: {members: [filer, partner]}
+      relative: {members: [relative]}
+    tax_units:
+      unit: {members: [filer, partner, relative], filing_status: JOINT, state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [filer, partner, relative], state_name: MA}
+  output:
+    salt: 2000
+    charitable_deduction: 29250
+
+- name: Couple with relative flag true alongside a child on another return
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 40, employment_income: 150000, charitable_cash_donations: 30000, real_estate_taxes: 2000}
+      partner: {age: 38}
+      relative: {age: 75, charitable_cash_donations: 3000, real_estate_taxes: 3000, is_tax_unit_dependent: true}
+      parent: {age: 35}
+      child: {age: 7, is_tax_unit_dependent: true}
+    marital_units:
+      filer: {members: [filer, partner]}
+      relative: {members: [relative]}
+      parent: {members: [parent]}
+      child: {members: [child]}
+    tax_units:
+      unit: {members: [filer, partner, relative], filing_status: JOINT, state_and_local_sales_or_income_tax: 0}
+      other: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [filer, partner, relative], state_name: MA}
+      other: {members: [parent, child], state_name: MA}
+  output:
+    salt: [2000, 0]
+    charitable_deduction: [29250, 0]
+
+- name: Couple with relative flag false alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 40, employment_income: 150000, charitable_cash_donations: 30000, real_estate_taxes: 2000}
+      partner: {age: 38}
+      relative: {age: 75, charitable_cash_donations: 3000, real_estate_taxes: 3000, is_tax_unit_dependent: false}
+    marital_units:
+      filer: {members: [filer, partner]}
+      relative: {members: [relative]}
+    tax_units:
+      unit: {members: [filer, partner, relative], filing_status: JOINT, state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [filer, partner, relative], state_name: MA}
+  output:
+    salt: 5000
+    charitable_deduction: 32250
+
+- name: Couple with relative flag false alongside a child on another return
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 40, employment_income: 150000, charitable_cash_donations: 30000, real_estate_taxes: 2000}
+      partner: {age: 38}
+      relative: {age: 75, charitable_cash_donations: 3000, real_estate_taxes: 3000, is_tax_unit_dependent: false}
+      parent: {age: 35}
+      child: {age: 7, is_tax_unit_dependent: true}
+    marital_units:
+      filer: {members: [filer, partner]}
+      relative: {members: [relative]}
+      parent: {members: [parent]}
+      child: {members: [child]}
+    tax_units:
+      unit: {members: [filer, partner, relative], filing_status: JOINT, state_and_local_sales_or_income_tax: 0}
+      other: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [filer, partner, relative], state_name: MA}
+      other: {members: [parent, child], state_name: MA}
+  output:
+    salt: [5000, 0]
+    charitable_deduction: [32250, 0]
+
+- name: A relative's false entry in 2025 does not answer for 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 40, employment_income: 150000, charitable_cash_donations: 30000, real_estate_taxes: 2000}
+      partner: {age: 38}
+      relative: {age: 75, charitable_cash_donations: 3000, real_estate_taxes: 3000, is_tax_unit_dependent: {2025: false}}
+      parent: {age: 35}
+      child: {age: 7, is_tax_unit_dependent: true}
+    marital_units:
+      filer: {members: [filer, partner]}
+      relative: {members: [relative]}
+      parent: {members: [parent]}
+      child: {members: [child]}
+    tax_units:
+      unit: {members: [filer, partner, relative], filing_status: JOINT, state_and_local_sales_or_income_tax: 0}
+      other: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [filer, partner, relative], state_name: MA}
+      other: {members: [parent, child], state_name: MA}
+  output:
+    salt: [2000, 0]
+    charitable_deduction: [29250, 0]
+
+- name: A teen's wages cannot bring a sibling's property tax onto the return
+  period: 2024
+  input:
+    people:
+      parent: {age: 45}
+      teen: {age: 16, employment_income: 2000}
+      child: {age: 9, real_estate_taxes: 8900}
+    tax_units:
+      unit: {members: [parent, teen, child], state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [parent, teen, child], state_name: TX}
+  output:
+    salt: 0
+
+- name: Parents without income deduct only their own property tax
+  period: 2024
+  input:
+    people:
+      parent: {age: 45, real_estate_taxes: 1100}
+      spouse: {age: 42}
+      teen: {age: 15, employment_income: 3500, real_estate_taxes: 8200}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      teen: {members: [teen]}
+    tax_units:
+      unit: {members: [parent, spouse, teen], state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [parent, spouse, teen], state_name: TX}
+  output:
+    salt: 1100
+
+- name: An older dependent earning 2000 cannot add property tax to a couple's return
+  period: 2024
+  input:
+    people:
+      parent: {age: 65, employment_income: 2000, real_estate_taxes: 8100}
+      adult: {age: 40}
+      partner: {age: 38}
+    marital_units:
+      parent: {members: [parent]}
+      adult: {members: [adult, partner]}
+    tax_units:
+      unit: {members: [parent, adult, partner], state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [parent, adult, partner], state_name: TX}
+  output:
+    salt: 0
+
+- name: A cent of self-employment income does not identify a filer
+  period: 2024
+  input: &caregiver
+    people:
+      adult: {age: 70}
+      teen: {age: 16, self_employment_income: 0.01, real_estate_taxes: 612}
+    tax_units:
+      unit: {members: [adult, teen], state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [adult, teen], state_name: TX}
+  output:
+    salt: 0
+
+- name: Zero self-employment income leaves the caregiver's deduction unchanged
+  period: 2024
+  input:
+    <<: *caregiver
+    people:
+      adult: {age: 70}
+      teen: {age: 16, self_employment_income: 0, real_estate_taxes: 612}
+  output:
+    salt: 0
+
+- name: A cent of self-employment loss leaves the caregiver's deduction unchanged
+  period: 2024
+  input:
+    <<: *caregiver
+    people:
+      adult: {age: 70}
+      teen: {age: 16, self_employment_income: -0.01, real_estate_taxes: 612}
+  output:
+    salt: 0
+
+# Taxable = 150,000 - 39,200. Tax = 2,320 + 8,532 + 22% x 16,500 - 2,000.
+- name: Joint filers exclude a child's payments when AGI differs from the child's wages
+  period: 2024
+  input: &joint
+    people:
+      parent: {age: 44, real_estate_taxes: 1200, charitable_cash_donations: 38000}
+      spouse: {age: 41}
+      teen: {age: 16, employment_income: 3000, real_estate_taxes: 7600, charitable_cash_donations: 9000}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      teen: {members: [teen]}
+    tax_units:
+      unit: {members: [parent, spouse, teen], filing_status: JOINT, adjusted_gross_income: 150000, state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [parent, spouse, teen], state_name: TX}
+  output:
+    salt: 1200
+    charitable_deduction: 38000
+    income_tax: 12482
+
+# 2015 taxable = 110,800 - 3 x 4,000. Tax = 10,312.50 + 25% x 23,900.
+- name: Joint filers exclude a child's payments in 2015
+  period: 2015
+  input: *joint
+  output:
+    salt: 1200
+    charitable_deduction: 38000
+    income_tax: 16287.50
+
+- name: Joint filers deduct only their gifts in 2013
+  period: 2013
+  input: *joint
+  output:
+    charitable_deduction: 38000
+
+- name: Joint filers deduct only their gifts in 2014
+  period: 2014
+  input: *joint
+  output:
+    charitable_deduction: 38000
+
+- name: Older inferred head excludes the 17-year-old's payment
+  period: 2024
+  input:
+    <<: *caregiver
+    people:
+      adult: {age: 49}
+      teen: {age: 17, employment_income: 3200, real_estate_taxes: 3610}
+  output:
+    salt: 0
+
+- name: Explicit teen head deducts the 17-year-old's payment
+  period: 2024
+  input:
+    <<: *caregiver
+    people:
+      adult: {age: 49, tax_unit_role_input: DEPENDENT}
+      teen: {age: 17, employment_income: 3200, real_estate_taxes: 3610, tax_unit_role_input: HEAD}
+  output:
+    salt: 3610
+
+# Under 26 CFR 1.164-1(a) neither child's tax belongs to the adult.
+- name: Entered AGI matches the teen's wages but excludes both children's payments
+  period: 2024
+  input: &match
+    people: &payers
+      adult: {age: 73}
+      teen: {age: 17, employment_income: 60000, real_estate_taxes: 8000}
+      sibling: {age: 9, real_estate_taxes: 700}
+    tax_units:
+      unit: {members: [adult, teen, sibling], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 0, adjusted_gross_income: 60000}
+    households:
+      home: {members: [adult, teen, sibling], state_name: TX}
+  output:
+    salt: 0
+
+# Only the adult's 900 goes on line 5b. Line 5a is zero.
+- name: Matching wages leave only the inferred filer's own payment
+  period: 2024
+  input:
+    <<: *match
+    people:
+      <<: *payers
+      adult: {age: 73, real_estate_taxes: 900}
+  output:
+    salt: 900
+
+# The adult paid neither expense. Taxable = 180,000 - 21,900 - 1,950 = 156,150.
+# Tax = 15,469 + 24% x 55,650 - 500 for the dependent = 28,325.
+- name: Teen payer with matching income and a relative aged 73
+  period: 2024
+  input:
+    people:
+      adult: {age: 73}
+      teen: {age: 17, employment_income: 180000, real_estate_taxes: 6200, charitable_cash_donations: 31000}
+    tax_units:
+      unit: {members: [adult, teen], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 0, adjusted_gross_income: 180000}
+    households:
+      home: {members: [adult, teen], state_name: TX}
+  output:
+    salt: 0
+    charitable_deduction: 0
+    income_tax: 28325
+
+- name: Parent's payment stays out when calculated income excludes the parent's wages
+  period: 2024
+  input:
+    people:
+      parent: {age: 65, employment_income: 160000, real_estate_taxes: 8500}
+      adult: {age: 40}
+      partner: {age: 38}
+    marital_units:
+      parent: {members: [parent]}
+      adult: {members: [adult, partner]}
+    tax_units:
+      unit: {members: [parent, adult, partner], filing_status: JOINT, state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [parent, adult, partner], state_name: TX}
+  output:
+    salt: 0
+    income_tax: 0
+
+# Joint tax = 2,320 + 8,532 + 22% x (170,000 - 40,100 - 94,300) - 500.
+# Head of household tax = 1,655 + 12% x (70,000 - 21,900 - 16,550) - 2,000.
+- name: The couple claims the relative alone
+  period: 2024
+  input:
+    people: &family
+      filer: {age: 40, employment_income: 170000, real_estate_taxes: 2100, charitable_cash_donations: 38000}
+      spouse: {age: 38}
+      relative: {age: 75, real_estate_taxes: 3900, charitable_cash_donations: 4200}
+    marital_units: &marriages
+      couple: {members: [filer, spouse]}
+      relative: {members: [relative]}
+    tax_units:
+      unit: &couple {members: [filer, spouse, relative], filing_status: JOINT, state_and_local_sales_or_income_tax: 0}
+    households:
+      home: &home {members: [filer, spouse, relative], state_name: TX}
+  output:
+    income_tax: 18184
+
+- name: The parent claims the child alone
+  period: 2024
+  input:
+    people: &other
+      parent: {age: 39, employment_income: 70000}
+      child: {age: 8, is_tax_unit_dependent: true}
+    marital_units: &singles
+      parent: {members: [parent]}
+      child: {members: [child]}
+    tax_units:
+      other: &parent {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 0}
+    households:
+      other: &second {members: [parent, child], state_name: TX}
+  output:
+    income_tax: 3441
+
+- name: Another child's flag leaves the relative's tax and gifts out and the credit intact
+  period: 2024
+  input: &together
+    people:
+      <<: [*family, *other]
+    marital_units:
+      <<: [*marriages, *singles]
+    tax_units:
+      unit: *couple
+      other: *parent
+    households:
+      home: *home
+      other: *second
+  output:
+    income_tax: [18184, 3441]
+
+- name: Another child's flag leaves the relative's property tax out and the credit intact
+  period: 2024
+  input:
+    <<: *together
+    people:
+      <<: [*family, *other]
+      relative: {age: 75, real_estate_taxes: 3900}
+  output:
+    income_tax: [18184, 3441]
+
+- name: Another child's flag leaves the relative's gifts out and the credit intact
+  period: 2024
+  input:
+    <<: *together
+    people:
+      <<: [*family, *other]
+      relative: {age: 75, charitable_cash_donations: 4200}
+  output:
+    income_tax: [18184, 3441]
+
+- name: A direct false for the relative excludes the credit even beside another family
+  period: 2024
+  input:
+    <<: *together
+    people:
+      <<: [*family, *other]
+      relative: {age: 75, is_tax_unit_dependent: false}
+  output:
+    income_tax: [18684, 3441]
+
+# State income tax takes SALT to the 10,000 cap. Taxable income is 122,000.
+# Tax = 2,320 + 8,532 + 22% x 27,700 - 500.
+- name: Massachusetts couple keeps the relative's credit beside another family
+  period: 2024
+  input:
+    <<: *together
+    tax_units:
+      unit: {members: [filer, spouse, relative], filing_status: JOINT}
+      other: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [filer, spouse, relative], state_name: MA}
+      other: {members: [parent, child], state_name: MA}
+  output:
+    income_tax: [16446, 3441]
+
+- name: Of 6193 in property taxes only the parents' 1300 belongs on their return
+  period: 2024
+  input:
+    people:
+      parent: {age: 45, real_estate_taxes: 1300}
+      spouse: {age: 42}
+      teen: {age: 15, employment_income: 3500, real_estate_taxes: 4893}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      teen: {members: [teen]}
+    tax_units:
+      unit: {members: [parent, spouse, teen], state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [parent, spouse, teen], state_name: TX}
+  output:
+    salt: 1300
+
+# The student's $9,000 is above the income limit for a relative, but a child of
+# 20 at school full time is a qualifying child.
+- name: Another child's flag leaves the credit for a student with pay intact
+  period: 2024
+  input:
+    <<: *together
+    people:
+      <<: [*family, *other]
+      relative: {age: 20, is_full_time_student: true, employment_income: 9000}
+  output:
+    # In order: parent, child, filer, spouse, relative.
+    ctc_adult_individual_maximum: [0, 0, 0, 0, 500]
+
+- name: Another child's flag leaves no credit for a relative with too much pay
+  period: 2024
+  input:
+    <<: *together
+    people:
+      <<: [*family, *other]
+      relative: {age: 30, employment_income: 9000}
+  output:
+    ctc_adult_individual_maximum: [0, 0, 0, 0, 0]
+
+# The parents' 23,000 gift is below 29,200. Tax = 10% x 10,800 - 500.
+- name: Joint filers exclude a teen's tax when unemployment matches the teen's pay
+  period: 2024
+  input: &joint_payers
+    people:
+      first: {age: 46, unemployment_compensation: 20000, charitable_cash_donations: 23000}
+      second: {age: 42, unemployment_compensation: 20000}
+      teen: {age: 17, employment_income: 40000, real_estate_taxes: 9000}
+    marital_units:
+      parents: {members: [first, second]}
+      teen: {members: [teen]}
+    tax_units:
+      unit: &joint_income {members: [first, second, teen], filing_status: JOINT, adjusted_gross_income: 40000, state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [first, second, teen], state_name: WA}
+  output:
+    salt: 0
+    charitable_deduction: 23000
+    income_tax: 580
+
+# Taxable = 80,000 - 29,200. Tax = 2,320 + 12% x 27,600 - 500.
+- name: Joint filers exclude a teen's tax and gifts despite equal income in 2024
+  period: 2024
+  input: &texas_joint
+    <<: *joint_payers
+    people:
+      first: {age: 46}
+      second: {age: 42}
+      teen: {age: 17, employment_income: 80000, real_estate_taxes: 7100, charitable_cash_donations: 36000}
+    tax_units:
+      unit: {<<: *joint_income, adjusted_gross_income: 80000}
+    households:
+      home: {members: [first, second, teen], state_name: TX}
+  output:
+    salt: 0
+    charitable_deduction: 0
+    income_tax: 5132
+
+# Taxable = 80,000 - 12,600 - 12,000. Tax = 1,845 + 15% x 36,950.
+- name: Joint filers exclude a teen's tax and gifts despite equal income in 2015
+  period: 2015
+  input: *texas_joint
+  output:
+    salt: 0
+    charitable_deduction: 0
+    income_tax: 7387.50
+
+# Taxable = 80,000 - 21,900. Tax = 1,655 + 12% x 41,550 - 500.
+- name: With no roles the inferred parent excludes the teen's payments
+  period: 2024
+  input: &parent_return
+    people:
+      adult: &older_person {age: 64}
+      teen: &teen_payer {age: 17, employment_income: 80000, real_estate_taxes: 7100, charitable_cash_donations: 26000}
+    tax_units:
+      unit: {members: [adult, teen], filing_status: HEAD_OF_HOUSEHOLD, adjusted_gross_income: 80000, state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [adult, teen], state_name: TX}
+  output: &parent_tax
+    salt: 0
+    charitable_deduction: 0
+    income_tax: 6141
+
+- name: The declared parent head excludes the teen's payments
+  period: 2024
+  input:
+    <<: *parent_return
+    people:
+      adult: {<<: *older_person, tax_unit_role_input: HEAD}
+      teen: {<<: *teen_payer, tax_unit_role_input: DEPENDENT}
+  output: *parent_tax
+
+# Taxable = 80,000 - 7,100 - 26,000. Tax = 1,655 + 12% x 30,350 - 500.
+- name: The declared teen head deducts the teen's payments
+  period: 2024
+  input:
+    <<: *parent_return
+    people:
+      adult: {<<: *older_person, tax_unit_role_input: DEPENDENT}
+      teen: {<<: *teen_payer, tax_unit_role_input: HEAD}
+  output:
+    salt: 7100
+    charitable_deduction: 26000
+    income_tax: 4797
+
+# The couple deducts 2,100 + 38,000, leaving 129,900 taxable in both cases.
+# Tax = 2,320 + 8,532 + 22% x 35,600 - 2,000 - 500 = 16,184.
+- name: The couple's own child has a dependent entry and the older relative has none
+  period: 2024
+  input: &own_child
+    people:
+      <<: *family
+      child: {age: 8, is_tax_unit_dependent: true}
+      relative: {age: 75}
+    marital_units:
+      <<: *marriages
+      child: {members: [child]}
+    tax_units:
+      unit: {<<: *couple, members: [filer, spouse, relative, child]}
+    households:
+      home: {<<: *home, members: [filer, spouse, relative, child]}
+  output:
+    income_tax: 16184
+
+- name: The couple's own child has a dependent entry and the older relative pays tax and gives
+  period: 2024
+  input:
+    <<: *own_child
+    people:
+      <<: *family
+      child: {age: 8, is_tax_unit_dependent: true}
+  output:
+    income_tax: 16184
+
+# 2024 joint tax on 200,000 - 41,000 is 2,320 + 8,532 + 22% x 64,700.
+# The credit for the 16-year-old is 2,000 (26 USC 24).
+- name: Working child of 16 beside another family
+  period: 2024
+  input: &working_neighbors
+    <<: *together
+    people:
+      <<: *other
+      filer: &working_filer {age: 45, employment_income: 200000, real_estate_taxes: 1000, charitable_cash_donations: 40000}
+      spouse: &working_spouse {age: 43}
+      relative: &working_teen {age: 16, employment_income: 1000}
+  output:
+    income_tax: [23086.0000, 3441.0000]
+
+- name: Working child of 16 gives cash beside another family
+  period: 2024
+  input:
+    <<: *working_neighbors
+    people:
+      <<: *other
+      filer: *working_filer
+      spouse: *working_spouse
+      relative: {<<: *working_teen, charitable_cash_donations: 9000}
+  output:
+    income_tax: [23086.0000, 3441.0000]
+
+# 200,000 - 54,000 leaves 146,000. Tax is 10,852 + 22% x 51,700 - 500.
+- name: Working child of 17 pays property tax beside another family
+  period: 2024
+  input: &working_tax
+    <<: *together
+    people:
+      <<: *other
+      filer: &higher_gifts {<<: *working_filer, real_estate_taxes: 4000, charitable_cash_donations: 50000}
+      spouse: *working_spouse
+      relative: &working_payer {<<: *working_teen, age: 17, real_estate_taxes: 3500}
+  output:
+    income_tax: [21726.0000, 3441.0000]
+
+- name: Working child without a tax number earns no credit
+  period: 2024
+  input:
+    <<: *working_neighbors
+    people:
+      <<: *other
+      filer: *working_filer
+      spouse: *working_spouse
+      relative: {<<: *working_teen, real_estate_taxes: 1000, ssn_card_type: NONE, has_tin: false}
+  output:
+    income_tax: [25086.0000, 3441.0000]
+
+# An explicit false includes the 1,000 of pay, adding 220 to 25,086.
+- name: Working child with an explicit false keeps that answer
+  period: 2024
+  input:
+    <<: *working_neighbors
+    people:
+      <<: *other
+      filer: *working_filer
+      spouse: *working_spouse
+      relative: {<<: *working_teen, is_tax_unit_dependent: false}
+  output:
+    income_tax: [25306.0000, 3441.0000]
+
+- name: Working child pays property tax with the neighbor first
+  period: 2024
+  input:
+    <<: *working_tax
+    tax_units:
+      other: *parent
+      unit: *couple
+    households:
+      other: *second
+      home: *home
+  output:
+    income_tax: [3441.0000, 21726.0000]
+
+- name: Working child pays property tax with both filers flagged
+  period: 2024
+  input:
+    people:
+      <<: *other
+      filer: {<<: *higher_gifts, is_tax_unit_head: true}
+      spouse: {<<: *working_spouse, is_tax_unit_spouse: true}
+      relative: *working_payer
+    tax_units:
+      unit: *couple
+      other: *parent
+    households:
+      home: *home
+      other: *second
+  output:
+    income_tax: [21726.0000, 3441.0000]
+
+- name: Working child pays property tax with a younger dependent sibling
+  period: 2024
+  input:
+    <<: *own_child
+    people:
+      filer: *higher_gifts
+      spouse: *working_spouse
+      relative: *working_payer
+      child: {age: 8, is_tax_unit_dependent: true}
+  output:
+    income_tax: 19726.0000  # 21,726 - 2,000
+
+- name: Working child of 16 without any dependent entries
+  period: 2024
+  input: &working_alone
+    people:
+      filer: *working_filer
+      spouse: *working_spouse
+      relative: *working_teen
+    marital_units: *marriages
+    tax_units:
+      unit: *couple
+    households:
+      home: *home
+  output:
+    income_tax: 23086.0000
+
+- name: Working child of 17 without any dependent entries
+  period: 2024
+  input:
+    <<: *working_alone
+    people:
+      filer: *higher_gifts
+      spouse: *working_spouse
+      relative: *working_payer
+  output:
+    income_tax: 21726.0000
+
+# 2015 taxable income is 200,000 - 41,000 - 3 x 4,000 = 147,000.
+# Tax is 1,845 + 15% x 56,450 + 25% x 72,100. The child credit phases out.
+# Neighbor pays 1,315 + 15% x 37,050 + 25% x 2,550 - 1,000.
+- name: Working child of 16 beside another family in 2015
+  period: 2015
+  input: *working_neighbors
+  output:
+    income_tax: [28337.5000, 6510.0000]
+
+- name: Working child of 16 alone in 2015
+  period: 2015
+  input: *working_alone
+  output:
+    income_tax: 28337.5000
+
+- name: Working head of household supports a married child and spouse
+  period: 2024
+  input:
+    people:
+      <<: *other
+      filer: {<<: *working_filer, age: 60}
+      spouse: {age: 30}
+      relative: {age: 29}
+    marital_units:
+      <<: *singles
+      filer: {members: [filer]}
+      pair: {members: [spouse, relative]}
+    tax_units:
+      unit: {<<: *couple, filing_status: HEAD_OF_HOUSEHOLD}
+      other: *parent
+    households:
+      home: *home
+      other: *second
+  output:
+    salt: [1000.0000, 0.0000]
+    charitable_deduction: [40000.0000, 0.0000]
+
+# In each case the neighbor owes 1,655 + 12% x (70,000 - 21,900 - 16,550) - 2,000 = 3,441.
+# Main gives 17,168.50 + 24% x (170,000 - 40,000 - 100,525) = 24,242.50.
+# By law two parent credits reduce this to 23,242.50 (26 USC 24(h)(4)).
+- name: Single filer supports married parents
+  period: 2024
+  input: &single_payer
+    people: &supported_family
+      <<: *other
+      filer: &payer {age: 35, employment_income: 170000, real_estate_taxes: 5000, charitable_cash_donations: 35000}
+      spouse: &first_parent {age: 62, is_parent_of_filer_or_spouse: true}
+      relative: &second_parent {age: 60, is_parent_of_filer_or_spouse: true}
+    marital_units:
+      <<: *singles
+      filer: {members: [filer]}
+      parents: {members: [spouse, relative]}
+    tax_units:
+      unit: &single_return {<<: *couple, filing_status: SINGLE}
+      other: *parent
+    households:
+      home: *home
+      other: *second
+  output:
+    income_tax: [24242.5000, 3441.0000]
+
+# Main gives 17,168.50 + 24% x (130,000 - 100,525) = 24,242.50.
+# By law 24,242.50 - 2 x 500 = 23,242.50.
+- name: Separate filer supports married parents
+  period: 2024
+  input:
+    <<: *single_payer
+    tax_units:
+      unit: {<<: *single_return, filing_status: SEPARATE}
+      other: *parent
+  output:
+    income_tax: [24242.5000, 3441.0000]
+
+# Main gives 17,168.50 + 24% x (130,000 - 100,525) = 24,242.50.
+# By law 24,242.50 - 2 x 500 = 23,242.50 even when the payer is 17.
+- name: Single teen supports married parents
+  period: 2024
+  input:
+    <<: *single_payer
+    people:
+      <<: *supported_family
+      filer: {<<: *payer, age: 17}
+  output:
+    income_tax: [24242.5000, 3441.0000]
+
+# Entered roles identify both dependents so 24,242.50 - 2 x 500 = 23,242.50.
+- name: Single filer declares both married parents as dependents
+  period: 2024
+  input:
+    <<: *single_payer
+    people:
+      <<: *other
+      filer: {<<: *payer, tax_unit_role_input: HEAD}
+      spouse: {<<: *first_parent, tax_unit_role_input: DEPENDENT}
+      relative: {<<: *second_parent, tax_unit_role_input: DEPENDENT}
+  output:
+    income_tax: [23242.5000, 3441.0000]
+
+# No credit under 26 USC 152(c) and (e). Tax = 10,852 + 22% x (190,000 - 40,000 - 94,300).
+- name: Joint filers with a child of 16 claimed elsewhere
+  period: 2024
+  input: &claimed_elsewhere
+    <<: *together
+    people: &joint_family
+      <<: *other
+      filer: {age: 46, employment_income: 190000, real_estate_taxes: 2000, charitable_cash_donations: 38000}
+      spouse: {age: 43}
+      relative: &away {age: 16, claimed_as_dependent_on_another_return: true, eitc_child_lived_with_taxpayer_more_than_half_year: false}
+  output:
+    income_tax: [23106.0000, 3441.0000]
+
+# At 18 the same exclusion gives 10,852 + 22% x (150,000 - 94,300) = 23,106.
+- name: Joint filers with a child of 18 claimed elsewhere
+  period: 2024
+  input:
+    <<: *claimed_elsewhere
+    people:
+      <<: *joint_family
+      relative: {<<: *away, age: 18}
+  output:
+    income_tax: [23106.0000, 3441.0000]
+
+# Main includes the child's pay, giving 23,106 + 22% x 1,000 = 23,326.
+# By law the child's pay belongs off the return and tax is 23,106.
+- name: Joint filers with a working child of 17 claimed elsewhere
+  period: 2024
+  input:
+    <<: *claimed_elsewhere
+    people:
+      <<: *joint_family
+      relative: {<<: *away, age: 17, employment_income: 1000}
+  output:
+    income_tax: [23326.0000, 3441.0000]
+
+# The supported parent qualifies under 26 USC 152(d), giving 23,106 - 500 = 22,606.
+- name: Joint filers support a parent of 71 without a dependent entry
+  period: 2024
+  input:
+    <<: *claimed_elsewhere
+    people:
+      <<: *joint_family
+      relative: {age: 71}
+  output:
+    income_tax: [22606.0000, 3441.0000]
+
+# Inferred JOINT gives 10,852 + 22% x (170,000 - 40,100 - 94,300) - 500 = 18,184.
+- name: Inferred joint filers keep the relative's credit beside another family
+  period: 2024
+  input:
+    <<: *together
+    tax_units:
+      unit: {members: [filer, spouse, relative], state_and_local_sales_or_income_tax: 0}
+      # Let both statuses calculate so the neighbor supplies no status default.
+      other: {members: [parent, child], state_and_local_sales_or_income_tax: 0}
+  output:
+    income_tax: [18184.0000, 3441.0000]
+
+# Main still gives 17,168.50 + 24% x (130,000 - 100,525) = 24,242.50, or 23,242.50 by law.
+- name: Single filer supports married parents with the neighbor first
+  period: 2024
+  input:
+    <<: *single_payer
+    tax_units:
+      other: *parent
+      unit: *single_return
+    households:
+      other: *second
+      home: *home
+  output:
+    income_tax: [3441.0000, 24242.5000]
+
+# Reversing the families still gives 10,852 + 22% x (150,000 - 94,300) = 23,106.
+- name: Joint filers with a child of 16 claimed elsewhere with the neighbor first
+  period: 2024
+  input:
+    <<: *claimed_elsewhere
+    tax_units:
+      other: *parent
+      unit: *couple
+    households:
+      other: *second
+      home: *home
+  output:
+    income_tax: [3441.0000, 23106.0000]
+
+# A dependent of 23 keeps their own pay and payments (26 USC 152(c)(3)).
+# Tax = 10,852 + 22% x (170,000 - 40,100 - 94,300) - 500 = 18,184.
+- name: Student of 23 with pay and payments beside another family
+  period: 2024
+  input: &paying_student
+    <<: *together
+    people: &student_family
+      <<: [*family, *other]
+      relative: &student {age: 23, is_full_time_student: true, employment_income: 9000, real_estate_taxes: 4000, charitable_cash_donations: 5000}
+  output:
+    income_tax: [18184.0000, 3441.0000]
+
+- name: Student of 23 with pay and payments with the neighbor first
+  period: 2024
+  input:
+    <<: *paying_student
+    tax_units:
+      other: *parent
+      unit: *couple
+    households:
+      other: *second
+      home: *home
+  output:
+    income_tax: [3441.0000, 18184.0000]
+
+# At 24 the 9,000 is above the 5,050 limit for a relative, so no 500 credit.
+# A joint return has only the spouses' income (26 USC 6013(d)(3)).
+# Tax = 10,852 + 22% x (170,000 - 40,100 - 94,300) = 18,684.
+- name: Student of 24 with pay and payments brings no credit
+  period: 2024
+  input: &older_student
+    <<: *paying_student
+    people:
+      <<: *student_family
+      relative: {<<: *student, age: 24}
+  output:
+    income_tax: [18684.0000, 3441.0000]
+
+- name: Student of 24 with pay and payments with the neighbor first
+  period: 2024
+  input:
+    <<: *older_student
+    tax_units:
+      other: *parent
+      unit: *couple
+    households:
+      other: *second
+      home: *home
+  output:
+    income_tax: [3441.0000, 18684.0000]
+
+# A qualifying child is younger than one of the filers (26 USC 152(c)(3)(A)), and
+# 9,000 is above the limit for a relative, so tax is 18,684 without a credit.
+# The pay and equal payments cancel on the couple's return, as before.
+- name: Student of 23 older than both filers brings no credit
+  period: 2024
+  input: &young_couple
+    <<: *paying_student
+    people:
+      <<: *student_family
+      filer: {age: 22, employment_income: 170000, real_estate_taxes: 2100, charitable_cash_donations: 38000}
+      spouse: {age: 21}
+  output:
+    income_tax: [18684.0000, 3441.0000]
+
+- name: Student of 23 older than both filers with the neighbor first
+  period: 2024
+  input:
+    <<: *young_couple
+    tax_units:
+      other: *parent
+      unit: *couple
+    households:
+      other: *second
+      home: *home
+  output:
+    income_tax: [3441.0000, 18684.0000]
+
+# 2015 taxable = 170,000 - 40,100 - 3 x 4,000 = 117,900.
+# Tax = 10,312.50 + 25% x (117,900 - 74,900) = 21,062.50.
+- name: Student of 20 with pay and payments in 2015
+  period: 2015
+  input:
+    <<: *paying_student
+    people:
+      <<: *student_family
+      relative: {<<: *student, age: 20}
+  output:
+    income_tax: [21062.5000, 6510.0000]
+
+# 10,852 + 22% x (170,000 - 40,100 - 94,300) - 500 = 18,184 at 18.
+- name: Child of 18 with pay and payments beside another family
+  period: 2024
+  input:
+    <<: *paying_student
+    people:
+      <<: [*family, *other]
+      relative: &young_worker {age: 18, employment_income: 8000, real_estate_taxes: 4000, charitable_cash_donations: 4000}
+  output:
+    income_tax: [18184.0000, 3441.0000]
+
+# At 19 and out of school the 8,000 is above the 5,050 limit, so no credit.
+# Tax = 10,852 + 22% x (170,000 - 40,100 - 94,300) = 18,684.
+- name: Child of 19 with pay and payments brings no credit
+  period: 2024
+  input:
+    <<: *paying_student
+    people:
+      <<: [*family, *other]
+      relative: {<<: *young_worker, age: 19}
+  output:
+    income_tax: [18684.0000, 3441.0000]
+
+# The 9,000 of pay is on the child's own return, and it is above the 5,050 limit.
+# Tax = 10,852 + 22% x (170,000 - 40,100 - 94,300) = 18,684.
+- name: Child of 30 with 9000 of pay beside another family
+  period: 2024
+  input: &grown_worker
+    <<: *paying_student
+    people:
+      <<: [*family, *other]
+      relative: {age: 30, employment_income: 9000}
+  output:
+    income_tax: [18684.0000, 3441.0000]
+
+- name: Child of 30 with 9000 of pay with the neighbor first
+  period: 2024
+  input:
+    <<: *grown_worker
+    tax_units:
+      other: *parent
+      unit: *couple
+    households:
+      other: *second
+      home: *home
+  output:
+    income_tax: [3441.0000, 18684.0000]
+
+# 3,000 is below the limit of 26 USC 152(d)(1)(B), so 18,684 - 500 = 18,184.
+- name: Child of 30 with 3000 of pay brings the credit
+  period: 2024
+  input:
+    <<: *paying_student
+    people:
+      <<: [*family, *other]
+      relative: {age: 30, employment_income: 3000}
+  output:
+    income_tax: [18184.0000, 3441.0000]
+
+# Main counts an exemption for all three, so until 2017 the pay stays, as before.
+# Tax = 10,312.50 + 25% x (175,000 - 40,100 - 12,000 - 74,900) = 22,312.50.
+# By law 10,312.50 + 25% x (170,000 - 40,100 - 8,000 - 74,900) = 22,062.50.
+- name: Child of 30 with 5000 of pay in 2015 stays on the couple's return
+  period: 2015
+  input:
+    <<: *paying_student
+    people:
+      <<: [*family, *other]
+      relative: {age: 30, employment_income: 5000}
+  output:
+    income_tax: [22312.5000, 6510.0000]
+
+# The relative is older than both spouses, so the pay stays on their return, as
+# before. Tax = 10,852 + 22% x (173,000 - 40,100 - 94,300) = 19,344. By law 18,184.
+- name: Relative of 68 with 3000 of pay isn't completed
+  period: 2024
+  input:
+    <<: *paying_student
+    people:
+      <<: [*family, *other]
+      relative: {age: 68, employment_income: 3000}
+  output:
+    income_tax: [19344.0000, 3441.0000]
+
+# Taxable = 150,000 - 2,000 of payroll tax - 8,800 - 1,000 for the dependent - 30,000.
+# State tax = 5% x 108,200 - 440 for a dependent of 65 or older = 4,970.
+- name: Massachusetts couple's relative of 69 gives 3000 beside another family
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *together
+    people:
+      <<: *other
+      filer: {age: 40, employment_income: 150000, charitable_cash_donations: 30000}
+      spouse: {age: 38}
+      relative: {age: 69, charitable_cash_donations: 3000}
+    households:
+      home: {members: [filer, spouse, relative], state_name: MA}
+      other: *second
+  output:
+    ma_income_tax: [4970.0000, 0.0000]
+
+# Another return claims the child, so no credit (26 USC 152(e)).
+# Tax = 10,852 + 22% x (190,000 - 40,000 - 94,300) = 23,106.
+- name: Resident child of 18 claimed elsewhere brings no credit
+  period: 2024
+  input: &resident_claimed
+    <<: *claimed_elsewhere
+    people:
+      <<: *joint_family
+      relative: &released {age: 18, claimed_as_dependent_on_another_return: true}
+  output:
+    income_tax: [23106.0000, 3441.0000]
+
+- name: Resident child of 18 claimed elsewhere with the neighbor first
+  period: 2024
+  input:
+    <<: *resident_claimed
+    tax_units:
+      other: *parent
+      unit: *couple
+    households:
+      other: *second
+      home: *home
+  output:
+    income_tax: [3441.0000, 23106.0000]
+
+# The pay stays on the couple's return, as before. By law tax is 23,106.
+# Tax = 10,852 + 22% x (191,200 - 40,000 - 94,300) = 23,370.
+- name: Resident working child of 16 claimed elsewhere brings no credit
+  period: 2024
+  input:
+    <<: *resident_claimed
+    people:
+      <<: *joint_family
+      relative: {<<: *released, age: 16, employment_income: 1200}
+  output:
+    income_tax: [23370.0000, 3441.0000]
+
+- name: Resident working child of 17 claimed elsewhere brings no credit
+  period: 2024
+  input:
+    <<: *resident_claimed
+    people:
+      <<: *joint_family
+      relative: {<<: *released, age: 17, employment_income: 1200}
+  output:
+    income_tax: [23370.0000, 3441.0000]
+
+# The other 60% may be the child's own savings (26 USC 152(c)(1)(D)).
+# Tax = 10,852 + 22% x (190,000 - 40,000 - 94,300) = 23,106.
+- name: Child of 18 with 40 percent of support from the couple isn't completed
+  period: 2024
+  input:
+    <<: *resident_claimed
+    people:
+      <<: *joint_family
+      relative: {age: 18, share_of_care_and_support_costs_paid_by_tax_filer: 0.4}
+  output:
+    income_tax: [23106.0000, 3441.0000]
+
+# 23,106 - 500 = 22,606.
+- name: Child of 18 with 60 percent of support from the couple brings the credit
+  period: 2024
+  input:
+    <<: *resident_claimed
+    people:
+      <<: *joint_family
+      relative: {age: 18, share_of_care_and_support_costs_paid_by_tax_filer: 0.6}
+  output:
+    income_tax: [22606.0000, 3441.0000]
+
+# The parents' joint return keeps the teen's pay and gifts, as before.
+# Tax = 10,852 + 22% x (177,000 - 40,000 - 94,300) = 20,246.
+# By law the teen owes 15,469 + 24% x (137,000 - 100,500) - 1,000 = 23,229.
+- name: Teen of 16 supports two entered parents without a filing status
+  period: 2024
+  input: &teen_payer_parents
+    people:
+      <<: *other
+      filer: {age: 16, employment_income: 177000, charitable_cash_donations: 40000}
+      spouse: *first_parent
+      relative: *second_parent
+    marital_units:
+      <<: *singles
+      filer: {members: [filer]}
+      parents: {members: [spouse, relative]}
+    tax_units:
+      unit: &open_return {members: [filer, spouse, relative], state_and_local_sales_or_income_tax: 0}
+      other: &open_neighbor {members: [parent, child], state_and_local_sales_or_income_tax: 0}
+    households:
+      home: *home
+      other: *second
+  output:
+    income_tax: [20246.0000, 3441.0000]
+
+- name: Teen of 16 supports two entered parents with the neighbor first
+  period: 2024
+  input:
+    <<: *teen_payer_parents
+    tax_units:
+      other: *open_neighbor
+      unit: *open_return
+    households:
+      other: *second
+      home: *home
+  output:
+    income_tax: [3441.0000, 20246.0000]
+
+# The entries don't say which two are married, so everybody's payments count,
+# as before. Tax = 10,852 + 22% x (190,000 - 47,000 - 94,300) = 21,566.
+- name: Joint return of three adults without a marital unit
+  period: 2024
+  input:
+    people:
+      <<: *other
+      filer: {age: 45, employment_income: 190000, real_estate_taxes: 2000, charitable_cash_donations: 38000}
+      spouse: {age: 42}
+      relative: {age: 70, real_estate_taxes: 7000}
+    tax_units:
+      unit: *couple
+      other: *parent
+    households:
+      home: *home
+      other: *second
+  output:
+    income_tax: [21566.0000, 3441.0000]
+
+- name: One role beside two direct answers doesn't stop the property tax
+  period: 2024
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_dependent: false, tax_unit_role_input: HEAD, real_estate_taxes: 1000}
+      spouse: {age: 42, is_tax_unit_dependent: false}
+    tax_units:
+      unit: {members: [filer, spouse], filing_status: JOINT, state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [filer, spouse], state_name: TX}
+  output:
+    salt: 1000

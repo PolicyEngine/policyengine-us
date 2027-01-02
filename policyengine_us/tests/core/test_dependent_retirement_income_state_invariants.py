@@ -46,7 +46,9 @@ eligibility and a civilian qualifying survivor in both test years.
 4. North Carolina's military retirement deduction is the head's and spouse's
    qualifying pay, each judged on their own record: their retirement pay if
    they served 20 years or were medically retired, and Survivor Benefit Plan
-   payments if the deceased member did (G.S. 105-153.5(b)(5a)).
+   payments if the deceased member did (G.S. 105-153.5(b)(5a)). Zero years
+   next to retirement pay means that the years weren't entered, and counts as
+   qualifying.
 """
 
 import numpy as np
@@ -97,7 +99,7 @@ MILITARY_RECORDS = [
     {"years": 8, "medically_retired": True, "nc_survivor": False},
     # The Survivor Benefit Plan beneficiary of a member who qualified.
     {"years": 0, "medically_retired": False, "nc_survivor": True},
-    # No service, or survivor benefits from a member who did not qualify.
+    # No years entered, or survivor benefits from a member who did not qualify.
     {"years": 0, "medically_retired": False, "nc_survivor": False},
 ]
 
@@ -219,7 +221,10 @@ def _filer_military(u):
 
 def _nc_qualifying_military_pay(income, record):
     retiree_qualifies = (
-        record["years"] >= NC_MINIMUM_SERVICE_YEARS or record["medically_retired"]
+        record["years"] >= NC_MINIMUM_SERVICE_YEARS
+        or record["medically_retired"]
+        # Nobody who draws retirement pay served zero years: not entered.
+        or record["years"] == 0
     )
     # When survivor income is recorded separately, the general military pay
     # input represents only the recipient's own retirement pay. Without a

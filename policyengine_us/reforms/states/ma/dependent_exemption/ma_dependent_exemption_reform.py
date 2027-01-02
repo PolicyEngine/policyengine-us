@@ -63,12 +63,15 @@ def create_ma_dependent_exemption_reform() -> Reform:
                 "medical_expense_deduction", period
             )
             medical_dental_exemption = itemizes * federal_medical_expense_deduction
+            # (5): Adoption agency fees.
+            adoption_fee_exemption = tax_unit("ma_adoption_fee_exemption", period)
             return (
                 personal_exemption
                 + dependent_exemption
                 + aged_exemption
                 + blind_exemption
                 + medical_dental_exemption
+                + adoption_fee_exemption
             )
 
     class reform(Reform):

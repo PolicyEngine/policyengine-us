@@ -1,0 +1,402 @@
+# Section 224(d)(2)(B) excludes only tips from specified service employers.
+
+- name: Excluded tips up to and beyond all wages received as tips
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      worker0: {age: 40, treasury_tipped_occupation_code: 102, employment_income: 85000, tip_income: 25000, sstb_self_employment_income: 1200, self_employment_tip_income: 0, sstb_employer_tip_income: -1}
+      worker1: {age: 40, treasury_tipped_occupation_code: 102, employment_income: 85000, tip_income: 25000, sstb_self_employment_income: 1200, self_employment_tip_income: 0, sstb_employer_tip_income: 0}
+      worker2: {age: 40, treasury_tipped_occupation_code: 102, employment_income: 85000, tip_income: 25000, sstb_self_employment_income: 1200, self_employment_tip_income: 0, sstb_employer_tip_income: 24000}
+      worker3: {age: 40, treasury_tipped_occupation_code: 102, employment_income: 85000, tip_income: 25000, sstb_self_employment_income: 1200, self_employment_tip_income: 0, sstb_employer_tip_income: 24300}
+      worker4: {age: 40, treasury_tipped_occupation_code: 102, employment_income: 85000, tip_income: 25000, sstb_self_employment_income: 1200, self_employment_tip_income: 0, sstb_employer_tip_income: 24999.99}
+      worker5: {age: 40, treasury_tipped_occupation_code: 102, employment_income: 85000, tip_income: 25000, sstb_self_employment_income: 1200, self_employment_tip_income: 0, sstb_employer_tip_income: 25000}
+      worker6: {age: 40, treasury_tipped_occupation_code: 102, employment_income: 85000, tip_income: 25000, sstb_self_employment_income: 1200, self_employment_tip_income: 0, sstb_employer_tip_income: 25000.01}
+    tax_units:
+      unit0: {members: [worker0], filing_status: SINGLE}
+      unit1: {members: [worker1], filing_status: SINGLE}
+      unit2: {members: [worker2], filing_status: SINGLE}
+      unit3: {members: [worker3], filing_status: SINGLE}
+      unit4: {members: [worker4], filing_status: SINGLE}
+      unit5: {members: [worker5], filing_status: SINGLE}
+      unit6: {members: [worker6], filing_status: SINGLE}
+    households:
+      home0: {members: [worker0], state_code: TX}
+      home1: {members: [worker1], state_code: TX}
+      home2: {members: [worker2], state_code: TX}
+      home3: {members: [worker3], state_code: TX}
+      home4: {members: [worker4], state_code: TX}
+      home5: {members: [worker5], state_code: TX}
+      home6: {members: [worker6], state_code: TX}
+  output:
+    # 25,000 less the nonnegative exclusion, floored at zero. Negative means unknown.
+    tip_income_deduction: [25000, 25000, 1000, 700, 0.01, 0, 0]
+
+- name: Both employers reported in gross tips
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    filing_status: SINGLE
+    age: 40
+    treasury_tipped_occupation_code: 102
+    employment_income: 85000
+    tip_income: 25000
+    sstb_self_employment_income: 1200
+    self_employment_tip_income: 0
+    sstb_employer_tip_income: 24000
+  output:
+    # 25,000 - 24,000 = 1,000.
+    tip_income_deduction: 1000
+    # Taxable income 70,142.18 - 1,000. Tax = 5,578.50 + 22% of 20,667.18.
+    income_tax: 10125.28
+
+- name: The exclusion ends at the employee portion
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      worker0: {age: 40, treasury_tipped_occupation_code: 102, employment_income: 40000, tip_income: 9000, self_employment_tip_income: 2000, self_employment_income: 10000, sstb_employer_tip_income: 6999.99}
+      worker1: {age: 40, treasury_tipped_occupation_code: 102, employment_income: 40000, tip_income: 9000, self_employment_tip_income: 2000, self_employment_income: 10000, sstb_employer_tip_income: 7000}
+      worker2: {age: 40, treasury_tipped_occupation_code: 102, employment_income: 40000, tip_income: 9000, self_employment_tip_income: 2000, self_employment_income: 10000, sstb_employer_tip_income: 7000.01}
+    tax_units:
+      unit0: {members: [worker0], filing_status: SINGLE}
+      unit1: {members: [worker1], filing_status: SINGLE}
+      unit2: {members: [worker2], filing_status: SINGLE}
+    households:
+      home0: {members: [worker0], state_code: TX}
+      home1: {members: [worker1], state_code: TX}
+      home2: {members: [worker2], state_code: TX}
+  output:
+    # Section 224(c) allows 2,000 plus max(7,000 less excluded tips, 0).
+    tip_income_deduction: [2000.01, 2000, 2000]
+
+- name: Apply the section 224(b) cap after the exclusion
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      worker0: {age: 40, treasury_tipped_occupation_code: 102, employment_income: 60000, tip_income: 26000, sstb_employer_tip_income: 999.99}
+      worker1: {age: 40, treasury_tipped_occupation_code: 102, employment_income: 60000, tip_income: 26000, sstb_employer_tip_income: 1000}
+      worker2: {age: 40, treasury_tipped_occupation_code: 102, employment_income: 60000, tip_income: 26000, sstb_employer_tip_income: 1000.01}
+    tax_units:
+      unit0: {members: [worker0], filing_status: SINGLE}
+      unit1: {members: [worker1], filing_status: SINGLE}
+      unit2: {members: [worker2], filing_status: SINGLE}
+    households:
+      home0: {members: [worker0], state_code: TX}
+      home1: {members: [worker1], state_code: TX}
+      home2: {members: [worker2], state_code: TX}
+  output:
+    # Cap 25,000.01, 25,000 and 24,999.99 at 25,000.
+    tip_income_deduction: [25000, 25000, 24999.99]
+
+- name: Phase-out at income of 150000
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: TX
+    filing_status: SINGLE
+    age: 40
+    treasury_tipped_occupation_code: 102
+    employment_income: 40000
+    tip_income: 8000
+    sstb_employer_tip_income: 3000
+    adjusted_gross_income: 150000
+  output:
+    # Section 224(b) subtracts 100 per full 1,000 above 150,000 from 8,000 - 3,000.
+    tip_income_deduction: 5000
+
+- name: Phase-out at income of 150999
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: TX
+    filing_status: SINGLE
+    age: 40
+    treasury_tipped_occupation_code: 102
+    employment_income: 40000
+    tip_income: 8000
+    sstb_employer_tip_income: 3000
+    adjusted_gross_income: 150999
+  output:
+    # Section 224(b) subtracts 100 per full 1,000 above 150,000 from 8,000 - 3,000.
+    tip_income_deduction: 5000
+
+- name: Phase-out at income of 151000
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: TX
+    filing_status: SINGLE
+    age: 40
+    treasury_tipped_occupation_code: 102
+    employment_income: 40000
+    tip_income: 8000
+    sstb_employer_tip_income: 3000
+    adjusted_gross_income: 151000
+  output:
+    # Section 224(b) subtracts 100 per full 1,000 above 150,000 from 8,000 - 3,000.
+    tip_income_deduction: 4900
+
+- name: Assign the full tips to wages first
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: TX
+    filing_status: SINGLE
+    age: 40
+    treasury_tipped_occupation_code: 102
+    employment_income: 2000
+    tip_income: 5000
+    self_employment_income: 10000
+    sstb_employer_tip_income: 1000
+  output:
+    # Section 224(c) allows 5,000 - 2,000 = 3,000 business tips plus 2,000 - 1,000 job tips.
+    tip_income_deduction: 4000
+
+- name: Consulting beside code 103 with zero business tips
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      worker0: {age: 40, treasury_tipped_occupation_code: 103, employment_income: 40000, tip_income: 8000, sstb_self_employment_income: 900, self_employment_tip_income: 0}
+      worker1: {age: 40, treasury_tipped_occupation_code: 103, employment_income: 40000, tip_income: 8000, sstb_self_employment_income: 900, self_employment_tip_income: 0, sstb_employer_tip_income: 3000}
+      worker2: {age: 40, treasury_tipped_occupation_code: 103, employment_income: 40000, tip_income: 8000, sstb_self_employment_income: 900, self_employment_tip_income: 0, sstb_employer_tip_income: 0}
+    tax_units:
+      unit0: {members: [worker0], filing_status: SINGLE}
+      unit1: {members: [worker1], filing_status: SINGLE}
+      unit2: {members: [worker2], filing_status: SINGLE}
+    households:
+      home0: {members: [worker0], state_code: TX}
+      home1: {members: [worker1], state_code: TX}
+      home2: {members: [worker2], state_code: TX}
+  output:
+    # Unknown employer gives 0. Confirmed jobs give 8,000 - 3,000 and 8,000 - 0.
+    tip_income_deduction: [0, 5000, 8000]
+
+- name: Consulting beside code 103 with unknown business tips
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      worker0: {age: 40, treasury_tipped_occupation_code: 103, employment_income: 40000, tip_income: 8000, sstb_self_employment_income: 900}
+      worker1: {age: 40, treasury_tipped_occupation_code: 103, employment_income: 40000, tip_income: 8000, sstb_self_employment_income: 900, sstb_employer_tip_income: 3000}
+      worker2: {age: 40, treasury_tipped_occupation_code: 103, employment_income: 40000, tip_income: 8000, sstb_self_employment_income: 900, sstb_employer_tip_income: 0}
+    tax_units:
+      unit0: {members: [worker0], filing_status: SINGLE}
+      unit1: {members: [worker1], filing_status: SINGLE}
+      unit2: {members: [worker2], filing_status: SINGLE}
+    households:
+      home0: {members: [worker0], state_code: TX}
+      home1: {members: [worker1], state_code: TX}
+      home2: {members: [worker2], state_code: TX}
+  output:
+    # No split identifies qualifying employee tips beside consulting, so all give 0.
+    tip_income_deduction: [0, 0, 0]
+
+- name: Restaurant and cafeteria jobs
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: TX
+    filing_status: SINGLE
+    age: 40
+    treasury_tipped_occupation_code: 102
+    employment_income: 40000
+    tip_income: 8000
+    sstb_employer_tip_income: 3000
+  output:
+    # 8,000 - 3,000 from the hospital = 5,000.
+    tip_income_deduction: 5000
+
+- name: A flag alone excludes both jobs
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: TX
+    filing_status: SINGLE
+    age: 40
+    treasury_tipped_occupation_code: 102
+    employment_income: 40000
+    tip_income: 8000
+    tipped_employer_is_sstb: true
+  output:
+    # All 8,000 treated as excluded without a breakdown.
+    tip_income_deduction: 0
+
+- name: An amount overrides the employer flag
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: TX
+    filing_status: SINGLE
+    age: 40
+    treasury_tipped_occupation_code: 102
+    employment_income: 40000
+    tip_income: 8000
+    sstb_employer_tip_income: 3000
+    tipped_employer_is_sstb: true
+  output:
+    # 8,000 - 3,000 = 5,000 despite the flag.
+    tip_income_deduction: 5000
+
+- name: Occupation requirement entered as true
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: TX
+    filing_status: SINGLE
+    age: 40
+    treasury_tipped_occupation_code: 102
+    employment_income: 40000
+    tip_income: 8000
+    sstb_employer_tip_income: 3000
+    tipped_employer_is_sstb: true
+    tip_income_deduction_occupation_requirement_met: true
+  output:
+    # Notice 2025-69 relief counts all 8,000.
+    tip_income_deduction: 8000
+
+- name: Occupation requirement entered as false
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: TX
+    filing_status: SINGLE
+    age: 40
+    treasury_tipped_occupation_code: 102
+    employment_income: 40000
+    tip_income: 8000
+    sstb_employer_tip_income: 3000
+    tipped_employer_is_sstb: true
+    tip_income_deduction_occupation_requirement_met: false
+  output:
+    # No qualifying occupation gives 0.
+    tip_income_deduction: 0
+
+- name: Website defaults leave the total intact
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: TX
+    filing_status: SINGLE
+    age: 40
+    treasury_tipped_occupation_code: 102
+    employment_income: 40000
+    tip_income: 8000
+    tipped_employer_is_sstb: false
+    sstb_employer_tip_income: -1
+    self_employment_tip_income: -1
+    reported_qualified_business_tips: -1
+    business_is_sstb: false
+  output:
+    # No exclusion reported, so all 8,000 count.
+    tip_income_deduction: 8000
+
+- name: Mixed employers in 2024
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    state_code: TX
+    filing_status: SINGLE
+    age: 40
+    treasury_tipped_occupation_code: 102
+    employment_income: 40000
+    tip_income: 8000
+    sstb_employer_tip_income: 3000
+  output:
+    # Section 224 applies from 2025 through 2028 only, allowing 8,000 - 3,000 in those years.
+    tip_income_deduction: 0
+
+- name: Mixed employers in 2025
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: TX
+    filing_status: SINGLE
+    age: 40
+    treasury_tipped_occupation_code: 102
+    employment_income: 40000
+    tip_income: 8000
+    sstb_employer_tip_income: 3000
+  output:
+    # Section 224 applies from 2025 through 2028 only, allowing 8,000 - 3,000 in those years.
+    tip_income_deduction: 5000
+
+- name: Mixed employers in 2028
+  period: 2028
+  absolute_error_margin: 0.001
+  input:
+    state_code: TX
+    filing_status: SINGLE
+    age: 40
+    treasury_tipped_occupation_code: 102
+    employment_income: 40000
+    tip_income: 8000
+    sstb_employer_tip_income: 3000
+  output:
+    # Section 224 applies from 2025 through 2028 only, allowing 8,000 - 3,000 in those years.
+    tip_income_deduction: 5000
+
+- name: Mixed employers in 2029
+  period: 2029
+  absolute_error_margin: 0.001
+  input:
+    state_code: TX
+    filing_status: SINGLE
+    age: 40
+    treasury_tipped_occupation_code: 102
+    employment_income: 40000
+    tip_income: 8000
+    sstb_employer_tip_income: 3000
+  output:
+    # Section 224 applies from 2025 through 2028 only, allowing 8,000 - 3,000 in those years.
+    tip_income_deduction: 0
+
+- name: An unrelated home has no exclusion
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      worker0: {age: 40, treasury_tipped_occupation_code: 102, employment_income: 40000, tip_income: 8000, sstb_employer_tip_income: 3000}
+      worker1: {age: 40, treasury_tipped_occupation_code: 102, employment_income: 40000, tip_income: 8000}
+    tax_units:
+      unit0: {members: [worker0], filing_status: SINGLE}
+      unit1: {members: [worker1], filing_status: SINGLE}
+    households:
+      home0: {members: [worker0], state_code: TX}
+      home1: {members: [worker1], state_code: TX}
+  output:
+    # 8,000 - 3,000 in the first home and 8,000 - 0 in the second.
+    tip_income_deduction: [5000, 8000]
+
+- name: An amount alone says nothing about the spouse
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head: {age: 40, treasury_tipped_occupation_code: 102, employment_income: 55338, tip_income: 12165, self_employment_tip_income: 0, tipped_employer_is_sstb: false, sstb_employer_tip_income: 12165}
+      spouse: {age: 40, treasury_tipped_occupation_code: 103, employment_income: 40000, tip_income: 12000, self_employment_tip_income: 0, sstb_self_employment_income: 900}
+    tax_units:
+      unit0: {members: [head, spouse], filing_status: JOINT}
+    households:
+      home0: {members: [head, spouse], state_code: TX}
+  output:
+    # 12,165 - 12,165 = 0. The other employer remains unknown.
+    tip_income_deduction: 0
+
+- name: Each spouse can report an amount
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head: {age: 40, treasury_tipped_occupation_code: 102, employment_income: 55338, tip_income: 12165, self_employment_tip_income: 0, tipped_employer_is_sstb: false, sstb_employer_tip_income: 12165}
+      spouse: {age: 40, treasury_tipped_occupation_code: 103, employment_income: 40000, tip_income: 12000, self_employment_tip_income: 0, sstb_self_employment_income: 900, sstb_employer_tip_income: 0}
+    tax_units:
+      unit0: {members: [head, spouse], filing_status: JOINT}
+    households:
+      home0: {members: [head, spouse], state_code: TX}
+  output:
+    # 12,165 - 12,165 + 12,000 - 0 = 12,000.
+    tip_income_deduction: 12000

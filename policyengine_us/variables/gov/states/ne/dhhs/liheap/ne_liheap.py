@@ -8,9 +8,10 @@ class ne_liheap(Variable):
     unit = USD
     label = "Nebraska LIHEAP regular heating assistance"
     documentation = (
-        "Verified for FY2026. Earlier years use model parameter backfilling "
-        "and are unverified historical estimates. Later years carry the "
-        "FY2026 amounts forward until a new schedule is added."
+        "Verified for FY2026 and FY2027; the FY2027 Guidance Document prints "
+        "the FY2026 amounts again. Earlier years use model parameter "
+        "backfilling and are unverified historical estimates. Later years "
+        "carry the amounts forward until a new schedule is added."
     )
     defined_for = "ne_liheap_eligible"
     reference = (

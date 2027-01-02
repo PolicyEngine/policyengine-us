@@ -1,4 +1,24 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.pa.tax.property.property_tax_or_rent_rebate.pa_property_tax_or_rent_rebate_countable_rent import (
+    _shared_claim,
+)
+
+
+class pa_property_tax_or_rent_rebate_designated_claimant(Variable):
+    value_type = bool
+    entity = Person
+    label = "Designated Pennsylvania Property Tax/Rent Rebate claimant"
+    definition_period = YEAR
+    defined_for = StateCode.PA
+    documentation = (
+        "Select one eligible spouse filing separately to claim for the home. "
+        "The selected spouse's own assistance months determine qualifying rent. "
+        "At equal incomes without a selection, the larger qualifying rent counts. "
+        "When both qualify at different incomes, no selection or two selections "
+        "leave the returns separate."
+    )
+    # Taxpayer Relief Act §1305(d)(2)
+    reference = "https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/2006/1/0001..HTM"
 
 
 class pa_property_tax_or_rent_rebate_eligible(Variable):
@@ -11,33 +31,17 @@ class pa_property_tax_or_rent_rebate_eligible(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.pa.tax.property.property_tax_or_rent_rebate
-        filing_status = tax_unit("filing_status", period)
-        person = tax_unit.members
-        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        age = person("age", period.this_year)
-        is_permanently_disabled = person("is_permanently_and_totally_disabled", period)
-        is_surviving_spouse = person("is_surviving_spouse", period)
-        status_surviving_spouse = (
-            filing_status == filing_status.possible_values.SURVIVING_SPOUSE
-        )
-        age_eligible = tax_unit.any((age >= p.age_threshold) & head_or_spouse)
-        widow_age_eligible = tax_unit.any(
-            (age >= p.widow_age_threshold) & head_or_spouse,
-        )
-        widow_eligible = tax_unit.any(
-            (age >= p.widow_age_threshold) & is_surviving_spouse & head_or_spouse,
-        ) | (status_surviving_spouse & widow_age_eligible)
-        disabled_eligible = tax_unit.any(
-            (age >= p.disability_age_threshold)
-            & is_permanently_disabled
-            & head_or_spouse,
+        claimant_eligible = tax_unit.members(
+            "pa_property_tax_or_rent_rebate_claimant_eligible", period
         )
         income = tax_unit("pa_property_tax_or_rent_rebate_income", period)
-        rent_rebate_base = p.rent_rate * add(tax_unit, period, ["rent"])
-        property_tax = add(tax_unit, period, ["real_estate_taxes"])
+        rent_rebate_base = p.rent_rate * tax_unit(
+            "pa_property_tax_or_rent_rebate_countable_rent", period
+        )
+        _, _, _, property_tax = _shared_claim(tax_unit, period, parameters)
 
         return (
-            (age_eligible | widow_eligible | disabled_eligible)
+            tax_unit.any(claimant_eligible)
             & (income <= p.income_limit)
             & ((rent_rebate_base + property_tax) > 0)
         )

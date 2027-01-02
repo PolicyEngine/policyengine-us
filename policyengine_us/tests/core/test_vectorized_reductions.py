@@ -289,8 +289,9 @@ def test_co_ccap_unknown_county_fallback_is_row_specific():
     )
     simulation.set_input("state_code", 2023, ["CO", "CO"])
     simulation.set_input("county_str", 2023, ["BACA_COUNTY_CO", "UNKNOWN"])
-    simulation.set_input("co_ccap_countable_income", 2023, [30 * 12, 0])
-    simulation.set_input("spm_unit_fpg", 2023, [12 * 12, 12 * 12])
+    # $27 is above Baca's $24.00 cutoff and below Denver's $28.20 cutoff.
+    simulation.set_input("co_ccap_countable_income", "2023-01", [27, 27])
+    simulation.set_input("co_ccap_fpg", "2023-01", [12, 12])
 
     assert simulation.calculate("co_ccap_fpg_eligible", "2023-01").tolist() == [
         False,

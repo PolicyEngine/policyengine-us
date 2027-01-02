@@ -1,0 +1,19 @@
+description: Maine TANF has published child-only amounts for this month.
+
+values:
+  2013-10-01: false
+  2013-11-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Maine TANF child-only chart available
+  reference:
+    - title: SSA POMS SI BOS00830.404 - Maine TANF (Effective 11/2013)
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0500830404BOS
+    - title: Maine TANF State Plan effective January 1, 2015, Attachment A
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/documents/ofi/reports/2014/State-Plan-2015.pdf#page=24
+    - title: 10-144 C.M.R. Chapter 331, TANF Rule 118A
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-06/TANF%20118A%20Rule%20Pages%20%28Clean%29.pdf#page=128
+    - title: 10-144 C.M.R. Chapter 331, TANF Rule 125A
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2025-10/TANF%20125A%20Rule%20Pages%20%28Clean%29.pdf#page=2

@@ -1,0 +1,10 @@
+description: Maine allows pregnancy-only TANF benefits from this month of pregnancy if no expected delivery date is reported, as an estimate of the 90 days before that date.
+values:
+  1997-06-12: 7
+metadata:
+  unit: month
+  period: month
+  label: Maine TANF first month of pregnancy without a due date
+  reference:
+    - title: 22 M.R.S. § 3762(3)(B)(5)
+      href: https://legislature.maine.gov/statutes/22/title22sec3762.pdf#page=3

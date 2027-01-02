@@ -1,0 +1,378 @@
+# Policy manual 2.5.5: the family holds the child's resident parents, not other
+# adults. When a child names one parent and leaves the second blank, another
+# adult of a fitting age may be that parent, and the entries can't tell. That
+# adult then counts, with spouse and children. $98.65 is the daily toddler rate.
+- name: A second parent whom the child leaves blank may be the other adult
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: {2026: 30}
+        person_id: {2026: 1}
+        employment_income: {2026: 22716}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      partner:
+        age: {2026: 32}
+        person_id: {2026: 2}
+        employment_income: {2026: 90000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 20}
+    marital_units:
+      mother: {members: [mother]}
+      partner: {members: [partner]}
+      toddler: {members: [toddler]}
+    tax_units:
+      mother: {members: [mother, toddler]}
+      partner: {members: [partner]}
+    spm_units:
+      family:
+        members: [mother, partner, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+    households:
+      home: {members: [mother, partner, toddler], state_code: {2026: DC}}
+  output:
+    # $22,716 + $90,000 = $112,716, above 3 x $27,320 = $81,960.
+    dc_ccsp: 0
+
+- name: A second parent who lives elsewhere leaves the partner out of the family
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: {2026: 30}
+        person_id: {2026: 1}
+        employment_income: {2026: 22716}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      partner:
+        age: {2026: 32}
+        person_id: {2026: 2}
+        employment_income: {2026: 90000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 9}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 20}
+    marital_units:
+      mother: {members: [mother]}
+      partner: {members: [partner]}
+      toddler: {members: [toddler]}
+    tax_units:
+      mother: {members: [mother, toddler]}
+      partner: {members: [partner]}
+    spm_units:
+      family:
+        members: [mother, partner, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+    households:
+      home: {members: [mother, partner, toddler], state_code: {2026: DC}}
+  output:
+    # Only the mother's $22,716 counts. No fee is due at that income.
+    # 20 days x $98.65 = $1,973.
+    dc_ccsp: 1_973
+
+- name: A partner who is named as the second parent counts
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: {2026: 30}
+        person_id: {2026: 1}
+        employment_income: {2026: 22716}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      partner:
+        age: {2026: 32}
+        person_id: {2026: 2}
+        employment_income: {2026: 90000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 20}
+    marital_units:
+      mother: {members: [mother]}
+      partner: {members: [partner]}
+      toddler: {members: [toddler]}
+    tax_units:
+      mother: {members: [mother, toddler]}
+      partner: {members: [partner]}
+    spm_units:
+      family:
+        members: [mother, partner, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+    households:
+      home: {members: [mother, partner, toddler], state_code: {2026: DC}}
+  output:
+    # $22,716 + $90,000 = $112,716, above 3 x $27,320 = $81,960.
+    dc_ccsp: 0
+
+- name: An adult 16 years older than the mother is not taken for the father
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: {2026: 30}
+        person_id: {2026: 1}
+        employment_income: {2026: 22716}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      partner:
+        age: {2026: 46}
+        person_id: {2026: 2}
+        employment_income: {2026: 90000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 20}
+    marital_units:
+      mother: {members: [mother]}
+      partner: {members: [partner]}
+      toddler: {members: [toddler]}
+    tax_units:
+      mother: {members: [mother, toddler]}
+      partner: {members: [partner]}
+    spm_units:
+      family:
+        members: [mother, partner, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+    households:
+      home: {members: [mother, partner, toddler], state_code: {2026: DC}}
+  output:
+    # Only the mother's $22,716 counts. No fee is due at that income.
+    # 20 days x $98.65 = $1,973.
+    dc_ccsp: 1_973
+
+- name: An adult 15 years older than the mother may be the father
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: {2026: 30}
+        person_id: {2026: 1}
+        employment_income: {2026: 22716}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      partner:
+        age: {2026: 45}
+        person_id: {2026: 2}
+        employment_income: {2026: 90000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 20}
+    marital_units:
+      mother: {members: [mother]}
+      partner: {members: [partner]}
+      toddler: {members: [toddler]}
+    tax_units:
+      mother: {members: [mother, toddler]}
+      partner: {members: [partner]}
+    spm_units:
+      family:
+        members: [mother, partner, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+    households:
+      home: {members: [mother, partner, toddler], state_code: {2026: DC}}
+  output:
+    # $22,716 + $90,000 = $112,716, above 3 x $27,320 = $81,960.
+    dc_ccsp: 0
+
+- name: A brother who shares a parent with the mother is not the father
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: {2026: 30}
+        person_id: {2026: 1}
+        employment_income: {2026: 22716}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        parent_1_id: {2026: 8}
+      partner:
+        age: {2026: 32}
+        person_id: {2026: 2}
+        employment_income: {2026: 90000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        parent_1_id: {2026: 8}
+      toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 20}
+    marital_units:
+      mother: {members: [mother]}
+      partner: {members: [partner]}
+      toddler: {members: [toddler]}
+    tax_units:
+      mother: {members: [mother, toddler]}
+      partner: {members: [partner]}
+    spm_units:
+      family:
+        members: [mother, partner, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+    households:
+      home: {members: [mother, partner, toddler], state_code: {2026: DC}}
+  output:
+    # Only the mother's $22,716 counts. No fee is due at that income.
+    # 20 days x $98.65 = $1,973.
+    dc_ccsp: 1_973
+
+- name: The grandmother whom the mother names as her parent is not the other parent
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: {2026: 30}
+        person_id: {2026: 1}
+        employment_income: {2026: 22716}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        parent_1_id: {2026: 2}
+      partner:
+        age: {2026: 44}
+        person_id: {2026: 2}
+        employment_income: {2026: 90000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 20}
+    marital_units:
+      mother: {members: [mother]}
+      partner: {members: [partner]}
+      toddler: {members: [toddler]}
+    tax_units:
+      mother: {members: [mother, toddler]}
+      partner: {members: [partner]}
+    spm_units:
+      family:
+        members: [mother, partner, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+    households:
+      home: {members: [mother, partner, toddler], state_code: {2026: DC}}
+  output:
+    # Only the mother's $22,716 counts. No fee is due at that income.
+    # 20 days x $98.65 = $1,973.
+    dc_ccsp: 1_973
+
+- name: Two homes in one calculation keep their own answers
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a_mother:
+        age: {2026: 30}
+        person_id: {2026: 1}
+        employment_income: {2026: 22716}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      a_partner:
+        age: {2026: 32}
+        person_id: {2026: 2}
+        employment_income: {2026: 90000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      a_toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 20}
+      b_mother:
+        age: {2026: 30}
+        person_id: {2026: 1}
+        employment_income: {2026: 22716}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      b_partner:
+        age: {2026: 32}
+        person_id: {2026: 2}
+        employment_income: {2026: 90000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      b_toddler:
+        age: {2026: 1}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 9}
+        is_tax_unit_dependent: {2026: true}
+        childcare_attending_days_per_month: {2026: 20}
+    marital_units:
+      a_mother: {members: [a_mother]}
+      a_partner: {members: [a_partner]}
+      a_toddler: {members: [a_toddler]}
+      b_mother: {members: [b_mother]}
+      b_partner: {members: [b_partner]}
+      b_toddler: {members: [b_toddler]}
+    tax_units:
+      a_mother: {members: [a_mother, a_toddler]}
+      a_partner: {members: [a_partner]}
+      b_mother: {members: [b_mother, b_toddler]}
+      b_partner: {members: [b_partner]}
+    spm_units:
+      a_family:
+        members: [a_mother, a_partner, a_toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+      b_family:
+        members: [b_mother, b_partner, b_toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36000}
+    households:
+      a_home: {members: [a_mother, a_partner, a_toddler], state_code: {2026: DC}}
+      b_home: {members: [b_mother, b_partner, b_toddler], state_code: {2026: DC}}
+  output:
+    # The first home counts both incomes, the second only the mother's.
+    dc_ccsp: [0, 1_973]
+
+- name: The second parent link of a child at home determines whose pension counts
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      mother1: {age: 30, person_id: 1, employment_income: 18000}
+      baby1: {age: 1, person_id: 2, parent_1_id: 1, parent_2_id: 9, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL}
+      older1: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 4, is_tax_unit_dependent: true}
+      partner1: {age: 32, person_id: 4, pension_income: 90000}
+      mother2: {age: 30, person_id: 1, employment_income: 18000}
+      baby2: {age: 1, person_id: 2, parent_1_id: 1, parent_2_id: 9, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL}
+      older2: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 9, is_tax_unit_dependent: true}
+      partner2: {age: 32, person_id: 4, pension_income: 90000}
+      mother3: {age: 30, person_id: 1, employment_income: 18000}
+      baby3: {age: 1, person_id: 2, parent_1_id: 1, parent_2_id: 9, is_tax_unit_dependent: true, childcare_attending_days_per_month: 10, dc_ccsp_childcare_provider_category: CHILD_CENTER, dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL}
+      older3: {age: 8, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true}
+      partner3: {age: 32, person_id: 4, pension_income: 90000}
+    tax_units:
+      return1: {members: [mother1, baby1, older1]}
+      separate1: {members: [partner1]}
+      return2: {members: [mother2, baby2, older2]}
+      separate2: {members: [partner2]}
+      return3: {members: [mother3, baby3, older3]}
+      separate3: {members: [partner3]}
+    spm_units:
+      family1: {members: [mother1, baby1, older1, partner1], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family2: {members: [mother2, baby2, older2, partner2], spm_unit_pre_subsidy_childcare_expenses: 36000}
+      family3: {members: [mother3, baby3, older3, partner3], spm_unit_pre_subsidy_childcare_expenses: 36000}
+    households:
+      home1: {members: [mother1, baby1, older1, partner1], state_code: DC}
+      home2: {members: [mother2, baby2, older2, partner2], state_code: DC}
+      home3: {members: [mother3, baby3, older3, partner3], state_code: DC}
+  output:
+    # $108,000 exceeds 3 × $33,000. Otherwise $18,000 leaves 120 × $98.65.
+    dc_child_care_subsidies: [0, 11838, 11838]

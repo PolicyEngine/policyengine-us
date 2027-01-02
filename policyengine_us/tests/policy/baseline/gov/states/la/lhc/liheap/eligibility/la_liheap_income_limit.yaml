@@ -136,3 +136,33 @@
   output:
     la_liheap_household_size: 0
     la_liheap_income_limit: 0
+
+- name: Case 6, a five-person household uses the published FFY2027 limit of 70,041.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+      person2:
+        age: 33
+      person3:
+        age: 10
+      person4:
+        age: 8
+      person5:
+        age: 5
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4, person5]
+        tanf: 0
+        heating_type: NATURAL_GAS
+        gas_expense: 600
+    households:
+      household:
+        members: [person1, person2, person3, person4, person5]
+        state_code: LA
+  output:
+    # Notice LHP-2026-01. Four-person limit: floor(100,636 x 0.6) = 60,381
+    # floor(60,381 x 1.16) = floor(70,041.96)
+    la_liheap_income_limit: 70_041

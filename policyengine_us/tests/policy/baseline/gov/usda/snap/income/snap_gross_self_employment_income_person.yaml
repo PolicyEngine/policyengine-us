@@ -47,3 +47,140 @@
         state_code: TX
   output:
     snap_gross_self_employment_income_person: 1_500
+
+- name: Tax costs restore gross receipts before Arkansas actual costs and Alabama percentage costs
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [AR, AL]
+    age: [63, 63]
+    self_employment_income_before_lsr: [16_000, 16_000]
+    self_employment_tax_expenses: [7_696, 7_696]
+    snap_self_employment_income_expense: [7_696, 7_696]
+  output:
+    # $16,000 + $7,696 = $23,696. AR subtracts $7,696 and AL keeps 60%.
+    self_employment_income: [16_000, 16_000]
+    snap_gross_self_employment_income_person: [23_696, 23_696]
+    snap_self_employment_income_after_expense_deduction: [16_000, 14_217.60]
+    snap: [513, 942]
+
+- name: Restore only each earner's matching costs before flooring losses
+  period: 2026
+  input:
+    people:
+      first: {age: 40, self_employment_income_before_lsr: 12_000, self_employment_tax_expenses: 1_200, sstb_self_employment_income_before_lsr: -600}
+      second: {age: 39, sstb_self_employment_income_before_lsr: -600, sstb_self_employment_tax_expenses: 1_800}
+    spm_units:
+      family: {members: [first, second], snap_self_employment_income_expense: 2_400}
+    households:
+      home: {members: [first, second], state_code: AR}
+  output:
+    # $13,200 + max(-$600, 0) and -$600 + $1,800. SNAP deducts $2,400 once.
+    snap_gross_self_employment_income_person: [13_200, 1_200]
+    snap_self_employment_income_after_expense_deduction: 12_000
+
+- name: Explicit receipts take precedence over the estimate
+  period: 2026
+  input:
+    state_code: AR
+    self_employment_income_before_lsr: 12_000
+    self_employment_tax_expenses: 1_200
+    snap_gross_self_employment_income_person: 15_000
+    snap_self_employment_income_expense: 600
+  output:
+    # $15,000 entered less $600 allowable.
+    snap_self_employment_income_after_expense_deduction: 14_400
+
+- name: Arkansas business with matching tax and SNAP costs
+  period: 2026
+  input:
+    state_code: AR
+    age: 55
+    weekly_hours_worked_before_lsr: 32
+    self_employment_income_before_lsr: 12_000
+    self_employment_tax_expenses: 6_000
+    snap_self_employment_income_expense: 6_000
+  output:
+    # ($18,000 receipts - $6,000 costs) / 12 = $1,000 a month.
+    # After 20% and $209 ($217 from October), net is $591 then $583.
+    # $298 - ceil(30% of $591) = $120, then $306 - ceil(30% of $583) = $131.
+    # 9 x $120 + 3 x $131 = $1,473.
+    snap: 1_473
+
+- name: Arkansas business with tax costs omitted
+  period: 2026
+  input:
+    state_code: AR
+    age: 55
+    weekly_hours_worked_before_lsr: 32
+    self_employment_income_before_lsr: 12_000
+    snap_self_employment_income_expense: 6_000
+  output:
+    # ($12,000 assumed receipts - $6,000) / 12 = $500 a month.
+    # 80% of $500 less $209 or $217 gives $191 or $183.
+    # 9 x ($298 - $58) + 3 x ($306 - $55) = $2,913.
+    snap: 2_913
+
+- name: Arkansas business with both tax costs explicitly zero
+  period: 2026
+  input:
+    state_code: AR
+    age: 55
+    weekly_hours_worked_before_lsr: 32
+    self_employment_income_before_lsr: 12_000
+    self_employment_tax_expenses: 0
+    sstb_self_employment_tax_expenses: 0
+    snap_self_employment_income_expense: 6_000
+  output:
+    # Neither zero adds receipts. ($12,000 - $6,000) / 12 = $500.
+    # Net is $400 - $209 or $217, giving 9 x $240 + 3 x $251 = $2,913.
+    snap: 2_913
+
+- name: Arkansas business with tax costs and no SNAP costs entered
+  period: 2026
+  input:
+    state_code: AR
+    age: 55
+    weekly_hours_worked_before_lsr: 32
+    self_employment_income_before_lsr: 12_000
+    self_employment_tax_expenses: 6_000
+  output:
+    # $18,000 / 12 = $1,500. After 20% and $209 or $217, net is $991 or $983.
+    # The minimums give 9 x $24 + 3 x $25 = $291 if none of the costs
+    # qualify (e.g. depreciation). If all qualify, enter $6,000 in
+    # snap_self_employment_income_expense for the correct $1,473.
+    snap: 291
+
+- name: Arkansas business with matching costs first in separate households
+  period: 2026
+  input:
+    people:
+      a: {age: 55, weekly_hours_worked_before_lsr: 32, self_employment_income_before_lsr: 12_000, self_employment_tax_expenses: 6_000}
+      b: {age: 55, weekly_hours_worked_before_lsr: 32, self_employment_income_before_lsr: 12_000}
+    spm_units:
+      a: {members: [a], snap_self_employment_income_expense: 6_000}
+      b: {members: [b], snap_self_employment_income_expense: 6_000}
+    households:
+      a: {members: [a], state_code: AR}
+      b: {members: [b], state_code: AR}
+  output:
+    # Only a adds back $6,000. At $1,000 and $500 monthly after costs,
+    # a gets 9 x $120 + 3 x $131 and b gets 9 x $240 + 3 x $251.
+    snap: [1_473, 2_913]
+
+- name: Arkansas business with matching costs last in separate households
+  period: 2026
+  input:
+    people:
+      b: {age: 55, weekly_hours_worked_before_lsr: 32, self_employment_income_before_lsr: 12_000}
+      a: {age: 55, weekly_hours_worked_before_lsr: 32, self_employment_income_before_lsr: 12_000, self_employment_tax_expenses: 6_000}
+    spm_units:
+      b: {members: [b], snap_self_employment_income_expense: 6_000}
+      a: {members: [a], snap_self_employment_income_expense: 6_000}
+    households:
+      b: {members: [b], state_code: AR}
+      a: {members: [a], state_code: AR}
+  output:
+    # At $500 and $1,000 monthly after costs, b gets 9 x $240 + 3 x $251
+    # and a gets 9 x $120 + 3 x $131, independent of their order.
+    snap: [2_913, 1_473]

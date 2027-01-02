@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.il.hfs._yearly_countable_income import (
+    MONTH_TO_YEAR_CENTS,
+    yearly_countable_income,
+)
 
 
 class il_hbwd_premium(Variable):
@@ -15,9 +19,12 @@ class il_hbwd_premium(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.il.hfs.hbwd.premium
-
-        earned = person("il_hbwd_countable_earned_income", period)
+        earned, _ = yearly_countable_income(person, period, parameters, senior=False)
         unearned = person("il_hbwd_countable_unearned_income", period)
 
-        # Lookup premium components from bracket parameters
-        return p.earned.calc(earned) + p.unearned.calc(unearned)
+        # Each axis includes the lower endpoint. Retain annual cents for
+        # earnings so a fractional monthly share stays below the next band.
+        starts = np.asarray(p.band_starts)
+        row = np.searchsorted(starts * MONTH_TO_YEAR_CENTS, earned, side="right")
+        column = np.searchsorted(starts, unearned, side="right")
+        return np.asarray(p.matrix)[row, column]

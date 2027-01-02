@@ -1,0 +1,13 @@
+description: The District of Columbia treats receipt of DC unemployment insurance as qualifying job search for the Child Care Subsidy Program.
+values:
+  0000-01-01: false
+  2024-10-01: true
+metadata:
+  unit: bool
+  period: month
+  label: DC CCSP unemployment insurance qualifies as job search
+  reference:
+    - title: DC Child Care Subsidy Program Policy Manual
+      href: https://osse.dc.gov/sites/default/files/dc/sites/osse/publication/attachments/DC%20Child%20Care%20Subsidy%20Program%20Policy%20Manual.pdf#page=9
+    - title: "DC CCDF State Plan for FFY 2025–2027, Section 2.5.3(a) #page 1,44"
+      href: https://osse.dc.gov/sites/default/files/dc/sites/osse/publication/attachments/CCDF%20FFY%202025-2027%20For%20District%20of%20Columbia.pdf#page=1

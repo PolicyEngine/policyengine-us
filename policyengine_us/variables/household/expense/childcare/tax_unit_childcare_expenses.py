@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
+    childcare_charge_allocation,
+)
 
 
 class tax_unit_childcare_expenses(Variable):
@@ -23,4 +26,9 @@ class tax_unit_childcare_expenses(Variable):
         child_ratio[mask] = (
             tax_unit_count_children[mask] / spm_unit_count_children[mask]
         )
-        return spm_unit_childcare * child_ratio
+        allocated = spm_unit_childcare * child_ratio
+        _, exact, _ = childcare_charge_allocation(tax_unit, period)
+        if np.any(exact):
+            charge = tax_unit.members("pre_subsidy_childcare_expenses", period)
+            return where(exact, tax_unit.sum(charge), allocated)
+        return allocated

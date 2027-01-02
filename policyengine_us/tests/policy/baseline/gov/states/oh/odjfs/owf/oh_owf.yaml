@@ -1,0 +1,266 @@
+- name: SSI excludes the parent's Social Security and leaves a child-only grant
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, receives_ssi: true, social_security_retirement: 3_600}
+      child: {age: 7}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: OH}
+  output:
+    oh_owf_countable_income: 0
+    oh_owf: 382
+
+- name: The only child has positive SSI and the parent still qualifies
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 7, ssi: 100}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: OH}
+  output:
+    oh_owf: 382
+
+- name: No members remain after excluding SSI recipients
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, receives_ssi: true}
+      child: {age: 7, receives_ssi: true}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: OH}
+  output:
+    oh_owf_payment_standard: 0
+    oh_owf: 0
+
+- name: An ordinary family with wages and rent keeps the full two-person calculation
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 9_600, rent: 6_000}
+      child: {age: 7}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: OH}
+  output:
+    # 521 - (800 - 250) / 2
+    oh_owf: 246
+
+- name: A linked adult sibling and their wages are excluded
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1}
+      child: {age: 8, person_id: 2, parent_1_id: 1}
+      older: {age: 20, person_id: 3, parent_2_id: 1, employment_income_before_lsr: 10_800}
+    spm_units:
+      family: {members: [parent, child, older]}
+    households:
+      home: {members: [parent, child, older], state_code: OH}
+  output:
+    # 12 x 521, no wages left
+    oh_owf: 6252
+
+- name: A sibling aged eighteen remains in the group
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1}
+      child: {age: 8, person_id: 2, parent_1_id: 1}
+      older: {age: 18, person_id: 3, parent_2_id: 1, employment_income_before_lsr: 10_800}
+    spm_units:
+      family: {members: [parent, child, older]}
+    households:
+      home: {members: [parent, child, older], state_code: OH}
+  output:
+    # 12 x (640 - (900 - 250) / 2)
+    oh_owf: 3780
+
+- name: A missing minor parent link preserves the group
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1}
+      child: {age: 8, person_id: 2}
+      older: {age: 20, person_id: 3, parent_2_id: 1, employment_income_before_lsr: 10_800}
+    spm_units:
+      family: {members: [parent, child, older]}
+    households:
+      home: {members: [parent, child, older], state_code: OH}
+  output:
+    # 12 x (640 - (900 - 250) / 2)
+    oh_owf: 3780
+
+- name: An adult child who parents the minor remains in the group without the grandparent
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1}
+      child: {age: 8, person_id: 2, parent_2_id: 3}
+      older: {age: 20, person_id: 3, parent_2_id: 1, employment_income_before_lsr: 10_800}
+    spm_units:
+      family: {members: [parent, child, older]}
+    households:
+      home: {members: [parent, child, older], state_code: OH}
+  output:
+    # Through June 900 exceeds the initial limit for two, 21,150 / 12 / 2 = 881.25.
+    # From July it doesn't, 21,640 / 12 / 2 = 901.67. 6 x (521 - (900 - 250) / 2)
+    oh_owf: 1176
+
+- name: January 1 return after an exit on September 1
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 12_000}
+      child: {age: 7}
+    spm_units:
+      family:
+        members: [parent, child]
+        oh_owf_cessation_date: {2026-01: "2025-09-01"}
+        oh_owf_application_date: {2026-01: "2026-01-01"}
+    households:
+      home: {members: [parent, child], state_code: OH}
+  output:
+    # (521 - 375) x (11 + 30/30)
+    oh_owf: 1752
+
+- name: January 2 return after an exit on September 1
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 12_000}
+      child: {age: 7}
+    spm_units:
+      family:
+        members: [parent, child]
+        oh_owf_cessation_date: {2026-01: "2025-09-01"}
+        oh_owf_application_date: {2026-01: "2026-01-02"}
+    households:
+      home: {members: [parent, child], state_code: OH}
+  output:
+    # One day late, so gross wages fail the initial test.
+    oh_owf: 0
+
+- name: January 26 return after an exit on October 1
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 12_000}
+      child: {age: 7}
+    spm_units:
+      family:
+        members: [parent, child]
+        oh_owf_cessation_date: {2026-01: "2025-10-01"}
+        oh_owf_application_date: {2026-01: "2026-01-26"}
+    households:
+      home: {members: [parent, child], state_code: OH}
+  output:
+    # (521 - 375) x (11 + 5/30)
+    oh_owf: 1630.333333
+
+- name: January 31 return after an exit on October 1
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 12_000}
+      child: {age: 7}
+    spm_units:
+      family:
+        members: [parent, child]
+        oh_owf_cessation_date: {2026-01: "2025-10-01"}
+        oh_owf_application_date: {2026-01: "2026-01-31"}
+    households:
+      home: {members: [parent, child], state_code: OH}
+  output:
+    # (521 - 375) x (11 + 1/30)
+    oh_owf: 1610.866667
+
+- name: A dated return with an SSI child does not affect an unrelated applicant
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 13_800}
+      child: {age: 7}
+      sibling: {age: 5, receives_ssi: true}
+      other: {age: 32, employment_income_before_lsr: 12_000}
+      infant: {age: 1}
+    spm_units:
+      returning:
+        members: [parent, child, sibling]
+        oh_owf_cessation_date: {2026-01: "2025-10-01"}
+        oh_owf_application_date: {2026-01: "2026-01-26"}
+      unrelated:
+        members: [other, infant]
+    households:
+      home: {members: [parent, child, sibling], state_code: OH}
+      separate: {members: [other, infant], state_code: OH}
+  output:
+    spm_units:
+      returning:
+        # (521 - 450) x (11 + 5/30)
+        oh_owf: 792.833333
+      unrelated:
+        oh_owf: 0
+
+- name: Entering both default dates for the year leaves ordinary wages and rent unchanged
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 9_600, rent: 6_000}
+      child: {age: 7}
+    spm_units:
+      family:
+        members: [parent, child]
+        oh_owf_application_date: "1970-01-01"
+        oh_owf_cessation_date: "1970-01-01"
+    households:
+      home: {members: [parent, child], state_code: OH}
+  output:
+    oh_owf: 2_952
+
+- name: An April applicant gets half a month
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 35}}
+      child: {age: {2026: 7}}
+    spm_units:
+      new:
+        members: [parent, child]
+        oh_owf_application_date: "2026-04-16"
+    households:
+      home: {members: [parent, child], state_code: {2026: OH}}
+  output:
+    spm_units:
+      new:
+        oh_owf: 260.5
+
+- name: An enrolled family keeps the whole month despite an April 16 application
+  period: 2026-04
+  input:
+    people:
+      other: {age: {2026: 32}}
+      infant: {age: {2026: 1}}
+    spm_units:
+      ongoing:
+        members: [other, infant]
+        oh_owf_application_date: "2026-04-16"
+        is_tanf_enrolled: true
+    households:
+      separate: {members: [other, infant], state_code: {2026: OH}}
+  output:
+    spm_units:
+      ongoing:
+        oh_owf: 521

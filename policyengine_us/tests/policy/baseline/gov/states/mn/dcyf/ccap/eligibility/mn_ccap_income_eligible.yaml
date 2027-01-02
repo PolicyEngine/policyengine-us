@@ -796,3 +796,118 @@
     # The model projects a four-person SMI of $151,545.99 in 2028.
     # * 0.68 = $103,051.28, or $103,051. * 0.47 = $48,433.97, or $48,434.
     mn_ccap_income_eligible: true
+
+- name: Redetermination uses the published three-person limit.
+  period: 2026-01
+  input:
+    state_code: MN
+    spm_unit_size: 3
+    mn_ccap_countable_income: 95_000
+    mn_ccap_enrolled: true
+    mn_ccap_at_redetermination: true
+  output:
+    # DHS-6413N p. 6: $95,000 > $81,042 (67% of $120,958.32).
+    mn_ccap_income_eligible: false
+
+
+- name: Only the renewing families face the 67 percent threshold.
+  period: 2026-01
+  input:
+    people:
+      a: {age: {2026: 30}}
+      b: {age: {2026: 30}}
+      c: {age: {2026: 30}}
+      d: {age: {2026: 30}}
+    spm_units:
+      below: {members: [a], spm_unit_size: {2026: 3}, mn_ccap_countable_income: {2026: 81041.99}, mn_ccap_enrolled: true, mn_ccap_at_redetermination: true}
+      exact: {members: [b], spm_unit_size: {2026: 3}, mn_ccap_countable_income: {2026: 81042}, mn_ccap_enrolled: true, mn_ccap_at_redetermination: true}
+      above: {members: [c], spm_unit_size: {2026: 3}, mn_ccap_countable_income: {2026: 81042.01}, mn_ccap_enrolled: true, mn_ccap_at_redetermination: true}
+      ongoing: {members: [d], spm_unit_size: {2026: 3}, mn_ccap_countable_income: {2026: 95000}, mn_ccap_enrolled: true, mn_ccap_at_redetermination: false}
+    households:
+      one: {members: [a], state_code: {2026: MN}}
+      two: {members: [b], state_code: {2026: MN}}
+      three: {members: [c], state_code: {2026: MN}}
+      four: {members: [d], state_code: {2026: MN}}
+  output:
+    # DHS-6413N p. 6: round(120958.32 * .67) = 81042, .85 * 120958.32 > 95000.
+    mn_ccap_income_eligible: [true, true, false, true]
+
+- name: Renewal uses the October schedule from the month of the change.
+  period: 2026-10
+  input:
+    people:
+      a: {age: {2026: 30}}
+      b: {age: {2026: 30}}
+      c: {age: {2026: 30}}
+    spm_units:
+      below: {members: [a], spm_unit_size: {2026: 3}, mn_ccap_countable_income: {2026: 83259.99}, mn_ccap_enrolled: {2026-09: true, 2026-10: true}, mn_ccap_at_redetermination: {2026-09: true, 2026-10: true}}
+      exact: {members: [b], spm_unit_size: {2026: 3}, mn_ccap_countable_income: {2026: 83260}, mn_ccap_enrolled: {2026-09: true, 2026-10: true}, mn_ccap_at_redetermination: {2026-09: true, 2026-10: true}}
+      above: {members: [c], spm_unit_size: {2026: 3}, mn_ccap_countable_income: {2026: 83260.01}, mn_ccap_enrolled: {2026-09: true, 2026-10: true}, mn_ccap_at_redetermination: {2026-09: true, 2026-10: true}}
+    households:
+      one: {members: [a], state_code: {2026: MN}}
+      two: {members: [b], state_code: {2026: MN}}
+      three: {members: [c], state_code: {2026: MN}}
+  output:
+    # DHS-6413N and O: $81,042 rises to round(round(147939 * .84) * .67) = $83,260.
+    mn_ccap_income_eligible:
+      2026-09: [false, false, false]
+      2026-10: [true, true, false]
+
+- name: October 2025 entry limits for three-person families.
+  period: 2025-10
+  input:
+    people:
+      a: {age: {2025: 30}}
+      b: {age: {2025: 30}}
+      c: {age: {2025: 30}}
+      d: {age: {2025: 30}}
+    spm_units:
+      below: {members: [a], spm_unit_size: {2025: 3}, mn_ccap_countable_income: {2025: 56849.99}}
+      exact: {members: [b], spm_unit_size: {2025: 3}, mn_ccap_countable_income: {2025: 56850}}
+      above: {members: [c], spm_unit_size: {2025: 3}, mn_ccap_countable_income: {2025: 56850.01}}
+      mfip: {members: [d], spm_unit_size: {2025: 3}, mn_ccap_countable_income: {2025: 81042}, is_tanf_enrolled: true}
+    households:
+      one: {members: [a], state_code: {2025: MN}}
+      two: {members: [b], state_code: {2025: MN}}
+      three: {members: [c], state_code: {2025: MN}}
+      four: {members: [d], state_code: {2025: MN}}
+  output:
+    # DHS-6413N p. 5. Round $143,998 x .84 to $120,958, then
+    # round 47% to $56,850 or 67% for MFIP to $81,042.
+    mn_ccap_income_eligible: [true, true, false, true]
+
+- name: December 2025 renewal applies only to the families reporting it.
+  period: 2025-12
+  input:
+    people:
+      a: {age: {2025: 30}}
+      b: {age: {2025: 30}}
+      c: {age: {2025: 30}}
+      d: {age: {2025: 30}}
+    spm_units:
+      below: {members: [a], spm_unit_size: {2025: 3}, mn_ccap_countable_income: {2025: 81041.99}, mn_ccap_enrolled: true, mn_ccap_at_redetermination: true}
+      exact: {members: [b], spm_unit_size: {2025: 3}, mn_ccap_countable_income: {2025: 81042}, mn_ccap_enrolled: true, mn_ccap_at_redetermination: true}
+      above: {members: [c], spm_unit_size: {2025: 3}, mn_ccap_countable_income: {2025: 81042.01}, mn_ccap_enrolled: true, mn_ccap_at_redetermination: true}
+      ongoing: {members: [d], spm_unit_size: {2025: 3}, mn_ccap_countable_income: {2025: 90000}, mn_ccap_enrolled: true}
+    households:
+      one: {members: [a], state_code: {2025: MN}}
+      two: {members: [b], state_code: {2025: MN}}
+      three: {members: [c], state_code: {2025: MN}}
+      four: {members: [d], state_code: {2025: MN}}
+  output:
+    # DHS-6413N p. 5. Round $120,958 x .67 to $81,042.
+    # The continuing family stays below even the earlier $115,659.60 x .85.
+    mn_ccap_income_eligible: [true, true, false, true]
+
+- name: A failed September renewal followed by disenrollment and a new application.
+  period: 2025-09
+  input:
+    state_code: {2025: MN, 2026: MN}
+    spm_unit_size: {2025: 3, 2026: 3}
+    mn_ccap_countable_income: {2025: 78000, 2026: 56850}
+    mn_ccap_enrolled: {2025-09: true, 2025-10: false, 2026-01: false}
+    mn_ccap_at_redetermination: {2025-09: true}
+  output:
+    # $78,000 exceeds round($115,660 x .67) = $77,492 and the October
+    # entry limit. January income equals round($120,958 x .47) = $56,850.
+    mn_ccap_income_eligible: {2025-09: false, 2025-10: false, 2026-01: true}

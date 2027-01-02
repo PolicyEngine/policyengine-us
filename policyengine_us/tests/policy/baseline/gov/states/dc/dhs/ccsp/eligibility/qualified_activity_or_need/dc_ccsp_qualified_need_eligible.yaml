@@ -78,3 +78,20 @@
         state_code: DC
   output:
     dc_ccsp_qualified_need_eligible: true
+
+- name: Disability remains a qualifying need at 19 during the child's approved period.
+  period: 2026-02
+  input:
+    state_code: {2026: DC}
+    monthly_age: {2026-01: 18.99, 2026-02: 19, 2026-03: 19.5, 2026-04: 19.5}
+    is_tax_unit_dependent: {2026: true}
+    is_tax_unit_head_or_spouse: {2026: false}
+    is_disabled: {2026: true}
+    dc_ccsp_immigration_status_eligible_person:
+      {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true}
+    dc_ccsp_child_in_approved_period: {2026-01: true, 2026-02: true, 2026-03: true}
+  output:
+    # 18.99, 19 and 19.5 are below 20. At redetermination 19.5 is not below 19.
+    dc_ccsp_qualified_need_eligible: &disability_eligible
+      {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: false}
+    dc_ccsp_eligible_child: *disability_eligible

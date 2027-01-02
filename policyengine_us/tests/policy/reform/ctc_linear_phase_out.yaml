@@ -228,3 +228,29 @@
     # Phase-out rate: $2,200 / $40,000 = 0.055
     # Reduction: $20,000 * 0.055 = $1,100
     ctc_phase_out: 1_100
+
+- name: Separate filing status also phases out over the same $40,000 as single filers
+  period: 2025
+  absolute_error_margin: 1
+  reforms: policyengine_us.reforms.ctc.ctc_linear_phase_out.ctc_linear_phase_out
+  input:
+    gov.contrib.ctc.linear_phase_out.in_effect: true
+    people:
+      head:
+        employment_income: 220_000
+        age: 35
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: SEPARATE
+  output:
+    # Phase-out threshold (separate): $200,000, as for single filers
+    # Default end (separate): $240,000
+    # Phase-out range: $240,000 - $200,000 = $40,000
+    # Excess income: $220,000 - $200,000 = $20,000
+    # Phase-out rate: $2,200 / $40,000 = 0.055
+    # Reduction: $20,000 * 0.055 = $1,100
+    ctc_phase_out: 1_100

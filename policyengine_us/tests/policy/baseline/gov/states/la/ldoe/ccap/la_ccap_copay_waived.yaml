@@ -117,3 +117,143 @@
         state_code: LA
   output:
     la_ccap_copay_waived: false
+
+- name: Case 7, a special needs child outside the household does not waive the co-payment.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    # $56,000 / 12 = $4,666.67 a month. The state median is $98,137 x 0.68 / 12 =
+    # $5,561.10 for two people, $6,869.59 for three and $8,178.08 for four.
+    # First home: the grandparent and the grandchild of 10 are outside. 83.9% of
+    # the median for two is in the $10 band, so $42 x 22 - $10 x 22 = $704.
+    # Second home: by id, the child of 10 is the parent's own and waives it: $924.
+    # Third home: the inputs do not show the place of the grandparent, who earns
+    # $15,080, so everyone in the home counts: $71,080 / 12 is 72.4% of the median
+    # for four, and the co-payment is waived.
+    people:
+      parent: &parent_with_56000
+        person_id: {2026: 1}
+        age: {2026: 34}
+        employment_income: {2026: 56_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      child: &toddler_in_care
+        person_id: {2026: 2}
+        age: {2026: 2}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 15_600}
+      grandparent: &retired
+        person_id: {2026: 3}
+        age: {2026: 70}
+        is_parent_of_filer_or_spouse: {2026: true}
+      grandchild: &special_needs_child
+        person_id: {2026: 4}
+        age: {2026: 10}
+        has_individualized_education_program: {2026: true}
+      second_parent:
+        <<: *parent_with_56000
+        person_id: {2026: 5}
+      second_child:
+        <<: *toddler_in_care
+        person_id: {2026: 6}
+      second_grandparent:
+        <<: *retired
+        person_id: {2026: 7}
+      own_child:
+        <<: *special_needs_child
+        person_id: {2026: 8}
+        parent_1_id: {2026: 5}
+      third_parent:
+        <<: *parent_with_56000
+        person_id: {2026: 9}
+      third_child:
+        <<: *toddler_in_care
+        person_id: {2026: 10}
+      third_grandparent:
+        person_id: {2026: 11}
+        age: {2026: 60}
+        employment_income: {2026: 15_080}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      third_grandchild:
+        <<: *special_needs_child
+        person_id: {2026: 12}
+    tax_units:
+      first: {members: [parent, child]}
+      first_other: {members: [grandparent, grandchild]}
+      second: {members: [second_parent, second_child]}
+      second_other: {members: [second_grandparent, own_child]}
+      third: {members: [third_parent, third_child]}
+      third_other: {members: [third_grandparent, third_grandchild]}
+    spm_units:
+      first: {members: [parent, child, grandparent, grandchild]}
+      second: {members: [second_parent, second_child, second_grandparent, own_child]}
+      third: {members: [third_parent, third_child, third_grandparent, third_grandchild]}
+    households:
+      first:
+        members: [parent, child, grandparent, grandchild]
+        state_code: {2026: LA}
+      second:
+        members: [second_parent, second_child, second_grandparent, own_child]
+        state_code: {2026: LA}
+      third:
+        members: [third_parent, third_child, third_grandparent, third_grandchild]
+        state_code: {2026: LA}
+  output:
+    la_ccap_copay_waived: [false, true, true]
+    la_ccap: [704, 924, 924]
+
+- name: Case 8, a parent id shows whose special needs child an outside grandparent claims.
+  period: 2026-02
+  absolute_error_margin: 0.01
+  input:
+    # A working grandparent, entered as the filer's parent, claims a child of 10
+    # with special needs. Without an id, the child is taken for the grandparent's:
+    # $42 x 22 - $10 x 22 = $704, as in the first home of Case 7. If the child is
+    # the parent's own, the rule waives the co-payment and gives $924. The id of
+    # the child of 10 settles that in the second home.
+    people:
+      parent:
+        <<: *parent_with_56000
+        person_id: {2026: 1}
+      child:
+        <<: *toddler_in_care
+        person_id: {2026: 2}
+      grandparent: &working_grandparent
+        person_id: {2026: 3}
+        age: {2026: 60}
+        employment_income: {2026: 15_080}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        is_parent_of_filer_or_spouse: {2026: true}
+      older_child:
+        <<: *special_needs_child
+        person_id: {2026: 4}
+      second_parent:
+        <<: *parent_with_56000
+        person_id: {2026: 5}
+      second_child:
+        <<: *toddler_in_care
+        person_id: {2026: 6}
+      second_grandparent:
+        <<: *working_grandparent
+        person_id: {2026: 7}
+      second_older_child:
+        <<: *special_needs_child
+        person_id: {2026: 8}
+        parent_1_id: {2026: 5}
+    tax_units:
+      first: {members: [parent, child]}
+      first_other: {members: [grandparent, older_child]}
+      second: {members: [second_parent, second_child]}
+      second_other: {members: [second_grandparent, second_older_child]}
+    spm_units:
+      first: {members: [parent, child, grandparent, older_child]}
+      second: {members: [second_parent, second_child, second_grandparent, second_older_child]}
+    households:
+      first:
+        members: [parent, child, grandparent, older_child]
+        state_code: {2026: LA}
+      second:
+        members: [second_parent, second_child, second_grandparent, second_older_child]
+        state_code: {2026: LA}
+  output:
+    la_ccap_copay_waived: [false, true]
+    la_ccap: [704, 924]

@@ -1,0 +1,22 @@
+description: New Mexico increases the published monthly gross income limit by this amount for each benefit group member after the eighth.
+
+values:
+  2015-01-01: 0
+  2023-10-01: 365
+  2024-10-01: 382
+  2025-10-01: 390
+  2026-10-01: 0
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: New Mexico Works additional person gross income limit
+  reference:
+    - title: "New Mexico Register Volume XXXIV, Issue 18, 8.102.500.8(B)(2)(i) NMAC"
+      href: https://www.srca.nm.gov/nmac/nmregister/xxxiv/08.102.500emeramend_xxxiv18.pdf#page=1
+    - title: "New Mexico Register Volume XXXV, Issue 18, 8.102.500.8(B)(2)(i) NMAC"
+      href: https://www.srca.nm.gov/nmac/nmregister/xxxv/8.102.500emergamend_xxxv18.pdf#page=1
+    - title: "New Mexico Register Volume XXXVI, Issue 18, 8.102.500.8(B)(2)(i) NMAC"
+      href: https://prod-rf-lambda.rtssaas.com/PublicFiles/d89c47bd0d70402dba89b03a22bda6d1/1a40cd6c-5441-4e22-b085-c7a9dbb3920c/8.102.500emergamend.pdf#page=1
+    - title: "New Mexico Register Volume XXXVII, Issue 18, 8.102.500.8(B) NMAC"
+      href: https://prod-rf-lambda.rtssaas.com/PublicFiles/d89c47bd0d70402dba89b03a22bda6d1/0f3cff48-7b43-41a6-af47-41917b0a7de0/8.102.500emeramend.pdf#page=1

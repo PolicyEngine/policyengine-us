@@ -5,9 +5,22 @@ metadata:
   label: SNAP standard utility allowance for phone expenses
   breakdown:
   - snap_utility_region
-  uprating: gov.usda.snap.uprating
+  # State agencies review these amounts each year and round them to the
+  # nearest dollar (7 CFR 273.9(d)(6)(iii)(B)). Years after the last amount
+  # in this file are projections: they follow the June-to-June change in the
+  # CPI-U, the measure in USDA's simplified method. A state may use its own
+  # method, so add its published amount here once it's out.
+  uprating:
+    parameter: gov.usda.snap.uprating
+    rounding:
+      type: nearest
+      interval: 1
   propagate_metadata_to_children: true
   reference:
+  - title: 7 CFR 273.9(d)(6)(iii)(B), annual review of utility standards, rounded to the nearest dollar
+    href: https://www.ecfr.gov/current/title-7/part-273/section-273.9#p-273.9(d)(6)(iii)(B)
+  - title: USDA | Simplified Process for Fiscal Year 2027 Standard Utility Allowance Values
+    href: https://www.usda.gov/sites/default/files/guidance-documents/fna.snap-sua2027.pdf#page=1
   - title: USDA utility allowances by state spreadsheet (FY2019)
     href: https://docs.google.com/spreadsheets/d/1JWtEF0wRlQqM3ajMFnUYs_lGwEzSXGit/edit?usp=sharing&ouid=116242521439357911562&rtpof=true&sd=true
   - title: USDA utility allowances by state spreadsheet. Extracted by build_utility_allowances (FY2024)
@@ -102,6 +115,10 @@ metadata:
     href: https://www.dhs.wisconsin.gov/dms/memos/ops/dms-ops-2026-32.pdf#page=3
   - title: Wyoming DFS SNAP and POWER Policy Manual, Table I (October 1, 2026 to September 30, 2027)
     href: https://dfs.wyo.gov/about/policy-manuals/snap-and-power-policy-manual/table-i-snap-income-limits
+  - title: Florida DCF ESS Program Policy Manual, Appendix A-1 (effective October 1, 2026)
+    href: https://ffic.myflfamilies.com/manual/essfiles/31176.pdf#page=1
+  - title: New Hampshire He-W 700, Appendix B (effective October 1, 2026)
+    href: https://gc.nh.gov/rules/state_agencies/he-w700.html
 AK_C:
   2010-01-01: 0
   2017-10-01: 40
@@ -281,8 +298,17 @@ FL:
   2023-10-01: 49
   2024-10-01: 55
   2025-10-01: 56
+  2026-10-01: 58
 GA:
   2010-01-01: 0
+  2015-10-01:
+    value: 35
+    metadata:
+      reference:
+        - title: FY 2016 SNAP QC Technical Documentation, Table F.7
+          href: https://snapqcdata.net/sites/default/files/2020-06/FY%202016%20Tech%20Doc.pdf#page=170
+        - title: FY 2017 SNAP QC Technical Documentation, Table F.7
+          href: https://snapqcdata.net/sites/default/files/2020-06/FY_2017_Tech_Doc_0.pdf#page=175
   2017-10-01: 37
   2018-10-01: 41
   2019-10-01: 43
@@ -534,6 +560,7 @@ NH:
   2023-10-01: 37
   2024-10-01: 38
   2025-10-01: 39
+  2026-10-01: 40
 NJ:
   2010-01-01: 0
   2017-10-01: 29

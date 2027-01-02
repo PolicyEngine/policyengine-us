@@ -1,0 +1,14 @@
+description: Colorado CCAP monthly 85% state median income ceiling for four people where the published amount differs from the federal calculation. Zero uses the calculated limit.
+values:
+  2015-01-01: 0
+  2022-10-01: 7_848.34
+  2023-01-14: 0
+metadata:
+  unit: currency-USD
+  period: month
+  label: Colorado CCAP published monthly income ceiling for four people
+  reference:
+    - title: 8 CCR 1403-1 Section 3.105.1(H), effective October 1, 2022
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=10425&fileName=8%20CCR%201403-1#page=20
+    - title: 8 CCR 1403-1 Section 3.105.1(H), effective January 14, 2023
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=10614&fileName=8%20CCR%201403-1#page=20

@@ -8,17 +8,16 @@ import pytest
 import yaml
 
 from policyengine_core.parameters import Parameter, ParameterNode
-from policyengine_core.parameters.operations.propagate_parameter_metadata import (
-    propagate_parameter_metadata,
-)
-from policyengine_core.parameters.operations.uprate_parameters import (
-    uprate_parameters,
-)
 from policyengine_core.variables.variable import QuantityType
 
 from policyengine_us.model_api import calculate_output_add, calculate_output_divide
 from policyengine_us.system import system
+from policyengine_us.tools.annual_reported_input import (
+    calculate_annual_reported_input,
+)
 from policyengine_us.tools.default_uprating import (
+    ANNUAL_GAIN_CLASSIFICATION_INPUTS,
+    ANNUAL_REPORTED_AMOUNTS,
     DATA_YEAR_AMOUNTS,
     NO_DEFAULT_UPRATING_DATED_FLOWS,
     NO_DEFAULT_UPRATING_VARIABLES,
@@ -36,6 +35,7 @@ from policyengine_us.parameters.uprating_extensions import (
     round_social_security_payroll_cap,
     set_irs_c_cpi_u_index,
 )
+from policyengine_us.tests.core.parameter_trees import built_tree
 
 
 PARAMETERS = system.parameters
@@ -329,6 +329,7 @@ def test_retirement_distribution_inputs_use_pension_upraters():
 
     for variable_name in [
         "csrs_retirement_pay",
+        "in_civil_service_survivor_annuity",
         "keogh_distributions",
         "military_retirement_pay",
         "military_retirement_pay_survivors",
@@ -358,13 +359,19 @@ def test_retirement_distribution_inputs_use_pension_upraters():
 def test_float_dollar_inputs_have_long_run_upraters():
     """Require a resolvable non-flat 2100 uprater for float USD inputs.
 
-    Exempt held stocks, dated flows and amounts stated for one data year.
+    Exempt held stocks, dated flows, amounts stated for one data year,
+    tax-year gain classifications, and amounts copied from one year's tax forms.
     """
     missing = []
     unresolvable = []
     flat = []
 
     for variable in system.variables.values():
+        if variable.name in ANNUAL_GAIN_CLASSIFICATION_INPUTS:
+            assert variable.is_input_variable(), variable.name
+            assert variable.uprating is None, variable.name
+            assert variable.calculate_output is not None, variable.name
+            continue
         if not (
             variable.is_input_variable()
             and variable.value_type is float
@@ -375,6 +382,7 @@ def test_float_dollar_inputs_have_long_run_upraters():
             variable.name in NO_DEFAULT_UPRATING_VARIABLES
             or variable.name in NO_DEFAULT_UPRATING_DATED_FLOWS
             or variable.name in DATA_YEAR_AMOUNTS
+            or variable.name in ANNUAL_REPORTED_AMOUNTS
         ):
             continue
 
@@ -445,6 +453,18 @@ def test_data_year_amounts_are_unuprated_inputs():
         variable = system.variables[name]
         assert variable.is_input_variable(), name
         assert variable.uprating is None, name
+
+
+def test_annual_reported_amounts_are_unuprated_single_year_flows():
+    """Each amount copied from one year's tax forms exists, is an input and a
+    flow, declares no uprater and is never carried into another year, so the
+    exemption cannot go stale."""
+    for name in ANNUAL_REPORTED_AMOUNTS:
+        variable = system.variables[name]
+        assert variable.is_input_variable(), name
+        assert variable.quantity_type == QuantityType.FLOW, name
+        assert variable.uprating is None, name
+        assert variable.calculate_output is calculate_annual_reported_input, name
 
 
 def test_ssa_nawi_and_payroll_cap_extend_to_2100():
@@ -1252,8 +1272,7 @@ def test_published_tax_parameters_survive_cpi_refresh():
 
     # Re-run metadata uprating from the source amounts, rather than from a
     # tree that already contains forecasts.
-    propagate_parameter_metadata(parameters)
-    uprate_parameters(parameters)
+    built_tree(parameters)
 
     for parameter, date, value in published:
         assert parameter(date) == value, (parameter.name, date)
@@ -1441,7 +1460,7 @@ def test_dependent_standard_deduction_base_mode_starts_after_last_encoded_year()
         },
     )
     set_irs_c_cpi_u_index(parameters, 2033)
-    uprate_parameters(parameters)
+    built_tree(parameters)
     dependent = parameters.gov.irs.deductions.standard.dependent
 
     # Encoded years keep their values, statutory or not.
@@ -1638,7 +1657,7 @@ def test_educator_expense_cap_base_mode_rounds_the_base_increase_to_nearest_50()
         },
     )
     set_irs_c_cpi_u_index(parameters, 2033)
-    uprate_parameters(parameters)
+    built_tree(parameters)
 
     cap = parameters.gov.irs.ald.educator_expense.cap
     # Encoded years keep their values, statutory or not.

@@ -1,0 +1,12 @@
+description: Indiana uses this amount subtracted before halving net earnings for the Residential Care Assistance Program.
+values:
+  2014-06-01: 16
+metadata:
+  label: Indiana RCAP amount subtracted before halving net earnings
+  unit: currency-USD
+  period: month
+  reference:
+    - title: Indiana Code 12-10-6-2.1(d)-(g)
+      href: https://openindianalaw.org/code/12-10-6-2.1
+    - title: Indiana Code 12-10-6-1(b)-(e)
+      href: https://openindianalaw.org/code/12-10-6-1

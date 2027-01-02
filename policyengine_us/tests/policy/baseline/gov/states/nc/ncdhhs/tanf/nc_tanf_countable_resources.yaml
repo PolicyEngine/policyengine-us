@@ -94,3 +94,34 @@
     # 9,500 - 6,000 = 3,500, which exceeds the 3,000 limit.
     nc_tanf_countable_resources: 3_500
     nc_tanf_resources_eligible: false
+
+- name: An undocumented sibling's savings are excluded
+  period: 2026
+  input:
+    people:
+      parent: {age: 39}
+      sibling: {age: 15, immigration_status: UNDOCUMENTED, bank_account_assets: 4000}
+      child: {age: 6}
+    spm_units:
+      unit:
+        members: [parent, sibling, child]
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, sibling, child], state_code: NC}
+  output:
+    nc_tanf_countable_resources: 0
+
+- name: An undocumented parent's savings exceed the resource limit
+  period: 2026
+  input:
+    people:
+      parent: {age: 39, immigration_status: UNDOCUMENTED, bank_account_assets: 3001}
+      child: {age: 8}
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    nc_tanf_countable_resources: 3001

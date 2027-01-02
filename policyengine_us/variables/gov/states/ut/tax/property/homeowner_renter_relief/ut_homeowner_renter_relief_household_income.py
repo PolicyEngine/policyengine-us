@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.irs_gross_income import (
+    unrelated_gross_income,
+)
 
 
 class ut_homeowner_renter_relief_household_income(Variable):
@@ -44,7 +47,7 @@ class ut_homeowner_renter_relief_household_income(Variable):
         own_agi = where(
             is_dependent,
             person("dependent_adjusted_gross_income", period),
-            person_agi,
+            person_agi + unrelated_gross_income(person, period, parameters),
         )
         nontaxable_income = person(
             "ut_homeowner_renter_relief_nontaxable_income", period

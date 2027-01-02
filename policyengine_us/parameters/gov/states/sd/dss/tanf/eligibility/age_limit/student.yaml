@@ -1,0 +1,13 @@
+description: South Dakota defines a dependent child under the Temporary Assistance for Needy Families program as one who has not attained this age and is a full-time student in a secondary school.
+
+values:
+  1997-09-01: 19
+
+metadata:
+  unit: year
+  period: year
+  label: South Dakota TANF student age limit
+  reference:
+    # In effect since August 31, 1997 (24 SDR 24)
+    - title: ARSD 67:10:01:01(5) - Definitions, "Dependent child"
+      href: https://sdlegislature.gov/api/Rules/67%3A10%3A01%3A01.html

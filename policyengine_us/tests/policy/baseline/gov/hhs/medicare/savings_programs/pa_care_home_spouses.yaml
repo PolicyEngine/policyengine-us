@@ -1,0 +1,146 @@
+# 42 CFR 435.602(a)(2)(iii) counts each spouse's income and resources alone from
+# the month after they stop living together. 2026 guideline for one person:
+# $15,960 a year, $1,330 a month. For two: $21,640 a year, $1,803.33 a month.
+# QMB takes income up to 100% of the guideline after the $20 exclusion.
+- name: PA spouses whom a care home separates are tested alone for the Medicare Savings Programs
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # 1. $13,800 / 12 - $20 = $1,130 for each. Together $2,280 is above QMB.
+      resident1: {age: 70, taxable_private_pension_income: 13_800, pa_ssp_care_home: DOMICILIARY_CARE}
+      spouse1: {age: 70, taxable_private_pension_income: 13_800}
+      # 2. Exactly the limit: $16,200 / 12 - $20 = $1,330.
+      resident2: {age: 70, taxable_private_pension_income: 8_400, pa_ssp_care_home: PERSONAL_CARE}
+      spouse2: {age: 70, taxable_private_pension_income: 16_200}
+      # 3. One dollar a month above it, still within SLMB.
+      resident3: {age: 70, taxable_private_pension_income: 8_400, pa_ssp_care_home: PERSONAL_CARE}
+      spouse3: {age: 70, taxable_private_pension_income: 16_212}
+      # 4. A spouse who isn't on Medicare: nothing is deemed after the split.
+      resident4: {age: 70, taxable_private_pension_income: 8_400, pa_ssp_care_home: PERSONAL_CARE}
+      spouse4: {age: 60, taxable_private_pension_income: 36_000}
+    marital_units:
+      m1: {members: [resident1, spouse1]}
+      m2: {members: [resident2, spouse2]}
+      m3: {members: [resident3, spouse3]}
+      m4: {members: [resident4, spouse4]}
+    tax_units:
+      t1: {members: [resident1, spouse1]}
+      t2: {members: [resident2, spouse2]}
+      t3: {members: [resident3, spouse3]}
+      t4: {members: [resident4, spouse4]}
+    spm_units:
+      s1: {members: [resident1, spouse1]}
+      s2: {members: [resident2, spouse2]}
+      s3: {members: [resident3, spouse3]}
+      s4: {members: [resident4, spouse4]}
+    households:
+      h1: {members: [resident1, spouse1], state_code: PA}
+      h2: {members: [resident2, spouse2], state_code: PA}
+      h3: {members: [resident3, spouse3], state_code: PA}
+      h4: {members: [resident4, spouse4], state_code: PA}
+  output:
+    msp_tests_as_couple:
+      2026-01: [false, false, false, false, false, false, false, false]
+    msp_countable_income:
+      2026-01: [1_130, 1_130, 680, 1_330, 680, 1_331, 680, 2_980]
+    is_qmb_eligible:
+      2026-01: [true, true, true, true, true, false, true, false]
+    is_slmb_eligible:
+      2026-01: [false, false, false, false, false, true, false, false]
+    # 12 x $202.90 = $2,434.80.
+    msp_part_b_premium_coverage: [2_434.80, 2_434.80, 2_434.80, 2_434.80, 2_434.80, 2_434.80, 2_434.80, 0]
+
+- name: PA spouses in the same domiciliary care home or at home stay a couple
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      resident1: {age: 70, taxable_private_pension_income: 13_800, pa_ssp_care_home: DOMICILIARY_CARE}
+      spouse1: {age: 70, taxable_private_pension_income: 13_800, pa_ssp_care_home: DOMICILIARY_CARE}
+      resident2: {age: 70, taxable_private_pension_income: 13_800, pa_ssp_care_home: NONE}
+      spouse2: {age: 70, taxable_private_pension_income: 13_800}
+    marital_units:
+      m1: {members: [resident1, spouse1]}
+      m2: {members: [resident2, spouse2]}
+    tax_units:
+      t1: {members: [resident1, spouse1]}
+      t2: {members: [resident2, spouse2]}
+    spm_units:
+      s1: {members: [resident1, spouse1]}
+      s2: {members: [resident2, spouse2]}
+    households:
+      h1: {members: [resident1, spouse1], state_code: PA}
+      h2: {members: [resident2, spouse2], state_code: PA}
+  output:
+    msp_tests_as_couple:
+      2026-01: [true, true, true, true]
+    # $27,600 / 12 - $20 = $2,280, above 100% and 120% for two, within 135%.
+    msp_countable_income:
+      2026-01: [2_280, 2_280, 2_280, 2_280]
+    is_qmb_eligible:
+      2026-01: [false, false, false, false]
+
+- name: PA spouses are tested together in the month of the move and alone from the next month
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      resident1:
+        age: 70
+        taxable_private_pension_income: 13_800
+        pa_ssp_care_home:
+          2026-01: NONE
+          2026-02: NONE
+          2026-03: NONE
+          2026-04: NONE
+          2026-05: NONE
+          2026-06: DOMICILIARY_CARE
+          2026-07: DOMICILIARY_CARE
+          2026-08: DOMICILIARY_CARE
+          2026-09: DOMICILIARY_CARE
+          2026-10: DOMICILIARY_CARE
+          2026-11: DOMICILIARY_CARE
+          2026-12: DOMICILIARY_CARE
+      spouse1: {age: 70, taxable_private_pension_income: 13_800}
+    marital_units:
+      m1: {members: [resident1, spouse1]}
+    tax_units:
+      t1: {members: [resident1, spouse1]}
+    spm_units:
+      s1: {members: [resident1, spouse1]}
+    households:
+      h1: {members: [resident1, spouse1], state_code: PA}
+  output:
+    msp_tests_as_couple:
+      2026-05: [true, true]
+      2026-06: [true, true]
+      2026-07: [false, false]
+    is_qmb_eligible:
+      2026-06: [false, false]
+      2026-07: [true, true]
+
+- name: PA spouses whom a care home separates count their own savings
+  period: 2026
+  input:
+    people:
+      # The limits are $9,950 for one person and $14,910 for a couple.
+      resident1: {age: 70, taxable_private_pension_income: 8_400, pa_ssp_care_home: PERSONAL_CARE, ssi_countable_resources: 12_000}
+      spouse1: {age: 70, taxable_private_pension_income: 8_400, ssi_countable_resources: 0}
+      resident2: {age: 70, taxable_private_pension_income: 8_400, pa_ssp_care_home: NONE, ssi_countable_resources: 12_000}
+      spouse2: {age: 70, taxable_private_pension_income: 8_400, ssi_countable_resources: 0}
+    marital_units:
+      m1: {members: [resident1, spouse1]}
+      m2: {members: [resident2, spouse2]}
+    tax_units:
+      t1: {members: [resident1, spouse1]}
+      t2: {members: [resident2, spouse2]}
+    spm_units:
+      s1: {members: [resident1, spouse1]}
+      s2: {members: [resident2, spouse2]}
+    households:
+      h1: {members: [resident1, spouse1], state_code: PA}
+      h2: {members: [resident2, spouse2], state_code: PA}
+  output:
+    msp_asset_eligible:
+      2026-01: [false, true, true, true]

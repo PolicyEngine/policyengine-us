@@ -1,0 +1,203 @@
+- name: January and July care earnings leave other families' wages intact
+  period: 2021
+  input:
+    people:
+      parent1: {age: 35, employment_income: 40000, cdcc_earned_income: {2021-01: 40000}}
+      child1: {age: 4}
+      older1: {age: 8}
+      parent2: {age: 35, employment_income: 40000, cdcc_earned_income: {2021-07: 40000}}
+      child2: {age: 4}
+      older2: {age: 8}
+      parent3: {age: 35, employment_income: 40000}
+      child3: {age: 4}
+      older3: {age: 8}
+    tax_units:
+      unit1: {members: [parent1, child1, older1], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 16000}
+      unit2: {members: [parent2, child2, older2], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 16000}
+      unit3: {members: [parent3, child3, older3], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 16000}
+    households:
+      home1: {members: [parent1, child1, older1], state_code: FL}
+      home2: {members: [parent2, child2, older2], state_code: FL}
+      home3: {members: [parent3, child3, older3], state_code: FL}
+  output:
+    # The January entry is stored for 2021, the July entry for the year from
+    # July. 50% x min(16000 of care, 40000 of earnings) = 8000 for each.
+    min_head_spouse_earned: [40000, 40000, 40000]
+    cdcc_credit_earned_income_limit: [40000, 40000, 40000]
+    cdcc: [8000, 8000, 8000]
+
+- name: The same January and July care earnings in the opposite order
+  period: 2021
+  input:
+    people:
+      parent1: {age: 35, employment_income: 40000}
+      child1: {age: 4}
+      older1: {age: 8}
+      parent2: {age: 35, employment_income: 40000, cdcc_earned_income: {2021-07: 40000}}
+      child2: {age: 4}
+      older2: {age: 8}
+      parent3: {age: 35, employment_income: 40000, cdcc_earned_income: {2021-01: 40000}}
+      child3: {age: 4}
+      older3: {age: 8}
+    tax_units:
+      unit1: {members: [parent1, child1, older1], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 16000}
+      unit2: {members: [parent2, child2, older2], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 16000}
+      unit3: {members: [parent3, child3, older3], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 16000}
+    households:
+      home1: {members: [parent1, child1, older1], state_code: FL}
+      home2: {members: [parent2, child2, older2], state_code: FL}
+      home3: {members: [parent3, child3, older3], state_code: FL}
+  output:
+    # 50% x min(16000 of care, 40000 of earnings) = 8000 for each.
+    min_head_spouse_earned: [40000, 40000, 40000]
+    cdcc_credit_earned_income_limit: [40000, 40000, 40000]
+    cdcc: [8000, 8000, 8000]
+
+- name: January entries of care earnings count for the year and for their own family only
+  period: 2021
+  input:
+    people:
+      parent1: {age: 35, employment_income: 40000, cdcc_earned_income: {2021-01: 10000}}
+      child1: {age: 4}
+      older1: {age: 8}
+      parent2: {age: 35, employment_income: 40000}
+      child2: {age: 4}
+      older2: {age: 8}
+      parent3: {age: 35, employment_income: 40000}
+      child3: {age: 4}
+      older3: {age: 8}
+      parent4: {age: 35, employment_income: 40000, cdcc_earned_income: 12000}
+      child4: {age: 4}
+      older4: {age: 8}
+      parent5: {age: 35, employment_income: 40000, cdcc_earned_income: {"2021": 12000, "2021-01": 10000}}
+      child5: {age: 4}
+      older5: {age: 8}
+      parent6: {age: 35, employment_income: 40000}
+      child6: {age: 4}
+      older6: {age: 8}
+    tax_units:
+      unit1: {members: [parent1, child1, older1], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 16000}
+      unit2: {members: [parent2, child2, older2], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 16000, head_earned: {2021-01: 10000}}
+      unit3: {members: [parent3, child3, older3], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 16000, min_head_spouse_earned: {2021-01: 10000}}
+      unit4: {members: [parent4, child4, older4], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 16000}
+      unit5: {members: [parent5, child5, older5], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 16000}
+      unit6: {members: [parent6, child6, older6], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 16000}
+    households:
+      home1: {members: [parent1, child1, older1], state_code: FL}
+      home2: {members: [parent2, child2, older2], state_code: FL}
+      home3: {members: [parent3, child3, older3], state_code: FL}
+      home4: {members: [parent4, child4, older4], state_code: FL}
+      home5: {members: [parent5, child5, older5], state_code: FL}
+      home6: {members: [parent6, child6, older6], state_code: FL}
+  output:
+    # 50% x 10000 = 5000, 50% x 12000 = 6000, and without an entry
+    # 50% x min(16000 of care, 40000 of wages) = 8000.
+    min_head_spouse_earned: [10000, 10000, 10000, 12000, 12000, 40000]
+    cdcc_credit_earned_income_limit: [10000, 10000, 10000, 12000, 12000, 40000]
+    cdcc: [5000, 5000, 5000, 6000, 6000, 8000]
+
+- name: A chart over one parent's care earnings leaves the other family's wages intact
+  period: 2021
+  input:
+    people:
+      parent1: {age: 35, employment_income: 40000}
+      child1: {age: 4}
+      older1: {age: 8}
+      parent2: {age: 35, employment_income: 40000}
+      child2: {age: 4}
+      older2: {age: 8}
+    tax_units:
+      unit1: {members: [parent1, child1, older1], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 16000}
+      unit2: {members: [parent2, child2, older2], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 16000}
+    households:
+      home1: {members: [parent1, child1, older1], state_code: FL}
+      home2: {members: [parent2, child2, older2], state_code: FL}
+    axes:
+      - - {name: cdcc_earned_income, period: 2021, index: 0, min: 0, max: 20000, count: 3}
+  output:
+    # The first parent enters 0, 10000 and 20000: 50% x 0 = 0, 50% x 10000 =
+    # 5000 and 50% x min(16000, 20000) = 8000. The second keeps 50% x 16000.
+    cdcc_credit_earned_income_limit: [0, 40000, 10000, 40000, 20000, 40000]
+    cdcc: [0, 8000, 5000, 8000, 8000, 8000]
+
+- name: Before 2013 only a parent's own adjusted earnings restore the exclusion
+  period: 2012
+  input:
+    people:
+      parent1: {age: 35, employment_income: 14000, dependent_care_employer_benefits: 1000, cdcc_earned_income: 13000, adjusted_earnings: 13000}
+      child1: {age: 4}
+      older1: {age: 8}
+      parent2: {age: 35, employment_income: 4800, dependent_care_employer_benefits: 2400, self_employment_income: -4800, farm_operations_income: 2400}
+      child2: {age: 4}
+      older2: {age: 8}
+      parent3: {age: 35, employment_income: 14000, dependent_care_employer_benefits: 1000, adjusted_earnings: 13000}
+      child3: {age: 4}
+      older3: {age: 8}
+    tax_units:
+      unit1: {members: [parent1, child1, older1], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+      unit2: {members: [parent2, child2, older2], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+      unit3: {members: [parent3, child3, older3], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+    households:
+      home1: {members: [parent1, child1, older1], state_code: FL}
+      home2: {members: [parent2, child2, older2], state_code: FL}
+      home3: {members: [parent3, child3, older3], state_code: FL}
+  output:
+    # Wages without the benefits: 14000 - 1000 = 13000, so all 1000 are
+    # excluded. The second parent has 4800 - 2400 of benefits - 4800 of loss
+    # + 2400 of farm profit = 0, so nothing is excluded.
+    min_head_spouse_earned: [13000, 0, 13000]
+    dependent_care_assistance_exclusion: [1000, 0, 1000]
+
+- name: The same three families of 2012 in the opposite order
+  period: 2012
+  input:
+    people:
+      parent1: {age: 35, employment_income: 14000, dependent_care_employer_benefits: 1000, adjusted_earnings: 13000}
+      child1: {age: 4}
+      older1: {age: 8}
+      parent2: {age: 35, employment_income: 4800, dependent_care_employer_benefits: 2400, self_employment_income: -4800, farm_operations_income: 2400}
+      child2: {age: 4}
+      older2: {age: 8}
+      parent3: {age: 35, employment_income: 14000, dependent_care_employer_benefits: 1000, cdcc_earned_income: 13000, adjusted_earnings: 13000}
+      child3: {age: 4}
+      older3: {age: 8}
+    tax_units:
+      unit1: {members: [parent1, child1, older1], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+      unit2: {members: [parent2, child2, older2], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+      unit3: {members: [parent3, child3, older3], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+    households:
+      home1: {members: [parent1, child1, older1], state_code: FL}
+      home2: {members: [parent2, child2, older2], state_code: FL}
+      home3: {members: [parent3, child3, older3], state_code: FL}
+  output:
+    # 14000 - 1000 = 13000 twice, and 4800 - 2400 - 4800 + 2400 = 0.
+    min_head_spouse_earned: [13000, 0, 13000]
+    dependent_care_assistance_exclusion: [1000, 0, 1000]
+
+- name: From 2013 a parent without an entry keeps business losses against farm profit
+  period: 2013
+  input:
+    people:
+      parent1: {age: 35, employment_income: 14000, dependent_care_employer_benefits: 1000, cdcc_earned_income: 13000}
+      child1: {age: 4}
+      older1: {age: 8}
+      parent2: {age: 35, employment_income: 4800, dependent_care_employer_benefits: 2400, self_employment_income: -4800, farm_operations_income: 2400}
+      child2: {age: 4}
+      older2: {age: 8}
+      parent3: {age: 35, employment_income: 4800, dependent_care_employer_benefits: 2400, self_employment_income: -4800, farm_operations_income: 3400}
+      child3: {age: 4}
+      older3: {age: 8}
+    tax_units:
+      unit1: {members: [parent1, child1, older1], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+      unit2: {members: [parent2, child2, older2], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+      unit3: {members: [parent3, child3, older3], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 8000, dependent_care_assistance_qualified_expenses: 8000}
+    households:
+      home1: {members: [parent1, child1, older1], state_code: FL}
+      home2: {members: [parent2, child2, older2], state_code: FL}
+      home3: {members: [parent3, child3, older3], state_code: FL}
+  output:
+    # 14000 - 1000 = 13000, 4800 - 2400 - 4800 + 2400 = 0 and
+    # 4800 - 2400 - 4800 + 3400 = 1000. The net loss owes no
+    # self-employment tax. min(2400 of benefits, 1000) = 1000.
+    min_head_spouse_earned: [13000, 0, 1000]
+    dependent_care_assistance_exclusion: [1000, 0, 1000]

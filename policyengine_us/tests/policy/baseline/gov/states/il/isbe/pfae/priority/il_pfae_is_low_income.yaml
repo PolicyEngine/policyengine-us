@@ -13,3 +13,39 @@
     employment_income: 50_000
   output:
     il_pfae_is_low_income: false
+
+- name: A sibling whom the parent ids show doesn't count as an inferred spouse.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        person_id: 11
+        employment_income: 10_000
+      child:
+        age: 4
+        person_id: 12
+        parent_1_id: 11
+      sibling:
+        age: 19
+        person_id: 13
+        parent_1_id: 11
+        employment_income: 25_000
+    households:
+      household:
+        members: [parent, child, sibling]
+        state_code: IL
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family:
+        members: [parent, child, sibling]
+  output:
+    # Manual p. 68 excludes sibling income. The model infers a spouse without a
+    # dependent flag, but the sibling and the child name the same parent. So only
+    # the parent's $10,000 counts, below $27,320 and half of it, $13,660.
+    il_pfae_is_low_income: [true, true, true]
+    il_pfae_is_deep_poverty: [true, true, true]
+    il_pfae_eligible: [false, true, false]

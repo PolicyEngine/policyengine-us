@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions,
 )
+from policyengine_us.variables.gov.states.co.ssa._medicaid_applications import (
+    receives_medicaid_this_month,
+)
 from policyengine_us.variables.gov.states.co.ssa.oap._precision import (
     PRECISION,
     ssi_paid,
@@ -71,5 +74,5 @@ class co_state_supplement_deeming_exempt(Variable):
         needs_medicaid = near_client & within_limit & ~exempt
         if not needs_medicaid.any():
             return exempt
-        medicaid = person("co_adult_financial_medicaid_enrolled", period.this_year)
+        medicaid = receives_medicaid_this_month(person, period, parameters)
         return exempt | (needs_medicaid & medicaid)

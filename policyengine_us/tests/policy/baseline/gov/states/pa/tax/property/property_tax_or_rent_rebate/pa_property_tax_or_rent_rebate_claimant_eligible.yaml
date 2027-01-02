@@ -1,0 +1,202 @@
+- name: The eligible claimant with fewer assistance months can claim the rent.
+  period: 2026
+  input:
+    people:
+      younger_head:
+        age: 66
+        rent: 6_000
+        pa_property_tax_or_rent_rebate_public_assistance_months: 8
+      younger_spouse:
+        age: 60
+        pa_property_tax_or_rent_rebate_public_assistance_months: 0
+      both_head:
+        age: 66
+        rent: 6_000
+        pa_property_tax_or_rent_rebate_public_assistance_months: 8
+      both_spouse:
+        age: 60
+        pa_property_tax_or_rent_rebate_public_assistance_months: 6
+      full_head:
+        age: 66
+        rent: 6_000
+        pa_property_tax_or_rent_rebate_public_assistance_months: 12
+      full_spouse:
+        age: 60
+        pa_property_tax_or_rent_rebate_public_assistance_months: 12
+      disabled_head:
+        age: 40
+        is_permanently_and_totally_disabled: true
+        rent: 6_000
+        pa_property_tax_or_rent_rebate_public_assistance_months: 6
+      disabled_spouse:
+        age: 38
+        pa_property_tax_or_rent_rebate_public_assistance_months: 0
+      other_head:
+        age: 40
+        is_permanently_and_totally_disabled: true
+        rent: 6_000
+        pa_property_tax_or_rent_rebate_public_assistance_months: 0
+      other_spouse:
+        age: 38
+        pa_property_tax_or_rent_rebate_public_assistance_months: 6
+      family_head:
+        age: 66
+        rent: 6_000
+        pa_property_tax_or_rent_rebate_public_assistance_months: 0
+      family_spouse:
+        age: 60
+        pa_property_tax_or_rent_rebate_public_assistance_months: 0
+      child:
+        age: 10
+        pa_property_tax_or_rent_rebate_public_assistance_months: 12
+    tax_units:
+      younger: {members: [younger_head, younger_spouse], pa_property_tax_or_rent_rebate_income: 8_700}
+      both: {members: [both_head, both_spouse], pa_property_tax_or_rent_rebate_income: 8_700}
+      full: {members: [full_head, full_spouse], pa_property_tax_or_rent_rebate_income: 8_700}
+      disabled: {members: [disabled_head, disabled_spouse], pa_property_tax_or_rent_rebate_income: 8_700}
+      other: {members: [other_head, other_spouse], pa_property_tax_or_rent_rebate_income: 8_700}
+      family: {members: [family_head, family_spouse, child], pa_property_tax_or_rent_rebate_income: 8_700}
+    households:
+      younger: {members: [younger_head, younger_spouse], state_code: PA}
+      both: {members: [both_head, both_spouse], state_code: PA}
+      full: {members: [full_head, full_spouse], state_code: PA}
+      disabled: {members: [disabled_head, disabled_spouse], state_code: PA}
+      other: {members: [other_head, other_spouse], state_code: PA}
+      family: {members: [family_head, family_spouse, child], state_code: PA}
+  output:
+    # Section 1303 extends age qualification to both spouses, disability
+    # only to the disabled spouse. The child cannot claim.
+    pa_property_tax_or_rent_rebate_claimant_eligible: [true, true, true, true, true, true, true, false, true, false, true, true, false]
+    # At 500 per month, 12, 6, 0, 6, 12 and 12 months remain.
+    pa_property_tax_or_rent_rebate_countable_rent: [6_000, 3_000, 0, 3_000, 6_000, 6_000]
+    pa_property_tax_or_rent_rebate_eligible: [true, true, false, true, true, true]
+    # 20% of 3,000 is 600. 20% of 6,000 is capped at 1,000.
+    pa_property_tax_or_rent_rebate: [1_000, 600, 0, 600, 1_000, 1_000]
+
+- name: Either spouse can meet age 65 and the home gets one cap for rent or taxes.
+  period: 2026
+  input:
+    people:
+      younger: {age: 64, ssi: 0, pa_ssp: 0, employment_income: 41000, rent: 10000}
+      younger_spouse: {age: 65, ssi: 0, pa_ssp: 0, employment_income: 2000, rent: 0}
+      under: {age: 64, ssi: 0, pa_ssp: 0, employment_income: 41000, rent: 10000}
+      under_spouse: {age: 64, ssi: 0, pa_ssp: 0, employment_income: 2000, rent: 0}
+      renters: {age: 65, ssi: 0, pa_ssp: 0, employment_income: 4000, rent: 5000}
+      renters_spouse: {age: 66, ssi: 0, pa_ssp: 0, employment_income: 4000, rent: 5000}
+      owners: {age: 65, ssi: 0, pa_ssp: 0, employment_income: 4000, rent: 0, real_estate_taxes: 1_000}
+      owners_spouse: {age: 66, ssi: 0, pa_ssp: 0, employment_income: 4000, rent: 0, real_estate_taxes: 1_000}
+      unrelated: {age: 65, ssi: 0, pa_ssp: 0, employment_income: 4000, rent: 5000}
+      unrelated_spouse: {age: 66, ssi: 0, pa_ssp: 0, employment_income: 4000, rent: 5000}
+    tax_units:
+      younger: {members: [younger], filing_status: SEPARATE}
+      younger_spouse: {members: [younger_spouse], filing_status: SEPARATE}
+      under: {members: [under], filing_status: SEPARATE}
+      under_spouse: {members: [under_spouse], filing_status: SEPARATE}
+      renters: {members: [renters], filing_status: SEPARATE}
+      renters_spouse: {members: [renters_spouse], filing_status: SEPARATE}
+      owners: {members: [owners], filing_status: SEPARATE}
+      owners_spouse: {members: [owners_spouse], filing_status: SEPARATE}
+      unrelated: {members: [unrelated], filing_status: SEPARATE}
+      unrelated_spouse: {members: [unrelated_spouse], filing_status: SEPARATE}
+    marital_units:
+      younger: {members: [younger, younger_spouse]}
+      under: {members: [under, under_spouse]}
+      renters: {members: [renters, renters_spouse]}
+      owners: {members: [owners, owners_spouse]}
+      unrelated: {members: [unrelated]}
+      unrelated_spouse: {members: [unrelated_spouse]}
+    households:
+      younger: {members: [younger, younger_spouse], state_code: PA}
+      under: {members: [under, under_spouse], state_code: PA}
+      renters: {members: [renters, renters_spouse], state_code: PA}
+      owners: {members: [owners, owners_spouse], state_code: PA}
+      unrelated: {members: [unrelated, unrelated_spouse], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate: [380, 0, 0, 0, 1000, 0, 1000, 0, 1000, 1000]
+
+- name: Only spouses combine 8,000 and 46,000 above the limit.
+  period: 2026
+  input:
+    people:
+      roommates: {age: 70, ssi: 0, pa_ssp: 0, employment_income: 8000, rent: 10000}
+      roommates_spouse: {age: 60, ssi: 0, pa_ssp: 0, employment_income: 46000, rent: 0}
+      couple: {age: 70, ssi: 0, pa_ssp: 0, employment_income: 8000, rent: 10000}
+      couple_spouse: {age: 60, ssi: 0, pa_ssp: 0, employment_income: 46000, rent: 0}
+    tax_units:
+      roommates: {members: [roommates], filing_status: SEPARATE}
+      roommates_spouse: {members: [roommates_spouse], filing_status: SEPARATE}
+      couple: {members: [couple], filing_status: SEPARATE}
+      couple_spouse: {members: [couple_spouse], filing_status: SEPARATE}
+    marital_units:
+      roommates: {members: [roommates]}
+      roommates_spouse: {members: [roommates_spouse]}
+      couple: {members: [couple, couple_spouse]}
+    households:
+      roommates: {members: [roommates, roommates_spouse], state_code: PA}
+      couple: {members: [couple, couple_spouse], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate: [1000, 0, 0, 0]
+
+- name: Reversing the homes leaves the unrelated renter eligible.
+  period: 2026
+  input:
+    people:
+      couple: {age: 70, ssi: 0, pa_ssp: 0, employment_income: 8000, rent: 10000}
+      couple_spouse: {age: 60, ssi: 0, pa_ssp: 0, employment_income: 46000, rent: 0}
+      roommates: {age: 70, ssi: 0, pa_ssp: 0, employment_income: 8000, rent: 10000}
+      roommates_spouse: {age: 60, ssi: 0, pa_ssp: 0, employment_income: 46000, rent: 0}
+    tax_units:
+      couple: {members: [couple], filing_status: SEPARATE}
+      couple_spouse: {members: [couple_spouse], filing_status: SEPARATE}
+      roommates: {members: [roommates], filing_status: SEPARATE}
+      roommates_spouse: {members: [roommates_spouse], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [couple, couple_spouse]}
+      roommates: {members: [roommates]}
+      roommates_spouse: {members: [roommates_spouse]}
+    households:
+      couple: {members: [couple, couple_spouse], state_code: PA}
+      roommates: {members: [roommates, roommates_spouse], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate: [0, 0, 1000, 0]
+
+- name: Only affirmative cohabitation confirms an inferred pair for a shared claim.
+  period: 2026
+  input:
+    people:
+      confirmed: {age: 65, ssi: 0, pa_ssp: 0, employment_income: 4000, rent: 5000}
+      confirmed_spouse: {age: 66, ssi: 0, pa_ssp: 0, employment_income: 4000, rent: 5000}
+      unknown: {age: 65, ssi: 0, pa_ssp: 0, employment_income: 4000, rent: 5000}
+      unknown_spouse: {age: 66, ssi: 0, pa_ssp: 0, employment_income: 4000, rent: 5000}
+    tax_units:
+      confirmed: {members: [confirmed], filing_status: SEPARATE, cohabitating_spouses: true}
+      confirmed_spouse: {members: [confirmed_spouse], filing_status: SEPARATE, cohabitating_spouses: true}
+      unknown: {members: [unknown], filing_status: SEPARATE}
+      unknown_spouse: {members: [unknown_spouse], filing_status: SEPARATE}
+    households:
+      confirmed: {members: [confirmed, confirmed_spouse], state_code: PA}
+      unknown: {members: [unknown, unknown_spouse], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate: [1000, 0, 1000, 1000]
+
+- name: Different claimant incomes of 8,000 and 18,000 require a unique choice to share.
+  period: 2026
+  input:
+    people:
+      chosen: {age: 65, ssi: 0, pa_ssp: 0, employment_income: 4000, rent: 2500}
+      chosen_spouse: {age: 66, ssi: 0, pa_ssp: 0, employment_income: 14000, rent: 2500, pa_property_tax_or_rent_rebate_income_while_apart: 10_000, pa_property_tax_or_rent_rebate_designated_claimant: true}
+      unspecified: {age: 65, ssi: 0, pa_ssp: 0, employment_income: 4000, rent: 2500}
+      unspecified_spouse: {age: 66, ssi: 0, pa_ssp: 0, employment_income: 14000, rent: 2500, pa_property_tax_or_rent_rebate_income_while_apart: 10_000}
+    tax_units:
+      chosen: {members: [chosen], filing_status: SEPARATE}
+      chosen_spouse: {members: [chosen_spouse], filing_status: SEPARATE}
+      unspecified: {members: [unspecified], filing_status: SEPARATE}
+      unspecified_spouse: {members: [unspecified_spouse], filing_status: SEPARATE}
+    marital_units:
+      chosen: {members: [chosen, chosen_spouse]}
+      unspecified: {members: [unspecified, unspecified_spouse]}
+    households:
+      chosen: {members: [chosen, chosen_spouse], state_code: PA}
+      unspecified: {members: [unspecified, unspecified_spouse], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate: [0, 460, 500, 460]

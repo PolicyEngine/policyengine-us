@@ -139,3 +139,141 @@
   output:
     # 59 months < 60 -> preschool
     va_ccsp_care_age_group: PRESCHOOL
+
+- name: A five-year-old who has yet to start kindergarten receives the preschool rate.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 0
+        immigration_status: CITIZEN
+      child:
+        age: 5
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 5
+        childcare_attending_days_per_month: 23
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+  output:
+    va_ccsp_care_age_group:
+      2026: [SCHOOL_AGE, PRESCHOOL]
+    people:
+      child:
+        va_ccsp_daily_mrr: 42
+    # Accomack center care: min($12,000 / 12, $42 x 23) - $0 = $966.
+    va_ccsp: 966
+
+- name: Accomack pays preschool through age five outside school.
+  period: 2026-01
+  input:
+    people:
+      adult0: &working {age: 35, weekly_hours_worked_before_lsr: 40, immigration_status: CITIZEN, employment_income: 0}
+      adult00: &working_care {is_tax_unit_dependent: true, immigration_status: CITIZEN, childcare_hours_per_day: 5, childcare_attending_days_per_month: 23, age: 4.99, is_in_k12_school: false}
+      adult1: {<<: *working, employment_income: 0}
+      adult10: {<<: *working_care, age: 5, is_in_k12_school: false}
+      adult2: {<<: *working, employment_income: 0}
+      adult20: {<<: *working_care, age: 5.5, is_in_k12_school: false}
+      adult3: {<<: *working, employment_income: 0}
+      adult30: {<<: *working_care, age: 5.99, is_in_k12_school: false}
+      adult4: {<<: *working, employment_income: 0}
+      adult40: {<<: *working_care, age: 6, is_in_k12_school: false}
+      adult5: {<<: *working, employment_income: 0}
+      adult50: {<<: *working_care, age: 5, is_in_k12_school: true}
+    tax_units:
+      adult0_unit: {members: [adult0, adult00]}
+      adult1_unit: {members: [adult1, adult10]}
+      adult2_unit: {members: [adult2, adult20]}
+      adult3_unit: {members: [adult3, adult30]}
+      adult4_unit: {members: [adult4, adult40]}
+      adult5_unit: {members: [adult5, adult50]}
+    spm_units:
+      adult0_unit: {members: [adult0, adult00], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      adult1_unit: {members: [adult1, adult10], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      adult2_unit: {members: [adult2, adult20], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      adult3_unit: {members: [adult3, adult30], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      adult4_unit: {members: [adult4, adult40], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      adult5_unit: {members: [adult5, adult50], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      adult0_unit: {members: [adult0, adult00], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      adult1_unit: {members: [adult1, adult10], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      adult2_unit: {members: [adult2, adult20], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      adult3_unit: {members: [adult3, adult30], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      adult4_unit: {members: [adult4, adult40], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      adult5_unit: {members: [adult5, adult50], state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    # The $1,000 bill exceeds both 23 x $42 and 23 x $30.
+    va_ccsp: [966, 966, 966, 966, 690, 690]
+    va_ccsp_care_age_group:
+      2026: [SCHOOL_AGE, PRESCHOOL, SCHOOL_AGE, PRESCHOOL, SCHOOL_AGE, PRESCHOOL, SCHOOL_AGE, PRESCHOOL, SCHOOL_AGE, SCHOOL_AGE, SCHOOL_AGE, SCHOOL_AGE]
+
+- name: Guidance begins in August for monthly center rates.
+  period: 2023
+  input:
+    people:
+      adult: &cutover {age: 35, weekly_hours_worked_before_lsr: 40, immigration_status: CITIZEN, employment_income: 0}
+      adult0: &cutover_care {is_tax_unit_dependent: true, immigration_status: CITIZEN, childcare_hours_per_day: 5, childcare_attending_days_per_month: 20, age: 5.5, is_in_k12_school: false}
+      other: {<<: *cutover, employment_income: 0}
+      other0: {<<: *cutover_care, is_in_k12_school: true, va_ccsp_kindergarten_start_month: 202309}
+      later: {<<: *cutover}
+      later0: {<<: *cutover_care, age: 5, is_in_k12_school: true, va_ccsp_kindergarten_start_month: 202408}
+    tax_units:
+      adult_unit: {members: [adult, adult0]}
+      other_unit: {members: [other, other0]}
+      later_unit: {members: [later, later0]}
+    spm_units:
+      adult_unit: {members: [adult, adult0], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      other_unit: {members: [other, other0], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      later_unit: {members: [later, later0], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      adult_unit: {members: [adult, adult0], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      other_unit: {members: [other, other0], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      later_unit: {members: [later, later0], state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    # July uses the annual school-age group ($30). Manual p. 81, August 2023:
+    # both 5.5-year-olds are five by September 30 ($30 from August 1).
+    # Only the August 2024 starter receives the preschool rate ($42).
+    va_ccsp_care_age_group: [SCHOOL_AGE, SCHOOL_AGE, SCHOOL_AGE, SCHOOL_AGE, SCHOOL_AGE, SCHOOL_AGE]
+    va_ccsp_daily_mrr:
+      2023-07: [30, 30, 30, 30, 30, 30]
+      2023-08: [30, 30, 30, 30, 30, 42]
+      2023-09: [30, 30, 30, 30, 30, 42]
+      2023-12: [30, 30, 30, 30, 30, 42]
+
+- name: Without a school date only exact age five keeps preschool rates after July.
+  period: 2026
+  input:
+    people:
+      parent: &worker26 {age: 35, weekly_hours_worked_before_lsr: 40, immigration_status: CITIZEN, employment_income: 0}
+      child: &care26 {age: 5.5, is_in_k12_school: false, is_tax_unit_dependent: true, immigration_status: CITIZEN, childcare_hours_per_day: 5, childcare_attending_days_per_month: 20, va_ccsp_provider_type: CENTER}
+      second: *worker26
+      exact: {<<: *care26, age: 5, va_ccsp_kindergarten_start_month: 0}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [second, exact]}
+    spm_units:
+      first: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      second: {members: [second, exact], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      first: {members: [parent, child], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      second: {members: [second, exact], state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    # 7 x $840 + 5 x $600 versus 12 x $840.
+    va_ccsp: [8_880, 10_080]
+    va_ccsp_daily_mrr:
+      2026-07: [30, 42, 30, 42]
+      2026-08: [30, 30, 30, 42]
+      2026-09: [30, 30, 30, 42]

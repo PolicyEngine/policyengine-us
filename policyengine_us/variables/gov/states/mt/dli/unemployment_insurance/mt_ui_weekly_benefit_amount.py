@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mt.dli.unemployment_insurance._benefit_year_start import (
+    read_at_claim_start,
+)
 from policyengine_us.variables.gov.states.mt.dli.unemployment_insurance._exact import (
     decimal_fraction,
     nearest_cents,
@@ -13,8 +16,9 @@ class mt_ui_weekly_benefit_amount(Variable):
     later benefit year, which multiplies this amount, does not change it; mt_ui
     is then zero. Returns zero when the quarterly wage inputs cannot all describe
     one base period (see mt_ui_second_high_quarter_wages), so no benefit is
-    paid on an impossible wage record. The minimum and maximum read on January
-    1 are the amounts set the previous July 1 (see mt_ui for who that affects).
+    paid on an impossible wage record. The minimum and maximum are those in
+    force on the first day of the claim's benefit year, which
+    unemployment_insurance_benefit_year_start_day gives (see mt_ui).
     """
 
     value_type = float
@@ -60,7 +64,16 @@ class mt_ui_weekly_benefit_amount(Variable):
             (high_cents + second_cents) * two_high_quarters_rate.numerator
         ) // (two_high_quarters_rate.denominator * 100)
         rounded_amount = max_(bpw_amount, two_high_quarters_amount).astype(float)
-        bounded_amount = min_(max_(rounded_amount, p.min_amount), p.max_amount)
+
+        # MCA 39-51-2201(3): each July's limits go to a "benefit year commencing on
+        # or after July 1", so a claim keeps those of the day its year began.
+        def bounded_amount_on(q):
+            limits = q.gov.states.mt.dli.unemployment_insurance.wba
+            return min_(max_(rounded_amount, limits.min_amount), limits.max_amount)
+
+        bounded_amount = read_at_claim_start(
+            person, period, parameters, bounded_amount_on
+        )
         # The second quarter can be no larger than the high quarter, and the
         # other two quarters can each be no larger than the second, so a
         # consistent record has 0 <= second <= high and high + second <= base

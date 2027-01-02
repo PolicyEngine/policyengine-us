@@ -1,15 +1,14 @@
-# Activity eligibility (KEESM 2820):
-#   non-TANF caretakers must work at least 20 hours/week (or be a full-time
-#   student as a proxy for education-while-employed). TANF-enrolled families
-#   have no minimum-hours test. Every tax-unit head/spouse must individually
-#   meet an activity; one idle caretaker disqualifies the unit.
+# Activity eligibility (KEESM 2820 and 2835(3)):
+# Each caretaker on the ordinary employment route must work at least 20 hours
+# per week and earn at least the federal minimum wage. TANF is a separate route.
 
-- name: Case 1, single parent working 40 hours is eligible.
+- name: Case 1, self-employed parent earning above the minimum wage is eligible.
   period: 2025-01
   input:
     people:
       person1:
         age: 30
+        self_employment_income_before_lsr: 16_000
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 5
@@ -24,6 +23,7 @@
         members: [person1, person2]
         state_code: KS
   output:
+    # $16,000 / (40 * 52) = $7.69 per hour, above $7.25.
     ks_ccap_activity_eligible: true
 
 - name: Case 2, single parent working below 20 hours is ineligible.
@@ -32,6 +32,7 @@
     people:
       person1:
         age: 30
+        employment_income_before_lsr: 5_655
         weekly_hours_worked_before_lsr: 15
       person2:
         age: 5
@@ -46,31 +47,46 @@
         members: [person1, person2]
         state_code: KS
   output:
-    # 15 < 20 weekly hours and not a student.
+    # $5,655 / (15 * 52) = $7.25 per hour, but 15 < 20 hours.
     ks_ccap_activity_eligible: false
 
-- name: Case 3, parent working exactly 20 hours is eligible.
-  period: 2025-01
+- name: Case 3, parent at 20 hours and the federal minimum wage is eligible.
+  period: 2026-05
+  absolute_error_margin: 0.01
   input:
     people:
-      person1:
-        age: 30
-        weekly_hours_worked_before_lsr: 20
-      person2:
-        age: 5
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 7_540}
+        weekly_hours_worked_before_lsr: {2026: 20}
+      toddler:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        ks_ccap_provider_type: {2026: CENTER}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 9000}
     tax_units:
       tax_unit:
-        members: [person1, person2]
+        members: [parent, toddler]
     spm_units:
       spm_unit:
-        members: [person1, person2]
+        members: [parent, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 9000}
+        is_tanf_enrolled: {"2026-05": false}
     households:
       household:
-        members: [person1, person2]
-        state_code: KS
+        members: [parent, toddler]
+        state_code: {2026: KS}
+        county: {2026: FINNEY_COUNTY_KS}
   output:
-    # 20 >= 20 weekly-hours floor.
+    # $7,540 / 12 = $628.33 per month.
+    ks_ccap_countable_income: 628.33
+    # $7,540 / (20 * 52) = $7.25 per hour, right at the floor.
     ks_ccap_activity_eligible: true
+    ks_ccap_eligible: true
+    # $750 expense is below the center rate cap, with a $0 family share.
+    ks_ccap: 750
 
 - name: Case 4, non-working full-time student parent is not eligible.
   period: 2025-01
@@ -94,8 +110,8 @@
         state_code: KS
   output:
     # KEESM 2820's post-secondary pathway is "Child Care for Employed Persons
-    # Also Attending Approved Education/Training" - education does not bypass
-    # the 20-hour employment test, so a non-working student does not qualify.
+    # Also Attending Approved Education/Training". Without DCF approval,
+    # the regular 20-hour minimum applies.
     ks_ccap_activity_eligible: false
 
 - name: Case 5, one working and one idle caretaker disqualifies the unit.
@@ -104,6 +120,7 @@
     people:
       person1:
         age: 35
+        employment_income_before_lsr: 24_000
         weekly_hours_worked_before_lsr: 40
       person2:
         age: 33
@@ -122,7 +139,7 @@
         members: [person1, person2, person3]
         state_code: KS
   output:
-    # The non-working spouse is a head/spouse with no qualifying activity.
+    # The non-working spouse has no qualifying activity.
     ks_ccap_activity_eligible: false
 
 - name: Case 6, TANF-enrolled family is eligible with no working caretaker.
@@ -157,6 +174,7 @@
     people:
       person1:
         age: 30
+        employment_income_before_lsr: 7_163
         weekly_hours_worked_before_lsr: 19
       person2:
         age: 5
@@ -171,17 +189,16 @@
         members: [person1, person2]
         state_code: KS
   output:
-    # 19 < 20 weekly-hours floor and not a student.
+    # $7,163 / (19 * 52) = $7.25 per hour, but 19 < 20 hours.
     ks_ccap_activity_eligible: false
 
-# Edge case: degenerate unit with no head/spouse caretaker. With no caretaker,
-# has_caretaker is false and the non-TANF path returns false.
-- name: Case 8, unit with no head or spouse is not activity eligible.
+- name: Case 8, child-only unit is not activity eligible.
   period: 2025-01
   input:
     people:
       person1:
         age: 10
+        employment_income_before_lsr: 24_000
         weekly_hours_worked_before_lsr: 40
     spm_units:
       spm_unit:
@@ -191,5 +208,1228 @@
         members: [person1]
         state_code: KS
   output:
-    # No tax-unit head or spouse -> has_caretaker is false -> ineligible.
+    # The child is the only household member, so there is no caretaker.
     ks_ccap_activity_eligible: false
+
+- name: Case 9, parent at 20 hours and below the federal minimum wage is ineligible.
+  period: 2026-05
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 6_240}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        weeks_worked: {2026: 52}
+      toddler:
+        age: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        ks_ccap_provider_type: {2026: CENTER}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 9000}
+    tax_units:
+      tax_unit:
+        members: [parent, toddler]
+    spm_units:
+      spm_unit:
+        members: [parent, toddler]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 9000}
+        is_tanf_enrolled: {"2026-05": false}
+    households:
+      household:
+        members: [parent, toddler]
+        state_code: {2026: KS}
+        county: {2026: FINNEY_COUNTY_KS}
+  output:
+    # $6,240 / 12 = $520 per month.
+    ks_ccap_countable_income: 520
+    # $6,240 / (20 * 52) = $6 per hour, below $7.25.
+    ks_ccap_activity_eligible: false
+    ks_ccap_eligible: false
+    ks_ccap: 0
+
+- name: Case 10, both working caretakers must meet the federal minimum wage.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income_before_lsr: 24_000
+        weekly_hours_worked_before_lsr: 20
+      person2:
+        age: 33
+        self_employment_income_before_lsr: -8_320
+        weekly_hours_worked_before_lsr: 20
+      person3:
+        age: 5
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: KS
+  output:
+    # $24,000 / (20 * 52) = $23.08 per hour for the head.
+    # The spouse's loss counts as $0, so the spouse earns $0 per hour.
+    # Even the pooled $24,000 / (40 * 52) = $11.54 does not qualify them.
+    ks_ccap_activity_eligible: false
+
+- name: Case 11, current 26-week job pays the federal hourly floor.
+  period: 2026-05
+  input: &single_parent
+    people:
+      parent: &parent
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        weeks_worked: {2026: 26}
+        employment_income_before_lsr: {2026: 3_770}
+      child: &child {age: {2026: 1}, is_tax_unit_dependent: {2026: true}}
+    tax_units: {tax_unit: {members: [parent, child]}}
+    spm_units: {spm_unit: {members: [parent, child], is_tanf_enrolled: false}}
+    households: {household: {members: [parent, child], state_code: {2026: KS}}}
+  output:
+    # $3,770 / (20 x 26) = $7.25 per hour.
+    ks_ccap_activity_eligible: true
+
+- name: Case 12, fractional hours at exactly the hourly floor.
+  period: 2026-05
+  input:
+    <<: *single_parent
+    people:
+      parent: &fractional_hours
+        <<: *parent
+        weekly_hours_worked_before_lsr: {2026: 20.03}
+        weeks_worked: {2026: 52}
+        employment_income_before_lsr: {2026: 7_551.31}
+      child: *child
+  output:
+    # 20.03 x 52 x $7.25 = $7,551.31.
+    ks_ccap_activity_eligible: true
+
+- name: Case 13, one cent below the floor for fractional hours.
+  period: 2026-05
+  input:
+    <<: *single_parent
+    people:
+      parent:
+        <<: *fractional_hours
+        employment_income_before_lsr: {2026: 7_551.30}
+      child: *child
+  output:
+    # $7,551.30 < 20.03 x 52 x $7.25 = $7,551.31.
+    ks_ccap_activity_eligible: false
+
+- name: Case 14, a side business loss does not reduce wages.
+  period: 2026-05
+  input:
+    <<: *single_parent
+    people:
+      parent:
+        <<: *parent
+        weekly_hours_worked_before_lsr: {2026: 25}
+        weeks_worked: {2026: 52}
+        employment_income_before_lsr: {2026: 10_400}
+        self_employment_income_before_lsr: {2026: -1_500}
+      child: *child
+  output:
+    # Twenty wage hours plus five business hours per week. The $1,500
+    # loss contributes $0. $10,400 / (25 x 52) = $8 per hour.
+    ks_ccap_activity_eligible: true
+
+- name: Case 15, the standard business deduction reduces earnings below the floor.
+  period: 2026-05
+  input:
+    <<: *single_parent
+    people:
+      parent: &business
+        <<: *parent
+        weeks_worked: {2026: 52}
+        employment_income_before_lsr: {2026: 0}
+        self_employment_income_before_lsr: {2026: 8_000}
+        ks_ccap_self_employment_gross_income: {2026: 8_000}
+      child: *child
+  output:
+    # ($8,000 - 25% x $8,000) / (20 x 52) = $5.77 per hour.
+    ks_ccap_activity_eligible: false
+
+- name: Case 16, higher approved actual business costs replace the standard deduction.
+  period: 2026-05
+  input:
+    <<: *single_parent
+    people:
+      parent:
+        <<: *business
+        self_employment_income_before_lsr: {2026: 8_000}
+        ks_ccap_self_employment_gross_income: {2026: 12_000}
+        ks_ccap_self_employment_expenses: {2026: 5_000}
+      child: *child
+  output:
+    # The 25% standard is $3,000. Actual costs leave $7,000, or
+    # $7,000 / (20 x 52) = $6.73 per hour.
+    ks_ccap_activity_eligible: false
+
+- name: Case 17, a college student who is a tax dependent still qualifies as a caretaker.
+  period: 2026-05
+  input:
+    people:
+      grandparent:
+        age: {2026: 52}
+        employment_income_before_lsr: {2026: 24_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      parent:
+        age: {2026: 20}
+        is_full_time_student: {2026: true}
+        is_tax_unit_dependent: {2026: true}
+        own_children_in_household: {2026: 1}
+        employment_income_before_lsr: {2026: 6_240}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        weeks_worked: {2026: 52}
+      child: *child
+    tax_units: {tax_unit: {members: [grandparent, parent, child]}}
+    spm_units: {spm_unit: {members: [grandparent, parent, child], is_tanf_enrolled: false}}
+    households: {household: {members: [grandparent, parent, child], state_code: {2026: KS}}}
+  output:
+    # The grandparent's $24,000 / (40 x 52) exceeds the floor. The
+    # applying parent earns $6,240 / (20 x 52) = $6 per hour and fails.
+    ks_ccap_activity_eligible: false
+
+- name: Case 18, new self-employment approval applies only during the approved period.
+  period: 2026-05
+  input:
+    <<: *single_parent
+    people:
+      parent: &new_business
+        <<: *business
+        self_employment_income_before_lsr: {2026: 6_240}
+        ks_ccap_self_employment_gross_income: {2026: 8_320}
+        ks_ccap_new_self_employment_approved: {2026-05: true}
+      child: *child
+  output:
+    # $8,320 x 75% / (20 x 52) = $6 per hour. The person works 20 hours
+    # and is approved in May. The usual floor applies at the next review.
+    ks_ccap_activity_eligible: {2026-05: true, 2026-06: false}
+
+- name: Case 19, approved new self-employment still requires 20 hours.
+  period: 2026-05
+  input:
+    <<: *single_parent
+    people:
+      parent:
+        <<: *new_business
+        weekly_hours_worked_before_lsr: {2026: 19}
+      child: *child
+  output:
+    # Approval waives the wage floor, but 19 hours is below 20.
+    ks_ccap_activity_eligible: false
+
+# KEESM 4410 and 4420 designate the adult caring for the student and baby.
+- name: Case 20, a teen at school reports a child count.
+  period: 2026-05
+  input: &three_generations
+    people:
+      head: &worker
+        age: {2026: 45}
+        employment_income_before_lsr: {2026: 24_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      relative: &student
+        age: {2026: 16}
+        is_full_time_student: {2026: true}
+        is_tax_unit_dependent: {2026: true}
+        own_children_in_household: {2026: 1}
+      baby: &baby
+        <<: *child
+        immigration_status: {2026: CITIZEN}
+        ks_ccap_provider_type: {2026-05: CENTER}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 9_000}
+    tax_units: {unit: &three {members: [head, relative, baby]}}
+    spm_units:
+      unit: &three_spm
+        <<: *three
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 9_000}
+    households:
+      home: &finney
+        <<: *three
+        state_code: {2026: KS}
+        county: {2026: FINNEY_COUNTY_KS}
+  output: &full_benefit
+    ks_ccap_activity_eligible: true
+    ks_ccap: 750
+
+- name: Case 21, the baby names the teen at school as parent.
+  period: 2026-05
+  input:
+    <<: *three_generations
+    people:
+      head: *worker
+      relative: &linked_student
+        age: {2026: 16}
+        is_full_time_student: {2026: true}
+        is_tax_unit_dependent: {2026: true}
+        person_id: {2026: 2}
+      baby: &linked_baby {<<: *baby, parent_1_id: {2026: 2}}
+  output: *full_benefit
+
+- name: Case 22, the retired dependent is the head's mother.
+  period: 2026-05
+  input:
+    <<: *three_generations
+    people:
+      head: {<<: *worker, person_id: {2026: 1}, parent_1_id: {2026: 2}}
+      relative:
+        age: {2026: 75}
+        is_tax_unit_dependent: {2026: true}
+        person_id: {2026: 2}
+      baby: {<<: *baby, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+  output:
+    # KEESM 4410 excludes the head's mother. The head works 40 hours.
+    # $2,000 for two exceeds $1,984. $750 - round(3% x $1,984.01) = $690.
+    ks_ccap_activity_eligible: true
+    ks_ccap: 690
+
+- name: Case 23, the retired dependent reports only a child count.
+  period: 2026-05
+  input:
+    <<: *three_generations
+    people: &retired_family
+      head: *worker
+      relative:
+        age: {2026: 75}
+        is_tax_unit_dependent: {2026: true}
+        own_children_in_household: {2026: 1}
+      baby: *baby
+  output: *full_benefit
+
+- name: Case 24, the baby names an adult dependent earning $6 per hour.
+  period: 2026-05
+  input:
+    <<: *three_generations
+    people:
+      head: &grandparent {<<: *worker, age: {2026: 52}}
+      relative: &adult_parent
+        <<: *linked_student
+        age: {2026: 20}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        weeks_worked: {2026: 52}
+        employment_income_before_lsr: {2026: 6_240}
+      baby: *linked_baby
+  output:
+    ks_ccap_activity_eligible: false
+
+- name: Case 25, the linked adult dependent earns exactly $7.25 per hour.
+  period: 2026-05
+  input:
+    <<: *three_generations
+    people:
+      head: *grandparent
+      relative: {<<: *adult_parent, employment_income_before_lsr: {2026: 7_540}}
+      baby: *linked_baby
+  output:
+    ks_ccap_activity_eligible: true
+
+- name: Case 26, a 17-year-old head acts on their own behalf.
+  period: 2026-05
+  input: &finney_pair
+    people:
+      head:
+        age: {2026: 17}
+        is_tax_unit_head: {2026: true}
+        employment_income_before_lsr: {2026: 12_480}
+        weekly_hours_worked_before_lsr: {2026: 24}
+      baby: *baby
+    tax_units: {unit: {members: [head, baby]}}
+    spm_units: {unit: {<<: *three_spm, members: [head, baby]}}
+    households: {home: {<<: *finney, members: [head, baby]}}
+  output: *full_benefit
+
+- name: Case 27, wages of $12,000 without reported weeks meet the hours test.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: &seasonal
+        <<: *worker
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 12_000}
+      baby: *baby
+  output: *full_benefit
+
+- name: Case 28, reporting 30 weeks gives $10 per hour.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: {<<: *seasonal, weeks_worked: {2026: 30}}
+      baby: *baby
+  output: *full_benefit
+
+- name: Case 29, the May family share reduces the $750 bill by $60.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people: {head: *worker, baby: *baby}
+  output:
+    ks_ccap: 690
+
+- name: Case 30, entering the defaults leaves the family share unchanged.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head:
+        <<: [*worker, &defaults {
+          ks_ccap_self_employment_gross_income: {2026: -1},
+          ks_ccap_self_employment_expenses: {2026: 0},
+          weeks_worked: {2026: 0},
+          own_children_in_household: {2026: 0},
+          parent_1_id: {2026: 0},
+          parent_2_id: {2026: 0}}]
+      baby: {<<: [*baby, *defaults]}
+  output:
+    ks_ccap: 690
+
+- name: Case 31, each spouse clears $15,080 with different business inputs.
+  period: 2026-05
+  input:
+    <<: *three_generations
+    people:
+      head:
+        age: {2026: 35}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        ks_ccap_self_employment_gross_income: {2026: 30_000}
+        self_employment_income_before_lsr: {2026: 22_500}
+      relative:
+        age: {2026: 34}
+        is_tax_unit_spouse: {2026: true}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        self_employment_income_before_lsr: {2026: 16_000}
+      baby: *baby
+  output:
+    ks_ccap_activity_eligible: true
+
+- name: Case 32, the retired mother and Case 17 are assessed separately.
+  period: 2026-05
+  input:
+    people:
+      <<: *retired_family
+      grandparent: *grandparent
+      parent:
+        <<: *student
+        age: {2026: 20}
+        employment_income_before_lsr: {2026: 6_240}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        weeks_worked: {2026: 52}
+      child: *baby
+    tax_units:
+      first: *three
+      second: &other {members: [grandparent, parent, child]}
+    spm_units:
+      first: *three_spm
+      second: {<<: *three_spm, members: [grandparent, parent, child]}
+    households:
+      first: *finney
+      second: {<<: *finney, members: [grandparent, parent, child]}
+  output:
+    ks_ccap_activity_eligible: [true, false]
+
+- name: Case 33, $7,539.99 for 20 hours over 52 weeks.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: {<<: *parent, weeks_worked: {2026: 52}, employment_income_before_lsr: {2026: 7_539.99}}
+      baby: *baby
+  output: &no_benefit
+    ks_ccap_activity_eligible: false
+    ks_ccap: 0
+
+- name: Case 34, $7,540.00 for 20 hours over 52 weeks.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: {<<: *parent, weeks_worked: {2026: 52}, employment_income_before_lsr: {2026: 7_540.00}}
+      baby: *baby
+  output: *full_benefit
+
+- name: Case 35, $7,540.01 for 20 hours over 52 weeks.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: {<<: *parent, weeks_worked: {2026: 52}, employment_income_before_lsr: {2026: 7_540.01}}
+      baby: *baby
+  output: *full_benefit
+
+- name: Case 36, a qualifying job and a losing business share one hours entry.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: &mixed
+        <<: *worker
+        weeks_worked: {2026: 52}
+        employment_income_before_lsr: {2026: 10_400}
+        self_employment_income_before_lsr: {2026: -1_000}
+      baby: *baby
+  output: *no_benefit  # $10,400 falls short of the combined $15,080 floor.
+
+- name: Case 37, reporting only the qualifying job gives $10 per hour.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: {<<: *mixed, weekly_hours_worked_before_lsr: {2026: 20}}
+      baby: *baby
+  output: *full_benefit
+
+- name: Case 38, a 30-hour job and a 10-hour losing business both fall short.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people: {head: *mixed, baby: *baby}
+  output: *no_benefit  # $10,400 / (30 x 52) is below $7.25 even for the job alone.
+
+# With wages and no weeks, low pay points to a job for part of the year.
+- name: Case 39, 52 reported weeks put $12,000 below the floor.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: {<<: *seasonal, weeks_worked: {2026: 52}}
+      baby: *baby
+  output: *no_benefit  # $12,000 / (40 x 52) = $5.77 per hour.
+
+- name: Case 40, wages without reported weeks need 20 hours.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: {<<: *seasonal, weekly_hours_worked_before_lsr: {2026: 19.99}}
+      baby: *baby
+  output: *no_benefit
+
+- name: Case 41, entering every default keeps the unreported weeks open.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head:
+        <<: [*seasonal, *defaults]
+        self_employment_income_before_lsr: {2026: 0}
+        sstb_self_employment_income_before_lsr: {2026: 0}
+        farm_operations_income: {2026: 0}
+        is_disabled: {2026: false}
+        is_in_secondary_school: {2026: false}
+      baby: {<<: [*baby, *defaults]}
+  output: *full_benefit
+
+- name: Case 42, a business without reported weeks counts as 52 weeks.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head:
+        <<: *seasonal
+        employment_income_before_lsr: {2026: 0}
+        self_employment_income_before_lsr: {2026: 12_000}
+      baby: *baby
+  output: *no_benefit  # $12,000 / (40 x 52) = $5.77 per hour.
+
+- name: Case 43, wages beside a losing business without reported weeks meet the hours test.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: {<<: *seasonal, self_employment_income_before_lsr: {2026: -1_000}}
+      baby: *baby
+  output: *full_benefit
+
+- name: Case 44, wages beside a gross business entry without reported weeks meet the hours test.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: {<<: *seasonal, ks_ccap_self_employment_gross_income: {2026: 1_000}}
+      baby: *baby
+  output: *full_benefit
+
+# KEESM 2835(3) asks no 20 hours of an adult with a documented condition.
+- name: Case 45, a dependent parent has a disability and the grandparent works.
+  period: 2026-05
+  input:
+    <<: *three_generations
+    people:
+      head: *grandparent
+      relative: &disabled_parent
+        age: {2026: 22}
+        is_disabled: {2026: true}
+        is_tax_unit_dependent: {2026: true}
+        person_id: {2026: 2}
+      baby: *linked_baby
+  output: *full_benefit
+
+- name: Case 46, one spouse works and the other has a disability.
+  period: 2026-05
+  input:
+    <<: *three_generations
+    people:
+      head: *worker
+      relative:
+        age: {2026: 44}
+        is_disabled: {2026: true}
+        is_tax_unit_spouse: {2026: true}
+      baby: *baby
+  output: *full_benefit
+
+- name: Case 47, a single parent with a disability has no employment to maintain.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: &single_disabled_parent {age: {2026: 30}, is_disabled: {2026: true}}
+      baby: *baby
+  output: *no_benefit
+
+- name: Case 48, a working son on his own return does not excuse the parent.
+  period: 2026-05
+  input: &two_returns
+    people:
+      head: {<<: *single_disabled_parent, age: {2026: 45}, person_id: {2026: 1}}
+      relative: &son
+        age: {2026: 19}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+        employment_income_before_lsr: {2026: 5_200}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        weeks_worked: {2026: 52}
+      baby: &sibling {<<: *baby, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+    tax_units:
+      first: {members: [head, baby]}
+      second: {members: [relative]}
+    spm_units: {unit: *three_spm}
+    households: {home: *finney}
+  output: *no_benefit
+
+# KEESM 4410 leaves a grown child off the case.
+- name: Case 49, a son of 19 files his own return and earns $5 per hour.
+  period: 2026-05
+  input:
+    <<: *two_returns
+    people:
+      head: &mother {<<: *worker, person_id: {2026: 1}}
+      relative: *son
+      baby: *sibling
+  output:
+    ks_ccap_activity_eligible: true
+    # Only the mother must work. Without the son's $5,200, $2,000 for two
+    # exceeds $1,984. $750 - round(3% x $1,984.01) = $690.
+    ks_ccap: 690
+
+- name: Case 50, another filer without work fails the hours test.
+  period: 2026-05
+  input:
+    <<: *two_returns
+    people:
+      head: *mother
+      relative: {age: {2026: 40}, person_id: {2026: 2}}
+      baby: *sibling
+  output: *no_benefit
+
+- name: Case 51, the baby names the other filer as a parent.
+  period: 2026-05
+  input:
+    <<: *two_returns
+    people:
+      head: *mother
+      relative: {<<: *son, age: {2026: 40}, parent_1_id: {2026: 0}}
+      baby: {<<: *sibling, parent_2_id: {2026: 2}}
+  output: *no_benefit
+
+# KEESM 2835, Teen Parent, asks no work hours of a pupil under 20.
+- name: Case 52, a dependent parent of 18 attends high school.
+  period: 2026-05
+  input:
+    <<: *three_generations
+    people:
+      head: *worker
+      relative: &pupil
+        <<: *linked_student
+        age: {2026: 18}
+        is_in_secondary_school: {2026: true}
+      baby: *linked_baby
+  output: *full_benefit
+
+- name: Case 53, a dependent parent of 19 is entered in a K-12 school.
+  period: 2026-05
+  input:
+    <<: *three_generations
+    people:
+      head: *worker
+      relative: {<<: *linked_student, age: {2026: 19}, is_in_k12_school: {2026: true}}
+      baby: *linked_baby
+  output: *full_benefit
+
+- name: Case 54, a dependent parent of 20 at high school is tested.
+  period: 2026-05
+  input:
+    <<: *three_generations
+    people:
+      head: *worker
+      relative: {<<: *pupil, age: {2026: 20}}
+      baby: *linked_baby
+  output: *no_benefit
+
+- name: Case 55, a dependent grandmother's own child lives in another unit.
+  period: 2026-05
+  input:
+    people:
+      mother: {<<: *worker, age: {2026: 32}, person_id: {2026: 1}}
+      grandmother:
+        age: {2026: 58}
+        is_tax_unit_dependent: {2026: true}
+        own_children_in_household: {2026: 2}
+        person_id: {2026: 2}
+      baby: {<<: *baby, person_id: {2026: 3}}
+      uncle:
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 30_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        person_id: {2026: 4}
+      boy:
+        age: {2026: 12}
+        is_tax_unit_dependent: {2026: true}
+        parent_1_id: {2026: 2}
+        person_id: {2026: 5}
+    tax_units:
+      first: {members: [mother, grandmother, baby]}
+      second: &second_unit {members: [uncle, boy]}
+    spm_units:
+      first: {<<: *three_spm, members: [mother, grandmother, baby]}
+      second: {<<: *second_unit, is_tanf_enrolled: false}
+    households:
+      home: {<<: *finney, members: [mother, grandmother, baby, uncle, boy]}
+  output:
+    ks_ccap_activity_eligible: [true, true]
+    ks_ccap: [750, 0]
+
+- name: Case 56, four families in one run are assessed apart.
+  period: 2026-05
+  input:
+    people:
+      grandparent: *grandparent
+      daughter: *disabled_parent
+      baby_1: *linked_baby
+      alone: *single_disabled_parent
+      baby_2: *baby
+      seasonal: *seasonal
+      baby_3: *baby
+      all_year: {<<: *seasonal, weeks_worked: {2026: 52}}
+      baby_4: *baby
+    tax_units:
+      one: {members: [grandparent, daughter, baby_1]}
+      two: {members: [alone, baby_2]}
+      three: {members: [seasonal, baby_3]}
+      four: {members: [all_year, baby_4]}
+    spm_units:
+      one: {<<: *three_spm, members: [grandparent, daughter, baby_1]}
+      two: {<<: *three_spm, members: [alone, baby_2]}
+      three: {<<: *three_spm, members: [seasonal, baby_3]}
+      four: {<<: *three_spm, members: [all_year, baby_4]}
+    households:
+      one: {<<: *finney, members: [grandparent, daughter, baby_1]}
+      two: {<<: *finney, members: [alone, baby_2]}
+      three: {<<: *finney, members: [seasonal, baby_3]}
+      four: {<<: *finney, members: [all_year, baby_4]}
+  output:
+    ks_ccap_activity_eligible: [true, false, true, false]
+    ks_ccap: [750, 0, 750, 0]
+
+# With weeks missing, wages need only meet the hours test, while a business
+# alone uses 52 weeks. A dependent parent earning money without reported
+# hours stays on the case but is omitted from the employment checks.
+- name: Case 57, wages and a small business at 37 hours without weeks, then with 52.
+  period: 2026-05
+  input:
+    people:
+      part_year: &side_business
+        age: {2026: 34}
+        employment_income_before_lsr: {2026: 9_500}
+        self_employment_income_before_lsr: {2026: 2_872}
+        weekly_hours_worked_before_lsr: {2026: 37}
+      baby_1: *baby
+      all_year: {<<: *side_business, weeks_worked: {2026: 52}}
+      baby_2: *baby
+    tax_units:
+      one: {members: [part_year, baby_1]}
+      two: {members: [all_year, baby_2]}
+    spm_units:
+      one: {<<: *three_spm, members: [part_year, baby_1]}
+      two: {<<: *three_spm, members: [all_year, baby_2]}
+    households:
+      one: {<<: *finney, members: [part_year, baby_1]}
+      two: {<<: *finney, members: [all_year, baby_2]}
+  output:
+    # $12,372 / (37 x 52) = $6.43 per hour, but $8.36 over 40 weeks.
+    ks_ccap_activity_eligible: [true, false]
+    ks_ccap: [750, 0]
+
+- name: Case 58, a dependent parent reports wages but no hours.
+  period: 2026-05
+  input:
+    <<: *three_generations
+    people:
+      head: *grandparent
+      relative: &earner
+        age: {2026: 22}
+        employment_income_before_lsr: {2026: 15_000}
+        is_tax_unit_dependent: {2026: true}
+        own_children_in_household: {2026: 1}
+      baby: *baby
+  output:
+    ks_ccap_activity_eligible: true
+    # $39,000 / 12 is above 140% of the guideline for three: $750 - $96.
+    ks_ccap: 654
+
+- name: Case 59, four families with a dependent parent are assessed apart.
+  period: 2026-05
+  input:
+    people:
+      grandparent_1: *grandparent
+      stored_zero: {<<: *earner, weekly_hours_worked_before_lsr: {2026: 0}, weeks_worked: {2026: 0}}
+      baby_1: *baby
+      grandparent_2: *grandparent
+      few_hours: {<<: *earner, weekly_hours_worked_before_lsr: {2026: 19}}
+      baby_2: *baby
+      grandparent_3: {age: {2026: 52}, is_disabled: {2026: true}}
+      no_hours: *earner
+      baby_3: *baby
+      grandparent_4: *grandparent
+      business:
+        <<: *earner
+        employment_income_before_lsr: {2026: 0}
+        self_employment_income_before_lsr: {2026: 15_000}
+      baby_4: *baby
+    tax_units:
+      one: {members: [grandparent_1, stored_zero, baby_1]}
+      two: {members: [grandparent_2, few_hours, baby_2]}
+      three: {members: [grandparent_3, no_hours, baby_3]}
+      four: {members: [grandparent_4, business, baby_4]}
+    spm_units:
+      one: {<<: *three_spm, members: [grandparent_1, stored_zero, baby_1]}
+      two: {<<: *three_spm, members: [grandparent_2, few_hours, baby_2]}
+      three: {<<: *three_spm, members: [grandparent_3, no_hours, baby_3]}
+      four: {<<: *three_spm, members: [grandparent_4, business, baby_4]}
+    households:
+      one: {<<: *finney, members: [grandparent_1, stored_zero, baby_1]}
+      two: {<<: *finney, members: [grandparent_2, few_hours, baby_2]}
+      three: {<<: *finney, members: [grandparent_3, no_hours, baby_3]}
+      four: {<<: *finney, members: [grandparent_4, business, baby_4]}
+  output:
+    # The third grandparent doesn't work, and wages without hours can't show
+    # that the parent does.
+    ks_ccap_activity_eligible: [true, false, false, true]
+    ks_ccap: [654, 0, 0, 654]
+
+# KEESM 2835. At $6,240 / (20 x 52) = $6, only the school route
+# qualifies. Each full year pays 12 x $750 with no family share.
+- name: Case 60, high school head earning wages.
+  period: 2026
+  input: &annual_pair
+    <<: *finney_pair
+    people:
+      head: &pupil_head
+        age: {2026: 18}
+        is_in_secondary_school: {2026: true}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        weeks_worked: {2026: 52}
+        employment_income_before_lsr: {2026: 6_240}
+      baby: *baby
+    spm_units:
+      unit: &pair_spm
+        <<: *three_spm
+        members: [head, baby]
+        is_tanf_enrolled: &no_tanf {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+  output: &annual_full {ks_ccap: 9_000}
+
+- name: Case 61, high school spouse earning wages.
+  period: 2026
+  input: &annual_three
+    <<: *three_generations
+    people:
+      head: &job_parent
+        age: {2026: 30}
+        employment_income_before_lsr: {2026: 10_400}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        weeks_worked: {2026: 52}
+      relative: &pupil_spouse
+        <<: *pupil_head
+        age: {2026: 19}
+        is_tax_unit_spouse: {2026: true}
+      baby: *baby
+    spm_units:
+      unit: &annual_spm {<<: *three_spm, is_tanf_enrolled: *no_tanf}
+  output: *annual_full
+
+- name: Case 62, pupil head with business earnings.
+  period: 2026
+  input:
+    <<: *annual_pair
+    people:
+      head: {<<: *pupil_head, employment_income_before_lsr: {2026: 0}, self_employment_income_before_lsr: {2026: 6_240}}
+      baby: *baby
+  output: *annual_full
+
+- name: Case 63, pupil spouse with business earnings.
+  period: 2026
+  input:
+    <<: *annual_three
+    people:
+      head: *job_parent
+      relative: {<<: *pupil_spouse, employment_income_before_lsr: {2026: 0}, self_employment_income_before_lsr: {2026: 6_240}}
+      baby: *baby
+  output: *annual_full
+
+- name: Case 64, pupil head without work.
+  period: 2026
+  input:
+    <<: *annual_pair
+    people:
+      head: {<<: *pupil_head, employment_income_before_lsr: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 0}, weeks_worked: {2026: 0}}
+      baby: *baby
+  output: *annual_full
+
+- name: Case 65, pupil spouse without work.
+  period: 2026
+  input:
+    <<: *annual_three
+    people:
+      head: *job_parent
+      relative: {<<: *pupil_spouse, employment_income_before_lsr: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 0}, weeks_worked: {2026: 0}}
+      baby: *baby
+  output: *annual_full
+
+- name: Case 66, monthly age controls the twentieth birthday.
+  period: 2026
+  input:
+    <<: *annual_pair
+    people:
+      head: {<<: *pupil_head, monthly_age: {2026-04: 19, 2026-05: 20, 2026-06: 21}}
+      baby: *baby
+  output: {ks_ccap: {2026-04: 750, 2026-05: 0, 2026-06: 0}}
+
+- name: Case 67, head out of school at $6 per hour.
+  period: 2026
+  input:
+    <<: *annual_pair
+    people:
+      head: {<<: *pupil_head, is_in_secondary_school: {2026: false}}
+      baby: *baby
+  output: {ks_ccap: 0}
+
+- name: Case 68, worker alone.
+  period: 2026
+  input:
+    <<: *annual_pair
+    people:
+      head: *job_parent
+      baby: *baby
+  output: *annual_full
+
+- name: Case 69, reported roles leave an unrelated worker eligible.
+  period: 2026
+  input: &two_families
+    people:
+      head: *job_parent
+      baby: *baby
+      grand: &outside
+        <<: *grandparent
+        ks_ccap_caretaker_status: {2026-01: OUTSIDE_CASE, 2026-02: OUTSIDE_CASE, 2026-03: OUTSIDE_CASE, 2026-04: OUTSIDE_CASE, 2026-05: OUTSIDE_CASE, 2026-06: OUTSIDE_CASE, 2026-07: OUTSIDE_CASE, 2026-08: OUTSIDE_CASE, 2026-09: OUTSIDE_CASE, 2026-10: OUTSIDE_CASE, 2026-11: OUTSIDE_CASE, 2026-12: OUTSIDE_CASE}
+      parent: &only_parent
+        <<: *earner
+        ks_ccap_caretaker_status: {2026-01: CARETAKER, 2026-02: CARETAKER, 2026-03: CARETAKER, 2026-04: CARETAKER, 2026-05: CARETAKER, 2026-06: CARETAKER, 2026-07: CARETAKER, 2026-08: CARETAKER, 2026-09: CARETAKER, 2026-10: CARETAKER, 2026-11: CARETAKER, 2026-12: CARETAKER}
+      infant: *baby
+    tax_units:
+      first: {members: [head, baby]}
+      second: {members: [grand, parent, infant]}
+    spm_units:
+      first: *pair_spm
+      second: {<<: *annual_spm, members: [grand, parent, infant]}
+    households:
+      first: {<<: *finney, members: [head, baby]}
+      second: {<<: *finney, members: [grand, parent, infant]}
+  output:
+    # KEESM 4410 excludes the grandparent. $10,400 / 12 and $15,000 / 12
+    # are both below the guideline for two, so both receive 12 x $750.
+    ks_ccap_countable_income: {2026-05: [866.666687, 1_250]}
+    ks_ccap: [9_000, 9_000]
+
+- name: Case 70, defaults reproduce Case 58 beside the worker.
+  period: 2026
+  input:
+    <<: *two_families
+    people:
+      head: *job_parent
+      baby: *baby
+      grand: *grandparent
+      parent: *earner
+      infant: *baby
+  output:
+    ks_ccap: [9_000, 7_860]
+
+- name: Case 71, reported sole parent works only 19 hours.
+  period: 2026
+  input:
+    <<: *annual_three
+    people:
+      head: *outside
+      relative: {<<: *only_parent, weekly_hours_worked_before_lsr: {2026: 19}}
+      baby: *baby
+  output: {ks_ccap: 0}
+
+- name: Case 72, outside status ends after May.
+  period: 2026
+  input:
+    <<: *annual_pair
+    people:
+      head: {<<: *job_parent, ks_ccap_caretaker_status: {2026-05: OUTSIDE_CASE}}
+      baby: *baby
+  output: {ks_ccap: {2026-05: 0, 2026-06: 750}}
+
+# $10,400 clears 20 x 52 x $7.25 = $7,540 but misses $11,310 at 30.
+# Cases 36 and 38 retain the combined test for an unknown split.
+
+- name: Case 73, 19 job hours at $10400 beside a loss.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: {<<: *mixed, ks_ccap_job_hours: {2026: 19}, employment_income_before_lsr: {2026: 10400}}
+      baby: *baby
+  output: *no_benefit
+
+- name: Case 74, 20 job hours at $10400 beside a loss.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: {<<: *mixed, ks_ccap_job_hours: {2026: 20}, employment_income_before_lsr: {2026: 10400}}
+      baby: *baby
+  output: *full_benefit
+
+- name: Case 75, 21 job hours at $10400 beside a loss.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: {<<: *mixed, ks_ccap_job_hours: {2026: 21}, employment_income_before_lsr: {2026: 10400}}
+      baby: *baby
+  output: *full_benefit
+
+- name: Case 76, 30 job hours at $10400 beside a loss.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: {<<: *mixed, ks_ccap_job_hours: {2026: 30}, employment_income_before_lsr: {2026: 10400}}
+      baby: *baby
+  output: *no_benefit
+
+- name: Case 77, 20 job hours at $7539.99 beside a loss.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: {<<: *mixed, ks_ccap_job_hours: {2026: 20}, employment_income_before_lsr: {2026: 7539.99}}
+      baby: *baby
+  output: *no_benefit
+
+- name: Case 78, 20 job hours at $7540 beside a loss.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: {<<: *mixed, ks_ccap_job_hours: {2026: 20}, employment_income_before_lsr: {2026: 7540}}
+      baby: *baby
+  output: *full_benefit
+
+- name: Case 79, 20 job hours at $7540.01 beside a loss.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: {<<: *mixed, ks_ccap_job_hours: {2026: 20}, employment_income_before_lsr: {2026: 7540.01}}
+      baby: *baby
+  output: *full_benefit
+
+- name: Case 80, approval for May only at $10 per hour.
+  period: 2026
+  input:
+    <<: *annual_pair
+    people:
+      head: &college
+        age: {2026: 22}
+        is_full_time_student: {2026: true}
+        employment_income_before_lsr: {2026: 7_800}
+        weeks_worked: {2026: 52}
+        weekly_hours_worked_before_lsr: {2026: 15}
+        ks_ccap_study_plan_approved: {2026-05: true}
+      baby: *baby
+  output: {ks_ccap: {2026-05: 750, 2026-06: 0}}
+
+- name: Case 81, approved study with 14 hours and $7800.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: {<<: *college, weekly_hours_worked_before_lsr: {2026: 14}, employment_income_before_lsr: {2026: 7800}}
+      baby: *baby
+  output: *no_benefit
+
+- name: Case 82, approved study with 16 hours and $7800.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: {<<: *college, weekly_hours_worked_before_lsr: {2026: 16}, employment_income_before_lsr: {2026: 7800}}
+      baby: *baby
+  output: *full_benefit
+
+- name: Case 83, approved study with 15 hours and $5654.99.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: {<<: *college, weekly_hours_worked_before_lsr: {2026: 15}, employment_income_before_lsr: {2026: 5654.99}}
+      baby: *baby
+  output: *no_benefit
+
+- name: Case 84, approved study with 15 hours and $5655.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: {<<: *college, weekly_hours_worked_before_lsr: {2026: 15}, employment_income_before_lsr: {2026: 5655}}
+      baby: *baby
+  output: *full_benefit
+
+- name: Case 85, approved study with 15 hours and $5655.01.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: {<<: *college, weekly_hours_worked_before_lsr: {2026: 15}, employment_income_before_lsr: {2026: 5655.01}}
+      baby: *baby
+  output: *full_benefit
+
+- name: Case 86, approved study with 16 hours and $5655.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: {<<: *college, weekly_hours_worked_before_lsr: {2026: 16}, employment_income_before_lsr: {2026: 5655}}
+      baby: *baby
+  output: *no_benefit
+
+- name: Case 87, idle spouse reports capacity month by month.
+  period: 2026
+  input:
+    <<: *annual_three
+    people:
+      head: *worker
+      relative: {age: {2026: 44}, is_tax_unit_spouse: {2026: true}, is_disabled: {2026: true}, ks_ccap_work_capacity: {2026-05: ABLE, 2026-06: UNABLE}}
+      baby: *baby
+  output: {ks_ccap: {2026-05: 0, 2026-06: 750, 2026-07: 750}}
+
+- name: Case 88, school alone cannot support a disability exception.
+  period: 2026
+  input:
+    <<: *annual_three
+    people:
+      head: {<<: *pupil_head, is_tax_unit_head: {2026: true}}
+      relative: {age: {2026: 21}, is_tax_unit_spouse: {2026: true}, is_disabled: {2026: true}}
+      baby: *baby
+  output: {ks_ccap: 0}
+
+- name: Case 89, business clears 40 x 30 x $7.25 or $8,700.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: {<<: *worker, employment_income_before_lsr: {2026: 0}, self_employment_income_before_lsr: {2026: 12_000}, weeks_worked: {2026: 30}}
+      baby: *baby
+  output: *full_benefit
+
+- name: Case 90, unrelated pupil on a separate return still needs hours.
+  period: 2026-05
+  input:
+    <<: *two_returns
+    people:
+      head: *mother
+      relative: {<<: *son, is_in_secondary_school: {2026: true}, weekly_hours_worked_before_lsr: {2026: 0}}
+      baby: *sibling
+  output: *no_benefit
+
+- name: Case 91, sole reported caretaker is a dependent pupil.
+  period: 2026
+  input:
+    <<: *annual_three
+    people:
+      head: *outside
+      relative: {<<: *only_parent, age: {2026: 19}, is_in_k12_school: {2026: true}, weekly_hours_worked_before_lsr: {2026: 19}}
+      baby: *baby
+  # KEESM 4410 excludes the grandparent. The pupil is exempt from hours
+  # and $15,000 / 12 is below the guideline for two, leaving 12 x $750.
+  output: {ks_ccap: 9_000}
+
+- name: Case 92, a job split exceeding total hours cannot reduce the hours test.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: {<<: *mixed, weekly_hours_worked_before_lsr: {2026: 19}, ks_ccap_job_hours: {2026: 20}}
+      baby: *baby
+  output: *no_benefit
+
+- name: Case 93, the job floor exceeds $7,540 by less than a cent.
+  period: 2026-05
+  input:
+    <<: *finney_pair
+    people:
+      head: {<<: *mixed, ks_ccap_job_hours: {2026: 20.000002}, employment_income_before_lsr: {2026: 7_540}}
+      baby: *baby
+  output: *no_benefit
+
+- name: Case 94, approval does not change earlier unsupported months.
+  period: 2026-04
+  input:
+    <<: *finney_pair
+    people:
+      head: {<<: *college, ks_ccap_study_plan_approved: {2026-04: true}}
+      baby: *baby
+  output: *no_benefit
+
+- name: Case 95, high school parent at the July 2021 boundary.
+  period: 2021
+  input:
+    people:
+      parent:
+        age: 19
+        is_in_secondary_school: true
+      baby:
+        age: 1
+        immigration_status: CITIZEN
+    tax_units: {unit: {members: [parent, baby]}}
+    spm_units:
+      unit:
+        members: [parent, baby]
+        is_tanf_enrolled: {2021-06: false, 2021-07: false}
+    households:
+      home: {members: [parent, baby], state_code: KS, county: FINNEY_COUNTY_KS}
+  output:
+    ks_ccap_activity_eligible: {2021-06: false, 2021-07: true}

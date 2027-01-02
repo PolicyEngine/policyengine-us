@@ -1,0 +1,130 @@
+- name: 2021 IT-216 Worksheet 1 limits the benefits deducted for two children
+  period: 2021
+  input:
+    people:
+      parent: {age: 35, employment_income: 41500, dependent_care_employer_benefits: 10500}
+      first: {age: 5, is_tax_unit_dependent: true}
+      second: {age: 6, is_tax_unit_dependent: true}
+    tax_units:
+      unit:
+        members: [parent, first, second]
+        dependent_care_assistance_qualified_expenses: 20000
+        tax_unit_childcare_expenses: 20000
+    households:
+      household: {members: [parent, first, second], state_code: NY}
+  output:
+    dependent_care_assistance_exclusion: 10500
+    # Line 11 limits the exclusion to 5,000. min(20,000, 6,000) - 5,000.
+    ny_cdcc_max: 1000
+
+- name: A reported zero reduces only the reporting parent's New York credit
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 30000, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 0}
+      first: {age: 4}
+      second: {age: 8}
+      head: {age: 35, employment_income: 60000}
+      spouse: {age: 34, employment_income: 40000, dependent_care_employer_benefits: 5000}
+      child: {age: 4}
+      older: {age: 8}
+    tax_units:
+      reported: {members: [parent, first, second], tax_unit_childcare_expenses: 15000}
+      blank: {members: [head, spouse, child, older], filing_status: JOINT, tax_unit_childcare_expenses: 15000}
+    households:
+      home1: {members: [parent, first, second], state_code: NY}
+      home2: {members: [head, spouse, child, older], state_code: NY}
+  output:
+    adjusted_gross_income: [25000, 100000]
+    ny_cdcc_max: [1000, 6000]
+    # ($6,000 - $5,000) x 30% x 110% and $6,000 x 20% x 60%.
+    ny_cdcc: [330, 720]
+
+- name: A blank report stays blank with the reporting parent second
+  period: 2025
+  input:
+    people:
+      head: {age: 35, employment_income: 60000}
+      spouse: {age: 34, employment_income: 40000, dependent_care_employer_benefits: 5000}
+      child: {age: 4}
+      older: {age: 8}
+      parent: {age: 35, employment_income: 30000, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 0}
+      first: {age: 4}
+      second: {age: 8}
+    tax_units:
+      blank: {members: [head, spouse, child, older], filing_status: JOINT, tax_unit_childcare_expenses: 15000}
+      reported: {members: [parent, first, second], tax_unit_childcare_expenses: 15000}
+    households:
+      home1: {members: [head, spouse, child, older], state_code: NY}
+      home2: {members: [parent, first, second], state_code: NY}
+  output:
+    ny_cdcc_max: [6000, 1000]
+    ny_cdcc: [720, 330]
+
+- name: IT-216 subtracts excluded benefits from the smaller of costs and the child limit
+  period: 2025
+  input:
+    people:
+      head1: {age: 35, employment_income: 60000}
+      spouse1: {age: 34, employment_income: 40000, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 0}
+      child1: {age: 4}
+      older1: {age: 8}
+      head2: {age: 35, employment_income: 60000}
+      spouse2: {age: 34, employment_income: 40000, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 2000}
+      child2: {age: 4}
+      older2: {age: 8}
+      head3: {age: 35, employment_income: 60000}
+      spouse3: {age: 34, employment_income: 40000, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 0}
+      child3: {age: 4}
+      older3: {age: 8}
+      head4: {age: 35, employment_income: 60000}
+      spouse4: {age: 34, employment_income: 40000, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 0}
+      child4: {age: 4}
+      head5: {age: 35, employment_income: 60000}
+      spouse5: {age: 34, employment_income: 40000, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: -1}
+      child5: {age: 4}
+      older5: {age: 8}
+      head6: {age: 35, employment_income: 60000}
+      spouse6: {age: 34, employment_income: 40000, dependent_care_employer_benefits: 5000}
+      child6: {age: 4}
+      older6: {age: 8}
+    tax_units:
+      full: {members: [head1, spouse1, child1, older1], filing_status: JOINT, tax_unit_childcare_expenses: 15000}
+      partial: {members: [head2, spouse2, child2, older2], filing_status: JOINT, tax_unit_childcare_expenses: 15000}
+      low_cost: {members: [head3, spouse3, child3, older3], filing_status: JOINT, tax_unit_childcare_expenses: 5500}
+      one_child: {members: [head4, spouse4, child4], filing_status: JOINT, tax_unit_childcare_expenses: 15000}
+      missing: {members: [head5, spouse5, child5, older5], filing_status: JOINT, tax_unit_childcare_expenses: 15000}
+      computed:
+        members: [head6, spouse6, child6, older6]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 15000
+        dependent_care_assistance_qualified_expenses: 15000
+    households:
+      home1: {members: [head1, spouse1, child1, older1], state_code: NY}
+      home2: {members: [head2, spouse2, child2, older2], state_code: NY}
+      home3: {members: [head3, spouse3, child3, older3], state_code: NY}
+      home4: {members: [head4, spouse4, child4], state_code: NY}
+      home5: {members: [head5, spouse5, child5, older5], state_code: NY}
+      home6: {members: [head6, spouse6, child6, older6], state_code: NY}
+  output:
+    # Subtract $5,000, $3,000, $5,000, $5,000, $0 and $5,000 respectively.
+    # The third bill is $5,500 and the fourth limit is $3,000. Floor at zero.
+    ny_cdcc_max: [1000, 3000, 500, 0, 6000, 1000]
+    # Each joint return uses 20% x 60%.
+    ny_cdcc: [120, 360, 60, 0, 720, 120]
+
+- name: The 2021 IT-216 exclusion cap also applies to a reported taxable amount
+  period: 2021
+  input:
+    people:
+      parent: {age: 35, employment_income: 41500, dependent_care_employer_benefits: 10500, taxable_dependent_care_benefits_reported: 0}
+      first: {age: 4}
+      second: {age: 8}
+    tax_units:
+      unit: {members: [parent, first, second], tax_unit_childcare_expenses: 20000}
+    households:
+      home: {members: [parent, first, second], state_code: NY}
+  output:
+    dependent_care_assistance_exclusion: 0
+    # Worksheet 1 line 11 limits the reported exclusion to $5,000 of $10,500.
+    ny_cdcc_max: 1000

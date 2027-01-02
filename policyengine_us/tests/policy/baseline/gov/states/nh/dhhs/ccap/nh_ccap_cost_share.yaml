@@ -134,6 +134,53 @@
   output:
     nh_ccap_cost_share: 5
 
+- name: Case 4, January income between 100% and 138% of the July 2024 guideline costs $5 a week.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 26_650
+        # January still uses July 2024 FPG. $25,820 < $26,650 < $25,820 * 1.38, so Step 2 applies.
+      person2:
+        age: 5
+      person3:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: NH
+  output:
+    nh_ccap_cost_share: 5
+
+- name: Case 5, January income above 138% of the July 2024 guideline triggers Step 3.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 36_600
+        # January still uses July 2024 FPG. $36,600 > $25,820 * 1.38 = $35,631.60.
+        # Step 3 costs $36,600 / 12 * 7% / 4.33 = $49.31 a week.
+      person2:
+        age: 5
+      person3:
+        age: 3
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: NH
+  output:
+    nh_ccap_cost_share: 49.31
+
 # --- Edge Cases ---
 
 - name: Case 6, income $1 above 100% FPG, transitions from step 1 to step 2.
@@ -222,8 +269,27 @@
         members: [person1]
         state_code: {2025: NH}
   output:
-    # $1,304.17 <= $1,304.17 (100% FPG for 1) → Step 1 → $0
     nh_ccap_cost_share: 0
+
+- name: Case 9, one person above the July 2024 guideline owes $5 a week in January.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 5
+        employment_income: 15_650
+        # January 2025 still uses the July 2024 one-person guideline of $15,060.
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NH
+  output:
+    # $15,060 < $15,650 < $15,060 * 1.38, so Step 2 costs $5 a week.
+    nh_ccap_cost_share: 5
 
 - name: Case 10, negative self-employment income, step 1, $0 cost share.
   period: 2025-01
@@ -520,3 +586,192 @@
     # Training hours, a disability or self-employment leave the hours open below
     # full-time. $21,400 of net business income makes 57 hours, and $9,000 makes 24.
     nh_ccap_cost_share: [5, 0, 0, 5, 5, 0, 0, 5, 0, 5, 0, 0, 5, 0]
+
+- name: July 2025, Case 4, income exactly at 100% FPG boundary, step 1.
+  period: 2025-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2025: 30}
+        employment_income: {2025: 26_650}
+        # $26,650/yr = $2,220.83/mo = exactly 100% FPG
+      person2:
+        age: {2025: 5}
+      person3:
+        age: {2025: 3}
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: {2025: NH}
+  output:
+    nh_ccap_cost_share: 0
+
+- name: July 2025, Case 5, income just below 138% FPG boundary, step 2.
+  period: 2025-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2025: 30}
+        employment_income: {2025: 36_600}
+        # 138% FPG = $26,650 * 1.38 = $36,777/yr = $3,064.75/mo
+        # $36,600/yr = $3,050/mo < $3,064.75 → Step 2
+      person2:
+        age: {2025: 5}
+      person3:
+        age: {2025: 3}
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: {2025: NH}
+  output:
+    nh_ccap_cost_share: 5
+
+# --- Edge Cases ---
+
+- name: July 2025, Case 9, single person household, income at 100% FPG boundary.
+  period: 2025-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: {2025: 5}
+        employment_income: {2025: 15_650}
+        # 2025 FPG family of 1: $15,650/yr = $1,304.17/mo
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: {2025: NH}
+  output:
+    # $1,304.17 <= $1,304.17 (100% FPG for 1) → Step 1 → $0
+    nh_ccap_cost_share: 0
+
+- name: The 2026 poverty guideline first applies in July.
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input: &two_person_household
+    people:
+      parent:
+        age: {2026: 28}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 21_600}
+      child:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 40}
+        nh_ccap_provider_type: {2026: LICENSED_CENTER}
+        pre_subsidy_childcare_expenses: {2026: 6_240}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: NH}
+  output:
+    # $21,600 exceeds the 2025 guideline ($21,150) but not the 2026 guideline
+    # ($21,640). The charge is $6,240 / 52 = $120 a week.
+    nh_ccap_cost_share: {2026-06: 5, 2026-07: 0}
+    # June: ($120 - $5) * 52 / 12 = $498.33. July: $120 * 52 / 12 = $520.
+    nh_ccap: {2026-06: 498.33, 2026-07: 520}
+
+- name: July wages one dollar above 100 percent of the poverty guideline.
+  period: 2026-07
+  input:
+    <<: *two_person_household
+    people:
+      parent: {employment_income: {2026: 21_641}}
+      child: {age: {2026: 4}}
+  output:
+    # $21,641 > $21,640, so the family pays the Step 2 flat amount.
+    nh_ccap_cost_share: 5
+
+- name: July wages at and above 138 percent of the poverty guideline.
+  period: 2026-07
+  absolute_error_margin: 0.005
+  input:
+    <<: *two_person_household
+    people:
+      parent: {age: {2026: 28}}
+      child: {age: {2026: 4}}
+    axes:
+      - - name: employment_income
+          min: 29_863.20
+          max: 29_864
+          count: 2
+          period: 2026
+  output:
+    # At $21,640 * 1.38 = $29,863.20, Step 2 still costs $5 a week.
+    # Above it, $29,864 / 12 * 0.07 / 4.33 = $40.23 a week at Step 3.
+    nh_ccap_cost_share: [5, 40.23]
+
+- name: Split wages one cent below, at and above 100 percent FPG.
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 35}}
+      spouse: {age: {2026: 36}, employment_income: {2026: 29999.96}}
+      child1: {age: {2026: 4}}
+      child2: {age: {2026: 2}}
+    spm_units:
+      family: {members: [parent, spouse, child1, child2]}
+    households:
+      home: {members: [parent, spouse, child1, child2], state_code: {2026: NH}}
+    axes:
+      - - name: employment_income
+          period: 2026
+          min: 3000.03
+          max: 3000.05
+          count: 3
+  output:
+    # $3,000.04 + $29,999.96 = $15,960 + 3 * $5,680 = $33,000.
+    # He-C 6910.18 Table 6910.19 starts the $5 charge strictly above this.
+    nh_ccap_cost_share: [0, 0, 5]
+
+- name: Split wages one cent below, at and above 138 percent FPG.
+  period: 2026-07
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {age: {2026: 35}}
+      spouse: {age: {2026: 36}, employment_income: {2026: 34701.51}}
+      child: {age: {2026: 4}}
+    spm_units:
+      family: {members: [parent, spouse, child]}
+    households:
+      home: {members: [parent, spouse, child], state_code: {2026: NH}}
+    axes:
+      - - name: employment_income
+          period: 2026
+          min: 3000.08
+          max: 3000.10
+          count: 3
+  output:
+    # $3,000.09 + $34,701.51 = ($15,960 + 2 * $5,680) * 1.38 = $37,701.60.
+    # One cent above, $37,701.61 / 12 * 0.07 / 4.33 = $50.79.
+    nh_ccap_cost_share: [5, 5, 50.79]
+
+- name: Supplied monthly income sets the share even when wages differ.
+  period: 2026-07
+  input:
+    state_code: {2026: NH}
+    employment_income: {2026: 60000}
+    spm_unit_size: {2026: 3}
+    nh_ccap_countable_income: 3141.80
+  output:
+    # $27,320 * 1.38 / 12 = $3,141.80 is still Step 2.
+    nh_ccap_cost_share: 5

@@ -205,3 +205,48 @@
       2026-10: [true, true]
       2026-11: [true, true]
       2026-12: [true, false]
+
+# 53,000.37 - 50,000.37 = 3,000.00, at the limit. The stored total less the
+# left-out balance is a fraction of a cent more unless rounded to cents.
+- name: The counted balance is exactly the limit beside a large one that is left out
+  period: 2025-01
+  input:
+    people:
+      counted:
+        age: 30
+        bank_account_assets: 3_000.00
+      left_out:
+        age: 30
+        bank_account_assets: 50_000.37
+        is_snap_resource_excluded_person: true
+    spm_units:
+      family:
+        members: [counted, left_out]
+    households:
+      home:
+        members: [counted, left_out]
+        state_code: TX
+  output:
+    meets_snap_asset_test: true
+
+# 53,000.38 - 50,000.37 = 3,000.01, a cent over the limit.
+- name: The counted balance is a cent over the limit beside a large one that is left out
+  period: 2025-01
+  input:
+    people:
+      counted:
+        age: 30
+        bank_account_assets: 3_000.01
+      left_out:
+        age: 30
+        bank_account_assets: 50_000.37
+        is_snap_resource_excluded_person: true
+    spm_units:
+      family:
+        members: [counted, left_out]
+    households:
+      home:
+        members: [counted, left_out]
+        state_code: TX
+  output:
+    meets_snap_asset_test: false

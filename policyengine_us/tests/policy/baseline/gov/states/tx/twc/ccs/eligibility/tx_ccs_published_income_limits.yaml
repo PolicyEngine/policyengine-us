@@ -108,3 +108,67 @@
     # The table ends in September 2027. After that the limit is at least
     # $112,239 x 1.59 x 0.85 / 12 = $12,640.917 before any projected increase.
     tx_ccs_income_eligible: {2027-08: true, 2027-09: false, 2027-10: true, 2027-11: false}
+
+# TWC's monthly limits for families of two to fifteen, one row for each contract
+# year from October 2020 to September 2026. Each is 85% of the state median
+# income to the nearest dollar, for example $108,284 * 0.68 * 0.85 / 12 =
+# $5,215.68 and a printed $5,216. In order of year:
+# https://web.archive.org/web/20201020200458/https://www.twc.texas.gov/files/policy_letters/attachments/22-20-att-1-twc.pdf#page=1
+# https://web.archive.org/web/20240908162921/https://www.twc.texas.gov/sites/default/files/wf/policy-letter/wd/17-21-att-1-twc.pdf#page=1
+# https://web.archive.org/web/20240222103310/https://www.twc.texas.gov/sites/default/files/wf/policy-letter/wd/20-22-att1-twc.pdf#page=1
+# https://web.archive.org/web/20240908021203/https://www.twc.texas.gov/sites/default/files/wf/policy-letter/wd/wd-24-23-att1-twc.pdf#page=2
+# https://www.twc.texas.gov/sites/default/files/ccel/docs/bcy25-income-limits-twc.pdf#page=1
+# https://www.twc.texas.gov/sites/default/files/ccel/docs/bcy-26-income-eligibility-and-maximum-psoc-twc.pdf#page=1
+- name: Families of two to fifteen qualify at the limits printed for October 2020 to 2025
+  period: 2025-10
+  input:
+    state_code: &tx_years
+      2020: &tx [TX, TX, TX, TX, TX, TX, TX, TX, TX, TX, TX, TX, TX, TX]
+      2021: *tx
+      2022: *tx
+      2023: *tx
+      2024: *tx
+      2025: *tx
+    tx_ccs_family_size: &sizes_by_year
+      2020-10: &sizes [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+      2021-10: *sizes
+      2022-10: *sizes
+      2023-10: *sizes
+      2024-10: *sizes
+      2025-10: *sizes
+    tx_ccs_countable_income:
+      2020-10: [3_954, 4_884, 5_814, 6_744, 7_675, 7_849, 8_024, 8_198, 8_372, 8_547, 8_721, 8_896, 9_070, 9_244]
+      2021-10: [4_113, 5_081, 6_049, 7_016, 7_984, 8_166, 8_347, 8_528, 8_710, 8_891, 9_073, 9_254, 9_436, 9_617]
+      2022-10: [4_276, 5_283, 6_289, 7_295, 8_301, 8_490, 8_679, 8_867, 9_056, 9_245, 9_433, 9_622, 9_811, 9_999]
+      2023-10: [4_550, 5_621, 6_691, 7_762, 8_833, 9_033, 9_234, 9_435, 9_636, 9_836, 10_037, 10_238, 10_438, 10_639]
+      2024-10: [4_971, 6_141, 7_311, 8_481, 9_650, 9_870, 10_089, 10_308, 10_528, 10_747, 10_966, 11_186, 11_405, 11_624]
+      2025-10: [5_216, 6_443, 7_670, 8_897, 10_125, 10_355, 10_585, 10_815, 11_045, 11_275, 11_505, 11_735, 11_965, 12_195]
+  output:
+    tx_ccs_income_eligible:
+      2020-10: &all_qualify [true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+      2021-10: *all_qualify
+      2022-10: *all_qualify
+      2023-10: *all_qualify
+      2024-10: *all_qualify
+      2025-10: *all_qualify
+
+- name: Families of two to fifteen fail one cent above the limits printed for October 2020 to 2025
+  period: 2025-10
+  input:
+    state_code: *tx_years
+    tx_ccs_family_size: *sizes_by_year
+    tx_ccs_countable_income:
+      2020-10: [3_954.01, 4_884.01, 5_814.01, 6_744.01, 7_675.01, 7_849.01, 8_024.01, 8_198.01, 8_372.01, 8_547.01, 8_721.01, 8_896.01, 9_070.01, 9_244.01]
+      2021-10: [4_113.01, 5_081.01, 6_049.01, 7_016.01, 7_984.01, 8_166.01, 8_347.01, 8_528.01, 8_710.01, 8_891.01, 9_073.01, 9_254.01, 9_436.01, 9_617.01]
+      2022-10: [4_276.01, 5_283.01, 6_289.01, 7_295.01, 8_301.01, 8_490.01, 8_679.01, 8_867.01, 9_056.01, 9_245.01, 9_433.01, 9_622.01, 9_811.01, 9_999.01]
+      2023-10: [4_550.01, 5_621.01, 6_691.01, 7_762.01, 8_833.01, 9_033.01, 9_234.01, 9_435.01, 9_636.01, 9_836.01, 10_037.01, 10_238.01, 10_438.01, 10_639.01]
+      2024-10: [4_971.01, 6_141.01, 7_311.01, 8_481.01, 9_650.01, 9_870.01, 10_089.01, 10_308.01, 10_528.01, 10_747.01, 10_966.01, 11_186.01, 11_405.01, 11_624.01]
+      2025-10: [5_216.01, 6_443.01, 7_670.01, 8_897.01, 10_125.01, 10_355.01, 10_585.01, 10_815.01, 11_045.01, 11_275.01, 11_505.01, 11_735.01, 11_965.01, 12_195.01]
+  output:
+    tx_ccs_income_eligible:
+      2020-10: &all_fail [false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+      2021-10: *all_fail
+      2022-10: *all_fail
+      2023-10: *all_fail
+      2024-10: *all_fail
+      2025-10: *all_fail

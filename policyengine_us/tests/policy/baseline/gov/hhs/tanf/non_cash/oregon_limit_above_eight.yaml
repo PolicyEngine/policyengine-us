@@ -1,0 +1,250 @@
+# Oregon's categorical eligibility for SNAP needs income below the limit that the state
+# prints (OAR 461-155-0180). Above eight people that limit alone decides. The amounts
+# are the printed ones:
+# https://ch461rules.odhs.oregon.gov/historical/461-155-0180_history.pdf#page=118
+- name: Oregon families of ten, eleven and twelve below the printed limit get SNAP in October 2016
+  # $7,587, $8,229 and $8,871 a month are a dollar below the printed limits. The second
+  # family of ten is at its limit of $7,588.
+  period: 2016-10
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_ten: {age: {2016: 36}, employment_income: {2016: 91_044}, weekly_hours_worked_before_lsr: {2016: 40}}
+      child_ten_2: {age: {2016: 2}, is_tax_unit_dependent: {2016: true}}
+      child_ten_3: {age: {2016: 3}, is_tax_unit_dependent: {2016: true}}
+      child_ten_4: {age: {2016: 4}, is_tax_unit_dependent: {2016: true}}
+      child_ten_5: {age: {2016: 5}, is_tax_unit_dependent: {2016: true}}
+      child_ten_6: {age: {2016: 6}, is_tax_unit_dependent: {2016: true}}
+      child_ten_7: {age: {2016: 7}, is_tax_unit_dependent: {2016: true}}
+      child_ten_8: {age: {2016: 8}, is_tax_unit_dependent: {2016: true}}
+      child_ten_9: {age: {2016: 9}, is_tax_unit_dependent: {2016: true}}
+      child_ten_10: {age: {2016: 10}, is_tax_unit_dependent: {2016: true}}
+      parent_ten_at_limit: {age: {2016: 36}, employment_income: {2016: 91_056}, weekly_hours_worked_before_lsr: {2016: 40}}
+      child_ten_at_limit_2: {age: {2016: 2}, is_tax_unit_dependent: {2016: true}}
+      child_ten_at_limit_3: {age: {2016: 3}, is_tax_unit_dependent: {2016: true}}
+      child_ten_at_limit_4: {age: {2016: 4}, is_tax_unit_dependent: {2016: true}}
+      child_ten_at_limit_5: {age: {2016: 5}, is_tax_unit_dependent: {2016: true}}
+      child_ten_at_limit_6: {age: {2016: 6}, is_tax_unit_dependent: {2016: true}}
+      child_ten_at_limit_7: {age: {2016: 7}, is_tax_unit_dependent: {2016: true}}
+      child_ten_at_limit_8: {age: {2016: 8}, is_tax_unit_dependent: {2016: true}}
+      child_ten_at_limit_9: {age: {2016: 9}, is_tax_unit_dependent: {2016: true}}
+      child_ten_at_limit_10: {age: {2016: 10}, is_tax_unit_dependent: {2016: true}}
+      parent_eleven: {age: {2016: 36}, employment_income: {2016: 98_748}, weekly_hours_worked_before_lsr: {2016: 40}}
+      child_eleven_2: {age: {2016: 2}, is_tax_unit_dependent: {2016: true}}
+      child_eleven_3: {age: {2016: 3}, is_tax_unit_dependent: {2016: true}}
+      child_eleven_4: {age: {2016: 4}, is_tax_unit_dependent: {2016: true}}
+      child_eleven_5: {age: {2016: 5}, is_tax_unit_dependent: {2016: true}}
+      child_eleven_6: {age: {2016: 6}, is_tax_unit_dependent: {2016: true}}
+      child_eleven_7: {age: {2016: 7}, is_tax_unit_dependent: {2016: true}}
+      child_eleven_8: {age: {2016: 8}, is_tax_unit_dependent: {2016: true}}
+      child_eleven_9: {age: {2016: 9}, is_tax_unit_dependent: {2016: true}}
+      child_eleven_10: {age: {2016: 10}, is_tax_unit_dependent: {2016: true}}
+      child_eleven_11: {age: {2016: 11}, is_tax_unit_dependent: {2016: true}}
+      parent_twelve: {age: {2016: 36}, employment_income: {2016: 106_452}, weekly_hours_worked_before_lsr: {2016: 40}}
+      child_twelve_2: {age: {2016: 2}, is_tax_unit_dependent: {2016: true}}
+      child_twelve_3: {age: {2016: 3}, is_tax_unit_dependent: {2016: true}}
+      child_twelve_4: {age: {2016: 4}, is_tax_unit_dependent: {2016: true}}
+      child_twelve_5: {age: {2016: 5}, is_tax_unit_dependent: {2016: true}}
+      child_twelve_6: {age: {2016: 6}, is_tax_unit_dependent: {2016: true}}
+      child_twelve_7: {age: {2016: 7}, is_tax_unit_dependent: {2016: true}}
+      child_twelve_8: {age: {2016: 8}, is_tax_unit_dependent: {2016: true}}
+      child_twelve_9: {age: {2016: 9}, is_tax_unit_dependent: {2016: true}}
+      child_twelve_10: {age: {2016: 10}, is_tax_unit_dependent: {2016: true}}
+      child_twelve_11: {age: {2016: 11}, is_tax_unit_dependent: {2016: true}}
+      child_twelve_12: {age: {2016: 12}, is_tax_unit_dependent: {2016: true}}
+    spm_units:
+      ten:
+        members:
+          [
+            parent_ten, child_ten_2, child_ten_3, child_ten_4,
+            child_ten_5, child_ten_6, child_ten_7, child_ten_8,
+            child_ten_9, child_ten_10,
+          ]
+        housing_cost: {2016: 24_000}
+        childcare_expenses: {2016: 24_000}
+        tanf: 0
+        snap_utility_allowance: 0
+      ten_at_limit:
+        members:
+          [
+            parent_ten_at_limit, child_ten_at_limit_2, child_ten_at_limit_3, child_ten_at_limit_4,
+            child_ten_at_limit_5, child_ten_at_limit_6, child_ten_at_limit_7, child_ten_at_limit_8,
+            child_ten_at_limit_9, child_ten_at_limit_10,
+          ]
+        housing_cost: {2016: 24_000}
+        childcare_expenses: {2016: 24_000}
+        tanf: 0
+        snap_utility_allowance: 0
+      eleven:
+        members:
+          [
+            parent_eleven, child_eleven_2, child_eleven_3, child_eleven_4,
+            child_eleven_5, child_eleven_6, child_eleven_7, child_eleven_8,
+            child_eleven_9, child_eleven_10, child_eleven_11,
+          ]
+        housing_cost: {2016: 24_000}
+        childcare_expenses: {2016: 24_000}
+        tanf: 0
+        snap_utility_allowance: 0
+      twelve:
+        members:
+          [
+            parent_twelve, child_twelve_2, child_twelve_3, child_twelve_4,
+            child_twelve_5, child_twelve_6, child_twelve_7, child_twelve_8,
+            child_twelve_9, child_twelve_10, child_twelve_11, child_twelve_12,
+          ]
+        housing_cost: {2016: 24_000}
+        childcare_expenses: {2016: 24_000}
+        tanf: 0
+        snap_utility_allowance: 0
+    tax_units:
+      ten:
+        members:
+          [
+            parent_ten, child_ten_2, child_ten_3, child_ten_4,
+            child_ten_5, child_ten_6, child_ten_7, child_ten_8,
+            child_ten_9, child_ten_10,
+          ]
+      ten_at_limit:
+        members:
+          [
+            parent_ten_at_limit, child_ten_at_limit_2, child_ten_at_limit_3, child_ten_at_limit_4,
+            child_ten_at_limit_5, child_ten_at_limit_6, child_ten_at_limit_7, child_ten_at_limit_8,
+            child_ten_at_limit_9, child_ten_at_limit_10,
+          ]
+      eleven:
+        members:
+          [
+            parent_eleven, child_eleven_2, child_eleven_3, child_eleven_4,
+            child_eleven_5, child_eleven_6, child_eleven_7, child_eleven_8,
+            child_eleven_9, child_eleven_10, child_eleven_11,
+          ]
+      twelve:
+        members:
+          [
+            parent_twelve, child_twelve_2, child_twelve_3, child_twelve_4,
+            child_twelve_5, child_twelve_6, child_twelve_7, child_twelve_8,
+            child_twelve_9, child_twelve_10, child_twelve_11, child_twelve_12,
+          ]
+    households:
+      ten:
+        members:
+          [
+            parent_ten, child_ten_2, child_ten_3, child_ten_4,
+            child_ten_5, child_ten_6, child_ten_7, child_ten_8,
+            child_ten_9, child_ten_10,
+          ]
+        state_code: {2016: OR}
+        household_vehicles_value: {2016: 0}
+      ten_at_limit:
+        members:
+          [
+            parent_ten_at_limit, child_ten_at_limit_2, child_ten_at_limit_3, child_ten_at_limit_4,
+            child_ten_at_limit_5, child_ten_at_limit_6, child_ten_at_limit_7, child_ten_at_limit_8,
+            child_ten_at_limit_9, child_ten_at_limit_10,
+          ]
+        state_code: {2016: OR}
+        household_vehicles_value: {2016: 0}
+      eleven:
+        members:
+          [
+            parent_eleven, child_eleven_2, child_eleven_3, child_eleven_4,
+            child_eleven_5, child_eleven_6, child_eleven_7, child_eleven_8,
+            child_eleven_9, child_eleven_10, child_eleven_11,
+          ]
+        state_code: {2016: OR}
+        household_vehicles_value: {2016: 0}
+      twelve:
+        members:
+          [
+            parent_twelve, child_twelve_2, child_twelve_3, child_twelve_4,
+            child_twelve_5, child_twelve_6, child_twelve_7, child_twelve_8,
+            child_twelve_9, child_twelve_10, child_twelve_11, child_twelve_12,
+          ]
+        state_code: {2016: OR}
+        household_vehicles_value: {2016: 0}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false, true, true]
+    # Ten people: 7,587 - 1,517 - 226 - 2,000 = 3,844. Rent of 2,000 less half of that
+    # is 78. 30% of 3,766 is 1,129.80, so 1,130. 1,169 + 2 x 146 = 1,461. 1,461 - 1,130.
+    # Eleven: 8,229 - 1,646 - 226 - 2,000 = 4,357. 1,607 - 1,308. Twelve: 8,871 - 1,774
+    # - 226 - 2,000 = 4,871. 1,753 - 1,462.
+    snap: [331, 0, 299, 291]
+
+- name: Oregon homes of nine to twelve people reach the printed limits of 2016
+  # $6,304 for eight people and $642 for each more. Each pair is a dollar a month below
+  # the limit, and at it. The last home is a dollar above the limit for ten.
+  period: 2016-10
+  input:
+    age: {2016: [40, 40, 40, 40, 40, 40, 40, 40, 40]}
+    employment_income: {2016: [83_340, 83_352, 91_044, 91_056, 98_748, 98_760, 106_452, 106_464, 91_068]}
+    snap_unit_size: [9, 9, 10, 10, 11, 11, 12, 12, 10]
+    state_code: {2016: [OR, OR, OR, OR, OR, OR, OR, OR, OR]}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false, true, false, true, false, true, false, false]
+
+- name: Oregon homes of nine, ten and twelve people in April 2017
+  # The rule prints $7,015 for nine people and $7,659 for ten, and adds $645 for each more.
+  period: 2017-04
+  input:
+    age: {2017: [40, 40, 40, 40, 40, 40]}
+    employment_income: {2017: [84_168, 84_180, 91_896, 91_908, 107_376, 107_388]}
+    snap_unit_size: [9, 9, 10, 10, 12, 12]
+    state_code: {2017: [OR, OR, OR, OR, OR, OR]}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false, true, false, true, false]
+
+- name: Oregon homes of nine and ten people in August 2017
+  # From July the rule prints $7,016 and $7,661.
+  period: 2017-08
+  input:
+    age: {2017: [40, 40, 40, 40]}
+    employment_income: {2017: [84_180, 84_192, 91_920, 91_932]}
+    snap_unit_size: [9, 9, 10, 10]
+    state_code: {2017: [OR, OR, OR, OR]}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false, true, false]
+
+- name: Oregon homes of nine, ten and eleven people in June 2019
+  # The rule prints $7,377 for nine people and $8,058 for ten, and adds $681 for each more.
+  period: 2019-06
+  input:
+    age: {2019: [40, 40, 40, 40, 40, 40]}
+    employment_income: {2019: [88_512, 88_524, 96_684, 96_696, 104_856, 104_868]}
+    snap_unit_size: [9, 9, 10, 10, 11, 11]
+    state_code: {2019: [OR, OR, OR, OR, OR, OR]}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false, true, false, true, false]
+
+- name: Oregon homes of nine, ten and eleven people in December 2019
+  # From October the rule prints $7,377 and $8,059, and adds $682.
+  period: 2019-12
+  input:
+    age: {2019: [40, 40, 40, 40, 40, 40]}
+    employment_income: {2019: [88_512, 88_524, 96_696, 96_708, 104_880, 104_892]}
+    snap_unit_size: [9, 9, 10, 10, 11, 11]
+    state_code: {2019: [OR, OR, OR, OR, OR, OR]}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false, true, false, true, false]
+
+- name: Oregon homes of eleven people reach the printed limit in June 2026
+  # $9,287 for eight people and 3 x $947 is $12,128. 200% is 145,520 / 12 = $12,126.67.
+  period: 2026-06
+  input:
+    age: {2026: [40, 40]}
+    employment_income: {2026: [145_524, 145_536]}
+    snap_unit_size: [11, 11]
+    state_code: {2026: [OR, OR]}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false]
+
+- name: A Washington home of ten is still tested against the percentage itself
+  # 200% of 49,210 / 12 = $8,201.67. $8,201 a month is below it and $8,202 above.
+  period: 2016-10
+  input:
+    age: {2016: [40, 40]}
+    employment_income: {2016: [98_412, 98_424]}
+    snap_unit_size: [10, 10]
+    state_code: {2016: [WA, WA]}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false]

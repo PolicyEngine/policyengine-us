@@ -94,3 +94,34 @@
     wa_tanf_resources_eligible: true
   output:
     wa_tanf_eligible: false
+
+- name: A Washington family with $8,000 in savings qualifies from February 2024.
+  period: 2024-01
+  input:
+    people:
+      parent:
+        age: {"2024": 30}
+        employment_income_before_lsr: {"2024": 12_000}
+        bank_account_assets: {"2024": 8_000}
+      child:
+        age: {"2024": 5}
+        is_tax_unit_dependent: {"2024": true}
+    households:
+      household:
+        members: [parent, child]
+        state_code: WA
+  output:
+    # $8,000 exceeds January's $6,000 cap and fits February's $12,000 cap.
+    wa_tanf_eligible:
+      2024-01: false
+      2024-02: true
+      2024-07: true
+      2024-08: true
+    # $12,000 / 12 = $1,000 monthly earnings.
+    # In February and July: $570 - $1,000 * 0.5 = $70.
+    # In August: $570 - ($1,000 - $500) * 0.5 = $320.
+    wa_tanf:
+      2024-01: 0
+      2024-02: 70
+      2024-07: 70
+      2024-08: 320

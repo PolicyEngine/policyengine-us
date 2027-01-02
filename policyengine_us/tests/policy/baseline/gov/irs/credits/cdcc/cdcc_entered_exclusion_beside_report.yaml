@@ -1,0 +1,145 @@
+# IRC 21(c) and 129. Form 2441 (2025), lines 13, 25, 28 and 30.
+# https://www.irs.gov/pub/irs-prior/f2441--2025.pdf#page=2
+# A family enters its tax-free care benefits (line 25) without its qualified
+# costs and reports the taxable part (line 26). The entered amount stays.
+- name: Entered exclusion with benefits carried in from last year
+  period: 2025
+  input:
+    people:
+      parent_ny: {age: 35, employment_income: 85000, dependent_care_employer_benefits: 1000, taxable_dependent_care_benefits_reported: 0}
+      child_nya: {age: 3}
+      child_nyb: {age: 7}
+      parent_id: {age: 35, employment_income: 85000, dependent_care_employer_benefits: 1000, taxable_dependent_care_benefits_reported: 0}
+      child_ida: {age: 3}
+      child_idb: {age: 7}
+      parent_ca: {age: 35, employment_income: 85000, dependent_care_employer_benefits: 1000, taxable_dependent_care_benefits_reported: 0}
+      child_caa: {age: 3}
+      child_cab: {age: 7}
+      parent_blank: {age: 35, employment_income: 85000, dependent_care_employer_benefits: 1000, taxable_dependent_care_benefits_reported: 0}
+      child_blanka: {age: 3}
+      child_blankb: {age: 7}
+    tax_units:
+      unit_ny: {members: [parent_ny, child_nya, child_nyb], tax_unit_childcare_expenses: 15000, dependent_care_assistance_exclusion: 5000}
+      unit_id: {members: [parent_id, child_ida, child_idb], tax_unit_childcare_expenses: 15000, dependent_care_assistance_exclusion: 5000}
+      unit_ca: {members: [parent_ca, child_caa, child_cab], tax_unit_childcare_expenses: 5000, dependent_care_assistance_exclusion: 5000}
+      unit_blank: {members: [parent_blank, child_blanka, child_blankb], tax_unit_childcare_expenses: 15000}
+    households:
+      home_ny: {members: [parent_ny, child_nya, child_nyb], state_code: NY}
+      home_id: {members: [parent_id, child_ida, child_idb], state_code: ID}
+      home_ca: {members: [parent_ca, child_caa, child_cab], state_code: CA}
+      home_blank: {members: [parent_blank, child_blanka, child_blankb], state_code: NY}
+  output:
+    # $1,000 of this year and $4,000 of last year are tax-free. The last family
+    # enters no tax-free amount: $1,000 of benefits less $0 taxable.
+    cdcc_limit: [1_000, 1_000, 1_000, 5_000]  # $6,000 less $5,000 or $1,000.
+    ny_cdcc_max: [1_000, 0, 0, 5_000]
+    ny_cdcc: [120, 0, 0, 600]  # x 20% x 60%.
+    id_household_and_dependent_care_expense_deduction: [0, 7_000, 0, 0]  # $12,000 - $5,000.
+    ca_cdcc_relevant_expenses: [0, 0, 0, 0]  # $5,000 bill - $5,000.
+
+
+- name: The same families in reverse order
+  period: 2025
+  input:
+    people:
+      parent_blank: {age: 35, employment_income: 85000, dependent_care_employer_benefits: 1000, taxable_dependent_care_benefits_reported: 0}
+      child_blanka: {age: 3}
+      child_blankb: {age: 7}
+      parent_ca: {age: 35, employment_income: 85000, dependent_care_employer_benefits: 1000, taxable_dependent_care_benefits_reported: 0}
+      child_caa: {age: 3}
+      child_cab: {age: 7}
+      parent_id: {age: 35, employment_income: 85000, dependent_care_employer_benefits: 1000, taxable_dependent_care_benefits_reported: 0}
+      child_ida: {age: 3}
+      child_idb: {age: 7}
+      parent_ny: {age: 35, employment_income: 85000, dependent_care_employer_benefits: 1000, taxable_dependent_care_benefits_reported: 0}
+      child_nya: {age: 3}
+      child_nyb: {age: 7}
+    tax_units:
+      unit_blank: {members: [parent_blank, child_blanka, child_blankb], tax_unit_childcare_expenses: 15000}
+      unit_ca: {members: [parent_ca, child_caa, child_cab], tax_unit_childcare_expenses: 5000, dependent_care_assistance_exclusion: 5000}
+      unit_id: {members: [parent_id, child_ida, child_idb], tax_unit_childcare_expenses: 15000, dependent_care_assistance_exclusion: 5000}
+      unit_ny: {members: [parent_ny, child_nya, child_nyb], tax_unit_childcare_expenses: 15000, dependent_care_assistance_exclusion: 5000}
+    households:
+      home_blank: {members: [parent_blank, child_blanka, child_blankb], state_code: NY}
+      home_ca: {members: [parent_ca, child_caa, child_cab], state_code: CA}
+      home_id: {members: [parent_id, child_ida, child_idb], state_code: ID}
+      home_ny: {members: [parent_ny, child_nya, child_nyb], state_code: NY}
+  output:
+    cdcc_limit: [5_000, 1_000, 1_000, 1_000]
+    ny_cdcc_max: [5_000, 0, 0, 1_000]
+    ny_cdcc: [600, 0, 0, 120]
+    id_household_and_dependent_care_expense_deduction: [0, 0, 7_000, 0]
+    ca_cdcc_relevant_expenses: [0, 0, 0, 0]
+
+
+- name: An entered zero leaves the report in place and one dollar replaces it
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_zero: {age: 35, employment_income: 85000, dependent_care_employer_benefits: 1000, taxable_dependent_care_benefits_reported: 0}
+      child_zeroa: {age: 3}
+      child_zerob: {age: 7}
+      parent_one: {age: 35, employment_income: 85000, dependent_care_employer_benefits: 1000, taxable_dependent_care_benefits_reported: 0}
+      child_onea: {age: 3}
+      child_oneb: {age: 7}
+    tax_units:
+      unit_zero: {members: [parent_zero, child_zeroa, child_zerob], tax_unit_childcare_expenses: 15000, dependent_care_assistance_exclusion: 0}
+      unit_one: {members: [parent_one, child_onea, child_oneb], tax_unit_childcare_expenses: 15000, dependent_care_assistance_exclusion: 1}
+    households:
+      home_zero: {members: [parent_zero, child_zeroa, child_zerob], state_code: NY}
+      home_one: {members: [parent_one, child_onea, child_oneb], state_code: NY}
+  output:
+    ny_cdcc_max: [5_000, 5_999]  # $6,000 less $1,000 of reported benefits, and less $1.
+    ny_cdcc: [600, 719.88]  # x 20% x 60%.
+
+
+- name: Entered exclusion for a couple of whom one spouse reports
+  period: 2025
+  input:
+    people:
+      head_ny_part: {age: 35, employment_income: 55000, dependent_care_employer_benefits: 2500, taxable_dependent_care_benefits_reported: 2000}
+      spouse_ny_part: {age: 34, employment_income: 30000, dependent_care_employer_benefits: 2500}
+      child_ny_parta: {age: 4}
+      child_ny_partb: {age: 8}
+      head_ny_none: {age: 35, employment_income: 55000, dependent_care_employer_benefits: 2500, taxable_dependent_care_benefits_reported: 0}
+      spouse_ny_none: {age: 34, employment_income: 30000, dependent_care_employer_benefits: 2500}
+      child_ny_nonea: {age: 4}
+      child_ny_noneb: {age: 8}
+      head_id_part: {age: 35, employment_income: 55000, dependent_care_employer_benefits: 2500, taxable_dependent_care_benefits_reported: 2000}
+      spouse_id_part: {age: 34, employment_income: 30000, dependent_care_employer_benefits: 2500}
+      child_id_parta: {age: 4}
+      child_id_partb: {age: 8}
+      head_id_none: {age: 35, employment_income: 55000, dependent_care_employer_benefits: 2500, taxable_dependent_care_benefits_reported: 0}
+      spouse_id_none: {age: 34, employment_income: 30000, dependent_care_employer_benefits: 2500}
+      child_id_nonea: {age: 4}
+      child_id_noneb: {age: 8}
+      head_ca_part: {age: 35, employment_income: 55000, dependent_care_employer_benefits: 2500, taxable_dependent_care_benefits_reported: 2000}
+      spouse_ca_part: {age: 34, employment_income: 30000, dependent_care_employer_benefits: 2500}
+      child_ca_parta: {age: 4}
+      child_ca_partb: {age: 8}
+      head_ca_none: {age: 35, employment_income: 55000, dependent_care_employer_benefits: 2500, taxable_dependent_care_benefits_reported: 0}
+      spouse_ca_none: {age: 34, employment_income: 30000, dependent_care_employer_benefits: 2500}
+      child_ca_nonea: {age: 4}
+      child_ca_noneb: {age: 8}
+    tax_units:
+      unit_ny_part: {members: [head_ny_part, spouse_ny_part, child_ny_parta, child_ny_partb], filing_status: JOINT, tax_unit_childcare_expenses: 15000, dependent_care_assistance_exclusion: 3000}
+      unit_ny_none: {members: [head_ny_none, spouse_ny_none, child_ny_nonea, child_ny_noneb], filing_status: JOINT, tax_unit_childcare_expenses: 15000, dependent_care_assistance_exclusion: 3000}
+      unit_id_part: {members: [head_id_part, spouse_id_part, child_id_parta, child_id_partb], filing_status: JOINT, tax_unit_childcare_expenses: 15000, dependent_care_assistance_exclusion: 3000}
+      unit_id_none: {members: [head_id_none, spouse_id_none, child_id_nonea, child_id_noneb], filing_status: JOINT, tax_unit_childcare_expenses: 15000, dependent_care_assistance_exclusion: 3000}
+      unit_ca_part: {members: [head_ca_part, spouse_ca_part, child_ca_parta, child_ca_partb], filing_status: JOINT, tax_unit_childcare_expenses: 5000, dependent_care_assistance_exclusion: 3000}
+      unit_ca_none: {members: [head_ca_none, spouse_ca_none, child_ca_nonea, child_ca_noneb], filing_status: JOINT, tax_unit_childcare_expenses: 5000, dependent_care_assistance_exclusion: 3000}
+    households:
+      home_ny_part: {members: [head_ny_part, spouse_ny_part, child_ny_parta, child_ny_partb], state_code: NY}
+      home_ny_none: {members: [head_ny_none, spouse_ny_none, child_ny_nonea, child_ny_noneb], state_code: NY}
+      home_id_part: {members: [head_id_part, spouse_id_part, child_id_parta, child_id_partb], state_code: ID}
+      home_id_none: {members: [head_id_none, spouse_id_none, child_id_nonea, child_id_noneb], state_code: ID}
+      home_ca_part: {members: [head_ca_part, spouse_ca_part, child_ca_parta, child_ca_partb], state_code: CA}
+      home_ca_none: {members: [head_ca_none, spouse_ca_none, child_ca_nonea, child_ca_noneb], state_code: CA}
+  output:
+    # $3,000 is tax-free for the return, whatever the one report says.
+    ny_cdcc_max: [3_000, 3_000, 0, 0, 0, 0]
+    ny_cdcc: [360, 360, 0, 0, 0, 0]  # $3,000 x 20% x 60%.
+    id_household_and_dependent_care_expense_deduction: [0, 0, 9_000, 9_000, 0, 0]  # $12,000 - $3,000.
+    ca_cdcc_relevant_expenses: [0, 0, 0, 0, 2_000, 2_000]  # $5,000 bill - $3,000.
+

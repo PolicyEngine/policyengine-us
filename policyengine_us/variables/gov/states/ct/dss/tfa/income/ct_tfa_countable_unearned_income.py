@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ct.dss.tfa.income._income import (
+    ANNUAL_CENTS,
+    unearned,
+)
 
 
 class ct_tfa_countable_unearned_income(Variable):
@@ -11,10 +15,4 @@ class ct_tfa_countable_unearned_income(Variable):
     defined_for = StateCode.CT
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.ct.dss.tfa.income.deduction
-        total_unearned_income = add(spm_unit, period, ["tanf_gross_unearned_income"])
-        # Get child support - PolicyEngine handles period conversion automatically
-        child_support = add(spm_unit, period, ["child_support_received"])
-        child_support_deduction = min_(child_support, p.child_support)
-
-        return max_(0, total_unearned_income - child_support_deduction)
+        return unearned(spm_unit, period, parameters) / ANNUAL_CENTS

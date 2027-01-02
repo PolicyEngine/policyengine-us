@@ -1,0 +1,528 @@
+# HUD four-person AMI in Los Angeles is $98,200 in 2024 and $108,100 in 2026.
+# DOE program requirements §2.1 count all occupants, including separate filers.
+- name: Unmarried parents and a child share one income.
+  period: 2024
+  input:
+    people:
+      parent: {age: 32, employment_income: 65_000}
+      child: {age: 5}
+      partner: {age: 33}
+    tax_units:
+      first: {members: [parent, child], heat_pump_expenditures: 10_000}
+      second: {members: [partner]}
+    spm_units:
+      family: {members: [parent, child, partner]}
+    households:
+      home: {members: [parent, child, partner], state_code: CA, county_fips: "06037"}
+  output:
+    # $65,000 / ($98,200 x 0.9) < 80%, so the $8,000 pump cap binds.
+    high_efficiency_electric_home_rebate: [8_000, 0]
+
+- name: Two earners qualify for half the cost together.
+  period: 2024
+  input:
+    people:
+      a: {age: 35, employment_income: 50_000}
+      b: {age: 36, employment_income: 50_000}
+    tax_units:
+      first: {members: [a], heat_pump_expenditures: 10_000}
+      second: {members: [b]}
+    spm_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: CA, county_fips: "06037"}
+  output:
+    # $100,000 / $78,560 = 127.3%, so half of $10,000.
+    high_efficiency_electric_home_rebate: [5_000, 0]
+
+- name: Two earners exceed the upper limit together.
+  period: 2024
+  input:
+    people:
+      a: {age: 35, employment_income: 60_000}
+      b: {age: 36, employment_income: 60_000}
+    tax_units:
+      first: {members: [a], heat_pump_expenditures: 10_000}
+      second: {members: [b]}
+    spm_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: CA, county_fips: "06037"}
+  output:
+    # $120,000 > 150% x $78,560 = $117,840.
+    high_efficiency_electric_home_rebate: [0, 0]
+
+- name: A Pennsylvania grandparent counts toward the stove rebate limit.
+  period: 2024
+  input:
+    people:
+      parent: {age: 38, employment_income: 108_342}
+      child: {age: 7}
+      grandparent: {age: 69}
+    tax_units:
+      first:
+        members: [parent, child]
+        electric_stove_cooktop_range_or_oven_expenditures: 1_000
+      second: {members: [grandparent]}
+    spm_units:
+      family: {members: [parent, child, grandparent]}
+    households:
+      home: {members: [parent, child, grandparent], state_code: PA, county_fips: "42031"}
+  output:
+    # $108,342 / ($81,200 x 0.9) = 148.3%, so half of $1,000.
+    high_efficiency_electric_home_rebate: [500, 0]
+
+- name: Unmarried parents use the 2026 median for three people.
+  period: 2026
+  input:
+    people:
+      parent: {age: 32, employment_income: 70_000}
+      child: {age: 5}
+      partner: {age: 33}
+    tax_units:
+      first: {members: [parent, child], heat_pump_expenditures: 10_000}
+      second: {members: [partner]}
+    spm_units:
+      family: {members: [parent, child, partner]}
+    households:
+      home: {members: [parent, child, partner], state_code: CA, county_fips: "06037"}
+  output:
+    # $70,000 / ($108,100 x 0.9) < 80%, so min($10,000, $8,000).
+    high_efficiency_electric_home_rebate: [8_000, 0]
+
+- name: Four occupants one dollar below 80 percent.
+  period: 2024
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      a: {age: 40, employment_income: 78_559}
+      b: {age: 40}
+      child: {age: 8}
+      senior: {age: 70}
+    tax_units:
+      joint: {members: [a, b, child], heat_pump_expenditures: 1_000}
+      other: {members: [senior]}
+    spm_units:
+      family: {members: [a, b, child, senior]}
+    households:
+      home: {members: [a, b, child, senior], state_code: CA, county_fips: "06037"}
+  output:
+    # $78,559 / $98,200 < 0.8, so all $1,000.
+    tax_unit_income_ami_ratio: [0.79998982, 0.79998982]
+    high_efficiency_electric_home_rebate: [1_000, 0]
+
+- name: Four occupants exactly at 80 percent.
+  period: 2024
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      a: {age: 40, employment_income: 78_560}
+      b: {age: 40}
+      child: {age: 8}
+      senior: {age: 70}
+    tax_units:
+      joint: {members: [a, b, child], heat_pump_expenditures: 1_000}
+      other: {members: [senior]}
+    spm_units:
+      family: {members: [a, b, child, senior]}
+    households:
+      home: {members: [a, b, child, senior], state_code: CA, county_fips: "06037"}
+  output:
+    # $78,560 / $98,200 = 0.8, so half of $1,000.
+    tax_unit_income_ami_ratio: [0.8, 0.8]
+    high_efficiency_electric_home_rebate: [500, 0]
+
+- name: Four occupants exactly at 150 percent.
+  period: 2024
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      a: {age: 40, employment_income: 147_300}
+      b: {age: 40}
+      child: {age: 8}
+      senior: {age: 70}
+    tax_units:
+      joint: {members: [a, b, child], heat_pump_expenditures: 1_000}
+      other: {members: [senior]}
+    spm_units:
+      family: {members: [a, b, child, senior]}
+    households:
+      home: {members: [a, b, child, senior], state_code: CA, county_fips: "06037"}
+  output:
+    # $147,300 / $98,200 = 1.5, still half of $1,000.
+    tax_unit_income_ami_ratio: [1.5, 1.5]
+    high_efficiency_electric_home_rebate: [500, 0]
+
+- name: Four occupants one dollar above 150 percent.
+  period: 2024
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      a: {age: 40, employment_income: 147_301}
+      b: {age: 40}
+      child: {age: 8}
+      senior: {age: 70}
+    tax_units:
+      joint: {members: [a, b, child], heat_pump_expenditures: 1_000}
+      other: {members: [senior]}
+    spm_units:
+      family: {members: [a, b, child, senior]}
+    households:
+      home: {members: [a, b, child, senior], state_code: CA, county_fips: "06037"}
+  output:
+    # $147,301 / $98,200 > 1.5, so no rebate.
+    tax_unit_income_ami_ratio: [1.50001018, 1.50001018]
+    high_efficiency_electric_home_rebate: [0, 0]
+
+- name: Separate payers get the same share of their own costs.
+  period: 2024
+  input:
+    people:
+      a: {age: 35, employment_income: 50_000}
+      b: {age: 36, employment_income: 50_000}
+    tax_units:
+      first: {members: [a], heat_pump_expenditures: 10_000}
+      second: {members: [b], electric_stove_cooktop_range_or_oven_expenditures: 1_000}
+    spm_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: CA, county_fips: "06037"}
+  output:
+    # $100,000 / $78,560 = 127.3%, so half of $10,000 and half of $1,000.
+    high_efficiency_electric_home_rebate: [5_000, 500]
+
+- name: One occupant one dollar below 80 percent.
+  period: 2024
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      single: {age: 40, employment_income: 54_991}
+    tax_units:
+      payer: {members: [single], heat_pump_expenditures: 1_000}
+    spm_units:
+      individual: {members: [single]}
+    households:
+      home: {members: [single], state_code: CA, county_fips: "06037"}
+  output:
+    # $54,991 / ($98,200 x 0.7) < 0.8, so all $1,000.
+    tax_unit_income_ami_ratio: 0.79998545
+    high_efficiency_electric_home_rebate: 1_000
+
+- name: One occupant exactly at 80 percent.
+  period: 2024
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      single: {age: 40, employment_income: 54_992}
+    tax_units:
+      payer: {members: [single], heat_pump_expenditures: 1_000}
+    spm_units:
+      individual: {members: [single]}
+    households:
+      home: {members: [single], state_code: CA, county_fips: "06037"}
+  output:
+    # $54,992 / $68,740 = 0.8, so half of $1,000.
+    tax_unit_income_ami_ratio: 0.8
+    high_efficiency_electric_home_rebate: 500
+
+- name: Married parents file together.
+  period: 2024
+  input:
+    people:
+      parent: {age: 32, employment_income: 65_000}
+      partner: {age: 33}
+      child: {age: 5}
+    tax_units:
+      joint: {members: [parent, partner, child], heat_pump_expenditures: 10_000}
+    spm_units:
+      family: {members: [parent, partner, child]}
+    households:
+      home: {members: [parent, partner, child], state_code: CA, county_fips: "06037"}
+  output:
+    # $65,000 / $88,380 < 80%, so the $8,000 cap binds.
+    high_efficiency_electric_home_rebate: 8_000
+
+- name: Missing county leaves the ratio at zero.
+  period: 2024
+  input:
+    people:
+      a: {age: 35, employment_income: 50_000}
+      b: {age: 36, employment_income: 50_000}
+    tax_units:
+      first: {members: [a], heat_pump_expenditures: 10_000}
+      second: {members: [b]}
+    spm_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: CA}
+  output:
+    # No AMI gives a zero ratio and full coverage up to $8,000.
+    tax_unit_income_ami_ratio: [0, 0]
+    high_efficiency_electric_home_rebate: [8_000, 0]
+
+- name: Entered ratios take precedence on both returns.
+  period: 2024
+  input:
+    people:
+      parent: {age: 32, employment_income: 65_000}
+      child: {age: 5}
+      partner: {age: 33}
+    tax_units:
+      first: {members: [parent, child], heat_pump_expenditures: 10_000, tax_unit_income_ami_ratio: 0.5}
+      second: {members: [partner], tax_unit_income_ami_ratio: 0.5}
+    spm_units:
+      family: {members: [parent, child, partner]}
+    households:
+      home: {members: [parent, child, partner], state_code: CA, county_fips: "06037"}
+  output:
+    # Entered 0.5 < 0.8, so min($10,000, $8,000).
+    high_efficiency_electric_home_rebate: [8_000, 0]
+
+- name: No rebate before the program starts.
+  period: 2022
+  input:
+    people:
+      parent: {age: 32, employment_income: 65_000}
+      child: {age: 5}
+      partner: {age: 33}
+    tax_units:
+      first: {members: [parent, child], heat_pump_expenditures: 10_000}
+      second: {members: [partner]}
+    spm_units:
+      family: {members: [parent, child, partner]}
+    households:
+      home: {members: [parent, child, partner], state_code: CA, county_fips: "06037"}
+  output:
+    # No eligible expenditures in 2022, so $0 on each return.
+    high_efficiency_electric_home_rebate: [0, 0]
+
+- name: Parents followed by an unrelated single occupant.
+  period: 2024
+  input:
+    people:
+      parent: {age: 32, employment_income: 65_000}
+      child: {age: 5}
+      partner: {age: 33}
+      single: {age: 40, employment_income: 54_992}
+    tax_units:
+      first: {members: [parent, child], heat_pump_expenditures: 10_000}
+      second: {members: [partner]}
+      payer: {members: [single], heat_pump_expenditures: 1_000}
+    spm_units:
+      family: {members: [parent, child, partner]}
+      individual: {members: [single]}
+    households:
+      home: {members: [parent, child, partner], state_code: CA, county_fips: "06037"}
+      separate: {members: [single], state_code: CA, county_fips: "06037"}
+  output:
+    # $65,000 / $88,380 gives the $8,000 cap. $54,992 / $68,740 gives half.
+    high_efficiency_electric_home_rebate: [8_000, 0, 500]
+
+- name: Single occupant followed by the unrelated parents.
+  period: 2024
+  input:
+    people:
+      single: {age: 40, employment_income: 54_992}
+      parent: {age: 32, employment_income: 65_000}
+      child: {age: 5}
+      partner: {age: 33}
+    tax_units:
+      payer: {members: [single], heat_pump_expenditures: 1_000}
+      first: {members: [parent, child], heat_pump_expenditures: 10_000}
+      second: {members: [partner]}
+    spm_units:
+      individual: {members: [single]}
+      family: {members: [parent, child, partner]}
+    households:
+      separate: {members: [single], state_code: CA, county_fips: "06037"}
+      home: {members: [parent, child, partner], state_code: CA, county_fips: "06037"}
+  output:
+    # $54,992 / $68,740 gives half. $65,000 / $88,380 gives the $8,000 cap.
+    high_efficiency_electric_home_rebate: [500, 8_000, 0]
+
+- name: One of two housemates enters the size of their own return.
+  period: 2024
+  input:
+    people:
+      buyer: {age: 40, employment_income: 100_000}
+      housemate: {age: 38, employment_income: 15_000}
+    tax_units:
+      first: {members: [buyer], heat_pump_expenditures: 16_000, tax_unit_size: 1}
+      second: {members: [housemate]}
+    spm_units:
+      one: {members: [buyer]}
+      two: {members: [housemate]}
+    households:
+      home: {members: [buyer, housemate], state_code: CA, county_fips: "06037"}
+  output:
+    # Two people live in the home. $115,000 / ($98,200 x 0.8) = 146.4%, so half
+    # of $16,000.
+    high_efficiency_electric_home_rebate: [8_000, 0]
+
+- name: Housemates one dollar below 150 percent with one entered size.
+  period: 2024
+  input:
+    people:
+      buyer: {age: 40, employment_income: 102_839}
+      housemate: {age: 38, employment_income: 15_000}
+    tax_units:
+      first: {members: [buyer], heat_pump_expenditures: 16_000, tax_unit_size: 1}
+      second: {members: [housemate]}
+    spm_units:
+      one: {members: [buyer]}
+      two: {members: [housemate]}
+    households:
+      home: {members: [buyer, housemate], state_code: CA, county_fips: "06037"}
+  output:
+    # $102,839 + $15,000 = $117,839 < 150% x $78,560 = $117,840.
+    high_efficiency_electric_home_rebate: [8_000, 0]
+
+- name: Housemates one dollar above 150 percent with one entered size.
+  period: 2024
+  input:
+    people:
+      buyer: {age: 40, employment_income: 102_841}
+      housemate: {age: 38, employment_income: 15_000}
+    tax_units:
+      first: {members: [buyer], heat_pump_expenditures: 16_000, tax_unit_size: 1}
+      second: {members: [housemate]}
+    spm_units:
+      one: {members: [buyer]}
+      two: {members: [housemate]}
+    households:
+      home: {members: [buyer, housemate], state_code: CA, county_fips: "06037"}
+  output:
+    # $102,841 + $15,000 = $117,841 > 150% x $78,560 = $117,840.
+    high_efficiency_electric_home_rebate: [0, 0]
+
+- name: A claimed child who lives with the other parent is not an occupant.
+  period: 2024
+  input:
+    people:
+      parent: {age: 40, employment_income: 120_000}
+      child: {age: 8}
+      partner: {age: 38, employment_income: 10_000}
+      other_parent: {age: 39}
+    tax_units:
+      first: {members: [parent, child], heat_pump_expenditures: 16_000}
+      second: {members: [partner]}
+      third: {members: [other_parent]}
+    spm_units:
+      couple: {members: [parent, partner]}
+      family: {members: [other_parent, child]}
+    households:
+      home: {members: [parent, partner], state_code: CA, county_fips: "06037"}
+      other_home: {members: [other_parent, child], state_code: CA, county_fips: "06037"}
+  output:
+    # Two people live in the home. $130,000 / ($98,200 x 0.8) = 165.5%.
+    high_efficiency_electric_home_rebate: [0, 0, 0]
+
+- name: A claimed child living elsewhere with income below 150 percent.
+  period: 2024
+  input:
+    people:
+      parent: {age: 40, employment_income: 107_000}
+      child: {age: 8}
+      partner: {age: 38, employment_income: 10_000}
+      other_parent: {age: 39}
+    tax_units:
+      first: {members: [parent, child], heat_pump_expenditures: 16_000}
+      second: {members: [partner]}
+      third: {members: [other_parent]}
+    spm_units:
+      couple: {members: [parent, partner]}
+      family: {members: [other_parent, child]}
+    households:
+      home: {members: [parent, partner], state_code: CA, county_fips: "06037"}
+      other_home: {members: [other_parent, child], state_code: CA, county_fips: "06037"}
+  output:
+    # $117,000 / ($98,200 x 0.8) = 148.9%, so half of $16,000.
+    high_efficiency_electric_home_rebate: [8_000, 0, 0]
+
+- name: A housemate files jointly with a spouse who lives elsewhere.
+  period: 2024
+  input:
+    people:
+      buyer: {age: 40, employment_income: 67_000}
+      here: {age: 38}
+      away: {age: 39}
+    tax_units:
+      payer: {members: [buyer], heat_pump_expenditures: 10_000}
+      joint: {members: [here, away], filing_status: JOINT}
+    spm_units:
+      home: {members: [buyer, here]}
+      elsewhere: {members: [away]}
+    households:
+      home: {members: [buyer, here], state_code: CA, county_fips: "06037"}
+      other_home: {members: [away], state_code: CA, county_fips: "06037"}
+  output:
+    # Two people live in the home. $67,000 / ($98,200 x 0.8) = 85.3%, so half
+    # of $10,000.
+    high_efficiency_electric_home_rebate: [5_000, 0]
+
+- name: The spouse who lives elsewhere is listed first.
+  period: 2024
+  input:
+    people:
+      buyer: {age: 40, employment_income: 67_000}
+      here: {age: 38}
+      away: {age: 39}
+    tax_units:
+      payer: {members: [buyer], heat_pump_expenditures: 10_000}
+      joint: {members: [away, here], filing_status: JOINT}
+    spm_units:
+      home: {members: [buyer, here]}
+      elsewhere: {members: [away]}
+    households:
+      home: {members: [buyer, here], state_code: CA, county_fips: "06037"}
+      other_home: {members: [away], state_code: CA, county_fips: "06037"}
+  output:
+    # Two people live in the home. $67,000 / ($98,200 x 0.8) = 85.3%, so half
+    # of $10,000.
+    high_efficiency_electric_home_rebate: [5_000, 0]
+
+- name: Housemates beside a single person who enters a size.
+  period: 2024
+  input:
+    people:
+      buyer: {age: 40, employment_income: 100_000}
+      housemate: {age: 38, employment_income: 15_000}
+      single: {age: 40, employment_income: 54_992}
+    tax_units:
+      first: {members: [buyer], heat_pump_expenditures: 16_000}
+      second: {members: [housemate]}
+      payer: {members: [single], heat_pump_expenditures: 1_000, tax_unit_size: 1}
+    spm_units:
+      one: {members: [buyer]}
+      two: {members: [housemate]}
+      individual: {members: [single]}
+    households:
+      home: {members: [buyer, housemate], state_code: CA, county_fips: "06037"}
+      separate: {members: [single], state_code: CA, county_fips: "06037"}
+  output:
+    # $115,000 / $78,560 = 146.4%, so half of $16,000. $54,992 / $68,740 = 80%,
+    # so half of $1,000.
+    high_efficiency_electric_home_rebate: [8_000, 0, 500]
+
+- name: A single person who enters a size beside the housemates.
+  period: 2024
+  input:
+    people:
+      single: {age: 40, employment_income: 54_992}
+      buyer: {age: 40, employment_income: 100_000}
+      housemate: {age: 38, employment_income: 15_000}
+    tax_units:
+      payer: {members: [single], heat_pump_expenditures: 1_000, tax_unit_size: 1}
+      first: {members: [buyer], heat_pump_expenditures: 16_000}
+      second: {members: [housemate]}
+    spm_units:
+      individual: {members: [single]}
+      one: {members: [buyer]}
+      two: {members: [housemate]}
+    households:
+      separate: {members: [single], state_code: CA, county_fips: "06037"}
+      home: {members: [buyer, housemate], state_code: CA, county_fips: "06037"}
+  output:
+    # $115,000 / $78,560 = 146.4%, so half of $16,000. $54,992 / $68,740 = 80%,
+    # so half of $1,000.
+    high_efficiency_electric_home_rebate: [500, 8_000, 0]

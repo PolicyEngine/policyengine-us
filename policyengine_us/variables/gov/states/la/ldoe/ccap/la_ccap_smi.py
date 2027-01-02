@@ -31,7 +31,12 @@ class la_ccap_smi(Variable):
             instant_str = f"{year - 1}-10-01"
         else:
             instant_str = f"{year - 2}-10-01"
-        size = spm_unit("spm_unit_size", period.this_year)
+        # LAC 28:CLXV.509.A.3 compares income with the median for a household of
+        # the same size, so leave out people who live in the home but are not in
+        # the household.
+        role = spm_unit.members("la_ccap_household_role", period)
+        non_members = spm_unit.sum(role == role.possible_values.NON_MEMBER)
+        size = spm_unit("spm_unit_size", period.this_year) - non_members
         capped_size = clip(size, p.household_size.minimum, p.household_size.maximum)
         state = spm_unit.household("state_code_str", period.this_year)
         return smi(capped_size, state, instant_str, parameters) / MONTHS_IN_YEAR

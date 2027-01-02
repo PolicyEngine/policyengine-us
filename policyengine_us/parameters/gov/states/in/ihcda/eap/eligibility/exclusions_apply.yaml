@@ -1,0 +1,25 @@
+description: Indiana leaves foster children, exchange students and adults who live in a facility out of the household if this is true under the Energy Assistance Program.
+# Section 3.3 of the manuals from PY2021 on leaves these people out. No earlier manual was
+# found, so earlier years count everyone.
+values:
+  2019-10-01: false
+  2020-10-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Indiana EAP leaves some residents out of the household
+  reference:
+    - title: "Indiana PY2021 EAP Intake and Operations Manual, Section 3.3 #page 18-20"
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2021.pdf#page=18
+    - title: "Indiana PY2022 EAP Intake and Operations Manual, Section 3.3 #page 19-20"
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2022.pdf#page=19
+    - title: "Indiana PY2023 EAP Intake and Operations Manual, Section 3.3 #page 19-20"
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2023-version-1.0-no-cover.pdf#page=19
+    - title: "Indiana PY2024 EAP Intake and Operations Manual, Section 3.3 #page 19-20"
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2024-version-1.0.pdf#page=19
+    - title: "Indiana PY2025 EAP Intake and Operations Manual, Section 3.3 #page 20-21"
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2025-2024.07.31.pdf#page=20
+    - title: "Indiana PY2026 EAP Intake and Operations Manual, Section 3.3 #page 24-25"
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2026.pdf#page=24
+    - title: "Indiana PY2027 EAP Intake and Operations Manual, Section 3.3 #page 22-23"
+      href: https://www.in.gov/ihcda/files/Indiana%20LIHEAP%20Intake%20and%20Operations%20Program%20Manual%20PY2027%20Final2.pdf#page=22

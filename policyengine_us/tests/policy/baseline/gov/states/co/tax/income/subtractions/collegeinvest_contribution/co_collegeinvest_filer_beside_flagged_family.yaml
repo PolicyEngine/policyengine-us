@@ -1,0 +1,89 @@
+# C.R.S. 39-22-104(4)(i)(II) allows the filer's own payments, up to $26,200 for
+# one beneficiary in 2026 and $20,000 in 2022. Another family's head and
+# dependent entries can't change that (policyengine-core#810).
+- name: A filer named by a supplied role subtracts their payment alone
+  period: 2026
+  input:
+    people:
+      filer: {age: 40, employment_income: 100_000, tax_unit_role_input: HEAD, investment_in_529_plan_indv: 25_000}
+    tax_units:
+      a: {members: [filer], filing_status: SINGLE}
+    households:
+      one: {members: [filer], state_code: CO}
+  output:
+    # min($25,000, 1 * $26,200) = $25,000.
+    co_collegeinvest_subtraction: 25_000
+
+- name: The supplied role holds beside a family that enters head and dependent flags
+  period: 2026
+  input:
+    people:
+      filer: {age: 40, employment_income: 100_000, tax_unit_role_input: HEAD, investment_in_529_plan_indv: 25_000}
+      parent: {age: 45, employment_income: 60_000, is_tax_unit_head: true, investment_in_529_plan_indv: 2_000}
+      child: {age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      a: {members: [filer], filing_status: SINGLE}
+      b: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      one: {members: [filer], state_code: CO}
+      two: {members: [parent, child], state_code: CO}
+  output:
+    # Each filer's own payment, $25,000 and $2,000, both below $26,200.
+    co_collegeinvest_subtraction: [25_000, 2_000]
+
+- name: The supplied role holds after a family that enters head and dependent flags
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 60_000, is_tax_unit_head: true, investment_in_529_plan_indv: 2_000}
+      child: {age: 10, is_tax_unit_dependent: true}
+      filer: {age: 40, employment_income: 100_000, tax_unit_role_input: HEAD, investment_in_529_plan_indv: 25_000}
+    tax_units:
+      b: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD}
+      a: {members: [filer], filing_status: SINGLE}
+    households:
+      two: {members: [parent, child], state_code: CO}
+      one: {members: [filer], state_code: CO}
+  output:
+    co_collegeinvest_subtraction: [2_000, 25_000]
+
+- name: The limit holds to the cent beside a family that enters head and dependent flags
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      below: {age: 40, employment_income: 100_000, tax_unit_role_input: HEAD, investment_in_529_plan_indv: 26_199.99}
+      at: {age: 40, employment_income: 100_000, tax_unit_role_input: HEAD, investment_in_529_plan_indv: 26_200}
+      above: {age: 40, employment_income: 100_000, tax_unit_role_input: HEAD, investment_in_529_plan_indv: 26_200.01}
+      parent: {age: 45, employment_income: 60_000, is_tax_unit_head: true, investment_in_529_plan_indv: 2_000}
+      child: {age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      a: {members: [below], filing_status: SINGLE}
+      b: {members: [at], filing_status: SINGLE}
+      c: {members: [above], filing_status: SINGLE}
+      d: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      one: {members: [below], state_code: CO}
+      two: {members: [at], state_code: CO}
+      three: {members: [above], state_code: CO}
+      four: {members: [parent, child], state_code: CO}
+  output:
+    # min(payment, 1 * $26,200).
+    co_collegeinvest_subtraction: [26_199.99, 26_200, 26_200, 2_000]
+
+- name: A return total keeps the filer's two beneficiaries beside a flagged family
+  period: 2022
+  input:
+    people:
+      filer: {age: 40, employment_income: 100_000, tax_unit_role_input: HEAD, count_529_contribution_beneficiaries: 2}
+      parent: {age: 45, employment_income: 60_000, is_tax_unit_head: true, investment_in_529_plan_indv: 2_000}
+      child: {age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      a: {members: [filer], filing_status: SINGLE, investment_in_529_plan: 40_000}
+      b: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      one: {members: [filer], state_code: CO}
+      two: {members: [parent, child], state_code: CO}
+  output:
+    # min($40,000, 2 * $20,000) = $40,000.
+    co_collegeinvest_subtraction: [40_000, 2_000]

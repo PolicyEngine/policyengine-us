@@ -78,3 +78,45 @@
         state_code: SC
   output:
     sc_ccap_time_category: [FULL_TIME]
+
+- name: Protected full-time care keeps its rate category during a temporary reduction.
+  period: 2025-11
+  input:
+    state_code: {2025: SC}
+    childcare_hours_per_week: {2025: 10}
+    sc_ccap_protected_care_hours: {2025-11: 30}
+  output:
+    # The approved 30 hours exceed the 25-hour full-time threshold.
+    # November uses the 30-hour approval. December uses the current 10 hours.
+    sc_ccap_time_category: {2025-11: FULL_TIME, 2025-12: HALF_TIME}
+
+- name: Protected hours entered for the year apply in each month.
+  period: 2025-11
+  input:
+    state_code: {2025: SC}
+    childcare_hours_per_week: {2025: 10}
+    sc_ccap_protected_care_hours: {2025: 30}
+  output:
+    # Weekly hours are a level, so the year's 30 is not divided by 12.
+    sc_ccap_protected_care_hours: 30
+    sc_ccap_time_category: FULL_TIME
+
+- name: Another home's weekly hours do not hide a schedule by day.
+  period: 2025-11
+  input:
+    people:
+      by_week:
+        childcare_hours_per_week: {2025: 40}
+      by_day:
+        childcare_hours_per_day: {2025: 3}
+        childcare_days_per_week: {2025: 5}
+    households:
+      first:
+        members: [by_week]
+        state_code: {2025: SC}
+      second:
+        members: [by_day]
+        state_code: {2025: SC}
+  output:
+    # 3 * 5 = 15 hours are half time, whatever the first home enters.
+    sc_ccap_time_category: [FULL_TIME, HALF_TIME]

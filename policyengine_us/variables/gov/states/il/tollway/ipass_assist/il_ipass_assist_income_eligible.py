@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.irs_gross_income import (
-    irs_gross_income,
+    own_gross_income,
 )
 
 
@@ -31,8 +31,11 @@ class il_ipass_assist_income_eligible(Variable):
         # Each stored amount can be a fraction of a cent off, and stored gross
         # income has rounded the sum of the sources again. Add the sources up
         # in 64 bits instead, unless gross income doesn't come from them.
-        exact = irs_gross_income.formula(person, period, parameters)
-        from_sources = exact.astype(np.float32) == stored
+        own = own_gross_income(person, period, parameters)
+        exact = ~person("is_tax_unit_dependent", period) * own
+        from_sources = unrelated_nonfiler(person, period) | (
+            exact.astype(np.float32) == stored
+        )
         # Round each person's sum to the cent, so that errors don't add up.
         gross_income = spm_unit.sum(np.round(where(from_sources, exact, stored), 2))
         # Income must not exceed the limit, compared in whole cents.

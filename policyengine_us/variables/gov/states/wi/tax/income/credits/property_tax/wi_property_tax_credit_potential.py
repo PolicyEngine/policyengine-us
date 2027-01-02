@@ -32,7 +32,7 @@ class wi_property_tax_credit_potential(Variable):
         )
         ptax = add(tax_unit, period, ["real_estate_taxes"])
         p = parameters(period).gov.states.wi.tax.income.credits.property_tax
-        proptax = ptax + rent_property_taxes
+        proptax = max_(ptax, 0) + rent_property_taxes
         filing_status = tax_unit("filing_status", period)
         statuses = filing_status.possible_values
         married_head_of_household = tax_unit("wi_married_head_of_household", period)

@@ -1,0 +1,13 @@
+description: California disregards this share of the child support that a child applicant receives under the Medi-Cal 250 Percent Working Disabled Program.
+values:
+  2000-04-01: 0.3333333333333333
+
+metadata:
+  unit: /1
+  period: year
+  label: California 250 Percent Working Disabled Program child support disregard share
+  reference:
+    - title: Department of Health Services All County Welfare Directors Letter 00-16, Procedures, section VI.B.2(v), page 7 (PDF page 13)
+      href: https://www.dhcs.ca.gov/wp-content/uploads/2025/10/c00-16.pdf#page=13
+    - title: 20 CFR 416.1124(c)(11)
+      href: https://www.ecfr.gov/current/title-20/section-416.1124#p-416.1124(c)(11)

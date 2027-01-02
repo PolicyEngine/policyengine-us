@@ -103,6 +103,7 @@ def _situation(units, *, raise_tanf, add_person):
             "tax_units": {},
             "spm_units": {},
             "families": {},
+            "marital_units": {},
             "households": {},
         },
     )
@@ -120,6 +121,9 @@ def _situation(units, *, raise_tanf, add_person):
             members.append(name)
             tax_units.append([name])
         for k, tax_unit in enumerate(tax_units):
+            for name in tax_unit:
+                people[name]["is_tax_unit_head"] = name == tax_unit[0]
+                people[name]["is_tax_unit_spouse"] = False
             groups["tax_units"][f"tax_unit_{i}_{k}"] = {"members": tax_unit}
         tanf = unit["tanf"] + (unit["raise"] if raise_tanf else 0)
         groups["spm_units"][f"spm_unit_{i}"] = {
@@ -127,6 +131,10 @@ def _situation(units, *, raise_tanf, add_person):
             "tanf": {YEAR: tanf},
         }
         groups["families"][f"family_{i}"] = {"members": members}
+        # Nobody is married here. In a spouse case only the couple's income
+        # counts, which the la_general_relief YAML tests cover.
+        for name in members:
+            groups["marital_units"][f"marital_unit_{name}"] = {"members": [name]}
         groups["households"][f"household_{i}"] = {
             "members": members,
             "state_code": {YEAR: "CA"},

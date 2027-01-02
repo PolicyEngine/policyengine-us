@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mt.dhs.tanf.assistance_unit._mt_tanf_case import (
+    dependent_care,
+    outside_case,
+)
 
 
 class mt_tanf_dependent_care_deduction(Variable):
@@ -14,26 +18,5 @@ class mt_tanf_dependent_care_deduction(Variable):
     defined_for = StateCode.MT
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.mt.dhs.tanf.income.deductions.dependent_care
-        person = spm_unit.members
-
-        is_child = person("mt_tanf_eligible_child", period)
-        is_adult = person("is_adult", period.this_year)
-        is_incapable_of_self_care = person(
-            "is_incapable_of_self_care", period.this_year
-        )
-        # Mont. Admin. r. 37.78.406(2)(c) imposes no dependency requirement
-        # on the incapacitated adult, so an incapacitated spouse qualifies.
-        is_eligible_person = is_child | (is_adult & is_incapable_of_self_care)
-
-        # Per TANF manual 602-1, the disregard covers care for each minor
-        # child or incapacitated adult, so adult care expenses count too.
-        childcare_expenses = spm_unit("childcare_expenses", period)
-        adult_care_expenses = add(spm_unit, period, ["care_expenses"])
-        dependent_deduction_person = p.amount * is_eligible_person
-        total_dependent_deduction = spm_unit.sum(dependent_deduction_person)
-
-        return min_(
-            childcare_expenses + adult_care_expenses,
-            total_dependent_deduction,
-        )
+        outside, _ = outside_case(spm_unit.members, period, parameters)
+        return dependent_care(spm_unit, period, parameters, outside)

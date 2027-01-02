@@ -1,5 +1,9 @@
 description: The US limits catch-up pension contributions to individuals this age or older.
 values:
+  # The IRS table lists no catch-up contribution before 2002, so no age
+  # qualifies.
+  1999-01-01: .inf
+  2002-01-01: 50
   2004-01-01: 50
   2017-01-01: 50
   2021-01-01: 50
@@ -12,3 +16,9 @@ metadata:
     href: https://www.irs.gov/pub/irs-prior/p590a--2017.pdf#page=5
   - title: 26 CFR § 1.414(v)-1 - Catch-up contributions. (g)(3)(ii)
     href: https://www.law.cornell.edu/cfr/text/26/1.414(v)-1#g_3_ii
+  - title: Public Law 107-16, Section 631 (catch-up contributions from 2002)
+    href: https://www.govinfo.gov/content/pkg/PLAW-107publ16/pdf/PLAW-107publ16.pdf#page=76
+  - title: Public Law 107-147, Section 411(o)(7) and (x) (age test)
+    href: https://www.govinfo.gov/content/pkg/PLAW-107publ147/pdf/PLAW-107publ147.pdf#page=29
+  - title: "Cost-of-Living Adjustments for Retirement Items #page 6-7"
+    href: https://www.irs.gov/pub/irs-tege/cola-table.pdf#page=6

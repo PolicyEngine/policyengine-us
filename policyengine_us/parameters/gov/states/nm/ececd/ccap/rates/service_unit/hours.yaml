@@ -1,9 +1,8 @@
 description: New Mexico assigns children to these service units by average weekly hours of care under the Child Care Assistance Program.
-# Maps average hours of care per week to an nm_ccap_service_unit enum index:
-# 3 = PART_TIME_3 (7 or fewer hours), 1 = PART_TIME_1 (8-29 hours),
-# 0 = FULL_TIME (30 or more hours). PART_TIME_2 (index 2) is a split-custody /
-# two-provider arrangement (8-19 hours) that cannot be derived from hours
-# alone, so it is reachable only via explicit input, not from this bracket.
+# 0 = FULL_TIME, 1 = PART_TIME_1, and 3 = PART_TIME_3.
+# The full-time threshold is 30 hours before November 4, 2025, and 29 hours
+# from that date. PART_TIME_2 (index 2) requires a split-custody or two-provider
+# arrangement and is reachable only via explicit input.
 metadata:
   type: single_amount
   threshold_unit: hour
@@ -13,6 +12,10 @@ metadata:
   reference:
     - title: ECECD Child Care Assistance Rates, Definitions (Effective August 2023)
       href: https://www.nmececd.org/wp-content/uploads/2024/05/Cost-Model-Reimbursement-Rate-Flyer-English-and-Spanish-Revised-May-2024.pdf#page=1
+    - title: 8.9.3.17(E) NMAC, Units of service (effective November 4, 2025)
+      href: https://www.nmececd.org/wp-content/uploads/2025/11/8.9.3_integrated_FULL-TEXT.pdf#page=16
+    - title: 8.9.3.19(E) NMAC, Units of service (effective September 9, 2026)
+      href: https://prod-rf-lambda.rtssaas.com/PublicFiles/d89c47bd0d70402dba89b03a22bda6d1/b0e207a9-a1a3-412d-9660-0a6e925f6f25/8.9.3.pdf#page=18
 
 brackets:
   - threshold:
@@ -25,5 +28,6 @@ brackets:
       2023-08-01: 1
   - threshold:
       2023-08-01: 30
+      2025-11-04: 29
     amount:
       2023-08-01: 0

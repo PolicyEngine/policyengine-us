@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.doe.high_efficiency_electric_home_rebate._home_cap import (
+    within_home_cap,
+)
 
 
 class capped_heat_pump_water_heater_rebate(Variable):
@@ -17,4 +20,4 @@ class capped_heat_pump_water_heater_rebate(Variable):
         cap = parameters(
             period
         ).gov.doe.high_efficiency_electric_home_rebate.cap.heat_pump_water_heater
-        return min_(expenditures * percent_covered, cap)
+        return within_home_cap(tax_unit, min_(expenditures * percent_covered, cap), cap)

@@ -73,6 +73,7 @@ def cost_share_and_payment(annual_income, annual_charge):
 @example(annual_income=FPG, annual_charge=18_720)
 @example(annual_income=FPG + 1, annual_charge=18_720)
 @example(annual_income=FPG * 138 // 100, annual_charge=18_720)
+@example(annual_income=29_200, annual_charge=18_720)
 @example(annual_income=FPG * 138 // 100 + 1, annual_charge=18_720)
 @example(annual_income=48_000, annual_charge=18_720)
 @example(annual_income=80_000, annual_charge=1_000)

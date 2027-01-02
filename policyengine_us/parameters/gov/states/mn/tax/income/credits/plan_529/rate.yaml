@@ -1,0 +1,9 @@
+description: Minnesota credits this share of 529 plan contributions.
+values:
+  2017-01-01: 0.5
+metadata:
+  unit: /1
+  label: Minnesota 529 contribution credit rate
+  reference:
+    - title: Minnesota Statutes 290.0684, subd. 2
+      href: https://www.revisor.mn.gov/statutes/cite/290.0684#stat.290.0684.2

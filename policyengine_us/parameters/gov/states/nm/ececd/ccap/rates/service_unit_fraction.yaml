@@ -2,6 +2,8 @@ description: New Mexico multiplies the full-time provider rate by this fraction 
 # Per the rate flyer service-unit definitions: Full time (30+ hrs/wk) pays
 # 100% of the full-time rate, Part time 1 (8-29 hrs/wk) 75%, Part time 2
 # (split custody, 8-19 hrs/wk) 50%, and Part time 3 (7 or fewer hrs/wk) 25%.
+# From December 2025, the state's own part-time and wrap-around rates replace
+# the fractions for the children named in nm_ccap_monthly_rate.
 metadata:
   propagate_metadata_to_children: true
   unit: /1

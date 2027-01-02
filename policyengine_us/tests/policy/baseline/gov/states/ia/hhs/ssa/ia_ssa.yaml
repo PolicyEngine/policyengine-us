@@ -1136,15 +1136,124 @@
         state_code:
           2026: IA
   output:
-    # SSI countable income 1,500 - 20 = 1,480 exceeds 994, so SSI is 0.
-    # Iowa: 1,500 - 500 one-third exclusion = 1,000; participation 1,000 - 994 = 6.
-    # Federal SSI does not yet apply 20 CFR 416.1124(c)(11) (issue 10242). Once
-    # it does, SSI is 994 - (1,000 - 20) = 14, participation
-    # 1,000 + 14 - 994 = 20 and ia_ssa 380.
-    ssi: [0, 0]
-    ia_ssa_care_countable_income: [0, 1_000]
-    ia_ssa_ihhrc_participation: [0, 6]
-    ia_ssa: [0, 394]
+    # 20 CFR 416.1124(c)(11) and Iowa both leave out one-third: 1,500 - 500 =
+    # 1,000. SSI is 994 - (1,000 - 20) = 14.
+    # 6-B p.49 counts "all income received by the child", so SSI too:
+    # participation 1,000 + 14 - 994 = 20 and ia_ssa 400 - 20 = 380. The
+    # manual's example leaves SSI out and stops at 1,000 - 994 = 6.
+    ssi: [0, 14]
+    ia_ssa_care_countable_income: [0, 1_014]
+    ia_ssa_ihhrc_participation: [0, 20]
+    ia_ssa: [0, 380]
+
+- name: Case 46c, the SSI that the one-third exclusion brings counts toward the cost of care.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2026: 40
+        person_id:
+          2026: 1
+      person2:
+        age:
+          2026: 10
+        person_id:
+          2026: 2
+        parent_1_id:
+          2026: 1
+        child_support_received:
+          2026: 17_928
+        ia_ssa_category: IN_HOME_CARE
+        ia_ssa_ihhrc_monthly_cost: 400
+        meets_ssi_disability_criteria:
+          2026: true
+    marital_units:
+      parent:
+        members: [person1]
+      child:
+        members: [person2]
+    families:
+      family:
+        members: [person1, person2]
+    tax_units:
+      family:
+        members: [person1, person2]
+    spm_units:
+      unit:
+        members: [person1, person2]
+    households:
+      home:
+        members: [person1, person2]
+        state_code:
+          2026: IA
+  output:
+    # $1,494 of child support a month less one-third is $996.
+    # SSI is $994 - ($996 - $20) = $18.
+    # 441 IAC 177.8(2)"a": "all income remaining after excluding the amounts
+    # identified in" 177.2(1)"f" and "g" is client participation. 6-B p.45 (PDF
+    # page 49): "count all income received by the child". The manual counts an
+    # SSI payment as income: Ms. A's $471 on p.39 (PDF page 43).
+    # $996 + $18 - $994 = $20, and $400 - $20 = $380 a month, $4,560 a year.
+    ssi: [0, 18]
+    ia_ssa_care_countable_income: [0, 1_014]
+    ia_ssa_ihhrc_participation: [0, 20]
+    ia_ssa: [0, 380]
+
+- name: Case 46b, SSI and Iowa both leave out one-third of a student's child support.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2026: 45
+        person_id:
+          2026: 1
+      person2:
+        age:
+          2026: 19
+        person_id:
+          2026: 2
+        parent_1_id:
+          2026: 1
+        # The other parent, who isn't in the household.
+        parent_2_id:
+          2026: 3
+        is_full_time_student:
+          2026: true
+        child_support_received:
+          2026: 6_000
+        ia_ssa_category: IN_HOME_CARE
+        ia_ssa_ihhrc_monthly_cost: 400
+        meets_ssi_disability_criteria:
+          2026: true
+    marital_units:
+      parent:
+        members: [person1]
+      child:
+        members: [person2]
+    families:
+      family:
+        members: [person1, person2]
+    tax_units:
+      family:
+        members: [person1, person2]
+    spm_units:
+      unit:
+        members: [person1, person2]
+    households:
+      home:
+        members: [person1, person2]
+        state_code:
+          2026: IA
+  output:
+    # 20 CFR 416.1856(a)(2): a student under 22 is a child. $500 x 2/3 =
+    # $333.33, and $994 - ($333.33 - $20) = $680.67.
+    ssi: [0, 680.67]
+    # $333.33 + $680.67
+    ia_ssa_care_countable_income: [0, 1_014]
 
 # Iowa Code 249.3(4)(g): income "of at least one hundred twenty percent of the
 # federal poverty level" (441 IAC 51.7(6) and 6-B p.77 say "exceed"; the model
@@ -2958,10 +3067,10 @@
     # pension is neither combined nor deemed (the spouse is aged, so at home
     # the couple's income would be combined: 2,106, below the two-person
     # 2,164). person1's own income is (3,277 - 20 - 65) / 2 = 1,596, at least
-    # the one-person 1,596. person2's 2,106 comes from SSI's federal deeming,
-    # which does not yet apply 20 CFR 416.1163(f)(5) (issue 10455).
+    # the one-person 1,596. person2 is on the $30 rate, so person1's wages are
+    # not deemed to them (20 CFR 416.1163(f)(5)): 520 - 20 = 500, with no SSI.
     ia_ssa_smme_spousal_deeming_applies: [false, false]
-    ia_ssa_smme_countable_income: [1_596, 2_106]
+    ia_ssa_smme_countable_income: [1_596, 500]
     ia_ssa: [1, 0]
 
 - name: Case 97, an aged spouse is not an ineligible spouse, so an SMME applicant working above the SGA level is budgeted as a couple.
@@ -4213,3 +4322,107 @@
     ia_ssa_eligible: [true, true]
     ia_ssa_care_countable_income: [994, 994]
     ia_ssa: [1_192.57, 1_192.57]
+
+- name: Case 122, January 2017 blind recipient with a dependent.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: IA
+    age: 70
+    is_blind: true
+    ia_ssa_category: DEPENDENT_PERSON
+  output:
+    # 441 IAC 52.1(2)(c), $1,136 standard less $735 federal SSI.
+    ia_ssa: 401
+
+- name: Case 123, January 2018 residential care maximum and personal allowance.
+  period: 2018-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: IA
+    age: 70
+    ia_ssa_category: RESIDENTIAL_CARE
+  output:
+    # 441 IAC 52.1(3), $30.60 x 31 days less ($750 SSI - $99 allowance).
+    ia_ssa: 297.6
+
+- name: Case 124, January 2022 dependent-person rate.
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: IA
+    age: 70
+    ia_ssa_category: DEPENDENT_PERSON
+  output:
+    # POMS SI 01415.054 F.2.a, OS C total $1,277 less $841 federal SSI.
+    ia_ssa: 436
+
+- name: Case 125, Iowa residential care maximum and personal allowance from 2020 through 2022.
+  period: 2020-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2020: IA, 2021: IA, 2022: IA}
+    age: {2020: 70, 2021: 71, 2022: 72}
+    ia_ssa_category:
+      2020-01: RESIDENTIAL_CARE
+      2021-01: RESIDENTIAL_CARE
+      2022-01: RESIDENTIAL_CARE
+  output:
+    ssi: {2020-01: 783, 2021-01: 794, 2022-01: 841}
+    ia_ssa:
+      # Iowa DHS Manual 6-B, pp. 67 and 78, $31.66 x 31 days less ($783 - $104).
+      2020-01: 302.46
+      # Iowa DHS January 2021 standards, $32.01 x 31 days less ($794 - $106).
+      2021-01: 304.31
+      # Iowa DHS Manual 6-B, pp. 67 and 78, $33.53 x 31 days less ($841 - $111).
+      2022-01: 309.43
+
+- name: Case 126, the January 2021 residential allowance also applies below the daily ceiling.
+  period: 2021-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: IA
+    age: 70
+    ia_ssa_category: RESIDENTIAL_CARE
+    ia_ssa_rcf_daily_rate: 30
+  output:
+    # $30 x 31 days less the resident contribution of $794 SSI minus $106.
+    ia_ssa: 242
+
+- name: Case 46 with the parent holding the child's support for in-home care.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        person_id: {2026: 1}
+        child_support_received: {2026: 18_000}
+      child:
+        age: {2026: 10}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+        child_support_for_beneficiary: {2026: 18_000}
+        ia_ssa_category: IN_HOME_CARE
+        ia_ssa_ihhrc_monthly_cost: 400
+        is_disabled: {2026: true}
+        meets_ssi_disability_criteria: {2026: true}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+    families:
+      family: {members: [parent, child]}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2026: IA}}
+  output:
+    # SSI pays $994 - ($1,500 - $500 - $20) = $14.
+    ssi: [0, 14]
+    # Iowa counts $1,500 - $500 + $14 once. The child pays $1,014 - $994
+    # toward the $400 cost, leaving $400 - $20 = $380 for Iowa.
+    ia_ssa_care_countable_income: [0, 1_014]
+    ia_ssa_ihhrc_participation: [0, 20]
+    ia_ssa: [0, 380]

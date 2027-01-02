@@ -38,10 +38,10 @@ class mo_qualified_health_insurance_premiums(Variable):
         "premiums withheld from railroad retirement annuities. "
         "Premium inputs follow "
         "payer attribution: record a person's premiums on the person who paid "
-        "them, including all parent-paid family coverage on the parent. Each "
-        "person's SE deduction exclusion is capped at that person's premiums. "
-        "Filers' person deductions are limited to the actual tax-unit federal "
-        "deduction; dependents retain their own deductions. "
+        "them, including all parent-paid family coverage on the parent. "
+        "Form 5695 pools the premiums of the taxpayer and spouse. Each "
+        "filer's SE deduction exclusion is capped at their own premiums, and "
+        "their deductions are limited to the actual tax-unit federal deduction. "
         "A supplied tax-unit SE deduction without corresponding person "
         "deductions is allocated across the filers' remaining premiums. "
         "Form 5695's federal medical deduction ratio is rounded to a whole "
@@ -52,17 +52,19 @@ class mo_qualified_health_insurance_premiums(Variable):
 
     def formula(person, period, parameters):
         tax_unit = person.tax_unit
-        person_premiums = max_(
-            person("medical_expense_health_insurance_premiums", period), 0
-        )
-        person_se_ald = max_(
-            person("self_employed_health_insurance_ald_person", period), 0
-        )
+        # RSMo 143.121.7(1) counts what the taxpayer paid. Form 5695 lines 4-8
+        # pool the payments of the taxpayer and spouse.
         filer = not_(person("is_tax_unit_dependent", period))
+        person_premiums = (
+            max_(person("medical_expense_health_insurance_premiums", period), 0) * filer
+        )
+        person_se_ald = (
+            max_(person("self_employed_health_insurance_ald_person", period), 0) * filer
+        )
         tax_unit_se_ald = max_(
             tax_unit("self_employed_health_insurance_ald", period), 0
         )
-        filers_person_se_ald = tax_unit.sum(person_se_ald * filer)
+        filers_person_se_ald = tax_unit.sum(person_se_ald)
         # A supplied unit deduction can be smaller than the modeled personal
         # deductions. Respect the actual amount claimed on the filers' return.
         filer_scale = np.divide(
@@ -71,7 +73,7 @@ class mo_qualified_health_insurance_premiums(Variable):
             out=np.zeros_like(filers_person_se_ald),
             where=filers_person_se_ald > 0,
         )
-        attributed_se_ald = where(filer, person_se_ald * filer_scale, person_se_ald)
+        attributed_se_ald = person_se_ald * filer_scale
         # MO-1040 instructions, page 15, exclude federally deducted premiums
         # from Form 5695's pool before applying its Schedule A overlap ratio.
         person_eligible_premiums = max_(person_premiums - attributed_se_ald, 0)
@@ -79,12 +81,11 @@ class mo_qualified_health_insurance_premiums(Variable):
         # person ALDs, so an unmatched payer's deduction cannot consume another
         # person's premiums merely because its own exclusion was capped.
         unattributed_ald = max_(tax_unit_se_ald - filers_person_se_ald, 0)
-        filer_premiums = person_eligible_premiums * filer
-        tax_unit_filer_premiums = tax_unit.sum(filer_premiums)
+        tax_unit_filer_premiums = tax_unit.sum(person_eligible_premiums)
         unattributed_share = np.divide(
-            filer_premiums,
+            person_eligible_premiums,
             tax_unit_filer_premiums,
-            out=np.zeros_like(filer_premiums),
+            out=np.zeros_like(person_eligible_premiums),
             where=tax_unit_filer_premiums > 0,
         )
         person_eligible_premiums -= unattributed_share * min_(
@@ -142,7 +143,7 @@ class mo_qualified_health_insurance_premiums(Variable):
         remaining_premiums = max_(tax_unit_premiums * (1 - rounded_ratio), 0)
 
         # Lines 16-17 cap the unit's subtraction at federal taxable income,
-        # then allocate it by each person's share of the qualifying premiums.
+        # then allocate it by each filer's share of the qualifying premiums.
         person_share = np.divide(
             qualifying_premiums,
             tax_unit_premiums,

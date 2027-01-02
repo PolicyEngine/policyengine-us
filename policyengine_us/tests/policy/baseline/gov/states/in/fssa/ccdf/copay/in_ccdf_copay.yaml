@@ -1,11 +1,11 @@
 # Tests for in_ccdf_copay (SPMUnit, MONTH, USD) — the monthly copay.
 # Weekly copay = monthly countable income (floored at 0) * fee factor, where
-# the fee factor is the new-enrollee (Year 1-3) tier keyed on income as a
-# ratio of the federal poverty guideline; the variable converts the weekly
-# copay to monthly (* 52 / 12). $0 at or below 100% FPL.
+# the fee factor is from the Year 1-3 tier. The earlier cases use the FPG
+# ratio to select the band. Convert the weekly copay to monthly (* 52 / 12).
 # Policy Manual Section 2.6; 2026 Sliding Fee Schedule.
 # defined_for = in_ccdf_eligible, so each unit is a fully eligible family
-# (working parent, dependent citizen child). 2-person FPG 2026 = 21,640/yr.
+# (working parent, dependent citizen child). January 2026 still uses the 2025
+# guideline: 2-person FPG = 21,150/yr.
 
 - name: Case 1, income at 100% FPL, zero copay.
   period: 2026-01
@@ -14,7 +14,7 @@
     people:
       person1:
         age: 35
-        employment_income: 21_640  # exactly 100% FPL
+        employment_income: 21_150  # exactly 100% FPL
       person2:
         age: 5
         is_tax_unit_dependent: true
@@ -29,7 +29,7 @@
     # <= 100% FPL bracket fee factor is 0.
     in_ccdf_copay: 0
 
-- name: Case 2, income about 105% FPL, 0.0116 factor.
+- name: Case 2, income about 107% FPL, 0.0116 factor.
   period: 2026-01
   absolute_error_margin: 0.1
   input:
@@ -48,11 +48,11 @@
         members: [person1, person2]
         state_code: IN
   output:
-    # income 1,893.33/mo, ratio ~1.05 -> factor 0.0116
+    # income 1,893.33/mo, ratio ~1.07 -> factor 0.0116
     # 1,893.33 * 0.0116 = 21.96/week -> 21.96 * 52/12 = 95.17/month
     in_ccdf_copay: 95.17
 
-- name: Case 3, income about 115% FPL, 0.0140 factor.
+- name: Case 3, income about 118% FPL, 0.0140 factor.
   period: 2026-01
   absolute_error_margin: 0.1
   input:
@@ -71,11 +71,11 @@
         members: [person1, person2]
         state_code: IN
   output:
-    # income 2,073.67/mo, ratio ~1.15 -> factor 0.0140
+    # income 2,073.67/mo, ratio ~1.18 -> factor 0.0140
     # 2,073.67 * 0.0140 = 29.03/week -> 29.03 * 52/12 = 125.80/month
     in_ccdf_copay: 125.80
 
-- name: Case 4, income about 125% FPL, 0.0163 factor.
+- name: Case 4, income about 128% FPL, 0.0163 factor.
   period: 2026-01
   absolute_error_margin: 0.1
   input:
@@ -94,7 +94,7 @@
         members: [person1, person2]
         state_code: IN
   output:
-    # income 2,254.17/mo, ratio ~1.25 -> factor 0.0163
+    # income 2,254.17/mo, ratio ~1.28 -> factor 0.0163
     # 2,254.17 * 0.0163 = 36.74/week -> 36.74 * 52/12 = 159.22/month
     in_ccdf_copay: 159.22
 
@@ -128,7 +128,7 @@
     # Countable income is negative; floored at 0 before the multiply.
     in_ccdf_copay: 0
 
-# --- 100% FPL copay-zero cutoff boundary (2-person FPG 2026 = 21,640/yr) ---
+# --- 100% FPL copay-zero cutoff boundary (2-person FPG in January 2026 = 21,150/yr) ---
 # The first non-zero fee-factor bracket starts above 100% FPL (threshold 1.0001
 # of FPG), so income at or below 100% FPL yields a zero copay.
 
@@ -139,7 +139,7 @@
     people:
       person1:
         age: 35
-        employment_income: 21_628  # just below 100% FPL (21,640)
+        employment_income: 21_138  # just below 100% FPL (21,150)
       person2:
         age: 5
         is_tax_unit_dependent: true
@@ -161,7 +161,7 @@
     people:
       person1:
         age: 35
-        employment_income: 21_900  # 1,825/mo, ratio ~1.012 FPL
+        employment_income: 21_900  # 1,825/mo, ratio ~1.035 FPL
       person2:
         age: 5
         is_tax_unit_dependent: true
@@ -177,14 +177,9 @@
     # 1,825 * 0.0116 = 21.17/week -> 21.17 * 52/12 = 91.74/month
     in_ccdf_copay: 91.74
 
-# --- Operative fee-schedule era (effective 2026-04-05) ---
-# The fee_factor parameter starts 2026-04-05, so the 2026-01 cases above back-
-# extrapolate it. This case runs at 2027-01 to exercise the schedule as the
-# live (forward) value. The 2027 2-person FPG is uprated to 22,147.39, so the
-# ratio falls from ~1.05 to ~1.026 — still inside the 101-109% bracket (0.0116) —
-# and since the copay multiplies income (not FPG), the expected value is unchanged.
+# The schedule effective April 5, 2026 applies to monthly periods starting in May.
 
-- name: Case 8, operative era at 2027-01, about 105% FPL, 0.0116 factor.
+- name: Case 8, the April 2026 schedule carries forward to January 2027.
   period: 2027-01
   absolute_error_margin: 0.1
   input:
@@ -203,6 +198,490 @@
         members: [person1, person2]
         state_code: IN
   output:
-    # income 1,893.33/mo, ratio ~1.026 -> factor 0.0116
-    # 1,893.33 * 0.0116 = 21.96/week -> 21.96 * 52/12 = 95.17/month
+    # The two-person $1,804 band applies to $1,893.33/month.
+    # $1,893.33 * 0.0116 * 52 / 12 = $95.17/month.
     in_ccdf_copay: 95.17
+
+- name: Two-person family at the last dollar of the first paid band.
+  period: 2026-05
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age:
+          2026: 35
+        employment_income:
+          2026: 23_592
+      child:
+        age:
+          2026: 5
+        is_tax_unit_dependent:
+          2026: true
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: IN
+  output:
+    # $23,592 / 12 = $1,966. April starts before the April 5 change.
+    # April still uses the 2025 guideline: $1,966 / ($21,150 / 12) = 1.115, above
+    # 1.0901, so $1,966 * 0.014 * 52 / 12 = $119.27.
+    # May: the $1,804-$1,966 band gives $1,966 * 0.0116 * 52 / 12 = $98.82.
+    in_ccdf_copay:
+      2026-04: 119.27
+      2026-05: 98.82
+
+- name: Three-person family one dollar below the first paid band.
+  period: 2026-05
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age:
+          2026: 35
+        employment_income:
+          2026: 27_324
+      child_1:
+        age:
+          2026: 5
+        is_tax_unit_dependent:
+          2026: true
+      child_2:
+        age:
+          2026: 7
+        is_tax_unit_dependent:
+          2026: true
+    spm_units:
+      family:
+        members: [parent, child_1, child_2]
+    households:
+      household:
+        members: [parent, child_1, child_2]
+        state_code:
+          2026: IN
+  output:
+    # $27,324 / 12 = $2,277, below the three-person first paid band at $2,278.
+    # $2,277 * 0 * 52 / 12 = $0/month.
+    in_ccdf_eligible: true
+    in_ccdf_copay: 0
+
+- name: Two-person family at the start of the second paid band in 2027.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age:
+          2027: 35
+        employment_income:
+          2027: 23_604
+      child:
+        age:
+          2027: 5
+        is_tax_unit_dependent:
+          2027: true
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2027: IN
+  output:
+    # $23,604 / 12 = $1,967, at the start of the two-person second paid band.
+    # $1,967 * 0.0140 * 52 / 12 = $119.33/month.
+    in_ccdf_copay: 119.33
+
+- name: Year 4 authorization at the top of the first paid band.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: IN}
+    spm_unit_size: {2026: 2}
+    in_ccdf_eligible: true
+    is_in_ccdf_enrolled: true
+    in_ccdf_program_year: 4
+    in_ccdf_countable_income: 1966
+  output:
+    # Year 4 first paid band: $1,966 * 0.0140 * 52 / 12 = $119.27.
+    in_ccdf_copay: 119.27
+
+- name: Later program years use their published factors, including Year 10+.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: [IN, IN, IN, IN, IN, IN, IN]}
+    spm_unit_size: {2026: [2, 2, 2, 2, 2, 2, 2]}
+    in_ccdf_eligible: [true, true, true, true, true, true, true]
+    in_ccdf_program_year: [5, 6, 7, 8, 9, 10, 11]
+    in_ccdf_countable_income: [1967, 1967, 1967, 1967, 1967, 1967, 1967]
+  output:
+    # Each result is $1,967 * the second paid band factor * 52 / 12.
+    # Years 5–10+ use 0.0186, 0.0209, 0.0233, 0.0256, 0.0279 and 0.0302.
+    in_ccdf_copay: [158.54, 178.14, 198.60, 218.21, 237.81, 257.41, 257.41]
+
+- name: Year 1 to 3 family crosses a band during the same authorization.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: IN, 2027: IN}
+    spm_unit_size: {2026: 2, 2027: 2}
+    in_ccdf_eligible: {2026-11: true, 2026-12: true, 2027-01: true}
+    is_in_ccdf_enrolled: {2026-11: true, 2026-12: true, 2027-01: true}
+    in_ccdf_copay_assessment_date:
+      2026-12: "2026-11-15"
+      2027-01: "2026-11-15"
+    in_ccdf_countable_income: {2026-11: 1966, 2026-12: 1967, 2027-01: 1803}
+  output:
+    # November assessment: $1,966 * 0.0116 * 52 / 12 = $98.82.
+    # At a new assessment, December would be $1,967 * 0.0140 * 52 / 12
+    # = $119.33, and January would be $1,803 * 0 = $0.
+    in_ccdf_copay: {2026-11: 98.82, 2026-12: 98.82, 2027-01: 98.82}
+
+- name: Family-size boundaries, unavailable bands and size-21 fallback.
+  period: 2026-05
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: [IN, IN, IN, IN]}
+    spm_unit_size: {2026: [1, 9, 20, 21]}
+    in_ccdf_eligible: [true, true, true, true]
+    in_ccdf_countable_income: [1331, 10400, 12183, 11300]
+  output:
+    # Sizes 1, 9 and 20: multiply $1,331, $10,400 and $12,183 by their
+    # respective factors (0.0116, 0.0372 and 0.0163) and by 52 / 12.
+    # Size 21: the FPG ratio $11,300 / ($129,560 / 12) is about 1.047.
+    # Its legacy fee is $11,300 * 0.0116 * 52 / 12 = $568.01.
+    in_ccdf_copay: [66.90, 1676.48, 860.53, 568.01]
+
+# --- Printed band tops ---
+# The schedule prints whole dollars. A family at a band's top takes that band's factor
+# and a dollar more takes the next one.
+
+- name: Case 9, two people at the 2025 schedule's 100% top, a dollar above it and at the new-applicant limit.
+  period: 2025-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: {2025: 35}, employment_income: {2025: 21_156}}  # $1,763 a month
+      child1: {age: {2025: 5}, is_tax_unit_dependent: {2025: true}}
+      parent2: {age: {2025: 35}, employment_income: {2025: 21_168}}  # $1,764 a month
+      child2: {age: {2025: 5}, is_tax_unit_dependent: {2025: true}}
+      parent3: {age: {2025: 35}, employment_income: {2025: 31_728}}  # $2,644 a month
+      child3: {age: {2025: 5}, is_tax_unit_dependent: {2025: true}}
+    tax_units:
+      tax_unit1: {members: [parent1, child1]}
+      tax_unit2: {members: [parent2, child2]}
+      tax_unit3: {members: [parent3, child3]}
+    families:
+      family1: {members: [parent1, child1]}
+      family2: {members: [parent2, child2]}
+      family3: {members: [parent3, child3]}
+    spm_units:
+      spm_unit1: {members: [parent1, child1]}
+      spm_unit2: {members: [parent2, child2]}
+      spm_unit3: {members: [parent3, child3]}
+    marital_units:
+      marital_unit1: {members: [parent1]}
+      child_marital_unit1: {members: [child1]}
+      marital_unit2: {members: [parent2]}
+      child_marital_unit2: {members: [child2]}
+      marital_unit3: {members: [parent3]}
+      child_marital_unit3: {members: [child3]}
+    households:
+      household1: {members: [parent1, child1], state_code: {2025: IN}}
+      household2: {members: [parent2, child2], state_code: {2025: IN}}
+      household3: {members: [parent3, child3], state_code: {2025: IN}}
+  output:
+    # Schedule effective March 23, 2025, two people: $0-1,763 at 0, $1,764-1,921 at 0.0116
+    # and $2,469-2,644 at 0.0186.
+    # 1,764 * 0.0116 * 52/12 = 88.67 and 2,644 * 0.0186 * 52/12 = 213.11.
+    in_ccdf_income_eligible: [true, true, true]
+    in_ccdf_copay: [0, 88.67, 213.11]
+
+- name: Case 10, two people at the 2026 schedule's 109% top and a dollar above it.
+  period: 2026-05
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: {2026: 35}, employment_income: {2026: 23_592}}  # $1,966 a month
+      child1: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+      parent2: {age: {2026: 35}, employment_income: {2026: 23_604}}  # $1,967 a month
+      child2: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      tax_unit1: {members: [parent1, child1]}
+      tax_unit2: {members: [parent2, child2]}
+    families:
+      family1: {members: [parent1, child1]}
+      family2: {members: [parent2, child2]}
+    spm_units:
+      spm_unit1: {members: [parent1, child1]}
+      spm_unit2: {members: [parent2, child2]}
+    marital_units:
+      marital_unit1: {members: [parent1]}
+      child_marital_unit1: {members: [child1]}
+      marital_unit2: {members: [parent2]}
+      child_marital_unit2: {members: [child2]}
+    households:
+      household1: {members: [parent1, child1], state_code: {2026: IN}}
+      household2: {members: [parent2, child2], state_code: {2026: IN}}
+  output:
+    # Schedule effective April 5, 2026, two people: $1,804-1,966 at 0.0116 and
+    # $1,967-2,128 at 0.0140.
+    # 1,966 * 0.0116 * 52/12 = 98.82 and 1,967 * 0.0140 * 52/12 = 119.33.
+    in_ccdf_copay: [98.82, 119.33]
+
+- name: Case 11, two people 99 cents above the 2026 schedule's 109% top.
+  period: 2026-05
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 35}, employment_income: {2026: 23_603.88}}  # $1,966.99 a month
+      child: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      spm_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: {2026: IN}}
+  output:
+    # The next row starts at $1,967, so the factor is still 0.0116.
+    # 1,966.99 * 0.0116 * 52/12 = 98.87.
+    in_ccdf_copay: 98.87
+
+- name: April assessment day and tier govern April through December.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [IN, IN, IN, IN, IN]
+    spm_unit_size: [2, 2, 2, 2, 2]
+    in_ccdf_eligible:
+      2026-01: &off [false, false, false, false, false]
+      2026-02: *off
+      2026-03: *off
+      2026-04: &on [true, true, true, true, true]
+      2026-05: *on
+      2026-06: *on
+      2026-07: *on
+      2026-08: *on
+      2026-09: *on
+      2026-10: *on
+      2026-11: *on
+      2026-12: *on
+    in_ccdf_program_year:
+      2026-04: [1, 1, 1, 1, 7]
+    in_ccdf_copay_assessment_date:
+      2026-04: &dates ["2026-04-04", "2026-04-05", "2026-04-06", "2026-04-30", "2026-04-05"]
+      2026-05: *dates
+      2026-06: *dates
+      2026-07: *dates
+      2026-08: *dates
+      2026-09: *dates
+      2026-10: *dates
+      2026-11: *dates
+      2026-12: *dates
+    in_ccdf_countable_income:
+      2026-04: [1966, 1966, 1966, 1966, 1900]
+      2026-05: &later [1800, 1800, 1800, 1800, 2300]
+      2026-06: *later
+      2026-07: *later
+      2026-08: *later
+      2026-09: *later
+      2026-10: *later
+      2026-11: *later
+      2026-12: *later
+  output:
+    # 39 weeks at 1966 * 0.014 before April 5, then 1966 * 0.0116.
+    # Year 7 uses 1900 * 0.0209 * 39. Whole weekly dollars give 897 and 1560.
+    in_ccdf_copay: [1073.44, 889.42, 889.42, 889.42, 1548.69]
+
+- name: May without a date or program year uses the first tier.
+  period: 2026-05
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: IN}
+    spm_unit_size: {2026: 2}
+    in_ccdf_eligible: true
+    in_ccdf_countable_income: 1966
+  output:
+    in_ccdf_copay: 98.82
+
+- name: May tiers and a June decrease with and without a held fee.
+  period: 2026-05
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: [IN, IN, IN, IN]}
+    spm_unit_size: {2026: [2, 2, 2, 2]}
+    in_ccdf_eligible: {2026-05: [true, true, true, true], 2026-06: [true, true, true, true]}
+    in_ccdf_program_year: {2026-05: [1, 4, 1, 1], 2026-06: [1, 1, 1, 1]}
+    in_ccdf_countable_income:
+      2026-05: [1966, 1966, 1967, 1967]
+      2026-06: [1966, 1966, 1966, 1966]
+    in_ccdf_copay_assessment_date:
+      2026-06: ["9999-12-31", "9999-12-31", "2026-05-01", "9999-12-31"]
+  output:
+    # 1966 * (0.0116 or 0.014) * 52/12. The held fee uses 1967 * 0.014.
+    in_ccdf_copay:
+      2026-05: [98.82, 119.27, 119.33, 119.33]
+      2026-06: [98.82, 98.82, 119.33, 98.82]
+
+- name: November authorization with and without prior Indiana facts or a reported fee.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {}
+      b: {}
+      c: {}
+    households:
+      ha: {members: [a], state_code: {2026: IN}}
+      hb: {members: [b], state_code: {2026: IN}}
+      hc: {members: [c], state_code: {2025: IN, 2026: IN}}
+    tax_units:
+      ta: {members: [a]}
+      tb: {members: [b]}
+      tc: {members: [c]}
+    families:
+      fa: {members: [a]}
+      fb: {members: [b]}
+      fc: {members: [c]}
+    marital_units:
+      ma: {members: [a]}
+      mb: {members: [b]}
+      mc: {members: [c]}
+    spm_units:
+      reported:
+        members: [a]
+        spm_unit_size: {2026: 2}
+        in_ccdf_eligible: &eligible {2026: true}
+        in_ccdf_countable_income: &income {2026: 24000}
+        in_ccdf_copay_assessment_date: &prior {2026: "2025-11-01"}
+        in_ccdf_copay_at_assessment:
+          2026-05: 121.333333
+          2026-06: 121.333333
+          2026-07: 121.333333
+          2026-08: 121.333333
+          2026-09: 121.333333
+          2026-10: 121.333333
+          2026-11: 121.333333
+          2026-12: 121.333333
+      missing:
+        members: [b]
+        spm_unit_size: {2026: 2}
+        in_ccdf_eligible: *eligible
+        in_ccdf_countable_income: *income
+        in_ccdf_copay_assessment_date: *prior
+      recorded:
+        members: [c]
+        spm_unit_size: {2025: 2, 2026: 2}
+        in_ccdf_eligible: *eligible
+        in_ccdf_countable_income: {2025-11: 2000, 2026: 24000}
+        in_ccdf_copay_assessment_date: *prior
+  output:
+    # 2000 * 0.014 = 28 weekly. Four months without the record, 52 weeks otherwise.
+    in_ccdf_copay: [1456, 485.33, 1456]
+
+- name: A reported zero and a recorded free authorization both stay free.
+  period: 2026-05
+  input:
+    state_code: {2025: [CA, IN, IN], 2026: [IN, IN, IN]}
+    spm_unit_size: {2025: [0, 2, 2], 2026: [2, 2, 2]}
+    in_ccdf_eligible: [true, true, true]
+    in_ccdf_copay_assessment_date: ["2025-11-01", "2025-11-01", "2025-11-01"]
+    in_ccdf_countable_income: {2025-11: [0, 0, 2000], 2026-05: [2000, 2000, 2000]}
+    in_ccdf_copay_at_assessment: {2026-05: [0, 120, 120]}
+  output:
+    in_ccdf_copay: [0, 0, 121.333333]
+  absolute_error_margin: 0.01
+
+- name: Estimated bands begin one whole dollar above the later guideline.
+  period: 2028-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2028: [IN, IN, IN, IN, IN]}
+    spm_unit_size: {2028: [2, 2, 2, 2, 2]}
+    in_ccdf_eligible: [true, true, true, true, true]
+    in_ccdf_fpg: [1903, 1903, 1903, 1903, 1903]
+    in_ccdf_program_year: [1, 1, 1, 1, 7]
+    in_ccdf_countable_income: [1850, 1903.99, 1904, 1904.01, 1904]
+  output:
+    # 1850 * 0.0116 * 52 = 1115.92 annually under the old table, zero here.
+    # 1904 and 1904.01 * 0.0116 * 52/12, or 1904 * 0.0209 * 52/12.
+    in_ccdf_copay: [0, 0, 95.71, 95.71, 172.44]
+
+- name: Another family's entered assessment leaves an unfilled May fee calculated.
+  period: 2026-05
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {}
+      b: {}
+    households:
+      ha: {members: [a], state_code: {2026: IN}}
+      hb: {members: [b], state_code: {2026: IN}}
+    tax_units:
+      ta: {members: [a]}
+      tb: {members: [b]}
+    families:
+      fa: {members: [a]}
+      fb: {members: [b]}
+    marital_units:
+      ma: {members: [a]}
+      mb: {members: [b]}
+    spm_units:
+      reported:
+        members: [a]
+        spm_unit_size: {2026: 2}
+        in_ccdf_eligible: true
+        in_ccdf_countable_income: 1966
+        in_ccdf_copay_at_assessment: 0
+      calculated:
+        members: [b]
+        spm_unit_size: {2026: 2}
+        in_ccdf_eligible: true
+        in_ccdf_countable_income: 1966
+  output:
+    in_ccdf_copay: [0, 98.82]
+
+- name: Annual cents on either side of a projected monthly start.
+  period: 2028-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2028: [IN, IN, IN]}
+    spm_unit_size: {2028: [2, 2, 2]}
+    in_ccdf_eligible: [true, true, true]
+    in_ccdf_fpg: [1903, 1903, 1903]
+    age: {2028: [35, 35, 16]}
+    employment_income: {2028: [20000.01, 20000.01, 22848]}
+    rental_income: {2028: [2847.98, 2847.99, 22200]}
+  output:
+    # $22,847.99 is below $1,904 * 12. Minor earnings do not count.
+    in_ccdf_copay: [0, 95.71, 0]
+
+- name: Undated April uses the old scale and an entered April assessment takes precedence.
+  period: 2026-05
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: [IN, IN]}
+    spm_unit_size: {2026: [2, 2]}
+    in_ccdf_eligible: {2026-04: [true, true], 2026-05: [true, true]}
+    in_ccdf_countable_income: {2026-04: [1966, 1966], 2026-05: [1800, 1800]}
+    in_ccdf_copay_at_assessment: {2026-04: [119.270667, 100], 2026-05: [90, 90]}
+    in_ccdf_copay_assessment_date:
+      2026-04: ["9999-12-31", "2026-04-05"]
+      2026-05: ["2026-04-04", "2026-04-05"]
+  output:
+    in_ccdf_copay: {2026-04: [119.27, 100], 2026-05: [119.27, 100]}
+
+- name: An April calculation without an assessment date still uses the earlier schedule.
+  period: 2026-04
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: IN}
+    spm_unit_size: {2026: 2}
+    in_ccdf_eligible: true
+    in_ccdf_countable_income: 1966
+  output:
+    # 1966 * 0.014 * 52/12.
+    in_ccdf_copay: 119.27

@@ -1,4 +1,5 @@
 description: Rhode Island provides this regular primary heating payment by income band for households using natural gas under the Low Income Home Energy Assistance Program.
+# The FY2027 chart prints the same amounts as the FY2026 chart.
 
 1:
   2025-10-01: 232
@@ -19,5 +20,7 @@ metadata:
     - range(1, 6)
   propagate_metadata_to_children: true
   reference:
+    - title: Rhode Island FY2027 Grant Amounts, primary heating rows A-F
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/RI_BenefitMatrix_2027.pdf#page=1
     - title: Rhode Island FY2026 Grant Amounts, primary heating rows A-F
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/RI_BenefitMatrix_2026.pdf

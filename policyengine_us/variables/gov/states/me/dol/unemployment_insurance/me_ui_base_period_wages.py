@@ -15,6 +15,13 @@ class me_ui_base_period_wages(Variable):
     period: they "are not available for reuse in qualifying for any subsequent
     benefit years" (§ 1043(3-A)).
 
+    A claimant who misses the base-period minimums in the regular base period
+    gets a second look at "the last 4 completed calendar quarters", the alternate
+    base period (§ 1043(3-A)). If the claim is set up on those quarters, enter
+    their wages here and in me_ui_high_quarter_wages and
+    me_ui_second_high_quarter_wages. The model can't see which quarters were
+    entered and doesn't try the other base period by itself.
+
     Enter wages in the quarter they were paid: the base-period minimums ask
     what the claimant "has been paid" in the base period (§ 1192-A(2)(F)). The
     test for a claimant who received benefits in an earlier benefit year goes
@@ -35,7 +42,8 @@ class me_ui_base_period_wages(Variable):
     workers' compensation out of the wages that set the weekly benefit amount
     (§ 1191(2)). The model uses the same inputs for both, so leaving them out
     is the model's choice. It can wrongly refuse a claimant who needs them to
-    meet the base-period minimums.
+    meet the base-period minimums. Such a claimant enters
+    me_ui_monetarily_eligible as true, as that variable explains.
 
     Follow the same rules in me_ui_high_quarter_wages and
     me_ui_second_high_quarter_wages.

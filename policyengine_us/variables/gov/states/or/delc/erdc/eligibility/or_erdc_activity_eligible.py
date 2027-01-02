@@ -15,7 +15,7 @@ class or_erdc_activity_eligible(Variable):
         p = parameters(period).gov.states["or"].delc.erdc
         categorical = spm_unit("or_erdc_categorically_eligible", period)
         person = spm_unit.members
-        caretaker = person("is_tax_unit_head_or_spouse", period.this_year)
+        caretaker = person("or_erdc_caretaker", period)
         caretaker_count = spm_unit.sum(caretaker)
         working = person("weekly_hours_worked_before_lsr", period.this_year) > 0
         postsecondary_student = person(

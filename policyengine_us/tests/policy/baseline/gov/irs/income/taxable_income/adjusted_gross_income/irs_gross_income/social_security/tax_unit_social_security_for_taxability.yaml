@@ -36,3 +36,128 @@
   output:
     tax_unit_social_security: 8_400
     tax_unit_social_security_for_taxability: 0
+
+- name: An explicit tax unit Social Security total includes a dependent's benefits
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 64
+        social_security_retirement: 2_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        social_security_survivors: 8_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        tax_unit_social_security: 12_500
+    households:
+      household:
+        members: [parent, child]
+  output:
+    # The explicit total takes precedence: 12_500 - 8_000 = 4_500.
+    tax_unit_social_security_for_taxability: 4_500
+
+- name: A reform-calculated Social Security total takes precedence over the person sum
+  period: 2025
+  reforms: policyengine_us.tests.core.test_social_security_total_reform.SocialSecurityTotalReform
+  input:
+    people:
+      filer:
+        age: 64
+        social_security_retirement: 2_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        social_security_survivors: 8_000
+    tax_units:
+      return:
+        members: [filer, child]
+  output:
+    tax_unit_social_security: 12_500
+    # The reform's 12_500 total less the child's 8_000 is 4_500.
+    tax_unit_social_security_for_taxability: 4_500
+
+- name: A legacy exempt total excludes known dependent benefits
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 64
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        social_security_survivors: 8_000
+    tax_units:
+      return:
+        members: [filer, child]
+        tax_exempt_social_security: 12_500
+  output:
+    # The reported 12_500 household total less the child's 8_000 is 4_500.
+    filer_tax_exempt_social_security: 4_500
+
+- name: An entered exempt total below a dependent's benefits is the filer's own
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 64
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        social_security_survivors: 8_000
+    tax_units:
+      return:
+        members: [filer, child]
+        tax_exempt_social_security: 3_000
+  output:
+    # 3_000 is less than the child's 8_000, so it can't include them.
+    filer_tax_exempt_social_security: 3_000
+
+- name: One return's entered exempt total leaves another return's amount alone
+  period: 2025
+  input:
+    people:
+      filer_1:
+        age: 64
+      filer_2:
+        age: 64
+        social_security_retirement: 10_000
+    tax_units:
+      return_1:
+        members: [filer_1]
+        tax_exempt_social_security: 12_500
+      return_2:
+        members: [filer_2]
+    households:
+      home_1:
+        members: [filer_1]
+      home_2:
+        members: [filer_2]
+  output:
+    # The second return enters no total. Half of its 10_000 is below the $25,000
+    # base amount, so none of the benefit is taxable.
+    filer_tax_exempt_social_security: [12_500, 10_000]
+
+- name: The explicitly reported filer amount overrides the legacy exempt total
+  period: 2025
+  input:
+    tax_exempt_social_security: 12_500
+    filer_tax_exempt_social_security: 0
+  output:
+    # The explicit filer amount is $0.
+    filer_tax_exempt_social_security: 0
+
+- name: An entered exempt total of zero beside benefits counts as not entered
+  period: 2025
+  input:
+    age: 64
+    social_security_retirement: 12_000
+    tax_exempt_social_security: 0
+  output:
+    # Half of the 12_000 is below the $25,000 base amount, so none of it is
+    # taxable. Section 86 taxes at most 85 percent, so 0 can't be the untaxed
+    # part. Beside another return, the 0 couldn't be told from an empty entry.
+    filer_tax_exempt_social_security: 12_000
+    filer_social_security_excluded_from_agi: 12_000

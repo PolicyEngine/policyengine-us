@@ -17,4 +17,7 @@ class dc_tanf_meets_work_requirements(Variable):
         is_working = person("dc_tanf_is_working", period)
         work_requirement_exempt = person("dc_tanf_work_requirement_exempt", period)
         meets_work_requirements = is_working | work_requirement_exempt
-        return spm_unit.sum(~meets_work_requirements) == 0
+        # The rule is for TANF recipients (D.C. Code 4-205.19b(b)(1)), so people
+        # outside the unit have nothing to meet.
+        member = person("dc_tanf_is_assistance_unit_member", period)
+        return spm_unit.sum(member & ~meets_work_requirements) == 0

@@ -7,31 +7,35 @@ metadata:
   breakdown:
     - ny_ssp_living_arrangement
   reference:
+    - title: New York Social Services Law section 209(2)(a)-(e) and (f) (2017)
+      href: https://law.justia.com/codes/new-york/2017/sos/article-5/title-6/209/
     - title: "New York 2026 SSI and SSP maximum monthly benefit levels #page 1-2"
       href: https://opwdd.ny.gov/system/files/documents/2025/11/25-inf-06-attachment-1.pdf#page=1
     - title: New York Social Services Law section 209(2)(a)-(e)
       href: https://www.nysenate.gov/legislation/laws/SOS/209
 
+# Section 209(2) gives combined standards. Subtracting federal SSI
+# ($735 individual and $1,103 couple in 2017) gives the state share.
 LIVING_ALONE:
-  2026-01-01: 87
+  2017-01-01: 87
 
 LIVING_WITH_OTHERS:
-  2026-01-01: 23
+  2017-01-01: 23
 
 FAMILY_CARE:
-  2026-01-01: 228.48
+  2017-01-01: 228.48
 
 RESIDENTIAL_CARE:
-  2026-01-01: 405
+  2017-01-01: 405
 
 ENHANCED_RESIDENTIAL_CARE:
-  2026-01-01: 694
+  2017-01-01: 694
 
 RESIDENTIAL_HEALTH_CARE_FACILITY:
-  2026-01-01: 0
+  2017-01-01: 0
 
 DEVELOPMENTAL_OR_MENTAL_HEALTH_FACILITY:
-  2026-01-01: 0
+  2017-01-01: 0
 
 NONE:
-  2026-01-01: 0
+  2017-01-01: 0

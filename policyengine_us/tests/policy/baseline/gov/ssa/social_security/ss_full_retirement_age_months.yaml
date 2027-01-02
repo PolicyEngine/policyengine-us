@@ -82,4 +82,23 @@
   output:
     ss_full_retirement_age_months: 804  # 67 years * 12 months
 
+- name: A birthday on January 1, 1960 has the full retirement age of 1959
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      born_january_1: {age: 66, social_security_birth_month: 1, social_security_birth_day: 1}
+      born_january_2: {age: 66, social_security_birth_month: 1, social_security_birth_day: 2}
+      no_birthday: {age: 66}
+    households:
+      home_1: {members: [born_january_1]}
+      home_2: {members: [born_january_2]}
+      home_3: {members: [no_birthday]}
+  output:
+    # 42 U.S.C. 416(l) goes by the year of turning 62, which is 2021 for the
+    # first worker (20 CFR 404.2(c)(4)): 66 years 10 months. For the others 67.
+    ss_full_retirement_age_months: [802, 804, 804]
+    # Claims at 66: 10 x 5/9% = 5.5556% and 12 x 5/9% = 6.6667% less.
+    ss_retirement_age_adjustment_factor: [0.9444, 0.9333, 0.9333]
+
 

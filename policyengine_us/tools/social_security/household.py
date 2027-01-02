@@ -22,6 +22,7 @@ from .history import (
     HistoryPIACalculation,
     compute_history,
     history_pia_details,
+    year_in_range,
 )
 
 from policyengine_us.tools.social_security.cola import (
@@ -61,10 +62,11 @@ def payment_round(value):
 
 
 def month_number(value):
+    """Check a month that a caller supplies and return its number."""
     parts = str(value).split("-")
     if len(parts) != 2 or not 1 <= int(parts[1]) <= 12:
         raise ValueError("A month must have YYYY-MM format")
-    return int(parts[0]) * 12 + int(parts[1]) - 1
+    return year_in_range(int(parts[0])) * 12 + int(parts[1]) - 1
 
 
 def month_string(number):
@@ -112,6 +114,12 @@ def claiming_factor(birth_date, entitlement_month, benefit_month=None):
     Sources: RS 00615.101 and RS 00615.690.
     """
     claim = month_number(entitlement_month)
+    benefit = claim if benefit_month is None else month_number(benefit_month)
+    return claiming_factor_at(birth_date, claim, benefit)
+
+
+def claiming_factor_at(birth_date, claim, benefit):
+    """The factor for two month numbers, which it doesn't check."""
     fra = attainment_month(birth_date, full_retirement_age_months(birth_date))
     if claim < fra:
         early = fra - claim
@@ -122,7 +130,6 @@ def claiming_factor(birth_date, entitlement_month, benefit_month=None):
         )
     age70 = attainment_month(birth_date, 840)
     end = min(claim, age70)
-    benefit = claim if benefit_month is None else month_number(benefit_month)
     if claim < age70 and benefit < age70 and benefit // 12 == claim // 12:
         end = min(end, (claim // 12) * 12)
     credits = max(0, end - fra)
@@ -482,6 +489,7 @@ def calculate_year(
     date it remains pending. immediate_earnings_test_payment represents an
     explicit request to pay the partial month immediately instead.
     """
+    year_in_range(year)
     # The inverse, its reproduction check, and the prior-year earnings-test
     # ledger all need the same immutable history, including for iterator input.
     cola_events = tuple(cola_events)
@@ -634,9 +642,7 @@ def calculate_year(
             if record.source == "survivor"
             else rational(record.supplied_claiming_factor)
             if record.supplied_claiming_factor is not None
-            else claiming_factor(
-                record.birth_date, record.entitlement_month, entitlement
-            )
+            else claiming_factor_at(record.birth_date, claim, number)
         )
         if factor <= 0:
             raise ValueError("Supplied claiming adjustment must be positive")

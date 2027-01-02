@@ -29,3 +29,14 @@ class oh_ccap_fpg(Variable):
         p1 = p_fpg.first_person[state_group] / MONTHS_IN_YEAR
         pn = p_fpg.additional_person[state_group] / MONTHS_IN_YEAR
         return p1 + pn * (n - 1)
+
+
+def monthly_fpg_ceiling(fpg, rate):
+    # Core stores monthly guidelines as float32. An exact dollar endpoint
+    # can land just above that dollar after division by twelve. Treat it as
+    # exact only if the implied guideline has the same stored value. This
+    # preserves even sub-cent increases that the input can represent.
+    product = fpg.astype(np.float64) * rate
+    lower = np.floor(product)
+    implied_fpg = (lower / where(rate > 0, rate, 1)).astype(fpg.dtype)
+    return where(fpg == implied_fpg, lower, np.ceil(product))

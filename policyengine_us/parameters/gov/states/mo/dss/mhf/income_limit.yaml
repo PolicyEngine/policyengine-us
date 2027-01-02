@@ -1,10 +1,14 @@
-description: Missouri limits MHF parent and caretaker income to this monthly dollar amount.
+description: >-
+  The model calculates Missouri's monthly MHF income limit for parents and
+  caretakers from the frozen schedule. Before July 2021, it adds 5% of the
+  monthly federal poverty guideline. It rounds the sum to cents, then up to
+  a whole dollar.
 metadata:
   propagate_metadata_to_children: true
   economy: false
   household: false
 amount:
-  description: Missouri limits MHF parent and caretaker income to this monthly dollar amount by household size.
+  description: Missouri sets this frozen monthly MHF amount for parents and caretakers by household size.
   metadata:
     unit: currency-USD
     period: month
@@ -97,8 +101,8 @@ fpl_disregard:
       # (e.g., $392 for a household of 3 = $301 + 5% x $1,810) and lists
       # "MHF Adult" among the programs with the 5% included; the row was
       # removed once the AEG launched.
-      - title: Missouri DSS MAGI Appendix A as of March 2021 (Wayback Machine), MHF Adult row
-        href: https://web.archive.org/web/20210303084354/https://dssmanuals.mo.gov/wp-content/uploads/2019/03/MAGIappendix-a.pdf#page=1
+      - title: Missouri DSS MAGI Appendix A (November 2020, April 2021 and September 2021 revisions)
+        href: https://dssmanuals.mo.gov/family-mo-healthnet-magi/magi-appendix-a/
       - title: Missouri DSS Manual § 1805.030.20.20.05 - 5% FPL disregard
         href: https://dssmanuals.mo.gov/family-mo-healthnet-magi/1805-000-00/1805-030-00/1805-030-20/1805-030-20-20/1805-030-20-20-05/
       - title: Missouri DSS Manual § 1865.010.00 - Legal Basis (Mo. Const. art. IV, § 36(c), expansion effective July 1, 2021)
@@ -109,3 +113,50 @@ fpl_disregard:
     # October 1, 2021 after Doyle v. Tidball, with eligibility
     # retroactive to the effective date.
     2021-07-01: 0
+disregard_fpg_year_lag:
+  description: Missouri computes the MHF adult five-percent disregard with the federal poverty guideline from this many years before the calendar year.
+  metadata:
+    unit: year
+    period: year
+    label: Missouri MHF disregard federal poverty guideline year lag
+    reference:
+      - title: Missouri DSS MAGI Appendix A (revisions from May 2015 through April 2021)
+        href: https://dssmanuals.mo.gov/family-mo-healthnet-magi/magi-appendix-a/
+      - title: HHS 2021 Poverty Guidelines Computations (2020 and 2021 amounts)
+        href: https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines/prior-hhs-poverty-guidelines-federal-register-references/2021-poverty-guidelines-computations
+  values:
+    # Missouri changes its table every April 1, so January through March still
+    # use the previous year's guideline (for three people, $390 through March
+    # 2020 and $392 from April 2020). The page's oldest table was revised in
+    # May 2015, so January through March of 2014 and 2015 keep the calendar
+    # year's guideline.
+    # The table for April through June 2016 carries the figures of 2018.
+    2014-01-01: 0
+    2016-01-01: 1
+    2016-04-01: 0
+    2017-01-01: 1
+    2017-04-01: 0
+    2018-01-01: 1
+    2018-04-01: 0
+    2019-01-01: 1
+    2019-04-01: 0
+    2020-01-01: 1
+    2020-04-01: 0
+    2021-01-01: 1
+    2021-04-01: 0
+three_person_table_limit:
+  description: >-
+    From April 2017 through March 2018, Missouri's table is $1 lower than
+    the calculated limit for some household sizes. For three people it
+    lists $386 instead of $387. Zero means to use the calculated limit.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Missouri MHF adult table limit for three people
+    reference:
+      - title: Missouri DSS MAGI Appendix A (April 2017 through March 2018), MHF Adult row
+        href: https://dssmanuals.mo.gov/family-mo-healthnet-magi/magi-appendix-a/
+  values:
+    2014-01-01: 0
+    2017-04-01: 386
+    2018-04-01: 0

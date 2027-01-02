@@ -1,0 +1,13 @@
+description: Illinois requires at least this monthly shortfall after a spouse transfers excess income under Aid to the Aged, Blind or Disabled.
+values:
+  # Start with the spouse budgeting rule in PM 11-02-07-e.
+  2012-05-09: 1
+metadata:
+  unit: currency-USD
+  period: month
+  label: Illinois AABD minimum payment after spouse income diversion
+  reference:
+    - title: Illinois DHS PM 11-02-02 - Minimum Payment
+      href: https://www.dhs.state.il.us/page.aspx?item=15965
+    - title: Illinois DHS PM 11-02-07-e - Budgeting Spousal Income
+      href: https://www.dhs.state.il.us/page.aspx?item=56693

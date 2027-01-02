@@ -1,4 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mn.dhs.msa.mn_msa_living_arrangement import (
+    MNMSALivingArrangement,
+    effective_arrangement,
+    unsettled_amounts,
+)
 
 
 class mn_msa_assistance_standard(Variable):
@@ -15,4 +20,17 @@ class mn_msa_assistance_standard(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.mn.dhs.msa.assistance_standard
-        return p.amount[person("mn_msa_payment_category", period)]
+        unsettled = (
+            effective_arrangement(person, period) == MNMSALivingArrangement.UNSETTLED
+        )
+        held = unsettled_amounts(period, parameters).assistance_standard
+        category = person("mn_msa_payment_category", period)
+        # The held 2011 table lacks the protected couple rates. Index each
+        # table only for people whose standard comes from that table.
+        standard = np.empty(category.shape)
+        if np.any(unsettled):
+            standard[unsettled] = held.amount[category[unsettled]]
+        settled = ~unsettled
+        if np.any(settled):
+            standard[settled] = p.amount[category[settled]]
+        return standard

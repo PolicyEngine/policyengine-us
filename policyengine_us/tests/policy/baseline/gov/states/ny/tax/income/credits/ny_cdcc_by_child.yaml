@@ -1,0 +1,66 @@
+# IT-216 counts $1,000 at 33% x 110%. From 2026 the rate here is 54.25%.
+- name: State counts qualifying care
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 18000}
+      younger: {age: 5, pre_subsidy_childcare_expenses: 1000}
+      older: {age: 14, pre_subsidy_childcare_expenses: 2000}
+    families:
+      first: {members: [parent, younger, older]}
+    tax_units:
+      first: {members: [parent, younger, older]}
+    spm_units:
+      home: {members: [parent, younger, older], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, younger, older], state_code: NY}
+  output:
+    cdcc_qualifying_childcare_expenses: 1000
+    cdcc: 500
+    ny_income_tax: -3546
+    ny_cdcc: 363
+
+- name: Before state decoupling
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 18000}
+      younger: {age: 5, pre_subsidy_childcare_expenses: 1000}
+      older: {age: 14, pre_subsidy_childcare_expenses: 2000}
+    families:
+      first: {members: [parent, younger, older]}
+    tax_units:
+      first: {members: [parent, younger, older]}
+    spm_units:
+      home: {members: [parent, younger, older], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, younger, older], state_code: NY}
+  output:
+    cdcc_qualifying_childcare_expenses: 1000
+    cdcc: 0
+    ny_income_tax: -2976.6
+    ny_cdcc: 363
+
+- name: Decoupled state credit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 18000}
+      younger: {age: 5, pre_subsidy_childcare_expenses: 1000}
+      older: {age: 14, pre_subsidy_childcare_expenses: 2000}
+    families:
+      first: {members: [parent, younger, older]}
+    tax_units:
+      first: {members: [parent, younger, older]}
+    spm_units:
+      home: {members: [parent, younger, older], child_care_subsidies: 0}
+    households:
+      home: {members: [parent, younger, older], state_code: NY}
+  output:
+    cdcc_qualifying_childcare_expenses: 1000
+    cdcc: 0
+    ny_income_tax: -3515.3
+    ny_cdcc: 542.5

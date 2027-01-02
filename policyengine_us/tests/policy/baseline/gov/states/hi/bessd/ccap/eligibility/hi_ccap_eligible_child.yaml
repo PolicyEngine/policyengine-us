@@ -112,6 +112,10 @@
         receives_or_needs_protective_services: true
         is_under_court_supervision: true
         immigration_status: CITIZEN
+    spm_units:
+      unit:
+        members: [person1, person2]
+        hi_ccap_has_court_ordered_child_care_plan: true
     households:
       household:
         members: [person1, person2]

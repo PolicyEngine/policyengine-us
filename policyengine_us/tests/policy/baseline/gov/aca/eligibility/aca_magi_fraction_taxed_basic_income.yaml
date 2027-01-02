@@ -1,0 +1,17 @@
+- name: Basic income that a reform taxes counts in the income percentage
+  # $31,299.95 of wages + $0.05 of basic income = $31,300.00, which is
+  # 2.00 x $15,650, the 2025 guideline for one person. The wages alone are
+  # 199.9997 percent, or 1.99 without decimals (Form 8962, Worksheet 2).
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      adult: {age: 40, employment_income: 31_299.95, basic_income_person: 0.05}
+    tax_units:
+      adult: {members: [adult]}
+    households:
+      adult: {members: [adult], state_code: TX}
+    gov.contrib.ubi_center.basic_income.taxable: true
+  output:
+    aca_magi: 31_300
+    aca_magi_fraction: 2.00

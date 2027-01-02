@@ -43,7 +43,7 @@ expected for a month is therefore the latest YAML value dated on or before
 that day, so a mid-month date such as Delaware's 2010-06-10 first applies in
 the following month.
 
-policyengine-us backdates parameters only to 2015-01-01 (backdate_parameters
+policyengine-us backdates parameters only to 2015-01-01 (first_parameter_instant
 in system.py), and the SNAP ineligible-member rules read parameters that
 start later (gov.usda.snap.eligibility.eligible_immigration_statuses starts in
 2018). Before 2015 the model cannot compute snap_income_counted_share or SNAP
@@ -84,12 +84,14 @@ NON_STATE_KEYS = {"description", "metadata"}
 FIRST_FULL_SNAP_MONTH = date(2015, 1, 1)
 
 # Monthly child support payments for the exhaustive check, and what a state
-# counts of them when it keeps cents (0), rounds half up (1) or drops cents (2).
+# counts of them when it keeps cents (0), rounds half up (1), drops cents (2) or rounds
+# to cents (3).
 MONTHLY_PAYMENTS = (0, 0.01, 1, 433.33, 1_250, 99_999.99)
 COUNTED_PAYMENTS = {
     0: MONTHLY_PAYMENTS,
     1: (0, 0, 1, 433, 1_250, 100_000),
     2: (0, 0, 1, 433, 1_250, 99_999),
+    3: MONTHLY_PAYMENTS,
 }
 MONTHLY_EARNED_INCOME = 1_000
 MONTHLY_UNEARNED_INCOME = 250

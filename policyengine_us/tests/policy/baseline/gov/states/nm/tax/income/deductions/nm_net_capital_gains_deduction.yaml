@@ -988,3 +988,3482 @@
     # d: no dependent; max(40% x 2,000, min(2,000, 1,000)) = 1,000 either way.
     # e: outside New Mexico, 0 either way.
     nm_net_capital_gains_deduction: [4_000, 6_000, 2_000, 2_000, 1_000, 0]
+
+# Filers under 18: the model takes heads and spouses from adults only, so it
+# marks a minor who files their own return, or a spouse under 18, as a
+# dependent. NMSA 7-2-34(A) gives the deduction on "the taxpayer's net capital
+# gain income" at any age. A parent signs the minor's return "on behalf of the
+# minor child" (2025 PIT packet, PDF p.42).
+
+- name: 2024 a minor filing alone deducts 40% of their own gain
+  period: 2024
+  input:
+    people:
+      minor:
+        age: 17
+        long_term_capital_gains: 100_000
+    tax_units:
+      tax_unit:
+        members: [minor]
+        filing_status: SINGLE
+        # Entered, because the model leaves the income of a minor filing alone
+        # out of federal adjusted gross income.
+        adjusted_gross_income: 100_000
+    households:
+      household:
+        members: [minor]
+        state_code: NM
+  output:
+    # max(40% x 100,000, min(100,000, 1,000)) = 40,000.
+    nm_net_capital_gains_deduction: 40_000
+    # 14,600 standard deduction, as nobody claims the minor, + 40,000.
+    nm_deductions: 54_600
+    # 100,000 - 54,600.
+    nm_taxable_income: 45_400
+    # 1.7% x 5,500 + 3.2% x 5,500 + 4.7% x 5,000 + 4.9% x 29,400
+    # = 93.50 + 176 + 235 + 1,440.60.
+    nm_income_tax: 1_945.10
+
+- name: 2025 a minor filing alone deducts up to $2,500 of their own gain
+  period: 2025
+  input:
+    people:
+      minor:
+        age: 17
+        long_term_capital_gains: 15_000
+    tax_units:
+      tax_unit:
+        members: [minor]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [minor]
+        state_code: NM
+  output:
+    # min(15,000, 2,500) = 2,500.
+    nm_net_capital_gains_deduction: 2_500
+
+- name: 2025 a minor filing alone deducts 40% of a business-sale gain
+  period: 2025
+  input:
+    people:
+      minor:
+        age: 16
+        long_term_capital_gains: 100_000
+    tax_units:
+      tax_unit:
+        members: [minor]
+        filing_status: SINGLE
+        nm_business_sale_net_capital_gain: 100_000
+    households:
+      household:
+        members: [minor]
+        state_code: NM
+  output:
+    # max(40% x min(100,000, 100,000), min(100,000, 2,500)) = 40,000.
+    nm_net_capital_gains_deduction: 40_000
+
+- name: 2024 a minor filing separately gets half of the joint deduction
+  period: 2024
+  input:
+    people:
+      minor:
+        age: 17
+        long_term_capital_gains: 10_000
+    tax_units:
+      tax_unit:
+        members: [minor]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [minor]
+        state_code: NM
+  output:
+    # The other spouse has no gains. 0.5 x 40% x 10,000 = 2,000.
+    nm_net_capital_gains_deduction: 2_000
+
+- name: 2024 a parent of 17 deducts their own gain and not the baby's
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 17
+        long_term_capital_gains: 10_000
+      baby:
+        age: 1
+        long_term_capital_gains: 5_000
+    tax_units:
+      tax_unit:
+        members: [parent, baby]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, baby]
+        state_code: NM
+  output:
+    # 40% x 10,000 = 4,000 (counting the baby: 6,000).
+    nm_net_capital_gains_deduction: 4_000
+
+- name: 2024 a parent of 17 without gains has no deduction for the baby's gain
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 17
+      baby:
+        age: 1
+        long_term_capital_gains: 5_000
+    tax_units:
+      tax_unit:
+        members: [parent, baby]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, baby]
+        state_code: NM
+  output:
+    # The parent's net capital gains are 0 (counting the baby: 2,000).
+    nm_net_capital_gains_deduction: 0
+
+- name: 2024 spouses of 17 and 16 who share a marital unit on a joint return both count
+  period: 2024
+  input:
+    people:
+      older_spouse:
+        age: 17
+        long_term_capital_gains: 6_000
+      younger_spouse:
+        age: 16
+        long_term_capital_gains: 4_000
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse]
+        filing_status: JOINT
+    marital_units:
+      marital_unit:
+        members: [older_spouse, younger_spouse]
+    households:
+      household:
+        members: [older_spouse, younger_spouse]
+        state_code: NM
+  output:
+    # 40% x (6,000 + 4,000) = 4,000.
+    nm_net_capital_gains_deduction: 4_000
+
+- name: 2024 spouses of 17 and 16 in a marital unit, no filing status entered
+  period: 2024
+  input:
+    people:
+      older_spouse:
+        age: 17
+        long_term_capital_gains: 6_000
+      younger_spouse:
+        age: 16
+        long_term_capital_gains: 4_000
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse]
+    marital_units:
+      marital_unit:
+        members: [older_spouse, younger_spouse]
+    households:
+      household:
+        members: [older_spouse, younger_spouse]
+        state_code: NM
+  output:
+    # 40% x (6,000 + 4,000) = 4,000.
+    nm_net_capital_gains_deduction: 4_000
+
+- name: 2024 joint return of an adult and a spouse of 17 who share a marital unit, with a child
+  period: 2024
+  input:
+    people:
+      head:
+        age: 19
+        employment_income: 60_000
+      spouse:
+        age: 17
+        long_term_capital_gains: 10_000
+      child:
+        age: 1
+        long_term_capital_gains: 50_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        # 60,000 + 10,000.
+        adjusted_gross_income: 70_000
+    marital_units:
+      couple:
+        members: [head, spouse]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: NM
+  output:
+    # 40% x 10,000 = 4,000 (counting the child: 24,000).
+    nm_net_capital_gains_deduction: 4_000
+    # One dependent, the child: 4,000 x (1 - 1).
+    nm_deduction_for_certain_dependents: 0
+    # 70,000 - 29,200 standard deduction - 4,000 = 36,800.
+    # 1.7% x 8,000 + 3.2% x 8,000 + 4.7% x 8,000 + 4.9% x 12,800
+    # = 136 + 256 + 376 + 627.20.
+    nm_income_tax_before_non_refundable_credits: 1_395.20
+    # One child: 1,395.20 - 207 child income tax credit.
+    nm_income_tax: 1_188.20
+
+- name: 2024 the same joint return without a marital unit keeps the roles of the model
+  period: 2024
+  input:
+    people:
+      head:
+        age: 19
+        employment_income: 60_000
+      spouse:
+        age: 17
+        long_term_capital_gains: 10_000
+      child:
+        age: 1
+        long_term_capital_gains: 50_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+        # 60,000 + 10,000.
+        adjusted_gross_income: 70_000
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: NM
+  output:
+    # The entries don't show whether the member of 17 is the spouse or, in the
+    # year a spouse died, a dependent.
+    nm_net_capital_gains_deduction: 0
+
+- name: 2025 joint return of an adult and a spouse of 17, adjusted gross income not entered
+  period: 2025
+  input:
+    people:
+      head:
+        age: 19
+        employment_income: 70_000
+      spouse:
+        age: 17
+        non_sch_d_capital_gains: 2_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: NM
+  output:
+    # By law 70,000 + 2,000 - 31,500 standard deduction - 2,000 = 38,500. The
+    # model's adjusted gross income leaves out the spouse's 2,000. Deducting
+    # them too would tax 36,500.
+    nm_taxable_income: 38_500
+    # 664 + 4.3% x (38,500 - 25,000).
+    nm_income_tax_before_non_refundable_credits: 1_244.50
+
+- name: 2024 an adult filing alone but entered as a dependent deducts their own gain
+  period: 2024
+  input:
+    people:
+      filer:
+        age: 40
+        is_tax_unit_dependent: true
+        long_term_capital_gains: 10_000
+    tax_units:
+      tax_unit:
+        members: [filer]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [filer]
+        state_code: NM
+  output:
+    # 40% x 10,000 = 4,000.
+    nm_net_capital_gains_deduction: 4_000
+
+- name: 2024 a minor of 17 on a parent's return stays out of the parent's deduction
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 45
+        long_term_capital_gains: 10_000
+      minor:
+        age: 17
+        long_term_capital_gains: 100_000
+    tax_units:
+      tax_unit:
+        members: [parent, minor]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 10_000
+    households:
+      household:
+        members: [parent, minor]
+        state_code: NM
+  output:
+    # 40% x 10,000 = 4,000 (counting the minor: 44,000).
+    nm_net_capital_gains_deduction: 4_000
+
+- name: 2024 minor filers and a parent with a child in one run
+  period: 2024
+  input:
+    people:
+      a_minor:
+        age: 17
+        long_term_capital_gains: 10_000
+      b_parent:
+        age: 40
+        long_term_capital_gains: 10_000
+      b_child:
+        age: 10
+        long_term_capital_gains: 300_000
+      c_older_spouse:
+        age: 17
+        long_term_capital_gains: 5_000
+      c_younger_spouse:
+        age: 17
+        long_term_capital_gains: 5_000
+      d_parent:
+        age: 17
+        long_term_capital_gains: 2_000
+      d_baby:
+        age: 1
+        long_term_capital_gains: 9_000
+      e_minor:
+        age: 17
+        long_term_capital_gains: 10_000
+    tax_units:
+      a_unit:
+        members: [a_minor]
+        filing_status: SINGLE
+      b_unit:
+        members: [b_parent, b_child]
+        filing_status: HEAD_OF_HOUSEHOLD
+      c_unit:
+        members: [c_older_spouse, c_younger_spouse]
+        filing_status: JOINT
+      d_unit:
+        members: [d_parent, d_baby]
+        filing_status: HEAD_OF_HOUSEHOLD
+      e_unit:
+        members: [e_minor]
+        filing_status: SINGLE
+    marital_units:
+      a_marital_unit:
+        members: [a_minor]
+      b_marital_unit:
+        members: [b_parent]
+      b_child_marital_unit:
+        members: [b_child]
+      c_marital_unit:
+        members: [c_older_spouse, c_younger_spouse]
+      d_marital_unit:
+        members: [d_parent]
+      d_baby_marital_unit:
+        members: [d_baby]
+      e_marital_unit:
+        members: [e_minor]
+    households:
+      a_household:
+        members: [a_minor]
+        state_code: NM
+      b_household:
+        members: [b_parent, b_child]
+        state_code: NM
+      c_household:
+        members: [c_older_spouse, c_younger_spouse]
+        state_code: NM
+      d_household:
+        members: [d_parent, d_baby]
+        state_code: NM
+      e_household:
+        members: [e_minor]
+        state_code: AZ
+  output:
+    # a: 40% x 10,000. b: 40% x 10,000, without the child's gain.
+    # c: 40% x (5,000 + 5,000). d: with gross income of 2,000 and no entered
+    # role, the older one can be a dependent, so the model's roles stay (by law
+    # 1,000 for a parent). e: outside New Mexico.
+    nm_net_capital_gains_deduction: [4_000, 4_000, 4_000, 0, 0]
+
+# Form 1099-DIV box 2a is never negative. IRC 852(b)(3)(B) treats a capital
+# gain dividend "as a gain", and federal adjusted gross income counts a
+# negative entry as zero.
+
+- name: 2024 a negative capital gain distribution does not reduce the deduction
+  period: 2024
+  input:
+    people:
+      head:
+        age: 42
+        employment_income: 75_000
+        long_term_capital_gains: 10_000
+        non_sch_d_capital_gains: -5_000
+      child:
+        age: 12
+    tax_units:
+      tax_unit:
+        members: [head, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [head, child]
+        state_code: NM
+  output:
+    # 75,000 + 10,000 + 0.
+    adjusted_gross_income: 85_000
+    # 40% x (10,000 + 0) = 4,000 (with the negative entry: 2,000).
+    nm_net_capital_gains_deduction: 4_000
+
+- name: 2024 one spouse's negative distribution does not reduce the other's
+  period: 2024
+  input:
+    people:
+      head:
+        age: 42
+        non_sch_d_capital_gains: 10_000
+      spouse:
+        age: 41
+        non_sch_d_capital_gains: -4_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse]
+        state_code: NM
+  output:
+    # 40% x (10,000 + 0) = 4,000 (with the negative entry: 2,400).
+    nm_net_capital_gains_deduction: 4_000
+
+- name: 2024 separate couple without marital units entered is still paired
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 40
+        long_term_capital_gains: 600
+      person2:
+        age: 39
+        long_term_capital_gains: 1_400
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        filing_status: SEPARATE
+      tax_unit2:
+        members: [person2]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NM
+  output:
+    # Combined 2,000: max(800, 1,000) = 1,000. Each spouse: 500
+    # (each on their own gains: 300 and 500).
+    nm_net_capital_gains_deduction: [500, 500]
+
+# A joint return can also be the return of one living person: IRS Publication
+# 501 says "you can file a joint return for yourself and your deceased spouse"
+# for the year in which the spouse died. A member under 18 is the spouse only
+# where a marital unit shows it.
+
+- name: 2024 a parent whose spouse died in the year doesn't deduct the gains of a child of 17
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 45
+        employment_income: 60_000
+        long_term_capital_gains: 10_000
+      child:
+        age: 17
+        long_term_capital_gains: 50_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: JOINT
+        adjusted_gross_income: 70_000
+    households:
+      household:
+        members: [parent, child]
+        state_code: NM
+  output:
+    # 40% x 10,000 = 4,000 (counting the child: 24,000).
+    nm_net_capital_gains_deduction: 4_000
+    # 70,000 - 29,200 - 4,000 = 36,800, as above.
+    nm_income_tax_before_non_refundable_credits: 1_395.20
+
+- name: 2024 the same parent and child, each with their own marital unit
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 45
+        employment_income: 60_000
+        long_term_capital_gains: 10_000
+      child:
+        age: 17
+        long_term_capital_gains: -20_000
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: JOINT
+        adjusted_gross_income: 70_000
+    marital_units:
+      parent_unit:
+        members: [parent]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: NM
+  output:
+    # 40% x 10,000 = 4,000 (with the child's loss: 0).
+    nm_net_capital_gains_deduction: 4_000
+
+- name: 2024 a parent of 17 whose spouse died in the year has no deduction for the baby's gain
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 17
+      baby:
+        age: 1
+        long_term_capital_gains: 5_000
+    tax_units:
+      tax_unit:
+        members: [parent, baby]
+        filing_status: JOINT
+    households:
+      household:
+        members: [parent, baby]
+        state_code: NM
+  output:
+    # The parent's net capital gains are 0 (counting the baby: 2,000).
+    nm_net_capital_gains_deduction: 0
+
+- name: 2024 spouses of 19 and 17 and a brother of 18 on one joint return
+  period: 2024
+  input:
+    people:
+      head:
+        age: 19
+        employment_income: 60_000
+      spouse:
+        age: 17
+        long_term_capital_gains: 10_000
+      brother:
+        age: 18
+        long_term_capital_gains: 20_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse, brother]
+        filing_status: JOINT
+        adjusted_gross_income: 70_000
+    marital_units:
+      couple:
+        members: [head, spouse]
+      brother_unit:
+        members: [brother]
+    households:
+      household:
+        members: [head, spouse, brother]
+        state_code: NM
+  output:
+    # 40% x 10,000 = 4,000. A joint return has two filers (counting the
+    # brother: 12,000).
+    nm_net_capital_gains_deduction: 4_000
+    # 70,000 - 29,200 - 4,000 = 36,800, as above.
+    nm_income_tax_before_non_refundable_credits: 1_395.20
+
+- name: 2024 state tax of a parent of 17 with a baby
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 17
+        employment_income: 50_000
+        long_term_capital_gains: 10_000
+      baby:
+        age: 1
+    tax_units:
+      tax_unit:
+        members: [parent, baby]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 60_000
+    households:
+      household:
+        members: [parent, baby]
+        state_code: NM
+  output:
+    # 40% x 10,000.
+    nm_net_capital_gains_deduction: 4_000
+    # One dependent, the baby: 4,000 x (1 - 1).
+    nm_deduction_for_certain_dependents: 0
+    # 60,000 - 21,900 standard deduction - 4,000 = 34,100.
+    # 768 + 4.9% x (34,100 - 24,000).
+    nm_income_tax_before_non_refundable_credits: 1_262.90
+    # 1,262.90 - 207 child income tax credit for the baby.
+    nm_income_tax: 1_055.90
+
+- name: 2024 state tax of spouses of 17 and 16 on a joint return
+  period: 2024
+  input:
+    people:
+      older_spouse:
+        age: 17
+        employment_income: 60_000
+        long_term_capital_gains: 6_000
+      younger_spouse:
+        age: 16
+        long_term_capital_gains: 4_000
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 70_000
+    marital_units:
+      marital_unit:
+        members: [older_spouse, younger_spouse]
+    households:
+      household:
+        members: [older_spouse, younger_spouse]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 4_000
+    # 70,000 - 29,200 - 4,000 = 36,800, as above. No children, so no credit.
+    nm_income_tax: 1_395.20
+
+- name: 2025 state tax of spouses of 19 and 17 on a joint return
+  period: 2025
+  input:
+    people:
+      head:
+        age: 19
+        employment_income: 60_000
+      spouse:
+        age: 17
+        long_term_capital_gains: 10_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 70_000
+        nm_business_sale_net_capital_gain: 10_000
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: NM
+  output:
+    # max(40% x 10,000, 2,500) = 4,000.
+    nm_net_capital_gains_deduction: 4_000
+    # 70,000 - 31,500 standard deduction - 4,000 = 34,500.
+    # 1.5% x 8,000 + 3.2% x 17,000 + 4.3% x 9,500 = 120 + 544 + 408.50.
+    # The spouse of 17 isn't a child of the return, so there is no credit.
+    nm_income_tax: 1_072.50
+
+- name: 2024 a parent of 17 below the earned income credit limit
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 17
+        employment_income: 27_500
+        long_term_capital_gains: 10_000
+      baby:
+        age: 1
+    tax_units:
+      tax_unit:
+        members: [parent, baby]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 37_500
+    households:
+      household:
+        members: [parent, baby]
+        state_code: NM
+  output:
+    # 40% x 10,000. It takes the place of the 4,000 that the parent added to
+    # the deduction for certain dependents, so the tax doesn't move.
+    nm_net_capital_gains_deduction: 4_000
+    nm_deduction_for_certain_dependents: 0
+    # Low- and middle-income exemption: 2 x (2,500 - 10% x 7,500) = 3,500.
+    # 37,500 - 21,900 - 4,000 - 3,500 = 8,100.
+    # 1.7% x 8,000 + 3.2% x 100.
+    nm_income_tax_before_non_refundable_credits: 139.20
+
+- name: 2024 a minor whom another return claims deducts their own gain
+  period: 2024
+  input:
+    people:
+      minor:
+        age: 17
+        claimed_as_dependent_on_another_return: true
+        long_term_capital_gains: 10_000
+    tax_units:
+      tax_unit:
+        members: [minor]
+        filing_status: SINGLE
+        adjusted_gross_income: 10_000
+    households:
+      household:
+        members: [minor]
+        state_code: NM
+  output:
+    # 40% x 10,000.
+    nm_net_capital_gains_deduction: 4_000
+
+# NMSA 7-2-34(B): spouses who file separately "may each claim only one-half of
+# the deduction ... that would have been allowed on the joint return".
+
+- name: 2024 separate returns of spouses of 19 and 17 who share a marital unit
+  period: 2024
+  input:
+    people:
+      older_spouse:
+        age: 19
+        long_term_capital_gains: 600
+      younger_spouse:
+        age: 17
+        long_term_capital_gains: 1_400
+    tax_units:
+      older_return:
+        members: [older_spouse]
+        filing_status: SEPARATE
+      younger_return:
+        members: [younger_spouse]
+        filing_status: SEPARATE
+    marital_units:
+      marital_unit:
+        members: [older_spouse, younger_spouse]
+    households:
+      household:
+        members: [older_spouse, younger_spouse]
+        state_code: NM
+  output:
+    # Combined 2,000: max(800, 1,000) = 1,000. Each spouse: 500
+    # (each on their own gains: 300 and 500).
+    nm_net_capital_gains_deduction: [500, 500]
+
+- name: 2024 separate returns of 19 and 17, the older spouse's loss is larger than the gain
+  period: 2024
+  input:
+    people:
+      older_spouse:
+        age: 19
+        long_term_capital_gains: -30_000
+      younger_spouse:
+        age: 17
+        employment_income: 40_000
+        long_term_capital_gains: 20_000
+    tax_units:
+      older_return:
+        members: [older_spouse]
+        filing_status: SEPARATE
+        adjusted_gross_income: 0
+      younger_return:
+        members: [younger_spouse]
+        filing_status: SEPARATE
+        adjusted_gross_income: 60_000
+    marital_units:
+      marital_unit:
+        members: [older_spouse, younger_spouse]
+    households:
+      household:
+        members: [older_spouse, younger_spouse]
+        state_code: NM
+  output:
+    # 20,000 - 30,000 is a loss, so there is no deduction (on the younger
+    # spouse's own gains: 4,000).
+    nm_net_capital_gains_deduction: [0, 0]
+    # 60,000 - 14,600 = 45,400.
+    # 68 + 128 + 188 + 4.9% x (45,400 - 12,000).
+    nm_income_tax_before_non_refundable_credits: [0, 2_020.60]
+
+- name: 2024 separate returns of 19 and 17 without a marital unit keep the roles of the model
+  period: 2024
+  input:
+    people:
+      older_spouse:
+        age: 19
+        long_term_capital_gains: 5_000
+      younger_spouse:
+        age: 17
+        long_term_capital_gains: 20_000
+    tax_units:
+      older_return:
+        members: [older_spouse]
+        filing_status: SEPARATE
+      younger_return:
+        members: [younger_spouse]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [older_spouse, younger_spouse]
+        state_code: NM
+  output:
+    # The entries don't show whether these two are married to each other.
+    # The adult: 0.5 x 40% x 5,000.
+    nm_net_capital_gains_deduction: [1_000, 0]
+
+# New Mexico exempts the Social Security in adjusted gross income (2024 PIT
+# packet, PDF page 55). The model works out that amount, and the larger standard
+# deduction for a blind filer, without a spouse under 18. A couple with such
+# entries keeps the roles of the model.
+
+- name: 2024 joint return of 19 and 17, the younger spouse has Social Security
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 19
+        employment_income: 50_000
+      younger_spouse:
+        age: 17
+        social_security_disability: 12_000
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 60_200
+    marital_units:
+      couple:
+        members: [older_spouse, younger_spouse]
+    households:
+      household:
+        members: [older_spouse, younger_spouse]
+        state_code: NM
+  output:
+    nm_ctc_qualifying_children: 1
+    # 60,200 - 29,200 = 31,000. 768 + 4.9% x 7,000, less the credit of 207.
+    # By law the 10,200 of taxable benefits are exempt, and the tax is 617.60.
+    nm_income_tax: 904
+
+- name: 2024 joint return of 19 and 17, the older spouse has Social Security
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 19
+        employment_income: 10_000
+        social_security_disability: 12_000
+      younger_spouse:
+        age: 17
+        employment_income: 50_000
+        long_term_capital_gains: 5_000
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 75_200
+    marital_units:
+      couple:
+        members: [older_spouse, younger_spouse]
+    households:
+      household:
+        members: [older_spouse, younger_spouse]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 0
+    # 75,200 - 29,200 = 46,000. 768 + 4.9% x 22,000, less the credit of 103.
+    # By law 1,248.20.
+    nm_income_tax: 1_743
+
+- name: 2024 joint return of 19 and a blind spouse of 17
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 19
+        employment_income: 60_000
+      younger_spouse:
+        age: 17
+        long_term_capital_gains: 10_000
+        is_blind: true
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 70_000
+    marital_units:
+      couple:
+        members: [older_spouse, younger_spouse]
+    households:
+      household:
+        members: [older_spouse, younger_spouse]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 0
+    # 70,000 - 29,200 = 40,800. 768 + 4.9% x 16,800, less the credit of 207.
+    # By law 1,319.25.
+    nm_income_tax: 1_384.20
+
+- name: 2024 a minor filing alone with Social Security still deducts their own gain
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      minor:
+        age: 17
+        long_term_capital_gains: 30_000
+        social_security_survivors: 12_000
+    tax_units:
+      tax_unit:
+        members: [minor]
+        filing_status: SINGLE
+        adjusted_gross_income: 36_200
+    households:
+      household:
+        members: [minor]
+        state_code: NM
+  output:
+    # 40% x 30,000.
+    nm_net_capital_gains_deduction: 12_000
+
+# The child income tax credit counts a disabled filer without an adult as their
+# own child. Such a return keeps the roles of the model if it has children, or an
+# amount that the model leaves out. One change alone could move its tax away
+# from the lawful one.
+
+- name: 2023 a minor filing alone who is blind and disabled
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      minor:
+        age: 17
+        employment_income: 120_000
+        is_blind: true
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      tax_unit:
+        members: [minor]
+        filing_status: SINGLE
+        adjusted_gross_income: 120_000
+    households:
+      household:
+        members: [minor]
+        state_code: NM
+  output:
+    nm_ctc_qualifying_children: 1
+    # 120,000 - 13,850 = 106,150. 504.50 + 4.9% x 90,150, less the credit of 75.
+    # By law 4,831.20.
+    nm_income_tax: 4_846.85
+
+- name: 2024 a disabled parent of 17 with a disabled baby
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 17
+        employment_income: 30_000
+        long_term_capital_gains: 12_000
+        is_permanently_and_totally_disabled: true
+      baby:
+        age: 1
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      tax_unit:
+        members: [parent, baby]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 42_000
+    households:
+      household:
+        members: [parent, baby]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 0
+    # 42,000 - 21,900 - 4,000 - 2 x 1,300 = 13,500.
+    # 136 + 3.2% x 5,500, less two credits of 414. By law -127.60.
+    nm_income_tax: -516
+
+- name: 2024 two disabled spouses of 17 with a baby
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      one_spouse:
+        age: 17
+        employment_income: 39_000
+        long_term_capital_gains: 21_000
+        is_permanently_and_totally_disabled: true
+      other_spouse:
+        age: 17
+        is_permanently_and_totally_disabled: true
+      baby:
+        age: 1
+    tax_units:
+      tax_unit:
+        members: [one_spouse, other_spouse, baby]
+        filing_status: JOINT
+        adjusted_gross_income: 60_000
+    marital_units:
+      couple:
+        members: [one_spouse, other_spouse]
+      baby_unit:
+        members: [baby]
+    households:
+      household:
+        members: [one_spouse, other_spouse, baby]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 0
+    # 60,000 - 29,200 - 8,000 = 22,800.
+    # 136 + 256 + 4.7% x 6,800, less two credits of 207. By law 485.80.
+    nm_income_tax: 297.60
+
+- name: 2024 a disabled minor filing alone who pays health insurance premiums
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      minor:
+        age: 17
+        employment_income: 40_000
+        long_term_capital_gains: 1_000
+        medical_expense_health_insurance_premiums: 6_000
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      tax_unit:
+        members: [minor]
+        filing_status: SINGLE
+        adjusted_gross_income: 41_000
+    households:
+      household:
+        members: [minor]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 0
+    # 41,000 - 14,600 = 26,400. 504.50 + 4.9% x 10,400, less the credit of 414.
+    # By law 935.70.
+    nm_income_tax: 600.10
+
+- name: 2024 a disabled minor filing alone without other entries
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      minor:
+        age: 17
+        employment_income: 40_000
+        long_term_capital_gains: 1_000
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      tax_unit:
+        members: [minor]
+        filing_status: SINGLE
+        adjusted_gross_income: 41_000
+    households:
+      household:
+        members: [minor]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 1_000
+    nm_ctc_qualifying_children: 0
+    # 41,000 - 14,600 - 1,000 = 25,400. 504.50 + 4.9% x 9,400.
+    nm_income_tax: 965.10
+
+# The oldest minor can be the dependent of a younger filer: at any age if
+# disabled (IRC 152(c)(3)(B)), or with gross income below the exemption amount
+# (IRC 152(d)(1)(B), $5,050 for 2024). Only the roles settle who files.
+
+- name: 2024 a filer of 16 with a disabled sibling of 17 who has gains
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 16
+        employment_income: 72_000
+      dependent:
+        age: 17
+        long_term_capital_gains: 30_000
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      tax_unit:
+        members: [filer, dependent]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 72_000
+    households:
+      household:
+        members: [filer, dependent]
+        state_code: NM
+  output:
+    # The gains are the dependent's.
+    nm_net_capital_gains_deduction: 0
+    # 72,000 - 21,900 - 4,000 = 46,100. 768 + 4.9% x 22,100, less the credit of
+    # 207. By law no 4,000 for one dependent, so 1,839.90.
+    nm_income_tax: 1_643.90
+
+- name: 2024 the same siblings with entered roles
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 16
+        employment_income: 72_000
+        tax_unit_role_input: HEAD
+      dependent:
+        age: 17
+        long_term_capital_gains: 30_000
+        is_permanently_and_totally_disabled: true
+        tax_unit_role_input: DEPENDENT
+    tax_units:
+      tax_unit:
+        members: [filer, dependent]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 72_000
+    households:
+      household:
+        members: [filer, dependent]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 0
+    # 72,000 - 21,900 = 50,100. 768 + 4.9% x 26,100 - 207.
+    nm_income_tax: 1_839.90
+
+- name: 2024 the disabled sibling of 17 has the entered role of the filer
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 17
+        employment_income: 42_000
+        long_term_capital_gains: 30_000
+        is_permanently_and_totally_disabled: true
+        tax_unit_role_input: HEAD
+      dependent:
+        age: 16
+        tax_unit_role_input: DEPENDENT
+    tax_units:
+      tax_unit:
+        members: [filer, dependent]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 72_000
+    households:
+      household:
+        members: [filer, dependent]
+        state_code: NM
+  output:
+    # 40% x 30,000.
+    nm_net_capital_gains_deduction: 12_000
+
+- name: 2024 a filer of 16 with an unrelated dependent of 17 who has gains
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 16
+        employment_income: 72_000
+      dependent:
+        age: 17
+        long_term_capital_gains: 4_800
+        is_related_to_head_or_spouse: false
+    tax_units:
+      tax_unit:
+        members: [filer, dependent]
+        filing_status: SINGLE
+        adjusted_gross_income: 72_000
+    households:
+      household:
+        members: [filer, dependent]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 0
+    # 72,000 - 14,600 = 57,400. 504.50 + 4.9% x 41,400.
+    nm_income_tax: 2_533.10
+
+- name: 2024 a filer of 16 with two married dependents of 17, one has gains
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 16
+        employment_income: 72_000
+      dependent:
+        age: 17
+        long_term_capital_gains: 4_800
+      spouse_of_dependent:
+        age: 17
+    tax_units:
+      tax_unit:
+        members: [filer, dependent, spouse_of_dependent]
+        filing_status: SINGLE
+        adjusted_gross_income: 72_000
+    marital_units:
+      filer_unit:
+        members: [filer]
+      couple:
+        members: [dependent, spouse_of_dependent]
+    households:
+      household:
+        members: [filer, dependent, spouse_of_dependent]
+        state_code: NM
+  output:
+    # The entered status isn't joint, so the couple aren't the filers. The gains
+    # aren't the filer's.
+    nm_net_capital_gains_deduction: 0
+    # 72,000 - 14,600 = 57,400. 504.50 + 4.9% x 41,400.
+    nm_income_tax: 2_533.10
+
+- name: 2024 siblings of 17 and 15, the older has gains just below and at the exemption amount
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first_older:
+        age: 17
+        long_term_capital_gains: 5_049
+      first_younger:
+        age: 15
+      second_older:
+        age: 17
+        long_term_capital_gains: 5_050
+      second_younger:
+        age: 15
+    tax_units:
+      first_return:
+        members: [first_older, first_younger]
+        filing_status: SINGLE
+      second_return:
+        members: [second_older, second_younger]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [first_older, first_younger, second_older, second_younger]
+        state_code: NM
+  output:
+    # With 5,050 or more of gross income, the older one is nobody's qualifying
+    # relative, so they are the filer. 40% x 5,050.
+    nm_net_capital_gains_deduction: [0, 2_020]
+
+# The years between them don't show who files.
+
+- name: 2024 a filer of 5 with a disabled sibling of 17 who has gains
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 5
+        taxable_interest_income: 90_000
+      dependent:
+        age: 17
+        long_term_capital_gains: 80_000
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      tax_unit:
+        members: [filer, dependent]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 90_000
+    marital_units:
+      filer_unit:
+        members: [filer]
+      dependent_unit:
+        members: [dependent]
+    families:
+      family:
+        members: [filer, dependent]
+    spm_units:
+      spm_unit:
+        members: [filer, dependent]
+    households:
+      household:
+        members: [filer, dependent]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 0
+    nm_deduction_for_certain_dependents: 4_000
+    # 90,000 - 21,900 - 4,000 = 64,100. 768 + 4.9% x 40,100, less the credit of
+    # 103. By law no 4,000 for one dependent, so 2,825.90.
+    nm_income_tax: 2_629.90
+
+- name: 2024 the same filer of 5 and disabled sibling with entered roles
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 5
+        taxable_interest_income: 90_000
+        tax_unit_role_input: HEAD
+      dependent:
+        age: 17
+        long_term_capital_gains: 80_000
+        is_permanently_and_totally_disabled: true
+        tax_unit_role_input: DEPENDENT
+    tax_units:
+      tax_unit:
+        members: [filer, dependent]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 90_000
+    marital_units:
+      filer_unit:
+        members: [filer]
+      dependent_unit:
+        members: [dependent]
+    families:
+      family:
+        members: [filer, dependent]
+    spm_units:
+      spm_unit:
+        members: [filer, dependent]
+    households:
+      household:
+        members: [filer, dependent]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 0
+    nm_deduction_for_certain_dependents: 0
+    # 90,000 - 21,900 = 68,100. 768 + 4.9% x 44,100 - 103.
+    nm_income_tax: 2_825.90
+
+- name: 2025 a filer of 5 with a disabled sibling of 17 who has gains
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 5
+        taxable_interest_income: 90_000
+      dependent:
+        age: 17
+        long_term_capital_gains: 80_000
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      tax_unit:
+        members: [filer, dependent]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 90_000
+    marital_units:
+      filer_unit:
+        members: [filer]
+      dependent_unit:
+        members: [dependent]
+    families:
+      family:
+        members: [filer, dependent]
+    spm_units:
+      spm_unit:
+        members: [filer, dependent]
+    households:
+      household:
+        members: [filer, dependent]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 0
+    # 90,000 - 23,625 - 4,000 = 62,375. 1,739 + 4.7% x 12,375, less the credit
+    # of 106. By law 2,402.625.
+    nm_income_tax: 2_214.625
+
+- name: 2025 the same filer of 5 and disabled sibling with entered roles
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 5
+        taxable_interest_income: 90_000
+        tax_unit_role_input: HEAD
+      dependent:
+        age: 17
+        long_term_capital_gains: 80_000
+        is_permanently_and_totally_disabled: true
+        tax_unit_role_input: DEPENDENT
+    tax_units:
+      tax_unit:
+        members: [filer, dependent]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 90_000
+    marital_units:
+      filer_unit:
+        members: [filer]
+      dependent_unit:
+        members: [dependent]
+    families:
+      family:
+        members: [filer, dependent]
+    spm_units:
+      spm_unit:
+        members: [filer, dependent]
+    households:
+      household:
+        members: [filer, dependent]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 0
+    # 90,000 - 23,625 = 66,375. 1,739 + 4.7% x 16,375 - 106.
+    nm_income_tax: 2_402.625
+
+- name: 2026 a filer of 5 with an unrelated dependent of 17 who has gains
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 5
+        taxable_interest_income: 90_000
+      dependent:
+        age: 17
+        long_term_capital_gains: 3_500
+        is_related_to_head_or_spouse: false
+    tax_units:
+      tax_unit:
+        members: [filer, dependent]
+        filing_status: SINGLE
+        adjusted_gross_income: 90_000
+    marital_units:
+      filer_unit:
+        members: [filer]
+      dependent_unit:
+        members: [dependent]
+    families:
+      family:
+        members: [filer, dependent]
+    spm_units:
+      spm_unit:
+        members: [filer, dependent]
+    households:
+      household:
+        members: [filer, dependent]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 0
+    nm_ctc: 0
+    # 90,000 - 16,100 = 73,900. 2,716.50 + 4.9% x 7,400.
+    nm_income_tax: 3_079.10
+
+- name: 2026 the same filer of 5 and unrelated dependent with entered roles
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 5
+        taxable_interest_income: 90_000
+        tax_unit_role_input: HEAD
+      dependent:
+        age: 17
+        long_term_capital_gains: 3_500
+        is_related_to_head_or_spouse: false
+        tax_unit_role_input: DEPENDENT
+    tax_units:
+      tax_unit:
+        members: [filer, dependent]
+        filing_status: SINGLE
+        adjusted_gross_income: 90_000
+    marital_units:
+      filer_unit:
+        members: [filer]
+      dependent_unit:
+        members: [dependent]
+    families:
+      family:
+        members: [filer, dependent]
+    spm_units:
+      spm_unit:
+        members: [filer, dependent]
+    households:
+      household:
+        members: [filer, dependent]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 0
+    nm_ctc: 0
+    # The same: 2,716.50 + 4.9% x 7,400.
+    nm_income_tax: 3_079.10
+
+- name: 2024 a filer of 5 with an unrelated dependent of 17 who pays premiums
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 5
+        employment_income: 72_000
+      dependent:
+        age: 17
+        employment_income: 4_800
+        medical_expense_health_insurance_premiums: 3_000
+        is_related_to_head_or_spouse: false
+    tax_units:
+      tax_unit:
+        members: [filer, dependent]
+        filing_status: SINGLE
+        adjusted_gross_income: 72_000
+    marital_units:
+      filer_unit:
+        members: [filer]
+      dependent_unit:
+        members: [dependent]
+    families:
+      family:
+        members: [filer, dependent]
+    spm_units:
+      spm_unit:
+        members: [filer, dependent]
+    households:
+      household:
+        members: [filer, dependent]
+        state_code: NM
+  output:
+    # The dependent paid the premiums, not the filer.
+    nm_medical_care_expense_deduction: 0
+    nm_ctc: 0
+    # 72,000 - 14,600 = 57,400. 504.50 + 4.9% x 41,400.
+    nm_income_tax: 2_533.10
+
+- name: 2024 the same filer of 5 and premiums of the dependent with entered roles
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 5
+        employment_income: 72_000
+        tax_unit_role_input: HEAD
+      dependent:
+        age: 17
+        employment_income: 4_800
+        medical_expense_health_insurance_premiums: 3_000
+        is_related_to_head_or_spouse: false
+        tax_unit_role_input: DEPENDENT
+    tax_units:
+      tax_unit:
+        members: [filer, dependent]
+        filing_status: SINGLE
+        adjusted_gross_income: 72_000
+    marital_units:
+      filer_unit:
+        members: [filer]
+      dependent_unit:
+        members: [dependent]
+    families:
+      family:
+        members: [filer, dependent]
+    spm_units:
+      spm_unit:
+        members: [filer, dependent]
+    households:
+      household:
+        members: [filer, dependent]
+        state_code: NM
+  output:
+    nm_medical_care_expense_deduction: 0
+    nm_ctc: 0
+    # The same: 504.50 + 4.9% x 41,400.
+    nm_income_tax: 2_533.10
+
+- name: 2024 separate returns of 17 and 16, the older has a child, a loss and no other income
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 17
+        long_term_capital_gains: -20_000
+      child:
+        age: 1
+      younger_spouse:
+        age: 16
+        employment_income: 60_000
+        long_term_capital_gains: 12_000
+    tax_units:
+      older_return:
+        members: [older_spouse, child]
+        filing_status: SEPARATE
+        adjusted_gross_income: -1_500
+      younger_return:
+        members: [younger_spouse]
+        filing_status: SEPARATE
+        adjusted_gross_income: 72_000
+    marital_units:
+      couple:
+        members: [older_spouse, younger_spouse]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [older_spouse, child, younger_spouse]
+        state_code: NM
+  output:
+    # The older one can be a dependent, so that return names no filer, and the
+    # other one can't be paired. By law 0 too: the loss is larger than the gain.
+    nm_net_capital_gains_deduction: [0, 0]
+
+# A minor whom another return claims has the full standard deduction if earnings
+# plus $450 reach it (IRC 63(c)(5), $14,600 for 2024).
+
+- name: 2024 claimed minors who earn a dollar too little, and just enough, for the full standard deduction
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 17
+        employment_income: 14_149
+        long_term_capital_gains: 48_851
+        claimed_as_dependent_on_another_return: true
+      second:
+        age: 17
+        employment_income: 14_150
+        long_term_capital_gains: 48_850
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      first_return:
+        members: [first]
+        filing_status: SINGLE
+        adjusted_gross_income: 63_000
+      second_return:
+        members: [second]
+        filing_status: SINGLE
+        adjusted_gross_income: 63_000
+    households:
+      household:
+        members: [first, second]
+        state_code: NM
+  output:
+    # 40% x 48,850 for the second.
+    nm_net_capital_gains_deduction: [0, 19_540]
+    # First: 63,000 - 14,600 = 48,400. 504.50 + 4.9% x 32,400. By law 1,134.67.
+    # Second: 48,400 - 19,540 = 28,860. 504.50 + 4.9% x 12,860.
+    nm_income_tax: [2_092.10, 1_134.64]
+
+- name: 2024 a claimed minor with 30,000 of wages deducts their own gain
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      minor:
+        age: 17
+        employment_income: 30_000
+        long_term_capital_gains: 33_000
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [minor]
+        filing_status: SINGLE
+        adjusted_gross_income: 63_000
+    households:
+      household:
+        members: [minor]
+        state_code: NM
+  output:
+    # 40% x 33,000.
+    nm_net_capital_gains_deduction: 13_200
+    # 63,000 - 14,600 - 13,200 = 35,200. 504.50 + 4.9% x 19,200.
+    nm_income_tax: 1_445.30
+
+- name: 2024 a claimed parent of 17 with a baby keeps the roles of the model
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 17
+        employment_income: 30_000
+        long_term_capital_gains: 33_000
+        claimed_as_dependent_on_another_return: true
+      baby:
+        age: 1
+    tax_units:
+      tax_unit:
+        members: [parent, baby]
+        filing_status: SINGLE
+        adjusted_gross_income: 63_000
+    households:
+      household:
+        members: [parent, baby]
+        state_code: NM
+  output:
+    # A dependent has no dependents (IRC 152(b)(1)), which the model does not
+    # see here.
+    nm_net_capital_gains_deduction: 0
+    nm_ctc_qualifying_children: 0
+
+- name: 2024 a claimed minor without a Social Security number who works keeps the roles of the model
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      minor:
+        age: 17
+        employment_income: 15_000
+        long_term_capital_gains: 5_000
+        claimed_as_dependent_on_another_return: true
+        ssn_card_type: NONE
+    tax_units:
+      tax_unit:
+        members: [minor]
+        filing_status: SINGLE
+        adjusted_gross_income: 20_000
+    households:
+      household:
+        members: [minor]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 0
+    # 20,000 - 14,600 - 2,500 = 2,900. 1.7% of it, less the low-income rebate of
+    # 89. By law there is no exemption or rebate, but a deduction of 2,000, so
+    # 1.7% x 3,400 = 57.80.
+    nm_income_tax: -39.70
+
+# Separate returns of 19 and 17 with a child. With both adjusted gross incomes
+# entered, each spouse gets half of the joint deduction and half of the joint
+# child income tax credit.
+
+- name: 2024 separate returns of 19 and 17, a child on the return of the older spouse
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 19
+        employment_income: 30_000
+        long_term_capital_gains: 33_000
+      child:
+        age: 1
+      younger_spouse:
+        age: 17
+        long_term_capital_gains: 6_000
+    tax_units:
+      older_return:
+        members: [older_spouse, child]
+        filing_status: SEPARATE
+        adjusted_gross_income: 63_000
+      younger_return:
+        members: [younger_spouse]
+        filing_status: SEPARATE
+        adjusted_gross_income: 6_000
+    marital_units:
+      couple:
+        members: [older_spouse, younger_spouse]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [older_spouse, child, younger_spouse]
+        state_code: NM
+  output:
+    # 0.5 x 40% x 39,000.
+    nm_net_capital_gains_deduction: [7_800, 7_800]
+    # 69,000 together: half of 207.
+    nm_ctc: [103.50, 103.50]
+
+- name: 2024 separate returns of 19 and 17, a child on the return of the younger spouse
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 19
+        employment_income: 38_000
+        long_term_capital_gains: 5_000
+      younger_spouse:
+        age: 17
+        employment_income: 15_000
+        long_term_capital_gains: 25_000
+      child:
+        age: 1
+    tax_units:
+      older_return:
+        members: [older_spouse]
+        filing_status: SEPARATE
+        adjusted_gross_income: 43_000
+      younger_return:
+        members: [younger_spouse, child]
+        filing_status: SEPARATE
+        adjusted_gross_income: 40_000
+    marital_units:
+      couple:
+        members: [older_spouse, younger_spouse]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [older_spouse, younger_spouse, child]
+        state_code: NM
+  output:
+    # 0.5 x 40% x 30,000.
+    nm_net_capital_gains_deduction: [6_000, 6_000]
+    nm_ctc_qualifying_children: [0, 1]
+    # 83,000 together: half of 103.
+    nm_ctc: [51.50, 51.50]
+    # 43,000 - 14,600 - 6,000 = 22,400. 384 + 4.9% x 10,400 - 51.50.
+    # 40,000 - 14,600 - 6,000 = 19,400. 384 + 4.9% x 7,400 - 51.50.
+    nm_income_tax: [842.10, 695.10]
+
+- name: 2024 separate returns of 19 and 17 with a child, adjusted gross income not entered
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 19
+        employment_income: 30_000
+        long_term_capital_gains: 33_000
+      child:
+        age: 1
+      younger_spouse:
+        age: 17
+        long_term_capital_gains: 6_000
+    tax_units:
+      older_return:
+        members: [older_spouse, child]
+        filing_status: SEPARATE
+      younger_return:
+        members: [younger_spouse]
+        filing_status: SEPARATE
+    marital_units:
+      couple:
+        members: [older_spouse, younger_spouse]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [older_spouse, child, younger_spouse]
+        state_code: NM
+  output:
+    # The older spouse's deduction stays on their own gains: 0.5 x 40% x 33,000.
+    nm_net_capital_gains_deduction: [6_600, 7_800]
+
+- name: 2024 separate returns of 19 and 17 with a child and a capital loss
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 19
+        employment_income: 60_000
+        long_term_capital_gains: -3_000
+      child:
+        age: 1
+      younger_spouse:
+        age: 17
+        employment_income: 30_000
+        long_term_capital_gains: 20_000
+    tax_units:
+      older_return:
+        members: [older_spouse, child]
+        filing_status: SEPARATE
+        adjusted_gross_income: 58_500
+      younger_return:
+        members: [younger_spouse]
+        filing_status: SEPARATE
+        adjusted_gross_income: 50_000
+    marital_units:
+      couple:
+        members: [older_spouse, younger_spouse]
+      child_unit:
+        members: [child]
+    households:
+      household:
+        members: [older_spouse, child, younger_spouse]
+        state_code: NM
+  output:
+    # A joint return nets the loss against the gains, so the credit is not
+    # worked out for both. 0.5 x 40% x 17,000 for the younger, nothing for the
+    # older spouse's own loss.
+    nm_net_capital_gains_deduction: [0, 3_400]
+    # Own amounts: 58,500 is above 50,000, half of 207.
+    nm_ctc: [103.50, 0]
+
+# An adult entered as a dependent on their own return.
+
+- name: 2024 a disabled adult with Social Security, entered as a dependent, keeps the roles of the model
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult:
+        age: 40
+        is_tax_unit_dependent: true
+        employment_income: 40_000
+        long_term_capital_gains: 1_000
+        social_security_disability: 12_000
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      tax_unit:
+        members: [adult]
+        filing_status: SINGLE
+        adjusted_gross_income: 51_200
+    households:
+      household:
+        members: [adult]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 0
+    # 51,200 - 14,600 = 36,600. 504.50 + 4.9% x 20,600, less the credit of 207.
+    # By law the 10,200 of taxable benefits are exempt, and the tax is 965.10.
+    nm_income_tax: 1_306.90
+
+# For tax year 2018 the deduction was 50% of the gains (2018 PIT-ADJ
+# instructions, PDF page 6), and there was none for certain dependents (2019 HB6,
+# sections 15 and 59(A)). The roles of the model stay in the years before 2019.
+
+- name: 2018 a minor filing alone keeps the roles of the model
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      minor:
+        age: 17
+        long_term_capital_gains: 30_000
+    tax_units:
+      tax_unit:
+        members: [minor]
+        filing_status: SINGLE
+        adjusted_gross_income: 30_000
+    households:
+      household:
+        members: [minor]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 0
+
+- name: 2019 a minor filing alone deducts their own gain
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people:
+      minor:
+        age: 17
+        long_term_capital_gains: 30_000
+    tax_units:
+      tax_unit:
+        members: [minor]
+        filing_status: SINGLE
+        adjusted_gross_income: 30_000
+    households:
+      household:
+        members: [minor]
+        state_code: NM
+  output:
+    # 40% x 30,000.
+    nm_net_capital_gains_deduction: 12_000
+
+- name: 2018 joint return of spouses of 17 and 16
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 17
+        employment_income: 80_000
+        long_term_capital_gains: 6_000
+      younger_spouse:
+        age: 16
+        long_term_capital_gains: 2_000
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 88_000
+    marital_units:
+      couple:
+        members: [older_spouse, younger_spouse]
+    households:
+      household:
+        members: [older_spouse, younger_spouse]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 0
+    # 88,000 - 24,000 - 4,000 = 60,000. 768 + 4.9% x 36,000. The 4,000 for certain
+    # dependents is by chance the lawful 50% of 8,000 of gains.
+    nm_income_tax: 2_532
+
+# A filer of 16 with two married dependents of 17, no status entered. The gains are a
+# dependent's, so none come off: 72,000 - 14,600 = 57,400, and 504.50 + 4.9% x 41,400.
+- name: 2024 two married dependents under 18 of a younger filer, status left out
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 16
+        employment_income: 72_000
+      dependent:
+        age: 17
+        is_related_to_head_or_spouse: false
+        long_term_capital_gains: 4_800
+      dependents_spouse:
+        age: 17
+        is_related_to_head_or_spouse: false
+    tax_units:
+      tax_unit:
+        members: [filer, dependent, dependents_spouse]
+        adjusted_gross_income: 72_000
+        head_of_household_eligible: false
+    marital_units:
+      filer:
+        members: [filer]
+      couple:
+        members: [dependent, dependents_spouse]
+    households:
+      household:
+        members: [filer, dependent, dependents_spouse]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 0
+    nm_income_tax: 2_533.10
+
+# The filer files the joint return for the year in which their spouse died and claims two
+# married dependents of 17. The entries don't show who files, so the return keeps the model's
+# roles and nobody's gains come off. By law the filer's own 4,000 do.
+- name: 2024 joint return of a filer with income beside a married couple of 17
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 17
+        employment_income: 80_000
+        long_term_capital_gains: 10_000
+      dependent:
+        age: 17
+      dependents_spouse:
+        age: 17
+    tax_units:
+      tax_unit:
+        members: [filer, dependent, dependents_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 90_000
+    marital_units:
+      filer:
+        members: [filer]
+      couple:
+        members: [dependent, dependents_spouse]
+    households:
+      household:
+        members: [filer, dependent, dependents_spouse]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 0
+
+# Nobody but the couple has income, so the couple files: 40% x 10,000.
+- name: 2024 joint return of a couple of 17 with a sibling without income
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 17
+        employment_income: 80_000
+        long_term_capital_gains: 10_000
+      younger_spouse:
+        age: 17
+      sibling:
+        age: 15
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse, sibling]
+        filing_status: JOINT
+        adjusted_gross_income: 90_000
+    marital_units:
+      couple:
+        members: [older_spouse, younger_spouse]
+      sibling:
+        members: [sibling]
+    households:
+      household:
+        members: [older_spouse, younger_spouse, sibling]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 4_000
+
+# Half of the gains can be the spouse's, so the sibling's gross income of 4,500 can be below
+# the exemption amount of 5,050. The filer has more income, and it is the return's adjusted
+# gross income.
+- name: 2024 a filer of 16 with a sibling of 17 who has gains and whose spouse files another return
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 16
+        employment_income: 72_000
+      sibling:
+        age: 17
+        long_term_capital_gains: 9_000
+      siblings_spouse:
+        age: 20
+    tax_units:
+      filers_return:
+        members: [filer, sibling]
+        filing_status: SINGLE
+        adjusted_gross_income: 72_000
+      spouses_return:
+        members: [siblings_spouse]
+        filing_status: SEPARATE
+        adjusted_gross_income: 4_500
+    marital_units:
+      couple_1:
+        members: [sibling, siblings_spouse]
+      filer_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer, sibling, siblings_spouse]
+        state_code: NM
+  output:
+    # The gains aren't the filer's.
+    nm_net_capital_gains_deduction: [0, 0]
+    tax_units:
+      filers_return:
+        # 72,000 - 14,600 = 57,400. 504.50 + 4.9% x 41,400.
+        nm_income_tax: 2_533.10
+
+- name: 2024 the same filer has gains too
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 16
+        employment_income: 72_000
+        long_term_capital_gains: 10_000
+      sibling:
+        age: 17
+        long_term_capital_gains: 9_000
+      siblings_spouse:
+        age: 20
+    tax_units:
+      filers_return:
+        members: [filer, sibling]
+        filing_status: SINGLE
+        adjusted_gross_income: 82_000
+      spouses_return:
+        members: [siblings_spouse]
+        filing_status: SEPARATE
+        adjusted_gross_income: 4_500
+    marital_units:
+      couple_1:
+        members: [sibling, siblings_spouse]
+      filer_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer, sibling, siblings_spouse]
+        state_code: NM
+  output:
+    # 40% x 10,000 on the first return.
+    nm_net_capital_gains_deduction: [4_000, 0]
+    tax_units:
+      filers_return:
+        # 82,000 - 14,600 - 4,000 = 63,400. 504.50 + 4.9% x 47,400.
+        nm_income_tax: 2_827.10
+
+# The sibling's wages aren't in the return's adjusted gross income, so the parent is the filer.
+- name: 2024 a parent of 17 whose spouse files another return, beside a baby and a sibling with more income
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 17
+        employment_income: 7_000
+        long_term_capital_gains: 3_000
+      baby:
+        age: 1
+      sibling:
+        age: 15
+        employment_income: 20_000
+      parents_spouse:
+        age: 20
+    tax_units:
+      parents_return:
+        members: [parent, baby, sibling]
+        filing_status: HEAD_OF_HOUSEHOLD
+        adjusted_gross_income: 10_000
+      other_return:
+        members: [parents_spouse]
+        filing_status: SEPARATE
+        adjusted_gross_income: 0
+    marital_units:
+      couple_1:
+        members: [parent, parents_spouse]
+      baby_unit:
+        members: [baby]
+      sibling_unit:
+        members: [sibling]
+    households:
+      household:
+        members: [parent, baby, sibling, parents_spouse]
+        state_code: NM
+  output:
+    # 40% x 3,000 on the first return.
+    nm_net_capital_gains_deduction: [1_200, 0]
+
+# A separate return gets half of the deduction of a joint one.
+- name: 2024 spouses of 17 and 16 on one separate return
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 17
+        employment_income: 80_000
+        long_term_capital_gains: 10_000
+      younger_spouse:
+        age: 16
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse]
+        filing_status: SEPARATE
+        adjusted_gross_income: 90_000
+    marital_units:
+      couple_1:
+        members: [older_spouse, younger_spouse]
+    households:
+      household:
+        members: [older_spouse, younger_spouse]
+        state_code: NM
+  output:
+    # Half of 40% x 10,000.
+    nm_net_capital_gains_deduction: 2_000
+    # 90,000 - 14,600 - 2,000 = 73,400. 384 + 4.9% x 61,400.
+    nm_income_tax: 3_392.60
+
+- name: 2024 spouses of 17 and 16 on one separate return, both have gains
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 17
+        employment_income: 80_000
+        long_term_capital_gains: 60_000
+      younger_spouse:
+        age: 16
+        long_term_capital_gains: 40_000
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse]
+        filing_status: SEPARATE
+        adjusted_gross_income: 180_000
+    marital_units:
+      couple_1:
+        members: [older_spouse, younger_spouse]
+    households:
+      household:
+        members: [older_spouse, younger_spouse]
+        state_code: NM
+  output:
+    # Half of 40% x (60,000 + 40,000).
+    nm_net_capital_gains_deduction: 20_000
+    # 180,000 - 14,600 - 20,000 = 145,400. 384 + 4.9% x 133,400.
+    nm_income_tax: 6_920.60
+
+- name: 2025 spouses of 17 and 16 on one separate return
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 17
+        employment_income: 80_000
+        long_term_capital_gains: 10_000
+      younger_spouse:
+        age: 16
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse]
+        filing_status: SEPARATE
+        adjusted_gross_income: 90_000
+    marital_units:
+      couple_1:
+        members: [older_spouse, younger_spouse]
+    households:
+      household:
+        members: [older_spouse, younger_spouse]
+        state_code: NM
+  output:
+    # Half of 2,500.
+    nm_net_capital_gains_deduction: 1_250
+    # 90,000 - 15,750 - 1,250 = 73,000. 2,044.50 + 4.9% x 23,000.
+    nm_income_tax: 3_171.50
+
+# The filer files the joint return for the year in which their spouse died. The filer has more
+# income than the married dependents, and it is the return's adjusted gross income.
+- name: 2024 a filer of 16 whose spouse died in the year, with married dependents of 19 and 17
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 16
+        employment_income: 75_000
+        long_term_capital_gains: 15_000
+      dependent:
+        age: 19
+      dependents_spouse:
+        age: 17
+    tax_units:
+      tax_unit:
+        members: [filer, dependent, dependents_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 90_000
+    marital_units:
+      couple_1:
+        members: [dependent, dependents_spouse]
+      filer_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer, dependent, dependents_spouse]
+        state_code: NM
+  output:
+    # 40% x 15,000.
+    nm_net_capital_gains_deduction: 6_000
+    # HB6 section 15(A) counts both dependents. Neither is younger than 16
+    # under IRC 152(c)(3). 768 + 4.9% x (90,000 - 29,200 - 6,000 - 4,000 - 24,000).
+    nm_deduction_for_certain_dependents: 4_000
+    nm_ctc: 0
+    nm_income_tax: 2_081.20
+
+- name: 2024 a filer of 15 whose spouse died in the year, with married dependents of 17 and 19
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 15
+        employment_income: 100_000
+        long_term_capital_gains: 60_000
+      dependent:
+        age: 17
+      dependents_spouse:
+        age: 19
+    tax_units:
+      tax_unit:
+        members: [filer, dependent, dependents_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 160_000
+    marital_units:
+      couple_1:
+        members: [dependent, dependents_spouse]
+      filer_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer, dependent, dependents_spouse]
+        state_code: NM
+  output:
+    # 40% x 60,000.
+    nm_net_capital_gains_deduction: 24_000
+    # HB6 section 15(A) counts both dependents. Neither is younger than 15
+    # under IRC 152(c)(3). 768 + 4.9% x (160,000 - 29,200 - 24,000 - 4,000 - 24,000).
+    nm_deduction_for_certain_dependents: 4_000
+    nm_ctc: 0
+    nm_income_tax: 4_629.20
+
+- name: 2024 a filer of 18 whose spouse died in the year, with a sibling of 17 who has gains and the sibling's spouse of 40
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 18
+        employment_income: 75_000
+        long_term_capital_gains: 15_000
+      siblings_spouse:
+        age: 40
+      sibling:
+        age: 17
+        long_term_capital_gains: 10_000
+    tax_units:
+      tax_unit:
+        members: [filer, siblings_spouse, sibling]
+        filing_status: JOINT
+        adjusted_gross_income: 90_000
+    marital_units:
+      couple_1:
+        members: [siblings_spouse, sibling]
+      filer_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer, siblings_spouse, sibling]
+        state_code: NM
+  output:
+    # 40% x 15,000.
+    nm_net_capital_gains_deduction: 6_000
+    # Both count under HB6 section 15(A). Only the sibling is younger
+    # than 18 under IRC 152(c)(3). As for the filer of 16, less 103.
+    nm_deduction_for_certain_dependents: 4_000
+    nm_ctc: 103
+    nm_income_tax: 1_978.20
+
+# The filer has to have more income than the couple.
+- name: 2024 two filers of 17 whose spouse died in the year, the married dependents have as much income and a dollar less
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a_filer:
+        age: 17
+        employment_income: 100_000
+      a_dependent:
+        age: 19
+      a_dependents_spouse:
+        age: 17
+        long_term_capital_gains: 100_000
+      b_filer:
+        age: 17
+        employment_income: 100_001
+      b_dependent:
+        age: 19
+      b_dependents_spouse:
+        age: 17
+        long_term_capital_gains: 100_000
+    tax_units:
+      a:
+        members: [a_filer, a_dependent, a_dependents_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 100_000
+      b:
+        members: [b_filer, b_dependent, b_dependents_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 100_001
+    marital_units:
+      couple_1:
+        members: [a_dependent, a_dependents_spouse]
+      couple_2:
+        members: [b_dependent, b_dependents_spouse]
+      a_filer_unit:
+        members: [a_filer]
+      b_filer_unit:
+        members: [b_filer]
+    households:
+      household:
+        members: [a_filer, a_dependent, a_dependents_spouse, b_filer, b_dependent, b_dependents_spouse]
+        state_code: NM
+  output:
+    # By law nothing comes off on both returns.
+    nm_net_capital_gains_deduction: [40_000, 0]
+
+# The couples file. The first child's wages are more than the return's adjusted gross income.
+# The second child's are less than half of it, so somebody's income isn't entered.
+- name: 2024 two couples of 40 and 17 with little income, beside a child of 16 who has more
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a_older_spouse:
+        age: 40
+        employment_income: 5_000
+      a_younger_spouse:
+        age: 17
+        long_term_capital_gains: 3_000
+      a_child:
+        age: 16
+        employment_income: 20_000
+      b_older_spouse:
+        age: 40
+      b_younger_spouse:
+        age: 17
+        long_term_capital_gains: 3_000
+      b_child:
+        age: 16
+        employment_income: 8_000
+    tax_units:
+      a:
+        members: [a_older_spouse, a_younger_spouse, a_child]
+        filing_status: JOINT
+        adjusted_gross_income: 8_000
+      b:
+        members: [b_older_spouse, b_younger_spouse, b_child]
+        filing_status: JOINT
+        adjusted_gross_income: 20_000
+    marital_units:
+      couple_1:
+        members: [a_older_spouse, a_younger_spouse]
+      couple_2:
+        members: [b_older_spouse, b_younger_spouse]
+      a_child_unit:
+        members: [a_child]
+      b_child_unit:
+        members: [b_child]
+    households:
+      household:
+        members: [a_older_spouse, a_younger_spouse, a_child, b_older_spouse, b_younger_spouse, b_child]
+        state_code: NM
+  output:
+    # 40% x 3,000 on both returns.
+    nm_net_capital_gains_deduction: [1_200, 1_200]
+
+# Two spouses under 18 file if nobody else has more income than the two together.
+- name: 2024 joint return of spouses of 17 and 16 beside a sibling of 15 with less income
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 17
+        employment_income: 80_000
+        long_term_capital_gains: 10_000
+      younger_spouse:
+        age: 16
+      sibling:
+        age: 15
+        employment_income: 1_000
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse, sibling]
+        filing_status: JOINT
+        adjusted_gross_income: 90_000
+    marital_units:
+      couple_1:
+        members: [older_spouse, younger_spouse]
+      sibling_unit:
+        members: [sibling]
+    households:
+      household:
+        members: [older_spouse, younger_spouse, sibling]
+        state_code: NM
+  output:
+    # 40% x 10,000.
+    nm_net_capital_gains_deduction: 4_000
+    # 90,000 - 29,200 - 4,000 = 56,800. 768 + 4.9% x 32,800 - 103.
+    nm_income_tax: 2_272.20
+
+# The oldest members of both couples are 17. The couple with more income files and claims the
+# other one, whose gains stay out.
+- name: 2024 two couples under 18 on one joint return, the second has gains
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 17
+        employment_income: 100_000
+      younger_spouse:
+        age: 16
+      dependent:
+        age: 17
+        long_term_capital_gains: 4_500
+      dependents_spouse:
+        age: 15
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse, dependent, dependents_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 100_000
+    marital_units:
+      couple_1:
+        members: [older_spouse, younger_spouse]
+      couple_2:
+        members: [dependent, dependents_spouse]
+    households:
+      household:
+        members: [older_spouse, younger_spouse, dependent, dependents_spouse]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 0
+    # 4,000 x (2 - 1).
+    nm_deduction_for_certain_dependents: 4_000
+    # 100,000 - 29,200 - 4,000 = 66,800. 768 + 4.9% x 42,800.
+    nm_income_tax_before_non_refundable_credits: 2_865.20
+
+- name: 2024 two couples under 18 on one joint return, both have gains
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 17
+        employment_income: 100_000
+        long_term_capital_gains: 100_000
+      younger_spouse:
+        age: 16
+      dependent:
+        age: 17
+        long_term_capital_gains: 4_500
+      dependents_spouse:
+        age: 15
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse, dependent, dependents_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 200_000
+    marital_units:
+      couple_1:
+        members: [older_spouse, younger_spouse]
+      couple_2:
+        members: [dependent, dependents_spouse]
+    households:
+      household:
+        members: [older_spouse, younger_spouse, dependent, dependents_spouse]
+        state_code: NM
+  output:
+    # 40% x 100,000.
+    nm_net_capital_gains_deduction: 40_000
+    # 200,000 - 29,200 - 4,000 - 40,000 = 126,800. 768 + 4.9% x 102,800.
+    nm_income_tax_before_non_refundable_credits: 5_805.20
+
+- name: 2026 two couples of 17 on one joint return
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 17
+        employment_income: 80_000
+      younger_spouse:
+        age: 17
+      dependent:
+        age: 17
+        long_term_capital_gains: 4_500
+      dependents_spouse:
+        age: 17
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse, dependent, dependents_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 80_000
+    marital_units:
+      couple_1:
+        members: [older_spouse, younger_spouse]
+      couple_2:
+        members: [dependent, dependents_spouse]
+    households:
+      household:
+        members: [older_spouse, younger_spouse, dependent, dependents_spouse]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 0
+    # 80,000 - 32,200 - 4,000 = 43,800. 664 + 4.3% x 18,800.
+    nm_income_tax_before_non_refundable_credits: 1_472.40
+
+# The adult is the filer's disabled sibling, whose gains aren't the filer's.
+- name: 2024 a filer of 16 whose spouse died in the year, with a disabled sibling of 40 who has gains and the sibling's spouse of 17
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 16
+        employment_income: 75_000
+        long_term_capital_gains: 15_000
+      sibling:
+        age: 40
+        is_permanently_and_totally_disabled: true
+        long_term_capital_gains: 20_000
+      siblings_spouse:
+        age: 17
+    tax_units:
+      tax_unit:
+        members: [filer, sibling, siblings_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 90_000
+    marital_units:
+      couple_1:
+        members: [sibling, siblings_spouse]
+      filer_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer, sibling, siblings_spouse]
+        state_code: NM
+  output:
+    # 40% x 15,000.
+    nm_net_capital_gains_deduction: 6_000
+
+# The married dependents have more income than the filers, but it isn't the return's adjusted
+# gross income. So they aren't the filers.
+- name: 2024 a filer of 17 whose spouse died in the year, with married dependents of 17 who have more income
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 17
+        employment_income: 60_000
+      dependent:
+        age: 17
+        long_term_capital_gains: 70_000
+      dependents_spouse:
+        age: 17
+    tax_units:
+      tax_unit:
+        members: [filer, dependent, dependents_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 60_000
+    marital_units:
+      couple_1:
+        members: [dependent, dependents_spouse]
+      filer_unit:
+        members: [filer]
+    households:
+      household:
+        members: [filer, dependent, dependents_spouse]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 0
+
+- name: 2024 two couples under 18 on one joint return, the dependents have more income
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 17
+        employment_income: 40_000
+      younger_spouse:
+        age: 16
+      dependent:
+        age: 17
+        long_term_capital_gains: 50_000
+      dependents_spouse:
+        age: 15
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse, dependent, dependents_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 40_000
+    marital_units:
+      couple_1:
+        members: [older_spouse, younger_spouse]
+      couple_2:
+        members: [dependent, dependents_spouse]
+    households:
+      household:
+        members: [older_spouse, younger_spouse, dependent, dependents_spouse]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 0
+
+# The dependents' income isn't in the return's adjusted gross income, and the filers' is all of
+# it. So the filers keep their own deduction, whatever the dependents earn.
+# The dependent of 16 is a filer's sibling. The one of 17 is the sibling's spouse, without income.
+- name: 2024 two couples under 18 on one joint return, the filers have gains and the dependents earn more
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 17
+        employment_income: 65_000
+        long_term_capital_gains: 85_000
+      younger_spouse:
+        age: 16
+      dependent:
+        age: 17
+      dependents_spouse:
+        age: 16
+        employment_income: 168_000
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse, dependent, dependents_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 150_000
+    marital_units:
+      couple_1:
+        members: [older_spouse, younger_spouse]
+      couple_2:
+        members: [dependent, dependents_spouse]
+    households:
+      household:
+        members: [older_spouse, younger_spouse, dependent, dependents_spouse]
+        state_code: NM
+  output:
+    # 40% x 85,000.
+    nm_net_capital_gains_deduction: 34_000
+    # 4,000 x (2 - 1).
+    nm_deduction_for_certain_dependents: 4_000
+    # 150,000 - 29,200 - 34,000 - 4,000 = 82,800. 768 + 4.9% x 58,800.
+    nm_income_tax_before_non_refundable_credits: 3_649.20
+    # Less 77 for the dependent of 16.
+    nm_income_tax: 3_572.20
+
+- name: 2019 the same two couples
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 17
+        employment_income: 65_000
+        long_term_capital_gains: 85_000
+      younger_spouse:
+        age: 16
+      dependent:
+        age: 17
+      dependents_spouse:
+        age: 16
+        employment_income: 168_000
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse, dependent, dependents_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 150_000
+    marital_units:
+      couple_1:
+        members: [older_spouse, younger_spouse]
+      couple_2:
+        members: [dependent, dependents_spouse]
+    households:
+      household:
+        members: [older_spouse, younger_spouse, dependent, dependents_spouse]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 34_000
+    nm_deduction_for_certain_dependents: 4_000
+    # 150,000 - 24,400 - 34,000 - 4,000 = 87,600. 768 + 4.9% x 63,600. No child credit yet.
+    nm_income_tax: 3_884.40
+
+- name: 2024 the dependents come first and have gains too
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      dependent:
+        age: 17
+      dependents_spouse:
+        age: 16
+        employment_income: 68_000
+        long_term_capital_gains: 100_000
+      older_spouse:
+        age: 17
+        employment_income: 65_000
+      younger_spouse:
+        age: 16
+        long_term_capital_gains: 85_000
+    tax_units:
+      tax_unit:
+        members: [dependent, dependents_spouse, older_spouse, younger_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 150_000
+    marital_units:
+      couple_1:
+        members: [dependent, dependents_spouse]
+      couple_2:
+        members: [older_spouse, younger_spouse]
+    households:
+      household:
+        members: [dependent, dependents_spouse, older_spouse, younger_spouse]
+        state_code: NM
+  output:
+    # 40% x 85,000: the dependents' 100,000 stay out.
+    nm_net_capital_gains_deduction: 34_000
+    # As in the first of these cases.
+    nm_income_tax_before_non_refundable_credits: 3_649.20
+
+# Both couples' incomes can be within a dollar of adjusted gross income. The closer one files.
+- name: 2019 three returns with two couples, the dependents earn a cent, 99 cents and 1.01 more than the filers
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a_older_spouse:
+        age: 17
+        employment_income: 72_000
+        long_term_capital_gains: 48_000
+      a_younger_spouse:
+        age: 16
+      a_dependent:
+        age: 17
+      a_dependents_spouse:
+        age: 16
+        employment_income: 120_000.01
+      b_older_spouse:
+        age: 17
+        employment_income: 72_000
+        long_term_capital_gains: 48_000
+      b_younger_spouse:
+        age: 16
+      b_dependent:
+        age: 17
+      b_dependents_spouse:
+        age: 16
+        employment_income: 120_000.99
+      c_older_spouse:
+        age: 17
+        employment_income: 72_000
+        long_term_capital_gains: 48_000
+      c_younger_spouse:
+        age: 16
+      c_dependent:
+        age: 17
+      c_dependents_spouse:
+        age: 16
+        employment_income: 120_001.01
+    tax_units:
+      a:
+        members: [a_older_spouse, a_younger_spouse, a_dependent, a_dependents_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 120_000
+      b:
+        members: [b_older_spouse, b_younger_spouse, b_dependent, b_dependents_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 120_000
+      c:
+        members: [c_older_spouse, c_younger_spouse, c_dependent, c_dependents_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 120_000
+    marital_units:
+      couple_1:
+        members: [a_older_spouse, a_younger_spouse]
+      couple_2:
+        members: [a_dependent, a_dependents_spouse]
+      couple_3:
+        members: [b_older_spouse, b_younger_spouse]
+      couple_4:
+        members: [b_dependent, b_dependents_spouse]
+      couple_5:
+        members: [c_older_spouse, c_younger_spouse]
+      couple_6:
+        members: [c_dependent, c_dependents_spouse]
+    households:
+      household:
+        members: [a_older_spouse, a_younger_spouse, a_dependent, a_dependents_spouse, b_older_spouse, b_younger_spouse, b_dependent, b_dependents_spouse, c_older_spouse, c_younger_spouse, c_dependent, c_dependents_spouse]
+        state_code: NM
+  output:
+    # 40% x 48,000.
+    nm_net_capital_gains_deduction: [19_200, 19_200, 19_200]
+    # 120,000 - 24,400 - 19,200 - 4,000 = 72,400. 768 + 4.9% x 48,400.
+    nm_income_tax: [3_139.60, 3_139.60, 3_139.60]
+
+- name: 2025 two couples under 18 on one joint return, the dependents earn more
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 17
+        employment_income: 72_000
+        long_term_capital_gains: 48_000
+      younger_spouse:
+        age: 16
+      dependent:
+        age: 17
+      dependents_spouse:
+        age: 16
+        employment_income: 168_000
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse, dependent, dependents_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 120_000
+    marital_units:
+      couple_1:
+        members: [older_spouse, younger_spouse]
+      couple_2:
+        members: [dependent, dependents_spouse]
+    households:
+      household:
+        members: [older_spouse, younger_spouse, dependent, dependents_spouse]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 2_500
+    # 120,000 - 31,500 - 2,500 - 4,000 = 82,000. 1,739 + 4.7% x 32,000 = 3,243, less 79 for the
+    # dependent of 16.
+    nm_income_tax: 3_164
+
+- name: 2024 spouses of 17 and 16 beside a sibling of 15 who earns more
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 17
+        employment_income: 65_000
+        long_term_capital_gains: 85_000
+      younger_spouse:
+        age: 16
+      sibling:
+        age: 15
+        employment_income: 168_000
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse, sibling]
+        filing_status: JOINT
+        adjusted_gross_income: 150_000
+    marital_units:
+      couple_1:
+        members: [older_spouse, younger_spouse]
+      sibling_unit:
+        members: [sibling]
+    households:
+      household:
+        members: [older_spouse, younger_spouse, sibling]
+        state_code: NM
+  output:
+    # 40% x 85,000.
+    nm_net_capital_gains_deduction: 34_000
+    # 150,000 - 29,200 - 34,000 = 86,800. 768 + 4.9% x 62,800 - 77.
+    nm_income_tax: 3_768.20
+
+# The filers have 5,000 of other deductions, so neither couple's income is adjusted gross
+# income. The entries don't show who files, and both couples count.
+- name: 2024 two couples under 18, the filers' income is above adjusted gross income
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older_spouse:
+        age: 17
+        employment_income: 65_000
+        long_term_capital_gains: 85_000
+      younger_spouse:
+        age: 16
+      dependent:
+        age: 17
+      dependents_spouse:
+        age: 16
+        employment_income: 168_000
+    tax_units:
+      tax_unit:
+        members: [older_spouse, younger_spouse, dependent, dependents_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 145_000
+    marital_units:
+      couple_1:
+        members: [older_spouse, younger_spouse]
+      couple_2:
+        members: [dependent, dependents_spouse]
+    households:
+      household:
+        members: [older_spouse, younger_spouse, dependent, dependents_spouse]
+        state_code: NM
+  output:
+    # The filers' own gains, because the dependents have none.
+    nm_net_capital_gains_deduction: 34_000
+    # 145,000 - 29,200 - 34,000 = 81,800. 768 + 4.9% x 57,800. By law 3,327.20: the model counts
+    # no dependents here, so 4,000 and the child credit of 77 are missing.
+    nm_income_tax: 3_600.20
+
+# Each return is worked out by its own entries. The adults of c and the couple of d had these
+# amounts before.
+- name: 2024 four joint returns in one calculation
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a_older_spouse:
+        age: 17
+        employment_income: 65_000
+        long_term_capital_gains: 85_000
+      a_younger_spouse:
+        age: 16
+      a_dependent:
+        age: 17
+      a_dependents_spouse:
+        age: 16
+        employment_income: 168_000
+      b_older_spouse:
+        age: 17
+        employment_income: 100_000
+        long_term_capital_gains: 100_000
+      b_younger_spouse:
+        age: 16
+      b_dependent:
+        age: 17
+        long_term_capital_gains: 4_500
+      b_dependents_spouse:
+        age: 15
+      c_head:
+        age: 40
+        employment_income: 65_000
+        long_term_capital_gains: 85_000
+      c_spouse:
+        age: 38
+      c_dependent:
+        age: 17
+      c_dependents_spouse:
+        age: 16
+        employment_income: 168_000
+      d_older_spouse:
+        age: 17
+        employment_income: 65_000
+        long_term_capital_gains: 85_000
+      d_younger_spouse:
+        age: 16
+    tax_units:
+      a:
+        members: [a_older_spouse, a_younger_spouse, a_dependent, a_dependents_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 150_000
+      b:
+        members: [b_older_spouse, b_younger_spouse, b_dependent, b_dependents_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 200_000
+      c:
+        members: [c_head, c_spouse, c_dependent, c_dependents_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 150_000
+      d:
+        members: [d_older_spouse, d_younger_spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 150_000
+    marital_units:
+      couple_1:
+        members: [a_older_spouse, a_younger_spouse]
+      couple_2:
+        members: [a_dependent, a_dependents_spouse]
+      couple_3:
+        members: [b_older_spouse, b_younger_spouse]
+      couple_4:
+        members: [b_dependent, b_dependents_spouse]
+      couple_5:
+        members: [c_head, c_spouse]
+      couple_6:
+        members: [c_dependent, c_dependents_spouse]
+      couple_7:
+        members: [d_older_spouse, d_younger_spouse]
+    households:
+      household:
+        members: [a_older_spouse, a_younger_spouse, a_dependent, a_dependents_spouse, b_older_spouse, b_younger_spouse, b_dependent, b_dependents_spouse, c_head, c_spouse, c_dependent, c_dependents_spouse, d_older_spouse, d_younger_spouse]
+        state_code: NM
+  output:
+    # 40% x 85,000 on returns a, c and d, 40% x 100,000 on return b.
+    nm_net_capital_gains_deduction: [34_000, 40_000, 34_000, 34_000]
+    nm_deduction_for_certain_dependents: [4_000, 4_000, 4_000, 0]
+    # a and c: as in the first of these cases.
+    # b: 200,000 - 29,200 - 40,000 - 4,000 = 126,800. 768 + 4.9% x 102,800.
+    # d: 150,000 - 29,200 - 34,000 = 86,800. 768 + 4.9% x 62,800.
+    nm_income_tax_before_non_refundable_credits: [3_649.20, 5_805.20, 3_649.20, 3_845.20]
+
+- name: 2024 two minor couples, losses on either spouse and competing wages around the dollar boundary
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      same_older: {age: 17, employment_income: 10000, long_term_capital_gains: 120000, short_term_capital_gains: -10000}
+      same_spouse: {age: 16}
+      same_child: {age: 17}
+      same_partner: {age: 16, employment_income: 119999.25}
+      split_older: {age: 17, employment_income: 10000, long_term_capital_gains: 120000}
+      split_spouse: {age: 16, short_term_capital_gains: -10000}
+      split_child: {age: 17}
+      split_partner: {age: 16, employment_income: 119999.25}
+      cent_older: {age: 17, employment_income: 10000, long_term_capital_gains: 120000, short_term_capital_gains: -10000}
+      cent_spouse: {age: 16}
+      cent_child: {age: 17}
+      cent_partner: {age: 16, employment_income: 119999.99}
+      dollar_older: {age: 17, employment_income: 10000, long_term_capital_gains: 120000, short_term_capital_gains: -10000}
+      dollar_spouse: {age: 16}
+      dollar_child: {age: 17}
+      dollar_partner: {age: 16, employment_income: 119999}
+      over_older: {age: 17, employment_income: 10000, long_term_capital_gains: 120000, short_term_capital_gains: -10000}
+      over_spouse: {age: 16}
+      over_child: {age: 17}
+      over_partner: {age: 16, employment_income: 119998.99}
+      control_older: {age: 17, employment_income: 10000, long_term_capital_gains: 110000}
+      control_spouse: {age: 16}
+      control_child: {age: 17}
+      control_partner: {age: 16, employment_income: 130000}
+    tax_units:
+      same:
+        members: [same_older, same_spouse, same_child, same_partner]
+        filing_status: JOINT
+        adjusted_gross_income: 120000
+      split:
+        members: [split_older, split_spouse, split_child, split_partner]
+        filing_status: JOINT
+        adjusted_gross_income: 120000
+      cent:
+        members: [cent_older, cent_spouse, cent_child, cent_partner]
+        filing_status: JOINT
+        adjusted_gross_income: 120000
+      dollar:
+        members: [dollar_older, dollar_spouse, dollar_child, dollar_partner]
+        filing_status: JOINT
+        adjusted_gross_income: 120000
+      over:
+        members: [over_older, over_spouse, over_child, over_partner]
+        filing_status: JOINT
+        adjusted_gross_income: 120000
+      control:
+        members: [control_older, control_spouse, control_child, control_partner]
+        filing_status: JOINT
+        adjusted_gross_income: 120000
+    marital_units:
+      same_pair: {members: [same_older, same_spouse]}
+      same_other: {members: [same_child, same_partner]}
+      split_pair: {members: [split_older, split_spouse]}
+      split_other: {members: [split_child, split_partner]}
+      cent_pair: {members: [cent_older, cent_spouse]}
+      cent_other: {members: [cent_child, cent_partner]}
+      dollar_pair: {members: [dollar_older, dollar_spouse]}
+      dollar_other: {members: [dollar_child, dollar_partner]}
+      over_pair: {members: [over_older, over_spouse]}
+      over_other: {members: [over_child, over_partner]}
+      control_pair: {members: [control_older, control_spouse]}
+      control_other: {members: [control_child, control_partner]}
+    households:
+      same_home:
+        members: [same_older, same_spouse, same_child, same_partner]
+        state_code: NM
+      split_home:
+        members: [split_older, split_spouse, split_child, split_partner]
+        state_code: NM
+      cent_home:
+        members: [cent_older, cent_spouse, cent_child, cent_partner]
+        state_code: NM
+      dollar_home:
+        members: [dollar_older, dollar_spouse, dollar_child, dollar_partner]
+        state_code: NM
+      over_home:
+        members: [over_older, over_spouse, over_child, over_partner]
+        state_code: NM
+      control_home:
+        members: [control_older, control_spouse, control_child, control_partner]
+        state_code: NM
+  output:
+    # 40% of 110,000. Tax is 768 + 4.9% of (42,800 - 24,000) less 77.
+    nm_net_capital_gains_deduction: [44000, 44000, 44000, 44000, 44000, 44000]
+    nm_taxable_income: [42800, 42800, 42800, 42800, 42800, 42800]
+    nm_income_tax: [1612.20, 1612.20, 1612.20, 1612.20, 1612.20, 1612.20]
+
+- name: 2025 HB252 section 8 limits the percentage option to a qualifying business sale
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      sale_older: {age: 17, employment_income: 10000, long_term_capital_gains: 120000, short_term_capital_gains: -10000}
+      sale_spouse: {age: 16}
+      sale_child: {age: 17}
+      sale_partner: {age: 16, employment_income: 119999.25}
+      ordinary_older: {age: 17, employment_income: 10000, long_term_capital_gains: 120000, short_term_capital_gains: -10000}
+      ordinary_spouse: {age: 16}
+      ordinary_child: {age: 17}
+      ordinary_partner: {age: 16, employment_income: 119999.25}
+    tax_units:
+      sale:
+        members: [sale_older, sale_spouse, sale_child, sale_partner]
+        filing_status: JOINT
+        adjusted_gross_income: 120000
+        nm_business_sale_net_capital_gain: 110000
+      ordinary:
+        members: [ordinary_older, ordinary_spouse, ordinary_child, ordinary_partner]
+        filing_status: JOINT
+        adjusted_gross_income: 120000
+    marital_units:
+      sale_pair: {members: [sale_older, sale_spouse]}
+      sale_other: {members: [sale_child, sale_partner]}
+      ordinary_pair: {members: [ordinary_older, ordinary_spouse]}
+      ordinary_other: {members: [ordinary_child, ordinary_partner]}
+    households:
+      sale_home:
+        members: [sale_older, sale_spouse, sale_child, sale_partner]
+        state_code: NM
+      ordinary_home:
+        members: [ordinary_older, ordinary_spouse, ordinary_child, ordinary_partner]
+        state_code: NM
+  output:
+    # 120,000 less 31,500, 4,000 and the gains deduction.
+    nm_net_capital_gains_deduction: [44000, 2500]
+    nm_taxable_income: [40500, 82000]
+    # 664 + 4.3% of 15,500 or 1,739 + 4.7% of 32,000, each less 79.
+    nm_income_tax: [1251.50, 3164]
+
+- name: 2024 the couple matches AGI more closely than a child with fifty cents more
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      match_older: {age: 40, employment_income: 110000, long_term_capital_gains: 10000}
+      match_spouse: {age: 17}
+      match_child: {age: 16, long_term_capital_gains: 120000.5}
+    tax_units:
+      match:
+        members: [match_older, match_spouse, match_child]
+        filing_status: JOINT
+        adjusted_gross_income: 120000
+    marital_units:
+      match_pair: {members: [match_older, match_spouse]}
+      match_other: {members: [match_child]}
+    households:
+      match_home:
+        members: [match_older, match_spouse, match_child]
+        state_code: NM
+  output:
+    nm_net_capital_gains_deduction: 4000
+    nm_taxable_income: 86800
+    # 768 + 4.9% of 62,800 less 77.
+    nm_income_tax: 3768.20
+
+- name: 2024 missing wages leave the return unresolved unless every role is supplied
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      unknown_older: {age: 40, long_term_capital_gains: 30000, is_permanently_and_totally_disabled: true}
+      unknown_spouse: {age: 17}
+      unknown_child: {age: 16, long_term_capital_gains: 120000}
+      wages_older: {age: 40, employment_income: 90000, long_term_capital_gains: 30000, is_permanently_and_totally_disabled: true}
+      wages_spouse: {age: 17}
+      wages_child: {age: 16, long_term_capital_gains: 120000}
+      parents_older: {age: 40, long_term_capital_gains: 30000, is_permanently_and_totally_disabled: true, tax_unit_role_input: HEAD}
+      parents_spouse: {age: 17, tax_unit_role_input: SPOUSE}
+      parents_child: {age: 16, long_term_capital_gains: 120000, tax_unit_role_input: DEPENDENT}
+      survivor_older: {age: 40, long_term_capital_gains: 30000, is_permanently_and_totally_disabled: true, tax_unit_role_input: DEPENDENT}
+      survivor_spouse: {age: 17, tax_unit_role_input: DEPENDENT}
+      survivor_child: {age: 16, long_term_capital_gains: 120000, tax_unit_role_input: HEAD}
+      sibling_older: {age: 40, long_term_capital_gains: 35000, is_permanently_and_totally_disabled: true}
+      sibling_spouse: {age: 17}
+      sibling_child: {age: 16, employment_income: 90000, long_term_capital_gains: 30000}
+    tax_units:
+      unknown:
+        members: [unknown_older, unknown_spouse, unknown_child]
+        filing_status: JOINT
+        adjusted_gross_income: 120000
+      wages:
+        members: [wages_older, wages_spouse, wages_child]
+        filing_status: JOINT
+        adjusted_gross_income: 120000
+      parents:
+        members: [parents_older, parents_spouse, parents_child]
+        filing_status: JOINT
+        adjusted_gross_income: 120000
+      survivor:
+        members: [survivor_older, survivor_spouse, survivor_child]
+        filing_status: JOINT
+        adjusted_gross_income: 120000
+      sibling:
+        members: [sibling_older, sibling_spouse, sibling_child]
+        filing_status: JOINT
+        adjusted_gross_income: 120000
+    marital_units:
+      unknown_pair: {members: [unknown_older, unknown_spouse]}
+      unknown_other: {members: [unknown_child]}
+      wages_pair: {members: [wages_older, wages_spouse]}
+      wages_other: {members: [wages_child]}
+      parents_pair: {members: [parents_older, parents_spouse]}
+      parents_other: {members: [parents_child]}
+      survivor_pair: {members: [survivor_older, survivor_spouse]}
+      survivor_other: {members: [survivor_child]}
+      sibling_pair: {members: [sibling_older, sibling_spouse]}
+      sibling_other: {members: [sibling_child]}
+    households:
+      unknown_home:
+        members: [unknown_older, unknown_spouse, unknown_child]
+        state_code: NM
+      wages_home:
+        members: [wages_older, wages_spouse, wages_child]
+        state_code: NM
+      parents_home:
+        members: [parents_older, parents_spouse, parents_child]
+        state_code: NM
+      survivor_home:
+        members: [survivor_older, survivor_spouse, survivor_child]
+        state_code: NM
+      sibling_home:
+        members: [sibling_older, sibling_spouse, sibling_child]
+        state_code: NM
+  output:
+    # The last survivor has wages and claims a disabled sibling. Only the
+    # sibling passes the age test. The unresolved return keeps its old result.
+    nm_net_capital_gains_deduction: [48000, 12000, 12000, 48000, 12000]
+    nm_deduction_for_certain_dependents: [0, 0, 0, 4000, 4000]
+    nm_ctc: [77, 77, 77, 77, 77]
+    # 768 + 4.9% of (120,000 - 29,200 - both deductions - 24,000) less 77.
+    nm_income_tax: [1612.20, 3376.20, 3376.20, 1416.20, 3180.20]
+
+- name: 2024 a married child's spouse must independently meet the relationship test
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      inlaw_older: {age: 40, employment_income: 90000}
+      inlaw_spouse: {age: 38}
+      inlaw_child: {age: 17}
+      inlaw_partner: {age: 16, is_related_to_head_or_spouse: false}
+      related_older: {age: 40, employment_income: 90000}
+      related_spouse: {age: 38}
+      related_child: {age: 17}
+      related_partner: {age: 16}
+    tax_units:
+      inlaw:
+        members: [inlaw_older, inlaw_spouse, inlaw_child, inlaw_partner]
+        filing_status: JOINT
+        adjusted_gross_income: 90000
+      related:
+        members: [related_older, related_spouse, related_child, related_partner]
+        filing_status: JOINT
+        adjusted_gross_income: 90000
+    marital_units:
+      inlaw_pair: {members: [inlaw_older, inlaw_spouse]}
+      inlaw_other: {members: [inlaw_child, inlaw_partner]}
+      related_pair: {members: [related_older, related_spouse]}
+      related_other: {members: [related_child, related_partner]}
+    households:
+      inlaw_home:
+        members: [inlaw_older, inlaw_spouse, inlaw_child, inlaw_partner]
+        state_code: NM
+      related_home:
+        members: [related_older, related_spouse, related_child, related_partner]
+        state_code: NM
+  output:
+    # IRC 152(c)(2). At 90,000 each qualifying child gives 103.
+    nm_ctc_qualifying_children: [1, 2]
+    nm_ctc: [103, 206]
+
+- name: 2024 joint loss limits, distributions and a missing AGI in one calculation
+  period: 2024
+  input:
+    people:
+      cap_a: {age: 17, employment_income: 123000, short_term_capital_gains: -5000}
+      cap_b: {age: 16, short_term_capital_gains: -5000}
+      cap_c: {age: 17, long_term_capital_gains: 119999.25}
+      cap_d: {age: 16}
+      trade_a: {age: 17, employment_income: 630000, long_term_capital_gains: 100000, rental_income: 100000}
+      trade_b: {age: 16, rental_income: -720000}
+      trade_c: {age: 17, employment_income: 119999.25}
+      trade_d: {age: 16}
+      dist_a: {age: 17, employment_income: 10000.01, non_sch_d_capital_gains: 120000}
+      dist_b: {age: 16, short_term_capital_gains: -10000.01}
+      dist_c: {age: 17, employment_income: 119999.99}
+      dist_d: {age: 16}
+      missing_a: {age: 17, employment_income: 10000, long_term_capital_gains: 110000}
+      missing_b: {age: 16}
+      missing_c: {age: 17, long_term_capital_gains: 10000}
+      missing_d: {age: 16}
+    tax_units:
+      cap: {members: [cap_a, cap_b, cap_c, cap_d], filing_status: JOINT, adjusted_gross_income: 120000}
+      trade: {members: [trade_a, trade_b, trade_c, trade_d], filing_status: JOINT, adjusted_gross_income: 120000}
+      dist: {members: [dist_a, dist_b, dist_c, dist_d], filing_status: JOINT, adjusted_gross_income: 120000}
+      missing: {members: [missing_a, missing_b, missing_c, missing_d], filing_status: JOINT}
+    marital_units:
+      cap_first: {members: [cap_a, cap_b]}
+      cap_second: {members: [cap_c, cap_d]}
+      trade_first: {members: [trade_a, trade_b]}
+      trade_second: {members: [trade_c, trade_d]}
+      dist_first: {members: [dist_a, dist_b]}
+      dist_second: {members: [dist_c, dist_d]}
+      missing_first: {members: [missing_a, missing_b]}
+      missing_second: {members: [missing_c, missing_d]}
+    households:
+      cap_home: {members: [cap_a, cap_b, cap_c, cap_d], state_code: NM}
+      trade_home: {members: [trade_a, trade_b, trade_c, trade_d], state_code: NM}
+      dist_home: {members: [dist_a, dist_b, dist_c, dist_d], state_code: NM}
+      missing_home: {members: [missing_a, missing_b, missing_c, missing_d], state_code: NM}
+  absolute_error_margin: 0.01
+  output:
+    # IRC 1211(b) permits one 3,000 loss. IRC 461(l) limits the net
+    # 620,000 rental loss to 610,000. The distribution nets to 109,999.99.
+    # Without AGI neither couple is identified, so both still count.
+    nm_net_capital_gains_deduction: [0, 40000, 43999.996, 48000]

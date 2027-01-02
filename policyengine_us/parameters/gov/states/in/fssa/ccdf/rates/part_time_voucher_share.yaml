@@ -1,0 +1,19 @@
+description: Indiana pays this share of the full-time subsidy for a child with a part-time voucher under the Child Care and Development Fund program.
+
+# Indiana issued daily and hourly vouchers for part-time care through October 13,
+# 2024, and no part-time vouchers from then until October 12, 2025.
+values:
+  2023-07-30: 1
+  2025-10-12: 0.5
+
+metadata:
+  unit: /1
+  period: month
+  label: Indiana CCDF share of the full-time subsidy for a part-time voucher
+  reference:
+    - title: Indiana CCDF Policy Manual (effective October 4, 2026), Voucher Authorizations – Full or Part Time
+      href: https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=36
+    - title: Indiana CCDF Provider Manual (October 2026), Part-Time Vouchers
+      href: https://www.in.gov/fssa/carefinder/files/CCDF-Provider-Manual.pdf#page=12
+    - title: Indiana OECOSL, Pay by Enrollment Reminders and Voucher Updates (October 2025), Part-Time Vouchers
+      href: https://www.in.gov/dA/1880c0b8ba/October2025WebinarPBE.pdf#page=3

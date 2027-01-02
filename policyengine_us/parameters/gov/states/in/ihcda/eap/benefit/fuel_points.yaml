@@ -1,35 +1,92 @@
 description: Indiana provides these regular heating points by primary fuel under the Energy Assistance Program.
+# PY2021 Section 8.11 gives at least two fuel points. An unknown fuel
+# qualifies only when heat is included in rent.
 UNSPECIFIED:
+  2019-10-01: 0
+  2020-10-01: 2
+  2021-10-01: 0
+  2022-10-01: 0
+  2023-10-01: 0
+  2024-10-01: 0
   2025-10-01: 0
 # The PY2024-25 matrix awarded zero points for natural gas and electric heat.
 ELECTRICITY:
+  2019-10-01: 0
+  2020-10-01: 2
+  2022-10-01: 3
+  2023-10-01: 3
   2024-10-01: 0
   2025-10-01: 1
 NATURAL_GAS:
+  2019-10-01: 0
+  2020-10-01: 2
+  2022-10-01: 3
+  2023-10-01: 3
   2024-10-01: 0
   2025-10-01: 1
 FUEL_OIL:
+  2019-10-01: 6
+  2020-10-01: 11
+  2022-10-01: 12
+  2023-10-01: 12
+  2024-10-01: 6
   2025-10-01: 6
-# Section 1.1 bars EAP funds for kerosene, and Section 8.5 does not list it as a
-# bulk fuel, so a kerosene-primary household receives the electric allowance only.
+# Section 8.5 lists kerosene as a bulk fuel in PY2021-23. Section 1.1
+# excludes it from PY2024 onward.
 KEROSENE:
+  2019-10-01: 0
+  2020-10-01: 11
+  2022-10-01: 12
+  2023-10-01: 0
+  2024-10-01: 0
   2025-10-01: 0
 PROPANE:
+  2019-10-01: 6
+  2020-10-01: 11
+  2022-10-01: 12
+  2023-10-01: 12
+  2024-10-01: 6
   2025-10-01: 6
 WOOD:
+  2019-10-01: 6
+  2020-10-01: 11
+  2022-10-01: 12
+  2023-10-01: 12
+  2024-10-01: 6
   2025-10-01: 6
 COAL:
+  2019-10-01: 6
+  2020-10-01: 11
+  2022-10-01: 12
+  2023-10-01: 12
+  2024-10-01: 6
   2025-10-01: 6
-# Assumption: neither the manual nor the matrix lists solar heat, so it is given
-# no fuel points.
+# Solar is unlisted. Only heat in rent qualifies for the PY2021 minimum
+# under Section 8.11, as for an unspecified fuel.
 SOLAR:
+  2019-10-01: 0
+  2020-10-01: 2
+  2021-10-01: 0
+  2022-10-01: 0
+  2023-10-01: 0
+  2024-10-01: 0
   2025-10-01: 0
 # Assumption: Section 8.5 has no zero-point fuel outside rent. The remaining named
 # fuels (wood pellets, corn and biofuels) are bulk fuels that the heating type
 # input cannot separate within OTHER, so OTHER receives the bulk-fuel points.
 OTHER:
+  2019-10-01: 6
+  2020-10-01: 11
+  2022-10-01: 12
+  2023-10-01: 12
+  2024-10-01: 6
   2025-10-01: 6
 NONE:
+  2019-10-01: 0
+  2020-10-01: 0
+  2022-10-01: 0
+  2023-10-01: 0
+  2024-10-01: 0
   2025-10-01: 0
 metadata:
   unit: /1
@@ -38,6 +95,14 @@ metadata:
     - heating_type
   label: Indiana EAP heating fuel points
   reference:
+    - title: Indiana PY2021 EAP Intake and Operations Manual, Section 8.5
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2021.pdf
+    - title: Indiana PY2022 EAP Intake and Operations Manual, Section 8.5
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2022.pdf#page=62
+    - title: Indiana PY2023 EAP Intake and Operations Manual, Section 8.5
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2023-version-1.0-no-cover.pdf
+    - title: Indiana PY2024 EAP Intake and Operations Manual, Section 8.5
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2024-version-1.0.pdf
     - title: Indiana PY2026 EAP Intake and Operations Manual, Sections 1.1 (page 10) and 8.5 (page 71)
       href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2026.pdf#page=71
     - title: "Indiana PY2027 EAP Intake and Operations Manual, Sections 1.1 and 8.5 #page 10,66"

@@ -1,0 +1,11 @@
+description: Washington authorizes full-time care for families with at least this many hours of approved activity per month under the Working Connections Child Care program.
+values:
+  2023-07-01: 110
+
+metadata:
+  unit: hour
+  period: month
+  label: Washington WCCC monthly activity hours for full-time care
+  reference:
+    - title: WAC 110-15-0190(3)(a), (4), (6) and (7), WCCC benefit calculations
+      href: https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0190

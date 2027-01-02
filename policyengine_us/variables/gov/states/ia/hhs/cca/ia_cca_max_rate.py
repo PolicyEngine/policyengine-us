@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ia.hhs.cca._minor_parent_application import (
+    children_in_care_on_same_application,
+)
 from policyengine_us.variables.gov.states.ia.hhs.cca.ia_cca_provider_type import (
     IACCAProviderType,
 )
@@ -26,8 +29,9 @@ class ia_cca_max_rate(Variable):
 
         # Iowa pays the in-home (Table 5) minimum-wage rate only when at
         # least three children in the family require care
-        # (IAC 441-170.4(7)"d").
-        children_in_care = person.spm_unit("ia_cca_children_in_care", period)
+        # (IAC 441-170.4(7)"d"). A minor parent who applies and the adults are
+        # two families.
+        children_in_care = children_in_care_on_same_application(person, period)
         in_home_allowed = children_in_care >= p.in_home_min_children
         in_home_rate = where(in_home_allowed, p.in_home_rate, 0)
 

@@ -113,7 +113,13 @@ def build_situation(cases):
             }
             marital_units[f"marital_unit_{key}"] = {"members": [claimant]}
             marital_units[f"marital_unit_{key}_member"] = {"members": [member]}
-            spm_units[f"spm_unit_{key}"] = {"members": [claimant, member]}
+            spm_units[f"spm_unit_{key}"] = {
+                "members": [claimant, member],
+                # The model would compute TANF for a claimant with little
+                # income and a minor; TANF has its own tests (government
+                # assistance).
+                "tanf": {YEAR: 0},
+            }
             families[f"family_{key}"] = {"members": [claimant, member]}
             households[f"household_{key}"] = {
                 "members": [claimant, member],

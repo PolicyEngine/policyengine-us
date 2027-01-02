@@ -19,14 +19,17 @@ class medicaid_ltss_medically_needy_expenses(Variable):
         "wa_medicaid_ltss_excluded_income (including modeled interest, "
         "dividends, SSI, and state public assistance) to avoid a duplicate "
         "deduction. Washington preserves recurring-expense carry-forward "
-        "across months when omitted, whereas Virginia and Pennsylvania only "
-        "deduct expenses in months where explicitly supplied. In Virginia, "
+        "across months when omitted, whereas Virginia, Pennsylvania and Utah "
+        "deduct expenses only in months where explicitly supplied. In Utah, "
+        "include health insurance premiums the resident pays from their "
+        "own funds for their own coverage. In Virginia, "
         "report qualifying unpaid bills from prior to the current retroactive "
         "and prospective budget periods (12VAC30-110-1080(2)) in "
         "va_medicaid_ltss_prior_period_unpaid_medical_bills so they combine "
         "with projected non-acute institutional care expenses."
     )
     reference = (
+        "https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R414-304-11",
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-513-1395",
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-515-1508",
         "https://www.dmas.virginia.gov/media/hvka3cem/chapter-m14-long-term-care.pdf#page=204",

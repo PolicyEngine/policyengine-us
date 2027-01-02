@@ -139,3 +139,58 @@
     # The other cash gift allows min(30,000, 200,000 x 30%, 10,000) = 10,000.
     # Part B deductions: 90,000 + 10,000 + 2,000 FICA = 102,000.
     ma_part_b_taxable_income_deductions: 102_000
+
+- name: Massachusetts retains the gift credited only under federal law
+  period: 2027
+  input:
+    state_code: MA
+    employment_income: 100_000
+    charitable_cash_donations: 1_000
+    federal_scholarship_qualified_contributions: 1_000
+  output:
+    # The federal credit is 1,000. Massachusetts adds the 1,000 gift
+    # to the 2,000 payroll contribution deduction for 3,000.
+    federal_scholarship_tax_credit: 1_000
+    ma_part_b_taxable_income_deductions: 3_000
+
+- name: Massachusetts allows an ordinary cash gift under the same state inputs
+  period: 2027
+  input:
+    state_code: MA
+    employment_income: 100_000
+    charitable_cash_donations: 1_000
+  output:
+    # The 2,000 payroll contribution deduction plus the 1,000 gift is 3,000.
+    ma_part_b_taxable_income_deductions: 3_000
+
+- name: Massachusetts reduces the gift by the 40 percent state credit
+  period: 2027
+  input:
+    state_code: MA
+    employment_income: 100_000
+    charitable_cash_donations: 1_000
+    federal_scholarship_qualified_contributions: 1_000
+    federal_scholarship_state_tax_credit: 400
+  output:
+    # The 400 state credit exceeds 15% x 1,000 = 150.
+    # Part B deductions are 2,000 + (1,000 - 400) = 2,600.
+    ma_part_b_taxable_income_deductions: 2_600
+
+- name: The filer deducts only their own bank interest
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        taxable_interest_income: 40
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        taxable_interest_income: 400
+    household:
+      state_code: MA
+  output:
+    # The filer deducts their $40 of interest, below the $100 cap.
+    ma_part_b_taxable_income_deductions: 40

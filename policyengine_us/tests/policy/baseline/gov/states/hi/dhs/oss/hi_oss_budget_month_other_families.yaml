@@ -1,0 +1,131 @@
+# January and February use November's and December's income (SI 02005.001 E.2). A
+# status or deeming answer that another family enters doesn't change that. 2026: $994
+# individual, Hawaii $829. Profit counts at 92.35% (SI 00820.210).
+- name: November's profit sets the January award of a resident alone
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      owner: {age: {2025: 69, 2026: 70}, self_employment_income: {2025: 36_000, 2026: 30_000}, hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}}
+    marital_units:
+      single_0: {members: [owner]}
+    tax_units:
+      single: {members: [owner]}
+    households:
+      single: {members: [owner], state_code: {2025: HI, 2026: HI}}
+  output:
+    # November: $36,000 x 0.9235 / 12 = $2,770.50, and ($2,770.50 - $85) / 2 =
+    # $1,342.75. January pays $1,823 - $1,342.75 = $480.25. From March
+    # ($30,000 x 0.9235 / 12 - $85) / 2 = $1,111.875 leaves $711.13.
+    hi_oss:
+      2026-01: [480.25]
+      2026-02: [480.25]
+      2026-03: [711.13]
+
+- name: November's profit sets the January award before a family with an entered spouse status
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      owner: {age: {2025: 69, 2026: 70}, self_employment_income: {2025: 36_000, 2026: 30_000}, hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}}
+      claimant: {age: {2025: 69, 2026: 70}, pension_income: {2025: 14_640, 2026: 14_640}, hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}}
+      parted: {age: {2025: 52, 2026: 53}, pension_income: {2025: 26_400, 2026: 26_400}, is_ssi_ineligible_spouse: {2026: false}}
+    marital_units:
+      single_0: {members: [owner]}
+      status_0: {members: [claimant, parted]}
+    tax_units:
+      single: {members: [owner]}
+      status: {members: [claimant, parted]}
+    households:
+      single: {members: [owner], state_code: {2025: HI, 2026: HI}}
+      status: {members: [claimant, parted], state_code: {2025: HI, 2026: HI}}
+  output:
+    # November: $36,000 x 0.9235 / 12 = $2,770.50, and ($2,770.50 - $85) / 2 =
+    # $1,342.75. January pays $1,823 - $1,342.75 = $480.25. From March
+    # ($30,000 x 0.9235 / 12 - $85) / 2 = $1,111.875 leaves $711.13.
+    # The family's entry doesn't tell the month, so $1,823 - ($1,220 - $20) = $623 stays.
+    hi_oss:
+      2026-01: [480.25, 623, 0]
+      2026-02: [480.25, 623, 0]
+      2026-03: [711.13, 623, 0]
+
+- name: November's profit sets the January award after a family with an entered spouse status
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant: {age: {2025: 69, 2026: 70}, pension_income: {2025: 14_640, 2026: 14_640}, hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}}
+      parted: {age: {2025: 52, 2026: 53}, pension_income: {2025: 26_400, 2026: 26_400}, is_ssi_ineligible_spouse: {2026: false}}
+      owner: {age: {2025: 69, 2026: 70}, self_employment_income: {2025: 36_000, 2026: 30_000}, hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}}
+    marital_units:
+      status_0: {members: [claimant, parted]}
+      single_0: {members: [owner]}
+    tax_units:
+      status: {members: [claimant, parted]}
+      single: {members: [owner]}
+    households:
+      status: {members: [claimant, parted], state_code: {2025: HI, 2026: HI}}
+      single: {members: [owner], state_code: {2025: HI, 2026: HI}}
+  output:
+    # November: $36,000 x 0.9235 / 12 = $2,770.50, and ($2,770.50 - $85) / 2 =
+    # $1,342.75. January pays $1,823 - $1,342.75 = $480.25. From March
+    # ($30,000 x 0.9235 / 12 - $85) / 2 = $1,111.875 leaves $711.13.
+    # The family's entry doesn't tell the month, so $1,823 - ($1,220 - $20) = $623 stays.
+    hi_oss:
+      2026-01: [623, 0, 480.25]
+      2026-02: [623, 0, 480.25]
+      2026-03: [623, 0, 711.13]
+
+- name: November's profit sets the January award before a family with an entered deeming answer
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      owner: {age: {2025: 69, 2026: 70}, self_employment_income: {2025: 36_000, 2026: 30_000}, hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}}
+      claimant: {age: {2025: 69, 2026: 70}, pension_income: {2025: 14_640, 2026: 14_640}, is_ssi_spousal_deeming_applies: {2025: true, 2026: false}, hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}}
+      parted: {age: {2025: 52, 2026: 53}, pension_income: {2025: 26_400, 2026: 26_400}}
+    marital_units:
+      single_0: {members: [owner]}
+      flag_0: {members: [claimant, parted]}
+    tax_units:
+      single: {members: [owner]}
+      flag: {members: [claimant, parted]}
+    households:
+      single: {members: [owner], state_code: {2025: HI, 2026: HI}}
+      flag: {members: [claimant, parted], state_code: {2025: HI, 2026: HI}}
+  output:
+    # November: $36,000 x 0.9235 / 12 = $2,770.50, and ($2,770.50 - $85) / 2 =
+    # $1,342.75. January pays $1,823 - $1,342.75 = $480.25. From March
+    # ($30,000 x 0.9235 / 12 - $85) / 2 = $1,111.875 leaves $711.13.
+    # The family's entry doesn't tell the month, so $1,823 - ($1,220 - $20) = $623 stays.
+    hi_oss:
+      2026-01: [480.25, 623, 0]
+      2026-02: [480.25, 623, 0]
+      2026-03: [711.13, 623, 0]
+
+- name: November's profit sets the January award after a family with an entered deeming answer
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      claimant: {age: {2025: 69, 2026: 70}, pension_income: {2025: 14_640, 2026: 14_640}, is_ssi_spousal_deeming_applies: {2025: true, 2026: false}, hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}}
+      parted: {age: {2025: 52, 2026: 53}, pension_income: {2025: 26_400, 2026: 26_400}}
+      owner: {age: {2025: 69, 2026: 70}, self_employment_income: {2025: 36_000, 2026: 30_000}, hi_oss_care_facility_type: {2025-01: COMMUNITY_CARE}}
+    marital_units:
+      flag_0: {members: [claimant, parted]}
+      single_0: {members: [owner]}
+    tax_units:
+      flag: {members: [claimant, parted]}
+      single: {members: [owner]}
+    households:
+      flag: {members: [claimant, parted], state_code: {2025: HI, 2026: HI}}
+      single: {members: [owner], state_code: {2025: HI, 2026: HI}}
+  output:
+    # November: $36,000 x 0.9235 / 12 = $2,770.50, and ($2,770.50 - $85) / 2 =
+    # $1,342.75. January pays $1,823 - $1,342.75 = $480.25. From March
+    # ($30,000 x 0.9235 / 12 - $85) / 2 = $1,111.875 leaves $711.13.
+    # The family's entry doesn't tell the month, so $1,823 - ($1,220 - $20) = $623 stays.
+    hi_oss:
+      2026-01: [623, 0, 480.25]
+      2026-02: [623, 0, 480.25]
+      2026-03: [623, 0, 711.13]

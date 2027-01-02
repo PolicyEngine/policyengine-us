@@ -1,0 +1,119 @@
+# Table II of July 1, 2014 to June 30, 2015 and of July 1, 2015 to June 30, 2016.
+# Sections 503 and 905(B) of the manual had the same rules in December 2015.
+
+- name: Shelter-qualified amounts through June 2015, sizes 1 to 12
+  period: 2015-06
+  input:
+    state_code: {2015: [WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY]}
+    spm_unit_size: {2015: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}
+    wy_power_shelter_qualified: [true, true, true, true, true, true, true, true, true, true, true, true]
+  output:
+    # Column C, July 1, 2014 to June 30, 2015
+    wy_power_payment_standard: [362, 597, 635, 635, 673, 673, 712, 712, 712, 712, 712, 712]
+
+- name: Shelter-disqualified amounts through June 2015, sizes 1 to 12
+  period: 2015-06
+  input:
+    state_code: {2015: [WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY]}
+    spm_unit_size: {2015: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}
+    wy_power_shelter_qualified: [false, false, false, false, false, false, false, false, false, false, false, false]
+  output:
+    # Column B, July 1, 2014 to June 30, 2015
+    wy_power_payment_standard: [213, 381, 438, 438, 495, 495, 551, 551, 551, 551, 551, 551]
+
+- name: Shelter-qualified amounts from July 2015, sizes 1 to 12
+  period: 2015-07
+  input:
+    state_code: {2015: [WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY]}
+    spm_unit_size: {2015: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}
+    wy_power_shelter_qualified: [true, true, true, true, true, true, true, true, true, true, true, true]
+  output:
+    # Column C, July 1, 2015 to June 30, 2016
+    wy_power_payment_standard: [371, 613, 652, 652, 691, 691, 731, 731, 731, 731, 731, 731]
+
+- name: Shelter-disqualified amounts through June 2016, sizes 1 to 12
+  period: 2016-06
+  input:
+    state_code: {2016: [WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY, WY]}
+    spm_unit_size: {2016: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]}
+    wy_power_shelter_qualified: [false, false, false, false, false, false, false, false, false, false, false, false]
+  output:
+    # Column B, July 1, 2015 to June 30, 2016
+    wy_power_payment_standard: [218, 391, 449, 449, 508, 508, 565, 565, 565, 565, 565, 565]
+
+- name: Subsidy in January 2015 only
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 8}
+    spm_units:
+      unit:
+        members: [parent, child]
+        receives_housing_assistance: true
+        wy_power_shelter_qualified:
+          2015-01: false
+          2015-02: true
+          2015-03: true
+          2015-04: true
+          2015-05: true
+          2015-06: true
+          2015-07: true
+          2015-08: true
+          2015-09: true
+          2015-10: true
+          2015-11: true
+          2015-12: true
+    households:
+      household: {members: [parent, child], state_code: WY}
+  output:
+    # 381 + 5 * 597 + 6 * 613 = 381 + 2,985 + 3,678 = 7,044
+    wy_power: {2015-01: 381, 2015-02: 597, 2015-07: 613, 2015: 7_044}
+
+- name: Subsidy in January 2016 only
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 8}
+    spm_units:
+      unit:
+        members: [parent, child]
+        receives_housing_assistance: true
+        wy_power_shelter_qualified:
+          2016-01: false
+          2016-02: true
+          2016-03: true
+          2016-04: true
+          2016-05: true
+          2016-06: true
+          2016-07: true
+          2016-08: true
+          2016-09: true
+          2016-10: true
+          2016-11: true
+          2016-12: true
+    households:
+      household: {members: [parent, child], state_code: WY}
+  output:
+    # 391 + 5 * 613 + 6 * 618 = 391 + 3,065 + 3,708 = 7,164
+    wy_power: {2016-01: 391, 2016-02: 613, 2016-07: 618, 2016: 7_164}
+
+- name: Subsidy all through 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 8}
+    spm_units:
+      unit:
+        members: [parent, child]
+        receives_housing_assistance: true
+    households:
+      household: {members: [parent, child], state_code: WY}
+  output:
+    # 6 * 381 + 6 * 391 = 2,286 + 2,346 = 4,632
+    wy_power: 4_632

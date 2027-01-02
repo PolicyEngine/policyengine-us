@@ -8,9 +8,9 @@ values:
   # qualifying-wage floors as shares of this wage. The statute does not date
   # its use for qualifying wages; DLI updates it together with the minimum and
   # maximum weekly benefit amounts, which apply to benefit years commencing on
-  # or after July 1 (39-51-2201(3)), so each value is dated July 1. A YEAR
-  # run reads the value in force on January 1, so a July value applies from
-  # the next calendar year (see mt_ui).
+  # or after July 1 (39-51-2201(3)), so each value is dated July 1. The model
+  # reads the value in force on the first day of the claim's benefit year, or
+  # on January 1 if that day is left blank (see mt_ui).
   # Precision: DLI publishes the July 2024 and July 2025 values to the cent
   # in its rate flyers. The July 2023 and July 2026 values to the cent come
   # only from DLI's benefits estimator; DLI's published records round them to

@@ -79,12 +79,17 @@ def borrower_discretionary_income(
     tax unit's `tax_unit_variable` for a head or spouse, and their own for a
     borrower claimed as a tax dependent."""
     is_dependent = person("is_tax_unit_dependent", period.this_year)
+    balance = person("federal_student_loan_balance", period.this_year)
+    dependent_borrower = is_dependent & (balance > 0)
+    unit_income = person.tax_unit(tax_unit_variable, period)
+    if not np.any(dependent_borrower):
+        return unit_income
     return where(
-        is_dependent,
+        dependent_borrower,
         dependent_borrower_discretionary_income(
             person, period, parameters, fpg_exempt_rate
         ),
-        person.tax_unit(tax_unit_variable, period),
+        unit_income,
     )
 
 

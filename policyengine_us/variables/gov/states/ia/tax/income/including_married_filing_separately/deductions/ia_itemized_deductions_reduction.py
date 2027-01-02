@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.schedule_a_line_5a import line_5a_state_income_tax
 
 
 class ia_itemized_deductions_reduction(Variable):
@@ -23,21 +24,21 @@ class ia_itemized_deductions_reduction(Variable):
             return 0
         # IA 104 line 1: Iowa Schedule A lines 1 to 25.
         deductions = tax_unit("ia_itemized_deductions_pre_limitation", period)
-        # IA 104 line 2: Iowa income tax on federal Schedule A line 5a, which
-        # holds state income taxes only when they exceed sales taxes.
-        income_taxes = add(
-            tax_unit, period, ["state_withheld_income_tax", "local_income_tax"]
-        )
-        sales_taxes = tax_unit("state_and_local_sales_tax", period)
-        iowa_income_tax = where(
-            income_taxes >= sales_taxes,
-            add(tax_unit, period, ["ia_withheld_income_tax"]),
-            0,
-        )
+        # IA 104 line 2: Iowa income tax on federal Schedule A line 5a, without
+        # the school district and EMS surtaxes. The model takes the state
+        # share of the reported or calculated line 5a amount. Filers who took the
+        # federal standard deduction complete the worksheet "as if they had
+        # itemized deductions on their federal returns" (701 IAC 41.11(1)).
+        iowa_income_tax = line_5a_state_income_tax(tax_unit, period)
         # IA 104 line 4: medical expenses, investment interest, and casualty,
-        # theft and gambling losses, which section 68(c) leaves unlimited.
+        # theft and gambling losses, which section 68(c) leaves unlimited. The
+        # medical amount is Iowa Schedule A line 3.
         p_fed = parameters(period).gov.irs.deductions.itemized.limitation
-        excluded = add(tax_unit, period, p_fed.excluded_deductions)
+        excluded = (
+            add(tax_unit, period, p_fed.excluded_deductions)
+            + tax_unit("ia_medical_expense_deduction", period)
+            - tax_unit("medical_expense_deduction", period)
+        )
         # IA 104 lines 3 and 5. Lines 3 to 11 run in float64, so float32 error
         # can't move line 18 across a half.
         reducible = max_(0, deductions + iowa_income_tax - excluded).astype(np.float64)

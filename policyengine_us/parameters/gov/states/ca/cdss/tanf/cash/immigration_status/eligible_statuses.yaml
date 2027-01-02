@@ -1,9 +1,15 @@
-description: California provides the CalWORKs Child Care program to filers of the following immigration statuses.
+description: California allows people with these immigration statuses to receive CalWORKs cash aid.
 metadata:
   unit: list
-  label: California CalWORKs Child Care Eligible Immigration Statuses
+  label: California CalWORKs cash aid eligible immigration statuses
   period: year
-  # Information provided by the Benefit Navigator Legal consultancy team 
+  reference:
+    - title: CDSS Manual of Policies and Procedures Section 42-431.2
+      href: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/5EAS.pdf#page=67
+    - title: CDSS Manual of Policies and Procedures Section 42-431.3
+      href: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/5EAS.pdf#page=68
+    - title: CDSS Manual of Policies and Procedures Section 42-431.51
+      href: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/5EAS.pdf#page=69
 
 values:
   2021-01-01:
@@ -12,3 +18,5 @@ values:
     - ASYLEE
     - PAROLED_ONE_YEAR
     - REFUGEE
+    - T_STATUS_OR_PRIMA_FACIE_APPLICATION
+    - CONDITIONAL_ENTRANT

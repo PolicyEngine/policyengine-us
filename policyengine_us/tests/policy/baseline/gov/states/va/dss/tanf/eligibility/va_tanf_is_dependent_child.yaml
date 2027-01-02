@@ -1,0 +1,172 @@
+- name: A housemate claims a mother and child in their own SPM unit
+  period: 2026
+  input: &separate
+    people: &claimed
+      housemate: &filer {age: 32, tax_unit_role_input: HEAD}
+      mother: &mother
+        age: 30
+        tax_unit_role_input: DEPENDENT
+        is_related_to_head_or_spouse: false
+        own_children_in_household: 1
+      child: &child
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        is_related_to_head_or_spouse: false
+    tax_units:
+      return: {members: [housemate, mother, child]}
+    spm_units:
+      host: {members: [housemate]}
+      family: {members: [mother, child]}
+    households:
+      home: {members: [housemate, mother, child], state_code: VA}
+  # Virginia TANF Manual 304 Appendix 2, Group II: $385 x 12 for two.
+  output:
+    va_tanf_is_dependent_child:
+      2026-12: [false, false, true]
+    va_tanf: [0, 4_620]
+
+- name: The related adult suffices without an own child count
+  period: 2026
+  input:
+    <<: *separate
+    people:
+      <<: *claimed
+      mother: {<<: *child, age: 30}
+  output:
+    va_tanf: [0, 4_620]
+
+- name: A 52-year-old housemate claims a 25-year-old mother and her child
+  period: 2026
+  input:
+    <<: *separate
+    people:
+      <<: *claimed
+      housemate: {<<: *filer, age: 52}
+      mother: {<<: *mother, age: 25}
+  output:
+    va_tanf: [0, 4_620]
+
+- name: The housemate's wages stay outside the family grant
+  period: 2026
+  input:
+    <<: *separate
+    people:
+      <<: *claimed
+      housemate: {<<: *filer, employment_income: 24_000}
+  output:
+    va_tanf: [0, 4_620]
+
+- name: The mother's wages reduce the December grant
+  period: 2026
+  input:
+    <<: *separate
+    people:
+      <<: *claimed
+      mother: {<<: *mother, employment_income: 4_800}
+  # Manual 305 and 502.1 A: floor(385 - (400 - 217) x 0.8) = 238.
+  output:
+    va_tanf: {2026-12: [0, 238]}
+
+- name: An unmarried minor mother and baby lack adult supervision
+  period: 2026
+  input:
+    <<: *separate
+    people:
+      <<: *claimed
+      mother: {<<: *mother, age: 17}
+      child: {<<: *child, age: 0}
+  output:
+    va_tanf: [0, 0]
+
+- name: Two children alone have no caretaker
+  period: 2026
+  input:
+    <<: *separate
+    people:
+      housemate: *filer
+      older: {<<: *child, age: 10}
+      younger: {<<: *child, age: 8}
+    tax_units:
+      return: {members: [housemate, older, younger]}
+    spm_units:
+      host: {members: [housemate]}
+      children: {members: [older, younger]}
+    households:
+      home: {members: [housemate, older, younger], state_code: VA}
+  output:
+    va_tanf: [0, 0]
+
+- name: The only adult is the unrelated filer
+  period: 2026
+  input:
+    people:
+      adult: *filer
+      child: {<<: *child, age: 5}
+    spm_units:
+      family: {members: [adult, child]}
+    households:
+      home: {members: [adult, child], state_code: VA}
+  output:
+    va_tanf: 0
+
+- name: Sharing an SPM unit with the filer preserves the unrelated entries
+  period: 2026
+  input:
+    <<: *separate
+    spm_units:
+      shared: {members: [housemate, mother, child]}
+  output:
+    va_tanf: 0
+
+- name: One unrelated dependent does not change another family's default relationship
+  period: 2026
+  input:
+    people:
+      adult: *filer
+      unrelated: {<<: *child, age: 5}
+      parent: {age: 34}
+      child: {age: 7}
+    tax_units:
+      first: {members: [adult, unrelated]}
+      second: {members: [parent, child]}
+    spm_units:
+      first: {members: [adult, unrelated]}
+      second: {members: [parent, child]}
+    households:
+      first: {members: [adult, unrelated], state_code: VA}
+      second: {members: [parent, child], state_code: VA}
+  output:
+    va_tanf_is_dependent_child:
+      2026-12: [false, false, false, true]
+    va_tanf: [0, 4_620]
+
+- name: A single parent and child with ordinary wage and rent inputs
+  period: 2026
+  input:
+    people:
+      parent: &earner {age: 32, employment_income: 4_800, rent: 9_600}
+      child: {age: 6}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: VA}
+  output:
+    va_tanf: {2026-12: 238}
+
+- name: Married parents and child with ordinary wage and rent inputs
+  period: 2026
+  input:
+    people:
+      parent: *earner
+      spouse: {age: 31}
+      child: {age: 6}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+    spm_units:
+      family: {members: [parent, spouse, child]}
+    households:
+      home: {members: [parent, spouse, child], state_code: VA}
+  # Group II for three: floor(482 - (400 - 217) x 0.8) = 335.
+  output:
+    va_tanf: {2026-12: 335}

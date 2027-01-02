@@ -2,8 +2,9 @@
 # limit, FCEP unborn-child option at 207% FPL).
 # Key parameter math (2026, contiguous-US FPG for 3 = 15,960 + 2 x 5,680 = 27,320):
 #   TX CHIP child window: (1.38 older-child Medicaid limit, 2.06] x FPG
-#   TX per-capita separate CHIP = 522,954,572 / 359,047 = 1,456.51
-#     (calibration.gov.hhs.cms.chip spending / enrollment, 2024 entries)
+#   TX per-capita separate CHIP = 736,745,059 / 388,257 x 5,158 / 4,788 = 2,044.21
+#     (calibration.gov.hhs.cms.chip spending / enrollment, 2025 entries, times the
+#     growth in CMS CHIP spending per enrollee from 2025 to 2026)
 - name: chip_eligible_child_age_18_at_183_pct_fpl (federal)
   period: 2026
   absolute_error_margin: 0.1
@@ -108,8 +109,9 @@
         is_medicaid_eligible: false
         # 50,000 / 27,320 = 1.830 FPL: above TX older-child Medicaid limit (1.38),
         # below TX CHIP limit (2.06), age 18 < 19 -> CHIP-eligible child.
-        # chip = TX per-capita separate CHIP = 522,954,572 / 359,047 = 1,456.51.
-        chip: 1_456.51
+        # chip = TX per-capita separate CHIP
+        # = 736,745,059 / 388,257 x 5,158 / 4,788 = 2,044.21.
+        chip: 2_044.21
         chip_category: 0  # CHILD
         is_chip_eligible: true
         is_aca_ptc_eligible: false
@@ -373,8 +375,8 @@
         medicaid: 0.0
         is_medicaid_eligible: false
         # 1.680 FPL in (1.38, 2.06], no disqualifying coverage
-        # -> chip = 522,954,572 / 359,047 = 1,456.51.
-        chip: 1_456.51
+        # -> chip = 736,745,059 / 388,257 x 5,158 / 4,788 = 2,044.21.
+        chip: 2_044.21
         chip_category: 0  # CHILD
         is_chip_eligible: true
         is_aca_ptc_eligible: false
@@ -512,9 +514,9 @@
         msp_eligible: false
         medicaid: 0.0
         is_medicaid_eligible: false
-        # 2.0571 FPL <= 2.06 -> still eligible: chip = 522,954,572 / 359,047
-        # = 1,456.51 (TX limit = 2.06 x 27,320 = 56,279.20).
-        chip: 1_456.51
+        # 2.0571 FPL <= 2.06 -> still eligible (TX limit = 2.06 x 27,320 = 56,279.20):
+        # chip = 736,745,059 / 388,257 x 5,158 / 4,788 = 2,044.21.
+        chip: 2_044.21
         chip_category: 0  # CHILD
         is_chip_eligible: true
         is_aca_ptc_eligible: false
@@ -713,8 +715,8 @@
         medicaid: 0.0
         is_medicaid_eligible: false
         # 2.0498 FPL in (2.03 pregnant Medicaid, 2.07 FCEP]
-        # -> chip = TX per-capita 522,954,572 / 359,047 = 1,456.51.
-        chip: 1_456.51
+        # -> chip = TX per-capita 736,745,059 / 388,257 x 5,158 / 4,788 = 2,044.21.
+        chip: 2_044.21
         chip_category: 2  # PREGNANT_FCEP
         is_chip_eligible: true
         is_aca_ptc_eligible: false

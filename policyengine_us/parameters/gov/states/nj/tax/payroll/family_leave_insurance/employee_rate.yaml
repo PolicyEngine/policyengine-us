@@ -1,6 +1,16 @@
 description: Employee-side New Jersey family leave insurance contribution rate.
 values:
+  # The model starts in 2015. Earlier years read zero.
   0000-01-01: 0
+  2015-01-01: 0.0009
+  2016-01-01: 0.0008
+  2017-01-01: 0.001
+  2018-01-01: 0.0009
+  2019-01-01: 0.0008
+  2020-01-01: 0.0016
+  2021-01-01: 0.0028
+  2022-01-01: 0.0014
+  2023-01-01: 0.0006
   2024-01-01: 0.0009
   2025-01-01: 0.0033
   2026-01-01: 0.0023

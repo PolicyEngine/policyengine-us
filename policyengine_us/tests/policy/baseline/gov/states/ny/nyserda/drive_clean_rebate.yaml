@@ -199,3 +199,252 @@
   output:
     # $50,000 > $42,000 cap, so flat $500 (2,000 - 1,500 = 500).
     ny_drive_clean_rebate: 500
+
+# Exact limits. A calendar year reads the values in force on January 1, so 2021
+# uses the table for purchases through June 30, 2021 and 2022 the later one.
+- name: 2021 rebate at 119 miles
+  period: 2021
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_vehicle_cost: 30_000
+    ny_drive_clean_vehicle_electric_range: 119
+  output:
+    # 119 miles is in the 40 to 119 mile row.
+    ny_drive_clean_rebate: 1_700
+
+- name: 2021 rebate at 120 miles
+  period: 2021
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_vehicle_cost: 30_000
+    ny_drive_clean_vehicle_electric_range: 120
+  output:
+    # 120 miles is the first mile of the 120 to 199 mile row.
+    ny_drive_clean_rebate: 2_000
+
+- name: 2021 rebate at the MSRP limit
+  period: 2021
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_vehicle_cost: 60_000
+    ny_drive_clean_vehicle_electric_range: 200
+  output:
+    # $60,000 is at the limit, not over it.
+    ny_drive_clean_rebate: 2_000
+
+- name: 2021 rebate one dollar over the MSRP limit
+  period: 2021
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_vehicle_cost: 60_001
+    ny_drive_clean_vehicle_electric_range: 200
+  output:
+    # $60,001 is over the $60,000 limit.
+    ny_drive_clean_rebate: 500
+
+- name: 2022 rebate at the MSRP limit
+  period: 2022
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_vehicle_cost: 42_000
+    ny_drive_clean_vehicle_electric_range: 200
+  output:
+    # $42,000 is at the limit, not over it.
+    ny_drive_clean_rebate: 2_000
+
+- name: 2022 rebate one dollar over the MSRP limit
+  period: 2022
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_vehicle_cost: 42_001
+    ny_drive_clean_vehicle_electric_range: 200
+  output:
+    # $42,001 is over the $42,000 limit.
+    ny_drive_clean_rebate: 500
+
+# NYSERDA Drive Clean Implementation Manual, pages 5 and 8.
+# The program opened on March 21, 2017. Earlier purchases earn neither award.
+
+- name: 2015 purchase at $30,000 base MSRP
+  period: 2015
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_vehicle_cost: 30_000
+    ny_drive_clean_vehicle_electric_range: 200
+  output:
+    ny_drive_clean_rebate: 0
+
+- name: 2015 purchase at $60,001 base MSRP
+  period: 2015
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_vehicle_cost: 60_001
+    ny_drive_clean_vehicle_electric_range: 200
+  output:
+    ny_drive_clean_rebate: 0
+
+- name: 2016 purchase at $30,000 base MSRP
+  period: 2016
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_vehicle_cost: 30_000
+    ny_drive_clean_vehicle_electric_range: 200
+  output:
+    ny_drive_clean_rebate: 0
+
+- name: 2016 purchase at $60,001 base MSRP
+  period: 2016
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_vehicle_cost: 60_001
+    ny_drive_clean_vehicle_electric_range: 200
+  output:
+    ny_drive_clean_rebate: 0
+
+- name: March 20, 2017 purchase at $30,000 base MSRP
+  period: 2017
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_purchased_before_march_21_2017: true
+    ny_drive_clean_vehicle_cost: 30_000
+    ny_drive_clean_vehicle_electric_range: 200
+  output:
+    ny_drive_clean_rebate: 0
+
+- name: March 20, 2017 purchase at $60,001 base MSRP
+  period: 2017
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_purchased_before_march_21_2017: true
+    ny_drive_clean_vehicle_cost: 60_001
+    ny_drive_clean_vehicle_electric_range: 200
+  output:
+    ny_drive_clean_rebate: 0
+
+- name: March 21, 2017 purchase at $30,000 base MSRP
+  period: 2017
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_purchased_before_march_21_2017: false
+    ny_drive_clean_vehicle_cost: 30_000
+    ny_drive_clean_vehicle_electric_range: 200
+  output:
+    # 200 miles reaches the top range bracket.
+    ny_drive_clean_rebate: 2_000
+
+- name: March 21, 2017 purchase at $60,001 base MSRP
+  period: 2017
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_purchased_before_march_21_2017: false
+    ny_drive_clean_vehicle_cost: 60_001
+    ny_drive_clean_vehicle_electric_range: 200
+  output:
+    # $60,001 exceeds the $60,000 base MSRP limit.
+    ny_drive_clean_rebate: 500
+
+- name: March 22, 2017 purchase at $30,000 base MSRP
+  period: 2017
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_purchased_before_march_21_2017: false
+    ny_drive_clean_vehicle_cost: 30_000
+    ny_drive_clean_vehicle_electric_range: 200
+  output:
+    # 200 miles reaches the top range bracket.
+    ny_drive_clean_rebate: 2_000
+
+- name: March 22, 2017 purchase at $60,001 base MSRP
+  period: 2017
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_purchased_before_march_21_2017: false
+    ny_drive_clean_vehicle_cost: 60_001
+    ny_drive_clean_vehicle_electric_range: 200
+  output:
+    # $60,001 exceeds the $60,000 base MSRP limit.
+    ny_drive_clean_rebate: 500
+
+- name: Only the household reporting a pre-launch purchase loses its rebate
+  period: 2017
+  input:
+    people:
+      early_buyer:
+        age: 35
+      undated_buyer:
+        age: 35
+    tax_units:
+      early_tax_unit:
+        members: [early_buyer]
+      undated_tax_unit:
+        members: [undated_buyer]
+    spm_units:
+      early_spm_unit:
+        members: [early_buyer]
+      undated_spm_unit:
+        members: [undated_buyer]
+    households:
+      early_home:
+        members: [early_buyer]
+        state_code: NY
+        ny_drive_clean_purchased_qualifying_vehicle: true
+        ny_drive_clean_purchased_before_march_21_2017: true
+        ny_drive_clean_vehicle_cost: 30_000
+        ny_drive_clean_vehicle_electric_range: 200
+      undated_home:
+        members: [undated_buyer]
+        state_code: NY
+        ny_drive_clean_purchased_qualifying_vehicle: true
+        ny_drive_clean_vehicle_cost: 30_000
+        ny_drive_clean_vehicle_electric_range: 200
+  output:
+    # An unknown purchase date preserves the 200-mile award.
+    ny_drive_clean_rebate: [0, 2_000]
+
+- name: The 2017 pre-launch entry has no effect in 2018
+  period: 2018
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_purchased_before_march_21_2017: true
+    ny_drive_clean_vehicle_cost: 30_000
+    ny_drive_clean_vehicle_electric_range: 200
+  output:
+    # 200 miles reaches the top range bracket.
+    ny_drive_clean_rebate: 2_000
+
+- name: No qualifying purchase reported in 2017
+  period: 2017
+  input:
+    state_code: NY
+    ny_drive_clean_vehicle_cost: 30_000
+    ny_drive_clean_vehicle_electric_range: 200
+  output:
+    ny_drive_clean_rebate: 0
+
+- name: Explicitly nonqualifying purchase in 2017
+  period: 2017
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: false
+    ny_drive_clean_purchased_before_march_21_2017: false
+    ny_drive_clean_vehicle_cost: 30_000
+    ny_drive_clean_vehicle_electric_range: 200
+  output:
+    ny_drive_clean_rebate: 0

@@ -2,7 +2,8 @@
 # (childcare_market_rates.yaml, WAKE_COUNTY_NC): infant (group 1) $1,525/mo, toddler
 # (group 2, age 2) $1,343/mo, preschool (group 3, ages 3-5) $1,256/mo, school age
 # (group 4, ages 6+) $455/mo. Parent fee = round(10% of gross monthly income)
-# (parent_fee_rate.yaml). Entry income limits (entry/fpg_limit): monthly income must be
+# through April 2026, and 10% rounded down to a whole dollar from May 2026
+# (Chapter 8, revised April 27, 2026, PDF p. 7) (parent_fee_rate.yaml). Entry income limits (entry/fpg_limit): monthly income must be
 # strictly below 200% FPG if any preschool/disabled child, 133% FPG if school-age-only.
 # 2026 FPG size 2 = 15_960 + 5_680 = 21_640/yr = 1_803.33/mo.
 # nc_scca = min(childcare expenses - parent fee, market rate - parent fee).
@@ -57,12 +58,12 @@
     spm_units:
       spm_unit:
         # Income 20_000/12 = 1_666.67/mo < 200% FPG (3_606.67/mo) -> eligible.
-        # Parent fee = round(0.10 x 1_666.67) = 167. Infant market rate 1_525.
-        # Max payment = (1_525 - 167) x 12 = 1_358 x 12 = 16_296.
-        nc_scca_maximum_payment: 16_296
+        # 0.10 x 1_666.67: fee 167 through April, 166 from May. Infant market rate 1_525.
+        # Max payment = (1_525 - 167) x 4 + (1_525 - 166) x 8 = 16_304.
+        nc_scca_maximum_payment: 16_304
         # Expenses 24_000/12 = 2_000/mo; uncapped 2_000 - 167 = 1_833 > 1_358,
-        # so the market-rate cap binds: nc_scca = 16_296.
-        nc_scca: 16_296
+        # so the market-rate cap binds: nc_scca = 16_304.
+        nc_scca: 16_304
 - name: nc_scca_toddler_expense_cap_binds (nc)
   period: 2026
   absolute_error_margin: 0.1
@@ -169,11 +170,11 @@
   output:
     spm_units:
       spm_unit:
-        # Age 5 -> preschool group 3, market rate 1_256. Fee = round(20_000/12 x 0.10) = 167.
-        # Max payment = (1_256 - 167) x 12 = 1_089 x 12 = 13_068.
-        nc_scca_maximum_payment: 13_068
+        # Age 5 -> preschool group 3, market rate 1_256. Fee 167 through April, 166 from May.
+        # Max payment = (1_256 - 167) x 4 + (1_256 - 166) x 8 = 13_076.
+        nc_scca_maximum_payment: 13_076
         # Expenses 18_000/12 = 1_500/mo; uncapped 1_500 - 167 = 1_333 > 1_089 -> cap binds.
-        nc_scca: 13_068
+        nc_scca: 13_076
 - name: nc_scca_school_age_income_just_below_133_pct_fpg (nc)
   period: 2026
   absolute_error_margin: 0.1
@@ -444,8 +445,8 @@
       spm_unit:
         # Disabled age limit is 18 (age/limit/disabled.yaml): the same 13-year-old
         # with a disability IS eligible (200% FPG limit applies). Age 13 >= school
-        # age 6 -> group 4 rate 455. Fee = round(20_000/12 x 0.10) = 167.
-        # Max payment = (455 - 167) x 12 = 288 x 12 = 3_456.
-        nc_scca_maximum_payment: 3_456
+        # age 6 -> group 4 rate 455. Fee 167 through April, 166 from May.
+        # Max payment = (455 - 167) x 4 + (455 - 166) x 8 = 3_464.
+        nc_scca_maximum_payment: 3_464
         # Expenses 6_000/12 = 500/mo; uncapped 500 - 167 = 333 > 288 -> cap binds.
-        nc_scca: 3_456
+        nc_scca: 3_464

@@ -62,7 +62,7 @@
     # $4,218.49 + $460.64 + $70.88 = $4,750.01, one cent over the limit.
     dc_tanf_resources_eligible: false
 
-- name: Disabled member resource limit in 2022-09
+- name: A reported disability alone leaves the ordinary limit in 2022-09
   period: 2022-09
   input:
     people:
@@ -78,8 +78,9 @@
       home_3750: {members: [person_3750], state_code: {2022: DC}}
       home_3751: {members: [person_3751], state_code: {2022: DC}}
   output:
-    # $3,600 is $150 below $3,750. The limit passes and $1 more fails.
-    dc_tanf_resources_eligible: [true, true, false]
+    # Under 7 CFR 271.2 and 273.8(b), no qualifying benefit means the
+    # ordinary $2,500 limit applies. $3,600, $3,750 and $3,751 all exceed it.
+    dc_tanf_resources_eligible: [false, false, false]
 
 - name: Standard resource limit in 2022-09
   period: 2022-09
@@ -136,3 +137,70 @@
     # The child's $9,000 is over GAC's $3,000 limit.
     dc_gac_resources_eligible: false
     dc_gac: 0
+
+- name: A grandparent on SSI does not bring the child the higher limit
+  period: 2026-10
+  input:
+    people:
+      grandparent: {age: {2026: 65}, ssi: {2026: 9_600}}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, bank_account_assets: {2026: 3_000}}
+      grandparent_2: {age: {2026: 65}, ssi: {2026: 9_600}}
+      child_2: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, bank_account_assets: {2026: 3_000.01}}
+      grandparent_3: {age: {2026: 65}, ssi: {2026: 0}}
+      child_3: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, bank_account_assets: {2026: 4_750}}
+    spm_units:
+      unit: {members: [grandparent, child]}
+      unit_2: {members: [grandparent_2, child_2]}
+      unit_3: {members: [grandparent_3, child_3]}
+    tax_units:
+      tax_unit: {members: [grandparent, child]}
+      tax_unit_2: {members: [grandparent_2, child_2]}
+      tax_unit_3: {members: [grandparent_3, child_3]}
+    households:
+      home: {members: [grandparent, child], state_code: {2026: DC}}
+      home_2: {members: [grandparent_2, child_2], state_code: {2026: DC}}
+      home_3: {members: [grandparent_3, child_3], state_code: {2026: DC}}
+  output:
+    # $3,000 meets the ordinary limit and one cent more fails. A grandparent
+    # without SSI is in the unit, so $4,750 meets the higher limit.
+    dc_tanf_resources_eligible: [true, false, true]
+    dc_tanf: [504, 0, 629]
+
+- name: The higher TANF resource limit rises in October 2026
+  # $4,750 exceeds September's $4,500 limit and equals October's $4,750 limit.
+  period: 2026-10
+  input:
+    state_code: {2026: DC}
+    age: {2026: 60}
+    bank_account_assets: {2026: 4_750}
+  output:
+    dc_tanf_resources_eligible: {2026-09: false, 2026-10: true}
+
+- name: TANF and GAC use separate members in two unrelated homes
+  # Each parent owns $3,000 and each unrelated child owns $4,000.
+  # The first child's $4,000 exceeds the $3,000 GAC limit. The second child
+  # receives SSI, so D.C. Code 4-205.15(e)(1) leaves the child and the $4,000
+  # out of GAC. Both TANF units meet the $3,000 limit.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, bank_account_assets: 3_000, is_disabled: true}
+      own: {age: 8, is_tax_unit_dependent: true, is_related_to_head_or_spouse: true}
+      child: {age: 9, bank_account_assets: 4_000, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      other_parent: {age: 40, bank_account_assets: 3_000}
+      other_own: {age: 8, is_tax_unit_dependent: true, is_related_to_head_or_spouse: true}
+      other_child: {age: 9, bank_account_assets: 4_000, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, receives_ssi: true}
+    spm_units:
+      first: {members: [parent, own, child]}
+      second: {members: [other_parent, other_own, other_child]}
+    tax_units:
+      first: {members: [parent, own, child]}
+      second: {members: [other_parent, other_own, other_child]}
+    households:
+      first: {members: [parent, own, child], state_code: DC}
+      second: {members: [other_parent, other_own, other_child], state_code: DC}
+  output:
+    dc_tanf_countable_resources: [3_000, 3_000]
+    dc_tanf_resources_eligible: [true, true]
+    dc_gac_countable_resources: [4_000, 0]
+    dc_gac_resources_eligible: [false, true]

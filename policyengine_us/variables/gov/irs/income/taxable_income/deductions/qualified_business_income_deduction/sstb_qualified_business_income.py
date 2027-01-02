@@ -17,8 +17,8 @@ class sstb_qualified_business_income(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/199A#c",
-        "https://www.law.cornell.edu/uscode/text/26/199A#d_2",
+        "https://www.govinfo.gov/content/pkg/USCODE-2023-title26/html/USCODE-2023-title26-subtitleA-chap1-subchapB-partVI-sec199A.htm",
+        "https://www.ecfr.gov/current/title-26/section-1.199A-3#p-1.199A-3(b)(1)(vi)",
     )
 
     def formula(person, period, parameters):

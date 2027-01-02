@@ -5,6 +5,11 @@ class ks_tanf_assistance_unit_size(Variable):
     value_type = int
     entity = SPMUnit
     label = "Kansas TANF assistance unit size"
+    documentation = (
+        "For the whole year: SSI in any month excludes a person. The Kansas "
+        "TANF tests, standard and grant read ks_tanf_monthly_assistance_unit_size "
+        "instead, so set that one to change them."
+    )
     definition_period = YEAR
     defined_for = StateCode.KS
     reference = (

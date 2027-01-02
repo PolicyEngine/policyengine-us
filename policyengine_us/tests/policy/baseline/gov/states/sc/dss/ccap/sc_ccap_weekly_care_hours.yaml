@@ -1,0 +1,60 @@
+# sc_ccap_weekly_care_hours is Person, MONTH: weekly hours, else hours by days a
+# week, else hours by days a month. Zero means unknown.
+
+- name: Weekly hours come before days a week, and days a week before days a month.
+  period: 2025-11
+  input:
+    people:
+      weekly_hours:
+        childcare_hours_per_week: {2025: 12}
+        childcare_hours_per_day: {2025: 8}
+        childcare_days_per_week: {2025: 5}
+      days_a_week:
+        childcare_hours_per_day: {2025: 4}
+        childcare_days_per_week: {2025: 3}
+        childcare_attending_days_per_month: {2025: 20}
+      no_hours:
+        childcare_days_per_week: {2025: 5}
+        childcare_attending_days_per_month: {2025: 20}
+      nothing: {}
+    households:
+      home:
+        members: [weekly_hours, days_a_week, no_hours, nothing]
+        state_code: {2025: SC}
+  output:
+    # 12, 4 * 3 = 12, unknown, unknown.
+    sc_ccap_weekly_care_hours: [12, 12, 0, 0]
+
+- name: Days a month are the average week, or one day a week for each four days if that is more.
+  period: 2025-11
+  absolute_error_margin: 0.001
+  input:
+    people:
+      two_days:
+        childcare_hours_per_day: {2025: 8}
+        childcare_attending_days_per_month: {2025: 2}
+      eight_days:
+        childcare_hours_per_day: {2025: 8}
+        childcare_attending_days_per_month: {2025: 8}
+      ten_days:
+        childcare_hours_per_day: {2025: 6.5}
+        childcare_attending_days_per_month: {2025: 10}
+      nineteen_days:
+        childcare_hours_per_day: {2025: 3}
+        childcare_attending_days_per_month: {2025: 19}
+      twenty_days:
+        childcare_hours_per_day: {2025: 3}
+        childcare_attending_days_per_month: {2025: 20}
+      twenty_three_days:
+        childcare_hours_per_day: {2025: 3}
+        childcare_attending_days_per_month: {2025: 23}
+    households:
+      home:
+        members: [two_days, eight_days, ten_days, nineteen_days, twenty_days, twenty_three_days]
+        state_code: {2025: SC}
+  output:
+    # Two days: 8 * 2 * 12 / 52 = 3.692. Eight days are 2 days a week: 8 * 2 = 16.
+    # Ten days: 6.5 * 10 * 12 / 52 = 15. Nineteen days: 3 * 19 * 12 / 52 = 13.154.
+    # Twenty days are 5 days a week: 3 * 5 = 15. Twenty-three days: 15.923.
+    sc_ccap_weekly_care_hours: [3.692, 16, 15, 13.154, 15, 15.923]
+    sc_ccap_meets_minimum_care_hours: [false, true, true, false, true, true]

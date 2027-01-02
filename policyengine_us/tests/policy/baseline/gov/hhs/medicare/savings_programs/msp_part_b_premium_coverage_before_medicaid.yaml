@@ -1,0 +1,196 @@
+# 42 USC 1396b(v)(5) narrows federal payment starting October 1, 2026.
+# Standard monthly Part B premiums come from gov.hhs.medicare.part_b.base_premium.
+# The two unrelated households have separate Medicaid enrollment inputs.
+# DC asylee: 9 x $202.90 = $1,826.10. Citizen: 12 x $202.90 = $2,434.80.
+# Together: 21 x $202.90 = $4,260.90.
+- name: DC asylee loses QMB in October while a citizen in another home keeps it
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      asylee:
+        age: 70
+        medicare_enrolled: true
+        medicaid_enrolled: true
+        immigration_status: ASYLEE
+        social_security_retirement: 12_000
+      citizen:
+        age: 70
+        medicare_enrolled: true
+        immigration_status: CITIZEN
+        social_security_retirement: 12_000
+    households:
+      first:
+        members: [asylee]
+        state_code: DC
+      second:
+        members: [citizen]
+        state_code: DC
+    families:
+      first: {members: [asylee]}
+      second: {members: [citizen]}
+    tax_units:
+      first: {members: [asylee]}
+      second: {members: [citizen]}
+    spm_units:
+      first: {members: [asylee]}
+      second: {members: [citizen]}
+    marital_units:
+      first: {members: [asylee]}
+      second: {members: [citizen]}
+  output:
+    is_federal_medicaid_immigration_status_eligible: [true, true]
+    is_qmb_eligible:
+      2026-09: [true, true]
+      2026-10: [false, true]
+    msp_part_b_premium_coverage_before_medicaid: [1_826.10, 2_434.80]
+    msp_part_b_premium_coverage: [1_826.10, 2_434.80]
+
+# 9 x $202.90 = $1,826.10.
+- name: Washington asylee qualifies through September
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    medicare_enrolled: true
+    immigration_status: ASYLEE
+    social_security_retirement: 12_000
+    state_code: WA
+  output:
+    is_qmb_eligible:
+      2026-09: true
+      2026-10: false
+    msp_part_b_premium_coverage_before_medicaid: 1_826.10
+    msp_part_b_premium_coverage: 1_826.10
+
+# 12 x $202.90 = $2,434.80.
+- name: Washington permanent resident past the five-year bar keeps coverage
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    medicare_enrolled: true
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    years_since_us_entry: 6
+    social_security_retirement: 12_000
+    state_code: WA
+  output:
+    is_qmb_eligible:
+      2026-09: true
+      2026-10: true
+    msp_part_b_premium_coverage_before_medicaid: 2_434.80
+    msp_part_b_premium_coverage: 2_434.80
+
+# 12 x $202.90 = $2,434.80.
+- name: DC permanent resident past the five-year bar keeps coverage
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    medicare_enrolled: true
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    years_since_us_entry: 6
+    social_security_retirement: 12_000
+    state_code: DC
+  output:
+    is_qmb_eligible:
+      2026-09: true
+      2026-10: true
+    msp_part_b_premium_coverage_before_medicaid: 2_434.80
+    msp_part_b_premium_coverage: 2_434.80
+
+# 9 x $202.90 = $1,826.10.
+- name: Washington refugee qualifies through September
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    medicare_enrolled: true
+    immigration_status: REFUGEE
+    social_security_retirement: 12_000
+    state_code: WA
+  output:
+    is_qmb_eligible:
+      2026-09: true
+      2026-10: false
+    msp_part_b_premium_coverage_before_medicaid: 1_826.10
+    msp_part_b_premium_coverage: 1_826.10
+
+# 9 x $202.90 = $1,826.10.
+- name: Washington enrollee with deportation withheld qualifies through September
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    medicare_enrolled: true
+    immigration_status: DEPORTATION_WITHHELD
+    social_security_retirement: 12_000
+    state_code: WA
+  output:
+    is_qmb_eligible:
+      2026-09: true
+      2026-10: false
+    msp_part_b_premium_coverage_before_medicaid: 1_826.10
+    msp_part_b_premium_coverage: 1_826.10
+
+# 12 x $185.00 = $2,220.00.
+- name: Washington asylee qualifies all year before the change
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    medicare_enrolled: true
+    immigration_status: ASYLEE
+    social_security_retirement: 12_000
+    state_code: WA
+  output:
+    msp_part_b_premium_coverage_before_medicaid: 2_220.00
+    msp_part_b_premium_coverage: 2_220.00
+
+# 0 x $209.40 = $0.00.
+- name: Washington asylee receives no help the year after the change
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    medicare_enrolled: true
+    immigration_status: ASYLEE
+    social_security_retirement: 12_000
+    state_code: WA
+  output:
+    msp_part_b_premium_coverage_before_medicaid: 0.00
+    msp_part_b_premium_coverage: 0.00
+
+# 9 x $202.90 = $1,826.10.
+- name: Texas asylee in the SLMB band loses coverage in October
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    medicare_enrolled: true
+    immigration_status: ASYLEE
+    social_security_retirement: 18_000
+    state_code: TX
+  output:
+    is_slmb_eligible:
+      2026-09: true
+      2026-10: false
+    msp_part_b_premium_coverage_before_medicaid: 1_826.10
+    msp_part_b_premium_coverage: 1_826.10
+
+# 9 x $202.90 = $1,826.10.
+- name: Texas asylee in the QI band loses coverage in October
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    medicare_enrolled: true
+    immigration_status: ASYLEE
+    social_security_retirement: 20_400
+    state_code: TX
+  output:
+    is_qi_eligible:
+      2026-09: true
+      2026-10: false
+    msp_part_b_premium_coverage_before_medicaid: 1_826.10
+    msp_part_b_premium_coverage: 1_826.10

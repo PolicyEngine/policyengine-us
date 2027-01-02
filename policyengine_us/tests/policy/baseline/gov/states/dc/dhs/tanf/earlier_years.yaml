@@ -1,0 +1,50 @@
+# The limit for savings has no value before 2015 in the model.
+- name: DC, 2014, a parent and a child are a unit of two
+  period: 2014-01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 35
+        employment_income: 12000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 4
+    tax_units:
+      tax_unit1:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: DC
+  output:
+    dc_tanf_is_assistance_unit_member: [true, true]
+    dc_tanf_assistance_unit_size: 2
+
+- name: DC, January 2014, income and the 20-hour work test before payment limits
+  period: 2014-01
+  input:
+    people:
+      first: {age: {2014: 35}, employment_income: {2014: 12000}}
+      child: {age: {2014: 4}, is_tax_unit_dependent: {2014: true}}
+      second: {age: {2014: 35}, employment_income: {2014: 12000}, weekly_hours_worked: {2014: 20}}
+      other_child: {age: {2014: 4}, is_tax_unit_dependent: {2014: true}}
+    tax_units:
+      first_tax: {members: [first, child], filing_status: {2014: HEAD_OF_HOUSEHOLD}}
+      second_tax: {members: [second, other_child], filing_status: {2014: HEAD_OF_HOUSEHOLD}}
+    spm_units:
+      first_unit: {members: [first, child], childcare_expenses: {2014: 0}}
+      second_unit: {members: [second, other_child], childcare_expenses: {2014: 0}}
+    households:
+      first_home: {members: [first, child], state_code: {2014: DC}}
+      second_home: {members: [second, other_child], state_code: {2014: DC}}
+  output:
+    # Each parent earns $1,000 a month before the $160 disregard.
+    dc_tanf_countable_income: [840, 840]
+    dc_tanf_is_working: [false, false, true, false]
+    dc_tanf_meets_work_requirements: [false, true]
+    meets_tanf_work_requirements: [false, true]

@@ -2,6 +2,10 @@
 # Annual aggregator that sums ak_ccap over 12 months. Registers with the
 # federal child_care_subsidy_programs list.
 
+# Conditional 2022 benefits use supplied monthly provider maxima.
+# The State Plan p. 50 dates the later rate increase to January 2023.
+# https://health.alaska.gov/media/mnnlid1n/final-ccdf-state-plan_acf-118-ccdf-ffy-2025-2027-for-alaska-1.pdf#page=50
+
 - name: Case 1, AK CCAP recipient gets nonzero annual subsidy.
   period: 2022
   absolute_error_margin: 0.1
@@ -16,6 +20,19 @@
         immigration_status: CITIZEN
         ak_ccap_provider_type: LICENSED_CENTER
         ak_ccap_care_schedule: FT_MONTH
+        ak_ccap_max_provider_rate_per_child:
+          2022-01: 1_019
+          2022-02: 1_019
+          2022-03: 1_019
+          2022-04: 1_019
+          2022-05: 1_019
+          2022-06: 1_019
+          2022-07: 1_019
+          2022-08: 1_019
+          2022-09: 1_019
+          2022-10: 1_019
+          2022-11: 1_019
+          2022-12: 1_019
     spm_units:
       spm_unit:
         members: [parent, child]
@@ -26,9 +43,9 @@
         state_code: AK
         county_str: ANCHORAGE_MUNICIPALITY_AK
   output:
-    # Monthly ak_ccap = 939 (per ak_ccap.yaml Case 1)
-    # Annual = 939 * 12 = 11_268
-    ak_child_care_subsidies: 11_268
+    # Monthly benefit is 1,019 - 2,000 * 0.05 = 919 (ak_ccap.yaml Case 1).
+    # Annual benefit = 919 * 12 = 11,028.
+    ak_child_care_subsidies: 11_028
 
 - name: Case 2, non-AK family gets zero.
   period: 2022
@@ -51,3 +68,319 @@
         state_code: TX
   output:
     ak_child_care_subsidies: 0
+
+- name: Case E, Anchorage family above the limit receives no subsidy through November 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        immigration_status: CITIZEN
+        employment_income: 66_000
+      child:
+        age: 4
+        immigration_status: CITIZEN
+        ak_ccap_provider_type: LICENSED_CENTER
+        ak_ccap_care_schedule: FT_MONTH
+    spm_units:
+      family:
+        members: [parent, child]
+        ak_ccap_certification_start_date: {2026-12: "2026-12-01"}
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+    households:
+      home:
+        members: [parent, child]
+        state_code: AK
+        county_str: ANCHORAGE_MUNICIPALITY_AK
+  output:
+    # FICS p. 1. 66,000 / 12 = 5,500 exceeds 5,012 through November.
+    # December FICS p. 1: 5,500 is below 7,655. The Anchorage center
+    # maximum is below the 1,200 bill, so 1,150 - 7% * 5,500 = 765.
+    # https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164624#page=1
+    ak_ccap:
+      2026-01: 0
+      2026-02: 0
+      2026-03: 0
+      2026-04: 0
+      2026-05: 0
+      2026-06: 0
+      2026-07: 0
+      2026-08: 0
+      2026-09: 0
+      2026-10: 0
+      2026-11: 0
+      2026-12: 765
+    ak_ccap_income_eligible:
+      2026-12: true
+    ak_ccap_copay_rate:
+      2026-12: 0.07
+    ak_ccap_copay:
+      2026-12: 385
+
+- name: Anchorage families with omitted, continuing and renewed certifications in December.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &parent {age: 32, immigration_status: CITIZEN, employment_income: 18_000}
+      b: &child
+        age: 4
+        immigration_status: CITIZEN
+        ak_ccap_provider_type: LICENSED_CENTER
+        ak_ccap_care_schedule: FT_MONTH
+      c: *parent
+      d: *child
+      e: *parent
+      f: *child
+      g: {<<: *parent, employment_income: 66_000}
+      h: *child
+      i: &lower {<<: *parent, employment_income: 17_400}
+      j: *child
+      k: *lower
+      l: *child
+      m: *lower
+      n: *child
+    tax_units: &units_2026
+      one: {members: [a, b]}
+      two: {members: [c, d]}
+      three: {members: [e, f]}
+      four: {members: [g, h]}
+      five: {members: [i, j]}
+      six: {members: [k, l]}
+      seven: {members: [m, n]}
+    families: *units_2026
+    spm_units:
+      omitted: &unit
+        members: [a, b]
+        spm_unit_pre_subsidy_childcare_expenses: 14_400
+      continuing:
+        <<: *unit
+        members: [c, d]
+        ak_ccap_certification_start_date: &january_start
+          2026-01: "2026-01-01"
+          2026-02: "2026-01-01"
+          2026-03: "2026-01-01"
+          2026-04: "2026-01-01"
+          2026-05: "2026-01-01"
+          2026-06: "2026-01-01"
+          2026-07: "2026-01-01"
+          2026-08: "2026-01-01"
+          2026-09: "2026-01-01"
+          2026-10: "2026-01-01"
+          2026-11: "2026-01-01"
+          2026-12: "2026-01-01"
+      renewed:
+        <<: *unit
+        members: [e, f]
+        ak_ccap_certification_start_date: {2026-12: "2026-12-01"}
+      case_e: {<<: *unit, members: [g, h]}
+      unknown: {<<: *unit, members: [i, j]}
+      january:
+        <<: *unit
+        members: [k, l]
+        ak_ccap_certification_start_date: *january_start
+      december:
+        <<: *unit
+        members: [m, n]
+        ak_ccap_certification_start_date: {2026-12: "2026-12-01"}
+    households:
+      one: &home {members: [a, b], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+      two: {<<: *home, members: [c, d]}
+      three: {<<: *home, members: [e, f]}
+      four: {<<: *home, members: [g, h]}
+      five: {<<: *home, members: [i, j]}
+      six: {<<: *home, members: [k, l]}
+      seven: {<<: *home, members: [m, n]}
+  output:
+    # At 1,500, 11 * (1,019 - 45) plus 1,150 less 45 or 30 (3% or 2%).
+    # Case E has 5,500 every month, above 5,012, so January to November pay zero.
+    # December pays 1,150 - 7% × 5,500 = 1,150 - 385 = 765 for the entire year.
+    # At 1,450, 11 * (1,019 - 44) plus 1,150 less 43.50, 44 or 29.
+    ak_ccap:
+      2026-11: [974, 974, 974, 0, 975, 975, 975]
+      2026-12: [1105, 1105, 1120, 765, 1106.50, 1106, 1121]
+    ak_child_care_subsidies: [11819, 11819, 11834, 765, 11831.50, 11831, 11846]
+
+- name: July renewal settles the offsetting monthly errors at 1,800 in 2027.
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &earner {<<: *parent, employment_income: 21_600}
+      b: *child
+      c: *earner
+      d: *child
+    tax_units: &units_2027
+      one: {members: [a, b]}
+      two: {members: [c, d]}
+    families: *units_2027
+    spm_units:
+      omitted: *unit
+      july:
+        <<: *unit
+        members: [c, d]
+        ak_ccap_certification_start_date:
+          2027-01: "2026-07-01"
+          2027-02: "2026-07-01"
+          2027-03: "2026-07-01"
+          2027-04: "2026-07-01"
+          2027-05: "2026-07-01"
+          2027-06: "2026-07-01"
+          2027-07: "2027-07-01"
+          2027-08: "2027-07-01"
+          2027-09: "2027-07-01"
+          2027-10: "2027-07-01"
+          2027-11: "2027-07-01"
+          2027-12: "2027-07-01"
+    households:
+      one: *home
+      two: {<<: *home, members: [c, d]}
+  output:
+    # No date: 10 * (1,150 - 54) + 2 * (1,150 - 36).
+    # July renewal: 6 * (1,150 - 72) + 6 * (1,150 - 36).
+    ak_ccap:
+      2027-06: [1096, 1078]
+      2027-07: [1096, 1114]
+      2027-10: [1096, 1114]
+      2027-11: [1114, 1114]
+    ak_child_care_subsidies: [13188, 13152]
+
+- name: Case 3, linked grandparents and an unrelated household without links.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      high_parent: {person_id: 1, age: 34, employment_income: 84000}
+      high_child: {person_id: 2, parent_1_id: 1, age: 4, ak_ccap_provider_type: LICENSED_HOME, ak_ccap_care_schedule: FT_MONTH}
+      high_adult: {person_id: 3, age: 58, employment_income: 12000}
+      lower_parent: {person_id: 4, age: 34, employment_income: 84000}
+      lower_child: {person_id: 5, parent_1_id: 4, age: 4, ak_ccap_provider_type: LICENSED_HOME, ak_ccap_care_schedule: FT_MONTH}
+      lower_adult: {person_id: 6, age: 58, employment_income: 6000}
+      working_parent: {person_id: 7, age: 34, employment_income: 30000}
+      working_child: {person_id: 8, parent_1_id: 7, age: 4, ak_ccap_provider_type: LICENSED_HOME, ak_ccap_care_schedule: FT_MONTH}
+      working_adult: {person_id: 9, age: 58, employment_income: 60000}
+      retired_parent: {person_id: 10, age: 34, employment_income: 30000}
+      retired_child: {person_id: 11, parent_1_id: 10, age: 4, ak_ccap_provider_type: LICENSED_HOME, ak_ccap_care_schedule: FT_MONTH}
+      retired_adult: {person_id: 12, age: 70, social_security: 18000}
+      unknown_parent: {person_id: 13, age: 34, employment_income: 84000}
+      unknown_child: {person_id: 14, age: 4, ak_ccap_provider_type: LICENSED_HOME, ak_ccap_care_schedule: FT_MONTH}
+      unknown_adult: {person_id: 15, age: 58, employment_income: 12000}
+    tax_units:
+      high_parent: {members: [high_parent, high_child]}
+      high_adult: {members: [high_adult]}
+      lower_parent: {members: [lower_parent, lower_child]}
+      lower_adult: {members: [lower_adult]}
+      working_parent: {members: [working_parent, working_child]}
+      working_adult: {members: [working_adult]}
+      retired_parent: {members: [retired_parent, retired_child]}
+      retired_adult: {members: [retired_adult]}
+      unknown_parent: {members: [unknown_parent, unknown_child]}
+      unknown_adult: {members: [unknown_adult]}
+    marital_units:
+      high_parent: {members: [high_parent]}
+      high_child: {members: [high_child]}
+      high_adult: {members: [high_adult]}
+      lower_parent: {members: [lower_parent]}
+      lower_child: {members: [lower_child]}
+      lower_adult: {members: [lower_adult]}
+      working_parent: {members: [working_parent]}
+      working_child: {members: [working_child]}
+      working_adult: {members: [working_adult]}
+      retired_parent: {members: [retired_parent]}
+      retired_child: {members: [retired_child]}
+      retired_adult: {members: [retired_adult]}
+      unknown_parent: {members: [unknown_parent]}
+      unknown_child: {members: [unknown_child]}
+      unknown_adult: {members: [unknown_adult]}
+    families:
+      high: {members: [high_parent, high_child, high_adult]}
+      lower: {members: [lower_parent, lower_child, lower_adult]}
+      working: {members: [working_parent, working_child, working_adult]}
+      retired: {members: [retired_parent, retired_child, retired_adult]}
+      unknown: {members: [unknown_parent, unknown_child, unknown_adult]}
+    spm_units:
+      high: {members: [high_parent, high_child, high_adult], spm_unit_pre_subsidy_childcare_expenses: 21_600}
+      lower: {members: [lower_parent, lower_child, lower_adult], spm_unit_pre_subsidy_childcare_expenses: 21_600}
+      working: {members: [working_parent, working_child, working_adult], spm_unit_pre_subsidy_childcare_expenses: 21_600}
+      retired: {members: [retired_parent, retired_child, retired_adult], spm_unit_pre_subsidy_childcare_expenses: 21_600}
+      unknown: {members: [unknown_parent, unknown_child, unknown_adult], spm_unit_pre_subsidy_childcare_expenses: 21_600}
+    households:
+      high: {members: [high_parent, high_child, high_adult], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+      lower: {members: [lower_parent, lower_child, lower_adult], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+      working: {members: [working_parent, working_child, working_adult], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+      retired: {members: [retired_parent, retired_child, retired_adult], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+      unknown: {members: [unknown_parent, unknown_child, unknown_adult], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    # Manual §4070-4 A.1. No certification date is entered. Through October the
+    # earlier calculation holds up to $5,012 for two and $6,192 for three,
+    # or 85% of HHS SMI if lower. The January 2026 schedule applies above it, and to
+    # everybody from November (limits $7,655 for two and $9,456 for three).
+    # $84,000 / 12 exceeds $5,012. 7% of $7,000 leaves 12 × ($945 - $490) = 5,460.
+    # At $30,000 the copay is 4% of $2,500 and from November 3%, $75:
+    # 10 × ($945 - $100) + 2 × ($945 - $75) = 10,190.
+    # Without links, $96,000 / 12 = $8,000 exceeds $6,192 for three.
+    # 7% × $8,000 = $560, leaving 12 × ($945 - $560) = $4,620.
+    ak_child_care_subsidies: [5_460, 5_460, 10_190, 10_190, 4_620]
+
+- name: Case 4, no links alone covers both a grandparent and an unmarried second parent.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      separate_parent: {person_id: 1, age: 34, employment_income: 84000}
+      separate_child: {person_id: 2, age: 4, ak_ccap_provider_type: LICENSED_HOME, ak_ccap_care_schedule: FT_MONTH}
+      separate_adult: {person_id: 3, age: 58, employment_income: 12000}
+    tax_units:
+      separate_parent: {members: [separate_parent, separate_child]}
+      separate_adult: {members: [separate_adult]}
+    marital_units:
+      separate_parent: {members: [separate_parent]}
+      separate_child: {members: [separate_child]}
+      separate_adult: {members: [separate_adult]}
+    families:
+      separate: {members: [separate_parent, separate_child, separate_adult]}
+    spm_units:
+      separate: {members: [separate_parent, separate_child, separate_adult], spm_unit_pre_subsidy_childcare_expenses: 21_600}
+    households:
+      separate: {members: [separate_parent, separate_child, separate_adult], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    # Three people, $96,000 / 12 = $8,000 exceeds $6,192.
+    # 7% × $8,000 = $560, leaving 12 × ($945 - $560) = $4,620.
+    ak_child_care_subsidies: 4_620
+
+- name: Case 5, unmarried parents on separate returns and a lone parent.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      both_parent: {person_id: 1, age: 34, employment_income: 84000}
+      both_child: {person_id: 2, parent_1_id: 1, parent_2_id: 3, age: 4, ak_ccap_provider_type: LICENSED_HOME, ak_ccap_care_schedule: FT_MONTH}
+      both_adult: {person_id: 3, age: 58, employment_income: 12000}
+      alone_parent: {person_id: 4, age: 34, employment_income: 84000}
+      alone_child: {person_id: 5, parent_1_id: 4, age: 4, ak_ccap_provider_type: LICENSED_HOME, ak_ccap_care_schedule: FT_MONTH}
+    tax_units:
+      both_parent: {members: [both_parent, both_child]}
+      both_adult: {members: [both_adult]}
+      alone_parent: {members: [alone_parent, alone_child]}
+    marital_units:
+      both_parent: {members: [both_parent]}
+      both_child: {members: [both_child]}
+      both_adult: {members: [both_adult]}
+      alone_parent: {members: [alone_parent]}
+      alone_child: {members: [alone_child]}
+    families:
+      both: {members: [both_parent, both_child, both_adult]}
+      alone: {members: [alone_parent, alone_child]}
+    spm_units:
+      both: {members: [both_parent, both_child, both_adult], spm_unit_pre_subsidy_childcare_expenses: 21_600}
+      alone: {members: [alone_parent, alone_child], spm_unit_pre_subsidy_childcare_expenses: 21_600}
+    households:
+      both: {members: [both_parent, both_child, both_adult], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+      alone: {members: [alone_parent, alone_child], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    # Both named parents count. $96,000 / 12 = $8,000 exceeds $6,192 for three.
+    # 7% × $8,000 = $560, leaving 12 × ($945 - $560) = $4,620.
+    # The lone parent has the same family as the first
+    # household in case 3: 12 × ($945 - $490).
+    ak_child_care_subsidies: [4_620, 5_460]

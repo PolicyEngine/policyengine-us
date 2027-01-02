@@ -621,3 +621,130 @@
     # https://www.dss.virginia.gov/media/vdss/licensing/documents/assisted-living-facilities/additional-resources/ARC2026_ag_rate_letter.pdf
     # Grants: 2,217 - 990 = 1,227 each; third adult 2,217 - 1,980 = 237.
     va_ag: [1_227, 1_227, 237]
+
+- name: Virginia Auxiliary Grant for a full SSI recipient in 2017.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    state_code: VA
+    age: 65
+    va_ag_certified: true
+  output:
+    va_ag_maximum_care_rate:
+      2017-01: 1_221
+    va_ag:
+      2017-01: 568 # 1,221 + 82 - 735
+
+- name: Virginia Auxiliary Grant for a full SSI recipient in 2018.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: VA
+    age: 65
+    va_ag_certified: true
+  output:
+    va_ag_maximum_care_rate:
+      2018-06: 1_236
+      2018-07: 1_271
+    va_ag:
+      2018-06: 568 # 1,236 + 82 - 750
+      2018-07: 603 # 1,271 + 82 - 750
+
+- name: Virginia Auxiliary Grant for a full SSI recipient in 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    state_code: VA
+    age: 65
+    va_ag_certified: true
+  output:
+    va_ag_maximum_care_rate:
+      2019-06: 1_292
+      2019-07: 1_317
+    va_ag:
+      2019-06: 603 # 1,292 + 82 - 771
+      2019-07: 628 # 1,317 + 82 - 771
+
+- name: Virginia Auxiliary Grant for a full SSI recipient in 2020.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    state_code: VA
+    age: 65
+    va_ag_certified: true
+  output:
+    va_ag_maximum_care_rate:
+      2020-06: 1_329
+      2020-07: 1_409
+    va_ag:
+      2020-06: 628 # 1,329 + 82 - 783
+      2020-07: 708 # 1,409 + 82 - 783
+
+- name: Virginia Auxiliary Grant for a full SSI recipient in 2021.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    state_code: VA
+    age: 65
+    va_ag_certified: true
+  output:
+    va_ag_maximum_care_rate:
+      2021-06: 1_420
+      2021-07: 1_562
+    va_ag:
+      2021-06: 708 # 1,420 + 82 - 794
+      2021-07: 850 # 1,562 + 82 - 794
+
+- name: Virginia Auxiliary Grant for a full SSI recipient in 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    state_code: VA
+    age: 65
+    va_ag_certified: true
+  output:
+    va_ag_maximum_care_rate:
+      2022-01: 1_609
+    va_ag:
+      2022-01: 850 # 1,609 + 82 - 841
+
+- name: Virginia Auxiliary Grant for a full SSI recipient in 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: VA
+    age: 65
+    va_ag_certified: true
+  output:
+    va_ag_maximum_care_rate:
+      2023-12: 1_682
+    va_ag:
+      2023-12: 850 # 1,682 + 82 - 914
+
+- name: Virginia Auxiliary Grant for a full SSI recipient in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: VA
+    age: 65
+    va_ag_certified: true
+  output:
+    va_ag_maximum_care_rate:
+      2024-01: 2_079
+    va_ag:
+      2024-01: 1_223 # 2,079 + 87 - 943
+
+- name: Age attainment in July with a supplied birth month.
+  period: 2026
+  input:
+    state_code: VA
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    va_ag_certified: true
+  output:
+    # Attains 65 on July 14, one month before the first SSI payment.
+    va_ag_eligible:
+      2026-06: false
+      2026-07: true
+      2026-08: true

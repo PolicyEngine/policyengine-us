@@ -14,14 +14,18 @@ class mn_homestead_credit_refund_household_income(Variable):
         "gov.states.mn.tax.property.homestead_credit_refund.income_additions, "
         "alimony not in adjusted gross income, retirement add-backs and "
         "contributions, and age/disability and dependent subtractions. "
-        "Co-occupant income and other nontaxable additions or subtractions "
-        "are not separately modeled."
+        "Under Minn. Stat. § 290A.05(a), line 5 includes the claimant's "
+        "signed Worksheet 5 total once, including qualifying co-occupants "
+        "who file separately. No income is inferred from other returns. "
+        "Other nontaxable additions or subtractions are not separately modeled."
     )
     reference = (
+        "https://www.revenue.state.mn.us/sites/default/files/2026-06/m1pr-inst-25.pdf#page=7",
         "https://www.taxformfinder.org/forms/2024/2024-minnesota-form-m1pr-instructions.pdf#page=7",
         "https://www.taxformfinder.org/forms/2025/2025-minnesota-form-m1pr-instructions.pdf#page=7",
         # Minn. Stat. 290A.03, subd. 3 (income) and subd. 5 (household income).
         "https://www.revisor.mn.gov/statutes/cite/290A.03",
+        "https://www.revisor.mn.gov/statutes/cite/290A.05",
         # IRC 219(b)(5)(A), the retirement base amount of subd. 3(d)(2).
         "https://www.law.cornell.edu/uscode/text/26/219#b_5_A",
     )
@@ -140,6 +144,7 @@ class mn_homestead_credit_refund_household_income(Variable):
             + listed_additions
             + nontaxable_alimony
             + retirement_additions
+            + tax_unit("mn_homestead_credit_refund_co_occupant_income", period)
         )
         subtractions = (
             age_or_disability_subtraction

@@ -1,0 +1,179 @@
+# Who belongs to the family when only child counts or some parent IDs are entered.
+- name: A claimed retired grandfather whose one child is the applicant
+  period: 2026
+  input:
+    people:
+      a_mother: {age: 35, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 55_000, own_children_in_household: 1}
+      a_grandfather: {age: 70, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, social_security_retirement: 6_000, own_children_in_household: 1}
+      a_baby: {age: 1, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12_000}
+      b_mother: {age: 35, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 30_000, own_children_in_household: 1}
+      b_grandfather: {age: 70, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, social_security_retirement: 6_000, own_children_in_household: 1}
+      b_baby: {age: 1, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12_000}
+    tax_units:
+      a_1: {members: [a_mother, a_grandfather, a_baby]}
+      b_1: {members: [b_mother, b_grandfather, b_baby]}
+    spm_units:
+      a: {members: [a_mother, a_grandfather, a_baby]}
+      b: {members: [b_mother, b_grandfather, b_baby]}
+    households:
+      a: {members: [a_mother, a_grandfather, a_baby], state_code: IL, county_str: COOK_COUNTY_IL}
+      b: {members: [b_mother, b_grandfather, b_baby], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # Three people. $55,000 / 12 = $4,583.33: the fee is $311, from July $319.
+    # 6 x ($1,000 - $311) + 6 x ($1,000 - $319) = $8,220.
+    # $30,000 / 12 = $2,500: 12 x ($1,000 - $36) = $11,568.
+    il_ccap: [8_220, 11_568]
+
+- name: A claimed mother of 17 without work or school beside her baby
+  period: 2026
+  input:
+    people:
+      a_grandfather: {age: 45, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 30_000}
+      a_mother: {age: 17, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, own_children_in_household: 1, is_full_time_student: false}
+      a_baby: {age: 1, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12_000}
+    tax_units:
+      a_1: {members: [a_grandfather, a_mother, a_baby]}
+    spm_units:
+      a: {members: [a_grandfather, a_mother, a_baby]}
+    households:
+      a: {members: [a_grandfather, a_mother, a_baby], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # Nobody else in the home explains her own child count of 1.
+    il_ccap: 0
+
+- name: The applicant's brother lives with their mother
+  period: 2026
+  input:
+    people:
+      a_mother: {age: 30, person_id: 1, parent_1_id: 2, parent_2_id: 97, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 50_000}
+      a_grandmother: {age: 52, person_id: 2, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 30_000}
+      a_uncle: {age: 15, person_id: 3, parent_1_id: 2, parent_2_id: 98, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true}
+      a_baby: {age: 1, person_id: 4, parent_1_id: 1, parent_2_id: 99, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12_000}
+      b_mother: {age: 30, person_id: 1, parent_1_id: 2, parent_2_id: 97, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 40_000}
+      b_grandmother: {age: 52, person_id: 2, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 30_000}
+      b_uncle: {age: 15, person_id: 3, parent_1_id: 2, parent_2_id: 98, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true}
+      b_baby: {age: 1, person_id: 4, parent_1_id: 1, parent_2_id: 99, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12_000}
+    tax_units:
+      a_1: {members: [a_mother, a_baby]}
+      a_2: {members: [a_grandmother, a_uncle]}
+      b_1: {members: [b_mother, b_baby]}
+      b_2: {members: [b_grandmother, b_uncle]}
+    spm_units:
+      a: {members: [a_mother, a_grandmother, a_uncle, a_baby]}
+      b: {members: [b_mother, b_grandmother, b_uncle, b_baby]}
+    households:
+      a: {members: [a_mother, a_grandmother, a_uncle, a_baby], state_code: IL, county_str: COOK_COUNTY_IL}
+      b: {members: [b_mother, b_grandmother, b_uncle, b_baby], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # Two people. $50,000 is above the limits of $47,592 and $48,696.
+    # $40,000: 6 x ($1,000 - $222) + 6 x ($1,000 - $227) = $9,306.
+    il_ccap: [0, 9_306]
+
+- name: A child of 20 without parent IDs whom only the count shows
+  period: 2026
+  input:
+    people:
+      a_parent: {age: 45, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 50_000, own_children_in_household: 2}
+      a_older: {age: 20, person_id: 2, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 3_000}
+      a_baby: {age: 1, person_id: 3, parent_1_id: 1, parent_2_id: 99, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12_000}
+      b_parent: {age: 45, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 32_000, own_children_in_household: 2}
+      b_older: {age: 20, person_id: 2, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 21_000}
+      b_baby: {age: 1, person_id: 3, parent_1_id: 1, parent_2_id: 99, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12_000}
+      c_parent: {age: 45, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 50_000, own_children_in_household: 1}
+      c_older: {age: 20, person_id: 2, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 3_000}
+      c_baby: {age: 1, person_id: 3, parent_1_id: 1, parent_2_id: 99, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12_000}
+    tax_units:
+      a_1: {members: [a_parent, a_baby]}
+      a_2: {members: [a_older]}
+      b_1: {members: [b_parent, b_baby]}
+      b_2: {members: [b_older]}
+      c_1: {members: [c_parent, c_baby]}
+      c_2: {members: [c_older]}
+    spm_units:
+      a: {members: [a_parent, a_older, a_baby]}
+      b: {members: [b_parent, b_older, b_baby]}
+      c: {members: [c_parent, c_older, c_baby]}
+    households:
+      a: {members: [a_parent, a_older, a_baby], state_code: IL, county_str: COOK_COUNTY_IL}
+      b: {members: [b_parent, b_older, b_baby], state_code: IL, county_str: COOK_COUNTY_IL}
+      c: {members: [c_parent, c_older, c_baby], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # Three people with $53,000: 6 x ($1,000 - $295) + 6 x ($1,000 - $303) = $8,412.
+    # A count of 1 covers only the baby. $50,000 is too much for two people.
+    il_ccap: [8_412, 8_412, 0]
+
+- name: Four people at the federal ceiling with the median entered by month
+  period: 2026
+  input:
+    people:
+      a_parent: {age: 35, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 108_918.97}
+      a_first: {age: 1, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12_000}
+      a_second: {age: 2, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true}
+      a_third: {age: 3, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true}
+      b_parent: {age: 35, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 108_919.01}
+      b_first: {age: 1, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12_000}
+      b_second: {age: 2, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true}
+      b_third: {age: 3, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true}
+    tax_units:
+      a_1: {members: [a_parent, a_first, a_second, a_third]}
+      b_1: {members: [b_parent, b_first, b_second, b_third]}
+    spm_units:
+      a: {members: [a_parent, a_first, a_second, a_third], il_ccap_enrolled: true, il_ccap_smi: {2026-01: 10_178, 2026-02: 10_178, 2026-03: 10_178, 2026-04: 10_178, 2026-05: 10_178, 2026-06: 10_178, 2026-07: 10_678.33, 2026-08: 10_678.33, 2026-09: 10_678.33, 2026-10: 10_678.33, 2026-11: 10_678.33, 2026-12: 10_678.33}}
+      b: {members: [b_parent, b_first, b_second, b_third], il_ccap_enrolled: true, il_ccap_smi: {2026-01: 10_178, 2026-02: 10_178, 2026-03: 10_178, 2026-04: 10_178, 2026-05: 10_178, 2026-06: 10_178, 2026-07: 10_678.33, 2026-08: 10_678.33, 2026-09: 10_678.33, 2026-10: 10_678.33, 2026-11: 10_678.33, 2026-12: 10_678.33}}
+    households:
+      a: {members: [a_parent, a_first, a_second, a_third], state_code: IL, county_str: COOK_COUNTY_IL}
+      b: {members: [b_parent, b_first, b_second, b_third], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # The ceiling is $103,812 through June and $128,140 x 0.85 = $108,919 from July.
+    # 6 x ($1,000 - $520) = $2,880.
+    il_ccap: [2_880, 0]
+
+- name: A pupil of 17 with a baby beside a student who is entered
+  period: 2026
+  input:
+    people:
+      a_grandfather: {age: 45, person_id: 2, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 30_000}
+      a_mother: {age: 17, person_id: 1, parent_1_id: 2, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true}
+      a_baby: {age: 1, person_id: 3, parent_1_id: 1, parent_2_id: 99, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12_000}
+      z_student: {age: 25, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, is_full_time_student: true}
+    tax_units:
+      a_1: {members: [a_grandfather, a_mother, a_baby]}
+      z_1: {members: [z_student]}
+    spm_units:
+      a: {members: [a_grandfather, a_mother, a_baby]}
+      z: {members: [z_student]}
+    households:
+      a: {members: [a_grandfather, a_mother, a_baby], state_code: IL, county_str: COOK_COUNTY_IL}
+      z: {members: [z_student], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # The mother attends school. Two people without countable income pay $1 a month.
+    il_ccap: [11_988, 0]
+
+- name: A claimed college student with a baby beside a student who is entered
+  period: 2026
+  input:
+    people:
+      a_grandmother: {age: 45, person_id: 2, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 66_000}
+      a_mother: {age: 20, person_id: 1, parent_1_id: 2, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, is_full_time_college_student: true}
+      a_baby: {age: 1, person_id: 3, parent_1_id: 1, parent_2_id: 99, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12_000}
+      b_grandmother: {age: 45, person_id: 2, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 40_000}
+      b_mother: {age: 20, person_id: 1, parent_1_id: 2, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, is_full_time_college_student: true}
+      b_baby: {age: 1, person_id: 3, parent_1_id: 1, parent_2_id: 99, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12_000}
+      z_student: {age: 25, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, is_full_time_student: true}
+    tax_units:
+      a_1: {members: [a_grandmother, a_mother, a_baby]}
+      b_1: {members: [b_grandmother, b_mother, b_baby]}
+      z_1: {members: [z_student]}
+    spm_units:
+      a: {members: [a_grandmother, a_mother, a_baby]}
+      b: {members: [b_grandmother, b_mother, b_baby]}
+      z: {members: [z_student]}
+    households:
+      a: {members: [a_grandmother, a_mother, a_baby], state_code: IL, county_str: COOK_COUNTY_IL}
+      b: {members: [b_grandmother, b_mother, b_baby], state_code: IL, county_str: COOK_COUNTY_IL}
+      z: {members: [z_student], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # A student without work adds the income of the person who claims her.
+    # $66,000 is above the limits of $47,592 and $48,696 for two people.
+    # $40,000 is below them. The fee follows the mother's own income: $1 a month.
+    il_ccap: [0, 11_988, 0]

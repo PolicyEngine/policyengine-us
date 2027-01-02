@@ -1,0 +1,1264 @@
+# 7 CFR 273.2(j)(2)(i), 273.9(a) and 273.11(c)-(d).
+# The 20-year-old cannot be the teen's parent. With TEA, gross income
+# is $3,600 + $800 + $162. Care cannot cure a failed gross income test.
+# At low wages, the 2026 maximum is 9 x $994 + 3 x $1,023.
+# A student's savings are unavailable. With a $300 shared care bill,
+# three members pay $225 and get 9 x $412 + 3 x $416 in 2024.
+# 20 CAR 502-417 and 502-510. With $1,100 in savings, at most $1,900
+# of the vehicles can count. The $800 wage adds $640 for an applicant
+# and $256 for an enrolled family. Only the latter is within $513.
+# January 2024 gross limit for four = $30,000 x 130% / 12 = $3,250.
+
+- name: Gross wages exceed the limit with undocumented relative in 2026
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 43200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 45, person_id: 3}
+      relative: {age: 20, employment_income_before_lsr: 9600, person_id: 4}
+      excluded: {age: 50, immigration_status: UNDOCUMENTED, bank_account_assets: 6000, person_id: 5}
+    tax_units:
+      t0: {members: [mother, baby]}
+      t1: {members: [woman]}
+      t2: {members: [relative]}
+      t3: {members: [excluded]}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [baby]}
+      m2: {members: [woman]}
+      m3: {members: [relative]}
+      m4: {members: [excluded]}
+    spm_units:
+      unit: {members: [mother, baby, woman, relative, excluded], childcare_expenses: 43200}
+    households:
+      h: {members: [mother, baby, woman, relative, excluded], state_code: AR}
+  output:
+    snap: 0
+
+- name: Gross wages exceed the limit with excluded student in 2026
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 43200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 45, person_id: 3}
+      relative: {age: 20, employment_income_before_lsr: 9600, person_id: 4}
+      student: {age: 21, is_full_time_college_student: true, bank_account_assets: 6000, person_id: 5}
+    tax_units:
+      t0: {members: [mother, baby]}
+      t1: {members: [woman, student]}
+      t2: {members: [relative]}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [baby]}
+      m2: {members: [woman]}
+      m3: {members: [relative]}
+      m4: {members: [student]}
+    spm_units:
+      unit: {members: [mother, baby, woman, relative, student], childcare_expenses: 43200}
+    households:
+      h: {members: [mother, baby, woman, relative, student], state_code: AR}
+  output:
+    snap: 0
+
+- name: Gross wages exceed the limit with no fifth person in 2026
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 43200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 45, person_id: 3}
+      relative: {age: 20, employment_income_before_lsr: 9600, person_id: 4}
+    tax_units:
+      t0: {members: [mother, baby]}
+      t1: {members: [woman]}
+      t2: {members: [relative]}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [baby]}
+      m2: {members: [woman]}
+      m3: {members: [relative]}
+    spm_units:
+      unit: {members: [mother, baby, woman, relative], childcare_expenses: 43200}
+    households:
+      h: {members: [mother, baby, woman, relative], state_code: AR}
+  output:
+    snap: 0
+
+- name: Gross wages exceed the limit with undocumented relative in 2024
+  period: 2024
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 43200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 45, person_id: 3}
+      relative: {age: 20, employment_income_before_lsr: 9600, person_id: 4}
+      excluded: {age: 50, immigration_status: UNDOCUMENTED, bank_account_assets: 6000, person_id: 5}
+    tax_units:
+      t0: {members: [mother, baby]}
+      t1: {members: [woman]}
+      t2: {members: [relative]}
+      t3: {members: [excluded]}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [baby]}
+      m2: {members: [woman]}
+      m3: {members: [relative]}
+      m4: {members: [excluded]}
+    spm_units:
+      unit: {members: [mother, baby, woman, relative, excluded], childcare_expenses: 43200}
+    households:
+      h: {members: [mother, baby, woman, relative, excluded], state_code: AR}
+  output:
+    snap: 0
+
+- name: Gross wages exceed the limit with excluded student in 2024
+  period: 2024
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 43200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 45, person_id: 3}
+      relative: {age: 20, employment_income_before_lsr: 9600, person_id: 4}
+      student: {age: 21, is_full_time_college_student: true, bank_account_assets: 6000, person_id: 5}
+    tax_units:
+      t0: {members: [mother, baby]}
+      t1: {members: [woman, student]}
+      t2: {members: [relative]}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [baby]}
+      m2: {members: [woman]}
+      m3: {members: [relative]}
+      m4: {members: [student]}
+    spm_units:
+      unit: {members: [mother, baby, woman, relative, student], childcare_expenses: 43200}
+    households:
+      h: {members: [mother, baby, woman, relative, student], state_code: AR}
+  output:
+    snap: 0
+
+- name: Gross wages exceed the limit with no fifth person in 2024
+  period: 2024
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 43200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 45, person_id: 3}
+      relative: {age: 20, employment_income_before_lsr: 9600, person_id: 4}
+    tax_units:
+      t0: {members: [mother, baby]}
+      t1: {members: [woman]}
+      t2: {members: [relative]}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [baby]}
+      m2: {members: [woman]}
+      m3: {members: [relative]}
+    spm_units:
+      unit: {members: [mother, baby, woman, relative], childcare_expenses: 43200}
+    households:
+      h: {members: [mother, baby, woman, relative], state_code: AR}
+  output:
+    snap: 0
+
+- name: Gross wages exceed the limit with undocumented relative in 2025
+  period: 2025
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 43200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 45, person_id: 3}
+      relative: {age: 20, employment_income_before_lsr: 9600, person_id: 4}
+      excluded: {age: 50, immigration_status: UNDOCUMENTED, bank_account_assets: 6000, person_id: 5}
+    tax_units:
+      t0: {members: [mother, baby]}
+      t1: {members: [woman]}
+      t2: {members: [relative]}
+      t3: {members: [excluded]}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [baby]}
+      m2: {members: [woman]}
+      m3: {members: [relative]}
+      m4: {members: [excluded]}
+    spm_units:
+      unit: {members: [mother, baby, woman, relative, excluded], childcare_expenses: 43200}
+    households:
+      h: {members: [mother, baby, woman, relative, excluded], state_code: AR}
+  output:
+    snap: 0
+
+- name: Gross wages exceed the limit with excluded student in 2025
+  period: 2025
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 43200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 45, person_id: 3}
+      relative: {age: 20, employment_income_before_lsr: 9600, person_id: 4}
+      student: {age: 21, is_full_time_college_student: true, bank_account_assets: 6000, person_id: 5}
+    tax_units:
+      t0: {members: [mother, baby]}
+      t1: {members: [woman, student]}
+      t2: {members: [relative]}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [baby]}
+      m2: {members: [woman]}
+      m3: {members: [relative]}
+      m4: {members: [student]}
+    spm_units:
+      unit: {members: [mother, baby, woman, relative, student], childcare_expenses: 43200}
+    households:
+      h: {members: [mother, baby, woman, relative, student], state_code: AR}
+  output:
+    snap: 0
+
+- name: Gross wages exceed the limit with no fifth person in 2025
+  period: 2025
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 43200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 45, person_id: 3}
+      relative: {age: 20, employment_income_before_lsr: 9600, person_id: 4}
+    tax_units:
+      t0: {members: [mother, baby]}
+      t1: {members: [woman]}
+      t2: {members: [relative]}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [baby]}
+      m2: {members: [woman]}
+      m3: {members: [relative]}
+    spm_units:
+      unit: {members: [mother, baby, woman, relative], childcare_expenses: 43200}
+    households:
+      h: {members: [mother, baby, woman, relative], state_code: AR}
+  output:
+    snap: 0
+
+- name: Undocumented relative has $6000 in 2026
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 6000, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 45, person_id: 3}
+      relative: {age: 20, employment_income_before_lsr: 0, person_id: 4}
+      excluded: {age: 50, immigration_status: UNDOCUMENTED, bank_account_assets: 6000, person_id: 5}
+    tax_units:
+      t0: {members: [mother, baby]}
+      t1: {members: [woman]}
+      t2: {members: [relative]}
+      t3: {members: [excluded]}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [baby]}
+      m2: {members: [woman]}
+      m3: {members: [relative]}
+      m4: {members: [excluded]}
+    spm_units:
+      unit: {members: [mother, baby, woman, relative, excluded], childcare_expenses: 6000}
+    households:
+      h: {members: [mother, baby, woman, relative, excluded], state_code: AR}
+  output:
+    snap: 0
+
+- name: Undocumented relative has $5500.01 in 2026
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 6000, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 45, person_id: 3}
+      relative: {age: 20, employment_income_before_lsr: 0, person_id: 4}
+      excluded: {age: 50, immigration_status: UNDOCUMENTED, bank_account_assets: 5500.01, person_id: 5}
+    tax_units:
+      t0: {members: [mother, baby]}
+      t1: {members: [woman]}
+      t2: {members: [relative]}
+      t3: {members: [excluded]}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [baby]}
+      m2: {members: [woman]}
+      m3: {members: [relative]}
+      m4: {members: [excluded]}
+    spm_units:
+      unit: {members: [mother, baby, woman, relative, excluded], childcare_expenses: 6000}
+    households:
+      h: {members: [mother, baby, woman, relative, excluded], state_code: AR}
+  output:
+    snap: 0
+
+- name: Undocumented relative has $5500 in 2026
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 6000, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 45, person_id: 3}
+      relative: {age: 20, employment_income_before_lsr: 0, person_id: 4}
+      excluded: {age: 50, immigration_status: UNDOCUMENTED, bank_account_assets: 5500, person_id: 5}
+    tax_units:
+      t0: {members: [mother, baby]}
+      t1: {members: [woman]}
+      t2: {members: [relative]}
+      t3: {members: [excluded]}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [baby]}
+      m2: {members: [woman]}
+      m3: {members: [relative]}
+      m4: {members: [excluded]}
+    spm_units:
+      unit: {members: [mother, baby, woman, relative, excluded], childcare_expenses: 6000}
+    households:
+      h: {members: [mother, baby, woman, relative, excluded], state_code: AR}
+  output:
+    snap: 12015
+
+- name: Undocumented relative has $5499.99 in 2026
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 6000, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 45, person_id: 3}
+      relative: {age: 20, employment_income_before_lsr: 0, person_id: 4}
+      excluded: {age: 50, immigration_status: UNDOCUMENTED, bank_account_assets: 5499.99, person_id: 5}
+    tax_units:
+      t0: {members: [mother, baby]}
+      t1: {members: [woman]}
+      t2: {members: [relative]}
+      t3: {members: [excluded]}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [baby]}
+      m2: {members: [woman]}
+      m3: {members: [relative]}
+      m4: {members: [excluded]}
+    spm_units:
+      unit: {members: [mother, baby, woman, relative, excluded], childcare_expenses: 6000}
+    households:
+      h: {members: [mother, baby, woman, relative, excluded], state_code: AR}
+  output:
+    snap: 12015
+
+- name: Student savings are unavailable in 2026
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 6000, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 45, person_id: 3}
+      relative: {age: 20, employment_income_before_lsr: 0, person_id: 4}
+      student: {age: 21, is_full_time_college_student: true, bank_account_assets: 6000, person_id: 5}
+    tax_units:
+      t0: {members: [mother, baby]}
+      t1: {members: [woman, student]}
+      t2: {members: [relative]}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [baby]}
+      m2: {members: [woman]}
+      m3: {members: [relative]}
+      m4: {members: [student]}
+    spm_units:
+      unit: {members: [mother, baby, woman, relative, student], childcare_expenses: 6000}
+    households:
+      h: {members: [mother, baby, woman, relative, student], state_code: AR}
+  output:
+    snap: 12015
+
+- name: Student savings with $300 monthly care in 2024
+  period: 2024
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 12000, is_in_k12_school: false, person_id: 1}
+      baby: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 45, employment_income_before_lsr: 9600, bank_account_assets: 2500, person_id: 3}
+      student: {age: 20, is_full_time_college_student: true, bank_account_assets: 400, person_id: 4}
+    tax_units:
+      t0: {members: [mother, baby]}
+      t1: {members: [woman, student]}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [baby]}
+      m2: {members: [woman]}
+      m3: {members: [student]}
+    spm_units:
+      unit: {members: [mother, baby, woman, student], childcare_expenses: 3600}
+    households:
+      h: {members: [mother, baby, woman, student], state_code: AR}
+  output:
+    snap: 4956
+
+- name: Student savings with $0 monthly care in 2024
+  period: 2024
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 12000, is_in_k12_school: false, person_id: 1}
+      baby: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 45, employment_income_before_lsr: 9600, bank_account_assets: 2500, person_id: 3}
+      student: {age: 20, is_full_time_college_student: true, bank_account_assets: 400, person_id: 4}
+    tax_units:
+      t0: {members: [mother, baby]}
+      t1: {members: [woman, student]}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [baby]}
+      m2: {members: [woman]}
+      m3: {members: [student]}
+    spm_units:
+      unit: {members: [mother, baby, woman, student]}
+    households:
+      h: {members: [mother, baby, woman, student], state_code: AR}
+  output:
+    snap: 4140
+
+- name: Two cars with only a total in 2026
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 37200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 45, bank_account_assets: 1100, person_id: 3}
+    tax_units:
+      t0: {members: [mother, baby]}
+      t1: {members: [woman]}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [baby]}
+      m2: {members: [woman]}
+    spm_units:
+      unit: {members: [mother, baby, woman], childcare_expenses: 31200}
+    households:
+      h: {members: [mother, baby, woman], state_code: AR, household_vehicles_owned: 2, household_vehicles_value: 4000}
+  output:
+    snap: 9489
+
+- name: Two cars with $1500 countable in 2026
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 37200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 45, bank_account_assets: 1100, person_id: 3}
+    tax_units:
+      t0: {members: [mother, baby]}
+      t1: {members: [woman]}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [baby]}
+      m2: {members: [woman]}
+    spm_units:
+      unit: {members: [mother, baby, woman], childcare_expenses: 31200, ar_tea_countable_vehicle_value: {2026-01: 1500, 2026-02: 1500, 2026-03: 1500, 2026-04: 1500, 2026-05: 1500, 2026-06: 1500, 2026-07: 1500, 2026-08: 1500, 2026-09: 1500, 2026-10: 1500, 2026-11: 1500, 2026-12: 1500}}
+    households:
+      h: {members: [mother, baby, woman], state_code: AR, household_vehicles_owned: 2, household_vehicles_value: 4000}
+  output:
+    snap: 9489
+
+- name: Two cars with $2000 countable in 2026
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 37200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 45, bank_account_assets: 1100, person_id: 3}
+    tax_units:
+      t0: {members: [mother, baby]}
+      t1: {members: [woman]}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [baby]}
+      m2: {members: [woman]}
+    spm_units:
+      unit: {members: [mother, baby, woman], childcare_expenses: 31200, ar_tea_countable_vehicle_value: {2026-01: 2000, 2026-02: 2000, 2026-03: 2000, 2026-04: 2000, 2026-05: 2000, 2026-06: 2000, 2026-07: 2000, 2026-08: 2000, 2026-09: 2000, 2026-10: 2000, 2026-11: 2000, 2026-12: 2000}}
+    households:
+      h: {members: [mother, baby, woman], state_code: AR, household_vehicles_owned: 2, household_vehicles_value: 4000}
+  output:
+    snap: 0
+
+- name: Two cars with $1899.99 countable in 2026
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 37200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 45, bank_account_assets: 1100, person_id: 3}
+    tax_units:
+      t0: {members: [mother, baby]}
+      t1: {members: [woman]}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [baby]}
+      m2: {members: [woman]}
+    spm_units:
+      unit: {members: [mother, baby, woman], childcare_expenses: 31200, ar_tea_countable_vehicle_value: {2026-01: 1899.99, 2026-02: 1899.99, 2026-03: 1899.99, 2026-04: 1899.99, 2026-05: 1899.99, 2026-06: 1899.99, 2026-07: 1899.99, 2026-08: 1899.99, 2026-09: 1899.99, 2026-10: 1899.99, 2026-11: 1899.99, 2026-12: 1899.99}}
+    households:
+      h: {members: [mother, baby, woman], state_code: AR, household_vehicles_owned: 2, household_vehicles_value: 4000}
+  output:
+    snap: 9489
+
+- name: Two cars with $1900 countable in 2026
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 37200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 45, bank_account_assets: 1100, person_id: 3}
+    tax_units:
+      t0: {members: [mother, baby]}
+      t1: {members: [woman]}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [baby]}
+      m2: {members: [woman]}
+    spm_units:
+      unit: {members: [mother, baby, woman], childcare_expenses: 31200, ar_tea_countable_vehicle_value: {2026-01: 1900, 2026-02: 1900, 2026-03: 1900, 2026-04: 1900, 2026-05: 1900, 2026-06: 1900, 2026-07: 1900, 2026-08: 1900, 2026-09: 1900, 2026-10: 1900, 2026-11: 1900, 2026-12: 1900}}
+    households:
+      h: {members: [mother, baby, woman], state_code: AR, household_vehicles_owned: 2, household_vehicles_value: 4000}
+  output:
+    snap: 9489
+
+- name: Two cars with $1900.01 countable in 2026
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 37200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 45, bank_account_assets: 1100, person_id: 3}
+    tax_units:
+      t0: {members: [mother, baby]}
+      t1: {members: [woman]}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [baby]}
+      m2: {members: [woman]}
+    spm_units:
+      unit: {members: [mother, baby, woman], childcare_expenses: 31200, ar_tea_countable_vehicle_value: {2026-01: 1900.01, 2026-02: 1900.01, 2026-03: 1900.01, 2026-04: 1900.01, 2026-05: 1900.01, 2026-06: 1900.01, 2026-07: 1900.01, 2026-08: 1900.01, 2026-09: 1900.01, 2026-10: 1900.01, 2026-11: 1900.01, 2026-12: 1900.01}}
+    households:
+      h: {members: [mother, baby, woman], state_code: AR, household_vehicles_owned: 2, household_vehicles_value: 4000}
+  output:
+    snap: 0
+
+- name: Survivor benefits with unknown protection in 2026
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 37200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 45, social_security_survivors: 8400, person_id: 3}
+    tax_units:
+      t0: {members: [mother, baby]}
+      t1: {members: [woman]}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [baby]}
+      m2: {members: [woman]}
+    spm_units:
+      unit: {members: [mother, baby, woman], childcare_expenses: 37200}
+    households:
+      h: {members: [mother, baby, woman], state_code: AR}
+  output:
+    snap: 9375
+
+- name: Grandmother earns $800 with no enrollment entry in 2026
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 37200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 45, employment_income_before_lsr: 9600, person_id: 3}
+    tax_units:
+      t0: {members: [mother, baby]}
+      t1: {members: [woman]}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [baby]}
+      m2: {members: [woman]}
+    spm_units:
+      unit: {members: [mother, baby, woman], childcare_expenses: 38400}
+    households:
+      h: {members: [mother, baby, woman], state_code: AR}
+  output:
+    snap: 0
+
+- name: Grandmother earns $800 with continuing TEA in 2026
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 37200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 45, employment_income_before_lsr: 9600, person_id: 3}
+    tax_units:
+      t0: {members: [mother, baby]}
+      t1: {members: [woman]}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [baby]}
+      m2: {members: [woman]}
+    spm_units:
+      unit: {members: [mother, baby, woman], childcare_expenses: 38400, is_tanf_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+    households:
+      h: {members: [mother, baby, woman], state_code: AR}
+  output:
+    snap: 9489
+
+- name: Excluded relative with $2900 in 2024-01
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 32400, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 45, person_id: 3}
+      excluded: {age: 50, immigration_status: UNDOCUMENTED, bank_account_assets: 2900, person_id: 4}
+    tax_units:
+      t0: {members: [mother, baby]}
+      t1: {members: [woman]}
+      t2: {members: [excluded]}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [baby]}
+      m2: {members: [woman]}
+      m3: {members: [excluded]}
+    spm_units:
+      unit: {members: [mother, baby, woman, excluded]}
+    households:
+      h: {members: [mother, baby, woman, excluded], state_code: AR}
+  output:
+    meets_snap_categorical_eligibility: true
+
+- name: Either adult could be a parent in 2024-01
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 32400, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 45, person_id: 3}
+      relative: {age: 42, employment_income_before_lsr: 0, person_id: 4}
+    tax_units:
+      t0: {members: [mother, baby]}
+      t1: {members: [woman]}
+      t2: {members: [relative]}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [baby]}
+      m2: {members: [woman]}
+      m3: {members: [relative]}
+    spm_units:
+      unit: {members: [mother, baby, woman, relative]}
+    households:
+      h: {members: [mother, baby, woman, relative], state_code: AR}
+  output:
+    meets_snap_categorical_eligibility: true
+
+- name: Gross income of $3249.99 including TEA in 2024-01
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 37055.88, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 45, bank_account_assets: 2900, person_id: 3}
+      relative: {age: 20, employment_income_before_lsr: 0, person_id: 4}
+    tax_units:
+      t0: {members: [mother, baby]}
+      t1: {members: [woman]}
+      t2: {members: [relative]}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [baby]}
+      m2: {members: [woman]}
+      m3: {members: [relative]}
+    spm_units:
+      unit: {members: [mother, baby, woman, relative]}
+    households:
+      h: {members: [mother, baby, woman, relative], state_code: AR}
+  output:
+    meets_snap_categorical_eligibility: true
+
+- name: Gross income of $3250.00 including TEA in 2024-01
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 37056, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 45, bank_account_assets: 2900, person_id: 3}
+      relative: {age: 20, employment_income_before_lsr: 0, person_id: 4}
+    tax_units:
+      t0: {members: [mother, baby]}
+      t1: {members: [woman]}
+      t2: {members: [relative]}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [baby]}
+      m2: {members: [woman]}
+      m3: {members: [relative]}
+    spm_units:
+      unit: {members: [mother, baby, woman, relative]}
+    households:
+      h: {members: [mother, baby, woman, relative], state_code: AR}
+  output:
+    meets_snap_categorical_eligibility: true
+
+- name: Gross income of $3250.01 including TEA in 2024-01
+  period: 2024-01
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 37056.12, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 45, bank_account_assets: 2900, person_id: 3}
+      relative: {age: 20, employment_income_before_lsr: 0, person_id: 4}
+    tax_units:
+      t0: {members: [mother, baby]}
+      t1: {members: [woman]}
+      t2: {members: [relative]}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [baby]}
+      m2: {members: [woman]}
+      m3: {members: [relative]}
+    spm_units:
+      unit: {members: [mother, baby, woman, relative]}
+    households:
+      h: {members: [mother, baby, woman, relative], state_code: AR}
+  output:
+    meets_snap_categorical_eligibility: false
+
+- name: Separate households with different gross incomes and resources in 2024
+  period: 2024
+  input:
+    people:
+      mother_0: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 43200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby_0: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman_0: {age: 45, person_id: 3}
+      relative_0: {age: 20, employment_income_before_lsr: 9600, person_id: 4}
+      excluded_0: {age: 50, immigration_status: UNDOCUMENTED, bank_account_assets: 6000, person_id: 5}
+      mother_1: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 43200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 101}
+      baby_1: {age: 1, parent_1_id: 101, parent_2_id: 193, person_id: 102}
+      woman_1: {age: 45, person_id: 103}
+      relative_1: {age: 20, employment_income_before_lsr: 9600, person_id: 104}
+      student_1: {age: 21, is_full_time_college_student: true, bank_account_assets: 6000, person_id: 105}
+      mother_2: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 43200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 201}
+      baby_2: {age: 1, parent_1_id: 201, parent_2_id: 293, person_id: 202}
+      woman_2: {age: 45, person_id: 203}
+      relative_2: {age: 20, employment_income_before_lsr: 9600, person_id: 204}
+      mother_3: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 12000, is_in_k12_school: false, person_id: 301}
+      baby_3: {age: 1, parent_1_id: 301, parent_2_id: 393, person_id: 302}
+      woman_3: {age: 45, employment_income_before_lsr: 9600, bank_account_assets: 2500, person_id: 303}
+      student_3: {age: 20, is_full_time_college_student: true, bank_account_assets: 400, person_id: 304}
+      mother_4: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 12000, is_in_k12_school: false, person_id: 401}
+      baby_4: {age: 1, parent_1_id: 401, parent_2_id: 493, person_id: 402}
+      woman_4: {age: 45, employment_income_before_lsr: 9600, bank_account_assets: 2500, person_id: 403}
+      student_4: {age: 20, is_full_time_college_student: true, bank_account_assets: 400, person_id: 404}
+    tax_units:
+      t0_0: {members: [mother_0, baby_0]}
+      t1_0: {members: [woman_0]}
+      t2_0: {members: [relative_0]}
+      t3_0: {members: [excluded_0]}
+      t0_1: {members: [mother_1, baby_1]}
+      t1_1: {members: [woman_1, student_1]}
+      t2_1: {members: [relative_1]}
+      t0_2: {members: [mother_2, baby_2]}
+      t1_2: {members: [woman_2]}
+      t2_2: {members: [relative_2]}
+      t0_3: {members: [mother_3, baby_3]}
+      t1_3: {members: [woman_3, student_3]}
+      t0_4: {members: [mother_4, baby_4]}
+      t1_4: {members: [woman_4, student_4]}
+    marital_units:
+      m0_0: {members: [mother_0]}
+      m1_0: {members: [baby_0]}
+      m2_0: {members: [woman_0]}
+      m3_0: {members: [relative_0]}
+      m4_0: {members: [excluded_0]}
+      m0_1: {members: [mother_1]}
+      m1_1: {members: [baby_1]}
+      m2_1: {members: [woman_1]}
+      m3_1: {members: [relative_1]}
+      m4_1: {members: [student_1]}
+      m0_2: {members: [mother_2]}
+      m1_2: {members: [baby_2]}
+      m2_2: {members: [woman_2]}
+      m3_2: {members: [relative_2]}
+      m0_3: {members: [mother_3]}
+      m1_3: {members: [baby_3]}
+      m2_3: {members: [woman_3]}
+      m3_3: {members: [student_3]}
+      m0_4: {members: [mother_4]}
+      m1_4: {members: [baby_4]}
+      m2_4: {members: [woman_4]}
+      m3_4: {members: [student_4]}
+    spm_units:
+      unit_0: {members: [mother_0, baby_0, woman_0, relative_0, excluded_0], childcare_expenses: 43200}
+      unit_1: {members: [mother_1, baby_1, woman_1, relative_1, student_1], childcare_expenses: 43200}
+      unit_2: {members: [mother_2, baby_2, woman_2, relative_2], childcare_expenses: 43200}
+      unit_3: {members: [mother_3, baby_3, woman_3, student_3], childcare_expenses: 3600}
+      unit_4: {members: [mother_4, baby_4, woman_4, student_4]}
+    households:
+      h_0: {members: [mother_0, baby_0, woman_0, relative_0, excluded_0], state_code: AR}
+      h_1: {members: [mother_1, baby_1, woman_1, relative_1, student_1], state_code: AR}
+      h_2: {members: [mother_2, baby_2, woman_2, relative_2], state_code: AR}
+      h_3: {members: [mother_3, baby_3, woman_3, student_3], state_code: AR}
+      h_4: {members: [mother_4, baby_4, woman_4, student_4], state_code: AR}
+  output:
+    snap: [0, 0, 0, 4956, 4140]
+
+- name: Separate households with different gross incomes and resources in 2024-01
+  period: 2024-01
+  input:
+    people:
+      mother_0: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 32400, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby_0: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman_0: {age: 45, person_id: 3}
+      excluded_0: {age: 50, immigration_status: UNDOCUMENTED, bank_account_assets: 2900, person_id: 4}
+      mother_1: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 32400, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 101}
+      baby_1: {age: 1, parent_1_id: 101, parent_2_id: 193, person_id: 102}
+      woman_1: {age: 45, person_id: 103}
+      relative_1: {age: 42, employment_income_before_lsr: 0, person_id: 104}
+      mother_2: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 37055.88, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 201}
+      baby_2: {age: 1, parent_1_id: 201, parent_2_id: 293, person_id: 202}
+      woman_2: {age: 45, bank_account_assets: 2900, person_id: 203}
+      relative_2: {age: 20, employment_income_before_lsr: 0, person_id: 204}
+      mother_3: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 37056, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 301}
+      baby_3: {age: 1, parent_1_id: 301, parent_2_id: 393, person_id: 302}
+      woman_3: {age: 45, bank_account_assets: 2900, person_id: 303}
+      relative_3: {age: 20, employment_income_before_lsr: 0, person_id: 304}
+      mother_4: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 37056.12, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 401}
+      baby_4: {age: 1, parent_1_id: 401, parent_2_id: 493, person_id: 402}
+      woman_4: {age: 45, bank_account_assets: 2900, person_id: 403}
+      relative_4: {age: 20, employment_income_before_lsr: 0, person_id: 404}
+    tax_units:
+      t0_0: {members: [mother_0, baby_0]}
+      t1_0: {members: [woman_0]}
+      t2_0: {members: [excluded_0]}
+      t0_1: {members: [mother_1, baby_1]}
+      t1_1: {members: [woman_1]}
+      t2_1: {members: [relative_1]}
+      t0_2: {members: [mother_2, baby_2]}
+      t1_2: {members: [woman_2]}
+      t2_2: {members: [relative_2]}
+      t0_3: {members: [mother_3, baby_3]}
+      t1_3: {members: [woman_3]}
+      t2_3: {members: [relative_3]}
+      t0_4: {members: [mother_4, baby_4]}
+      t1_4: {members: [woman_4]}
+      t2_4: {members: [relative_4]}
+    marital_units:
+      m0_0: {members: [mother_0]}
+      m1_0: {members: [baby_0]}
+      m2_0: {members: [woman_0]}
+      m3_0: {members: [excluded_0]}
+      m0_1: {members: [mother_1]}
+      m1_1: {members: [baby_1]}
+      m2_1: {members: [woman_1]}
+      m3_1: {members: [relative_1]}
+      m0_2: {members: [mother_2]}
+      m1_2: {members: [baby_2]}
+      m2_2: {members: [woman_2]}
+      m3_2: {members: [relative_2]}
+      m0_3: {members: [mother_3]}
+      m1_3: {members: [baby_3]}
+      m2_3: {members: [woman_3]}
+      m3_3: {members: [relative_3]}
+      m0_4: {members: [mother_4]}
+      m1_4: {members: [baby_4]}
+      m2_4: {members: [woman_4]}
+      m3_4: {members: [relative_4]}
+    spm_units:
+      unit_0: {members: [mother_0, baby_0, woman_0, excluded_0]}
+      unit_1: {members: [mother_1, baby_1, woman_1, relative_1]}
+      unit_2: {members: [mother_2, baby_2, woman_2, relative_2]}
+      unit_3: {members: [mother_3, baby_3, woman_3, relative_3]}
+      unit_4: {members: [mother_4, baby_4, woman_4, relative_4]}
+    households:
+      h_0: {members: [mother_0, baby_0, woman_0, excluded_0], state_code: AR}
+      h_1: {members: [mother_1, baby_1, woman_1, relative_1], state_code: AR}
+      h_2: {members: [mother_2, baby_2, woman_2, relative_2], state_code: AR}
+      h_3: {members: [mother_3, baby_3, woman_3, relative_3], state_code: AR}
+      h_4: {members: [mother_4, baby_4, woman_4, relative_4], state_code: AR}
+  output:
+    meets_snap_categorical_eligibility: [true, true, true, true, false]
+
+- name: Separate households with different gross incomes and resources in 2025
+  period: 2025
+  input:
+    people:
+      mother_0: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 43200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby_0: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman_0: {age: 45, person_id: 3}
+      relative_0: {age: 20, employment_income_before_lsr: 9600, person_id: 4}
+      excluded_0: {age: 50, immigration_status: UNDOCUMENTED, bank_account_assets: 6000, person_id: 5}
+      mother_1: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 43200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 101}
+      baby_1: {age: 1, parent_1_id: 101, parent_2_id: 193, person_id: 102}
+      woman_1: {age: 45, person_id: 103}
+      relative_1: {age: 20, employment_income_before_lsr: 9600, person_id: 104}
+      student_1: {age: 21, is_full_time_college_student: true, bank_account_assets: 6000, person_id: 105}
+      mother_2: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 43200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 201}
+      baby_2: {age: 1, parent_1_id: 201, parent_2_id: 293, person_id: 202}
+      woman_2: {age: 45, person_id: 203}
+      relative_2: {age: 20, employment_income_before_lsr: 9600, person_id: 204}
+    tax_units:
+      t0_0: {members: [mother_0, baby_0]}
+      t1_0: {members: [woman_0]}
+      t2_0: {members: [relative_0]}
+      t3_0: {members: [excluded_0]}
+      t0_1: {members: [mother_1, baby_1]}
+      t1_1: {members: [woman_1, student_1]}
+      t2_1: {members: [relative_1]}
+      t0_2: {members: [mother_2, baby_2]}
+      t1_2: {members: [woman_2]}
+      t2_2: {members: [relative_2]}
+    marital_units:
+      m0_0: {members: [mother_0]}
+      m1_0: {members: [baby_0]}
+      m2_0: {members: [woman_0]}
+      m3_0: {members: [relative_0]}
+      m4_0: {members: [excluded_0]}
+      m0_1: {members: [mother_1]}
+      m1_1: {members: [baby_1]}
+      m2_1: {members: [woman_1]}
+      m3_1: {members: [relative_1]}
+      m4_1: {members: [student_1]}
+      m0_2: {members: [mother_2]}
+      m1_2: {members: [baby_2]}
+      m2_2: {members: [woman_2]}
+      m3_2: {members: [relative_2]}
+    spm_units:
+      unit_0: {members: [mother_0, baby_0, woman_0, relative_0, excluded_0], childcare_expenses: 43200}
+      unit_1: {members: [mother_1, baby_1, woman_1, relative_1, student_1], childcare_expenses: 43200}
+      unit_2: {members: [mother_2, baby_2, woman_2, relative_2], childcare_expenses: 43200}
+    households:
+      h_0: {members: [mother_0, baby_0, woman_0, relative_0, excluded_0], state_code: AR}
+      h_1: {members: [mother_1, baby_1, woman_1, relative_1, student_1], state_code: AR}
+      h_2: {members: [mother_2, baby_2, woman_2, relative_2], state_code: AR}
+  output:
+    snap: [0, 0, 0]
+
+- name: Separate households with different gross incomes and resources in 2026
+  period: 2026
+  input:
+    people:
+      mother_0: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 43200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby_0: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman_0: {age: 45, person_id: 3}
+      relative_0: {age: 20, employment_income_before_lsr: 9600, person_id: 4}
+      excluded_0: {age: 50, immigration_status: UNDOCUMENTED, bank_account_assets: 6000, person_id: 5}
+      mother_1: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 43200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 101}
+      baby_1: {age: 1, parent_1_id: 101, parent_2_id: 193, person_id: 102}
+      woman_1: {age: 45, person_id: 103}
+      relative_1: {age: 20, employment_income_before_lsr: 9600, person_id: 104}
+      student_1: {age: 21, is_full_time_college_student: true, bank_account_assets: 6000, person_id: 105}
+      mother_2: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 43200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 201}
+      baby_2: {age: 1, parent_1_id: 201, parent_2_id: 293, person_id: 202}
+      woman_2: {age: 45, person_id: 203}
+      relative_2: {age: 20, employment_income_before_lsr: 9600, person_id: 204}
+      mother_3: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 6000, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 301}
+      baby_3: {age: 1, parent_1_id: 301, parent_2_id: 393, person_id: 302}
+      woman_3: {age: 45, person_id: 303}
+      relative_3: {age: 20, employment_income_before_lsr: 0, person_id: 304}
+      excluded_3: {age: 50, immigration_status: UNDOCUMENTED, bank_account_assets: 6000, person_id: 305}
+      mother_4: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 6000, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 401}
+      baby_4: {age: 1, parent_1_id: 401, parent_2_id: 493, person_id: 402}
+      woman_4: {age: 45, person_id: 403}
+      relative_4: {age: 20, employment_income_before_lsr: 0, person_id: 404}
+      excluded_4: {age: 50, immigration_status: UNDOCUMENTED, bank_account_assets: 5500.01, person_id: 405}
+      mother_5: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 6000, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 501}
+      baby_5: {age: 1, parent_1_id: 501, parent_2_id: 593, person_id: 502}
+      woman_5: {age: 45, person_id: 503}
+      relative_5: {age: 20, employment_income_before_lsr: 0, person_id: 504}
+      excluded_5: {age: 50, immigration_status: UNDOCUMENTED, bank_account_assets: 5500, person_id: 505}
+      mother_6: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 6000, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 601}
+      baby_6: {age: 1, parent_1_id: 601, parent_2_id: 693, person_id: 602}
+      woman_6: {age: 45, person_id: 603}
+      relative_6: {age: 20, employment_income_before_lsr: 0, person_id: 604}
+      excluded_6: {age: 50, immigration_status: UNDOCUMENTED, bank_account_assets: 5499.99, person_id: 605}
+      mother_7: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 6000, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 701}
+      baby_7: {age: 1, parent_1_id: 701, parent_2_id: 793, person_id: 702}
+      woman_7: {age: 45, person_id: 703}
+      relative_7: {age: 20, employment_income_before_lsr: 0, person_id: 704}
+      student_7: {age: 21, is_full_time_college_student: true, bank_account_assets: 6000, person_id: 705}
+      mother_8: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 37200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 801}
+      baby_8: {age: 1, parent_1_id: 801, parent_2_id: 893, person_id: 802}
+      woman_8: {age: 45, bank_account_assets: 1100, person_id: 803}
+      mother_9: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 37200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 901}
+      baby_9: {age: 1, parent_1_id: 901, parent_2_id: 993, person_id: 902}
+      woman_9: {age: 45, social_security_survivors: 8400, person_id: 903}
+      mother_10: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 37200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1001}
+      baby_10: {age: 1, parent_1_id: 1001, parent_2_id: 1093, person_id: 1002}
+      woman_10: {age: 45, employment_income_before_lsr: 9600, person_id: 1003}
+    tax_units:
+      t0_0: {members: [mother_0, baby_0]}
+      t1_0: {members: [woman_0]}
+      t2_0: {members: [relative_0]}
+      t3_0: {members: [excluded_0]}
+      t0_1: {members: [mother_1, baby_1]}
+      t1_1: {members: [woman_1, student_1]}
+      t2_1: {members: [relative_1]}
+      t0_2: {members: [mother_2, baby_2]}
+      t1_2: {members: [woman_2]}
+      t2_2: {members: [relative_2]}
+      t0_3: {members: [mother_3, baby_3]}
+      t1_3: {members: [woman_3]}
+      t2_3: {members: [relative_3]}
+      t3_3: {members: [excluded_3]}
+      t0_4: {members: [mother_4, baby_4]}
+      t1_4: {members: [woman_4]}
+      t2_4: {members: [relative_4]}
+      t3_4: {members: [excluded_4]}
+      t0_5: {members: [mother_5, baby_5]}
+      t1_5: {members: [woman_5]}
+      t2_5: {members: [relative_5]}
+      t3_5: {members: [excluded_5]}
+      t0_6: {members: [mother_6, baby_6]}
+      t1_6: {members: [woman_6]}
+      t2_6: {members: [relative_6]}
+      t3_6: {members: [excluded_6]}
+      t0_7: {members: [mother_7, baby_7]}
+      t1_7: {members: [woman_7, student_7]}
+      t2_7: {members: [relative_7]}
+      t0_8: {members: [mother_8, baby_8]}
+      t1_8: {members: [woman_8]}
+      t0_9: {members: [mother_9, baby_9]}
+      t1_9: {members: [woman_9]}
+      t0_10: {members: [mother_10, baby_10]}
+      t1_10: {members: [woman_10]}
+    marital_units:
+      m0_0: {members: [mother_0]}
+      m1_0: {members: [baby_0]}
+      m2_0: {members: [woman_0]}
+      m3_0: {members: [relative_0]}
+      m4_0: {members: [excluded_0]}
+      m0_1: {members: [mother_1]}
+      m1_1: {members: [baby_1]}
+      m2_1: {members: [woman_1]}
+      m3_1: {members: [relative_1]}
+      m4_1: {members: [student_1]}
+      m0_2: {members: [mother_2]}
+      m1_2: {members: [baby_2]}
+      m2_2: {members: [woman_2]}
+      m3_2: {members: [relative_2]}
+      m0_3: {members: [mother_3]}
+      m1_3: {members: [baby_3]}
+      m2_3: {members: [woman_3]}
+      m3_3: {members: [relative_3]}
+      m4_3: {members: [excluded_3]}
+      m0_4: {members: [mother_4]}
+      m1_4: {members: [baby_4]}
+      m2_4: {members: [woman_4]}
+      m3_4: {members: [relative_4]}
+      m4_4: {members: [excluded_4]}
+      m0_5: {members: [mother_5]}
+      m1_5: {members: [baby_5]}
+      m2_5: {members: [woman_5]}
+      m3_5: {members: [relative_5]}
+      m4_5: {members: [excluded_5]}
+      m0_6: {members: [mother_6]}
+      m1_6: {members: [baby_6]}
+      m2_6: {members: [woman_6]}
+      m3_6: {members: [relative_6]}
+      m4_6: {members: [excluded_6]}
+      m0_7: {members: [mother_7]}
+      m1_7: {members: [baby_7]}
+      m2_7: {members: [woman_7]}
+      m3_7: {members: [relative_7]}
+      m4_7: {members: [student_7]}
+      m0_8: {members: [mother_8]}
+      m1_8: {members: [baby_8]}
+      m2_8: {members: [woman_8]}
+      m0_9: {members: [mother_9]}
+      m1_9: {members: [baby_9]}
+      m2_9: {members: [woman_9]}
+      m0_10: {members: [mother_10]}
+      m1_10: {members: [baby_10]}
+      m2_10: {members: [woman_10]}
+    spm_units:
+      unit_0: {members: [mother_0, baby_0, woman_0, relative_0, excluded_0], childcare_expenses: 43200}
+      unit_1: {members: [mother_1, baby_1, woman_1, relative_1, student_1], childcare_expenses: 43200}
+      unit_2: {members: [mother_2, baby_2, woman_2, relative_2], childcare_expenses: 43200}
+      unit_3: {members: [mother_3, baby_3, woman_3, relative_3, excluded_3], childcare_expenses: 6000}
+      unit_4: {members: [mother_4, baby_4, woman_4, relative_4, excluded_4], childcare_expenses: 6000}
+      unit_5: {members: [mother_5, baby_5, woman_5, relative_5, excluded_5], childcare_expenses: 6000}
+      unit_6: {members: [mother_6, baby_6, woman_6, relative_6, excluded_6], childcare_expenses: 6000}
+      unit_7: {members: [mother_7, baby_7, woman_7, relative_7, student_7], childcare_expenses: 6000}
+      unit_8: {members: [mother_8, baby_8, woman_8], childcare_expenses: 31200}
+      unit_9: {members: [mother_9, baby_9, woman_9], childcare_expenses: 37200}
+      unit_10: {members: [mother_10, baby_10, woman_10], childcare_expenses: 38400}
+    households:
+      h_0: {members: [mother_0, baby_0, woman_0, relative_0, excluded_0], state_code: AR}
+      h_1: {members: [mother_1, baby_1, woman_1, relative_1, student_1], state_code: AR}
+      h_2: {members: [mother_2, baby_2, woman_2, relative_2], state_code: AR}
+      h_3: {members: [mother_3, baby_3, woman_3, relative_3, excluded_3], state_code: AR}
+      h_4: {members: [mother_4, baby_4, woman_4, relative_4, excluded_4], state_code: AR}
+      h_5: {members: [mother_5, baby_5, woman_5, relative_5, excluded_5], state_code: AR}
+      h_6: {members: [mother_6, baby_6, woman_6, relative_6, excluded_6], state_code: AR}
+      h_7: {members: [mother_7, baby_7, woman_7, relative_7, student_7], state_code: AR}
+      h_8: {members: [mother_8, baby_8, woman_8], state_code: AR, household_vehicles_owned: 2, household_vehicles_value: 4000}
+      h_9: {members: [mother_9, baby_9, woman_9], state_code: AR}
+      h_10: {members: [mother_10, baby_10, woman_10], state_code: AR}
+  output:
+    snap: [0, 0, 0, 0, 0, 12015, 12015, 12015, 9489, 9375, 0]
+
+- name: Separate households with continuing TEA in 2026
+  period: 2026
+  input:
+    people:
+      mother_0: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 37200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby_0: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman_0: {age: 45, employment_income_before_lsr: 9600, person_id: 3}
+      mother_1: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 37200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 101}
+      baby_1: {age: 1, parent_1_id: 101, parent_2_id: 193, person_id: 102}
+      woman_1: {age: 45, employment_income_before_lsr: 21600, person_id: 103}
+    tax_units:
+      t0_0: {members: [mother_0, baby_0]}
+      t1_0: {members: [woman_0]}
+      t0_1: {members: [mother_1, baby_1]}
+      t1_1: {members: [woman_1]}
+    marital_units:
+      m0_0: {members: [mother_0]}
+      m1_0: {members: [baby_0]}
+      m2_0: {members: [woman_0]}
+      m0_1: {members: [mother_1]}
+      m1_1: {members: [baby_1]}
+      m2_1: {members: [woman_1]}
+    spm_units:
+      unit_0: {members: [mother_0, baby_0, woman_0], childcare_expenses: 38400, is_tanf_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      unit_1: {members: [mother_1, baby_1, woman_1], childcare_expenses: 38400, is_tanf_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+    households:
+      h_0: {members: [mother_0, baby_0, woman_0], state_code: AR}
+      h_1: {members: [mother_1, baby_1, woman_1], state_code: AR}
+  output:
+    snap: [9489, 0]
+
+- name: Separate households with entered vehicle values in 2026
+  period: 2026
+  input:
+    people:
+      mother_0: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 37200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby_0: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman_0: {age: 45, bank_account_assets: 1100, person_id: 3}
+      mother_1: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 37200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 101}
+      baby_1: {age: 1, parent_1_id: 101, parent_2_id: 193, person_id: 102}
+      woman_1: {age: 45, bank_account_assets: 1100, person_id: 103}
+      mother_2: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 37200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 201}
+      baby_2: {age: 1, parent_1_id: 201, parent_2_id: 293, person_id: 202}
+      woman_2: {age: 45, bank_account_assets: 1100, person_id: 203}
+      mother_3: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 37200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 301}
+      baby_3: {age: 1, parent_1_id: 301, parent_2_id: 393, person_id: 302}
+      woman_3: {age: 45, bank_account_assets: 1100, person_id: 303}
+      mother_4: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 37200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 401}
+      baby_4: {age: 1, parent_1_id: 401, parent_2_id: 493, person_id: 402}
+      woman_4: {age: 45, bank_account_assets: 1100, person_id: 403}
+    tax_units:
+      t0_0: {members: [mother_0, baby_0]}
+      t1_0: {members: [woman_0]}
+      t0_1: {members: [mother_1, baby_1]}
+      t1_1: {members: [woman_1]}
+      t0_2: {members: [mother_2, baby_2]}
+      t1_2: {members: [woman_2]}
+      t0_3: {members: [mother_3, baby_3]}
+      t1_3: {members: [woman_3]}
+      t0_4: {members: [mother_4, baby_4]}
+      t1_4: {members: [woman_4]}
+    marital_units:
+      m0_0: {members: [mother_0]}
+      m1_0: {members: [baby_0]}
+      m2_0: {members: [woman_0]}
+      m0_1: {members: [mother_1]}
+      m1_1: {members: [baby_1]}
+      m2_1: {members: [woman_1]}
+      m0_2: {members: [mother_2]}
+      m1_2: {members: [baby_2]}
+      m2_2: {members: [woman_2]}
+      m0_3: {members: [mother_3]}
+      m1_3: {members: [baby_3]}
+      m2_3: {members: [woman_3]}
+      m0_4: {members: [mother_4]}
+      m1_4: {members: [baby_4]}
+      m2_4: {members: [woman_4]}
+    spm_units:
+      unit_0: {members: [mother_0, baby_0, woman_0], childcare_expenses: 31200, ar_tea_countable_vehicle_value: {2026-01: 1500, 2026-02: 1500, 2026-03: 1500, 2026-04: 1500, 2026-05: 1500, 2026-06: 1500, 2026-07: 1500, 2026-08: 1500, 2026-09: 1500, 2026-10: 1500, 2026-11: 1500, 2026-12: 1500}}
+      unit_1: {members: [mother_1, baby_1, woman_1], childcare_expenses: 31200, ar_tea_countable_vehicle_value: {2026-01: 2000, 2026-02: 2000, 2026-03: 2000, 2026-04: 2000, 2026-05: 2000, 2026-06: 2000, 2026-07: 2000, 2026-08: 2000, 2026-09: 2000, 2026-10: 2000, 2026-11: 2000, 2026-12: 2000}}
+      unit_2: {members: [mother_2, baby_2, woman_2], childcare_expenses: 31200, ar_tea_countable_vehicle_value: {2026-01: 1899.99, 2026-02: 1899.99, 2026-03: 1899.99, 2026-04: 1899.99, 2026-05: 1899.99, 2026-06: 1899.99, 2026-07: 1899.99, 2026-08: 1899.99, 2026-09: 1899.99, 2026-10: 1899.99, 2026-11: 1899.99, 2026-12: 1899.99}}
+      unit_3: {members: [mother_3, baby_3, woman_3], childcare_expenses: 31200, ar_tea_countable_vehicle_value: {2026-01: 1900, 2026-02: 1900, 2026-03: 1900, 2026-04: 1900, 2026-05: 1900, 2026-06: 1900, 2026-07: 1900, 2026-08: 1900, 2026-09: 1900, 2026-10: 1900, 2026-11: 1900, 2026-12: 1900}}
+      unit_4: {members: [mother_4, baby_4, woman_4], childcare_expenses: 31200, ar_tea_countable_vehicle_value: {2026-01: 1900.01, 2026-02: 1900.01, 2026-03: 1900.01, 2026-04: 1900.01, 2026-05: 1900.01, 2026-06: 1900.01, 2026-07: 1900.01, 2026-08: 1900.01, 2026-09: 1900.01, 2026-10: 1900.01, 2026-11: 1900.01, 2026-12: 1900.01}}
+    households:
+      h_0: {members: [mother_0, baby_0, woman_0], state_code: AR, household_vehicles_owned: 2, household_vehicles_value: 4000}
+      h_1: {members: [mother_1, baby_1, woman_1], state_code: AR, household_vehicles_owned: 2, household_vehicles_value: 4000}
+      h_2: {members: [mother_2, baby_2, woman_2], state_code: AR, household_vehicles_owned: 2, household_vehicles_value: 4000}
+      h_3: {members: [mother_3, baby_3, woman_3], state_code: AR, household_vehicles_owned: 2, household_vehicles_value: 4000}
+      h_4: {members: [mother_4, baby_4, woman_4], state_code: AR, household_vehicles_owned: 2, household_vehicles_value: 4000}
+  output:
+    snap: [9489, 0, 9489, 9489, 0]
+
+# At 32%, $1,603.14 rounds to $513.00 and $1,603.15 to $513.01.
+- name: Only the last continuing family exceeds the TEA income limit in 2026-01
+  period: 2026-01
+  input:
+    people:
+      mother_0: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 37200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 1}
+      baby_0: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman_0: {age: 45, employment_income_before_lsr: 19237.56, person_id: 3}
+      mother_1: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 37200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 101}
+      baby_1: {age: 1, parent_1_id: 101, parent_2_id: 193, person_id: 102}
+      woman_1: {age: 45, employment_income_before_lsr: 19237.68, person_id: 103}
+      mother_2: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 37200, is_in_k12_school: false, share_of_spm_unit_bills_paid: 1, person_id: 201}
+      baby_2: {age: 1, parent_1_id: 201, parent_2_id: 293, person_id: 202}
+      woman_2: {age: 45, employment_income_before_lsr: 19237.8, person_id: 203}
+    tax_units:
+      t0_0: {members: [mother_0, baby_0]}
+      t1_0: {members: [woman_0]}
+      t0_1: {members: [mother_1, baby_1]}
+      t1_1: {members: [woman_1]}
+      t0_2: {members: [mother_2, baby_2]}
+      t1_2: {members: [woman_2]}
+    marital_units:
+      m0_0: {members: [mother_0]}
+      m1_0: {members: [baby_0]}
+      m2_0: {members: [woman_0]}
+      m0_1: {members: [mother_1]}
+      m1_1: {members: [baby_1]}
+      m2_1: {members: [woman_1]}
+      m0_2: {members: [mother_2]}
+      m1_2: {members: [baby_2]}
+      m2_2: {members: [woman_2]}
+    spm_units:
+      unit_0: {members: [mother_0, baby_0, woman_0], childcare_expenses: 38400, is_tanf_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      unit_1: {members: [mother_1, baby_1, woman_1], childcare_expenses: 38400, is_tanf_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      unit_2: {members: [mother_2, baby_2, woman_2], childcare_expenses: 38400, is_tanf_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+    households:
+      h_0: {members: [mother_0, baby_0, woman_0], state_code: AR}
+      h_1: {members: [mother_1, baby_1, woman_1], state_code: AR}
+      h_2: {members: [mother_2, baby_2, woman_2], state_code: AR}
+  output:
+    meets_snap_categorical_eligibility: [true, true, false]
+
+# The teenage mother's own parents live elsewhere. Only the aunt's $2,500 counts, so January through September qualify too.
+# 0.8 x ($1,000 + $800) + $162 - 3/4 x $300 = $1,377 before the standard deduction.
+# 9 x ($766 - ceil(30% x $1,179)) + 3 x ($768 - ceil(30% x $1,173)) = $4,956.
+- name: An aunt and student savings with $300 monthly care in 2024
+  period: 2024
+  input:
+    people:
+      mother: {age: 17, parent_1_id: 91, parent_2_id: 92, own_children_in_household: 1, employment_income_before_lsr: 12000, is_in_k12_school: false, person_id: 1}
+      baby: {age: 1, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 45, employment_income_before_lsr: 9600, bank_account_assets: 2500, person_id: 3}
+      student: {age: 20, is_full_time_college_student: true, bank_account_assets: 400, person_id: 4}
+    tax_units:
+      t0: {members: [mother, baby]}
+      t1: {members: [woman, student]}
+    marital_units:
+      m0: {members: [mother]}
+      m1: {members: [baby]}
+      m2: {members: [woman]}
+      m3: {members: [student]}
+    spm_units:
+      unit: {members: [mother, baby, woman, student], childcare_expenses: 3600}
+    households:
+      h: {members: [mother, baby, woman, student], state_code: AR}
+  output:
+    snap: 4956

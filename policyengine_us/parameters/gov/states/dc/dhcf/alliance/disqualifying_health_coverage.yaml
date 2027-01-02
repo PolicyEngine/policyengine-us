@@ -1,0 +1,23 @@
+description: The District of Columbia counts these sources of coverage toward the Health Care Alliance insurance exclusion.
+# Count enrollment, not employer offers. Calculated Medicaid and CHIP depend
+# on this immigration test and cannot serve as independent coverage inputs.
+values:
+  0000-01-01:
+    - has_esi
+    - has_marketplace_health_coverage_at_interview
+    - has_non_marketplace_direct_purchase_health_coverage_at_interview
+    - medicare_enrolled
+    - has_tricare_health_coverage_at_interview
+    - has_champva_health_coverage_at_interview
+    - has_va_health_coverage_at_interview
+metadata:
+  unit: list
+  period: year
+  label: DC Health Care Alliance disqualifying health coverage sources
+  reference:
+    - title: D.C. Law 26-189, sections 5122, 5123(a)(1) and 9001
+      href: https://code.dccouncil.gov/us/dc/council/laws/26-189
+    - title: D.C. Law 26-55, section 5044
+      href: https://code.dccouncil.gov/us/dc/council/laws/26-55
+    - title: 22-B DCMR 3300.5
+      href: https://www.dcregs.dc.gov/Common/DCMR/RuleList.aspx?ChapterNum=22-B33

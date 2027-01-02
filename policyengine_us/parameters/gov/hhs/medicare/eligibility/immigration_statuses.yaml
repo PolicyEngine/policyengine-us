@@ -23,6 +23,9 @@ values:
     - PAROLED_ONE_YEAR
     - DACA
     - TPS
+    - NONIMMIGRANT
+    # Applicants must separately meet the lawful presence test.
+    - ASYLUM_APPLICANT
 
   2027-01-01:
     - CITIZEN

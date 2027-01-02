@@ -3,12 +3,13 @@
 # https://www.irs.gov/pub/irs-prior/p560--2022.pdf#page=34), with the 25% plan
 # rate (step 4 rate 0.2) and, unless the case says otherwise, elective
 # deferrals (step 9) and catch-up contributions (step 17) equal to the
-# person's remaining section 402(g) room. Step 3 is Schedule C net profit less
-# its share of the deductible part of self-employment tax: half of 15.3% (12.4%
-# only up to the Social Security wage base less wages) of 92.35% of all net
-# profit, split by each business's share of the positive net profits. With more
-# than one business, step 2 is that share, as on Form 7206 lines 5 to 8; the
-# worksheet as printed enters all of Schedule 1 line 15.
+# person's remaining section 402(g) room. Step 3 is the net profit of the
+# plan's businesses less their share of the deductible part of self-employment
+# tax: half of 15.3% (12.4% only up to the Social Security wage base less
+# wages) of 92.35% of all net profit, split by each business's share of the
+# positive net profits, as on Form 7206 lines 5 to 8. Unless the case names one
+# (self_employed_pension_plan_business), every business with a net profit has
+# a plan, and step 2 is all of Schedule 1 line 15, as the worksheet prints it.
 
 - name: Self-employed pension contributions are limited by the 2026 annual additions dollar limit.
   period: 2026
@@ -318,7 +319,7 @@
     self_employed_pension_contribution_limit: 5_102.19
     self_employed_pension_contributions: 5_102.19
 
-- name: Farm earnings take part of the self-employment tax deduction, which is split by net profit.
+- name: Farm earnings take part of the self-employment tax deduction, which is split by net profit, from a plan under the Schedule C business.
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -328,6 +329,7 @@
         self_employment_income: 60_000
         farm_operations_income: 40_000
         self_employed_pension_contributions_desired: 100_000
+        self_employed_pension_plan_business: SCHEDULE_C
   output:
     # Self-employment tax deduction: 92,350 x 15.3% / 2 = 7,064.78, of which
     # 60% (4,238.87) is attributable to the Schedule C business.
@@ -384,6 +386,7 @@
         self_employment_income: 1_000
         partnership_self_employment_net_earnings: 50_000
         self_employed_pension_contributions_desired: 5_000
+        self_employed_pension_plan_business: SCHEDULE_C
   output:
     # Schedule 1 line 15: 51,000 x 0.9235 x 0.153 / 2 = 3,603.04, of which
     # 1 / 51 (70.65) is the Schedule C business's. Step 3: 1,000 - 70.65 =
@@ -539,3 +542,371 @@
   output:
     self_employed_pension_contribution_limit: 70_000
     self_employed_pension_contributions: 70_000
+
+- name: 403(b) long-service deferrals preserve solo 401(k) age catch-up room.
+  period: 2026
+  input:
+    age: [55, 55, 55]
+    employment_income:
+      2025: [175_000, 175_000, 175_000]
+      2026: [175_000, 175_000, 175_000]
+    retirement_plan_sponsor_paid_all_prior_year_fica_wages: [true, true, true]
+    k403b_long_service_catch_up_allowance: [3_000, 3_000, 3_000]
+    traditional_403b_contributions_desired: [27_500, 21_000, 0]
+    roth_403b_contributions_desired: [0, 6_500, 0]
+    traditional_401k_contributions_desired: [0, 0, 24_500]
+    self_employed_pension_earned_income: [55_000, 55_000, 55_000]
+  output:
+    traditional_403b_contributions: [27_500, 21_000, 0]
+    roth_403b_contributions: [0, 6_500, 0]
+    # All use $24,500 of shared regular room. The first two use $3,000
+    # of separate 403(b) room. All can deduct $55,000 × 20% + $8,000.
+    self_employed_pension_contribution_limit: [19_000, 19_000, 19_000]
+
+- name: A same-firm partner cannot deduct age catch-up required to be Roth.
+  period: 2027
+  input:
+    age: [55, 55, 55]
+    employment_income:
+      2026: [156_000, 156_000, 156_000]
+    retirement_plan_sponsor_prior_year_fica_wages: [156_000, 156_000, -1]
+    self_employed_pension_sponsor_prior_year_fica_wages: [156_000, 0, 156_000]
+    self_employed_pension_earned_income: [55_000, 55_000, 55_000]
+    self_employed_pension_contributions: [45_000, 45_000, 45_000]
+  output:
+    # $55,000 × 20% + $25,500 = $36,500. The unrelated plan has $0 of
+    # sponsor wages, so it can also deduct $8,500 of age catch-up.
+    self_employed_pension_contribution_limit: [36_500, 45_000, 36_500]
+    self_employed_pension_contribution_ald_person: [36_500, 45_000, 36_500]
+
+- name: A farm (Schedule F) is the only business.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        farm_operations_income: 100_000
+        self_employed_pension_contributions_desired: 100_000
+  output:
+    # Steps 1 to 3: 100,000 - 92,350 x 15.3% / 2 = 100,000 - 7,064.775.
+    self_employment_tax_ald_person: 7_064.775
+    self_employed_pension_earned_income: 92_935.225
+    # Step 7: 18,587.045. Steps 13 + 15: 18,587.045 + 23,500.
+    self_employed_pension_contribution_limit: 42_087.045
+    self_employed_pension_contributions: 42_087.045
+    self_employed_pension_contribution_ald_person: 42_087.045
+
+- name: A partnership with K-1 box 14 code A earnings is the only business.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        partnership_self_employment_net_earnings: 100_000
+        self_employed_pension_contributions_desired: 10_000
+  output:
+    # Step 3 and the limit as for the farm alone.
+    self_employed_pension_earned_income: 92_935.225
+    self_employed_pension_contribution_limit: 42_087.045
+    self_employed_pension_contributions: 10_000
+
+- name: By default a Schedule C business and a farm both have plans, and their earned income adds up.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        self_employment_income: 60_000
+        farm_operations_income: 40_000
+        self_employed_pension_contributions_desired: 100_000
+  output:
+    # Steps 1 to 3: 100,000 - 7,064.775 (all of Schedule 1 line 15).
+    self_employed_pension_earned_income: 92_935.225
+    # Steps 13 + 15: 18,587.045 + 23,500, against 34,652.23 with the plan
+    # under the Schedule C business alone.
+    self_employed_pension_contribution_limit: 42_087.045
+
+- name: A plan under the farm alone uses the farm's earned income.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        self_employment_income: 60_000
+        farm_operations_income: 40_000
+        self_employed_pension_contributions_desired: 100_000
+        self_employed_pension_plan_business: SCHEDULE_F
+  output:
+    # Steps 1 to 3: 40,000 - 40% x 7,064.775 = 37,174.09.
+    self_employed_pension_earned_income: 37_174.09
+    # Step 7: 7,434.818. Step 9: 23,500. Step 12: (37,174.09 - 23,500) / 2 =
+    # 6,837.045, the smallest, so step 13 is 6,837.045. Step 19: 30,337.045.
+    self_employed_pension_contribution_limit: 30_337.045
+
+- name: A plan under the partnership alone uses the partnership's earned income.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        self_employment_income: 50_000
+        partnership_self_employment_net_earnings: 50_000
+        self_employed_pension_contributions_desired: 100_000
+        self_employed_pension_plan_business: PARTNERSHIP
+  output:
+    # Steps 1 to 3: 50,000 - 50% x 7,064.775 = 46,467.6125.
+    self_employed_pension_earned_income: 46_467.6125
+    # Steps 13 + 15: 9,293.5225 + 23,500.
+    self_employed_pension_contribution_limit: 32_793.5225
+
+- name: A farm with a net loss has no plan by default and does not reduce the Schedule C business's earned income.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        self_employment_income: 30_000
+        farm_operations_income: -10_000
+        self_employed_pension_contributions_desired: 30_000
+  output:
+    # Line 15: (30,000 - 10,000) x 0.9235 x 15.3% / 2 = 1,412.955, all
+    # attributable to the profitable Schedule C business.
+    self_employment_tax_ald_person: 1_412.955
+    self_employed_pension_earned_income: 28_587.045
+    # Step 12: (28,587.045 - 23,000) / 2 = 2,793.5225, the smallest, so
+    # steps 13 + 15 are 2,793.5225 + 23,000.
+    self_employed_pension_contribution_limit: 25_793.5225
+    self_employed_pension_contributions: 25_793.5225
+
+- name: A plan under a farm with a net loss allows no contribution.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        self_employment_income: 30_000
+        farm_operations_income: -10_000
+        self_employed_pension_contributions_desired: 30_000
+        self_employed_pension_plan_business: SCHEDULE_F
+  output:
+    self_employed_pension_earned_income: 0
+    self_employed_pension_contribution_limit: 0
+    self_employed_pension_contributions: 0
+
+- name: Plans under a sole proprietor's Schedule C business and farm share one dollar limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        self_employment_income: 300_000
+        farm_operations_income: 300_000
+        self_employed_pension_contributions_desired: 150_000
+  output:
+    # The person is the employer for both businesses (26 U.S.C. 401(c)(4)),
+    # and one employer's defined contribution plans count as one plan for the
+    # dollar limit (415(f)(1)(B)). Line 15: (184,500 x 12.4% + 554,100 x
+    # 2.9%) / 2 = 19,473.45. Step 3: 600,000 - 19,473.45 = 580,526.55. Step 7
+    # (116,105.31) exceeds the $72,000 dollar limit, which binds once.
+    self_employment_tax_ald_person: 19_473.45
+    self_employed_pension_contribution_limit: 72_000
+
+- name: An independent partnership has its own annual additions cap
+  period: 2026
+  absolute_error_margin: 0.03
+  input:
+    age: 40
+    self_employment_income: 300_000
+    partnership_self_employment_net_earnings: 300_000
+    self_employed_partnership_has_separate_pension_limits: true
+    self_employed_pension_contributions_desired: 150_000
+  output:
+    # Line 15 = (184,500 x .124 + 600,000 x .9235 x .029) / 2 = 19,473.45.
+    # Each earns 290,263.275 after line 15 and has employer room of 58,052.655.
+    # Splitting the shared 24,500 deferral equally gives 70,302.655 per plan,
+    # below each 72,000 cap. Line 16 is 2 x 70,302.655 = 140,605.31.
+    self_employed_pension_contribution_limit: 140_605.31
+    self_employed_pension_contribution_ald_person: 140_605.31
+
+- name: Unrelated households keep pooled and separate employer limits in one run
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40]
+    self_employment_income: [300_000, 300_000]
+    partnership_self_employment_net_earnings: [300_000, 300_000]
+    self_employed_partnership_has_separate_pension_limits: [false, true]
+    self_employed_pension_contributions_desired: [150_000, 150_000]
+  output:
+    # One annual cap versus two employer amounts plus one shared deferral.
+    self_employed_pension_contribution_limit: [72_000, 140_605.31]
+    self_employed_pension_contribution_ald_person: [72_000, 140_605.31]
+
+- name: Contributions one cent below, at and above the shared limit
+  period: 2026
+  absolute_error_margin: 0.004
+  input:
+    age: [45, 45, 45]
+    self_employed_pension_earned_income: [55_000, 55_000, 55_000]
+    self_employed_pension_contributions_desired: [35_499.99, 35_500, 35_500.01]
+  output:
+    # 55,000 x 20% + 24,500 = 35,500.
+    self_employed_pension_contribution_ald_person: [35_499.99, 35_500, 35_500]
+
+- name: Independent plans share one age catch-up unless it must be Roth
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [55, 55, 55]
+    self_employment_income: [300_000, 300_000, 300_000]
+    partnership_self_employment_net_earnings: [300_000, 300_000, 300_000]
+    self_employed_partnership_has_separate_pension_limits: [true, true, true]
+    self_employed_pension_sponsor_prior_year_fica_wages: [149_999.99, 150_000, 150_000.01]
+    self_employed_pension_contributions_desired: [160_000, 160_000, 160_000]
+  output:
+    # Notice 2025-67 p. 2. Only wages above 150,000 require Roth.
+    # Two employer amounts of 58,052.655 plus 24,500 regular deferrals
+    # and one deductible catch-up of 8,000, 8,000 or zero.
+    self_employed_pension_roth_catch_up_required: [false, false, true]
+    self_employed_pension_contribution_ald_person: [148_605.31, 148_605.31, 140_605.31]
+
+- name: Employer-only farms cannot use regular or age catch-up room
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40, 55, 40]
+    farm_operations_income: [50_000, 55_000, 50_000, 50_000]
+    self_employed_pension_elective_deferrals: [0, 0, 0, -2]
+    self_employed_pension_contributions_desired: [20_000, 20_000, 22_000, 20_000]
+  output:
+    # 20% of profit after half of 15.3% x 92.35% SE tax. Only -1 means unknown.
+    self_employed_pension_contribution_limit: [9_293.52, 10_222.87, 9_293.52, 9_293.52]
+    self_employed_pension_contributions: [9_293.52, 10_222.87, 9_293.52, 9_293.52]
+    # Form 7206 line 13 retains 80% of the same net earnings.
+    self_employed_health_insurance_earned_income_limit: [37_174.09, 40_891.50, 37_174.09, 37_174.09]
+
+- name: Partnership employer payments alone at age 55
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 55
+    partnership_self_employment_net_earnings: 50_000
+    self_employed_pension_elective_deferrals: 0
+    self_employed_pension_contributions_desired: 22_000
+  output:
+    self_employed_pension_contribution_limit: 9_293.52
+    self_employed_pension_contributions: 9_293.52
+
+- name: Farm with no split reported keeps unused room
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    farm_operations_income: 50_000
+    self_employed_pension_contributions_desired: 20_000
+  output:
+    self_employed_pension_contribution_limit: 33_793.52
+    self_employed_pension_contributions: 20_000
+
+- name: Independent farms with zero, unknown and pretax deferrals
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40, 40]
+    farm_operations_income: [50_000, 50_000, 50_000]
+    self_employed_pension_elective_deferrals: [0, -1, 2_000]
+    self_employed_pension_roth_elective_deferrals: [100, 100, 0]
+    self_employed_pension_contributions_desired: [20_000, 20_000, 20_000]
+  output:
+    # Add zero, 24,500 or 2,000. No Roth share without a positive report.
+    self_employed_pension_contribution_limit: [9_293.52, 33_793.52, 11_293.52]
+    self_employed_pension_contributions: [9_293.52, 20_000, 11_293.52]
+
+- name: Separate shop and partnership limits share a single deferral report
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40, 40]
+    self_employment_income: [30_000, 30_000, 30_000]
+    partnership_self_employment_net_earnings: [20_000, 20_000, 20_000]
+    self_employed_partnership_has_separate_pension_limits: [true, true, true]
+    self_employed_pension_elective_deferrals: [0, 2_000, 2_000]
+    self_employed_pension_roth_elective_deferrals: [0, 0, 3_000]
+    self_employed_pension_contributions_desired: [20_000, 20_000, 20_000]
+  output:
+    # 20% of combined net earnings plus at most one deductible 2,000.
+    self_employed_pension_contribution_limit: [9_293.52, 11_293.52, 9_293.52]
+    self_employed_pension_contributions: [9_293.52, 11_293.52, 9_293.52]
+    # The partnership can carry its employer share plus deductible deferrals.
+    self_employed_health_insurance_earned_income_limit: [22_304.45, 22_304.45, 22_304.45]
+
+- name: Own Roth deferrals use workplace room but leave only the employer deduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    employment_income: 30_000
+    self_employment_income: 30_000
+    traditional_401k_contributions_desired: 23_500
+    self_employed_pension_elective_deferrals: 2_000
+    self_employed_pension_roth_elective_deferrals: 2_000
+    self_employed_pension_contributions_desired: 6_000
+  output:
+    traditional_401k_contributions: 21_500
+    self_employed_pension_contribution_limit: 5_576.11
+    self_employed_pension_contributions: 5_576.11
+
+- name: Omitted Roth share keeps the own deferral deductible
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    employment_income: 30_000
+    self_employment_income: 30_000
+    traditional_401k_contributions_desired: 23_500
+    self_employed_pension_elective_deferrals: 2_000
+    self_employed_pension_contributions_desired: 6_000
+  output:
+    traditional_401k_contributions: 21_500
+    self_employed_pension_contribution_limit: 7_576.11
+    self_employed_pension_contributions: 6_000
+
+- name: Unrelated shop owners report different Roth shares of the same gross amount
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: [35, 35]
+    employment_income: [30_000, 30_000]
+    self_employment_income: [30_000, 30_000]
+    traditional_401k_contributions_desired: [23_500, 23_500]
+    self_employed_pension_elective_deferrals: [2_000, 2_000]
+    self_employed_pension_roth_elective_deferrals: [2_000, 0]
+    self_employed_pension_contributions_desired: [6_000, 6_000]
+  output:
+    # Both use 2,000 of 23,500. Step 21 removes only the first person's Roth.
+    traditional_401k_contributions: [21_500, 21_500]
+    savers_credit_qualified_contributions: [23_500, 23_500]
+    self_employed_pension_contribution_limit: [5_576.11, 7_576.11]
+    self_employed_pension_contributions: [5_576.11, 6_000]
+
+- name: Gross Roth deferrals use compensation and annual additions before step 21
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40, 55, 55]
+    self_employed_pension_earned_income: [10_000, 400_000, 100_000, 100_000]
+    self_employed_pension_sponsor_prior_year_fica_wages: [0, 0, 160_000, 160_000]
+    self_employed_pension_elective_deferrals: [8_000, 2_000, 26_500, 26_500]
+    self_employed_pension_roth_elective_deferrals: [8_000, 2_000, 2_000, 5_000]
+  output:
+    # (10,000 + 8,000)/2 - 8,000; 72,000 - 2,000; then 20,000 + 26,500
+    # less the Roth total including the required 2,000 catch-up only once.
+    self_employed_pension_contribution_limit: [1_000, 70_000, 44_500, 41_500]

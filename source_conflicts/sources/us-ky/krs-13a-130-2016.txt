@@ -1,0 +1,21 @@
+Source: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=45155
+Pages 1-1, fetched 2026-12-25, text extracted with pdftotext -layout (poppler).
+PDF SHA256: ea833f5fd5b4b2fa33afe4101a249e1c754acb5dfb98312f617208291b28c5f8
+
+13A.130 Matters prohibited as subject of internal policy, memorandum, or other
+     form of action.
+(1)   An administrative body shall not by internal policy, memorandum, or other form of
+      action:
+      (a) Modify a statute or administrative regulation;
+      (b) Expand upon or limit a statute or administrative regulation; or
+      (c) Except as authorized by the Constitution of the United States, the Constitution
+            of Kentucky, or a statute, expand or limit a right guaranteed by the
+            Constitution of the United States, the Constitution of Kentucky, a statute, or
+            an administrative regulation.
+(2)   Any administrative body memorandum, internal policy, or other form of action
+      violative of this section or the spirit thereof is null, void, and unenforceable.
+(3)   This section shall not be construed to prohibit an administrative body issuing an
+      opinion or administrative decision that is authorized by statute.
+               Effective: July 15, 2016
+               History: Amended 2016 Ky. Acts ch. 82, sec. 10, effective July 15, 2016. -- Created
+                   1984 Ky. Acts ch. 417, sec. 13, effective April 13, 1984.

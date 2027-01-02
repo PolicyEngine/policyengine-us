@@ -1,0 +1,10 @@
+- name: Colorado has no asset test before May 2016.
+  period: 2014
+  input:
+    state_code: CO
+    spm_unit_assets: 1_000_001
+  output:
+    # 9 CCR 2503-9 has the $1 million limit since May 6, 2016.
+    co_ccap_asset_eligible:
+      2014-01: true
+      2014-12: true

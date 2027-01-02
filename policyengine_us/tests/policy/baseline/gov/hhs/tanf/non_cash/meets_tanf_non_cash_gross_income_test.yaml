@@ -277,6 +277,584 @@
   output:
     meets_tanf_non_cash_gross_income_test: true
 
+# Oregon's categorical eligibility needs countable income that "is less than 200
+# percent of the federal poverty level" (OAR 461-135-0505(2)(a)(C)(ii)), so income at
+# the limit fails. The limit is $3,525 a month for two people in January 2026 and
+# $5,500 for four from March 2026 (OAR 461-155-0180(6)).
+- name: An Oregon parent and child a cent a month over 200% of the guideline get no SNAP
+  # 42,300.12 / 12 = 3,525.01. Oregon rounds it to $3,525, which isn't below $3,525.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: {2026: 42_300.12}, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, is_tax_unit_dependent: true}
+    spm_units: &oregon_two
+      spm_unit:
+        members: [parent, child]
+        housing_cost: {2026: 18_000}
+        childcare_expenses: {2026: 12_000}
+        snap_utility_allowance: 0
+        tanf: 0
+    tax_units: &oregon_two_tax_units
+      tax_unit:
+        members: [parent, child]
+    households: &oregon_two_households
+      household:
+        members: [parent, child]
+        state_code: OR
+  output:
+    snap_gross_income: 3_525
+    meets_tanf_non_cash_gross_income_test: false
+    snap: 0
+
+- name: An Oregon parent and child a dollar a month under 200% of the guideline get SNAP
+  # 42,288 / 12 = 3,524.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: {2026: 42_288}, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, is_tax_unit_dependent: true}
+    spm_units: *oregon_two
+    tax_units: *oregon_two_tax_units
+    households: *oregon_two_households
+  output:
+    meets_tanf_non_cash_gross_income_test: true
+    # 3,524 - 705 - 209 - 1,000 = 1,610. 1,500 - 805 = 695.
+    # Net 915, and 30% rounds up to 275. 546 - 275.
+    snap: 271
+
+- name: An Oregon family of four earning $66,001 a year gets no SNAP
+  # 66,001 / 12 = 5,500.08. Oregon rounds it to $5,500, which isn't below $5,500.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      earner: {age: {2026: 35}, employment_income: {2026: 66_001}, weekly_hours_worked_before_lsr: {2026: 40}}
+      spouse: {age: {2026: 35}, weekly_hours_worked_before_lsr: {2026: 40}}
+      older: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      younger: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+    spm_units: &oregon_four
+      spm_unit:
+        members: [earner, spouse, older, younger]
+        housing_cost: {2026: 24_000}
+        childcare_expenses: {2026: 12_000}
+        snap_utility_allowance: {2026-06: 0}
+        tanf: {2026-06: 0}
+    tax_units: &oregon_four_tax_units
+      tax_unit:
+        members: [earner, spouse, older, younger]
+    households: &oregon_four_households
+      household:
+        members: [earner, spouse, older, younger]
+        state_code: {2026: OR}
+  output:
+    snap_gross_income: 5_500
+    meets_tanf_non_cash_gross_income_test: false
+    snap: 0
+
+- name: An Oregon family of four earning $65,988 a year gets SNAP
+  # 65,988 / 12 = 5,499.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      earner: {age: {2026: 35}, employment_income: {2026: 65_988}, weekly_hours_worked_before_lsr: {2026: 40}}
+      spouse: {age: {2026: 35}, weekly_hours_worked_before_lsr: {2026: 40}}
+      older: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      younger: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+    spm_units: *oregon_four
+    tax_units: *oregon_four_tax_units
+    households: *oregon_four_households
+  output:
+    meets_tanf_non_cash_gross_income_test: true
+    # 5,499 - 1,100 - 223 - 1,000 = 3,176. 2,000 - 1,588 = 412.
+    # Net 2,764, and 30% rounds up to 830. 994 - 830.
+    snap: 164
+
+- name: Four people in Oregon and Washington within a cent a year of 200% of the guideline
+  # The limit is $66,000 a year. Oregon's rule needs less than that. Washington's
+  # limit still includes a household at it.
+  period: 2026-06
+  input:
+    age: {2026: [40, 40, 40, 40]}
+    employment_income: {2026: [65_999.99, 66_000, 66_000.01, 66_000]}
+    snap_unit_size: [4, 4, 4, 4]
+    state_code: {2026: [OR, OR, OR, WA]}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false, false, true]
+
+- name: Two earners in Oregon within a cent a year of 200% of the guideline
+  # 31,234.56 and 34,765.43, 34,765.44 or 34,765.45, for $65,999.99, $66,000 and
+  # $66,000.01 a year.
+  period: 2026-06
+  input:
+    people:
+      first_under: {age: {2026: 40}, employment_income: {2026: 31_234.56}}
+      second_under: {age: {2026: 40}, employment_income: {2026: 34_765.43}}
+      first_at: {age: {2026: 40}, employment_income: {2026: 31_234.56}}
+      second_at: {age: {2026: 40}, employment_income: {2026: 34_765.44}}
+      first_over: {age: {2026: 40}, employment_income: {2026: 31_234.56}}
+      second_over: {age: {2026: 40}, employment_income: {2026: 34_765.45}}
+    spm_units:
+      under: {members: [first_under, second_under], snap_unit_size: 4}
+      at: {members: [first_at, second_at], snap_unit_size: 4}
+      over: {members: [first_over, second_over], snap_unit_size: 4}
+    households:
+      under: {members: [first_under, second_under], state_code: {2026: OR}}
+      at: {members: [first_at, second_at], state_code: {2026: OR}}
+      over: {members: [first_over, second_over], state_code: {2026: OR}}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false, false]
+
+- name: Three people in Oregon whose income rounds down to below the limit still pass
+  # 200% is 54,640 / 12 = $4,553.33, and the rule prints $4,554. $4,553.40 rounds to
+  # $4,553 and $4,553.50 to $4,554.
+  period: 2026-06
+  input:
+    age: {2026: [40, 40]}
+    employment_income: {2026: [54_640.80, 54_642]}
+    snap_unit_size: [3, 3]
+    state_code: {2026: [OR, OR]}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false]
+
+- name: Two people in Oregon at 200% of the guideline, below the limit that the rule prints
+  # 43,280 / 12 = $3,606.67 is exactly 200%, and the rule prints $3,607.
+  period: 2026-06
+  input:
+    age: {2026: [40, 40]}
+    employment_income: {2026: [43_280, 43_290]}
+    snap_unit_size: [2, 2]
+    state_code: {2026: [OR, OR]}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false]
+
+- name: Three people in Oregon in 2024, when the rule rounded 200% of the guideline to $4,303
+  # 200% is 51,640 / 12 = $4,303.33. 51,635.99 is a cent a year below 12 x 4,303.
+  # 51,641 / 12 = $4,303.42 rounds to $4,303, which isn't below $4,303.
+  period: 2024-06
+  input:
+    age: {2024: [40, 40, 40]}
+    employment_income: {2024: [51_635.99, 51_636, 51_641]}
+    snap_unit_size: [3, 3, 3]
+    state_code: {2024: [OR, OR, OR]}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false, false]
+
+- name: Four people in Oregon in 2025, when the rule rounded 200% of the guideline up to $5,359
+  # 200% is 64,300 / 12 = $5,358.33. 64,301 / 12 = $5,358.42 rounds to $5,358.
+  period: 2025-06
+  input:
+    age: {2025: [40, 40]}
+    employment_income: {2025: [64_301, 64_308]}
+    snap_unit_size: [4, 4]
+    state_code: {2025: [OR, OR]}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false]
+
+- name: An Oregon family of three earning $51,641 a year in 2024 gets no SNAP
+  period: 2024-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2024: 35}, employment_income: {2024: 51_641}, weekly_hours_worked_before_lsr: {2024: 40}}
+      older: {age: {2024: 9}, is_tax_unit_dependent: {2024: true}}
+      younger: {age: {2024: 4}, is_tax_unit_dependent: {2024: true}}
+    spm_units:
+      spm_unit:
+        members: [parent, older, younger]
+        housing_cost: {2024: 21_600}
+        childcare_expenses: {2024: 12_000}
+        snap_utility_allowance: {2024-06: 0}
+        tanf: {2024-06: 0}
+    tax_units:
+      tax_unit:
+        members: [parent, older, younger]
+    households:
+      household:
+        members: [parent, older, younger]
+        state_code: {2024: OR}
+  output:
+    snap_gross_income: 4_303
+    snap: 0
+
+# Above eight people the rule prints an amount to add for each more, rounded up. So the
+# limit is above the exact 200%, and a household exactly at 200% is still below it.
+- name: Nine people in Oregon in 2024 are below the limit until it is reached
+  # 8,787 + 897 = $9,684, and the exact 200% is $9,683.33. 116,196 / 12 = 9,683.
+  period: 2024-06
+  input:
+    age: {2024: [40, 40]}
+    employment_income: {2024: [116_196, 116_208]}
+    snap_unit_size: [9, 9]
+    state_code: {2024: [OR, OR]}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false]
+
+- name: Eleven people in Oregon in 2025 at exactly 200% of the guideline are below the limit
+  # 9,025 + 3 x 917 = $11,776, and the exact 200% is 141,300 / 12 = $11,775.
+  period: 2025-06
+  input:
+    age: {2025: [40, 40]}
+    employment_income: {2025: [141_300, 141_312]}
+    snap_unit_size: [11, 11]
+    state_code: {2025: [OR, OR]}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false]
+
+- name: Ten people in Oregon at exactly 200% of the guideline are below the limit
+  # 9,287 + 2 x 947 = $11,181, and the exact 200% is 134,160 / 12 = $11,180.
+  # 134,165 / 12 = $11,180.42, which rounds to $11,180. 134,172 / 12 = $11,181.
+  period: 2026-06
+  input:
+    age: {2026: [40, 40, 40]}
+    employment_income: {2026: [134_160, 134_165, 134_172]}
+    snap_unit_size: [10, 10, 10]
+    state_code: {2026: [OR, OR, OR]}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, true, false]
+
+- name: An Oregon family of ten earning $134,160 a year keeps its SNAP
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      earner: {age: {2026: 40}, employment_income: {2026: 134_160}, weekly_hours_worked_before_lsr: {2026: 40}}
+      spouse: {age: {2026: 38}, weekly_hours_worked_before_lsr: {2026: 40}}
+      child_1: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}}
+      child_2: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}}
+      child_3: {age: {2026: 7}, is_tax_unit_dependent: {2026: true}}
+      child_4: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      child_5: {age: {2026: 11}, is_tax_unit_dependent: {2026: true}}
+      child_6: {age: {2026: 13}, is_tax_unit_dependent: {2026: true}}
+      child_7: {age: {2026: 15}, is_tax_unit_dependent: {2026: true}}
+      child_8: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      spm_unit:
+        members: [earner, spouse, child_1, child_2, child_3, child_4, child_5, child_6, child_7, child_8]
+        housing_cost: {2026: 30_000}
+        childcare_expenses: {2026: 24_000}
+        snap_utility_allowance: {2026-06: 0}
+        tanf: {2026-06: 0}
+    tax_units:
+      tax_unit:
+        members: [earner, spouse, child_1, child_2, child_3, child_4, child_5, child_6, child_7, child_8]
+    households:
+      household:
+        members: [earner, spouse, child_1, child_2, child_3, child_4, child_5, child_6, child_7, child_8]
+        state_code: {2026: OR}
+  output:
+    snap_gross_income: 11_180
+    # 11,180 - 2,236 - 299 - 2,000 = 6,645. 2,500 is less than half of it.
+    # 30% rounds up to 1,994. The most for ten people is 2,225. 2,225 - 1,994.
+    snap: 231
+
+- name: Income entered at Oregon's limit fails, and a dollar below it passes
+  period: 2026-06
+  input:
+    snap_gross_test_income: [5_499, 5_500]
+    snap_unit_size: [4, 4]
+    state_code: {2026: [OR, OR]}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false]
+
+# In a home with a member who can't get SNAP, Oregon compares "countable income without
+# proration" with the guideline "for the number in the filing group" (OAR
+# 461-135-0505(2)(a)(C)(ii), since January 1, 2022). Only the benefit counts a part of
+# that member's income (OAR 461-160-0410(2)).
+- name: An Oregon couple who both earn, one of them ineligible, get SNAP all year
+  # 2,000 + 1,320 = $3,320 a month is below the limit for two people, $3,525 in January
+  # and $3,607 from March. The benefit counts 2,000 + 1,320 / 2 = $2,660.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      eligible: {age: 40, employment_income: 24_000, weekly_hours_worked_before_lsr: 40}
+      ineligible: {age: 40, employment_income: 15_840, weekly_hours_worked_before_lsr: 40, immigration_status: UNDOCUMENTED}
+    spm_units:
+      spm_unit:
+        members: [eligible, ineligible]
+        housing_cost: 0
+        snap_utility_allowance: &no_amount {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+        tanf: *no_amount
+    households: &oregon_couple
+      household:
+        members: [eligible, ineligible]
+        state_code: OR
+  output:
+    tanf_non_cash_unit_size: {2026-01: 2, 2026-06: 2}
+    snap_unit_size: {2026-01: 1, 2026-06: 1}
+    snap_gross_income: {2026-01: 2_660, 2026-06: 2_660}
+    meets_tanf_non_cash_gross_income_test: {2026-01: true, 2026-06: true}
+    # The least that one or two people get: 9 x 24 + 3 x 25.
+    snap: 291
+
+- name: An Oregon couple whose ineligible spouse has no earnings get SNAP all year
+  # $2,660 a month is the limit for one person from March, and the couple are two.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      eligible: {age: 40, employment_income: 31_920, weekly_hours_worked_before_lsr: 40}
+      ineligible: {age: 40, immigration_status: UNDOCUMENTED}
+    spm_units:
+      spm_unit:
+        members: [eligible, ineligible]
+        housing_cost: 0
+        snap_utility_allowance: *no_amount
+        tanf: *no_amount
+    households: *oregon_couple
+  output:
+    meets_tanf_non_cash_gross_income_test: {2026-01: true, 2026-06: true}
+    snap: 291
+
+- name: An Oregon couple with three children who both earn, one of them ineligible, get SNAP all year
+  # 4,500 + 1,250 = $5,750 a month is below the limit for five people, $6,275 in January
+  # and $6,447 from March. The benefit counts 4,500 + 4/5 x 1,250 = $5,500.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      eligible: {age: 40, employment_income: 54_000, weekly_hours_worked_before_lsr: 40}
+      ineligible: {age: 40, employment_income: 15_000, weekly_hours_worked_before_lsr: 40, immigration_status: UNDOCUMENTED}
+      child_1: {age: 5, is_tax_unit_dependent: true}
+      child_2: {age: 7, is_tax_unit_dependent: true}
+      child_3: {age: 9, is_tax_unit_dependent: true}
+    spm_units: &oregon_five_unit
+      spm_unit:
+        members: [eligible, ineligible, child_1, child_2, child_3]
+        housing_cost: 18_000
+        childcare_expenses: 15_000
+        snap_utility_allowance: *no_amount
+        tanf: *no_amount
+    tax_units: &oregon_five_tax_units
+      tax_unit:
+        members: [eligible, ineligible, child_1, child_2, child_3]
+    households: &oregon_five
+      household:
+        members: [eligible, ineligible, child_1, child_2, child_3]
+        state_code: OR
+  output:
+    snap_gross_income: {2026-01: 5_500, 2026-11: 5_500}
+    meets_tanf_non_cash_gross_income_test: {2026-01: true, 2026-06: true}
+    # 24 of 25 parts of the costs count: 1,200 of 1,250, and 1,440 of 1,500.
+    # 5,500 - 1,100 - 223 - 1,200 = 2,977. 1,440 is less than half of it.
+    # 30% rounds up to 894. 994 - 894 = 100 until September. From October the
+    # deduction is 229, so 1,023 - 892 = 131. 9 x 100 + 3 x 131.
+    snap: 1_293
+
+- name: An Oregon couple with three children whose ineligible parent has no earnings get SNAP all year
+  # $5,500 a month is the limit for four people from March, and the family are five.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      eligible: {age: 40, employment_income: 66_000, weekly_hours_worked_before_lsr: 40}
+      ineligible: {age: 40, immigration_status: UNDOCUMENTED}
+      child_1: {age: 5, is_tax_unit_dependent: true}
+      child_2: {age: 7, is_tax_unit_dependent: true}
+      child_3: {age: 9, is_tax_unit_dependent: true}
+    spm_units: *oregon_five_unit
+    tax_units: *oregon_five_tax_units
+    households: *oregon_five
+  output:
+    meets_tanf_non_cash_gross_income_test: {2026-01: true, 2026-06: true}
+    snap: 1_293
+
+- name: An Oregon couple with seven children, eight of the nine eligible, get SNAP all year
+  # 8,025 + 1,125 = $9,150 a month is below the limit for nine people, $9,942 in January.
+  # The benefit counts 8,025 + 8/9 x 1,125 = $9,025, the limit for eight in January.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      eligible: {age: 40, employment_income: 96_300, weekly_hours_worked_before_lsr: 40}
+      ineligible: {age: 40, employment_income: 13_500, weekly_hours_worked_before_lsr: 40, immigration_status: UNDOCUMENTED}
+      child_1: {age: 3, is_tax_unit_dependent: true}
+      child_2: {age: 5, is_tax_unit_dependent: true}
+      child_3: {age: 7, is_tax_unit_dependent: true}
+      child_4: {age: 9, is_tax_unit_dependent: true}
+      child_5: {age: 11, is_tax_unit_dependent: true}
+      child_6: {age: 13, is_tax_unit_dependent: true}
+      child_7: {age: 15, is_tax_unit_dependent: true}
+    spm_units:
+      spm_unit:
+        members: [eligible, ineligible, child_1, child_2, child_3, child_4, child_5, child_6, child_7]
+        housing_cost: 41_160
+        childcare_expenses: 20_088
+        snap_utility_allowance: *no_amount
+        tanf: *no_amount
+    tax_units:
+      tax_unit:
+        members: [eligible, ineligible, child_1, child_2, child_3, child_4, child_5, child_6, child_7]
+    households:
+      household:
+        members: [eligible, ineligible, child_1, child_2, child_3, child_4, child_5, child_6, child_7]
+        state_code: OR
+  output:
+    snap_gross_income: {2026-01: 9_025}
+    meets_tanf_non_cash_gross_income_test: {2026-01: true, 2026-06: true}
+    # 80 of 81 parts of the costs count: 1,653 of 1,674, and 3,387.65 of 3,430.
+    # 9,025 - 1,805 - 299 - 1,653 = 5,268. The rent over half of it is above the cap
+    # of 744. Net 4,524, and 30% rounds up to 1,358. 1,789 - 1,358 = 431 until
+    # September, and 1,841 - 1,351 = 490 from October. 9 x 431 + 3 x 490.
+    snap: 5_349
+
+- name: Oregon homes with an ineligible member, beside each other and beside homes that must not move
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      earning_1: {age: {2026: 40}, employment_income: {2026: 24_000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      earning_2: {age: {2026: 40}, employment_income: {2026: 15_840}, weekly_hours_worked_before_lsr: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}}
+      single_1: {age: {2026: 40}, employment_income: {2026: 31_920}, weekly_hours_worked_before_lsr: {2026: 40}}
+      single_2: {age: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}}
+      # The whole $5,000 a month is over the limit of $3,607 for two people. Half of it
+      # is below the limit for one, and over the federal gross limit of $1,696.
+      over_1: {age: {2026: 40}, weekly_hours_worked_before_lsr: {2026: 40}}
+      over_2: {age: {2026: 40}, employment_income: {2026: 60_000}, weekly_hours_worked_before_lsr: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}}
+      low_1: {age: {2026: 40}, employment_income: {2026: 12_000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      low_2: {age: {2026: 40}, employment_income: {2026: 6_000}, weekly_hours_worked_before_lsr: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}}
+      both_1: {age: {2026: 40}, employment_income: {2026: 24_000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      both_2: {age: {2026: 40}, employment_income: {2026: 19_272}, weekly_hours_worked_before_lsr: {2026: 40}}
+      alone: {age: {2026: 40}, employment_income: {2026: 31_908}, weekly_hours_worked_before_lsr: {2026: 40}}
+      # Washington still counts a part of the income and only the eligible member.
+      washington_1: {age: {2026: 40}, employment_income: {2026: 24_000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      washington_2: {age: {2026: 40}, employment_income: {2026: 15_852}, weekly_hours_worked_before_lsr: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}}
+    spm_units:
+      earning: {members: [earning_1, earning_2], housing_cost: {2026: 0}, snap_utility_allowance: {2026-06: 0}, tanf: {2026-06: 0}}
+      single: {members: [single_1, single_2], housing_cost: {2026: 0}, snap_utility_allowance: {2026-06: 0}, tanf: {2026-06: 0}}
+      over: {members: [over_1, over_2], housing_cost: {2026: 0}, snap_utility_allowance: {2026-06: 0}, tanf: {2026-06: 0}}
+      low: {members: [low_1, low_2], housing_cost: {2026: 12_000}, snap_utility_allowance: {2026-06: 0}, tanf: {2026-06: 0}}
+      both: {members: [both_1, both_2], housing_cost: {2026: 0}, snap_utility_allowance: {2026-06: 0}, tanf: {2026-06: 0}}
+      alone: {members: [alone], housing_cost: {2026: 0}, snap_utility_allowance: {2026-06: 0}, tanf: {2026-06: 0}}
+      washington: {members: [washington_1, washington_2], housing_cost: {2026: 0}, snap_utility_allowance: {2026-06: 0}, tanf: {2026-06: 0}}
+    households:
+      earning: {members: [earning_1, earning_2], state_code: {2026: OR}}
+      single: {members: [single_1, single_2], state_code: {2026: OR}}
+      over: {members: [over_1, over_2], state_code: {2026: OR}}
+      low: {members: [low_1, low_2], state_code: {2026: OR}}
+      both: {members: [both_1, both_2], state_code: {2026: OR}}
+      alone: {members: [alone], state_code: {2026: OR}}
+      washington: {members: [washington_1, washington_2], state_code: {2026: WA}}
+  output:
+    snap_unit_size: [1, 1, 1, 1, 2, 1, 1]
+    tanf_non_cash_unit_size: [2, 2, 2, 2, 2, 1, 1]
+    # Two eligible people at $3,606 and one at $2,659 are a dollar below the limit. In
+    # Washington 2,000 + 1,321 / 2 = $2,660.50 is over the limit of $2,660.
+    meets_tanf_non_cash_gross_income_test: [true, true, false, true, true, true, false]
+    # Fourth home: 1,000 + 250 - 250 - 209 = 791. 3/4 of 1,000 - 395.50 = 354.50, so 355.
+    # Net 436, and 30% rounds up to 131. 298 - 131.
+    snap: [24, 24, 0, 167, 24, 24, 0]
+
+- name: Four people in Oregon, one of them ineligible, within a cent a year of 200% of the guideline
+  # 40,000 with 25,999.99, 26,000 and 26,000.01. The limit for four is $66,000 a year.
+  period: 2026-06
+  input:
+    people:
+      under_1: {age: {2026: 40}, employment_income: {2026: 40_000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      under_2: {age: {2026: 40}, employment_income: {2026: 25_999.99}, weekly_hours_worked_before_lsr: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}}
+      under_3: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      under_4: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      at_1: {age: {2026: 40}, employment_income: {2026: 40_000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      at_2: {age: {2026: 40}, employment_income: {2026: 26_000}, weekly_hours_worked_before_lsr: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}}
+      at_3: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      at_4: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+      over_1: {age: {2026: 40}, employment_income: {2026: 40_000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      over_2: {age: {2026: 40}, employment_income: {2026: 26_000.01}, weekly_hours_worked_before_lsr: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}}
+      over_3: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}}
+      over_4: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      under: {members: [under_1, under_2, under_3, under_4]}
+      at: {members: [at_1, at_2, at_3, at_4]}
+      over: {members: [over_1, over_2, over_3, over_4]}
+    households:
+      under: {members: [under_1, under_2, under_3, under_4], state_code: {2026: OR}}
+      at: {members: [at_1, at_2, at_3, at_4], state_code: {2026: OR}}
+      over: {members: [over_1, over_2, over_3, over_4], state_code: {2026: OR}}
+  output:
+    snap_unit_size: [3, 3, 3]
+    tanf_non_cash_unit_size: [4, 4, 4]
+    meets_tanf_non_cash_gross_income_test: [true, false, false]
+
+- name: Eleven people in Oregon, one of them ineligible, are below the limit until it is reached
+  # 9,287 + 3 x 947 = $12,128, and the exact 200% is 145,520 / 12 = $12,126.67.
+  # 145,524 / 12 = $12,127.
+  period: 2026-06
+  input:
+    age: {2026: [40, 40, 40]}
+    employment_income: {2026: [145_524, 145_535.99, 145_536]}
+    spm_unit_size: {2026: [11, 11, 11]}
+    snap_unit_size: [10, 10, 10]
+    state_code: {2026: [OR, OR, OR]}
+  output:
+    tanf_non_cash_unit_size: [11, 11, 11]
+    meets_tanf_non_cash_gross_income_test: [true, true, false]
+
+- name: An ineligible student isn't in Oregon's filing group
+  # OAR 461-110-0370(8)(b). $2,659 and $2,660 a month, and the limit for one is $2,660.
+  period: 2026-06
+  input:
+    people:
+      under: {age: {2026: 40}, employment_income: {2026: 31_908}, weekly_hours_worked_before_lsr: {2026: 40}}
+      under_student: {age: {2026: 40}, employment_income: {2026: 6_000}, is_snap_ineligible_student: {2026-06: true}}
+      at: {age: {2026: 40}, employment_income: {2026: 31_920}, weekly_hours_worked_before_lsr: {2026: 40}}
+      at_student: {age: {2026: 40}, employment_income: {2026: 6_000}, is_snap_ineligible_student: {2026-06: true}}
+    spm_units:
+      under: {members: [under, under_student]}
+      at: {members: [at, at_student]}
+    households:
+      under: {members: [under, under_student], state_code: {2026: OR}}
+      at: {members: [at, at_student], state_code: {2026: OR}}
+  output:
+    tanf_non_cash_unit_size: [1, 1]
+    meets_tanf_non_cash_gross_income_test: [true, false]
+
+- name: Before 2022 Oregon's rule didn't say how an ineligible member counts
+  # The limit of 185% for three eligible people is $3,288.38 a month in June 2019, and
+  # the rule prints $3,288. The home at $3,288 still passes, as before. Without an
+  # ineligible member it fails.
+  period: 2019-06
+  input:
+    people:
+      earner: {age: {2019: 40}, employment_income: {2019: 39_456}, weekly_hours_worked_before_lsr: {2019: 40}}
+      ineligible: {age: {2019: 40}, immigration_status: {2019: UNDOCUMENTED}}
+      child_1: {age: {2019: 9}, is_tax_unit_dependent: {2019: true}}
+      child_2: {age: {2019: 4}, is_tax_unit_dependent: {2019: true}}
+      parent: {age: {2019: 40}, employment_income: {2019: 39_456}, weekly_hours_worked_before_lsr: {2019: 40}}
+      child_3: {age: {2019: 9}, is_tax_unit_dependent: {2019: true}}
+      child_4: {age: {2019: 4}, is_tax_unit_dependent: {2019: true}}
+    spm_units:
+      mixed: {members: [earner, ineligible, child_1, child_2]}
+      eligible: {members: [parent, child_3, child_4]}
+    households:
+      mixed: {members: [earner, ineligible, child_1, child_2], state_code: {2019: OR}}
+      eligible: {members: [parent, child_3, child_4], state_code: {2019: OR}}
+  output:
+    tanf_non_cash_unit_size: [3, 3]
+    meets_tanf_non_cash_gross_income_test: [true, false]
+
+- name: Two earners in Florida five cents a year over half of the limit each are over it
+  # 2 x 33,000.05 is 10 cents a year over 200% of the guideline for four. Each average
+  # rounds to $2,750 a month, but the test counts actual income.
+  period: 2026-11
+  input:
+    people:
+      first_at: {age: {2026: 40}, employment_income: {2026: 33_000}}
+      second_at: {age: {2026: 40}, employment_income: {2026: 33_000}}
+      first_over: {age: {2026: 40}, employment_income: {2026: 33_000.05}}
+      second_over: {age: {2026: 40}, employment_income: {2026: 33_000.05}}
+    spm_units:
+      at: {members: [first_at, second_at], snap_unit_size: 4}
+      over: {members: [first_over, second_over], snap_unit_size: 4}
+    households:
+      at: {members: [first_at, second_at], state_code: {2026: FL}}
+      over: {members: [first_over, second_over], state_code: {2026: FL}}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false]
+
 # Arkansas BBCE (SNAP Certification Manual Appendix AA): 130% of the poverty
 # guideline for regular households and 165% for aged or disabled households.
 # In January 2027 the standard uses the 2026 guidelines: 130% x 15,960 / 12
@@ -392,6 +970,93 @@
       2016: NY
   output:
     meets_tanf_non_cash_gross_income_test: true
+
+- name: KY raises the general limit in May 2020 while the elderly limit stays at 200%
+  # April: 1.3 x 12,490 / 12 = 1,353.083... for age 30.
+  # May and both months for age 67: 2 x 12,490 / 12 = 2,081.666...
+  # An excess under half a cent is none.
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    state_code: [KY, KY, KY, KY, KY]
+    age: [30, 30, 30, 30, 67]
+    snap_unit_size:
+      2020-04: [1, 1, 1, 1, 1]
+      2020-05: [1, 1, 1, 1, 1]
+    snap_gross_test_income:
+      2020-04: [1_353.07, 1_353.08, 1_353.09, 1_400, 1_400]
+      2020-05: [2_081.66, 2_081.67, 2_081.68, 1_400, 1_400]
+  output:
+    tanf_non_cash_gross_income_limit:
+      2020-04: [1_353.08, 1_353.08, 1_353.08, 1_353.08, 2_081.67]
+      2020-05: [2_081.67, 2_081.67, 2_081.67, 2_081.67, 2_081.67]
+    meets_tanf_non_cash_gross_income_test:
+      2020-04: [true, true, false, false, true]
+      2020-05: [true, true, false, true, true]
+
+- name: KY uses the 2025 poverty guideline through September 2026
+  # 2 x 15,650 / 12 = 2,608.333...
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2026: [KY, KY, KY]
+    age:
+      2026: [30, 30, 30]
+    snap_unit_size: [1, 1, 1]
+    snap_gross_test_income: [2_608.32, 2_608.33, 2_608.34]
+  output:
+    tanf_non_cash_gross_income_limit: [2_608.33, 2_608.33, 2_608.33]
+    meets_tanf_non_cash_gross_income_test: [true, true, false]
+
+- name: KY applies the same inclusive October 2026 limit at ages 30 and 67
+  # 1.3 x 15,960 / 12 = 1,729. Both ages use 2 x 15,960 / 12 = 2,660.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2026: [KY, KY, KY, KY, KY, KY, KY, KY, KY, KY]
+    age:
+      2026: [30, 30, 30, 30, 30, 30, 67, 67, 67, 67]
+    snap_unit_size: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    snap_gross_test_income: [1_728.99, 1_729, 1_729.01, 2_659.99, 2_660, 2_660.01,
+      1_729.01, 2_659.99, 2_660, 2_660.01]
+  output:
+    tanf_non_cash_gross_income_limit: [2_660, 2_660, 2_660, 2_660, 2_660, 2_660,
+      2_660, 2_660, 2_660, 2_660]
+    meets_tanf_non_cash_gross_income_test: [true, true, true, true, true, false,
+      true, true, true, false]
+
+- name: KY denies a three-person unit above the October 2026 gross limit
+  # 2 x 27,320 / 12 = 4,553.333... MS 5200 lists $4,554 after rounding.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2026: [KY, KY, KY, KY]
+    age:
+      2026: [30, 30, 30, 30]
+    snap_unit_size: [3, 3, 3, 3]
+    snap_gross_test_income: [3_000, 4_553.32, 4_553.33, 4_554.01]
+  output:
+    tanf_non_cash_gross_income_limit: [4_553.33, 4_553.33, 4_553.33, 4_553.33]
+    meets_tanf_non_cash_gross_income_test: [true, true, true, false]
+
+- name: KY and GA use different limits for the same October 2026 income
+  # USDA's November 2026 BBCE chart lists GA at 130% and KY at 200%.
+  # GA: 1.3 x 15,960 / 12 = 1,729 < 2,000. KY: 2 x 15,960 / 12 = 2,660.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2026: [KY, GA]
+    age:
+      2026: [30, 30]
+    snap_unit_size: [1, 1]
+    snap_gross_test_income: [2_000, 2_000]
+  output:
+    tanf_non_cash_gross_income_limit: [2_660, 1_729]
+    meets_tanf_non_cash_gross_income_test: [true, false]
 
 - name: A Massachusetts family exactly at 200% of the guideline passes, though rounding lifts its income
   # 200% of $26,650 is $53,300 a year. A month is $4,441 and two-thirds of a dollar,
@@ -657,3 +1322,361 @@
   output:
     meets_tanf_non_cash_gross_income_test: false
     snap: 0
+
+# Oregon counts both wages in full against $5,500 x 12, including the
+# ineligible parent's earnings. The first three totals differ by one cent.
+- name: Oregon filing groups just below, at and above the annual limit
+  period: 2026
+  input:
+    people:
+      a1: {age: 40, employment_income: 65_536.15, weekly_hours_worked_before_lsr: 40}
+      a2: &excluded_parent {age: 38, employment_income: 463.84, immigration_status: UNDOCUMENTED, weekly_hours_worked_before_lsr: 40}
+      a3: &older_child {age: 9}
+      a4: &younger_child {age: 4}
+      b1: &at_limit_earner {age: 40, employment_income: 65_536.16, weekly_hours_worked_before_lsr: 40}
+      b2: *excluded_parent
+      b3: *older_child
+      b4: *younger_child
+      c1: {age: 40, employment_income: 65_536.17, weekly_hours_worked_before_lsr: 40}
+      c2: *excluded_parent
+      c3: *older_child
+      c4: *younger_child
+      d1: *at_limit_earner
+      d2: {age: 38, employment_income: 463.83, immigration_status: UNDOCUMENTED, weekly_hours_worked_before_lsr: 40}
+      d3: *older_child
+      d4: *younger_child
+    spm_units:
+      a: {members: &group_a [a1, a2, a3, a4], housing_cost: 36_000, childcare_expenses: 12_000, snap_utility_allowance: *no_amount, tanf: *no_amount}
+      b: {members: &group_b [b1, b2, b3, b4], housing_cost: 36_000, childcare_expenses: 12_000, snap_utility_allowance: *no_amount, tanf: *no_amount}
+      c: {members: &group_c [c1, c2, c3, c4], housing_cost: 36_000, childcare_expenses: 12_000, snap_utility_allowance: *no_amount, tanf: *no_amount}
+      d: {members: &group_d [d1, d2, d3, d4], housing_cost: 36_000, childcare_expenses: 12_000, snap_utility_allowance: *no_amount, tanf: *no_amount}
+    households:
+      a: {members: *group_a, state_code: OR}
+      b: {members: *group_b, state_code: OR}
+      c: {members: *group_c, state_code: OR}
+      d: {members: *group_d, state_code: OR}
+  output:
+    meets_tanf_non_cash_gross_income_test: {2026-06: [true, false, false, true]}
+    # No payment until March, then 7 x $34 + 3 x $67.
+    snap: [439, 0, 0, 439]
+
+- name: Oregon parents one cent below $66,000 qualify from March
+  period: 2026-06
+  input:
+    people:
+      earner: {age: {2026: 40}, employment_income: {2026: 65_536.02}, weekly_hours_worked_before_lsr: {2026: 40}}
+      spouse: {age: {2026: 38}, employment_income: {2026: 463.97}, weekly_hours_worked_before_lsr: {2026: 40}}
+      older: {age: {2026: 9}}
+      younger: {age: {2026: 4}}
+    spm_units: &limit_costs
+      spm_unit:
+        members: [earner, spouse, older, younger]
+        housing_cost: {2026: 24_000}
+        childcare_expenses: {2026: 12_000}
+        snap_utility_allowance: *no_amount
+        tanf: *no_amount
+    tax_units: *oregon_four_tax_units
+    households: *oregon_four_households
+  output:
+    meets_tanf_non_cash_gross_income_test: true
+    snap: {2026-06: 164, 2026-11: 196}
+
+- name: Oregon parents exactly at $66,000 fail
+  period: 2026-06
+  input:
+    people:
+      earner: {age: {2026: 40}, employment_income: {2026: 65_536.16}, weekly_hours_worked_before_lsr: {2026: 40}}
+      spouse: {age: {2026: 38}, employment_income: {2026: 463.84}, weekly_hours_worked_before_lsr: {2026: 40}}
+      older: {age: {2026: 9}}
+      younger: {age: {2026: 4}}
+    spm_units: *limit_costs
+    tax_units: *oregon_four_tax_units
+    households: *oregon_four_households
+  output:
+    meets_tanf_non_cash_gross_income_test: false
+    snap: {2026-06: 0, 2026-11: 0}
+
+- name: Florida parents at $5,499 a month pass
+  period: 2026-11
+  input:
+    people:
+      earner: {age: {2026: 35}, employment_income: {2026: 30_000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      spouse: {age: {2026: 36}, employment_income: {2026: 35_988}, weekly_hours_worked_before_lsr: {2026: 40}}
+      older: {age: {2026: 9}}
+      younger: {age: {2026: 4}}
+    spm_units: *limit_costs
+    tax_units: *oregon_four_tax_units
+    households:
+      household: {members: [earner, spouse, older, younger], state_code: {2026: FL}}
+  output:
+    meets_tanf_non_cash_gross_income_test: true
+    # Net $2,755.30 gives a contribution of $827, leaving $1,023 - $827.
+    snap: 196
+
+- name: Florida keeps a three-person household at the exact percentage below the printed $4,554
+  period: 2026-11
+  input:
+    people:
+      parent: {age: {2026: 35}, employment_income: {2026: 54_640}}
+      older: {age: {2026: 9}}
+      younger: {age: {2026: 4}}
+    households:
+      household: {members: [parent, older, younger], state_code: {2026: FL}}
+  output:
+    meets_tanf_non_cash_gross_income_test: true
+
+- name: Oregon and Florida families below the limit with only wages, ages and rent
+  # 2,500 - 500 - 229 = 1,771. The rent over half of it, 2,000 - 885.50 = 1,114.50
+  # (Oregon rounds the half to 886), is above the cap of 769. Net 1,002, and
+  # 30 percent rounds up to 301. 1,023 - 301 = 722.
+  period: 2026-11
+  input:
+    people:
+      o1: {age: {2026: 35}, employment_income: {2026: 30_000}, rent: {2026: 24_000}}
+      o2: {age: {2026: 36}}
+      o3: {age: {2026: 9}}
+      o4: {age: {2026: 4}}
+      f1: {age: {2026: 35}, employment_income: {2026: 30_000}, rent: {2026: 24_000}}
+      f2: {age: {2026: 36}}
+      f3: {age: {2026: 9}}
+      f4: {age: {2026: 4}}
+    spm_units: &ordinary_units
+      oregon: {members: [o1, o2, o3, o4]}
+      florida: {members: [f1, f2, f3, f4]}
+    tax_units: *ordinary_units
+    families: *ordinary_units
+    households:
+      oregon: {members: [o1, o2, o3, o4], state_code: {2026: OR}}
+      florida: {members: [f1, f2, f3, f4], state_code: {2026: FL}}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, true]
+    snap_excess_shelter_expense_deduction: [769, 769]
+    snap: [722, 722]
+
+- name: Kentucky mixed and elderly couples at both changes in MS 3160
+  period: 2018
+  input:
+    people:
+      a: {age: {2018: 66, 2020: 68}}
+      # Works full time, so the SNAP time limit doesn't take b out.
+      b: {age: {2018: 35, 2020: 37}, weekly_hours_worked_before_lsr: {2018: 40, 2020: 40}}
+      c: {age: {2018: 66, 2020: 68}}
+      d: {age: {2018: 65, 2020: 67}}
+    spm_units:
+      mixed:
+        members: [a, b]
+        snap_unit_size: &pair {2018-05: 2, 2018-06: 2, 2020-04: 2, 2020-05: 2}
+        snap_gross_test_income: &gross {2018-05: 2200, 2018-06: 2200, 2020-04: 2200, 2020-05: 2200}
+      elderly:
+        members: [c, d]
+        snap_unit_size: *pair
+        snap_gross_test_income: *gross
+    households:
+      mixed: {members: [a, b], state_code: {2018: KY, 2020: KY}}
+      elderly: {members: [c, d], state_code: {2018: KY, 2020: KY}}
+  output:
+    # $2,200 is between 130% and 200% of both $16,240/12 and $16,910/12.
+    meets_tanf_non_cash_gross_income_test:
+      2018-05: [true, true]
+      2018-06: [false, true]
+      2020-04: [false, true]
+      2020-05: [true, true]
+
+- name: Kentucky couples just below and above both January 2019 limits
+  period: 2019-01
+  input:
+    state_code: [KY, KY, KY, KY]
+    weekly_hours_worked_before_lsr: [40, 40, 40, 40]
+    snap_unit_size: [2, 2, 2, 2]
+    has_snap_elderly_disabled_member: [true, true, true, true]
+    has_all_usda_elderly_disabled: [false, false, true, true]
+    snap_gross_test_income: [1783.16, 1783.18, 2743.33, 2743.34]
+  output:
+    # 16,460 / 12 times 1.3 or 2 gives 1,783.166... or 2,743.333...
+    meets_tanf_non_cash_gross_income_test: [true, false, true, false]
+
+# Under 7 CFR 273.2(j)(2)(ix) the younger adult counts even past
+# the time limit. The $1,900 pension alone exceeds 130% of even
+# the two-person guideline ($16,910 / 12 x 1.3). The other home
+# has no income. Its receipt entry cannot change the first result.
+- name: SNAP time limit with a separate unemployment entry last
+  period: 2020-01
+  input:
+    people:
+      parent: &sc_pensioner
+        age: 67
+        pension_income: {2020: 22_800}
+      adult: &sc_unemployed
+        age: 35
+        unemployment_compensation: {2020: 1_200}
+        unemployment_compensation_months: {2020: 2}
+      neighbor: &sc_neighbor
+        age: 35
+        is_receiving_unemployment_compensation: true
+    spm_units: &neighbor_last
+      family: {members: [parent, adult]}
+      other: {members: [neighbor]}
+    tax_units: *neighbor_last
+    households:
+      family: {members: [parent, adult], state_code: SC}
+      other: {members: [neighbor], state_code: SC}
+  output:
+    meets_tanf_non_cash_gross_income_test: [false, true]
+
+- name: SNAP time limit with a separate unemployment entry first
+  period: 2020-01
+  input:
+    people:
+      neighbor: *sc_neighbor
+      parent: *sc_pensioner
+      adult: *sc_unemployed
+    spm_units: &neighbor_first
+      other: {members: [neighbor]}
+      family: {members: [parent, adult]}
+    tax_units: *neighbor_first
+    households:
+      other: {members: [neighbor], state_code: SC}
+      family: {members: [parent, adult], state_code: SC}
+  output:
+    meets_tanf_non_cash_gross_income_test: [true, false]
+
+# Ohio Adm. Code 5101:4-2-02(B)(1): from October 1, 2024 the gross income limit is 200
+# percent of the poverty guideline with or without an elderly or disabled member.
+# Until then a household without one needed 130 percent, $1,579.50 for one person in
+# September 2024 (2023 guideline, $14,580).
+# Ohio's table for October 2024 gives $2,510 for one person, $3,407 for two, and $8,787
+# for eight plus $897 for each more, so $10,581 for ten. 200 percent is $3,406.67 for
+# two and $10,580 for ten.
+# https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/4/2/5101$4-2-02_20241001.pdf#page=1
+# https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/Food%20Assistance/Food%20Assistance%20Change%20Letters/2024/FACT_101_-_October_1_2024_Mass_Change.pdf#page=3
+- name: Ohio, one person without a disability, $2,000 a month, September 2024
+  period: 2024-09
+  input:
+    snap_unit_size: 1
+    snap_gross_test_income: 2_000
+    has_snap_elderly_disabled_member: 0
+    state_code: {2024: OH}
+  output:
+    meets_tanf_non_cash_gross_income_test: 0
+
+- name: Ohio, one person without a disability, $2,000 a month, October 2024
+  period: 2024-10
+  input:
+    snap_unit_size: 1
+    snap_gross_test_income: 2_000
+    has_snap_elderly_disabled_member: 0
+    state_code: {2024: OH}
+  output:
+    meets_tanf_non_cash_gross_income_test: 1
+
+- name: Ohio, one person at the limit, October 2024
+  period: 2024-10
+  input:
+    snap_unit_size: 1
+    snap_gross_test_income: 2_510
+    has_snap_elderly_disabled_member: 0
+    state_code: {2024: OH}
+  output:
+    meets_tanf_non_cash_gross_income_test: 1
+
+- name: Ohio, one person $1 over the limit, October 2024
+  period: 2024-10
+  input:
+    snap_unit_size: 1
+    snap_gross_test_income: 2_511
+    has_snap_elderly_disabled_member: 0
+    state_code: {2024: OH}
+  output:
+    meets_tanf_non_cash_gross_income_test: 0
+
+- name: Ohio, two people at the printed limit, October 2024
+  period: 2024-10
+  input:
+    snap_unit_size: 2
+    snap_gross_test_income: 3_407
+    has_snap_elderly_disabled_member: 0
+    state_code: {2024: OH}
+  output:
+    meets_tanf_non_cash_gross_income_test: 1
+
+- name: Ohio, two people $1 over the printed limit, October 2024
+  period: 2024-10
+  input:
+    snap_unit_size: 2
+    snap_gross_test_income: 3_408
+    has_snap_elderly_disabled_member: 0
+    state_code: {2024: OH}
+  output:
+    meets_tanf_non_cash_gross_income_test: 0
+
+- name: Ohio, ten people at the printed limit, October 2024
+  period: 2024-10
+  input:
+    snap_unit_size: 10
+    snap_gross_test_income: 10_581
+    has_snap_elderly_disabled_member: 0
+    state_code: {2024: OH}
+  output:
+    meets_tanf_non_cash_gross_income_test: 1
+
+- name: Ohio, ten people $1 over the printed limit, October 2024
+  period: 2024-10
+  input:
+    snap_unit_size: 10
+    snap_gross_test_income: 10_582
+    has_snap_elderly_disabled_member: 0
+    state_code: {2024: OH}
+  output:
+    meets_tanf_non_cash_gross_income_test: 0
+
+- name: Ohio, one person with a disability, $2,000 a month, September 2024
+  period: 2024-09
+  input:
+    snap_unit_size: 1
+    snap_gross_test_income: 2_000
+    has_snap_elderly_disabled_member: 1
+    state_code: {2024: OH}
+  output:
+    meets_tanf_non_cash_gross_income_test: 1
+
+- name: Ohio, one person with a disability, at the limit, October 2024
+  period: 2024-10
+  input:
+    snap_unit_size: 1
+    snap_gross_test_income: 2_510
+    has_snap_elderly_disabled_member: 1
+    state_code: {2024: OH}
+  output:
+    meets_tanf_non_cash_gross_income_test: 1
+
+- name: Ohio, one person with a disability, $1 over the limit, October 2024
+  period: 2024-10
+  input:
+    snap_unit_size: 1
+    snap_gross_test_income: 2_511
+    has_snap_elderly_disabled_member: 1
+    state_code: {2024: OH}
+  output:
+    meets_tanf_non_cash_gross_income_test: 0
+
+# Ohio's table for October 2026 gives $3,607 for two people. 200 percent is $3,606.67.
+# https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/Food%20Assistance/Food%20Assistance%20Change%20Letters/2026/FACT_112_October_1_2026_Mass_Change.pdf#page=3
+- name: Ohio, two people at the printed limit, October 2026
+  period: 2026-10
+  input:
+    snap_unit_size: 2
+    snap_gross_test_income: 3_607
+    has_snap_elderly_disabled_member: 0
+    state_code: {2026: OH}
+  output:
+    meets_tanf_non_cash_gross_income_test: 1
+
+- name: Ohio, two people $1 over the printed limit, October 2026
+  period: 2026-10
+  input:
+    snap_unit_size: 2
+    snap_gross_test_income: 3_608
+    has_snap_elderly_disabled_member: 0
+    state_code: {2026: OH}
+  output:
+    meets_tanf_non_cash_gross_income_test: 0

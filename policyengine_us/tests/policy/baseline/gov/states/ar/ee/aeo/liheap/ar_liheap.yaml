@@ -599,3 +599,68 @@
     ar_liheap_eligible: [true, true]
     ar_liheap_matrix_amount: [0, 0]
     ar_liheap: [0, 0]
+
+# Section 4.8.2: $600 gas + $600 electricity leaves $1 at $1,199,
+# nothing at $1,200 or more. A restricted HUD allowance contributes $0.
+# Electric heat and cooling share one $600 bill in the fifth home.
+- name: Case 21, one applicable allowance covers the combined energy bill.
+  period: 2026
+  input:
+    state_code: [AR, AR, AR, AR, AR, AR]
+    age: [40, 40, 40, 40, 40, 40]
+    ar_liheap_countable_income: [0, 0, 0, 0, 0, 0]
+    is_in_public_housing: [true, true, true, true, true, false]
+    receives_housing_assistance: [false, false, false, false, false, false]
+    hud_utility_allowance: [1_199, 1_200, 1_201, 1_200, 600, 0]
+    ar_liheap_applicable_utility_allowance: [1_199, 1_200, 1_201, 0, 600, 1_200]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, ELECTRICITY, NATURAL_GAS]
+    gas_expense: [600, 600, 600, 600, 0, 600]
+    pre_subsidy_electricity_expense: [600, 600, 600, 600, 600, 600]
+    has_heating_expense: [true, true, true, true, true, true]
+    has_cooling_expense: [true, true, true, true, true, true]
+  output:
+    ar_liheap_utility_bill_covered: [false, true, true, false, true, false]
+    ar_liheap: [308, 0, 0, 308, 0, 308]
+    ar_liheap_cooling: [242, 0, 0, 242, 0, 242]
+
+# Section 6.1: at zero income, size one gets the $308 gas grant or,
+# on request, the entire $242 electricity grant. Summer stays electric.
+- name: Case 22, only the second applicant elects secondary electric heat.
+  period: 2026
+  input:
+    state_code: [AR, AR]
+    age: [40, 40]
+    ar_liheap_countable_income: [0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [600, 600]
+    pre_subsidy_electricity_expense: [600, 600]
+    has_cooling_expense: [true, true]
+    ar_liheap_elected_secondary_fuel: [UNSPECIFIED, ELECTRICITY]
+  output:
+    ar_liheap: [308, 242]
+    ar_liheap_cooling: [242, 242]
+
+# Section 4.7: $24,000 x 80% / 12 = $1,600 monthly, paying $103 + $72.
+# Under 18, ordinary seniors and older dependent pupils retain $308 + $242.
+# A verified exception applies even to a dependent aged 18.
+- name: Case 23, full-time work and emancipated applicants in secondary school.
+  period: 2026
+  input:
+    state_code: [AR, AR, AR, AR, AR, AR]
+    age: [17, 18, 18, 18, 19, 19]
+    is_in_secondary_school: [true, true, true, true, true, true]
+    is_tax_unit_dependent: [true, false, true, false, false, true]
+    employment_income: [24_000, 24_000, 24_000, 24_000, 24_000, 24_000]
+    weekly_hours_worked: [40, 20, 40, 20, 40, 40]
+    ar_liheap_works_full_time: [true, false, true, false, true, true]
+    ar_liheap_emancipated_applicant: [false, false, false, true, false, false]
+    tanf: [0, 0, 0, 0, 0, 0]
+    ssi: [0, 0, 0, 0, 0, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    gas_expense: [600, 600, 600, 600, 600, 600]
+    pre_subsidy_electricity_expense: [600, 600, 600, 600, 600, 600]
+    has_cooling_expense: [true, true, true, true, true, true]
+  output:
+    ar_liheap_countable_income: [0, 0, 19_200, 19_200, 19_200, 0]
+    ar_liheap: [308, 308, 103, 103, 103, 308]
+    ar_liheap_cooling: [242, 242, 72, 72, 72, 242]

@@ -16,7 +16,7 @@
   period: 2022
   input:
     employment_income: 0
-    assessed_property_value: 143_001
+    mi_homestead_taxable_value: 143_001
     real_estate_taxes: 1_000
     state_code: MI
   output:
@@ -333,7 +333,7 @@
   period: 2025
   input:
     employment_income: 30_000
-    assessed_property_value: 165_401
+    mi_homestead_taxable_value: 165_401
     real_estate_taxes: 2_000
     state_code: MI
   output:

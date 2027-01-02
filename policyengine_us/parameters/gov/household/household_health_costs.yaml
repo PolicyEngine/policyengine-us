@@ -5,7 +5,8 @@ values:
     # The whole premium: household net income counts the premium tax credit
     # that pays part of it as a refundable credit, so the net premium would
     # count the credit twice.
-    - selected_marketplace_plan_premium_proxy
+    # California from 2027 uses the same monthly prices as the credit.
+    - marketplace_gross_premium
 
 metadata:
   unit: list

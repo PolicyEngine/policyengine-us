@@ -2,8 +2,8 @@ description: Florida assigns this School Readiness care level (as an index into 
 # The reimbursement schedule's care levels are single-year age bands: it lists
 # distinct "2 Year Old" and "Preschool 3/4/5" levels, so Toddler is the one-year-old
 # band (not the 18-36 month licensing definition). Children aged 5 map to Preschool 5
-# and ages 6 and older to School Age; we classify by age rather than kindergarten
-# enrollment at the moment.
+# and ages 6 and older to School Age. fl_sr_care_level moves a child of 5 who is
+# entered as in kindergarten or school to School Age.
 metadata:
   type: single_amount
   threshold_unit: year

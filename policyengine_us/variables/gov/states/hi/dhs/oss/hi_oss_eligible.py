@@ -54,6 +54,11 @@ class hi_oss_eligible(Variable):
         is_eligible = person("is_ssi_eligible", period)
         arrangement = person("hi_oss_living_arrangement", period)
         in_qualifying_facility = arrangement != HIOSSLivingArrangement.NONE
+        amounts = parameters.gov.states.hi.dhs.oss.payment.individual.amount
+        if amounts.NONE(period) is None:
+            # The payment amounts start in January 2011 in the model. Without them
+            # the income tests below can't be made.
+            return is_eligible & in_qualifying_facility
         # Hawaii code Z excludes federal living arrangement B.
         federal_la = person("ssi_federal_living_arrangement", period)
         excluded = federal_la == federal_la.possible_values.ANOTHER_PERSONS_HOUSEHOLD

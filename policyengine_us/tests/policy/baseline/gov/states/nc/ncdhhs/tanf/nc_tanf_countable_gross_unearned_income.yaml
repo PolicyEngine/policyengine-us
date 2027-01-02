@@ -52,7 +52,7 @@
   output:
     nc_tanf_countable_gross_unearned_income: 5_000
 
-- name: $1,000 of each unearned income and no child support, $9,000 per year
+- name: $1,000 of each unearned income, $1,000 of rent and no child support, $8,000 per year
   period: 2024
   input:
     state_code: NC
@@ -68,7 +68,8 @@
     child_support_received: 0
     is_tanf_enrolled: false
   output:
-    nc_tanf_countable_gross_unearned_income: 9_000
+    # Eight kinds x $1,000 = $8,000. Rent is earned income, .0408(b)(4).
+    nc_tanf_countable_gross_unearned_income: 8_000
 
 - name: Reported TANF receipt derives enrollment and excludes child support
   period: 2024
@@ -558,3 +559,34 @@
       other_household: {members: [other_parent, other_child], state_code: NC}
   output:
     nc_tanf: [181, 181]
+
+- name: An undocumented sibling's child support is excluded
+  period: 2026
+  input:
+    people:
+      parent: {age: 39}
+      sibling: {age: 15, immigration_status: UNDOCUMENTED, child_support_received: 2400}
+      child: {age: 6}
+    spm_units:
+      unit:
+        members: [parent, sibling, child]
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, sibling, child], state_code: NC}
+  output:
+    nc_tanf_countable_gross_unearned_income: 0
+
+- name: Support reported by an undocumented parent for the citizen child counts
+  period: 2026
+  input:
+    people:
+      parent: {age: 39, immigration_status: UNDOCUMENTED, child_support_received: 1200}
+      child: {age: 8}
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    nc_tanf_countable_gross_unearned_income: 1200

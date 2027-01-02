@@ -317,3 +317,620 @@
     # the 105% band's: round(2,332 * 0.07) = 163 (weekly 37.62 per the desk
     # aid), not the 110% band's 180.
     oh_ccap_copay: 163
+
+- name: October income one dollar above the 120% band gets the 125% copay.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        weekly_hours_worked_before_lsr:
+          2026: 40
+      toddler:
+        age:
+          2026: 2
+        immigration_status:
+          2026: CITIZEN
+        oh_ccap_provider_type: CENTER
+        oh_ccap_quality_tier: NONE
+        childcare_hours_per_week:
+          2026: 40
+        pre_subsidy_childcare_expenses:
+          2026: 30_000
+    spm_units:
+      family:
+        members: [parent, toddler]
+    households:
+      household:
+        members: [parent, toddler]
+        state_code:
+          2026: OH
+        county_str:
+          2026: FRANKLIN_COUNTY_OH
+    axes:
+      - - name: employment_income
+          count: 2
+          period: 2026
+          min: 25_968  # 2,164/month
+          max: 25_980  # 2,165/month
+  output:
+    # Procedure Letter 45, pp. 4 and 7. 2,164 x 0.0805 = 174.202.
+    # The next band tops out at 2,255. 2,255 x 0.084 = 189.42.
+    oh_ccap_copay: [174, 189]
+    # OAC 5180:6-1-10 Appendix A, p. 9. 292.15 x 52 / 12 = 1,265.98.
+    oh_ccap: [1_091.98, 1_076.98]
+
+- name: January income one dollar above the 120% band gets the 125% copay.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+      toddler:
+        age:
+          2026: 2
+      child:
+        age:
+          2026: 12
+    spm_units:
+      family:
+        members: [parent, toddler, child]
+    households:
+      household:
+        members: [parent, toddler, child]
+        state_code:
+          2026: OH
+        county_str:
+          2026: FRANKLIN_COUNTY_OH
+    axes:
+      - - name: employment_income
+          count: 2
+          period: 2026
+          min: 31_980  # 2,665/month
+          max: 31_992  # 2,666/month
+  output:
+    # Procedure Letter 21, p. 4. 2,665 x 0.0805 = 214.5325, or 215.
+    # The next band tops out at 2,777. 2,777 x 0.084 = 233.268, or 233.
+    oh_ccap_copay: [215, 233]
+
+- name: October income one dollar above the 100% band pays a copay.
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+      toddler:
+        age:
+          2026: 2
+      child1:
+        age:
+          2026: 9
+      child2:
+        age:
+          2026: 12
+    spm_units:
+      family:
+        members: [parent, toddler, child1, child2]
+    households:
+      household:
+        members: [parent, toddler, child1, child2]
+        state_code:
+          2026: OH
+    axes:
+      - - name: employment_income
+          count: 2
+          period: 2026
+          min: 33_000  # 2,750/month
+          max: 33_012  # 2,751/month
+  output:
+    # Procedure Letter 45, pp. 4 and 7. 2,750 is the waiver limit.
+    # The 105% band tops out at 2,888. 2,888 x 0.07 = 202.16, or 202.
+    oh_ccap_copay: [0, 202]
+
+- name: November copay in the 195% band rounds a half dollar up.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        weekly_hours_worked_before_lsr:
+          2026: 40
+        employment_income:
+          2026: 51_924  # 4,327/month
+      toddler:
+        age:
+          2026: 2
+        immigration_status:
+          2026: CITIZEN
+        oh_ccap_provider_type: CENTER
+        oh_ccap_quality_tier: NONE
+        childcare_hours_per_week:
+          2026: 40
+        pre_subsidy_childcare_expenses:
+          2026: 30_000
+      child:
+        age:
+          2026: 12
+    spm_units:
+      family:
+        members: [parent, toddler, child]
+        oh_ccap_enrolled: true
+    households:
+      household:
+        members: [parent, toddler, child]
+        state_code:
+          2026: OH
+        county_str:
+          2026: FRANKLIN_COUNTY_OH
+  output:
+    # Procedure Letter 45, pp. 5 and 7. 4,440 x 0.0875 = 388.50.
+    # 389 x 12 / 52 rounds to the published weekly copay of 89.77.
+    oh_ccap_copay: 389
+    # OAC 5180:6-1-10 Appendix A, p. 9. 1,265.98 - 389 = 876.98.
+    oh_ccap: 876.98
+
+- name: January 115 percent copay rounds directly to dollars.
+  period: 2026-01
+  input:
+    state_code: {2026: OH}
+    spm_unit_size: {2026: 18}
+    oh_ccap_countable_income: 10_400
+  output:
+    # PL 21 and OAC 5180:2-16-05(B)(5).
+    # ceil((15,650 + 17 * 5,500) * 1.15 / 12) = 10,461.
+    # 10,461 * .077 = 805.497, below the half-dollar tie.
+    oh_ccap_copay: 805
+
+- name: September uses the prior October waiver standard.
+  period: 2026-09
+  input:
+    state_code: {2026: OH}
+    spm_unit_size: {2026: 7}
+    oh_ccap_countable_income: 4_170
+  output:
+    # PL 21. ceil(48,650 * 1.05 / 12) = 4,257. 4,257 * .07 = 297.99.
+    oh_ccap_copay: 298
+
+- name: October waiver and 120 percent cap include the endpoint in separate households.
+  period: 2026-10
+  input:
+    people:
+      a: {age: 35}
+      b: {age: 35}
+    households:
+      first: {members: [a], state_code: {2026: OH}}
+      second: {members: [b], state_code: {2026: OH}}
+    spm_units:
+      first:
+        members: [a]
+        spm_unit_size: {2026: 7}
+        oh_ccap_countable_income: {2026-10: 4_170}
+      second:
+        members: [b]
+        spm_unit_size: {2026: 8}
+        oh_ccap_countable_income: {2026-10: 5_572}
+  output:
+    # PL 45. 50,040 / 12 = 4,170. 55,720 * 1.20 / 12 = 5,572.
+    # 5,572 * .0805 = 448.546.
+    oh_ccap_copay: [0, 449]
+
+- name: Allocated annual self-employment income can cross a band by a cent.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    state_code: {2026: OH}
+    spm_unit_size: {2026: 8}
+    self_employment_income: {2026: 66_864.12}
+  output:
+    # Section M(2)(b). 66,864.12 / 12 exceeds 5,572.
+    # ceil(55,720 * 1.25 / 12) * .084 = 5,805 * .084 = 487.62.
+    oh_ccap_countable_income: 5_572.01
+    oh_ccap_copay: 488
+
+- name: Supplied income around the October size 7 band endpoint.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: 35}
+    households:
+      household: {members: [parent], state_code: {2026: OH}}
+    spm_units:
+      family:
+        members: [parent]
+        spm_unit_size: {2026: 7}
+    axes:
+      - - name: oh_ccap_countable_income
+          period: 2026-10
+          min: 4169.99
+          max: 4170.01
+          count: 3
+  output:
+    # PL 45. 50,040 / 12 = 4,170. ceil(4,170 * 1.05) * .07 = 306.53.
+    oh_ccap_copay: [0, 0, 307]
+
+- name: Supplied income around the October size 8 band endpoint.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: 35}
+    households:
+      household: {members: [parent], state_code: {2026: OH}}
+    spm_units:
+      family:
+        members: [parent]
+        spm_unit_size: {2026: 8}
+    axes:
+      - - name: oh_ccap_countable_income
+          period: 2026-10
+          min: 5571.99
+          max: 5572.01
+          count: 3
+  output:
+    # PL 45. 5,572 * .0805 = 448.546. 5,805 * .084 = 487.62.
+    oh_ccap_copay: [449, 449, 488]
+
+- name: Supplied monthly guideline of 8751.00459 retains fractional cents before ceiling.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: 35}
+    households:
+      household: {members: [parent], state_code: {2026: OH}}
+    spm_units:
+      family:
+        members: [parent]
+        oh_ccap_fpg: 8751.00459
+    axes:
+      - - name: oh_ccap_countable_income
+          period: 2026-10
+          min: 8751.99
+          max: 8752.01
+          count: 3
+  output:
+    # Synthetic uprating to isolate the ceiling. ceil(8,751.00459 * 1.05) = 9,189. 9,189 * .07 = 643.23.
+    oh_ccap_copay: [0, 0, 643]
+
+- name: Supplied monthly guideline of 7292.503825 retains fractional cents before ceiling.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: 35}
+    households:
+      household: {members: [parent], state_code: {2026: OH}}
+    spm_units:
+      family:
+        members: [parent]
+        oh_ccap_fpg: 7292.503825
+    axes:
+      - - name: oh_ccap_countable_income
+          period: 2026-10
+          min: 8751.99
+          max: 8752.01
+          count: 3
+  output:
+    # Synthetic uprating to isolate the ceiling. 7,292.503825 * 1.20 = 8,751.00459. 8,752 * .0805 = 704.536.
+    # ceil(7,292.503825 * 1.25) * .084 = 9,116 * .084 = 765.744.
+    oh_ccap_copay: [705, 705, 766]
+
+- name: October size 7 at the 110 percent rule boundary.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: 35}
+    households:
+      household: {members: [parent], state_code: {2026: OH}}
+    spm_units:
+      family:
+        members: [parent]
+        spm_unit_size: {2026: 7}
+    axes:
+      - - name: oh_ccap_countable_income
+          period: 2026-10
+          min: 4586.99
+          max: 4587.01
+          count: 3
+  output:
+    # OAC 5180:6-1-05(B)(4)-(5). 50040 * 110% / 12 = 4587.
+    # 4587 * .0735 rounds to 337. ceil(50040 * 115% / 12) * .077
+    # = 4796 * .077, rounding to 369 (also at PL 45's 4588).
+    oh_ccap_copay: [337, 337, 369]
+
+- name: October size 13 at the 110 percent rule boundary.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: 35}
+    households:
+      household: {members: [parent], state_code: {2026: OH}}
+    spm_units:
+      family:
+        members: [parent]
+        spm_unit_size: {2026: 13}
+    axes:
+      - - name: oh_ccap_countable_income
+          period: 2026-10
+          min: 7710.99
+          max: 7711.01
+          count: 3
+  output:
+    # OAC 5180:6-1-05(B)(4)-(5). 84120 * 110% / 12 = 7711.
+    # 7711 * .0735 rounds to 567. ceil(84120 * 115% / 12) * .077
+    # = 8062 * .077, rounding to 621 (also at PL 45's 7712).
+    oh_ccap_copay: [567, 567, 621]
+
+- name: October size 7 at the 220 percent rule boundary.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: 35}
+    households:
+      household: {members: [parent], state_code: {2026: OH}}
+    spm_units:
+      family:
+        members: [parent]
+        spm_unit_size: {2026: 7}
+    axes:
+      - - name: oh_ccap_countable_income
+          period: 2026-10
+          min: 9173.99
+          max: 9174.01
+          count: 3
+  output:
+    # OAC 5180:6-1-05(B)(4)-(5). 50040 * 220% / 12 = 9174.
+    # 9174 * .12 rounds to 1101. ceil(50040 * 225% / 12) * .13
+    # = 9383 * .13, rounding to 1220 (also at PL 45's 9175).
+    oh_ccap_copay: [1101, 1101, 1220]
+
+- name: October size 13 at the 220 percent rule boundary.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: 35}
+    households:
+      household: {members: [parent], state_code: {2026: OH}}
+    spm_units:
+      family:
+        members: [parent]
+        spm_unit_size: {2026: 13}
+    axes:
+      - - name: oh_ccap_countable_income
+          period: 2026-10
+          min: 15421.99
+          max: 15422.01
+          count: 3
+  output:
+    # OAC 5180:6-1-05(B)(4)-(5). 84120 * 220% / 12 = 15422.
+    # 15422 * .12 rounds to 1851. ceil(84120 * 225% / 12) * .13
+    # = 15773 * .13, rounding to 2050 (also at PL 45's 15423).
+    oh_ccap_copay: [1851, 1851, 2050]
+
+- name: October size 2 at the 270 percent rule boundary.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: 35}
+    households:
+      household: {members: [parent], state_code: {2026: OH}}
+    spm_units:
+      family:
+        members: [parent]
+        spm_unit_size: {2026: 2}
+    axes:
+      - - name: oh_ccap_countable_income
+          period: 2026-10
+          min: 4868.99
+          max: 4869.01
+          count: 3
+  output:
+    # OAC 5180:6-1-05(B)(4)-(5). 21640 * 270% / 12 = 4869.
+    # 4869 * .22 rounds to 1071. ceil(21640 * 275% / 12) * .23
+    # = 4960 * .23, rounding to 1141 (also at PL 45's 4870).
+    oh_ccap_copay: [1071, 1071, 1141]
+
+- name: October size 6 at the 270 percent rule boundary.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: 35}
+    households:
+      household: {members: [parent], state_code: {2026: OH}}
+    spm_units:
+      family:
+        members: [parent]
+        spm_unit_size: {2026: 6}
+    axes:
+      - - name: oh_ccap_countable_income
+          period: 2026-10
+          min: 9980.99
+          max: 9981.01
+          count: 3
+  output:
+    # OAC 5180:6-1-05(B)(4)-(5). 44360 * 270% / 12 = 9981.
+    # 9981 * .22 rounds to 2196. ceil(44360 * 275% / 12) * .23
+    # = 10166 * .23, rounding to 2338 (also at PL 45's 9982).
+    oh_ccap_copay: [2196, 2196, 2338]
+
+- name: October size 13 at the 270 percent rule boundary.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: 35}
+    households:
+      household: {members: [parent], state_code: {2026: OH}}
+    spm_units:
+      family:
+        members: [parent]
+        spm_unit_size: {2026: 13}
+    axes:
+      - - name: oh_ccap_countable_income
+          period: 2026-10
+          min: 18926.99
+          max: 18927.01
+          count: 3
+  output:
+    # OAC 5180:6-1-05(B)(4)-(5). 84120 * 270% / 12 = 18927.
+    # 18927 * .22 rounds to 4164. ceil(84120 * 275% / 12) * .23
+    # = 19278 * .23, rounding to 4434 (also at PL 45's 18928).
+    oh_ccap_copay: [4164, 4164, 4434]
+
+- name: October size 14 at the 270 percent rule boundary.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: 35}
+    households:
+      household: {members: [parent], state_code: {2026: OH}}
+    spm_units:
+      family:
+        members: [parent]
+        spm_unit_size: {2026: 14}
+    axes:
+      - - name: oh_ccap_countable_income
+          period: 2026-10
+          min: 20204.99
+          max: 20205.01
+          count: 3
+  output:
+    # OAC 5180:6-1-05(B)(4)-(5). 89800 * 270% / 12 = 20205.
+    # 20205 * .22 rounds to 4445. ceil(89800 * 275% / 12) * .23
+    # = 20580 * .23, rounding to 4733 (also at PL 45's 20206).
+    oh_ccap_copay: [4445, 4445, 4733]
+
+- name: October size 15 at the 270 percent rule boundary.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: 35}
+    households:
+      household: {members: [parent], state_code: {2026: OH}}
+    spm_units:
+      family:
+        members: [parent]
+        spm_unit_size: {2026: 15}
+    axes:
+      - - name: oh_ccap_countable_income
+          period: 2026-10
+          min: 21482.99
+          max: 21483.01
+          count: 3
+  output:
+    # OAC 5180:6-1-05(B)(4)-(5). 95480 * 270% / 12 = 21483.
+    # 21483 * .22 rounds to 4726. ceil(95480 * 275% / 12) * .23
+    # = 21881 * .23, rounding to 5033 (also at PL 45's 21484).
+    oh_ccap_copay: [4726, 4726, 5033]
+
+- name: PL 45 printed 110 percent maximum for size 7 falls in the next band.
+  period: 2026-10
+  input:
+    state_code: {2026: OH}
+    spm_unit_size: {2026: 7}
+    oh_ccap_countable_income: 4588
+  output:
+    # One dollar above the 4587 endpoint calculated above.
+    oh_ccap_copay: 369
+
+- name: PL 45 printed 110 percent maximum for size 13 falls in the next band.
+  period: 2026-10
+  input:
+    state_code: {2026: OH}
+    spm_unit_size: {2026: 13}
+    oh_ccap_countable_income: 7712
+  output:
+    # One dollar above the 7711 endpoint calculated above.
+    oh_ccap_copay: 621
+
+- name: PL 45 printed 220 percent maximum for size 7 falls in the next band.
+  period: 2026-10
+  input:
+    state_code: {2026: OH}
+    spm_unit_size: {2026: 7}
+    oh_ccap_countable_income: 9175
+  output:
+    # One dollar above the 9174 endpoint calculated above.
+    oh_ccap_copay: 1220
+
+- name: PL 45 printed 220 percent maximum for size 13 falls in the next band.
+  period: 2026-10
+  input:
+    state_code: {2026: OH}
+    spm_unit_size: {2026: 13}
+    oh_ccap_countable_income: 15423
+  output:
+    # One dollar above the 15422 endpoint calculated above.
+    oh_ccap_copay: 2050
+
+- name: PL 45 printed 270 percent maximum for size 2 falls in the next band.
+  period: 2026-10
+  input:
+    state_code: {2026: OH}
+    spm_unit_size: {2026: 2}
+    oh_ccap_countable_income: 4870
+  output:
+    # One dollar above the 4869 endpoint calculated above.
+    oh_ccap_copay: 1141
+
+- name: PL 45 printed 270 percent maximum for size 6 falls in the next band.
+  period: 2026-10
+  input:
+    state_code: {2026: OH}
+    spm_unit_size: {2026: 6}
+    oh_ccap_countable_income: 9982
+  output:
+    # One dollar above the 9981 endpoint calculated above.
+    oh_ccap_copay: 2338
+
+- name: PL 45 printed 270 percent maximum for size 13 falls in the next band.
+  period: 2026-10
+  input:
+    state_code: {2026: OH}
+    spm_unit_size: {2026: 13}
+    oh_ccap_countable_income: 18928
+  output:
+    # One dollar above the 18927 endpoint calculated above.
+    oh_ccap_copay: 4434
+
+- name: PL 45 printed 270 percent maximum for size 14 falls in the next band.
+  period: 2026-10
+  input:
+    state_code: {2026: OH}
+    spm_unit_size: {2026: 14}
+    oh_ccap_countable_income: 20206
+  output:
+    # One dollar above the 20205 endpoint calculated above.
+    oh_ccap_copay: 4733
+
+- name: PL 45 printed 270 percent maximum for size 15 falls in the next band.
+  period: 2026-10
+  input:
+    state_code: {2026: OH}
+    spm_unit_size: {2026: 15}
+    oh_ccap_countable_income: 21484
+  output:
+    # One dollar above the 21483 endpoint calculated above.
+    oh_ccap_copay: 5033
+
+- name: September 2025 uses the 2024 guideline before PL 21.
+  period: 2025-09
+  input:
+    state_code: {2025: OH}
+    spm_unit_size: {2025: 2}
+    oh_ccap_countable_income: 1_763
+  output:
+    # ceil((15,060 + 5,380) * 1.05 / 12) = 1,789. 1,789 * .07 = 125.23.
+    oh_ccap_copay: 125
+
+- name: October 2025 applies the PL 21 waiver.
+  period: 2025-10
+  input:
+    state_code: {2025: OH}
+    spm_unit_size: {2025: 2}
+    oh_ccap_countable_income: 1_763
+  output:
+    # ceil((15,650 + 5,500) / 12) = 1,763.
+    oh_ccap_copay: 0

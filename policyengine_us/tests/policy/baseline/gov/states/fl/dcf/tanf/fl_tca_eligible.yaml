@@ -308,7 +308,8 @@
       b: {members: [undocumented_applicant, citizen_parent], state_code: {2026: FL}}
   output:
     # One person at tier I gets $180, not the $241 for two. The second
-    # applicant fails the citizenship rule, so nobody is in that group.
+    # applicant fails the citizenship rule, so nobody qualifies there. The size
+    # is then the whole SPM unit's, and nothing is paid on it.
     fl_tca_eligible: [true, false]
     fl_tca: [180, 0]
     fl_tca_assistance_group_size: [1, 2]
@@ -364,6 +365,78 @@
     fl_tca_eligible: [false, true, false]
     fl_tca: [0, 241, 0]
 
+- name: A child or student who lives alone has no parent or relative to live with
+  period: 2026-04
+  input:
+    people:
+      alone: &lone_student
+        age: {2026: 18}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: true}
+        pre_subsidy_rent: {2026: 12_000}
+      alone_month_two:
+        <<: *lone_student
+        is_pregnant: {2026: true}
+        current_pregnancy_month: 2
+      alone_aged_16: {age: {2026: 16}, pre_subsidy_rent: {2026: 12_000}}
+      parent: {age: {2026: 40}}
+      with_parent: *lone_student
+    tax_units:
+      a: {members: [alone]}
+      b: {members: [alone_month_two]}
+      c: {members: [alone_aged_16]}
+      d: {members: [parent, with_parent]}
+    spm_units:
+      a: {members: [alone]}
+      b: {members: [alone_month_two]}
+      c: {members: [alone_aged_16]}
+      d: {members: [parent, with_parent]}
+    households:
+      a: {members: [alone], state_code: {2026: FL}}
+      b: {members: [alone_month_two], state_code: {2026: FL}}
+      c: {members: [alone_aged_16], state_code: {2026: FL}}
+      d: {members: [parent, with_parent], state_code: {2026: FL}}
+  output:
+    # Section 414.095(2)(a)4: "A minor child must reside with a parent or
+    # parents, with a relative caretaker" or, as a teen parent with a child, in
+    # an approved setting. Month two is before month nine.
+    fl_tca: [0, 0, 0, 241]
+
+- name: A citizen outside the group does not qualify the person who is left
+  period: 2026-04
+  input:
+    people:
+      undocumented_parent: &undocumented_renter {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}, pre_subsidy_rent: {2026: 12_000}}
+      ssi_child_a: &ssi_child {age: {2026: 8}, receives_ssi: true}
+      ssi_parent: {age: {2026: 32}, receives_ssi: true, pre_subsidy_rent: {2026: 12_000}}
+      undocumented_child: {age: {2026: 8}, immigration_status: {2026: UNDOCUMENTED}}
+      parent_c: &citizen_renter {age: {2026: 32}, pre_subsidy_rent: {2026: 12_000}}
+      ssi_child_c: *ssi_child
+      parent_d: *citizen_renter
+      child_d: {age: {2026: 8}}
+    tax_units:
+      a: {members: [undocumented_parent, ssi_child_a]}
+      b: {members: [ssi_parent, undocumented_child]}
+      c: {members: [parent_c, ssi_child_c]}
+      d: {members: [parent_d, child_d]}
+    spm_units:
+      a: {members: [undocumented_parent, ssi_child_a]}
+      b: {members: [ssi_parent, undocumented_child]}
+      c: {members: [parent_c, ssi_child_c]}
+      d: {members: [parent_d, child_d]}
+    households:
+      a: {members: [undocumented_parent, ssi_child_a], state_code: {2026: FL}}
+      b: {members: [ssi_parent, undocumented_child], state_code: {2026: FL}}
+      c: {members: [parent_c, ssi_child_c], state_code: {2026: FL}}
+      d: {members: [parent_d, child_d], state_code: {2026: FL}}
+  output:
+    # Section 414.095(2)(a)1: "An applicant must be a United States citizen, or a
+    # qualified noncitizen". An SSI recipient is outside the group (rule
+    # 65A-4.208(5)(a), F.A.C.). In a and b the person who is left is neither, so
+    # nobody can get the grant. In c the parent is a citizen: $180 for one.
+    # In d nobody receives SSI: $241 for two.
+    fl_tca: [0, 0, 180, 241]
+
 - name: The Florida school input reaches the age test
   period: 2026-04
   input:
@@ -378,3 +451,235 @@
     # The student's $600 is excluded, so $241 - $0 = $241.
     fl_tca_eligible: true
     fl_tca: 241
+
+- name: A child alone in an SPM unit lives with a parent whom a parent id names in the household
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 36}, person_id: {2026: 1}, ssi: 400}
+      child: {age: {2026: 8}, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      child_of_somebody_elsewhere: {age: {2026: 8}, person_id: {2026: 3}, parent_1_id: {2026: 9}}
+    tax_units:
+      a: {members: [parent, child]}
+      b: {members: [child_of_somebody_elsewhere]}
+    spm_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      alone: {members: [child_of_somebody_elsewhere]}
+    households:
+      a: {members: [parent, child], state_code: {2026: FL}}
+      b: {members: [child_of_somebody_elsewhere], state_code: {2026: FL}}
+  output:
+    # Section 414.095(2)(a)4: "A minor child must reside with a parent or
+    # parents". The parent on SSI is outside the group (rule 65A-4.208(5)(a)). The
+    # child is alone in it, without rent: $95 in Tier III, or $1,140 a year.
+    # The other child has nobody at home.
+    fl_tca: [0, 95, 0]
+
+- name: A family with a child on SSI alone in an SPM unit gets a grant if an adult is left
+  period: 2026-04
+  input:
+    people:
+      parent_a: {age: {2026: 36}, person_id: {2026: 1}}
+      child_a: {age: {2026: 8}, person_id: {2026: 2}, parent_1_id: {2026: 1}, ssi: 400}
+      parent_b: {age: {2026: 36}, ssi: 400}
+      child_b: {age: {2026: 8}, pre_subsidy_rent: {2026: 9_600}}
+      child_c: {age: {2026: 8}, ssi: 400, pre_subsidy_rent: {2026: 9_600}}
+      parent_d: {age: {2026: 36}, person_id: {2026: 1}, ssi: 400}
+      child_d: {age: {2026: 8}, person_id: {2026: 2}, parent_1_id: {2026: 1}, ssi: 400, pre_subsidy_rent: {2026: 9_600}}
+      parent_e: {age: {2026: 36}, person_id: {2026: 1}, child_support_received: {2026: 2_400}, pre_subsidy_rent: {2026: 9_600}}
+      child_e: {age: {2026: 8}, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      ssi_child_e: {age: {2026: 5}, person_id: {2026: 3}, parent_1_id: {2026: 1}, ssi: 400}
+    tax_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+      c: {members: [child_c]}
+      d: {members: [parent_d, child_d]}
+      e: {members: [parent_e, child_e, ssi_child_e]}
+    spm_units:
+      a_parent_a: {members: [parent_a]}
+      a_child_a: {members: [child_a]}
+      b_parent_b: {members: [parent_b]}
+      b_child_b: {members: [child_b]}
+      c: {members: [child_c]}
+      d_parent_d: {members: [parent_d]}
+      d_child_d: {members: [child_d]}
+      e_parent_e: {members: [parent_e, ssi_child_e]}
+      e_child_e: {members: [child_e]}
+    households:
+      a: {members: [parent_a, child_a], state_code: {2026: FL}}
+      b: {members: [parent_b, child_b], state_code: {2026: FL}}
+      c: {members: [child_c], state_code: {2026: FL}}
+      d: {members: [parent_d, child_d], state_code: {2026: FL}}
+      e: {members: [parent_e, child_e, ssi_child_e], state_code: {2026: FL}}
+  output:
+    # a: the parent may get TCA because the only child receives SSI (DCF 2220.0409):
+    # $95 without rent, or $1,140 a year. The parent id puts both into one group, which
+    # is in the child's SPM unit.
+    # b: without a parent id, the adult can be the parent. A parent on SSI is
+    # outside the group, so the child gets $180.
+    # c: nobody else lives in the home.
+    # d: everybody in the home gets SSI, so nobody is left to pay for.
+    # e: parent ids show that the child of 8 belongs to the parent, so there is one
+    # grant. The $2,400 / 12 = $200 in support counts: $241 - $200 = $41. By law, that
+    # is right if it is for the child of 8, and $241 if it is for the child on SSI.
+    fl_tca: [0, 95, 0, 180, 0, 0, 0, 41, 0]
+
+- name: Children on SSI who share an SPM unit without an adult are not in the group
+  period: 2026-04
+  input:
+    people:
+      parent_a: &parent_aged_36 {age: {2026: 36}}
+      child_a: &renter_aged_8_on_ssi {age: {2026: 8}, ssi: 400, pre_subsidy_rent: {2026: 9_600}}
+      sister_a: &sister_aged_10 {age: {2026: 10}}
+      parent_b: *parent_aged_36
+      child_b: *renter_aged_8_on_ssi
+      sister_b: &sister_on_ssi {age: {2026: 10}, ssi: 400}
+      parent_c: {age: {2026: 36}, person_id: {2026: 1}}
+      child_c:
+        <<: *renter_aged_8_on_ssi
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+      sister_c:
+        <<: *sister_on_ssi
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+      parent_d: {age: {2026: 36}, ssi: 400}
+      child_d: *renter_aged_8_on_ssi
+      sister_d: *sister_on_ssi
+      mother_e: {age: {2026: 17}, person_id: {2026: 1}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, pre_subsidy_rent: {2026: 9_600}}
+      baby_e: {age: {2026: 1}, person_id: {2026: 2}, parent_1_id: {2026: 1}, ssi: 400}
+    tax_units:
+      a: {members: [parent_a, child_a, sister_a]}
+      b: {members: [parent_b, child_b, sister_b]}
+      c: {members: [parent_c, child_c, sister_c]}
+      d: {members: [parent_d, child_d, sister_d]}
+      e: {members: [mother_e, baby_e]}
+    spm_units:
+      a_parent: {members: [parent_a]}
+      a_child: {members: [child_a, sister_a]}
+      b_parent: {members: [parent_b]}
+      b_child: {members: [child_b, sister_b]}
+      c_parent: {members: [parent_c]}
+      c_child: {members: [child_c, sister_c]}
+      d_parent: {members: [parent_d]}
+      d_child: {members: [child_d, sister_d]}
+      e: {members: [mother_e, baby_e]}
+    households:
+      a: {members: [parent_a, child_a, sister_a], state_code: {2026: FL}}
+      b: {members: [parent_b, child_b, sister_b], state_code: {2026: FL}}
+      c: {members: [parent_c, child_c, sister_c], state_code: {2026: FL}}
+      d: {members: [parent_d, child_d, sister_d], state_code: {2026: FL}}
+      e: {members: [mother_e, baby_e], state_code: {2026: FL}}
+  output:
+    # In each home, the first amount is the parent's and the second the children's.
+    # a: nothing says who the adult is, so the model has one group for an SPM unit:
+    # $180 for the sister of 10. By law $241 for her and the adult, if that is a parent.
+    # b, c: both children get SSI, so by law the parent gets $180. In b nothing says that
+    # the adult is a parent, and nobody is left in the children's SPM unit. In c the
+    # parent ids do.
+    # d: everybody in the home gets SSI, so nobody is left to pay for.
+    # e: the mother of 17 has no other home, and her baby on SSI is left out: $180.
+    fl_tca: [0, 180, 0, 0, 0, 180, 0, 0, 180]
+
+- name: A child and a young parent in two SPM units have one group if parent ids link them
+  period: 2026-04
+  input:
+    people:
+      student_a: {age: {2026: 18}, person_id: {2026: 1}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, pre_subsidy_rent: {2026: 9_600}}
+      baby_a: {age: {2026: 1}, person_id: {2026: 2}, parent_1_id: {2026: 1}, ssi: 400, child_support_received: {2026: 1_080}}
+      wife_b: {age: {2026: 23}, person_id: {2026: 1}}
+      husband_b: {age: {2026: 18}, person_id: {2026: 2}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}}
+      baby_b: {age: {2026: 0}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+      other_parent_c: {age: {2026: 29}, own_children_in_household: {2026: 1}}
+      mother_c: {age: {2026: 18}, own_children_in_household: {2026: 1}, is_full_time_student: {2026: false}}
+      child_c: {age: {2026: 3}, ssi: 400}
+      grandmother_d: {age: {2026: 44}, own_children_in_household: {2026: 1}, pre_subsidy_rent: {2026: 9_600}}
+      mother_d: {age: {2026: 17}, own_children_in_household: {2026: 1}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, ssi: 400, child_support_received: {2026: 3_600}}
+      baby_d: {age: {2026: 1}, survivor_benefits: {2026: 300}}
+      other_parent_e: {age: {2026: 22}, person_id: {2026: 1}}
+      student_e: {age: {2026: 18}, person_id: {2026: 2}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, employment_income_before_lsr: {2026: 3_480}}
+      child_e: {age: {2026: 3}, person_id: {2026: 3}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}, ssi: 400, pre_subsidy_rent: {2026: 9_600}}
+      student_f: {age: {2026: 17}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, pre_subsidy_rent: {2026: 9_600}}
+      baby_f: {age: {2026: 1}, ssi: 400}
+    marital_units:
+      a_student: {members: [student_a]}
+      a_baby: {members: [baby_a]}
+      b_couple: {members: [wife_b, husband_b]}
+      b_baby: {members: [baby_b]}
+      c_other_parent: {members: [other_parent_c]}
+      c_mother: {members: [mother_c]}
+      c_child: {members: [child_c]}
+      d_grandmother: {members: [grandmother_d]}
+      d_mother: {members: [mother_d]}
+      d_baby: {members: [baby_d]}
+      e_other_parent: {members: [other_parent_e]}
+      e_student: {members: [student_e]}
+      e_child: {members: [child_e]}
+      f_student: {members: [student_f]}
+      f_baby: {members: [baby_f]}
+    tax_units:
+      a: {members: [student_a, baby_a]}
+      b: {members: [wife_b, husband_b, baby_b]}
+      c: {members: [other_parent_c, mother_c, child_c]}
+      d: {members: [grandmother_d, mother_d, baby_d]}
+      e_other_parent: {members: [other_parent_e]}
+      e_student: {members: [student_e, child_e]}
+      f: {members: [student_f, baby_f]}
+    spm_units:
+      a_student: {members: [student_a]}
+      a_baby: {members: [baby_a]}
+      b_parents: {members: [wife_b, husband_b]}
+      b_baby: {members: [baby_b]}
+      c_other_parent: {members: [other_parent_c]}
+      c_mother: {members: [mother_c, child_c]}
+      d_mother: {members: [grandmother_d, mother_d]}
+      d_baby: {members: [baby_d]}
+      e_parents: {members: [other_parent_e, student_e]}
+      e_child: {members: [child_e]}
+      f: {members: [student_f, baby_f]}
+    households:
+      a: {members: [student_a, baby_a], state_code: {2026: FL}}
+      b: {members: [wife_b, husband_b, baby_b], state_code: {2026: FL}}
+      c: {members: [other_parent_c, mother_c, child_c], state_code: {2026: FL}}
+      d: {members: [grandmother_d, mother_d, baby_d], state_code: {2026: FL}}
+      e: {members: [other_parent_e, student_e, child_e], state_code: {2026: FL}}
+      f: {members: [student_f, baby_f], state_code: {2026: FL}}
+  output:
+    # Parent ids put the families of a, b and e together. Those of c and d have none, so
+    # the model has one group for an SPM unit.
+    # a: $180 for the student. The baby on SSI is left out, and so is the baby's support.
+    # b: $198 for all three.
+    # c: $95 for the mother. The child on SSI isn't in the group. By law, $158 for the
+    # two parents.
+    # d: $3,600 / 12 = $300 in support is above the $180 for one. $95 - $300 / 12 = $70
+    # for the baby. By law, $0 if the support is for the baby.
+    # e: the child gets SSI. The student is a parent, so the wages count:
+    # $241 - ($290 - $200) / 2 = $196 for the parents.
+    # f: one SPM unit. The baby on SSI is left out: $180 for the student.
+    fl_tca: [180, 0, 0, 198, 0, 95, 0, 70, 196, 0, 180]
+
+- name: Wages of a parent in another SPM unit count if a parent id names the parent
+  period: 2026
+  input:
+    people:
+      parent: {age: {2026: 40}, person_id: {2026: 1}, employment_income_before_lsr: {2026: 12_000}}
+      child:
+        age: {2026: 17}
+        monthly_age: {2026-03: 17, 2026-04: 18}
+        social_security_birth_day: {2026: 17}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+        pre_subsidy_rent: {2026: 9_600}
+    tax_units:
+      a: {members: [parent, child]}
+    spm_units:
+      a_parent: {members: [parent]}
+      a_child: {members: [child]}
+    households:
+      a: {members: [parent, child], state_code: {2026: FL}}
+  output:
+    # The parent's $1,000 a month in wages is above the $241 for two, so there is no
+    # grant through March. In the month of the birthday the parent id no longer puts the
+    # two together, and a child alone in an SPM unit gets nothing in that month.
+    fl_tca: {2026-03: [0, 0], 2026-04: [0, 0]}

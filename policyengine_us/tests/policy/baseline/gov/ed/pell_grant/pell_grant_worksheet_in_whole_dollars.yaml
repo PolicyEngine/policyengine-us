@@ -1,0 +1,26 @@
+- name: The Tax Table gives the return in cents and the one in whole dollars the same tax or not
+  period: 2024
+  input:
+    employment_income:
+      2022: [32_099.75, 32_100, 33_000.40, 32_099.60, 32_099.40, 32_099.75]
+      2024: [32_099.75, 32_100, 33_000.40, 32_099.60, 32_099.40, 32_099.75]
+    taxable_interest_income:
+      2022: [0, 0, 0, 49.60, 0, 0]
+      2024: [0, 0, 0, 49.60, 0, 0]
+    pell_grant_uses_second_preceding_tax_year: [true, true, true, true, true, false]
+  output:
+    # Less 12,950. Rows start at 19,150, 19,200 and 20,050.
+    # 19,149.75 or 19,150: two rows. 19,150 and 20,050.40: one row.
+    # 32,099.60 + 49.60 gives 19,199.20. In whole dollars, 32,100 + 50 gives 19,200.
+    # 19,149.40 or 19,149: one row.
+    pell_grant_worksheet_in_whole_dollars: [false, true, true, false, true, false]
+
+- name: A taxable income entered from the return has one row
+  period: 2024
+  input:
+    taxable_income: {2022: [19_149.75, 19_150], 2024: [19_149.75, 19_150]}
+    pell_grant_uses_second_preceding_tax_year: [true, true]
+  output:
+    # Printed amounts for the rows from 19,100 and 19,150.
+    pell_grant_worksheet_in_whole_dollars: [true, true]
+    pell_grant_head_income_tax_paid: [2_090, 2_096]

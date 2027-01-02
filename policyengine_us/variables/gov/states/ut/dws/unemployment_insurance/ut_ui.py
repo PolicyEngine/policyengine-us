@@ -24,13 +24,13 @@ class ut_ui(Variable):
     in the preceding benefit year must also meet the test for a later benefit
     year below.
 
-    Years: parameters are read on January 1. DWS publishes the maximum weekly
-    benefit and the monetary requirement for benefit years beginning January
-    1 through December 31, and both start on January 1, 2026, so the model
-    covers benefit years from 2026 and holds neither amount for earlier
-    years. DWS had not published its 2027 benefit schedule by December 10,
-    2026, so 2027 and later runs carry the 2026 maximum ($806) and monetary
-    requirement ($5,500) forward. DWS's published 2027 taxable wage base of
+    Years: DWS publishes the maximum weekly benefit and the monetary
+    requirement for benefit years beginning January 1 through December 31. The
+    model has both from 2014 on and reads them for the year in which the claim
+    took effect. Everything else is read on January 1. DWS had not published its
+    2027 benefit schedule by December 10, 2026, so 2027 and later runs carry the
+    2026 maximum ($806) and monetary requirement ($5,500) forward. DWS's
+    published 2027 taxable wage base of
     $52,700 (75% of the insured average fiscal year wage, § 35A-4-208(2))
     implies a 2027 requirement of $5,700 under § 35A-4-201(16).
 
@@ -90,11 +90,14 @@ class ut_ui(Variable):
       it, unless the claim itself was canceled (R994-403-102a(2)).
     - Weekly benefit amounts: the model compares the prior amount entered with
       the new one it computes. Enter the full prior amount, before any cut for
-      earnings. If you leave it at zero, the model uses the new amount. That is
-      the model's choice, and it can make the test too strict but never too
-      easy. If the state corrected an amount, enter the corrected one, or the
-      corrected wages behind the new one; the law does not settle that case, so
-      this is also the model's choice.
+      earnings. If you leave it at zero, the model uses the lower of the new amount
+      and the highest maximum in force from 2013 to 52 weeks before this claim
+      began, the latest day on which the earlier one can have begun. That is the
+      model's choice. With the right start day it can make the test too strict
+      but not too easy. If the state corrected an
+      amount, enter the corrected one, or the corrected wages behind the new
+      one; the law does not settle that case, so this is also the model's
+      choice.
     - Pensions: a pension from a base-period employer, but not Social Security,
       lowers the weekly benefit amount itself (§ 35A-4-401(2)(c)-(d)). The
       model does not lower the new amount, so the test can be too strict for
@@ -166,8 +169,26 @@ class ut_ui(Variable):
       describing the same claim.
 
     Claims that continue past January 1, and later claims. Each calendar year
-    is worked out on its own. The model charges a new waiting week and gives a
-    new maximum benefit in each one, whatever the claim has already used.
+    is worked out on its own, but a claim has one waiting week and one maximum
+    benefit.
+    - For a claim that began last year, enter its start day, as explained under
+      the amounts fixed when a claim takes effect, and what it was paid before
+      January 1 in unemployment_insurance_benefits_already_paid. The model takes
+      that off the maximum benefit, and charges no second waiting week if it is
+      above zero.
+    - If no amount is entered, the model uses its own benefit for last year, if
+      that year has the claim's start day and weeks_unemployed. A week out of work
+      for which the claim could be paid then also shows that the waiting week was
+      served. Enter an earlier paid benefit year, and the pay since, for both
+      years. If last year leaves it out, the model takes the claim to have met
+      the test for a later benefit year then.
+    - Someone who lived in another state last year needs the amount entered: the
+      model works out Utah benefits only for a year with Utah as the state. So
+      does a claim from 2014 in 2015, the first year that the model computes.
+    - If neither is entered, the model charges a waiting week and gives the whole
+      maximum benefit, which can be too little or too much. Zero as the amount
+      paid doesn't show whether the waiting week was served. Then the model
+      charges one, unless last year's weeks show it.
     - The claim history carries over: a later year without its own values keeps
       the last ones entered, in the same dollars. For a continuing claim, keep
       describing the same earlier year, add covered pay earned since the entry
@@ -195,20 +216,14 @@ class ut_ui(Variable):
       alternate one that ends September 30, 2026.
 
     Amounts fixed when a claim takes effect. The maximum and the monetary
-    requirement belong to the year the claim takes effect, but the model uses
-    the simulated year's.
-    - A claim that began in 2025, for its weeks in 2026: the model uses the
-      $806 maximum instead of the 2025 schedule's $777, so with high-quarter
-      wages of $20,358 or more its weekly benefit amount is up to $29 too high.
-      It also applies the $5,500 requirement instead of 2025's, which the model
-      does not hold.
-    - A claim that began in 2026, for its weeks in 2027: no error while 2027
-      carries the 2026 amounts. Once 2027 has its own, the model will wrongly
-      refuse base-period wages from $5,500 up to the 2027 requirement, and can
-      set too high a weekly benefit amount from high-quarter wages of $21,112
-      on.
-    - A maximum that is too high raises the test for a later benefit year only
-      if the prior amount is above the right maximum or left at zero.
+    requirement belong to the year the claim takes effect. For a claim that
+    began last year, enter unemployment_insurance_benefit_year_start_day as a
+    negative number of days before January 1. For example, a claim from November
+    2, 2025 has day -60 in 2026: it keeps 2025's maximum of $777 and requirement
+    of $5,300. A start day doesn't carry over, so enter it for each year. Without
+    one the model takes the claim to begin in the simulated year. Then a claim
+    from 2025, in 2026, can get up to $29 a week too much, or be refused for
+    wages from $5,300 up to $5,500.
 
     Maximum weekly benefit: the DWS FAQ says claimants receive up to $801 for
     new claims effective on or after January 1, 2026, while the dated January
@@ -232,7 +247,7 @@ class ut_ui(Variable):
     and income-tax withholding from payments, which do not change the benefit.
     Utah has no dependents' allowance or unemployment-rate duration schedule.
     The annual insured-wage computation behind the maximum is represented by
-    the published 2026 amount.
+    the published amounts.
 
     Microsimulation limitation: claim-specific wage, quarter, earnings, weeks
     and claim-history inputs default to zero or false and are not imputed, so
@@ -273,9 +288,13 @@ class ut_ui(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.ut.dws.unemployment_insurance
-        weeks_paid = max_(person("weeks_unemployed", period) - p.waiting_weeks, 0)
-        return min_(
-            person("ut_ui_weekly_payable", period) * weeks_paid,
-            person("ut_ui_maximum_benefit_amount", period),
-        )
+        weekly_payable = person("ut_ui_weekly_payable", period)
+        # The maximum is a total for the benefit year, so what the claim was paid before
+        # this year comes off it.
+        maximum_benefit_amount = person("ut_ui_maximum_benefit_amount", period)
+        already_paid = person("ut_ui_benefits_already_paid", period)
+        left_to_pay = max_(maximum_benefit_amount - already_paid, 0)
+        weeks_unemployed = person("weeks_unemployed", period)
+        waiting_weeks = person("ut_ui_waiting_weeks", period)
+        weeks_paid = max_(weeks_unemployed - waiting_weeks, 0)
+        return min_(weekly_payable * weeks_paid, left_to_pay)

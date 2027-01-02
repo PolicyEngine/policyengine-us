@@ -131,17 +131,22 @@ def _pin_2020_irc(tbs):
         tbs.parameters.gov.irs.gross_income.dependent_care_assistance_programs
     )
     _pin_pre_arpa_eitc(tbs)
-    for subtree in (
-        credits.ctc,
-        credits.cdcc,
-        dependent_care_assistance,
-    ):
-        for param in subtree.get_descendants():
-            if isinstance(param, Parameter):
-                try:
-                    param.update(start=start, stop=stop, value=param(pin_date))
-                except Exception:
-                    pass
+    pinned = [
+        (param, pin_date)
+        for subtree in (credits.ctc, credits.cdcc, dependent_care_assistance)
+        for param in subtree.get_descendants()
+        if isinstance(param, Parameter)
+    ]
+    # The worksheet recomputes the credit "using 2021 information", so the
+    # federal choice of 2019 earnings, which began in 2020, does not apply: take
+    # the value from before it. New York's recomputation keeps the choice (2021
+    # Form IT-215 instructions, lines 6 and 8).
+    pinned.append((credits.eitc.election_year, instant("2019-01-01")))
+    for param, date in pinned:
+        try:
+            param.update(start=start, stop=stop, value=param(date))
+        except Exception:
+            pass
     # ARPA added the CDCC to the list of refundable credits in 2021; restore the
     # 2020 membership so the recomputed CDCC is non-refundable (limited by tax).
     try:

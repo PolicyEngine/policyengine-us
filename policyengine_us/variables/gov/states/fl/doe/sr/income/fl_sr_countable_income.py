@@ -1,4 +1,36 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.fl.doe.sr.eligibility.fl_sr_child_only_unit import (
+    child_only_members,
+)
+
+
+def definition(person, source):
+    """Return the variable that holds a source."""
+    return person.entity.get_variable(source)
+
+
+def whole_cents(person, source, period):
+    """Return each person's yearly amount of a source in whole cents, in 64 bits.
+
+    Storing an amount in 32 bits moves it a fraction of a cent. Counting whole
+    cents keeps these errors from adding up across sources and people.
+    """
+    stored = person(source, period)
+    cents = np.round(stored.astype(np.float64), 2)
+    # From $131,072 two cents can share a stored amount: count the lower one.
+    lower = cents - 0.01
+    cents = where(lower.astype(np.float32) == stored, lower, cents)
+    parts = definition(person, source).adds
+    if not isinstance(parts, list) or has_input_for_period(
+        person.simulation, source, period
+    ):
+        return cents
+    # The model adds the parts of a source, such as taxable and tax-exempt
+    # pensions, in 32 bits, which can move the sum by a cent. Add their cents.
+    total = sum(whole_cents(person, part, period) for part in parts)
+    # Keep the stored amount if it isn't the sum of the parts, as when a reform
+    # abolishes a source.
+    return where(np.abs(total - stored) < 0.1, total, cents)
 
 
 class fl_sr_countable_income(Variable):
@@ -14,10 +46,8 @@ class fl_sr_countable_income(Variable):
         "https://flrules.elaws.us/fac/6m-4.200",
     )
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Preserve the family total for the sliding fee scale and direct inputs.
-        self.dtype = np.dtype(np.float64)
+    # Preserve the family total for the sliding fee scale and direct inputs.
+    dtype = np.float64
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.fl.doe.sr.income
@@ -26,6 +56,10 @@ class fl_sr_countable_income(Variable):
         # Fla. Stat. 1002.81(7) counts gross income from adults and excludes
         # earnings of students who meet both enrollment requirements.
         is_adult = ~person("is_child", period.this_year)
+        placed, count = child_only_members(spm_unit, period, parameters)
+        family_adult = is_adult & spm_unit.project(count == 0)
+        temporary = person("fl_sr_temporary_overtime", period.this_year)
+        overtime = max_(np.round(temporary.astype(np.float64), 2), 0)
         enrollment = person("fl_sr_school_enrollment", period)
         school = enrollment.possible_values
         is_disabled = person("is_disabled", period.this_year)
@@ -40,12 +74,16 @@ class fl_sr_countable_income(Variable):
         # such as SSI specific to the month being tested.
         annual_income = np.zeros(person.count, dtype=np.float64)
         for source in sources:
-            yearly = person.entity.get_variable(source).definition_period == YEAR
-            amount = person(source, period.this_year if yearly else period).astype(
-                np.float64
-            )
-            if not yearly:
-                amount = amount * MONTHS_IN_YEAR
+            if definition(person, source).definition_period == YEAR:
+                amount = whole_cents(person, source, period.this_year)
+            else:
+                monthly_amount = person(source, period).astype(np.float64)
+                amount = np.round(monthly_amount * MONTHS_IN_YEAR, 2)
             exclude_for_student = qualifying_student & (source in earned_sources)
-            annual_income += where(is_adult & ~exclude_for_student, amount, 0)
+            if source == "miscellaneous_income":
+                amount = max_(amount, 0)
+            elif source == "employment_income":
+                amount = amount - min_(max_(amount, 0), overtime)
+            counted = placed | (family_adult & ~exclude_for_student)
+            annual_income += where(counted, amount, 0)
         return spm_unit.sum(annual_income) / MONTHS_IN_YEAR

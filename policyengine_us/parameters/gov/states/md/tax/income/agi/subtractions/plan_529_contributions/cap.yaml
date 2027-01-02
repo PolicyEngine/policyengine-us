@@ -1,4 +1,8 @@
-description: Maryland caps the subtraction for 529 education savings plan contributions at this amount per beneficiary.
+description: >-
+  Maryland limits the 529 subtraction for each contributor and beneficiary.
+  Each spouse has a separate limit on a joint return. The joint amount
+  estimates both spouses' limits when only a return total and one count
+  of beneficiaries are available.
 metadata:
   propagate_metadata_to_children: true
   label: Maryland 529 plan contribution subtraction cap
@@ -7,18 +11,23 @@ metadata:
   breakdown:
   - filing_status
   reference:
-  - title: Maryland Tax-General Article § 10-208(p)
-    href: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-208&enession=2024RS
-  - title: Maryland 2025 Resident Tax Forms and Instructions - Subtractions
-    href: https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=15
+  - title: Maryland Tax-General Article § 10-208(o)(3)
+    href: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-208
+  - title: Maryland 2016 Chapter 197, sections 1 and 2
+    href: https://mgaleg.maryland.gov/2016RS/Chapters_noln/CH_197_sb0374t.pdf#page=2
+  - title: Maryland 2025 Resident Tax Forms and Instructions, subtraction code xb
+    href: https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=17
 
+# Preserve the previous model's estimates for 2015. Chapter 197 applies
+# after 2015. The earlier statutory limits have not been verified.
 JOINT:
-  2021-01-01: 5_000
+  2015-01-01: 5_000
 SURVIVING_SPOUSE:
-  2021-01-01: 5_000
+  2015-01-01: 5_000
+  2016-01-01: 2_500
 SINGLE:
-  2021-01-01: 2_500
+  2015-01-01: 2_500
 HEAD_OF_HOUSEHOLD:
-  2021-01-01: 2_500
+  2015-01-01: 2_500
 SEPARATE:
-  2021-01-01: 2_500
+  2015-01-01: 2_500

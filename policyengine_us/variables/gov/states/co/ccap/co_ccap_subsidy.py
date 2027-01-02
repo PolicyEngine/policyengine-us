@@ -19,8 +19,8 @@ class co_ccap_subsidy(Variable):
         # county rate for that child's care (3.125(FFF), 3.130), less the
         # parent fee, which pays the first dollars (3.124(K)) and never
         # exceeds the reimbursement (3.124(L)). The eligibility proxy covers
-        # age, custody, care needs and active authorization. Colorado also
-        # requires citizenship or legal residence.
+        # age, custody, care needs, citizenship or legal residence, and active
+        # authorization.
         reimbursement = spm_unit("co_ccap_reimbursement", period)
         parent_fee = spm_unit("co_ccap_capped_parent_fee", period)
         return max_(reimbursement - parent_fee, 0)

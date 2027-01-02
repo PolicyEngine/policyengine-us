@@ -1,0 +1,13 @@
+description: Arizona applies the full payment standard to child-only grants regardless of shelter costs under the Temporary Assistance for Needy Families program.
+values:
+  # Preserve earlier practice until the effective date of the amended rule.
+  1997-08-01: false
+  2010-07-01: true
+
+metadata:
+  unit: bool
+  period: year
+  label: Arizona TANF full child-only payment standard
+  reference:
+    - title: "A.A.C. R6-12-705(A)(4)-(5) and historical note #page 33-34"
+      href: https://apps.azsos.gov/public_services/Title_06/6-12.pdf#page=33

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person.alimony_agreement_adopts_repeal import (
+    alimony_under_old_rules,
+)
 
 
 class taxable_alimony_income(Variable):
@@ -6,15 +9,14 @@ class taxable_alimony_income(Variable):
     entity = Person
     label = "Taxable alimony income"
     unit = USD
-    documentation = "Alimony income included in gross income, for divorces executed before the TCJA cutoff year."
+    documentation = (
+        "Alimony from a pre-2019 agreement is taxable unless a post-2018 "
+        "modification expressly adopts the repeal."
+    )
     definition_period = YEAR
     reference = "https://www.irs.gov/taxtopics/tc452"
 
     def formula(person, period, parameters):
         alimony_income = person("alimony_income", period)
-        divorce_year = person("divorce_year", period)
-        p = parameters(period).gov.irs.ald.alimony_expense
-        # Mirror the payer-side deduction: alimony from divorces before the TCJA
-        # cutoff (2019) is taxable to the recipient; later divorces are not.
-        taxable = p.divorce_year_threshold.calc(divorce_year)
+        taxable = alimony_under_old_rules(person, period, parameters)
         return alimony_income * taxable

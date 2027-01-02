@@ -16,3 +16,6 @@ class bond_assets(Variable):
         "https://secure.ssa.gov/poms.nsf/lnx/0501140240",
         "https://secure.ssa.gov/poms.nsf/lnx/0501140250",
     )
+
+    # Preserve cents in asset balances around million-dollar limits.
+    dtype = np.float64

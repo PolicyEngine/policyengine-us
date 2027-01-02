@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.income._apply_medicaid_optional_senior_or_disabled_exclusions import (
     _apply_medicaid_optional_senior_or_disabled_exclusions,
 )
+from policyengine_us.variables.gov.hhs.medicaid.income._applies_ssi_support_rule import (
+    applies_ssi_support_rule,
+)
 from policyengine_us.variables.gov.hhs.medicaid.income.deemed.from_ineligible_parent._medicaid_parental_deeming import (
     medicaid_deeming_age,
     medicaid_parental_deeming_children,
@@ -24,9 +27,15 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_student_exclu
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_is_married,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._deeming_parents import (
+    _deeming_parents,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._parent_pool import (
-    _spouse_filing_elsewhere,
+    _deeming_ended,
     _with_spouse_unit,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._parent_support_paid import (
+    support_paid_from_income,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._ssi_parental_child_allocation_scope import (
     ssi_parental_child_allocation_total,
@@ -46,12 +55,13 @@ class medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligibl
     definition_period = MONTH
     reference = (
         "https://www.ecfr.gov/current/title-20/section-416.1165",
+        "https://www.ecfr.gov/current/title-20/section-416.1161#p-416.1161(a)(10)",
         "https://www.govinfo.gov/link/uscode/42/1396b",
         "https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/0805-000-00/0805-020-00/0805-020-15/",
         "https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396a.htm",
         "https://www.ecfr.gov/current/title-42/section-435.601#p-435.601(d)(2)",
         "https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/0805-000-00/0805-020-00/0805-020-05-definition-of-living-with-a-parent/",
-        # PDF pages 57, 83, 87, 90, 96
+        # PDF pages 57, 65, 83, 87, 90, 96
         "https://www.dmas.virginia.gov/media/mghpujpo/m05-1-1-26.pdf#page=57",
     )
 
@@ -75,16 +85,42 @@ class medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligibl
         tax_unit = person.tax_unit
         # A deeming spouse who files in another tax unit joins the pool, as in
         # SSI's parental deeming.
-        spouse, spouse_files_elsewhere = _spouse_filing_elsewhere(
-            person, period, ineligible_parent
+        ineligible_parent, spouse, spouse_files_elsewhere, parental_allowance, left = (
+            _deeming_parents(
+                person,
+                period,
+                parameters,
+                ineligible_parent,
+                eligible_child,
+                add(tax_unit, period, ["ssi_ineligible_parent_allocation"]),
+            )
         )
         spouse_files_elsewhere = spouse_files_elsewhere & ~virginia
+        eligible_child = eligible_child & ~_deeming_ended(
+            person, period, spouse_files_elsewhere
+        )
         earned = ssi_earned_in_month(person, period)
         # A state that counts the interest and dividends SSI excludes counts
         # a parent's too. Connecticut deems "the deemor's gross unearned
         # income" (UPM 5020.70), which UPM 5020.75 C applies to medical
         # assistance.
         unearned = person("medicaid_senior_or_disabled_unearned_income", period)
+        # 20 CFR 416.1161(a)(10): leave out the support each parent pays, as
+        # SSI and Virginia (M0530.020 B.4) do.
+        support_from_unearned, support_from_earned = support_paid_from_income(
+            person,
+            period,
+            unearned,
+            earned,
+            applies_ssi_support_rule(person, period, ["VA"]),
+        )
+        unearned = unearned - support_from_unearned
+        earned = earned - support_from_earned
+
+        def student_earned(month):
+            return max_(
+                0, person("ssi_student_earned_income", month) - support_from_earned
+            )
 
         def parent_total(values):
             return eligible_child * tax_unit.sum(
@@ -109,7 +145,7 @@ class medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligibl
             person,
             period,
             parameters,
-            lambda month: parent_total(person("ssi_student_earned_income", month)),
+            lambda month: parent_total(student_earned(month)),
             family_budget=True,
             deemor=True,
             pool_any=pool_any,
@@ -155,7 +191,7 @@ class medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligibl
         # The allocation total already reaches the children of a parent's
         # spouse who files in another tax unit.
         child_allocations = eligible_child * ssi_parental_child_allocation_total(
-            person, period, eligible_child, allocations
+            person, period, eligible_child, allocations, left
         )
         # Missouri and Virginia base the allowance on the number of deeming
         # parents (MHABD 0805.020.15, M0530.302 and M0530.303).
@@ -177,9 +213,7 @@ class medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligibl
                 person,
                 period,
                 parameters,
-                lambda month: va_parent_total(
-                    rows, person("ssi_student_earned_income", month)
-                ),
+                lambda month: va_parent_total(rows, student_earned(month)),
                 family_budget=True,
                 deemor=True,
             )
@@ -216,7 +250,6 @@ class medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligibl
             annual_input(person, period, "ssi_ineligible_parent_allocation") is None
         ):
             use_state_allowance = missouri | virginia
-        parental_allowance = add(tax_unit, period, ["ssi_ineligible_parent_allocation"])
         parental_allocations = eligible_child * where(
             use_state_allowance, state_allowance, parental_allowance
         )

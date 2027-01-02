@@ -1055,3 +1055,1186 @@
     # gives the elderly limit at 14,001-15,000 (137): 112.50. Under line 7 the
     # non-elderly limit at 14,001-15,000 (47) would bind instead.
     ny_real_property_tax_credit: 112.5
+
+# IT-214-I 2025 page 1 applies the $85,000 ceiling to current full market
+# value of all owned real property, rather than its assessed value or equity.
+- name: Case 38, full property market value exactly at the limit qualifies.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+        assessed_property_value: 100_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        ny_real_property_tax_credit_property_market_value: 85_000
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    # $500 exceeds $2,000 x 3.5%; Table A's $0-$3,000 band pays $375.
+    ny_real_property_tax_credit: 375
+
+- name: Case 39, low assessed value does not rescue market value above the limit.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+        assessed_property_value: 40_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        ny_real_property_tax_credit_property_market_value: 85_001
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    ny_real_property_tax_credit: 0
+
+- name: Case 40, other owned property counts in addition to the primary residence.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+        primary_residence_value: 60_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        # $60,000 home plus a distinct $30,000 parcel of land.
+        ny_real_property_tax_credit_property_market_value: 90_000
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    ny_real_property_tax_credit: 0
+
+- name: Case 41, a co-owner uses the full property value before ownership proration.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+        # A $50,000 share of a property whose full market value is $100,000.
+        primary_residence_value: 50_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        ny_real_property_tax_credit_property_market_value: 100_000
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    ny_real_property_tax_credit: 0
+
+- name: Case 42, a renter remains subject to the value of other owned property.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 71
+        employment_income: 2_000
+        rent: 4_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        ny_real_property_tax_credit_property_market_value: 85_001
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    ny_real_property_tax_credit: 0
+
+- name: Case 43, an assetless renter can explicitly supply zero owned property value.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 71
+        employment_income: 2_000
+        rent: 4_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        ny_real_property_tax_credit_property_market_value: 0
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    # $4,000/12 is below $450 and its 25% tax equivalent exceeds $70.
+    ny_real_property_tax_credit: 375
+
+# IT-214-I (2025), physical page 1: current market value of all owned real
+# property must be $85,000 or less. Known primary-home ownership shares are a
+# lower bound, not a substitute for the required full-property total. The
+# Person input contract is documented in assessed_property_value.py.
+# Positive controls use IT-214 (2025), physical page 3: income $2,000 gives
+# a 3.5% threshold ($70), exceeded by $500 taxes, and elderly Table A pays $375.
+- name: Case 44, supplied over-limit primary home blocks an omitted property total.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+        primary_residence_value: 400_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    ny_real_property_tax_credit: 0
+
+- name: Case 45, supplied primary-home value one dollar below the limit preserves the credit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+        primary_residence_value: 84_999
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    ny_real_property_tax_credit: 375
+
+- name: Case 46, supplied primary-home value exactly at the limit preserves the credit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+        primary_residence_value: 85_000
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    ny_real_property_tax_credit: 375
+
+- name: Case 47, supplied primary-home value one dollar above the limit blocks the credit.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+        primary_residence_value: 85_001
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    ny_real_property_tax_credit: 0
+
+- name: Case 48, joint filers each report an $85,000 share without a total.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+        primary_residence_value: 85_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person2:
+        age: 70
+        primary_residence_value: 85_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NY
+  output:
+    # $85,000 + $85,000 = $170,000, above the $85,000 limit.
+    ny_real_property_tax_credit: 0
+
+- name: Case 49, distinct properties exceed the limit without a reported total.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+        primary_residence_value: 40_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person2:
+        age: 70
+        primary_residence_value: 45_001
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NY
+  output:
+    # The distinct properties total $40,000 + $45,001 = $85,001.
+    ny_real_property_tax_credit: 0
+
+- name: New York joint filers report unequal shares of one home above the limit
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+        primary_residence_value: 42_500
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person2:
+        age: 70
+        primary_residence_value: 42_501
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NY
+  output:
+    # The two reported shares total $42,500 + $42,501 = $85,001.
+    ny_real_property_tax_credit: 0
+
+- name: Case 50, a nonclaimant dependent's property does not disqualify the claimant.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+        primary_residence_value: 60_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person2:
+        age: 20
+        primary_residence_value: 400_000
+        is_tax_unit_dependent: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NY
+  output:
+    # The value ceiling concerns the claimant's property, not a dependent's.
+    ny_real_property_tax_credit: 375
+
+- name: Case 51, an explicit total and its included home value are not added twice.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+        primary_residence_value: 85_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        ny_real_property_tax_credit_property_market_value: 85_000
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    ny_real_property_tax_credit: 375
+
+- name: Case 52, a joint claim preserves an explicit total that includes other property.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+        primary_residence_value: 85_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person2:
+        age: 70
+        primary_residence_value: 85_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+        # The $85,000 shared home and a distinct $5,000 parcel.
+        ny_real_property_tax_credit_property_market_value: 90_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NY
+  output:
+    ny_real_property_tax_credit: 0
+
+- name: Case 53, a lower explicit total cannot erase a known over-limit home value.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+        primary_residence_value: 90_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        ny_real_property_tax_credit_property_market_value: 60_000
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    ny_real_property_tax_credit: 0
+
+- name: Case 54, an explicit zero cannot erase a known over-limit home value.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+        primary_residence_value: 400_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        ny_real_property_tax_credit_property_market_value: 0
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    ny_real_property_tax_credit: 0
+
+# These historical controls condition on known IT-214 household gross income.
+# They isolate property compatibility rather than testing income derivation.
+- name: Case 55, historical numeric credit keeps an explicit total without double counting.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+        primary_residence_value: 85_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        ny_household_gross_income: 2_000
+        ny_real_property_tax_credit_property_market_value: 85_000
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    # Compatibility: 50% x ($500 - $2,000 x 3.5%) = $215, below the old cap.
+    ny_real_property_tax_credit: 215
+
+- name: Case 56, historical numeric fallback is preserved for unspecified property facts.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+    tax_units:
+      tax_unit:
+        members: [person1]
+        ny_household_gross_income: 2_000
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    # Numeric compatibility only; omitted property facts are not verified zero.
+    ny_real_property_tax_credit: 215
+
+
+# IT-214-I (2025), p. 1: a joint claim counts the full value of each distinct
+# property. Repeating the same $50,000 full value for two owners does not
+# increase the reported parcel total. Table 1 and Table A then give $375.
+- name: Case 57, a reported joint total resolves duplicate primary home values.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+        primary_residence_value: 50_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person2:
+        age: 70
+        primary_residence_value: 50_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: JOINT
+        ny_real_property_tax_credit_property_market_value: 50_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NY
+  output:
+    ny_real_property_tax_credit: 375
+
+- name: Case 58, a separate occupant's property does not block the 2024 household credit.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 8_000
+        rent: 2_400
+      person2:
+        age: 38
+        employment_income: 8_000
+        rent: 2_400
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        ny_real_property_tax_credit_property_market_value: 85_001
+      tax_unit2:
+        members: [person2]
+        ny_real_property_tax_credit_property_market_value: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NY
+  output:
+    # The 2024 household still combines both members' rent and income. The
+    # $160 excess yields $80 before the $45 non-elderly limit. The co-occupant
+    # who owns the over-limit parcel cannot claim the household's sole credit.
+    ny_household_gross_income: [16_000, 16_000]
+    ny_real_property_tax_credit_potential: [0, 45]
+    ny_real_property_tax_credit_claimant: [false, true]
+    ny_real_property_tax_credit: [0, 45]
+
+- name: Case 59, a separate occupant's property does not block the other taxpayer's 2025 credit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 8_000
+        rent: 2_400
+      person2:
+        age: 38
+        employment_income: 8_000
+        rent: 2_400
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        ny_real_property_tax_credit_property_market_value: 85_001
+      tax_unit2:
+        members: [person2]
+        ny_real_property_tax_credit_property_market_value: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NY
+  output:
+    # IT-214 Tables 1 and B: $2,400 x 25% exceeds $8,000 x 5%, and the
+    # under-65 qualifying renter gets $70. The other taxpayer owns too much.
+    ny_real_property_tax_credit_potential: [0, 70]
+    ny_real_property_tax_credit_claimant: [true, true]
+    ny_real_property_tax_credit: [0, 70]
+
+- name: New York joint filers report two $50,000 shares without a total
+  period: 2025
+  input:
+    people:
+      head:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+        primary_residence_value: 50_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      spouse:
+        age: 70
+        primary_residence_value: 50_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+    tax_units:
+      family: {members: [head, spouse], filing_status: JOINT}
+    households:
+      home: {members: [head, spouse], state_code: NY}
+  output:
+    # $50,000 + $50,000 = $100,000, above the $85,000 limit.
+    ny_real_property_tax_credit: 0
+
+- name: Joint home reports of 45000 and 45000 without a total
+  period: 2025
+  input:
+    people:
+      head:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+        primary_residence_value: 45000
+        is_tax_unit_head: true
+      spouse:
+        age: 70
+        primary_residence_value: 45000
+        is_tax_unit_spouse: true
+    tax_units:
+      family:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      home: {members: [head, spouse], state_code: NY}
+  output:
+    ny_real_property_tax_credit: 0
+
+- name: Joint home reports of 85000 and 85000 with total 85000
+  period: 2025
+  input:
+    people:
+      head:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+        primary_residence_value: 85000
+        is_tax_unit_head: true
+      spouse:
+        age: 70
+        primary_residence_value: 85000
+        is_tax_unit_spouse: true
+    tax_units:
+      family:
+        members: [head, spouse]
+        filing_status: JOINT
+        ny_real_property_tax_credit_property_market_value: 85000
+    households:
+      home: {members: [head, spouse], state_code: NY}
+  output:
+    ny_real_property_tax_credit: 375
+
+- name: Joint home reports of 50000 and 50001 without a total
+  period: 2025
+  input:
+    people:
+      head:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+        primary_residence_value: 50000
+        is_tax_unit_head: true
+      spouse:
+        age: 70
+        primary_residence_value: 50001
+        is_tax_unit_spouse: true
+    tax_units:
+      family:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      home: {members: [head, spouse], state_code: NY}
+  output:
+    ny_real_property_tax_credit: 0
+
+- name: Joint home reports of 50000 and 50001 with total 50001
+  period: 2025
+  input:
+    people:
+      head:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+        primary_residence_value: 50000
+        is_tax_unit_head: true
+      spouse:
+        age: 70
+        primary_residence_value: 50001
+        is_tax_unit_spouse: true
+    tax_units:
+      family:
+        members: [head, spouse]
+        filing_status: JOINT
+        ny_real_property_tax_credit_property_market_value: 50001
+    households:
+      home: {members: [head, spouse], state_code: NY}
+  output:
+    ny_real_property_tax_credit: 375
+
+- name: Joint home reports of 42499 and 42501 without a total
+  period: 2025
+  input:
+    people:
+      head:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+        primary_residence_value: 42499
+        is_tax_unit_head: true
+      spouse:
+        age: 70
+        primary_residence_value: 42501
+        is_tax_unit_spouse: true
+    tax_units:
+      family:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      home: {members: [head, spouse], state_code: NY}
+  output:
+    ny_real_property_tax_credit: 375
+
+- name: An assessment alone can put the home over the limit
+  period: 2025
+  input:
+    state_code: NY
+    age: 71
+    employment_income: 2_000
+    real_estate_taxes: 500
+    assessed_property_value: 300_000
+  output:
+    ny_real_property_tax_credit: 0
+
+# 2025 IT-214 Table A. Excess = $2,000 - 6% of $12,000 = $1,280.
+# Only confirmed shares without a total can push these claims over $85,000.
+- name: A grandparent's share counts only for a confirmed shared home without a total
+  period: 2025
+  input:
+    people:
+      shared_parent:
+        age: 40
+        employment_income: 12_000
+        real_estate_taxes: 2_000
+        primary_residence_value: 60_000
+        is_tax_unit_head: true
+      shared_grandparent:
+        age: 70
+        primary_residence_value: 30_000
+        is_tax_unit_dependent: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+      distinct_parent:
+        age: 40
+        employment_income: 12_000
+        real_estate_taxes: 2_000
+        primary_residence_value: 60_000
+        is_tax_unit_head: true
+      distinct_grandparent:
+        age: 70
+        primary_residence_value: 30_000
+        is_tax_unit_dependent: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+      unknown_parent:
+        age: 40
+        employment_income: 12_000
+        real_estate_taxes: 2_000
+        primary_residence_value: 60_000
+        is_tax_unit_head: true
+      unknown_grandparent:
+        age: 70
+        primary_residence_value: 30_000
+        is_tax_unit_dependent: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+      below_parent:
+        age: 40
+        employment_income: 12_000
+        real_estate_taxes: 2_000
+        primary_residence_value: 60_000
+        is_tax_unit_head: true
+      below_grandparent:
+        age: 70
+        primary_residence_value: 24_999.99
+        is_tax_unit_dependent: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+      at_parent:
+        age: 40
+        employment_income: 12_000
+        real_estate_taxes: 2_000
+        primary_residence_value: 60_000
+        is_tax_unit_head: true
+      at_grandparent:
+        age: 70
+        primary_residence_value: 25_000
+        is_tax_unit_dependent: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+      above_parent:
+        age: 40
+        employment_income: 12_000
+        real_estate_taxes: 2_000
+        primary_residence_value: 60_000
+        is_tax_unit_head: true
+      above_grandparent:
+        age: 70
+        primary_residence_value: 25_000.01
+        is_tax_unit_dependent: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+      unconfirmed_parent:
+        age: 40
+        employment_income: 12_000
+        real_estate_taxes: 2_000
+        primary_residence_value: 60_000
+        is_tax_unit_head: true
+      unconfirmed_grandparent:
+        age: 70
+        primary_residence_value: 30_000
+        is_tax_unit_dependent: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+      reported_parent:
+        age: 40
+        employment_income: 12_000
+        real_estate_taxes: 2_000
+        primary_residence_value: 60_000
+        is_tax_unit_head: true
+      reported_grandparent:
+        age: 70
+        primary_residence_value: 30_000
+        is_tax_unit_dependent: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+    tax_units:
+      shared:
+        members: [shared_parent, shared_grandparent]
+        ny_real_property_tax_credit_same_home_shares: true
+      distinct:
+        members: [distinct_parent, distinct_grandparent]
+        ny_real_property_tax_credit_property_market_value: 60_000
+      unknown:
+        members: [unknown_parent, unknown_grandparent]
+      below:
+        members: [below_parent, below_grandparent]
+        ny_real_property_tax_credit_same_home_shares: true
+      at:
+        members: [at_parent, at_grandparent]
+        ny_real_property_tax_credit_same_home_shares: true
+      above:
+        members: [above_parent, above_grandparent]
+        ny_real_property_tax_credit_same_home_shares: true
+      unconfirmed:
+        members: [unconfirmed_parent, unconfirmed_grandparent]
+        ny_real_property_tax_credit_same_home_shares: false
+        ny_real_property_tax_credit_property_market_value: -1
+      reported:
+        members: [reported_parent, reported_grandparent]
+        ny_real_property_tax_credit_same_home_shares: true
+        ny_real_property_tax_credit_property_market_value: 60_000
+    households:
+      shared: {members: [shared_parent, shared_grandparent], state_code: NY}
+      distinct: {members: [distinct_parent, distinct_grandparent], state_code: NY}
+      unknown: {members: [unknown_parent, unknown_grandparent], state_code: NY}
+      below: {members: [below_parent, below_grandparent], state_code: NY}
+      at: {members: [at_parent, at_grandparent], state_code: NY}
+      above: {members: [above_parent, above_grandparent], state_code: NY}
+      unconfirmed: {members: [unconfirmed_parent, unconfirmed_grandparent], state_code: NY}
+      reported: {members: [reported_parent, reported_grandparent], state_code: NY}
+  output:
+    # $90,000, $60,000, $60,000, $84,999.99, $85,000, $85,000.01,
+    # $60,000 with explicit defaults, and $60,000 with an entered total.
+    ny_real_property_tax_credit: [0, 200, 200, 200, 200, 0, 200, 200]
+
+- name: Case 50 with confirmed shares in the same home in 2025
+  period: 2025
+  input:
+    people:
+      owner:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+        primary_residence_value: 60_000
+        is_tax_unit_head: true
+      dependent:
+        age: 20
+        primary_residence_value: 400_000
+        is_tax_unit_dependent: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+    tax_units:
+      family:
+        members: [owner, dependent]
+        ny_real_property_tax_credit_same_home_shares: true
+    households:
+      home: {members: [owner, dependent], state_code: NY}
+  output:
+    # $500 - 3.5% of $2,000 = $430. The $460,000 home rules out $375.
+    ny_real_property_tax_credit: 0
+
+- name: Case 50 with confirmed shares in the same home in 2024
+  period: 2024
+  input:
+    people:
+      owner:
+        age: 71
+        employment_income: 2_000
+        real_estate_taxes: 500
+        primary_residence_value: 60_000
+        is_tax_unit_head: true
+      dependent:
+        age: 20
+        primary_residence_value: 400_000
+        is_tax_unit_dependent: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+    tax_units:
+      family:
+        members: [owner, dependent]
+        ny_household_gross_income: 2_000
+        ny_real_property_tax_credit_same_home_shares: true
+    households:
+      home: {members: [owner, dependent], state_code: NY}
+  output:
+    # Half of ($500 - 3.5% of $2,000) is $215, but the confirmed shares
+    # total $60,000 + $400,000 = $460,000, above the $85,000 limit.
+    ny_real_property_tax_credit: 0
+
+# Excess = $1,800 - 3.5% of $2,500 = $1,712.50. Table A pays $375.
+- name: Joint filers enter equal shares or supply the full property total once
+  period: 2025
+  input:
+    people:
+      shares_head:
+        age: 72
+        employment_income: 2_500
+        real_estate_taxes: 1_800
+        assessed_property_value: 65_000
+        primary_residence_value: 25_000
+        is_tax_unit_head: true
+      shares_spouse:
+        age: 70
+        assessed_property_value: 0
+        primary_residence_value: 25_000
+        is_tax_unit_spouse: true
+      twice_head:
+        age: 72
+        employment_income: 2_500
+        real_estate_taxes: 1_800
+        assessed_property_value: 65_000
+        primary_residence_value: 50_000
+        is_tax_unit_head: true
+      twice_spouse:
+        age: 70
+        assessed_property_value: 0
+        primary_residence_value: 50_000
+        is_tax_unit_spouse: true
+      total_head:
+        age: 72
+        employment_income: 2_500
+        real_estate_taxes: 1_800
+        assessed_property_value: 65_000
+        primary_residence_value: 50_000
+        is_tax_unit_head: true
+      total_spouse:
+        age: 70
+        assessed_property_value: 0
+        primary_residence_value: 50_000
+        is_tax_unit_spouse: true
+    tax_units:
+      shares:
+        members: [shares_head, shares_spouse]
+        filing_status: JOINT
+      twice:
+        members: [twice_head, twice_spouse]
+        filing_status: JOINT
+      total:
+        members: [total_head, total_spouse]
+        filing_status: JOINT
+        ny_real_property_tax_credit_property_market_value: 50_000
+    households:
+      shares: {members: [shares_head, shares_spouse], state_code: NY}
+      twice: {members: [twice_head, twice_spouse], state_code: NY}
+      total: {members: [total_head, total_spouse], state_code: NY}
+  output:
+    # $50,000 qualifies, $100,000 fails, and the stated $50,000 qualifies.
+    ny_real_property_tax_credit: [375, 0, 375]
+
+# Half of ($2,000 - 6% of $12,000) is $640, capped at $188.
+# The confirmed $90,000 fails. Both $60,000 estimates and the $80,000 total pass.
+- name: A dependent's share counts only with confirmation and no stated total in 2024
+  period: 2024
+  input:
+    people:
+      shared_parent:
+        age: 40
+        employment_income: 12_000
+        real_estate_taxes: 2_000
+        primary_residence_value: 60_000
+        is_tax_unit_head: true
+      shared_grandparent:
+        age: 70
+        primary_residence_value: 30_000
+        is_tax_unit_dependent: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+      omitted_parent:
+        age: 40
+        employment_income: 12_000
+        real_estate_taxes: 2_000
+        primary_residence_value: 60_000
+        is_tax_unit_head: true
+      omitted_grandparent:
+        age: 70
+        primary_residence_value: 30_000
+        is_tax_unit_dependent: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+      separate_parent:
+        age: 40
+        employment_income: 12_000
+        real_estate_taxes: 2_000
+        primary_residence_value: 60_000
+        is_tax_unit_head: true
+      separate_grandparent:
+        age: 70
+        primary_residence_value: 30_000
+        is_tax_unit_dependent: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+      reported_parent:
+        age: 40
+        employment_income: 12_000
+        real_estate_taxes: 2_000
+        primary_residence_value: 50_000
+        is_tax_unit_head: true
+      reported_grandparent:
+        age: 70
+        primary_residence_value: 30_000
+        is_tax_unit_dependent: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+    tax_units:
+      shared:
+        members: [shared_parent, shared_grandparent]
+        ny_household_gross_income: 12_000
+        ny_real_property_tax_credit_property_market_value: -1
+        ny_real_property_tax_credit_same_home_shares: true
+      omitted:
+        members: [omitted_parent, omitted_grandparent]
+        ny_household_gross_income: 12_000
+        ny_real_property_tax_credit_property_market_value: -1
+      separate:
+        members: [separate_parent, separate_grandparent]
+        ny_household_gross_income: 12_000
+        ny_real_property_tax_credit_property_market_value: -1
+        ny_real_property_tax_credit_same_home_shares: false
+      reported:
+        members: [reported_parent, reported_grandparent]
+        ny_household_gross_income: 12_000
+        ny_real_property_tax_credit_property_market_value: 80_000
+        ny_real_property_tax_credit_same_home_shares: true
+    households:
+      shared: {members: [shared_parent, shared_grandparent], state_code: NY}
+      omitted: {members: [omitted_parent, omitted_grandparent], state_code: NY}
+      separate: {members: [separate_parent, separate_grandparent], state_code: NY}
+      reported: {members: [reported_parent, reported_grandparent], state_code: NY}
+  output:
+    ny_real_property_tax_credit: [0, 188, 188, 188]
+
+# $1,800 - 3.5% of $2,500 = $1,712.50, so Table A pays $375 if eligible.
+# Each group totals $84,999.99, $85,000 and $85,000.01 respectively.
+- name: Joint shares meet the inclusive limit to the cent with or without confirmation
+  period: 2025
+  input:
+    people:
+      below_head:
+        age: 72
+        employment_income: 2_500
+        real_estate_taxes: 1_800
+        primary_residence_value: 70_000.02
+        is_tax_unit_head: true
+      below_spouse:
+        age: 70
+        primary_residence_value: 14_999.97
+        is_tax_unit_spouse: true
+      at_head:
+        age: 72
+        employment_income: 2_500
+        real_estate_taxes: 1_800
+        primary_residence_value: 70_000.02
+        is_tax_unit_head: true
+      at_spouse:
+        age: 70
+        primary_residence_value: 14_999.98
+        is_tax_unit_spouse: true
+      above_head:
+        age: 72
+        employment_income: 2_500
+        real_estate_taxes: 1_800
+        primary_residence_value: 70_000.02
+        is_tax_unit_head: true
+      above_spouse:
+        age: 70
+        primary_residence_value: 14_999.99
+        is_tax_unit_spouse: true
+      confirmed_below_head:
+        age: 72
+        employment_income: 2_500
+        real_estate_taxes: 1_800
+        primary_residence_value: 70_000.02
+        is_tax_unit_head: true
+      confirmed_below_spouse:
+        age: 70
+        primary_residence_value: 14_999.97
+        is_tax_unit_spouse: true
+      confirmed_at_head:
+        age: 72
+        employment_income: 2_500
+        real_estate_taxes: 1_800
+        primary_residence_value: 70_000.02
+        is_tax_unit_head: true
+      confirmed_at_spouse:
+        age: 70
+        primary_residence_value: 14_999.98
+        is_tax_unit_spouse: true
+      confirmed_above_head:
+        age: 72
+        employment_income: 2_500
+        real_estate_taxes: 1_800
+        primary_residence_value: 70_000.02
+        is_tax_unit_head: true
+      confirmed_above_spouse:
+        age: 70
+        primary_residence_value: 14_999.99
+        is_tax_unit_spouse: true
+    tax_units:
+      below:
+        members: [below_head, below_spouse]
+        filing_status: JOINT
+        ny_real_property_tax_credit_same_home_shares: false
+      at:
+        members: [at_head, at_spouse]
+        filing_status: JOINT
+        ny_real_property_tax_credit_same_home_shares: false
+      above:
+        members: [above_head, above_spouse]
+        filing_status: JOINT
+        ny_real_property_tax_credit_same_home_shares: false
+      confirmed_below:
+        members: [confirmed_below_head, confirmed_below_spouse]
+        filing_status: JOINT
+        ny_real_property_tax_credit_same_home_shares: true
+      confirmed_at:
+        members: [confirmed_at_head, confirmed_at_spouse]
+        filing_status: JOINT
+        ny_real_property_tax_credit_same_home_shares: true
+      confirmed_above:
+        members: [confirmed_above_head, confirmed_above_spouse]
+        filing_status: JOINT
+        ny_real_property_tax_credit_same_home_shares: true
+    households:
+      below: {members: [below_head, below_spouse], state_code: NY}
+      at: {members: [at_head, at_spouse], state_code: NY}
+      above: {members: [above_head, above_spouse], state_code: NY}
+      confirmed_below: {members: [confirmed_below_head, confirmed_below_spouse], state_code: NY}
+      confirmed_at: {members: [confirmed_at_head, confirmed_at_spouse], state_code: NY}
+      confirmed_above: {members: [confirmed_above_head, confirmed_above_spouse], state_code: NY}
+  output:
+    ny_real_property_tax_credit: [375, 375, 0, 375, 375, 0]
+
+# $2,000 - 6% of $12,000 = $1,280. The assessment gives $90,000 and fails.
+# The actual shares total $80,000 and Table A pays $200.
+- name: A reported share replaces the filer's assessment in a confirmed home
+  period: 2025
+  input:
+    people:
+      assessed_parent:
+        age: 40
+        employment_income: 12_000
+        real_estate_taxes: 2_000
+        assessed_property_value: 60_000
+        is_tax_unit_head: true
+      assessed_grandparent:
+        age: 70
+        primary_residence_value: 30_000
+        is_tax_unit_dependent: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+      actual_parent:
+        age: 40
+        employment_income: 12_000
+        real_estate_taxes: 2_000
+        assessed_property_value: 60_000
+        primary_residence_value: 50_000
+        is_tax_unit_head: true
+      actual_grandparent:
+        age: 70
+        primary_residence_value: 30_000
+        is_tax_unit_dependent: true
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+    tax_units:
+      assessed:
+        members: [assessed_parent, assessed_grandparent]
+        ny_real_property_tax_credit_same_home_shares: true
+      actual:
+        members: [actual_parent, actual_grandparent]
+        ny_real_property_tax_credit_same_home_shares: true
+    households:
+      assessed: {members: [assessed_parent, assessed_grandparent], state_code: NY}
+      actual: {members: [actual_parent, actual_grandparent], state_code: NY}
+  output:
+    ny_real_property_tax_credit: [0, 200]

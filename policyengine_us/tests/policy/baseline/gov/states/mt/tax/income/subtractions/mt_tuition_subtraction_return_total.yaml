@@ -1,0 +1,234 @@
+- name: Joint return at the 2025 cap
+  period: 2025
+  input:
+    people:
+      a: {age: 40, employment_income: 100_000, is_tax_unit_head: true}
+      b: {age: 41, employment_income: 0, is_tax_unit_spouse: true}
+    tax_units:
+      unit: {members: [a, b], filing_status: JOINT, investment_in_529_plan: 9_000}
+    households:
+      home: {members: [a, b], state_code: MT}
+  output:
+    # The full $9,000 counts on the return. Neither spouse has an assigned share.
+    mt_tuition_subtraction: 9_000
+    mt_tuition_subtraction_person: [0, 0]
+    # 100,000 - 31,500 - 9,000 = 59,500. 42,200 * 4.7% + 17,300 * 5.9%.
+    mt_income_tax: 3_004.10
+
+- name: Joint returns one cent below and above the 2025 cap
+  period: 2025
+  input:
+    people:
+      a: {age: 40, employment_income: 100_000, is_tax_unit_head: true}
+      b: {age: 41, employment_income: 0, is_tax_unit_spouse: true}
+      c: {age: 40, employment_income: 100_000, is_tax_unit_head: true}
+      d: {age: 41, employment_income: 0, is_tax_unit_spouse: true}
+    tax_units:
+      below: {members: [a, b], filing_status: JOINT, investment_in_529_plan: 8_999.99}
+      above: {members: [c, d], filing_status: JOINT, investment_in_529_plan: 9_000.01}
+    households:
+      first: {members: [a, b], state_code: MT}
+      second: {members: [c, d], state_code: MT}
+  output:
+    # min(8,999.99, 9,000) and min(9,000.01, 9,000).
+    mt_tuition_subtraction: [8_999.99, 9_000]
+
+- name: Single return at the 2025 cap
+  period: 2025
+  input:
+    people:
+      a: {age: 40, employment_income: 60_000, is_tax_unit_head: true}
+    tax_units:
+      unit: {members: [a], filing_status: SINGLE, investment_in_529_plan: 4_500}
+    households:
+      home: {members: [a], state_code: MT}
+  output:
+    # 60,000 - 15,750 - 4,500 = 39,750. 21,100 * 4.7% + 18,650 * 5.9%.
+    mt_tuition_subtraction: 4_500
+    mt_income_tax: 2_092.05
+
+- name: Nonjoint returns use the individual cap in 2025
+  period: 2025
+  input:
+    people:
+      a: {age: 40, employment_income: 60_000, is_tax_unit_head: true}
+      b: {age: 40, employment_income: 60_000, is_tax_unit_head: true}
+      c: {age: 40, employment_income: 60_000, is_tax_unit_head: true}
+      child: {age: 10, is_tax_unit_dependent: true}
+      d: {age: 40, employment_income: 60_000, is_tax_unit_head: true}
+    tax_units:
+      below: {members: [a], filing_status: SINGLE, investment_in_529_plan: 4_499.99}
+      above: {members: [b], filing_status: SINGLE, investment_in_529_plan: 4_500.01}
+      parent: {members: [c, child], filing_status: HEAD_OF_HOUSEHOLD, investment_in_529_plan: 9_000}
+      separate: {members: [d], filing_status: SEPARATE, investment_in_529_plan: 9_000}
+    households:
+      first: {members: [a], state_code: MT}
+      second: {members: [b], state_code: MT}
+      third: {members: [c, child], state_code: MT}
+      fourth: {members: [d], state_code: MT}
+  output:
+    # Only $4,499.99 falls below $4,500. The other three are capped at $4,500.
+    mt_tuition_subtraction: [4_499.99, 4_500, 4_500, 4_500]
+
+- name: Indexed joint cap in 2026
+  period: 2026
+  input:
+    people:
+      a: {age: 40, employment_income: 180_000, is_tax_unit_head: true}
+      b: {age: 41, employment_income: 0, is_tax_unit_spouse: true}
+    tax_units:
+      unit: {members: [a, b], filing_status: JOINT, investment_in_529_plan: 10_000}
+    households:
+      home: {members: [a, b], state_code: MT}
+  output:
+    # min(10,000, 9,200) leaves 180,000 - 32,200 - 9,200 = 138,600.
+    # 95,000 * 4.7% + 43,600 * 5.65%.
+    mt_tuition_subtraction: 9_200
+    mt_income_tax: 6_928.40
+
+- name: Last year of the equal split election
+  period: 2024
+  input:
+    people:
+      a: {age: 40, employment_income: 100_000, is_tax_unit_head: true}
+      b: {age: 41, employment_income: 0, is_tax_unit_spouse: true}
+    tax_units:
+      unit: {members: [a, b], filing_status: JOINT, investment_in_529_plan: 9_000}
+    households:
+      home: {members: [a, b], state_code: MT}
+  output:
+    # 2 * min(9,000 / 2, 3,000) = 6,000. 100,000 - 29,200 - 6,000 = 64,800.
+    # 41,000 * 4.7% + 23,800 * 5.9%.
+    mt_tuition_subtraction: 6_000
+    mt_income_tax: 3_331.20
+
+- name: First modeled year of the subtraction
+  period: 2017
+  input:
+    people:
+      a: {age: 40, employment_income: 100_000, is_tax_unit_head: true}
+      b: {age: 41, employment_income: 0, is_tax_unit_spouse: true}
+    tax_units:
+      unit: {members: [a, b], filing_status: JOINT, investment_in_529_plan: 9_000}
+    households:
+      home: {members: [a, b], state_code: MT}
+  output:
+    # Each spouse can claim min(9,000 / 2, 3,000).
+    mt_tuition_subtraction: 6_000
+
+- name: No return subtraction before 2017
+  period: 2016
+  input:
+    people:
+      a: {age: 40, employment_income: 100_000, is_tax_unit_head: true}
+      b: {age: 41, employment_income: 0, is_tax_unit_spouse: true}
+    tax_units:
+      unit: {members: [a, b], filing_status: JOINT, investment_in_529_plan: 9_000}
+    households:
+      home: {members: [a, b], state_code: MT}
+  output:
+    # The modeled list starts in 2017, so none of the $9,000 counts.
+    mt_tuition_subtraction: 0
+
+- name: Website defaults of zero leave the return total available
+  period: 2025
+  input:
+    people:
+      a: {age: 40, employment_income: 100_000, is_tax_unit_head: true, investment_in_529_plan_indv: 0}
+      b: {age: 41, employment_income: 0, is_tax_unit_spouse: true, investment_in_529_plan_indv: 0}
+    tax_units:
+      unit: {members: [a, b], filing_status: JOINT, investment_in_529_plan: 9_000}
+    households:
+      home: {members: [a, b], state_code: MT}
+  output:
+    # Both personal entries are zero, so min(9,000, 9,000) counts.
+    mt_tuition_subtraction: 9_000
+
+- name: The filer must exclude gifts to ineligible accounts
+  period: 2025
+  input:
+    people:
+      a: {age: 40, employment_income: 60_000, is_tax_unit_head: true}
+    tax_units:
+      unit: {members: [a], filing_status: SINGLE, investment_in_529_plan: 2_000}
+    households:
+      home: {members: [a], state_code: MT}
+  output:
+    # A parent paying into their own account can claim the full $2,000.
+    # A gift to a sister's account for a nephew looks identical here but must
+    # be left out, or tax falls by 2,000 * 5.9% = $118 without legal basis.
+    # 60,000 - 15,750 - 2,000 = 42,250. 21,100 * 4.7% + 21,150 * 5.9%.
+    mt_tuition_subtraction: 2_000
+    mt_income_tax: 2_239.55
+
+- name: Personal entries take priority even when only a dependent contributed
+  period: 2025
+  input:
+    people:
+      a: {age: 40, is_tax_unit_head: true, investment_in_529_plan_indv: 9_000}
+      b: {age: 41, is_tax_unit_spouse: true}
+      c: {age: 40, is_tax_unit_head: true, investment_in_529_plan_indv: 2_000}
+      d: {age: 41, is_tax_unit_spouse: true}
+      e: {age: 40, is_tax_unit_head: true}
+      f: {age: 41, is_tax_unit_spouse: true}
+      child: {age: 15, is_tax_unit_dependent: true, investment_in_529_plan_indv: 3_000}
+      g: {age: 40, is_tax_unit_head: true}
+      h: {age: 41, is_tax_unit_spouse: true}
+    tax_units:
+      higher: {members: [a, b], filing_status: JOINT, investment_in_529_plan: 5_000}
+      lower: {members: [c, d], filing_status: JOINT, investment_in_529_plan: 5_000}
+      dependent: {members: [e, f, child], filing_status: JOINT, investment_in_529_plan: 5_000}
+      zero: {members: [g, h], filing_status: JOINT, investment_in_529_plan: 0}
+    households:
+      first: {members: [a, b], state_code: MT}
+      second: {members: [c, d], state_code: MT}
+      third: {members: [e, f, child], state_code: MT}
+      fourth: {members: [g, h], state_code: MT}
+  output:
+    # The spouses' sums are $9,000 and $2,000. The $5,000 might include the
+    # child's $3,000, so only the spouses' $0 counts. The last total is $0.
+    mt_tuition_subtraction: [9_000, 2_000, 0, 0]
+
+- name: Return total, personal contribution and no entry in one calculation
+  period: 2025
+  input:
+    people:
+      a: {age: 40, employment_income: 100_000, is_tax_unit_head: true}
+      b: {age: 41, employment_income: 0, is_tax_unit_spouse: true}
+      c: {age: 40, is_tax_unit_head: true, investment_in_529_plan_indv: 9_000}
+      d: {age: 41, is_tax_unit_spouse: true}
+      e: {age: 40, is_tax_unit_head: true}
+      f: {age: 41, is_tax_unit_spouse: true}
+    tax_units:
+      total: {members: [a, b], filing_status: JOINT, investment_in_529_plan: 9_000}
+      personal: {members: [c, d], filing_status: JOINT}
+      empty: {members: [e, f], filing_status: JOINT}
+    households:
+      first: {members: [a, b], state_code: MT}
+      second: {members: [c, d], state_code: MT}
+      third: {members: [e, f], state_code: MT}
+  output:
+    # Both $9,000 contributions reach the joint cap. The third couple paid $0.
+    mt_tuition_subtraction: [9_000, 9_000, 0]
+
+- name: Reversing the three unrelated couples keeps each subtraction with its return
+  period: 2025
+  input:
+    people:
+      e: {age: 40, is_tax_unit_head: true}
+      f: {age: 41, is_tax_unit_spouse: true}
+      c: {age: 40, is_tax_unit_head: true, investment_in_529_plan_indv: 9_000}
+      d: {age: 41, is_tax_unit_spouse: true}
+      a: {age: 40, employment_income: 100_000, is_tax_unit_head: true}
+      b: {age: 41, employment_income: 0, is_tax_unit_spouse: true}
+    tax_units:
+      empty: {members: [e, f], filing_status: JOINT}
+      personal: {members: [c, d], filing_status: JOINT}
+      total: {members: [a, b], filing_status: JOINT, investment_in_529_plan: 9_000}
+    households:
+      third: {members: [e, f], state_code: MT}
+      second: {members: [c, d], state_code: MT}
+      first: {members: [a, b], state_code: MT}
+  output:
+    # $0 paid, then $9,000 from one spouse and $9,000 from the last return.
+    mt_tuition_subtraction: [0, 9_000, 9_000]

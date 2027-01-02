@@ -368,10 +368,22 @@
     # Months 7-12 (no disregard): countable = $625
     # Annual: 6 * 312.50 + 6 * 625 = 5,625
     ky_ktap_countable_earned_income: 5_625
-    # Gross limit: 552 * 1.85 = $1,021.2
-    # $800/mo < $1,021.2 -> income eligible
+    # $800 gross each month is below the published $1,021 limit.
     ky_ktap_income_eligible: true
-    ky_ktap_eligible: true
+    # $312.50 < $552 in January–June; $625 > $552 in July–December.
+    ky_ktap_eligible:
+      2024-01: true
+      2024-02: true
+      2024-03: true
+      2024-04: true
+      2024-05: true
+      2024-06: true
+      2024-07: false
+      2024-08: false
+      2024-09: false
+      2024-10: false
+      2024-11: false
+      2024-12: false
     # Months 1-6: deficit = $552 - $312.50 = $239.50
     #   benefit = min(0.55 * $239.50, $450) = $131.725
     # Months 7-12: deficit = max($552 - $625, 0) = $0, benefit = $0

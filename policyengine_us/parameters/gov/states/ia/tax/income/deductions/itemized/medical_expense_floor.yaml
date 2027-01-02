@@ -1,0 +1,23 @@
+description: Iowa allows itemized medical expenses above this share of federal adjusted gross income.
+values:
+  # Iowa did not adopt the federal 7.5% floor for 2017 to 2019. Its Schedule A
+  # uses 10% through 2019 and 7.5% from 2020.
+  2017-01-01: 0.1
+  2020-01-01: 0.075
+metadata:
+  unit: /1
+  period: year
+  label: Iowa itemized medical expense floor
+  reference:
+    - title: 2017 IA 1040 expanded instructions, Schedule A line 2
+      href: https://web.archive.org/web/20190921200725/https://tax.iowa.gov/expanded-instructions/deduction-2017
+    - title: "2018 IA 1040 expanded instructions, Schedule A line 2 #page 50-51"
+      href: https://revenue.iowa.gov/media/2228/download?inline=#page=50
+    - title: 2018 IA Schedule A, line 2
+      href: https://revenue.iowa.gov/media/2298/download?inline=#page=1
+    - title: 2019 IA Schedule A, line 2
+      href: https://revenue.iowa.gov/media/2490/download?inline=#page=1
+    - title: 2020 IA Schedule A, line 2
+      href: https://revenue.iowa.gov/sites/default/files/2020-12/IA1040SchA%2841004%29.pdf#page=1
+    - title: 2022 IA Schedule A, line 2
+      href: https://revenue.iowa.gov/media/2679/download?inline=#page=1

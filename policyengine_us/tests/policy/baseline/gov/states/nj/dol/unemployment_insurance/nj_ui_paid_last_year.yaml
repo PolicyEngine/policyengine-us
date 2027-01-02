@@ -1,0 +1,366 @@
+- name: Only one of two unrelated claimants has a payment history.
+  period: 2025
+  input:
+    people:
+      continuing:
+        nj_ui_base_weeks: {2024: 26, 2025: 26}
+        nj_ui_base_period_wages: {2024: 52_000, 2025: 52_000}
+        weeks_unemployed: {2024: 20, 2025: 20}
+        unemployment_insurance_benefit_year_start_day: {2024: 224, 2025: -143}
+      unknown:
+        nj_ui_base_weeks: 26
+        nj_ui_base_period_wages: 52_000
+        weeks_unemployed: 20
+        unemployment_insurance_benefit_year_start_day: -143
+    households:
+      first:
+        members: [continuing]
+        state_code: {2024: NJ, 2025: NJ}
+      second:
+        members: [unknown]
+        state_code: NJ
+  output:
+    # Only the first has 20 x $854 paid. Six weeks remain for that
+    # claimant and the other can receive all 20 x $854 requested.
+    nj_ui_benefits_already_paid: [17_080, 0]
+    nj_ui: [5_124, 17_080]
+
+- name: An entered payment replaces the calculated payment.
+  period: 2025
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: {2024: 26, 2025: 26}
+        nj_ui_base_period_wages: {2024: 52_000, 2025: 52_000}
+        weeks_unemployed: {2024: 20, 2025: 20}
+        unemployment_insurance_benefit_year_start_day: {2024: 224, 2025: -143}
+        unemployment_insurance_benefits_already_paid: 17_080
+    households:
+      home:
+        members: [claimant]
+        state_code: {2024: NJ, 2025: NJ}
+  output:
+    # 26 x $854 - $17,080 = $5,124.
+    nj_ui: 5124
+
+- name: An entered zero overrides the previous benefit.
+  period: 2025
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: {2024: 26, 2025: 26}
+        nj_ui_base_period_wages: {2024: 52_000, 2025: 52_000}
+        weeks_unemployed: {2024: 20, 2025: 20}
+        unemployment_insurance_benefit_year_start_day: {2024: 224, 2025: -143}
+        unemployment_insurance_benefits_already_paid: 0
+    households:
+      home:
+        members: [claimant]
+        state_code: {2024: NJ, 2025: NJ}
+  output:
+    # 20 x $854 = $17,080 with no deduction.
+    nj_ui: 17080
+
+- name: Without a previous start day the claim cannot be matched.
+  period: 2025
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: {2024: 26, 2025: 26}
+        nj_ui_base_period_wages: {2024: 52_000, 2025: 52_000}
+        weeks_unemployed: {2024: 20, 2025: 20}
+        unemployment_insurance_benefit_year_start_day: {2025: -143}
+    households:
+      home:
+        members: [claimant]
+        state_code: {2024: NJ, 2025: NJ}
+  output:
+    # No deduction. 20 x $854 = $17,080.
+    nj_ui: 17080
+
+- name: Only this year has New Jersey entered.
+  period: 2025
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: {2024: 26, 2025: 26}
+        nj_ui_base_period_wages: {2024: 52_000, 2025: 52_000}
+        weeks_unemployed: {2024: 20, 2025: 20}
+        unemployment_insurance_benefit_year_start_day: {2024: 224, 2025: -143}
+    households:
+      home:
+        members: [claimant]
+        state_code: NJ
+  output:
+    # No prior NJ benefit. 20 x $854 = $17,080.
+    nj_ui: 17080
+
+- name: The website defaults describe a new claim.
+  period: 2025
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52000
+    weeks_unemployed: 20
+    unemployment_insurance_benefit_year_start_day: 0
+    unemployment_insurance_benefits_already_paid: -1
+  output:
+    # 20 x $875 = $17,500.
+    nj_ui: 17500
+
+- name: Omitted defaults describe the same new claim.
+  period: 2025
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52000
+    weeks_unemployed: 20
+  output:
+    # 20 x $875 = $17,500.
+    nj_ui: 17500
+
+- name: A payment without a start day is ignored.
+  period: 2025
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52000
+    weeks_unemployed: 20
+    unemployment_insurance_benefits_already_paid: 17080
+  output:
+    # 20 x $875 = $17,500.
+    nj_ui: 17500
+
+- name: A parent and child without a claim receive no benefits.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 42_000
+        rent: 18_000
+      child:
+        age: 8
+    households:
+      home:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    # Neither has any weeks out of work, so both receive $0.
+    nj_ui: [0, 0]
+
+- name: Only two weeks ended on the December 15 claim before January 1.
+  period: 2025
+  input:
+    people:
+      december:
+        nj_ui_base_weeks: {2024: 26, 2025: 26}
+        nj_ui_base_period_wages: {2024: 52_000, 2025: 52_000}
+        weeks_unemployed: {2024: 26, 2025: 20}
+        unemployment_insurance_benefit_year_start_day: {2024: 350, 2025: -17}
+      august:
+        nj_ui_base_weeks: {2024: 26, 2025: 26}
+        nj_ui_base_period_wages: {2024: 52_000, 2025: 52_000}
+        weeks_unemployed: {2024: 20, 2025: 20}
+        unemployment_insurance_benefit_year_start_day: {2024: 224, 2025: -143}
+        unemployment_insurance_benefits_already_paid: -1
+      unpaid:
+        nj_ui_base_weeks: {2024: 26, 2025: 26}
+        nj_ui_base_period_wages: {2024: 52_000, 2025: 52_000}
+        weeks_unemployed: {2024: 20, 2025: 20}
+        unemployment_insurance_benefit_year_start_day: {2024: 224, 2025: -143}
+        unemployment_insurance_benefits_already_paid: 0
+    households:
+      december_home:
+        members: [december]
+        state_code: {2024: NJ, 2025: NJ}
+      august_home:
+        members: [august]
+        state_code: {2024: NJ, 2025: NJ}
+      unpaid_home:
+        members: [unpaid]
+        state_code: {2024: NJ, 2025: NJ}
+  output:
+    # 26 x $854 = $22,204. Only floor(17 / 7) = 2 weeks could have ended.
+    # $22,204 - 2 x $854 = $20,496 covers 20 x $854 = $17,080.
+    # August leaves 6 x $854 = $5,124 unless actual payments were $0.
+    nj_ui_benefits_already_paid: [1708, 17080, 0]
+    nj_ui: [17080, 5124, 17080]
+
+- name: The estimate keeps fewer weeks and caps excess weeks.
+  period: 2025
+  input:
+    people:
+      one:
+        nj_ui_base_weeks: {2024: 26, 2025: 26}
+        nj_ui_base_period_wages: {2024: 52_000, 2025: 52_000}
+        weeks_unemployed: {2024: 1, 2025: 20}
+        unemployment_insurance_benefit_year_start_day: {2024: 350, 2025: -17}
+      two:
+        nj_ui_base_weeks: {2024: 26, 2025: 26}
+        nj_ui_base_period_wages: {2024: 52_000, 2025: 52_000}
+        weeks_unemployed: {2024: 2, 2025: 20}
+        unemployment_insurance_benefit_year_start_day: {2024: 350, 2025: -17}
+      three:
+        nj_ui_base_weeks: {2024: 26, 2025: 26}
+        nj_ui_base_period_wages: {2024: 52_000, 2025: 52_000}
+        weeks_unemployed: {2024: 3, 2025: 20}
+        unemployment_insurance_benefit_year_start_day: {2024: 350, 2025: -17}
+      ordinary:
+        nj_ui_base_weeks: {2024: 26, 2025: 26}
+        nj_ui_base_period_wages: {2024: 52_000, 2025: 52_000}
+        weeks_unemployed: {2024: 20, 2025: 20}
+        unemployment_insurance_benefit_year_start_day: {2024: 224, 2025: -143}
+    households:
+      one_home:
+        members: [one]
+        state_code: {2024: NJ, 2025: NJ}
+      two_home:
+        members: [two]
+        state_code: {2024: NJ, 2025: NJ}
+      three_home:
+        members: [three]
+        state_code: {2024: NJ, 2025: NJ}
+      ordinary_home:
+        members: [ordinary]
+        state_code: {2024: NJ, 2025: NJ}
+  output:
+    # min(weeks, 2) x $854 leaves enough for 20 x $854 in December claims.
+    # With a blank payment and 20 elapsed weeks, only 6 x $854 remains.
+    nj_ui_benefits_already_paid: [854, 1708, 1708, 17080]
+    nj_ui: [17080, 17080, 17080, 5124]
+
+- name: Partial work and an entered payment give the same balance.
+  period: 2025
+  input:
+    people:
+      partial:
+        nj_ui_base_weeks: {2024: 26, 2025: 26}
+        nj_ui_base_period_wages: {2024: 52_000, 2025: 52_000}
+        weeks_unemployed: {2024: 20, 2025: 20}
+        unemployment_insurance_benefit_year_start_day: {2024: 224, 2025: -143}
+        nj_ui_gross_weekly_earnings: {2024: 800, 2025: 0}
+      entered:
+        nj_ui_base_weeks: {2024: 26, 2025: 26}
+        nj_ui_base_period_wages: {2024: 52_000, 2025: 52_000}
+        weeks_unemployed: {2024: 20, 2025: 20}
+        unemployment_insurance_benefit_year_start_day: {2024: 224, 2025: -143}
+        unemployment_insurance_benefits_already_paid: 4480
+    households:
+      partial_home:
+        members: [partial]
+        state_code: {2024: NJ, 2025: NJ}
+      entered_home:
+        members: [entered]
+        state_code: {2024: NJ, 2025: NJ}
+  output:
+    # § 43:21-3(b) drops 20% of $854 to $170. $854 - ($800 - $170) = $224.
+    # $22,204 - 20 x $224 = $17,724 covers 20 x $854 = $17,080.
+    nj_ui_benefits_already_paid: [4480, 4480]
+    nj_ui: [17080, 17080]
+
+- name: Nineteen prior payments on an August 6, 2023 claim leave one week.
+  period: 2024
+  input:
+    people:
+      unknown:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 5400
+        weeks_unemployed: 20
+        unemployment_insurance_benefit_year_start_day: -148
+      paid:
+        nj_ui_base_weeks: 20
+        nj_ui_base_period_wages: 5400
+        weeks_unemployed: 20
+        unemployment_insurance_benefit_year_start_day: -148
+        unemployment_insurance_benefits_already_paid: 3078
+    households:
+      first:
+        members: [unknown]
+        state_code: NJ
+      second:
+        members: [paid]
+        state_code: NJ
+  output:
+    # 20 x (60% x $270) = $3,240. Subtract 19 x $162 = $3,078 to leave $162.
+    nj_ui_benefits_already_paid: [0, 3078]
+    nj_ui: [3240, 162]
+
+- name: Four prior payments reduce the six-week maximum.
+  period: 2024
+  input:
+    people:
+      unknown:
+        nj_ui_base_weeks: 6
+        nj_ui_base_period_wages: 13000
+        weeks_unemployed: 37
+        unemployment_insurance_benefit_year_start_day: -106
+        nj_ui_gross_weekly_earnings: 50
+      paid:
+        nj_ui_base_weeks: 6
+        nj_ui_base_period_wages: 13000
+        weeks_unemployed: 37
+        unemployment_insurance_benefit_year_start_day: -106
+        nj_ui_gross_weekly_earnings: 50
+        unemployment_insurance_benefits_already_paid: 3320
+    households:
+      first:
+        members: [unknown]
+        state_code: NJ
+      second:
+        members: [paid]
+        state_code: NJ
+  output:
+    # $13,000 qualifies. $50 is within the $166 disregard.
+    # 6 x $830 = $4,980. Subtract 4 x $830 = $3,320 to leave $1,660.
+    nj_ui_benefits_already_paid: [0, 3320]
+    nj_ui: [4980, 1660]
+
+# A reported 2024 total can be positive even without a wage record.
+# 26 x $854 - $17,080 leaves $5,124. With no deduction, 20 x $854 = $17,080.
+- name: Only matching claims without an explicit payment use reported New Jersey benefits.
+  period: 2025
+  input:
+    people:
+      blank:
+        nj_ui: {2024: 17080}
+        nj_ui_base_weeks: {2025: 26}
+        nj_ui_base_period_wages: {2025: 52000}
+        weeks_unemployed: {2024: 20, 2025: 20}
+        unemployment_insurance_benefit_year_start_day: {2024: 224, 2025: -143}
+      zero:
+        nj_ui: {2024: 17080}
+        nj_ui_base_weeks: {2025: 26}
+        nj_ui_base_period_wages: {2025: 52000}
+        weeks_unemployed: {2024: 20, 2025: 20}
+        unemployment_insurance_benefit_year_start_day: {2024: 224, 2025: -143}
+        unemployment_insurance_benefits_already_paid: 0
+      unknown:
+        nj_ui: {2024: 17080}
+        nj_ui_base_weeks: {2025: 26}
+        nj_ui_base_period_wages: {2025: 52000}
+        weeks_unemployed: {2024: 20, 2025: 20}
+        unemployment_insurance_benefit_year_start_day: {2024: 224, 2025: -143}
+        unemployment_insurance_benefits_already_paid: -1
+      unmatched:
+        nj_ui: {2024: 17080}
+        nj_ui_base_weeks: {2025: 26}
+        nj_ui_base_period_wages: {2025: 52000}
+        weeks_unemployed: {2024: 20, 2025: 20}
+        unemployment_insurance_benefit_year_start_day: {2025: -143}
+    households:
+      blank_home:
+        members: [blank]
+        state_code: {2024: NJ, 2025: NJ}
+      zero_home:
+        members: [zero]
+        state_code: {2024: NJ, 2025: NJ}
+      unknown_home:
+        members: [unknown]
+        state_code: {2024: NJ, 2025: NJ}
+      unmatched_home:
+        members: [unmatched]
+        state_code: {2024: NJ, 2025: NJ}
+  output:
+    nj_ui_benefits_already_paid: [17080, 0, 17080, 0]
+    nj_ui: [5124, 17080, 5124, 17080]

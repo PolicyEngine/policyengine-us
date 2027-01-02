@@ -1,0 +1,468 @@
+# Virginia TANF Manual §§ 302.7 and 305.4 E–F. Income inputs are annual.
+- name: A parent receiving SSI leaves a one-child unit in Arlington
+  period: 2026-01
+  input: &ssi_home
+    people:
+      mother: &ssi_mother {age: 45, is_mother: true, meets_ssi_disability_criteria: true}
+      child: &child {age: 8, immigration_status: CITIZEN}
+    tax_units: &pair
+      unit: {members: [mother, child]}
+    families: *pair
+    spm_units: *pair
+    households:
+      home: &arlington {members: [mother, child], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  output:
+    # Two people less the SSI recipient leaves one at $366.
+    va_tanf_unit_member: [false, true]
+    va_tanf_unit_size: 1
+    va_tanf: 366
+
+- name: A parent receiving SSI leaves a one-child unit in Pittsylvania
+  period: 2026-01
+  input:
+    <<: *ssi_home
+    households:
+      home: {<<: *arlington, county_str: PITTSYLVANIA_COUNTY_VA}
+  output:
+    # The Group II one-person standard is $262.
+    va_tanf: 262
+
+- name: Social Security of a parent receiving SSI is unavailable to the child
+  period: 2026-01
+  input:
+    <<: *ssi_home
+    people:
+      mother: {<<: *ssi_mother, social_security_survivors: 3_600}
+      child: *child
+  output:
+    # Exclude all $300 a month, leaving $366 - $0.
+    va_tanf: 366
+
+- name: Wages of a parent receiving SSI are unavailable to the child
+  period: 2026-01
+  input:
+    <<: *ssi_home
+    people:
+      mother: {<<: *ssi_mother, employment_income_before_lsr: 4_800}
+      child: *child
+  output:
+    # Exclude all $400 a month, leaving $366 - $0.
+    va_tanf: 366
+
+- name: Child support recorded for the parent on SSI belongs to the child
+  period: 2026-01
+  input:
+    <<: *ssi_home
+    people:
+      mother: {<<: *ssi_mother, child_support_received: 3_600}
+      child: *child
+  output:
+    # $366 - ($300 - $100 disregard) = $166.
+    va_tanf: 166
+
+- name: Child support recorded for the child counts when the parent gets SSI
+  period: 2026-01
+  input:
+    <<: *ssi_home
+    people:
+      mother: *ssi_mother
+      child: {<<: *child, child_support_received: 3_600}
+  output:
+    # $366 - ($300 - $100 disregard) = $166.
+    va_tanf: 166
+
+- name: One child on SSI leaves the parent and the other child
+  period: 2026-01
+  input: &siblings
+    people:
+      mother: &mother {age: 45, is_mother: true, immigration_status: CITIZEN}
+      child: &ssi_child {<<: *child, meets_ssi_disability_criteria: true}
+      sibling: {age: 2}
+    tax_units: &three
+      unit: {members: [mother, child, sibling]}
+    families: *three
+    spm_units: *three
+    households:
+      home: {<<: *arlington, members: [mother, child, sibling]}
+  output:
+    # Three less one SSI child gives the two-person standard of $489.
+    va_tanf: 489
+
+- name: A parent can receive assistance when the only child receives SSI
+  period: 2026-01
+  input:
+    <<: *ssi_home
+    people:
+      mother: *mother
+      child: *ssi_child
+  output:
+    # The child qualifies the parent, who alone receives $366.
+    va_tanf_unit_member: [true, false]
+    va_tanf: 366
+
+- name: Both parent and child receive SSI
+  period: 2026-01
+  input:
+    <<: *ssi_home
+    people:
+      mother: *ssi_mother
+      child: *ssi_child
+  output:
+    # Two less two leaves no member and no payment.
+    va_tanf_unit_size: 0
+    va_tanf: 0
+
+- name: One married parent receives SSI
+  period: 2026-01
+  input: &couple
+    people:
+      mother: *ssi_mother
+      father: &father {age: 46, is_father: true}
+      child: *child
+    tax_units: &parents
+      unit: {members: [mother, father, child]}
+    families: *parents
+    spm_units: *parents
+    marital_units:
+      couple: {members: [mother, father]}
+      single: {members: [child]}
+    households:
+      home: {<<: *arlington, members: [mother, father, child]}
+  output:
+    # Only the father and child count, giving $489.
+    va_tanf: 489
+
+- name: An undocumented sibling does not raise the grant
+  period: 2026-01
+  input:
+    <<: *siblings
+    people:
+      mother: *mother
+      child: *child
+      sibling: &excluded {age: 2, immigration_status: UNDOCUMENTED}
+  output:
+    # The two citizens get $489, excluding the younger child.
+    va_tanf: 489
+
+- name: An undocumented sibling's survivor benefit does not reduce the grant
+  period: 2026-01
+  input:
+    <<: *siblings
+    people:
+      mother: *mother
+      child: *child
+      sibling: {<<: *excluded, social_security_survivors: 3_600}
+  output:
+    # Exclude the sibling and the $300 a month, leaving $489 - $0.
+    va_tanf: 489
+
+- name: A veteran's eligible child has survivor income and four excluded siblings
+  period: 2026-01
+  input:
+    people:
+      mother: {<<: *mother, is_veteran: true}
+      child: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, social_security_survivors: 6_000}
+      sibling2: *excluded
+      sibling3: {<<: *excluded, age: 3}
+      sibling4: {<<: *excluded, age: 4}
+      sibling5: {<<: *excluded, age: 5}
+    tax_units: &six
+      unit: {members: &six_people [mother, child, sibling2, sibling3, sibling4, sibling5]}
+    families: *six
+    spm_units: *six
+    households:
+      home: {<<: *arlington, members: *six_people}
+  output:
+    # Six less four leaves two. The child's $500 exceeds $489.
+    va_tanf_unit_size: 2
+    va_tanf: 0
+
+- name: An undocumented mother has no income to deem
+  period: 2026-01
+  input: &child_only
+    <<: *ssi_home
+    people:
+      mother: &undocumented {age: 32, is_mother: true, immigration_status: UNDOCUMENTED}
+      child: *child
+  output:
+    # The child alone receives $366 - $0.
+    va_tanf: 366
+
+- name: Earnings below the mother's allowances
+  period: 2026-01
+  input:
+    <<: *child_only
+    people:
+      mother: {<<: *undocumented, employment_income_before_lsr: 4_800}
+      child: *child
+  output:
+    # $400 - $90 - $366 is negative, so the child gets all $366.
+    va_tanf: 366
+
+- name: Earnings above the mother's allowances count in full
+  period: 2026-01
+  input:
+    <<: *child_only
+    people:
+      mother: {<<: *undocumented, employment_income_before_lsr: 8_400}
+      child: *child
+  output:
+    # $700 - $90 - $366 = $244 deemed. $366 - $244 = $122.
+    va_tanf_income_deemed_from_ineligible_adults: 244
+    va_tanf: 122
+
+- name: Deemed income leaves exactly the minimum grant
+  period: 2026-01
+  input:
+    <<: *child_only
+    people:
+      mother: {<<: *undocumented, employment_income_before_lsr: 9_744}
+      child: *child
+  output:
+    # $366 - ($812 - $90 - $366) = $10.
+    va_tanf: 10
+
+- name: One cent more in earnings takes the grant below the minimum
+  period: 2026-01
+  input:
+    <<: *child_only
+    people:
+      mother: {<<: *undocumented, employment_income_before_lsr: 9_744.12}
+      child: *child
+  output:
+    # $366 - ($812.01 - $90 - $366) = $9.99, below $10.
+    va_tanf: 0
+
+- name: Child support paid to an undocumented mother belongs to the child
+  period: 2026-01
+  input:
+    <<: *child_only
+    people:
+      mother: {<<: *undocumented, child_support_received: 3_600}
+      child: *child
+  output:
+    # No deemed income. $366 - ($300 - $100 disregard) = $166.
+    va_tanf: 166
+
+- name: Two undocumented parents with one earner
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      mother: {<<: *undocumented, employment_income_before_lsr: 10_800}
+      father: &undocumented_father {<<: *father, immigration_status: UNDOCUMENTED}
+      child: *child
+  output:
+    # One worker and two excluded parents. $366 - ($900 - $90 - $489) = $45.
+    va_tanf: 45
+
+- name: Citizen mother and child with an undocumented working father
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      mother: *mother
+      father: {<<: *undocumented_father, employment_income_before_lsr: 8_400}
+      child: *child
+  output:
+    # Two members get $489 - ($700 - $90 - $366) = $245.
+    va_tanf: 245
+
+- name: The undocumented mother's allowance includes an excluded dependent
+  period: 2026-01
+  input:
+    <<: *siblings
+    people:
+      mother: {<<: *undocumented, employment_income_before_lsr: 10_800}
+      child: *child
+      sibling: *excluded
+  output:
+    # Mother and sibling share a $489 allowance. $366 - ($900 - $90 - $489) = $45.
+    va_tanf: 45
+
+- name: Citizen parent and child keep the two-person grant
+  period: 2026-01
+  input:
+    <<: *ssi_home
+    people:
+      mother: *mother
+      child: *child
+  output:
+    # Two members and no income give $489.
+    va_tanf: 489
+
+- name: The citizen mother's wages get the regular earnings deductions
+  period: 2026-01
+  input:
+    <<: *ssi_home
+    people:
+      mother: {<<: *mother, employment_income_before_lsr: 8_400}
+      child: *child
+  output:
+    # $489 - ($700 - $209) x 0.8 = $96.20, rounded down to $96.
+    va_tanf: 96
+
+- name: A permanent resident of twelve years counts with a citizen child
+  period: 2026-01
+  input:
+    <<: *ssi_home
+    people:
+      mother: {<<: *mother, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 12}
+      child: *child
+  output:
+    # Both members qualify for the $489 standard.
+    va_tanf: 489
+
+- name: The SSI parent is excluded in October 2010
+  period: 2010-10
+  input: &historical
+    <<: *ssi_home
+    people:
+      mother: {age: {2010: 45}, meets_ssi_disability_criteria: {2010: true}, receives_ssi: true}
+      child: {age: {2010: 8}, immigration_status: {2010: CITIZEN}}
+    households:
+      home: {members: [mother, child], state_code: {2010: VA}, county_str: {2010: ARLINGTON_COUNTY_VA}}
+  output:
+    # Two people less one reported recipient leaves one.
+    va_tanf_unit_size: 1
+
+- name: The SSI parent is still excluded in November 2010
+  period: 2010-11
+  input: *historical
+  output:
+    # Two people less one reported recipient leaves one.
+    va_tanf_unit_size: 1
+
+- name: SSI in one family does not change the other family's grant
+  period: 2026-01
+  input:
+    people:
+      mother: *ssi_mother
+      child: *child
+      other_mother: *mother
+      other_child: *child
+    tax_units: &separate
+      first: {members: [mother, child]}
+      second: {members: [other_mother, other_child]}
+    families: *separate
+    spm_units: *separate
+    households:
+      first: *arlington
+      second: {<<: *arlington, members: [other_mother, other_child]}
+  output:
+    # Only the first family loses a member. One gets $366 and two get $489.
+    va_tanf: [366, 489]
+
+- name: Explicit default values do not exclude either citizen
+  period: 2026-01
+  input:
+    <<: *ssi_home
+    people:
+      mother: &defaults
+        age: 45
+        immigration_status: CITIZEN
+        receives_ssi: false
+        meets_ssi_disability_criteria: false
+        ssi: 0
+        own_children_in_household: 0
+        employment_income_before_lsr: 0
+        child_support_received: 0
+        social_security_survivors: 0
+      child: {<<: *defaults, age: 8}
+  output:
+    # Neither person receives SSI, so two members get $489.
+    va_tanf: 489
+
+- name: Support for a child on SSI cannot offset another child's survivor income
+  period: 2026-01
+  input:
+    <<: *siblings
+    people:
+      mother: *mother
+      child: {<<: *ssi_child, child_support_received: 3_600}
+      sibling: {age: 2, social_security_survivors: 1_800}
+  output:
+    # The excluded child's support gets no disregard. $489 - $150 = $339.
+    va_tanf: 339
+
+- name: An undocumented parent pays support outside the home
+  period: 2026-01
+  input:
+    <<: *child_only
+    people:
+      mother: {<<: *undocumented, employment_income_before_lsr: 8_400, child_support_expense: 1_200, alimony_expense: 600}
+      child: *child
+  output:
+    # $700 - $90 - $366 - $100 - $50 = $94. The child gets $366 - $94.
+    va_tanf: 272
+
+- name: Two undocumented parents each have a work allowance
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      mother: {<<: *undocumented, employment_income_before_lsr: 5_400}
+      father: {<<: *undocumented_father, employment_income_before_lsr: 5_400}
+      child: *child
+  output:
+    # $366 - (2 x ($450 - $90) - $489) = $135.
+    va_tanf: 135
+
+- name: Survivor benefits exceed the grant for a citizen child alone
+  period: 2026-01
+  input:
+    <<: *child_only
+    people:
+      mother: *undocumented
+      child: {<<: *child, social_security_survivors: 4_800}
+  output:
+    # The mother is outside the unit. $400 exceeds $366.
+    va_tanf: 0
+
+- name: Two undocumented parents who can work stay in the two-parent program
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      mother: *undocumented
+      father: *undocumented_father
+      child: *child
+  output:
+    # Both parents are able-bodied. The child alone gets $366.
+    va_up_tanf_eligibility: true
+    va_tanf_unit_size: 1
+    va_tanf: 366
+
+- name: A parent on SSI beside an undocumented parent isn't a two-parent case
+  period: 2026-01
+  input:
+    <<: *couple
+    people:
+      mother: *ssi_mother
+      father: *undocumented_father
+      child: *child
+  output:
+    # One parent is on SSI and the other has no income to deem.
+    va_up_tanf_eligibility: false
+    va_tanf_unit_size: 1
+    va_tanf: 366
+
+- name: The model deems no income before its grant standards begin in 2015
+  period: 2012-01
+  input:
+    people:
+      parent:
+        age: {2012: 32}
+        immigration_status: {2012: UNDOCUMENTED}
+      child:
+        age: {2012: 8}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2012: VA}
+  output:
+    va_tanf_income_deemed_from_ineligible_adults: 0
+    va_tanf_unearned_income_before_deductions: 0

@@ -15,6 +15,9 @@ class ma_part_c_agi(Variable):
     defined_for = StateCode.MA
 
     def formula(tax_unit, period, parameters):
+        # Part B gross income starts from irs_gross_income, which leaves out
+        # tax unit dependents, whose interest, dividends and gains are on their
+        # own returns, so Parts A and C count only the head's and spouse's.
         # Schedule B applies a Part A net loss first against up to $2,000
         # of dividends (line 20). Only the rest (line 21) offsets Part C
         # gains (line 22 and Schedule D, lines 14 and 15).

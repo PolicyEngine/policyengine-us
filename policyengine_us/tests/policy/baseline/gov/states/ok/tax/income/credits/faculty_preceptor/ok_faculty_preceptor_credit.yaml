@@ -1,0 +1,88 @@
+- name: The credit is not available before 2026
+  period: 2025
+  input:
+    state_code: OK
+    ok_faculty_preceptor_credit_awarded: 165
+    ok_child_care_child_tax_credit: 0
+    ok_income_tax_before_credits: 1_000
+  output:
+    ok_faculty_preceptor_credit: 0
+    ok_income_tax_before_refundable_credits: 1_000
+
+- name: Four approved nursing rotations are credited alongside the child care credit
+  period: 2026
+  input:
+    state_code: OK
+    # 68 O.S. 2357.409(B)(2)(b): three at $165 and one at $340.
+    ok_faculty_preceptor_credit_awarded: 835
+    ok_child_care_child_tax_credit: 150
+    ok_income_tax_before_credits: 1_000
+  output:
+    ok_faculty_preceptor_credit: 835
+    ok_non_refundable_credits: 985
+    ok_income_tax_before_refundable_credits: 15
+
+- name: A partially approved award is used but is not refundable
+  period: 2026
+  input:
+    state_code: OK
+    # The commission can award less than the statutory rate under subsection G.
+    ok_faculty_preceptor_credit_awarded: 100
+    ok_child_care_child_tax_credit: 0
+    ok_income_tax_before_credits: 75
+  output:
+    ok_faculty_preceptor_credit: 100
+    ok_income_tax_before_refundable_credits: 0
+
+- name: No preceptor approval leaves existing credits unchanged
+  period: 2026
+  input:
+    state_code: OK
+    ok_child_care_child_tax_credit: 150
+    ok_income_tax_before_credits: 1_000
+  output:
+    ok_faculty_preceptor_credit: 0
+    ok_non_refundable_credits: 150
+    ok_income_tax_before_refundable_credits: 850
+
+- name: Carryover is not available in the first year of the credit
+  period: 2026
+  input:
+    state_code: OK
+    ok_faculty_preceptor_credit_carryover: 25
+    ok_child_care_child_tax_credit: 0
+    ok_income_tax_before_credits: 1_000
+  output:
+    ok_faculty_preceptor_credit: 0
+    ok_income_tax_before_refundable_credits: 1_000
+
+- name: Available carryover and a new award both reduce liability
+  period: 2027
+  input:
+    state_code: OK
+    ok_faculty_preceptor_credit_carryover: 25
+    ok_faculty_preceptor_credit_awarded: 165
+    ok_child_care_child_tax_credit: 0
+    ok_income_tax_before_credits: 300
+  output:
+    ok_faculty_preceptor_credit: 190
+    ok_income_tax_before_refundable_credits: 110
+
+- name: An unused 2035 award can still offset 2036 liability
+  period: 2036
+  input:
+    state_code: OK
+    ok_faculty_preceptor_credit_carryover: 165
+    ok_child_care_child_tax_credit: 0
+    ok_income_tax_before_credits: 200
+  output:
+    ok_faculty_preceptor_credit: 165
+    ok_income_tax_before_refundable_credits: 35
+
+- name: An Oklahoma award is not counted in another state's credit calculation
+  period: 2026
+  input:
+    state_code: TX
+    ok_faculty_preceptor_credit_awarded: 165
+  output:
+    ok_faculty_preceptor_credit: 0

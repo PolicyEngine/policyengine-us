@@ -1,0 +1,299 @@
+- name: A dependent's inherited pension is excluded while an unrelated filer's pension counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        tax_unit_role_input: HEAD
+        age: 35
+        employment_income: 60_000
+      parent:
+        tax_unit_role_input: DEPENDENT
+        age: 58
+        is_surviving_spouse: true
+        taxable_public_pension_income: {2024: 3_500}
+        taxable_federal_pension_income: {2024: 3_500}
+        in_civil_service_survivor_annuity: {2024: 3_500}
+      other:
+        tax_unit_role_input: HEAD
+        age: 58
+        is_surviving_spouse: true
+        taxable_public_pension_income: {2024: 3_500}
+        taxable_federal_pension_income: {2024: 3_500}
+    tax_units:
+      first:
+        members: [filer, parent]
+      second:
+        members: [other]
+    households:
+      one:
+        members: [filer, parent]
+        state_code: IN
+      two:
+        members: [other]
+        state_code: IN
+  output:
+    # Only the second return includes $3,500 grown by the 2024-26 pension ratio.
+    in_civil_service_annuity_deduction_person: [0, 0, 4_481.04]
+    in_civil_service_annuity_deduction: [0, 4_481.04]
+
+- name: A widow keeps her own deduction when her dependent also has a pension.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      widow:
+        tax_unit_role_input: HEAD
+        age: 61
+        employment_income: 40_000
+        is_surviving_spouse: true
+        taxable_public_pension_income: {2024: 12_000}
+        taxable_federal_pension_income: {2024: 12_000}
+        in_civil_service_survivor_annuity: {2024: 12_000}
+      parent:
+        tax_unit_role_input: DEPENDENT
+        age: 67
+        taxable_public_pension_income: {2024: 3_000}
+        taxable_federal_pension_income: {2024: 3_000}
+    tax_units:
+      return:
+        members: [widow, parent]
+    households:
+      home:
+        members: [widow, parent]
+        state_code_str: IN
+        county_str: MARION_COUNTY_IN
+  output:
+    # $12,000 x (1,981.4 / 352.304) / (1,522.5 / 346.588).
+    in_civil_service_annuity_deduction_person: [15_363.57, 0]
+    in_civil_service_annuity_deduction: 15_363.57
+
+- name: A spouse's inherited pension is included on the joint return.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        tax_unit_role_input: HEAD
+        age: 60
+        employment_income: 60_000
+      spouse:
+        tax_unit_role_input: SPOUSE
+        age: 58
+        is_surviving_spouse: true
+        taxable_public_pension_income: {2024: 3_500}
+        taxable_federal_pension_income: {2024: 3_500}
+    tax_units:
+      joint:
+        members: [filer, spouse]
+    households:
+      home:
+        members: [filer, spouse]
+        state_code: IN
+  output:
+    in_civil_service_annuity_deduction_person: [0, 4_481.04]
+    in_civil_service_annuity_deduction: 4_481.04
+
+- name: The 2015 cap applies to an inherited pension below age 62.
+  period: 2015
+  input:
+    state_code: IN
+    age: 61
+    employment_income: 40_000
+    is_surviving_spouse: true
+    taxable_public_pension_income: 12_000
+    taxable_federal_pension_income: 12_000
+    in_civil_service_survivor_annuity: 12_000
+  output:
+    # IC 6-3-2-3.7(a)(1) limits $12,000 to the lesser of that amount and $8,000.
+    in_civil_service_annuity_deduction_person: 8_000
+    in_civil_service_annuity_deduction: 8_000
+
+- name: The 2016 cap applies to an inherited pension below age 62.
+  period: 2016
+  input:
+    state_code: IN
+    age: 61
+    employment_income: 40_000
+    is_surviving_spouse: true
+    taxable_public_pension_income: 12_000
+    taxable_federal_pension_income: 12_000
+    in_civil_service_survivor_annuity: 12_000
+  output:
+    # IC 6-3-2-3.7(a)(1) limits $12,000 to the lesser of that amount and $16,000.
+    in_civil_service_annuity_deduction_person: 12_000
+    in_civil_service_annuity_deduction: 12_000
+
+- name: Explicit roles let the younger filer claim the deduction with two dependent parents.
+  period: 2026
+  input:
+    people:
+      pensioner:
+        age: 63
+        tax_unit_role_input: HEAD
+        employment_income: 60_000
+        taxable_federal_pension_income: 16_000
+        taxable_public_pension_income: 16_000
+      parent:
+        age: 85
+        tax_unit_role_input: DEPENDENT
+      other_parent:
+        age: 86
+        tax_unit_role_input: DEPENDENT
+    tax_units:
+      return:
+        members: [pensioner, parent, other_parent]
+    households:
+      home:
+        members: [pensioner, parent, other_parent]
+        state_code: IN
+  output:
+    # IC 6-3-2-3.7 gives min($16,000, $16,000) less $0 in benefits.
+    in_civil_service_annuity_deduction_person: [16_000, 0, 0]
+    in_civil_service_annuity_deduction: 16_000
+
+- name: A separated filer claims one older parent as a dependent.
+  period: 2026
+  input:
+    people:
+      pensioner:
+        age: 63
+        tax_unit_role_input: HEAD
+        is_separated: true
+        employment_income: 60_000
+        taxable_federal_pension_income: 16_000
+        taxable_public_pension_income: 16_000
+      parent:
+        age: 85
+        tax_unit_role_input: DEPENDENT
+    tax_units:
+      return:
+        members: [pensioner, parent]
+    households:
+      home:
+        members: [pensioner, parent]
+        state_code: IN
+  output:
+    # IC 6-3-2-3.7 gives min($16,000, $16,000) less $0 in benefits.
+    in_civil_service_annuity_deduction_person: [16_000, 0]
+    in_civil_service_annuity_deduction: 16_000
+
+- name: Omitted roles put the older parents on the return as filers.
+  period: 2026
+  input:
+    people:
+      pensioner:
+        age: 63
+        employment_income: 60_000
+        taxable_federal_pension_income: 16_000
+        taxable_public_pension_income: 16_000
+      parent:
+        age: 85
+      other_parent:
+        age: 86
+    tax_units:
+      return:
+        members: [pensioner, parent, other_parent]
+    households:
+      home:
+        members: [pensioner, parent, other_parent]
+        state_code: IN
+  output:
+    # The dependent’s pension is outside the filers’ federal AGI.
+    in_civil_service_annuity_deduction_person: [0, 0, 0]
+    in_civil_service_annuity_deduction: 0
+
+- name: UNSPECIFIED roles preserve age ordering for both parents.
+  period: 2026
+  input:
+    people:
+      pensioner:
+        age: 63
+        tax_unit_role_input: UNSPECIFIED
+        employment_income: 60_000
+        taxable_federal_pension_income: 16_000
+        taxable_public_pension_income: 16_000
+      parent:
+        age: 85
+        tax_unit_role_input: UNSPECIFIED
+      other_parent:
+        age: 86
+        tax_unit_role_input: UNSPECIFIED
+    tax_units:
+      return:
+        members: [pensioner, parent, other_parent]
+    households:
+      home:
+        members: [pensioner, parent, other_parent]
+        state_code: IN
+  output:
+    # The dependent’s pension is outside the filers’ federal AGI.
+    in_civil_service_annuity_deduction_person: [0, 0, 0]
+    in_civil_service_annuity_deduction: 0
+
+- name: Only the return filed by the pensioner includes the pension in federal AGI.
+  period: 2026
+  input:
+    people:
+      a_pensioner:
+        age: 63
+        tax_unit_role_input: HEAD
+        taxable_federal_pension_income: 3_000
+        taxable_public_pension_income: 3_000
+      a_parent:
+        age: 85
+        tax_unit_role_input: DEPENDENT
+      a_other_parent:
+        age: 86
+        tax_unit_role_input: DEPENDENT
+      b_pensioner:
+        age: 63
+        tax_unit_role_input: DEPENDENT
+        taxable_federal_pension_income: 3_000
+        taxable_public_pension_income: 3_000
+      b_parent:
+        age: 85
+        tax_unit_role_input: SPOUSE
+      b_other_parent:
+        age: 86
+        tax_unit_role_input: HEAD
+    tax_units:
+      return_a:
+        members: [a_pensioner, a_parent, a_other_parent]
+      return_b:
+        members: [b_pensioner, b_parent, b_other_parent]
+    households:
+      home_a:
+        members: [a_pensioner, a_parent, a_other_parent]
+        state_code: IN
+      home_b:
+        members: [b_pensioner, b_parent, b_other_parent]
+        state_code: IN
+  output:
+    # Only the first return includes min($3,000, $16,000).
+    in_civil_service_annuity_deduction_person: [3_000, 0, 0, 0, 0, 0]
+    in_civil_service_annuity_deduction: [3_000, 0]
+
+- name: A separated younger adult with no supplied roles is outside the older filer’s AGI.
+  period: 2026
+  input:
+    people:
+      pensioner:
+        age: 63
+        is_separated: true
+        employment_income: 60_000
+        taxable_federal_pension_income: 16_000
+        taxable_public_pension_income: 16_000
+      parent:
+        age: 85
+    tax_units:
+      return:
+        members: [pensioner, parent]
+    households:
+      home:
+        members: [pensioner, parent]
+        state_code: IN
+  output:
+    # Age ordering selects the parent and separation prevents an inferred spouse.
+    in_civil_service_annuity_deduction_person: [0, 0]
+    in_civil_service_annuity_deduction: 0

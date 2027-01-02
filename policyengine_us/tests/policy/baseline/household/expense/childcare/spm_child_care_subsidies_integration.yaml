@@ -114,9 +114,13 @@
         state_code: TX
   output:
     # Oct-Dec 2026 BCY 2027 daily rate (+$2.20/day × 21 days × 3 mo = +$138.60).
-    child_care_subsidies: 6_153.09
-    # 14,000 - 6,153.09.
-    spm_unit_capped_work_childcare_expenses: 7_846.91
+    # TWC moves to the new state median income each October. On $2,500 a month,
+    # the copay falls from $116.19 (median $108,284 x 0.68 / 12) to $113.80
+    # ($112,239 x 0.68 / 12), so the subsidy gains 3 x $2.391 = $7.17:
+    # $6,153.09 + $7.17 = $6,160.26.
+    child_care_subsidies: 6_160.26
+    # 14,000 - 6,160.26.
+    spm_unit_capped_work_childcare_expenses: 7_839.74
 
 - name: Alaska, a subsidy the SPM left out before
   period: 2026
@@ -152,20 +156,21 @@
         county_str: ALEUTIANS_EAST_BOROUGH_AK
   output:
     # The monthly bill (14,000 / 12) exceeds both full-month preschool rates.
-    # Monthly copay: 4% * (30,000 / 12) = 100.
+    # Through November, 5% * (30,000 / 12) = 125.
     # https://health.alaska.gov/media/okdlx2xm/alaska-fics.pdf#page=1
     ak_ccap:
-      # 2021 schedule: 886 - 100.
+      # 2021 schedule: 886 - 125.
       # https://health.alaska.gov/media/wsvhl3v3/ccap-rate-schedule.pdf#page=1
-      2026-11: 786
-      # July 2026 schedule effective December 1: 1,087 - 100.
+      2026-11: 761
+      # No certification date. December uses HHS SMI, so 2,500 / 7,290.17
+      # falls in the 4% band. The subsidy is 1,087 - 100 = 987.
       # https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164623#page=1
       2026-12: 987
-    # 11 * 786 + 987 = 9,633.
-    child_care_subsidies: 9_633
-    # 0 + min(14,000 - 9,633, 30,000) = 4,367.
+    # 11 * 761 + 987 = 9,358.
+    child_care_subsidies: 9_358
+    # 0 + min(14,000 - 9,358, 30,000) = 4,642.
     # https://www2.census.gov/programs-surveys/supplemental-poverty-measure/datasets/spm/spm_techdoc.pdf#page=17
-    spm_unit_capped_work_childcare_expenses: 4_367
+    spm_unit_capped_work_childcare_expenses: 4_642
 
 - name: Washington, a subsidy the SPM counted as a resource before
   period: 2026
@@ -199,9 +204,11 @@
         members: [parent, child]
         state_code: WA
   output:
-    child_care_subsidies: 13_220
-    # 14,000 - 13,220.
-    spm_unit_capped_work_childcare_expenses: 780
+    # $2,500 monthly is 31.67% of prior SMI and 30.05% from October.
+    # RCW 43.216.804(1), (3) and DCYF table, p. 1: 9 * $65 + 3 * $104 = $897.
+    # $14,000 billed less $897 in copays gives $13,103 in subsidies.
+    child_care_subsidies: 13_103
+    spm_unit_capped_work_childcare_expenses: 897
 
 - name: West Virginia, a subsidy the SPM counted as a resource before
   period: 2026
@@ -235,9 +242,11 @@
         members: [parent, child]
         state_code: WV
   output:
-    child_care_subsidies: 7_623
-    # 14,000 - 7,623.
-    spm_unit_capped_work_childcare_expenses: 6_377
+    # Appendix A uses the 2024 guideline: $2,500 / ($20,440 / 12) = 146.8%, the 150%
+    # row at $7.25 a day. The state pays $37 x 21 x 12 - $7.25 x 21 x 12 = $7,497.
+    child_care_subsidies: 7_497
+    # 14,000 - 7,497.
+    spm_unit_capped_work_childcare_expenses: 6_503
 
 - name: Colorado, a subsidy the SPM counted as a resource before
   period: 2026
@@ -354,8 +363,10 @@
         state_code: DC
   output:
     child_care_subsidies: 15_876
-    # 20,000 - 15,876.
-    spm_unit_capped_work_childcare_expenses: 4_124
+    # 12 × 21 × $63 = $15,876. Under DC CCSP manual §5.4 the center
+    # absorbs 3 × (20,000 / 12 - 21 × 63) = 1,031 from October 2024.
+    # 20,000 - 15,876 - 1,031 = 3,093.
+    spm_unit_capped_work_childcare_expenses: 3_093
 
 - name: Tennessee, paying from October 2024
   period: 2024
@@ -449,9 +460,12 @@
   output:
     # Anderson County uses the model's statewide fallback. TWC's December
     # 2024 waiver request (p. 2) dates the statewide phase-in to January 2025.
-    child_care_subsidies: 5_793.01
-    # 20,000 - 5,793.01.
-    spm_unit_capped_work_childcare_expenses: 14_206.99
+    # On $2,000 a month, the copay falls in October 2024 from $88.45 (state
+    # median income $94,466 x 0.68 / 12) to $84.23 ($103,213 x 0.68 / 12), so
+    # the subsidy gains 3 x $4.2189 = $12.657: $5,793.006 + $12.657 = $5,805.66.
+    child_care_subsidies: 5_805.66
+    # 20,000 - 5,805.66.
+    spm_unit_capped_work_childcare_expenses: 14_194.34
 
 - name: DC reported payments retain the full SNAP and HUD deductions
   period: 2024

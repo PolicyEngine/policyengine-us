@@ -1,0 +1,342 @@
+# OAC 340:10-3-57(e): a stepparent's pay less $120, half of the rest, plus
+# unearned income, less the need standard for the stepparent and for dependents
+# outside the case, less support paid out. Final rule of September 15, 2025:
+# https://oklahoma.gov/content/dam/ok/en/omma/content/rulemaking-process/rules/Register_Volume-42_Issue-20.pdf#page=565
+# The rule before that revision:
+# https://www.law.cornell.edu/regulations/oklahoma/OAC-340-10-3-57
+# OAC 340:10-3-33(1)(C): $120 whatever the hours.
+# https://www.law.cornell.edu/regulations/oklahoma/OAC-340-10-3-33
+# Schedule IX-A: need standards of $398 for one and $499 for two, and payment
+# standards of $225 for two and $292 for three.
+# https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=4
+
+- name: Stepparent with $21,600 a year at 20 and at 40 hours a week
+  period: 2026-07
+  input:
+    people:
+      parent_a: &parent {age: {2026: 32}}
+      child_a: &child {age: {2026: 6}}
+      step_a: &step
+        age: {2026: 34}
+        ok_tanf_adult_outside_case: true
+        employment_income: {2026: 21_600}
+        weekly_hours_worked: {2026: 20}
+      parent_b: *parent
+      child_b: *child
+      step_b: {<<: *step, weekly_hours_worked: {2026: 40}}
+    tax_units: &homes
+      a: {members: [parent_a, child_a, step_a]}
+      b: {members: [parent_b, child_b, step_b]}
+    marital_units: &couples
+      couple_a: {members: [parent_a, step_a]}
+      alone_a: {members: [child_a]}
+      couple_b: {members: [parent_b, step_b]}
+      alone_b: {members: [child_b]}
+    spm_units: *homes
+    households: &oklahoma
+      a: {members: [parent_a, child_a, step_a], state_code: {2026: OK}}
+      b: {members: [parent_b, child_b, step_b], state_code: {2026: OK}}
+  output:
+    # ($1,800 - $120) / 2 - $398 = $442 exceeds the $225 for two members.
+    ok_tanf_is_assistance_unit_member: [true, true, false, true, true, false]
+    ok_tanf_income_from_outside_case: [442, 442]
+    ok_tanf_countable_income: [442, 442]
+    ok_tanf_payment_standard: [225, 225]
+    ok_tanf: [0, 0]
+
+- name: Stepparent whose pay counts in part, and one whose pay just doesn't count
+  period: 2026-07
+  input:
+    people:
+      parent_a: *parent
+      child_a: *child
+      step_a: {<<: *step, employment_income: {2026: 12_000}}
+      parent_b: *parent
+      child_b: *child
+      step_b: {<<: *step, employment_income: {2026: 10_992}}
+    tax_units: *homes
+    marital_units: *couples
+    spm_units: *homes
+    households: *oklahoma
+  output:
+    # ($1,000 - $120) / 2 - $398 = $42, and $225 - $42 = $183.
+    # ($916 - $120) / 2 - $398 = $0, and $225 - $0 = $225.
+    ok_tanf_income_from_outside_case: [42, 0]
+    ok_tanf: [183, 225]
+
+- name: Stepparent with a pension, and one who pays child support
+  period: 2026-07
+  input:
+    people:
+      parent_a: *parent
+      child_a: *child
+      step_a: {<<: *step, employment_income: {2026: 0}, taxable_pension_income: {2026: 6_000}}
+      parent_b: *parent
+      child_b: *child
+      step_b: {<<: *step, employment_income: {2026: 14_400}, child_support_expense: {2026: 1_200}}
+    tax_units: *homes
+    marital_units: *couples
+    spm_units: *homes
+    households: *oklahoma
+  output:
+    # $500 - $398 = $102, and $225 - $102 = $123.
+    # ($1,200 - $120) / 2 - $398 - $100 = $42, and $225 - $42 = $183.
+    ok_tanf_income_from_outside_case: [102, 42]
+    ok_tanf: [123, 183]
+
+- name: The need standard includes the stepparent's grown son, who is outside the case
+  period: 2026-07
+  input:
+    people:
+      parent: *parent
+      child: {<<: *child, is_tax_unit_dependent: {2026: true}}
+      step: {<<: *step, employment_income: {2026: 14_400}}
+      son:
+        age: {2026: 19}
+        is_tax_unit_dependent: {2026: true}
+        ok_tanf_adult_outside_case: true
+    marital_units:
+      couple: {members: [parent, step]}
+      alone: {members: [child]}
+      son_alone: {members: [son]}
+    households:
+      home: {members: [parent, child, step, son], state_code: {2026: OK}}
+  output:
+    # ($1,200 - $120) / 2 - $499 for two people = $41, and $225 - $41 = $184.
+    ok_tanf_is_assistance_unit_member: [true, true, false, false]
+    ok_tanf_income_from_outside_case: 41
+    ok_tanf: 184
+
+- name: A dependent on SSI stops the count only through September 2025
+  period: 2025
+  input:
+    people:
+      parent: {age: {2025: 32}}
+      child: {age: {2025: 6}}
+      step:
+        age: {2025: 34}
+        ok_tanf_adult_outside_case: {2025: true}
+        employment_income: {2025: 21_600}
+      sibling: {age: {2025: 8}, receives_ssi: {2025: true}}
+    marital_units:
+      couple: {members: [parent, step]}
+      alone: {members: [child]}
+      sibling_alone: {members: [sibling]}
+    households:
+      home: {members: [parent, child, step, sibling], state_code: {2025: OK}}
+  output:
+    # The parent and one child belong to the case: $225. In September nothing
+    # of the stepparent's counts. From October, ($1,800 - $120) / 2 - $499 for
+    # the stepparent and the child on SSI = $341, more than $225.
+    ok_tanf_income_from_outside_case: {"2025-09": 0, "2025-10": 341}
+    ok_tanf: {"2025-09": 225, "2025-10": 0}
+
+- name: The counted part joins the parent's pay in the gross income test
+  period: 2026-07
+  input:
+    people:
+      parent_a: &worker {age: {2026: 32}, employment_income: {2026: 10_560}, weekly_hours_worked: {2026: 40}}
+      child_a: *child
+      step_a: {<<: *step, employment_income: {2026: 12_192}}
+      parent_b: *worker
+      child_b: *child
+      step_b: {<<: *step, employment_income: {2026: 10_992}}
+    tax_units: *homes
+    marital_units: *couples
+    spm_units:
+      a: {members: [parent_a, child_a, step_a], is_tanf_enrolled: true}
+      b: {members: [parent_b, child_b, step_b], is_tanf_enrolled: true}
+    households: *oklahoma
+  output:
+    # The limit for two is $499 x 185% = $923.15.
+    # ($1,016 - $120) / 2 - $398 = $50, and $880 + $50 = $930 exceeds it.
+    # ($916 - $120) / 2 - $398 = $0, and $880 stays below it.
+    ok_tanf_income_from_outside_case: [50, 0]
+    ok_tanf_income_eligible: [false, true]
+
+- name: Without marital units, a joint return shows the stepparent
+  period: 2026-07
+  input:
+    people:
+      parent: *parent
+      child: *child
+      step: *step
+    households:
+      home: {members: [parent, child, step], state_code: {2026: OK}}
+  output:
+    # ($1,800 - $120) / 2 - $398 = $442.
+    ok_tanf_income_from_outside_case: 442
+    ok_tanf: 0
+
+- name: The entry and the stepparent's part start in October 2015
+  period: 2015
+  input:
+    people:
+      parent: {age: {2015: 32}}
+      child: {age: {2015: 6}}
+      step:
+        age: {2015: 34}
+        ok_tanf_adult_outside_case: {2015: true}
+        employment_income: {2015: 21_600}
+    households:
+      home: {members: [parent, child, step], state_code: {2015: OK}}
+  output:
+    # In September the stepparent belongs to the case and all pay counts there.
+    ok_tanf_income_from_outside_case: {"2015-09": 0, "2015-10": 442}
+    ok_tanf_payment_standard: {"2015-09": 292, "2015-10": 225}
+
+- name: The pay of an aunt outside the case doesn't count
+  period: 2026-07
+  input:
+    people:
+      parent_a: *parent
+      child_a: *child
+      aunt_a: &aunt {<<: *step, age: {2026: 36}}
+      parent_b: *parent
+      child_b: *child
+      aunt_b: *aunt
+    tax_units:
+      family_a: {members: [parent_a, child_a]}
+      return_a: {members: [aunt_a]}
+      b: {members: [parent_b, child_b, aunt_b]}
+    marital_units:
+      single_1: {members: [parent_a]}
+      single_2: {members: [child_a]}
+      single_3: {members: [aunt_a]}
+      single_4: {members: [parent_b]}
+      single_5: {members: [child_b]}
+      single_6: {members: [aunt_b]}
+    spm_units:
+      a: {members: [parent_a, child_a, aunt_a]}
+      b: {members: [parent_b, child_b, aunt_b]}
+    households:
+      a: {members: [parent_a, child_a, aunt_a], state_code: {2026: OK}}
+      b: {members: [parent_b, child_b, aunt_b], state_code: {2026: OK}}
+  output:
+    # She is nobody's spouse in the case. Two members without income get $225.
+    ok_tanf_income_from_outside_case: [0, 0]
+    ok_tanf: [225, 225]
+
+- name: The pay of a married couple of grandparents outside the case doesn't count
+  period: 2026-07
+  input:
+    people:
+      parent: *parent
+      child: *child
+      grandmother: &grandparent {<<: *step, age: {2026: 60}}
+      grandfather: *grandparent
+    tax_units:
+      family: {members: [parent, child]}
+      older: {members: [grandmother, grandfather]}
+    spm_units:
+      home: {members: [parent, child, grandmother, grandfather]}
+    households:
+      home: {members: [parent, child, grandmother, grandfather], state_code: {2026: OK}}
+  output:
+    # Neither is the spouse of a member. Two members without income get $225.
+    ok_tanf_income_from_outside_case: 0
+    ok_tanf: 225
+
+- name: A grandparent outside the case without a job or a car
+  period: 2026-07
+  input:
+    people:
+      parent: *parent
+      child: *child
+      grandparent: {age: {2026: 62}, ok_tanf_adult_outside_case: true}
+    households:
+      home: {members: [parent, child, grandparent], state_code: {2026: OK}}
+  output:
+    # Two members without income get $225.
+    ok_tanf_income_from_outside_case: 0
+    ok_tanf: 225
+
+# OAC 340:10-3-26(2): what somebody else receives on behalf of a member counts.
+# https://oklahoma.gov/content/dam/ok/en/omma/content/rulemaking-process/rules/Register_Volume-42_Issue-20.pdf#page=561
+
+- name: A grandparent outside the case receives child support for the child
+  period: 2026-07
+  input:
+    people:
+      parent_a: *parent
+      child_a: *child
+      older_a: &older
+        age: {2026: 62}
+        ok_tanf_adult_outside_case: true
+        child_support_received: {2026: 3_600}
+      parent_b: *parent
+      child_b: *child
+      older_b: {<<: *older, child_support_received: {2026: 1_200}}
+    tax_units: &with_older
+      family_a: {members: [parent_a, child_a]}
+      return_a: {members: [older_a]}
+      family_b: {members: [parent_b, child_b]}
+      return_b: {members: [older_b]}
+    spm_units: &older_homes
+      a: {members: [parent_a, child_a, older_a]}
+      b: {members: [parent_b, child_b, older_b]}
+    households: &older_oklahoma
+      a: {members: [parent_a, child_a, older_a], state_code: {2026: OK}}
+      b: {members: [parent_b, child_b, older_b], state_code: {2026: OK}}
+  output:
+    # $300 a month exceeds the $225 for two members. $225 - $100 = $125.
+    ok_tanf_income_from_outside_case: [300, 100]
+    ok_tanf_countable_income: [300, 100]
+    ok_tanf: [0, 125]
+
+- name: A grandparent on SSI receives child support for the child
+  period: 2026-07
+  input:
+    people:
+      parent_a: *parent
+      child_a: *child
+      older_a: {<<: *older, receives_ssi: true}
+      parent_b: *parent
+      child_b: *child
+      older_b: {<<: *older, receives_ssi: true, child_support_received: {2026: 1_200}}
+    tax_units: *with_older
+    spm_units: *older_homes
+    households: *older_oklahoma
+  output:
+    # The SSI doesn't count, but the child's support does, as in the case above.
+    ok_tanf_income_from_outside_case: [300, 100]
+    ok_tanf: [0, 125]
+
+- name: Child support entered for the child counts once
+  period: 2026-07
+  input:
+    people:
+      parent_a: *parent
+      child_a: {<<: *child, child_support_received: {2026: 3_600}}
+      older_a: &no_support {age: {2026: 62}, ok_tanf_adult_outside_case: true}
+      parent_b: *parent
+      child_b: {<<: *child, child_support_received: {2026: 1_200}}
+      older_b: *no_support
+    tax_units: *with_older
+    spm_units: *older_homes
+    households: *older_oklahoma
+  output:
+    # The same amounts as in the case above.
+    ok_tanf_income_from_outside_case: [0, 0]
+    ok_tanf_countable_income: [300, 100]
+    ok_tanf: [0, 125]
+
+- name: Stepparent with pay who also receives child support
+  period: 2026-07
+  input:
+    people:
+      parent_a: *parent
+      child_a: *child
+      step_a: {<<: *step, employment_income: {2026: 12_000}, child_support_received: {2026: 1_200}}
+      parent_b: *parent
+      child_b: *child
+      step_b: {<<: *step, employment_income: {2026: 0}, child_support_received: {2026: 1_200}}
+    tax_units: *homes
+    marital_units: *couples
+    spm_units: *homes
+    households: *oklahoma
+  output:
+    # The $100 counts once and in full. ($1,000 - $120) / 2 - $398 = $42, so
+    # $142 counts, and $225 - $142 = $83. Without pay, $225 - $100 = $125.
+    ok_tanf_income_from_outside_case: [142, 100]
+    ok_tanf: [83, 125]

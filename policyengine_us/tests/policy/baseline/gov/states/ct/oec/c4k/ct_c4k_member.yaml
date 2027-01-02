@@ -1,0 +1,273 @@
+- name: Adult dependents leave the family unless they are parents or share cash assistance
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p: {age: 45, employment_income: 43_200}
+      c: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40, ct_c4k_provider_type: CENTER}
+      adult: {age: 20, is_tax_unit_dependent: true, employment_income: 18_000, pension_income: 6_000, child_support_expense: 1_200}
+      q: {age: 45, employment_income: 43_200}
+      d: {age: 4, is_tax_unit_dependent: true}
+      teen: {age: 17, is_tax_unit_dependent: true, employment_income: 18_000, pension_income: 6_000}
+      r: {age: 45, employment_income: 43_200}
+      e: {age: 4, is_tax_unit_dependent: true}
+      older: {age: 18, is_tax_unit_dependent: true}
+      s: {age: 45, person_id: 101, pension_income: 43_200}
+      f: {age: 4, parent_1_id: 101, is_tax_unit_dependent: true}
+      filer: {age: 20, parent_1_id: 101, employment_income: 18_000}
+      t: {age: 45}
+      g: {age: 4, is_tax_unit_dependent: true, parent_1_id: 102, childcare_hours_per_week: 40}
+      parent: {age: 20, person_id: 102, is_tax_unit_dependent: true, employment_income: 18_000}
+      u: {age: 45}
+      h: {age: 4, is_tax_unit_dependent: true}
+      recipient: {age: 18, is_tax_unit_dependent: true, ct_tfa_member: true, employment_income: 12_000}
+    tax_units:
+      a: {members: [p, c, adult]}
+      b: {members: [q, d, teen]}
+      c: {members: [r, e, older]}
+      d: {members: [s, f]}
+      separate: {members: [filer]}
+      e: {members: [t, g, parent]}
+      f: {members: [u, h, recipient]}
+    spm_units:
+      a: {members: [p, c, adult], spm_unit_pre_subsidy_childcare_expenses: 24_000, ct_tfa_eligible: false}
+      b: {members: [q, d, teen], ct_tfa_eligible: false}
+      c: {members: [r, e, older], ct_tfa_eligible: false}
+      d: {members: [s, f, filer], ct_tfa_eligible: false}
+      e: {members: [t, g, parent], ct_tfa_eligible: false}
+      f: {members: [u, h, recipient], is_tanf_enrolled: true, ct_tfa_eligible: true}
+    households:
+      a: {members: [p, c, adult], state_code: CT, county_str: FAIRFIELD_COUNTY_CT}
+      b: {members: [q, d, teen], state_code: CT}
+      c: {members: [r, e, older], state_code: CT}
+      d: {members: [s, f, filer], state_code: CT}
+      e: {members: [t, g, parent], state_code: CT}
+      f: {members: [u, h, recipient], state_code: CT}
+  output:
+    # Exclude the adult in a, c and d. The minor's pension in b adds $500.
+    ct_c4k_family_size: [2, 3, 2, 2, 3, 3]
+    ct_c4k_countable_income: [3600, 4100, 3600, 3600, 1500, 1000]
+    # Only d relies on an excluded adult's work. The parent in e works.
+    ct_c4k_meets_activity_test: [true, true, true, false, true, true]
+    # 5% of $3,600 in a and c, 3% of $4,100 in b. Pension alone has no fee.
+    ct_c4k_family_fee: [180, 123, 180, 0, 0, 0]
+
+- name: A stated age of forty in one family does not supply a missing age in another
+  period: 2026
+  input:
+    people:
+      filer1: {age: 60}
+      child1: {age: 6, is_tax_unit_dependent: true}
+      adult1: {age: 40, is_tax_unit_dependent: true}
+      filer2: {age: 60}
+      child2: {age: 6, is_tax_unit_dependent: true}
+      unknown2: {is_tax_unit_dependent: true}
+    tax_units:
+      a: {members: [filer1, child1, adult1]}
+      b: {members: [filer2, child2, unknown2]}
+    spm_units:
+      a: {members: [filer1, child1, adult1]}
+      b: {members: [filer2, child2, unknown2]}
+    households:
+      a: {members: [filer1, child1, adult1], state_code: CT}
+      b: {members: [filer2, child2, unknown2], state_code: CT}
+  output:
+    # Only the first family has evidence of an adult dependent: 3 - 1 = 2.
+    ct_c4k_family_size: {"2026-01": [2, 3]}
+
+- name: Possible second parent without wages in 2025
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people: &unmarried
+      filer: {age: 34, employment_income: 73_248}
+      adult: {age: 32, is_tax_unit_dependent: true}
+      child: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40, ct_c4k_provider_type: CENTER}
+    marital_units: &single
+      a: {members: [filer]}
+      b: {members: [adult]}
+      c: {members: [child]}
+    families: &one_family
+      a: {members: [filer, adult, child]}
+    tax_units: *one_family
+    spm_units:
+      a:
+        members: [filer, adult, child]
+        spm_unit_cash_assets: 9_000
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ct_tfa_eligible: false
+        ct_c4k_family_fee_assessment_date: "2025-01-01"
+    households: &fairfield
+      a: {members: [filer, adult, child], state_code: CT, county_str: FAIRFIELD_COUNTY_CT}
+  output:
+    # 12 × ($800 - 5% × $6,104).
+    ct_c4k: 5937.6000
+
+- name: Possible second parent without wages in 2026
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: *unmarried
+    marital_units: *single
+    families: *one_family
+    tax_units: *one_family
+    spm_units:
+      a:
+        members: [filer, adult, child]
+        spm_unit_cash_assets: 9_000
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ct_tfa_eligible: false
+        ct_c4k_family_fee_assessment_date: "2026-01-01"
+    households: *fairfield
+  output:
+    # The same 5% fee applies in 2026.
+    ct_c4k: 5937.6000
+
+- name: Possible second parent beside a known nonparent in 2024
+  period: 2024
+  input:
+    people: &twins
+      p: {age: 35, employment_income: 55_500}
+      a: {age: 32, is_tax_unit_dependent: true, employment_income: 2_400}
+      c: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40, ct_c4k_provider_type: CENTER}
+      q: {age: 35, employment_income: 55_500, person_id: 101}
+      b: {age: 32, is_tax_unit_dependent: true, employment_income: 2_400}
+      d: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40, ct_c4k_provider_type: CENTER, parent_1_id: 101, parent_2_id: 999}
+    marital_units: &unmarried_units
+      p: {members: [p]}
+      a: {members: [a]}
+      c: {members: [c]}
+      q: {members: [q]}
+      b: {members: [b]}
+      d: {members: [d]}
+    families: &two_families
+      one: {members: [p, a, c]}
+      two: {members: [q, b, d]}
+    tax_units: *two_families
+    spm_units:
+      one:
+        members: [p, a, c]
+        spm_unit_cash_assets: 9_000
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ct_tfa_eligible: false
+        ct_c4k_family_fee_assessment_date: "2024-01-01"
+      two:
+        members: [q, b, d]
+        spm_unit_cash_assets: 9_000
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ct_tfa_eligible: false
+        ct_c4k_family_fee_assessment_date: "2024-01-01"
+    households: &two_homes
+      one: {members: [p, a, c], state_code: CT, county_str: FAIRFIELD_COUNTY_CT}
+      two: {members: [q, b, d], state_code: CT, county_str: FAIRFIELD_COUNTY_CT}
+  output:
+    # 12 × ($800 - 10% × $4,825). Only October onward for two people,
+    # so 3 × ($800 - 10% × $4,625) when both parents are identified.
+    ct_c4k: [3810.0000, 1012.5000]
+
+- name: Possible second parent beside a known nonparent in 2026
+  period: 2026
+  input:
+    people: *twins
+    marital_units: *unmarried_units
+    families: *two_families
+    tax_units: *two_families
+    spm_units:
+      one:
+        members: [p, a, c]
+        spm_unit_cash_assets: 9_000
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ct_tfa_eligible: false
+        ct_c4k_family_fee_assessment_date: "2026-01-01"
+      two:
+        members: [q, b, d]
+        spm_unit_cash_assets: 9_000
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ct_tfa_eligible: false
+        ct_c4k_family_fee_assessment_date: "2026-01-01"
+    households: *two_homes
+  output:
+    # $9,600 less 5% of $57,900 or $55,500.
+    ct_c4k: [6705.0000, 6825.0000]
+
+- name: Possible second parent at either age boundary or linked to the filer
+  period: 2026-01
+  input:
+    people:
+      p1: {age: 36}
+      c1: {age: 4}
+      a1: {age: 20, is_tax_unit_dependent: true}
+      p2: {age: 36}
+      c2: {age: 4}
+      a2: {age: 21, is_tax_unit_dependent: true}
+      p3: {age: 36}
+      c3: {age: 4}
+      a3: {age: 51, is_tax_unit_dependent: true}
+      p4: {age: 36}
+      c4: {age: 4}
+      a4: {age: 52, is_tax_unit_dependent: true}
+      p5: {age: 47, person_id: 101}
+      c5: {age: 4}
+      a5: {age: 32, is_tax_unit_dependent: true, parent_1_id: 101}
+      p6: {age: 36}
+      c6: {age: 4}
+      a6: {age: 19, is_tax_unit_dependent: true}
+      p7: {age: 36}
+      c7: {age: 4}
+      a7: {age: 53, is_tax_unit_dependent: true}
+    tax_units: &age_groups
+      a: {members: [p1, c1, a1]}
+      b: {members: [p2, c2, a2]}
+      c: {members: [p3, c3, a3]}
+      d: {members: [p4, c4, a4]}
+      e: {members: [p5, c5, a5]}
+      f: {members: [p6, c6, a6]}
+      g: {members: [p7, c7, a7]}
+    spm_units: *age_groups
+    households:
+      a: {members: [p1, c1, a1], state_code: CT}
+      b: {members: [p2, c2, a2], state_code: CT}
+      c: {members: [p3, c3, a3], state_code: CT}
+      d: {members: [p4, c4, a4], state_code: CT}
+      e: {members: [p5, c5, a5], state_code: CT}
+      f: {members: [p6, c6, a6], state_code: CT}
+      g: {members: [p7, c7, a7], state_code: CT}
+  output:
+    ct_c4k_family_size: [2, 3, 3, 2, 2, 2, 2]
+
+- name: Possible second parent rule leaves separate filers alone unless linked
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      farmer: {age: 51, farm_operations_income: 74_916}
+      child: {age: 4, childcare_hours_per_week: 40}
+      sibling: {age: 7}
+      adult: {age: 20}
+      farmer2: {age: 51, farm_operations_income: 74_916, person_id: 101}
+      child2: {age: 4, childcare_hours_per_week: 40}
+      sibling2: {age: 7}
+      adult2: {age: 20, parent_1_id: 101}
+    tax_units:
+      a: {members: [farmer, child, sibling]}
+      b: {members: [adult]}
+      c: {members: [farmer2, child2, sibling2]}
+      d: {members: [adult2]}
+    spm_units:
+      a:
+        members: [farmer, child, sibling, adult]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ct_tfa_eligible: false
+        ct_c4k_family_fee_assessment_date: "2025-01-01"
+      b:
+        members: [farmer2, child2, sibling2, adult2]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+        ct_tfa_eligible: false
+        ct_c4k_family_fee_assessment_date: "2025-01-01"
+    households:
+      a: {members: [farmer, child, sibling, adult], state_code: CT, county_str: FAIRFIELD_COUNTY_CT}
+      b: {members: [farmer2, child2, sibling2, adult2], state_code: CT, county_str: FAIRFIELD_COUNTY_CT}
+  output:
+    # Four people get 12 × ($800 - 5% × $6,243).
+    # Three qualify only from October, 3 × ($800 - 7% × $6,243).
+    ct_c4k: [5854.2000, 1088.9700]

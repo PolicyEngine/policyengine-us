@@ -20,7 +20,8 @@ def _sum_after_student_disregard(spm_unit, period, parameters, earnings):
         & ~head
         & someone_else_heads
     )
-    return spm_unit.sum(where(disregard, 0, earnings))
+    member = person("va_tanf_unit_member", period)
+    return spm_unit.sum(where(member & ~disregard, earnings, 0))
 
 
 class va_tanf_earned_income_before_deductions(Variable):
@@ -39,7 +40,9 @@ class va_tanf_earned_income_before_deductions(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        return add(spm_unit, period, ["tanf_gross_earned_income"])
+        person = spm_unit.members
+        earnings = person("tanf_gross_earned_income", period)
+        return spm_unit.sum(where(person("va_tanf_unit_member", period), earnings, 0))
 
     def formula_2004_09(spm_unit, period, parameters):
         # Use the earliest shared income categories for historical Virginia income.

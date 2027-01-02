@@ -1,0 +1,20 @@
+description: Texas waives the parent share of cost for every family under the Child Care Services program when this is true.
+values:
+  0000-01-01: false
+  # Dallas's Board: "Effective April 1, 2020, WFSDallas will: waive the PSOC for
+  # all families", and "As of May 2020, PSOC has been set to $0 in TWIST", the
+  # state's system.
+  2020-04-01: true
+  # South Plains Board: "The Texas Workforce Commission waiver for PSOC expired
+  # June 1, 2020."
+  2020-06-01: false
+
+metadata:
+  unit: bool
+  period: month
+  label: Texas CCS waives the parent share of cost
+  reference:
+    - title: Workforce Solutions Greater Dallas - COVID-19 and Child Care Parent Share of Cost, Update (implements TWC WD Letter 08-20, Change 2)
+      href: https://www.wfsdallas.com/wp-content/uploads/COVID-Workforce-Policy-0820Childcaresigned-1.pdf#page=1
+    - title: Workforce Solutions South Plains - COVID-19 and child care, Parent Share of Cost
+      href: https://workforcesouthplains.org/covid19-childcare/

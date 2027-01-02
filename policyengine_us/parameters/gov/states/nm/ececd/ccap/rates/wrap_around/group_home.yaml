@@ -1,0 +1,64 @@
+description: New Mexico pays these standard monthly wrap-around rates to licensed group homes under the Child Care Assistance Program.
+metadata:
+  propagate_metadata_to_children: true
+  period: month
+  unit: currency-USD
+  label: New Mexico CCAP licensed group home wrap-around rates
+  breakdown:
+    - nm_ccap_focus_level
+    - nm_ccap_age_group
+  reference:
+    - title: 8.9.3.17(G) NMAC, Licensed Group Homes (2 Star), effective November 4, 2025
+      href: https://www.nmececd.org/wp-content/uploads/2025/11/8.9.3_integrated_FULL-TEXT.pdf#page=16
+    - title: 8.9.3.17(J) NMAC, Licensed Group Homes (2+/3/4/5 Star), effective November 4, 2025
+      href: https://www.nmececd.org/wp-content/uploads/2025/11/8.9.3_integrated_FULL-TEXT.pdf#page=18
+    - title: 8.9.3.19(G) NMAC, Licensed Group Homes (2 Star), effective September 9, 2026
+      href: https://prod-rf-lambda.rtssaas.com/PublicFiles/d89c47bd0d70402dba89b03a22bda6d1/b0e207a9-a1a3-412d-9660-0a6e925f6f25/8.9.3.pdf#page=18
+    - title: 8.9.3.19(J) NMAC, Licensed Group Homes (2+/3/4/5 Star), effective September 9, 2026
+      href: https://prod-rf-lambda.rtssaas.com/PublicFiles/d89c47bd0d70402dba89b03a22bda6d1/b0e207a9-a1a3-412d-9660-0a6e925f6f25/8.9.3.pdf#page=20
+
+TWO_STAR:
+  INFANT:
+    2025-11-04: 720
+  TODDLER:
+    2025-11-04: 690
+  PRESCHOOL:
+    2025-11-04: 654
+  SCHOOL_AGE:
+    2025-11-04: 499
+TWO_PLUS_STAR:
+  INFANT:
+    2025-11-04: 780
+  TODDLER:
+    2025-11-04: 750
+  PRESCHOOL:
+    2025-11-04: 717
+  SCHOOL_AGE:
+    2025-11-04: 573
+THREE_STAR:
+  INFANT:
+    2025-11-04: 780
+  TODDLER:
+    2025-11-04: 750
+  PRESCHOOL:
+    2025-11-04: 717
+  SCHOOL_AGE:
+    2025-11-04: 573
+FOUR_STAR:
+  INFANT:
+    2025-11-04: 945
+  TODDLER:
+    2025-11-04: 900
+  PRESCHOOL:
+    2025-11-04: 816
+  SCHOOL_AGE:
+    2025-11-04: 657
+FIVE_STAR:
+  INFANT:
+    2025-11-04: 1_050
+  TODDLER:
+    2025-11-04: 1_020
+  PRESCHOOL:
+    2025-11-04: 883
+  SCHOOL_AGE:
+    2025-11-04: 704

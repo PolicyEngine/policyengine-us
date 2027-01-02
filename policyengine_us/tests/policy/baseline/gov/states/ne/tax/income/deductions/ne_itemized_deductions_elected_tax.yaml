@@ -1,0 +1,56 @@
+# Neb. Rev. Stat. 77-2716.01(4) removes the state and local income taxes
+# included in federal itemized deductions "before any federal disallowance".
+# A filer who elects the general sales tax under 26 U.S.C. 164(b)(5) has none.
+
+- name: Nebraska removes nothing from a filer who elects the smaller sales tax
+  period: 2022
+  input:
+    state_code: NE
+    filing_status: SINGLE
+    adjusted_gross_income: 100_000
+    charitable_deduction: 20_000
+    state_and_local_tax_election: SALES_TAX
+    state_withheld_income_tax: 4_000
+    local_income_tax: 0
+    state_sales_tax: 1_000
+    local_sales_tax: 0
+  output:
+    # Federal: 20,000 + 1,000.
+    itemized_taxable_income_deductions: 21_000
+    ne_itemized_deductions: 21_000
+
+- name: Nebraska removes the smaller income tax from a filer who elects it
+  period: 2022
+  input:
+    state_code: NE
+    filing_status: SINGLE
+    adjusted_gross_income: 100_000
+    charitable_deduction: 20_000
+    state_and_local_tax_election: INCOME_TAX
+    state_withheld_income_tax: 1_000
+    local_income_tax: 0
+    state_sales_tax: 4_000
+    local_sales_tax: 0
+  output:
+    # Federal: 20,000 + 1,000. Nebraska: 21,000 - 1,000.
+    itemized_taxable_income_deductions: 21_000
+    ne_itemized_deductions: 20_000
+
+- name: Nebraska removes the elected income tax before the federal SALT limit
+  period: 2024
+  input:
+    state_code: NE
+    filing_status: SINGLE
+    adjusted_gross_income: 100_000
+    charitable_deduction: 20_000
+    real_estate_taxes: 8_000
+    state_and_local_tax_election: INCOME_TAX
+    state_withheld_income_tax: 6_000
+    local_income_tax: 0
+    state_sales_tax: 7_000
+    local_sales_tax: 0
+  output:
+    # Federal: 20,000 + min(6,000 + 8,000, 10,000) = 30,000. Nebraska takes
+    # off all 6,000.
+    itemized_taxable_income_deductions: 30_000
+    ne_itemized_deductions: 24_000

@@ -1,0 +1,358 @@
+# R986-700-713 pays each child's care at the lower of the market rate and "the
+# rate established by the provider", and "CC cannot pay more for services than
+# is charged to the public for the same service". A child in free care, entered
+# as pre_subsidy_childcare_expenses: 0, is due nothing, and the family's bill
+# (spm_unit_pre_subsidy_childcare_expenses) is for the other children.
+# Unless a case says otherwise, the parent has $18,000 of wages: 18,000 / 12 -
+# 200 = 1,300 of countable income, income group 1, no copay.
+# Monthly caps in 2026: licensed center, full time, 1,230 below age 2, 992 at
+# age 2, 900 at age 3, 660 from age 6; at age 3 under 15 hours 393, from October
+# 336. Licensed family home, full time, 725 at age 3; at age 2 under 15 hours
+# 328, from October 280.
+
+- name: Free care 1a, an infant in free care beside a 14-year-old with the whole bill.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, own_children_in_household: 2, weekly_hours_worked_before_lsr: 40, employment_income: 18_000}
+      infant: {age: 1, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 0}
+      teenager: {age: 14}
+    spm_units:
+      unit: {members: [parent, infant, teenager], spm_unit_pre_subsidy_childcare_expenses: 14_400}
+    households:
+      home: {members: [parent, infant, teenager], state_code: UT}
+  output:
+    # The 1,200 a month is for the 14-year-old, whom the program doesn't cover.
+    ut_ccap_child_charge:
+      2026-01: [0, 0, 1_200]
+    ut_ccap: 0
+
+- name: Free care 1b, the same family without the entered 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, own_children_in_household: 2, weekly_hours_worked_before_lsr: 40, employment_income: 18_000}
+      infant: {age: 1, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+      teenager: {age: 14}
+    spm_units:
+      unit: {members: [parent, infant, teenager], spm_unit_pre_subsidy_childcare_expenses: 14_400}
+    households:
+      home: {members: [parent, infant, teenager], state_code: UT}
+  output:
+    # Only the infant has hours: 12 x min(1,200, 1,230) = 14,400.
+    ut_ccap: 14_400
+
+- name: Free care 2a, an infant in free care beside a 14-year-old with hours and the whole bill.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, own_children_in_household: 2, weekly_hours_worked_before_lsr: 40, employment_income: 18_000}
+      infant: {age: 1, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 0}
+      teenager: {age: 14, childcare_hours_per_week: 40}
+    spm_units:
+      unit: {members: [parent, infant, teenager], spm_unit_pre_subsidy_childcare_expenses: 14_400}
+    households:
+      home: {members: [parent, infant, teenager], state_code: UT}
+  output:
+    ut_ccap: 0
+
+- name: Free care 2b, the same family without the entered 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, own_children_in_household: 2, weekly_hours_worked_before_lsr: 40, employment_income: 18_000}
+      infant: {age: 1, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+      teenager: {age: 14, childcare_hours_per_week: 40}
+    spm_units:
+      unit: {members: [parent, infant, teenager], spm_unit_pre_subsidy_childcare_expenses: 14_400}
+    households:
+      home: {members: [parent, infant, teenager], state_code: UT}
+  output:
+    # 1,200 / 2 = 600 each: 12 x 600 = 7,200 for the infant.
+    ut_ccap: 7_200
+
+- name: Free care 3a, the paid child is in care for one hour a week.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, own_children_in_household: 2, weekly_hours_worked_before_lsr: 40, employment_income: 32_400}
+      free: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 0}
+      paid: {age: 8, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 1}
+    spm_units:
+      unit: {members: [parent, free, paid], spm_unit_pre_subsidy_childcare_expenses: 8_400}
+    households:
+      home: {members: [parent, free, paid], state_code: UT}
+  output:
+    # 1 x 4.3 = 4.3 hours a month is below the minimum need of 8 hours.
+    ut_ccap: 0
+
+- name: Free care 3b, the same family without the entered 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, own_children_in_household: 2, weekly_hours_worked_before_lsr: 40, employment_income: 32_400}
+      free: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+      paid: {age: 8, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 1}
+    spm_units:
+      unit: {members: [parent, free, paid], spm_unit_pre_subsidy_childcare_expenses: 8_400}
+    households:
+      home: {members: [parent, free, paid], state_code: UT}
+  output:
+    # 700 / 2 = 350 for the 3-year-old. Countable income 32,400 / 12 - 200 =
+    # 2,500; copay for one child 22, from October 23.
+    # 9 x (350 - 22) + 3 x (350 - 23) = 3,933.
+    ut_ccap: 3_933
+
+- name: Free care 4a, both children are covered and have hours.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, own_children_in_household: 2, weekly_hours_worked_before_lsr: 40, employment_income: 18_000}
+      free: {age: 3, ut_ccap_provider_type: LICENSED_FAMILY_HOME, childcare_hours_per_week: 35, pre_subsidy_childcare_expenses: 0}
+      paid: {age: 2, ut_ccap_provider_type: LICENSED_FAMILY_HOME, childcare_hours_per_week: 8}
+    spm_units:
+      unit: {members: [parent, free, paid], spm_unit_pre_subsidy_childcare_expenses: 16_200}
+    households:
+      home: {members: [parent, free, paid], state_code: UT}
+  output:
+    # The 1,350 a month is for the 2-year-old: 9 x 328 + 3 x 280 = 3,792.
+    ut_ccap: 3_792
+
+- name: Free care 4b, the same family without the entered 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, own_children_in_household: 2, weekly_hours_worked_before_lsr: 40, employment_income: 18_000}
+      free: {age: 3, ut_ccap_provider_type: LICENSED_FAMILY_HOME, childcare_hours_per_week: 35}
+      paid: {age: 2, ut_ccap_provider_type: LICENSED_FAMILY_HOME, childcare_hours_per_week: 8}
+    spm_units:
+      unit: {members: [parent, free, paid], spm_unit_pre_subsidy_childcare_expenses: 16_200}
+    households:
+      home: {members: [parent, free, paid], state_code: UT}
+  output:
+    # 675 each: 12 x min(675, 725) + 9 x 328 + 3 x 280 = 11,892.
+    ut_ccap: 11_892
+
+- name: Free care 5a, the paid child's hours are left out.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, own_children_in_household: 2, weekly_hours_worked_before_lsr: 40, employment_income: 18_000}
+      free: {age: 2, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 0}
+      paid: {age: 3, ut_ccap_provider_type: LICENSED_CENTER}
+    spm_units:
+      unit: {members: [parent, free, paid], spm_unit_pre_subsidy_childcare_expenses: 16_200}
+    households:
+      home: {members: [parent, free, paid], state_code: UT}
+  output:
+    # The bill can only be for the 3-year-old. Without hours the full-time cap
+    # applies: 12 x min(1,350, 900) = 10,800, right for 32 hours or more.
+    ut_ccap_eligible_child:
+      2026-01: [false, false, true]
+    ut_ccap: 10_800
+
+- name: Free care 5b, the same family without the entered 0.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, own_children_in_household: 2, weekly_hours_worked_before_lsr: 40, employment_income: 18_000}
+      free: {age: 2, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+      paid: {age: 3, ut_ccap_provider_type: LICENSED_CENTER}
+    spm_units:
+      unit: {members: [parent, free, paid], spm_unit_pre_subsidy_childcare_expenses: 16_200}
+    households:
+      home: {members: [parent, free, paid], state_code: UT}
+  output:
+    # Only the 2-year-old has hours: 12 x min(1,350, 992) = 11,904.
+    ut_ccap: 11_904
+
+- name: Free care 5c, the paid child's eight hours are entered.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, own_children_in_household: 2, weekly_hours_worked_before_lsr: 40, employment_income: 18_000}
+      free: {age: 2, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 0}
+      paid: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 8}
+    spm_units:
+      unit: {members: [parent, free, paid], spm_unit_pre_subsidy_childcare_expenses: 16_200}
+    households:
+      home: {members: [parent, free, paid], state_code: UT}
+  output:
+    # 9 x 393 + 3 x 336 = 4,545.
+    ut_ccap: 4_545
+
+- name: Free care 6, no subsidy is paid for a child in free care, so the copay is the one for one child.
+  # Table 4 sets the copay by the number of children who receive a subsidy. In
+  # October 2026 it is 23 for one child and 28 for two at 32,400 / 12 - 200 =
+  # 2,500 of countable income. Two 3-year-olds, the 900 bill for the one without
+  # hours: 900 - 23 = 877, the same with and without the entered 0. With 8 hours
+  # for a paid 2-year-old in a family home: 280 - 23 = 257.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      A_parent: {age: {2026: 32}, own_children_in_household: {2026: 2}, weekly_hours_worked_before_lsr: {2026: 40}, employment_income: {2026: 32_400}}
+      A_free: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 40}, pre_subsidy_childcare_expenses: {2026: 0}}
+      A_paid: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER}
+      B_parent: {age: {2026: 32}, own_children_in_household: {2026: 2}, weekly_hours_worked_before_lsr: {2026: 40}, employment_income: {2026: 32_400}}
+      B_free: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_FAMILY_HOME, childcare_hours_per_week: {2026: 35}, pre_subsidy_childcare_expenses: {2026: 0}}
+      B_paid: {age: {2026: 2}, ut_ccap_provider_type: LICENSED_FAMILY_HOME, childcare_hours_per_week: {2026: 8}}
+    spm_units:
+      A: {members: [A_parent, A_free, A_paid], spm_unit_pre_subsidy_childcare_expenses: {2026: 10_800}}
+      B: {members: [B_parent, B_free, B_paid], spm_unit_pre_subsidy_childcare_expenses: {2026: 16_200}}
+    households:
+      A: {members: [A_parent, A_free, A_paid], state_code: {2026: UT}}
+      B: {members: [B_parent, B_free, B_paid], state_code: {2026: UT}}
+  output:
+    ut_ccap: [877, 257]
+
+- name: Free care 7, a family with a bill and no hours keeps its result beside another family's entered 0.
+  # Alone, the second family shares its 1,000 bill equally: 500 for the
+  # 3-year-old (cap 900) and 500 for the 8-year-old (cap 660), 12,000 a year.
+  # The first family is the one of case 5a.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      A_parent: {age: 32, own_children_in_household: 2, weekly_hours_worked_before_lsr: 40, employment_income: 18_000}
+      A_free: {age: 2, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 0}
+      A_paid: {age: 3, ut_ccap_provider_type: LICENSED_CENTER}
+      B_parent: {age: 32, own_children_in_household: 2, weekly_hours_worked_before_lsr: 40, employment_income: 18_000}
+      B_child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER}
+      B_child2: {age: 8, ut_ccap_provider_type: LICENSED_CENTER}
+    spm_units:
+      A: {members: [A_parent, A_free, A_paid], spm_unit_pre_subsidy_childcare_expenses: 16_200}
+      B: {members: [B_parent, B_child1, B_child2], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      A: {members: [A_parent, A_free, A_paid], state_code: UT}
+      B: {members: [B_parent, B_child1, B_child2], state_code: UT}
+  output:
+    ut_ccap: [10_800, 12_000]
+
+- name: Free care 8, the family with a bill and no hours alone.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, own_children_in_household: 2, weekly_hours_worked_before_lsr: 40, employment_income: 18_000}
+      child1: {age: 3, ut_ccap_provider_type: LICENSED_CENTER}
+      child2: {age: 8, ut_ccap_provider_type: LICENSED_CENTER}
+    spm_units:
+      unit: {members: [parent, child1, child2], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      home: {members: [parent, child1, child2], state_code: UT}
+  output:
+    ut_ccap: 12_000
+
+- name: Free care 9, a positive charge for each child doesn't move.
+  # Charges of 700 and 300 a month: 700 + min(300, 379) = 1,000.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 32}, own_children_in_household: {2026: 2}, weekly_hours_worked_before_lsr: {2026: 40}, employment_income: {2026: 18_000}}
+      child1: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 40}, pre_subsidy_childcare_expenses: {2026: 8_400}}
+      child2: {age: {2026: 8}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 20}, pre_subsidy_childcare_expenses: {2026: 3_600}}
+    spm_units:
+      unit: {members: [parent, child1, child2], spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}}
+    households:
+      home: {members: [parent, child1, child2], state_code: {2026: UT}}
+  output:
+    ut_ccap: 1_000
+
+- name: Free care 10, a positive charge beside an entered 0 doesn't move.
+  # The 3-year-old's own 700, less the copay for two children in care, 28.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 32}, own_children_in_household: {2026: 2}, weekly_hours_worked_before_lsr: {2026: 40}, employment_income: {2026: 32_400}}
+      paid: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 40}, pre_subsidy_childcare_expenses: {2026: 8_400}}
+      free: {age: {2026: 2}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 40}, pre_subsidy_childcare_expenses: {2026: 0}}
+    spm_units:
+      unit: {members: [parent, paid, free], spm_unit_pre_subsidy_childcare_expenses: {2026: 8_400}}
+    households:
+      home: {members: [parent, paid, free], state_code: {2026: UT}}
+  output:
+    ut_ccap: 672
+
+- name: Free care 11, the ordinary family doesn't move.
+  # 36,000 / 12 - 200 = 2,800, copay 74: min(1,000, 900) - 74 = 826.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 32}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 40}, employment_income: {2026: 36_000}}
+      child: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 40}}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000}}
+    households:
+      home: {members: [parent, child], state_code: {2026: UT}}
+  output:
+    ut_ccap: 826
+
+- name: Free care 12a, two children without hours beside one in free care share the bill.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, own_children_in_household: 3, weekly_hours_worked_before_lsr: 40, employment_income: 18_000}
+      free: {age: 2, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 0}
+      child2: {age: 3, ut_ccap_provider_type: LICENSED_CENTER}
+      child3: {age: 8, ut_ccap_provider_type: LICENSED_CENTER}
+    spm_units:
+      unit: {members: [parent, free, child2, child3], spm_unit_pre_subsidy_childcare_expenses: 16_200}
+    households:
+      home: {members: [parent, free, child2, child3], state_code: UT}
+  output:
+    # As in any family without hours, 1,350 / 2 = 675 each:
+    # 12 x (min(675, 900) + min(675, 660)) = 16,020.
+    ut_ccap: 16_020
+
+- name: Free care 12b, the hours show that only one of the two is in care.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 32, own_children_in_household: 3, weekly_hours_worked_before_lsr: 40, employment_income: 18_000}
+      free: {age: 2, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 0}
+      child2: {age: 3, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 40}
+      child3: {age: 8, ut_ccap_provider_type: LICENSED_CENTER}
+    spm_units:
+      unit: {members: [parent, free, child2, child3], spm_unit_pre_subsidy_childcare_expenses: 16_200}
+    households:
+      home: {members: [parent, free, child2, child3], state_code: UT}
+  output:
+    # 12 x min(1,350, 900) = 10,800.
+    ut_ccap: 10_800
+
+- name: Free care 13, an approved special-needs child in free care still sets the family's income limit.
+  # From October 2026 a family with an approved child is tested against 85% of
+  # the state median income, any other new family against income group 6. With
+  # 60,000 / 12 - 200 = 4,800 this family is in group 8. Two children count as
+  # eligible, so the copay is 201, and the paid child gets 900 - 201 = 699.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 32}, own_children_in_household: {2026: 2}, weekly_hours_worked_before_lsr: {2026: 40}, employment_income: {2026: 60_000}}
+      free: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, ut_ccap_special_needs_approved: true, childcare_hours_per_week: {2026: 40}, pre_subsidy_childcare_expenses: {2026: 0}}
+      paid: {age: {2026: 3}, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: {2026: 40}}
+    spm_units:
+      unit: {members: [parent, free, paid], spm_unit_pre_subsidy_childcare_expenses: {2026: 10_800}}
+    households:
+      home: {members: [parent, free, paid], state_code: {2026: UT}}
+  output:
+    ut_ccap_eligible_child: [false, true, true]
+    ut_ccap: 699

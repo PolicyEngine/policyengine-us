@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.tax.income.ca_alimony_agreement_modified_after_2025 import (
+    ca_alimony_adjustment,
+)
 
 
 class ca_subtractions(Variable):
@@ -8,6 +11,7 @@ class ca_subtractions(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
+        "https://www.ftb.ca.gov/file/personal/income-types/alimony.html",
         "https://www.ftb.ca.gov/forms/2021/2021-540-ca-instructions.html",
         "https://www.ftb.ca.gov/forms/2022/2022-540-ca-instructions.html",
         # Column A takes the amounts on the filers' own federal return.
@@ -26,5 +30,8 @@ class ca_subtractions(Variable):
         # count only for the head and spouse. Tax-unit-level items, such as
         # us_govt_interest, are added as they are.
         total_subtractions = tax_unit_non_dep_add(tax_unit, period, p.subtractions)
+        total_subtractions = total_subtractions + ca_alimony_adjustment(
+            tax_unit, period, parameters, "alimony_expense"
+        )
         # Prevent negative subtractions from acting as additions
         return max_(0, total_subtractions)

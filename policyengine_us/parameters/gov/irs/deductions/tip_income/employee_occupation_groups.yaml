@@ -1,0 +1,40 @@
+description: The IRS lists these tipped occupations, in which the model assumes an eligible employer when a worker also has specified service profit.
+values:
+  2025-01-01:
+    # A code is here if at least five in six of its employees work in industries
+    # outside the fields that 26 U.S.C. 199A(d)(2) excludes, by a margin that the
+    # rounding of the shares can't undo. Code 106 has 83.4%, too close to five in
+    # six (83.3%), so it isn't here. The shares are from O*NET (US Department of
+    # Labor), read on December 27, 2026. O*NET names an industry from 10% on. All
+    # smaller shares count here as excluded.
+    # Beverage and food service
+    - 102 # 92% (SOC 35-3031)
+    # 105 covers five SOC codes, weighted here by employment.
+    - 105 # 91% (35-1011, 35-2011, 35-2013, 35-2014, 35-2019)
+    - 107 # 87% (35-3023)
+    - 108 # 86% (35-9021)
+    - 109 # 93% (35-9031)
+    - 110 # 86% (51-3011)
+    # Hospitality and guest services
+    - 301 # 86% (39-6011)
+    - 303 # 94% (43-4081)
+    # Transportation and delivery
+    - 806 # 96% (53-3052)
+    - 809 # 89% (53-7062)
+    - 810 # 91% (53-6031)
+
+metadata:
+  label: Tip deduction occupations presumed to have an eligible employer
+  unit: list
+  period: year
+  reference:
+    - title: Treasury tipped occupation codes, Table 1 of proposed section 1.224-1(f)
+      href: https://www.irs.gov/irb/2025-42_IRB
+    - title: Treasury detailed list of tipped occupations
+      href: https://home.treasury.gov/system/files/136/Tipped-Occupations-Detailed-8-27-2025.pdf
+    - title: Final list of tipped occupations with code 810, Table 1 of 26 CFR 1.224-1(h), 91 FR 19056
+      href: https://www.govinfo.gov/content/pkg/FR-2026-04-13/pdf/2026-07104.pdf#page=31
+    - title: O*NET, US Department of Labor, industries of waiters and waitresses (one page for each SOC code)
+      href: https://www.onetonline.org/link/industry/35-3031.00
+    - title: 26 U.S.C. 224(d)(2)(B)
+      href: https://uscode.house.gov/us/usc/t26/s224/

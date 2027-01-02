@@ -25,10 +25,11 @@ class ga_liheap_income_eligible(Variable):
         limit = spm_unit("ga_liheap_income_limit", period)
         # 42 U.S.C. 8624(b)(2)(B) bars excluding a household on income below 110%
         # of the poverty guideline. The 60% SMI limit falls below that floor from
-        # household size 16 in FY2025 and FY2026. The printed matrices do too: size
-        # 16 prints $102,926 in FY2025 (floor $105,336) and $107,634 in FY2026
-        # (floor $107,965). Georgia assures the floor (FY2025 and FY2026 plans,
-        # page 43), so the floor governs; the limit keeps the printed table.
+        # household size 16 in FY2025 and FY2026 and from size 17 in FY2027. The
+        # printed FY2025 and FY2026 matrices do too: size 16 prints $102,926 in
+        # FY2025 (floor $105,336) and $107,634 in FY2026 (floor $107,965). Georgia
+        # assures the floor (FY2025 and FY2026 plans, page 43), so the floor
+        # governs; the limit keeps the printed table.
         state_group = spm_unit.household("state_group_str", period)
         guideline = fpg(size, state_group, period, parameters, year_lag=p.fpg_year_lag)
         floor = np.round(guideline * p_hhs.fpg_floor, 2)

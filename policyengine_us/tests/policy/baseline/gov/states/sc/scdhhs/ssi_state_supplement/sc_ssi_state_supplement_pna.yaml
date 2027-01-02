@@ -50,3 +50,47 @@
     # ssi_countable_income == 1 != 0, so other-income PNA applies
     # PNA = $105/month * 12 = $1,260/year
     sc_ssi_state_supplement_pna: 1_260
+
+- name: Excluded shelter support does not raise the SSI-only allowance
+  period: 2026-01
+  input:
+    age: 70
+    state_code: SC
+    is_in_residential_care_facility: true
+    ssi: 994
+    ssi_receives_outside_shelter_support: true
+    ssi_shelter_support_value: 100
+  output:
+    # Exclude all $100 of shelter support. OSS is $1,804 - $994 = $810.
+    # The SSI-only allowance is $1,804 - $1,719 = $85.
+    sc_ssi_state_supplement_countable_income: 0
+    sc_ssi_state_supplement: 810
+    sc_ssi_state_supplement_pna: 85
+
+- name: Allowances in December 2022 for SSI alone and for a pension
+  period: 2022-12
+  input:
+    people:
+      recipient:
+        age:
+          2022: 70
+        is_in_residential_care_facility: true
+        ssi: 841
+      pensioner:
+        age:
+          2022: 70
+        is_in_residential_care_facility: true
+        pension_income:
+          2022: 12_000
+        ssi: 0
+    households:
+      household:
+        members: [recipient, pensioner]
+        state_code:
+          2022: SC
+  output:
+    # MB# 22-038 raises the allowances by $2 to $79 and $99 in January 2023.
+    # The limit is $1,626. $1,626 - $841 = $785. $1,626 - ($1,000 - $20) = $646.
+    sc_ssi_state_supplement_countable_income: [0, 980]
+    sc_ssi_state_supplement: [785, 646]
+    sc_ssi_state_supplement_pna: [77, 97]

@@ -332,3 +332,45 @@
     # California: spouse's $5,000 wages + spouse's elected $6,000; the
     # head's $10,000 is on line 13 and subtracted on line 14.
     ca_eitc_earned_income: 11_000
+
+- name: Only filers' taxable pre-retirement disability pay counts on a joint return
+  period: 2026
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 2_000
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        disability_benefits: 1_000
+        disability_benefits_before_minimum_retirement_age: 600
+      child:
+        age: 12
+        is_tax_unit_dependent: true
+        disability_benefits: 300
+        disability_benefits_before_minimum_retirement_age: 300
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: CA
+  output:
+    # $2,000 wages + $600 qualifying pay. The dependent's $300 is excluded.
+    ca_eitc_earned_income: 2_600
+
+- name: Pre-retirement disability pay counts toward California earnings in 2025
+  period: 2025
+  input:
+    state_code: CA
+    age: 24
+    was_in_foster_care: true
+    disability_benefits: 12_000
+    disability_benefits_before_minimum_retirement_age: 12_000
+  output:
+    # 2025 FTB 3514 line 13: $0 wages + $12,000 qualifying pay = $12,000.
+    ca_eitc_earned_income: 12_000

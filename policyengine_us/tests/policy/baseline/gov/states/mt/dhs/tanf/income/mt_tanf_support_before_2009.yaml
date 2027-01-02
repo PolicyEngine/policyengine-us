@@ -1,0 +1,32 @@
+- name: Support before the 2009 rules counts as entered
+  period: 2008-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 30, child_support_received: 3600}
+      child: {age: 8}
+    tax_units:
+      home: {members: [parent, child]}
+    spm_units:
+      home: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MT}
+  output:
+    # $3,600 / 12.
+    mt_tanf_gross_unearned_income_person: [300, 0]
+
+- name: An SSI parent collects support for a resident child before July 2009
+  period: 2008-01
+  input:
+    people:
+      parent: {age: {2008: 30}, person_id: {2008: 1}, receives_ssi: true, child_support_received: {2008: 1_800}, pension_income: {2008: 3_600}}
+      child: {age: {2008: 8}, person_id: {2008: 2}, parent_1_id: {2008: 1}}
+    tax_units:
+      home: {members: [parent, child]}
+    spm_units:
+      home: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2008: MT}}
+  output:
+    # ARM 37.78.208(5) excludes the pension. Support stays on the collector once.
+    mt_tanf_gross_unearned_income_person: [150, 0]

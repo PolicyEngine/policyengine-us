@@ -147,3 +147,31 @@
     self_employment_tax_ald: 7_064.77
     mo_self_employment_tax_addback: 7_064.77
     mo_itemized_deductions: 27_064.78
+
+- name: Homeowner who deducts sales tax keeps it in the Missouri deduction
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 50_000
+        deductible_mortgage_interest: 12_000
+        real_estate_taxes: 3_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        state_withheld_income_tax: 784
+        local_income_tax: 0
+        actual_state_and_local_sales_tax: 4_201
+    households:
+      household:
+        members: [person1]
+        state_code: MO
+  output:
+    # $12,000 + $3,000 + $4,201, above the $14,600 standard deduction.
+    itemized_taxable_income_deductions: 19_201
+    tax_unit_itemizes: true
+    mo_net_state_income_taxes: 0
+    # $19,201 + $3,100 of Social Security tax + $725 of Medicare tax.
+    mo_itemized_deductions: 23_026

@@ -1,7 +1,8 @@
 # KS state divergences from the TX baseline: young-child (1-5) Medicaid limit
 # 1.54 FPL (TX 1.49), separate-CHIP cutoff 2.55 FPL (TX 2.06), and KS per-capita
-# separate CHIP = 136,581,734 / 72,018 = 1,896.49
-# (calibration.gov.hhs.cms.chip spending / enrollment, 2024 entries).
+# separate CHIP = 224,885,288 / 67,098 x 5,158 / 4,788 = 3,610.59
+# (calibration.gov.hhs.cms.chip spending / enrollment, 2025 entries, times the
+# growth in CMS CHIP spending per enrollee from 2025 to 2026).
 # Cases bracket the KS young-child Medicaid limit and the KS CHIP cutoff.
 - name: chip_child_age_5_below_ks_young_child_medicaid_limit (ks)
   period: 2026
@@ -222,8 +223,8 @@
         medicaid: 0.0
         is_medicaid_eligible: false
         # 2.196 FPL in (1.38, 2.55] -> chip = KS per-capita
-        # 136,581,734 / 72,018 = 1,896.49.
-        chip: 1_896.49
+        # 224,885,288 / 67,098 x 5,158 / 4,788 = 3,610.59.
+        chip: 3_610.59
         chip_category: 0  # CHILD
         is_chip_eligible: true
         is_aca_ptc_eligible: false

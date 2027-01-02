@@ -1,0 +1,425 @@
+- name: One month of SNAP in January through June on standard and Tribal lands
+  period: 2024
+  input:
+    state_code: [OH, OH, OH, OH, OH, AZ, AZ]
+    is_on_tribal_land: [false, false, false, false, false, true, true]
+    age: [35, 35, 35, 35, 35, 35, 35]
+    employment_income: [69_000, 69_000, 69_000, 69_000, 69_000, 69_000, 69_000]
+    broadband_cost: [1_200, 1_200, 1_200, 1_200, 1_200, 1_200, 1_200]
+    receives_snap:
+      2024-01: [true, false, false, false, false, false, false]
+      2024-02: [false, true, false, false, false, true, false]
+      2024-03: [false, false, true, false, false, false, false]
+      2024-04: [false, false, false, false, false, false, true]
+      2024-05: [false, false, false, true, false, false, false]
+      2024-06: [false, false, false, false, true, false, false]
+      2024-07: [false, false, false, false, false, false, false]
+  output:
+    # January to April at the full $30 or $75, and $14 or $35 for May (FCC DA 24-342).
+    # On Tribal land Lifeline takes $9.25 + $25 = $34.25 (47 CFR 54.403(a)(3)) off the
+    # $100 bill first, so ACP covers the $65.75 left: 4 x $65.75 + $35 = $298.
+    acp: [134, 134, 0, 0, 0, 298, 0]
+
+- name: WIC for unrelated two-year-olds in January, March and October
+  period: 2024
+  input:
+    people:
+      january_parent: {age: 33, employment_income: 69_000}
+      january_child:
+        age: 2
+        receives_wic: {2024-01: true, 2024-02: false}
+      march_parent: {age: 33, employment_income: 69_000}
+      march_child:
+        age: 2
+        receives_wic: {2024-03: true, 2024-04: false}
+      october_parent: {age: 33, employment_income: 69_000}
+      october_child:
+        age: 2
+        receives_wic: {2024-10: true, 2024-11: false}
+    spm_units:
+      january:
+        members: [january_parent, january_child]
+        broadband_cost: 1_200
+      march:
+        members: [march_parent, march_child]
+        broadband_cost: 1_200
+      october:
+        members: [october_parent, october_child]
+        broadband_cost: 1_200
+    tax_units:
+      january:
+        members: [january_parent, january_child]
+      march:
+        members: [march_parent, march_child]
+      october:
+        members: [october_parent, october_child]
+    families:
+      january:
+        members: [january_parent, january_child]
+      march:
+        members: [march_parent, march_child]
+      october:
+        members: [october_parent, october_child]
+    households:
+      january:
+        members: [january_parent, january_child]
+        state_code: OH
+      march:
+        members: [march_parent, march_child]
+        state_code: OH
+      october:
+        members: [october_parent, october_child]
+        state_code: OH
+  output:
+    acp: [134, 0, 0]
+
+- name: Late SNAP alone cannot qualify a schoolchild, but a migratory child still qualifies
+  period: 2024
+  input:
+    people:
+      october_parent: {age: 36, employment_income: 69_000}
+      october_child:
+        age: 10
+        is_in_k12_school: true
+      january_parent: {age: 36, employment_income: 69_000}
+      january_child:
+        age: 10
+        is_in_k12_school: true
+      none_parent: {age: 36, employment_income: 69_000}
+      none_child:
+        age: 10
+        is_in_k12_school: true
+      migratory_parent: {age: 36, employment_income: 69_000}
+      migratory_child:
+        age: 10
+        is_in_k12_school: true
+        is_migratory_child: true
+    spm_units:
+      october:
+        members: [october_parent, october_child]
+        broadband_cost: 1_200
+        receives_snap: {2024-10: true}
+      january:
+        members: [january_parent, january_child]
+        broadband_cost: 1_200
+        receives_snap: {2024-01: true}
+      none:
+        members: [none_parent, none_child]
+        broadband_cost: 1_200
+      migratory:
+        members: [migratory_parent, migratory_child]
+        broadband_cost: 1_200
+        receives_snap: {2024-10: true}
+    tax_units:
+      october:
+        members: [october_parent, october_child]
+      january:
+        members: [january_parent, january_child]
+      none:
+        members: [none_parent, none_child]
+      migratory:
+        members: [migratory_parent, migratory_child]
+    families:
+      october:
+        members: [october_parent, october_child]
+      january:
+        members: [january_parent, january_child]
+      none:
+        members: [none_parent, none_child]
+      migratory:
+        members: [migratory_parent, migratory_child]
+    households:
+      october:
+        members: [october_parent, october_child]
+        state_code: OH
+      january:
+        members: [january_parent, january_child]
+        state_code: OH
+      none:
+        members: [none_parent, none_child]
+        state_code: OH
+      migratory:
+        members: [migratory_parent, migratory_child]
+        state_code: OH
+  output:
+    acp: [0, 134, 0, 134]
+
+- name: Only the household with positive entered Lifeline keeps the May route
+  period: 2024
+  input:
+    age: [35, 35, 35, 35, 35]
+    state_code: [OH, OH, OH, OH, OH]
+    employment_income: [54_000, 54_000, 54_000, 54_000, 54_000]
+    lifeline: [111, 0, 111, 9.25, 111]
+    broadband_cost: [141, 141, 141, 39.25, 831]
+    receives_snap:
+      2024-05: [true, true, false, false, false]
+      2024-10: [true, true, true, true, true]
+  output:
+    # $30 a year after Lifeline is $2.50 a month, for January to May.
+    acp: [12.5, 0, 0, 0, 0]
+
+- name: Earlier enrollment supplied for both Lifeline amounts despite October SNAP
+  period: 2024
+  input:
+    age: [35, 35]
+    state_code: [OH, OH]
+    employment_income: [54_000, 54_000]
+    lifeline: [111, 9.25]
+    broadband_cost: [141, 39.25]
+    receives_snap:
+      2024-10: [true, true]
+    is_acp_eligible: [true, true]
+  output:
+    acp: [12.5, 12.5]
+
+- name: March SNAP alone cannot cover either an early bill or a full year
+  period: 2024
+  input:
+    age: [35, 35]
+    state_code: [OH, OH]
+    employment_income: [69_000, 69_000]
+    broadband_cost_after_lifeline: [30, 720]
+    receives_snap:
+      2024-03: [true, true]
+  output:
+    acp: [0, 0]
+
+- name: Prior enrollment restores the discount for a small and a large bill
+  period: 2024
+  input:
+    age: [35, 35]
+    state_code: [OH, OH]
+    employment_income: [69_000, 69_000]
+    broadband_cost_after_lifeline: [30, 720]
+    receives_snap:
+      2024-03: [true, true]
+    is_acp_eligible: [true, true]
+  output:
+    acp: [12.5, 134]
+
+- name: Income and independent Lifeline still qualify with default monthly reports
+  period: 2024
+  input:
+    age: [39, 39, 39]
+    state_code: [OH, OH, OH]
+    employment_income: [30_119, 48_000, 48_000]
+    broadband_cost: [720, 720, 720]
+    lifeline: [0, 1, 0]
+    receives_snap: &no_receipt
+      2024-01: [false, false, false]
+      2024-02: [false, false, false]
+      2024-03: [false, false, false]
+      2024-04: [false, false, false]
+      2024-05: [false, false, false]
+      2024-06: [false, false, false]
+      2024-07: [false, false, false]
+      2024-08: [false, false, false]
+      2024-09: [false, false, false]
+      2024-10: [false, false, false]
+      2024-11: [false, false, false]
+      2024-12: [false, false, false]
+    receives_ssi: *no_receipt
+    receives_tanf: *no_receipt
+    receives_wic: *no_receipt
+    snap: &no_payments
+      2024-01: [0, 0, 0]
+      2024-02: [0, 0, 0]
+      2024-03: [0, 0, 0]
+      2024-04: [0, 0, 0]
+      2024-05: [0, 0, 0]
+      2024-06: [0, 0, 0]
+      2024-07: [0, 0, 0]
+      2024-08: [0, 0, 0]
+      2024-09: [0, 0, 0]
+      2024-10: [0, 0, 0]
+      2024-11: [0, 0, 0]
+      2024-12: [0, 0, 0]
+    wic: *no_payments
+    ssi: *no_payments
+  output:
+    acp: [134, 134, 0]
+
+- name: October WIC in 2023
+  period: 2023
+  input:
+    age: 29
+    state_code: OH
+    is_pregnant: true
+    employment_income: 56_000
+    broadband_cost: 720
+    receives_wic:
+      2023-10: true
+  output:
+    # 47 CFR 54.1806(b) bars earlier service. October through December = 3 x $30.
+    acp: 90
+
+- name: October WIC in 2025
+  period: 2025
+  input:
+    age: 29
+    state_code: OH
+    is_pregnant: true
+    employment_income: 56_000
+    broadband_cost: 720
+    receives_wic:
+      2025-10: true
+  output:
+    acp: 0
+
+- name: Approved schoolchild no longer qualifies the family if a reform takes school meals off the ACP list
+  period: 2024
+  input:
+    # 47 USC 1752(a)(6)(B) is the school meal route. The other routes stay on the list.
+    gov.fcc.acp.categorical_eligibility: [lifeline, pell_grant, wic, receives_wic]
+    people:
+      parent: {age: 36, employment_income: 69_000}
+      child:
+        age: 10
+        is_in_k12_school: true
+        is_migratory_child: true
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        broadband_cost: 1_200
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    families:
+      family:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: OH
+  output:
+    # The approval stands, and gives $134 under the list in force.
+    is_approved_for_free_or_reduced_price_school_meals: true
+    acp: 0
+
+- name: The Pell award in force at the February freeze controls only the Pell route
+  period: 2024
+  input:
+    state_code: [OH, AZ, OH, AZ, OH, OH, OH, OH]
+    is_on_tribal_land: [false, true, false, true, false, false, false, false]
+    age: [35, 35, 35, 35, 35, 35, 35, 35]
+    employment_income: [69_000, 69_000, 69_000, 69_000, 69_000, 69_000, 69_000, 69_000]
+    broadband_cost_after_lifeline: [1_200, 1_200, 1_200, 1_200, 1_200, 1_200, 1_200, 1_200]
+    pell_grant: [740, 740, 0, 0, 740, 0, 740, 0]
+    acp_pell_grant_before_freeze: ["NO", "NO", "YES", "YES", "NO", "YES", UNREPORTED, UNREPORTED]
+    receives_snap:
+      2024-01: [false, false, false, false, true, false, false, false]
+      2024-02: [false, false, false, false, false, false, false, false]
+    acp_may_2024_discount: [14, 35, 14, 35, 14, 0, 14, 14]
+  output:
+    # DA 24-342: 4 × $30 + $14 or 4 × $75 + $35. No May discount leaves $120 in Ohio.
+    acp: [0, 0, 134, 335, 134, 120, 134, 0]
+
+- name: Without a reported award history the annual Pell proxy remains
+  period: 2024
+  input:
+    state_code: [OH, OH]
+    age: [35, 35]
+    employment_income: [69_000, 69_000]
+    broadband_cost_after_lifeline: [1_200, 1_200]
+    pell_grant: [740, 0]
+  output:
+    acp: [134, 0]
+
+- name: Only the reporting households qualify on a 2023–24 grant
+  period: 2024
+  input:
+    state_code: [OH, OH, AZ, OH]
+    is_on_tribal_land: [false, false, true, false]
+    age: [35, 35, 35, 35]
+    employment_income: [69_000, 69_000, 69_000, 69_000]
+    broadband_cost_after_lifeline: [1_200, 1_200, 1_200, 1_200]
+    pell_grant:
+      2023: [0, 740, 740, 0]
+      2024: [0, 0, 0, 740]
+  output:
+    # A zero for 2023 cannot distinguish a missing entry from nonreceipt.
+    acp: [0, 134, 335, 134]
+
+- name: A prior grant in the first home does not establish receipt in the second
+  period: 2024
+  input:
+    people:
+      first:
+        age: 35
+        employment_income: 69_000
+        pell_grant: {2023: 740, 2024: 0}
+      second:
+        age: 35
+        employment_income: 69_000
+        pell_grant: {2024: 0}
+    spm_units:
+      first:
+        members: [first]
+        broadband_cost_after_lifeline: 1_200
+      second:
+        members: [second]
+        broadband_cost_after_lifeline: 1_200
+        acp_pell_grant_before_freeze: UNREPORTED
+    tax_units: &pell_units
+      first: {members: [first]}
+      second: {members: [second]}
+    families: *pell_units
+    households:
+      first: {members: [first], state_code: OH}
+      second: {members: [second], state_code: OH}
+  output:
+    acp: [134, 0]
+
+- name: The 2023 annual Pell award qualifies for twelve months
+  period: 2023
+  input: &pell_home
+    state_code: OH
+    age: 35
+    employment_income: 69_000
+    broadband_cost_after_lifeline: 1_200
+    pell_grant: 740
+  output:
+    acp: 360
+
+- name: The 2025 Pell award cannot restore expired monthly discounts
+  period: 2025
+  input: *pell_home
+  output:
+    acp: 0
+
+- name: Removing Pell from the ACP list removes both reported and proxy eligibility
+  period: 2024
+  input:
+    <<: *pell_home
+    gov.fcc.acp.categorical_eligibility: [lifeline, is_approved_for_free_or_reduced_price_school_meals, wic, receives_wic]
+    acp_pell_grant_before_freeze: "YES"
+  output:
+    acp: 0
+
+- name: Missing history in the first home leaves the second home's grant intact
+  period: 2024
+  input:
+    people:
+      first:
+        age: 35
+        employment_income: 69_000
+        pell_grant: {2024: 0}
+      second:
+        age: 35
+        employment_income: 69_000
+        pell_grant: {2023: 740, 2024: 0}
+    spm_units:
+      first:
+        members: [first]
+        broadband_cost_after_lifeline: 1_200
+      second:
+        members: [second]
+        broadband_cost_after_lifeline: 1_200
+    tax_units: *pell_units
+    families: *pell_units
+    households:
+      first: {members: [first], state_code: OH}
+      second: {members: [second], state_code: OH}
+  output:
+    acp: [0, 134]

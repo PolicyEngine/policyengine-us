@@ -449,3 +449,150 @@
     # child's care is not for a qualifying individual (21(b)(2)(A)), and the
     # adult has no care expenses: $0.
     ar_cdcc_potential: 0
+
+- name: AR2441 applies 20 percent twice to 1500 or 500 after the exclusion
+  period: 2025
+  input:
+    people:
+      head1: {age: 36, employment_income: 60000}
+      spouse1: {age: 33, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 3500}
+      child1: {age: 4}
+      head2: {age: 36, employment_income: 60000}
+      spouse2: {age: 33, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 3500}
+      child2: {age: 4}
+      head3: {age: 36, employment_income: 60000}
+      spouse3: {age: 33, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 3500}
+      child3: {age: 4}
+      head4: {age: 36, employment_income: 60000}
+      spouse4: {age: 33, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 3500}
+      child4: {age: 4}
+      head5: {age: 36, employment_income: 60000}
+      spouse5: {age: 33, employment_income: 6500, dependent_care_employer_benefits: 5000}
+      child5: {age: 4}
+      head6: {age: 36, employment_income: 60000}
+      spouse6: {age: 33, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: -1}
+      child6: {age: 4}
+      head7: {age: 36, employment_income: 60000}
+      spouse7: {age: 33, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 3500}
+      child7: {age: 4, dependent_care_employer_benefits: 2000, taxable_dependent_care_benefits_reported: 0}
+    tax_units:
+      unit1:
+        members: [head1, spouse1, child1]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 10000
+      unit2:
+        members: [head2, spouse2, child2]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 10000
+        dependent_care_assistance_qualified_expenses: 0
+      unit3:
+        members: [head3, spouse3, child3]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 10000
+        dependent_care_assistance_qualified_expenses: 10000
+      unit4:
+        members: [head4, spouse4, child4]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 2000
+      unit5:
+        members: [head5, spouse5, child5]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 10000
+      unit6:
+        members: [head6, spouse6, child6]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 10000
+        dependent_care_assistance_qualified_expenses: 0
+      unit7:
+        members: [head7, spouse7, child7]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 10000
+    households:
+      home1:
+        members: [head1, spouse1, child1]
+        state_code: AR
+      home2:
+        members: [head2, spouse2, child2]
+        state_code: AR
+      home3:
+        members: [head3, spouse3, child3]
+        state_code: AR
+      home4:
+        members: [head4, spouse4, child4]
+        state_code: AR
+      home5:
+        members: [head5, spouse5, child5]
+        state_code: AR
+      home6:
+        members: [head6, spouse6, child6]
+        state_code: AR
+      home7:
+        members: [head7, spouse7, child7]
+        state_code: AR
+  output:
+    ar_federal_cdcc: [300, 300, 300, 100, 300, 300, 300]
+    ar_cdcc_potential: [60, 60, 60, 20, 60, 60, 60]
+
+- name: Arkansas keeps the 5000 ceiling beside an unanswered return
+  period: 2026
+  input:
+    people:
+      head1: {age: 36, employment_income: 60000}
+      spouse1: {age: 33, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: -1}
+      child1: {age: 4}
+      head2: {age: 36, employment_income: 80000}
+      spouse2: {age: 33, employment_income: 60000, dependent_care_employer_benefits: 7500, taxable_dependent_care_benefits_reported: 0}
+      child2: {age: 4}
+      older2: {age: 8}
+    tax_units:
+      unit1:
+        members: [head1, spouse1, child1]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 10000
+        dependent_care_assistance_qualified_expenses: 0
+      unit2:
+        members: [head2, spouse2, child2, older2]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 14000
+    households:
+      home1:
+        members: [head1, spouse1, child1]
+        state_code: AR
+      home2:
+        members: [head2, spouse2, child2, older2]
+        state_code: AR
+  output:
+    ar_federal_cdcc: [300, 200]
+    ar_cdcc_potential: [60, 40]
+
+- name: Arkansas capped benefits first beside default answers
+  period: 2026
+  input:
+    people:
+      head1: {age: 36, employment_income: 80000}
+      spouse1: {age: 33, employment_income: 60000, dependent_care_employer_benefits: 7500, taxable_dependent_care_benefits_reported: 0}
+      child1: {age: 4}
+      older1: {age: 8}
+      head2: {age: 36, employment_income: 60000}
+      spouse2: {age: 33, employment_income: 6500, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: -1}
+      child2: {age: 4}
+    tax_units:
+      unit1:
+        members: [head1, spouse1, child1, older1]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 14000
+      unit2:
+        members: [head2, spouse2, child2]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 10000
+        dependent_care_assistance_qualified_expenses: 0
+    households:
+      home1:
+        members: [head1, spouse1, child1, older1]
+        state_code: AR
+      home2:
+        members: [head2, spouse2, child2]
+        state_code: AR
+  output:
+    ar_federal_cdcc: [200, 300]
+    ar_cdcc_potential: [40, 60]

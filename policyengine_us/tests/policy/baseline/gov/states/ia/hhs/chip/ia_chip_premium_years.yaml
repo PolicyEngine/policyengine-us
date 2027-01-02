@@ -1,0 +1,166 @@
+# Check the model schedule, without assuming these were the historical tiers.
+# The Iowa scales start in 2021. The model backfills them for 2015 and 2020.
+# In each year use the federal guideline for four in gov.hhs.fpg.
+# Hold eligibility fixed and let the model compute both income ratios.
+
+- name: Hawki 2015 backfill at both exact limits for two children.
+  period: 2015
+  input:
+    people:
+      a1: {age: 35}
+      a2: {age: 35}
+      a3: {age: 8, is_chip_eligible_child: true}
+      a4: {age: 10, is_chip_eligible_child: true}
+      b1: {age: 35}
+      b2: {age: 35}
+      b3: {age: 8, is_chip_eligible_child: true}
+      b4: {age: 10, is_chip_eligible_child: true}
+    tax_units:
+      unit_a:
+        members: [a1, a2, a3, a4]
+        medicaid_magi: 43_892.50
+      unit_b:
+        members: [b1, b2, b3, b4]
+        medicaid_magi: 58_927.50
+    households:
+      home_a: {members: [a1, a2, a3, a4], state_code: IA}
+      home_b: {members: [b1, b2, b3, b4], state_code: IA}
+  output:
+    # A earns $24,250 x 1.81 = $43,892.50. 2 x $10 x 12 = $240.
+    # B earns $24,250 x 2.43 = $58,927.50. 2 x $20 x 12 = $480.
+    ia_chip_premium: [240, 480]
+
+- name: Hawki 2020 backfill at both exact limits for two children.
+  period: 2020
+  input:
+    people:
+      a1: {age: 35}
+      a2: {age: 35}
+      a3: {age: 8, is_chip_eligible_child: true}
+      a4: {age: 10, is_chip_eligible_child: true}
+      b1: {age: 35}
+      b2: {age: 35}
+      b3: {age: 8, is_chip_eligible_child: true}
+      b4: {age: 10, is_chip_eligible_child: true}
+    tax_units:
+      unit_a:
+        members: [a1, a2, a3, a4]
+        medicaid_magi: 47_422
+      unit_b:
+        members: [b1, b2, b3, b4]
+        medicaid_magi: 63_666
+    households:
+      home_a: {members: [a1, a2, a3, a4], state_code: IA}
+      home_b: {members: [b1, b2, b3, b4], state_code: IA}
+  output:
+    # A earns $26,200 x 1.81 = $47,422. 2 x $10 x 12 = $240.
+    # B earns $26,200 x 2.43 = $63,666. 2 x $20 x 12 = $480.
+    ia_chip_premium: [240, 480]
+
+- name: Hawki 2021 premiums at both exact limits for two children.
+  period: 2021
+  input:
+    people:
+      a1: {age: 35}
+      a2: {age: 35}
+      a3: {age: 8, is_chip_eligible_child: true}
+      a4: {age: 10, is_chip_eligible_child: true}
+      b1: {age: 35}
+      b2: {age: 35}
+      b3: {age: 8, is_chip_eligible_child: true}
+      b4: {age: 10, is_chip_eligible_child: true}
+    tax_units:
+      unit_a:
+        members: [a1, a2, a3, a4]
+        medicaid_magi: 47_965
+      unit_b:
+        members: [b1, b2, b3, b4]
+        medicaid_magi: 64_395
+    households:
+      home_a: {members: [a1, a2, a3, a4], state_code: IA}
+      home_b: {members: [b1, b2, b3, b4], state_code: IA}
+  output:
+    # A earns $26,500 x 1.81 = $47,965. 2 x $10 x 12 = $240.
+    # B earns $26,500 x 2.43 = $64,395. 2 x $20 x 12 = $480.
+    ia_chip_premium: [240, 480]
+
+- name: Hawki 2023 premiums at both exact limits for two children.
+  period: 2023
+  input:
+    people:
+      a1: {age: 35}
+      a2: {age: 35}
+      a3: {age: 8, is_chip_eligible_child: true}
+      a4: {age: 10, is_chip_eligible_child: true}
+      b1: {age: 35}
+      b2: {age: 35}
+      b3: {age: 8, is_chip_eligible_child: true}
+      b4: {age: 10, is_chip_eligible_child: true}
+    tax_units:
+      unit_a:
+        members: [a1, a2, a3, a4]
+        medicaid_magi: 54_300
+      unit_b:
+        members: [b1, b2, b3, b4]
+        medicaid_magi: 72_900
+    households:
+      home_a: {members: [a1, a2, a3, a4], state_code: IA}
+      home_b: {members: [b1, b2, b3, b4], state_code: IA}
+  output:
+    # A earns $30,000 x 1.81 = $54,300. 2 x $10 x 12 = $240.
+    # B earns $30,000 x 2.43 = $72,900. 2 x $20 x 12 = $480.
+    ia_chip_premium: [240, 480]
+
+- name: Hawki 2024 premiums at both exact limits for two children.
+  period: 2024
+  input:
+    people:
+      a1: {age: 35}
+      a2: {age: 35}
+      a3: {age: 8, is_chip_eligible_child: true}
+      a4: {age: 10, is_chip_eligible_child: true}
+      b1: {age: 35}
+      b2: {age: 35}
+      b3: {age: 8, is_chip_eligible_child: true}
+      b4: {age: 10, is_chip_eligible_child: true}
+    tax_units:
+      unit_a:
+        members: [a1, a2, a3, a4]
+        medicaid_magi: 56_472
+      unit_b:
+        members: [b1, b2, b3, b4]
+        medicaid_magi: 75_816
+    households:
+      home_a: {members: [a1, a2, a3, a4], state_code: IA}
+      home_b: {members: [b1, b2, b3, b4], state_code: IA}
+  output:
+    # A earns $31,200 x 1.81 = $56,472. 2 x $10 x 12 = $240.
+    # B earns $31,200 x 2.43 = $75,816. 2 x $20 x 12 = $480.
+    ia_chip_premium: [240, 480]
+
+- name: Hawki 2025 premiums at both exact limits for two children.
+  period: 2025
+  input:
+    people:
+      a1: {age: 35}
+      a2: {age: 35}
+      a3: {age: 8, is_chip_eligible_child: true}
+      a4: {age: 10, is_chip_eligible_child: true}
+      b1: {age: 35}
+      b2: {age: 35}
+      b3: {age: 8, is_chip_eligible_child: true}
+      b4: {age: 10, is_chip_eligible_child: true}
+    tax_units:
+      unit_a:
+        members: [a1, a2, a3, a4]
+        medicaid_magi: 58_191.50
+      unit_b:
+        members: [b1, b2, b3, b4]
+        medicaid_magi: 78_124.50
+    households:
+      home_a: {members: [a1, a2, a3, a4], state_code: IA}
+      home_b: {members: [b1, b2, b3, b4], state_code: IA}
+  output:
+    # A earns $32,150 x 1.81 = $58,191.50. 2 x $10 x 12 = $240.
+    # B earns $32,150 x 2.43 = $78,124.50. 2 x $20 x 12 = $480.
+    ia_chip_premium: [240, 480]

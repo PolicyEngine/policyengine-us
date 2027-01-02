@@ -1,0 +1,70 @@
+- name: Rounding countable income to cents preserves both payment boundaries
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35}
+      older: {age: 8, is_tax_unit_dependent: true}
+      younger: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      family: {members: [parent, older, younger], is_tanf_enrolled: true, oh_owf_budget_confirmed: true}
+    households:
+      home: {members: [parent, older, younger], state_code: OH}
+    axes:
+      - - name: oh_owf_countable_income
+          min: 630.00006
+          max: 639.00006
+          count: 2
+  output:
+    # $640 less $630 or $639 leaves $10 or $1.
+    oh_owf_grant_withheld: [false, true]
+    oh_owf: [10, 0]
+
+- name: A confirmed budget affects only its own family
+  period: 2026-01
+  input:
+    people:
+      parent: &parent {age: 35, employment_income_before_lsr: {2026: 18_132}}
+      older: &older {age: 8, is_tax_unit_dependent: true}
+      younger: &younger {age: 5, is_tax_unit_dependent: true}
+      other: *parent
+      first: *older
+      second: *younger
+    spm_units:
+      family: {members: [parent, older, younger], is_tanf_enrolled: true, oh_owf_budget_confirmed: true}
+      other_family: {members: [other, first, second], is_tanf_enrolled: true}
+    households:
+      home: &home {members: [parent, older, younger], state_code: OH}
+      other_home: {members: [other, first, second], state_code: OH}
+  output:
+    oh_owf_grant_withheld: [true, false]
+    oh_owf: [0, 9.5]
+
+- name: Confirmation in March leaves all other months unchanged
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      older: *older
+      younger: *younger
+    households:
+      home: *home
+    spm_units:
+      family:
+        members: [parent, older, younger]
+        is_tanf_enrolled: {2026: true}
+        oh_owf_budget_confirmed: {2026-03: true}
+  output:
+    oh_owf:
+      2026-01: 9.5
+      2026-02: 9.5
+      2026-03: 0
+      2026-04: 9.5
+      2026-05: 9.5
+      2026-06: 9.5
+      2026-07: 9.5
+      2026-08: 9.5
+      2026-09: 9.5
+      2026-10: 9.5
+      2026-11: 9.5
+      2026-12: 9.5

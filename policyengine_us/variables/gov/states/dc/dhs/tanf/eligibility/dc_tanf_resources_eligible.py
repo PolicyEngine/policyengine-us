@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
+    dc_tanf_raises_savings_limit,
+)
 
 
 def meets_dc_resource_limit(spm_unit, period, parameters, members, resources):
@@ -6,9 +9,7 @@ def meets_dc_resource_limit(spm_unit, period, parameters, members, resources):
     usda = parameters(period).gov.usda
     limit = usda.snap.asset_test.limit
     person = spm_unit.members
-    elderly_or_disabled = (
-        person("age_in_month", period) >= usda.elderly_age_threshold
-    ) | person("is_disabled", period)
+    elderly_or_disabled = dc_tanf_raises_savings_limit(person, period, parameters)
     resource_limit = where(
         spm_unit.any(members & elderly_or_disabled),
         limit.elderly_disabled,
@@ -30,8 +31,6 @@ class dc_tanf_resources_eligible(Variable):
     defined_for = StateCode.DC
 
     def formula(spm_unit, period, parameters):
-        # Children who get only General Assistance for Children are not in the
-        # TANF unit.
-        members = ~spm_unit.members("dc_gac_eligible_child", period)
+        members = spm_unit.members("dc_tanf_is_assistance_unit_member", period)
         resources = spm_unit("dc_tanf_countable_resources", period)
         return meets_dc_resource_limit(spm_unit, period, parameters, members, resources)

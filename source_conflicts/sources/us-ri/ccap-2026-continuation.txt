@@ -1,0 +1,39 @@
+Source: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13468_20260522112045640.pdf#page=33
+Extracted with pdftotext -layout from the official PDF, page 33,
+§ 4.6.1(A)(1)(a) in full.
+PDF SHA-256: 0cf12288d6cfbfb836c01de4afe603461f1c42f70500f8e077809f0a6dc473cc
+
+a.   The countable income of the financial unit shall be at or below two
+     hundred sixty-one percent (261%) of the Federal poverty level
+     (FPL), based on family size.
+
+     (1)   Transitional Child Care allows families currently eligible for
+           child care to continue to receive child care after their income
+           exceeds two hundred sixty-one percent (261%) of the
+           Federal poverty level (FPL), as long as income remains
+           below three hundred percent (300%) FPL.
+
+     (2)   When income rises above three hundred percent (300%) of
+           the FPL the family is no longer eligible.
+
+     (3)   New child care assistance applicants with income over two
+           hundred sixty-one percent (261%) of the FPL will not be
+           eligible for Transitional Child Care.
+
+     (4)   Eligibility for Transitional Child Care will be determined at
+           normal recertification times.
+
+     (5)   Families found eligible will be continued on Transitional Child
+           Care until they reach three hundred percent (300%) of the
+           FPL.
+
+           (AA) If approved for Transitional Child Care and income
+                later falls below two hundred sixty-one percent
+                (261%) of the FPL, at recertification, eligibility for
+                Transitional Child Care ends and an application for
+                Child Care Assistance under the regular CCAP can
+                occur.
+
+           (BB) Families are eligible to resume Transitional Child
+                Care if their income were to again rise above two
+                hundred sixty-one percent (261%) of the FPL.

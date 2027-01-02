@@ -32,4 +32,12 @@ class is_aca_marketplace_immigration_status_eligible(Variable):
             ineligible |= (immigration_status_str == "DACA") & np.isin(
                 state_code, daca_ineligible_states
             )
-        return ~ineligible
+        # Section 1332 waives the pending asylum test for plan purchases
+        # in participating states. Federal credit eligibility is separate.
+        waiver = np.isin(
+            person.household("state_code_str", period),
+            p.marketplace_immigration_waiver_states,
+        )
+        return ~ineligible & (
+            waiver | person("meets_aca_pending_asylum_requirements", period)
+        )

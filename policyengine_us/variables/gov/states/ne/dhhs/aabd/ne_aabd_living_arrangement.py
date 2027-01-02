@@ -3,7 +3,7 @@ from policyengine_us.model_api import *
 
 class NEAABDLivingArrangement(Enum):
     INDEPENDENT = "Living independently"
-    LONG_TERM_CARE = "Long-term care (Medicaid facility)"
+    LONG_TERM_CARE = "Long-term care facility"
     BOARD_AND_ROOM = (
         "Board and room facility (also covers Drug Treatment Center, "
         "Licensed/Non-Licensed Boarding Home, and Licensed Center for "
@@ -41,7 +41,12 @@ class ne_aabd_living_arrangement(Variable):
         )
         alternate = person("ne_aabd_alternate_living_arrangement", period)
         return where(
-            in_medical_facility,
+            in_medical_facility
+            | (
+                (period.start.year >= 2021)
+                & person("ssi_lives_in_medical_treatment_facility", period)
+                & (alternate == NEAABDLivingArrangement.INDEPENDENT)
+            ),
             NEAABDLivingArrangement.LONG_TERM_CARE,
             alternate,
         )

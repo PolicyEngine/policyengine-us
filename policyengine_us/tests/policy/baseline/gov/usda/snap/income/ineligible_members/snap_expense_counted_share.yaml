@@ -94,3 +94,591 @@
     # (7 CFR 273.11(c)(1)): (1/2 + 1 + 1 + 1) / 4 = 0.875.
     snap_income_counted_share: [0.5, 1, 1, 1]
     snap_expense_counted_share: 0.875
+
+- name: Case 5, all of a bill without a named payer counts when the citizen pays it.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 35
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 33
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: CITIZEN
+        share_of_spm_unit_bills_paid: 1
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    snap_expense_counted_share: 1
+
+- name: Case 6, a prorated member with an eighth of the income is assumed to pay a per capita half.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 3_000
+        employment_income_before_lsr: 3_000
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 33
+        employment_income: 21_000
+        employment_income_before_lsr: 21_000
+        immigration_status: CITIZEN
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # The prorated member's half is divided between the two members and the eligible
+    # member's part counts: 1/2 + 1/2 x 1/2 = 0.75.
+    snap_expense_counted_share: 0.75
+
+- name: Case 7, a prorated member with most of the income is assumed to pay a per capita half.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 18_000
+        employment_income_before_lsr: 18_000
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 33
+        employment_income: 12_000
+        employment_income_before_lsr: 12_000
+        immigration_status: CITIZEN
+        weekly_hours_worked_before_lsr: 40
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 1/2 + 1/2 x 1/2 = 0.75.
+    snap_expense_counted_share: 0.75
+
+- name: Case 8, two prorated parents are assumed to pay their per capita half when one of them has income.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 36
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 34
+        immigration_status: UNDOCUMENTED
+      person3:
+        age: 68
+        immigration_status: CITIZEN
+        ssi: 6_000
+      person4:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: TX
+  output:
+    # The citizen has income too, so the Texas rule on a sole member with income
+    # doesn't apply: 1/2 + 1/2 x 2/4 = 0.75.
+    snap_expense_counted_share: 0.75
+
+- name: Case 9, a prorated parent is still assumed to pay a per capita half when only the child has income.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 7
+        child_support_received: 6_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # Nobody is entered as the payer: 1/2 + 1/2 x 1/2 = 0.75.
+    snap_expense_counted_share: 0.75
+
+- name: Case 10, all of a bill counts when the citizen pays it from cash assistance for the unit.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 34
+        immigration_status: CITIZEN
+        share_of_spm_unit_bills_paid: 1
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        tanf: 4_800
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    snap_expense_counted_share: 1
+
+- name: Case 11, in Texas a prorated member with the only income pays all of the bill.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # The whole bill is divided between the two members, and the eligible member's
+    # part counts.
+    snap_expense_counted_share: 0.5
+
+- name: Case 12, in Tennessee a prorated member with the only income pays a per capita half.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TN
+  output:
+    snap_expense_counted_share: 0.75
+
+- name: Case 13, the family of case 5 keeps the even split when nobody is entered as the payer.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 35
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 33
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: CITIZEN
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # 1/2 + 1/2 x 1/2 = 0.75.
+    snap_expense_counted_share: 0.75
+
+- name: Case 14, the family of case 10 keeps the even split when nobody is entered as the payer.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 34
+        immigration_status: CITIZEN
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        tanf: 4_800
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    # 2/3 + 1/3 x 2/3 = 0.8889.
+    snap_expense_counted_share: 0.8889
+
+- name: Case 15, only the eligible member's share of a bill counts when the prorated member pays it.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        share_of_spm_unit_bills_paid: 1
+      person2:
+        age: 33
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: CITIZEN
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TN
+  output:
+    snap_expense_counted_share: 0.5
+
+- name: Case 16, the part of a bill that isn't entered for anyone is split evenly.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 35
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 33
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: CITIZEN
+        share_of_spm_unit_bills_paid: 0.6
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TN
+  output:
+    # 0.6 + 0.4 x 0.75 = 0.9.
+    snap_expense_counted_share: 0.9
+
+- name: Case 17, entries that add up to more than one are scaled down.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 36
+        immigration_status: UNDOCUMENTED
+        share_of_spm_unit_bills_paid: 1
+      person2:
+        age: 34
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: CITIZEN
+        share_of_spm_unit_bills_paid: 1
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TN
+  output:
+    # Each pays half: 1/2 + 1/2 x 2/3 = 0.8333.
+    snap_expense_counted_share: 0.8333
+
+- name: Case 18, in Texas a prorated member with the only income pays the bill though the citizen is entered.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 33
+        immigration_status: CITIZEN
+        share_of_spm_unit_bills_paid: 1
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    # Two of the three members are eligible.
+    snap_expense_counted_share: 0.6667
+
+- name: Case 19, all of a bill counts when the only prorated member is a child without income.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: CITIZEN
+      person2:
+        age: 8
+        immigration_status: UNDOCUMENTED
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # The child can't be the payer.
+    snap_expense_counted_share: 1
+
+- name: Case 20, all of a bill counts when the only prorated member is a child and the unit lives on cash assistance.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 35
+        immigration_status: CITIZEN
+      person2:
+        age: 8
+        immigration_status: UNDOCUMENTED
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        tanf: 2_400
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    snap_expense_counted_share: 1
+
+- name: Case 21, the even split stays when the prorated child has income.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: CITIZEN
+      person2:
+        age: 8
+        immigration_status: UNDOCUMENTED
+        child_support_received: 2_400
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    snap_expense_counted_share: 0.75
+
+- name: Case 22, the even split stays when the prorated child is a parent.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: CITIZEN
+      person2:
+        age: 17
+        immigration_status: UNDOCUMENTED
+        own_children_in_household: 1
+      person3:
+        age: 1
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    # The young parent can be billed for child care: 2/3 + 1/3 x 2/3 = 0.8889.
+    snap_expense_counted_share: 0.8889
+
+- name: Case 23, the even split stays when an ineligible student can pay too.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: CITIZEN
+      person2:
+        age: 8
+        immigration_status: UNDOCUMENTED
+      person3:
+        age: 20
+        is_snap_ineligible_student: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    # The student's third doesn't count, and half of the child's third does:
+    # 1/3 + 1/3 x 1/2 = 0.5.
+    snap_expense_counted_share: 0.5
+
+- name: Case 24, in Texas a student's own income doesn't lower the share of the bill that the prorated member pays.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 7
+      person3:
+        age: 20
+        is_snap_ineligible_student: true
+        employment_income: 2_400
+        employment_income_before_lsr: 2_400
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    # The student isn't a household member, so the worker has the household's only
+    # income and pays all of the bill. One of the two members is eligible.
+    snap_expense_counted_share: 0.5
+
+- name: Case 25, none of the bill counts when the student of case 24 pays it.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: UNDOCUMENTED
+      person2:
+        age: 7
+      person3:
+        age: 20
+        is_snap_ineligible_student: true
+        employment_income: 2_400
+        employment_income_before_lsr: 2_400
+        share_of_spm_unit_bills_paid: 1
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    snap_expense_counted_share: 0
+
+- name: Case 26, the even split stays when the prorated child has wages.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 24_000
+        employment_income_before_lsr: 24_000
+        immigration_status: CITIZEN
+      person2:
+        age: 16
+        employment_income: 3_600
+        employment_income_before_lsr: 3_600
+        immigration_status: UNDOCUMENTED
+        is_in_k12_school: true
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        # The household does not receive cash assistance.
+        tanf: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: TX
+  output:
+    # SNAP doesn't count the wages of a child in school, but they can pay a bill.
+    snap_expense_counted_share: 0.75

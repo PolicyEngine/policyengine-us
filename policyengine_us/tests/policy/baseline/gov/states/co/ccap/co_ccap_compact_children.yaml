@@ -1,0 +1,71 @@
+# Public Law 118-42, division G, section 209(f)(3), counts people from Compact of Free
+# Association states as qualified from March 9, 2024. April is the first month that
+# starts after that day.
+
+- name: A child from a Compact state qualifies from April 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: &parent {age: 35, employment_income: 12_000}
+      child_1: &child
+        age: 4
+        is_tax_unit_dependent: true
+        immigration_status: COFA_RESIDENT
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 7_200
+      parent_2: *parent
+      child_2: {<<: *child, immigration_status: UNDOCUMENTED}
+      parent_3: *parent
+      child_3: {<<: *child, immigration_status: LEGAL_PERMANENT_RESIDENT}
+    households:
+      home_1: &home {members: [parent_1, child_1], state_code: CO, county: DENVER_COUNTY_CO}
+      home_2: {<<: *home, members: [parent_2, child_2]}
+      home_3: {<<: *home, members: [parent_3, child_3]}
+    spm_units:
+      compact: {members: [parent_1, child_1]}
+      undocumented: {members: [parent_2, child_2]}
+      permanent_resident: {members: [parent_3, child_3]}
+  output:
+    co_ccap_child_eligible:
+      2024-01: [false, false, false, false, false, true]
+      2024-03: [false, false, false, false, false, true]
+      2024-04: [false, true, false, false, false, true]
+      2024-12: [false, true, false, false, false, true]
+    # Care costs $600 a month and the parent fee is 1% of $1,000: 9 x $590 = $5,310
+    # from April, and 12 x $590 = $7,080 for the whole year.
+    co_child_care_subsidies: [5_310, 0, 7_080]
+
+- name: An application in April 2024 approves a child from a Compact state for the rest of the year.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 12_000}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        immigration_status: COFA_RESIDENT
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 7_200
+    spm_units:
+      family:
+        members: [parent, child]
+        co_ccap_is_in_entry_process: {2024-01: false, 2024-02: false, 2024-03: false, 2024-04: true, 2024-05: false, 2024-06: false, 2024-07: false, 2024-08: false, 2024-09: false, 2024-10: false, 2024-11: false, 2024-12: false}
+    households:
+      home: {members: [parent, child], state_code: CO, county: DENVER_COUNTY_CO}
+  output:
+    # 9 x ($600 - $10) = $5,310.
+    co_child_care_subsidies: 5_310
+
+- name: A child from a Compact state is qualified all year in 2025 and not at all in 2023.
+  period: 2025-01
+  input:
+    state_code: {2023: CO, 2025: CO}
+    age: {2023: 4, 2025: 4}
+    is_tax_unit_dependent: {2023: true, 2025: true}
+    immigration_status: {2023: COFA_RESIDENT, 2025: COFA_RESIDENT}
+  output:
+    co_ccap_child_eligible: {2023-01: false, 2023-12: false, 2025-01: true, 2025-12: true}

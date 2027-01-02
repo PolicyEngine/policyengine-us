@@ -1,0 +1,646 @@
+# OAR 414-175-0075(8)(a)(A) limits payable hours to 125 percent of authorized
+# hours. For a caretaker who earns less than the minimum wage, (8)(b) limits them
+# to 125 percent of the earnings divided by that wage. The wage here is $15.55 an
+# hour, Lane County's from July 2026.
+
+- name: Earnings below the minimum wage limit the payable hours.
+  period: 2026-11
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 7_464}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        or_erdc_applicable_minimum_wage: 15.55
+      child:
+        age: {2026: 4}
+        or_erdc_monthly_billed_hours: 129
+        or_erdc_provider_area: AREA_A
+        or_erdc_provider_type: CERTIFIED_CENTER
+    households: {home: {members: [parent, child], state_code: {2026: OR}}}
+  output:
+    or_erdc_monthly_care_hours: [0, 108]
+    # 7,464 / 12 = 622 a month, below 20 * 4.3 * 15.55 = 1,337.30.
+    # 622 / 15.55 = 40 hours, and 40 * 1.25 = 50.
+    or_erdc_payable_hours: [0, 50]
+    or_erdc_maximum_monthly_rate: [0, 550]
+
+- name: Earnings at the minimum wage leave the ordinary limit, and a dollar less does not.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_at:
+        age: {2026: 30}
+        employment_income: {2026: 16_047.60}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        or_erdc_applicable_minimum_wage: 15.55
+      child_at: &child
+        age: {2026: 4}
+        or_erdc_monthly_billed_hours: 129
+        or_erdc_provider_area: AREA_A
+        or_erdc_provider_type: CERTIFIED_CENTER
+      parent_below:
+        age: {2026: 30}
+        employment_income: {2026: 16_035.60}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        or_erdc_applicable_minimum_wage: 15.55
+      child_below: *child
+      parent_unstated:
+        age: {2026: 30}
+        employment_income: {2026: 7_464}
+        weekly_hours_worked_before_lsr: {2026: 20}
+      child_unstated: *child
+    tax_units:
+      at: {members: [parent_at, child_at]}
+      below: {members: [parent_below, child_below]}
+      unstated: {members: [parent_unstated, child_unstated]}
+    spm_units:
+      at: {members: [parent_at, child_at]}
+      below: {members: [parent_below, child_below]}
+      unstated: {members: [parent_unstated, child_unstated]}
+    households:
+      at: {members: [parent_at, child_at], state_code: {2026: OR}}
+      below: {members: [parent_below, child_below], state_code: {2026: OR}}
+      unstated: {members: [parent_unstated, child_unstated], state_code: {2026: OR}}
+  output:
+    # 16,047.60 / 12 = 1,337.30 = 20 * 4.3 * 15.55, so all 129 hours are payable.
+    # 1,336.30 / 15.55 * 1.25 = 107.4196 hours.
+    # Without a stated minimum wage no earnings limit applies.
+    or_erdc_payable_hours: [0, 129, 0, 107.4196, 0, 129]
+
+- name: The lower-paid of two caretakers sets the earnings limit.
+  period: 2026-11
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 60_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        or_erdc_applicable_minimum_wage: 15.55
+      spouse:
+        age: {2026: 30}
+        employment_income: {2026: 7_464}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        or_erdc_applicable_minimum_wage: 15.55
+      child:
+        age: {2026: 4}
+        or_erdc_monthly_billed_hours: 129
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+    households: {home: {members: [parent, spouse, child], state_code: {2026: OR}}}
+  output:
+    or_erdc_payable_hours: [0, 0, 50]
+
+- name: A student who earns nothing has no earnings limit.
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        is_full_time_college_student: {2026: true}
+        weekly_hours_worked_before_lsr: {2026: 0}
+        or_erdc_applicable_minimum_wage: 15.55
+      child:
+        age: {2026: 4}
+        or_erdc_monthly_care_hours: 108
+        or_erdc_monthly_billed_hours: 129
+    households: {home: {members: [parent, child], state_code: {2026: OR}}}
+  output:
+    or_erdc_payable_hours: [0, 129]
+
+- name: Earnings of a 17-year-old parent count toward the earnings limit.
+  period: 2026-11
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: {2026: 17}
+        is_tax_unit_head: {2026: true}
+        employment_income: {2026: 7_464}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        or_erdc_applicable_minimum_wage: 15.55
+      child:
+        age: {2026: 1}
+        is_tax_unit_head: {2026: false}
+        or_erdc_monthly_billed_hours: 129
+    households: {home: {members: [parent, child], state_code: {2026: OR}}}
+  output:
+    or_erdc_payable_hours: [0, 50]
+
+- name: A working spouse with a disability sets an earnings limit.
+  period: 2026-11
+  absolute_error_margin: 0.00001
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 36_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        or_erdc_applicable_minimum_wage: 15.55
+      spouse:
+        age: {2026: 30}
+        is_disabled: {2026: true}
+        employment_income: {2026: 600}
+        weekly_hours_worked_before_lsr: {2026: 5}
+        or_erdc_applicable_minimum_wage: 15.55
+      child:
+        age: {2026: 4}
+        or_erdc_monthly_billed_hours: 129
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+    households: {home: {members: [parent, spouse, child], state_code: {2026: OR}}}
+  output:
+    # OAR 414-175-0075(8)(b): ($600 / 12) / $15.55 x 1.25 = 4.01929.
+    or_erdc_payable_hours: [0, 0, 4.01929]
+
+- name: A minimum wage entered for the year holds in each month.
+  period: 2026-11
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 7_464}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        or_erdc_applicable_minimum_wage: {2026: 15.55}
+      child:
+        age: {2026: 4}
+        or_erdc_monthly_billed_hours: 129
+    households: {home: {members: [parent, child], state_code: {2026: OR}}}
+  output:
+    or_erdc_payable_hours: [0, 50]
+
+- name: Negative wages set no limit without a minimum wage and count as zero with one.
+  period: 2026-11
+  input:
+    people:
+      parent_without:
+        age: {2026: 30}
+        employment_income: {2026: -1_000}
+        weekly_hours_worked_before_lsr: {2026: 20}
+      child_without: {age: {2026: 4}, or_erdc_monthly_billed_hours: 129}
+      parent_with:
+        age: {2026: 30}
+        employment_income: {2026: -1_000}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        or_erdc_applicable_minimum_wage: 15.55
+      child_with: {age: {2026: 4}, or_erdc_monthly_billed_hours: 129}
+    spm_units:
+      without: {members: [parent_without, child_without]}
+      with: {members: [parent_with, child_with]}
+    tax_units:
+      without: {members: [parent_without, child_without]}
+      with: {members: [parent_with, child_with]}
+    households:
+      without: {members: [parent_without, child_without], state_code: {2026: OR}}
+      with: {members: [parent_with, child_with], state_code: {2026: OR}}
+  output:
+    or_erdc_payable_hours: [0, 129, 0, 0]
+
+- name: The hours that earnings buy stop at 172, and a bill above 215 hours is cut.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 37_320}
+        weekly_hours_worked_before_lsr: {2026: 50}
+        or_erdc_applicable_minimum_wage: 15.55
+      child:
+        age: {2026: 4}
+        or_erdc_monthly_billed_hours: 250
+        or_erdc_monthly_billed_charge: 1_250
+        or_erdc_provider_is_primary: false
+        or_erdc_provider_area: AREA_A
+        or_erdc_provider_type: CERTIFIED_CENTER
+    households: {home: {members: [parent, child], state_code: {2026: OR}}}
+  output:
+    # 37,320 / 12 = 3,110 a month, below 50 * 4.3 * 15.55 = 3,343.25.
+    # 3,110 / 15.55 = 200 hours, held to 172, and 172 * 1.25 = 215.
+    or_erdc_payable_hours: [0, 215]
+    # The charge of 1,250 is below 215 * 11 = 2,365. Less the copay of 10.
+    or_erdc_allowable_child_care_cost: 1_250
+    or_erdc: 1_240
+
+- name: Earnings that buy 172 and 173 hours give the same payable hours.
+  period: 2026-11
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_172:
+        age: {2026: 30}
+        employment_income: {2026: 32_095.20}
+        weekly_hours_worked_before_lsr: {2026: 50}
+        or_erdc_applicable_minimum_wage: 15.55
+      child_172: {age: {2026: 4}, or_erdc_monthly_billed_hours: 240}
+      parent_173:
+        age: {2026: 30}
+        employment_income: {2026: 32_281.80}
+        weekly_hours_worked_before_lsr: {2026: 50}
+        or_erdc_applicable_minimum_wage: 15.55
+      child_173: {age: {2026: 4}, or_erdc_monthly_billed_hours: 240}
+    spm_units:
+      hours_172: {members: [parent_172, child_172]}
+      hours_173: {members: [parent_173, child_173]}
+    tax_units:
+      hours_172: {members: [parent_172, child_172]}
+      hours_173: {members: [parent_173, child_173]}
+    households:
+      hours_172: {members: [parent_172, child_172], state_code: {2026: OR}}
+      hours_173: {members: [parent_173, child_173], state_code: {2026: OR}}
+  output:
+    # 32,095.20 / 12 / 15.55 = 172 and 32,281.80 / 12 / 15.55 = 173 hours.
+    # 172 * 1.25 = 215 for both.
+    or_erdc_payable_hours: [0, 215, 0, 215]
+
+- name: One cent below minimum earnings or full time keeps the hourly rate.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: {2026: 30}
+        employment_income: {2026: 16_047.59}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        or_erdc_applicable_minimum_wage: 15.55
+      first: *child
+      below: &worker
+        age: {2026: 30}
+        employment_income: {2026: 20_302.07}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        or_erdc_applicable_minimum_wage: 15.55
+      second: &full_bill
+        <<: *child
+        or_erdc_monthly_billed_hours: 136
+      at: {<<: *worker, employment_income: {2026: 20_302.08}}
+      third: *full_bill
+    tax_units:
+      a: {members: [worker, first]}
+      b: {members: [below, second]}
+      c: {members: [at, third]}
+    spm_units:
+      a: {members: [worker, first]}
+      b: {members: [below, second]}
+      c: {members: [at, third]}
+    households:
+      a: {members: [worker, first], state_code: {2026: OR}}
+      b: {members: [below, second], state_code: {2026: OR}}
+      c: {members: [at, third], state_code: {2026: OR}}
+  output:
+    # 20 * 4.3 * 15.55 * 12 = 16,047.60. One cent less limits
+    # the ceiling to 16,047.59 / 12 / 15.55 * 1.25 * 11 = 1,182.50.
+    # 20,302.07 / 12 / 15.55 * 1.25 = 135.99993 hours, or 1,496
+    # at $11 to the cent. One cent more reaches 136 and pays 1,563.
+    or_erdc_full_time_rate_applies: [false, false, false, false, false, true]
+    or_erdc_maximum_monthly_rate: [0, 1_182.50, 0, 1_496, 0, 1_563]
+
+- name: Only the selected application's caretaker can limit a bill.
+  period: 2026-11
+  input:
+    people:
+      other:
+        age: {2026: 36}
+        employment_income: {2026: 7_464}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        or_erdc_applicable_minimum_wage: 15.55
+        or_erdc_filing_group_override: 2
+      parent:
+        age: {2026: 31}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        or_erdc_filing_group_override: 1
+      child:
+        <<: *child
+        or_erdc_monthly_care_hours: 215
+        or_erdc_filing_group_override: 1
+        or_erdc_monthly_billed_charge: 1_500
+      sibling:
+        <<: *child
+        or_erdc_monthly_care_hours: 215
+        or_erdc_filing_group_override: 2
+        or_erdc_monthly_billed_charge: 1_500
+    tax_units:
+      first: {members: [other, sibling]}
+      second: {members: [parent, child]}
+    spm_units: {unit: {members: [other, parent, child, sibling]}}
+    households: {home: {members: [other, parent, child, sibling], state_code: {2026: OR}}}
+  output:
+    # The other filer's 7,464 / 12 / 15.55 * 1.25 = 50 hours
+    # and the other child's charge are both outside this application.
+    # Only 129 * 11 = 1,419 counts.
+    or_erdc_allowable_child_care_cost: 1_419
+
+- name: The ordinary maximum also limits a secondary bill without a wage entry.
+  period: 2026-11
+  input:
+    people:
+      child:
+        <<: *child
+        or_erdc_monthly_care_hours: 215
+        or_erdc_monthly_billed_hours: 230
+        or_erdc_monthly_billed_charge: 1_150
+        or_erdc_provider_is_primary: false
+    spm_units:
+      family: {members: [child], or_erdc_eligible: true, or_erdc_copay: 10}
+    households: {home: {members: [child], state_code: {2026: OR}}}
+  output:
+    # min(230, 215 * 1.25, 215) = 215. The charge of 1,150 is below the rate
+    # limit for 215 hours, so 1,150 - 10 = 1,140.
+    or_erdc_payable_hours: 215
+    or_erdc: 1_140
+
+- name: A second caretaker with a disability and no work sets no earnings limit.
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 36000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        or_erdc_applicable_minimum_wage: 15.55
+      spouse:
+        age: {2026: 30}
+        is_disabled: {2026: true}
+        employment_income: {2026: 0}
+        weekly_hours_worked_before_lsr: {2026: 0}
+        or_erdc_applicable_minimum_wage: 15.55
+      child:
+        age: {2026: 4}
+        or_erdc_monthly_billed_hours: 129
+        or_erdc_provider_area: AREA_A
+        or_erdc_provider_type: CERTIFIED_CENTER
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+    households: {home: {members: [parent, spouse, child], state_code: {2026: OR}}}
+  output:
+    # $3,000 exceeds 40 x 4.3 x $15.55. All 129 billed hours count.
+    or_erdc_payable_hours: [0, 0, 129]
+
+# 6 x ($622 / $15.05 x 1.25 x $11 - $10) + 6 x (50 x $11 - $10) = $6,589.63.
+- name: Working spouse with a disability earns $622 monthly
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      couple_worker: &example_couple_worker_4
+        age: {2026: 35}
+        employment_income: {2026: 36000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        or_erdc_applicable_minimum_wage: {2026-01: 15.05, 2026-07: 15.55}
+      couple_second: &example_couple_second_5
+        age: {2026: 34}
+        employment_income: {2026: 7464}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        or_erdc_applicable_minimum_wage: {2026-01: 15.05, 2026-07: 15.55}
+        is_disabled: {2026: true}
+        ssi: {2026: 0}
+      couple_child: &example_couple_child_6
+        age: {2026: 4}
+        pre_subsidy_childcare_expenses: {2026: 18000}
+        or_erdc_provider_area: {2026: AREA_A}
+        or_erdc_provider_type: {2026: CERTIFIED_CENTER}
+        or_erdc_monthly_billed_hours: {2026: 129}
+    tax_units:
+      couple: {members: [couple_worker, couple_second, couple_child]}
+    marital_units:
+      couple_worker: {members: [couple_worker, couple_second]}
+      couple_child: {members: [couple_child]}
+    spm_units:
+      couple: {members: [couple_worker, couple_second, couple_child]}
+    households:
+      couple: {members: [couple_worker, couple_second, couple_child], state_code: {2026: OR}}
+  output:
+    or_erdc: 6589.63
+
+# 25 x 4.3 x 6 x ($15.05 + $15.55) = $19,737. At or above, 12 x $1,563.
+# Below, 6 x $1,563 + 6 x $19,736.99 / 12 / $15.55 x 1.25 x $11 = $18,104.16.
+- name: Annual pay covers the July increase
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      single_worker: &example_single_worker_7
+        age: {2026: 35}
+        employment_income: {2026: 19890}
+        weekly_hours_worked_before_lsr: {2026: 25}
+        or_erdc_applicable_minimum_wage: {2026-01: 15.05, 2026-07: 15.55}
+      single_child: &example_single_child_8
+        age: {2026: 4}
+        pre_subsidy_childcare_expenses: {2026: 19200}
+        or_erdc_provider_area: {2026: AREA_A}
+        or_erdc_provider_type: {2026: CERTIFIED_CENTER}
+        or_erdc_monthly_billed_hours: {2026: 215}
+    tax_units:
+      single: {members: [single_worker, single_child]}
+    marital_units:
+      single_worker: {members: [single_worker]}
+      single_child: {members: [single_child]}
+    spm_units:
+      single: {members: [single_worker, single_child]}
+    households:
+      single: {members: [single_worker, single_child], state_code: {2026: OR}}
+  output:
+    or_erdc: 18756
+
+# 12 x (230 x $5 - $10) = $13,680 vs 12 x (215 x $5 - $10) = $12,780.
+# November alone adds (230 - 215) x $5 = $75.
+- name: Department approves 230 payable hours all year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      approved_worker: &example_approved_worker_9
+        age: {2026: 35}
+        employment_income: {2026: 36000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      approved_child: &example_approved_child_10
+        age: {2026: 4}
+        pre_subsidy_childcare_expenses: {2026: 13800}
+        or_erdc_provider_area: {2026: AREA_A}
+        or_erdc_provider_type: {2026: CERTIFIED_CENTER}
+        or_erdc_monthly_billed_hours: {2026: 230}
+        or_erdc_provider_bills_by_hour: {2026: true}
+        or_erdc_approved_payable_hours: {2026: 230}
+    tax_units:
+      approved: {members: [approved_worker, approved_child]}
+    marital_units:
+      approved_worker: {members: [approved_worker]}
+      approved_child: {members: [approved_child]}
+    spm_units:
+      approved: {members: [approved_worker, approved_child]}
+    households:
+      approved: {members: [approved_worker, approved_child], state_code: {2026: OR}}
+  output:
+    or_erdc: 13680
+
+# 6 x ($622 / $15.05 x 1.25 x $11 - $10) + 6 x (50 x $11 - $10) = $6,589.63.
+# 25 x 4.3 x 6 x ($15.05 + $15.55) = $19,737. At or above, 12 x $1,563.
+# Below, 6 x $1,563 + 6 x $19,736.99 / 12 / $15.55 x 1.25 x $11 = $18,104.16.
+# 12 x (230 x $5 - $10) = $13,680 vs 12 x (215 x $5 - $10) = $12,780.
+# November alone adds (230 - 215) x $5 = $75.
+- name: Independent earnings limits and approvals across families
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      couple_worker: *example_couple_worker_4
+      couple_second: *example_couple_second_5
+      couple_child: *example_couple_child_6
+      single_worker: *example_single_worker_7
+      single_child: *example_single_child_8
+      below_worker:
+        age: {2026: 35}
+        employment_income: {2026: 19736.99}
+        weekly_hours_worked_before_lsr: {2026: 25}
+        or_erdc_applicable_minimum_wage: {2026-01: 15.05, 2026-07: 15.55}
+      below_child: *example_single_child_8
+      equal_worker:
+        age: {2026: 35}
+        employment_income: {2026: 19737}
+        weekly_hours_worked_before_lsr: {2026: 25}
+        or_erdc_applicable_minimum_wage: {2026-01: 15.05, 2026-07: 15.55}
+      equal_child: *example_single_child_8
+      above_worker:
+        age: {2026: 35}
+        employment_income: {2026: 19737.01}
+        weekly_hours_worked_before_lsr: {2026: 25}
+        or_erdc_applicable_minimum_wage: {2026-01: 15.05, 2026-07: 15.55}
+      above_child: *example_single_child_8
+      approved_worker: *example_approved_worker_9
+      approved_child: *example_approved_child_10
+      zero_worker: *example_approved_worker_9
+      zero_child:
+        age: {2026: 4}
+        pre_subsidy_childcare_expenses: {2026: 13800}
+        or_erdc_provider_area: {2026: AREA_A}
+        or_erdc_provider_type: {2026: CERTIFIED_CENTER}
+        or_erdc_monthly_billed_hours: {2026: 230}
+        or_erdc_provider_bills_by_hour: {2026: true}
+        or_erdc_approved_payable_hours: {2026: 0}
+      blank_worker: *example_approved_worker_9
+      blank_child: &example_blank_child_15
+        age: {2026: 4}
+        pre_subsidy_childcare_expenses: {2026: 13800}
+        or_erdc_provider_area: {2026: AREA_A}
+        or_erdc_provider_type: {2026: CERTIFIED_CENTER}
+        or_erdc_monthly_billed_hours: {2026: 230}
+        or_erdc_provider_bills_by_hour: {2026: true}
+      nov_worker: *example_approved_worker_9
+      nov_child:
+        age: {2026: 4}
+        pre_subsidy_childcare_expenses: {2026: 13800}
+        or_erdc_provider_area: {2026: AREA_A}
+        or_erdc_provider_type: {2026: CERTIFIED_CENTER}
+        or_erdc_monthly_billed_hours: {2026: 230}
+        or_erdc_provider_bills_by_hour: {2026: true}
+        or_erdc_approved_payable_hours: {2026-11: 230}
+    tax_units:
+      couple: {members: [couple_worker, couple_second, couple_child]}
+      single: {members: [single_worker, single_child]}
+      below: {members: [below_worker, below_child]}
+      equal: {members: [equal_worker, equal_child]}
+      above: {members: [above_worker, above_child]}
+      approved: {members: [approved_worker, approved_child]}
+      zero: {members: [zero_worker, zero_child]}
+      blank: {members: [blank_worker, blank_child]}
+      nov: {members: [nov_worker, nov_child]}
+    marital_units:
+      couple_worker: {members: [couple_worker, couple_second]}
+      couple_child: {members: [couple_child]}
+      single_worker: {members: [single_worker]}
+      single_child: {members: [single_child]}
+      below_worker: {members: [below_worker]}
+      below_child: {members: [below_child]}
+      equal_worker: {members: [equal_worker]}
+      equal_child: {members: [equal_child]}
+      above_worker: {members: [above_worker]}
+      above_child: {members: [above_child]}
+      approved_worker: {members: [approved_worker]}
+      approved_child: {members: [approved_child]}
+      zero_worker: {members: [zero_worker]}
+      zero_child: {members: [zero_child]}
+      blank_worker: {members: [blank_worker]}
+      blank_child: {members: [blank_child]}
+      nov_worker: {members: [nov_worker]}
+      nov_child: {members: [nov_child]}
+    spm_units:
+      couple: {members: [couple_worker, couple_second, couple_child]}
+      single: {members: [single_worker, single_child]}
+      below: {members: [below_worker, below_child]}
+      equal: {members: [equal_worker, equal_child]}
+      above: {members: [above_worker, above_child]}
+      approved: {members: [approved_worker, approved_child]}
+      zero: {members: [zero_worker, zero_child]}
+      blank: {members: [blank_worker, blank_child]}
+      nov: {members: [nov_worker, nov_child]}
+    households:
+      couple: {members: [couple_worker, couple_second, couple_child], state_code: {2026: OR}}
+      single: {members: [single_worker, single_child], state_code: {2026: OR}}
+      below: {members: [below_worker, below_child], state_code: {2026: OR}}
+      equal: {members: [equal_worker, equal_child], state_code: {2026: OR}}
+      above: {members: [above_worker, above_child], state_code: {2026: OR}}
+      approved: {members: [approved_worker, approved_child], state_code: {2026: OR}}
+      zero: {members: [zero_worker, zero_child], state_code: {2026: OR}}
+      blank: {members: [blank_worker, blank_child], state_code: {2026: OR}}
+      nov: {members: [nov_worker, nov_child], state_code: {2026: OR}}
+  output:
+    or_erdc: [6589.63, 18756, 18104.16, 18756, 18756, 13680, 12780, 12780, 12855]
+
+# min(hours, 215) x $5 - $10 each month.
+- name: Hourly bills around the ordinary maximum
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      bill214_worker: *example_approved_worker_9
+      bill214_child:
+        age: {2026: 4}
+        pre_subsidy_childcare_expenses: {2026: 12840}
+        or_erdc_provider_area: {2026: AREA_A}
+        or_erdc_provider_type: {2026: CERTIFIED_CENTER}
+        or_erdc_monthly_billed_hours: {2026: 214}
+        or_erdc_provider_bills_by_hour: {2026: true}
+      bill215_worker: *example_approved_worker_9
+      bill215_child:
+        age: {2026: 4}
+        pre_subsidy_childcare_expenses: {2026: 12900}
+        or_erdc_provider_area: {2026: AREA_A}
+        or_erdc_provider_type: {2026: CERTIFIED_CENTER}
+        or_erdc_monthly_billed_hours: {2026: 215}
+        or_erdc_provider_bills_by_hour: {2026: true}
+      bill216_worker: *example_approved_worker_9
+      bill216_child:
+        age: {2026: 4}
+        pre_subsidy_childcare_expenses: {2026: 12960}
+        or_erdc_provider_area: {2026: AREA_A}
+        or_erdc_provider_type: {2026: CERTIFIED_CENTER}
+        or_erdc_monthly_billed_hours: {2026: 216}
+        or_erdc_provider_bills_by_hour: {2026: true}
+    tax_units:
+      bill214: {members: [bill214_worker, bill214_child]}
+      bill215: {members: [bill215_worker, bill215_child]}
+      bill216: {members: [bill216_worker, bill216_child]}
+    marital_units:
+      bill214_worker: {members: [bill214_worker]}
+      bill214_child: {members: [bill214_child]}
+      bill215_worker: {members: [bill215_worker]}
+      bill215_child: {members: [bill215_child]}
+      bill216_worker: {members: [bill216_worker]}
+      bill216_child: {members: [bill216_child]}
+    spm_units:
+      bill214: {members: [bill214_worker, bill214_child]}
+      bill215: {members: [bill215_worker, bill215_child]}
+      bill216: {members: [bill216_worker, bill216_child]}
+    households:
+      bill214: {members: [bill214_worker, bill214_child], state_code: {2026: OR}}
+      bill215: {members: [bill215_worker, bill215_child], state_code: {2026: OR}}
+      bill216: {members: [bill216_worker, bill216_child], state_code: {2026: OR}}
+  output:
+    or_erdc_group_benefit: {2026-11: [1060, 1065, 1065]}
+    or_erdc: [12720, 12780, 12780]

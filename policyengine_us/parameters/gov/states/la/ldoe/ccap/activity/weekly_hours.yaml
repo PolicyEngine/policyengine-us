@@ -1,5 +1,7 @@
 description: Louisiana requires the head of household and spouse to average this number of weekly employment, training, or education hours under the Child Care Assistance Program.
 values:
+  2016-01-20: 30
+  2016-12-20: 20
   2022-02-01: 20
 
 metadata:
@@ -7,6 +9,10 @@ metadata:
   period: year
   label: Louisiana CCAP minimum weekly activity hours
   reference:
+    - title: Louisiana Register Vol. 42 No. 1, LR 42:43 (January 20, 2016), LAC 28:CLXV.509.A.5.a.i, 30 hours per week minimum
+      href: https://www.doa.la.gov/media/exwpdmqs/1601.pdf#page=48
+    - title: Louisiana Register Vol. 42 No. 12, LR 42:2175 (December 20, 2016), LAC 28:CLXV.509.A.5.a.i, 20 hours per week minimum
+      href: https://www.doa.la.gov/media/omuf5cvb/1612.pdf#page=61
     - title: LAC 28:CLXV.509.A.5.a (Bulletin 139), 20 hours per week minimum
       href: https://www.doa.la.gov/media/043btqeh/28v165.docx
     - title: Louisiana CCDF State Plan FFY 2025-2027, Section 2.2.2.d

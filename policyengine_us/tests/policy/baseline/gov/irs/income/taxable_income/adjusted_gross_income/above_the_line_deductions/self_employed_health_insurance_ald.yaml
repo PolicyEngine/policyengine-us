@@ -199,12 +199,21 @@
     # out (26 U.S.C. 3121(a)(2)(B)): 10,000.
     employment_income: 22_000
     s_corp_shareholder_medicare_wages: 10_000
+    s_corp_shareholder_health_insurance_premiums: 12_000
     health_insurance_premiums: 12_000
   output:
     # Form 7206: line 3 is 12,000; line 13 is line 11, 10,000.
     self_employed_health_insurance_ald_person: 10_000
+    # Box 1: 22,000.
+    irs_employment_income: 22_000
     # 22,000 - 10,000.
     adjusted_gross_income: 12_000
+    # Boxes 3 and 5: 22,000 - 12,000.
+    payroll_tax_gross_wages: 10_000
+    # 6.2% x 10,000.
+    employee_social_security_tax: 620
+    # 1.45% x 10,000.
+    employee_medicare_tax: 145
 
 - name: Case 12, a plan named under the smaller farm is limited to the farm's earned income.
   period: 2024
@@ -230,9 +239,12 @@
     # sets box 5 Medicare wages to 7,000.
     employment_income: 15_500
     s_corp_shareholder_medicare_wages: 7_000
+    s_corp_shareholder_health_insurance_premiums: 8_500
     health_insurance_premiums: 6_000
     long_term_health_insurance_premiums: 2_500
   output:
+    # Box 5 leaves out both kinds of premium: 15,500 - 8,500.
+    payroll_tax_gross_wages: 7_000
     # Line 1 is 6,000; line 2 is min(2,500, 1,860) = 1,860 (ages 51 to 60);
     # line 3 is 7,860; line 13 is line 11, 7,000.
     self_employed_health_insurance_ald_person: 7_000
@@ -306,3 +318,59 @@
     itemized_medical_expenses: 0
     # 32,000 - 2,260.728 - 20,930.
     adjusted_gross_income: 8_809.272
+
+- name: Case 17, a farmer with health and retirement plans under the farm ends with AGI of zero.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    is_self_employed: true
+    farm_operations_income: 20_000
+    self_employed_pension_contributions_desired: 3_000
+    health_insurance_premiums: 20_000
+  output:
+    # Form 7206 line 13: 20,000 - 1,412.955 - 3,000 = 15,587.045.
+    self_employed_pension_contribution_ald_person: 3_000
+    self_employed_health_insurance_ald_person: 15_587.045
+    # 20,000 - 1,412.955 - 3,000 - 15,587.045.
+    adjusted_gross_income: 0
+
+- name: Case 18, with retirement plans under two businesses, either plan can carry the whole plan deduction, so neither business's limit falls.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    is_self_employed: true
+    self_employment_income: 10_000
+    # The partnership's earnings enter gross income through
+    # partnership_income and self-employment tax through
+    # partnership_self_employment_net_earnings.
+    partnership_income: 10_000
+    partnership_self_employment_net_earnings: 10_000
+    self_employed_pension_contributions_desired: 3_000
+    health_insurance_premiums: 20_000
+  output:
+    # Line 15: 20,000 x 0.9235 x 0.153 / 2 = 1,412.955. Line 8: 9,293.5225
+    # for each business. Either business's plan can carry up to its own
+    # earned income, which covers all 3,000, so line 9 is 0 for the other.
+    self_employed_pension_contribution_ald_person: 3_000
+    self_employed_health_insurance_ald_person: 9_293.5225
+    # 20,000 - 1,412.955 - 3,000 - 9,293.5225.
+    adjusted_gross_income: 6_293.5225
+
+- name: Case 19, an S corporation shareholder whose wages exceed the premiums deducts them once and in full.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    is_self_employed: true
+    # Box 1 is 60,000, of which 10,000 is premiums the corporation pays.
+    employment_income: 60_000
+    s_corp_shareholder_medicare_wages: 50_000
+    s_corp_shareholder_health_insurance_premiums: 10_000
+    health_insurance_premiums: 10_000
+  output:
+    # Form 7206: line 3 is 10,000; line 13 is line 11, 50,000.
+    self_employed_health_insurance_ald_person: 10_000
+    irs_employment_income: 60_000
+    # 60,000 - 10,000.
+    adjusted_gross_income: 50_000
+    # 60,000 - 10,000.
+    payroll_tax_gross_wages: 50_000

@@ -88,8 +88,8 @@
     ct_c4k_provider_accredited: false
     state_code: CT
   output:
-    # 376 * 1.15 = 432.40
-    ct_c4k_payment_rate: 432.40
+    # 376 * 1.25 = 470.00
+    ct_c4k_payment_rate: 470.00
 
 - name: Case 7, center, full-time, preschool, accreditation bonus.
   period: 2025-01
@@ -104,8 +104,8 @@
     ct_c4k_provider_accredited: true
     state_code: CT
   output:
-    # 259 * 1.05 = 271.95
-    ct_c4k_payment_rate: 271.95
+    # Accredited center, 25% from July 2023: 259 * 1.25 = 323.75
+    ct_c4k_payment_rate: 323.75
 
 - name: Case 8, center, full-time, infant/toddler, special needs AND accreditation.
   period: 2025-01
@@ -120,8 +120,9 @@
     ct_c4k_provider_accredited: true
     state_code: CT
   output:
-    # 284 * (1 + 0.15 + 0.05) = 284 * 1.20 = 340.80
-    ct_c4k_payment_rate: 340.80
+    # The 25% for an accredited center is worked out on the rate with the 25%
+    # supplement in it: 284 * 1.25 * 1.25 = 443.75
+    ct_c4k_payment_rate: 443.75
 
 - name: Case 9, recreational, full-time, preschool, Southwest.
   period: 2025-01
@@ -241,8 +242,9 @@
     ct_c4k_provider_accredited: true
     state_code: CT
   output:
-    # 291 * (1 + 0.15 + 0.05) = 291 * 1.20 = 349.20
-    ct_c4k_payment_rate: 349.20
+    # Accredited family home, 12.5% from July 2023, on the rate with the
+    # supplement in it: 291 * 1.25 * 1.125 = 409.22
+    ct_c4k_payment_rate: 409.22
 
 - name: Case 17, relative, full-time, special needs only.
   period: 2025-01
@@ -257,8 +259,8 @@
     ct_c4k_provider_accredited: false
     state_code: CT
   output:
-    # 245 * 1.15 = 281.75
-    ct_c4k_payment_rate: 281.75
+    # 245 * 1.25 = 306.25
+    ct_c4k_payment_rate: 306.25
 
 - name: Case 18, center, half-time, infant/toddler, Southwest.
   period: 2025-01
@@ -382,3 +384,33 @@
     # Andover is North Central (page 3); their rates differ (page 1).
     ct_c4k_provider_region: [EASTERN, NORTH_CENTRAL]
     ct_c4k_payment_rate: [424, 559]
+
+- name: Pay for only the hours the other parent cannot cover
+  period: 2026-01
+  input:
+    people:
+      applicant: {age: {"2026": 30}, employment_income: {"2026": 42_000}}
+      other_parent: {age: {"2026": 30}, employment_income: {"2026": 12_000}}
+      child:
+        age: {"2026": 4}
+        is_tax_unit_dependent: {"2026": true}
+        is_ccdf_immigration_eligible_child: {"2026": true}
+        childcare_hours_per_week: {"2026": 40}
+        ct_c4k_second_parent_available_hours_per_week: {2026-01: 20, 2026-03: 40}
+    households:
+      home:
+        members: [applicant, other_parent, child]
+        state_code: {"2026": CT}
+        county_str: {"2026": NEW_LONDON_COUNTY_CT}
+  output:
+    # The 2025–26 Eastern preschool center rates are $172 at half time
+    # (40 - 20 = 20 hours) and $253 at full time (40 - 0 = 40 hours).
+    # In March, 40 - 40 = 0 hours, so the child is ineligible and the rate is $0.
+    ct_c4k_payment_rate:
+      2026-01: [0, 0, 172]
+      2026-02: [0, 0, 253]
+      2026-03: [0, 0, 0]
+    ct_c4k_eligible_child:
+      2026-01: [false, false, true]
+      2026-02: [false, false, true]
+      2026-03: [false, false, false]

@@ -1,5 +1,4 @@
-# Tests for TN FF payment standard (SPA only)
-# NOTE: DGPA (Differential Grant Payment Amount) is not modeled
+# Tests for TN Families First standard and differential grants
 # 2021 SPA = 25% of CNS per T.C.A. § 71-3-105(f)(2)(B)
 
 - name: Case 1, size 2 receives SPA.
@@ -122,8 +121,8 @@
         members: [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
         state_code: TN
   output:
-    # SPA size 10 = $2,373 * 25% = $593
-    tn_ff_payment_standard: 593
+    # DHS allotments p. 1: size 10 receives $704.
+    tn_ff_payment_standard: 704
 
 - name: Case 6, size 11 capped at size 10.
   period: 2024-01
@@ -160,8 +159,8 @@
         state_code: TN
   output:
     # Size 11 capped at max_family_size = 10
-    # SPA size 10 = $593
-    tn_ff_payment_standard: 593
+    # DHS allotments p. 1: size 10 receives $704.
+    tn_ff_payment_standard: 704
 
 - name: Case 7, size 12 capped at size 10.
   period: 2024-01
@@ -200,5 +199,200 @@
         state_code: TN
   output:
     # Size 12 capped at max_family_size = 10
-    # SPA size 10 = $593
-    tn_ff_payment_standard: 593
+    # DHS allotments p. 1: size 10 receives $704.
+    tn_ff_payment_standard: 704
+
+- name: The differential grant begins at caretaker age 65
+  period: 2026-01
+  input:
+    people:
+      caretaker:
+        age:
+          2025: 64
+          2026: 65
+        takes_up_ssi_if_eligible: {2026: false}
+      child1:
+        age:
+          2025: 5
+          2026: 6
+      child2:
+        age:
+          2025: 7
+          2026: 8
+    households:
+      household:
+        members: [caretaker, child1, child2]
+        state_code:
+          2025: TN
+          2026: TN
+  output:
+    tn_ff_payment_standard:
+      2025-01: 387  # Age 64 receives the $387 standard grant.
+      2026-01: 487  # Age 65 receives $387 + $100 = $487.
+
+- name: December 2018 raises the standard payment for a family of five
+  period: 2018-12
+  input:
+    people:
+      caretaker:
+        age: {2018: 40}
+      child1:
+        age: {2018: 3}
+      child2:
+        age: {2018: 5}
+      child3:
+        age: {2018: 7}
+      child4:
+        age: {2018: 9}
+    households:
+      household:
+        members: [caretaker, child1, child2, child3, child4]
+        state_code: {2018: TN}
+  output:
+    tn_ff_payment_standard:
+      2018-11: 264  # The prior size-five standard was $264.
+      2018-12: 401  # $1,335 x (22% + 4 x 2%) = $400.50, rounded to $401.
+
+- name: The identified younger parent takes precedence over another older adult
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40, person_id: 1}
+      child: {age: 8, person_id: 2, parent_1_id: 1}
+      relative: {age: 70, takes_up_ssi_if_eligible: false, person_id: 3}
+    households:
+      home: {members: [parent, child, relative], state_code: TN}
+  output:
+    tn_ff_payment_standard: 387  # $387 + $0 for a caretaker under 65.
+
+- name: A caller can identify an included older non-parent caretaker
+  period: 2026-01
+  input:
+    people:
+      caretaker: {age: 70, takes_up_ssi_if_eligible: false, tn_ff_is_included_caretaker: true}
+      child: {age: 8, tn_ff_is_included_caretaker: false}
+      relative: {age: 40, tn_ff_is_included_caretaker: false}
+    households:
+      home: {members: [caretaker, child, relative], state_code: TN}
+  output:
+    tn_ff_payment_standard: 487  # $387 + $100 for the named caretaker.
+
+- name: The differential ends after five people
+  period: 2021-07
+  input:
+    people:
+      older: {age: {2021: 70}, takes_up_ssi_if_eligible: {2021: false}}
+      other: {age: {2021: 70}, takes_up_ssi_if_eligible: {2021: false}}
+    spm_units:
+      five: {members: [older], spm_unit_size: {2021: 5}}
+      six: {members: [other], spm_unit_size: {2021: 6}}
+    households:
+      a: {members: [older], state_code: {2021: TN}}
+      b: {members: [other], state_code: {2021: TN}}
+  output:
+    tn_ff_payment_standard: [571, 502]  # DHS allotments, p. 1: $471 + $100 and $502 + $0.
+
+- name: Historical differential for size 1 across December 2018
+  period: 2018-12
+  input:
+    age: {2018: 70}
+    takes_up_ssi_if_eligible: {2018: false}
+    state_code: {2018: TN}
+    spm_unit_size: {2018: 1}
+  output:
+    tn_ff_payment_standard:
+      2018-11: 140  # $95 + $45
+      2018-12: 203  # $153 + $50
+
+- name: Historical differential for size 2 across December 2018
+  period: 2018-12
+  input:
+    age: {2018: 70}
+    takes_up_ssi_if_eligible: {2018: false}
+    state_code: {2018: TN}
+    spm_unit_size: {2018: 2}
+  output:
+    tn_ff_payment_standard:
+      2018-11: 192  # $142 + $50
+      2018-12: 265  # $215 + $50
+
+- name: Historical differential for size 3 across December 2018
+  period: 2018-12
+  input:
+    age: {2018: 70}
+    takes_up_ssi_if_eligible: {2018: false}
+    state_code: {2018: TN}
+    spm_unit_size: {2018: 3}
+  output:
+    tn_ff_payment_standard:
+      2018-11: 232  # $185 + $47
+      2018-12: 327  # $277 + $50
+
+- name: Historical differential for size 4 across December 2018
+  period: 2018-12
+  input:
+    age: {2018: 70}
+    takes_up_ssi_if_eligible: {2018: false}
+    state_code: {2018: TN}
+    spm_unit_size: {2018: 4}
+  output:
+    tn_ff_payment_standard:
+      2018-11: 242  # $226 + $16
+      2018-12: 389  # $339 + $50
+
+- name: Historical differential for size 5 across December 2018
+  period: 2018-12
+  input:
+    age: {2018: 70}
+    takes_up_ssi_if_eligible: {2018: false}
+    state_code: {2018: TN}
+    spm_unit_size: {2018: 5}
+  output:
+    tn_ff_payment_standard:
+      2018-11: 291  # $264 + $27
+      2018-12: 451  # $401 + $50
+
+- name: Historical differential for size 6 across December 2018
+  period: 2018-12
+  input:
+    age: {2018: 70}
+    takes_up_ssi_if_eligible: {2018: false}
+    state_code: {2018: TN}
+    spm_unit_size: {2018: 6}
+  output:
+    tn_ff_payment_standard:
+      2018-11: 305  # $305 + $0
+      2018-12: 461  # $461 + $0
+
+- name: Size 8 keeps the published standard in July 2021
+  period: 2021-07
+  input:
+    age: {2021: 35}
+    state_code: {2021: TN}
+    spm_unit_size: {2021: 8}
+    tn_ff_eligible: {2021-06: true, 2021-07: true}
+  output:
+    # June: $1617 x 36% rounded. July: DHS allotments p. 1, no supplement.
+    tn_ff: {2021-06: 582, 2021-07: 582}
+
+- name: Size 9 keeps the published standard in July 2021
+  period: 2021-07
+  input:
+    age: {2021: 35}
+    state_code: {2021: TN}
+    spm_unit_size: {2021: 9}
+    tn_ff_eligible: {2021-06: true, 2021-07: true}
+  output:
+    # June: $1691 x 38% rounded. July: DHS allotments p. 1, no supplement.
+    tn_ff: {2021-06: 643, 2021-07: 643}
+
+- name: Size 10 keeps the published standard in July 2021
+  period: 2021-07
+  input:
+    age: {2021: 35}
+    state_code: {2021: TN}
+    spm_unit_size: {2021: 10}
+    tn_ff_eligible: {2021-06: true, 2021-07: true}
+  output:
+    # June: $1760 x 40% rounded. July: DHS allotments p. 1, no supplement.
+    tn_ff: {2021-06: 704, 2021-07: 704}

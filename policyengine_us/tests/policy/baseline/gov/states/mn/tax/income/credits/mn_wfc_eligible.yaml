@@ -445,3 +445,95 @@
     # 4% of the first $8,750 of earnings is $350, plus $1,750 of child tax
     # credit. Income of $15,000 is under the $29,500 phaseout threshold.
     mn_child_and_working_families_credits: 2_100
+
+# Through 2018 a filer without a child had to meet the federal ages, 25 to 64.
+# Laws 2017, 1st Spec. Sess., ch. 1, art. 1, sec. 20 made it 21 from 2019.
+- name: Minnesota working family credit ages without children in 2018
+  period: 2018
+  input:
+    people:
+      person1:
+        age: 24
+        employment_income: 9_000
+      person2:
+        age: 25
+        employment_income: 9_000
+      person3:
+        age: 64
+        employment_income: 9_000
+      person4:
+        age: 65
+        employment_income: 9_000
+    tax_units:
+      unit1:
+        members: [person1]
+        filing_status: SINGLE
+      unit2:
+        members: [person2]
+        filing_status: SINGLE
+      unit3:
+        members: [person3]
+        filing_status: SINGLE
+      unit4:
+        members: [person4]
+        filing_status: SINGLE
+    households:
+      home1:
+        members: [person1]
+        state_code: MN
+      home2:
+        members: [person2]
+        state_code: MN
+      home3:
+        members: [person3]
+        state_code: MN
+      home4:
+        members: [person4]
+        state_code: MN
+  output:
+    mn_wfc_eligible: [false, true, true, false]
+
+- name: Minnesota working family credit ages without children in 2019
+  period: 2019
+  input:
+    people:
+      person1:
+        age: 20
+        employment_income: 9_000
+      person2:
+        age: 21
+        employment_income: 9_000
+      person3:
+        age: 64
+        employment_income: 9_000
+      person4:
+        age: 65
+        employment_income: 9_000
+    tax_units:
+      unit1:
+        members: [person1]
+        filing_status: SINGLE
+      unit2:
+        members: [person2]
+        filing_status: SINGLE
+      unit3:
+        members: [person3]
+        filing_status: SINGLE
+      unit4:
+        members: [person4]
+        filing_status: SINGLE
+    households:
+      home1:
+        members: [person1]
+        state_code: MN
+      home2:
+        members: [person2]
+        state_code: MN
+      home3:
+        members: [person3]
+        state_code: MN
+      home4:
+        members: [person4]
+        state_code: MN
+  output:
+    mn_wfc_eligible: [false, true, true, false]

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nc.tax.income.deductions.military_retirement.nc_military_retirement_deduction_eligible import (
+    meets_nc_service_or_medical_test,
+)
 
 
 class nc_military_retirement_deduction(Variable):
@@ -30,9 +33,9 @@ class nc_military_retirement_deduction(Variable):
         # When survivor pay is recorded separately, military_retirement_pay
         # contains the recipient's own retirement pay. A qualifying survivor
         # benefit does not make their own otherwise ineligible pay deductible.
-        own_record_eligible = (
-            person("years_in_military", period) >= p.minimum_years
-        ) | person("is_permanently_disabled_veteran", period)
+        own_record_eligible = meets_nc_service_or_medical_test(
+            person, period, parameters
+        )
         # With no qualifying survivor flag, preserve explicit eligibility
         # inputs. Otherwise the combined flag cannot establish own-pay
         # eligibility, which needs the recipient's service or medical record.

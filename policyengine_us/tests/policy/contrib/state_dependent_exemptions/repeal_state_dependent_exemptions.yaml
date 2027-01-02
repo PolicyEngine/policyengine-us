@@ -1640,3 +1640,17 @@
     # OAC 710:50-15-71(d): 100% when federal AGI is zero or less, so
     # $500 * 20% = $100. Clipping -500 / -1,000 = 0.5 would give $50.
     ok_child_care_child_tax_credit: 100
+# Line 32: $153 - $6 × ceil(($253,703 - $252,203) / $1,250) = $141.
+- name: Separate California RDP uses pro forma AGI and separate increments under the dependent exemption repeal
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    state_code: CA
+    age: 40
+    filing_status: SINGLE
+    ca_separate_return: PARTNER_TAKES_STANDARD
+    adjusted_gross_income: 252_203
+    ca_federal_agi_adjustment: 1_500
+  output:
+    ca_exemptions: 141

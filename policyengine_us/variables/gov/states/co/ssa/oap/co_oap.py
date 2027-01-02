@@ -17,6 +17,7 @@ class co_oap(Variable):
         "https://olls.info/crs/crs2026-title-26.pdf#page=173",  # § 26-2-114(2)(b)(I)
         # PDF pages 64, 74-77, 134
         "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=12428#page=64",
+        "https://www.law.cornell.edu/regulations/colorado/9-CCR-2503-5-3.520",
     )
 
     def formula(person, period, parameters):
@@ -39,4 +40,6 @@ class co_oap(Variable):
         payment = where(ssi > 0, cents(payment), np.floor(payment + PRECISION))
         # 3.553(C)(2), 3.554(B)(1): advance notice delays a reduction.
         # Preserve the prior award to the cent without delaying increases.
-        return max_(payment, person("co_oap_grant_under_notice", period))
+        payment = max_(payment, person("co_oap_grant_under_notice", period))
+        # 3.520.61(B): inmates of a correctional institution are not eligible.
+        return where(person("is_incarcerated", period), 0, payment)

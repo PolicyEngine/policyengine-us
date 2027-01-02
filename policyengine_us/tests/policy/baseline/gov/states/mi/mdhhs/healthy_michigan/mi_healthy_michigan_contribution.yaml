@@ -93,3 +93,81 @@
         state_code: MI
   output:
     mi_healthy_michigan_contribution: 0
+
+# Historical MCL 400.105d(1)(a) and (e) (2018 PA 208):
+# https://www.legislature.mi.gov/documents/2017-2018/publicact/htm/2018-PA-0208.htm
+# MDHHS MSA 19-35, Attachment II, section II.B:
+# https://www.michigan.gov/-/media/Project/Websites/mdhhs/Folder2/Folder94/Folder1/Folder194/MSA_19-35.pdf?rev=51078295611b46e582b6fa8a8efc04b0#page=15
+# 2023 HHS poverty guidelines ($14,580 for one, $19,720 for two):
+# https://www.govinfo.gov/content/pkg/FR-2023-01-19/pdf/2023-00885.pdf#page=1
+
+- name: Case 6, eligible but unenrolled Healthy Michigan adult owes no contribution.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income_before_lsr: 18_000
+        immigration_status: CITIZEN
+        takes_up_medicaid_if_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: MI
+  output:
+    is_medicaid_eligible: true
+    is_mi_healthy_michigan_adult: true
+    medicaid_enrolled: false
+    mi_healthy_michigan_contribution: 0
+
+- name: Case 7, enrolled Healthy Michigan adult pays the standard annual contribution.
+  period: 2023
+  absolute_error_margin: 0.01
+  # At $18,000 > $14,580 (100% FPL), the standard fee is $18,000 * 2%.
+  # Assumes established enrollment, no exemption or reduction.
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income_before_lsr: 18_000
+        immigration_status: CITIZEN
+        takes_up_medicaid_if_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: MI
+  output:
+    is_mi_healthy_michigan_adult: true
+    medicaid_enrolled: true
+    mi_healthy_michigan_contribution: 360
+
+- name: Case 8, enrollment of a child does not trigger a fee for an unenrolled adult.
+  period: 2023
+  # $25,000 / $19,720 = 126.8% FPL; the child is in the Medicaid child group
+  # (42 CFR 435.118), not the Healthy Michigan adult group.
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income_before_lsr: 25_000
+        takes_up_medicaid_if_eligible: false
+      child:
+        age: 8
+        takes_up_medicaid_if_eligible: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: MI
+  output:
+    is_mi_healthy_michigan_adult: [true, false]
+    medicaid_enrolled: [false, true]
+    mi_healthy_michigan_contribution: 0

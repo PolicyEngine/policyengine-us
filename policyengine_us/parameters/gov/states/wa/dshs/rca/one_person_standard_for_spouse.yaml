@@ -1,0 +1,19 @@
+description: Washington uses this indicator to determine whether the payment standard for one person comes off a couple's income, for a spouse who does not apply for aid, under the Refugee Cash Assistance program.
+
+# From August 2024 the difference between two payment standards comes off instead:
+# the one with the spouse and the one without.
+values:
+  1998-09-01: true
+  2024-08-01: false
+
+metadata:
+  unit: bool
+  period: month
+  label: Washington RCA one-person deduction for a spouse who does not apply for aid
+  reference:
+    - title: WAC 388-450-0130 - Income of a nonapplying spouse
+      href: https://app.leg.wa.gov/wac/default.aspx?cite=388-450-0130
+    - title: WSR 24-11-019, WAC 388-450-0130 - The old rule and the new one, effective August 1, 2024
+      href: https://lawfilesext.leg.wa.gov/law/wsr/2024/11/24-11-019.htm
+    - title: WSR 98-16-044, WAC 388-450-0130(2) - A one person payment standard, effective September 1, 1998
+      href: https://lawfilesext.leg.wa.gov/law/wsr/1998/18/98-16-044.htm

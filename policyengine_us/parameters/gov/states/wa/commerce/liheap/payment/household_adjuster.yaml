@@ -1,6 +1,7 @@
 description: Washington divides monthly income by this household-size adjuster under the Low Income Home Energy Assistance Program.
 # Preserve all 24 printed values. The award formula treats sizes beyond
 # the last published threshold as unsupported rather than extrapolating.
+# Sizes 1-4 and 7 keep their FY2026 values in FY2027.
 brackets:
   - threshold:
       2025-10-01: 1
@@ -22,10 +23,12 @@ brackets:
       2025-10-01: 5
     amount:
       2025-10-01: 2.43
+      2026-10-01: 2.42
   - threshold:
       2025-10-01: 6
     amount:
       2025-10-01: 2.79
+      2026-10-01: 2.78
   - threshold:
       2025-10-01: 7
     amount:
@@ -34,70 +37,87 @@ brackets:
       2025-10-01: 8
     amount:
       2025-10-01: 3.5
+      2026-10-01: 3.49
   - threshold:
       2025-10-01: 9
     amount:
       2025-10-01: 3.86
+      2026-10-01: 3.85
   - threshold:
       2025-10-01: 10
     amount:
       2025-10-01: 4.21
+      2026-10-01: 4.2
   - threshold:
       2025-10-01: 11
     amount:
       2025-10-01: 4.57
+      2026-10-01: 4.56
   - threshold:
       2025-10-01: 12
     amount:
       2025-10-01: 4.93
+      2026-10-01: 4.91
   - threshold:
       2025-10-01: 13
     amount:
       2025-10-01: 5.29
+      2026-10-01: 5.27
   - threshold:
       2025-10-01: 14
     amount:
       2025-10-01: 5.64
+      2026-10-01: 5.63
   - threshold:
       2025-10-01: 15
     amount:
       2025-10-01: 6
+      2026-10-01: 5.98
   - threshold:
       2025-10-01: 16
     amount:
       2025-10-01: 6.36
+      2026-10-01: 6.34
   - threshold:
       2025-10-01: 17
     amount:
       2025-10-01: 6.71
+      2026-10-01: 6.69
   - threshold:
       2025-10-01: 18
     amount:
       2025-10-01: 7.07
+      2026-10-01: 7.05
   - threshold:
       2025-10-01: 19
     amount:
       2025-10-01: 7.43
+      2026-10-01: 7.41
   - threshold:
       2025-10-01: 20
     amount:
       2025-10-01: 7.79
+      2026-10-01: 7.76
   - threshold:
       2025-10-01: 21
     amount:
       2025-10-01: 8.14
+      2026-10-01: 8.12
   - threshold:
       2025-10-01: 22
     amount:
       2025-10-01: 8.5
+      2026-10-01: 8.47
   - threshold:
       2025-10-01: 23
     amount:
       2025-10-01: 8.86
+      2026-10-01: 8.83
   - threshold:
       2025-10-01: 24
     amount:
       2025-10-01: 9.21
+      2026-10-01: 9.19
 
 metadata:
   type: single_amount
@@ -108,3 +128,5 @@ metadata:
   reference:
     - title: "FY2026 Benefit Matrix, household adjuster table #page 1-2"
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/WA_BenefitMatrix_2026.pdf#page=1
+    - title: FY2027 Benefit Matrix workbook, FPL-Constants-Adjusters sheet
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/WA.xlsx

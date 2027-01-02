@@ -81,3 +81,20 @@
   output:
     # 40,000 + 40,000 = 80,000.
     mn_renters_credit_household_agi: 80_000
+
+- name: Separate filers in one household each add the other spouse's actual AGI.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 40, employment_income: 40_000}
+      person2: {age: 38, employment_income: 10_000}
+    marital_units:
+      marital_unit: {members: [person1, person2]}
+    tax_units:
+      tax_unit1: {members: [person1], filing_status: SEPARATE}
+      tax_unit2: {members: [person2], filing_status: SEPARATE}
+    households:
+      household: {members: [person1, person2], state_code: MN}
+  output:
+    mn_renters_credit_household_agi: [50_000, 50_000]

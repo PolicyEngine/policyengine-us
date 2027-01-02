@@ -33,3 +33,28 @@
     state_code: IL
   output:
     il_aabd_asset_value_eligible: true
+
+# 624.28 + (5,875.72 - 4,500.00) = 2,000.00, at the limit. The stored amounts
+# add to a fraction of a cent more unless rounded to cents.
+- name: Cash and a vehicle that total exactly the resource limit pass
+  period: 2025-01
+  input:
+    bank_account_assets: 624.28
+    household_vehicles_value: 5_875.72
+    household_vehicles_owned: 1
+    age: 70
+    state_code: IL
+  output:
+    il_aabd_asset_value_eligible: true
+
+# 624.28 + (5,875.73 - 4,500.00) = 2,000.01, a cent over the limit.
+- name: Cash and a vehicle a cent over the resource limit fail
+  period: 2025-01
+  input:
+    bank_account_assets: 624.28
+    household_vehicles_value: 5_875.73
+    household_vehicles_owned: 1
+    age: 70
+    state_code: IL
+  output:
+    il_aabd_asset_value_eligible: false

@@ -4,7 +4,7 @@ values:
   2009-01-01:
     # (i) Unit-level assistance payments are counted in full since they
     # cannot be attributed to an individual ineligible member.
-    - tanf
+    - snap_countable_tanf
     # Other recurring cash assistance under 7 CFR 273.9(b)(2)(i).
     - dc_gac
     - dc_power

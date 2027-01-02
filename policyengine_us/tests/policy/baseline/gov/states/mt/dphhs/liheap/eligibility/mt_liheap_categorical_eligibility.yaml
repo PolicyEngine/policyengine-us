@@ -938,3 +938,22 @@
       unit: {members: [parent, child], state_code: MT}
   output:
     mt_liheap_categorical_eligibility: NONE
+
+- name: A medical facility resident does not interrupt SNAP coverage at home.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, immigration_status: CITIZEN, employment_income: 18_000, ssi: 0}
+      child1: {age: 7, immigration_status: CITIZEN, ssi: 0}
+      child2: {age: 4, immigration_status: CITIZEN, ssi: 0}
+      resident:
+        age: 68
+        ssi: 0
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    spm_units:
+      unit: {members: [parent, child1, child2, resident], snap: 4_800, tanf: 0}
+    households:
+      home: {members: [parent, child1, child2, resident], state_code: MT}
+  output:
+    mt_liheap_categorical_eligibility: SNAP

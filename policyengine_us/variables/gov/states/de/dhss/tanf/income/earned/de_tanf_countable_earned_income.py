@@ -14,10 +14,10 @@ class de_tanf_countable_earned_income(Variable):
     defined_for = StateCode.DE
 
     def formula(spm_unit, period, parameters):
-        # Sum person-level earned income (with $90 + $30 + 1/3 applied)
-        # Then subtract childcare at household level
-        countable_earned_person = add(
-            spm_unit, period, ["de_tanf_countable_earned_income_person"]
-        )
+        # DSSM 4004.4 excludes denied earnings from the care deduction.
+        person = spm_unit.members
+        earnings = person("de_tanf_countable_earned_income_person", period)
+        denied = person("de_tanf_earned_income_disregard_denied", period)
+        allowed_earnings = spm_unit.sum(earnings * ~denied)
         dependent_care = spm_unit("de_tanf_dependent_care_deduction", period)
-        return max_(countable_earned_person - dependent_care, 0)
+        return spm_unit.sum(earnings) - min_(allowed_earnings, dependent_care)

@@ -1,0 +1,7 @@
+Source: https://www.mass.gov/doc/fy26-motion-to-approve-fy27-rate-increases-to-informal-child-care-rates/download#page=1
+Retrieved: 2026-12-01
+SHA-256 (source PDF): e40ffafa019beee4c261c368a8cce4f708a6a3ba2fac2e07d3da7a765cf441ad
+Page 1 excerpts extracted with pdftotext -layout.
+
+Increasing the informal rate for part-time care in relative's home from $14.47 to $16.68.
+All rate increases will be in effect as of July 1, 2026.

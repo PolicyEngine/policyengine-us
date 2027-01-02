@@ -1,0 +1,355 @@
+- name: Reported disability alone leaves the ordinary savings limit for parents and children
+  period: 2026
+  input:
+    people:
+      p1: &disabled {age: 40, employment_income: 1920, weekly_hours_worked: 35, is_disabled: true, bank_account_assets: 3853}
+      c1: &child {age: 8, is_tax_unit_dependent: true}
+      p2: {<<: *disabled, bank_account_assets: 3000}
+      c2: *child
+      p3: {<<: *disabled, bank_account_assets: 3000.01}
+      c3: *child
+      p4: &worker {age: 40, employment_income: 1920, weekly_hours_worked: 35}
+      c4: {<<: *child, is_disabled: true, bank_account_assets: 3853}
+      p9: {<<: *disabled, veterans_benefits: 1200}
+      c9: *child
+      p11: {<<: *disabled, is_permanently_disabled_veteran: true}
+      c11: *child
+      p12: {<<: *worker, bank_account_assets: 3853}
+      c12: *child
+      p13: {<<: *worker, age: 60, bank_account_assets: 4500}
+      c13: *child
+    spm_units: &units
+      u1: &u1 {members: [p1, c1]}
+      u2: &u2 {members: [p2, c2]}
+      u3: &u3 {members: [p3, c3]}
+      u4: &u4 {members: [p4, c4]}
+      u9: &u9 {members: [p9, c9]}
+      u11: &u11 {members: [p11, c11]}
+      u12: &u12 {members: [p12, c12]}
+      u13: &u13 {members: [p13, c13]}
+    tax_units: *units
+    households:
+      h1: &h1 {<<: *u1, state_code: DC}
+      h2: {<<: *u2, state_code: DC}
+      h3: {<<: *u3, state_code: DC}
+      h4: {<<: *u4, state_code: DC}
+      h9: {<<: *u9, state_code: DC}
+      h11: {<<: *u11, state_code: DC}
+      h12: {<<: *u12, state_code: DC}
+      h13: {<<: *u13, state_code: DC}
+  output:
+    # 1-4 and 12: only $3,000 passes. The $160 monthly wages are disregarded.
+    # 9: $3,853 fits and 12 x ($629 - $100) = $6,348.
+    # 11 and 13: rating or age 60 allows $4,500 and 12 x $629 = $7,548.
+    dc_tanf: [0, 7548, 0, 0, 6348, 7548, 0, 7548]
+
+- name: Disability insurance and reported disability qualify through the October increase
+  period: 2026
+  input:
+    people:
+      p5: &insured {<<: *disabled, social_security_disability: 1200}
+      c5: *child
+      p6: {<<: *insured, bank_account_assets: 4500}
+      c6: *child
+      p7: {<<: *insured, bank_account_assets: 4500.01}
+      c7: *child
+      p8: {<<: *insured, bank_account_assets: 4750.01}
+      c8: *child
+    spm_units: &insured_units
+      u5: &u5 {members: [p5, c5]}
+      u6: &u6 {members: [p6, c6]}
+      u7: &u7 {members: [p7, c7]}
+      u8: &u8 {members: [p8, c8]}
+    tax_units: *insured_units
+    households:
+      h5: &h5 {<<: *u5, state_code: DC}
+      h6: {<<: *u6, state_code: DC}
+      h7: {<<: *u7, state_code: DC}
+      h8: {<<: *u8, state_code: DC}
+  output:
+    # 5-8: $629 - $1,200/12 = $529 for 12, 12, 3 and 0 months.
+    # $4,500.01 fits only from October. $4,750.01 never fits.
+    dc_tanf: [6348, 6348, 1587, 0]
+
+- name: A pension can be for the reported disability
+  period: 2026
+  input:
+    people:
+      p1: {<<: *disabled, pension_income: 1200}
+      c1: *child
+    spm_units: &single {u1: *u1}
+    tax_units: *single
+    households: &dc {h1: *h1}
+  output:
+    # 10: $3,853 fits under $4,500. 12 x ($629 - $100) = $6,348.
+    dc_tanf: 6348
+
+- name: Disability insurance alone allows the higher savings limit
+  period: 2026
+  input:
+    people:
+      p1: {<<: *worker, bank_account_assets: 3853, social_security_disability: 1200}
+      c1: *child
+    spm_units: *single
+    tax_units: *single
+    households: *dc
+  output:
+    # 14: 7 CFR 271.2 (2) asks for no other entry. $3,853 fits under $4,500 and
+    # 12 x ($629 - $100) = $6,348.
+    dc_tanf: 6348
+
+- name: Two unmarried parents with an unrelated adult dependent
+  period: 2026
+  input:
+    people:
+      first: {age: 35, employment_income_before_lsr: 3600, bank_account_assets: 3853, is_disabled: true}
+      second: {age: 33}
+      child: {age: 7, is_tax_unit_dependent: true, is_related_to_head_or_spouse: true}
+      other: {age: 20, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, bank_account_assets: 1095}
+    marital_units:
+      a: {members: [first]}
+      b: {members: [second]}
+      c: {members: [child]}
+      d: {members: [other]}
+    tax_units:
+      one: {members: [first, child, other]}
+      two: {members: [second]}
+    families:
+      family: {members: &all [first, second, child, other]}
+    spm_units:
+      unit:
+        members: *all
+        is_tanf_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    households:
+      home: {members: *all, state_code: DC}
+  output:
+    # Exclude the unrelated dependent's $1,095. $4,948 - $1,095 = $3,853 > $3,000.
+    dc_tanf: 0
+
+- name: The ordinary limit rises in October 2024
+  period: 2024
+  input:
+    people:
+      p1: {<<: *disabled, bank_account_assets: 2900}
+      c1: *child
+    spm_units: *single
+    tax_units: *single
+    households: *dc
+  output:
+    # $2,750 < $2,900 <= $3,000. Only October through December pay 3 x $612.
+    dc_tanf: 1836
+
+- name: POWER uses the same ordinary limit for a caregiver without disability benefits
+  period: 2026
+  input:
+    people:
+      p1: &carer {age: 30, is_parent: true, is_disabled: true, bank_account_assets: 3853}
+      c1: &young {age: 3, is_tax_unit_dependent: true, is_incapable_of_self_care: true}
+      p2: {<<: *carer, bank_account_assets: 3000}
+      c2: *young
+    spm_units: &power {u1: *u1, u2: *u2}
+    tax_units: *power
+    households:
+      h1: *h1
+      h2: {<<: *u2, state_code: DC}
+  output:
+    # $3,853 exceeds $3,000. At exactly $3,000 POWER pays 12 x $629.
+    dc_power: [0, 7548]
+
+- name: A benefit in the second home leaves the first home's limit unchanged
+  period: 2026
+  input:
+    people: {p1: *disabled, c1: *child, p5: *insured, c5: *child}
+    spm_units: &pair {u1: *u1, u5: *u5}
+    tax_units: *pair
+    households: {h1: *h1, h5: *h5}
+  output:
+    # $3,853 exceeds $3,000. Only home 5 gets 12 x ($629 - $100).
+    dc_tanf: [0, 6348]
+
+- name: A benefit in the first home leaves the second home's limit unchanged
+  period: 2026
+  input:
+    people: {p5: *insured, c5: *child, p1: *disabled, c1: *child}
+    spm_units: &reverse {u5: *u5, u1: *u1}
+    tax_units: *reverse
+    households: {h5: *h5, h1: *h1}
+  output:
+    # Home 5 gets 12 x $529. Home 1 has $853 too much.
+    dc_tanf: [6348, 0]
+
+- name: Explicit zero benefits and false ratings have the same effect as blank entries
+  period: 2026
+  input:
+    people:
+      p1:
+        <<: *disabled
+        ssi: 0
+        receives_ssi: false
+        social_security: 0
+        veterans_benefits: 0
+        disability_benefits: 0
+        railroad_benefits: 0
+        pension_income: 0
+        general_assistance: 0
+        is_fully_disabled_service_connected_veteran: false
+        is_permanently_disabled_veteran: false
+        is_surviving_spouse_of_disabled_veteran: false
+        is_surviving_child_of_disabled_veteran: false
+      c1: *child
+    spm_units: *single
+    tax_units: *single
+    households: *dc
+  output:
+    # No benefit qualifies, so $3,853 - $3,000 = $853 over the limit.
+    dc_tanf: 0
+
+- name: Pooled savings can belong to the grandparent receiving SSI
+  period: 2026
+  input:
+    people:
+      parent: {<<: *worker, is_disabled: true}
+      child: *child
+      grandparent: {age: 70, ssi: 9600}
+    spm_units:
+      unit: {members: &three [parent, child, grandparent], spm_unit_cash_assets: 3500}
+    tax_units:
+      family: {members: *three}
+    households:
+      home: {members: *three, state_code: DC}
+  output:
+    # With no accounts listed, keep $3,500 under $4,500 and pay two people 12 x $629.
+    dc_tanf: 7548
+
+- name: Disability insurance supports the higher resource limit in 2022-09
+  period: 2022-09
+  input:
+    people:
+      a: &recipient {age: {2022: 40}, is_disabled: {2022: true}, social_security_disability: {2022: 1200}, bank_account_assets: {2022: 3600}}
+      b: {<<: *recipient, bank_account_assets: {2022: 3750}}
+      c: {<<: *recipient, bank_account_assets: {2022: 3751}}
+    spm_units:
+      ua: {members: [a]}
+      ub: {members: [b]}
+      uc: {members: [c]}
+    households:
+      ha: {members: [a], state_code: {2022: DC}}
+      hb: {members: [b], state_code: {2022: DC}}
+      hc: {members: [c], state_code: {2022: DC}}
+  output:
+    # $3,600 and $3,750 fit the $3,750 limit. $3,751 exceeds it by $1.
+    dc_tanf_resources_eligible: [true, true, false]
+
+- name: Disability insurance or a total rating counts when only a child's disability is entered
+  period: 2026
+  input:
+    people:
+      a: {<<: *worker, age: 36, bank_account_assets: 3401, social_security_disability: 1200}
+      a1: &disabled_child {<<: *child, is_disabled: true}
+      a2: *child
+      b: {<<: *worker, bank_account_assets: 3401, is_permanently_disabled_veteran: true}
+      b1: *disabled_child
+      c: {<<: *worker, bank_account_assets: 3401, is_fully_disabled_service_connected_veteran: true}
+      c1: *disabled_child
+      d: {<<: *worker, bank_account_assets: 3401, is_surviving_spouse_of_disabled_veteran: true}
+      d1: *disabled_child
+    spm_units: &by_itself
+      ua: &ua {members: [a, a1, a2]}
+      ub: &ub {members: [b, b1]}
+      uc: &uc {members: [c, c1]}
+      ud: &ud {members: [d, d1]}
+    tax_units: *by_itself
+    households:
+      ha: {<<: *ua, state_code: DC}
+      hb: {<<: *ub, state_code: DC}
+      hc: {<<: *uc, state_code: DC}
+      hd: {<<: *ud, state_code: DC}
+  output:
+    # $3,000 < $3,401 <= $4,500. Three people get 12 x ($803 - $100) = $8,436.
+    # Each veteran and child get 12 x $629 = $7,548. A surviving spouse also needs
+    # aid and attendance or a permanent disability, and no entry shows either.
+    dc_tanf: [8436, 7548, 7548, 0]
+
+- name: Disability insurance without a reported disability at each savings limit
+  period: 2026
+  input:
+    people:
+      a: &covered {<<: *worker, social_security_disability: 1200, bank_account_assets: 3000.01}
+      a1: *child
+      b: {<<: *covered, bank_account_assets: 4500}
+      b1: *child
+      c: {<<: *covered, bank_account_assets: 4500.01}
+      c1: *child
+      d: {<<: *covered, bank_account_assets: 4750.01}
+      d1: *child
+      e: &uncovered {<<: *worker, social_security_disability: 0, bank_account_assets: 3000}
+      e1: *child
+      f: {<<: *uncovered, bank_account_assets: 3000.01}
+      f1: *child
+    spm_units: &limits
+      ua: &la {members: [a, a1]}
+      ub: &lb {members: [b, b1]}
+      uc: &lc {members: [c, c1]}
+      ud: &ld {members: [d, d1]}
+      ue: &le {members: [e, e1]}
+      uf: &lf {members: [f, f1]}
+    tax_units: *limits
+    households:
+      ha: {<<: *la, state_code: DC}
+      hb: {<<: *lb, state_code: DC}
+      hc: {<<: *lc, state_code: DC}
+      hd: {<<: *ld, state_code: DC}
+      he: {<<: *le, state_code: DC}
+      hf: {<<: *lf, state_code: DC}
+  output:
+    # $629 - $1,200/12 = $529 a month. The limit is $4,500 and $4,750 from October,
+    # so $4,500.01 pays 3 x $529 = $1,587 and $4,750.01 nothing. An entered zero
+    # leaves $3,000: at the limit 12 x $629 = $7,548, one cent over it nothing.
+    dc_tanf: [6348, 6348, 1587, 0, 7548, 0]
+
+- name: Entries of other families leave each family's own disability benefit in place
+  period: 2026-09
+  input:
+    people:
+      a: &direct {age: {2026: 40}, is_disabled: {2026: true}, social_security_disability: {2026: 1200}, bank_account_assets: {2026: 3401}}
+      a1: &minor {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      b: &survey {age: {2026: 40}, is_disabled: {2026: true}, social_security_disability_reported: {2026: 1200}, bank_account_assets: {2026: 3401}}
+      b1: *minor
+      c: &pooled {age: {2026: 40}, is_disabled: {2026: true}, social_security: {2026: 1200}, bank_account_assets: {2026: 3401}}
+      c1: *minor
+      d: &without {age: {2026: 40}, is_disabled: {2026: true}, bank_account_assets: {2026: 3401}}
+      d1: *minor
+    spm_units:
+      ua: &na {members: [a, a1]}
+      ub: &nb {members: [b, b1]}
+      uc: &nc {members: [c, c1]}
+      ud: &nd {members: [d, d1]}
+    tax_units: {ta: *na, tb: *nb, tc: *nc, td: *nd}
+    households:
+      ha: &ka {<<: *na, state_code: {2026: DC}}
+      hb: &kb {<<: *nb, state_code: {2026: DC}}
+      hc: &kc {<<: *nc, state_code: {2026: DC}}
+      hd: &kd {<<: *nd, state_code: {2026: DC}}
+  output:
+    # $3,401 fits $4,500 with the benefit, in whichever of the three entries it
+    # stands. Without a benefit it's $401 over $3,000.
+    dc_tanf_resources_eligible: [true, true, true, false]
+
+- name: The same four families in reverse order
+  period: 2026-09
+  input:
+    people:
+      d: *without
+      d1: *minor
+      c: *pooled
+      c1: *minor
+      b: *survey
+      b1: *minor
+      a: *direct
+      a1: *minor
+    spm_units: {ud: *nd, uc: *nc, ub: *nb, ua: *na}
+    tax_units: {td: *nd, tc: *nc, tb: *nb, ta: *na}
+    households: {hd: *kd, hc: *kc, hb: *kb, ha: *ka}
+  output:
+    # As above: $3,401 - $3,000 = $401 too much only for the family without a benefit.
+    dc_tanf_resources_eligible: [false, true, true, true]

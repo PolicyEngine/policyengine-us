@@ -12,6 +12,7 @@ class ut_heat(Variable):
         "https://jobs.utah.gov/infosource/heatpolicy/Policy/600_Payment_Calculation/602_Percent_of_Poverty.htm",
         "https://jobs.utah.gov/infosource/heatpolicy/Policy/600_Payment_Calculation/603_Energy_Burden.htm",
         "https://jobs.utah.gov/infosource/heatpolicy/Policy/Obsolete_Policy/Obsolete_600/Obsolete_604_(3_1_25_to_9_30_26)_Target_Groups.htm",
+        "https://jobs.utah.gov/infosource/heatpolicy/Policy/600_Payment_Calculation/604_Target_Groups.htm",
         "https://jobs.utah.gov/infosource/heatpolicy/Policy/600_Payment_Calculation/605_Propane_or_Fuel_Oil.htm",
         # PDF pages 8-9.
         "https://liheapch.acf.gov/docs/2026/state-plans/UT_Plan_2026.pdf#page=8",

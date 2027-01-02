@@ -1,0 +1,48 @@
+# 7 CFR 273.10(c): income counts in the months in which it's expected. Wages entered for
+# the year don't say when they stopped, so a claimant with wages keeps the yearly average
+# for both, and so does a home where the model works out SSI for the year.
+- name: A parent laid off for 13 weeks beside a claimant without wages
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # $3,000 a month in nine months, $1,560 a month from July through September.
+      worker: {age: 35, employment_income: 27_000, unemployment_compensation: 4_680, unemployment_compensation_start_month: 7, weeks_unemployed: 13}
+      child1: {age: 8}
+      child2: {age: 6}
+      claimant: {age: 42, unemployment_compensation: 4_680, unemployment_compensation_start_month: 7, weeks_unemployed: 13}
+    tax_units:
+      home1: {members: [worker, child1, child2]}
+      home2: {members: [claimant]}
+    spm_units:
+      home1: {members: [worker, child1, child2]}
+      home2: {members: [claimant]}
+    families:
+      home1: {members: [worker, child1, child2]}
+      home2: {members: [claimant]}
+    households:
+      home1: {members: [worker, child1, child2], state_code: TX}
+      home2: {members: [claimant], state_code: TX}
+  output:
+    is_receiving_unemployment_compensation:
+      2026-06: [false, false, false, false]
+      2026-07: [true, false, false, true]
+    snap_unearned_income_person:
+      # $4,680 / 12 = $390, $4,680 / 3 = $1,560.
+      2026-01: [390, 0, 0, 0]
+      2026-07: [390, 0, 0, 1_560]
+
+- name: A senior whose SSI the model works out for the year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      senior: {age: 70, social_security_retirement: 7_200, unemployment_compensation: 1_200, unemployment_compensation_start_month: 1, weeks_unemployed: 13}
+    households:
+      home: {members: [senior], state_code: TX}
+  output:
+    # $600 of Social Security, $100 of unemployment pay and $994 - ($700 - $20) = $314
+    # of SSI in every month.
+    snap_unearned_income_person:
+      2026-01: 1_014
+      2026-07: 1_014

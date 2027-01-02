@@ -1,0 +1,736 @@
+# A place in the full-day program is worth $8,500 a year and a half-day place
+# $3,900. Half of the 2026 guideline is $13,660 for three people and $16,500 for
+# four. The guideline is $27,320 and $33,000, and four times it $109,280 and
+# $132,000. The families take no TANF, which would qualify a child by itself.
+
+- name: A sibling who files doesn't count when both name the parent
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        person_id: 1
+        employment_income: 12_000
+      child:
+        age: 4
+        person_id: 2
+        parent_1_id: 1
+      sibling:
+        age: 24
+        person_id: 3
+        parent_1_id: 1
+        employment_income: 12_000
+      teenager:
+        age: 17
+        person_id: 4
+        parent_1_id: 1
+        self_employment_income: -15_000
+    spm_units:
+      family:
+        members: [parent, child, sibling, teenager]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family_return:
+        members: [parent, child, teenager]
+      own_return:
+        members: [sibling]
+    households:
+      family_home:
+        members: [parent, child, sibling, teenager]
+        state_code: IL
+  output:
+    # The parent's $12,000 is below $16,500.
+    il_pfae_countable_income: 12_000
+    il_pfae: [0, 8_500, 0, 0]
+    il_pfa: [0, 3_900, 0, 0]
+
+- name: The loss of a sibling who files gives no place
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        person_id: 1
+        employment_income: 140_000
+      child:
+        age: 4
+        person_id: 2
+        parent_1_id: 1
+        has_individualized_education_program: true
+      sibling:
+        age: 24
+        person_id: 3
+        parent_1_id: 1
+        self_employment_income: -15_000
+      teenager:
+        age: 17
+        person_id: 4
+        parent_1_id: 1
+        employment_income: 15_000
+    spm_units:
+      family:
+        members: [parent, child, sibling, teenager]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family_return:
+        members: [parent, child, teenager]
+      own_return:
+        members: [sibling]
+    households:
+      family_home:
+        members: [parent, child, sibling, teenager]
+        state_code: IL
+  output:
+    # The parent's $140,000 is above $132,000.
+    il_pfae_countable_income: 140_000
+    il_pfae: [0, 0, 0, 0]
+
+- name: Without parent ids a sibling who files counts
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        person_id: 1
+        employment_income: 12_000
+      child:
+        age: 4
+        person_id: 2
+      sibling:
+        age: 24
+        person_id: 3
+        employment_income: 12_000
+      teenager:
+        age: 17
+        person_id: 4
+        self_employment_income: -15_000
+    spm_units:
+      family:
+        members: [parent, child, sibling, teenager]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family_return:
+        members: [parent, child, teenager]
+      own_return:
+        members: [sibling]
+    households:
+      family_home:
+        members: [parent, child, sibling, teenager]
+        state_code: IL
+  output:
+    # An unmarried parent on a return of their own has the same entries:
+    # $12,000 + $12,000 = $24,000.
+    il_pfae_countable_income: 24_000
+    il_pfae: [0, 0, 0, 0]
+
+- name: A second parent with a return of their own counts when the child names them
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        person_id: 1
+        employment_income: 9_000
+      child:
+        age: 4
+        person_id: 2
+        parent_1_id: 1
+        parent_2_id: 5
+      other_parent:
+        age: 40
+        person_id: 5
+        employment_income: 8_000
+    spm_units:
+      family:
+        members: [parent, child, other_parent]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family_return:
+        members: [parent, child]
+      own_return:
+        members: [other_parent]
+    households:
+      family_home:
+        members: [parent, child, other_parent]
+        state_code: IL
+  output:
+    # $9,000 + $8,000 = $17,000, above $13,660.
+    il_pfae_countable_income: 17_000
+    il_pfae: [0, 0, 0]
+
+- name: A grown sibling with a child of their own shares the preschooler's parent and is excluded
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        person_id: 1
+        employment_income: 9_000
+      child:
+        age: 4
+        person_id: 2
+        parent_1_id: 1
+      sibling:
+        age: 24
+        person_id: 3
+        parent_1_id: 1
+        employment_income: 8_000
+      baby:
+        age: 1
+        person_id: 5
+        parent_1_id: 3
+    spm_units:
+      family:
+        members: [parent, child, sibling, baby]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family_return:
+        members: [parent, child]
+      own_return:
+        members: [sibling, baby]
+    households:
+      family_home:
+        members: [parent, child, sibling, baby]
+        state_code: IL
+  output:
+    # Both name parent 1. The ISBE manual (p. 68) excludes adult siblings'
+    # income even if they have a baby. Only $9,000 counts, below $33,000 / 2
+    # = $16,500, so the four-year-old qualifies for the $8,500 place.
+    il_pfae_countable_income: 9_000
+    il_pfae: [0, 8_500, 0, 0]
+
+- name: A dependent student entered as the guardian counts
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        person_id: 1
+        is_full_time_student: false
+        employment_income: 9_500
+      child:
+        age: 4
+        person_id: 2
+        is_full_time_student: false
+      student:
+        age: 22
+        person_id: 3
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 9_000
+        il_pfae_parent_or_guardian_status: PARENT_OR_GUARDIAN
+    spm_units:
+      family:
+        members: [parent, child, student]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family_return:
+        members: [parent, child, student]
+    households:
+      family_home:
+        members: [parent, child, student]
+        state_code: IL
+  output:
+    # $9,500 + $9,000 = $18,500, above $13,660.
+    il_pfae_countable_income: 18_500
+    il_pfae: [0, 0, 0]
+
+- name: A dependent student without the entry is an ordinary sibling
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        person_id: 1
+        is_full_time_student: false
+        employment_income: 9_500
+      child:
+        age: 4
+        person_id: 2
+        is_full_time_student: false
+      student:
+        age: 22
+        person_id: 3
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 9_000
+    spm_units:
+      family:
+        members: [parent, child, student]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family_return:
+        members: [parent, child, student]
+    households:
+      family_home:
+        members: [parent, child, student]
+        state_code: IL
+  output:
+    # The parent's $9,500 is below $13,660.
+    il_pfae_countable_income: 9_500
+    il_pfae: [0, 8_500, 0]
+
+- name: An unrelated partner entered as neither doesn't count
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        person_id: 1
+        employment_income: 9_000
+      child:
+        age: 4
+        person_id: 2
+      partner:
+        age: 40
+        person_id: 3
+        employment_income: 8_000
+        il_pfae_parent_or_guardian_status: NEITHER
+    spm_units:
+      family:
+        members: [parent, child, partner]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family_return:
+        members: [parent, child]
+      own_return:
+        members: [partner]
+    households:
+      family_home:
+        members: [parent, child, partner]
+        state_code: IL
+  output:
+    il_pfae_countable_income: 9_000
+    il_pfae: [0, 8_500, 0]
+
+- name: The entry goes before the parent ids
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        person_id: 1
+        employment_income: 9_000
+      child:
+        age: 4
+        person_id: 2
+        parent_1_id: 1
+      sibling:
+        age: 24
+        person_id: 3
+        parent_1_id: 1
+        employment_income: 8_000
+        il_pfae_parent_or_guardian_status: PARENT_OR_GUARDIAN
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family_return:
+        members: [parent, child]
+      own_return:
+        members: [sibling]
+    households:
+      family_home:
+        members: [parent, child, sibling]
+        state_code: IL
+  output:
+    # The sibling is the child's guardian: $17,000, above $13,660.
+    il_pfae_countable_income: 17_000
+    il_pfae: [0, 0, 0]
+
+- name: The whole unit counts when everybody is entered as neither
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        person_id: 1
+        employment_income: 9_000
+        il_pfae_parent_or_guardian_status: NEITHER
+      child:
+        age: 4
+        person_id: 2
+        il_pfae_parent_or_guardian_status: NEITHER
+    spm_units:
+      family:
+        members: [parent, child]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family_return:
+        members: [parent, child]
+    households:
+      family_home:
+        members: [parent, child]
+        state_code: IL
+  output:
+    il_pfae_countable_income: 9_000
+    il_pfae: [0, 8_500]
+
+- name: The defaults entered for everybody change nothing
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        person_id: 1
+        is_full_time_student: false
+        employment_income: 9_500
+        il_pfae_parent_or_guardian_status: NOT_ENTERED
+        il_pfae_is_age_eligible_for_kindergarten: false
+      child:
+        age: 4
+        person_id: 2
+        is_full_time_student: false
+        il_pfae_parent_or_guardian_status: NOT_ENTERED
+        il_pfae_is_age_eligible_for_kindergarten: false
+      student:
+        age: 22
+        person_id: 3
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 9_000
+        il_pfae_parent_or_guardian_status: NOT_ENTERED
+        il_pfae_is_age_eligible_for_kindergarten: false
+    spm_units:
+      family:
+        members: [parent, child, student]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family_return:
+        members: [parent, child, student]
+    households:
+      family_home:
+        members: [parent, child, student]
+        state_code: IL
+  output:
+    il_pfae_countable_income: 9_500
+    il_pfae: [0, 8_500, 0]
+
+- name: One family's entries leave another family's result alone
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        person_id: 1
+        is_full_time_student: false
+        employment_income: 9_500
+      child:
+        age: 4
+        person_id: 2
+        is_full_time_student: false
+      student:
+        age: 22
+        person_id: 3
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 9_000
+        il_pfae_parent_or_guardian_status: PARENT_OR_GUARDIAN
+      other_parent:
+        age: 45
+        person_id: 4
+        is_full_time_student: false
+        employment_income: 9_500
+      other_child:
+        age: 4
+        person_id: 5
+        is_full_time_student: false
+      other_student:
+        age: 22
+        person_id: 6
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 9_000
+    spm_units:
+      first:
+        members: [parent, child, student]
+        takes_up_tanf_if_eligible: false
+      second:
+        members: [other_parent, other_child, other_student]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      first_return:
+        members: [parent, child, student]
+      second_return:
+        members: [other_parent, other_child, other_student]
+    households:
+      first_home:
+        members: [parent, child, student]
+        state_code: IL
+      second_home:
+        members: [other_parent, other_child, other_student]
+        state_code: IL
+  output:
+    # $18,500 with the entry and $9,500 without, as each alone.
+    il_pfae_countable_income: [18_500, 9_500]
+    il_pfae: [0, 0, 0, 0, 8_500, 0]
+
+- name: Unmarried parents count without ids on one return
+  period: 2026
+  input:
+    people:
+      mother:
+        age: 42
+        person_id: 1
+        employment_income: 9_000
+        own_children_in_household: 1
+      father:
+        age: 40
+        person_id: 2
+        employment_income: 8_000
+      child:
+        age: 4
+        person_id: 3
+    spm_units:
+      family:
+        members: [mother, father, child]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      one:
+        members: [mother, father, child]
+    marital_units:
+      mother_alone:
+        members: [mother]
+      father_alone:
+        members: [father]
+      child_alone:
+        members: [child]
+    households:
+      family_home:
+        members: [mother, father, child]
+        state_code: IL
+  output:
+    # Unmarried parents both count: $17,000, above $13,660.
+    il_pfae_countable_income: 17_000
+    il_pfae: [0, 0, 0]
+
+- name: Unmarried parents count when the child names only the mother, on one return
+  period: 2026
+  input:
+    people:
+      mother:
+        age: 42
+        person_id: 1
+        employment_income: 9_000
+      father:
+        age: 40
+        person_id: 2
+        employment_income: 8_000
+      child:
+        age: 4
+        person_id: 3
+        parent_1_id: 1
+    spm_units:
+      family:
+        members: [mother, father, child]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      one:
+        members: [mother, father, child]
+    marital_units:
+      mother_alone:
+        members: [mother]
+      father_alone:
+        members: [father]
+      child_alone:
+        members: [child]
+    households:
+      family_home:
+        members: [mother, father, child]
+        state_code: IL
+  output:
+    # Unmarried parents both count: $17,000, above $13,660.
+    il_pfae_countable_income: 17_000
+    il_pfae: [0, 0, 0]
+
+- name: Unmarried parents count when the child names only the father, on two returns
+  period: 2026
+  input:
+    people:
+      mother:
+        age: 42
+        person_id: 1
+        employment_income: 9_000
+        own_children_in_household: 1
+      father:
+        age: 40
+        person_id: 2
+        employment_income: 8_000
+      child:
+        age: 4
+        person_id: 3
+        parent_1_id: 2
+    spm_units:
+      family:
+        members: [mother, father, child]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      mothers:
+        members: [mother, child]
+      fathers:
+        members: [father]
+    marital_units:
+      mother_alone:
+        members: [mother]
+      father_alone:
+        members: [father]
+      child_alone:
+        members: [child]
+    households:
+      family_home:
+        members: [mother, father, child]
+        state_code: IL
+  output:
+    # Unmarried parents both count: $17,000, above $13,660.
+    il_pfae_countable_income: 17_000
+    il_pfae: [0, 0, 0]
+
+- name: Unmarried parents count with both ids on two returns
+  period: 2026
+  input:
+    people:
+      mother:
+        age: 42
+        person_id: 1
+        employment_income: 9_000
+      father:
+        age: 40
+        person_id: 2
+        employment_income: 8_000
+      child:
+        age: 4
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+    spm_units:
+      family:
+        members: [mother, father, child]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      mothers:
+        members: [mother, child]
+      fathers:
+        members: [father]
+    marital_units:
+      mother_alone:
+        members: [mother]
+      father_alone:
+        members: [father]
+      child_alone:
+        members: [child]
+    households:
+      family_home:
+        members: [mother, father, child]
+        state_code: IL
+  output:
+    # Unmarried parents both count: $17,000, above $13,660.
+    il_pfae_countable_income: 17_000
+    il_pfae: [0, 0, 0]
+
+- name: One parent with wages and a child doesn't move
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        employment_income: 10_000
+      child:
+        age: 4
+    spm_units:
+      family:
+        members: [parent, child]
+        takes_up_tanf_if_eligible: false
+    tax_units:
+      family_return:
+        members: [parent, child]
+    households:
+      family_home:
+        members: [parent, child]
+        state_code: IL
+  output:
+    # $10,000 is below $10,820, half the guideline for two.
+    il_pfae: [0, 8_500]
+    il_pfa: [0, 3_900]
+
+- name: A dependent parent counts alone
+  period: 2026
+  input:
+    people:
+      head: {age: 40, person_id: 1, is_tax_unit_head: true, employment_income: 15_000}
+      daughter: {age: 18, person_id: 2, is_tax_unit_dependent: true, employment_income: 28_000, own_children_in_household: 1}
+      child: {age: 3, person_id: 3, parent_1_id: 2}
+    households:
+      home: {members: [head, daughter, child], state_code: IL}
+    spm_units:
+      family: {members: [head, daughter, child], il_tanf: 0}
+    tax_units:
+      family_return: {members: [head, daughter, child], filing_status: HEAD_OF_HOUSEHOLD}
+  output:
+    # $15,000 + $28,000 exceeds the $27,320 guideline.
+    il_pfae_countable_income: 43_000
+    il_pfae: [0, 0, 0]
+    il_pfa: [0, 0, 0]
+
+- name: A separate household's answer cannot erase the dependent parent
+  period: 2026
+  input:
+    people:
+      head: {age: 40, person_id: 1, is_tax_unit_head: true, employment_income: 15_000}
+      daughter: {age: 18, person_id: 2, is_tax_unit_dependent: true, employment_income: 28_000, own_children_in_household: 1}
+      child: {age: 3, person_id: 3, parent_1_id: 2}
+      other: {age: 40, person_id: 9, is_parent: false}
+    households:
+      home: {members: [head, daughter, child], state_code: IL}
+      separate: {members: [other], state_code: IL}
+    spm_units:
+      family: {members: [head, daughter, child], il_tanf: 0}
+      separate_unit: {members: [other], il_tanf: 0}
+    tax_units:
+      family_return: {members: [head, daughter, child], filing_status: HEAD_OF_HOUSEHOLD}
+      separate_return: {members: [other], filing_status: SINGLE}
+  output:
+    # $15,000 + $28,000 exceeds the $27,320 guideline.
+    il_pfae_countable_income: [43_000, 0]
+    il_pfae: [0, 0, 0, 0]
+    il_pfa: [0, 0, 0, 0]
+
+- name: An explicit exclusion overrides the dependent parent's link
+  period: 2026
+  input:
+    people:
+      head: {age: 40, person_id: 1, is_tax_unit_head: true, employment_income: 15_000}
+      daughter: {age: 18, person_id: 2, is_tax_unit_dependent: true, employment_income: 28_000, own_children_in_household: 1, il_pfae_parent_or_guardian_status: NEITHER}
+      child: {age: 3, person_id: 3, parent_1_id: 2}
+    households:
+      home: {members: [head, daughter, child], state_code: IL}
+    spm_units:
+      family: {members: [head, daughter, child], il_tanf: 0}
+    tax_units:
+      family_return: {members: [head, daughter, child], filing_status: HEAD_OF_HOUSEHOLD}
+  output:
+    # Only the head counts under the explicit guardian roles.
+    il_pfae_countable_income: 15_000
+
+- name: The dependent parent also shares a parent with the preschooler
+  period: 2026
+  input:
+    people:
+      head: {age: 40, person_id: 1, is_tax_unit_head: true, employment_income: 15_000}
+      daughter: {age: 18, person_id: 2, is_tax_unit_dependent: true, employment_income: 28_000, parent_1_id: 1}
+      child: {age: 3, person_id: 3, parent_1_id: 2, parent_2_id: 1}
+      other: {age: 40, person_id: 9, is_parent: false}
+    households:
+      home: {members: [head, daughter, child], state_code: IL}
+      separate: {members: [other], state_code: IL}
+    spm_units:
+      family: {members: [head, daughter, child], il_tanf: 0}
+      separate_unit: {members: [other], il_tanf: 0}
+    tax_units:
+      family_return: {members: [head, daughter, child], filing_status: HEAD_OF_HOUSEHOLD}
+      separate_return: {members: [other], filing_status: SINGLE}
+  output:
+    # $15,000 + $28,000 exceeds the $27,320 guideline.
+    il_pfae_countable_income: [43_000, 0]
+    il_pfae: [0, 0, 0, 0]
+    il_pfa: [0, 0, 0, 0]

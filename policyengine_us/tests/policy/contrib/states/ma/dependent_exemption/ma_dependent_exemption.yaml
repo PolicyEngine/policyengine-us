@@ -148,3 +148,20 @@
     # in_effect is false, so the $0 amount does not apply: baseline
     # $6,800 personal + 2 x $1,000 dependent exemptions.
     ma_part_b_taxable_income_exemption: 8_800
+
+- name: Reform at defaults keeps the adoption agency fee exemption.
+  period: 2025
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.states.ma.dependent_exemption.ma_dependent_exemption_reform
+  input:
+    gov.contrib.states.ma.dependent_exemption.in_effect: true
+    state_code: MA
+    age: 40
+    employment_income: 40_000
+    ma_adoption_fee_exemption: 5_000
+  output:
+    # M.G.L. c. 62, section 3(B)(b)(1A), (5): $4,400 + $5,000.
+    ma_part_b_taxable_income_exemption: 9_400
+    # Form 1 lines 17-19: ($40,000 - $2,000 - $9,400) * 5%.
+    ma_part_b_taxable_income: 28_600
+    ma_income_tax_before_credits: 1_430

@@ -1,0 +1,11 @@
+description: The FCC accepts new Affordable Connectivity Program enrollments during this period.
+values:
+  2022-01-01: true
+  2024-02-08: false
+metadata:
+  unit: bool
+  period: day
+  label: Affordable Connectivity Program enrollment open
+  reference:
+    - title: FCC Order DA 24-23, January 11, 2024, paragraph 21, page 8
+      href: https://docs.fcc.gov/public/attachments/DA-24-23A1.pdf#page=8

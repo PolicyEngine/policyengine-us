@@ -15,7 +15,7 @@ class ia_cca_exit_fee_level(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ia.hhs.cca.copay.exit
         income = person.spm_unit("ia_cca_countable_income", period)
-        size = person.spm_unit("spm_unit_size", period.this_year)
+        size = person.spm_unit("ia_cca_family_size", period)
         capped_size = clip(size, 1, 13).astype(int)
         # The fee chart selects the income-threshold table for each child
         # separately: the special-needs table for a child receiving

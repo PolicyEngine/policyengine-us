@@ -1,0 +1,261 @@
+- name: Support that a parent pays comes off the income deemed to a child
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        employment_income: 36_000
+        rental_income: -2_400
+        child_support_expense: 2_400
+      child:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+  output:
+    # 20 CFR 416.1161(a)(10) and 416.1165(a):
+    # ($3,000 - $200 - $20 - $65) / 2 - $994 = $363.50 is deemed.
+    # $994 - ($363.50 - $20) = $650.50. $650.50 x 12 = $7,806
+    ssi: [0, 7_806]
+
+- name: Without support to pay, all of the parent's wages count
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        employment_income: 36_000
+        rental_income: -2_400
+      child:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+  output:
+    # ($3,000 - $20 - $65) / 2 - $994 = $463.50. $994 - ($463.50 - $20) = $550.50.
+    # $550.50 x 12 = $6,606
+    ssi: [0, 6_606]
+
+- name: Support comes off a parent's unearned income first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        employment_income: 36_000
+        taxable_private_pension_income: 1_200
+        child_support_expense: 3_600
+      child:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+  output:
+    # POMS SI 01320.145 C.3. $300 takes the pension of $100 and $200 of wages.
+    # ($2,800 - $20 - $65) / 2 - $994 = $363.50. $650.50 x 12 = $7,806
+    ssi: [0, 7_806]
+
+- name: A father's support payments don't lower the mother's income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      father:
+        age: 40
+        person_id: 1
+        taxable_private_pension_income: 1_200
+        child_support_expense: 2_400
+      mother:
+        age: 38
+        person_id: 3
+        employment_income: 48_000
+      child:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        parent_2_id: 3
+        meets_ssi_disability_criteria: true
+    tax_units:
+      tax_unit:
+        members: [father, mother, child]
+    marital_units:
+      unit0:
+        members: [father, mother]
+      unit1:
+        members: [child]
+    households:
+      household:
+        members: [father, mother, child]
+  output:
+    # The father's $200 takes his pension of $100 and no more.
+    # ($4,000 - $20 - $65) / 2 - $1,491 = $466.50. $994 - ($466.50 - $20) = $547.50.
+    # $547.50 x 12 = $6,570
+    ssi: [0, 0, 6_570]
+
+- name: A student father's exclusion covers only the wages that support leaves
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      father:
+        age: 21
+        person_id: 1
+        employment_income: 12_000
+        is_full_time_student: true
+        child_support_expense: 3_600
+      mother:
+        age: 30
+        person_id: 3
+        employment_income: 48_000
+      child:
+        age: 2
+        person_id: 2
+        parent_1_id: 1
+        parent_2_id: 3
+        meets_ssi_disability_criteria: true
+    tax_units:
+      tax_unit:
+        members: [father, mother, child]
+    marital_units:
+      unit0:
+        members: [father, mother]
+      unit1:
+        members: [child]
+    households:
+      household:
+        members: [father, mother, child]
+  output:
+    # $300 of support leaves $700 of the father's wages, which 416.1161(a)(27)
+    # excludes. None of that comes off the mother's $4,000. $547.50 x 12 = $6,570
+    ssi: [0, 0, 6_570]
+
+- name: Wages that fall in July count like steady wages with the same yearly total
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      steady_parent:
+        # Earns $2,601 a month all year.
+        age: 40
+        person_id: 1
+        employment_income: 31_212
+        child_support_expense: 2_400
+      steady_child:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+        child_support_received: 4_320
+      falling_parent:
+        # Earns $3,801 a month from January to June, then $1,401.
+        age: 40
+        person_id: 3
+        employment_income: 31_212
+        child_support_expense: 2_400
+      falling_child:
+        age: 10
+        person_id: 4
+        parent_1_id: 3
+        meets_ssi_disability_criteria: true
+        child_support_received: 4_320
+    tax_units:
+      steady_tax_unit:
+        members: [steady_parent, steady_child]
+      falling_tax_unit:
+        members: [falling_parent, falling_child]
+    marital_units:
+      steady_unit0:
+        members: [steady_parent]
+      steady_unit1:
+        members: [steady_child]
+      falling_unit0:
+        members: [falling_parent]
+      falling_unit1:
+        members: [falling_child]
+    households:
+      steady_household:
+        members: [steady_parent, steady_child]
+      falling_household:
+        members: [falling_parent, falling_child]
+  output:
+    # ($2,601 - $200 - $20 - $65) / 2 - $1,029 = $129 is deemed.
+    # $129 + $360 x 2/3 - $20 = $349 counts. $349 x 12 = $4,188 and
+    # ($1,029 - $349) x 12 = $8,160.
+    # NOTE: wages are a yearly entry, and SSI reads a twelfth of them in each
+    # month. 20 CFR 416.1165 deems by the month: $729 from January to June and $0
+    # after that. The second child should have ($729 + $240 - $20) x 6 +
+    # ($240 - $20) x 6 = $7,014 of countable income and $5,334 of SSI. No entry
+    # holds wages by month yet.
+    ssi_countable_income: [0, 4_188, 0, 4_188]
+    ssi: [0, 8_160, 0, 8_160]
+
+- name: Alimony that a parent pays stays in
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        employment_income: 36_000
+        alimony_expense: 2_400
+      child:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    marital_units:
+      unit0:
+        members: [parent]
+      unit1:
+        members: [child]
+    households:
+      household:
+        members: [parent, child]
+  output:
+    # alimony_expense can hold payments that no court ordered, which 20 CFR
+    # 416.1161(a)(10) doesn't leave out. ($3,000 - $20 - $65) / 2 - $994 = $463.50.
+    # $550.50 x 12 = $6,606
+    ssi: [0, 6_606]

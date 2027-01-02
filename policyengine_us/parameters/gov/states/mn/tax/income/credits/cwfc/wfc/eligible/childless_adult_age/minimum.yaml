@@ -1,5 +1,8 @@
 description: Minnesota has a working family credit (WFC) for which childless adults must be at least this age and no more than a maximum age.
 values:
+  # Through 2018 the federal minimum age of 26 U.S.C. 32(c)(1)(A)(ii)(II) applied.
+  2015-01-01: 25
+  2019-01-01: 21
   2021-01-01: 19
 
 metadata:
@@ -7,6 +10,12 @@ metadata:
   unit: year
   label: Minnesota WFC minimum eligibility age for childless adults
   reference:
+  - title: 2018 Minnesota Statutes, section 290.0671, subdivision 1(a)
+    href: https://www.revisor.mn.gov/statutes/2018/cite/290.0671#stat.290.0671.1
+  - title: Laws 2017, 1st Spec. Sess., ch. 1, art. 1, sec. 20, effective for taxable years beginning after December 31, 2018
+    href: https://www.revisor.mn.gov/laws/2017/1/Session+Law/Chapter/1/
+  - title: 2019 Minnesota M1 form instructions, What's new, credits
+    href: https://www.revenue.state.mn.us/sites/default/files/2024-01/m1_inst_19.pdf#page=3
   - title: 2021 Minnesota Statutes, section 290.0671
     href: https://www.revisor.mn.gov/statutes/cite/290.0671#stat.290.0671.1
   - title: 2022 Minnesota Statutes, section 290.0671

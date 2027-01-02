@@ -1,0 +1,35 @@
+description: Los Angeles County exempts these marginal shares of each General Relief recipient's monthly earnings.
+metadata:
+  type: marginal_rate
+  threshold_unit: currency-USD
+  rate_unit: /1
+  period: month
+  label: Los Angeles County General Relief earnings exemption
+  reference:
+    - title: Los Angeles County Code section 2.102.100(A) and (I), DPSS Income Exemption Assessment, pages 2–4
+      href: https://dpss.lacounty.gov/content/dam/dpss/documents/en/gr/gr-redesign/assessments/Income%20Exemption%20Assessment.pdf#page=2
+brackets:
+  - threshold:
+      2021-07-01: 0
+    rate:
+      2021-07-01: 1
+  - threshold:
+      2021-07-01: 200
+    rate:
+      2021-07-01: 0.8
+  - threshold:
+      2021-07-01: 300
+    rate:
+      2021-07-01: 0.6
+  - threshold:
+      2021-07-01: 400
+    rate:
+      2021-07-01: 0.4
+  - threshold:
+      2021-07-01: 500
+    rate:
+      2021-07-01: 0.2
+  - threshold:
+      2021-07-01: 600
+    rate:
+      2021-07-01: 0

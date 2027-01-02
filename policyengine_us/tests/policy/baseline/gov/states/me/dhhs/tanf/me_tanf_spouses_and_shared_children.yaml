@@ -1,0 +1,171 @@
+# Rule 120A, Chapter IV B(4)(a) and C(1)(a): an adult in the grant sets income aside
+# only for people at home whom the adult must support, and a left-out spouse's income
+# counts after the disregards.
+- name: A left-out spouse without SSI still counts on a separate return.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      spouse:
+        age: 35
+        employment_income_before_lsr: 18_000
+        me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      child: {age: 8}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+    tax_units:
+      parent: {members: [parent, child]}
+      spouse: {members: [spouse]}
+    spm_units:
+      family: {members: [parent, spouse, child]}
+    households:
+      home: {members: [parent, spouse, child], state_code: ME}
+  output:
+    # Rule 120A IV C(1)(a). (1,500 - 108) / 2 = 696 counts.
+    # 786 - 696 = 90 and 805 - 696 = 109. 9 * 90 + 3 * 109 = 1,137.
+    me_tanf: {2026-01: 90, 2026-10: 109, 2026: 1_137}
+
+- name: Nobody sets income aside for a partner, a grandparent or a grown child on SSI.
+  period: 2026
+  input:
+    people:
+      worker_1: {age: 35, employment_income_before_lsr: 18_000}
+      partner_1: {age: 35, ssi: 7_200}
+      child_1: {age: 8}
+      worker_2: {age: 35, employment_income_before_lsr: 18_000}
+      grandparent_2: {age: 66, ssi: 7_200}
+      child_2: {age: 8}
+      worker_3: {age: 50, employment_income_before_lsr: 18_000}
+      grown_child_3: {age: 26, ssi: 7_200}
+      child_3: {age: 8}
+    marital_units:
+      worker_1: {members: [worker_1]}
+      partner_1: {members: [partner_1]}
+      child_1: {members: [child_1]}
+      worker_2: {members: [worker_2]}
+      grandparent_2: {members: [grandparent_2]}
+      child_2: {members: [child_2]}
+      worker_3: {members: [worker_3]}
+      grown_child_3: {members: [grown_child_3]}
+      child_3: {members: [child_3]}
+    tax_units:
+      first: {members: [worker_1, partner_1, child_1]}
+      second: {members: [worker_2, grandparent_2, child_2]}
+      third: {members: [worker_3, grown_child_3, child_3]}
+    spm_units:
+      first: {members: [worker_1, partner_1, child_1]}
+      second: {members: [worker_2, grandparent_2, child_2]}
+      third: {members: [worker_3, grown_child_3, child_3]}
+    households:
+      first: {members: [worker_1, partner_1, child_1], state_code: ME}
+      second: {members: [worker_2, grandparent_2, child_2], state_code: ME}
+      third: {members: [worker_3, grown_child_3, child_3], state_code: ME}
+  output:
+    # Rule 120A IV B(4)(a). No legal duty of support, so all 696 counts.
+    # 9 * (786 - 696) + 3 * (805 - 696) = 1,137.
+    me_tanf_dependent_allocation: {2026-01: [0, 0, 0], 2026-10: [0, 0, 0]}
+    me_tanf: {2026-01: [90, 90, 90], 2026-10: [109, 109, 109], 2026: [1_137, 1_137, 1_137]}
+
+- name: Two parents on separate returns share a child's need whoever is named first.
+  period: 2026
+  input:
+    people:
+      idle_1: {age: 35, person_id: 11}
+      earner_1: {age: 35, person_id: 12, employment_income_before_lsr: 24_000}
+      child_on_ssi_1: {age: 8, parent_1_id: 11, parent_2_id: 12, ssi: 7_200}
+      sibling_1: {age: 5, parent_1_id: 11, parent_2_id: 12}
+      idle_2: {age: 35, person_id: 21}
+      earner_2: {age: 35, person_id: 22, employment_income_before_lsr: 24_000}
+      child_on_ssi_2: {age: 8, parent_1_id: 22, parent_2_id: 21, ssi: 7_200}
+      sibling_2: {age: 5, parent_1_id: 22, parent_2_id: 21}
+      idle_3: {age: 35, person_id: 31}
+      earner_3: {age: 35, person_id: 32, employment_income_before_lsr: 24_000}
+      child_on_ssi_3: {age: 8, parent_1_id: 31, parent_2_id: 32, ssi: 7_200}
+      sibling_3: {age: 5, parent_1_id: 31, parent_2_id: 32}
+    tax_units:
+      idle_1: {members: [idle_1]}
+      earner_1: {members: [earner_1, child_on_ssi_1, sibling_1]}
+      idle_2: {members: [idle_2]}
+      earner_2: {members: [earner_2, child_on_ssi_2, sibling_2]}
+      idle_3: {members: [idle_3, child_on_ssi_3, sibling_3]}
+      earner_3: {members: [earner_3]}
+    spm_units:
+      first: {members: [idle_1, earner_1, child_on_ssi_1, sibling_1]}
+      second: {members: [idle_2, earner_2, child_on_ssi_2, sibling_2]}
+      third: {members: [idle_3, earner_3, child_on_ssi_3, sibling_3]}
+    households:
+      first: {members: [idle_1, earner_1, child_on_ssi_1, sibling_1], state_code: ME}
+      second: {members: [idle_2, earner_2, child_on_ssi_2, sibling_2], state_code: ME}
+      third: {members: [idle_3, earner_3, child_on_ssi_3, sibling_3], state_code: ME}
+  output:
+    # (2,000 - 108) / 2 = 946. Rule 120A IV B(4)(a) sets aside 296, then 303.
+    # Three members: 1,052 - 650 = 402 and 1,078 - 643 = 435.
+    # 9 * 402 + 3 * 435 = 4,923.
+    me_tanf_dependent_allocation: {2026-01: [296, 296, 296], 2026-10: [303, 303, 303]}
+    me_tanf: {2026-01: [402, 402, 402], 2026-10: [435, 435, 435], 2026: [4_923, 4_923, 4_923]}
+
+- name: Only the responsible parent can fund the second SSI child's need.
+  period: 2026
+  input:
+    people:
+      idle_a: {age: 35, person_id: 1, employment_income_before_lsr: 0}
+      idle_b: {age: 35, person_id: 2, employment_income_before_lsr: 24000}
+      idle_shared: {age: 8, ssi: 7200, parent_1_id: 1, parent_2_id: 2}
+      idle_other: {age: 7, ssi: 7200, parent_1_id: 1, parent_2_id: 9}
+      idle_child: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      working_a: {age: 35, person_id: 1, employment_income_before_lsr: 6000}
+      working_b: {age: 35, person_id: 2, employment_income_before_lsr: 24000}
+      working_shared: {age: 8, ssi: 7200, parent_1_id: 2, parent_2_id: 1}
+      working_other: {age: 7, ssi: 7200, parent_1_id: 9, parent_2_id: 1}
+      working_child: {age: 5, parent_1_id: 1, parent_2_id: 2}
+      both_a: {age: 35, person_id: 1, employment_income_before_lsr: 0}
+      both_b: {age: 35, person_id: 2, employment_income_before_lsr: 24000}
+      both_shared: {age: 8, ssi: 7200, parent_1_id: 1, parent_2_id: 2}
+      both_other: {age: 7, ssi: 7200, parent_1_id: 1, parent_2_id: 2}
+      both_child: {age: 5, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      idle0: {members: [idle_a]}
+      idle1: {members: [idle_b, idle_shared, idle_other, idle_child]}
+      working0: {members: [working_a]}
+      working1: {members: [working_b, working_shared, working_other, working_child]}
+      both0: {members: [both_a]}
+      both1: {members: [both_b, both_shared, both_other, both_child]}
+    spm_units:
+      idle: {members: [idle_a, idle_b, idle_shared, idle_other, idle_child]}
+      working: {members: [working_a, working_b, working_shared, working_other, working_child]}
+      both: {members: [both_a, both_b, both_shared, both_other, both_child]}
+    households:
+      idle: {members: [idle_a, idle_b, idle_shared, idle_other, idle_child], state_code: ME}
+      working: {members: [working_a, working_b, working_shared, working_other, working_child], state_code: ME}
+      both: {members: [both_a, both_b, both_shared, both_other, both_child], state_code: ME}
+  output:
+    # Rule 120A IV B(4)(a) and E(5). (2000 - 108)/2 = 946 and (500 - 108)/2 = 196.
+    # Reserve 296 then 303 plus 0 or 196. 9 * (1052 - 650) + 3 * (1078 - 643) = 4923.
+    # Two shared needs allow 565 then 579. 9 * 671 + 3 * 711 = 8172.
+    me_tanf_dependent_allocation: {2026-01: [296, 492, 565], 2026-10: [303, 499, 579]}
+    me_tanf: {2026: [4923, 4923, 8172]}
+
+- name: Unearned income uses the sole parent's available share before Step earnings.
+  period: 2026
+  input:
+    people:
+      mixed_a: {age: 35, person_id: 1, social_security: 1200}
+      mixed_b: {age: 35, person_id: 2, social_security: 4800, employment_income_before_lsr: 24000, me_tanf_step_earnings_disregard: {2026-01: 1500}}
+      mixed_shared: {age: 8, ssi: 7200, parent_1_id: 1, parent_2_id: 2}
+      mixed_other: {age: 7, ssi: 7200, parent_1_id: 1, parent_2_id: 9}
+      mixed_child: {age: 5, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      mixed0: {members: [mixed_a, mixed_other]}
+      mixed1: {members: [mixed_b, mixed_shared, mixed_child]}
+    spm_units:
+      mixed: {members: [mixed_a, mixed_b, mixed_shared, mixed_other, mixed_child]}
+    households:
+      mixed: {members: [mixed_a, mixed_b, mixed_shared, mixed_other, mixed_child], state_code: ME}
+  output:
+    # Rule 120A IV E(5). 500 - (296 + 100) = 104. No allocation remains for wages.
+    # Step leaves 2000 - 1500 = 500 rather than 946. 1052 - 104 - 500 = 448.
+    me_tanf_dependent_allocation: {2026-01: 396}
+    me_tanf_countable_unearned_income: {2026-01: 104}
+    me_tanf_countable_earned_income: {2026-01: 500}
+    me_tanf: {2026-01: 448}

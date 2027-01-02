@@ -1,0 +1,12 @@
+description: Hawaii requires the dependent child to be enrolled in Medicaid for the parent and caretaker relative group.
+values:
+  2013-09-30: true
+  2016-11-10: false
+metadata:
+  unit: bool
+  label: Hawaii Medicaid parent group requires child enrollment
+  reference:
+    - title: HAR 17-1717-10(a)(1), adopted September 30, 2013
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2013/10/HAR-17-1717-PARENTCARETAKER-RELATIVE-06.06.13-Final.pdf#page=3
+    - title: HAR 17-1717-10(a), amended November 10, 2016
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2016/12/HAR-17-1717-PARENTCARETAKER-RELATIVE-Final-10-31-16-1.pdf#page=3

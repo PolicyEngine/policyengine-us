@@ -235,3 +235,836 @@
         ri_ui: 6_020
       child:
         ri_ui: 0
+
+- name: Benefit year start day -4 in 2026 with 6 weeks claimed
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 6000
+    ri_ui_second_high_quarter_wages: 6000
+    ri_ui_base_period_wages: 12000
+    weeks_unemployed: 6
+    unemployment_insurance_benefit_year_start_day: -4
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1240
+  output:
+    # 80 x 15 = 1,200. Pay 5 x floor(6,000 x 0.0385) = 1,155.
+    ri_ui_meets_requalifying_test: true
+    ri_ui: 1155
+
+- name: Claim from last year with weekly earnings one cent below its own weekly amount
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 22_000
+    ri_ui_second_high_quarter_wages: 22_000
+    ri_ui_base_period_wages: 44_000
+    ri_ui_gross_weekly_earnings: 722.99
+    weeks_unemployed: 2
+    unemployment_insurance_benefit_year_start_day: -200
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_240
+  output:
+    # The claim began on June 15, 2025, with a maximum of 723 and a minimum wage of 15.
+    # 722.99 < 723, so one week can be the waiting week, and 1,240 reaches 80 x 15 = 1,200.
+    # The law pays 723 - (722.99 - 361) = 361.01. The model pays at this year's 745:
+    # 745 - (722.99 - 372) = 394.01.
+    ri_ui_meets_requalifying_test: true
+    ri_ui: 394.01
+
+- name: Claim from last year with weekly earnings at its own weekly amount
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 22_000
+    ri_ui_second_high_quarter_wages: 22_000
+    ri_ui_base_period_wages: 44_000
+    ri_ui_gross_weekly_earnings: 723
+    weeks_unemployed: 2
+    unemployment_insurance_benefit_year_start_day: -200
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_240
+  output:
+    # 723 is not less than 723, so neither week can be the waiting week (section
+    # 28-44-14(a)). The claim keeps the January 1 result: 1,240 < 80 x 16 = 1,280.
+    ri_ui_meets_requalifying_test: false
+    ri_ui: 0
+
+- name: Claim from last year with weekly earnings one cent above its own weekly amount
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 22_000
+    ri_ui_second_high_quarter_wages: 22_000
+    ri_ui_base_period_wages: 44_000
+    ri_ui_gross_weekly_earnings: 723.01
+    weeks_unemployed: 2
+    unemployment_insurance_benefit_year_start_day: -200
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_240
+  output:
+    ri_ui_meets_requalifying_test: false
+    ri_ui: 0
+
+- name: Claim from last year with weekly earnings at this year's maximum
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 22_000
+    ri_ui_second_high_quarter_wages: 22_000
+    ri_ui_base_period_wages: 44_000
+    ri_ui_gross_weekly_earnings: 745
+    weeks_unemployed: 2
+    unemployment_insurance_benefit_year_start_day: -200
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1_240
+  output:
+    ri_ui_meets_requalifying_test: false
+    ri_ui: 0
+
+- name: Benefit year start day -4 in 2026 with 0 weeks claimed
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 6000
+    ri_ui_second_high_quarter_wages: 6000
+    ri_ui_base_period_wages: 12000
+    weeks_unemployed: 0
+    unemployment_insurance_benefit_year_start_day: -4
+    unemployment_insurance_received_in_prior_benefit_year: true
+    unemployment_insurance_insured_wages_since_prior_benefit_year: 1200
+  output:
+    # 80 x 15 = 1,200 qualifies, but no weeks remain.
+    ri_ui_meets_requalifying_test: true
+    ri_ui: 0
+
+- name: Missing second quarter leaves the annual wage cap binding
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 15_000
+    ri_ui_base_period_wages: 20_000
+    weeks_unemployed: 26
+  output:
+    # $20,000 >= $19,200. The remaining $5,000 requires at least
+    # $1,666.67. floor(.0385 * 16,666.67 / 2) = $320.
+    # min(25 * $320, .33 * $20,000) = $6,600.
+    ri_ui_monetarily_eligible: true
+    ri_ui_weekly_benefit_amount: 320
+    ri_ui: 6_600
+
+- name: A reported zero cannot account for the remaining wages
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 15_000
+    ri_ui_second_high_quarter_wages: 0
+    ri_ui_base_period_wages: 20_000
+    weeks_unemployed: 26
+  output:
+    ri_ui_monetarily_eligible: false
+    ri_ui: 0
+
+- name: Four equal quarters determine the missing second quarter
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 40_000
+    ri_ui_base_period_wages: 160_000
+    weeks_unemployed: 26
+  output:
+    # .0385 * $40,000 exceeds $745, so 25 weeks pay $18,625.
+    ri_ui_weekly_benefit_amount: 745
+    ri_ui: 18_625
+
+- name: Reporting the equal second quarter preserves the capped weekly rate
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 40_000
+    ri_ui_second_high_quarter_wages: 40_000
+    ri_ui_base_period_wages: 160_000
+    weeks_unemployed: 26
+  output:
+    ri_ui_weekly_benefit_amount: 745
+    ri_ui: 18_625
+
+- name: Reporting a second quarter affects only that claimant
+  period: 2026
+  input:
+    people:
+      a:
+        ri_ui_high_quarter_wages: 15_000
+        ri_ui_base_period_wages: 20_000
+        weeks_unemployed: 26
+      b:
+        ri_ui_high_quarter_wages: 15_000
+        ri_ui_second_high_quarter_wages: 2_000
+        ri_ui_base_period_wages: 20_000
+        weeks_unemployed: 26
+    families:
+      f1: {members: [a]}
+      f2: {members: [b]}
+    marital_units:
+      m1: {members: [a]}
+      m2: {members: [b]}
+    tax_units:
+      t1: {members: [a]}
+      t2: {members: [b]}
+    spm_units:
+      s1: {members: [a]}
+      s2: {members: [b]}
+    households:
+      h1: {members: [a], state_code: RI}
+      h2: {members: [b], state_code: RI}
+  output:
+    # B's floor(.0385 * $17,000 / 2) = $327. Both hit the 33% cap.
+    ri_ui_monetarily_eligible: [true, true]
+    ri_ui_weekly_benefit_amount: [320, 327]
+    ri_ui: [6_600, 6_600]
+
+# §§ 28-44-6, 9, 14. One waiting week leaves 25. With $7,000 total
+# and $3,500 high, a blank gives $1,166.67 second and $89 weekly,
+# so 25 x ($89 + $50) = $3,475. Two equal quarters give $134 weekly,
+# exhausting $2,310 in 18 weeks including the last $32. Add 18 x $50.
+# The spouse gets 25 x the January cap plus seven allowances only
+# in the latter case. A sixth child cannot raise either allowance.
+
+- name: 5 children and unknown second quarter in 2025
+  period: 2025
+  input: &family5
+    people: &people5
+      head: &low_wages
+        age: 45
+        weeks_unemployed: 26
+        ri_ui_high_quarter_wages: 3_500
+        ri_ui_base_period_wages: 7_000
+      spouse: &high_wages
+        age: 40
+        weeks_unemployed: 26
+        ri_ui_high_quarter_wages: 40_000
+        ri_ui_base_period_wages: 160_000
+        ri_ui_second_high_quarter_wages: 40_000
+      child1: {age: 4, is_tax_unit_dependent: true}
+      child2: {age: 5, is_tax_unit_dependent: true}
+      child3: {age: 6, is_tax_unit_dependent: true}
+      child4: {age: 7, is_tax_unit_dependent: true}
+      child5: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      unit:
+        members: [head, spouse, child1, child2, child3, child4, child5]
+    households:
+      household:
+        members: [head, spouse, child1, child2, child3, child4, child5]
+        state_code: RI
+  output:
+    people:
+      head: {ri_ui_weekly_benefit_amount: 89, ri_ui: 3_475}
+      spouse: {ri_ui: 18_075}
+
+- name: 5 children and confirmed two quarters in 2025
+  period: 2025
+  input: &confirmed5
+    <<: *family5
+    people:
+      <<: *people5
+      head:
+        <<: *low_wages
+        ri_ui_two_quarters_with_wages: true
+  output:
+    people:
+      head: {ri_ui_weekly_benefit_amount: 134, ri_ui: 3_210}
+      spouse: {ri_ui: 19_335}
+
+- name: 5 children and reported equal quarters in 2025
+  period: 2025
+  input: &reported5
+    <<: *family5
+    people:
+      <<: *people5
+      head:
+        <<: *low_wages
+        ri_ui_second_high_quarter_wages: 3500
+  output:
+    people:
+      head: {ri_ui_weekly_benefit_amount: 134, ri_ui: 3_210}
+      spouse: {ri_ui: 19_335}
+
+- name: 6 children and unknown second quarter in 2025
+  period: 2025
+  input: &family6
+    people: &people6
+      <<: *people5
+      child6: {age: 9, is_tax_unit_dependent: true}
+    tax_units:
+      unit:
+        members: [head, spouse, child1, child2, child3, child4, child5, child6]
+    households:
+      household:
+        members: [head, spouse, child1, child2, child3, child4, child5, child6]
+        state_code: RI
+  output:
+    people:
+      head: {ri_ui_weekly_benefit_amount: 89, ri_ui: 3_475}
+      spouse: {ri_ui: 18_075}
+
+- name: 6 children and confirmed two quarters in 2025
+  period: 2025
+  input: &confirmed6
+    <<: *family6
+    people:
+      <<: *people6
+      head:
+        <<: *low_wages
+        ri_ui_two_quarters_with_wages: true
+  output:
+    people:
+      head: {ri_ui_weekly_benefit_amount: 134, ri_ui: 3_210}
+      spouse: {ri_ui: 19_335}
+
+- name: 6 children and reported equal quarters in 2025
+  period: 2025
+  input: &reported6
+    <<: *family6
+    people:
+      <<: *people6
+      head:
+        <<: *low_wages
+        ri_ui_second_high_quarter_wages: 3500
+  output:
+    people:
+      head: {ri_ui_weekly_benefit_amount: 134, ri_ui: 3_210}
+      spouse: {ri_ui: 19_335}
+
+- name: 5 children and unknown second quarter in 2026
+  period: 2026
+  input: *family5
+  output:
+    people:
+      head: {ri_ui_weekly_benefit_amount: 89, ri_ui: 3_475}
+      spouse: {ri_ui: 18_625}
+
+- name: 5 children and confirmed two quarters in 2026
+  period: 2026
+  input: *confirmed5
+  output:
+    people:
+      head: {ri_ui_weekly_benefit_amount: 134, ri_ui: 3_210}
+      spouse: {ri_ui: 19_927}
+
+- name: 5 children and reported equal quarters in 2026
+  period: 2026
+  input: *reported5
+  output:
+    people:
+      head: {ri_ui_weekly_benefit_amount: 134, ri_ui: 3_210}
+      spouse: {ri_ui: 19_927}
+
+- name: 6 children and unknown second quarter in 2026
+  period: 2026
+  input: *family6
+  output:
+    people:
+      head: {ri_ui_weekly_benefit_amount: 89, ri_ui: 3_475}
+      spouse: {ri_ui: 18_625}
+
+- name: 6 children and confirmed two quarters in 2026
+  period: 2026
+  input: *confirmed6
+  output:
+    people:
+      head: {ri_ui_weekly_benefit_amount: 134, ri_ui: 3_210}
+      spouse: {ri_ui: 19_927}
+
+- name: 6 children and reported equal quarters in 2026
+  period: 2026
+  input: *reported6
+  output:
+    people:
+      head: {ri_ui_weekly_benefit_amount: 134, ri_ui: 3_210}
+      spouse: {ri_ui: 19_927}
+
+- name: 5 children and unknown second quarter in 2027
+  period: 2027
+  input: *family5
+  output:
+    people:
+      head: {ri_ui_weekly_benefit_amount: 89, ri_ui: 3_475}
+      spouse: {ri_ui: 19_425}
+
+- name: 5 children and confirmed two quarters in 2027
+  period: 2027
+  input: *confirmed5
+  output:
+    people:
+      head: {ri_ui_weekly_benefit_amount: 134, ri_ui: 3_210}
+      spouse: {ri_ui: 20_783}
+
+- name: 5 children and reported equal quarters in 2027
+  period: 2027
+  input: *reported5
+  output:
+    people:
+      head: {ri_ui_weekly_benefit_amount: 134, ri_ui: 3_210}
+      spouse: {ri_ui: 20_783}
+
+- name: 6 children and unknown second quarter in 2027
+  period: 2027
+  input: *family6
+  output:
+    people:
+      head: {ri_ui_weekly_benefit_amount: 89, ri_ui: 3_475}
+      spouse: {ri_ui: 19_425}
+
+- name: 6 children and confirmed two quarters in 2027
+  period: 2027
+  input: *confirmed6
+  output:
+    people:
+      head: {ri_ui_weekly_benefit_amount: 134, ri_ui: 3_210}
+      spouse: {ri_ui: 20_783}
+
+- name: 6 children and reported equal quarters in 2027
+  period: 2027
+  input: *reported6
+  output:
+    people:
+      head: {ri_ui_weekly_benefit_amount: 134, ri_ui: 3_210}
+      spouse: {ri_ui: 20_783}
+
+- name: Reported low second quarter overrides confirmation
+  period: 2026
+  input:
+    <<: *family5
+    people:
+      <<: *people5
+      head:
+        <<: *low_wages
+        ri_ui_second_high_quarter_wages: 1166.67
+        ri_ui_two_quarters_with_wages: true
+  output:
+    people:
+      head: {ri_ui_weekly_benefit_amount: 89, ri_ui: 3_475}
+      spouse: {ri_ui: 18_625}
+
+# $123 weekly exhausts $2,112 in 18 weeks. Add $900 and seven x $186.
+
+- name: Unequal quarters confirmed with negative second
+  period: 2026
+  input:
+    <<: *family5
+    people:
+      <<: *people5
+      head:
+        <<: *low_wages
+        ri_ui_high_quarter_wages: 4266
+        ri_ui_base_period_wages: 6400
+        ri_ui_second_high_quarter_wages: -2
+        ri_ui_two_quarters_with_wages: true
+  output:
+    people:
+      head: {ri_ui_weekly_benefit_amount: 123, ri_ui: 3_012}
+      spouse: {ri_ui: 19_927}
+
+- name: Unequal quarters reported directly
+  period: 2026
+  input:
+    <<: *family5
+    people:
+      <<: *people5
+      head:
+        <<: *low_wages
+        ri_ui_high_quarter_wages: 4266
+        ri_ui_base_period_wages: 6400
+        ri_ui_second_high_quarter_wages: 2134
+  output:
+    people:
+      head: {ri_ui_weekly_benefit_amount: 123, ri_ui: 3_012}
+      spouse: {ri_ui: 19_927}
+
+# $102 - ($90 - $51) = $63, plus floor($50 x 63/102) = $30.
+# $154 - ($90 - $77) = $141, plus $45. The $2,640 cap takes 19
+# weeks, leaving six x $186 for the spouse.
+
+- name: Partial work with unknown second quarter
+  period: 2026
+  input:
+    <<: *family5
+    people:
+      <<: *people5
+      head:
+        <<: *low_wages
+        ri_ui_high_quarter_wages: 4000
+        ri_ui_base_period_wages: 8000
+        ri_ui_gross_weekly_earnings: 90
+  output:
+    people:
+      head: {ri_ui_weekly_benefit_amount: 102, ri_ui: 2_325}
+      spouse: {ri_ui: 18_625}
+
+- name: Partial work with confirmed second quarter
+  period: 2026
+  input:
+    <<: *family5
+    people:
+      <<: *people5
+      head:
+        <<: *low_wages
+        ri_ui_high_quarter_wages: 4000
+        ri_ui_base_period_wages: 8000
+        ri_ui_gross_weekly_earnings: 90
+        ri_ui_two_quarters_with_wages: true
+  output:
+    people:
+      head: {ri_ui_weekly_benefit_amount: 154, ri_ui: 3_495}
+      spouse: {ri_ui: 19_741}
+
+- name: Partial work with reported second quarter
+  period: 2026
+  input:
+    <<: *family5
+    people:
+      <<: *people5
+      head:
+        <<: *low_wages
+        ri_ui_high_quarter_wages: 4000
+        ri_ui_base_period_wages: 8000
+        ri_ui_second_high_quarter_wages: 4000
+        ri_ui_gross_weekly_earnings: 90
+  output:
+    people:
+      head: {ri_ui_weekly_benefit_amount: 154, ri_ui: 3_495}
+      spouse: {ri_ui: 19_741}
+
+# § 1.24(B). Four weeks apart, the head first leaves 25 - 14 = 11
+# spouse allowances. Spouse first covers all 18 head payments.
+
+- name: Head starts four weeks earlier
+  period: 2026
+  input:
+    <<: *family5
+    people:
+      <<: *people5
+      head:
+        <<: *low_wages
+        ri_ui_second_high_quarter_wages: 3500
+        unemployment_insurance_benefit_year_start_day: 4
+        ri_ui_consecutive_claim_weeks: true
+      spouse:
+        <<: *high_wages
+        unemployment_insurance_benefit_year_start_day: 32
+        ri_ui_consecutive_claim_weeks: true
+  output:
+    people:
+      head: {ri_ui_weekly_benefit_amount: 134, ri_ui: 3_210}
+      spouse: {ri_ui: 20_671}
+
+- name: Spouse starts four weeks earlier
+  period: 2026
+  input:
+    <<: *family5
+    people:
+      <<: *people5
+      head:
+        <<: *low_wages
+        ri_ui_second_high_quarter_wages: 3500
+        unemployment_insurance_benefit_year_start_day: 32
+        ri_ui_consecutive_claim_weeks: true
+      spouse:
+        <<: *high_wages
+        unemployment_insurance_benefit_year_start_day: 4
+        ri_ui_consecutive_claim_weeks: true
+  output:
+    people:
+      head: {ri_ui_weekly_benefit_amount: 134, ri_ui: 2_310}
+      spouse: {ri_ui: 23_275}
+
+- name: Missing head date
+  period: 2026
+  input:
+    <<: *family5
+    people:
+      <<: *people5
+      head:
+        <<: *low_wages
+        ri_ui_second_high_quarter_wages: 3500
+        ri_ui_consecutive_claim_weeks: true
+      spouse:
+        <<: *high_wages
+        unemployment_insurance_benefit_year_start_day: 32
+        ri_ui_consecutive_claim_weeks: true
+  output:
+    people:
+      head: {ri_ui_weekly_benefit_amount: 134, ri_ui: 3_210}
+      spouse: {ri_ui: 19_927}
+
+- name: Missing spouse date
+  period: 2026
+  input:
+    <<: *family5
+    people:
+      <<: *people5
+      head:
+        <<: *low_wages
+        ri_ui_second_high_quarter_wages: 3500
+        unemployment_insurance_benefit_year_start_day: 32
+        ri_ui_consecutive_claim_weeks: true
+      spouse:
+        <<: *high_wages
+        ri_ui_consecutive_claim_weeks: true
+  output:
+    people:
+      head: {ri_ui_weekly_benefit_amount: 134, ri_ui: 3_210}
+      spouse: {ri_ui: 19_927}
+
+- name: Dates alone do not establish continuity
+  period: 2026
+  input:
+    <<: *family5
+    people:
+      <<: *people5
+      head:
+        <<: *low_wages
+        ri_ui_second_high_quarter_wages: 3500
+        unemployment_insurance_benefit_year_start_day: 32
+      spouse:
+        <<: *high_wages
+        unemployment_insurance_benefit_year_start_day: 4
+  output:
+    people:
+      head: {ri_ui_weekly_benefit_amount: 134, ri_ui: 3_210}
+      spouse: {ri_ui: 19_927}
+
+- name: Only one continuous claim
+  period: 2026
+  input:
+    <<: *family5
+    people:
+      <<: *people5
+      head:
+        <<: *low_wages
+        ri_ui_second_high_quarter_wages: 3500
+        unemployment_insurance_benefit_year_start_day: 4
+        ri_ui_consecutive_claim_weeks: true
+      spouse:
+        <<: *high_wages
+        unemployment_insurance_benefit_year_start_day: 32
+  output:
+    people:
+      head: {ri_ui_weekly_benefit_amount: 134, ri_ui: 3_210}
+      spouse: {ri_ui: 19_927}
+
+- name: Non Sunday start
+  period: 2026
+  input:
+    <<: *family5
+    people:
+      <<: *people5
+      head:
+        <<: *low_wages
+        ri_ui_second_high_quarter_wages: 3500
+        unemployment_insurance_benefit_year_start_day: 5
+        ri_ui_consecutive_claim_weeks: true
+      spouse:
+        <<: *high_wages
+        unemployment_insurance_benefit_year_start_day: 32
+        ri_ui_consecutive_claim_weeks: true
+  output:
+    people:
+      head: {ri_ui_weekly_benefit_amount: 134, ri_ui: 3_210}
+      spouse: {ri_ui: 19_927}
+
+- name: Claim extends into next year
+  period: 2026
+  input:
+    <<: *family5
+    people:
+      <<: *people5
+      head:
+        <<: *low_wages
+        ri_ui_second_high_quarter_wages: 3500
+        unemployment_insurance_benefit_year_start_day: 4
+        ri_ui_consecutive_claim_weeks: true
+      spouse:
+        <<: *high_wages
+        unemployment_insurance_benefit_year_start_day: 193
+        ri_ui_consecutive_claim_weeks: true
+  output:
+    # The spouse's year began July 12, 2026, with a maximum of 777:
+    # 25 x 777 + 7 x floor(25% x 777) = 19,425 + 7 x 194 = 20,783.
+    people:
+      head: {ri_ui_weekly_benefit_amount: 134, ri_ui: 3_210}
+      spouse: {ri_ui: 20_783}
+
+- name: Simultaneous confirmed starts
+  period: 2026
+  input:
+    <<: *family5
+    people:
+      <<: *people5
+      head:
+        <<: *low_wages
+        ri_ui_second_high_quarter_wages: 3500
+        unemployment_insurance_benefit_year_start_day: 4
+        ri_ui_consecutive_claim_weeks: true
+      spouse:
+        <<: *high_wages
+        unemployment_insurance_benefit_year_start_day: 4
+        ri_ui_consecutive_claim_weeks: true
+  output:
+    people:
+      head: {ri_ui_weekly_benefit_amount: 134, ri_ui: 3_210}
+      spouse: {ri_ui: 19_927}
+
+- name: Paid spans just touch
+  period: 2026
+  input:
+    <<: *family5
+    people:
+      <<: *people5
+      head:
+        <<: *low_wages
+        ri_ui_second_high_quarter_wages: 3500
+        unemployment_insurance_benefit_year_start_day: 4
+        ri_ui_consecutive_claim_weeks: true
+      spouse:
+        <<: *high_wages
+        unemployment_insurance_benefit_year_start_day: 130
+        ri_ui_consecutive_claim_weeks: true
+  output:
+    people:
+      head: {ri_ui_weekly_benefit_amount: 134, ri_ui: 3_210}
+      spouse: {ri_ui: 23_275}
+
+- name: Confirmations affect only the reporting couple in two unrelated households
+  period: 2026
+  input:
+    people:
+      a:
+        <<: *low_wages
+        ri_ui_second_high_quarter_wages: -1
+        ri_ui_two_quarters_with_wages: true
+        ri_ui_consecutive_claim_weeks: true
+        unemployment_insurance_benefit_year_start_day: 4
+        ri_ui_gross_weekly_earnings: 0
+        unemployment_insurance_received_in_prior_benefit_year: false
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 0
+      b:
+        <<: *high_wages
+        ri_ui_two_quarters_with_wages: false
+        ri_ui_consecutive_claim_weeks: true
+        unemployment_insurance_benefit_year_start_day: 32
+        ri_ui_gross_weekly_earnings: 0
+        unemployment_insurance_received_in_prior_benefit_year: false
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 0
+      c:
+        <<: *low_wages
+        ri_ui_second_high_quarter_wages: -1
+        ri_ui_two_quarters_with_wages: false
+        ri_ui_consecutive_claim_weeks: false
+        unemployment_insurance_benefit_year_start_day: 4
+        ri_ui_gross_weekly_earnings: 0
+        unemployment_insurance_received_in_prior_benefit_year: false
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 0
+      d:
+        <<: *high_wages
+        ri_ui_two_quarters_with_wages: false
+        ri_ui_consecutive_claim_weeks: false
+        unemployment_insurance_benefit_year_start_day: 32
+        ri_ui_gross_weekly_earnings: 0
+        unemployment_insurance_received_in_prior_benefit_year: false
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 0
+      a1: {age: 4, is_tax_unit_dependent: true}
+      a2: {age: 5, is_tax_unit_dependent: true}
+      a3: {age: 6, is_tax_unit_dependent: true}
+      a4: {age: 7, is_tax_unit_dependent: true}
+      a5: {age: 8, is_tax_unit_dependent: true}
+      c1: {age: 4, is_tax_unit_dependent: true}
+      c2: {age: 5, is_tax_unit_dependent: true}
+      c3: {age: 6, is_tax_unit_dependent: true}
+      c4: {age: 7, is_tax_unit_dependent: true}
+      c5: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      t1: {members: &one [a, b, a1, a2, a3, a4, a5]}
+      t2: {members: &two [c, d, c1, c2, c3, c4, c5]}
+    households:
+      h1: {members: *one, state_code: RI}
+      h2: {members: *two, state_code: RI}
+    families:
+      f1: {members: *one}
+      f2: {members: *two}
+    spm_units:
+      s1: {members: *one}
+      s2: {members: *two}
+    marital_units:
+      m1: {members: [a, b]}
+      m2: {members: [c, d]}
+      m3: {members: [a1]}
+      m4: {members: [a2]}
+      m5: {members: [a3]}
+      m6: {members: [a4]}
+      m7: {members: [a5]}
+      m8: {members: [c1]}
+      m9: {members: [c2]}
+      m10: {members: [c3]}
+      m11: {members: [c4]}
+      m12: {members: [c5]}
+  output:
+    people:
+      a: {ri_ui: 3_210, ri_ui_dependent_allowance_weeks: 18}
+      b: {ri_ui: 20_671, ri_ui_dependent_allowance_weeks: 11}
+      c: {ri_ui: 3_475, ri_ui_dependent_allowance_weeks: 25}
+      d: {ri_ui: 18_625, ri_ui_dependent_allowance_weeks: 0}
+
+- name: Both confirmations expire after the reported year
+  period: 2026
+  input:
+    state_code: {2025: RI, 2026: RI}
+    ri_ui_two_quarters_with_wages: {2025: true}
+    ri_ui_consecutive_claim_weeks: {2025: true}
+    ri_ui_base_period_wages: 7_000
+    ri_ui_high_quarter_wages: 3_500
+  output:
+    ri_ui_two_quarters_with_wages: {2025: true, 2026: false}
+    ri_ui_consecutive_claim_weeks: {2025: true, 2026: false}
+    ri_ui_weekly_benefit_amount: 89
+
+- name: Confirmation cannot override a reported zero inconsistent with total wages
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_base_period_wages: 7_000
+    ri_ui_high_quarter_wages: 3_500
+    ri_ui_second_high_quarter_wages: 0
+    ri_ui_two_quarters_with_wages: true
+    weeks_unemployed: 26
+  output:
+    ri_ui_monetarily_eligible: false
+    ri_ui: 0
+
+- name: A remainder above the highest quarter keeps the lowest feasible rate
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_base_period_wages: 7_000.01
+    ri_ui_high_quarter_wages: 3_500
+    ri_ui_two_quarters_with_wages: true
+  output:
+    # ceil(350001 / 3) cents is still $1,166.67.
+    ri_ui_weekly_benefit_amount: 89
+
+- name: RI wage multiple - eight weeks unemployed at exact equality
+  period: 2026
+  input:
+    state_code: RI
+    ri_ui_high_quarter_wages: 5_908.54
+    ri_ui_base_period_wages: 8_862.81
+    weeks_unemployed: 8
+  output:
+    # Lowest feasible second quarter = ceil(295427 / 3) cents = $984.76.
+    # Weekly benefit = floor(3.85% x ($5,908.54 + $984.76) / 2) = $132.
+    ri_ui_weekly_benefit_amount: 132
+    # After one waiting week, 7 x $132 = $924, below both the
+    # 26-week limit and floor(33% x $8,862.81) = $2,924.
+    ri_ui: 924

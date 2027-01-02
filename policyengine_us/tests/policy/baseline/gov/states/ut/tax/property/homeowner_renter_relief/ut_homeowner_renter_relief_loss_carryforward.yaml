@@ -191,3 +191,17 @@
     # Federal AGI holds the whole 2,000 of distributions.
     adjusted_gross_income: 2_000
     ut_homeowner_renter_relief_loss_carryforward: 0
+
+- name: Own and estate or trust carryovers used against the year's gain are claimed in full.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    # A 4,000 gain in the year less carryovers of 1,500 and 2,500.
+    long_term_capital_gains: 0
+    own_long_term_capital_loss_carryover: 1_500
+    estate_or_trust_long_term_capital_loss_carryover: 2_500
+    state_code: UT
+  output:
+    # max(0 + 4,000, -3,000) - max(0, -3,000) = 4,000 - 0 = 4,000.
+    ut_homeowner_renter_relief_loss_carryforward: 4_000

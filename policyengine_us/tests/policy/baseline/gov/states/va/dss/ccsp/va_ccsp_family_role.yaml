@@ -1,0 +1,158 @@
+# 250% x $20,440 = $51,100. In the eligible cases the annual
+# payment is 12 x ($480 - $120). A parent prevents the exception.
+- name: Caretaker limit applies without a parent and includes the exact threshold.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      blank_adult: {age: 35, employment_income: 42000, weekly_hours_worked_before_lsr: 40}
+      blank_child:
+        age: 5
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+      aunt_adult: {age: 35, employment_income: 42000, weekly_hours_worked_before_lsr: 40, va_ccsp_family_role: OTHER_CARETAKER}
+      aunt_child:
+        age: 5
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+      below_adult: {age: 35, employment_income: 51099, weekly_hours_worked_before_lsr: 40, va_ccsp_family_role: OTHER_CARETAKER}
+      below_child:
+        age: 5
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+      at_adult: {age: 35, employment_income: 51100, weekly_hours_worked_before_lsr: 40, va_ccsp_family_role: OTHER_CARETAKER}
+      at_child:
+        age: 5
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+      above_adult: {age: 35, employment_income: 51101, weekly_hours_worked_before_lsr: 40, va_ccsp_family_role: OTHER_CARETAKER}
+      above_child:
+        age: 5
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+      grandparent_adult: {age: 68, employment_income: 42000, weekly_hours_worked_before_lsr: 40, is_grandparent_raising_grandchild: true}
+      grandparent_child:
+        age: 5
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+      parent_adult: {age: 35, employment_income: 42000, weekly_hours_worked_before_lsr: 40, va_ccsp_family_role: OTHER_CARETAKER}
+      parent_child:
+        age: 5
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_attending_days_per_month: 20
+      parent_other: {age: 31, weekly_hours_worked_before_lsr: 40, va_ccsp_family_role: PARENT}
+    tax_units:
+      blank: {members: [blank_adult, blank_child]}
+      aunt: {members: [aunt_adult, aunt_child]}
+      below: {members: [below_adult, below_child]}
+      at: {members: [at_adult, at_child]}
+      above: {members: [above_adult, above_child]}
+      grandparent: {members: [grandparent_adult, grandparent_child]}
+      parent: {members: [parent_adult, parent_child]}
+      parent_other: {members: [parent_other]}
+    spm_units:
+      blank:
+        members: [blank_adult, blank_child]
+        spm_unit_pre_subsidy_childcare_expenses: 5_760
+      aunt:
+        members: [aunt_adult, aunt_child]
+        spm_unit_pre_subsidy_childcare_expenses: 5_760
+      below:
+        members: [below_adult, below_child]
+        spm_unit_pre_subsidy_childcare_expenses: 5_760
+      at:
+        members: [at_adult, at_child]
+        spm_unit_pre_subsidy_childcare_expenses: 5_760
+      above:
+        members: [above_adult, above_child]
+        spm_unit_pre_subsidy_childcare_expenses: 5_760
+      grandparent:
+        members: [grandparent_adult, grandparent_child]
+        spm_unit_pre_subsidy_childcare_expenses: 5_760
+      parent:
+        members: [parent_adult, parent_child, parent_other]
+        spm_unit_pre_subsidy_childcare_expenses: 5_760
+    households:
+      blank:
+        members: [blank_adult, blank_child]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+      aunt:
+        members: [aunt_adult, aunt_child]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+      below:
+        members: [below_adult, below_child]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+      at:
+        members: [at_adult, at_child]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+      above:
+        members: [above_adult, above_child]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+      grandparent:
+        members: [grandparent_adult, grandparent_child]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+      parent:
+        members: [parent_adult, parent_child, parent_other]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+  output:
+    # blank, aunt, below, at, above, grandparent, parent
+    va_ccsp: [0, 4320, 4320, 4320, 0, 4320, 0]
+
+- name: Nine-person caretaker family is capped by the September median income.
+  period: 2024
+  input:
+    state_code: VA
+    age: 40
+    va_ccsp_family_role: OTHER_CARETAKER
+    spm_unit_size: 9
+    va_ccsp_countable_income:
+      2024-08: 12_097.85
+      2024-09: 12_097.86
+  output:
+    # $121,130 x 1.41 x 85% / 12 = $12,097.85875, below $145,250 / 12.
+    va_ccsp_income_eligible:
+      2024-08: true
+      2024-09: false
+
+- name: An explicit parent role overrides the grandparent flag and preserves entered limits.
+  period: 2024-01
+  input:
+    state_code: VA
+    age: 68
+    is_grandparent_raising_grandchild: true
+    va_ccsp_family_role: PARENT
+    spm_unit_size: 3
+    spm_unit_fpg: 24_000
+    va_ccsp_countable_income: 3_001
+  output:
+    va_ccsp_family_size:
+      2024: 3
+    va_ccsp_fpg:
+      2024: 24_000
+    va_ccsp_income_eligible: false
+
+- name: An enrolled caretaker keeps the entered median income limit.
+  period: 2024-01
+  input:
+    state_code: VA
+    age: 40
+    va_ccsp_family_role: OTHER_CARETAKER
+    va_ccsp_enrolled: true
+    va_ccsp_smi: 6_000
+    va_ccsp_countable_income: 5_100
+  output:
+    va_ccsp_income_eligible: true

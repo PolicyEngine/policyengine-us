@@ -1,0 +1,962 @@
+# WAC 388-478-0020 sets the standards and 388-450-0170 the earnings disregard.
+# The model pays TANF when a citizen child qualifies. No payment table covers 2012.
+- name: A DACA parent with two citizen children in January 2026
+  period: 2026-01
+  input:
+    people:
+      parent: &parent2026 {age: {2026: 30}, immigration_status: {2026: DACA}}
+      son: &child2026 {age: {2026: 8}, immigration_status: {2026: CITIZEN}}
+      daughter: {<<: *child2026, age: {2026: 6}}
+    spm_units:
+      parent_unit: {members: [parent, son, daughter]}
+    households:
+      parent_unit: {members: [parent, son, daughter], state_code: {2026: WA}}
+  output:
+    # The citizen children qualify the unit for TANF. $706 - $0 = $706, SFA $0.
+    wa_sfa_immigration_status_eligible: [true, false, false]
+    wa_sfa: 0
+    wa_tanf: 706
+
+- name: A DACA parent earning $800 a month with two citizen children in January 2026
+  period: 2026-01
+  input:
+    people:
+      worker: {<<: *parent2026, employment_income_before_lsr: {2026: 9_600}}
+      boy: *child2026
+      girl: {<<: *child2026, age: {2026: 6}, ssi: 0}
+    spm_units:
+      worker_unit: {members: [worker, boy, girl]}
+    households:
+      worker_unit: {members: [worker, boy, girl], state_code: {2026: WA}}
+  output:
+    # TANF pays $706 - ($800 - $500) / 2 = $556, leaving SFA $0.
+    wa_sfa_immigration_status_eligible: [true, false, false]
+    wa_sfa: 0
+    wa_tanf: 556
+
+- name: DACA and undocumented parents with a citizen child in January 2026
+  period: 2026-01
+  input:
+    people:
+      mother: *parent2026
+      father: {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}}
+      child: *child2026
+    spm_units:
+      mother_unit: {members: [mother, father, child]}
+    households:
+      mother_unit: {members: [mother, father, child], state_code: {2026: WA}}
+  output:
+    # Only the mother meets the SFA status test. The citizen child routes the unit to TANF, so SFA is $0.
+    # The father is out of the unit. $570 for two people.
+    wa_sfa_immigration_status_eligible: [true, false, false]
+    wa_sfa: 0
+    wa_tanf: 570
+
+- name: A DACA adult without children in January 2026
+  period: 2026-01
+  input:
+    people:
+      adult: *parent2026
+    spm_units:
+      adult_unit: {members: [adult]}
+    households:
+      adult_unit: {members: [adult], state_code: {2026: WA}}
+  output:
+    # No child or pregnancy, so no grant.
+    wa_sfa_immigration_status_eligible: [true]
+    wa_sfa: 0
+    wa_tanf: 0
+
+- name: A pregnant DACA adult in January 2026
+  period: 2026-01
+  input:
+    people:
+      applicant: {<<: *parent2026, is_pregnant: {2026: true}}
+    spm_units:
+      applicant_unit: {members: [applicant]}
+    households:
+      applicant_unit: {members: [applicant], state_code: {2026: WA}}
+  output:
+    # Pregnancy qualifies the unit. SFA pays the one-person standard of $450 less $0.
+    wa_sfa_immigration_status_eligible: [true]
+    wa_sfa: 450
+    wa_tanf: 0
+
+- name: Separate Washington homes together in January 2026
+  period: 2026-01
+  input:
+    people:
+      parent: *parent2026
+      son: *child2026
+      daughter: {<<: *child2026, age: {2026: 6}}
+      worker: {<<: *parent2026, employment_income_before_lsr: {2026: 9_600}}
+      boy: *child2026
+      girl: {<<: *child2026, age: {2026: 6}, ssi: 0}
+      mother: *parent2026
+      father: {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}}
+      child: *child2026
+      adult: *parent2026
+      applicant: {<<: *parent2026, is_pregnant: {2026: true}}
+    spm_units:
+      parent_unit: {members: [parent, son, daughter]}
+      worker_unit: {members: [worker, boy, girl]}
+      mother_unit: {members: [mother, father, child]}
+      adult_unit: {members: [adult]}
+      applicant_unit: {members: [applicant]}
+    households:
+      parent_unit: {members: [parent, son, daughter], state_code: {2026: WA}}
+      worker_unit: {members: [worker, boy, girl], state_code: {2026: WA}}
+      mother_unit: {members: [mother, father, child], state_code: {2026: WA}}
+      adult_unit: {members: [adult], state_code: {2026: WA}}
+      applicant_unit: {members: [applicant], state_code: {2026: WA}}
+  output:
+    # Only pregnancy pays SFA ($450 - $0). Entering zero SSI in the wage case leaves the other homes unchanged.
+    wa_sfa_immigration_status_eligible: [true, false, false, true, false, false, true, false, false, true, true]
+    wa_sfa: [0, 0, 0, 0, 450]
+
+- name: A DACA parent with two citizen children in January 2012
+  period: 2012-01
+  input:
+    people:
+      parent: &parent2012 {age: {2012: 30}, immigration_status: {2012: DACA}}
+      son: &child2012 {age: {2012: 8}, immigration_status: {2012: CITIZEN}}
+      daughter: {<<: *child2012, age: {2012: 6}}
+    spm_units:
+      parent_unit: {members: [parent, son, daughter]}
+    households:
+      parent_unit: {members: [parent, son, daughter], state_code: {2012: WA}}
+  output:
+    # Before June 15, 2012, DACA adds zero eligible people. No other member qualifies for SFA.
+    wa_sfa_immigration_status_eligible: [false, false, false]
+
+- name: A DACA parent earning $800 a month with two citizen children in January 2012
+  period: 2012-01
+  input:
+    people:
+      worker: {<<: *parent2012, employment_income_before_lsr: {2012: 9_600}}
+      boy: *child2012
+      girl: {<<: *child2012, age: {2012: 6}, ssi: 0}
+    spm_units:
+      worker_unit: {members: [worker, boy, girl]}
+    households:
+      worker_unit: {members: [worker, boy, girl], state_code: {2012: WA}}
+  output:
+    # Before June 15, 2012, DACA adds zero eligible people. No other member qualifies for SFA.
+    wa_sfa_immigration_status_eligible: [false, false, false]
+
+- name: DACA and undocumented parents with a citizen child in January 2012
+  period: 2012-01
+  input:
+    people:
+      mother: *parent2012
+      father: {age: {2012: 32}, immigration_status: {2012: UNDOCUMENTED}}
+      child: *child2012
+    spm_units:
+      mother_unit: {members: [mother, father, child]}
+    households:
+      mother_unit: {members: [mother, father, child], state_code: {2012: WA}}
+  output:
+    # Before June 15, 2012, DACA adds zero eligible people. No other member qualifies for SFA.
+    wa_sfa_immigration_status_eligible: [false, false, false]
+
+- name: A DACA adult without children in January 2012
+  period: 2012-01
+  input:
+    people:
+      adult: *parent2012
+    spm_units:
+      adult_unit: {members: [adult]}
+    households:
+      adult_unit: {members: [adult], state_code: {2012: WA}}
+  output:
+    # Before June 15, 2012, DACA adds zero eligible people. No other member qualifies for SFA.
+    wa_sfa_immigration_status_eligible: [false]
+
+- name: Separate Washington homes together in January 2012
+  period: 2012-01
+  input:
+    people:
+      parent: *parent2012
+      son: *child2012
+      daughter: {<<: *child2012, age: {2012: 6}}
+      worker: {<<: *parent2012, employment_income_before_lsr: {2012: 9_600}}
+      boy: *child2012
+      girl: {<<: *child2012, age: {2012: 6}, ssi: 0}
+      mother: *parent2012
+      father: {age: {2012: 32}, immigration_status: {2012: UNDOCUMENTED}}
+      child: *child2012
+      adult: *parent2012
+    spm_units:
+      parent_unit: {members: [parent, son, daughter]}
+      worker_unit: {members: [worker, boy, girl]}
+      mother_unit: {members: [mother, father, child]}
+      adult_unit: {members: [adult]}
+    households:
+      parent_unit: {members: [parent, son, daughter], state_code: {2012: WA}}
+      worker_unit: {members: [worker, boy, girl], state_code: {2012: WA}}
+      mother_unit: {members: [mother, father, child], state_code: {2012: WA}}
+      adult_unit: {members: [adult], state_code: {2012: WA}}
+  output:
+    # Zero eligible people in each home before DACA began.
+    wa_sfa_immigration_status_eligible: [false, false, false, false, false, false, false, false, false, false]
+
+- name: June 2012 begins before DACA
+  period: 2012-06
+  input:
+    state_code: {2012: WA}
+    immigration_status: {2012: DACA}
+  output:
+    # On June 1 the June 15 addition is not yet in force.
+    wa_sfa_immigration_status_eligible: false
+
+- name: July 2012 is the first full month after DACA began
+  period: 2012-07
+  input:
+    state_code: {2012: WA}
+    immigration_status: {2012: DACA}
+  output:
+    # July 2012 precedes the first modeled payment standard in January
+    # 2015, so DACA adds zero eligible people.
+    wa_sfa_immigration_status_eligible: false
+
+- name: A pregnant woman with DACA, an undocumented partner and three undocumented children
+  period: 2026-01
+  input:
+    people:
+      mother: {age: {2026: 28}, immigration_status: {2026: DACA}, is_pregnant: {2026: true}}
+      father: {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}}
+      child9: {age: {2026: 9}, immigration_status: {2026: UNDOCUMENTED}, is_tax_unit_dependent: {2026: true}}
+      child7: {age: {2026: 7}, immigration_status: {2026: UNDOCUMENTED}, is_tax_unit_dependent: {2026: true}}
+      child5: {age: {2026: 5}, immigration_status: {2026: UNDOCUMENTED}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit: {members: [mother, father, child9, child7, child5]}
+    households:
+      home: {members: [mother, father, child9, child7, child5], state_code: {2026: WA}}
+  output:
+    # WAC 388-450-0106: only she is in the unit.
+    wa_sfa: 450
+    wa_tanf: 0
+
+- name: The undocumented partner of a pregnant woman with DACA earns $1,000 a month
+  period: 2026-01
+  input:
+    people:
+      mother: {age: {2026: 28}, immigration_status: {2026: DACA}, is_pregnant: {2026: true}}
+      father: {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}, employment_income_before_lsr: {2026: 12_000}}
+    spm_units:
+      unit: {members: [mother, father]}
+    households:
+      home: {members: [mother, father], state_code: {2026: WA}}
+  output:
+    # Half of the wages above $500 is $250. The standard for two is $120 above the one for
+    # one, and that comes off his income. $450 - ($250 - $120) = $320.
+    wa_sfa: 320
+    wa_tanf: 0
+
+- name: A child of 17 with DACA and two undocumented parents in 2024
+  period: 2024-01
+  input:
+    people:
+      mother: {age: {2024: 41}, immigration_status: {2024: UNDOCUMENTED}}
+      father: {age: {2024: 42}, immigration_status: {2024: UNDOCUMENTED}}
+      child: {age: {2024: 17}, immigration_status: {2024: DACA}, is_tax_unit_dependent: {2024: true}}
+    spm_units:
+      unit: {members: [mother, father, child]}
+    households:
+      home: {members: [mother, father, child], state_code: {2024: WA}}
+  output:
+    # Only the child is in the unit.
+    wa_sfa: 450
+    wa_tanf: 0
+
+- name: A parent with DACA, a student of 19 with wages and a child of 9
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 44}, immigration_status: {2026: DACA}}
+      student: {age: {2026: 19}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, employment_income_before_lsr: {2026: 9_264}}
+      child: {age: {2026: 9}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+    marital_units:
+      parent_alone: {members: [parent]}
+      student_alone: {members: [student]}
+      child_alone: {members: [child]}
+    spm_units:
+      unit: {members: [parent, student, child]}
+    households:
+      home: {members: [parent, student, child], state_code: {2026: WA}}
+  output:
+    # WAC 388-404-0005(3)(b) asks for full-time school at 19. WAC 388-450-0070(2)(a) then
+    # leaves the $772 a month of the student out.
+    wa_sfa: 0
+    wa_tanf: 706
+
+- name: A parent with DACA, a part-time student of 18 and a child of 8
+  period: 2026-01
+  input:
+    people:
+      parent: {age: {2026: 40}, immigration_status: {2026: DACA}}
+      student: {age: {2026: 18}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}, wa_tanf_attends_school_part_time: {2026: true}, employment_income_before_lsr: {2026: 3_600}}
+      child: {age: {2026: 8}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit: {members: [parent, student, child]}
+    households:
+      home: {members: [parent, student, child], state_code: {2026: WA}}
+  output:
+    # WAC 388-404-0005(1)(b): the student is not in the unit.
+    wa_sfa: 0
+    wa_tanf: 570
+
+- name: A man with DACA and his pregnant undocumented partner
+  period: 2026-01
+  input:
+    people:
+      mother: {age: {2026: 28}, immigration_status: {2026: UNDOCUMENTED}, is_pregnant: {2026: true}}
+      father: {age: {2026: 30}, immigration_status: {2026: DACA}}
+    spm_units:
+      unit: {members: [mother, father]}
+    households:
+      home: {members: [mother, father], state_code: {2026: WA}}
+  output:
+    # WAC 388-400-0005(3) and 388-400-0010. Neither person has both
+    # a qualifying status and a pregnancy, so zero people qualify and $0 is due.
+    wa_sfa: 0
+    wa_tanf: 0
+
+- name: A man with DACA cannot use his undocumented partner's pregnancy
+  period: 2026
+  input:
+    people:
+      man: *parent2026
+      partner: &pregnant_partner {age: 28, immigration_status: UNDOCUMENTED, is_pregnant: true}
+    spm_units:
+      unit: {members: [man, partner]}
+    households:
+      home: {members: [man, partner], state_code: WA}
+  output:
+    wa_sfa: 0
+
+- name: An adult with DACA and an undocumented younger brother
+  period: 2026
+  input:
+    people:
+      adult: {age: 24, immigration_status: DACA, person_id: 1, parent_1_id: 3}
+      brother: {age: 15, immigration_status: UNDOCUMENTED, person_id: 2, parent_1_id: 3}
+    spm_units:
+      unit: {members: [adult, brother]}
+    households:
+      home: {members: [adult, brother], state_code: WA}
+  output:
+    wa_sfa: 0
+
+- name: A parent in the five-year bar with an undocumented child
+  period: 2026
+  input:
+    people:
+      parent: &barred {age: 34, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      child: &undocumented {age: 8, immigration_status: UNDOCUMENTED}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    wa_sfa: 0
+
+- name: Support of $570 a month does not qualify an undocumented child
+  period: 2026
+  input:
+    people:
+      parent: *barred
+      child: {<<: *undocumented, child_support_received: 6_840}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    wa_sfa: 0
+
+- name: A parent in the five-year bar and a child with TPS
+  period: 2026
+  input:
+    people:
+      parent: *barred
+      child: &protected {age: 8, immigration_status: TPS}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    # Both count, 12 x $570.
+    wa_sfa: 6_840
+
+- name: A pregnant woman with DACA alone for the year
+  period: 2026
+  input:
+    age: 30
+    state_code: WA
+    immigration_status: DACA
+    is_pregnant: true
+  output:
+    # One person, 12 x $450.
+    wa_sfa: 5_400
+
+- name: A child of 17 with DACA and two undocumented parents in 2026
+  period: 2026
+  input:
+    people:
+      mother: &mother {age: 41, immigration_status: UNDOCUMENTED}
+      father: &father {age: 42, immigration_status: UNDOCUMENTED}
+      child: &teen {age: 17, immigration_status: DACA, is_tax_unit_dependent: true}
+    spm_units:
+      unit: {members: [mother, father, child]}
+    households:
+      home: {members: [mother, father, child], state_code: WA}
+  output:
+    # Only the child counts, 12 x $450.
+    wa_sfa: 5_400
+
+- name: A citizen child on SSI qualifies a parent with DACA
+  period: 2026
+  input:
+    people:
+      parent: *parent2026
+      child: {<<: *child2026, is_disabled: true, ssi: 11_928}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    # Only the parent counts, as for the mother in the five-year bar in wa_tanf.yaml.
+    wa_sfa: 5_400
+
+- name: Pregnancy and child status stay within each of three separate families
+  period: 2026
+  input:
+    people:
+      man: *parent2026
+      partner: *pregnant_partner
+      parent: *barred
+      protected: *protected
+      mother: *mother
+      father: *father
+      teen: *teen
+    spm_units:
+      couple: {members: [man, partner]}
+      pair: {members: [parent, protected]}
+      family: {members: [mother, father, teen]}
+    households:
+      first: {members: [man, partner], state_code: WA}
+      second: {members: [parent, protected], state_code: WA}
+      third: {members: [mother, father, teen], state_code: WA}
+  output:
+    wa_sfa: [0, 6_840, 5_400]
+
+- name: The qualifying age and status must belong to the same child
+  period: 2026
+  input:
+    people:
+      parent: *parent2026
+      younger: *undocumented
+      older:
+        age: 18
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        wa_tanf_attends_school_part_time: true
+        monthly_age: {2026-05: 17, 2026-06: 18, 2026-07: 18}
+        ssi: {2026-05: 994, 2026-06: 994, 2026-07: 994}
+    spm_units:
+      unit: {members: [parent, younger, older]}
+    households:
+      home: {members: [parent, younger, older], state_code: WA}
+  output:
+    # The citizen child on SSI qualifies the parent through the birthday month.
+    wa_sfa: {2026-05: 450, 2026-06: 450, 2026-07: 0}
+
+- name: Only the named parent can use a citizen child's status when the child gets SSI
+  period: 2026-01
+  input:
+    people:
+      adult: {<<: *parent2026, person_id: 1}
+      parent: {age: 29, immigration_status: UNDOCUMENTED, person_id: 2}
+      child: {<<: *child2026, person_id: 3, parent_2_id: 2, ssi: 994}
+    tax_units:
+      joint: {members: [adult, parent, child]}
+    spm_units:
+      unit: {members: [adult, parent, child]}
+    households:
+      home: {members: [adult, parent, child], state_code: WA}
+  output:
+    wa_sfa: 0
+
+- name: Pregnant applicant with DACA and entered income eligibility in 2012
+  period: 2012
+  input:
+    age: 30
+    is_pregnant: true
+    immigration_status: DACA
+    state_code: WA
+    wa_tanf_income_eligible: {2012-01: true, 2012-02: true, 2012-03: true, 2012-04: true, 2012-05: true, 2012-06: true, 2012-07: true, 2012-08: true, 2012-09: true, 2012-10: true, 2012-11: true, 2012-12: true}
+  output:
+    # No modeled Washington standard before January 2015.
+    wa_sfa_immigration_status_eligible: {2012-01: false, 2012-12: false}
+    wa_sfa: 0
+
+- name: Pregnant applicant with DACA and entered income eligibility in 2013
+  period: 2013
+  input:
+    age: 30
+    is_pregnant: true
+    immigration_status: DACA
+    state_code: WA
+    wa_tanf_income_eligible: {2013-01: true, 2013-02: true, 2013-03: true, 2013-04: true, 2013-05: true, 2013-06: true, 2013-07: true, 2013-08: true, 2013-09: true, 2013-10: true, 2013-11: true, 2013-12: true}
+  output:
+    # No modeled Washington standard before January 2015.
+    wa_sfa_immigration_status_eligible: {2013-01: false, 2013-12: false}
+    wa_sfa: 0
+
+- name: Pregnant applicant with DACA and entered income eligibility in 2014
+  period: 2014
+  input:
+    age: 30
+    is_pregnant: true
+    immigration_status: DACA
+    state_code: WA
+    wa_tanf_income_eligible: {2014-01: true, 2014-02: true, 2014-03: true, 2014-04: true, 2014-05: true, 2014-06: true, 2014-07: true, 2014-08: true, 2014-09: true, 2014-10: true, 2014-11: true, 2014-12: true}
+  output:
+    # No modeled Washington standard before January 2015.
+    wa_sfa_immigration_status_eligible: {2014-01: false, 2014-12: false}
+    wa_sfa: 0
+
+- name: Pregnant applicant with DACA and entered income eligibility in 2015
+  period: 2015
+  input:
+    age: 30
+    is_pregnant: true
+    immigration_status: DACA
+    state_code: WA
+    wa_tanf_income_eligible: {2015-01: true, 2015-02: true, 2015-03: true, 2015-04: true, 2015-05: true, 2015-06: true, 2015-07: true, 2015-08: true, 2015-09: true, 2015-10: true, 2015-11: true, 2015-12: true}
+  output:
+    # The first one-person standard is $332 a month, or $3,984 a year.
+    wa_sfa_immigration_status_eligible: {2015-01: true, 2015-12: true}
+    wa_sfa: 3_984
+
+- name: Pregnant applicant with DACA and entered income eligibility in 2016
+  period: 2016
+  input:
+    age: 30
+    is_pregnant: true
+    immigration_status: DACA
+    state_code: WA
+    wa_tanf_income_eligible: {2016-01: true, 2016-02: true, 2016-03: true, 2016-04: true, 2016-05: true, 2016-06: true, 2016-07: true, 2016-08: true, 2016-09: true, 2016-10: true, 2016-11: true, 2016-12: true}
+  output:
+    # The first one-person standard is $332 a month, or $3,984 a year.
+    wa_sfa_immigration_status_eligible: {2016-01: true, 2016-12: true}
+    wa_sfa: 3_984
+
+- name: A sibling cares for a younger child on SSI when both parents live elsewhere
+  period: 2026
+  input:
+    people:
+      adult: {age: 24, immigration_status: DACA, person_id: 1, parent_1_id: 3, parent_2_id: 4}
+      child: {age: 8, immigration_status: TPS, person_id: 2, parent_1_id: 3, parent_2_id: 4, ssi: 11_928}
+    tax_units:
+      return: {members: [adult, child]}
+    spm_units:
+      unit: {members: [adult, child]}
+    households:
+      home: {members: [adult, child], state_code: WA}
+  output:
+    # The child qualifies the caretaker but is outside the grant, 12 x $450.
+    wa_sfa: 5_400
+
+- name: Tax roles entered for another home don't take a couple's grant away
+  period: 2026
+  input:
+    people:
+      mother_a: {age: 32, immigration_status: TPS}
+      father_a: {age: 34, immigration_status: UNDOCUMENTED}
+      child_a: {age: 8, ssi: 11_928}
+      head: {age: 40, is_tax_unit_head: true}
+      spouse: {age: 38, is_tax_unit_spouse: true}
+      mother_b: {age: 36, immigration_status: TPS}
+      father_b: {age: 34, immigration_status: UNDOCUMENTED}
+      child_b: {age: 8, ssi: 11_928}
+    marital_units:
+      couple_a: {members: [mother_a, father_a]}
+      alone_a: {members: [child_a]}
+      neighbors: {members: [head, spouse]}
+      couple_b: {members: [mother_b, father_b]}
+      alone_b: {members: [child_b]}
+    tax_units:
+      return_a: {members: [mother_a, father_a, child_a]}
+      return_neighbors: {members: [head, spouse]}
+      return_b: {members: [mother_b, father_b, child_b]}
+    spm_units:
+      family_a: {members: [mother_a, father_a, child_a]}
+      family_neighbors: {members: [head, spouse]}
+      family_b: {members: [mother_b, father_b, child_b]}
+    households:
+      home_a: {members: [mother_a, father_a, child_a], state_code: WA}
+      home_neighbors: {members: [head, spouse], state_code: WA}
+      home_b: {members: [mother_b, father_b, child_b], state_code: WA}
+  output:
+    # Each mother is a unit of one, 12 x $450. The neighbors have no child.
+    wa_sfa: [5_400, 0, 5_400]
+
+- name: A count of own children identifies a parent whom the child's ids don't name
+  period: 2026
+  input:
+    people:
+      # The child names only the father.
+      mother_a: {age: 32, immigration_status: TPS, person_id: 1, own_children_in_household: 1}
+      father_a: {age: 34, immigration_status: UNDOCUMENTED, person_id: 2}
+      child_a: {age: 8, person_id: 3, parent_1_id: 2, ssi: 11_928}
+      # The grandmother claims the child, who names nobody.
+      mother_b: {age: 32, immigration_status: TPS, person_id: 1, own_children_in_household: 1}
+      grandmother_b: {age: 60, immigration_status: UNDOCUMENTED, person_id: 2}
+      child_b: {age: 8, person_id: 3, ssi: 11_928}
+      # The aunt's one child is her grown son.
+      aunt_c: {age: 45, immigration_status: TPS, person_id: 1, own_children_in_household: 1}
+      father_c: {age: 34, immigration_status: UNDOCUMENTED, person_id: 2}
+      child_c: {age: 8, person_id: 3, parent_1_id: 2, ssi: 11_928}
+      son_c: {age: 22, immigration_status: UNDOCUMENTED, person_id: 4, parent_1_id: 1}
+    marital_units:
+      couple_a: {members: [mother_a, father_a]}
+      child_alone_a: {members: [child_a]}
+      mother_alone_b: {members: [mother_b]}
+      grandmother_alone_b: {members: [grandmother_b]}
+      child_alone_b: {members: [child_b]}
+      aunt_alone_c: {members: [aunt_c]}
+      father_alone_c: {members: [father_c]}
+      child_alone_c: {members: [child_c]}
+      son_alone_c: {members: [son_c]}
+    tax_units:
+      return_a: {members: [mother_a, father_a, child_a]}
+      return_mother_b: {members: [mother_b]}
+      return_grandmother_b: {members: [grandmother_b, child_b]}
+      return_aunt_c: {members: [aunt_c]}
+      return_father_c: {members: [father_c, child_c]}
+      return_son_c: {members: [son_c]}
+    spm_units:
+      family_a: {members: [mother_a, father_a, child_a]}
+      family_b: {members: [mother_b, grandmother_b, child_b]}
+      family_c: {members: [aunt_c, father_c, child_c, son_c]}
+    households:
+      home_a: {members: [mother_a, father_a, child_a], state_code: WA}
+      home_b: {members: [mother_b, grandmother_b, child_b], state_code: WA}
+      home_c: {members: [aunt_c, father_c, child_c, son_c], state_code: WA}
+  output:
+    # 12 x $450 for each mother. The aunt is neither the child's parent nor caretaker.
+    wa_sfa: [5_400, 5_400, 0]
+
+# The child on SSI is outside the grant. One qualifying caretaker gets
+# 12 x $450. Without one, neither the child nor the neighbors get SFA.
+- name: A married mother with TPS and a dependent grandmother
+  period: 2026
+  input:
+    people: &grandmother_people
+      mother: {age: 33, immigration_status: TPS}
+      father: {age: 35, immigration_status: UNDOCUMENTED}
+      child: {age: 8, ssi: 11_928}
+      grandmother: {age: 62, immigration_status: UNDOCUMENTED, is_tax_unit_dependent: true}
+    marital_units: &grandmother_marital_units
+      mother_group: {members: [mother, father]}
+      child_group: {members: [child]}
+      grandmother_group: {members: [grandmother]}
+    tax_units: &grandmother_tax_units
+      mother_group: {members: [mother, father, child, grandmother]}
+    spm_units: &grandmother_spm_units
+      mother_group: {members: [mother, father, child, grandmother]}
+    households: &grandmother_households
+      mother_group: {members: [mother, father, child, grandmother], state_code: WA}
+  output:
+    wa_sfa: 5_400
+
+- name: A married mother with TPS and a dependent grandmother beside a second home
+  period: 2026
+  input:
+    people:
+      <<: *grandmother_people
+      head: {age: 40, is_tax_unit_head: true}
+      spouse: {age: 38, is_tax_unit_spouse: true}
+    marital_units:
+      <<: *grandmother_marital_units
+      neighbors: {members: [head, spouse]}
+    tax_units:
+      <<: *grandmother_tax_units
+      neighbors: {members: [head, spouse]}
+    spm_units:
+      <<: *grandmother_spm_units
+      neighbors: {members: [head, spouse]}
+    households:
+      <<: *grandmother_households
+      neighbors: {members: [head, spouse], state_code: WA}
+  output:
+    wa_sfa: [5_400, 0]
+
+- name: A dependent grown sibling with TPS gives no care
+  period: 2026
+  input:
+    people: &sibling_people
+      sibling: {age: 22, immigration_status: TPS, is_tax_unit_dependent: true}
+      father: {age: 48, immigration_status: UNDOCUMENTED}
+      child: {age: 6, ssi: 11_928}
+    marital_units: &sibling_marital_units
+      sibling_group: {members: [sibling]}
+      father_group: {members: [father]}
+      child_group: {members: [child]}
+    tax_units: &sibling_tax_units
+      sibling_group: {members: [sibling, father, child]}
+    spm_units: &sibling_spm_units
+      sibling_group: {members: [sibling, father, child]}
+    households: &sibling_households
+      sibling_group: {members: [sibling, father, child], state_code: WA}
+  output:
+    wa_sfa: 0
+
+- name: A dependent grown sibling with TPS gives no care beside a second home
+  period: 2026
+  input:
+    people:
+      <<: *sibling_people
+      head: {age: 40, is_tax_unit_head: true}
+      spouse: {age: 38, is_tax_unit_spouse: true}
+    marital_units:
+      <<: *sibling_marital_units
+      neighbors: {members: [head, spouse]}
+    tax_units:
+      <<: *sibling_tax_units
+      neighbors: {members: [head, spouse]}
+    spm_units:
+      <<: *sibling_spm_units
+      neighbors: {members: [head, spouse]}
+    households:
+      <<: *sibling_households
+      neighbors: {members: [head, spouse], state_code: WA}
+  output:
+    wa_sfa: [0, 0]
+
+- name: A child names only the husband of a mother with TPS
+  period: 2026
+  input:
+    people: &married_people
+      mother: {age: 32, immigration_status: TPS}
+      father: {age: 35, immigration_status: UNDOCUMENTED, person_id: 2}
+      child: {age: 8, ssi: 11_928, person_id: 3, parent_1_id: 2}
+    marital_units: &married_marital_units
+      mother_group: {members: [mother, father]}
+      child_group: {members: [child]}
+    tax_units: &married_tax_units
+      mother_group: {members: [mother, father, child]}
+    spm_units: &married_spm_units
+      mother_group: {members: [mother, father, child]}
+    households: &married_households
+      mother_group: {members: [mother, father, child], state_code: WA}
+  output:
+    wa_sfa: 5_400
+
+- name: A child names only the husband of a mother with TPS beside a second home
+  period: 2026
+  input:
+    people:
+      <<: *married_people
+      head: {age: 40, is_tax_unit_head: true}
+      spouse: {age: 38, is_tax_unit_spouse: true}
+    marital_units:
+      <<: *married_marital_units
+      neighbors: {members: [head, spouse]}
+    tax_units:
+      <<: *married_tax_units
+      neighbors: {members: [head, spouse]}
+    spm_units:
+      <<: *married_spm_units
+      neighbors: {members: [head, spouse]}
+    households:
+      <<: *married_households
+      neighbors: {members: [head, spouse], state_code: WA}
+  output:
+    wa_sfa: [5_400, 0]
+
+- name: An aunt with TPS counts her grown son
+  period: 2026
+  input:
+    people: &tps_aunt_people
+      aunt: {age: 47, immigration_status: TPS, own_children_in_household: 1}
+      father: {age: 36, immigration_status: UNDOCUMENTED, person_id: 2}
+      child: {age: 8, ssi: 11_928, person_id: 3, parent_1_id: 2}
+      son: {age: 23, immigration_status: UNDOCUMENTED}
+    marital_units: &tps_aunt_marital_units
+      aunt_group: {members: [aunt]}
+      father_group: {members: [father]}
+      child_group: {members: [child]}
+      son_group: {members: [son]}
+    tax_units: &tps_aunt_tax_units
+      aunt_group: {members: [aunt]}
+      father_group: {members: [father, child]}
+      son_group: {members: [son]}
+    spm_units: &tps_aunt_spm_units
+      aunt_group: {members: [aunt, father, child, son]}
+    households: &tps_aunt_households
+      aunt_group: {members: [aunt, father, child, son], state_code: WA}
+  output:
+    wa_sfa: 0
+
+- name: An aunt with TPS counts her grown son beside a second home
+  period: 2026
+  input:
+    people:
+      <<: *tps_aunt_people
+      head: {age: 40, is_tax_unit_head: true}
+      spouse: {age: 38, is_tax_unit_spouse: true}
+    marital_units:
+      <<: *tps_aunt_marital_units
+      neighbors: {members: [head, spouse]}
+    tax_units:
+      <<: *tps_aunt_tax_units
+      neighbors: {members: [head, spouse]}
+    spm_units:
+      <<: *tps_aunt_spm_units
+      neighbors: {members: [head, spouse]}
+    households:
+      <<: *tps_aunt_households
+      neighbors: {members: [head, spouse], state_code: WA}
+  output:
+    wa_sfa: [0, 0]
+
+- name: An aunt with DACA counts her grown son
+  period: 2026
+  input:
+    people: &daca_aunt_people
+      aunt: {age: 47, immigration_status: DACA, own_children_in_household: 1}
+      father: {age: 36, immigration_status: UNDOCUMENTED, person_id: 2}
+      child: {age: 8, ssi: 11_928, person_id: 3, parent_1_id: 2}
+      son: {age: 23, immigration_status: UNDOCUMENTED}
+    marital_units: &daca_aunt_marital_units
+      aunt_group: {members: [aunt]}
+      father_group: {members: [father]}
+      child_group: {members: [child]}
+      son_group: {members: [son]}
+    tax_units: &daca_aunt_tax_units
+      aunt_group: {members: [aunt]}
+      father_group: {members: [father, child]}
+      son_group: {members: [son]}
+    spm_units: &daca_aunt_spm_units
+      aunt_group: {members: [aunt, father, child, son]}
+    households: &daca_aunt_households
+      aunt_group: {members: [aunt, father, child, son], state_code: WA}
+  output:
+    wa_sfa: 0
+
+- name: An aunt with DACA counts her grown son beside a second home
+  period: 2026
+  input:
+    people:
+      <<: *daca_aunt_people
+      head: {age: 40, is_tax_unit_head: true}
+      spouse: {age: 38, is_tax_unit_spouse: true}
+    marital_units:
+      <<: *daca_aunt_marital_units
+      neighbors: {members: [head, spouse]}
+    tax_units:
+      <<: *daca_aunt_tax_units
+      neighbors: {members: [head, spouse]}
+    spm_units:
+      <<: *daca_aunt_spm_units
+      neighbors: {members: [head, spouse]}
+    households:
+      <<: *daca_aunt_households
+      neighbors: {members: [head, spouse], state_code: WA}
+  output:
+    wa_sfa: [0, 0]
+
+- name: Another possible child is 11 years younger than the reporting parent
+  period: 2026
+  input:
+    people:
+      mother: {age: 47, immigration_status: TPS, own_children_in_household: 1}
+      father: {age: 36, immigration_status: UNDOCUMENTED, person_id: 2}
+      child: {age: 8, ssi: 11_928, person_id: 3, parent_1_id: 2}
+      relative: {age: 36, immigration_status: UNDOCUMENTED}
+    marital_units:
+      mother_group: {members: [mother]}
+      father_group: {members: [father]}
+      child_group: {members: [child]}
+      relative_group: {members: [relative]}
+    tax_units:
+      mother_group: {members: [mother]}
+      father_group: {members: [father, child]}
+      relative_group: {members: [relative]}
+    spm_units:
+      mother_group: {members: [mother, father, child, relative]}
+    households:
+      mother_group: {members: [mother, father, child, relative], state_code: WA}
+  output:
+    wa_sfa: 5_400
+
+- name: Another possible child is 12 years younger than the reporting aunt
+  period: 2026
+  input:
+    people:
+      aunt: {age: 47, immigration_status: TPS, own_children_in_household: 1}
+      father: {age: 36, immigration_status: UNDOCUMENTED, person_id: 2}
+      child: {age: 8, ssi: 11_928, person_id: 3, parent_1_id: 2}
+      son: {age: 35, immigration_status: UNDOCUMENTED}
+    marital_units:
+      aunt_group: {members: [aunt]}
+      father_group: {members: [father]}
+      child_group: {members: [child]}
+      son_group: {members: [son]}
+    tax_units:
+      aunt_group: {members: [aunt]}
+      father_group: {members: [father, child]}
+      son_group: {members: [son]}
+    spm_units:
+      aunt_group: {members: [aunt, father, child, son]}
+    households:
+      aunt_group: {members: [aunt, father, child, son], state_code: WA}
+  output:
+    wa_sfa: 0
+
+- name: Another possible child is 13 years younger than the reporting aunt
+  period: 2026
+  input:
+    people:
+      aunt: {age: 47, immigration_status: TPS, own_children_in_household: 1}
+      father: {age: 36, immigration_status: UNDOCUMENTED, person_id: 2}
+      child: {age: 8, ssi: 11_928, person_id: 3, parent_1_id: 2}
+      son: {age: 34, immigration_status: UNDOCUMENTED}
+    marital_units:
+      aunt_group: {members: [aunt]}
+      father_group: {members: [father]}
+      child_group: {members: [child]}
+      son_group: {members: [son]}
+    tax_units:
+      aunt_group: {members: [aunt]}
+      father_group: {members: [father, child]}
+      son_group: {members: [son]}
+    spm_units:
+      aunt_group: {members: [aunt, father, child, son]}
+    households:
+      aunt_group: {members: [aunt, father, child, son], state_code: WA}
+  output:
+    wa_sfa: 0
+
+- name: A child names the head of a return with an entered spouse
+  period: 2026
+  input:
+    people:
+      mother: {age: 32, immigration_status: TPS, is_tax_unit_spouse: true}
+      father: {age: 35, immigration_status: UNDOCUMENTED, person_id: 2, is_tax_unit_head: true}
+      child: {age: 8, ssi: 11_928, person_id: 3, parent_1_id: 2}
+    marital_units:
+      mother_group: {members: [mother]}
+      father_group: {members: [father]}
+      child_group: {members: [child]}
+    tax_units:
+      mother_group: {members: [mother, father, child]}
+    spm_units:
+      mother_group: {members: [mother, father, child]}
+    households:
+      mother_group: {members: [mother, father, child], state_code: WA}
+  output:
+    wa_sfa: 5_400

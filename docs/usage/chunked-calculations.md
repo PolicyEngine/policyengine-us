@@ -88,7 +88,12 @@ claiming-tax-unit links crossing households are also rejected. The SSI spouse
 pairing also tests whether the whole simulation holds a single marital unit, so
 a chunk holding exactly one of several marital units can pair spouses
 differently from the whole file; such partitions are rejected before any chunk
-is built. A file that is a single marital unit is accepted. Custom reform
+is built. A file that is a single marital unit is accepted. The Washington
+property tax exemption (`wa_pte_tax_exempt_social_security`) takes a zero entered
+for `filer_tax_exempt_social_security` or `tax_exempt_social_security` as an
+answer only when the simulation holds one tax unit. If the file stores either
+amount, a chunk holding exactly one of several tax units is rejected in the same
+way. Amounts that the factory itself enters are not checked. Custom reform
 formulas remain the caller's responsibility: cross-household reductions,
 order-dependent random draws and other global dependencies are unsupported.
 These are calculation restrictions, not an assumption that every model variable

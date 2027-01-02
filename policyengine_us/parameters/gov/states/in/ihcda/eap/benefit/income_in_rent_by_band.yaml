@@ -1,0 +1,20 @@
+description: Indiana uses the income band to assign income points when heat is included in rent if this is true under the Energy Assistance Program.
+values:
+  2019-10-01: false
+  2020-10-01: true
+  2024-10-01: false
+metadata:
+  unit: bool
+  period: year
+  label: Indiana EAP income in rent by band
+  reference:
+    - title: Indiana PY2021 EAP Intake and Operations Manual, Section 4.7
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2021.pdf#page=29
+    - title: Indiana PY2022 EAP Intake and Operations Manual, Section 4.7
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2022.pdf#page=29
+    - title: Indiana PY2023 EAP Intake and Operations Manual, Section 4.7
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2023-version-1.0-no-cover.pdf#page=30
+    - title: Indiana PY2024 EAP Intake and Operations Manual, Section 4.7
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2024-version-1.0.pdf#page=30
+    - title: Indiana PY2025 EAP Intake and Operations Manual, Section 8.3
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2025-2024.07.31.pdf#page=62

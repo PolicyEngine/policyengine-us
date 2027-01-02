@@ -1,0 +1,10 @@
+description: Illinois includes the applicant’s and spouse’s children younger than this age in the family under the Child Care Assistance Program.
+values:
+  2026-01-01: 21
+metadata:
+  unit: year
+  period: year
+  label: Illinois CCAP own child age limit
+  reference:
+    - title: IDHS 01.01.02, Family Composition
+      href: https://www.dhs.state.il.us/page.aspx?item=21503

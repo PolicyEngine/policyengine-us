@@ -17,8 +17,7 @@ class ne_liheap_household_size(Variable):
         # DHHS's OBBBA FAQ, Q12, expressly applies those changes to LIHEAP.
         # This is the immigration-status test, not SNAP work/student eligibility.
         # The shared variable applies the SNAP qualified-alien waiting period
-        # and its exceptions; COFA status and case-specific recertification
-        # timing remain gaps.
+        # and its exceptions. It omits case-specific recertification dates.
         # SPM units approximate energy-purchasing units (476 NAC 1-004.09).
         # LIHEAP-specific program violations and residency fraud are unmodeled.
         return add(

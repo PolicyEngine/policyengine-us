@@ -13,6 +13,8 @@ metadata:
       href: https://web.archive.org/web/20250902041737/https://www.mass.gov/doc/parent-fee-chart-fy2025/download
     - title: EEC Financial Assistance Parent Fee Table FY2026
       href: https://www.mass.gov/doc/parent-fee-chart-fy2026/download
+    - title: EEC Financial Assistance Parent Fee Table FY2027, Parent Fee Chart rows 11–13 and 43
+      href: https://www.mass.gov/doc/fy27-parent-fee-chart/download
 # The FY2024 chart (effective 2023-10-01) could not be located; the
 # 2023-10-01 layer carries the FY2025 values.
 # Fee level 1 covers income up to the federal poverty guideline; each
@@ -21,33 +23,44 @@ metadata:
 2:
   2023-10-01: 218
   2025-10-01: 231
+  2026-10-01: 240
 3:
   2023-10-01: 268
   2025-10-01: 283
+  2026-10-01: 294
 4:
   2023-10-01: 317
   2025-10-01: 336
+  2026-10-01: 349
 5:
   2023-10-01: 367
   2025-10-01: 389
+  2026-10-01: 403
 6:
   2023-10-01: 417
   2025-10-01: 442
+  2026-10-01: 458
 7:
   2023-10-01: 412
   2025-10-01: 438
+  2026-10-01: 454
 8:
   2023-10-01: 408
   2025-10-01: 434
+  2026-10-01: 450
 9:
   2023-10-01: 404
   2025-10-01: 430
+  2026-10-01: 446
 10:
   2023-10-01: 400
   2025-10-01: 426
+  2026-10-01: 442
 11:
   2023-10-01: 396
   2025-10-01: 422
+  2026-10-01: 438
 12:
   2023-10-01: 391
   2025-10-01: 418
+  2026-10-01: 434

@@ -13,10 +13,12 @@ class itemized_medical_expenses_applied_exclusion(Variable):
     ]
     documentation = (
         "Filer medical and eligible long-term care premiums excluded by the "
-        "federal subtotal. Supply this amount alongside a caller-supplied "
+        "federal subtotal. Supply the total of both with a caller-supplied "
         "subtotal that already leaves out premiums deducted through the "
         "self-employed health insurance deduction. Allocate it to the filers' "
-        "medical premiums first. States retaining gross paid costs restore "
+        "medical premiums first for federal purposes. From 2025, Idaho uses "
+        "the filers' Form 7206 breakdown to keep the long-term care share "
+        "off health premiums. States retaining gross paid costs restore "
         "the exclusion. A legacy supplied subtotal can include dependents' "
         "medical premiums. Its accompanying exclusion can include their "
         "deducted amounts, which Montana and New Jersey identify as the "

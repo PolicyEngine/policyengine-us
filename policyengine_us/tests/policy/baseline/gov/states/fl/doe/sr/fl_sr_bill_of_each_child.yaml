@@ -1,0 +1,164 @@
+# Miami-Dade, no copay. At 20 days x 12 months the infant center rate
+# gives $55.20 x 240 = $13,248 and age four gives $28 x 240 = $6,720.
+- name: The family home can claim only the balance after the infant center bill
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &mixed
+    people: &pair
+      parent: &worker {age: 34, employment_income: 30000, weekly_hours_worked_before_lsr: 40}
+      infant: &baby {age: 0, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8, pre_subsidy_childcare_expenses: 18000}
+      child: &home {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8, fl_sr_provider_type: LICENSED_FAMILY_CHILD_CARE_HOME}
+    tax_units:
+      family: {members: [parent, infant, child]}
+    spm_units:
+      family: {members: [parent, infant, child], spm_unit_pre_subsidy_childcare_expenses: 22800}
+    households:
+      family: &miami {members: [parent, infant, child], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # 13,248 + min(6,720, 22,800 - 18,000)
+    household_child_care_subsidies: 18048.0000
+
+- name: A parent reports the family charge and a teen has a separate charge
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {<<: *worker, employment_income: 18000, pre_subsidy_childcare_expenses: 8000}
+      child: &center {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      teen: {age: 14, pre_subsidy_childcare_expenses: 500}
+    tax_units:
+      family: {members: [parent, child, teen]}
+    spm_units:
+      family: {members: [parent, child, teen], spm_unit_pre_subsidy_childcare_expenses: 8500}
+    households:
+      family: {<<: *miami, members: [parent, child, teen]}
+  output:
+    # min(6,720, 8,500 - 500)
+    household_child_care_subsidies: 6720.0000
+
+- name: Only the three teens share the bill
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &teens
+    people: &excluded
+      parent: &adult {<<: *worker, employment_income: 18000}
+      child: {<<: *center, shares_childcare_bill: false}
+      oldest: {age: 16, shares_childcare_bill: true, pre_subsidy_childcare_expenses: 3000}
+      middle: {age: 15, shares_childcare_bill: true}
+      youngest: {age: 14, shares_childcare_bill: true}
+    tax_units:
+      family: &tax {members: [parent, child, oldest, middle, youngest]}
+    spm_units:
+      family: &bill {<<: *tax, spm_unit_pre_subsidy_childcare_expenses: 9000}
+    households:
+      family: &house {<<: *miami, members: [parent, child, oldest, middle, youngest]}
+  output:
+    # None of the $9,000 pays for covered care.
+    household_child_care_subsidies: 0.0000
+    childcare_expenses: 9000.0000
+
+- name: The four-year-old shares with only the teen charged 3000
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *teens
+    people:
+      <<: *excluded
+      child: {<<: *center, shares_childcare_bill: true}
+      middle: {age: 15, shares_childcare_bill: false}
+      youngest: {age: 14, shares_childcare_bill: false}
+  output:
+    # min(6,720, 9,000 - 3,000)
+    household_child_care_subsidies: 6000.0000
+
+- name: Both children use the center rate
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *mixed
+    people: {<<: *pair, child: *center}
+  output:
+    # min(22,800, 13,248 + 6,720)
+    household_child_care_subsidies: 19968.0000
+
+- name: Both provider charges are entered
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *mixed
+    people:
+      <<: *pair
+      child: {<<: *home, pre_subsidy_childcare_expenses: 4800}
+  output:
+    # min(18,000, 13,248) + min(4,800, 6,720)
+    household_child_care_subsidies: 18048.0000
+
+- name: Two missing charges leave the provider split unknown
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *pair
+      third: {<<: *center, age: 3}
+    tax_units:
+      family: {members: [parent, infant, child, third]}
+    spm_units:
+      family: {members: [parent, infant, child, third], spm_unit_pre_subsidy_childcare_expenses: 22800}
+    households:
+      family: {<<: *miami, members: [parent, infant, child, third]}
+  output:
+    # min(22,800, 13,248 + 6,720 + 30 x 240)
+    household_child_care_subsidies: 22800.0000
+
+- name: The infant charge exceeds the unit bill
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *mixed
+    spm_units:
+      family: {members: [parent, infant, child], spm_unit_pre_subsidy_childcare_expenses: 15000}
+  output:
+    # min(15,000, 13,248 + 6,720)
+    household_child_care_subsidies: 15000.0000
+
+- name: Explicit shares do not exclude a child in the next household
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *excluded
+      worker: *adult
+      preschooler: *center
+    tax_units:
+      family: *tax
+      other: &other_tax {members: [worker, preschooler]}
+    spm_units:
+      family: *bill
+      other: &other_bill {<<: *other_tax, spm_unit_pre_subsidy_childcare_expenses: 12000}
+    households:
+      family: *house
+      other: &other_house {<<: *miami, members: [worker, preschooler]}
+  output:
+    # Teens only, then min(12,000, 6,720).
+    household_child_care_subsidies: [0.0000, 6720.0000]
+
+- name: Explicit shares do not exclude a child in the preceding household
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      worker: *adult
+      preschooler: *center
+      <<: *excluded
+    tax_units:
+      other: *other_tax
+      family: *tax
+    spm_units:
+      other: *other_bill
+      family: *bill
+    households:
+      other: *other_house
+      family: *house
+  output:
+    # min(12,000, 6,720), then teens only.
+    household_child_care_subsidies: [6720.0000, 0.0000]

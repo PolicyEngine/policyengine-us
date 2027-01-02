@@ -6,5 +6,7 @@ metadata:
   period: year
   label: Michigan Healthy Michigan Plan contribution rate
   reference:
+    - title: 2018 Michigan Public Act 208, MCL 400.105d(1)(e)
+      href: https://www.legislature.mi.gov/documents/2017-2018/publicact/htm/2018-PA-0208.htm
     - title: Healthy Michigan Plan Waiver Amendment Request | IV. MI Health Account; B. Cost Sharing Requirements; 1. Account Contributions
       href: https://www.medicaid.gov/Medicaid-CHIP-Program-Information/By-Topics/Waivers/1115/downloads/mi/Healthy-Michigan/mi-healthy-michigan-waiver-amend-req-11082013.pdf#page=13

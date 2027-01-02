@@ -1,0 +1,13 @@
+description: Nebraska pays this multiple of the hourly rate for in-home overtime under the Child Care Subsidy program.
+values:
+  2024-01-01: 1.5
+
+metadata:
+  unit: /1
+  period: year
+  label: Nebraska Child Care Subsidy in-home overtime multiplier
+  reference:
+    - title: Nebraska DHHS Title 392 Guidance, 392 NAC 4-002.04(A)
+      href: https://dhhs.ne.gov/Guidance%20Docs/Title%20392%20-%20Child%20Care%20Subsidy.pdf#page=11
+    - title: 29 U.S.C. § 207(a) and (l)
+      href: https://www.law.cornell.edu/uscode/text/29/207

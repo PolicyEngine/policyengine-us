@@ -1,0 +1,240 @@
+# 2024 to 2026 Virginia Schedule A, line by line:
+# https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2026/schedule-2026.pdf
+# Lines 4 (medical), 14 (gifts) and 15 (casualty losses) use the Conformity
+# Worksheet's income, line 5a holds the elected tax up to the SALT cap, and
+# lines 5b and 5c hold real and personal property taxes without a cap. Above
+# the line 17 threshold, the Limited Itemized Deduction Worksheet applies.
+
+- name: 2026 limited worksheet takes Virginia's medical deduction and keeps the sales tax
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 35, employment_income: 400_000, other_medical_expenses: 60_000, real_estate_taxes: 24_000}
+    households:
+      home: {members: [filer], state_code: VA}
+    tax_units:
+      return:
+        members: [filer]
+        state_withheld_income_tax: 5_000
+        local_income_tax: 0
+        state_sales_tax: 11_000
+        local_sales_tax: 0
+  output:
+    # Federal: 60,000 - 7.5% x 400,000 = 30,000.
+    medical_expense_deduction: 30_000
+    # Line 4: 60,000 - 10% x 400,000 = 20,000.
+    va_medical_expense_deduction: 20_000
+    # Worksheet line 1: 20,000 + 11,000 + 24,000 = 55,000; line 2: 20,000;
+    # line 3: 35,000; line 4: 28,000; line 8: 3% x (400,000 - 340,750) =
+    # 1,777.50; line 9: 1,777.50; line 12a: 53,222.50. Schedule A line 18 is
+    # zero for a filer who deducts sales tax.
+    va_itemized_deductions: 53_222.50
+
+- name: 2026 limited worksheet takes Virginia's medical deduction and removes the income tax
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 35, employment_income: 400_000, other_medical_expenses: 60_000, real_estate_taxes: 24_000}
+    households:
+      home: {members: [filer], state_code: VA}
+    tax_units:
+      return:
+        members: [filer]
+        state_withheld_income_tax: 11_000
+        local_income_tax: 0
+        state_sales_tax: 5_000
+        local_sales_tax: 0
+  output:
+    # Line 9 as above: 1,777.50. Line 11: 1,777.50 / 35,000 = .0508 -> .051.
+    # Line 15: 11,000 x .949 = 10,439. Line 19: 53,222.50 - 10,439.
+    va_itemized_deductions: 42_783.50
+
+- name: 2026 limited worksheet leaves a medical deduction alone whole
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 35, employment_income: 400_000, other_medical_expenses: 60_000}
+    households:
+      home: {members: [filer], state_code: VA}
+    tax_units:
+      return:
+        members: [filer]
+        state_withheld_income_tax: 0
+        local_income_tax: 0
+        state_sales_tax: 0
+        local_sales_tax: 0
+  output:
+    # Worksheet lines 1 and 2 are both 20,000, so line 3 is zero and the
+    # limitation does not apply.
+    va_itemized_deductions: 20_000
+
+- name: 2026 limited worksheet takes the gift ceiling and floor at conformity income
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      filer: {age: 35, employment_income: 380_000, charitable_cash_donations: 240_000, real_estate_taxes: 2_000}
+    households:
+      home: {members: [filer], state_code: VA}
+    tax_units:
+      return:
+        members: [filer]
+        va_conformity_addition: 20_000
+        state_withheld_income_tax: 5_000
+        local_income_tax: 0
+        state_sales_tax: 6_000
+        local_sales_tax: 0
+  output:
+    # Conformity income: 380,000 + 20,000 = 400,000. Line 14: 240,000 is the
+    # 60% ceiling, less 0.5% x 400,000 = 2,000.
+    va_charitable_deduction: 238_000
+    # Line 1: 238,000 + 2,000 + 6,000 = 246,000. Line 9: 1,777.50.
+    va_itemized_deductions: 244_222.50
+
+- name: 2026 limited worksheet takes the casualty floor at conformity income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 35, employment_income: 380_000, charitable_cash_donations: 24_000, real_estate_taxes: 2_000}
+    households:
+      home: {members: [filer], state_code: VA}
+    tax_units:
+      return:
+        members: [filer]
+        va_conformity_addition: 20_000
+        casualty_loss_deduction: 4_800
+        state_withheld_income_tax: 6_000
+        local_income_tax: 0
+        state_sales_tax: 0
+        local_sales_tax: 0
+  output:
+    # Losses: 4,800 + 10% x 380,000 = 42,800. Line 15: 42,800 - 10% x 400,000.
+    va_casualty_loss_deduction: 2_800
+    # Line 14: 24,000 - 0.5% x 400,000 = 22,000. Line 1: 22,000 + 2,800 +
+    # 2,000 + 6,000 = 32,800; line 2: 2,800; line 3: 30,000. Line 9: 1,777.50;
+    # line 11: .05925 -> .059; line 15: 6,000 x .941 = 5,646. Line 19:
+    # 32,800 - 1,777.50 - 5,646.
+    va_itemized_deductions: 25_376.50
+
+- name: Virginia deducts personal property taxes on line 5c
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 42, employment_income: 100_000, other_medical_expenses: 15_000, charitable_cash_donations: 19_000}
+    households:
+      home: {members: [filer], state_code: VA}
+    tax_units:
+      return:
+        members: [filer]
+        personal_property_taxes: 2_500
+        state_withheld_income_tax: 3_000
+        local_income_tax: 0
+        state_sales_tax: 0
+        local_sales_tax: 0
+  output:
+    # Line 4: 15,000 - 10,000 = 5,000. Line 5c: 2,500. Line 14: 19,000.
+    # Lines 5a and 18 cancel.
+    va_itemized_deductions: 26_500
+
+- name: Virginia applies no SALT cap to lines 5b and 5c
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 42, employment_income: 100_000, real_estate_taxes: 12_000}
+    households:
+      home: {members: [filer], state_code: VA}
+    tax_units:
+      return:
+        members: [filer]
+        personal_property_taxes: 3_000
+        state_and_local_tax_election: SALES_TAX
+        state_withheld_income_tax: 5_000
+        local_income_tax: 0
+        state_sales_tax: 2_000
+        local_sales_tax: 0
+  output:
+    # The federal deduction stops at the 10,000 cap.
+    salt_deduction: 10_000
+    # Lines 5a, 5b and 5c: 2,000 + 12,000 + 3,000.
+    va_itemized_deductions: 17_000
+
+- name: Virginia's limited worksheet includes line 5c
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 42, employment_income: 400_000, real_estate_taxes: 20_000}
+    households:
+      home: {members: [filer], state_code: VA}
+    tax_units:
+      return:
+        members: [filer]
+        personal_property_taxes: 5_000
+        state_withheld_income_tax: 10_000
+        local_income_tax: 0
+        state_sales_tax: 0
+        local_sales_tax: 0
+  output:
+    # Lines 1 and 3: 10,000 + 20,000 + 5,000 = 35,000. Line 9: 3% x (400,000 -
+    # 332,700) = 2,019. Line 11: .0577 -> .058. Line 15: 10,000 x .942 =
+    # 9,420. Line 19: 35,000 - 2,019 - 9,420.
+    va_itemized_deductions: 23_561
+
+- name: Blank entries typed as zero change nothing
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 35, employment_income: 400_000, other_medical_expenses: 60_000, real_estate_taxes: 24_000}
+    households:
+      home: {members: [filer], state_code: VA}
+    tax_units:
+      return:
+        members: [filer]
+        state_and_local_tax_election: NOT_REPORTED
+        va_conformity_addition: 0
+        va_conformity_subtraction: 0
+        personal_property_taxes: 0
+        state_withheld_income_tax: 5_000
+        local_income_tax: 0
+        state_sales_tax: 11_000
+        local_sales_tax: 0
+  output:
+    # The first case of this file without the four entries.
+    va_itemized_deductions: 53_222.50
+
+- name: A conformity addition can take the whole casualty deduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: VA
+    filing_status: SINGLE
+    adjusted_gross_income: 100_000
+    va_conformity_addition: 20_000
+    casualty_loss_deduction: 1_000
+    state_and_local_sales_or_income_tax: 0
+  output:
+    # Losses: 1,000 + 10% x 100,000 = 11,000, below 10% x 120,000 = 12,000.
+    va_casualty_loss_deduction: 0
+    va_itemized_deductions: 0
+
+- name: Gifts have a zero ceiling when conformity income is negative
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: VA
+    filing_status: SINGLE
+    adjusted_gross_income: 5_000
+    va_conformity_subtraction: 10_000
+    charitable_cash_donations: 1_000
+    state_and_local_sales_or_income_tax: 0
+  output:
+    # Conformity income: 5,000 - 10,000 = -5,000, so the ceiling is zero.
+    va_charitable_deduction: 0
+    va_itemized_deductions: 0

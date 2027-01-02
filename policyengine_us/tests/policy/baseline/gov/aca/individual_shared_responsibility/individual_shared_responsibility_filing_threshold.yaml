@@ -1,0 +1,102 @@
+- name: SINGLE in 2017
+  # 6350 + 1 * 4050
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    filing_status: SINGLE
+  output:
+    individual_shared_responsibility_filing_threshold: 10400
+
+- name: HEAD_OF_HOUSEHOLD in 2017
+  # 9350 + 1 * 4050
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    filing_status: HEAD_OF_HOUSEHOLD
+  output:
+    individual_shared_responsibility_filing_threshold: 13400
+
+- name: JOINT in 2017
+  # 12700 + 2 * 4050
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    filing_status: JOINT
+  output:
+    individual_shared_responsibility_filing_threshold: 20800
+
+- name: SEPARATE in 2017
+  # Only the personal exemption.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    filing_status: SEPARATE
+  output:
+    individual_shared_responsibility_filing_threshold: 4050
+
+- name: SINGLE in 2018
+  # 12000 + 1 * 0
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    filing_status: SINGLE
+  output:
+    individual_shared_responsibility_filing_threshold: 12000
+
+- name: HEAD_OF_HOUSEHOLD in 2018
+  # 18000 + 1 * 0
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    filing_status: HEAD_OF_HOUSEHOLD
+  output:
+    individual_shared_responsibility_filing_threshold: 18000
+
+- name: JOINT in 2018
+  # 24000 + 2 * 0
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    filing_status: JOINT
+  output:
+    individual_shared_responsibility_filing_threshold: 24000
+
+- name: SEPARATE in 2018
+  # Only the personal exemption.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    filing_status: SEPARATE
+  output:
+    individual_shared_responsibility_filing_threshold: 0
+
+- name: Both spouses aged 65
+  # 24000 + 2 * 1300. Blindness adds nothing.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 65
+        employment_income_before_lsr: 30000
+        lacks_required_health_coverage: true
+      spouse:
+        age: 65
+        lacks_required_health_coverage: true
+    tax_units:
+      family:
+        members: [head, spouse]
+        blind_head: true
+    households:
+      home:
+        members: [head, spouse]
+  output:
+    individual_shared_responsibility_filing_threshold: 26600

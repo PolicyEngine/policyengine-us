@@ -1,0 +1,14 @@
+description: These states waive the immigration status requirement for buying a Marketplace plan under section 1332 of the Affordable Care Act.
+values:
+  2014-01-01: []
+  2024-01-01: [WA]
+  2029-01-01: []
+metadata:
+  unit: list
+  period: year
+  label: States with a Marketplace immigration waiver
+  reference:
+    - title: Washington section 1332 waiver approval and specific terms and conditions
+      href: https://www.cms.gov/files/document/1332-wa-approval-letter-stcs.pdf
+    - title: Washington Healthplanfinder coverage for immigrants
+      href: https://www.wahealthplanfinder.org/us/en/health-coverage/who-can-sign-up/immigrants.html

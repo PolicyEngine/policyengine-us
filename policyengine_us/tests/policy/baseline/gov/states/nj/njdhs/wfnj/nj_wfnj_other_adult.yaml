@@ -1,0 +1,1389 @@
+- name: Support paid by the mother
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, pension_income: 3600, child_support_expense: 1608}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 12 x (425 - 300 + 134).
+  output: {nj_wfnj: 3108}
+
+- name: Sister with a pension equal to the size difference
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, pension_income: 3600, child_support_expense: 1200}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12, pension_income: 1608}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 12 x (425 - 300 + 100).
+  output: {nj_wfnj: 2700}
+
+- name: Full time wages
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, employment_income_before_lsr: 10800, weekly_hours_worked_before_lsr: 40,
+        child_support_expense: 1200}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 900 - 100 exceeds 638.
+  output: {nj_wfnj: 0}
+
+- name: Part time wages
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, employment_income_before_lsr: 10800, weekly_hours_worked_before_lsr: 4,
+        child_support_expense: 1200}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 900 - 100 exceeds 638 even at four hours.
+  output: {nj_wfnj: 0}
+
+- name: Both sisters earn wages
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, employment_income_before_lsr: 9600, weekly_hours_worked_before_lsr: 40,
+        child_support_expense: 1200}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12, employment_income_before_lsr: 1200, weekly_hours_worked_before_lsr: 4}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 800 - 100 exceeds 638.
+  output: {nj_wfnj: 0}
+
+- name: Pupil with wages
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, employment_income_before_lsr: 7200, weekly_hours_worked_before_lsr: 40,
+        child_support_expense: 6000}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12, pension_income: 2400}
+      child1: {age: 16, person_id: 3, parent_1_id: 1, parent_2_id: 20, employment_income_before_lsr: 3600, weekly_hours_worked_before_lsr: 10,
+        is_in_secondary_school: true}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # Pupil exempt, 300 - 500 below zero, 12 x 425.
+  output: {nj_wfnj: 5100}
+
+- name: Sister with a pension
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12, pension_income: 3600}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # Two members, no deeming, 12 x 425.
+  output:
+    nj_wfnj: 5100
+    nj_wfnj_eligible_unit_size: {2026-01: 2}
+    nj_wfnj_deemed_income: {2026-01: 0}
+
+- name: Sister on SSI
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12, receives_ssi: true, social_security: 3600}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # No Social Security deemed, 12 x 425.
+  output: {nj_wfnj: 5100}
+
+- name: No income
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 12 x 425.
+  output: {nj_wfnj: 5100}
+
+- name: Hours from profit
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, self_employment_income_before_lsr: 4800, weekly_hours_worked_before_lsr: 30}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 400 monthly gives 12.7 hours, 425 + 11 x 225.
+  output: {nj_wfnj: 2900}
+
+- name: Partner pays support
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12}
+      partner: {age: 35, person_id: 2, is_unmarried_partner_of_household_head: true, employment_income_before_lsr: 7200,
+        weekly_hours_worked_before_lsr: 30, child_support_expense: 3000}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, partner, child1]
+        state_code: NJ
+  # Partner wages and support excluded, 12 x 425.
+  output: {nj_wfnj: 5100}
+
+- name: Partner with a pension
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, pension_income: 3600, child_support_expense: 1200}
+      partner: {age: 35, person_id: 2, is_unmarried_partner_of_household_head: true, pension_income: 1608}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, partner, child1]
+        state_code: NJ
+  # 12 x (425 - 300 + 100).
+  output: {nj_wfnj: 2700}
+
+- name: Partner support cannot offset the pension
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, pension_income: 5160}
+      partner: {age: 35, person_id: 2, is_unmarried_partner_of_household_head: true, employment_income_before_lsr: 18000,
+        weekly_hours_worked_before_lsr: 40, child_support_expense: 14400}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, partner, child1]
+        state_code: NJ
+  # 430 exceeds 425.
+  output: {nj_wfnj: 0}
+
+- name: Six children and a partner
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12}
+      partner: {age: 35, person_id: 2, is_unmarried_partner_of_household_head: true, employment_income_before_lsr: 10800,
+        weekly_hours_worked_before_lsr: 4, child_support_expense: 1608}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+      child2: {age: 6, person_id: 4, parent_1_id: 1, parent_2_id: 20}
+      child3: {age: 6, person_id: 5, parent_1_id: 1, parent_2_id: 20}
+      child4: {age: 6, person_id: 6, parent_1_id: 1, parent_2_id: 20}
+      child5: {age: 6, person_id: 7, parent_1_id: 1, parent_2_id: 20}
+      child6: {age: 6, person_id: 8, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, partner, child1, child2, child3, child4, child5, child6]
+        state_code: NJ
+  # Seven members, 12 x 894.
+  output: {nj_wfnj: 10728}
+
+- name: Pension at the seven person limit
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, pension_income: 10728}
+      partner: {age: 35, person_id: 2, is_unmarried_partner_of_household_head: true, employment_income_before_lsr: 24000,
+        weekly_hours_worked_before_lsr: 40, child_support_expense: 22800}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+      child2: {age: 6, person_id: 4, parent_1_id: 1, parent_2_id: 20}
+      child3: {age: 6, person_id: 5, parent_1_id: 1, parent_2_id: 20}
+      child4: {age: 6, person_id: 6, parent_1_id: 1, parent_2_id: 20}
+      child5: {age: 6, person_id: 7, parent_1_id: 1, parent_2_id: 20}
+      child6: {age: 6, person_id: 8, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, partner, child1, child2, child3, child4, child5, child6]
+        state_code: NJ
+  # 894 - 894.
+  output: {nj_wfnj: 0}
+
+- name: Grandmother with a pension
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12}
+      grandmother: {age: 58, person_id: 11, pension_income: 6000}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, grandmother, child1]
+        state_code: NJ
+  # 12 x 425.
+  output: {nj_wfnj: 5100}
+
+- name: Grandmother on SSI
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, pension_income: 3600, child_support_expense: 1608}
+      grandmother: {age: 58, person_id: 11, receives_ssi: true, social_security: 3600}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, grandmother, child1]
+        state_code: NJ
+  # Two members, no deeming, 12 x (425 - 300 + 134).
+  output:
+    nj_wfnj: 3108
+    nj_wfnj_eligible_unit_size: {2026-01: 2}
+    nj_wfnj_deemed_income: {2026-01: 0}
+
+- name: Both parents and the paternal aunt
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 51, parent_2_id: 52}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+      father: {age: 36, person_id: 20, parent_1_id: 11, parent_2_id: 12}
+    households:
+      home:
+        members: [mother, sister, child1, father]
+        state_code: NJ
+  # Three members, 12 x 559.
+  output: {nj_wfnj: 6708}
+
+- name: Separate savings
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, bank_account_assets: 1500}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12, bank_account_assets: 1000}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 1500 within 2000, 12 x 425.
+  output: {nj_wfnj: 5100}
+
+- name: Annual pension of 5088
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, pension_income: 5088, child_support_expense: 1608}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 12 x 425 + 1608 - 5088, floored at zero.
+  output: {nj_wfnj: 1620}
+
+- name: Annual pension of 5100
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, pension_income: 5100, child_support_expense: 1608}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 12 x 425 + 1608 - 5100, floored at zero.
+  output: {nj_wfnj: 1608}
+
+- name: Annual pension of 5112
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, pension_income: 5112, child_support_expense: 1608}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 12 x 425 + 1608 - 5112, floored at zero.
+  output: {nj_wfnj: 1596}
+
+- name: Annual pension of 6696
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, pension_income: 6696, child_support_expense: 1608}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 12 x 425 + 1608 - 6696, floored at zero.
+  output: {nj_wfnj: 12}
+
+- name: Annual pension of 6708
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, pension_income: 6708, child_support_expense: 1608}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 12 x 425 + 1608 - 6708, floored at zero.
+  output: {nj_wfnj: 0}
+
+- name: Annual pension of 6720
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, pension_income: 6720, child_support_expense: 1608}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 12 x 425 + 1608 - 6720, floored at zero.
+  output: {nj_wfnj: 0}
+
+- name: Annual pension of 6707.99
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, pension_income: 6707.99, child_support_expense: 1608}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 12 x 425 + 1608 - 6707.99, floored at zero.
+  output: {nj_wfnj: 0.01}
+  absolute_error_margin: 0.004
+
+- name: Annual pension of 6708.01
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, pension_income: 6708.01, child_support_expense: 1608}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 12 x 425 + 1608 - 6708.01, floored at zero.
+  output: {nj_wfnj: 0}
+  absolute_error_margin: 0.004
+
+- name: Annual wages of 7655.99
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, employment_income_before_lsr: 7655.99, weekly_hours_worked_before_lsr: 40}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # At most 638 monthly gives 425 + 6 x 265.50 + 5 x 106 to the dollar, otherwise zero.
+  output: {nj_wfnj: 2548}
+  absolute_error_margin: 0.004
+
+- name: Annual wages of 7656
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, employment_income_before_lsr: 7656, weekly_hours_worked_before_lsr: 40}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # At most 638 monthly gives 425 + 6 x 265.50 + 5 x 106 to the dollar, otherwise zero.
+  output: {nj_wfnj: 2548}
+
+- name: Annual wages of 7656.01
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, employment_income_before_lsr: 7656.01, weekly_hours_worked_before_lsr: 40}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # At most 638 monthly gives 425 + 6 x 265.50 + 5 x 106 to the dollar, otherwise zero.
+  output: {nj_wfnj: 0}
+  absolute_error_margin: 0.004
+
+- name: Mother savings of 1999.99
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, bank_account_assets: 1999.99}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12, bank_account_assets: 1000}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 12 x 425 through 2000, then zero.
+  output: {nj_wfnj: 5100}
+  absolute_error_margin: 0.004
+
+- name: Mother savings of 2000
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, bank_account_assets: 2000}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12, bank_account_assets: 1000}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 12 x 425 through 2000, then zero.
+  output: {nj_wfnj: 5100}
+
+- name: Mother savings of 2000.01
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, bank_account_assets: 2000.01}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12, bank_account_assets: 1000}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 12 x 425 through 2000, then zero.
+  output: {nj_wfnj: 0}
+  absolute_error_margin: 0.004
+
+- name: Sister aged 44
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, pension_income: 3600, child_support_expense: 1608}
+      sister: {age: 44, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 12 x (425 - 166).
+  output: {nj_wfnj: 3108}
+
+- name: Sister aged 45
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, pension_income: 3600, child_support_expense: 1608}
+      sister: {age: 45, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 12 x (425 - 166).
+  output: {nj_wfnj: 3108}
+
+- name: Support in 2015-01
+  period: 2015
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, pension_income: 3600, child_support_expense: 1608}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 322 - 166.
+  output:
+    nj_wfnj: {2015-01: 156}
+
+- name: Support in 2019-06
+  period: 2019
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, pension_income: 3600, child_support_expense: 1608}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 354 - 166.
+  output:
+    nj_wfnj: {2019-06: 188}
+
+- name: Support in 2019-07
+  period: 2019
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, pension_income: 3600, child_support_expense: 1608}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 425 - 166.
+  output:
+    nj_wfnj: {2019-07: 259}
+
+- name: Married adults in example 1
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, pension_income: 3600, child_support_expense: 1608}
+      spouse: {age: 31, person_id: 2, parent_1_id: 21, parent_2_id: 22}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, spouse, child1]
+        state_code: NJ
+    marital_units:
+      unit0:
+        members: [mother, spouse]
+      unit1:
+        members: [child1]
+  # 12 x (559 - 166).
+  output: {nj_wfnj: 4716}
+
+- name: Different parent ids without marital units
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, pension_income: 3600, child_support_expense: 1608}
+      spouse: {age: 31, person_id: 2, parent_1_id: 21, parent_2_id: 22}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, spouse, child1]
+        state_code: NJ
+  # 12 x (559 - 166).
+  output: {nj_wfnj: 4716}
+
+- name: Married adults in example 3
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, employment_income_before_lsr: 10800, weekly_hours_worked_before_lsr: 40,
+        child_support_expense: 1200}
+      spouse: {age: 31, person_id: 2, parent_1_id: 21, parent_2_id: 22}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, spouse, child1]
+        state_code: NJ
+    marital_units:
+      unit0:
+        members: [mother, spouse]
+      unit1:
+        members: [child1]
+  # 559 + 6 x 434 + 5 x 209.
+  output: {nj_wfnj: 4208}
+
+- name: Married adults in example 5
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, employment_income_before_lsr: 9600, weekly_hours_worked_before_lsr: 40,
+        child_support_expense: 1200}
+      spouse: {age: 31, person_id: 2, parent_1_id: 21, parent_2_id: 22, employment_income_before_lsr: 1200, weekly_hours_worked_before_lsr: 4}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, spouse, child1]
+        state_code: NJ
+    marital_units:
+      unit0:
+        members: [mother, spouse]
+      unit1:
+        members: [child1]
+  # 559 + 6 x 409 + 5 x 209.
+  output: {nj_wfnj: 4058}
+
+- name: Sister without links
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, pension_income: 3600, child_support_expense: 1608}
+      sister: {age: 31, person_id: 2, parent_1_id: 0, parent_2_id: 0}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 12 x (559 - 166).
+  output: {nj_wfnj: 4716}
+
+- name: Entered marriage overrides shared ids
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, pension_income: 3600, child_support_expense: 1608}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+    marital_units:
+      unit0:
+        members: [mother, sister]
+      unit1:
+        members: [child1]
+  # 12 x (559 - 166).
+  output: {nj_wfnj: 4716}
+
+- name: No partner flag
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12}
+      partner: {age: 35, person_id: 2, employment_income_before_lsr: 7200, weekly_hours_worked_before_lsr: 30, child_support_expense: 3000}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, partner, child1]
+        state_code: NJ
+  # 7 x 559 + 5 x (559 - 300 + 250).
+  output: {nj_wfnj: 6458}
+
+- name: Incomplete child links
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12}
+      partner: {age: 35, person_id: 2, is_unmarried_partner_of_household_head: true, employment_income_before_lsr: 7200,
+        weekly_hours_worked_before_lsr: 30, child_support_expense: 3000}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 0}
+    households:
+      home:
+        members: [mother, partner, child1]
+        state_code: NJ
+  # 7 x 559 + 5 x (559 - 300 + 250).
+  output: {nj_wfnj: 6458}
+
+- name: Partner is the father
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12}
+      partner: {age: 35, person_id: 2, is_unmarried_partner_of_household_head: true, employment_income_before_lsr: 7200,
+        weekly_hours_worked_before_lsr: 30, child_support_expense: 3000}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    households:
+      home:
+        members: [mother, partner, child1]
+        state_code: NJ
+  # 7 x 559 + 5 x (559 - 300 + 250).
+  output: {nj_wfnj: 6458}
+
+- name: Both sisters have children
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+      child2: {age: 4, person_id: 4, parent_1_id: 2}
+    households:
+      home:
+        members: [mother, sister, child1, child2]
+        state_code: NJ
+  # 12 x 644.
+  output: {nj_wfnj: 7728}
+
+- name: Support received by the sister
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12, child_support_received: 1200}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 100 monthly disregarded, 12 x 559.
+  output: {nj_wfnj: 6708}
+
+- name: Grown son
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12}
+      sister: {age: 20, person_id: 2, parent_1_id: 1, parent_2_id: 20}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 12 x 559.
+  output: {nj_wfnj: 6708}
+
+- name: Unidentified roommate
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+      roommate: {age: 25}
+    households:
+      home:
+        members: [mother, sister, child1, roommate]
+        state_code: NJ
+  # 12 x 644.
+  output: {nj_wfnj: 7728}
+
+- name: Mother on SSI
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, receives_ssi: true}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 12 x 425.
+  output: {nj_wfnj: 5100}
+
+- name: Permanent resident mother
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 10}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # After the wait, 2.7(a)1ii excludes the sister. 12 x 425.
+  output: {nj_wfnj: 5100}
+
+- name: Grandmother raising the child
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12}
+      grandmother: {age: 58, person_id: 11, is_grandparent_raising_grandchild: true}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, grandmother, child1]
+        state_code: NJ
+  # 12 x 559.
+  output: {nj_wfnj: 6708}
+
+- name: Only total savings known
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+    spm_units:
+      family:
+        members: [mother, sister, child1]
+        spm_unit_cash_assets: 2500
+  # 2500 exceeds 2000.
+  output: {nj_wfnj: 0}
+
+- name: Missing hours with support
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, employment_income_before_lsr: 7200, child_support_expense: 3600}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 559 + 6 x 409 + 5 x 259.
+  output: {nj_wfnj: 4308}
+
+- name: Pregnancy without children
+  period: 2026
+  input:
+    people:
+      mother: {age: 30, person_id: 1, parent_1_id: 11, parent_2_id: 12, is_pregnant: true}
+      sister: {age: 28, person_id: 2, parent_1_id: 11, parent_2_id: 12, receives_ssi: true, social_security: 2172}
+    households:
+      home:
+        members: [mother, sister]
+        state_code: NJ
+  # 12 x (214 - 181).
+  output: {nj_wfnj: 396}
+
+- name: Ages wages and rent only
+  period: 2026
+  input:
+    people:
+      mother: {employment_income_before_lsr: 6000, age: 33, rent: 12000}
+      child: {age: 6}
+    households:
+      home:
+        members: [mother, child]
+        state_code: NJ
+  # 425 + 6 x 300 + 5 x 175.
+  output: {nj_wfnj: 3100}
+
+- name: Missing hours without support
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, employment_income_before_lsr: 7200}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 425 + 6 x 409 + 5 x 125.
+  output:
+    nj_wfnj: {2026: 3504, 2026-01: 425, 2026-02: 409, 2026-07: 409, 2026-08: 125, 2026-12: 125}
+    nj_wfnj_family_settled: {2026-01: true, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false,
+      2026-07: false, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+
+- name: Entered full time hours
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, employment_income_before_lsr: 7200, weekly_hours_worked_before_lsr: 40}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 425 + 6 x 275 + 5 x 125.
+  output: {nj_wfnj: 2700}
+
+- name: Pregnant sister and part time student
+  period: 2026
+  input:
+    people:
+      mother: {age: 40, person_id: 1, parent_1_id: 11, parent_2_id: 12}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12, is_pregnant: true}
+      child1: {age: 18, person_id: 3, parent_1_id: 1, parent_2_id: 20, is_in_secondary_school: true, is_full_time_student: false}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # No eligible child or pregnancy in the unit.
+  output: {nj_wfnj: 0}
+
+- name: Separate units for support paid by the mother
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, pension_income: 3600, child_support_expense: 1608}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+    marital_units:
+      unit0:
+        members: [mother]
+      unit1:
+        members: [sister]
+      unit2:
+        members: [child1]
+    spm_units:
+      family:
+        members: [mother, child1]
+      other:
+        members: [sister]
+    tax_units:
+      family:
+        members: [mother, child1]
+      other:
+        members: [sister]
+  # 12 x (425 - 300 + 134).
+  output:
+    nj_wfnj: [3108, 0]
+
+- name: Separate units for sister with a pension
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12, pension_income: 3600}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+    marital_units:
+      unit0:
+        members: [mother]
+      unit1:
+        members: [sister]
+      unit2:
+        members: [child1]
+    spm_units:
+      family:
+        members: [mother, child1]
+      other:
+        members: [sister]
+    tax_units:
+      family:
+        members: [mother, child1]
+      other:
+        members: [sister]
+  # Two members, no deeming, 12 x 425.
+  output:
+    nj_wfnj: [5100, 0]
+
+- name: Separate units for partner pays support
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12}
+      partner: {age: 35, person_id: 2, is_unmarried_partner_of_household_head: true, employment_income_before_lsr: 7200,
+        weekly_hours_worked_before_lsr: 30, child_support_expense: 3000}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, partner, child1]
+        state_code: NJ
+    marital_units:
+      unit0:
+        members: [mother]
+      unit1:
+        members: [partner]
+      unit2:
+        members: [child1]
+    spm_units:
+      family:
+        members: [mother, child1]
+      other:
+        members: [partner]
+    tax_units:
+      family:
+        members: [mother, child1]
+      other:
+        members: [partner]
+  # Partner wages and support excluded, 12 x 425.
+  output:
+    nj_wfnj: [5100, 0]
+
+- name: Separate units for grandmother with a pension
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12}
+      grandmother: {age: 58, person_id: 11, pension_income: 6000}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, grandmother, child1]
+        state_code: NJ
+    marital_units:
+      unit0:
+        members: [mother]
+      unit1:
+        members: [grandmother]
+      unit2:
+        members: [child1]
+    spm_units:
+      family:
+        members: [mother, child1]
+      other:
+        members: [grandmother]
+    tax_units:
+      family:
+        members: [mother, child1]
+      other:
+        members: [grandmother]
+  # 12 x 425.
+  output:
+    nj_wfnj: [5100, 0]
+
+- name: Default entries in example 1 without child counts
+  period: 2026
+  input:
+    people:
+      mother: {is_unmarried_partner_of_household_head: false, parent_1_id: 11, parent_2_id: 12, is_parent: false, is_grandparent_raising_grandchild: false,
+        child_support_received: 0, receives_ssi: false, ssi: 0, immigration_status: CITIZEN, is_pregnant: false, employment_income_before_lsr: 0,
+        weekly_hours_worked_before_lsr: 0, self_employment_income_before_lsr: 0, pension_income: 3600, child_support_expense: 1608,
+        bank_account_assets: 0, is_in_secondary_school: false, age: 33, person_id: 1}
+      sister: {is_unmarried_partner_of_household_head: false, parent_1_id: 11, parent_2_id: 12, is_parent: false, is_grandparent_raising_grandchild: false,
+        child_support_received: 0, receives_ssi: false, ssi: 0, immigration_status: CITIZEN, is_pregnant: false, employment_income_before_lsr: 0,
+        weekly_hours_worked_before_lsr: 0, self_employment_income_before_lsr: 0, pension_income: 0, child_support_expense: 0,
+        bank_account_assets: 0, is_in_secondary_school: false, age: 31, person_id: 2}
+      child1: {is_unmarried_partner_of_household_head: false, parent_1_id: 1, parent_2_id: 20, is_parent: false, is_grandparent_raising_grandchild: false,
+        child_support_received: 0, receives_ssi: false, ssi: 0, immigration_status: CITIZEN, is_pregnant: false, employment_income_before_lsr: 0,
+        weekly_hours_worked_before_lsr: 0, self_employment_income_before_lsr: 0, pension_income: 0, child_support_expense: 0,
+        bank_account_assets: 0, is_in_secondary_school: false, age: 6, person_id: 3}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 12 x (425 - 300 + 134).
+  output: {nj_wfnj: 3108}
+
+- name: Default entries in example 1 with zero children
+  period: 2026
+  input:
+    people:
+      mother: {is_unmarried_partner_of_household_head: false, parent_1_id: 11, parent_2_id: 12, is_parent: false, is_grandparent_raising_grandchild: false,
+        child_support_received: 0, receives_ssi: false, ssi: 0, immigration_status: CITIZEN, is_pregnant: false, employment_income_before_lsr: 0,
+        weekly_hours_worked_before_lsr: 0, self_employment_income_before_lsr: 0, pension_income: 3600, child_support_expense: 1608,
+        bank_account_assets: 0, is_in_secondary_school: false, own_children_in_household: 0, age: 33, person_id: 1}
+      sister: {is_unmarried_partner_of_household_head: false, parent_1_id: 11, parent_2_id: 12, is_parent: false, is_grandparent_raising_grandchild: false,
+        child_support_received: 0, receives_ssi: false, ssi: 0, immigration_status: CITIZEN, is_pregnant: false, employment_income_before_lsr: 0,
+        weekly_hours_worked_before_lsr: 0, self_employment_income_before_lsr: 0, pension_income: 0, child_support_expense: 0,
+        bank_account_assets: 0, is_in_secondary_school: false, own_children_in_household: 0, age: 31, person_id: 2}
+      child1: {is_unmarried_partner_of_household_head: false, parent_1_id: 1, parent_2_id: 20, is_parent: false, is_grandparent_raising_grandchild: false,
+        child_support_received: 0, receives_ssi: false, ssi: 0, immigration_status: CITIZEN, is_pregnant: false, employment_income_before_lsr: 0,
+        weekly_hours_worked_before_lsr: 0, self_employment_income_before_lsr: 0, pension_income: 0, child_support_expense: 0,
+        bank_account_assets: 0, is_in_secondary_school: false, own_children_in_household: 0, age: 6, person_id: 3}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 2.7(a)1ii excludes the sister. 12 x (425 - 300 + 134).
+  output: {nj_wfnj: 3108}
+
+- name: Default entries in example 11 without child counts
+  period: 2026
+  input:
+    people:
+      mother: {is_unmarried_partner_of_household_head: false, parent_1_id: 11, parent_2_id: 12, is_parent: false, is_grandparent_raising_grandchild: false,
+        child_support_received: 0, receives_ssi: false, ssi: 0, immigration_status: CITIZEN, is_pregnant: false, employment_income_before_lsr: 0,
+        weekly_hours_worked_before_lsr: 0, self_employment_income_before_lsr: 0, pension_income: 0, child_support_expense: 0,
+        bank_account_assets: 0, is_in_secondary_school: false, age: 33, person_id: 1}
+      partner: {is_unmarried_partner_of_household_head: true, parent_1_id: 0, parent_2_id: 0, is_parent: false, is_grandparent_raising_grandchild: false,
+        child_support_received: 0, receives_ssi: false, ssi: 0, immigration_status: CITIZEN, is_pregnant: false, employment_income_before_lsr: 7200,
+        weekly_hours_worked_before_lsr: 30, self_employment_income_before_lsr: 0, pension_income: 0, child_support_expense: 3000,
+        bank_account_assets: 0, is_in_secondary_school: false, age: 35, person_id: 2}
+      child1: {is_unmarried_partner_of_household_head: false, parent_1_id: 1, parent_2_id: 20, is_parent: false, is_grandparent_raising_grandchild: false,
+        child_support_received: 0, receives_ssi: false, ssi: 0, immigration_status: CITIZEN, is_pregnant: false, employment_income_before_lsr: 0,
+        weekly_hours_worked_before_lsr: 0, self_employment_income_before_lsr: 0, pension_income: 0, child_support_expense: 0,
+        bank_account_assets: 0, is_in_secondary_school: false, age: 6, person_id: 3}
+    households:
+      home:
+        members: [mother, partner, child1]
+        state_code: NJ
+  # Partner wages and support excluded, 12 x 425.
+  output: {nj_wfnj: 5100}
+
+- name: Default entries in example 11 with zero children
+  period: 2026
+  input:
+    people:
+      mother: {is_unmarried_partner_of_household_head: false, parent_1_id: 11, parent_2_id: 12, is_parent: false, is_grandparent_raising_grandchild: false,
+        child_support_received: 0, receives_ssi: false, ssi: 0, immigration_status: CITIZEN, is_pregnant: false, employment_income_before_lsr: 0,
+        weekly_hours_worked_before_lsr: 0, self_employment_income_before_lsr: 0, pension_income: 0, child_support_expense: 0,
+        bank_account_assets: 0, is_in_secondary_school: false, own_children_in_household: 0, age: 33, person_id: 1}
+      partner: {is_unmarried_partner_of_household_head: true, parent_1_id: 0, parent_2_id: 0, is_parent: false, is_grandparent_raising_grandchild: false,
+        child_support_received: 0, receives_ssi: false, ssi: 0, immigration_status: CITIZEN, is_pregnant: false, employment_income_before_lsr: 7200,
+        weekly_hours_worked_before_lsr: 30, self_employment_income_before_lsr: 0, pension_income: 0, child_support_expense: 3000,
+        bank_account_assets: 0, is_in_secondary_school: false, own_children_in_household: 0, age: 35, person_id: 2}
+      child1: {is_unmarried_partner_of_household_head: false, parent_1_id: 1, parent_2_id: 20, is_parent: false, is_grandparent_raising_grandchild: false,
+        child_support_received: 0, receives_ssi: false, ssi: 0, immigration_status: CITIZEN, is_pregnant: false, employment_income_before_lsr: 0,
+        weekly_hours_worked_before_lsr: 0, self_employment_income_before_lsr: 0, pension_income: 0, child_support_expense: 0,
+        bank_account_assets: 0, is_in_secondary_school: false, own_children_in_household: 0, age: 6, person_id: 3}
+    households:
+      home:
+        members: [mother, partner, child1]
+        state_code: NJ
+  # 2.7(a)1ii excludes the partner and their wages and support. 12 x 425.
+  output: {nj_wfnj: 5100}
+
+- name: Half sister linked through slot 1
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, pension_income: 3600, child_support_expense: 1608}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 22}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 12 x (425 - 166).
+  output: {nj_wfnj: 3108}
+
+- name: Half sister linked through slot 2
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, pension_income: 3600, child_support_expense: 1608}
+      sister: {age: 31, person_id: 2, parent_1_id: 21, parent_2_id: 11}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+  # 12 x (425 - 166).
+  output: {nj_wfnj: 3108}
+
+- name: Young stepmother
+  period: 2026
+  input:
+    people:
+      mother: {age: 25, person_id: 1, parent_1_id: 11, parent_2_id: 12, pension_income: 3600, child_support_expense: 1608}
+      grandmother: {age: 35, person_id: 11}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, grandmother, child1]
+        state_code: NJ
+  # 12 x (425 - 166).
+  output: {nj_wfnj: 3108}
+
+- name: Mother marked as partner
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, is_unmarried_partner_of_household_head: true}
+      partner: {age: 35, person_id: 2, employment_income_before_lsr: 7200, weekly_hours_worked_before_lsr: 30, child_support_expense: 3000}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, partner, child1]
+        state_code: NJ
+  # 12 x 425.
+  output: {nj_wfnj: 5100}
+
+- name: Links in only one of two homes
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, pension_income: 3600, child_support_expense: 1608}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+      parent: {pension_income: 3600, child_support_expense: 1608, age: 33}
+      adult: {age: 31}
+      child: {age: 6}
+    households:
+      linked:
+        members: [mother, sister, child1]
+        state_code: NJ
+      unknown:
+        members: [parent, adult, child]
+        state_code: NJ
+    tax_units:
+      linked:
+        members: [mother, sister, child1]
+      unknown:
+        members: [parent, adult, child]
+    spm_units:
+      linked:
+        members: [mother, sister, child1]
+      unknown:
+        members: [parent, adult, child]
+    families:
+      linked:
+        members: [mother, sister, child1]
+      unknown:
+        members: [parent, adult, child]
+  # 12 x (425 - 166) and 12 x (559 - 166).
+  output:
+    nj_wfnj: [3108, 4716]
+    nj_wfnj_other_adult:
+      2026-01: [false, true, false, false, false, false]
+
+- name: Total includes identified savings
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12, bank_account_assets: 400, stock_assets: 50, bond_assets: 50}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home:
+        members: [mother, sister, child1]
+        state_code: NJ
+    spm_units:
+      family:
+        members: [mother, sister, child1]
+        spm_unit_cash_assets: 2500
+  # 2500 - 400 - 50 - 50 = 2000, 12 x 425.
+  output: {nj_wfnj: 5100}
+
+- name: The other adult rule starts with the January 2015 schedule
+  period: 2014
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11}
+      sister: {age: 31, person_id: 2, parent_1_id: 11}
+      child: {age: 6, person_id: 3, parent_1_id: 1}
+    households:
+      home: {members: [mother, sister, child], state_code: NJ}
+  output:
+    # Before the first schedule, none of the three is excluded by this rule.
+    nj_wfnj_other_adult:
+      2014-12: [false, false, false]
+
+- name: A sister may have a child whose ids are missing
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, own_children_in_household: 1}
+      child: {age: 6, person_id: 3, parent_1_id: 1}
+    households:
+      home: {members: [mother, sister, child], state_code: NJ}
+  output:
+    # Three members with no income receive 12 x 559.
+    nj_wfnj: 6708
+    nj_wfnj_other_adult:
+      2026-01: [false, false, false]
+
+- name: Missing parental hours with two relatives and support paid by a self-employed relative
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, employment_income_before_lsr: 3600}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12, bank_account_assets: 1000}
+      child1: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+      child2: {age: 6, person_id: 4, parent_1_id: 1, parent_2_id: 20}
+      child3: {age: 6, person_id: 5, parent_1_id: 1, parent_2_id: 20}
+      child4: {age: 6, person_id: 6, parent_1_id: 1, parent_2_id: 20}
+      half_sister: {age: 35, person_id: 10, parent_1_id: 11, self_employment_income_before_lsr: 4800,
+        weekly_hours_worked_before_lsr: 30, child_support_expense: 1608}
+    marital_units:
+      mother: {members: [mother]}
+      sister: {members: [sister]}
+      child1: {members: [child1]}
+      child2: {members: [child2]}
+      child3: {members: [child3]}
+      child4: {members: [child4]}
+      half_sister: {members: [half_sister]}
+    spm_units:
+      family: {members: [mother, sister, child1, child2, child3, child4, half_sister], spm_unit_cash_assets: 1000}
+    households:
+      home: {members: [mother, sister, child1, child2, child3, child4, half_sister], state_code: NJ}
+  output:
+    # Keep 894 + 6 x 719 + 5 x 544. Excluding the sisters in only six
+    # months gives 728 + 6 x 719 + 5 x 578 = 7932, further from the
+    # full-time grant of 728 + 6 x 653 + 5 x 578 = 7536.
+    nj_wfnj: 7928
+
+- name: Permanent resident mother after 4 years with her sister
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 4}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home: {members: [mother, sister, child], state_code: NJ}
+  output:
+    # 2.7(a)1ii and v exclude the sister. Only the child counts before
+    # five years (12 x 214). Then the mother joins (12 x 425).
+    nj_wfnj_unit_member:
+      2026-01: [false, false, true]
+    nj_wfnj: 2_568
+
+- name: Permanent resident mother after 5 years with her sister
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 5}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home: {members: [mother, sister, child], state_code: NJ}
+  output:
+    # Only the child counts before five years (12 x 214).
+    # At five years the mother joins the child (12 x 425).
+    nj_wfnj_unit_member:
+      2026-01: [true, false, true]
+    nj_wfnj: 5_100
+
+- name: Permanent resident mother after 6 years with her sister
+  period: 2026
+  input:
+    people:
+      mother: {age: 33, person_id: 1, parent_1_id: 11, parent_2_id: 12, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 6}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12}
+      child: {age: 6, person_id: 3, parent_1_id: 1, parent_2_id: 20}
+    households:
+      home: {members: [mother, sister, child], state_code: NJ}
+  output:
+    # Only the child counts before five years (12 x 214).
+    # From five years the mother and child count (12 x 425).
+    nj_wfnj_unit_member:
+      2026-01: [true, false, true]
+    nj_wfnj: 5_100
+
+- name: A sister with pension income and a working teen with omitted child counts
+  period: 2026
+  input:
+    people:
+      mother: {age: 40, person_id: 1, parent_1_id: 11}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12, pension_income: 2_400}
+      child: {age: 16, person_id: 3, parent_1_id: 1, parent_2_id: 20, employment_income_before_lsr: 3_600, weekly_hours_worked_before_lsr: 10}
+    households:
+      home: {members: [mother, sister, child], state_code: NJ}
+  output:
+    # The sister is outside and the teen is presumed full-time. 12 x 425.
+    nj_wfnj_unit_member:
+      2026-07: [true, false, true]
+    nj_wfnj: 5_100
+
+- name: A sister with pension income and a working teen with zero child counts
+  period: 2026
+  input:
+    people:
+      mother: {age: 40, person_id: 1, parent_1_id: 11, own_children_in_household: 0}
+      sister: {age: 31, person_id: 2, parent_1_id: 11, parent_2_id: 12, pension_income: 2_400, own_children_in_household: 0}
+      child: {age: 16, person_id: 3, parent_1_id: 1, parent_2_id: 20, employment_income_before_lsr: 3_600, weekly_hours_worked_before_lsr: 10, own_children_in_household: 0}
+    households:
+      home: {members: [mother, sister, child], state_code: NJ}
+  output:
+    # The sister is outside and the teen is presumed full-time. 12 x 425.
+    nj_wfnj_unit_member:
+      2026-07: [true, false, true]
+    nj_wfnj: 5_100

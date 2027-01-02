@@ -196,3 +196,34 @@
     # 12,000 + 4,001 = 16,001 > 16,000, so ineligible.
     nm_modified_gross_income: 16_001
     nm_property_tax_rebate_eligible: false
+
+- name: Spouses filing separately exceed the income limit together
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 65
+        real_estate_taxes: 215
+      person2:
+        age: 65
+        real_estate_taxes: 215
+    tax_units:
+      tax_unit1:
+        members: [person1]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_000
+      tax_unit2:
+        members: [person2]
+        filing_status: SEPARATE
+        nm_modified_gross_income: 8_001
+    marital_units:
+      couple:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NM
+  output:
+    # PIT-RC modified gross income includes both spouses: $8,000 + $8,001 > $16,000.
+    nm_property_tax_rebate_eligible: [false, false]
+    nm_property_tax_rebate: [0, 0]

@@ -16,6 +16,15 @@ metadata:
       href: https://pub.njleg.gov/bills/2018/AL18/45_.HTM
     - title: N.J.S.A. 54A:3A-17 and 54A:3A-19 (P.L. 2024, c. 88, §§ 22–23)
       href: https://pub.njleg.gov/Bills/2024/PL24/88_.HTM
+    - title: P.L. 2009, c.69, sections 2 and 5
+      href: https://pub.njleg.gov/bills/2008/PL09/69_.PDF#page=2
+    - title: 2016 Division of Taxation annual report, property tax deduction
+      href: https://www.nj.gov/treasury/taxation/pdf/annual/2016.pdf#page=34
+    - title: 2017 NJ-1040 instructions, Worksheet G, line 2
+      href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2017/1040i.pdf#page=36
 
 values:
+  # Earliest model year; the deduction predates 2015.
+  2015-01-01: 10_000
+  2018-01-01: 15_000
   2021-01-01: 15_000

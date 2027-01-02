@@ -23,9 +23,12 @@ class ne_child_care_subsidy_in_home_care_allowed(Variable):
         # 1-001.04(A) defines child care by the child's age and special need, so
         # a child who fails only the immigration test counts. 2-006 makes a minor
         # parent the head of the family, so a parent never counts.
-        age = person("age", period.this_year)
-        in_care_ages = (age < p.age_threshold.base + 1) | (
-            special_needs & (age < p.age_threshold.special_needs + 1)
+        age = person("age_in_month", period)
+        continuing = person("ne_child_care_subsidy_authorization_continues", period)
+        in_care_ages = (
+            (age < p.age_threshold.base + 1)
+            | (continuing & (age < p.age_threshold.enrolled + 1))
+            | (special_needs & (age < p.age_threshold.special_needs + 1))
         )
         may_be_in_care = (
             in_care_ages & person("ne_child_care_subsidy_family_eligible_child", period)

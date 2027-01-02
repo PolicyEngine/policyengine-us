@@ -1,0 +1,11 @@
+description: Virginia sets this minimum number of hours in a budget month for workers with variable schedules or who start or stop work during the month to qualify for the full-time TANF dependent care disregard.
+values:
+  2004-07-01: 120
+
+metadata:
+  unit: hour
+  period: month
+  label: Virginia TANF minimum monthly hours for full-time dependent care disregard
+  reference:
+    - title: "Virginia TANF Manual, Chapter 300, Section 305.3 B.5 #page 54-55"
+      href: https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=54

@@ -17,3 +17,671 @@
         state_code: VT
   output:
     vt_ccfap_meets_activity_test: true
+
+- name: One of two resident parents has no service need and can provide care
+  period: 2026-04
+  input:
+    people:
+      working_parent:
+        is_tax_unit_head: {"2026": true}
+        age:
+          "2026": 28
+        employment_income:
+          "2026": 36_000
+      available_parent:
+        is_tax_unit_spouse: {"2026": true}
+        age:
+          "2026": 31
+      infant:
+        age:
+          "2026": 1
+        is_tax_unit_dependent:
+          "2026": true
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_days_per_week:
+          "2026": 5
+        childcare_hours_per_day:
+          "2026": 8
+        pre_subsidy_childcare_expenses:
+          "2026": 25_000
+      sibling:
+        age:
+          "2026": 8
+        is_tax_unit_dependent:
+          "2026": true
+    tax_units:
+      family:
+        members: [working_parent, available_parent, infant, sibling]
+    spm_units:
+      family:
+        members: [working_parent, available_parent, infant, sibling]
+    households:
+      home:
+        members: [working_parent, available_parent, infant, sibling]
+        state_code:
+          "2026": VT
+  output:
+    # Only 1 of 2 caretakers has a service need. The family receives $0.
+    vt_ccfap_meets_activity_test: false
+    vt_ccfap_eligible: false
+    vt_ccfap: 0
+
+- name: A linked resident parent needs a service need even when filing separately
+  period: 2026-04
+  input:
+    people:
+      working_parent:
+        age:
+          "2026": 28
+        person_id:
+          "2026": 1
+        employment_income:
+          "2026": 36_000
+      available_parent:
+        age:
+          "2026": 31
+        person_id:
+          "2026": 2
+      infant:
+        age:
+          "2026": 1
+        person_id:
+          "2026": 3
+        parent_1_id:
+          "2026": 1
+        parent_2_id:
+          "2026": 2
+        is_tax_unit_dependent:
+          "2026": true
+    tax_units:
+      claiming_parent:
+        members: [working_parent, infant]
+      other_parent:
+        members: [available_parent]
+    spm_units:
+      family:
+        members: [working_parent, available_parent, infant]
+        spm_unit_assets:
+          "2026": 1_000_001
+    households:
+      home:
+        members: [working_parent, available_parent, infant]
+        state_code:
+          "2026": VT
+  output:
+    # Only 1 of 2 resident parents has a service need. The asset limit is
+    # a separate eligibility test.
+    vt_ccfap_meets_activity_test: false
+
+- name: Both resident caretakers need activity when one filer is linked
+  period: 2026-04
+  input:
+    people:
+      working:
+        age: {"2026": 30}
+        person_id: {"2026": 1}
+        employment_income: {"2026": 36_000}
+        is_tax_unit_head: {"2026": true}
+      available:
+        age: {"2026": 31}
+        person_id: {"2026": 2}
+        is_tax_unit_spouse: {"2026": true}
+      infant:
+        age: {"2026": 1}
+        person_id: {"2026": 3}
+        parent_1_id: {"2026": 1}
+        is_tax_unit_dependent: {"2026": true}
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_days_per_week: {"2026": 5}
+        childcare_hours_per_day: {"2026": 8}
+        pre_subsidy_childcare_expenses: {"2026": 25_000}
+    tax_units:
+      family:
+        members: [working, available, infant]
+        filing_status: {"2026": JOINT}
+    spm_units:
+      family:
+        members: [working, available, infant]
+    households:
+      home:
+        members: [working, available, infant]
+        state_code: {"2026": VT}
+  output:
+    # 1 of 2 resident caretakers has a service need, so the benefit is $0.
+    vt_ccfap_meets_activity_test: false
+    vt_ccfap_eligible: false
+    vt_ccfap: 0
+
+- name: Resident working caretaker qualifies when the tax claimant lives elsewhere
+  period: 2026-04
+  input:
+    people:
+      caretaker:
+        age: {"2026": 30}
+        person_id: {"2026": 1}
+        employment_income: {"2026": 36_000}
+      infant:
+        age: {"2026": 1}
+        person_id: {"2026": 2}
+        is_tax_unit_dependent: {"2026": true}
+        vt_ccfap_provider_type: LICENSED_CENTER
+        childcare_days_per_week: {"2026": 5}
+        childcare_hours_per_day: {"2026": 8}
+        pre_subsidy_childcare_expenses: {"2026": 25_000}
+      claimant:
+        age: {"2026": 35}
+        person_id: {"2026": 3}
+    tax_units:
+      resident:
+        members: [caretaker]
+      claiming:
+        members: [claimant, infant]
+    spm_units:
+      family:
+        members: [caretaker, infant]
+      other:
+        members: [claimant]
+    households:
+      home:
+        members: [caretaker, infant]
+        state_code: {"2026": VT}
+      other_home:
+        members: [claimant]
+        state_code: {"2026": VT}
+  output:
+    # 1 of 1 resident caretakers has a service need. $36,000 <= $21,640
+    # * 1.75, so the family share is $0. Benefit is $495 * 52 / 12 = $2,145.
+    vt_ccfap_eligible_child: [false, true, false]
+    vt_ccfap_meets_activity_test: [true, false]
+    vt_ccfap_eligible: [true, false]
+    vt_ccfap: [2_145, 0]
+- name: A child count distinguishes the caretaker from another resident filer
+  period: 2026-01
+  input:
+    people:
+      caretaker1:
+        age: 32
+        person_id: 1
+        own_children_in_household: 1
+        employment_income: 30_000
+      other1: {age: 31, person_id: 2}
+      infant1:
+        age: 1
+        person_id: 3
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+      claimant1: {age: 33, person_id: 4}
+      caretaker2: {age: 32, person_id: 5, own_children_in_household: 1}
+      other2: {age: 31, person_id: 6, employment_income: 30_000}
+      infant2:
+        age: 1
+        person_id: 7
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+      claimant2: {age: 33, person_id: 8}
+    tax_units:
+      resident1: {members: [caretaker1]}
+      separate1: {members: [other1]}
+      claiming1: {members: [claimant1, infant1]}
+      resident2: {members: [caretaker2]}
+      separate2: {members: [other2]}
+      claiming2: {members: [claimant2, infant2]}
+    spm_units:
+      a: {members: [caretaker1, other1, infant1]}
+      b: {members: [claimant1]}
+      c: {members: [caretaker2, other2, infant2]}
+      d: {members: [claimant2]}
+    households:
+      a: {members: [caretaker1, other1, infant1], state_code: VT}
+      b: {members: [claimant1], state_code: VT}
+      c: {members: [caretaker2, other2, infant2], state_code: VT}
+      d: {members: [claimant2], state_code: VT}
+  output:
+    # A's only parent works. No share on $30,000. $495 x 52 / 12 = $2,145.
+    # C's only parent lacks a need despite the other filer's pay, so $0.
+    # Neither nonresident claimant lives with a child. Both receive $0.
+    vt_ccfap_meets_activity_test: [true, false, false, false]
+    vt_ccfap: [2_145, 0, 0, 0]
+
+- name: A separate filer with no link cannot veto the resident worker's activity
+  period: 2026-01
+  input:
+    people:
+      worker: {age: 32, employment_income: 30_000, person_id: 1}
+      other: {age: 31, person_id: 2}
+      infant:
+        age: 1
+        person_id: 3
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+      claimant: {age: 33, person_id: 4}
+    tax_units:
+      resident: {members: [worker]}
+      separate: {members: [other]}
+      claiming: {members: [claimant, infant]}
+    spm_units:
+      family: {members: [worker, other, infant]}
+      away: {members: [claimant]}
+    households:
+      home: {members: [worker, other, infant], state_code: VT}
+      away: {members: [claimant], state_code: VT}
+  output:
+    # No parent count, link or resident claimant. Retain the adult activity
+    # result. $495 x 52 / 12 - $0 = $2,145. No child at the other home, $0.
+    vt_ccfap_meets_activity_test: [true, false]
+    vt_ccfap: [2_145, 0]
+
+- name: Only one of two otherwise identical families has another approved activity
+  period: 2026-01
+  input:
+    people:
+      worker1: {age: 32, person_id: 1, employment_income: 30_000}
+      parent1: {age: 31, person_id: 2}
+      infant1:
+        age: 1
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+      worker2: {age: 32, person_id: 4, employment_income: 30_000}
+      parent2: {age: 31, person_id: 5}
+      infant2:
+        age: 1
+        person_id: 6
+        parent_1_id: 4
+        parent_2_id: 5
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+    tax_units:
+      t1: {members: [worker1, infant1]}
+      t2: {members: [parent1]}
+      t3: {members: [worker2, infant2]}
+      t4: {members: [parent2]}
+    spm_units:
+      a:
+        members: [worker1, parent1, infant1]
+        meets_ccdf_activity_test: true
+      b: {members: [worker2, parent2, infant2]}
+    households:
+      a: {members: [worker1, parent1, infant1], state_code: VT}
+      b: {members: [worker2, parent2, infant2], state_code: VT}
+  output:
+    # The first family has an approved need and $0 share on $30,000.
+    # $495 x 52 / 12 = $2,145. Only 1 of 2 in the second qualifies, so $0.
+    vt_ccfap_meets_activity_test: [true, false]
+    vt_ccfap: [2_145, 0]
+
+- name: A link in a second home identifies the idle parent there alone
+  period: 2026-01
+  input:
+    people:
+      worker1: {age: 32, person_id: 1, employment_income: 30_000}
+      other1: {age: 31, person_id: 2}
+      infant1:
+        age: 1
+        person_id: 3
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+      worker2: {age: 32, person_id: 4, employment_income: 30_000}
+      other2: {age: 31, person_id: 5}
+      infant2:
+        age: 1
+        person_id: 6
+        parent_2_id: 5
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+    tax_units:
+      t1: {members: [worker1, infant1]}
+      t2: {members: [other1]}
+      t3: {members: [worker2, infant2]}
+      t4: {members: [other2]}
+    spm_units:
+      a: {members: [worker1, other1, infant1]}
+      b: {members: [worker2, other2, infant2]}
+    households:
+      a: {members: [worker1, other1, infant1], state_code: VT}
+      b: {members: [worker2, other2, infant2], state_code: VT}
+  output:
+    # A has a working resident claimant and $0 share. $495 x 52 / 12 = $2,145.
+    # B identifies an idle resident parent on a separate return. B receives $0.
+    vt_ccfap_meets_activity_test: [true, false]
+    vt_ccfap: [2_145, 0]
+
+- name: The original activity test works before the child parameters start
+  period: 2008-01
+  input:
+    people:
+      worker: {age: 30, employment_income: 30_000}
+      child: {age: 4, is_tax_unit_dependent: true}
+    spm_units:
+      family: {members: [worker, child]}
+    households:
+      home: {members: [worker, child], state_code: VT}
+  output:
+    # One adult with $30,000 > $0 satisfies the earlier activity test.
+    # The age and immigration parameters do not yet apply.
+    vt_ccfap_meets_activity_test: true
+    vt_ccfap_child_before_assets: [false, false]
+
+- name: Self-employment must be positive for a caretaker with no other need
+  period: 2026-01
+  input:
+    people:
+      worker1: {age: 30, self_employment_income: -0.01}
+      child1:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+      worker2: {age: 30, self_employment_income: 0}
+      child2:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+      worker3: {age: 30, self_employment_income: 0.01}
+      child3:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+    tax_units:
+      a: {members: [worker1, child1]}
+      b: {members: [worker2, child2]}
+      c: {members: [worker3, child3]}
+    spm_units:
+      a: {members: [worker1, child1]}
+      b: {members: [worker2, child2]}
+      c: {members: [worker3, child3]}
+    households:
+      a: {members: [worker1, child1], state_code: VT}
+      b: {members: [worker2, child2], state_code: VT}
+      c: {members: [worker3, child3], state_code: VT}
+  output:
+    # The annual work proxy excludes a one-cent loss and zero, so each pays $0.
+    # A one-cent profit passes. $495 x 52 / 12 - $0 = $2,145.
+    vt_ccfap_meets_activity_test: [false, false, true]
+    vt_ccfap: [0, 0, 2_145]
+
+- name: An entered co-filer counts only on that resident return
+  period: 2026-01
+  input:
+    people:
+      worker1: {age: 32, employment_income: 30_000, is_tax_unit_head: true}
+      other1: {age: 31, is_tax_unit_spouse: true}
+      child1:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+      worker2: {age: 32, employment_income: 30_000}
+      other2: {age: 31}
+      child2:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+      worker3: {age: 32, employment_income: 30_000, tax_unit_role_input: HEAD}
+      other3: {age: 31, tax_unit_role_input: SPOUSE}
+      child3:
+        age: 1
+        tax_unit_role_input: DEPENDENT
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+    tax_units:
+      a: {members: [worker1, other1, child1]}
+      b: {members: [worker2, other2, child2]}
+      c: {members: [worker3, other3, child3]}
+    spm_units:
+      a: {members: [worker1, other1, child1]}
+      b: {members: [worker2, other2, child2]}
+      c: {members: [worker3, other3, child3]}
+    households:
+      a: {members: [worker1, other1, child1], state_code: VT}
+      b: {members: [worker2, other2, child2], state_code: VT}
+      c: {members: [worker3, other3, child3], state_code: VT}
+  output:
+    # A and C record two filers with one need, so $0. B has no such entries.
+    # Keep its worker's result. $495 x 52 / 12 - $0 = $2,145.
+    vt_ccfap_meets_activity_test: [false, true, false]
+    vt_ccfap: [0, 2_145, 0]
+
+- name: Adult ages alone do not establish a second caretaker
+  period: 2026-01
+  input:
+    people:
+      worker: {age: 32, employment_income: 30_000}
+      other: {age: 31}
+      child:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+    tax_units:
+      tax: {members: [worker, other, child]}
+    spm_units:
+      family: {members: [worker, other, child]}
+    households:
+      home: {members: [worker, other, child], state_code: VT}
+  output:
+    # Same as home B on its own. No second caretaker is identified.
+    # With no share on $30,000, $495 x 52 / 12 = $2,145.
+    vt_ccfap_meets_activity_test: true
+    vt_ccfap: 2_145
+
+- name: Separate filers need care for different children
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 32, employment_income: 30_000, own_children_in_household: 1}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+      other: {age: 31, own_children_in_household: 1}
+      child: {age: 8, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+    tax_units:
+      unit0: {members: [worker, infant]}
+      unit1: {members: [other, child]}
+    spm_units:
+      unit0: {members: [worker, infant, other, child], spm_unit_assets: 0}
+    households:
+      unit0: {members: [worker, infant, other, child], state_code: VT}
+  output:
+    # Only the infant receives $495 x 52 = $25,740.
+    vt_child_care_subsidies: 25_740
+
+- name: An idle filer whose child stays home cannot block infant care
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 32, employment_income: 30_000, own_children_in_household: 1}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+      other: {age: 31, own_children_in_household: 1}
+      child: {age: 8, is_tax_unit_dependent: true, childcare_hours_per_week: 0, vt_ccfap_provider_type: LICENSED_CENTER}
+    tax_units:
+      unit0: {members: [worker, infant]}
+      unit1: {members: [other, child]}
+    spm_units:
+      unit0: {members: [worker, infant, other, child], spm_unit_assets: 0}
+    households:
+      unit0: {members: [worker, infant, other, child], state_code: VT}
+  output:
+    # Only the infant receives $495 x 52 = $25,740.
+    vt_child_care_subsidies: 25_740
+
+- name: A second linked parent can provide care across returns
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 32, employment_income: 30_000, person_id: 1}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER, parent_1_id: 1, parent_2_id: 2}
+      other: {age: 31, person_id: 2}
+      child: {age: 8, is_tax_unit_dependent: true, childcare_hours_per_week: 0, vt_ccfap_provider_type: LICENSED_CENTER}
+    tax_units:
+      unit0: {members: [worker, infant]}
+      unit1: {members: [other, child]}
+    spm_units:
+      unit0: {members: [worker, infant, other, child], spm_unit_assets: 0}
+    households:
+      unit0: {members: [worker, infant, other, child], state_code: VT}
+  output:
+    # One of two linked parents lacks a service need.
+    vt_child_care_subsidies: 0
+
+- name: Approved activity covers the second linked parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 32, employment_income: 30_000, person_id: 1}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER, parent_1_id: 1, parent_2_id: 2}
+      other: {age: 31, person_id: 2}
+      child: {age: 8, is_tax_unit_dependent: true, childcare_hours_per_week: 0, vt_ccfap_provider_type: LICENSED_CENTER}
+    tax_units:
+      unit0: {members: [worker, infant]}
+      unit1: {members: [other, child]}
+    spm_units:
+      unit0: {members: [worker, infant, other, child], spm_unit_assets: 0, meets_ccdf_activity_test: true}
+    households:
+      unit0: {members: [worker, infant, other, child], state_code: VT}
+  output:
+    # Only the infant receives $495 x 52 = $25,740.
+    vt_child_care_subsidies: 25_740
+
+- name: Linked teen parent reports is_in_secondary_school as true
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 45, employment_income: 30_000}
+      parent: {age: 17, person_id: 1, is_in_secondary_school: true}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER, parent_1_id: 1}
+    spm_units:
+      unit0: {members: [grandmother, parent, infant], spm_unit_assets: 0}
+    households:
+      unit0: {members: [grandmother, parent, infant], state_code: VT}
+  output:
+    # Reported attendance qualifies for $495 x 52. Age alone is insufficient.
+    vt_child_care_subsidies: 25_740
+
+- name: Linked teen parent reports is_in_k12_school as true
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 45, employment_income: 30_000}
+      parent: {age: 17, person_id: 1, is_in_k12_school: true}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER, parent_1_id: 1}
+    spm_units:
+      unit0: {members: [grandmother, parent, infant], spm_unit_assets: 0}
+    households:
+      unit0: {members: [grandmother, parent, infant], state_code: VT}
+  output:
+    # Reported attendance qualifies for $495 x 52. Age alone is insufficient.
+    vt_child_care_subsidies: 25_740
+
+- name: Linked teen parent reports is_in_secondary_school as false
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 45, employment_income: 30_000}
+      parent: {age: 17, person_id: 1, is_in_secondary_school: false}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER, parent_1_id: 1}
+    spm_units:
+      unit0: {members: [grandmother, parent, infant], spm_unit_assets: 0}
+    households:
+      unit0: {members: [grandmother, parent, infant], state_code: VT}
+  output:
+    # Reported attendance qualifies for $495 x 52. Age alone is insufficient.
+    vt_child_care_subsidies: 0
+
+- name: Grandparent claiming the infant reports NOT_PRIMARY_CARETAKER
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 32, employment_income: 30_000, own_children_in_household: 1}
+      grandparent: {age: 60, vt_ccfap_primary_caretaker_status: NOT_PRIMARY_CARETAKER}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+    tax_units:
+      unit0: {members: [worker]}
+      unit1: {members: [grandparent, infant]}
+    spm_units:
+      unit0: {members: [worker, grandparent, infant], spm_unit_assets: 0}
+    households:
+      unit0: {members: [worker, grandparent, infant], state_code: VT}
+  output:
+    # The working parent qualifies for $495 x 52 unless the idle claimant is responsible.
+    vt_child_care_subsidies: 25_740
+
+- name: Grandparent claiming the infant reports PRIMARY_CARETAKER
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 32, employment_income: 30_000, own_children_in_household: 1}
+      grandparent: {age: 60, vt_ccfap_primary_caretaker_status: PRIMARY_CARETAKER}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+    tax_units:
+      unit0: {members: [worker]}
+      unit1: {members: [grandparent, infant]}
+    spm_units:
+      unit0: {members: [worker, grandparent, infant], spm_unit_assets: 0}
+    households:
+      unit0: {members: [worker, grandparent, infant], state_code: VT}
+  output:
+    # The working parent qualifies for $495 x 52 unless the idle claimant is responsible.
+    vt_child_care_subsidies: 0
+
+- name: Worker turns 18 in February with confirmed responsibility
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 18, monthly_age: {"2026-01": 17}, employment_income: 30_000, vt_ccfap_primary_caretaker_status: PRIMARY_CARETAKER}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+      claimant: {age: 45}
+    tax_units:
+      unit0: {members: [worker]}
+      unit1: {members: [claimant, infant]}
+    spm_units:
+      unit0: {members: [worker, infant], spm_unit_assets: 0}
+      unit1: {members: [claimant], spm_unit_assets: 0}
+    households:
+      unit0: {members: [worker, infant], state_code: VT}
+      unit1: {members: [claimant], state_code: VT}
+  output:
+    # $495 x 52 / 12 = $2,145 for 12 confirmed months or 11 adult months.
+    vt_child_care_subsidies: [25_740, 0]
+
+- name: Worker turns 18 in February without relationship evidence
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 18, monthly_age: {"2026-01": 17}, employment_income: 30_000}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+      claimant: {age: 45}
+    tax_units:
+      unit0: {members: [worker]}
+      unit1: {members: [claimant, infant]}
+    spm_units:
+      unit0: {members: [worker, infant], spm_unit_assets: 0}
+      unit1: {members: [claimant], spm_unit_assets: 0}
+    households:
+      unit0: {members: [worker, infant], state_code: VT}
+      unit1: {members: [claimant], state_code: VT}
+  output:
+    # $495 x 52 / 12 = $2,145 for 12 confirmed months or 11 adult months.
+    vt_child_care_subsidies: [23_595, 0]

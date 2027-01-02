@@ -1,0 +1,16 @@
+description: North Dakota pays a pregnant woman with no other child from this month of the pregnancy under the Temporary Assistance for Needy Families program.
+values:
+  2015-10-01: 6
+  # The October 2023 edition pays from the medical verification of the pregnancy.
+  2023-10-01: 0
+metadata:
+  unit: month
+  period: month
+  label: North Dakota TANF first month of pregnancy
+  reference:
+    - title: North Dakota TANF Policy Manual 400-19-45-30, Limitation to Pregnant Women
+      href: https://www.nd.gov/dhs/policymanuals/40019/400_19_45_30.htm
+    - title: North Dakota TANF Policy Manual 400-19-45-30, edition of January 2017
+      href: https://www.nd.gov/dhs/policymanuals/40019/Archive%20Documents/2023%20-%20ML%203749/400_19_45_30.htm
+    - title: North Dakota TANF Policy Manual 400-19-45-30, edition of October 2010
+      href: https://www.nd.gov/dhs/policymanuals/40019/Archive%20Documents/2016%20-%20ML3482/400_19_45_30%20ML%203482.htm

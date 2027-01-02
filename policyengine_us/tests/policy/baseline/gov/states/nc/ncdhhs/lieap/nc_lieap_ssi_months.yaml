@@ -1,0 +1,217 @@
+# EP-300.02 A, .09 B.4.a and .12 B (pages 1-2, 13 and 19-20).
+# For gas heat, $400 through $848 monthly ($978 for the special population),
+# then $300 through $1,695 ($1,956 for the special population).
+- name: SSI months a, December after the season
+  period: 2026
+  input:
+    state_code: NC
+    age: 50
+    taxable_private_pension_income: 11_004
+    ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 96}
+    tanf: 0
+    childcare_expenses: 0
+    heating_type: NATURAL_GAS
+    gas_expense: 100
+  output:
+    # (11,004 + 96) / 12 = 925 > 848.
+    nc_lieap_income: 11_100.0000
+    nc_lieap: 300
+
+- name: SSI months b, October through December
+  period: 2026
+  input:
+    state_code: NC
+    age: 50
+    taxable_private_pension_income: 10_560
+    ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 134, 2026-11: 134, 2026-12: 134}
+    tanf: 0
+    childcare_expenses: 0
+    heating_type: NATURAL_GAS
+    gas_expense: 100
+  output:
+    # (10,560 + 3 x 134) / 12 = 913.50 > 848.
+    nc_lieap_income: 10_962.0000
+    nc_lieap: 300
+
+- name: SSI months c, January is open to all
+  period: 2026
+  input:
+    state_code: NC
+    age: 50
+    taxable_private_pension_income: 11_004
+    ssi: {2026-01: 96, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+    tanf: 0
+    childcare_expenses: 0
+    heating_type: NATURAL_GAS
+    gas_expense: 100
+  output:
+    # (11,004 + 96) / 12 - 85 = 840 <= 848.
+    nc_lieap_income: 10_080.0000
+    nc_lieap: 400
+
+- name: SSI months d, DAAS and prior December
+  period: 2026
+  input:
+    state_code: NC
+    age: 50
+    taxable_private_pension_income: 12_000
+    nc_lieap_is_daas_disabled: true
+    ssi: 0
+    receives_ssi: {2025-12: true, 2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+    tanf: 0
+    childcare_expenses: 0
+    heating_type: NATURAL_GAS
+    gas_expense: 100
+  output:
+    # 12,000 / 12 - 85 = 915 <= 978.
+    nc_lieap_income: 10_980.0000
+    nc_lieap: 400
+
+- name: SSI months e, DAAS and following December
+  period: 2026
+  input:
+    state_code: NC
+    age: 50
+    taxable_private_pension_income: 12_000
+    nc_lieap_is_daas_disabled: true
+    ssi: 0
+    receives_ssi: {2025-12: false, 2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: true}
+    tanf: 0
+    childcare_expenses: 0
+    heating_type: NATURAL_GAS
+    gas_expense: 100
+  output:
+    # 12,000 / 12 = 1,000 > 978.
+    nc_lieap_income: 12_000.0000
+    nc_lieap: 300
+
+- name: SSI months f, prior December without DAAS
+  period: 2026
+  input:
+    state_code: NC
+    age: 50
+    taxable_private_pension_income: 12_000
+    ssi: 0
+    receives_ssi: {2025-12: true, 2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+    tanf: 0
+    childcare_expenses: 0
+    heating_type: NATURAL_GAS
+    gas_expense: 100
+  output:
+    # 12,000 / 12 = 1,000 > 848.
+    nc_lieap_income: 12_000.0000
+    nc_lieap: 300
+
+- name: SSI months g, surviving spouse without a disability
+  period: 2026
+  input:
+    state_code: NC
+    age: 50
+    taxable_private_pension_income: 11_004
+    is_surviving_spouse_of_disabled_veteran: true
+    is_disabled: false
+    ssi: 0
+    tanf: 0
+    childcare_expenses: 0
+    heating_type: NATURAL_GAS
+    gas_expense: 100
+  output:
+    # 11,004 / 12 = 917 > 848.
+    nc_lieap_income: 11_004.0000
+    nc_lieap: 300
+
+- name: SSI months h, entered SNAP disability status
+  period: 2026
+  input:
+    state_code: NC
+    age: 50
+    taxable_private_pension_income: 12_000
+    is_usda_disabled: true
+    ssi: 0
+    tanf: 0
+    childcare_expenses: 0
+    heating_type: NATURAL_GAS
+    gas_expense: 100
+  output:
+    # 12,000 / 12 - 85 = 915 > 848.
+    nc_lieap_income: 10_980.0000
+    nc_lieap: 300
+
+- name: SSI months i, age 65 alone qualifies
+  period: 2026
+  input:
+    state_code: NC
+    age: 65
+    taxable_private_pension_income: 12_000
+    ssi: 0
+    tanf: 0
+    childcare_expenses: 0
+    heating_type: NATURAL_GAS
+    gas_expense: 100
+  output:
+    # 12,000 / 12 - 85 = 915 <= 978.
+    nc_lieap_income: 10_980.0000
+    nc_lieap: 400
+
+- name: SSI months j, December SSI before the household entering SNAP status
+  period: 2026
+  input:
+    people:
+      late: {age: 50, taxable_private_pension_income: 11_004, ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 96}}
+      entered: {age: 50, taxable_private_pension_income: 12_000, ssi: 0, is_usda_disabled: true}
+    spm_units:
+      late: {members: [late], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      entered: {members: [entered], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+    households:
+      late: {members: [late], state_code: NC}
+      entered: {members: [entered], state_code: NC}
+  output:
+    # (11,004 + 96) / 12 = 925 and 12,000 / 12 - 85 = 915, both above 848.
+    nc_lieap_income: [11_100.0000, 10_980.0000]
+    nc_lieap: [300, 300]
+
+- name: SSI months j reversed, entered SNAP status first
+  period: 2026
+  input:
+    people:
+      entered: {age: 50, taxable_private_pension_income: 12_000, ssi: 0, is_usda_disabled: true}
+      late: {age: 50, taxable_private_pension_income: 11_004, ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 96}}
+    spm_units:
+      entered: {members: [entered], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      late: {members: [late], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+    households:
+      entered: {members: [entered], state_code: NC}
+      late: {members: [late], state_code: NC}
+  output:
+    # 12,000 / 12 - 85 = 915 and (11,004 + 96) / 12 = 925, both above 848.
+    nc_lieap_income: [10_980.0000, 11_100.0000]
+    nc_lieap: [300, 300]
+
+- name: SSI months k, December SSI with explicit default benefit and disability inputs
+  period: 2026
+  input:
+    state_code: NC
+    age: 50
+    taxable_private_pension_income: 11_004
+    ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 96}
+    receives_ssi: false
+    social_security_disability: 0
+    nc_lieap_is_daas_disabled: false
+    nc_lieap_has_other_listed_benefit: false
+    is_disabled: false
+    is_permanently_and_totally_disabled: false
+    is_surviving_spouse_of_disabled_veteran: false
+    is_surviving_child_of_disabled_veteran: false
+    is_fully_disabled_service_connected_veteran: false
+    is_permanently_disabled_veteran: false
+    disability_benefits_from_federal_plan: 0
+    disability_benefits_from_military_plan: 0
+    disability_benefits_from_state_or_local_plan: 0
+    tanf: 0
+    childcare_expenses: 0
+    heating_type: NATURAL_GAS
+    gas_expense: 100
+  output:
+    # (11,004 + 96) / 12 = 925 > 848.
+    nc_lieap_income: 11_100.0000
+    nc_lieap: 300

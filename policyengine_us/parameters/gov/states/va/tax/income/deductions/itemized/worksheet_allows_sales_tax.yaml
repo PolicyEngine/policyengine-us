@@ -1,0 +1,16 @@
+description: PolicyEngine applies the Virginia Schedule A worksheet, which keeps the elected general sales tax deduction and caps line 5a separately, if this is true.
+values:
+  # Implementation boundary, not a change in law: the 2019 instructions
+  # already keep elected sales taxes. Years before 2024 keep PolicyEngine's
+  # earlier calculation.
+  2013-01-01: false
+  2024-01-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Virginia Schedule A line 5a worksheet
+  reference:
+    - title: "2024 Virginia Schedule A instructions, lines 5a and 18 #page 1-2"
+      href: https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2024-schedule-a-instructions.pdf#page=1
+    - title: "2025 Virginia Schedule A instructions, lines 5a and 18 #page 1-2"
+      href: https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-sch-a-instructions.pdf#page=1

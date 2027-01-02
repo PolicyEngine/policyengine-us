@@ -1,6 +1,8 @@
 # Integration tests for Illinois Senior Citizens Real Estate Tax Deferral Program
 # Tests full eligibility and benefit calculation pipeline
 # Source: 320 ILCS 30/1 et seq., PIO-64
+# Assume qualifying ownership and sufficient equity so the equity cap
+# does not bind in these age, income and annual dollar cap tests.
 
 - name: Eligible senior with low income in 2024.
   period: 2024
@@ -10,6 +12,7 @@
         age: 70
         employment_income: 50_000
         real_estate_taxes: 10_000
+        home_equity: 100_000
     tax_units:
       tax_unit:
         members: [person1]
@@ -17,6 +20,7 @@
       household:
         members: [person1]
         state_code: IL
+        tenure_type: OWNED_OUTRIGHT
   output:
     il_scretd_age_eligible: true
     il_scretd_income_eligible: true
@@ -32,6 +36,7 @@
         age: 60
         employment_income: 50_000
         real_estate_taxes: 10_000
+        home_equity: 100_000
     tax_units:
       tax_unit:
         members: [person1]
@@ -39,6 +44,7 @@
       household:
         members: [person1]
         state_code: IL
+        tenure_type: OWNED_OUTRIGHT
   output:
     il_scretd_age_eligible: false
     il_scretd_income_eligible: true
@@ -53,6 +59,7 @@
         age: 70
         employment_income: 80_000
         real_estate_taxes: 10_000
+        home_equity: 100_000
     tax_units:
       tax_unit:
         members: [person1]
@@ -60,6 +67,7 @@
       household:
         members: [person1]
         state_code: IL
+        tenure_type: OWNED_OUTRIGHT
   output:
     il_scretd_age_eligible: true
     il_scretd_income_eligible: false
@@ -74,6 +82,7 @@
         age: 65
         employment_income: 75_000
         real_estate_taxes: 10_000
+        home_equity: 100_000
     tax_units:
       tax_unit:
         members: [person1]
@@ -81,6 +90,7 @@
       household:
         members: [person1]
         state_code: IL
+        tenure_type: OWNED_OUTRIGHT
   output:
     il_scretd_age_eligible: true
     il_scretd_income_eligible: true
@@ -95,6 +105,7 @@
         age: 68
         employment_income: 76_000
         real_estate_taxes: 10_000
+        home_equity: 100_000
     tax_units:
       tax_unit:
         members: [person1]
@@ -102,6 +113,7 @@
       household:
         members: [person1]
         state_code: IL
+        tenure_type: OWNED_OUTRIGHT
   output:
     il_scretd_age_eligible: true
     il_scretd_income_eligible: false
@@ -116,6 +128,7 @@
         age: 72
         employment_income: 79_000
         real_estate_taxes: 10_000
+        home_equity: 100_000
     tax_units:
       tax_unit:
         members: [person1]
@@ -123,6 +136,7 @@
       household:
         members: [person1]
         state_code: IL
+        tenure_type: OWNED_OUTRIGHT
   output:
     il_scretd_age_eligible: true
     il_scretd_income_eligible: true
@@ -137,6 +151,7 @@
         age: 75
         employment_income: 80_000
         real_estate_taxes: 10_000
+        home_equity: 100_000
     tax_units:
       tax_unit:
         members: [person1]
@@ -144,6 +159,7 @@
       household:
         members: [person1]
         state_code: IL
+        tenure_type: OWNED_OUTRIGHT
   output:
     il_scretd_age_eligible: true
     il_scretd_income_eligible: false
@@ -160,6 +176,7 @@
         age: 65
         employment_income: 30_000
         real_estate_taxes: 10_000
+        home_equity: 100_000
       person2:
         age: 64
         employment_income: 20_000
@@ -170,6 +187,7 @@
       household:
         members: [person1, person2]
         state_code: IL
+        tenure_type: OWNED_OUTRIGHT
   output:
     il_scretd_age_eligible: [true, false]
     il_scretd_income_eligible: true
@@ -184,6 +202,7 @@
         age: 64
         employment_income: 30_000
         real_estate_taxes: 10_000
+        home_equity: 100_000
       person2:
         age: 62
         employment_income: 20_000
@@ -194,6 +213,7 @@
       household:
         members: [person1, person2]
         state_code: IL
+        tenure_type: OWNED_OUTRIGHT
   output:
     il_scretd_age_eligible: [false, false]
     il_scretd_income_eligible: true
@@ -208,6 +228,7 @@
         age: 70
         employment_income: 40_000
         real_estate_taxes: 10_000
+        home_equity: 100_000
       person2:
         age: 68
         employment_income: 30_000
@@ -218,6 +239,7 @@
       household:
         members: [person1, person2]
         state_code: IL
+        tenure_type: OWNED_OUTRIGHT
   output:
     il_scretd_age_eligible: [true, true]
     il_scretd_income_eligible: false
@@ -232,6 +254,7 @@
         age: 65
         employment_income: 50_000
         real_estate_taxes: 5_000
+        home_equity: 100_000
     tax_units:
       tax_unit:
         members: [person1]
@@ -239,6 +262,7 @@
       household:
         members: [person1]
         state_code: IL
+        tenure_type: OWNED_OUTRIGHT
   output:
     il_scretd_age_eligible: true
     il_scretd_income_eligible: true
@@ -257,6 +281,7 @@
         taxable_pension_income: 30_000
         social_security_retirement: 60_000
         real_estate_taxes: 10_000
+        home_equity: 100_000
     tax_units:
       tax_unit:
         members: [person1]
@@ -264,6 +289,7 @@
       household:
         members: [person1]
         state_code: IL
+        tenure_type: OWNED_OUTRIGHT
   output:
     # Household income = 30,000 pension + 60,000 Social Security = 90,000
     # > 75,000 (3.07(D) adds the benefits AGI leaves out).
@@ -281,6 +307,7 @@
         taxable_pension_income: 20_000
         social_security_retirement: 40_000
         real_estate_taxes: 10_000
+        home_equity: 100_000
     tax_units:
       tax_unit:
         members: [person1]
@@ -288,6 +315,7 @@
       household:
         members: [person1]
         state_code: IL
+        tenure_type: OWNED_OUTRIGHT
   output:
     # Household income = 20,000 pension + 40,000 Social Security = 60,000
     # <= 75,000.

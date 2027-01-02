@@ -1,0 +1,265 @@
+# 8 CCR 1403-1, 3.114(A)(1) and 3.125(Q)(1): a county ends a case during the
+# twelve months when income exceeds 85% of the state median. For two people
+# 3.111(H)(2) and (3) set $6,683.61 a month through September 2026 and
+# $6,992.69 from October 2026. The parent fee is 1% of income plus 14% of income
+# above the guideline ($1,762.50, from October 2026 $1,803.33), without cents.
+# Care costs $1,000 a month, below Denver's $50.61 x 20 = $1,012.20.
+
+- name: An approval of October 2025 ends when wages pass 85% of the state median in January 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_far_above: &parent_rise
+        age: 35
+        employment_income: {2025: 24_000, 2026: 81_600}
+      child_far_above: &child_rise
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 12_000
+      parent_cent_above:
+        <<: *parent_rise
+        employment_income: {2025: 24_000, 2026: 80_203.44}
+      child_cent_above: *child_rise
+      parent_cent_below:
+        <<: *parent_rise
+        employment_income: {2025: 24_000, 2026: 80_203.20}
+      child_cent_below: *child_rise
+    spm_units:
+      far_above: &family_rise
+        members: [parent_far_above, child_far_above]
+        co_ccap_eligible: {2025-10: true}
+      cent_above:
+        <<: *family_rise
+        members: [parent_cent_above, child_cent_above]
+      cent_below:
+        <<: *family_rise
+        members: [parent_cent_below, child_cent_below]
+    households:
+      home_far_above: &home_rise
+        members: [parent_far_above, child_far_above]
+        state_code: {2025: CO, 2026: CO}
+        county: {2025: DENVER_COUNTY_CO, 2026: DENVER_COUNTY_CO}
+      home_cent_above:
+        <<: *home_rise
+        members: [parent_cent_above, child_cent_above]
+      home_cent_below:
+        <<: *home_rise
+        members: [parent_cent_below, child_cent_below]
+  output:
+    # $24,000 / 12 = $2,000 in 2025. In 2026 $81,600 / 12 = $6,800.00,
+    # $80,203.44 / 12 = $6,683.62 and $80,203.20 / 12 = $6,683.60.
+    # October's higher limit doesn't bring a closed case back.
+    co_ccap_eligible:
+      2025-12: [true, true, true]
+      2026-01: [false, false, true]
+      2026-10: [false, false, true]
+    # January: $66.84 + 14% x ($6,683.60 - $1,762.50) = $755.79, so $1,000 - $755.
+    # October: $66.84 + 14% x ($6,683.60 - $1,803.33) = $750.07, so $1,000 - $750.
+    co_ccap_subsidy:
+      2026-01: [0, 0, 245]
+      2026-10: [0, 0, 250]
+    # 9 x $245 + 3 x $250 = $2,955.
+    co_child_care_subsidies: [0, 0, 2_955]
+
+- name: Only an entered review opens the case again.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_reviewed: &parent_review
+        age: 35
+        employment_income: {2025: 24_000, 2026: 81_600}
+      child_reviewed: &child_review
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 12_000
+      parent_not_reviewed: *parent_review
+      child_not_reviewed: *child_review
+    spm_units:
+      reviewed: &family_review
+        members: [parent_reviewed, child_reviewed]
+        co_ccap_eligible: {2025-10: true}
+        co_ccap_is_in_re_determination_process: {2026-10: true}
+      not_reviewed:
+        <<: *family_review
+        members: [parent_not_reviewed, child_not_reviewed]
+        co_ccap_is_in_re_determination_process: {2026-10: false}
+    households:
+      home_reviewed: &home_review
+        members: [parent_reviewed, child_reviewed]
+        state_code: {2025: CO, 2026: CO}
+        county: {2025: DENVER_COUNTY_CO, 2026: DENVER_COUNTY_CO}
+      home_not_reviewed:
+        <<: *home_review
+        members: [parent_not_reviewed, child_not_reviewed]
+  output:
+    # $6,800 exceeds $6,683.61 through September. A review in October compares
+    # it with $6,992.69 and passes.
+    co_ccap_eligible:
+      2026-09: [false, false]
+      2026-10: [true, false]
+      2026-12: [true, false]
+    # $68 + 14% x ($6,800 - $1,803.33) = $767.53, so $1,000 - $767 = $233 a month
+    # for three months.
+    co_ccap_subsidy:
+      2026-10: [233, 0]
+    co_child_care_subsidies: [699, 0]
+
+- name: Lower wages in the next year need a new application.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_applies: &parent_next_year
+        age: 35
+        employment_income: {2025: 24_000, 2026: 81_600, 2027: 24_000}
+      child_applies: &child_next_year
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 12_000
+      parent_waits: *parent_next_year
+      child_waits: *child_next_year
+    spm_units:
+      applies: &family_next_year
+        members: [parent_applies, child_applies]
+        co_ccap_eligible: {2025-10: true}
+        co_ccap_is_in_entry_process: {2027-01: true}
+      waits:
+        <<: *family_next_year
+        members: [parent_waits, child_waits]
+        co_ccap_is_in_entry_process: {2027-01: false}
+    households:
+      home_applies: &home_next_year
+        members: [parent_applies, child_applies]
+        state_code: {2025: CO, 2026: CO, 2027: CO}
+        county: {2025: DENVER_COUNTY_CO, 2026: DENVER_COUNTY_CO, 2027: DENVER_COUNTY_CO}
+      home_waits:
+        <<: *home_next_year
+        members: [parent_waits, child_waits]
+  output:
+    # The case ended in January 2026. $20 + 14% x ($2,000 - $1,803.33) = $47.53,
+    # so the new approval pays $1,000 - $47 = $953.
+    co_ccap_subsidy:
+      2027-01: [953, 0]
+      2027-02: [953, 0]
+
+- name: An approval of October 2014 continues into 2015 up to the income limit.
+  period: 2015
+  input:
+    people:
+      parent_below: {age: 35, employment_income: 12_000}
+      child_below: {age: 4, is_tax_unit_dependent: true}
+      parent_above: {age: 35, employment_income: 120_000}
+      child_above: {age: 4, is_tax_unit_dependent: true}
+    spm_units:
+      below:
+        members: [parent_below, child_below]
+        co_ccap_eligible: {2014-10: true}
+      above:
+        members: [parent_above, child_above]
+        co_ccap_eligible: {2014-10: true}
+    households:
+      home_below: {members: [parent_below, child_below], state_code: CO}
+      home_above: {members: [parent_above, child_above], state_code: CO}
+  output:
+    # 85% x 68% x $85,182 / 12 = $4,102.93 a month for two people. $1,000 is
+    # below it and $10,000 above.
+    co_ccap_eligible:
+      2015-01: [true, false]
+
+- name: Monthly care cannot reverse an income closure, even without a separate approval.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_high: *parent_rise
+      child_high: &continuing
+        <<: *child_rise
+        co_ccap_child_has_authorized_care:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+      parent_review: *parent_rise
+      child_review: *continuing
+      parent_below: {<<: *parent_rise, employment_income: {2025: 24_000, 2026: 80_203.20}}
+      child_below: *continuing
+      parent_at: {<<: *parent_rise, employment_income: {2025: 24_000, 2026: 80_203.32}}
+      child_at: *continuing
+      parent_above: {<<: *parent_rise, employment_income: {2025: 24_000, 2026: 80_203.44}}
+      child_above: *continuing
+      parent_care: *parent_rise
+      child_care: *continuing
+    spm_units:
+      high: {<<: *family_rise, members: &high [parent_high, child_high]}
+      reviewed: {<<: *family_review, members: &review [parent_review, child_review]}
+      below: {<<: *family_rise, members: &below [parent_below, child_below]}
+      at: {<<: *family_rise, members: &at [parent_at, child_at]}
+      above: {<<: *family_rise, members: &above [parent_above, child_above]}
+      care: {members: &care [parent_care, child_care]}
+    households:
+      high: {<<: *home_rise, members: *high}
+      reviewed: {<<: *home_rise, members: *review}
+      below: {<<: *home_rise, members: *below}
+      at: {<<: *home_rise, members: *at}
+      above: {<<: *home_rise, members: *above}
+      care: {<<: *home_rise, members: *care}
+  output:
+    # $6,800 and $6,683.62 exceed $6,683.61. Only the October review
+    # restores 3 x ($1,000 - $767). At or below, 9 x $245 + 3 x $250.
+    co_ccap_eligible:
+      2026-01: [false, false, true, true, false, false]
+      2026-10: [false, true, true, true, false, false]
+    co_child_care_subsidies: [0, 699, 2_955, 2_955, 0, 0]
+
+- name: The August 14 edition applies to authorized care from September 2023.
+  period: 2023
+  input:
+    people:
+      adult: {age: 35, employment_income: 120_000}
+      child:
+        age: 4
+        co_ccap_child_has_authorized_care: {2023-08: true, 2023-09: true}
+    households:
+      home: {members: [adult, child], state_code: CO}
+  output:
+    co_ccap_eligible: {2023-08: true, 2023-09: false}
+
+- name: One family's February application cannot start the other family's income history.
+  period: 2026
+  input:
+    people:
+      early: *parent_rise
+      early_child: *continuing
+      late: *parent_rise
+      late_child:
+        <<: *child_rise
+        co_ccap_child_has_authorized_care: {2026-10: true, 2026-11: true}
+    spm_units:
+      early_case:
+        members: &early [early, early_child]
+        co_ccap_is_in_entry_process: {2026-02: true, 2026-10: true}
+      late_case:
+        members: &late [late, late_child]
+    households:
+      early_home: {<<: *home_rise, members: *early}
+      late_home: {<<: *home_rise, members: *late}
+  output:
+    # $6,800 exceeds the entry limit but is below October's $6,992.69
+    # continuation limit. Only the first family had care before October.
+    co_ccap_eligible: {2026-10: [false, true], 2026-11: [false, true]}

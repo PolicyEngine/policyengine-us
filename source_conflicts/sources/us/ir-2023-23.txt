@@ -1,0 +1,13 @@
+Source: https://www.irs.gov/newsroom/irs-issues-guidance-on-state-tax-payments-to-help-taxpayers
+Retrieved: 2026-12-10 UTC
+General welfare and disaster relief payments; Other payments; footnote 1. Manually transcribed text from the official HTML page; tags omitted.
+
+The IRS has reviewed the types of payments made by various states in 2022 that may fall in these categories and given the complicated fact-specific nature of determining the treatment of these payments for federal tax purposes balanced against the need to provide certainty and clarity for individuals who are now attempting to file their federal income tax returns, the IRS has determined that in the best interest of sound tax administration and given the fact that the pandemic emergency declaration is ending in May, 2023 making this an issue only for the 2022 tax year, if a taxpayer does not include the amount of one of these payments in its 2022 income for federal income tax purposes, the IRS will not challenge the treatment of the 2022 payment as excludable for income on an original or amended return.
+
+Payments from the following states fall in this category and the IRS will not challenge the treatment of these payments as excludable for federal income tax purposes in 2022.
+
+Alaska [1]
+
+Other payments that may have been made by states are generally includable in income for federal income tax purposes. This includes the annual payment of Alaska's Permanent Fund Dividend and any payments from states provided as compensation to workers.
+
+[1] Only for the supplemental Energy Relief Payment received in addition to the annual Permanent Fund Dividend.

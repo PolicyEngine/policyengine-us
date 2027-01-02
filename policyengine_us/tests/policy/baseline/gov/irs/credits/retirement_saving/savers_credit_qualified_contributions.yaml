@@ -14,10 +14,15 @@
     # 9,293.52) to allow the full 1,000.
     self_employment_income: 10_000
     self_employed_pension_contributions_desired: 1_000
+    self_employed_pension_elective_deferrals: 1_000
     able_contributions_person: 100
     retirement_distributions: 1_000
   output:
     savers_credit_qualified_contributions: 9_100
+    # $10,000 - ($10,000 × 92.35% × 15.3% × 50%) = $9,293.52
+    # of earned income. The $22,500 limit less $7,000 of workplace
+    # deferrals leaves $15,500 of room, so the full $1,000 is deductible.
+    self_employed_pension_contribution_ald_person: 1_000
 
 - name: Contributions smaller than distributions
   period: 2023
@@ -35,16 +40,18 @@
   output:
     savers_credit_qualified_contributions: 0
 
-- name: Self-employed pension contributions count after applying the annual additions cap
+- name: Allowable elective deferrals count separately from the capped deduction
   period: 2026
   input:
     # 20% of earned income plus the 24,500 deferral limit exceeds the 72,000
     # annual additions limit at this profit.
     self_employment_income: 500_000
     self_employed_pension_contributions_desired: 100_000
+    self_employed_pension_elective_deferrals: 24_500
   output:
     self_employed_pension_contributions: 72_000
-    savers_credit_qualified_contributions: 72_000
+    # The reported $24,500 deferral is the only qualified amount.
+    savers_credit_qualified_contributions: 24_500
 
 # Pub. L. 119-21 keeps ABLE contributions by the designated beneficiary in
 # the saver's credit after 2025.
@@ -147,3 +154,540 @@
     savers_credit_relevant_able_distributions: 300
   output:
     savers_credit_qualified_contributions: 1_000
+
+- name: A deduction without reported deferrals adds nothing to workplace deferrals when workplace deferrals use up the limit
+  period: 2025
+  input:
+    age: 40
+    employment_income: 60_000
+    traditional_401k_contributions_desired: 23_500
+    self_employment_income: 100_000
+    self_employed_pension_contributions_desired: 5_000
+  output:
+    # The 401(k) deferrals use all $23,500 of room.
+    savers_credit_qualified_contributions: 23_500
+
+- name: Only the elective share of mixed self-employed contributions counts
+  period: 2025
+  input:
+    age: 40
+    employment_income: 60_000
+    ira_compensation: 10_000
+    roth_ira_contributions_desired: 2_000
+    traditional_403b_contributions_desired: 21_000
+    self_employment_income: 100_000
+    self_employed_pension_contributions_desired: 4_000
+    self_employed_pension_elective_deferrals: 2_500
+  output:
+    # $21,000 workplace + $2,500 elective + $2,000 IRA = $25,500.
+    # The other $1,500 of the $4,000 deduction is employer money.
+    self_employed_pension_elective_deferrals: 2_500
+    self_employed_pension_contributions: 4_000
+    savers_credit_qualified_contributions: 25_500
+
+- name: Reported self-employed catch-up deferrals count at age 55
+  period: 2025
+  input:
+    age: 55
+    employment_income: 60_000
+    traditional_401k_contributions_desired: 23_500
+    self_employment_income: 100_000
+    self_employed_pension_contributions_desired: 10_000
+    self_employed_pension_elective_deferrals: 7_500
+  output:
+    # 23,500 + 7,500 of catch-up room.
+    savers_credit_qualified_contributions: 31_000
+
+- name: Self-employed employer contributions do not offset distributions.
+  period: 2025
+  input:
+    age: 40
+    employment_income: 60_000
+    traditional_401k_contributions_desired: 23_500
+    self_employment_income: 100_000
+    self_employed_pension_contributions_desired: 5_000
+    self_employed_pension_elective_deferrals: 0
+    retirement_distributions: 25_000
+  output:
+    # 23,500 + 0 - 25,000, floored at 0.
+    savers_credit_qualified_contributions: 0
+
+- name: Nonelective SEP contributions do not qualify even with unused deferral room
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        self_employment_income: 30_000
+        self_employed_pension_contributions_desired: 5_000
+        self_employed_pension_elective_deferrals: 0
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+        adjusted_gross_income: 20_000
+  output:
+    # The entire $5,000 is deductible employer money. The $0 elective
+    # amount yields $0 qualified contributions and a $0 credit at 50%.
+    self_employed_pension_contributions: 5_000
+    self_employed_pension_elective_deferrals: 0
+    savers_credit_qualified_contributions: 0
+    savers_credit_person: 0
+
+- name: Designated Roth deferrals qualify without a Schedule 1 deduction
+  period: 2025
+  input:
+    age: 40
+    self_employment_income: 30_000
+    self_employed_pension_elective_deferrals: 1_200
+  output:
+    # The $1,200 designated Roth deferral qualifies. Line 16 deducts $0.
+    self_employed_pension_contributions: 0
+    savers_credit_qualified_contributions: 1_200
+
+- name: A reported solo 401(k) deferral and ABLE contributions both qualify in 2026
+  period: 2026
+  input:
+    self_employed_pension_elective_deferrals: 3_000
+    able_contributions_person: 500
+  output:
+    # $3,000 of elective deferrals + $500 of ABLE contributions = $3,500.
+    savers_credit_qualified_contributions: 3_500
+
+- name: Reported solo 401(k) deferrals no longer qualify in 2027
+  period: 2027
+  input:
+    self_employed_pension_elective_deferrals: 1_200
+    able_contributions_person: 800
+    retirement_distributions: 1_000
+  output:
+    # Only the $800 of ABLE contributions enters the calculation.
+    savers_credit_qualified_contributions: 800
+
+- name: Reported self-employed deferrals qualify in 2017 before ABLE contributions qualify
+  period: 2017
+  input:
+    self_employed_pension_elective_deferrals: 1_000
+    able_contributions_person: 500
+    retirement_distributions: 200
+  output:
+    # $1,000 of elective deferrals - $200 of retirement distributions = $800.
+    savers_credit_qualified_contributions: 800
+
+- name: A negative self-employed deferral cannot reduce qualifying IRA contributions
+  period: 2025
+  input:
+    ira_compensation: 10_000
+    traditional_ira_contributions_desired: 1_000
+    self_employed_pension_elective_deferrals: -300
+  output:
+    # $1,000 of IRA contributions + $0 of eligible deferrals = $1,000.
+    savers_credit_qualified_contributions: 1_000
+
+- name: An employer-only split leaves another household's unreported split unchanged
+  period: 2025
+  input:
+    people:
+      sep_owner:
+        age: 40
+        self_employment_income: 30_000
+        self_employed_pension_contributions_desired: 2_000
+        self_employed_pension_elective_deferrals: 0
+      solo_owner:
+        age: 40
+        self_employment_income: 30_000
+        self_employed_pension_contributions_desired: 2_000
+    tax_units:
+      sep_return:
+        members: [sep_owner]
+        filing_status: SINGLE
+        adjusted_gross_income: 20_000
+      solo_return:
+        members: [solo_owner]
+        filing_status: SINGLE
+        adjusted_gross_income: 20_000
+    households:
+      sep_household:
+        members: [sep_owner]
+      solo_household:
+        members: [solo_owner]
+  output:
+    self_employed_pension_elective_deferrals: [0, -1]
+    savers_credit_qualified_contributions: [0, 2_000]
+    # Half of $2,000, limited to 10% of ($20,000 - $15,750 - $850).
+    savers_credit: [0, 340]
+
+- name: Without a split the 2026 elective limit caps the deductible contribution for the credit
+  period: 2026
+  input:
+    age: 40
+    self_employment_income: 500_000
+    self_employed_pension_contributions_desired: 100_000
+  output:
+    # Of the $72,000 deductible, at most $24,500 can be elective.
+    self_employed_pension_contributions: 72_000
+    savers_credit_qualified_contributions: 24_500
+
+- name: Contributions larger than distributions without a self-employed split
+  period: 2023
+  input:
+    ira_compensation: 10_000
+    traditional_ira_contributions_desired: 1_000
+    traditional_401k_contributions_desired: 3_000
+    traditional_403b_contributions_desired: 2_000
+    roth_ira_contributions_desired: 1_000
+    roth_401k_contributions_desired: 1_000
+    roth_403b_contributions_desired: 1_000
+    self_employment_income: 10_000
+    self_employed_pension_contributions_desired: 1_000
+    able_contributions_person: 100
+    retirement_distributions: 1_000
+  output:
+    # $7,000 workplace + $2,000 IRA + $1,000 solo + $100 ABLE - $1,000.
+    savers_credit_qualified_contributions: 9_100
+    self_employed_pension_contribution_ald_person: 1_000
+
+- name: A farm employer contribution does not count after workplace deferrals fill the room
+  period: 2026
+  input:
+    age: 40
+    employment_income: 30_000
+    traditional_401k_contributions_desired: 24_500
+    farm_operations_income: 20_000
+    self_employed_pension_plan_business: SCHEDULE_F
+    self_employed_pension_contributions_desired: 3_000
+    retirement_distributions: 24_500
+  output:
+    # The farm's employer room is .20 x (20,000 - 20,000 x .9235 x .153 / 2)
+    # = 3,717.409, so the 3,000 is allowed. Deferral room is 24,500 -
+    # 24,500 = 0. Distributions offset the 24,500 workplace deferrals.
+    self_employed_pension_contributions: 3_000
+    allowable_self_employed_pension_elective_deferrals: 0
+    savers_credit_qualified_contributions: 0
+    savers_credit_person: 0
+
+- name: A 2024 distribution offsets the $1,600 Roth deferral in 2025
+  period: 2025
+  input:
+    age: 35
+    employment_income: 4_000
+    self_employment_income: 22_000
+    self_employed_pension_elective_deferrals: 1_600
+    tax_exempt_retirement_distributions:
+      2024: 1_800
+  output:
+    # At $24,445.75 AGI the rate is 20% after line 4 distributions.
+    savers_credit_qualified_contributions: 0
+    savers_credit: 0
+
+- name: A 2023 distribution offsets the $1,600 Roth deferral in 2025
+  period: 2025
+  input:
+    age: 35
+    employment_income: 4_000
+    self_employment_income: 22_000
+    self_employed_pension_elective_deferrals: 1_600
+    tax_exempt_retirement_distributions:
+      2023: 1_800
+  output:
+    # At $24,445.75 AGI the rate is 20% after line 4 distributions.
+    savers_credit_qualified_contributions: 0
+    savers_credit: 0
+
+- name: A 2022 distribution falls outside the testing period in 2025
+  period: 2025
+  input:
+    age: 35
+    employment_income: 4_000
+    self_employment_income: 22_000
+    self_employed_pension_elective_deferrals: 1_600
+    tax_exempt_retirement_distributions:
+      2022: 1_800
+  output:
+    # At $24,445.75 AGI the rate is 20% after line 4 distributions.
+    savers_credit_qualified_contributions: 1600
+    savers_credit: 320
+
+- name: A 2024 distribution offsets the $1,500 Roth deferral in 2025
+  period: 2025
+  input:
+    age: 35
+    employment_income: 3_500
+    self_employment_income: 22_000
+    self_employed_pension_elective_deferrals: 1_500
+    tax_exempt_retirement_distributions:
+      2024: 1_700
+  output:
+    # At $23,945.75 AGI the rate is 20% after line 4 distributions.
+    savers_credit_qualified_contributions: 0
+    savers_credit: 0
+
+- name: Joint filers with a current spouse distribution
+  period: 2025
+  input:
+    people:
+      earner:
+        age: {2024: 34, 2025: 35}
+        employment_income: 4_000
+        self_employment_income: 22_000
+        self_employed_pension_elective_deferrals: 1_600
+      partner:
+        age: {2024: 33, 2025: 34}
+        employment_income: 20_000
+        tax_exempt_retirement_distributions:
+          2025: 1_800
+    tax_units:
+      couple:
+        members: [earner, partner]
+        filing_status: {2024: JOINT, 2025: JOINT}
+  output:
+    # At $44,445.75 AGI the rate is 50% of the remaining deferral.
+    savers_credit_qualified_contributions: [0, 0]
+    savers_credit: 0
+
+- name: Joint filers with a distribution from a prior joint return
+  period: 2025
+  input:
+    people:
+      earner:
+        age: {2024: 34, 2025: 35}
+        employment_income: 4_000
+        self_employment_income: 22_000
+        self_employed_pension_elective_deferrals: 1_600
+      partner:
+        age: {2024: 33, 2025: 34}
+        employment_income: 20_000
+        tax_exempt_retirement_distributions:
+          2024: 1_800
+    tax_units:
+      couple:
+        members: [earner, partner]
+        filing_status: {2024: JOINT, 2025: JOINT}
+  output:
+    # At $44,445.75 AGI the rate is 50% of the remaining deferral.
+    savers_credit_qualified_contributions: [0, 0]
+    savers_credit: 0
+
+- name: Joint filers with a distribution from a prior separate return
+  period: 2025
+  input:
+    people:
+      earner:
+        age: {2024: 34, 2025: 35}
+        employment_income: 4_000
+        self_employment_income: 22_000
+        self_employed_pension_elective_deferrals: 1_600
+      partner:
+        age: {2024: 33, 2025: 34}
+        employment_income: 20_000
+        tax_exempt_retirement_distributions:
+          2024: 1_800
+    tax_units:
+      couple:
+        members: [earner, partner]
+        filing_status: {2024: SEPARATE, 2025: JOINT}
+  output:
+    # At $44,445.75 AGI the rate is 50% of the remaining deferral.
+    savers_credit_qualified_contributions: [1_600, 0]
+    savers_credit: 800
+
+- name: Joint filers with a dependent distribution
+  period: 2025
+  input:
+    people:
+      earner:
+        age: {2024: 34, 2025: 35}
+        employment_income: 4_000
+        self_employment_income: 22_000
+        self_employed_pension_elective_deferrals: 1_600
+      partner:
+        age: {2024: 33, 2025: 34}
+        employment_income: 20_000
+      child:
+        age: 10
+        tax_exempt_retirement_distributions:
+          2025: 1_800
+    tax_units:
+      couple:
+        members: [earner, partner, child]
+        filing_status: {2024: JOINT, 2025: JOINT}
+  output:
+    # At $44,445.75 AGI the rate is 50% of the remaining deferral.
+    savers_credit_qualified_contributions: [1_600, 0, 0]
+    savers_credit: 800
+
+- name: Joint filers with a head distribution against spouse deferrals
+  period: 2025
+  input:
+    people:
+      earner:
+        age: {2024: 33, 2025: 34}
+        employment_income: 4_000
+        self_employment_income: 22_000
+        self_employed_pension_elective_deferrals: 1_600
+      partner:
+        age: {2024: 34, 2025: 35}
+        employment_income: 20_000
+        tax_exempt_retirement_distributions:
+          2025: 1_800
+    tax_units:
+      couple:
+        members: [earner, partner]
+        filing_status: {2024: JOINT, 2025: JOINT}
+  output:
+    # At $44,445.75 AGI the rate is 50% of the remaining deferral.
+    savers_credit_qualified_contributions: [0, 0]
+    savers_credit: 0
+
+- name: ABLE contribution for another beneficiary alongside a Roth deferral
+  period: 2026
+  input:
+    age: 35
+    self_employed_pension_elective_deferrals: 1_250
+    able_contributions_person: 900
+    savers_credit_own_able_contributions: 0
+    filing_status: SINGLE
+    adjusted_gross_income: 20_000
+  output:
+    # 50% of qualified contributions up to $2,000 before the tax limit.
+    savers_credit_qualified_contributions: 1_250
+    savers_credit_potential: 625
+
+- name: ABLE contribution for the contributor alongside a Roth deferral
+  period: 2026
+  input:
+    age: 35
+    self_employed_pension_elective_deferrals: 1_250
+    able_contributions_person: 900
+    savers_credit_own_able_contributions: 900
+    filing_status: SINGLE
+    adjusted_gross_income: 20_000
+  output:
+    # 50% of qualified contributions up to $2,000 before the tax limit.
+    savers_credit_qualified_contributions: 2_150
+    savers_credit_potential: 1_000
+
+- name: ABLE contribution with no split alongside a Roth deferral
+  period: 2026
+  input:
+    age: 35
+    self_employed_pension_elective_deferrals: 1_250
+    able_contributions_person: 900
+    filing_status: SINGLE
+    adjusted_gross_income: 20_000
+  output:
+    # 50% of qualified contributions up to $2,000 before the tax limit.
+    savers_credit_qualified_contributions: 2_150
+    savers_credit_potential: 1_000
+
+- name: ABLE contribution with the unreported sentinel alongside a Roth deferral
+  period: 2026
+  input:
+    age: 35
+    self_employed_pension_elective_deferrals: 1_250
+    able_contributions_person: 900
+    savers_credit_own_able_contributions: -1
+    filing_status: SINGLE
+    adjusted_gross_income: 20_000
+  output:
+    # 50% of qualified contributions up to $2,000 before the tax limit.
+    savers_credit_qualified_contributions: 2_150
+    savers_credit_potential: 1_000
+
+- name: Each unrelated filer's ABLE split applies only to that person's federal credit
+  period: 2026
+  input:
+    people:
+      other:
+        age: 35
+        self_employed_pension_elective_deferrals: 1_250
+        able_contributions_person: 900
+        savers_credit_own_able_contributions: 0
+      own:
+        age: 35
+        self_employed_pension_elective_deferrals: 1_250
+        able_contributions_person: 900
+        savers_credit_own_able_contributions: 900
+      omitted:
+        age: 35
+        self_employed_pension_elective_deferrals: 1_250
+        able_contributions_person: 900
+      unknown:
+        age: 35
+        self_employed_pension_elective_deferrals: 1_250
+        able_contributions_person: 900
+        savers_credit_own_able_contributions: -1
+      partial:
+        age: 35
+        self_employed_pension_elective_deferrals: 1_250
+        able_contributions_person: 900
+        savers_credit_own_able_contributions: 400
+      above:
+        age: 35
+        self_employed_pension_elective_deferrals: 1_250
+        able_contributions_person: 900
+        savers_credit_own_able_contributions: 901
+      negative:
+        age: 35
+        self_employed_pension_elective_deferrals: 1_250
+        able_contributions_person: 900
+        savers_credit_own_able_contributions: -2
+    tax_units:
+      other_return:
+        members: [other]
+        filing_status: SINGLE
+        adjusted_gross_income: 20_000
+      own_return:
+        members: [own]
+        filing_status: SINGLE
+        adjusted_gross_income: 20_000
+      omitted_return:
+        members: [omitted]
+        filing_status: SINGLE
+        adjusted_gross_income: 20_000
+      unknown_return:
+        members: [unknown]
+        filing_status: SINGLE
+        adjusted_gross_income: 20_000
+      partial_return:
+        members: [partial]
+        filing_status: SINGLE
+        adjusted_gross_income: 20_000
+      above_return:
+        members: [above]
+        filing_status: SINGLE
+        adjusted_gross_income: 20_000
+      negative_return:
+        members: [negative]
+        filing_status: SINGLE
+        adjusted_gross_income: 20_000
+    households:
+      other_household:
+        members: [other]
+      own_household:
+        members: [own]
+      omitted_household:
+        members: [omitted]
+      unknown_household:
+        members: [unknown]
+      partial_household:
+        members: [partial]
+      above_household:
+        members: [above]
+      negative_household:
+        members: [negative]
+  output:
+    able_contributions_person: [900, 900, 900, 900, 900, 900, 900]
+    savers_credit_qualified_contributions: [1_250, 2_150, 2_150, 2_150, 1_650, 2_150, 1_250]
+    savers_credit_potential: [625, 1_000, 1_000, 1_000, 825, 1_000, 625]
+
+- name: Only the relevant ABLE distribution reduces the beneficiary's contribution in 2027
+  period: 2027
+  input:
+    able_contributions_person: 900
+    savers_credit_own_able_contributions: 900
+    savers_credit_relevant_able_distributions: 300
+    retirement_distributions:
+      2026: 1_800
+  output:
+    savers_credit_qualified_contributions: 600

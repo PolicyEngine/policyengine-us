@@ -1,0 +1,89 @@
+- name: Oregon pregnancy entries in 2011
+  period: 2011
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 18000, medicaid_enrolled: false, current_pregnancy_month: {2011-01: 1, 2011-02: 2, 2011-03: 3, 2011-04: 4, 2011-05: 5, 2011-06: 6, 2011-07: 0}}
+    tax_units:
+      unit: {members: [mother]}
+    families:
+      family: {members: [mother]}
+    spm_units:
+      unit: {members: [mother], snap: 0, tanf: 0}
+    households:
+      household: {members: [mother], state_code: OR}
+  output:
+    people:
+      mother:
+        wic: 0
+
+- name: Oregon pregnancy entries in 2014
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 18000, medicaid_enrolled: false, current_pregnancy_month: {2014-01: 1, 2014-02: 2, 2014-03: 3, 2014-04: 4, 2014-05: 5, 2014-06: 6, 2014-07: 0}}
+    tax_units:
+      unit: {members: [mother]}
+    families:
+      family: {members: [mother]}
+    spm_units:
+      unit: {members: [mother], snap: 0, tanf: 0}
+    households:
+      household: {members: [mother], state_code: OR}
+  output:
+    people:
+      mother:
+        wic: 0
+
+- name: Oregon pregnancy entries in 2015
+  # Six pregnant and six postpartum packages = 6 x (39.12 + 32.27).
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 18000, medicaid_enrolled: false, current_pregnancy_month: {2015-01: 1, 2015-02: 2, 2015-03: 3, 2015-04: 4, 2015-05: 5, 2015-06: 6, 2015-07: 0}}
+    tax_units:
+      unit: {members: [mother]}
+    families:
+      family: {members: [mother]}
+    spm_units:
+      unit: {members: [mother], snap: 0, tanf: 0}
+    households:
+      household: {members: [mother], state_code: OR}
+  output:
+    people:
+      mother:
+        wic: 428.34
+
+- name: Oregon pregnancy entries in 2016
+  # Six pregnant and six postpartum packages = 6 x (39.12 + 32.27).
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 32, is_female: true, is_mother: true, employment_income: 18000, medicaid_enrolled: false, current_pregnancy_month: {2016-01: 1, 2016-02: 2, 2016-03: 3, 2016-04: 4, 2016-05: 5, 2016-06: 6, 2016-07: 0}}
+    tax_units:
+      unit: {members: [mother]}
+    families:
+      family: {members: [mother]}
+    spm_units:
+      unit: {members: [mother], snap: 0, tanf: 0}
+    households:
+      household: {members: [mother], state_code: OR}
+  output:
+    people:
+      mother:
+        wic: 428.34
+
+- name: December before the first modeled year gives no postpartum months
+  period: 2015
+  input:
+    age: 32
+    is_female: true
+    current_pregnancy_month:
+      2014-12: 9
+      2015-01: 0
+  output:
+    wic_category:
+      2015-01: NONE

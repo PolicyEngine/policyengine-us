@@ -169,7 +169,9 @@
     # max(($500 - $250) x 50% - $200, $0) = $0. Unearned income is $0.
     oh_owf_countable_income: 0
     oh_owf_dependent_care_deduction: 200
-    oh_owf: 640  # The $640 payment standard minus $0 countable income.
+    # OAC 5101:1-23-10 excludes the SSI adult. The parent and child
+    # receive the two-person standard less countable income: $521 - $0.
+    oh_owf: 521
 
 - name: Privately paid care cannot reduce unearned income at the payment standard.
   period: 2026-01

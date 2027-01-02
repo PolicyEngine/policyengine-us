@@ -1,0 +1,61 @@
+# 7 CFR 273.10(c): income counts in the months in which it's expected. Another
+# person's entries never change when somebody's own benefits come.
+- name: A claim from March with 26 weeks, alone
+  period: 2026
+  input:
+    people:
+      first: {age: 42, unemployment_compensation: 7_800, unemployment_compensation_start_month: 3, weeks_unemployed: 26}
+    households:
+      first: {members: [first], state_code: TX}
+  output:
+    # $7,800 over six months from March.
+    snap_unearned_income_person:
+      2026-01: 0
+      2026-03: 1_300
+      2026-08: 1_300
+      2026-09: 0
+
+- name: The same claim beside somebody who enters the number of months
+  period: 2026
+  input:
+    people:
+      first: {age: 42, unemployment_compensation: 7_800, unemployment_compensation_start_month: 3, weeks_unemployed: 26}
+      second: {age: 42, unemployment_compensation: 6_000, unemployment_compensation_start_month: 1, unemployment_compensation_months: 6}
+    tax_units:
+      first: {members: [first]}
+      second: {members: [second]}
+    families:
+      first: {members: [first]}
+      second: {members: [second]}
+    spm_units:
+      first: {members: [first]}
+      second: {members: [second]}
+    households:
+      first: {members: [first], state_code: TX}
+      second: {members: [second], state_code: TX}
+  output:
+    snap_unearned_income_person:
+      2026-01: [0, 1_000]
+      2026-03: [1_300, 1_000]
+      2026-08: [1_300, 0]
+      2026-09: [0, 0]
+
+- name: A complete monthly record beside a start month that contradicts it
+  period: 2026
+  input:
+    people:
+      first:
+        age: 42
+        unemployment_compensation: 6_000
+        unemployment_compensation_start_month: 3
+        weeks_unemployed: 26
+        monthly_unemployment_compensation: {2026-01: 1_000, 2026-02: 1_000, 2026-03: 1_000, 2026-04: 1_000, 2026-05: 1_000, 2026-06: 1_000, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+    households:
+      first: {members: [first], state_code: TX}
+  output:
+    # The record isn't moved to March through August. Without pay in every month
+    # the year's average stands.
+    snap_unearned_income_person:
+      2026-01: 500
+      2026-03: 500
+      2026-07: 500

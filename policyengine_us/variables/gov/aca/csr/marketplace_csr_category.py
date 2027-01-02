@@ -23,7 +23,7 @@ class marketplace_csr_category(Variable):
 
     def formula_2014(tax_unit, period, parameters):
         eligible = tax_unit("marketplace_csr_eligible", period)
-        magi = csr_income(tax_unit, period)
+        magi = csr_income(tax_unit, period, parameters)
         guideline = tax_unit("aca_fpg", period).astype(np.float64)
         # A float32 ratio can round income just above an inclusive limit
         # down to that limit. Compare against dollar cutoffs in float64.

@@ -1,0 +1,159 @@
+- name: Joint NYC filers can elect 2019 earnings in 2020
+  period: 2020
+  absolute_error_margin: 0.001
+  input: &nyc
+    people:
+      head:
+        age: 30
+        employment_income: {2019: 11_000, 2020: 1_750, 2021: 1_750, 2022: 1_750}
+      spouse:
+        age: 30
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+    tax_units:
+      unit:
+        members: [head, spouse, child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: NY
+        in_nyc: true
+  output:
+    # Pub. 596 (2020), p. 32. min(34% x 11,000, 3,584) beats 34% x 1,750.
+    # IT-215, 30% state and 5% city, no household credit offset.
+    eitc_earned_income: 1_750
+    eitc: 3_584
+    ny_eitc: 1_075.20
+    nyc_eitc: 179.20
+
+- name: The 2021 election still uses 2019 and carries into the NY recomputation
+  period: 2021
+  absolute_error_margin: 0.001
+  input: *nyc
+  output:
+    # Pub. 596 (2021), p. 34. min(34% x 11,000, 3,618) = 3,618.
+    # IT-215, 3,618 x 30% = 1,085.40 and 3,618 x 5% = 180.90.
+    eitc_earned_income: 1_750
+    eitc: 3_618
+    ny_eitc: 1_085.40
+    nyc_eitc: 180.90
+
+- name: No election after 2021
+  period: 2022
+  input: *nyc
+  output:
+    # IRC 32(b), 34% x 1,750.
+    eitc: 595
+
+- name: No prior earnings election in 2019
+  period: 2019
+  input:
+    employment_income: {2018: 11_000, 2019: 1_750}
+    eitc_child_count: 1
+    eitc_eligible: true
+  output:
+    # IRC 32(b), 34% x 1,750.
+    eitc: 595
+
+- name: Each couple compares its own credit including both spouses and the phase-out
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 32, employment_income: {2019: 6_000, 2021: 1_750}}
+      b: {age: 31, employment_income: {2019: 5_000}}
+      c: {age: 36, employment_income: {2019: 60_000, 2021: 10_000}}
+      d: {age: 35}
+    tax_units:
+      first: {members: [a, b], eitc_child_count: 1}
+      second: {members: [c, d], eitc_child_count: 1}
+    households:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+  output:
+    # ARPA 9626, IRC 32(a). 34% x (6,000 + 5,000) caps at 3,618.
+    # 15.98% x (60,000 - 25,470) exceeds 3,618, so keep 34% x 10,000.
+    eitc: [3_618, 3_400]
+
+- name: Count a current spouse who was a dependent in 2019
+  period: 2020
+  input:
+    people:
+      head: {age: 25, employment_income: {2019: 6_000, 2020: 1_750}}
+      spouse:
+        age: 24
+        is_tax_unit_dependent: {2019: true, 2020: false}
+        employment_income: {2019: 5_000}
+    tax_units:
+      unit: {members: [head, spouse], eitc_child_count: 1}
+  output:
+    # Section 211(b)(2), min(34% x (6,000 + 5,000), 3,584).
+    eitc: 3_584
+
+- name: Current AGI still limits the elected credit
+  period: 2020
+  absolute_error_margin: 0.001
+  input:
+    employment_income: {2019: 11_000, 2020: 1_750}
+    adjusted_gross_income: 20_330
+    eitc_child_count: 1
+    eitc_eligible: true
+  output:
+    # IRC 32(a)(2), 3,584 - 15.98% x (20,330 - 19,330).
+    eitc: 3_424.20
+
+- name: 2021 earnings of $1,000 with $999 of 2019 earnings
+  period: 2021
+  absolute_error_margin: 0.0001
+  input:
+    employment_income: {2019: 999, 2021: 1_000}
+    eitc_child_count: 1
+    eitc_eligible: true
+  output:
+    # ARPA 9626 and IRC 32(b), 34% x 1,000.
+    eitc: 340
+
+- name: 2021 earnings of $1,000 with $999.99 of 2019 earnings
+  period: 2021
+  absolute_error_margin: 0.0001
+  input:
+    employment_income: {2019: 999.99, 2021: 1_000}
+    eitc_child_count: 1
+    eitc_eligible: true
+  output:
+    # ARPA 9626 and IRC 32(b), 34% x 1,000.
+    eitc: 340
+
+- name: 2021 earnings of $1,000 with $1000 of 2019 earnings
+  period: 2021
+  absolute_error_margin: 0.0001
+  input:
+    employment_income: {2019: 1000, 2021: 1_000}
+    eitc_child_count: 1
+    eitc_eligible: true
+  output:
+    # ARPA 9626 and IRC 32(b), 34% x 1,000.
+    eitc: 340
+
+- name: 2021 earnings of $1,000 with $1000.01 of 2019 earnings
+  period: 2021
+  absolute_error_margin: 0.0001
+  input:
+    employment_income: {2019: 1000.01, 2021: 1_000}
+    eitc_child_count: 1
+    eitc_eligible: true
+  output:
+    # ARPA 9626 and IRC 32(b), 34% x 1,000.01.
+    eitc: 340.0034
+
+- name: 2021 earnings of $1,000 with no 2019 earnings
+  period: 2021
+  absolute_error_margin: 0.0001
+  input:
+    employment_income: {2021: 1_000}
+    eitc_child_count: 1
+    eitc_eligible: true
+  output:
+    # ARPA 9626 and IRC 32(b), 34% x 1,000.
+    eitc: 340
