@@ -28,6 +28,11 @@ def support_paid(person, period, parameters, *, withheld=False):
     adult = person("age_in_month", period) >= limit.non_student
     wages = person("employment_income_before_lsr", period.this_year).astype(float)
     paid_cents = np.rint(max_(paid, 0) * 100)
+    # Rule 126A III B. Compensation is already net of this month's withholding.
+    name = "me_tanf_workers_compensation_withholding"
+    if has_input_for_period(person.simulation, name, period):
+        compensation_withheld = max_(person(name, period).astype(float), 0)
+        paid_cents = max_(paid_cents - np.rint(compensation_withheld * 1_200), 0)
     withheld_cents = min_(paid_cents, np.rint(max_(wages, 0) * 100))
     amount = withheld_cents if withheld else paid_cents - withheld_cents
     return where(adult & counts_income(person, period), amount / 1_200, 0)
