@@ -589,8 +589,10 @@
   output:
     # $629 x 94%. Round 30% of the excess over $209 then $217 up.
     dc_tanf: {2026-01: 591.26}
-    # 3,600 - 9 x 115 - 3 x 113.
-    snap: 2226
+    # D.C. resets June 1. June does not count, July-September use three months.
+    # Jan-May child 5 x (298 - 115), Jun-Sep both 4 x (546 - 115),
+    # Oct-Dec child 3 x (306 - 113).
+    snap: 3218
 
 - name: Default answers do not clear a D.C. sanction or affect the neighboring Arkansas home
   period: 2026
@@ -613,7 +615,9 @@
       home_1: {members: [parent_1, child_1], state_code: DC}
       home_2: {members: [parent_2, child_2], state_code: AR}
   output:
-    snap: [2226, 6600]
+    # D.C. resets in June and counts July-September. Jan-May 5 x 183,
+    # Jun-Sep 4 x 431, Oct-Dec 3 x 193. Arkansas gets 9 x 546 + 3 x 562.
+    snap: [3218, 6600]
 
 - name: Arkansas grant months stand alone and a yearly refusal can end in February
   period: 2026
@@ -790,7 +794,9 @@
     spm_units:
       family: {members: [parent, child], is_tanf_enrolled: true}
   output:
-    snap: 2226
+    # June resets the clock, July-September count. Child Jan-May 5 x 183,
+    # both Jun-Sep 4 x 431, child Oct-Dec 3 x 193.
+    snap: 3218
 
 - name: A complying D.C. parent reports no sanction
   period: 2026
@@ -808,7 +814,7 @@
     snap: 5094
 
 # With two parents the contribution is 9 x $164 + 3 x $162 = $1,962.
-# Subtract it from $9,489, $6,600 or $3,600 as each refusal is identified.
+# Subtract the monthly contribution from the maximum for eligible members.
 - name: Two D.C. parents without reported refusals both remain covered
   period: 2026
   input: &dc_couple
@@ -845,7 +851,9 @@
       <<: *couple_people
       mother: &refusing_mother {<<: *mother, is_tanf_work_requirement_noncompliant: true}
   output:
-    snap: 4638
+    # Mother rejoins at the June reset and uses July-September.
+    # Jan-May 5 x (546 - 164), Jun-Sep 4 x (785 - 164), Oct-Dec 3 x (562 - 162).
+    snap: 5594
 
 - name: Both D.C. parents report refusal
   period: 2026
@@ -856,9 +864,11 @@
       mother: *refusing_mother
       father: {<<: *father, is_tanf_work_requirement_noncompliant: true}
   output:
-    snap: 1638
+    # Both parents rejoin at the June reset and use July-September.
+    # Jan-May 5 x (298 - 164), Jun-Sep 4 x (785 - 164), Oct-Dec 3 x (306 - 162).
+    snap: 3586
 
-- name: A D.C. applicant without work hours gets no calculated cash grant
+- name: A D.C. applicant without work hours gets the calculated cash grant
   period: 2026
   input:
     people: *ar_pair
@@ -868,9 +878,11 @@
     spm_units:
       family: {members: [parent, child], is_tanf_enrolled: false}
   output:
-    # Without a grant the child alone receives 9 x $298 + 3 x $306.
-    tanf: 0
-    snap: 3600
+    # D.C. Code § 4-205.19b(a)(2) requires assessment, not recipient hours.
+    # Jan-Dec 12 x $629. Both qualify for SNAP throughout the year.
+    tanf: 7548
+    # Jan-Sep 9 x (546 - 126), Oct-Dec 3 x (562 - 124).
+    snap: 5094
 
 - name: An annual D.C. sanction applies only to the family that entered it
   period: 2026

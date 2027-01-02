@@ -65,14 +65,17 @@ def snap(simulation):
 
 # The $629 x 0.94 grant costs 9 x $115 + 3 x $113 = $1,374.
 # With the parent: 9 x $431 + 3 x $449. Child alone: 9 x $183 + 3 x $193.
+# D.C. resets June 1. June does not count, July-September use the allowance.
+# With three used, a January refusal leaves the child alone in Jan-May.
+# With none used, Jan-May do not count. A July refusal leaves Jan-Jun exempt.
 @pytest.mark.parametrize(
     "used,months,answers,expected",
     [
-        (3, MONTHS, [True] * 12, 2226),  # 3,600 - 1,374
-        (0, MONTHS, [True] * 12, 2970),  # 2,226 + 3 x 248
-        (3, MONTHS[:1], [True], 2226),  # January holds: 3,600 - 1,374
+        (3, MONTHS, [True] * 12, 3218),  # Jan-May 5x183, Jun-Sep 4x431, Oct-Dec 3x193
+        (0, MONTHS, [True] * 12, 4458),  # Jan-Sep 9x431, Oct-Dec 3x193
+        (3, MONTHS[:1], [True], 3218),  # Jan-May 5x183, Jun-Sep 4x431, Oct-Dec 3x193
         (3, MONTHS[:2], [True, False], 4978),  # 5,226 - 248
-        (3, MONTHS[6:], [True] * 6, 3714),  # 6 x 431 + 3 x 183 + 3 x 193
+        (3, MONTHS[6:], [True] * 6, 4458),  # Jan-Sep 9x431, Oct-Dec 3x193
     ],
 )
 def test_later_refusal(used, months, answers, expected):
@@ -102,21 +105,24 @@ def test_later_time_limit(eligible_months, expected):
     [
         (None, 5226),  # No refusal: 6,600 - 1,374
         (False, 5226),  # Annual false: 6,600 - 1,374
-        (True, 2226),  # Monthly refusal: 3,600 - 1,374
+        # June reset, July-September count. Jan-May 5x183, Jun-Sep 4x431,
+        # Oct-Dec 3x193.
+        (True, 3218),
     ],
 )
 def test_initial_refusal(entered, expected):
     assert snap(build_home(["DC"], entered=entered)) == [expected]
 
 
-# In either order and at either entry time, DC gets 3,600 - 1,374
-# and Arkansas gets the full 9 x 546 + 3 x 562.
+# In either order and at either entry time, D.C. resets in June and counts
+# July-September. Jan-May 5 x 183, Jun-Sep 4 x 431, Oct-Dec 3 x 193.
+# Arkansas gets the full 9 x 546 + 3 x 562.
 @pytest.mark.parametrize("later", [True, False])
 @pytest.mark.parametrize(
     "states,answers,expected",
     [
-        (["DC", "AR"], [True, False, False, False], [2226, 6600]),
-        (["AR", "DC"], [False, False, True, False], [6600, 2226]),
+        (["DC", "AR"], [True, False, False, False], [3218, 6600]),
+        (["AR", "DC"], [False, False, True, False], [6600, 3218]),
     ],
 )
 def test_refusal_beside_another_family(states, answers, expected, later):
