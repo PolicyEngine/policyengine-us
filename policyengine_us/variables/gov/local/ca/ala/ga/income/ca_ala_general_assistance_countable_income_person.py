@@ -103,6 +103,13 @@ def capi_received(person, period, parameters):
     rest = np.round(unit("ca_capi", year).astype(float) - own, 2)
     eligible = person("ca_capi_eligible_person", year) & status_allowed
     other = ~entered & eligible
+    # A relative's own income can exhaust CAPI. A personal entry suppresses
+    # the formula for everyone that month, so check the underlying award.
+    if np.any(family_entry & unit.any(entered) & unit.any(other) & (rest > 0)):
+        other &= np.any(
+            [capi_amount(person, month, parameters) > 0 for month in periods],
+            axis=0,
+        )
     recipients = unit.sum(other)
     balance = unit.project(rest / max_(recipients, 1))
     eligible_months = np.sum([can_rec for _, _, can_rec in months.values()], axis=0)
