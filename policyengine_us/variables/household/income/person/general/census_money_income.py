@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.local.ca._relief_cases import studies_full_time
+from policyengine_us.variables.gov.local.ca.ala.ga._case import spouse_in_case
 from policyengine_us.variables.gov.local.ca.scc.ga.eligibility.ca_scc_general_assistance_eligible_person import (
     meets_personal_conditions,
 )
@@ -16,14 +17,44 @@ COUNTY_RECIPIENT_TESTS = {
 }
 
 
-def county_claimants(person, month, name):
-    if name == "ca_scc_general_assistance":
-        # A tax dependent can receive the payment even though the county
-        # grant calculation counts only heads and spouses.
-        eligible = meets_personal_conditions(person, month)
-    else:
-        eligible = person(COUNTY_RECIPIENT_TESTS[name], month)
-    return eligible & ~studies_full_time(person, month)
+def county_income(person, group, period, name, age, fallback):
+    total = np.zeros(person.count)
+    adult = person("is_adult", period)
+    for month in period.get_subperiods(MONTH):
+        grant = group.project(group(name, month))
+        if not np.any(grant):
+            continue
+        available = adult & ~studies_full_time(person, month)
+        counted = available & person(COUNTY_RECIPIENT_TESTS[name], month)
+        # Santa Clara can pay a single grant to a tax dependent even
+        # though only heads and spouses count toward the grant size.
+        eligible = (
+            available & meets_personal_conditions(person, month)
+            if name == "ca_scc_general_assistance"
+            else counted
+        )
+        oldest = person.get_rank(group, -age, eligible) == 0
+        share = where(group.project(group.any(eligible)), oldest, fallback)
+        # Split full grants for separate single cases. A couple is one
+        # case, and a reduced total doesn't tell us whose grant was cut.
+        # Keep the oldest eligible payee when the shares are ambiguous.
+        spouse = spouse_in_case(person, month)
+        couple = group.project(group.any(counted & (spouse >= 0) & counted[spouse]))
+        count = group.project(group.sum(counted))
+        if name == "ca_smc_general_assistance_countable_for_snap":
+            maximum = count * group.project(
+                group("ca_smc_general_assistance_payment_standard", month)
+            )
+        elif name == "ca_scc_general_assistance":
+            maximum = group.project(
+                group("ca_scc_general_assistance_base_amount", month)
+            )
+        else:
+            maximum = group.project(group("ca_sf_caap_max_grant", month))
+        split = (count > 1) & ~couple & (grant == maximum)
+        share = where(split, counted / max_(count, 1), share)
+        total += grant * share
+    return total
 
 
 class census_money_income(Variable):
@@ -56,8 +87,8 @@ class census_money_income(Variable):
         "oldest. Without one, D.C. POWER, like TANF, goes to the oldest "
         "adult sharing a family and SPM unit with a child, when available. "
         "Across families, San Francisco CAAP and Santa Clara and San Mateo "
-        "General Assistance go to the oldest adult who meets the program's "
-        "personal conditions in any month, if there is one. Otherwise, as "
+        "General Assistance go to the oldest eligible adult each month, "
+        "splitting full grants equally across separate single cases. Otherwise, as "
         "for other unassigned payments, they go to the oldest member. "
         "The variable covers people of every "
         "age, while Census asks the income questions of people 15 and older "
@@ -129,20 +160,6 @@ class census_money_income(Variable):
             )
             for name in group_sources:
                 share = common_share
-                if name in COUNTY_RECIPIENT_TESTS and np.any(
-                    crosses_families & ~has_common_recipient
-                ):
-                    eligible = np.zeros(person.count, dtype=bool)
-                    for month in period.get_subperiods(MONTH):
-                        eligible |= county_claimants(person, month, name)
-                    eligible &= person("is_adult", period)
-                    share = where(
-                        crosses_families
-                        & ~has_common_recipient
-                        & group.project(group.any(eligible)),
-                        person.get_rank(group, -age, eligible) == 0,
-                        share,
-                    )
                 if name in ("tanf", "dc_power") and np.any(
                     crosses_families & ~has_common_recipient
                 ):
@@ -203,15 +220,26 @@ class census_money_income(Variable):
                         amount / where(positive, group_amount, 1),
                         share,
                     )
+                has_reported = False
                 if delimited_sources is not None:
                     reported = np.char.find(delimited_sources, f",{name},") >= 0
                     if name in SOURCE_ALIASES:
                         alias = SOURCE_ALIASES[name]
                         reported |= np.char.find(delimited_sources, f",{alias},") >= 0
+                    has_reported = group.project(group.any(reported))
                     share = where(
-                        group.project(group.any(reported)),
+                        has_reported,
                         person.get_rank(group, -age, reported) == 0,
                         share,
                     )
-                total = total + group.project(group(name, period)) * share
+                amount = group.project(group(name, period)) * share
+                if name in COUNTY_RECIPIENT_TESTS:
+                    infer = crosses_families & ~(has_common_recipient | has_reported)
+                    if np.any(infer & (amount != 0)):
+                        amount = where(
+                            infer,
+                            county_income(person, group, period, name, age, share),
+                            amount,
+                        )
+                total = total + amount
         return total

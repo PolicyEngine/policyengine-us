@@ -95,3 +95,78 @@
   output:
     # The reported recipient keeps 12 * 343.
     census_money_income: [4116.0000, 0.0000]
+
+- name: San Mateo adult leaving SSI in December beside a student in training all year
+  period: 2025
+  input: &monthly
+    people:
+      a: *young
+      b: &partial
+        age: 46
+        immigration_status: CITIZEN
+        receives_ssi:
+          2025-01: true
+          2025-02: true
+          2025-03: true
+          2025-04: true
+          2025-05: true
+          2025-06: true
+          2025-07: true
+          2025-08: true
+          2025-09: true
+          2025-10: true
+          2025-11: true
+          2025-12: false
+      c: *other
+      e: &training {<<: *student, is_in_work_program: {2025-01: true}}
+      g: *other
+    families: {ab: {members: [a, b]}, c: *c, e: *e, g: *g}
+    tax_units: &singles {a: *a, b: *b, c: *c, e: *e, g: *g}
+    marital_units: *singles
+    spm_units:
+      smc: *smc
+      training: &eg {members: [e, g]}
+    households:
+      smc: *mateo
+      training: {<<: *eg, state_code: CA, county_str: SAN_MATEO_COUNTY_CA}
+  output:
+    # 11 * 732 for a alone, then 2 * 732 / 2 each in December.
+    # The student's January work program entry exempts them for 12 * 732.
+    census_money_income: [8784.0000, 732.0000, 0.0000, 8784.0000, 0.0000]
+
+- name: San Mateo student in training first and unrelated December claimant in reverse order
+  period: 2025
+  input:
+    <<: *monthly
+    people:
+      g: *other
+      e: *training
+      c: *other
+      b: *partial
+      a: {<<: *young, is_in_work_program: {2025-07: false}}
+    spm_units:
+      training: &ge {members: [g, e]}
+      smc: *ms
+    households:
+      training: {<<: *ge, state_code: CA, county_str: SAN_MATEO_COUNTY_CA}
+      smc: {<<: *ms, state_code: CA, county_str: SAN_MATEO_COUNTY_CA}
+  output:
+    # The unrelated July entry leaves 12 * 732 for the student.
+    # The other unit still gets 1 * 732 and 12 * 732.
+    census_money_income: [0.0000, 8784.0000, 0.0000, 732.0000, 8784.0000]
+
+- name: San Mateo older citizen on SSI throughout the year
+  period: 2025
+  input:
+    people:
+      a: *young
+      b: {age: 46, immigration_status: CITIZEN, receives_ssi: true}
+      c: *other
+    families: {ab: {members: [a, b]}, c: *c}
+    tax_units: &three {a: *a, b: *b, c: *c}
+    marital_units: *three
+    spm_units: {smc: *smc}
+    households: {smc: *mateo}
+  output:
+    # SSI excludes b in every month, so a keeps all 12 * 732.
+    census_money_income: [8784.0000, 0.0000, 0.0000]
