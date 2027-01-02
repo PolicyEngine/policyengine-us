@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
 from policyengine_us.variables.gov.states.dc.dhs.ccsp.dc_ccsp_countable_income import (
     adjusted_standards,
+    family_countable_income,
 )
 
 
@@ -14,8 +15,9 @@ class dc_ccsp_income_eligible(Variable):
     defined_for = StateCode.DC
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.dc.dhs.ccsp.income.income_limit
-        countable_income = spm_unit("dc_ccsp_countable_income", period)
+        income = parameters(period).gov.states.dc.dhs.ccsp.income
+        p = income.income_limit
+        countable_income = family_countable_income(spm_unit, period, parameters)
         fpg = spm_unit("spm_unit_fpg", period)
         median = spm_unit("hhs_smi", period)
         enrolled_in_ccsp = spm_unit("dc_ccsp_enrolled", period)

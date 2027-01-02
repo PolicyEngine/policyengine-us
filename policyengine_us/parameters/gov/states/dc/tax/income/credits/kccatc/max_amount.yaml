@@ -28,6 +28,7 @@ metadata:
     - title: DC Office of Revenue Analysis, Notice of Increase in the Keep Child Care Affordable Tax Credit and Income Thresholds for Tax Year 2026, D.C. Register Vol. 73/37, Section I
       href: https://www.dcregs.dc.gov/Common/NoticeDetail.aspx?NoticeId=N146434
 values:
+  2015-01-01: 0
   2018-01-01: 1_000
   2020-01-01: 1_010
   2021-01-01: 1_020

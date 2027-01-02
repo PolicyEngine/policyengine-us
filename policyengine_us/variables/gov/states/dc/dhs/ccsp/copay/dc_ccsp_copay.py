@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.dc.dhs.ccsp.dc_ccsp_countable_income import (
     adjusted_standards,
     current_family_rules,
+    family_countable_income,
 )
 from policyengine_us.variables.gov.states.dc.dhs.ccsp.eligibility.dc_ccsp_eligible import (
     payment_children,
@@ -44,7 +45,7 @@ def scheduled_copay(spm_unit, period, parameters):
     waived = child_rule(
         person, period, "dc_ccsp_qualified_need_eligible", "dc_ccsp_child_need"
     )
-    countable_income = spm_unit("dc_ccsp_countable_income", period)
+    countable_income = family_countable_income(spm_unit, period, parameters)
     fpg = spm_unit("spm_unit_fpg", period)
     income_eligible = countable_income < fpg * p.exempted_rate
     standards = adjusted_standards(spm_unit, period, parameters)
