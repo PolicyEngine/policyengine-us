@@ -1,3 +1,11 @@
+## [2.306.83] - 2027-01-02
+
+### Fixed
+
+- Connecticut unemployment insurance now uses more than half as its test for main support of shared and designated children. Without a positive current share, the latest year with positive costs or payments still counts. With positive costs, a blank payment keeps the dependent child eligible, and a zero entered for that year excludes the child. A zero entered for several years together doesn't yet. Missing costs also leave dependency as the test. Outdated payments can understate benefits by $390 a year for one child or $1,950 for five over 26 weeks. At $400 weekly, updating payments from $2,400 to $8,400 toward $12,000 per child raises $10,400 to $10,790 for one child or $12,350 for five. A payment of $300,000.01 stored as $300,000 against $600,000 of costs can still lose $390.
+- Apply the military retired pay exclusions of Arizona, Connecticut, Massachusetts and Oklahoma to military disability retired pay in `disability_benefits_from_military_plan`, as far as federal income holds it. In Connecticut and Oklahoma this is only for the armed forces. Before 2022 Oklahoma's percentage is taken of the whole pay.
+
+
 ## [2.306.82] - 2027-01-02
 
 ### Fixed

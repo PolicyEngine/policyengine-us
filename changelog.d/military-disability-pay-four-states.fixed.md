@@ -1,1 +1,0 @@
-Apply the military retired pay exclusions of Arizona, Connecticut, Massachusetts and Oklahoma to military disability retired pay in `disability_benefits_from_military_plan`, as far as federal income holds it. In Connecticut and Oklahoma this is only for the armed forces. Before 2022 Oklahoma's percentage is taken of the whole pay.
