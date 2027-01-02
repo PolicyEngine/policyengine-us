@@ -1,0 +1,80 @@
+# 468 NAC 2-007.01 includes the pregnant adult and spouse in an unborn-only
+# unit. Form 468-000-322 pays $222 + $71 per additional member through August.
+- name: Unmarried partner receives Social Security while the applicant is in months six to nine
+  period: 2015
+  input: &partners
+    people:
+      applicant: &march
+        age: {2015: 30}
+        is_pregnant: {2015: true}
+        current_pregnancy_month: {2015-03: 6, 2015-04: 7, 2015-05: 8, 2015-06: 9}
+      partner: &partner {age: {2015: 32}, social_security: {2015: 3_600}}
+    marital_units: &separate
+      applicant: {members: [applicant]}
+      partner: {members: [partner]}
+    tax_units: *separate
+    spm_units: &couple
+      couple: {members: [applicant, partner]}
+    households:
+      couple: &couple_home {members: [applicant, partner], state_code: {2015: NE}}
+  output:
+    ne_adc: {2015: 1_172.0000}  # March–June, 4 × $293 without the partner's income.
+
+- name: Pregnant adult daughter lives with parents earning $10,800
+  period: 2015
+  input:
+    people:
+      daughter: &daughter {<<: *march, age: {2015: 25}}
+      mother: &mother {age: {2015: 50}, employment_income: {2015: 10_800}}
+      father: &father {age: {2015: 52}}
+    marital_units: &generations
+      daughter: {members: [daughter]}
+      parents: {members: [mother, father]}
+    tax_units: *generations
+    spm_units:
+      family: &family {members: [daughter, mother, father]}
+    households:
+      family: &family_home {<<: *family, state_code: {2015: NE}}
+  output:
+    ne_adc: {2015: 1_172.0000}  # March–June, 4 × $293 without the parents' earnings.
+
+- name: A spouse's Social Security still reduces the unborn child's grant
+  period: 2015
+  input:
+    <<: *partners
+    marital_units: *couple
+    tax_units: *couple
+  output:
+    ne_adc: {2015: 256.0000}  # Three members, 4 × ($364 − $3,600 / 12).
+
+- name: Unmarried partners first and the daughter with earning parents second
+  period: 2015
+  input:
+    people: &both
+      applicant: *march
+      partner: *partner
+      daughter: *daughter
+      mother: *mother
+      father: *father
+    marital_units: &groups {<<: [*separate, *generations]}
+    tax_units: *groups
+    spm_units: {couple: {members: [applicant, partner]}, family: *family}
+    households: {couple: *couple_home, family: *family_home}
+  output:
+    ne_adc: {2015: [1_172.0000, 1_172.0000]}  # Each gets 4 × $293.
+
+- name: Daughter with earning parents first and unmarried partners second
+  period: 2015
+  input:
+    people:
+      daughter: *daughter
+      mother: *mother
+      father: *father
+      applicant: *march
+      partner: *partner
+    marital_units: *groups
+    tax_units: *groups
+    spm_units: {family: *family, couple: {members: [applicant, partner]}}
+    households: {family: *family_home, couple: *couple_home}
+  output:
+    ne_adc: {2015: [1_172.0000, 1_172.0000]}  # Each gets 4 × $293.
