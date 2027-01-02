@@ -27,4 +27,8 @@ class ssi_claim_is_joint(Variable):
         # State supplements and Medicaid use this SSI couple methodology.
         abd = person("is_ssi_aged_blind_disabled", period)
         spouse = _ssi_spouse_index(person, period)
-        return abd & (spouse >= 0) & abd[np.maximum(spouse, 0)]
+        # A sole applicant has no eligible spouse under 416.1801(c).
+        # Keep the potential couple benefit when neither takes it up.
+        claims = person("takes_up_ssi_if_eligible", period)
+        other = np.maximum(spouse, 0)
+        return abd & (spouse >= 0) & abd[other] & (claims == claims[other])
