@@ -176,3 +176,48 @@
   output:
     # The same 12 qualifying months belong to the first student only.
     id_grocery_credit: [155.0000, 0.0000]
+
+# 7 USC 2014(e)(6)(C)(iv)(I). As in has_snap_qualifying_energy_assistance.yaml,
+# $1,250 retirement and $650.50 rent. Without heat net is 911 in January.
+# With heat net is 523 through September and 497 from October.
+- name: Kentucky renter uses a singular SPM unit with only January excluded from assistance
+  period: 2026
+  input:
+    people:
+      senior: &senior {age: 70, social_security_retirement: 15_000, rent: 7_806}
+    spm_unit: &winter_home
+      members: [senior]
+      heat_expense_included_in_rent: true
+      has_snap_qualifying_energy_assistance: {2026: true, 2026-01: false}
+    households:
+      ky: &ky {members: [senior], state_code: KY}
+  output:
+    # (298 - 274) + 8 x (298 - 157) + 3 x (306 - 150).
+    snap: {2026-01: 24, 2026-02: 141, 2026-10: 156, 2026: 1_620}
+
+- name: Kentucky renter with a January override beside a renter with no assistance
+  period: 2026
+  input:
+    people: {senior: *senior, neighbor: *senior}
+    spm_units:
+      first: *winter_home
+      next: &no_heat
+        members: [neighbor]
+        heat_expense_included_in_rent: true
+        has_snap_qualifying_energy_assistance: {2026: false}
+    households:
+      ky: *ky
+      next: &ky2 {members: [neighbor], state_code: KY}
+  output:
+    # Without assistance, 9 x 24 + 3 x (306 - 270).
+    snap: [1_620, 324]
+
+- name: Kentucky renter without assistance first and January override second
+  period: 2026
+  input:
+    people: {neighbor: *senior, senior: *senior}
+    spm_units: {next: *no_heat, first: *winter_home}
+    households: {next: *ky2, ky: *ky}
+  output:
+    # 9 x 24 + 3 x 36 versus 24 + 8 x 141 + 3 x 156.
+    snap: [324, 1_620]

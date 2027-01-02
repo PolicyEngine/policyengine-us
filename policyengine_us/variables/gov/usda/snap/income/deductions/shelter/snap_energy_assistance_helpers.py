@@ -73,6 +73,8 @@ def own_entries(spm_unit, name, periods, *, with_overrides=False):
 
     situation = situation or {}
     records = list((situation.get("spm_units") or {}).values())
+    if not records and "spm_unit" in situation:
+        records = [situation["spm_unit"]]
     rows = [read(record) for record in records]
     if all(entry is None for row in rows for entry in row):
         return None
