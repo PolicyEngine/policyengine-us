@@ -1813,3 +1813,87 @@
       2021-12: [false, false]
       2022-01: [false, true]
       2022-02: [false, true]
+
+- name: Resident parents with missing links, settled parentage or an EAEDC application
+  keywords: [eaedc_resident_parents]
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &resident {age: 58, person_id: 1, rent: 9600}
+      b: &resident_elder {<<: *claimed26, age: 67, ssi_countable_resources: 4200}
+      c: &unlinked {age: 7, person_id: 3, social_security_survivors: 10692}
+      d: {<<: *resident, own_children_in_household: 1}
+      e: *resident_elder
+      f: *unlinked
+      g: &settled {<<: *resident, age: 41, parent_1_id: 5, parent_2_id: 6, own_children_in_household: 1}
+      h: &counted_elder {<<: *resident_elder, age: 70, own_children_in_household: 1}
+      i: {<<: *unlinked, age: 8, social_security_survivors: 10812}
+      j: *settled
+      k: *counted_elder
+      l: &survivor {<<: *unlinked, age: 8, social_security_survivors: 7320}
+      m: &younger43 {<<: *resident, age: 43}
+      n: {<<: *resident_elder, age: 69, ma_eaedc_reported_assistance_unit_membership: INCLUDED}
+      o: {<<: *survivor, parent_1_id: 1, parent_2_id: 2}
+      p: *younger43
+      q: {<<: *resident_elder, age: 69, own_children_in_household: 1}
+      r: {<<: *survivor, parent_1_id: 4}
+      s: *resident
+      t: {<<: *resident_elder, own_children_in_household: 0}
+      u: *unlinked
+    tax_units: *seven_units
+    spm_units: *seven_units
+    households: *seven_homes
+  output:
+    # 704.305 and c. 117A §3: both parents stay in TAFDC even if one
+    # applies for EAEDC. The 41-year-old already names two other parents.
+    # 704.260: 12 x ($901 - $891, $901 or $610) + $500 in September.
+    # With only an absent parent named keep the three-person result until
+    # the resident parent is identified ($753 - $610 for two, plus $500).
+    # Zero children identifies the aunt. The household comparison still
+    # pays 11 x $441.10 and $901 - $891 + $500 instead of 12 x $441.10
+    # and no TAFDC ($891 exceeds $753).
+    ma_eaedc: [0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000, 4852.1000]
+    ma_tafdc: [620.0000, 620.0000, 500.0000, 3992.0000, 3992.0000, 3992.0000, 510.0000]
+
+- name: Only the filer reports inclusion for a household payment
+  keywords: [eaedc_resident_parents]
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &included69 {age: 69, real_estate_taxes: 1850, ssi_countable_resources: 4200, ma_eaedc_reported_assistance_unit_membership: INCLUDED}
+      b: &parent91 {<<: *elder90, age: 91, ssi_countable_resources: 4200}
+      c: {<<: *included69, social_security_retirement: 5293.20}
+      d: {<<: *parent91, social_security_retirement: 5293.20}
+    tax_units: *two_pairs
+    spm_units:
+      one: {members: [a, b], ma_eaedc: 4800}
+      two: {members: [c, d], ma_eaedc: 4800}
+    households:
+      one: {members: [a, b], state_code: MA}
+      two: {members: [c, d], state_code: MA}
+  output:
+    # c. 62 §6(k): $1,850 - 10% x (12 x $400 + filer's retirement
+    # of $0 or $5,293.20 - $700 age - $1,000 dependent exemption).
+    ma_scb_eaedc: [4800.0000, 4800.0000]
+    ma_senior_circuit_breaker: [1540.0000, 1010.6800]
+
+- name: Two separate recipients share the reported grant equally
+  keywords: [eaedc_resident_parents]
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {<<: *included69, ma_eaedc_separate_applicant: true}
+      b: {<<: *parent91, ma_eaedc_reported_assistance_unit_membership: INCLUDED, ma_eaedc_separate_applicant: true}
+    tax_units:
+      one: {members: [a, b]}
+    spm_units:
+      one: {members: [a, b], ma_eaedc: 4800}
+    households:
+      one: {members: [a, b], state_code: MA}
+  output:
+    # c. 62 §6(k): $1,850 - 10% x (12 x $200 - $700 - $1,000).
+    ma_scb_eaedc: 2400.0000
+    ma_senior_circuit_breaker: 1780.0000
