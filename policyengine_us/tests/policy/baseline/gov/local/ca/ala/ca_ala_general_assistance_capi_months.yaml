@@ -161,3 +161,185 @@
   output:
     # Full CAPI all year at 65, and 11 x 336.
     ca_ala_general_assistance: [0.0000, 3_696.0000]
+
+- name: Monthly CAPI in January after a single elder
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &january
+    <<: *two_ages
+    people:
+      one: &elder {<<: *immigrant_65, age: 70}
+      two: &jan {<<: *elder, ca_capi_person: {2026-01: 1_233.94}}
+  output:
+    # Sections 9-5-1.56 and 9-5-1.6. Full CAPI exceeds 336 every month in both homes.
+    ca_ala_general_assistance: [0.0000, 0.0000]
+
+- name: Monthly CAPI in January before a single elder
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *january
+    people: {one: *jan, two: *elder}
+  output:
+    # Both singles receive more than 336 each month.
+    ca_ala_general_assistance: [0.0000, 0.0000]
+
+- name: Monthly CAPI in September through December after a single elder
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *january
+    people: {one: *elder, two: *last_four}
+  output:
+    # Both singles receive more than 336 each month.
+    ca_ala_general_assistance: [0.0000, 0.0000]
+
+- name: Monthly CAPI in September through December before a single elder
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *january
+    people: {one: *last_four, two: *elder}
+  output:
+    # Both singles receive more than 336 each month.
+    ca_ala_general_assistance: [0.0000, 0.0000]
+
+- name: Monthly CAPI in January after a married couple
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &couple_first
+    people: {one: *elder, spouse: *elder, two: *jan}
+    tax_units: &forward {pair: &pair {members: [one, spouse]}, single: &alone {members: [two]}}
+    marital_units: *forward
+    spm_units: *forward
+    households:
+      pair: &married {<<: *home, members: [one, spouse]}
+      single: &alone_home {<<: *home, members: [two]}
+  output:
+    # Section 9-4-1.1 pools the spouses' CAPI above 548. The single exceeds 336.
+    ca_ala_general_assistance: [0.0000, 0.0000]
+
+- name: Monthly CAPI in January before a married couple
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &couple_last
+    people: {two: *jan, one: *elder, spouse: *elder}
+    tax_units: &backward {single: *alone, pair: *pair}
+    marital_units: *backward
+    spm_units: *backward
+    households: {single: *alone_home, pair: *married}
+  output:
+    # Full CAPI exceeds 336 and 548 respectively every month.
+    ca_ala_general_assistance: [0.0000, 0.0000]
+
+- name: Monthly CAPI in September through December after a married couple
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple_first
+    people: {one: *elder, spouse: *elder, two: *last_four}
+  output:
+    # Full CAPI exceeds 548 and 336 respectively every month.
+    ca_ala_general_assistance: [0.0000, 0.0000]
+
+- name: Monthly CAPI in September through December before a married couple
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple_last
+    people: {two: *last_four, one: *elder, spouse: *elder}
+  output:
+    # Full CAPI exceeds 336 and 548 respectively every month.
+    ca_ala_general_assistance: [0.0000, 0.0000]
+
+- name: Monthly CAPI for six months with two pensioners sharing the rest
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &three_adults
+    people:
+      parent: &pensioner {<<: *elder, age: 89, pension_income: 6_000}
+      child:
+        <<: *elder
+        age: 66
+        ca_capi_person: {2026-01: 10, 2026-02: 10, 2026-03: 10, 2026-04: 10, 2026-05: 10, 2026-06: 10, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      third: {<<: *pensioner, age: 85}
+    tax_units: &three {<<: *apart, third: {members: [third]}}
+    marital_units: *three
+    spm_units: {family: {members: [parent, child, third], ca_capi: 8_400}}
+    households: {home: {<<: *home, members: [parent, child, third]}}
+  output:
+    # Sections 9-4-3.1 and 9-5-1.2. Each pension exceeds 336. Child gets 6 x 326 + 6 x 336.
+    ca_ala_general_assistance: 3_972.0000
+
+- name: Monthly CAPI with a January zero and one cent still to count
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *dated
+    people:
+      elder:
+        <<: *elder
+        ca_capi_person: {2026-01: 0, 2026-09: 1_233.94, 2026-10: 1_233.94, 2026-11: 1_233.94, 2026-12: 1_233.94}
+    spm_units: {family: {members: [elder], ca_capi: 4_935.77}}
+  output:
+    # Section 9-5-1.2. January pays 336, February through August pay 7 x 336 - 0.01.
+    ca_ala_general_assistance: 2_687.9900
+
+- name: Monthly CAPI with two adults and one cent still to count
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &two_adults
+    people:
+      parent: *last_four
+      child:
+        <<: *elder
+        age: 68
+        ca_capi_person: {2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+    tax_units: *apart
+    marital_units: *apart
+    spm_units: {family: {members: [parent, child], ca_capi: 4_935.77}}
+    households: {home: {<<: *home, members: [parent, child]}}
+  output:
+    # Sections 9-4-3.1 and 9-5-1.2. Separate cases get (8 + 12) x 336 - 0.01.
+    ca_ala_general_assistance: 6_719.9900
+
+- name: Monthly CAPI balance belongs to a December birthday recipient
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_adults
+    people:
+      parent: &no_capi
+        <<: *pensioner
+        monthly_age: {2026-01: 89, 2026-02: 89, 2026-03: 89, 2026-04: 89, 2026-05: 89, 2026-06: 89, 2026-07: 89, 2026-08: 89, 2026-09: 89, 2026-10: 89, 2026-11: 89, 2026-12: 89}
+        ca_capi_person: 0
+      child: *turns_65
+    spm_units: {family: {members: [parent, child], ca_capi: 1_200}}
+  output:
+    # Section 9-5-1.2. Pension exceeds 336. Child gets 11 x 336 before December's 1,200.
+    ca_ala_general_assistance: 3_696.0000
+
+- name: Monthly CAPI balance with a December birthday and a third adult
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *three_adults
+    people:
+      parent: *no_capi
+      child: *turns_65
+      third: {<<: *elder, age: 64}
+    spm_units: {family: {members: [parent, child, third], ca_capi: 1_200}}
+  output:
+    # Section 9-4-3.1. The third adult adds 12 x 336 to the child's 11 x 336.
+    ca_ala_general_assistance: 7_728.0000
+
+- name: Monthly CAPI with family total one cent below the personal entry
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *birthday
+    people: {elder: {<<: *elder, ca_capi_person: 120}}
+    spm_units: {family: {members: [elder], ca_capi: 119.99}}
+  output:
+    # The family total caps CAPI. 336 - 119.99 / 12 rounds to 326 each month.
+    ca_ala_general_assistance: 3_912.0000
