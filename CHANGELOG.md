@@ -1,3 +1,10 @@
+## [2.306.49] - 2027-01-02
+
+### Fixed
+
+- If a child's age is entered by month, Utah child care assistance now uses it for the age limit and the payment rate. Children without a monthly age still use their yearly age.
+
+
 ## [2.306.48] - 2027-01-02
 
 ### Fixed
