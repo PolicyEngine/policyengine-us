@@ -8,7 +8,10 @@ from policyengine_us.variables.household.expense.childcare.childcare_expenses im
 )
 
 # The child care charges each program's regular write-off comes out of.
-COVERED_CHARGES = {"co_child_care_subsidies": "co_ccap_covered_childcare_charges"}
+COVERED_CHARGES = {
+    "co_child_care_subsidies": "co_ccap_covered_childcare_charges",
+    "oh_child_care_subsidies": "oh_ccap_covered_childcare_charges",
+}
 
 
 class spm_unit_capped_work_childcare_expenses(Variable):

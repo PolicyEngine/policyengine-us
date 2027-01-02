@@ -32,5 +32,16 @@ class va_tanf_unearned_income_before_deductions(Variable):
 
     def formula_2010_11(spm_unit, period, parameters):
         unearned = spm_unit.members("tanf_gross_unearned_income", period)
+        # §305.4 A.37 (July 2024). Compare each member's annual cents
+        # before dividing by twelve so $119.99 stays below the limit.
+        if period.start >= (2024, 7, 1):
+            p = parameters(period).gov.states.va.dss.tanf.income
+            interest = spm_unit.members("interest_income", period.this_year).astype(
+                np.float64
+            )
+            cents = np.rint(interest * 100)
+            limit = p.small_interest_limit * MONTHS_IN_YEAR * 100
+            small = (cents > 0) & (cents < limit)
+            unearned = unearned - where(small, interest / MONTHS_IN_YEAR, 0)
         deemed = spm_unit("va_tanf_income_deemed_from_ineligible_adults", period)
         return _replace_annual_child_support(spm_unit, period, unearned) + deemed

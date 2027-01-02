@@ -38,9 +38,6 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from policyengine_core.parameters import Parameter, ParameterNode
-from policyengine_core.parameters.operations.uprate_parameters import (
-    uprate_parameters,
-)
 
 from policyengine_us.parameters.uprating_extensions import (
     get_nyc_income_tax_elimination_credit_cola,
@@ -48,6 +45,7 @@ from policyengine_us.parameters.uprating_extensions import (
     set_nyc_income_tax_elimination_credit_cpi,
 )
 from policyengine_us.system import system
+from policyengine_us.tests.core.parameter_trees import built_tree
 
 NYC_CREDITS = system.parameters.gov.local.ny.nyc.tax.income.credits
 THRESHOLDS = NYC_CREDITS.income_tax_elimination.income_threshold
@@ -515,7 +513,7 @@ def _synthetic_threshold_parameters(cpi_values, projection_values, published=Non
         },
     )
     set_nyc_income_tax_elimination_credit_cpi(parameters, end_year=2030)
-    uprate_parameters(parameters)
+    built_tree(parameters)
     credit = parameters.gov.local.ny.nyc.tax.income.credits.income_tax_elimination
     return parameters, credit.income_threshold
 

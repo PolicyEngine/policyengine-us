@@ -1,0 +1,441 @@
+# Manual C.5.a.1 (June 2016). Fairfax gas heat gives a single worker
+# 9 + 16 + 43 = 68 points before income points. Each point is $3.950584.
+- name: A without a report uses wages after the raise.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &single
+    people:
+      worker: &worker
+        age: {2025: 40, 2026: 41}
+        employment_income: {2025: 18_000, 2026: 27_000}
+        ssi: {2025: 0, 2026: 0}
+    spm_units:
+      unit: &gas
+        members: [worker]
+        heating_type: NATURAL_GAS
+        gas_expense: 850
+        tanf: 0
+    households:
+      home: &fairfax
+        members: [worker]
+        state_code: {2025: VA, 2026: VA}
+        county: {2026: FAIRFAX_COUNTY_VA}
+  output:
+    # 27,000 > 23,472.
+    va_eap: 0.0000
+
+- name: A reports pay before the raise.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      worker: &raise {<<: *worker, va_eap_fuel_wages: 1_500}
+  output:
+    # 1,500 x 12 / 23,472 falls in the 76% band. 76 x 3.950584.
+    va_eap: 300.2444
+
+- name: B without a report uses reduced wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      worker: &less
+        <<: *worker
+        employment_income: {2025: 30_000, 2026: 15_000}
+  output:
+    # 15,000 / 23,472 gives 63%. (68 + 10) x 3.950584.
+    va_eap: 308.1456
+
+- name: B reports pay before hours fell.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      worker: &cut {<<: *less, va_eap_fuel_wages: 2_500}
+  output:
+    # 2,500 x 12 = 30,000 > 23,472.
+    va_eap: 0.0000
+
+- name: C without a report counts the new job.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      worker: &new
+        <<: *worker
+        employment_income: {2025: 0, 2026: 27_000}
+  output:
+    # 27,000 > 23,472.
+    va_eap: 0.0000
+
+- name: C reports zero before starting work.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      worker: {<<: *new, va_eap_fuel_wages: 0}
+  output:
+    # Zero income gives 25 points. 93 x 3.950584.
+    va_eap: 367.4043
+
+- name: D without a report has no wages after job loss.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      worker: &lost
+        <<: *worker
+        employment_income: {2025: 24_000, 2026: 0}
+  output:
+    # Zero annual wages give (68 + 25) x 3.950584.
+    va_eap: 367.4043
+
+- name: D reports pay despite no benefit-year wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      worker: {<<: *lost, va_eap_fuel_wages: 2_000}
+  output:
+    # 2,000 x 12 = 24,000 > 23,472.
+    va_eap: 0.0000
+
+- name: E without reports counts both parents' annual wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &family
+    people: &parents
+      first: &first {age: 35, employment_income: 30_000, ssi: 0}
+      second: &second {age: 35, employment_income: 18_000, ssi: 0}
+      child: {age: 4, ssi: 0}
+    spm_units:
+      unit: {<<: *gas, members: [first, second, child]}
+    households:
+      home: {<<: *fairfax, members: [first, second, child]}
+  output:
+    # 30,000 + 18,000 = 48,000 > 39,972.
+    va_eap: 0.0000
+
+- name: E reports both parents' monthly wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *family
+    people:
+      <<: *parents
+      first: &reported {<<: *first, va_eap_fuel_wages: 2_000}
+      second: {<<: *second, va_eap_fuel_wages: 1_000}
+  output:
+    # 3,000 x 12 / 39,972 gives 90%. (12 + 3 + 16 + 12 + 43) x 3.950584.
+    va_eap: 339.7502
+
+- name: Forty-nine cents rounds down to the limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      worker: {<<: *worker, va_eap_fuel_wages: 1_956.49}
+  output:
+    # 1,956 x 12 = 23,472. (68 + 1) x 3.950584.
+    va_eap: 272.5903
+
+- name: Fifty cents rounds up beyond the limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      worker: {<<: *worker, va_eap_fuel_wages: 1_956.50}
+  output:
+    # 1,957 x 12 = 23,484 > 23,472.
+    va_eap: 0.0000
+
+- name: E with one missing report keeps annual wages for both parents.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *family
+    people:
+      <<: *parents
+      first: *reported
+  output:
+    # 30,000 + 18,000 > 39,972.
+    va_eap: 0.0000
+
+- name: A with the explicit default keeps annual wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      worker: {<<: *worker, va_eap_fuel_wages: -1}
+  output:
+    # 27,000 > 23,472.
+    va_eap: 0.0000
+
+- name: A need not report the earnings of a dependent under 18.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: *raise
+      son: {age: 17, employment_income: 6_000, ssi: 0}
+    spm_units:
+      unit: {<<: *gas, members: [worker, son]}
+    households:
+      home: {<<: *fairfax, members: [worker, son]}
+  output:
+    # Exemption 20 excludes the son's 6,000. Only 1,500 x 12 counts.
+    va_eap_countable_income: 18_000.0000
+
+- name: Social Security takes A over the limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      worker: {<<: *raise, social_security: 6_000}
+  output:
+    # 18,000 + 6,000 = 24,000 > 23,472.
+    va_eap: 0.0000
+
+- name: Social Security changes A's income points.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      worker: {<<: *raise, social_security: 3_600}
+  output:
+    # (1,500 + 300) x 12 / 23,472 gives 92%. (68 + 3) x 3.950584.
+    va_eap: 280.4915
+
+- name: June 2016 guidance first applies to benefit year 2017.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2016: VA, 2017: VA, 2021: VA, 2026: VA}
+    age: {2016: 31, 2017: 32, 2021: 36, 2026: 41}
+    employment_income: {2016: 17_400, 2017: 17_400, 2021: 17_400, 2026: 17_400}
+    va_eap_fuel_wages: {2016: 1_200, 2017: 1_200, 2021: 1_200, 2026: 1_200}
+    ssi: {2016: 0, 2017: 0, 2021: 0, 2026: 0}
+    tanf: {2016: 0, 2017: 0, 2021: 0, 2026: 0}
+  output:
+    # Annual wages in 2016, then 1,200 x 12 in each later year.
+    va_eap_countable_income:
+      2016: 17_400.0000
+      2017: 14_400.0000
+      2021: 14_400.0000
+      2026: 14_400.0000
+
+- name: SSI establishes last fall's income despite a zero wage report.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      worker:
+        # The worker whose SSI ended in va_eap.yaml case 13.
+        age: {2025: 36, 2026: 37}
+        employment_income: {2025: 12_000, 2026: 16_504.5}
+        va_eap_fuel_wages: 0
+        meets_ssi_disability_criteria: {2025: true, 2026: true}
+        ssi: {
+          2025-01: 509.5, 2025-02: 509.5, 2025-03: 509.5, 2025-04: 509.5,
+          2025-05: 509.5, 2025-06: 509.5, 2025-07: 509.5, 2025-08: 509.5,
+          2025-09: 509.5, 2025-10: 509.5, 2025-11: 509.5, 2025-12: 509.5,
+          2026-01: 536.5, 2026-02: 536.5, 2026-03: 536.5, 2026-04: 0,
+          2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+          2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+  output:
+    # 1,000 + 509.50 rounds to 1,510. (1,510 - 50) x 12 gives 74%.
+    # (68 + 15 + 8) x 3.950584.
+    va_eap_last_fall_known: true
+    va_eap_countable_income: 17_520.0000
+    va_eap: 359.5031
+
+- name: Separate homes use reported A, unreported A and reported B.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &mixed
+    people:
+      a: *raise
+      other: *worker
+      b: *cut
+    spm_units:
+      one: {<<: *gas, members: [a]}
+      two: {<<: *gas, members: [other]}
+      three: {<<: *gas, members: [b]}
+    households:
+      one: {<<: *fairfax, members: [a]}
+      two: {<<: *fairfax, members: [other]}
+      three: {<<: *fairfax, members: [b]}
+  output:
+    # 18,000 gives 76 x 3.950584. Both 27,000 and 30,000 exceed 23,472.
+    va_eap: [300.2444, 0.0000, 0.0000]
+
+- name: Reversing the homes preserves each result.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *mixed
+    people:
+      a: *cut
+      other: *worker
+      b: *raise
+  output:
+    # 30,000 and 27,000 exceed 23,472. Only 18,000 gives 76 x 3.950584.
+    va_eap: [0.0000, 0.0000, 300.2444]
+
+# Manual B.6.b.20 exempts the earnings of a child who is under 18 at the
+# application. C.5.a.3 leaves out anticipated income.
+- name: A son who turned 18 after the application keeps his earnings exempt.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &grown
+    people:
+      parent: &parent
+        age: {2025: 44, 2026: 45}
+        employment_income: {2025: 18_000, 2026: 18_000}
+        va_eap_fuel_wages: 1_500
+        ssi: {2025: 0, 2026: 0}
+      son: &son {<<: *parent, age: {2025: 17, 2026: 18}, employment_income: {2025: 18_000, 2026: 0}}
+    spm_units:
+      unit: {<<: *gas, members: [parent, son]}
+    households:
+      home: {<<: *fairfax, members: [parent, son]}
+  output:
+    # Only 1,500 x 12 = 18,000 counts, 56% of 31,716.
+    # (68 + 13) x 3.950584.
+    va_eap_countable_income: 18_000.0000
+    va_eap: 319.9973
+
+- name: A son of 18 at the application counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *grown
+    people:
+      parent: *parent
+      son: {<<: *son, age: {2025: 18, 2026: 19}}
+  output:
+    # 3,000 x 12 = 36,000 > 31,716.
+    va_eap_countable_income: 36_000.0000
+    va_eap: 0.0000
+
+- name: A son who turned 18 needs no entry for his new wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *grown
+    people:
+      parent: *parent
+      son: {age: {2025: 17, 2026: 18}, employment_income: {2025: 0, 2026: 6_000}, ssi: {2025: 0, 2026: 0}}
+  output:
+    va_eap_countable_income: 18_000.0000
+    va_eap: 319.9973
+
+- name: Jobless pay after the job ended does not add to the pay before.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      worker: &jobless
+        <<: *lost
+        va_eap_fuel_wages: 1_700
+        unemployment_compensation: 5_000
+  output:
+    # 1,700 x 12 = 20,400 was lost and covers the 5,000. 86% of 23,472.
+    # (68 + 5) x 3.950584.
+    va_eap_countable_income: 20_400.0000
+    va_eap: 288.3926
+
+- name: A pension that began after the job ended does not add to the pay before.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      worker: {<<: *lost, va_eap_fuel_wages: 1_000, taxable_private_pension_income: 12_000}
+  output:
+    # 12,000 / 23,472 gives 51%. (68 + 13) x 3.950584.
+    va_eap_countable_income: 12_000.0000
+    va_eap: 319.9973
+
+- name: Income above the lost pay still counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      worker:
+        <<: *worker
+        employment_income: {2025: 18_000, 2026: 9_000}
+        va_eap_fuel_wages: 1_000
+        social_security: 7_200
+  output:
+    # 3,000 of pay was lost: 12,000 + 7,200 - 3,000 = 16,200, 69% of 23,472.
+    # (68 + 10) x 3.950584.
+    va_eap_countable_income: 16_200.0000
+    va_eap: 308.1456
+
+- name: Cash aid that began after the job ended does not add to the pay before.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 35, employment_income: 0, va_eap_fuel_wages: 2_900, ssi: 0}
+      older: {age: 10, ssi: 0}
+      younger: {age: 8, ssi: 0}
+    spm_units:
+      unit: {<<: *gas, tanf: 7_044, members: [mother, older, younger]}
+    households:
+      home: {<<: *fairfax, members: [mother, older, younger]}
+  output:
+    # 2,900 x 12 = 34,800 covers the 7,044. 87% of 39,972.
+    # (12 + 16 + 43 + 5) x 3.950584.
+    va_eap_countable_income: 34_800.0000
+    va_eap: 300.2444
+
+- name: Cash aid beside steady pay counts in full.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 35, employment_income: 9_600, va_eap_fuel_wages: 800, ssi: 0}
+      older: {age: 10, ssi: 0}
+      younger: {age: 8, ssi: 0}
+    spm_units:
+      unit: {<<: *gas, tanf: 7_044, members: [mother, older, younger]}
+    households:
+      home: {<<: *fairfax, members: [mother, older, younger]}
+  output:
+    # 9,600 + 7,044 = 16,644, 41% of 39,972.
+    # (12 + 16 + 43 + 15) x 3.950584.
+    va_eap_countable_income: 16_644.0000
+    va_eap: 339.7502
+
+- name: One member's lost pay leaves the other's income alone.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      wife: {age: 50, employment_income: 0, va_eap_fuel_wages: 1_500, ssi: 0}
+      husband: {age: 55, employment_income: 0, child_support_received: 6_000, ssi: 0}
+    spm_units:
+      unit: {<<: *gas, members: [wife, husband]}
+    households:
+      home: {<<: *fairfax, members: [wife, husband]}
+  output:
+    # 18,000 + 6,000 = 24,000, 75% of 31,716. (68 + 8) x 3.950584.
+    va_eap_countable_income: 24_000.0000
+    va_eap: 300.2444

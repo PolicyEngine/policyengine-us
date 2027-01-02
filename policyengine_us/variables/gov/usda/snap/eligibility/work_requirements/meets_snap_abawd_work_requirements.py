@@ -2,8 +2,12 @@ from policyengine_core.periods import instant
 
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.usda.snap.eligibility.work_requirements.is_in_snap_abawd_waived_area import (
     in_listed_abawd_waiver_area,
+)
+from policyengine_us.variables.gov.usda.snap.eligibility.work_requirements.is_snap_abawd_countable_month import (
+    counts_toward_time_limit,
 )
 
 
@@ -56,13 +60,14 @@ def months_used_without_an_entry(person, year, parameters):
     used = where(is_subject | unsettled, -1, 0)
     state_code = person.household("state_code_str", year)
     county = person.household("county_str", year)
+    city = person.household("snap_abawd_waived_city", year).decode_to_str()
     # From October to December: the latest month with a waiver decides.
     for months_since in (2, 1, 0):
         month = january.offset(-1 - months_since, "month")
         # The lists of waived areas start in January 2018.
         listed = max(month.start, instant("2018-01-01"))
         abawd = parameters(listed).gov.usda.snap.work_requirements.abawd
-        was_waived = in_listed_abawd_waiver_area(abawd, state_code, county)
+        was_waived = in_listed_abawd_waiver_area(abawd, state_code, county, city)
         used = where(was_waived & (used != 0), months_since, used)
     return used
 
@@ -93,12 +98,43 @@ def has_countable_months_left(person, period, parameters):
             used = where(entry >= 0, entry, used)
         known = used >= 0
         used = max_(used, 0)
-    if not known.any():
+    # 7 CFR 273.24(b)(3): when a State's own 36-month period starts, nobody
+    # there has used a month of it, whatever the count before.
+    state_code = person.household("state_code_str", year)
+    starts = [
+        np.isin(state_code, abawd(month).fixed_period_start_states)
+        for month in [*months, period]
+    ]
+    if not (known.any() or np.any(starts)):
         return False
+    name = "is_snap_abawd_countable_month"
     # From January upward: each month then finds the earlier ones stored.
-    for month in months:
-        used = used + person("is_snap_abawd_countable_month", month)
+    for month, start in zip(months, starts):
+        counted = person(name, month)
+        if has_input_for_period(person.simulation, name, month):
+            # Somebody else's entry leaves a false here. Work the month out.
+            own = counts_toward_time_limit(person, month, parameters)
+            counted = where(reported(person, name, month), counted, own)
+        used = where(start, 0, used) + counted
+        known = known | start
+    known = known | starts[-1]
+    used = where(starts[-1], 0, used)
     return known & (used < abawd(period).countable_month_limit)
+
+
+def calculated_abawd_work_requirements(person, period, parameters):
+    p = parameters(period).gov.usda.snap.work_requirements.abawd
+    is_working = person("is_fulfilling_snap_abawd_work_requirement", period)
+    is_exempt = person("is_snap_abawd_exempt", period)
+    # Public Law 116-127, section 2301(a): from April 2020 through June
+    # 2023, eligibility is not limited under 7 U.S.C. 2015(o)(2) unless
+    # the person does not comply with a work program or workfare
+    # program the State agency offered.
+    is_suspended = p.time_limit_suspended & ~person(
+        "is_snap_abawd_offered_program_noncompliant", period
+    )
+    months_left = has_countable_months_left(person, period, parameters)
+    return is_working | is_exempt | is_suspended | months_left
 
 
 class meets_snap_abawd_work_requirements(Variable):
@@ -116,7 +152,9 @@ class meets_snap_abawd_work_requirements(Variable):
         "limit didn't cover in January or whose area waiver ended in the "
         "three months before (see snap_abawd_countable_months_used). In July "
         "2023 the count "
-        "starts at zero for everyone under P.L. 116-127, section 2301(b). "
+        "starts at zero for everyone under P.L. 116-127, section 2301(b), "
+        "and it starts at zero again when a State's own 36-month period "
+        "starts (fixed_period_start_states). "
         "The work test compares average weekly hours "
         "(worked plus work program) times 52 / 12 with 80 hours a month, the "
         "7 CFR 273.24(a)(1)(i) definition of 20 hours a week averaged "
@@ -131,15 +169,4 @@ class meets_snap_abawd_work_requirements(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.usda.snap.work_requirements.abawd
-        is_working = person("is_fulfilling_snap_abawd_work_requirement", period)
-        is_exempt = person("is_snap_abawd_exempt", period)
-        # Public Law 116-127, section 2301(a): from April 2020 through June
-        # 2023, eligibility is not limited under 7 U.S.C. 2015(o)(2) unless
-        # the person does not comply with a work program or workfare
-        # program the State agency offered.
-        is_suspended = p.time_limit_suspended & ~person(
-            "is_snap_abawd_offered_program_noncompliant", period
-        )
-        months_left = has_countable_months_left(person, period, parameters)
-        return is_working | is_exempt | is_suspended | months_left
+        return calculated_abawd_work_requirements(person, period, parameters)

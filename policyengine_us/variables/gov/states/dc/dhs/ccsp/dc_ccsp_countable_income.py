@@ -9,6 +9,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     PARENT_AGE_GAP,
     co_resident_parent_indices,
     household_member_indices,
+    linked_child_count,
 )
 
 # A named parent and another adult this many years apart aren't taken for the
@@ -22,39 +23,76 @@ def current_family_rules(period):
 
 
 def family_members(spm_unit, period):
-    """Manual §2.5.5 includes children at home and their resident parents."""
+    """Determine the applicant's family under manual §2.5.5.
+
+    A child whom an ID links to another adult at home and whom no applicant
+    claims belongs to that adult's family.
+    An adult whose income counts brings their own children at home.
+    """
     person = spm_unit.members
     if not current_family_rules(period):
         return np.ones(person.count, dtype=bool)
+    year = period.this_year
     caregiver = person("dc_ccsp_caregiver", period)
     settled, _ = caregiver_matches(person, period, caregiver)
-    child = person("is_child", period.this_year) | person(
-        "is_tax_unit_dependent", period
-    )
+    dependent = person("is_tax_unit_dependent", period)
+    child = person("is_child", year) | dependent
+    # The parents of the children in care, and an adult who may be the parent
+    # that a child in care leaves blank.
+    applicants = caregiver | _spouse_of(person, period, caregiver)
+    possible = _may_be_the_unnamed_parent(person, period, child | applicants)
+    applicants = applicants | possible | _spouse_of(person, period, possible)
+
     unit = spm_unit.members_entity_id
-    parents = caregiver.copy()
-    for parent in co_resident_parent_indices(person, period):
-        named = child & (parent >= 0) & (unit[parent] == unit)
-        parents[parent[named]] = True
-    # A count may belong to a child outside care. Do not drop that parent
-    # just because only the attending child's caregivers decide activity.
+    links = [
+        (parent, child & (parent >= 0) & (unit[parent] == unit))
+        for parent in co_resident_parent_indices(person, period)
+    ]
+    named = np.zeros(person.count, dtype=bool)
+    theirs = np.zeros(person.count, dtype=bool)
+    for parent, linked in links:
+        named = named | linked
+        theirs = theirs | (linked & applicants[parent])
+    # Section 2.5.5 leaves out children "who are living at the same address but
+    # are not dependents of the applicant". A parent ID has to show it.
+    filer = person("is_tax_unit_head_or_spouse", period)
+    claimed = dependent & person.tax_unit.any(applicants & filer)
+    child = child & (applicants | theirs | claimed | ~named)
+
+    parents = applicants.copy()
+    for parent, linked in links:
+        parents[parent[linked & child]] = True
+    # A count may belong to a child outside care whom no ID explains. Do not
+    # drop that parent just because only the attending child's caregivers
+    # decide activity.
     outside = child & ~children_in_care(person, period)
-    has_children = person("own_children_in_household", period.this_year) > 0
-    partner = person("is_unmarried_partner_of_household_head", period.this_year)
-    parents |= has_children & (partner | person.spm_unit.any(outside))
-    members = child | parents | _spouse_of(person, period, parents)
-    unnamed = _may_be_the_unnamed_parent(person, period, members)
-    return ~settled | person.spm_unit.any(unnamed) | members
+    unexplained = person("own_children_in_household", year) > linked_child_count(
+        person, period
+    )
+    partner = person("is_unmarried_partner_of_household_head", year)
+    parents |= unexplained & (partner | person.spm_unit.any(outside))
+    # Whoever's income counts brings the own children at home, and those
+    # bring their other resident parent.
+    while True:
+        adults = parents | _spouse_of(person, period, parents)
+        added = np.zeros(person.count, dtype=bool)
+        for parent, linked in links:
+            added |= linked & adults[parent] & ~child
+        if not added.any():
+            return ~settled | child | adults
+        child = child | added
+        for parent, linked in links:
+            parents[parent[linked & added]] = True
 
 
 def _may_be_the_unnamed_parent(person, period, members):
     """Adults who may be the second parent of a child who names only one.
 
     The same entries describe a couple with a common child and a parent whose
-    partner isn't the other parent. So the whole unit counts until an entry
-    tells: the child's second parent ID, also one that names somebody who
-    lives elsewhere, or parent IDs that make the two adults parent and child
-    or siblings.
+    partner isn't the other parent. So that adult counts, with spouse and
+    children, until an entry tells: the child's second parent ID, also one
+    that names somebody who lives elsewhere, or parent IDs that make the
+    two adults parent and child or siblings.
     """
     year = period.this_year
     child = children_in_care(person, period)

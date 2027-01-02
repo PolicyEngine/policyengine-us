@@ -50,6 +50,7 @@ def make_small_system(parameters):
         "co_resident_parent_2_index",
         "ssi_co_resident_spouse_index",
         "marital_unit_lived_apart",
+        "is_homeless",
         "age",
         "is_full_time_student",
         "is_full_time_college_student",
@@ -72,6 +73,7 @@ def make_small_system(parameters):
         "ssi_spousal_deeming_child_allocations",
         "pa_ssp_personal_care_separation",
         "ssi_public_institution_exclusion_applies",
+        "ssi_household_separation_applies",
         *ANNUAL_INPUT_VARIABLES,
         *(f"{name}_monthly" for name in ANNUAL_INPUT_VARIABLES),
     )

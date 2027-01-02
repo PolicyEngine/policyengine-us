@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.ca_calworks_receives_aid import (
     receives_calworks_aid,
 )
@@ -25,9 +26,15 @@ class ca_oc_general_relief_receives_other_cash_assistance(Variable):
         # California variable in PolicyEngine, so we don't track RCA at the
         # moment.
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        # Some people get only the state's supplement (SSP), not federal SSI. A
+        # unit that enters its supplement as zero gets none.
+        name = "ca_state_supplement"
+        entered = person.spm_unit.project(reported(person.spm_unit, name, period))
+        declined = entered & (person.spm_unit(name, period) == 0)
+        receives_ssp = (person("ca_state_supplement_person", period) > 0) & ~declined
         # A withheld grant still counts as aid. Reported receipt counts too.
         receives_calworks = receives_calworks_aid(
             person.spm_unit, period, "tanf", parameters
         ) | person.spm_unit("receives_tanf", period)
         receives_capi = person.spm_unit("ca_capi", period) > 0
-        return receives_ssi | receives_calworks | receives_capi
+        return receives_ssi | receives_ssp | receives_calworks | receives_capi

@@ -366,3 +366,41 @@
     rent: 9_600
     pa_property_tax_or_rent_rebate_countable_rent: 4_800
     pa_property_tax_or_rent_rebate: 770
+
+- name: Separate returns use combined rent less each claimant’s own Schedule D line 3.
+  period: 2026
+  input:
+    people:
+      split: {age: 68, ssi: 0, pa_ssp: 0, employment_income: 3600, rent: 2100, pa_property_tax_or_rent_rebate_public_assistance_months: 6, pa_property_tax_or_rent_rebate_rent_paid_in_public_assistance_months: 2100}
+      split_spouse: {age: 60, ssi: 0, pa_ssp: 0, employment_income: 0, rent: 2100, pa_property_tax_or_rent_rebate_public_assistance_months: 6, pa_property_tax_or_rent_rebate_rent_paid_in_public_assistance_months: 2100}
+      split_child: {age: 8, ssi: 0, pa_ssp: 0}
+      disjoint: {age: 68, ssi: 0, pa_ssp: 0, employment_income: 3600, rent: 4200, pa_property_tax_or_rent_rebate_public_assistance_months: 6, pa_property_tax_or_rent_rebate_rent_paid_in_public_assistance_months: 4200}
+      disjoint_spouse: {age: 60, ssi: 0, pa_ssp: 0, employment_income: 0, rent: 0, pa_property_tax_or_rent_rebate_public_assistance_months: 6, pa_property_tax_or_rent_rebate_rent_paid_in_public_assistance_months: 0}
+      disjoint_child: {age: 8, ssi: 0, pa_ssp: 0}
+      full: {age: 68, ssi: 0, pa_ssp: 0, employment_income: 3600, rent: 2100, pa_property_tax_or_rent_rebate_public_assistance_months: 12, pa_property_tax_or_rent_rebate_rent_paid_in_public_assistance_months: 0}
+      full_spouse: {age: 60, ssi: 0, pa_ssp: 0, employment_income: 0, rent: 2100, pa_property_tax_or_rent_rebate_public_assistance_months: 12, pa_property_tax_or_rent_rebate_rent_paid_in_public_assistance_months: 0}
+      full_child: {age: 8, ssi: 0, pa_ssp: 0}
+    tax_units:
+      split: {members: [split, split_child], filing_status: SEPARATE}
+      split_spouse: {members: [split_spouse], filing_status: SEPARATE}
+      disjoint: {members: [disjoint, disjoint_child], filing_status: SEPARATE}
+      disjoint_spouse: {members: [disjoint_spouse], filing_status: SEPARATE}
+      full: {members: [full, full_child], filing_status: SEPARATE}
+      full_spouse: {members: [full_spouse], filing_status: SEPARATE}
+    marital_units:
+      split_child: {members: [split_child]}
+      split: {members: [split, split_spouse]}
+      disjoint_child: {members: [disjoint_child]}
+      disjoint: {members: [disjoint, disjoint_spouse]}
+      full_child: {members: [full_child]}
+      full: {members: [full, full_spouse]}
+    spm_units:
+      split: {members: [split, split_spouse, split_child], tanf: 600}
+      disjoint: {members: [disjoint, disjoint_spouse, disjoint_child], tanf: 600}
+      full: {members: [full, full_spouse, full_child], tanf: 600}
+    households:
+      split: {members: [split, split_spouse, split_child], state_code: PA}
+      disjoint: {members: [disjoint, disjoint_spouse, disjoint_child], state_code: PA}
+      full: {members: [full, full_spouse, full_child], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate: [420, 0, 0, 840, 0, 0]

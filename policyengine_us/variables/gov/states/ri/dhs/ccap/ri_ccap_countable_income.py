@@ -144,6 +144,39 @@ def family_roles(spm_unit, year, p):
     filing_child = sole_filer & has_filer_parent & ~named & ~possible
     filer = filer & ~filing_child
     child = child | (filing_child & (age < limit + 1))
+
+    # § 4.2(A)(26): the financial unit is the children, their parents and the
+    # parents' spouses. A filer whom a child's adult parent names as their own
+    # parent is a grandparent.
+    units = spm_unit.members_entity_id
+    couples = person.marital_unit.reference_entity.members_entity_id
+    links = [
+        (index, (index >= 0) & (units[index] == units)) for index in (parent1, parent2)
+    ]
+    elder = np.zeros(person.count, dtype=bool)
+    parent_here = np.zeros(person.count, dtype=bool)
+    beside_parent = np.zeros(person.count, dtype=bool)
+    for index, here in links:
+        elder[index[named & ~child & here]] = True
+        parent_here |= here
+        beside_parent |= here & (couples[index] == couples)
+    # When marital units are left out, a grandparent can share one with their
+    # own grown child. That doesn't make the grandparent a parent's spouse.
+    parents_spouse = person.marital_unit.any(named & ~beside_parent)
+    outside = filer & ~named & ~parents_spouse
+    grandparent = outside & elder
+    # The grandparent's other children are the parent's siblings, and a spouse on
+    # the same return isn't a parent either.
+    relative = grandparent.copy()
+    for index, here in links:
+        relative |= outside & here & grandparent[index]
+    relative = outside & person.tax_unit.any(relative)
+    # Once every child names two parents, no other filer can be one.
+    all_named = spm_unit.any(child) & ~spm_unit.any(child & ~both_known)
+    relative |= outside & spm_unit.project(all_named)
+    # A child without a parent here or an open adult keeps everybody.
+    keep_all = spm_unit.any((child & ~parent_here) | unknown)
+    filer = filer & ~(relative & ~spm_unit.project(keep_all))
     resolved &= ~spm_unit.any(unknown)
     return filer | (adult & named), child, resolved, unknown
 
@@ -233,7 +266,17 @@ class ri_ccap_countable_income(Variable):
         "nonzero person_id and use "
         "a different number for a parent who lives elsewhere. If the entries "
         "leave open whether an adult dependent is a parent, the whole SPM "
-        "unit counts."
+        "unit counts. Otherwise a grandparent is excluded when the child's "
+        "parent entry names the adult parent and that parent's own entry "
+        "names the grandparent, provided each child has a parent in the "
+        "unit, no child names the grandparent as a parent and the "
+        "grandparent isn't married to a parent whom a child names. The "
+        "grandparent's other children who file their own returns and name "
+        "the grandparent are then excluded too, except a parent whom a "
+        "child names and that parent's spouse. If every child names two "
+        "different parents and has one of them in the unit, every other "
+        "filer is excluded, such as a parent's unmarried partner, unless "
+        "married to a parent whom a child names."
     )
     definition_period = MONTH
     unit = USD

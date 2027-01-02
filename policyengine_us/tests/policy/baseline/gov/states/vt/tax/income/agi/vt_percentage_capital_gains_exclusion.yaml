@@ -206,3 +206,128 @@
     # 40% of $20,000.
     vt_form_4952_net_capital_gain: 0
     vt_percentage_capital_gains_exclusion: 8_000
+
+- name: Blank line 16 uses line 7 when all interest belongs to eligible assets
+  period: 2025
+  input: &vt_mixed_gains
+    state_code: VT
+    age: 50
+    employment_income: 200_000
+    long_term_capital_gains: 200_000
+    long_term_capital_gains_on_assets_eligible_for_vt_exclusion: 100_000
+    vt_form_4952_net_capital_gain: 100_000
+    investment_income_elected_form_4952: 100_000
+  output:
+    vt_percentage_capital_gains_exclusion: 0
+    vt_capital_gains_exclusion: 5_000
+
+- name: All interest belongs to listed stock so line 16 is zero
+  period: 2025
+  input:
+    <<: *vt_mixed_gains
+    vt_eligible_gains_form_4952_election: 0
+  output:
+    # 40% of the full $100,000 eligible gain exceeds the flat $5,000.
+    vt_percentage_capital_gains_exclusion: 40_000
+    vt_capital_gains_exclusion: 40_000
+
+- name: Only the eligible part of the election reduces the percentage exclusion
+  period: 2025
+  input:
+    <<: *vt_mixed_gains
+    vt_eligible_gains_form_4952_election: 30_000
+  output:
+    # 40% x ($100,000 - $30,000)
+    vt_percentage_capital_gains_exclusion: 28_000
+    vt_capital_gains_exclusion: 28_000
+
+- name: Line 16 equals eligible gains
+  period: 2025
+  input:
+    <<: *vt_mixed_gains
+    vt_eligible_gains_form_4952_election: 100_000
+  output:
+    vt_percentage_capital_gains_exclusion: 0
+    vt_capital_gains_exclusion: 5_000
+
+- name: Line 16 above eligible gains leaves zero for the percentage calculation
+  period: 2025
+  input:
+    <<: *vt_mixed_gains
+    vt_eligible_gains_form_4952_election: 150_000
+  output:
+    vt_percentage_capital_gains_exclusion: 0
+    vt_capital_gains_exclusion: 5_000
+
+- name: Stored minus one uses line 7
+  period: 2025
+  input:
+    <<: *vt_mixed_gains
+    vt_eligible_gains_form_4952_election: -1
+  output:
+    vt_percentage_capital_gains_exclusion: 0
+    vt_capital_gains_exclusion: 5_000
+
+- name: Zero on the first return leaves the second return on line 7
+  period: 2025
+  input:
+    people: &vt_filers
+      first: &vt_filer
+        age: 50
+        is_tax_unit_head: true
+        employment_income: 200_000
+        long_term_capital_gains: 200_000
+        long_term_capital_gains_on_assets_eligible_for_vt_exclusion: 100_000
+        investment_income_elected_form_4952: 100_000
+      second:
+        <<: *vt_filer
+    tax_units:
+      first_return:
+        members: [first]
+        vt_form_4952_net_capital_gain: 100_000
+        vt_eligible_gains_form_4952_election: 0
+      second_return:
+        members: [second]
+        vt_form_4952_net_capital_gain: 100_000
+    households: &vt_households
+      first_home:
+        members: [first]
+        state_code: VT
+      second_home:
+        members: [second]
+        state_code: VT
+  output:
+    vt_percentage_capital_gains_exclusion: [40_000, 0]
+    vt_capital_gains_exclusion: [40_000, 5_000]
+
+- name: Zero on the second return leaves the first return on line 7
+  period: 2025
+  input:
+    people: *vt_filers
+    tax_units:
+      first_return:
+        members: [first]
+        vt_form_4952_net_capital_gain: 100_000
+      second_return:
+        members: [second]
+        vt_form_4952_net_capital_gain: 100_000
+        vt_eligible_gains_form_4952_election: 0
+    households: *vt_households
+  output:
+    vt_percentage_capital_gains_exclusion: [0, 40_000]
+    vt_capital_gains_exclusion: [5_000, 40_000]
+
+- name: The Form 4952 election share on gains comes off the eligible gains with minus one
+  period: 2024
+  input:
+    state_code: VT
+    age: 50
+    employment_income: 80_000
+    long_term_capital_gains: 100_000
+    long_term_capital_gains_on_assets_eligible_for_vt_exclusion: 100_000
+    qualified_dividend_income: 100_000
+    investment_income_elected_form_4952: 100_000
+    vt_eligible_gains_form_4952_election: -1
+  output:
+    # Half the election falls on gains. 40% x ($100,000 - $50,000).
+    vt_percentage_capital_gains_exclusion: 20_000

@@ -1,0 +1,356 @@
+# RCSA 17b-749-13(a)(3). The baby alone has unpriced hours.
+# 7,200 - 0 = 8,400 - 1,200 = 7,200. Monthly 600 < 315 x 4.3.
+# No fee at 12,000. A parent paying the whole bill without a shared
+# price has 4,200 / 12 = 350 below the same cap.
+- name: Dependent parents with free care, paid care and the baby's whole bill
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: &bills
+      a: &worker {age: 50, employment_income: 12_000}
+      m: &free {age: 21, is_tax_unit_dependent: true, own_children_in_household: 1, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 0}
+      c: &baby {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+      b: *worker
+      n: {<<: *free, pre_subsidy_childcare_expenses: 1_200}
+      d: *baby
+      e: *worker
+      f: {<<: *free, childcare_hours_per_week: 10, pre_subsidy_childcare_expenses: 4_200}
+      g: *baby
+    tax_units: &returns
+      free: &first {members: [a, m, c]}
+      paid: &second {members: [b, n, d]}
+      payer: &third {members: [e, f, g]}
+    spm_units:
+      free: &bill1 {<<: *first, ct_c4k_uniform_hourly_charges: true, spm_unit_pre_subsidy_childcare_expenses: 7_200}
+      paid: &bill2 {<<: *second, ct_c4k_uniform_hourly_charges: true, spm_unit_pre_subsidy_childcare_expenses: 8_400}
+      payer: *third
+    households:
+      free: &home1 {<<: *first, state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      paid: &home2 {<<: *home1, members: [b, n, d]}
+      payer: &home3 {<<: *home1, members: [e, f, g]}
+  output: {ct_c4k: [7200.0000, 7200.0000, 4200.0000]}
+
+- name: Whole bill payer before parents with paid and free care
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: *bills
+    tax_units: {payer: *third, paid: *second, free: *first}
+    spm_units: {payer: *third, paid: *bill2, free: *bill1}
+    households: {payer: *home3, paid: *home2, free: *home1}
+  output: {ct_c4k: [4200.0000, 7200.0000, 7200.0000]}
+
+# RCSA 17b-749-03 and -04(e)(2). The grown child's 30,000 farm
+# profit cannot qualify a nonworking parent on a pension. Without a
+# link keep the filer and subtract (24,000 + 30,000) x 5% from 9,600.
+- name: Linked grown household head and joint filer beside an unlinked head
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: &farmers
+      a: &retired {age: 48, person_id: 101, pension_income: 24_000}
+      c: &young {<<: *baby, age: 4, parent_1_id: 101}
+      m: &farmer {age: 20, parent_1_id: 101, is_household_head: true, is_tax_unit_head: true, farm_operations_income: 30_000}
+      b: {<<: *retired, person_id: 102}
+      d: {<<: *young, parent_1_id: 102}
+      n: {<<: *farmer, parent_1_id: 102, is_household_head: false}
+      s: {age: 22, is_tax_unit_spouse: true}
+      e: {<<: *retired, person_id: 103}
+      f: {<<: *young, parent_1_id: 103}
+      g: {<<: *farmer, parent_1_id: 0}
+    tax_units: &farm_returns
+      a: {members: [a, c]}
+      m: {members: [m]}
+      b: {members: [b, d]}
+      n: {members: [n, s]}
+      e: {members: [e, f]}
+      g: {members: [g]}
+    spm_units:
+      head: &head {members: [a, c, m], ct_tfa_eligible: false, spm_unit_pre_subsidy_childcare_expenses: 9_600}
+      joint: &joint {<<: *head, members: [b, d, n, s]}
+      unknown: &unknown {<<: *head, members: [e, f, g]}
+    households:
+      head: &hh {<<: *home1, members: [a, c, m]}
+      joint: &jh {<<: *home1, members: [b, d, n, s]}
+      unknown: &uh {<<: *home1, members: [e, f, g]}
+  output: {ct_c4k: [0.0000, 0.0000, 6900.0000]}
+
+- name: Unlinked farmer before the joint filer and grown household head
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: *farmers
+    tax_units: *farm_returns
+    spm_units: {unknown: *unknown, joint: *joint, head: *head}
+    households: {unknown: *uh, joint: *jh, head: *hh}
+  output: {ct_c4k: [6900.0000, 0.0000, 0.0000]}
+
+# RCSA 17b-749-05(b)(2)(E) and -04(e)(2). A sibling's farm work
+# cannot qualify the family. A named parent qualifies, with aid
+# 9,600 - (12,000 + 24,000) x 3% = 8,520.
+- name: Teen claiming a sibling beside a teen claiming their own child
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: &teens
+      a: &older {age: 43, person_id: 101, is_tax_unit_head: true, social_security: 12_000}
+      c: *young
+      m: &teen {age: 17, person_id: 201, parent_1_id: 101, is_tax_unit_head: true, farm_operations_income: 24_000}
+      b: {<<: *older, person_id: 102}
+      d: {<<: *young, parent_1_id: 202}
+      n: {<<: *teen, person_id: 202, parent_1_id: 102}
+    tax_units: &teen_returns
+      a: {members: [a]}
+      m: {members: [m, c]}
+      b: {members: [b]}
+      n: {members: [n, d]}
+    spm_units: {sibling: *head, parent: &parent {<<: *head, members: [b, d, n]}}
+    households: {sibling: *hh, parent: &ph {<<: *hh, members: [b, d, n]}}
+  output: {ct_c4k: [0.0000, 8520.0000]}
+
+- name: Named teen parent before the teen claiming a sibling
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: *teens
+    tax_units: *teen_returns
+    spm_units: {parent: *parent, sibling: *head}
+    households: {parent: *ph, sibling: *hh}
+  output: {ct_c4k: [8520.0000, 0.0000]}
+
+# RCSA 17b-749-05 and -13. Exclude the grown dependent's wages.
+# (6,000 + 9,600) x 2% = 312. Monthly aid = 800 - 26 = 774.
+# The other family's fee is 12,000 x 2% = 240, with no charges.
+- name: Dependent teen parent beside a family reporting January eligibility
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people: &jan
+      a: {age: 45, person_id: 101, is_tax_unit_head: true}
+      m: {age: 17, person_id: 102, is_tax_unit_dependent: true, sstb_self_employment_income: 6_000}
+      c: {<<: *baby, parent_1_id: 102, social_security: 9_600}
+      s: {age: 18, is_tax_unit_dependent: true, employment_income: 6_000}
+      b: {age: 35, is_tax_unit_head: true, employment_income: 12_000}
+      d: {age: 4, is_tax_unit_dependent: true, ct_c4k_eligible_child: {"2024-01": true}}
+    tax_units: &jan_returns
+      teen: &family {members: [a, m, c, s]}
+      other: &other {members: [b, d]}
+    spm_units:
+      teen: &care {<<: *family, spm_unit_pre_subsidy_childcare_expenses: 9_600}
+      other: *other
+    households:
+      teen: &teen_home {<<: *home1, members: [a, m, c, s]}
+      other: &other_home {<<: *home1, members: [b, d]}
+  output:
+    ct_c4k_family_fee: [312.0000, 240.0000]
+    ct_c4k: {"2024-01": [774.0000, 0.0000], "2024": [9288.0000, 0.0000]}
+
+- name: Family reporting January eligibility before a dependent teen parent
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people: *jan
+    tax_units: {other: *other, teen: *family}
+    spm_units: {other: *other, teen: *care}
+    households: {other: *other_home, teen: *teen_home}
+  output:
+    ct_c4k_family_fee: [240.0000, 312.0000]
+    ct_c4k: {"2024-01": [0.0000, 774.0000], "2024": [0.0000, 9288.0000]}
+
+# RCSA 17b-749-05 and -13. The same 9,600 - 312 applies all year.
+- name: Closing regression - teen parent beside an annual entry
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people: &annual
+      <<: *jan
+      d: {age: 4, is_tax_unit_dependent: true, ct_c4k_eligible_child: {"2024": true}}
+    tax_units: *jan_returns
+    spm_units: {teen: *care, other: *other}
+    households: {teen: *teen_home, other: *other_home}
+  output: {ct_c4k: [9288.0000, 0.0000]}
+
+- name: Closing regression - annual entry before teen parent
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people: *annual
+    tax_units: {other: *other, teen: *family}
+    spm_units: {other: *other, teen: *care}
+    households: {other: *other_home, teen: *teen_home}
+  output: {ct_c4k: [0.0000, 9288.0000]}
+
+# RCSA 17b-749-13. Annual denial pays zero. Annual approval pays
+# 12 x 500 with no fee, including January, even at age 13.
+- name: Closing regression - annual denial and approval before January entry
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: &decisions
+      a: &earner {age: 35, is_tax_unit_head: true, employment_income: 12_000}
+      c: {<<: *baby, age: 4, ct_c4k_eligible_child: {"2026": false}}
+      e: *earner
+      f: {<<: *baby, age: 13, ct_c4k_eligible_child: {"2026": true}}
+      b: *earner
+      d: {<<: *baby, age: 4, ct_c4k_eligible_child: {"2026-01": true}}
+    tax_units: {denied: &ac {members: [a, c]}, approved: &ef {members: [e, f]}, other: *other}
+    spm_units:
+      denied: &denied {<<: *head, members: [a, c]}
+      approved: &approved {<<: *head, members: [e, f], spm_unit_pre_subsidy_childcare_expenses: 6_000}
+      other: *other
+    households:
+      denied: &ach {<<: *home1, members: [a, c]}
+      approved: &efh {<<: *home1, members: [e, f]}
+      other: *other_home
+  output: {ct_c4k: [0.0000, 6000.0000, 0.0000]}
+
+# At or below the charge the baby gets 40/50 of the bill. Above it
+# only the unassigned cent remains for the baby.
+- name: Closing regression - bill one cent below, at and above dependent charges
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: *worker
+      m: &payer_mother {<<: *free, childcare_hours_per_week: 10, pre_subsidy_childcare_expenses: 4_200}
+      c: *baby
+      b: *worker
+      n: *payer_mother
+      d: *baby
+      e: *worker
+      f: *payer_mother
+      g: *baby
+    tax_units: *returns
+    spm_units:
+      free: {<<: *bill1, spm_unit_pre_subsidy_childcare_expenses: 4199.99}
+      paid: {<<: *bill2, spm_unit_pre_subsidy_childcare_expenses: 4200}
+      payer: {<<: *third, ct_c4k_uniform_hourly_charges: true, spm_unit_pre_subsidy_childcare_expenses: 4200.01}
+    households: {free: *home1, paid: *home2, payer: *home3}
+  output: {ct_c4k: [3359.9920, 3360.0000, 0.0100]}
+
+# RCSA 17b-749-05(b)(2)(E). The baby on the teen's return names
+# nobody. Include farm earnings. 9,600 - 36,000 x 3% = 8,520.
+- name: Closing regression - teen filer with an unnamed baby and a sibling in care
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: {a: *older, c: *young, m: *teen, s: *baby}
+    tax_units: {grandmother: *ac, teen: {members: [m, s]}}
+    spm_units: {family: {<<: *head, members: [a, m, c, s]}}
+    households: {family: *teen_home}
+  output: {ct_c4k: 8520.0000}
+
+# RCSA 17b-749-03 and -04(e)(2). Without the couple, a pension
+# alone fails activity, and wages leave 9,600 - 30,000 x 3% = 8,700.
+# Keep both spouses when the mother is named, retaining the prior
+# estimate including grandfather: 9,600 - 42,000 x 3% = 8,340.
+- name: Closing regression - linked couples with and without a parent in the pair
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: *retired
+      c: *young
+      m: &son {age: 20, parent_1_id: 101, is_tax_unit_head: true, employment_income: 30_000}
+      s: &wife {age: 22, is_tax_unit_spouse: true, employment_income: 20_000}
+      b: {age: 48, person_id: 102, employment_income: 30_000}
+      d: {<<: *young, parent_1_id: 102}
+      n: {<<: *son, parent_1_id: 102, employment_income: 0}
+      t: {<<: *wife, employment_income: 60_000}
+      e: {<<: *older, age: 60, person_id: 103}
+      f: {<<: *young, parent_1_id: 203}
+      g: {<<: *son, age: 30, parent_1_id: 103}
+      u: {age: 28, person_id: 203, is_tax_unit_spouse: true}
+    tax_units:
+      a: *ac
+      m: {members: [m, s]}
+      b: *other
+      n: {members: [n, t]}
+      e: *ef
+      g: {members: [g, u]}
+    spm_units:
+      pension: {<<: *head, members: [a, c, m, s]}
+      working: {<<: *head, members: [b, d, n, t]}
+      mother: {<<: *head, members: [e, f, g, u]}
+    households:
+      pension: {<<: *home1, members: [a, c, m, s]}
+      working: {<<: *home1, members: [b, d, n, t]}
+      mother: {<<: *home1, members: [e, f, g, u]}
+  output: {ct_c4k: [0.0000, 8700.0000, 8340.0000]}
+
+# With no parent named, keep the head and the prior 42,000 x 3% fee.
+- name: Closing regression - linked household head with an unnamed child
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {<<: *older, age: 60}
+      c: {<<: *baby, age: 4}
+      m: {<<: *son, age: 30, is_household_head: true}
+    tax_units: {grandmother: *ac, mother: {members: [m]}}
+    spm_units: {family: *head}
+    households: {family: *hh}
+  output: {ct_c4k: 8340.0000}
+
+# RCSA 17b-749-13. Preserve the hourly estimate when the entered
+# charges exhaust the bill: 8,400 x 80/100 or 3,000 + 4,200 x 40/50.
+- name: Closing regression - dependent charges together cover the family bill
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: *worker
+      m: &mother {<<: *free, childcare_hours_per_week: 10, pre_subsidy_childcare_expenses: 4_200}
+      n: {<<: *mother, age: 23}
+      c: *baby
+      d: {<<: *baby, age: 2}
+      b: *worker
+      e: {<<: *baby, age: 4, pre_subsidy_childcare_expenses: 3_000}
+      f: *mother
+      g: *baby
+    tax_units:
+      two: &two {members: [a, m, n, c, d]}
+      one: &one {members: [b, e, f, g]}
+    spm_units:
+      two: {<<: *two, ct_c4k_uniform_hourly_charges: true}
+      one: {<<: *one, ct_c4k_uniform_hourly_charges: true}
+    households:
+      two: {<<: *home1, members: [a, m, n, c, d]}
+      one: {<<: *home1, members: [b, e, f, g]}
+  output: {ct_c4k: [6720.0000, 6360.0000]}
+
+- name: Closing regression - January entry before annual approval and denial
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: *decisions
+    tax_units: {other: *other, approved: *ef, denied: *ac}
+    spm_units: {other: *other, approved: *approved, denied: *denied}
+    households: {other: *other_home, approved: *efh, denied: *ach}
+  output: {ct_c4k: [0.0000, 6000.0000, 0.0000]}
+
+# RCSA 17b-749-03. A linked household head remains a minor through 17.
+- name: Closing regression - linked household heads at ages 17, 18 and 19
+  period: 2026
+  input:
+    people:
+      a: *retired
+      c: *young
+      m: {<<: *farmer, age: 17}
+      b: {<<: *retired, person_id: 102}
+      d: {<<: *young, parent_1_id: 102}
+      n: {<<: *farmer, age: 18, parent_1_id: 102}
+      e: {<<: *retired, person_id: 103}
+      f: {<<: *young, parent_1_id: 103}
+      g: {<<: *farmer, age: 19, parent_1_id: 103}
+    tax_units:
+      a: *ac
+      m: {members: [m]}
+      b: *other
+      n: {members: [n]}
+      e: *ef
+      g: {members: [g]}
+    spm_units: {minor: *head, adult: *parent, older: *unknown}
+    households: {minor: *hh, adult: *ph, older: *uh}
+  output:
+    ct_c4k_member: {"2026-01": [true, true, true, true, true, false, true, true, false]}

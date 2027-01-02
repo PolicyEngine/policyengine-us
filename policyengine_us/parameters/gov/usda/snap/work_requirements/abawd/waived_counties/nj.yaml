@@ -49,7 +49,7 @@ values:
     - UNION_COUNTY_NJ # FIPS 34039
     - WARREN_COUNTY_NJ # FIPS 34041
   # FY2026 waiver (unemployment over 10 percent): Cape May County plus
-  # Camden city (sub-county, not modeled), 2026-02-01 through 2027-01-31
+  # Camden city (see waived_cities/nj.yaml), 2026-02-01 through 2027-01-31
   # (FNS response, February 10, 2026).
   2026-02-01:
     - CAPE_MAY_COUNTY_NJ # FIPS 34009

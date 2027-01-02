@@ -1,0 +1,228 @@
+# The spouse at home of a nursing home resident is tested alone too, against the
+# limit for one person: "the agency must count only the income of the individual
+# spouse" once a couple stops living together (42 CFR 435.602(a)(2)(iii)).
+# 2026: 12 x $202.90 = $2,434.80. Limits for QMB, SLMB and QI are $15,960, $19,152
+# and $21,546 for one person and $21,640, $25,968 and $29,214 for two.
+
+# Less $240, the six spouses at home have $15,960 and $15,961, $19,151 and $19,152,
+# $21,545 and $21,546. Each resident has $11,760, which is QMB. Together every
+# couple but the first two is above $29,214.
+- name: Spouses at home a dollar apart at each limit for one person
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident_1: &private
+        age: 70
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 12_000
+        ssi_lives_in_medical_treatment_facility: true
+      qmb: &retiree {age: 70, medicare_quarters_of_coverage: 40, taxable_pension_income: 16_200}
+      resident_2: *private
+      slmb: {<<: *retiree, taxable_pension_income: 16_201}
+      resident_3: *private
+      last_slmb: {<<: *retiree, taxable_pension_income: 19_391}
+      resident_4: *private
+      first_qi: {<<: *retiree, taxable_pension_income: 19_392}
+      resident_5: *private
+      last_qi: {<<: *retiree, taxable_pension_income: 21_785}
+      resident_6: *private
+      above: {<<: *retiree, taxable_pension_income: 21_786}
+    marital_units: &limits
+      a: {members: [resident_1, qmb]}
+      b: {members: [resident_2, slmb]}
+      c: {members: [resident_3, last_slmb]}
+      d: {members: [resident_4, first_qi]}
+      e: {members: [resident_5, last_qi]}
+      f: {members: [resident_6, above]}
+    tax_units: *limits
+    spm_units: *limits
+    families: *limits
+    households:
+      a: {members: [resident_1, qmb], state_code: TX}
+      b: {members: [resident_2, slmb], state_code: TX}
+      c: {members: [resident_3, last_slmb], state_code: TX}
+      d: {members: [resident_4, first_qi], state_code: TX}
+      e: {members: [resident_5, last_qi], state_code: TX}
+      f: {members: [resident_6, above], state_code: TX}
+  output:
+    msp_category: {2026-02: [QMB, QMB, QMB, SLMB, QMB, SLMB, QMB, QI, QMB, QI, QMB, NONE]}
+    msp_part_b_premium_coverage: [2434.8000, 2434.8000, 2434.8000, 2434.8000, 2434.8000, 2434.8000, 2434.8000, 2434.8000, 2434.8000, 2434.8000, 2434.8000, 0.0000]
+
+# Through June together $23,000 + $1,200 - $240 = $23,960 is SLMB. From July the
+# spouse at home has $22,760 alone, above $21,546, and owes 6 x $202.90.
+- name: A spouse at home above the limit for one person loses the help in July
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      at_home: {<<: *retiree, taxable_pension_income: 23_000}
+      resident:
+        <<: *retiree
+        taxable_pension_income: 1_200
+        ssi_lives_in_medical_treatment_facility: &july {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        ssi_medicaid_pays_majority_of_care: *july
+    marital_units: &one
+      couple: {members: [at_home, resident]}
+    tax_units: *one
+    spm_units: *one
+    households:
+      couple: {members: [at_home, resident], state_code: PA}
+  output:
+    msp_category: {2026-06: [SLMB, SLMB], 2026-07: [NONE, QMB]}
+    msp_part_b_premium_coverage: [1217.4000, 2434.8000]
+    medicare_part_b_premium: [1217.4000, 0.0000]
+
+# The resident is 62, without Medicare. Together $30,000 + $12,000 - $240 =
+# $41,760 is above $29,214. Alone the spouse at home has $11,760, which is QMB.
+- name: The pension of a resident without Medicare doesn't count for the spouse at home
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: {age: 62, taxable_pension_income: 30_000, ssi_lives_in_medical_treatment_facility: true}
+      at_home: {<<: *retiree, taxable_pension_income: 12_000}
+    marital_units: &two
+      couple: {members: [resident, at_home]}
+    tax_units: *two
+    spm_units: *two
+    households:
+      couple: {members: [resident, at_home], state_code: TX}
+  output:
+    msp_category: {2026-02: [NONE, QMB]}
+    msp_part_b_premium_coverage: [0.0000, 2434.8000]
+    medicare_part_b_premium: [0.0000, 0.0000]
+
+# Both live in facilities, and Medicaid pays for one of them only. SSI pays such a
+# couple separately (20 CFR 416.414(b)(3)). Together $12,000 + $18,000 - $240 =
+# $29,760 is above $29,214. Alone $11,760 is QMB and $17,760 is SLMB.
+- name: Two residents are tested alone when Medicaid pays for one of them only
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      funded: {<<: *private, ssi_medicaid_pays_majority_of_care: true}
+      self_paying: {<<: *private, taxable_pension_income: 18_000}
+    marital_units: &both
+      couple: {members: [funded, self_paying]}
+    tax_units: *both
+    spm_units: *both
+    households:
+      couple: {members: [funded, self_paying], state_code: TX}
+  output:
+    msp_category: {2026-02: [QMB, SLMB]}
+    msp_part_b_premium_coverage: [2434.8000, 2434.8000]
+
+# Both couples have $18,000 and $12,300, together $30,060, above $29,214. Alone
+# $17,760 is SLMB and $12,060 is QMB. Nobody in the second couple is in a facility.
+- name: A couple with one resident beside the same couple at home
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: &pays {<<: *private, taxable_pension_income: 18_000}
+      at_home: &wife {<<: *retiree, taxable_pension_income: 12_300}
+      husband: &husband {<<: *retiree, taxable_pension_income: 18_000}
+      wife: *wife
+    marital_units: &homes
+      apart: {members: [resident, at_home]}
+      together: {members: [husband, wife]}
+    tax_units: *homes
+    spm_units: *homes
+    families: *homes
+    households:
+      apart: &apart {members: [resident, at_home], state_code: TX}
+      together: &together {members: [husband, wife], state_code: TX}
+  output:
+    msp_category: {2026-02: [SLMB, QMB, NONE, NONE]}
+    msp_part_b_premium_coverage: [2434.8000, 2434.8000, 0.0000, 0.0000]
+
+- name: The same two couples in the other order, the couple at home first
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      husband: *husband
+      wife: *wife
+      resident: *pays
+      at_home: *wife
+    marital_units: &reverse
+      together: {members: [husband, wife]}
+      apart: {members: [resident, at_home]}
+    tax_units: *reverse
+    spm_units: *reverse
+    families: *reverse
+    households: {together: *together, apart: *apart}
+  output:
+    msp_category: {2026-02: [NONE, NONE, SLMB, QMB]}
+    msp_part_b_premium_coverage: [0.0000, 0.0000, 2434.8000, 2434.8000]
+
+# Medicaid still adds up these Pennsylvania couples, $20,000 + $1,200 - $240 =
+# $20,960, within $21,640. Alone the spouse with $19,760 has no other Medicaid, so
+# QI stays open. In the first couple the resident lives in a Medicaid facility. In
+# the second the resident has the $20,000 and pays for the care.
+- name: Medicaid as a couple doesn't close QI for a spouse who counts alone
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      at_home: &home_qi {<<: *retiree, taxable_pension_income: 20_000}
+      resident: {<<: *retiree, taxable_pension_income: 1_200, is_in_medicaid_facility: true}
+      self_paying: {<<: *private, taxable_pension_income: 20_000}
+      wife: {<<: *retiree, taxable_pension_income: 1_200}
+    marital_units: &joint
+      a: {members: [at_home, resident]}
+      b: {members: [self_paying, wife]}
+    tax_units: *joint
+    spm_units: *joint
+    families: *joint
+    households:
+      a: {members: [at_home, resident], state_code: PA}
+      b: {members: [self_paying, wife], state_code: PA}
+  output:
+    msp_category: {2026-02: [QI, QMB, QI, QMB]}
+    msp_part_b_premium_coverage: [2434.8000, 2434.8000, 2434.8000, 2434.8000]
+    medicare_part_b_premium: [0.0000, 0.0000, 0.0000, 0.0000]
+
+# $90,000 for the nursing home make the couple medically needy, but they are the
+# resident's costs. Alone $19,760 is QI and $5,660 is QMB.
+- name: The resident's nursing home bills don't close QI for the spouse at home
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      at_home: *home_qi
+      resident: {<<: *private, taxable_pension_income: 5_900, other_medical_expenses: 90_000}
+    marital_units: *one
+    tax_units: *one
+    spm_units: *one
+    households:
+      couple: {members: [at_home, resident], state_code: PA}
+  output:
+    msp_category: {2026-02: [QI, QMB]}
+    msp_part_b_premium_coverage: [2434.8000, 2434.8000]
+
+# Pennsylvania's medically needy limit for one person is 12 x $425 = $5,100.
+# $19,760 - $14,660 = $5,100 is within it, which closes QI. $5,101 isn't.
+- name: Own medical costs a dollar apart at the medically needy limit for one person
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      needy: {<<: *home_qi, other_medical_expenses: 14_660}
+      resident_1: &low {<<: *retiree, taxable_pension_income: 1_200, is_in_medicaid_facility: true}
+      above: {<<: *home_qi, other_medical_expenses: 14_659}
+      resident_2: *low
+    marital_units: &needs
+      a: {members: [needy, resident_1]}
+      b: {members: [above, resident_2]}
+    tax_units: *needs
+    spm_units: *needs
+    families: *needs
+    households:
+      a: {members: [needy, resident_1], state_code: PA}
+      b: {members: [above, resident_2], state_code: PA}
+  output:
+    msp_category: {2026-02: [NONE, QMB, QI, QMB]}
+    msp_part_b_premium_coverage: [0.0000, 2434.8000, 2434.8000, 2434.8000]
+    medicare_part_b_premium: [2434.8000, 0.0000, 0.0000, 0.0000]
