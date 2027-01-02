@@ -91,13 +91,56 @@ def payment_income(person, period, parameters, current, amount):
     declined = reported(person, "takes_up_ssi_if_eligible", prior) & ~person(
         "takes_up_ssi_if_eligible", prior
     )
-    # 20 CFR 416.120(c)(4): a January 1 birthday attains age in
-    # December. With payment deferred, January starts a new budget.
-    january_start = (
-        (ssi_age_attainment_month(person, year, parameters) == 0)
-        & ~reported(person, "age", prior)
-        & parameters(december).gov.ssa.ssi.payment_starts_month_after_eligibility
+    age_known = reported(person, "age", prior)
+    prior_age = where(age_known, person("age", prior), person("age", year) - 1)
+    threshold = parameters(prior).gov.ssa.ssi.eligibility.aged_threshold
+    continuing_status = (
+        ~reported(person, "is_blind", prior) & person("is_blind", year)
+    ) | (
+        ~reported(person, "meets_ssi_disability_criteria", prior)
+        & ~reported(person, "is_ssi_disabled", prior)
+        & person("is_ssi_disabled", year)
     )
+    status_known = reported(person, "is_ssi_aged_blind_disabled", prior)
+    prior_status = person("is_ssi_aged_blind_disabled", prior) | (
+        ~status_known & (continuing_status | (~age_known & (prior_age >= threshold)))
+    )
+
+    def birthday_part(name):
+        value = person(name, prior)
+        return where(value > 0, value, person(name, year))
+
+    birth_month = birthday_part("social_security_birth_month")
+    birth_day = birthday_part("social_security_birth_day")
+    # 20 CFR 416.120(c)(4): the day before a first-day birthday
+    # falls in the preceding month. Preserve the normal test for full dates.
+    inferred = (
+        (np.floor(prior_age) == threshold)
+        & (birth_month > 0)
+        & (birth_month <= 12)
+        & (
+            ~age_known
+            | (person("social_security_birth_month", prior) == 0)
+            | ((person("social_security_birth_day", prior) == 0) & (birth_day == 1))
+        )
+        & ~status_known
+        & ~person("is_blind", prior)
+        & ~person("is_ssi_disabled", prior)
+        & ~person("ssi_claim_is_joint", prior)
+    )
+    attained = where(
+        continuing_status,
+        -1,
+        where(
+            inferred,
+            birth_month - (birth_day == 1),
+            ssi_age_attainment_month(person, prior, parameters),
+        ),
+    )
+    january_start = (
+        (attained == 12)
+        | ((ssi_age_attainment_month(person, year, parameters) == 0) & ~age_known)
+    ) & parameters(december).gov.ssa.ssi.payment_starts_month_after_eligibility
     dated |= monthly & (
         declined
         | january_start
@@ -151,30 +194,15 @@ def payment_income(person, period, parameters, current, amount):
             )
         else:
             income = winter_income(month)
-        # Missing age alone does not establish a gap.
+        waits = parameters(month).gov.ssa.ssi.payment_starts_month_after_eligibility
         eligible = (
             ~declined
             & ~january_start
+            & prior_status
+            & (month.start.month >= attained + waits)
             & ~person("ssi_public_institution_exclusion_applies", month)
             & (income < parameters(month).gov.ssa.ssi.amount.individual)
         )
-        if np.any(reported(person, "age", prior)):
-            continuing_status = (
-                ~reported(person, "is_blind", prior) & person("is_blind", year)
-            ) | (
-                ~reported(person, "meets_ssi_disability_criteria", prior)
-                & ~reported(person, "is_ssi_disabled", prior)
-                & person("is_ssi_disabled", year)
-            )
-            eligible &= (
-                ~reported(person, "age", prior)
-                | continuing_status
-                | (
-                    person("is_ssi_aged_blind_disabled", prior)
-                    & ssi_age_reached(person, month, parameters)
-                    & ~ssi_payment_deferred(person, month, parameters)
-                )
-            )
         return income, eligible
 
     def recurring(income, month, first):

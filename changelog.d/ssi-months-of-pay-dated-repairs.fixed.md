@@ -1,6 +1,6 @@
 Federal SSI now uses reported winter wages and unemployment benefits alongside each month's share of net business earnings. An October income stop or an October birthday entered for last year can make November the first payable month. Final pay in that month counts once, even when a different source starts next year. Turning 65 on January 1 can start payments in January without a prior age entry. When an aged, blind or disabled spouse declines SSI and has no income, a sole claimant gets the individual rate, raising 2024 SSI from $8,490 to $11,316. Entered annual budgets stay separate across households.
 
-A full month in a public institution last fall interrupts SSI unless an exception applies.
+A full month in a public institution last fall interrupts SSI unless an exception applies. When last year's age or birthday is missing, SSI uses this year's age less one year and fills missing birth dates from this year's entries.
 
 Several estimates depend on missing entries. The calculation assumes blindness or disability continued from last year unless reported otherwise. For a January onset, that can give $8,116 instead of $7,316 in 2024. A new business with missing prior profit can give $7,807.80 instead of $7,992.50. For a closed business, omitting current profit gives $9,614.90 instead of $10,231.30 with zero profit entered.
 

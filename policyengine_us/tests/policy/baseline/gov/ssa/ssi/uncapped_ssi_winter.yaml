@@ -268,3 +268,87 @@
   output:
     # 416.212 preserves continuity, so November pay reduces January.
     ssi: 10716.0000 # 12 x 943 - (1285 - 85)/2
+
+- name: Winter history with October and December birthdays supplied this year only
+  period: 2024
+  input:
+    people:
+      a: &october
+        age: {2023: 65, 2024: 66}
+        social_security_birth_month: 10
+        social_security_birth_day: 4
+        employment_income: {2023: 1285, 2024: 485}
+        monthly_employment_income: {<<: *late, 2023-11: 1285, 2023-12: 0, 2024-07: 485, 2024-11: 0}
+      b:
+        <<: *october
+        social_security_birth_month: 12
+        social_security_birth_day: 31
+    marital_units: *pair
+    families: *pair
+    spm_units: *pair
+    tax_units: *pair
+    households: *separate
+  output:
+    # November is first or precedes the award. Only July reduces 2024 SSI.
+    ssi: [11116.0000, 11116.0000] # 12 x 943 - (485 - 85)/2
+
+- name: Winter history with December 31 and January wages
+  period: 2024
+  input:
+    people:
+      a:
+        <<: *birthday
+        social_security_birth_month: 12
+        social_security_birth_day: 31
+    households: *ks
+  output:
+    # 1382(c)(7) defers December. Under 416.420 January counts three times.
+    ssi: 10416.0000 # 12 x 943 - 3 x (485 - 85)/2 - (685 - 85)/2
+
+- name: Winter history around October 1 with missing prior age and day
+  period: 2024
+  input:
+    people:
+      a:
+        <<: *october
+        age: 66
+        social_security_birth_month: 9
+        social_security_birth_day: 30
+      b:
+        <<: *october
+        social_security_birth_month: {2023: 10, 2024: 10}
+        social_security_birth_day: 1
+      c:
+        <<: *october
+        age: 66
+        social_security_birth_day: 2
+    marital_units: *units
+    families: *units
+    spm_units: *units
+    tax_units: *units
+    households: *homes
+  output:
+    # 416.120(c)(4) gives September, September and October attainment.
+    # 12 x 943 - (485 - 85)/2, less (1285 - 85)/2 unless November is first.
+    ssi: [10516.0000, 10516.0000, 11116.0000]
+
+- name: Winter history with inferred prior ages 64, 65 and 66
+  period: 2024
+  input:
+    people:
+      a: &december
+        <<: *birthday
+        age: 65
+        social_security_birth_month: 12
+        social_security_birth_day: 31
+      b: {<<: *december, age: 66}
+      c: {<<: *december, age: 67}
+    marital_units: *units
+    families: *units
+    spm_units: *units
+    tax_units: *units
+    households: *homes
+  output:
+    # First payment next January, this January, or before last winter.
+    # 12 x 943 less 3 x 200 + 300, or less 400 + 500 + 200 + 300.
+    ssi: [0.0000, 10416.0000, 9916.0000]
