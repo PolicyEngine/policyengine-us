@@ -13,7 +13,6 @@ from policyengine_us.variables.household.demographic.age.age_in_month import (
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
-    is_parent_of_child_in_spm_unit,
 )
 
 # Without an entry, somebody at least this many years older than the youngest child
@@ -188,11 +187,13 @@ def nv_tanf_relative_raises_children(person, period, parameters):
     sole_caregiver = has_child & (person.spm_unit.sum(~child) == 1) & no_children
     relative |= (all_absent | sole_caregiver) & nv_tanf_on_ssi(person, period)
     relative &= ~child & ~identified_parent
-    other_parents = ~person.spm_unit.any(
-        child & ~complete
-    ) & ~is_parent_of_child_in_spm_unit(person, period, child)
+    # Only a child with an open parent slot can have an unnamed parent here.
+    unresolved_child = child & ~complete
+    years_older_unresolved = age - person.spm_unit.min(
+        where(unresolved_child, age, np.inf)
+    )
     may_be_parent = (
-        ~relative & (years_older >= PARENT_AGE_GAP) & ~no_children & ~other_parents
+        ~relative & (years_older_unresolved >= PARENT_AGE_GAP) & ~no_children
     )
     return relative & ~person.spm_unit.any(identified_parent | may_be_parent)
 

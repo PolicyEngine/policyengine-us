@@ -1512,3 +1512,25 @@
     # A-323 covers secondary pupils under 19. Only the aunt is outside under A-630.
     nv_tanf_is_dependent_child: [false, true, true, false, false, false]
     nv_tanf_exclude_outside_earnings: [true, false, false, false, false, false]
+
+- name: Only the younger child's missing parents could make the teen a possible parent
+  keywords: [payee_repair]
+  period: 2026
+  input:
+    people:
+      aunt: &ssi_outside_aunt {<<: *relative, receives_ssi: true}
+      teen: &sixteen {age: 16}
+      toddler: {age: 2, parent_1_id: 81, parent_2_id: 82}
+      other_aunt: *ssi_outside_aunt
+      other_teen: *sixteen
+      other_toddler: {age: 2}
+    spm_units:
+      known: &known_parents {members: [aunt, teen, toddler]}
+      unknown: &unknown_parents {members: [other_aunt, other_teen, other_toddler]}
+    households:
+      known: {<<: *known_parents, state_code: NV}
+      unknown: {<<: *unknown_parents, state_code: NV}
+  output:
+    # A-332(1), C-140: two absent parents rule out the teen, 12 x $478.
+    # With neither ID the teen could be a parent, so retain 12 x $320.
+    nv_tanf: [5736.0000, 3840.0000]
