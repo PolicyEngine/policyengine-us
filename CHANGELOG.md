@@ -1,3 +1,14 @@
+## [2.306.91] - 2027-01-02
+
+### Fixed
+
+- Decide whether Medicaid keeps a child or a pregnant person off CHIP from modeled enrollment, not from a survey answer. Children whose families reported Medicaid but earn too much for it could end up in neither program. To tell the model that someone has Medicaid, set `receives_medicaid`.
+- Nevada child care assistance now checks both resident parents of a foster teenager's child across poverty units when parent IDs name them, or when two unmarried parents in one family record each report one child of their own. For such a child, a neighbor's answers no longer override the family's reported TANF receipt or a minor parent's school default.
+  It also uses the foster teenager's monthly age to determine when the minor-parent activity and school wage-exemption rules end, while keeping the separate placement group through December if the parent was under 18 in January.
+  For a $4,800 annual bill, missing activity or age information can still leave a family with $0 instead of $4,800 for approved training or $4,400 for eleven eligible months. A January birthday on an open certificate needs the previous December's age. An unidentified inactive parent can leave $4,400 payable and a non-attending minor with a blank school answer can leave $4,800 payable when neither family qualifies.
+- Virginia's medically needy Medicaid for older, blind and disabled people now uses the state's income limits for each group of localities, in six-month amounts from July 2025, instead of one amount for the whole state. For 2026 the limit for one person is $4,991.98, $5,752.40 or $7,478.12 a year instead of $5,916. A home without a county keeps the earlier limit. In every state, income and limit are now compared to the cent, so that income of exactly the limit qualifies.
+
+
 ## [2.306.90] - 2027-01-02
 
 ### Fixed
