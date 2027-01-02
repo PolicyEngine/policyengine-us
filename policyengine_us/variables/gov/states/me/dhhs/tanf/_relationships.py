@@ -198,8 +198,9 @@ def annual_child_support(spm_unit, period):
     member = person("me_tanf_is_assistance_unit_member", period)
     if np.all(member):
         return spm_unit.sum(support)
-    # Remove only the named share of a nonmember. Leave ambiguous or
-    # overdrawn claims with the payee, including any retained receipts.
+    # Leave retained receipts and claims spanning different grants in place.
+    units = spm_unit.members_entity_id
+    grant_share = np.zeros(spm_unit.count)
     share = person("child_support_for_beneficiary", year).astype(float)
     holder_id = person("child_support_holder_id", year)
     share_cents = np.rint(share * 100)
@@ -210,8 +211,7 @@ def annual_child_support(spm_unit, period):
         ids = person("person_id", year)
         holder = np.zeros(person.count, dtype=int)
         matches = np.zeros(person.count, dtype=int)
-        # With no ID, only a single co-resident able to cover the share
-        # can be identified. Check all claims together before moving any.
+        same_grant = np.ones(person.count, dtype=bool)
         for other in group_member_indices(person.household):
             match = (
                 (share_cents > 0)
@@ -223,6 +223,9 @@ def annual_child_support(spm_unit, period):
                     ids[other] == holder_id,
                 )
             )
+            same_grant &= ~match | (
+                member[other] & ((matches == 0) | (units[holder] == units[other]))
+            )
             holder[match] = other[match]
             claimed[other[match]] = True
             matches += match
@@ -230,13 +233,25 @@ def annual_child_support(spm_unit, period):
         total = np.bincount(holder, weights=cents, minlength=person.count)
         excluded = np.bincount(holder, weights=cents * ~member, minlength=person.count)
         support -= np.where(total <= available, excluded / 100, 0)
+        # The exact payee doesn't affect the grant when every possible
+        # payee is a member of it. Reserve identified claims first.
+        pooled = (holder_id == 0) & (matches > 1) & same_grant
+        if np.any(pooled & ~member):
+            grants = units[holder[pooled]]
+            requested = np.bincount(
+                grants, weights=share_cents[pooled], minlength=spm_unit.count
+            )
+            outside = np.bincount(
+                grants, weights=(share_cents * ~member)[pooled], minlength=spm_unit.count
+            )
+            remaining = spm_unit.sum(np.maximum(available - total, 0) * member)
+            grant_share = np.where(requested <= remaining, outside / 100, 0)
     child = person("me_tanf_is_dependent_child", period)
     # A student may also be a parent. Only look for an included child on
     # that student's own return in this SPM unit, or a child linked by id.
     filer = person("is_tax_unit_head_or_spouse", year)
     included = member & child & ~filer
     parent = is_parent_of_child_in_spm_unit(person, year, included)
-    units = spm_unit.members_entity_id
     unnamed = included & ~has_parent_ids(person, year)
     for other in group_member_indices(person.tax_unit):
         parent |= filer & (other >= 0) & (units[other] == units) & unnamed[other]
@@ -251,4 +266,4 @@ def annual_child_support(spm_unit, period):
         & ~claimed
     )
     counted = member | parent | (~child & ~outside_adult)
-    return spm_unit.sum(np.where(counted, support, 0))
+    return spm_unit.sum(np.where(counted, support, 0)) - grant_share
