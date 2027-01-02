@@ -346,3 +346,87 @@
       older: {<<: *teen, is_in_k12_school: false, is_full_time_student: false}
   # 12,000 / 12 - 200 - 200 = 600. Disregard 36% * 600 = 216.
   output: {hi_tanf: 4_848}  # 12 * (788 - 384).
+
+# HAR 17-676-50. Drop each source's monthly fraction before deductions.
+- name: Separate profits at the last qualifying wage dollar
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: &limit {age: 42, employment_income_before_lsr: 26076, farm_operations_income: 6, partnership_income: 6}
+  output:
+    hi_tanf: 1140.0000 # 2173 + 0 + 0. 12 * (788 - (2173 - 434 - 200 - 846)).
+
+- name: Separate profits entirely covered by deductions
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: &low {age: 42, farm_operations_income: 1506, partnership_income: 1506}
+  output:
+    hi_tanf: 9456.0000 # 125 + 125 - 50 - 200 = 0. 12 * 788.
+
+- name: Separate profits with two half dollars at partial grant
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: &mid {age: 42, farm_operations_income: 6006, partnership_income: 6006}
+  output:
+    hi_tanf: 6216.0000 # 500 + 500. 12 * (788 - (1000 - 200 - 200 - 330)).
+
+- name: Separate profits beside a family reporting its total last
+  period: 2026
+  input:
+    people:
+      a: *limit
+      a1: &old {age: 12}
+      a2: &young {age: 9}
+      b: *low
+      b1: *old
+      b2: *young
+      c: *mid
+      c1: *old
+      c2: *young
+      d: &reported_profit {<<: *mid, tanf_gross_earned_income: {2026-01: 250}}
+      d1: *old
+      d2: *young
+    tax_units: &returns_split
+      a: &a_unit {members: &a_members [a, a1, a2]}
+      b: &b_unit {members: &b_members [b, b1, b2]}
+      c: &c_unit {members: &c_members [c, c1, c2]}
+      d: &d_unit {members: &d_members [d, d1, d2]}
+    spm_units: *returns_split
+    households:
+      a: &a_home {members: *a_members, state_code: HI}
+      b: &b_home {members: *b_members, state_code: HI}
+      c: &c_home {members: *c_members, state_code: HI}
+      d: &d_home {members: *d_members, state_code: HI}
+  output:
+    # Annual grants above / 12. Reported 250 - 50 - 200 = 0.
+    hi_tanf: {2026-01: [95.0000, 788.0000, 518.0000, 788.0000]}
+
+- name: Separate profits beside a family reporting its total first
+  period: 2026
+  input:
+    people:
+      d: *reported_profit
+      d1: *old
+      d2: *young
+      c: *mid
+      c1: *old
+      c2: *young
+      b: *low
+      b1: *old
+      b2: *young
+      a: *limit
+      a1: *old
+      a2: *young
+    tax_units: &reverse_split {d: *d_unit, c: *c_unit, b: *b_unit, a: *a_unit}
+    spm_units: *reverse_split
+    households: {d: *d_home, c: *c_home, b: *b_home, a: *a_home}
+  output:
+    hi_tanf: {2026-01: [788.0000, 518.0000, 788.0000, 95.0000]} # Same four monthly grants.

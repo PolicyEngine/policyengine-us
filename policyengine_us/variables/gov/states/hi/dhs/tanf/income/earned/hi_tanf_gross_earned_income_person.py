@@ -5,7 +5,7 @@ from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
     unless_total_entered,
 )
 from policyengine_us.variables.gov.hhs.tanf.cash.income._farm_and_partnership_profit import (
-    farm_and_partnership_profit,
+    farm_and_partnership_sources,
 )
 from policyengine_us.variables.gov.states.hi.dhs.tanf._income import (
     _whole_monthly_dollars,
@@ -74,10 +74,14 @@ class hi_tanf_gross_earned_income_person(Variable):
             "hi_tanf_deeming_spouse", period
         )
         earned = whole_dollar_income(person, period, parameters, "earned")
-        profit = farm_and_partnership_profit(person, year)
-        if np.any(profit):
-            profit = where(is_clear_member(person, year), profit, 0)
-            total = "tanf_gross_earned_income"
-            profit = unless_total_entered(person, total, period, profit)
-        earned += _whole_monthly_dollars(profit.astype(np.float64) / MONTHS_IN_YEAR)
+        # HAR 17-676-50 drops fractions of a dollar for each source.
+        for source in farm_and_partnership_sources(person, year):
+            if np.any(source):
+                source = where(is_clear_member(person, year), source, 0)
+                source = unless_total_entered(
+                    person, "tanf_gross_earned_income", period, source
+                )
+                earned += _whole_monthly_dollars(
+                    source.astype(np.float64) / MONTHS_IN_YEAR
+                )
         return where(counted & ~exempt, earned, 0)
