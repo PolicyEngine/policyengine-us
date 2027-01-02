@@ -1,0 +1,1 @@
+Correct Montana TANF membership for children with separate parent links, Delaware TANF care deductions for free care, and Texas TANF eligibility for 18-year-olds in college. Exclude Louisiana FITAP earnings of secondary pupils under 18 and count active partnership profit for Arkansas TEA.
