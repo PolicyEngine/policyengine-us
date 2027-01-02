@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ms.dom.wd.income._ms_wd_marital_income import (
+    ms_wd_annual_fpg,
+)
 
 
 class ms_wd_premium(Variable):
@@ -19,9 +22,8 @@ class ms_wd_premium(Variable):
         eligible = person("ms_wd_eligible", period)
         eligible_count = person.marital_unit.sum(eligible)
         countable_earned_income = person("ms_wd_countable_earned_income", period)
-        premium_applies = (
-            countable_earned_income > person("ms_wd_fpg", period) * p.fpl_threshold
-        )
+        monthly_fpg = ms_wd_annual_fpg(person, period, parameters) / MONTHS_IN_YEAR
+        premium_applies = countable_earned_income > monthly_fpg * p.fpl_threshold
         marital_unit_premium = where(
             premium_applies,
             np.floor(countable_earned_income * p.rate),

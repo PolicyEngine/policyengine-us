@@ -690,9 +690,8 @@
       second: {<<: *eight, person_id: {2026: 4}}
   output:
     # Only a second parent ID could distinguish one adoption from two.
-    # 497 < 14400 / 12. Retain 2700 - 50 = 2650. With IDs the budget
-    # would be 2650 - 497 = 2153 or 2650 - 2 x 497 = 1656.
-    ms_wd_countable_unearned_income: [2650.0000, 2650.0000, 0.0000, 0.0000]
+    # Chapter 400.11 guarantees one child. 2700 - 50 - (1491 - 994) = 2153.
+    ms_wd_countable_unearned_income: [2153.0000, 2153.0000, 0.0000, 0.0000]
 
 - name: Case 38, sibling count with spouse income one cent below two allocations.
   period: 2026-06
@@ -736,8 +735,8 @@
       minor: &with_income {<<: *eight, disability_benefits: {2026: 1_200}}
       second: {<<: *second_child, disability_benefits: {2026: 1_199.99}}
   output:
-    # Annual allocations of 5964 - 1200 and 5964 - 1199.99 differ.
-    ms_wd_ineligible_child_allocations: [0.0000, 0.0000, 0.0000, 0.0000]
+    # Chapter 400.12.02. (5964 - max(1200, 1199.99)) / 12 = 397.
+    ms_wd_ineligible_child_allocations: [397.0000, 397.0000, 0.0000, 0.0000]
 
 - name: Case 42, sibling count with identical reduced allocations.
   period: 2026-06
@@ -760,5 +759,109 @@
       minor: *with_income
       second: {<<: *second_child, disability_benefits: {2026: 1_200.01}}
   output:
-    # Annual allocations of 5964 - 1200 and 5964 - 1200.01 differ.
-    ms_wd_ineligible_child_allocations: [0.0000, 0.0000, 0.0000, 0.0000]
+    # Chapter 400.12.02. (5964 - max(1200, 1200.01)) / 12 = 396.9992.
+    ms_wd_ineligible_child_allocations: [396.9992, 396.9992, 0.0000, 0.0000]
+
+- name: WD review, only the spouse enters a monthly guideline.
+  period: 2026
+  input:
+    people:
+      worker:
+        person_id: 1
+        parent_1_id: 9
+        age: 35
+        employment_income: 12_000
+        disability_benefits: 18_000
+        monthly_hours_worked: 60
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+      spouse:
+        person_id: 2
+        age: 36
+        ms_wd_fpg:
+          2026-01: 1803.3333
+          2026-02: 1803.3333
+          2026-03: 1803.3333
+          2026-04: 1803.3333
+          2026-05: 1803.3333
+          2026-06: 1803.3333
+          2026-07: 1803.3333
+          2026-08: 1803.3333
+          2026-09: 1803.3333
+          2026-10: 1803.3333
+          2026-11: 1803.3333
+          2026-12: 1803.3333
+    marital_units: &premium_unit
+      couple: {members: [worker, spouse]}
+    tax_units: *premium_unit
+    households:
+      home: {members: [worker, spouse], state_code: MS}
+  output:
+    # Appendix A-5. (1000 - 65) / 2 = 467.50 < 1.5 x 21640 / 12 every month.
+    ms_wd_premium:
+      2026-01: &free [0, 0]
+      2026-02: *free
+      2026-03: *free
+      2026-04: *free
+      2026-05: *free
+      2026-06: *free
+      2026-07: *free
+      2026-08: *free
+      2026-09: *free
+      2026-10: *free
+      2026-11: *free
+      2026-12: *free
+
+- name: WD review, the printed 2016 couple guideline sets the premium.
+  period: 2016
+  input:
+    people:
+      worker:
+        age: 35
+        employment_income: 49_470
+        monthly_hours_worked: 60
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+      spouse: {age: 36}
+    marital_units: *premium_unit
+    tax_units: *premium_unit
+    households:
+      home: {members: [worker, spouse], state_code: MS}
+  output:
+    # 81 FR 4036 and Appendix A-5. (49470 / 12 - 50 - 65) / 2 = 2003.75
+    # exceeds 1.5 x 16020 / 12 = 2002.50. 12 x floor(2003.75 x .05) = 1200.
+    ms_wd_premium:
+      2016-01: &paid [100, 0]
+      2016-02: *paid
+      2016-03: *paid
+      2016-04: *paid
+      2016-05: *paid
+      2016-06: *paid
+      2016-07: *paid
+      2016-08: *paid
+      2016-09: *paid
+      2016-10: *paid
+      2016-11: *paid
+      2016-12: *paid
+
+- name: WD review, a cent below, at and above the 2016 couple premium threshold.
+  period: 2016-06
+  input:
+    people:
+      low: {ms_wd_eligible: true, ms_wd_countable_earned_income: 2002.49}
+      a: *adult16
+      at: {ms_wd_eligible: true, ms_wd_countable_earned_income: 2002.50}
+      b: *adult16
+      high: {ms_wd_eligible: true, ms_wd_countable_earned_income: 2002.51}
+      c: *adult16
+    marital_units:
+      first: {members: [low, a]}
+      second: {members: [at, b]}
+      third: {members: [high, c]}
+    households:
+      first: {members: [low, a], state_code: {2016: MS}}
+      second: {members: [at, b], state_code: {2016: MS}}
+      third: {members: [high, c], state_code: {2016: MS}}
+  output:
+    # Only 2002.51 exceeds 1.5 x 16020 / 12. floor(2002.51 x .05) = 100.
+    ms_wd_premium: [0, 0, 0, 0, 100, 0]
