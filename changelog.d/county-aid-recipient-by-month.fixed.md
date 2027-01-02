@@ -1,0 +1,1 @@
+Corrected who receives county aid in Census money income across families in Santa Clara, San Mateo and San Francisco. Santa Clara tax dependents can receive aid, and full-time students unavailable for work are excluded from inferred recipients.

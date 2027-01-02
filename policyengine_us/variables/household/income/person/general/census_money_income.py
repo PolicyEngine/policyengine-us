@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.local.ca._relief_cases import studies_full_time
+from policyengine_us.variables.gov.local.ca.scc.ga.eligibility.ca_scc_general_assistance_eligible_person import (
+    meets_personal_conditions,
+)
 
 SOURCE_ALIASES = {
     "ca_smc_general_assistance_countable_for_snap": "ca_smc_general_assistance",
@@ -10,6 +14,16 @@ COUNTY_RECIPIENT_TESTS = {
     "ca_scc_general_assistance": "ca_scc_general_assistance_eligible_person",
     "ca_smc_general_assistance_countable_for_snap": "ca_smc_general_assistance_eligible_person",
 }
+
+
+def county_claimants(person, month, name):
+    if name == "ca_scc_general_assistance":
+        # A tax dependent can receive the payment even though the county
+        # grant calculation counts only heads and spouses.
+        eligible = meets_personal_conditions(person, month)
+    else:
+        eligible = person(COUNTY_RECIPIENT_TESTS[name], month)
+    return eligible & ~studies_full_time(person, month)
 
 
 class census_money_income(Variable):
@@ -118,9 +132,10 @@ class census_money_income(Variable):
                 if name in COUNTY_RECIPIENT_TESTS and np.any(
                     crosses_families & ~has_common_recipient
                 ):
-                    eligible = person("is_adult", period) & any_month(
-                        person, period, [COUNTY_RECIPIENT_TESTS[name]]
-                    )
+                    eligible = np.zeros(person.count, dtype=bool)
+                    for month in period.get_subperiods(MONTH):
+                        eligible |= county_claimants(person, month, name)
+                    eligible &= person("is_adult", period)
                     share = where(
                         crosses_families
                         & ~has_common_recipient

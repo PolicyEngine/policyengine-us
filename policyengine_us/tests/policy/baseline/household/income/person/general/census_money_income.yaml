@@ -1,0 +1,97 @@
+- name: Santa Clara adult dependent and younger head alongside students in three counties
+  period: 2025
+  input: &counties
+    people:
+      h: &head {age: 30, immigration_status: CITIZEN, tax_unit_role_input: HEAD}
+      d: &dependent {age: 40, immigration_status: CITIZEN, tax_unit_role_input: DEPENDENT}
+      a: &young {age: 26, immigration_status: CITIZEN}
+      b: &student {age: 46, immigration_status: CITIZEN, is_full_time_college_student: true}
+      c: &other {age: 51, immigration_status: UNDOCUMENTED}
+      e: *young
+      f: *student
+      g: *other
+      i: *young
+      j: *student
+      k: *other
+    families:
+      h: &h {members: [h]}
+      d: &d {members: [d]}
+      ab: {members: [a, b]}
+      c: &c {members: [c]}
+      ef: {members: [e, f]}
+      g: &g {members: [g]}
+      ij: {members: [i, j]}
+      k: &k {members: [k]}
+    tax_units:
+      hd: &hd {members: [h, d]}
+      a: &a {members: [a]}
+      b: &b {members: [b]}
+      c: *c
+      e: &e {members: [e]}
+      f: &f {members: [f]}
+      g: *g
+      i: &i {members: [i]}
+      j: &j {members: [j]}
+      k: *k
+    marital_units:
+      h: *h
+      d: *d
+      a: *a
+      b: *b
+      c: *c
+      e: *e
+      f: *f
+      g: *g
+      i: *i
+      j: *j
+      k: *k
+    spm_units:
+      hd: *hd
+      smc: &smc {members: [a, b, c]}
+      scc: &scc {members: [e, f, g]}
+      sf: &sf {members: [i, j, k]}
+    households:
+      hd: {<<: *hd, state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      smc: &mateo {<<: *smc, state_code: CA, county_str: SAN_MATEO_COUNTY_CA}
+      scc: {<<: *scc, state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      sf: {<<: *sf, state_code: CA, county_str: SAN_FRANCISCO_COUNTY_CA}
+  output:
+    # Older adult gets the single Santa Clara grant, 12 * 343, regardless
+    # of tax role. Only the 26-year-olds can claim in the student homes.
+    # San Mateo 12 * 732, Santa Clara 12 * 343, San Francisco 12 * 578.
+    census_money_income: [0.0000, 4116.0000, 8784.0000, 0.0000, 0.0000, 4116.0000, 0.0000, 0.0000, 6936.0000, 0.0000, 0.0000]
+
+- name: Students first in reverse county order followed by Santa Clara dependent and head
+  period: 2025
+  input:
+    <<: *counties
+    people: {k: *other, j: *student, i: *young, g: *other, f: *student, e: *young, c: *other, b: *student, a: *young, d: *dependent, h: *head}
+    spm_units:
+      sf: &fs {members: [k, j, i]}
+      scc: &cs {members: [g, f, e]}
+      smc: &ms {members: [c, b, a]}
+      hd: &dh {members: [d, h]}
+    households:
+      sf: {<<: *fs, state_code: CA, county_str: SAN_FRANCISCO_COUNTY_CA}
+      scc: {<<: *cs, state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      smc: {<<: *ms, state_code: CA, county_str: SAN_MATEO_COUNTY_CA}
+      hd: {<<: *dh, state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+  output:
+    # Same recipients at 12 * (578, 343, 732, 343) in reverse order.
+    census_money_income: [0.0000, 0.0000, 6936.0000, 0.0000, 0.0000, 4116.0000, 0.0000, 0.0000, 8784.0000, 4116.0000, 0.0000]
+
+- name: Santa Clara head reported as payee ahead of older dependent
+  period: 2025
+  input:
+    people:
+      h: {<<: *head, census_group_income_recipient: true}
+      d: *dependent
+    families: &two {h: *h, d: *d}
+    marital_units: *two
+    tax_units: &return {hd: *hd}
+    spm_units: *return
+    households:
+      hd: {<<: *hd, state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+  output:
+    # The reported recipient keeps 12 * 343.
+    census_money_income: [4116.0000, 0.0000]
