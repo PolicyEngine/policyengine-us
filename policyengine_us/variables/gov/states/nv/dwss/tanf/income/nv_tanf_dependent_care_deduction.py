@@ -139,12 +139,25 @@ def nv_tanf_childcare_after_reimbursement(
     reimbursement = np.zeros(spm_unit.count)
     if nevada.any():
         reimbursement = spm_unit("nv_child_care_subsidies", period)
+    nevada_amount = reimbursement
     if general.any():
         reimbursement = where(
             general, spm_unit("child_care_subsidies", period), reimbursement
         )
     can_reimburse = covered | spm_unit.project(general)
-    shown = spm_unit.sum(settled * can_reimburse * max_(childcare - reported, 0))
+    gaps = settled * can_reimburse * max_(childcare - reported, 0)
+    shown = spm_unit.sum(gaps)
+    if (general & nevada).any():
+        # The general total includes CCDP. Match its restricted part to
+        # covered net costs first, then to the remaining covered bills.
+        restricted = where(general & nevada, min_(reimbursement, nevada_amount), 0)
+        matched = min_(restricted, spm_unit.sum(gaps * covered))
+        bills = childcare * covered * ~settled
+        total = spm_unit.sum(bills)
+        share = bills / spm_unit.project(where(total > 0, total, 1))
+        childcare = max_(childcare - spm_unit.project(restricted - matched) * share, 0)
+        shown = shown - matched
+        reimbursement = reimbursement - restricted
     reimbursement = max_(reimbursement - shown, 0)
 
     # Pay CCDP-eligible bills first. Split each group's reimbursement
@@ -199,6 +212,7 @@ def nv_tanf_second_parent_can_care(spm_unit, period, child, adult_age):
         | (monthly > 0)
         | (person("hours_worked_last_week", year) > 0)
         | program
+        | person("is_snap_employment_training_student", year)
         | (person("weekly_snap_work_program_hours", year) > 0)
     )
     studies = (
@@ -206,6 +220,7 @@ def nv_tanf_second_parent_can_care(spm_unit, period, child, adult_age):
         | person("is_in_k12_school", year)
         | person("is_full_time_college_student", year)
         | person("is_part_time_college_student", year)
+        | person("is_snap_higher_ed_student", year)
         | person("is_in_secondary_school", year)
         | person("technical_institution_student", year)
         | person("four_year_college_student", year)
@@ -236,9 +251,14 @@ def nv_tanf_second_parent_can_care(spm_unit, period, child, adult_age):
     # With no links, infer parents only on a return without a third adult.
     tax = person.tax_unit
     couple = person("is_tax_unit_head_or_spouse", year)
-    # A shared return alone cannot establish parenthood for an outside
-    # adult without a support duty. Parent IDs above control.
+    # Exclusion from the grant alone does not rule out a parent.
+    # Explicit nonparent answers block only the shared-return inference.
     outside = person("nv_tanf_exclude_outside_earnings", period)
+    nonparent = (has_entry(person, "is_parent", year) & ~person("is_parent", year)) | (
+        ~person("nv_tanf_is_assistance_unit_member", period)
+        & has_entry(person, "own_children_in_household", year)
+        & (person("own_children_in_household", year) == 0)
+    )
     no_ids = (person("parent_1_id", year) == 0) & (person("parent_2_id", year) == 0)
     by_return = (
         no_ids
@@ -247,7 +267,7 @@ def nv_tanf_second_parent_can_care(spm_unit, period, child, adult_age):
         & (tax.max(where(couple, unit, -np.inf)) == unit)
         & (tax.min(where(couple, unit, np.inf)) == unit)
         & ~tax.any(adult & ~couple)
-        & ~tax.any(couple & outside)
+        & ~tax.any(couple & (outside | nonparent))
         & tax.any(couple & free)
     )
     other_reason = spm_unit.project(spm_unit("meets_ccdf_activity_test", year))

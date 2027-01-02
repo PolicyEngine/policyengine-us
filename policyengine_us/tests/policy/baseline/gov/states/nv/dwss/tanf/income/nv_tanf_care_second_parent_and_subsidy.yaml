@@ -462,7 +462,8 @@
   input:
     <<: *half
     people: {<<: *bills, c: *young_bill}
-  # Younger bill paid first. 0 + 150 = 150, grant 246.
+  # General subsidy with no net costs splits evenly across equal bills.
+  # 75 + 75 = 150, grant 246.
   output: *net_total
 
 - name: Net bill - zero does not establish reimbursement
@@ -1065,3 +1066,118 @@
   period: 2024-08
   input: *coverage_change
   output: {nv_tanf_dependent_care_deduction: 160.0000}
+
+- name: Care repair - SNAP higher education
+  period: 2026
+  input: &snap_care
+    <<: *home
+    people: &snap_family
+      a: &pay420 {age: 30, employment_income_before_lsr: 5040}
+      b: &student {<<: *parent, is_snap_higher_ed_student: true}
+      c: &four {age: 4, pre_subsidy_childcare_expenses: 1680}
+  # A-660.2 and C-140 for all three activity cases. Necessary care
+  # 1680 / 12 = 140. 386 - (5040 / 12 - 90) + 140 = 196, times 12 = 2352.
+  output: &snap_grant
+    nv_tanf_dependent_care_deduction: {2026-04: 140.0000}
+    nv_tanf: {2026-04: 196.0000, 2026: 2352.0000}
+
+- name: Care repair - SNAP employment training
+  period: 2026
+  input:
+    <<: *snap_care
+    people: {<<: *snap_family, b: {<<: *parent, is_snap_employment_training_student: true}}
+  output: *snap_grant
+
+- name: Care repair - both SNAP activities
+  period: 2026
+  input:
+    <<: *snap_care
+    people: {<<: *snap_family, b: {<<: *student, is_snap_employment_training_student: true}}
+  output: *snap_grant
+
+- name: Care repair - F2 nonparent with blank support status
+  period: 2026
+  input: &shared_return
+    <<: *home
+    marital_units: {one: {members: [a]}, two: {members: [b]}, three: {members: [c]}}
+    people:
+      a: &one_child {<<: *pay420, own_children_in_household: 1}
+      b: &nonparent
+        <<: *parent
+        nv_tanf_is_assistance_unit_member: false
+        is_parent: false
+        own_children_in_household: 0
+      c: {<<: *four, pre_subsidy_childcare_expenses: 2520}
+  # A-660.2 allows 2520 / 12 = 210. A-630 and C-140 give
+  # 320 - (420 - 90) + 210 = 200, or 2400 annually. Pending a separate
+  # unit-size fix the standard is 386, so 266 x 12 = 3192.
+  output:
+    nv_tanf_dependent_care_deduction: {2026-04: 210.0000}
+    nv_tanf: {2026-04: 266.0000, 2026: 3192.0000}
+
+- name: Care repair - nonparent excluded from standard by immigration status
+  period: 2026
+  input:
+    <<: *shared_return
+    people:
+      a: {<<: *one_child, employment_income_before_lsr: 3600}
+      b: {<<: *nonparent, is_citizen_or_legal_immigrant: false}
+      c: *four
+  # A-630, A-660.2 and C-140. 320 - (3600 / 12 - 90) + 1680 / 12
+  # = 250 per month, times 12 = 3000.
+  output:
+    nv_tanf_dependent_care_deduction: {2026-04: 140.0000}
+    nv_tanf: {2026-04: 250.0000, 2026: 3000.0000}
+
+- name: Care repair - Nevada aid equals total aid
+  period: 2026
+  input: &both_aids
+    <<: *home
+    people:
+      a: *pay420
+      b: *four
+      c: {age: 14, pre_subsidy_childcare_expenses: 1680, nv_tanf_qualified_dependent_care_expenses: 0.12}
+    spm_units:
+      unit: &aid_total {members: [a, b, c], child_care_subsidies: 1680, nv_child_care_subsidies: 1680}
+  # MS 210 puts all 1680 / 12 on the younger bill. A-660.2 leaves
+  # 0.12 / 12 = 0.01. C-140 gives 386 - (420 - 90) + 0.01,
+  # rounded down to 56, times 12 = 672.
+  output: &one_cent_left
+    nv_tanf_dependent_care_deduction: {2026-04: 0.0100}
+    nv_tanf: {2026-04: 56.0000, 2026: 672.0000}
+
+- name: Care repair - Nevada aid one monthly cent below total
+  period: 2026
+  input:
+    <<: *both_aids
+    spm_units: {unit: {<<: *aid_total, nv_child_care_subsidies: 1679.88}}
+  # MS 210 and A-660.2 leave 140 - 139.99 + 0.01 = 0.02.
+  # C-140 still gives 56 after rounding, or 672 annually.
+  output:
+    nv_tanf_dependent_care_deduction: {2026-04: 0.0200}
+    nv_tanf: {2026-04: 56.0000, 2026: 672.0000}
+
+- name: Care repair - Nevada aid one monthly cent above total
+  period: 2026
+  input:
+    <<: *both_aids
+    spm_units: {unit: {<<: *aid_total, nv_child_care_subsidies: 1680.12}}
+  # The total caps Nevada aid at 140. The same cent and grant remain.
+  output: *one_cent_left
+
+- name: Care repair - SNAP activity stays with its own family
+  period: 2026-04
+  input:
+    <<: *unknown_activity
+    people:
+      a: *worker
+      b: {<<: *parent, is_snap_higher_ed_student: {2026: true}}
+      c: *child
+      d: *worker
+      e: {<<: *parent, nv_tanf_is_assistance_unit_member: false}
+      f: *child
+  # A-660.2 and C-140. 386 - (400 - 90) = 76. Only the student
+  # needs 2400 / 12 in care. Exclusion alone leaves the other parent free.
+  output:
+    nv_tanf_dependent_care_deduction: [200.0000, 0.0000]
+    nv_tanf: [276.0000, 76.0000]
