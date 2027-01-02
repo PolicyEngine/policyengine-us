@@ -1,3 +1,12 @@
+## [2.306.85] - 2027-01-02
+
+### Fixed
+
+- HUD's child care deduction counts the family's own payment only for the part of the year in which a child is under 13, also if a charge is entered for a child who turns 13 that year.
+- Indiana now uses a reported birth year to determine eligibility for the military retirement deduction in 2015 and uses the latest earlier birth year when both age and birth year are missing in 2015–2017.
+- The help text on Louisiana's child care aid during a 90-day job search now asks for each child's paid days in every certified month, full months included, when the payment has to be exact.
+
+
 ## [2.306.84] - 2027-01-02
 
 ### Fixed

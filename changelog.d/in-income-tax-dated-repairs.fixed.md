@@ -1,1 +1,0 @@
-Indiana now uses a reported birth year to determine eligibility for the military retirement deduction in 2015 and uses the latest earlier birth year when both age and birth year are missing in 2015–2017.
