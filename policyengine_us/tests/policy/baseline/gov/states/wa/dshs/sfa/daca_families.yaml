@@ -1305,3 +1305,100 @@
   output:
     # Both parents live elsewhere. The second filer with TPS gets 12 x $450.
     wa_sfa: 5_400
+
+- name: Three-generation household with one reported child and a DACA caretaker
+  period: 2026
+  input:
+    people:
+      grandmother: {age: 55, immigration_status: UNDOCUMENTED, person_id: 1, own_children_in_household: 1}
+      daughter: {age: 30, immigration_status: DACA, person_id: 2, parent_1_id: 1}
+      child: {age: 8, immigration_status: CITIZEN, ssi: 11_928, person_id: 3}
+    marital_units:
+      grandmother: {members: [grandmother]}
+      daughter: {members: [daughter]}
+      child: {members: [child]}
+    tax_units: &three_generations
+      home: {members: [grandmother, daughter, child]}
+    spm_units: *three_generations
+    households:
+      home: {members: [grandmother, daughter, child], state_code: WA}
+  output:
+    # WAC 388-408-0020 and 388-478-0020. Exclude the SSI child and
+    # undocumented grandmother. The daughter gets $450 x 12.
+    wa_sfa: 5_400
+
+- name: Pregnancy household with marriage entered only on the family
+  period: 2026
+  input:
+    people:
+      applicant: &daca_earner {age: 29, immigration_status: DACA, is_pregnant: true, employment_income_before_lsr: 16_800}
+      spouse: &daca_adult {age: 34, immigration_status: DACA}
+    tax_units: &daca_separate
+      applicant: {members: [applicant]}
+      spouse: {members: [spouse]}
+    families:
+      pair: &married_family {members: [applicant, spouse], is_married: true}
+    spm_units: &daca_pair
+      pair: {members: [applicant, spouse]}
+    households: &daca_home
+      pair: {members: [applicant, spouse], state_code: WA}
+  output:
+    # WAC 388-450-0170 and 388-450-0130. The spouse deduction is
+    # $570 - $450 = $120. ($450 - ($1,400 - $500) / 2 + $120) x 12.
+    wa_sfa: 1_440
+
+- name: Pregnancy household beside a family without a marriage entry
+  period: 2026
+  input:
+    people:
+      applicant: *daca_earner
+      spouse: *daca_adult
+      neighbor: *daca_earner
+      partner: *daca_adult
+    tax_units:
+      <<: *daca_separate
+      neighbor: {members: [neighbor]}
+      partner: {members: [partner]}
+    families:
+      pair: *married_family
+      other: {members: [neighbor, partner]}
+    spm_units:
+      <<: *daca_pair
+      other: {members: [neighbor, partner]}
+    households:
+      <<: *daca_home
+      other: {members: [neighbor, partner], state_code: WA}
+  output:
+    # ($1,400 - $500) / 2 uses all $450. Only the spouses deduct $120 x 12.
+    wa_sfa: [1_440, 0]
+
+- name: Pregnancy household counts support paid only by the applicant
+  period: 2026
+  input:
+    people:
+      applicant: {<<: *daca_earner, child_support_expense: 1_440}
+      spouse: *daca_adult
+      neighbor: {age: 29, immigration_status: DACA, is_pregnant: true}
+      partner: {<<: *daca_adult, child_support_expense: 1_440}
+      worker: {<<: *daca_earner, employment_income_before_lsr: 12_000, child_support_expense: 1_440}
+      other: *daca_adult
+    marital_units:
+      <<: *daca_separate
+      neighbor: {members: [neighbor]}
+      partner: {members: [partner]}
+      worker: {members: [worker]}
+      other: {members: [other]}
+    tax_units: &support_returns
+      <<: *daca_pair
+      second: {members: [neighbor, partner]}
+      third: {members: [worker, other]}
+    spm_units: *support_returns
+    households:
+      <<: *daca_home
+      second: {members: [neighbor, partner], state_code: WA}
+      third: {members: [worker, other], state_code: WA}
+  output:
+    # WAC 388-450-0105 and 388-450-0170. Subtract $120 support from
+    # ($1,400 - $500) / 2 or ($1,000 - $500) / 2. Pay $120 or $320 x 12.
+    # With no applicant income the partner's support leaves $450 x 12.
+    wa_sfa: [1_440, 5_400, 3_840]
