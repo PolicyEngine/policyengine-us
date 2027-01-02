@@ -1,3 +1,14 @@
+## [2.307.10] - 2027-01-02
+
+### Fixed
+
+- CalWORKs no longer rounds reported weekly child care hours to four decimals, so 24.99996 hours count as less than 25.
+  From March 2024 through June 2025, CalWORKs limits weekly reimbursement for care entered as daily or hourly, with one to three visits a month between the hourly and daily cutoffs, to the weeks of care implied by the schedule.
+  CalWORKs counts each reported pregnancy month above nine, including consecutive identical reports, when paying the following month's supplement.
+  TANF enrollment now carries each family's latest report forward even when other families report in different months.
+- SNAP now applies its income tests in Missouri, Mississippi and South Dakota when only some household members receive TANF cash and others lack SSI. In 2026, a Missouri grandmother earning $36,000, her 20-year-old daughter and the daughter's baby receive $0 in SNAP instead of $1,797. When nobody in the case has pay entered by month, a relative's pay entered by month can now count in the month received. That also needs an adult with pay in every month, nobody who is 65 or older, blind or disabled, and no reported TANF receipt or enrollment, SSI or other cash aid. If only the spouse of somebody in the case, such as a stepparent, enters pay by month, it still counts as the year's average beside the grant. Benefits stay the same when every member receives cash aid or SSI.
+
+
 ## [2.307.9] - 2027-01-02
 
 ### Fixed
