@@ -1,3 +1,10 @@
+## [2.306.61] - 2027-01-02
+
+### Fixed
+
+- SNAP’s resource test no longer counts the savings of a college student who can’t get SNAP. An Arkansas aunt’s household gains $3,708 in 2024, from $1,248 to $4,956. As before, savings still count if the student may be the caregiver of a child under six or the only parent of a child under twelve, until the child’s parent IDs or an answer for `meets_snap_parent_exception` rule that out.
+
+
 ## [2.306.60] - 2027-01-02
 
 ### Fixed
