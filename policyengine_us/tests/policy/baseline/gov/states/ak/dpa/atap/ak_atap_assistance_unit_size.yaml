@@ -235,3 +235,106 @@
     ak_atap_outside_grown_child: {2026-11: [false, true, false], 2026-12: [false, true, true]}
     ak_atap_countable_income: {2026-01: 2_000.0000, 2026-11: 2_000.0000, 2026-12: 0.0000}
     ak_atap: 0
+
+- name: Monthly membership with a grown sibling and an unrelated part-time pupil
+  period: 2026
+  input:
+    people:
+      parent: &adult {<<: *parent, age: 42}
+      pupil: {age: 20, person_id: 2, parent_1_id: 1, is_tax_unit_head: true, survivor_benefits: 6_000}
+      sibling:
+        <<: &eight {age: 8, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true}
+        age: 9
+        monthly_age: {2026-01: 8, 2026-02: 8, 2026-03: 8, 2026-04: 8, 2026-05: 8, 2026-06: 8, 2026-07: 8, 2026-08: 8, 2026-09: 8, 2026-10: 8, 2026-11: 9}
+      adult: *adult
+      student:
+        <<: *part
+        age: 19
+        is_tax_unit_dependent: true
+        survivor_benefits: 7_200
+        monthly_age: {2026-01: 18, 2026-02: 18, 2026-03: 18, 2026-04: 18, 2026-05: 18, 2026-06: 18, 2026-07: 18, 2026-08: 19}
+      other: *eight
+    tax_units:
+      <<: &separate
+        family: {members: [parent, sibling]}
+        filer: {members: [pupil]}
+      b: *b
+    spm_units: *two
+    households: {ha: *ha, hb: *hb}
+  output:
+    # 7 AAC 45.325(c). Neither 6,000 / 12 nor 7,200 / 12 is contributed.
+    # Both units get 12 × floor(1,908 × 821 / 1,908) under 7 AAC 45.525.
+    ak_atap_assistance_unit_size: {2026-07: [2, 2], 2026-08: [2, 2]}
+    ak_atap: [9_852, 9_852]
+
+- name: Monthly membership ends in October for a separate filer turning 18
+  period: 2026
+  input:
+    <<: *birthday
+    people:
+      parent: *adult
+      pupil:
+        <<: &october
+          age: 18
+          person_id: 2
+          parent_1_id: 1
+          is_in_secondary_school: false
+          monthly_age: &until_october {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 18}
+        is_tax_unit_head: true
+        survivor_benefits: 2_400
+      sibling: &twelve {<<: *eight, age: 12}
+    tax_units: *separate
+  output:
+    # AS 47.27.900(9)(A). 2,400 / 12 counts through September.
+    # 9 × floor((2,149 - 200) × 821 / 1,908) + 3 × 821 = 9 × 838 + 2,463.
+    ak_atap_assistance_unit_size: {2026-09: 3, 2026-10: 2}
+    ak_atap: 10_005
+
+- name: Monthly membership ends in September for a full-time pupil turning 19
+  period: 2026
+  input:
+    <<: *birthday
+    people:
+      parent: *adult
+      pupil: &full
+        <<: *part
+        age: 19
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        monthly_age: {2026-01: 18, 2026-02: 18, 2026-03: 18, 2026-04: 18, 2026-05: 18, 2026-06: 18, 2026-07: 18, 2026-08: 18, 2026-09: 19}
+        survivor_benefits: 1_800
+      sibling: {<<: *eight, age: 10}
+  output:
+    # 8 × floor((2,149 - 1,800 / 12) × 821 / 1,908) + 4 × 821 = 8 × 860 + 3,284.
+    ak_atap_assistance_unit_size: {2026-08: 3, 2026-09: 2}
+    ak_atap: 10_164
+
+- name: Monthly membership ends for both twins in October
+  period: 2026
+  input:
+    people:
+      parent: *adult
+      pupil: {<<: *part, monthly_age: *until_october, is_tax_unit_dependent: true}
+      sibling: {<<: *october, person_id: 3, is_tax_unit_dependent: true, survivor_benefits: 1_200}
+      young: {<<: *twelve, person_id: 4}
+    tax_units: *four
+    spm_units: *four
+    households: {ha: {<<: *all_four, state_code: AK}}
+  output:
+    # 9 × floor((2,388 - 1,200 / 12) × 821 / 1,908) + 3 × 821 = 9 × 984 + 2,463.
+    ak_atap_assistance_unit_size: {2026-09: 4, 2026-10: 2}
+    ak_atap: 11_319
+
+- name: Monthly membership of a full-time sibling beside a part-time earner
+  period: 2026
+  input:
+    <<: *birthday
+    people:
+      parent: *adult
+      pupil: {<<: *part, is_tax_unit_dependent: true, employment_income: 7_200}
+      sibling: {<<: *full, person_id: 3, survivor_benefits: 0}
+  output:
+    # The part-time pupil keeps 7,200 / 12. Only the full-time sibling
+    # qualifies through August. 8 × 821 + 4 × 0 = 6,568.
+    ak_atap_assistance_unit_size: {2026-08: 2, 2026-09: 0}
+    ak_atap: 6_568

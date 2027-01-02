@@ -47,8 +47,10 @@ class ak_atap_eligible(Variable):
         qualifies = person("is_person_demographic_tanf_eligible", period)
         # Federal eligibility uses annual age. A sibling may still be
         # under the Alaska limit in the month being tested.
-        child_this_month = (age < p.non_student) | (
-            (age < p.student) & student & full_time
+        age_limit = where(student, p.student, p.non_student)
+        child_this_month = (age < age_limit) & ~part_time_pupil
+        demographic = demographic | spm_unit.any(
+            child_this_month & (person("age", year) >= age_limit)
         )
         nobody_else = ~spm_unit.any((qualifies & ~part_time_pupil) | child_this_month)
         demographic = demographic & ~(

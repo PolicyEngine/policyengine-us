@@ -63,19 +63,15 @@ def _unit_roles(spm_unit, period, parameters, *, require_evidence=False):
     # for demographic eligibility but does not make her a child.
     p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
     student = person("is_in_secondary_school", year)
-    age_eligible_child = person("age", year) < where(student, p.student, p.non_student)
     age = each_age_in_month(person, period)
+    age_limit = where(student, p.student, p.non_student)
+    age_eligible_child = age < age_limit
     full_time = person("is_full_time_student", year)
     part_time = (
         student
         & (age >= p.non_student)
         & reported_false(person, "is_full_time_student", year)
         & ~full_time
-    )
-    # Count the sibling who preserves eligibility until their birthday.
-    age_eligible_child = age_eligible_child | (
-        person.spm_unit.any(age_eligible_child & part_time)
-        & ((age < p.non_student) | ((age < p.student) & student & full_time))
     )
     # Resolve parental roles before counting qualifying children so an
     # 18-year-old secondary-school student who is a parent or spouse is
@@ -116,11 +112,10 @@ def _unit_roles(spm_unit, period, parameters, *, require_evidence=False):
     # sibling rule. A sibling who ages out still matters in the birthday
     # month if a younger child remains in the unit.
     sibling_ages_out = person.spm_unit.any(
-        ~student
-        & (person("age", year) >= p.non_student)
+        (person("age", year) >= age_limit)
         & (
-            (age < p.non_student)
-            | (each_age_in_month(person, year.first_month) < p.non_student)
+            age_eligible_child
+            | (each_age_in_month(person, year.first_month) < age_limit)
         )
     )
     pupil_wages = person.spm_unit.any(

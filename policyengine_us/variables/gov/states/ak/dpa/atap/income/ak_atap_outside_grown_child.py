@@ -21,7 +21,8 @@ class ak_atap_outside_grown_child(Variable):
     documentation = (
         "Under 7 AAC 45.325(c) and 45.335, exclude a grown dependent or a "
         "grown child linked to a parent in the unit unless they are a spouse "
-        "or could be a parent. Use parent_1_id and parent_2_id to identify "
+        "or could be a parent. A shared parent identifies siblings even "
+        "when their ages are far apart. Use parent_1_id and parent_2_id to identify "
         "parents, or own_children_in_household to report parenthood. Enter "
         "this variable directly when the relationships are unclear, including "
         "true for another resident without legal or financial responsibility "
@@ -46,8 +47,18 @@ class ak_atap_outside_grown_child(Variable):
         unit = person.spm_unit
         unit_id = unit.reference_entity.members_entity_id
         names_parent = person.filled_array(False)
-        for index in co_resident_parent_indices(person, year):
-            names_parent |= (index >= 0) & (unit_id[index] == unit_id)
+        parents = co_resident_parent_indices(person, year)
+        parent_of_child = person.filled_array(False)
+        for index in parents:
+            local = (index >= 0) & (unit_id[index] == unit_id)
+            names_parent |= local
+            parent_of_child[index[local & child]] = True
+        # A sibling's birthday cannot establish financial responsibility.
+        sibling = person.filled_array(False)
+        for index in parents:
+            sibling |= (
+                (index >= 0) & (unit_id[index] == unit_id) & parent_of_child[index]
+            )
         grown = ~child & (person("is_tax_unit_dependent", year) | names_parent)
 
         # A spouse's or parent's income counts under 7 AAC 45.325(b).
@@ -74,5 +85,7 @@ class ak_atap_outside_grown_child(Variable):
         # An explicitly excluded pupil can be more than twelve years
         # older than a sibling. Only direct contributions count (45.325(c)).
         _, _, _, excluded_pupil = _unit_roles(unit.reference_entity, period, parameters)
-        outside = excluded_pupil | (grown & (age - youngest < PARENT_AGE_GAP))
+        outside = excluded_pupil | (
+            grown & (sibling | (age - youngest < PARENT_AGE_GAP))
+        )
         return outside & ~married & ~parent
