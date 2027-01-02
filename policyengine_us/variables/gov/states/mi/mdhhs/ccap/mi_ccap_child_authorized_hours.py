@@ -40,11 +40,15 @@ class mi_ccap_child_authorized_hours(Variable):
         need, measured, linked_parent, adult, _, use_parent_hours, _ = _parent_hours(
             spm_unit, period, p
         )
-        # A minor parent's work can raise the unit maximum for a child
-        # whose own parents have fewer hours of need.
+        # Only split hours when counting parents raises the authorization.
+        # A minor parent with fewer hours than the filer leaves it unchanged.
+        filer = person("is_tax_unit_head_or_spouse", year)
+        filer_need = unit.max(where(filer, need, 0))
+        filer_hours = p.authorized_hours.tiers.calc(filer_need)
         use_own = (
             in_care
             & complete
+            & (hours > filer_hours)
             & spm_unit.project(use_parent_hours & spm_unit.any(linked_parent & ~adult))
         )
         couple = person.marital_unit
