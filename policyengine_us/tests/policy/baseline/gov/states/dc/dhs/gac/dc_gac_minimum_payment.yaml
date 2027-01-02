@@ -1,0 +1,138 @@
+- name: GAC pays the whole-dollar grant only if it reaches $10 each month
+  period: 2026
+  input: &seven_homes
+    people:
+      adult1: &adult {age: 40}
+      child1: &child
+        age: 12
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        interest_income: 0
+      adult2: *adult
+      child2: {<<: *child, interest_income: 5_916}
+      adult3: *adult
+      child3: {<<: *child, interest_income: 5_928}
+      adult4: *adult
+      child4: {<<: *child, interest_income: 5_928.12}
+      adult5: *adult
+      child5: &nine_dollars {<<: *child, interest_income: 5_940}
+      adult6: *adult
+      child6: {<<: *child, interest_income: 6_036}
+      adult7: *adult
+      child7: {<<: *child, interest_income: 6_048}
+    spm_units: &units
+      unit1: &first {members: [adult1, child1]}
+      unit2: &second {members: [adult2, child2]}
+      unit3: &third {members: [adult3, child3]}
+      unit4: &fourth {members: [adult4, child4]}
+      unit5: &fifth {members: [adult5, child5]}
+      unit6: &sixth {members: [adult6, child6]}
+      unit7: &seventh {members: [adult7, child7]}
+    tax_units: *units
+    households:
+      home1: &home1 {<<: *first, state_code: DC}
+      home2: &home2 {<<: *second, state_code: DC}
+      home3: {<<: *third, state_code: DC}
+      home4: {<<: *fourth, state_code: DC}
+      home5: {<<: *fifth, state_code: DC}
+      home6: {<<: *sixth, state_code: DC}
+      home7: {<<: *seventh, state_code: DC}
+  output:
+    dc_gac:
+      - 6_048 # ($504 - $0) x 12
+      - 132 # ($504 - $493) x 12
+      - 120 # ($504 - $494) x 12
+      - 0 # floor($504 - $494.01) = $9 < $10
+      - 0 # $504 - $495 = $9 < $10
+      - 0 # $504 - $503 = $1 < $10
+      - 0 # $504 - $504 = $0
+
+- name: Withholding grants below $10 leaves all seven children eligible in January
+  period: 2026
+  input: *seven_homes
+  output:
+    dc_gac_eligible:
+      2026-01: [true, true, true, true, true, true, true]
+
+- name: Only October through December qualify for payment in 2024
+  period: 2024
+  input: &single
+    people:
+      adult1: *adult
+      child1: {<<: *child, interest_income: 5_544}
+    spm_units: &one_unit {unit1: *first}
+    families: *one_unit
+    marital_units:
+      caretaker: {members: [adult1]}
+      dependent: {members: [child1]}
+    tax_units: *one_unit
+    households: {home1: *home1}
+  output:
+    dc_gac: 84 # $471 - $462 = $9 withheld for 9 months, then 3 x ($490 - $462).
+
+- name: Only October through December qualify for payment in 2025
+  period: 2025
+  input:
+    <<: *single
+    people:
+      adult1: *adult
+      child1: {<<: *child, interest_income: 5_784}
+  output:
+    dc_gac: 66 # $490 - $482 = $8 withheld for 9 months, then 3 x ($504 - $482).
+
+- name: The minimum applies once to the combined grant for two children
+  period: 2026
+  input:
+    people:
+      adult1: *adult
+      child1: {<<: *child, interest_income: 7_428}
+      younger1: &younger {<<: *child, age: 9}
+      adult2: *adult
+      child2: {<<: *child, interest_income: 7_440}
+      younger2: *younger
+    spm_units: &larger_units
+      unit1: &larger1 {members: [adult1, child1, younger1]}
+      unit2: &larger2 {members: [adult2, child2, younger2]}
+    tax_units: *larger_units
+    households:
+      home1: {<<: *larger1, state_code: DC}
+      home2: {<<: *larger2, state_code: DC}
+  output:
+    dc_gac: [120, 0] # ($629 - $619) x 12, then $629 - $620 = $9 withheld.
+
+- name: January SNAP counts interest but excludes the unpaid $9 grant
+  period: 2026
+  input:
+    <<: *single
+    people:
+      adult1: *adult
+      child1: *nine_dollars
+  output:
+    snap_unearned_income:
+      2026-01: 495 # $5,940 / 12 + $0 GAC
+
+- name: A withheld grant does not reduce the next household's full grant
+  period: 2026
+  input: &pair
+    people:
+      adult1: *adult
+      child1: *nine_dollars
+      adult2: *adult
+      child2: *child
+    spm_units: &pair_units {unit1: *first, unit2: *second}
+    tax_units: *pair_units
+    households: {home1: *home1, home2: *home2}
+  output:
+    dc_gac: [0, 6_048] # $504 - $495 = $9 withheld, then $504 x 12.
+
+- name: A full grant does not trigger payment for the next household
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      adult1: *adult
+      child1: *child
+      adult2: *adult
+      child2: *nine_dollars
+  output:
+    dc_gac: [6_048, 0] # $504 x 12, then $504 - $495 = $9 withheld.

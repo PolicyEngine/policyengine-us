@@ -1,0 +1,15 @@
+description: The District of Columbia pays a grant under the Program on Work, Employment, and Responsibility (POWER) only if the monthly amount reaches this minimum.
+values:
+  0000-01-01: 0
+  1999-04-20: 10
+metadata:
+  unit: currency-USD
+  period: month
+  label: DC POWER minimum payment
+  reference:
+    - title: D.C. Code § 4-205.51 - Minimum payment and continued eligibility
+      href: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.51
+    - title: D.C. Code § 4-205.72(a) - Application of TANF's standards to POWER
+      href: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.72#(a)
+    - title: D.C. Code § 4-208.04 - Amount of assistance payable to TANF, POWER and GAC recipients
+      href: https://code.dccouncil.gov/us/dc/council/code/sections/4-208.04

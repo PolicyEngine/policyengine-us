@@ -20,7 +20,7 @@ class dc_tanf_earned_income_after_disregard_person(Variable):
         "For a 16- or 17-year-old who left school, enter is_in_k12_school "
         "as false or dc_pap_full_time_secondary_student as 0 for the month. "
         "Without that entry, a two-person POWER applicant household with "
-        "only the teenager's $9,360 in wages gets $7,548 instead of $108 in 2026."
+        "only the teenager's $9,360 in wages gets $7,548 instead of $0 in 2026."
     )
 
     def formula(person, period, parameters):

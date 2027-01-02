@@ -1,0 +1,132 @@
+- name: POWER pays each family's monthly grant only if it reaches $10
+  period: 2026
+  input: &eight_homes
+    people:
+      parent1: &parent
+        age: 30
+        is_parent: true
+        weekly_hours_worked: 0
+        employment_income: 0
+        interest_income: 0
+      child1: &child
+        age: 3
+        is_tax_unit_dependent: true
+        is_incapable_of_self_care: true
+      parent2: {<<: *parent, interest_income: 7_416}
+      child2: *child
+      parent3: {<<: *parent, interest_income: 7_422}
+      child3: *child
+      parent4: {<<: *parent, interest_income: 7_428}
+      child4: *child
+      parent5: {<<: *parent, interest_income: 7_428.12}
+      child5: *child
+      parent6: &nine_dollars {<<: *parent, interest_income: 7_440}
+      child6: *child
+      parent7: {<<: *parent, interest_income: 7_536}
+      child7: *child
+      parent8: {<<: *parent, interest_income: 7_548}
+      child8: *child
+    tax_units:
+      unit1: &first {members: [parent1, child1]}
+      unit2: &second {members: [parent2, child2]}
+      unit3: &third {members: [parent3, child3]}
+      unit4: &fourth {members: [parent4, child4]}
+      unit5: &fifth {members: [parent5, child5]}
+      unit6: &sixth {members: [parent6, child6]}
+      unit7: &seventh {members: [parent7, child7]}
+      unit8: &eighth {members: [parent8, child8]}
+    spm_units:
+      unit1: &unit1 {<<: *first, is_tanf_enrolled: false}
+      unit2: &unit2 {<<: *second, is_tanf_enrolled: false}
+      unit3: {<<: *third, is_tanf_enrolled: false}
+      unit4: {<<: *fourth, is_tanf_enrolled: false}
+      unit5: {<<: *fifth, is_tanf_enrolled: false}
+      unit6: {<<: *sixth, is_tanf_enrolled: false}
+      unit7: {<<: *seventh, is_tanf_enrolled: false}
+      unit8: {<<: *eighth, is_tanf_enrolled: false}
+    households:
+      home1: &home1 {<<: *first, state_code: DC}
+      home2: &home2 {<<: *second, state_code: DC}
+      home3: {<<: *third, state_code: DC}
+      home4: {<<: *fourth, state_code: DC}
+      home5: {<<: *fifth, state_code: DC}
+      home6: {<<: *sixth, state_code: DC}
+      home7: {<<: *seventh, state_code: DC}
+      home8: {<<: *eighth, state_code: DC}
+  output:
+    dc_power:
+      - 7_548.0000 # ($629 - $0) x 12
+      - 132.0000 # ($629 - $618) x 12
+      - 126.0000 # ($629 - $618.50) x 12, retaining cents as before
+      - 120.0000 # ($629 - $619) x 12
+      - 0.0000 # $629 - $619.01 = $9.99 < $10
+      - 0.0000 # $629 - $620 = $9 < $10
+      - 0.0000 # $629 - $628 = $1 < $10
+      - 0.0000 # $629 - $629 = $0
+
+- name: All eight families remain eligible in January even when payment is zero
+  period: 2026
+  input: *eight_homes
+  output:
+    # D.C. Code 4-205.51 preserves eligibility for all four unpaid units.
+    dc_power_eligible:
+      2026-01: [true, true, true, true, true, true, true, true]
+
+- name: POWER pays only October through December in 2025
+  period: 2025
+  input: &single
+    people:
+      parent1: {<<: *parent, interest_income: 7_236}
+      child1: *child
+    tax_units: {unit1: *first}
+    spm_units: {unit1: *unit1}
+    households: {home1: *home1}
+  output:
+    dc_power: 78.0000 # $612 - $603 = $9 withheld for 9 months, then 3 x ($629 - $603).
+
+- name: POWER pays only October through December in 2024
+  period: 2024
+  input:
+    <<: *single
+    people:
+      parent1: {<<: *parent, interest_income: 6_948}
+      child1: *child
+  output:
+    dc_power: 99.0000 # $588 - $579 = $9 withheld for 9 months, then 3 x ($612 - $579).
+
+- name: A withheld POWER grant leaves the next family's full grant intact
+  period: 2026
+  input: &pair
+    people:
+      parent1: *nine_dollars
+      child1: *child
+      parent2: *parent
+      child2: *child
+    tax_units: {unit1: *first, unit2: *second}
+    spm_units: {unit1: *unit1, unit2: *unit2}
+    households: {home1: *home1, home2: *home2}
+  output:
+    dc_power: [0.0000, 7_548.0000] # $629 - $620 = $9 withheld, then $629 x 12.
+
+- name: A full POWER grant leaves the next family's $9 grant unpaid
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent1: *parent
+      child1: *child
+      parent2: *nine_dollars
+      child2: *child
+  output:
+    dc_power: [7_548.0000, 0.0000] # $629 x 12, then $629 - $620 = $9 withheld.
+
+- name: January SNAP counts interest and excludes the unpaid POWER grant
+  period: 2026
+  input:
+    <<: *single
+    people:
+      parent1: *nine_dollars
+      child1: *child
+  output:
+    snap_unearned_income:
+      2026-01: 620.0000 # $7,440 / 12 + $0 POWER

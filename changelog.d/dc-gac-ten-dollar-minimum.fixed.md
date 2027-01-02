@@ -1,0 +1,1 @@
+D.C. does not pay a General Assistance for Children or POWER grant below $10 a month. One child alone in the General Assistance grant, with $495 in monthly interest income, receives $0 instead of $108 in 2026. A parent and a child in POWER with $620 in monthly interest income also receive $0 instead of $108.
