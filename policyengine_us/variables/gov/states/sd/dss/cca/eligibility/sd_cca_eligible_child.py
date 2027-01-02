@@ -51,6 +51,13 @@ class sd_cca_eligible_child(Variable):
         )
         age_limit = where(special_status, special_needs_age_limit, p.child_age_limit)
         age_eligible = age < age_limit
+        # Manual 4.3 allows care through the current certification only.
+        if period.start >= (2026, 8, 1):
+            continuing = person("sd_cca_care_continues_at_13", period)
+            renewal = person.spm_unit("sd_cca_at_redetermination", period)
+            age_eligible = age_eligible | (
+                continuing & ~renewal & (age < p.continuing_child_age_limit)
+            )
         # The child must be a United States citizen or a lawful permanent
         # resident, which is narrower than the federal CCDF immigration test.
         immigration_status = person("immigration_status", period.this_year)

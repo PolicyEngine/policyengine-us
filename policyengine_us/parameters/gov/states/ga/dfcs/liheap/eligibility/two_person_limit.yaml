@@ -1,0 +1,13 @@
+description: Georgia sets this printed two-person annual income ceiling under the Low Income Home Energy Assistance Program.
+# Zero leaves the SMI calculation in place outside the documented schedule.
+values:
+  2014-10-01: 0
+  2022-10-01: 36_690
+  2023-10-01: 0
+metadata:
+  unit: currency-USD
+  period: year
+  label: Georgia LIHEAP printed two-person income ceiling
+  reference:
+    - title: Georgia FY2023 LIHEAP Heating and Cooling Eligibility Guidelines and Payment Assistance Schedule
+      href: https://liheapch.acf.gov/docs/2023/benefits-matricies/GA_BenefitMatrix_2023.pdf

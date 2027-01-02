@@ -285,3 +285,132 @@
     recovery_rebate_credit: 5_600
     # Federal income tax: $8,590 - $6,600 - $3,500 - $5,600 = -$7,110.
     income_tax: -7_110
+
+- name: Texas care credit for separated filers with a spouse present, absent or presumed absent
+  period: 2026
+  input:
+    people:
+      first: {age: 36, employment_income: 60000, is_separated: true}
+      child1: {age: 5}
+      second: {age: 36, employment_income: 60000, is_separated: true}
+      child2: {age: 5}
+      third: {age: 36, employment_income: 60000, is_separated: true}
+      child3: {age: 5}
+    tax_units:
+      present:
+        members: [first, child1]
+        filing_status: SEPARATE
+        eitc_spouses_lived_apart_last_six_months: false
+        tax_unit_childcare_expenses: 3000
+      absent:
+        members: [second, child2]
+        filing_status: SEPARATE
+        eitc_spouses_lived_apart_last_six_months: true
+        tax_unit_childcare_expenses: 3000
+      omitted:
+        members: [third, child3]
+        filing_status: SEPARATE
+        tax_unit_childcare_expenses: 3000
+    households:
+      a: {members: [first, child1], state_code: TX}
+      b: {members: [second, child2], state_code: TX}
+      c: {members: [third, child3], state_code: TX}
+  output:
+    # IRC 21(e)(2), (4)(B). Only the last two qualify for $3,000 x 35%.
+    cdcc: [0.0000, 1050.0000, 1050.0000]
+
+- name: Texas care credit for undocumented children with and without a TIN
+  period: 2026
+  input:
+    people:
+      first: {age: 36, employment_income: 60000, has_tin: true}
+      child1: {age: 5, immigration_status: UNDOCUMENTED, has_tin: false}
+      second: {age: 36, employment_income: 60000, has_tin: true}
+      child2: {age: 5, immigration_status: UNDOCUMENTED, has_tin: true}
+    tax_units:
+      a:
+        members: [first, child1]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3000
+      b:
+        members: [second, child2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3000
+    households:
+      a: {members: [first, child1], state_code: TX}
+      b: {members: [second, child2], state_code: TX}
+  output:
+    # IRC 21(e)(10) bars the first claim. An ITIN suffices for $3,000 x 35%.
+    cdcc: [0.0000, 1050.0000]
+
+- name: Texas care credit for siblings with separate charges and only one TIN
+  period: 2026
+  input:
+    people:
+      parent: {age: 36, employment_income: 60000}
+      first: {age: 5, has_tin: false, pre_subsidy_childcare_expenses: 3000}
+      second: {age: 7, has_tin: true, pre_subsidy_childcare_expenses: 1200}
+    spm_units:
+      home:
+        members: [parent, first, second]
+        spm_unit_pre_subsidy_childcare_expenses: 4200
+        child_care_subsidies: 0
+    tax_units:
+      unit: {members: [parent, first, second], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [parent, first, second], state_code: TX}
+  output:
+    # One identified child gives a $3,000 ceiling. Only $1,200 x 35% counts.
+    cdcc_limit: 3000.0000
+    cdcc: 420.0000
+
+- name: Texas care credit for dependent parents living with the filer at most or over half the year
+  period: 2026
+  input:
+    people:
+      first: {age: 36, employment_income: 60000, is_tax_unit_head: true, care_expenses: 3000}
+      parent1:
+        age: 70
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_incapable_of_self_care: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+        lived_with_tax_filer_all_year: false
+      second: {age: 36, employment_income: 60000, is_tax_unit_head: true, care_expenses: 3000}
+      parent2:
+        age: 70
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        is_incapable_of_self_care: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: true
+        lived_with_tax_filer_all_year: false
+    tax_units:
+      a: {members: [first, parent1], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 0}
+      b: {members: [second, parent2], filing_status: HEAD_OF_HOUSEHOLD, tax_unit_childcare_expenses: 0}
+    households:
+      a: {members: [first, parent1], state_code: TX}
+      b: {members: [second, parent2], state_code: TX}
+  output:
+    # IRC 21(b)(1)(B). Only the second parent's $3,000 x 35% qualifies.
+    cdcc: [0.0000, 1050.0000]
+
+- name: Texas care credit for an incapacitated spouse living apart throughout July to December
+  period: 2026
+  input:
+    people:
+      filer: {age: 36, employment_income: 60000, care_expenses: 3000}
+      spouse: {age: 70, employment_income: 10000, is_incapable_of_self_care: true}
+    tax_units:
+      joint:
+        members: [filer, spouse]
+        filing_status: JOINT
+        eitc_spouses_lived_apart_last_six_months: true
+    households:
+      home: {members: [filer, spouse], state_code: TX}
+  output:
+    # IRC 21(b)(1)(C). January through June is less than half, so $0 x 35%.
+    cdcc: 0.0000

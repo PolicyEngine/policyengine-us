@@ -31,14 +31,21 @@ DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES = {
 }
 
 
-def gross_capital_gains(person, period):
+def gross_capital_gains(person, period, whole_cents=False):
     """Count gains before losses, preserving a directly supplied net gain."""
     long_term = max_(0, person("long_term_capital_gains", period))
     short_term = max_(0, person("short_term_capital_gains", period))
-    return max_(long_term + short_term, person("capital_gains", period))
+    net = person("capital_gains", period)
+    if whole_cents:
+        long_term = np.round(np.float64(long_term), 2)
+        short_term = np.round(np.float64(short_term), 2)
+        net = np.round(np.float64(net), 2)
+    return max_(long_term + short_term, net)
 
 
-def dependent_positive_income(person, period, parameters, excluded_sources=()):
+def dependent_positive_income(
+    person, period, parameters, excluded_sources=(), *, whole_cents=False
+):
     """Positive sources before Social Security, on the same basis as
     dependent_income_and_deductions but before business and capital losses.
     """
@@ -50,10 +57,13 @@ def dependent_positive_income(person, period, parameters, excluded_sources=()):
         components = DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES.get(source, [source])
         for component in components:
             # Add positive values only.
-            gross_income += max_(0, add(person, period, [component]))
+            amount = add(person, period, [component])
+            if whole_cents:
+                amount = np.round(np.float64(amount), 2)
+            gross_income += max_(0, amount)
 
     if "capital_gains" in sources:
-        gross_income += gross_capital_gains(person, period)
+        gross_income += gross_capital_gains(person, period, whole_cents)
     return gross_income
 
 
@@ -81,6 +91,27 @@ def dependent_uc_exclusion(person, period, parameters):
     )
     eligible = recipient & (person("dependent_taxable_uc_agi", period) < cutoff)
     return eligible * min_(received, exemption.amount)
+
+
+def relative_unemployment_compensation(person, period, parameters, received):
+    # The relative test subtracts the exclusion in whole cents. Match that
+    # precision only for the excluded part so it cancels exactly. IRC 86
+    # and the exclusion's own AGI calculation still use full compensation.
+    excluded = dependent_uc_exclusion(person, period, parameters)
+    fully_excluded = (excluded > 0) & (
+        excluded == person("total_unemployment_compensation", period)
+    )
+    if not fully_excluded.any():
+        return received
+    # Only the federal near-limit calculation subtracts the rounded
+    # exclusion. When federal income is safely below the limit, New York
+    # can still be at the limit and needs the full payment (Tax Law 607).
+    limit = parameters(period).gov.irs.income.exemption.amount
+    federal = person("dependent_gross_income", period)
+    near_federal_limit = np.abs(federal - limit) < 0.05
+    return where(
+        fully_excluded & near_federal_limit, np.round(np.float64(excluded), 2), received
+    )
 
 
 def dependent_gross_income_amount(person, period, parameters, taxable_social_security):

@@ -480,3 +480,39 @@
     in_base_exemptions: 1000
     in_additional_exemptions: 0
     in_nonpublic_school_deduction: 0
+
+- name: Joint filers keep both own exemptions when the head is claimable elsewhere
+  period: 2025
+  input:
+    people:
+      head:
+        age: 20
+        employment_income: 8_000
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+        dependent_claimant_filing_exception: false
+      spouse: {age: 22, is_tax_unit_spouse: true, employment_income: 8_000}
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [head, spouse, child], filing_status: JOINT}}
+    households: {household: {members: [head, spouse, child], state_code: IN}}
+  output:
+    # Indiana Bulletin 117 and IRC § 152(b)(1): (2 filers + 0 dependents) × $1,000.
+    in_base_exemptions: 2_000
+
+- name: Another return that enters its own size changes nobody else's base exemptions
+  period: 2025
+  input:
+    people:
+      mother: {age: 19, employment_income: 20_000, is_tax_unit_head: true, claimed_as_dependent_on_another_return: true}
+      baby: {age: 1, is_tax_unit_dependent: true}
+      other: {age: 40, employment_income: 30_000, is_tax_unit_head: true}
+    tax_units:
+      family: {members: [mother, baby]}
+      other_return: {members: [other], tax_unit_size: 1}
+    households:
+      family_home: {members: [mother, baby], state_code: IN}
+      other_home: {members: [other], state_code: IN}
+  output:
+    # Core stores a size of 0 for the mother's return. Two people less the
+    # dependent whom a claimable filer can't claim: 1 × $1,000.
+    in_base_exemptions: [1_000, 1_000]

@@ -51,7 +51,11 @@ class la_ccap_household_role(Variable):
         "alone does not identify a partner who shares a parent id with a head, is "
         "married to someone else or, if a parent can care for the child, is entered "
         "as the partner or spouse of a household head who is neither the child's "
-        "parent nor that parent's spouse. Unless exempt, a dependent aged 18 or older "
+        "parent nor that parent's spouse. It also identifies nobody beside a "
+        "married couple whom every child in care names, unless another entry shows "
+        "a partner, and, if a parent can care for the child, no parent of the "
+        "head whom ids name. "
+        "Unless exempt, a dependent aged 18 or older "
         "must meet the activity rule if the child in care names both the dependent "
         "and the sole head on the same return, or if own_children_in_household "
         "exceeds what parent IDs, other children and a grown child can explain. "
@@ -242,7 +246,20 @@ class la_ccap_household_role(Variable):
             )
             | is_parent_of(both_parents_home & has_parent_in(head))
         )
-        may_be_partner = (shares_child | shown_partner) & ~(head | has_parent_in(head))
+        # The head and the spouse are known if they're married and every child
+        # in care names both. Then a count alone shows no other partner.
+        both_heads = both_parents_home & head[parent_rows[0]] & head[parent_rows[1]]
+        settled_couple = (
+            (spm_unit.sum(head) == 2)
+            & (spm_unit.sum(head & spouse) == 2)
+            & spm_unit.any(child)
+            & ~spm_unit.any(child & ~both_heads)
+        )
+        shares_child = shares_child & (~settled_couple | shown_partner)
+        # Nor is a parent of the head, as long as the head can care for the child.
+        may_be_partner = (shares_child | shown_partner) & ~(
+            head | has_parent_in(head) | (is_parent_of(head) & ~no_able_parent)
+        )
         # Another adult is not the spouse if the inputs show a parent of the
         # filer, of the head or of the spouse, or that both parents of every
         # child in care are other people. That holds only if a parent can care

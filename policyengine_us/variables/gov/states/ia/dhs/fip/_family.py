@@ -14,6 +14,70 @@ def own_parents(person, period):
     ]
 
 
+def independent_parents(spm_unit, period):
+    """One row per unmarried parent applying with only their own children.
+
+    Manual 4-C, page 53 (revised April 4, 2025). Use the first full
+    benefit month covered by that edition. Keep a single budget when
+    parentage is incomplete or another application or exclusion applies.
+    """
+    person = spm_unit.members
+    parent = person("ia_fip_reported_caretaker_role", period)
+    parent = parent == parent.possible_values.PARENT
+    candidates = spm_unit.sum(parent) > 1
+    if period.start.date < date(2025, 4, 4) or not candidates.any():
+        return None
+
+    year = period.this_year
+    child = person("ia_fip_child_has_caretaker", period)
+    first, second = own_parents(person, period)
+    resident = np.maximum(first, second)
+    absent = where(first >= 0, person("parent_2_id", year), person("parent_1_id", year))
+    own = (
+        ((first >= 0) ^ (second >= 0))
+        & (absent != 0)
+        & parent[resident]
+        & (person("person_id", year)[resident] != absent)
+    )
+    # Half-siblings with the same absent parent still belong together.
+    unit = spm_unit.members_entity_id
+    rows = np.flatnonzero(child & own)
+    rows = rows[np.lexsort((resident[rows], absent[rows], unit[rows]))]
+    left, right = rows[:-1], rows[1:]
+    tied = (
+        (unit[left] == unit[right])
+        & (absent[left] == absent[right])
+        & (resident[left] != resident[right])
+    )
+    candidates[unit[left[tied]]] = False
+    unmarried = (
+        (person.marital_unit.nb_persons() == 1)
+        & ~person("is_tax_unit_spouse", year)
+        & ~person("is_separated", year)
+    )
+    applying = (
+        parent & ~child & unmarried & (sum_of_own_children(person, period, child) > 0)
+    )
+    clear = (
+        (applying | (child & ~parent & own))
+        & person("ia_fip_group_member", period)
+        & ~person("ia_fip_separate_applicant", period)
+    )
+    separate = candidates & ~spm_unit.any(~clear)
+    if not separate.any():
+        return None
+    # Neither an undivided balance nor an unsplit support entry tells
+    # us how much to assign to each budget.
+    cash = spm_unit("spm_unit_cash_assets", year)
+    balances = add(person, year, ["bank_account_assets", "stock_assets", "bond_assets"])
+    known = (cash == 0) | (cash == spm_unit.sum(balances).astype(np.float32))
+    support = person("child_support_received", year) != 0
+    separate = separate & known & ~spm_unit.any(support)
+    if not separate.any():
+        return None
+    return parent & separate[unit]
+
+
 def names_parent(person, period, selected):
     """Whether a person's ids name one of the selected people in the SPM unit."""
     first, second = own_parents(person, period)

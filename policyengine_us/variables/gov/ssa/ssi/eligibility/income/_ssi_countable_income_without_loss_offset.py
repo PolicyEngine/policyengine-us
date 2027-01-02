@@ -17,6 +17,7 @@ def ssi_countable_income_without_loss_offset(
     state=None,
     earnings_adjustment=0,
     separate_spouse=False,
+    ssi_payment=None,
 ):
     """Run the monthly SSI budget with each person's barred net loss restored.
 
@@ -24,8 +25,36 @@ def ssi_countable_income_without_loss_offset(
     Run the same couple, spousal and parental deeming, and student exclusions
     on that adjusted income. Keep federal disability and payments on actual
     earnings.
+
+    ``ssi_payment`` is for a state that counts the SSI payment as unearned
+    income and doesn't count support in kind. Pass both spouses' payments
+    together for an eligible couple.
     """
-    base = person("ssi_countable_income_monthly", period)
+    # Preserve a supplied total budget as well as supplied tax or earnings inputs.
+    supplied = supplied_budget_value(
+        person, period, "ssi_countable_income_monthly", "ssi_countable_income"
+    )
+    if supplied is not None:
+        if ssi_payment is None:
+            return person("ssi_countable_income_monthly", period)
+        # A supplied total above zero holds the support in kind and is what the
+        # general exclusion left, so only a zero leaves the exclusion to the SSI
+        # payment.
+        exclusion = parameters(period).gov.ssa.ssi.income.exclusions.general
+        in_kind_support = person("ssi_in_kind_support_and_maintenance_monthly", period)
+        not_counted = where(supplied > 0, in_kind_support, exclusion)
+        share = where(person("ssi_couple_computation_applies", period), 0.5, 1)
+        return max_(supplied + share * (ssi_payment - not_counted), 0)
+
+    def budget(member):
+        if ssi_payment is None:
+            return member("ssi_countable_income_monthly", period)
+        unearned = member("ssi_marital_unearned_income", period) + ssi_payment
+        return ssi_countable_income(
+            member, period, parameters, unearned_income=unearned, in_kind_support=0
+        )
+
+    base = budget(person)
     year = period.this_year
     restored_loss = max_(-add(person, year, sources), 0) if sources else 0
     adjustment = earnings_adjustment + restored_loss
@@ -33,15 +62,6 @@ def ssi_countable_income_without_loss_offset(
         adjustment = where(person.household("state_code", year) == state, adjustment, 0)
     affected = person.household.any(adjustment != 0)
     if not np.any(affected | separate_spouse):
-        return base
-
-    # Preserve a supplied total budget as well as supplied tax or earnings inputs.
-    if (
-        supplied_budget_value(
-            person, period, "ssi_countable_income_monthly", "ssi_countable_income"
-        )
-        is not None
-    ):
         return base
 
     simulation = person.simulation
@@ -55,7 +75,7 @@ def ssi_countable_income_without_loss_offset(
         },
     ) as branch:
         state_person = branch.populations["person"]
-        adjusted = state_person("ssi_countable_income_monthly", period)
+        adjusted = budget(state_person)
         if np.any(separate_spouse):
             own_budget = ssi_countable_income(
                 state_person,

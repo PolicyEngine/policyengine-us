@@ -35,8 +35,13 @@ class dc_deduction_joint(Variable):
     documentation = (
         "DC follows a supplied federal deduction election. When inferring the "
         "election, a supplied total_itemized_taxable_income_deductions is "
-        "assumed to be before section 68 and to include the same interest as "
-        "interest_deduction unless the total is smaller than that interest."
+        "assumed to be before section 68. "
+        "Entered totals and subtotals include the interest_deduction unless "
+        "they fall below interest plus charitable_deduction (plus entered "
+        "salt_deduction for totals only) by more than the rounding margin. "
+        "The margin is the larger of $5 and four float32 steps, capped at "
+        "half the disallowed interest. For ambiguous entries, enter the "
+        "allowed interest_deduction or leave the total or subtotal blank."
     )
     unit = USD
     definition_period = YEAR

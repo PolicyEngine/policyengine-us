@@ -43,7 +43,8 @@ class wv_ccap_copay(Variable):
         monthly_care_days = person(
             "childcare_attending_days_per_month", period.this_year
         )
-        in_care = is_eligible_child & (monthly_care_days > 0)
+        member = person("wv_ccap_family_member", period)
+        in_care = is_eligible_child & (monthly_care_days > 0) & member
         num_in_care = spm_unit.sum(in_care)
         total_monthly_days = spm_unit.sum(monthly_care_days * in_care)
         # Per Manual §6.4.3.4: fee waived for any child beyond the three
@@ -56,13 +57,12 @@ class wv_ccap_copay(Variable):
         )
         uncapped_copay = daily_fee_per_child * total_monthly_days * billed_share
         # CCDF State Plan §3.1.1 caps the family fee at 7% of gross income.
-        capped_copay = min_(uncapped_copay, countable_income * p.max_share)
+        capped_copay = min_(uncapped_copay, max_(countable_income, 0) * p.max_share)
         # Manual §6.4.1 / CCDF Plan §3.3.1: foster-care children pay no fee.
-        # We don't track per-child fee waivers at the moment, so we waive the
-        # whole family copay if any child is in foster care.
+        # Only a foster child in this CCAP family waives its fee.
         # We don't track kinship-care placements (CCDF Plan §3.3.1(vi)),
         # CPS Safety/Treatment Plans (Manual §6.4.1), or protective-services
         # status (CCDF Plan §3.3.1(vi)) at the moment, so the corresponding
         # fee waivers are not applied.
-        has_foster_child = add(spm_unit, period, ["is_in_foster_care"]) > 0
+        has_foster_child = spm_unit.any(person("is_in_foster_care", period) & member)
         return where(has_foster_child, 0, capped_copay)

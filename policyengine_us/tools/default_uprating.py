@@ -69,6 +69,8 @@ INPUT_VARIABLES = [
     "unreported_payroll_tax",
     "pfic_deferred_tax",
     "pfic_deferred_tax_interest",
+    "household_employee_wages",
+    "household_employee_unemployment_wages",
     "traditional_ira_contributions_desired",
     "tax_exempt_401k_distributions",
     "alimony_expense",
@@ -168,6 +170,8 @@ NO_DEFAULT_UPRATING_DATED_FLOWS = {
     "me_tanf_cash_gifts",
     "me_tanf_workers_compensation_lump_sum",
     "me_tanf_workers_compensation_withholding",
+    # Washington deducts care verified for the month of approval only.
+    "wa_cash_verified_care",
 }
 
 

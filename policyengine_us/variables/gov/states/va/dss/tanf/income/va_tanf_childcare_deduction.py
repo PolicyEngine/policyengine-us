@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import entered_values
 from policyengine_us.variables.household.demographic.person._parent_links import (
     group_member_indices,
     has_parent_ids,
@@ -37,11 +38,7 @@ def care_payer_status(person, period, part_time, inferred_part_time, hours_enter
     )
 
 
-def pooled_deduction(spm_unit, period, full_time_cap, recipients):
-    # Before individual limits, the unit shared both costs and limits.
-    costs = spm_unit("childcare_expenses", period) + add(
-        spm_unit, period, ["care_expenses"]
-    )
+def pooled_deduction(spm_unit, costs, full_time_cap, recipients):
     return min_(costs, spm_unit.sum(full_time_cap * recipients))
 
 
@@ -143,6 +140,20 @@ class va_tanf_childcare_deduction(Variable):
         # Use the earliest shared earned-income categories for historical cases.
         sources = parameters.gov.hhs.tanf.cash.income.sources.earned("2010-07-01")
         earnings = add(person, period, sources)
+        # A -1 normally selects weekly hours. For a worker without a
+        # weekly schedule, use only that worker's own annual entry.
+        missing = (monthly_hours == -1) & (weekly_hours == 0) & (earnings > 0)
+        if np.any(missing):
+            annual = entered_values(
+                person, "va_tanf_dependent_care_monthly_hours", year
+            )
+            if annual is not None:
+                schedule = np.asarray(annual, dtype=np.float64)
+                part_time |= (
+                    missing
+                    & (schedule >= 0)
+                    & (schedule < getattr(p, "full_time_monthly_hours", 0))
+                )
         hours = where(monthly_hours >= 0, monthly_hours, weekly_hours)
         works = (hours > 0) | (earnings > 0)
         # Beside a working adult, nothing shows that a dependent parent pays for
@@ -183,10 +194,10 @@ class va_tanf_childcare_deduction(Variable):
         adult_cost = where(
             itemized, itemized_cost, max_(person("care_expenses", period), 0)
         )
-        adult_deduction = spm_unit.sum(
-            where(incapacitated_adult, min_(adult_cost, cap), 0)
-        )
         unit_member = person("va_tanf_unit_member", period)
+        adult_deduction = spm_unit.sum(
+            where(incapacitated_adult & unit_member, min_(adult_cost, cap), 0)
+        )
         itemized_child = child & itemized
         child_deduction = spm_unit.sum(
             where(itemized_child & unit_member, min_(itemized_cost, cap), 0)
@@ -214,10 +225,28 @@ class va_tanf_childcare_deduction(Variable):
         unresolved = spm_unit.any(separate) & (
             ~costs_known | spm_unit.any(has_cost & ~hours_known)
         )
-        return where(
-            unresolved,
-            pooled_deduction(
-                spm_unit, period, full_time_cap, dependent | incapacitated_adult
-            ),
-            individual,
+        # §305.3 B.5.c. Without individual bills, a separate filer cannot
+        # increase the pooled deduction when a child is excluded.
+        excluded_child = spm_unit.any(child & ~unit_member)
+        # Remove excluded adults' bills. Bound the old pooled limit by
+        # the limits of included recipients, including separate filers.
+        excluded_adult = incapacitated_adult & ~unit_member
+        excluded = excluded_child | spm_unit.any(excluded_adult)
+        pooled_costs = spm_unit("childcare_expenses", period) + spm_unit.sum(
+            where(excluded_adult, 0, person("care_expenses", period))
         )
+        pooled = pooled_deduction(
+            spm_unit,
+            pooled_costs,
+            full_time_cap,
+            dependent | incapacitated_adult,
+        )
+        if np.any(unresolved & excluded):
+            included = pooled_deduction(
+                spm_unit,
+                pooled_costs,
+                full_time_cap,
+                (child | incapacitated_adult) & unit_member,
+            )
+            pooled = where(excluded, min_(pooled, included), pooled)
+        return where(unresolved, pooled, individual)

@@ -1421,3 +1421,57 @@
   output:
     is_federal_chip_immigration_status_eligible: true
     is_chip_eligible_child: false
+
+# A parent earning $45,000 with a 13-year-old is over New York's Medicaid limit
+# for children and under its CHIP limit. Surveys often record CHIP as Medicaid.
+- name: A survey answer of Medicaid does not keep an income-eligible child off CHIP.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 45_000}
+      child: {age: 13, has_medicaid_health_coverage_at_interview: true}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    families:
+      family: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: NY}
+  output:
+    is_medicaid_eligible: [false, false]
+    is_chip_eligible_child: [false, true]
+    chip_enrolled: [false, true]
+
+- name: The same child stays off CHIP when the household says the child receives Medicaid.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 45_000}
+      child: {age: 13, receives_medicaid: true}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    families:
+      family: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: NY}
+  output:
+    is_chip_eligible_child: [false, false]
+    chip_enrolled: [false, false]
+
+- name: A child under the Medicaid limit who reports Medicaid is on Medicaid and not on CHIP.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 25_000}
+      child: {age: 13, has_medicaid_health_coverage_at_interview: true}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    families:
+      family: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: NY}
+  output:
+    medicaid_enrolled: [true, true]
+    is_chip_eligible_child: [false, false]

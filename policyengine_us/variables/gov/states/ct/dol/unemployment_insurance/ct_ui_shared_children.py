@@ -1,9 +1,14 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states._ui_dependent_allowance import (
     parent_id_links,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     group_member_indices,
+)
+from policyengine_us.variables.household.demographic.person._support_figures import (
+    PAYMENTS,
+    support_figures,
 )
 
 
@@ -12,6 +17,17 @@ class ct_ui_shared_children(Variable):
     Children either filer can count under § 31-234. A child designated
     to one filer stays with that filer. The head claims first, and only shared
     children pass to the spouse in paid weeks in which the head isn't paid.
+    For shared and designated children the model interprets "mainly" as
+    more than half. Section 31-234 does not resolve whether the largest
+    contributor in a 40/35/25 split qualifies.
+
+    A positive share_of_care_and_support_costs_paid_by_tax_filer for this
+    year takes priority. Otherwise the latest year with a positive payment
+    or cost supplies both figures, even if it is an earlier year. With
+    positive costs, an entered zero payment excludes the child. A blank
+    payment or missing costs leave dependency as the test for support.
+    Update both amounts when support changes. For example, enter $8,400 paid towards
+    $12,000 of costs for each child now supported at 70%.
     """
 
     value_type = int
@@ -67,9 +83,23 @@ class ct_ui_shared_children(Variable):
 
 
 def child_age_eligible(person, period, p):
+    """Test age, full-time study or disability, and the claimant's support."""
     age = person("age", period)
     disabled = person("is_disabled", period)
     student = person("is_full_time_student", period)
     return (
         (age < p.age_limit.child) | ((age < p.age_limit.student) & student) | disabled
+    ) & ~mainly_supported_elsewhere(person, period)
+
+
+def mainly_supported_elsewhere(person, period):
+    """Use the recorded share or costs, without estimating missing costs."""
+    share = person(
+        "effective_share_of_care_and_support_costs_paid_by_tax_filer", period
     )
+    _, costs, sources = support_figures(person, period)
+    payment_entered = np.zeros(person.count, dtype=bool)
+    for year, from_year in sources:
+        payment_entered |= from_year & reported(person, PAYMENTS, year)
+    known_support = (share > 0) | ((costs > 0) & payment_entered)
+    return known_support & (share <= 0.5)

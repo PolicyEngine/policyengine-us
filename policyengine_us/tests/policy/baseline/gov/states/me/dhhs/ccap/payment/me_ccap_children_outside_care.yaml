@@ -1,0 +1,344 @@
+# Cumberland licensed center. At about 20% of state median income the fee is $0.
+- name: Case 1, zero daily hours and days beside a full-time child.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input: &home
+    people: &people
+      parent: &parent
+        age: {2026: 30}
+        employment_income: {2026: 20_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+      a: &full
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_day: {2026: 8}
+        childcare_days_per_week: {2026: 5}
+      b: &zero
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_day: {2026: 0}
+        childcare_days_per_week: {2026: 0}
+    tax_units:
+      tax_unit:
+        members: &members [parent, a, b]
+    spm_units:
+      spm_unit: &unit
+        members: *members
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 20_000}
+    households:
+      household: &maine
+        members: *members
+        state_code: {2026: ME}
+        county_str: {2026: CUMBERLAND_COUNTY_ME}
+  output: &only_a
+    # Only A counts. min(20,000, 300 x 52) / 12 = 1,300.
+    me_ccap_market_rate: [0.0000, 300.0000, 0.0000]
+    me_ccap_parent_fee: 0.0000
+    me_ccap: 1_300.0000
+
+- name: Case 1b, weekly hours entered directly.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      a:
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 40}
+      b:
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 0}
+  # 40 and 0 hours give the same 300 x 52 / 12 = 1,300.
+  output: *only_a
+
+- name: Case 2, blank hours beside a full-time child.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      b: &blank
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+  output: &both
+    # (300 + 171.76) x 52 exceeds the bill. 20,000 / 12 = 1,666.6667.
+    me_ccap_market_rate: [0.0000, 300.0000, 171.7600]
+    me_ccap_parent_fee: 0.0000
+    me_ccap: 1_666.6667
+
+- name: Case 3, no hours reported for either child.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input: &no_hours
+    <<: *home
+    people:
+      parent: *parent
+      a: {<<: *blank, age: {2026: 4}}
+      b: *blank
+    spm_units:
+      spm_unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: {2026: 24_000}}
+  output: &part_time
+    # (225 + 171.76) x 52 / 12 = 1,719.2933 < 24,000 / 12.
+    me_ccap_market_rate: [0.0000, 225.0000, 171.7600]
+    me_ccap: 1_719.2933
+
+- name: Case 3b, zero hours and days for both children.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *no_hours
+    people:
+      <<: *people
+      a: {<<: *zero, age: {2026: 4}}
+  # No sibling has hours. (225 + 171.76) x 52 / 12 = 1,719.2933.
+  output: *part_time
+
+- name: Case 4, both children have positive hours.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      b: &short
+        <<: *blank
+        childcare_hours_per_day: {2026: 1}
+        childcare_days_per_week: {2026: 5}
+  # B has 1 x 5 hours. The combined limit covers 20,000 / 12 = 1,666.6667.
+  output: *both
+
+- name: Case 5, attendance confirms care despite zero hours.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      b: {<<: *zero, childcare_attending_days_per_month: {2026: 10}}
+  # Ten days preserve B's rate. min(20,000, 471.76 x 52) / 12 = 1,666.6667.
+  output: *both
+
+- name: Case 5b, both children explicitly share the bill.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      a: {<<: *full, shares_childcare_bill: {2026: true}}
+      b: {<<: *zero, shares_childcare_bill: {2026: true}}
+  # Both rates count. min(20,000, 471.76 x 52) / 12 = 1,666.6667.
+  output: *both
+
+- name: Case 5c, each child has a positive charge.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      a: {<<: *full, pre_subsidy_childcare_expenses: {2026: 15_600}}
+      b: {<<: *zero, pre_subsidy_childcare_expenses: {2026: 4_400}}
+  # Both rates cover (15,600 + 4,400) / 12 = 1,666.6667.
+  output: *both
+
+- name: Case 6, all expenses belong to A.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      a: {<<: *full, pre_subsidy_childcare_expenses: {2026: 20_000}}
+      b: {<<: *zero, pre_subsidy_childcare_expenses: {2026: 0}}
+  # A alone sets the limit at 300 x 52 / 12 = 1,300.
+  output: *only_a
+
+- name: Case 7, bill exactly at A's limit.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    spm_units:
+      spm_unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: {2026: 15_600}}
+  # 15,600 / 12 = 300 x 52 / 12 = 1,300.
+  output: *only_a
+
+- name: Case 7b, bill one dollar a month above A's limit.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    spm_units:
+      spm_unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: {2026: 15_612}}
+  # min(15,612, 300 x 52) / 12 = 1,300.
+  output: *only_a
+
+- name: Case 8, two of three eligible children have hours.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *people
+      c: {<<: *short, age: {2026: 9}, childcare_hours_per_day: {2026: 4}}
+    tax_units:
+      tax_unit:
+        members: &four [parent, a, b, c]
+    spm_units:
+      spm_unit:
+        members: *four
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 36_000}
+    households:
+      household: {<<: *maine, members: *four}
+  output:
+    # A and C only. (300 + 171.76) x 52 / 12 = 2,044.2933.
+    me_ccap_market_rate: [0.0000, 300.0000, 0.0000, 171.7600]
+    me_ccap: 2_044.2933
+
+- name: Case 9, only the ineligible teenager has hours.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      a: {<<: *full, age: {2026: 13}}
+  output:
+    # The teenager is ineligible, and B has no care (§6.A.1.a), so both rates are zero.
+    me_ccap_market_rate: [0.0000, 0.0000, 0.0000]
+
+- name: Case 10, zero hours on the 2023 schedule.
+  period: 2023-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      parent:
+        age: {2023: 30}
+        employment_income: {2023: 20_000}
+        weekly_hours_worked_before_lsr: {2023: 40}
+      a:
+        age: {2023: 4}
+        is_tax_unit_dependent: {2023: true}
+        immigration_status: {2023: CITIZEN}
+        childcare_hours_per_day: {2023: 8}
+        childcare_days_per_week: {2023: 5}
+      b:
+        age: {2023: 8}
+        is_tax_unit_dependent: {2023: true}
+        immigration_status: {2023: CITIZEN}
+        childcare_hours_per_day: {2023: 0}
+        childcare_days_per_week: {2023: 0}
+    spm_units:
+      spm_unit:
+        members: *members
+        spm_unit_pre_subsidy_childcare_expenses: {2023: 20_000}
+    households:
+      household:
+        members: *members
+        state_code: {2023: ME}
+        county_str: {2023: CUMBERLAND_COUNTY_ME}
+  output:
+    # Removing B's 45 leaves 263.08 x 52 = 13,680.16 before fees.
+    me_ccap_market_rate: [0.0000, 263.0800, 0.0000]
+
+- name: Case 11, November precedes the first full month.
+  period: 2019-11
+  absolute_error_margin: 0.001
+  input: &home_2019
+    <<: *home
+    people:
+      parent:
+        age: {2019: 30}
+        employment_income: {2019: 20_000}
+        weekly_hours_worked_before_lsr: {2019: 40}
+      a:
+        age: {2019: 4}
+        is_tax_unit_dependent: {2019: true}
+        immigration_status: {2019: CITIZEN}
+        childcare_hours_per_day: {2019: 8}
+        childcare_days_per_week: {2019: 5}
+      b:
+        age: {2019: 8}
+        is_tax_unit_dependent: {2019: true}
+        immigration_status: {2019: CITIZEN}
+        childcare_hours_per_day: {2019: 0}
+        childcare_days_per_week: {2019: 0}
+    spm_units:
+      spm_unit:
+        members: *members
+        spm_unit_pre_subsidy_childcare_expenses: {2019: 20_000}
+    households:
+      household:
+        members: *members
+        state_code: {2019: ME}
+        county_str: {2019: CUMBERLAND_COUNTY_ME}
+  output:
+    # Preserve main's November rates, 263.08 + 45 = 308.08 weekly.
+    me_ccap_market_rate: [0.0000, 263.0800, 45.0000]
+
+- name: Case 11b, December is the first full month.
+  period: 2019-12
+  absolute_error_margin: 0.001
+  input: *home_2019
+  output:
+    # Section 5.A excludes B, leaving 308.08 - 45 = 263.08 weekly.
+    me_ccap_market_rate: [0.0000, 263.0800, 0.0000]
+
+- name: Case 12, zero, blank and positive hours in separate homes.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input: &mixed
+    people:
+      p1: *parent
+      a1: *full
+      b1: *zero
+      p2: *parent
+      a2: *full
+      b2: *blank
+      p3: *parent
+      a3: *full
+      b3: *short
+    tax_units:
+      t1: {members: &first [p1, a1, b1]}
+      t2: {members: &second [p2, a2, b2]}
+      t3: {members: &third [p3, a3, b3]}
+    spm_units:
+      s1: {<<: *unit, members: *first}
+      s2: {<<: *unit, members: *second}
+      s3: {<<: *unit, members: *third}
+    households:
+      h1: {<<: *maine, members: *first}
+      h2: {<<: *maine, members: *second}
+      h3: {<<: *maine, members: *third}
+  output:
+    # Only the first is capped at 300 x 52 / 12. Others get 20,000 / 12.
+    me_ccap: [1_300.0000, 1_666.6667, 1_666.6667]
+
+- name: Case 12b, positive, blank and zero hours in separate homes.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *mixed
+    people:
+      p1: *parent
+      a1: *full
+      b1: *short
+      p2: *parent
+      a2: *full
+      b2: *blank
+      p3: *parent
+      a3: *full
+      b3: *zero
+  output:
+    # First two get 20,000 / 12. Only the last is capped at 300 x 52 / 12.
+    me_ccap: [1_666.6667, 1_666.6667, 1_300.0000]

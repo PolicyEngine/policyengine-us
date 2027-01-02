@@ -1,0 +1,256 @@
+# Act 42 of 2018: the civil service exclusion was "first effective for claim year
+# 2018 rebates" (2023 statistical report, page 6).
+- name: Civil service pensions count in full for 2017.
+  period: 2017
+  input: &homes
+    people:
+      renter: {age: 70, ssi: 0, pa_ssp: 0, csrs_retirement_pay: 16_000, rent: 9_600}
+      limit: {age: 70, ssi: 0, pa_ssp: 0, csrs_retirement_pay: 15_000, rent: 9_600}
+      cent: {age: 70, ssi: 0, pa_ssp: 0, csrs_retirement_pay: 15_000.01, rent: 9_600}
+      owner: {age: 70, ssi: 0, pa_ssp: 0, csrs_retirement_pay: 16_000, real_estate_taxes: 2_000}
+      private: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 16_000, rent: 9_600}
+    tax_units:
+      renter: {members: [renter]}
+      limit: {members: [limit]}
+      cent: {members: [cent]}
+      owner: {members: [owner]}
+      private: {members: [private]}
+    households:
+      renter: {members: [renter], state_code: PA, county_str: YORK_COUNTY_PA}
+      limit: {members: [limit], state_code: PA, county_str: YORK_COUNTY_PA}
+      cent: {members: [cent], state_code: PA, county_str: YORK_COUNTY_PA}
+      owner: {members: [owner], state_code: PA, county_str: YORK_COUNTY_PA}
+      private: {members: [private], state_code: PA, county_str: YORK_COUNTY_PA}
+  output:
+    # Rent counts up to $15,000 of income, where min($500, 20% x $9,600) = $500.
+    # The owner's $16,000 gives $300. $2,000 of tax is under 15% x $16,000 = $2,400.
+    pa_property_tax_or_rent_rebate_income: [16_000, 15_000, 15_000.01, 16_000, 16_000]
+    pa_property_tax_or_rent_rebate: [0, 500, 0, 300, 0]
+    state_property_tax_refunds: [0, 500, 0, 300, 0]
+
+- name: The civil service exclusion starts with claims for 2018.
+  period: 2018
+  input: *homes
+  output:
+    # An exclusion of $8,000 or more leaves at most $8,000, so $650 each.
+    # The owner adds 50% x $650 = $325, because $2,000 exceeds 15% x $8,000 = $1,200.
+    pa_property_tax_or_rent_rebate: [650, 650, 650, 975, 0]
+    state_property_tax_refunds: [650, 650, 650, 975, 0]
+
+# csrs_retirement_pay names the civil service part of a public pension. It adds
+# income only as far as no public pension entry holds it.
+- name: A civil service pension entered as a public pension too counts once in 2017.
+  period: 2017
+  absolute_error_margin: 0.002
+  input:
+    people:
+      both: {age: 70, ssi: 0, pa_ssp: 0, taxable_public_pension_income: 10_000, csrs_retirement_pay: 10_000, rent: 2_400}
+      alone: {age: 70, ssi: 0, pa_ssp: 0, csrs_retirement_pay: 10_000, rent: 2_400}
+      below: {age: 70, ssi: 0, pa_ssp: 0, taxable_public_pension_income: 9_999.99, csrs_retirement_pay: 10_000, rent: 2_400}
+      above: {age: 70, ssi: 0, pa_ssp: 0, taxable_public_pension_income: 10_000.01, csrs_retirement_pay: 10_000, rent: 2_400}
+      exempt: {age: 70, ssi: 0, pa_ssp: 0, tax_exempt_public_pension_income: 4_000, csrs_retirement_pay: 10_000, rent: 2_400}
+    tax_units:
+      both: {members: [both]}
+      alone: {members: [alone]}
+      below: {members: [below]}
+      above: {members: [above]}
+      exempt: {members: [exempt]}
+    households:
+      both: {members: [both], state_code: PA, county_str: YORK_COUNTY_PA}
+      alone: {members: [alone], state_code: PA, county_str: YORK_COUNTY_PA}
+      below: {members: [below], state_code: PA, county_str: YORK_COUNTY_PA}
+      above: {members: [above], state_code: PA, county_str: YORK_COUNTY_PA}
+      exempt: {members: [exempt], state_code: PA, county_str: YORK_COUNTY_PA}
+  output:
+    # Nothing is excluded before 2018. $9,999.99 + $0.01, $10,000.01 + $0 and
+    # $4,000 + $6,000. The maximum is $500 and 20% x $2,400 = $480.
+    pa_property_tax_or_rent_rebate_income: [10_000, 10_000, 10_000, 10_000.01, 10_000]
+    pa_property_tax_or_rent_rebate: [480, 480, 480, 480, 480]
+
+- name: A civil service pension entered as a public pension too has one exclusion in 2025.
+  period: 2025
+  input:
+    people:
+      both: {age: 70, ssi: 0, pa_ssp: 0, taxable_public_pension_income: 16_000, csrs_retirement_pay: 16_000, rent: 9_600}
+      alone: {age: 70, ssi: 0, pa_ssp: 0, csrs_retirement_pay: 16_000, rent: 9_600}
+    tax_units:
+      both: {members: [both]}
+      alone: {members: [alone]}
+    households:
+      both: {members: [both], state_code: PA, county_str: YORK_COUNTY_PA}
+      alone: {members: [alone], state_code: PA, county_str: YORK_COUNTY_PA}
+  output:
+    # $16,000 - $11,432 = $4,568. The maximum is $1,000, below 20% x $9,600 = $1,920.
+    pa_property_tax_or_rent_rebate_income: [4_568, 4_568]
+    pa_property_tax_or_rent_rebate: [1_000, 1_000]
+
+- name: One spouse's public pension does not hold the other's civil service pension.
+  period: 2017
+  input:
+    people:
+      state_retiree: {age: 70, ssi: 0, pa_ssp: 0, taxable_public_pension_income: 9_000}
+      federal_retiree: {age: 70, ssi: 0, pa_ssp: 0, csrs_retirement_pay: 5_000}
+    tax_units:
+      couple: {members: [state_retiree, federal_retiree], filing_status: JOINT}
+    households:
+      home: {members: [state_retiree, federal_retiree], state_code: PA, county_str: YORK_COUNTY_PA}
+  output:
+    # $9,000 + $5,000.
+    pa_property_tax_or_rent_rebate_income: 14_000
+
+- name: A public pension that is a civil service pension has one exclusion at the income limit.
+  period: 2025
+  input:
+    people:
+      owner: &owner {age: 70, ssi: 0, pa_ssp: 0, csrs_retirement_pay: 60_000, taxable_public_pension_income: 60_000, real_estate_taxes: 2_000}
+      limit: &limit {age: 70, ssi: 0, pa_ssp: 0, csrs_retirement_pay: 59_542, taxable_public_pension_income: 59_542, real_estate_taxes: 2_000}
+      renter: &renter {age: 70, ssi: 0, pa_ssp: 0, csrs_retirement_pay: 20_000, tax_exempt_public_pension_income: 20_000, rent: 9_600}
+      # The pension of $18,000 and a state pension of $16,000.
+      two_pensions: {age: 70, ssi: 0, pa_ssp: 0, csrs_retirement_pay: 18_000, taxable_public_pension_income: 34_000, rent: 9_600}
+    tax_units:
+      owner: {members: [owner]}
+      limit: {members: [limit]}
+      renter: {members: [renter]}
+      two_pensions: {members: [two_pensions]}
+    households:
+      owner: {members: [owner], state_code: PA, county_str: YORK_COUNTY_PA}
+      limit: {members: [limit], state_code: PA, county_str: YORK_COUNTY_PA}
+      renter: {members: [renter], state_code: PA, county_str: YORK_COUNTY_PA}
+      two_pensions: {members: [two_pensions], state_code: PA, county_str: YORK_COUNTY_PA}
+  output:
+    # $60,000, $59,542, $20,000 and $34,000 less $11,432. The limit is $48,110.
+    pa_property_tax_or_rent_rebate_income: [48_568, 48_110, 8_568, 22_568]
+    pa_property_tax_or_rent_rebate: [0, 380, 770, 380]
+
+# Once one home enters a total, the engine stores $0 for everybody who left it blank
+# (PolicyEngine/policyengine-core#810). The public pension is then missing from the
+# income, so the civil service entry counts. The amounts stay as above.
+- name: The same homes beside homes that enter pension totals.
+  period: 2025
+  input:
+    people:
+      owner: *owner
+      limit: *limit
+      renter: *renter
+      taxable: &taxable {age: 70, ssi: 0, pa_ssp: 0, taxable_pension_income: 12_000, rent: 9_600}
+      exempt: &exempt {age: 70, ssi: 0, pa_ssp: 0, tax_exempt_pension_income: 12_000, rent: 9_600}
+    tax_units:
+      owner: {members: [owner]}
+      limit: {members: [limit]}
+      renter: {members: [renter]}
+      taxable: {members: [taxable]}
+      exempt: {members: [exempt]}
+    households:
+      owner: {members: [owner], state_code: PA, county_str: YORK_COUNTY_PA}
+      limit: {members: [limit], state_code: PA, county_str: YORK_COUNTY_PA}
+      renter: {members: [renter], state_code: PA, county_str: YORK_COUNTY_PA}
+      taxable: {members: [taxable], state_code: PA, county_str: YORK_COUNTY_PA}
+      exempt: {members: [exempt], state_code: PA, county_str: YORK_COUNTY_PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [48_568, 48_110, 8_568, 12_000, 12_000]
+    pa_property_tax_or_rent_rebate: [0, 380, 770, 770, 770]
+
+- name: The same homes with the pension totals first.
+  period: 2025
+  input:
+    people:
+      exempt: *exempt
+      taxable: *taxable
+      renter: *renter
+      limit: *limit
+      owner: *owner
+    tax_units:
+      exempt: {members: [exempt]}
+      taxable: {members: [taxable]}
+      renter: {members: [renter]}
+      limit: {members: [limit]}
+      owner: {members: [owner]}
+    households:
+      exempt: {members: [exempt], state_code: PA, county_str: YORK_COUNTY_PA}
+      taxable: {members: [taxable], state_code: PA, county_str: YORK_COUNTY_PA}
+      renter: {members: [renter], state_code: PA, county_str: YORK_COUNTY_PA}
+      limit: {members: [limit], state_code: PA, county_str: YORK_COUNTY_PA}
+      owner: {members: [owner], state_code: PA, county_str: YORK_COUNTY_PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [12_000, 12_000, 8_568, 48_110, 48_568]
+    pa_property_tax_or_rent_rebate: [770, 770, 770, 380, 0]
+
+- name: The same homes beside a home that enters its adjusted gross income.
+  period: 2025
+  input:
+    people:
+      owner: *owner
+      limit: *limit
+      renter: *renter
+      enters: &enters {age: 70, ssi: 0, pa_ssp: 0, rent: 9_600}
+    tax_units:
+      owner: {members: [owner]}
+      limit: {members: [limit]}
+      renter: {members: [renter]}
+      enters: {members: [enters], adjusted_gross_income: 12_000}
+    households:
+      owner: {members: [owner], state_code: PA, county_str: YORK_COUNTY_PA}
+      limit: {members: [limit], state_code: PA, county_str: YORK_COUNTY_PA}
+      renter: {members: [renter], state_code: PA, county_str: YORK_COUNTY_PA}
+      enters: {members: [enters], state_code: PA, county_str: YORK_COUNTY_PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [48_568, 48_110, 8_568, 12_000]
+    pa_property_tax_or_rent_rebate: [0, 380, 770, 770]
+
+- name: The same homes with the entered adjusted gross income first.
+  period: 2025
+  input:
+    people:
+      enters: *enters
+      renter: *renter
+      limit: *limit
+      owner: *owner
+    tax_units:
+      enters: {members: [enters], adjusted_gross_income: 12_000}
+      renter: {members: [renter]}
+      limit: {members: [limit]}
+      owner: {members: [owner]}
+    households:
+      enters: {members: [enters], state_code: PA, county_str: YORK_COUNTY_PA}
+      renter: {members: [renter], state_code: PA, county_str: YORK_COUNTY_PA}
+      limit: {members: [limit], state_code: PA, county_str: YORK_COUNTY_PA}
+      owner: {members: [owner], state_code: PA, county_str: YORK_COUNTY_PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [12_000, 8_568, 48_110, 48_568]
+    pa_property_tax_or_rent_rebate: [770, 770, 380, 0]
+
+- name: A spouse's pension total does not hide the claimant's civil service pension.
+  period: 2025
+  input:
+    people:
+      claimant: {age: 70, ssi: 0, pa_ssp: 0, csrs_retirement_pay: 20_000, taxable_public_pension_income: 20_000, rent: 9_600}
+      spouse: {age: 70, ssi: 0, pa_ssp: 0, taxable_pension_income: 3_000}
+    tax_units:
+      couple: {members: [claimant, spouse], filing_status: JOINT}
+    households:
+      home: {members: [claimant, spouse], state_code: PA, county_str: YORK_COUNTY_PA}
+  output:
+    # $20,000 - $11,432 + $3,000.
+    pa_property_tax_or_rent_rebate_income: 11_568
+    pa_property_tax_or_rent_rebate: 770
+
+- name: Shared rebate income counts the pension once on either side of zero AGI.
+  period: 2017
+  input:
+    people:
+      below: &pension_owner {age: 70, ssi: 0, pa_ssp: 0, taxable_public_pension_income: 8_000, csrs_retirement_pay: 8_000, alimony_expense: 8_000.01, real_estate_taxes: 1_300}
+      zero: {<<: *pension_owner, alimony_expense: 8_000}
+      above: {<<: *pension_owner, alimony_expense: 7_999.99}
+    tax_units:
+      below: {members: [below]}
+      zero: {members: [zero]}
+      above: {members: [above]}
+    households:
+      below: {members: [below], state_code: PA, county_str: YORK_COUNTY_PA}
+      zero: {members: [zero], state_code: PA, county_str: YORK_COUNTY_PA}
+      above: {members: [above], state_code: PA, county_str: YORK_COUNTY_PA}
+  output:
+    # Section 1303 counts $8,000 before alimony. Under section 1304,
+    # $1,300 > $1,200 and covers the $650 base plus $325 supplement.
+    pa_property_tax_or_rent_rebate_income: [8_000.0000, 8_000.0000, 8_000.0000]
+    pa_property_tax_or_rent_rebate: [975.0000, 975.0000, 975.0000]

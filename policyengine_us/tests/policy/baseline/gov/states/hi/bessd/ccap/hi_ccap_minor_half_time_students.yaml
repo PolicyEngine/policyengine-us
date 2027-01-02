@@ -1,0 +1,565 @@
+# HAR 17-798.2-11(8) and 17-798.3-11(8) exclude earnings of minors
+# attending at least half time. The fee base changes in September 2021.
+- name: A nonstudent's wages count without an attendance answer.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &home
+    people: &people
+      parent: &parent
+        person_id: 1
+        age: 39
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 38_400
+        weekly_hours_worked_before_lsr: 40
+      child: &child
+        <<: &preschooler
+          person_id: 3
+          age: 4
+          tax_unit_role_input: DEPENDENT
+          childcare_hours_per_week: 30
+          hi_ccap_provider_category: REGISTERED_FAMILY
+        is_in_k12_school: false
+      brother: &brother
+        <<: &teen
+          person_id: 4
+          age: 17
+          tax_unit_role_input: DEPENDENT
+          is_full_time_student: false
+        employment_income_before_lsr: 12_000
+    tax_units:
+      return1: {members: &members [parent, child, brother]}
+    spm_units:
+      family1: &family
+        members: *members
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        takes_up_tanf_if_eligible: false
+    households:
+      home1: {members: *members, state_code: HI}
+  output:
+    # ($38,400 + $12,000) / 12 = $4,200. 12 x ($600 - 8% x $4,200).
+    hi_child_care_subsidies: 3_168
+
+- name: Part-time college establishes at least half-time attendance.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      brother: {<<: *brother, is_part_time_college_student: true}
+  output:
+    # $38,400 / 12 = $3,200. 12 x ($600 - 4% x $3,200).
+    hi_child_care_subsidies: 5_664
+
+- name: A half-time high school pupil's wages are excluded.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &half_home
+    <<: *home
+    people: &half_people
+      <<: *people
+      brother: &half
+        <<: *brother
+        hi_ccap_is_at_least_half_time_student: true
+  output:
+    # 12 x ($600 - 4% x $3,200).
+    hi_child_care_subsidies: 5_664
+
+- name: Half-time attendance also excludes self-employment earnings.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      brother:
+        <<: *teen
+        self_employment_income_before_lsr: 12_000
+        hi_ccap_is_at_least_half_time_student: true
+  output:
+    # 12 x ($600 - 4% x $3,200).
+    hi_child_care_subsidies: 5_664
+
+- name: Half-time attendance also excludes SSTB earnings.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      brother:
+        <<: *teen
+        sstb_self_employment_income: 12_000
+        hi_ccap_is_at_least_half_time_student: true
+  output:
+    # 12 x ($600 - 4% x $3,200).
+    hi_child_care_subsidies: 5_664
+
+- name: The wage exclusion continues in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input: *half_home
+  output:
+    # 12 x ($600 - 4% x $3,200).
+    hi_child_care_subsidies: 5_664
+
+- name: Two parents and a working nonstudent exceed the four-person limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &four
+    people: &four_people
+      parent:
+        <<: *parent
+        is_full_time_student: false
+        hi_ccap_is_family_unit_member: true
+      other:
+        person_id: 2
+        age: 38
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 19_200
+        weekly_hours_worked_before_lsr: 30
+        is_full_time_student: false
+      child:
+        <<: *child
+        parent_1_id: 1
+        parent_2_id: 2
+        is_full_time_student: false
+      brother: &working
+        <<: *brother
+        parent_1_id: 2
+        employment_income_before_lsr: 30_000
+        weekly_hours_worked_before_lsr: 18
+    tax_units:
+      return1: {members: *members}
+      return2: {members: [other]}
+    spm_units:
+      family1:
+        <<: *family
+        members: &all_four [parent, other, child, brother]
+    households:
+      home1: {members: *all_four, state_code: HI}
+  output:
+    # ($38,400 + $19,200 + $30,000) / 12 = $7,300 > $6,985.
+    hi_child_care_subsidies: 0
+
+- name: A half-time pupil counts toward four people while his wages stay out.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *four
+    people:
+      <<: *four_people
+      brother: {<<: *working, hi_ccap_is_at_least_half_time_student: true}
+  output:
+    # ($38,400 + $19,200) / 12 = $4,800. 12 x ($600 - 7% x $4,800).
+    hi_child_care_subsidies: 3_168
+
+- name: Counted wages put three people exactly at the ceiling.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: &limit {<<: *parent, employment_income_before_lsr: 58_404}
+  output:
+    # $70,404 / 12 = $5,867. 12 x ($600 - 9% x $5,867).
+    hi_child_care_subsidies: 863.64
+
+- name: Excluding wages at the ceiling reduces the fee.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *half_people
+      parent: *limit
+  output:
+    # $58,404 / 12 = $4,867. 12 x ($600 - 9% x $4,867).
+    hi_child_care_subsidies: 1_943.64
+
+- name: Counted wages put three people one cent over the ceiling.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: &over {<<: *parent, employment_income_before_lsr: 58_404.12}
+  output:
+    # $70,404.12 / 12 = $5,867.01 > $5,867.
+    hi_child_care_subsidies: 0
+
+- name: Excluding wages restores eligibility one cent over the original ceiling.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *half_people
+      parent: *over
+  output:
+    # 12 x ($600 - 9% x $4,867.01) = $1,943.6292.
+    hi_child_care_subsidies: 1_943.63
+
+- name: The former rule counts a nonstudent's wages.
+  period: 2020-01
+  absolute_error_margin: 0.01
+  input: &old
+    people: &old_people
+      parent: {age: 39, employment_income_before_lsr: 24_000}
+      son: &son {age: 16, employment_income_before_lsr: 12_000, is_full_time_student: false}
+    spm_units:
+      family1: {members: [parent, son], takes_up_tanf_if_eligible: false}
+    households:
+      home1: {members: [parent, son], state_code: HI}
+  output:
+    # ($24,000 + $12,000) / 12.
+    hi_ccap_countable_income: 3_000
+
+- name: Part-time college excludes the student's wages in 2020.
+  period: 2020-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *old
+    people:
+      <<: *old_people
+      son: {<<: *son, is_part_time_college_student: true}
+  output:
+    # HAR 17-798.2-11(8) excludes the student's wages. $24,000 / 12.
+    hi_ccap_countable_income: 2_000.0000
+
+- name: Half-time attendance excludes the pupil's wages in 2020.
+  period: 2020-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *old
+    people:
+      <<: *old_people
+      son: {<<: *son, hi_ccap_is_at_least_half_time_student: true}
+  output:
+    # HAR 17-798.2-11(8) excludes the pupil's wages. $24,000 / 12.
+    hi_ccap_countable_income: 2_000.0000
+
+- name: Less than half-time attendance leaves earnings countable.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      brother: {<<: *brother, hi_ccap_is_at_least_half_time_student: false}
+  output:
+    # 12 x ($600 - 8% x $4,200).
+    hi_child_care_subsidies: 3_168
+
+- name: With no school inputs the model assumes full-time attendance at 17.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people: &imputed
+      parent: *parent
+      # Leave K-12 unset for everyone so ages 4 and 17 infer false and true.
+      child: *preschooler
+      brother: &unspecified
+        person_id: 4
+        age: 17
+        tax_unit_role_input: DEPENDENT
+        employment_income_before_lsr: 12_000
+  output:
+    # 12 x ($600 - 4% x $3,200).
+    hi_child_care_subsidies: 5_664
+
+- name: Leaving school overrides inferred full-time attendance at 17.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *imputed
+      brother: {<<: *unspecified, hi_ccap_is_at_least_half_time_student: false}
+  output:
+    # 12 x ($600 - 8% x $4,200).
+    hi_child_care_subsidies: 3_168
+
+- name: The brother at 18 is outside the family unit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      brother: {<<: *brother, age: 18}
+  output:
+    # Two people. 12 x ($600 - 7% x $3,200).
+    hi_child_care_subsidies: 4_512
+
+- name: Half-time attendance at 18 leaves the family unit unchanged.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      brother: {<<: *half, age: 18}
+  output:
+    # Two people. 12 x ($600 - 7% x $3,200).
+    hi_child_care_subsidies: 4_512
+
+- name: Both interest and wages count for a nonstudent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      brother: {<<: *brother, interest_income: 1_200}
+  output:
+    # 12 x ($600 - 8% x ($4,200 + $100)).
+    hi_child_care_subsidies: 3_072
+
+- name: Interest still counts for a half-time pupil.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      brother: {<<: *half, interest_income: 1_200}
+  output:
+    # 12 x ($600 - 5% x ($3,200 + $100)).
+    hi_child_care_subsidies: 5_220
+
+- name: Interest still counts for a full-time pupil.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      brother: {<<: *brother, interest_income: 1_200, is_full_time_student: true}
+  output:
+    # 12 x ($600 - 5% x ($3,200 + $100)).
+    hi_child_care_subsidies: 5_220
+
+- name: The first family's attendance answer leaves the second family unchanged.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &pair
+    people: &both
+      <<: *half_people
+      parent2: {<<: *parent, person_id: 5}
+      child2: {<<: *child, person_id: 6}
+      brother2: &second {<<: *brother, person_id: 7}
+    tax_units:
+      return1: {members: *members}
+      return2: {members: &others [parent2, child2, brother2]}
+    spm_units:
+      family1: *family
+      family2: {<<: *family, members: *others}
+    households:
+      home1: {members: *members, state_code: HI}
+      home2: {members: *others, state_code: HI}
+  output:
+    # 12 x ($600 - 4% x $3,200) and 12 x ($600 - 8% x $4,200).
+    hi_child_care_subsidies: [5_664, 3_168]
+
+- name: The second family's attendance answer leaves the first family unchanged.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pair
+    people:
+      <<: *both
+      brother: *brother
+      brother2: {<<: *second, hi_ccap_is_at_least_half_time_student: true}
+  output:
+    # 12 x ($600 - 8% x $4,200) and 12 x ($600 - 4% x $3,200).
+    hi_child_care_subsidies: [3_168, 5_664]
+
+- name: Explicit false entries for everyone leave the nonstudent's wages countable.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, hi_ccap_is_at_least_half_time_student: false}
+      child: {<<: *child, hi_ccap_is_at_least_half_time_student: false}
+      brother: {<<: *brother, hi_ccap_is_at_least_half_time_student: false}
+  output:
+    # 12 x ($600 - 8% x $4,200).
+    hi_child_care_subsidies: 3_168
+
+- name: The fee base changes in September 2021 while half-time wages stay excluded.
+  period: 2021
+  input: *half_home
+  output:
+    # Both rules exclude the pupil's earnings. $38,400 / 12 = $3,200.
+    hi_ccap_countable_income:
+      2021-08: 3_200.0000
+      2021-09: 3_200.0000
+    # HAR 17-798.2-14(b)(4) uses the maximum rate, 17-798.3-14(4) income.
+    # 8 x ($600 - 4% x $600) + 4 x ($600 - 4% x $3,200) = $6,496.
+    hi_child_care_subsidies: 6_496.0000
+
+- name: Without an attendance answer the nonstudent's wages count throughout 2021.
+  period: 2021
+  input: *home
+  output:
+    # 8 x $558 + 4 x ($600 - 8% x $4,200).
+    hi_child_care_subsidies: 5_520.0000
+
+- name: Part-time college enrollment leaves the family above the limit in 2019.
+  period: 2019
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, employment_income_before_lsr: 50_100}
+      brother:
+        <<: *brother
+        employment_income_before_lsr: 18_300
+        is_part_time_college_student: true
+  output:
+    # Even without the student's earnings, $50,100 / 12 = $4,175 > $3,927.
+    hi_child_care_subsidies: 0.0000
+
+- name: Half-time attendance puts the family in the highest fee band in 2015.
+  period: 2015
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, employment_income_before_lsr: 43_500}
+      brother: {<<: *half, employment_income_before_lsr: 21_000}
+  output:
+    # HAR 17-798.2-11(8) leaves $43,500 / 12 = $3,625. Exhibits I and III
+    # give a 90% share of $600, so 12 x ($600 - $540) = $720.
+    hi_child_care_subsidies: 720.0000
+
+- name: Full-time enrollment still excludes wages despite a contrary answer in 2020.
+  period: 2020-01
+  input:
+    <<: *old
+    people:
+      <<: *old_people
+      son:
+        <<: *son
+        is_full_time_student: true
+        hi_ccap_is_at_least_half_time_student: false
+  output:
+    # $24,000 / 12.
+    hi_ccap_countable_income: 2_000.0000
+
+- name: A school leaver's wages put three people above the limit with one named parent.
+  period: 2026
+  input: &one_named
+    <<: *four
+    people: &residents
+      parent:
+        <<: *parent
+        age: 40
+        employment_income_before_lsr: 67_200
+        own_children_in_household: 2
+      other:
+        person_id: 2
+        age: 38
+        tax_unit_role_input: HEAD
+        self_employment_income_before_lsr: 2_400
+        weekly_hours_worked_before_lsr: 32
+      child: &younger {<<: *child, parent_1_id: 1}
+      brother: &leaver
+        person_id: 4
+        age: 17
+        tax_unit_role_input: DEPENDENT
+        parent_1_id: 1
+        employment_income_before_lsr: 3_600
+        hi_ccap_is_at_least_half_time_student: false
+    marital_units:
+      unit1: {members: [parent]}
+      unit2: {members: [other]}
+      unit3: {members: [child]}
+      unit4: {members: [brother]}
+  output:
+    # ($67,200 + $3,600) / 12 = $5,900 > $5,867.
+    hi_child_care_subsidies: 0.0000
+
+- name: Naming both parents counts four people and both parents' earnings.
+  period: 2026
+  input:
+    <<: *one_named
+    people:
+      <<: *residents
+      child: {<<: *younger, parent_2_id: 2}
+      brother: {<<: *leaver, parent_2_id: 2}
+  output:
+    # ($67,200 + $2,400 + $3,600) / 12 = $6,100.
+    # 12 x ($600 - 9% x $6,100).
+    hi_child_care_subsidies: 612.0000
+
+- name: Monthly attendance for a school leaver before a part-time college student
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      <<: *both
+      brother: {<<: *unspecified, hi_ccap_is_at_least_half_time_student: false}
+      brother2: {<<: *second, is_part_time_college_student: true}
+  output:
+    # HAR 17-798.3-11(8) and Exhibit II. Only the leaver's wages count.
+    # 12 x ($600 - 8% x $4,200) and 12 x ($600 - 4% x $3,200).
+    hi_child_care_subsidies: [3_168.0000, 5_664.0000]
+
+- name: Monthly attendance for a school leaver after a part-time college student
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      <<: *both
+      brother: {<<: *brother, is_part_time_college_student: true}
+      brother2: {<<: *unspecified, person_id: 7, hi_ccap_is_at_least_half_time_student: false}
+  output:
+    # Same Exhibit II fees in reverse order, $128 and $336 per month.
+    hi_child_care_subsidies: [5_664.0000, 3_168.0000]
+
+- name: Monthly attendance overrides part-time college only in the reported month
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      brother:
+        <<: *brother
+        is_part_time_college_student: true
+        hi_ccap_is_at_least_half_time_student: {2026-02: false}
+    spm_units:
+      family1: {<<: *family, hi_ccap_countable_income: {2026-04: 4_200}}
+  output:
+    # $38,400 / 12, plus $12,000 / 12 in February. April uses entered income.
+    # 10 x ($600 - 4% x $3,200) + 2 x ($600 - 8% x $4,200).
+    hi_child_care_subsidies: 5_248.0000
+
+- name: Monthly attendance at 19 leaves the adult outside the family unit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      brother: {<<: *half, age: 19}
+  output:
+    # Two people as at age 18. 12 x ($600 - 7% x $3,200).
+    hi_child_care_subsidies: 4_512.0000
+
+- name: Monthly attendance below half time one cent below the income ceiling
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, employment_income_before_lsr: 58_403.88}
+      brother: {<<: *brother, hi_ccap_is_at_least_half_time_student: false}
+  output:
+    # ($58,403.88 + $12,000) / 12 = $5,866.99. 12 x ($600 - 9% x $5,866.99).
+    hi_child_care_subsidies: 863.6508

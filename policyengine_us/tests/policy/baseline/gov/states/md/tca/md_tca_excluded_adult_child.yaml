@@ -1,0 +1,435 @@
+- name: Case 1, a parent link in one household does not change another household.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 43, person_id: 1}
+      child: {age: 5, person_id: 2}
+      adult: {age: 22, person_id: 3, parent_1_id: 1, employment_income: 3_220}
+      other_parent: {age: 43, person_id: 4}
+      other_child: {age: 5, person_id: 5}
+      other_adult: {age: 22, person_id: 6, employment_income: 3_220}
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [adult]}
+      other_family: {members: [other_parent, other_child]}
+      other_separate: {members: [other_adult]}
+    spm_units:
+      first: {members: [parent, child, adult]}
+      second: {members: [other_parent, other_child, other_adult]}
+    households:
+      first: {members: [parent, child, adult], state_code: MD}
+      second: {members: [other_parent, other_child, other_adult], state_code: MD}
+  output:
+    # Two members get $612. Without a link, $773 - floor($244 * 60%) = $627.
+    md_tca_assistance_unit_size: [2, 3]
+    md_tca_gross_earned_income: [0, 0, 0, 0, 0, 244]
+    md_tca: [612, 627]
+
+- name: Case 2, second parent slot reduces the applicant standard.
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 43, person_id: 1, employment_income: 9_360}
+      child: {age: 5, person_id: 2}
+      adult: {age: 22, person_id: 3, parent_2_id: 1}
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [adult]}
+    spm_units:
+      unit: {members: [parent, child, adult], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child, adult], state_code: MD}
+  output:
+    # $9,360 / 52 * 4 * 80% = $576, above the two-person $575 standard.
+    md_tca_countable_income: 576
+    md_tca_maximum_benefit: 575
+    md_tca: 0
+
+- name: Case 3, age, attendance, unresolved links and a young parent.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 43, person_id: 1}
+      minor: {age: 17, person_id: 2, parent_1_id: 1}
+      pupil: {age: 18, person_id: 3, parent_1_id: 1, is_in_secondary_school: true, is_full_time_student: true}
+      leaver: {age: 18, person_id: 4, parent_1_id: 1, is_full_time_student: false}
+      older: {age: 19, person_id: 5, parent_1_id: 1, is_in_secondary_school: true, is_full_time_student: true}
+      unknown: {age: 22, person_id: 6, parent_1_id: 0}
+      unresolved: {age: 23, person_id: 7, parent_2_id: 99}
+      young_parent: {age: 24, person_id: 8, parent_2_id: 1}
+      baby: {age: 1, person_id: 9, parent_1_id: 8}
+    households:
+      home:
+        members: [parent, minor, pupil, leaver, older, unknown, unresolved, young_parent, baby]
+        state_code: MD
+  output:
+    # Only the linked nonstudent at 18 and the student at 19 leave the unit.
+    md_tca_excluded_adult_child: [false, false, false, true, true, false, false, false, false]
+
+- name: Case 4, a grown child's unearned income and support payments are separate.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 43, person_id: 1, tanf_gross_unearned_income: 100}
+      child: {age: 5, person_id: 2}
+      adult:
+        age: 22
+        person_id: 3
+        parent_1_id: 1
+        tanf_gross_unearned_income: 200
+        child_support_expense: 50
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [adult]}
+    spm_units:
+      unit: {members: [parent, child, adult]}
+    households:
+      home: {members: [parent, child, adult], state_code: MD}
+  output:
+    # Only the parent's $100 counts. The grown child's $50 cannot reduce it.
+    md_tca_countable_unearned_income: 100
+    md_tca_countable_income: 100
+    md_tca: 512
+
+- name: Case 5, the care of an incapacitated grown child outside the unit is deducted.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 43, person_id: 1, employment_income: 10_400, monthly_hours_worked: 50}
+      child: {age: 5, person_id: 2}
+      adult:
+        age: 22
+        person_id: 3
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+        is_incapable_of_self_care: true
+        care_expenses: 1_200
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [adult]}
+    spm_units:
+      unit: {members: [parent, child, adult], is_tanf_enrolled: false}
+    households:
+      home: {members: [parent, child, adult], state_code: MD}
+  output:
+    # COMAR 07.03.03.13 E(3)(c) allows payments for the care of "an incapacitated
+    # adult living in the home", here $1,200 / 12 = $100, under the cap of
+    # $100 for each of two people in care.
+    md_tca_excluded_adult_child: [false, false, true]
+    md_tca_assistance_unit_size: 2
+    md_tca_childcare_deduction: 100
+    # $10,400 / 52 * 4 = $800. The applicant test counts $800 * 80% - $100 = $540,
+    # under the standard of $612. Payment: $612 - ($800 * 60% - $100) = $232.
+    md_tca_countable_income: 540
+    md_tca: 232
+
+- name: Case 6, a pupil of 18 without an entry for full-time school beside homes that have one.
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 40, person_id: 1}
+      pupil: {age: 18, person_id: 2, parent_1_id: 1, is_in_secondary_school: true}
+      college_student: {age: 35, person_id: 3, is_full_time_student: true}
+      other_parent: {age: 40, person_id: 4}
+      other_pupil: {age: 18, person_id: 5, parent_1_id: 4, is_in_secondary_school: true}
+      third_parent: {age: 40, person_id: 6}
+      part_time_pupil: {age: 18, person_id: 7, parent_1_id: 6, is_in_secondary_school: true, is_full_time_student: false}
+    tax_units:
+      first: {members: [parent, pupil]}
+      college: {members: [college_student]}
+      second: {members: [other_parent, other_pupil]}
+      third: {members: [third_parent, part_time_pupil]}
+    spm_units:
+      first: {members: [parent, pupil]}
+      college: {members: [college_student]}
+      second: {members: [other_parent, other_pupil]}
+      third: {members: [third_parent, part_time_pupil]}
+    households:
+      first: {members: [parent, pupil], state_code: MD}
+      college: {members: [college_student], state_code: MD}
+      second: {members: [other_parent, other_pupil], state_code: MD}
+      third: {members: [third_parent, part_time_pupil], state_code: MD}
+  output:
+    # COMAR 07.03.03.07 C(2) keeps the full-time pupil in the unit of two: $575.
+    # Only the pupil entered as part-time leaves it.
+    md_tca_excluded_adult_child: [false, false, false, false, false, false, true]
+    md_tca: [575, 0, 575, 0]
+
+- name: Case 7, wages of a pupil of 18 without an entry for full-time school beside a home that has one.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 43, person_id: 1}
+      child: {age: 5, person_id: 2}
+      pupil: {age: 18, person_id: 3, parent_1_id: 1, is_in_secondary_school: true, employment_income: 7_800}
+      neighbor: {age: 35, person_id: 4, is_full_time_student: false}
+      other_parent: {age: 43, person_id: 5}
+      other_child: {age: 5, person_id: 6}
+      other_pupil: {age: 18, person_id: 7, is_in_secondary_school: true, employment_income: 7_800}
+    tax_units:
+      first: {members: [parent, child, pupil]}
+      neighbor: {members: [neighbor]}
+      second: {members: [other_parent, other_child, other_pupil]}
+    spm_units:
+      first: {members: [parent, child, pupil], is_tanf_enrolled: false}
+      neighbor: {members: [neighbor]}
+      second: {members: [other_parent, other_child, other_pupil], is_tanf_enrolled: false}
+    households:
+      first: {members: [parent, child, pupil], state_code: MD}
+      neighbor: {members: [neighbor], state_code: MD}
+      second: {members: [other_parent, other_child, other_pupil], state_code: MD}
+  output:
+    # COMAR 07.03.03.13 D(1) leaves out "Earned income of a child".
+    md_tca_gross_earned_income: [0, 0, 0, 0, 0, 0, 0]
+    md_tca: [773, 0, 773]
+
+- name: Case 8, a grown child known as a parent by a child count beside a home that enters is_parent.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 43, person_id: 1}
+      son: {age: 10, person_id: 2}
+      daughter: {age: 20, person_id: 3, parent_1_id: 1, own_children_in_household: 1}
+      baby: {age: 1, person_id: 4}
+      neighbor: {age: 30, person_id: 5, is_parent: true}
+      neighbor_child: {age: 5, person_id: 6}
+      other_mother: {age: 43, person_id: 7}
+      other_son: {age: 10, person_id: 8}
+      other_daughter: {age: 20, person_id: 9, parent_1_id: 7, own_children_in_household: 1}
+      other_baby: {age: 1, person_id: 10}
+    tax_units:
+      first: {members: [mother, son, baby]}
+      first_daughter: {members: [daughter]}
+      neighbors: {members: [neighbor, neighbor_child]}
+      second: {members: [other_mother, other_son, other_baby]}
+      second_daughter: {members: [other_daughter]}
+    spm_units:
+      first: {members: [mother, son, daughter, baby]}
+      neighbors: {members: [neighbor, neighbor_child]}
+      second: {members: [other_mother, other_son, other_daughter, other_baby]}
+    households:
+      first: {members: [mother, son, daughter, baby], state_code: MD}
+      neighbors: {members: [neighbor, neighbor_child], state_code: MD}
+      second: {members: [other_mother, other_son, other_daughter, other_baby], state_code: MD}
+  output:
+    # The child count keeps the daughter in, so four people get $926.
+    md_tca_assistance_unit_size: [4, 2, 4]
+    md_tca: [926, 612, 926]
+
+- name: Case 9, a grown child who files with a minor beside a home that enters is_child.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 43, person_id: 1}
+      son: {age: 10, person_id: 2}
+      daughter: {age: 20, person_id: 3, parent_1_id: 1}
+      baby: {age: 1, person_id: 4}
+      neighbor: {age: 30, person_id: 5}
+      neighbor_child: {age: 5, person_id: 6, is_child: true}
+      other_mother: {age: 43, person_id: 7}
+      other_son: {age: 10, person_id: 8}
+      other_daughter: {age: 20, person_id: 9, parent_1_id: 7}
+      other_baby: {age: 1, person_id: 10}
+    tax_units:
+      first: {members: [mother, son]}
+      first_daughter: {members: [daughter, baby]}
+      neighbors: {members: [neighbor, neighbor_child]}
+      second: {members: [other_mother, other_son]}
+      second_daughter: {members: [other_daughter, other_baby]}
+    spm_units:
+      first: {members: [mother, son, daughter, baby]}
+      neighbors: {members: [neighbor, neighbor_child]}
+      second: {members: [other_mother, other_son, other_daughter, other_baby]}
+    households:
+      first: {members: [mother, son, daughter, baby], state_code: MD}
+      neighbors: {members: [neighbor, neighbor_child], state_code: MD}
+      second: {members: [other_mother, other_son, other_daughter, other_baby], state_code: MD}
+  output:
+    # The daughter files with the baby and stays, so four people get $926.
+    md_tca_assistance_unit_size: [4, 2, 4]
+    md_tca: [926, 612, 926]
+
+- name: Case 10, grown children beside a home that enters its head and spouse of the return.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 43, person_id: 1}
+      son: {age: 10, person_id: 2}
+      daughter: {age: 20, person_id: 3, parent_1_id: 1}
+      daughters_husband: {age: 24, person_id: 4}
+      baby: {age: 1, person_id: 5}
+      husband: {age: 50, person_id: 6, is_tax_unit_head: true}
+      wife: {age: 50, person_id: 7, is_tax_unit_spouse: true}
+      parent: {age: 43, person_id: 8}
+      child: {age: 5, person_id: 9}
+      worker: {age: 22, person_id: 10, parent_1_id: 8, employment_income: 3_220}
+    marital_units:
+      mother: {members: [mother]}
+      son: {members: [son]}
+      young_couple: {members: [daughter, daughters_husband]}
+      baby: {members: [baby]}
+      couple: {members: [husband, wife]}
+      parent: {members: [parent]}
+      child: {members: [child]}
+      worker: {members: [worker]}
+    tax_units:
+      first: {members: [mother, son]}
+      young_family: {members: [daughter, daughters_husband, baby]}
+      couple: {members: [husband, wife]}
+      second: {members: [parent, child]}
+      worker: {members: [worker]}
+    spm_units:
+      first: {members: [mother, son, daughter, daughters_husband, baby]}
+      couple: {members: [husband, wife]}
+      second: {members: [parent, child, worker]}
+    households:
+      first: {members: [mother, son, daughter, daughters_husband, baby], state_code: MD}
+      couple: {members: [husband, wife], state_code: MD}
+      second: {members: [parent, child, worker], state_code: MD}
+  output:
+    # The daughter who files with a baby stays and the worker who files alone
+    # leaves, as they do without the couple's entries. Five people get $1,074.
+    md_tca_excluded_adult_child: [false, false, false, false, false, false, false, false, false, true]
+    md_tca: [1_074, 0, 612]
+
+- name: Case 11, a grown child who files with a minor beside a home that enters is_tax_unit_head_or_spouse.
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 43, person_id: 1}
+      son: {age: 10, person_id: 2}
+      daughter: {age: 20, person_id: 3, parent_1_id: 1}
+      baby: {age: 1, person_id: 4}
+      neighbor: {age: 35, person_id: 5, is_tax_unit_head_or_spouse: true}
+    tax_units:
+      family: {members: [mother, son]}
+      separate: {members: [daughter, baby]}
+      neighbor: {members: [neighbor]}
+    spm_units:
+      unit: {members: [mother, son, daughter, baby]}
+      neighbor: {members: [neighbor]}
+    households:
+      home: {members: [mother, son, daughter, baby], state_code: MD}
+      neighbor: {members: [neighbor], state_code: MD}
+  output:
+    md_tca_assistance_unit_size: [4, 1]
+    md_tca: [926, 0]
+
+- name: Case 12, care of a grown child outside the unit beside a home that enters is_adult.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 43, person_id: 1, employment_income: 10_400, monthly_hours_worked: 100}
+      child: {age: 5, person_id: 2}
+      adult:
+        age: 22
+        person_id: 3
+        parent_1_id: 1
+        meets_ssi_disability_criteria: true
+        is_incapable_of_self_care: true
+        care_expenses: 3_600
+      neighbor: {age: 35, person_id: 4, is_adult: true}
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [adult]}
+      neighbor: {members: [neighbor]}
+    spm_units:
+      unit: {members: [parent, child, adult], is_tanf_enrolled: false}
+      neighbor: {members: [neighbor]}
+    households:
+      home: {members: [parent, child, adult], state_code: MD}
+      neighbor: {members: [neighbor], state_code: MD}
+  output:
+    # The child and the adult each raise the cap by $200, so all $300 a month
+    # comes off: $612 - ($800 * 60% - $300).
+    md_tca_excluded_adult_child: [false, false, true, false]
+    md_tca_childcare_deduction: [300, 0]
+    md_tca: [432, 0]
+
+- name: Case 13, grandparent with a grown parent and a three-year-old.
+  period: 2026-01
+  input:
+    people:
+      grandparent: {age: 47, person_id: 1}
+      parent: {age: 23, person_id: 2, parent_1_id: 1}
+      child: {age: 3, person_id: 3, parent_1_id: 2}
+    households:
+      home: {members: [grandparent, parent, child], state_code: MD}
+  output:
+    # Manual 302 and IM 26-13: two members, $612 x 12 = $7,344.
+    md_tca_excluded_adult_child: [true, false, false]
+    md_tca_assistance_unit_size: 2
+    md_tca: 612
+
+- name: Case 14, grandparent with an unresolved grandchild link.
+  period: 2026-01
+  input:
+    people:
+      grandparent: {age: 47, person_id: 1}
+      parent: {age: 23, person_id: 2, parent_1_id: 1, own_children_in_household: 1}
+      child: {age: 3, person_id: 3, parent_1_id: 99}
+    households:
+      home: {members: [grandparent, parent, child], state_code: MD}
+  output:
+    # A count cannot establish the second link. Keep $773 for three.
+    md_tca: 773
+
+- name: Case 15, grandparent beside another with an unmatched child count.
+  period: 2026-01
+  input:
+    people:
+      g: {age: 47, person_id: 1}
+      p: {age: 23, person_id: 2, parent_1_id: 1}
+      c: {age: 3, person_id: 3, parent_1_id: 2}
+      other_g: {age: 47, person_id: 4, own_children_in_household: 2}
+      other_p: {age: 23, person_id: 5, parent_1_id: 4}
+      other_c: {age: 3, person_id: 6, parent_1_id: 5}
+    tax_units:
+      first: {members: [g, p, c]}
+      second: {members: [other_g, other_p, other_c]}
+    spm_units:
+      first: {members: [g, p, c]}
+      second: {members: [other_g, other_p, other_c]}
+    households:
+      first: {members: [g, p, c], state_code: MD}
+      second: {members: [other_g, other_p, other_c], state_code: MD}
+  output:
+    # Two get $612. Only the second home reports another child, keeping $773.
+    md_tca: [612, 773]
+
+- name: Case 16, grandparent with an unmatched count first and a linked family second.
+  period: 2026-01
+  input:
+    people:
+      other_g: {age: 47, person_id: 4, own_children_in_household: 2}
+      other_p: {age: 23, person_id: 5, parent_1_id: 4}
+      other_c: {age: 3, person_id: 6, parent_1_id: 5}
+      g: {age: 47, person_id: 1}
+      p: {age: 23, person_id: 2, parent_2_id: 1}
+      c: {age: 3, person_id: 3, parent_2_id: 2}
+    tax_units:
+      first: {members: [other_g, other_p, other_c]}
+      second: {members: [g, p, c]}
+    spm_units:
+      first: {members: [other_g, other_p, other_c]}
+      second: {members: [g, p, c]}
+    households:
+      first: {members: [other_g, other_p, other_c], state_code: MD}
+      second: {members: [g, p, c], state_code: MD}
+  output:
+    # Three get $773. Parent IDs in the second slot still give two $612.
+    md_tca: [773, 612]
+
+- name: Case 17, grandparent with unearned income and a grown parent.
+  period: 2026-01
+  input:
+    people:
+      grandparent: {age: 47, person_id: 1, tanf_gross_unearned_income: 200}
+      parent: {age: 23, person_id: 2, parent_1_id: 1}
+      child: {age: 3, person_id: 3, parent_1_id: 2}
+    households:
+      home: {members: [grandparent, parent, child], state_code: MD}
+  output:
+    # The grandparent's $200 is outside the unit. $612 - $0 = $612.
+    md_tca_countable_unearned_income: 0.0000
+    md_tca: 612

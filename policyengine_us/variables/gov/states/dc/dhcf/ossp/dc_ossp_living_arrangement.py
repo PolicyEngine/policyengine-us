@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ssa.ssi.eligibility.status.ssi_federal_living_arrangement import (
-    SSIFederalLivingArrangement,
+from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
+    in_medicaid_facility,
 )
 
 
@@ -25,10 +25,7 @@ class dc_ossp_living_arrangement(Variable):
     )
 
     def formula(person, period, parameters):
-        federal_la = person("ssi_federal_living_arrangement", period)
-        in_medical_facility = (
-            federal_la == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY
-        )
+        in_medical_facility = in_medicaid_facility(person, period)
         in_afc = person("dc_ossp_in_adult_foster_care", period)
         facility_size = person("dc_ossp_facility_size", period)
         p = parameters(period).gov.states.dc.dhcf.ossp

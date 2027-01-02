@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_is_married,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_parental_deeming_child import (
+    entered_18_earlier,
+)
 from policyengine_us.variables.gov.states.nh.dhhs.ssp._nh_anb_child import (
     nh_anb_child,
 )
@@ -34,5 +37,7 @@ class nh_ssp_ineligible_child(Variable):
             & person("is_in_secondary_school", year)
             & (age < p.secondary_student_age_limit)
         )
-        in_scope = (age < p.age_limit) | secondary_student
+        under_limit = age < p.age_limit
+        under_limit = under_limit & ~entered_18_earlier(person, period, under_limit)
+        in_scope = under_limit | secondary_student
         return in_scope & ~_ssi_is_married(person, year) & ~nh_anb_child(person, period)

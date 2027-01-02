@@ -206,3 +206,120 @@
         state_code: DE
   output:
     de_elderly_or_disabled_income_exclusion_joint: [2_000, 0]
+
+- name: Total disability answer is no for a disabled single filer at the income limit
+  period: 2023
+  input:
+    state_code: DE
+    age: 42
+    taxable_interest_income: 10_000
+    is_disabled: true
+    is_permanently_and_totally_disabled: false
+  output:
+    # Line 11 fails. Tax = 3,000 * .022 + 1,750 * .039 - 110.
+    de_elderly_or_disabled_income_exclusion_joint: 0.0000
+    de_agi_joint: 10_000.0000
+    de_taxable_income_joint: 6_750.0000
+    de_income_tax: 24.2500
+
+- name: Total disability answer is yes for a single filer without general disability input
+  period: 2023
+  input:
+    state_code: DE
+    age: 42
+    taxable_interest_income: 8_000
+    is_permanently_and_totally_disabled: true
+  output:
+    # Section 1106(b)(2) gives 2,000, leaving 8,000 - 2,000.
+    de_elderly_or_disabled_income_exclusion_joint: 2_000.0000
+    de_agi_joint: 6_000.0000
+
+- name: Total disability answer is no then omitted for unrelated disabled single filers
+  period: 2023
+  input:
+    people:
+      no_answered: {age: 42, taxable_interest_income: 8_000, is_disabled: true, is_permanently_and_totally_disabled: false}
+      omitted: {age: 42, taxable_interest_income: 8_000, is_disabled: true}
+      yes_answered: {age: 42, taxable_interest_income: 8_000, is_permanently_and_totally_disabled: true}
+    tax_units:
+      first: {members: [no_answered]}
+      second: {members: [omitted]}
+      third: {members: [yes_answered]}
+    households:
+      first: {members: [no_answered], state_code: DE}
+      second: {members: [omitted], state_code: DE}
+      third: {members: [yes_answered], state_code: DE}
+  output:
+    # 8,000 less zero for no, 2,000 for the proxy and 2,000 for yes.
+    de_elderly_or_disabled_income_exclusion_joint: [0.0000, 2_000.0000, 2_000.0000]
+    de_agi_joint: [8_000.0000, 6_000.0000, 6_000.0000]
+
+- name: Total disability answer is yes then omitted then no for unrelated single filers
+  period: 2023
+  input:
+    people:
+      yes_answered: {age: 42, taxable_interest_income: 8_000, is_permanently_and_totally_disabled: true}
+      omitted: {age: 42, taxable_interest_income: 8_000, is_disabled: true}
+      no_answered: {age: 42, taxable_interest_income: 8_000, is_disabled: true, is_permanently_and_totally_disabled: false}
+    tax_units:
+      first: {members: [yes_answered]}
+      second: {members: [omitted]}
+      third: {members: [no_answered]}
+    households:
+      first: {members: [yes_answered], state_code: DE}
+      second: {members: [omitted], state_code: DE}
+      third: {members: [no_answered], state_code: DE}
+  output:
+    # Reversing the rows reverses the exclusions and 8,000 less each exclusion.
+    de_elderly_or_disabled_income_exclusion_joint: [2_000.0000, 2_000.0000, 0.0000]
+    de_agi_joint: [6_000.0000, 6_000.0000, 8_000.0000]
+
+- name: Total disability answer is no then omitted then yes for younger spouses
+  period: 2023
+  input:
+    people:
+      a: {age: 65}
+      b: {age: 42, is_disabled: true, is_permanently_and_totally_disabled: false}
+      c: {age: 65}
+      d: {age: 42, is_disabled: true}
+      e: {age: 65}
+      f: {age: 42, is_permanently_and_totally_disabled: true}
+      single: {age: 42, taxable_interest_income: 10_000, is_disabled: true, is_permanently_and_totally_disabled: false}
+    tax_units:
+      first: {members: [a, b], filing_status: JOINT}
+      second: {members: [c, d], filing_status: JOINT}
+      third: {members: [e, f], filing_status: JOINT}
+      fourth: {members: [single]}
+    households:
+      first: {members: [a, b], state_code: DE}
+      second: {members: [c, d], state_code: DE}
+      third: {members: [e, f], state_code: DE}
+      fourth: {members: [single], state_code: DE}
+  output:
+    # Both spouses must qualify for 4,000 / 2 each. The single filer fails line 11.
+    de_elderly_or_disabled_income_exclusion_joint: [0.0000, 0.0000, 2_000.0000, 2_000.0000, 2_000.0000, 2_000.0000, 0.0000]
+
+- name: Total disability answer is yes then omitted then no for younger spouses
+  period: 2023
+  input:
+    people:
+      single: {age: 42, taxable_interest_income: 10_000, is_disabled: true, is_permanently_and_totally_disabled: false}
+      e: {age: 65}
+      f: {age: 42, is_permanently_and_totally_disabled: true}
+      c: {age: 65}
+      d: {age: 42, is_disabled: true}
+      a: {age: 65}
+      b: {age: 42, is_disabled: true, is_permanently_and_totally_disabled: false}
+    tax_units:
+      first: {members: [single]}
+      second: {members: [e, f], filing_status: JOINT}
+      third: {members: [c, d], filing_status: JOINT}
+      fourth: {members: [a, b], filing_status: JOINT}
+    households:
+      first: {members: [single], state_code: DE}
+      second: {members: [e, f], state_code: DE}
+      third: {members: [c, d], state_code: DE}
+      fourth: {members: [a, b], state_code: DE}
+  output:
+    # The single filer gets zero. Only the first two couples get 4,000 / 2 each.
+    de_elderly_or_disabled_income_exclusion_joint: [0.0000, 2_000.0000, 2_000.0000, 2_000.0000, 2_000.0000, 0.0000, 0.0000]

@@ -1,0 +1,952 @@
+# 20 CFR 416.414(b)(3) counts "each individual's own countable income" in a
+# month that one spouse spends in care. In 2026 a resident on SSI gets
+# $132 - $30 = $102 and a spouse alone at home $1,055 - ($994 - $20) = $81.
+- name: One spouse is in care from January to November and has a pension of $2,000 a month
+  period: 2026
+  input:
+    people:
+      resident: &until_november
+        age: 73
+        social_security_retirement: 24_000
+        is_in_medicaid_facility: &november
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: false
+      spouse: &no_income {age: 73}
+    marital_units: &pair
+      pair: {members: [resident, spouse]}
+    tax_units: *pair
+    spm_units: *pair
+    households: &pair_home
+      home: {members: [resident, spouse], state_code: MN}
+  output:
+    # The resident's $1,980 is above $132. The spouse gets 11 x $81.
+    # In December the couple's $1,980 is above $1,582.
+    mn_msa: 891
+
+- name: The spouse at home has one cent less than SSI's limit
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: &all_year {age: 73, is_in_medicaid_facility: true}
+      spouse: {age: 73, social_security_retirement: 12_167.88}
+    marital_units: *pair
+    tax_units: *pair
+    spm_units: *pair
+    households: *pair_home
+  output:
+    # $1,013.99 - $20 = $993.99 < $994, so $1,055 - ($994 - $20).
+    mn_msa_person: [102, 81]
+
+- name: The spouse at home reaches SSI's limit
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: *all_year
+      spouse: {age: 73, social_security_retirement: 12_168}
+    marital_units: *pair
+    tax_units: *pair
+    spm_units: *pair
+    households: *pair_home
+  output:
+    # $1,014 - $20 = $994, no SSI, so $1,055 - $994.
+    mn_msa_person: [102, 61]
+
+- name: The spouse at home has a pension of $2,000 a month in 2023
+  period: 2023
+  input:
+    people:
+      resident: *all_year
+      spouse: {age: 73, social_security_retirement: 24_000}
+    marital_units: *pair
+    tax_units: *pair
+    spm_units: *pair
+    households: *pair_home
+  output:
+    mn_msa: 1_092  # 12 x ($121 - $30), and $1,980 is above the spouse's need
+
+- name: A younger spouse at home earns $3,200 a month
+  period: 2026
+  input:
+    people:
+      resident: *all_year
+      spouse: {age: 62, is_disabled: false, employment_income: 38_400}
+    marital_units: *pair
+    tax_units: *pair
+    spm_units: *pair
+    households: *pair_home
+  output:
+    mn_msa: 1_224  # 12 x $102
+
+- name: A younger spouse at home receives $3,000 a month of Social Security
+  period: 2026
+  input:
+    people:
+      resident: *all_year
+      spouse: {age: 62, is_disabled: false, social_security_retirement: 36_000}
+    marital_units: *pair
+    tax_units: *pair
+    spm_units: *pair
+    households: *pair_home
+  output:
+    # None of it counts in the gross income test (limit 3 x $994 = $2,982).
+    mn_msa: 1_224  # 12 x $102
+
+- name: A roommate of a younger spouse doesn't hold up the resident's aid
+  period: 2026
+  input:
+    people:
+      resident: {age: 73, is_in_medicaid_facility: *november}
+      spouse: {age: 62, is_disabled: false}
+      roommate: {age: 40, employment_income: 35_000}
+    marital_units: &with_roommate
+      pair: {members: [resident, spouse]}
+      roommate: {members: [roommate]}
+    tax_units: *with_roommate
+    spm_units: *with_roommate
+    households:
+      home: {members: [resident, spouse, roommate], state_code: MN}
+  output:
+    mn_msa: [1_203, 0]  # 11 x $102 + $81 at home in December
+
+- name: A certified stay from February to April keeps the home amount
+  period: 2026
+  input:
+    state_code: MN
+    age: 73
+    is_in_medicaid_facility: &spring {2026-02: true, 2026-03: true, 2026-04: true, 2026-05: false}
+    ssi_temporary_institutionalization_applies: *spring
+  output:
+    mn_msa: 972  # 12 x $81
+
+- name: The same stay without the certificate
+  period: 2026
+  input:
+    state_code: MN
+    age: 73
+    is_in_medicaid_facility: *spring
+  output:
+    mn_msa: 1_035  # 9 x $81 + 3 x $102
+
+- name: A neighbor's entry from February leaves the months in care intact
+  period: 2026
+  input:
+    people:
+      resident: &with_child {age: 73, is_in_medicaid_facility: *november}
+      child: &child {age: 40}
+      neighbor: &neighbor {age: 74, mn_msa_living_arrangement: {2026-02: INDIVIDUAL_LIVING_ALONE}}
+    marital_units: &three
+      resident: {members: [resident]}
+      child: {members: [child]}
+      neighbor: {members: [neighbor]}
+    tax_units: *three
+    spm_units:
+      family: {members: [resident, child]}
+      neighbor: {members: [neighbor]}
+    households:
+      home: {members: [resident, child], state_code: MN}
+      next_door: {members: [neighbor], state_code: MN}
+  output:
+    # 11 x $102, as without the neighbor. In December the resident lives with
+    # the child, and $755.33 is below $994 - $20.
+    mn_msa: [1_122, 972]
+
+- name: A neighbor ahead of the family enters an arrangement from February
+  period: 2026
+  input:
+    people:
+      neighbor: *neighbor
+      resident: *with_child
+      child: *child
+    marital_units:
+      neighbor: {members: [neighbor]}
+      resident: {members: [resident]}
+      child: {members: [child]}
+    tax_units:
+      neighbor: {members: [neighbor]}
+      resident: {members: [resident]}
+      child: {members: [child]}
+    spm_units:
+      neighbor: {members: [neighbor]}
+      family: {members: [resident, child]}
+    households:
+      next_door: {members: [neighbor], state_code: MN}
+      home: {members: [resident, child], state_code: MN}
+  output:
+    mn_msa: [972, 1_122]
+
+- name: A stay in one couple leaves another couple's aid alone
+  period: 2026
+  input:
+    people:
+      resident: *until_november
+      spouse: *no_income
+      a: *no_income
+      b: *no_income
+    marital_units: &couples
+      apart: {members: [resident, spouse]}
+      together: {members: [a, b]}
+    tax_units: *couples
+    spm_units: *couples
+    households:
+      apart: {members: [resident, spouse], state_code: MN}
+      together: {members: [a, b], state_code: MN}
+  output:
+    # 11 x $81, and 12 x ($1,582 - ($1,491 - $20)) for the couple at home.
+    mn_msa: [891, 1_332]
+
+- name: The couple at home comes first
+  period: 2026
+  input:
+    people:
+      a: *no_income
+      b: *no_income
+      resident: *until_november
+      spouse: *no_income
+    marital_units: &reversed
+      together: {members: [a, b]}
+      apart: {members: [resident, spouse]}
+    tax_units: *reversed
+    spm_units: *reversed
+    households:
+      together: {members: [a, b], state_code: MN}
+      apart: {members: [resident, spouse], state_code: MN}
+  output:
+    mn_msa: [1_332, 891]
+
+- name: Only the resident's entry names the stay, and the spouse at home has a pension of $765.50 a month
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: &entered_stay {age: 73, mn_msa_living_arrangement: MEDICAID_FACILITY}
+      spouse: {age: 73, social_security_retirement: 9_186}
+    marital_units: *pair
+    tax_units: *pair
+    spm_units: *pair
+    households: *pair_home
+  output:
+    # The spouse alone at home is on the rate for one person: $81, not $309.50.
+    mn_msa: 183
+
+- name: Only the resident's entry names the stay, and neither spouse has income
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: *entered_stay
+      spouse: *no_income
+    marital_units: *pair
+    tax_units: *pair
+    spm_units: *pair
+    households: *pair_home
+  output:
+    mn_msa: 183
+
+- name: With only the resident's entry, the spouse at home has one cent less than SSI's limit
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: *entered_stay
+      spouse: {age: 73, social_security_retirement: 12_167.88}
+    marital_units: *pair
+    tax_units: *pair
+    spm_units: *pair
+    households: *pair_home
+  output:
+    mn_msa_person: [102, 81]
+
+- name: With only the resident's entry, the spouse at home reaches SSI's limit
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: *entered_stay
+      spouse: {age: 73, social_security_retirement: 12_168}
+    marital_units: *pair
+    tax_units: *pair
+    spm_units: *pair
+    households: *pair_home
+  output:
+    mn_msa_person: [102, 61]
+
+- name: Only the resident's entry names the stay, and both spouses have pensions
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: &pension_500 {age: 73, mn_msa_living_arrangement: MEDICAID_FACILITY, social_security_retirement: 6_000}
+      spouse: &pension_800 {age: 73, social_security_retirement: 9_600}
+    marital_units: *pair
+    tax_units: *pair
+    spm_units: *pair
+    households: *pair_home
+  output:
+    # The resident's $480 is above $132. The spouse's $780 is below $994.
+    mn_msa: 81
+
+- name: A neighbor's entry leaves the spouse at home on the rate for one person
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: &stay_500 {age: 73, is_in_medicaid_facility: true, social_security_retirement: 6_000}
+      spouse: *pension_800
+      neighbor: &lives_alone {age: 73, mn_msa_living_arrangement: INDIVIDUAL_LIVING_ALONE}
+    marital_units: &pair_and_neighbor
+      pair: {members: [resident, spouse]}
+      neighbor: {members: [neighbor]}
+    tax_units: *pair_and_neighbor
+    spm_units: *pair_and_neighbor
+    households:
+      home: {members: [resident, spouse], state_code: MN}
+      next_door: {members: [neighbor], state_code: MN}
+  output:
+    mn_msa: [81, 81]
+
+- name: The neighbor with the entry comes first
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      neighbor: *lives_alone
+      resident: *stay_500
+      spouse: *pension_800
+    marital_units: &neighbor_and_pair
+      neighbor: {members: [neighbor]}
+      pair: {members: [resident, spouse]}
+    tax_units: *neighbor_and_pair
+    spm_units: *neighbor_and_pair
+    households:
+      next_door: {members: [neighbor], state_code: MN}
+      home: {members: [resident, spouse], state_code: MN}
+  output:
+    mn_msa: [81, 81]
+
+- name: The resident's farm loss doesn't lower the wages of the spouse at home
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: {age: 73, is_in_medicaid_facility: true, farm_operations_income: -24_000}
+      spouse: {age: 73, employment_income: 28_800}
+    marital_units: *pair
+    tax_units: *pair
+    spm_units: *pair
+    households: *pair_home
+  output:
+    # ($2,400 - $85) / 2 = $1,157.50 is above $1,055.
+    mn_msa_person: [102, 0]
+
+- name: A farm loss of the spouse at home doesn't lower the resident's wages
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: {age: 73, is_in_medicaid_facility: true, employment_income: 2_400}
+      spouse: {age: 62, is_disabled: false, farm_operations_income: -6_000}
+    marital_units: *pair
+    tax_units: *pair
+    spm_units: *pair
+    households: *pair_home
+  output:
+    # $132 - ($200 - $85) / 2.
+    mn_msa_person: [74.50, 0]
+
+- name: An adult child at home leaves the spouse of a resident on SSI's rate for one person
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: *entered_stay
+      spouse: *no_income
+      child: {age: 40}
+    marital_units: &pair_and_child
+      pair: {members: [resident, spouse]}
+      child: {members: [child]}
+    tax_units: *pair_and_child
+    spm_units: &one_kitchen
+      family: {members: [resident, spouse, child]}
+    households:
+      home: {members: [resident, spouse, child], state_code: MN}
+  output:
+    # The spouse eats with the child, so they live with others: $755.33 is
+    # below $994 - $20.
+    mn_msa_person: [102, 0, 0]
+
+- name: The same family beside a neighbor's entry
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: &flag_only {age: 73, is_in_medicaid_facility: true}
+      spouse: *no_income
+      child: &adult_child {age: 40}
+      neighbor: *lives_alone
+    marital_units: &family_first
+      pair: {members: [resident, spouse]}
+      child: {members: [child]}
+      neighbor: {members: [neighbor]}
+    tax_units: *family_first
+    spm_units:
+      family: {members: [resident, spouse, child]}
+      neighbor: {members: [neighbor]}
+    households:
+      home: {members: [resident, spouse, child], state_code: MN}
+      next_door: {members: [neighbor], state_code: MN}
+  output:
+    # As without the neighbor: $102 for the resident, $0 for the spouse.
+    mn_msa: [102, 81]
+
+- name: The neighbor comes before the family with an adult child
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      neighbor: *lives_alone
+      resident: *flag_only
+      spouse: *no_income
+      child: *adult_child
+    marital_units: &family_second
+      neighbor: {members: [neighbor]}
+      pair: {members: [resident, spouse]}
+      child: {members: [child]}
+    tax_units: *family_second
+    spm_units:
+      neighbor: {members: [neighbor]}
+      family: {members: [resident, spouse, child]}
+    households:
+      next_door: {members: [neighbor], state_code: MN}
+      home: {members: [resident, spouse, child], state_code: MN}
+  output:
+    mn_msa: [81, 102]
+
+- name: A resident with a small pension, and a spouse at home with an adult child and $1,030 a month
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: {age: 73, mn_msa_living_arrangement: MEDICAID_FACILITY, social_security_retirement: 2_400}
+      spouse: {age: 73, social_security_retirement: 12_360}
+      child: *adult_child
+    marital_units: *pair_and_child
+    tax_units: *pair_and_child
+    spm_units: *one_kitchen
+    households: &family_home
+      home: {members: [resident, spouse, child], state_code: MN}
+  output:
+    # $200 - $20 is above $132, and $1,030 - $20 is above $755.33.
+    mn_msa_person: [0, 0, 0]
+
+- name: The spouse at home with an adult child reaches SSI's limit
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: *entered_stay
+      spouse: {age: 73, social_security_retirement: 12_168}
+      child: *adult_child
+    marital_units: *pair_and_child
+    tax_units: *pair_and_child
+    spm_units: *one_kitchen
+    households: *family_home
+  output:
+    # $1,014 - $20 is above $755.33.
+    mn_msa_person: [102, 0, 0]
+
+- name: A neighbor's entry leaves the resident whose spouse lives with an adult child their aid
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: *flag_only
+      spouse: &pension_200 {age: 73, social_security_retirement: 2_400}
+      child: *adult_child
+      neighbor: *lives_alone
+    marital_units: *family_first
+    tax_units: *family_first
+    spm_units:
+      family: {members: [resident, spouse, child]}
+      neighbor: {members: [neighbor]}
+    households:
+      home: {members: [resident, spouse, child], state_code: MN}
+      next_door: {members: [neighbor], state_code: MN}
+  output:
+    mn_msa: [102, 81]
+
+- name: The neighbor with the entry comes before the resident whose spouse lives with an adult child
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      neighbor: *lives_alone
+      resident: *flag_only
+      spouse: *pension_200
+      child: *adult_child
+    marital_units: *family_second
+    tax_units: *family_second
+    spm_units:
+      neighbor: {members: [neighbor]}
+      family: {members: [resident, spouse, child]}
+    households:
+      next_door: {members: [neighbor], state_code: MN}
+      home: {members: [resident, spouse, child], state_code: MN}
+  output:
+    mn_msa: [81, 102]
+
+- name: The spouse at home with an adult child is approved for a Housing Support plan
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: *entered_stay
+      spouse: {age: 73, social_security_retirement: 3_600, mn_msa_housing_support_plan_approved: true}
+      child: *adult_child
+    marital_units: *pair_and_child
+    tax_units: *pair_and_child
+    spm_units: *one_kitchen
+    households: *family_home
+  output:
+    # The plan gives the standard for living alone: $1,055 - ($994 - $20).
+    mn_msa_person: [102, 81, 0]
+
+- name: A roommate in an SPM unit of their own leaves the home of the spouse unsettled
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: *entered_stay
+      spouse: *no_income
+      child: *adult_child
+    marital_units: *pair_and_child
+    tax_units: *pair_and_child
+    spm_units: *pair_and_child
+    households: *family_home
+  output:
+    # The spouse can have a separate household there, which pays $81.
+    mn_msa_person: [102, 81, 0]
+
+- name: The spouse is alone at home while the resident and their blind child are both in care
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: *entered_stay
+      spouse: *no_income
+      child: {age: 40, is_blind: true, mn_msa_living_arrangement: MEDICAID_FACILITY}
+    marital_units: *pair_and_child
+    tax_units: *pair_and_child
+    spm_units: *one_kitchen
+    households: *family_home
+  output:
+    mn_msa_person: [102, 81, 102]
+
+- name: A neighbor's entry leaves the months before a December admission alone
+  period: 2026
+  input:
+    people:
+      resident: &december {age: 73, is_in_medicaid_facility: {2026-12: true}}
+      spouse: *no_income
+      child: *adult_child
+      neighbor: *lives_alone
+    marital_units: *family_first
+    tax_units: *family_first
+    spm_units: &family_then_neighbor
+      family: {members: [resident, spouse, child]}
+      neighbor: {members: [neighbor]}
+    households: &family_home_then_next_door
+      home: {members: [resident, spouse, child], state_code: MN}
+      next_door: {members: [neighbor], state_code: MN}
+  output:
+    # At home the couple lives with others, and $1,058 is below $1,491 - $20.
+    mn_msa: [102, 972]
+
+- name: The neighbor comes before the family with a December admission
+  period: 2026
+  input:
+    people:
+      neighbor: *lives_alone
+      resident: *december
+      spouse: *no_income
+      child: *adult_child
+    marital_units: *family_second
+    tax_units: *family_second
+    spm_units:
+      neighbor: {members: [neighbor]}
+      family: {members: [resident, spouse, child]}
+    households:
+      next_door: {members: [neighbor], state_code: MN}
+      home: {members: [resident, spouse, child], state_code: MN}
+  output:
+    mn_msa: [972, 102]
+
+- name: A couple alone at home until a December admission, beside a neighbor's entry
+  period: 2026
+  input:
+    people:
+      resident: *december
+      spouse: *no_income
+      neighbor: *lives_alone
+    marital_units: *pair_and_neighbor
+    tax_units: *pair_and_neighbor
+    spm_units: *pair_and_neighbor
+    households:
+      home: {members: [resident, spouse], state_code: MN}
+      next_door: {members: [neighbor], state_code: MN}
+  output:
+    # 11 x ($1,582 - ($1,491 - $20)) + $102 + $81
+    mn_msa: [1_404, 972]
+
+- name: A blind child at home doesn't hold up the resident beside a neighbor's entry
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: *flag_only
+      spouse: *pension_200
+      child: {age: 40, is_blind: true}
+      neighbor: *lives_alone
+    marital_units: *family_first
+    tax_units: *family_first
+    spm_units: *family_then_neighbor
+    households: *family_home_then_next_door
+  output:
+    # The spouse and the child live with each other: $755.33 each.
+    mn_msa: [102, 81]
+
+# In the year of a stay an entered arrangement counts until the next one for the
+# same person or couple. In 2026 a couple at home alone gets $1,582 - ($1,491 - $20) = $111.
+- name: A neighbor's entry from February doesn't end a stay entered from January to November
+  period: 2026
+  input:
+    people:
+      resident: &entered_discharge
+        age: 73
+        mn_msa_living_arrangement: {2026-01: MEDICAID_FACILITY, 2026-12: INDIVIDUAL_LIVING_WITH_OTHERS}
+      child: *child
+      neighbor: *neighbor
+    marital_units: *three
+    tax_units: *three
+    spm_units:
+      family: {members: [resident, child]}
+      neighbor: {members: [neighbor]}
+    households:
+      home: {members: [resident, child], state_code: MN}
+      next_door: {members: [neighbor], state_code: MN}
+  output:
+    mn_msa: [1_122, 972]  # 11 x $102, as without the neighbor
+
+- name: The neighbor comes before the resident with an entered stay
+  period: 2026
+  input:
+    people:
+      neighbor: *neighbor
+      resident: *entered_discharge
+      child: *child
+    marital_units: &neighbor_first
+      neighbor: {members: [neighbor]}
+      resident: {members: [resident]}
+      child: {members: [child]}
+    tax_units: *neighbor_first
+    spm_units:
+      neighbor: {members: [neighbor]}
+      family: {members: [resident, child]}
+    households:
+      next_door: {members: [neighbor], state_code: MN}
+      home: {members: [resident, child], state_code: MN}
+  output:
+    mn_msa: [972, 1_122]
+
+- name: A month in care ends the couple arrangement entered in January for both spouses
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: &february {age: 73, social_security_retirement: 480, is_in_medicaid_facility: {2026-02: true, 2026-03: false}}
+      spouse: &entered_couple {age: 73, social_security_retirement: 9_600, mn_msa_living_arrangement: {2026-01: COUPLE_LIVING_ALONE}}
+    marital_units: *pair
+    tax_units: *pair
+    spm_units: *pair
+    households: *pair_home
+  output:
+    # In February each on their own income: $102 and $81.
+    mn_msa: {2026-01: 111, 2026-02: 183, 2026-03: 111}
+
+- name: The same couple beside a neighbor's entry from February
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: *february
+      spouse: *entered_couple
+      neighbor: *neighbor
+    marital_units: *pair_and_neighbor
+    tax_units: *pair_and_neighbor
+    spm_units: *pair_and_neighbor
+    households: &pair_then_next_door
+      home: {members: [resident, spouse], state_code: MN}
+      next_door: {members: [neighbor], state_code: MN}
+  output:
+    mn_msa: {2026-01: [111, 81], 2026-02: [183, 81], 2026-03: [111, 81]}
+
+- name: The neighbor comes before the couple with an entered arrangement
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      neighbor: *neighbor
+      resident: *february
+      spouse: *entered_couple
+    marital_units: *neighbor_and_pair
+    tax_units: *neighbor_and_pair
+    spm_units: *neighbor_and_pair
+    households: &next_door_then_pair
+      next_door: {members: [neighbor], state_code: MN}
+      home: {members: [resident, spouse], state_code: MN}
+  output:
+    mn_msa: {2026-01: [81, 111], 2026-02: [81, 183], 2026-03: [81, 111]}
+
+- name: The spouse of a couple entered as living with others stays on that standard during the stay
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: {age: 73, is_in_medicaid_facility: {2026-02: true}, mn_msa_living_arrangement: {2026-01: COUPLE_LIVING_WITH_OTHERS}}
+      spouse: {age: 73, mn_msa_living_arrangement: {2026-01: COUPLE_LIVING_WITH_OTHERS}}
+      child: *adult_child
+    marital_units: *pair_and_child
+    tax_units: *pair_and_child
+    spm_units: *pair_and_child
+    households: *family_home
+  output:
+    mn_msa_person: {2026-02: [102, 0, 0]}  # $755.33 is below $994 - $20
+
+- name: A stay ends the protected arrangement of a couple from before 1994, too
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: {age: 73, is_in_medicaid_facility: {2026-02: true}, mn_msa_living_arrangement: {2026-01: COUPLE_LIVING_ALONE_PRE_1994}}
+      spouse: {age: 73, mn_msa_living_arrangement: {2026-01: COUPLE_LIVING_ALONE_PRE_1994}}
+    marital_units: *pair
+    tax_units: *pair
+    spm_units: *pair
+    households: *pair_home
+  output:
+    mn_msa_person: {2026-02: [102, 81]}
+
+- name: The couple arrangement entered for one spouse on discharge counts for both
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: {age: 73, mn_msa_living_arrangement: {2026-02: MEDICAID_FACILITY, 2026-06: COUPLE_LIVING_ALONE}}
+      spouse: {age: 73, mn_msa_living_arrangement: {2026-02: INDIVIDUAL_LIVING_ALONE}}
+    marital_units: *pair
+    tax_units: *pair
+    spm_units: *pair
+    households: *pair_home
+  output:
+    mn_msa: {2026-05: 183, 2026-06: 111}
+
+- name: A neighbor's entry from February leaves a couple on their entered standard before a stay
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: &roommates_since_january {age: 73, is_in_medicaid_facility: {2026-12: true}, mn_msa_living_arrangement: {2026-01: COUPLE_LIVING_WITH_OTHERS}}
+      spouse: &others_since_january {age: 73, mn_msa_living_arrangement: {2026-01: COUPLE_LIVING_WITH_OTHERS}}
+      neighbor: *neighbor
+    marital_units: *pair_and_neighbor
+    tax_units: *pair_and_neighbor
+    spm_units: *pair_and_neighbor
+    households: *pair_then_next_door
+  output:
+    # $1,058 is below $1,491 - $20. In December the resident gets $102.
+    mn_msa: {2026-02: [0, 81], 2026-12: [102, 81]}
+
+- name: The neighbor comes before the couple with a stay in December
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      neighbor: *neighbor
+      resident: *roommates_since_january
+      spouse: *others_since_january
+    marital_units: *neighbor_and_pair
+    tax_units: *neighbor_and_pair
+    spm_units: *neighbor_and_pair
+    households: *next_door_then_pair
+  output:
+    mn_msa: {2026-02: [81, 0], 2026-12: [81, 102]}
+
+- name: The newer of a person's own two entries counts beside a neighbor's later one
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 73, is_in_medicaid_facility: {2026-12: true}, mn_msa_living_arrangement: {2026-01: INDIVIDUAL_LIVING_ALONE, 2026-03: INDIVIDUAL_LIVING_WITH_OTHERS}}
+      neighbor: {age: 74, mn_msa_living_arrangement: {2026-04: INDIVIDUAL_LIVING_ALONE}}
+    marital_units: &parent_and_neighbor
+      parent: {members: [parent]}
+      neighbor: {members: [neighbor]}
+    tax_units: *parent_and_neighbor
+    spm_units: *parent_and_neighbor
+    households:
+      home: {members: [parent], state_code: MN}
+      next_door: {members: [neighbor], state_code: MN}
+  output:
+    mn_msa: {2026-02: [81, 81], 2026-04: [0, 81], 2026-12: [102, 81]}
+
+- name: A couple with a roommate in an SPM unit of their own gets a couple's aid before a December admission
+  period: 2026
+  input:
+    people:
+      resident: {age: 73, mn_msa_living_arrangement: {2026-12: MEDICAID_FACILITY}}
+      spouse: *no_income
+      child: *adult_child
+    marital_units: *pair_and_child
+    tax_units: *pair_and_child
+    spm_units: *pair_and_child
+    households: *family_home
+  output:
+    # As a separate household: 11 x $111 + $102 + $81.
+    mn_msa: [1_404, 0]
+
+- name: Before the admission the spouses' pensions count as they do without a stay
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: {age: 73, social_security_retirement: 2_400, mn_msa_living_arrangement: {2026-12: MEDICAID_FACILITY}}
+      spouse: {age: 73, social_security_retirement: 3_600}
+      child: *adult_child
+    marital_units: *pair_and_child
+    tax_units: *pair_and_child
+    spm_units: *pair_and_child
+    households: *family_home
+  output:
+    # $1,055 - ($745.50 + $300 - $20) = $29.50 for the spouse. The resident's
+    # $129.50 is above half a couple's $111.
+    mn_msa_person: [55.50, 29.50, 0]
+
+- name: A certified stay in December entered as MEDICAID_FACILITY keeps the couple's aid
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: {age: 73, mn_msa_living_arrangement: {2026-12: MEDICAID_FACILITY}, ssi_temporary_institutionalization_applies: {2026-12: true}}
+      spouse: {age: 73, social_security_retirement: 2_640}
+    marital_units: *pair
+    tax_units: *pair
+    spm_units: *pair
+    households: *pair_home
+  output:
+    # Both get SSI, so $1,582 - ($1,491 - $20) = $111 for the couple.
+    mn_msa_person: {2026-12: [55.50, 55.50]}
+
+- name: A certified stay entered as MEDICAID_FACILITY adds no aid for a resident who lives with a child
+  period: 2026
+  input:
+    people:
+      resident:
+        age: 73
+        mn_msa_living_arrangement: {2026-02: MEDICAID_FACILITY, 2026-05: INDIVIDUAL_LIVING_WITH_OTHERS}
+        ssi_temporary_institutionalization_applies: *spring
+      child: *adult_child
+    marital_units:
+      resident: {members: [resident]}
+      child: {members: [child]}
+    spm_units:
+      family: {members: [resident, child]}
+    households:
+      home: {members: [resident, child], state_code: MN}
+  output:
+    mn_msa: 0  # $755.33 is below $994 - $20
+
+- name: The arrangement entered before a certified stay counts during it
+  period: 2026
+  input:
+    people:
+      resident:
+        age: 73
+        mn_msa_living_arrangement: {2026-01: INDIVIDUAL_LIVING_WITH_OTHERS, 2026-02: MEDICAID_FACILITY, 2026-05: INDIVIDUAL_LIVING_WITH_OTHERS}
+        ssi_temporary_institutionalization_applies: *spring
+      roommate: *adult_child
+    marital_units: &resident_and_roommate
+      resident: {members: [resident]}
+      roommate: {members: [roommate]}
+    tax_units: *resident_and_roommate
+    spm_units: *resident_and_roommate
+    households:
+      home: {members: [resident, roommate], state_code: MN}
+  output:
+    mn_msa: [0, 0]  # As above, in the home and in care.
+
+- name: MEDICAID_FACILITY counts from the first month without a certificate
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: {age: 73, mn_msa_living_arrangement: {2026-02: MEDICAID_FACILITY}, ssi_temporary_institutionalization_applies: *spring}
+      spouse: *no_income
+    marital_units: *pair
+    tax_units: *pair
+    spm_units: *pair
+    households: *pair_home
+  output:
+    mn_msa_person: {2026-04: [55.50, 55.50], 2026-05: [102, 81]}
+
+- name: A neighbor's entry from February leaves a couple's aid in a certified December stay
+  period: 2026
+  input:
+    people:
+      resident: &certified_december {age: 73, is_in_medicaid_facility: {2026-12: true}, ssi_temporary_institutionalization_applies: {2026-12: true}}
+      spouse: *no_income
+      neighbor: *neighbor
+    marital_units: *pair_and_neighbor
+    tax_units: *pair_and_neighbor
+    spm_units: *pair_and_neighbor
+    households: *pair_then_next_door
+  output:
+    mn_msa: [1_332, 972]  # 12 x $111 and 12 x $81
+
+- name: The neighbor comes before the couple with a certified December stay
+  period: 2026
+  input:
+    people:
+      neighbor: *neighbor
+      resident: *certified_december
+      spouse: *no_income
+    marital_units: *neighbor_and_pair
+    tax_units: *neighbor_and_pair
+    spm_units: *neighbor_and_pair
+    households: *next_door_then_pair
+  output:
+    mn_msa: [972, 1_332]
+
+- name: A couple with a roommate in an SPM unit of their own gets a couple's aid in the year of a certified stay
+  period: 2026
+  input:
+    people:
+      resident: *certified_december
+      spouse: *no_income
+      child: *adult_child
+    marital_units: *pair_and_child
+    tax_units: *pair_and_child
+    spm_units: *pair_and_child
+    households: *family_home
+  output:
+    mn_msa: [1_332, 0]  # As a separate household, 12 x $111.

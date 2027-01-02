@@ -117,8 +117,8 @@
     household_benefits: 650
     spm_unit_benefits: 650
 
-- name: Pennsylvania's rebate enters the totals with its 2025 parameters.
-  # Each refund starts in the year it enters state_property_tax_credits.
+- name: Pennsylvania's rebate counts in both benefit totals in 2024.
+  # The $650 PA-1000 refund plus $0 other benefits gives $650 in each total.
   period: 2024
   input:
     people:
@@ -137,9 +137,9 @@
         members: [adult]
         state_code: PA
   output:
-    state_property_tax_refunds: 0
-    household_benefits: 0
-    spm_unit_benefits: 0
+    state_property_tax_refunds: 650
+    household_benefits: 650
+    spm_unit_benefits: 650
 
 - name: Utah's renter's credit counts in both benefit totals.
   period: 2026

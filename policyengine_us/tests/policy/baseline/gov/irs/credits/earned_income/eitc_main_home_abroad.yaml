@@ -1,0 +1,246 @@
+- name: Palau residence bars the credit unless a filer serves in the military
+  period: 2026
+  input:
+    people:
+      soldier: &soldier
+        age: 30
+        employment_income: 10_000
+        is_military: true
+      civilian: &worker
+        age: 30
+        employment_income: 10_000
+    tax_units:
+      first: {members: [soldier], takes_up_eitc: true, would_file_taxes_voluntarily: true}
+      second: {members: [civilian], takes_up_eitc: true, would_file_taxes_voluntarily: true}
+    households:
+      first: {members: [soldier], state_code: PW}
+      second: {members: [civilian], state_code: PW}
+  output:
+    # IRC 32(c)(4) preserves min(7.65% x 10,000, 664) for the soldier only.
+    eitc: [664.0000, 0.0000]
+
+- name: Mirror tax jurisdictions, a military address and California retain the credit
+  period: 2026
+  input:
+    people:
+      gu: *worker
+      vi: *worker
+      mp: *worker
+      ap: *worker
+      ca: *worker
+      pr: *worker
+    tax_units:
+      gu: {members: [gu], takes_up_eitc: true, would_file_taxes_voluntarily: true}
+      vi: {members: [vi], takes_up_eitc: true, would_file_taxes_voluntarily: true}
+      mp: {members: [mp], takes_up_eitc: true, would_file_taxes_voluntarily: true}
+      ap: {members: [ap], takes_up_eitc: true, would_file_taxes_voluntarily: true}
+      ca: {members: [ca], takes_up_eitc: true, would_file_taxes_voluntarily: true}
+      pr: {members: [pr], takes_up_eitc: true, would_file_taxes_voluntarily: true}
+    households:
+      gu: {members: [gu], state_code: GU}
+      vi: {members: [vi], state_code: VI}
+      mp: {members: [mp], state_code: MP}
+      ap: {members: [ap], state_code: AP}
+      ca: {members: [ca], state_code: CA}
+      pr: {members: [pr], state_code: PR}
+  output:
+    # GU, VI and MP (7530(b)), AP and CA each get min(765, 664). PR is excluded.
+    eitc: [664.0000, 664.0000, 664.0000, 664.0000, 664.0000, 0.0000]
+
+- name: A military dependent cannot establish US residence for joint filers in Palau
+  period: 2026
+  input:
+    people:
+      head: {age: 30, employment_income: 15_000}
+      spouse: {age: 30}
+      parent: *worker
+      partner: {age: 30}
+      dependent:
+        age: 19
+        is_tax_unit_dependent: true
+        is_full_time_student: false
+        is_military: true
+    tax_units:
+      couple: {members: [head, spouse], takes_up_eitc: true, would_file_taxes_voluntarily: true}
+      family: {members: [parent, partner, dependent], takes_up_eitc: true, would_file_taxes_voluntarily: true}
+    households:
+      couple: {members: [head, spouse], state_code: PW}
+      family: {members: [parent, partner, dependent], state_code: PW}
+  output:
+    # 7.65% of either 15,000 or 10,000 exceeds 664. Neither couple meets 32(c)(1).
+    eitc: [0.0000, 0.0000]
+
+- name: A military spouse preserves joint eligibility even with an overseas home reported
+  period: 2026
+  input:
+    people:
+      head: *worker
+      spouse: {age: 30, is_military: true}
+    tax_units:
+      unit:
+        members: [head, spouse]
+        takes_up_eitc: true
+        would_file_taxes_voluntarily: true
+        main_home_outside_us_half_year_or_more: true
+    households:
+      home: {members: [head, spouse], state_code: PW}
+  output:
+    # Military spouse under 32(c)(4) preserves min(765, 664).
+    eitc: 664.0000
+
+- name: A child needs a shared US home even when the filing address is in Texas
+  period: 2021
+  input:
+    people:
+      a: *worker
+      b: &child {age: 7, is_tax_unit_dependent: true}
+      c: *worker
+      d: *child
+      e: *worker
+      f: *child
+    tax_units:
+      palau: {members: [a, b], takes_up_eitc: true, would_file_taxes_voluntarily: true}
+      texas: {members: [c, d], takes_up_eitc: true, would_file_taxes_voluntarily: true}
+      abroad:
+        members: [e, f]
+        takes_up_eitc: true
+        would_file_taxes_voluntarily: true
+        main_home_outside_us_half_year_or_more: true
+    households:
+      palau: {members: [a, b], state_code: PW}
+      texas: {members: [c, d], state_code: TX}
+      abroad: {members: [e, f], state_code: TX}
+  output:
+    # Only the domestic Texas family gets min(34% x 10,000, 3,618) under 32(c)(3)(C).
+    eitc: [0.0000, 3_400.0000, 0.0000]
+
+- name: Exactly half abroad disqualifies only the California filer who answered yes
+  period: 2021
+  input:
+    people: &workers
+      a: *worker
+      b: *worker
+    tax_units:
+      first: &abroad
+        members: [a]
+        takes_up_eitc: true
+        would_file_taxes_voluntarily: true
+        main_home_outside_us_half_year_or_more: true
+      second:
+        members: [b]
+        takes_up_eitc: true
+        would_file_taxes_voluntarily: true
+    households: &california
+      first: {members: [a], state_code: CA}
+      second: {members: [b], state_code: CA}
+  output:
+    # Exactly half fails 32(c)(1)(A)(ii)(I). Blank gets min(15.3% x 10,000, 1,502).
+    eitc: [0.0000, 1_502.0000]
+
+- name: A blank before a yes also keeps the childless credit
+  period: 2021
+  input:
+    people: *workers
+    tax_units:
+      first: {members: [a], takes_up_eitc: true, would_file_taxes_voluntarily: true}
+      second:
+        members: [b]
+        takes_up_eitc: true
+        would_file_taxes_voluntarily: true
+        main_home_outside_us_half_year_or_more: true
+    households: *california
+  output:
+    # Blank gets min(1,530, 1,502). Half abroad leaves zero.
+    eitc: [1_502.0000, 0.0000]
+
+- name: Military service preserves the credit with a yes in California
+  period: 2021
+  input:
+    people:
+      a: *soldier
+    tax_units:
+      unit: *abroad
+    households:
+      home: {members: [a], state_code: CA}
+  output:
+    # Section 32(c)(4) preserves min(1,530, 1,502).
+    eitc: 1_502.0000
+
+- name: Explicit civilian and residence defaults preserve the California credit
+  period: 2021
+  input:
+    people:
+      filer: {age: 30, employment_income: 10_000, is_military: false}
+    tax_units:
+      unit: &domestic
+        members: [filer]
+        takes_up_eitc: true
+        would_file_taxes_voluntarily: true
+        main_home_outside_us_half_year_or_more: false
+    households:
+      home: {members: [filer], state_code: CA}
+  output:
+    # min(15.3% x 10,000, 1,502).
+    eitc: 1_502.0000
+
+- name: An explicit no does not override Puerto Rico residence
+  period: 2026
+  input:
+    people:
+      filer: *worker
+    tax_units:
+      unit: *domestic
+    households:
+      home: {members: [filer], state_code: PR}
+  output:
+    # PR residence excludes the full min(765, 664).
+    eitc: 0.0000
+
+- name: California joint filers near the end of the phaseout leave residence blank
+  period: 2021
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head: {age: 30, employment_income: 27_370}
+      spouse: {age: 30}
+    tax_units:
+      unit: {members: [head, spouse], takes_up_eitc: true, would_file_taxes_voluntarily: true}
+    households:
+      home: {members: [head, spouse], state_code: CA}
+  output:
+    # 1,502 - 15.3% x (27,370 - 17,560) = 1.07.
+    eitc: 1.0700
+
+- name: A New Jersey filer abroad loses the regular federal match
+  period: 2021
+  input:
+    people:
+      a: *worker
+    tax_units:
+      unit: *abroad
+    households:
+      home: {members: [a], state_code: NJ}
+  output:
+    # Residence excludes min(1,530, 1,502). NJ matches 40% x 0.
+    eitc: 0.0000
+    nj_eitc: 0.0000
+
+- name: A child's shared Texas home keeps the joint credit when only the spouse lived abroad
+  period: 2026
+  input:
+    people:
+      head: *worker
+      spouse: {age: 30}
+      child: {age: 7, is_tax_unit_dependent: true}
+    tax_units:
+      unit:
+        members: [head, spouse, child]
+        takes_up_eitc: true
+        would_file_taxes_voluntarily: true
+        main_home_outside_us_half_year_or_more: false
+    households:
+      home: {members: [head, spouse, child], state_code: TX}
+  output:
+    # The child's home with the head decides under 32(c)(3)(C), so the answer is no.
+    # 34% x 10,000 = 3,400, below the maximum of 4,427.
+    eitc: 3_400.0000

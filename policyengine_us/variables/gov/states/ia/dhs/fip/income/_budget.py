@@ -4,6 +4,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ia.dhs.fip._family import (
     can_apply_apart,
     in_another_family,
+    independent_parents,
     is_or_is_married_to,
     lives_with_another,
     lives_with_caretaker,
@@ -110,7 +111,7 @@ def less_share(amount, rate, as_entered=False):
 def nonexempt_income(person, period, p, as_entered=False, exemption=0):
     """Monthly gross earnings, earnings after the 20% deduction, unearned income.
 
-    ``as_entered`` leaves support whole with the person it is entered on, and cuts
+    ``as_entered`` respects reported beneficiaries without further allocation and cuts
     nothing to cents. ``exemption`` is what comes off current child support.
     """
     gross = person("ia_fip_nonexempt_earned_income_person", period)
@@ -153,7 +154,7 @@ def support_by_recipient(person, period):
     group, such as a parent on SSI, goes to the children in the group. What is
     entered on anyone else stays with that person.
     """
-    support = monthly_amount(person, "child_support_received", period)
+    support = drop_third_digit(person("tanf_child_support_income", period))
     child = person("ia_fip_child_has_caretaker", period)
     grouped = person("ia_fip_group_member", period)
     in_grant = child & grouped
@@ -182,7 +183,7 @@ def support_may_be_for_others(spm_unit, period):
     caretaker, because the grant as entered covers other people than the group.
     """
     person = spm_unit.members
-    support = monthly_amount(person, "child_support_received", period)
+    support = drop_third_digit(person("tanf_child_support_income", period))
     child = person("ia_fip_child_has_caretaker", period)
     grouped = person("ia_fip_group_member", period)
     caretaker = cares_for_child(person, period)
@@ -333,7 +334,9 @@ def second_parent_is_presumed(spm_unit, period):
         & (reported == r.NOT_REPORTED)
         & (sum_of_own_children(person, period, child) == 0)
     )
-    support = add(person, period, ["child_support_received", "child_support_expense"])
+    support = add(
+        person, period, ["tanf_child_support_income", "child_support_expense"]
+    )
     return (
         spm_unit.any(presumed)
         & (spm_unit.sum(role != r.NONE) > 1)
@@ -552,6 +555,76 @@ def choose_count(spm_unit, period, entered, past_due, current):
         )
         for as_is, exempt, whole in zip(entered, current, past_due)
     ]
+
+
+class IndependentBudgets(NamedTuple):
+    parent: np.ndarray
+    need: np.ndarray
+    payment: np.ndarray
+    resources: np.ndarray
+    income: np.ndarray
+    grant: np.ndarray
+
+    def total(self, spm_unit, amounts, usual):
+        return where(
+            spm_unit.any(self.parent), spm_unit.sum(self.parent * amounts), usual
+        )
+
+    def passes(self, spm_unit, test, usual):
+        return where(spm_unit.any(self.parent), spm_unit.any(self.parent & test), usual)
+
+
+def independent_budgets(spm_unit, period, p):
+    """Budget each unmarried parent's family on that parent's row (4-C, p. 53)."""
+    parent = independent_parents(spm_unit, period)
+    if parent is None:
+        return None
+    person = spm_unit.members
+    child = person("ia_fip_child_has_caretaker", period)
+
+    def family(values):
+        return values + sum_of_own_children(person, period, child * values)
+
+    size = 1 + sum_of_own_children(person, period, child)
+    need = fip_standard(size, p.max_unit_size, p.need_standard)
+    payment = fip_standard(size, p.max_unit_size, p.payment_standard)
+    enrolled = person.spm_unit("is_tanf_enrolled", period)
+    gross, earned, unearned = nonexempt_income(person, period, p)
+    gross_test = within_limit(
+        family(gross + unearned), need * p.income.gross_income_limit_percent
+    )
+    paid = support_paid(person, period, ["child_support_expense"])
+    earned, unearned = divert(earned, unearned, paid)
+    net = family(earned + unearned)
+    countable = less_share(family(earned), p.income.work_incentive_disregard) + family(
+        unearned
+    )
+    income = (
+        gross_test & (enrolled | is_below(net, need)) & is_below(countable, payment)
+    )
+
+    # A recipient in the other family cannot raise this family's limit.
+    recipient = person("ia_fip_is_recipient", period)
+    months = max_(person.spm_unit("ia_fip_months_since_application", period), 0)
+    for offset in np.unique(months):
+        prior = person("ia_fip_is_recipient", period.offset(-1 - int(offset)))
+        recipient = recipient | ((months == offset) & prior)
+    limit = where(
+        enrolled | (family(recipient) > 0),
+        p.resources.recipient_limit,
+        p.resources.applicant_limit,
+    )
+    cash = add(
+        person, period.this_year, ["bank_account_assets", "stock_assets", "bond_assets"]
+    )
+    equity = person("ia_fip_available_real_estate_equity", period)
+    exempt = person("ia_fip_exempt_real_estate_equity", period)
+    assets = max_(family(cash), 0) + family(max_(equity - max_(exempt, 0), 0))
+    resources = np.round(assets, 2) <= limit
+    grant = whole_dollar_grant(payment, countable, p.minimum_payment)
+    return IndependentBudgets(
+        parent, need, payment, resources, income, grant * income * resources
+    )
 
 
 def grant_in_count(spm_unit, period, p, as_entered, exemption=0):

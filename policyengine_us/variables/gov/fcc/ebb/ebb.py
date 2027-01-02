@@ -109,11 +109,13 @@ class ebb(Variable):
 
     def formula(spm_unit, period, parameters):
         tribal = spm_unit.household("is_on_tribal_land", period)
+        first = spm_unit("ebb_first_month", period)
         total = 0
-        for month in period.get_subperiods(MONTH):
+        for number, month in enumerate(period.get_subperiods(MONTH), 1):
             monthly_cost = monthly_broadband_cost(spm_unit, period, month)
             fcc = parameters(month.stop).gov.fcc
-            total = total + monthly_ebb_discount(
+            discount = monthly_ebb_discount(
                 spm_unit, period, parameters, fcc, tribal, monthly_cost
             )
+            total = total + where(first <= number, discount, 0)
         return total

@@ -1,0 +1,181 @@
+- name: A blank school entry stays in school beside a sibling's entry.
+  period: 2024
+  input:
+    people:
+      parent: &worker24 {age: 35, weekly_hours_worked_before_lsr: 40, immigration_status: CITIZEN, employment_income: 18_000}
+      blank: &care24 {age: 5.5, is_tax_unit_dependent: true, immigration_status: CITIZEN, childcare_hours_per_day: 5, childcare_attending_days_per_month: 20, va_ccsp_provider_type: CENTER}
+      sibling: &sibling24 {age: 3, is_in_k12_school: false, is_tax_unit_dependent: true, immigration_status: CITIZEN, childcare_attending_days_per_month: 0}
+      parent2: *worker24
+      outside: {<<: *care24, is_in_k12_school: false}
+      sibling2: *sibling24
+    tax_units:
+      first: {members: [parent, blank, sibling]}
+      second: {members: [parent2, outside, sibling2]}
+    spm_units:
+      first: &bill24 {members: [parent, blank, sibling], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      second: {<<: *bill24, members: [parent2, outside, sibling2]}
+    households:
+      first: &home24 {members: [parent, blank, sibling], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      second: {<<: *home24, members: [parent2, outside, sibling2]}
+  output:
+    # A blank entry at 5.5 means in school: 12 x 20 x $30 = $7,200.
+    # Outside school: 7 x 20 x $42 + 5 x 20 x $30 = $8,880.
+    # $18,000 is below the $25,820 guideline for three, so no copayment.
+    va_ccsp: [7_200, 8_880]
+
+- name: The same two families in the other order.
+  period: 2024
+  input:
+    people:
+      parent2: *worker24
+      outside: {<<: *care24, is_in_k12_school: false}
+      sibling2: *sibling24
+      parent: *worker24
+      blank: *care24
+      sibling: *sibling24
+    tax_units:
+      second: {members: [parent2, outside, sibling2]}
+      first: {members: [parent, blank, sibling]}
+    spm_units:
+      second: {<<: *bill24, members: [parent2, outside, sibling2]}
+      first: *bill24
+    households:
+      second: {<<: *home24, members: [parent2, outside, sibling2]}
+      first: *home24
+  output:
+    # $8,880 and $7,200, as above.
+    va_ccsp: [8_880, 7_200]
+
+- name: Monthly income of one family leaves another family's copayment alone.
+  period: 2024
+  input:
+    people:
+      higher: &higher24 {age: 35, weekly_hours_worked_before_lsr: 40, immigration_status: CITIZEN, employment_income: 45_000}
+      starter: &starter24 {<<: *care24, age: 5, childcare_attending_days_per_month: 10, va_ccsp_kindergarten_start_month: 202409}
+      lower: *worker24
+      pupil: &pupil24 {<<: *care24, age: 8, childcare_hours_per_day: 3}
+    tax_units:
+      higher: {members: [higher, starter]}
+      lower: {members: [lower, pupil]}
+    spm_units:
+      higher: &higher_unit24 {members: [higher, starter], spm_unit_pre_subsidy_childcare_expenses: 12_000, va_ccsp_enrolled: true, va_ccsp_countable_income: {2024-08: 3_750, 2024-09: 3_750, 2024-10: 3_750, 2024-11: 3_750, 2024-12: 3_750}}
+      lower: &lower_unit24 {members: [lower, pupil], spm_unit_pre_subsidy_childcare_expenses: 12_000, va_ccsp_countable_income: {2024-01: 1_500, 2024-02: 1_500, 2024-03: 1_500, 2024-04: 1_500, 2024-05: 1_500, 2024-06: 1_500, 2024-07: 1_500}}
+    households:
+      higher: {<<: *home24, members: [higher, starter]}
+      lower: {<<: *home24, members: [lower, pupil]}
+  output:
+    # $45,000 / 12 = $3,750 is 2.2016 times $20,440 / 12, so the copayment is
+    # $120 in all twelve months: 7 x (10 x $42 - $120) + 5 x (10 x $30 - $120)
+    # = $2,100 + $900 = $3,000. The other family pays no copayment on $1,500:
+    # 12 x 20 x $21 = $5,040.
+    va_ccsp: [3_000, 5_040]
+    va_ccsp_copay: [1_440, 0]
+
+- name: The same two copayments in the other order.
+  period: 2024
+  input:
+    people:
+      lower: *worker24
+      pupil: *pupil24
+      higher: *higher24
+      starter: *starter24
+    tax_units:
+      lower: {members: [lower, pupil]}
+      higher: {members: [higher, starter]}
+    spm_units:
+      lower: *lower_unit24
+      higher: *higher_unit24
+    households:
+      lower: {<<: *home24, members: [lower, pupil]}
+      higher: {<<: *home24, members: [higher, starter]}
+  output:
+    # $5,040 and $3,000, as above.
+    va_ccsp: [5_040, 3_000]
+    va_ccsp_copay: [0, 1_440]
+
+- name: An axis over one family's monthly income survives another family's entry.
+  period: 2024
+  input:
+    people:
+      caretaker: {age: 60, weekly_hours_worked_before_lsr: 40, immigration_status: CITIZEN, va_ccsp_family_role: OTHER_CARETAKER, employment_income: 96_000}
+      child: {<<: *care24, age: 8}
+      other_child: {age: 10, is_tax_unit_dependent: true, immigration_status: CITIZEN, childcare_attending_days_per_month: 0}
+      lower: *worker24
+      pupil: {<<: *care24, age: 8}
+    tax_units:
+      caretaker: {members: [caretaker, child, other_child]}
+      lower: {members: [lower, pupil]}
+    spm_units:
+      caretaker: {members: [caretaker, child, other_child], spm_unit_pre_subsidy_childcare_expenses: 12_000, va_ccsp_income_test_waived: false}
+      lower: {members: [lower, pupil], spm_unit_pre_subsidy_childcare_expenses: 12_000, va_ccsp_countable_income: {2024-12: 1_500}}
+    households:
+      caretaker: {<<: *home24, members: [caretaker, child, other_child]}
+      lower: {<<: *home24, members: [lower, pupil]}
+    axes:
+      - - name: va_ccsp_countable_income
+          period: 2024-12
+          index: 0
+          count: 2
+          min: 3_500
+          max: 8_000
+  output:
+    # The caretaker's limit is $25,820 x 2.5 / 12 = $5,379.17 a month.
+    # $3,500 passes and is 1.6267 times $25,820 / 12, a $60 copayment:
+    # 20 x $30 - $60 = $540. $8,000 fails. The other family gets 20 x $30 = $600.
+    va_ccsp: {2024-12: [540, 600, 0, 600]}
+
+- name: Income at the ordinary limit passes beside another family's entry.
+  period: 2024
+  input:
+    people:
+      entered: {age: 35, employment_income: 60_000}
+      child1: &child24 {age: 8, is_tax_unit_dependent: true}
+      at_limit: {age: 35, employment_income: 37_814}
+      child2: *child24
+      cent_above: {age: 35, employment_income: 37_814.01}
+      child3: *child24
+    tax_units:
+      entered: {members: [entered, child1]}
+      at_limit: {members: [at_limit, child2]}
+      cent_above: {members: [cent_above, child3]}
+    spm_units:
+      entered: &entered24 {members: [entered, child1], va_ccsp_countable_income: {2024-01: 3_000}}
+      at_limit: {members: [at_limit, child2]}
+      cent_above: {members: [cent_above, child3]}
+    households:
+      entered: &arlington24 {members: [entered, child1], state_code: VA, county: ARLINGTON_COUNTY_VA}
+      at_limit: {<<: *arlington24, members: [at_limit, child2]}
+      cent_above: {<<: *arlington24, members: [cent_above, child3]}
+  output:
+    # $20,440 x 185% = $37,814 a year. The entry of $3,000 is $36,000 a year.
+    # In February nobody has an entry, and $60,000 fails.
+    va_ccsp_income_eligible:
+      2024-01: [true, true, false]
+      2024-02: [false, true, false]
+
+- name: The same three families in the other order.
+  period: 2024
+  input:
+    people:
+      cent_above: {age: 35, employment_income: 37_814.01}
+      child3: *child24
+      at_limit: {age: 35, employment_income: 37_814}
+      child2: *child24
+      entered: {age: 35, employment_income: 60_000}
+      child1: *child24
+    tax_units:
+      cent_above: {members: [cent_above, child3]}
+      at_limit: {members: [at_limit, child2]}
+      entered: {members: [entered, child1]}
+    spm_units:
+      cent_above: {members: [cent_above, child3]}
+      at_limit: {members: [at_limit, child2]}
+      entered: *entered24
+    households:
+      cent_above: {<<: *arlington24, members: [cent_above, child3]}
+      at_limit: {<<: *arlington24, members: [at_limit, child2]}
+      entered: *arlington24
+  output:
+    va_ccsp_income_eligible:
+      2024-01: [false, true, true]
+      2024-02: [false, true, false]

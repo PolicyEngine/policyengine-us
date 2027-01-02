@@ -14,7 +14,8 @@ class wv_ccap_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         # NOTE: we don't model minor-parent eligibility (Manual §1.1.10, §4.5.3.6, §4.5.6)
-        # because tax-unit head/spouse status excludes people under 18.
+        # separately. Supplied tax roles can identify a minor as a head or
+        # spouse without establishing parenthood.
         # We don't enforce the WV minimum-wage earnings floor (Manual §3.5) or
         # split joint-custody households into two families (Manual §3.2.3) at
         # the moment.

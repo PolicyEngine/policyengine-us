@@ -91,12 +91,23 @@ def _ssi_established_spouse_indices(person, period, first, second):
     return np.where(candidates == 1, spouse, -1)
 
 
-def _ssi_spouse_index(person, period):
-    """Use the cached yearly spouse row, excluding monthly separations."""
+def _co_resident_spouse_index(person, period):
+    """The spouse's row with or without a residence: none in a month apart.
+
+    For state rules that keep spouses a couple without a residence.
+    """
     spouse = person("ssi_co_resident_spouse_index", period.this_year)
     if period.unit == MONTH:
         spouse = where(_ssi_spouses_separated(person, period), -1, spouse)
     return spouse
+
+
+def _ssi_spouse_index(person, period):
+    """The spouse's row for SSI: none without a residence or in a month apart."""
+    # POMS SI 01310.140 B.1.b and SI 00835.060 B.7 treat spouses
+    # without a residence as individuals for both deeming and payment.
+    homeless = person.household("is_homeless", period.this_year)
+    return where(homeless, -1, _co_resident_spouse_index(person, period))
 
 
 def _ssi_spouses_separated(person, period):
@@ -107,16 +118,39 @@ def _ssi_spouses_separated(person, period):
     neither an eligible spouse nor a member of the other's household
     (20 CFR 416.1801(c)).
     """
-    barred = person("ssi_public_institution_exclusion_applies", period)
+    separate = person("ssi_public_institution_exclusion_applies", period) | person(
+        "ssi_household_separation_applies", period
+    )
     spouse = person("ssi_co_resident_spouse_index", period.this_year)
-    spouse_barred = (spouse >= 0) & barred[np.maximum(spouse, 0)]
-    return person("pa_ssp_personal_care_separation", period) | barred | spouse_barred
+    spouse_separate = (spouse >= 0) & separate[np.maximum(spouse, 0)]
+    return (
+        person("pa_ssp_personal_care_separation", period) | separate | spouse_separate
+    )
 
 
 def _ssi_monthly_joint_claim(person, period):
     """Apply the month's separation status to the household's joint claim."""
     return person("ssi_claim_is_joint", period) & ~_ssi_spouses_separated(
         person, period
+    )
+
+
+def _ssi_reported_apart(person, period):
+    """Whether either spouse's entry says that SSI treats them as living apart."""
+    apart = person("ssi_household_separation_applies", period)
+    spouse = person("ssi_co_resident_spouse_index", period.this_year)
+    return apart | ((spouse >= 0) & apart[np.maximum(spouse, 0)])
+
+
+def _ssi_separate_budgets(person, period):
+    """Whether one spouse's business loss stays out of the other's SSI budget.
+
+    It does in a month in which SSI pays two eligible spouses on separate
+    budgets, and in a month apart from any spouse.
+    """
+    return _ssi_reported_apart(person, period) | (
+        person("ssi_claim_is_joint", period.this_year)
+        & ~person("ssi_couple_computation_applies", period)
     )
 
 

@@ -1,4 +1,4 @@
-description: Arizona caps the credit for contributions to a qualifying foster care charitable organization at this amount.
+description: Arizona caps the credit for qualifying foster care gifts at this amount, including ordinary qualifying gifts in the 2015 combined limit.
 metadata:
   label: Arizona credit for contributions to foster organizations cap
   unit: currency-USD
@@ -11,6 +11,8 @@ metadata:
   breakdown:
   - filing_status
   reference:
+    - title: 2015 Arizona Form 321, lines 2-8
+      href: https://azdor.gov/forms/tax-credits-forms/credit-contributions-qualifying-charitable-organizations
     - title: Credits for Contributions to QCOs and QFCOs
       href: https://azdor.gov/tax-credits/credits-contributions-qcos-and-qfcos
     - title: 2025 Arizona Form 140 Resident Personal Income Tax Instructions
@@ -23,6 +25,8 @@ metadata:
       href: https://azdor.gov/forms/tax-credits-forms/credit-contributions-qualifying-foster-care-charitable-organizations
 
 JOINT:
+  2015-01-01: 800
+  2016-01-01: 1_000
   2021-01-01: 1_000
   2022-01-01: 1_000
   2023-01-01: 1_051
@@ -31,6 +35,8 @@ JOINT:
   2026-01-01: 1_262
   2027-01-01: 1_278
 HEAD_OF_HOUSEHOLD:
+  2015-01-01: 400
+  2016-01-01: 500
   2021-01-01: 500
   2022-01-01: 500
   2023-01-01: 526
@@ -47,6 +53,8 @@ SURVIVING_SPOUSE:
   2026-01-01: 632
   2027-01-01: 640
 SINGLE:
+  2015-01-01: 400
+  2016-01-01: 500
   2021-01-01: 500
   2022-01-01: 500
   2023-01-01: 526

@@ -57,4 +57,5 @@ class ri_ssp(Variable):
             individual,
             couple,
             federal_payment_rules=category_d & receives_ssi,
+            use_actual_ssi=True,
         )

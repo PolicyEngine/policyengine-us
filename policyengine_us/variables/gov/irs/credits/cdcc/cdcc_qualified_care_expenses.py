@@ -16,8 +16,22 @@ class cdcc_qualified_care_expenses(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        expenses = add(
-            tax_unit, period, ["cdcc_qualifying_childcare_expenses", "care_expenses"]
+        # A qualifying child cannot make an absent adult's care qualify.
+        # Keep pooled adult costs when another adult could qualify.
+        person = tax_unit.members
+        adult = ~person("is_child", period) & person(
+            "is_incapable_of_self_care", period
+        )
+        eligible = person("is_cdcc_eligible", period)
+        candidate = person("is_tax_unit_dependent", period) | (
+            person("is_tax_unit_head_or_spouse", period)
+            & person.tax_unit("tax_unit_married", period)
+        )
+        excluded = tax_unit.any(adult & candidate & ~eligible) & ~tax_unit.any(
+            adult & eligible
+        )
+        expenses = tax_unit("cdcc_qualifying_childcare_expenses", period) + where(
+            excluded, 0, tax_unit.sum(person("care_expenses", period))
         )
         # 26 CFR 1.21-1(d)(5): after-school care of a pupil can be care of a
         # qualifying individual. It has a bill of its own, which
