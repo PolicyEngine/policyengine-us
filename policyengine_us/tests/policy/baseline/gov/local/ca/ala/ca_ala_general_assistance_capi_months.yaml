@@ -1,0 +1,492 @@
+- name: CAPI starts in the month of the 65th birthday
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &birthday
+    people:
+      elder: &turns_65
+        age: 65
+        monthly_age: {2026-01: 64, 2026-02: 64, 2026-03: 64, 2026-04: 64, 2026-05: 64, 2026-06: 64, 2026-07: 64, 2026-08: 64, 2026-09: 64, 2026-10: 64, 2026-11: 64, 2026-12: 65}
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+    tax_units: &units {tax: {members: [elder]}}
+    marital_units: *units
+    spm_units: &unit {family: {members: [elder]}}
+    households:
+      home: &home
+        members: [elder]
+        state_code: CA
+        in_ala: true
+        living_arrangements_allow_for_food_preparation: true
+  output:
+    # Section 9-5-1.2 counts income in the month received. 11 x 336 before
+    # the birthday. December's 1,233.94 exceeds 336.
+    ca_ala_general_assistance: 3_696.0000
+
+- name: Full CAPI all year at 65 without monthly ages
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *birthday
+    people:
+      elder: &immigrant_65
+        age: 65
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+  output:
+    # 1,233.94 exceeds 336 in all twelve months.
+    ca_ala_general_assistance: 0.0000
+
+- name: No CAPI at 64
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *birthday
+    people: {elder: {<<: *immigrant_65, age: 64}}
+  output:
+    # 12 x 336.
+    ca_ala_general_assistance: 4_032.0000
+
+- name: A blind immigrant can get CAPI before the 65th birthday
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *birthday
+    people: {elder: {<<: *turns_65, is_blind: true}}
+  output:
+    # At least the federal 994 a month, above 336 in all twelve months.
+    ca_ala_general_assistance: 0.0000
+
+- name: The couple's grant also ends with the elder's birthday
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      elder: *turns_65
+      spouse:
+        age: 40
+        ca_ala_general_assistance_unable_to_work: {2026: true}
+    tax_units: &pair_units {tax: {members: [elder, spouse]}}
+    marital_units: *pair_units
+    spm_units: {family: {members: [elder, spouse]}}
+    households: {home: {<<: *home, members: [elder, spouse]}}
+  output:
+    # 11 x 548. December's 1,233.94 exceeds 548.
+    ca_ala_general_assistance: 6_028.0000
+
+- name: Four entered months account for the whole family total
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &dated
+    <<: *birthday
+    people:
+      elder: &last_four
+        <<: *immigrant_65
+        age: 70
+        ca_capi_person: {2026-09: 1_233.94, 2026-10: 1_233.94, 2026-11: 1_233.94, 2026-12: 1_233.94}
+    spm_units: {family: {members: [elder], ca_capi: 4_935.76}}
+  output:
+    # 4 x 1,233.94 = 4,935.76, so nothing came in January to August. 8 x 336.
+    ca_ala_general_assistance: 2_688.0000
+
+- name: A child's four entered months beside the parent's rest
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {<<: *immigrant_65, age: 89, pension_income: 6_000}
+      child:
+        <<: *immigrant_65
+        age: 66
+        ca_capi_person: {2026-09: 30, 2026-10: 30, 2026-11: 30, 2026-12: 30}
+    tax_units: &apart {parent: {members: [parent]}, child: {members: [child]}}
+    marital_units: *apart
+    spm_units: {family: {members: [parent, child], ca_capi: 8_400}}
+    households: {home: {<<: *home, members: [parent, child]}}
+  output:
+    # Parent has 500 + (8,400 - 120) / 12 = 1,190. Child gets 8 x 336 + 4 x 306.
+    ca_ala_general_assistance: 3_912.0000
+
+- name: Entered months of two homes don't touch each other
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &two_homes
+    people:
+      one: *last_four
+      two: &first_eight
+        <<: *immigrant_65
+        age: 70
+        ca_capi_person: {2026-01: 1_233.94, 2026-02: 1_233.94, 2026-03: 1_233.94, 2026-04: 1_233.94, 2026-05: 1_233.94, 2026-06: 1_233.94, 2026-07: 1_233.94, 2026-08: 1_233.94}
+    tax_units: &singles {one: {members: [one]}, two: {members: [two]}}
+    marital_units: *singles
+    spm_units:
+      one: {members: [one], ca_capi: 4_935.76}
+      two: {members: [two], ca_capi: 9_871.52}
+    households:
+      one: {<<: *home, members: [one]}
+      two: {<<: *home, members: [two]}
+  output:
+    # 8 x 336 and 4 x 336, the same as each home alone.
+    ca_ala_general_assistance: [2_688.0000, 1_344.0000]
+
+- name: The same two homes in the other order
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *two_homes
+    people: {one: *first_eight, two: *last_four}
+    spm_units:
+      one: {members: [one], ca_capi: 9_871.52}
+      two: {members: [two], ca_capi: 4_935.76}
+  output:
+    # 4 x 336 and 8 x 336.
+    ca_ala_general_assistance: [1_344.0000, 2_688.0000]
+
+- name: One home's monthly ages leave the other home's CAPI alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &two_ages
+    <<: *two_homes
+    people: {one: *turns_65, two: *immigrant_65}
+    spm_units: {one: {members: [one]}, two: {members: [two]}}
+  output:
+    # 11 x 336, and full CAPI all year at 65.
+    ca_ala_general_assistance: [3_696.0000, 0.0000]
+
+- name: The same two homes with the monthly ages second
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *two_ages
+    people: {one: *immigrant_65, two: *turns_65}
+  output:
+    # Full CAPI all year at 65, and 11 x 336.
+    ca_ala_general_assistance: [0.0000, 3_696.0000]
+
+- name: Monthly CAPI in January after a single elder
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &january
+    <<: *two_ages
+    people:
+      one: &elder {<<: *immigrant_65, age: 70}
+      two: &jan {<<: *elder, ca_capi_person: {2026-01: 1_233.94}}
+  output:
+    # Sections 9-5-1.56 and 9-5-1.6. Full CAPI exceeds 336 every month in both homes.
+    ca_ala_general_assistance: [0.0000, 0.0000]
+
+- name: Monthly CAPI in January before a single elder
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *january
+    people: {one: *jan, two: *elder}
+  output:
+    # Both singles receive more than 336 each month.
+    ca_ala_general_assistance: [0.0000, 0.0000]
+
+- name: Monthly CAPI in September through December after a single elder
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *january
+    people: {one: *elder, two: *last_four}
+  output:
+    # Both singles receive more than 336 each month.
+    ca_ala_general_assistance: [0.0000, 0.0000]
+
+- name: Monthly CAPI in September through December before a single elder
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *january
+    people: {one: *last_four, two: *elder}
+  output:
+    # Both singles receive more than 336 each month.
+    ca_ala_general_assistance: [0.0000, 0.0000]
+
+- name: Monthly CAPI in January after a married couple
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &couple_first
+    people: {one: *elder, spouse: *elder, two: *jan}
+    tax_units: &forward {pair: &pair {members: [one, spouse]}, single: &alone {members: [two]}}
+    marital_units: *forward
+    spm_units: *forward
+    households:
+      pair: &married {<<: *home, members: [one, spouse]}
+      single: &alone_home {<<: *home, members: [two]}
+  output:
+    # Section 9-4-1.1 pools the spouses' CAPI above 548. The single exceeds 336.
+    ca_ala_general_assistance: [0.0000, 0.0000]
+
+- name: Monthly CAPI in January before a married couple
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &couple_last
+    people: {two: *jan, one: *elder, spouse: *elder}
+    tax_units: &backward {single: *alone, pair: *pair}
+    marital_units: *backward
+    spm_units: *backward
+    households: {single: *alone_home, pair: *married}
+  output:
+    # Full CAPI exceeds 336 and 548 respectively every month.
+    ca_ala_general_assistance: [0.0000, 0.0000]
+
+- name: Monthly CAPI in September through December after a married couple
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple_first
+    people: {one: *elder, spouse: *elder, two: *last_four}
+  output:
+    # Full CAPI exceeds 548 and 336 respectively every month.
+    ca_ala_general_assistance: [0.0000, 0.0000]
+
+- name: Monthly CAPI in September through December before a married couple
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple_last
+    people: {two: *last_four, one: *elder, spouse: *elder}
+  output:
+    # Full CAPI exceeds 336 and 548 respectively every month.
+    ca_ala_general_assistance: [0.0000, 0.0000]
+
+- name: Monthly CAPI for six months with two pensioners sharing the rest
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &three_adults
+    people:
+      parent: &pensioner {<<: *elder, age: 89, pension_income: 6_000}
+      child:
+        <<: *elder
+        age: 66
+        ca_capi_person: {2026-01: 10, 2026-02: 10, 2026-03: 10, 2026-04: 10, 2026-05: 10, 2026-06: 10, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      third: {<<: *pensioner, age: 85}
+    tax_units: &three {<<: *apart, third: {members: [third]}}
+    marital_units: *three
+    spm_units: {family: {members: [parent, child, third], ca_capi: 8_400}}
+    households: {home: {<<: *home, members: [parent, child, third]}}
+  output:
+    # Sections 9-4-3.1 and 9-5-1.2. Each pension exceeds 336. Child gets 6 x 326 + 6 x 336.
+    ca_ala_general_assistance: 3_972.0000
+
+- name: Monthly CAPI with a January zero and one cent still to count
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *dated
+    people:
+      elder:
+        <<: *elder
+        ca_capi_person: {2026-01: 0, 2026-09: 1_233.94, 2026-10: 1_233.94, 2026-11: 1_233.94, 2026-12: 1_233.94}
+    spm_units: {family: {members: [elder], ca_capi: 4_935.77}}
+  output:
+    # Section 9-5-1.2. January pays 336, February through August pay 7 x 336 - 0.01.
+    ca_ala_general_assistance: 2_687.9900
+
+- name: Monthly CAPI with two adults and one cent still to count
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &two_adults
+    people:
+      parent: *last_four
+      child:
+        <<: *elder
+        age: 68
+        ca_capi_person: {2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+    tax_units: *apart
+    marital_units: *apart
+    spm_units: {family: {members: [parent, child], ca_capi: 4_935.77}}
+    households: {home: {<<: *home, members: [parent, child]}}
+  output:
+    # Sections 9-4-3.1 and 9-5-1.2. Separate cases get (8 + 12) x 336 - 0.01.
+    ca_ala_general_assistance: 6_719.9900
+
+- name: Monthly CAPI balance belongs to a December birthday recipient
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_adults
+    people:
+      parent: &no_capi
+        <<: *pensioner
+        monthly_age: {2026-01: 89, 2026-02: 89, 2026-03: 89, 2026-04: 89, 2026-05: 89, 2026-06: 89, 2026-07: 89, 2026-08: 89, 2026-09: 89, 2026-10: 89, 2026-11: 89, 2026-12: 89}
+        ca_capi_person: 0
+      child: *turns_65
+    spm_units: {family: {members: [parent, child], ca_capi: 1_200}}
+  output:
+    # Section 9-5-1.2. Pension exceeds 336. Child gets 11 x 336 before December's 1,200.
+    ca_ala_general_assistance: 3_696.0000
+
+- name: Monthly CAPI balance with a December birthday and a third adult
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *three_adults
+    people:
+      parent: *no_capi
+      child: *turns_65
+      third: {<<: *elder, age: 64}
+    spm_units: {family: {members: [parent, child, third], ca_capi: 1_200}}
+  output:
+    # Section 9-4-3.1. The third adult adds 12 x 336 to the child's 11 x 336.
+    ca_ala_general_assistance: 7_728.0000
+
+- name: Monthly CAPI with family total one cent below the personal entry
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *birthday
+    people: {elder: {<<: *elder, ca_capi_person: 120}}
+    spm_units: {family: {members: [elder], ca_capi: 119.99}}
+  output:
+    # The family total caps CAPI. 336 - 119.99 / 12 rounds to 326 each month.
+    ca_ala_general_assistance: 3_912.0000
+
+- name: Alameda CAPI December birthday from the birth month alone
+  period: 2026
+  input:
+    <<: *birthday
+    people:
+      elder: &december
+        <<: *immigrant_65
+        ssi_qualifying_quarters_earnings: 31
+        social_security_birth_month: 12
+  output:
+    # GA 9-5-1.2 leaves 11 x 336 before full CAPI starts.
+    ca_ala_general_assistance: 3_696.0000
+
+- name: Alameda CAPI December birthday with an exempt spouse
+  period: 2026
+  input: &birth_pair
+    people:
+      elder: *december
+      spouse: &exempt {age: 43, ca_ala_general_assistance_unable_to_work: {2026: true}}
+    tax_units: *pair_units
+    marital_units: *pair_units
+    spm_units: *pair_units
+    households: {home: {<<: *home, members: [elder, spouse]}}
+  output:
+    # GA 9-4-1.1 and 9-5-1.2 leave 11 x 548 before December.
+    ca_ala_general_assistance: 6_028.0000
+
+- name: Alameda CAPI June birthday with an exempt spouse
+  period: 2026
+  input:
+    <<: *birth_pair
+    people: {elder: {<<: *december, social_security_birth_month: 6}, spouse: *exempt}
+  output:
+    # GA 9-5-1.2 leaves 5 x 548 before June.
+    ca_ala_general_assistance: 2_740.0000
+
+- name: Alameda CAPI January birthday with an exempt spouse
+  period: 2026
+  input:
+    <<: *birth_pair
+    people: {elder: &first {<<: *december, social_security_birth_month: 1}, spouse: *exempt}
+  output:
+    # GA 9-4-1.1 counts full CAPI above 548 from January.
+    ca_ala_general_assistance: 0.0000
+
+- name: Alameda CAPI July birthday with retirement income
+  period: 2026
+  input:
+    <<: *birth_pair
+    people:
+      elder: &july {<<: *december, social_security_birth_month: 7, pension_income: 1_488}
+      spouse: *exempt
+  output:
+    # GA 9-5-1.2 and 9-5-1.14 leave 6 x (548 - 1,488 / 12) before July.
+    ca_ala_general_assistance: 2_544.0000
+
+- name: Alameda CAPI zero in January and the birthday month
+  period: 2026
+  input:
+    <<: *birthday
+    people:
+      elder: &zero {<<: *december, ca_capi_person: {2026-01: 0, 2026-12: 0}}
+  output:
+    # GA 9-5-1.2. No payment before the birthday or in December, so 12 x 336.
+    ca_ala_general_assistance: 4_032.0000
+
+- name: Alameda CAPI blind recipient at 50
+  period: 2026
+  input:
+    <<: *birthday
+    people: {elder: &blind {<<: *immigrant_65, age: 50, is_blind: true}}
+  output:
+    # GA 9-5-1.14 counts full CAPI above 336 all year.
+    ca_ala_general_assistance: 0.0000
+
+- name: Alameda CAPI zero payments before a blind recipient
+  period: 2026
+  input:
+    <<: *two_ages
+    people: {one: *zero, two: *blind}
+  output:
+    # GA 9-5-1.2. 12 x 336 without payments, zero with full CAPI.
+    ca_ala_general_assistance: [4_032.0000, 0.0000]
+
+- name: Alameda CAPI zero payments after a blind recipient
+  period: 2026
+  input:
+    <<: *two_ages
+    people: {one: *blind, two: *zero}
+  output:
+    # GA 9-5-1.2. Full CAPI exceeds 336, then 12 x 336 without payments.
+    ca_ala_general_assistance: [0.0000, 4_032.0000]
+
+- name: Alameda CAPI July pensioner before zero payments
+  period: 2026
+  input:
+    <<: *couple_first
+    people: {one: *july, spouse: *exempt, two: *zero}
+  output:
+    # GA 9-5-1.2. 6 x (548 - 124) and 12 x 336.
+    ca_ala_general_assistance: [2_544.0000, 4_032.0000]
+
+- name: Alameda CAPI July pensioner after zero payments
+  period: 2026
+  input:
+    <<: *couple_last
+    people: {two: *zero, one: *july, spouse: *exempt}
+  output:
+    # GA 9-5-1.2. 12 x 336 and 6 x (548 - 124).
+    ca_ala_general_assistance: [4_032.0000, 2_544.0000]
+
+- name: Alameda CAPI December couple before zero payments
+  period: 2026
+  input:
+    <<: *couple_first
+    people: {one: *december, spouse: *exempt, two: *zero}
+  output:
+    # GA 9-5-1.2. 11 x 548 and 12 x 336.
+    ca_ala_general_assistance: [6_028.0000, 4_032.0000]
+
+- name: Alameda CAPI December couple after zero payments
+  period: 2026
+  input:
+    <<: *couple_last
+    people: {two: *zero, one: *december, spouse: *exempt}
+  output:
+    # GA 9-5-1.2. 12 x 336 and 11 x 548.
+    ca_ala_general_assistance: [4_032.0000, 6_028.0000]
+
+- name: Alameda CAPI January couple before zero payments
+  period: 2026
+  input:
+    <<: *couple_first
+    people: {one: *first, spouse: *exempt, two: *zero}
+  output:
+    # GA 9-5-1.2. Full CAPI exceeds 548, then 12 x 336.
+    ca_ala_general_assistance: [0.0000, 4_032.0000]
+
+- name: Alameda CAPI January couple after zero payments
+  period: 2026
+  input:
+    <<: *couple_last
+    people: {two: *zero, one: *first, spouse: *exempt}
+  output:
+    # GA 9-5-1.2. 12 x 336, then full CAPI exceeds 548.
+    ca_ala_general_assistance: [4_032.0000, 0.0000]
