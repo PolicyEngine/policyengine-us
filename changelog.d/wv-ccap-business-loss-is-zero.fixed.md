@@ -1,1 +1,1 @@
-West Virginia child care assistance now counts self-employment and farm losses as zero from 2026, so they cannot reduce other income when determining eligibility or family fees.
+West Virginia child care assistance now counts each person's net loss from self-employment, and their net loss from farming, as zero from 2026. Such a loss no longer reduces other income for eligibility or family fees.
