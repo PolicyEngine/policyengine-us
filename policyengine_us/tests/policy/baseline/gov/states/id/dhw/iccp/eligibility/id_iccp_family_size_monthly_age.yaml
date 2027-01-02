@@ -1,5 +1,5 @@
-# IDAPA 16.06.12.104.02. At 55 the reporter could be the parent of
-# either adult as well as the child. The count alone excludes nobody.
+# IDAPA 16.06.12.104.02. The entries fit two families. Keep main's
+# result until parent_2_id or id_iccp_outside_family resolves the count.
 - name: Grandmother reports her age monthly and all three adults work
   period: 2026
   input: &working
@@ -26,11 +26,11 @@
         id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
           2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
           2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
-  # $89,000 <= 85% of $105,243 and $109,072. Full-time care costs
-  # $12,000 / 12 and $89,000 / 12 exceeds $3,216. 12 x ($1,000 - $75).
+  # Main counts three. $40,000 + $39,000 exceeds both three-person
+  # limits ($105,243 and $109,072 times 0.84 x 0.85). No payable months.
   output:
-    id_iccp_family_size: {2026-01: 4}
-    id_iccp: 11_100.0000
+    id_iccp_family_size: {2026-01: 3}
+    id_iccp: 0.0000
 
 - name: Grandmother reports her age monthly and the father has no activity
   period: 2026
@@ -41,10 +41,11 @@
       child: *child
       father: &idle_father {<<: *father, employment_income: 0}
       grandmother: &idle_grandmother {<<: *grandmother, employment_income: 16_800}
-  # The father's lack of activity disqualifies all twelve months (section 200).
+  # Two families fit. Main counts the two workers and the child.
+  # $33,600 / 12 = $2,800 >= $2,666. 12 x ($1,000 - $75).
   output:
-    id_iccp_family_size: {2026-01: 4}
-    id_iccp: 0.0000
+    id_iccp_family_size: {2026-01: 3}
+    id_iccp: 11_100.0000
 
 - name: Both grandmothers report monthly ages beside a parent with only a yearly age
   period: 2026
@@ -75,11 +76,11 @@
       first: *unit
       second: &second_unit {<<: *unit, members: *second}
       third: &third_unit {<<: *unit, members: *third}
-  # At 40 only the three-year-old fits the 12-year gap. The three
-  # count $79,000, above even October's $109,072 x 0.84 x 0.85.
+  # Keep main's three in both ambiguous homes as above. First and third
+  # exceed $109,072 x 0.84 x 0.85 at $79,000. Second gets 12 x $925.
   output:
-    id_iccp_family_size: {2026-01: [4, 4, 3]}
-    id_iccp: [11_100.0000, 0.0000, 0.0000]
+    id_iccp_family_size: {2026-01: [3, 3, 3]}
+    id_iccp: [0.0000, 11_100.0000, 0.0000]
 
 - name: Yearly age first then the inactive father and the working father
   period: 2026
@@ -87,7 +88,8 @@
     <<: *together
     households: {third: *third_home, second: *second_home, first: *ada}
     spm_units: {third: *third_unit, second: *second_unit, first: *unit}
-  # Same three awards in reverse order.
+  # Reversing the homes keeps main's result where two families fit.
+  # $79,000 exceeds $77,877.408 on either side of 12 x ($1,000 - $75).
   output:
-    id_iccp_family_size: {2026-01: [3, 4, 4]}
-    id_iccp: [0.0000, 0.0000, 11_100.0000]
+    id_iccp_family_size: {2026-01: [3, 3, 3]}
+    id_iccp: [0.0000, 11_100.0000, 0.0000]
