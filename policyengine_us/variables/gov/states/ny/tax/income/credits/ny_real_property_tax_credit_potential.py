@@ -45,6 +45,7 @@ class ny_real_property_tax_credit_potential(Variable):
             # line 19 counts the rent "you and all members of your household
             # paid".
             paid_cents = apartment_cents
+            limit_cents = apartment_cents
             # 606(e)(6)(A): where two or more members of a household can
             # qualify "and one of them is sixty-five years of age or more",
             # the credit is the one for those aged 65 or older. 606(e)(1)(A)(i)
@@ -63,6 +64,9 @@ class ny_real_property_tax_credit_potential(Variable):
             # 606(e)(1)(F)(ii): rent "actually paid ... by a qualified
             # taxpayer".
             paid_cents = tax_unit.sum(where(property_claimant, rent_cents, 0))
+            # 606(e)(7)(D) bars "a tenant". The 2025 IT-214-I bars "any
+            # renters of that rented property", not an owner with a lodger.
+            limit_cents = where(paid_cents > 0, apartment_cents, 0)
             # 606(e)(3)(B)(i): the elderly amounts need a qualified taxpayer,
             # spouse or claimed dependent aged 65 or older. A return on which
             # a filer can be claimed as a dependent (outside the claimant
@@ -113,7 +117,7 @@ class ny_real_property_tax_credit_potential(Variable):
         # of heat, gas, electricity, furnishings, and board); PolicyEngine has
         # only gross rent, so the cap is applied to gross rent. 606(e)(7)(D)
         # tests "the adjusted rent for the residence".
-        apartment_rent = np.floor((apartment_cents + 50) / 100)
+        apartment_rent = np.floor((limit_cents + 50) / 100)
         home_values = max_(person("primary_residence_value", period), 0)
         primary_residence_values = where(property_claimant, home_values, 0)
         reported_market_value = tax_unit(

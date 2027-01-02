@@ -186,3 +186,124 @@
     # Below the cutoff the senior gets $375 as above. The second return
     # has only $1,200 x 25% = $300, below $7,000 x 4.5% = $315.
     ny_real_property_tax_credit: [375.0000, 0.0000, 375.0000, 0.0000, 375.0000, 0.0000, 375.0000, 0.0000, 0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Separate NY households with the owner first in 2025
+  period: 2025
+  input: &owner_first
+    people:
+      homeowner: &homeowner {<<: *filer, rent: 0, primary_residence_value: 80_000, real_estate_taxes: 2_000}
+      lodger: &lodger {<<: *second, age: 30, rent: 5_500}
+      tenant: *filer
+      adult_child: &adult_child {<<: *second, age: 30, rent: 1_300}
+    tax_units:
+      owner_return: {members: [homeowner]}
+      lodger_return: {members: [lodger]}
+      tenant_return: {members: [tenant]}
+      child_return: {members: [adult_child]}
+    households:
+      owned: {members: [homeowner, lodger], state_code: NY}
+      rented: {members: [tenant, adult_child], state_code: NY}
+  output: &owner_first_credit
+    # 606(e)(7)(D) bars tenants in both $5,500 apartments ($450 x 12
+    # = $5,400). The owner pays no rent, owns $80,000 <= $85,000 and
+    # has $2,000 - $1,000 x 3.5% = $1,965 excess. Table A gives $375.
+    ny_real_property_tax_credit: [375.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Separate NY households with the owner last in 2025
+  period: 2025
+  input: &owner_last
+    people:
+      tenant: *filer
+      adult_child: *adult_child
+      homeowner: *homeowner
+      lodger: *lodger
+    tax_units:
+      tenant_return: {members: [tenant]}
+      child_return: {members: [adult_child]}
+      owner_return: {members: [homeowner]}
+      lodger_return: {members: [lodger]}
+    households:
+      rented: {members: [tenant, adult_child], state_code: NY}
+      owned: {members: [homeowner, lodger], state_code: NY}
+  output: &owner_last_credit
+    # Same $1,965 excess and $375 Table A credit in reverse order.
+    ny_real_property_tax_credit: [0.0000, 0.0000, 375.0000, 0.0000]
+
+- name: Separate NY households with the owner first in 2026
+  period: 2026
+  input: *owner_first
+  output: *owner_first_credit
+
+- name: Separate NY households with the owner last in 2026
+  period: 2026
+  input: *owner_last
+  output: *owner_last_credit
+
+- name: Separate NY households with partners around the rent limit in 2025
+  period: 2025
+  input: &partners
+    people:
+      a1: &worker {<<: *homeowner, age: 48, employment_income: 12_000}
+      b1: &paying {<<: *filer, age: 45, employment_income: 30_000, rent: 5_399.99}
+      a2: *worker
+      b2: {<<: *paying, rent: 5_400}
+      a3: *worker
+      b3: {<<: *paying, rent: 5_400.01}
+      a4: *worker
+      b4: {<<: *paying, rent: 5_400.49}
+      a5: *worker
+      b5: {<<: *paying, rent: 5_400.50}
+      a6: *worker
+      b6: {<<: *paying, rent: 5_400.51}
+      a7: *worker
+      b7: &high_rent {<<: *paying, rent: 6_000}
+    tax_units:
+      ta1: {members: [a1]}
+      tb1: {members: [b1]}
+      ta2: {members: [a2]}
+      tb2: {members: [b2]}
+      ta3: {members: [a3]}
+      tb3: {members: [b3]}
+      ta4: {members: [a4]}
+      tb4: {members: [b4]}
+      ta5: {members: [a5]}
+      tb5: {members: [b5]}
+      ta6: {members: [a6]}
+      tb6: {members: [b6]}
+      ta7: {members: [a7]}
+      tb7: {members: [b7]}
+    households:
+      h1: {members: [a1, b1], state_code: NY}
+      h2: {members: [a2, b2], state_code: NY}
+      h3: {members: [a3, b3], state_code: NY}
+      h4: {members: [a4, b4], state_code: NY}
+      h5: {members: [a5, b5], state_code: NY}
+      h6: {members: [a6, b6], state_code: NY}
+      h7: {members: [a7, b7], state_code: NY}
+  output: &partner_credit
+    # 606(e)(7)(D) applies only to renters. $2,000 - $12,000 x 6%
+    # = $1,280 > 0 gives each owner $60 under 65. $30,000 > $18,000
+    # rules out each partner even below the $5,400.50 rounding cutoff.
+    ny_real_property_tax_credit: [60.0000, 0.0000, 60.0000, 0.0000, 60.0000, 0.0000, 60.0000, 0.0000, 60.0000, 0.0000, 60.0000, 0.0000, 60.0000, 0.0000]
+
+- name: Separate NY households with partners around the rent limit in 2026
+  period: 2026
+  input: *partners
+  output: *partner_credit
+
+- name: Separate NY households comparison with the older household rule in 2024
+  period: 2024
+  input:
+    people:
+      homeowner: *worker
+      partner: *high_rent
+    tax_units:
+      owner_return: {members: [homeowner], ny_household_gross_income: 12_000}
+      partner_return: {members: [partner], ny_household_gross_income: 12_000}
+    households:
+      owned: {members: [homeowner, partner], state_code: NY}
+  output:
+    # Older error retained: $6,000 / 12 = $500 bars both returns.
+    # By law only the tenant fails. At stipulated household income of
+    # $12,000 the owner gets min(($2,000 - $720) / 2, $53) = $53.
+    ny_real_property_tax_credit: [0.0000, 0.0000]
