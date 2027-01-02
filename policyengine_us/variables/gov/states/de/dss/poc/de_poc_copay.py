@@ -47,8 +47,6 @@ class de_poc_copay(Variable):
         for month in sorted(enrollment | renewals, reverse=True):
             if month.unit != MONTH or month.start >= period.start:
                 continue
-            if month.start.year < FIRST_MODELED_YEAR:
-                break
             start = np.zeros_like(ongoing)
             if month in enrollment:
                 start |= reported(spm_unit, "de_poc_enrolled", month) & ~spm_unit(
@@ -66,7 +64,9 @@ class de_poc_copay(Variable):
                 initial = spm_unit("de_poc_copay", month)
                 fee = where(latest & entered, min_(fee, initial), fee)
                 latest &= ~entered
-            if np.any(latest):
+            # Before the first modeled year only an entered fee is known.
+            # Never ask for that month's income parameters.
+            if month.start.year >= FIRST_MODELED_YEAR and np.any(latest):
                 income, known = _starting_income(spm_unit, month, parameters)
                 initial = _current_fee(spm_unit, month, parameters, income)
                 fee = where(latest & known, min_(fee, initial), fee)
