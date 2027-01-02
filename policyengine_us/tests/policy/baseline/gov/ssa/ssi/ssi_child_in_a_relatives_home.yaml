@@ -206,3 +206,119 @@
       host: *host_household
   output:
     ssi: [0, 3_984, 3_984, 0, 0, 7_952]
+
+- name: Child support in kind - two absent parents and no host count
+  period: 2026
+  input:
+    <<: *host_home
+    people:
+      <<: *host_family
+      host: {age: 40, person_id: 1, employment_income: 57_612}
+  output:
+    # 416.1165 gives the host's own child (4801 - 85)/2 - 994 = 1364
+    # before the $20 exclusion, above $994. The guest gets 12 x 994 x 2/3.
+    ssi: [0.0000, 0.0000, 7_952.0000]
+
+- name: Child support in kind - one reported child and a niece without IDs
+  period: 2026
+  input: &aunt_home
+    <<: *host_home
+    people: &aunt_family
+      host: &aunt {age: 40, own_children_in_household: 1, employment_income: 40_008}
+      own: {age: 5}
+      guest:
+        age: 10
+        is_blind: true
+        ssi_lives_in_another_persons_household: true
+        ssi_receives_shelter_from_others_in_household: true
+        ssi_others_pay_all_meals: true
+  output:
+    # No parent to deem from under 416.1160(d). 416.1131 pays 12 x 994 x 2/3.
+    ssi: [0.0000, 0.0000, 7_952.0000]
+
+- name: Child support in kind - no reported child and no parent links
+  period: 2026
+  input:
+    <<: *aunt_home
+    people:
+      <<: *aunt_family
+      host: {<<: *aunt, own_children_in_household: 0}
+  output:
+    # No identified parent. 12 x 994 x 2/3 under 416.1131.
+    ssi: [0.0000, 0.0000, 7_952.0000]
+
+- name: Child support in kind - a parent reports both children
+  period: 2026
+  input:
+    <<: *aunt_home
+    people:
+      <<: *aunt_family
+      host: {<<: *aunt, own_children_in_household: 2}
+  output:
+    # 416.1165 and 416.1148(a). (3334 - 497 - 85)/2 - 994 = 382.
+    # 12 x (994 x 2/3 - (382 - 20)) = 3608.
+    ssi: [0.0000, 0.0000, 3_608.0000]
+
+- name: Child support in kind - unmarried parents on separate returns and a guest
+  period: 2026
+  input:
+    people:
+      host: {<<: *host, employment_income: 24_000}
+      own: {<<: *own, parent_2_id: 4}
+      guest: *guest
+      parent: {age: 38, person_id: 4, employment_income: 24_000}
+    marital_units:
+      <<: *host_singles
+      parent: {members: [parent]}
+    tax_units:
+      host: *host_members
+      parent: {members: [parent]}
+    households:
+      home: {members: [host, own, guest, parent], state_code: TX}
+  output:
+    # 416.1165 pools both parents. 12 x (994 - ((4000 - 85)/2 - 1491 - 20))
+    # = 6570. The guest receives 12 x 994 x 2/3 under 416.1131.
+    ssi: [0.0000, 6_570.0000, 7_952.0000, 0.0000]
+
+- name: Child support in kind - outside shelter in the parental home
+  period: 2026
+  input:
+    people:
+      mother: {age: 30, person_id: 1}
+      child: {age: 8, parent_1_id: 1, is_blind: true, ssi_receives_outside_shelter_support: true}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [mother, child]}
+    households:
+      home: {members: [mother, child], state_code: TX}
+  output:
+    # 416.1148(b)(1) and 416.1140. 12 x (994 - (994/3 + 20 - 20)) = 7952.
+    ssi: [0.0000, 7_952.0000]
+
+- name: Child support in kind - one niece and two siblings in unrelated homes
+  period: 2026
+  input:
+    people:
+      <<: *aunt_family
+      parent: {<<: *aunt, own_children_in_household: 2}
+      older: {age: 10, is_blind: true, ssi_lives_in_another_persons_household: true,
+              ssi_receives_shelter_from_others_in_household: true, ssi_others_pay_all_meals: true}
+      younger: {age: 5}
+    marital_units:
+      <<: *host_singles
+      parent: {members: [parent]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    tax_units:
+      host: *host_members
+      neighbors: *neighbor_members
+    households:
+      host: *host_household
+      neighbors: *neighbor_household
+  output:
+    # 416.1131 pays the niece 994 x 2/3 x 12. Only the sibling has
+    # 416.1165 income of (3334 - 497 - 85)/2 - 994 = 382 per month.
+    # 7952 - 12 x (382 - 20) = 3608.
+    ssi: [0.0000, 0.0000, 7_952.0000, 0.0000, 3_608.0000, 0.0000]
