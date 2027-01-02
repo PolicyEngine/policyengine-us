@@ -198,6 +198,30 @@ def annual_child_support(spm_unit, period):
     member = person("me_tanf_is_assistance_unit_member", period)
     if np.all(member):
         return spm_unit.sum(support)
+    # Remove only the named share of a nonmember. Leave ambiguous or
+    # overdrawn claims with the payee, including any retained receipts.
+    share = person("child_support_for_beneficiary", year).astype(float)
+    holder_id = person("child_support_holder_id", year)
+    named = (share > 0) & (holder_id != 0)
+    if np.any(named & ~member):
+        ids = person("person_id", year)
+        holder = np.zeros(person.count, dtype=int)
+        matches = np.zeros(person.count, dtype=int)
+        for other in group_member_indices(person.household):
+            match = (
+                named
+                & (other >= 0)
+                & (ids[other] == holder_id)
+                & (other != np.arange(person.count))
+            )
+            holder[match] = other[match]
+            matches += match
+        cents = np.where(matches == 1, np.rint(share * 100), 0)
+        total = np.bincount(holder, weights=cents, minlength=person.count)
+        excluded = np.bincount(holder, weights=cents * ~member, minlength=person.count)
+        retained = person("child_support_retained", year).astype(float)
+        available = np.rint(support * 100) - np.maximum(np.rint(retained * 100), 0)
+        support -= np.where(total <= available, excluded / 100, 0)
     child = person("me_tanf_is_dependent_child", period)
     # A student may also be a parent. Only look for an included child on
     # that student's own return in this SPM unit, or a child linked by id.
