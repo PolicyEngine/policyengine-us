@@ -1,0 +1,1 @@
+Decide whether Medicaid keeps a child or a pregnant person off CHIP from modeled enrollment, not from a survey answer. Children whose families reported Medicaid but earn too much for it could end up in neither program.
