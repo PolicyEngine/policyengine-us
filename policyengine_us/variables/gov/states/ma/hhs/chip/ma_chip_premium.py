@@ -4,6 +4,10 @@ from policyengine_us.variables.gov.hhs.chip.chip_enrolled import (
     enrolled_in_chip,
     switched_child,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    has_parent_ids,
+)
 
 
 class ma_chip_premium(Variable):
@@ -42,9 +46,21 @@ class ma_chip_premium(Variable):
         )
         income_level = child_premium_income_level(tax_unit, period, parameters)
         p = parameters(period).gov.states.ma.hhs.chip.premium
-        # 130 CMR 506.011(A)(4) includes children who owe no premium.
+        # 130 CMR 506.011(A)(4) includes children who owe no premium if they
+        # belong to the same premium billing family group.
         child = person("age", period) < parameters(period).gov.hhs.chip.child.max_age
-        group = child | charged_child
+        first, second = co_resident_parent_indices(person, period)
+        core = person("is_tax_unit_head_or_spouse", period) | child
+
+        def linked(members):
+            return ((first >= 0) & members[first]) | ((second >= 0) & members[second])
+
+        own = child & linked(core)
+        partners = np.zeros(person.count, dtype=bool)
+        partners[first[own & (first >= 0)]] = True
+        partners[second[own & (second >= 0)]] = True
+        family = ~has_parent_ids(person, period) | linked(core | partners)
+        group = (child | charged_child) & family
         lowest = -tax_unit.max(where(group, -income_level, -np.inf))
         income_level = where(
             group & (income_level <= p.lowest_child_income_limit),
