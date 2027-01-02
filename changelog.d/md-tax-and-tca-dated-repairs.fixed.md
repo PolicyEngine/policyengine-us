@@ -1,0 +1,1 @@
+From 2025, Maryland checks claimed dependents against federal eligibility rules when counting personal exemptions. A gross income entry on another return no longer gives an adult dependent zero income for the exemption and poverty line credit tests.
