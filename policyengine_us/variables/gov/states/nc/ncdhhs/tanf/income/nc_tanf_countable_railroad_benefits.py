@@ -76,14 +76,30 @@ def missing_second_parent(person, period, child):
     own = np.arange(person.count)
     possible = np.zeros(person.count, dtype=int)
     alternatives = np.zeros(person.count, dtype=int)
+    couple = person.marital_unit.reference_entity.members_entity_id
+    explained = np.zeros(person.count, dtype=int)
     # The count covers the whole household, including grown children and
     # children in other units. Already linked children used up their count.
     for member in household_member_indices(person):
         # The reported count can require a child in this unit even when
         # the gap is too small to infer the relationship from age alone.
         in_unit = partial[member] & (units[member] == units)
+        spouse_child = (
+            adult
+            & (member >= 0)
+            & (member != own)
+            & (first[member] != own)
+            & (second[member] != own)
+            & ~(child[member] & (units[member] == units))
+            & (
+                ((first[member] >= 0) & (couple[first[member]] == couple))
+                | ((second[member] >= 0) & (couple[second[member]] == couple))
+            )
+        )
+        explained += spouse_child
         candidate = (
             adult
+            & ~spouse_child
             & (member >= 0)
             & (in_unit | (age >= age[member] + PARENT_AGE_GAP))
             & (blank_first[member] | blank_second[member])
@@ -93,6 +109,7 @@ def missing_second_parent(person, period, child):
         possible += candidate
         alternatives += candidate & ~in_unit
 
+    spare = spare - explained
     # Two adults cannot both claim the same remaining parent slot.
     required = where(adult & (spare <= possible), max_(spare - alternatives, 0), 0)
     consistent = person.spm_unit.sum(required) <= person.spm_unit.sum(partial)
