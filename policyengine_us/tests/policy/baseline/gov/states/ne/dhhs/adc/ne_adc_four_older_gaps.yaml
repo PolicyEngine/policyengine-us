@@ -1,0 +1,126 @@
+# 468 NAC 3-002. Floor 55% of $897 or $1,067 to $493 or $586.
+- name: October birthday overlaps two months of unborn child coverage
+  period: 2026
+  input: &family
+    people:
+      parent: &expecting
+        age: 40
+        is_pregnant: true
+        current_pregnancy_month: &april {2026-04: 1, 2026-05: 2, 2026-06: 3, 2026-07: 4, 2026-08: 5, 2026-09: 6, 2026-10: 7, 2026-11: 8, 2026-12: 9}
+      child: &october
+        age: 18
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 17, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+    tax_units:
+      tax: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    ne_adc: 6_102  # 10 × $493 + 2 × $586
+    ne_adc_grant_unit_size: {2026-10: 3, 2026-11: 2}
+    ne_adc_unit_member: {2026-10: [true, true], 2026-11: [true, false]}
+
+- name: The eighteenth birthday in October is the last paid month
+  period: 2026
+  input:
+    <<: *family
+    people: {parent: {age: 40}, child: *october}
+  output:
+    ne_adc: 4_930  # 10 × $493 under 468 NAC 2-007
+    ne_adc_eligible: {2026-10: true, 2026-11: false}
+
+- name: A secondary pupil turns nineteen in May
+  period: 2026
+  input:
+    <<: *family
+    people:
+      parent: {age: 40}
+      child:
+        age: 19
+        is_in_secondary_school: true
+        monthly_age: {2026-01: 18, 2026-02: 18, 2026-03: 18, 2026-04: 18, 2026-05: 19, 2026-06: 19}
+  output:
+    ne_adc: 2_465  # January through May, 5 × $493
+    ne_adc_eligible: {2026-05: true, 2026-06: false}
+
+- name: January uses the current age even for an eighteenth birthday
+  period: 2026
+  input:
+    <<: *family
+    people:
+      parent: {age: 40}
+      child: {age: 18, monthly_age: {2025-12: 17, 2026-01: 18}}
+  output:
+    ne_adc: 0  # No qualifying month using January's age.
+
+- name: A pregnant seventeen-year-old alone qualifies from September
+  period: 2026
+  input: &single
+    people:
+      woman: &teen {age: 17, is_pregnant: true, current_pregnancy_month: *april}
+    spm_units:
+      unit: {members: [woman]}
+    households:
+      home: {members: [woman], state_code: NE}
+  output:
+    ne_adc: 1_972  # 468 NAC 2-006.01 and 3-006, 4 × $493
+    ne_adc_eligible: {2026-08: false, 2026-09: true}
+
+- name: A pregnant seventeen-year-old living with her mother remains a child
+  period: 2026
+  input:
+    <<: *family
+    people: {parent: {age: 40}, child: *teen}
+  output:
+    ne_adc: 6_288  # 8 × $493 + 4 × $586
+
+- name: Months one through six entered alone
+  period: 2026
+  input:
+    <<: *single
+    people:
+      woman: &partial
+        age: 30
+        is_pregnant: true
+        current_pregnancy_month: {2026-01: 1, 2026-02: 2, 2026-03: 3, 2026-04: 4, 2026-05: 5, 2026-06: 6}
+  output:
+    ne_adc: 1_972  # June through September, 4 × $493
+
+- name: Months one through six before a complete record
+  period: 2026
+  input: &neighbors
+    people:
+      first: *partial
+      second: &complete
+        age: 30
+        is_pregnant: true
+        current_pregnancy_month: {<<: *april, 2026-01: 0, 2026-02: 0, 2026-03: 0}
+    spm_units:
+      one: {members: [first]}
+      two: {members: [second]}
+    households:
+      a: {members: [first], state_code: NE}
+      b: {members: [second], state_code: NE}
+  output:
+    ne_adc: [1_972, 1_972]  # 4 × $493 each, June and September starts
+    ne_adc_eligible: {2026-07: [true, false], 2026-10: [false, true]}
+
+- name: Months one through six after a complete record
+  period: 2026
+  input:
+    <<: *neighbors
+    people: {first: *complete, second: *partial}
+  output:
+    ne_adc: [1_972, 1_972]  # 4 × $493 each, September and June starts
+    ne_adc_eligible: {2026-07: [false, true], 2026-10: [true, false]}
+
+- name: A seven-year-old and a parent pregnant from April 2015
+  period: 2015
+  input:
+    <<: *family
+    people:
+      parent: {age: 35, is_pregnant: true, current_pregnancy_month: {2015-04: 1}}
+      child: {age: 7}
+  output:
+    ne_adc: 4_088  # Form 468-000-322 and LB607, 8 × $293 + 4 × $436

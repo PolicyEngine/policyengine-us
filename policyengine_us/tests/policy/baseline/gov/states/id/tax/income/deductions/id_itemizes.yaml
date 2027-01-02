@@ -1,0 +1,352 @@
+- name: Single filer keeps the standard deduction when itemizing costs more in care premiums
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      filer: &filer
+        age: 62
+        employment_income: 60_000
+        long_term_health_insurance_premiums: 4_600
+        other_medical_expenses: 1_900
+        charitable_cash_donations: 14_900
+    tax_units:
+      unit: {members: [filer]}
+    households:
+      home: {members: [filer], state_code: ID}
+  output:
+    # Schedule A uses 4,600 + 1,900 - 60,000 * 7.5% = 2,000.
+    # 14,900 + 2,000 < 15,750 + 2,000. Keep all 4,600 on Form 39R.
+    id_itemizes: false
+    # (60,000 - 4,600 - 15,750 - 4,811) * 5.3%.
+    id_income_tax_before_non_refundable_credits: 1_846.4670
+
+- name: Standard filer before an unrelated donor whose gifts exceed the standard deduction
+  period: 2025
+  input:
+    people:
+      filer: *filer
+      donor: &donor
+        <<: *filer
+        charitable_cash_donations: 15_751
+    tax_units:
+      first: {members: [filer]}
+      second: {members: [donor]}
+    households:
+      one: {members: [filer], state_code: ID}
+      two: {members: [donor], state_code: ID}
+  output:
+    # 15,751 + 2,000 beats 15,750 + 2,000 by one dollar.
+    id_itemizes: [false, true]
+    id_long_term_care_premiums_subtraction: [4_600.0000, 2_600.0000]
+
+- name: Donor who itemizes before an unrelated standard filer
+  period: 2025
+  input:
+    people:
+      donor: *donor
+      filer: *filer
+    tax_units:
+      first: {members: [donor]}
+      second: {members: [filer]}
+    households:
+      one: {members: [donor], state_code: ID}
+      two: {members: [filer], state_code: ID}
+  output:
+    # Only the donor loses the 2,000 used on Schedule A.
+    id_itemizes: [true, false]
+    id_long_term_care_premiums_subtraction: [2_600.0000, 4_600.0000]
+
+- name: Itemizer with fewer Idaho qualifying premiums than Schedule A health premiums
+  period: 2025
+  input:
+    people:
+      a: &insured
+        age: 62
+        medical_expense_health_insurance_premiums: 2_000
+        other_medical_expenses: 1_000
+        long_term_health_insurance_premiums: 4_000
+    tax_units:
+      first: &limited
+        members: [a]
+        adjusted_gross_income: 40_000
+        id_itemizes: true
+        self_employed_health_insurance_ald: 1_000
+        id_qualified_health_insurance_premiums: 500
+    households:
+      one: &home_a {members: [a], state_code: ID}
+  output:
+    # Line 6 = 2,000 - 1,000 + 4,000 + 1,000 - 40,000 * 7.5% = 3,000.
+    # Line 8 = 1,000. Line 15 = 4,000 - (3,000 - 1,000).
+    id_health_insurance_premiums_itemized_overlap: 500.0000
+    id_long_term_care_premiums_subtraction: 2_000.0000
+
+- name: Itemizer with limited qualifying premiums before one with the full amount
+  period: 2025
+  input:
+    people: {a: *insured, b: *insured}
+    tax_units:
+      first: *limited
+      second: &full
+        <<: *limited
+        members: [b]
+        id_qualified_health_insurance_premiums: 1_000
+    households:
+      one: *home_a
+      two: &home_b {members: [b], state_code: ID}
+  output:
+    # Only the health subtraction overlap is limited to 500 on the first return.
+    id_health_insurance_premiums_itemized_overlap: [500.0000, 1_000.0000]
+    id_long_term_care_premiums_subtraction: [2_000.0000, 2_000.0000]
+
+- name: Itemizer with full qualifying premiums before one with a lower amount
+  period: 2025
+  input:
+    people: {b: *insured, a: *insured}
+    tax_units: {first: *full, second: *limited}
+    households: {one: *home_b, two: *home_a}
+  output:
+    # Both returns use the same 1,000 on line 8.
+    id_health_insurance_premiums_itemized_overlap: [1_000.0000, 500.0000]
+    id_long_term_care_premiums_subtraction: [2_000.0000, 2_000.0000]
+
+- name: Itemizer reports only part of a care premium in the medical subtotal
+  period: 2025
+  input:
+    people:
+      a: &care {age: 62, long_term_health_insurance_premiums: 4_000}
+    tax_units:
+      first: &split
+        members: [a]
+        adjusted_gross_income: 40_000
+        id_itemizes: true
+        itemized_medical_expenses: 7_000
+        itemized_medical_expenses_long_term_care_premiums: 1_000
+    households: {one: *home_a}
+  output:
+    # Line 12 = 7,000 - 40,000 * 7.5% = 4,000.
+    # Line 15 = 4,000 - min(1,000, 4,000).
+    id_long_term_care_premiums_subtraction: 3_000.0000
+
+- name: Itemizers report a partial premium, no breakdown and an explicit zero
+  period: 2025
+  input:
+    people: {a: *care, b: *care, c: *care}
+    tax_units:
+      first: *split
+      second: &unsplit
+        members: [b]
+        adjusted_gross_income: 40_000
+        id_itemizes: true
+        itemized_medical_expenses: 7_000
+      third: &zero
+        <<: *split
+        members: [c]
+        itemized_medical_expenses_long_term_care_premiums: 0
+    households:
+      one: *home_a
+      two: *home_b
+      three: &home_c {members: [c], state_code: ID}
+  output:
+    # From 4,000 subtract 1,000 reported, 4,000 estimated or zero reported.
+    id_long_term_care_premiums_subtraction: [3_000.0000, 0.0000, 4_000.0000]
+
+- name: Itemizers report zero care premiums, no breakdown and a partial premium
+  period: 2025
+  input:
+    people: {c: *care, b: *care, a: *care}
+    tax_units: {first: *zero, second: *unsplit, third: *split}
+    households: {one: *home_c, two: *home_b, three: *home_a}
+  output:
+    # The middle return still uses all 4,000 on Schedule A.
+    id_long_term_care_premiums_subtraction: [4_000.0000, 0.0000, 3_000.0000]
+
+- name: Form 39R excludes Schedule 1 health premiums when the subtotal has no exclusion
+  period: 2025
+  input: &couple
+    people:
+      owner: &owner
+        age: 50
+        self_employment_income: 100_000
+        is_self_employed: true
+        health_insurance_premiums: 5_000
+      spouse: *care
+    tax_units:
+      joint: &joint
+        members: [owner, spouse]
+        adjusted_gross_income: 80_000
+        id_itemizes: true
+        itemized_medical_expenses: 10_000
+    households:
+      family: &family {members: [owner, spouse], state_code: ID}
+  output:
+    # Line 6 = 10,000 - 6,000. Line 1 = 5,000 - 5,000.
+    # Line 15 = 4,000 - min(4,000, 4,000 - 0).
+    id_long_term_care_premiums_subtraction: 0.0000
+
+- name: Form 39R couple before an unrelated filer reporting an exclusion
+  period: 2025
+  input:
+    people:
+      owner: *owner
+      spouse: *care
+      other: &other {age: 60, employment_income: 60_000}
+    tax_units:
+      joint: *joint
+      single: &single
+        members: [other]
+        adjusted_gross_income: 60_000
+        id_itemizes: true
+        itemized_medical_expenses: 5_000
+        itemized_medical_expenses_applied_exclusion: 500
+    households:
+      family: *family
+      alone: &alone {members: [other], state_code: ID}
+  output:
+    id_long_term_care_premiums_subtraction: [0.0000, 0.0000]
+
+- name: Form 39R couple after an unrelated filer reporting an exclusion
+  period: 2025
+  input:
+    people: {other: *other, owner: *owner, spouse: *care}
+    tax_units: {single: *single, joint: *joint}
+    households: {alone: *alone, family: *family}
+  output:
+    id_long_term_care_premiums_subtraction: [0.0000, 0.0000]
+
+- name: Form 39R Schedule A marker alone does not restore Schedule 1 premiums
+  period: 2025
+  input:
+    <<: *couple
+    tax_units:
+      joint:
+        <<: *joint
+        itemized_medical_expenses_is_schedule_a: true
+  output:
+    id_long_term_care_premiums_subtraction: 0.0000
+
+- name: Form 39R limits the reported care component to eligible premiums left after Schedule 1
+  period: 2025
+  input:
+    people:
+      owner:
+        age: 55
+        is_self_employed: true
+        self_employment_income: 100_000
+        long_term_health_insurance_premiums: 1_800
+      spouse:
+        age: 62
+        health_insurance_premiums: 3_000
+        long_term_health_insurance_premiums: 6_000
+    tax_units:
+      joint:
+        <<: *joint
+        adjusted_gross_income: 100_000
+        itemized_medical_expenses: 17_000
+        itemized_medical_expenses_is_schedule_a: true
+        itemized_medical_expenses_applied_exclusion: 1_800
+        itemized_medical_expenses_long_term_care_premiums: 6_610
+    households: {family: *family}
+  output:
+    # Line 12 = 9,500 - 3,000. Line 13 = min(1,800 + 4,810 - 1,800, 6,500).
+    # Line 15 = 7,800 - 4,810 - 1,800.
+    id_long_term_care_premiums_subtraction: 1_190.0000
+
+- name: Form 39R line 1 with a direct medical deduction before an unrelated exclusion
+  period: 2025
+  input:
+    people: &couple_first {owner: *owner, spouse: *care, other: *other}
+    tax_units:
+      joint: &direct
+        members: [owner, spouse]
+        adjusted_gross_income: 80_000
+        id_itemizes: true
+        medical_expense_deduction: 4_000
+      single: *single
+    households: &family_first {family: *family, alone: *alone}
+  output:
+    # Line 6 = 4,000. Line 1 = 5,000 - 5,000. Line 13 = 4,000.
+    # Line 15 = 4,000 - 4,000.
+    id_long_term_care_premiums_subtraction: [0.0000, 0.0000]
+
+- name: Form 39R line 1 with a direct medical deduction after an unrelated exclusion
+  period: 2025
+  input:
+    people: &couple_last {other: *other, owner: *owner, spouse: *care}
+    tax_units: {single: *single, joint: *direct}
+    households: &family_last {alone: *alone, family: *family}
+  output:
+    id_long_term_care_premiums_subtraction: [0.0000, 0.0000]
+
+- name: Form 39R line 1 with zero qualifying premiums before an unrelated exclusion
+  period: 2025
+  input:
+    people: *couple_first
+    tax_units:
+      joint: &none_qualifying
+        <<: *joint
+        id_qualified_health_insurance_premiums: 0
+      single: *single
+    households: *family_first
+  output:
+    # Line 6 = 10,000 - 6,000. Line 1 = 5,000 - 5,000.
+    # Lines 12 and 13 = 4,000, leaving zero on line 15.
+    id_long_term_care_premiums_subtraction: [0.0000, 0.0000]
+
+- name: Form 39R line 1 with zero qualifying premiums after an unrelated exclusion
+  period: 2025
+  input:
+    people: *couple_last
+    tax_units: {single: *single, joint: *none_qualifying}
+    households: *family_last
+  output:
+    id_long_term_care_premiums_subtraction: [0.0000, 0.0000]
+
+- name: Form 39R line 1 with zero qualifying premiums and a Schedule A subtotal
+  period: 2025
+  input:
+    <<: *couple
+    tax_units:
+      joint:
+        <<: *none_qualifying
+        itemized_medical_expenses_is_schedule_a: true
+  output:
+    id_long_term_care_premiums_subtraction: 0.0000
+
+- name: Form 39R line 1 after a partial Schedule 1 health deduction
+  period: 2025
+  input:
+    people:
+      a:
+        <<: *care
+        health_insurance_premiums: 2_000
+    tax_units:
+      filer:
+        members: [a]
+        self_employed_health_insurance_ald: 1_000
+        adjusted_gross_income: 40_000
+        id_itemizes: true
+        itemized_medical_expenses: 7_000
+        itemized_medical_expenses_is_schedule_a: true
+        id_qualified_health_insurance_premiums: 500
+    households: {home: *home_a}
+  output:
+    # Line 6 = 7,000 - 3,000. Line 1 = 2,000 - 1,000.
+    # Line 12 = 3,000. Line 15 = 4,000 - 3,000.
+    id_long_term_care_premiums_subtraction: 1_000.0000
+
+- name: Form 39R line 1 with only qualifying health premiums reported
+  period: 2025
+  input:
+    people: {a: *care}
+    tax_units:
+      filer:
+        members: [a]
+        adjusted_gross_income: 40_000
+        id_itemizes: true
+        itemized_medical_expenses: 7_000
+        itemized_medical_expenses_is_schedule_a: true
+        id_qualified_health_insurance_premiums: 2_000
+    households: {home: *home_a}
+  output:
+    # Line 12 = 4,000 - 2,000. Line 15 = 4,000 - 2,000.
+    id_long_term_care_premiums_subtraction: 2_000.0000

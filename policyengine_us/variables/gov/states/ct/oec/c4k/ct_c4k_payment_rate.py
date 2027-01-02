@@ -6,7 +6,7 @@ class ct_c4k_payment_rate(Variable):
     entity = Person
     unit = USD
     definition_period = MONTH
-    defined_for = "ct_c4k_eligible_child"
+    defined_for = "ct_c4k_child_in_care"
     label = "Connecticut Care 4 Kids weekly payment rate per child"
     reference = (
         "https://www.ctoec.org/care-4-kids-regulations/#rates",

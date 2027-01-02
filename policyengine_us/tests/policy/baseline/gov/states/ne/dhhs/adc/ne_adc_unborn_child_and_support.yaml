@@ -197,7 +197,7 @@
       # From September, $450 exceeds floor($601 × 55%) = $330.
       2022-09: 0
 
-- name: Only grant size begins counting the unborn child in July 2015
+- name: Only grant size counts the unborn child in June and July 2015
   period: 2015
   input:
     people:
@@ -211,7 +211,8 @@
       home: {members: [adult], state_code: NE}
   output:
     ne_adc_unit_size: {2015-06: 1, 2015-07: 1}
-    ne_adc_grant_unit_size: {2015-06: 1, 2015-07: 2}
+    # 468 NAC 3-006 includes the unborn child in months six and seven.
+    ne_adc_grant_unit_size: {2015-06: 2, 2015-07: 2}
 
 - name: An annual entry of one expires after September
   period: 2026
@@ -391,7 +392,7 @@
     ne_adc_countable_income: {2026-09: 0.0000}
     ne_adc: 1_972
 
-- name: Closing repair applies the two-person maximum in July and August only
+- name: The two-person maximum applies through August 2015
   period: 2015
   absolute_error_margin: 0.001
   input: &two_people
@@ -403,9 +404,9 @@
     households:
       home: {members: [parent, child], state_code: {2015: NE}}
   output:
-    # June retains $667 × 55%. Form 468-000-322 gives $222 + $71.
+    # Form 468-000-322 gives $222 + $71 through August.
     # September starts LB607 and pays floor($667 × 55%).
-    ne_adc: {2015-06: 366.8500, 2015-07: 293, 2015-08: 293, 2015-09: 366}
+    ne_adc: {2015-06: 293, 2015-07: 293, 2015-08: 293, 2015-09: 366}
 
 - name: Closing repair caps an August family of four at the scheduled amount
   period: 2015-08
