@@ -994,9 +994,9 @@
     # model counts him as a second caretaker, so his $100 stays out: $739 - ($800 -
     # $216) * 50% = $447. As a unit of her own she gets the $523.
     # The minor mother and her baby are a case of their own (400-19-45-25-05, note 1).
-    # The model counts her parents as caretakers, so her father's $400 stays out:
-    # $1,175 - $730 = $445.
-    nd_tanf: [447, 523, 0, 445]
+    # Her parents contribute $2,000 x 73% - $739 - $400 = $321 under
+    # N.D.A.C. 75-02-01.2-31(2). The two children get $536 - $321 = $215.
+    nd_tanf: [447, 523, 0, 215]
 
 - name: A family that pays both child support and alimony keeps its grant.
   period: 2026-04
