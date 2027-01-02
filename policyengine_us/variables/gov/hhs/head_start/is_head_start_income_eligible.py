@@ -6,6 +6,10 @@ from policyengine_us.variables.gov.hhs.head_start.is_outside_head_start_family i
     head_start_person_income,
 )
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    linked_child_count,
+)
 
 
 class is_head_start_income_eligible(Variable):
@@ -34,10 +38,34 @@ class is_head_start_income_eligible(Variable):
             )
             size = spm_unit.sum(~outside_mask)
             state_group = person.household("state_group_str", period)
+            full_guideline = guideline
             guideline = where(
                 (outside > 0) & ~entered,
                 fpg(size, state_group, period, parameters),
                 guideline,
+            )
+            housing = parameters(period).gov.hhs.head_start.housing_cost_adjustment
+            applies = spm_unit("head_start_applies_housing_cost_adjustment", period)
+            full_gross = where(
+                entered, spm_unit("head_start_gross_income", period), spm_unit.sum(income)
+            )
+            full_cost = add(spm_unit, period, housing.housing_cost_sources)
+            full_income = full_gross - where(
+                applies,
+                max_(full_cost - housing.income_share_threshold * full_gross, 0),
+                0,
+            )
+            # Keep the full test if neither return nor marriage links a
+            # pregnant applicant to a known parent or child.
+            first, second = co_resident_parent_indices(person, period)
+            parent = linked_child_count(person, period, person("age", period) < 18) > 0
+            linked = parent | (first >= 0) | (second >= 0)
+            unplaced = (
+                person("is_pregnant", period)
+                & ~outside_mask
+                & (outside > 0)
+                & ~person.tax_unit.any(linked)
+                & ~person.marital_unit.any(linked)
             )
             # A pregnant applicant outside the children's family applies
             # with her tax unit and any separately filing resident spouse.
@@ -59,7 +87,6 @@ class is_head_start_income_eligible(Variable):
 
                 own_income = family_sum(income)
                 own_size = tax_unit.sum(person.filled_array(1)) + separate_spouse
-                housing = parameters(period).gov.hhs.head_start.housing_cost_adjustment
                 own_cost = family_sum(
                     add(
                         person,
@@ -77,12 +104,13 @@ class is_head_start_income_eligible(Variable):
                         family_sum(person("home_mortgage_interest", period)),
                     )
                 excess = max_(own_cost - housing.income_share_threshold * own_income, 0)
-                applies = spm_unit("head_start_applies_housing_cost_adjustment", period)
                 own_income = own_income - where(applies, excess, 0)
                 countable_income = where(applicant, own_income, countable_income)
                 guideline = where(
                     applicant, fpg(own_size, state_group, period, parameters), guideline
                 )
+            countable_income = where(unplaced, full_income, countable_income)
+            guideline = where(unplaced, full_guideline, guideline)
         # Income "equal to or below" the poverty line meets the statutory
         # limit (45 CFR 1302.12(c)(1)(i)); a program may also enroll families
         # whose income is "below" 130% of the poverty line (45 CFR 1302.12(d)),
