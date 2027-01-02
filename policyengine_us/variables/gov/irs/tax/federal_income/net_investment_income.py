@@ -13,7 +13,8 @@ class net_investment_income(Variable):
         "dividends, rents, passive income and capital gains go on the "
         "dependent's own Form 8960, as in irs_gross_income. A parent's Form "
         "8960 picks up a child's income only through a Form 8814 election "
-        "(Form 8960 line 7), which is not modeled."
+        "(Form 8960 line 7), which is not modeled. Itemizers subtract the "
+        "state and local income tax allocable to it (Form 8960 line 9b)."
     )
     reference = (
         "https://uscode.house.gov/us/usc/t26/s1411/#a-1",
@@ -25,4 +26,7 @@ class net_investment_income(Variable):
 
     def formula(tax_unit, period, parameters):
         sources = parameters(period).gov.irs.investment.income.sources
-        return tax_unit_non_dep_add(tax_unit, period, sources)
+        gross_income = tax_unit_non_dep_add(tax_unit, period, sources)
+        return gross_income - tax_unit(
+            "net_investment_income_state_income_tax_deduction", period
+        )

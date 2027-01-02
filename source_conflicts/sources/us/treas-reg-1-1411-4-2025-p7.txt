@@ -1,0 +1,100 @@
+Source: https://www.govinfo.gov/content/pkg/CFR-2025-title26-vol14/pdf/CFR-2025-title26-vol14-sec1-1411-4.pdf#page=7
+Pages 7-7, text extracted with pdftotext (poppler), reading order.
+
+§ 1.1411–4
+
+26 CFR Ch. I (4–1–25 Edition)
+
+($4,000), and passive activity losses suspended
+by section 469 ($7,000). Therefore, in Year 2, A
+has passive activity deductions of $41,000. Because A’s passive activity gross income exceeds A’s passive activity deductions, section
+469 does not limit any of the deductions in
+Year 2. At the end of Year 2, A has no suspended passive activity losses.
+(v) Although A’s distributive share of Year
+2 deductions allocable to SCo’s operating income was $30,000; the operative provisions of
+sections 465 and 469 do not change the character of the deductions when such amounts
+are suspended under either section. Furthermore, section 465(a)(2) and §§ 1.469–1(f)(4) and
+1.469–2T(d)(1) treat amounts suspended from
+prior years as deductions in the current
+year. See § 1.1411–1(a). Therefore, for purposes
+of calculating A’s net investment income, A
+has $41,000 of properly allocable deductions
+allowed by section 1411(c)(1)(B) and paragraph (f)(2)(ii) of this section.
+
+year. Similarly, for purposes of determining A’s Year 1 net investment income, A may not deduct the $4,000 investment interest.
+(B) In Year 2, A has $5,000 of section
+163(d)(4) net investment income. For
+both income tax purposes and for determining section 1411 net investment
+income, A’s $4,000 carryforward of interest expense disallowed in Year 1
+may be deducted in Year 2.
+(ii) Investment expenses. Investment
+expenses
+(as
+defined
+in
+section
+163(d)(4)(C)).
+(iii) Taxes described in section 164(a)(3).
+State, local, and foreign income, war
+profits, and excess profit taxes described in section 164(a)(3) that are allocable to net investment income pursuant to paragraph (g)(1) of this section. Except to the extent specifically
+expected from section 275(a)(4), foreign
+income, war profits, and excess profit
+taxes are not allowed as deductions
+under section 164(a)(3) in determining
+net investment income if the taxpayer
+claims the benefit of the foreign tax
+credit under section 901 with respect to
+the same taxable year. For rules applicable to refunds of taxes described in
+this paragraph, see paragraph (g)(2) of
+this section.
+(iv) Items described in section 72(b)(3).
+In the case of an amount allowed as a
+deduction to the annuitant for the annuitant’s last taxable year under section 72(b)(3), such amount is allowed as
+a properly allocable deduction in the
+same taxable year if the income from
+the annuity (had the annuitant lived to
+receive such income) would have been
+included in net investment income
+under paragraph (a)(1)(i) of this section
+(and not excluded from net investment
+income by reason of § 1.1411–8).
+(v) Items described in section 691(c). Deductions for estate and generationskipping taxes allowed by section 691(c)
+that are allocable to net investment income; provided, however, that any portion of the section 691(c) deduction described in section 691(c)(4) is taken into
+account instead in computing net gain
+under paragraph (d) and not under this
+paragraph (f)(3)(v).
+(vi) Items described in section 212(3).
+Amounts described in section 212(3) and
+
+(3) Properly allocable deductions described in section 63(d). In determining
+net investment income, the following
+itemized deductions are taken into account:
+(i) Investment interest expense. Investment interest (as defined in section
+163(d)(3)) to the extent allowed under
+section 163(d)(1). Any investment interest not allowed under section 163(d)(1)
+is treated as investment interest paid
+or accrued by the taxpayer in the succeeding taxable year. The following example illustrates the provisions of this
+paragraph. For purposes of this example, assume that the taxpayer uses a
+calendar taxable year, and Year 1 and
+all subsequent years are taxable years
+in which section 1411 is in effect:
+(A) In Year 1, A, an unmarried individual, pays interest of $4,000 on debt
+incurred to purchase stock. Under
+§ 1.163–8T, this interest is allocable to
+the stock and is investment interest
+within the meaning of section 163(d)(3).
+A has no investment income as defined
+by section 163(d)(4). A has $10,000 of income from a trade or business that is a
+passive activity (as defined in § 1.1411–
+5(a)(1)) with respect to A. For income
+tax purposes, under section 163(d)(1), A
+may not deduct the $4,000 investment
+interest in Year 1 because A does not
+have any section 163(d)(4) net investment income. Under section 163(d)(2),
+the $4,000 investment interest is a
+carryforward of disallowed interest
+that is treated as investment interest
+paid by A in the succeeding taxable
+
+78
+

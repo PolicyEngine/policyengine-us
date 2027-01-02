@@ -34068,6 +34068,29 @@ candidates:
   note: The same instructions say on page 1 that income excepted under sections 1402(a)(1) through (17) "is subject to
     NIIT", and the self-employment bullet in line 4b's list removes income taken into account in self-employment
     income.
+- id: us:niit-line-9b-property-taxes
+  program: income-tax
+  years:
+    from: 2025
+    type: tax
+  question: Do an itemizer's property taxes reduce net investment income with the state and local income tax?
+  sources:
+  - kind: regulation
+    citation: Treas. Reg. 1.1411-4(f)(3)(iii), 2025 CFR edition, page 7
+    url: https://www.govinfo.gov/content/pkg/CFR-2025-title26-vol14/pdf/CFR-2025-title26-vol14-sec1-1411-4.pdf#page=7
+  - kind: instructions
+    citation: 2025 Instructions for Form 8960, line 9b, pages 17 and 18
+    url: https://www.irs.gov/pub/irs-prior/i8960--2025.pdf#page=17
+  readings:
+    statute: The regulation lists the itemized deductions that count. Of the section 164 taxes, it lists the state, local and foreign income taxes in section 164(a)(3), not property taxes.
+    other: The instructions tell filers to also include real property taxes and personal property taxes that are attributable to net investment income.
+  example: In 2025 a single itemizer with $400,000 of wages and $100,000 of interest deducts $10,000 of state income tax and $8,000 of real estate tax. Net investment income falls by 20% of $10,000, or $2,000, under the regulation. It falls by 20% of $18,000, or $3,600, under the instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/irs/tax/federal_income/net_investment_income_state_income_tax_deduction.py
+    prs: []
+  state: open
 - id: us:additional-medicare-tax-se-threshold-wage-cross-reference
   program: income-tax
   years:

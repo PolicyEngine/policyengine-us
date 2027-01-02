@@ -1,0 +1,130 @@
+- name: Issue 10918, itemizer allocates state income tax by income share
+  period: 2025
+  input:
+    state_code: IL
+    filing_status: SINGLE
+    employment_income: 400_000
+    taxable_interest_income: 100_000
+    state_withheld_income_tax: 25_000
+  output:
+    adjusted_gross_income: 500_000
+    tax_unit_itemizes: true
+    # 25,000 x 100,000 / 500,000 = 5,000.
+    net_investment_income_state_income_tax_deduction: 5_000
+    net_investment_income: 95_000
+    # 3.8% x 95,000 = 3,610.
+    net_investment_income_tax: 3_610
+
+- name: Standard deduction leaves net investment income whole
+  period: 2025
+  input:
+    filing_status: SINGLE
+    adjusted_gross_income: 500_000
+    taxable_interest_income: 100_000
+    state_withheld_income_tax: 25_000
+    tax_unit_itemizes: false
+  output:
+    net_investment_income_state_income_tax_deduction: 0
+    net_investment_income: 100_000
+
+- name: Sales tax election leaves net investment income whole
+  period: 2025
+  input:
+    filing_status: SINGLE
+    adjusted_gross_income: 500_000
+    taxable_interest_income: 100_000
+    state_withheld_income_tax: 25_000
+    state_and_local_sales_tax: 2_000
+    state_and_local_tax_election: SALES_TAX
+    tax_unit_itemizes: true
+  output:
+    net_investment_income_state_income_tax_deduction: 0
+
+- name: Unreported election deducts the larger sales tax
+  period: 2025
+  input:
+    filing_status: SINGLE
+    adjusted_gross_income: 500_000
+    taxable_interest_income: 100_000
+    state_withheld_income_tax: 1_000
+    state_and_local_sales_tax: 2_000
+    tax_unit_itemizes: true
+  output:
+    net_investment_income_state_income_tax_deduction: 0
+
+- name: Income tax election applies when sales tax is larger
+  period: 2025
+  input:
+    filing_status: SINGLE
+    adjusted_gross_income: 500_000
+    taxable_interest_income: 100_000
+    state_withheld_income_tax: 1_000
+    state_and_local_sales_tax: 2_000
+    state_and_local_tax_election: INCOME_TAX
+    tax_unit_itemizes: true
+  output:
+    # 1,000 x 100,000 / 500,000 = 200.
+    net_investment_income_state_income_tax_deduction: 200
+
+- name: SALT cap limits the allocated tax
+  period: 2024
+  input:
+    filing_status: SINGLE
+    adjusted_gross_income: 500_000
+    taxable_interest_income: 100_000
+    state_withheld_income_tax: 25_000
+    real_estate_taxes: 5_000
+    tax_unit_itemizes: true
+  output:
+    salt_deduction: 10_000
+    # 10,000 x 100,000 / 500,000 = 2,000.
+    net_investment_income_state_income_tax_deduction: 2_000
+
+- name: Property tax is not allocated
+  period: 2025
+  input:
+    filing_status: SINGLE
+    adjusted_gross_income: 500_000
+    taxable_interest_income: 100_000
+    state_withheld_income_tax: 10_000
+    real_estate_taxes: 8_000
+    tax_unit_itemizes: true
+  output:
+    salt_deduction: 18_000
+    # 10,000 x 100,000 / 500,000 = 2,000.
+    net_investment_income_state_income_tax_deduction: 2_000
+
+- name: Allocated share stops at all of the tax
+  period: 2025
+  input:
+    filing_status: SINGLE
+    adjusted_gross_income: 250_000
+    taxable_interest_income: 300_000
+    state_withheld_income_tax: 10_000
+    tax_unit_itemizes: true
+  output:
+    net_investment_income_state_income_tax_deduction: 10_000
+    net_investment_income: 290_000
+
+- name: No positive adjusted gross income
+  period: 2025
+  input:
+    filing_status: SINGLE
+    adjusted_gross_income: 0
+    taxable_interest_income: 100_000
+    state_withheld_income_tax: 10_000
+    tax_unit_itemizes: true
+  output:
+    net_investment_income_state_income_tax_deduction: 0
+
+- name: Section 68 limits the 2017 amount to the itemized deductions left
+  period: 2017
+  input:
+    filing_status: SINGLE
+    adjusted_gross_income: 500_000
+    taxable_interest_income: 500_000
+    state_withheld_income_tax: 20_000
+    itemized_taxable_income_deductions: 12_000
+    tax_unit_itemizes: true
+  output:
+    net_investment_income_state_income_tax_deduction: 12_000

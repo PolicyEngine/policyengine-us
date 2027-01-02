@@ -10,6 +10,7 @@
     s_corp_income: 200_000
     niit_magi: 400_000
     filing_status: SINGLE
+    state_code: TX
   output:
     net_investment_income_tax: 32_400
     s770_existing_niit_revenue_oasdi: 2_356
@@ -29,6 +30,7 @@
     s_corp_income: 200_000
     niit_magi: 400_000
     filing_status: SINGLE
+    state_code: TX
   output:
     net_investment_income_tax: 32_400
     s770_existing_niit_revenue_oasdi: 3_800 * .124 / .162
@@ -48,6 +50,7 @@
     s_corp_income: 200_000
     niit_magi: 400_000
     filing_status: SINGLE
+    state_code: TX
   output:
     s770_existing_niit_revenue_oasdi: 0
     s770_nii_addon_revenue_oasdi: 12_400
@@ -67,6 +70,7 @@
     s_corp_income: 200_000
     niit_magi: 400_000
     filing_status: SINGLE
+    state_code: TX
   output:
     s770_existing_niit_revenue_oasdi: 0
     s770_nii_addon_revenue_oasdi: 6_200
