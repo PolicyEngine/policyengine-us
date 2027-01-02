@@ -1,3 +1,5 @@
+from datetime import date
+
 import numpy as np
 
 from policyengine_core.data_storage.store_history import next_sequence_number
@@ -103,7 +105,31 @@ def ssi_age_attainment_month(person, period, parameters):
     birth_month = person("social_security_birth_month", year)
     # Under 20 CFR 416.120(c)(4), age is attained the day before the
     # birthday. Only a known first-day birthday changes the month.
-    first = person("social_security_birth_day", year) == 1
+    birth_day = person("social_security_birth_day", year)
+    first = birth_day == 1
+    exact = person("ss_calculator_birth_date", year)
+    missing = (age == threshold) & (birth_day == 0) & (exact != "")
+    # Before the waiting month, SSI prorated the first payment. The model
+    # pays a full month then, so do not add a full check for just one day.
+    if (
+        np.any(missing)
+        and parameters(period).gov.ssa.ssi.payment_starts_month_after_eligibility
+    ):
+        birth_month = birth_month.copy()
+        for i in np.flatnonzero(missing):
+            try:
+                birthday = date.fromisoformat(str(exact[i]))
+            except ValueError:
+                continue
+            # A date counts only if its year and month agree with the age and
+            # birth month entered. A date that shows an earlier 65th birthday
+            # means the person was 65 all year.
+            reached = birthday.year + threshold
+            if reached < year.start.year:
+                birth_month[i] = 0
+            elif reached == year.start.year and birth_month[i] in (0, birthday.month):
+                birth_month[i] = birthday.month
+                first[i] = birthday.day == 1
     attained = birth_month - first
     tested = (
         (age == threshold)

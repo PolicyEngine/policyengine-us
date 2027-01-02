@@ -1,0 +1,295 @@
+- name: A July 1 retiree supplies an exact date and month but no separate day
+  period: 2026
+  input:
+    people:
+      first: &first
+        age: 65
+        social_security_retirement_reported: 11_928
+        social_security_birth_month: 7
+        ss_calculator_birth_date: {ETERNITY: "1961-07-01"}
+    households:
+      first: &first_home {members: [first], state_code: MN}
+  output:
+    # 20 CFR 416.120(c)(4) and 416.501: June 30 attainment, July payment.
+    # $994 - ($11,928 / 12 - $20) = $20 SSI.
+    # MSA = 6 x ($1,055 - ($994 - $20)) = $486.
+    ssi: {2026-06: 0.0000, 2026-07: 20.0000}
+    mn_msa: 486.0000
+
+- name: July 1 and July 2 retirees beside a retiree with only the exact date
+  period: 2026
+  input:
+    people:
+      first: *first
+      second: &second
+        <<: *first
+        ss_calculator_birth_date: {ETERNITY: "1961-07-02"}
+      exact: &exact
+        age: 65
+        social_security_retirement_reported: 11_928
+        ss_calculator_birth_date: {ETERNITY: "1961-07-01"}
+    marital_units: &units
+      first: {members: [first]}
+      second: {members: [second]}
+      exact: {members: [exact]}
+    families: *units
+    tax_units: *units
+    spm_units: *units
+    households:
+      first: *first_home
+      second: &second_home {members: [second], state_code: MN}
+      exact: &exact_home {members: [exact], state_code: MN}
+  output:
+    # July 2 attains in July, leaving August through December, 5 x $81.
+    ssi: {2026-07: [20.0000, 0.0000, 20.0000]}
+    mn_msa: [486.0000, 405.0000, 486.0000]
+
+- name: Exact date only followed by the July 2 and July 1 retirees
+  period: 2026
+  input:
+    people: {exact: *exact, second: *second, first: *first}
+    marital_units: &reversed_units
+      exact: {members: [exact]}
+      second: {members: [second]}
+      first: {members: [first]}
+    families: *reversed_units
+    tax_units: *reversed_units
+    spm_units: *reversed_units
+    households: {exact: *exact_home, second: *second_home, first: *first_home}
+  output:
+    # The same six, five and six monthly payments of $81.
+    mn_msa: [486.0000, 405.0000, 486.0000]
+
+- name: A worker declining SSI earns less in December
+  period: 2026
+  input:
+    people:
+      worker: &worker
+        age: 70
+        takes_up_ssi_if_eligible: false
+        employment_income: 24_852
+        monthly_employment_income: &pay
+          2026-01: 2_073
+          2026-02: 2_073
+          2026-03: 2_073
+          2026-04: 2_073
+          2026-05: 2_073
+          2026-06: 2_073
+          2026-07: 2_073
+          2026-08: 2_073
+          2026-09: 2_073
+          2026-10: 2_073
+          2026-11: 2_073
+          2026-12: 2_049
+    households:
+      worker: &worker_home {members: [worker], state_code: MN}
+  output:
+    # 20 CFR 416.1111, Minn. Stat. 256D.435: ($2,073 - $20 - $65)/2
+    # = $994, leaving $0 SSI and $1,055 - $994 = $61 MSA for 11 months.
+    # December counts ($2,049 - $85)/2 = $982. The unclaimed $12 SSI
+    # bars MSA under 256D.425, so 11 x $61 + $0 = $671.
+    uncapped_ssi: {2026-01: 0.0000, 2026-12: 12.0000}
+    mn_msa_person: {2026-01: 61.0000, 2026-11: 61.0000, 2026-12: 0.0000}
+    mn_msa: 671.0000
+
+- name: A worker reporting monthly wages beside one reporting only the annual total
+  period: 2026
+  input:
+    people:
+      worker: *worker
+      annual: &annual {age: 70, takes_up_ssi_if_eligible: false, employment_income: 24_852}
+    marital_units: &workers
+      worker: {members: [worker]}
+      annual: {members: [annual]}
+    families: *workers
+    tax_units: *workers
+    spm_units: *workers
+    households:
+      worker: *worker_home
+      annual: &annual_home {members: [annual], state_code: MN}
+  output:
+    # With no months, ($24,852 / 12 - $85)/2 = $993 leaves $1 unclaimed.
+    ssi_counts_pay_by_month: [true, false]
+    mn_msa: [671.0000, 0.0000]
+
+- name: Annual wages only followed by a worker with a December pay cut
+  period: 2026
+  input:
+    people: {annual: *annual, worker: *worker}
+    marital_units: &reversed_workers
+      annual: {members: [annual]}
+      worker: {members: [worker]}
+    families: *reversed_workers
+    tax_units: *reversed_workers
+    spm_units: *reversed_workers
+    households: {annual: *annual_home, worker: *worker_home}
+  output:
+    # Only the second worker has 11 months with no SSI left to claim.
+    mn_msa: [0.0000, 671.0000]
+
+- name: A worker reaches the MSA net limit in January and claims SSI in December
+  period: 2026
+  input:
+    state_code: MN
+    age: 70
+    takes_up_ssi_if_eligible: true
+    employment_income: 24_974
+    monthly_employment_income: {<<: *pay, 2026-01: 2_195}
+  output:
+    # ($2,195 - $85)/2 = $1,055 fails the strict net test. December's
+    # $2,049 + $994 FBR exceeds the gross cap of 3 x $994 = $2,982.
+    mn_msa_net_income_eligible: {2026-01: false, 2026-02: true}
+    mn_msa_gross_income: {2026-01: 2_195.0000, 2026-12: 3_043.0000}
+    mn_msa: 610.0000  # February through November, 10 x $61.
+
+- name: SSI timing for someone who turned 65 last November
+  period: 2026
+  input:
+    people:
+      prior: &prior
+        age: 65
+        ss_calculator_birth_date: {ETERNITY: "1960-11-15"}
+    households:
+      prior: &prior_home {members: [prior], state_code: MN}
+  output:
+    # 20 CFR 416.501. All 12 months pay $994 SSI and $1,055 - $974 MSA.
+    ssi: 11_928.0000
+    mn_msa: 972.0000
+
+- name: SSI timing for someone turning 65 this November
+  period: 2026
+  input:
+    people:
+      current: &current
+        age: 65
+        ss_calculator_birth_date: {ETERNITY: "1961-11-15"}
+    households:
+      current: &current_home {members: [current], state_code: MN}
+  output:
+    # November 14 attainment leaves December only, $994 + ($1,055 - $974).
+    ssi: 994.0000
+    mn_msa: 81.0000
+
+- name: SSI timing with an entered July month after turning 65 last year
+  period: 2026
+  input:
+    state_code: MN
+    age: 65
+    social_security_birth_month: 7
+    ss_calculator_birth_date: {ETERNITY: "1960-07-01"}
+  output:
+    # June 30, 2025 attainment leaves all 12 x ($994 + $81) in 2026.
+    ssi: 11_928.0000
+    mn_msa: 972.0000
+
+- name: SSI timing for last November followed by this November
+  period: 2026
+  input:
+    people: {prior: *prior, current: *current}
+    marital_units: &years
+      prior: {members: [prior]}
+      current: {members: [current]}
+    families: *years
+    tax_units: *years
+    spm_units: *years
+    households: {prior: *prior_home, current: *current_home}
+  output:
+    # Twelve payments of $994 and $81, then one of each.
+    ssi: [11_928.0000, 994.0000]
+    mn_msa: [972.0000, 81.0000]
+
+- name: SSI timing for this November followed by last November
+  period: 2026
+  input:
+    people: {current: *current, prior: *prior}
+    marital_units: &reverse_years
+      current: {members: [current]}
+      prior: {members: [prior]}
+    families: *reverse_years
+    tax_units: *reverse_years
+    spm_units: *reverse_years
+    households: {current: *current_home, prior: *prior_home}
+  output:
+    # One payment of $994 and $81, then twelve of each.
+    ssi: [994.0000, 11_928.0000]
+    mn_msa: [81.0000, 972.0000]
+
+- name: SSI timing with wages only in November and December
+  period: 2026
+  input: &late_worker
+    state_code: MN
+    age: 70
+    takes_up_ssi_if_eligible: true
+    employment_income: 960
+    monthly_employment_income: &late_pay
+      2026-01: 0
+      2026-02: 0
+      2026-03: 0
+      2026-04: 0
+      2026-05: 0
+      2026-06: 0
+      2026-07: 0
+      2026-08: 0
+      2026-09: 0
+      2026-10: 0
+      2026-11: 479
+      2026-12: 481
+  output:
+    # 20 CFR 416.420(a) carries both wages into 2027. 12 x $994 and 12 x $81.
+    ssi: 11_928.0000
+    mn_msa: 972.0000
+
+- name: SSI timing with the same wages in January and February
+  period: 2026
+  input:
+    <<: *late_worker
+    monthly_employment_income:
+      <<: *late_pay
+      2026-01: 479
+      2026-02: 481
+      2026-11: 0
+      2026-12: 0
+  output:
+    # Both reductions fall in 2026. 12 x $994 - ($479 - $85)/2 - ($481 - $85)/2.
+    ssi: 11_533.0000
+    mn_msa: 972.0000  # 12 x ($1,055 - $974).
+
+- name: SSI timing for a retiree receiving only MSA with late wages
+  period: 2026
+  input:
+    <<: *late_worker
+    social_security_retirement_reported: 12_360
+    employment_income: 300
+    monthly_employment_income: {<<: *late_pay, 2026-11: 150, 2026-12: 150}
+  output:
+    # Combined Manual 0022.06 puts the wages in 2027. $1,030 - $20 exceeds
+    # $994, leaving no SSI and 12 x ($1,055 - $1,010) MSA.
+    ssi: 0.0000
+    mn_msa: 540.0000
+
+- name: SSI timing one cent below twice the federal rate
+  period: 2026
+  input:
+    <<: *late_worker
+    employment_income: 1_987.99
+    monthly_employment_income: {<<: *late_pay, 2026-11: 0, 2026-12: 1_987.99}
+  output:
+    ssi_counts_pay_by_month: false  # $1,987.99 < 2 x $994.
+
+- name: SSI timing at twice the federal rate
+  period: 2026
+  input:
+    <<: *late_worker
+    employment_income: 1_988
+    monthly_employment_income: {<<: *late_pay, 2026-11: 1_988, 2026-12: 0}
+  output:
+    ssi_counts_pay_by_month: false  # $1,988 = 2 x $994.
+
+- name: SSI timing one cent above twice the federal rate
+  period: 2026
+  input:
+    <<: *late_worker
+    employment_income: 1_988.01
+    monthly_employment_income: {<<: *late_pay, 2026-11: 0, 2026-12: 1_988.01}
+  output:
+    ssi_counts_pay_by_month: true  # $1,988.01 > 2 x $994.

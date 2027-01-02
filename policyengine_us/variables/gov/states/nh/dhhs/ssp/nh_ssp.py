@@ -1,3 +1,5 @@
+from datetime import date
+
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
     ssi_age_attainment_month,
@@ -20,6 +22,21 @@ def _paid_share_of_month(person, period, parameters):
         return 1
     year = period.this_year
     day = person("social_security_birth_day", year)
+    exact = person("ss_calculator_birth_date", year)
+    missing = (day == 0) & (exact != "")
+    if np.any(missing):
+        month = person("social_security_birth_month", year)
+        day = day.copy()
+        for i in np.flatnonzero(missing):
+            try:
+                birthday = date.fromisoformat(str(exact[i]))
+            except ValueError:
+                continue
+            if birthday.year + 65 == year.start.year and month[i] in (
+                0,
+                birthday.month,
+            ):
+                day[i] = birthday.day
     if not np.any(day > 0):
         return 1
     attained = ssi_age_attainment_month(person, period, parameters)
@@ -39,8 +56,8 @@ class nh_ssp(Variable):
     defined_for = "nh_ssp_eligible"
     documentation = (
         "For age-based aid only, the birth month and day determine "
-        "which half months qualify for payment. Without a birth day, the "
-        "whole month is paid."
+        "which half months qualify for payment. Without a birth day or an "
+        "exact birth date for this year, the whole month is paid."
     )
     reference = (
         # PDF pages 14-16
