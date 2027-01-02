@@ -47,6 +47,11 @@ from policyengine_us.variables.gov.simulation.behavioral_response_measurements i
 from .tools.alaska_pfd_inputs import record_alaska_pfd_input_sources
 from .tools.default_uprating import add_default_uprating
 from .tools.general import record_model_variable_classes
+from .tools.later_entries import (
+    drop_deleted_entries,
+    note_later_entry,
+    stored_before,
+)
 from .tools.marital_units import infer_missing_marital_units
 from .tools.only_household import put_everyone_in_only_household
 from .tools.tax_unit_roles import complete_missing_tax_unit_roles
@@ -253,6 +258,25 @@ _IN_CSRA_CALC = ContextVar("_ltss_in_csra_calc", default=False)
 # Core passes the system and period to preprocess_situation, but only the
 # builder sees which simulation (if any) is receiving the inputs.
 _ENTITY_BUILD_SIMULATION = ContextVar("_entity_build_simulation", default=None)
+
+
+def _set_by_script(simulation, branch_name):
+    """Whether a script, not the model, sets this input for the simulation itself.
+
+    The model sets inputs of its own while a simulation is being built or
+    reloaded, and on branches while a formula is being calculated. An input for
+    another branch's name isn't one for this simulation.
+    """
+    if (
+        _IN_CSRA_BUILD.get()
+        or _IN_CSRA_CALC.get()
+        or branch_name != getattr(simulation, "branch_name", None)
+    ):
+        return False
+    # The baseline branches off before its simulation is finished.
+    while getattr(simulation, "parent_branch", None) is not None:
+        simulation = simulation.parent_branch
+    return not getattr(simulation, "_being_built", False)
 
 
 def _core_latest_input_key(p_obj, def_period="month"):
@@ -872,11 +896,15 @@ def _install_ltci_multidim_hook():
             is_noop_h = is_live_rt and _is_noop_h_write(
                 sim_s, self, period, array, branch_name
             )
+            by_script = _set_by_script(sim_s, branch_name)
+            before = stored_before(self, branch_name) if by_script else None
             res = orig_h_set_input(self, period, array, branch_name=branch_name)
             # Batch 6 R60 P2 #2: an ignored write to a neutralized variable
             # must NEVER mutate explicit markers, _ltss_set_inputs, or _inputs_set.
             if getattr(self.variable, "is_neutralized", False):
                 return res
+            if by_script:
+                note_later_entry(self, branch_name, period, array, before)
             if is_noop_h:
                 return res
             if is_live_rt:
@@ -1019,6 +1047,7 @@ def _install_ltci_multidim_hook():
         @wraps(orig_h_del)
         def wrapped_h_del(self, period=None, *args, **kwargs):
             res = orig_h_del(self, period, *args, **kwargs)
+            drop_deleted_entries(self)
             bn_d = args[0] if len(args) >= 1 else kwargs.get("branch_name", "default")
             # Batch 6 R70 P2 #2: discard deleted (branch, period) entries from
             # _ltss_set_inputs so deleting a named-branch ABD override restores
@@ -5710,6 +5739,7 @@ class Simulation(
     default_input_period = CURRENT_YEAR
 
     def __init__(self, *args, **kwargs):
+        self._being_built = True
         self._ltss_ever_computed = False
         self._ltss_has_any_input = False
         start_instant: Annotated[str, "ISO date format YYYY-MM-DD"] = kwargs.pop(
@@ -5755,6 +5785,7 @@ class Simulation(
         _rebuild_baseline_branch(self)
         _fill_ltci_reformed_missing_rows(self, super().set_input)
         self._ltss_init_done = True
+        self._being_built = False
 
     def set_input(self, variable_name, period, value):
         if _is_ignored_ltss_set_input(self, variable_name, period):
@@ -7767,6 +7798,7 @@ class Microsimulation(
     default_input_period = _DEFAULT_TIME_PERIOD
 
     def __init__(self, *args, **kwargs):
+        self._being_built = True
         self._ltss_ever_computed = False
         self._ltss_has_any_input = False
         start_instant: Annotated[str, "ISO date format YYYY-MM-DD"] = kwargs.pop(
@@ -7864,6 +7896,7 @@ class Microsimulation(
         _rebuild_baseline_branch(self)
         _fill_ltci_reformed_missing_rows(self, super().set_input)
         self._ltss_init_done = True
+        self._being_built = False
 
     def set_input(self, variable_name, period, value):
         if _is_ignored_ltss_set_input(self, variable_name, period):

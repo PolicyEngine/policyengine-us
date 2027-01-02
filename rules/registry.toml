@@ -1117,6 +1117,14 @@ until = "Core lets a formula ask whether an input holds something other than its
 
 [[include.exception]]
 rule = "core.formulas.variable-definitions"
+path = "policyengine_us/tools/own_entries.py"
+function = "entered_values"
+finding = "simulation.get_holder(stored).variable"
+reason = "An input with a default of -0.0 tells a blank from an entered zero by that sign. Only the variable's definition gives the default, and the helper asks for it when a script has set an array after the build. No amount is taken from it."
+until = "Core records for which people or groups a value was supplied and formulas read that record (https://github.com/PolicyEngine/policyengine-us/issues/13884)."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
 path = "policyengine_us/variables/gov/states/ca/chhs/wdp/eligibility/_ca_wdp_annual_spousal_deeming.py"
 function = "_january_pay"
 finding = "holder.variable"

@@ -3,14 +3,18 @@ explicit answer, and never compare a stored value with zero to infer entry.
 
 Ask for the variable's definition period, even for a yearly input in a
 monthly formula. The website supplies defaults for blank plain inputs, so
-a default there can stand for a blank. An array set directly on a household
-with individual records is not yet recognized as an entry.
+a default there can stand for a blank. A list, or an array in another number
+format than the simulation's, is an entry for everybody. An array in the
+simulation's own format is an entry only for those whose value differs from
+the stored one, because it can't be told from a copy.
+``later_entries.py`` keeps these arrays.
 """
 
 import numpy as np
 from policyengine_core.periods import DAY, MONTH, YEAR, period as to_period
 
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.later_entries import later_entry
 from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
     PRE_RESPONSE_INPUTS,
 )
@@ -82,6 +86,29 @@ def entered_values(population, name, period):
             if 0 <= row < len(rows) and when and counts(to_period(when)):
                 cells = slice(row, None, len(rows))
                 values[cells] = population(base or name, period)[cells].tolist()
+    # An array that a script set after the build has a value for everybody at
+    # every point of a chart, so it stands before the records and the chart. Only
+    # those whom a copied array left as before keep theirs. A script can set wages
+    # under their pre-response names, too.
+    for stored in (name, base):
+        later = stored and later_entry(simulation, stored, period)
+        if later:
+            _, array, left = later
+            # An amount that a script read from the simulation and set again has
+            # only 32 bits. The entered number stands if it is the same in these.
+            values = [
+                old
+                if same or (isinstance(old, float) and float(np.float32(old)) == new)
+                else new
+                for old, new, same in zip(values, array.tolist(), left.tolist())
+            ]
+            # A default of -0.0 tells a blank from an entered zero. A blank that a
+            # script read and set again stays one.
+            variable = simulation.get_holder(stored).variable
+            if variable.value_type is float and np.signbit(variable.default_value):
+                blank = (array == 0) & np.signbit(array)
+                values = [None if b else value for b, value in zip(blank, values)]
+            return values
     return values
 
 
