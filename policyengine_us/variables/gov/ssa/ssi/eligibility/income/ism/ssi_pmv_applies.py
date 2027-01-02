@@ -21,6 +21,7 @@ class ssi_pmv_applies(Variable):
         "https://www.ecfr.gov/current/title-20/section-416.1140",
         "https://www.ecfr.gov/current/title-20/section-416.1141",
         "https://www.ecfr.gov/current/title-20/section-416.1147#p-416.1147(c)",
+        "https://www.ecfr.gov/current/title-20/section-416.1148#p-416.1148(b)(1)",
         "https://www.ecfr.gov/current/title-20/section-416.420",
         "https://www.govinfo.gov/content/pkg/FR-2024-03-27/pdf/2024-06464.pdf#page=1",
     )
@@ -32,7 +33,12 @@ class ssi_pmv_applies(Variable):
         # both when both are in their own household. The one-third reduction
         # excludes a spouse from the presumed value rule (416.1140(a)(1)).
         receives_support = ssi_own_support_counts(person, period, parameters)
-        return is_own_household & _ssi_couple_larger(person, period, receives_support)
+        parental = (
+            arrangement == SSIFederalLivingArrangement.CHILD_IN_PARENTAL_HOUSEHOLD
+        )
+        return (parental & receives_support) | (
+            is_own_household & _ssi_couple_larger(person, period, receives_support)
+        )
 
 
 def ssi_own_support_counts(person, period, parameters):
@@ -42,9 +48,8 @@ def ssi_own_support_counts(person, period, parameters):
     """
     arrangement = person("ssi_federal_living_arrangement", period)
     is_own_household = arrangement == SSIFederalLivingArrangement.OWN_HOUSEHOLD
-    receives_shelter = person("ssi_receives_outside_shelter_support", period) | person(
-        "ssi_receives_shelter_from_others_in_household", period
-    )
+    outside = person("ssi_receives_outside_shelter_support", period)
+    inside = person("ssi_receives_shelter_from_others_in_household", period)
     # Under 20 CFR 416.420(a), SSA budgets the second prior income
     # month. food_counts dates that income month (89 FR 21199).
     # Food received only on or after September 30, 2024 is excluded;
@@ -87,10 +92,16 @@ def ssi_own_support_counts(person, period, parameters):
                 _counted_food(person, month, p_food_counts),
                 receives_counted_food,
             )
-            receives_shelter = where(
-                selected,
-                person("ssi_receives_outside_shelter_support", month)
-                | person("ssi_receives_shelter_from_others_in_household", month),
-                receives_shelter,
+            outside = where(
+                selected, person("ssi_receives_outside_shelter_support", month), outside
             )
-    return is_own_household & (receives_shelter | receives_counted_food)
+            inside = where(
+                selected,
+                person("ssi_receives_shelter_from_others_in_household", month),
+                inside,
+            )
+    # 416.1148(b)(1) counts shelter from outside the parental household.
+    parental = arrangement == SSIFederalLivingArrangement.CHILD_IN_PARENTAL_HOUSEHOLD
+    return (parental & outside) | (
+        is_own_household & (outside | inside | receives_counted_food)
+    )
