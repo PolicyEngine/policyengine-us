@@ -1,0 +1,236 @@
+# DSSM 3028.1-2, 4004.1(2), 4004.2 and 4008. A shared ID can be
+# a stepparent's. The model counts the spouse's profit on either filing
+# arrangement. DSSM 4005.3 would count the income of a stepparent who isn't
+# the children's parent only after 90 dollars and the standard of need.
+# 18,000 / 12 - 90 = 1,410 exceeds both four-person limits (407, 488)
+# and both three-person limits (338, 405), so every month pays zero.
+- name: Spouses with a common parent ID and two children on one return
+  period: 2026
+  input: &married
+    people: &family
+      m: &mother {age: 35, person_id: 2, parent_1_id: 97, own_children_in_household: 2}
+      f: &farmer {age: 41, person_id: 1, parent_1_id: 97, farm_operations_income: 18_000}
+      c: &child {age: 9, person_id: 3, parent_1_id: 2, parent_2_id: 99}
+      d: &young {age: 4, person_id: 4, parent_1_id: 2, parent_2_id: 99}
+    marital_units: &pairs
+      pair: &pair {members: [m, f]}
+      c: &c {members: [c]}
+      d: {members: [d]}
+    tax_units: &four {a: &a {members: [m, f, c, d]}}
+    spm_units: *four
+    households: {a: &ha {<<: *a, state_code: DE}}
+  output: {de_tanf: 0.0000}
+
+- name: Spouses with a common parent ID and two children on separate returns
+  period: 2026
+  input: &split
+    <<: *married
+    tax_units: &returns {a: {members: [m, c, d]}, f: &f {members: [f]}}
+  output: {de_tanf: 0.0000}
+
+- name: Spouses with a common parent ID and one child on one return
+  period: 2026
+  input: &one
+    people: &small {m: {<<: *mother, own_children_in_household: 1}, f: *farmer, c: *child}
+    marital_units: &pair_one {pair: *pair, c: *c}
+    tax_units: &three {a: &trio {members: [m, f, c]}}
+    spm_units: *three
+    households: {a: &ht {<<: *trio, state_code: DE}}
+  output: {de_tanf: 0.0000}
+
+- name: Spouses with a common parent ID and one child on separate returns
+  period: 2026
+  input: &one_split
+    <<: *one
+    tax_units: &two_returns {a: {members: [m, c]}, f: *f}
+  output: {de_tanf: 0.0000}
+
+# Without links or counts, the farmer may be the parent. Keep counting
+# 18,000 / 12 - 90 = 1,410, above both 407 and 488.
+- name: Ages alone pair the adults and neither identifies the parent
+  period: 2026
+  input: &unknown
+    people: &blank
+      m: &adult {age: 35, person_id: 2, parent_1_id: 97}
+      f: *farmer
+      c: &nine {age: 9, person_id: 3}
+      d: &four_years {age: 4, person_id: 4}
+    tax_units: *four
+    spm_units: *four
+    households: {a: *ha}
+  output: {de_tanf: 0.0000}
+
+# The following entries fit siblings far more often than a couple who
+# share a stepparent. No parental farm profit.
+# The existing four-person unit pays 9 * 407 + 3 * 488 = 5,127.
+# DSSM 3028 would give three people 9 * 338 + 3 * 405 = 4,257.
+- name: Only the mother reports her own children
+  period: 2026
+  input: {<<: *unknown, people: &count {<<: *blank, m: *mother}}
+  output: {de_tanf: 5_127.0000}
+
+- name: Only a child's second parent ID identifies the mother
+  period: 2026
+  input: {<<: *unknown, people: &link {<<: *blank, c: {<<: *nine, parent_2_id: 2}}}
+  output: {de_tanf: 5_127.0000}
+
+- name: Only the farmer reports zero own children
+  period: 2026
+  input: {<<: *unknown, people: &zero {<<: *blank, f: {<<: *farmer, own_children_in_household: 0}}}
+  output: {de_tanf: 5_127.0000}
+
+- name: Only the farmer reports being a nonparent
+  period: 2026
+  input: {<<: *unknown, people: &nonparent {<<: *blank, f: {<<: *farmer, is_parent: false}}}
+  output: {de_tanf: 5_127.0000}
+
+# DSSM 4008 requires applicant income strictly below the standard.
+# With the additional earnings disregards the grant reaches the payment
+# standard in every eligible month.
+- name: One cent below the earlier four-person limit
+  period: 2026
+  input: {<<: *married, people: {<<: *family, f: {<<: *farmer, farm_operations_income: 5_963.88}}}
+  # 5,963.88 / 12 - 90 = 406.99 < 407. 9 * 407 + 3 * 488.
+  output: {de_tanf: 5_127.0000}
+
+- name: At the earlier four-person limit
+  period: 2026
+  input: {<<: *married, people: {<<: *family, f: {<<: *farmer, farm_operations_income: 5_964}}}
+  # 5,964 / 12 - 90 = 407. Only 3 * 488.
+  output: {de_tanf: 1_464.0000}
+
+- name: One cent above the earlier four-person limit
+  period: 2026
+  input: {<<: *married, people: {<<: *family, f: {<<: *farmer, farm_operations_income: 5_964.12}}}
+  # 5,964.12 / 12 - 90 = 407.01 < 488. Only 3 * 488.
+  output: {de_tanf: 1_464.0000}
+
+- name: One cent below the later four-person limit
+  period: 2026
+  input: {<<: *married, people: {<<: *family, f: {<<: *farmer, farm_operations_income: 6_935.88}}}
+  # 6,935.88 / 12 - 90 = 487.99 < 488. Only 3 * 488.
+  output: {de_tanf: 1_464.0000}
+
+- name: At the later four-person limit
+  period: 2026
+  input: {<<: *married, people: {<<: *family, f: {<<: *farmer, farm_operations_income: 6_936}}}
+  # 6,936 / 12 - 90 = 488. No eligible months.
+  output: {de_tanf: 0.0000}
+
+- name: One cent above the later four-person limit
+  period: 2026
+  input: {<<: *married, people: {<<: *family, f: {<<: *farmer, farm_operations_income: 6_936.12}}}
+  # 6,936.12 / 12 - 90 = 488.01 > 488. No eligible months.
+  output: {de_tanf: 0.0000}
+
+# Pair each answer with an unrelated household that leaves the answer
+# blank. 1,410 exceeds 488 there. The other unit pays 9 * 407 + 3 * 488.
+- name: Mother's count beside missing entries
+  period: 2026
+  input: &forward
+    people: {<<: [*count, &neighbor {w: *adult, x: *farmer, y: *nine, z: *four_years}]}
+    tax_units: &both {a: *a, b: &b {members: [w, x, y, z]}}
+    spm_units: *both
+    households: {a: *ha, b: &hb {<<: *b, state_code: DE}}
+  output: {de_tanf: [5_127.0000, 0.0000]}
+
+- name: Missing entries beside mother's count
+  period: 2026
+  input: &reverse
+    people: {<<: [*neighbor, *count]}
+    tax_units: &back {b: *b, a: *a}
+    spm_units: *back
+    households: {b: *hb, a: *ha}
+  output: {de_tanf: [0.0000, 5_127.0000]}
+
+- name: Child's link beside missing entries
+  period: 2026
+  input: {<<: *forward, people: {<<: [*link, *neighbor]}}
+  output: {de_tanf: [5_127.0000, 0.0000]}
+
+- name: Missing entries beside child's link
+  period: 2026
+  input: {<<: *reverse, people: {<<: [*neighbor, *link]}}
+  output: {de_tanf: [0.0000, 5_127.0000]}
+
+- name: Farmer's zero beside missing entries
+  period: 2026
+  input: {<<: *forward, people: {<<: [*zero, *neighbor]}}
+  output: {de_tanf: [5_127.0000, 0.0000]}
+
+- name: Missing entries beside farmer's zero
+  period: 2026
+  input: {<<: *reverse, people: {<<: [*neighbor, *zero]}}
+  output: {de_tanf: [0.0000, 5_127.0000]}
+
+- name: Nonparent answer beside missing entries
+  period: 2026
+  input: {<<: *forward, people: {<<: [*nonparent, *neighbor]}}
+  output: {de_tanf: [5_127.0000, 0.0000]}
+
+- name: Missing entries beside nonparent answer
+  period: 2026
+  input: {<<: *reverse, people: {<<: [*neighbor, *nonparent]}}
+  output: {de_tanf: [0.0000, 5_127.0000]}
+
+# With entered units the spouse's 1,410 exceeds 488. The neighboring
+# single parent with two children receives 9 * 338 + 3 * 405 = 4,257.
+- name: Two children and one return beside a single parent
+  period: 2026
+  input: &couple_first
+    people: {<<: [*family, &single {w: *mother, y: *child, z: *young}]}
+    marital_units: {<<: *pairs, w: &w {members: [w]}, y: &y {members: [y]}, z: &z {members: [z]}}
+    tax_units: &together {a: *a, b: &other {members: [w, y, z]}}
+    spm_units: *together
+    households: {a: *ha, b: &home {<<: *other, state_code: DE}}
+  output: {de_tanf: [0.0000, 4_257.0000]}
+
+- name: Single parent beside two children and one return
+  period: 2026
+  input: &couple_last
+    people: {<<: [*single, *family]}
+    marital_units: {w: *w, y: *y, z: *z, pair: *pair, c: *c, d: {members: [d]}}
+    tax_units: &reversed {b: *other, a: *a}
+    spm_units: *reversed
+    households: {b: *home, a: *ha}
+  output: {de_tanf: [4_257.0000, 0.0000]}
+
+- name: Two children and separate returns beside a single parent
+  period: 2026
+  input: {<<: *couple_first, tax_units: {<<: *returns, b: *other}}
+  output: {de_tanf: [0.0000, 4_257.0000]}
+
+- name: Single parent beside two children and separate returns
+  period: 2026
+  input: {<<: *couple_last, tax_units: {b: *other, a: {members: [m, c, d]}, f: *f}}
+  output: {de_tanf: [4_257.0000, 0.0000]}
+
+- name: One child and one return beside a single parent
+  period: 2026
+  input: &small_first
+    people: {<<: [*small, *single]}
+    marital_units: {<<: *pair_one, w: *w, y: *y, z: *z}
+    tax_units: &two_trios {a: *trio, b: *other}
+    spm_units: *two_trios
+    households: {a: *ht, b: *home}
+  output: {de_tanf: [0.0000, 4_257.0000]}
+
+- name: Single parent beside one child and one return
+  period: 2026
+  input: &small_last
+    people: {<<: [*single, *small]}
+    marital_units: {w: *w, y: *y, z: *z, pair: *pair, c: *c}
+    tax_units: &trios_back {b: *other, a: *trio}
+    spm_units: *trios_back
+    households: {b: *home, a: *ht}
+  output: {de_tanf: [4_257.0000, 0.0000]}
+
+- name: One child and separate returns beside a single parent
+  period: 2026
+  input: {<<: *small_first, tax_units: {<<: *two_returns, b: *other}}
+  output: {de_tanf: [0.0000, 4_257.0000]}
+
+- name: Single parent beside one child and separate returns
+  period: 2026
+  input: {<<: *small_last, tax_units: {b: *other, a: {members: [m, c]}, f: *f}}
+  output: {de_tanf: [4_257.0000, 0.0000]}

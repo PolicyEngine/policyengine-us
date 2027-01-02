@@ -1,0 +1,80 @@
+# DSSM 3028.1-2, 4004.1(2) and 4008. The mother's sibling is neither
+# a parent nor her spouse. The model still includes four people instead
+# of three, so the grant exceeds 9 * 338 + 3 * 405 = 4,257 in 2026.
+- name: Mother and farming sibling on one return without marital units
+  period: 2026
+  input: &siblings
+    people: &family
+      m: &mother {age: 35, person_id: 2, parent_1_id: 97, own_children_in_household: 2}
+      f: &sibling {age: 41, person_id: 1, parent_1_id: 97, own_children_in_household: 0, farm_operations_income: 18_000}
+      c: &older {age: 9, person_id: 3, parent_1_id: 2, parent_2_id: 99}
+      d: &younger {age: 4, person_id: 4, parent_1_id: 2, parent_2_id: 99}
+    tax_units:
+      a: &a {members: [m, f, c, d]}
+    spm_units:
+      a: *a
+    households:
+      a: &ha {<<: *a, state_code: DE}
+  # No parental earnings. Nine months at 407 plus three at 488.
+  output: {de_tanf: 5_127.0000}
+
+- name: Mother and farming sibling sharing a parent across different ID slots
+  period: 2027
+  input:
+    <<: *siblings
+    people:
+      <<: *family
+      f: {<<: *sibling, parent_1_id: 98, parent_2_id: 97}
+  # 12 * 488 = 5,856 for four, versus 12 * 405 = 4,860 for three.
+  output: {de_tanf: 5_856.0000}
+
+- name: Mother and farming spouse without a shared parent
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      <<: *family
+      f: &spouse {age: 41, person_id: 1, parent_1_id: 98, farm_operations_income: 18_000}
+  # 18,000 / 12 - 90 = 1,410 exceeds 407 and 488.
+  output: {de_tanf: 0.0000}
+
+- name: Farming sibling with an entered zero beside a spouse without a count
+  period: 2026
+  input:
+    people:
+      <<: *family
+      m2: *mother
+      f2: *spouse
+      c2: *older
+      d2: *younger
+    tax_units: &both
+      a: *a
+      b: &b {members: [m2, f2, c2, d2]}
+    spm_units: *both
+    households:
+      a: *ha
+      b: &hb {<<: *b, state_code: DE}
+  # 9 * 407 + 3 * 488 for siblings. The spouse's 1,410 exceeds 488.
+  output: {de_tanf: [5_127.0000, 0.0000]}
+
+- name: Farming spouse without a count beside a sibling with an entered zero
+  period: 2026
+  input:
+    people:
+      m2: *mother
+      f2: *spouse
+      c2: *older
+      d2: *younger
+      m: *mother
+      f: *sibling
+      c: *older
+      d: *younger
+    tax_units: &reverse
+      b: *b
+      a: *a
+    spm_units: *reverse
+    households:
+      b: *hb
+      a: *ha
+  # Same 1,410 and 9 * 407 + 3 * 488, in reverse order.
+  output: {de_tanf: [0.0000, 5_127.0000]}

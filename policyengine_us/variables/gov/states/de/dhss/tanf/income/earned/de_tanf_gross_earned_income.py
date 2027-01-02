@@ -22,23 +22,64 @@ def _parents_farm_profit(person, period):
     adult = ~child & ~person("is_grandparent_raising_grandchild", year)
     age = person("age_in_month", period)
     possible, _, paired_with_parent = family_ties(person, period, age)
-    # A parent and grown child can be paired when marital units are omitted.
+    # Omitted marital units can pair a parent with a grown child or sibling.
     couple = ~person.marital_unit.any(paired_with_parent)
-    marital_unit = person.marital_unit.reference_entity.members_entity_id
-    has_ids = has_parent_ids(person, year)
+    indices = np.arange(person.count)
+    parent_1 = person("parent_1_id", year)
+    parent_2 = person("parent_2_id", year)
+    inferred = person.marital_unit("is_couple_inferred_from_ages", year)
     linked = linked_child_count(person, year, child) > 0
     own = person("own_children_in_household", year)
     entered = reported(person, "own_children_in_household", year)
-    ruled_out = reported(person, "is_parent", year) & ~person("is_parent", year)
-    names_two = (person("parent_1_id", year) != 0) & (person("parent_2_id", year) != 0)
-    open_slot = person.spm_unit.any(child & ~names_two)
-    # A count can refer to a grown child who is the children's parent, even
-    # when that adult's own parent IDs are missing.
+    parent_answer = reported(person, "is_parent", year)
+    is_parent = person("is_parent", year)
+    ruled_out = parent_answer & ~is_parent
+    declared_parent = parent_answer & is_parent
+    # A count can refer to a grown child who is the children's parent.
     grown = linked_child_count(person, year, ~child)
+    identified = adult & (linked | (own > grown))
+    nonparent = ruled_out | (entered & (own == 0))
+    # A marriage answer counts here only when everybody else in the
+    # reporting unit is a dependent child. Beside a grown one it's ignored.
+    # A calculated answer can reflect
+    # the very same age pairing we are trying to check.
+    marriages = []
+    for unit, name in (
+        (person.spm_unit.reference_entity, "spm_unit_is_married"),
+        (person.tax_unit.reference_entity, "tax_unit_married"),
+    ):
+        answer = reported(unit, name, year)
+        if np.any(answer):
+            married = answer & unit(name, year) & (unit.sum(~child) == 2)
+            ids = unit.members_entity_id
+            marriages.append((ids, married[ids]))
+    for other in group_member_indices(person.marital_unit):
+        shares_parent = (
+            (parent_1 != 0)
+            & ((parent_1 == parent_1[other]) | (parent_1 == parent_2[other]))
+        ) | (
+            (parent_2 != 0)
+            & ((parent_2 == parent_1[other]) | (parent_2 == parent_2[other]))
+        )
+        separate = (
+            inferred
+            & ~declared_parent
+            & (other >= 0)
+            & (other != indices)
+            & shares_parent
+            & (identified[other] | nonparent)
+        )
+        # Spouses and co-parents can share a stepparent.
+        for ids, married in marriages:
+            separate &= ~(married & ~child & ~child[other] & (ids == ids[other]))
+        couple &= ~separate
+    marital_unit = person.marital_unit.reference_entity.members_entity_id
+    has_ids = has_parent_ids(person, year)
+    names_two = (parent_1 != 0) & (parent_2 != 0)
+    open_slot = person.spm_unit.any(child & ~names_two)
     candidate = adult & (
         linked | (~ruled_out & ((own > grown) | (possible & ~entered)))
     )
-    indices = np.arange(person.count)
     other_parent = np.zeros(person.count, dtype=bool)
     possible_grown = np.zeros(person.count, dtype=int)
     for other in group_member_indices(person.spm_unit):
