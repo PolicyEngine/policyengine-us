@@ -23,12 +23,25 @@ class ky_ccap_countable_income(Variable):
         "https://apps.legislature.ky.gov/law/kar/downloads/docs/15544/document.engrossed.pdf#page=9",
     )
 
-    # Preserve the earlier model for months before June 2019.
+    # Preserve the earlier model before the August 2016 regulation.
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ky.dcbs.ccap.income.countable_income
         gross = add(spm_unit, period, p.sources)
         child_support = add(spm_unit, period, ["child_support_expense"])
         return max_(0, gross - child_support)
+
+    def formula_2016_08_17(spm_unit, period, parameters):
+        # 922 KAR 2:160 Section 7(2): count only the applicant and
+        # responsible adult, retaining income where the role is uncertain.
+        p = parameters(period).gov.states.ky.dcbs.ccap.income.countable_income
+        person = spm_unit.members
+        carer = person("ky_ccap_is_caretaker", period)
+        uncertain = person("ky_ccap_may_be_caretaker", period)
+        gross = add(person, period, p.sources)
+        child_support = add(person, period, ["child_support_expense"])
+        after_support = gross - child_support
+        net = where(carer, after_support, where(uncertain, max_(0, after_support), 0))
+        return max_(0, family_total(spm_unit, period, net))
 
     def formula_2019_05_31(spm_unit, period, parameters):
         # Section 8(2): gross income received or anticipated by the applicant

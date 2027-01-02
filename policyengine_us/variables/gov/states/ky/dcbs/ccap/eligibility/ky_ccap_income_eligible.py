@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ky.dcbs.ccap._family import family_total
+from policyengine_us.variables.gov.states.ky.dcbs.ccap._family import (
+    family_total,
+    protection_marks,
+)
 from policyengine_us.variables.gov.states.ky.dcbs.ccap.eligibility._limit import (
     cents,
     income_limit,
@@ -42,13 +45,16 @@ class ky_ccap_income_eligible(Variable):
             "ky_ccap_child_care_worker_exclusion_applies", period
         )
         eligibility_income = where(exclusion_applies, 0, countable_income)
-        limit = income_limit(spm_unit, period, parameters)
-        within_limit = cents(eligibility_income) <= cents(limit)
+        limit_cents = cents(income_limit(spm_unit, period, parameters))
+        if parameters(period).gov.states.ky.dcbs.ccap.income.continuing_fpg_rate:
+            # Section 8(1)(b): allow two annual cents for rounding when
+            # two float32 monthly wages are added at the guideline.
+            eligibility_income = eligibility_income.astype(np.float64) * MONTHS_IN_YEAR
+            limit_cents = limit_cents + 2
+        within_limit = cents(eligibility_income) <= limit_cents
         is_tanf = spm_unit("is_tanf_enrolled", period)
         person = spm_unit.members
-        marked = person("is_in_foster_care", period) | person(
-            "receives_or_needs_protective_services", period.this_year
-        )
+        marked = protection_marks(person, period)
         if (period.start.year, period.start.month) < (2019, 6):
             is_protection_permanency = spm_unit.any(marked)
         else:

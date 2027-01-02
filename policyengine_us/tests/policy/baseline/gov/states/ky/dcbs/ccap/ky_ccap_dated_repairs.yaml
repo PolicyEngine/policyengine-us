@@ -1,0 +1,573 @@
+- name: Thirteen people with monthly income just above and below twice the 2020 guideline.
+  period: 2020-01
+  input: &monthly
+    people: &large_people
+      parent: &working {age: 40, weekly_hours_worked_before_lsr: 35}
+      child: &child {age: 4, immigration_status: CITIZEN, ky_ccap_provider_type: LICENSED_TYPE_I, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 24_000}
+      other: *working
+      second: *child
+    tax_units: &pairs
+      a: &a {members: [parent, child]}
+      b: &b {members: [other, second]}
+    spm_units:
+      a: &over {<<: *a, spm_unit_size: 13, ky_ccap_countable_income: 11_086.67}
+      b: &under {<<: *b, spm_unit_size: 13, ky_ccap_countable_income: 11_086.66}
+    households: &homes
+      a: &home_a {<<: *a, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      b: &home_b {<<: *b, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # Section 8(1)(b): 2 x ($12,760 + 12 x $4,480) = $133,040.
+    # $11,086.67 x 12 = $133,040.04 fails. $11,086.66 x 12 = $133,039.92
+    # passes, paying 20 x ($41 - $25) = $320 a month.
+    ky_ccap_income_eligible: [false, true]
+    ky_ccap: [0.0000, 320.0000]
+
+- name: The thirteen-person family below the monthly cutoff comes first.
+  period: 2020-01
+  input:
+    <<: *monthly
+    spm_units: {b: *under, a: *over}
+  output:
+    # Only $133,039.92 qualifies for 20 x ($41 - $25).
+    ky_ccap_income_eligible: [true, false]
+    ky_ccap: [320.0000, 0.0000]
+
+- name: Two reported parents in 2018 with and without a working grandmother.
+  period: 2018
+  input: &grand
+    people:
+      dad: &dad {age: 35, tax_unit_role_input: HEAD, ky_ccap_is_applicant_or_responsible_adult: 1, employment_income: 20_500, weekly_hours_worked_before_lsr: 35}
+      mom: &mom {age: 33, tax_unit_role_input: DEPENDENT, ky_ccap_is_applicant_or_responsible_adult: 1, employment_income: 2_400, weekly_hours_worked_before_lsr: 5}
+      gran: {age: 65, tax_unit_role_input: DEPENDENT, own_children_in_household: 1, employment_income: 3_200, weekly_hours_worked_before_lsr: 8}
+      kid: &kid {<<: *child, tax_unit_role_input: DEPENDENT}
+      dad2: *dad
+      mom2: *mom
+      kid2: *kid
+    tax_units: &returns
+      with_gran: &four {members: [dad, mom, gran, kid]}
+      parents: &three {members: [dad2, mom2, kid2]}
+    spm_units: *returns
+    households:
+      with_gran: {<<: *four, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      parents: {<<: *three, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output: &parent_pay
+    # August 2016 Section 7(2): ($20,500 + $2,400) / 12 = $1,908.3333
+    # for three. One child costs $9/day, leaving 240 x ($41 - $9).
+    ky_ccap_copay: {2018-01: [180.0000, 180.0000]}
+    ky_ccap: [7_680.0000, 7_680.0000]
+
+- name: The 2018 parents without a grandmother come first.
+  period: 2018
+  input:
+    <<: *grand
+    spm_units: {parents: *three, with_gran: *four}
+  output: *parent_pay
+
+- name: Thirteen people at twice the guideline and one dollar above on yearly wages.
+  period: 2020
+  input: &yearly
+    <<: *monthly
+    people:
+      <<: *large_people
+      parent: {<<: *working, employment_income: 133_040}
+      other: {<<: *working, employment_income: 133_041}
+    spm_units:
+      a: &exact {<<: *a, spm_unit_size: 13}
+      b: &above {<<: *b, spm_unit_size: 13}
+  output:
+    # $133,040 / 12 = $11,086.6667, still at 200% of $66,520.
+    # 240 x ($41 - $25) = $3,840. Section 8(6)(b)1.b rounds yearly
+    # earnings to whole dollars, so $133,041 remains above the limit.
+    ky_ccap_income_eligible: {2020-01: [true, false]}
+    ky_ccap: [3_840.0000, 0.0000]
+
+- name: The thirteen-person family one dollar above the yearly limit comes first.
+  period: 2020
+  input:
+    <<: *yearly
+    spm_units: {b: *above, a: *exact}
+  output:
+    # Section 8(6)(b)1.b leaves $133,041 above $133,040 after rounding.
+    # Only the second family receives 12 x $320.
+    ky_ccap_income_eligible: {2020-01: [false, true]}
+    ky_ccap: [0.0000, 3_840.0000]
+
+- name: A January foster placement alongside a February placement in another family.
+  period: 2025
+  input: &placements
+    people: &foster_people
+      jan: &earner {<<: *working, employment_income: 72_000}
+      young: *child
+      older: &january {<<: *child, age: 8, is_in_foster_care: {2025-01: true}}
+      feb: *earner
+      small: *child
+      big: &february {<<: *child, age: 8, is_in_foster_care: {2025-02: true}}
+    tax_units: &families
+      first: &jan {members: [jan, young, older]}
+      second: &feb {members: [feb, small, big]}
+    spm_units: *families
+    households:
+      first: &jan_home {<<: *jan, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      second: {<<: *feb, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # $6,000 > $5,210 in January. Sections 5 and 8 waive the fee and
+    # limit from placement. $18,720 / 12 = $1,560 = 20 x ($41 + $37).
+    # February placement pays 11 x $1,560 = $17,160.
+    ky_ccap:
+      2025-01: [1_560.0000, 0.0000]
+      2025-02: [1_560.0000, 1_560.0000]
+      2025-12: [1_560.0000, 1_560.0000]
+
+- name: The February foster placement comes first beside the January placement.
+  period: 2025
+  input:
+    <<: *placements
+    people: {feb: *earner, small: *child, big: *february, jan: *earner, young: *child, older: *january}
+    spm_units: {second: *feb, first: *jan}
+  output:
+    # $17,160 / 11 = $18,720 / 12 = $1,560 per covered month.
+    ky_ccap:
+      2025-01: [0.0000, 1_560.0000]
+      2025-02: [1_560.0000, 1_560.0000]
+      2025-12: [1_560.0000, 1_560.0000]
+
+- name: A January foster placement ends with an explicit February no.
+  period: 2025
+  input: &alone
+    people:
+      jan: *earner
+      young: *child
+      older: {<<: *january, is_in_foster_care: {2025-01: true, 2025-02: false}}
+    tax_units: &only {first: *jan}
+    spm_units: *only
+    households: {first: *jan_home}
+  output:
+    # One protected month plus October to December below $6,005.
+    # $1,560 + 3 x ($1,560 - 20 x $17) = $5,220.
+    ky_ccap: 5_220.0000
+
+- name: A protected teenage housemate and a protected dependent in separate homes.
+  period: 2025
+  input: &teens
+    people:
+      p: &high {age: 40, employment_income: 84_000, weekly_hours_worked_before_lsr: 0}
+      c: *child
+      d: &school {<<: *child, age: 8}
+      teen: &teen {age: 16, ky_ccap_is_applicant_or_responsible_adult: 2, receives_or_needs_protective_services: true}
+      q: *high
+      e: *child
+      f: *school
+      sibling: *teen
+    tax_units:
+      parent: {members: [p, c, d]}
+      separate: {members: [teen]}
+      together: &related {members: [q, e, f, sibling]}
+    spm_units:
+      separate: &unrelated {members: [p, c, d, teen]}
+      together: *related
+    households:
+      separate: {<<: *unrelated, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      together: {<<: *related, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # $84,000 / 12 = $7,000 exceeds $5,210 and $6,005 for three.
+    # Section 5 exempts only the sibling's family. $18,720 / 12 =
+    # 20 x ($41 + $37). The unwaived fee is 20 x ($22 - $1).
+    ky_ccap_activity_eligible: {2025-01: [false, true]}
+    ky_ccap_income_eligible: {2025-01: [false, true]}
+    ky_ccap_copay: {2025-01: [420.0000, 0.0000]}
+    ky_ccap: {2025-01: [0.0000, 1_560.0000], 2025-12: [0.0000, 1_560.0000]}
+
+- name: The protected sibling's family comes before the teenage housemate's home.
+  period: 2025
+  input:
+    <<: *teens
+    spm_units: {together: *related, separate: *unrelated}
+  output:
+    # Only the sibling's family receives $18,720 / 12 per month.
+    ky_ccap: {2025-01: [1_560.0000, 0.0000], 2025-12: [1_560.0000, 0.0000]}
+
+- name: A foster teenager alone on a return qualifies the other children for care.
+  keywords: [closing]
+  period: 2025
+  input: &placement
+    people: &residents
+      p: *high
+      c: *child
+      d: *school
+      teen: &placed {age: 16, is_in_foster_care: true}
+    tax_units:
+      parent: {members: [p, c, d]}
+      separate: {members: [teen]}
+    spm_units: {family: *unrelated}
+    households:
+      home: {<<: *unrelated, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # Section 5 waiver for both children. $18,720 / 12 = 20 x ($41 + $37).
+    ky_ccap: {2025-01: 1_560.0000, 2025-12: 1_560.0000}
+
+- name: A foster placement on a separate return counts at seventeen.
+  keywords: [closing]
+  period: 2025-01
+  input:
+    <<: *placement
+    people: {<<: *residents, teen: {<<: *placed, age: 17}}
+  output:
+    ky_ccap: 1_560.0000
+
+- name: A separate adult return at eighteen does not establish a placement.
+  keywords: [closing]
+  period: 2025-01
+  input:
+    <<: *placement
+    people: {<<: *residents, teen: {<<: *placed, age: 18, ky_ccap_is_applicant_or_responsible_adult: 2}}
+  output:
+    ky_ccap: 0.0000
+
+- name: A separate adult return at nineteen does not establish a placement.
+  keywords: [closing]
+  period: 2025-01
+  input:
+    <<: *placement
+    people: {<<: *residents, teen: {<<: *placed, age: 19, ky_ccap_is_applicant_or_responsible_adult: 2}}
+  output:
+    ky_ccap: 0.0000
+
+- name: The brother's support cannot reduce the parents' income in 2018.
+  keywords: [closing]
+  period: 2018
+  input:
+    people:
+      dad: *dad
+      mom: *mom
+      brother: {age: 25, tax_unit_role_input: DEPENDENT, ky_ccap_is_applicant_or_responsible_adult: 2, employment_income: 6_000, child_support_expense: 5_000}
+      kid: *kid
+    tax_units: &with_brother
+      family: &relatives {members: [dad, mom, brother, kid]}
+    spm_units: *with_brother
+    households:
+      home: {<<: *relatives, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # Section 7(2) counts $22,900 / 12 for three. 240 x ($41 - $9).
+    ky_ccap: 7_680.0000
+
+- name: A named parent's pay follows the child into the aunt's unit in 2018.
+  keywords: [closing]
+  period: 2018
+  input:
+    people:
+      aunt: {age: 38, person_id: 1, employment_income: 24_000, weekly_hours_worked_before_lsr: 35, ky_ccap_is_applicant_or_responsible_adult: 2}
+      child: {<<: *child, person_id: 2, parent_1_id: 3}
+      parent: {<<: *working, person_id: 3, employment_income: 24_000}
+    tax_units: &split
+      care: {members: [aunt, child]}
+      separate: {members: [parent]}
+    spm_units: *split
+    households:
+      home: {members: [aunt, child, parent], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # $24,000 / 12 = $2,000 for two. 240 x ($41 - $11).
+    ky_ccap: [7_200.0000, 0.0000]
+
+- name: Two wages at the eleven-person guideline beside a family one dollar above.
+  keywords: [closing]
+  period: 2020
+  input: &eleven
+    people:
+      p: &first_wage {<<: *working, employment_income: 60_000, tax_unit_role_input: HEAD}
+      spouse: &second_wage {<<: *working, employment_income: 55_120, tax_unit_role_input: SPOUSE}
+      c: *kid
+      q: *first_wage
+      partner: {<<: *second_wage, employment_income: 55_121}
+      d: *kid
+    tax_units:
+      first: &one {members: [p, spouse, c]}
+      second: &two {members: [q, partner, d]}
+    spm_units:
+      first: &at_limit {<<: *one, spm_unit_size: 11}
+      second: &over_limit {<<: *two, spm_unit_size: 11}
+    households:
+      first: {<<: *one, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      second: {<<: *two, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # 2 x ($12,760 + 10 x $4,480) = $115,120. 240 x ($41 - $25).
+    ky_ccap: [3_840.0000, 0.0000]
+
+- name: The eleven-person family at the limit comes second with wages reversed.
+  keywords: [closing]
+  period: 2020
+  input:
+    <<: *eleven
+    people:
+      p: {<<: *first_wage, employment_income: 55_120}
+      spouse: {<<: *second_wage, employment_income: 60_000}
+      c: *kid
+      q: *first_wage
+      partner: {<<: *second_wage, employment_income: 55_121}
+      d: *kid
+    spm_units: {second: *over_limit, first: *at_limit}
+  output:
+    ky_ccap: [0.0000, 3_840.0000]
+
+- name: A cent either side of the eleven-person yearly wage limit rounds to the limit.
+  keywords: [closing]
+  period: 2020
+  input:
+    <<: *monthly
+    people:
+      <<: *large_people
+      parent: {<<: *working, employment_income: 115_119.99}
+      other: {<<: *working, employment_income: 115_120.01}
+    spm_units:
+      a: {<<: *a, spm_unit_size: 11}
+      b: {<<: *b, spm_unit_size: 11}
+  output:
+    # Section 8(6)(b)1.b rounds both to $115,120. 240 x ($41 - $25).
+    ky_ccap: [3_840.0000, 3_840.0000]
+
+- name: A child names only the claimed parent in 2018.
+  keywords: [open_filer]
+  period: 2018
+  input: &possible_pair
+    people: &pair_people
+      filer: &claimant {age: 38, person_id: 11, tax_unit_role_input: HEAD, employment_income: 19_371, weekly_hours_worked_before_lsr: 35}
+      parent: &claimed {age: 37, person_id: 12, tax_unit_role_input: DEPENDENT, employment_income: 1_650, weekly_hours_worked_before_lsr: 6}
+      child: &named_one {<<: *kid, age: 5, person_id: 13, parent_2_id: 12, pre_subsidy_childcare_expenses: 9_600}
+    marital_units: &singles
+      f: {members: [filer]}
+      p: {members: [parent]}
+      c: {members: [child]}
+    tax_units: &pair_return
+      left: &pair_members {members: [filer, parent, child]}
+    spm_units: *pair_return
+    households:
+      left: &pair_home {<<: *pair_members, state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output: &pair_award
+    # Section 4(1)(b) requires 40 combined and 5 each. 35 + 6 = 41.
+    # ($19,371 + $1,650) / 12 = $1,751.75 for three. The $7 daily
+    # fee costs 20 x $7 a month, leaving 240 x ($40 - $7) a year.
+    ky_ccap_countable_income: {2018-01: 1_751.7500}
+    ky_ccap_family_size: {2018-01: 3}
+    ky_ccap_copay: {2018-01: 140.0000}
+    ky_ccap: 7_920.0000
+
+- name: The filer reports no responsibility and the parent works only six hours.
+  keywords: [open_filer]
+  period: 2018
+  input:
+    <<: *possible_pair
+    people:
+      <<: *pair_people
+      filer: {<<: *claimant, ky_ccap_is_applicant_or_responsible_adult: 2}
+  output: {ky_ccap: 0.0000}
+
+- name: The filer reports zero children and the claimed parent reports one.
+  keywords: [open_filer]
+  period: 2018
+  input:
+    <<: *possible_pair
+    people:
+      <<: *pair_people
+      filer: {<<: *claimant, own_children_in_household: 0}
+      parent: {<<: *claimed, own_children_in_household: 1}
+  output: {ky_ccap: 0.0000}
+
+- name: A child names both the filer and the claimed parent.
+  keywords: [open_filer]
+  period: 2018
+  input:
+    <<: *possible_pair
+    people:
+      <<: *pair_people
+      child: &named_both {<<: *named_one, parent_1_id: 11}
+  output: *pair_award
+
+- name: Four hours falls short even when the filer works 35.
+  keywords: [open_filer]
+  period: 2018
+  input:
+    <<: *possible_pair
+    people:
+      <<: *pair_people
+      parent: {<<: *claimed, weekly_hours_worked_before_lsr: 4}
+  output: {ky_ccap: 0.0000}
+
+- name: A nonworking filer and a claimed parent working 35 hours fail the couple test.
+  keywords: [open_filer]
+  period: 2018
+  input:
+    <<: *possible_pair
+    people:
+      <<: *pair_people
+      filer: {<<: *claimant, weekly_hours_worked_before_lsr: 0}
+      parent: {<<: *claimed, weekly_hours_worked_before_lsr: 35}
+  output: {ky_ccap: 0.0000}
+
+- name: In June 2019 the named parent alone works only six hours.
+  keywords: [open_filer]
+  period: 2019
+  input: *possible_pair
+  output:
+    ky_ccap: {2019-06: 0.0000}
+
+- name: The child naming one parent comes first beside a child naming both.
+  keywords: [open_filer]
+  period: 2018
+  input: &both_homes
+    people:
+      <<: *pair_people
+      head: *claimant
+      adult: *claimed
+      kid: *named_both
+    marital_units:
+      <<: *singles
+      h: {members: [head]}
+      a: {members: [adult]}
+      k: {members: [kid]}
+    tax_units: &two_returns
+      left: *pair_members
+      right: &other_members {members: [head, adult, kid]}
+    spm_units: *two_returns
+    households:
+      left: *pair_home
+      right: &other_home {<<: *pair_home, members: [head, adult, kid]}
+  output: {ky_ccap: [7_920.0000, 7_920.0000]}
+
+- name: The child naming both parents comes first beside a child naming one.
+  keywords: [open_filer]
+  period: 2018
+  input:
+    <<: *both_homes
+    people:
+      head: *claimant
+      adult: *claimed
+      kid: *named_both
+      filer: *claimant
+      parent: *claimed
+      child: *named_one
+    tax_units: &reversed_returns {right: *other_members, left: *pair_members}
+    spm_units: *reversed_returns
+    households: {right: *other_home, left: *pair_home}
+  output: {ky_ccap: [7_920.0000, 7_920.0000]}
+
+- name: A grandparent with no role or child report looks like a second parent.
+  keywords: [open_filer]
+  period: 2018
+  input:
+    <<: *possible_pair
+    people:
+      <<: *pair_people
+      filer: {<<: *claimant, age: 62}
+      parent: {<<: *claimed, age: 30}
+  # Same inferred fee as the couple. A nonresponsible grandparent needs role 2.
+  output: *pair_award
+
+- name: Five hours makes exactly forty combined with the filer.
+  keywords: [open_filer]
+  period: 2018
+  input:
+    <<: *possible_pair
+    people:
+      <<: *pair_people
+      parent: {<<: *claimed, weekly_hours_worked_before_lsr: 5}
+  output: *pair_award
+
+- name: Thirty-nine hours fails even when each parent works at least five.
+  keywords: [open_filer]
+  period: 2018
+  input:
+    <<: *possible_pair
+    people:
+      <<: *pair_people
+      filer: {<<: *claimant, weekly_hours_worked_before_lsr: 33}
+  output: {ky_ccap: 0.0000}
+
+- name: The first full month under section 7 is September 2016.
+  keywords: [open_filer]
+  period: 2016
+  input: *possible_pair
+  output:
+    ky_ccap_is_caretaker:
+      2016-08: [false, true, false]
+      2016-09: [true, true, false]
+      2016-10: [true, true, false]
+
+- name: The possible filer rule ends in June 2019.
+  keywords: [open_filer]
+  period: 2019
+  input: *possible_pair
+  output:
+    ky_ccap_is_caretaker:
+      2019-05: [true, true, false]
+      2019-06: [false, true, false]
+      2019-07: [false, true, false]
+
+- name: The filer must be eighteen even with a twelve-year gap.
+  keywords: [open_filer]
+  period: 2018
+  input:
+    <<: *possible_pair
+    people:
+      <<: *pair_people
+      filer: {<<: *claimant, monthly_age: {2018-01: 17, 2018-02: 18, 2018-03: 19}}
+  output:
+    ky_ccap_is_caretaker:
+      2018-01: [false, true, false]
+      2018-02: [true, true, false]
+      2018-03: [true, true, false]
+
+- name: The adult filer must be at least twelve years older than the child.
+  keywords: [open_filer]
+  period: 2018
+  input:
+    <<: *possible_pair
+    people:
+      <<: *pair_people
+      filer: {<<: *claimant, monthly_age: {2018-01: 18, 2018-02: 19, 2018-03: 20}}
+      child: {<<: *named_one, age: 7}
+  output:
+    ky_ccap_is_caretaker:
+      2018-01: [false, true, false]
+      2018-02: [true, true, false]
+      2018-03: [true, true, false]
+
+- name: A grandparent reporting role two leaves only the six-hour parent.
+  keywords: [open_filer]
+  period: 2018
+  input:
+    <<: *possible_pair
+    people:
+      <<: *pair_people
+      filer: {<<: *claimant, age: 62, ky_ccap_is_applicant_or_responsible_adult: 2}
+      parent: {<<: *claimed, age: 30}
+  output: {ky_ccap: 0.0000}
+
+- name: An explicit negative parent answer rules out the filer.
+  keywords: [open_filer]
+  period: 2018
+  input:
+    <<: *possible_pair
+    people:
+      <<: *pair_people
+      filer: {<<: *claimant, is_parent: false}
+  output: {ky_ccap: 0.0000}
+
+- name: A spouse reporting role two prevents either joint filer from being inferred.
+  keywords: [open_filer]
+  period: 2018
+  input:
+    people:
+      filer: *claimant
+      parent: *claimed
+      child: *named_one
+      spouse: {age: 39, person_id: 14, tax_unit_role_input: SPOUSE, ky_ccap_is_applicant_or_responsible_adult: 2}
+    marital_units:
+      couple: {members: [filer, spouse]}
+      p: {members: [parent]}
+      c: {members: [child]}
+    tax_units: &joint_return
+      joint: {members: [filer, parent, child, spouse]}
+    spm_units: *joint_return
+    households:
+      home: {<<: *pair_home, members: [filer, parent, child, spouse]}
+  output:
+    ky_ccap_is_caretaker: {2018-01: [false, true, false, false]}
