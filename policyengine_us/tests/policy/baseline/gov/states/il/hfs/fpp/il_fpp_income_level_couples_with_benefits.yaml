@@ -1,0 +1,48 @@
+- name: Illinois counts the retired spouse's benefits only for that spouse
+  absolute_error_margin: 0.000001
+  period: 2026
+  input: &couple
+    people:
+      first: &first
+        age: 66
+        is_tax_unit_head: true
+        employment_income: 42_000
+      second: &second
+        age: 60
+        is_tax_unit_spouse: true
+        social_security_retirement: 24_000
+    tax_units:
+      joint: {members: [first, second], tax_unit_is_filer: true}
+    marital_units:
+      spouses: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: IL}
+  output:
+    # Each applicant's own income divided by the two-person guideline.
+    # 42,000 / 21,640 and 24,000 / 21,640.
+    il_fpp_income_level: [1.940850, 1.109057]
+
+- name: Illinois counts unequal benefits for their respective recipients
+  absolute_error_margin: 0.000001
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      first: {<<: *first, employment_income: 20_000, social_security_retirement: 6_000}
+      second: {<<: *second, social_security_retirement: 12_000}
+  output:
+    # (20,000 + 6,000) / 21,640 and 12,000 / 21,640.
+    il_fpp_income_level: [1.201479, 0.554529]
+
+- name: Illinois leaves the other spouse's repayment out of the applicant's benefits
+  absolute_error_margin: 0.000001
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      # Enter net amounts because reported retirement benefits reject negatives.
+      first: {<<: *first, employment_income: 26_000, social_security: 10_000}
+      second: {age: 60, is_tax_unit_spouse: true, social_security: -2_000}
+  output:
+    # (26,000 + 10,000) / 21,640 and max(0, -2,000) / 21,640.
+    il_fpp_income_level: [1.663586, 0.000000]

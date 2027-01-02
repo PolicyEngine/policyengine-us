@@ -1,1 +1,0 @@
-Fixed the Iowa Medicaid income trust check, and the Texas couple budget when Oklahoma households are in the same simulation, to leave out health savings account payroll contributions and employer dependent care benefits, as Medicaid long-term care gross earned income does.

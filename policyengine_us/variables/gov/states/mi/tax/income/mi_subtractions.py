@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mi.tax.income.deductions.retirement.mi_pension_benefit import (
+    pension_benefit_by_return,
+)
 
 
 class mi_subtractions(Variable):
@@ -25,5 +28,10 @@ class mi_subtractions(Variable):
         # own return, so person-level subtractions count only the head and
         # spouse.
         total_subtractions = tax_unit_non_dep_add(tax_unit, period, p.subtractions)
+        if "mi_pension_benefit" in p.subtractions:
+            # Another return's entry doesn't take away this return's deduction.
+            stored = tax_unit("mi_pension_benefit", period)
+            own = pension_benefit_by_return(tax_unit, period, subtracted=True)
+            total_subtractions = total_subtractions + (own - stored)
         # Prevent negative subtractions from acting as additions
         return max_(0, total_subtractions)

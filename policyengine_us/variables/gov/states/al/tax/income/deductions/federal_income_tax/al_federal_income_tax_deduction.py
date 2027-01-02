@@ -83,7 +83,11 @@ class al_federal_income_tax_deduction(Variable):
             - add(
                 tax_unit,
                 period,
-                ["unreported_payroll_tax", "qualified_retirement_penalty"],
+                [
+                    "unreported_payroll_tax",
+                    "qualified_retirement_penalty",
+                    "household_employment_tax",
+                ],
             ),
             0,
         )

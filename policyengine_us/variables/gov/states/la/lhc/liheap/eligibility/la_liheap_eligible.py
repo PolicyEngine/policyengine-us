@@ -41,9 +41,13 @@ class la_liheap_eligible(Variable):
         subsidized = spm_unit("receives_housing_assistance", period) | (
             spm_unit.household("is_in_public_housing", period)
         )
-        energy_cost_eligible = ~subsidized | (
-            spm_unit("la_liheap_energy_cost", period) > 0
+        # A reported current cost, already net of the allowance, goes before the
+        # yearly estimate, as in la_liheap_matrix_amount.
+        current = spm_unit("la_liheap_current_monthly_energy_cost", period)
+        energy_cost = where(
+            current >= 0, current, spm_unit("la_liheap_energy_cost", period)
         )
+        energy_cost_eligible = ~subsidized | (energy_cost > 0)
         return (
             (size > 0)
             & income_eligible
