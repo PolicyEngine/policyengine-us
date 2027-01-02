@@ -180,3 +180,39 @@
       R: {<<: *brother, age: 17, is_full_time_student: true}
   output:
     ma_tafdc: 13_074.0000
+
+- name: Sister supports and claims adult brother in 2024
+  # 704.236(A)(1)(a). 38,520 - 2 * 15,060 = 8,400 > 688 * 12.
+  period: 2024
+  input: &supported
+    <<: *grandmother
+    people: &supported_family
+      G: {<<: *mother, employment_income_before_lsr: 38520}
+      T: *teen
+      B: *baby
+      R: &supported_brother {<<: *brother, employment_income_before_lsr: 3000, claimed_as_dependent_on_another_return: true}
+      A: {<<: *adult, age: 29}
+  output:
+    ma_tafdc: 0.0000
+
+- name: Sister supports and claims adult brother in 2026
+  # 753 * 12 + 1,300 - (38,520 - 2 * 15,960).
+  period: 2026
+  input: *supported
+  output:
+    ma_tafdc: 3_736.0000
+
+- name: Mother claims separately filing brother in 2026
+  # 38,520 < 2 * 21,640. Two receive 753 * 12 + 1,300.
+  period: 2026
+  input:
+    <<: *supported
+    people:
+      <<: *supported_family
+      R: {<<: *supported_brother, is_tax_unit_head: true, is_tax_unit_dependent: false}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R]}
+      a: {members: [A]}
+  output:
+    ma_tafdc: 10_336.0000
