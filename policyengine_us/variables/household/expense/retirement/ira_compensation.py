@@ -110,8 +110,9 @@ def dependent_ira_compensation(person, period, parameters, with_line_1e=True):
     """IRA compensation for a tax unit dependent's own return.
 
     A supplied ira_compensation is used as given. Otherwise this is the
-    ira_compensation formula with the dependent's line 1e read without the
-    filer's filing status. The same benefits are in the dependent's gross
+    ira_compensation formula less excluded Medicaid waiver pay, with the
+    dependent's line 1e read without the filer's filing status.
+    The same benefits are in the dependent's gross
     income, and Treas. Reg. 1.219-1(c)(1) counts includible pay for services.
     With with_line_1e=False it leaves line 1e out.
     """

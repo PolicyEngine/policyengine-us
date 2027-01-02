@@ -50,7 +50,7 @@ def dependent_traditional_ira_deduction_amount(
     # are figured on their own limit. This avoids the filer's filing
     # status, which itself depends on who is a dependent.
     contributions = traditional_ira_contributions_without_spousal_rule(
-        person, period, min_(dollar_limit, compensation)
+        person, period, min_(dollar_limit, compensation), keep_stored_zero=is_open
     )
     active = person("ira_active_participant", period)
     lives_with_spouse = person("dependent_lives_with_spouse", period)

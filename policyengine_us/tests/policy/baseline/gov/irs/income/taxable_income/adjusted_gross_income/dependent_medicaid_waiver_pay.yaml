@@ -1,5 +1,7 @@
 # Qualified Medicaid waiver pay isn't income (IRC 131, IRS Notice 2014-7). These
-# cases check every amount on a dependent's own return that reads the income.
+# cases check the IRA deduction, adjusted gross income, taxable Social Security,
+# the 2020 unemployment exclusion and the Medicaid amounts of a dependent with
+# waiver pay.
 
 # IRC 219(b)(1)(B) limits the deduction to pay that counts as income, and IRC
 # 408A(c)(2) ties the Roth limit to the same maximum. IRC 408(o)(5) lets waiver
@@ -488,3 +490,56 @@
       parent_b: *parent_b
       teen_b: *waiver_survivor
   output: *survivor_income
+
+- name: Closing review - open line 26 keeps the stored Roth zero with waiver pay
+  period: 2025
+  input: &open_line
+    people:
+      parent: &roth_parent_46 {age: 46, is_tax_unit_head: true, employment_income: 96_000, roth_ira_contributions: 500}
+      student: &open_student
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        ira_active_participant: false
+        employment_income: 5_700
+        dependent_care_employer_benefits: 900
+        qualified_medicaid_waiver_payments: 2_200
+        traditional_ira_contributions_desired: 3_000
+        roth_ira_contributions_desired: 3_000
+      sibling: &young_sibling {age: 4, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [parent, student, sibling]}
+    households:
+      home: {members: [parent, student, sibling], state_code: TX}
+  output: &stored_zero
+    # Pending line 26, keep the prior 3,000 deduction and 5,700 - 3,000.
+    # With taxable benefits IRC 219 and 408A would split 5,700 - 2,200
+    # equally under the model's convention, leaving 1,750 of AGI.
+    dependent_traditional_ira_deduction: [0, 3_000.0000, 0]
+    dependent_adjusted_gross_income: [0, 2_700.0000, 0]
+
+- name: Closing review - open line 26 keeps the stored Roth zero without waiver pay
+  period: 2025
+  input:
+    <<: *open_line
+    people:
+      parent: *roth_parent_46
+      student: {<<: *open_student, qualified_medicaid_waiver_payments: 0}
+      sibling: *young_sibling
+  # Keep 5,700 - 3,000 pending line 26. An equal split would leave
+  # 5,700 / 2 = 2,850 if taxable or (5,700 - 900) / 2 = 2,400 if excluded.
+  output: *stored_zero
+
+- name: Closing review - reported line 26 allows both IRA requests
+  period: 2025
+  input:
+    <<: *open_line
+    people:
+      parent: *roth_parent_46
+      student: {<<: *open_student, taxable_dependent_care_benefits_reported: 900}
+      sibling: *young_sibling
+  output:
+    # Notice 2014-7 leaves 5,700 - 2,200 = 3,500 including taxable benefits.
+    # Equal requests split that pay in half, leaving 3,500 - 1,750.
+    dependent_traditional_ira_deduction: [0, 1_750.0000, 0]
+    dependent_adjusted_gross_income: [0, 1_750.0000, 0]

@@ -62,7 +62,9 @@ def supplied_ira_contributions(person, period):
     }
 
 
-def traditional_ira_contributions_without_spousal_rule(person, period, own_limit):
+def traditional_ira_contributions_without_spousal_rule(
+    person, period, own_limit, keep_stored_zero=False
+):
     """Traditional IRA contributions under a limit that ignores the spousal rule.
 
     Supplied traditional contributions are returned as given (floored at
@@ -74,7 +76,7 @@ def traditional_ira_contributions_without_spousal_rule(person, period, own_limit
     reading the tax unit's filing status, with one exception. A person who
     leaves the Roth amount blank keeps the desired one here. Core stores $0 for
     them once somebody else enters theirs, and ``ira_contribution_scale`` reads
-    that $0.
+    that $0. Keep that zero while Form 2441 line 26 is open.
     """
     supplied = supplied_ira_contributions(person, period)
     supplied_traditional = supplied["traditional_ira_contributions"]
@@ -100,7 +102,9 @@ def traditional_ira_contributions_without_spousal_rule(person, period, own_limit
         else:
             own = reported(person, name, period)
             blank = own.any() & ~own & (supplied_roth == 0)
-        generated_desired = desired_traditional + desired_roth * blank
+        generated_desired = desired_traditional + desired_roth * (
+            blank & ~np.asarray(keep_stored_zero)
+        )
         available = max_(own_limit - max_(supplied_roth, 0), 0)
     denominator = where(generated_desired > 0, generated_desired, 1)
     return desired_traditional * min_(available / denominator, 1)
