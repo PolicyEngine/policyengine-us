@@ -135,7 +135,11 @@ def net_529_contributions(tax_unit, period):
     # 2026 Schedule M1529, Line Instructions: round to the nearest whole
     # dollar. An exact match to the filers' own payments takes precedence.
     total_cents = np.rint(total.astype(np.float64) * 100)
-    payment_cents = np.rint(tax_unit.sum(payments.astype(np.float64)) * 100)
+    # Match the stored return total's precision before comparing cents.
+    payment_cents = np.rint(
+        tax_unit.sum(payments.astype(np.float64)).astype(np.float32).astype(np.float64)
+        * 100
+    )
     filer_cents = np.rint(tax_unit.sum(payments.astype(np.float64) * ~dependent) * 100)
     whole_dollars = (total_cents == np.floor(payment_cents / 100 + 0.5) * 100) & (
         total_cents != filer_cents

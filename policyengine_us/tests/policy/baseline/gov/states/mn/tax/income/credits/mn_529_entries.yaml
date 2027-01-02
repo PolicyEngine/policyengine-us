@@ -1068,3 +1068,29 @@
   output:
     # M1529 excludes the mother's payment. Both filers paid $0.
     mn_529_contribution_credit: [0.0000, 0.0000]
+
+- name: Minnesota filer entries - a large student payment in the calculated total
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {<<: *parent, investment_in_529_plan_indv: 31.80}
+      student: {<<: *payer, investment_in_529_plan_indv: 97_334.69}
+    tax_unit: {mn_529_benefit_choice: CREDIT}
+    household: {state_code: MN}
+  output:
+    # M1529 excludes the student, leaving $31.80 x 50%.
+    mn_529_contribution_credit: 15.9000
+
+- name: Minnesota filer entries - one cent above the student's payment
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head: *parent
+      student: *nine_hundred
+    tax_unit: {investment_in_529_plan: 900.01, mn_529_benefit_choice: CREDIT}
+    household: {state_code: MN}
+  output:
+    # M1529 counts ($900.01 - $900) x 50%.
+    mn_529_contribution_credit: 0.0050
