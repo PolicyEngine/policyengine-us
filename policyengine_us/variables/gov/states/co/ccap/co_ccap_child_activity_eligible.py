@@ -247,6 +247,10 @@ def child_caretakers_meet_activity(person, period, active, blocking, child_age_l
     # Others on the child's return then don't matter, unless they report a
     # child of their own or an entry makes them the counted parent's spouse.
     counted_spouse = person.marital_unit.any(counted) & ~inferred
+    # Under 3.111(D)(1)(c), a spouse cannot supply activity through a
+    # counted parent who can provide care. Keep the parent's own activity
+    # and any activity established independently by a parent ID.
+    blocked_spouse = person.marital_unit.any(counted & blocking) & ~counted
     asked = (rest > 0) | counted_spouse
     open_slot = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
     tax_unit = person.tax_unit.members_entity_id
@@ -268,7 +272,7 @@ def child_caretakers_meet_activity(person, period, active, blocking, child_age_l
         linked_blocking |= spouse & blocking[member]
         reports = open_slot & (member >= 0) & (counted | counted_spouse)[member]
         reports &= active[member] & (age[member] >= age + PARENT_AGE_GAP)
-        linked_active |= reports
+        linked_active |= reports & ~blocked_spouse[member]
         same_return = tax_unit[member] == tax_unit
         counted_active |= reports & (same_return | excused_return)
         held |= (member >= 0) & asked[member] & blocking[member]
