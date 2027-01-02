@@ -2297,3 +2297,178 @@
     # band 4 ceiling of 19,769, so band 5 pays 570.
     de_liheap_countable_income: [20_000.0000, 20_000.0000, 20_000.0000]
     de_liheap: [853, 853, 570]
+
+- name: Delaware net pay - pension with estimated withholding
+  period: 2026
+  input:
+    state_code: DE
+    age: 62
+    taxable_pension_income: 20_000
+    heating_type: FUEL_OIL
+    fuel_oil_expense: 2_000
+  output:
+    # Manual 415-416 net pension = 20,000 - 10% x (20,000 - 16,100)
+    # - (66 + 195 + 4.8% x 6,750) = 19,025. Oil band 4 (14,851, 19,769].
+    de_liheap_countable_income: 19_025.0000
+    de_liheap: 853
+
+- name: Delaware net pay - pension under the next oil schedule
+  period: 2027
+  input:
+    state_code: DE
+    age: 62
+    taxable_pension_income: 20_500
+    heating_type: FUEL_OIL
+    fuel_oil_expense: 2_000
+  output:
+    # Manual 415-416 net pension = 20,500 - 390 - (261 + 4.8% x 7,250)
+    # = 19,501. FY2027 oil band 4 (15,243, 20,290] pays 649.
+    de_liheap: 649
+
+- name: Delaware net pay - unrelated reported withholding leaves the pension estimate intact
+  period: 2026
+  input:
+    people:
+      retiree: {age: 62, taxable_pension_income: 20_000}
+      worker: {age: 48, employment_income: 22_000}
+    tax_units:
+      retiree: {members: [retiree]}
+      worker: {members: [worker]}
+    spm_units:
+      retiree: {members: [retiree], heating_type: FUEL_OIL, fuel_oil_expense: 2_000}
+      worker: {members: [worker], heating_type: FUEL_OIL, fuel_oil_expense: 2_000, spm_unit_paycheck_withholdings: 2_000}
+    households:
+      retiree: {members: [retiree], state_code: DE}
+      worker: {members: [worker], state_code: DE}
+  output:
+    # 20,000 - 390 - 585 = 19,025 and 22,000 - 2,000 = 20,000
+    # straddle the FY2026 oil band 4 ceiling of 19,769.
+    de_liheap_countable_income: [19_025.0000, 20_000.0000]
+    de_liheap: [853, 570]
+
+- name: Delaware net pay - military basic pay covers estimated tax
+  period: 2026
+  input:
+    state_code: DE
+    age: 39
+    military_basic_pay: 5_000
+    taxable_interest_income: 15_000
+    heating_type: FUEL_OIL
+    fuel_oil_expense: 2_000
+  output:
+    # 5,000 + 15,000 - (261 + 4.8% x 1,750) = 19,655.
+    # FY2026 oil band 4 (14,851, 19,769] pays 853.
+    de_liheap_countable_income: 19_655.0000
+    de_liheap: 853
+
+- name: Delaware net pay - military pay one cent below, at and above estimated tax
+  period: 2026
+  input:
+    state_code: [DE, DE, DE]
+    age: [39, 39, 39]
+    military_basic_pay: [344.99, 345, 345.01]
+    taxable_interest_income: [15_000, 15_000, 15_000]
+    heating_type: [FUEL_OIL, FUEL_OIL, FUEL_OIL]
+    fuel_oil_expense: [2_000, 2_000, 2_000]
+  output:
+    # 15,000 + pay - min(pay, 261 + 4.8% x 1,750). Only the last
+    # cent remains above 15,000. All are in FY2026 oil band 4.
+    de_liheap_countable_income: [15_000.0000, 15_000.0000, 15_000.0100]
+    de_liheap: [853, 853, 853]
+
+- name: Delaware net pay - claimed student living alone
+  period: 2026
+  input:
+    state_code: DE
+    age: 20
+    is_full_time_college_student: true
+    claimed_as_dependent_on_another_return: true
+    employment_income: 12_000
+    heating_type: ELECTRICITY
+    pre_subsidy_electricity_expense: 1_000
+  output:
+    # No claimant at home under manual 429.2. Net wages = 12,000
+    # - 8.05% x 12,000 - (66 + 3.9% x 3,750) = 10,821.75.
+    # FY2026 electric band 3 (9,933, 14,851] pays 988.
+    de_liheap_countable_income: 10_821.7500
+    de_liheap: 988
+
+- name: Delaware net pay - claimed student living alone under the next electric schedule
+  period: 2027
+  input:
+    state_code: DE
+    age: 20
+    is_full_time_college_student: true
+    claimed_as_dependent_on_another_return: true
+    employment_income: 12_000
+    heating_type: ELECTRICITY
+    pre_subsidy_electricity_expense: 1_000
+  output:
+    # Manual 429.2 leaves 12,000 - 966 - 212.25 = 10,821.75
+    # in FY2027 electric band 3 (10,195, 15,243], paying 521.
+    de_liheap: 521
+
+- name: Delaware net pay - two claimed students sharing a home on separate returns
+  period: 2026
+  input:
+    people:
+      first: &claimed_student
+        age: 20
+        is_full_time_college_student: true
+        claimed_as_dependent_on_another_return: true
+        employment_income: 12_000
+      second: *claimed_student
+    tax_units:
+      first: {members: [first]}
+      second: {members: [second]}
+    spm_units:
+      shared: {members: [first, second], heating_type: ELECTRICITY, pre_subsidy_electricity_expense: 1_000}
+    households:
+      shared: {members: [first, second], state_code: DE}
+  output:
+    # Neither can claim the other under 429.2. Twice (12,000 - 966
+    # - 212.25) = 21,643.50. Two-person electric band 4 (19,421, 25,852].
+    de_liheap_countable_income: 21_643.5000
+    de_liheap: 588
+
+- name: Delaware net pay - claimant ages 17 to 19 and student ages 21 to 23
+  period: 2026
+  input:
+    people:
+      a: {age: 17}
+      b: {age: 18}
+      c: {age: 19}
+      d: {age: 19}
+      e: {age: 19}
+      s1: {<<: *claimed_student, age: 21}
+      s2: {<<: *claimed_student, age: 21}
+      s3: {<<: *claimed_student, age: 21}
+      s4: {<<: *claimed_student, age: 22}
+      s5: {<<: *claimed_student, age: 23}
+    tax_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      s1: {members: [s1]}
+      s2: {members: [s2]}
+      s3: {members: [s3]}
+      s4: {members: [s4]}
+      s5: {members: [s5]}
+    spm_units:
+      a: {members: [a, s1]}
+      b: {members: [b, s2]}
+      c: {members: [c, s3]}
+      d: {members: [d, s4]}
+      e: {members: [e, s5]}
+    households:
+      a: {members: [a, s1], state_code: DE}
+      b: {members: [b, s2], state_code: DE}
+      c: {members: [c, s3], state_code: DE}
+      d: {members: [d, s4], state_code: DE}
+      e: {members: [e, s5], state_code: DE}
+  output:
+    # Only b and c have both an adult and a student under 22 (429.2).
+    # The other students each contribute 12,000 - 966 - 212.25.
+    de_liheap_countable_income: [10_821.7500, 0.0000, 0.0000, 10_821.7500, 10_821.7500]
