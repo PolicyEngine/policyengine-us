@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
 from policyengine_us.variables.gov.states.sc.dss.ccap.eligibility.sc_ccap_income_eligible import (
     family_annual_cents,
@@ -44,7 +45,12 @@ class sc_ccap_copay(Variable):
         # Family-level copay exemptions (Section 3.4.2, p.108).
         # Head Start copay waiver is per-child, handled below.
         protective = spm_unit("sc_ccap_protective_services", period)
-        is_tanf = spm_unit("is_tanf_enrolled", period)
+        # Enrollment defaults to reported receipt unless this family
+        # supplied its own override, including an explicit denial.
+        enrollment = "is_tanf_enrolled"
+        is_tanf = spm_unit(enrollment, period) | (
+            spm_unit("receives_tanf", period) & ~reported(spm_unit, enrollment, period)
+        )
         p_elig = parameters(period).gov.states.sc.dss.ccap.eligibility
         person = spm_unit.members
         is_disabled = person("is_disabled", period.this_year)

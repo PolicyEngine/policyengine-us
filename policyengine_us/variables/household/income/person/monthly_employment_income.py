@@ -11,7 +11,8 @@ class monthly_employment_income(Variable):
     default_value = -1
     label = "Wages received in the month"
     documentation = (
-        "SNAP and SSI can use monthly wages. "
+        "SNAP, SSI and Missouri's Supplemental Nursing Care can use "
+        "monthly wages. "
         "Keep actual annual employment_income unchanged. For each person "
         "with varying pay, enter all twelve months including zeros for both "
         "wages and unemployment pay if received. SSI averages both sources "

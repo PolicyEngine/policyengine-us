@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 
 
 class tx_ceap_countable_income_person(Variable):
@@ -45,15 +46,28 @@ class tx_ceap_countable_income_person(Variable):
         first_on_return = person.tax_unit.reference_entity.members_position == 0
         one_return = person.spm_unit.sum(first_on_return) == 1
         # 10 TAC 6.4(d)(16) doesn't count the Medicare deduction from Social
-        # Security. The premium is zero for a person who isn't enrolled and
-        # leaves out what a Medicare Savings Program pays.
-        medicare_deduction = min_(
+        # Security. Use each person's annual payment, including an explicit
+        # zero, and estimate it only when that person left the entry blank.
+        premium = where(
+            reported(person, "medicare_part_b_premiums_reported", period),
+            person("medicare_part_b_premiums_reported", period),
             person("medicare_part_b_premium", period),
+        )
+        medicare_deduction = min_(
+            max_(premium, 0),
             max_(person("social_security", period), 0),
+        )
+        # State plans §1.9 exclude means-tested VA pensions. The receipt
+        # flag identifies the recipient, with no separate pension amount.
+        veterans_pension = where(
+            person("receives_veterans_pension", period),
+            person("veterans_benefits", period),
+            0,
         )
         total = (
             add(person, period, p.sources)
             - medicare_deduction
+            - veterans_pension
             + (other_pensions + survivor) * one_return
         )
         for source in p.business_sources:

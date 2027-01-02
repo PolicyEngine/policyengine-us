@@ -1,9 +1,11 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
+from policyengine_us.variables.gov.states.ok.dhs.ccs.ok_ccs import attendance_days
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
 from policyengine_us.variables.gov.states.ok.dhs.ccs.eligibility._determination import (
+    family_size,
     income_test_waived,
     meets_nonincome_tests,
 )
@@ -11,7 +13,7 @@ from policyengine_us.variables.gov.states.ok.dhs.ccs.eligibility._determination 
 
 def _chart_limit(spm_unit, period, parameters):
     limit = parameters(period).gov.states.ok.dhs.ccs.income.limit
-    return limit.calc(spm_unit("spm_unit_size", period.this_year))
+    return limit.calc(family_size(spm_unit, period, parameters))
 
 
 def _determination_limit(spm_unit, period, parameters, renews):
@@ -23,7 +25,7 @@ def _determination_limit(spm_unit, period, parameters, renews):
     # to renew. Appendix C-4 rounds to the nearest dollar and stops at its
     # largest family size.
     rate = where(renews, p.smi_rate.renewal, p.smi_rate.entry)
-    size = min_(spm_unit("spm_unit_size", period.this_year), p.limit.thresholds[-1])
+    size = min_(family_size(spm_unit, period, parameters), p.limit.thresholds[-1])
     state = spm_unit.household("state_code_str", period.this_year)
     monthly_smi = smi(size, state, period, parameters) / MONTHS_IN_YEAR
     return np.floor(monthly_smi * rate + 0.5)
@@ -56,7 +58,7 @@ def _exempt_through_foster_care(person, month):
 
 def _has_care_on_income(person, month):
     """Return whether the child has days of care and the family's income counts."""
-    days = person("childcare_attending_days_per_month", month.this_year)
+    days = attendance_days(person, month)
     in_care = person("ok_ccs_eligible_child", month) & (days > 0)
     return in_care & ~_exempt_through_foster_care(person, month)
 
@@ -107,6 +109,20 @@ def _months_followed(period, parameters):
         yield period.offset(-months_ago, MONTH)
 
 
+def _enrollment_before(spm_unit, month):
+    """Start the record walk with each family's last earlier answer."""
+    simulation = spm_unit.simulation
+    holder = simulation.get_holder("ok_ccs_enrolled")
+    enrolled = np.zeros(spm_unit.count, dtype=bool)
+    for earlier in sorted(holder.get_input_periods(simulation.branch_name)):
+        if earlier.start >= month.start:
+            break
+        entered = reported(spm_unit, "ok_ccs_enrolled", earlier)
+        stored = spm_unit("ok_ccs_enrolled", earlier)
+        enrolled = where(entered, stored, enrolled | stored)
+    return enrolled
+
+
 def _follow_records(spm_unit, period, parameters):
     """Follow each family's applications and renewals up to this month.
 
@@ -121,12 +137,15 @@ def _follow_records(spm_unit, period, parameters):
     months_over = np.zeros(spm_unit.count)
     in_effect = parameters.gov.states.ok.dhs.ccs.income.smi_rate.in_effect
     # The last month returns below.
-    for month in _months_followed(period, parameters):  # pragma: no branch
+    months = list(_months_followed(period, parameters))
+    enrolled = _enrollment_before(spm_unit, months[0])
+    for month in months:  # pragma: no branch
         recorded = spm_unit("ok_ccs_certified_assets", month) >= 0
         months_since = months_since + 1
         # Only the family's own false entry during an approval shows it left.
         entered = reported(spm_unit, "ok_ccs_enrolled", month)
-        enrolled = spm_unit("ok_ccs_enrolled", month)
+        stored = spm_unit("ok_ccs_enrolled", month)
+        enrolled = where(entered, stored, enrolled | stored)
         closed = closed | (approved & entered & ~enrolled)
         # A renewal is due 12 months after the last one (OAC 340:40-9-1(b)), so a
         # family recorded in that month renews unless it has its own entry for

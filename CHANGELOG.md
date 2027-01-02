@@ -1,3 +1,217 @@
+## [2.306.92] - 2027-01-02
+
+### Fixed
+
+- North Carolina LIEAP counts a household as an applicant of December, with SSI of that December in the medical deduction, only if a member was 60 in that month or gets services for disabled adults. The entered age in December decides, and otherwise the yearly age less one.
+- New Hampshire's cash aid (FANF) now counts a month on aid that is entered after the simulation is built when it asks who received aid in the last six months.
+  From July 2017, a grandparent whose only reported child is the grown parent no longer counts as the grandchild's parent, also if they are less than 12 years apart. Every child at home needs a parent ID for that.
+
+
+## [2.306.91] - 2027-01-02
+
+### Fixed
+
+- Decide whether Medicaid keeps a child or a pregnant person off CHIP from modeled enrollment, not from a survey answer. Children whose families reported Medicaid but earn too much for it could end up in neither program. To tell the model that someone has Medicaid, set `receives_medicaid`.
+- Nevada child care assistance now checks both resident parents of a foster teenager's child across poverty units when parent IDs name them, or when two unmarried parents in one family record each report one child of their own. For such a child, a neighbor's answers no longer override the family's reported TANF receipt or a minor parent's school default.
+  It also uses the foster teenager's monthly age to determine when the minor-parent activity and school wage-exemption rules end, while keeping the separate placement group through December if the parent was under 18 in January.
+  For a $4,800 annual bill, missing activity or age information can still leave a family with $0 instead of $4,800 for approved training or $4,400 for eleven eligible months. A January birthday on an open certificate needs the previous December's age. An unidentified inactive parent can leave $4,400 payable and a non-attending minor with a blank school answer can leave $4,800 payable when neither family qualifies.
+- Virginia's medically needy Medicaid for older, blind and disabled people now uses the state's income limits for each group of localities, in six-month amounts from July 2025, instead of one amount for the whole state. For 2026 the limit for one person is $4,991.98, $5,752.40 or $7,478.12 a year instead of $5,916. A home without a county keeps the earlier limit. In every state, income and limit are now compared to the cent, so that income of exactly the limit qualifies.
+
+
+## [2.306.90] - 2027-01-02
+
+### Fixed
+
+- Calculate the ACA premium tax credit month by month when benchmark premiums change. For example, a single New Jersey adult earning $31,300 in 2026 with $600 benchmark coverage only from July through December receives $2,567.10 instead of $1,534.20.
+- Iowa FIP now excludes savings and real estate owned by SSI recipients and stepparents outside the grant from July 2025. A child with $1,000 whose parent receives SSI and owns $1,500 can receive $183 a month ($2,196 a year).
+
+  Iowa FIP also calculates separate grants for two unmarried parents on separate tax returns who report their roles and identify both parents of each child, with no shared children, other family ties or child support. From May 2025, two such families of two with no income or assets receive $722 instead of $495 a month ($2,724 more a year).
+
+
+## [2.306.89] - 2027-01-02
+
+### Fixed
+
+- Leave a minor's earnings out of Washington ECEAP family income when an adult at least 12 years older is on the same tax return and no entry marks the minor as a parent, guardian, head or spouse.
+  In 2026 this can restore a $15,638 preschool place for a working sibling's family. Name a teenage parent living with their own parent to avoid counting a $23,645 Birth to Three place when only $11,822.50 is due.
+  Keep a single family's reported zero prior-year income when reloading a calculation.
+  Count named parents' railroad annuities even when the parent is under 18.
+  Include a named parent's resident spouse even if another taxpayer claims either spouse.
+
+
+## [2.306.88] - 2027-01-02
+
+### Fixed
+
+- Count Illinois AABD cash once in household benefits, SPM benefits and CBO means-tested transfers. For a single Cook County renter receiving SSI in 2026, annual household state benefits rise from $0 to $342.96. Apply the $1 monthly minimum to community awards and preserve smaller qualifying facility payments. A resident of a long-term care facility now has a personal allowance of $30 a month and no $25 income exemption. The grant adjustment and the allowances for a home stop, except in months with `ssi_temporary_institutionalization_applies` if no spouse or dependent child lives there. Spouses with one or both in a facility for good count their SSI on separate budgets.
+
+  Count a non-applying spouse's or parent's income above their own needs, excluding SSI. This stops while the relative or the applicant is in custody or lives in a long-term care facility. For a child in hospital for a whole month it goes on for now. When a child has parent IDs, count only those parents and their spouses who live with the child. Without IDs, use the SSI-ineligible parents in the same SPM unit.
+
+  An SSI medical facility entry alone means a hospital stay for a child under 18 and long-term care for an adult. A disabled 12-year-old without parents at home, with $30 of SSI in hospital in March 2026 and $994 in each other month keeps $874.33 of annual AABD cash. Entering Medicaid facility residence or institutional long-term care for March makes the award $0.
+
+
+## [2.306.87] - 2027-01-02
+
+### Changed
+
+- Publishing a release waits for the formatting check and the system certificate guard.
+
+### Fixed
+
+- North Dakota TANF now counts forward from the months of earned income disregard used before January. In 2026 a parent earning $900 a month with one child and no care costs receives $4,131 with a yearly count of zero or $984 with twelve months used. If wages end before six months in a row were used, the count starts again unless the worker quit without good cause, so enter single months then. A stepparent's count does not change the grant if the child has the IDs of both parents.
+
+  Monthly CCAP and parent payment answers stay separate from yearly defaults. With $900 of wages and $120 of monthly care from May through December, reporting CCAP payment only in April gives $5,091 if the model finds no CCAP benefit for the later months. Report each month that CCAP pays to get $4,131.
+
+  North Dakota TANF recognizes a working parent's confirmed care claim or, from April 2026 for wages alone without other deductions, a claim when the stepparent's income after personal needs covers the bill and the family passes the income test before care. Each cost from January through March 2026 needs confirmation for this claim unless CCAP paid part of it. With $700 of monthly parent wages and a $120 July bill, spouse wages of $1,200 or $800 give $1,059 or $4,569 respectively when the parent pays. With the $800 spouse and no confirmation the grant stays at $3,774, compared with $4,510 if the stepparent paid. A family with such a claim keeps its earlier grant for the year if another family in the run enters `nd_tanf_is_stepparent`, `nd_tanf_stepparent_income` or `nd_ccap` and that leaves this family without an amount that the new grant needs in some month. An entry of `nd_ccap` does so only in a month with a care bill and no answer in `nd_tanf_ccap_pays_for_care`. The family's own entries settle it.
+
+  In 2026 a parent earning $900 a month with $150 of monthly care receives $2,334 after exhaustion or $5,481 without a history. The model deducts no child care costs before April 2026, which leaves the exhausted worker $450 short of $2,784. With confirmed parent payment, $700 and $1,100 of wages and $120 of care in January through March give $1,821 instead of $2,181. With $500 and $1,200 of wages and $200 of care all year the grant is $4,128 instead of $4,728.
+- Under 20 CFR 416.1161(a)(2), SSI no longer deems income from an ineligible spouse or from parents when `ssi_receives_public_income_maintenance` is true for the spouse or for every parent whose income would be deemed.
+  In 2026, a blind child whose mother receives qualifying aid and earns $30,000 gets $11,928 in SSI instead of $9,606.
+  Oklahoma's state supplement leaves out the same income under OAC 317:35-5-42(l)(2).
+  The income of a parent or spouse with a VA payment is still deemed as before.
+
+
+## [2.306.86] - 2027-01-02
+
+### Fixed
+
+- From December 2019, Maine child care aid leaves out a child with zero hours or days and no other sign of care when someone else receives care. A bill or a time category can show care even without hours. In Cumberland County in 2026, with $20,000 in wages, a $20,000 center bill and an eight-year-old at home, yearly aid falls from $8,931.52 to $0 if only a 13-year-old attends full time, and from $20,000 to $15,600 if only a four-year-old attends full time. Entering weekly hours for one child also keeps the other children's daily schedules. Until May 2025, a child without any schedule counts as a quarter-time child if a time category is entered for a sibling, and no longer as part-time.
+- From 2025, New Mexico's low income comprehensive tax rebate isn't paid if everybody who could claim it on the return was in custody in more than six calendar months of the year.
+  From July 2024, a pregnant woman whose only children can't get New Mexico's cash aid because of their immigration status gets the grant for one person in her last three months.
+- Texas energy assistance uses each person's reported annual Medicare Part B premium when deducting Medicare payments from Social Security.
+  From 2024, only qualified members determine the poverty guideline for eligibility and the benefit tier in mixed households. Adults' income still counts whatever their immigration status.
+  Households without a qualified member receive nothing in any year. Both income tests keep full household size through 2023. In 2024, the median income test also uses qualified household size. The annual calculation counts qualifying citizens of Micronesia, the Marshall Islands and Palau for all of 2024. A severely disabled US citizen and a Micronesian partner with $14,000 in wages and $3,000 in electricity bills receive $2,300 even if a decision before March 9 would have paid $2,200.
+  Texas uses the same qualification rules for older adults, people with disabilities and young children when deciding how many bills to pay. A 70-year-old Micronesian resident with no income and $3,000 in bills receives $2,400 for 2024 even though a decision before March 9 would have paid nothing.
+  From 2023, a qualified member who reports a means-tested veterans pension qualifies the household whatever its income. From 2024, the pension doesn't count as income.
+  Three kinds of homes can end further from the law until repairs due January 15, 2027. Somebody from a country with a Compact of Free Association whose aid was decided before March 9, 2024, counts as qualified for all of 2024: a citizen with $14,000 of wages and a disabled partner from such a country get $2,300 instead of $1,200. A veteran with a means-tested pension and other veterans benefits in one year gets $1,800 instead of $1,200 for 2026, because nobody can enter the two apart. And in a home with two tax returns, a veteran with such a pension and a private survivor's pension gets $1,800 instead of $1,500.
+
+
+## [2.306.85] - 2027-01-02
+
+### Fixed
+
+- HUD's child care deduction counts the family's own payment only for the part of the year in which a child is under 13, also if a charge is entered for a child who turns 13 that year.
+- Indiana now uses a reported birth year to determine eligibility for the military retirement deduction in 2015 and uses the latest earlier birth year when both age and birth year are missing in 2015–2017.
+- The help text on Louisiana's child care aid during a 90-day job search now asks for each child's paid days in every certified month, full months included, when the payment has to be exact.
+
+
+## [2.306.84] - 2027-01-02
+
+### Fixed
+
+- Set Georgia LIHEAP heating payments to $310–$350 for the fuels that the model prices, and remove regular cooling payments, for fiscal years 2015–2019.
+  Apply Georgia's $36,690 income ceiling for two-person households in fiscal year 2023.
+
+
+## [2.306.83] - 2027-01-02
+
+### Fixed
+
+- Connecticut unemployment insurance now uses more than half as its test for main support of shared and designated children. Without a positive current share, the latest year with positive costs or payments still counts. With positive costs, a blank payment keeps the dependent child eligible, and a zero entered for that year excludes the child. A zero entered for several years together doesn't yet. Missing costs also leave dependency as the test. Outdated payments can understate benefits by $390 a year for one child or $1,950 for five over 26 weeks. At $400 weekly, updating payments from $2,400 to $8,400 toward $12,000 per child raises $10,400 to $10,790 for one child or $12,350 for five. A payment of $300,000.01 stored as $300,000 against $600,000 of costs can still lose $390.
+- Apply the military retired pay exclusions of Arizona, Connecticut, Massachusetts and Oklahoma to military disability retired pay in `disability_benefits_from_military_plan`, as far as federal income holds it. In Connecticut and Oklahoma this is only for the armed forces. Before 2022 Oklahoma's percentage is taken of the whole pay.
+
+
+## [2.306.82] - 2027-01-02
+
+### Fixed
+
+- South Carolina child care scholarships count a bill that a parent pays whom somebody claims as a dependent, if the child names that parent, the child has no charge of its own and nobody enters a family total. A child who is marked as not sharing the family's bill gets no part of it.
+  Reported TANF receipt now waives the family fee even when another family enters its enrollment status.
+
+
+## [2.306.81] - 2027-01-02
+
+### Fixed
+
+- Missouri's Supplemental Nursing Care now counts wages in the month they are received if a resident enters all twelve months of wages within $1 of the annual total and enters SSI for each month or zero for the year. A Level I residential care facility resident paying $1,320 a month with zero SSI and monthly wages of $1,500 from January through June and $900 from July through December receives $1,236 a year instead of $2,040. A positive yearly SSI entry leaves payments unchanged, and so does a simulation that doesn't keep each person's own entries.
+- Round Tennessee child care assistance's monthly income and income limit to the nearest cent before comparing them, so a family exactly at the limit qualifies.
+  Apply the work requirement to parents identified by their child's parent IDs even when claimed as dependents in the same assistance unit.
+  An adult entered as the household's spouse or unmarried partner no longer counts as a second spouse of a married youth, so a parent at home counts as the youth's caretaker.
+
+
+## [2.306.80] - 2027-01-02
+
+### Fixed
+
+- Use each person's age in the month of care, where it is entered, for Oregon ERDC eligibility, filing group membership and provider rates. Otherwise the yearly age still counts. A child who turns 13 later in the year can still qualify at age 12.
+
+
+## [2.306.79] - 2027-01-02
+
+### Fixed
+
+- Missouri Medicaid's savings limits for older, blind and disabled people now rise with consumer prices after July 2026, rounded to the nearest five cents. Until now the model kept July 2026's limits for every later year. A year's eligibility uses the limit of January 1, so the first projected limits, $6,429.80 for one person and $12,859.60 for a couple, count for 2028. A person of 70 with $9,600 of Social Security and $6,300 of savings gets $8,507.61 of Medicaid for 2028 instead of $0. The separate Medicare Savings Program amount falls from $6,954.80 to $0, because full Medicaid takes its place.
+- Starting with the 2027 projection, round California’s renter credit income limit to the nearest dollar each year for single and separate filers. Double that rounded limit for joint filers, heads of household and surviving spouses. At high incomes, cents can still be lost. For example, a projected 2069 income of $265,234.01 can qualify for $120 instead of $0.
+
+
+## [2.306.78] - 2027-01-02
+
+### Fixed
+
+- Enter Minnesota Supplemental Aid facility stays by month with `is_in_medicaid_facility` or `mn_msa_living_arrangement: MEDICAID_FACILITY`. On discharge enter false, or the home arrangement if using the latter. In a month of care a couple arrangement counts for neither spouse. It counts again once both are home. In the year of a stay, an arrangement entered in the resident's SPM unit counts until the next one for the same person or couple, even if somebody else's entry comes later. In that year, nobody in the resident's SPM unit needs a separate arrangement entry unless people of another SPM unit share the home. A spouse left at home with somebody else of their SPM unit, such as an adult child, counts as living with others. In 2026 this removes $1,122 in excess aid for a December-only stay after sharing a home and restores up to $1,224 for a resident with a younger spouse at home. During a stay that SSI's own facility entries don't record, in a home whose arrangement is known, each spouse's basic payment counts only their own income. The gross income limit still adds up two spouses who could both get the aid. `ssi_temporary_institutionalization_applies` keeps the home amount in each month for which it is entered. It belongs to certified stays of at most three months.
+
+  Set `mn_msa_received_since_before_1994` for both continuously eligible spouses. For 2012–2018 this adds $180 a year for couples on SSI who live alone, or up to $3,156 for couples who live with others while SSI pays its reduced rate. Corrected 2012–2023 facility allowances add $384 in 2023 for a full year on facility SSI. One question remains for residents without SSI: House Research omits the statutory $20 and $65 exclusions.
+- Apply January home-equity limits for annual Medicaid long-term care in Texas, Delaware and Wyoming from 2026, except for homes on farm land. From 2026, in every state, a spouse or qualifying child entered as living in the home, a granted hardship waiver or unbroken coverage since before 2006 lifts the limit if the exception holds in January. A qualifying child on another person's tax return counts when a parent ID names the owner, or when the owner's reported child count must include a qualifying child at least 12 years younger than the owner. The child's age is the one entered for the year. If an owner on another person's tax return lives with a child who may be theirs, and no entry settles that, the limit stays at the federal maximum, $1,130,000 in 2026. Two parent IDs for the child, a child count of 0 or the family exception itself settle it.
+
+
+## [2.306.77] - 2027-01-02
+
+### Changed
+
+- Main gets its next version sooner when merges follow each other closely.
+
+
+## [2.306.76] - 2027-01-02
+
+### Fixed
+
+- Self-employed people who are legally separated under a decree and file their own return can deduct their health insurance premiums again when only the other spouse could join a subsidized employer plan. With $50,000 of profit and $6,000 of premiums in 2025, the deduction rises from $0 to $6,000, which lowers federal income tax by $576.
+
+
+## [2.306.75] - 2027-01-02
+
+### Fixed
+
+- South Dakota Child Care Assistance covers separately billed after-school care for eligible children aged six and older and five-year-olds in school, up to each child's own limit. Payments for after-school care don't reduce the family's regular care expenses.
+  From October 2024, a positive assigned fee shows care at renewal even when the family reports only the renewal for that month.
+  When eligible children receive free care and ineligible children's charges account for the entire regular bill, the program pays none of that bill.
+
+
+## [2.306.74] - 2027-01-02
+
+### Fixed
+
+- Keep each Oklahoma child care subsidy family's enrollment answer until that family updates it.
+  Use each child's days of care entered for a month from February through December when calculating payments and checking continued care.
+  Exclude grown children identified as nonparents, and their income, from the family for income limits and copayments.
+
+
+## [2.306.73] - 2027-01-02
+
+### Fixed
+
+- New York heating aid now counts an SSI couple that hosts a family care resident on SSI as living alone whichever entry shows the marriage, `is_ssi_married_and_co_resident` among them. Another household's `ny_ssp_living_arrangement` no longer hides that somebody lives alone. A couple whose marriage was shown by another entry, with natural gas heat and income between the first and the second limit, gets $496 instead of $435 in 2026, and above the second limit $496 instead of $0.
+
+
+## [2.306.72] - 2027-01-02
+
+### Fixed
+
+- Delaware's cash aid now counts net farm profit as earnings of a child's parents and their spouses, and of somebody who files alone with children. For a lone parent with two children and $48,000 of profit, the 2026 grant falls from $4,257 to $0. A farm loss doesn't reduce other earnings. Where the entries fit a parent as well as a grandparent and the grown parent of the children has no parent IDs, the earlier grant stays. Parent IDs for every child, and for a grown parent who lives with their own parents, settle who counts.
+- The percentage of income up to which an employer's plan counts as affordable now rises after 2027 in step with the premium tax credit's own percentages, to a projected 10.33% for 2028 instead of 10.22%. A worker's own offer and a family's offer that cost exactly the limit count as affordable, also for published years. In the 2028 projection an offer of $3,625.83 on $35,100 of income bars the credit, and one of $3,625.84 doesn't. State help with premiums that depends on the federal credit can end with it. With income of $131,072 or more, single cents are lost, so enter whole dollars.
+
+
+## [2.306.71] - 2027-01-02
+
+### Fixed
+
+- New York State's and New York City's care credits now leave out a teenager's care and count a younger child's care after the subsidy, if one return has all the bills, each bill is entered for its child, no child turned 13 that year and no teenager could have received the aid. With $23,000 of earnings in 2021, bills of $1,000 for a child of 2 and $2,000 for one of 14, and $500 of aid, the annual state credit falls from $852.50 to $170.50 and the city credit from $319.69 to $127.88.
+
+  With bills on both sides of age four, the city credit stays within what the bills allow. With $23,000 of earnings in 2021, bills of $2,000, $10,000 and $5,000 for ages 2, 8 and 14 and $2,000 of aid, it falls from $511.50 to $306.90. It can still come out too high if part of the bill isn't entered for a child, if earnings limit the credit, or if the return also has care for an adult.
+
+  If the aid paid for the teenager's care, both credits come out too low. With $23,000 of earnings in 2026, bills of $1,000 each for ages 2 and 14 and $1,000 of aid for the teenager, they are $0 instead of $530 for the state and $397.50 for the city. If another return in the same calculation enters `cdcc_qualifying_childcare_expenses` and this one doesn't, this return keeps its earlier estimate.
+
+
 ## [2.306.70] - 2027-01-02
 
 ### Fixed
