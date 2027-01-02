@@ -29,6 +29,16 @@
   output:
     ne_exemptions: 146 * 2
 
+- name: A household size alone doesn't raise the credit
+  period: 2021
+  input:
+    tax_unit_size: 4
+    state_code: NE
+  output:
+    # The statute counts filers and the dependents whose federal credit is taken.
+    # One filer and nobody else on the return is 1 x $142, whatever size is entered.
+    ne_exemptions: 142
+
 - name: Four exemptions in 2026
   period: 2026
   input:
