@@ -269,3 +269,77 @@
       assigned: *large
   output:
     sc_ccap: [8_000.0000, 0.0000]
+
+# Section 2.1.5 requires 15 hours from each working parent. With no
+# student or disability exception, zero hours disqualifies the family.
+- name: Dated activity, infant identifies only the inactive second parent
+  period: 2026
+  input: &inactive_home
+    <<: *linked
+    people: &inactive_people
+      head: &earner {<<: *worker, weekly_hours_worked: 30, employment_income: 21_000}
+      payer: &inactive {<<: *dependent, weekly_hours_worked: 0}
+      infant: &second_only {<<: *linked_child, parent_1_id: 0}
+  output:
+    sc_ccap: 0.0000
+
+- name: Dated activity, inactive dependent parent and both IDs before the fee waiver
+  period: 2023
+  input:
+    <<: *inactive_home
+    people: {<<: *inactive_people, infant: *linked_child}
+  output:
+    sc_ccap: 0.0000
+
+- name: Dated activity, infant identifies an inactive minor parent in the first slot
+  period: 2026
+  input:
+    <<: *inactive_home
+    people:
+      <<: *inactive_people
+      payer: {<<: *inactive, age: 17}
+      infant: {<<: *linked_child, parent_1_id: 2, parent_2_id: 0}
+  output:
+    sc_ccap: 0.0000
+
+- name: Dated activity, inactive second parent beside a parent at fifteen hours
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &activity_pair
+    <<: *parent_pair
+    people: &activity_people
+      <<: *inactive_people
+      adult: *earner
+      other: {<<: *dependent, weekly_hours_worked: 15}
+      baby: *second_only
+  output:
+    # At 15 hours, min(12,000, 213 x 52) with no fee.
+    sc_ccap: [0.0000, 11_076.0000]
+
+- name: Dated activity, fifteen-hour parent before the inactive second parent
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *activity_pair
+    spm_units: {separate: *separate, linked: *family}
+  output:
+    sc_ccap: [11_076.0000, 0.0000]
+
+- name: Dated activity, both IDs with an inactive parent beside a fifteen-hour parent
+  period: 2023
+  absolute_error_margin: 0.001
+  input: &early_pair
+    <<: *activity_pair
+    people: {<<: *activity_people, infant: *linked_child, baby: *linked_child}
+  output:
+    # At 15 hours the weekly $6 fee leaves (213 - 6) x 52.
+    sc_ccap: [0.0000, 10_764.0000]
+
+- name: Dated activity, both IDs with the fifteen-hour parent first
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    <<: *early_pair
+    spm_units: {separate: *separate, linked: *family}
+  output:
+    sc_ccap: [10_764.0000, 0.0000]

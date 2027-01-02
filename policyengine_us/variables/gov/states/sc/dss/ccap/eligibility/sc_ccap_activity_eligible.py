@@ -1,32 +1,24 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    co_resident_parent_indices,
+    has_parent_ids,
+    is_parent_of_child_in_spm_unit,
 )
 
 
-def dependent_parents(spm_unit, period, head_or_spouse, family_adult):
+def dependent_parents(spm_unit, period):
     person = spm_unit.members
-    first, second = co_resident_parent_indices(person, period.this_year)
-    units = spm_unit.members_entity_id
+    year = period.this_year
+    outside = person("sc_ccap_is_outside_family", year)
+    # Either ID identifies a parent, even a minor. Do not infer parents
+    # from other dependent members when the child supplies no IDs.
     linked = (
-        (first >= 0)
-        & (second >= 0)
-        & (units[first] == units)
-        & (units[second] == units)
+        has_parent_ids(person, year)
         & person("sc_ccap_in_care", period)
         & person("sc_ccap_eligible_child", period)
-        & ~person("sc_ccap_is_outside_family", period.this_year)
+        & ~outside
     )
-    # Either slot may identify the head or spouse. Only their co-parent
-    # belongs in the activity test, not every dependent adult in the unit.
-    parents = np.concatenate(
-        (
-            first[linked & head_or_spouse[second]],
-            second[linked & head_or_spouse[first]],
-        )
-    )
-    named = np.bincount(parents, minlength=person.count) > 0
-    return named & family_adult & person("is_tax_unit_dependent", period.this_year)
+    named = is_parent_of_child_in_spm_unit(person, year, linked)
+    return named & ~outside & person("is_tax_unit_dependent", year)
 
 
 class sc_ccap_activity_eligible(Variable):
@@ -54,9 +46,10 @@ class sc_ccap_activity_eligible(Variable):
             is_head_or_spouse = where(
                 spm_unit.project(nobody_left),
                 family_adult,
-                is_head_or_spouse
-                | dependent_parents(spm_unit, period, is_head_or_spouse, family_adult),
+                is_head_or_spouse,
             )
+        if period.start.year >= 2023:
+            is_head_or_spouse = is_head_or_spouse | dependent_parents(spm_unit, period)
         hours_worked = person("weekly_hours_worked", period.this_year)
         meets_work_requirement = hours_worked >= p.activity_hours
         is_student = person("is_full_time_student", period.this_year)
