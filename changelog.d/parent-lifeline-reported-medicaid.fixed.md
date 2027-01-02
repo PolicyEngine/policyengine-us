@@ -1,0 +1,1 @@
+Decide whether a child has Medicaid or CHIP, for a parent's Medicaid and for Texas Lifeline, from modeled enrollment, not from a survey answer. To tell the model that someone has Medicaid or CHIP, set `receives_medicaid` or `receives_chip`.
