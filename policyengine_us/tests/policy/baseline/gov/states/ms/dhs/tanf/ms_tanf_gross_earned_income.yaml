@@ -363,3 +363,184 @@
     # Floor 60% * ($581 - ($654.34 - $90)) = $9, below the $10 minimum.
     # $900 - $90 exceeds $581. Neither case pays in any month.
     ms_tanf: [0, 0]
+
+- name: Mississippi pupil review - dependent mothers under caretakers without parent links.
+  period: 2026
+  input:
+    people:
+      grandmother: &ssi_head {age: 45, person_id: 1, is_household_head: true, is_disabled: true, receives_ssi: true}
+      daughter: &mother {<<: *daughter, parent_1_id: 0}
+      infant: &infant {age: 1, person_id: 3, parent_1_id: 2, parent_2_id: 99, is_tax_unit_dependent: true}
+      head: &caretaker {age: 42, person_id: 4, is_household_head: true}
+      spouse: {<<: *mother, age: 17, person_id: 5}
+      baby: &newborn {<<: *infant, person_id: 6, parent_1_id: 5}
+    marital_units: &singles
+      first: {members: [grandmother]}
+      second: {members: [daughter]}
+      third: {members: [infant]}
+      fourth: {members: [head]}
+      fifth: {members: [spouse]}
+      sixth: {members: [baby]}
+    tax_units: &returns {first: *generations, second: *joint}
+    spm_units: &cases
+      first: {<<: *generations, spm_unit_cash_assets: 0, child_care_subsidies: 0}
+      second: *joint_unit
+    households: &homes
+      first: {<<: *generations, state_code: MS}
+      second: *joint_home
+  output:
+    # Manual pp. 193, 262, 469, 969-970. Disregard $6,000 / 12.
+    # SSI leaves two people, 12 * min($236, 60% * $460) = $2,832.
+    # Including the caretaker gives 12 * min($260, 60% * $581) = $3,120.
+    ms_tanf: [2832, 3120]
+
+- name: Mississippi pupil review - switch the dependent mothers' ages between homes.
+  period: 2026
+  input:
+    people:
+      grandmother: *ssi_head
+      daughter: {<<: *mother, age: 17}
+      infant: *infant
+      head: *caretaker
+      spouse: {<<: *mother, person_id: 5}
+      baby: *newborn
+    marital_units: *singles
+    tax_units: *returns
+    spm_units: *cases
+    households: *homes
+  output:
+    # Both are under 18 (pp. 193, 262, 469). The caps still give
+    # 12 * $236 = $2,832 without the caretaker and 12 * $260 = $3,120 with one.
+    ms_tanf: [2832, 3120]
+
+- name: Mississippi pupil review - both children name only the student's spouse.
+  period: 2026
+  input: &two_children
+    people: &parents
+      head: *adult_head
+      spouse: &both {<<: *second, own_children_in_household: 2, employment_income_before_lsr: 5_148}
+      baby: *one_link
+      sibling: {<<: *one_link, age: 2, person_id: 4}
+    marital_units:
+      <<: *married
+      sibling: {members: [sibling]}
+    tax_units:
+      joint: &four {members: [head, spouse, baby, sibling]}
+    spm_units:
+      joint: {<<: [*four, *joint_unit]}
+    households:
+      joint: {<<: [*four, *joint_home]}
+  output:
+    # Manual pp. 192, 469-470, 969-970. Both parents count.
+    # $5,148 / 12 = $429. 12 * floor(60% * ($702 - ($429 - $90))) = $2,604.
+    ms_tanf: 2604
+
+- name: Mississippi pupil review - both parents count at one cent a month.
+  period: 2026
+  input:
+    <<: *two_children
+    people: {<<: *parents, spouse: {<<: *both, employment_income_before_lsr: 0.12}}
+  output:
+    # $0.12 / 12 is below $90. 12 * min($284, 60% * $702) = $3,408.
+    ms_tanf: 3408
+
+- name: Mississippi pupil review - both parents count at three hundred dollars a month.
+  period: 2026
+  input:
+    <<: *two_children
+    people: {<<: *parents, spouse: {<<: *both, employment_income_before_lsr: 3_600}}
+  output:
+    # 12 * min($284, 60% * ($702 - ($3,600 / 12 - $90))) = $3,408.
+    ms_tanf: 3408
+
+- name: Mississippi pupil review - support belongs to the child throughout the SSI parent's birthday year.
+  period: 2026
+  input:
+    people:
+      parent: &holder {<<: *ssi_head, age: 21, social_security_birth_month: 6, child_support_received: 1_200}
+      pupil: &beneficiary {age: 2, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true, child_support_for_beneficiary: 1_200, child_support_holder_id: 1}
+    families: {family: *family}
+    tax_units: {return: *family}
+    spm_units: {unit: *unit}
+    households: {home: *home}
+  output:
+    # Manual pp. 152, 458, 482, 969-970. Exclude the SSI parent even
+    # before 21. 12 * floor(60% * ($339 - $1,200 / 12)) = $1,716.
+    ms_tanf: 1716
+
+- name: Mississippi pupil review - twelve parent ages cannot date the pupil or affect another home.
+  period: 2026
+  input:
+    people:
+      parent:
+        <<: *parent
+        age_in_month: {2026-01: 40, 2026-02: 40, 2026-03: 40, 2026-04: 40, 2026-05: 40, 2026-06: 40, 2026-07: 40, 2026-08: 40, 2026-09: 40, 2026-10: 40, 2026-11: 40, 2026-12: 40}
+      pupil: &undated {<<: *pupil, social_security_birth_month: {2026: 0}}
+      adult: *parent
+      student: *undated
+    families: {family: *family, other_family: *other_family}
+    tax_units: {return: *family, other_return: *other_family}
+    spm_units: {unit: *unit, other_unit: *other_unit}
+    households: {home: *home, other_home: *other_home}
+  output:
+    # Preserve the earlier amounts, 12 * $236 and 0 * $236. Neither
+    # report supplies the pupil's birthday. For December 15 the manual
+    # (pp. 154, 239, 469) gives 11 * $236 + 60% * ($460 - $410) = $2,626.
+    ms_tanf: [2832, 0]
+
+- name: Mississippi pupil review - allocated support on either side of age 21.
+  period: 2026
+  input:
+    people:
+      parent: {<<: *holder, age: 20}
+      pupil: *beneficiary
+      adult: {<<: *holder, age: 22, person_id: 3}
+      student: {<<: *beneficiary, person_id: 4, parent_1_id: 3, child_support_holder_id: 3}
+    families: {family: *family, other_family: *other_family}
+    tax_units: {return: *family, other_return: *other_family}
+    spm_units: {unit: *unit, other_unit: *other_unit}
+    households: {home: *home, other_home: *other_home}
+  output:
+    # Manual pp. 152, 458, 482. Both children have the full $1,200 / 12.
+    # Each receives 12 * floor(60% * ($339 - $100)) = $1,716.
+    ms_tanf: [1716, 1716]
+
+- name: Mississippi pupil review - an exact June birth date leaves the child's allocation intact.
+  period: 2026
+  input:
+    people:
+      parent: {<<: *holder, social_security_birth_month: 0, ss_calculator_birth_date: '2005-06-15'}
+      pupil: *beneficiary
+    families: {family: *family}
+    tax_units: {return: *family}
+    spm_units: {unit: *unit}
+    households: {home: *home}
+  output:
+    # Manual pp. 152, 458, 482. Only the child counts all twelve months.
+    # 12 * floor(60% * ($339 - $1,200 / 12)) = $1,716.
+    ms_tanf: 1716
+
+- name: Mississippi pupil review - only a full support allocation settles an otherwise ambiguous receipt.
+  period: 2026-05
+  input:
+    people:
+      parent: *holder
+      pupil: {<<: *beneficiary, child_support_for_beneficiary: 1199.99}
+      adult: {<<: *holder, person_id: 3}
+      student: {<<: *beneficiary, person_id: 4, parent_1_id: 3, child_support_holder_id: 3}
+      caretaker: {<<: *holder, person_id: 5}
+      teenager: {<<: *beneficiary, person_id: 6, parent_1_id: 5, child_support_holder_id: 5, child_support_for_beneficiary: 1200.01}
+    families: {family: *family, other_family: *other_family, third: *third}
+    tax_units: {return: *family, other_return: *other_family, third: *third}
+    spm_units:
+      unit: *unit
+      other_unit: *other_unit
+      third: {<<: *unit, members: [caretaker, teenager]}
+    households:
+      home: *home
+      other_home: *other_home
+      third: {<<: *home, members: [caretaker, teenager]}
+  output:
+    # Before the June birthday, $1,199.99 leaves one cent unassigned
+    # and $1,200.01 exceeds receipts. Only $1,200 identifies every cent.
+    ms_tanf_case_is_unsettled: [true, false, true]

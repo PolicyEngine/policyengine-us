@@ -39,15 +39,11 @@ def partial_family_age(person, period, limit, entered, birth_month):
     missing = ~entered & (birth_month == 0) & (person("age", year) == limit)
     if not np.any(missing) or not np.any(entered):
         return np.zeros(person.count, dtype=bool)
-    # A full year of another person's ages supplies no birthday. For
-    # partial reports retain the earlier grant in the months entered.
-    unit = person.spm_unit
-    current = unit.any(reported(person, "age_in_month", period))
-    complete = current.copy()
-    for month in year.get_subperiods("month"):
-        complete &= unit.any(reported(person, "age_in_month", month))
+    # Even twelve reports cannot date another person's birthday.
+    # Keep the earlier grant in each month this unit reported.
+    current = person.spm_unit.any(reported(person, "age_in_month", period))
     no_date = person("ss_calculator_birth_date", year) == ""
-    return missing & no_date & current & ~complete
+    return missing & no_date & current
 
 
 def under_student_age_limit(person, period, limit):

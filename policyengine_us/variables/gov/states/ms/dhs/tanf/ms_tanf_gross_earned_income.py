@@ -3,7 +3,6 @@ from policyengine_us.variables.gov.states.ms.dhs.tanf._age_limit import (
     under_student_age_limit,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    co_resident_parent_indices,
     linked_child_count,
     PARENT_AGE_GAP,
 )
@@ -33,14 +32,18 @@ class ms_tanf_gross_earned_income(Variable):
         )
         age = person("age", year)
         dependent = person("is_tax_unit_dependent", year)
-        first, second = co_resident_parent_indices(person, year)
         unit = person.spm_unit
-        # A minor parent can herself be a dependent of the caretaker
-        # who heads the case, including a caretaker on SSI (p. 262).
+        # A dependent minor's caretaker can head the case without
+        # being her parent, including when on SSI (pp. 193, 262).
         head = person("is_household_head", year)
-        raised_by_head = ((first >= 0) & head[first]) | ((second >= 0) & head[second])
+        caretaker = (
+            head
+            & person("is_adult", year)
+            & (member | person("ms_tanf_receives_ssi", period))
+        )
+        spouse = person("ssi_co_resident_spouse_index", year)
         minor_dependent = (age < p.student_disregard_age_limit) & (
-            ~unit.any(head) | (dependent & raised_by_head)
+            ~unit.any(head) | (dependent & (spouse < 0) & unit.any(caretaker))
         )
         # In the birthday year, keep counting the possible second
         # parent's wages when a younger child's parent link is missing.
