@@ -353,7 +353,8 @@
     households:
       home: {members: [parent, child, stepparent], state_code: {2026: IN}}
   output:
-    # $2,100 x 25% = $525 > $513, and no participating caretaker has earnings.
+    # FSSA 3450.45.05. Deemed income of $2,100 - $90 - $248 = $1,762
+    # is below $1,804 but exceeds $409. No participating caretaker earns wages.
     in_tanf_eligible: true
     in_tanf_minimum_grant_eligible: false
     in_tanf: 0

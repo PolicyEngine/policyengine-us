@@ -96,4 +96,9 @@ class in_tanf_is_participating_member(Variable):
     def formula(person, period, parameters):
         eligible_status = person("is_citizen_or_legal_immigrant", period.this_year)
         on_ssi = person("receives_ssi", period) | (person("ssi", period) > 0)
-        return eligible_status & ~on_ssi & ~five_year_barred(person, period, parameters)
+        return (
+            eligible_status
+            & ~on_ssi
+            & ~person("in_tanf_is_nonrecipient", period)
+            & ~five_year_barred(person, period, parameters)
+        )
