@@ -4,9 +4,39 @@ from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions_monthly,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_need_based_pension import (
+    ssi_need_based_pension,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_countable_income_monthly import (
+    _countable_income,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_counts_pay_by_month import (
     PAY,
+    ssi_income_in_month,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
+    ssi_age_reached,
+    ssi_payment_deferred,
+)
+
+
+def winter_pay(person, november, december):
+    """Require both months for each reported source, including explicit zeros."""
+    prior = november.this_year
+    known = np.zeros(person.count, dtype=bool)
+    incomplete = np.zeros(person.count, dtype=bool)
+    for entry, (annual, _, _) in PAY.items():
+        first = reported(person, entry, november)
+        last = reported(person, entry, december)
+        both = (
+            first
+            & last
+            & (person(entry, november) >= 0)
+            & (person(entry, december) >= 0)
+        )
+        known |= both
+        incomplete |= ~both & (first | last | (person(annual, prior) > 0))
+    return known & ~incomplete, incomplete
 
 
 def payment_income(person, period, parameters, current, amount):
@@ -22,19 +52,36 @@ def payment_income(person, period, parameters, current, amount):
     november = year.first_month.offset(-2)
     december = year.first_month.offset(-1)
     wages = "monthly_employment_income"
-    history = np.zeros(person.count, dtype=bool)
-    if year.start.year > FIRST_MODELED_YEAR:
-        history = reported(person, wages, november) & reported(person, wages, december)
+    benefits = "monthly_unemployment_compensation"
+    prior = november.this_year
+    history, incomplete = winter_pay(person, november, december)
+    other_earnings = 0
     if np.any(history):
-        # Last winter's wages alone establish the budget only when there is
-        # no other income to allocate. A blank (-1) is not a zero payment.
-        prior = november.this_year
-        history &= (person(wages, november) >= 0) & (person(wages, december) >= 0)
-        history &= person("ssi_unearned_income", prior) == 0
-        history &= person("ssi_earned_income", prior) == person(
-            "employment_income", prior
+        # SSI earnings already include the section 411(a)(11) deduction.
+        other_earnings = (
+            person("ssi_earned_income", prior).astype(float)
+            - person("employment_income", prior)
+        ) / MONTHS_IN_YEAR
+        incomplete |= history & (
+            (other_earnings < 0)
+            | (person("pre_tax_health_insurance_premiums", prior) > 0)
+            | (
+                person("ssi_unearned_income", prior)
+                != person("total_unemployment_compensation", prior)
+            )
         )
+        history &= ~incomplete
     dated = monthly & history
+    # An age award this year or a reported refusal last year establishes a
+    # fresh cycle even if the previous pay amounts are missing.
+    declined = reported(person, "takes_up_ssi_if_eligible", prior) & ~person(
+        "takes_up_ssi_if_eligible", prior
+    )
+    dated |= monthly & (
+        declined
+        | ~ssi_age_reached(person, year.first_month, parameters)
+        | ssi_payment_deferred(person, year.first_month, parameters)
+    )
     if period.start.month > 2 and np.any(monthly & ~history):
         # Without winter entries retain the current-month approximation for
         # uninterrupted claims. An income stop breaks the link between the
@@ -52,9 +99,18 @@ def payment_income(person, period, parameters, current, amount):
                 paid_early |= (income > 0) & ~stop
             if month.start.month < period.start.month:
                 stopped_before |= stop
-        dated |= monthly & (stopped_before | (interrupted & ~paid_early))
+        # An unallocated annual amount cannot replace the reductions before
+        # the stop. After the stop a new budget no longer needs that winter.
+        dated |= monthly & (stopped_before | (interrupted & ~paid_early & ~incomplete))
     if not np.any(dated):
         return current
+
+    def winter_income(month, omit_wages=False, omit_benefits=False):
+        earned = where(omit_wages, 0, max_(person(wages, month), 0))
+        unearned = where(omit_benefits, 0, max_(person(benefits, month), 0))
+        return _apply_ssi_exclusions_monthly(
+            earned + other_earnings, unearned, parameters, month
+        )
 
     def budget(month):
         if month.start.year == year.start.year:
@@ -62,14 +118,58 @@ def payment_income(person, period, parameters, current, amount):
             eligible = person("is_ssi_eligible", month) & (
                 income < person("ssi_amount_if_eligible", month)
             )
-            return income, eligible
-        income = _apply_ssi_exclusions_monthly(
-            person(wages, month), 0, parameters, month
+            return income, eligible & ~ssi_payment_deferred(person, month, parameters)
+        income = winter_income(month)
+        # A missing prior age defaults to 40 and does not establish a gap.
+        eligible = ~declined & (
+            income < parameters(month).gov.ssa.ssi.amount.individual
         )
-        return income, income < parameters(month).gov.ssa.ssi.amount.individual
+        if np.any(reported(person, "age", prior)):
+            eligible &= ~reported(person, "age", prior) | (
+                person("is_ssi_aged_blind_disabled", prior)
+                & ssi_age_reached(person, month, parameters)
+                & ~ssi_payment_deferred(person, month, parameters)
+            )
+        return income, eligible
+
+    def recurring(income, month, first):
+        # 42 USC 1382(c)(9), POMS SI 02005.005 A.4. As for in-kind
+        # support, a zero in the next month indicates the source ended.
+        # Reapply exclusions to the remaining sources only.
+        following = month.offset(1)
+
+        def ended(entry):
+            return first & (person(entry, month) > 0) & (person(entry, following) == 0)
+
+        omit_wages = ended(wages)
+        omit_benefits = ended(benefits)
+        omit = omit_wages | omit_benefits
+        if not np.any(omit):
+            return income
+        if month.start.year != year.start.year:
+            remaining = winter_income(month, omit_wages, omit_benefits)
+        else:
+            remaining = _countable_income(
+                person,
+                month,
+                parameters,
+                ssi_need_based_pension(person, month),
+                earned_income=ssi_income_in_month(person, month, wages)
+                - where(omit_wages, person(wages, month), 0),
+                unearned_income=ssi_income_in_month(person, month, benefits)
+                - where(omit_benefits, person(benefits, month), 0),
+            )
+        return where(omit, remaining, income)
 
     earlier, continuous = budget(period.offset(-2))
     previous, continuing = budget(period.offset(-1))
+    previous = recurring(previous, period.offset(-1), dated & continuing & ~continuous)
+    # November's preceding October is outside the supplied winter.
+    if period.start.month > 1:
+        _, before = budget(period.offset(-3))
+        earlier = recurring(
+            earlier, period.offset(-2), dated & continuing & continuous & ~before
+        )
     # After a gap the first month counts itself and the second counts
     # the first. From the third payment on, use the second prior month.
     return where(dated & continuing, where(continuous, earlier, previous), current)
