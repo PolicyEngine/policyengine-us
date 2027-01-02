@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ar.ade.oec.sra.income.ar_sra_countable_income import (
+    group_smi,
+    within_smi_limit,
+)
 
 
 class is_ar_sra_income_eligible(Variable):
@@ -12,6 +16,5 @@ class is_ar_sra_income_eligible(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ar.ade.oec.sra.eligibility
         monthly_income = spm_unit("ar_sra_countable_income", period)
-        # hhs_smi is YEAR-defined; bare period auto-divides annual → monthly.
-        monthly_smi_limit = spm_unit("hhs_smi", period) * p.income_smi_rate
-        return monthly_income <= monthly_smi_limit
+        monthly_smi = group_smi(spm_unit, period, parameters)
+        return within_smi_limit(monthly_income, monthly_smi, p.income_smi_rate)

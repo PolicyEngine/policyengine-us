@@ -125,3 +125,63 @@
     # $728 - $0 = $728 in SAB with no SNC allowance.
     mo_ssp_eligible: true
     mo_ssp: 728
+
+- &sab_2015
+  name: SAB standard change, blind adult with $600 disability benefits and no SSI
+  period: 2015-01
+  input: &claim
+    state_code: MO
+    age: 50
+    is_blind: true
+    is_ssi_disabled: true
+    mo_ssp_living_arrangement: SAB
+    social_security_disability: 7_200
+    ssi: 0
+  # $7,200 / 12 = $600 < $792. IM-35 maximum less SSI is $718 - $0.
+  output: {mo_ssp: 718.0000}
+
+- <<: *sab_2015
+  name: SAB standard change, blind adult at the January 2015 limit
+  input: {<<: *claim, social_security_disability: 9_504}
+  # $9,504 / 12 = $792. Need requires income strictly below the standard.
+  output: {mo_ssp: 0.0000}
+
+- <<: *sab_2015
+  name: SAB standard change, blind adult with $600 in December 2014
+  period: 2014-12
+  input:
+    state_code: {2014: MO}
+    age: {2014: 50}
+    is_blind: {2014: true}
+    is_ssi_disabled: {2014: true}
+    mo_ssp_living_arrangement: SAB
+    social_security_disability: {2014: 7_200}
+    ssi: 0
+  # Retain the earlier modeled standard. $7,200 / 12 exceeds $510.
+  output: {mo_ssp: 0.0000}
+
+- <<: *sab_2015
+  name: SAB standard change, blind adult at $600 before adult at $792
+  input:
+    people:
+      lower: &lower
+        age: 50
+        is_blind: true
+        is_ssi_disabled: true
+        mo_ssp_living_arrangement: SAB
+        social_security_disability: 7_200
+        ssi: 0
+      upper: &upper {<<: *lower, social_security_disability: 9_504}
+    households:
+      a: &a {members: [lower], state_code: MO}
+      b: &b {members: [upper], state_code: MO}
+  # Only $600 is below $792, so only the first receives $718 - $0.
+  output: {mo_ssp: [718.0000, 0.0000]}
+
+- <<: *sab_2015
+  name: SAB standard change, blind adult at $792 before adult at $600
+  input:
+    people: {upper: *upper, lower: *lower}
+    households: {b: *b, a: *a}
+  # Only the second has income below $792 and receives $718 - $0.
+  output: {mo_ssp: [0.0000, 718.0000]}
