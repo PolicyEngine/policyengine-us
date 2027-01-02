@@ -8,7 +8,8 @@ from policyengine_us.tools.ltss_mn_inputs import ltss_is_hospital_inpatient_at
 def state_home_equity_limit(state, p, *, annual=False, by_fips=False):
     """Non-agricultural limit at the date of the supplied parameters."""
     maximum = float(p.home_equity.limit)
-    floor = min(float(p.home_equity.minimum_limit), maximum)
+    # np.minimum keeps a missing (NaN) maximum, so the test fails closed.
+    floor = np.minimum(float(p.home_equity.minimum_limit), maximum)
     # TX MEPD Appendix XXXI and DE DSSM 20320.7.B/E use the federal floor.
     # Keep the annual maximum outside the confirmed elections. The monthly
     # LTSS screen retains its existing treatment of other jurisdictions.
@@ -27,7 +28,7 @@ def state_home_equity_limit(state, p, *, annual=False, by_fips=False):
     # SPA WY-26-0004 raises Wyoming's election on July 1, 2026.
     return np.where(
         wyoming,
-        min(float(p.financial.wy.home_equity.limit), maximum),
+        np.minimum(float(p.financial.wy.home_equity.limit), maximum),
         np.where(use_floor, floor, maximum),
     )
 
