@@ -72,7 +72,7 @@
     # only in February, so that family gets 11 x $409 + $248.
     in_tanf: [2976.0000, 4747.0000]
 
-- name: A declining aunt reports nonparent status without a child count beside three presumed or identified parents
+- name: Two declining aunts with and without a parent answer beside two identified parents
   period: 2026
   input:
     people:
@@ -102,7 +102,153 @@
   output:
     # FSSA 3450.45.05, 3450.45.10.05 and 3050.10.00. Exclude the aunt's
     # $7,728 / 12 = $644 per month. Her niece gets 12 x $248 = $2,976.
-    # With no answer, assume a parent. $7,200 / 12 - $90 - $248 = $262.
+    # FSSA 3215.05.05 and 3215.05.10 also exclude the second aunt's
+    # $7,200 / 12 = $600 without an answer. Her niece gets 12 x $248.
     # The count and ID each establish parenthood despite the denial.
-    # $644 - $90 - $248 = $306. Both $262 and $306 exceed $248, so $0.
-    in_tanf: [2976.0000, 0.0000, 0.0000, 0.0000]
+    # $644 - $90 - $248 = $306 exceeds $248, so both get $0.
+    in_tanf: [2976.0000, 2976.0000, 0.0000, 0.0000]
+
+- name: Opting out with zero or omitted own children before and after July 2025
+  period: 2025
+  input: &care
+    people:
+      a: &declines {age: 35, in_tanf_is_nonrecipient: true, tanf_gross_earned_income: 7_200}
+      b: &zero {<<: *declines, own_children_in_household: 0}
+      c: *declines
+      d: *zero
+      n1: *niece
+      n2: *niece
+      n3: *niece
+      n4: *niece
+      n5: *niece
+      n6: *niece
+    tax_units:
+      a: &one {members: [a, n1]}
+      b: &one_zero {members: [b, n2]}
+      c: &two {members: [c, n3, n4]}
+      d: &two_zero {members: [d, n5, n6]}
+    spm_units:
+      a: {<<: *one, is_tanf_enrolled: true}
+      b: {<<: *one_zero, is_tanf_enrolled: true}
+      c: {<<: *two, is_tanf_enrolled: true}
+      d: {<<: *two_zero, is_tanf_enrolled: true}
+    households:
+      a: {<<: *one, state_code: IN}
+      b: {<<: *one_zero, state_code: IN}
+      c: {<<: *two, state_code: IN}
+      d: {<<: *two_zero, state_code: IN}
+  output:
+    # FSSA 3215.05.05, 3215.05.10 and 3450.45 exclude $7,200 / 12 = $600.
+    # 3050.10.00 gives 6 x ($155 + $248) = $2,418 for one child
+    # and 6 x ($255 + $409) = $3,984 for two.
+    in_tanf: [2418.0000, 2418.0000, 3984.0000, 3984.0000]
+
+- name: Opting out with zero or omitted own children in 2026
+  period: 2026
+  input:
+    <<: *care
+    people:
+      a: &unspecified {<<: *declines, tanf_gross_earned_income: 7_728}
+      b: &none {<<: *unspecified, own_children_in_household: 0}
+      c: *unspecified
+      d: *none
+      n1: *niece
+      n2: *niece
+      n3: *niece
+      n4: *niece
+      n5: *niece
+      n6: *niece
+  output:
+    # FSSA 3450.45 excludes $7,728 / 12 = $644. Under 3050.10.00
+    # one child gets 12 x $248 = $2,976 and two get 12 x $409 = $4,908.
+    in_tanf: [2976.0000, 2976.0000, 4908.0000, 4908.0000]
+
+- name: Opting out cannot override a positive count, a child link or a parent answer
+  period: 2026
+  input:
+    <<: *care
+    people:
+      a: {<<: *none, is_parent: false}
+      b: {<<: *none, is_parent: true}
+      c: {<<: *unspecified, own_children_in_household: 2}
+      d: {<<: *none, person_id: 88}
+      n1: *niece
+      n2: *niece
+      n3: *niece
+      n4: *niece
+      n5: {<<: *niece, parent_1_id: 88}
+      n6: *niece
+  output:
+    # FSSA 3450.45.10.05 and 3050.10.00. The aunt's niece gets 12 x $248.
+    # Each parent's $644 - $90 - $248 = $306 exceeds the one-child grant.
+    # Two children get 12 x ($409 - $306) = $1,236.
+    in_tanf: [2976.0000, 0.0000, 1236.0000, 1236.0000]
+
+- name: Opting out beside a participating mother with two children
+  period: 2026
+  input:
+    people:
+      a: *none
+      n3: *niece
+      n4: *niece
+      m: &participates {age: 35, own_children_in_household: 2, is_parent: true}
+      n5: *niece
+      n6: *niece
+    tax_units: &pair
+      a: &aunt_home {members: [a, n3, n4]}
+      m: &mother_home {members: [m, n5, n6]}
+    spm_units: *pair
+    households:
+      a: {<<: *aunt_home, state_code: IN}
+      m: {<<: *mother_home, state_code: IN}
+  output:
+    # FSSA 3050.10.00 and 3450.45. No countable income in either home.
+    # 12 x $409 = $4,908 for two and 12 x $513 = $6,156 for three.
+    in_tanf: [4908.0000, 6156.0000]
+
+- name: Opting out beside a participating mother in reverse order
+  period: 2026
+  input:
+    people:
+      m: *participates
+      n5: *niece
+      n6: *niece
+      a: *none
+      n3: *niece
+      n4: *niece
+    tax_units: &reverse
+      m: *mother_home
+      a: *aunt_home
+    spm_units: *reverse
+    households:
+      m: {<<: *mother_home, state_code: IN}
+      a: {<<: *aunt_home, state_code: IN}
+  output:
+    # FSSA 3050.10.00 gives 12 x $513 = $6,156 and 12 x $409 = $4,908.
+    in_tanf: [6156.0000, 4908.0000]
+
+- name: Opting out as the only adult with two children and no other household
+  period: 2026
+  input:
+    people:
+      a: *none
+      n3: *niece
+      n4: *niece
+    households:
+      a: {<<: *aunt_home, state_code: IN}
+  output:
+    # FSSA 3450.45 and 3050.10.00 give 12 x ($409 - $0) = $4,908.
+    in_tanf: 4908.0000
+
+- name: Opting out is absent for a participating mother alone with two children
+  period: 2026
+  input:
+    people:
+      m: *participates
+      n5: *niece
+      n6: *niece
+    households:
+      m: {<<: *mother_home, state_code: IN}
+  output:
+    # FSSA 3050.10.00 gives 12 x ($513 - $0) = $6,156.
+    in_tanf: 6156.0000

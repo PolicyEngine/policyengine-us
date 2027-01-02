@@ -2,6 +2,7 @@ from importlib import import_module
 
 from policyengine_us.model_api import *
 from policyengine_us.tools.marital_units import couples_by_household
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states.wi.dcf.works._applicants import reported_false
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
@@ -168,10 +169,10 @@ class in_tanf_unearned_income(Variable):
         missing_head = (head < 0) | (unit[head] != unit)
         head = where(missing_head, local, head)
         shared_return = person.tax_unit.min(unit) != person.tax_unit.max(unit)
-        reported = person.spm_unit.max(where(parent, row, -1)).astype(int)
+        parent_row = person.spm_unit.max(where(parent, row, -1)).astype(int)
         one_parent = person.spm_unit.sum(parent) == 1
         anchor = where(first >= 0, first, second)
-        anchor = where(without_ids & one_parent, reported, anchor)
+        anchor = where(without_ids & one_parent, parent_row, anchor)
         no_parent = unnamed & ~person.spm_unit.any(parent)
         anchor = where(no_parent, head, anchor)
         # A role worked out from ages can change with another home's entries, so
@@ -265,14 +266,19 @@ class in_tanf_unearned_income(Variable):
             & (linked == 0)
             & ~elsewhere
         )
-        # A declining caretaker's explicit denial needs no second answer
-        # unless a child count or a parent ID contradicts it.
         presumed &= ~(
             reported_false(person, "is_parent", year)
-            & (
-                person.spm_unit.any(person("is_parent", year))
-                | (nonrecipient(person, period) & (own_count == 0) & (all_linked == 0))
-            )
+            & person.spm_unit.any(person("is_parent", year))
+        )
+        # FSSA 3215.05.05 requires parents to participate. Under 3215.05.10
+        # a nonparent caretaker may decline, so require evidence of parenthood
+        # before counting a declining caretaker's income as a parent's.
+        entered_parent = reported(person, "is_parent", year) & person("is_parent", year)
+        presumed &= ~(
+            nonrecipient(person, period)
+            & (own_count == 0)
+            & (all_linked == 0)
+            & ~entered_parent
         )
         grandparent_home &= presumed
         # FSSA 3450.45.05: a parent's spouse, also when the parent is outside

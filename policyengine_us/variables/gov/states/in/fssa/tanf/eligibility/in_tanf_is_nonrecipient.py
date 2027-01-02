@@ -7,8 +7,9 @@ class in_tanf_is_nonrecipient(Variable):
     definition_period = MONTH
     label = "Receives no Indiana TANF though in the SPM unit"
     documentation = (
-        "For example, a stepparent who declines to participate or a caretaker "
-        "applying only for a child. Grant participation uses each person's "
+        "Biological and legal parents cannot opt out. A stepparent or another "
+        "nonparent caretaker can apply only for the children. "
+        "Grant participation uses each person's "
         "latest entry through the benefit month. Enter false to resume "
         "participation."
     )
