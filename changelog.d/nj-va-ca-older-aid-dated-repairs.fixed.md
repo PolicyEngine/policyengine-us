@@ -1,1 +1,1 @@
-Fixed Virginia Auxiliary Grant proration so a half-dollar grant rounds up. A Henrico resident receiving only SSI with 15 days in care in January 2025 receives $172 that month and $13,625 for the year.
+Fixed Virginia Auxiliary Grant proration so exact half-dollar grants round up for both whole-dollar care rates and rates with cents. A Henrico resident receiving only SSI at a monthly rate of $1,800.60 with 25 days in care in January 2025 receives $621 that month and $10,752 for the year.
