@@ -1,3 +1,13 @@
+## [2.306.62] - 2027-01-02
+
+### Fixed
+
+- Illinois's preschool income test now excludes the husband or wife of a grandparent or grown sibling whom parent IDs leave out, also when the IDs don't name that person. If the child names fewer than two parents, the husband or wife still counts when married to a sibling, when less than 12 years older than the child's parent, or when `own_children_in_household` can only mean that child.
+  In 2026, a four-year-old whose 18-year-old mother earns $15,300 and lives with her parents, who earn $17,000 and $20,000, now qualifies for a place worth $8,500 a year for a full day or $3,900 for a half day instead of no place, also when the IDs name only the parent who earns $17,000.
+  If the one who earns $20,000 is the child's guardian, enter PARENT_OR_GUARDIAN for that person or the model will incorrectly award the $8,500 place in this example.
+- Keep a Schedule C loss with the spouse who owns the business on Montana separate returns filed on one form in 2021–2023, also beside income from rent, a farm, an estate or trust, a partnership or an S corporation. A Form 4797 gain up to the amount of such a loss is assumed to be the same spouse's if the other spouse has no business income or loss; otherwise the return keeps the equal split of the loss and the gain. Apply each owner’s single Form 461 limit in 2022–2023. For the 2022 couple earning $30,000 and $80,000 with a $20,000 loss in the first column, modeled annual tax rises by $378.10 to $4,338.60. A net capital loss beside such a business loss stays with the spouse who had it. Capital losses without one, returns with another business loss, and losses above the single limit in 2021 or beside other business income retain the equal split.
+
+
 ## [2.306.61] - 2027-01-02
 
 ### Fixed
