@@ -15,6 +15,18 @@ def full_year_lifeline(spm_unit, period):
     return amount * MONTHS_IN_YEAR / months
 
 
+class meets_acp_income_limit(Variable):
+    value_type = bool
+    entity = SPMUnit
+    definition_period = YEAR
+    label = "Household income meets the ACP poverty guideline limit"
+    reference = "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title47-section1752&edition=prelim"
+
+    def formula_2022(spm_unit, period, parameters):
+        limit = parameters(period).gov.fcc.acp.fpg_limit
+        return spm_unit("fcc_fpg_ratio", period) <= limit
+
+
 def monthly_broadband_cost(spm_unit, period, month):
     # Count only exact inputs. A carried-forward stock is not another bill.
     simulation = spm_unit.simulation
@@ -33,10 +45,9 @@ def monthly_broadband_cost(spm_unit, period, month):
             before = (annualized > 0) & (
                 month.start.month < coverage_start(spm_unit, period)
             )
+            # ACP defaults to January in the freeze year, even for late SNAP.
             if period.start.year == 2024:
-                # ACP defaults to January in the freeze year, even for late SNAP.
-                fcc = simulation.tax_benefit_system.parameters(period).gov.fcc
-                before &= spm_unit("fcc_fpg_ratio", period) <= fcc.acp.fpg_limit
+                before &= spm_unit("meets_acp_income_limit", period)
             without_bills = where(before, cost / MONTHS_IN_YEAR, estimate)
     entered_total = 0
     entered_count = 0
