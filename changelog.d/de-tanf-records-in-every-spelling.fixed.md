@@ -1,1 +1,3 @@
 Delaware TANF now also reads a worker's month of earnings deductions, and a correction of enrollment, when the household's entry spells the period in its long form, such as month:2026-01:1 or year:2026:1. For a parent with one child earning $1,220 a month who has used up both deductions, the 2026 grant falls from $2,088 to $1,332.
+
+Each family's enrollment now follows its own entries even when another family reports monthly corrections. A deduction record covering several months sets the cycle in its first month. For a parent with one child earning $1,380 a month who reports exhausted deductions for January through March, the 2026 grant falls from $1,167 to $372.
