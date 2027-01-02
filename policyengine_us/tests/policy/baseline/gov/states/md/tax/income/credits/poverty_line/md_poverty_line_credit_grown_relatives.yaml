@@ -438,3 +438,55 @@
     md_personal_exemptions_count: [2, 1]
     md_income_tax: [0.0000, 661.9000]
     md_local_income_tax_before_refundable_credits: [0.0000, 481.2800]
+
+# IRC 152(d): 40% fails the support test, 51% passes. The second
+# return has two exemptions and wages below its HoH filing threshold.
+- name: Baltimore adult children with 40 and 51 percent support in 2025
+  keywords: [dated_repairs]
+  # $20,500 - $3,350 - $3,200 = $13,950. State $90 + .0475 × $10,950,
+  # city .032 × $13,950. The second guideline is $15,650 + $5,500.
+  period: 2025
+  input: &support_pair
+    <<: *pair
+    people:
+      a: &worker {<<: *parent, age: 50, employment_income: 20_500}
+      older: &unsupported {<<: *child, age: 27, employment_income: 1_000, share_of_care_and_support_costs_paid_by_tax_filer: 0.4}
+      b: *worker
+      younger: &supported {<<: *unsupported, share_of_care_and_support_costs_paid_by_tax_filer: 0.51}
+  output:
+    md_poverty_line_credit_income_level: [15_650.0000, 21_150.0000]
+    md_poverty_line_credit: [0.0000, 0.0000]
+    md_local_poverty_line_credit: [0.0000, 0.0000]
+    md_income_tax: [610.1250, 0.0000]
+    md_local_income_tax_before_refundable_credits: [446.4000, 0.0000]
+
+- name: Baltimore adult children with 51 and 40 percent support in 2025
+  keywords: [dated_repairs]
+  period: 2025
+  input: &support_reverse
+    <<: *reverse
+    people: {b: *worker, younger: *supported, a: *worker, older: *unsupported}
+  output:
+    md_income_tax: [0.0000, 610.1250]
+    md_local_income_tax_before_refundable_credits: [0.0000, 446.4000]
+
+- name: Baltimore adult children with 40 and 51 percent support in 2026
+  keywords: [dated_repairs]
+  # $20,500 - $3,400 - $3,200 = $13,900. State $90 + .0475 × $10,900,
+  # city .032 × $13,900. The second guideline is $15,960 + $5,680.
+  period: 2026
+  input: *support_pair
+  output:
+    md_poverty_line_credit_income_level: [15_960.0000, 21_640.0000]
+    md_poverty_line_credit: [0.0000, 0.0000]
+    md_local_poverty_line_credit: [0.0000, 0.0000]
+    md_income_tax: [607.7500, 0.0000]
+    md_local_income_tax_before_refundable_credits: [444.8000, 0.0000]
+
+- name: Baltimore adult children with 51 and 40 percent support in 2026
+  keywords: [dated_repairs]
+  period: 2026
+  input: *support_reverse
+  output:
+    md_income_tax: [0.0000, 607.7500]
+    md_local_income_tax_before_refundable_credits: [0.0000, 444.8000]
