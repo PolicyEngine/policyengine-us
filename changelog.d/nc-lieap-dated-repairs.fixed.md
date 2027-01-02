@@ -1,1 +1,1 @@
-Use each member's age in the preceding December to decide whether North Carolina LIEAP can count December SSI toward the medical deduction.
+North Carolina LIEAP counts a household as an applicant of December, with SSI of that December in the medical deduction, only if a member was 60 in that month or gets services for disabled adults. The entered age in December decides, and otherwise the yearly age less one.
