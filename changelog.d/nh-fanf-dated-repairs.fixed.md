@@ -1,2 +1,2 @@
-New Hampshire FANF now recognizes enrollment supplied after a simulation is built when testing current and recent receipt.
-From July 2017, a grandparent's reported child count can be explained by a grown parent who names them even when their ages are less than 12 years apart, provided every minor has a parent link.
+New Hampshire's cash aid (FANF) now counts a month on aid that is entered after the simulation is built when it asks who received aid in the last six months.
+From July 2017, a grandparent whose only reported child is the grown parent no longer counts as the grandchild's parent, also if they are less than 12 years apart. Every child at home needs a parent ID for that.
