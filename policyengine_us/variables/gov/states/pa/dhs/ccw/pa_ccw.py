@@ -51,15 +51,41 @@ class pa_ccw(Variable):
             reported = has_input_for_period(person.simulation, add_on, period) & (
                 ~np.signbit(person(add_on, period))
             )
+            # A billed sibling outside the age limit contributes zero.
+            # A reported award belongs to its child even if another
+            # child's supplement is unknown.
+            award = (person(add_on, period) > 0) & in_care
+            sibling = person("is_child", year) & ~person("pa_ccw_eligible_child", year)
             known = (
                 (total > 0)
                 & (spm_unit.sum(charges) == total)
-                & spm_unit.all((charges <= maximum_cents) | reported)
+                & (
+                    spm_unit.any(award)
+                    | spm_unit.all((charges <= maximum_cents) | reported | sibling)
+                )
                 & spm_unit.all(
-                    where(in_care, reports_childcare_charge(person, year), charges == 0)
+                    where(
+                        in_care,
+                        reports_childcare_charge(person, year),
+                        (charges == 0) | sibling,
+                    )
                 )
             )
             child_amount = min_(charges / 100 / MONTHS_IN_YEAR, maximum)
+            # With incomplete bills retain the pooled base, but never lend
+            # another child the unused part of a priced child's award.
+            days = person("childcare_attending_days_per_month", year)
+            base = person("pa_ccw_market_rate", period).astype(np.float64) * days
+            base_cents = np.rint(base * 100 * MONTHS_IN_YEAR)
+            unused = where(
+                award & reports_childcare_charge(person, year),
+                max_(maximum_cents - max_(charges, base_cents), 0),
+                0,
+            )
+            capped_expenses = min_(
+                capped_expenses,
+                maximum_monthly_payment - spm_unit.sum(unused) / 100 / MONTHS_IN_YEAR,
+            )
             covered = spm_unit.sum(child_amount)
             # Section 3042.92(c) applies to each provider. Different types
             # identify separate providers. A positive family copayment has

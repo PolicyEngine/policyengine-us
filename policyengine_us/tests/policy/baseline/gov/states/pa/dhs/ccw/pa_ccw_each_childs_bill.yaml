@@ -202,7 +202,8 @@
     spm_units:
       unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 12_600}
   output:
-    pa_ccw: 818.0000  # min(1,050, 974) - 156
+    # Manual 305.4.1 and 55 Pa. Code 3042.11(d), January 2026.
+    pa_ccw: 644.0000  # min(9,600 / 12, 974) + 0 for age 13 - 156
 
 - name: Case 14, four days above the minimum payment.
   period: 2026-01
@@ -361,3 +362,63 @@
   output:
     # Subtract 156 from 1,200, 800 + 400, 1,600 and 974 + 400 respectively.
     pa_ccw: [1_044.0000, 1_044.0000, 1_444.0000, 1_218.0000]
+
+# Manual 305.4.1, Erie, January 2025. The first two children get
+# min(2,400 / 12, 20 * (48.70 + 13.20)) + min(20,000 / 12, 20 * 32.18)
+# = 200 + 643.60. Section 3042.11(d) excludes the older child from 13.
+- name: Closing repair, billed sibling aged thirteen.
+  period: 2025-01
+  absolute_error_margin: 0.001
+  input: &siblings
+    people: &three
+      mother: *mother
+      toddler: &cheap {<<: *toddler, pre_subsidy_childcare_expenses: 2_400, pa_ccw_daily_add_on: 13.20}
+      pupil: &dear {<<: *pupil, pre_subsidy_childcare_expenses: 20_000}
+      older: &older {<<: *pupil, age: 13, childcare_hours_per_day: 2, pre_subsidy_childcare_expenses: 600}
+    tax_units:
+      tax: &four {members: [mother, toddler, pupil, older]}
+    spm_units:
+      unit: {<<: *four, spm_unit_pre_subsidy_childcare_expenses: 23_000}
+    households:
+      home: {<<: *four, state_code: PA, pa_ccw_region: 1}
+  output:
+    pa_ccw: 691.9333  # 843.60 + 0 - 35 * 52 / 12
+
+- name: Closing repair, billed sibling aged twelve.
+  period: 2025-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *siblings
+    people: {<<: *three, older: {<<: *older, age: 12}}
+  output:
+    pa_ccw: 741.9333  # 843.60 + 600 / 12 - 35 * 52 / 12
+
+- name: Closing repair, billed sibling aged fourteen.
+  period: 2025-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *siblings
+    people: {<<: *three, older: {<<: *older, age: 14}}
+  output:
+    pa_ccw: 691.9333  # 843.60 + 0 - 35 * 52 / 12
+
+- name: Closing repair, one family reports an award and the other only a total.
+  period: 2025-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: *mother
+      a2: *cheap
+      a3: {<<: *unpriced, pre_subsidy_childcare_expenses: 20_000}
+      b1: *mother
+      b2: {<<: *unpriced_toddler, pa_ccw_daily_add_on: 13.20}
+      b3: *unpriced
+    tax_units: {a: *tax_a, b: *tax_b}
+    spm_units:
+      a: {<<: *tax_a, spm_unit_pre_subsidy_childcare_expenses: 22_400}
+      b: {<<: *tax_b, spm_unit_pre_subsidy_childcare_expenses: 22_400}
+    households: {a: *home_a, b: *home_b}
+  output:
+    # No second award. A gets 843.60 - 37 * 52 / 12. B's actual bills
+    # are 14,856 and 7,544, both covered, so (22,400 - 37 * 52) / 12.
+    pa_ccw: [683.2667, 1706.3333]
