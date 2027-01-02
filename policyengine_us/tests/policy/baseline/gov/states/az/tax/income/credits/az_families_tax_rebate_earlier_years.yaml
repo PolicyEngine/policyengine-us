@@ -400,3 +400,53 @@
         az_charitable_contributions_to_qualifying_charitable_organizations: {2020: 137.27, 2021: 0}
   # $138.28 - $137.27 = $1.01, so $250 for the child and $50 excise credit.
   output: {az_families_tax_rebate: 250, az_income_tax: -300}
+
+- name: Arizona boundary - joint donors with two children and no federal status
+  period: 2021
+  input:
+    <<: *two_years
+    tax_units:
+      joint: &az_donors
+        members: *members
+        az_filing_status: {2020: JOINT, 2021: JOINT}
+        az_income_tax_before_non_refundable_credits: {2020: 800}
+        az_charitable_contributions_to_qualifying_charitable_organizations: {2020: 800}
+  # The $800 joint gift covers all $800 less $200 dependent credit.
+  # In 2021 $126.91 < $200, so neither return has $1 of liability.
+  output:
+    az_families_tax_rebate: 0.0000
+
+- name: Arizona boundary - joint donors before a single donor entering federal status
+  period: 2021
+  input: &both_donors
+    people:
+      <<: *family
+      other: {age: {2020: 40, 2021: 41}}
+    tax_units:
+      joint: *az_donors
+      single: &single_donor
+        members: [other]
+        filing_status: {2020: SINGLE}
+        az_charitable_contributions_to_qualifying_charitable_organizations: {2020: 800}
+    households:
+      home: *home
+      other: {members: [other], state_code: {2020: AZ, 2021: AZ}}
+  # $800 limited to $800 joint or $400 single. No joint liability
+  # remains and the single donor has no dependents.
+  output:
+    az_families_tax_rebate: [0.0000, 0.0000]
+    az_charitable_contributions_credit_potential:
+      2020: [800.0000, 400.0000]
+
+- name: Arizona boundary - single donor entering federal status before joint donors
+  period: 2021
+  input:
+    <<: *both_donors
+    tax_units:
+      single: *single_donor
+      joint: *az_donors
+  # The same $400 and $800 limits apply in reverse order.
+  output:
+    az_families_tax_rebate: [0.0000, 0.0000]
+    az_charitable_contributions_credit_potential:
+      2020: [400.0000, 800.0000]

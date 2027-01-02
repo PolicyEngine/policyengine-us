@@ -22,7 +22,7 @@ class az_charitable_contributions_credit_potential(Variable):
             "az_charitable_contributions_to_qualifying_foster_care_organizations",
             period,
         )
-        filing_status = tax_unit("filing_status", period)
+        filing_status = tax_unit("az_filing_status", period)
         capped_charitable_contributions = min_(
             charitable_contributions, p.qualifying_organization[filing_status]
         )
