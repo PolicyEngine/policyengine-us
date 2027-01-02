@@ -372,7 +372,10 @@
     households:
       couple: &pair_home {members: *pair, state_code: ID}
   output:
-    # Form 39R line 1 = 5,000 - 5,000 = 0. Line 6 = 10,000 - 7.5% x 80,000.
+    # Form 39R line 1 = 5,000 - 5,000 = 0. The medical deduction is
+    # 10,000 - 7.5% x 80,000 = 4,000, because the model takes the entered
+    # subtotal as given. By law line 6 takes the 5,000 of premiums off first
+    # and is zero, so line 15 is 4,000. The combined 4,000 is right.
     # Line 15 = 4,000 - min(4,000, 4,000 - 0) = 0.
     id_long_term_care_premiums_subtraction: 0.0000
 
