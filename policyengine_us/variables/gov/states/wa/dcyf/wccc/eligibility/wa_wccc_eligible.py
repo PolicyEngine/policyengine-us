@@ -26,10 +26,9 @@ def _has_approved_hours(person, period):
 def _has_idle_second_parent(spm_unit, period, parameters):
     """Whether an eligible child names a claimed parent without any activity.
 
-    wa_wccc_activity_eligible asks the filer and spouse of each return. Both
-    of the child's parent ids must name people of this family. A count of own
-    children names nobody, and one id alone shows no second parent. If an
-    adult of the home is outside the family, one id is enough.
+    wa_wccc_activity_eligible asks the filer and spouse of each return. One
+    parent ID can suffice with matching counts for an only child or when
+    an adult of the home is outside the family.
     """
     person = spm_unit.members
     year = period.this_year
@@ -68,7 +67,20 @@ def _has_idle_second_parent(spm_unit, period, parameters):
         needs_activity[own[required]] = True
         pair = required & paired & asked[other]
         named[own[pair]] = True
-    second_parent = named & ~asked & ~person("is_child", year)
+    # WAC 110-15-0020(2)(a). With one child and one link, both adults'
+    # counts must refer to that child. Keep the student-parent exemption.
+    minor = person("is_child", year)
+    counted = ~minor & (person("own_children_in_household", year) == 1)
+    one_link = (person("parent_1_id", year) == 0) ^ (person("parent_2_id", year) == 0)
+    shared = (
+        (person.household.sum(minor) == 1)
+        & person.spm_unit.any(child & minor & one_link)
+        & (person.spm_unit.sum(counted) == 2)
+        & person.spm_unit.any(counted & needs_activity)
+        & person.spm_unit.any(counted & asked & ~waived_student)
+    )
+    named |= shared & counted
+    second_parent = named & ~asked & ~minor
     # WAC 110-15-0015(1)(a)-(b) count the parents and their children. A relative
     # outside the family can't stand in for a parent whom the relative claims.
     outside = outside_family(person, period)
