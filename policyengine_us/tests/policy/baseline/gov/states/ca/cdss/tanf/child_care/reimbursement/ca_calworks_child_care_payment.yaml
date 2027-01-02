@@ -65,3 +65,43 @@
     people: {a: *parent, b: *at, c: *parent, d: *below}
   output:
     ca_calworks_child_care_payment: [0.0000, 1343.0300, 0.0000, 986.1800]
+
+- name: Dated care - two five-hour visits a month in Los Angeles
+  period: 2024-04
+  input:
+    people:
+      a: *parent
+      b: &visits {age: 3, ca_calworks_child_care_time_category: DAILY, childcare_hours_per_day: 5, childcare_attending_days_per_month: 2, pre_subsidy_childcare_expenses: 24000}
+    spm_units: {one: *one}
+    households: {one: *la}
+  output:
+    # Five hours falls between the hourly and daily cutoffs. At most
+    # two weeks of part-time center care cost 2 * 227.58.
+    ca_calworks_child_care_payment: [0.0000, 455.1600]
+
+- name: Dated care - two visits in separate weeks and two in one week
+  period: 2024-04
+  input:
+    <<: *weekly
+    people: {a: *parent, b: *visits, c: *parent, d: &together {<<: *visits, childcare_days_per_week: 2, ca_calworks_child_care_time_category: HOURLY}}
+  output:
+    # Two days at two days per week use one weekly ceiling of 227.58.
+    ca_calworks_child_care_payment: [0.0000, 455.1600, 0.0000, 227.5800]
+
+- name: Dated care - two visits in one week and two in separate weeks
+  period: 2024-04
+  input:
+    <<: *weekly
+    people: {a: *parent, b: *together, c: *parent, d: *visits}
+  output:
+    ca_calworks_child_care_payment: [0.0000, 227.5800, 0.0000, 455.1600]
+
+- name: Dated care - two five-hour visits after daily care starts at five hours
+  period: 2025-07
+  input:
+    people: {a: *parent, b: *visits}
+    spm_units: {one: *one}
+    households: {one: *la}
+  output:
+    # Two daily ceilings of 73.99.
+    ca_calworks_child_care_payment: [0.0000, 147.9800]
