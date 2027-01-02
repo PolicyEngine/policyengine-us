@@ -56,14 +56,42 @@ class ca_ala_general_assistance_case_income(Variable):
         # Do not reinstate cases excluded by pensions or person-level reports.
         excluded = case_stands(person, period) & ~counts & entered
         restored = np.zeros_like(counts)
+        estimated = np.zeros_like(counts)
         if np.any(excluded):
             wages = person("employment_income", period.this_year).astype(np.float64)
             estimate = np.rint(case_total(person, period, wages) * 100 / MONTHS_IN_YEAR)
-            variable_pay = excluded & (estimate == income)
-            variable_pay &= ~person.spm_unit.any(supplied)
+            estimated = excluded & (estimate == income)
+            variable_pay = estimated & ~person.spm_unit.any(supplied)
             if np.any(variable_pay):
                 restored = variable_pay & varying_reports(unit, name, period)
                 counts = counts | restored
+
+        # A case is settled only when every member reported, including zeros.
+        # An excluded wage estimate can be replaced only for a wholly blank case.
+        if np.any(supplied):
+            complete = counts & (case_total(person, period, ~supplied) == 0)
+            blank = estimated & (case_total(person, period, supplied) == 0)
+            other = (counts & ~complete) | blank
+            use_reports = entered & (amount > own) & person.spm_unit.any(complete)
+            other &= use_reports
+            if np.any(other):
+                balance = amount - person.spm_unit.sum(complete * income)
+                proposed = allocate(
+                    person,
+                    period,
+                    other,
+                    maximum,
+                    person.spm_unit.sum(other * maximum),
+                    balance,
+                    where(case_total(person, period, blank) > 0, 0, income),
+                )
+                accept = person.spm_unit.any(other) & ~person.spm_unit.any(
+                    other & (proposed >= maximum)
+                )
+                # Leave rejected units on the ordinary allocation below.
+                revised = accept & (case_total(person, period, other) > 0)
+                original = where(revised, proposed / 100, original)
+                entered = entered & ~accept
 
         # Keep known income unless sharing the excess would disqualify a
         # payable case. Then split the entire report by case maximum instead.
