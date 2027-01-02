@@ -76,6 +76,8 @@ def own_dependents(tax_unit, period):
         (person("earned_income", period) != 0)
         | (person("taxable_pension_income", period) != 0)
         | (person("taxable_interest_income", period) != 0)
+        | (person("non_qualified_dividend_income", period) != 0)
+        | (person("qualified_dividend_income", period) != 0)
     )
     outside_adult = ~candidate & ~person("is_child", period) & income
     first, second = tax_unit_parent_indices(person, period)
