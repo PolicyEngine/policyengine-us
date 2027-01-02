@@ -16,7 +16,7 @@
     # DSSM 11003.8 E. Both qualify, so the center receives 190 x 52.
     de_poc: 9880.0000
 
-- name: A disabled head qualifies with a working spouse while an idle spouse without a special need does not.
+- name: Neither disability alone for the head nor an idle spouse establishes need.
   period: 2026
   absolute_error_margin: 0.001
   input:
@@ -37,8 +37,9 @@
       a: *home
       b: {<<: *home, members: *others}
   output:
-    # Only the first couple meets both activity tests, paying 190 x 52.
-    de_poc: [9880.0000, 0.0000]
+    # DSSM 11003.8 E and 11003.7.8. Neither couple establishes a need
+    # for both parents, so each receives 0 weeks x 190 = 0.
+    de_poc: [0.0000, 0.0000]
 
 - name: A claimed parent aged 34 reports one child and has no activity while the 36-year-old works.
   period: 2026
