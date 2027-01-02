@@ -945,3 +945,169 @@
       2026-08: [0.0000, 0.0000, 0.0000]
       2026-09: [20.0000, 20.0000, 0.0000]
       2026: [120.0000, 120.0000, 0.0000]
+
+- name: Overlapping prize totals with and without a December entry in both orders
+  period: 2026
+  input:
+    people:
+      a: &winner2026
+        age: 71
+        receives_ssi: true
+        gambling_winnings: 70
+        wy_ssp_monthly_gambling_winnings:
+          <<: &forward
+            "month:2026-01:2": 20
+            "month:2026-02:2": 10
+            "month:2026-03:2": 10
+            "month:2026-04:2": 10
+            "month:2026-05:2": 10
+            "month:2026-06:2": 10
+            "month:2026-07:2": 10
+            "month:2026-08:2": 10
+            "month:2026-09:2": 10
+            "month:2026-10:2": 10
+            "month:2026-11:2": 10
+          2026-12: 5
+      b:
+        <<: *winner2026
+        wy_ssp_monthly_gambling_winnings:
+          2026-12: 5
+          "month:2026-11:2": 10
+          "month:2026-10:2": 10
+          "month:2026-09:2": 10
+          "month:2026-08:2": 10
+          "month:2026-07:2": 10
+          "month:2026-06:2": 10
+          "month:2026-05:2": 10
+          "month:2026-04:2": 10
+          "month:2026-03:2": 10
+          "month:2026-02:2": 10
+          "month:2026-01:2": 20
+      c: {<<: *winner2026, wy_ssp_monthly_gambling_winnings: *forward}
+      d:
+        <<: *winner2026
+        wy_ssp_monthly_gambling_winnings:
+          {"month:2026-11:2": 10, "month:2026-10:2": 10, "month:2026-09:2": 10,
+           "month:2026-08:2": 10, "month:2026-07:2": 10, "month:2026-06:2": 10,
+           "month:2026-05:2": 10, "month:2026-04:2": 10, "month:2026-03:2": 10,
+           "month:2026-02:2": 10, "month:2026-01:2": 20}
+    households:
+      one: {members: [a], state_code: WY}
+      two: {members: [b], state_code: WY}
+      three: {members: [c], state_code: WY}
+      four: {members: [d], state_code: WY}
+    families: &fourHomes
+      one: {members: [a]}
+      two: {members: [b]}
+      three: {members: [c]}
+      four: {members: [d]}
+    marital_units: *fourHomes
+    spm_units: *fourHomes
+    tax_units: *fourHomes
+  # December fixes February through December at $5 and January at $15.
+  # Without December, the undated $70 / 12 also counts every month.
+  # W.S. 42-2-103(d) and M1804 leave 0 x $20 for each household.
+  output:
+    wy_ssp: [0.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Overlapping prize totals in 2019 in both orders
+  period: 2019
+  input:
+    people:
+      a: &winner2019
+        age: 71
+        receives_ssi: true
+        gambling_winnings: 70
+        wy_ssp_monthly_gambling_winnings:
+          {"month:2019-01:2": 20, "month:2019-02:2": 10, "month:2019-03:2": 10,
+           "month:2019-04:2": 10, "month:2019-05:2": 10, "month:2019-06:2": 10,
+           "month:2019-07:2": 10, "month:2019-08:2": 10, "month:2019-09:2": 10,
+           "month:2019-10:2": 10, "month:2019-11:2": 10, 2019-12: 5}
+      b:
+        <<: *winner2019
+        wy_ssp_monthly_gambling_winnings:
+          {2019-12: 5, "month:2019-11:2": 10, "month:2019-10:2": 10,
+           "month:2019-09:2": 10, "month:2019-08:2": 10, "month:2019-07:2": 10,
+           "month:2019-06:2": 10, "month:2019-05:2": 10, "month:2019-04:2": 10,
+           "month:2019-03:2": 10, "month:2019-02:2": 10, "month:2019-01:2": 20}
+    households: &pairWY
+      one: {members: [a], state_code: WY}
+      two: {members: [b], state_code: WY}
+    families: &pairHomes
+      one: {members: [a]}
+      two: {members: [b]}
+    marital_units: *pairHomes
+    spm_units: *pairHomes
+    tax_units: *pairHomes
+  # Working back from December gives $15 + 11 x $5. W.S. 42-2-103(d)
+  # leaves 0 x $25 (2018 HB0001, section 048, footnote 2(a)).
+  output:
+    wy_ssp: [0.0000, 0.0000]
+
+- name: Overlapping prize totals for uneven monthly winnings in both orders
+  period: 2026
+  input: &pair2026
+    people:
+      a: &uneven
+        age: 71
+        receives_ssi: true
+        gambling_winnings: 131
+        wy_ssp_monthly_gambling_winnings:
+          {"month:2026-01:2": 20, "month:2026-02:2": 9, "month:2026-03:2": 26,
+           "month:2026-04:2": 37, "month:2026-05:2": 29, "month:2026-06:2": 16,
+           "month:2026-07:2": 23, "month:2026-08:2": 22, "month:2026-09:2": 11,
+           "month:2026-10:2": 11, "month:2026-11:2": 22, 2026-12: 18}
+      b:
+        <<: *uneven
+        wy_ssp_monthly_gambling_winnings:
+          {2026-12: 18, "month:2026-11:2": 22, "month:2026-10:2": 11,
+           "month:2026-09:2": 11, "month:2026-08:2": 22, "month:2026-07:2": 23,
+           "month:2026-06:2": 16, "month:2026-05:2": 29, "month:2026-04:2": 37,
+           "month:2026-03:2": 26, "month:2026-02:2": 9, "month:2026-01:2": 20}
+    households: *pairWY
+    families: *pairHomes
+    marital_units: *pairHomes
+    spm_units: *pairHomes
+    tax_units: *pairHomes
+  # Subtracting back from December gives 18, 2, 7, 19, 18, 11, 5, 18,
+  # 4, 7, 4, 18 in calendar order. No SSI-only month, 0 x $20 (M1804).
+  output:
+    wy_ssp: [0.0000, 0.0000]
+
+- name: Overlapping prize totals for calendar and rolling years in both orders
+  period: 2027
+  input:
+    <<: *pair2026
+    people:
+      a: &rollingWinner
+        age: 71
+        receives_ssi: true
+        gambling_winnings: {2026: 120, 2027: 60}
+        wy_ssp_monthly_gambling_winnings: {2026: 120, "year:2026-07": 60}
+      b:
+        <<: *rollingWinner
+        wy_ssp_monthly_gambling_winnings: {"year:2026-07": 60, 2026: 120}
+  # Neither total determines a 2027 month. $60 / 12 = $5 each month,
+  # leaving 0 x $20 under the SSI-only rule in W.S. 42-2-103(d).
+  output:
+    wy_ssp: [0.0000, 0.0000]
+
+- name: Overlapping prize totals resolved by an April zero in both orders
+  period: 2026
+  input:
+    <<: *pair2026
+    people:
+      a: &aprilZero
+        age: 71
+        receives_ssi: true
+        gambling_winnings: 30
+        wy_ssp_monthly_gambling_winnings:
+          {"month:2026-01:2": 20, "month:2026-02:2": 30, "month:2026-03:2": 10, 2026-04: 0}
+      b:
+        <<: *aprilZero
+        wy_ssp_monthly_gambling_winnings:
+          {2026-04: 0, "month:2026-03:2": 10, "month:2026-02:2": 30, "month:2026-01:2": 20}
+  # March = $10 - $0, February = $30 - $10, January = $20 - $20.
+  # Only February and March have income besides SSI. M1804 pays 10 x $20.
+  output:
+    wy_ssp: [200.0000, 200.0000]

@@ -34,10 +34,38 @@ def monthly_share(dated, period):
         elif when.unit in (MONTH, YEAR):
             spans.append(when)
 
-    for span in sorted(
-        spans, key=lambda when: (when.size_in_months, when != period.this_year)
-    ):
-        months = span.get_subperiods(MONTH)
+    spans.sort(key=lambda when: (when.size_in_months, when != period.this_year))
+    months_by_span = {span: span.get_subperiods(MONTH) for span in spans}
+
+    # A determined month can complete an earlier total. Resolve these
+    # chains before an estimated share can be mistaken for a known amount.
+    while True:
+        for span, months in months_by_span.items():
+            missing = [month for month in months if month not in amounts]
+            if len(missing) == 1:
+                known = sum(max(float(amounts.get(month, 0)), 0) for month in months)
+                amounts[missing[0]] = max(float(dated[span]) - known, 0)
+                break
+        else:
+            break
+
+    # Compare all unresolved totals before dropping either side of a
+    # partial overlap. Keep the requested calendar year as a fallback.
+    unresolved = [
+        span
+        for span, months in months_by_span.items()
+        if any(month not in amounts for month in months)
+    ]
+    for span in unresolved:
+        if span != period.this_year and any(
+            span.start <= other.stop
+            and other.start <= span.stop
+            and not span.contains(other)
+            and not other.contains(span)
+            for other in unresolved
+        ):
+            continue
+        months = months_by_span[span]
         remaining = [month for month in months if month not in amounts]
         if remaining:
             known = sum(max(float(amounts.get(month, 0)), 0) for month in months)
