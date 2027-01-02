@@ -25,7 +25,16 @@ class snap_countable_resources(Variable):
         "studying full time without a spouse at home, as the only parent "
         "of a child under twelve. Parent IDs naming other members of the "
         "unit can rule out these exceptions. "
-        "An annual snap_assets entry includes any excluded people's savings."
+        "An annual snap_assets entry includes any excluded people's savings. "
+        "If two student parents share the care of a child under six and the "
+        "state lets only one of them claim the child, enter "
+        "meets_snap_parent_exception as true for the parent who provides "
+        "most of it and false for the other. In Arkansas, if neither does, "
+        "the parent who pays most of the child's costs qualifies. "
+        "Enter an account owned jointly with a "
+        "student who can't get SNAP under the parent who can, because it "
+        "counts in full. Name the child's parents with parent_1_id and "
+        "parent_2_id."
     )
     unit = USD
     definition_period = MONTH
@@ -39,7 +48,16 @@ class snap_countable_resources(Variable):
         person = spm_unit.members
         sources = parameters(period).gov.usda.snap.asset_test.sources
         year = period.this_year
-        student = person("is_snap_ineligible_student", period)
+        # Before 2015 the student test can't be calculated by default.
+        # Use an entered determination even in those years.
+        student = (
+            person("is_snap_ineligible_student", period)
+            if period.start.year >= 2015
+            or has_input_for_period(
+                person.simulation, "is_snap_ineligible_student", period
+            )
+            else np.zeros(person.count, dtype=bool)
+        )
         # Use each person's own work or program answer first. For missing
         # answers, check their job, program, disability and age. TANF
         # recipients' savings stay out either way (7 CFR 273.8(e)(17)).
@@ -87,7 +105,8 @@ class snap_countable_resources(Variable):
                     | p.age_threshold.calc(age).astype(bool)
                 )
                 missed = (
-                    exempt
+                    person("is_snap_higher_ed_student", year)
+                    & exempt
                     & ~person("meets_snap_non_parent_student_exception", period)
                     & ~reported(
                         person, "meets_snap_non_parent_student_exception", period

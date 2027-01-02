@@ -82,5 +82,5 @@ def test_main_caregiver_follows_state_limit():
         for date in set(values) | set(household[state]) | set(child[state]):
             limited = value_on(household[state], date) or value_on(child[state], date)
             assert value_on(values, date) == (
-                state in {"CA", "IL", "KS", "WA"} and limited
+                state in {"AR", "CA", "IL", "KS", "WA"} and limited
             ), (state, date)
