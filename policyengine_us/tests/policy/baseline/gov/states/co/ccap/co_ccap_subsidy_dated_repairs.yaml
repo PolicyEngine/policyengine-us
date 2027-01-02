@@ -266,3 +266,64 @@
     households: {one: *home, two: {<<: *home, members: [d, e, f, baby]}}
   # 3.111(D): B can care, E studies. 0 x $750 = $0 and 12 x $750 = $9,000.
   output: {co_ccap_subsidy: [0.0000, 9000.0000]}
+
+- name: Another home reports a parent beside a teen with an own-child count
+  period: 2026
+  input:
+    <<: *teens
+    people: &counted_teen
+      <<: *two_teens
+      b: *teen_parent
+      d: &reported_parent {<<: *adult, is_parent: true}
+      e: *teen
+  # 3.111(H), (J)(1): ($48,000 + $14,400) / 12 = $5,200 exceeds
+  # Denver's 225% x $27,320 / 12 even after October's increase.
+  # Home two excludes the sibling's pay. $48,000 / 12 = $4,000.
+  # 3.124(P): $12,000 - 9 x $289 - 3 x $281 = $8,556.
+  output: &above_limit
+    co_ccap_countable_income: {2026-01: [5200.0000, 4000.0000]}
+    co_ccap_subsidy: [0.0000, 8556.0000]
+
+- name: Another home reports a nonparent beside a teen named by parent ID
+  period: 2026
+  input:
+    <<: *teens
+    people: &named_teen
+      <<: *counted_teen
+      b: &named {<<: *teen, person_id: 2}
+      c: &names_teen {<<: *young, parent_1_id: 2}
+      d: &nonparent {<<: *adult, is_parent: false}
+  # 3.111(J)(1): the ID establishes the same parenthood and $5,200
+  # monthly income as the count above. Home two still pays $3,444 in fees.
+  output: *above_limit
+
+- name: Another home reports a nonparent beside a teen with a count below the limit
+  period: 2026
+  input:
+    <<: *teens
+    people:
+      <<: *counted_teen
+      a: &lower_profit {<<: *adult, partnership_income: 16_800}
+      b: {<<: *teen_parent, employment_income: 4_800}
+      c: {<<: *young, pre_subsidy_childcare_expenses: 6_000}
+      d: *nonparent
+  # 3.111(J)(1), 3.124(P): ($16,800 + $4,800) / 12 = $1,800.
+  # $6,000 - 12 x (1% x $1,800) = $5,784. Home two still gets
+  # $12,000 - $3,444 = $8,556 on $4,000 a month.
+  output: &below_limit
+    co_ccap_countable_income: {2026-01: [1800.0000, 4000.0000]}
+    co_ccap_subsidy: [5784.0000, 8556.0000]
+
+- name: Another home reports a parent beside a teen named by ID below the limit
+  period: 2026
+  input:
+    <<: *teens
+    people:
+      <<: *named_teen
+      a: *lower_profit
+      b: {<<: *named, employment_income: 4_800}
+      c: {<<: *names_teen, pre_subsidy_childcare_expenses: 6_000}
+      d: *reported_parent
+  # 3.111(J)(1): the ID also counts $400 monthly wages. The same
+  # $18 monthly fee leaves $5,784, with home two unchanged.
+  output: *below_limit

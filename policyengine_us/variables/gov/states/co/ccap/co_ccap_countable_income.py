@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.age.age_in_month import (
     each_age_in_month,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    identified_parent,
+)
 
 
 class co_ccap_countable_income(Variable):
@@ -25,7 +28,7 @@ class co_ccap_countable_income(Variable):
         if period.start.year >= 2026:
             person = spm_unit.members
             child = each_age_in_month(person, period) < 18
-            exclude = child & ~person("is_parent", period.this_year)
+            exclude = child & ~identified_parent(person, period.this_year)
             earnings = add(person, period, ccap.activity.earned_income_sources)
             earnings = earnings + person("co_ccap_partnership_income", period)
             income = income - spm_unit.sum(where(exclude, earnings, 0))
