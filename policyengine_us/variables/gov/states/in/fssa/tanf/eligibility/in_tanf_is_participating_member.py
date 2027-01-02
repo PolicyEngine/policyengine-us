@@ -60,6 +60,12 @@ def five_year_barred(person, period, parameters):
     # FSSA 2402.20.05.05: an exempt status goes on after the change to permanent
     # residence. A year entered only for other homes reads as CITIZEN here.
     resident = status == statuses.LEGAL_PERMANENT_RESIDENT
+    # Pub. L. 118-42, div. G, § 209(f)(3) removed the Medicaid-only
+    # limit. Check coverage in the benefit month, not the year of entry.
+    compact_covered = (
+        "COFA_RESIDENT"
+        in parameters(period).gov.dhs.immigration.qualified_noncitizen_status
+    )
     simulation = person.simulation
     # Read each input directly. An enum entry in another home can mask
     # the conversion from the string input for the same year.
@@ -69,7 +75,8 @@ def five_year_barred(person, period, parameters):
             if prior.start < year.start:
                 earlier = person(name, prior)
                 exempt |= resident & (
-                    _exempt_status(earlier) | (earlier == statuses.COFA_RESIDENT)
+                    _exempt_status(earlier)
+                    | (compact_covered & (earlier == statuses.COFA_RESIDENT))
                 )
     return in_first_years & ~exempt
 

@@ -59,6 +59,9 @@
       b: {<<: *high, state_code: IN}
       a: {<<: *low, state_code: IN}
   output:
+    # At 25 - 13 = 12, no income is deemed: $513 - $0 = $513.
+    # FSSA 3450.45.05: max(0, $513 - ($1,000 - $90 - $248)) = $0,
+    # then $513 - ($600 - $90 - $248) = $251.
     in_tanf: [513.0000, 0.0000, 251.0000]
 
 - name: Recent residents with refugee status entered as a string beside residents with prior parole
@@ -95,6 +98,8 @@
       d: {<<: *waiting, state_code: IN}
       a: {<<: *exempt, state_code: IN}
   output:
+    # FSSA 2402.20.05.05: after 2 < 5 years, prior parole leaves
+    # zero eligible members ($0). Former refugees get $513 - $0 = $513.
     in_tanf: [0.0000, 513.0000]
 
 - name: A niece names two absent parents beside a child living with a parent
@@ -136,4 +141,84 @@
       b: {<<: *parents, state_code: IN}
       a: {<<: *relatives, state_code: IN}
   output:
+    # FSSA 3450.45.05: $409 - ($600 - $90 - $248) = $147 for the
+    # mother and child. For the aunt and niece, $409 - ($620 - $90 - $248) = $127.
     in_tanf: [147.0000, 127.0000]
+
+- name: Earlier Compact residence alone cannot lift the five-year bar in 2023
+  period: 2023
+  input:
+    <<: *residents
+    people:
+      a: &compact_string {age: 31, immigration_status_str: {2022: COFA_RESIDENT}, immigration_status: {2023: LEGAL_PERMANENT_RESIDENT}, years_since_us_entry: 2}
+      b: {<<: *compact_string, age: 6}
+      c: {<<: *compact_string, age: 8}
+      d: &compact_direct {age: 31, immigration_status: {2022: COFA_RESIDENT, 2023: LEGAL_PERMANENT_RESIDENT}, years_since_us_entry: 2}
+      e: {<<: *compact_direct, age: 6}
+      f: {<<: *compact_direct, age: 8}
+  output:
+    # Pub. L. 118-42, div. G, § 209(f)(3) has not taken effect.
+    # Both families have 2 < 5 years and no exempt member: 12 x $0 = $0.
+    in_tanf: [0.0000, 0.0000]
+
+- name: February 2024 precedes Compact coverage for recent permanent residents
+  period: 2024-02
+  input: &compact_transition
+    <<: *residents
+    people:
+      a: &adjusted_string {age: {2024: 31}, immigration_status_str: {2023: COFA_RESIDENT}, immigration_status: {2024: LEGAL_PERMANENT_RESIDENT}, years_since_us_entry: {2024: 2}}
+      b: {<<: *adjusted_string, age: {2024: 6}}
+      c: {<<: *adjusted_string, age: {2024: 8}}
+      d: &adjusted_direct {age: {2024: 31}, immigration_status: {2023: COFA_RESIDENT, 2024: LEGAL_PERMANENT_RESIDENT}, years_since_us_entry: {2024: 2}}
+      e: {<<: *adjusted_direct, age: {2024: 6}}
+      f: {<<: *adjusted_direct, age: {2024: 8}}
+    households:
+      a: {<<: *exempt, state_code: {2024: IN}}
+      d: {<<: *waiting, state_code: {2024: IN}}
+  output:
+    # Before March 9, 2024, both families are barred: 0 participants, $0.
+    in_tanf: [0.0000, 0.0000]
+
+- name: April 2024 covers earlier Compact residence entered either way
+  period: 2024-04
+  input: *compact_transition
+  output:
+    # Pub. L. 118-42, div. G, § 209(f)(3) and FSSA 2402.20.05.05.
+    # For each family of three, FSSA 3050.10.00 gives $320 - $0 = $320.
+    in_tanf: [320.0000, 320.0000]
+
+- name: An 11-year-old sibling beside a child naming a 22-year-old adoptive parent
+  period: 2026-01
+  input:
+    people:
+      m: *mother
+      s: &working {<<: *step, tanf_gross_earned_income: 1_000}
+      g: &adult_child {<<: *grown, age: 22, person_id: 3}
+      c: {age: 11}
+      d: *older
+      m2: *mother
+      s2: *working
+      g2: *adult_child
+      c2: {age: 11, parent_1_id: 3}
+      d2: *older
+    marital_units:
+      a: {members: [m, s]}
+      b: {members: [m2, s2]}
+      g: {members: [g]}
+      c: {members: [c]}
+      d: {members: [d]}
+      g2: {members: [g2]}
+      c2: {members: [c2]}
+      d2: {members: [d2]}
+    tax_units: &linked_units
+      a: *low
+      b: *high
+    spm_units: *linked_units
+    households:
+      a: {<<: *low, state_code: IN}
+      b: {<<: *high, state_code: IN}
+  output:
+    # FSSA 3450.45.05: for siblings, $1,000 - $90 - $248 = $662.
+    # The named adoptive parent's stepfather is a grandparent to the
+    # 11-year-old, so none of his earnings are deemed to that child.
+    in_tanf_unearned_income: [662.0000, 0.0000]
