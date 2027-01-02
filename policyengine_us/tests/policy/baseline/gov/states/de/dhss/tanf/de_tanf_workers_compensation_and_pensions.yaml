@@ -486,7 +486,8 @@
     spm_units: {u1: *u1, u2: *u2}
     households: {h1: *h1, h2: *h2}
   output:
-    # Only January pays 338. In every other cell 24,000 / 12 exceeds 405.
+    # Only January pays 338. Both 24,000 / 11 for the first parent and
+    # 24,000 / 12 for the second exceed 405 in the remaining months.
     de_tanf: [338, 0]
 
 - name: The two families with a January zero in reverse order
@@ -577,11 +578,12 @@
       parent: {<<: *zero, person_id: 1}
       spouse: *pension
   output:
-    # January uses the entered zero. February counts 24,000 / 12.
-    # Both months include 15,000 / 12 - 997.50 for the other adult.
+    # January uses the entered zero. February counts (24,000 - 0) / 11
+    # = 2,181.82. DSSM 4005.3 deems 15,000 / 12 - 997.50 = 252.50
+    # in both months. Neither child receives any income.
     de_tanf_gross_unearned_income:
       2026-01: [0.0000, 252.5000, 0.0000, 0.0000]
-      2026-02: [2_000.0000, 252.5000, 0.0000, 0.0000]
+      2026-02: [2_181.8200, 252.5000, 0.0000, 0.0000]
 
 - name: A grown child paired with the mother is not a stepparent
   keywords: &repair [delaware_parent_payments]
