@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import in_k12_school
 
 
 class snap_attends_secondary_school(Variable):
@@ -41,7 +42,8 @@ class snap_excluded_child_earner(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.usda.snap.income
         age = person("age_in_month", period)
-        is_in_k12_school = person("is_in_k12_school", period)
+        # Somebody without an entry keeps the default, whoever else has one.
+        is_in_k12_school = in_k12_school(person, period)
         secondary = person("is_in_secondary_school", period.this_year)
         confirmed = person("snap_attends_secondary_school", period.this_year)
         in_school = is_in_k12_school | (secondary & confirmed)

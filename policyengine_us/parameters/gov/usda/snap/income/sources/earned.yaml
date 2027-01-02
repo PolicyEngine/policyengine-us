@@ -5,6 +5,7 @@ values:
     - employment_income
     # Rent is already net of expenses.
     - snap_earned_rental_income
+    - snap_counted_farm_profit
     # Self-employment income after the expense deduction is computed at the
     # SPM unit level and attributed to members in snap_earned_income and
     # snap_gross_test_income.

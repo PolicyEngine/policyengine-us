@@ -147,6 +147,8 @@ class snap_counts_pay_by_month(Variable):
             pay = where(wages, salary, annual_wages / MONTHS_IN_YEAR) + where(
                 benefits, unemployment, annual_benefits / MONTHS_IN_YEAR
             )
+            # A month with farm profit isn't a month without income.
+            pay = pay + person("snap_counted_farm_profit", month)
             adult = counted & (person("age_in_month", month) >= 18)
             eligible &= spm_unit.sum(adult * pay) > 0
         sources = parameters(period).gov.usda.snap.income.sources.unearned_spm_unit

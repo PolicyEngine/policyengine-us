@@ -1,4 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.snap.income.snap_counted_farm_profit import (
+    left_blank,
+    qualifying_farm_loss,
+)
+from policyengine_us.variables.gov.usda.snap.income.snap_earned_income_person import (
+    counted_earned_sources,
+)
 from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
     KEEP_CENTS,
     ROUND_TO_CENTS,
@@ -9,10 +16,29 @@ from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import
 )
 
 
-def counted_earned_income(spm_unit, period, share, rounding):
+def counted_earned_income(spm_unit, period, parameters, share, rounding):
     """Monthly earned income at each member's counted `share`."""
     person = spm_unit.members
-    employment = person("snap_earned_income_person", period)
+    name = "snap_earned_income_person"
+    employment = person(name, period)
+    farm_profit = np.zeros_like(employment)
+    # The list of SNAP's earned sources starts in 2009. In an earlier month, only a
+    # total that was entered gets this far, and it counts as entered.
+    has_sources = period.start.year >= 2009
+    if has_sources and np.any(person("snap_counted_farm_profit", period) > 0):
+        wages, farm_profit = counted_earned_sources(person, period, parameters)
+        calculated = (wages + farm_profit).astype(np.float32)
+        # In a home with farm profit, somebody else's entered total doesn't take away a
+        # person's own earnings.
+        has_farm = spm_unit.project(spm_unit.any(farm_profit > 0))
+        blank = has_farm & left_blank(person, name, period)
+        person_total = where(blank, calculated, employment)
+        # A total that was entered directly keeps its amount, so only an exact match
+        # with the sum of the two parts is the model's own calculation. To the cent, an
+        # entered $1,000 would match parts of $500 and $499.996, which drop to $999.
+        has_farm_part = (farm_profit != 0) & (person_total == calculated)
+        employment = where(has_farm_part, wages, person_total)
+        farm_profit = where(has_farm_part, farm_profit, 0)
     # Self-employment income net of the expense deduction is computed
     # at the SPM unit level; attribute it to members in proportion to
     # their gross self-employment income. Gross amounts are floored at
@@ -59,12 +85,29 @@ def counted_earned_income(spm_unit, period, share, rounding):
             )
         ),
     )
+    # Qualifying farm losses are offset first against other self-employment income
+    # (7 CFR 273.11(a)(2)(ii)(A)). The household's losses reduce each member's farm
+    # profit in proportion. Losses beyond the farm profit, and the offset against
+    # other income, aren't modeled yet (#9673).
+    counted_farm = counted_part(farm_profit, share, person_each_income)
+    loss = counted_part(qualifying_farm_loss(person, period), share, person_each_income)
+    unit_farm = spm_unit.sum(counted_farm)
+    unit_loss = spm_unit.sum(loss)
+    has_offset = spm_unit.project((unit_farm > 0) & (unit_loss > 0))
+    profit_left = max_(unit_farm - unit_loss, 0) / where(unit_farm > 0, unit_farm, 1)
+    counted_farm = where(
+        has_offset, counted_farm * spm_unit.project(profit_left), counted_farm
+    )
+    # Where each amount rounds, a person's wages and farm profit round apart.
     total = (
         spm_unit.sum(
             round_snap_amount(
                 counted_part(employment, share, person_each_income),
                 person_each_income,
                 is_counted_whole,
+            )
+            + round_snap_amount(
+                counted_farm, person_each_income, is_counted_whole & ~has_offset
             )
         )
         + counted_self_employment
@@ -77,9 +120,14 @@ class snap_earned_income(Variable):
     entity = SPMUnit
     definition_period = MONTH
     label = "SNAP earned income"
-    documentation = "Earned income for calculating the SNAP earned income deduction"
+    documentation = (
+        "Earned income for calculating the SNAP earned income deduction. The model "
+        "lists its sources from 2009, so an earlier month needs an entry of "
+        "snap_earned_income_person for each person with earnings."
+    )
     reference = (
         "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(b)(1)",
+        "https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(a)(2)(ii)",
         "https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)",
         "https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(e)(1)(ii)",
     )
@@ -88,4 +136,4 @@ class snap_earned_income(Variable):
     def formula(spm_unit, period, parameters):
         share = spm_unit.members("snap_income_counted_share", period)
         rounding = snap_rounding(spm_unit, period, parameters)
-        return counted_earned_income(spm_unit, period, share, rounding)
+        return counted_earned_income(spm_unit, period, parameters, share, rounding)
