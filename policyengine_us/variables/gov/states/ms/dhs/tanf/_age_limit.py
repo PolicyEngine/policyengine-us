@@ -62,8 +62,9 @@ def is_under_age_limit(person, period, limit, *, child_support=False):
     """Whether a person is under an age limit on at least one day of the month.
 
     A person who reaches the limit during the year is under it through the
-    birthday month unless already at the limit on its first day. Keep
-    the separate child support comparison on its existing monthly basis.
+    birthday month unless already at the limit on its first day. The
+    child support comparison counts the whole birthday month, and reads it from
+    the exact date if no month is entered.
     """
     year = period.this_year
     entered = has_monthly_age(person, period)
