@@ -77,7 +77,12 @@ class ca_oc_general_relief_countable_vehicle_value(Variable):
                 & (value_year > equity_year)
                 & (
                     (~has_loan & (~current_single | (exempt_equity == 0)))
-                    | ((vehicles > 1) & ~has_exemption)
+                    # Without a count, an exclusion from an earlier year
+                    # belongs to the earlier equity. Keep both.
+                    | (
+                        ((vehicles > 1) | (~one_vehicle & (exempt_equity >= 0)))
+                        & ~has_exemption
+                    )
                 )
             )
 

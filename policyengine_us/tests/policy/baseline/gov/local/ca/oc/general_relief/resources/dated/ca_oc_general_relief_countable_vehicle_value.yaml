@@ -279,3 +279,48 @@
     # while 5,400 - 4,500 = 900 qualifies for 12 x 355.
     ca_oc_general_relief_countable_vehicle_value: [0.0000, 5400.0000, 2200.0000, 900.0000]
     ca_oc_general_relief: [4260.0000, 0.0000, 0.0000, 4260.0000]
+
+- name: Earlier exclusion with current loans and missing or explicit counts
+  period: 2026
+  input:
+    people: {a: *adult, b: *adult, c: *adult, d: *adult}
+    tax_units: *four
+    marital_units: *four
+    spm_units:
+      a: &prior_full {<<: *ua, ca_oc_general_relief_exempt_vehicle_equity: {2025: 2000}}
+      b: {<<: *prior_full, members: [b]}
+      c: {members: [c], ca_tanf: 0, ca_oc_general_relief_exempt_vehicle_equity: {2025: 2200}}
+      d: {members: [d], ca_tanf: 0, ca_oc_general_relief_exempt_vehicle_equity: {2025: 2200, 2026: 1800}}
+    households:
+      a: &uncounted {members: [a], in_oc: true, household_vehicles_value: {2026: 6300}, household_vehicles_debt: {2026: 2600}, household_vehicles_equity: {2025: 2000}}
+      b: {<<: *uncounted, members: [b], household_vehicles_owned: {2026: 1}}
+      c: &prior_split {members: [c], in_oc: true, household_vehicles_value: {2026: 6000}, household_vehicles_debt: {2026: 2800}, household_vehicles_equity: {2025: 4200}}
+      d: {<<: *prior_split, members: [d], household_vehicles_owned: {2026: 2}}
+  output:
+    # Section 60.4.c excludes 6,300 - 2,600 = 3,700 in full. The prior
+    # 2,000 - 2,000 also leaves zero, so both receive 12 x 355 = 4,260.
+    # Without a split keep 4,200 - 2,200 = 2,000. With it, 6,000 - 2,800
+    # - 1,800 = 1,400. Both exceed the section 60.2.a limit of 1,000.
+    ca_oc_general_relief_countable_vehicle_value: [0.0000, 0.0000, 2000.0000, 1400.0000]
+    ca_oc_general_relief: [4260.0000, 4260.0000, 0.0000, 0.0000]
+
+- name: Earlier exclusion before another home's count
+  period: 2026
+  input:
+    <<: *neighbors
+    spm_units: {a: *prior_full, b: *ub}
+    households:
+      a: *uncounted
+      b: &count_only {members: [b], in_oc: true, household_vehicles_owned: {2026: 1}}
+  # 2,000 - 2,000 = 0 agrees with excluding 3,700 under section 60.4.c.
+  # The neighbor reports no value. Each receives 12 x 355 = 4,260.
+  output: *both_eligible
+
+- name: Earlier exclusion after another home's count
+  period: 2026
+  input:
+    <<: *reversed
+    spm_units: {b: *ub, a: *prior_full}
+    households: {b: *count_only, a: *uncounted}
+  # Reversing the order leaves both at zero countable and 12 x 355.
+  output: *both_eligible
