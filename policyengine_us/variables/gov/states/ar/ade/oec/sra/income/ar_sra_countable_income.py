@@ -60,7 +60,21 @@ def _excluded_adult(person, period, parameters):
     grandparent = linked_child_count(person, year, raises) > 0
     both_known = ~person.spm_unit.any(child & ((first < 0) | (second < 0)))
     count_known = reported(person, "own_children_in_household", year)
-    return adult & identified & ~raises & (grandparent | both_known | count_known)
+    # The state application defines the family as the adults and children
+    # in the same house and lets the family list its members. A dependent
+    # student on the parents' return stays in it.
+    own_student = (
+        person("is_tax_unit_dependent", year)
+        & person("is_full_time_college_student", year)
+        & person.tax_unit.any(raises)
+    )
+    return (
+        adult
+        & identified
+        & ~raises
+        & ~own_student
+        & (grandparent | both_known | count_known)
+    )
 
 
 def sra_adult(person, period, parameters):
