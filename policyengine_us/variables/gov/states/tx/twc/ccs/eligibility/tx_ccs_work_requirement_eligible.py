@@ -72,25 +72,51 @@ def ruled_out_for_all_children(person, year, child, first, second, linked):
     return excluded
 
 
-def parent_by_count(person, year, child):
+def parent_by_count(person, period, child, linked, first, second):
     # The count covers the whole home, including grown children. Only
     # infer a parent if the count requires a child in this CCS family.
+    year = period.this_year
     count = person("own_children_in_household", year)
     if not np.any(count > 0):
         return person.filled_array(False)
     age = person("age", year)
     unit = person.spm_unit.reference_entity.members_entity_id
-    open_slot = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
+    parent_1 = person("parent_1_id", year)
+    parent_2 = person("parent_2_id", year)
+    open_slot = (parent_1 == 0) | (parent_2 == 0)
+    person_id = person("person_id", year)
+    eligible = person("tx_ccs_eligible_child", period)
+    index = np.arange(person.count)
+    linked_outside = person.filled_array(False)
+    possible_grown = np.zeros(person.count, dtype=int)
     outside = np.zeros(person.count, dtype=int)
     available = np.zeros(person.count, dtype=int)
     for member in household_member_indices(person):
-        younger = (member >= 0) & (age - age[member] >= PARENT_AGE_GAP)
-        in_family = child[member] & (unit[member] == unit)
-        outside += younger & ~in_family
+        gap = age - age[member]
+        younger = (member >= 0) & (gap >= PARENT_AGE_GAP)
+        same_unit = (member >= 0) & (unit[member] == unit)
+        in_family = child[member] & same_unit
+        named = (first[member] == index) | (second[member] == index)
+        linked_outside |= same_unit & eligible[member] & ~in_family & named
+        # Two distinct IDs can rule out this adult even for absent parents.
+        possible = (
+            open_slot[member]
+            | (parent_1[member] == parent_2[member])
+            | (parent_1[member] == person_id)
+            | (parent_2[member] == person_id)
+        )
+        # An adoptive or step-parent can be only eleven years older.
+        grown = same_unit & linked[member] & (gap >= 11) & possible
+        possible_grown += grown & ~named & ~in_family
+        outside += ~in_family & possible & (younger | grown)
         available += younger & in_family & open_slot[member]
+    # When the missing link could be to either generation, retain a
+    # parent already named by another eligible child in this unit.
+    required = outside - where(linked_outside, possible_grown, 0)
     return (
         (count > linked_child_count(person, year))
-        & (count > outside)
+        & (count > required)
+        & (available > 0)
         & (count <= outside + available)
     )
 
@@ -103,11 +129,11 @@ class tx_ccs_work_requirement_eligible(Variable):
         "Enter parent_1_id and parent_2_id for the child and for a parent "
         "living with a grandparent, using each parent's person_id. Without "
         "links ruling them out, grandparents who file still count. "
-        "The own-child count considers household members at least 12 years "
-        "younger, including grown children and children outside care. "
-        "If an adoptive or step-grandparent is less than 12 years older "
-        "than the grown parent, enter the grandparent's person_id as "
-        "parent_1_id on the grown parent to avoid counting a second parent. "
+        "The own-child count considers possible children at least 12 years "
+        "younger, or 11 years for a named parent of a child in care. "
+        "When either generation could explain the count, an adult named "
+        "by another eligible child still counts. Enter the missing parent "
+        "ID on the grown parent or on the child in care to resolve this. "
         "In Dallas in 2026, a working mother in her mother's home and a couple "
         "with is_part_time_college_student can each receive $5,563.10 a year. "
         "Two grandparents' hours no longer qualify their dependent daughter "
@@ -147,7 +173,11 @@ class tx_ccs_work_requirement_eligible(Variable):
         )
         filer = ccs_head_or_spouse(person, year) & ~excluded
         known = filer | linked
-        counted = parent_by_count(person, year, care_child) & ~excluded & ~known
+        counted = (
+            parent_by_count(person, period, care_child, linked, first, second)
+            & ~excluded
+            & ~known
+        )
         # Preserve the fallback if more than one adult could fill the slot.
         second_parent = (
             counted
