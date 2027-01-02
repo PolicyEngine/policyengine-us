@@ -304,6 +304,8 @@
       owned: {members: [homeowner, partner], state_code: NY}
   output:
     # Older error retained: $6,000 / 12 = $500 bars both returns.
-    # By law only the tenant fails. At stipulated household income of
-    # $12,000 the owner gets min(($2,000 - $720) / 2, $53) = $53.
+    # The household income is set to $12,000 by hand only to isolate the
+    # rent limit. With that income only the tenant fails, and the owner gets
+    # min(($2,000 - $720) / 2, $53) = $53. With the wages shown, $42,000, the
+    # lawful credit is $0.
     ny_real_property_tax_credit: [0.0000, 0.0000]

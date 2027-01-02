@@ -82,7 +82,9 @@ class ny_real_property_tax_credit_potential(Variable):
         # Qualifying real property taxes stay with the tax unit in every year:
         # 606(e)(1)(E) lets a qualified taxpayer include them "only to the
         # extent that such taxpayer or the spouse of such taxpayer ... owns or
-        # has owned the residence and paid such taxes".
+        # has owned the residence and paid such taxes". The model counts taxes
+        # paid by the head and by a jointly filing spouse. Taxes paid by a
+        # spouse on a separate return are left out.
         taxes = person("real_estate_taxes", period).astype(np.float64)
         real_estate_tax = (
             tax_unit.sum(where(property_claimant, np.round(taxes * 100), 0)) / 100
