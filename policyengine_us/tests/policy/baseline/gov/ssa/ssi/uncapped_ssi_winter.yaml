@@ -114,3 +114,120 @@
     # January start: 12 x 943 - 3 x (485 - 85)/2 - (685 - 85)/2.
     # February start: 11 x 943 - (685 - 85)/2 (final wages).
     ssi: [10416.0000, 10416.0000, 10073.0000]
+
+- name: Winter history with retirement income entered this year only
+  period: 2024
+  input:
+    people:
+      a: &retired
+        age: 70
+        social_security_retirement: 6000
+        employment_income: 2400
+        monthly_employment_income: {<<: *late, 2023-11: 0, 2023-12: 0, 2024-06: 800, 2024-07: 800, 2024-08: 800, 2024-11: 0}
+    households: *ks
+  output:
+    # 943 - (6000/12 - 20) = 463. The $20 exclusion is already used.
+    ssi: 4453.5000 # 12 x 463 - 3 x (800 - 65)/2
+
+- name: Winter history with retirement income entered both years
+  period: 2024
+  input:
+    people:
+      a:
+        <<: *retired
+        social_security_retirement: {2023: 6000, 2024: 6000}
+    households: *ks
+  output:
+    ssi: 4453.5000 # 12 x (943 - 500 + 20) - 3 x (800 - 65)/2
+
+- name: Winter history in an unrelated home keeps its own wage dates
+  period: 2024
+  input:
+    people:
+      a: *retired
+      b:
+        age: 70
+        employment_income: 1400
+        monthly_employment_income: {<<: *late, 2023-11: 0, 2023-12: 0, 2024-11: 700, 2024-12: 700}
+    marital_units: &pair {one: {members: [a]}, two: {members: [b]}}
+    families: *pair
+    spm_units: *pair
+    tax_units: *pair
+    households: &separate
+      one: {members: [a], state_code: KS}
+      two: {members: [b], state_code: KS}
+  output:
+    # 12 x 463 - 3 x 367.50. Under 416.420 b's late checks affect 2025 only.
+    ssi: [4453.5000, 11316.0000] # b receives 12 x 943
+
+- name: Winter history with continuing business profit
+  period: 2024
+  input:
+    people:
+      a: &business
+        age: 70
+        employment_income: {2023: 970, 2024: 5820}
+        monthly_employment_income: {2023-11: 485, 2023-12: 485, 2024-01: 485, 2024-02: 485, 2024-03: 485, 2024-04: 485, 2024-05: 485, 2024-06: 485, 2024-07: 485, 2024-08: 485, 2024-09: 485, 2024-10: 485, 2024-11: 485, 2024-12: 485}
+        self_employment_income: 2400
+    households: *ks
+  output:
+    # Section 411(a)(11) leaves 2400 x 0.9235 / 12 = 184.70 per month.
+    ssi: 7807.8000 # 12 x (943 - (485 + 184.70 - 85)/2)
+
+- name: Winter history with zero prior business profit
+  period: 2024
+  input:
+    people:
+      a:
+        <<: *business
+        self_employment_income: {2023: 0, 2024: 2400}
+    households: *ks
+  output:
+    # Only ten budgets include 2400 x 0.9235 / 12 of profit.
+    ssi: 7992.5000 # 12 x (943 - (485 - 85)/2) - 10 x 184.70/2
+
+- name: Winter history with continuing blindness
+  period: 2024
+  input:
+    people:
+      a: &worker
+        age: {2023: 40, 2024: 41}
+        is_blind: true
+        employment_income: 7080
+        monthly_employment_income: {<<: *late, 2023-11: 0, 2023-12: 0, 2024-01: 885, 2024-02: 885, 2024-03: 885, 2024-04: 885, 2024-05: 885, 2024-06: 885, 2024-07: 885, 2024-08: 885, 2024-11: 0}
+    households: *ks
+  output:
+    ssi: 8116.0000 # 12 x 943 - 8 x (885 - 85)/2
+
+- name: Winter history with blindness starting in January
+  period: 2024
+  input:
+    people:
+      a:
+        <<: *worker
+        is_blind: {2023: false, 2024: true}
+    households: *ks
+  output:
+    # Under 416.420 January pay counts for January through March.
+    ssi: 7316.0000 # 12 x 943 - 10 x (885 - 85)/2
+
+- name: Winter history distinguishes missing and denied disability
+  period: 2024
+  input:
+    people:
+      a:
+        <<: *worker
+        is_blind: false
+        meets_ssi_disability_criteria: true
+      b:
+        <<: *worker
+        is_blind: false
+        meets_ssi_disability_criteria: {2023: false, 2024: true}
+    marital_units: *pair
+    families: *pair
+    spm_units: *pair
+    tax_units: *pair
+    households: *separate
+  output:
+    # 12 x 943 less (885 - 85)/2 eight times, ten with a January start.
+    ssi: [8116.0000, 7316.0000]

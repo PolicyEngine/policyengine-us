@@ -70,6 +70,19 @@ def payment_income(person, period, parameters, current, amount):
                 person("ssi_unearned_income", prior)
                 != person("total_unemployment_compensation", prior)
             )
+            | (
+                person("ssi_unearned_income", year)
+                != person("total_unemployment_compensation", year)
+            )
+            | (
+                (
+                    person("ssi_earned_income", year)
+                    - person("employment_income", year)
+                    > 0
+                )
+                & (other_earnings == 0)
+                & ~reported(person, "self_employment_income", prior)
+            )
         )
         history &= ~incomplete
     dated = monthly & history
@@ -145,10 +158,21 @@ def payment_income(person, period, parameters, current, amount):
             & (income < parameters(month).gov.ssa.ssi.amount.individual)
         )
         if np.any(reported(person, "age", prior)):
-            eligible &= ~reported(person, "age", prior) | (
-                person("is_ssi_aged_blind_disabled", prior)
-                & ssi_age_reached(person, month, parameters)
-                & ~ssi_payment_deferred(person, month, parameters)
+            continuing_status = (
+                ~reported(person, "is_blind", prior) & person("is_blind", year)
+            ) | (
+                ~reported(person, "meets_ssi_disability_criteria", prior)
+                & ~reported(person, "is_ssi_disabled", prior)
+                & person("is_ssi_disabled", year)
+            )
+            eligible &= (
+                ~reported(person, "age", prior)
+                | continuing_status
+                | (
+                    person("is_ssi_aged_blind_disabled", prior)
+                    & ssi_age_reached(person, month, parameters)
+                    & ~ssi_payment_deferred(person, month, parameters)
+                )
             )
         return income, eligible
 
