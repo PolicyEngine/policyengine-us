@@ -179,3 +179,34 @@
     il_aabd: {2026-01: 100}
   output:
     cbo_household_means_tested_transfers: 100
+
+- name: Illinois cash regression for the 2022 SPM list
+  period: 2022
+  input: {<<: *isolated, il_aabd: {2022-01: 100}}
+  output:
+    # January's reported $100 plus eleven months at zero, counted once.
+    spm_unit_benefits: 100.0000
+    spm_unit_net_income: 100.0000
+
+- name: Illinois cash regression for the 2024 CBO list
+  period: 2024
+  input:
+    age: 30
+    state_code: IL
+    medicaid: 0
+    chip: 0
+    snap: 0
+    housing_assistance: 0
+    ssi: 0
+    tanf: 0
+    free_school_meals: 0
+    reduced_price_school_meals: 0
+    spm_unit_energy_subsidy: 0
+    general_assistance: 0
+    part_d_lis: 0
+    wic: 0
+    msp_cost: 0
+    il_aabd: {2024-01: 100}
+  output:
+    # January's reported $100 is the only transfer in the year.
+    cbo_household_means_tested_transfers: 100.0000
