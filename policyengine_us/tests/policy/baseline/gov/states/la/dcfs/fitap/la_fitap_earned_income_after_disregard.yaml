@@ -99,7 +99,8 @@
     households:
       family: &family_home {<<: *family, state_code: LA}
       other: &other_home {<<: *alone, state_code: LA}
-  # LAC 67:III.1229(A)(2), (C). At 18, 15,000 / 12 - 120 - 900 = 230.
+  # The model keeps counting earnings from age 18, as before.
+  # LAC 67:III.1229(A)(2) names no age. Under (C), 15,000 / 12 - 120 - 900 = 230.
   # B-641-1. 12 * (484 - 2,760 / 12 - 230) = 288. No child next door.
   output:
     la_fitap_earned_income_after_disregard:
@@ -118,8 +119,33 @@
     tax_units: &other_first {other: *alone, family: *family}
     spm_units: *other_first
     households: {other: *other_home, family: *family_home}
-  # Same rule in reverse order. 1,250 - 120 - 900 = 230, 12 * (484 - 230 - 230) = 288.
+  # The model keeps counting earnings from age 18, as before.
+  # LAC 67:III.1229(A)(2) names no age. 1,250 - 120 - 900 = 230.
+  # In reverse order, 12 * (484 - 230 - 230) = 288.
   output:
     la_fitap_earned_income_after_disregard:
       2026-01: [0.0000, 0.0000, 230.0000, 0.0000]
     la_fitap: [0.0000, 288.0000]
+
+- name: Part-time secondary pupil reports wages
+  period: 2026
+  input: &school
+    people: &students
+      parent: {age: 40}
+      pupil: &working {age: 17, is_in_secondary_school: true, is_full_time_student: false, employment_income_before_lsr: 15_000}
+      child: {age: 8}
+    households:
+      home: {members: [parent, pupil, child], state_code: LA}
+  # B-620-9 requires full-time study. LAC 67:III.1229(C) and (D) give
+  # 15,000 / 12 - 120 - 900 = 230 counted, then 12 * (484 - 230) = 3,048.
+  output: {la_fitap: 3_048.0000}
+
+- name: Full-time secondary pupil reports wages
+  period: 2026
+  input:
+    <<: *school
+    people:
+      <<: *students
+      pupil: {<<: *working, is_full_time_student: true}
+  # B-620-9 excludes these earnings. The full grant is 12 * 484 = 5,808.
+  output: {la_fitap: 5_808.0000}
