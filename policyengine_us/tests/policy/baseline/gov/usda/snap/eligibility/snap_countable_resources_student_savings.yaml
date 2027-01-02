@@ -310,3 +310,19 @@
   output:
     snap_countable_resources: {2026-01: 0.0000}
     snap: 3033
+
+# Arkansas SNAP Manual 1622.2 and 7 CFR 273.11(d). Both answers
+# identify the worker as carer and exclude the other parent's $6,000.
+# $12,000 x 80% / 12 = $800. Round 30% of ($800 - $209 or $217)
+# up to $178 or $175. 9 x ($546 - $178) + 3 x ($562 - $175) = $4,473.
+- name: Arkansas care claim with both answers on separate returns
+  period: 2026
+  input:
+    <<: *parents
+    people:
+      earner: {<<: *working_parent, bank_account_assets: 0, meets_snap_parent_exception: true}
+      saver: {<<: *spouse, bank_account_assets: 6000}
+      child: *child
+  output:
+    snap_countable_resources: {2026-01: 0.0000}
+    snap: 4473
