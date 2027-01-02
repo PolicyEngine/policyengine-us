@@ -27,7 +27,8 @@ class ut_fep_excluded(Variable):
         unit = person.spm_unit
         units = unit.reference_entity.members_entity_id
         linked = np.zeros(person.count, dtype=bool)
-        for index in co_resident_parent_indices(person, year):
+        indices = co_resident_parent_indices(person, year)
+        for index in indices:
             local = child & (index >= 0) & (units[index] == units)
             linked[index[local]] = True
 
@@ -38,10 +39,14 @@ class ut_fep_excluded(Variable):
         incomplete = unit.any(
             child & ((first == 0) | (second == 0) | (first == second))
         )
+        # A filled slot can name a nonresident. A positive count can
+        # still identify the only child, but a blank count cannot.
+        one_resident = (indices[0] >= 0) ^ (indices[1] >= 0)
+        absent = unit.any(child & one_resident) & (unit.sum(child) == 1)
         count = person("own_children_in_household", year)
         youngest = unit.min(where(child, np.inf, age))
         inferred = (
-            incomplete
+            (incomplete | absent)
             & (count > linked_child_count(person, year))
             & (age - youngest < PARENT_AGE_GAP)
             & (person.household.min(units) == person.household.max(units))
