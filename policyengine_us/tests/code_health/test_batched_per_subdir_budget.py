@@ -207,16 +207,19 @@ def test_other_paths_keep_the_stride(tmp_path, relative):
 def test_the_state_folder_under_another_name_is_one_batch(tmp_path, monkeypatch):
     monkeypatch.setattr(batched, "BASELINE_STATES", tmp_path)
     _write_cases(tmp_path / "ca/a.yaml", ["r1"])
-    root = tmp_path / "ca" / ".."
+    # A relative root: the batcher also looks for words in the folder's name.
+    monkeypatch.chdir(tmp_path)
+    root = Path("ca/..")
     batches = batched.split_into_batches(root, 1)
     assert batches == [[str(root)]]
     assert _shards(root, batches, 2) == [batches, []]
 
 
 @pytest.mark.parametrize("failing", (None, "bb"))
-@pytest.mark.parametrize("states", (True, False))
+# By time, bb runs in the second shard. By position it runs in the third.
+@pytest.mark.parametrize("states, bb_exits", ((True, [0, 1, 0]), (False, [0, 0, 1])))
 def test_the_command_runs_every_file_in_one_shard(
-    tmp_path, monkeypatch, states, failing
+    tmp_path, monkeypatch, states, bb_exits, failing
 ):
     if states:
         monkeypatch.setattr(batched, "BASELINE_STATES", tmp_path)
@@ -243,4 +246,4 @@ def test_the_command_runs_every_file_in_one_shard(
             batched.main()
         exits.append(stopped.value.code)
     assert sorted(ran) == batched.yaml_files(tmp_path)
-    assert sorted(exits) == ([0, 0, 0] if failing is None else [0, 0, 1])
+    assert exits == (bb_exits if failing else [0, 0, 0])
