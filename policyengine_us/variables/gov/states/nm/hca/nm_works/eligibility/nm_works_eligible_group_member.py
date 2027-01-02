@@ -25,7 +25,7 @@ def has_eligible_status(person, year, parameters):
 
 
 def parent_by_count(person, period):
-    # In a larger family both parents can identify every child by count.
+    # One or two adults can each identify all the children by count.
     child = person("nm_works_dependent_child_eligible", period) | (
         person("age_in_month", period) < 18
     )
@@ -33,7 +33,7 @@ def parent_by_count(person, period):
     own = person("own_children_in_household", period.this_year)
     all_children = ~child & (own == children) & (children > 1)
     return ((children == 1) & (own > 0)) | (
-        all_children & (person.spm_unit.sum(all_children) == 2)
+        all_children & (person.spm_unit.sum(all_children) <= 2)
     )
 
 
@@ -158,7 +158,7 @@ class nm_works_eligible_group_member(Variable):
         "nm_works_countable_income. A noncitizen with income beside a child's "
         "parent keeps the whole case roster unchanged while their relationship "
         "is unclear. An own-child count can identify a parent of one child "
-        "or two parents who each report all the children. Enter "
+        "or one or two adults who each report all the children. Enter "
         "parent_1_id and parent_2_id for the child, or "
         "nm_works_benefit_group_member for everybody in the home, to settle it."
     )
