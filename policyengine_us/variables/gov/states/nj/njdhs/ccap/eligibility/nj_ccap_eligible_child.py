@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nj.njdhs.ccap.eligibility.nj_ccap_activity_eligible import (
+    meets_activity_requirements,
+    use_earlier_estimate,
+)
 
 
 class nj_ccap_eligible_child(Variable):
@@ -9,6 +13,7 @@ class nj_ccap_eligible_child(Variable):
     defined_for = StateCode.NJ
     reference = (
         "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-15-5-2",
+        # PDF pages 20, 35-37
         "https://www.childcarenj.gov/ChildCareNJ/media/media_library/CCDF_State_Plan_for_New_Jersey_FFY25-27.pdf#page=20",
         "https://www.govinfo.gov/content/pkg/CFR-2025-title45-vol1/pdf/CFR-2025-title45-vol1-sec98-21.pdf#page=2",
         "https://acf.gov/sites/default/files/documents/occ/NJ-Accepted-ACF118-CCDF-FFY-2025-2027-Appendix.pdf#page=2",
@@ -49,4 +54,15 @@ class nj_ccap_eligible_child(Variable):
         protective = person("receives_or_needs_protective_services", period)
         foster = person("is_in_foster_care", period)
         categorical_eligible = age_eligible & (protective | foster)
-        return standard_eligible | categorical_eligible
+        eligible = standard_eligible | categorical_eligible
+        if period.start.year < 2024 and use_earlier_estimate(period):
+            return eligible
+        # A sibling cannot use another child's protection from reduced hours.
+        active = person("nj_ccap_child_in_active_authorization", period)
+        if active.any():
+            unit = person.spm_unit.reference_entity
+            protected_only = unit.any(active) & ~meets_activity_requirements(
+                unit, period, parameters
+            )
+            eligible = eligible & (active | ~unit.project(protected_only))
+        return eligible

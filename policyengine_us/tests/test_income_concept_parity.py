@@ -444,6 +444,10 @@ FORMULA_READS = {
     "co_tanf": OFFSET,
     "ct_tfa": INCOME_TEST,
     "dc_ossp": RECEIPT,
+    "dc_tanf": (
+        "checks only which families entered dc_tanf_work_sanction themselves "
+        "and adds no income"
+    ),
     "de_ssp": f"{SPLITS} and {RECEIPT}",
     "employer_payroll_tax_fixed_employer_cost_change": (
         "uses pay before the adjustment to solve for the wage change that "
@@ -592,6 +596,18 @@ RULED_READS = {
     # the helper for a household's own entries uses to find wages and gains.
     "ct_tfa": {
         "child_support_received",
+        "employment_income",
+        "employment_income_before_lsr",
+        "long_term_capital_gains",
+        "long_term_capital_gains_before_response",
+        "self_employment_income",
+        "self_employment_income_before_lsr",
+        "sstb_self_employment_income",
+        "sstb_self_employment_income_before_lsr",
+    },
+    # The names are in the table that the helper for a family's own entries
+    # uses to find wages and gains. The formula asks it only about the sanction.
+    "dc_tanf": {
         "employment_income",
         "employment_income_before_lsr",
         "long_term_capital_gains",
@@ -810,6 +826,9 @@ RULED_READS = {
 # reach, so a formula that starts to read by a computed name needs a reading
 # first.
 READS_BY_COMPUTED_NAME = {
+    # It asks who entered an answer on full-time study, by a name that the
+    # helper for a person's own entries takes as an argument.
+    "ak_atap",
     "ak_ssp",
     # Alabama tests gross income by reading each SSI source in annual cents.
     "al_ssp",
@@ -820,6 +839,8 @@ READS_BY_COMPUTED_NAME = {
     "co_tanf",
     # Its income parts come from the lists of cash aid income sources.
     "ct_tfa",
+    # The name is the work sanction, which it reads for each month entered.
+    "dc_tanf",
     "employer_payroll_tax_fixed_employer_cost_change",
     "free_school_meals",
     "hi_oss",

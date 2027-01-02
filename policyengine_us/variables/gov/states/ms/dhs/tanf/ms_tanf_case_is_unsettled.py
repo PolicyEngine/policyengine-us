@@ -8,6 +8,7 @@ from policyengine_us.variables.gov.states.ms.dhs.tanf._storage_error import (
 )
 from policyengine_us.variables.gov.states.ms.dhs.tanf._age_limit import (
     is_under_age_limit,
+    under_student_age_limit,
 )
 from policyengine_us.variables.gov.states.ms.dhs.tanf._child_support import (
     is_paid_child_support,
@@ -45,15 +46,43 @@ def child_support_is_open(person, period, parameters):
     is_entered_on_child, for_case, for_others = whom_child_support_can_be_for(
         person, period, in_case
     )
+    # An explicit allocation of the entire receipt to included children
+    # settles ownership even if the holder is under 21 (pp. 458, 482).
+    amount = person("child_support_for_beneficiary", year).astype(np.float64)
+    settled = np.zeros(person.count, dtype=bool)
+    if np.any(amount > 0):
+        holder = person("child_support_holder_id", year)
+        ids = person("person_id", year)
+        included = in_case & person("ms_tanf_meets_child_age_limit", period)
+        allocated = np.zeros(person.count, dtype=np.float64)
+        outside = np.zeros(person.count, dtype=bool)
+        for member in group_member_indices(person.spm_unit):
+            assigned = (
+                (member >= 0)
+                & (holder[member] == ids)
+                & (ids != 0)
+                & (amount[member] > 0)
+            )
+            outside |= assigned & ~included[member]
+            allocated += where(assigned, amount[member], 0)
+        receipts = person("child_support_received", year).astype(np.float64)
+        settled = (
+            for_case
+            & ~outside
+            & (allocated > 0)
+            & (np.rint(allocated * 100) == np.rint(receipts * 100))
+            & (person("child_support_retained", year) == 0)
+        )
     # Support entered on a person under 21 can be the person's own. So can support
     # entered on somebody's child of 21 or older who isn't a parent.
     first, second = co_resident_parent_indices(person, year)
-    can_be_own = is_under_age_limit(person, period, limit) | (
+    can_be_own = is_under_age_limit(person, period, limit, child_support=True) | (
         ((first >= 0) | (second >= 0)) & ~person("is_parent", year)
     )
     return (
         is_paid_child_support(person, period)
         & ~is_entered_on_child
+        & ~settled
         & (for_others | (~in_case & (can_be_own | ~for_case)))
     )
 
@@ -255,8 +284,8 @@ def stepparent_grants(person, period, parameters, related, belongs, step):
     p = parameters(period).gov.states.ms.dhs.tanf
     unit = person.spm_unit
     wages = person("tanf_gross_earned_income", period).astype(np.float64)
-    is_student = (
-        person("age_in_month", period) < p.income.deductions.student_disregard_age_limit
+    is_student = under_student_age_limit(
+        person, period, p.income.deductions.student_disregard_age_limit
     ) & person("ms_tanf_attends_school_at_least_half_time", period)
     is_entered = has_input_for_period(person.simulation, "ms_tanf_is_payee", period)
 
@@ -303,6 +332,13 @@ def stepparent_grants(person, period, parameters, related, belongs, step):
     # Preserve the earlier comparison for ambiguous minor spouses.
     loses_wages = unit.any(lawful_wages > revised_wages)
     exclude = (deemed == 0) & (loses_wages | ((revised < lawful) & (lawful < earlier)))
+    # A missing second id can mean a parent or a stepparent. Neither
+    # relationship permits disregarding the spouse's wages. When both
+    # budgets rule out aid, keep the trial budget even with a surplus.
+    student_spouse = step & is_student & (wages > 0)
+    if np.any(student_spouse):
+        as_parent = grant(belongs, where(step, wages, revised_wages), 0)
+        exclude |= unit.any(student_spouse) & (lawful == 0) & (as_parent == 0)
     nearer = np.abs(earlier - lawful) < np.abs(revised - lawful)
     return nearer & ~exclude, step & exclude
 
@@ -346,7 +382,24 @@ def split_couple(person, period, parameters):
     # parents_are_open already checks possible adult parents. A minor
     # spouse can also be the second parent when a child's id is blank.
     missing_id = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
-    incomplete = linked_child_count(person, year, under_18 & missing_id) > 0
+    incomplete_count = linked_child_count(person, year, under_18 & missing_id)
+    incomplete = incomplete_count > 0
+    # Each younger child names the other parent and leaves one ID open.
+    # For an only child retain the earlier assumption without a count.
+    limit = parameters(period).gov.states.ms.dhs.tanf.child_age_limit
+    age = person("age", year)
+    younger = unit.sum(age < limit)
+    own = person("own_children_in_household", year)
+    student_parent = (
+        incomplete[spouse]
+        & (age == limit)
+        & person("ms_tanf_attends_school_at_least_half_time", period)
+        & (
+            ((younger == 1) & ((own > 0) | ~person("is_tax_unit_dependent", year)))
+            | ((own == younger) & (incomplete_count[spouse] == younger))
+        )
+    )
+    step &= ~student_parent
     child_on_ssi = (
         linked_child_count(
             person, year, under_18 & person("ms_tanf_receives_ssi", period)

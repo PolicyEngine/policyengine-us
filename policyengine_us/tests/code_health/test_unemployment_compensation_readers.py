@@ -54,6 +54,10 @@ ALLOWED_PYTHON_FILES = {
     "variables/gov/states/wa/dcyf/eceap/wa_eceap_income_eligible.py": (
         "prior-year income record check"
     ),
+    # Checks whether a total leaves out an entry that it adds up.
+    "variables/gov/usda/_ssi_entries_of_others.py": (
+        "check of totals that somebody left blank"
+    ),
 }
 
 # A raw entry in a block list (`- unemployment_compensation`) or a flow list

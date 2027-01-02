@@ -422,3 +422,44 @@
     # $11,211 + 11 x $100 and $11,211 + 12 x $100.
     ca_tanf: [12311.0000, 12411.0000]
     ca_tanf_pregnancy_special_need: {2026: [1100.0000, 1200.0000], 2026-01: [0.0000, 100.0000]}
+
+- name: Dated pregnancy - month ten reported in October and November
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: &repeat
+        age: 26
+        is_pregnant: true
+        current_pregnancy_month: &months {2026-01: 1, 2026-02: 2, 2026-03: 3, 2026-04: 4, 2026-05: 5, 2026-06: 6, 2026-07: 7, 2026-08: 8, 2026-09: 9, 2026-10: 10, 2026-11: 10, 2026-12: 0}
+      child: *child
+  output:
+    # MPP 44-211.652 covers December after November's report.
+    # 9 * 930 + 3 * 947 + 12 * 100 = 12,411.
+    ca_tanf: 12411.0000
+    ca_tanf_pregnancy_special_need: {2026-12: 100.0000}
+
+- name: Dated pregnancy - November repeats ten beside a November zero
+  period: 2026
+  input: &two_terms
+    people:
+      a: *repeat
+      b: *child
+      c: &ended {<<: *repeat, current_pregnancy_month: {<<: *months, 2026-11: 0}}
+      d: *child
+    tax_units: *pair
+    spm_units: *pair
+    households: {first: *first, second: *second}
+  output:
+    # With no positive November report, 11,211 + 11 * 100 = 12,311.
+    ca_tanf: [12411.0000, 12311.0000]
+    ca_tanf_pregnancy_special_need: {2026-12: [100.0000, 0.0000]}
+
+- name: Dated pregnancy - November zero beside a repeated ten
+  period: 2026
+  input:
+    <<: *two_terms
+    people: {a: *ended, b: *child, c: *repeat, d: *child}
+  output:
+    ca_tanf: [12311.0000, 12411.0000]
+    ca_tanf_pregnancy_special_need: {2026-12: [0.0000, 100.0000]}

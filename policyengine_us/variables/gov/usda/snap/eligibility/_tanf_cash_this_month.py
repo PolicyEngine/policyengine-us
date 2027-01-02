@@ -4,6 +4,13 @@ from policyengine_us.variables.gov.hhs.tanf.cash._payment_decides import (
     _payment_decides,
 )
 
+# Each of these states works out its grant for its own list of members.
+TANF_CASE_MEMBER = {
+    "MO": "mo_tanf_is_assistance_unit_member",
+    "MS": "ms_tanf_is_assistance_unit_member",
+    "SD": "sd_tanf_is_assistance_unit_member",
+}
+
 
 def savings_by_person(person, period, parameters):
     """The savings that SNAP counts for each person, without the ones of SSI recipients."""

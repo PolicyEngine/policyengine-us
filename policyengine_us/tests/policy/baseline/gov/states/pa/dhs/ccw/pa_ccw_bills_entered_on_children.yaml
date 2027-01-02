@@ -1,0 +1,814 @@
+# Erie County centers, manual 305.4.1 and 55 Pa. Code 3042.92.
+# Annual charges, monthly caps of 48.70 * 20 and 32.18 * 20 in 2026.
+# Under 55 Pa. Code 3042.98, the weekly limit is round(36,000 * .07 / 52) = 48.
+# In January 2026 the May 2025 chart gives three people $36 from $34,445.01,
+# so min(36, 48) * 52 / 12 = 156. Before May 6, 2024 use 48 * 52 / 12 = 208.
+- name: Home A, only the children report charges.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &home
+    people: &people
+      mother: &mother
+        age: 30
+        employment_income: 36_000
+        weekly_hours_worked_before_lsr: 40
+        immigration_status: CITIZEN
+      toddler: &toddler
+        <<: &attending
+          <<: &young
+            age: 1
+            immigration_status: CITIZEN
+            is_tax_unit_dependent: true
+            childcare_hours_per_day: 8
+          childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 14_400
+      pupil: &pupil
+        <<: &school
+          age: 8
+          immigration_status: CITIZEN
+          is_tax_unit_dependent: true
+          childcare_hours_per_day: 3
+          childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 4_800
+    tax_units:
+      tax_unit: {members: &family [mother, toddler, pupil]}
+    spm_units:
+      unit: &unit {members: *family}
+    households:
+      home: &erie {members: *family, state_code: PA, pa_ccw_region: 1}
+  output:
+    pa_ccw: 1_218.0000  # min(1,200, 974) + min(400, 643.60) - 156
+
+- name: Home A, pupil first.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people: {mother: *mother, pupil: *pupil, toddler: *toddler}
+    tax_units:
+      tax_unit: {members: &swap [mother, pupil, toddler]}
+    spm_units:
+      unit: {members: *swap}
+    households:
+      home: {<<: *erie, members: *swap}
+  output:
+    pa_ccw: 1_218.0000  # 400 + 974 - 156
+
+- name: Home A, website supplies a zero total.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    spm_units:
+      unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 0}
+  output:
+    pa_ccw: 1_218.0000  # 974 + 400 - 156
+
+- name: Home B, toddler only.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people: {mother: *mother, toddler: *toddler}
+    tax_units:
+      tax_unit: {members: &pair [mother, toddler]}
+    spm_units:
+      unit: {members: *pair}
+    households:
+      home: {<<: *erie, members: *pair}
+  output:
+    # The two-person chart row starting at $34,792.01 sets $40 a week.
+    pa_ccw: 800.6667  # 974 - min(40, 48) * 52 / 12
+
+- name: Home C, both charges below their caps.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      toddler: {<<: *toddler, pre_subsidy_childcare_expenses: 9_600}
+  output:
+    pa_ccw: 1_044.0000  # 800 + 400 - 156
+
+- name: Pupil charge omitted.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people: {<<: *people, pupil: *school}
+  output:
+    pa_ccw: 818.0000  # 974 + 0 - 156
+
+- name: Pupil charge explicitly zero.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      pupil: {<<: *pupil, pre_subsidy_childcare_expenses: 0}
+  output:
+    pa_ccw: 818.0000  # 974 + 0 - 156
+
+- name: Toddler attendance omitted.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      toddler: {<<: *young, pre_subsidy_childcare_expenses: 14_400}
+  output:
+    pa_ccw: 244.0000  # 0 + 400 - 156
+
+- name: Toddler charge at cap.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      toddler: {<<: *toddler, pre_subsidy_childcare_expenses: 11_688}
+  output:
+    pa_ccw: 1_218.0000  # 11,688 / 12 + 400 - 156
+
+- name: Toddler charge one dollar below monthly cap.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      toddler: {<<: *toddler, pre_subsidy_childcare_expenses: 11_676}
+  output:
+    pa_ccw: 1_217.0000  # 11,676 / 12 + 400 - 156
+
+- name: Only mother reports a charge.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      mother: {<<: *mother, pre_subsidy_childcare_expenses: 19_200}
+      toddler: *attending
+      pupil: *school
+  output:
+    pa_ccw: 0.0000  # Mother's cap is zero, max(0 - 156, 0).
+
+- name: Only the thirteen-year-old reports a charge.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      toddler: *attending
+      pupil: {<<: *pupil, age: 13}
+  output:
+    pa_ccw: 0.0000  # No eligible charge, max(0 - 156, 0).
+
+- name: No bills.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &empty
+    <<: *home
+    people: {mother: *mother, toddler: *attending, pupil: *school}
+  output:
+    pa_ccw: 0.0000  # max(0 - 156, 0)
+
+- name: Only the family total.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *empty
+    spm_units: &total
+      unit: &billed {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 19_200}
+  output:
+    pa_ccw: 1_444.0000  # min(1,600, 974 + 643.60) - 156
+
+- name: Home E, matching family total.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      toddler: &base_toddler {<<: *toddler, pa_ccw_daily_add_on: 0}
+      pupil: &base_pupil {<<: *pupil, pa_ccw_daily_add_on: 0}
+    spm_units: *total
+  output:
+    pa_ccw: 1_218.0000  # 974 + 400 - 156
+
+- name: Home A before the first full month under Chapter 3042.
+  period: 2023-12
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      mother:
+        age: {2023: 30}
+        employment_income: {2023: 36_000}
+        weekly_hours_worked_before_lsr: {2023: 40}
+        immigration_status: {2023: CITIZEN}
+      toddler:
+        age: {2023: 1}
+        immigration_status: {2023: CITIZEN}
+        is_tax_unit_dependent: {2023: true}
+        childcare_hours_per_day: {2023: 8}
+        childcare_attending_days_per_month: {2023: 20}
+        pre_subsidy_childcare_expenses: {2023: 14_400}
+      pupil:
+        age: {2023: 8}
+        immigration_status: {2023: CITIZEN}
+        is_tax_unit_dependent: {2023: true}
+        childcare_hours_per_day: {2023: 3}
+        childcare_attending_days_per_month: {2023: 20}
+        pre_subsidy_childcare_expenses: {2023: 4_800}
+    households:
+      home: {members: *family, state_code: {2023: PA}, pa_ccw_region: {2023: 1}}
+  output:
+    pa_ccw: 0.0000  # Family total alone applies, max(0 - 208, 0).
+
+- name: Home A in January 2024.
+  period: 2024-01
+  absolute_error_margin: 0.001
+  input: *home
+  output:
+    pa_ccw: 1_076.2000  # 44.21 * 20 + 400 - 208
+
+- name: Home D, exactly five dollars a week.
+  period: 2024-01
+  absolute_error_margin: 0.001
+  input: &minimum
+    <<: *home
+    people: &short
+      mother: *mother
+      toddler: {<<: *base_toddler, childcare_attending_days_per_month: 4, pre_subsidy_childcare_expenses: 2_122.09}
+      pupil: &four {<<: *base_pupil, childcare_attending_days_per_month: 4, pre_subsidy_childcare_expenses: 633.92}
+    spm_units:
+      unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 2_756.01}
+  output:
+    pa_ccw: 21.6667  # 44.21 * 4 + 633.92 / 12 - 208 = 260 / 12
+
+- name: Home D, one annual cent below minimum.
+  period: 2024-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *minimum
+    people: {<<: *short, pupil: {<<: *four, pre_subsidy_childcare_expenses: 633.91}}
+    spm_units:
+      unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 2_756.00}
+  output:
+    pa_ccw: 0.0000  # (44.21 * 4 - 208) * 12 + 633.91 = 259.99 < 260
+
+- name: Home D, one annual cent above minimum.
+  period: 2024-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *minimum
+    people: {<<: *short, pupil: {<<: *four, pre_subsidy_childcare_expenses: 633.93}}
+    spm_units:
+      unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 2_756.02}
+  output:
+    pa_ccw: 21.6675  # 44.21 * 4 + 633.93 / 12 - 208 = 260.01 / 12
+
+- name: Independent families with different billing arrangements.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: *mother
+      a2: *toddler
+      a3: *pupil
+      e1: *mother
+      e2: *base_toddler
+      e3: *base_pupil
+      t1: *mother
+      t2: *attending
+      t3: *school
+      n1: *mother
+      n2: *attending
+      n3: *school
+      o1: *mother
+      o2: *toddler
+      o3: *pupil
+    tax_units:
+      a: &a {members: [a1, a2, a3]}
+      e: &e {members: [e1, e2, e3]}
+      t: &t {members: [t1, t2, t3]}
+      n: &n {members: [n1, n2, n3]}
+      o: &o {members: [o1, o2, o3]}
+    spm_units:
+      a: *a
+      e: &eu {<<: *e, spm_unit_pre_subsidy_childcare_expenses: 19_200}
+      t: &tu {<<: *t, spm_unit_pre_subsidy_childcare_expenses: 19_200}
+      n: *n
+      o: *o
+    households:
+      a: &ha {<<: [*a, *erie]}
+      e: &he {<<: [*e, *erie]}
+      t: &ht {<<: [*t, *erie]}
+      n: &hn {<<: [*n, *erie]}
+      o: &ho {<<: *o, state_code: OH}
+  output:
+    # A and E get 974 + 400 - 156, total alone gets 1,600 - 156, no bill and Ohio get zero.
+    pa_ccw: [1_218.0000, 1_218.0000, 1_444.0000, 0.0000, 0.0000]
+
+- name: Independent families in reverse order.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      o1: *mother
+      o2: *toddler
+      o3: *pupil
+      n1: *mother
+      n2: *attending
+      n3: *school
+      t1: *mother
+      t2: *attending
+      t3: *school
+      e1: *mother
+      e2: *base_toddler
+      e3: *base_pupil
+      a1: *mother
+      a2: *toddler
+      a3: *pupil
+    tax_units: {o: *o, n: *n, t: *t, e: *e, a: *a}
+    spm_units: {o: *o, n: *n, t: *tu, e: *eu, a: *a}
+    households: {o: *ho, n: *hn, t: *ht, e: *he, a: *ha}
+  output:
+    # Ohio and no bill get zero, then 1,600 - 156 and twice 974 + 400 - 156.
+    pa_ccw: [0.0000, 0.0000, 1_444.0000, 1_218.0000, 1_218.0000]
+
+- name: Home A annual household subsidies.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: *home
+  output:
+    # At $36,000 the May 4 chart row from $35,311.01 gives min(37, 48) weekly.
+    # Month starts use $36 through May and $37 from June.
+    # (974 + 400) * 12 - (5 * 36 + 7 * 37) * 52 / 12 = 14,585.6667.
+    household_child_care_subsidies: {2026: 14_585.6667}
+
+# Section 3042.92(c) requires 5 * 52 = 260 annually per provider.
+- name: Erie repair, center one cent short and relative below minimum.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &distinct
+    <<: *home
+    households:
+      home: {<<: *erie, is_homeless: true}
+    people: &providers
+      mother: *mother
+      toddler: &center {<<: *toddler, pa_ccw_provider_type: CENTER, pre_subsidy_childcare_expenses: 259.99}
+      pupil: {<<: *pupil, pa_ccw_provider_type: R_N, pre_subsidy_childcare_expenses: 208}
+  output:
+    pa_ccw: 0.0000  # Both 259.99 and 208 fall short.
+
+- name: Erie repair, two different providers at four dollars a week.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *distinct
+    people:
+      <<: *providers
+      toddler: {<<: *center, pre_subsidy_childcare_expenses: 208}
+  output:
+    pa_ccw: 0.0000  # Each 208 / 52 = 4 < 5.
+
+- name: Erie repair, center exactly at minimum.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *distinct
+    people:
+      <<: *providers
+      toddler: {<<: *center, pre_subsidy_childcare_expenses: 260}
+  output:
+    pa_ccw: 21.6667  # Only the center qualifies, 260 / 12.
+
+- name: Erie repair, center one cent above minimum.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *distinct
+    people:
+      <<: *providers
+      toddler: {<<: *center, pre_subsidy_childcare_expenses: 260.01}
+  output:
+    pa_ccw: 21.6675  # Only the center qualifies, 260.01 / 12.
+
+- name: Erie repair, two children at the same center.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *distinct
+    people:
+      mother: *mother
+      toddler: {<<: *center, pre_subsidy_childcare_expenses: 208}
+      pupil: {<<: *pupil, pre_subsidy_childcare_expenses: 208}
+  output:
+    # Section 3042.92(c). One center would get (208 + 208) / 12 = 34.6667.
+    # No provider ID distinguishes two centers, each below 5 * 52 = 260.
+    pa_ccw: 0.0000  # Keep the no-total result for these identical entries.
+
+# Under 3042.33 each parent must work 20 hours absent another activity.
+- name: Erie repair, dependent second parent with no work and no total.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &parents
+    people: &linked
+      mother: {<<: *mother, person_id: 1}
+      father: &father
+        person_id: 2
+        age: 32
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        employment_income: 0
+        weekly_hours_worked_before_lsr: 0
+      toddler: {<<: *toddler, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      pupil: {<<: *pupil, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      tax: &both {members: [mother, father, toddler, pupil]}
+    spm_units:
+      unit: *both
+    households:
+      home: {<<: *both, state_code: PA, pa_ccw_region: 1}
+  output:
+    pa_ccw_activity_eligible: false
+    pa_ccw: 0.0000  # Only one of two parents qualifies.
+
+- name: Erie repair, dependent second parent with no work and matching total.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *parents
+    spm_units:
+      unit: {<<: *both, spm_unit_pre_subsidy_childcare_expenses: 19_200}
+  output:
+    pa_ccw: 0.0000  # Matching bills cannot cure the failed activity test.
+
+- name: Erie repair, second parent one hour short.
+  period: 2026-01
+  input:
+    <<: *parents
+    people:
+      <<: *linked
+      father: {<<: *father, weekly_hours_worked_before_lsr: 19}
+  output:
+    pa_ccw_activity_eligible: false
+
+- name: Erie repair, second parent at twenty hours.
+  period: 2026-01
+  input:
+    <<: *parents
+    people:
+      <<: *linked
+      father: {<<: *father, weekly_hours_worked_before_lsr: 20}
+  output:
+    pa_ccw_activity_eligible: true
+
+- name: Erie repair, second parent one hour above minimum.
+  period: 2026-01
+  input:
+    <<: *parents
+    people:
+      <<: *linked
+      father: {<<: *father, weekly_hours_worked_before_lsr: 21}
+  output:
+    pa_ccw_activity_eligible: true
+
+# Manual 305.4.1 and plan 4.3.3. The toddler's monthly maximum is
+# 20 * (48.70 + add-on), giving 974, 1,074 or 1,238. The pupil's
+# 400 is under 643.60. With a total and unknown supplement, retain
+# the family cap. January copay = 36 * 52 / 12 = 156.
+# Annual copay = (5 * 36 + 7 * 37) * 52 / 12 = 1,902.3333.
+# Subtract it from 12 times 1,600, 1,374, 1,474, 1,200 or 974 to get
+# 17,297.6667, 14,585.6667, 15,785.6667, 12,497.6667 or 9,785.6667.
+- name: Erie repair, matching and blank totals with separate daily amounts.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: *mother
+      a2: *toddler
+      a3: *pupil
+      e1: *mother
+      e2: *base_toddler
+      e3: *base_pupil
+      t1: *mother
+      t2: &star {<<: *toddler, pa_ccw_daily_add_on: 13.20}
+      t3: *base_pupil
+      n1: *mother
+      n2: &five {<<: *toddler, pa_ccw_daily_add_on: 5}
+      n3: *base_pupil
+      o1: *mother
+      o2: *five
+      o3: *base_pupil
+      b1: *mother
+      b2: *toddler
+      b3: *pupil
+      c1: *mother
+      c2: *toddler
+      c3: &free {<<: *pupil, pre_subsidy_childcare_expenses: 0}
+      d1: *mother
+      d2: *base_toddler
+      d3: {<<: *free, pa_ccw_daily_add_on: 0}
+    tax_units:
+      a: *a
+      e: *e
+      t: *t
+      n: *n
+      o: *o
+      b: &b {members: [b1, b2, b3]}
+      c: &c {members: [c1, c2, c3]}
+      d: &d {members: [d1, d2, d3]}
+    spm_units:
+      a: &au {<<: *a, spm_unit_pre_subsidy_childcare_expenses: 19_200}
+      e: *eu
+      t: *tu
+      n: &nu {<<: *n, spm_unit_pre_subsidy_childcare_expenses: 19_200}
+      o: *o
+      b: *b
+      c: &cu {<<: *c, spm_unit_pre_subsidy_childcare_expenses: 14_400}
+      d: &du {<<: *d, spm_unit_pre_subsidy_childcare_expenses: 14_400}
+    households:
+      a: *ha
+      e: *he
+      t: *ht
+      n: *hn
+      o: &ohome {<<: [*o, *erie]}
+      b: &hb {<<: [*b, *erie]}
+      c: &hc {<<: [*c, *erie]}
+      d: &hd {<<: [*d, *erie]}
+  output:
+    # Deduct 156 from 1600, 1374, 1600, 1474, 1474, 1374, 1200, 974.
+    pa_ccw: [1444.0000, 1218.0000, 1444.0000, 1318.0000, 1318.0000, 1218.0000, 1044.0000, 818.0000]
+
+- name: Erie repair, reverse the eight families.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      d1: *mother
+      d2: *base_toddler
+      d3: {<<: *free, pa_ccw_daily_add_on: 0}
+      c1: *mother
+      c2: *toddler
+      c3: *free
+      b1: *mother
+      b2: *toddler
+      b3: *pupil
+      o1: *mother
+      o2: *five
+      o3: *base_pupil
+      n1: *mother
+      n2: *five
+      n3: *base_pupil
+      t1: *mother
+      t2: *star
+      t3: *base_pupil
+      e1: *mother
+      e2: *base_toddler
+      e3: *base_pupil
+      a1: *mother
+      a2: *toddler
+      a3: *pupil
+    tax_units: {d: *d, c: *c, b: *b, o: *o, n: *n, t: *t, e: *e, a: *a}
+    spm_units: {d: *du, c: *cu, b: *b, o: *o, n: *nu, t: *tu, e: *eu, a: *au}
+    households: {d: *hd, c: *hc, b: *hb, o: *ohome, n: *hn, t: *ht, e: *he, a: *ha}
+  output:
+    # The same monthly payments in reverse order.
+    pa_ccw: [818.0000, 1044.0000, 1218.0000, 1318.0000, 1318.0000, 1444.0000, 1218.0000, 1444.0000]
+
+- name: Erie repair, first full month under Chapter 3042 and adjacent months.
+  period: 2024-01
+  absolute_error_margin: 0.001
+  input:
+    state_code: {2023: PA, 2024: PA}
+    pa_ccw_eligible_child: {2023: true, 2024: true}
+    childcare_attending_days_per_month: {2023: 20, 2024: 20}
+    pa_ccw_market_rate: {2023-12: 44.21, 2024-01: 44.21, 2024-02: 44.21}
+    pa_ccw_daily_add_on: {2023-12: 5, 2024-01: 5, 2024-02: 5}
+  output:
+    # 20 * 44.21 before January, then 20 * (44.21 + 5).
+    pa_ccw_maximum_monthly_payment: {2023-12: 884.2000, 2024-01: 984.2000, 2024-02: 984.2000}
+
+- name: Erie repair, one cent either side of the daily supplement covering the bill.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      mother: *mother
+      toddler: {<<: *toddler, pa_ccw_daily_add_on: {2026-01: 11.29, 2026-02: 11.30, 2026-03: 11.31}}
+      pupil: *pupil
+    spm_units: *total
+  output:
+    # min(60, 48.70 + supplement) * 20 + 400 - 156.
+    pa_ccw: {2026-01: 1443.8000, 2026-02: 1444.0000, 2026-03: 1444.0000}
+
+- name: Closing repair, dependent second parent unnamed with no family total.
+  period: 2025-01
+  absolute_error_margin: 0.001
+  input: &unnamed
+    <<: *parents
+    people: &one_link
+      mother: {<<: *mother, age: 35, person_id: 1, employment_income: 37_664, own_children_in_household: 2}
+      father: *father
+      toddler: {<<: *toddler, person_id: 3, parent_1_id: 1, pre_subsidy_childcare_expenses: 11_284}
+      pupil: {<<: *pupil, age: 9, person_id: 4, parent_1_id: 1, pre_subsidy_childcare_expenses: 5_724}
+    marital_units:
+      first: {members: [mother]}
+      second: {members: [father]}
+      young: {members: [toddler]}
+      school: {members: [pupil]}
+  output:
+    # Section 3042.33 requires both parents to qualify. Zero hours < 20.
+    pa_ccw: 0.0000
+
+- name: Closing repair, seventeen-year-old dependent sibling.
+  period: 2025-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *unnamed
+    people: {<<: *one_link, father: {<<: *father, age: 17}}
+  output:
+    # One working parent. Both bills fit, (11,284 + 5,724 - 37 * 52) / 12.
+    pa_ccw: 1257.0000
+
+- name: Closing repair, unnamed second parent aged eighteen.
+  period: 2025-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *unnamed
+    people: {<<: *one_link, father: {<<: *father, age: 18}}
+  output:
+    pa_ccw: 0.0000  # Section 3042.33, zero hours < 20.
+
+- name: Closing repair, unnamed second parent aged nineteen.
+  period: 2025-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *unnamed
+    people: {<<: *one_link, father: {<<: *father, age: 19}}
+  output:
+    pa_ccw: 0.0000  # Section 3042.33, zero hours < 20.
+
+- name: Care case, the grandmother's only child is the working mother.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &grandfamily
+    people: &generations
+      mother: {<<: *mother, age: 35, person_id: 1, parent_1_id: 2, own_children_in_household: 2}
+      grandmother: {<<: *father, age: 61, own_children_in_household: 1}
+      toddler: {<<: *toddler, person_id: 3, parent_1_id: 1, pre_subsidy_childcare_expenses: 11_688}
+      pupil: &grandchild {<<: *pupil, person_id: 4, parent_1_id: 1, pre_subsidy_childcare_expenses: 7_700}
+    tax_units:
+      tax: &generations_unit {members: [mother, grandmother, toddler, pupil]}
+    spm_units:
+      unit: {<<: *generations_unit, spm_unit_pre_subsidy_childcare_expenses: 19_388}
+    households:
+      home: {<<: *generations_unit, state_code: PA, pa_ccw_region: 1, is_homeless: true}
+  output:
+    # Section 3042.33, mother works 40 >= 20. No copay.
+    pa_ccw_activity_eligible: true
+    pa_ccw: 1_615.6667  # (min(11688, 48.70 * 240) + min(7700, 32.18 * 240)) / 12
+
+- name: Care case, the nonworking adult is also named by the pupil.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *grandfamily
+    people:
+      <<: *generations
+      pupil: {<<: *grandchild, parent_2_id: 2}
+  output:
+    pa_ccw_activity_eligible: false
+    pa_ccw: 0.0000  # Section 3042.33, the second parent works 0 < 20.
+
+# Sections 3042.3 and 3042.33 apply to parents with care and control.
+# With no copay, (min(7200, 11688) + min(3600, 7723.20)) / 12 = 900.
+- name: Erie closing, both working parents named and grandmother claimed.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: &working {<<: *mother, age: 35, person_id: 1}
+      husband: {<<: *mother, age: 32, person_id: 5, is_tax_unit_spouse: true, employment_income: 16_000, weekly_hours_worked_before_lsr: 25}
+      grandmother: &relative {<<: *father, age: 63, own_children_in_household: 1}
+      toddler: {<<: &little {<<: *attending, person_id: 3, pre_subsidy_childcare_expenses: 7_200}, parent_1_id: 1, parent_2_id: 5}
+      pupil: {<<: &schoolchild {<<: *school, person_id: 4, pre_subsidy_childcare_expenses: 3_600}, parent_1_id: 1, parent_2_id: 5}
+    tax_units: {tax: &five_people {members: [mother, husband, grandmother, toddler, pupil]}}
+    spm_units: {unit: {<<: *five_people, spm_unit_pre_subsidy_childcare_expenses: 10_800}}
+    households: {home: {<<: *five_people, state_code: PA, pa_ccw_region: 1, is_homeless: true}}
+  output:
+    pa_ccw: 900.0000  # Both parents work at least 20 hours.
+
+- name: Erie closing, grandmother can be the working mother's parent.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &one_parent
+    <<: *grandfamily
+    people: &one_named
+      mother: *working
+      grandmother: {<<: *relative, age: 61}
+      toddler: {<<: *little, parent_1_id: 1}
+      pupil: {<<: *schoolchild, parent_1_id: 1}
+    spm_units: {unit: {<<: *generations_unit, spm_unit_pre_subsidy_childcare_expenses: 10_800}}
+  output:
+    pa_ccw: 900.0000  # 61 - 35 >= 12 accounts for the one own child.
+
+- name: Erie closing, partner has one own child and no links.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &partners
+    <<: *parents
+    people:
+      mother: *working
+      father: {<<: *father, own_children_in_household: 1}
+      toddler: *little
+      pupil: *schoolchild
+    spm_units: {unit: {<<: *both, spm_unit_pre_subsidy_childcare_expenses: 10_800}}
+    households: {home: {<<: *both, state_code: PA, pa_ccw_region: 1, is_homeless: true}}
+  output:
+    pa_ccw: 0.0000  # Section 3042.33, second parent works 0 < 20.
+
+- name: Erie closing, dependent father cannot provide care due to disability.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &disabled_parent
+    <<: *partners
+    people: &two_named
+      mother: *working
+      father: {<<: *father, is_disabled: true}
+      toddler: {<<: *little, parent_1_id: 1, parent_2_id: 2}
+      pupil: {<<: *schoolchild, parent_1_id: 1, parent_2_id: 2}
+  output:
+    pa_ccw: 900.0000  # Section 3042.37(e), mother works 40 >= 20.
+
+- name: Erie closing, both parents named and no disability.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *disabled_parent
+    people: {<<: *two_named, father: *father}
+  output:
+    pa_ccw: 0.0000  # Section 3042.33, father works 0 < 20.
+
+- name: Erie closing, only the older sibling names the second adult.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *partners
+    people:
+      mother: *working
+      father: *father
+      toddler: {<<: *toddler, person_id: 3, parent_1_id: 1}
+      pupil: {<<: *schoolchild, age: 14, parent_1_id: 1, parent_2_id: 2, pre_subsidy_childcare_expenses: 600}
+    spm_units: {unit: *both}
+  output:
+    pa_ccw: 0.0000  # Possible second parent works 0 < 20, keep zero.
+
+- name: Erie closing, working mother names grandmother without a total.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *grandfamily
+    spm_units: {unit: *generations_unit}
+  output:
+    pa_ccw: 1_615.6667  # Mother qualifies, (11688 + 7700) / 12.
+
+- name: Erie closing, own child age gaps of eleven, twelve and thirteen years.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a1: *working
+      a2: {<<: *relative, age: 46}
+      a3: *little
+      a4: *schoolchild
+      b1: *working
+      b2: {<<: *relative, age: 47}
+      b3: *little
+      b4: *schoolchild
+      c1: *working
+      c2: {<<: *relative, age: 48}
+      c3: *little
+      c4: *schoolchild
+    tax_units:
+      a: &gap_a {members: [a1, a2, a3, a4]}
+      b: &gap_b {members: [b1, b2, b3, b4]}
+      c: &gap_c {members: [c1, c2, c3, c4]}
+    spm_units:
+      a: {<<: *gap_a, spm_unit_pre_subsidy_childcare_expenses: 10_800}
+      b: {<<: *gap_b, spm_unit_pre_subsidy_childcare_expenses: 10_800}
+      c: {<<: *gap_c, spm_unit_pre_subsidy_childcare_expenses: 10_800}
+    households:
+      a: {<<: *gap_a, state_code: PA, pa_ccw_region: 1, is_homeless: true}
+      b: {<<: *gap_b, state_code: PA, pa_ccw_region: 1, is_homeless: true}
+      c: {<<: *gap_c, state_code: PA, pa_ccw_region: 1, is_homeless: true}
+  output:
+    # Only the first adult must work. The others can be parents of
+    # the working mother, so the family receives 10800 / 12.
+    pa_ccw: [0.0000, 900.0000, 900.0000]

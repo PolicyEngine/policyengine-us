@@ -44,7 +44,7 @@ def _unit_earnings(spm_unit, period, parameters, student):
     if period.start >= (2022, 9, 1):
         excluded_parent = excluded_parent & ~nonparent_grandparent(person, period)
     counts = person("ne_adc_unit_member", period) | excluded_parent
-    if period.start >= (2015, 7, 1):
+    if period.start >= (2015, 1, 1):
         counts = counts & ~outside_unborn_unit(person, period, parameters)
     earnings = person("tanf_gross_earned_income", period)
     return spm_unit.sum(where(student | ~counts, 0, earnings))

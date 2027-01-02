@@ -1,4 +1,16 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    linked_child_count,
+)
+from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
+    annual_charge_cents,
+    itemizes_childcare_charges,
+    reports_childcare_charge,
+)
 
 
 class nm_works_childcare_deduction(Variable):
@@ -7,7 +19,10 @@ class nm_works_childcare_deduction(Variable):
     label = "New Mexico Works childcare deduction"
     unit = USD
     definition_period = MONTH
-    reference = "https://www.srca.nm.gov/parts/title08/08.102.0520.html"
+    reference = (
+        "https://www.srca.nm.gov/parts/title08/08.102.0520.html",
+        "https://www.law.cornell.edu/regulations/new-mexico/8-102-520-12-NMAC",
+    )
     defined_for = StateCode.NM
 
     def formula(spm_unit, period, parameters):
@@ -18,12 +33,57 @@ class nm_works_childcare_deduction(Variable):
 
         person = spm_unit.members
         is_dependent = person("is_tax_unit_dependent", period)
-        age = person("age", period.this_year)
-        childcare_expenses = spm_unit("childcare_expenses", period)
+        # Use monthly_age with the yearly fallback for omitted family members.
+        age = each_age_in_month(person, period)
+        year = period.this_year
+        paid = spm_unit("childcare_expenses", year).astype(np.float64)
+        subsidy = spm_unit("child_care_subsidies", year)
+        itemized = itemizes_childcare_charges(spm_unit, year)
+        charges = person("pre_subsidy_childcare_expenses", year).astype(np.float64)
+        total = spm_unit.sum(charges)
+        bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
+
+        # Another unit's entries can suppress the automatic split of a
+        # family bill or the calculation of net expenses. Keep explicit zeros.
+        pooled = (bill > 0) & ~spm_unit.any(reports_childcare_charge(person, year))
+        # Split across all sharers, then keep only the children's shares.
+        sharers = person("shares_childcare_bill", year)
+        shares = sharers & person("is_child", year)
+        fraction = spm_unit.sum(shares) / max_(spm_unit.sum(sharers), 1)
+        gross = where(pooled, bill * fraction, total)
+        missing = (
+            (gross > 0)
+            & (paid == 0)
+            & ~reported(spm_unit, "childcare_expenses", year)
+            & ((pooled & (total == 0)) | np.signbit(paid))
+        )
+        if missing.any():
+            missing = missing & (itemized | spm_unit.any(shares))
+            paid = where(missing, max_(gross - subsidy, 0), paid)
 
         # Max deduction per child based on age
         childcare_max_per_child = p.amount.calc(age) * is_dependent
         total_childcare_max = spm_unit.sum(childcare_max_per_child)
 
-        deduction = min_(childcare_expenses, total_childcare_max)
+        # A subsidy leaves the allocation known only for a single charge.
+        # A parent can also report a family bill on their own person.
+        charged = charges > 0
+        parent = (person("own_children_in_household", year) > 0) | (
+            linked_child_count(person, year) > 0
+        )
+        total_cents = annual_charge_cents(total)
+        paid_cents = annual_charge_cents(paid)
+        known = (
+            itemized
+            & ~spm_unit.any(charged & (~is_dependent | parent))
+            & (annual_charge_cents(bill) <= total_cents)
+            & (annual_charge_cents(paid + subsidy) <= total_cents)
+            & (
+                (paid_cents == total_cents)
+                | ((spm_unit.sum(charged) == 1) & (paid_cents <= total_cents))
+            )
+        )
+        capped = spm_unit.sum(min_(charges / MONTHS_IN_YEAR, childcare_max_per_child))
+        limit = where(known, capped, total_childcare_max)
+        deduction = min_(paid / MONTHS_IN_YEAR, limit)
         return where(spm_unit("nm_works_pregnancy_only", period), 0, deduction)
