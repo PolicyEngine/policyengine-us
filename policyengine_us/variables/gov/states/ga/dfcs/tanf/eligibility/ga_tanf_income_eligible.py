@@ -15,6 +15,7 @@ from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._rounding import (
 from policyengine_us.variables.gov.states.ga.dfcs.tanf.income.ga_tanf_gross_earned_income import (
     parents_farm_profit,
 )
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import is_enrolled
 
 
 class ga_tanf_income_eligible(Variable):
@@ -73,7 +74,7 @@ class ga_tanf_income_eligible(Variable):
                 person, period, parameters, person("ga_tanf_is_child", period)
             )
             trial_applies = (farms & two_parents) | spm_unit.any(stepchild)
-            applicant = ~spm_unit("is_tanf_enrolled", period)
+            applicant = ~is_enrolled(spm_unit, period)
             care = spm_unit("ga_tanf_childcare_deduction", period)
             trial_income = truncate_monthly_amount(gross_income - care)
             fails_trial = applicant & (trial_income >= standard_of_need)
