@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    linked_child_count,
+)
 from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
     reports_childcare_charge,
 )
@@ -27,11 +30,15 @@ class me_ccap(Variable):
 
 
 def reports_own_care(person, year):
-    # A capable filer may enter the family bill on their own record.
-    recipient = ~person("is_tax_unit_head_or_spouse", year) | person(
-        "is_incapable_of_self_care", year
+    # Filers, spouses and other parents capable of self-care may report
+    # the family bill. Only other entries itemize the recipient's care.
+    parent = (person("own_children_in_household", year) > 0) | (
+        linked_child_count(person, year) > 0
     )
-    return reports_childcare_charge(person, year) & recipient
+    payer = person("is_tax_unit_head_or_spouse", year) | (
+        parent & ~person("is_incapable_of_self_care", year)
+    )
+    return reports_childcare_charge(person, year) & ~payer
 
 
 def _award(spm_unit, period, parameters, limit_to_family):
