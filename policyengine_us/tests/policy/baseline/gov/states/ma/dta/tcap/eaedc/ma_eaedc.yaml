@@ -1577,3 +1577,239 @@
     # Otherwise 11 x $441.10 EAEDC and $301 + $500 September TAFDC.
     ma_eaedc: [0.0000, 4852.1000, 4852.1000, 0.0000, 4852.1000, 0.0000]
     ma_tafdc: [4112.0000, 801.0000, 801.0000, 4112.0000, 801.0000, 4112.0000]
+
+- name: Resident second parent with only one possible child and inclusive TAFDC limit
+  keywords: [eaedc_closing]
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {<<: *filer26, age: 63}
+      b: *older26
+      c: {<<: *child26, age: 7, social_security_survivors: 8280}
+      d: &unnumbered {<<: *filer26, age: 62}
+      e: *older26
+      f: {<<: *child26, social_security_survivors: 10811.88}
+      g: *unnumbered
+      h: *older26
+      i: {<<: *child26, social_security_survivors: 10812}
+      j: *unnumbered
+      k: *older26
+      l: {<<: *child26, social_security_survivors: 10812.12}
+      m: *unnumbered
+      n: *older26
+      o: {<<: *child26, social_security_survivors: 5518.68}
+      p: *unnumbered
+      q: *older26
+      r: {<<: *child26, social_security_survivors: 5518.80}
+      s: *unnumbered
+      t: *older26
+      u: {<<: *child26, social_security_survivors: 5518.92}
+    tax_units: &seven_units
+      <<: *link_units
+      last: {members: [s, t, u]}
+    spm_units: *seven_units
+    households: &seven_homes
+      missing: *missing_home
+      zero: *zero_home
+      named: *named_home
+      absent: *absent_home
+      grandparent: *grand_home
+      counts: *counts_home
+      last: {members: [s, t, u], state_code: MA}
+  output:
+    # 704.260 and c. 117A §3: through $901 inclusive both parents get
+    # TAFDC only, 12 x ($901 - annual survivors / 12) + $500 in September.
+    # At $901.01 only the elder qualifies, for 12 x $441.10.
+    # At $459.89, $459.90 and $459.91 the monthly differences are
+    # $441.11, $441.10 and $441.09. The EAEDC standard cannot change priority.
+    ma_eaedc: [0.0000, 0.0000, 0.0000, 5293.2000, 0.0000, 0.0000, 0.0000]
+    ma_tafdc: [3032.0000, 500.1200, 500.0000, 0.0000, 5793.3200, 5793.2000, 5793.0800]
+
+- name: Second parent at eleven, twelve and thirteen years above the filer
+  keywords: [eaedc_closing]
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {<<: *younger26, age: 57}
+      b: *older26
+      c: *child26
+      d: &gap12 {<<: *younger26, age: 56}
+      e: *older26
+      f: *child26
+      g: &gap13 {<<: *younger26, age: 55}
+      h: *older26
+      i: *child26
+      j: *gap12
+      k: *older26
+      l: *both26
+      m: {<<: *gap12, parent_1_id: 2}
+      n: *older26
+      o: *child26
+      p: {<<: *gap13, parent_1_id: 2}
+      q: *older26
+      r: *away26
+    tax_units: *link_units
+    spm_units: *link_units
+    households:
+      missing: *missing_home
+      zero: *zero_home
+      named: *named_home
+      absent: *absent_home
+      grandparent: *grand_home
+      counts: *counts_home
+  output:
+    # At 12 and 13 years the count could mean the filer. Keep main's
+    # $0 until links establish a grandparent. Parents get 12 x ($901 -
+    # $600) + $500. Grandparents get 11 x $441.10, with $301 + $500 TAFDC.
+    ma_eaedc: [0.0000, 0.0000, 0.0000, 0.0000, 4852.1000, 4852.1000]
+    ma_tafdc: [4112.0000, 4112.0000, 4112.0000, 4112.0000, 801.0000, 801.0000]
+
+- name: SSI support by receipt size and reported ownership in unrelated homes
+  keywords: [eaedc_closing]
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: *guardian_holder
+      b: {<<: *ssi_ward, child_support_holder_id: 0}
+      c: {<<: *other_ward, age: 11, child_support_received: 240}
+      d: *holder26
+      e: &unknown_holder {<<: *beneficiary26, child_support_holder_id: 0}
+      f: &small_payee {age: 22, person_id: 3, is_tax_unit_dependent: true, child_support_received: 12}
+      g: *holder26
+      h: *unknown_holder
+      i: {<<: *small_payee, child_support_received: 4799.99}
+      j: *holder26
+      k: *unknown_holder
+      l: &equal_payee {<<: *small_payee, child_support_received: 4800}
+      m: *holder26
+      n: *unknown_holder
+      o: {<<: *small_payee, child_support_received: 4800.01}
+      p: *holder26
+      q: *beneficiary26
+      r: *equal_payee
+      s: *holder26
+      t: {<<: *beneficiary26, child_support_holder_id: 3}
+      u: *equal_payee
+    tax_units: *seven_units
+    spm_units: *seven_units
+    households: *seven_homes
+  output:
+    # 704.250(A), (GG): $240 / 12 < $50. The guardian holds all $400
+    # monthly for the SSI ward, leaving 12 x $573.90. Below $4,800 the
+    # other payee cannot hold it. At or above, retain 12 x $441.10 until
+    # ID 3 makes the elder's own $400 count, leaving 12 x $41.10.
+    ma_eaedc: [6886.8000, 5293.2000, 5293.2000, 5293.2000, 5293.2000, 5293.2000, 493.2000]
+
+- name: Missing and explicitly zero beneficiary amounts for an adult on SSI
+  keywords: [eaedc_closing]
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: *holder26
+      b: &unknown_amount {age: 25, is_disabled: true, is_tax_unit_dependent: true, is_ssi_eligible: true, ssi: 2400}
+      c: *holder26
+      d: {<<: *unknown_amount, child_support_for_beneficiary: 0}
+    tax_units: &two_pairs
+      one: {members: [a, b]}
+      two: {members: [c, d]}
+    spm_units: *two_pairs
+    households:
+      one: {members: [a, b], state_code: MA}
+      two: {members: [c, d], state_code: MA}
+  output:
+    # Keep 12 x $441.10 when ownership is open. With $0 held for the
+    # SSI recipient, the elder gets 12 x ($441.10 - $4,800 / 12).
+    ma_eaedc: [5293.2000, 493.2000]
+
+- name: Reported household grant with missing or monthly Circuit Breaker membership
+  keywords: [eaedc_closing]
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: &senior68 {<<: *own_grant, age: 68}
+      b: *elder90
+      c: {<<: *senior68, ma_eaedc_reported_assistance_unit_membership: INCLUDED}
+      d: {<<: *elder90, ma_eaedc_reported_assistance_unit_membership: EXCLUDED}
+      e: {<<: *senior68, ma_eaedc_reported_assistance_unit_membership: EXCLUDED}
+      f: {<<: *elder90, ma_eaedc_reported_assistance_unit_membership: INCLUDED}
+      g:
+        <<: *senior68
+        ma_eaedc_reported_assistance_unit_membership:
+          2026-01: INCLUDED
+          2026-02: INCLUDED
+          2026-03: INCLUDED
+          2026-04: INCLUDED
+          2026-05: INCLUDED
+          2026-06: INCLUDED
+          2026-07: EXCLUDED
+          2026-08: EXCLUDED
+          2026-09: EXCLUDED
+          2026-10: EXCLUDED
+          2026-11: EXCLUDED
+          2026-12: EXCLUDED
+      h:
+        <<: *elder90
+        ma_eaedc_reported_assistance_unit_membership:
+          2026-01: EXCLUDED
+          2026-02: EXCLUDED
+          2026-03: EXCLUDED
+          2026-04: EXCLUDED
+          2026-05: EXCLUDED
+          2026-06: EXCLUDED
+          2026-07: INCLUDED
+          2026-08: INCLUDED
+          2026-09: INCLUDED
+          2026-10: INCLUDED
+          2026-11: INCLUDED
+          2026-12: INCLUDED
+    tax_units:
+      <<: *two_pairs
+      three: {members: [e, f]}
+      four: {members: [g, h]}
+    spm_units:
+      one: {members: [a, b], ma_eaedc: 5293.20}
+      two: {members: [c, d], ma_eaedc: 5293.20}
+      three: {members: [e, f], ma_eaedc: 5293.20}
+      four: {members: [g, h], ma_eaedc: 5293.20}
+    households:
+      one: {members: [a, b], state_code: MA}
+      two: {members: [c, d], state_code: MA}
+      three: {members: [e, f], state_code: MA}
+      four: {members: [g, h], state_code: MA}
+  output:
+    # c. 62 §6(k): count 12, 12, 0 and 6 months at $441.10.
+    # $2,000 - 10% x max(0, filer grant - $700 - $1,000).
+    ma_scb_eaedc: [5293.2000, 5293.2000, 0.0000, 2646.6000]
+    ma_senior_circuit_breaker: [1640.6800, 1640.6800, 2000.0000, 1905.3400]
+
+- name: Claimed elder before and after the first January 2022 grant standard
+  keywords: [eaedc_closing]
+  period: 2022
+  input:
+    people:
+      filer: {age: {2021: 40, 2022: 41}}
+      parent:
+        age: {2021: 70, 2022: 71}
+        is_tax_unit_dependent: {2021: true, 2022: true}
+        is_ssi_eligible: {2021: false, 2022: false}
+    tax_units:
+      family: {members: *first_home}
+    spm_units:
+      family:
+        members: *first_home
+        ma_tafdc_if_claimed: {2021: 0, 2022: 0}
+        ma_tafdc_eligible: {2021: false, 2022: false}
+    households:
+      home: {members: *first_home, state_code: {2021: MA, 2022: MA}}
+  output:
+    # Retain the head or spouse restriction through December. From January
+    # the parent meets the age test (71 >= 65) and cannot get SSI or TAFDC.
+    ma_eaedc_elderly_or_disabled_applicant:
+      2021-12: [false, false]
+      2022-01: [false, true]
+      2022-02: [false, true]

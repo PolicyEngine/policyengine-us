@@ -158,10 +158,7 @@ def possible_second_parent(person, period, children):
         grandparent = (parent >= 0) & ((one[parent] == rows) | (two[parent] == rows))
         possible = age - age[child] >= PARENT_AGE_GAP
         ambiguous = (
-            (parent >= 0)
-            & (own > 0)
-            & possible
-            & (age - age[parent] >= PARENT_AGE_GAP)
+            (parent >= 0) & (own > 0) & possible & (age - age[parent] >= PARENT_AGE_GAP)
         )
         fallback = claimed & (tax == tax[child]) & (missing | ambiguous)
         result |= (
