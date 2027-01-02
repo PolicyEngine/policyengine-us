@@ -1,0 +1,198 @@
+# PM and WAG 09-02-03-b: a relative at home who isn't applying keeps the needs
+# of the cash standard. What the net income exceeds them by, without SSI,
+# counts for the applicant.
+- name: A spouse who isn't applying gives the income above their own needs
+  period: 2026-01
+  absolute_error_margin: 0.02
+  input:
+    people:
+      first: {age: 70}
+      spouse_2000: {age: 60, taxable_private_pension_income: 24_000}
+      second: &applicant {age: 70, social_security_retirement: 3_600}
+      spouse_1200: &pensioner {age: 60, taxable_private_pension_income: 14_400}
+      spouse_800: {age: 60, taxable_private_pension_income: 9_600}
+      third: *applicant
+      fourth: *applicant
+      spouse_away:
+        <<: *pensioner
+        is_in_medicaid_facility: true
+        ssi_temporary_institutionalization_applies: true
+      fifth: *applicant
+      worker:
+        age: 60
+        employment_income: 18_000
+        il_aabd_expense_exemption_person: 300
+    marital_units: &couples
+      a: {members: [first, spouse_2000]}
+      b: {members: [second, spouse_1200]}
+      c: {members: [spouse_800, third]}
+      d: {members: [fourth, spouse_away]}
+      e: {members: [fifth, worker]}
+    tax_units: *couples
+    spm_units: *couples
+    households:
+      a: {members: [first, spouse_2000], state_code: IL, county_str: COOK_COUNTY_IL}
+      b: {members: [second, spouse_1200], state_code: IL, county_str: COOK_COUNTY_IL}
+      c: {members: [spouse_800, third], state_code: IL, county_str: COOK_COUNTY_IL}
+      d: {members: [fourth, spouse_away], state_code: IL, county_str: COOK_COUNTY_IL}
+      e: {members: [fifth, worker], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # 1,491 - (300 + 1,200 - 20) = 11, 1,491 - (300 + 800 - 20) = 411 and
+    # 1,491 - (300 - 20) - (1,500 - 65) / 2 = 493.50.
+    ssi: [0, 0, 11, 0, 0, 411, 11, 0, 493.50, 0]
+    # Each need is 816.90 + 57.25 = 874.15. a: 2,000 - 874.15 = 1,125.85.
+    # b: 300 + 11 - 25 + (1,200 - 874.15) = 611.85. c: 800 is below the need,
+    # so 300 + 411 - 25 = 686. d: nobody gives from a facility, so 286.
+    # e: 300 + 493.50 - 25 + (1,500 - 300 - 874.15) = 1,094.35.
+    il_aabd_budgeted_income: [1_125.85, 0, 611.85, 0, 0, 686, 286, 0, 1_094.35, 0]
+    il_aabd_person: [0, 0, 262.30, 0, 0, 188.15, 588.15, 0, 0, 0]
+
+- name: A spouse's support lasts all year in the household's benefits
+  period: 2026
+  absolute_error_margin: 0.05
+  input:
+    people:
+      spouse: *pensioner
+      applicant: *applicant
+    marital_units: &pair
+      a: {members: [spouse, applicant]}
+    tax_units: *pair
+    spm_units: *pair
+    households:
+      a: {members: [spouse, applicant], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # 12 x 262.30.
+    household_state_benefits: 3_147.60
+
+- name: A spouse gives nothing out of SSI
+  period: 2026-01
+  absolute_error_margin: 0.02
+  input:
+    people:
+      applicant: {age: 70, ssi: 0}
+      spouse: {age: 50, ssi: 1_000}
+    marital_units: &ssi_pair
+      a: {members: [applicant, spouse]}
+    tax_units: *ssi_pair
+    spm_units: *ssi_pair
+    households:
+      a: {members: [applicant, spouse], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_aabd_budgeted_income: [0, 0]
+    il_aabd_person: [874.15, 0]
+
+- name: Parents give a blind child the income above their own needs
+  period: 2026-01
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: 40
+        own_children_in_household: 1
+        taxable_private_pension_income: 24_000
+      child: &blind_child {age: 10, is_blind: true, is_tax_unit_dependent: true}
+      mother: &each_parent
+        age: 40
+        own_children_in_household: 1
+        taxable_private_pension_income: 10_320
+      father: *each_parent
+      second_child: *blind_child
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [child]}
+      c: {members: [mother, father]}
+      d: {members: [second_child]}
+    tax_units: &families
+      a: {members: [parent, child]}
+      b: {members: [mother, father, second_child]}
+    spm_units: *families
+    households:
+      a: {members: [parent, child], state_code: IL, county_str: COOK_COUNTY_IL}
+      b: {members: [mother, father, second_child], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # SSI counts 2,000 - 20 - 994 = 986 of the parent's income, and
+    # 2 x 860 - 20 - 1,491 = 209 of the couple's: 994 - (986 - 20) = 28 and
+    # 994 - (209 - 20) = 805.
+    ssi: [0, 28, 0, 0, 805]
+    # 28 - 25 + (2,000 - 874.15) = 1,128.85. Neither parent of the second
+    # child has more than 816.90 + 53.71 = 870.61, so 805 - 25 = 780 counts.
+    il_aabd_budgeted_income: [0, 1_128.85, 0, 0, 780]
+    il_aabd_person: [0, 0, 0, 0, 90.61]
+
+- name: Illinois cash regression for a parent away and a cousin with absent parents
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &separate_families
+    people:
+      away:
+        <<: *each_parent
+        age: 41
+        taxable_private_pension_income: 10_447.32
+        is_in_medicaid_facility:
+          {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: true, 2026-05: true, 2026-06: true,
+           2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      home: {<<: *each_parent, age: 39}
+      child: {<<: *blind_child, age: 9}
+      worker: {age: 42, person_id: 201, employment_income: 60_000, own_children_in_household: 1}
+      own:
+        <<: *blind_child
+        age: 8
+        person_id: 202
+        parent_1_id: 201
+        social_security_survivors: 14_400
+      cousin:
+        <<: *blind_child
+        person_id: 203
+        parent_1_id: 204
+        parent_2_id: 205
+        ssi_medicaid_pays_majority_of_care: true
+        ssi_lives_in_medical_treatment_facility:
+          {2026-01: false, 2026-02: false, 2026-03: true, 2026-04: false, 2026-05: false, 2026-06: false,
+           2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+    marital_units:
+      parents: {members: [away, home]}
+      child: {members: [child]}
+      worker: {members: [worker]}
+      own: {members: [own]}
+      cousin: {members: [cousin]}
+    tax_units:
+      a: {members: [away, home, child]}
+      b: {members: [worker, own]}
+      c: {members: [cousin]}
+    spm_units:
+      a: {members: [away, home, child]}
+      b: {members: [worker, own, cousin]}
+    households:
+      a: {members: [away, home, child], state_code: IL, county_str: COOK_COUNTY_IL}
+      b: {members: [worker, own, cousin], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # PM 09-02-04-b excludes the absent parent. At home neither pension
+    # exceeds 816.90 + 53.71 = 870.61. SSI = 994 - (870.61 + 860 - 20
+    # - 1,491 - 20) = 794.39. 870.61 - (794.39 - 25) = 101.22 monthly,
+    # or 1,214.64 / 12. WAG 09-02-03-b gives the cousin no support from
+    # the worker. Only March pays: 870.61 - (30 - 25) = 865.61.
+    il_aabd:
+      2026-01: &usual [101.2200, 0.0000]
+      2026-02: *usual
+      2026-03: [101.2200, 865.6100]
+      2026-04: *usual
+      2026-05: *usual
+      2026-06: *usual
+      2026-07: *usual
+      2026-08: *usual
+      2026-09: *usual
+      2026-10: *usual
+      2026-11: *usual
+      2026-12: *usual
+
+- name: Illinois cash regression for absent parents without SSI
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *separate_families
+    gov.ssa.ssi.abolish_ssi: true
+  output:
+    # WAG 09-02-03-b. Neither child receiving aid has parental excess.
+    # Each gets (816.90 + 53.71) x 12 = 10,447.32. The worker's own
+    # child has 14,400 / 12 - 25 = 1,175, already above the standard.
+    il_aabd: [10_447.3200, 10_447.3200]

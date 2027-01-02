@@ -2,6 +2,10 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.tx.twc.ccs.payment.tx_ccs_payment_rate import (
     get_tx_ccs_daily_rate,
 )
+from policyengine_us.variables.gov.states.tx.twc.ccs.tx_ccs_care_in_month import (
+    ccs_bill_scale,
+    ccs_care_months,
+)
 
 
 class tx_ccs(Variable):
@@ -22,6 +26,12 @@ class tx_ccs(Variable):
         has_annual = ~((annual == 0) & np.signbit(annual))
         itemized = has_annual
         base_charges = max_(annual, 0) / MONTHS_IN_YEAR
+        care = ccs_care_months(spm_unit, period.this_year)
+        if care is not None:
+            in_care = care[period.start.month - 1]
+            scale = ccs_bill_scale(care, period)
+            total_expense = total_expense * scale
+            base_charges = base_charges * spm_unit.project(scale)
         charges = base_charges
         prices = _blended_prices(person, period)
 
@@ -54,6 +64,8 @@ class tx_ccs(Variable):
         remainder = max_(total_expense - spm_unit.sum(accounted), 0)
         unitemized_cap = spm_unit.sum(where(itemized, 0, caps))
         payment = spm_unit.sum(min_(charges, caps)) + min_(remainder, unitemized_cap)
+        if care is not None:
+            payment = where(in_care, payment, 0)
         copay = spm_unit("tx_ccs_copay", period)
         return max_(payment - copay, 0)
 
@@ -100,11 +112,18 @@ def get_tx_ccs_gross_expenses(spm_unit, period):
     initial_annual = max_(raw_annual, 0)
     annual = initial_annual
     monthly = annual / MONTHS_IN_YEAR
+    care = ccs_care_months(spm_unit, period)
     for month in period.get_subperiods(MONTH):
         prices = _blended_prices(person, month)
         if prices is not None:
-            charges, _ = _apply_blended_prices(monthly, prices)
-            annual = annual + (charges - monthly)
+            share = monthly
+            if care is not None:
+                share = monthly * spm_unit.project(ccs_bill_scale(care, month))
+            charges, _ = _apply_blended_prices(share, prices)
+            if care is not None:
+                in_care = spm_unit.project(care[month.start.month - 1])
+                charges = where(in_care, charges, 0)
+            annual = annual + (charges - share)
     # Add only unitemized household expenses not already accounted for by
     # person-level annual entries or daily-price overrides.
     spm_unit_total = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)

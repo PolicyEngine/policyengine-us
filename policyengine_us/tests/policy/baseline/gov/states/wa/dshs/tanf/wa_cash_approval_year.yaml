@@ -1,0 +1,360 @@
+- name: Approval in January stays in January beside a home with entries for the year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      january:
+        age: 30
+        employment_income_before_lsr: 19_200
+      january_child:
+        age: 1
+        is_tax_unit_dependent: true
+        wa_cash_verified_care: {2026-01: 200}
+      defaults:
+        age: 30
+        employment_income_before_lsr: 19_200
+      defaults_child:
+        age: 1
+        is_tax_unit_dependent: true
+        wa_cash_verified_care: 0
+    spm_units:
+      january:
+        members: [january, january_child]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 121}
+      defaults:
+        members: [defaults, defaults_child]
+        wa_cash_approval_month: false
+        wa_cash_care_work_hours: -1
+        wa_cash_care_after_approval: false
+    households:
+      january: {members: [january, january_child], state_code: WA}
+      defaults: {members: [defaults, defaults_child], state_code: WA}
+  output:
+    # WAC 388-450-0170(2)-(4): ($1,600 - $500) / 2 = $550 counts. January takes $200
+    # off once: $570 - $350 = $220. Eleven months pay $570 - $550 = $20. $220 + $220 = $440.
+    # The other home enters the defaults for the year: 12 x $20 = $240.
+    wa_tanf: [440, 240]
+
+- name: Approval in January stays in January beside a home with entries for the year, in the other order
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      defaults:
+        age: 30
+        employment_income_before_lsr: 19_200
+      defaults_child:
+        age: 1
+        is_tax_unit_dependent: true
+        wa_cash_verified_care: 0
+      january:
+        age: 30
+        employment_income_before_lsr: 19_200
+      january_child:
+        age: 1
+        is_tax_unit_dependent: true
+        wa_cash_verified_care: {2026-01: 200}
+    spm_units:
+      defaults:
+        members: [defaults, defaults_child]
+        wa_cash_approval_month: false
+        wa_cash_care_work_hours: -1
+        wa_cash_care_after_approval: false
+      january:
+        members: [january, january_child]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 121}
+    households:
+      defaults: {members: [defaults, defaults_child], state_code: WA}
+      january: {members: [january, january_child], state_code: WA}
+  output:
+    # WAC 388-450-0170(2)-(4): ($1,600 - $500) / 2 = $550 counts. January takes $200
+    # off once: $570 - $350 = $220. Eleven months pay $570 - $550 = $20. $220 + $220 = $440.
+    # The other home enters the defaults for the year: 12 x $20 = $240.
+    wa_tanf: [240, 440]
+
+- name: Care after approval in January stays in January beside a home with an entry for the year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      january:
+        age: 30
+        employment_income_before_lsr: 19_452
+      january_child:
+        age: 1
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 2_400
+      defaults:
+        age: 30
+        employment_income_before_lsr: 19_452
+      defaults_child:
+        age: 1
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 2_400
+    spm_units:
+      january:
+        members: [january, january_child]
+        wa_cash_care_after_approval: {2026-01: true}
+      defaults:
+        members: [defaults, defaults_child]
+        wa_cash_care_after_approval: false
+    households:
+      january: {members: [january, january_child], state_code: WA}
+      defaults: {members: [defaults, defaults_child], state_code: WA}
+  output:
+    # $570 - ($1,621 - $500) / 2 = $9.50. January is settled and pays nothing below $10
+    # (WAC 388-412-0005(5)). In the other months the timing is unknown: 11 x $9.50 = $104.50.
+    # The other home doesn't know it in any month: 12 x $9.50 = $114.
+    wa_tanf: [104.50, 114]
+
+- name: Care after approval in January stays in January beside a home with an entry for the year, in the other order
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      defaults:
+        age: 30
+        employment_income_before_lsr: 19_452
+      defaults_child:
+        age: 1
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 2_400
+      january:
+        age: 30
+        employment_income_before_lsr: 19_452
+      january_child:
+        age: 1
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 2_400
+    spm_units:
+      defaults:
+        members: [defaults, defaults_child]
+        wa_cash_care_after_approval: false
+      january:
+        members: [january, january_child]
+        wa_cash_care_after_approval: {2026-01: true}
+    households:
+      defaults: {members: [defaults, defaults_child], state_code: WA}
+      january: {members: [january, january_child], state_code: WA}
+  output:
+    # $570 - ($1,621 - $500) / 2 = $9.50. January is settled and pays nothing below $10
+    # (WAC 388-412-0005(5)). In the other months the timing is unknown: 11 x $9.50 = $104.50.
+    # The other home doesn't know it in any month: 12 x $9.50 = $114.
+    wa_tanf: [114, 104.50]
+
+- name: After an approval in January, later care comes after it
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      whole:
+        age: 30
+        employment_income_before_lsr: 19_452
+      whole_child:
+        age: 1
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 2_400
+        wa_cash_verified_care: {2026-01: 200}
+      part:
+        age: 30
+        employment_income_before_lsr: 19_452
+      part_child:
+        age: 1
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 2_400
+        wa_cash_verified_care: {2026-01: 105}
+      at:
+        age: 30
+        employment_income_before_lsr: 19_452
+      at_child:
+        age: 1
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 2_400
+        wa_cash_verified_care: {2026-01: 0.50}
+      below:
+        age: 30
+        employment_income_before_lsr: 19_452
+      below_child:
+        age: 1
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 2_400
+        wa_cash_verified_care: {2026-01: 0.49}
+      loss:
+        age: 30
+        employment_income_before_lsr: 19_212
+        self_employment_income_before_lsr: -1_320
+      loss_child:
+        age: 1
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 2_400
+        wa_cash_verified_care: {2026-01: 230}
+      unknown:
+        age: 30
+        employment_income_before_lsr: 19_452
+      unknown_child:
+        age: 1
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 2_400
+    spm_units:
+      whole:
+        members: [whole, whole_child]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 121}
+      part:
+        members: [part, part_child]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 121}
+      at:
+        members: [at, at_child]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 121}
+      below:
+        members: [below, below_child]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 121}
+      loss:
+        members: [loss, loss_child]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 121}
+      unknown:
+        members: [unknown, unknown_child]
+    households:
+      whole: {members: [whole, whole_child], state_code: WA}
+      part: {members: [part, part_child], state_code: WA}
+      at: {members: [at, at_child], state_code: WA}
+      below: {members: [below, below_child], state_code: WA}
+      loss: {members: [loss, loss_child], state_code: WA}
+      unknown: {members: [unknown, unknown_child], state_code: WA}
+  output:
+    # $570 - ($1,621 - $500) / 2 = $9.50. January adds $200, $105, $0.50 or $0.49:
+    # $209.50, $114.50, $10 and $9.99 pay $209, $114, $10 and $0. Later months pay
+    # nothing, because $9.50 is below $10 (WAC 388-412-0005(4)-(5)).
+    # With $1,601 of wages and a business loss, $570 - $550.50 = $19.50. January pays
+    # $219.50 as $219 (care up to $200), later months $19: $219 + 11 x $19 = $428.
+    # Without an approval month the timing stays unknown: 12 x $9.50 = $114.
+    wa_tanf: [209, 114, 10, 0, 428, 114]
+
+- name: Care is open before the approval month and settled after it
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      july:
+        age: 30
+        employment_income_before_lsr: 19_452
+      july_child:
+        age: 1
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 2_400
+        wa_cash_verified_care: {2026-07: 200}
+      both:
+        age: 30
+        employment_income_before_lsr: 19_452
+      both_child:
+        age: 1
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 2_400
+        wa_cash_verified_care: {2026-01: 200, 2026-07: 0.50}
+      no_bill:
+        age: 30
+        employment_income_before_lsr: 19_452
+      no_bill_child:
+        age: 1
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 2_400
+        wa_cash_verified_care: {2026-01: 200}
+    spm_units:
+      july:
+        members: [july, july_child]
+        wa_cash_approval_month: {2026-07: true}
+        wa_cash_care_work_hours: {2026-07: 121}
+      both:
+        members: [both, both_child]
+        wa_cash_approval_month: {2026-01: true, 2026-07: true}
+        wa_cash_care_work_hours: {2026-01: 121, 2026-07: 121}
+      no_bill:
+        members: [no_bill, no_bill_child]
+        wa_cash_approval_month: {2026-01: true, 2026-07: true}
+        wa_cash_care_work_hours: {2026-01: 121}
+    households:
+      july: {members: [july, july_child], state_code: WA}
+      both: {members: [both, both_child], state_code: WA}
+      no_bill: {members: [no_bill, no_bill_child], state_code: WA}
+  output:
+    # $570 - ($1,621 - $500) / 2 = $9.50, and with $200 or $0.50 of care $209.50 or $10.
+    # A second approval opens the question again: without a bill for July the grant
+    # of $9.50 stays, and January's bill and hours don't count in July.
+    wa_tanf:
+      2026-01: [9.50, 209, 209]
+      2026-06: [9.50, 0, 0]
+      2026-07: [209, 10, 9.50]
+      2026-08: [0, 0, 0]
+
+- name: Care before approval also comes off the parent's other income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      hundred:
+        age: 30
+        employment_income_before_lsr: 6_480
+        alimony_income: 1_200
+      hundred_child:
+        age: 1
+        is_tax_unit_dependent: true
+        wa_cash_verified_care: {2026-01: 50}
+      above:
+        age: 30
+        employment_income_before_lsr: 6_480
+        alimony_income: 372
+      above_child:
+        age: 1
+        is_tax_unit_dependent: true
+        wa_cash_verified_care: {2026-01: 50}
+      at:
+        age: 30
+        employment_income_before_lsr: 6_480
+        alimony_income: 360
+      at_child:
+        age: 1
+        is_tax_unit_dependent: true
+        wa_cash_verified_care: {2026-01: 50}
+      below:
+        age: 30
+        employment_income_before_lsr: 6_480
+        alimony_income: 348
+      below_child:
+        age: 1
+        is_tax_unit_dependent: true
+        wa_cash_verified_care: {2026-01: 50}
+    spm_units:
+      hundred:
+        members: [hundred, hundred_child]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 25}
+      above:
+        members: [above, above_child]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 25}
+      at:
+        members: [at, at_child]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 25}
+      below:
+        members: [below, below_child]
+        wa_cash_approval_month: {2026-01: true}
+        wa_cash_care_work_hours: {2026-01: 25}
+    households:
+      hundred: {members: [hundred, hundred_child], state_code: WA}
+      above: {members: [above, above_child], state_code: WA}
+      at: {members: [at, at_child], state_code: WA}
+      below: {members: [below, below_child], state_code: WA}
+  output:
+    # WAC 388-450-0170(4)(a)(ii): up to the gross monthly income. ($540 - $500) / 2 = $20
+    # of wages counts. Other income is $100, $31, $30 or $29 a month, care in January $50.
+    # January counts $70, $1, $0 and $0 and pays $500, $569, $570 and $570.
+    # Eleven months pay $450, $519, $520 and $521 each.
+    # $500 + $4,950; $569 + $5,709; $570 + $5,720; $570 + $5,731.
+    wa_tanf: [5_450, 6_278, 6_290, 6_301]

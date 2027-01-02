@@ -1,0 +1,22 @@
+description: Pennsylvania limits household income to this amount for the homeowner property tax rebate supplement.
+values:
+  2008-01-01: 30_000
+  # Inferred from the indexed general limits and the published 2025 supplement limit.
+  2024-01-01: 31_010
+  2025-01-01: 32_070
+  2026-01-01: 33_390
+metadata:
+  unit: currency-USD
+  period: year
+  label: Pennsylvania property tax rebate supplement income limit
+  reference:
+    - title: Taxpayer Relief Act, sections 704 and 1304(a)(2) and (4)
+      href: https://www.legis.state.pa.us/WU01/LI/LI/US/HTM/2006/1/0001..HTM
+    - title: Pennsylvania Department of Revenue, 2023 Property Tax/Rent Rebate statistical report, supplemental rebates
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/news-and-statistics/reportsstats/ptrr/stats/documents/2023_ptrr_stats.pdf#page=5
+    - title: Pennsylvania Department of Revenue, 2024 rebate checks, June 30, 2025
+      href: https://www.pa.gov/agencies/revenue/newsroom/governor-shapiro-and-secretary-browne-announce--258-million-headed-to-seniors-and-pennsylvanians-with-disabilities-starting-july-1st-as-2024-property-tax-rent-rebate-checks-go-out.html
+    - title: 2025 PA-1000 instruction booklet, supplemental rebates
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/ptrr/documents/2025_pa-1000_inst.pdf#page=13
+    - title: Department of Revenue, 2026 rebate claims, 56 Pa.B. 4456
+      href: https://www.pacodeandbulletin.gov/secure/pabulletin/data/vol56/56-30/56_30_not.pdf#page=63

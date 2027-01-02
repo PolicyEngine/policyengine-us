@@ -6,6 +6,9 @@ from policyengine_us.variables.gov.states.ga.dfcs.tanf.income._rounding import (
     round_net_income,
     truncate_monthly_amount,
 )
+from policyengine_us.variables.gov.states.ga.dfcs.tanf.income.ga_tanf_gross_earned_income import (
+    parents_farm_profit,
+)
 
 
 class ga_tanf_income_eligible(Variable):
@@ -50,5 +53,21 @@ class ga_tanf_income_eligible(Variable):
         net_income = round_net_income(countable_income + child_support)
         standard_of_need = spm_unit("ga_tanf_standard_of_need", period)
         passes_net_test = net_income < standard_of_need
+
+        # Section 1605, Step 7: an applicant's income before the work deduction,
+        # less care costs, must be below the standard of need too. The model
+        # asks this only of a home with both parents and farm profit, which can
+        # be the parents' only recent work.
+        if period.start.year >= 2020:
+            farms = spm_unit.any(parents_farm_profit(person, period) > 0)
+            two_parents = spm_unit.any(
+                person("ga_tanf_is_deprived_child", period)
+                & person("ga_tanf_lives_with_both_parents", period.this_year)
+            )
+            applicant = ~spm_unit("is_tanf_enrolled", period)
+            care = spm_unit("ga_tanf_childcare_deduction", period)
+            trial_income = truncate_monthly_amount(gross_income - care)
+            fails_trial = applicant & (trial_income >= standard_of_need)
+            passes_net_test = passes_net_test & ~(farms & two_parents & fails_trial)
 
         return passes_gross_test & passes_net_test

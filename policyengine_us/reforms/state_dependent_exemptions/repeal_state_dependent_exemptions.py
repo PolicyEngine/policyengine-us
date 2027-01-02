@@ -4,6 +4,10 @@ from policyengine_us.variables.gov.states.ca.tax.income.exemptions.ca_exemptions
     ca_exemption_reduction,
     ca_personal_aged_blind_exemption_count,
 )
+from policyengine_us.variables.gov.states.ne.tax.income.exemptions.ne_exemptions import (
+    ne_personal_exemption_count,
+    ne_personal_exemption_filer_count,
+)
 
 
 def create_repeal_state_dependent_exemptions(*, activate=False) -> Reform:
@@ -115,15 +119,24 @@ def create_repeal_state_dependent_exemptions(*, activate=False) -> Reform:
         label = "Nebraska exemptions amount"
         unit = USD
         definition_period = YEAR
-        reference = (
-            "https://revenue.nebraska.gov/files/doc/tax-forms/2021/f_1040n_booklet.pdf",
-            "https://revenue.nebraska.gov/files/doc/2022_Ne_Individual_Income_Tax_Booklet_8-307-2022_final_5.pdf",
-        )
         defined_for = StateCode.NE
+        reference = (
+            "https://nebraskalegislature.gov/laws/statutes.php?statute=77-2716.01"
+        )
 
         def formula(tax_unit, period, parameters):
             p = parameters(period).gov.states.ne.tax.income.exemptions
-            return tax_unit("head_spouse_count", period) * p.amount
+            if repeal_in_effect(parameters, period):
+                return ne_personal_exemption_filer_count(tax_unit, period) * p.amount
+            # Where another return's entry hides the federal credit, nobody can
+            # tell whether a dependent counts, so only the filers do.
+            filers = tax_unit("head_spouse_count", period)
+            return (
+                ne_personal_exemption_count(
+                    tax_unit, period, parameters, if_hidden=filers
+                )
+                * p.amount
+            )
 
     class oh_personal_exemptions_eligible_person(Variable):
         value_type = bool
@@ -247,19 +260,16 @@ def create_repeal_state_dependent_exemptions(*, activate=False) -> Reform:
         unit = USD
         definition_period = YEAR
         defined_for = StateCode.VT
-        reference = "https://tax.vermont.gov/sites/tax/files/documents/IN-111-2022.pdf"
+        reference = "https://legislature.vermont.gov/statutes/section/32/151/05811"
 
         def formula(tax_unit, period, parameters):
             p = parameters(period).gov.states.vt.tax.income.exemption
+            eligible_head = ~tax_unit("head_is_dependent_elsewhere", period)
+            eligible_spouse = ~tax_unit("spouse_is_dependent_elsewhere", period)
             is_joint = tax_unit("tax_unit_is_joint", period)
-            elsewhere_head = tax_unit("head_is_dependent_elsewhere", period)
-            elsewhere_spouse = tax_unit("spouse_is_dependent_elsewhere", period)
-            eligible_head = (~elsewhere_head).astype(int)
-            eligible_spouse = (~elsewhere_spouse).astype(int)
-            eligible_count = eligible_head + (eligible_spouse * is_joint)
-            # add number of other dependents claimed on federal Form 1040 (line 5c)
-            total_exemption_count = eligible_count
-            return total_exemption_count * p.personal
+            return (
+                eligible_head.astype(int) + (eligible_spouse & is_joint)
+            ) * p.personal
 
     class va_personal_exemption_person(Variable):
         value_type = float
@@ -362,24 +372,6 @@ def create_repeal_state_dependent_exemptions(*, activate=False) -> Reform:
                 return p.personal.amount[filing_status]
             return 0
 
-    class in_base_exemptions(Variable):
-        value_type = float
-        entity = TaxUnit
-        label = "Indiana base exemptions"
-        unit = USD
-        definition_period = YEAR
-        reference = "http://iga.in.gov/legislative/laws/2021/ic/titles/006#6-3-1-3.5"  # (a)(3)-(4)
-        defined_for = StateCode.IN
-
-        def formula(tax_unit, period, parameters):
-            p = parameters(period).gov.states["in"].tax.income.exemptions
-            count = (
-                "head_spouse_count"
-                if repeal_in_effect(parameters, period)
-                else "tax_unit_size"
-            )
-            return tax_unit(count, period) * p.base.amount
-
     class ia_exemption_credit(Variable):
         value_type = float
         entity = TaxUnit
@@ -412,35 +404,6 @@ def create_repeal_state_dependent_exemptions(*, activate=False) -> Reform:
                 adult_count + hoh_bonus
             ) * exemption.personal + additional_count * exemption.additional
 
-    class ma_income_tax_exemption_threshold(Variable):
-        value_type = float
-        entity = TaxUnit
-        label = "MA income tax exemption threshold"
-        unit = USD
-        documentation = "MA AGI threshold below which an individual is exempt from State income tax."
-        definition_period = YEAR
-        reference = "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter62/Section5"
-        defined_for = StateCode.MA
-
-        def formula(tax_unit, period, parameters):
-            filing_status = tax_unit("ma_filing_status", period)
-            tax = parameters(period).gov.states.ma.tax.income
-            exempt_status = tax.exempt_status.limit
-            personal_exemptions_added = (
-                exempt_status.personal_exemption_added[filing_status]
-                * tax.exemptions.personal[filing_status]
-            )
-            threshold = exempt_status.base[filing_status] + personal_exemptions_added
-            if repeal_in_effect(parameters, period):
-                return threshold
-            dependents = tax_unit("tax_unit_dependents", period)
-            return (
-                threshold
-                + exempt_status.dependent_exemption_added[filing_status]
-                * dependents
-                * tax.exemptions.dependent
-            )
-
     class wi_base_exemption(Variable):
         value_type = float
         entity = TaxUnit
@@ -468,10 +431,10 @@ def create_repeal_state_dependent_exemptions(*, activate=False) -> Reform:
     class de_personal_credit_potential(Variable):
         value_type = float
         entity = TaxUnit
-        label = "Delaware personal credit"
+        label = "Delaware personal credit before the liability limit"
         unit = USD
         definition_period = YEAR
-        reference = "https://revenuefiles.delaware.gov/2022/PIT-RES_TY22_2022-02_Instructions.pdf"
+        reference = "https://delcode.delaware.gov/title30/c011/sc02/index.html#1110"
         defined_for = StateCode.DE
 
         def formula(tax_unit, period, parameters):
@@ -581,6 +544,34 @@ def create_repeal_state_dependent_exemptions(*, activate=False) -> Reform:
                 formula = repeal_dependent_amount_formula(
                     self.get_variable("ma_part_b_dependent_exemption")
                 )
+
+            indiana = self.get_variable("in_base_exemptions")
+            massachusetts = self.get_variable("ma_income_tax_exemption_threshold")
+
+            class in_base_exemptions(Variable):
+                defined_for = StateCode.IN
+
+                def formula(tax_unit, period, parameters):
+                    if not repeal_in_effect(parameters, period):
+                        return indiana.get_formula(period)(tax_unit, period, parameters)
+                    p = parameters(period).gov.states["in"].tax.income.exemptions
+                    return tax_unit("head_spouse_count", period) * p.base.amount
+
+            class ma_income_tax_exemption_threshold(Variable):
+                defined_for = StateCode.MA
+
+                def formula(tax_unit, period, parameters):
+                    if not repeal_in_effect(parameters, period):
+                        return massachusetts.get_formula(period)(
+                            tax_unit, period, parameters
+                        )
+                    status = tax_unit("ma_filing_status", period)
+                    tax = parameters(period).gov.states.ma.tax.income
+                    limit = tax.exempt_status.limit
+                    return limit.base[status] + (
+                        limit.personal_exemption_added[status]
+                        * tax.exemptions.personal[status]
+                    )
 
             class in_additional_exemptions(Variable):
                 defined_for = StateCode.IN

@@ -324,11 +324,11 @@
       # No income or fee. All required parents active gives 12 x $480, otherwise $0.
       named0: {age: 60, employment_income: 24500, va_ccsp_family_role: OUTSIDE_FAMILY}
       named1: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, person_id: 200}
-      named2: {age: 17, is_tax_unit_dependent: true, is_disabled: false, person_id: 201}
+      named2: {age: 17, is_tax_unit_dependent: true, is_disabled: false, is_full_time_student: false, person_id: 201}
       named3: {age: 1, is_tax_unit_dependent: true, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, parent_1_id: 200, parent_2_id: 201}
       minor0: {age: 60, employment_income: 24500, va_ccsp_family_role: OUTSIDE_FAMILY}
       minor1: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, va_ccsp_family_role: PARENT, own_children_in_household: 1}
-      minor2: {age: 17, is_tax_unit_dependent: true, is_disabled: false, own_children_in_household: 1}
+      minor2: {age: 17, is_tax_unit_dependent: true, is_disabled: false, is_full_time_student: false, own_children_in_household: 1}
       minor3: {age: 1, is_tax_unit_dependent: true, immigration_status: CITIZEN, childcare_attending_days_per_month: 20}
       adult0: {age: 60, employment_income: 24500, va_ccsp_family_role: OUTSIDE_FAMILY}
       adult1: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, va_ccsp_family_role: PARENT, own_children_in_household: 1}
@@ -340,7 +340,7 @@
       older3: {age: 1, is_tax_unit_dependent: true, immigration_status: CITIZEN, childcare_attending_days_per_month: 20}
       twoMinor0: {age: 60, employment_income: 24500, va_ccsp_family_role: OUTSIDE_FAMILY}
       twoMinor1: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, va_ccsp_family_role: PARENT, own_children_in_household: 2}
-      twoMinor2: {age: 17, is_tax_unit_dependent: true, is_disabled: false, own_children_in_household: 2, person_id: 209}
+      twoMinor2: {age: 17, is_tax_unit_dependent: true, is_disabled: false, is_full_time_student: false, own_children_in_household: 2, person_id: 209}
       twoMinor3: {age: 1, is_tax_unit_dependent: true, immigration_status: CITIZEN, childcare_attending_days_per_month: 20}
       twoMinor4: {age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 0, parent_1_id: 209}
       twoAdult0: {age: 60, employment_income: 24500, va_ccsp_family_role: OUTSIDE_FAMILY}
@@ -360,7 +360,7 @@
       onlySibling4: {age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 0, parent_1_id: 215}
       below0: {age: 60, employment_income: 24500, va_ccsp_family_role: OUTSIDE_FAMILY}
       below1: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, person_id: 216}
-      below2: {age: 17, is_tax_unit_dependent: true, is_disabled: false, person_id: 217, weekly_hours_worked_before_lsr: 7.99}
+      below2: {age: 17, is_tax_unit_dependent: true, is_disabled: false, is_full_time_student: false, person_id: 217, weekly_hours_worked_before_lsr: 7.99}
       below3: {age: 1, is_tax_unit_dependent: true, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, parent_1_id: 216, parent_2_id: 217}
       at0: {age: 60, employment_income: 24500, va_ccsp_family_role: OUTSIDE_FAMILY}
       at1: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, person_id: 218}

@@ -1,6 +1,7 @@
 description: Minnesota adds these amounts to federal adjusted gross income when computing household income under the Homestead Credit Refund program.
 values:
   2024-01-01:
+    - net_operating_loss_deduction
     # Line 4, government assistance: Supplemental Security Income (Minn.
     # Stat. 290A.03, subd. 3(a)(2)(v)) and cash public assistance and relief
     # (subd. 3(a)(2)(iv)): Minnesota Supplemental Aid, General Assistance and

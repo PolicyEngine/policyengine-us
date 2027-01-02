@@ -262,3 +262,52 @@
     is_lifeline_eligible: [true, true]
     # Each could receive up to $153 (with TX supplement)
     lifeline: [153, 153]
+
+- name: Dated inputs - nonrural Tribal Texas home at $22,000 alone
+  period: 2025
+  input:
+    state_code: TX
+    age: 40
+    employment_income: 22_000
+    is_on_tribal_land: true
+    is_rural: false
+    is_lifeline_categorically_eligible: false
+    broadband_cost: 1_200
+  output:
+    # 15,650 * 1.35 = 21,127.50 < 22,000 <= 15,650 * 1.50 = 23,475.
+    # Texas only, so 12 * (9.25 + 3.50) = 153.
+    lifeline: 153.0000
+
+- name: Dated inputs - Texas home with calculated ratio before Tribal home at 135 percent
+  period: 2025
+  input:
+    people:
+      a: {age: 40, employment_income: 22_000}
+      b: {age: 40, employment_income: 21_127.50}
+    spm_units:
+      u1: {members: [a], broadband_cost: 1_200, is_lifeline_categorically_eligible: false}
+      u2: {members: [b], broadband_cost: 1_200, is_lifeline_categorically_eligible: false, fcc_fpg_ratio: 1.35}
+    households:
+      h1: {members: [a], state_code: TX, is_on_tribal_land: true, is_rural: false}
+      h2: {members: [b], state_code: TX, is_on_tribal_land: true, is_rural: false}
+  output:
+    # Only the home at 135% gets 12 * 25 in addition to 12 * 12.75.
+    tx_lifeline_meets_federal_test: [false, true]
+    lifeline: [153.0000, 453.0000]
+
+- name: Dated inputs - Tribal home at 135 percent before Texas home with calculated ratio
+  period: 2025
+  input:
+    people:
+      b: {age: 40, employment_income: 21_127.50}
+      a: {age: 40, employment_income: 22_000}
+    spm_units:
+      u2: {members: [b], broadband_cost: 1_200, is_lifeline_categorically_eligible: false, fcc_fpg_ratio: 1.35}
+      u1: {members: [a], broadband_cost: 1_200, is_lifeline_categorically_eligible: false}
+    households:
+      h2: {members: [b], state_code: TX, is_on_tribal_land: true, is_rural: false}
+      h1: {members: [a], state_code: TX, is_on_tribal_land: true, is_rural: false}
+  output:
+    # 12 * (12.75 + 25) at the federal limit, 12 * 12.75 above it.
+    tx_lifeline_meets_federal_test: [true, false]
+    lifeline: [453.0000, 153.0000]

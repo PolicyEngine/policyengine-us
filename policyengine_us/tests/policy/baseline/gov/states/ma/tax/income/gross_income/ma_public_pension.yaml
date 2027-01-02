@@ -46,3 +46,193 @@
     ma_gross_income: 0
     ma_scb_total_income: 29_300  # 30,000 public pension add-back - 700 aged exemption
 
+- name: Massachusetts excludes the taxable part of military disability retired pay
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        disability_benefits: 20_000
+        disability_benefits_from_military_plan: 20_000
+        tax_exempt_disability_benefits: 8_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: MA
+  output:
+    irs_gross_income: 12_000
+    ma_gross_income: 0
+
+- name: Massachusetts taxes disability benefits from another plan
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        disability_benefits: 30_000
+        disability_benefits_from_military_plan: 10_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: MA
+  output:
+    irs_gross_income: 30_000
+    ma_gross_income: 20_000
+
+# 20,000 excluded from Massachusetts income and 10,000 exempt from federal tax, less the 700 exemption at 65.
+- name: The Senior Circuit Breaker adds military disability retired pay back
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 68
+        disability_benefits: 30_000
+        disability_benefits_from_military_plan: 30_000
+        tax_exempt_disability_benefits: 10_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: MA
+  output:
+    ma_gross_income: 0
+    ma_scb_total_income: 29_300
+
+# Without disability_benefits the pay isn't in federal income either.
+- name: Massachusetts subtracts nothing for a military part entered without the total
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        employment_income: 50_000
+        disability_benefits_from_military_plan: 20_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: MA
+  output:
+    adjusted_gross_income: 50_000
+    ma_gross_income: 50_000
+
+- name: Massachusetts counts regular and disability military retired pay once each
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        employment_income: 50_000
+        disability_benefits: 20_000
+        disability_benefits_from_military_plan: 20_000
+        tax_exempt_disability_benefits: 8_000
+        military_retirement_pay: 10_000
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: MA
+  output:
+    adjusted_gross_income: 72_000
+    ma_gross_income: 50_000
+
+- name: Massachusetts treats a blank total the same beside a household that enters it
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    people:
+      blank_total:
+        is_tax_unit_head: true
+        age: 50
+        employment_income: 50_000
+        disability_benefits_from_military_plan: 20_000
+      entered_total:
+        is_tax_unit_head: true
+        age: 50
+        disability_benefits: 30_000
+        disability_benefits_from_military_plan: 10_000
+        employment_income: 50_000
+    tax_units:
+      tax_unit_1:
+        members: [blank_total]
+      tax_unit_2:
+        members: [entered_total]
+    households:
+      household_1:
+        members: [blank_total]
+        state_code: MA
+      household_2:
+        members: [entered_total]
+        state_code: MA
+  output:
+    adjusted_gross_income: [50_000, 80_000]
+    ma_gross_income: [50_000, 70_000]
+
+- name: Massachusetts also exempts Public Health Service and NOAA disability retired pay
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 50
+        disability_benefits: 10_000
+        disability_benefits_from_military_plan: 10_000
+        employment_income: 50_000
+        military_retirement_pay_is_armed_forces: false
+    tax_units:
+      tax_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: MA
+  output:
+    ma_gross_income: 50_000
+
+# 50,000 less the 700 exemption at 65 and 1,000 for the dependent.
+- name: A dependent's military disability pay isn't in the filer's Massachusetts income or Circuit Breaker income
+  absolute_error_margin: 0.01
+  period: 2024
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        age: 68
+        employment_income: 50_000
+      dependent:
+        is_tax_unit_dependent: true
+        age: 20
+        disability_benefits: 10_000
+        disability_benefits_from_military_plan: 10_000
+    tax_units:
+      tax_unit:
+        members: [head, dependent]
+    households:
+      household:
+        members: [head, dependent]
+        state_code: MA
+  output:
+    ma_gross_income: 50_000
+    ma_scb_total_income: 48_300

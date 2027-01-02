@@ -253,7 +253,10 @@
         eitc: 3769.5
         income_tax: -7169.5
         income_tax_before_credits: 1580.0
-        state_cdcc: 679.4
+        # California takes the federal credit without the federal tax limit
+        # (R&TC 17052.6(a)): 6,000 x 35% = 2,100 (IRC 21(a)(2) for 2026), and
+        # pays 43% of it at 48,000 of AGI: 903. The state tax was 0 already.
+        state_cdcc: 903.0
         state_ctc: 0.0
         state_eitc: 0.0
         state_income_tax: 0.0

@@ -1,0 +1,267 @@
+# R.C. 5747.05(E)(1) requires $500 per spouse after excluding interest,
+# rent and royalties included in Ohio AGI.
+- name: Treasury interest and farm rent leave wages and a noninterest addition
+  period: 2022
+  input: &couple
+    people:
+      h: &high {age: 50, employment_income: 450_000}
+      s: &treasury
+        age: 48
+        employment_income: 499
+        farm_rent_income: 800
+        taxable_interest_income: 800
+        us_govt_interest_person: 800
+        oh_other_additions: 1
+    tax_units: {a: &a {members: [h, s]}}
+    households: {home: &home {members: [h, s], state_code: OH}}
+  output:
+    # 499 + 1 + 800 - 800 = 500. Even the top bracket alone gives
+    # (447,500 - 115,300) x 3.99% x 5% > 650.
+    oh_joint_filing_credit: 650.0000
+
+- name: Only the couple reporting exempt interest can add it back as interest
+  period: 2022
+  input:
+    people: &interest_pair
+      h: *high
+      s: *treasury
+      i: *high
+      t: {<<: *treasury, tax_exempt_interest_income: 1}
+    tax_units: {a: *a, b: &b {members: [i, t]}}
+    households: {home: *home, other: &other {members: [i, t], state_code: OH}}
+  output:
+    # Second spouse has 499 + 1 - 1 = 499.
+    oh_joint_filing_credit: [650.0000, 0.0000]
+
+- name: Couple with exempt interest first and Treasury interest alone second
+  period: 2022
+  input:
+    people: *interest_pair
+    tax_units: {b: *b, a: *a}
+    households: {other: *other, home: *home}
+  output:
+    oh_joint_filing_credit: [0.0000, 650.0000]
+
+- name: A claimed adult earning 9,600 does not qualify for the exemption credit
+  period: 2025
+  input:
+    people:
+      h: &parent {age: 50, employment_income: 20_850.01}
+      s: &spouse {age: 48, employment_income: 10_000}
+      c: &adult {age: 27, employment_income: 9_600}
+    tax_units: {a: &parents {members: [h, s, c]}}
+    households: {home: &family {members: [h, s, c], state_code: OH}}
+  output:
+    # R.C. 5747.022: 30,850.01 - 2 x 2,400 = 26,050.01 < 30,000.
+    # Only the two filers qualify, so 2 x 20 = 40.
+    oh_exemption_credit: 40.0000
+
+- name: Parents claiming an ineligible adult beside parents with a qualifying child
+  period: 2025
+  input:
+    people: &families
+      h: *parent
+      s: *spouse
+      c: *adult
+      i: *parent
+      t: *spouse
+      d: {age: 10}
+    tax_units: {a: *parents, b: &parents2 {members: [i, t, d]}}
+    households: {home: *family, other: &family2 {members: [i, t, d], state_code: OH}}
+  output:
+    # With the child, 30,850.01 - 7,200 < 30,000 and 3 x 20 = 60 before tax limits.
+    oh_exemption_credit_potential: [40.0000, 60.0000]
+
+- name: Parents with a qualifying child first and an ineligible adult second
+  period: 2025
+  input:
+    people: *families
+    tax_units: {b: *parents2, a: *parents}
+    households: {other: *family2, home: *family}
+  output:
+    oh_exemption_credit_potential: [60.0000, 40.0000]
+
+- name: Estate royalties and Treasury interest alone leave no qualifying income
+  period: 2025
+  input:
+    <<: *couple
+    people:
+      h: &earner {age: 50, employment_income: 102_000}
+      s: &royalties
+        age: 48
+        estate_income: 1_000
+        estate_royalty_income: 1_000
+        taxable_interest_income: 1_200
+        us_govt_interest_person: 1_200
+  output:
+    # 1,000 + 1,200 - 1,200 Treasury deduction - 1,000 royalties = 0.
+    oh_joint_filing_credit: 0.0000
+
+- name: Royalties cannot absorb wages beside a smaller estate payment
+  period: 2025
+  input:
+    people: &estates
+      h: *earner
+      s: *royalties
+      i: *high
+      t: {<<: *royalties, estate_income: 300, employment_income: 500}
+    tax_units: {a: *a, b: *b}
+    households: {home: *home, other: *other}
+  output:
+    # 500 + 300 - min(300, 1,000) = 500. Tax exceeds 13,000
+    # (2,394.32 + 3.125% x 347,000), so 5% reaches the 650 cap.
+    oh_joint_filing_credit: [0.0000, 650.0000]
+
+- name: Wages at the threshold first and estate royalties alone second
+  period: 2025
+  input:
+    people: *estates
+    tax_units: {b: *b, a: *a}
+    households: {other: *other, home: *home}
+  output:
+    oh_joint_filing_credit: [650.0000, 0.0000]
+
+- name: Estate royalties with federally exempt interest do not qualify a spouse
+  period: 2025
+  input:
+    <<: *couple
+    people:
+      h: *earner
+      s: &exempt
+        age: 48
+        estate_income: 900
+        estate_royalty_income: 900
+        tax_exempt_interest_income: 950
+  output:
+    # The 950 never enters AGI. Removing 900 of royalties leaves 900 - 900 = 0.
+    oh_joint_filing_credit: 0.0000
+
+- name: Estate payments with and without identified royalties beside exempt interest
+  period: 2025
+  input:
+    people: &payments
+      h: *earner
+      s: *exempt
+      i: *high
+      t: {age: 48, estate_income: 900, tax_exempt_interest_income: 950}
+    tax_units: {a: *a, b: *b}
+    households: {home: *home, other: *other}
+  output:
+    # Without identified royalties 900 - 0 >= 500, and 5% of tax exceeds 650.
+    oh_joint_filing_credit: [0.0000, 650.0000]
+
+- name: Unclassified estate payment first and identified royalties second
+  period: 2025
+  input:
+    people: *payments
+    tax_units: {b: *b, a: *a}
+    households: {other: *other, home: *home}
+  output:
+    oh_joint_filing_credit: [650.0000, 0.0000]
+
+- name: Unflagged adult child beside a claimed adult who fails the income test
+  period: 2025
+  input:
+    people: &mixed_roles
+      h: &worker {age: 50, employment_income: 24_000}
+      s: *spouse
+      c: &child {age: 25}
+      i: *parent
+      t: *spouse
+      d: {<<: *adult, is_tax_unit_dependent: true}
+    tax_units: {a: *parents, b: *parents2}
+    households: {home: *family, other: *family2}
+  output:
+    # R.C. 5747.022 gives 3 x $20 in A and (3 - 1) x $20 in B.
+    oh_exemption_credit_potential: [60.0000, 40.0000]
+
+- name: Unflagged adult child after a claimed adult who fails the income test
+  period: 2025
+  input:
+    people: *mixed_roles
+    tax_units: {b: *parents2, a: *parents}
+    households: {other: *family2, home: *family}
+  output:
+    oh_exemption_credit_potential: [40.0000, 60.0000]
+
+- name: Unflagged adult child with no other household
+  period: 2025
+  input:
+    people: {h: *worker, s: *spouse, c: *child}
+    tax_units: {a: *parents}
+    households: {home: *family}
+  output:
+    # $34,000 - 3 x $2,400 = $26,800. Tax after both credits is
+    # ($342.0026 + 2.75% x $750 - 3 x $20) x 85% = $257.23346.
+    oh_exemption_credit: 60.0000
+    oh_income_tax: 257.2335
+
+# IRC 152(d)(1)(B) requires income below $5,200 in 2025. The child
+# earning $9,600 fails. R.C. 5747.022 gives $20 per allowed exemption.
+- name: Ohio exemption count already omits the ineligible adult
+  period: 2025
+  input:
+    people: &siblings
+      h: *worker
+      s: *spouse
+      c: *child
+      d: &claimed_adult {<<: *adult, is_tax_unit_dependent: true}
+    tax_units: {a: {members: [h, s, c, d], exemptions_count: 3}}
+    households: &four {home: {members: [h, s, c, d], state_code: OH}}
+  output:
+    # Two parents and the 25-year-old keep 3 x $20.
+    oh_exemption_credit: 60.0000
+
+- name: Ohio exemption count computed for both adult children
+  period: 2025
+  input:
+    people: *siblings
+    tax_units: {a: {members: [h, s, c, d]}}
+    households: *four
+  output:
+    # (4 - 1) x $20.
+    oh_exemption_credit: 60.0000
+
+- name: Ohio exemption count for an eligible adult before another home's answer
+  period: 2025
+  input:
+    people: &answered
+      h: *worker
+      s: *spouse
+      c: *child
+      i: *worker
+      t: *spouse
+      d: {age: 25, meets_irc_152_dependent_tests: true}
+    tax_units: {a: *parents, b: *parents2}
+    households: {home: *family, other: *family2}
+  output:
+    # Each couple has one qualifying child or relative, 3 x $20.
+    oh_exemption_credit: [60.0000, 60.0000]
+
+- name: Ohio exemption count for an eligible adult after another home's answer
+  period: 2025
+  input:
+    people: *answered
+    tax_units: {b: *parents2, a: *parents}
+    households: {other: *family2, home: *family}
+  output:
+    oh_exemption_credit: [60.0000, 60.0000]
+
+- name: Ohio exemption count for an ineligible adult alone with parents
+  period: 2025
+  input:
+    people: {h: *worker, s: *spouse, c: *claimed_adult}
+    tax_units: {a: *parents}
+    households: {home: *family}
+  output:
+    # Only the two parents qualify, 2 x $20.
+    oh_exemption_credit: 40.0000
+
+- name: Ohio exemption count for an ineligible adult beside another home's answer
+  period: 2025
+  input:
+    people: {<<: *answered, c: *claimed_adult}
+    tax_units: {a: *parents, b: *parents2}
+    households: {home: *family, other: *family2}
+  output:
+    oh_exemption_credit: [40.0000, 60.0000]
