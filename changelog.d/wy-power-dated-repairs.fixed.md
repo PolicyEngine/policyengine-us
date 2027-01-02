@@ -1,1 +1,2 @@
 Fixed Wyoming POWER eligibility for families whose children's demographic eligibility was lost when another household supplied a person-level TANF answer.
+An emancipated only child no longer qualifies the household for a grant ($0 instead of $10,374 in the 2026 two-person example). An emancipated parent can still qualify with their own dependent child. The model still assumes an 18-year-old secondary pupil will finish before 19. Without an expected completion date, it can pay $10,374 in 2026 when $0 is due.

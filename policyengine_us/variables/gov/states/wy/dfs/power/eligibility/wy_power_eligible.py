@@ -38,6 +38,16 @@ class wy_power_eligible(Variable):
         # Per Section 503: the parent of a child on SSI stays eligible, though
         # Section 507 leaves the child out of the unit
         parent = spm_unit.members("wy_power_parent_of_ssi_child", period)
+        # The parent test infers SSI from nonmembership. An emancipated
+        # minor excluded under Ch. 1 §9(a)(iii) cannot establish that claim.
+        emancipated = spm_unit.members("wy_power_emancipated", period) & (
+            spm_unit.members("age_in_month", period) < 18
+        )
+        if np.any(emancipated):
+            ssi = spm_unit.members("ssi", period) > 0
+            parent = parent & spm_unit.project(
+                ~spm_unit.any(emancipated) | spm_unit.any(ssi & ~emancipated)
+            )
         demographic_eligible = where(
             spm_unit.any(~member),
             spm_unit.any(member & (qualifying_person | parent)),

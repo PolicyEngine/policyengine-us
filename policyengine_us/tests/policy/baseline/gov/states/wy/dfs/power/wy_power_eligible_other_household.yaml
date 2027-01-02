@@ -16,6 +16,7 @@
     households:
       first: &home {members: [gm, daughter, child, baby], state_code: WY}
   output:
+    # §507 excludes the grandmother. Table II pays 6 × (902 + 939) = 11,046.
     wy_power: 11046.0000
 
 - name: Adult daughter and two children before a parent reporting an eligible eight-year-old
@@ -39,6 +40,8 @@
       first: *home
       second: &second {members: [adult, pupil], state_code: WY}
   output:
+    # Table II for three and two people after §507 excludes the grandmother.
+    # 6 × (902 + 939) = 11,046 and 6 × (847 + 882) = 10,374.
     wy_power: [11046.0000, 10374.0000]
 
 - name: Parent reporting an eligible eight-year-old before the adult daughter and two children
@@ -62,6 +65,8 @@
       second: *second
       first: *home
   output:
+    # Table II in reverse order, still excluding the grandmother under §507.
+    # 6 × (847 + 882) = 10,374 and 6 × (902 + 939) = 11,046.
     wy_power: [10374.0000, 11046.0000]
 
 - name: Adult daughter with both children explicitly marked ineligible
@@ -74,5 +79,148 @@
       child: {<<: *child, is_person_demographic_tanf_eligible: false}
       baby: {<<: *baby, is_person_demographic_tanf_eligible: false}
   output:
-    # No qualifying member remains after §507, so no grant is payable.
+    # No qualifying member remains after §507. 12 × 0 = 0.
     wy_power: 0.0000
+
+- name: POWER child test with an emancipated only child on a separate return
+  period: 2026
+  input: &pair
+    people:
+      parent: &parent {age: 40, person_id: 1}
+      teen: &teen {age: 16, person_id: 2, parent_1_id: 1, wy_power_emancipated: true}
+    tax_units: &returns
+      parent: &parent_only {members: [parent]}
+      teen: &teen_only {members: [teen]}
+    marital_units: *returns
+    spm_units:
+      pair: &unit {members: [parent, teen]}
+    households:
+      pair: &pair_home {members: [parent, teen], state_code: WY}
+  output:
+    # Ch. 1 §9(a)(iii) leaves no dependent child. 12 × 0 = 0.
+    wy_power_unit_member: {2026-01: [true, false]}
+    wy_power: {2026-01: 0.0000, 2026-07: 0.0000, 2026: 0.0000}
+
+- name: POWER child test with an emancipated only child beside an unrelated eligible family
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      teen: {<<: *teen, age: 17}
+      adult: *adult
+      pupil: *pupil
+    tax_units:
+      pair: *unit
+      other: *other
+    marital_units:
+      <<: *returns
+      adult: {members: [adult]}
+      pupil: {members: [pupil]}
+    spm_units:
+      pair: *unit
+      other: *other
+    households:
+      pair: *pair_home
+      other: *second
+  output:
+    # §9(a)(iii) excludes the teen even on the parent's return. 12 × 0 = 0.
+    # Table II for the unrelated pair gives 6 × (847 + 882) = 10,374.
+    wy_power: [0.0000, 10374.0000]
+
+- name: POWER child test with an emancipated parent and their own dependent child
+  period: 2026
+  input: &three
+    people:
+      parent: *parent
+      teen: *teen
+      infant: &infant {age: 1, person_id: 3, parent_1_id: 2}
+    tax_units:
+      parent: *parent_only
+      teen: {members: [teen, infant]}
+    marital_units:
+      <<: *returns
+      infant: {members: [infant]}
+    spm_units:
+      family: {members: [parent, teen, infant]}
+    households:
+      family: {members: [parent, teen, infant], state_code: WY}
+  output:
+    # §§506–507 keep the teen and infant. Table II pays 6 × (847 + 882) = 10,374.
+    wy_power_unit_member: {2026-01: [false, true, true]}
+    wy_power: 10374.0000
+
+- name: POWER child test with an emancipated sibling and a qualifying younger child
+  period: 2026
+  input:
+    <<: *three
+    people:
+      parent: *parent
+      teen: *teen
+      infant: {<<: *infant, parent_1_id: 1}
+    tax_units:
+      parent: {members: [parent, infant]}
+      teen: *teen_only
+  output:
+    # §507 keeps the parent and infant. Table II pays 6 × (847 + 882) = 10,374.
+    wy_power_unit_member: {2026-01: [true, false, true]}
+    wy_power: 10374.0000
+
+- name: POWER child test at 18 with secondary attendance and no completion date
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: *parent
+      teen: &student {age: 18, person_id: 2, parent_1_id: 1, is_in_secondary_school: true}
+  output:
+    # W.S. 42-2-104(b) requires expected completion before 19. The same inputs
+    # cover timely completion (6 × (847 + 882) = 10,374) and later completion
+    # (12 × 0 = 0). The model assumes timely completion.
+    wy_power: 10374.0000
+
+- name: POWER child test at 19 with secondary attendance
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: *parent
+      teen: {<<: *student, age: 19}
+  output:
+    # W.S. 42-2-104(b) ends child status at 19. 12 × 0 = 0.
+    wy_power: 0.0000
+
+- name: POWER child test with an emancipated 16-year-old and an unrelated 18-year-old pupil
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      teen: *teen
+      caretaker: {age: 40, person_id: 3}
+      student: {<<: *student, person_id: 4, parent_1_id: 3}
+      adult: *adult
+      pupil: *pupil
+    tax_units:
+      <<: *returns
+      caretaker: &caretaker {members: [caretaker]}
+      student: &student_only {members: [student]}
+      other: *other
+    marital_units:
+      <<: *returns
+      caretaker: *caretaker
+      student: *student_only
+      adult: {members: [adult]}
+      pupil: {members: [pupil]}
+    spm_units:
+      pair: *unit
+      school: {members: [caretaker, student]}
+      other: *other
+    households:
+      pair: *pair_home
+      school: {members: [caretaker, student], state_code: WY}
+      other: *second
+  output:
+    # §9(a)(iii) gives the first home 12 × 0 = 0. The unrelated person entry
+    # cannot decide either other grant. Table II gives each 6 × (847 + 882)
+    # = 10,374 assuming the pupil finishes before 19. If not, W.S. 42-2-104(b)
+    # gives the pupil's home 12 × 0 = 0 with the same available inputs.
+    wy_power: [0.0000, 10374.0000, 10374.0000]
