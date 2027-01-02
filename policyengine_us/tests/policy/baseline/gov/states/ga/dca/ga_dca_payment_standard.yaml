@@ -32,8 +32,8 @@
   output:
     pha_payment_standard: 900 * 12
 
-- name: Case 4, no DCA rate before the first schedule in January 2025.
-  period: 2024
+- name: Case 4, no DCA rate before the first schedule in January 2024.
+  period: 2023
   input:
     state_code: GA
     county_fips: "13001"
@@ -96,3 +96,45 @@
   output:
     ga_dca_payment_standard: 0
     pha_payment_standard: 1_360 * 12
+
+- name: Case 10, January 2024 schedule with one rate for the county.
+  period: 2024
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31513"
+    bedrooms: 2
+  output:
+    pha_payment_standard: 973 * 12
+
+- name: Case 11, January 2024 schedule with a rate for the ZIP code.
+  period: 2024
+  input:
+    state_code: GA
+    county_fips: "13013"
+    zip_code: "30517"
+    bedrooms: 2
+  output:
+    # The Barrow County rate is $2,028.
+    pha_payment_standard: 1_969 * 12
+
+- name: Case 12, a ZIP code listed only under a neighboring county in 2024 uses that rate.
+  period: 2024
+  input:
+    state_code: GA
+    county_fips: "13217"
+    zip_code: "30233"
+    bedrooms: 2
+  output:
+    # Listed under Henry County. The Newton County rate is $2,028.
+    pha_payment_standard: 1_386 * 12
+
+- name: Case 13, the 2024 schedule has no rate for seven bedrooms.
+  period: 2024
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31513"
+    bedrooms: 7
+  output:
+    zip_code_payment_standard: 0

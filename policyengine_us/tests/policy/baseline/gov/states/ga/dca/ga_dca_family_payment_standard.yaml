@@ -1,4 +1,4 @@
-- name: Case 1, a family with a voucher keeps the 2025 rate after two decreases.
+- name: Case 1, a family with a voucher keeps the 2024 rate after three decreases.
   period: 2026
   input:
     state_code: GA
@@ -7,10 +7,11 @@
     bedrooms: 2
     receives_housing_assistance: true
   output:
-    # $990 in January 2025, $970 in January 2026 and $873 in September 2026.
-    ga_dca_family_payment_standard: 990 * 12
+    # $1,210 in January 2024, $990 in January 2025, $970 in January 2026 and
+    # $873 in September 2026.
+    ga_dca_family_payment_standard: 1_210 * 12
 
-- name: Case 2, the 2025 rate lasts through December 2027, two years after the first decrease.
+- name: Case 2, the 2024 rate ends in January 2027 and the 2025 rate lasts through December 2027.
   period: 2027
   input:
     state_code: GA
@@ -20,6 +21,7 @@
     receives_housing_assistance: true
   output:
     ga_dca_family_payment_standard:
+      2027-01: 990
       2027-12: 990
 
 - name: Case 3, each later rate ends two years after its own decrease.
@@ -43,13 +45,14 @@
     state_code: GA
     county_fips: "13001"
     zip_code: "31513"
-    bedrooms: 2
+    bedrooms: 1
     receives_housing_assistance: true
   output:
-    # $910 in January 2025, $970 in January 2026 and $873 in September 2026.
-    ga_dca_family_payment_standard: 970 * 12
+    # $766 in January 2024, $710 in January 2025, $770 in January 2026 and $693 in
+    # September 2026.
+    ga_dca_family_payment_standard: 770 * 12
 
-- name: Case 5, a ZIP code missing from the 2025 schedule has only its 2026 rate to keep.
+- name: Case 5, a family in a ZIP code missing from the 2025 schedule keeps its 2024 rate.
   period: 2026
   input:
     state_code: GA
@@ -58,7 +61,8 @@
     bedrooms: 2
     receives_housing_assistance: true
   output:
-    ga_dca_family_payment_standard: 1_850 * 12
+    # $1,969 in January 2024 and $1,850 in January 2026.
+    ga_dca_family_payment_standard: 1_969 * 12
 
 - name: Case 6, a ZIP code dropped after the 2025 schedule has no DCA rate.
   period: 2026
@@ -105,10 +109,10 @@
   output:
     # The published schedule: 970 * 8 + 873 * 4.
     pha_payment_standard: [11_252, 11_252]
-    # The first family keeps $970 all year.
-    ga_dca_family_payment_standard: [11_640, 11_252]
+    # The first family keeps its 2024 rate of $973 all year.
+    ga_dca_family_payment_standard: [11_676, 11_252]
     # Each family pays 30% of income, $3,600.
-    hud_hap: [8_040, 7_652]
+    hud_hap: [8_076, 7_652]
 
 - name: Case 8, a voucher in one family does not raise the rate of another family in the home.
   period: 2026
@@ -139,7 +143,186 @@
       marital_unit2: {members: [person2]}
   output:
     pha_payment_standard: 11_252
-    # 970 * 12, and 970 * 8 + 873 * 4.
-    ga_dca_family_payment_standard: [11_640, 11_252]
+    # 973 * 12, and 970 * 8 + 873 * 4.
+    ga_dca_family_payment_standard: [11_676, 11_252]
     # Less each family's payment, 30% of $12,000.
-    hud_hap: [8_040, 7_652]
+    hud_hap: [8_076, 7_652]
+
+- name: Case 9, a family with a voucher since 2024 keeps its rate in 2025 and a new family does not.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 40, employment_income: 12_000, pre_subsidy_rent: 9_192}
+      person2: {age: 40, employment_income: 12_000, pre_subsidy_rent: 9_192}
+    households:
+      household1:
+        members: [person1]
+        state_code: GA
+        county_fips: "13001"
+        zip_code: "31513"
+        bedrooms: 1
+        tenant_pays_utilities: false
+      household2:
+        members: [person2]
+        state_code: GA
+        county_fips: "13001"
+        zip_code: "31513"
+        bedrooms: 1
+        tenant_pays_utilities: false
+    spm_units:
+      spm_unit1: {members: [person1], receives_housing_assistance: true}
+      spm_unit2: {members: [person2], receives_housing_assistance: false}
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2]}
+    families:
+      family1: {members: [person1]}
+      family2: {members: [person2]}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+  output:
+    # 766 * 12 from January 2024, and 710 * 12 from January 2025.
+    ga_dca_family_payment_standard: [9_192, 8_520]
+    # Rent of $766 a month, up to each rate, less 30% of income, or $300 a month:
+    # 466 * 12 and 410 * 12.
+    hud_hap: [5_592, 4_920]
+
+- name: Case 10, a family with a voucher gets the 2024 rate in 2024.
+  period: 2024
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31513"
+    bedrooms: 2
+    receives_housing_assistance: true
+  output:
+    ga_dca_family_payment_standard: 973 * 12
+
+- name: Case 11, two families that enter their rates for different months of 2024 each get twelve months.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 40, employment_income: 12_000, pre_subsidy_rent: 10_620}
+      person2: {age: 40, employment_income: 12_000, pre_subsidy_rent: 10_620}
+    households:
+      household1: {members: [person1], state_code: GA, county_fips: "13001", zip_code: "31513", bedrooms: 2, tenant_pays_utilities: false}
+      household2: {members: [person2], state_code: GA, county_fips: "13001", zip_code: "31513", bedrooms: 2, tenant_pays_utilities: false}
+    spm_units:
+      spm_unit1:
+        members: [person1]
+        receives_housing_assistance: true
+        ga_dca_family_payment_standard: {2024-01: 973, 2024-02: 973, 2024-03: 973, 2024-04: 973, 2024-05: 973, 2024-06: 973}
+      spm_unit2:
+        members: [person2]
+        receives_housing_assistance: true
+        ga_dca_family_payment_standard: {2024-07: 973, 2024-08: 973, 2024-09: 973, 2024-10: 973, 2024-11: 973, 2024-12: 973}
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2]}
+    families:
+      family1: {members: [person1]}
+      family2: {members: [person2]}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+  output:
+    # The rent of $885 is below the rate of $973 in every month, and each family pays
+    # 30% of $1,000: (885 - 300) * 12.
+    hud_max_subsidy: [8_076, 8_076]
+    hud_hap: [7_020, 7_020]
+
+- name: Case 12, a family that enters its own 2025 rate doesn't move the family after it.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people: &two_people
+      person1: {age: 40, employment_income: 12_000, pre_subsidy_rent: 12_000}
+      person2: {age: 40, employment_income: 12_000, pre_subsidy_rent: 12_000}
+    households: &two_homes
+      household1: {members: [person1], state_code: GA, county_fips: "13001", zip_code: "31513", bedrooms: 2, tenant_pays_utilities: false}
+      household2: {members: [person2], state_code: GA, county_fips: "13001", zip_code: "31513", bedrooms: 2, tenant_pays_utilities: false}
+    spm_units:
+      spm_unit1:
+        members: [person1]
+        receives_housing_assistance: true
+        ga_dca_family_payment_standard: &own_rate {2025-01: 900, 2025-02: 900, 2025-03: 900, 2025-04: 900, 2025-05: 900, 2025-06: 900, 2025-07: 900, 2025-08: 900, 2025-09: 900, 2025-10: 900, 2025-11: 900, 2025-12: 900}
+      spm_unit2: {members: [person2], receives_housing_assistance: true}
+    tax_units: &two_returns
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2]}
+    families: &two_families
+      family1: {members: [person1]}
+      family2: {members: [person2]}
+    marital_units: &two_marital_units
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+  output:
+    # (900 - 300) * 12 with the entered rate. The other family keeps its 2024 rate
+    # of $973, against $910 from January 2025: (973 - 300) * 12.
+    hud_hap: [7_200, 8_076]
+
+- name: Case 13, a family that enters its own 2025 rate doesn't move the family before it.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people: *two_people
+    households: *two_homes
+    spm_units:
+      spm_unit1: {members: [person1], receives_housing_assistance: true}
+      spm_unit2:
+        members: [person2]
+        receives_housing_assistance: true
+        ga_dca_family_payment_standard: *own_rate
+    tax_units: *two_returns
+    families: *two_families
+    marital_units: *two_marital_units
+  output:
+    hud_hap: [8_076, 7_200]
+
+- name: Case 14, a studio in Worth County gets the lower one-bedroom rate of 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &worth_studio
+    state_code: GA
+    county_fips: "13321"
+    zip_code: "31791"
+    bedrooms: 0
+    tenant_pays_utilities: false
+    age: 40
+    employment_income: 12_000
+    pre_subsidy_rent: 11_268
+    receives_housing_assistance: true
+  output:
+    # DCA's smallest voucher has one bedroom, so the lower of $939 and $846 counts
+    # (24 CFR 982.505(c)(1)): (846 - 300) * 12.
+    ga_dca_family_payment_standard: 846 * 12
+    hud_hap: 6_552
+
+- name: Case 15, the family in the studio keeps $846 in 2025.
+  period: 2025
+  input: *worth_studio
+  output:
+    # The January 2025 rates are $830 for zero bedrooms and $850 for one.
+    ga_dca_family_payment_standard: 846 * 12
+
+- name: Case 16, a single room in Worth County still uses three quarters of the zero-bedroom rate.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *worth_studio
+    is_sro: true
+  output:
+    ga_dca_family_payment_standard: 939 * 0.75 * 12
+
+- name: Case 17, a studio in Appling County keeps its own rate, which is below the one-bedroom rate.
+  period: 2024
+  input:
+    <<: *worth_studio
+    county_fips: "13001"
+    zip_code: "31513"
+  output:
+    # $762 for zero bedrooms and $766 for one.
+    ga_dca_family_payment_standard: 762 * 12

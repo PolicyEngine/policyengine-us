@@ -87,16 +87,46 @@ standards with a 2026 effective date.
 ## Georgia Department of Community Affairs
 
 The [DCA participant documents](https://dca.georgia.gov/housing-choice-voucher/participants/participant-info-documents-downloads)
-publish ZIP and county schedules titled 2025, 01/2026, 09/2026 and 01/2027.
-`ga_dca_payment_standards.csv` holds every published rate for zero through seven
-bedrooms in DCA's
+publish ZIP and county schedules titled 2024, 2025, 01/2026, 09/2026 and 01/2027.
+`ga_dca_payment_standards.csv` holds the rates for DCA's
 [149-county service area](https://dca.georgia.gov/housing-choice-voucher/housing-choice-voucher/portability).
 It leaves out the special-voucher rows for the other ten counties. The lookup
-needs both a county FIPS code and a ZIP code, and larger homes use the
-seven-bedroom rate.
+needs both a county FIPS code and a ZIP code. The schedules cover zero through
+seven bedrooms, and larger homes use the seven-bedroom rate. The 2024 schedule
+ends at six bedrooms, so larger homes use HUD's published rent that year.
 
-Each schedule starts in the month in its title. The 2025 title names no month,
-so January is inferred. The
+The [2024 schedule](https://dca.georgia.gov/document/fact-sheets/dca-2024-payment-standards/download)
+gives one rate per county, or one per ZIP code in 20 metro Atlanta counties:
+
+- A county's single rate is repeated for each ZIP code in its later schedules.
+- For ten county and ZIP combinations missing in 2024, the model uses the rate
+  DCA published for that ZIP in another county.
+- Five later ZIP codes are not in the 2024 schedule and have no 2024 rate: 30251
+  and 30289 in Coweta County, 30213 in Fayette, 30360 in Gwinnett and 30058 in
+  Rockdale.
+- Rates are kept as published, including a few that fall as the home gets larger.
+  Worth County's is $939 for zero bedrooms and $846 for one. A studio there gets
+  $846, because DCA's smallest voucher has one bedroom (2025 plan, PDF page 146)
+  and the rule takes the lower rate.
+
+Each schedule starts in the month in its title. DCA confirms
+[September 1, 2026](https://dcaga.zendesk.com/hc/en-us/articles/48257264279053-Payment-Standard-Update)
+and [January 1, 2027](https://dca.georgia.gov/housing-choice-voucher/housing-choice-voucher/hcv-administration-office-locations-hours/hcv).
+The 2024 and 2025 titles name no month, so January is inferred for both:
+
+- **2024:** DCA's 2022 and 2023 schedules started on January 1. Federal rules also
+  gave DCA until January 1, 2024 to replace rates outside the range that HUD's new
+  rents allowed (24 CFR 982.503(b)).
+- **2025:** the same rule points to January 1, 2025, but the start may be later.
+  DCA's file was created on January 21 and last saved on April 21, 2025. Georgia's
+  behavioral health agency says that DCA cut its rates
+  ["in 2025"](https://ghvp.zendesk.com/hc/en-us/articles/360052565574), and it
+  matched the cut in
+  [guidance dated May 30, 2025](https://ghvp.zendesk.com/hc/en-us/articles/41065581771031).
+  A later start would raise or lower rates for new contracts in early 2025, and
+  families would keep higher 2024 rates for longer in 2027.
+
+The
 [DCA Administrative Plan](https://dca.georgia.gov/document/document/administrative-plan-122026/download#page=262)
 (PDF pages 262-263 and 559) leaves each effective date to the update itself.
 The January 2027 schedule stays in use for later years.
@@ -113,7 +143,10 @@ unit) in it:
 - A family that sets `receives_housing_assistance` keeps the highest rate
   replaced in the past two years, because DCA keeps a family under contract at
   its earlier rate for two years after a decrease (plan, PDF pages 262-263, and
-  [24 CFR 982.505(c)](https://www.law.cornell.edu/cfr/text/24/982.505)).
+  [24 CFR 982.505(c)](https://www.law.cornell.edu/cfr/text/24/982.505)). DCA's
+  [2025 plan](https://dca.georgia.gov/document/plans/2025-admin-plan/download#page=187)
+  (PDF pages 187 and 303) still ended the earlier rate at the second annual
+  reexamination. The federal two-year rule governs instead.
 
 `hud_max_subsidy` and `hud_hap` compare that rate with the rent and the tenant
 payment in each month, then add up the year. An entered `pha_payment_standard`
@@ -127,10 +160,16 @@ Simplifications:
   family's reexamination date are not checked.
 - Rates change when the schedule changes, not at the family's next annual
   reexamination.
-- Decreases in January 2025 are not covered, because the 2024 rates are not
-  included.
+- Decreases in January 2024 are not covered. Decreases before
+  [December 3, 2024](https://www.govinfo.gov/content/pkg/FR-2024-05-07/pdf/2024-08601.pdf#page=1)
+  reached a family at its
+  [second regular reexamination](https://dca.georgia.gov/document/plans/proposed-2023-admin-plan/download#page=169),
+  and that date is not an input. The 2023 rate was above both the 2024 and 2025
+  rates in about 3 percent of the rows for 2025.
 - The rate follows the size of the home. The rule takes the lower of the rates
   for the home and for the bedrooms on the voucher, which is not an input.
+- For a newer contract or a smaller voucher, enter the family's own rate as
+  `ga_dca_family_payment_standard`, by month or as the year's total.
 - Families that share a home each get the whole home's rate. The rule limits each
   to its share of the bedrooms (24 CFR 982.617(c)).
 - `hud_utility_reimbursement` still compares the year's payment with the year's
