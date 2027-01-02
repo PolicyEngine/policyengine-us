@@ -63,7 +63,18 @@ def own_dependents(tax_unit, period):
         & (marital_unit.min(unit) == marital_unit.max(unit))
         & ~marital_unit.any(person("is_separated", period))
     )
-    nonfilers = marital_unit.sum(entered & ~filer) == 2
+    # Denying different roles still allows one head and one spouse.
+    no_head = (entries[0] & ~person("is_tax_unit_head", period)) | (
+        entries[2] & dependent
+    )
+    no_spouse = (entries[1] & ~person("is_tax_unit_spouse", period)) | (
+        entries[2] & dependent
+    )
+    nonfilers = (marital_unit.sum(entered & ~filer) == 2) & (
+        (marital_unit.sum(no_head) == 2)
+        | (marital_unit.sum(no_spouse) == 2)
+        | marital_unit.any(no_head & no_spouse)
+    )
     rival = (
         married
         & ~nonfilers

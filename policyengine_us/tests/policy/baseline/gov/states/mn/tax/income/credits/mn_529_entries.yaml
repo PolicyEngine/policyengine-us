@@ -1004,3 +1004,23 @@
   output:
     # M1529 counts the spouse's $1,000 x 50%.
     mn_529_contribution_credit: 500.0000
+
+- name: Minnesota filer entries - spouses deny different roles
+  period: 2026
+  input:
+    people:
+      head: {age: 48, employment_income: 66_000, is_tax_unit_spouse: false, person_id: 1}
+      spouse: {age: 46, is_tax_unit_head: false, person_id: 2}
+      child: {age: 22, person_id: 3, parent_1_id: 1, parent_2_id: 2, employment_income: 250}
+      partner: {age: 21, investment_in_529_plan_indv: 900}
+    marital_units:
+      parents: {members: [head, spouse]}
+      children: {members: [child, partner]}
+    tax_unit: {<<: *joint_election, adjusted_gross_income: 66_000}
+    household: {state_code: MN}
+  output:
+    # M1529 excludes the dependent's $900, leaving 50% x $0.
+    mn_529_contribution_credit: 0.0000
+    # M1 with two dependents gives (66,000 - 30,600 - 10,600) x .0535
+    # = $1,326.80. Two unrecognized filers still lower tax by 2 x $283.55.
+    mn_income_tax_before_refundable_credits: 759.7000
