@@ -185,7 +185,7 @@
       family: &three_budget {<<: *budget, members: [parent, child, relative]}
     households:
       home: {<<: *house, members: [parent, child, relative]}
-  # Wages alone = 30,695 / 12. Above 40% x 75,835.20, pay 770 less 4%.
+  # 30,695 > 40% x 75,835.20. Pay 770 - 4% x (30,695 / 12) = 667.6833.
   output: {ar_sra_countable_income: 2557.9167, ar_sra: 667.6833}
 
 - <<: *case
@@ -325,7 +325,8 @@
       c: &hc {<<: *house, members: [c, cc]}
       d: &hd {<<: *house, members: [d, dc]}
       e: &he {<<: *house, members: [e, ec, g]}
-  # A, D and E pay 4% x 30,695 / 12. B exceeds 85%, C pays nothing.
+  # A, D and E get 770 - 4% x 30,695 / 12 = 667.6833.
+  # B earns 90,000 > 52,181.84. C earns 24,000 < 24,556.16, so gets 22 x 35.
   output:
     ar_sra: [667.6833, 0.0000, 770.0000, 667.6833, 667.6833]
 
@@ -347,7 +348,8 @@
     tax_units: {e: *te, g: *tg, d: *td, c: *tc, b: *tb, a: *ta}
     spm_units: {e: *se, d: *sd, c: *sc, b: *sb, a: *sa}
     households: {e: *he, d: *hd, c: *hc, b: *hb, a: *ha}
-  # E, D and A get 770 - 4% x 30,695 / 12. C gets 770 and B gets 0.
+  # E, D and A get 770 - 4% x 30,695 / 12 = 667.6833.
+  # C earns 24,000 < 24,556.16, so gets 22 x 35. B earns 90,000 > 52,181.84.
   output:
     ar_sra: [667.6833, 667.6833, 770.0000, 0.0000, 667.6833]
 
@@ -449,7 +451,7 @@
     households:
       home: &first_home {<<: *house, members: [parent, child, relative]}
       second: &second_home {<<: *house, members: [mother, toddler, father]}
-  # The first has income 0. The second has 30,695 + 60,000 = 90,695 > 64,459.92.
+  # At zero income pay 22 x 35 = 770. In the second home 30,695 + 60,000 > 64,459.92.
   output:
     ar_sra: [770.0000, 0.0000]
 
@@ -474,7 +476,7 @@
     households:
       second: *second_home
       home: *first_home
-  # 90,695 > 64,459.92 in the first home, income 0 in the second.
+  # 30,695 + 60,000 > 64,459.92 in the first home. At zero income pay 22 x 35 = 770.
   output:
     ar_sra: [0.0000, 770.0000]
 
@@ -536,7 +538,7 @@
     tax_units: {<<: *son_returns, farm: *farm_return}
     spm_units: {family: *four_budget, farm: *farm_budget}
     households: {home: *four_home, farm: *farm_house}
-  # Toddler gets 22 x $35. The farm exceeds the two-person limit.
+  # Toddler gets 22 x $35 = $770. Farm profit of $90,000 > 85% x $61,390.40.
   output: {ar_sra: [770.0000, 0.0000]}
 
 - <<: *case
@@ -552,7 +554,7 @@
     tax_units: {farm: *farm_return, family: *family_return, other: {members: [relative, son]}}
     spm_units: {farm: *farm_budget, family: *four_budget}
     households: {farm: *farm_house, home: *four_home}
-  # Farm exceeds the limit. Toddler gets 22 x $35.
+  # Farm profit of $90,000 > 85% x $61,390.40. Toddler gets 22 x $35 = $770.
   output: {ar_sra: [0.0000, 770.0000]}
 
 - <<: *case
@@ -580,7 +582,7 @@
     people:
       <<: *wage_people
       relative: {<<: *earner, employment_income: 0, self_employment_income: 45_000}
-  # Same parental $24,000 / 12 and 22 x $35 as with wages.
+  # Parental income is $24,000 / 12 = $2,000. Pay 22 x $35 = $770.
   output: {ar_sra_countable_income: 2000.0000, ar_sra: 770.0000}
 
 - <<: *case
@@ -607,7 +609,7 @@
     tax_units: {family: *family_return, other: &other_return {members: [relative]}, second: *mother_return, fourth: *adult_return}
     spm_units: {family: *three_budget, second: *unknown_budget}
     households: {home: *first_home, second: *unknown_home}
-  # $24,000 gives 22 x $35. $69,000 exceeds the limit.
+  # $24,000 gives 22 x $35 = $770. $24,000 + $45,000 > $64,459.92.
   output: {ar_sra: [770.0000, 0.0000]}
 
 - <<: *case
@@ -617,5 +619,97 @@
     tax_units: {<<: *unknown_returns, family: *family_return, other: *other_return}
     spm_units: {second: *unknown_budget, family: *three_budget}
     households: {second: *unknown_home, home: *first_home}
-  # $69,000 exceeds the limit. $24,000 gives 22 x $35.
+  # $24,000 + $45,000 > $64,459.92. $24,000 gives 22 x $35 = $770.
   output: {ar_sra: [0.0000, 770.0000]}
+
+- <<: *case
+  name: SRA second parent unknown, both adults' earnings count
+  input: &open_home
+    people: &open_people
+      a: &student_parent
+        age: 33
+        person_id: 1
+        immigration_status: CITIZEN
+        is_full_time_college_student: true
+        ssi: 0
+      b: &worker_b
+        age: 37
+        person_id: 2
+        immigration_status: CITIZEN
+        weekly_hours_worked: 40
+        employment_income: 121_617
+        ssi: 0
+      c: &attendee
+        <<: *child
+        person_id: 3
+        parent_1_id: 1
+        pre_subsidy_childcare_expenses: 12_000
+        ssi: 0
+    families: &open_family
+      first: &abc {members: [a, b, c]}
+    marital_units: &open_units
+      a: &a_return {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+    tax_units: &open_returns
+      a: *a_return
+      b: {members: [b, c]}
+    spm_units: *open_family
+    households: &open_house
+      first: {<<: [*abc, *house]}
+  # FSU §4.1. If B is a parent, $121,617 / 12 = $10,134.75 exceeds
+  # 85% x $75,835.20 / 12 = $5,371.66. Keep this result when B is unknown.
+  output: &over_limit {ar_sra_countable_income: 10134.7500, ar_sra: 0.0000}
+
+- <<: *case
+  name: SRA second parent identified by the attending child
+  input:
+    <<: *open_home
+    people: {<<: *open_people, c: {<<: *attendee, parent_2_id: 2}}
+  # Both parents earn ($0 + $121,617) / 12 = $10,134.75 > $5,371.66.
+  output: *over_limit
+
+- <<: *case
+  name: SRA second parent reports one own child
+  input:
+    <<: *open_home
+    people: {<<: *open_people, b: {<<: *worker_b, own_children_in_household: 1}}
+  # Both parents earn ($0 + $121,617) / 12 = $10,134.75 > $5,371.66.
+  output: *over_limit
+
+- <<: *case
+  name: SRA second parent explicitly lives elsewhere
+  input:
+    <<: *open_home
+    people: {<<: *open_people, c: {<<: *attendee, parent_2_id: 9}}
+  # A earns $0. With no copay, min($12,000 / 12, 22 x $35) = $770.
+  output: {ar_sra_countable_income: 0.0000, ar_sra: 770.0000}
+
+- <<: *case
+  name: SRA second parent unknown in one home and ruled out by a zero count in another
+  input:
+    people:
+      <<: *open_people
+      d: *student_parent
+      e: {<<: *worker_b, own_children_in_household: 0}
+      f: *attendee
+    families: &two_families
+      <<: *open_family
+      second: &def {members: [d, e, f]}
+    marital_units:
+      <<: *open_units
+      d: &d_return {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+    tax_units:
+      <<: *open_returns
+      d: *d_return
+      e: {members: [e, f]}
+    spm_units: *two_families
+    households:
+      <<: *open_house
+      second: {<<: [*def, *house]}
+  # $121,617 / 12 = $10,134.75 > $5,371.66. D alone earns $0, so 22 x $35 = $770.
+  output:
+    ar_sra_countable_income: [10134.7500, 0.0000]
+    ar_sra: [0.0000, 770.0000]

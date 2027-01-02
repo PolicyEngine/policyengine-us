@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     linked_child_count,
@@ -13,7 +14,7 @@ OTHER_BUSINESSES = (
 
 
 def _raises_child(person, period):
-    """Return parents and spouses, and whether care identifies a resident parent."""
+    """Return parents and spouses, and whether to restrict adult earnings."""
     year = period.this_year
     minor = person("is_child", year)
     # FSU §4.1 asks for the parents of the children who need the care.
@@ -31,9 +32,23 @@ def _raises_child(person, period):
     parent = ~minor & (
         linked_parent | (own_children > linked_child_count(person, year)) | custodian
     )
-    return ~minor & person.marital_unit.any(parent), person.spm_unit.any(
-        linked_parent & ~minor
+    raises_child = ~minor & person.marital_unit.any(parent)
+    linked = person.spm_unit.any(linked_parent & ~minor)
+    # A nonzero ID for a parent living elsewhere closes that slot. With
+    # only one ID, the other adult may be a parent even on a separate return.
+    open_slot = child & (
+        ((first >= 0) & (person("parent_2_id", year) == 0))
+        | ((second >= 0) & (person("parent_1_id", year) == 0))
     )
+    unresolved = (
+        ~minor
+        & ~raises_child
+        & ~open_slot
+        & (person.household.sum(~minor) == 2)
+        & person.household.any(open_slot)
+        & ~reported(person, "own_children_in_household", year)
+    )
+    return raises_child, linked & ~person.spm_unit.any(unresolved)
 
 
 class ar_sra_countable_income(Variable):
@@ -55,17 +70,17 @@ class ar_sra_countable_income(Variable):
         person = spm_unit.members
         is_adult = person("age", period.this_year) >= p.eligibility.adult_age_threshold
         if p.in_effect:
-            raises_child, linked = _raises_child(person, period)
+            raises_child, restrict_earnings = _raises_child(person, period)
         per_person_income = 0
         for source in p.income.sources:
             income = person(source, period)
             # FSU §§4.1, 4.3.1. Keep the adult earnings fallback in units
-            # without a resident parent identified by a child attending care.
+            # without a linked parent or with an unresolved second adult.
             if p.in_effect and source in (
                 "employment_income",
                 "self_employment_income",
             ):
-                income = where(linked & ~raises_child, 0, income)
+                income = where(restrict_earnings & ~raises_child, 0, income)
             per_person_income = per_person_income + income
         if p.in_effect:
             for source in OTHER_BUSINESSES:
