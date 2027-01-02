@@ -34,6 +34,17 @@ def own_dependents(tax_unit, period):
         entries[1] & person("is_tax_unit_spouse", period)
     )
     named = tax_unit.project(tax_unit.any(filer))
+    # The general head rule prefers a married pair even when the only
+    # earner is a parent supporting that pair. Rank eligible adults by
+    # age without preferring married dependents over their parent.
+    age = person("age", period)
+    candidates = ~person("is_child", period) & ~(entries[2] & dependent)
+    inferred = person.get_rank(person.tax_unit, -age, candidates) == 0
+    anchor = where(named, filer, inferred)
+    status = tax_unit("filing_status", period)
+    joint = ~reported(tax_unit, "filing_status", period) | (
+        status == status.possible_values.JOINT
+    )
     # Core fills blank flags with false when another return supplies one.
     # A child's flag does not specify the roles of the marital pair.
     blank = (
@@ -47,7 +58,8 @@ def own_dependents(tax_unit, period):
         (marital_unit.nb_persons() == 2)
         & (marital_unit.sum(blank) == 2)
         & (marital_unit.min(unit) == marital_unit.max(unit))
-        & (~named | (marital_unit.sum(filer) > 0))
+        & marital_unit.any(anchor)
+        & tax_unit.project(joint)
     )
     return dependent & ~couple
 
