@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nj.njdhs.ccap.eligibility.nj_ccap_activity_eligible import (
     meets_activity_requirements,
+    use_earlier_estimate,
 )
 from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
     reports_childcare_charge,
@@ -56,6 +57,10 @@ class nj_ccap(Variable):
             / 100
         )
         receiving_care = maximum > 0
+        if use_earlier_estimate(period):
+            # Pool charges before the March 2024 chart. In January and
+            # February the FFY 2022-24 plan still identifies excluded care.
+            reported = reported & ~receiving_care & (period.start.year == 2024)
         active = person("nj_ccap_child_in_active_authorization", period)
         has_authorization = spm_unit.any(active)
         protected_only = has_authorization & ~meets_activity_requirements(

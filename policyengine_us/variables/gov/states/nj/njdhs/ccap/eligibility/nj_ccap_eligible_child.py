@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nj.njdhs.ccap.eligibility.nj_ccap_activity_eligible import (
     meets_activity_requirements,
+    use_earlier_estimate,
 )
 
 
@@ -54,6 +55,8 @@ class nj_ccap_eligible_child(Variable):
         foster = person("is_in_foster_care", period)
         categorical_eligible = age_eligible & (protective | foster)
         eligible = standard_eligible | categorical_eligible
+        if period.start.year < 2024 and use_earlier_estimate(period):
+            return eligible
         # A sibling cannot use another child's protection from reduced hours.
         active = person("nj_ccap_child_in_active_authorization", period)
         if active.any():

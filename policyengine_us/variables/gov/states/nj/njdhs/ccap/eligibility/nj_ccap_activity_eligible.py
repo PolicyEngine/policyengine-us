@@ -17,9 +17,23 @@ class nj_ccap_activity_eligible(Variable):
     def formula(spm_unit, period, parameters):
         # Section 2.5 protects an existing authorization between determinations.
         active = spm_unit.members("nj_ccap_child_in_active_authorization", period)
-        return spm_unit.any(active) | meets_activity_requirements(
-            spm_unit, period, parameters
-        )
+        authorized = spm_unit.any(active)
+        if use_earlier_estimate(period):
+            if period.start.year < 2024:
+                return meets_activity_requirements(spm_unit, period, parameters)
+            # Do not extend payments at backdated rates to families who
+            # failed the earlier activity test.
+            authorized = authorized & meets_activity_requirements(
+                spm_unit, period, parameters, pooled=True
+            )
+        return authorized | meets_activity_requirements(spm_unit, period, parameters)
+
+
+def use_earlier_estimate(period):
+    """Months under review without a contemporary CC-230 schedule."""
+    return period.start.year in (2015, 2016, 2017, 2023) or (
+        period.start.year == 2024 and period.start.month < 3
+    )
 
 
 def meets_activity_requirements(spm_unit, period, parameters, pooled=False):
@@ -28,7 +42,12 @@ def meets_activity_requirements(spm_unit, period, parameters, pooled=False):
     enrolled = spm_unit("nj_ccap_enrolled", period)
     person = spm_unit.members
     renewal_hours = p.weekly_hours_redetermination
-    if period.start.year == 2024 and period.start.month < 10:
+    if period.start.year < 2024 and use_earlier_estimate(period):
+        # Retain the former backdated 20-hour estimate before 2024.
+        renewal_hours = parameters(
+            "2024-10-01"
+        ).gov.states.nj.njdhs.ccap.activity_requirements.weekly_hours_redetermination
+    elif period.start.year == 2024 and period.start.month < 10:
         # The earlier estimate used the October standard all year. Keep it
         # for an unresolved shared bill or an unknown authorization status.
         # An explicit false identifies a renewal even in a mixed population.
