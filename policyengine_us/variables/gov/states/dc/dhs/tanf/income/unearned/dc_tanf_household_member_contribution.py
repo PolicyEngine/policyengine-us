@@ -11,13 +11,14 @@ class dc_tanf_household_member_contribution(Variable):
         "What an adult who lives here but isn't in the assistance unit, such as a "
         "partner who isn't the child's parent, or a brother, contributes to the "
         "support of the parent and the child. Enter it on the parent, or on the "
-        "child if the parent gets SSI. Leave out a stepparent and everybody in the "
-        "unit: their own income counts. Enter money only: food, clothing and "
-        "shelter given in kind don't count. Blank means that nobody has reported a "
-        "contribution. The model can keep adults in the unit whom neither a count "
-        "of own children nor the parent ID of a claimed child shows as parents. The "
-        "contribution then counts only as far as it is more than the income of those "
-        "adults which counts already, before child care costs."
+        "child if the parent gets SSI. Leave out everybody in the unit, because "
+        "their own income counts, and leave out a stepparent, whose contribution "
+        "isn't counted here. Enter money only. Food, clothing and shelter given "
+        "in kind don't count. Blank means that nobody has reported a contribution. "
+        "If the model includes a possible giver in the unit, only the contribution "
+        "above that adult's countable income after the child support disregard "
+        "and before child care costs counts. An identified parent or that "
+        "parent's spouse cannot be the giver."
     )
     # An entry counts in its own month only.
     calculate_output = calculate_output_add

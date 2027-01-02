@@ -231,3 +231,92 @@
     <<: *loss_last
     people: {<<: *last_people, c1: *named}
   output: {dc_tanf: {2026-01: [429.0000, 429.0000]}}  # $803 - $374, $629 - $200.
+
+- name: DC closing, the husband's wages cannot offset the brother's contribution.
+  period: 2026
+  input: &gift_from_brother
+    people: &gift_people
+      mother: {<<: *mother, is_household_head: true, dc_tanf_household_member_contribution: 1_200}
+      child: *named
+      husband: {age: 36, person_id: 4, is_household_spouse: true, employment_income: 4_320, weekly_hours_worked: 35}
+      unrelated: {age: 9, person_id: 5, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, ssi: 9_600}
+      brother: {<<: *brother, employment_income: 5_280, weekly_hours_worked: 35}
+    tax_units:
+      <<: *units
+      his: {members: [husband, unrelated]}
+    spm_units: {unit: &five {members: [mother, child, husband, unrelated, brother]}}
+    households: {residence: {<<: *five, state_code: DC}}
+  # Sections 4-205.15(a)(1A) and 4-205.22(b)(1), 12 x (803 - (360 - 160) - 100).
+  output: {dc_tanf: 6_036.0000}
+
+- name: DC closing, case 53 with a contribution and disregarded child support.
+  period: 2026
+  input: &support_home
+    people: &support_people
+      kid0: &recipient {age: 9, is_tax_unit_dependent: true, dc_tanf_household_member_contribution: 2_400}
+      parent: {age: 45, ssi: 9_600}
+      filer: {age: 29, employment_income: 1_920, weekly_hours_worked: 35, child_support_received: 3_600}
+      unrelated: {age: 8, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units:
+      tax0: {members: [parent, kid0]}
+      tax1: {members: [filer, unrelated]}
+    spm_units: {unit: &four_with_ssi {members: [parent, kid0, filer, unrelated]}}
+    households: {home: {<<: *four_with_ssi, state_code: DC}}
+  # Section 4-205.11(a)(8) disregards all $300. With the filer, 12 x (629 - 200).
+  output: {dc_tanf: 5_148.0000}
+
+- name: DC closing, the IDs rule out the separate filer in case 53.
+  period: 2026
+  input:
+    <<: *support_home
+    people:
+      <<: *support_people
+      kid0: {<<: *recipient, person_id: 2, parent_1_id: 1, parent_2_id: 99}
+      parent: {age: 45, person_id: 1, ssi: 9_600}
+      filer: {age: 29, person_id: 3, employment_income: 1_920, weekly_hours_worked: 35, child_support_received: 3_600}
+      unrelated: {age: 8, person_id: 4, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+  output: {dc_tanf: 3_648.0000}  # Only the child, 12 x (504 - 200).
+
+- name: DC closing, the grandmother of 49 counts her grown daughter.
+  period: 2026
+  input: &generations
+    people: &generations_people
+      mother: {<<: *mother, parent_1_id: 3}
+      child: *named
+      grandmother: &grandmother {age: 49, person_id: 3, own_children_in_household: 1, employment_income: 6_408, weekly_hours_worked: 35}
+    tax_units:
+      family: {members: [mother, child]}
+      separate: {members: [grandmother]}
+    spm_units: {unit: &three_generations {members: [mother, child, grandmother]}}
+    households: {home: {<<: *three_generations, state_code: DC}}
+  # Section 4-205.15(d) excludes the grandmother. Only her gift counts, 12 x (629 - 200).
+  output: {dc_tanf: 5_148.0000}
+
+- name: DC closing, the grandmother of 50 counts her grown daughter.
+  period: 2026
+  input:
+    <<: *generations
+    people: {<<: *generations_people, grandmother: {<<: *grandmother, age: 50}}
+  output: {dc_tanf: 5_148.0000}  # At a 15-year gap, still 12 x (629 - 200).
+
+- name: DC closing, the grandmother of 51 counts her grown daughter.
+  period: 2026
+  input:
+    <<: *generations
+    people: {<<: *generations_people, grandmother: {<<: *grandmother, age: 51}}
+  output: {dc_tanf: 5_148.0000}  # Above the gap, still 12 x (629 - 200).
+
+- name: DC closing, a shared marital unit also rules out the husband as giver.
+  period: 2026
+  input:
+    <<: *gift_from_brother
+    people:
+      <<: *gift_people
+      mother: {<<: *mother, dc_tanf_household_member_contribution: 1_200}
+      husband: {age: 36, person_id: 4, employment_income: 4_320, weekly_hours_worked: 35}
+    marital_units:
+      couple: {members: [mother, husband]}
+      first: {members: [child]}
+      second: {members: [unrelated]}
+      third: {members: [brother]}
+  output: {dc_tanf: 6_036.0000}  # 12 x (803 - (360 - 160) - 100)

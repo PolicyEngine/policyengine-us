@@ -1,8 +1,15 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.dc.dhs.dc_pap_eligible_child import (
+    within_child_age_limit,
+)
 from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
     dc_tanf_parent_entries,
+    dc_tanf_parent_spouse,
     dc_tanf_receives_ssi,
     dc_tanf_unrelated_child,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    linked_child_count,
 )
 
 
@@ -70,10 +77,21 @@ class dc_tanf_countable_unearned_income(Variable):
             children = person("dc_pap_eligible_child", period)
             related = children & ~dc_tanf_unrelated_child(person, period)
             _, shown, _, _ = dc_tanf_parent_entries(person, period, related)
-            other = member & ~children & ~shown & (given <= 0)
+            year = period.this_year
+            young = within_child_age_limit(person, period, parameters)
+            # A minor filing separately can also identify a parent in the unit.
+            shown |= linked_child_count(person, year, young & member) > 0
+            spouse = dc_tanf_parent_spouse(person, year, shown & member)
+            other = member & ~children & ~young & ~shown & ~spouse & (given <= 0)
             pay = person("dc_tanf_earned_income_after_disregard_person", period)
+            # Only support still counted under 4-205.11(a)(8) can cover a gift.
+            disregarded = min_(
+                spm_unit.sum(child_support * other), child_support_deduction
+            )
             # A loss cannot offset a contribution or create one in another home.
-            counted = max_(spm_unit.sum((pay + unearned_income) * other), 0)
+            counted = max_(
+                spm_unit.sum((pay + unearned_income) * other) - disregarded, 0
+            )
             total_unearned_income = total_unearned_income - min_(
                 spm_unit.sum(given), counted
             )
