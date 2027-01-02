@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     group_member_indices,
@@ -53,7 +54,15 @@ class ga_caps_is_parent(Variable):
         # spouse on a return that carries one of the family's children stands in.
         linked = linked_child_count(person, year) > 0
         reports_a_child = person.spm_unit.any(linked | unlinked)
-        stand_in = head_or_spouse & person.tax_unit.any(family_child) & ~reports_a_child
+        # Only the prospective stand-in's own answer rules them out.
+        # A blank on a joint return or in another home can also store 0 or False.
+        own_children = person("own_children_in_household", year)
+        no_children = reported(person, "own_children_in_household", year) & (
+            own_children == 0
+        )
+        not_parent = reported(person, "is_parent", year) & ~person("is_parent", year)
+        can_stand_in = head_or_spouse & ~no_children & ~not_parent
+        stand_in = can_stand_in & person.tax_unit.any(family_child) & ~reports_a_child
         # With no reported child counts, the filer can also stand in for
         # the second parent when the only named parent files separately.
         # A flag in another home must not decide the disability exception
@@ -82,12 +91,12 @@ class ga_caps_is_parent(Variable):
                 | (second_id[filer] == second_id[named])
             )
             relative |= candidate & (named >= 0) & (grandparent | grown_child | sibling)
-        reported = unlinked | (person("own_children_in_household", year) > 0)
+        reported_child = unlinked | (own_children > 0)
         stand_in |= (
-            head_or_spouse
+            can_stand_in
             & person.tax_unit.any(family_child & one_id & ~relative)
             & ~person.tax_unit.any(parent)
             & person.spm_unit.any(parent)
-            & ~person.spm_unit.any(reported)
+            & ~person.spm_unit.any(reported_child)
         )
         return parent | parent_by_marriage | stand_in

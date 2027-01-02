@@ -906,3 +906,150 @@
   output:
     # Same awards in reverse order. 6,000 - 52 * 15 and 0 * 500.
     ga_child_care_subsidies: [5220.0000, 0.0000]
+
+- name: Claimant answers - aunt reports zero own children.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *claim
+    people: &zero_count
+      parent: {<<: *father, own_children_in_household: 0}
+      adult: *unrelated
+      child: *claimed_child
+  # §§5.4, 6.8.1.8. No working second parent, 0 months * 500 = 0.
+  output: *alone
+
+- name: Claimant answers - aunt says she is not a parent.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *claim
+    people: &negative_flag
+      parent: {<<: *father, is_parent: false}
+      adult: {<<: *unrelated, is_parent: true}
+      child: {<<: *claimed_child, is_parent: false}
+  # §6.8.1.8. The aunt's work cannot qualify the mother, 0 * 500 = 0.
+  output: *alone
+
+- name: Claimant answers - both blank fit a working father.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *claim
+    people: &blank_answers
+      parent: *father
+      adult: *unrelated
+      child: *claimed_child
+  output:
+    # Appendix D. 6,000 - 52 * floor(15,600 * .05 / 52) = 5,220.
+    <<: *working
+    ga_caps_countable_income: {2026-01: 1300.0000} # 15,600 / 12
+
+- name: Claimant answers - zero count before another home reporting both.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &before_reports
+    people:
+      <<: *zero_count
+      dad: &reporting_aunt {<<: *father, is_parent: false, own_children_in_household: 0}
+      mom: *unrelated
+      kid: *claimed_child
+    tax_units: *returns
+    marital_units: *singles
+    spm_units: {first: *bill, second: *dad_bill}
+    households: {first: *home, second: *dad_home}
+  output: &two_aunts
+    # §6.8.1.8. Neither aunt can qualify the mother, each 0 * 500 = 0.
+    ga_caps_is_parent: {2026-01: [false, true, false, false, true, false]}
+    ga_child_care_subsidies: [0.0000, 0.0000]
+
+- name: Claimant answers - zero count after another home reporting both.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &after_reports
+    <<: *before_reports
+    people:
+      dad: *reporting_aunt
+      mom: *unrelated
+      kid: *claimed_child
+      parent: {<<: *father, own_children_in_household: 0}
+      adult: *unrelated
+      child: *claimed_child
+    spm_units: {first: *dad_bill, second: *bill}
+    households: {first: *dad_home, second: *home}
+  # Each mother alone, 0 * 500 = 0.
+  output: *two_aunts
+
+- name: Claimant answers - negative flag before another home reporting both.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *before_reports
+    people:
+      <<: *negative_flag
+      dad: *reporting_aunt
+      mom: *unrelated
+      kid: *claimed_child
+  # Each mother alone, 0 * 500 = 0.
+  output: *two_aunts
+
+- name: Claimant answers - negative flag after another home reporting both.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *after_reports
+    people:
+      dad: *reporting_aunt
+      mom: *unrelated
+      kid: *claimed_child
+      parent: {<<: *father, is_parent: false}
+      adult: {<<: *unrelated, is_parent: true}
+      child: {<<: *claimed_child, is_parent: false}
+  # Each mother alone, 0 * 500 = 0.
+  output: *two_aunts
+
+- name: Claimant answers - blanks before another home reporting both.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *before_reports
+    people:
+      <<: *blank_answers
+      dad: *reporting_aunt
+      mom: *unrelated
+      kid: *claimed_child
+  output:
+    # Presumed father 6,000 - 52 * 15 = 5,220. Aunt 0 * 500 = 0.
+    ga_child_care_subsidies: [5220.0000, 0.0000]
+
+- name: Claimant answers - blanks after another home reporting both.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *after_reports
+    people:
+      dad: *reporting_aunt
+      mom: *unrelated
+      kid: *claimed_child
+      parent: *father
+      adult: *unrelated
+      child: *claimed_child
+  output:
+    # Aunt 0 * 500 = 0. Presumed father 6,000 - 52 * 15 = 5,220.
+    ga_child_care_subsidies: [0.0000, 5220.0000]
+
+- name: Claimant answers - without parent IDs only the joint filer leaves both blank.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *one
+    people:
+      parent: {<<: *parent, is_parent: false}
+      adult: {<<: *parent, age: 30}
+      child: *child
+    marital_units:
+      couple: {members: [parent, adult]}
+      c: {members: [child]}
+  output:
+    # §5.4. Only the spouse with no answer can stand in.
+    ga_caps_is_parent: {2026-01: [false, true, false]}
