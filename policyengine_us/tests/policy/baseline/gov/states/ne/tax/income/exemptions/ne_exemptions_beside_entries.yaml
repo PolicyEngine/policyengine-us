@@ -1,0 +1,549 @@
+- name: A couple with three children beside a return that enters the federal credit limit for one person
+  period: 2025
+  input:
+    people:
+      head: {age: 40, employment_income: 100_000}
+      spouse: {age: 38}
+      child_8: {age: 8}
+      child_5: {age: 5}
+      child_3: {age: 3}
+      neighbor: {age: 36, ctc_individual_maximum: 0}
+    tax_units:
+      home_return: {members: [head, spouse, child_8, child_5, child_3]}
+      neighbor_return: {members: [neighbor]}
+    households:
+      home: {members: [head, spouse, child_8, child_5, child_3], state_code: NE}
+      neighbor_home: {members: [neighbor], state_code: NE}
+  output:
+    # Core stores a limit of 0 for the children (policyengine-core#810), so all
+    # dependents count. 2 filers + 3 children whose federal credit is taken = 5 × $171.
+    ne_exemptions: [855, 171]
+
+- name: A couple with a dependent of 17 beside a return that enters its adjusted gross income
+  period: 2025
+  input:
+    people:
+      head: {age: 40, employment_income: 80_000}
+      spouse: {age: 38}
+      teenager: {age: 17}
+      neighbor: {age: 36}
+    tax_units:
+      home_return: {members: [head, spouse, teenager]}
+      neighbor_return: {members: [neighbor], adjusted_gross_income: 30_000}
+    households:
+      home: {members: [head, spouse, teenager], state_code: NE}
+      neighbor_home: {members: [neighbor], state_code: NE}
+  output:
+    # Core stores an income of 0 for the couple. 2 filers + 1 credit for other
+    # dependents = 3 × $171.
+    ne_exemptions: [513, 171]
+
+- name: A couple with $250,000 beside a return that enters that nobody is a spouse
+  period: 2025
+  input:
+    people:
+      head: {age: 40, employment_income: 250_000}
+      spouse: {age: 38}
+      neighbor: {age: 36, is_tax_unit_spouse: false}
+    tax_units:
+      home_return: {members: [head, spouse]}
+      neighbor_return: {members: [neighbor]}
+    households:
+      home: {members: [head, spouse], state_code: NE}
+      neighbor_home: {members: [neighbor], state_code: NE}
+  output:
+    # Core stores false for the spouse, who then reads as an adult dependent. The
+    # couple still has two filers, 2 × $171.
+    ne_exemptions: [342, 171]
+
+- name: A couple with $400,000 and two children beside a return that enters that nobody is a spouse
+  period: 2025
+  input:
+    people:
+      head: {age: 40, employment_income: 400_000}
+      spouse: {age: 38}
+      child_8: {age: 8}
+      child_5: {age: 5}
+      neighbor: {age: 36, is_tax_unit_spouse: false}
+    tax_units:
+      home_return: {members: [head, spouse, child_8, child_5]}
+      neighbor_return: {members: [neighbor]}
+    households:
+      home: {members: [head, spouse, child_8, child_5], state_code: NE}
+      neighbor_home: {members: [neighbor], state_code: NE}
+  output:
+    # 2 filers + 2 children, whose credit starts to phase out above $400,000 on a
+    # joint return = 4 × $171.
+    ne_exemptions: [684, 171]
+
+- name: A couple whose younger spouse earns all the income beside a return that enters is_tax_unit_head
+  period: 2025
+  input:
+    people:
+      older: {age: 40}
+      younger: {age: 38, employment_income: 60_000}
+      neighbor: {age: 36, is_tax_unit_head: true}
+    tax_units:
+      home_return: {members: [older, younger]}
+      neighbor_return: {members: [neighbor]}
+    households:
+      home: {members: [older, younger], state_code: NE}
+      neighbor_home: {members: [neighbor], state_code: NE}
+  output:
+    # 2 filers = 2 × $171.
+    ne_exemptions: [342, 171]
+
+- name: A couple whose younger spouse earns all the income beside a return that enters is_tax_unit_spouse
+  period: 2025
+  input:
+    people:
+      older: {age: 40}
+      younger: {age: 38, employment_income: 60_000}
+      neighbor: {age: 36, is_tax_unit_spouse: false}
+    tax_units:
+      home_return: {members: [older, younger]}
+      neighbor_return: {members: [neighbor]}
+    households:
+      home: {members: [older, younger], state_code: NE}
+      neighbor_home: {members: [neighbor], state_code: NE}
+  output:
+    # 2 filers = 2 × $171.
+    ne_exemptions: [342, 171]
+
+- name: A couple with $450,000 and two children beside a return that enters is_tax_unit_head_or_spouse
+  period: 2025
+  input:
+    people:
+      head: {age: 40, employment_income: 450_000}
+      spouse: {age: 38}
+      child_8: {age: 8}
+      child_5: {age: 5}
+      neighbor: {age: 36, is_tax_unit_head_or_spouse: true}
+    tax_units:
+      home_return: {members: [head, spouse, child_8, child_5]}
+      neighbor_return: {members: [neighbor]}
+    households:
+      home: {members: [head, spouse, child_8, child_5], state_code: NE}
+      neighbor_home: {members: [neighbor], state_code: NE}
+  output:
+    # On a joint return $4,400 - 50 × $50 = $1,900 of the federal credit is left.
+    # 2 filers + 2 children = 4 × $171.
+    ne_exemptions: [684, 171]
+
+- name: A child of 17 without a federal credit beside a return that enters that nobody is a spouse
+  period: 2025
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 17}
+      neighbor: {age: 36, is_tax_unit_spouse: false}
+    tax_units:
+      home_return: {members: [parent, child]}
+      neighbor_return: {members: [neighbor]}
+    households:
+      home: {members: [parent, child], state_code: NE}
+      neighbor_home: {members: [neighbor], state_code: NE}
+  output:
+    # A child can't be the hidden spouse. Without tax the parent takes no credit
+    # for other dependents: 1 × $171.
+    ne_exemptions: [171, 171]
+
+- name: A child of 18 without a federal credit beside a return that enters that nobody is a spouse
+  period: 2025
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 18}
+      neighbor: {age: 36, is_tax_unit_spouse: false}
+    tax_units:
+      home_return: {members: [parent, child]}
+      neighbor_return: {members: [neighbor]}
+    households:
+      home: {members: [parent, child], state_code: NE}
+      neighbor_home: {members: [neighbor], state_code: NE}
+  output:
+    # As on main, both count, 2 × $171: at 18 the dependent may be a spouse whose
+    # role Core stores as false (policyengine-core#810). By law $171, because no
+    # federal credit is taken.
+    ne_exemptions: [342, 171]
+
+- name: With the repeal in effect, a filer who supports a parent of 70 beside a return that enters that nobody is a spouse
+  period: 2025
+  reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions
+  input:
+    gov.contrib.repeal_state_dependent_exemptions.in_effect: true
+    people:
+      filer: {age: 40, employment_income: 50_000}
+      parent: {age: 70}
+      neighbor: {age: 36, is_tax_unit_spouse: false}
+    tax_units:
+      home_return: {members: [filer, parent]}
+      neighbor_return: {members: [neighbor]}
+    households:
+      home: {members: [filer, parent], state_code: NE}
+      neighbor_home: {members: [neighbor], state_code: NE}
+  output:
+    # The repeal leaves one filer on a return that is not joint: 1 × $171.
+    ne_exemptions: [171, 171]
+
+- name: A claimed filer of 17 alone on a return beside a return that enters its size in 2017
+  period: 2017
+  input:
+    people:
+      teenager: {age: 17, employment_income: 20_000, claimed_as_dependent_on_another_return: true}
+      neighbor: {age: 40, employment_income: 30_000}
+    tax_units:
+      home_return: {members: [teenager]}
+      neighbor_return: {members: [neighbor], tax_unit_size: 1}
+    households:
+      home: {members: [teenager], state_code: NE}
+      neighbor_home: {members: [neighbor], state_code: NE}
+  output:
+    # The teenager is the filer, and a filer whom another taxpayer can claim has no
+    # federal exemption (26 U.S.C. 151(d)(2)): $0.
+    ne_exemptions: [0, 132]
+
+- name: A claimed filer of 17 alone on a return beside a return that enters its size in 2021
+  period: 2021
+  input:
+    people:
+      teenager: {age: 17, employment_income: 20_000, claimed_as_dependent_on_another_return: true}
+      neighbor: {age: 40, employment_income: 30_000}
+    tax_units:
+      home_return: {members: [teenager]}
+      neighbor_return: {members: [neighbor], tax_unit_size: 1}
+    households:
+      home: {members: [teenager], state_code: NE}
+      neighbor_home: {members: [neighbor], state_code: NE}
+  output:
+    # The teenager is the filer, and the parents can take the federal credit for
+    # other dependents: $0.
+    ne_exemptions: [0, 142]
+
+- name: A claimed filer of 17 alone on a return beside a return that enters its size in 2025
+  period: 2025
+  input:
+    people:
+      teenager: {age: 17, employment_income: 20_000, claimed_as_dependent_on_another_return: true}
+      neighbor: {age: 40, employment_income: 30_000}
+    tax_units:
+      home_return: {members: [teenager]}
+      neighbor_return: {members: [neighbor], tax_unit_size: 1}
+    households:
+      home: {members: [teenager], state_code: NE}
+      neighbor_home: {members: [neighbor], state_code: NE}
+  output:
+    # The teenager is the filer, and the parents can take the federal credit for
+    # other dependents: $0.
+    ne_exemptions: [0, 171]
+
+- name: A claimed filer of 17 alone on a return beside a return that enters its size in 2026
+  period: 2026
+  input:
+    people:
+      teenager: {age: 17, employment_income: 20_000, claimed_as_dependent_on_another_return: true}
+      neighbor: {age: 40, employment_income: 30_000}
+    tax_units:
+      home_return: {members: [teenager]}
+      neighbor_return: {members: [neighbor], tax_unit_size: 1}
+    households:
+      home: {members: [teenager], state_code: NE}
+      neighbor_home: {members: [neighbor], state_code: NE}
+  output:
+    # The teenager is the filer, and the parents can take the federal credit for
+    # other dependents: $0.
+    ne_exemptions: [0, 176]
+
+- name: A claimed filer of 17 alone on a return in 2017
+  period: 2017
+  input:
+    people:
+      teenager: {age: 17, employment_income: 20_000, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      home_return: {members: [teenager]}
+    households:
+      home: {members: [teenager], state_code: NE}
+  output:
+    # As beside another return.
+    ne_exemptions: 0
+
+- name: A claimed filer of 17 alone on a return in 2025
+  period: 2025
+  input:
+    people:
+      teenager: {age: 17, employment_income: 20_000, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      home_return: {members: [teenager]}
+    households:
+      home: {members: [teenager], state_code: NE}
+  output:
+    # As beside another return.
+    ne_exemptions: 0
+
+- name: An unclaimed filer of 17 alone on a return
+  period: 2025
+  input:
+    people:
+      teenager: {age: 17, employment_income: 20_000}
+    tax_units:
+      home_return: {members: [teenager]}
+    households:
+      home: {members: [teenager], state_code: NE}
+  output:
+    # 1 filer × $171.
+    ne_exemptions: 171
+
+- name: An unclaimed filer of 17 alone on a return beside a return that enters its size
+  period: 2025
+  input:
+    people:
+      teenager: {age: 17, employment_income: 20_000}
+      neighbor: {age: 40, employment_income: 30_000}
+    tax_units:
+      home_return: {members: [teenager]}
+      neighbor_return: {members: [neighbor], tax_unit_size: 1}
+    households:
+      home: {members: [teenager], state_code: NE}
+      neighbor_home: {members: [neighbor], state_code: NE}
+  output:
+    # 1 filer × $171 on each return.
+    ne_exemptions: [171, 171]
+
+- name: A filer of 17 alone on a joint return
+  period: 2025
+  input:
+    people:
+      teenager: {age: 17, employment_income: 20_000}
+    tax_units:
+      home_return: {members: [teenager], filing_status: JOINT}
+    households:
+      home: {members: [teenager], state_code: NE}
+  output:
+    # "plus two for a married filing jointly return": 2 × $171.
+    ne_exemptions: 342
+
+- name: Somebody entered as the spouse alone on a separate return is its filer
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, employment_income: 50_000, is_tax_unit_spouse: true}
+    tax_units:
+      home_return: {members: [filer], filing_status: SEPARATE}
+    households:
+      home: {members: [filer], state_code: NE}
+  output:
+    # "plus one for any other return": 1 × $171.
+    ne_exemptions: 171
+
+# In either order, two filers and one federal dependent credit taken give
+# 3 × $171 = $513. The neighbor gets one filer's $171.
+- name: Neighbor entry for gross income after the couple
+  period: 2025
+  input:
+    people: &gross_people
+      head: &earner {age: 44, employment_income: 60_000}
+      spouse: &spouse {age: 43}
+      parent: &parent {age: 70}
+      neighbor: &gross_neighbor {age: 36, employment_income: 20_000, irs_gross_income: 20_000}
+    tax_units:
+      joint: &joint {members: [head, spouse, parent]}
+      other: &other {members: [neighbor]}
+    households: &couple_first
+      home: &couple {members: [head, spouse, parent], state_code: NE}
+      next_door: &next_door {members: [neighbor], state_code: NE}
+  output:
+    ne_exemptions: [513, 171]
+
+- name: Neighbor entry for gross income before the couple
+  period: 2025
+  input:
+    people:
+      neighbor: *gross_neighbor
+      head: *earner
+      spouse: *spouse
+      parent: *parent
+    tax_units:
+      other: *other
+      joint: *joint
+    households: &couple_last
+      next_door: *next_door
+      home: *couple
+  output:
+    ne_exemptions: [171, 513]
+
+- name: Neighbor entry for main rates after the couple
+  period: 2025
+  input:
+    people: &joint_people
+      head: *earner
+      spouse: *spouse
+      parent: *parent
+      neighbor: &neighbor {age: 36, employment_income: 20_000}
+    tax_units:
+      joint: *joint
+      other: &rates {members: [neighbor], income_tax_main_rates: 425}
+    households: *couple_first
+  output:
+    ne_exemptions: [513, 171]
+
+- name: Neighbor entry for main rates before the couple
+  period: 2025
+  input:
+    people: &joint_people_last
+      neighbor: *neighbor
+      head: *earner
+      spouse: *spouse
+      parent: *parent
+    tax_units:
+      other: *rates
+      joint: *joint
+    households: *couple_last
+  output:
+    ne_exemptions: [171, 513]
+
+- name: Neighbor entry for regular tax after the couple
+  period: 2025
+  input:
+    people: *joint_people
+    tax_units:
+      joint: *joint
+      other: &regular {members: [neighbor], regular_tax_before_credits: 425}
+    households: *couple_first
+  output:
+    ne_exemptions: [513, 171]
+
+- name: Neighbor entry for regular tax before the couple
+  period: 2025
+  input:
+    people: *joint_people_last
+    tax_units:
+      other: *regular
+      joint: *joint
+    households: *couple_last
+  output:
+    ne_exemptions: [171, 513]
+
+- name: Neighbor entry for remaining liability after the couple
+  period: 2025
+  input:
+    people: *joint_people
+    tax_units:
+      joint: *joint
+      other: &liability {members: [neighbor], ctc_tax_liability_after_preceding_credits: 425}
+    households: *couple_first
+  output:
+    ne_exemptions: [513, 171]
+
+- name: Neighbor entry for remaining liability before the couple
+  period: 2025
+  input:
+    people: *joint_people_last
+    tax_units:
+      other: *liability
+      joint: *joint
+    households: *couple_last
+  output:
+    ne_exemptions: [171, 513]
+
+# One filer and one federal child credit taken give 2 × $171 = $342.
+- name: Neighbor entry for work SSN after the parent
+  period: 2025
+  input:
+    people:
+      adult: &adult {age: 35, employment_income: 22_000}
+      child: &child {age: 8}
+      neighbor: &work {age: 36, employment_income: 20_000, has_ssn_valid_for_work: true}
+    tax_units: &parent_returns
+      family: &family {members: [adult, child]}
+      other: *other
+    households: &parent_first
+      home: &parent_home {members: [adult, child], state_code: NE}
+      next_door: *next_door
+  output:
+    ne_exemptions: [342, 171]
+
+- name: Neighbor entry for work SSN before the parent
+  period: 2025
+  input:
+    people:
+      neighbor: *work
+      adult: *adult
+      child: *child
+    tax_units: &parent_returns_last
+      other: *other
+      family: *family
+    households: &parent_last
+      next_door: *next_door
+      home: *parent_home
+  output:
+    ne_exemptions: [171, 342]
+
+- name: Neighbor entry for child identification after the parent
+  period: 2025
+  input:
+    people:
+      adult: *adult
+      child: *child
+      neighbor: &identification {age: 36, employment_income: 20_000, meets_ctc_child_identification_requirements: true}
+    tax_units: *parent_returns
+    households: *parent_first
+  output:
+    ne_exemptions: [342, 171]
+
+- name: Neighbor entry for child identification before the parent
+  period: 2025
+  input:
+    people:
+      neighbor: *identification
+      adult: *adult
+      child: *child
+    tax_units: *parent_returns_last
+    households: *parent_last
+  output:
+    ne_exemptions: [171, 342]
+
+# 2025 § 77-2716.01. Two filers and a parent qualifying for the $500
+# nonrefundable credit give 3 × $171 = $513. The neighbor gets 1 × $171.
+- name: Nebraska isolation with tax before surtax after the couple
+  period: 2025
+  input:
+    people: *joint_people
+    tax_units:
+      joint: *joint
+      other: &surtax {members: [neighbor], income_tax_before_surtax: 425}
+    households: *couple_first
+  output:
+    ne_exemptions: [513, 171]
+
+- name: Nebraska isolation with tax before surtax before the couple
+  period: 2025
+  input:
+    people: *joint_people_last
+    tax_units:
+      other: *surtax
+      joint: *joint
+    households: *couple_last
+  output:
+    ne_exemptions: [171, 513]
+
+- name: Nebraska isolation with section 911 income after the couple
+  period: 2025
+  input:
+    people: *joint_people
+    tax_units:
+      joint: *joint
+      other: &section911 {members: [neighbor], taxable_income_plus_section_911_exclusion: 4_250}
+    households: *couple_first
+  output:
+    ne_exemptions: [513, 171]
+
+- name: Nebraska isolation with section 911 income before the couple
+  period: 2025
+  input:
+    people: *joint_people_last
+    tax_units:
+      other: *section911
+      joint: *joint
+    households: *couple_last
+  output:
+    ne_exemptions: [171, 513]

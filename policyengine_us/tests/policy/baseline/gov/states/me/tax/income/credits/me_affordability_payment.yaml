@@ -135,3 +135,17 @@
     state_code: ME
   output:
     me_affordability_payment: 0
+
+- name: A single filer who can be claimed but is unclaimed receives no affordability payment.
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 20
+        employment_income: 20_000
+        claimable_as_dependent_on_another_return: true
+        claimed_as_dependent_on_another_return: false
+    households: {household: {members: [filer], state_code: ME}}
+  output:
+    # The filer meets the income limit but is claimable. 0 eligible recipients × $300.
+    me_affordability_payment: 0

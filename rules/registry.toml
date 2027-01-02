@@ -1203,6 +1203,22 @@ until = "Each place uses the variable's own value, or a variable defined for wha
 
 [[include.exception]]
 rule = "core.formulas.formula-functions"
+path = "policyengine_us/reforms/state_dependent_exemptions/repeal_state_dependent_exemptions.py"
+function = "create_repeal_state_dependent_exemptions.reform.apply.in_base_exemptions.formula"
+finding = "indiana.get_formula(period)(tax_unit, period, parameters)"
+reason = "The reform keeps the baseline's amount while the repeal isn't in effect. The formula that it replaces is the only place that has this amount, so it calls that formula."
+until = "The baseline and the reform share a function that both call."
+
+[[include.exception]]
+rule = "core.formulas.formula-functions"
+path = "policyengine_us/reforms/state_dependent_exemptions/repeal_state_dependent_exemptions.py"
+function = "create_repeal_state_dependent_exemptions.reform.apply.ma_income_tax_exemption_threshold.formula"
+finding = "massachusetts.get_formula(period)(tax_unit, period, parameters)"
+reason = "The reform keeps the baseline's amount while the repeal isn't in effect. The formula that it replaces is the only place that has this amount, so it calls that formula."
+until = "The baseline and the reform share a function that both call."
+
+[[include.exception]]
+rule = "core.formulas.formula-functions"
 path = "policyengine_us/variables/gov/states/unemployment_insurance_benefit_year_start_day.py"
 function = "with_start_days"
 finding = "variable.get_formula(period)(read, period, parameters)"
