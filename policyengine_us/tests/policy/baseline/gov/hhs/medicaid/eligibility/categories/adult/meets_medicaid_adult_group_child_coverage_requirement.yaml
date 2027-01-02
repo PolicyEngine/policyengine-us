@@ -1989,3 +1989,47 @@
   output:
     people:
       claimant: {meets_medicaid_adult_group_child_coverage_requirement: true, is_medicaid_eligible: true}
+
+- name: Dated repair Ohio claimant with an uninsured student sharing housing with a roommate
+  # $25,000 is under $29,880 for two. School absence counts under Pub. 501,
+  # so the uninsured 18-year-old bars adult coverage under 42 CFR 435.119(c).
+  period: 2026
+  input: &shared
+    people:
+      claimant: &filer {age: 45, employment_income: 25000, tax_unit_role_input: HEAD}
+      student: &lodger {age: 18, is_full_time_student: true, tax_unit_role_input: DEPENDENT, takes_up_medicaid_if_eligible: false}
+      roommate: &roommate {age: 32, tax_unit_role_input: HEAD}
+    tax_units:
+      claimant: &shared_return {members: [claimant, student]}
+      roommate: &own_return {members: [roommate]}
+    households:
+      claimant: *away_home
+      campus: &shared_home {members: [student, roommate], state_code: OH}
+  output:
+    people:
+      claimant: {is_medicaid_eligible: false}
+      roommate: {meets_medicaid_adult_group_child_coverage_requirement: true}
+
+- name: Dated repair Ohio roommate and uninsured student listed before claimant
+  period: 2026
+  input:
+    people: {roommate: *roommate, student: *lodger, claimant: *filer}
+    tax_units: {roommate: *own_return, claimant: *shared_return}
+    households: {campus: *shared_home, claimant: *away_home}
+  output:
+    people:
+      claimant: {is_medicaid_eligible: false}
+      roommate: {meets_medicaid_adult_group_child_coverage_requirement: true}
+
+- name: Dated repair Ohio student shares housing with named parent instead
+  # No school absence inferred. The separate claimant meets the $29,880 limit.
+  period: 2026
+  input:
+    <<: *shared
+    people:
+      claimant: {<<: *filer, person_id: 1}
+      student: {<<: *lodger, person_id: 2, parent_1_id: 3}
+      roommate: {<<: *roommate, person_id: 3}
+  output:
+    people:
+      claimant: {is_medicaid_eligible: true}
