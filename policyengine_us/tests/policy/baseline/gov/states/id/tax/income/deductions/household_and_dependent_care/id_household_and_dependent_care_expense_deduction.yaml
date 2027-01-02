@@ -550,3 +550,66 @@
   output:
     # min(15,000 - 5,000, 12,000 - 5,000, 40,000).
     id_household_and_dependent_care_expense_deduction: 7_000.0000
+
+- name: Separate employer care for a lone parent with two children in 2023
+  period: 2023
+  input: &separate_care
+    people: &parent_children
+      parent: &parent {age: 37, employment_income: 82_000, dependent_care_employer_benefits: 2_000}
+      young: &young {age: 4}
+      older: &older {age: 7}
+    tax_units:
+      separate: &separate {members: &kids [parent, young, older], dependent_care_assistance_qualified_expenses: 5_600}
+    spm_units:
+      first: &bill {members: *kids, childcare_expenses: 3_600}
+    households:
+      first: &id_home {members: *kids, state_code: ID}
+  output:
+    # Form 39R line 6. All 5,600 - 3,600 = 2,000 is outside the bill.
+    # min(3,600, 12,000 - 2,000) = 3,600.
+    id_household_and_dependent_care_expense_deduction: 3_600.0000
+
+- name: Separate employer care for a lone parent with two children in 2025
+  period: 2025
+  input: *separate_care
+  output:
+    # Same 2,000 outside the bill and 10,000 remaining cap.
+    id_household_and_dependent_care_expense_deduction: 3_600.0000
+
+- name: Separate employer care before a family reporting a gross bill
+  period: 2025
+  input:
+    people: &both_families
+      <<: *parent_children
+      payer: &payer {<<: *parent, taxable_dependent_care_benefits_reported: 0}
+      child1: *young
+      child2: *older
+    tax_units:
+      separate: *separate
+      gross: &gross {members: &others [payer, child1, child2]}
+    spm_units:
+      first: *bill
+      second: &gross_bill {members: *others, childcare_expenses: 3_600}
+    households:
+      first: *id_home
+      second: &gross_home {members: *others, state_code: ID}
+  output:
+    # Without a separate qualified amount, line 1 = 3,600 - 2,000.
+    id_household_and_dependent_care_expense_deduction: [3_600.0000, 1_600.0000]
+
+- name: Separate employer care after a family reporting a gross bill
+  period: 2025
+  input:
+    people:
+      payer: *payer
+      child1: *young
+      child2: *older
+      parent: *parent
+      young: *young
+      older: *older
+    tax_units: {gross: *gross, separate: *separate}
+    spm_units: {second: *gross_bill, first: *bill}
+    households: {second: *gross_home, first: *id_home}
+  output:
+    # Gross 3,600 - 2,000, then separate 3,600 - 0.
+    id_household_and_dependent_care_expense_deduction: [1_600.0000, 3_600.0000]
