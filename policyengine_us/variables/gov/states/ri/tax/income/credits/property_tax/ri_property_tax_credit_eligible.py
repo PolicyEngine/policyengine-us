@@ -19,8 +19,8 @@ class ri_property_tax_credit_eligible(Variable):
         "under R.I. Gen. Laws 44-33-3(2) even without is_disabled. "
         "If the amount is omitted or repayments offset it, enter cumulative "
         "months_receiving_social_security_disability for the prior year and "
-        "claim year. An increase establishes receipt, as do positive months "
-        "with entitlement starting in the claim year. is_disabled alone "
+        "claim year. An increase establishes receipt, as does a count above "
+        "the possible months from entitlement through last December. is_disabled alone "
         "is insufficient."
     )
 
@@ -54,13 +54,16 @@ class ri_property_tax_qualifying_owner(Variable):
 
     def formula(tax_unit, period, parameters):
         # Section 44-33-3(1), (8). Either co-owner can pay the bill.
-        # Assume shared ownership unless the filer reports a zero home share.
+        # Tax is annual. A sale before December does not erase earlier ownership.
         person = tax_unit.members
         share = "medicaid_ltss_home_ownership_share"
-        stated = np.logical_or.reduce(
-            [reported(person, share, m) for m in period.get_subperiods(MONTH)]
-        )
-        owns = ~stated | (add(person, period, [share]) > 0)
+        months = period.get_subperiods(MONTH)
+        stated = np.logical_or.reduce([reported(person, share, m) for m in months])
+        peak = np.maximum.reduce([person(share, m) for m in months])
+        # Assume a blank share is shared only if neither spouse owns the whole home.
+        filer = person("is_tax_unit_head_or_spouse", period)
+        full = tax_unit.any(filer & (peak >= 1))
+        owns = (peak > 0) | (~stated & ~tax_unit.project(full))
         qualifying = person("ri_property_tax_qualifying_filer", period)
         outside = tax_unit("ri_property_tax_outside_homestead", period)
         taxes = tax_unit.sum(person("real_estate_taxes", period))
@@ -90,19 +93,22 @@ class ri_property_tax_qualifying_filer(Variable):
         # security disability benefit."
         disability_benefit = person("social_security_disability", period) > 0
         # A cumulative count alone could describe benefits that have ended.
-        # A claim-year entitlement establishes a starting count of zero.
-        # Otherwise require both observations, since blanks also store zero.
+        # Count from the entitlement month through the preceding December.
+        # The January default gives the largest possible duration for a year.
         months = "months_receiving_social_security_disability"
         prior = period.last_year
         observed = reported(person, months, period)
         if observed.any():
             current = person(months, period)
             start = person("social_security_disability_entitlement_year", period)
-            first_year = (start == period.start.year) & (current > 0)
+            month = person("social_security_disability_entitlement_month", period)
+            years = period.start.year - start
+            prior_limit = max_(12 * years - month + 1, 0)
+            dated = (start > 0) & (years >= 0) & (current > prior_limit)
             increase = reported(person, months, prior) & (
                 current > person(months, prior)
             )
-            disability_benefit |= observed & (first_year | increase)
+            disability_benefit |= observed & (dated | increase)
         # A disabled widow's or a disabled grown child's benefit is entered as
         # another kind, and a total can be entered without its kind. Whether SSI
         # counts isn't settled, so a disabled person on SSI stays a claimant.

@@ -467,6 +467,7 @@
       home: {members: [spouse, owner], state_code: RI}
   output:
     # The only beneficiary is not the owner, so section 44-33-3 excludes the claim.
+    # 2,400 - 6% x (10,000 + 12,000) = 1,080 before exclusion.
     ri_property_tax_credit_eligible: false
     ri_property_tax_credit: 0.0000
 
@@ -662,8 +663,9 @@
       b: {members: [current], state_code: RI}
       c: {members: [after], state_code: RI}
   output:
-    # Only entitlement starting in 2025 establishes current receipt here.
-    # Section 44-33-9 gives min(20% x $14,000 - 5% x $13,500, $695).
+    # All 12 months could precede 2025 for the January 2024 start.
+    # Only the 2025 start proves receipt. A future start cannot qualify.
+    # Section 44-33-9 gives min(20% x $14,000 - 5% x $13,500, $695) = min($2,125, $695).
     ri_property_tax_credit: [0.0000, 695.0000, 0.0000]
 
 - name: Homestead tax one cent below, at and above excluded tax
@@ -683,7 +685,8 @@
       b: {members: [b], state_code: RI}
       c: {members: [c], state_code: RI}
   output:
-    # Section 44-33-3(8) leaves positive homestead tax only for C.
+    # Section 44-33-3(8). Subtract $395 to get -$0.01, $0 and $0.01.
+    # Only C has positive homestead tax.
     ri_property_tax_credit_eligible: [false, false, true]
 
 - name: Older co-owner with all 2027 property tax on the younger spouse
@@ -783,3 +786,140 @@
     # Section 44-33-9. min($2,400 - 6% x $22,000, $750) = $750.
     # A nonowner with the same payments must enter a zero ownership share.
     ri_property_tax_credit: 750.0000
+
+- name: Prior entitlement beginning in December and a January owner who sold
+  keywords: [ri_months_closing]
+  period: 2027
+  input:
+    people:
+      renter: &recipient
+        age: 45
+        is_disabled: true
+        employment_income: 18_000
+        rent: 13_500
+        social_security_disability: 0
+        social_security_disability_entitlement_year: 2026
+        social_security_disability_entitlement_month: 12
+        months_receiving_social_security_disability: 13
+        ssi: 0
+        ri_ssp: 0
+      seller:
+        age: 70
+        employment_income: 20_000
+        real_estate_taxes: 2_800
+        medicaid_ltss_home_ownership_share: {2027-01: 1, 2027-12: 0}
+        ssi: 0
+        ri_ssp: 0
+    tax_units:
+      a: {members: [renter]}
+      b: {members: [seller]}
+    households:
+      a: {members: [renter], state_code: RI}
+      b: {members: [seller], state_code: RI}
+  output:
+    # Section 44-33-3. Only one of 13 months can predate 2027. The seller owned in January.
+    # Section 44-33-9. 20% x 13,500 - 6% x 18,000 = 1,620 and
+    # 2,800 - 6% x 20,000 = 1,600. Both are capped at 750.
+    ri_property_tax_credit: [750.0000, 750.0000]
+
+- name: Cumulative months below, at and above the possible prior duration
+  keywords: [ri_months_closing]
+  period: 2025
+  input:
+    people:
+      january: &prior
+        <<: *recipient
+        age: 51
+        employment_income: 19_000
+        social_security_disability_entitlement_year: 2024
+        social_security_disability_entitlement_month: 1
+      below: &june
+        <<: *prior
+        social_security_disability_entitlement_month: 6
+        months_receiving_social_security_disability: 6
+      equal: {<<: *june, months_receiving_social_security_disability: 7}
+      above: {<<: *june, months_receiving_social_security_disability: 8}
+      december: {<<: *prior, social_security_disability_entitlement_month: 12, months_receiving_social_security_disability: 2}
+      undated: {<<: *prior, social_security_disability_entitlement_year: 0}
+    tax_units:
+      a: {members: [january]}
+      b: {members: [below]}
+      c: {members: [equal]}
+      d: {members: [above]}
+      e: {members: [december]}
+      f: {members: [undated]}
+    households:
+      a: {members: [january], state_code: RI}
+      b: {members: [below], state_code: RI}
+      c: {members: [equal], state_code: RI}
+      d: {members: [above], state_code: RI}
+      e: {members: [december], state_code: RI}
+      f: {members: [undated], state_code: RI}
+  output:
+    # Section 44-33-3(2). Only 13 > 12, 8 > 7 and 2 > 1 prove current receipt.
+    # Section 44-33-9. min(20% x 13,500 - 6% x 19,000, 695) = min(1,560, 695).
+    ri_property_tax_credit: [695.0000, 0.0000, 0.0000, 695.0000, 695.0000, 0.0000]
+
+- name: First half ownership and a single June share
+  keywords: [ri_months_closing]
+  period: 2025
+  input:
+    people:
+      mover: &seller
+        age: 68
+        employment_income: 21_000
+        real_estate_taxes: 1_850
+        rent: 5_200
+        ssi: 0
+        ri_ssp: 0
+        medicaid_ltss_home_ownership_share:
+          2025-01: 1
+          2025-02: 1
+          2025-03: 1
+          2025-04: 1
+          2025-05: 1
+          2025-06: 1
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 0
+          2025-11: 0
+          2025-12: 0
+      tax_only: {<<: *seller, real_estate_taxes: 2_350, rent: 0}
+      june_only: {<<: *seller, medicaid_ltss_home_ownership_share: {2025-06: 1}}
+    tax_units:
+      a: {members: [mover]}
+      b: {members: [tax_only]}
+      c: {members: [june_only]}
+    households:
+      a: {members: [mover], state_code: RI}
+      b: {members: [tax_only], state_code: RI}
+      c: {members: [june_only], state_code: RI}
+  output:
+    # Sections 44-33-3(8) and 44-33-9. Each owned in June. Deduct 6% x 21,000 = 1,260.
+    # 1,850 + 20% x 5,200 - 1,260 = 1,630 and 2,350 - 1,260 = 1,090, capped at 695.
+    ri_property_tax_credit: [695.0000, 695.0000, 695.0000]
+
+- name: Full ownership leaves no share for a spouse with a blank entry
+  keywords: [ri_months_closing]
+  period: 2025
+  input:
+    people:
+      a: &sole {<<: *owner, age: 46, employment_income: 12_000, medicaid_ltss_home_ownership_share: 1}
+      b: &blank {age: 48, is_tax_unit_spouse: true, social_security_disability: 11_000, rent: 0, ssi: 0, ri_ssp: 0}
+      c: {<<: *sole, medicaid_ltss_home_ownership_share: 0.99}
+      d: *blank
+      e: {<<: *sole, medicaid_ltss_home_ownership_share: 1.01}
+      f: *blank
+    tax_units:
+      full: {members: [a, b], filing_status: JOINT}
+      partial: {members: [c, d], filing_status: JOINT}
+      excess: {members: [e, f], filing_status: JOINT}
+    households:
+      full: {members: [a, b], state_code: RI}
+      partial: {members: [c, d], state_code: RI}
+      excess: {members: [e, f], state_code: RI}
+  output:
+    # Section 44-33-3(1). Only 99% leaves room for assumed joint ownership.
+    # Section 44-33-9. min(2,400 - 6% x (12,000 + 11,000), 695) = min(1,020, 695).
+    ri_property_tax_credit: [0.0000, 695.0000, 0.0000]
