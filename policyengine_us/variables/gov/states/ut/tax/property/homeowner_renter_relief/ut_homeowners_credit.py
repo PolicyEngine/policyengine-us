@@ -24,4 +24,9 @@ class ut_homeowners_credit(Variable):
             "ut_homeowner_renter_relief_household_income", period.last_year
         )
         real_estate_taxes = add(tax_unit, period, ["real_estate_taxes"])
-        return min_(real_estate_taxes, p.maximum.calc(income))
+        credit = min_(real_estate_taxes, p.maximum.calc(income))
+        # A renter can pass the shared eligibility test even when the
+        # homeowner limit ends before the last bracket of the shared table.
+        if p.homeowner.income_limit < p.income_limit:
+            return where(income <= p.homeowner.income_limit, credit, 0)
+        return credit

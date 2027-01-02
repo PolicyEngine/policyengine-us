@@ -180,11 +180,33 @@ def annual_countable_income(spm_unit, period, parameters, *, use_cents=None):
     business = annual_source("self_employment_income") + annual_source(
         "md_ccs_business_property_sale_proceeds"
     )
-    income = where(exempt, 0, business * (1 - p.self_employment_deduction_rate))
+    net_profit = 0
+    unreported = 0
+    if p.countable_income.farm_profit_in_effect:
+        # COMAR 13A.14.06.03F(8)(a)(i) deducts expenses from gross income.
+        # MSDE Family Portal guide (Nov 2025), p. 15, uses Schedule F line 9:
+        # https://msde.maryland.gov/media/26128#page=15
+        # Without line 9, profit already reflects expenses.
+        missing = income_amount(person, "farm_gross_income_reported", year) < 0
+        gross = annual_source("farm_gross_income_reported")
+        profit = annual_source("farm_operations_income")
+        business += max_(gross, 0)
+        net_profit = where(missing, max_(profit, 0), 0)
+        # A Schedule J election can cover profit entered by either spouse.
+        elected = where(exempt, 0, max_(annual_source("farm_income"), 0))
+        counted = where(exempt, 0, net_profit)
+        unreported = where(
+            spm_unit.any(~exempt & ~missing),
+            0,
+            max_(spm_unit.sum(elected) - spm_unit.sum(counted), 0),
+        )
+    income = where(
+        exempt, 0, business * (1 - p.self_employment_deduction_rate) + net_profit
+    )
     for source in p.countable_income.sources:
         amount = annual_source(source)
         income += where(exempt, 0, amount) if source == "employment_income" else amount
-    return spm_unit.sum(income)
+    return spm_unit.sum(income) + unreported
 
 
 def annual_assessment(spm_unit, period, parameters, *, for_eligibility=False):

@@ -577,3 +577,62 @@
     # $800 - 0.75 * $800 - $400 / 12 = $166.67.
     il_tanf_countable_income_for_grant_calculation: 166.67
     il_tanf: 0
+
+- name: Six applicants at the October 2025 earnings limit
+  # MR 25.39. 21,564 / 12 - 539 = 1,258. Floor(1,259 - 1,797 / 4).
+  keywords: [large_applicants]
+  period: 2025-10
+  input: &six_applicants
+    people: &six_people
+      P: &applicant
+        age: {2025: 38, 2026: 39}
+        immigration_status: {2025: CITIZEN, 2026: CITIZEN}
+        is_tax_unit_head: {2025: true, 2026: true}
+        employment_income: {2025: 21564, 2026: 22176}
+      A: &minor
+        age: {2025: 8, 2026: 9}
+        immigration_status: {2025: CITIZEN, 2026: CITIZEN}
+        is_tax_unit_dependent: {2025: true, 2026: true}
+      B: *minor
+      C: *minor
+      D: *minor
+      E: *minor
+    households:
+      h: {members: &members_six [P, A, B, C, D, E], state_code: {2025: IL, 2026: IL}}
+    tax_units:
+      t: {members: *members_six}
+    spm_units:
+      s: {members: *members_six, is_tanf_enrolled: false}
+  output:
+    il_tanf_payment_level_for_initial_eligibility: 1_259.0000
+    il_tanf_countable_earned_income_for_initial_eligibility: 1_258.0000
+    il_tanf: 809
+
+- name: Six applicants one dollar over the October limit
+  # 21,576 / 12 - 539 = 1,259. No dollar remains.
+  keywords: [large_applicants]
+  period: 2025-10
+  input:
+    <<: *six_applicants
+    people:
+      <<: *six_people
+      P: {<<: *applicant, employment_income: {2025: 21576}}
+  output:
+    il_tanf: 0
+
+- name: Six applicants just before the March 2026 deduction increase
+  # 22,176 / 12 - 539 = 1,309 > 1,258.
+  keywords: [large_applicants]
+  period: 2026-02
+  input: *six_applicants
+  output:
+    il_tanf: 0
+
+- name: Six applicants at the March 2026 earnings limit
+  # WAG 25-06-18. 1,848 - 590 = 1,258. 1,259 - 1,848 / 4 = 797.
+  keywords: [large_applicants]
+  period: 2026-03
+  input: *six_applicants
+  output:
+    il_tanf_countable_earned_income_for_initial_eligibility: 1_258.0000
+    il_tanf: 797

@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.household.demographic.geographic.county.county_str import (
+    entered_county_str,
+)
 
 
 class medicaid_medically_needy_income_limit(Variable):
@@ -102,11 +105,55 @@ class medicaid_medically_needy_income_limit(Variable):
             ],
             default=fpg_limit,
         )
+        annual_limit = dollar_limit * MONTHS_IN_YEAR
+        in_va = state == "VA"
+        if in_va.any():
+            july = period.first_month.offset(6, "month")
+            va = parameters(july).gov.states.va.dmas.medicaid
+            if va.medically_needy_income_limit.group3 > 0:
+                county = entered_county_str(person.household, period)
+                group = person.household("va_medicaid_lifc_locality_group", period)
+                groups = group.possible_values
+                # Group I also fills missing entries, including when another
+                # household supplies a group. Recover each such row by county.
+                default = group == groups.GROUP_I
+                localities = va.lifc.localities
+                first = default & np.isin(county, localities.group1)
+                second = (group == groups.GROUP_II) | (
+                    default & np.isin(county, localities.group2)
+                )
+                third = (group == groups.GROUP_III) | (
+                    default & np.isin(county, localities.group3)
+                )
+                # M1330.300 A uses six months. Keep the statewide amount for
+                # any half-year or unit without a locality standard.
+                va_limit = np.zeros(person.count)
+                for month in (period.first_month, july):
+                    limits = parameters(
+                        month
+                    ).gov.states.va.dmas.medicaid.medically_needy_income_limit
+                    half = select(
+                        [first, second, third],
+                        [
+                            where(
+                                uses_couple_limit, limits.group1_couple, limits.group1
+                            ),
+                            where(
+                                uses_couple_limit, limits.group2_couple, limits.group2
+                            ),
+                            where(
+                                uses_couple_limit, limits.group3_couple, limits.group3
+                            ),
+                        ],
+                        default=0,
+                    )
+                    va_limit += where(half > 0, half, annual_limit / 2)
+                annual_limit = where(in_va, va_limit, annual_limit)
         return select(
             [fpg_rate > 0, ssi_rate > 0],
             [
                 fpg_limit,
                 ssi_rate * fbr * MONTHS_IN_YEAR,
             ],
-            default=dollar_limit * MONTHS_IN_YEAR,
+            default=annual_limit,
         )

@@ -20749,6 +20749,63 @@ candidates:
     states the total as the statute does ("26 times your weekly benefit amount, or one - third of your total base
     period wages, whichever is less"). The model does not end the benefit year after 12 months.
 
+- id: us-ne:personal-exemption-credit-claimability
+  program: income-tax
+  years:
+    from: 2018
+    type: tax
+  question: Does Nebraska exclude a filer who is eligible for a federal child or dependent credit on another
+    return even when the other taxpayer does not take that credit?
+  sources:
+  - kind: statute
+    citation: Neb. Rev. Stat. § 77-2716.01(1)(b)
+    url: https://nebraskalegislature.gov/laws/statutes.php?statute=77-2716.01
+  - kind: instructions
+    citation: 2025 Nebraska Form 1040N booklet, lines 4a and 4b, PDF page 12
+    url: https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf#page=12
+  readings:
+    statute: Excludes an individual who can be claimed for a child or dependent credit on another federal return.
+    other: The instructions use actual claims for federal credit purposes. The printed form on PDF page 34
+      instead asks about general dependency eligibility.
+  example: In 2025 an unclaimed single filer who qualifies for a federal dependent credit on another return
+    receives $0 under the statute and $171 under the instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ne/tax/income/exemptions/ne_claimable_for_federal_child_or_dependent_credit.py
+    - policyengine_us/variables/gov/states/ne/tax/income/exemptions/ne_exemptions.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10134
+  state: unreviewed
+  note: The default uses general dependency eligibility and taxpayer identification when the filer does not
+    supply credit-specific eligibility on the other return.
+- id: us-ne:personal-exemption-credit-dependent-count
+  program: income-tax
+  years:
+    from: 2018
+    type: tax
+  question: Does Nebraska count a dependent when the federal child or dependent credit is fully phased out?
+  sources:
+  - kind: statute
+    citation: Neb. Rev. Stat. § 77-2716.01(1)(b)
+    url: https://nebraskalegislature.gov/laws/statutes.php?statute=77-2716.01
+  - kind: instructions
+    citation: 2025 Nebraska Form 1040N booklet, line 4c, PDF page 12
+    url: https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf#page=12
+  readings:
+    statute: Count federal child and dependent credits taken on the return.
+    other: Count dependents who qualify for either credit before the federal phaseout or tax-liability limit.
+  example: In 2025 a head of household with $1 million in wages and one qualifying child receives $171
+    under the statute and $342 under the eligibility reading of the instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ne/tax/income/exemptions/ne_exemptions.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10134
+  state: unreviewed
+  note: Schedule 8812 reports a combined credit. The model counts credit-eligible dependents when the
+    federal return takes any of that credit.
 - id: us-nh:fanf-resource-limit-equality
   program: tanf
   years:
@@ -21973,7 +22030,7 @@ candidates:
   years:
     from: 2023
     type: tax
-  question: Can two qualifying spouses each claim the $3,000 medical exemption or is it limited to $3,000 per return?
+  question: On a joint return, does each spouse aged 65 or older test their own payments against $28,000 and claim $3,000, or does an eligible return enter $3,000 once?
   sources:
   - kind: statute
     citation: NMSA 7-2-5.9(A)
@@ -21985,17 +22042,20 @@ candidates:
     citation: 2025 PIT-ADJ line 18 instructions
     url: https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf#page=5
   readings:
-    statute: Each filer aged 65 or older can claim $3,000 if that filer paid more than $28,000 in qualifying expenses.
+    statute: Each filer aged 65 or older can claim $3,000 if that filer paid more than $28,000 in qualifying expenses. Spouses' payments are not pooled.
     other: The instructions direct an eligible return to enter $3,000 on line 18.
-  example: Two 70-year-old joint filers who each paid $30,000 in distinct qualifying expenses receive a $6,000 exemption under the statute and $3,000 under the instructions.
+  example: Two 70-year-old joint filers who each paid $30,000 in distinct qualifying expenses receive a $6,000 exemption under the statute and $3,000 under the instructions. If each paid $15,000, they receive nothing under the statute. The instructions ask whether you paid $28,000 or more for any combination of you, your spouse or your dependents, which reads as $3,000.
   pe_us:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/nm/tax/income/exemptions/nm_medical_expense_exemption.py
+    - policyengine_us/variables/gov/states/nm/tax/income/exemptions/nm_estimated_medical_expenses_paid.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10047
+    - https://github.com/PolicyEngine/policyengine-us/pull/11935
+    - https://github.com/PolicyEngine/policyengine-us/pull/13308
   state: ruled
-  note: PE-US counts each qualifying payer when all filers aged 65 or older report their own qualifying payments. For incomplete or aggregate-only reporting it retains the single-exemption calculation based on the return subtotal.
+  note: PE-US tests each filer's own payments, as reported or as estimated from the person-level inputs. The inputs for other medical expenses and long-term care premiums record the person cared for or insured, so the estimate assumes that each filer paid their own and that a couple paid equal shares of a dependent's. New Mexico is a community property state, so one exemption also stands if the own health insurance premiums of a filer aged 65 or older and an equal share of the couple's other expenses exceed $28,000. If only one spouse is 65 or older, that spouse may have paid for everything but the other's health insurance premiums. So one exemption also stands if the return's total passes two separate tests. It must exceed $28,000 without those premiums and with long-term care premiums in full. It must also exceed $28,000 with those premiums and with long-term care premiums only up to the federal limits. If both spouses are 65 or older and their only expenses are $15,000 of care recorded on each, neither gets the exemption unless nm_qualifying_medical_expenses_paid shows that one of them paid more than $28,000. When a caller supplies a return subtotal above what the filers' own inputs explain, nobody knows who paid the balance, so it counts for only one filer.
 - id: us-nm:medical-expense-exemption-28000-boundary
   program: income-tax
   years:

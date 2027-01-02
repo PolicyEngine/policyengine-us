@@ -748,3 +748,121 @@
       2026-06: false
       2026-07: true
       2026-08: true
+
+- name: Henrico SSI recipient enters care for 15 days in January
+  period: 2025
+  input:
+    age: 70
+    state_code: VA
+    county: HENRICO_COUNTY_VA
+    va_ag_certified: true
+    va_ag_partial_month_days: {2025-01: 15}
+  output:
+    # AG Manual J 3.3: 2,103 x 15 / 30 + 87 - 967 = 171.50, rounded up.
+    # Full month = 2,103 + 87 - 967 = 1,223. Year = 172 + 11 x 1,223.
+    va_ag:
+      2025-01: 172
+      2025: 13_625
+
+- name: Henrico SSI recipient with 15 days in care before a full-month resident
+  period: 2025
+  input:
+    people:
+      entrant: &entrant
+        age: 70
+        va_ag_certified: true
+        va_ag_partial_month_days: {2025-01: 15}
+      resident: &resident
+        age: 70
+        va_ag_certified: true
+    households:
+      first: &entry_home {members: [entrant], state_code: VA, county: HENRICO_COUNTY_VA}
+      second: &full_home {members: [resident], state_code: VA, county: HENRICO_COUNTY_VA}
+  output:
+    # 2,103 x 15 / 30 - 880 = 171.50. Full rate less 880 = 1,223.
+    va_ag:
+      2025-01: [172, 1_223]
+      2025: [13_625, 14_676] # 172 + 11 x 1,223 and 12 x 1,223.
+
+- name: Henrico full-month SSI resident before a recipient with 15 days in care
+  period: 2025
+  input:
+    people:
+      resident: *resident
+      entrant: *entrant
+    households:
+      first: *full_home
+      second: *entry_home
+  output:
+    # 2,103 - 880 = 1,223. Half the rate less 880 = 171.50.
+    va_ag:
+      2025-01: [1_223, 172]
+      2025: [14_676, 13_625] # 12 x 1,223 and 172 + 11 x 1,223.
+
+- name: Henrico cent rate of 1800.60 with 25 days in care
+  period: 2025
+  input: &henrico_cent_rate
+    age: 70
+    state_code: VA
+    county: HENRICO_COUNTY_VA
+    va_ag_certified: true
+    va_ag_partial_month_days: {2025-01: 25}
+    va_ag_facility_rate:
+      2025-01: 1_800.60
+      2025-02: 1_800.60
+      2025-03: 1_800.60
+      2025-04: 1_800.60
+      2025-05: 1_800.60
+      2025-06: 1_800.60
+      2025-07: 1_800.60
+      2025-08: 1_800.60
+      2025-09: 1_800.60
+      2025-10: 1_800.60
+      2025-11: 1_800.60
+      2025-12: 1_800.60
+  output:
+    # AG Manual J 3.3 gives 1,800.60 x 25 / 30 + 87 - 967 = 620.50.
+    # Full months round 920.60 to 921. Year = 621 + 11 x 921.
+    va_ag:
+      2025-01: 621
+      2025: 10_752
+
+- name: Henrico cent rate of 1900.20 with 25 days in care
+  period: 2025
+  input:
+    <<: *henrico_cent_rate
+    va_ag_facility_rate:
+      2025-01: 1_900.20
+      2025-02: 1_900.20
+      2025-03: 1_900.20
+      2025-04: 1_900.20
+      2025-05: 1_900.20
+      2025-06: 1_900.20
+      2025-07: 1_900.20
+      2025-08: 1_900.20
+      2025-09: 1_900.20
+      2025-10: 1_900.20
+      2025-11: 1_900.20
+      2025-12: 1_900.20
+  output:
+    # AG Manual J 3.3 gives 1,900.20 x 25 / 30 + 87 - 967 = 703.50.
+    # Full months round 1,020.20 to 1,020. Year = 704 + 11 x 1,020.
+    va_ag:
+      2025-01: 704
+      2025: 11_924
+
+- name: Henrico cent rate with 16 days in care and a January income exclusion
+  period: 2025
+  input:
+    <<: *henrico_cent_rate
+    va_ag_partial_month_days: {2025-01: 16}
+    va_ag_allowable_income_exclusions: {2025-01: 0.18}
+  output:
+    # AG Manual D and J 3.3 give 1,800.60 x 16 / 30 + 87 - (967 - 0.18)
+    # = 80.50, rounded to 81. Year = 81 + 11 x 921.
+    va_ag:
+      2025-01: 81
+      2025: 10_212
+    # 7 CFR 273.10(e)(2)(ii) gives 292 - ceil(0.30 x (967 + 81 - 204))
+    # = 38 in January. With monthly minimums, 38 + 8 x 23 + 3 x 24 = 294.
+    snap: 294

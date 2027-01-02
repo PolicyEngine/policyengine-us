@@ -44,12 +44,19 @@ ALLOWED_PYTHON_FILES = {
     "variables/household/income/person/total_unemployment_compensation.py": (
         "total_unemployment_compensation formula"
     ),
+    "variables/gov/irs/income/taxable_income/adjusted_gross_income/irs_gross_income/social_security/dependent_taxable_ss_magi.py": (
+        "reported amount kept in full cents beside total_unemployment_compensation"
+    ),
     # Check whether prior-year income inputs exist, so they name the input.
     "variables/gov/states/va/dss/eap/va_eap_last_fall_known.py": (
         "prior-year income record check"
     ),
     "variables/gov/states/wa/dcyf/eceap/wa_eceap_income_eligible.py": (
         "prior-year income record check"
+    ),
+    # Checks whether a total leaves out an entry that it adds up.
+    "variables/gov/usda/_ssi_entries_of_others.py": (
+        "check of totals that somebody left blank"
     ),
 }
 

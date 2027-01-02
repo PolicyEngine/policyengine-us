@@ -1,0 +1,606 @@
+- name: Grandmother on the grandson's return, also entered as claimed elsewhere
+  # 704.236(A)(1)(a). Only G counts. 38,000 - 2 * 14,580 > 688 * 12.
+  period: 2023
+  input: &grandmother
+    people:
+      G: &g {person_id: 1, age: 45, parent_1_id: 4, is_tax_unit_head: true, employment_income_before_lsr: 38000}
+      T: &teen {person_id: 2, age: 17, parent_1_id: 1, is_tax_unit_head: false, is_tax_unit_dependent: true}
+      B: &child {person_id: 3, age: 1, parent_1_id: 2, is_tax_unit_head: false, is_tax_unit_dependent: true}
+      R: &grand {person_id: 4, age: 71, is_tax_unit_head: false, is_tax_unit_dependent: true, social_security_retirement: 14400, claimed_as_dependent_on_another_return: true}
+      A: &adult {person_id: 5, age: 26, parent_1_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 30000}
+    tax_units:
+      g: {members: [G, T, B]}
+      a: {members: [A, R]}
+    spm_units:
+      s: {members: &five [G, T, B, R, A]}
+    households:
+      h: {members: *five, state_code: MA}
+  output:
+    ma_tafdc: 0.0000
+
+- name: Mother claims grandmother on her own return
+  # 38,000 < 2 * 19,720. Two receive 688 * 12 + 2 * 450.
+  period: 2023
+  input:
+    <<: *grandmother
+    people:
+      G: *g
+      T: *teen
+      B: *child
+      R: {<<: *grand, claimed_as_dependent_on_another_return: false}
+      A: *adult
+    tax_units:
+      g: {members: [G, T, B, R]}
+      a: {members: [A]}
+  output:
+    ma_tafdc: 9_156.0000
+
+- name: Father with one child by count claims the teen's adult brother
+  # 704.305(A)(1)(b). Father's 24,000 / 12 - 3 * 200 > 901.
+  period: 2026
+  input: &father_home
+    <<: *grandmother
+    people: &father_family
+      G: &working {person_id: 1, age: 45, is_tax_unit_head: true, employment_income_before_lsr: 17400}
+      T: *teen
+      B: *child
+      R: &brother {person_id: 4, age: 25, parent_1_id: 1, is_tax_unit_head: false, is_tax_unit_dependent: true}
+      A: &father {person_id: 5, age: 22, is_tax_unit_head: true, employment_income_before_lsr: 24000, own_children_in_household: 1}
+  output:
+    ma_tafdc: 0.0000
+
+- name: Filer with no children claims the teen's adult brother
+  # Two receive 753 * 12 + 2 * 500.
+  period: 2026
+  input:
+    <<: *father_home
+    people:
+      <<: *father_family
+      A: {<<: *father, own_children_in_household: 0}
+  output:
+    ma_tafdc: 10_036.0000
+
+- name: Partner counts two children but only the student names him
+  # Five people, 11,880 / 12 = 990. Jan-Sep 990 - 990 = 0.
+  # Oct-Dec (1,085 - 990) * 3 plus September clothing 3 * 400.
+  period: 2022
+  input:
+    people:
+      G: &mother {person_id: 1, age: 45, is_tax_unit_head: true}
+      T: *teen
+      B: *child
+      P: {person_id: 4, age: 45, is_tax_unit_head: true, taxable_interest_income: 11880, own_children_in_household: 2}
+      R: {person_id: 5, age: 20, parent_1_id: 1, parent_2_id: 4, is_full_time_student: true, is_tax_unit_head: false, is_tax_unit_dependent: true}
+      C: {person_id: 6, age: 10, parent_1_id: 1, is_tax_unit_head: false, is_tax_unit_dependent: true}
+    tax_units:
+      g: {members: [G, T, B, C]}
+      p: {members: [P, R]}
+    spm_units:
+      s: {members: &six [G, T, B, P, R, C]}
+    households:
+      h: {members: *six, state_code: MA}
+  output:
+    ma_tafdc: 1_485.0000
+
+- name: Explicit parents' unit beside a teen choosing the larger grant
+  # 704.320(B). G earns 1,450 per month. 1,450 - 600 > 823.
+  # T and B get 688 * 12 + 1,200. With no wages the second family
+  # keeps its three-person standard of 823 * 12 + 1,200.
+  period: 2023
+  input:
+    people:
+      G: *working
+      T: *teen
+      B: &baby {<<: *child, age: 0}
+      R: &earner {person_id: 4, age: 24, parent_1_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 1800}
+      M: {person_id: 5, age: 45, is_tax_unit_head: true}
+      U: {<<: *teen, person_id: 6, parent_1_id: 5}
+      C: {<<: *baby, person_id: 7, parent_1_id: 6}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R]}
+      m: {members: &second [M, U, C]}
+    spm_units:
+      s: {members: &first [G, T, B, R]}
+      u: {members: *second, ma_tafdc_teen_parent_own_unit: false}
+    households:
+      h: {members: *first, state_code: MA}
+      j: {members: *second, state_code: MA}
+  output:
+    ma_tafdc: [9_456.0000, 11_076.0000]
+
+- name: Working brother claims a dependent sibling of the teen
+  # 704.320(B). G, T, B and A get 952 * 12 + 3 * 450 + 300.
+  period: 2023
+  input: &siblings
+    <<: *grandmother
+    people: &siblings_people
+      G: *mother
+      T: *teen
+      B: *baby
+      R: &worker {<<: *earner, employment_income_before_lsr: 14976}
+      A: &sibling {<<: *teen, person_id: 5}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R, A]}
+  output:
+    ma_tafdc: 13_074.0000
+
+- name: Working brother claims his own child
+  # His child gives him a case of his own, so retain the joint calculation.
+  # (1,085 - (1,248 - 200) / 4) * 12 + 3 * 450 + 300.
+  period: 2023
+  input:
+    <<: *siblings
+    people:
+      <<: *siblings_people
+      A: {<<: *sibling, age: 5, parent_1_id: 4}
+  output:
+    ma_tafdc: 11_526.0000
+
+- name: Adult student on the mother's return and a separately filing brother
+  # Neither grown sibling is a dependent child. 823 * 12 + 900 + 300.
+  period: 2023
+  input:
+    <<: *siblings
+    people:
+      <<: *siblings_people
+      A: {<<: *sibling, age: 20, is_full_time_student: true}
+    tax_units:
+      g: {members: [G, T, B, A]}
+      r: {members: [R]}
+  output:
+    ma_tafdc: 11_076.0000
+
+- name: Adult student on the mother's return without a brother
+  # Same three members, 823 * 12 + 900 + 300.
+  period: 2023
+  input: &student_home
+    people: &student_family
+      G: *mother
+      T: *teen
+      B: *baby
+      R: {<<: *brother, age: 20, is_full_time_student: true}
+    tax_units:
+      g: {members: *first}
+    spm_units:
+      s: {members: *first}
+    households:
+      h: {members: *first, state_code: MA}
+  output:
+    ma_tafdc: 11_076.0000
+
+- name: Minor student on the mother's return
+  # Four members including the dependent sibling, 952 * 12 + 1,350 + 300.
+  period: 2023
+  input:
+    <<: *student_home
+    people:
+      <<: *student_family
+      R: {<<: *brother, age: 17, is_full_time_student: true}
+  output:
+    ma_tafdc: 13_074.0000
+
+- name: Sister supports and claims adult brother in 2024
+  # 704.236(A)(1)(a). 38,520 - 2 * 15,060 = 8,400 > 688 * 12.
+  period: 2024
+  input: &supported
+    <<: *grandmother
+    people: &supported_family
+      G: {<<: *mother, employment_income_before_lsr: 38520}
+      T: *teen
+      B: *baby
+      R: &supported_brother {<<: *brother, employment_income_before_lsr: 3000, claimed_as_dependent_on_another_return: true}
+      A: {<<: *adult, age: 29}
+  output:
+    ma_tafdc: 0.0000
+
+- name: Sister supports and claims adult brother in 2026
+  # 753 * 12 + 1,300 - (38,520 - 2 * 15,960).
+  period: 2026
+  input: *supported
+  output:
+    ma_tafdc: 3_736.0000
+
+- name: Mother claims separately filing brother in 2026
+  # 38,520 < 2 * 21,640. Two receive 753 * 12 + 1,300.
+  period: 2026
+  input:
+    <<: *supported
+    people:
+      <<: *supported_family
+      R: {<<: *supported_brother, is_tax_unit_head: true, is_tax_unit_dependent: false}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R]}
+      a: {members: [A]}
+  output:
+    ma_tafdc: 10_336.0000
+
+- name: A claimable student on a sibling's return beside a relative with only a grown child
+  keywords: [teen_parent_children]
+  # 704.236(A)(1)(a). G can claim S. 41,000 < 2 * 21,640, so
+  # T and B get 753 * 12 + 2 * 500 = 10,036.
+  # 704.305 and 704.320. R2 cannot be either minor's parent.
+  # G2, T2 and B2 get 901 * 12 + 2 * 500 = 11,812.
+  period: 2026
+  input:
+    people:
+      G: {<<: *mother, employment_income_before_lsr: 41000}
+      T: *teen
+      B: *child
+      R: {person_id: 4, age: 28, parent_1_id: 1, employment_income_before_lsr: 60000, is_tax_unit_head: true}
+      S: {person_id: 5, age: 20, parent_1_id: 1, is_full_time_student: true, is_tax_unit_head: false, is_tax_unit_dependent: true, claimable_as_dependent_on_another_return: true}
+      G2: {<<: *mother, person_id: 6, age: 63}
+      T2: {<<: *teen, person_id: 7, parent_1_id: 6, parent_2_id: 98}
+      B2: {<<: *child, person_id: 8, parent_1_id: 7, parent_2_id: 99}
+      R2: {person_id: 9, age: 41, parent_1_id: 6, employment_income_before_lsr: 30000, is_tax_unit_head: true, own_children_in_household: 1}
+      S2: {person_id: 10, age: 20, is_full_time_student: true, is_tax_unit_head: false, is_tax_unit_dependent: true}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R, S]}
+      g2: {members: [G2, T2, B2]}
+      r2: {members: [R2, S2]}
+    spm_units:
+      s: {members: &claimable_home [G, T, B, R, S]}
+      s2: {members: &grown_home [G2, T2, B2, R2, S2]}
+    households:
+      h: {members: *claimable_home, state_code: MA}
+      h2: {members: *grown_home, state_code: MA}
+  output:
+    ma_tafdc: [10_036.0000, 11_812.0000]
+
+- name: The partner's second child is the sibling joining the teen in October
+  keywords: [teen_parent_children]
+  # 704.305 and 704.320. Only C has a vacant parent slot among the
+  # minors. 24,000 / 12 - 5 * 200 = 1,000 exceeds 990 through September.
+  # T and B get 9 * 629 + 2 * 400 = 6,461. From October 1,000 < 1,085.
+  # 704.281(A). P starts the full disregard then, adding 3 * 1,085.
+  period: 2022
+  input: &october_home
+    people: &october_people
+      G: *mother
+      T: {<<: *teen, parent_2_id: 98}
+      B: {<<: *child, parent_2_id: 99}
+      P: &october_earner {person_id: 4, age: 45, is_tax_unit_head: true, employment_income_before_lsr: 24000, own_children_in_household: 2}
+      R: {person_id: 5, age: 20, parent_1_id: 1, parent_2_id: 4, is_full_time_student: true, is_tax_unit_head: false, is_tax_unit_dependent: true}
+      C: {person_id: 6, age: 10, parent_1_id: 1, is_tax_unit_head: false, is_tax_unit_dependent: true}
+    tax_units:
+      g: {members: [G, T, B, C]}
+      p: {members: [P, R]}
+    spm_units:
+      s: {members: *six}
+    households:
+      h: {members: *six, state_code: MA}
+  output:
+    ma_tafdc: 9_716.0000
+
+- name: A sibling accounts for the partner's remaining child even with the baby's second ID blank
+  keywords: [teen_parent_children]
+  # P's two children are R and C. The count gives no third child.
+  # 9 * 629 + 800 + 3 * 1,085 = 9,716.
+  period: 2022
+  input:
+    <<: *october_home
+    people:
+      <<: *october_people
+      B: *child
+  output:
+    ma_tafdc: 9_716.0000
+
+- name: Two full disregard months available on joining in October
+  keywords: [teen_parent_children]
+  # 704.281(B). December counts (2,000 - 200) / 2 = 900.
+  # 6,461 + 3 * 1,085 - 900 = 8,816.
+  period: 2022
+  input:
+    <<: *october_home
+    people:
+      <<: *october_people
+      P: {<<: *october_earner, ma_tafdc_full_disregard_months: 2}
+  output:
+    ma_tafdc: 8_816.0000
+
+- name: Three full disregard months cover October through December
+  keywords: [teen_parent_children]
+  # 704.281(A). 6,461 + 3 * 1,085 = 9,716.
+  period: 2022
+  input:
+    <<: *october_home
+    people:
+      <<: *october_people
+      P: {<<: *october_earner, ma_tafdc_full_disregard_months: 3}
+  output:
+    ma_tafdc: 9_716.0000
+
+- name: Four full disregard months still cover only three joint months this year
+  keywords: [teen_parent_children]
+  # 704.281(A). 6,461 + 3 * 1,085 = 9,716.
+  period: 2022
+  input:
+    <<: *october_home
+    people:
+      <<: *october_people
+      P: {<<: *october_earner, ma_tafdc_full_disregard_months: 4}
+  output:
+    ma_tafdc: 9_716.0000
+
+- name: A grown student can account for the working relative's only child
+  keywords: [teen_parent_relatives]
+  # 704.305 and 704.320. S accounts for R's count. G, T and B
+  # receive 12 * 901 + 2 * 500 = 11,812.
+  period: 2026
+  input: &grown_student_home
+    people: &student_people
+      G: {<<: *mother, age: 63}
+      T: *teen
+      B: *child
+      R: &working_relative {person_id: 4, age: 41, parent_1_id: 1, is_tax_unit_head: true, employment_income_before_lsr: 30000, own_children_in_household: 1}
+      S: &student_dependent {person_id: 5, age: 20, is_full_time_student: true, is_tax_unit_head: false, is_tax_unit_dependent: true}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R, S]}
+    spm_units:
+      s: {members: &student_members [G, T, B, R, S]}
+    households:
+      h: {members: *student_members, state_code: MA}
+  output:
+    ma_tafdc: 11_812.0000
+
+- name: Grandmother reports two grown children including one without a parent ID
+  keywords: [teen_parent_relatives]
+  # 704.236 and 704.305. G and U explain M's count. G earns less
+  # than 31,920. T and B receive 12 * 753 + 2 * 500 = 10,036.
+  period: 2026
+  input:
+    people:
+      G: {<<: *working, parent_1_id: 4}
+      T: *teen
+      B: *child
+      M: {person_id: 4, age: 70, is_tax_unit_head: true, social_security_retirement: 14400, own_children_in_household: 2}
+      U: {person_id: 5, age: 40, is_tax_unit_head: false, is_tax_unit_dependent: true}
+    tax_units:
+      g: {members: [G, T, B]}
+      m: {members: [M, U]}
+    spm_units:
+      s: {members: &grandmother_members [G, T, B, M, U]}
+    households:
+      h: {members: *grandmother_members, state_code: MA}
+  output:
+    ma_tafdc: 10_036.0000
+
+- name: Sister's child is on the grandmother's return without a parent ID
+  keywords: [teen_parent_relatives]
+  # 704.236 and 704.305. C explains R's count. 24,000 < 31,920,
+  # so nothing is deemed. T and B get 12 * 753 + 2 * 500 = 10,036.
+  period: 2026
+  input:
+    people:
+      G: {<<: *mother, employment_income_before_lsr: 24000}
+      T: *teen
+      B: *child
+      R: {<<: *working_relative, age: 24}
+      C: {person_id: 5, age: 3, is_tax_unit_head: false, is_tax_unit_dependent: true}
+    tax_units:
+      g: {members: [G, T, B, C]}
+      r: {members: [R]}
+    spm_units:
+      s: {members: &sister_members [G, T, B, R, C]}
+    households:
+      h: {members: *sister_members, state_code: MA}
+  output:
+    ma_tafdc: 10_036.0000
+
+- name: The teen and the named student account for the father's two children
+  keywords: [teen_parent_relatives]
+  # 704.305 and 704.320. The joint unit fails because 2,800 - 800
+  # exceeds 1,043. T and B separately get 12 * 753 + 2 * 500 = 10,036.
+  period: 2026
+  input:
+    people:
+      G: *mother
+      T: *teen
+      B: *child
+      P: {<<: *october_earner, employment_income_before_lsr: 33600}
+      R: {<<: *student_dependent, parent_1_id: 1, parent_2_id: 4}
+    tax_units:
+      g: {members: [G, T, B]}
+      p: {members: [P, R]}
+    spm_units:
+      s: {members: &partner_members [G, T, B, P, R]}
+    households:
+      h: {members: *partner_members, state_code: MA}
+  output:
+    ma_tafdc: 10_036.0000
+
+- name: A grown student cannot explain a father's count in another household
+  keywords: [teen_parent_relatives]
+  # 704.305. The first home gets 12 * 901 + 2 * 500 = 11,812.
+  # In the second, 24,000 / 12 - 3 * 200 = 1,400 > 901, so no grant.
+  period: 2026
+  input:
+    people:
+      <<: *student_people
+      G2: {<<: *working, person_id: 6}
+      T2: {<<: *teen, person_id: 7, parent_1_id: 6}
+      B2: {<<: *child, person_id: 8, parent_1_id: 7}
+      R2: {<<: *brother, person_id: 9, parent_1_id: 6}
+      A2: {<<: *father, person_id: 10}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R, S]}
+      g2: {members: [G2, T2, B2]}
+      a2: {members: [A2, R2]}
+    spm_units:
+      s: {members: *student_members}
+      s2: {members: &father_members [G2, T2, B2, R2, A2]}
+    households:
+      h: {members: *student_members, state_code: MA}
+      h2: {members: *father_members, state_code: MA}
+  output:
+    ma_tafdc: [11_812.0000, 0.0000]
+
+- name: A full-time student claimed elsewhere names the deeming parent
+  keywords: [teen_parent_relatives]
+  # 704.236(A)(1)(a). G can claim S under 26 USC 152(c)(3).
+  # 41,000 < 2 * 21,640. T and B get 12 * 753 + 2 * 500 = 10,036.
+  period: 2026
+  input:
+    <<: *grown_student_home
+    people:
+      G: {<<: *mother, employment_income_before_lsr: 41000}
+      T: *teen
+      B: *child
+      R: {person_id: 4, age: 28, parent_1_id: 1, employment_income_before_lsr: 60000, is_tax_unit_head: true}
+      S: {<<: *student_dependent, parent_1_id: 1, claimed_as_dependent_on_another_return: true}
+  output:
+    ma_tafdc: 10_036.0000
+
+- name: A partner who resumes work keeps unused disregard months
+  keywords: [teen_parent_relatives]
+  # 704.281(A). January is separate. February through July use no
+  # disregard months, so all five paid months are fully disregarded.
+  # 753 + 11 * 1,190 + 3 * 500 = 15,343.
+  period: 2026
+  input:
+    <<: *october_home
+    people:
+      <<: *october_people
+      P:
+        person_id: 4
+        age: 45
+        is_tax_unit_head: true
+        ma_tcap_gross_earned_income:
+          2026-01: 2200
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 600
+          2026-09: 600
+          2026-10: 600
+          2026-11: 600
+          2026-12: 600
+      C: {person_id: 6, age: 10, parent_1_id: 1, parent_2_id: 4, is_tax_unit_head: false, is_tax_unit_dependent: true}
+  output:
+    ma_tafdc: 15_343.0000
+
+- name: A nonstudent aged 18 on a sibling's return names the resident parent
+  keywords: [teen_parent_claim_age]
+  # 106 CMR 704.236(A)(1)(a) and 26 USC 152(c)(3)(A)(i).
+  # G can claim S without schooling. 39,600 < 2 * 21,640 = 43,280.
+  # No deemed income, so T and B get 12 * 753 + 2 * 500 = 10,036.
+  period: 2026
+  input: &competing_claim
+    <<: *grown_student_home
+    people: &claim_family
+      G: &claim_parent {<<: *mother, employment_income_before_lsr: 39600}
+      T: *teen
+      B: *child
+      R: &claim_filer {person_id: 4, age: 30, parent_1_id: 1, employment_income_before_lsr: 61200, is_tax_unit_head: true}
+      S: &claimed_child {<<: *student_dependent, age: 18, parent_1_id: 1, is_full_time_student: false, claimed_as_dependent_on_another_return: true}
+  output:
+    ma_tafdc: 10_036.0000
+
+- name: Independent claimability confirms the parent's claim at 18
+  keywords: [teen_parent_claim_age]
+  # 39,600 < 2 * 21,640, so 12 * 753 + 2 * 500 = 10,036.
+  period: 2026
+  input:
+    <<: *competing_claim
+    people:
+      <<: *claim_family
+      S: {<<: *claimed_child, claimable_as_dependent_on_another_return: true}
+  output:
+    ma_tafdc: 10_036.0000
+
+- name: Permanent and total disability waives the age test only in the reporting home
+  keywords: [teen_parent_claim_age]
+  # 26 USC 152(c)(3)(B). At 25 with disability, 39,600 < 2 * 21,640,
+  # so 12 * 753 + 2 * 500 = 10,036. Without it, only the parent counts.
+  # 10,036 - (39,600 - 2 * 15,960) = 2,356.
+  period: 2026
+  input:
+    people:
+      <<: *claim_family
+      S: {<<: *claimed_child, age: 25, is_permanently_and_totally_disabled: true}
+      G2: {<<: *claim_parent, person_id: 6}
+      T2: {<<: *teen, person_id: 7, parent_1_id: 6}
+      B2: {<<: *child, person_id: 8, parent_1_id: 7}
+      R2: {<<: *claim_filer, person_id: 9, parent_1_id: 6}
+      S2: {<<: *claimed_child, person_id: 10, parent_1_id: 6, age: 25}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R, S]}
+      g2: {members: [G2, T2, B2]}
+      r2: {members: [R2, S2]}
+    spm_units:
+      s: {members: *student_members}
+      s2: {members: &claim_neighbors [G2, T2, B2, R2, S2]}
+    households:
+      h: {members: *student_members, state_code: MA}
+      h2: {members: *claim_neighbors, state_code: MA}
+  output:
+    ma_tafdc: [10_036.0000, 2_356.0000]
+
+- name: A nonstudent aged 19 no longer meets the ordinary age test
+  keywords: [teen_parent_claim_age]
+  # 12 * 753 + 2 * 500 - (39,600 - 2 * 15,960) = 2,356.
+  period: 2026
+  input:
+    <<: *competing_claim
+    people:
+      <<: *claim_family
+      S: {<<: *claimed_child, age: 19}
+  output:
+    ma_tafdc: 2_356.0000
+
+- name: A nonstudent aged 20 remains outside the ordinary age test
+  keywords: [teen_parent_claim_age]
+  # 12 * 753 + 2 * 500 - (39,600 - 2 * 15,960) = 2,356.
+  period: 2026
+  input:
+    <<: *competing_claim
+    people:
+      <<: *claim_family
+      S: {<<: *claimed_child, age: 20}
+  output:
+    ma_tafdc: 2_356.0000
+
+- name: A full-time student aged 23 meets the extended age test
+  keywords: [teen_parent_claim_age]
+  # 26 USC 152(c)(3)(A)(ii). 39,600 < 2 * 21,640, so 12 * 753 + 2 * 500 = 10,036.
+  period: 2026
+  input:
+    <<: *competing_claim
+    people:
+      <<: *claim_family
+      S: &claimed_student {<<: *claimed_child, age: 23, is_full_time_student: true}
+  output:
+    ma_tafdc: 10_036.0000
+
+- name: A full-time student aged 24 reaches the extended age limit
+  keywords: [teen_parent_claim_age]
+  # 12 * 753 + 2 * 500 - (39,600 - 2 * 15,960) = 2,356.
+  period: 2026
+  input:
+    <<: *competing_claim
+    people:
+      <<: *claim_family
+      S: {<<: *claimed_student, age: 24}
+  output:
+    ma_tafdc: 2_356.0000
+
+- name: A full-time student aged 25 exceeds the extended age limit
+  keywords: [teen_parent_claim_age]
+  # 12 * 753 + 2 * 500 - (39,600 - 2 * 15,960) = 2,356.
+  period: 2026
+  input:
+    <<: *competing_claim
+    people:
+      <<: *claim_family
+      S: {<<: *claimed_student, age: 25}
+  output:
+    ma_tafdc: 2_356.0000

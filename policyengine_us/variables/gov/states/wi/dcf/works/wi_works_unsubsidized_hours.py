@@ -5,6 +5,7 @@ from policyengine_us.variables.gov.states.wi.dcf.works._applicants import (
     dependent_children,
     qualified_applicants,
     reported_values,
+    unit_values,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     household_has_parent_ids,
@@ -33,9 +34,11 @@ class wi_works_unsubsidized_hours(Variable):
         "use usual hours with all twelve answers or spread hours evenly "
         "over the remaining months with partial answers. "
         "Even twelve answers do not show how many usual hours are subsidized "
-        "or when they change. People with both kinds of work or changing "
-        "hours should report their unsubsidized weekly hours in this "
-        "variable for each month. "
+        "or when they change. W-2 Manual 7.4.1.5 counts hours in a subsidized "
+        "job that W-2 does not fund like unsubsidized hours. People with such "
+        "a job in a month marked false, or with changing hours, should enter "
+        "the weekly hours of both kinds of job together in this variable for "
+        "each month. "
         "Zero weeks worked means not reported and keeps usual "
         "hours. "
         "Only without parent links do claimants count first, because "
@@ -50,6 +53,11 @@ class wi_works_unsubsidized_hours(Variable):
     )
 
     def formula(spm_unit, period, parameters):
+        return payment_hours(spm_unit, period, parameters, use_input=False)
+
+
+def payment_hours(spm_unit, period, parameters, *, use_input=True):
+    def calculate():
         person = spm_unit.members
         usual_hours = person("weekly_hours_worked_before_lsr", period.this_year)
         weeks = person("weeks_worked", period.this_year)
@@ -111,3 +119,7 @@ class wi_works_unsubsidized_hours(Variable):
         parents = where(spm_unit.project(spm_unit.any(placed)), placed, parents)
         fewest_hours = spm_unit.min(where(parents, hours, np.inf))
         return where(np.isfinite(fewest_hours), fewest_hours, 0)
+
+    if use_input:
+        return unit_values(spm_unit, "wi_works_unsubsidized_hours", period, calculate)
+    return calculate()

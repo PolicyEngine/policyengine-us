@@ -2,6 +2,39 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.aca.ptc.aca_joint_return_refund_only import (
     turns_down_federal_credit,
 )
+from policyengine_us.variables.gov.aca.slspc.aca_ptc_slcsp import benchmark_premium
+
+
+def monthly_wrap(tax_unit, period, parameters, premium, annual_net, fallback):
+    """Apply a supplied MassHealth calendar instead of annual month counts."""
+    person = tax_unit.members
+    members = person("ma_connector_care_member_eligible", period)
+    months = period.get_subperiods(MONTH)
+    excluded = [
+        members & person("ma_connector_care_medicaid_month", month) for month in months
+    ]
+    dated = tax_unit.any(np.any(excluded, axis=0))
+    if not dated.any():
+        return fallback
+
+    total = np.zeros(tax_unit.count)
+    for month, absent in zip(months, excluded):
+        covered = members & ~absent
+        count = tax_unit.sum(covered)
+        benchmark = tax_unit("aca_ptc_slcsp", month)
+        if (tax_unit.any(absent) & (count > 0)).any():
+            # Allocate even an entered family price using the modeled prices
+            # of the two groups, including the three-child premium limit. A
+            # fourth child does not yet replace an older child who is away.
+            full = benchmark_premium(tax_unit, month, parameters, members, members)
+            part = benchmark_premium(tax_unit, month, parameters, covered, covered)
+            ratio = np.divide(part, full, out=np.ones_like(full), where=full > 0)
+            benchmark = benchmark * ratio
+        # As the benchmark falls, APTC falls first, down to zero. The
+        # annual net price represents the family's fixed contribution.
+        net = min_(benchmark, annual_net / MONTHS_IN_YEAR)
+        total += where(count > 0, max_(0, net - premium * count), 0)
+    return where(dated, total, fallback)
 
 
 class ma_connector_care(Variable):
@@ -35,7 +68,7 @@ class ma_connector_care(Variable):
         "affordability percent-of-income schedule. The household enrollee "
         "contribution is the per-person monthly premium times the number of "
         "APTC-eligible members times MONTHS_IN_YEAR (per-person aggregation, "
-        "CO/WA convention), assuming full-year enrollment. "
+        "CO/WA convention) before adjusting for Medicaid months. "
         "Approximations: SLCSP (the ACA benchmark, second-lowest-cost silver) "
         "proxies the lowest-cost ConnectorCare-designated plan the state "
         "guarantee actually references, which slightly overstates the wrap "
@@ -84,5 +117,16 @@ class ma_connector_care(Variable):
         aca_ptc = tax_unit("aca_ptc", period)
         subsidy = max_(0, slcsp_annual - aca_ptc - enrollee_contribution)
         eligible = tax_unit("ma_connector_care_eligible", period)
+        # 956 CMR 12.12(10): payments to carriers are monthly. Scale all
+        # three annual amounts together for matching transitional spans.
+        share = tax_unit("marketplace_share_of_year_outside_family_medicaid", period)
+        subsidy = monthly_wrap(
+            tax_unit,
+            period,
+            parameters,
+            per_person_monthly,
+            slcsp_annual - aca_ptc,
+            subsidy * share,
+        )
         refund_only = turns_down_federal_credit(tax_unit, period, parameters)
         return where(eligible & ~refund_only, subsidy, 0)

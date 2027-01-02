@@ -302,8 +302,9 @@
     households:
       home: {members: [parent, older, young, third], state_code: LA}
   output:
-    # Preserve the worksheet calculation: $2,400 * 35% * 50% * (200% + 150%).
-    la_refundable_school_readiness_credit: 1_470.0000
+    # The regular bill and the separate after-school bill both count (26 CFR
+    # 1.21-1(d)(5)): ($2,400 + $2,000) * 35% * 50% * (200% + 150%).
+    la_refundable_school_readiness_credit: 2_695.0000
 
 - name: Only the first return has a positive after-school bill
   period: 2024

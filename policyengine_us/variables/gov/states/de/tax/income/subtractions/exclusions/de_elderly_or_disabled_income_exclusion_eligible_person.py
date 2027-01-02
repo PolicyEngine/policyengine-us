@@ -1,4 +1,15 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
+
+
+def disability_for_exclusion(person, period):
+    # 30 Del. C. § 1106(b)(2). Use the broader proxy only for missing answers.
+    name = "is_permanently_and_totally_disabled"
+    return where(
+        reported(person, name, period),
+        person(name, period),
+        person("is_disabled", period),
+    )
 
 
 class de_elderly_or_disabled_income_exclusion_eligible_person(Variable):
@@ -18,8 +29,7 @@ class de_elderly_or_disabled_income_exclusion_eligible_person(Variable):
             period
         ).gov.states.de.tax.income.subtractions.exclusions.elderly_or_disabled
 
-        # Get the individual disabled status.\
-        disability_eligible = person("is_disabled", period)
+        disability_eligible = disability_for_exclusion(person, period)
 
         # Get the individual filer's age and eligibility.
         age = person("age", period)

@@ -9,6 +9,8 @@ metadata:
   reference:
     - title: IDHS MR 25.39 - New TANF Payment Levels and Initial Employment Deduction
       href: https://www.dhs.state.il.us/page.aspx?item=174142
+    - title: IDHS WAG 25-06-18
+      href: https://www.dhs.state.il.us/page.aspx?item=82780
     - title: IDHS MR 26.25 - 2026 Annual October Changes to TANF Payment Levels and Initial Employment Deduction (IED)
       href: https://www.dhs.state.il.us/page.aspx?item=177396
     - title: IDHS WAG 25-03-02 (3) TANF
@@ -57,89 +59,113 @@ brackets:
       2026-03-01: 514
       2026-10-01: 484
       2027-03-01: null
-  # Use the calculated fallback above size five through September 2026.
   - threshold:
       2025-10-01: 6
     amount:
       2015-01-01: null
-      2025-10-01: 0
+      2025-10-01: 539
+      2026-03-01: 590
       2026-10-01: 555
       2027-03-01: null
   - threshold:
-      2026-10-01: 7
+      2025-10-01: 7
     amount:
       2015-01-01: null
+      2025-10-01: 608
+      2026-03-01: 666
       2026-10-01: 625
       2027-03-01: null
   - threshold:
-      2026-10-01: 8
+      2025-10-01: 8
     amount:
       2015-01-01: null
+      2025-10-01: 677
+      2026-03-01: 742
       2026-10-01: 697
       2027-03-01: null
   - threshold:
-      2026-10-01: 9
+      2025-10-01: 9
     amount:
       2015-01-01: null
+      2025-10-01: 746
+      2026-03-01: 819
       2026-10-01: 768
       2027-03-01: null
   - threshold:
-      2026-10-01: 10
+      2025-10-01: 10
     amount:
       2015-01-01: null
+      2025-10-01: 815
+      2026-03-01: 895
       2026-10-01: 838
       2027-03-01: null
   - threshold:
-      2026-10-01: 11
+      2025-10-01: 11
     amount:
       2015-01-01: null
+      2025-10-01: 883
+      2026-03-01: 971
       2026-10-01: 910
       2027-03-01: null
   - threshold:
-      2026-10-01: 12
+      2025-10-01: 12
     amount:
       2015-01-01: null
+      2025-10-01: 952
+      2026-03-01: 1_048
       2026-10-01: 981
       2027-03-01: null
   - threshold:
-      2026-10-01: 13
+      2025-10-01: 13
     amount:
       2015-01-01: null
+      2025-10-01: 1_021
+      2026-03-01: 1_124
       2026-10-01: 1_051
       2027-03-01: null
   - threshold:
-      2026-10-01: 14
+      2025-10-01: 14
     amount:
       2015-01-01: null
+      2025-10-01: 1_090
+      2026-03-01: 1_200
       2026-10-01: 1_123
       2027-03-01: null
   - threshold:
-      2026-10-01: 15
+      2025-10-01: 15
     amount:
       2015-01-01: null
+      2025-10-01: 1_159
+      2026-03-01: 1_277
       2026-10-01: 1_194
       2027-03-01: null
   - threshold:
-      2026-10-01: 16
+      2025-10-01: 16
     amount:
       2015-01-01: null
+      2025-10-01: 1_227
+      2026-03-01: 1_352
       2026-10-01: 1_264
       2027-03-01: null
   - threshold:
-      2026-10-01: 17
+      2025-10-01: 17
     amount:
       2015-01-01: null
+      2025-10-01: 1_296
+      2026-03-01: 1_429
       2026-10-01: 1_336
       2027-03-01: null
   - threshold:
-      2026-10-01: 18
+      2025-10-01: 18
     amount:
       2015-01-01: null
+      2025-10-01: 1_364
+      2026-03-01: 1_505
       2026-10-01: 1_407
       2027-03-01: null
   - threshold:
-      2026-10-01: 19
+      2025-10-01: 19
     amount:
       2015-01-01: null
-      2026-10-01: 0
+      2025-10-01: 0
       2027-03-01: null

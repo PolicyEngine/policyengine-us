@@ -9,8 +9,7 @@ class wa_pte_partner_death_year(Variable):
     documentation = (
         "Enter it for the surviving spouse or domestic partner who claims the "
         "exemption, with wa_pte_late_partner_received_exemption and "
-        "wa_pte_owner_occupant. Enter all three for every collection year. An "
-        "answer carries into later years until one is entered for anyone in the "
-        "same simulation."
+        "wa_pte_owner_occupant. The survivor test carries this person's last "
+        "answer forward until replaced. Enter zero to clear it."
     )
     reference = "https://app.leg.wa.gov/WAC/default.aspx?cite=458-16A-130"

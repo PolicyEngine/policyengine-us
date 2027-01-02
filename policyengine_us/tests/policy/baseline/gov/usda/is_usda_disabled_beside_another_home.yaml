@@ -1,0 +1,1034 @@
+# The engine stores zero for everybody who left an amount blank once somebody enters
+# it (PolicyEngine/policyengine-core#810). A supplement calculated from such a zero
+# gives no disability status, unless the zero is right for that home. This holds
+# for the amounts that _ssi_entries_of_others.py checks, not yet for SSI child support.
+
+# $1,020 - $20 = $1,000 of the claimant's own countable income and $1,100 deemed from
+# the spouse. $2,100 is above $1,491 + $33.30, so no supplement is due.
+# The spouse has no work, so SNAP pays for the claimant alone and counts half of the
+# spouse's pension: $1,020 + $550 - $209 = $1,361, $700 - $680.50 = $19.50 of excess
+# shelter, net $1,342. 30% is above the $298 for one person, so SNAP pays its least
+# amount, $24, and $25 from October. 9 * $24 + 3 * $25 = $291.
+- name: Pennsylvania couple with one disabled spouse alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: &claimant
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 12_240
+        rent: 8_400
+        other_medical_expenses: 1_260
+      spouse: &spouse
+        age: 45
+        pension_income: 13_200
+    marital_units:
+      unit_1: {members: [claimant, spouse]}
+    households:
+      unit_1: {members: [claimant, spouse], state_code: PA, tenant_pays_utilities: false}
+  output:
+    ssi: [0, 0]
+    pa_ssp: [0, 0]
+    is_usda_disabled: [false, false]
+    snap: 291
+
+# Beside a home that enters its deemed income, the couple's blank one is $0, and
+# Pennsylvania calculates $22.10 - ($1,000 - $994) = $16.10 a month. It gives no
+# status, so SNAP stays $291 with this $16.10 of income as well.
+# The other two homes get the $16.10. $1,036.10 - $209 - ($105 - $35) = $757.10, less
+# than $420 + $857 - $378.55 = $898.45 of excess shelter, so $298. From October
+# $749.10, less than $420 + $887 - $374.55 = $932.45, so $306.
+# 9 * $298 + 3 * $306 = $3,600.
+- name: Pennsylvania couple beside a home that enters its monthly income deemed from a spouse
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: *claimant
+      spouse: *spouse
+      paid: &paid
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 12_240
+        rent: 5_040
+        other_medical_expenses: 1_260
+      enters: &enters_monthly
+        <<: *paid
+        ssi_income_deemed_from_ineligible_spouse_monthly: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+    tax_units: &couple_first
+      unit_1: {members: [claimant, spouse]}
+      unit_2: {members: [paid]}
+      unit_3: {members: [enters]}
+    spm_units: *couple_first
+    families: *couple_first
+    marital_units: *couple_first
+    households: &couple_first_homes
+      unit_1: {members: [claimant, spouse], state_code: PA, tenant_pays_utilities: false}
+      unit_2: {members: [paid], state_code: PA, tenant_pays_utilities: false}
+      unit_3: {members: [enters], state_code: PA, tenant_pays_utilities: false}
+  output:
+    ssi: [0, 0, 0, 0]
+    pa_ssp: [193.20, 0, 193.20, 193.20]
+    is_usda_disabled: [false, false, true, true]
+    snap: [291, 3_600, 3_600]
+
+- name: The same Pennsylvania homes with the entered deemed income first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      enters: *enters_monthly
+      paid: *paid
+      claimant: *claimant
+      spouse: *spouse
+    tax_units: &couple_last
+      unit_1: {members: [enters]}
+      unit_2: {members: [paid]}
+      unit_3: {members: [claimant, spouse]}
+    spm_units: *couple_last
+    families: *couple_last
+    marital_units: *couple_last
+    households:
+      unit_1: {members: [enters], state_code: PA, tenant_pays_utilities: false}
+      unit_2: {members: [paid], state_code: PA, tenant_pays_utilities: false}
+      unit_3: {members: [claimant, spouse], state_code: PA, tenant_pays_utilities: false}
+  output:
+    ssi: [0, 0, 0, 0]
+    pa_ssp: [193.20, 193.20, 193.20, 0]
+    is_usda_disabled: [true, true, false, false]
+    snap: [3_600, 3_600, 291]
+
+- name: Pennsylvania couple beside a home that enters its yearly income deemed from a spouse
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: *claimant
+      spouse: *spouse
+      paid: *paid
+      enters:
+        <<: *paid
+        ssi_income_deemed_from_ineligible_spouse: 0
+    tax_units: *couple_first
+    spm_units: *couple_first
+    families: *couple_first
+    marital_units: *couple_first
+    households: *couple_first_homes
+  output:
+    pa_ssp: [193.20, 0, 193.20, 193.20]
+    is_usda_disabled: [false, false, true, true]
+    snap: [291, 3_600, 3_600]
+
+- name: Pennsylvania couple beside a home that enters the unearned income deemed from a spouse
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: *claimant
+      spouse: *spouse
+      paid: *paid
+      enters:
+        <<: *paid
+        ssi_unearned_income_deemed_from_ineligible_spouse: 0
+    tax_units: *couple_first
+    spm_units: *couple_first
+    families: *couple_first
+    marital_units: *couple_first
+    households: *couple_first_homes
+  output:
+    pa_ssp: [193.20, 0, 193.20, 193.20]
+    is_usda_disabled: [false, false, true, true]
+    snap: [291, 3_600, 3_600]
+
+- name: Pennsylvania couple beside a home that enters that no spouse's income is deemed
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: *claimant
+      spouse: *spouse
+      paid: *paid
+      enters:
+        <<: *paid
+        is_ssi_spousal_deeming_applies: false
+    tax_units: *couple_first
+    spm_units: *couple_first
+    families: *couple_first
+    marital_units: *couple_first
+    households: *couple_first_homes
+  output:
+    pa_ssp: [193.20, 0, 193.20, 193.20]
+    is_usda_disabled: [false, false, true, true]
+    snap: [291, 3_600, 3_600]
+
+- name: Pennsylvania couple beside a home that enters that it has no ineligible spouse
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: *claimant
+      spouse: *spouse
+      paid: *paid
+      enters:
+        <<: *paid
+        is_ssi_ineligible_spouse: false
+    tax_units: *couple_first
+    spm_units: *couple_first
+    families: *couple_first
+    marital_units: *couple_first
+    households: *couple_first_homes
+  output:
+    pa_ssp: [193.20, 0, 193.20, 193.20]
+    is_usda_disabled: [false, false, true, true]
+    snap: [291, 3_600, 3_600]
+
+# $1,491 - $994 = $497 is the most that a spouse can have without any deemed income.
+# There the blank zero is right, and the $16.10 counts. $1,020 + $16.10 + $248.50 -
+# $209 - $70 = $1,005.60, less than $700 + $857 - $502.80 of excess shelter, so $298,
+# and $306 from October. 9 * $298 + 3 * $306 = $3,600.
+# One cent more is deemed. By law the $16.10 is still paid, as alone, and SNAP is
+# $3,600. The calculation can't show that here, so this home gets no status, as before
+# supplements counted. $1,075.61, $162.20 of excess shelter, net $913, $298 - $274 =
+# $24. From October $1,067.61, $166.20, net $901, $306 - $271 = $35.
+# 9 * $24 + 3 * $35 = $321.
+- name: Pennsylvania spouses on both sides of the deeming limit beside a home that enters deemed income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant_at_limit: *claimant
+      spouse_at_limit:
+        age: 45
+        pension_income: 5_964  # 12 * $497
+      claimant_above: *claimant
+      spouse_above:
+        age: 45
+        pension_income: 5_964.12  # 12 * $497.01
+      enters: *enters_monthly
+    tax_units: &limit_units
+      unit_1: {members: [claimant_at_limit, spouse_at_limit]}
+      unit_2: {members: [claimant_above, spouse_above]}
+      unit_3: {members: [enters]}
+    spm_units: *limit_units
+    families: *limit_units
+    marital_units: *limit_units
+    households:
+      unit_1: {members: [claimant_at_limit, spouse_at_limit], state_code: PA, tenant_pays_utilities: false}
+      unit_2: {members: [claimant_above, spouse_above], state_code: PA, tenant_pays_utilities: false}
+      unit_3: {members: [enters], state_code: PA, tenant_pays_utilities: false}
+  output:
+    pa_ssp: [193.20, 0, 193.20, 0, 193.20]
+    is_usda_disabled: [true, false, false, false, true]
+    snap: [3_600, 321, 3_600]
+
+# The child has $1,020 of survivor benefits. ($2,400 - $20 - $65) / 2 = $1,157.50 of the
+# parent's wages less $994 for the parent leaves $163.50 of deemed income.
+# $1,020 + $163.50 - $20 is above $994 + $22.10, so no supplement is due.
+# SNAP: $3,436.10 - $480 - $209 = $2,747.10, $126.45 of excess shelter, and 30% of the
+# rest is above the $546 for two people, so $291 as above.
+- name: Pennsylvania child beside homes that enter the income deemed from a parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &parent
+        age: 40
+        employment_income: 28_800
+        rent: 18_000
+        own_children_in_household: 1
+      child: &child
+        age: 10
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        social_security_survivors: 12_240
+        other_medical_expenses: 1_260
+      paid: *paid
+      enters:
+        <<: *paid
+        ssi_unearned_income_deemed_from_ineligible_parent: 0
+    tax_units: &parent_and_child
+      unit_1: {members: [parent, child]}
+      unit_2: {members: [paid]}
+      unit_3: {members: [enters]}
+    spm_units: *parent_and_child
+    families: *parent_and_child
+    marital_units: &parent_apart
+      unit_1: {members: [parent]}
+      unit_2: {members: [child]}
+      unit_3: {members: [paid]}
+      unit_4: {members: [enters]}
+    households: &parent_and_child_homes
+      unit_1: {members: [parent, child], state_code: PA, tenant_pays_utilities: false}
+      unit_2: {members: [paid], state_code: PA, tenant_pays_utilities: false}
+      unit_3: {members: [enters], state_code: PA, tenant_pays_utilities: false}
+  output:
+    pa_ssp: [0, 193.20, 193.20, 193.20]
+    is_usda_disabled: [false, false, true, true]
+    snap: [291, 3_600, 3_600]
+
+- name: The same Pennsylvania child beside a home that enters that it has no ineligible parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      child: *child
+      paid: *paid
+      enters:
+        <<: *paid
+        is_ssi_ineligible_parent: false
+    tax_units: *parent_and_child
+    spm_units: *parent_and_child
+    families: *parent_and_child
+    marital_units: *parent_apart
+    households: *parent_and_child_homes
+  output:
+    pa_ssp: [0, 193.20, 193.20, 193.20]
+    is_usda_disabled: [false, false, true, true]
+    snap: [291, 3_600, 3_600]
+
+# $1,000 + ($500 - $65) / 2 = $1,217.50 is above $1,016.10, so no supplement is due.
+# SNAP: $1,536.10 - $100 - $209 = $1,227.10. The $420 of rent is less than half of it,
+# and 30% is above $298, so $291 as above.
+- name: Pennsylvania worker beside a home that enters its SSI earned income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      left_blank:
+        <<: *paid
+        employment_income: 6_000
+      paid: *paid
+      enters:
+        <<: *paid
+        ssi_earned_income: 0
+    tax_units: &single_units
+      unit_1: {members: [left_blank]}
+      unit_2: {members: [paid]}
+      unit_3: {members: [enters]}
+    spm_units: *single_units
+    families: *single_units
+    marital_units: *single_units
+    households: &single_homes
+      unit_1: {members: [left_blank], state_code: PA, tenant_pays_utilities: false}
+      unit_2: {members: [paid], state_code: PA, tenant_pays_utilities: false}
+      unit_3: {members: [enters], state_code: PA, tenant_pays_utilities: false}
+  output:
+    pa_ssp: [193.20, 193.20, 193.20]
+    is_usda_disabled: [false, true, true]
+    snap: [291, 3_600, 3_600]
+
+# With the $300 pension: $280 + ($2,100 - $65) / 2 = $1,297.50, so no supplement is due.
+# Without it: ($2,100 - $85) / 2 = $1,007.50, and $22.10 - $13.50 = $8.60 a month.
+# The second home has the wages alone, so its $8.60 counts.
+- name: Pennsylvania blind workers beside a home that enters its SSI unearned income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      left_blank: &blind_worker
+        age: 45
+        is_blind: true
+        employment_income: 25_200
+        pension_income: 3_600
+        rent: 5_040
+      paid:
+        <<: *blind_worker
+        pension_income: 0
+      enters:
+        <<: *paid
+        ssi_unearned_income: 12_240
+    tax_units: *single_units
+    spm_units: *single_units
+    families: *single_units
+    marital_units: *single_units
+    households: *single_homes
+  output:
+    pa_ssp: [103.20, 103.20, 193.20]
+    is_usda_disabled: [false, true, true]
+
+# $1,020 + $300 - $20 = $1,300 is above $1,016.10, so no supplement is due.
+# SNAP: 30% of $1,336.10 - $209 is above $298, so $291 as above.
+- name: Pennsylvania landlord beside a home that enters its SSI rental income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      left_blank:
+        <<: *paid
+        rental_income: 3_600
+      paid: *paid
+      enters:
+        <<: *paid
+        ssi_rental_income: 0
+    tax_units: *single_units
+    spm_units: *single_units
+    families: *single_units
+    marital_units: *single_units
+    households: *single_homes
+  output:
+    pa_ssp: [193.20, 193.20, 193.20]
+    is_usda_disabled: [false, true, true]
+    snap: [291, 3_600, 3_600]
+
+# Somebody outside pays the first home's shelter, which counts as $351.33. $1,000 +
+# $331.33 is above $1,016.10. SNAP: $827.10, $298 - $249 = $49, and from October
+# $819.10, $306 - $246 = $60. 9 * $49 + 3 * $60 = $621.
+- name: Pennsylvania home with help for shelter beside a home that enters its in-kind support
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      left_blank:
+        <<: *paid
+        rent: 0
+        ssi_receives_outside_shelter_support: true
+      paid: *paid
+      enters:
+        <<: *paid
+        ssi_in_kind_support_and_maintenance: 0
+    tax_units: *single_units
+    spm_units: *single_units
+    families: *single_units
+    marital_units: *single_units
+    households: *single_homes
+  output:
+    pa_ssp: [193.20, 193.20, 193.20]
+    is_usda_disabled: [false, true, true]
+    snap: [621, 3_600, 3_600]
+
+# SSI's limit for one person is $2,000. SNAP for the first home: $827.10, $6.45 of
+# excess shelter, net $821, $298 - $247 = $51. From October $819.10, $10.45, net $809,
+# $306 - $243 = $63. 9 * $51 + 3 * $63 = $648.
+- name: Pennsylvania savings on both sides of the SSI limit beside a home that enters its SSI resources
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      left_blank:
+        <<: *paid
+        bank_account_assets: 2_000.01
+      paid:
+        <<: *paid
+        bank_account_assets: 2_000
+      enters:
+        <<: *paid
+        ssi_countable_resources: 1_000
+    tax_units: *single_units
+    spm_units: *single_units
+    families: *single_units
+    marital_units: *single_units
+    households: *single_homes
+  output:
+    pa_ssp: [193.20, 193.20, 193.20]
+    is_usda_disabled: [false, true, true]
+    snap: [648, 3_600, 3_600]
+
+# Both spouses are disabled, so SSI counts them together: ($2,120 - $20) / 2 = $1,050
+# each, above $745.50 + $16.65. Once the joint claim is left at false, the claimant's
+# $1,000 alone would leave $16.10. SNAP: $2,136.10 - $209 = $1,927.10. The $700 of rent
+# is less than half of it, and 30% is above the $546 for two people, so $291 as above.
+- name: Pennsylvania couple with two disabled spouses beside a home that enters that its claim isn't joint
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: *claimant
+      spouse:
+        <<: *spouse
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+      paid: *paid
+      enters:
+        <<: *paid
+        ssi_claim_is_joint: false
+    tax_units: *couple_first
+    spm_units: *couple_first
+    families: *couple_first
+    marital_units: *couple_first
+    households: *couple_first_homes
+  output:
+    pa_ssp: [193.20, 0, 193.20, 193.20]
+    is_usda_disabled: [false, false, true, true]
+    snap: [291, 3_600, 3_600]
+
+# A state's own countable income. In Oklahoma $1,200 - $20 = $1,180 is above $994 + $40,
+# so no supplement is due. SNAP: $1,240 - $209 = $1,031, 30% is above $298, so $291.
+# The home that enters $1,000 a month gets $34. $1,054 - $209 - $70 = $775, $450 -
+# $387.50 = $62.50 of excess shelter, net $713, $298 - $214 = $84. From October $767,
+# $66.50, net $701, $306 - $211 = $95. 9 * $84 + 3 * $95 = $1,041.
+# The Pennsylvania home isn't touched by an entry for Oklahoma.
+- name: Oklahoma renter beside a home that enters its countable income for the state's supplement
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      left_blank: &oklahoma_renter
+        <<: *paid
+        pension_income: 14_400
+        rent: 5_400
+      paid: *paid
+      enters:
+        <<: *oklahoma_renter
+        pension_income: 12_240
+        ok_ssp_own_countable_income: 12_000
+    tax_units: *single_units
+    spm_units: *single_units
+    families: *single_units
+    marital_units: *single_units
+    households:
+      unit_1: {members: [left_blank], state_code: OK, tenant_pays_utilities: false}
+      unit_2: {members: [paid], state_code: PA, tenant_pays_utilities: false}
+      unit_3: {members: [enters], state_code: OK, tenant_pays_utilities: false}
+  output:
+    ok_ssp: [480, 0, 408]
+    is_usda_disabled: [false, true, true]
+    snap: [291, 3_600, 1_041]
+
+# $1,020 of private disability benefits and a $300 pension, entered as its taxable part.
+# $1,320 - $20 = $1,300 is above $994 + $22.10, so no supplement is due. SNAP: 30% of
+# $1,320 - $209 is above $298, so $291 as above.
+- name: Pennsylvania renter with a taxable pension alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      left_blank: &taxable_pension
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        disability_benefits: 12_240
+        taxable_pension_income: 3_600
+        rent: 5_040
+        other_medical_expenses: 1_260
+    households:
+      unit_1: {members: [left_blank], state_code: PA, tenant_pays_utilities: false}
+  output:
+    pa_ssp: 0
+    is_usda_disabled: false
+    snap: 291
+
+# Beside a home that enters the total, the blank total is $0, so the $300 is gone from
+# SSI's income and from SNAP's. The $16.10 that is left gives no status. SNAP: $827.10,
+# net $821, $51, and from October $63, as in the case about savings: $648.
+# The second home has no pension. Its blank total is right, so its $16.10 counts.
+- name: Pennsylvania renter with a taxable pension beside a home that enters its total pension
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      left_blank: *taxable_pension
+      paid: &no_taxable_pension
+        <<: *taxable_pension
+        taxable_pension_income: 0
+      enters: *paid
+    tax_units: *single_units
+    spm_units: *single_units
+    families: *single_units
+    marital_units: *single_units
+    households: *single_homes
+  output:
+    pa_ssp: [193.20, 193.20, 193.20]
+    is_usda_disabled: [false, true, true]
+    snap: [648, 3_600, 3_600]
+
+- name: The same Pennsylvania homes with the entered total pension first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      enters: *paid
+      paid: *no_taxable_pension
+      left_blank: *taxable_pension
+    tax_units: &single_reversed
+      unit_1: {members: [enters]}
+      unit_2: {members: [paid]}
+      unit_3: {members: [left_blank]}
+    spm_units: *single_reversed
+    families: *single_reversed
+    marital_units: *single_reversed
+    households: &single_homes_reversed
+      unit_1: {members: [enters], state_code: PA, tenant_pays_utilities: false}
+      unit_2: {members: [paid], state_code: PA, tenant_pays_utilities: false}
+      unit_3: {members: [left_blank], state_code: PA, tenant_pays_utilities: false}
+  output:
+    pa_ssp: [193.20, 193.20, 193.20]
+    is_usda_disabled: [true, true, false]
+    snap: [3_600, 3_600, 648]
+
+# The same amounts with survivor benefits from Social Security instead of the pension.
+- name: Pennsylvania renter with survivor benefits beside a home that enters its total Social Security
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      left_blank: &survivor
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        disability_benefits: 12_240
+        social_security_survivors: 3_600
+        rent: 5_040
+        other_medical_expenses: 1_260
+      paid: &no_survivor_benefits
+        <<: *survivor
+        social_security_survivors: 0
+      enters: &enters_social_security
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        social_security: 12_240
+        rent: 5_040
+        other_medical_expenses: 1_260
+    tax_units: *single_units
+    spm_units: *single_units
+    families: *single_units
+    marital_units: *single_units
+    households: *single_homes
+  output:
+    pa_ssp: [193.20, 193.20, 193.20]
+    is_usda_disabled: [false, true, true]
+    snap: [648, 3_600, 3_600]
+
+- name: The same Pennsylvania homes with the entered total Social Security first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      enters: *enters_social_security
+      paid: *no_survivor_benefits
+      left_blank: *survivor
+    tax_units: *single_reversed
+    spm_units: *single_reversed
+    families: *single_reversed
+    marital_units: *single_reversed
+    households: *single_homes_reversed
+  output:
+    pa_ssp: [193.20, 193.20, 193.20]
+    is_usda_disabled: [true, true, false]
+    snap: [3_600, 3_600, 648]
+
+# The blind worker from above, whose $300 pension is entered as its taxable part. The
+# $8.60 that is left without it gives no status.
+- name: Pennsylvania blind worker with a taxable pension beside a home that enters its total pension
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      left_blank: &blind_worker_taxable_pension
+        age: 45
+        is_blind: true
+        employment_income: 25_200
+        taxable_pension_income: 3_600
+        rent: 5_040
+      paid:
+        <<: *blind_worker_taxable_pension
+        taxable_pension_income: 0
+      enters: *paid
+    tax_units: *single_units
+    spm_units: *single_units
+    families: *single_units
+    marital_units: *single_units
+    households: *single_homes
+  output:
+    pa_ssp: [103.20, 103.20, 193.20]
+    is_usda_disabled: [false, true, true]
+
+# Each of the first four homes has $1,020 of disability benefits and $300 of another
+# income. The last home enters $0 as the total of each of these incomes.
+- name: Pennsylvania renters with four kinds of income beside a home that enters their totals
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      private_pension:
+        <<: *no_survivor_benefits
+        taxable_private_pension_income: 3_600
+      ira:
+        <<: *no_survivor_benefits
+        taxable_ira_distributions: 3_600
+      military:
+        <<: *no_survivor_benefits
+        military_retirement_pay: 3_600
+      unemployed:
+        <<: *no_survivor_benefits
+        unemployment_compensation: 3_600
+      enters:
+        <<: *paid
+        taxable_pension_income: 0
+        taxable_retirement_distributions: 0
+        military_retirement_income: 0
+        total_unemployment_compensation: 0
+    tax_units: &five_units
+      unit_1: {members: [private_pension]}
+      unit_2: {members: [ira]}
+      unit_3: {members: [military]}
+      unit_4: {members: [unemployed]}
+      unit_5: {members: [enters]}
+    spm_units: *five_units
+    families: *five_units
+    marital_units: *five_units
+    households:
+      unit_1: {members: [private_pension], state_code: PA, tenant_pays_utilities: false}
+      unit_2: {members: [ira], state_code: PA, tenant_pays_utilities: false}
+      unit_3: {members: [military], state_code: PA, tenant_pays_utilities: false}
+      unit_4: {members: [unemployed], state_code: PA, tenant_pays_utilities: false}
+      unit_5: {members: [enters], state_code: PA, tenant_pays_utilities: false}
+  output:
+    pa_ssp: [193.20, 193.20, 193.20, 193.20, 193.20]
+    is_usda_disabled: [false, false, false, false, true]
+
+# The couple from the first case. The claimant also enters the total that SSI reads, so
+# the spouse's blank one is $0 and nothing is deemed. The claimant's $16.10 gives no
+# status, so SNAP stays $291 as beside another home.
+- name: Pennsylvania couple in which only the claimant enters SSI unearned income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        <<: *claimant
+        ssi_unearned_income: 12_240
+      spouse: *spouse
+    marital_units: &one_couple
+      unit_1: {members: [claimant, spouse]}
+    households: &one_couple_home
+      unit_1: {members: [claimant, spouse], state_code: PA, tenant_pays_utilities: false}
+  output:
+    pa_ssp: [193.20, 0]
+    is_usda_disabled: [false, false]
+    snap: 291
+
+# The spouse's $1,100 is entered as the taxable part, so it is gone from SNAP's income as
+# well. $1,036.10 - $209 = $827.10, $700 - $413.55 = $286.45 of excess shelter, net $541,
+# $298 - $163 = $135. From October $819.10, $290.45, net $529, $306 - $159 = $147.
+# 9 * $135 + 3 * $147 = $1,656.
+- name: Pennsylvania couple whose pensions are entered as a total and as a taxable part
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: *claimant
+      spouse:
+        age: 45
+        taxable_pension_income: 13_200
+    marital_units: *one_couple
+    households: *one_couple_home
+  output:
+    pa_ssp: [193.20, 0]
+    is_usda_disabled: [false, false]
+    snap: 1_656
+
+# A spouse without income leaves the total blank, and $0 is right. The $16.10 counts.
+# $1,036.10 - $209 - $70 = $757.10, less than $700 + $857 - $378.55 of excess shelter, so
+# $298, and $306 from October. 9 * $298 + 3 * $306 = $3,600.
+- name: Pennsylvania couple in which the spouse has no income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: *claimant
+      spouse:
+        age: 45
+    marital_units: *one_couple
+    households: *one_couple_home
+  output:
+    pa_ssp: [193.20, 0]
+    is_usda_disabled: [true, false]
+    snap: 3_600
+
+# The worker enters the $500 a month of wages as SSI earned income, and so SNAP doesn't
+# count them. $1,000 + ($500 - $65) / 2 = $1,217.50 is above $1,016.10, so no supplement
+# is due. Once the other home enters the couple's earnings that SSI counts, the worker's
+# are $0 and leave $16.10, which gives no status. SNAP is $648, as in the case about
+# savings.
+- name: Pennsylvania worker who enters SSI earned income beside a home that enters what SSI counts
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      left_blank: &enters_earned
+        <<: *paid
+        ssi_earned_income: 6_000
+      paid: *paid
+      enters:
+        <<: *paid
+        ssi_marital_earned_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+    tax_units: *single_units
+    spm_units: *single_units
+    families: *single_units
+    marital_units: *single_units
+    households: *single_homes
+  output:
+    pa_ssp: [193.20, 193.20, 193.20]
+    is_usda_disabled: [false, true, true]
+    snap: [648, 3_600, 3_600]
+
+- name: The same Pennsylvania homes with the entered earnings that SSI counts first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      enters:
+        <<: *paid
+        ssi_marital_earned_income: 0
+      paid: *paid
+      left_blank: *enters_earned
+    tax_units: *single_reversed
+    spm_units: *single_reversed
+    families: *single_reversed
+    marital_units: *single_reversed
+    households: *single_homes_reversed
+  output:
+    pa_ssp: [193.20, 193.20, 193.20]
+    is_usda_disabled: [true, true, false]
+    snap: [3_600, 3_600, 648]
+
+# The claimant isn't an ineligible spouse and says so. That leaves the spouse's blank
+# answer at false as well, so nothing of the spouse's $1,100 is deemed. The $16.10 gives
+# no status, and SNAP stays $291 as in the first case.
+- name: Pennsylvania couple in which only the claimant says who is an ineligible spouse
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: &says_no
+        <<: *claimant
+        is_ssi_ineligible_spouse: false
+      spouse: *spouse
+    marital_units: *one_couple
+    households: *one_couple_home
+  output:
+    pa_ssp: [193.20, 0]
+    is_usda_disabled: [false, false]
+    snap: 291
+
+- name: The same Pennsylvania couple with the spouse first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      spouse: *spouse
+      claimant: *says_no
+    marital_units: *one_couple
+    households: *one_couple_home
+  output:
+    pa_ssp: [0, 193.20]
+    is_usda_disabled: [false, false]
+    snap: 291
+
+# Nothing of a pension up to $497 is deemed, so there the $16.10 counts. SNAP is $3,600,
+# as at the limit above.
+- name: Pennsylvania couple with that answer and a spouse's pension at the deeming limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: *says_no
+      spouse:
+        age: 45
+        pension_income: 5_964  # 12 * $497
+    marital_units: *one_couple
+    households: *one_couple_home
+  output:
+    pa_ssp: [193.20, 0]
+    is_usda_disabled: [true, false]
+    snap: 3_600
+
+# The claimant enters $1,000 as the total that SSI counts, and the spouse's blank total
+# is $0. With the spouse's savings the couple has $3,400, more than SSI's $3,000 for a
+# couple. The $16.10 gives no status. SNAP is $1,656, as for the two pensions above.
+- name: Pennsylvania couple in which only the claimant enters SSI resources
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: &has_resources
+        <<: *claimant
+        ssi_countable_resources: 1_000
+      spouse: &has_savings
+        age: 45
+        bank_account_assets: 2_400
+    marital_units: *one_couple
+    households: *one_couple_home
+  output:
+    pa_ssp: [193.20, 0]
+    is_usda_disabled: [false, false]
+    snap: 1_656
+
+- name: The same Pennsylvania couple with the spouse's savings first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      spouse: *has_savings
+      claimant: *has_resources
+    marital_units: *one_couple
+    households: *one_couple_home
+  output:
+    pa_ssp: [0, 193.20]
+    is_usda_disabled: [false, false]
+    snap: 1_656
+
+# $1,000 + $2,000 is the limit itself, and the supplement counts.
+- name: Pennsylvania couples on both sides of the SSI resource limit for a couple
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant_at_limit: *has_resources
+      spouse_at_limit:
+        age: 45
+        bank_account_assets: 2_000
+      claimant_above: *has_resources
+      spouse_above:
+        age: 45
+        bank_account_assets: 2_000.01
+      enters: *paid
+    tax_units: *limit_units
+    spm_units: *limit_units
+    families: *limit_units
+    marital_units: *limit_units
+    households:
+      unit_1: {members: [claimant_at_limit, spouse_at_limit], state_code: PA, tenant_pays_utilities: false}
+      unit_2: {members: [claimant_above, spouse_above], state_code: PA, tenant_pays_utilities: false}
+      unit_3: {members: [enters], state_code: PA, tenant_pays_utilities: false}
+  output:
+    pa_ssp: [193.20, 0, 193.20, 0, 193.20]
+    is_usda_disabled: [true, false, false, false, true]
+    snap: [3_600, 1_656, 3_600]
+
+# The child from above, whose parent enters one own child. Beside a home that says that
+# nobody is a parent there, this parent counts as none, and nothing of the pay is deemed.
+- name: Pennsylvania child beside a home that enters that it has no parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      child: *child
+      paid: *paid
+      enters: &no_parent
+        <<: *paid
+        is_parent: false
+    tax_units: *parent_and_child
+    spm_units: *parent_and_child
+    families: *parent_and_child
+    marital_units: *parent_apart
+    households: *parent_and_child_homes
+  output:
+    pa_ssp: [0, 193.20, 193.20, 193.20]
+    is_usda_disabled: [false, false, true, true]
+    snap: [291, 3_600, 3_600]
+
+- name: The same Pennsylvania homes with the one without a parent first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      enters: *no_parent
+      paid: *paid
+      parent: *parent
+      child: *child
+    tax_units: &child_last
+      unit_1: {members: [enters]}
+      unit_2: {members: [paid]}
+      unit_3: {members: [parent, child]}
+    spm_units: *child_last
+    families: *child_last
+    marital_units: *parent_apart
+    households:
+      unit_1: {members: [enters], state_code: PA, tenant_pays_utilities: false}
+      unit_2: {members: [paid], state_code: PA, tenant_pays_utilities: false}
+      unit_3: {members: [parent, child], state_code: PA, tenant_pays_utilities: false}
+  output:
+    pa_ssp: [193.20, 193.20, 0, 193.20]
+    is_usda_disabled: [true, true, false, false]
+    snap: [3_600, 3_600, 291]
+
+- name: The same Pennsylvania child beside a home that enters that it has no child
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      child: *child
+      paid: *paid
+      enters:
+        <<: *paid
+        is_child: false
+    tax_units: *parent_and_child
+    spm_units: *parent_and_child
+    families: *parent_and_child
+    marital_units: *parent_apart
+    households: *parent_and_child_homes
+  output:
+    is_usda_disabled: [false, false, true, true]
+
+# The child enters who isn't an ineligible parent, and the parent leaves it blank.
+- name: Pennsylvania child who alone answers who is an ineligible parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *parent
+      child:
+        <<: *child
+        is_ssi_ineligible_parent: false
+    marital_units:
+      unit_1: {members: [parent]}
+      unit_2: {members: [child]}
+    households:
+      unit_1: {members: [parent, child], state_code: PA, tenant_pays_utilities: false}
+  output:
+    pa_ssp: [0, 193.20]
+    is_usda_disabled: [false, false]
+    snap: 291
+
+# The couple from the first case leaves its marital units out. Alone the model pairs the
+# two. Beside a home that lists its own it doesn't, and nothing of the spouse's $1,100 is
+# deemed. The $16.10 gives no status, so SNAP stays $291.
+- name: Pennsylvania couple without marital units beside a home that lists its own
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: *claimant
+      spouse: *spouse
+      paid: *paid
+    tax_units: &couple_and_single
+      unit_1: {members: [claimant, spouse]}
+      unit_2: {members: [paid]}
+    spm_units: *couple_and_single
+    families: *couple_and_single
+    marital_units:
+      unit_2: {members: [paid]}
+    households: &couple_and_single_homes
+      unit_1: {members: [claimant, spouse], state_code: PA, tenant_pays_utilities: false}
+      unit_2: {members: [paid], state_code: PA, tenant_pays_utilities: false}
+  output:
+    pa_ssp: [193.20, 0, 193.20]
+    is_usda_disabled: [false, false, true]
+    snap: [291, 3_600]
+
+- name: A Pennsylvania home that lists its marital units beside a couple that doesn't
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      paid: *paid
+      claimant: *claimant
+      spouse: *spouse
+    tax_units: *couple_and_single
+    spm_units: *couple_and_single
+    families: *couple_and_single
+    marital_units:
+      unit_2: {members: [paid]}
+    households: *couple_and_single_homes
+  output:
+    pa_ssp: [193.20, 193.20, 0]
+    is_usda_disabled: [true, false, false]
+    snap: [291, 3_600]

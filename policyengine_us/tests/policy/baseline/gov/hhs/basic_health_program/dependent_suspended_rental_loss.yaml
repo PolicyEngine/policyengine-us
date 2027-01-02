@@ -1,0 +1,63 @@
+- name: A dependent's suspended rental loss counts to the cent at New York's 250 percent limit
+  # Two people: $21,640 x 2.5 = $54,100, and income may not exceed it. 26 USC
+  # 469(a)(1) disallows a passive loss for the year.
+  # Family 1: $34,350 + $20,000 - $250 = $54,100.00.
+  # Family 2: $34,350 + $20,000 - $249.99 = $54,100.01.
+  # Family 3: $34,100 + $20,000 = $54,100.00. Family 4: one cent more.
+  period: 2026
+  input:
+    people:
+      parent1: &parent
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 34_350
+        is_medicaid_eligible: false
+        is_chip_eligible: false
+        is_aca_eshi_eligible: false
+        is_medicare_eligible: false
+      teen1: &teen
+        <<: *parent
+        age: 17
+        is_tax_unit_head: false
+        is_tax_unit_dependent: true
+        employment_income: 20_000
+        rental_income: -250
+        dependent_suspended_rental_loss: 0
+      parent2: *parent
+      teen2: {<<: *teen, dependent_suspended_rental_loss: 0.01}
+      parent3: {<<: *parent, employment_income: 34_100}
+      teen3: {<<: *teen, dependent_suspended_rental_loss: 250}
+      parent4: {<<: *parent, employment_income: 34_100.01}
+      teen4: {<<: *teen, dependent_suspended_rental_loss: 250}
+    marital_units:
+      p1: {members: [parent1]}
+      t1: {members: [teen1]}
+      p2: {members: [parent2]}
+      t2: {members: [teen2]}
+      p3: {members: [parent3]}
+      t3: {members: [teen3]}
+      p4: {members: [parent4]}
+      t4: {members: [teen4]}
+    tax_units:
+      unit1: {members: [parent1, teen1]}
+      unit2: {members: [parent2, teen2]}
+      unit3: {members: [parent3, teen3]}
+      unit4: {members: [parent4, teen4]}
+    families:
+      family1: {members: [parent1, teen1]}
+      family2: {members: [parent2, teen2]}
+      family3: {members: [parent3, teen3]}
+      family4: {members: [parent4, teen4]}
+    spm_units:
+      spm1: {members: [parent1, teen1]}
+      spm2: {members: [parent2, teen2]}
+      spm3: {members: [parent3, teen3]}
+      spm4: {members: [parent4, teen4]}
+    households:
+      home1: {members: [parent1, teen1], state_code: NY}
+      home2: {members: [parent2, teen2], state_code: NY}
+      home3: {members: [parent3, teen3], state_code: NY}
+      home4: {members: [parent4, teen4], state_code: NY}
+  output:
+    # The 17-year-olds are below the program's age.
+    is_basic_health_program_eligible: [true, false, false, false, true, false, false, false]

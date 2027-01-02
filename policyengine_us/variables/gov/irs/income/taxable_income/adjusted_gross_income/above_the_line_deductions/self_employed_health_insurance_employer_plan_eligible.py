@@ -13,8 +13,9 @@ class self_employed_health_insurance_employer_plan_eligible(Variable):
         "SOME or ALL as access through their own or their spouse's employer. "
         "The "
         "model bars both joint filers if either meets that test. For tax unit "
-        "dependents, the model counts only their own employer contributions "
-        "of SOME or ALL. It ignores their enrollment and offer flags because "
+        "dependents, the model counts a spouse's family plan across returns "
+        "and their own employer contributions of SOME or ALL. It ignores "
+        "dependents' enrollment and offer flags because "
         "those inputs can describe a parent's plan. Treasury includes related "
         "individuals in employer offers under 26 CFR 1.36B-2(c)(3)(i)(A); "
         "Congress does not list a parent's employer for the dependent's "
@@ -111,4 +112,4 @@ class self_employed_health_insurance_employer_plan_eligible(Variable):
             & ~separated
             & person("esi_family_coverage_eligible", period)
         )
-        return own | (filer & (person.tax_unit.any(filer_own) | spouse_plan))
+        return own | (filer & person.tax_unit.any(filer_own)) | spouse_plan

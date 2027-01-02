@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ky.dcbs.ktap.eligibility.ky_ktap_has_left_school import (
     left_school,
 )
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 
 
 class ky_ktap_is_child(Variable):
@@ -18,7 +21,7 @@ class ky_ktap_is_child(Variable):
     defined_for = StateCode.KY
 
     def formula(person, period, parameters):
-        age = person("age_in_month", period)
+        age = each_age_in_month(person, period)
         student = person("ky_ktap_is_full_time_secondary_student", period)
         # A child of 16 or 17 had to attend school or be a graduate. Nobody
         # needs to report attendance, as most children of that age attend.
@@ -34,7 +37,7 @@ class ky_ktap_is_child(Variable):
     # Monthly periods use the law at the first of the month. April is the
     # first modeled month, pending confirmation of DCBS treatment in March.
     def formula_2023_03_16(person, period, parameters):
-        age = person("age_in_month", period)
+        age = each_age_in_month(person, period)
         student = person("ky_ktap_is_full_time_secondary_student", period)
         p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
         return age < where(student, p.student, p.non_student)

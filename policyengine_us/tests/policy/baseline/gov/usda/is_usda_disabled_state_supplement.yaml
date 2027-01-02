@@ -1,0 +1,1119 @@
+# 7 CFR 271.2, Elderly or disabled member (3), and WIC 12150.
+# CA independent living: $1,100 - $20 = $1,080 countable, above the $994
+# federal rate. $1,233.94 - $1,080 = $153.94 SSP. SNAP counts both payments.
+# Utilities are included in the $4,806 annual rent ($400.50/month).
+# $100 medical costs exceed $35, so California allows its $150 standard.
+# FY 2026: $1,253.94 - $209 - $150 = $894.94 before shelter.
+# $400.50 + $663 - $447.47 = $616.03 excess. Net $278.91 rounds to $279.
+# $298 - ceil(0.30 * $279) = $214.
+# FY 2027 (CDSS I-40-26): $1,253.94 - $217 - $150 = $886.94.
+# $400.50 + $686 - $443.47 = $643.03 excess. Net $243.91 rounds to $244.
+# $306 - ceil(0.30 * $244) = $232. Calendar 2026: 9 * $214 + 3 * $232 = $2,622.
+- name: California supplement alone qualifies a disabled renter for SNAP deductions
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &renter
+    state_code: CA
+    age: 45
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    pension_income: 13_200
+    rent: 4_806
+    tenant_pays_utilities: false
+    other_medical_expenses: 1_200
+  output:
+    ssi: 0
+    ca_state_supplement_person:
+      2026-01: 153.94
+    is_usda_disabled: true
+    snap_excess_medical_expense_deduction:
+      2026-01: 150
+    snap_utility_allowance:
+      2026-01: 663
+      2026-10: 686
+    snap: 2_622
+
+- name: California pension one cent over the supplement limit
+  period: 2026
+  input:
+    <<: *renter
+    pension_income: 15_047.40  # 12 * ($1,233.94 + $20 + $0.01)
+  output:
+    ssi: 0
+    ca_state_supplement_person: 0
+    is_usda_disabled: false
+
+- name: California renter without a disability
+  period: 2026
+  input:
+    state_code: CA
+    age: 45
+    pension_income: 13_200
+    rent: 4_806
+    tenant_pays_utilities: false
+    other_medical_expenses: 1_200
+  output:
+    ca_state_supplement_person: 0
+    is_usda_disabled: false
+
+- name: California renter receiving federal SSI still qualifies
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *renter
+    pension_income: 10_800
+  output:
+    # $994 - ($900 - $20) = $114 SSI. Gross remains $1,253.94.
+    ssi: 1_368
+    ca_state_supplement_person: 2_879.28
+    is_usda_disabled: true
+    snap: 2_622
+
+- name: Declining the supplement leaves the same renter without the deductions
+  period: 2026
+  input:
+    <<: *renter
+    takes_up_ssi_if_eligible: false
+  output:
+    ca_state_supplement_person: 0
+    is_usda_disabled: false
+    # Net $891 then $883. 9 * ($298 - $268) + 3 * ($306 - $265).
+    snap: 393
+
+- name: New Jersey blind recipient with only a state payment
+  period: 2026
+  input:
+    state_code: NJ
+    age: 45
+    is_blind: true
+    pension_income: 12_240
+  output:
+    ssi: 0
+    # POMS SI 01415.058 J, ($31.25 - ($1,000 - $994)) * 12.
+    nj_ssp: 303
+    is_usda_disabled: true
+
+- name: New York disabled recipient with only a state payment
+  period: 2026
+  input:
+    state_code: NY
+    age: 45
+    meets_ssi_disability_criteria: true
+    pension_income: 12_240
+  output:
+    ssi: 0
+    # Living alone, ($87 - ($1,000 - $994)) * 12.
+    ny_ssp: 972
+    is_usda_disabled: true
+
+- name: Separate California households retain their own computed supplements and SNAP
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: &person
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 13_200
+        rent: 4_806
+        other_medical_expenses: 1_200
+      second:
+        <<: *person
+        pension_income: 10_800
+    spm_units:
+      one: {members: [first]}
+      two: {members: [second]}
+    households:
+      one: {members: [first], state_code: CA, tenant_pays_utilities: false}
+      two: {members: [second], state_code: CA, tenant_pays_utilities: false}
+  output:
+    ssi: [0, 1_368]
+    ca_state_supplement_person: [1_847.28, 2_879.28]
+    is_usda_disabled: [true, true]
+    snap: [2_622, 2_622]
+
+- name: A Pennsylvania pension exactly at the supplement limit
+  period: 2026
+  input:
+    state_code: PA
+    age: 45
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    pension_income: 12_433.20  # 12 * ($994 + $22.10 + $20)
+  output:
+    ssi: 0
+    is_usda_disabled: false
+
+# Nebraska's early Medicaid work rule reads SNAP, and Indiana's supplement reads
+# Medicaid enrollment. The two homes can be in one calculation.
+- name: An Indiana resident beside a Nebraska renewal with January SNAP entered
+  period: 2026
+  input:
+    people:
+      nebraska_adult:
+        age: 40
+        employment_income: 5_000
+        is_snap_workfare_participant: true
+        medicaid_community_engagement_review: {2026-07: RENEWAL}
+      resident:
+        age: 45
+        meets_ssi_disability_criteria: true
+        pension_income: 18_000
+    tax_units: &two_homes
+      first: {members: [nebraska_adult]}
+      second: {members: [resident]}
+    spm_units:
+      first: {members: [nebraska_adult], snap: {2026-01: 200}}
+      second: {members: [resident]}
+    families: *two_homes
+    marital_units: *two_homes
+    households:
+      first: {members: [nebraska_adult], state_code: NE}
+      second: {members: [resident], state_code: IN}
+  output:
+    is_medicaid_work_requirement_in_effect: [true, false]
+    is_usda_disabled: [false, false]
+
+# Until June 1, 2019 people on California's supplement couldn't get SNAP.
+# 2018: $800 - $20 = $780 countable, above the $750 federal rate.
+# $750 + $160.72 - $780 = $130.72 a month.
+- name: California supplement alone does not count before June 2019
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 45
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    pension_income: 9_600
+  output:
+    ssi: 0
+    ca_state_supplement_person: 1_568.64
+    is_usda_disabled: false
+
+# 2020: $830 - $20 = $810 countable, above the $783 federal rate.
+# $783 + $160.72 - $810 = $133.72 a month.
+- name: California supplement alone counts from the first full year after June 2019
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 45
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    pension_income: 9_960
+  output:
+    ssi: 0
+    ca_state_supplement_person: 1_604.64
+    is_usda_disabled: true
+
+- name: New Jersey supplement alone counts in 2018
+  period: 2018
+  input:
+    state_code: NJ
+    age: 45
+    is_blind: true
+    pension_income: 9_240  # $770 - $20 = $750, the federal rate
+  output:
+    ssi: 0
+    is_usda_disabled: true
+
+- name: Before the first modeled year only the federal benefits count
+  period: 2010
+  input:
+    state_code: CA
+    age: 45
+    is_blind: true
+    ssi: 0
+    social_security_disability: 0
+  output:
+    is_usda_disabled: false
+
+- name: Federal disability benefits before the first modeled year
+  period: 2010
+  input:
+    state_code: CA
+    age: 45
+    is_blind: true
+    ssi: 0
+    social_security_disability: 9_000
+  output:
+    is_usda_disabled: true
+
+- name: A supplement based on age alone does not establish disability
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 67
+    pension_income: 13_200
+  output:
+    ssi: 0
+    ca_state_supplement_person: 1_847.28
+    is_usda_disabled: false
+    is_usda_elderly: true
+
+# 7 CFR 271.2 counts a person who "receives" the supplement, so by law it counts
+# from its first month. The status here is yearly, so a supplement counts only
+# when it is paid in all twelve months. With fewer paid months SNAP is as if
+# nobody were disabled, unless SSI or another qualifying benefit counts. Monthly
+# allotments of the first renter, January to September, then October to December:
+#   not disabled, no supplement: net $891, $298 - $268 = $30. Net $883, $306 - $265 = $41.
+#   not disabled, supplement: the minimum allotment, $24, then $25.
+#   disabled, supplement: $214, then $232.
+- name: California supplement first paid in December does not count
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *renter
+    ca_state_supplement_person: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 153.94}
+  output:
+    ssi: 0
+    is_usda_disabled: false
+    # 9 * $30 + 2 * $41 + $25. By law 9 * $30 + 2 * $41 + $232 = $584.
+    snap: 377
+
+- name: California supplement first paid in July does not count
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *renter
+    ca_state_supplement_person: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 153.94, 2026-08: 153.94, 2026-09: 153.94, 2026-10: 153.94, 2026-11: 153.94, 2026-12: 153.94}
+  output:
+    ssi: 0
+    is_usda_disabled: false
+    # 6 * $30 + 3 * $24 + 3 * $25. By law 6 * $30 + 3 * $214 + 3 * $232 = $1,518.
+    snap: 327
+
+- name: California supplement first paid in June does not count
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *renter
+    ca_state_supplement_person: &from_june {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 153.94, 2026-07: 153.94, 2026-08: 153.94, 2026-09: 153.94, 2026-10: 153.94, 2026-11: 153.94, 2026-12: 153.94}
+  output:
+    ssi: 0
+    is_usda_disabled: false
+    # 5 * $30 + 4 * $24 + 3 * $25. By law 5 * $30 + 4 * $214 + 3 * $232 = $1,702.
+    snap: 321
+
+# $994 + $22.10 - ($1,020 - $20) = $16.10 in December.
+- name: Pennsylvania supplement first paid in December does not count
+  period: 2026
+  input:
+    state_code: PA
+    age: 45
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    pension_income: 12_240
+    other_medical_expenses: 1_260
+    pa_ssp: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 16.1}
+  output:
+    ssi: 0
+    is_usda_disabled: false
+    snap_excess_medical_expense_deduction: 0
+
+# $994 + $22.10 - ($1,036.0975 - $20) = $0.0025 a month, which is no cent in any
+# month but adds up to $0.03 a year. $1,036.09 leaves one cent a month.
+- name: Pennsylvania remainders below a cent are not payments
+  period: 2026
+  input:
+    people:
+      remainder:
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 12_433.17
+      cent:
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 12_433.08
+    tax_units: &two_people
+      first: {members: [remainder]}
+      second: {members: [cent]}
+    spm_units: *two_people
+    families: *two_people
+    marital_units: *two_people
+    households:
+      first: {members: [remainder], state_code: PA}
+      second: {members: [cent], state_code: PA}
+  output:
+    ssi: [0, 0]
+    is_usda_disabled: [false, true]
+
+# Both sides of the limit: eleven paid months and twelve.
+- name: California supplement first paid in February does not count
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *renter
+    ca_state_supplement_person: {2026-01: 0, 2026-02: 153.94, 2026-03: 153.94, 2026-04: 153.94, 2026-05: 153.94, 2026-06: 153.94, 2026-07: 153.94, 2026-08: 153.94, 2026-09: 153.94, 2026-10: 153.94, 2026-11: 153.94, 2026-12: 153.94}
+  output:
+    ssi: 0
+    is_usda_disabled: false
+    # $30 + 8 * $24 + 3 * $25. By law $30 + 8 * $214 + 3 * $232 = $2,438.
+    snap: 297
+
+- name: California supplement entered for all twelve months counts
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *renter
+    ca_state_supplement_person: &all_year {2026-01: 153.94, 2026-02: 153.94, 2026-03: 153.94, 2026-04: 153.94, 2026-05: 153.94, 2026-06: 153.94, 2026-07: 153.94, 2026-08: 153.94, 2026-09: 153.94, 2026-10: 153.94, 2026-11: 153.94, 2026-12: 153.94}
+  output:
+    ssi: 0
+    is_usda_disabled: true
+    # 9 * $214 + 3 * $232.
+    snap: 2_622
+
+# $994 + $22.10 - ($1,020 - $20) = $16.10 a month. $0.004 rounds to no cent.
+- name: Pennsylvania supplement with less than half a cent in one month does not count
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      no_cent:
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 12_240
+        other_medical_expenses: 1_260
+        pa_ssp: {2026-01: 16.1, 2026-02: 16.1, 2026-03: 16.1, 2026-04: 16.1, 2026-05: 16.1, 2026-06: 16.1, 2026-07: 16.1, 2026-08: 16.1, 2026-09: 16.1, 2026-10: 16.1, 2026-11: 16.1, 2026-12: 0.004}
+      one_cent:
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 12_240
+        other_medical_expenses: 1_260
+        pa_ssp: {2026-01: 16.1, 2026-02: 16.1, 2026-03: 16.1, 2026-04: 16.1, 2026-05: 16.1, 2026-06: 16.1, 2026-07: 16.1, 2026-08: 16.1, 2026-09: 16.1, 2026-10: 16.1, 2026-11: 16.1, 2026-12: 0.01}
+    tax_units: &cent_homes
+      unit_1: {members: [no_cent]}
+      unit_2: {members: [one_cent]}
+    spm_units: *cent_homes
+    families: *cent_homes
+    marital_units: *cent_homes
+    households:
+      unit_1: {members: [no_cent], state_code: PA}
+      unit_2: {members: [one_cent], state_code: PA}
+  output:
+    ssi: [0, 0]
+    is_usda_disabled: [false, true]
+    # 12 * ($105 - $35).
+    snap_excess_medical_expense_deduction: [0, 840]
+
+- name: California supplement first paid in June without medical costs
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *renter
+    other_medical_expenses: 0
+    ca_state_supplement_person: *from_june
+  output:
+    ssi: 0
+    is_usda_disabled: false
+    # 5 * $30 + 4 * $24 + 3 * $25. By law June to September $1,253.94 - $209 = $1,044.94,
+    # $1,063.50 - $522.47 = $541.03 excess shelter, net $504, $298 - $152 = $146.
+    # From October $1,036.94, $1,086.50 - $518.47 = $568.03, net $469, $306 - $141 = $165.
+    # 5 * $30 + 4 * $146 + 3 * $165 = $1,229.
+    snap: 321
+
+# SSA pays a blind Californian up to $994 + $324.32 = $1,318.32. $1,318.32 - $1,080 = $238.32.
+- name: California supplement of a blind renter first paid in June
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *renter
+    is_blind: true
+    ca_state_supplement_person: &blind_from_june {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 238.32, 2026-07: 238.32, 2026-08: 238.32, 2026-09: 238.32, 2026-10: 238.32, 2026-11: 238.32, 2026-12: 238.32}
+  output:
+    ssi: 0
+    is_usda_disabled: false
+    # 5 * $30 + 4 * $24 + 3 * $25. By law June to September $1,338.32 - $209 - $150 = $979.32,
+    # $1,063.50 - $489.66 = $573.84 excess shelter, net $405, $298 - $122 = $176.
+    # From October $971.32, $1,086.50 - $485.66 = $600.84, net $370, $306 - $111 = $195.
+    # 5 * $30 + 4 * $176 + 3 * $195 = $1,439.
+    snap: 321
+
+# $1,016 - $20 = $996, above the $994 federal rate. $1,233.94 - $996 = $237.94.
+# Without the supplement: $1,016 - $209 = $807, $298 - $243 = $55.
+- name: California supplement first paid in June with $50.50 of rent
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &low_rent
+    <<: *renter
+    pension_income: 12_192
+    rent: 606
+    ca_state_supplement_person: &larger_from_june {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 237.94, 2026-07: 237.94, 2026-08: 237.94, 2026-09: 237.94, 2026-10: 237.94, 2026-11: 237.94, 2026-12: 237.94}
+  output:
+    ssi: 0
+    is_usda_disabled: false
+    # 5 * $55 + 4 * $24 + 3 * $25. By law June to September $894.94 before shelter,
+    # $713.50 - $447.47 = $266.03 excess, net $629, $298 - $189 = $109.
+    # From October $886.94, $736.50 - $443.47 = $293.03, net $594, $306 - $179 = $127.
+    # 5 * $55 + 4 * $109 + 3 * $127 = $1,092.
+    snap: 446
+
+- name: California supplement first paid in June with $100.50 of rent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *low_rent
+    rent: 1_206
+  output:
+    ssi: 0
+    is_usda_disabled: false
+    # 5 * $55 + 4 * $24 + 3 * $25. By law June to September
+    # $763.50 - $447.47 = $316.03 excess, net $579, $298 - $174 = $124.
+    # From October $786.50 - $443.47 = $343.03, net $544, $306 - $164 = $142.
+    # 5 * $55 + 4 * $124 + 3 * $142 = $1,197.
+    snap: 446
+
+# No rent and no medical costs. By law $1,044.94, $663 - $522.47 = $140.53 excess
+# shelter, net $904, $298 - $272 = $26. From October $1,036.94,
+# $686 - $518.47 = $167.53, net $869, $306 - $261 = $45.
+- name: California supplement first paid from March to June without rent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      march:
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 12_192
+        ca_state_supplement_person: {2026-01: 0, 2026-02: 0, 2026-03: 237.94, 2026-04: 237.94, 2026-05: 237.94, 2026-06: 237.94, 2026-07: 237.94, 2026-08: 237.94, 2026-09: 237.94, 2026-10: 237.94, 2026-11: 237.94, 2026-12: 237.94}
+      april:
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 12_192
+        ca_state_supplement_person: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 237.94, 2026-05: 237.94, 2026-06: 237.94, 2026-07: 237.94, 2026-08: 237.94, 2026-09: 237.94, 2026-10: 237.94, 2026-11: 237.94, 2026-12: 237.94}
+      may:
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 12_192
+        ca_state_supplement_person: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 237.94, 2026-06: 237.94, 2026-07: 237.94, 2026-08: 237.94, 2026-09: 237.94, 2026-10: 237.94, 2026-11: 237.94, 2026-12: 237.94}
+      june:
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 12_192
+        ca_state_supplement_person: *larger_from_june
+    tax_units: &first_months
+      unit_1: {members: [march]}
+      unit_2: {members: [april]}
+      unit_3: {members: [may]}
+      unit_4: {members: [june]}
+    spm_units: *first_months
+    families: *first_months
+    marital_units: *first_months
+    households:
+      unit_1: {members: [march], state_code: CA, tenant_pays_utilities: false}
+      unit_2: {members: [april], state_code: CA, tenant_pays_utilities: false}
+      unit_3: {members: [may], state_code: CA, tenant_pays_utilities: false}
+      unit_4: {members: [june], state_code: CA, tenant_pays_utilities: false}
+  output:
+    ssi: [0, 0, 0, 0]
+    is_usda_disabled: [false, false, false, false]
+    # $55 a month, then $24 to September and $25 from October:
+    # 2, 3, 4 or 5 * $55 + 7, 6, 5 or 4 * $24 + 3 * $25.
+    # By law 2 * $55 + 7 * $26 + 3 * $45 = $427, and $456, $485 and $514.
+    snap: [353, 384, 415, 446]
+
+# The homes above beside one that is paid all year.
+- name: California homes with a part-year supplement beside one paid all year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      from_june: &june_person
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 13_200
+        rent: 4_806
+        other_medical_expenses: 1_200
+        ca_state_supplement_person: *from_june
+      no_medical_costs:
+        <<: *june_person
+        other_medical_expenses: 0
+      blind:
+        <<: *june_person
+        is_blind: true
+        ca_state_supplement_person: *blind_from_june
+      low_rent:
+        <<: *june_person
+        pension_income: 12_192
+        rent: 606
+        ca_state_supplement_person: *larger_from_june
+      higher_rent:
+        <<: *june_person
+        pension_income: 12_192
+        rent: 1_206
+        ca_state_supplement_person: *larger_from_june
+      all_year:
+        <<: *june_person
+        ca_state_supplement_person: *all_year
+    tax_units: &california_units
+      unit_1: {members: [from_june]}
+      unit_2: {members: [no_medical_costs]}
+      unit_3: {members: [blind]}
+      unit_4: {members: [low_rent]}
+      unit_5: {members: [higher_rent]}
+      unit_6: {members: [all_year]}
+    spm_units: *california_units
+    families: *california_units
+    marital_units: *california_units
+    households:
+      unit_1: {members: [from_june], state_code: CA, tenant_pays_utilities: false}
+      unit_2: {members: [no_medical_costs], state_code: CA, tenant_pays_utilities: false}
+      unit_3: {members: [blind], state_code: CA, tenant_pays_utilities: false}
+      unit_4: {members: [low_rent], state_code: CA, tenant_pays_utilities: false}
+      unit_5: {members: [higher_rent], state_code: CA, tenant_pays_utilities: false}
+      unit_6: {members: [all_year], state_code: CA, tenant_pays_utilities: false}
+  output:
+    is_usda_disabled: [false, false, false, false, false, true]
+    snap: [321, 321, 321, 446, 446, 2_622]
+
+- name: The same California homes in the other order
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      all_year:
+        <<: *june_person
+        ca_state_supplement_person: *all_year
+      higher_rent:
+        <<: *june_person
+        pension_income: 12_192
+        rent: 1_206
+        ca_state_supplement_person: *larger_from_june
+      low_rent:
+        <<: *june_person
+        pension_income: 12_192
+        rent: 606
+        ca_state_supplement_person: *larger_from_june
+      blind:
+        <<: *june_person
+        is_blind: true
+        ca_state_supplement_person: *blind_from_june
+      no_medical_costs:
+        <<: *june_person
+        other_medical_expenses: 0
+      from_june: *june_person
+    tax_units: &california_units_reversed
+      unit_1: {members: [all_year]}
+      unit_2: {members: [higher_rent]}
+      unit_3: {members: [low_rent]}
+      unit_4: {members: [blind]}
+      unit_5: {members: [no_medical_costs]}
+      unit_6: {members: [from_june]}
+    spm_units: *california_units_reversed
+    families: *california_units_reversed
+    marital_units: *california_units_reversed
+    households:
+      unit_1: {members: [all_year], state_code: CA, tenant_pays_utilities: false}
+      unit_2: {members: [higher_rent], state_code: CA, tenant_pays_utilities: false}
+      unit_3: {members: [low_rent], state_code: CA, tenant_pays_utilities: false}
+      unit_4: {members: [blind], state_code: CA, tenant_pays_utilities: false}
+      unit_5: {members: [no_medical_costs], state_code: CA, tenant_pays_utilities: false}
+      unit_6: {members: [from_june], state_code: CA, tenant_pays_utilities: false}
+  output:
+    is_usda_disabled: [true, false, false, false, false, false]
+    snap: [2_622, 446, 446, 321, 321, 321]
+
+- name: Pennsylvania recipient alone with a calculated supplement
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 45
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    pension_income: 12_240
+    other_medical_expenses: 1_260
+  output:
+    ssi: 0
+    pa_ssp: 193.20
+    is_usda_disabled: true
+    # 12 * ($105 - $35).
+    snap_excess_medical_expense_deduction: 840
+
+- name: Pennsylvania recipient alone with six months entered and six calculated
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: PA
+    age: 45
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    pension_income: 12_240
+    other_medical_expenses: 1_260
+    pa_ssp: {2026-01: 16.1, 2026-02: 16.1, 2026-03: 16.1, 2026-04: 16.1, 2026-05: 16.1, 2026-06: 16.1}
+  output:
+    pa_ssp: 193.20
+    is_usda_disabled: true
+    snap_excess_medical_expense_deduction: 840
+
+# The engine stores $0 for a blank month that another home enters
+# (PolicyEngine/policyengine-core#810). The blank home then has six paid months
+# of $16.10, so its supplement doesn't count. By law it deducts $840, as alone.
+- name: Pennsylvania recipient beside a home that enters six months of its supplement
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      blank: &pennsylvania_person
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 12_240
+        other_medical_expenses: 1_260
+      enters_six_months: &pennsylvania_entry
+        <<: *pennsylvania_person
+        pa_ssp: {2026-01: 16.1, 2026-02: 16.1, 2026-03: 16.1, 2026-04: 16.1, 2026-05: 16.1, 2026-06: 16.1}
+    tax_units: &pennsylvania_units
+      unit_1: {members: [blank]}
+      unit_2: {members: [enters_six_months]}
+    spm_units: *pennsylvania_units
+    families: *pennsylvania_units
+    marital_units: *pennsylvania_units
+    households:
+      unit_1: {members: [blank], state_code: PA}
+      unit_2: {members: [enters_six_months], state_code: PA}
+  output:
+    pa_ssp: [96.60, 193.20]
+    is_usda_disabled: [false, true]
+    snap_excess_medical_expense_deduction: [0, 840]
+
+- name: The same Pennsylvania homes in the other order
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      enters_six_months: *pennsylvania_entry
+      blank: *pennsylvania_person
+    tax_units: &pennsylvania_units_reversed
+      unit_1: {members: [enters_six_months]}
+      unit_2: {members: [blank]}
+    spm_units: *pennsylvania_units_reversed
+    families: *pennsylvania_units_reversed
+    marital_units: *pennsylvania_units_reversed
+    households:
+      unit_1: {members: [enters_six_months], state_code: PA}
+      unit_2: {members: [blank], state_code: PA}
+  output:
+    pa_ssp: [193.20, 96.60]
+    is_usda_disabled: [true, false]
+    snap_excess_medical_expense_deduction: [840, 0]
+
+# This renter could get federal SSI, $994 - ($1,000 - $20) = $14 a month, and doesn't
+# take it up. The SSI application is the one for Massachusetts' supplement too (106 CMR
+# 327.120), so there is none. $1,000 - $209 = $791, 30% rounds up to $238, $298 - $238 =
+# $60. From October $783, $235, $306 - $235 = $71. 9 * $60 + 3 * $71 = $753. The $300 of
+# rent is less than half of the income.
+- name: Massachusetts renter who declines a federal payment
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &massachusetts_renter
+    state_code: MA
+    age: 45
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    pension_income: 12_000
+    rent: 3_600
+    tenant_pays_utilities: false
+    other_medical_expenses: 3_000
+    takes_up_ssi_if_eligible: false
+  output:
+    ssi: 0
+    ma_state_supplement:
+      2026-01: 0
+    is_usda_disabled: false
+    snap_excess_medical_expense_deduction: 0
+    snap: 753
+
+# An entered zero says that no federal SSI is paid, so the calculated $114.39 gives no
+# status. SNAP counts it as income: $1,114.39 - $209 = $905.39, 30% rounds up to $272,
+# $298 - $272 = $26. From October $897.39, $270, $36. 9 * $26 + 3 * $36 = $342.
+- name: The same Massachusetts renter with zero federal SSI entered
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *massachusetts_renter
+    takes_up_ssi_if_eligible: true
+    ssi: 0
+  output:
+    ma_state_supplement:
+      2026-01: 114.39
+    is_usda_disabled: false
+    snap: 342
+
+# Disabled: $1,114.39 - $209 - ($250 - $35) = $690.39. $300 + $914 - $345.195 =
+# $868.805 of excess shelter leaves nothing, so $298. From October $682.39,
+# $300 + $945 - $341.195 = $903.805, so $306. 9 * $298 + 3 * $306 = $3,600.
+- name: The same Massachusetts renter with the supplement entered for all twelve months
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *massachusetts_renter
+    ma_state_supplement: {2026-01: 114.39, 2026-02: 114.39, 2026-03: 114.39, 2026-04: 114.39, 2026-05: 114.39, 2026-06: 114.39, 2026-07: 114.39, 2026-08: 114.39, 2026-09: 114.39, 2026-10: 114.39, 2026-11: 114.39, 2026-12: 114.39}
+  output:
+    ssi: 0
+    is_usda_disabled: true
+    snap_excess_medical_expense_deduction: 2_580  # 12 * ($250 - $35)
+    snap: 3_600
+
+# $994 + $20 = $1,014 is the first pension without a federal payment. One cent less
+# leaves a calculated cent of SSI, for which SSA would pay its $1 minimum (POMS SI
+# 02001.005). Without an application for SSI neither gets Massachusetts' supplement
+# (106 CMR 327.120). The last case of this file has the same pensions with one.
+- name: Massachusetts pensions on both sides of the federal limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      one_cent_of_ssi:
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 12_167.88  # 12 * $1,013.99
+        other_medical_expenses: 3_000
+        takes_up_ssi_if_eligible: false
+      no_ssi:
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 12_168  # 12 * $1,014
+        other_medical_expenses: 3_000
+        takes_up_ssi_if_eligible: false
+    tax_units: &massachusetts_units
+      unit_1: {members: [one_cent_of_ssi]}
+      unit_2: {members: [no_ssi]}
+    spm_units: *massachusetts_units
+    families: *massachusetts_units
+    marital_units: *massachusetts_units
+    households:
+      unit_1: {members: [one_cent_of_ssi], state_code: MA}
+      unit_2: {members: [no_ssi], state_code: MA}
+  output:
+    ssi: [0, 0]
+    ma_state_supplement: [0, 0]
+    is_usda_disabled: [false, false]
+    snap_excess_medical_expense_deduction: [0, 0]
+
+# The first home left SSI countable income blank, so it is $0 beside the second
+# home's $1,000 a month, and Pennsylvania calculates $22.10 a month. The actual
+# $1,100 - $20 = $1,080 is above $994 + $22.10 = $1,016.10, so by law it gets none.
+# $1,122.10 - $209 = $913.10, 30% rounds up to $274, $298 - $274 = $24. From October
+# $905.10, $272, $306 - $272 = $34. 9 * $24 + 3 * $34 = $318. By law
+# 9 * ($298 - $268) + 3 * ($306 - $265) = $393.
+# The second home: $22.10 - ($1,000 - $994) = $16.10. $1,036.10 - $209 - $70 =
+# $757.10, less than $420 + $857 - $378.55 = $898.45 of excess shelter, so $298. From
+# October $749.10, less than $420 + $887 - $374.55 = $932.45, so $306.
+- name: Pennsylvania home beside one that enters its SSI countable income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      left_blank: &income_left_blank
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 13_200
+        ssi: 0
+        rent: 5_040
+        other_medical_expenses: 1_260
+      enters_income: &income_entered
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 12_240
+        ssi_countable_income: 12_000
+        rent: 5_040
+        other_medical_expenses: 1_260
+    tax_units: &income_units
+      unit_1: {members: [left_blank]}
+      unit_2: {members: [enters_income]}
+    spm_units: *income_units
+    families: *income_units
+    marital_units: *income_units
+    households:
+      unit_1: {members: [left_blank], state_code: PA, tenant_pays_utilities: false}
+      unit_2: {members: [enters_income], state_code: PA, tenant_pays_utilities: false}
+  output:
+    ssi: [0, 0]
+    pa_ssp: [265.20, 193.20]
+    is_usda_disabled: [false, true]
+    snap_excess_medical_expense_deduction: [0, 840]
+    snap: [318, 3_600]
+
+- name: The same Pennsylvania homes with the entered income first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      enters_income: *income_entered
+      left_blank: *income_left_blank
+    tax_units: &income_units_reversed
+      unit_1: {members: [enters_income]}
+      unit_2: {members: [left_blank]}
+    spm_units: *income_units_reversed
+    families: *income_units_reversed
+    marital_units: *income_units_reversed
+    households:
+      unit_1: {members: [enters_income], state_code: PA, tenant_pays_utilities: false}
+      unit_2: {members: [left_blank], state_code: PA, tenant_pays_utilities: false}
+  output:
+    ssi: [0, 0]
+    pa_ssp: [193.20, 265.20]
+    is_usda_disabled: [true, false]
+    snap_excess_medical_expense_deduction: [840, 0]
+    snap: [3_600, 318]
+
+# Somebody outside pays this couple's shelter, and the spouse's $800 a month is
+# deemed. The federal payment is capped at $994 - ($1,100 + $351.33 - $20), below
+# zero, whatever the blank income is, so no federal payment is due.
+- name: Pennsylvania couple with help for shelter beside a home that enters its SSI countable income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 13_200
+        other_medical_expenses: 1_260
+        ssi_receives_outside_shelter_support: true
+      spouse:
+        age: 45
+        pension_income: 9_600
+      enters_income: *income_entered
+    tax_units: &couple_and_single
+      unit_1: {members: [claimant, spouse]}
+      unit_2: {members: [enters_income]}
+    spm_units: *couple_and_single
+    families: *couple_and_single
+    marital_units: *couple_and_single
+    households:
+      unit_1: {members: [claimant, spouse], state_code: PA, tenant_pays_utilities: false}
+      unit_2: {members: [enters_income], state_code: PA, tenant_pays_utilities: false}
+  output:
+    ssi: [0, 0, 0]
+    pa_ssp: [265.20, 0, 193.20]
+    is_usda_disabled: [false, false, true]
+    snap_excess_medical_expense_deduction: [0, 840]
+
+# The first home declines SSI, so it gets no supplement and has the $753 from above, also
+# beside a home that enters ssi_if_takes_up.
+# The second home gets the $14 of SSI that it entered. The third has a $1,014
+# pension and entered zero, so no federal payment is due and its supplement counts.
+# Both have $1,128.39 - $209 - ($250 - $35) = $704.39, less than $300 + $914 - $352.195
+# = $861.805 of excess shelter, so $298. From October $696.39, less than $300 + $945
+# - $348.195 = $896.805, so $306. 9 * $298 + 3 * $306 = $3,600.
+- name: Massachusetts renter who declines SSI beside homes that enter the SSI they could get
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      declines: &declines_ssi
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 12_000
+        rent: 3_600
+        other_medical_expenses: 3_000
+        takes_up_ssi_if_eligible: false
+      enters_amount: &enters_amount
+        <<: *declines_ssi
+        takes_up_ssi_if_eligible: true
+        ssi_if_takes_up: {2026-01: 14, 2026-02: 14, 2026-03: 14, 2026-04: 14, 2026-05: 14, 2026-06: 14, 2026-07: 14, 2026-08: 14, 2026-09: 14, 2026-10: 14, 2026-11: 14, 2026-12: 14}
+      enters_zero: &enters_zero
+        <<: *declines_ssi
+        pension_income: 12_168
+        takes_up_ssi_if_eligible: true
+        ssi_if_takes_up: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+    tax_units: &ssi_entry_units
+      unit_1: {members: [declines]}
+      unit_2: {members: [enters_amount]}
+      unit_3: {members: [enters_zero]}
+    spm_units: *ssi_entry_units
+    families: *ssi_entry_units
+    marital_units: *ssi_entry_units
+    households:
+      unit_1: {members: [declines], state_code: MA, tenant_pays_utilities: false}
+      unit_2: {members: [enters_amount], state_code: MA, tenant_pays_utilities: false}
+      unit_3: {members: [enters_zero], state_code: MA, tenant_pays_utilities: false}
+  output:
+    ssi: [0, 168, 0]
+    ma_state_supplement: [0, 1_372.68, 1_372.68]
+    is_usda_disabled: [false, true, true]
+    snap_excess_medical_expense_deduction: [0, 2_580, 2_580]
+    snap: [753, 3_600, 3_600]
+
+- name: The same Massachusetts homes with the entered SSI first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      enters_zero: *enters_zero
+      enters_amount: *enters_amount
+      declines: *declines_ssi
+    tax_units: &ssi_entry_units_reversed
+      unit_1: {members: [enters_zero]}
+      unit_2: {members: [enters_amount]}
+      unit_3: {members: [declines]}
+    spm_units: *ssi_entry_units_reversed
+    families: *ssi_entry_units_reversed
+    marital_units: *ssi_entry_units_reversed
+    households:
+      unit_1: {members: [enters_zero], state_code: MA, tenant_pays_utilities: false}
+      unit_2: {members: [enters_amount], state_code: MA, tenant_pays_utilities: false}
+      unit_3: {members: [declines], state_code: MA, tenant_pays_utilities: false}
+  output:
+    ssi: [0, 168, 0]
+    ma_state_supplement: [1_372.68, 1_372.68, 0]
+    is_usda_disabled: [true, true, false]
+    snap_excess_medical_expense_deduction: [2_580, 2_580, 0]
+    snap: [3_600, 3_600, 753]
+
+# The same with uncapped_ssi, the amount from which SSI and the supplement come.
+- name: Massachusetts renter who declines SSI beside a home that enters its uncapped SSI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      declines: *declines_ssi
+      enters_uncapped: &enters_uncapped
+        <<: *declines_ssi
+        takes_up_ssi_if_eligible: true
+        uncapped_ssi: {2026-01: 14, 2026-02: 14, 2026-03: 14, 2026-04: 14, 2026-05: 14, 2026-06: 14, 2026-07: 14, 2026-08: 14, 2026-09: 14, 2026-10: 14, 2026-11: 14, 2026-12: 14}
+    tax_units: &uncapped_units
+      unit_1: {members: [declines]}
+      unit_2: {members: [enters_uncapped]}
+    spm_units: *uncapped_units
+    families: *uncapped_units
+    marital_units: *uncapped_units
+    households:
+      unit_1: {members: [declines], state_code: MA, tenant_pays_utilities: false}
+      unit_2: {members: [enters_uncapped], state_code: MA, tenant_pays_utilities: false}
+  output:
+    ssi: [0, 168]
+    ma_state_supplement: [0, 1_372.68]
+    is_usda_disabled: [false, true]
+    snap: [753, 3_600]
+
+- name: The same Massachusetts homes with the entered uncapped SSI first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      enters_uncapped: *enters_uncapped
+      declines: *declines_ssi
+    tax_units: &uncapped_units_reversed
+      unit_1: {members: [enters_uncapped]}
+      unit_2: {members: [declines]}
+    spm_units: *uncapped_units_reversed
+    families: *uncapped_units_reversed
+    marital_units: *uncapped_units_reversed
+    households:
+      unit_1: {members: [enters_uncapped], state_code: MA, tenant_pays_utilities: false}
+      unit_2: {members: [declines], state_code: MA, tenant_pays_utilities: false}
+  output:
+    ssi: [168, 0]
+    ma_state_supplement: [1_372.68, 0]
+    is_usda_disabled: [true, false]
+    snap: [3_600, 753]
+
+# The couple above, beside a home that enters its SSI countable income by month:
+# $22.10 - ($1,000 - $994) = $16.10 a month, and 12 * ($105 - $35) = $840 deducted.
+- name: Pennsylvania couple with help for shelter beside a home that enters its monthly SSI countable income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant: &shelter_claimant
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 13_200
+        other_medical_expenses: 1_260
+        ssi_receives_outside_shelter_support: true
+      spouse: &shelter_spouse
+        age: 45
+        pension_income: 9_600
+      enters_income: &monthly_income_entered
+        <<: *pennsylvania_person
+        ssi_countable_income_monthly: {2026-01: 1_000, 2026-02: 1_000, 2026-03: 1_000, 2026-04: 1_000, 2026-05: 1_000, 2026-06: 1_000, 2026-07: 1_000, 2026-08: 1_000, 2026-09: 1_000, 2026-10: 1_000, 2026-11: 1_000, 2026-12: 1_000}
+    tax_units: &monthly_income_units
+      unit_1: {members: [claimant, spouse]}
+      unit_2: {members: [enters_income]}
+    spm_units: *monthly_income_units
+    families: *monthly_income_units
+    marital_units: *monthly_income_units
+    households:
+      unit_1: {members: [claimant, spouse], state_code: PA, tenant_pays_utilities: false}
+      unit_2: {members: [enters_income], state_code: PA, tenant_pays_utilities: false}
+  output:
+    ssi: [0, 0, 0]
+    pa_ssp: [265.20, 0, 193.20]
+    is_usda_disabled: [false, false, true]
+    snap_excess_medical_expense_deduction: [0, 840]
+
+- name: The same Pennsylvania couple with the entered monthly income first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      enters_income: *monthly_income_entered
+      claimant: *shelter_claimant
+      spouse: *shelter_spouse
+    tax_units: &monthly_income_units_reversed
+      unit_1: {members: [enters_income]}
+      unit_2: {members: [claimant, spouse]}
+    spm_units: *monthly_income_units_reversed
+    families: *monthly_income_units_reversed
+    marital_units: *monthly_income_units_reversed
+    households:
+      unit_1: {members: [enters_income], state_code: PA, tenant_pays_utilities: false}
+      unit_2: {members: [claimant, spouse], state_code: PA, tenant_pays_utilities: false}
+  output:
+    ssi: [0, 0, 0]
+    pa_ssp: [193.20, 265.20, 0]
+    is_usda_disabled: [true, false, false]
+    snap_excess_medical_expense_deduction: [840, 0]
+
+# With an application both get the supplement, the first beside its cent of SSI. Each
+# has all of the medical costs above $35 deducted, 12 * ($250 - $35) = $2,580.
+- name: Massachusetts pensions on both sides of the federal limit with an application for SSI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      one_cent_of_ssi:
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 12_167.88  # 12 * $1,013.99
+        other_medical_expenses: 3_000
+      no_ssi:
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 12_168  # 12 * $1,014
+        other_medical_expenses: 3_000
+    tax_units: *massachusetts_units
+    spm_units: *massachusetts_units
+    families: *massachusetts_units
+    marital_units: *massachusetts_units
+    households:
+      unit_1: {members: [one_cent_of_ssi], state_code: MA}
+      unit_2: {members: [no_ssi], state_code: MA}
+  output:
+    ma_state_supplement: [1_372.68, 1_372.68]
+    is_usda_disabled: [true, true]
+    snap_excess_medical_expense_deduction: [2_580, 2_580]
