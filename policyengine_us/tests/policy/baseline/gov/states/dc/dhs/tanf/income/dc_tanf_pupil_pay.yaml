@@ -63,7 +63,8 @@
     households:
       home: {members: [parent, child], state_code: DC}
   output:
-    dc_power: 108.0000 # 12 * ($629 - ($780 - $160))
+    # $629 - ($780 - $160) = $9 a month, below $10 (§ 4-205.51), so nothing is paid.
+    dc_power: 0.0000
 
 - name: POWER applicant with an eligible secondary pupil aged 18
   period: 2026
@@ -103,8 +104,9 @@
       second: {members: [c, d], state_code: DC}
       third: {members: [e, f], state_code: DC}
   output:
-    # 15 hours gives 12 * $629. At 30 or without hours, 12 * ($629 - $620).
-    dc_power: [7548.0000, 108.0000, 108.0000]
+    # At 15 hours, 12 * $629 = $7,548. At 30 or with hours unknown,
+    # $629 - ($780 - $160) = $9 a month, below $10 (§ 4-205.51), so neither is paid.
+    dc_power: [7548.0000, 0.0000, 0.0000]
 
 - name: Teen parent heading her own POWER case
   period: 2026
@@ -127,7 +129,9 @@
     households:
       home: {members: [mother, baby], state_code: DC}
   output:
-    dc_power: 108.0000 # Her own pay counts, 12 * ($629 - ($780 - $160))
+    # Her own pay counts. $629 - ($780 - $160) = $9 a month,
+    # below $10 (§ 4-205.51), so nothing is paid.
+    dc_power: 0.0000
 
 - name: Dependent teen parent in her mother's POWER case
   period: 2026
@@ -168,8 +172,9 @@
       second: {members: [c, d], state_code: DC}
       third: {members: [e, f], state_code: DC}
   output:
-    # Each pupil gets 12 * $629. The leaver gets 12 * ($629 - $620).
-    dc_power: [7548.0000, 108.0000, 7548.0000]
+    # Each pupil gets 12 * $629 = $7,548. For the school leaver,
+    # $629 - ($780 - $160) = $9 a month, below $10 (§ 4-205.51), so nothing is paid.
+    dc_power: [7548.0000, 0.0000, 7548.0000]
 
 - name: Explicit full-time pupil and school leaver before a default pupil
   period: 2026
@@ -194,8 +199,9 @@
       second: {members: [c, d], state_code: DC}
       third: {members: [a, b], state_code: DC}
   output:
-    # Reversing order preserves 12 * $629 and 12 * ($629 - $620).
-    dc_power: [7548.0000, 108.0000, 7548.0000]
+    # In reverse order each pupil still gets 12 * $629 = $7,548. For the leaver,
+    # $629 - ($780 - $160) = $9 a month, below $10 (§ 4-205.51), so nothing is paid.
+    dc_power: [7548.0000, 0.0000, 7548.0000]
 
 - name: Website defaults leave school attendance unspecified
   period: 2026
@@ -227,3 +233,19 @@
   output:
     dc_gac_monthly_wages: [0.0000, 9360.0000] # 12 * $780
     dc_gac_earned_income_after_disregard_person: [0.0000, 0.0000] # 12 * ($780 - $780)
+
+- name: POWER applicant whose child left school and earns $700 a month
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, is_parent: true, is_incapable_of_self_care: true}
+      child: {age: 16, is_tax_unit_dependent: true, employment_income: 8400, is_in_k12_school: false}
+    tax_units:
+      return: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: DC}
+  output:
+    # $8,400 / 12 = $700 a month. $629 - ($700 - $160) = $89, above $10.
+    dc_power: 1068.0000 # 12 * $89

@@ -812,8 +812,10 @@
       unit2: {members: [adult2, child2], state_code: DC}
       unit3: {members: [adult3, child3], state_code: DC}
   output:
-    # $504 less $400, $503, $504 or $505 a month.
-    dc_gac: [1_248, 12, 0, 0]
+    # 12 * ($504 - $400) = $1,248. The second grant is $504 - $503 = $1
+    # a month, below $10 (§ 4-205.51), so nothing is paid. Pensions of
+    # $504 and $505 leave no grant.
+    dc_gac: [1_248, 0, 0, 0]
 
 - name: A child's disability pension beside another unrelated child counts only for siblings
   # Only siblings share a unit (ESA Policy Manual, PDF page 93). In the first home
