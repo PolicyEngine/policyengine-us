@@ -1,0 +1,271 @@
+- name: A dependent parent named by the infant pays the family bill
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &linked
+    people: &parents
+      head: &worker
+        age: 28
+        person_id: 1
+        weekly_hours_worked: 20
+        employment_income: 24_000
+      payer: &dependent
+        age: 26
+        person_id: 2
+        weekly_hours_worked: 20
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 12_000
+      infant: &linked_child
+        age: 1
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+    tax_units:
+      return1: &unit {members: [head, payer, infant]}
+    spm_units:
+      linked: &family {<<: *unit, tanf: 0}
+    households:
+      home: &home {<<: *unit, state_code: SC, sc_ccap_geography: URBAN}
+  output:
+    # Urban Level C, no fee. min($12,000, $213 x 52) = $11,076.
+    sc_ccap: 11_076.0000
+
+- name: An adult dependent with no link to the infant reports a personal charge
+  period: 2026
+  input:
+    <<: *linked
+    people:
+      <<: *parents
+      infant: {<<: *linked_child, parent_2_id: 0}
+  output:
+    # The adult has no covered care and the infant has no bill.
+    sc_ccap: 0.0000
+
+- name: A linked parent pays beside a family with an unlinked dependent
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &parent_pair
+    people:
+      <<: *parents
+      adult: *worker
+      other: *dependent
+      baby: {<<: *linked_child, parent_2_id: 0}
+    tax_units:
+      return1: *unit
+      return2: &unit2 {members: [adult, other, baby]}
+    spm_units:
+      linked: *family
+      separate: &separate {<<: *unit2, tanf: 0}
+    households:
+      home: *home
+      other_home: {<<: *home, members: [adult, other, baby]}
+  output:
+    sc_ccap: [11_076.0000, 0.0000]
+
+- name: The unrelated dependent's charge comes before the linked parent's bill
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *parent_pair
+    spm_units:
+      separate: *separate
+      linked: *family
+  output:
+    sc_ccap: [0.0000, 11_076.0000]
+
+- name: A parent repeats the $6,000 total for only the ten-hour pupil
+  period: 2026
+  input: &assigned
+    people: &siblings
+      parent: &paying {<<: *worker, pre_subsidy_childcare_expenses: 6_000}
+      young: &off
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        shares_childcare_bill: false
+      pupil: &on
+        age: 8
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 10
+        shares_childcare_bill: true
+    tax_units:
+      first: &three {members: [parent, young, pupil]}
+    spm_units:
+      assigned: &bill
+        <<: *three
+        tanf: 0
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+    households:
+      first: &urban {<<: *home, members: [parent, young, pupil]}
+  output:
+    # The infant owes $0. The pupil's 10 hours fall below 15, so $0 of
+    # the single $6,000 bill qualifies.
+    sc_ccap: 0.0000
+
+- name: Two siblings without sharing entries split $6,000 by hours
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *assigned
+    people:
+      parent: *paying
+      young: &full {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+      pupil: &short {age: 8, is_tax_unit_dependent: true, childcare_hours_per_week: 10}
+  output:
+    # Only the infant qualifies. $6,000 x 40 / (40 + 10) = $4,800.
+    sc_ccap: 4_800.0000
+
+- name: A pupil's assigned bill leaves another family's hourly split intact
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &bill_pair
+    people:
+      <<: *siblings
+      adult: *paying
+      baby: *full
+      student: *short
+    tax_units:
+      first: *three
+      second: &second {members: [adult, baby, student]}
+    spm_units:
+      assigned: *bill
+      split: &split {<<: *bill, members: [adult, baby, student]}
+    households:
+      first: *urban
+      second: {<<: *home, members: [adult, baby, student]}
+  output:
+    sc_ccap: [0.0000, 4_800.0000]
+
+- name: Siblings sharing by hours come before a pupil with the entire bill
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *bill_pair
+    spm_units:
+      split: *split
+      assigned: *bill
+  output:
+    sc_ccap: [4_800.0000, 0.0000]
+
+- name: A parent earning $8,000 reports TANF receipt for ten-hour care in 2023
+  period: 2023
+  absolute_error_margin: 0.001
+  input: &receipt_home
+    people: &low_income
+      parent: &low {<<: *worker, employment_income: 8_000}
+      child: &half {<<: *full, childcare_hours_per_week: 10}
+    tax_units:
+      first: &two {members: [parent, child]}
+    spm_units:
+      first: &receipt
+        <<: *two
+        receives_tanf: true
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      first: &small {<<: *home, members: [parent, child]}
+  output:
+    # TANF permits ten hours and waives the fee. $140 x 52 = $7,280.
+    sc_ccap: 7_280.0000
+    sc_ccap_copay: 0.0000
+
+- name: A family denying enrollment despite reported receipt has ten hours
+  period: 2023
+  input:
+    <<: *receipt_home
+    spm_units:
+      first: {<<: *receipt, is_tanf_enrolled: false}
+  output:
+    # Without enrollment, ten hours fall short of the 15-hour minimum.
+    sc_ccap: 0.0000
+
+- name: Reported receipt waives the fee beside a family denying enrollment
+  period: 2023
+  absolute_error_margin: 0.001
+  input: &receipt_pair
+    people:
+      <<: *low_income
+      adult: *low
+      baby: *half
+    tax_units:
+      first: *two
+      second: {members: [adult, baby]}
+    spm_units:
+      first: *receipt
+      second: &denied {<<: *receipt, members: [adult, baby], is_tanf_enrolled: false}
+    households:
+      first: *small
+      second: {<<: *small, members: [adult, baby]}
+  output:
+    # No $8,000 x 2% = $160 fee applies to the recipient.
+    sc_ccap: [7_280.0000, 0.0000]
+    sc_ccap_copay: [0.0000, 0.0000]
+
+- name: A denial comes before another family's reported TANF receipt
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    <<: *receipt_pair
+    spm_units:
+      second: *denied
+      first: *receipt
+  output:
+    sc_ccap: [0.0000, 7_280.0000]
+    sc_ccap_copay: [0.0000, 0.0000]
+
+- name: Only the second child with ten hours shares a $10,000 family total
+  period: 2026
+  input: &total
+    <<: *assigned
+    people:
+      parent: *worker
+      young: *off
+      pupil: *on
+    spm_units:
+      assigned: &large {<<: *bill, spm_unit_pre_subsidy_childcare_expenses: 10_000}
+  output:
+    # The 40-hour child has no share. The only charge is for 10 < 15
+    # hours, so none of the $10,000 is covered.
+    sc_ccap: 0.0000
+
+- name: A $10,000 total without assignments covers the infant's hourly share
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *total
+    people:
+      parent: *worker
+      young: *full
+      pupil: *short
+  output:
+    # $10,000 x 40 / 50 = $8,000, below the $11,076 cap.
+    sc_ccap: 8_000.0000
+
+- name: Only the first family assigns its $10,000 total to the pupil
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &total_pair
+    <<: *bill_pair
+    people:
+      parent: *worker
+      young: *off
+      pupil: *on
+      adult: *worker
+      baby: *full
+      student: *short
+    spm_units:
+      assigned: *large
+      split: &pooled {<<: *split, spm_unit_pre_subsidy_childcare_expenses: 10_000}
+  output:
+    sc_ccap: [0.0000, 8_000.0000]
+
+- name: Only the second family assigns its $10,000 total to the pupil
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *total_pair
+    spm_units:
+      split: *pooled
+      assigned: *large
+  output:
+    sc_ccap: [8_000.0000, 0.0000]
