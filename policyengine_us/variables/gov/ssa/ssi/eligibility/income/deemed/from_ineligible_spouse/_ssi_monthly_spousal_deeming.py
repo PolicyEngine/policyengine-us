@@ -149,10 +149,12 @@ def _within_income_limits(person, month, parameters, deemed, active, rate_month=
     own = ssi_countable_income(person, month, parameters, spousal_deemed=0)
     individual_ok = own <= individual
     couple_ok = own + deemed <= couple
-    if de.any():
+    amount = p.states.de.dhss.ssp.amount
+    if de.any() and hasattr(amount, "individual") and hasattr(amount, "couple"):
         individual += de * p.states.de.dhss.ssp.amount.individual
         couple += de * p.states.de.dhss.ssp.amount.couple
-    if dc.any():
+    payment = p.states.dc.dhcf.ossp.payment
+    if dc.any() and hasattr(payment.individual, "NONE") and hasattr(payment.couple, "NONE"):
         arrangement = person("dc_ossp_living_arrangement", month)
         individual += dc * p.states.dc.dhcf.ossp.payment.individual[arrangement]
         couple += dc * p.states.dc.dhcf.ossp.payment.couple[arrangement]
