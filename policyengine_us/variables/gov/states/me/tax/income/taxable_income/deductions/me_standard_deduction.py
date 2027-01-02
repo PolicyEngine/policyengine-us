@@ -28,7 +28,7 @@ class me_standard_deduction(Variable):
         me_amount = (
             p.amount[filing_status] + p.aged_or_blind[filing_status] * aged_blind_count
         )
-        # In 2015 (§ 5124-A) and from 2027 (§ 5124-C), Maine takes the
+        # In 2015 (§ 5124-A), 2020-2024 (§ 5124-C(1-A)), and from 2027 (§ 5124-C(1-D)), Maine takes the
         # federal standard deduction directly. Reading
         # the federal variable carries the rest of IRC Section 63(c): the zero
         # basic deduction for a separate filer whose spouse itemizes
