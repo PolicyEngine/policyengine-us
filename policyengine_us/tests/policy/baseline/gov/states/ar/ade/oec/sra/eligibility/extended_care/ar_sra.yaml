@@ -44,7 +44,8 @@
     households:
       one: &home {members: [parent, pupil], state_code: AR, county_str: PULASKI_COUNTY_AR}
       two: {<<: *home, members: [mother, father, student]}
-  # FSU §5.6.1 extends care through 18. 90,280 x .85 x (.68, .84)
+  # Care through 18 follows FSU §5.6.1 for disability and the 2025–2027
+  # CCDF plan §2.2.1(c) for court supervision. 90,280 x .85 x (.68, .84)
   # gives limits of 52,181.84 and 64,459.92. Statewide full-time rates
   # and CCDF §3.1.1 give 28 x 22 x 12 - .04 x (45,000 or 59,000).
   output: {ar_sra: [5592.0000, 5032.0000]}

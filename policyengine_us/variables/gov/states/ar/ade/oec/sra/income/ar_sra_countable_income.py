@@ -22,7 +22,8 @@ def _raises_child(person, period):
     year = period.this_year
     minor = person("is_child", year)
     # FSU §4.1 asks for the parents of the children who need the care.
-    # FSU §5.6.1 extends care through age 18 for disability or court supervision.
+    # Care through 18 follows FSU §5.6.1 for disability and the 2025–2027
+    # CCDF state plan §2.2.1(c) for court supervision.
     child = person("is_ar_sra_age_eligible", period)
     first, second = co_resident_parent_indices(person, year)
     unlinked_child = child & (first < 0) & (second < 0)
@@ -74,8 +75,9 @@ def sra_smi(spm_unit, period, parameters):
     monthly = spm_unit("hhs_smi", period)
     size = spm_unit("spm_unit_size", year)
     person = spm_unit.members
-    # FSU §5.6.1: an eligible pupil in care through age 18 still counts
-    # in family size even when excluded from the adult tests.
+    # Pupils in care through 18 count even if excluded from adult tests:
+    # FSU §5.6.1 for disability, 2025–2027 CCDF state plan §2.2.1(c)
+    # for court supervision.
     in_care = person("is_ar_sra_child_eligible", period) & (
         sra_attending_days(person, period) > 0
     )

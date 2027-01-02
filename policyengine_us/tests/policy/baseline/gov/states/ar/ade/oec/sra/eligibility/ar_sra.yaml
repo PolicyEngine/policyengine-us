@@ -271,7 +271,8 @@
     people:
       <<: *extended_people
       sibling: {<<: *recipient, is_disabled: false, is_under_court_supervision: true}
-  # Same under-19 rule. 127,000 / 12 exceeds 76,738 / 12.
+  # Court supervision through 18 under the 2025–2027 CCDF plan §2.2.1(c).
+  # 127,000 / 12 exceeds 76,738 / 12.
   output: *over_limit
 
 - <<: *case
