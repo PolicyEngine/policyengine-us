@@ -19,6 +19,27 @@ def snap_savings_limit(spm_unit, period, parameters):
     return where(aged_or_disabled, limit.elderly_disabled, limit.standard)
 
 
+def grant_follows_monthly_pay(spm_unit, year, parameters):
+    """Use the TANF pay decision directly, without asking SNAP about pay."""
+    person = spm_unit.members
+    monthly = person("tanf_counts_pay_by_month", year)
+    if not monthly.any():
+        return np.zeros(spm_unit.count, dtype=bool)
+    paid = (person("employment_income", year) > 0) | (
+        person("total_unemployment_compensation", year) > 0
+    )
+    follows = spm_unit.any(monthly & paid)
+    if _payment_decides(spm_unit, year, {"tanf", "tanf_if_takes_up"}, parameters):
+        return np.zeros_like(follows)
+    return follows
+
+
+def grant_for_month(spm_unit, period):
+    """Monthly state payments after the family's take-up decision."""
+    grants = add(spm_unit, period, ["nj_wfnj", "nm_works", "oh_owf", "ny_tanf"])
+    return grants * spm_unit("takes_up_tanf_if_eligible", period.this_year)
+
+
 def grant_is_known_by_month(spm_unit, period, parameters):
     """Whether TANF cash is Arkansas's calculated grant, which goes by month.
 
@@ -105,6 +126,20 @@ def tanf_cash_this_month(spm_unit, period, parameters):
         # A grant under $10 isn't paid, but the family stays a recipient.
         monthly = pennsylvania & spm_unit("snap_counts_pay_by_month", period.this_year)
         receives = receives & (~monthly | spm_unit("pa_tanf_eligible", period))
+    monthly = grant_follows_monthly_pay(spm_unit, year, parameters)
+    if monthly.any() and not _payment_decides(spm_unit, year, status, parameters):
+        recipient = grant_for_month(spm_unit, period) > 0
+        # Ohio keeps a recipient whose payment is withheld under the minimum.
+        ohio = spm_unit.household("state_code", period) == StateCode.OH
+        if ohio.any() and not has_input_for_period(
+            spm_unit.simulation, "oh_owf", period
+        ):
+            recipient |= (
+                ohio
+                & spm_unit("oh_owf_grant_withheld", period)
+                & spm_unit("takes_up_tanf_if_eligible", year)
+            )
+        receives = receives & (~monthly | recipient)
     by_month = grant_is_known_by_month(spm_unit, period, parameters)
     if not by_month.any():
         return receives

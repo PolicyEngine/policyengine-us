@@ -1,6 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.usda.snap.eligibility._tanf_cash_this_month import (
+    grant_follows_monthly_pay,
+    grant_for_month,
     tanf_income_this_month,
 )
 from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
@@ -42,6 +44,9 @@ def unit_income(spm_unit, period, parameters, source):
         for total in ("tanf", "tanf_if_takes_up")
     ):
         return amount
+    monthly = grant_follows_monthly_pay(spm_unit, year, parameters)
+    if monthly.any():
+        amount = where(monthly, grant_for_month(spm_unit, period), amount)
     takes_up = spm_unit("takes_up_tanf_if_eligible", year)
     for state_total, monthly_grant in MONTHLY_GRANTS.items():
         if has_input_for_period(simulation, state_total, year):

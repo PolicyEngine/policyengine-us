@@ -1,6 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.variables.gov.usda.snap.eligibility._tanf_cash_this_month import (
+    grant_follows_monthly_pay,
+)
 from policyengine_us.variables.gov.usda.snap.income.wa_rca_for_possible_snap_member import (
     left_out_students,
 )
@@ -130,10 +133,17 @@ class snap_counts_pay_by_month(Variable):
             left_out = left_out_students(person, period, parameters)
             counted = ~(spm_unit.project(grant) & left_out)
 
-        # SSI, cash aid and the three-month time limit still use yearly inputs.
-        # Pennsylvania's calculated grants go by the month.
-        # For an NJ parent and child in 2024, missing nine $425 grants would
-        # give $4,818 instead of $4,203, farther off than the yearly $4,065.
+        # A month without pay can have a grant instead. Only relax the
+        # yearly checks when TANF counts the same entered pay as SNAP.
+        monthly = grant_follows_monthly_pay(spm_unit, period, parameters)
+        if monthly.any():
+            other_pay = (wages & (annual_wages > 0)) | (
+                benefits & (annual_benefits > 0)
+            )
+            monthly &= ~spm_unit.any(
+                other_pay & ~person("tanf_counts_pay_by_month", period)
+            )
+        rests |= monthly
         eligible &= ~spm_unit.any(person("is_ssi_aged_blind_disabled", period))
         for month in period.get_subperiods(MONTH):
             # A zero annual grant can hide receipt in low-pay months.
@@ -148,7 +158,7 @@ class snap_counts_pay_by_month(Variable):
                 benefits, unemployment, annual_benefits / MONTHS_IN_YEAR
             )
             adult = counted & (person("age_in_month", month) >= 18)
-            eligible &= spm_unit.sum(adult * pay) > 0
+            eligible &= monthly | (spm_unit.sum(adult * pay) > 0)
         sources = parameters(period).gov.usda.snap.income.sources.unearned_spm_unit
         # Whether a refugee grant is paid to somebody whom SNAP may count is
         # all that matters here. The part that SNAP counts depends on who is
