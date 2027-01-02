@@ -4,6 +4,6 @@ From April 2025, the non-parent allowance applies to a sole relative outside the
 
 When every child names two distinct parents who live elsewhere, a relative on SSI can qualify even with a smaller age gap. In 2026, a relative of 50 raising a child of 6 then gets $5,016 instead of $3,048.
 
-A sole adult on SSI who reports zero own children also qualifies as a relative regardless of age when no parent is identified at home. In 2026, an aunt of 39 raising one, two or three young children gets $5,016, $5,736 or $6,456 a year, respectively. A missing count leaves the age assumption in place.
+A sole adult on SSI who reports zero own children also qualifies as a relative regardless of age when no identified or possible parent lives with the children. The same applies when all adults receive SSI and each reports zero own children. In 2026, an aunt of 39 raising one, two or three young children gets $5,016, $5,736 or $6,456 a year, respectively. A missing count leaves the age assumption in place.
 
-The 275% caregiver income ceiling excludes children receiving SSI on the same timetable. In 2026, an outside aunt earning $4,000 a month with two children, one on SSI all year, gets no aid instead of $5,016.
+The 275% caregiver income ceiling excludes children receiving SSI on the same timetable. In 2026, an outside aunt earning $4,000 a month with two children, one on SSI all year, gets no aid instead of $4,632 on main (or $5,016 without excluding the SSI child from the caregiver ceiling).
