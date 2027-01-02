@@ -694,3 +694,87 @@
     spm_units: {a: {<<: *own_receipt, is_tanf_enrolled: false}, b: *other}
   # Without POC 410 the inactive second parent fails MS 219, 0 x $600.
   output: {nv_ccdp: [0.0000, 0.0000]}
+
+# MS 216.4.3.1, 219 and 450.1. The licensed worker qualifies and the
+# foster pupil attends school through November. $4,800 / 12 = $400.
+# The nonresident IDs leave only the toddler with a vacant parent slot.
+- name: A1 - The idle second parent lives in a separate family and poverty unit
+  keywords: &dated [dated_child_care]
+  period: 2026
+  input: &across
+    <<: *split
+    families: *units
+    people: &counts
+      worker: &carer_ids {<<: *worker, parent_1_id: 10, parent_2_id: 11}
+      teen: &dec_parent {<<: *young, age: 18, monthly_age: *november, parent_1_id: 12, parent_2_id: 13, own_children_in_household: 1}
+      child: &vacancy {<<: *only, pre_subsidy_childcare_expenses: 4_800}
+      partner: &idle_count {<<: *partner, age: 20, parent_1_id: 16, parent_2_id: 17, own_children_in_household: 1}
+  # One child each and only one possible match. Idle parent bars all months.
+  output: {nv_ccdp: [0.0000, 0.0000]}
+
+- name: The foster pupil is named in the second slot beside an idle resident parent
+  keywords: *dated
+  period: 2026
+  input:
+    <<: *across
+    people: {<<: *counts, child: {<<: *vacancy, parent_1_id: 0, parent_2_id: 2}}
+  # MS 219 applies in either slot, 0 x $400.
+  output: {nv_ccdp: [0.0000, 0.0000]}
+
+- name: A2 - The idle second parent files jointly with another adult
+  keywords: *dated
+  period: 2026
+  input: &married_count
+    people:
+      <<: *counts
+      extra: {person_id: 5, age: 25, employment_income: 3_000, parent_1_id: 18, parent_2_id: 19}
+    tax_units: {a: *family, b: {members: [partner, extra]}}
+    spm_units: &five {a: &together {members: [worker, teen, child, partner, extra]}}
+    families: *five
+    households: {h: {<<: *together, state_code: NV, county: CLARK_COUNTY_NV}}
+  # The spouse's work doesn't meet the idle parent's requirement, 0 x $400.
+  output: {nv_ccdp: 0.0000}
+
+- name: A2 - The foster pupil lives with a spouse and the toddler's idle parent
+  keywords: *dated
+  period: 2026
+  input:
+    <<: *married_count
+    tax_units:
+      a: {members: [worker, child]}
+      b: *other
+      c: {members: [teen, extra], cohabitating_spouses: true}
+    marital_units:
+      a: {members: [worker]}
+      b: *other
+      c: {members: [teen, extra]}
+      d: {members: [child]}
+  # The spouse has no unmatched child. The idle parent bars 12 months.
+  output: {nv_ccdp: 0.0000}
+
+- name: A minor second parent reports no school in a separate family
+  keywords: *dated
+  period: 2026
+  input:
+    <<: *across
+    people: {<<: *counts, partner: {<<: *idle_count, age: 16, is_in_k12_school: false}}
+  # No work and an explicit school denial, 0 x $400 under MS 450.1.
+  output: {nv_ccdp: [0.0000, 0.0000]}
+
+- name: The only matching parent works in a separate family
+  keywords: *dated
+  period: 2026
+  input:
+    <<: *across
+    people: {<<: *counts, partner: {<<: *idle_count, employment_income: 3_000}}
+  # School covers the foster pupil for 11 months, 11 x $400 = $4,400.
+  output: {nv_ccdp: [4400.0000, 0.0000]}
+
+- name: A named absent parent leaves no slot for the resident with one child
+  keywords: *dated
+  period: 2026
+  input:
+    <<: *across
+    people: {<<: *counts, child: {<<: *vacancy, parent_2_id: 99}}
+  # An absent parent is outside MS 219, leaving 11 x $400.
+  output: {nv_ccdp: [4400.0000, 0.0000]}
