@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
     has_parent_ids,
     household_member_indices,
@@ -17,8 +18,9 @@ class ut_homeowner_renter_relief_candidate_income(Variable):
     defined_for = StateCode.UT
     documentation = (
         "Parent IDs can identify ancestors of either spouse across returns. "
-        "A flagged parent's children can account for all other residents "
-        "except their own parents. A flag with no resolved filer link keeps its "
+        "A complete count identifies children among residents at least "
+        "12 years younger, excluding the parent's own parents and spouse. "
+        "A flag with no resolved filer link keeps its "
         "household-wide exclusion for other returns. Without a child count "
         "or claimant parent ID, retain the flagged parent's exclusion."
     )
@@ -59,24 +61,20 @@ class ut_homeowner_renter_relief_candidate_income(Variable):
             & (person.marital_unit.min(homes) == person.marital_unit.max(homes))
             & ~person.marital_unit.any(paired_with_parent)
         )
-        # The two resolved slots identify distinct residents. Neither
-        # can be a child of the person who named them as a parent.
-        possible_children = (
-            person.household.nb_persons() - 1 - (parents[0] >= 0) - (parents[1] >= 0)
-        )
-        all_children_known = parent_flag & (
-            person("own_children_in_household", period) == possible_children
-        )
-        # A complete count establishes the same two generations as an ID.
-        # Only the parent's own parents and the parent cannot be children.
-        if np.any(all_children_known):
+        children = person("own_children_in_household", period)
+        if np.any(parent_flag & (children > 0)):
+            age = person("age", period)
+            possible_children = np.zeros(person.count, dtype=int)
             for member in household_member_indices(person):
-                inferred = (
-                    (member >= 0)
-                    & all_children_known[member]
-                    & (member != rows)
-                    & (parents[0][member] != rows)
-                    & (parents[1][member] != rows)
+                possible_children += possible_child(
+                    rows, member, age, marriages, couple, parents
+                )
+            all_children_known = parent_flag & (children == possible_children)
+            # Apply the same restrictions when assigning the children as
+            # when counting them, with the parent and child rows reversed.
+            for member in household_member_indices(person):
+                inferred = all_children_known[member] & possible_child(
+                    member, rows, age, marriages, couple, parents
                 )
                 if np.any(inferred):
                     ancestors.append(where(inferred, member, -1))
@@ -111,6 +109,17 @@ class ut_homeowner_renter_relief_candidate_income(Variable):
             counted = (member >= 0) & (own_filer | ~excluded)
             total = total + income[member] * counted
         return claimant_income(tax_unit, period, entered, total)
+
+
+def possible_child(parent, child, age, marriages, couple, parents):
+    return (
+        (parent >= 0)
+        & (child >= 0)
+        & (age[parent] - age[child] >= PARENT_AGE_GAP)
+        & ~(couple[parent] & (marriages[parent] == marriages[child]))
+        & (parents[0][parent] != child)
+        & (parents[1][parent] != child)
+    )
 
 
 def claimant_income(tax_unit, period, entered, calculated):
