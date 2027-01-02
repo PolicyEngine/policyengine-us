@@ -530,7 +530,7 @@ def earliest_input_year_by_household(simulation):
         stored.add((name, period.start.year))
         later = getattr(simulation.get_holder(name), "_ltss_set_inputs", ())
         if (branch, period) in later:
-            set_later.append(period.start.year)
+            set_later.append((name, period.start.year))
 
     default = (
         getattr(simulation, "_ltss_builder_default_period", None)
@@ -549,6 +549,23 @@ def earliest_input_year_by_household(simulation):
         for group in situation.get("axes") or ()
         for axis in group
     ]
+    if default is None:
+        # The builder used one default for undated entries. Recover it only
+        # when one stored year remains after accounting for explicit dates
+        # and arrays supplied later. Include both names of renamed inputs.
+        unmatched = stored.difference(set_later)
+        undated = set()
+        for _, name, values in inputs:
+            for start, _ in _dated_values({name: values}, name, None):
+                for key in (name, renamed.get(name, name)):
+                    if start is None:
+                        undated.add(key)
+                    else:
+                        unmatched.discard((key, start.year))
+        candidates = {year for key, year in unmatched if key in undated}
+        if len(candidates) == 1:
+            default = candidates.pop()
+
     household_of = households.members_entity_id[:people]
     first = np.full(households.count // cells, np.inf)
     for row, name, values in inputs:
@@ -578,7 +595,7 @@ def earliest_input_year_by_household(simulation):
                     home = household_of[members]
                     first[home] = np.minimum(first[home], year)
 
-    first = np.minimum(first, min(set_later, default=np.inf))
+    first = np.minimum(first, min((year for _, year in set_later), default=np.inf))
     return np.tile(first, cells)[households.members_entity_id]
 
 

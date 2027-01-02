@@ -781,3 +781,23 @@ def test_all_time_entry_does_not_start_income_history():
     assert earliest_input_year(sim) == 2024
     # CMS 2026 single tier one. 12 * (202.90 + 81.20 + 14.50).
     assert history_results(sim)[0, 1:].sum().round(2) == 3_583.2000
+
+
+def test_undated_wages_beside_another_workers_2024_wages_without_defaults():
+    workers = {
+        "dated": {"employment_income": {2024: 125_000}},
+        "undated": {"employment_income": 250_000},
+    }
+
+    def charges(order):
+        sim = history_simulation(order, workers)
+        sim.default_input_period = sim._ltss_builder_default_period = None
+        return history_results(sim)[:, 1:].sum(axis=1)
+
+    # CMS 2026 single. $125,000 is tier one. $250,000 times
+    # (16,685,900 / 346,588) / (18,810,400 / 352,304) is tier four.
+    # 12 * (202.90 + 81.20 + 14.50) and 12 * (202.90 + 446.30 + 83.30).
+    solo = np.array([charges([name])[0] for name in workers])
+    np.testing.assert_allclose(solo, [3_583.2000, 8_790.0000], rtol=0, atol=0.001)
+    for step in (1, -1):
+        np.testing.assert_array_equal(charges(list(workers)[::step]), solo[::step])

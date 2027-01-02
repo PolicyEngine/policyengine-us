@@ -1,0 +1,1 @@
+Keep Medicare's two-year income estimate for undated wages and income charts when another household enters earlier wages. Separate returns sharing a home now use their own input histories. In 2026, the annual Part B premium plus Part D surcharge rises from $2,434.80 to $8,790 for the $250,000 worker and to $9,370.80 for the $920,000 parent in these examples.
