@@ -13,6 +13,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     co_resident_parent_indices,
     group_member_indices,
     has_parent_ids,
+    household_member_indices,
     linked_child_count,
     possible_parent,
 )
@@ -55,11 +56,22 @@ def adults_outside_family(person, period):
     # The parent, or the grown child, of a parent who does so can't be the second
     # parent of a child without ids.
     reporting = parent & reports_child
+    # Without parent IDs, a count identifies the children only when it
+    # accounts for every possible child at home, across all tax returns.
+    possible_children = np.zeros(person.count, dtype=int)
+    for member in household_member_indices(person):
+        possible_children += (member >= 0) & (age - age[member] >= PARENT_AGE_GAP)
+    accounts_for_all = (
+        reporting
+        & ~person.household.any(has_parent_ids(person, year))
+        & (person("own_children_in_household", year) == possible_children)
+    )
     kin = np.zeros(person.count, dtype=bool)
     for member in group_member_indices(spm_unit):
         named = (first[member] == own) | (second[member] == own)
         names = (first == member) | (second == member)
-        kin |= (member >= 0) & reporting[member] & (named | names)
+        counted = accounts_for_all[member] & (age[member] - age >= PARENT_AGE_GAP)
+        kin |= (member >= 0) & reporting[member] & (named | names | counted)
     may_be_parent = np.zeros(person.count, dtype=bool)
     for member in group_member_indices(spm_unit):
         child = (member >= 0) & minor[member]

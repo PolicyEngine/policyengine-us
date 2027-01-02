@@ -1,5 +1,11 @@
 # CAPS/00-5 §5.4. For 2026, the annual bill is below the center cap.
 # January income is annual wages / 12. Fees round down each week.
+# Appendix D weekly fees used below, before multiplying by 52:
+# floor(18,000 * .05 / 52) = 17, floor(24,000 * .05 / 52) = 23
+# for three or floor(24,000 * .07 / 52) = 32 for two.
+# floor(32,000 * .07 / 52) = 43 and floor(42,000 * .07 / 52) = 56.
+# Appendix A: when only March through December qualify, multiply
+# the bill less the annual fee by 10 / 12.
 - name: An 18-year-old dependent is only 14 years older than the child.
   period: 2026
   absolute_error_margin: 0.001
@@ -633,3 +639,112 @@
     ga_caps_family_size: {2026-01: 3}
     ga_caps_countable_income: {2026-01: 5500.0000}
     ga_child_care_subsidies: 0.0000
+
+# CAPS §5.4 and §8.4.1. The count identifies both children only if
+# everyone young enough to be this parent's child is accounted for.
+- name: Own child count matches both children at a 15-year age gap.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &count_home
+    <<: *four
+    people: &count_people
+      parent: &count_parent {<<: *parent, age: 35, own_children_in_household: 2}
+      adult: &practice_child {age: 20, immigration_status: CITIZEN, weekly_hours_worked_before_lsr: 40, sstb_self_employment_income: 96_000}
+      child: *child
+    spm_units:
+      unit: &count_unit {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 9_600}
+  output: &count_pair
+    # Appendix D. 18,000 / 12, weekly floor(18,000 * .05 / 52) = 17.
+    # The grown child's profit is outside. 9,600 - 52 * 17 = 8,716.
+    ga_caps_family_size: {2026-01: 2}
+    ga_caps_countable_income: {2026-01: 1500.0000}
+    ga_child_care_subsidies: 8716.0000
+
+- name: Own child count matches both children at a 16-year gap with farm profit.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *count_home
+    people:
+      <<: *count_people
+      parent: {<<: *count_parent, age: 36}
+      adult: {<<: *practice_child, sstb_self_employment_income: 0, farm_operations_income: 96_000}
+  # Same two people and 9,600 - 52 * 17.
+  output: *count_pair
+
+- name: Own child count cannot identify a grown child at a 14-year gap.
+  period: 2026-01
+  input:
+    <<: *count_home
+    people:
+      <<: *count_people
+      parent: {<<: *count_parent, age: 34}
+  output: &possible_three
+    # Both possible parents and the four-year-old.
+    ga_caps_family_size: 3
+
+- name: Own child count of one leaves two possibilities.
+  period: 2026-01
+  input:
+    <<: *count_home
+    people:
+      <<: *count_people
+      parent: {<<: *count_parent, own_children_in_household: 1}
+  output: *possible_three
+
+- name: Own child count of three exceeds the two possibilities.
+  period: 2026-01
+  input:
+    <<: *count_home
+    people:
+      <<: *count_people
+      parent: {<<: *count_parent, own_children_in_household: 3}
+  output: *possible_three
+
+- name: Own child count of two leaves three possibilities.
+  period: 2026-01
+  input:
+    people:
+      <<: *count_people
+      extra: {age: 19}
+    tax_units:
+      <<: *separate
+      third: {members: [extra]}
+    marital_units:
+      p: *grandma_unit
+      a: *mother_unit
+      c: *child_unit
+      e: {members: [extra]}
+    spm_units:
+      unit: {members: [parent, adult, child, extra]}
+    households:
+      home: {<<: *home, members: [parent, adult, child, extra]}
+  output:
+    # All three adults could be parents of the four-year-old.
+    ga_caps_family_size: 4
+
+- name: Own child count in one home leaves the other home's parent unchanged.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *count_people
+      neighbor: *neighbor
+      little: *little
+    tax_units:
+      <<: *separate
+      third: *second_return
+    marital_units:
+      p: *grandma_unit
+      a: *mother_unit
+      c: *child_unit
+      n: *neighbor_unit
+      l: *little_unit
+    spm_units: {first: *count_unit, second: *other_unit}
+    households: {first: *home, second: *other_home}
+  output:
+    # Each pair earns 18,000 / 12 and pays 52 * 17 = 884 annually.
+    # Subtract 884 from 9,600 and 11,000 respectively.
+    ga_caps_family_size: {2026-01: [2, 2]}
+    ga_caps_countable_income: {2026-01: [1500.0000, 1500.0000]}
+    ga_child_care_subsidies: [8716.0000, 10116.0000]

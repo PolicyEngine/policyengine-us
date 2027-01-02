@@ -244,8 +244,8 @@
 
 # CAPS/00-5, 5.4: the family unit holds the parents and their children of 17
 # or younger. "grandparents shall not be counted as members of the same family
-# unit". The model's family size still counts everybody in the SPM unit except
-# children in foster care.
+# unit". Even when missing links leave a possible second parent in the
+# family size, a separate filer with no child contributes no business profit.
 - name: A grandmother's practice profit is excluded.
   period: 2026-01
   absolute_error_margin: 0.001
