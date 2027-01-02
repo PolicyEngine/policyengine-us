@@ -1,0 +1,9 @@
+description: Massachusetts uses the lowest child income percentage in the family for children with income up to this share of the federal poverty level.
+metadata:
+  unit: /1
+  label: Massachusetts MassHealth income limit for the lowest child premium tier rule
+  reference:
+    - title: 130 CMR 506.011(A)(4) - MassHealth premiums for children
+      href: https://www.law.cornell.edu/regulations/massachusetts/130-CMR-506-011
+values:
+  2021-01-01: 3.0
