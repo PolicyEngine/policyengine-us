@@ -17,5 +17,7 @@ class mi_standard_deduction_tier_two_eligible(Variable):
         p = parameters(period).gov.states.mi.tax.income.deductions.standard.tier_two
 
         older_spouse_birth_year = tax_unit("older_spouse_birth_year", period)
-
-        return p.birth_year.calc(older_spouse_birth_year)
+        older_spouse_age = period.start.year - older_spouse_birth_year
+        return p.birth_year.calc(older_spouse_birth_year) & (
+            older_spouse_age >= p.age_threshold
+        )

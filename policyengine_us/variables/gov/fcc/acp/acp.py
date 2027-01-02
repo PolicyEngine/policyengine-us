@@ -52,9 +52,10 @@ class acp(Variable):
         tribal = spm_unit.household("is_on_tribal_land", period)
         annual_ebb_positive = spm_unit("ebb", period) > 0
         ebb_overridden = has_input_for_period(spm_unit.simulation, "ebb", period)
+        first = spm_unit("acp_first_month", period)
         total = 0
-        for month in period.get_subperiods(MONTH):
-            total = total + monthly_acp_discount(
+        for number, month in enumerate(period.get_subperiods(MONTH), 1):
+            discount = monthly_acp_discount(
                 spm_unit,
                 period,
                 parameters,
@@ -63,4 +64,5 @@ class acp(Variable):
                 annual_ebb_positive,
                 ebb_overridden,
             )
+            total = total + where(first <= number, discount, 0)
         return total

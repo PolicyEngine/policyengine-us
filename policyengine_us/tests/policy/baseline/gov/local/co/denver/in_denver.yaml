@@ -1,0 +1,341 @@
+- name: Denver renter by FIPS
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    county_fips: "08031"
+    age: 70
+    taxable_pension_income: 20_000
+    rent: 12_000
+  output:
+    in_denver: true
+    # 372 + 628 x (30,250 - 20,000) / 30,250, below rent.
+    co_denver_property_tax_relief: 584.7934
+
+- name: Denver renter by county name
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    county: DENVER_COUNTY_CO
+    age: 70
+    taxable_pension_income: 20_000
+    rent: 12_000
+  output:
+    in_denver: true
+    # 372 + 628 x 10,250 / 30,250.
+    co_denver_property_tax_relief: 584.7934
+
+- name: Website supplies Denver county string and blank FIPS
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    county_str: DENVER_COUNTY_CO
+    county_fips: ""
+    age: 70
+    taxable_pension_income: 20_000
+    rent: 12_000
+  output:
+    in_denver: true
+    # 372 + 628 x 10,250 / 30,250.
+    co_denver_property_tax_relief: 584.7934
+
+- name: Denver owner by FIPS
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    county_fips: "08031"
+    age: 70
+    taxable_pension_income: 40_000
+    real_estate_taxes: 3_000
+  output:
+    in_denver: true
+    # 372 + 1,428 x (74,800 - 40,000) / 74,800, below tax paid.
+    co_denver_property_tax_relief: 1_036.3636
+
+- name: Property taxes cap the Denver owner's relief
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    county_fips: "08031"
+    age: 70
+    taxable_pension_income: 20_000
+    real_estate_taxes: 900
+  output:
+    in_denver: true
+    # min(900, 372 + 1,428 x 54,800 / 74,800) = min(900, 1,418.1818).
+    co_denver_property_tax_relief: 900.0000
+
+- name: Denver renter in the last year of dollar rounding
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    county_fips: "08031"
+    age: 70
+    taxable_pension_income: 10_000
+    social_security_retirement: 12_000
+    rent: 6_000
+    real_estate_taxes: 0
+  output:
+    in_denver: true
+    # Exclude Social Security. Round 372 + 628 x 12,820 / 22,820 = 724.80.
+    co_denver_property_tax_relief: 725
+
+- name: Denver owner in the first modeled year
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    county_fips: "08031"
+    age: 70
+    spm_unit_size: 1
+    tax_unit_dependents: 0
+    co_denver_property_tax_relief_income: 52_000
+    real_estate_taxes: 1_000
+    rent: 0
+  output:
+    in_denver: true
+    # Round 372 + 1,428 x 710 / 52,710 = 391.24, below 1,000.
+    co_denver_property_tax_relief: 391
+
+- name: Adams County renter
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    county_fips: "08001"
+    age: 70
+    taxable_pension_income: 20_000
+    rent: 12_000
+  output:
+    in_denver: false
+    # Outside Denver, so no relief.
+    co_denver_property_tax_relief: 0.0000
+
+- name: Colorado alone gives no Denver residence
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    age: 70
+    taxable_pension_income: 20_000
+    rent: 12_000
+  output:
+    in_denver: false
+    # No county entered, so no Denver relief.
+    co_denver_property_tax_relief: 0.0000
+
+- name: Blank Colorado FIPS gives no Denver residence
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    county_fips: ""
+    age: 70
+    taxable_pension_income: 20_000
+    rent: 12_000
+  output:
+    in_denver: false
+    # Empty code gives no Denver relief.
+    co_denver_property_tax_relief: 0.0000
+
+- name: Explicit false overrides Denver FIPS
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    county_fips: "08031"
+    in_denver: false
+    age: 70
+    taxable_pension_income: 20_000
+    rent: 12_000
+  output:
+    in_denver: false
+    # Residence explicitly excluded, so no relief.
+    co_denver_property_tax_relief: 0.0000
+
+- name: Explicit true without a county
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    in_denver: true
+    age: 70
+    taxable_pension_income: 20_000
+    rent: 12_000
+  output:
+    in_denver: true
+    # 372 + 628 x 10,250 / 30,250.
+    co_denver_property_tax_relief: 584.7934
+
+- name: Denver renter below the age threshold
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    county_fips: "08031"
+    age: 40
+    taxable_pension_income: 20_000
+    rent: 12_000
+  output:
+    in_denver: true
+    # 40 < 62 and no disability, so no relief.
+    co_denver_property_tax_relief: 0.0000
+
+- name: Renter at the Denver income limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    county_fips: "08031"
+    age: 70
+    taxable_pension_income: 30_250
+    rent: 12_000
+  output:
+    in_denver: true
+    # 372 + 628 x 0 / 30,250.
+    co_denver_property_tax_relief: 372.0000
+
+- name: Renter one cent above the Denver income limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    county_fips: "08031"
+    age: 70
+    taxable_pension_income: 30_250.01
+    rent: 12_000
+  output:
+    in_denver: true
+    # 30,250.01 > 30,250, so no relief.
+    co_denver_property_tax_relief: 0.0000
+
+- name: Owner at the Denver income limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    county_fips: "08031"
+    age: 70
+    taxable_pension_income: 74_800
+    real_estate_taxes: 3_000
+  output:
+    in_denver: true
+    # 372 + 1,428 x 0 / 74,800.
+    co_denver_property_tax_relief: 372.0000
+
+- name: Owner one cent above the Denver income limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    county_fips: "08031"
+    age: 70
+    taxable_pension_income: 74_800.01
+    real_estate_taxes: 3_000
+  output:
+    in_denver: true
+    # 74,800.01 > 74,800, so no relief.
+    co_denver_property_tax_relief: 0.0000
+
+- name: Denver then Adams by county name
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, taxable_pension_income: 20_000, rent: 12_000}
+      b: {age: 70, taxable_pension_income: 20_000, rent: 12_000}
+    spm_units:
+      first: {members: [a]}
+      second: {members: [b]}
+    tax_units:
+      first: {members: [a]}
+      second: {members: [b]}
+    households:
+      first: {members: [a], state_code: CO, county: DENVER_COUNTY_CO}
+      second: {members: [b], state_code: CO, county: ADAMS_COUNTY_CO}
+  output:
+    in_denver: [true, false]
+    # Denver gets 372 + 628 x 10,250 / 30,250. Adams gets zero.
+    co_denver_property_tax_relief: [584.7934, 0.0000]
+
+- name: Adams then Denver by county name
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, taxable_pension_income: 20_000, rent: 12_000}
+      b: {age: 70, taxable_pension_income: 20_000, rent: 12_000}
+    spm_units:
+      first: {members: [a]}
+      second: {members: [b]}
+    tax_units:
+      first: {members: [a]}
+      second: {members: [b]}
+    households:
+      first: {members: [a], state_code: CO, county: ADAMS_COUNTY_CO}
+      second: {members: [b], state_code: CO, county: DENVER_COUNTY_CO}
+  output:
+    in_denver: [false, true]
+    # Adams gets zero. Denver gets 372 + 628 x 10,250 / 30,250.
+    co_denver_property_tax_relief: [0.0000, 584.7934]
+
+- name: Denver FIPS then Adams county name
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, taxable_pension_income: 20_000, rent: 12_000}
+      b: {age: 70, taxable_pension_income: 20_000, rent: 12_000}
+    spm_units:
+      first: {members: [a]}
+      second: {members: [b]}
+    tax_units:
+      first: {members: [a]}
+      second: {members: [b]}
+    households:
+      first: {members: [a], state_code: CO, county_fips: "08031"}
+      second: {members: [b], state_code: CO, county: ADAMS_COUNTY_CO}
+  output:
+    in_denver: [true, false]
+    # Denver gets 372 + 628 x 10,250 / 30,250. Adams gets zero.
+    co_denver_property_tax_relief: [584.7934, 0.0000]
+
+- name: Adams county name then Denver FIPS
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 70, taxable_pension_income: 20_000, rent: 12_000}
+      b: {age: 70, taxable_pension_income: 20_000, rent: 12_000}
+    spm_units:
+      first: {members: [a]}
+      second: {members: [b]}
+    tax_units:
+      first: {members: [a]}
+      second: {members: [b]}
+    households:
+      first: {members: [a], state_code: CO, county: ADAMS_COUNTY_CO}
+      second: {members: [b], state_code: CO, county_fips: "08031"}
+  output:
+    in_denver: [false, true]
+    # Adams gets zero. Denver gets 372 + 628 x 10,250 / 30,250.
+    co_denver_property_tax_relief: [0.0000, 584.7934]
+
+- name: Denver FIPS before the program is modeled
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    county_fips: "08031"
+    age: 70
+    taxable_pension_income: 20_000
+    rent: 12_000
+  output:
+    in_denver: false
+    # 2022 precedes 2023, so the default stays false and relief is zero.
+    co_denver_property_tax_relief: 0.0000

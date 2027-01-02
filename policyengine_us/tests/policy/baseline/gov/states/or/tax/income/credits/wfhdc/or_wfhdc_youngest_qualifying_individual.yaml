@@ -1,0 +1,291 @@
+# ORS 315.264(2) and 2025 Schedule OR-WFHDC instructions, pp. 1-2.
+- name: Both parent and qualifying teenager have disabilities
+  period: 2025
+  input: &teen_home
+    people: &teen_family
+      parent: &parent
+        age: 45
+        employment_income: 20_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        is_disabled: true
+      teen: &teen
+        age: 14
+        employment_income: 0
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+        is_disabled: true
+        is_incapable_of_self_care: true
+    tax_units:
+      first: &first
+        members: [parent, teen]
+        tax_unit_childcare_expenses: 6_000
+    households:
+      one: &one
+        members: [parent, teen]
+        state_code: OR
+  # $20,000 / $21,150 = 94.6% of FPG. Teen rate 70% x $6,000 = $4,200.
+  output: &teen_credit
+    or_wfhdc_eligibility_category: [DISABLED_TEENS]
+    or_cdcc_relevant_expenses: 6_000.0000
+    or_working_family_household_and_dependent_care_credit: 4_200.0000
+
+- name: An unqualified teenager does not set the rate for adult care
+  period: 2025
+  input: &adult_home
+    people: &adult_family
+      worker: &worker
+        age: 52
+        employment_income: 25_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      adult: &adult
+        <<: *teen
+        age: 30
+        pre_subsidy_care_expenses: 12_000
+      child: &child
+        age: 14
+        employment_income: 0
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+    tax_units:
+      second: &second
+        members: [worker, adult, child]
+    households:
+      two: &two
+        members: [worker, adult, child]
+        state_code: OR
+  # $25,000 / $26,650 = 93.8% of FPG. Adult rate 55% x $12,000 = $6,600.
+  output: &adult_credit
+    or_wfhdc_eligibility_category: [DISABLED_ADULTS]
+    or_cdcc_relevant_expenses: 12_000.0000
+    or_working_family_household_and_dependent_care_credit: 6_600.0000
+
+- name: A spouse without wages does not change the adult column
+  period: 2025
+  input:
+    people:
+      worker: *worker
+      adult: *adult
+      spouse: &spouse
+        age: 50
+        employment_income: 0
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+        is_tax_unit_dependent: false
+    tax_units:
+      unit: {members: [worker, adult, spouse], filing_status: JOINT}
+    households:
+      home: {members: [worker, adult, spouse], state_code: OR}
+  # Only age 30 qualifies, so the 18+ column applies.
+  output:
+    or_wfhdc_eligibility_category: [DISABLED_ADULTS]
+
+- name: A dependent aged 20 without a disability does not set the column
+  period: 2025
+  input:
+    <<: *adult_home
+    people:
+      <<: *adult_family
+      child: {<<: *child, age: 20}
+  # Only age 30 qualifies, so the 18+ column applies.
+  output:
+    or_wfhdc_eligibility_category: [DISABLED_ADULTS]
+
+- name: Both spouses have disabilities and the younger needs care
+  period: 2025
+  input:
+    people:
+      parent: {<<: *parent, age: 50}
+      spouse:
+        <<: *spouse
+        age: 48
+        employment_income: 10_000
+        is_disabled: true
+        is_incapable_of_self_care: true
+        pre_subsidy_care_expenses: 8_000
+    tax_units:
+      unit: {members: [parent, spouse], filing_status: JOINT}
+    households:
+      home: {members: [parent, spouse], state_code: OR}
+  # $30,000 / $21,150 = 141.8% of FPG. 33% x $8,000 = $2,640.
+  output:
+    or_wfhdc_eligibility_category: [DISABLED_ADULTS]
+    or_cdcc_relevant_expenses: 8_000.0000
+    or_working_family_household_and_dependent_care_credit: 2_640.0000
+
+- name: Inability to care for oneself alone qualifies a teenager
+  period: 2025
+  input:
+    <<: *teen_home
+    people:
+      parent: &healthy_parent {<<: *worker, age: 45, employment_income: 20_000}
+      teen: {<<: *child, is_incapable_of_self_care: true}
+  # At 94.6% of FPG, 70% x $6,000 = $4,200.
+  output: *teen_credit
+
+- name: Age 17 still uses the teen rate
+  period: 2025
+  input:
+    <<: *teen_home
+    people: {parent: *parent, teen: {<<: *teen, age: 17}}
+  # 70% x $6,000 = $4,200.
+  output: *teen_credit
+
+- name: Age 18 uses the adult rate
+  period: 2025
+  input:
+    <<: *teen_home
+    people: {parent: *parent, teen: {<<: *teen, age: 18}}
+  # 55% x $6,000 = $3,300.
+  output:
+    or_wfhdc_eligibility_category: [DISABLED_ADULTS]
+    or_cdcc_relevant_expenses: 6_000.0000
+    or_working_family_household_and_dependent_care_credit: 3_300.0000
+
+- name: Age 12 qualifies without a disability
+  period: 2025
+  input:
+    <<: *teen_home
+    people: {parent: *parent, teen: {<<: *child, age: 12}}
+  # 70% x $6,000 = $4,200.
+  output:
+    <<: *teen_credit
+    or_wfhdc_eligibility_category: [OLD]
+
+- name: A child aged 13 may have been 12 on January 1
+  period: 2025
+  input:
+    <<: *adult_home
+    people:
+      <<: *adult_family
+      child: {<<: *child, age: 13}
+  # The two age bands share the rate of 70% x $12,000 = $8,400.
+  output: &higher_credit
+    or_wfhdc_eligibility_category: [DISABLED_TEENS]
+    or_cdcc_relevant_expenses: 12_000.0000
+    or_working_family_household_and_dependent_care_credit: 8_400.0000
+
+- name: Teen care and adult care on separate returns
+  period: 2025
+  input:
+    people: {<<: [*teen_family, *adult_family]}
+    tax_units: {first: *first, second: *second}
+    households: {one: *one, two: *two}
+  # 70% x $6,000 = $4,200 and 55% x $12,000 = $6,600.
+  output:
+    or_wfhdc_eligibility_category: [DISABLED_TEENS, DISABLED_ADULTS]
+    or_cdcc_relevant_expenses: [6_000.0000, 12_000.0000]
+    or_working_family_household_and_dependent_care_credit: [4_200.0000, 6_600.0000]
+
+- name: Adult care and teen care in reverse order
+  period: 2025
+  input:
+    people: {<<: [*adult_family, *teen_family]}
+    tax_units: {second: *second, first: *first}
+    households: {two: *two, one: *one}
+  # 55% x $12,000 = $6,600 and 70% x $6,000 = $4,200.
+  output:
+    or_wfhdc_eligibility_category: [DISABLED_ADULTS, DISABLED_TEENS]
+    or_cdcc_relevant_expenses: [12_000.0000, 6_000.0000]
+    or_working_family_household_and_dependent_care_credit: [6_600.0000, 4_200.0000]
+
+- name: Teen care with a parent without a disability
+  period: 2025
+  input:
+    <<: *teen_home
+    people: {parent: *healthy_parent, teen: *teen}
+  # 70% x $6,000 = $4,200.
+  output: *teen_credit
+
+- name: Both the teenager and the adult need care
+  period: 2025
+  input:
+    <<: *adult_home
+    people: {<<: *adult_family, child: *teen}
+  # Age 14 sets the rate of 70% x $12,000 = $8,400.
+  output: *higher_credit
+
+- name: Teen disability reported without a self-care entry
+  period: 2025
+  input:
+    <<: *adult_home
+    people:
+      <<: *adult_family
+      child: &disabled_child {<<: *child, is_disabled: true}
+  # Preserve the teen rate of 70% x $12,000 = $8,400.
+  output: *higher_credit
+
+- name: False for inability to care for oneself may represent a blank
+  period: 2025
+  input:
+    <<: *adult_home
+    people:
+      <<: *adult_family
+      child: {<<: *disabled_child, is_incapable_of_self_care: false}
+  # Preserve 70% x $12,000 = $8,400. Confirmed self-care would mean 55% x $12,000 = $6,600.
+  output: *higher_credit
+
+- name: Child aged eight and adult both receive care
+  period: 2025
+  input:
+    <<: *adult_home
+    people: {<<: *adult_family, child: {<<: *child, age: 8}}
+    tax_units:
+      second: {<<: *second, tax_unit_childcare_expenses: 6_000}
+  # Two qualify, so 70% x ($12,000 + $6,000) = $12,600.
+  output:
+    or_wfhdc_eligibility_category: [OLD]
+    or_cdcc_relevant_expenses: 18_000.0000
+    or_working_family_household_and_dependent_care_credit: 12_600.0000
+
+- name: Adult care without another dependent
+  period: 2025
+  input:
+    people: {worker: *worker, adult: *adult}
+    tax_units:
+      unit: {members: [worker, adult]}
+    households:
+      home: {members: [worker, adult], state_code: OR}
+  # $25,000 / $21,150 = 118.2% of FPG. 50% x $12,000 = $6,000.
+  output:
+    <<: *adult_credit
+    or_working_family_household_and_dependent_care_credit: 6_000.0000
+
+- name: Four-year-old sets the rate alongside a qualifying teenager
+  period: 2025
+  input:
+    people: {<<: *teen_family, child: {<<: *child, age: 4}}
+    tax_units:
+      first: {<<: *first, members: [parent, teen, child]}
+    households:
+      one: {members: [parent, teen, child], state_code: OR}
+  # $20,000 / $26,650 = 75.0% of FPG. 63% x $6,000 = $3,780.
+  output:
+    or_wfhdc_eligibility_category: [YOUNG]
+    or_cdcc_relevant_expenses: 6_000.0000
+    or_working_family_household_and_dependent_care_credit: 3_780.0000
+
+- name: Disability alone sets the Oregon column but the federal count is zero
+  period: 2025
+  input:
+    <<: *teen_home
+    people: {parent: *parent, teen: *disabled_child}
+  # Federal cap is 0 x $12,000 = $0. 70% x $0 = $0.
+  output:
+    or_wfhdc_eligibility_category: [DISABLED_TEENS]
+    or_cdcc_relevant_expenses: 0.0000
+    or_working_family_household_and_dependent_care_credit: 0.0000
+
+- name: Preserve the year before ORS 315.264 took effect
+  period: 2015
+  input: *teen_home
+  # No applicable column before 2016, so 0% x $6,000 = $0.
+  output:
+    or_wfhdc_eligibility_category: [NONE]
+    or_cdcc_relevant_expenses: 6_000.0000
+    or_working_family_household_and_dependent_care_credit: 0.0000

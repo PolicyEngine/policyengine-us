@@ -58,8 +58,16 @@ class ca_capi_countable_income(Variable):
                 person, period, parameters, recipients=recipients
             )
 
+        # CAPI pays people who can't get SSI, so SSI's $30 limit doesn't apply.
+        in_kind_support = person(
+            "ssi_in_kind_support_and_maintenance_monthly_before_combined_limit", period
+        )
         countable = ssi_countable_income(
-            person, period, parameters, parent_deemed=parent_deemed
+            person,
+            period,
+            parameters,
+            parent_deemed=parent_deemed,
+            in_kind_support=in_kind_support,
         )
         # The general and the earned income exclusion apply once to the couple,
         # and so does the student exclusion if both are eligible spouses.
@@ -71,8 +79,9 @@ class ca_capi_countable_income(Variable):
             p.amount.couple * p.income.ism.pmv_fbr_fraction
             + p.income.exclusions.general
         )
-        support = person("ssi_in_kind_support_and_maintenance_monthly", period)
-        couple_support = min_(_ssi_couple_total(person, period.this_year, support), cap)
+        couple_support = min_(
+            _ssi_couple_total(person, period.this_year, in_kind_support), cap
+        )
         student_exclusion = ca_capi_student_exclusion(
             person, period, parameters, ca_capi_eligible_couple
         )

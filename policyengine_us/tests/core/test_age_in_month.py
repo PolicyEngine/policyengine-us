@@ -286,6 +286,7 @@ DIRECT_MONTHLY_AGE_READS = {
     "household/demographic/age/age_in_month.py": 1,
     "gov/hhs/medicaid/eligibility/long_term_care/financial/"
     "medicaid_ltss_financial_pathway.py": 6,
+    "gov/states/wa/dshs/tanf/eligibility/wa_tanf_income_eligible.py": 1,
 }
 
 

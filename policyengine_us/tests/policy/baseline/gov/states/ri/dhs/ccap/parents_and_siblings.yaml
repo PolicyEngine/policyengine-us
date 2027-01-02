@@ -17,8 +17,8 @@
       family: {members: [parent, child, grandmother], spm_unit_pre_subsidy_childcare_expenses: 12_272}
     households: &home
       home: {members: [parent, child, grandmother], state_code: RI}
-  # The parent alone exceeds 261% of $21,640, $56,480.40. The model counts
-  # $80,000 against 261% of $27,320, $71,305.20.
+  # The grandmother is outside the family. $58,000 exceeds 261% of $21,640,
+  # $56,480.40.
   output: {ri_ccap: 0}
 
 - name: The parent's own licensed job raises the limit

@@ -2,6 +2,11 @@
 
 import numpy as np
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    entered_values,
+    reported,
+)
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import in_k12_school
 
 ANNUAL_CENTS = 1200
 
@@ -12,22 +17,12 @@ def cents(amount):
 
 def entered(entity, name, period):
     """Keep sparse inputs local when Core fills the rest of an array with zeros."""
-    sim = entity.simulation
-    if not has_input_for_period(sim, name, period):
+    if not has_input_for_period(entity.simulation, name, period):
         return False
     values = entity(name, period)
-    rows = (getattr(sim, "situation_input", None) or {}).get(entity.entity.plural, {})
-    if rows:
-
-        def supplied(row):
-            value = row.get(name)
-            if isinstance(value, dict):
-                return str(period) in value
-            return value is not None
-
-        explicit = np.array([supplied(row) for row in rows.values()])
-        if explicit.size == values.size:
-            return explicit | (values != 0)
+    rows = entered_values(entity, name, period)
+    if rows is not None:
+        return np.array([row is not None for row in rows]) | (values != 0)
     # Array-only inputs do not distinguish omitted rows from explicit zero.
     return (values != 0) | (values.size == 1)
 
@@ -42,9 +37,53 @@ def gross(person, period, sources, name):
     return np.where(person("ct_tfa_member", period), total, 0)
 
 
+def child_in_school(person, period):
+    year = period.this_year
+    student = (
+        in_k12_school(person, period)
+        | person("is_in_secondary_school", year)
+        | person("is_full_time_student", year)
+    )
+    child = person("ct_tfa_child", period)
+    # A young parent's pay still counts if no adult lives in the unit.
+    return child & student & person.spm_unit.any(~child)
+
+
+def student_child(person, period):
+    """CGS § 17b-80(b) disregards what a child who is a student earns."""
+    # Core takes 40 for a blank age of last year. Then this year's decides.
+    later = period.offset(1, "year")
+    blank = reported(person, "age", later.this_year)
+    blank &= ~reported(person, "age", period.this_year)
+    student = child_in_school(person, period)
+    if np.any(blank):
+        student = np.where(blank, child_in_school(person, later), student)
+    return student
+
+
 def earnings(person, period, parameters):
     sources = parameters(period).gov.hhs.tanf.cash.income.sources.earned
-    return gross(person, period, sources, "tanf_gross_earned_income")
+    total = gross(person, period, sources, "tanf_gross_earned_income")
+    return np.where(student_child(person, period), 0, total)
+
+
+def documented_earnings(unit, period, parameters, earned):
+    """Every counted earner must have a record for this particular month."""
+    person = unit.members
+    name = "tanf_gross_earned_income"
+    by_month = entered_values(person, name, period)
+    by_year = entered_values(person, name, period.this_year)
+    # Arrays don't show which months were entered, so they document nothing.
+    if by_month is None or not has_input_for_period(person.simulation, name, period):
+        return np.zeros(unit.count, dtype=bool)
+    dated = np.array(
+        [month is not None and year is None for month, year in zip(by_month, by_year)]
+    )
+    worker = earned != 0
+    for source in parameters(period).gov.hhs.tanf.cash.income.sources.earned:
+        worker |= person(source, period.this_year) != 0
+    counted = worker & person("ct_tfa_member", period) & ~student_child(person, period)
+    return unit.any(counted & dated) & ~unit.any(counted & ~dated)
 
 
 def applicant_earnings(person, period, parameters):

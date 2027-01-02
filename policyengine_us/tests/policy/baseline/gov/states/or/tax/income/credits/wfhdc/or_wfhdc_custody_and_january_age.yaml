@@ -1,0 +1,245 @@
+# ORS 315.264(2), Publication OR-WFHDC-TB ("As of January 1 of the tax year")
+# and 2025 Schedule OR-WFHDC instructions, pp. 1-2.
+- name: A child released to the other parent still sets the custodial parent's rate
+  period: 2025
+  input: &released_home
+    people: &released_family
+      custodial: &custodial
+        age: 35
+        employment_income: 25_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      toddler: &toddler
+        age: 2
+        employment_income: 0
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: true
+      pupil: &pupil
+        age: 8
+        employment_income: 0
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+    tax_units:
+      released: &released
+        members: [custodial, toddler, pupil]
+        tax_unit_childcare_expenses: 12_000
+    households:
+      home_1: &home_1
+        members: [custodial, toddler, pupil]
+        state_code: OR
+  # $25,000 / $26,650 = 93.8% of FPG. Under-3 rate 75% x $12,000 = $9,000.
+  output:
+    or_wfhdc_eligibility_category: [YOUNGEST]
+    or_cdcc_relevant_expenses: 12_000.0000
+    or_working_family_household_and_dependent_care_credit: 9_000.0000
+
+- name: Without the released child the eight-year-old sets the rate
+  period: 2025
+  input:
+    people:
+      custodial: *custodial
+      pupil: *pupil
+    tax_units:
+      unit:
+        members: [custodial, pupil]
+        tax_unit_childcare_expenses: 12_000
+    households:
+      home: {members: [custodial, pupil], state_code: OR}
+  # $25,000 / $21,150 = 118.2% of FPG. 66% x $12,000 = $7,920.
+  output:
+    or_wfhdc_eligibility_category: [OLD]
+    or_working_family_household_and_dependent_care_credit: 7_920.0000
+
+- name: A teenager who lives with the other parent does not qualify
+  period: 2025
+  input: &visit_home
+    people: &visit_family
+      visited: &visited
+        age: 45
+        employment_income: 20_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      visitor: &visitor
+        age: 14
+        employment_income: 0
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+        is_incapable_of_self_care: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+    tax_units:
+      visits: &visits
+        members: [visited, visitor]
+        tax_unit_childcare_expenses: 6_000
+    households:
+      home_2: &home_2
+        members: [visited, visitor]
+        state_code: OR
+  # "with you for more than half of the year": no qualifying individual, so $0.
+  output:
+    or_wfhdc_eligible: [false]
+    or_wfhdc_eligibility_category: [NONE]
+    or_working_family_household_and_dependent_care_credit: 0.0000
+
+- name: An eight-year-old who lives with the other parent does not qualify
+  period: 2025
+  input:
+    <<: *visit_home
+    people:
+      visited: *visited
+      visitor: {<<: *visitor, age: 8, is_incapable_of_self_care: false}
+  output:
+    or_wfhdc_eligible: [false]
+    or_working_family_household_and_dependent_care_credit: 0.0000
+
+- name: The default residence answer keeps the credit
+  period: 2025
+  input:
+    <<: *visit_home
+    people:
+      visited: {<<: *visited, eitc_child_lived_with_taxpayer_more_than_half_year: true}
+      visitor: {<<: *visitor, eitc_child_lived_with_taxpayer_more_than_half_year: true}
+  # $20,000 / $21,150 = 94.6% of FPG. Teen rate 70% x $6,000 = $4,200.
+  output:
+    or_wfhdc_eligibility_category: [DISABLED_TEENS]
+    or_working_family_household_and_dependent_care_credit: 4_200.0000
+
+- name: A dependent who turned 18 in June was 17 on January 1
+  period: 2025
+  input: &birthday_home
+    people: &birthday_family
+      worker: &worker
+        age: 47
+        employment_income: 25_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      birthday: &birthday
+        age: 18
+        monthly_age: {2025-01: 17, 2025-02: 17, 2025-03: 17, 2025-04: 17, 2025-05: 17, 2025-06: 18, 2025-07: 18, 2025-08: 18, 2025-09: 18, 2025-10: 18, 2025-11: 18, 2025-12: 18}
+        employment_income: 0
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+        is_disabled: true
+        is_incapable_of_self_care: true
+        pre_subsidy_care_expenses: 12_000
+      sibling: &sibling
+        age: 15
+        employment_income: 0
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+    tax_units:
+      turning: &turning
+        members: [worker, birthday, sibling]
+    households:
+      home_3: &home_3
+        members: [worker, birthday, sibling]
+        state_code: OR
+  # $25,000 / $26,650 = 93.8% of FPG. Teen rate 70% x $12,000 = $8,400.
+  output:
+    or_wfhdc_eligibility_category: [DISABLED_TEENS]
+    or_cdcc_relevant_expenses: 12_000.0000
+    or_working_family_household_and_dependent_care_credit: 8_400.0000
+
+- name: A dependent who was already 18 on January 1
+  period: 2025
+  input:
+    <<: *birthday_home
+    people:
+      <<: *birthday_family
+      birthday: {<<: *birthday, monthly_age: {2025-01: 18, 2025-02: 18, 2025-03: 18, 2025-04: 18, 2025-05: 18, 2025-06: 18, 2025-07: 18, 2025-08: 18, 2025-09: 18, 2025-10: 18, 2025-11: 18, 2025-12: 18}}
+  # Adult rate 55% x $12,000 = $6,600.
+  output:
+    or_wfhdc_eligibility_category: [DISABLED_ADULTS]
+    or_working_family_household_and_dependent_care_credit: 6_600.0000
+
+- name: A child who turned three in June was two on January 1
+  period: 2025
+  input:
+    <<: *birthday_home
+    people:
+      <<: *birthday_family
+      sibling: {<<: *sibling, age: 3, monthly_age: {2025-01: 2, 2025-02: 2, 2025-03: 2, 2025-04: 2, 2025-05: 2, 2025-06: 3, 2025-07: 3, 2025-08: 3, 2025-09: 3, 2025-10: 3, 2025-11: 3, 2025-12: 3}}
+  # Under-3 rate 75% x $12,000 = $9,000.
+  output:
+    or_wfhdc_eligibility_category: [YOUNGEST]
+    or_working_family_household_and_dependent_care_credit: 9_000.0000
+
+- name: Four families keep their own results
+  period: 2025
+  input:
+    people:
+      <<: [*released_family, *visit_family, *birthday_family]
+      other_worker: *worker
+      adult:
+        age: 18
+        employment_income: 0
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+        is_disabled: true
+        is_incapable_of_self_care: true
+        pre_subsidy_care_expenses: 12_000
+      other_sibling: *sibling
+    tax_units:
+      released: *released
+      visits: *visits
+      turning: *turning
+      yearly: &yearly
+        members: [other_worker, adult, other_sibling]
+    households:
+      home_1: *home_1
+      home_2: *home_2
+      home_3: *home_3
+      home_4: &home_4
+        members: [other_worker, adult, other_sibling]
+        state_code: OR
+  # $9,000, $0 and $8,400 as above. Without monthly ages 18 counts: 55% x $12,000.
+  output:
+    or_wfhdc_eligibility_category: [YOUNGEST, NONE, DISABLED_TEENS, DISABLED_ADULTS]
+    or_working_family_household_and_dependent_care_credit: [9_000.0000, 0.0000, 8_400.0000, 6_600.0000]
+
+- name: Four families in reverse order
+  period: 2025
+  input:
+    people:
+      other_worker: *worker
+      adult:
+        age: 18
+        employment_income: 0
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+        is_disabled: true
+        is_incapable_of_self_care: true
+        pre_subsidy_care_expenses: 12_000
+      other_sibling: *sibling
+      worker: *worker
+      birthday: *birthday
+      sibling: *sibling
+      visited: *visited
+      visitor: *visitor
+      custodial: *custodial
+      toddler: *toddler
+      pupil: *pupil
+    tax_units:
+      yearly: *yearly
+      turning: *turning
+      visits: *visits
+      released: *released
+    households:
+      home_4: *home_4
+      home_3: *home_3
+      home_2: *home_2
+      home_1: *home_1
+  # The same amounts in reverse.
+  output:
+    or_wfhdc_eligibility_category: [DISABLED_ADULTS, DISABLED_TEENS, NONE, YOUNGEST]
+    or_working_family_household_and_dependent_care_credit: [6_600.0000, 8_400.0000, 0.0000, 9_000.0000]

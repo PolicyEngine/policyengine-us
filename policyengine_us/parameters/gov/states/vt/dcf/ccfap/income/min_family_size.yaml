@@ -1,0 +1,13 @@
+description: Vermont sets this as the smallest family size in the income schedule under the Child Care Financial Assistance Program.
+values:
+  # The schedule's first column is headed "Family Size of 3 or less".
+  # The October 2024 schedule is the only one checked. Earlier dates assume it.
+  2009-02-09: 3
+
+metadata:
+  unit: person
+  period: month
+  label: Vermont CCFAP minimum family size
+  reference:
+    - title: CCFAP Income Guidelines (effective October 6, 2024)
+      href: https://outside.vermont.gov/dept/DCF/Shared%20Documents/Benefits/CCFAP-Income-Guidelines.pdf#page=1

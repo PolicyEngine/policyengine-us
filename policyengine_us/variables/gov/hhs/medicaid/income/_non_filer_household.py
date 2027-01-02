@@ -4,6 +4,7 @@ import numpy as np
 
 from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
     medicaid_claimed_by_absent_parent,
+    medicaid_external_claimed_sum,
     medicaid_in_current_tax_household,
 )
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
@@ -22,6 +23,9 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 from policyengine_us.variables.household.demographic.person.dependent_lives_with_spouse import (
     married_dependent,
+)
+from policyengine_us.variables.household.demographic.tax_unit._head_or_spouse_candidates import (
+    head_or_spouse_candidates,
 )
 
 
@@ -170,6 +174,40 @@ def in_law_rule(person, period):
     return is_in_law
 
 
+def _unflagged_resident_spouse(person, period):
+    """Identify spouses on different returns without relying on parent links.
+
+    A default marital unit alone can pair unrelated people. Require a married
+    family or a cohabitation flag on the other return (42 CFR 435.603(f)(4)).
+    """
+    flagged = person.tax_unit("cohabitating_spouses", period)
+    head = person("is_tax_unit_head", period)
+    candidate = (
+        head
+        & ~flagged
+        & (person.marital_unit.nb_persons() == 2)
+        & (person.tax_unit("head_spouse_count", period) == 1)
+        & ~household_has_parent_ids(person, period)
+    )
+    if period.start.year < 2014 or not np.any(candidate):
+        return np.zeros(person.count, dtype=bool)
+    family = person.family.reference_entity.members_entity_id
+    married = person.family("is_married", period)
+    resident = person.tax_unit("files_apart_from_resident_spouse", period)
+    own = np.arange(person.count)
+    found = np.zeros(person.count, dtype=bool)
+    for member in group_member_indices(person.marital_unit):
+        found |= (
+            candidate
+            & resident
+            & (member >= 0)
+            & (member != own)
+            & head[member]
+            & (flagged[member] | (married & (family == family[member])))
+        )
+    return found
+
+
 def medicaid_non_filer_fallback_sum(person, period, values, spouse_sum, income=False):
     """Deduplicate the existing family proxy when parent links are absent.
 
@@ -180,9 +218,10 @@ def medicaid_non_filer_fallback_sum(person, period, values, spouse_sum, income=F
     each marital unit and floored, and remaining children's positive amounts.
     ``spouse_sum`` retains the caller's fallback for an unidentified spouse.
 
-    The spouse is the one ``spouse_sum`` counts: the other head or spouse of
-    a joint return (head_spouse_count 2), or the cohabiting spouse on a
-    separate return. A head or spouse on a return that isn't joint, such as
+    ``spouse_sum`` counts the other head or spouse of a joint return
+    (head_spouse_count 2), or a flagged spouse on a separate return.
+    Add an unflagged resident spouse on another return here. A head or
+    spouse on the same return that isn't joint, such as
     an inferred spouse under a supplied HEAD_OF_HOUSEHOLD filing status, has
     no spouse here, so a child-age partner still counts once as a relative.
     ``spouse_sum`` leaves out the spouse whom claimed_spouse_index finds for a
@@ -201,6 +240,9 @@ def medicaid_non_filer_fallback_sum(person, period, values, spouse_sum, income=F
         & (head_spouse_count == 1)
         & (head_or_spouse | person("claimed_as_dependent_on_another_return", period))
     )
+    # Include the spouse once, before removing spouses from relative groups.
+    inferred = _unflagged_resident_spouse(person, period)
+    separate |= inferred
     spouse = np.full(person.count, -1, dtype=int)
     matches = np.zeros(person.count, dtype=int)
     for member in group_member_indices(person.tax_unit):
@@ -209,6 +251,7 @@ def medicaid_non_filer_fallback_sum(person, period, values, spouse_sum, income=F
         matches = matches + included
     for member in group_member_indices(person.marital_unit):
         included = (member >= 0) & (member != own) & separate
+        total += np.where(included & inferred, values[member], 0)
         spouse = np.where(included, member, spouse)
         matches = matches + included
     # A larger, ambiguous group cannot identify which member is the spouse.
@@ -328,6 +371,23 @@ def _spouse_rule(person, period, first, second):
     return is_spouse
 
 
+def _count_is_filled(person, period, first, second):
+    """Whether children matched by a reported count account for all of it.
+
+    ``first`` and ``second`` are medicaid_parent_indices. No other child in
+    the family is then left for the parent whom the count identified.
+    """
+    step = medicaid_step_parent_index(person, period)
+    matched = np.zeros(person.count, dtype=bool)
+    children = np.zeros(person.count, dtype=int)
+    for named, parent in zip(
+        co_resident_parent_indices(person, period), (first, second)
+    ):
+        children += np.bincount(parent[parent >= 0], minlength=person.count)
+        matched[parent[(parent >= 0) & (named < 0) & (step < 0)]] = True
+    return matched & (children >= person("own_children_in_household", period))
+
+
 def medicaid_non_filer_member_sum(person, period, values):
     """Sum ``values`` once over each person's MAGI non-filer household.
 
@@ -342,11 +402,18 @@ def medicaid_non_filer_member_sum(person, period, values):
     Links identify parents, children and siblings. Parents are
     medicaid_parent_indices: the co-resident parents the ids name, plus the
     established spouse of a lone named co-resident parent, since 42 CFR
-    435.603(b) counts step relatives. Siblings share a nonzero parent id,
+    435.603(b) counts step relatives. Remaining child counts can identify
+    a second parent for one child or a complete set of children with blank
+    slots after accounting for a reported parent of the filer or spouse.
+    Several slots are filled only if younger adults in the same family
+    at home cannot explain the remaining count. Parent IDs settle doubts.
+    Siblings share a nonzero parent id,
     including an absent parent's, or a co-resident parent, including an
-    inferred step parent. A child-age person without ids is unlinked. The original family-level proxy still relates unlinked children
+    inferred step parent. A child-age person without ids is unlinked.
+    The original family-level proxy still relates unlinked children
     to each other and to unlinked parents in their family (parents some of
-    whose children no id names). So a parent that a child count reports is
+    whose children no id names, unless matched children fill the count).
+    So a parent that a child count reports is
     never erased, though moving a household onto this rule can remove another
     family's legacy over-count, such as an adult's child-age sibling.
     The proxy leaves out in-laws (in_law_rule).
@@ -366,14 +433,38 @@ def medicaid_non_filer_member_sum(person, period, values):
     unlinked_child = child & ~has_parent_ids(person, period)
     # The parent at home of a child whom the absent parent claims may list a
     # younger child without ids. A count of zero is then a blank, not a count.
-    claimed = medicaid_claimed_by_absent_parent(person, period)
-    unlinked_parents = unlinked_parent(person, period) | (
-        person("is_tax_unit_head_or_spouse", period)
+    # The same holds for a child whose other parent only a count shows.
+    first, second = medicaid_parent_indices(person, period)
+    named_first, named_second = co_resident_parent_indices(person, period)
+    counted = (first != named_first) | (second != named_second)
+    counted &= medicaid_step_parent_index(person, period) < 0
+    claimed = medicaid_claimed_by_absent_parent(person, period) | counted
+    # Another home's role entries can leave this return without a filer.
+    # Infer the oldest candidate and the next oldest outside Medicaid's
+    # child age range so a dependent grandmother cannot displace the parent.
+    filer = person("is_tax_unit_head_or_spouse", period)
+    missing_filer = ~person.tax_unit.any(filer)
+    if np.any(missing_filer):
+        age = person("age", period)
+        candidate = head_or_spouse_candidates(person, period)
+        head = person.get_rank(person.tax_unit, -age, candidate) == 0
+        other = candidate & ~head & ~child
+        spouse = person.get_rank(person.tax_unit, -age, other) == 0
+        filer = filer | (missing_filer & (head | spouse))
+    # A child whom the return claims from another one counts as listed on it.
+    claimed_from_another = medicaid_external_claimed_sum(
+        person, period, person.tax_unit("tax_unit_id", period), unlinked_child
+    )
+    has_blank_count = (
+        filer
         & (person("own_children_in_household", period) == 0)
         & (linked_child_count(person, period, claimed) > 0)
-        & person.tax_unit.any(unlinked_child & person("is_tax_unit_dependent", period))
+        & (person.tax_unit.any(unlinked_child & ~filer) | (claimed_from_another > 0))
     )
-    first, second = medicaid_parent_indices(person, period)
+    unlinked_parents = has_blank_count | (
+        unlinked_parent(person, period)
+        & ~_count_is_filled(person, period, first, second)
+    )
     family = person.family.reference_entity.members_entity_id
 
     def unlinked_parent_family(parent):
@@ -515,7 +606,7 @@ def medicaid_filer_spouse_sum(person, period, values):
     435.603(f)(1) a taxpayer's household is the taxpayer and the dependents
     they claim, (f)(4) adds a spouse the taxpayer lives with whether or not
     they file jointly, and under (f)(2) a dependent's household is the
-    claiming taxpayer's. In households with parent links, _spouse_rule
+    claiming taxpayer's. With parent links or a known resident spouse, _spouse_rule
     identifies the co-resident spouse. Without a cohabiting-spouses flag,
     add their values only when they are missing from the tax household.
 
@@ -529,17 +620,13 @@ def medicaid_filer_spouse_sum(person, period, values):
     """
     values = np.asarray(values, dtype=np.float64)
     total = np.zeros(person.count, dtype=np.float64)
-    parent_1 = person("parent_1_id", period)
-    parent_2 = person("parent_2_id", period)
-    if not np.any((parent_1 != 0) | (parent_2 != 0)):
-        return total
-
     flagged = person.tax_unit("cohabitating_spouses", period) & (
         person.tax_unit("head_spouse_count", period) == 1
     )
-    applies = household_has_parent_ids(person, period) & person(
-        "is_tax_unit_head_or_spouse", period
-    )
+    applies = (
+        household_has_parent_ids(person, period)
+        & person("is_tax_unit_head_or_spouse", period)
+    ) | _unflagged_resident_spouse(person, period)
     if not np.any(applies):
         return total
 

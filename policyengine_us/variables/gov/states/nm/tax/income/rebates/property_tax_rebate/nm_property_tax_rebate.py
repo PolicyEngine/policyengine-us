@@ -39,17 +39,26 @@ class nm_property_tax_rebate(Variable):
         share = np.zeros_like(total_net_rent)
         mask = total_net_rent > 0
         share[mask] = net_rent[mask] / total_net_rent[mask]
-        rent = tax_unit.sum(
-            where(has_gross_rent, gross_rent, net_rent + share * subsidy_left)
-        )
+        tenant_rent = where(has_gross_rent, gross_rent, net_rent + share * subsidy_left)
         # PIT-RC (2021 pp. 60-61, 2024 pp. 85-86, 2025 RC-5) excludes
         # untaxed property, including public housing unless reported taxable.
         # Allocate aid first so no other tenant gets its share.
         if period.start.year >= 2021:
-            untaxed = tax_unit.household("is_in_public_housing", period) & ~(
-                tax_unit.household("nm_public_housing_pays_property_tax", period)
-            )
-            rent = where(untaxed, 0, rent)
+            public = tax_unit.household("is_in_public_housing", period)
+            taxed = tax_unit.household("nm_public_housing_pays_property_tax", period)
+            taxed_public = public & taxed
+            if np.any(taxed_public):
+                taxed_share = np.clip(
+                    person("nm_property_tax_rebate_taxed_rent_share", period), 0, 1
+                )
+                tenant_rent = where(
+                    tax_unit.project(taxed_public),
+                    tenant_rent * taxed_share,
+                    tenant_rent,
+                )
+            rent = where(public & ~taxed, 0, tax_unit.sum(tenant_rent))
+        else:
+            rent = tax_unit.sum(tenant_rent)
         property_tax = add(tax_unit, period, ["real_estate_taxes"])
         qualifying_tax = joint_return_amount(
             tax_unit, period, property_tax + rent * p.rent_rate, same_home=True

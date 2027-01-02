@@ -1,0 +1,496 @@
+- name: Repeated pregnancy entries advance independently through month nine
+  period: 2026
+  input:
+    people:
+      six: {age: 30, is_pregnant: true, current_pregnancy_month: 6}
+      nine: {age: 30, is_pregnant: true, current_pregnancy_month: 9}
+      five: {age: 30, is_pregnant: true, current_pregnancy_month: 5}
+      zero: {age: 30, is_pregnant: true, current_pregnancy_month: 0}
+      missing: {age: 30, is_pregnant: true}
+    tax_units:
+      a: {members: [six]}
+      b: {members: [nine]}
+      c: {members: [five]}
+      d: {members: [zero]}
+      e: {members: [missing]}
+    spm_units:
+      a: {members: [six]}
+      b: {members: [nine]}
+      c: {members: [five]}
+      d: {members: [zero]}
+      e: {members: [missing]}
+    households:
+      a: {members: [six], state_code: NE}
+      b: {members: [nine], state_code: NE}
+      c: {members: [five], state_code: NE}
+      d: {members: [zero], state_code: NE}
+      e: {members: [missing], state_code: NE}
+  output:
+    ne_adc:
+      2026: [1972, 493, 1972, 0, 0]
+      2026-01: [493, 493, 0, 0, 0]
+      2026-02: [493, 0, 493, 0, 0]
+      2026-04: [493, 0, 493, 0, 0]
+      2026-05: [0, 0, 493, 0, 0]
+      2026-06: [0, 0, 0, 0, 0]
+
+- name: Pregnancy grant size depends on spouse and child relationships
+  period: 2026
+  input:
+    people:
+      married: &pregnant
+        age: 30
+        is_pregnant: true
+        current_pregnancy_month:
+          2026-04: 1
+          2026-05: 2
+          2026-06: 3
+          2026-07: 4
+          2026-08: 5
+          2026-09: 6
+          2026-10: 7
+          2026-11: 8
+          2026-12: 9
+      husband: {age: 32}
+      unmarried: *pregnant
+      partner: {age: 32}
+      mother: {age: 45}
+      daughter: {<<: *pregnant, age: 20, is_tax_unit_dependent: true}
+      parent: *pregnant
+      child: {age: 4}
+      worker: {<<: *pregnant, employment_income: 9600}
+      saver: *pregnant
+      resident: {<<: *pregnant, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2, snap_alien_qualifying_quarters: 0}
+    marital_units:
+      couple: {members: [married, husband]}
+      single: {members: [unmarried]}
+      partner: {members: [partner]}
+      mother: {members: [mother]}
+      daughter: {members: [daughter]}
+      parent: {members: [parent]}
+      child: {members: [child]}
+      worker: {members: [worker]}
+      saver: {members: [saver]}
+      resident: {members: [resident]}
+    tax_units:
+      joint: {members: [married, husband]}
+      single: {members: [unmarried]}
+      partner: {members: [partner]}
+      family: {members: [mother, daughter]}
+      parent: {members: [parent, child]}
+      worker: {members: [worker]}
+      saver: {members: [saver]}
+      resident: {members: [resident]}
+    spm_units:
+      joint: {members: [married, husband]}
+      partners: {members: [unmarried, partner]}
+      family: {members: [mother, daughter]}
+      parent: {members: [parent, child]}
+      worker: {members: [worker]}
+      saver: {members: [saver], spm_unit_cash_assets: 5000}
+      resident: {members: [resident]}
+    households:
+      joint: {members: [married, husband], state_code: NE}
+      partners: {members: [unmarried, partner], state_code: NE}
+      family: {members: [mother, daughter], state_code: NE}
+      parent: {members: [parent, child], state_code: NE}
+      worker: {members: [worker], state_code: NE}
+      saver: {members: [saver], state_code: NE}
+      resident: {members: [resident], state_code: NE}
+  output:
+    # Four months at $493 or $586, plus eight at $493 for the existing child.
+    ne_adc: [2344, 1972, 1972, 6288, 1972, 1972, 0]
+
+- name: Support paid to an SSI caretaker must exceed the whole dollar grant to close ADC
+  period: 2026
+  input:
+    people:
+      high: &recipient {age: 35, ssi: 100, child_support_received: 5400}
+      first: {age: 5}
+      equal: {<<: *recipient, child_support_received: 4788}
+      second: {age: 5}
+      above: {<<: *recipient, child_support_received: 4800}
+      third: {age: 5}
+      shared: *recipient
+      fourth: {age: 5}
+      younger: {age: 3, ssi: 100}
+    tax_units:
+      a: {members: [high, first]}
+      b: {members: [equal, second]}
+      c: {members: [above, third]}
+      d: {members: [shared, fourth, younger]}
+    spm_units:
+      a: {members: [high, first]}
+      b: {members: [equal, second]}
+      c: {members: [above, third]}
+      d: {members: [shared, fourth, younger]}
+    households:
+      a: {members: [high, first], state_code: NE}
+      b: {members: [equal, second], state_code: NE}
+      c: {members: [above, third], state_code: NE}
+      d: {members: [shared, fourth, younger], state_code: NE}
+  output:
+    ne_adc: [0, 4788, 0, 4788]
+
+- name: Only a nonparent grandparent brings the SSI spouse's pension into ADC
+  period: 2026
+  input:
+    people:
+      grandmother: &grandmother {age: 60, is_grandparent_raising_grandchild: true}
+      husband: &husband {age: 66, ssi: 100, social_security: 3600}
+      child: {age: 5}
+      adopter: {<<: *grandmother, is_parent: true}
+      spouse: *husband
+      adopted: {age: 5}
+    marital_units:
+      couple: {members: [grandmother, husband]}
+      child: {members: [child]}
+      parents: {members: [adopter, spouse]}
+      adopted: {members: [adopted]}
+    tax_units:
+      a: {members: [grandmother, husband, child]}
+      b: {members: [adopter, spouse, adopted]}
+    spm_units:
+      a: {members: [grandmother, husband, child]}
+      b: {members: [adopter, spouse, adopted]}
+    households:
+      a: {members: [grandmother, husband, child], state_code: NE}
+      b: {members: [adopter, spouse, adopted], state_code: NE}
+  output:
+    # $493.35 less $300 gives $193 a month.
+    ne_adc: [2316, 5916]
+
+- name: Exclude an undocumented nonparent's pension only with evidence of grandparent care
+  period: 2026
+  input:
+    people:
+      grandmother: {age: 60, immigration_status: UNDOCUMENTED, social_security: 3600, is_grandparent_raising_grandchild: true}
+      child: {age: 5}
+      adult: {age: 60, immigration_status: UNDOCUMENTED, social_security: 3600}
+      other: {age: 5}
+    tax_units:
+      a: {members: [grandmother, child]}
+      b: {members: [adult, other]}
+    spm_units:
+      a: {members: [grandmother, child]}
+      b: {members: [adult, other]}
+    households:
+      a: {members: [grandmother, child], state_code: NE}
+      b: {members: [adult, other], state_code: NE}
+  output:
+    # $399 or $99 after the $300 pension.
+    ne_adc: [4788, 1188]
+
+- name: Support still counts as income in August 2022
+  period: 2022
+  input:
+    people:
+      adult: {age: 35, ssi: 100, child_support_received: 5400}
+      child: {age: 5}
+    spm_units:
+      unit: {members: [adult, child]}
+    households:
+      home: {members: [adult, child], state_code: NE}
+  output:
+    ne_adc:
+      2022-08: 0
+      # From September, $450 exceeds floor($601 × 55%) = $330.
+      2022-09: 0
+
+- name: Only grant size counts the unborn child in June and July 2015
+  period: 2015
+  input:
+    people:
+      adult:
+        age: 30
+        is_pregnant: true
+        current_pregnancy_month: {2015-06: 6, 2015-07: 7}
+    spm_units:
+      unit: {members: [adult]}
+    households:
+      home: {members: [adult], state_code: NE}
+  output:
+    ne_adc_unit_size: {2015-06: 1, 2015-07: 1}
+    # 468 NAC 3-006 includes the unborn child in months six and seven.
+    ne_adc_grant_unit_size: {2015-06: 2, 2015-07: 2}
+
+- name: An annual entry of one expires after September
+  period: 2026
+  input:
+    people:
+      adult: {age: 30, is_pregnant: true, current_pregnancy_month: 1}
+    spm_units:
+      unit: {members: [adult]}
+    households:
+      home: {members: [adult], state_code: NE}
+  output:
+    ne_adc: {2026-05: 0, 2026-06: 493, 2026-09: 493, 2026-10: 0, 2026: 1972}
+
+- name: Pregnancy spouse test with separate marital units and inferred roles
+  period: 2026
+  input:
+    people:
+      woman: &worker
+        age: 27
+        immigration_status: CITIZEN
+        employment_income: 3804
+        is_pregnant: true
+        current_pregnancy_month: &months
+          2026-04: 1
+          2026-05: 2
+          2026-06: 3
+          2026-07: 4
+          2026-08: 5
+          2026-09: 6
+          2026-10: 7
+          2026-11: 8
+          2026-12: 9
+      man: &partner {age: 23, immigration_status: CITIZEN}
+    tax_units: &joint
+      unit: {members: [woman, man]}
+    marital_units: &separate
+      first: {members: [woman]}
+      second: {members: [man]}
+    spm_units: *joint
+    households: &home
+      home: {members: [woman, man], state_code: NE}
+  output:
+    # $3,804 / 12 × 50% = $158.50 leaves $738.50, above the payment cap.
+    # Mother and unborn child, September–December. 4 × floor($897 × 55%) = $1,972.
+    ne_adc: 1972
+
+- name: Pregnancy spouse test with the younger adult pregnant
+  period: 2026
+  input:
+    people:
+      man: {age: 27, immigration_status: CITIZEN, employment_income: 3804}
+      woman: {<<: *partner, is_pregnant: true, current_pregnancy_month: *months}
+    tax_units: *joint
+    marital_units: *separate
+    spm_units: *joint
+    households: *home
+  output:
+    # The older earner is outside her marital unit. 4 × floor($897 × 55%) = $1,972.
+    ne_adc: 1972
+
+- name: Pregnancy spouse test with an explicit adult dependent
+  period: 2026
+  input:
+    people:
+      woman: {<<: *worker, tax_unit_role_input: HEAD}
+      man: {<<: *partner, tax_unit_role_input: DEPENDENT}
+    tax_units: *joint
+    marital_units: *separate
+    spm_units: *joint
+    households: *home
+  output:
+    # The adult dependent adds no spouse. 4 × floor($897 × 55%) = $1,972.
+    ne_adc: 1972
+
+- name: Pregnancy spouse test with a shared marital unit
+  period: 2026
+  input:
+    people:
+      woman: *worker
+      man: *partner
+    tax_units: *joint
+    marital_units: *joint
+    spm_units: *joint
+    households: *home
+  output:
+    # Both spouses and the unborn child. 4 × floor($1,067 × 55%) = $2,344.
+    ne_adc: 2344
+
+- name: Pregnancy spouse test with marital units inferred from explicit roles
+  period: 2026
+  input:
+    people:
+      woman: {<<: *worker, is_tax_unit_head: true}
+      man: {<<: *partner, is_tax_unit_spouse: true}
+    tax_units: *joint
+    spm_units: *joint
+    households: *home
+  output:
+    # Entered roles form one marital unit. 4 × floor($1,067 × 55%) = $2,344.
+    ne_adc: 2344
+
+- name: Pregnancy spouse test keeps unmarried and married households independent
+  period: 2026
+  input:
+    people:
+      woman: *worker
+      man: *partner
+      wife: *worker
+      husband: *partner
+    tax_units: &returns
+      unmarried: {members: [woman, man]}
+      married: {members: [wife, husband]}
+    marital_units:
+      <<: *separate
+      couple: {members: [wife, husband]}
+    spm_units: *returns
+    households:
+      unmarried: {members: [woman, man], state_code: NE}
+      married: {members: [wife, husband], state_code: NE}
+  output:
+    # Four months at $493 for two and $586 for three.
+    ne_adc: [1972, 2344]
+
+- name: Closing repair excludes the parents' earnings from an adult daughter's grant
+  period: 2026
+  input:
+    people:
+      father: {age: 52, person_id: 1, immigration_status: CITIZEN, employment_income: 13_776}
+      mother: {age: 50, person_id: 2, immigration_status: CITIZEN}
+      daughter:
+        age: 25
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+        immigration_status: CITIZEN
+        is_pregnant: true
+        current_pregnancy_month: *months
+    tax_units: &generations
+      parents: {members: [father, mother]}
+      adult: {members: [daughter]}
+    marital_units: *generations
+    spm_units:
+      unit: {members: [father, mother, daughter]}
+    households:
+      home: {members: [father, mother, daughter], state_code: NE}
+  output:
+    # 468 NAC 2-007.01 includes just the daughter and unborn child.
+    # September through December pay 4 × floor($897 × 55%) = $1,972.
+    ne_adc: 1_972
+
+- name: Closing repair excludes an unmarried partner's earnings on a separate return
+  period: 2026
+  input:
+    people:
+      woman: &expecting {age: 30, immigration_status: CITIZEN, is_pregnant: true, current_pregnancy_month: *months}
+      man: {age: 32, immigration_status: CITIZEN, employment_income: 12_000}
+    tax_units: *separate
+    marital_units: *separate
+    spm_units: *joint
+    households: *home
+  output:
+    # 468 NAC 2-007.01 excludes the partner. Four months × floor($897 × 55%).
+    ne_adc: 1_972
+
+- name: Closing repair excludes an unmarried partner's pension on a separate return
+  period: 2026
+  input:
+    people:
+      woman: *expecting
+      man: {age: 32, immigration_status: CITIZEN, social_security: 3_600}
+    tax_units: *separate
+    marital_units: *separate
+    spm_units: *joint
+    households: *home
+  output:
+    # No $300 monthly deduction under 2-007.01. Four months × floor($897 × 55%).
+    ne_adc_countable_income: {2026-09: 0.0000}
+    ne_adc: 1_972
+
+- name: The two-person maximum applies through August 2015
+  period: 2015
+  absolute_error_margin: 0.001
+  input: &two_people
+    people:
+      parent: &adult2015 {age: {2015: 35}, immigration_status: {2015: CITIZEN}}
+      child: &child2015 {age: {2015: 10}, immigration_status: {2015: CITIZEN}}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2015: NE}}
+  output:
+    # Form 468-000-322 gives $222 + $71 through August.
+    # September starts LB607 and pays floor($667 × 55%).
+    ne_adc: {2015-06: 293, 2015-07: 293, 2015-08: 293, 2015-09: 366}
+
+- name: Closing repair caps an August family of four at the scheduled amount
+  period: 2015-08
+  input:
+    people:
+      parent: *adult2015
+      first: *child2015
+      second: {age: {2015: 8}, immigration_status: {2015: CITIZEN}}
+      third: {age: {2015: 6}, immigration_status: {2015: CITIZEN}}
+    spm_units:
+      unit: {members: [parent, first, second, third]}
+    households:
+      home: {members: [parent, first, second, third], state_code: {2015: NE}}
+  output:
+    # Form 468-000-322 gives $222 + 3 × $71.
+    ne_adc: 435
+
+- name: Closing repair caps a July applicant after the 20 percent disregard
+  period: 2015-07
+  input: &applicant
+    <<: *two_people
+    people:
+      parent: {<<: *adult2015, employment_income: {2015: 4_800}}
+      child: *child2015
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: {2015-07: false}}
+  output:
+    # $667 − $400 × 80% = $347 exceeds $222 + $71.
+    ne_adc: 293
+
+- name: Closing repair pays the July maximum when the gap equals it
+  period: 2015-07
+  input:
+    <<: *applicant
+    people:
+      parent: {<<: *adult2015, employment_income: {2015: 5_610}}
+      child: *child2015
+  output:
+    # $667 − $467.50 × 80% = $293.
+    ne_adc: 293
+
+- name: Closing repair pays the smaller gap one dollar above the monthly wage threshold
+  period: 2015-07
+  input:
+    <<: *applicant
+    people:
+      parent: {<<: *adult2015, employment_income: {2015: 5_622}}
+      child: *child2015
+  output:
+    # $667 − $468.50 × 80% = $292.20, rounded down.
+    ne_adc: 292
+
+- name: Closing repair caps the gap one dollar below the monthly wage threshold
+  period: 2015-07
+  input:
+    <<: *applicant
+    people:
+      parent: {<<: *adult2015, employment_income: {2015: 5_598}}
+      child: *child2015
+  output:
+    # $667 − $466.50 × 80% = $293.80, capped at $293.
+    ne_adc: 293
+
+- name: Closing repair caps a gap one cent above the July maximum
+  period: 2015-07
+  input:
+    <<: *applicant
+    people:
+      parent: {<<: *adult2015, employment_income: {2015: 5_609.85}}
+      child: *child2015
+  output:
+    # $667 − $5,609.85 / 12 × 80% = $293.01.
+    ne_adc_maximum_benefit: 293.0000
+    ne_adc: 293
+
+- name: Closing repair pays the gap one cent below the July maximum
+  period: 2015-07
+  absolute_error_margin: 0.001
+  input:
+    <<: *applicant
+    people:
+      parent: {<<: *adult2015, employment_income: {2015: 5_610.15}}
+      child: *child2015
+  output:
+    # $667 − $5,610.15 / 12 × 80% = $292.99, rounded down.
+    ne_adc_maximum_benefit: 292.9900
+    ne_adc: 292

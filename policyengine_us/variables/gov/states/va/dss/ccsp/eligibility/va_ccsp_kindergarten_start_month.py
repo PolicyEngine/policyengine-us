@@ -10,10 +10,13 @@ class va_ccsp_kindergarten_start_month(Variable):
     label = "Virginia CCSP kindergarten start month (YYYYMM)"
     documentation = (
         "Enter the year and month kindergarten starts, for example 202508. "
-        "A blank or zero uses is_in_k12_school, which defaults to true for ages "
-        "5 through 17. The payment rate uses only is_in_k12_school for the "
-        "whole year to determine school status. For a five-year-old, enter "
-        "false there along with the start month for the preschool rate."
+        "From August 2023, the center rate changes to school age on August 1 "
+        "of the school year in which kindergarten starts. January through "
+        "June starts use the previous August. The income test uses the actual "
+        "start month. A blank or zero uses annual is_in_k12_school, which "
+        "defaults to true for ages 5 through 17. Enter false for a five-year-old "
+        "outside school without a start date. The preschool rate then applies "
+        "through July, or all year if the age is exactly 5."
     )
     reference = (
         "https://law.lis.virginia.gov/vacode/title22.1/chapter14.1/section22.1-289.03/"

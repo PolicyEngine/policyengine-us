@@ -367,3 +367,61 @@
       b: *unknown
   output:
     ga_low_income_credit_potential: [5, 10]  # 1 × $5, 2 × $5
+
+# 2025 IT-511, page 35, lines 2–3 add one unit per filer aged 65 or older.
+- name: Worksheet age supplement for a 67-year-old filer with an eight-year-old child
+  period: 2025
+  input:
+    <<: *single
+    people:
+      filer: &older_filer {<<: *head, age: 67, employment_income: 15_200}
+      dependent: &eight {<<: *child, age: 8}
+  output:
+    ga_low_income_credit_potential: 15.0000  # (2 + 1 for age) × $5
+
+- name: Worksheet age supplement for a 64-year-old filer with an eight-year-old child
+  period: 2025
+  input:
+    <<: *single
+    people:
+      filer: &younger_filer {<<: *older_filer, age: 64}
+      dependent: *eight
+  output:
+    ga_low_income_credit_potential: 10.0000  # 2 × $5
+
+- name: Worksheet age supplement for a 67-year-old filer alone
+  period: 2025
+  input:
+    people:
+      filer: *older_filer
+    tax_units:
+      unit: {members: [filer]}
+    spm_units:
+      unit: {members: [filer], takes_up_snap_if_eligible: false}
+    households:
+      home: {members: [filer], state_code: GA}
+  output:
+    ga_low_income_credit_potential: 10.0000  # Both readings give 2 × $5.
+
+- name: Worksheet age supplement for joint filers aged 67 and 60 with a child
+  period: 2025
+  input:
+    <<: *joint
+    people:
+      filer: *older_filer
+      spouse: {is_tax_unit_spouse: true, age: 60}
+      dependent: *eight
+  output:
+    ga_low_income_credit_potential: 20.0000  # (3 + 1 for age) × $5
+
+- name: Worksheet age supplement applies only to the older filer's household
+  period: 2025
+  input:
+    <<: *two_homes
+    people:
+      first: *older_filer
+      a: *eight
+      second: *younger_filer
+      b: *eight
+  output:
+    ga_low_income_credit_potential: [15.0000, 10.0000]  # 3 × $5, 2 × $5

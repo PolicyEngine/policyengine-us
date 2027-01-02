@@ -1,0 +1,15 @@
+description: Pennsylvania uses this indicator to determine whether the family copayment comes from the copayment chart under the Child Care Works program.
+# The chart in force from December 16, 2023 to May 5, 2024 is not encoded.
+values:
+  2023-12-16: false
+  2024-05-06: true
+
+metadata:
+  unit: bool
+  period: week
+  label: Pennsylvania CCW copayment chart applies
+  reference:
+    - title: 55 Pa. Code § 3042.98(b)
+      href: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter3042/055_3042.pdf#page=34
+    - title: 54 Pa.B. 2594, Family Co-payment Scale Effective May 6, 2024
+      href: https://www.pacodeandbulletin.gov/secure/pabulletin/data/vol54/54-19/54_19_not.pdf#page=92

@@ -16,7 +16,7 @@ class vt_renter_credit_domicile_status(Variable):
     documentation = (
         "Whether the claimant was domiciled in Vermont for the whole year "
         "(Form RCC-146, line 2). UNREPORTED, the default, counts as a full "
-        "year. Only tax year 2025 uses this."
+        "year. Tax years from 2025 on use this."
     )
     definition_period = YEAR
     defined_for = StateCode.VT

@@ -1,0 +1,267 @@
+# R986-700-710(4)(a) counts the income of the parents of the child in care,
+# regardless of who else lives in the household.
+- name: Case 1, a grandparent's practice profit doesn't count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &home
+    people: &people
+      grandparent: &grandparent {age: 65, person_id: 1, sstb_self_employment_income: 96_000, weekly_hours_worked_before_lsr: 40}
+      parent: &parent {age: 35, person_id: 2, parent_1_id: 1, employment_income: 24_000, weekly_hours_worked_before_lsr: 40}
+      child: &child {age: 4, person_id: 3, parent_1_id: 2}
+    tax_units: &tax_units
+      first: &alone {members: [grandparent]}
+      second: &pair {members: [parent, child]}
+    spm_units: &spm_units
+      unit: &unit {members: [grandparent, parent, child], spm_unit_pre_subsidy_childcare_expenses: 6_000}
+    households: &households
+      home: &utah {members: [grandparent, parent, child], state_code: UT}
+  output:
+    ut_ccap_is_client: [false, true, false]
+    # 24,000 / 12 - 100 (one earner) - 100 (medical) = 1,800.
+    ut_ccap_countable_income: {2026-01: 1_800.0000}
+    # Size 3, group 1 (at or below 2,221, from October 2,277), no copayment.
+    # 12 x min(6,000 / 12, 875 for age 4 at a licensed center) = 6,000.
+    ut_ccap: 6_000.0000
+
+- name: Case 2, a grandparent's farm profit doesn't count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      grandparent: {age: 65, person_id: 1, farm_operations_income: 96_000, weekly_hours_worked_before_lsr: 40}
+  output:
+    # 24,000 / 12 - 200 = 1,800, so 12 x 500 as in Case 1.
+    ut_ccap_countable_income: {2026-01: 1_800.0000}
+    ut_ccap: 6_000.0000
+
+- name: Case 3, a retired grandparent has no work test.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      grandparent: &retired {age: 65, person_id: 1}
+  output:
+    # The parent alone meets the 15 hours of a single parent with 40.
+    ut_ccap_activity_eligible: {2026-01: true}
+    # 12 x 500, as in Case 1.
+    ut_ccap: 6_000.0000
+
+- name: Case 4, the profit of the child's own parent still counts.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent: {age: {2026: 65}, person_id: {2026: 1}}
+      parent: {age: {2026: 35}, person_id: {2026: 2}, parent_1_id: {2026: 1}, sstb_self_employment_income: {2026: 96_000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      child: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+    tax_units: *tax_units
+    spm_units:
+      unit: {members: [grandparent, parent, child], spm_unit_pre_subsidy_childcare_expenses: {2026: 6_000}}
+    households: *households
+  output:
+    # 96,000 / 12 - 200 = 7,800, above 7,001 (85% of the median, size 3).
+    ut_ccap_countable_income: 7_800.0000
+    ut_ccap: 0.0000
+
+- name: Case 5, a parent aged 18 is grown.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 18, person_id: 2, parent_1_id: 1, employment_income: 24_000}
+  output:
+    # The only child under 18 has a parent here. The grandparent's is grown.
+    ut_ccap_is_client: [false, true, false]
+
+- name: Case 6, a parent aged 17 keeps the grandparent as a parent.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 17, person_id: 2, parent_1_id: 1, employment_income: 24_000}
+  output:
+    # The grandparent has a child under 18 here, as before this rule.
+    ut_ccap_is_client: [true, true, false]
+
+- name: Case 7, a grandparent with a young child of their own stays a client.
+  period: 2026
+  input:
+    people:
+      <<: *people
+      sibling: {age: 10, person_id: 4, parent_1_id: 1}
+    tax_units:
+      first: {members: [grandparent, sibling]}
+      second: *pair
+    spm_units:
+      unit: {members: [grandparent, parent, child, sibling]}
+    households:
+      home: {members: [grandparent, parent, child, sibling], state_code: UT}
+  output:
+    # The child of 10 names the grandparent, the child of 4 the parent.
+    ut_ccap_is_client: [true, true, false, false]
+
+- name: Case 8, a grandparent stays the client if the child's parent is absent.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: {age: 4, person_id: 3, parent_1_id: 99}
+  output:
+    # Nobody here is the child's parent. The grandparent has a grown child.
+    ut_ccap_is_client: [true, false, false]
+
+- name: Case 9, a stepparent known by a child count stays a client.
+  period: 2026
+  input:
+    people:
+      stepparent: {age: 40, person_id: 1, own_children_in_household: 1}
+      parent: {age: 35, person_id: 2}
+      child: {age: 4, person_id: 3, parent_1_id: 2, parent_2_id: 99}
+    tax_units:
+      joint: {members: [stepparent, parent, child]}
+    spm_units:
+      unit: {members: [stepparent, parent, child]}
+    households:
+      home: {members: [stepparent, parent, child], state_code: UT}
+  output:
+    # The stepparent has no grown child here.
+    ut_ccap_is_client: [true, true, false]
+
+- name: Case 10, a home with three generations before a home without parent IDs.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: *people
+      other: &other {age: 30, person_id: 11, own_children_in_household: 1, employment_income: 24_000, weekly_hours_worked_before_lsr: 40}
+      other_child: &other_child {age: 4, person_id: 12}
+    tax_units:
+      <<: *tax_units
+      third: &other_members {members: [other, other_child]}
+    spm_units:
+      <<: *spm_units
+      other: &other_unit {<<: *other_members, spm_unit_pre_subsidy_childcare_expenses: 6_000}
+    households:
+      <<: *households
+      other: &other_home {<<: *other_members, state_code: UT}
+  output:
+    ut_ccap_is_client: [false, true, false, true, false]
+    # Each parent has 24,000 / 12 - 200 = 1,800. 2,221 bounds group 1 for
+    # three people. For two it is 1,763 (from October 1,803), so the second
+    # home pays 18 a month until September: 9 x (500 - 18) + 3 x 500 = 5,838.
+    ut_ccap: [6_000.0000, 5_838.0000]
+
+- name: Case 11, the same two homes in the other order.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      other: *other
+      other_child: *other_child
+      grandparent: *grandparent
+      parent: *parent
+      child: *child
+    tax_units:
+      third: *other_members
+      first: *alone
+      second: *pair
+    spm_units:
+      other: *other_unit
+      unit: *unit
+    households:
+      other: *other_home
+      home: *utah
+  output:
+    ut_ccap_is_client: [true, false, false, true, false]
+    # 9 x (500 - 18) + 3 x 500 = 5,838 and 12 x 500 = 6,000, as in Case 10.
+    ut_ccap: [5_838.0000, 6_000.0000]
+
+- name: Case 12, married parents when only the older child names both.
+  period: 2026
+  input: &joint_home
+    people: &joint_people
+      first_parent: &first_parent {age: 45, person_id: 1, employment_income: 96_000, weekly_hours_worked_before_lsr: 40}
+      second_parent: &second_parent {age: 38, person_id: 2, employment_income: 24_000, weekly_hours_worked_before_lsr: 40}
+      older: &older {age: 18, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+      younger: &younger {age: 4, person_id: 3, parent_1_id: 2}
+    tax_units:
+      joint: &joint {members: [first_parent, second_parent, older, younger]}
+    spm_units:
+      family: &family {<<: *joint, spm_unit_pre_subsidy_childcare_expenses: 6_000}
+    households:
+      family: &joint_utah {<<: *joint, state_code: UT}
+  output: &both_parents
+    # R986-700-710(4)(a) counts both parents, including a parent by
+    # marriage under 45 CFR 98.2. Subtract $100 per earner and $100
+    # for medical expenses under (5)(c)-(d). 120,000 / 12 - 300 = 9,700.
+    ut_ccap_is_client: [true, true, false, false]
+    ut_ccap_countable_income: {2026-01: 9_700.0000}
+    # Above even the size-four ongoing limit of $8,670 from October.
+    ut_ccap: 0.0000
+
+- name: Case 13, remarried parents with a grown child and an absent other parent.
+  period: 2026
+  input:
+    <<: *joint_home
+    people:
+      <<: *joint_people
+      older: {age: 18, person_id: 4, parent_1_id: 1}
+      younger: {<<: *younger, parent_2_id: 99}
+  # The stepparent's wages count as in Case 12, so 9,700 exceeds the limit.
+  output: *both_parents
+
+- name: Case 14, married parents before the grandparent on a separate return.
+  period: 2026
+  input:
+    people:
+      <<: *joint_people
+      grandparent: *grandparent
+      parent: *parent
+      child: *child
+    tax_units: {joint: *joint, first: *alone, second: *pair}
+    spm_units: {family: *family, unit: *unit}
+    households: {family: *joint_utah, home: *utah}
+  output:
+    # Case 12 exceeds the limit. Case 1 pays 12 x 500 with no copayment.
+    ut_ccap_is_client: [true, true, false, false, false, true, false]
+    ut_ccap_countable_income: {2026-01: [9_700.0000, 1_800.0000]}
+    ut_ccap: [0.0000, 6_000.0000]
+
+- name: Case 15, the grandparent on a separate return before the married parents.
+  period: 2026
+  input:
+    people:
+      <<: *people
+      first_parent: *first_parent
+      second_parent: *second_parent
+      older: *older
+      younger: *younger
+    tax_units: {first: *alone, second: *pair, joint: *joint}
+    spm_units: {unit: *unit, family: *family}
+    households: {home: *utah, family: *joint_utah}
+  output:
+    # Case 1 pays 12 x 500. Case 12 still exceeds the limit.
+    ut_ccap_is_client: [false, true, false, true, true, false, false]
+    ut_ccap_countable_income: {2026-01: [1_800.0000, 9_700.0000]}
+    ut_ccap: [6_000.0000, 0.0000]
+
+- name: Case 16, the grandparent on one return with the parent and the child.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    tax_units:
+      one: {members: [grandparent, parent, child]}
+  output:
+    # The return pairs the two adults, but the parent names the grandparent
+    # as a parent. Only the child's parent counts, so 12 x 500 as in Case 1.
+    ut_ccap_is_client: [false, true, false]
+    ut_ccap_countable_income: {2026-01: 1_800.0000}
+    ut_ccap: 6_000.0000

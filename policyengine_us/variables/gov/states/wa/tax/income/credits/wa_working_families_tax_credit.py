@@ -101,17 +101,20 @@ class wa_working_families_tax_credit(Variable):
         # both spouses combined on a joint return, net of a self-employment
         # loss.
         earnings = tax_unit("eitc_earned_income", period)
-        agi = tax_unit("adjusted_gross_income", period)
-        higher_income = max_(earnings, agi)
         maximum_qualifying_income = tax_unit(
             "wa_working_families_tax_credit_maximum_qualifying_income", period
         )
         is_filer = eitc_filing_requirement_met(tax_unit, period)
         takes_up_eitc = tax_unit("takes_up_eitc", period)
-        # WAC 458-20-285(4) / Answer 4C: AGI must be strictly less than the
-        # maximum qualifying income, so the ceiling test uses `<`. The baseline
-        # and state-only paths share the same income test.
-        income_eligible = (earnings > 0) & (higher_income < maximum_qualifying_income)
+        # WAC 458-20-285 Answer 4C applies through tax year 2027. From 2028,
+        # RCW 82.08.0206(2)(a)(ii)(C) and (2)(b) cap earned income alone.
+        if p.maximum_qualifying_income.in_effect:
+            income_eligible = (earnings > 0) & (earnings <= maximum_qualifying_income)
+        else:
+            agi = tax_unit("adjusted_gross_income", period)
+            income_eligible = (earnings > 0) & (
+                max_(earnings, agi) < maximum_qualifying_income
+            )
 
         filing_status_eligible = eitc_filing_status_eligible(
             tax_unit, period, parameters, frozen_eitc.eligibility.separate_filer
@@ -186,8 +189,7 @@ class wa_working_families_tax_credit(Variable):
         # reduces the refund "per additional dollar of income", and (2)(b)
         # defines "income" as earned income under 26 U.S.C. Sec. 32. WAC
         # 458-20-285 Answer 10C: "The department calculates your WFTC refund
-        # based on your earned income". AGI still sets the eligibility
-        # ceiling above (Answer 4C).
+        # based on your earned income".
         excess = max_(0, earnings - phase_out_start)
         reduction = excess * phase_out_rate
         phased_out_amount = max_amount - reduction

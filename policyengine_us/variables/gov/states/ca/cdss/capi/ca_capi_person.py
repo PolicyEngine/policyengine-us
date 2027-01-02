@@ -1,6 +1,13 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
+    _apply_ssi_exclusions_monthly,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ism.ssi_in_kind_support_and_maintenance_monthly import (
+    individual_ism,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
+    ssi_abd_couple,
 )
 from policyengine_us.variables.gov.states.ca.cdss.capi._ca_capi_ssi_ssp_standard import (
     ca_capi_couple_computation,
@@ -30,16 +37,35 @@ class ca_capi_person(Variable):
     )
 
     def formula(person, period, parameters):
+        # California-only placement separates even spouses without a joint
+        # SSI claim. Count each spouse's own income (20 CFR 416.414(b)(3)).
+        # NOTE: this own income still leaves out the student earned income exclusion.
+        joint = ca_capi_couple_computation(person, period)
+        separated = ssi_abd_couple(person, period) & ~joint
+        medical_facility = ca_in_title_xix_facility(person, period)
         countable_income = person("ca_capi_countable_income", period)
+        if np.any(separated):
+            # 20 CFR 416.1140: only the spouse at home counts their own
+            # support for this income month, before the general exclusion.
+            support = where(
+                medical_facility, 0, individual_ism(person, period, parameters)
+            )
+            own_alone = _apply_ssi_exclusions_monthly(
+                person("ssi_earned_income", period.this_year) / MONTHS_IN_YEAR,
+                person("ssi_unearned_income", period.this_year) / MONTHS_IN_YEAR
+                + support,
+                parameters,
+                period,
+            )
+            countable_income = where(separated, own_alone, countable_income)
         payment_standard = person("ca_capi_payment_standard", period)
         deemed_income = person(
             "ssi_income_deemed_from_ineligible_spouse_monthly", period
         )
-        own_income = max_(countable_income - deemed_income, 0)
+        own_income = max_(countable_income - where(separated, 0, deemed_income), 0)
         # Deeming needs an ineligible spouse living in the same household
         # (20 CFR 416.1160(a)(1)), so a Title XIX facility resident counts
         # only their own income.
-        medical_facility = ca_in_title_xix_facility(person, period)
         income = where(medical_facility, own_income, countable_income)
         # NOTE: the reduced-needs standards for another person's household are
         # not modeled (issue 7892), so those recipients get the
@@ -50,7 +76,6 @@ class ca_capi_person(Variable):
         # need (MPP 49-035.221), subtracted with the couple's countable income
         # from the couple standard (MPP 49-055.32).
         capi_eligible = person("ca_capi_eligible_person", period.this_year)
-        joint = ca_capi_couple_computation(person, period)
         couple_with_spouse = joint & ~(
             _ssi_couple_total(person, period.this_year, capi_eligible.astype(int)) > 1
         )
@@ -111,7 +136,7 @@ class ca_capi_person(Variable):
         deeming = (
             (person("is_ssi_spousal_deeming_applies_monthly", period) & ~joint)
             | unpaid_spouse
-        ) & ~medical_facility
+        ) & ~(medical_facility | separated)
         return select(
             [mixed, deeming],
             [mixed_benefit, deemed_benefit],

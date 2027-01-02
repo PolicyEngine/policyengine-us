@@ -12,6 +12,9 @@ from policyengine_us.variables.gov.states.id.dhw.aabd.id_aabd_living_arrangement
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_countable_income_without_loss_offset import (
     ssi_countable_income_without_loss_offset,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_couple_income,
+)
 
 
 class id_aabd(Variable):
@@ -22,8 +25,11 @@ class id_aabd(Variable):
     definition_period = MONTH
     defined_for = "id_aabd_eligible"
     reference = (
-        # PDF pages 34, 41
         "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=34",
+        "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=35",
+        "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=39",
+        "https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=41",
+        "https://www.law.cornell.edu/regulations/idaho/IDAPA-16.03.05.514",
     )
 
     def formula(person, period, parameters):
@@ -31,7 +37,14 @@ class id_aabd(Variable):
         p = parameters(period).gov.states.id.dhw.aabd.payment
         LA = IDAAbdLivingArrangement
 
-        basic_allowance = p.basic_allowance[la]
+        # Section 501 raises only these allowances by the federal increases.
+        rates = parameters(period).gov.ssa.ssi.amount
+        single_rate = la == LA.SINGLE
+        couple_rate = (la == LA.COUPLE) | (la == LA.ESSENTIAL_PERSON)
+        federal_rate = select(
+            [single_rate, couple_rate], [rates.individual, rates.couple], default=0
+        )
+        basic_allowance = federal_rate + p.basic_allowance[la]
         max_payment = p.amount[la]
 
         # Couples: regulation defines combined amounts (Section 501.02)
@@ -61,13 +74,26 @@ class id_aabd(Variable):
                     business_net * income.deduction_rate,
                     0,
                 )
-        countable_income = ssi_countable_income_without_loss_offset(
-            person,
-            period,
-            parameters,
-            ["farm_operations_income"],
-            state=StateCode.ID,
-            earnings_adjustment=earnings_adjustment,
+
+        def countable(ssi_payment=None):
+            return ssi_countable_income_without_loss_offset(
+                person,
+                period,
+                parameters,
+                ["farm_operations_income"],
+                state=StateCode.ID,
+                earnings_adjustment=earnings_adjustment,
+                ssi_payment=ssi_payment,
+            )
+
+        # The SSI payment is unearned income too (Section 413), and one $20
+        # disregard comes off the total (Sections 531 and 540). Group homes
+        # and room and board keep income without it, because the model's room
+        # and board allowance misses the yearly increases of Section 512.
+        countable_income = where(
+            single_rate | couple_rate,
+            countable(_ssi_couple_income(person, period, "ssi")),
+            countable(),
         )
         # Section 514 rounds a positive fraction of a dollar up, once for a
         # couple. Express need in cents first so storage error cannot add a

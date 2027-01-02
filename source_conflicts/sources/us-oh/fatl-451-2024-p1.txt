@@ -1,0 +1,53 @@
+Source: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/EBS/Programs%20Rules%20and%20Resources/Food%20Assistance/Food%20Assistance%20Transmittal%20Letters/2024/FATL_451_-_BBCE.pdf#page=1
+Page 1, text extracted with pdftotext -layout (poppler) from the official PDF.
+
+                                                           August 9, 2024
+
+                                    Food Assistance Transmittal Letter No. 451
+
+TO:                  All Food Assistance Manual Holders
+FROM:                Matt Damschroder, Director
+SUBJECT:             Food assistance: Increased Income Guidelines for Expanded Categorical
+                     Eligibility, Recertification Verification Updates, and Removing
+                     Reference to the JFS 04219 “Request For Contact.”
+
+
+Background
+Current Supplemental Nutrition Assistance Program (SNAP) rules incentivize people to not take
+a raise/promotion/increase in work hours because it puts them over 130% of the federal poverty
+level (FPL) and they completely lose their benefits. Because the loss of benefits will typically be
+greater than the increased wages, individuals often make the most economically advantageous
+decision and refuse the raise/promotion/increase in work hours to keep their benefits. The Ohio
+Department of Job and Family Services is reimagining how we can help employers and promote
+economic self-sufficiency by bridging the gap between the cliff individuals face when advancing
+their careers and the loss of benefits. In order to do this, effective October 1, 2024, the gross
+income limit will increase to 200% of the FPL which will allow an off-ramp by slowly
+decreasing their SNAP benefits as opposed to completely cutting them off, as their income
+increase. Additionally, the change will allow employers to retain and advance employees who
+previously were on the cusp of benefit loss.
+
+Additionally, recent guidance from the United States Department of Agriculture (USDA), Food
+and Nutrition Service (FNS), highlighted a discrepancy between the verification review process
+at recertification for quality control (QC) and the eligibility policy verification requirements at
+recertification. If the information in the case record used by the eligibility worker to determine
+benefits at recertification is not current (covers the appropriate time period), this can result in a
+QC payment accuracy error for that case. Paragraph (K) of rule 5101:4-2-09 of the
+Administrative Code has been updated to align to avoid any further potential case errors.
+
+To ease administrative burden, county agencies are now to send a JFS 07105 "Verification
+Request Checklist" instead of the JFS 04219, as it is not issued from the Ohio benefits integrated
+eligibility system. The JFS 07105 is to be sent to verify AG circumstances at application,
+recertification, and when information is received during the certification period.
+
+Additionally, regulatory restrictive words were removed from all rules as a part of Senate Bill 9.
+
+These rules have been subject to a review by the Joint Committee on Agency Rule Review
+(JCARR).
+
+The changes will become effective on 10/01/2024.
+
+30 E. Broad Street               614 | 466 6282
+Columbus, Ohio 43215 U.S.A.      jfs.ohio.gov
+
+The State of Ohio is an Equal Opportunity Employer and Provider of ADA Services
+

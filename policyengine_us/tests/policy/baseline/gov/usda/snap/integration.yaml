@@ -440,3 +440,131 @@
     # First: net 335, 30% is 100.50, up to 101, and 298 - 101 = 197.
     # Second: net 656, 30% is 196.80, up to 197, and 298 - 197 = 101.
     snap: [197, 101]
+
+# Ohio Adm. Code 5101:4-2-02(B)(1): from October 1, 2024 the gross income limit for
+# categorical eligibility is 200 percent of the poverty guideline without an elderly
+# or disabled member too. For two people 130 percent is $2,136.33 in September 2024
+# (2023 guideline, $19,720), and Ohio's table gives $3,407 from October.
+# https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5101/4/2/5101$4-2-02_20241001.pdf#page=1
+- name: Ohio parent with $2,600 a month, last month of the 130 percent limit
+  period: 2024-09
+  absolute_error_margin: 0.01
+  input: &ohio_parent
+    people:
+      parent: &ohio_worker
+        age: {2024: 35}
+        employment_income: {2024: 31_200}
+        employment_income_before_lsr: {2024: 31_200}
+        weekly_hours_worked_before_lsr: {2024: 40}
+        pre_subsidy_rent: {2024: 18_000}
+      child:
+        age: {2024: 8}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        snap_utility_allowance_type: NONE
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2024: OH}
+  output:
+    meets_snap_categorical_eligibility: false
+    snap: 0
+
+- name: Ohio parent with $2,600 a month, first month of the 200 percent limit
+  period: 2024-10
+  absolute_error_margin: 0.01
+  input: *ohio_parent
+  output:
+    meets_snap_categorical_eligibility: true
+    # $2,600 - $520 (20%) - $204 = $1,876. Rent of $1,500 is $562 over half of that,
+    # under the $712 cap, so net income is $1,314.
+    snap_net_income: 1_314
+    # 30% is $394.20, up to $395, and $536 - $395 = $141.
+    snap: 141
+
+- name: Ohio parent with $3,500 a month, over the 200 percent limit
+  period: 2024-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        <<: *ohio_worker
+        employment_income: {2024: 42_000}
+        employment_income_before_lsr: {2024: 42_000}
+      child:
+        age: {2024: 8}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        snap_utility_allowance_type: NONE
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2024: OH}
+  output:
+    meets_snap_categorical_eligibility: false
+    snap: 0
+
+# Louisiana SNAP Policy Manual E-280 (effective November 15, 2026) compares the resources
+# of a broad-based categorically eligible household with the limits in B-1030: $3,000
+# without an elderly or disabled member. December 2026 is the first full month.
+# https://public.powerdms.com/LADCFS/documents/398402
+- name: Louisiana parent with $3,500 in assets, last month without an asset test
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input: &la_family
+    people:
+      parent:
+        age: {2026: 35}
+        employment_income: {2026: 31_200}
+        employment_income_before_lsr: {2026: 31_200}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        pre_subsidy_rent: {2026: 18_000}
+      child:
+        age: {2026: 8}
+    spm_units:
+      spm_unit: &la_unit
+        members: [parent, child]
+        snap_utility_allowance_type: NONE
+        snap_assets: {2026: 3_500}
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: LA}
+  output:
+    meets_snap_categorical_eligibility: true
+    # $2,600 - $520 (20%) - $217 = $1,863. Rent of $1,500 is $568.50 over half of that,
+    # under the $769 cap. That leaves $1,294.50, rounded to $1,295. 30% is $388.50, up to
+    # $389, and $562 - $389 = $173.
+    snap: 173
+
+- name: Louisiana parent with $3,500 in assets, first month of the asset test
+  period: 2026-12
+  absolute_error_margin: 0.01
+  input: *la_family
+  output:
+    meets_snap_categorical_eligibility: false
+    snap: 0
+
+- name: Louisiana parent with $3,000 in assets, first month of the asset test
+  period: 2026-12
+  absolute_error_margin: 0.01
+  input:
+    <<: *la_family
+    spm_units:
+      spm_unit:
+        <<: *la_unit
+        snap_assets: {2026: 3_000}
+  output:
+    meets_snap_categorical_eligibility: true
+    snap: 173

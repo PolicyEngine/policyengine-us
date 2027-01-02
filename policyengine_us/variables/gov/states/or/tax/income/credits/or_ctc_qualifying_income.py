@@ -80,7 +80,7 @@ class or_ctc_qualifying_income(Variable):
         )
         # Line 11f (the net operating loss deduction) and line 11g (losses on
         # Oregon subtraction codes 321 and 355 to 357) are not modeled.
-        losses = 0
+        losses = tax_unit("net_operating_loss_deduction", period)
         for sources in loss_lines:
             line = tax_unit_non_dep_add(tax_unit, period, sources)
             losses = losses + max_(0, -line)

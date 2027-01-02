@@ -1,10 +1,12 @@
 """Parametric reforms must not disturb parameter values before their start date.
 
 Regression tests for https://github.com/PolicyEngine/policyengine-us/issues/9075:
-applying the reform set before ``uprate_parameters`` made a reform value at a
-future date act as the parameter's last defined value, so the years between the
-last legislated value and the reform start silently lost their uprating and
-reverted to the last legislated nominal value.
+applying the reform set before parameters grew made a reform value at a future
+date act as the parameter's last defined value, so the years between the last
+legislated value and the reform start silently lost their uprating and reverted
+to the last legislated nominal value. Parameters now grow before a reform is
+applied, and grow again from their law values where the reform changes what they
+grow from.
 """
 
 from policyengine_core.reforms import Reform

@@ -11,6 +11,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_student_exclu
     ssi_student_exclusion,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_spouse_index,
     ssi_separate_budgets,
 )
 
@@ -36,11 +37,24 @@ def state_student_exclusion(person, period, parameters, earnings):
     )
 
 
-def ssi_budget_earned_in_month(person, month):
-    """A month's earnings after the excess business loss of a co-resident spouse."""
+def ssi_budget_earned_in_month(person, month, *, parent_wages=None):
+    """A month's earnings after the excess business loss of a co-resident spouse.
+
+    `parent_wages` holds the wages entered for the month, as in
+    ssi_earned_in_month. They replace the average wages before the loss comes off.
+    """
     if monthly_input(person, month, "ssi_earned_income") is not None:
         return ssi_earned_in_month(person, month)
-    return person("ssi_earned_income_after_spousal_loss", month)
+    average = person("ssi_earned_income_after_spousal_loss", month)
+    if parent_wages is None or not np.any(parent_wages >= 0):
+        return average
+    own = ssi_earned_in_month(person, month, parent_wages=parent_wages)
+    spouse = _ssi_spouse_index(person, month.this_year)
+    safe_spouse = np.maximum(spouse, 0)
+    spouse_loss = where(spouse >= 0, min_(own[safe_spouse], 0), 0)
+    entered = parent_wages >= 0
+    entered = entered | ((spouse >= 0) & entered[safe_spouse])
+    return where(entered, max_(own + spouse_loss, 0), average)
 
 
 def ssi_student_budget_earnings(person, month):

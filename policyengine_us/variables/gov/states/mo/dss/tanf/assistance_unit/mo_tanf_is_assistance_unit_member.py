@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.mo.dss.tanf.assistance_unit._mo_tanf_parent_links import (
+    non_parent_caretaker,
     parents_by_count,
     parents_of,
     tax_unit_parent,
@@ -71,7 +72,7 @@ class mo_tanf_is_assistance_unit_member(Variable):
         # member: excluded when a parent is in the home or when not needy,
         # and otherwise included per mo_tanf_non_parent_caretaker_included
         # (13 CSR 40-2.300(5)(D); DSS Manual 0210.005.15 and 0210.005.35).
-        non_parent = person("mo_tanf_is_non_parent_caretaker", period.this_year)
+        non_parent = non_parent_caretaker(person, period, dependent_child)
         parent = person("mo_tanf_is_parent_of_dependent_child", period.this_year)
         unknown_child = case_child & ~has_parent_ids(person, period.this_year)
         # Known parent ids take precedence over the legacy head/spouse proxy.

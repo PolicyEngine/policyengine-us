@@ -363,8 +363,10 @@
         state_code: DC
   output:
     child_care_subsidies: 15_876
-    # 20,000 - 15,876.
-    spm_unit_capped_work_childcare_expenses: 4_124
+    # 12 × 21 × $63 = $15,876. Under DC CCSP manual §5.4 the center
+    # absorbs 3 × (20,000 / 12 - 21 × 63) = 1,031 from October 2024.
+    # 20,000 - 15,876 - 1,031 = 3,093.
+    spm_unit_capped_work_childcare_expenses: 3_093
 
 - name: Tennessee, paying from October 2024
   period: 2024

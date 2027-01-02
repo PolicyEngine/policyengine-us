@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.aca.ptc.marketplace_share_of_year_outside_family_medicaid import (
+    part_year_family_medicaid,
+)
+from policyengine_us.variables.gov.states.wa.wahbe.cascade_care_savings.wa_cascade_care_savings_credit_barred_by_status import (
+    reported_nonbuyer,
+)
 from policyengine_us.variables.gov.states.wa.wahbe.cascade_care_savings.wa_cascade_care_savings_member_eligible import (
     ruled_out_by_plan,
 )
@@ -50,8 +56,8 @@ class wa_cascade_care_savings_member_amount(Variable):
         "qualifying asylum applicants, including those with work permits, "
         "who lose the credit because of status (amounts memo, p. 6). "
         "Refugees, asylees and others losing the credit still get $0 "
-        "through this route (issue 9553). The monthly amount is annualized by "
-        "MONTHS_IN_YEAR, assuming full-year enrollment. Bronze pays zero "
+        "through this route (issue 9553). The monthly amount counts for twelve "
+        "months less the member's reported months of family Medicaid. Bronze pays zero "
         "except for eligible American Indians and Alaska Natives and, from "
         "2027, members without federal subsidies."
     )
@@ -76,7 +82,13 @@ class wa_cascade_care_savings_member_amount(Variable):
         ) | person("is_asylum_applicant_without_lawful_presence", period)
         apple_health_expansion = person("wa_apple_health_expansion_eligible", period)
         apple_health_kids = person("wa_apple_health_kids_eligible", period)
-        group_3 = undocumented & ~apple_health_expansion & ~apple_health_kids & ~group_1
+        group_3 = (
+            undocumented
+            & ~apple_health_expansion
+            & ~apple_health_kids
+            & ~group_1
+            & ~reported_nonbuyer(person, period, parameters)
+        )
         # Group 2: QHP-eligible enrollees outside the federal tax family, who
         # have no federal subsidy (see wa_cascade_care_savings_member_eligible).
         # Count eligible enrollees before the household cap, including a
@@ -100,4 +112,8 @@ class wa_cascade_care_savings_member_amount(Variable):
         without_subsidy = where(
             (group_2 | group_3) & ~without_federal, p.amount.without_federal_subsidy, 0
         )
-        return MONTHS_IN_YEAR * (with_subsidy + without_subsidy)
+        # Section 4(1)(f): no aid in months with Apple Health.
+        family_medicaid = part_year_family_medicaid(person, period)
+        fraction = person("medicaid_transitional_coverage_fraction", period)
+        months = MONTHS_IN_YEAR * (1 - where(family_medicaid, fraction, 0))
+        return months * (with_subsidy + without_subsidy)

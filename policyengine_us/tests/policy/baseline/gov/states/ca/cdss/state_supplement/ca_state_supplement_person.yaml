@@ -1101,3 +1101,73 @@
         ca_state_supplement_person:
           2026-01: 233.94
           2026-06: 239.94
+
+- name: A co-resident ineligible spouse rules out nonmedical care for an SSI recipient.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient: {age: 70, in_out_of_home_care_facility: true}
+      spouse: {age: 50}
+    marital_units:
+      couple: {members: [recipient, spouse]}
+    households:
+      home: {members: [recipient, spouse], state_code: CA}
+  output:
+    # SI SF01415.120 B.4 leaves the ordinary 1,233.94 - 994 state share.
+    ssi: [994, 0]
+    ca_state_supplement_person: [239.94, 0]
+
+- name: Only an ineligible spouse living with the claimant blocks code B.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      single: {age: 70, in_out_of_home_care_facility: true}
+      roommate: {age: 50}
+      apart: {age: 70, in_out_of_home_care_facility: true}
+      away: {age: 50}
+      no_kitchen: {age: 70, in_out_of_home_care_facility: true}
+      younger: {age: 50}
+      patient: {age: 70, in_out_of_home_care_facility: true, ca_in_medical_care_facility: true}
+      partner: {age: 50}
+    marital_units:
+      one: {members: [single]}
+      two: {members: [roommate]}
+      three: {members: [apart, away]}
+      four: {members: [no_kitchen, younger]}
+      five: {members: [patient, partner]}
+    tax_units:
+      one: {members: [single]}
+      two: {members: [roommate]}
+      three: {members: [apart]}
+      four: {members: [away]}
+      five: {members: [no_kitchen, younger]}
+      six: {members: [patient, partner]}
+    households:
+      shared: {members: [single, roommate], state_code: CA}
+      here: {members: [apart], state_code: CA}
+      elsewhere: {members: [away], state_code: CA}
+      home: {members: [no_kitchen, younger], state_code: CA, living_arrangements_allow_for_food_preparation: false}
+      medical: {members: [patient, partner], state_code: CA}
+  output:
+    # Code B pays 1,626.07 - 994 for both unpaired claimants. Code C
+    # pays 239.94 + 128.87 without cooking facilities. Code J pays 62 - 30.
+    ca_state_supplement_person: [632.07, 0, 632.07, 0, 368.81, 0, 32, 0]
+
+- name: An aged spouse who fails SSI's noncitizen test also rules out code B.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient: {age: 70, in_out_of_home_care_facility: true}
+      spouse: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 39}
+    marital_units:
+      couple: {members: [recipient, spouse]}
+    households:
+      home: {members: [recipient, spouse], state_code: CA}
+  output:
+    # SSI still splits 1,491 in half. The individual standard leaves
+    # 1,233.94 - 745.50 = 488.44 for the citizen.
+    is_ssi_eligible: [true, false]
+    ca_state_supplement_person: [488.44, 0]

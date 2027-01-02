@@ -378,9 +378,11 @@
     ar_taxable_income_indiv: 100_500
     state_code: AR
   output:
-    # At or above $100,001 the formula applies to the exact income:
-    # 96 + (100,500 - 4,800) x 3.7% = 3,636.90; - 10 = 3,626.90
-    ar_income_tax_before_non_refundable_credits_indiv: 3_626.90
+    # The 2026 table's last row is $100,401-$100,500 (its note covers
+    # "$100,501 and over"), so the formula applies at the row's midpoint:
+    # 96 + (100,450.50 - 4,800) x 3.7% = 3,635.07; - 10 = 3,625.07
+    # https://www.dfa.arkansas.gov/wp-content/uploads/2026_TaxTables.pdf#page=8
+    ar_income_tax_before_non_refundable_credits_indiv: 3_625
 
 - name: AR 2026 indexed Act 1 tables - past the (C) ladder
   period: 2026

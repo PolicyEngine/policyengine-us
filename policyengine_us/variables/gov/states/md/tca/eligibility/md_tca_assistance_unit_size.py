@@ -20,7 +20,8 @@ class md_tca_assistance_unit_size(Variable):
         # An SSI recipient isn't in the unit (COMAR 07.03.03.06 C(12)). A
         # parent whose only child gets SSI is a unit of one (TCA Manual 302.2).
         on_ssi = spm_unit.members("ssi", period) > 0
-        return spm_unit("spm_unit_size", period.this_year) - spm_unit.sum(on_ssi)
+        outside_unit = on_ssi | spm_unit.members("md_tca_excluded_adult_child", period)
+        return spm_unit("spm_unit_size", period.this_year) - spm_unit.sum(outside_unit)
 
     def formula_2022_12_01(spm_unit, period, parameters):
         # An undocumented immigrant can't be in the unit either (C(1)).
@@ -30,5 +31,7 @@ class md_tca_assistance_unit_size(Variable):
         undocumented = (
             immigration_status == immigration_status.possible_values.UNDOCUMENTED
         )
-        outside_unit = on_ssi | undocumented
+        outside_unit = (
+            on_ssi | undocumented | person("md_tca_excluded_adult_child", period)
+        )
         return spm_unit("spm_unit_size", period.this_year) - spm_unit.sum(outside_unit)

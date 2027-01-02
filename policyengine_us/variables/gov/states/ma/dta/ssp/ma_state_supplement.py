@@ -247,8 +247,13 @@ class ma_state_supplement(Variable):
         abd = person("is_ssi_aged_blind_disabled", period.this_year)
         meets_resource_test = person("meets_ssi_resource_test", period)
         # 106 CMR 327.120 and 327.320 ask both an individual and a couple to
-        # meet SSI's resource test.
-        eligible = abd & meets_resource_test
+        # meet SSI's resource test. Under 106 CMR 327.120 the SSI application
+        # is the application for the supplement. There is no separate one.
+        eligible = (
+            abd
+            & meets_resource_test
+            & person("takes_up_ssi_if_eligible", period.this_year)
+        )
         couple_supplement = _ssi_couple_total(
             person, period.this_year, state_supplement
         )

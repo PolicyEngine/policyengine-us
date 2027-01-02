@@ -23,4 +23,5 @@ class ebb_monthly(Variable):
         discount = monthly_ebb_discount(
             spm_unit, year, parameters, parameters(period.stop).gov.fcc, tribal, cost
         )
-        return where(spm_unit("is_ebb_eligible", year), discount, 0)
+        started = spm_unit("ebb_first_month", year) <= period.start.month
+        return where(spm_unit("is_ebb_eligible", year) & started, discount, 0)

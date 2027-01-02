@@ -61,3 +61,36 @@
     state_code: MI
   output:
     mi_standard_deduction_tier_three_eligible: false
+
+# MCL 206.30(9)(e) requires both birth after 1952 and age 67.
+- name: Michigan closing - ages 66 to 68 in 2019 all miss at least one condition
+  period: 2019
+  input:
+    state_code: [MI, MI, MI]
+    older_spouse_birth_year: [1953, 1952, 1951]
+  output:
+    mi_standard_deduction_tier_three_eligible: [false, false, false]
+
+- name: Michigan closing - only age 67 in 2020 meets both conditions
+  period: 2020
+  input:
+    state_code: [MI, MI, MI]
+    older_spouse_birth_year: [1954, 1953, 1952]
+  output:
+    mi_standard_deduction_tier_three_eligible: [false, true, false]
+
+- name: Michigan closing - ages 66 to 68 in 2026
+  period: 2026
+  input:
+    state_code: [MI, MI, MI]
+    older_spouse_birth_year: [1960, 1959, 1958]
+  output:
+    mi_standard_deduction_tier_three_eligible: [false, true, true]
+
+- name: Michigan closing - ages 66 to 68 in 2027
+  period: 2027
+  input:
+    state_code: [MI, MI, MI]
+    older_spouse_birth_year: [1961, 1960, 1959]
+  output:
+    mi_standard_deduction_tier_three_eligible: [false, true, true]

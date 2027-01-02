@@ -12,8 +12,8 @@ values:
     - gambling_winnings
     - total_unemployment_compensation
     - strike_benefits
-    # Counted excluding the Medicare deduction; we don't track
-    # Medicare premium withholding at the moment
+    # Counted excluding the Medicare deduction, which
+    # tx_ceap_countable_income_person takes off from 2024
     - social_security
     - railroad_benefits_excluding_lump_sums
     # Calculated SSI; API partners can override by sending ssi as an input

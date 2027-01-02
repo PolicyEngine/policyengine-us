@@ -1,0 +1,82 @@
+description: These states start a new fixed 36-month period for counting months toward the Supplemental Nutrition Assistance Program time limit for able-bodied adults without dependents in this month.
+# 7 CFR 273.24(b)(3) lets a State track the period with a fixed or a rolling
+# clock. Listed are only States whose official pages give the first or last
+# month of one period for the whole State. Earlier or later periods follow at
+# 36 months. States that start a period for each person (such as Texas and
+# Connecticut), roll it, or whose dates weren't found are not listed.
+# California's period of January 1, 2026, and New York's of October 1, 2026,
+# aren't listed yet.
+# Periods that began before July 2023 are left out, because P.L. 116-127,
+# section 2301(b), cleared every count that month.
+values:
+  0000-01-01: []
+  2023-09-01:
+    - RI
+  2023-10-01: []
+  2023-12-01:
+    - GA
+  2024-01-01:
+    - IL
+    - PA
+    - WA
+  2024-02-01: []
+  2026-04-01:
+    - LA
+  2026-05-01: []
+  2026-06-01:
+    - DC
+  2026-07-01:
+    - MD
+  2026-08-01: []
+  2026-09-01:
+    - RI
+  2026-10-01: []
+  2026-12-01:
+    - GA
+  2027-01-01:
+    - IL
+    - PA
+    - WA
+  2027-02-01: []
+  2029-04-01:
+    - LA
+  2029-05-01: []
+  2029-06-01:
+    - DC
+  2029-07-01:
+    - MD
+  2029-08-01: []
+  2029-09-01:
+    - RI
+  2029-10-01: []
+  2029-12-01:
+    - GA
+  2030-01-01:
+    - IL
+    - PA
+    - WA
+  2030-02-01: []
+
+metadata:
+  unit: list
+  period: month
+  label: States that start a fixed SNAP time limit period
+  reference:
+    - title: 7 CFR 273.24(b)(3), measuring the three-year period
+      href: https://www.law.cornell.edu/cfr/text/7/273.24
+    - title: Rhode Island DHS, ABAWD clock from September 1, 2026, through August 31, 2029
+      href: https://dhs.ri.gov/sites/g/files/xkgbur426/files/2026-07/abawd%20update%202026.pdf#page=1
+    - title: Georgia DFCS SNAP Manual 3355, period from December 1, 2023, through November 30, 2026, and every 36 months
+      href: https://pamms.dhs.ga.gov/dfcs/snap/3355/
+    - title: Illinois DHS, SNAP Work Requirement in Illinois (May 20, 2026), limit resets on January 1, 2027
+      href: https://www.illinoisworknet.com/WIOA/Resources/Documents/2026.05.20-WWW-SNAP-Work-Requirement-in-Illinois.pdf#page=2
+    - title: Pennsylvania DHS, statewide periods from January 2024 and January 2027
+      href: https://www.pa.gov/agencies/dhs/resources/snap/snap-work-requirements-abawds.html
+    - title: Washington DSHS EAZ Manual Revision 1361, periods from January 1, 2024, and January 1, 2027
+      href: https://www.dshs.wa.gov/sites/default/files/ESA/eaz-manual/revisions/Rev%201361.pdf#page=2
+    - title: Louisiana Department of Health, time clock from April 1, 2026, to March 31, 2029
+      href: https://ldh.la.gov/page/5514
+    - title: District of Columbia DHS, fixed clock from June 1, 2026, to May 31, 2029
+      href: https://dhs.dc.gov/page/snap-work-requirements
+    - title: Maryland FIA Information Memo 27-05, clock from July 1, 2026, through June 30, 2029
+      href: https://dhs.maryland.gov/documents/FIA/Action%20Transmittals-AT%20-%20Information%20Memo-IM/AT-IM2027/27-05-IM-ABAWD-Time-Limited-Participant-Documentation-and-Clock-Reset_July-1-2026.pdf#page=2
