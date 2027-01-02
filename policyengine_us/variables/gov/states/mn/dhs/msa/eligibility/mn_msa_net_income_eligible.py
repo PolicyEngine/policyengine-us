@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.mn.dhs.msa.mn_msa_living_arrangement import (
     effective_arrangement,
     msa_couple_total,
+    receives_ssi_during_stay,
 )
 from policyengine_us.variables.gov.ssa.ssi._ssi_living_arrangement_amount import (
     ssi_living_arrangement_amount,
@@ -54,8 +55,14 @@ class mn_msa_net_income_eligible(Variable):
         # While the arrangement is unsettled, that rate and the recipient's other
         # income still count, so that the aid stays as it was (unsettled_amounts).
         unsettled = effective_arrangement(person, period) == LA.UNSETTLED
+        # Beside a spouse in care it is always the rate for one person (20 CFR
+        # 416.414(b)(3)).
+        spouse_in_care = (
+            msa_couple_total(person, period.this_year, is_medicaid_facility)
+            > is_medicaid_facility
+        )
         ssi_fbr = where(
-            ~unsettled
+            (~unsettled | spouse_in_care)
             & (~is_couple | person("is_ssi_spousal_deeming_applies_monthly", period)),
             ssi_living_arrangement_amount(
                 person,
@@ -100,7 +107,6 @@ class mn_msa_net_income_eligible(Variable):
         state_only_facility = (
             is_medicaid_facility
             & ~unsettled
-            & person("is_in_medicaid_facility", period.this_year)
             & (federal != federal.possible_values.MEDICAL_TREATMENT_FACILITY)
         )
         facility_rate = parameters(period).gov.ssa.ssi.amount.medical_facility
@@ -151,6 +157,24 @@ class mn_msa_net_income_eligible(Variable):
             _apply_ssi_exclusions(annual_earned, annual_unearned, parameters, period)
             / MONTHS_IN_YEAR
         )
+        # A spouse's or parent's income isn't deemed to somebody who has left
+        # the household for more than a temporary absence (20 CFR 416.1167(a)).
+        facility_countable = (
+            _apply_ssi_exclusions(
+                person("ssi_earned_income", period.this_year),
+                person("ssi_unearned_income", period.this_year),
+                parameters,
+                period,
+            )
+            / MONTHS_IN_YEAR
+        )
+        # Nor does either spouse's business loss lower the other's pay.
+        own_income_only = (
+            msa_couple_total(person, period.this_year, state_only_facility) > 0
+        )
+        individual_non_ssi_countable = where(
+            own_income_only, facility_countable, individual_non_ssi_countable
+        )
         non_ssi_countable = where(
             is_couple, couple_non_ssi_countable, individual_non_ssi_countable
         )
@@ -160,7 +184,9 @@ class mn_msa_net_income_eligible(Variable):
         # is the AU total, so compare directly.
         # At the facility rate, own income exhausts facility SSI.
         use_ssi = (
-            receives_ssi
+            receives_ssi_during_stay(
+                person, period, state_only_facility, facility_countable, ssi_fbr
+            )
             & ~homeless_couple
             & (~state_only_facility | (individual_non_ssi_countable < facility_rate))
         )
