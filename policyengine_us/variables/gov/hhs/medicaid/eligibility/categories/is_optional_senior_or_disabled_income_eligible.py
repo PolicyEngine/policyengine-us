@@ -46,6 +46,10 @@ class is_optional_senior_or_disabled_income_eligible(Variable):
         # allowances that "are more than their income" (IDAPA 16.03.05.500)
         # and Oregon adjusted income "below the standard" (OAR 461-155-0250(3)).
         state = person.household("state_code_str", period)
+        # 7 AAC 40.350(3) rounds the monthly APA budget to the nearest
+        # dollar before comparison with the 7 AAC 40.310 standard.
+        monthly = income / MONTHS_IN_YEAR
+        income = where(state == "AK", np.floor(monthly + 0.5) * MONTHS_IN_YEAR, income)
         p = parameters(
             period
         ).gov.hhs.medicaid.eligibility.categories.senior_or_disabled.income.limit
