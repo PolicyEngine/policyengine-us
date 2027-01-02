@@ -1,0 +1,95 @@
+# IDAPA 16.06.12.104.02. The entries fit two families. Keep main's
+# result until parent_2_id or id_iccp_outside_family resolves the count.
+- name: Grandmother reports her age monthly and all three adults work
+  period: 2026
+  input: &working
+    people: &workers
+      mother: &mother {age: 29, person_id: 1, employment_income: 40_000}
+      child: &child {age: 3, parent_1_id: 1, childcare_hours_per_week: 40}
+      father: &father {age: 31, employment_income: 10_000}
+      grandmother: &grandmother
+        monthly_age: {2026-01: 55, 2026-02: 55, 2026-03: 55, 2026-04: 55,
+          2026-05: 55, 2026-06: 55, 2026-07: 55, 2026-08: 55,
+          2026-09: 55, 2026-10: 55, 2026-11: 55, 2026-12: 55}
+        own_children_in_household: 1
+        employment_income: 39_000
+    households:
+      first: &ada {members: &first [mother, child, father, grandmother], state_code: ID, county_str: ADA_COUNTY_ID}
+    tax_units: &returns
+      mother: {members: [mother, child]}
+      father: {members: [father]}
+      grandmother: {members: [grandmother]}
+    spm_units:
+      first: &unit
+        members: *first
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+          2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+          2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+  # Main counts three. $40,000 + $39,000 exceeds both three-person
+  # limits ($105,243 and $109,072 times 0.84 x 0.85). No payable months.
+  output:
+    id_iccp_family_size: {2026-01: 3}
+    id_iccp: 0.0000
+
+- name: Grandmother reports her age monthly and the father has no activity
+  period: 2026
+  input:
+    <<: *working
+    people:
+      mother: {<<: *mother, employment_income: 16_800}
+      child: *child
+      father: &idle_father {<<: *father, employment_income: 0}
+      grandmother: &idle_grandmother {<<: *grandmother, employment_income: 16_800}
+  # Two families fit. Main counts the two workers and the child.
+  # $33,600 / 12 = $2,800 >= $2,666. 12 x ($1,000 - $75).
+  output:
+    id_iccp_family_size: {2026-01: 3}
+    id_iccp: 11_100.0000
+
+- name: Both grandmothers report monthly ages beside a parent with only a yearly age
+  period: 2026
+  input: &together
+    people:
+      <<: *workers
+      m2: {<<: *mother, person_id: 2, employment_income: 16_800}
+      c2: {<<: *child, parent_1_id: 2}
+      f2: *idle_father
+      g2: *idle_grandmother
+      m3: {<<: *mother, person_id: 3}
+      c3: {<<: *child, parent_1_id: 3}
+      other: *father
+      parent: {age: 40, own_children_in_household: 1, employment_income: 39_000}
+    households:
+      first: *ada
+      second: &second_home {<<: *ada, members: &second [m2, c2, f2, g2]}
+      third: &third_home {<<: *ada, members: &third [m3, c3, other, parent]}
+    tax_units:
+      <<: *returns
+      m2: {members: [m2, c2]}
+      f2: {members: [f2]}
+      g2: {members: [g2]}
+      m3: {members: [m3, c3]}
+      other: {members: [other]}
+      parent: {members: [parent]}
+    spm_units:
+      first: *unit
+      second: &second_unit {<<: *unit, members: *second}
+      third: &third_unit {<<: *unit, members: *third}
+  # Keep main's three in both ambiguous homes as above. First and third
+  # exceed $109,072 x 0.84 x 0.85 at $79,000. Second gets 12 x $925.
+  output:
+    id_iccp_family_size: {2026-01: [3, 3, 3]}
+    id_iccp: [0.0000, 11_100.0000, 0.0000]
+
+- name: Yearly age first then the inactive father and the working father
+  period: 2026
+  input:
+    <<: *together
+    households: {third: *third_home, second: *second_home, first: *ada}
+    spm_units: {third: *third_unit, second: *second_unit, first: *unit}
+  # Reversing the homes keeps main's result where two families fit.
+  # $79,000 exceeds $77,877.408 on either side of 12 x ($1,000 - $75).
+  output:
+    id_iccp_family_size: {2026-01: [3, 3, 3]}
+    id_iccp: [0.0000, 11_100.0000, 0.0000]
