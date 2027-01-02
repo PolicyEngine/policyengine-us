@@ -1,0 +1,448 @@
+- name: A worker who claimed at 62 earns too little at 63 to raise the PIA
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      small: &small
+        age: 64
+        ss_claiming_age: 62
+        employment_income: &wages
+          2012: 44_321.67
+          2013: 44_888.16
+          2014: 46_481.52
+          2015: 48_098.63
+          2016: 48_642.15
+          2017: 50_321.89
+          2018: 52_145.80
+          2019: 54_099.99
+          2020: 55_628.60
+          2021: 60_575.07
+          2022: 59_300
+          2023: 0
+          2024: 0
+          2025: 840
+          2026: 0
+    households:
+      first: {members: [small]}
+  output:
+    # 42 USC 415(b), (f)(4), (i). (10 x 63,795.13 + 59,300) / 420
+    # gives 1,660. 1,174 x .90 + 486 x .32 = 1,212.12. Cut to dimes
+    # at each step: 1,212.10, +2.5% 1,242.40, +2.8% 1,277.10.
+    # Adding 840 / 420 = 2 gives 1,212.70, 1,243.00, 1,277.80.
+    # The increase of 0.70 falls short of the required dollar.
+    ss_pia: [1277.1000]
+
+- name: A worker who claimed at 62 earns exactly a dollar more in monthly PIA
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      enough: &enough
+        <<: *small
+        employment_income: {<<: *wages, 2025: 1260}
+    households:
+      first: {members: [enough]}
+  output:
+    # 1,260 / 420 = 3 more. 1,174 x .90 + 489 x .32 gives
+    # 1,213.00, then 1,243.30 and 1,278.10, exactly 1 above 1,277.10.
+    ss_pia: [1278.1000]
+
+- name: The worker below the dollar threshold comes before the worker at it
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      small: *small
+      enough: *enough
+    households:
+      first: {members: [small]}
+      second: {members: [enough]}
+  output:
+    ss_pia: [1277.1000, 1278.1000]
+
+- name: The worker at the dollar threshold comes before the worker below it
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      enough: *enough
+      small: *small
+    households:
+      first: {members: [enough]}
+      second: {members: [small]}
+  output:
+    ss_pia: [1278.1000, 1277.1000]
+
+- name: A 65-year-old reports no coverage for the 2024 wages
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      recent: &recent
+        <<: &ordinary
+          age: 65
+          employment_income: &ten_years
+            2013: 12000
+            2014: 12000
+            2015: 12000
+            2016: 12000
+            2017: 12000
+            2018: 12000
+            2019: 12000
+            2020: 12000
+            2021: 12000
+            2022: 12000
+            2023: 0
+            2024: 150000
+            2025: 0
+            2026: 0
+        ss_covered_earnings_this_year: {2024: 0}
+    households:
+      first: {members: [recent]}
+  output:
+    # 42 USC 415(b), (i). Index 2013-20 at 12,000 x 60,575.07 / NAWI,
+    # rounded yearly to cents, plus 24,000 for 2021-22. No covered 2024 pay.
+    # 140,776.73 / 420 gives 335. 90% gives 301.50. Cut to dimes after
+    # each increase: 3.2% 311.10, 2.5% 318.80, 2.8% 327.70.
+    ss_aime: [335]
+    ss_pia: [327.7000]
+
+- name: A 62-year-old reports no coverage for the 1985 wages
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      early: &early
+        <<: &ordinary_early
+          age: 62
+          employment_income: {<<: *ten_years, 1985: 18000, 1986: 0, 2024: 0}
+        ss_covered_earnings_this_year: {1985: 0}
+    households:
+      first: {members: [early]}
+  output:
+    # 2013-22 at 12,000 x 69,846.57 / NAWI, rounded yearly to cents.
+    # 161,625.34 / 420 gives 384. 90% x 384 = 345.60.
+    ss_aime: [384]
+    ss_pia: [345.6000]
+
+- name: Two workers leave coverage blank and count their wages
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      older: *ordinary
+      younger: *ordinary_early
+    households:
+      first: {members: [older]}
+      second: {members: [younger]}
+  output:
+    # (140,776.73 + 150,000) / 420 gives 692. 90% gives 622.80,
+    # then 642.70, 658.70, 677.10 with the same three increases.
+    # 18,000 x 69,846.57 / 16,822.51 = 74,735.47. With 161,625.34,
+    # divide by 420 for 562. 90% gives 505.80.
+    ss_aime: [692, 562]
+    ss_pia: [677.1000, 505.8000]
+
+- name: Workers reporting zero coverage precede unrelated workers with blank coverage
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      recent: *recent
+      early: *early
+      older: *ordinary
+      younger: *ordinary_early
+    households:
+      first: {members: [recent]}
+      second: {members: [early]}
+      third: {members: [older]}
+      fourth: {members: [younger]}
+  output:
+    ss_aime: [335, 384, 692, 562]
+    ss_pia: [327.7000, 345.6000, 677.1000, 505.8000]
+
+- name: Workers with blank coverage precede unrelated workers reporting zero coverage
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      younger: *ordinary_early
+      older: *ordinary
+      early: *early
+      recent: *recent
+    households:
+      first: {members: [younger]}
+      second: {members: [older]}
+      third: {members: [early]}
+      fourth: {members: [recent]}
+  output:
+    ss_aime: [562, 692, 384, 335]
+    ss_pia: [505.8000, 677.1000, 345.6000, 327.7000]
+
+- name: Annual recomputation starts with entitlement even across New Year's Day
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      entered:
+        <<: &january
+          age: 62
+          birth_year: 1964
+          social_security_birth_month: 1
+          social_security_birth_day: 1
+          ss_claiming_age: 62
+          employment_income: {<<: *wages, 2022: 0, 2023: 5782}
+        social_security_retirement_entitlement_year: 2026
+        social_security_retirement_entitlement_month: 1
+      inferred: *january
+      december:
+        <<: *january
+        age: 63
+        birth_year: 1963
+        social_security_birth_month: 12
+        social_security_birth_day: 31
+        social_security_retirement_entitlement_year: 2026
+      earlier:
+        <<: *january
+        age: 63
+        birth_year: 1963
+        social_security_birth_day: 2
+        social_security_retirement_entitlement_year: 2025
+    households:
+      first: {members: [entered]}
+      second: {members: [inferred]}
+      third: {members: [december]}
+      fourth: {members: [earlier]}
+  output:
+    # RS 00201.001 requires age 62 throughout January. The first three
+    # qualify in December 2025 but first claim in January 2026.
+    # (10 x 66,621.80 + 5,782 + 840) / 420 = 1,602. Under 42 USC 415,
+    # .90 x 1,226 + .32 x 376 gives 1,223.70, then 1,257.90 at +2.8%.
+    # January 2, 1963 permits a January 2025 claim. At 1,600 the same
+    # steps give 1,223.00 and 1,257.20. The extra 0.70 is below 1.
+    ss_pia: [1257.9000, 1257.9000, 1257.9000, 1257.2000]
+
+- name: Annual recomputation keeps the pension reduction for the accepted average
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    people:
+      worker: &pension
+        age: 63
+        ss_claiming_age: 62
+        noncovered_pension: 24000
+        employment_income: &pension_wages
+          2010: 12000
+          2011: 12000
+          2012: 12000
+          2013: 12000
+          2014: 12000
+          2015: 12000
+          2016: 12000
+          2017: 12000
+          2018: 12000
+          2019: 12000
+          2020: 30045.78
+          2021: 420
+          2022: 0
+      below:
+        <<: *pension
+        employment_income: {<<: *pension_wages, 2021: 419.99}
+      above:
+        <<: *pension
+        employment_income: {<<: *pension_wages, 2021: 420.01}
+      accepted:
+        <<: *pension
+        employment_income: {<<: *pension_wages, 2021: 1260}
+    households:
+      first: {members: [worker], state_code: TX}
+      second: {members: [below], state_code: TX}
+      third: {members: [above], state_code: TX}
+      fourth: {members: [accepted], state_code: TX}
+  output:
+    # 42 USC 415(a)(7), (f)(4), (i). Indexed through 2019:
+    # (137,954.22 + 30,045.78) / 420 = 400. Half the monthly pension
+    # is 1,000, so the reduction is (.90 - .40) times each average.
+    # Original: (360 - 200) x 1.059 gives 169.40 after dropping cents.
+    # Adding 420 gives 401. Main took (360.90 - 200.50) x 1.059,
+    # or 169.80. The 0.40 increase is below 1, so retain 169.40.
+    # Using the new reduction on 400 gave (360 - 200.50) x 1.059,
+    # or 168.90. At 403, 161.20 x 1.059 gives 170.70, up 1.30.
+    ss_aime: [401, 400, 401, 403]
+    ss_pia: [169.4000, 169.4000, 169.4000, 170.7000]
+
+- name: Inferred entitlement at 62 depends on being 62 throughout December
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first: &december_worker
+        age: 63
+        birth_year: 1963
+        social_security_birth_month: 12
+        social_security_birth_day: 1
+        ss_claiming_age: 62
+        employment_income: &indexed_wages
+          <<: *wages
+          2012: 0
+          2022: 63795.13
+          2023: 5782
+      second: {<<: *december_worker, social_security_birth_day: 2}
+      third: {<<: *december_worker, social_security_birth_day: 3}
+      fourth: {<<: *december_worker, social_security_birth_day: 4}
+      last: {<<: *december_worker, social_security_birth_day: 31}
+    households:
+      a: {members: [first]}
+      b: {members: [second]}
+      c: {members: [third]}
+      d: {members: [fourth]}
+      e: {members: [last]}
+  output:
+    # RS 00201.001 and GN 00302.400 allow December 2025 through the
+    # December 2 birthday. Later birthdays must wait until January 2026.
+    # 42 USC 415: (10 x 66,621.80 + 5,782) / 420 gives 1,600, or 1,602
+    # with 840 more. At .90 through 1,226 and .32 above, cut to dimes:
+    # 1,223.00 and 1,223.70, then 1,257.20 and 1,257.90 after 2.8%.
+    # The 0.70 increase fails the $1 test only for the 2025 claims.
+    ss_pia: [1257.2000, 1257.2000, 1257.9000, 1257.9000, 1257.9000]
+
+- name: Inferred entitlement at 63 for a January 1 birthday depends on the claim month
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      omitted: &new_year
+        <<: *december_worker
+        social_security_birth_month: 1
+        ss_claiming_age: 63
+      january: {<<: *new_year, social_security_retirement_entitlement_month: 1}
+      november: {<<: *new_year, social_security_retirement_entitlement_month: 11}
+      december: {<<: *new_year, social_security_retirement_entitlement_month: 12}
+    households:
+      a: {members: [omitted]}
+      b: {members: [january]}
+      c: {members: [november]}
+      d: {members: [december]}
+  output:
+    # GN 00302.400: age 63 runs from December 31, 2025 through December
+    # 30, 2026. An omitted month defaults to January. Under 42 USC 415,
+    # (10 x 63,795.13 + 5,782) / 420 gives 1,532, or 1,534 with 840 more.
+    # At .90 through 1,174 and .32 above, cut to dimes after each step:
+    # 1,171.10 / 1,171.80, +2.5% 1,200.30 / 1,201.00, +2.8% 1,233.90 /
+    # 1,234.60. Only December treats the 0.70 as a sub-dollar recomputation.
+    ss_pia: [1234.6000, 1234.6000, 1234.6000, 1233.9000]
+
+- name: Inferred entitlement without a birth date can be corrected by entering the year
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      omitted: &undated
+        age: 63
+        ss_claiming_age: 62
+        employment_income: {<<: *indexed_wages, 2023: 14182}
+      earlier: {<<: *undated, social_security_retirement_entitlement_year: 2025}
+      later: {<<: *undated, social_security_retirement_entitlement_year: 2026}
+    households:
+      a: {members: [omitted]}
+      b: {members: [earlier]}
+      c: {members: [later]}
+  output:
+    # RS 00201.001: a December 3-31 birthday requires the later year.
+    # 42 USC 415: (666,218 + 14,182) / 420 = 1,620, or 1,622 with 840.
+    # .90 through 1,226 and .32 above gives 1,229.40 and 1,230.10 after
+    # truncation, then 1,263.80 and 1,264.50 at +2.8%. 0.70 is below $1.
+    ss_pia: [1263.8000, 1263.8000, 1264.5000]
+
+- name: Claim timing at 62 requires a full month and an entered month belongs to its worker
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      january: &june
+        <<: *december_worker
+        social_security_birth_month: 6
+        social_security_birth_day: 15
+        social_security_retirement_entitlement_month: 1
+        employment_income: &june_wages {<<: *indexed_wages, 2023: 23002, 2025: 1260}
+      child: {age: 3}
+      may: {<<: *june, social_security_retirement_entitlement_month: 5}
+      june: {<<: *june, social_security_retirement_entitlement_month: 6}
+      july: {<<: *june, social_security_retirement_entitlement_month: 7}
+      august: {<<: *june, social_security_retirement_entitlement_month: 8}
+      omitted:
+        <<: *december_worker
+        social_security_birth_month: 6
+        social_security_birth_day: 15
+        employment_income: *june_wages
+    households:
+      a: {members: [january, child]}
+      b: {members: [may]}
+      c: {members: [june]}
+      d: {members: [july]}
+      e: {members: [august]}
+      f: {members: [omitted]}
+  output:
+    # RS 00201.001: July 2025 is the first full month at 62. January
+    # through June imply 2026. A blank leaves the 2025 inference alone.
+    # 42 USC 415: floor((666218 + 23002) / 420) = 1641, or 1644 with
+    # 1260 more. Truncate 1103.40 + .32 x (415 or 418) to 1236.20 or
+    # 1237.10, then x 1.028 to 1270.80 or 1271.70. The 0.90 increase
+    # fails recomputation for 2025 claims. The child has no earnings.
+    ss_pia: [1271.7000, 0.0000, 1271.7000, 1271.7000, 1270.8000, 1270.8000, 1270.8000]
+
+- name: Claim timing at 63 starts the day before the October birthday
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      april: &october
+        age: 64
+        birth_year: 1962
+        ss_claiming_age: 63
+        social_security_birth_month: 10
+        social_security_birth_day: 2
+        social_security_retirement_entitlement_month: 4
+        employment_income: {<<: *indexed_wages, 2023: 9982, 2025: 420}
+      september: &september {<<: *october, social_security_retirement_entitlement_month: 9}
+      first: {<<: *september, social_security_birth_day: 1}
+      third: {<<: *september, social_security_birth_day: 3}
+      october: {<<: *october, social_security_retirement_entitlement_month: 10}
+      november: {<<: *october, social_security_retirement_entitlement_month: 11}
+    households:
+      a: {members: [april]}
+      b: {members: [september]}
+      c: {members: [first]}
+      d: {members: [third]}
+      e: {members: [october]}
+      f: {members: [november]}
+  output:
+    # GN 00302.400: only October 1 permits September 2025 at 63.
+    # 42 USC 415: floor((637951.30 + 9982) / 420) = 1542, or 1543
+    # with 420 more. Truncate 1174 x .90 + (368 or 369) x .32 to
+    # 1174.30 or 1174.60, x 1.025 to 1203.60 or 1203.90, x 1.028
+    # to 1237.30 or 1237.60. Only initial awards include the 0.30.
+    ss_pia: [1237.6000, 1237.6000, 1237.3000, 1237.6000, 1237.3000, 1237.3000]
+
+- name: Claim timing before the minimum age table preserves the historical fallback
+  period: 1955
+  input:
+    age: 66
+    ss_claiming_age: 65
+    employment_income:
+      1944: 2400
+      1945: 2400
+      1946: 2400
+      1947: 2400
+      1948: 2400
+      1949: 2400
+      1950: 2400
+      1951: 2400
+      1952: 2400
+      1953: 2400
+      1954: 0
+      1955: 0
+  output:
+    # No minimum age table until 1956. Zero is the model fallback
+    # for this unsupported cohort, not a statutory benefit estimate.
+    ss_pia: 0.0000
