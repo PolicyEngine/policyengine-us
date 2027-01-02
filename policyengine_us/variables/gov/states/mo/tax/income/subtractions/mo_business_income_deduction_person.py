@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 
 
 def business_deduction(person, period, parameters, include_farms):
@@ -9,8 +10,9 @@ def business_deduction(person, period, parameters, include_farms):
     # A combined amount on another return can mask this filer's Schedule E.
     partnership = person("partnership_income", period)
     corporation = person("s_corp_income", period)
-    parts = partnership + corporation
-    pass_through = where(parts != 0, parts, person("partnership_s_corp_income", period))
+    combined = "partnership_s_corp_income"
+    entered = reported(person, combined, period)
+    pass_through = where(entered, person(combined, period), partnership + corporation)
     farm = person("farm_operations_income", period)
     farm_rent = person("farm_rent_income", period)
     # Only Schedule E Part II carries a loss to the worksheet total.
@@ -23,7 +25,7 @@ def business_deduction(person, period, parameters, include_farms):
         [
             ordinary != 0,
             service != 0,
-            pass_through != 0,
+            entered,
             partnership != 0,
             corporation != 0,
             farm != 0,
