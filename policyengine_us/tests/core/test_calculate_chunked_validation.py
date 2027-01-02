@@ -699,6 +699,10 @@ _CHUNK_SAFE_POPULATION_READERS = {
     "gov/ssa/ssi/eligibility/resources/deemed/_ssi_spouses.py": "chunk guard",
     # The state retained-pair test makes the same one-marital-unit test.
     "gov/states/_spouses.py": "chunk guard",
+    # Skips the loop that carries each family's own newest report of receipt
+    # forward when the simulation holds one SPM unit. Core then carries that
+    # unit's newest entry itself, so a chunk of one unit gives the same answer.
+    "gov/hhs/tanf/cash/eligibility/is_tanf_enrolled.py": "same result",
     # Takes an entered zero as an answer only when the simulation holds one tax
     # unit. calculate_chunked rejects a chunk holding exactly one of several tax
     # units when the file stores either amount this applies to.
