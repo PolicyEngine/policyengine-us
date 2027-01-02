@@ -244,10 +244,9 @@
     households: {household: {members: [parent, child], state_code: {2026: LA}}}
   output:
     la_fitap: 26
-    la_snap_cash_aid_covers_household: true
-    # $376 - $350 = $26. $350 - $217 = $133. 30% is $39.90, up to $40, and
-    # $562 - $40 = $522.
-    snap: 522
+    # $376 - $350 = $26. Without a parent entry the $3,500 counts in December.
+    la_snap_cash_aid_covers_household: false
+    snap: 0
 
 - name: The family with a $26 grant enters $0 and nothing about aid
   period: 2026-12
@@ -267,7 +266,8 @@
     marital_units: {m1: {members: [parent, spouse]}, m2: {members: [child]}}
     households: {household: {members: [parent, spouse, child], state_code: {2026: LA}}}
   output:
-    la_snap_cash_aid_covers_household: true
+    # Marriage alone does not establish parenthood under C-120.
+    la_snap_cash_aid_covers_household: false
 
 - name: Unmarried parents whom the child names
   period: 2026-12
@@ -385,7 +385,7 @@
     snap: {2026: 6_038, 2026-12: 0}
 
 - name: Unpaid grant with no parenthood information
-  # FITAP counts two ($376 - $100 = $276). Presuming a parent adds December's $562.
+  # $376 - $100 = $276. Savings count in December. 9 x 546 + 2 x 562 = 6,038.
   period: 2026
   input:
     <<: *grandmother_home
@@ -394,10 +394,10 @@
       child: *unpaid_child
   output:
     la_fitap: {2026-12: 276}
-    snap: 6_600
+    snap: 6_038
 
 - name: Unpaid grant with a grandmother beside a presumed parent
-  # Only the parent gets December's $562 on top of $6,038.
+  # Neither home establishes parenthood. Each gets 9 x 546 + 2 x 562 = 6,038.
   period: 2026
   input: &neighbors
     people:
@@ -415,7 +415,7 @@
       first: {members: [parent, child], state_code: {2026: LA}}
       second: &next_home {members: [adult, kid], state_code: {2026: LA}}
   output:
-    snap: [6_038, 6_600]
+    snap: [6_038, 6_038]
 
 - name: Unpaid grant with an unrelated teenager alone
   # The teenager's $3,500 counts. $100 monthly leaves 9 x $785 + 2 x $808.
@@ -431,7 +431,7 @@
     snap: {2026: 8_681, 2026-12: 0}
 
 - name: Unpaid grant with an unrelated teenager before a later relationship entry
-  # The later answer cannot add December's $808 to $8,681.
+  # Neither qualifies in December. 9 x 785 + 2 x 808 = 8,681 and 9 x 546 + 2 x 562 = 6,038.
   period: 2026
   input: &teen_neighbors
     people: {parent: *low_income, spouse: *teen, child: *unpaid_child, adult: *unknown, kid: *kid}
@@ -439,11 +439,11 @@
     tax_units: {first: &teen_tax {members: [parent, spouse, child]}, second: *next_tax}
     households: {first: &teen_house {members: [parent, spouse, child], state_code: {2026: LA}}, second: *next_home}
   output:
-    la_fitap_grant_withheld: {2026-12: [false, true]}
-    snap: [8_681, 6_600]
+    la_fitap_grant_withheld: {2026-12: [false, false]}
+    snap: [8_681, 6_038]
 
 - name: Unpaid grant with an unrelated teenager after a later relationship entry
-  # Same $6,038 + $562 and $8,681 in reverse order.
+  # 9 x 546 + 2 x 562 = 6,038 and 9 x 785 + 2 x 808 = 8,681 in reverse order.
   period: 2026
   input:
     people: {adult: *unknown, kid: *kid, parent: *low_income, spouse: *teen, child: *unpaid_child}
@@ -451,8 +451,8 @@
     tax_units: {second: *next_tax, first: *teen_tax}
     households: {second: *next_home, first: *teen_house}
   output:
-    la_fitap_grant_withheld: {2026-12: [true, false]}
-    snap: [6_600, 8_681]
+    la_fitap_grant_withheld: {2026-12: [false, false]}
+    snap: [6_038, 8_681]
 
 - name: Unpaid grant with a foster placement before another child's December entry
   # November's placement still rules out counting all three in December.
@@ -466,7 +466,8 @@
       adult: *unknown
       kid: *kid
   output:
-    la_fitap_grant_withheld: [false, true]
+    # Neither home has a parent entry.
+    la_fitap_grant_withheld: [false, false]
 
 - name: Unpaid grant with unmarried parents who each count the child
   # $4,200 / 12 = $350. Round 30% of $141 and $133 up to $43 and $40.
@@ -565,7 +566,7 @@
     snap: {2026: 8_681, 2026-12: 0}
 
 - name: Unpaid FITAP family where only the first spouse reports raising a grandchild
-  # C-122 leaves both out. 9 x 785 + 2 x 808 = 8,681.
+  # C-122 lets both stay out of the grant. 9 x 785 + 2 x 808 = 8,681.
   period: 2026
   input: &grandparents
     <<: *couple
@@ -578,7 +579,7 @@
     snap: {2026: 8_681, 2026-12: 0}
 
 - name: Unpaid FITAP family where only the second spouse reports raising a grandchild
-  # C-122 applies in either order. 9 x 785 + 2 x 808 = 8,681.
+  # C-122 lets both stay out of the grant. 9 x 785 + 2 x 808 = 8,681.
   period: 2026
   input:
     <<: *grandparents
@@ -619,22 +620,22 @@
     snap: 6_038
 
 - name: Unpaid FITAP family with an adult 12 years older than the child
-  # The presumed parent counts under C-121. 9 x 546 + 3 x 562 = 6,600.
+  # Age alone cannot establish parenthood. 9 x 546 + 2 x 562 = 6,038.
   period: 2026
   input:
     <<: *young_home
     people: {parent: {<<: *young, age: {2026: 22}}, child: *ten}
   output:
-    snap: 6_600
+    snap: 6_038
 
 - name: Unpaid FITAP family with an adult 13 years older than the child
-  # Same presumption above the boundary. 9 x 546 + 3 x 562 = 6,600.
+  # No entry above the boundary either. 9 x 546 + 2 x 562 = 6,038.
   period: 2026
   input:
     <<: *young_home
     people: {parent: {<<: *young, age: {2026: 23}}, child: *ten}
   output:
-    snap: 6_600
+    snap: 6_038
 
 - name: Unpaid FITAP family with an aunt outside the filing unit
   # Her savings count. 9 x 546 + 2 x 562 = 6,038.
@@ -648,13 +649,13 @@
     snap: 6_038
 
 - name: Unpaid FITAP family without the aunt's exclusion
-  # Presuming a parent adds December. 9 x 546 + 3 x 562 = 6,600.
+  # Without a parent entry her savings count. 9 x 546 + 2 x 562 = 6,038.
   period: 2026
   input:
     <<: *grandmother_home
     people: {parent: *unknown, child: *unpaid_child}
   output:
-    snap: 6_600
+    snap: 6_038
 
 - name: Unpaid FITAP family with both married relatives outside the filing unit
   # The aunt's savings count. 9 x 785 + 2 x 808 = 8,681.
@@ -730,3 +731,261 @@
     spm_units: {spm_unit: *teen_unit}
   output:
     snap: 8_982
+
+# $1,200 / 12 = $100 leaves zero net income after either standard deduction.
+# The $3,500 fails December's asset test unless the grant covers the saver.
+- name: Parent entry absent for adult 35 and child 5
+  # 9 x 546 + 2 x 562 = 6,038.
+  period: 2026
+  input: &single35
+    <<: *grandmother_home
+    people: {parent: &adult35 {<<: *adult_one, age: {2026: 35}}, child: *five}
+  output:
+    snap: 6_038
+
+- name: Parent entry by ID for adult 35
+  # 9 x 546 + 3 x 562 = 6,600.
+  period: 2026
+  input:
+    <<: *single35
+    people: {parent: *adult35, child: &names35 {<<: *five, parent_1_id: {2026: 1}}}
+  output:
+    snap: 6_600
+
+- name: Parent entry by count for adult 35
+  # 9 x 546 + 3 x 562 = 6,600.
+  period: 2026
+  input:
+    <<: *single35
+    people: {parent: &counts35 {<<: *adult35, own_children_in_household: {2026: 1}}, child: *five}
+  output:
+    snap: 6_600
+
+- name: Parent entry absent for adult 58
+  # 9 x 546 + 2 x 562 = 6,038.
+  period: 2026
+  input:
+    <<: *single35
+    people: {parent: &adult58 {<<: *adult35, age: {2026: 58}}, child: *five}
+  output:
+    snap: 6_038
+
+- name: Parent entry by ID for adult 58
+  # 9 x 546 + 3 x 562 = 6,600.
+  period: 2026
+  input:
+    <<: *single35
+    people: {parent: *adult58, child: *names35}
+  output:
+    snap: 6_600
+
+- name: Parent entry absent for married adults
+  # 9 x 785 + 2 x 808 = 8,681.
+  period: 2026
+  input: &married35
+    <<: *couple
+    people: {parent: *adult35, spouse: &adult33 {<<: *spouse, age: {2026: 33}}, child: *unpaid_child}
+    spm_units: {spm_unit: *teen_unit}
+  output:
+    snap: 8_681
+
+- name: Parent entry by ID includes the legal stepparent
+  # C-120 includes both adults. 9 x 785 + 3 x 808 = 9,489.
+  period: 2026
+  input:
+    <<: *married35
+    people: {parent: *adult35, spouse: *adult33, child: *linked}
+  output:
+    snap: 9_489
+
+- name: Parent entry by count beside a stepparent counting zero
+  # 9 x 785 + 3 x 808 = 9,489.
+  period: 2026
+  input:
+    <<: *married35
+    people: {parent: *counts35, spouse: &zero33 {<<: *adult33, own_children_in_household: {2026: 0}}, child: *unpaid_child}
+  output:
+    snap: 9_489
+
+- name: Parent entry by explicit is_parent on one spouse
+  # 9 x 785 + 3 x 808 = 9,489.
+  period: 2026
+  input:
+    <<: *married35
+    people: {parent: {<<: *adult35, is_parent: {2026: true}}, spouse: *zero33, child: *unpaid_child}
+  output:
+    snap: 9_489
+
+- name: Parent entry absent for a married aunt outside the grant
+  # C-122 lets both stay out of the grant. 9 x 785 + 2 x 808 = 8,681.
+  period: 2026
+  input:
+    <<: *married35
+    people:
+      parent: {<<: *low_income, age: {2026: 35}, la_fitap_outside_filing_unit: {2026: true}}
+      spouse: {<<: *zero33, bank_account_assets: {2026: 3_500}}
+      child: *unpaid_child
+  output:
+    snap: 8_681
+
+- name: Parent entry for one child does not cover a nephew with two absent parents
+  # 9 x 785 + 2 x 808 = 8,681.
+  period: 2026
+  input:
+    <<: *generations
+    people: {parent: *adult35, spouse: {age: {2026: 7}, parent_1_id: {2026: 98}, parent_2_id: {2026: 99}}, child: *names35}
+  output:
+    snap: 8_681
+
+- name: Parent entry by the younger counting adult rules out a couple
+  # 9 x 785 + 2 x 808 = 8,681.
+  period: 2026
+  input:
+    <<: *generations
+    people:
+      parent: *counts35
+      spouse: {<<: *daughter, age: {2026: 24}, parent_1_id: {2026: 1}}
+      child: &three_year_old {<<: *baby, age: {2026: 3}}
+  output:
+    snap: 8_681
+
+- name: Parent entry by both counts without an adult parent link
+  # 9 x 785 + 3 x 808 = 9,489.
+  period: 2026
+  input:
+    <<: *generations
+    people: {parent: *counts35, spouse: {<<: *daughter, age: {2026: 24}}, child: *three_year_old}
+  output:
+    snap: 9_489
+
+- name: Parent entry only in the second home
+  # 9 x 546 + 2 x 562 = 6,038. The linked home adds 562 = 6,600.
+  period: 2026
+  input:
+    <<: *neighbors
+    people: {parent: *adult35, child: *five, adult: &next35 {<<: *adult_two, age: {2026: 35}}, kid: &next5 {age: {2026: 5}, person_id: {2026: 4}, parent_1_id: {2026: 3}}}
+  output:
+    snap: [6_038, 6_600]
+
+- name: Parent entry only in the first home
+  # 9 x 546 + 3 x 562 = 6,600. The unlinked home loses 562 = 6,038.
+  period: 2026
+  input:
+    <<: *neighbors
+    people: {parent: *next35, child: *next5, adult: *adult35, kid: *five}
+  output:
+    snap: [6_600, 6_038]
+
+- name: Parent entry for the recouped $26 grant
+  # $376 - $350 = $26. $562 - ceil(0.30 x ($350 - $217)) = $522.
+  period: 2026-12
+  input:
+    <<: *unpaid
+    people: {parent: *unpaid_parent, child: *linked}
+  output:
+    la_fitap: 26
+    la_snap_cash_aid_covers_household: true
+    snap: 522
+
+- name: Parent entry for the married couple with a child under 18
+  # C-120 includes the named parent and legal stepparent.
+  period: 2026-12
+  input:
+    <<: *couple
+    people: {parent: *unpaid_parent, spouse: *spouse, child: *linked}
+  output:
+    la_snap_cash_aid_covers_household: true
+
+- name: Parent entry for the adult of 48 without an exclusion
+  # Both unmarked homes of two have $376 - $100 = $276 and 9 x 546 + 3 x 562 = 6,600.
+  period: 2026
+  input:
+    <<: *grandmother_home
+    people: {parent: *adult_one, child: *linked}
+  output:
+    la_fitap: {2026-12: 276}
+    snap: 6_600
+
+- name: Parent entry beside the grandmother raising a grandchild
+  # 9 x 546 + 2 x 562 = 6,038. Only the linked home adds 562 = 6,600.
+  period: 2026
+  input:
+    <<: *neighbors
+    people: {parent: *grandmother, child: *unpaid_child, adult: *adult_two, kid: &linked_kid {<<: *kid, person_id: {2026: 4}, parent_1_id: {2026: 3}}}
+  output:
+    snap: [6_038, 6_600]
+
+- name: Parent entry after the unrelated teenager
+  # 9 x 785 + 2 x 808 = 8,681 and 9 x 546 + 3 x 562 = 6,600.
+  period: 2026
+  input:
+    <<: *teen_neighbors
+    people: {parent: *low_income, spouse: &linked_teen {<<: *teen, parent_1_id: {2026: 1}}, child: *linked, adult: *adult_two, kid: *linked_kid}
+  output:
+    la_fitap_grant_withheld: {2026-12: [false, true]}
+    snap: [8_681, 6_600]
+
+- name: Parent entry before the unrelated teenager
+  # 9 x 546 + 3 x 562 = 6,600 and 9 x 785 + 2 x 808 = 8,681.
+  period: 2026
+  input:
+    people: {adult: *adult_two, kid: *linked_kid, parent: *low_income, spouse: *linked_teen, child: *linked}
+    spm_units: {second: *next_unit, first: *teen_unit}
+    tax_units: {second: *next_tax, first: *teen_tax}
+    households: {second: *next_home, first: *teen_house}
+  output:
+    la_fitap_grant_withheld: {2026-12: [true, false]}
+    snap: [6_600, 8_681]
+
+- name: Parent entry beside the November foster placement
+  # November's placement still rules out the first home in December.
+  period: 2026-12
+  input:
+    <<: *teen_neighbors
+    people:
+      parent: *low_income
+      spouse: {age: {2026: 17}, is_in_foster_care: {2026-11: true}, parent_1_id: {2026: 1}}
+      child: *linked
+      adult: *adult_two
+      kid: *linked_kid
+  output:
+    la_fitap_grant_withheld: [false, true]
+
+- name: Parent entry with an adult 11 years older than the child
+  # 9 x 546 + 3 x 562 = 6,600.
+  period: 2026
+  input:
+    <<: *young_home
+    people: {parent: {<<: *adult_one, age: {2026: 21}}, child: &linked_ten {<<: *linked, age: {2026: 10}}}
+  output:
+    snap: 6_600
+
+- name: Parent entry with an adult 12 years older than the child
+  # 9 x 546 + 3 x 562 = 6,600.
+  period: 2026
+  input:
+    <<: *young_home
+    people: {parent: {<<: *adult_one, age: {2026: 22}}, child: *linked_ten}
+  output:
+    snap: 6_600
+
+- name: Parent entry with an adult 13 years older than the child
+  # 9 x 546 + 3 x 562 = 6,600.
+  period: 2026
+  input:
+    <<: *young_home
+    people: {parent: {<<: *adult_one, age: {2026: 23}}, child: *linked_ten}
+  output:
+    snap: 6_600
+
+- name: Parent entry from outside the grant cannot establish coverage
+  # The husband's savings count. 9 x 785 + 2 x 808 = 8,681.
+  period: 2026
+  input:
+    <<: *married35
+    people:
+      parent: {<<: *low_income, age: {2026: 35}, la_fitap_outside_filing_unit: {2026: true}, is_parent: {2026: true}}
+      spouse: {<<: *zero33, bank_account_assets: {2026: 3_500}}
+      child: *unpaid_child
+  output:
+    snap: 8_681

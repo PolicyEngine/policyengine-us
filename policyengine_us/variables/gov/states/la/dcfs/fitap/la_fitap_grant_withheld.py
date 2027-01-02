@@ -57,14 +57,12 @@ class la_fitap_grant_withheld(Variable):
 
 
 def _is_parents_with_their_children(spm_unit, period, parameters):
-    """Whether the home holds one adult or a couple, and every child under 18
-    there is or is taken for their own. An eligible pregnant adult without
-    children passes too.
+    """Whether the entries show one adult or a couple with their own children.
+    An eligible pregnant adult without children passes too.
 
-    FITAP has to count all of them (LAC 67:III.1203, C-120-FITAP). A pupil of 18 or
-    another relative may be left out of the grant, so other homes don't pass. The
-    children of a home without parent ids are taken for the adults' own, unless
-    an entry speaks against it.
+    FITAP has to count parents, legal stepparents and their children under 18.
+    Another relative may be left out of the grant, as may a pupil of 18
+    (LAC 67:III.1203, C-120-FITAP).
     """
     person = spm_unit.members
     year = period.this_year
@@ -102,21 +100,27 @@ def _is_parents_with_their_children(spm_unit, period, parameters):
     has_ids = (parent_1 != 0) | (parent_2 != 0)
     ids_entered = spm_unit.project(spm_unit.any(child & has_ids))
     reports_count = reported(person, "own_children_in_household", year)
-    counts_all = person("own_children_in_household", year) >= spm_unit.project(children)
+    count = person("own_children_in_household", year)
+    counts_all = count >= spm_unit.project(children)
+    reports_parent = reported(person, "is_parent", year)
+    parent = person("is_parent", year)
     raises_grandchild = newest_entry(person, "is_grandparent_raising_grandchild", year)
     says_not_theirs = (
-        (reported(person, "is_parent", year) & ~person("is_parent", year))
-        | raises_grandchild
-        | (reports_count & ~counts_all)
+        (reports_parent & ~parent) | raises_grandchild | (reports_count & ~counts_all)
+    )
+    can_confirm = (
+        ~child & ~says_not_theirs & ~person("la_fitap_outside_filing_unit", period)
     )
     # Both unmarried parents can identify the family by counting every child.
-    counts_children = reports_count & counts_all & ~says_not_theirs
+    counts_children = reports_count & counts_all & can_confirm
     all_count = spm_unit.all(child | counts_children)
     oldest = spm_unit.max(where(child, 0, age))
     youngest = spm_unit.min(where(child, spm_unit.project(oldest), age))
     # With a larger gap the older one may be the other's parent, who can't be
     # in the grant (C-122-FITAP).
-    close_in_age = oldest - youngest < PARENT_AGE_GAP
+    close_in_age = (oldest - youngest < PARENT_AGE_GAP) & ~spm_unit.any(
+        ~child & names_one
+    )
     couple |= all_count & close_in_age
     # A count can fill a missing link, but cannot displace two named parents.
     both_named = (parent_1 != 0) & (parent_2 != 0) & (parent_1 != parent_2)
@@ -127,15 +131,18 @@ def _is_parents_with_their_children(spm_unit, period, parameters):
     named_count = np.bincount(named, minlength=person.count)
     named_by_all = (named_count > 0) & (named_count == spm_unit.project(children))
     couple |= close_in_age & spm_unit.all(
-        child | counts_children | (named_by_all & ~says_not_theirs)
+        child | counts_children | (named_by_all & can_confirm)
     )
-    may_be_theirs = (
-        age + PARENT_AGE_GAP <= spm_unit.project(oldest)
-    ) | spm_unit.project(spm_unit.any(~child & person("is_parent", year)))
+    # C-120 includes a legal stepparent even if they count no own children.
+    stepparent = married & reports_count & (count == 0) & ~(reports_parent & ~parent)
+    confirms = can_confirm & (married | spm_unit.project(adults == 1))
+    may_be_theirs = spm_unit.project(spm_unit.any(confirms & reports_parent & parent))
+    count_covers = all_count | spm_unit.any(married & counts_children)
     own_child = (
-        names_one
+        (lives_here(first) & can_confirm[first])
+        | (lives_here(second) & can_confirm[second])
         | (~ids_entered & may_be_theirs)
-        | (spm_unit.project(all_count) & ~both_named)
+        | (spm_unit.project(count_covers) & ~both_named)
     )
     own_child &= newest_entry(person, "is_related_to_head_or_spouse", year)
     own_child &= ~newest_entry(person, "is_in_foster_care", period)
@@ -143,6 +150,7 @@ def _is_parents_with_their_children(spm_unit, period, parameters):
         ((adults == 1) | ((adults == 2) & couple))
         & spm_unit.all(own_child | ~child)
         & spm_unit.any(~child & ~says_not_theirs)
+        & ((children == 0) | spm_unit.all(child | ~says_not_theirs | stepparent))
         # A relative's spouse is in the grant only if the relative is (C-122-FITAP).
         & ~spm_unit.any(raises_grandchild)
         # An ineligible noncitizen isn't in the grant.
