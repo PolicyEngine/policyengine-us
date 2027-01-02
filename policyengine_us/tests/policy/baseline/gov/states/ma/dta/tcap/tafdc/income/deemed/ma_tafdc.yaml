@@ -486,3 +486,121 @@
       C: {person_id: 6, age: 10, parent_1_id: 1, parent_2_id: 4, is_tax_unit_head: false, is_tax_unit_dependent: true}
   output:
     ma_tafdc: 15_343.0000
+
+- name: A nonstudent aged 18 on a sibling's return names the resident parent
+  keywords: [teen_parent_claim_age]
+  # 106 CMR 704.236(A)(1)(a) and 26 USC 152(c)(3)(A)(i).
+  # G can claim S without schooling. 39,600 < 2 * 21,640 = 43,280.
+  # No deemed income, so T and B get 12 * 753 + 2 * 500 = 10,036.
+  period: 2026
+  input: &competing_claim
+    <<: *grown_student_home
+    people: &claim_family
+      G: &claim_parent {<<: *mother, employment_income_before_lsr: 39600}
+      T: *teen
+      B: *child
+      R: &claim_filer {person_id: 4, age: 30, parent_1_id: 1, employment_income_before_lsr: 61200, is_tax_unit_head: true}
+      S: &claimed_child {<<: *student_dependent, age: 18, parent_1_id: 1, is_full_time_student: false, claimed_as_dependent_on_another_return: true}
+  output:
+    ma_tafdc: 10_036.0000
+
+- name: Independent claimability confirms the parent's claim at 18
+  keywords: [teen_parent_claim_age]
+  # 39,600 < 2 * 21,640, so 12 * 753 + 2 * 500 = 10,036.
+  period: 2026
+  input:
+    <<: *competing_claim
+    people:
+      <<: *claim_family
+      S: {<<: *claimed_child, claimable_as_dependent_on_another_return: true}
+  output:
+    ma_tafdc: 10_036.0000
+
+- name: Permanent and total disability waives the age test only in the reporting home
+  keywords: [teen_parent_claim_age]
+  # 26 USC 152(c)(3)(B). At 25 with disability, 39,600 < 2 * 21,640,
+  # so 12 * 753 + 2 * 500 = 10,036. Without it, only the parent counts.
+  # 10,036 - (39,600 - 2 * 15,960) = 2,356.
+  period: 2026
+  input:
+    people:
+      <<: *claim_family
+      S: {<<: *claimed_child, age: 25, is_permanently_and_totally_disabled: true}
+      G2: {<<: *claim_parent, person_id: 6}
+      T2: {<<: *teen, person_id: 7, parent_1_id: 6}
+      B2: {<<: *child, person_id: 8, parent_1_id: 7}
+      R2: {<<: *claim_filer, person_id: 9, parent_1_id: 6}
+      S2: {<<: *claimed_child, person_id: 10, parent_1_id: 6, age: 25}
+    tax_units:
+      g: {members: [G, T, B]}
+      r: {members: [R, S]}
+      g2: {members: [G2, T2, B2]}
+      r2: {members: [R2, S2]}
+    spm_units:
+      s: {members: *student_members}
+      s2: {members: &claim_neighbors [G2, T2, B2, R2, S2]}
+    households:
+      h: {members: *student_members, state_code: MA}
+      h2: {members: *claim_neighbors, state_code: MA}
+  output:
+    ma_tafdc: [10_036.0000, 2_356.0000]
+
+- name: A nonstudent aged 19 no longer meets the ordinary age test
+  keywords: [teen_parent_claim_age]
+  # 12 * 753 + 2 * 500 - (39,600 - 2 * 15,960) = 2,356.
+  period: 2026
+  input:
+    <<: *competing_claim
+    people:
+      <<: *claim_family
+      S: {<<: *claimed_child, age: 19}
+  output:
+    ma_tafdc: 2_356.0000
+
+- name: A nonstudent aged 20 remains outside the ordinary age test
+  keywords: [teen_parent_claim_age]
+  # 12 * 753 + 2 * 500 - (39,600 - 2 * 15,960) = 2,356.
+  period: 2026
+  input:
+    <<: *competing_claim
+    people:
+      <<: *claim_family
+      S: {<<: *claimed_child, age: 20}
+  output:
+    ma_tafdc: 2_356.0000
+
+- name: A full-time student aged 23 meets the extended age test
+  keywords: [teen_parent_claim_age]
+  # 26 USC 152(c)(3)(A)(ii). 39,600 < 2 * 21,640, so 12 * 753 + 2 * 500 = 10,036.
+  period: 2026
+  input:
+    <<: *competing_claim
+    people:
+      <<: *claim_family
+      S: &claimed_student {<<: *claimed_child, age: 23, is_full_time_student: true}
+  output:
+    ma_tafdc: 10_036.0000
+
+- name: A full-time student aged 24 reaches the extended age limit
+  keywords: [teen_parent_claim_age]
+  # 12 * 753 + 2 * 500 - (39,600 - 2 * 15,960) = 2,356.
+  period: 2026
+  input:
+    <<: *competing_claim
+    people:
+      <<: *claim_family
+      S: {<<: *claimed_student, age: 24}
+  output:
+    ma_tafdc: 2_356.0000
+
+- name: A full-time student aged 25 exceeds the extended age limit
+  keywords: [teen_parent_claim_age]
+  # 12 * 753 + 2 * 500 - (39,600 - 2 * 15,960) = 2,356.
+  period: 2026
+  input:
+    <<: *competing_claim
+    people:
+      <<: *claim_family
+      S: {<<: *claimed_student, age: 25}
+  output:
+    ma_tafdc: 2_356.0000

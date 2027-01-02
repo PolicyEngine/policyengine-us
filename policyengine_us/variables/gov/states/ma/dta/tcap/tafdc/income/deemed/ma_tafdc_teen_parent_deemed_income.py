@@ -51,19 +51,22 @@ class ma_tafdc_teen_parent_deemed_income(Variable):
         child_of_deeming_parent = ((first >= 0) & deeming_parent[first]) | (
             (second >= 0) & deeming_parent[second]
         )
-        student_limit = parameters(year).gov.irs.dependent.ineligible_age.student
-        claimed_student = (
-            claimed
-            & child_of_deeming_parent
-            & person("is_full_time_student", year)
-            & (person("age", year) < student_limit)
+        # 26 USC 152(c)(3)(A)-(B): full-time study extends the ordinary
+        # age limit. Permanent and total disability waives the age test.
+        limits = parameters(year).gov.irs.dependent.ineligible_age
+        age = person("age", year)
+        meets_age_test = (
+            (age < limits.non_student)
+            | (person("is_full_time_student", year) & (age < limits.student))
+            | person("is_permanently_and_totally_disabled", year)
         )
+        claimed_child = claimed & child_of_deeming_parent & meets_age_test
         # Claimability defaults to the actual claim. For a dependent on a
         # sibling's return that default alone does not identify the parents,
         # but an independent report of eligibility still counts under 704.236.
         claimable = where(
             dependent,
-            (can_claim & reported(person, name, year)) | claimed_student,
+            (can_claim & reported(person, name, year)) | claimed_child,
             can_claim | claimed,
         )
         family_size = spm_unit.sum(
