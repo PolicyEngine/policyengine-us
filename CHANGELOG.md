@@ -1,3 +1,10 @@
+## [2.306.60] - 2027-01-02
+
+### Fixed
+
+- New Hampshire's cash aid (FANF) now applies the federal five-year wait to permanent residents, conditional entrants and battered immigrants, unless a family member is a citizen, has waited five years or is exempt. A parent and child without income who have been permanent residents for two years get $0 a month in 2026 instead of $1,082.
+
+
 ## [2.306.59] - 2027-01-02
 
 ### Fixed
