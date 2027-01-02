@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
+    child_of_listed_partner_and_filer,
     shares_claimed_children,
 )
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
@@ -104,4 +105,5 @@ class medicaid_tax_dependent_exception_living_with_both_parents(Variable):
             & two_parents
             & ~parents_file_jointly
         )
+        linked |= claimed_child & child_of_listed_partner_and_filer(person, period)
         return where(own_ids, linked, claimed_child & proxy)

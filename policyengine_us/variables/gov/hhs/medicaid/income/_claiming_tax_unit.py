@@ -18,6 +18,45 @@ def no_parent_entries(person, period):
     )
 
 
+def child_of_listed_partner_and_filer(person, period):
+    """Identify the only child when just the filer's partner is named."""
+    first, second = co_resident_parent_indices(person, period)
+    named = np.maximum(first, second)
+    partner = person("is_unmarried_partner_of_household_head", period)
+    candidate = (
+        (named >= 0)
+        & partner[named]
+        & ((person("parent_1_id", period) == 0) | (person("parent_2_id", period) == 0))
+        & person("is_tax_unit_dependent", period)
+        & person("medicaid_non_filer_child_age_eligible", period)
+    )
+    if not np.any(candidate):
+        return candidate
+
+    # The two counts can only refer to this child. Do not infer a link
+    # across returns, or when an adult's own parent ID explains a count.
+    own = person("own_children_in_household", period)
+    head = person("is_tax_unit_head", period)
+    home_head = person("is_household_head", period)
+    filer = head & (home_head | ~person.household.any(home_head))
+    unit = person.tax_unit.reference_entity.members_entity_id
+    home = person.household.reference_entity.members_entity_id
+    claims = person.filled_array(False)
+    for member in group_member_indices(person.tax_unit):
+        claims |= (
+            (member >= 0) & filer[member] & (home[member] == home) & (own[member] == 1)
+        )
+    return (
+        candidate
+        & claims
+        & (person.household.nb_persons() == 3)
+        & (unit[named] == unit)
+        & person("medicaid_listed_claim_fails", period)[named]
+        & (own[named] == 1)
+        & ~person.household.any(~candidate & has_parent_ids(person, period))
+    )
+
+
 def shares_claimed_children(person, period, claimed_child):
     # Even across generations, infer a second parent if their count
     # covers all the children and the head's exceeds the older dependents.

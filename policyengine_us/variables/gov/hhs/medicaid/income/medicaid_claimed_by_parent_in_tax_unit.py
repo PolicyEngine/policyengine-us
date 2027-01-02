@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
+    child_of_listed_partner_and_filer,
     medicaid_known_claim_by_named_parent,
 )
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
@@ -125,7 +126,9 @@ class medicaid_claimed_by_parent_in_tax_unit(Variable):
             claimed_elsewhere,
             claimed_elsewhere_by_parent
             | (step_claims & (tax_unit_id[step] == claiming_tax_unit_id)),
-            linked_parent | (step_claims & (tax_unit[step] == tax_unit)),
+            linked_parent
+            | (step_claims & (tax_unit[step] == tax_unit))
+            | child_of_listed_partner_and_filer(person, period),
         )
         return dependent & where(
             has_parent_ids(person, period), linked_parent, inferred_parent
