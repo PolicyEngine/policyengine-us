@@ -44,7 +44,8 @@ class is_usda_disabled(Variable):
         spouses_found = ~spouse_left_out(person, period)
         paid = []
         for month in period.get_subperiods(MONTH):
-            # A supplement calculated from another home's entry shows nothing.
+            # A supplement that rests on a zero from another home's entry shows
+            # nothing, for the amounts that rests_on_another_entry checks.
             # People who get SSI qualify above. Anybody else with a federal payment
             # due doesn't take it up, so a calculated supplement to it isn't paid
             # either. A supplement that was entered counts in both cases.

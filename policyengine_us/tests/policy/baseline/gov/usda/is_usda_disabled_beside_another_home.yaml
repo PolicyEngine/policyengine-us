@@ -1,6 +1,7 @@
 # The engine stores zero for everybody who left an amount blank once somebody enters
 # it (PolicyEngine/policyengine-core#810). A supplement calculated from such a zero
-# gives no disability status, unless the zero is right for that home.
+# gives no disability status, unless the zero is right for that home. This holds
+# for the amounts that _ssi_entries_of_others.py checks, not yet for SSI child support.
 
 # $1,020 - $20 = $1,000 of the claimant's own countable income and $1,100 deemed from
 # the spouse. $2,100 is above $1,491 + $33.30, so no supplement is due.

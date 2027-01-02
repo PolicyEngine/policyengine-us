@@ -44,7 +44,8 @@ values:
     - wa_ssp
     - wi_ssp_regular
     - wy_ssp
-  # From June 1, 2019 California's supplement counts too.
+  # The list includes California's supplement from June 1, 2019. The disability
+  # status covers a whole year, so the supplement first counts in 2020.
   2019-06-01:
     - ak_ssp
     - al_ssp
