@@ -33,10 +33,54 @@ MINOR_AGE_LIMIT = 18
 # D.C. Law 12-241's limit for students, which dc_pap_eligible_child reads.
 FIRST_STUDENT_LIMIT_YEAR = 1999
 
+# 7 CFR 271.2 counts somebody as disabled by each of these alone: disability
+# insurance (2) and a veteran's total rating (6).
+PROOF_OF_DISABILITY = [
+    "social_security_disability",
+    # Another family's entry of the amount above sets it to zero here.
+    "social_security_disability_reported",
+    "is_fully_disabled_service_connected_veteran",
+    "is_permanently_disabled_veteran",
+]
+# These can be for a disability, but the entry doesn't tell. A survivor also
+# needs a permanent disability or regular aid (8)-(9).
+DISABILITY_BENEFITS = [
+    "social_security",
+    "veterans_benefits",
+    "disability_benefits",
+    "railroad_benefits",
+    "pension_income",
+    "general_assistance",
+    "is_surviving_spouse_of_disabled_veteran",
+    "is_surviving_child_of_disabled_veteran",
+]
+
 
 def dc_tanf_receives_ssi(person, period):
     """Reported receipt counts too: the model can work out $0 for a recipient."""
     return (person("ssi", period) > 0) | person("receives_ssi", period)
+
+
+def dc_tanf_raises_savings_limit(person, period, parameters):
+    """Whether somebody is elderly or disabled as SNAP's savings limit has it.
+
+    A disability counts by the benefit or rating for it (7 CFR 271.2), so a
+    reported disability without any such entry doesn't raise the limit.
+    """
+    year = period.this_year
+    home = person.spm_unit
+    age = person("age_in_month", period)
+    elderly = age >= parameters(period).gov.usda.elderly_age_threshold
+    proven = add(person, year, PROOF_OF_DISABILITY) > 0
+    receives_ssi = dc_tanf_receives_ssi(person, period)
+    benefit = receives_ssi | (add(person, year, DISABILITY_BENEFITS) > 0)
+    # A total for the home can hold savings of somebody on SSI who lists none.
+    # Nobody can tell whose they are, so there a reported disability is enough.
+    accounts = dc_cash_assets(person, period)
+    total = home("spm_unit_cash_assets", year).astype(np.float64)
+    unlisted = np.round(total - home.sum(accounts), 2) > 0
+    unclear = unlisted & home.any(receives_ssi & (accounts == 0))
+    return elderly | proven | (person("is_disabled", year) & (benefit | unclear))
 
 
 def dc_tanf_unrelated_child(person, period):
@@ -346,10 +390,7 @@ class dc_tanf_is_assistance_unit_member(Variable):
         savings_unknown = home.any(unknown & ~outside & (accounts > 0)) & over_limit
         # A pooled total can hide an SSI recipient's savings. Keep the
         # higher limit until their accounts are listed or the rest fits.
-        elderly_age = parameters(period).gov.usda.elderly_age_threshold
-        higher_limit = (person("age_in_month", period) >= elderly_age) | person(
-            "is_disabled", period
-        )
+        higher_limit = dc_tanf_raises_savings_limit(person, period, parameters)
         pooled_unknown = np.zeros(person.count, dtype=bool)
         if has_input_for_period(person.simulation, "spm_unit_cash_assets", year):
             total = home("spm_unit_cash_assets", year).astype(np.float64)

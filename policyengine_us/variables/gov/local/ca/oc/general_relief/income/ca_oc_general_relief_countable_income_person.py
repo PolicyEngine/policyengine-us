@@ -9,7 +9,10 @@ class ca_oc_general_relief_countable_income_person(Variable):
     definition_period = MONTH
     defined_for = "in_oc"
     # Sections 70.2.a(1), .o(4), and .p(1): PDF pages 1, 4.
-    reference = "https://www.ssa.ocgov.com/sites/ssa/files/2025-03/Income.pdf#page=1"
+    reference = (
+        "https://www.ssa.ocgov.com/sites/ssa/files/2025-03/Income.pdf#page=1",
+        "https://www.ssa.ocgov.com/sites/ssa/files/2025-03/Income.pdf#page=4",
+    )
 
     def formula(person, period, parameters):
         # NOTE: Section 70.2.p also allows mandatory federal/state income tax
@@ -37,6 +40,18 @@ class ca_oc_general_relief_countable_income_person(Variable):
                 "alimony_expense",
             ],
         )
+        # People may enter their premiums in parts instead of as one total. The
+        # other premiums are a part of the premiums without Medicare Part B, so
+        # the higher of the two counts, once. A nonzero total replaces the parts.
+        insurance = max_(
+            person("health_insurance_premiums_without_medicare_part_b", period),
+            person("other_health_insurance_premiums", period),
+        )
+        part_b = person("medicare_part_b_premiums_reported", period)
+        parts = max_(insurance, 0) + max_(part_b, 0)
+        no_total = person("health_insurance_premiums", period) == 0
+        # The page with 70.2.o and .p is in effect from February 2022.
+        parts = parts * (no_total & (period.start >= (2022, 2, 1)))
         receives_other_cash_assistance = person(
             "ca_oc_general_relief_receives_other_cash_assistance",
             period,
@@ -44,5 +59,5 @@ class ca_oc_general_relief_countable_income_person(Variable):
         return where(
             receives_other_cash_assistance,
             0,
-            max_(countable_income - deductions, 0),
+            max_(countable_income - deductions - parts, 0),
         )

@@ -1,0 +1,12 @@
+description: The IRS applies Social Security and Medicare taxes when annual cash wages paid to a household employee reach this amount.
+values:
+  2025-01-01: 2_800
+metadata:
+  unit: currency-USD
+  period: year
+  label: Household employee annual cash wage threshold
+  reference:
+    - title: 26 USC 3121(a)(7)(B) and (x)
+      href: https://uscode.house.gov/us/usc/t26/s3121/
+    - title: 2025 Schedule H (Form 1040), line A
+      href: https://www.irs.gov/pub/irs-prior/f1040sh--2025.pdf#page=1

@@ -36,6 +36,11 @@ values:
     - disability_benefits
     # .0408(d)(17): any other income that paragraph (e) doesn't exclude.
     - survivor_benefits
+    # .0408(d)(4): pensions or retirement benefits.
+    - military_retirement_pay
+    - military_retirement_pay_survivors
+    # .0408(d)(9): income from trust funds.
+    - nc_tanf_countable_trust_income
 metadata:
   unit: list
   period: year

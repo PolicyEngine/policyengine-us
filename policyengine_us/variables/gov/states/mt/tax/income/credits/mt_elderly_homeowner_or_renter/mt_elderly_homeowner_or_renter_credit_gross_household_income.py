@@ -246,12 +246,44 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         )
         counted_by_a_path = ~(is_dependent & head_or_spouse)
         lost_capital_gains = counted_by_a_path * (gains_without_losses - counted_gains)
+
+        # MCA 15-30-2337(9)(b) and Schedule 2EC line 5. Basis excludes
+        # rollovers. Neither can offset another plan or another person's
+        # income, even if the retirement total was entered directly.
+        def exclusion(distribution, basis, rollover=0):
+            return min_(max_(0, distribution), max_(0, basis) + max_(0, rollover))
+
+        excluded = exclusion(
+            person("tax_exempt_401k_distributions", period),
+            person("mt_401k_recovered_basis", period),
+            person("mt_401k_excluded_rollover", period),
+        ) + exclusion(
+            person("tax_exempt_403b_distributions", period),
+            person("mt_403b_recovered_basis", period),
+            person("mt_403b_excluded_rollover", period),
+        )
+        # Keep the open IRA question (including SEPs) unchanged from 2024.
+        if p.ira_basis_applies:
+            excluded = (
+                excluded
+                + exclusion(
+                    person("tax_exempt_ira_distributions", period),
+                    person("mt_ira_recovered_basis", period),
+                )
+                + exclusion(
+                    person("tax_exempt_sep_distributions", period),
+                    person("mt_sep_recovered_basis", period),
+                )
+            )
+        retirement = person("tax_exempt_retirement_distributions", period)
         return (
             sources
+            - min_(max_(0, retirement), excluded)
             + dependent_income
             + unrelated_gross_income(person, period, parameters)
             + untaxed_social_security
             + losses
+            + head * person.tax_unit("net_operating_loss_deduction", period)
             + excluded_foreign_income
             + lost_capital_gains
         )

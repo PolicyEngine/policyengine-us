@@ -20,6 +20,14 @@ def total_or_parts(person, period, total, parts):
     return where(amount == 0, add(person, period, parts), amount)
 
 
+def receives_ssi(person, period):
+    """55 Pa. Code § 183.53 keeps this person and the income out of the group.
+
+    Reported receipt counts too: the model can work out $0 for a recipient.
+    """
+    return (person("ssi", period) > 0) | person("receives_ssi", period)
+
+
 class pa_tanf_gross_unearned_income(Variable):
     value_type = float
     entity = Person
@@ -27,7 +35,10 @@ class pa_tanf_gross_unearned_income(Variable):
     unit = USD
     definition_period = MONTH
     defined_for = StateCode.PA
-    reference = "https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter183/chap183toc.html"
+    reference = (
+        "https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter183/chap183toc.html",
+        "https://www.law.cornell.edu/regulations/pennsylvania/55-Pa-Code-SS-183-53",
+    )
 
     def formula(person, period, parameters):
         total = person("tanf_gross_unearned_income", period)
@@ -59,4 +70,4 @@ class pa_tanf_gross_unearned_income(Variable):
         # total holds.
         entered = reported(person, "tanf_gross_unearned_income", period)
         change = max_(pensions + moved, -max_(total, 0))
-        return total + where(entered, 0, change)
+        return where(receives_ssi(person, period), 0, total + where(entered, 0, change))

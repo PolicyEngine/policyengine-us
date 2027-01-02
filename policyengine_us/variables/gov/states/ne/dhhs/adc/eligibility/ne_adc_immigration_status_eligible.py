@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.states._spouses import state_is_married
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
@@ -74,23 +75,25 @@ class ne_adc_immigration_status_eligible(Variable):
     )
 
     def formula(person, period, parameters):
-        status = person("immigration_status", period)
-        is_permanent_resident = (
-            status == status.possible_values.LEGAL_PERMANENT_RESIDENT
+        return person("is_citizen_or_legal_immigrant", period) & passes_waiting_period(
+            person, period, parameters
         )
-        years_in_status = person("years_since_us_entry", period)
-        wait = parameters(period).gov.hhs.tanf.five_year_bar_years
-        # The credited quarters follow the same federal rule as the SNAP input.
-        quarters = person("snap_alien_qualifying_quarters", period)
-        passes_permanent_resident_test = (years_in_status >= wait) | (quarters >= 40)
-        # Both monthly ADC tests apply this annual screen from July 2015.
-        if np.any(is_permanent_resident & ~passes_permanent_resident_test):
-            passes_permanent_resident_test |= _prior_status_exception(
-                person, period
-            ) | _military_connection(person, period, parameters)
-        return person("is_citizen_or_legal_immigrant", period) & (
-            ~is_permanent_resident | passes_permanent_resident_test
-        )
+
+
+def passes_waiting_period(person, period, parameters):
+    status = person("immigration_status", period)
+    is_permanent_resident = status == status.possible_values.LEGAL_PERMANENT_RESIDENT
+    years_in_status = person("years_since_us_entry", period)
+    wait = parameters(period).gov.hhs.tanf.five_year_bar_years
+    # The credited quarters follow the same federal rule as the SNAP input.
+    quarters = person("snap_alien_qualifying_quarters", period)
+    passes_permanent_resident_test = (years_in_status >= wait) | (quarters >= 40)
+    # Both monthly ADC tests apply this annual screen from July 2015.
+    if np.any(is_permanent_resident & ~passes_permanent_resident_test):
+        passes_permanent_resident_test |= _prior_status_exception(
+            person, period
+        ) | _military_connection(person, period, parameters)
+    return ~is_permanent_resident | passes_permanent_resident_test
 
 
 def _entered(person, name, period):
@@ -168,15 +171,20 @@ def _military_connection(person, period, parameters):
     served = person("is_veteran", period) | person("is_military", period)
     if not np.any(served):
         return connected
+    # The exemption asks for the marriage and not for a shared home. A spouse
+    # away but in the same SPM unit still counts in the grant unit, so that
+    # couple needs the lookup at home.
+    unit = person.spm_unit.reference_entity.members_entity_id
+    own_unit = person.marital_unit.min(unit) != person.marital_unit.max(unit)
+    at_home = person("ssi_co_resident_spouse_index", period) >= 0
+    married = at_home | (own_unit & state_is_married(person, period))
     # The default marital unit can contain unrelated adults and children.
-    spouse = person("ssi_co_resident_spouse_index", period)
-    couple = (spouse >= 0) & (person.marital_unit.nb_persons() == 2)
+    couple = married & (person.marital_unit.nb_persons() == 2)
     if situation:
         couple &= bool(situation.get("marital_units"))
-    spouse_served = couple & served[spouse]
+    spouse_served = couple & (person.marital_unit.sum(served) > served)
 
     # 8 USC 1613(b)(2) and 1612(a)(2)(C) follow either parent across returns.
-    unit = person.spm_unit.reference_entity.members_entity_id
     parent_served = np.zeros(person.count, dtype=bool)
     for parent in co_resident_parent_indices(person, period):
         parent_served |= (parent >= 0) & served[parent] & (unit[parent] == unit)

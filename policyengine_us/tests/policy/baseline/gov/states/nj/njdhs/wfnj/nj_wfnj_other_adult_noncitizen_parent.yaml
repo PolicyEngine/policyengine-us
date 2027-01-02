@@ -63,8 +63,8 @@
       sister: *sister
       child: {<<: *resident_child, years_since_us_entry: 4}
     households: *home
-  # No eligible child. Keep the existing grant for the sister, 12 x 214.
-  output: {nj_wfnj: 2568.0000}
+  # Nobody here is eligible, and the sister is outside the unit.
+  output: {nj_wfnj: 0.0000}
 
 - name: Grandmother with Social Security and calculated SSI
   period: 2026
@@ -209,8 +209,8 @@
       sister: *sister
       child: {<<: *child, immigration_status: UNDOCUMENTED}
     households: *home
-  # No eligible child. Keep 12 x 425 for both adults pending the parent-only rule.
-  output: {nj_wfnj: 5100.0000}
+  # The mother alone counts. 12 x 214.
+  output: {nj_wfnj: 2568.0000}
 
 - name: Citizen child receives SSI
   period: 2026

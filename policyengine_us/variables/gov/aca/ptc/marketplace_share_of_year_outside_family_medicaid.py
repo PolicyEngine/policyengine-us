@@ -1,9 +1,9 @@
 from policyengine_us.model_api import *
 
 
-def share_outside_family_medicaid(tax_unit, period, enrollment):
-    """Prorate only when every enrollee has the same family coverage span."""
-    person = tax_unit.members
+def part_year_family_medicaid(person, period):
+    """Whether family Medicaid covers some months and a Marketplace plan can
+    cover the others."""
     part_year = person("medicaid_part_year_family_coverage", period)
     # The family coverage flag excludes anyone eligible for Medicaid all
     # year, even when a spend-down leaves Marketplace months available.
@@ -16,8 +16,16 @@ def share_outside_family_medicaid(tax_unit, period, enrollment):
             & person("takes_up_medicaid_if_eligible", period)
             & ~person("aca_advance_ptc_paid_on_eligible_estimate", period)
         )
+    return part_year
+
+
+def share_outside_family_medicaid(tax_unit, period, enrollment):
+    """Prorate only when every enrollee has the same family coverage span."""
+    person = tax_unit.members
+    part_year = part_year_family_medicaid(person, period)
     if not part_year.any():
         return np.ones(tax_unit.count)
+    reported = person("medicaid_transitional_coverage_fraction", period)
     fraction = where(part_year, reported, 0)
     enrolled = person(enrollment, period)
     shortest = tax_unit.min(where(enrolled, fraction, 1))

@@ -285,3 +285,151 @@
     # 925 + 3,150 + 17,600 + 18,500 + 250,000 * 0.079
     # = 40,175 + 19,750 = 59,925.
     co_income_tax_before_non_refundable_credits: 59_925
+
+- name: Principal residence gain above the exclusion gets the flat rate.
+  period: 2027
+  input:
+    state_code: CO
+    co_taxable_income: 1_000_000
+    long_term_capital_gains: 900_000
+    capital_gains_on_principal_residence: 900_000
+  output:
+    # 925 + 75,000 * 0.042 + 900,000 * 0.044.
+    co_income_tax_before_non_refundable_credits: 43_675.0000
+
+- name: Principal residence gain can raise tax in the lower brackets.
+  period: 2027
+  input:
+    state_code: CO
+    co_taxable_income: 90_000
+    long_term_capital_gains: 60_000
+    capital_gains_on_principal_residence: 60_000
+  output:
+    # 925 + 5,000 * 0.042 + 60,000 * 0.044.
+    co_income_tax_before_non_refundable_credits: 3_775.0000
+
+- name: Principal residence gain cannot exceed Colorado taxable income.
+  period: 2027
+  input:
+    state_code: CO
+    co_taxable_income: 40_000
+    long_term_capital_gains: 60_000
+    capital_gains_on_principal_residence: 60_000
+  output:
+    # 40,000 * 0.044.
+    co_income_tax_before_non_refundable_credits: 1_760.0000
+
+- name: Principal residence exception leaves share gains at graduated rates.
+  period: 2027
+  input:
+    state_code: CO
+    co_taxable_income: 1_000_000
+    long_term_capital_gains: 900_000
+  output:
+    # 40,175 + 250,000 * 0.079.
+    co_income_tax_before_non_refundable_credits: 59_925.0000
+
+- name: Principal residence gain before the graduated rates begin.
+  period: 2026
+  input:
+    state_code: CO
+    co_taxable_income: 1_000_000
+    long_term_capital_gains: 900_000
+    capital_gains_on_principal_residence: 900_000
+  output:
+    # 1,000,000 * 0.044.
+    co_income_tax_before_non_refundable_credits: 44_000.0000
+
+- name: Principal residence gain is limited to net gains after share losses.
+  period: 2027
+  input:
+    state_code: CO
+    co_taxable_income: 900_000
+    long_term_capital_gains: 900_000
+    short_term_capital_gains: -100_000
+    capital_gains_on_principal_residence: 900_000
+  output:
+    # 4,075 + (900,000 - 100,000) * 0.044.
+    co_income_tax_before_non_refundable_credits: 39_275.0000
+
+- name: Principal residence gain on a joint return with wages.
+  period: 2027
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 100_000
+      spouse:
+        age: 45
+        long_term_capital_gains: 900_000
+        capital_gains_on_principal_residence: 900_000
+    tax_units:
+      joint:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: CO
+  output:
+    # Rev. Proc. 2026-35: 100,000 + 900,000 - 33,200 joint deduction.
+    taxable_income: 966_800.0000
+    # C.R.S. 39-22-104(3)(p.7): 33,200 - 2,000 joint exemption.
+    co_federal_deduction_addback: 31_200.0000
+    # 966,800 + 31,200.
+    co_taxable_income: 998_000.0000
+    # 925 + 73,000 * 0.042 + 900,000 * 0.044.
+    co_income_tax_before_non_refundable_credits: 43_591.0000
+
+- name: Principal residence sale followed by an unrelated share sale.
+  period: 2027
+  input:
+    people:
+      homeowner:
+        long_term_capital_gains: 900_000
+        capital_gains_on_principal_residence: 900_000
+      investor:
+        long_term_capital_gains: 900_000
+    tax_units:
+      home:
+        members: [homeowner]
+        co_taxable_income: 1_000_000
+      shares:
+        members: [investor]
+        co_taxable_income: 1_000_000
+    households:
+      first:
+        members: [homeowner]
+        state_code: CO
+      second:
+        members: [investor]
+        state_code: CO
+  output:
+    # Home: 4,075 + 39,600. Shares: 40,175 + 19,750.
+    co_income_tax_before_non_refundable_credits: [43_675.0000, 59_925.0000]
+
+- name: Principal residence sale following an unrelated share sale.
+  period: 2027
+  input:
+    people:
+      investor:
+        long_term_capital_gains: 900_000
+      homeowner:
+        long_term_capital_gains: 900_000
+        capital_gains_on_principal_residence: 900_000
+    tax_units:
+      shares:
+        members: [investor]
+        co_taxable_income: 1_000_000
+      home:
+        members: [homeowner]
+        co_taxable_income: 1_000_000
+    households:
+      first:
+        members: [investor]
+        state_code: CO
+      second:
+        members: [homeowner]
+        state_code: CO
+  output:
+    # Shares: 40,175 + 19,750. Home: 4,075 + 39,600.
+    co_income_tax_before_non_refundable_credits: [59_925.0000, 43_675.0000]

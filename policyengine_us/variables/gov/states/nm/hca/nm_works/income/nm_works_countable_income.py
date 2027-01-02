@@ -9,8 +9,7 @@ OWN_INCOME = [
 ]
 
 
-def nm_works_deemed_income(spm_unit, period, parameters):
-    # 8.102.520.13(B) to (D) NMAC.
+def outside_without_status(spm_unit, period):
     person = spm_unit.members
     year = period.this_year
     member = person("nm_works_benefit_group_member", period)
@@ -20,7 +19,14 @@ def nm_works_deemed_income(spm_unit, period, parameters):
     # Undocumented siblings and the undocumented parents of the case's children.
     children = child & (member | undocumented)
     parents = parents_in_unit(person, year, children)
-    ineligible = ~member & undocumented & (child | parents)
+    return ~member & undocumented & (child | parents)
+
+
+def nm_works_deemed_income(spm_unit, period, parameters):
+    # 8.102.520.13(B) to (D) NMAC.
+    person = spm_unit.members
+    member = person("nm_works_benefit_group_member", period)
+    ineligible = outside_without_status(spm_unit, period)
     p = parameters(period).gov.states.nm.hca.nm_works.income.deductions
     earned = person("nm_works_earned_income_person", period)
     income = max_(earned - p.work_incentive.non_member.amount, 0) + person(

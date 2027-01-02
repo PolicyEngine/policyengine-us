@@ -1,0 +1,155 @@
+# 8 CCR 1403-1, sections 3.103(UU) and 3.111(F), pages 9 and 35.
+# https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12658&fileName=8%20CCR%201403-1#page=35
+# For each Denver family below, monthly wages are 30,000 / 12 = 2,500.
+# Fee = floor(0.01 * 2,500 + 0.14 * (2,500 - 21,150 / 12)) = 128.
+# Full-time school-age center care costs 12,000 / 12 = 1,000.
+# min(1,000, 38.65 * 5 * 52 / 12) - 128 = 709.4167 per eligible family.
+- name: Case 1, inability to care for oneself qualifies a teenager independently of disability.
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      parent: &parent
+        age: 40
+        employment_income: 30_000
+      child:
+        age: 15
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 12_000
+        is_disabled: false
+        is_incapable_of_self_care: true
+      other_parent: *parent
+      other_child:
+        age: 15
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 12_000
+        is_disabled: false
+    spm_units:
+      first:
+        members: [parent, child]
+      second:
+        members: [other_parent, other_child]
+    households:
+      first:
+        members: [parent, child]
+        state_code: CO
+        county: DENVER_COUNTY_CO
+      second:
+        members: [other_parent, other_child]
+        state_code: CO
+        county: DENVER_COUNTY_CO
+  output:
+    co_ccap_child_eligible: [false, true, false, false]
+    co_ccap_subsidy: [709.4167, 0.0000]
+
+- name: Case 2, reversing the families preserves each subsidy.
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      other_parent: &adult
+        age: 40
+        employment_income: 30_000
+      other_child: &teen
+        age: 15
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 12_000
+        is_disabled: false
+      parent: *adult
+      child:
+        <<: *teen
+        is_incapable_of_self_care: true
+    spm_units:
+      first:
+        members: [other_parent, other_child]
+      second:
+        members: [parent, child]
+    households:
+      first:
+        members: [other_parent, other_child]
+        state_code: CO
+        county: DENVER_COUNTY_CO
+      second:
+        members: [parent, child]
+        state_code: CO
+        county: DENVER_COUNTY_CO
+  output:
+    co_ccap_child_eligible: [false, false, false, true]
+    co_ccap_subsidy: [0.0000, 709.4167]
+
+- name: Case 3, disability and court supervision still qualify independently.
+  period: 2026-01
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      p1: &worker
+        age: 40
+        employment_income: 30_000
+      c1: &dependent
+        age: 15
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 12_000
+        is_disabled: false
+        is_incapable_of_self_care: false
+      p2: *worker
+      c2: &disabled
+        age: 15
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 12_000
+        is_disabled: true
+      p3: *worker
+      c3:
+        <<: *disabled
+        is_incapable_of_self_care: false
+      p4: *worker
+      c4:
+        <<: *disabled
+        is_incapable_of_self_care: true
+      p5: *worker
+      c5:
+        <<: *dependent
+        is_under_court_supervision: true
+    spm_units:
+      s1: {members: [p1, c1]}
+      s2: {members: [p2, c2]}
+      s3: {members: [p3, c3]}
+      s4: {members: [p4, c4]}
+      s5: {members: [p5, c5]}
+    households:
+      h1: &denver
+        members: [p1, c1]
+        state_code: CO
+        county: DENVER_COUNTY_CO
+      h2: {<<: *denver, members: [p2, c2]}
+      h3: {<<: *denver, members: [p3, c3]}
+      h4: {<<: *denver, members: [p4, c4]}
+      h5: {<<: *denver, members: [p5, c5]}
+  output:
+    co_ccap_subsidy: [0.0000, 709.4167, 709.4167, 709.4167, 709.4167]
+
+- name: Case 4, the extended age limit ends at 19 and still requires custody.
+  period: 2026-01
+  input:
+    state_code: [CO, CO, CO, CO, CO]
+    age: [12, 13, 18, 19, 15]
+    is_tax_unit_dependent: [true, true, true, true, true]
+    is_disabled: [false, false, false, false, false]
+    is_incapable_of_self_care: [true, true, true, true, true]
+    co_ccap_child_custody_status: [UNSPECIFIED, UNSPECIFIED, UNSPECIFIED, UNSPECIFIED, NOT_IN_CUSTODY]
+  output:
+    co_ccap_child_eligible: [true, true, true, false, false]
+
+- name: Case 5, ordinary eligibility below 13 and authorized care until review are unchanged.
+  period: 2026-01
+  input:
+    state_code: [CO, CO, CO]
+    age: [12, 13, 14]
+    is_tax_unit_dependent: [true, true, true]
+    co_ccap_child_has_authorized_care: [false, false, true]
+  output:
+    co_ccap_child_eligible: [true, false, true]

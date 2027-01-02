@@ -499,7 +499,7 @@
         wi_works_in_unsubsidized_employment: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true,
           2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
       fits_c: {age: 5}
-      # 27 > 26 keeps 40 x 27 / 52 hours for 12 x $218.
+      # 27 weeks run one week past 26. 40 hours give $0, then 6 x $653.
       excess_a:
         age: 34
         employment_income: 10400
@@ -576,9 +576,9 @@
       full: {members: [full_a, full_c], state_code: WI}
   output:
     wi_works:
-      2026: [3918, 3918, 5226, 3918, 3918, 3918, 2616, 0, 0]
-      2026-06: [0, 0, 218, 0, 0, 0, 218, 0, 0]
-      2026-07: [653, 653, 653, 653, 653, 653, 218, 0, 0]
+      2026: [3918, 3918, 5226, 3918, 3918, 3918, 3918, 0, 0]
+      2026-06: [0, 0, 218, 0, 0, 0, 0, 0, 0]
+      2026-07: [653, 653, 653, 653, 653, 653, 653, 0, 0]
 
 - name: Only one household reports months without work
   period: 2026
@@ -981,7 +981,7 @@
     people:
       # 25 x 12 <= 6 x 52. Six months at $218 below 30 hours or $0 at
       # 30 and above, then six at $653. Partial gives 30 x 25 / 26.
-      # 27 weeks cannot fit, so 40 x 27 / 52 gives 12 x $218.
+      # 27 weeks run one week past 26. 40 hours give $0, then 6 x $653.
       low_a: {age: 34, employment_income: 10400, weekly_hours_worked_before_lsr: 29, weeks_worked: 25,
         wi_works_in_unsubsidized_employment: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
       low_c: {age: 5}
@@ -1027,7 +1027,7 @@
       partial: {members: [partial_a, partial_c], state_code: WI}
       excess: {members: [excess_a, excess_c], state_code: WI}
   output:
-    wi_works: [5226, 3918, 3918, 5226, 2616]
+    wi_works: [5226, 3918, 3918, 5226, 3918]
 
 - name: Unlinked parent with a child on the SSI recipient’s return alone
   period: 2026

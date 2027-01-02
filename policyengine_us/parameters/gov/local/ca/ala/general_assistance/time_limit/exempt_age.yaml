@@ -1,10 +1,12 @@
 description: Alameda County exempts people at least this age from the General Assistance time limit.
 values:
-  2019-01-08: 64
+  2014-08-01: 64
 metadata:
   label: Alameda County General Assistance time limit exemption age
   unit: year
   period: month
   reference:
+    - title: Alameda County General Assistance Regulations, revised August 1, 2014, 9-2-4.42 (archived December 26, 2017)
+      href: https://web.archive.org/web/20171226184504/http://www.alamedasocialservices.org/public/services/county_policies_and_regulations/GA_Regulations/index.cfm
     - title: Alameda County General Assistance Regulations, 9-2-4.42, pages 16 and 17
       href: https://socialservices.alamedacountyca.gov/acssa-assets/PDF/GA-Policies/GA-Regulations.pdf#page=17

@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ar.tax.income.ar_income_tax_helpers import (
     ar_regular_income_tax,
 )
+from policyengine_us.variables.gov.states.ar.tax.income.ar_uses_low_income_tax_tables import (
+    low_income_table_sets_joint_tax,
+)
 
 
 class ar_income_tax_before_non_refundable_credits_joint(Variable):
@@ -27,4 +30,8 @@ class ar_income_tax_before_non_refundable_credits_joint(Variable):
         taxable_income = person("ar_taxable_income_joint", period)
         total_main_rate = max_(ar_regular_income_tax(taxable_income, p), 0)
         low_income_tax = person("ar_low_income_tax_joint", period)
-        return min_(total_main_rate, low_income_tax)
+        tax_unit = person.tax_unit.reference_entity
+        uses_low = tax_unit.project(
+            low_income_table_sets_joint_tax(tax_unit, period, parameters)
+        )
+        return where(uses_low, low_income_tax, total_main_rate)

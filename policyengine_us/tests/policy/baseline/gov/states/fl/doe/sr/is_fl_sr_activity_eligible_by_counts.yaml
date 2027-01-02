@@ -1,0 +1,196 @@
+# Fla. Stat. 1002.81(14): 20 hours for one parent, 40 combined for two.
+# Miami-Dade, 2026: $28 x 16 days x 12 months = $5,376 per preschooler.
+- name: Both counts must refer to the same child
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &home
+    people: &people
+      parent: &parent {age: 35, employment_income: 24000, weekly_hours_worked_before_lsr: 30, own_children_in_household: 1}
+      adult: &adult {age: 31, is_tax_unit_dependent: true, weekly_hours_worked_before_lsr: 0, is_full_time_student: false, own_children_in_household: 1}
+      child: &child {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 16, childcare_hours_per_day: 8}
+    tax_units:
+      family: &tax {members: [parent, adult, child]}
+    spm_units:
+      family: &unit {<<: *tax, spm_unit_pre_subsidy_childcare_expenses: 2400, spm_unit_work_expenses: 0}
+    households:
+      family: &house {<<: *tax, state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    fl_sr: 0.0000  # 30 + 0 < 40.
+
+- name: Dependent contributes the final ten hours
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {<<: *adult, weekly_hours_worked_before_lsr: 10}
+  output:
+    fl_sr: 5376.0000  # 30 + 10 = 40.
+
+# Infant: $55.20 x 20 x 12 - 4% x ($55,000 - $11,500) = $11,508.
+- name: Infant one hour below the combined threshold
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people: &infant_home
+      parent: &worker {<<: *parent, employment_income: 55000, fl_sr_temporary_overtime: 11500, weekly_hours_worked_before_lsr: 39}
+      adult: *adult
+      child: {<<: *child, age: 0, childcare_attending_days_per_month: 20}
+  output:
+    fl_sr: 0.0000  # 39 + 0 < 40.
+
+- name: Infant at the combined threshold
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *infant_home
+      parent: {<<: *worker, weekly_hours_worked_before_lsr: 40}
+  output:
+    fl_sr: 11508.0000  # 40 + 0 = 40.
+
+- name: Partner entry resolves a twenty-year gap
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, age: 50}
+      adult: {<<: *adult, age: 30, is_unmarried_partner_of_household_head: true}
+  output:
+    fl_sr: 0.0000  # 30 + 0 < 40.
+
+- name: Fourteen years apart
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, age: 34}
+      adult: &young {<<: *adult, age: 20}
+  output:
+    fl_sr: 0.0000  # 14 < 15, so 30 + 0 < 40.
+
+- name: Fifteen years apart could be two generations
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: *young
+  output:
+    fl_sr: 5376.0000  # 35 - 20 = 15, retain 30 >= 20.
+
+- name: Grandparent may count the grown daughter who counts her child
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, age: 45}
+      adult: *young
+  output:
+    fl_sr: 5376.0000  # 45 - 20 >= 15, retain 30 >= 20.
+
+- name: No counts or links
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      parent: &plain_parent {age: 35, employment_income: 24000, weekly_hours_worked_before_lsr: 30}
+      adult: &plain_adult {age: 31, is_tax_unit_dependent: true, weekly_hours_worked_before_lsr: 0, is_full_time_student: false}
+      child: *child
+  output:
+    fl_sr: 5376.0000  # 30 >= 20.
+
+- name: Two counts can refer to different children
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *people
+      sibling: *child
+    tax_units:
+      family: {members: &four [parent, adult, child, sibling]}
+    spm_units:
+      family: {<<: *unit, members: *four}
+    households:
+      family: {<<: *house, members: *four}
+  output:
+    fl_sr: 10752.0000  # 1 + 1 = 2 children, 30 >= 20, twice $5,376.
+
+- name: Full-time student has no recorded study hours
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      adult: {<<: *adult, is_full_time_student: true}
+  output:
+    fl_sr: 5376.0000  # Retain 30 >= 20.
+
+- name: Explicit website defaults
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      parent: {<<: *plain_parent, own_children_in_household: 0, is_unmarried_partner_of_household_head: false}
+      adult: {<<: *plain_adult, own_children_in_household: 0, is_unmarried_partner_of_household_head: false}
+      child: {<<: *child, own_children_in_household: 0, is_unmarried_partner_of_household_head: false}
+  output:
+    fl_sr: 5376.0000  # No evidence of sharing, 30 >= 20.
+
+# Only the counted family needs 40 hours. The other passes at 30 >= 20.
+- name: Counts first and missing counts second
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *people
+      other: *plain_parent
+      dependent: *plain_adult
+      kid: *child
+    tax_units:
+      counted: *tax
+      plain: &other_tax {members: &others [other, dependent, kid]}
+    spm_units:
+      counted: *unit
+      plain: &other_unit {<<: *unit, members: *others}
+    households:
+      counted: *house
+      plain: &other_house {<<: *house, members: *others}
+  output:
+    fl_sr: [0.0000, 5376.0000]
+
+- name: Missing counts first and counts second
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      other: *plain_parent
+      dependent: *plain_adult
+      kid: *child
+      parent: *parent
+      adult: *adult
+      child: *child
+    tax_units:
+      plain: *other_tax
+      counted: *tax
+    spm_units:
+      plain: *other_unit
+      counted: *unit
+    households:
+      plain: *other_house
+      counted: *house
+  output:
+    fl_sr: [5376.0000, 0.0000]

@@ -5,6 +5,33 @@ from policyengine_us.variables.gov.states.ok.dhs.tanf.income.ok_tanf_dependent_c
 from policyengine_us.variables.gov.states.ok.dhs.tanf.income.ok_tanf_income_from_outside_case import (
     outside_income_beside,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_child_support_income import (
+    allocate_support,
+)
+from policyengine_us.variables.gov.states.ok.dhs.tanf.eligibility.ok_tanf_is_assistance_unit_member import (
+    _receives_ssi,
+)
+
+
+def member_unearned_income(person, period, member, parameters):
+    gross = person("tanf_gross_unearned_income", period)
+    if (period.start.year, period.start.month) < (2015, 10):
+        return gross
+    # OAC 340:10-3-26(2). Outside-case income already includes an SSI
+    # adult's receipts unless a child was left out. Only in the latter
+    # case do we need the explicit allocation to an included child.
+    limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit.non_student
+    adult = (person("age", period.this_year) >= limit) & ~person(
+        "is_tax_unit_dependent", period.this_year
+    )
+    outside = person("ok_tanf_adult_outside_case", period)
+    excluded_child = person.spm_unit.any(~member & ~adult & ~outside)
+    # An adult explicitly outside the case still contributes support even
+    # with an excluded child, so never transfer those receipts again.
+    needs_transfer = excluded_child & ~outside & _receives_ssi(person, period)
+    receipts = person("child_support_received", period)
+    routed = allocate_support(person, period, receipts, needs_transfer)
+    return gross + (routed - receipts)
 
 
 class ok_tanf_countable_income(Variable):
@@ -27,7 +54,7 @@ class ok_tanf_countable_income(Variable):
         person = spm_unit.members
         member = person("ok_tanf_is_assistance_unit_member", period)
         unearned_income = spm_unit.sum(
-            member * person("tanf_gross_unearned_income", period)
+            member * member_unearned_income(person, period, member, parameters)
         )
         earned_income = spm_unit("ok_tanf_countable_earned_income", period)
         # OAC 340:10-3-33(b) exempts dependent care expenses from earnings.

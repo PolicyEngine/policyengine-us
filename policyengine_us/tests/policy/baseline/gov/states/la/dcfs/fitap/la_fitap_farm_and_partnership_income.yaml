@@ -276,7 +276,9 @@
       parent: {age: 45}
       older: {age: 19, farm_operations_income: 24_000, is_tax_unit_dependent: true}
       younger: {age: 10}
-  output: {la_fitap: 5_808} # Dependent earnings excluded, 12 * 484
+  # LAC 67:III.1203: at 19 the older child is outside the filing unit, with
+  # the earnings. The parent and the younger child get the grant for two.
+  output: {la_fitap: 4_512} # 12 * 376
 
 - name: School pupil earns farm income
   period: 2026

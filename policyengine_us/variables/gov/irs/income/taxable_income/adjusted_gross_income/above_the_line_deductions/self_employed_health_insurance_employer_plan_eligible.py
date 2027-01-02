@@ -38,11 +38,15 @@ class self_employed_health_insurance_employer_plan_eligible(Variable):
         "represent every own-business plan for both calculations. "
         "The model assumes a subsidy when a filer has ESI or an employer "
         "offer, and assumes that each joint filer can join the other's plan. "
-        "The inputs identify neither the employer maintaining a plan nor its "
-        "subsidy, and the model does not read an offer's family coverage "
-        "(esi_family_coverage_offered) here. The model "
-        "cannot distinguish an unsubsidized plan, a spouse's plan the "
-        "taxpayer cannot join, or a parent's plan for a nondependent filer, "
+        "A spouse on another return in the same marital unit bars the "
+        "deduction when their employer plan has esi_family_coverage_offered "
+        "set to true. "
+        "Setting esi_family_coverage_eligible to false for the self-employed "
+        "person or recording a decree of separation for either spouse "
+        "prevents this bar. The inputs identify neither the employer "
+        "maintaining a plan nor its subsidy. The model cannot distinguish "
+        "an unsubsidized plan, a joint filer's plan the other filer cannot "
+        "join, or a parent's plan for a nondependent filer, "
         "such as a 25-year-old. It counts an offer recorded in offered_esi "
         "whether or not the offer is affordable or provides minimum value, "
         "because section 162(l)(2)(B) turns on eligibility to participate. It "
@@ -51,8 +55,8 @@ class self_employed_health_insurance_employer_plan_eligible(Variable):
         "this deduction. No input records a QSEHRA; the model counts "
         "one only through the contribution category. Congress bars premiums "
         "month by month; the model applies annual eligibility to the whole "
-        "year. The model cannot see a separately filing spouse in another tax "
-        "unit or establish the taxpayer's access to a dependent's or under-27 "
+        "year. The model cannot "
+        "establish the taxpayer's access to a dependent's or under-27 "
         "child's employer plan. The model would create a cycle if it read "
         "filing status here, because that status depends on dependents' "
         "incomes and this deduction. Congress applies separate eligibility "
@@ -98,4 +102,13 @@ class self_employed_health_insurance_employer_plan_eligible(Variable):
         # Either joint filer's eligibility bars both filers. A dependent's
         # employer contribution does not establish a parent's access.
         filer_own = own & filer
-        return own | (filer & person.tax_unit.any(filer_own))
+        # Section 7703(a)(2) treats spouses separated under a decree as
+        # unmarried. Either person's record settles this for both returns.
+        separated = person.marital_unit.any(person("is_separated_under_decree", period))
+        family_plan = filer_own & person("esi_family_coverage_offered", period)
+        spouse_plan = (
+            person.marital_unit.any(family_plan)
+            & ~separated
+            & person("esi_family_coverage_eligible", period)
+        )
+        return own | (filer & (person.tax_unit.any(filer_own) | spouse_plan))

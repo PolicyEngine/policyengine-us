@@ -1,1 +1,0 @@
-Mississippi now assigns self-employed health insurance and retirement deductions entered for the whole return to the spouse who alone has a business, if its earnings cover them, instead of splitting them equally. For 2025, a couple with $80,000 in business income, $4,000 in wages and a $4,000 deduction pays $1,924.92 instead of $2,012.92.

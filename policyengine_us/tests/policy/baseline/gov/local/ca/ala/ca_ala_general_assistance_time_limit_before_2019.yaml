@@ -1,0 +1,109 @@
+# GA Regulations (August 1, 2014), 9-2-4.1, 9-2-4.21 and 9-5-0.11.
+# January through March use all three full months. 3 x $336 = $1,008.
+- name: A working-age adult exhausts the limit in March 2018
+  period: 2018
+  input: &single
+    state_code: CA
+    county_fips: "06001"
+    age: 35
+  output:
+    ca_ala_general_assistance: {2018-01: 336.0000, 2018-03: 336.0000, 2018-04: 0.0000, 2018: 1008.0000}
+
+- name: Three full months in 2015
+  period: 2015
+  input: *single
+  output: {ca_ala_general_assistance: 1008.0000}
+
+- name: Three full months in 2017
+  period: 2017
+  input: *single
+  output: {ca_ala_general_assistance: 1008.0000}
+
+- name: January counts in the year of the 2019 revision
+  period: 2019
+  input: *single
+  output:
+    ca_ala_general_assistance: {2019-04: 0.0000, 2019: 1008.0000}
+
+# Both spouses reach the limit in March. 3 x $548 = $1,644.
+- name: Married adults exhaust the couple grant in three months
+  period: 2018
+  input:
+    people:
+      a: {age: 35}
+      b: {age: 34}
+    households:
+      home: {members: [a, b], state_code: CA, county_fips: "06001"}
+    spm_units:
+      unit: &pair {members: [a, b]}
+    marital_units:
+      married: *pair
+  output: {ca_ala_general_assistance: 1644.0000}
+
+# October to December 2017 leave the rolling window one at a time.
+# January through September pay $0, then 3 x $336 = $1,008.
+- name: Three prior months delay the next grant until October 2018
+  period: 2018
+  input: {<<: *single, ca_ala_general_assistance_earlier_months_of_aid: 3}
+  output:
+    ca_ala_general_assistance:
+      2018-01: 0.0000
+      2018-09: 0.0000
+      2018-10: 336.0000
+      2018-11: 336.0000
+      2018-12: 336.0000
+      2018: 1008.0000
+
+# GA 9-2-4.42. At 63 the limit gives 3 x $336 = $1,008.
+- name: Age 63 is below the exemption in 2018
+  period: 2018
+  input: {<<: *single, age: 63}
+  output: {ca_ala_general_assistance: 1008.0000}
+
+# GA 9-2-4.42, 9-2-4.31 and 9-2-4.34. Each exemption gives 12 x $336 = $4,032.
+- name: Age 64 exempts the adult in 2018
+  period: 2018
+  input: {<<: *single, age: 64}
+  output: {ca_ala_general_assistance: 4032.0000}
+
+- name: Disability exempts the adult in 2018
+  period: 2018
+  input: {<<: *single, is_disabled: true}
+  output: {ca_ala_general_assistance: 4032.0000}
+
+- name: Former foster youth at 24 is exempt in 2018
+  period: 2018
+  input: {<<: *single, age: 24, was_in_foster_care: true}
+  output: {ca_ala_general_assistance: 4032.0000}
+
+# The same limit continues in 2025. 3 x $336 = $1,008.
+- name: Three full months in 2025
+  period: 2025
+  input: *single
+  output: {ca_ala_general_assistance: 1008.0000}
+
+# Only the adult unable to work receives 12 x $336 = $4,032.
+# The other receives 3 x $336 = $1,008 in either order.
+- name: Only the second home is exempt in 2018
+  period: 2018
+  input: &homes
+    people:
+      a: &adult {age: 35}
+      b: &exempt {age: 35, ca_ala_general_assistance_unable_to_work: true}
+    households:
+      one: {members: [a], state_code: CA, county_fips: "06001"}
+      two: {members: [b], state_code: CA, county_fips: "06001"}
+    spm_units: &separate
+      one: {members: [a]}
+      two: {members: [b]}
+    tax_units: *separate
+    families: *separate
+    marital_units: *separate
+  output: {ca_ala_general_assistance: [1008.0000, 4032.0000]}
+
+- name: Only the first home is exempt in 2018
+  period: 2018
+  input:
+    <<: *homes
+    people: {a: *exempt, b: *adult}
+  output: {ca_ala_general_assistance: [4032.0000, 1008.0000]}

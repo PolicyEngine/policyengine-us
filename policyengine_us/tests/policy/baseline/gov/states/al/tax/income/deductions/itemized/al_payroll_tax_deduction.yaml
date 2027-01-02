@@ -148,3 +148,48 @@
       home: {members: [head, spouse, grandparent], state_code: AL}
   output:
     al_payroll_tax_deduction: 6_579 # (54,000 + 32,000) * 7.65%
+
+- name: A dependent's FICA cannot push the parent above the standard deduction with pooled property taxes
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 30_000}
+      child: {age: 16, employment_income: 4_000, real_estate_taxes: 1_690}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: AL}
+  output:
+    # 30,000 * 7.65% + 1,690 pooled property taxes = 3,985.
+    al_itemized_deductions: 3_985
+    al_standard_deduction: 3_985
+    al_taxable_income: 22_015 # 30,000 - 3,985 - 4,000
+
+- name: Schedule A line 6 combines the entered employee total with earlier years' tax
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: AL
+    age: 35
+    employment_income: 60_000
+    employee_payroll_tax: 870
+    al_self_employment_tax_paid_for_earlier_years: 1_000
+  output:
+    # Line 6 includes the actual $870 withheld plus $1,000 paid for 2024.
+    al_payroll_tax_deduction: 1_870.0000
+
+- name: Schedule A line 6 excludes a dependent's wages in 2017
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 40_000}
+      child: {age: 16, employment_income: 4_000}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: AL}
+  output:
+    # 2017 Form 40, Schedule A line 6 counts only the filer's FICA.
+    # (40,000 + 4,000) * 7.65% - 4,000 * 7.65% = 3,060.
+    al_itemized_deductions: 3_060.0000

@@ -41,9 +41,10 @@
       unit2: {members: [parent2, child2], state_code: {2026: DC}}
   output:
     # $628, $629 and $630 a month against $629. Income may equal the payment
-    # (D.C. Code 4-205.10), and then nothing is left to pay.
+    # (D.C. Code 4-205.10), and then nothing is left to pay. $1 is left at $628,
+    # and D.C. pays no monthly benefit below $10 (D.C. Code 4-205.51).
     dc_tanf_income_eligible: [true, true, false]
-    dc_tanf: [1, 0, 0]
+    dc_tanf: [0, 0, 0]
 
 - name: Case 3, a grandparent's SSI and disability pension leave the family's grant alone.
   # Two parents and a child. The grandparent gets $425 of SSI and a $600 disability

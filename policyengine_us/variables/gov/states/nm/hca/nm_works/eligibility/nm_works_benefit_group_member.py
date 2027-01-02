@@ -1,6 +1,5 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nm.hca.nm_works.eligibility.nm_works_has_qualifying_caretaker import (
-    no_parental_support,
     only_child_at_home,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
@@ -49,8 +48,8 @@ class nm_works_benefit_group_member(Variable):
         "of the unborn child when he is present in the SPM unit. "
         "From July 2024, an undocumented parent named by a child and an "
         "undocumented sibling of an eligible child are outside the case when "
-        "the roster is resolved and savings are known to be zero, and a share "
-        "of their income counts."
+        "the roster and savings ownership are resolved. A share of their "
+        "income counts."
     )
 
     def formula(person, period):
@@ -89,7 +88,8 @@ class nm_works_benefit_group_member(Variable):
         # 8.102.400.8 NMAC excludes undocumented participants.
         status = person("immigration_status", year)
         no_status = status == status.possible_values.UNDOCUMENTED
-        sibling = child & no_status & unit.any(child & ~no_status)
+        qualifying_child = unit.any(child & ~no_status)
+        sibling = child & no_status & qualifying_child
         undocumented = sibling | (parent & adult & no_status)
         if np.any(outside | undocumented):
             cash = add(
@@ -99,16 +99,16 @@ class nm_works_benefit_group_member(Variable):
             known_cash = np.rint(unit_cash * 100) == unit.sum(
                 np.rint(cash.astype(np.float64) * 100)
             )
-            # 8.102.520.13 NMAC deems the income of an ineligible parent to the case,
-            # see nm_works_countable_income. No rule was read for their savings, so
-            # savings keep the existing case.
+            # 8.102.510.11(C) and (E) govern nonmembers' savings separately
+            # from the income deemed under 8.102.520.13 NMAC.
             no_savings = (cash == 0) & (
                 unit("nm_works_available_real_estate_equity", period) == 0
             )
-            # If one of them has savings, only a parent without support leaves.
-            saver = unit.any(undocumented & ~no_savings)
-            unsupported = parent & adult & no_parental_support(person, period, cash)
-            leaves = undocumented & where(saver, unsupported, no_savings)
+            # Without a child who can be a member nobody can form a group, so
+            # savings keep the existing result there.
+            leaves = undocumented & (
+                qualifying_child | ~unit.any(undocumented & ~no_savings)
+            )
             outside = ~unresolved & known_cash & (outside | leaves)
         pregnancy_only = person.spm_unit("nm_works_pregnancy_only", period)
         return where(

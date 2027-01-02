@@ -1,0 +1,519 @@
+# Manual §§200, 505, 701. Full-day center care costs $12,000 / 12 / 20
+# = $50 per day, capped at $32. ($36,000 / 12 - $200) / $2,276.67
+# = 123% of the guideline for three, so the daily copay is $0.88.
+- name: Both parents named on one return, second parent idle
+  period: 2026-06
+  input: &home
+    people: &people
+      worker: &worker
+        person_id: &one {2025: 1, 2026: 1}
+        age: {2025: 35, 2026: 35}
+        employment_income: {2025: 36_000, 2026: 36_000}
+        weekly_hours_worked_before_lsr: {2025: 40, 2026: 40}
+        tax_unit_role_input: &head {2025: HEAD, 2026: HEAD}
+      second: &second
+        person_id: &two_id {2025: 2, 2026: 2}
+        age: {2025: 34, 2026: 34}
+        weekly_hours_worked_before_lsr: {2025: 0, 2026: 0}
+        tax_unit_role_input: &dependent {2025: DEPENDENT, 2026: DEPENDENT}
+      child: &child
+        person_id: {2025: 3, 2026: 3}
+        age: *two_id
+        parent_1_id: *one
+        parent_2_id: *two_id
+        tax_unit_role_input: *dependent
+        childcare_hours_per_day: {2025: 8, 2026: 8}
+        childcare_attending_days_per_month: {2025: 20, 2026: 20}
+        wy_ccap_provider_type: CENTER
+    tax_units:
+      return1: {members: &members [worker, second, child]}
+    spm_units:
+      unit: &unit
+        members: *members
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 12_000, 2026: 12_000}
+    households:
+      home: {members: *members, state_code: &wy {2025: WY, 2026: WY}}
+  # §701.C requires both parents to participate, so no days are paid.
+  output: &denied
+    wy_ccap_activity_eligible: false
+    wy_ccap: 0.0000
+
+- name: Reversing the parent IDs leaves the idle parent in the unit
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: {<<: *child, parent_1_id: *two_id, parent_2_id: *one}
+  # §701.C still excludes all 20 days.
+  output: *denied
+
+- name: One hour of work meets the activity test
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *people
+      second: &working {<<: *second, weekly_hours_worked_before_lsr: {2026: 1}}
+  # No hours floor. ($32 - $0.88) x 20 = $622.40.
+  output: &paid
+    wy_ccap_activity_eligible: true
+    wy_ccap: 622.4000
+
+- name: Full-time study can qualify
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *people
+      second: {<<: *second, is_full_time_student: &yes {2026: true}}
+  # Study leaves participation possible and the head works.
+  output: &eligible {wy_ccap_activity_eligible: true}
+
+- name: Full-time college can qualify
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *people
+      second: &student {<<: *second, is_full_time_college_student: *yes}
+  # College study and a working head preserve eligibility.
+  output: *eligible
+
+- name: Part-time college can qualify
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *people
+      second: {<<: *second, is_part_time_college_student: *yes}
+  # Education has no minimum hours.
+  output: *eligible
+
+- name: Secondary school can qualify
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *people
+      second: {<<: *second, is_in_secondary_school: *yes}
+  # School attendance can meet the education requirement.
+  output: *eligible
+
+- name: Disabled second parent
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *people
+      second: {<<: *second, is_disabled: *yes}
+  # §701.D can excuse the second parent while the first works.
+  output: *eligible
+
+- name: Permanent and total disability
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *people
+      second: {<<: *second, is_permanently_and_totally_disabled: *yes}
+  # A potential §701.D exception preserves the working parent's result.
+  output: *eligible
+
+- name: Second parent unable to care for themselves
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *people
+      second: {<<: *second, is_incapable_of_self_care: *yes}
+  # Inability to provide care may qualify under §701.D.
+  output: *eligible
+
+- name: Wages without recorded hours
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *people
+      second: {<<: *second, employment_income: {2026: 5_000}}
+  # $41,000 / 12 - 2 x $200 = $3,016.67, 132.5% of the guideline.
+  # Wages indicate possible work. ($32 - $1.76) x 20 = $604.80.
+  output:
+    wy_ccap_activity_eligible: true
+    wy_ccap: 604.8000
+
+- name: Approved activity such as training or job search
+  period: 2026-06
+  input:
+    <<: *home
+    spm_units:
+      unit: {<<: *unit, meets_ccdf_activity_test: *yes}
+  # The explicit activity input satisfies the test without work hours.
+  output: *eligible
+
+- name: POWER participation
+  period: 2026-06
+  input:
+    <<: *home
+    spm_units:
+      unit: {<<: *unit, is_tanf_enrolled: true}
+  # POWER meets the activity test under §502.
+  output: *eligible
+
+- name: Only the worker is named
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child:
+        <<: &care
+          person_id: {2026: 3}
+          age: {2026: 2}
+          tax_unit_role_input: *dependent
+          childcare_hours_per_day: {2026: 8}
+          childcare_attending_days_per_month: {2026: 20}
+          wy_ccap_provider_type: CENTER
+        parent_1_id: *one
+  # No second link. ($32 - $0.88) x 20 = $622.40.
+  output: *paid
+
+- name: Only the dependent parent is named
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: {<<: *care, parent_2_id: *two_id}
+  # No link to the worker. ($32 - $0.88) x 20 = $622.40.
+  output: *paid
+
+- name: Own-child counts cannot identify a shared child
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      worker: {<<: *worker, own_children_in_household: {2026: 1}}
+      second: {<<: *second, own_children_in_household: {2026: 1}}
+      child: *care
+  # No links. ($32 - $0.88) x 20 = $622.40.
+  output: *paid
+
+- name: Second parent heads a separate return
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *people
+      second: {<<: *second, tax_unit_role_input: *head}
+    tax_units:
+      return1: {members: [worker, child]}
+      return2: {members: [second]}
+  # The idle head already fails the activity test, leaving zero paid days.
+  output: *denied
+
+- name: Disabled head and idle second parent
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *people
+      worker:
+        person_id: *one
+        age: {2026: 35}
+        tax_unit_role_input: *head
+        is_disabled: *yes
+        weekly_hours_worked_before_lsr: {2026: 0}
+        social_security_disability: {2026: 36_000}
+  # §701.D cannot qualify the unit when nobody works.
+  output: &ineligible {wy_ccap_activity_eligible: false}
+
+- name: A named minor parent already faces the activity test
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *people
+      second: {<<: *second, age: {2026: 17}}
+  # The child link establishes parenthood at 17. Zero hours fails §8(e)(i)(K).
+  output: *ineligible
+
+- name: Working grandmother claims her idle daughter and grandchild
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      worker: {<<: *worker, age: {2026: 50}}
+      second: {<<: *second, age: {2026: 25}}
+      child: {<<: *care, parent_1_id: *two_id}
+  # No link to the grandmother. Existing payment ($32 - $0.88) x 20 = $622.40.
+  output: *paid
+
+- name: August precedes the September 2025 manual
+  period: 2025-08
+  input: *home
+  # Only the working head is tested.
+  output: *eligible
+
+- name: September applies the two-parent requirement
+  period: 2025-09
+  input: *home
+  # The idle second parent fails §701.C from this month.
+  output: *ineligible
+
+- name: Another household's explicit student input leaves college study intact
+  period: 2026-06
+  input:
+    people:
+      <<: *people
+      w2: &w2 {<<: *worker, person_id: &id4 {2026: 4}}
+      s2: &s2 {<<: *working, person_id: &id5 {2026: 5}}
+      c2: &c2 {<<: *child, person_id: {2026: 6}, parent_1_id: *id4, parent_2_id: *id5}
+      w3: &w3 {<<: *worker, person_id: &id7 {2026: 7}}
+      s3: &s3 {<<: *student, person_id: &id8 {2026: 8}}
+      c3: &c3 {<<: *child, person_id: {2026: 9}, parent_1_id: *id7, parent_2_id: *id8}
+      single: &single
+        person_id: {2026: 10}
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        is_full_time_student: *yes
+        tax_unit_role_input: *head
+      c4: &c4 {person_id: {2026: 11}, age: {2026: 3}, tax_unit_role_input: *dependent}
+    tax_units:
+      a: &a {members: *members}
+      b: &b {members: &two [w2, s2, c2]}
+      c: &c {members: &three [w3, s3, c3]}
+      d: &d {members: &four [single, c4]}
+    spm_units:
+      a: *unit
+      b: &ub {<<: *unit, members: *two}
+      c: &uc {<<: *unit, members: *three}
+      d: *d
+    households:
+      a: &ha {members: *members, state_code: *wy}
+      b: &hb {members: *two, state_code: *wy}
+      c: &hc {members: *three, state_code: *wy}
+      d: &hd {members: *four, state_code: *wy}
+  # Only the idle parent fails. One hour, college and single-parent work pass.
+  output:
+    wy_ccap_activity_eligible: [false, true, true, true]
+
+- name: Reversing household order preserves each activity result
+  period: 2026-06
+  input:
+    people:
+      single: *single
+      c4: *c4
+      w3: *w3
+      s3: *s3
+      c3: *c3
+      w2: *w2
+      s2: *s2
+      c2: *c2
+      worker: *worker
+      second: *second
+      child: *child
+    tax_units: {d: *d, c: *c, b: *b, a: *a}
+    spm_units: {d: *d, c: *uc, b: *ub, a: *unit}
+    households: {d: *hd, c: *hc, b: *hb, a: *ha}
+  # Work, college and one hour pass. Only the last unit has an idle parent.
+  output:
+    wy_ccap_activity_eligible: [true, true, true, false]
+
+- name: A cousin's idle partner does not stop care for the first family's child
+  period: 2026-06
+  input:
+    people:
+      worker: {<<: *worker, employment_income: {2026: 21_600}}
+      child: {<<: *care, age: {2026: 1}, parent_1_id: *one}
+      cousin:
+        person_id: &id14 {2026: 14}
+        age: {2026: 33}
+        employment_income: {2026: 18_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        tax_unit_role_input: *head
+      partner:
+        person_id: &id15 {2026: 15}
+        age: {2026: 31}
+        weekly_hours_worked_before_lsr: {2026: 0}
+        tax_unit_role_input: *dependent
+      baby: &baby
+        person_id: {2026: 16}
+        age: {2026: 0}
+        parent_1_id: *id14
+        parent_2_id: *id15
+        tax_unit_role_input: *dependent
+    tax_units:
+      first: {members: [worker, child]}
+      second: {members: [cousin, partner, baby]}
+    spm_units:
+      unit: {<<: *unit, members: &all_five [worker, child, cousin, partner, baby]}
+    households:
+      home: {members: *all_five, state_code: *wy}
+  # §505.B separates families without a common child, and the baby is in no
+  # care. $39,600 / 12 - 2 x $200 = $2,900 is 90% of the guideline for five,
+  # so no copay is due. $34.44 x 20 = $688.80 at age 1.
+  output:
+    wy_ccap_activity_eligible: true
+    wy_ccap: 688.8000
+
+- name: A baby at home links the idle parent to a half-sibling in care
+  period: 2026-06
+  input:
+    people:
+      worker: *worker
+      second: *second
+      child: {<<: *care, parent_1_id: *one}
+      baby: {<<: *baby, parent_1_id: *one, parent_2_id: *two_id}
+    tax_units:
+      return1: {members: &four_members [worker, second, child, baby]}
+    spm_units:
+      unit: {<<: *unit, members: *four_members}
+    households:
+      home: {members: *four_members, state_code: *wy}
+  # §505 keeps the half-siblings and both parents in one unit, so §701.C
+  # asks the idle parent and no days are paid.
+  output: *denied
+
+- name: Four-year college can qualify
+  period: 2026-06
+  input:
+    <<: *home
+    people: &college
+      <<: *people
+      worker: {<<: *worker, employment_income: {2026: 24_000}}
+      second: {<<: *second, four_year_college_student: *yes}
+  # $24,000 / 12 - $200 = $1,800 is 79% of $2,276.67. $32 x 20 = $640.
+  output: &no_copay
+    wy_ccap_activity_eligible: true
+    wy_ccap: 640.0000
+
+- name: A technical institution can qualify
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *college
+      second: {<<: *second, technical_institution_student: *yes}
+  # §701.B approves training. $32 x 20 = $640.
+  output: *no_copay
+
+- name: Hours in a SNAP work program can qualify
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *college
+      second: {<<: *second, weekly_snap_work_program_hours: {2026: 40}}
+  # §701.B approves training. $32 x 20 = $640.
+  output: *no_copay
+
+- name: Hours in a Medicaid work program can qualify
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *college
+      second: {<<: *second, medicaid_community_engagement_work_program_hours: {2026: 80}}
+  # §701.B approves training. $32 x 20 = $640.
+  output: *no_copay
+
+- name: Classes below half time can qualify
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *college
+      second: {<<: *second, medicaid_community_engagement_less_than_half_time_education_hours: {2026: 16}}
+      child: {<<: *child, childcare_attending_days_per_month: {2026: 4}}
+  # Four days of care. $32 x 4 = $128.
+  output:
+    wy_ccap_activity_eligible: true
+    wy_ccap: 128.0000
+
+- name: Participation in a work program this month can qualify
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *college
+      second: {<<: *second, is_in_work_program: {2026-06: true}}
+  # §701.B approves training. $32 x 20 = $640.
+  output: *no_copay
+
+- name: SNAP work program participation this month can qualify
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *college
+      second: {<<: *second, is_snap_work_program_participant: {2026-06: true}}
+  # §701.B approves training. $32 x 20 = $640.
+  output: *no_copay
+
+- name: A severe disability can excuse the second parent
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *college
+      second: {<<: *second, is_severely_disabled: *yes}
+  # §§503.F and 701.D can excuse this parent. $32 x 20 = $640.
+  output: *no_copay
+
+- name: Default answers leave the idle second parent in the test
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *people
+      second:
+        <<: *second
+        four_year_college_student: {2026: false}
+        technical_institution_student: {2026: false}
+        is_severely_disabled: {2026: false}
+        is_in_work_program: {2026-06: false}
+        is_snap_work_program_participant: {2026-06: false}
+        weekly_snap_work_program_hours: {2026: 0}
+        medicaid_community_engagement_work_program_hours: {2026: 0}
+        medicaid_community_engagement_less_than_half_time_education_hours: {2026: 0}
+  # No activity is entered, so §701.C pays no days.
+  output: *denied
+
+- name: Two POWER families keep their aid when each reports it another way
+  period: 2026-06
+  input:
+    people:
+      worker: &power_worker {<<: *worker, employment_income: {2026: 15_600}}
+      second: *second
+      child: *child
+      w2: &power_w2 {<<: *power_worker, person_id: *id4}
+      s2: &idle_s2 {<<: *second, person_id: *id5}
+      c2: *c2
+    tax_units: {a: *a, b: *b}
+    spm_units:
+      a: &enrolled {<<: *unit, is_tanf_enrolled: {2026-06: true}}
+      b: &receiving {<<: *ub, receives_tanf: {2026-06: true}}
+    households: {a: *ha, b: *hb}
+  # §502 accepts the POWER plan of both. $15,600 / 12 - $200 = $1,100 is
+  # 48% of $2,276.67, so $32 x 20 = $640 for each.
+  output:
+    wy_ccap: [640.0000, 640.0000]
+
+- name: Reversing the two POWER families changes neither amount
+  period: 2026-06
+  input:
+    people:
+      w2: *power_w2
+      s2: *idle_s2
+      c2: *c2
+      worker: *power_worker
+      second: *second
+      child: *child
+    tax_units: {b: *b, a: *a}
+    spm_units: {b: *receiving, a: *enrolled}
+    households: {b: *hb, a: *ha}
+  # $32 x 20 = $640 for each, as before.
+  output:
+    wy_ccap: [640.0000, 640.0000]

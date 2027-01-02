@@ -1,0 +1,69 @@
+# 7 CFR 273.2(j)(2)(i)(E): a household is categorically eligible when all members get SSI.
+# (j)(2)(ix) leaves out an ineligible noncitizen and an ineligible student. Kansas has
+# no broad-based categorical eligibility, so $5,000 in savings would otherwise be above
+# the limit of $4,500.
+# https://www.govinfo.gov/content/pkg/CFR-2025-title7-vol4/pdf/CFR-2025-title7-vol4-sec273-2.pdf#page=29
+- name: Grandparent on SSI with an adult child who is undocumented
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: &home
+    people:
+      grandparent: &grandparent {age: {2026: 70}, ssi: {2026: 11_928}}
+      adult: &adult
+        age: {2026: 45}
+        immigration_status: {2026: UNDOCUMENTED}
+        bank_account_assets: {2026: 5_000}
+    marital_units: &single {m1: {members: [grandparent]}, m2: {members: [adult]}}
+    spm_units: &unit
+      spm_unit: {members: [grandparent, adult], snap_utility_allowance_type: NONE}
+    tax_units: &returns {t1: {members: [grandparent]}, t2: {members: [adult]}}
+    households: &place
+      household: {members: [grandparent, adult], state_code: {2026: KS}}
+  output:
+    meets_snap_asset_test: false
+    meets_snap_categorical_eligibility: true
+    # $994 - $209 = $785. 30% is $235.50, up to $236, and $298 - $236 = $62 for one.
+    snap: 62
+
+- name: The same home with a citizen who doesn't get SSI
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      grandparent: *grandparent
+      adult: {<<: *adult, immigration_status: {2026: CITIZEN}}
+  output:
+    meets_snap_categorical_eligibility: false
+    snap: 0
+
+- name: Grandparent on SSI with a college student who can't get SNAP
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      grandparent: *grandparent
+      adult: {age: {2026: 45}, is_snap_ineligible_student: {2026-01: true}, bank_account_assets: {2026: 5_000}}
+  output:
+    meets_snap_categorical_eligibility: true
+
+- name: Grandparent on SSI with an adult who fails the general work requirements
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      grandparent: {<<: *grandparent, is_household_head: {2026: true}}
+      adult: {age: {2026: 45}, is_household_head: {2026: false}, is_snap_work_registration_noncompliant: {2026-01: true}, bank_account_assets: {2026: 5_000}}
+  output:
+    # The sanction must not raise the benefit (7 CFR 273.11(c)(1)(ii)(D)). Without it
+    # the adult's savings would end SNAP.
+    meets_snap_categorical_eligibility: false
+    snap: 0
+
+- name: An undocumented adult alone isn't a household
+  period: 2026-01
+  input:
+    people:
+      adult: *adult
+    households: {household: {members: [adult], state_code: {2026: KS}}}
+  output:
+    meets_snap_categorical_eligibility: false

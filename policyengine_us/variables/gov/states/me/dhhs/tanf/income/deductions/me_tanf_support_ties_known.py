@@ -32,8 +32,16 @@ class me_tanf_support_ties_known(Variable):
             dependent |= dependent_children(person, month, limit)
             included = person("me_tanf_is_assistance_unit_member", month)
             member |= included
-            supported |= ~included & ~person(
-                "me_tanf_excluded_from_assistance_group", month
+            # Rule 120A IV B(4)(a). Match the allocation's SSI and
+            # immigration exclusions, not a child who has aged out.
+            supported |= (
+                ~included
+                & ~person("me_tanf_excluded_from_assistance_group", month)
+                & (
+                    ~person("me_tanf_immigration_eligible_person", month)
+                    | person("receives_ssi", month)
+                    | (person("ssi", month) > 0)
+                )
             )
         rows, _, uncertain = support_rows(
             spm_unit, period, adult, member, supported, dependent, check=True

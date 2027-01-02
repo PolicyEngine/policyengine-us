@@ -1,1 +1,0 @@
-Corrected Paid Leave Oregon contributions for 2023, which stop at $132,900 of wages from one employer. For a worker paid $180,000 by an employer with 25 or more employees, the employee's and employer's shares together fall from $1,602 to $1,329.

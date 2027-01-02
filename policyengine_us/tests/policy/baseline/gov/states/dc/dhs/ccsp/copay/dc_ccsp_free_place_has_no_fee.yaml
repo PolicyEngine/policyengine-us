@@ -1,0 +1,281 @@
+# DC CCSP Policy Manual §5.1, p. 28. Only children receiving subsidized
+# care take fee places. The pupil rate covers 120 × $36.74 = $4,408.80.
+- name: The younger pupil has a free place
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &home
+    people: &people
+      parent: &parent {age: 30, person_id: 1, employment_income: 42000}
+      younger: &free
+        <<: &pupil
+          age: 8
+          person_id: 2
+          parent_1_id: 1
+          parent_2_id: 9
+          is_tax_unit_dependent: true
+          childcare_attending_days_per_month: 10
+          dc_ccsp_childcare_provider_category: CHILD_CENTER
+          dc_ccsp_schedule_type: FULL_TIME_TRADITIONAL
+        pre_subsidy_childcare_expenses: 0.0
+      older: &paid {<<: *pupil, age: 9, person_id: 3, pre_subsidy_childcare_expenses: 4408.80}
+    tax_units:
+      return: &members {members: [parent, younger, older]}
+    spm_units:
+      family: &bill {<<: *members, spm_unit_pre_subsidy_childcare_expenses: 4408.80}
+    households:
+      home: {<<: *members, state_code: DC}
+  output:
+    # 153% of poverty. 10 × $1.85 = $18.50. $4,408.80 - 12 × $18.50 = $4,186.80.
+    dc_ccsp_copay: {2026-01: [18.5000]}
+    dc_child_care_subsidies: [4186.8000]
+
+- name: The older pupil has a free place
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      younger: {<<: *pupil, pre_subsidy_childcare_expenses: 4408.80}
+      older: {<<: *paid, pre_subsidy_childcare_expenses: 0.0}
+  output:
+    # The younger pupil alone owes 10 × $1.85. $4,408.80 - $222 = $4,186.80.
+    dc_ccsp_copay: {2026-01: [18.5000]}
+    dc_child_care_subsidies: [4186.8000]
+
+- name: Only the first fee applies at 179 percent of poverty
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, employment_income: 49000}
+  output:
+    # 10 × $3.13 = $31.30. $4,408.80 - 12 × $31.30 = $4,033.20.
+    dc_ccsp_copay: {2026-01: [31.3000]}
+    dc_child_care_subsidies: [4033.2000]
+
+- name: No fee below 150 percent of poverty
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, employment_income: 40000}
+  output:
+    # $40,000 / $27,320 = 146%. $4,408.80 - $0 = $4,408.80.
+    dc_ccsp_copay: {2026-01: [0.0000]}
+    dc_child_care_subsidies: [4408.8000]
+
+- name: Both pupils have paid places
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      younger: &first {<<: *pupil, pre_subsidy_childcare_expenses: 3000}
+      older: &second {<<: *paid, pre_subsidy_childcare_expenses: 3000}
+    spm_units:
+      family: {<<: *members, spm_unit_pre_subsidy_childcare_expenses: 6000}
+  output:
+    # 10 × ($1.85 + $1.92) = $37.70. $6,000 - $452.40 = $5,547.60.
+    dc_ccsp_copay: {2026-01: [37.7000]}
+    dc_child_care_subsidies: [5547.6000]
+
+- name: Even one cent is a positive charge
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      younger: {<<: *pupil, pre_subsidy_childcare_expenses: 0.01}
+      older: {<<: *paid, pre_subsidy_childcare_expenses: 4408.79}
+  output:
+    # 10 × ($1.85 + $1.92) = $37.70. $4,408.80 - $452.40 = $3,956.40.
+    dc_ccsp_copay: {2026-01: [37.7000]}
+    dc_child_care_subsidies: [3956.4000]
+
+- name: A missing charge leaves both pupils in the ranking
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people: {<<: *people, younger: *pupil}
+  output:
+    # A blank preserves 10 × ($1.85 + $1.92). $4,408.80 - $452.40 = $3,956.40.
+    dc_ccsp_copay: {2026-01: [37.7000]}
+    dc_child_care_subsidies: [3956.4000]
+
+- name: Only the total is known
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      younger: *pupil
+      older: &blank {<<: *pupil, age: 9, person_id: 3}
+  output:
+    # Both count. 10 × ($1.85 + $1.92) = $37.70. $4,408.80 - $452.40 = $3,956.40.
+    dc_ccsp_copay: {2026-01: [37.7000]}
+    dc_child_care_subsidies: [3956.4000]
+
+- name: Two paid pupils follow a preschooler in free care
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {<<: *parent, employment_income: 50000}
+      preschooler: {<<: *free, age: 3, person_id: 4}
+      younger: {<<: *pupil, pre_subsidy_childcare_expenses: 4000}
+      older: {<<: *paid, pre_subsidy_childcare_expenses: 4000}
+    tax_units:
+      return: &four {members: [parent, preschooler, younger, older]}
+    spm_units:
+      family: {<<: *four, spm_unit_pre_subsidy_childcare_expenses: 8000}
+    households:
+      home: {<<: *four, state_code: DC}
+  output:
+    # The pupils owe 10 × ($1.85 + $1.92). Section 12 pays both rates, although
+    # the bills are lower. 2 × $4,408.80 - $452.40 = $8,365.20.
+    dc_ccsp_is_youngest_child: {2026-01: [false, false, true, false]}
+    dc_ccsp_is_second_youngest_child: {2026-01: [false, false, false, true]}
+    dc_ccsp_copay: {2026-01: [37.7000]}
+    dc_child_care_subsidies: [8365.2000]
+
+- name: The October 2024 plan changes the ranking
+  period: 2024
+  absolute_error_margin: 0.001
+  input: *home
+  output:
+    dc_ccsp:
+      # $4,408.80 / 12 - 10 × ($1.97 + $2.04) = $327.30.
+      2024-09: [327.3000]
+      # $4,408.80 / 12 - 10 × $1.97 = $347.70.
+      2024-10: [347.7000]
+
+- name: The two pupils are the same age
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      older: {<<: *paid, age: 8}
+  output:
+    # One paid place costs 10 × $1.85 in fees. $4,408.80 - $222 = $4,186.80.
+    dc_ccsp_copay: {2026-01: [18.5000]}
+    dc_child_care_subsidies: [4186.8000]
+
+- name: Free place, two paid places and total alone in separate families
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *people
+      b: &b {<<: *parent, person_id: 4}
+      b1: &b1 {<<: *first, person_id: 5, parent_1_id: 4}
+      b2: &b2 {<<: *second, person_id: 6, parent_1_id: 4}
+      c: &c {<<: *parent, person_id: 7}
+      c1: &c1 {<<: *pupil, person_id: 8, parent_1_id: 7}
+      c2: &c2 {<<: *blank, person_id: 10, parent_1_id: 7}
+    tax_units:
+      a: *members
+      b: &two {members: [b, b1, b2]}
+      c: &total {members: [c, c1, c2]}
+    spm_units:
+      a: *bill
+      b: &both {<<: *two, spm_unit_pre_subsidy_childcare_expenses: 6000}
+      c: &pooled {<<: *total, spm_unit_pre_subsidy_childcare_expenses: 4408.80}
+    households:
+      a: &ha {<<: *members, state_code: DC}
+      b: &hb {<<: *two, state_code: DC}
+      c: &hc {<<: *total, state_code: DC}
+  output:
+    # A owes 10 × $1.85. B and C each owe 10 × ($1.85 + $1.92).
+    dc_ccsp_copay: {2026-01: [18.5000, 37.7000, 37.7000]}
+
+- name: Total alone, two paid places and free place in reverse order
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      c: *c
+      c1: *c1
+      c2: *c2
+      b: *b
+      b1: *b1
+      b2: *b2
+      parent: *parent
+      younger: *free
+      older: *paid
+    tax_units: {c: *total, b: *two, a: *members}
+    spm_units: {c: *pooled, b: *both, a: *bill}
+    households: {c: *hc, b: *hb, a: *ha}
+  output:
+    # C and B each owe 10 × ($1.85 + $1.92). A owes 10 × $1.85.
+    dc_ccsp_copay: {2026-01: [37.7000, 37.7000, 18.5000]}
+
+- name: A one-cent discrepancy leaves the zero charge unconfirmed
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      older: {<<: *paid, pre_subsidy_childcare_expenses: 4408.79}
+  output:
+    # $0 + $4,408.79 falls short. Keep 10 × ($1.85 + $1.92) and $4,408.80 - $452.40.
+    dc_ccsp_copay: {2026-01: [37.7000]}
+    dc_child_care_subsidies: [3956.4000]
+
+# Section 5.3, p. 29, bars a higher fee until redetermination. $3,500 a month is
+# 154 percent of poverty, and $49,000 a year is 180 percent.
+- name: A fee held since January counts the paid place alone
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &raise
+    <<: *home
+    people: &after_a_raise
+      parent: {<<: *parent, employment_income: 49000}
+      younger: *free
+      older:
+        <<: *paid
+        dc_ccsp_child_in_approved_period: &from_february
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    spm_units:
+      family: {<<: *bill, dc_ccsp_countable_income: {2026-01: 3500}}
+  output:
+    # The free place needs no approval. 10 × $1.85 = $18.50 stays below
+    # 10 × $3.13 = $31.30. $4,408.80 - 12 × $18.50 = $4,186.80.
+    dc_ccsp_copay: {2026-01: [18.5000], 2026-02: [18.5000], 2026-12: [18.5000]}
+    dc_child_care_subsidies: [4186.8000]
+
+- name: An approval for the free place alone holds no fee
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *raise
+    people:
+      <<: *after_a_raise
+      younger: {<<: *free, dc_ccsp_child_in_approved_period: *from_february}
+      older: *paid
+  output:
+    # $18.50 in January, then 10 × $3.13 = $31.30.
+    # $4,408.80 - $18.50 - 11 × $31.30 = $4,046.
+    dc_ccsp_copay: {2026-01: [18.5000], 2026-02: [31.3000], 2026-12: [31.3000]}
+    dc_child_care_subsidies: [4046.0000]

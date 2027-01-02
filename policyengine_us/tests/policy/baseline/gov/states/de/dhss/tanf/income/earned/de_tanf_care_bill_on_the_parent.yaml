@@ -1,0 +1,229 @@
+# DSSM 4004.2(4) caps care for the seven-year-old receiving TANF at $175/month.
+# For two members, earnings after deductions must be below $270 through
+# September and $324 from October. A full year pays 9 * $270 + 3 * $324 = $3,402.
+
+- name: Parent reports care with a grown child filing separately
+  period: 2026
+  input: &home
+    people:
+      parent: &payer {age: 40, employment_income_before_lsr: 6_000, own_children_in_household: 2, pre_subsidy_childcare_expenses: 2_100}
+      child: &child {age: 7, is_tax_unit_dependent: true}
+      grown: &grown {age: 20}
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [grown]}
+    spm_units:
+      unit: &unit {members: [parent, child, grown], childcare_expenses: 2_100}
+    households:
+      home: {members: [parent, child, grown], state_code: DE}
+  output:
+    # $500 - $90 - $175 = $235, below both standards.
+    de_tanf: 3_402.0000
+
+- name: Parent reports the family bill with a sibling on SSI
+  period: 2026
+  input: &ssi_home
+    people:
+      parent: *payer
+      child: *child
+      sibling: &ssi
+        age: 8
+        is_tax_unit_dependent: true
+        receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      family: {members: [parent, child, sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling], childcare_expenses: 2_100}
+    households:
+      home: {members: [parent, child, sibling], state_code: DE}
+  output:
+    # Treat the bill as care for the member. $500 - $90 - $175 = $235 all year.
+    de_tanf: 3_402.0000
+
+- name: Bill on the seven-year-old with a sibling on SSI
+  period: 2026
+  input:
+    <<: *ssi_home
+    people:
+      parent: &parent {age: 40, employment_income_before_lsr: 6_000, own_children_in_household: 2}
+      child: &billed {<<: *child, pre_subsidy_childcare_expenses: 2_100}
+      sibling: *ssi
+  output:
+    # The child receives TANF. $410 - $175 = $235 qualifies all year.
+    de_tanf: 3_402.0000
+
+- name: Bill on the child receiving SSI
+  period: 2026
+  input:
+    <<: *ssi_home
+    people:
+      parent: *parent
+      child: *child
+      sibling: {<<: *ssi, pre_subsidy_childcare_expenses: 2_100}
+  output:
+    # The sibling is outside the unit. $500 - $90 = $410 exceeds both standards.
+    de_tanf: 0.0000
+
+- name: Parent bill leaves earnings one dollar below the January standard
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, pre_subsidy_childcare_expenses: 1_692}
+      child: *child
+      grown: *grown
+    spm_units:
+      unit: {<<: *unit, childcare_expenses: 1_692}
+  output:
+    # $410 - $1,692 / 12 = $269, below both standards.
+    de_tanf: 3_402.0000
+
+- name: Parent bill leaves earnings equal to the January standard
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, pre_subsidy_childcare_expenses: 1_680}
+      child: *child
+      grown: *grown
+    spm_units:
+      unit: {<<: *unit, childcare_expenses: 1_680}
+  output:
+    # $410 - $1,680 / 12 = $270. Only October onward pays, 3 * $324 = $972.
+    de_tanf: 972.0000
+
+- name: Capped parent bill leaves earnings below both standards
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, employment_income_before_lsr: 6_360, pre_subsidy_childcare_expenses: 3_600}
+      child: *child
+      grown: *grown
+    spm_units:
+      unit: {<<: *unit, childcare_expenses: 3_600}
+  output:
+    # $530 - $90 - min($300, $175) = $265 qualifies all year.
+    de_tanf: 3_402.0000
+
+- name: Capped parent bill leaves earnings equal to the January standard
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, employment_income_before_lsr: 6_420, pre_subsidy_childcare_expenses: 3_600}
+      child: *child
+      grown: *grown
+    spm_units:
+      unit: {<<: *unit, childcare_expenses: 3_600}
+  output:
+    # $535 - $90 - min($300, $175) = $270. Only 3 * $324 = $972.
+    de_tanf: 972.0000
+
+- name: Parent and child share one care maximum
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, pre_subsidy_childcare_expenses: 1_200}
+      child: {<<: *child, pre_subsidy_childcare_expenses: 1_200}
+      grown: *grown
+    spm_units:
+      unit: {<<: *unit, childcare_expenses: 2_400}
+  output:
+    # $410 - min($100 + $100, $175) = $235 qualifies all year.
+    de_tanf: 3_402.0000
+
+- name: Parent and seven-year-old alone
+  period: 2026
+  input:
+    people:
+      parent: *payer
+      child: *child
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], childcare_expenses: 2_100}
+    households:
+      home: {members: [parent, child], state_code: DE}
+  output:
+    # Both are members. $410 - $175 = $235 qualifies all year.
+    de_tanf: 3_402.0000
+
+- name: Bill on the grown child outside the unit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: *child
+      grown: {age: 20, pre_subsidy_childcare_expenses: 2_100}
+  output:
+    # No qualifying care. $500 - $90 = $410 exceeds both standards.
+    de_tanf: 0.0000
+
+- name: Bill on the seven-year-old with a grown sibling
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: *billed
+      grown: *grown
+  output:
+    # $410 - $175 = $235 qualifies all year.
+    de_tanf: 3_402.0000
+
+- name: Parent entry beside a child entry
+  period: 2026
+  input: &pair
+    people:
+      parent: *payer
+      child: *child
+      grown: *grown
+      parent_b: *parent
+      child_b: *billed
+      grown_b: *grown
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [grown]}
+      family_b: {members: [parent_b, child_b]}
+      separate_b: {members: [grown_b]}
+    spm_units:
+      unit: *unit
+      unit_b: {members: [parent_b, child_b, grown_b], childcare_expenses: 2_100}
+    households:
+      home: {members: [parent, child, grown], state_code: DE}
+      home_b: {members: [parent_b, child_b, grown_b], state_code: DE}
+  output:
+    # Each family has $410 - $175 = $235 and qualifies all year.
+    de_tanf: [3_402.0000, 3_402.0000]
+
+- name: Child entry beside a parent entry
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: *parent
+      child: *billed
+      grown: *grown
+      parent_b: *payer
+      child_b: *child
+      grown_b: *grown
+  output:
+    # Reversing the entries leaves both at $410 - $175 = $235 all year.
+    de_tanf: [3_402.0000, 3_402.0000]
+
+- name: No care bill with a grown child outside the unit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: *child
+      grown: *grown
+    spm_units:
+      unit: {<<: *unit, childcare_expenses: 0}
+  output:
+    # $500 - $90 = $410 exceeds both standards.
+    de_tanf: 0.0000

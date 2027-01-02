@@ -13,7 +13,7 @@
   period: 2023-01
   input:
     ca_calworks_child_care_time_category: DAILY
-    childcare_hours_per_day: 5
+    childcare_hours_per_day: 6
     childcare_attending_days_per_month: 10
     childcare_days_per_week: 3
     state_code: CA
@@ -60,3 +60,121 @@
     state_code: CA
   output:
     ca_calworks_child_care_time_coefficient: 1
+
+# Hourly care needs fewer than 25 hours a week and fewer than five on any day
+# from March 2024, and fewer than 30 and six before (Child Care Bulletin 24-04,
+# page 3).
+- name: Hours that rule out hourly care are billed by the day or the week.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: [CA, CA, CA]
+    ca_calworks_child_care_time_category: [HOURLY, HOURLY, HOURLY]
+    childcare_hours_per_day: [4, 5, 8]
+    childcare_days_per_week: [5, 2, 5]
+    childcare_attending_days_per_month: [20, 9, 20]
+  output:
+    # 4 hours on 20 days is 20 a week, so 80 hours a month. The other two are
+    # over a limit: nine days of five hours by the day (Child Care Bulletin 25-23,
+    # page 6), and 20 days by the week, 52 / 12.
+    ca_calworks_child_care_time_coefficient: [80, 9, 4.33]
+
+- name: Five hours a day still allow hourly care in February 2024.
+  period: 2024-02
+  input:
+    state_code: {2024: CA}
+    ca_calworks_child_care_time_category: HOURLY
+    childcare_hours_per_day: {2024: 5}
+    childcare_days_per_week: {2024: 2}
+    childcare_attending_days_per_month: {2024: 9}
+  output:
+    ca_calworks_child_care_time_coefficient: 45
+
+- name: Zero hours entered mean no care, and left-out hours leave the schedule in place.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      weekly_zero:
+        ca_calworks_child_care_time_category: WEEKLY
+        childcare_hours_per_week: 0
+        childcare_hours_per_day: 8
+        childcare_days_per_week: 5
+      weekly_left_out:
+        ca_calworks_child_care_time_category: WEEKLY
+        childcare_hours_per_day: 8
+        childcare_days_per_week: 5
+      monthly_zero:
+        ca_calworks_child_care_time_category: MONTHLY
+        childcare_hours_per_week: 0
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+      monthly_left_out:
+        ca_calworks_child_care_time_category: MONTHLY
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+    households:
+      household:
+        members: [weekly_zero, weekly_left_out, monthly_zero, monthly_left_out]
+        state_code: CA
+  output:
+    # Weekly care is paid for 52 / 12 weeks a month.
+    ca_calworks_child_care_time_coefficient: [0, 4.33, 0, 1]
+
+- name: A few long days entered as hourly care are paid by the day.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: [CA, CA, CA]
+    ca_calworks_child_care_time_category: [HOURLY, HOURLY, HOURLY]
+    childcare_hours_per_day: [8, 8, 8]
+    childcare_attending_days_per_month: [2, 14, 15]
+  output:
+    # Daily care is five hours or more on up to 14 days a month. Fifteen days are
+    # paid by the week: 52 / 12.
+    ca_calworks_child_care_time_coefficient: [2, 14, 4.33]
+
+- name: An extra day of care counts without certified hours, and zero days mean no care.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      extra_day:
+        ca_calworks_child_care_time_category: DAILY
+        childcare_hours_per_week: 0
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 1
+      extra_hours:
+        ca_calworks_child_care_time_category: HOURLY
+        childcare_hours_per_week: 0
+        childcare_hours_per_day: 3
+        childcare_attending_days_per_month: 2
+      zero_days:
+        ca_calworks_child_care_time_category: MONTHLY
+        childcare_hours_per_day: 0
+        childcare_attending_days_per_month: 0
+      full_week:
+        ca_calworks_child_care_time_category: MONTHLY
+        childcare_hours_per_week: 40
+      nothing_entered:
+        ca_calworks_child_care_time_category: MONTHLY
+    households:
+      household:
+        members: [extra_day, extra_hours, zero_days, full_week, nothing_entered]
+        state_code: CA
+  output:
+    ca_calworks_child_care_time_coefficient: [1, 6, 0, 1, 1]
+
+- name: Part-time license-exempt care is paid by the hour until 2022.
+  period: 2019-02
+  input:
+    state_code: {2019: [CA, CA, CA]}
+    ca_calworks_child_care_provider_category: [LICENSE_EXEMPT, LICENSE_EXEMPT, LICENSE_EXEMPT]
+    ca_calworks_child_care_time_category: [HOURLY, MONTHLY, MONTHLY]
+    childcare_hours_per_day: {2019: [6, 6, 8]}
+    childcare_days_per_week: {2019: [4, 4, 5]}
+    childcare_attending_days_per_month: {2019: [16, 16, 20]}
+  output:
+    # The tables of 2018 have no part-time weekly or monthly ceiling for it. Forty
+    # hours a week take the full-time monthly one.
+    ca_calworks_child_care_time_coefficient: [96, 96, 1]

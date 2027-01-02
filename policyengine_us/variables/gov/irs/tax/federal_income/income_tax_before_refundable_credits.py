@@ -30,4 +30,9 @@ class income_tax_before_refundable_credits(Variable):
             subtracted_components = add(
                 tax_unit, period, ["income_tax_capped_non_refundable_credits"]
             )
-            return added_components - subtracted_components
+            # Schedule 2 line 9 carries Schedule H to Form 1040 line 23.
+            return (
+                added_components
+                - subtracted_components
+                + tax_unit("household_employment_tax", period)
+            )
