@@ -76,7 +76,7 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
         use_month = np.abs(amount - average) >= 0.01
         if not supplied:
             use_month &= ~pooled & (person(name, year, options=[ADD]) != 0)
-            return where(use_month, amount, average)
+            return where(use_month, amount, average), False
 
         # APA 460-2 A separates residents. The joint amount may be
         # entered on either spouse's row or repeated on both.
@@ -84,6 +84,8 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
         sole_recipient = pooled & (total > 0) & (total[spouse] == 0)
         both = pooled & (total > 0) & (total[spouse] > 0)
         reported = np.zeros(person.count, dtype=np.float64)
+        prior = np.zeros_like(reported)
+        positive = np.zeros(person.count, dtype=int)
 
         def monthly_cents(month):
             value = cents(person(name, month))
@@ -110,7 +112,11 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
         missing = np.full(person.count, MONTHS_IN_YEAR)
         for month in supplied:
             value = monthly_cents(month)
-            reported += max_(value, value[spouse])
+            receipt = max_(value, value[spouse])
+            reported += receipt
+            positive += receipt > 0
+            if month.start < period.start:
+                prior += receipt
             remaining -= value
             missing -= value != 0
             if not unearned:
@@ -157,28 +163,48 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
                 use_gross, max_(0, monthly - deduction / 100 / MONTHS_IN_YEAR), monthly
             )
             monthly = where((total <= 0) | (budget(other) > 0), monthly, average)
-        # Without annual amounts keep each row's monthly receipts.
-        # Otherwise the spouse without this income has a zero budget.
+        # Without annual shares a repeated total identifies no individual
+        # amounts. Retain the joint SSI calculation for that receipt.
         no_annual = (total == 0) & (total[spouse] == 0)
+        repeated = pooled & no_annual & entered & (entry == entry[spouse])
         monthly = where(pooled & ~sole_recipient & ~no_annual, average, monthly)
-        # With two recipients a zero or the entire year's income fixes
-        # both shares. Other joint amounts leave the split unknown.
-        joint = max_(entry, entry[spouse])
+        joint = where(period in supplied, max_(entry, entry[spouse]), 0)
         annual = total + total[spouse]
-        empty = ((period in supplied) & (joint == 0) & (reported > 0)) | (
-            (period not in supplied) & (reported == annual)
+        # A single receipt exceeding the only known annual share leaves
+        # the excess for the other resident.
+        excess = (
+            pooled
+            & (sole_recipient | sole_recipient[spouse])
+            & (positive == 1)
+            & (reported > annual)
         )
-        full = (period in supplied) & (joint == annual)
-        monthly = where(both & empty, 0, monthly)
-        monthly = where(both & full, total / 100, monthly)
+        share = where(total > 0, total, reported - annual)
+        monthly = where(excess, where(joint > 0, share / 100, 0), monthly)
+
+        # Preserve receipt months using the annual proportions when the
+        # split is unknown. Round cumulative cents for one spouse and give
+        # the other the balance so both annual and monthly totals reconcile.
+        first = np.arange(person.count) < spouse
+        fraction = where(first, total, total[spouse]) / max_(1, annual)
+
+        def allocated(amount):
+            part = np.rint(amount * fraction)
+            return where(first, part, amount - part)
+
+        split = allocated(prior + joint) - allocated(prior)
+        # Neither resident can receive more than their annual total.
+        split = min_(total, max_(joint - total[spouse], split))
+        balance = (total - allocated(reported)) / max_(1, MONTHS_IN_YEAR - positive)
+        scheduled = both & (reported > 0) & (reported <= annual)
+        monthly = where(scheduled, where(joint > 0, split, balance) / 100, monthly)
         # Compare in cents without treating a one-cent difference as
         # sub-cent because of binary floating point subtraction.
         difference = np.round((monthly - average) * 100, 8)
         # Even a one-cent annual pension belongs entirely to its month.
-        known_share = both & (empty | full)
-        return where(known_share | (np.abs(difference) >= 1), monthly, average)
+        keep = scheduled | excess | (np.abs(difference) >= 1)
+        return where(keep, monthly, average), repeated
 
-    earned = monthly_income("ssi_marital_earned_income", "ssi_earned_income")
+    earned, joint_pay = monthly_income("ssi_marital_earned_income", "ssi_earned_income")
     # A resident's own reconciled wages settle even an ambiguous joint
     # schedule. Leave other earned income on its annual average.
     name = "monthly_employment_income"
@@ -186,17 +212,41 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
     if np.any(pooled) and all(
         has_input_for_period(person.simulation, name, month) for month in months
     ):
-        pay = np.array([person(name, month) for month in months], dtype=np.float64)
+        pay = cents(np.array([person(name, month) for month in months]))
         wages = cents(person("employment_income", year))
-        complete = (pay >= 0).all(axis=0) & (cents(pay.sum(axis=0)) == wages)
+        complete = (pay >= 0).all(axis=0) & (pay.sum(axis=0) == wages) & (wages > 0)
         other = annual_cents("ssi_earned_income") - wages
+        # A reconciled schedule fixes the other resident's wages if the
+        # combined entries cover both annual wages and no other earnings.
+        spouse = np.maximum(_ssi_spouse_index(person, year), 0)
+        joint_name = "ssi_marital_earned_income"
+        if np.any(pooled & ~complete & complete[spouse]):
+            receipts = np.array(
+                [
+                    cents(person(joint_name, month))
+                    if has_input_for_period(person.simulation, joint_name, month)
+                    else np.zeros(person.count)
+                    for month in months
+                ]
+            )
+            rest = max_(receipts, receipts[:, spouse]) - pay[:, spouse]
+            inferred = (
+                pooled
+                & ~complete
+                & complete[spouse]
+                & (other == 0)
+                & (other[spouse] == 0)
+                & (rest >= 0).all(axis=0)
+                & (rest.sum(axis=0) == wages)
+            )
+            earned = where(inferred, rest[period.start.month - 1] / 100, earned)
         earned = where(
-            pooled & complete & (wages > 0),
+            pooled & complete,
             max_(0, cents(person(name, period)) + other / MONTHS_IN_YEAR) / 100,
             earned,
         )
     # 7 AAC 40.320(a)(18) excludes a third of absent-parent support.
-    unearned = monthly_income(
+    unearned, joint_pension = monthly_income(
         "ssi_marital_unearned_income", "ssi_unearned_income", unearned=True
     )
     # Keep the original budget amounts for SSI's own exclusions.
@@ -228,6 +278,10 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
         period,
     )
     own = _apply_ssi_exclusions_monthly(earned, unearned, parameters, period)
+    if np.any(joint_pay | joint_pension):
+        shared = person("ssi_countable_income_monthly", period)
+        combined = where(joint_pay | joint_pension, shared, combined)
+        own = where(joint_pay | joint_pension, shared, own)
     rate = ssi_living_arrangement_amount(
         person, period, parameters, parameters(period).gov.ssa.ssi.amount.individual
     )
