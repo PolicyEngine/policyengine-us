@@ -1,4 +1,4 @@
-# Annual grant = 6 times monthly need ($362, $472 or $544) less monthly income.
+# Annual grant = 6 x (monthly need of $362, $472 or $544 - monthly countable income).
 - name: A marked caretaker's savings are outside the payment
   period: 2026
   input:
@@ -721,7 +721,7 @@
     # For parents, $7,200 exceeds 12 x 544 and (12 x 544 - 2,400) / 2 = 2,064.
     nc_tanf: [2832.0000, 0.0000, 2064.0000]
 
-- name: Closing review - zero or two open parent slots retain their treatment
+- name: Closing review - a parent flag alone with zero or two open parent slots
   period: 2026
   input:
     people:
@@ -738,9 +738,8 @@
       one: {members: [a, b, c]}
       two: {members: [d, e, f]}
   output:
-    # WF-114 I excludes the first caretaker, 12 x 472 / 2. Two open slots
-    # retain the parent inference, (12 x 544 - 2,400) / 2.
-    nc_tanf: [2832.0000, 2064.0000]
+    # WF-114 I excludes both caretakers. Each home gets 12 x 472 / 2.
+    nc_tanf: [2832.0000, 2832.0000]
 
 - name: Resident parent review - two teenagers must meet the count across the age gap
   period: 2026
@@ -816,3 +815,101 @@
     # WF-114 III leaves 12 x ($544 - $544) / 2 = $0.
     nc_tanf_countable_railroad_benefits: [6528.0000, 0.0000, 0.0000]
     nc_tanf: 0.0000
+
+- name: Closing repair - a marked grandparent with two grandchildren and an optional own child count
+  period: 2026
+  input:
+    people:
+      # Without an explicit zero, modeled SSI excludes all three adults at 67.
+      a: {age: 67, ssi: 0, is_grandparent_raising_grandchild: true, is_parent: true, workers_compensation: 7200}
+      b: {age: 9, parent_1_id: 8}
+      c: {age: 6, parent_1_id: 8}
+      d: {age: 67, ssi: 0, is_grandparent_raising_grandchild: true, is_parent: true}
+      e: {age: 9, parent_1_id: 18}
+      f: {age: 6, parent_1_id: 18}
+      g: {age: 67, ssi: 0, is_grandparent_raising_grandchild: true, is_parent: true, workers_compensation: 7200, own_children_in_household: 1}
+      h: {age: 9, parent_1_id: 28}
+      i: {age: 6, parent_1_id: 28}
+    households:
+      one: {members: [a, b, c], state_code: NC}
+      two: {members: [d, e, f], state_code: NC}
+      three: {members: [g, h, i], state_code: NC}
+    spm_units:
+      one: {members: [a, b, c]}
+      two: {members: [d, e, f]}
+      three: {members: [g, h, i]}
+  output:
+    # WF-114 I and III exclude both caretakers, leaving 12 x $472 / 2.
+    # The third adult is a parent. $7,200 / 12 = $600 exceeds $544.
+    nc_tanf: [2832.0000, 2832.0000, 0.0000]
+
+- name: Closing repair - a spouse's grown child explains the count at an eleven year gap
+  period: 2026
+  input:
+    people:
+      adult: {age: 31, person_id: 1, own_children_in_household: 1}
+      spouse: {age: 45, person_id: 2, own_children_in_household: 1}
+      grown: {age: 20, person_id: 3, parent_1_id: 2, parent_2_id: 9, employment_income: 8400}
+      niece: {age: 8, parent_1_id: 6, parent_2_id: 7}
+    marital_units:
+      couple: {members: [adult, spouse]}
+      grown: {members: [grown]}
+      niece: {members: [niece]}
+    tax_units:
+      family: {members: [adult, spouse, niece]}
+      grown: {members: [grown]}
+    households:
+      home: {members: [adult, spouse, grown, niece], state_code: NC}
+    spm_units:
+      family: {members: [adult, spouse, grown, niece]}
+  output:
+    # State Plan p. 13 rule 8 and WF-114 I and III leave the niece alone.
+    # No adult wages count, so the grant is 12 x $362 / 2.
+    nc_tanf: 2172.0000
+
+- name: Closing repair - a spouse's grown child explains the railroad recipient's count
+  period: 2026
+  input:
+    people:
+      adult: {age: 27, person_id: 1, own_children_in_household: 1, railroad_benefits: 6720}
+      spouse: {age: 45, person_id: 2, own_children_in_household: 1}
+      grown: {age: 20, person_id: 3, parent_1_id: 2, parent_2_id: 9, employment_income: 8400}
+      niece: {age: 16, parent_1_id: 6}
+    marital_units:
+      couple: {members: [adult, spouse]}
+      grown: {members: [grown]}
+      niece: {members: [niece]}
+    tax_units:
+      family: {members: [adult, spouse, niece]}
+      grown: {members: [grown]}
+    households:
+      home: {members: [adult, spouse, grown, niece], state_code: NC}
+    spm_units:
+      family: {members: [adult, spouse, grown, niece]}
+  output:
+    # WF-114 I excludes the annuity. III gives the niece 12 x $362 / 2 = $2,172.
+    # The existing four-person calculation still includes the grown child's
+    # wages after the State Plan rule 6 exclusion, (12 x $594 - $8,400 x 0.725) / 2.
+    nc_tanf_countable_railroad_benefits: [0.0000, 0.0000, 0.0000, 0.0000]
+    nc_tanf: 519.0000
+
+- name: Closing repair - an unpaid pupil's loss with and without a younger sibling
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, person_id: 1, workers_compensation: 6720}
+      pupil: {age: 18, parent_1_id: 1, is_in_secondary_school: true, nc_tanf_expected_to_graduate_by_19: true, self_employment_income_before_lsr: -10000}
+      child: {age: 8, parent_1_id: 1}
+      other: {age: 42, person_id: 11, workers_compensation: 6720}
+      student: {age: 18, parent_1_id: 11, is_in_secondary_school: true, nc_tanf_expected_to_graduate_by_19: true, self_employment_income_before_lsr: -10000}
+    households:
+      one: {members: [parent, pupil, child], state_code: NC}
+      two: {members: [other, student], state_code: NC}
+    spm_units:
+      one: {members: [parent, pupil, child]}
+      two: {members: [other, student]}
+  output:
+    # State Plan p. 12 rule 1 and Financial Rule 3 exclude the pupil's earnings.
+    # Under WF-114 III, $6,720 / 12 = $560 exceeds both $544 and $472.
+    nc_tanf_countable_earned_income: [0.0000, 0.0000]
+    nc_tanf: [0.0000, 0.0000]
