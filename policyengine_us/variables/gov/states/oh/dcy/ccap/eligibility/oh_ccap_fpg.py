@@ -2,16 +2,17 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states._newest_entry import newest_entry
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    has_parent_ids,
 )
 
 
 def outside_family(spm_unit, period, parameters):
     """Adults whom OAC 5180:6-1-02(A)(2)(a) leaves out: they are nobody's caretaker.
 
-    The parent ids settle it. Caretakers are the parents whom the children here
+    Caretakers are the parents whom the children here
     name, their spouses and anybody entered as a former Ohio Works First
     caretaker. A filer's grown children, a caretaker's parents and the spouses
-    of both stay out. If the ids leave anybody's place open, everybody counts.
+    of both stay out. If anybody's place stays open, everybody counts.
     """
     person = spm_unit.members
     year = period.this_year
@@ -19,9 +20,9 @@ def outside_family(spm_unit, period, parameters):
     age = person("age", year)
     minor = age < p.income.countable_income.minor_age_limit
     child = minor | person("oh_ccap_eligible_child", period)
-    # OAC 5180:6-1-02(B)(3). A later enrollment entry for another family
-    # can mask this family's answer in the monthly child eligibility test.
-    continuing = ~minor & person("oh_ccap_child_age_continuation", period)
+    # OAC 5180:6-1-02(B)(3). Another family's later entry can mask
+    # either the child's continuation or the family's enrollment.
+    continuing = ~minor & newest_entry(person, "oh_ccap_child_age_continuation", period)
     if np.any(continuing):
         enrolled = newest_entry(spm_unit, "oh_ccap_enrolled", period)
         limit = p.eligibility.special_needs_child_age_limit
@@ -47,8 +48,30 @@ def outside_family(spm_unit, period, parameters):
     for index, here in links:
         grandparent[index[parent & here]] = True
 
+    # A linked parent's count identifies an unlinked grown child only
+    # when every other resident is that parent's child.
+    all_others = (
+        parent
+        & filer
+        & (
+            person("own_children_in_household", year)
+            == person.household.nb_persons() - 1
+        )
+    )
+    names_filer |= (
+        ~child
+        & ~parent
+        & ~has_parent_ids(person, year)
+        & person.spm_unit.any(all_others)
+    )
+
     def with_spouse(people):
-        return people | (filer & person.tax_unit.any(people & filer))
+        couple = person.marital_unit.nb_persons() == 2
+        return (
+            people
+            | (filer & person.tax_unit.any(people & filer))
+            | (couple & person.marital_unit.any(people))
+        )
 
     caretaker = with_spouse(parent | person("oh_ccap_owf_transitional", period))
     # Somebody who claims a child or a caretaker may be needed for the care.

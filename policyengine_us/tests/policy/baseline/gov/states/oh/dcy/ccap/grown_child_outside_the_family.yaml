@@ -578,3 +578,102 @@
       a: {<<: *a, oh_ccap_enrolled: {2026-01: true, 2026-02: false}}
   # Three in January, two thereafter. 292.15 * 52 - 8 * 185 - 3 * 189.
   output: {oh_child_care_subsidies: 13144.8000}
+
+- name: Two own children with one link and separately filing students in 2025.
+  period: 2025
+  absolute_error_margin: 0.001
+  input: &two_children
+    people: &two_children_people
+      ma: &earner {<<: *mother, age: 46, employment_income: 60_000, own_children_in_household: 2}
+      ta: *toddler
+      oa: {<<: *unpaid, age: 21, parent_1_id: 0}
+      mb: {<<: *earner, own_children_in_household: 0}
+      tb: *toddler
+      ob: {<<: *unpaid, age: 23, is_tax_unit_dependent: false}
+      spouse: {age: 22, person_id: 4, is_full_time_student: true}
+      md: &low_wages {<<: *mother, age: 37, employment_income: 20_000}
+      td: *toddler
+    marital_units:
+      ma: {members: [ma]}
+      ta: {members: [ta]}
+      oa: {members: [oa]}
+      mb: {members: [mb]}
+      tb: {members: [tb]}
+      couple: {members: [ob, spouse]}
+      md: {members: [md]}
+      td: {members: [td]}
+    tax_units:
+      a: *a
+      b: *breturn
+      student: *solo
+      spouse: {members: [spouse]}
+      d: &pair_d {members: [md, td]}
+    spm_units:
+      a: {<<: *a, oh_ccap_enrolled: {2025-01: true}}
+      b: {members: [mb, tb, ob, spouse], oh_ccap_enrolled: {2025-01: true}}
+      d: {<<: *pair_d, oh_ccap_enrolled: {2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}}
+    households:
+      a: *ha
+      b: {<<: *hb, members: [mb, tb, ob, spouse]}
+      d: &home_d {<<: *hd, members: [md, td]}
+  # OAC 5180:6-1-02(A)(2)(a), PL 21/36. A and B each have two members.
+  # November and December pay 292.15 * 52 / 6 less 2 * (5,024 * .25)
+  # at 60,000 / 12 = 5,000. D's floor(20,000 / 12) = 1,666 waives copays.
+  output: {oh_child_care_subsidies: [19.9667, 19.9667, 2531.9667]}
+
+- name: Two own children with one link and separately filing students in 2026.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &two_children_2026
+    <<: *two_children
+    spm_units:
+      a: *enrolled_in_january
+      b: {members: [mb, tb, ob, spouse], oh_ccap_enrolled: {2026-01: true}}
+      d: &later_d {<<: *enrolled_later, members: [md, td]}
+  # PL 21/45. A and B get 292.15 * 52 - 9 * (5,024 * .25) - 3 * (5,050 * .24).
+  # D remains below the guideline for two and receives 292.15 * 52.
+  output: {oh_child_care_subsidies: [251.8000, 251.8000, 15191.8000]}
+
+- name: Separate February and December ends of age continuation in 2026.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      ma: &parent44 {<<: *mother, age: 44}
+      ta: *toddler
+      oa: *turning_18
+      mb: *parent44
+      tb: *toddler
+      ob: {<<: *turning_18, oh_ccap_child_age_continuation: {2026-01: true, 2026-02: false}}
+      md: *low_wages
+      td: *toddler
+    tax_units: {a: *a, b: *b, d: *pair_d}
+    spm_units:
+      a: *enrolled_in_january
+      b: {<<: *b, oh_ccap_enrolled: {2026-01: true, 2026-02: false}}
+      d: *later_d
+    households: {a: *ha, b: *hb, d: *home_d}
+  # OAC 5180:6-1-02(B)(3). At 2,166 monthly the copay for three is zero.
+  # From 292.15 * 52 subtract round(2,255 * .084) = 189 in December for A,
+  # and 8 * round(2,204 * .084) + 3 * 189 for B. D pays zero at 1,666.
+  output: {oh_child_care_subsidies: [15002.8000, 13144.8000, 15191.8000]}
+
+- name: One own child leaves the unlinked student unresolved in 2026.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_children_2026
+    people: {<<: *two_children_people, ma: {<<: *earner, own_children_in_household: 1}}
+  # A counts three at 5,000 monthly. 292.15 * 52 - 9 * 715 - 3 * 601.
+  # B subtracts 9 * 1,256 + 3 * 1,212. D keeps the full 292.15 * 52.
+  output: {oh_child_care_subsidies: [6953.8000, 251.8000, 15191.8000]}
+
+- name: Three own children exceed the two other residents in 2026.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_children_2026
+    people: {<<: *two_children_people, ma: {<<: *earner, own_children_in_household: 3}}
+  # The inconsistent count leaves A at 292.15 * 52 - 9 * 715 - 3 * 601.
+  # B subtracts 9 * 1,256 + 3 * 1,212. D keeps the full 292.15 * 52.
+  output: {oh_child_care_subsidies: [6953.8000, 251.8000, 15191.8000]}
