@@ -50,10 +50,19 @@ class ma_tafdc_countable_earned_income(Variable):
                 used += on_aid(person, prior) & (
                     gross_earnings(person, prior, parameters) > 0
                 )
+        # Without any month on aid, spread entered months over the year.
+        recipient = np.zeros(person.count, dtype=bool)
+        if np.any(months > 0):
+            for offset in range(1 - period.start.month, 13 - period.start.month):
+                recipient |= on_aid(person, period.offset(offset))
         full_disregard_share = where(
             months < 0,
             where(enrolled & above_standard, 0, duration / MONTHS_IN_YEAR),
-            paid & (used < min_(months, duration)),
+            where(
+                recipient,
+                paid & (used < min_(months, duration)),
+                min_(months, duration) / MONTHS_IN_YEAR,
+            ),
         )
         fully_disregarded_income = total_earned_income * (
             1 - p.full_disregard.percentage
