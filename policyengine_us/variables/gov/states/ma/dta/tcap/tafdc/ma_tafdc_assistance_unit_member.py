@@ -52,6 +52,20 @@ class ma_tafdc_assistance_unit_member(Variable):
         own = person("own_children_in_household", year)
         complete = (own > 0) & (own == person.household.nb_persons() - 1)
         known_child = person.household.sum(complete) > complete
+        # Spouses or parents on one return can each account for everyone
+        # except each other. Compare group IDs within this household only.
+        matching = (own > 0) & (own == person.household.nb_persons() - 2)
+        tax_unit = person.tax_unit.reference_entity.members_entity_id
+        marriage = person.marital_unit.reference_entity.members_entity_id
+        shared_return = tax_unit == person.household.max(where(matching, tax_unit, -1))
+        spouses = (person.marital_unit.nb_persons() == 2) & (
+            marriage == person.household.max(where(matching, marriage, -1))
+        )
+        pair = (person.household.sum(matching) == 2) & (
+            (person.household.sum(matching & shared_return) == 2)
+            | (person.household.sum(matching & spouses) == 2)
+        )
+        known_child = known_child | (pair & ~matching)
         # With a partial count, a separate return is evidence only when an older
         # parent reports more children than are on that parent's return.
         extra_child = own > max_(person.tax_unit.sum(child & related), linked_children)
