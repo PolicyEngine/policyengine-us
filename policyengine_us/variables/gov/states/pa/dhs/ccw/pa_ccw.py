@@ -60,12 +60,33 @@ class pa_ccw(Variable):
             priced = reports_childcare_charge(person, year)
             missing = in_care & ~priced
             remainder = total - spm_unit.sum(charges)
-            # One blank price is determined even when the remainder is zero.
+            # Keep the pooled bill for a child claimed elsewhere or a
+            # thirteenth birthday between redeterminations (3042.11(c)).
+            age = person("age", year)
+            child_limit = p.eligibility.age_threshold.child
+            role_only = (age < child_limit) & ~person("is_tax_unit_dependent", year)
+            turned_13 = (
+                person.spm_unit("pa_ccw_enrolled", period)
+                & (age >= child_limit)
+                & (age < child_limit + 1)
+            )
+            sibling = (
+                person("is_child", year)
+                & ~person("pa_ccw_eligible_child", year)
+                & ~role_only
+                & ~turned_13
+            )
+            # A sibling with unpriced care may share the remainder.
             infer = (
                 (total > 0)
                 & (remainder >= 0)
                 & (spm_unit.sum(missing) == 1)
                 & spm_unit.any(in_care & priced)
+                & ~spm_unit.any(
+                    sibling
+                    & ~priced
+                    & (person("childcare_attending_days_per_month", year) > 0)
+                )
             )
             inferred = missing & spm_unit.project(infer)
             charges = where(inferred, spm_unit.project(remainder), charges)
@@ -74,7 +95,6 @@ class pa_ccw(Variable):
             reported = has_awards & ~np.signbit(person(add_on, period))
             # A billed sibling outside the age limit contributes zero.
             # One child's award cannot settle a sibling's over-limit bill.
-            sibling = person("is_child", year) & ~person("pa_ccw_eligible_child", year)
             known = (
                 (total > 0)
                 & (spm_unit.sum(charges) == total)
@@ -95,6 +115,7 @@ class pa_ccw(Variable):
             provider = person("pa_ccw_provider_type", period)
             # A combined ceiling equal to two part-time center rates can
             # represent two different prices. Section 305.4.1 needs both.
+            split_center = np.zeros(person.count, dtype=bool)
             if has_awards:
                 region = person.household("pa_ccw_region", year)
                 age_group = person("pa_ccw_age_group", period)
@@ -123,7 +144,10 @@ class pa_ccw(Variable):
                 # establish that any one provider meets the weekly minimum.
                 qualifies = spm_unit.any(
                     (provider == category)
-                    & (min_(charges, maximum_cents) >= minimum_cents)
+                    & (
+                        min_(charges, maximum_cents)
+                        >= where(split_center, 2, 1) * minimum_cents
+                    )
                 )
                 payable += where(
                     (cents >= minimum_cents) & ((total > 0) | qualifies), amount, 0

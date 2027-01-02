@@ -203,7 +203,7 @@
     spm_units:
       unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 12_600}
   output:
-    # Manual 305.4.1 and 55 Pa. Code 3042.11(d), January 2026.
+    # Manual 305.4.1 and 55 Pa. Code 3042.11(b), January 2026.
     pa_ccw: 644.0000  # min(9,600 / 12, 974) + 0 for age 13 - 156
 
 - name: Case 14, four days above the minimum payment.
@@ -368,7 +368,7 @@
 
 # Manual 305.4.1, Erie, January 2025. The first two children get
 # min(2,400 / 12, 20 * (48.70 + 13.20)) + min(20,000 / 12, 20 * 32.18)
-# = 200 + 643.60. Section 3042.11(d) excludes the older child from 13.
+# = 200 + 643.60. Section 3042.11(b) excludes the older child from 13.
 - name: Closing repair, billed sibling aged thirteen.
   period: 2025-01
   absolute_error_margin: 0.001
@@ -554,3 +554,152 @@
     # (2000 + min(9500, 7723.20)) / 12. March pays
     # (2000 + min(9500, 32.18 * 1.25 * 240)) / 12.
     pa_ccw: {2026-01: 958.3333, 2026-02: 810.2667, 2026-03: 958.3333}
+
+- name: Erie closing, another taxpayer claims the pupil.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &tax_claim
+    <<: *residual
+    people: &under_limit
+      mother: {<<: *mother, age: 35}
+      toddler: {<<: *unpriced_toddler, pre_subsidy_childcare_expenses: 7_200}
+      pupil: {<<: &claimed {<<: *unpriced, pre_subsidy_childcare_expenses: 3_600}, is_tax_unit_dependent: false}
+    spm_units: {unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 10_800}}
+  output:
+    pa_ccw: 900.0000  # Sections 3042.3 and .11(b), (7200 + 3600) / 12.
+
+- name: Erie closing, mother claims the pupil.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *tax_claim
+    people: {<<: *under_limit, pupil: *claimed}
+  output:
+    pa_ccw: 900.0000  # Both under their caps, 10800 / 12.
+
+- name: Erie closing, toddler and older sibling both lack a price.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &two_missing
+    <<: *siblings
+    people: &missing_prices
+      mother: *mother
+      toddler: *missing_toddler
+      pupil: {<<: *pupil, pre_subsidy_childcare_expenses: 8_000}
+      older: &unpriced_older {<<: *unpriced, age: 14}
+    spm_units: {unit: {<<: *four, spm_unit_pre_subsidy_childcare_expenses: 26_000}}
+    households: {home: &four_home {<<: *four, state_code: PA, pa_ccw_region: 1, is_homeless: true}}
+  output:
+    # Manual 305.4.1 needs both prices. Keep (48.70 + 32.18) * 20.
+    pa_ccw: 1_617.6000
+
+- name: Erie closing, one day of unpriced older sibling care.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_missing
+    people: {<<: *missing_prices, older: {<<: *unpriced_older, childcare_attending_days_per_month: 1}}
+  output:
+    pa_ccw: 1_617.6000  # Still two missing prices, 19411.20 / 12.
+
+- name: Erie closing, older sibling has no care days.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_missing
+    people: {<<: *missing_prices, older: {<<: *unpriced_older, childcare_attending_days_per_month: 0}}
+  output:
+    # Manual 305.4.1, (min(18000, 61.90 * 240) + min(8000, 7723.20)) / 12.
+    pa_ccw: 1_881.6000
+
+# Section 3042.92(c), 48.70 + 33.38 = 2 * 41.04. With equal bills
+# each center needs 5 * 52 a year, so the combined minimum is 520.
+- name: Erie closing, two centers each charge four dollars weekly.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &centers
+    <<: *residual
+    people: &split_prices
+      mother: *mother
+      toddler: &split_bill {<<: *toddler, pa_ccw_daily_add_on: 33.38, pre_subsidy_childcare_expenses: 416}
+      pupil: {<<: *pupil, pre_subsidy_childcare_expenses: 0}
+    spm_units: {unit: {members: *family}}
+  output:
+    pa_ccw: 0.0000  # 208 < 260 per center.
+
+- name: Erie closing, two centers above the minimum.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *centers
+    people: {<<: *split_prices, toddler: {<<: *split_bill, pre_subsidy_childcare_expenses: 600}}
+  output:
+    pa_ccw: 50.0000  # 300 >= 260 each, 600 / 12.
+
+- name: Erie closing, one cent below the combined minimum.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *centers
+    people: {<<: *split_prices, toddler: {<<: *split_bill, pre_subsidy_childcare_expenses: 519.99}}
+  output:
+    pa_ccw: 0.0000  # 519.99 < 2 * 260.
+
+- name: Erie closing, exactly the combined minimum.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *centers
+    people: {<<: *split_prices, toddler: {<<: *split_bill, pre_subsidy_childcare_expenses: 520}}
+  output:
+    pa_ccw: 43.3333  # 2 * 260 / 12.
+
+- name: Erie closing, one cent above the combined minimum.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *centers
+    people: {<<: *split_prices, toddler: {<<: *split_bill, pre_subsidy_childcare_expenses: 520.01}}
+  output:
+    pa_ccw: 43.3342  # 520.01 / 12.
+
+- name: Erie closing, thirteenth birthday during enrollment.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &birthday
+    <<: *two_missing
+    people: &birthday_children
+      mother: *mother
+      toddler: {<<: *unpriced_toddler, pre_subsidy_childcare_expenses: 5_400}
+      pupil: {<<: *unpriced, pre_subsidy_childcare_expenses: 3_000}
+      older: &teen {<<: *unpriced, age: 13, pre_subsidy_childcare_expenses: 900}
+    spm_units: {unit: {<<: &birthday_unit {<<: *four, spm_unit_pre_subsidy_childcare_expenses: 9_300}, pa_ccw_enrolled: true}}
+  output:
+    pa_ccw: 775.0000  # Section 3042.11(c), (5400 + 3000 + 900) / 12.
+
+- name: Erie closing, new applicant with a thirteen-year-old.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *birthday
+    spm_units: {unit: *birthday_unit}
+  output:
+    pa_ccw: 700.0000  # Section 3042.11(b), (5400 + 3000) / 12.
+
+- name: Erie closing, enrolled twelve-year-old.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *birthday
+    people: {<<: *birthday_children, older: {<<: *teen, age: 12}}
+  output:
+    pa_ccw: 775.0000  # Section 3042.11(b), 9300 / 12.
+
+- name: Erie closing, enrolled fourteen-year-old.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *birthday
+    people: {<<: *birthday_children, older: {<<: *teen, age: 14}}
+  output:
+    pa_ccw: 700.0000  # Section 3042.11(c) no longer applies, 8400 / 12.
