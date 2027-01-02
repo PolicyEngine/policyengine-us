@@ -1,5 +1,5 @@
-# EP-300.02 A and .09 A approximate prior-month income with payments
-# in the application season. Neither February birthday opens December.
+# EP-300.09 uses income from the month before the application month. The model approximates it, because it has no application month.
+# Neither February birthday opens December.
 # EP-300.09 B.4.a and .12 B: 31,320 / 12 - 85 = 2,525 <= 2,644,
 # 15,240 / 12 - 85 = 1,185 <= 1,322 and 10,008 / 12 = 834 <= 848.
 - name: Dated SSI for February seniors with two pensions and a single October recipient
@@ -26,9 +26,9 @@
       annual: &ah {members: [annual], state_code: NC}
       senior: &dh {members: [senior], state_code: NC}
   output:
-    # Annual SSI stays 1,200. The December senior counts 10,800 + 45.
-    nc_lieap_gross_income_person: [31_320.0000, 0.0000, 15_240.0000, 0.0000, 10_008.0000, 11_208.0000, 10_845.0000]
-    # 11,208 / 12 - 85 = 849 > 848 and 10,845 / 12 - 85 = 818.75 <= 978.
+    # Annual SSI stays 1,200. The senior's 2026 SSI is zero, so gross is 10,800.
+    nc_lieap_gross_income_person: [31_320.0000, 0.0000, 15_240.0000, 0.0000, 10_008.0000, 11_208.0000, 10_800.0000]
+    # 11,208 / 12 - 85 = 849 > 848 and 10,800 / 12 - 85 = 815 <= 978.
     nc_lieap: [300.0000, 400.0000, 400.0000, 300.0000, 400.0000]
 
 - name: Dated SSI with December and annual recipients before the October and February homes
@@ -38,8 +38,9 @@
     spm_units: {senior: *d, annual: *a, single: *s, low: *l, high: *h}
     households: {senior: *dh, annual: *ah, single: *sh, low: *lh, high: *hh}
   output:
-    # Same EP-300.09 prior-month calculations in reverse order.
-    nc_lieap_gross_income_person: [10_845.0000, 11_208.0000, 10_008.0000, 0.0000, 15_240.0000, 0.0000, 31_320.0000]
+    # Same EP-300.09 approximation in reverse. The senior has 10,800 + 0
+    # gross and 10,800 / 12 - 85 = 815 <= 978.
+    nc_lieap_gross_income_person: [10_800.0000, 11_208.0000, 10_008.0000, 0.0000, 15_240.0000, 0.0000, 31_320.0000]
     nc_lieap: [400.0000, 300.0000, 400.0000, 400.0000, 300.0000]
 
 - name: Dated August birthdays beside March and annual age 60 households

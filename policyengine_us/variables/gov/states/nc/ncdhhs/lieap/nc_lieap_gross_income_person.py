@@ -23,27 +23,33 @@ def countable_ssi(person, period, p):
     steady = monthly.copy()
     january = np.zeros(person.count)
     for month, entered in zip(months[:3], entries[:3]):
-        steady &= entered
+        if month != months[2]:
+            steady &= entered
         if np.any(entered):
             payment = person("ssi", month)
             seasonal += where(entered, payment, 0)
             if month == months[0]:
                 january = payment.astype(np.float64)
-            else:
+            elif month == months[1]:
                 steady &= payment == january
+            else:
+                # SSI that ended in March may count as nothing for a March
+                # applicant, so keep the annual average.
+                steady &= ~entered | (payment > 0) | (january <= 0)
     december = period.first_month.offset(-1, "month")
     entered = reported(person, "ssi", december) & monthly
-    if np.any(entered | steady):
+    if np.any(entered):
         unit = person.spm_unit.reference_entity
         eligible = unit.project(december_access(unit, period, p))
-        steady &= ~eligible | entered
         if np.any(entered & eligible):
             payment = person("ssi", december)
             seasonal += where(entered & eligible, payment, 0)
-            steady &= ~eligible | (payment == january)
-    # EP-300.09 A: a steady monthly payment represents a full month.
-    # Without an application month, keep the season sum for gaps or changes.
-    seasonal = where(steady, january * MONTHS_IN_YEAR, seasonal)
+            steady &= ~(entered & eligible) | (payment == january)
+    # EP-300.09 uses the month before the application month. Equal January
+    # and February payments count as a full month. Without an application
+    # month, changing payments keep the year's average, and a season without
+    # any payment counts as zero.
+    seasonal = where(steady, january * MONTHS_IN_YEAR, where(seasonal > 0, annual, 0))
     return where(monthly, seasonal, annual)
 
 

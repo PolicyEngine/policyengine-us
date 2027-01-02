@@ -71,12 +71,13 @@
 - name: Only the preceding December has SSI for a senior
   period: 2026
   input:
-    people: {early: &early {age: 61, taxable_private_pension_income: 10_800, ssi: {2025-12: 600, 2026-01: 0, 2026-02: 0, 2026-03: 0}}}
+    people: {early: &early {age: 61, taxable_private_pension_income: 10_800, ssi: {2025-12: 600, 2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}}}
     spm_units: {early: &senior {<<: *four, members: [early]}}
     households: {early: &senior_home {<<: *home, members: [early]}}
   output:
-    # Season sum approximation (10,800 + 600) / 12 - 85 = 865 <= 978.
-    nc_lieap_income: 10_380.0000
+    # EP-300.09: December differs, so use zero annual SSI for 2026.
+    # 10,800 - 12 x 85 = 9,780, or 815 per month <= 978.
+    nc_lieap_income: 9_780.0000
     nc_lieap: 400.0000
 
 - name: Steady SSI beside April and December payments
@@ -87,7 +88,7 @@
     spm_units: {four: *four, high: *pair, low: *small, late: *single, early: *senior}
     households: {four: *home, high: *pair_home, low: *small_home, late: *single_home, early: *senior_home}
   output:
-    # Monthly incomes above in order: 3,615, 2,615, 1,515, 834, 865.
+    # Monthly incomes above in order: 3,615, 2,615, 1,515, 834, 815.
     nc_lieap: [0.0000, 0.0000, 300.0000, 400.0000, 400.0000]
 
 - name: April and December payments before steady SSI
@@ -121,7 +122,7 @@
     # Same gross test and proration in reverse order.
     nc_lieap: [400.0000, 300.0000, 0.0000]
 
-- name: Changing SSI keeps the season sum without an application month
+- name: Changing SSI keeps the annual average without an application month
   period: 2026
   input:
     people:
@@ -134,13 +135,14 @@
     spm_units: {high: *pair, low: *small, early: *senior, late: *single}
     households: {high: *pair_home, low: *small_home, early: *senior_home, late: *single_home}
   output:
-    # February start adds 1,200 / 12 - 85 = 15 to 2,100 and 1,000.
-    # March applications use 600 - 85 instead: 2,615 and 1,515 ($0 and $300).
-    # Fall adds (600 + 90) / 12 - 85 = -27.50 to 1,990 and 1,020.
-    # March uses 30 - 85 instead: 1,935 and 965 ($300 and $400).
-    nc_lieap: [300.0000, 400.0000, 0.0000, 300.0000]
+    # EP-300.09 approximation and .12 B bands, recomputed for 2026.
+    # February start: 11 x 600 / 12 = 550. 2,100 + 550 - 85 = 2,565 > 2,291.
+    # 1,000 + 550 - 85 = 1,465 > 1,146 and <= 2,291.
+    # After December: 978 < 1,990 + 30 - 85 = 1,935 <= 1,956.
+    # 1,020 + 30 - 85 = 965 <= 978.
+    nc_lieap: [0.0000, 300.0000, 300.0000, 400.0000]
 
-- name: Only complete equal payments qualify including December when open
+- name: Equal January and February payments qualify even with a blank December
   period: 2026
   input:
     people:
@@ -165,9 +167,10 @@
       senior: {members: [senior], state_code: NC}
       complete: {members: [complete], state_code: NC}
   output:
-    # EP-300.09 A: steady 600 x 12. Otherwise 3 x 600 +/- .01,
-    # 2 x 600 without February or 3 x 600 without an open December.
-    nc_lieap_gross_income_person: [1_799.9900, 7_200.0000, 1_800.0100, 1_200.0000, 1_800.0000, 7_200.0000]
+    # EP-300.09 approximation: equal payments give 600 x 12 = 7,200
+    # for both seniors and the younger recipient. Annual totals for unequal
+    # payments are 3 x 600 +/- .01, or 2 x 600 without February.
+    nc_lieap_gross_income_person: [1_799.9900, 7_200.0000, 1_800.0100, 1_200.0000, 7_200.0000, 7_200.0000]
 
 - name: Steady SSI at and a cent either side of the two-person limits
   period: 2026
@@ -203,3 +206,108 @@
     # EP-300.09 and .12: 7,572 / 12 + 600 - 85 = 1,146 (last $400).
     # 21,312 / 12 + 600 - 85 = 2,291 (last $300). 0.12 / 12 = 0.01.
     nc_lieap: [400.0000, 400.0000, 300.0000, 300.0000, 300.0000, 0.0000]
+
+- name: Monthly SSI with missing or lower December payments
+  period: 2026
+  input:
+    people:
+      mother_a: &mother {age: 70, ssi: &year {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}}
+      daughter_a: &daughter {age: 45, employment_income_before_lsr: 30_000, ssi: 0}
+      mother_b: *mother
+      daughter_b: &lower {<<: *daughter, employment_income_before_lsr: 14_400}
+      mother_c: &prior {<<: *mother, ssi: {<<: *year, 2025-12: 967}}
+      daughter_c: *daughter
+      grandmother: &grandmother {age: 66, social_security_retirement: 14_400, ssi: 0}
+      grandchild: &grandchild {age: 8, ssi: {2026-01: 700, 2026-02: 700, 2026-03: 700, 2026-04: 700, 2026-05: 700, 2026-06: 700, 2026-07: 700, 2026-08: 700, 2026-09: 700, 2026-10: 700, 2026-11: 700, 2026-12: 700}}
+    spm_units:
+      a: &unit_a {<<: *four, members: [mother_a, daughter_a]}
+      b: &unit_b {<<: *four, members: [mother_b, daughter_b]}
+      c: &unit_c {<<: *four, members: [mother_c, daughter_c]}
+      d: &unit_d {<<: *four, members: [grandmother, grandchild]}
+    households:
+      a: &home_a {<<: *home, members: [mother_a, daughter_a]}
+      b: &home_b {<<: *home, members: [mother_b, daughter_b]}
+      c: &home_c {<<: *home, members: [mother_c, daughter_c]}
+      d: &home_d {<<: *home, members: [grandmother, grandchild]}
+  output:
+    # Recomputed under EP-300.09 and .12 B for two-person senior homes.
+    # A: 30,000 / 12 x 80% + 994 - 85 = 2,909 > 2,644.
+    # B: 14,400 / 12 x 80% + 994 - 85 = 1,869, between 1,322 and 2,644.
+    # C: even December gives 2,000 + 967 - 85 = 2,882 > 2,644.
+    # D: 14,400 / 12 + 700 - 2 x 85 = 1,730, between 1,322 and 2,644.
+    nc_lieap: [0.0000, 300.0000, 0.0000, 300.0000]
+
+- name: Monthly SSI with missing or lower December payments in reverse order
+  period: 2026
+  input:
+    people: {grandmother: *grandmother, grandchild: *grandchild, mother_c: *prior, daughter_c: *daughter, mother_b: *mother, daughter_b: *lower, mother_a: *mother, daughter_a: *daughter}
+    spm_units: {d: *unit_d, c: *unit_c, b: *unit_b, a: *unit_a}
+    households: {d: *home_d, c: *home_c, b: *home_b, a: *home_a}
+  output:
+    # Same EP-300.09 incomes in reverse order.
+    nc_lieap: [300.0000, 0.0000, 300.0000, 0.0000]
+
+- name: Monthly SSI changes in March or February
+  period: 2026
+  input:
+    people:
+      worker: &worker {age: 44, taxable_private_pension_income: 28_548, ssi: 0}
+      spouse: &spouse {age: 37, ssi: 0}
+      minor: &minor {age: 6, ssi: {2025-12: 630, 2026-01: 630, 2026-02: 630, 2026-03: 615, 2026-04: 615, 2026-05: 615, 2026-06: 615, 2026-07: 615, 2026-08: 615, 2026-09: 615, 2026-10: 615, 2026-11: 615, 2026-12: 615}}
+      pensioner: &pensioner {age: 50, taxable_private_pension_income: 22_800, ssi: 0}
+      adult: &adult {age: 30, ssi: {2025-12: 510, 2026-01: 500, 2026-02: 520, 2026-03: 480, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}}
+    spm_units:
+      e: &unit_e {<<: *four, members: [worker, spouse, minor]}
+      f: &unit_f {<<: *four, members: [pensioner, adult]}
+    households:
+      e: &home_e {<<: *home, members: [worker, spouse, minor]}
+      f: &home_f {<<: *home, members: [pensioner, adult]}
+  output:
+    # Recomputed under EP-300.09 and .12 B. March is too late to be the prior month.
+    # E: 28,548 / 12 + 630 - 85 = 2,924 > 2,887.
+    # F: 22,800 / 12 + 500 to 520 - 85 = 2,315 to 2,335 > 2,291.
+    nc_lieap: [0.0000, 0.0000]
+
+- name: Monthly SSI changes in March or February in reverse order
+  period: 2026
+  input:
+    people: {pensioner: *pensioner, adult: *adult, worker: *worker, spouse: *spouse, minor: *minor}
+    spm_units: {f: *unit_f, e: *unit_e}
+    households: {f: *home_f, e: *home_e}
+  output:
+    # Same EP-300.09 incomes in reverse order.
+    nc_lieap: [0.0000, 0.0000]
+
+- name: Monthly SSI rises in April after equal December through March payments
+  period: 2026
+  input:
+    people:
+      early: &rise {age: 61, ssi: {<<: *steady, 2026-04: 900}}
+    spm_units: {early: *senior}
+    households: {early: *senior_home}
+  output:
+    # EP-300.09: a 61-year-old living alone has only SSI, 600 from December
+    # through March and 900 in April. Every reported prior month gives
+    # 600 x 12 = 7,200 gross. April's extra 300 does not count.
+    nc_lieap_gross_income_person: 7_200.0000
+
+- name: Monthly SSI April rise beside a blank December
+  period: 2026
+  input:
+    people: {early: *rise, late: &blank {age: 61, ssi: *year}}
+    spm_units: {early: *senior, late: *single}
+    households: {early: *senior_home, late: *single_home}
+  output:
+    # The other senior lives alone with 994 each month of 2026.
+    # EP-300.09: 600 x 12 = 7,200 and 994 x 12 = 11,928.
+    nc_lieap_gross_income_person: [7_200.0000, 11_928.0000]
+
+- name: Monthly SSI blank December before an April rise
+  period: 2026
+  input:
+    people: {late: *blank, early: *rise}
+    spm_units: {late: *single, early: *senior}
+    households: {late: *single_home, early: *senior_home}
+  output:
+    # Same EP-300.09 gross amounts in reverse order.
+    nc_lieap_gross_income_person: [11_928.0000, 7_200.0000]
