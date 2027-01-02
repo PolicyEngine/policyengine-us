@@ -212,3 +212,92 @@
         state_fips: 23
   output:
     me_standard_deduction: 17_750
+
+- name: 2024 Maine MFS filer whose spouse itemizes gets $0 standard deduction
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 60_000
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SEPARATE
+        separate_filer_itemizes: true
+    households:
+      household:
+        members: [person1]
+        state_fips: 23
+  output:
+    # 36 M.R.S. § 5124-C(1-A) + 26 U.S.C. § 63(c)(6): $0 basic deduction.
+    # Taxable income = 60,000 - 5,000 exemption = 55,000.
+    # Tax = 5.8% * 26,050 + 6.75% * (55,000 - 26,050) = 1,510.90 + 1,954.125 = 3,465.03.
+    me_standard_deduction: 0
+    me_income_tax_before_credits: 3_465.03
+
+- name: 2024 Maine dependent filer with unearned income only is capped at $1,300
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 20
+        qualified_dividend_income: 10_000
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_fips: 23
+  output:
+    # 36 M.R.S. § 5124-C(1-A) + 26 U.S.C. § 63(c)(5): $1,300 dependent cap.
+    # Taxable income = 10,000 - 1,300 = 8,700 (no personal exemption); 5.8% * 8,700 = 504.60.
+    me_standard_deduction: 1_300
+    me_income_tax_before_credits: 504.60
+
+- name: 2020 Maine MFS filer whose spouse itemizes gets $0 standard deduction
+  period: 2020
+  absolute_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 50_000
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SEPARATE
+        separate_filer_itemizes: true
+    households:
+      household:
+        members: [person1]
+        state_fips: 23
+  output:
+    me_standard_deduction: 0
+
+- name: 2020 Maine dependent filer with unearned income only is capped at $1,100
+  period: 2020
+  absolute_error_margin: 0
+  input:
+    people:
+      person1:
+        age: 20
+        qualified_dividend_income: 10_000
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_fips: 23
+  output:
+    me_standard_deduction: 1_100
