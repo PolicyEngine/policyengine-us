@@ -383,7 +383,9 @@
     <<: *one_parent
     people: {parent: *parent, kid: {<<: *kid, age: 18}}
   output:
-    ca_capi_resource_eligible_person: [false, true]
+    # 20 CFR 416.1165(g)(7) includes the attainment month. With only
+    # annual age, allow for December. $5,500 - $2,000 = $3,500 > $2,000.
+    ca_capi_resource_eligible_person: [false, false]
 
 - name: CAPI parental resources remain excluded at 19
   period: 2026
@@ -1108,6 +1110,160 @@
     people:
       parent: {<<: *parent, age: 42, bank_account_assets: 5_700}
       kid: {<<: *kid, age: 18}
-  # Without a month the model pays $1,233.94 x 12. For December 15,
-  # $5,700 - $2,000 > $2,000 through December, so the law gives $0.
+  # Without a date, allow for December 15. Under 20 CFR 416.1165(g)(7),
+  # $5,700 - $2,000 = $3,700 > $2,000 through December, leaving 0 months.
+  output: {ca_capi: 0.0000}
+
+- name: CAPI resident - absent first parent and a resident parent reporting one child
+  period: 2026
+  input:
+    <<: *one_parent
+    people:
+      parent: &resident {<<: *parent, age: 42, own_children_in_household: 1, bank_account_assets: 5_600}
+      kid: &absent_first {<<: *kid, age: 8, parent_1_id: 98}
+  # MPP 49-040.51 gives $5,600 - $2,000 = $3,600 > $2,000.
+  output: {ca_capi: 0.0000}
+
+- name: CAPI resident - absent second parent
+  period: 2026
+  input:
+    <<: *one_parent
+    people:
+      parent: {<<: *resident, bank_account_assets: 4_400}
+      kid: {<<: *unnamed, age: 8, parent_2_id: 98}
+  # $4,400 - $2,000 = $2,400 > $2,000.
+  output: {ca_capi: 0.0000}
+
+- name: CAPI resident - a seventeen-year-old reports a baby
+  period: 2026
+  input:
+    <<: *one_parent
+    people:
+      parent: {<<: *resident, age: 17, bank_account_assets: 5_200}
+      kid: {<<: *unnamed, age: 1}
+  # $5,200 - $2,000 = $3,200 > $2,000.
+  output: {ca_capi: 0.0000}
+
+- name: CAPI resident - spouse reports zero children without a fixed residence
+  period: 2026
+  input:
+    <<: *stepfamily
+    people:
+      parent: {<<: *resident, bank_account_assets: 2_850}
+      second: {<<: *last, own_children_in_household: 0, bank_account_assets: 2_450}
+      kid: {<<: *unnamed, age: 8}
+  # MPP 49-040.4 and .51 give $2,850 + $2,450 - $3,000 = $2,300 > $2,000.
+  output: {ca_capi: 0.0000}
+
+- name: CAPI resident - exact calculator birthday on December 17
+  period: 2026
+  input:
+    <<: *one_parent
+    people:
+      parent: &dated_parent {<<: *parent, age: 42, bank_account_assets: 5_700}
+      kid: &dated_child {<<: *kid, age: 18, ss_calculator_birth_date: '2008-12-17'}
+  # 20 CFR 416.120(c)(4) and 416.1165(g)(7) include December 16.
+  # $5,700 - $2,000 = $3,700 > $2,000 for all twelve months.
+  output: {ca_capi: 0.0000}
+
+- name: CAPI resident - exact calculator birthday on June 30
+  period: 2026
+  input:
+    <<: *one_parent
+    people: {parent: *dated_parent, kid: {<<: *dated_child, ss_calculator_birth_date: '2008-06-30'}}
+  # June 29 attainment leaves July to December, 6 x $1,233.94.
+  output: {ca_capi: 7_403.6400}
+
+- name: CAPI resident - exact calculator birthday on July 1
+  period: 2026
+  input:
+    <<: *one_parent
+    people: {parent: *dated_parent, kid: {<<: *dated_child, ss_calculator_birth_date: '2008-07-01'}}
+  # June 30 attainment leaves 6 x $1,233.94.
+  output: {ca_capi: 7_403.6400}
+
+- name: CAPI resident - exact calculator birthday on July 2
+  period: 2026
+  input:
+    <<: *one_parent
+    people: {parent: *dated_parent, kid: {<<: *dated_child, ss_calculator_birth_date: '2008-07-02'}}
+  # July 1 attainment leaves 5 x $1,233.94.
+  output: {ca_capi: 6_169.7000}
+
+- name: CAPI resident - January 1 birthday resolves an unknown attainment month
+  period: 2026
+  input:
+    <<: *one_parent
+    people: {parent: *dated_parent, kid: {<<: *dated_child, ss_calculator_birth_date: '2008-01-01'}}
+  # Attainment in December 2025 leaves 12 x ($994 + $239.94).
   output: {ca_capi: 14_807.2800}
+
+- name: CAPI resident - unrelated adult and no parent entries
+  period: 2026
+  input:
+    <<: *unmarried
+    people: &unknown_adults
+      parent: {<<: *adult_a, bank_account_assets: 4_500}
+      second: {<<: *adult_b, bank_account_assets: 0}
+      kid: {<<: *unnamed, age: 8}
+  # One parent has $4,500 - $2,000 = $2,500 > $2,000.
+  output: {ca_capi: 0.0000}
+
+- name: CAPI resident - both adults identified as parents
+  period: 2026
+  input:
+    <<: *unmarried
+    people: {<<: *unknown_adults, kid: {<<: *linked, age: 8}}
+  # $4,500 - $3,000 = $1,500. The child receives 12 x ($994 + $97.27).
+  output: {ca_capi: 13_095.2400}
+
+- name: CAPI resident - unrelated families with different child counts
+  period: 2026
+  input:
+    people:
+      parent: *resident
+      kid: *absent_first
+      guardian: {<<: *resident, person_id: 201, own_children_in_household: 0}
+      child: {<<: *absent_first, person_id: 202, parent_1_id: 99}
+    marital_units:
+      <<: *one_marriage
+      guardian: {members: [guardian]}
+      child: {members: [child]}
+    tax_units: &separate_homes {family: *parent_kid, other: &ward {members: [guardian, child]}}
+    families: *separate_homes
+    spm_units: {family: *parent_unit, other: {<<: *ward, childcare_expenses: 0}}
+    households: {family: *la, other: {<<: *la, members: [guardian, child]}}
+  # $3,600 excess in the first home. No parent in the second, 12 x $1,091.27.
+  output: {ca_capi: [0.0000, 13_095.2400]}
+
+- name: CAPI resident - unknown second adult one cent below
+  period: 2026
+  input:
+    <<: *unmarried
+    people: {<<: *unknown_adults, parent: {<<: *adult_a, bank_account_assets: 3_999.99}}
+  # $3,999.99 - $2,000 = $1,999.99. Pay 12 x $1,091.27.
+  output: {ca_capi: 13_095.2400}
+
+- name: CAPI resident - unknown second adult at the limit
+  period: 2026
+  input:
+    <<: *unmarried
+    people: {<<: *unknown_adults, parent: {<<: *adult_a, bank_account_assets: 4_000}}
+  # $4,000 - $2,000 = $2,000. Pay 12 x $1,091.27.
+  output: {ca_capi: 13_095.2400}
+
+- name: CAPI resident - unknown second adult one cent above
+  period: 2026
+  input:
+    <<: *unmarried
+    people: {<<: *unknown_adults, parent: {<<: *adult_a, bank_account_assets: 4_000.01}}
+  # $4,000.01 - $2,000 = $2,000.01 > $2,000.
+  output: {ca_capi: 0.0000}
+
+- name: CAPI resident - exact birth date supplied for FIP
+  period: 2026
+  input:
+    <<: *one_parent
+    people: {parent: *dated_parent, kid: {<<: *kid, age: 18, ia_fip_birth_date: '2008-07-01'}}
+  # June 30 attainment leaves 6 x $1,233.94.
+  output: {ca_capi: 7_403.6400}

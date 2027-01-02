@@ -25,15 +25,33 @@ def capi_deeming_months(person, year):
         return months
     # 20 CFR 416.1165(g)(7): include the month of attainment. A reported
     # age of 17 establishes minority through at least that month.
+    age_supplied = np.zeros(person.count, dtype=bool)
     for month in year.get_subperiods(MONTH):
         under = each_age_in_month(person, month) < 18
+        age_supplied |= reported(person, "monthly_age", month) | reported(
+            person, "age_in_month", month
+        )
         months = where(
             turning & under, min(month.start.month + 1, MONTHS_IN_YEAR), months
         )
+    # Annual age alone cannot rule out December attainment.
+    months = where(turning & ~age_supplied, MONTHS_IN_YEAR, months)
     # 20 CFR 416.120(c)(4): a first-day birthday moves attainment back
     # one month. A known date also resolves a January birthday.
-    birth = person("social_security_birth_month", year)
-    first = person("social_security_birth_day", year) == 1
+    birth = person("social_security_birth_month", year).copy()
+    day = person("social_security_birth_day", year).copy()
+    exact = person("ss_calculator_birth_date", year)
+    fip = person("ia_fip_birth_date", year)
+    supplied = (exact != "") | (fip != np.datetime64(date.min))
+    for i in np.flatnonzero(turning & ((birth == 0) | (day == 0)) & supplied):
+        try:
+            birthday = date.fromisoformat(str(exact[i] or fip[i]))
+        except ValueError:
+            continue
+        if birthday.year == year.start.year - 18:
+            birth[i] = birth[i] or birthday.month
+            day[i] = day[i] or birthday.day
+    first = day == 1
     return where(
         turning & (birth > 0) & (birth <= MONTHS_IN_YEAR), birth - first, months
     )
@@ -63,24 +81,31 @@ def _capi_parent_pool(person, month, balances, minors, limit):
     # Without IDs the SSI tax-unit proxy may miss a parent filing
     # separately. Rebuild that pool from the whole household.
     unlinked = minors & unnamed
+    absent = minors & open_slot & ~unnamed & (first < 0) & (second < 0)
 
     # A linked child, even a grown one, already accounts for one entry.
     remaining = children - linked_child_count(person, year)
     entered = reported(person, "own_children_in_household", year)
     matches = np.zeros(person.count, dtype=int)
     extra = np.zeros(person.count)
+    matched_parent = np.full(person.count, -1, dtype=int)
+    largest = np.zeros(person.count)
+    rows = np.arange(person.count)
     possible_matches = np.zeros(person.count, dtype=int)
     possible_extra = np.zeros(person.count)
     for row in household_member_indices(person):
         adult = (row >= 0) & ~minors[row]
         named = (first == row) | (second == row)
-        available = minors & open_slot & ~named
+        # A minor can report a child of their own. Exclude the reporting
+        # parent from the children their count must cover.
+        available = minors & open_slot & ~named & (row != rows)
         # A count covering every remaining child outweighs the age proxy.
         covers_all = (remaining[row] > 0) & (
             remaining[row] == person.household.sum(available)
         )
-        match = (needs_parent | unlinked) & adult & available & covers_all
+        match = (needs_parent | unlinked | absent) & (row >= 0) & available & covers_all
         matches += match
+        matched_parent = where(match, row, matched_parent)
         extra += where(match, balances[row], 0)
 
         # A missing count leaves an adult in consideration, even with
@@ -91,14 +116,37 @@ def _capi_parent_pool(person, month, balances, minors, limit):
             & available
             & ((remaining[row] > 0) | ~entered[row])
         )
+        possible |= match
         possible_matches += possible
         possible_extra += where(possible, balances[row], 0)
+        largest = max_(largest, where(possible & (spouse[row] < 0), balances[row], 0))
 
     # Two counts covering every available child settle both relationships,
     # regardless of the number of children or how the returns are split.
     pair = unlinked & (matches == 2)
     total = where(unlinked, where(pair, extra, possible_extra), total)
     count = where(unlinked, where(pair, 2, possible_matches), count)
+
+    # With two unidentified adults, do not give one possible parent the
+    # couple allowance solely because another adult lives in the home.
+    single = (
+        unlinked
+        & (matches == 0)
+        & (possible_matches == 2)
+        & (
+            round_to_cents(largest) - limit.single
+            > round_to_cents(possible_extra) - limit.couple
+        )
+    )
+    total = where(single, largest, total)
+    count = where(single, 1, count)
+
+    # An absent parent leaves one slot. MPP 49-040.4 still includes a
+    # resident parent's spouse even when the spouse reports zero children.
+    partner = spouse[matched_parent]
+    resolved = (matches == 1) & (absent | (unlinked & (partner >= 0)))
+    total = where(resolved, extra + where(partner >= 0, balances[partner], 0), total)
+    count = where(resolved, 1 + (partner >= 0), count)
 
     definite = needs_parent & (matches == 1)
     unresolved = needs_parent & (matches != 1) & (possible_matches > 0)
