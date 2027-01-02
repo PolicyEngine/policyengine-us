@@ -1,6 +1,7 @@
 """New Mexico Works' child care deduction leaves other states' programs alone."""
 
 import pytest
+from policyengine_core.periods import ETERNITY
 
 from policyengine_us import Simulation
 from policyengine_us.model_api import Reform, SPMUnit, Variable
@@ -22,6 +23,17 @@ class child_care_subsidies(Variable):
 
 class no_national_total(Reform):
     def apply(self):
+        self.replace_variable(child_care_subsidies)
+
+
+class total_for_all_time(Reform):
+    def apply(self):
+        class child_care_subsidies(Variable):
+            value_type = float
+            entity = SPMUnit
+            definition_period = ETERNITY
+            label = "Child care subsidies"
+
         self.replace_variable(child_care_subsidies)
 
 
@@ -105,6 +117,7 @@ def test_only_new_mexicos_program_is_worked_out():
         ({"nm_child_care_subsidies": 0, "tx_child_care_subsidies": 600}, None, 50),
         # A reform whose total pays nothing leaves $1,200 / 12 = $100.
         ({"nm_child_care_subsidies": 600}, no_national_total, 100),
+        ({"nm_child_care_subsidies": 600}, total_for_all_time, 100),
         # A reform can let another state's program pay the family.
         ({"nm_child_care_subsidies": 0}, texas_pays_everywhere, 50),
         # A neighbor's entry leaves a total of zero for this family.

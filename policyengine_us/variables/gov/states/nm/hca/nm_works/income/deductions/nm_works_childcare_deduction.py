@@ -24,8 +24,10 @@ def subsidy_for_new_mexico(spm_unit, year, parameters):
     total = "child_care_subsidies"
     simulation = spm_unit.simulation
     system = simulation.tax_benefit_system
-    if has_input_for_period(simulation, total, year) or reform_changed_variable(
-        system, total, year
+    # A reform can store the total for all time, and has_input_for_period
+    # doesn't take such a variable. So the reform is checked first.
+    if reform_changed_variable(system, total, year) or has_input_for_period(
+        simulation, total, year
     ):
         return spm_unit(total, year)
     listed = parameters(year).gov.hhs.ccdf.child_care_subsidy_programs or []
