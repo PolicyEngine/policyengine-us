@@ -1044,3 +1044,77 @@
     <<: *after_one
     people: {<<: *reverse_people, a: *wa, b: *wb, c: *wc, d: *wd, e: *we}
   output: {ri_ui: [21_190, 0, 25_246, 0, 0, 0, 0, 0]}
+
+# § 28-44-6(b)(1). No unrelated adult uses a report. Five steps give
+# 26 * (777 + floor(5 * 38.85)) = 25,246.
+- name: RI answers - five unrelated adult dependents in 2027
+  period: 2027
+  input: &unrelated_home
+    people:
+      claimant: *five_claim
+      a: &age7 {<<: *first_step, age: 7}
+      b: &age8 {<<: *second_step, age: 8}
+      c: &age9 {<<: *third_step, age: 9}
+      d: &age10 {<<: *fourth_step, age: 10}
+      e: &age11 {<<: *fifth_step, age: 11}
+      adult: &unrelated {person_id: 7, age: 38, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      h: {<<: *unrelated, person_id: 8, age: 37}
+      i: {<<: *unrelated, person_id: 9, age: 36}
+      j: {<<: *unrelated, person_id: 10, age: 35}
+      k: {<<: *unrelated, person_id: 11, age: 34}
+    tax_units:
+      unit: &eleven {members: [claimant, a, b, c, d, e, adult, h, i, j, k]}
+    households:
+      home: {<<: *eleven, state_code: RI}
+  output: {ri_ui: [25_246, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}
+
+# The lower maximum gives 26 * (745 + floor(5 * 37.25)) = 24,206.
+- name: RI answers - five unrelated adult dependents in 2026
+  period: 2026
+  input: *unrelated_home
+  output: {ri_ui: [24_206, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]}
+
+# At a twelve-year gap the explicit exclusion leaves 26 * (777 + 194) = 25,246.
+- name: RI answers - unrelated adult twelve years younger
+  period: 2027
+  input:
+    <<: *with_adult
+    people: &one_unrelated
+      claimant: *five_claim
+      a: *age7
+      b: *age8
+      c: *age9
+      d: *age10
+      e: *age11
+      adult: *unrelated
+  output: {ri_ui: [25_246, 0, 0, 0, 0, 0, 0]}
+
+# Below the gap all five still qualify, 26 * (777 + 194) = 25,246.
+- name: RI answers - unrelated adult eleven years younger
+  period: 2027
+  input:
+    <<: *with_adult
+    people: {<<: *one_unrelated, adult: {<<: *unrelated, age: 39}}
+  output: {ri_ui: [25_246, 0, 0, 0, 0, 0, 0]}
+
+# Above the gap all five still qualify, 26 * (777 + 194) = 25,246.
+- name: RI answers - unrelated adult thirteen years younger
+  period: 2027
+  input:
+    <<: *with_adult
+    people: {<<: *one_unrelated, adult: {<<: *unrelated, age: 37}}
+  output: {ri_ui: [25_246, 0, 0, 0, 0, 0, 0]}
+
+# Only one adult answered false. The other takes one report, leaving
+# 26 * (777 + floor(4 * 38.85)) = 24,232.
+- name: RI answers - only one of two adults marked unrelated
+  period: 2027
+  input:
+    people:
+      <<: *one_unrelated
+      grown: {person_id: 8, age: 37, is_tax_unit_dependent: true}
+    tax_units:
+      unit: &eight_members {members: [claimant, a, b, c, d, e, adult, grown]}
+    households:
+      home: {<<: *eight_members, state_code: RI}
+  output: {ri_ui: [24_232, 0, 0, 0, 0, 0, 0, 0]}

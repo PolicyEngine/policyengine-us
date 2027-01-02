@@ -44,7 +44,8 @@ class ri_ui_dependent_allowance(Variable):
         # Parent IDs alone cannot distinguish stepchildren or wards from
         # other relatives. Keep all dependent minors until someone answers.
         answered = tax_unit.any(
-            filers(person, period) & reported(person, "own_children_in_household", period)
+            filers(person, period)
+            & reported(person, "own_children_in_household", period)
         ) | person.household.any(reported(person, "ri_ui_court_appointed_ward", period))
         own_minor = dependent & minor & (~answered | ~names_others | ward)
         # § 28-44-6(b)(2) covers adult children incapable of earning wages.
@@ -78,10 +79,18 @@ class ri_ui_dependent_allowance(Variable):
 
         home_first, home_second = co_resident_parent_indices(person, period)
         open_adult = ~minor & ~both_named & ~ward
+        # The relationship answer only describes the adult's own tax unit.
+        unrelated = (
+            dependent
+            & reported(person, "is_related_to_head_or_spouse", period)
+            & ~person("is_related_to_head_or_spouse", period)
+        )
+        unit = tax_unit.reference_entity.members_entity_id
         for member in household_member_indices(person):
             known += (
                 (member >= 0)
                 & open_adult[member]
+                & ~(unrelated[member] & (unit[member] == unit))
                 & (person_age[member] + PARENT_AGE_GAP <= person_age)
                 & (home_first[member] != row)
                 & (home_second[member] != row)
