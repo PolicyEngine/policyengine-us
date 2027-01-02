@@ -3,6 +3,9 @@ from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill impor
     itemizes_childcare_charges,
     reports_childcare_charge,
 )
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 
 
 class ut_ccap_child_charge(Variable):
@@ -36,11 +39,18 @@ class ut_ccap_child_charge(Variable):
         # no share of the bill. The hours of such a child don't show which
         # other child the bill pays for.
         reports_charge = reports_childcare_charge(person, year)
-        attends = person("is_child", year) & (hours > 0)
+        minor = each_age_in_month(person, period) < 18
+        attends = minor & (hours > 0)
+        # The annual schedule still identifies whose bill this is after
+        # the scheduled child turns 18. Don't reassign it to a sibling.
+        aged_out = ~minor & person(
+            "ut_ccap_age_and_status_eligible_child", year.first_month
+        )
         lists_hours = spm_unit.any(eligible & (hours > 0) & ~reports_charge) | (
             spm_unit.any(eligible & reports_charge)
             & spm_unit.any(attends & ~reports_charge)
         )
+        lists_hours |= spm_unit.any(aged_out & (hours > 0) & ~reports_charge)
         shares_bill = (
             where(lists_hours, attends, person("shares_childcare_bill", year))
             & ~reports_charge

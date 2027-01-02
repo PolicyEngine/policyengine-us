@@ -193,3 +193,44 @@
   # $1,500 - $200 = $1,300 countable, no copay. Table 11 licensed center
   # pays 10 x min($15,840 / 12, $1,230) = $12,300.
   output: {ut_ccap: 12300.0000}
+
+- name: The only scheduled child turns 18 in November with a family bill
+  keywords: *dated
+  period: 2026
+  input: &scheduled
+    <<: *pension_home
+    people:
+      parent: *earner
+      child: &scheduled_child
+        age: 18
+        monthly_age: *birthday
+        ut_ccap_special_needs_approved: true
+        childcare_hours_per_week: 40
+  # Same Table 11 cap as itemized care, 10 x min($1,320, $1,230).
+  output: {ut_ccap: 12300.0000}
+
+- name: An unscheduled four-year-old lives with the scheduled November birthday child
+  keywords: *dated
+  period: 2026
+  input:
+    people:
+      parent: {<<: *earner, own_children_in_household: 2}
+      child: *scheduled_child
+      sibling: {age: 4, childcare_hours_per_week: 0}
+    spm_units: {unit: {<<: *full_bill, members: [parent, child, sibling]}}
+    households: {home: {<<: *local, members: [parent, child, sibling]}}
+  # 10 x $1,230, then 2 x $0. The annual schedule assigns no care to the sibling.
+  output:
+    ut_ccap: 12300.0000
+    ut_ccap_child_charge: {2026-10: [0.0000, 1320.0000, 0.0000], 2026-11: [0.0000, 0.0000, 0.0000]}
+
+- name: The scheduled child has only a yearly age of 18
+  keywords: *dated
+  period: 2026
+  input:
+    <<: *scheduled
+    people:
+      parent: *earner
+      child: {age: 18, ut_ccap_special_needs_approved: true, childcare_hours_per_week: 40}
+  # No month below 18 is established.
+  output: {ut_ccap: 0.0000}
