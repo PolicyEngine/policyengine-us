@@ -42,7 +42,6 @@ class wa_wccc_activity_eligible(Variable):
         is_disabled = person("is_disabled", period.this_year)
         individually_eligible = (
             has_work_activity
-            | is_student
             | is_in_k12
             | is_disabled
             | person("wa_wccc_high_school_parent", period)
@@ -53,10 +52,18 @@ class wa_wccc_activity_eligible(Variable):
             # The start date and the age limit have no value before then.
             p = parameters(period).gov.states.wa.dcyf.wccc
             limit = p.eligibility.income.equivalency_age_limit
-            in_training = person("is_in_secondary_school", period.this_year) & (
-                person("age", period.this_year) <= limit
+            secondary = person("is_in_secondary_school", period.this_year)
+            within_limit = person("age", period.this_year) <= limit
+            in_training = secondary & within_limit
+            # WAC 110-15-0045(2)(a)(i). Equivalency attendance also sets
+            # full-time status, but that cannot extend the age exemption.
+            is_student = is_student & (
+                ~secondary
+                | within_limit
+                | person("is_full_time_college_student", period.this_year)
             )
             individually_eligible |= p.copay.equivalency_waiver_applies & in_training
+        individually_eligible |= is_student
         # An adult outside the family needs no activity. wa_wccc_eligible asks
         # a parent whom such an adult claims.
         outside = outside_family(person, period)
