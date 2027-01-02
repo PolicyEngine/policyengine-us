@@ -38,10 +38,11 @@ def capi_received(person, period, parameters):
     """Each person's CAPI for the month, as far as the family receives it.
 
     ca_capi_person can be positive in a family that fails the resource test,
-    and for a person whose status bars CAPI (WIC 18938). An entry of the
-    person's or of the family's CAPI goes before what the model works out.
-    The only eligible member without an entry gets the rest of the family total.
-    If the entered months add up to that total, nothing came in any other month.
+    and for a person whose status bars CAPI (WIC 18938). A family ca_capi
+    entry sets the total. Without it even personal entries require family
+    ca_capi_eligible. Keep payments that reconcile to the total or leave a
+    balance for other recipients or missing eligible months. Otherwise
+    scale the monthly amounts in proportion to the family total.
     """
     year = period.this_year
     unit = person.spm_unit.reference_entity
@@ -70,10 +71,13 @@ def capi_received(person, period, parameters):
     # among eligible members with no entries, over each one's eligible months.
     entered = np.any([dated for _, dated, _ in months.values()], axis=0)
     own = unit.sum(
-        np.sum([value * dated for value, dated, _ in months.values()], axis=0, dtype=float)
+        np.sum(
+            [value * dated for value, dated, _ in months.values()], axis=0, dtype=float
+        )
     )
     rest = np.round(unit("ca_capi", year).astype(float) - own, 2)
-    other = ~entered & person("ca_capi_eligible_person", year)
+    eligible = person("ca_capi_eligible_person", year)
+    other = ~entered & eligible
     recipients = unit.sum(other)
     balance = unit.project(rest / max_(recipients, 1))
     eligible_months = np.sum([can_rec for _, _, can_rec in months.values()], axis=0)
@@ -82,9 +86,22 @@ def capi_received(person, period, parameters):
         balance / MONTHS_IN_YEAR,
         can_receive * balance / max_(eligible_months, 1),
     )
-    settles = (rest == 0) | ((rest > 0) & (recipients > 0))
-    splits = family_entry & unit.any(entered) & settles
     by_entry = where(entered, amount * entered_now, other * monthly_rest)
+    splits = family_entry & unit.any(entered) & (rest >= 0)
+    # If every recipient has entries, only blank eligible months can take
+    # the balance. GA rounds monthly, so give spare cents to the earliest
+    # slots, in member order within each month.
+    partial = splits & (rest > 0) & (recipients == 0)
+    if np.any(partial):
+        missing = [eligible & can_rec & ~dated for _, dated, can_rec in months.values()]
+        slots = unit.sum(np.sum(missing, axis=0))
+        splits &= ~partial | (slots > 0)
+        cents, extra = np.divmod(np.rint(rest * 100), max_(slots, 1))
+        index = period.start.month - 1
+        before = unit.sum(np.sum(missing[:index], axis=0)) if index else 0
+        rank = person.get_rank(unit, unit.members_position, missing[index])
+        payment = unit.project(cents) + (rank < unit.project(extra - before))
+        by_entry += unit.project(partial) * missing[index] * payment / 100
     return where(settled, where(unit.project(splits), by_entry, in_proportion), 0)
 
 
