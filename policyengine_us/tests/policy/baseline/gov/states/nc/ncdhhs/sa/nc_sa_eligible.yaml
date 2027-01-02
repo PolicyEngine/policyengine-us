@@ -273,3 +273,143 @@
       2026-01: [387, 300, 0, 0]
       2026-06: [0, 0, 0, 0]
       2026-07: [0, 0, 387, 387]
+
+# SA-3110 p. 55 and 20 CFR 416.120(c)(4): age is attained the day
+# before the birthday. SA-3210 IV and SA-3220 III give the monthly payment.
+- name: SA attainment, February 1 birthday qualifies in January at monthly age 64.
+  period: 2026
+  input:
+    state_code: NC
+    <<: &retiree
+      age: 65
+      social_security_retirement: 13_200
+      nc_sa_care_setting: IN_HOME
+    social_security_birth_month: 2
+    social_security_birth_day: 1
+    monthly_age:
+      2026-01: 64
+      2026-02: 65
+  output:
+    # January 31 attainment. 1,397 + 70 - (13,200 / 12 - 20) = 387 x 12.
+    nc_sa: {2026-01: 387, 2026: 4_644}
+
+- name: SA attainment, July 1 birthday qualifies in June at monthly age 64.
+  period: 2026
+  input:
+    state_code: NC
+    <<: &july_retiree
+      <<: *retiree
+      social_security_birth_month: 7
+      monthly_age: &summer_ages
+        2026-01: 64
+        2026-02: 64
+        2026-03: 64
+        2026-04: 64
+        2026-05: 64
+        2026-06: 64
+        2026-07: 65
+    social_security_birth_day: 1
+  output:
+    # June 30 attainment. (1,467 - 1,080) x 7 = 2,709.
+    nc_sa: {2026-05: 0, 2026-06: 387, 2026-07: 387, 2026: 2_709}
+
+- name: SA attainment, July 2 birthday qualifies only from July.
+  period: 2026
+  input:
+    state_code: NC
+    <<: *july_retiree
+    social_security_birth_day: 2
+  output:
+    # July 1 attainment. (1,467 - 1,080) x 6 = 2,322.
+    nc_sa: {2026-06: 0, 2026-07: 387, 2026: 2_322}
+
+- name: SA attainment, entered SSI status covers a younger adult but cannot advance a July birthday.
+  period: 2026
+  input:
+    people:
+      survivor:
+        age: 50
+        social_security_survivors: 13_200
+        nc_sa_care_setting: IN_HOME
+        is_ssi_aged_blind_disabled: true
+      retiree:
+        <<: *july_retiree
+        is_ssi_aged_blind_disabled: true
+    marital_units:
+      first: {members: [survivor]}
+      second: {members: [retiree]}
+    households:
+      first: {members: [survivor], state_code: NC}
+      second: {members: [retiree], state_code: NC}
+  output:
+    # SA-3100 II.A.1: at 50 the status establishes blindness or disability.
+    # At annual age 65 it can mean age alone. 1,467 - (1,100 - 20) = 387
+    # for 12 months (4,644) and 6 months (2,322), respectively.
+    nc_sa:
+      2026-06: [387, 0]
+      2026-07: [387, 387]
+      2026: [4_644, 2_322]
+
+- name: SA attainment, joint SSI claim leaves July birth month in force without monthly ages.
+  period: 2026
+  input:
+    people:
+      applicant:
+        <<: *retiree
+        social_security_birth_month: 7
+      spouse:
+        age: 68
+        social_security_retirement: 10_800
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    tax_units:
+      couple: {members: [applicant, spouse]}
+    households:
+      home: {members: [applicant, spouse], state_code: NC}
+  output:
+    # SSI: (2,000 - 20) / 2 = 990 exceeds 745.50. SA-3200 I budgets one
+    # person. From July (1,467 - 1,080) x 6 = 2,322. No placement for spouse.
+    ssi_claim_is_joint: [true, true]
+    nc_sa:
+      2026-01: [0, 0]
+      2026-06: [0, 0]
+      2026-07: [387, 0]
+      2026: [2_322, 0]
+
+- name: SA attainment, June 30 birthday qualifies in June.
+  period: 2026
+  input:
+    state_code: NC
+    <<: *retiree
+    social_security_birth_month: 6
+    social_security_birth_day: 30
+    monthly_age:
+      <<: *summer_ages
+      2026-06: 65
+  output:
+    # June 29 attainment. (1,467 - 1,080) x 7 = 2,709.
+    nc_sa: {2026-05: 0, 2026-06: 387, 2026: 2_709}
+
+- name: SA attainment, entered status at annual ages 64 and 66.
+  period: 2026
+  input:
+    people:
+      younger:
+        age: 64
+        social_security_survivors: 13_200
+        nc_sa_care_setting: IN_HOME
+        is_ssi_aged_blind_disabled: true
+      older:
+        <<: *retiree
+        age: 66
+        is_ssi_aged_blind_disabled: true
+    marital_units:
+      first: {members: [younger]}
+      second: {members: [older]}
+    households:
+      first: {members: [younger], state_code: NC}
+      second: {members: [older], state_code: NC}
+  output:
+    # SA-3100 II.A.1: non-age status at 64 and age at 66 both qualify.
+    # (1,397 + 70 - (13,200 / 12 - 20)) x 12 = 4,644 each.
+    nc_sa: {2026-01: [387, 387], 2026: [4_644, 4_644]}

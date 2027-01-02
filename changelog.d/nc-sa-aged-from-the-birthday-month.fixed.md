@@ -1,1 +1,1 @@
-North Carolina State-County Special Assistance now uses each applicant’s monthly age and starts age-based eligibility in the month they reach 65.
+North Carolina Special Assistance uses monthly age, falling back to yearly age, for the age 18, age 65 and work expense rules. It checks each applicant’s birth date at 65 even on joint SSI claims, counting first-day birthdays in the preceding month.
