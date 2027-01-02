@@ -993,6 +993,7 @@ FEDERAL_GAPS = {
     "base_part_b_premium": "Part B premium: IL SMIB",
     "is_qmb_eligible": "QMB test: IL SMIB",
     "medicare_enrolled": "Medicare enrollment: RI Medicaid third-party coverage",
+    "medicare_part_b_enrolled": "Part B enrollment: GA Pathways",
     "medicare_part_a_premium": "Part A premium: energy aid income in eight states",
     "medicare_part_b_premium": "Part B premium: energy aid in 28 states, WA exemption",
     "is_adult_for_medicaid": "Medicaid adult test: MS HMW other coverage",

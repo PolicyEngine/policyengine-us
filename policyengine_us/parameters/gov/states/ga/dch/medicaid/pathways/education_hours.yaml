@@ -1,0 +1,19 @@
+description: Georgia provides this many monthly qualifying activity hours for each course load under the Pathways to Coverage program.
+full_time: # 12 or more credits
+  2023-07-01: 80
+part_time: # 6 to 11 credits
+  2023-07-01: 40
+less_than_half_time: # 1 to 5 credits
+  2023-07-01: 20
+metadata:
+  propagate_metadata_to_children: true
+  unit: hour
+  period: month
+  label: Georgia Pathways education hours
+  breakdown:
+    - [full_time, part_time, less_than_half_time]
+  reference:
+    - title: Georgia Medicaid Manual, Section 2256, Chart 2256.2
+      href: https://pamms.dhs.ga.gov/dfcs/medicaid/2256/
+    - title: Georgia Department of Community Health, qualifying activities
+      href: https://pathways.georgia.gov/community-engagement/community-engagement-resources

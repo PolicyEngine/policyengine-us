@@ -11,6 +11,8 @@ amount:
     threshold_unit: person
     amount_unit: currency-USD
     reference:
+      - title: Georgia Medicaid Policy Manual, Appendix A2, Family Medicaid Financial Limits 2023
+        href: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a2/2023-family-limits/
       - title: Georgia Medicaid Policy Manual, Appendix A2, Family Medicaid Financial Limits 2024
         href: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a2/2024-family-limits/
       - title: Georgia Medicaid Policy Manual, Appendix A2, Family Medicaid Financial Limits 2025
@@ -19,59 +21,61 @@ amount:
         href: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a2/2026-family-limits/
   brackets:
     - threshold:
-        2024-03-01: 2
+        2023-07-01: 2
       amount:
-        2024-03-01: 457
+        2023-07-01: 457
     - threshold:
-        2024-03-01: 3
+        2023-07-01: 3
       amount:
-        2024-03-01: 551
+        2023-07-01: 551
     - threshold:
-        2024-03-01: 4
+        2023-07-01: 4
       amount:
-        2024-03-01: 653
+        2023-07-01: 653
     - threshold:
-        2024-03-01: 5
+        2023-07-01: 5
       amount:
-        2024-03-01: 752
+        2023-07-01: 752
     - threshold:
-        2024-03-01: 6
+        2023-07-01: 6
       amount:
-        2024-03-01: 826
+        2023-07-01: 826
     - threshold:
-        2024-03-01: 7
+        2023-07-01: 7
       amount:
-        2024-03-01: 903
+        2023-07-01: 903
     - threshold:
-        2024-03-01: 8
+        2023-07-01: 8
       amount:
-        2024-03-01: 970
+        2023-07-01: 970
     - threshold:
-        2024-03-01: 9
+        2023-07-01: 9
       amount:
-        2024-03-01: 1_034
+        2023-07-01: 1_034
     - threshold:
-        2024-03-01: 10
+        2023-07-01: 10
       amount:
-        2024-03-01: 1_113
+        2023-07-01: 1_113
     - threshold:
-        2024-03-01: 11
+        2023-07-01: 11
       amount:
-        2024-03-01: 1_194
+        2023-07-01: 1_194
     - threshold:
-        2024-03-01: 12
+        2023-07-01: 12
       amount:
-        2024-03-01: 1_244
+        2023-07-01: 1_244
 # Candidate: us-ga:medicaid-parent-additional-member-amount
 additional_person:
   description: Georgia adds this amount for each additional budget group member above the last listed Medicaid parent and caretaker standard.
   values:
-    2024-03-01: 150
+    2023-07-01: 150
   metadata:
     unit: currency-USD
     period: month
     label: Georgia Medicaid parent monthly standard for each additional member
     reference:
+      - title: Georgia Medicaid Policy Manual, Appendix A2, Family Medicaid Financial Limits 2023
+        href: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a2/2023-family-limits/
       - title: Georgia Medicaid Policy Manual, Appendix A2, Family Medicaid Financial Limits 2024
         href: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a2/2024-family-limits/
 published_with_disregard:
@@ -158,11 +162,16 @@ published_additional_person:
 use_published_disregard:
   description: Georgia publishes a current combined income standard for parents and caretakers including the five-percentage-point Medicaid disregard during this period.
   values:
+    2023-07-01: false
     2024-03-01: true
     2026-03-01: false
   metadata:
     unit: bool
     label: Georgia published parent limit includes the current disregard
     reference:
+      - title: Georgia Medicaid Manual Appendix A2, 2023 family limits
+        href: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a2/2023-family-limits/
+      - title: Georgia Medicaid Manual Appendix A2, 2024 family limits
+        href: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a2/2024-family-limits/
       - title: Georgia Medicaid Manual Appendix A2, 2026 family limits
         href: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a2/2026-family-limits/

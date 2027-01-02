@@ -1,0 +1,513 @@
+- name: A working Georgia mother above the parent limit qualifies through the demonstration
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 18_000
+        weekly_hours_worked: 30
+      child:
+        age: 7
+    tax_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: GA
+  output:
+    ga_pathways_eligible:
+      2026-12: [true, false]
+    medicaid_category: [SECTION_1115_MEC_ADULT, OLDER_CHILD]
+    is_medicaid_eligible: [true, true]
+
+- name: A worker qualifies starting in July 2023 within the approved demonstration
+  period: 2023
+  input:
+    state_code: GA
+    age: 30
+    medicaid_income_level: 0.9
+    weekly_hours_worked: 20
+  output:
+    ga_pathways_eligible:
+      2023-06: false
+      2023-07: true
+
+- name: The renewed demonstration covers a worker from January 2027
+  period: 2027
+  input:
+    state_code: GA
+    age: 30
+    medicaid_income_level: 0.9
+    weekly_hours_worked: 30
+  output:
+    ga_pathways_eligible:
+      2027-01: true
+    is_medicaid_1115_mec_adult: true
+
+- name: Apply the published Georgia March 2026 monthly limits including the disregard
+  period: 2026
+  input:
+    people:
+      at_limit:
+        age: 30
+        medicaid_household_size: 2
+        medicaid_household_income: 21_636 # $1,803 per month
+        weekly_hours_worked: 20
+      over_limit:
+        age: 30
+        medicaid_household_size: 2
+        medicaid_household_income: 21_648 # $1,804 per month
+        weekly_hours_worked: 20
+    households:
+      home:
+        members: [at_limit, over_limit]
+        state_code: GA
+  output:
+    ga_pathways_eligible:
+      2026-02: [false, false]
+      2026-03: [true, false]
+
+- name: Combine verified work, service and the credit awarded for a partial course load
+  period: 2026
+  input:
+    people:
+      at_threshold:
+        age: 30
+        weekly_hours_worked: 5
+        medicaid_community_engagement_community_service_hours: 20
+        is_part_time_college_student: true
+      below_threshold:
+        age: 40
+        weekly_hours_worked: 5
+        medicaid_community_engagement_community_service_hours: 19
+        is_part_time_college_student: true
+    households:
+      home:
+        members: [at_threshold, below_threshold]
+        state_code: GA
+  output:
+    # 5 x 4 = 20 work hours + 20 or 19 service hours + 40 for part-time school.
+    ga_pathways_activity_hours:
+      2026-11: [80, 79]
+    ga_pathways_eligible:
+      2026-11: [true, false]
+
+- name: An enrolled young child's parent qualifies from October 2025
+  period: 2025
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 30
+        medicaid_income_level: 0.9
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 5
+        receives_medicaid: true
+    tax_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: GA
+  output:
+    ga_pathways_caregiver_qualifies:
+      2025-10: [true, false]
+    ga_pathways_eligible:
+      2025-09: [false, false]
+      2025-10: [true, false]
+
+- name: Keep the pregnancy category and exclude children, seniors and incarcerated adults
+  period: 2026
+  input:
+    people:
+      pregnant:
+        age: 28
+        is_pregnant: true
+        weekly_hours_worked: 25
+      child:
+        age: 18
+        weekly_hours_worked: 25
+      senior:
+        age: 65
+        weekly_hours_worked: 25
+      inmate:
+        age: 32
+        weekly_hours_worked: 25
+        is_incarcerated:
+          2026-11: true
+    households:
+      home:
+        members: [pregnant, child, senior, inmate]
+        state_code: GA
+  output:
+    ga_pathways_eligible:
+      2026-11: [false, false, false, false]
+
+- name: A qualifying medically needy adult retains regular Medicaid coverage before Pathways
+  period: 2026
+  input:
+    state_code: GA
+    age: 42
+    weekly_hours_worked: 20
+    medicaid_income_level: 0.9
+    meets_medicaid_medically_needy_limits: true
+  output:
+    ga_pathways_eligible:
+      2026-12: false
+    is_medically_needy_for_medicaid: true
+    medicaid_category: MEDICALLY_NEEDY
+
+- name: Pathways applies the federal immigration rules in the month of application
+  period: 2026
+  input:
+    people:
+      refugee:
+        age: 30
+        immigration_status: REFUGEE
+        employment_income: 12_000
+        weekly_hours_worked: 20
+      citizen:
+        age: 30
+        immigration_status: CITIZEN
+        employment_income: 12_000
+        weekly_hours_worked: 20
+    tax_units:
+      refugee_return: {members: [refugee]}
+      citizen_return: {members: [citizen]}
+    households:
+      refugee_home: {members: [refugee], state_code: GA}
+      citizen_home: {members: [citizen], state_code: GA}
+  output:
+    ga_pathways_eligible:
+      2026-09: [true, true]
+      2026-10: [false, true]
+    medicaid_category: [NONE, SECTION_1115_MEC_ADULT]
+
+- name: A caregiver of a PeachCare-enrolled four-year-old qualifies without work hours
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, person_id: 1, employment_income: 18_000}
+      child: {age: 4, person_id: 2, parent_1_id: 1, has_chip_health_coverage_at_interview: true}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: GA}
+  output:
+    ga_pathways_caregiver_qualifies:
+      2026-12: [true, false]
+    ga_pathways_eligible:
+      2026-12: [true, false]
+    medicaid_category: [SECTION_1115_MEC_ADULT, YOUNG_CHILD]
+
+- name: Verified SNAP Works activity counts once and enrollment alone earns no hours
+  period: 2026
+  input:
+    people:
+      compliant:
+        age: 30
+        is_snap_work_program_participant: {2026-12: true}
+        weekly_snap_work_program_hours: 20
+      enrolled:
+        age: 30
+        is_snap_work_program_participant: {2026-12: true}
+      overlapping:
+        age: 30
+        is_snap_work_program_participant: {2026-12: true}
+        weekly_snap_work_program_hours: 20
+        medicaid_community_engagement_work_program_hours: 80
+    households:
+      home: {members: [compliant, enrolled, overlapping], state_code: GA}
+  output:
+    ga_pathways_activity_hours:
+      2026-12: [80, 0, 80]
+    ga_pathways_eligible:
+      2026-12: [true, false, true]
+    medicaid_category: [SECTION_1115_MEC_ADULT, NONE, SECTION_1115_MEC_ADULT]
+
+- name: Case 17, SNAP work program participation counts from October 2025.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 30
+        is_snap_work_program_participant: {2025-09: true, 2025-10: true}
+        weekly_snap_work_program_hours: 20
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    # 20 program hours x 52 / 12 = 86.67 a month, which meets the SNAP rule.
+    # September: SNAP Works doesn't count, and there are no other hours.
+    # October: SNAP Works meets the 80-hour requirement.
+    ga_pathways_activity_hours:
+      2025-09: 0
+      2025-10: 80
+    ga_pathways_eligible:
+      2025-09: false
+      2025-10: true
+
+- name: Case 19, a full-time student meets the requirement whatever school hours are entered.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 22
+        is_full_time_college_student: true
+        medicaid_community_engagement_less_than_half_time_education_hours: 4
+      person2:
+        age: 22
+        is_full_time_college_student: false
+        medicaid_community_engagement_less_than_half_time_education_hours: 4
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # person1: a full-time workload meets the 80 hours.
+    # person2: any load under half time earns 20 hours, not the 4 entered.
+    ga_pathways_activity_hours:
+      2026-12: [80, 20]
+    ga_pathways_eligible:
+      2026-12: [true, false]
+
+- name: Case 20, enrollment in either part of Medicare rules out Pathways.
+  period: 2026
+  input:
+    people:
+      person1: # Part A only.
+        age: 45
+        employment_income: 12_000
+        weekly_hours_worked: 20
+        medicare_enrolled: true
+        medicare_part_b_enrolled: false
+      person2: # Part B only.
+        age: 45
+        employment_income: 12_000
+        weekly_hours_worked: 20
+        medicare_enrolled: false
+        medicare_part_b_enrolled: true
+      person3:
+        age: 45
+        employment_income: 12_000
+        weekly_hours_worked: 20
+        medicare_enrolled: false
+        medicare_part_b_enrolled: false
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2]}
+      tax_unit3: {members: [person3]}
+    spm_units:
+      spm_unit1: {members: [person1]}
+      spm_unit2: {members: [person2]}
+      spm_unit3: {members: [person3]}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+    families:
+      family1: {members: [person1]}
+      family2: {members: [person2]}
+      family3: {members: [person3]}
+    households:
+      household1: {members: [person1], state_code: GA}
+      household2: {members: [person2], state_code: GA}
+      household3: {members: [person3], state_code: GA}
+  output:
+    # Each has $12,000 / 12 = $1,000 a month, under the $1,330 limit, and
+    # 20 x 4 = 80 hours.
+    ga_pathways_eligible:
+      2026-12: [false, false, true]
+    medicaid_category: [NONE, NONE, SECTION_1115_MEC_ADULT]
+
+- name: Case 22, caring for a child who is exactly six does not count.
+  period: 2026
+  input:
+    people:
+      person1:
+        person_id: 1
+        age: 30
+        employment_income: 18_000
+      person2:
+        person_id: 2
+        parent_1_id: 1
+        age: 6
+        receives_medicaid: true
+    tax_units:
+      tax_unit: {members: [person1, person2]}
+    households:
+      household: {members: [person1, person2], state_code: GA}
+  output:
+    # $18,000 / 12 = $1,500 is under the $1,803 limit for two, but person1 has
+    # no activity hours and person2 is not under six.
+    ga_pathways_caregiver_qualifies:
+      2026-12: [false, false]
+    ga_pathways_eligible:
+      2026-12: [false, false]
+
+- name: Case 23, each household member above twelve raises the income limit.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 30
+        medicaid_household_size: 13
+        medicaid_household_income: 84_120
+        weekly_hours_worked: 20
+      person2:
+        age: 30
+        medicaid_household_size: 13
+        medicaid_household_income: 84_132
+        weekly_hours_worked: 20
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # Limit for 13: $6,537 for 12 + $473 = $7,010.
+    # person1: $84,120 / 12 = $7,010. person2: $84,132 / 12 = $7,011.
+    ga_pathways_eligible:
+      2026-12: [true, false]
+
+- name: Case 24, a parent above the December 2023 two-person ceiling of $540 needs qualifying activity.
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income_before_lsr: 7_200 # $600 a month
+        ga_pathways_activity_hours: {2023-12: 0}
+      person2: {age: 7}
+    tax_units:
+      tax_unit: {members: [person1, person2]}
+    households:
+      household: {members: [person1, person2], state_code: GA}
+  output:
+    is_parent_for_medicaid: [false, false]
+    ga_pathways_eligible:
+      2023-12: [false, false]
+    medicaid_category: [NONE, OLDER_CHILD]
+
+- name: Case 25, regular parent coverage takes priority.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income_before_lsr: 6_528
+        weekly_hours_worked_before_lsr: 16
+        ga_pathways_activity_hours: {2025-12: 80}
+      person2: {age: 7}
+    tax_units:
+      tax_unit: {members: [person1, person2]}
+    households:
+      household: {members: [person1, person2], state_code: GA}
+  output:
+    # $6,528 / 12 = $544 a month is under the $546 parent ceiling.
+    ga_pathways_eligible:
+      2025-12: [false, false]
+    medicaid_category: [PARENT, OLDER_CHILD]
+
+- name: Case 28, from 2027 the federal work requirement replaces Georgia's hours.
+  period: 2028
+  input:
+    people:
+      person1:
+        age: 30
+        medicaid_community_engagement_pass_through_eligible: {2028-01: false}
+      person2:
+        age: 30
+        employment_income_before_lsr: 12_480 # $12 an hour
+        hours_worked_last_week: 20
+        medicaid_community_engagement_pass_through_eligible: {2028-01: false}
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2]}
+    households:
+      household1: {members: [person1], state_code: GA}
+      household2: {members: [person2], state_code: GA}
+  output:
+    # $0 and $12,480 / 12 = $1,040 a month are under the $1,330 limit, and
+    # Georgia asks for no hours. The federal rule asks for 80 a month: person1
+    # has none, and person2 has 20 x 52 / 12 = 86.67.
+    ga_pathways_eligible:
+      2028-12: [true, true]
+    is_medicaid_eligible: [false, true]
+
+- name: Case 29, another person's Medicare entry leaves an enrollee out of Pathways.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 50
+        employment_income: 12_000
+        weekly_hours_worked: 20
+        meets_medicare_esrd_entitlement: true
+      person2:
+        age: 70
+        medicare_enrolled: true
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2]}
+    spm_units:
+      spm_unit1: {members: [person1]}
+      spm_unit2: {members: [person2]}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+    families:
+      family1: {members: [person1]}
+      family2: {members: [person2]}
+    households:
+      household1: {members: [person1], state_code: GA}
+      household2: {members: [person2], state_code: GA}
+  output:
+    # person1 is entitled to Medicare because of kidney failure and takes it up.
+    # Their income, $1,000 a month, and their 80 hours would meet the limits.
+    ga_pathways_eligible:
+      2026-12: [false, false]
+
+- name: Case 30, a parent who isn't mainly responsible for the care doesn't count.
+  period: 2026
+  input:
+    people:
+      person1:
+        person_id: 1
+        age: 35
+        taxable_private_pension_income: 15_000
+        medicaid_primary_care_status: NOT_RESPONSIBLE
+      person2: {person_id: 2, parent_1_id: 1, age: 5, receives_medicaid: true}
+      person3:
+        person_id: 3
+        age: 35
+        taxable_private_pension_income: 15_000
+      person4: {person_id: 4, parent_1_id: 3, age: 5, receives_medicaid: true}
+    tax_units:
+      tax_unit1: {members: [person1, person2]}
+      tax_unit2: {members: [person3, person4]}
+    spm_units:
+      spm_unit1: {members: [person1, person2]}
+      spm_unit2: {members: [person3, person4]}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+    families:
+      family1: {members: [person1, person2]}
+      family2: {members: [person3, person4]}
+    households:
+      household1: {members: [person1, person2], state_code: GA}
+      household2: {members: [person3, person4], state_code: GA}
+  output:
+    # $15,000 / 12 = $1,250 is under the $1,803 limit for two. person1 says that
+    # somebody else mainly provides the care; person3 leaves the question blank.
+    ga_pathways_caregiver_qualifies:
+      2026-12: [false, false, true, false]
+    ga_pathways_eligible:
+      2026-12: [false, false, true, false]

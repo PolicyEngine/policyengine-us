@@ -43256,6 +43256,44 @@ candidates:
     it. Both texts settle the case of one expected child. The manual counts every fetus, so the two differ when more than
     one child is expected. No Georgia regulation on the point was found, and Georgia''s compiled state plan holds no later
     S10 page. Section 2610 was read as in force in April 2025 and July 2026.'
+- id: us-ga:medicaid-pathways-caregiver-child-chip
+  program: medicaid
+  years:
+    from: 2025
+    type: calendar
+  question: Does caring for a child under six who is enrolled in PeachCare for Kids, Georgia's CHIP, count as a qualifying
+    activity for Georgia Pathways, or only caring for a child enrolled in or applying for Medicaid?
+  sources:
+  - kind: plan
+    citation: "CMS Georgia Pathways to Coverage special terms and conditions 25(i), approval letter of September 25, 2026 #page 18-19"
+    url: https://www.medicaid.gov/medicaid/section-1115-demonstrations/downloads/ga-pthwys-to-cvrge-wftc-overlay-09252026.pdf#page=18
+  - kind: guidance
+    citation: CMS approval letter for the temporary extension and amendment, September 23, 2025, additional qualifying activities
+    url: https://www.medicaid.gov/medicaid/section-1115-demonstrations/downloads/ga-pathway-to-covrg-cms-tmpry-extn-aprvl-09232025.pdf#page=2
+  - kind: manual
+    citation: Georgia Medicaid Policy Manual section 2256, Chart 2256.2, Parent and Legal Guardian of a Child under Six Years
+      of Age
+    url: https://pamms.dhs.ga.gov/dfcs/medicaid/2256/
+  readings:
+    statute: No statute is supplied; approved special term 25(i) counts "A parent or legal guardian serving as the caretaker
+      of a child under age six who is currently enrolled in, or concurrently applying with the Pathways applicant for, Medicaid
+      or CHIP."
+    other: Chart 2256.2 says "The child under age six must be currently enrolled in the Medicaid program or must be on the
+      Medicaid application also applying with the adult seeking Pathways coverage." The 2025 letter's summary also names only
+      the Medicaid program.
+  example: In December 2026 a parent with $1,500 a month and no work hours cares for a four-year-old reported as enrolled in
+    PeachCare. The parent qualifies for Pathways under term 25(i) and not under the manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ga/dch/medicaid/pathways/ga_pathways_caregiver_qualifies.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12416
+  state: ruled
+  note: "The model follows the approved terms, which list CHIP in both the 2025 and 2026 approvals. Ruled by the project lead,
+    2026-12-28: https://github.com/PolicyEngine/policyengine-us/pull/12416#issuecomment-8156000305
+    A Pathways parent has income at or below the poverty level, where a child under six usually qualifies for Medicaid, so the
+    two differ mainly for a child whose household or enrollment period is not the parent's."
 - id: us-ga:ui-requalifying-wages-start
   program: unemployment-insurance
   years:

@@ -1,0 +1,17 @@
+description: Georgia provides Medicaid to low-income adults under the Pathways to Coverage program if this is true.
+values:
+  0000-01-01: false
+  2023-07-01: true
+metadata:
+  unit: bool
+  period: month
+  label: Georgia Pathways in effect
+  reference:
+    - title: Georgia Medicaid Manual, Section 2195, Pathways
+      href: https://pamms.dhs.ga.gov/dfcs/medicaid/2195/
+    - title: CMS Georgia Pathways demonstration approval period
+      href: https://www.medicaid.gov/medicaid/section-1115-demonstrations/downloads/ga-pthwys-to-cvrge-wftc-overlay-09252026.pdf#page=1
+    - title: "CMS Georgia Pathways renewal, December 21, 2026 #page 2,7"
+      href: https://www.medicaid.gov/medicaid/section-1115-demonstrations/downloads/ga-pathways-demo-rnwl-12212026.pdf#page=2
+    - title: Georgia Pathways eligibility changes and timing for current members
+      href: https://pathways.georgia.gov/hr-1-changes-pathways
