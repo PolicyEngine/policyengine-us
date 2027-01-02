@@ -13,8 +13,8 @@
     heating_type: NATURAL_GAS
     gas_expense: 100
   output:
-    # (11,004 + 96) / 12 = 925 > 848.
-    nc_lieap_income: 11_100.0000
+    # EP-300.09 prior month excludes following December: 11,004 / 12 = 917 > 848.
+    nc_lieap_income: 11_004.0000
     nc_lieap: 300
 
 - name: SSI months b, October through December
@@ -29,8 +29,8 @@
     heating_type: NATURAL_GAS
     gas_expense: 100
   output:
-    # (10,560 + 3 x 134) / 12 = 913.50 > 848.
-    nc_lieap_income: 10_962.0000
+    # EP-300.09 prior month excludes October-December: 10,560 / 12 = 880 > 848.
+    nc_lieap_income: 10_560.0000
     nc_lieap: 300
 
 - name: SSI months c, January is open to all
@@ -166,8 +166,9 @@
       late: {members: [late], state_code: NC}
       entered: {members: [entered], state_code: NC}
   output:
-    # (11,004 + 96) / 12 = 925 and 12,000 / 12 - 85 = 915, both above 848.
-    nc_lieap_income: [11_100.0000, 10_980.0000]
+    # EP-300.09 prior month excludes late SSI: 11,004 / 12 = 917 and
+    # 12,000 / 12 - 85 = 915, both above 848.
+    nc_lieap_income: [11_004.0000, 10_980.0000]
     nc_lieap: [300, 300]
 
 - name: SSI months j reversed, entered SNAP status first
@@ -183,8 +184,9 @@
       entered: {members: [entered], state_code: NC}
       late: {members: [late], state_code: NC}
   output:
-    # 12,000 / 12 - 85 = 915 and (11,004 + 96) / 12 = 925, both above 848.
-    nc_lieap_income: [10_980.0000, 11_100.0000]
+    # EP-300.09 prior month excludes late SSI: 12,000 / 12 - 85 = 915
+    # and 11,004 / 12 = 917, both above 848.
+    nc_lieap_income: [10_980.0000, 11_004.0000]
     nc_lieap: [300, 300]
 
 - name: SSI months k, December SSI with explicit default benefit and disability inputs
@@ -212,6 +214,6 @@
     heating_type: NATURAL_GAS
     gas_expense: 100
   output:
-    # (11,004 + 96) / 12 = 925 > 848.
-    nc_lieap_income: 11_100.0000
+    # EP-300.09 prior month excludes following December: 11,004 / 12 = 917 > 848.
+    nc_lieap_income: 11_004.0000
     nc_lieap: 300

@@ -1,0 +1,43 @@
+# EP-300.02 A and .09 A approximate prior-month income with payments
+# in the application season. Neither February birthday opens December.
+# EP-300.09 B.4.a and .12 B: 31,320 / 12 - 85 = 2,525 <= 2,644,
+# 15,240 / 12 - 85 = 1,185 <= 1,322 and 10,008 / 12 = 834 <= 848.
+- name: Dated SSI for February seniors with two pensions and a single October recipient
+  period: 2026
+  input:
+    people:
+      high: &high {age: 60, monthly_age: {2025-12: 59, 2026-01: 59, 2026-02: 60}, taxable_private_pension_income: 31_320, ssi: 0, nc_lieap_is_daas_disabled: false}
+      first: &late {age: 42, ssi: {2025-12: 45, 2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 240, 2026-05: 240, 2026-06: 240, 2026-07: 240, 2026-08: 240, 2026-09: 240, 2026-10: 240, 2026-11: 240, 2026-12: 240}}
+      low: &low {<<: *high, taxable_private_pension_income: 15_240}
+      second: *late
+      single: &single {age: 50, taxable_private_pension_income: 10_008, ssi: {2026-10: 150, 2026-11: 150, 2026-12: 150}}
+      annual: &annual {age: 50, taxable_private_pension_income: 10_008, ssi: 1_200}
+      senior: &senior {age: 61, taxable_private_pension_income: 10_800, ssi: {2025-12: 45, 2026-01: 0}}
+    spm_units:
+      high: &h {members: [high, first], tanf: 0, childcare_expenses: 0, heating_type: NATURAL_GAS, gas_expense: 100}
+      low: &l {<<: *h, members: [low, second]}
+      single: &s {<<: *h, members: [single]}
+      annual: &a {<<: *h, members: [annual]}
+      senior: &d {<<: *h, members: [senior]}
+    households:
+      high: &hh {members: [high, first], state_code: NC}
+      low: &lh {members: [low, second], state_code: NC}
+      single: &sh {members: [single], state_code: NC}
+      annual: &ah {members: [annual], state_code: NC}
+      senior: &dh {members: [senior], state_code: NC}
+  output:
+    # Annual SSI stays 1,200. The December senior counts 10,800 + 45.
+    nc_lieap_gross_income_person: [31_320.0000, 0.0000, 15_240.0000, 0.0000, 10_008.0000, 11_208.0000, 10_845.0000]
+    # 11,208 / 12 - 85 = 849 > 848 and 10,845 / 12 - 85 = 818.75 <= 978.
+    nc_lieap: [300.0000, 400.0000, 400.0000, 300.0000, 400.0000]
+
+- name: Dated SSI with December and annual recipients before the October and February homes
+  period: 2026
+  input:
+    people: {senior: *senior, annual: *annual, single: *single, second: *late, low: *low, first: *late, high: *high}
+    spm_units: {senior: *d, annual: *a, single: *s, low: *l, high: *h}
+    households: {senior: *dh, annual: *ah, single: *sh, low: *lh, high: *hh}
+  output:
+    # Same EP-300.09 prior-month calculations in reverse order.
+    nc_lieap_gross_income_person: [10_845.0000, 11_208.0000, 10_008.0000, 0.0000, 15_240.0000, 0.0000, 31_320.0000]
+    nc_lieap: [400.0000, 300.0000, 400.0000, 400.0000, 300.0000]

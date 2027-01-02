@@ -4,6 +4,20 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
 )
 
 
+def december_access(spm_unit, period, p):
+    # EP-300.02 A opens December to seniors and disabled DAAS clients.
+    person = spm_unit.members
+    december = period.first_month.offset(-1, "month")
+    age = person("age", period) - 1
+    entered = reported(person, "monthly_age", december)
+    if np.any(entered):
+        age = where(entered, person("monthly_age", december), age)
+    return spm_unit.any(
+        person("is_citizen_or_legal_immigrant", period)
+        & ((age >= p.elderly_age) | person("nc_lieap_is_daas_disabled", period))
+    )
+
+
 class nc_lieap_income(Variable):
     value_type = float
     entity = SPMUnit
@@ -54,22 +68,8 @@ class nc_lieap_income(Variable):
             ]
         )
         elderly = person("age", period) >= p.elderly_age
-        # Annual age is reached by year end. For the December opening
-        # (300.02 A), prefer each member's reported age that month.
         december = period.first_month.offset(-1, "month")
-        december_age = person("age", period) - 1
-        entered_age = reported(person, "monthly_age", december)
-        if np.any(entered_age):
-            december_age = where(
-                entered_age, person("monthly_age", december), december_age
-            )
-        december_eligible = spm_unit.any(
-            included
-            & (
-                (december_age >= p.elderly_age)
-                | person("nc_lieap_is_daas_disabled", period)
-            )
-        )
+        december_eligible = december_access(spm_unit, period, p)
         # Only SSI has monthly entries. Leave missing prior-year amounts unknown
         # instead of simulating benefits for the preceding year.
         for name in ("receives_ssi", "ssi"):

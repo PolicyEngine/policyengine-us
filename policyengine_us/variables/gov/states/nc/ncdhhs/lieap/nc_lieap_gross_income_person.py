@@ -1,4 +1,35 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import entered_values, reported
+from policyengine_us.variables.gov.states.nc.ncdhhs.lieap.nc_lieap_income import (
+    december_access,
+)
+
+
+def countable_ssi(person, period, p):
+    # EP-300.09 A uses prior-month income. Keep the annual approximation
+    # unless this person supplied monthly SSI for the application year.
+    annual = add(person, period, ["ssi"])
+    months = period.get_subperiods(MONTH)
+    entries = [reported(person, "ssi", month) for month in months]
+    monthly = np.logical_or.reduce(entries)
+    yearly = entered_values(person, "ssi", period)
+    if yearly is not None:
+        monthly &= np.array([value is None for value in yearly])
+    if not np.any(monthly):
+        return annual
+    # EP-300.02 A allows January through March and, for some households,
+    # the preceding December. Never impute a prior-year payment.
+    seasonal = np.zeros(person.count)
+    for month, entered in zip(months[:3], entries[:3]):
+        if np.any(entered):
+            seasonal += where(entered, person("ssi", month), 0)
+    december = period.first_month.offset(-1, "month")
+    entered = reported(person, "ssi", december) & monthly
+    if np.any(entered):
+        unit = person.spm_unit.reference_entity
+        eligible = unit.project(december_access(unit, period, p))
+        seasonal += where(entered & eligible, person("ssi", december), 0)
+    return where(monthly, seasonal, annual)
 
 
 class nc_lieap_gross_income_person(Variable):
@@ -20,5 +51,9 @@ class nc_lieap_gross_income_person(Variable):
         # sources are listed for LIEAP itself, so a change to the federal SNAP
         # list does not change LIEAP income. Rental income, which LIEAP counts
         # as earned income, is in nc_lieap_earned_income only.
-        unearned = max_(add(person, period, p.unearned_income_sources), 0)
+        unearned = max_(
+            add(person, period, p.unearned_income_sources)
+            + countable_ssi(person, period, p),
+            0,
+        )
         return person("nc_lieap_earned_income", period) + unearned

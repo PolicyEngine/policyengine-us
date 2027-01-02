@@ -5,8 +5,8 @@ values:
     # Each source names its row in the FNS 300.02 chart and, where there is
     # one, its box in the state plan's item 1.9 checklist.
     # "Supplemental Security Income" (page 22); plan "Supplemental Security
-    # Income (SSI)".
-    - ssi
+    # Income (SSI)" is counted separately in nc_lieap_gross_income_person
+    # because reported monthly payments use the application season.
     # "Social Security Benefits" (page 20). The plan checks "Including
     # MediCare deduction", so the benefit is counted gross.
     - social_security
