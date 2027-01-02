@@ -4,12 +4,13 @@ When the entries establish that two people on a return are parent and grown chil
 
 When children identify their parent in the assistance unit and do not name the stepparent, only the part of a stepparent's $15,000 military pension above the one-person need standard counts. The 2026 grant stays at $5,127, or $4,257 as due when the stepparent is marked outside the unit.
 
-Delaware spreads only the balance of each person's yearly payments over months without an entered unearned income total. Reporting the full $11,400 in January leaves February through December at zero income and pays $3,919 in 2026 or $4,455 in 2027. Reporting zero in January instead leaves all $11,400 for the other eleven months and pays $405 in 2027.
+The model subtracts each entered monthly unearned income total from the person's yearly workers' compensation, disability pay and military pension, and spreads what is left over the months without one. Reporting the full $11,400 in January leaves February through December at zero income and pays $3,919 in 2026 or $4,455 in 2027. Reporting zero in January instead leaves all $11,400 for the other eleven months and pays $405 in 2027.
 
-Five limits remain. Amounts below are annual grants before the change, now and under the rule, in that order.
+Six limits remain. Amounts below are annual grants before the change, now and under the rule, in that order.
 
 - A grandfather claims two unlinked grandchildren and reports no own-child count, even if the grown parent identifies him. With a $21,600 pension in 2026 the grants are $5,127 / $0 / $4,257. With $19,200 in 2027 they are $5,856 / $0 / $4,860. Link the children to their parent and set the grandfather's `de_tanf_is_assistance_unit_member` to false.
 - An aunt claiming one child without relationship details receives $3,402 / $0 / $2,532 with $9,000 of compensation in 2026 and $3,888 / $0 / $2,892 with $9,600 in 2027. Enter `is_parent: false`, zero own children and assistance unit membership of false for her.
 - Children on a joint return omit parent IDs or name the stepparent as a parent. The full $14,400 or $15,000 pension counts in 2026, giving $5,127 / $0 / $4,257. Outside the unit, a $24,000 pension can instead be missed, giving $4,257 / $4,257 / $0. Identify only the parent in the unit and mark the stepparent outside it.
 - Without monthly entries, compensation paid only in January is spread over the year. For $11,400 in 2026 the grants are $4,257 / $0 / $3,919. For $11,400 or $12,000 in 2027 they are $4,860 / $0 / $4,455. Enter the full January receipt in `tanf_gross_unearned_income`.
+- Compensation paid only in February is spread as well, if January is entered as zero and February is left out. For $4,800 the grants are $4,257 / $338 / $3,919 in 2026 and $4,860 / $405 / $4,455 in 2027. Enter the February receipt.
 - A 42-year-old parent and a 20-year-old grown child can still look like spouses when only the 10-year-old names the parent. With $24,000 of compensation for the grown child in 2026 the grants are $4,257 / $0 / $3,402. Enter the grown child's `parent_1_id` or report both children in the parent's `own_children_in_household`.
