@@ -100,7 +100,11 @@ def _support_and_care_costs(spm_unit, period, parameters):
     family that is entered as enrolled.
     """
     person = spm_unit.members
-    support = spm_unit.sum(_monthly_exact_f64(person, "child_support_expense", period))
+    paid = _monthly_exact_f64(person, "child_support_expense", period)
+    if np.any(paid):
+        unmarried, _ = get_wa_pregnancy_income_members(person, period, parameters)
+        paid = where(unmarried, 0, paid)
+    support = spm_unit.sum(paid)
     care = spm_unit.sum(
         _monthly_exact_f64(person, "pre_subsidy_childcare_expenses", period)
     )
@@ -149,7 +153,8 @@ def _unit_is_clear(spm_unit, period, parameters):
     # comes off for support paid.
     if period.start < instant("2015-01-01"):
         return spm_unit.any(np.zeros(person.count, dtype=bool))
-    is_adult = ~_is_child_in_unit(person, period, parameters)
+    unmarried, _ = get_wa_pregnancy_income_members(person, period, parameters)
+    is_adult = ~_is_child_in_unit(person, period, parameters) & ~unmarried
     adults = spm_unit.sum(is_adult)
     is_spouse = person.marital_unit.nb_persons() >= 2
     # Without a child, only a pregnant woman is in the unit, not her spouse
@@ -212,7 +217,8 @@ def _support_comes_off(spm_unit, period, parameters):
     )
     sources = parameters(period).gov.hhs.tanf.cash.income.sources.unearned
     losses = sum(_monthly_exact_f64(person, source, period) < 0 for source in sources)
-    left_open = on_ssi | ~has_status | (losses > 0)
+    unmarried, _ = get_wa_pregnancy_income_members(person, period, parameters)
+    left_open = (on_ssi | ~has_status | (losses > 0)) & ~unmarried
     return (
         unit_is_clear
         & ~spm_unit.any(left_open)
@@ -380,7 +386,8 @@ def _support_off_gross_earnings(spm_unit, period, parameters):
     comes_off = _support_comes_off(spm_unit, period, parameters)
     if not np.any(comes_off):
         return spm_unit.sum(np.zeros_like(paid))
-    is_adult = ~_is_child_in_unit(person, period, parameters)
+    unmarried, _ = get_wa_pregnancy_income_members(person, period, parameters)
+    is_adult = ~_is_child_in_unit(person, period, parameters) & ~unmarried
     support = spm_unit.sum(where(is_adult, paid, 0))
     p = parameters(period).gov.states.wa.dshs.tanf.income.deductions
     return where(comes_off, min_(support, p.child_support_paid.maximum), 0)
@@ -436,7 +443,8 @@ def _support_and_care_off(spm_unit, period, parameters):
         nothing = np.zeros_like(support)
         return nothing, nothing, nothing
     person = spm_unit.members
-    is_adult = ~_is_child_in_unit(person, period, parameters)
+    unmarried, _ = get_wa_pregnancy_income_members(person, period, parameters)
+    is_adult = ~_is_child_in_unit(person, period, parameters) & ~unmarried
 
     def adults_earned(keep_losses):
         earnings = _person_gross_earned_f64(person, period, parameters, keep_losses)
