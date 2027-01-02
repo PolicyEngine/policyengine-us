@@ -1553,3 +1553,105 @@
   output:
     # A-332(1), C-140: two payees, one eligible child, 12 x $418.
     nv_tanf: 5016.0000
+
+- name: A neighbor's SSI amount leaves the student on modeled SSI
+  keywords: [ssi_neighbor]
+  period: 2026
+  input:
+    people:
+      aunt: &working_relative {<<: *relative, employment_income_before_lsr: 48000}
+      niece: *age7
+      pupil: &disabled_pupil
+        age: 18
+        is_in_secondary_school: true
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+      neighbor: &ssi_neighbor {age: 30, ssi: 500}
+    marital_units:
+      adult: &adult_unit {members: [aunt]}
+      child: &niece_unit {members: [niece]}
+      student: &student_unit {members: [pupil]}
+      other: *neighbor_unit
+    spm_units: {family: &student_family {members: [aunt, niece, pupil]}, other: *neighbor_unit}
+    households:
+      family: &student_home {<<: *student_family, state_code: NV}
+      other: *neighbor_home
+  output:
+    # A-323, A-332(5), A-630.1: one child remains. $48,000 / 12 = $4,000
+    # exceeds both $3,587 and $3,658. The neighbor has no child.
+    nv_tanf: [0.0000, 0.0000]
+
+- name: The neighbor enters SSI before the student's family
+  keywords: [ssi_neighbor]
+  period: 2026
+  input:
+    people: {neighbor: *ssi_neighbor, aunt: *working_relative, niece: *age7, pupil: *disabled_pupil}
+    marital_units: {other: *neighbor_unit, adult: *adult_unit, child: *niece_unit, student: *student_unit}
+    spm_units: {other: *neighbor_unit, family: *student_family}
+    households: {other: *neighbor_home, family: *student_home}
+  output:
+    # No child next door. A-332(5), A-630.1: $4,000 > both one-child limits.
+    nv_tanf: [0.0000, 0.0000]
+
+- name: A neighbor's SSI amount leaves the eight-year-old on modeled SSI
+  keywords: [ssi_neighbor]
+  period: 2026
+  input:
+    people:
+      aunt: *relative
+      niece: *age7
+      sibling: &disabled_eight {age: 8, is_disabled: true, meets_ssi_disability_criteria: true}
+      neighbor: *ssi_neighbor
+    marital_units:
+      adult: *adult_unit
+      child: *niece_unit
+      sibling: &sibling_unit {members: [sibling]}
+      other: *neighbor_unit
+    spm_units: {family: &sibling_family {members: [aunt, niece, sibling]}, other: *neighbor_unit}
+    households:
+      family: &sibling_home {<<: *sibling_family, state_code: NV}
+      other: *neighbor_home
+  output:
+    # A-332(5), C-140: one eligible child, 12 x $418 = $5,016. None next door.
+    nv_tanf: [5016.0000, 0.0000]
+
+- name: The neighbor enters SSI before the eight-year-old's family
+  keywords: [ssi_neighbor]
+  period: 2026
+  input:
+    people: {neighbor: *ssi_neighbor, aunt: *relative, niece: *age7, sibling: *disabled_eight}
+    marital_units: {other: *neighbor_unit, adult: *adult_unit, child: *niece_unit, sibling: *sibling_unit}
+    spm_units: {other: *neighbor_unit, family: *sibling_family}
+    households: {other: *neighbor_home, family: *sibling_home}
+  output:
+    # No child next door. A-332(5), C-140: 12 x $418 for the seven-year-old.
+    nv_tanf: [0.0000, 5016.0000]
+
+- name: An uncle on SSI reporting no children leaves the aunt's ceiling in place
+  keywords: [ssi_payee_limit]
+  period: 2026
+  input:
+    people:
+      aunt: *working_relative
+      uncle: {age: 43, receives_ssi: true, own_children_in_household: 0}
+      niece: *age7
+    spm_units:
+      family: *shared_care
+    households:
+      family: {<<: *shared_care, state_code: NV}
+  output:
+    # A-332, A-630.1: the uncle is a payee. $48,000 / 12 exceeds $3,587 and $3,658.
+    nv_tanf: 0.0000
+
+- name: The aunt alone exceeds the same one-child ceiling
+  keywords: [ssi_payee_limit]
+  period: 2026
+  input:
+    people: {aunt: *working_relative, niece: *age7}
+    spm_units:
+      family: &aunt_niece {members: [aunt, niece]}
+    households:
+      family: {<<: *aunt_niece, state_code: NV}
+  output:
+    # A-630.1: $48,000 / 12 = $4,000 > $3,587 and $3,658, so no grant.
+    nv_tanf: 0.0000
