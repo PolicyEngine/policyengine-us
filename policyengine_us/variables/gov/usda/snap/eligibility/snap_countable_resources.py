@@ -25,7 +25,12 @@ class snap_countable_resources(Variable):
         "studying full time without a spouse at home, as the only parent "
         "of a child under twelve. Parent IDs naming other members of the "
         "unit can rule out these exceptions. "
-        "An annual snap_assets entry includes any excluded people's savings."
+        "An annual snap_assets entry includes any excluded people's savings. "
+        "If two student parents share the care of a child under six, enter "
+        "who provides most of it. Enter an account owned jointly with a "
+        "student who can't get SNAP under the parent who can, because it "
+        "counts in full. Name the child's parents with parent_1_id and "
+        "parent_2_id."
     )
     unit = USD
     definition_period = MONTH
@@ -39,11 +44,14 @@ class snap_countable_resources(Variable):
         person = spm_unit.members
         sources = parameters(period).gov.usda.snap.asset_test.sources
         year = period.this_year
-        # Before 2015 the student test lacks inputs. Keep the earlier
-        # resource calculation, including the other exclusions below.
+        # Before 2015 the student test can't be calculated by default.
+        # Use an entered determination even in those years.
         student = (
             person("is_snap_ineligible_student", period)
             if period.start.year >= 2015
+            or has_input_for_period(
+                person.simulation, "is_snap_ineligible_student", period
+            )
             else np.zeros(person.count, dtype=bool)
         )
         # Use each person's own work or program answer first. For missing

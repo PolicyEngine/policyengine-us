@@ -1,5 +1,8 @@
-# 7 CFR 273.5(b)(8) and 273.11(d). The parents share one claim.
-# $8,000 x 80% < $14,000, so the earner stays with the four-year-old.
+# Arkansas SNAP Manual 1622.2 gives the claim to the parent providing
+# most care, then most financial support, then the household's choice.
+# The model uses lower net income here ($8,000 x 80% < $14,000).
+# Under 7 CFR 273.5(b)(8) and 273.11(d), $5,433 assumes the earner
+# provides most care for the four-year-old.
 # The other parent's $6,000 and alimony leave. Monthly contributions
 # are ceil(30% x ($6,400 / 12 - $209 or $217)) = $98 or $95.
 # 9 x ($546 - $98) + 3 x ($562 - $95) = $5,433.
@@ -73,7 +76,8 @@
   output:
     snap: [1473, 5433]
 
-# $12,000 x 80% < $14,000. Only the earner's $1,000 counts.
+# The model selects the earner ($12,000 x 80% < $14,000). If the
+# earner provides most care, only the earner's $1,000 counts.
 # With the same contribution as the neighbor but two members,
 # 9 x ($546 - $178) + 3 x ($562 - $175) = $4,473.
 - name: Named student parents with savings beside a worker entering a total
@@ -111,8 +115,9 @@
     snap_countable_resources: {2026-01: [7000.0000, 1000.0000]}
     snap: [0, 1473]
 
-# The historical resource calculation includes both accounts before
-# the student test is available. $1,000 + $6,000 = $7,000.
+# Without a determination the historical model counts $1,000 + $6,000
+# = $7,000. Under 7 CFR 273.11(d) (2012), only $1,000 would count if
+# the student were ineligible.
 - name: Worker and student sharing a home in 2012
   period: 2012
   input: &old
@@ -167,3 +172,88 @@
       student: {<<: *student, is_snap_resource_excluded_person: false}
   output:
     snap_countable_resources: {2009-01: 7000.0000}
+
+# 7 CFR 273.5(d) and 273.11(d) (2012) exclude the ineligible student's
+# account. $2,000 + $6,325 - $6,325 = $2,000 even before the default test.
+- name: Entered student determination in New Mexico in January 2012
+  period: 2012
+  input:
+    <<: *old
+    people: &nm_adults
+      worker: &nm_worker {<<: *worker, age: 37, bank_account_assets: 2000, is_snap_ineligible_student: false, is_snap_resource_excluded_person: false}
+      student: &nm_student {age: 32, is_part_time_college_student: true, bank_account_assets: 6325, is_snap_ineligible_student: true, is_snap_resource_excluded_person: false}
+    households: {home: &nm_home {members: [worker, student], state_code: NM}}
+  output:
+    snap_countable_resources: {2012-01: 2000.0000}
+
+# Under 7 CFR 273.8(c)(1) the neighbor keeps all $50 in either order.
+- name: Entered student determination before a saver with no entry
+  period: 2012
+  input:
+    people: {<<: *nm_adults, other: *alone}
+    marital_units: {couple: *couple, n: *neighbor}
+    tax_units: {return: *couple, n: *neighbor}
+    spm_units: {family: *couple, n: *neighbor}
+    households: {home: *nm_home, n: &nm_next {members: [other], state_code: NM}}
+  output:
+    snap_countable_resources: {2012-01: [2000.0000, 50.0000]}
+
+- name: Entered student determination after a saver with no entry
+  period: 2012
+  input:
+    people: {other: *alone, worker: *nm_worker, student: *nm_student}
+    marital_units: {n: *neighbor, couple: *couple}
+    tax_units: {n: *neighbor, return: *couple}
+    spm_units: {n: *neighbor, family: *couple}
+    households: {n: *nm_next, home: *nm_home}
+  output:
+    snap_countable_resources: {2012-01: [50.0000, 2000.0000]}
+
+# Arkansas SNAP Manual 1622.2 gives the earner the claim for providing
+# most care. Enter that result directly. Under 1622.9 a joint account
+# counts in full, so $6,000 exceeds $5,500 and no SNAP is due.
+- name: Arkansas student savings in a joint account under the eligible earner
+  period: 2026
+  input: &married_students
+    <<: *parents
+    people:
+      earner: &carer {<<: *earner, employment_income_before_lsr: 12000, meets_snap_parent_exception: true, bank_account_assets: 6000}
+      saver: &spouse {age: 32, person_id: 2, is_full_time_college_student: true, is_usda_disabled: false, meets_snap_parent_exception: false}
+      child: *child
+    marital_units: {parents: {members: [earner, saver]}, c: {members: [child]}}
+    tax_units: {return: *unit}
+  output:
+    snap_countable_resources: {2026-01: 6000.0000}
+    snap: 0
+
+# 7 CFR 273.11(d) excludes the spouse's own $6,000, leaving $0.
+# $12,000 x 80% / 12 = $800. Round 30% of ($800 - $209 or $217) up
+# to $178 or $175. 9 x ($546 - $178) + 3 x ($562 - $175) = $4,473.
+- name: Arkansas student savings owned solely by the ineligible spouse
+  period: 2026
+  input:
+    <<: *married_students
+    people:
+      earner: {<<: *carer, bank_account_assets: 0}
+      saver: {<<: *spouse, bank_account_assets: 6000}
+      child: *child
+  output:
+    snap_countable_resources: {2026-01: 0.0000}
+    snap: 4473
+
+# The mother provides care under Arkansas SNAP Manual 1622.2. Exclude
+# the aunt's $1,000 under 7 CFR 273.11(d). $6,000 > $5,500, so SNAP is $0.
+- name: Arkansas student savings of the named mother listed after the aunt
+  period: 2026
+  input:
+    people:
+      aunt: {<<: *working_parent, age: 28, is_female: true}
+      mother: {age: 26, is_female: true, person_id: 2, is_full_time_college_student: true, is_usda_disabled: false, bank_account_assets: 6000}
+      child: {age: 4, person_id: 3, parent_1_id: 2, is_tax_unit_dependent: true}
+    marital_units: {a: {members: [aunt]}, b: {members: [mother]}, c: {members: [child]}}
+    tax_units: {a: {members: [aunt]}, b: {members: [mother, child]}}
+    spm_units: {family: {members: [aunt, mother, child]}}
+    households: {home: {members: [aunt, mother, child], state_code: AR}}
+  output:
+    snap_countable_resources: {2026-01: 6000.0000}
+    snap: 0
