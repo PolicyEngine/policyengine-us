@@ -203,7 +203,8 @@ def annual_child_support(spm_unit, period):
     share = person("child_support_for_beneficiary", year).astype(float)
     holder_id = person("child_support_holder_id", year)
     share_cents = np.rint(share * 100)
-    if np.any((share_cents > 0) & ~member):
+    claimed = np.zeros(person.count, dtype=bool)
+    if np.any(share_cents > 0):
         retained = person("child_support_retained", year).astype(float)
         available = np.rint(support * 100) - np.maximum(np.rint(retained * 100), 0)
         ids = person("person_id", year)
@@ -223,6 +224,7 @@ def annual_child_support(spm_unit, period):
                 )
             )
             holder[match] = other[match]
+            claimed[other[match]] = True
             matches += match
         cents = np.where(matches == 1, share_cents, 0)
         total = np.bincount(holder, weights=cents, minlength=person.count)
@@ -238,4 +240,15 @@ def annual_child_support(spm_unit, period):
     unnamed = included & ~has_parent_ids(person, year)
     for other in group_member_indices(person.tax_unit):
         parent |= filer & (other >= 0) & (units[other] == units) & unnamed[other]
-    return spm_unit.sum(np.where(member | ~child | parent, support, 0))
+    # Rule 120A IV D(7). A child aging out keeps their own receipts.
+    # Preserve the treatment of excluded adults and other children's payees.
+    outside_adult = (
+        (person("age_in_month", period) >= 18)
+        & ~filer
+        & ~person("me_tanf_excluded_from_assistance_group", period)
+        & ~person("receives_ssi", period)
+        & (person("ssi", period) <= 0)
+        & ~claimed
+    )
+    counted = member | parent | (~child & ~outside_adult)
+    return spm_unit.sum(np.where(counted, support, 0))
