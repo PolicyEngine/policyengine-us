@@ -11,11 +11,8 @@ class ma_tafdc_countable_earned_income(Variable):
     defined_for = StateCode.MA
 
     def formula(person, period, parameters):
-        # This variable is used for the TAFDC benefit amount calculation.
-        # Spreading the disregard evenly over the year gives the same annual
-        # result as six full and six partial months only when earnings and
-        # deductions are constant. An entry for ma_tafdc_full_disregard_months
-        # replaces the default six months, up to the statutory limit.
+        # Count entered months from January for both the test and the grant.
+        # Only an unknown duration retains the annual grant approximation.
         p = parameters(period).gov.states.ma.dta.tcap.tafdc.earned_income_disregard
         total_earned_income = person("ma_tcap_gross_earned_income", period)
         full_disregard_eligible = person(
@@ -26,8 +23,10 @@ class ma_tafdc_countable_earned_income(Variable):
         )
         months = person("ma_tafdc_full_disregard_months", period.this_year)
         duration = p.full_disregard.applicable_months
-        full_disregard_share = (
-            where(months < 0, duration, min_(months, duration)) / MONTHS_IN_YEAR
+        full_disregard_share = where(
+            months < 0,
+            duration / MONTHS_IN_YEAR,
+            period.start.month <= min_(months, duration),
         )
         fully_disregarded_income = total_earned_income * (
             1 - p.full_disregard.percentage

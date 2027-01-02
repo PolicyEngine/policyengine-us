@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.own_entries import reported
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    has_parent_ids,
+)
 
 
 class ma_tafdc_financial_eligible(Variable):
@@ -29,25 +32,35 @@ class ma_tafdc_financial_eligible(Variable):
         in_unit = person("ma_tafdc_assistance_unit_member", period) & ~person(
             "ma_tafdc_excluded_from_teen_parent_unit", period
         )
-        # With monthly pay, count the entered full months from January.
-        # Once used, 704.281(B) applies to that month's earnings alone.
-        # Keep the grant's averaging for earnings supplied only annually.
-        monthly_pay = reported(person, "ma_tcap_gross_earned_income", period)
-        disregard = parameters(
-            period
-        ).gov.states.ma.dta.tcap.tafdc.earned_income_disregard.full_disregard
-        full_month = (
-            period.start.month <= min_(months, disregard.applicable_months)
-        ) & person("ma_tafdc_full_earned_income_disregard_eligible", period.this_year)
+        # Without relationship information a separately filing adult could
+        # be a sibling or a second parent. Retain the prior income test here.
+        year = period.this_year
+        limits = parameters(period).gov.states.ma.dta.tcap.tafdc.eligibility.age_limit
+        adult = person("age_in_month", period) >= where(
+            person("is_in_secondary_school", year),
+            limits.student_dependent,
+            limits.dependent,
+        )
+        relationships = (
+            has_parent_ids(person, year)
+            | (person("own_children_in_household", year) > 0)
+            | person("is_parent", year)
+        )
+        ambiguous = (
+            ~spm_unit.any(relationships)
+            & (spm_unit.sum(adult) > 1)
+            & spm_unit.any(adult & (person.tax_unit.nb_persons() == 1))
+            & spm_unit.any(~adult)
+        )
         partial = person("ma_tafdc_partially_disregarded_earned_income", period)
         earned = where(
-            (months >= 0) & ~monthly_pay,
+            months >= 0,
             person("ma_tafdc_countable_earned_income", period),
-            where(full_month, 0, partial) * in_unit,
+            partial * in_unit,
         )
         unearned = spm_unit("ma_tafdc_countable_unearned_income", period)
         total_countable_income = where(
-            enrolled,
+            enrolled & ~ambiguous,
             spm_unit.sum(earned) + unearned,
             spm_unit("ma_tafdc_applicable_income_for_financial_eligibility", period),
         )
