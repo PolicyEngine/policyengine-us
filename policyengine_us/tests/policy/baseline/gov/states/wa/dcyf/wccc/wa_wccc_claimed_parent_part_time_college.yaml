@@ -211,10 +211,10 @@
   output: *no_aid
 
 - name: Only one family reports two counts for its sole child
-  keywords: [closing_activity]
+  keywords: [closing_activity, closing_existing]
   period: 2026
-  input:
-    people:
+  input: &two_farms
+    people: &two_farm_people
       <<: *count_people
       farmer_b: {<<: *farmer, person_id: 11}
       parent_b: {<<: *idle, person_id: 12, own_children_in_household: 0}
@@ -222,9 +222,9 @@
     tax_units: {a: {members: *three}, b: {members: &others [farmer_b, parent_b, kid_b]}}
     spm_units: {a: *farm_unit, b: {<<: *farm_unit, members: *others}}
     households: {a: *farm_house, b: {<<: *farm_house, members: *others}}
-  # Idle co-parent in A, 12 × $0. Only the farmer in B, $15,000 below
-  # the zero-copay ceiling, 12 × $600.
-  output: {wa_child_care_subsidies: [0.0000, 7200.0000]}
+  # A has an idle co-parent. B fits two families, a relative or an idle
+  # co-parent. Keep main's 12 × $0 under WAC 110-15-0020(2)(a).
+  output: {wa_child_care_subsidies: [0.0000, 0.0000]}
 
 # WAC 110-15-0045(2)(a)(i), WSR 19-08-020, allows training under age 22
 # "without a minimum number of employment hours". RCW 43.216.814(2)-(3)
@@ -398,3 +398,326 @@
       - - {name: age, period: "2026", index: 1, count: 4, min: 16, max: 19}
   # Neither minors nor adults report an approved activity, 12 × $0.
   output: {wa_child_care_subsidies: [0.0000, 0.0000, 0.0000, 0.0000]}
+
+# WAC 110-15-0045(1)(c) and 0040. At 24, equivalency alone gives
+# 12 × $0. With a program and no income, 12 × ($4,800 / 12 - $0).
+- name: Filing mother in equivalency classes and SNAP training
+  keywords: [closing_review]
+  period: 2026
+  input: &snap_home
+    people: &snap_pair
+      mother: &snap_mom {person_id: 1, age: 24, is_tax_unit_head: true, is_in_secondary_school: true, is_in_k12_school: false, is_snap_work_program_participant: true}
+      child: &young {<<: *child, age: 2}
+    tax_units: {a: &pair_return {members: &pair [mother, child]}}
+    spm_units: {a: &pair_unit {<<: *small_bill, members: *pair}}
+    households: {a: &pair_house {<<: *house, members: *pair}}
+  output: &covered {wa_child_care_subsidies: 4800.0000}
+
+- name: Filing mother in equivalency classes only
+  keywords: [closing_review]
+  period: 2026
+  input: &classes
+    <<: *snap_home
+    people: &class_pair
+      mother: &class_mom {person_id: 1, age: 24, is_tax_unit_head: true, is_in_secondary_school: true, is_in_k12_school: false}
+      child: *young
+  output: *no_aid
+
+- name: Filing mother in equivalency classes and a work program
+  keywords: [closing_review]
+  period: 2026
+  input:
+    <<: *classes
+    people: {<<: *class_pair, mother: {<<: *class_mom, is_in_work_program: true}}
+  output: *covered
+
+- name: Filing mother in equivalency classes complying with TANF
+  keywords: [closing_review]
+  period: 2026
+  input:
+    <<: *classes
+    people: {<<: *class_pair, mother: {<<: *class_mom, is_complying_with_tanf_work_requirements: true}}
+  output: *covered
+
+- name: Only the first filing mother has SNAP training
+  keywords: [closing_review]
+  period: 2026
+  input:
+    people: &class_homes
+      <<: *snap_pair
+      mother_b: {<<: *class_mom, person_id: 11}
+      child_b: {<<: *young, person_id: 12, parent_1_id: 11}
+    tax_units: {a: *pair_return, b: &class_return {members: &class_members [mother_b, child_b]}}
+    spm_units: {a: *pair_unit, b: &class_unit {<<: *pair_unit, members: *class_members}}
+    households: {a: *pair_house, b: &class_house {<<: *pair_house, members: *class_members}}
+  output: {wa_child_care_subsidies: [4800.0000, 0.0000]}
+
+- name: Only the second filing mother has SNAP training
+  keywords: [closing_review]
+  period: 2026
+  input:
+    people: *class_homes
+    tax_units: {b: *class_return, a: *pair_return}
+    spm_units: {b: *class_unit, a: *pair_unit}
+    households: {b: *class_house, a: *pair_house}
+  output: {wa_child_care_subsidies: [0.0000, 4800.0000]}
+
+# WAC 110-15-0045(1)(e)(ii). Below 20 hours (16 for work-study)
+# there is no qualifying work. At or above it, 12 × $400 with no copay.
+- name: Equivalency student works 19 to 21 hours
+  keywords: [closing_review]
+  period: 2026
+  input:
+    <<: *classes
+    axes:
+      - - {name: weekly_hours_worked_before_lsr, period: "2026", index: 0, count: 3, min: 19, max: 21}
+  output: &hours_result {wa_child_care_subsidies: [0.0000, 4800.0000, 4800.0000]}
+
+- name: Equivalency student has 15 to 17 hours of work-study
+  keywords: [closing_review]
+  period: 2026
+  input:
+    <<: *classes
+    people: {<<: *class_pair, mother: {<<: *class_mom, is_federal_work_study_participant: true}}
+    axes:
+      - - {name: weekly_hours_worked_before_lsr, period: "2026", index: 0, count: 3, min: 15, max: 17}
+  output: *hours_result
+
+# WAC 110-15-0020(2)(a). An idle parent means 12 × $0. Otherwise
+# $12,000 falls below 20% of $117,022.92, so 12 × ($400 - $0).
+- name: Practice owner claims a minor parent who left school
+  keywords: [closing_review]
+  period: 2026
+  input: &practice
+    <<: *farm
+    people: &practice_pair
+      worker: &owner {person_id: 1, age: 20, tax_unit_role_input: HEAD, sstb_self_employment_income: 12_000}
+      parent: {person_id: 2, age: 16, tax_unit_role_input: DEPENDENT, is_in_k12_school: false}
+      kid: *baby
+    spm_units: {couple: *small_bill}
+  output: *no_aid
+
+- name: Minor parent denies student status beside a practice owner
+  keywords: [closing_review]
+  period: 2026
+  input:
+    <<: *practice
+    people: {<<: *practice_pair, parent: {person_id: 2, age: 16, tax_unit_role_input: DEPENDENT, wa_wccc_high_school_parent: false}}
+  output: *no_aid
+
+- name: Practice owner claims an equivalency student aged 20 through 22
+  keywords: [closing_review]
+  period: 2026
+  input:
+    <<: *practice
+    people: {worker: {<<: *owner, age: 26}, parent: *school_leaver, kid: *baby}
+    axes:
+      - - {name: age, period: "2026", index: 1, count: 3, min: 20, max: 22}
+  # RCW 43.216.814(2) covers through age 21 only.
+  output: {wa_child_care_subsidies: [4800.0000, 4800.0000, 0.0000]}
+
+- name: Practice owner claims a part-time college student without work
+  keywords: [closing_review]
+  period: 2026
+  input:
+    <<: *practice
+    people: {worker: {<<: *owner, age: 33}, parent: {<<: *student, age: 30}, kid: *baby}
+  # WAC 110-15-0045(1)(e)(ii) requires work beside part-time study.
+  output: *no_aid
+
+- name: Farmer claims the only named adult parent
+  keywords: [closing_review]
+  period: 2026
+  input: &sole
+    <<: *practice
+    people: &sole_people
+      worker: &producer {<<: *farmer, age: 55, farm_operations_income: 12_000}
+      parent: &adult {person_id: 2, age: 25, tax_unit_role_input: DEPENDENT}
+      kid: {<<: *only_child, parent_1_id: 2}
+  output: *no_aid
+
+- name: Practice owner claims the only named adult parent
+  keywords: [closing_review]
+  period: 2026
+  input:
+    <<: *sole
+    people: {<<: *sole_people, worker: {<<: *owner, age: 55}}
+  output: *no_aid
+
+- name: Wage earner claims the only named adult parent
+  keywords: [closing_review]
+  period: 2026
+  input:
+    <<: *sole
+    people:
+      <<: *sole_people
+      worker: &wages {person_id: 1, age: 55, tax_unit_role_input: HEAD, employment_income: 12_000}
+  # Preserve the wage-only treatment, 12 × $400.
+  output: *covered
+
+- name: Both adults count a grown child who names them and a toddler
+  keywords: [closing_review]
+  period: 2026
+  input: &grown_home
+    people: &grown_people
+      worker: &two_kids {<<: *producer, age: 39, own_children_in_household: 2}
+      parent: &two_more {<<: *adult, age: 38, own_children_in_household: 2}
+      kid: &open_baby {<<: *baby, parent_2_id: 0}
+      grown: &grown {person_id: 4, age: 20, tax_unit_role_input: HEAD, employment_income: 3_100, parent_1_id: 1, parent_2_id: 2}
+    tax_units: {a: {members: *three}, b: {members: [grown]}}
+    spm_units: {a: {<<: *small_bill, members: &all_four [worker, parent, kid, grown]}}
+    households: {a: {<<: *farm_house, members: *all_four}}
+  # 2 - 1 each leaves the toddler with an idle parent, 12 × $0.
+  output: *no_aid
+
+- name: Grown child names the farmer and an absent parent
+  keywords: [closing_review]
+  period: 2026
+  input:
+    <<: *grown_home
+    people:
+      <<: *grown_people
+      parent: &one_more {<<: *two_more, own_children_in_household: 1}
+      grown: {<<: *grown, parent_2_id: 90}
+  # 2 - 1 and 1 - 0 both leave one, 12 × $0.
+  output: *no_aid
+
+- name: An unlinked grown child can explain the claimed adult's count
+  keywords: [closing_review]
+  period: 2026
+  input: &possible_child
+    <<: *grown_home
+    people: &possible_people
+      worker: &one_wage {<<: *wages, age: 39, own_children_in_household: 1}
+      parent: *one_more
+      kid: *open_baby
+      grown: {<<: *grown, parent_1_id: 0, parent_2_id: 0}
+  # The count can refer to the 20-year-old. Preserve 12 × $400.
+  output: *covered
+
+- name: Grown child is 14 to 16 years younger than the counted adult
+  keywords: [closing_review]
+  period: 2026
+  input:
+    <<: *possible_child
+    axes:
+      - - {name: age, period: "2026", index: 1, count: 3, min: 34, max: 36}
+  # At least 15 years apart, the count need not refer to the toddler.
+  output: *hours_result
+
+- name: No grown child can explain the claimed adult's count
+  keywords: [closing_review]
+  period: 2026
+  input:
+    <<: *sole
+    people: {worker: *one_wage, parent: *one_more, kid: *open_baby}
+  # Both count the toddler, one idle parent, 12 × $0.
+  output: *no_aid
+
+- name: Farmer claims a nearby adult with no count
+  keywords: [closing_review]
+  period: 2026
+  input: &open_home
+    <<: *sole
+    people: &open_people
+      worker: {<<: *producer, age: 33}
+      parent: {<<: *adult, age: 30}
+      kid: *open_baby
+  # Relative or idle co-parent, keep main's 12 × $0.
+  output: *no_aid
+
+- name: Farmer claims an adult 14 to 16 years older with no count
+  keywords: [closing_review]
+  period: 2026
+  input:
+    <<: *open_home
+    axes:
+      - - {name: age, period: "2026", index: 1, count: 3, min: 47, max: 49}
+  # Below 15 preserve $0. Otherwise treat as a relative, 12 × $400.
+  output: *hours_result
+
+- name: Farmer's child names an absent second parent
+  keywords: [closing_review]
+  period: 2026
+  input:
+    <<: *open_home
+    people: {<<: *open_people, kid: {<<: *open_baby, parent_2_id: 90}}
+  # The relative cannot occupy either slot, 12 × $400.
+  output: *covered
+
+- name: Working 17-year-old filer gives no school answers
+  keywords: [closing_review]
+  period: 2026
+  input: &teen
+    <<: *sole
+    people: &young_pair
+      worker: &teen_worker {<<: *wages, age: 17}
+      parent: {<<: *adult, age: 19}
+      kid: *baby
+  # No confirmed waiver for the idle co-parent, 12 × $0.
+  output: *no_aid
+
+- name: Working 17-year-old filer reports school attendance
+  keywords: [closing_review]
+  period: 2026
+  input:
+    <<: *teen
+    people: {<<: *young_pair, worker: {<<: *teen_worker, is_in_k12_school: true}}
+  # RCW 43.216.814(3)(b) waives the co-parent test, 12 × $400.
+  output: *covered
+
+- name: Only the second farm identifies an absent parent
+  keywords: [closing_review, closing_existing]
+  period: 2026
+  input:
+    <<: *two_farms
+    people:
+      <<: *two_farm_people
+      kid_b: {<<: *toddler, person_id: 13, parent_1_id: 11, parent_2_id: 90}
+  # A still has an idle parent. B has a relative and no copay, 12 × $600.
+  output: {wa_child_care_subsidies: [0.0000, 7200.0000]}
+
+- name: TANF compliance with unspecified, zero and one approved hour
+  keywords: [closing_review]
+  period: 2026
+  input:
+    <<: *classes
+    people:
+      <<: *class_pair
+      mother:
+        <<: *class_mom
+        is_complying_with_tanf_work_requirements: true
+        wa_wccc_approved_activity_hours: {2026-01: -1, 2026-02: 0, 2026-03: 1}
+  # Only an explicit zero rules out TANF compliance that month.
+  output:
+    wa_wccc_activity_eligible: {2026-01: true, 2026-02: false, 2026-03: true}
+
+- name: Filing parent aged 17 through 19 omits school attendance
+  keywords: [closing_review]
+  period: 2026
+  input:
+    <<: *teen
+    axes:
+      - - {name: age, period: "2026", index: 0, count: 3, min: 17, max: 19}
+  # No reported attendance at 17 or imputed attendance at 18 or 19.
+  # An idle co-parent rules out all twelve months.
+  output: {wa_child_care_subsidies: [0.0000, 0.0000, 0.0000]}
+
+- name: Claimed minor beside a practice owner leaves school answers blank
+  keywords: [closing_review]
+  period: 2026
+  input: &blank_minor
+    <<: *practice
+    people: &blank_people {<<: *practice_pair, parent: {<<: *adult, age: 16}}
+  # School is presumed at 16. A student qualifies for 12 × $400,
+  # but the same entries can describe a school leaver.
+  output: *covered
+
+- name: Claimed minor beside a farmer leaves school answers blank
+  keywords: [closing_review]
+  period: 2026
+  input:
+    <<: *blank_minor
+    people: {<<: *blank_people, worker: {<<: *producer, age: 20}}
+  # The same school presumption gives 12 × $400.
+  output: *covered

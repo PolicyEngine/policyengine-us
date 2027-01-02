@@ -62,6 +62,14 @@ def _has_idle_second_parent(spm_unit, period, parameters):
         waived_student = student | (
             studying & ~reported(person, "wa_wccc_high_school_parent", period)
         )
+        # Imputed attendance alone cannot waive a minor filer's co-parent test.
+        waived_student = waived_student & (
+            ~asked
+            | (age >= 18)
+            | secondary
+            | reported(person, "is_in_k12_school", year)
+            | reported(person, "wa_wccc_high_school_parent", period)
+        )
     needs_activity = np.zeros(person.count, dtype=bool)
     for own, other in ((first, second), (second, first)):
         local = child & (own >= 0) & (units[own] == units)
@@ -70,27 +78,55 @@ def _has_idle_second_parent(spm_unit, period, parameters):
         needs_activity[own[required]] = True
         pair = required & paired & asked[other]
         named[own[pair]] = True
-    # A minor naming two parents is already accounted for, even if both
+    # A child of any age naming two parents is accounted for, even if both
     # live elsewhere. Deduct that child only from the named adults' counts.
     minor = person("is_child", year)
     parent_1 = person("parent_1_id", year)
     parent_2 = person("parent_2_id", year)
-    settled = minor & (parent_1 != 0) & (parent_2 != 0) & (parent_1 != parent_2)
+    both_known = (parent_1 != 0) & (parent_2 != 0) & (parent_1 != parent_2)
+    settled = minor & both_known
     open_children = minor & ~settled
     remaining = person("own_children_in_household", year) - linked_child_count(
-        person, year, settled
+        person, year, both_known
     )
     # When both adults count every remaining child, infer shared parenthood
     # regardless of work. A count could instead refer to a grown child.
     minors = person.household.sum(open_children)
     counted = ~minor & (minors > 0) & (remaining == minors)
     counted_ages = person.spm_unit.sum(where(counted, age, 0))
+    farm_or_practice = asked & (
+        (person("farm_operations_income", year) != 0)
+        | (person("sstb_self_employment_income", year) != 0)
+    )
+    # Only the newly recognized work establishes this filer's activity.
+    new_only = person.spm_unit.any(
+        farm_or_practice
+        & ~(
+            (person("employment_income", year) > 0)
+            | (person("self_employment_income", year) != 0)
+            | person("is_full_time_student", year)
+            | person("is_in_k12_school", year)
+            | person("is_disabled", year)
+            | student
+        )
+    )
+    youngest = person.household.min(
+        where(~minor & ~counted & ((parent_1 == 0) | (parent_2 == 0)), age, 999)
+    )
     shared = (
         person.spm_unit.any(child & open_children)
         & (person.spm_unit.sum(counted) == 2)
         & person.spm_unit.any(counted & asked & ~waived_student)
         & (abs(2 * age - counted_ages) < PARENT_AGE_GAP)
-        & ~person.spm_unit.any(counted & (linked_child_count(person, year, ~minor) > 0))
+        & ~person.spm_unit.any(
+            counted & (linked_child_count(person, year, ~minor & ~both_known) > 0)
+        )
+        & (
+            new_only
+            | ~person.spm_unit.any(
+                counted & ~asked & (age - youngest >= PARENT_AGE_GAP)
+            )
+        )
     )
     named |= shared & counted
     second_parent = named & ~asked & ~minor
@@ -101,17 +137,25 @@ def _has_idle_second_parent(spm_unit, period, parameters):
     # needs_activity already requires a link from an eligible child.
     # named_parents identifies adults only.
     minor_parent = (age < 18) & ~waived_student
-    farm_home = person.spm_unit.any(
-        asked & (person("farm_operations_income", year) != 0)
-    )
+    farm_or_practice_home = person.spm_unit.any(farm_or_practice)
     second_parent |= (
-        (
-            (person.spm_unit.any(outside) & (parent | minor_parent))
-            | (farm_home & minor_parent)
-        )
+        (person.spm_unit.any(outside) | farm_or_practice_home)
+        & (parent | minor_parent)
         & needs_activity
         & ~asked
         & ~outside
+    )
+    # With an open slot and no count, a relative close to the head's age
+    # could be a co-parent. Preserve eligibility under the prior activity test.
+    head_age = person.tax_unit.sum(where(person("is_tax_unit_head", year), age, 0))
+    second_parent |= (
+        new_only
+        & ~asked
+        & ~minor
+        & ~outside
+        & (person("own_children_in_household", year) == 0)
+        & person.spm_unit.any(child & ((parent_1 == 0) | (parent_2 == 0)))
+        & (abs(age - head_age) < PARENT_AGE_GAP)
     )
     # A minor who denies student-parent status cannot qualify again from
     # age-imputed K-12 attendance or the full-time status it implies.
@@ -156,18 +200,18 @@ def _has_idle_second_parent(spm_unit, period, parameters):
             & (
                 ~secondary
                 | (age <= limit)
-                | (~person.spm_unit.any(outside) & ~farm_home)
+                | (~person.spm_unit.any(outside) & ~farm_or_practice_home)
             )
             & (~denied_school | reported(person, "is_full_time_student", year))
         )
         | person("is_full_time_college_student", year)
         # WAC 110-15-0045(1)(e)(ii) asks for work or work-study beside part-time
         # courses. Do not extend the existing part-time-only allowance to
-        # families qualifying through farm work or an excluded relative.
+        # families qualifying through a farm, practice or excluded relative.
         | (
             person("is_part_time_college_student", year)
             & ~person.spm_unit.any(outside)
-            & ~farm_home
+            & ~farm_or_practice_home
         )
         | person("four_year_college_student", year)
         | person("technical_institution_student", year)
@@ -175,9 +219,15 @@ def _has_idle_second_parent(spm_unit, period, parameters):
         | person("is_snap_employment_training_student", year)
         | person("is_snap_employment_training_or_work_incentive_student", year)
         | (person("is_in_k12_school", year) & ~denied_school)
-        # Apply the RCW 43.216.814(2) limit in farm homes and when
+        # Apply the RCW 43.216.814(2) limit in farm or practice homes and when
         # a relative is excluded. K-12 qualifies above.
-        | (secondary & ((age <= limit) | (~person.spm_unit.any(outside) & ~farm_home)))
+        | (
+            secondary
+            & (
+                (age <= limit)
+                | (~person.spm_unit.any(outside) & ~farm_or_practice_home)
+            )
+        )
         | person("is_disabled", year)
         | person("is_permanently_and_totally_disabled", year)
         | person("is_severely_disabled", year)

@@ -936,7 +936,7 @@
   output: {wa_wccc: 7_200.0000}
 
 - name: A 17-year-old head with school omitted is assumed to attend high school
-  keywords: [wccc_family_links]
+  keywords: [wccc_family_links, closing_existing]
   period: 2026
   input: &teen_claims_parent
     people: &teen_parents
@@ -946,8 +946,9 @@
     tax_units: {unit: {members: *members}}
     spm_units: {unit: {<<: *spm, spm_unit_pre_subsidy_childcare_expenses: 7_200}}
     households: {unit: {<<: *house, county_str: KING_COUNTY_WA}}
-  # RCW 43.216.814(1)-(3). For a student, 12 × 600 despite the idle co-parent.
-  output: {wa_wccc: 7_200.0000}
+  # Assumed attendance alone cannot establish the RCW 43.216.814(3)(b)
+  # waiver. Keep main's 12 × $0 for the idle co-parent.
+  output: {wa_wccc: 0.0000}
 
 - name: A 17-year-old head reports leaving school and claims an idle co-parent
   keywords: [wccc_family_links]
@@ -1105,22 +1106,24 @@
   output: *full_care
 
 - name: Farmer claims an idle relative without counts or a second ID
-  keywords: [shared_counts]
+  keywords: [shared_counts, closing_existing]
   period: 2026
-  input:
+  input: &ambiguous_farm
     <<: *relative_home
-    people: {<<: *relative_people, worker: {age: 32, person_id: 1, tax_unit_role_input: HEAD, farm_operations_income: 14_000}}
-  # Only the working farmer is identified. 12 × ($400 - $0).
-  output: *full_care
+    people: &farm_adults {<<: *relative_people, worker: {age: 32, person_id: 1, tax_unit_role_input: HEAD, farm_operations_income: 14_000}}
+  # Fits two families, a relative or an idle co-parent. Keep main's
+  # 12 × $0 under WAC 110-15-0020(2)(a).
+  output: *no_care
 
 - name: Practice owner claims an idle relative without counts or a second ID
-  keywords: [shared_counts]
+  keywords: [shared_counts, closing_existing]
   period: 2026
-  input:
+  input: &ambiguous_practice
     <<: *relative_home
-    people: {<<: *relative_people, worker: {age: 32, person_id: 1, tax_unit_role_input: HEAD, sstb_self_employment_income: 14_000}}
-  # Only the working owner is identified. 12 × ($400 - $0).
-  output: *full_care
+    people: &practice_adults {<<: *relative_people, worker: {age: 32, person_id: 1, tax_unit_role_input: HEAD, sstb_self_employment_income: 14_000}}
+  # Fits two families, a relative or an idle co-parent. Keep main's
+  # 12 × $0 under WAC 110-15-0020(2)(a).
+  output: *no_care
 
 - name: Parent counts at a 14 year gap
   keywords: [shared_counts]
@@ -1150,9 +1153,9 @@
   output: *full_care
 
 - name: Practice families counting one and two children beside a working farmer
-  keywords: [shared_counts]
+  keywords: [shared_counts, closing_existing]
   period: 2026
-  input:
+  input: &farm_last
     people: &count_homes
       <<: *practice_people
       farmer: {age: 32, person_id: 1, tax_unit_role_input: HEAD, farm_operations_income: 14_000}
@@ -1174,16 +1177,61 @@
       one: *house
       two: &pair_house {<<: *house, members: *pair_members}
       farm: &relative_house {<<: *house, members: *farm_members}
-  # Each practice has an idle co-parent, 12 × $0. Farmer alone gets 12 × $400.
-  output: {wa_wccc: [0.0000, 0.0000, 4_800.0000]}
+  # Both practices have idle parents. The farm fits two families, a relative
+  # or an idle co-parent. Keep main's 12 × $0 under WAC 110-15-0020(2)(a).
+  output: {wa_wccc: [0.0000, 0.0000, 0.0000]}
 
 - name: Both practice families follow the unrelated farmer
-  keywords: [shared_counts]
+  keywords: [shared_counts, closing_existing]
   period: 2026
-  input:
+  input: &farm_first
     people: *count_homes
     tax_units: {farm: *farm_tax, two: *pair_tax, one: *practice_tax}
     spm_units: {farm: *relative_spm, two: *pair_spm, one: *practice_spm}
     households: {farm: *relative_house, two: *pair_house, one: *house}
-  # Farmer gets 12 × $400. Each practice has an idle co-parent, 12 × $0.
+  # The farm fits two families, a relative or an idle co-parent. Keep main's
+  # 12 × $0 under WAC 110-15-0020(2)(a). Both practices have idle parents.
+  output: {wa_wccc: [0.0000, 0.0000, 0.0000]}
+
+- name: The 17-year-old head confirms school attendance
+  keywords: [closing_review, closing_existing]
+  period: 2026
+  input:
+    <<: *teen_claims_parent
+    people: {<<: *teen_parents, worker: {<<: *minor_head, is_in_k12_school: true}}
+  # RCW 43.216.814(3)(b) waives the co-parent test, 12 × $600.
+  output: {wa_wccc: 7200.0000}
+
+# With ID 90 the claimed adult is a relative. $14,000 is below the
+# zero-copay ceiling, so 12 × ($400 - $0). Counted idle parents get $0.
+- name: Farmer claims a relative and the child identifies an absent parent
+  keywords: [closing_review, closing_existing]
+  period: 2026
+  input:
+    <<: *ambiguous_farm
+    people: {<<: *farm_adults, child: &absent_parent {<<: *linked_toddler, parent_2_id: 90}}
+  output: *full_care
+
+- name: Practice owner claims a relative and the child identifies an absent parent
+  keywords: [closing_review, closing_existing]
+  period: 2026
+  input:
+    <<: *ambiguous_practice
+    people: {<<: *practice_adults, child: *absent_parent}
+  output: *full_care
+
+- name: Only the last farm child identifies an absent parent
+  keywords: [closing_review, closing_existing]
+  period: 2026
+  input:
+    <<: *farm_last
+    people: &settled_homes {<<: *count_homes, infant: *absent_parent}
+  output: {wa_wccc: [0.0000, 0.0000, 4800.0000]}
+
+- name: Only the first farm child identifies an absent parent
+  keywords: [closing_review, closing_existing]
+  period: 2026
+  input:
+    <<: *farm_first
+    people: *settled_homes
   output: {wa_wccc: [4_800.0000, 0.0000, 0.0000]}
