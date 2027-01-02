@@ -1,5 +1,8 @@
+from importlib import import_module
+
 from policyengine_us.model_api import *
 from policyengine_us.tools.marital_units import couples_by_household
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states.wi.dcf.works._applicants import reported_false
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
@@ -9,6 +12,13 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     linked_child_count,
     possible_parent,
 )
+
+
+participation = import_module(
+    "policyengine_us.variables.gov.states.in.fssa.tanf.eligibility.in_tanf_is_participating_member"
+)
+nonrecipient = participation.nonrecipient
+five_year_barred = participation.five_year_barred
 
 
 # Imputations for a family in which nothing names a child's parent. Few mothers
@@ -129,28 +139,64 @@ class in_tanf_unearned_income(Variable):
         # even when the first ID points outside the home. A grown child
         # could account for the count instead.
         open_count = person.spm_unit.sum(in_unit & free_slot)
+        own_count = person("own_children_in_household", year)
+        # FSSA 3215.05.15: a noncitizen without the needed status can't receive
+        # TANF, parent or not. Nonreceipt shows a choice only for somebody who
+        # could be on the grant, or who says they have no child here.
+        can_receive = person("is_citizen_or_legal_immigrant", year) & ~five_year_barred(
+            person, period, parameters
+        )
+        no_child = (own_count <= 0) & (
+            reported(person, "own_children_in_household", year)
+            | (reported(person, "is_parent", year) & ~person("is_parent", year))
+        )
+        declining = nonrecipient(person, period) & (can_receive | no_child)
+        row = np.arange(person.count)
+        without_ids = ~has_parent_ids(person, year)
         possible_grown = np.zeros(person.count, dtype=int)
         for member in group_member_indices(person.spm_unit):
+            younger = age >= age[member] + PARENT_AGE_GAP
+            names_parent = (first[member] == row) | (second[member] == row)
             possible_grown += (
-                (member >= 0) & ~minor[member] & (age >= age[member] + PARENT_AGE_GAP)
+                (member >= 0)
+                & (~minor[member] | (declining & on_ssi[member]))
+                & where(
+                    declining,
+                    names_parent
+                    | (
+                        free_slot[member]
+                        & (first[member] < 0)
+                        & (second[member] < 0)
+                        & younger
+                    ),
+                    younger,
+                )
             )
-        own_count = person("own_children_in_household", year)
+        # FSSA 3215.05.05 and 3215.05.10. A nonparent may decline.
+        # A grown child can explain the count without making the caretaker
+        # a parent of a child on the grant. Keep direct minor links above.
+        entered_parent = (
+            reported(person, "is_parent", year)
+            & person("is_parent", year)
+            & (possible_grown == 0)
+        )
+        infer_parent = ~declining | (own_count > possible_grown) | entered_parent
         parent |= (
             ~minor
             & (open_count > 0)
             & (own_count - linked >= open_count)
             & (own_count - linked > possible_grown)
         )
-        parent |= possible_parent(person, year) & person.spm_unit.any(
-            in_unit & ~has_parent_ids(person, year)
+        parent |= (
+            infer_parent
+            & possible_parent(person, year)
+            & person.spm_unit.any(in_unit & without_ids)
         )
-        without_ids = ~has_parent_ids(person, year)
         # One id that finds nobody at home doesn't name the parent who lives here.
         unnamed = free_slot & (first < 0) & (second < 0)
         # A blank slot can hide an unmarried parent. Compare each candidate
         # with the named parent, the sole reported parent, or the head of
         # this child's return. These age comparisons are imputations.
-        row = np.arange(person.count)
         head = person.tax_unit.max(
             where(person("is_tax_unit_head", year), row, -1)
         ).astype(int)
@@ -161,10 +207,10 @@ class in_tanf_unearned_income(Variable):
         missing_head = (head < 0) | (unit[head] != unit)
         head = where(missing_head, local, head)
         shared_return = person.tax_unit.min(unit) != person.tax_unit.max(unit)
-        reported = person.spm_unit.max(where(parent, row, -1)).astype(int)
+        parent_row = person.spm_unit.max(where(parent, row, -1)).astype(int)
         one_parent = person.spm_unit.sum(parent) == 1
         anchor = where(first >= 0, first, second)
-        anchor = where(without_ids & one_parent, reported, anchor)
+        anchor = where(without_ids & one_parent, parent_row, anchor)
         no_parent = unnamed & ~person.spm_unit.any(parent)
         anchor = where(no_parent, head, anchor)
         # A role worked out from ages can change with another home's entries, so
@@ -248,9 +294,8 @@ class in_tanf_unearned_income(Variable):
         # An entered count that the ids explain, grown children included, leaves
         # no other child.
         everyone = np.ones(person.count, dtype=bool)
-        counted = (own_count <= 0) | (
-            own_count > linked_child_count(person, year, everyone)
-        )
+        all_linked = linked_child_count(person, year, everyone)
+        counted = (own_count <= 0) | (own_count > all_linked)
         presumed = (
             (presumed | middle)
             & counted
@@ -259,18 +304,30 @@ class in_tanf_unearned_income(Variable):
             & (linked == 0)
             & ~elsewhere
         )
-        # Ignore all-false defaults and missing answers in other homes.
         presumed &= ~(
             reported_false(person, "is_parent", year)
             & person.spm_unit.any(person("is_parent", year))
         )
+        presumed &= infer_parent
         grandparent_home &= presumed
         # FSSA 3450.45.05: a parent's spouse, also when the parent is outside
         # the grant and the spouse isn't taken for the other parent. In the
         # absence of links use the participating spouse of a presumed parent,
         # but no grandparent whose grown child at home can be the parent.
         married = partner >= 0
-        has_grown_child = linked_child_count(person, year, ~minor) > 0
+        youngest = person.spm_unit.min(where(in_unit & free_slot, age, np.inf))
+        grown_parent = ~minor & (age >= youngest + PARENT_AGE_GAP)
+        has_grown_child = linked_child_count(person, year, grown_parent) > 0
+        # Two absent parents leave no open slot, but FSSA 3450.45.05
+        # still counts the spouse of the sole adult caretaker on the grant.
+        absent = in_unit & ~free_slot & (first < 0) & (second < 0)
+        caretaker = (
+            participating
+            & ~minor
+            & (person.spm_unit.sum(participating & ~minor) == 1)
+            & person.spm_unit.any(absent)
+            & ~person.spm_unit.any(parent)
+        )
         stepparent = (
             outside
             & ~minor
@@ -278,6 +335,7 @@ class in_tanf_unearned_income(Variable):
             & married
             & (
                 (participating & parent)[partner]
+                | caretaker[partner]
                 | (~presumed & (outside & parent)[partner])
                 | (
                     unlinked_couple
@@ -323,8 +381,20 @@ class in_tanf_unearned_income(Variable):
         paid = person("child_support_expense", year).astype(np.float64) + person(
             "alimony_expense", year
         ).astype(np.float64)
+        # FSSA 3215.05.05: a legal parent cannot opt out. A named
+        # stepparent can deduct outside support under 3450.45.05.
+        named_step = (
+            outside
+            & nonrecipient(person, period)
+            & can_receive
+            & parent
+            & married
+            & (participating & parent)[partner]
+        )
         deemed = max_(
-            income - allowance - where(stepparent, paid / MONTHS_IN_YEAR, 0),
+            income
+            - allowance
+            - where(stepparent | named_step, paid / MONTHS_IN_YEAR, 0),
             0,
         )
         counts = (outside & parent) | presumed | stepparent

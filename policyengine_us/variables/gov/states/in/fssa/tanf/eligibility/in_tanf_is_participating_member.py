@@ -57,17 +57,43 @@ def five_year_barred(person, period, parameters):
         | (status == statuses.T_STATUS_OR_PRIMA_FACIE_APPLICATION)
         | military
     )
-    # FSSA 2402.20.05.05: an exempt status goes on after the change to permanent
-    # residence. A year entered only for other homes reads as CITIZEN here.
+    # FSSA 2402.20.05 and 2402.20.15 keep refugees eligible for TANF after they
+    # become permanent residents. 2402.20.05.05 lists exempt statuses for SNAP. A
+    # year entered only for other homes reads as CITIZEN here.
     resident = status == statuses.LEGAL_PERMANENT_RESIDENT
-    holder = person.simulation.get_holder("immigration_status")
-    for prior in holder.get_input_periods(person.simulation.branch_name):
-        if prior.start < year.start:
-            earlier = person("immigration_status", prior)
-            exempt |= resident & (
-                _exempt_status(earlier) | (earlier == statuses.COFA_RESIDENT)
-            )
+    # Pub. L. 118-42, div. G, § 209(f)(3) removed the Medicaid-only
+    # limit. Check coverage in the benefit month, not the year of entry.
+    compact_covered = (
+        "COFA_RESIDENT"
+        in parameters(period).gov.dhs.immigration.qualified_noncitizen_status
+    )
+    simulation = person.simulation
+    # Read each input directly. An enum entry in another home can mask
+    # the conversion from the string input for the same year.
+    for name in ("immigration_status", "immigration_status_str"):
+        holder = simulation.get_holder(name)
+        for prior in holder.get_input_periods(simulation.branch_name):
+            if prior.start < year.start:
+                earlier = person(name, prior)
+                exempt |= resident & (
+                    _exempt_status(earlier)
+                    | (compact_covered & (earlier == statuses.COFA_RESIDENT))
+                )
     return in_first_years & ~exempt
+
+
+def nonrecipient(person, period):
+    # Another person's entry fills blank rows with False. Replace a
+    # decision only when that person supplied a new answer, including False.
+    name = "in_tanf_is_nonrecipient"
+    simulation = person.simulation
+    months = simulation.get_holder(name).get_input_periods(simulation.branch_name)
+    result = np.zeros(person.count, dtype=bool)
+    for month in sorted(months, key=lambda m: m.start):
+        if month.start > period.start:
+            break
+        result = where(reported(person, name, month), person(name, month), result)
+    return result
 
 
 class in_tanf_is_participating_member(Variable):
@@ -85,4 +111,9 @@ class in_tanf_is_participating_member(Variable):
     def formula(person, period, parameters):
         eligible_status = person("is_citizen_or_legal_immigrant", period.this_year)
         on_ssi = person("receives_ssi", period) | (person("ssi", period) > 0)
-        return eligible_status & ~on_ssi & ~five_year_barred(person, period, parameters)
+        return (
+            eligible_status
+            & ~on_ssi
+            & ~nonrecipient(person, period)
+            & ~five_year_barred(person, period, parameters)
+        )

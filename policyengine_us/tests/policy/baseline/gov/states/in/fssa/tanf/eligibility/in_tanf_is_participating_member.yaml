@@ -1,0 +1,37 @@
+- name: Two aunts declining aid beside an aunt receiving aid with her niece
+  period: 2026-01
+  input:
+    people:
+      aunt: &caretaker {age: 35, person_id: 1, is_tax_unit_head: true, in_tanf_is_nonrecipient: true}
+      uncle: &spouse {age: 37, person_id: 2, immigration_status: UNDOCUMENTED, tanf_gross_earned_income: 747}
+      niece: &child {age: 8, parent_1_id: 98, parent_2_id: 99}
+      aunt2: *caretaker
+      uncle2: {<<: *spouse, tanf_gross_earned_income: 1_000}
+      niece2: *child
+      aunt3: {age: 35, person_id: 1, is_tax_unit_head: true}
+      uncle3: *spouse
+      niece3: *child
+    marital_units:
+      a: {members: [aunt, uncle]}
+      b: {members: [aunt2, uncle2]}
+      c: {members: [aunt3, uncle3]}
+      d: {members: [niece]}
+      e: {members: [niece2]}
+      f: {members: [niece3]}
+    tax_units: &units
+      a: &first {members: [aunt, uncle, niece]}
+      b: &second {members: [aunt2, uncle2, niece2]}
+      c: &third {members: [aunt3, uncle3, niece3]}
+    spm_units: *units
+    households:
+      a: {<<: *first, state_code: IN}
+      b: {<<: *second, state_code: IN}
+      c: {<<: *third, state_code: IN}
+  output:
+    # FSSA 3050.10.00 and 3450.45.05. Neither uncle is a parent of the
+    # niece. Each child alone gets $248 - $0 = $248 ($2,976 a year).
+    # The third aunt receives aid, so $747 - $90 - $248 = $409 counts.
+    # The two-person grant is $409 - $409 = $0.
+    in_tanf_participating_size: [1, 1, 2]
+    in_tanf_unearned_income: [0.0000, 0.0000, 409.0000]
+    in_tanf: [248.0000, 248.0000, 0.0000]
