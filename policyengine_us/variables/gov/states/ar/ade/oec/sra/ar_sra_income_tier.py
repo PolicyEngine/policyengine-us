@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ar.ade.oec.sra.income.ar_sra_countable_income import (
+    group_smi,
+    within_smi_limit,
+)
 
 
 class ArSraIncomeTier(Enum):
@@ -25,13 +29,17 @@ class ar_sra_income_tier(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ar.ade.oec.sra
         monthly_income = spm_unit("ar_sra_countable_income", period)
-        # hhs_smi is YEAR-defined; bare period auto-divides annual → monthly.
-        monthly_smi = spm_unit("hhs_smi", period)
-        ratio = where(monthly_smi > 0, monthly_income / monthly_smi, np.inf)
+        monthly_smi = group_smi(spm_unit, period, parameters)
         return select(
             [
-                ratio <= p.rates.no_copay_smi_threshold,
-                ratio <= p.rates.partial_subsidy_smi_threshold,
+                (monthly_smi > 0)
+                & within_smi_limit(
+                    monthly_income, monthly_smi, p.rates.no_copay_smi_threshold
+                ),
+                (monthly_smi > 0)
+                & within_smi_limit(
+                    monthly_income, monthly_smi, p.rates.partial_subsidy_smi_threshold
+                ),
             ],
             [ArSraIncomeTier.LE_40, ArSraIncomeTier.GT_40_LE_60],
             default=ArSraIncomeTier.GT_60,

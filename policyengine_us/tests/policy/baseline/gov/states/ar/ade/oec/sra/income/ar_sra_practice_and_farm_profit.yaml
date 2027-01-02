@@ -920,7 +920,7 @@
       <<: *flagged_people
       mother: {<<: *marked_a, person_id: 4}
       toddler: {<<: *flagged_child, person_id: 5, parent_1_id: 4}
-      father: {<<: *farmer, person_id: 6, is_parent: true, farm_operations_income: 90_000}
+      father: {<<: *farmer, age: 35, person_id: 6, is_parent: true, farm_operations_income: 90_000}
     tax_units:
       family: {members: [parent, child]}
       other: {members: [relative]}
@@ -1124,3 +1124,275 @@
   # FSU §4.1. The joint return still identifies the spouse. His wages
   # of $105,000 / 12 exceed $64,459.92 / 12 even without a marital link.
   output: *above_limit
+
+- <<: *case
+  name: SRA group size above the two-person limit
+  input: &group_home
+    <<: *grown_daughter
+    people: &group_people
+      parent: &high_parent {<<: *adult, age: 30, person_id: 1, weekly_hours_worked: 40, employment_income: 54_000}
+      child: &group_child {<<: *grandchild, parent_2_id: 9}
+      relative: &grandmother {<<: *high_parent, age: 62, person_id: 3, employment_income: 45_000}
+  # State Plan §2.2. $54,000 > $90,280 x .68 x .85 = $52,181.84.
+  # Restoring wages gives $99,000 / 12 = $8,250 and no subsidy.
+  output: {ar_sra_countable_income: 8250.0000, ar_sra: 0.0000}
+
+- <<: *case
+  name: SRA group size below the two-person limit
+  input:
+    <<: *group_home
+    people:
+      <<: *group_people
+      parent: &low_parent {<<: *high_parent, employment_income: 52_181}
+  # $52,181 / 12 = $4,348.4167. $35 x 22 - 4% x $4,348.4167 = $596.0633.
+  output: {ar_sra_countable_income: 4348.4167, ar_sra: 596.0633}
+
+- <<: *case
+  name: SRA group size high income first
+  input: &two_groups
+    people: &two_budgets
+      <<: *group_people
+      mother: {<<: *low_parent, person_id: 4}
+      toddler: {<<: *group_child, person_id: 5, parent_1_id: 4}
+      father: {<<: *grandmother, person_id: 6}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [relative]}
+      third: {members: [mother, toddler]}
+      fourth: {members: [father]}
+    spm_units: {first: *three_budget, second: *second_budget}
+    households: {first: *first_home, second: *second_home}
+  # Only the second parent qualifies for $770 - .04 x $52,181 / 12.
+  output: {ar_sra: [0.0000, 596.0633]}
+
+- <<: *case
+  name: SRA group size low income first
+  input:
+    <<: *two_groups
+    people:
+      <<: *two_budgets
+      parent: *low_parent
+      mother: {<<: *high_parent, person_id: 4}
+  # Only the first parent qualifies for $770 - .04 x $52,181 / 12.
+  output: {ar_sra: [596.0633, 0.0000]}
+
+- <<: *case
+  name: SRA group size shared baby outside care
+  input: &siblings
+    <<: *paid_home
+    people: &sibling_people
+      a: {<<: *high_parent, employment_income: 24_000, ssi: 0}
+      b: {<<: *worker_b, age: 32, employment_income: 60_000}
+      c: {<<: *closed_c, age: 8}
+      d: &baby {<<: *older_d, age: 1, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+    tax_units: &mother_claims {a: {members: [a, c, d]}, b: *b_only}
+  # FSU §§4.1, 4.3. Both parents count. $84,000 / 12 = $7,000 > $76,738 / 12.
+  output: {ar_sra_countable_income: 7000.0000, ar_sra: 0.0000}
+
+- <<: *case
+  name: SRA group size unrelated baby outside care
+  input:
+    <<: *paid_home
+    people:
+      <<: *sibling_people
+      d: {<<: *baby, parent_1_id: 2, parent_2_id: 8}
+  # $24,000 / 12 = $2,000. School-age care pays $28 x 22 less
+  # min($5.60 x 22, .04 x $2,000) = $616 - $80 = $536.
+  output: {ar_sra_countable_income: 2000.0000, ar_sra: 536.0000, ar_sra_income_tier: LE_40}
+
+- <<: *case
+  name: SRA group size marked farmer a generation older
+  input: &marked_farm
+    <<: *open_home
+    people: &gap_people
+      a: {<<: *marked_a, age: 34}
+      b: &older_farmer {<<: *farm_b, age: 61, person_id: 2, is_parent: true, farm_operations_income: 96_000}
+      c: {<<: *attendee, pre_subsidy_childcare_expenses: 14_400}
+    tax_units: {a: *ac, b: *b_only}
+  # Unresolved grandparent. No wages and $0 copay, so $35 x 22 = $770.
+  output: {ar_sra: 770.0000}
+
+- <<: *case
+  name: SRA group size marked farmer close in age
+  input:
+    <<: *marked_farm
+    people: {<<: *gap_people, b: {<<: *older_farmer, age: 35}}
+  # FSU §4.3.6. $96,000 exceeds $64,459.92.
+  output: {ar_sra: 0.0000}
+
+# At gaps of 17, 18 and 19 years only the first farmer is inferred
+# to be a parent. $96,000 rules out aid, otherwise $35 x 22 = $770.
+- <<: *case
+  name: SRA group size gap of 17 years
+  input:
+    <<: *marked_farm
+    people: {<<: *gap_people, b: {<<: *older_farmer, age: 51}}
+  output: {ar_sra: 0.0000}
+
+- <<: *case
+  name: SRA group size gap of 18 years
+  input:
+    <<: *marked_farm
+    people: {<<: *gap_people, b: {<<: *older_farmer, age: 52}}
+  output: {ar_sra: 770.0000}
+
+- <<: *case
+  name: SRA group size gap of 19 years
+  input:
+    <<: *marked_farm
+    people: {<<: *gap_people, b: {<<: *older_farmer, age: 53}}
+  output: {ar_sra: 770.0000}
+
+- <<: *case
+  name: SRA group size second attendee without IDs
+  input: &two_attendees
+    <<: *paid_home
+    people: &both_attending
+      a: *student_parent
+      b: {<<: *worker_b, employment_income: 105_000}
+      c: *closed_c
+      d: &unlinked_school {<<: *billed_c, age: 8, person_id: 4}
+    tax_units: *mother_claims
+  # Possible father earns $105,000 / 12 = $8,750 > $76,738 / 12.
+  output: *above_limit
+
+- <<: *case
+  name: SRA group size second attendee with both IDs
+  input:
+    <<: *two_attendees
+    people:
+      <<: *both_attending
+      d: {<<: *unlinked_school, parent_1_id: 1, parent_2_id: 8}
+  # No copay at $0 income. ($35 + $28) x 22 = $1,386.
+  output: {ar_sra: 1386.0000}
+
+- <<: *case
+  name: SRA group size joint filer claims another child without IDs
+  input:
+    <<: *paid_home
+    people:
+      a: *student_parent
+      b: {<<: *farm_b, person_id: 2}
+      c: *closed_c
+      d: {<<: *older_d, age: 10, person_id: 4}
+    tax_units: *four_people
+  # FSU §4.3.6. $105,000 / 12 = $8,750 > $76,738 / 12.
+  output: *above_limit
+
+- <<: *case
+  name: SRA group size two-person copay
+  input:
+    <<: *group_home
+    people:
+      <<: *group_people
+      parent: {<<: *high_parent, employment_income: 28_000}
+      relative: {<<: *grandmother, employment_income: 18_000}
+  # $28,000 > .40 x $61,390.40. $35 x 22 - .04 x $28,000 / 12 = $676.6667.
+  output: {ar_sra: 676.6667}
+
+# Statewide schedule and State Plan §2.2. Two-person SMI is
+# $90,280 x .68 = $61,390.40. Each upper endpoint is inclusive.
+# 40% = $24,556.16.
+- <<: *case
+  name: SRA group size cent below 40 percent
+  input:
+    <<: *group_home
+    people: {<<: *group_people, parent: {<<: *high_parent, employment_income: 24_556.15}}
+  output: {ar_sra_income_tier: LE_40}
+
+- <<: *case
+  name: SRA group size at 40 percent
+  input:
+    <<: *group_home
+    people: {<<: *group_people, parent: {<<: *high_parent, employment_income: 24_556.16}}
+  output: {ar_sra_income_tier: LE_40}
+
+- <<: *case
+  name: SRA group size cent above 40 percent
+  input:
+    <<: *group_home
+    people: {<<: *group_people, parent: {<<: *high_parent, employment_income: 24_556.17}}
+  output: {ar_sra_income_tier: GT_40_LE_60}
+
+# 60% = $36,834.24.
+- <<: *case
+  name: SRA group size cent below 60 percent
+  input:
+    <<: *group_home
+    people: {<<: *group_people, parent: {<<: *high_parent, employment_income: 36_834.23}}
+  output: {ar_sra_income_tier: GT_40_LE_60}
+
+- <<: *case
+  name: SRA group size at 60 percent
+  input:
+    <<: *group_home
+    people: {<<: *group_people, parent: {<<: *high_parent, employment_income: 36_834.24}}
+  output: {ar_sra_income_tier: GT_40_LE_60}
+
+- <<: *case
+  name: SRA group size cent above 60 percent
+  input:
+    <<: *group_home
+    people: {<<: *group_people, parent: {<<: *high_parent, employment_income: 36_834.25}}
+  output: {ar_sra_income_tier: GT_60}
+
+# 85% = $52,181.84. Above this limit restore the $45,000 wages.
+- <<: *case
+  name: SRA group size cent below 85 percent
+  input:
+    <<: *group_home
+    people: {<<: *group_people, parent: {<<: *high_parent, employment_income: 52_181.83}}
+  output: {is_ar_sra_income_eligible: true}
+
+- <<: *case
+  name: SRA group size at 85 percent
+  input:
+    <<: *group_home
+    people: {<<: *group_people, parent: {<<: *high_parent, employment_income: 52_181.84}}
+  output: {is_ar_sra_income_eligible: true}
+
+- <<: *case
+  name: SRA group size cent above 85 percent
+  input:
+    <<: *group_home
+    people: {<<: *group_people, parent: {<<: *high_parent, employment_income: 52_181.85}}
+  output: {is_ar_sra_income_eligible: false}
+
+- <<: *case
+  name: SRA group size excludes the other adult and that adult's child
+  input:
+    <<: *paid_home
+    people:
+      <<: *sibling_people
+      a: {<<: *high_parent, employment_income: 28_000, ssi: 0}
+      d: {<<: *baby, parent_1_id: 2, parent_2_id: 8}
+  # $28,000 exceeds 40% for two ($24,556.16), but not three ($30,334.08).
+  output: {ar_sra_income_tier: GT_40_LE_60}
+
+# A shared minor brings in both parents ($84,000 / 12 = $7,000).
+# From age 18 the shared child alone no longer links the adults for
+# this purpose, leaving the attending child's parent ($24,000 / 12).
+- <<: *case
+  name: SRA group size shared child aged 17
+  input: &shared_teen
+    <<: *siblings
+    people: &teen_people
+      <<: *sibling_people
+      a: {<<: *high_parent, age: 42, employment_income: 24_000, ssi: 0}
+      b: {<<: *worker_b, age: 44, employment_income: 60_000}
+      d: {<<: *baby, age: 17}
+  output: {ar_sra_countable_income: 7000.0000}
+
+- <<: *case
+  name: SRA group size shared child aged 18
+  input:
+    <<: *shared_teen
+    people: {<<: *teen_people, d: {<<: *baby, age: 18}}
+  output: {ar_sra_countable_income: 2000.0000}
+
+- <<: *case
+  name: SRA group size shared child aged 19
+  input:
+    <<: *shared_teen
+    people: {<<: *teen_people, d: {<<: *baby, age: 19}}
+  output: {ar_sra_countable_income: 2000.0000}
