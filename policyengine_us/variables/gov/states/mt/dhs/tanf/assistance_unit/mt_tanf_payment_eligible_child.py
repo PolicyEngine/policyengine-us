@@ -16,7 +16,9 @@ def _is_unrelated_child(person, period, parameters, eligible_child):
     A parent at home can also bring a family of their own.
     """
     year = period.this_year
-    related = person("is_related_to_head_or_spouse", year)
+    related = person("is_related_to_head_or_spouse", year) | person(
+        "mt_tanf_related_child", year
+    )
     unrelated = eligible_child & ~related
     if not np.any(unrelated):
         return unrelated
@@ -108,8 +110,9 @@ class mt_tanf_payment_eligible_child(Variable):
     documentation = (
         "From July 2021, excluding a child marked unrelated to the head or "
         "spouse requires two distinct nonzero parent IDs for every eligible "
-        "child, including unpaid children. A stepparent ID in place of a "
-        "shared birth parent can still hide a half-sibling. Keep membership "
+        "child, including unpaid children. Use mt_tanf_related_child for "
+        "Montana relatives whom the IDs and federal entry miss, including "
+        "half-siblings, stepsiblings and first cousins. Keep membership "
         "when a related child identifies both resident parents in the unit "
         "or a married spouse who is not a tax unit head reports own children. "
         "Keep minors who qualify through pregnancy. Preserve the payment "
@@ -117,9 +120,10 @@ class mt_tanf_payment_eligible_child(Variable):
         "no eligible child of her own in the same unit. Either spouse can "
         "be under 18. Keep the children if an otherwise unrelated child has "
         "a nonzero amount in a checked Montana TANF source or underlying "
-        "input. This check includes minor parents and pregnant minors. "
+        "input. This check includes pregnant minors, and a minor parent "
+        "only if the model still treats her as an eligible child. "
         "It excludes children on SSI or in foster care. Changes to cash aid "
-        "can affect SNAP."
+        "can affect SNAP and heating assistance."
     )
     reference = (
         "https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.208",

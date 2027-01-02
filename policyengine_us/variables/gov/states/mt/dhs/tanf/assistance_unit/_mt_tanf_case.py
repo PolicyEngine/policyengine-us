@@ -383,6 +383,13 @@ def dependent_care(spm_unit, period, parameters, outside):
     person = spm_unit.members
     year = period.this_year
     child = person("mt_tanf_eligible_child", period)
+    unrelated = np.zeros_like(child)
+    if period.start >= instant("2021-07-01"):
+        unrelated = (
+            child
+            & person("mt_tanf_payment_eligible_requirements", period)
+            & ~person("mt_tanf_payment_eligible_child", period)
+        )
     adult = person("is_adult", year) & person("is_incapable_of_self_care", year)
     # No dependency requirement. Keep a spouse's costs whichever relative
     # joins, and everybody's costs when the whole household counts.
@@ -393,7 +400,9 @@ def dependent_care(spm_unit, period, parameters, outside):
     foster = child & person("is_in_foster_care", period)
     # A bill on the payer cannot be for an included adult if all are outside.
     all_out = spm_unit.any(excluded) & ~spm_unit.any(adult & ~excluded)
-    recipient = where(spm_unit.project(all_out), child & ~foster, ~excluded)
+    recipient = (
+        where(spm_unit.project(all_out), child & ~foster, ~excluded) & ~unrelated
+    )
     care = person("care_expenses", period)
     adult_cost = spm_unit.sum(recipient * care)
     child_cost = spm_unit("childcare_expenses", period)
@@ -411,20 +420,22 @@ def dependent_care(spm_unit, period, parameters, outside):
         )
         known &= ~spm_unit.any((~child & (bills > 0)) | (~child & ~adult & (care > 0)))
         individual = spm_unit.sum(
-            (child & ~foster) * min_(bills / MONTHS_IN_YEAR + care, p.amount)
+            (child & ~foster & ~unrelated)
+            * min_(bills / MONTHS_IN_YEAR + care, p.amount)
         )
         adults = adult & ~child & ~excluded
         individual += min_(spm_unit.sum(adults * care), p.amount * spm_unit.sum(adults))
     # Candidate: us-mt:tanf-care-costs-of-a-child-outside-the-case
     # A household total can be split evenly by the model. Only individual
-    # bills identify a foster child's share of what the family actually paid.
-    if foster.any() and not has_input_for_period(
+    # bills identify an excluded child's share of what the family paid.
+    unpaid = foster | unrelated
+    if unpaid.any() and not has_input_for_period(
         spm_unit.simulation, "childcare_expenses", year
     ):
-        share = spm_unit.sum(foster * bills) / where(total > 0, total, 1)
+        share = spm_unit.sum(unpaid * bills) / where(total > 0, total, 1)
         child_cost = where(itemized, child_cost * (1 - share), child_cost)
         child = child & ~(foster & spm_unit.project(itemized))
-    cap = p.amount * spm_unit.sum(child | (adult & ~excluded))
+    cap = p.amount * spm_unit.sum((child | (adult & ~excluded)) & ~unrelated)
     deduction = min_(child_cost + adult_cost, cap)
     if period.start < instant("2018-01-01"):
         return deduction

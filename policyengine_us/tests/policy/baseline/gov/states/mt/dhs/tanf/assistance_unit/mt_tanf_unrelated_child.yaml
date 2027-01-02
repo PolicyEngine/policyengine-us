@@ -901,3 +901,240 @@
     # Manuals 603-1 and 001 give 4 x ($425 - ($622.01 - $554)) =
     # $1,427.96. The combined case exceeds $622 and pays nothing.
     mt_tanf: 0.0000
+
+- name: A friend's child explicitly marked unrelated leaves the payment.
+  keywords: [montana_kin]
+  period: 2026
+  input: &single_home
+    people: &three_people
+      parent: &caretaker {age: 35, person_id: 1}
+      child: &own {age: 4, person_id: 2, parent_1_id: 1, parent_2_id: 20, is_tax_unit_dependent: true}
+      other: &friend
+        <<: &unspecified {age: 8, person_id: 3, parent_1_id: 30, parent_2_id: 40, is_tax_unit_dependent: true}
+        is_related_to_head_or_spouse: false
+    tax_units: &single_unit {unit: {members: [parent, child, other]}}
+    spm_units: *single_unit
+    households: {home: {members: [parent, child, other], state_code: MT}}
+  output:
+    # Manuals 201-1 and 001, only parent and own child, 12 x $575.
+    mt_tanf: 6_900.0000
+
+- name: A blank relationship keeps the default family membership.
+  keywords: [montana_kin]
+  period: 2026
+  input:
+    <<: *single_home
+    people: {<<: *three_people, other: *unspecified}
+  output:
+    # Manuals 201-1 and 001, three members, 12 x $725.
+    mt_tanf: 8_700.0000
+
+- name: An explicit federal relationship keeps the third member.
+  keywords: [montana_kin]
+  period: 2026
+  input:
+    <<: *single_home
+    people:
+      <<: *three_people
+      other: &kin {<<: *unspecified, is_related_to_head_or_spouse: true}
+  output:
+    # Manuals 201-1 and 001, three members, 12 x $725.
+    mt_tanf: 8_700.0000
+
+- name: A first cousin can count for Montana alone.
+  keywords: [montana_kin]
+  period: 2026
+  input:
+    <<: *single_home
+    people:
+      <<: *three_people
+      other: &cousin {<<: *friend, mt_tanf_related_child: true}
+  output:
+    # Manuals 201-1 and 001, three members, 12 x $725.
+    mt_tanf: 8_700.0000
+
+# Each pair uses manual 201-1 separately. TANF 001 gives 12 x $575
+# for the friend's home and 12 x $725 for the three-member home.
+- name: A blank relationship beside an unrelated child stays blank.
+  keywords: [montana_kin]
+  period: 2026
+  input: &two_homes
+    people: &both_families
+      parent: *caretaker
+      child: *own
+      other: *unspecified
+      second: {age: 35, person_id: 4}
+      own2: {<<: *own, person_id: 5, parent_1_id: 4, parent_2_id: 21}
+      other2: &friend2
+        <<: &unspecified2 {<<: *unspecified, person_id: 6, parent_1_id: 31, parent_2_id: 41}
+        is_related_to_head_or_spouse: false
+    tax_units: &two_units
+      first: {members: [parent, child, other]}
+      second_unit: {members: [second, own2, other2]}
+    spm_units: *two_units
+    households:
+      first: {members: [parent, child, other], state_code: MT}
+      second_home: {members: [second, own2, other2], state_code: MT}
+  output:
+    mt_tanf: [8_700.0000, 6_900.0000]
+
+- name: An unrelated child beside a blank relationship stays excluded.
+  keywords: [montana_kin]
+  period: 2026
+  input:
+    <<: *two_homes
+    people: {<<: *both_families, other: *friend, other2: *unspecified2}
+  output:
+    mt_tanf: [6_900.0000, 8_700.0000]
+
+- name: A federal relative beside an unrelated child stays included.
+  keywords: [montana_kin]
+  period: 2026
+  input:
+    <<: *two_homes
+    people: {<<: *both_families, other: *kin}
+  output:
+    mt_tanf: [8_700.0000, 6_900.0000]
+
+- name: An unrelated child beside a federal relative stays excluded.
+  keywords: [montana_kin]
+  period: 2026
+  input:
+    <<: *two_homes
+    people:
+      <<: *both_families
+      other: *friend
+      other2: {<<: *unspecified2, is_related_to_head_or_spouse: true}
+  output:
+    mt_tanf: [6_900.0000, 8_700.0000]
+
+- name: A Montana relative beside an unrelated child stays included.
+  keywords: [montana_kin]
+  period: 2026
+  input:
+    <<: *two_homes
+    people: {<<: *both_families, other: *cousin}
+  output:
+    mt_tanf: [8_700.0000, 6_900.0000]
+
+- name: An unrelated child beside a Montana relative stays excluded.
+  keywords: [montana_kin]
+  period: 2026
+  input:
+    <<: *two_homes
+    people:
+      <<: *both_families
+      other: *friend
+      other2: {<<: *friend2, mt_tanf_related_child: true}
+  output:
+    mt_tanf: [6_900.0000, 8_700.0000]
+
+- name: A Yellowstone family with a friend's child exceeds the two-person limit by a cent.
+  keywords: [montana_kin]
+  period: 2026
+  input: &yellowstone
+    <<: *single_home
+    people: &with_alimony
+      <<: *three_people
+      parent: {<<: *caretaker, alimony_income: 5_916.12}
+    spm_units:
+      unit: {members: [parent, child, other], heating_type: PROPANE, heating_expense: 1_800, snap: 0}
+    households:
+      home: {members: [parent, child, other], state_code: MT, county: YELLOWSTONE_COUNTY_MT, bedrooms: 2}
+  output:
+    # TANF 001, $5,916.12 / 12 = $493.01 > $493 for two.
+    mt_tanf: 0.0000
+    # LIHEAP 3.23 and Appendix A, $5,916.12 / $26,650 rounds to 22%.
+    # District 7, two-bedroom propane, $1,503 x 0.92 = $1,382.76.
+    mt_liheap: 1_383
+
+- name: A Yellowstone first cousin counts toward the three-person grant.
+  keywords: [montana_kin]
+  period: 2026
+  input:
+    <<: *yellowstone
+    people: {<<: *with_alimony, other: *cousin}
+  output:
+    # TANF 201-1 and 001, $493.01 < $622, 12 x ($725 - $493.01).
+    mt_tanf: 2_783.8800
+    # LIHEAP 3.11 and Appendix A, $8,700 / $26,650 rounds to 33%.
+    # The same $1,503 x 0.87 = $1,307.61 rounds to $1,308.
+    mt_liheap: 1_308
+
+- name: Two half-siblings identified only for Montana join the grant.
+  keywords: [montana_kin]
+  period: 2026
+  input:
+    people:
+      <<: *with_alimony
+      other: *cousin
+      sibling: {<<: *cousin, person_id: 4, parent_1_id: 50, parent_2_id: 60}
+    tax_units: &four_members {unit: {members: [parent, child, other, sibling]}}
+    spm_units: *four_members
+    households: {home: {members: [parent, child, other, sibling], state_code: MT}}
+  output:
+    # TANF 201-1 and 001, $493.01 < $750, 12 x ($875 - $493.01).
+    mt_tanf: 4_583.8800
+
+- name: Only the parent's own child qualifies for a care deduction.
+  keywords: [montana_kin]
+  period: 2026
+  input: &care_home
+    <<: *single_home
+    people: &with_care
+      parent: {<<: *caretaker, employment_income: 12_000}
+      child: {<<: *own, pre_subsidy_childcare_expenses: 2_400}
+      other: &other_bill {<<: *friend, pre_subsidy_childcare_expenses: 2_400}
+  output:
+    # Manual 602-1, ($1,000 - $200) x 75% = $600. One $200 bill.
+    # TANF 001, 12 x ($575 - ($600 - $200)) = $2,100.
+    mt_tanf_dependent_care_deduction: {2026-01: 200.0000}
+    mt_tanf: 2_100.0000
+
+- name: Both care bills count when the other child is a stepsibling.
+  keywords: [montana_kin]
+  period: 2026
+  input:
+    <<: *care_home
+    people:
+      <<: *with_care
+      other: {<<: *other_bill, parent_1_id: 22, parent_2_id: 23, mt_tanf_related_child: true}
+  output:
+    # Manuals 602-1 and 001, two $200 bills, 12 x ($725 - ($600 - $400)).
+    mt_tanf_dependent_care_deduction: {2026-01: 400.0000}
+    mt_tanf: 6_300.0000
+
+- name: The care limit for pooled bills drops when the child leaves in July 2021.
+  keywords: [montana_kin]
+  period: 2021
+  input:
+    <<: *single_home
+    spm_units:
+      unit: {members: [parent, child, other], spm_unit_pre_subsidy_childcare_expenses: 4_800}
+  output:
+    # Manuals 201-1 and 602-1. $400 a month capped at $200 per child.
+    mt_tanf_dependent_care_deduction: {2021-06: 400.0000, 2021-07: 200.0000, 2021-08: 200.0000}
+
+- name: An included child's bill a cent below the cap is deductible in full.
+  keywords: [montana_kin]
+  period: 2026
+  input:
+    <<: *care_home
+    people:
+      <<: *with_care
+      child: {<<: *own, pre_subsidy_childcare_expenses: 2_399.88}
+  output:
+    # Manual 602-1, min($2,399.88 / 12, $200).
+    mt_tanf_dependent_care_deduction: {2026-01: 199.9900}
+
+- name: An included child's bill a cent above the cap is limited to $200.
+  keywords: [montana_kin]
+  period: 2026
+  input:
+    <<: *care_home
+    people:
+      <<: *with_care
+      child: {<<: *own, pre_subsidy_childcare_expenses: 2_400.12}
+  output:
+    # Manual 602-1, min($2,400.12 / 12, $200).
+    mt_tanf_dependent_care_deduction: {2026-01: 200.0000}
