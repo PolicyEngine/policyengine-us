@@ -366,3 +366,49 @@
   # The same $100,000 exclusion applies. The renter gets the lesser
   # of half the $1,015 excess ($507.50) and the $375 senior maximum.
   output: *fraction_credit
+
+- name: Separate NY households keep their latest ownership answers in 2026
+  period: 2026
+  input:
+    people:
+      coowner:
+        <<: &senior {<<: *parent, age: 70, employment_income: 1_000, rent: 4_200}
+        medicaid_ltss_home_ownership_share_numerator: {2025-12: 2}
+        medicaid_ltss_home_ownership_share_denominator: {2025-12: 25}
+      child: *minor_owner
+      renter:
+        <<: *senior
+        medicaid_ltss_home_ownership_share: {2026-01: 0.1}
+        medicaid_ltss_home_ownership_share_numerator: {2026-01: 0}
+        medicaid_ltss_home_ownership_share_denominator: {2026-01: 1}
+        medicaid_ltss_home_market_value: {2026-01: 100_000}
+      former_owner:
+        <<: *senior
+        medicaid_ltss_home_ownership_share_numerator: {2025-11: 2}
+        medicaid_ltss_home_ownership_share_denominator: {2025-11: 25}
+        medicaid_ltss_home_ownership_share: {2025-12: 0}
+        medicaid_ltss_home_market_value: {2026-01: 100_000}
+      buyer:
+        <<: *senior
+        medicaid_ltss_home_ownership_share: {2026-02: 0.1}
+        medicaid_ltss_home_ownership_share_numerator: {2026-01: 0}
+        medicaid_ltss_home_ownership_share_denominator: {2026-01: 1}
+        medicaid_ltss_home_market_value: {2026-03: 100_000}
+    tax_units:
+      first: {members: [coowner, child], ny_real_property_tax_credit_same_home_shares: true}
+      second: {members: [renter]}
+      third: {members: [former_owner]}
+      fourth: {members: [buyer]}
+    households:
+      h1: {members: [coowner, child], state_code: NY}
+      h2: {members: [renter], state_code: NY}
+      h3: {members: [former_owner], state_code: NY}
+      h4: {members: [buyer], state_code: NY}
+  output:
+    # 606(e)(7)(C): the December 2/25 interest makes the child's
+    # $92,000 share count. It alone exceeds $85,000. The buyer owns
+    # part of a $100,000 home in March after the February purchase.
+    # Exact 0/1 overrides 0.1, and December's zero replaces November's
+    # share. Both renters get Table A's $375 since 25% x $4,200
+    # minus 3.5% x $1,000 = $1,015 > 0.
+    ny_real_property_tax_credit: [0.0000, 375.0000, 375.0000, 0.0000]

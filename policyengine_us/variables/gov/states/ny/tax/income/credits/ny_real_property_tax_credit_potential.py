@@ -140,14 +140,64 @@ class ny_real_property_tax_credit_potential(Variable):
             property_claimant & ((home_values > 0) | (assessed > 0) | (taxes > 0))
         )
         whole_home = 0
-        for month in period.get_subperiods(MONTH):
-            numerator = person("medicaid_ltss_home_ownership_share_numerator", month)
-            denominator = person(
-                "medicaid_ltss_home_ownership_share_denominator", month
+        share = "medicaid_ltss_home_ownership_share"
+        numerator_input = "medicaid_ltss_home_ownership_share_numerator"
+        denominator_input = "medicaid_ltss_home_ownership_share_denominator"
+        # Include prior entries, but test home values only during this year.
+        input_months = {
+            name: set(
+                person.get_holder(name).get_input_periods(
+                    branch_name=person.simulation.branch_name
+                )
             )
-            positive_fraction = (numerator > 0) & (numerator <= denominator)
-            decimal_share = person("medicaid_ltss_home_ownership_share", month)
-            owner = property_claimant & ((decimal_share > 0) | positive_fraction)
+            for name in (share, numerator_input, denominator_input)
+        }
+        entries = {
+            month
+            for months in input_months.values()
+            for month in months
+            if month.start <= period.stop
+        }
+        numerator, denominator, decimal_share = -1, 0, 0
+        use_fraction = False
+        for month in sorted(entries.union(period.get_subperiods(MONTH))):
+            if month in entries:
+                # Sparse inputs pad other people with defaults. Only an
+                # explicit entry replaces that person's last answer.
+                new_num = (month in input_months[numerator_input]) & (
+                    person(
+                        "medicaid_ltss_home_ownership_share_numerator_explicit_marker",
+                        month,
+                    )
+                    > 0
+                )
+                new_den = (month in input_months[denominator_input]) & (
+                    person(
+                        "medicaid_ltss_home_ownership_share_denominator_explicit_marker",
+                        month,
+                    )
+                    > 0
+                )
+                new_decimal = (month in input_months[share]) & (
+                    person("medicaid_ltss_home_ownership_share_explicit_marker", month)
+                    > 0
+                )
+                numerator = where(new_num, person(numerator_input, month), numerator)
+                denominator = where(
+                    new_den, person(denominator_input, month), denominator
+                )
+                decimal_share = where(new_decimal, person(share, month), decimal_share)
+                # A complete exact share, including zero, wins a same-month tie.
+                use_fraction = where(
+                    new_num | new_den,
+                    (numerator >= 0) & (denominator > 0),
+                    use_fraction & ~new_decimal,
+                )
+            if month.start < period.start:
+                continue
+            owner = property_claimant & where(
+                use_fraction, numerator > 0, decimal_share > 0
+            )
             filer_owns = filer_owns | tax_unit.any(owner)
             value = person("medicaid_ltss_home_market_value", month)
             whole_home = max_(whole_home, tax_unit.max(where(owner, value, 0)))
