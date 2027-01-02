@@ -1,8 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mt.dhs.tanf.assistance_unit._mt_tanf_case import (
+    income_excluded,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     group_member_indices,
-    linked_child_count,
+    identified_parent,
 )
 
 
@@ -23,7 +26,7 @@ def _is_unrelated_child(person, period, parameters, eligible_child):
     # A missing parent could connect half-siblings through an absent parent.
     incomplete = (first == 0) | (second == 0) | (first == second)
     paid = eligible_child & person("mt_tanf_payment_eligible_requirements", period)
-    unrelated = unrelated & ~unit.any(paid & incomplete)
+    unrelated = unrelated & ~unit.any(eligible_child & incomplete)
     if not np.any(unrelated):
         return unrelated
     resident_1, resident_2 = co_resident_parent_indices(person, year)
@@ -62,10 +65,11 @@ def _is_unrelated_child(person, period, parameters, eligible_child):
         if np.array_equal(previous, included):
             break
     unrelated = unrelated & ~included
-    is_parent = person("is_parent", year) | (linked_child_count(person, year) > 0)
-    # Preserve membership for children with income. The Montana income
-    # variables already filter by kinship, so check their inputs too.
+    is_parent = identified_parent(person, year)
     candidates = unrelated & ~is_parent & paid
+    # Immigration status can prevent payment while income still counts.
+    # Check underlying inputs too because some sources filter by kinship.
+    counted = unrelated & ~is_parent & ~income_excluded(person, period)
     sources = parameters(period).gov.states.mt.dhs.tanf.income.sources
     for source in (
         *sources.earned,
@@ -76,11 +80,12 @@ def _is_unrelated_child(person, period, parameters, eligible_child):
         "farm_rent_income",
         "survivor_benefits",
         "disability_benefits",
+        "military_retirement_income",
     ):
         unrelated = unrelated & (person(source, period) == 0)
     # Keeping one child's income but removing another child can put the
     # entire case over the smaller unit's income limit.
-    return candidates & ~unit.any(candidates & ~unrelated)
+    return candidates & ~unit.any(counted & ~unrelated)
 
 
 class mt_tanf_payment_eligible_child(Variable):
@@ -90,11 +95,14 @@ class mt_tanf_payment_eligible_child(Variable):
     label = "Eligible child for Montana Temporary Assistance for Needy Families (TANF) payment"
     documentation = (
         "From July 2021, excluding a child marked unrelated to the head or "
-        "spouse requires both parent IDs for every child in the payment. "
-        "Missing IDs preserve the original payment because half-siblings "
-        "may share an absent parent. The payment also stays unchanged if "
-        "both resident parents are identified, a second adult reports own "
-        "children or any child otherwise excluded has income."
+        "spouse requires two distinct nonzero parent IDs for every eligible "
+        "child, including unpaid children. A stepparent ID in place of a "
+        "shared birth parent can still hide a half-sibling. Keep membership "
+        "when a related child identifies both resident parents in the unit "
+        "or a married spouse who is not a tax unit head reports own children. "
+        "Also keep it when an otherwise unrelated nonparent child whose "
+        "income counts has a nonzero Montana TANF earned or unearned source "
+        "or checked underlying input. Changes to cash aid can affect SNAP."
     )
     reference = (
         "https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.208",

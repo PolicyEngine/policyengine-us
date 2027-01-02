@@ -1,4 +1,4 @@
-- name: An unrelated child without income is outside the filing unit.
+- name: Missing parent IDs keep a child marked unrelated in the filing unit.
   period: 2026
   input:
     people:
@@ -15,7 +15,7 @@
     mt_tanf_assistance_unit_size: {2026-01: 3}
     mt_tanf: 8_700.0000
 
-- name: Alimony reduces the two-person grant.
+- name: Alimony reduces the three-person grant when parent IDs are missing.
   period: 2026
   input:
     people:
@@ -32,7 +32,7 @@
     mt_tanf_assistance_unit_size: {2026-01: 3}
     mt_tanf: 7_800.0000
 
-- name: Alimony at the two-person income limit qualifies.
+- name: Alimony at the two-person limit leaves three people eligible.
   period: 2026
   input:
     people:
@@ -49,7 +49,7 @@
     mt_tanf_assistance_unit_size: {2026-01: 3}
     mt_tanf: 2_784.0000
 
-- name: One more dollar of annual alimony exceeds the two-person limit.
+- name: Three people still qualify one annual dollar above the two-person limit.
   period: 2026
   input:
     people:
@@ -66,7 +66,7 @@
     mt_tanf_assistance_unit_size: {2026-01: 3}
     mt_tanf: 2_783.0000
 
-- name: Earnings reduce the two-person grant after disregards.
+- name: Earnings reduce the three-person grant after disregards.
   period: 2026
   input:
     people:
@@ -83,7 +83,7 @@
     mt_tanf_assistance_unit_size: {2026-01: 3}
     mt_tanf: 5_100.0000
 
-- name: Both married parents and their own child count.
+- name: Missing parent IDs keep both children with the married couple.
   period: 2026
   input:
     people:
@@ -211,7 +211,7 @@
     mt_tanf_assistance_unit_size: {2026-01: 4}
     mt_tanf: 10_500.0000
 
-- name: The unrelated member exclusion starts in July 2021.
+- name: Missing parent IDs keep both children in June and July 2021.
   period: 2021
   input:
     people:
@@ -227,7 +227,7 @@
     # the parent and two possible siblings in July as well.
     mt_tanf_assistance_unit_size: {2021-06: 3, 2021-07: 3}
 
-- name: A pregnant woman with only an unrelated child qualifies for herself.
+- name: Missing parent IDs keep the child in the pregnant woman's payment.
   period: 2026
   input:
     people:
@@ -314,7 +314,7 @@
     mt_tanf_assistance_unit_size: {2026-01: 3}
     mt_tanf: 8_700.0000
 
-- name: Both parent IDs identify the unmarried parents and leave out the unrelated child.
+- name: Both unmarried parents and both children count when one child's parent IDs are missing.
   keywords: [membership]
   period: 2026
   input:
@@ -365,7 +365,7 @@
     mt_tanf_assistance_unit_size: {2026-01: [4, 3]}
     mt_tanf: [10_500.0000, 8_700.0000]
 
-- name: The first family's exclusion leaves the second family's sibling chain intact.
+- name: The first family keeps a possible sibling and the second keeps all linked siblings.
   keywords: [membership]
   period: 2026
   input:
@@ -411,7 +411,7 @@
     mt_tanf_assistance_unit_size: {2026-01: 3}
     mt_tanf: 6_900.0000
 
-- name: Only a zero source permits exclusion between a one-cent loss and a one-cent profit.
+- name: Missing parent IDs and peers with nonzero earnings keep the zero-income teen in the unit.
   keywords: [membership]
   period: 2026
   input:
@@ -509,3 +509,93 @@
     # children and their support from the third home for 12 x $575 instead.
     mt_tanf_assistance_unit_size: {2026-01: [2, 4, 4, 3]}
     mt_tanf: [6_900.0000, 3_035.8800, 3_035.8800, 2_783.8800]
+
+- name: Another household's parent entry leaves a teenage mother with her child.
+  keywords: [unrelated_members]
+  period: 2026
+  input:
+    people:
+      grandmother: {age: 45, person_id: 1, ssi: 1_200}
+      infant: {age: 1, person_id: 2, parent_1_id: 50, parent_2_id: 60, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true}
+      mother: {age: 16, person_id: 3, parent_1_id: 30, parent_2_id: 40, is_related_to_head_or_spouse: false, is_tax_unit_dependent: true, own_children_in_household: 1}
+      neighbor: {age: 35, person_id: 4, is_parent: false, ssi: 1_200}
+    tax_units: &homes
+      family: {members: [grandmother, infant, mother]}
+      single: {members: [neighbor]}
+    spm_units: *homes
+    households:
+      family: {members: [grandmother, infant, mother], state_code: MT}
+      single: {members: [neighbor], state_code: MT}
+  output:
+    # Manual 201-1 includes mother and infant. SSI excludes grandmother.
+    # TANF 001 pays 12 x $575 = $6,900. The neighbor also receives SSI
+    # and has no child, so has no paid members and no grant.
+    mt_tanf: [6_900.0000, 0.0000]
+    mt_tanf_assistance_unit_size: {2026-01: [2, 0]}
+
+- name: Support for an unpaid noncitizen child keeps the other child in the payment.
+  keywords: [unrelated_members]
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1}
+      child: {age: 5, person_id: 2, parent_1_id: 1, parent_2_id: 20, is_tax_unit_dependent: true}
+      unpaid: {age: 6, person_id: 3, parent_1_id: 30, parent_2_id: 40, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, immigration_status: UNDOCUMENTED, child_support_received: 5_916.12}
+      other: {age: 7, person_id: 4, parent_1_id: 50, parent_2_id: 60, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, immigration_status: CITIZEN}
+    tax_units: {unit: {members: [parent, child, unpaid, other]}}
+    spm_units: {unit: {members: [parent, child, unpaid, other]}}
+    households: {home: {members: [parent, child, unpaid, other], state_code: MT}}
+  output:
+    # Manual 201-1 leaves out both unrelated children and their income,
+    # giving 12 x $575 = $6,900. While support counts, retain TANF 001
+    # for three paid members, 12 x ($725 - $493.01) = $2,783.88.
+    mt_tanf: 2_783.8800
+
+- name: Military retirement entered as a total keeps the child in the payment.
+  keywords: [unrelated_members]
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1}
+      child: {age: 5, person_id: 2, parent_1_id: 1, parent_2_id: 20, is_tax_unit_dependent: true}
+      other: {age: 6, person_id: 3, parent_1_id: 30, parent_2_id: 40, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, military_retirement_income: 5_916.12}
+    tax_units: {unit: {members: [parent, child, other]}}
+    spm_units: {unit: {members: [parent, child, other]}}
+    households: {home: {members: [parent, child, other], state_code: MT}}
+  output:
+    # Manual 201-1 leaves out the unrelated child and income for
+    # 12 x $575 = $6,900. While retired pay counts, retain TANF 001
+    # for three, 12 x ($725 - $5,916.12 / 12) = $2,783.88.
+    mt_tanf: 2_783.8800
+
+- name: An SSI child's missing parent could connect a half-sibling.
+  keywords: [unrelated_members]
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 1, alimony_income: 4_380.12}
+      child: {age: 5, person_id: 2, parent_1_id: 1, parent_2_id: 0, is_tax_unit_dependent: true, ssi: 1_200}
+      other: {age: 6, person_id: 3, parent_1_id: 31, parent_2_id: 32, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units: {unit: {members: [parent, child, other]}}
+    spm_units: {unit: {members: [parent, child, other]}}
+    households: {home: {members: [parent, child, other], state_code: MT}}
+  output:
+    # Manual 201-1 includes the half-sibling. SSI leaves two paid members.
+    # TANF 001 gives 12 x ($575 - $4,380.12 / 12) = $2,519.88.
+    mt_tanf: 2_519.8800
+    mt_tanf_assistance_unit_size: {2026-01: 2}
+
+- name: Complete parent records allow exclusion starting in July 2021.
+  keywords: [unrelated_members]
+  period: 2021
+  input:
+    people:
+      parent: {age: 35, person_id: 1}
+      child: {age: 5, person_id: 2, parent_1_id: 1, parent_2_id: 20, is_tax_unit_dependent: true}
+      other: {age: 6, person_id: 3, parent_1_id: 30, parent_2_id: 40, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units: {unit: {members: [parent, child, other]}}
+    spm_units: {unit: {members: [parent, child, other]}}
+    households: {home: {members: [parent, child, other], state_code: MT}}
+  output:
+    # Manual 201-1 takes effect July 1. Three members minus one unrelated child.
+    mt_tanf_assistance_unit_size: {2021-06: 3, 2021-07: 2, 2021-08: 2}
