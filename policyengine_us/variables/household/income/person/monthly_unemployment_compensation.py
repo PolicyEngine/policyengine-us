@@ -11,7 +11,8 @@ class monthly_unemployment_compensation(Variable):
     default_value = -1
     label = "Unemployment compensation received in the month"
     documentation = (
-        "Only SNAP, SSI and Pennsylvania's cash aid use this entry so far. "
+        "SNAP, SSI, Pennsylvania's cash aid and Missouri Supplemental Nursing "
+        "Care use this entry. "
         "Enter all twelve months, with zero "
         "for a month without this pay. An incomplete year counts as missing "
         "(-1). Enter the year's total in unemployment_compensation too, "
