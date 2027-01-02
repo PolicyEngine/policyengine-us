@@ -226,7 +226,8 @@
     <<: *open
     people: {parent: *farm, child: *minor, other: {<<: *other, age: 18}}
   output:
-    ak_ccap_parent_in_eligible_activity: {2027-01: true}
+    # The inactive 18-year-old may still be the second parent. One of two works.
+    ak_ccap_parent_in_eligible_activity: {2027-01: false}
 
 - name: Fifteen years older reaches the parent inference gap
   period: 2027
@@ -362,3 +363,83 @@
   output:
     # 12,000 - 11,999.99 = 0.01 active gives 12 × (900 - 60). Negative remainder gives zero.
     ak_child_care_subsidies: [10_080.0000, 0.0000]
+
+- name: Activity evidence for two parents reporting the only child
+  period: 2027
+  input: &counts
+    <<: *open
+    people:
+      parent: &farmer {<<: *farm, age: 35, own_children_in_household: 1}
+      child: *minor
+      other: &dependent {<<: *other, age: 30, own_children_in_household: 1}
+  output:
+    ak_child_care_subsidies: 0.0000  # §4070-3 D requires both parents. Only one works.
+
+- name: Activity evidence when the dependent parent also works
+  period: 2027
+  input:
+    <<: *counts
+    people:
+      parent: *farmer
+      child: *minor
+      other: {<<: *dependent, weekly_hours_worked_before_lsr: 1}
+  output:
+    ak_child_care_subsidies: 10_120.0000  # Both work. 10 × (900 - 60) + 2 × (900 - 40).
+
+- name: Activity evidence with a possible nonstudent parent aged seventeen
+  period: 2027
+  input: &teen_home
+    <<: *open
+    people:
+      parent: *farm
+      child: *minor
+      other: &teen {<<: *other, age: 17, is_in_k12_school: false}
+  output:
+    ak_child_care_subsidies: 0.0000  # Possible second parent neither works nor studies, 12 × 0.
+
+- name: Activity evidence with a dependent relative and the same missing links
+  period: 2027
+  input: *teen_home
+  output:
+    ak_child_care_subsidies: 0.0000  # Unresolved. Naming an absent parent would give 12 × 840.
+
+- name: Activity evidence with a full-time student aged seventeen
+  period: 2027
+  input:
+    <<: *open
+    people: {parent: *farm, child: *minor, other: {<<: *teen, is_in_k12_school: true}}
+  output:
+    ak_child_care_subsidies: 10_120.0000  # Study qualifies. 10 × 840 + 2 × 860.
+
+- name: Activity evidence with a dependent aged sixteen
+  period: 2027
+  input:
+    <<: *open
+    people: {parent: *farm, child: *minor, other: {<<: *teen, age: 16}}
+  output:
+    ak_ccap_parent_in_eligible_activity: {2027-01: true}  # Only the farmer is required.
+
+- name: Activity evidence with a twelve-year gap below the possible young parent range
+  period: 2027
+  input:
+    <<: *open
+    people: {parent: *farm, child: {<<: *minor, age: 5}, other: *teen}
+  output:
+    ak_ccap_parent_in_eligible_activity: {2027-01: true}  # 17 - 5 = 12. Only the farmer is required.
+
+- name: Activity evidence when the counted child might be the farmer
+  period: 2027
+  input: &unclear
+    <<: *open
+    people:
+      parent: {<<: *farm, age: 23}
+      child: {<<: *minor, parent_1_id: 1}
+      other: {<<: *dependent, age: 39}
+  output:
+    ak_child_care_subsidies: 0.0000  # The inactive adult could be the child's second parent.
+
+- name: Activity evidence for a grandparent with the same unresolved count
+  period: 2027
+  input: *unclear
+  output:
+    ak_child_care_subsidies: 0.0000  # Linking the farmer to the grandparent would restore 12 × 840.

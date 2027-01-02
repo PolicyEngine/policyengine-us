@@ -24,6 +24,24 @@ class ak_ccap_parent_in_eligible_activity(Variable):
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
         settled, parents, _ = ccap_family(person, period, parameters)
         required = where(settled, parents, is_head_or_spouse)
+        # With one child and two adults each reporting that child, tax
+        # dependency does not exempt the second parent under §4070-3 D.
+        year = period.this_year
+        adult = person("is_adult", year)
+        counted = adult & (person("own_children_in_household", year) == 1)
+        unlinked = (
+            ~adult
+            & person("ak_ccap_child_eligible", period)
+            & (person("parent_1_id", year) == 0)
+            & (person("parent_2_id", year) == 0)
+        )
+        shared = (
+            (spm_unit.sum(counted) == 2)
+            & (spm_unit.sum(~adult) == 1)
+            & spm_unit.any(unlinked)
+            & (spm_unit("spm_unit_size", year) == 3)
+        )
+        required |= counted & spm_unit.project(shared)
         individually_eligible = ccap_parent_activity(person, period)
         n_parents = spm_unit.sum(required)
         n_failing_parents = spm_unit.sum(required & ~individually_eligible)

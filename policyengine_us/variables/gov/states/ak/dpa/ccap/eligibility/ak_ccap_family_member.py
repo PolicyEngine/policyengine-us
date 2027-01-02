@@ -53,15 +53,15 @@ def ccap_parent_activity(person, period):
 
 
 def possible_inactive_parent(person, period, inactive):
-    """Keep the prior activity result if an inactive adult could be a co-parent."""
+    """Keep the prior activity result if an inactive person could be a co-parent."""
     year = period.this_year
-    # A reported zero, unlike a blank filled with zero, rules out parenthood.
-    candidate = (
-        inactive
-        & person("is_adult", year)
-        & ~reported(person, "own_children_in_household", year)
-        & (person("own_children_in_household", year) == 0)
-    )
+    age = person("age", year)
+    own = person("own_children_in_household", year)
+    # An explicit zero or a count fully explained by links rules out
+    # another child. A spare count can refer to the child or to the farmer.
+    unknown = ~reported(person, "own_children_in_household", year) & (own == 0)
+    spare = own > linked_child_count(person, year)
+    candidate = inactive & (age >= 17) & (unknown | spare)
     if not np.any(candidate):
         return person.filled_array(False)
     first = person("parent_1_id", year)
@@ -69,7 +69,10 @@ def possible_inactive_parent(person, period, inactive):
     incomplete = person("ak_ccap_child_eligible", period) & (
         (first == 0) | (second == 0)
     )
-    age = person("age", year)
+    # The usual inference gap cannot rule out a 17- or 18-year-old
+    # co-parent of a four-year-old. This is a safeguard, not a parent link.
+    gap = where(age <= 18, 13, PARENT_AGE_GAP)
+    partly_named = (first != 0) | (second != 0)
     ids = person("person_id", year)
     unit = person.spm_unit.reference_entity.members_entity_id
     possible = person.filled_array(False)
@@ -79,7 +82,8 @@ def possible_inactive_parent(person, period, inactive):
             & (member >= 0)
             & (unit == unit[member])
             & incomplete[member]
-            & (age - age[member] >= PARENT_AGE_GAP)
+            & (unknown | partly_named[member])
+            & (age - age[member] >= gap)
             & ((ids == 0) | ((ids != first[member]) & (ids != second[member])))
         )
     return person.spm_unit.any(possible)

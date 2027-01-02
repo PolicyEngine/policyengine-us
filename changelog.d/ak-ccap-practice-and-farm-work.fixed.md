@@ -1,3 +1,5 @@
-Alaska child care assistance now counts positive practice, farm and active partnership or S corporation profits as work from January 2023, even without reported hours. A parent with $24,000 in practice profit and a $900 monthly Anchorage center bill can receive $9,840 a year instead of $0.
+From January 2023, Alaska child care assistance counts positive practice and farm profits as work when hours are blank. With $24,000 profit and a $900 monthly Anchorage center bill, that can mean $9,840 a year instead of $0. Reporting zero hours prevents profit alone from qualifying a parent.
 
-For the same bill in 2027, identifying all $24,000 of business distributions as passive reduces the award from $10,080 to $0. Omitting the passive amount can still give a nonworking owner $10,080. A farmer with an inactive adult who could be the other parent keeps the $0 award until the relationship is clear. If that adult is a relative instead, the family can miss $10,080.
+Without hours, partnership and S corporation owners need a passive income entry below positive net profit. Working owners who omit both entries or whose passive amount matches net profit can miss $7,440 to $10,080 a year. Reporting work hours resolves this.
+
+Both parents must qualify when two adults each report the home's only child, even if one is a tax dependent. If an inactive relative could be the other parent, including at age 17 or 18, the family can still miss $10,080 in 2027. Naming both parents, including an absent one, resolves the relationship.
