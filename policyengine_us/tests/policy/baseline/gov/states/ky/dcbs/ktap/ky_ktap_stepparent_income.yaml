@@ -377,3 +377,74 @@
   output:
     # At 21, $1,208 - $175 - $481 + $100 > $552. At 19 pay 12 x $248.60.
     ky_ktap: [0.0000, 2_983.2000]
+
+- name: Additional adult before a household reporting monthly age
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      child: &six {age: 6}
+      step: &college19 {<<: *student_step, employment_income_before_lsr: 9_048}
+      adult: &other_adult {age: 40}
+      parent2: *parent
+      child2: *six
+      step2: &monthly20
+        <<: *worker
+        age: 20
+        age_in_month:
+          2026-01: 20
+          2026-02: 20
+          2026-03: 20
+          2026-04: 20
+          2026-05: 20
+          2026-06: 20
+          2026-07: 20
+          2026-08: 20
+          2026-09: 20
+          2026-10: 20
+          2026-11: 20
+          2026-12: 20
+    marital_units:
+      couple: &parents {members: [parent, step]}
+      minor: &minor {members: [child]}
+      adult: &single_adult {members: [adult]}
+      couple2: &parents2 {members: [parent2, step2]}
+      minor2: &minor2 {members: [child2]}
+    tax_units:
+      family: *group
+      separate: &separate_adult {members: [adult]}
+      other: &other_family {members: [parent2, child2, step2]}
+    spm_units:
+      family: &four_people {members: [parent, child, step, adult]}
+      other: *other_family
+    households:
+      family: &ky_four {<<: *four_people, state_code: KY}
+      other: &ky_three {<<: *other_family, state_code: KY}
+  output:
+    # 921 KAR 2:016 Sections 5 and 9 exclude $754 at 19. Two members get 12 x $293.
+    # At 20, $1,208 - $175 - $481 = $552 meets need.
+    ky_ktap: [3_516.0000, 0.0000]
+
+- name: Additional adult after a household reporting monthly age
+  period: 2026
+  input:
+    people:
+      parent2: *parent
+      child2: *six
+      step2: *monthly20
+      parent: *parent
+      child: *six
+      step: *college19
+      adult: *other_adult
+    marital_units:
+      couple2: *parents2
+      minor2: *minor2
+      couple: *parents
+      minor: *minor
+      adult: *single_adult
+    tax_units: {other: *other_family, family: *group, separate: *separate_adult}
+    spm_units: {other: *other_family, family: *four_people}
+    households: {other: *ky_three, family: *ky_four}
+  output:
+    # $552 meets need at 20. Exclude student wages at 19 and pay 12 x $293.
+    ky_ktap: [0.0000, 3_516.0000]
