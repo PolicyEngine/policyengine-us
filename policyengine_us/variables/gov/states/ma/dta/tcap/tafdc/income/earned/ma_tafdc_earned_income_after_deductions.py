@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ma.dta.tcap.tafdc.income.earned.ma_tafdc_partially_disregarded_earned_income import (
+    gross_earnings,
+)
 from policyengine_us.variables.gov.states.ma.dta.tcap.tafdc.income.deductions.ma_tafdc_dependent_care_payer import (
     care_payers,
 )
@@ -29,7 +32,7 @@ class ma_tafdc_earned_income_after_deductions(Variable):
         in_unit = person("ma_tafdc_assistance_unit_member", period) & ~person(
             "ma_tafdc_excluded_from_teen_parent_unit", period
         )
-        gross_earned_income = person("ma_tcap_gross_earned_income", period)
+        gross_earned_income = gross_earnings(person, period, parameters)
         work_related_expense_deduction = person(
             "ma_tafdc_work_related_expense_deduction", period
         )

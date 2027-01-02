@@ -1,7 +1,20 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 from policyengine_us.variables.gov.states.ma.dta.tcap.tafdc.income.deductions.ma_tafdc_dependent_care_payer import (
     care_payers,
 )
+
+
+def gross_earnings(person, period, parameters):
+    name = "ma_tcap_gross_earned_income"
+    gross = person(name, period)
+    supplied = reported(person, name, period)
+    # A monthly override pads other families with zeros. Restore their
+    # ordinary TCAP sources without replacing an explicit zero.
+    if supplied.any():
+        sources = parameters(period).gov.states.ma.dta.tcap.gross_income.earned
+        return where(supplied, gross, add(person, period, sources))
+    return gross
 
 
 class ma_tafdc_partially_disregarded_earned_income(Variable):
@@ -24,7 +37,7 @@ class ma_tafdc_partially_disregarded_earned_income(Variable):
         )
         p = parameters(period).gov.states.ma.dta.tcap.tafdc.earned_income_disregard
 
-        gross_earned_income = person("ma_tcap_gross_earned_income", period)
+        gross_earned_income = gross_earnings(person, period, parameters)
         earned_income_after_work_related_deduction = max_(
             0, gross_earned_income - work_related_deduction
         )
