@@ -778,3 +778,90 @@
     people: {<<: *counts, child: {<<: *vacancy, parent_2_id: 99}}
   # An absent parent is outside MS 219, leaving 11 x $400.
   output: {nv_ccdp: [4400.0000, 0.0000]}
+
+- name: H10 - The idle parent shares the family but lives in a separate poverty unit
+  keywords: *dated
+  period: 2026
+  input: &same_family
+    <<: *across
+    families: {a: &four_people {members: [worker, teen, child, partner]}}
+  # MS 219 still requires the second parent's activity, 0 x $400.
+  output: {nv_ccdp: [0.0000, 0.0000]}
+
+- name: H11 - A January birthday has a prior December age on an open certificate
+  keywords: *dated
+  period: 2026
+  input: &january_certificate
+    <<: *same_family
+    people:
+      <<: *counts
+      child: &both_ids {<<: *vacancy, parent_2_id: 4}
+      partner: {<<: *idle_count, age: 18, monthly_age: {2025-12: 17}}
+    spm_units:
+      a:
+        <<: *family
+        nv_ccdp_in_certification_period: {
+          2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+          2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+          2026-09: true, 2026-10: true, 2026-11: true, 2026-12: false}
+      b: *other
+  # MS 210 and 211 protect age 17 until December renewal, 11 x $400.
+  output: {nv_ccdp: [4400.0000, 0.0000]}
+
+- name: H11 - The second parent has no prior December age on the same certificate
+  keywords: *dated
+  period: 2026
+  input:
+    <<: *january_certificate
+    people: {<<: *counts, child: *both_ids, partner: {<<: *idle_count, age: 18}}
+  # No evidence of minor status at certification, 0 x $400.
+  output: {nv_ccdp: [0.0000, 0.0000]}
+
+- name: H16 - Two minor parents omit school in an unlicensed home before a reporting neighbor
+  keywords: *dated
+  period: 2026
+  input: &school_pair
+    people:
+      worker: *no_license_worker
+      teen: *unspecified
+      child: *child
+      partner: &minor_partner {<<: *partner, age: 17}
+      adult: *worker
+      pupil: *teen
+      baby: *child
+      employed: *active
+    tax_units: *four
+    spm_units: {a: *four_people, c: *second, d: *last}
+    households: {h: *home, j: *next}
+  # MS 450.1 defaults both minors to school. Each home gets 12 x $600.
+  output: {nv_ccdp: [7200.0000, 7200.0000, 0.0000]}
+
+- name: H16 - The reporting neighbor comes before the minor parents with blank school
+  keywords: *dated
+  period: 2026
+  input:
+    <<: *school_pair
+    people: {<<: *reversed, worker: *no_license_worker, teen: *unspecified, partner: *minor_partner}
+    tax_units: *back
+    spm_units: {c: *second, d: *last, a: *four_people}
+    households: {j: *next, h: *home}
+  # Reversing the two homes preserves both 12 x $600 payments.
+  output: {nv_ccdp: [7200.0000, 0.0000, 7200.0000]}
+
+- name: H16 - A foster parent earning $36,000 omits school and turns 18 in July
+  keywords: *dated
+  period: 2026
+  input:
+    <<: *birthday
+    people:
+      <<: *birthday_people
+      teen:
+        <<: *unspecified
+        age: 18
+        employment_income: 36_000
+        monthly_age: {
+          2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17,
+          2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+  # MS 306.48 exempts wages through June. Then $36,000 / 12 exceeds
+  # the group limit, leaving 6 x $600 = $3,600.
+  output: {nv_ccdp: 3600.0000}

@@ -1,0 +1,1 @@
+Utah child care assistance now counts a minor's unearned income and assigns scheduled family charges through the month before age 18. A reported special-needs denial overrides the disability proxy. Nevada now checks a foster teenager's child's other resident parent when household child counts uniquely identify that parent across family records or marriages.
