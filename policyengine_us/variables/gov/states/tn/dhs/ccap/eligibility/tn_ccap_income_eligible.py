@@ -20,7 +20,9 @@ class tn_ccap_income_eligible(Variable):
         # New applicants use the 85% SMI limit. Enrolled families use the
         # enrolled limit at redetermination (85% SMI, or 100% SMI from
         # October 1, 2025 under Smart Steps Plus).
-        initial_limit = monthly_smi * p.initial
-        enrolled_limit = monthly_smi * p.enrolled
-        income_limit = where(enrolled, enrolled_limit, initial_limit)
-        return countable_income <= income_limit
+        income_limit = monthly_smi.astype(np.float64) * where(
+            enrolled, p.enrolled, p.initial
+        )
+        # Independently computed income and SMI can differ below a cent.
+        income_cents = np.rint(countable_income.astype(np.float64) * 100)
+        return income_cents <= np.rint(income_limit * 100)

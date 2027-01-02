@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_inco
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
+from policyengine_us.variables.gov.states.id.tax.income.subtractions.id_health_insurance_premiums_itemized_overlap import (
+    health_premiums_line_8,
+)
 
 
 class id_long_term_care_premiums_subtraction(Variable):
@@ -21,7 +24,18 @@ class id_long_term_care_premiums_subtraction(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        person = tax_unit.members
+        available, overlap = long_term_care_amounts(tax_unit, period, parameters)
+        # Line 13 is zero for filers taking the Idaho standard deduction.
+        itemizes = tax_unit("id_itemizes", period)
+        return available - where(itemizes, overlap, 0)
+
+
+def long_term_care_amounts(tax_unit, period, parameters):
+    """Form 39R line 11 less line 14, and the part lost if itemizing."""
+    person = tax_unit.members
+    # Line 11 includes the full premium, even above the federal age limit.
+    premiums = person("long_term_health_insurance_premiums", period)
+    if (premiums > 0).any():
         filer = not_(person("is_tax_unit_dependent", period))
         own_deduction = max_(
             0, person("self_employed_health_insurance_ald_person", period)
@@ -35,8 +49,6 @@ class id_long_term_care_premiums_subtraction(Variable):
         # Check whether Form 7206 also covers more than medical premiums.
         medical_premiums = person("self_employed_health_insurance_premiums", period)
         form_care = form_7206_line_14(person, period) - medical_premiums
-        # Line 11 includes the full premium, even above the federal age limit.
-        premiums = person("long_term_health_insurance_premiums", period)
         # Another return can leave a zero in place of a calculated amount.
         # Preserve explicit zeros and restore only missing entries.
         limits = parameters(period).gov.irs.deductions.itemized.medical
@@ -85,11 +97,32 @@ class id_long_term_care_premiums_subtraction(Variable):
 
         # Line 2 excludes premiums already deducted on line 14.
         schedule_a_care = max_(0, eligible - deducted_elsewhere)
-        # Line 12 is line 6 less line 8, the amount used for health insurance.
+        # An entered split cannot include more than remains after line 14.
+        # Keep the estimate for returns with no split, even in a mixed batch.
+        care_component = "itemized_medical_expenses_long_term_care_premiums"
+        supplied = reported(tax_unit, "itemized_medical_expenses", period) & reported(
+            tax_unit, care_component, period
+        )
+        if supplied.any():
+            schedule_a_care = where(
+                supplied,
+                min_(schedule_a_care, max_(0, tax_unit(care_component, period))),
+                schedule_a_care,
+            )
+        # Line 12 is line 6 less line 1 (Schedule A health premiums), floored at zero.
         medical = tax_unit("id_health_insurance_premiums_medical_deduction", period)
-        health = tax_unit("id_health_insurance_premiums_itemized_overlap", period)
-        # Line 13 is zero for filers taking the Idaho standard deduction.
-        itemizes = tax_unit("id_itemizes", period)
-        overlap = where(itemizes, min_(schedule_a_care, max_(0, medical - health)), 0)
-        # Line 15 flows to Form 39R, line 19.
-        return max_(0, paid - deducted_elsewhere - overlap)
+        health = health_premiums_line_8(tax_unit, period)
+        # Schedule A cannot hold health premiums that Schedule 1 deducted.
+        # Unless the return reports its exclusion, keep them off line 1.
+        filer_premiums = tax_unit_non_dep_sum(
+            "medical_expense_health_insurance_premiums", tax_unit, period
+        )
+        left = max_(0, filer_premiums - (deduction - filer_care))
+        capped = ~reported(
+            tax_unit, "itemized_medical_expenses_applied_exclusion", period
+        ) & (filer_premiums > 0)
+        health = where(capped, min_(health, left), health)
+        available = max_(0, paid - deducted_elsewhere)
+        overlap = min_(schedule_a_care, max_(0, medical - health))
+        return available, min_(available, overlap)
+    return 0, 0

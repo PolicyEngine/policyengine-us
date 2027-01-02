@@ -1,0 +1,532 @@
+- name: Missouri new applicant reports other premiums
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input: &home
+    people:
+      parent: &insured
+        age: &thirty {2026: 30}
+        immigration_status: &citizen {2026: CITIZEN}
+        weekly_hours_worked: *thirty
+        employment_income: &wages {2026: 34_500}
+        other_health_insurance_premiums: &premium {2026: 3_000}
+      child: &infant
+        age: {2026: 1}
+        immigration_status: *citizen
+        is_tax_unit_dependent: {2026: true}
+        childcare_hours_per_day: {2026: 8}
+        childcare_attending_days_per_month: {2026: 20}
+        mo_ccs_provider_type: LICENSED_CENTER
+        mo_ccs_continuing_provider: true
+    tax_units:
+      tax: {members: [parent, child]}
+    spm_units:
+      unit: &care {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: {2026: 30_000}}
+    households:
+      home: &howard {members: [parent, child], state_code: &mo {2026: MO}, county: {2026: HOWARD_COUNTY_MO}}
+  # (34,500 - 3,000) / 12 = 2,625. Below 2,644, pay (90 - 5) x 20.
+  output: &full
+    mo_ccs_adjusted_income: 2625.0000
+    mo_ccs: 1700.0000
+
+- name: Missouri new applicant reports premiums without Part B
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent:
+        <<: &worker {age: *thirty, immigration_status: *citizen, weekly_hours_worked: *thirty, employment_income: *wages}
+        health_insurance_premiums_without_medicare_part_b: *premium
+      child: *infant
+  # 2,875 - 250 = 2,625. The subsidy is 1,800 - 100.
+  output: *full
+
+- name: Missouri overlapping premiums count once
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent: {<<: *insured, health_insurance_premiums_without_medicare_part_b: *premium}
+      child: *infant
+  # 2,875 - max(3,000, 3,000) / 12 = 2,625. Pay 1,800 - 100.
+  output: *full
+
+- name: Missouri distinct payroll and other premiums both count
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent: {<<: *worker, pre_tax_health_insurance_premiums: {2026: 1_800}, other_health_insurance_premiums: {2026: 1_200}}
+      child: *infant
+  # 2,875 - 150 - 100 = 2,625. Pay 1,800 - 100.
+  output: *full
+
+- name: Missouri enrolled family returns to the full subsidy
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input: &enrolled
+    <<: *home
+    spm_units:
+      unit: &renew {<<: *care, mo_ccs_enrolled: true}
+  # 2,875 - 250 = 2,625. Pay 1,800 - 100 instead of 80% of 1,650.
+  output: *full
+
+- name: Missouri enrolled at the limit
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    <<: *enrolled
+    people: &limit
+      parent: &edge {<<: *insured, employment_income: {2026: 34_728}}
+      child: *infant
+  # (34,728 - 3,000) / 12 = 2,644. Pay 1,800 - 100.
+  output: &at_limit {mo_ccs_adjusted_income: 2644.0000, mo_ccs: 1700.0000}
+
+- name: Missouri enrolled one annual cent above the limit
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    <<: *enrolled
+    people:
+      parent: {<<: *edge, other_health_insurance_premiums: {2026: 2_999.99}}
+      child: *infant
+  # 31,728.01 / 12 exceeds 2,644. Pay 0.8 x (1,800 - 150).
+  output: {mo_ccs_adjusted_income: 2644.0008, mo_ccs: 1320.0000}
+
+- name: Missouri new applicant at the limit
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people: *limit
+  # 2,894 - 250 = 2,644. Pay 1,800 - 100.
+  output: *at_limit
+
+- name: Missouri new applicant one annual dollar above the limit
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      parent: {<<: *edge, other_health_insurance_premiums: {2026: 2_999}}
+      child: *infant
+  # 31,729 / 12 > 2,644 excludes a new applicant.
+  output: {mo_ccs_adjusted_income: 2644.0833, mo_ccs: 0.0000}
+
+- name: Missouri reported Part B and other premiums
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    <<: &adult {state_code: *mo, age: {2026: 67}, employment_income: {2026: 36_000}}
+    other_health_insurance_premiums: {2026: 1_200}
+    medicare_part_b_premiums_reported: {2026: 2_434.80}
+  # 3,000 - 100 - 202.90.
+  output: {mo_ccs_adjusted_income: 2697.1000}
+
+- name: Missouri senior without entered premiums
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input: *adult
+  # 36,000 / 12 with no reported payment.
+  output: {mo_ccs_adjusted_income: 3000.0000}
+
+- name: Missouri total replaces all parts
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    health_insurance_premiums: {2026: 2_400}
+    other_health_insurance_premiums: {2026: 9_000}
+    health_insurance_premiums_without_medicare_part_b: {2026: 9_000}
+    medicare_part_b_premiums_reported: {2026: 2_000}
+  # (36,000 - 2,400) / 12.
+  output: {mo_ccs_adjusted_income: 2800.0000}
+
+- name: Missouri negative other premium
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input: {<<: *adult, other_health_insurance_premiums: {2026: -600}}
+  # 3,000 - max(-50, 0).
+  output: {mo_ccs_adjusted_income: 3000.0000}
+
+- name: Missouri explicit zeros
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    <<: *adult
+    health_insurance_premiums: {2026: 0}
+    pre_tax_health_insurance_premiums: {2026: 0}
+    other_health_insurance_premiums: {2026: 0}
+    health_insurance_premiums_without_medicare_part_b: {2026: 0}
+    medicare_part_b_premiums_reported: {2026: 0}
+  # 36,000 / 12 - 0.
+  output: {mo_ccs_adjusted_income: 3000.0000}
+
+- name: Missouri income floor
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input: {<<: *adult, employment_income: {2026: 2_400}, other_health_insurance_premiums: *premium}
+  # max(200 - 250, 0).
+  output: {mo_ccs_adjusted_income: 0.0000}
+
+- name: Missouri one parent's total leaves the other parent's parts deductible
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: *thirty, employment_income: {2026: 36_000}, health_insurance_premiums: {2026: 2_400}}
+      second: {age: *thirty, other_health_insurance_premiums: {2026: 1_200}}
+    spm_units:
+      unit: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: *mo}
+  # 3,000 - 200 - 100.
+  output: {mo_ccs_adjusted_income: 2700.0000}
+
+- name: Missouri first full month after August 30, 2017
+  period: 2017
+  absolute_error_margin: 0.01
+  input: {state_code: MO, age: 30, employment_income: 36_000, other_health_insurance_premiums: 3_000}
+  # Keep 36,000 / 12 in August. Deduct 3,000 / 12 from September.
+  output:
+    mo_ccs_adjusted_income: {2017-08: 3000.0000, 2017-09: 2750.0000}
+
+- name: Missouri mixed families keep their own premiums and enrollment
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: *insured
+      aa: *infant
+      b: *worker
+      bb: *infant
+      c: *insured
+      cc: *infant
+      d: {<<: *worker, employment_income: {2026: 31_728}}
+      dd: *infant
+    tax_units:
+      ta: &ta {members: [a, aa]}
+      tb: &tb {members: [b, bb]}
+      tc: &tc {members: [c, cc]}
+      td: &td {members: [d, dd]}
+    spm_units:
+      sa: &sa {<<: *care, members: [a, aa]}
+      sb: &sb {<<: *care, members: [b, bb]}
+      sc: &sc {<<: *renew, members: [c, cc]}
+      sd: &sd {<<: *renew, members: [d, dd]}
+    households:
+      ha: &ha {<<: *howard, members: [a, aa]}
+      hb: &hb {<<: *howard, members: [b, bb]}
+      hc: &hc {<<: *howard, members: [c, cc]}
+      hd: &hd {<<: *howard, members: [d, dd]}
+  # A and C deduct 250 from 2,875. Only B exceeds 31,728 / 12.
+  # Each eligible family gets 1,800 - 100.
+  output:
+    mo_ccs_adjusted_income: [2625.0000, 2875.0000, 2625.0000, 2644.0000]
+    mo_ccs: [1700.0000, 0.0000, 1700.0000, 1700.0000]
+
+- name: Missouri mixed families in reverse order
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      d: {<<: *worker, employment_income: {2026: 31_728}}
+      dd: *infant
+      c: *insured
+      cc: *infant
+      b: *worker
+      bb: *infant
+      a: *insured
+      aa: *infant
+    tax_units: {td: *td, tc: *tc, tb: *tb, ta: *ta}
+    spm_units: {sd: *sd, sc: *sc, sb: *sb, sa: *sa}
+    households: {hd: *hd, hc: *hc, hb: *hb, ha: *ha}
+  # D has 31,728 / 12. C and A have 2,875 - 250. Only B loses the 1,800 - 100 grant.
+  output:
+    mo_ccs_adjusted_income: [2644.0000, 2625.0000, 2875.0000, 2625.0000]
+    mo_ccs: [1700.0000, 1700.0000, 0.0000, 1700.0000]
+
+- name: Orange County other premiums reduce wages counted and SNAP counts relief
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: &oc {state_code: CA, county_str: ORANGE_COUNTY_CA, age: 30, employment_income: 6_000}
+    other_health_insurance_premiums: 1_200
+  # 500 x 80% - 100 = 300. SNAP counts the 355 - 300 grant.
+  output: &grant
+    ca_oc_general_relief_countable_income_person: 300.0000
+    ca_oc_general_relief: 55.0000
+    snap_unearned_income: 55.0000
+
+- name: Orange County total alone
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: &total {<<: *oc, health_insurance_premiums: 1_200}
+  # 400 - 100 = 300. SNAP counts 355 - 300.
+  output: *grant
+
+- name: Orange County total overrides other premiums
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: {<<: *total, other_health_insurance_premiums: 1_200}
+  # Deduct 100 once from 400. SNAP counts 355 - 300.
+  output: *grant
+
+- name: Orange County premiums without Part B increase an existing grant
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: {<<: *oc, employment_income: 3_600, health_insurance_premiums_without_medicare_part_b: 1_200}
+  # 300 x 80% - 100 = 140. Grant = 355 - 140.
+  output:
+    ca_oc_general_relief_countable_income_person: 140.0000
+    ca_oc_general_relief: 215.0000
+
+- name: Orange County at the grant limit
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: {<<: *oc, other_health_insurance_premiums: 540}
+  # 400 - 540 / 12 = 355. No grant at equality.
+  output:
+    ca_oc_general_relief_countable_income_person: 355.0000
+    ca_oc_general_relief: 0.0000
+
+- name: Orange County one dollar below the grant limit
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: {<<: *oc, other_health_insurance_premiums: 552}
+  # 400 - 552 / 12 = 354. Grant = 355 - 354.
+  output:
+    ca_oc_general_relief_countable_income_person: 354.0000
+    ca_oc_general_relief: 1.0000
+
+- name: Orange County reported Part B reduces gross Social Security
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    in_oc: true
+    age: 30
+    ssi: 0
+    social_security: 6_000
+    medicare_part_b_premiums_reported: 2_434.80
+  # (6,000 - 2,434.80) / 12.
+  output: {ca_oc_general_relief_countable_income_person: 297.1000}
+
+- name: Orange County February 2022 manual start
+  period: 2022
+  absolute_error_margin: 0.01
+  input: {age: 30, in_oc: true, ssi: 0, rental_income: 6_000, other_health_insurance_premiums: 1_200}
+  # Keep 6,000 / 12 in January. Deduct 1,200 / 12 from February.
+  output:
+    ca_oc_general_relief_countable_income_person: {2022-01: 500.0000, 2022-02: 400.0000}
+
+- name: North Dakota other premiums move a pension into the 65 percent band
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &gas
+    state_code: ND
+    age: 40
+    ssi: 0
+    heating_type: NATURAL_GAS
+    gas_expense: 2_000
+    nd_tanf: 0
+    pension_income: 35_040
+    other_health_insurance_premiums: 3_000
+  # 35,040 - 3,000 <= 33,786. Pay 65% of 2,000.
+  output: &gas_award {nd_liheap_countable_income: 32040.0000, nd_liheap: 1300.0000}
+
+- name: North Dakota other premiums establish eligibility
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *gas, pension_income: 42_000}
+  # 42,000 - 3,000 <= 40,530. Pay 45% of 2,000.
+  output: {nd_liheap_countable_income: 39000.0000, nd_liheap: 900.0000}
+
+- name: North Dakota at the upper edge of the 65 percent band
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *gas, other_health_insurance_premiums: 1_254}
+  # 35,040 - 1,254 = 33,786. Pay 65% of 2,000.
+  output: {nd_liheap_countable_income: 33786.0000, nd_liheap: 1300.0000}
+
+- name: North Dakota one dollar into the 45 percent band
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *gas, other_health_insurance_premiums: 1_253}
+  # 35,040 - 1,253 = 33,787. Pay 45% of 2,000.
+  output: {nd_liheap_countable_income: 33787.0000, nd_liheap: 900.0000}
+
+- name: North Dakota other premiums already included
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *gas, health_insurance_premiums_without_medicare_part_b: 3_000}
+  # 35,040 - max(3,000, 3,000) = 32,040. Pay 65% of 2,000.
+  output: *gas_award
+
+- name: North Dakota total overrides other premiums
+  period: 2026
+  absolute_error_margin: 0.01
+  input: {<<: *gas, health_insurance_premiums: 1_200}
+  # 35,040 - 1,200 > 33,786. Pay 45% of 2,000.
+  output: {nd_liheap_countable_income: 33840.0000, nd_liheap: 900.0000}
+
+- name: North Dakota before the first full year of the revised manual
+  period: 2025
+  absolute_error_margin: 0.01
+  input: *gas
+  # Preserve the earlier calculation of 35,040 - 0.
+  output: {nd_liheap_countable_income: 35040.0000}
+
+# A's entered income stores zero for the families without an entry. They keep
+# their own wages. A and B have (40,800 - 2,400) / 12 = 3,200 > 2,644.
+# C has 2,894 - 250 = 2,644 and gets 1,800 - 100. D has 31,729 / 12 > 2,644.
+- name: Missouri income limit beside a family that enters its monthly income
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &over {<<: *worker, employment_income: {2026: 40_800}, other_health_insurance_premiums: {2026: 2_400}}
+      aa: *infant
+      b: *over
+      bb: *infant
+      c: *edge
+      cc: *infant
+      d: &above {<<: *edge, other_health_insurance_premiums: {2026: 2_999}}
+      dd: *infant
+    tax_units: {ta: *ta, tb: *tb, tc: *tc, td: *td}
+    spm_units:
+      sa: &entered {<<: *care, members: [a, aa], mo_ccs_countable_income: 3_400}
+      sb: *sb
+      sc: &new_c {<<: *care, members: [c, cc]}
+      sd: &new_d {<<: *care, members: [d, dd]}
+    households: {ha: *ha, hb: *hb, hc: *hc, hd: *hd}
+  output:
+    mo_ccs_income_eligible: [false, false, true, false]
+    mo_ccs: [0.0000, 0.0000, 1700.0000, 0.0000]
+
+- name: The same four Missouri families in reverse order
+  period: 2026-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      d: *above
+      dd: *infant
+      c: *edge
+      cc: *infant
+      b: *over
+      bb: *infant
+      a: *over
+      aa: *infant
+    tax_units: {td: *td, tc: *tc, tb: *tb, ta: *ta}
+    spm_units: {sd: *new_d, sc: *new_c, sb: *sb, sa: *entered}
+    households: {hd: *hd, hc: *hc, hb: *hb, ha: *ha}
+  # The same sums: D 2,644.0833, C 2,644, B and A 3,200.
+  output:
+    mo_ccs_income_eligible: [false, true, false, false]
+    mo_ccs: [0.0000, 1700.0000, 0.0000, 0.0000]
+
+- name: Missouri two families enter their monthly income for different months
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: *over
+      aa: *infant
+      b: *over
+      bb: *infant
+    tax_units: {ta: *ta, tb: *tb}
+    spm_units:
+      sa: {<<: *care, members: [a, aa], mo_ccs_countable_income: {2026-05: 3_400}}
+      sb: {<<: *care, members: [b, bb], mo_ccs_countable_income: {2026-06: 3_400}}
+    households: {ha: *ha, hb: *hb}
+  # Entered or not, each has 3,400 - 200 = 3,200 > 2,644 in both months.
+  output:
+    mo_ccs: {2026-05: [0.0000, 0.0000], 2026-06: [0.0000, 0.0000]}
+
+- name: California deducts other health insurance premiums
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    county: FRESNO_COUNTY_CA
+    age: 40
+    is_citizen_or_legal_immigrant: true
+    ssi: 0
+    employment_income: 41_160
+    heating_type: WOOD
+    ca_liheap_approved_wood_delivery_cost: 960
+    snap: 0
+    tanf: 0
+    ca_state_supplement: 0
+    other_health_insurance_premiums: 1_440
+  # The guide deducts health insurance premiums: 41,160 - 1,440 = 39,720.
+  # It leaves out dental, vision and long-term care premiums, which this
+  # entry can't tell apart.
+  output: {ca_liheap_countable_income: 39720.0000}
+
+# Section 20.4.b(1) leaves out "recipients of another type of public assistance
+# (SSI/SSP ...)". 12,600 / 12 - 20 = 1,030 is above the federal SSI rate of 994
+# but below California's combined rate, so this person gets only the supplement.
+- name: Orange County leaves out a senior who gets only the state supplement
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: &senior
+    state_code: CA
+    county: ORANGE_COUNTY_CA
+    age: 70
+    social_security: 12_600
+    other_health_insurance_premiums: 9_000
+  # After premiums, 1,050 - 750 = 300 would be below the 355 grant.
+  output:
+    ca_oc_general_relief_receives_other_cash_assistance: true
+    ca_oc_general_relief: 0.0000
+
+- name: Orange County pays a senior who enters no state supplement
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: {<<: *senior, ca_state_supplement: 0}
+  # 355 - (1,050 - 750) = 55.
+  output:
+    ca_oc_general_relief_receives_other_cash_assistance: false
+    ca_oc_general_relief: 55.0000
+
+- name: Orange County keeps both seniors apart
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &retired {age: 70, social_security: 12_600, other_health_insurance_premiums: 9_000}
+      b: *retired
+    tax_units: {ta: {members: [a]}, tb: {members: [b]}}
+    spm_units: {sa: {members: [a]}, sb: {members: [b], ca_state_supplement: 0}}
+    households:
+      ha: &orange {members: [a], state_code: CA, county: ORANGE_COUNTY_CA}
+      hb: {<<: *orange, members: [b]}
+  # B's zero isn't A's answer. Only B gets 355 - 300.
+  output: {ca_oc_general_relief: [0.0000, 55.0000]}
+
+- name: Orange County keeps both seniors apart in reverse order
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people: {b: *retired, a: *retired}
+    tax_units: {tb: {members: [b]}, ta: {members: [a]}}
+    spm_units: {sb: {members: [b], ca_state_supplement: 0}, sa: {members: [a]}}
+    households: {hb: {<<: *orange, members: [b]}, ha: *orange}
+  output: {ca_oc_general_relief: [55.0000, 0.0000]}
+
+- name: Orange County leaves out only the person who gets the supplement
+  period: 2026-01
+  input:
+    people:
+      a: *retired
+      # Two people in one unit, so people and units differ in number.
+      roommate: {age: 30}
+      b: *retired
+    tax_units: {ta: {members: [a]}, tr: {members: [roommate]}, tb: {members: [b]}}
+    spm_units: {sa: {members: [a, roommate]}, sb: {members: [b], ca_state_supplement: 0}}
+    households:
+      ha: {<<: *orange, members: [a, roommate]}
+      hb: {<<: *orange, members: [b]}
+  output: {ca_oc_general_relief_receives_other_cash_assistance: [true, false, false]}

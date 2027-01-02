@@ -5,6 +5,34 @@ from policyengine_us.tools.ltss_inputs import (
 from policyengine_us.tools.ltss_mn_inputs import ltss_is_hospital_inpatient_at
 
 
+def state_home_equity_limit(state, p, *, annual=False, by_fips=False):
+    """Non-agricultural limit at the date of the supplied parameters."""
+    maximum = float(p.home_equity.limit)
+    # np.minimum keeps a missing (NaN) maximum, so the test fails closed.
+    floor = np.minimum(float(p.home_equity.minimum_limit), maximum)
+    # TX MEPD Appendix XXXI and DE DSSM 20320.7.B/E use the federal floor.
+    # Keep the annual maximum outside the confirmed elections. The monthly
+    # LTSS screen retains its existing treatment of other jurisdictions.
+    if by_fips:
+        use_floor = (state == 48) | (state == 10)
+        wyoming = state == 56
+    else:
+        states = state.possible_values
+        wyoming = state == states.WY
+        if annual:
+            use_floor = (state == states.TX) | (state == states.DE)
+        else:
+            use_floor = ~(
+                (state == states.WA) | (state == states.NJ) | (state == states.CO)
+            )
+    # SPA WY-26-0004 raises Wyoming's election on July 1, 2026.
+    return np.where(
+        wyoming,
+        np.minimum(float(p.financial.wy.home_equity.limit), maximum),
+        np.where(use_floor, floor, maximum),
+    )
+
+
 class medicaid_ltss_home_equity_eligible(Variable):
     value_type = bool
     entity = Person
@@ -96,10 +124,9 @@ class medicaid_ltss_home_equity_eligible(Variable):
         "regardless of the equity amount or ownership share. The "
         "agricultural-land limit in the separate annual "
         "is_medicaid_long_term_care_home_equity_eligible chassis is not "
-        "modeled here; that chassis applies the federal maximum in every "
-        "state, so it passes Texas, Delaware, or Florida equity between "
-        "the federal minimum and maximum that this screen bars (follow-up: "
-        "PolicyEngine/policyengine-us#9895). Because PolicyEngine Core "
+        "modeled here. From 2026 the annual screen uses January elections "
+        "for Texas, Delaware and Wyoming and the maximum elsewhere. "
+        "Because PolicyEngine Core "
         "stores currency inputs in float32 (ULP $0.0625 at $752,000), "
         "cent recovery applies only below $131,072 where cents are "
         "injective in float32; home values above $131,072 should be "
@@ -166,9 +193,6 @@ class medicaid_ltss_home_equity_eligible(Variable):
                 "nm_medicaid_ltss_grandfathered_pre_march_2018_home_equity", period
             )
         )
-        elects_federal_maximum = (
-            (state == states.WA) | (state == states.NJ) | (state == states.CO)
-        )
         federal_floor_limit = min_(p.home_equity.minimum_limit, p.home_equity.limit)
         # 42 U.S.C. § 1396p(f)(1)(B)-(C) & P.L. 119-21: New Mexico's fixed
         # $858,000 grandfathered pre-March 2018 limit (SPA NM-18-0001) cannot
@@ -177,22 +201,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
             p.financial.nm.home_equity.grandfathered_pre_march_2018_limit,
             federal_floor_limit,
         )
-        # CMS-approved SPA WY-26-0004 (approved June 12, 2026) increases
-        # Wyoming's home equity limit from the federal CPI-indexed floor
-        # ($752,000 Jan-Jun 2026) to $1,000,000 effective July 1, 2026.
-        wy_limit = min_(p.financial.wy.home_equity.limit, p.home_equity.limit)
-        wy_limit64 = min(
-            float(p.financial.wy.home_equity.limit), float(p.home_equity.limit)
-        )
-        base_home_equity_limit = where(
-            state == states.WY,
-            wy_limit,
-            where(
-                elects_federal_maximum,
-                p.home_equity.limit,
-                federal_floor_limit,
-            ),
-        )
+        base_home_equity_limit = state_home_equity_limit(state, p)
         home_equity_limit = where(
             nm_grandfathered,
             nm_grandfathered_limit,
@@ -207,15 +216,7 @@ class medicaid_ltss_home_equity_eligible(Variable):
                 float(p.financial.nm.home_equity.grandfathered_pre_march_2018_limit),
                 federal_floor_limit64,
             ),
-            np.where(
-                state == states.WY,
-                wy_limit64,
-                np.where(
-                    elects_federal_maximum,
-                    float(p.home_equity.limit),
-                    federal_floor_limit64,
-                ),
-            ),
+            base_home_equity_limit,
         )
         home_market_value = person("medicaid_ltss_home_market_value", period)
         va_tax_assessed = person("va_medicaid_ltss_home_tax_assessed_value", period)

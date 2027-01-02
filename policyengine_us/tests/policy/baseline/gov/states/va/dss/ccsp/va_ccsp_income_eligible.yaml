@@ -512,3 +512,186 @@
     va_ccsp_income_eligible:
       2026-01: true
       2026-02: false
+
+- name: Other caretakers meet the three-person guideline through equality.
+  period: 2025
+  input:
+    people:
+      below: &aunt {age: 35, weekly_hours_worked_before_lsr: 40, immigration_status: CITIZEN, va_ccsp_family_role: OTHER_CARETAKER, employment_income: 66_624.99}
+      below0: &aunt_care {is_tax_unit_dependent: true, immigration_status: CITIZEN, childcare_hours_per_day: 5, childcare_attending_days_per_month: 20, age: 8}
+      below1: &aunt_other {<<: *aunt_care, age: 10, childcare_attending_days_per_month: 0}
+      equal: {<<: *aunt, employment_income: 66_625}
+      equal0: {<<: *aunt_care}
+      equal1: *aunt_other
+      above: {<<: *aunt, employment_income: 66_625.01}
+      above0: {<<: *aunt_care}
+      above1: *aunt_other
+    tax_units:
+      below_unit: {members: [below, below0, below1]}
+      equal_unit: {members: [equal, equal0, equal1]}
+      above_unit: {members: [above, above0, above1]}
+    spm_units:
+      below_unit: {members: [below, below0, below1], spm_unit_pre_subsidy_childcare_expenses: 5_760, va_ccsp_income_test_waived: false}
+      equal_unit: {members: [equal, equal0, equal1], spm_unit_pre_subsidy_childcare_expenses: 5_760, va_ccsp_income_test_waived: false}
+      above_unit: {members: [above, above0, above1], spm_unit_pre_subsidy_childcare_expenses: 5_760, va_ccsp_income_test_waived: false}
+    households:
+      below_unit: {members: [below, below0, below1], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      equal_unit: {members: [equal, equal0, equal1], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      above_unit: {members: [above, above0, above1], state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    # $26,650 x 2.5 = $66,625. Pay 6 x (480 - 120) + 6 x (480 - 225).
+    va_ccsp: [3_690, 3_690, 0]
+
+- name: Nine-person caretaker families straddle the September median ceiling.
+  period: 2024
+  input:
+    people:
+      lower: &large_aunt {age: 35, weekly_hours_worked_before_lsr: 40, immigration_status: CITIZEN, va_ccsp_family_role: OTHER_CARETAKER, employment_income: 50_000, self_employment_income: 50_000, interest_income: 45_174.30}
+      lower0: &large_aunt_care {is_tax_unit_dependent: true, immigration_status: CITIZEN, childcare_hours_per_day: 5, childcare_attending_days_per_month: 20, age: 8}
+      lower1: &large_aunt_other {<<: *large_aunt_care, age: 10, childcare_attending_days_per_month: 0}
+      lower2: *large_aunt_other
+      lower3: *large_aunt_other
+      lower4: *large_aunt_other
+      lower5: *large_aunt_other
+      lower6: *large_aunt_other
+      lower7: *large_aunt_other
+      higher: {<<: *large_aunt, employment_income: 50_000, interest_income: 45_174.31}
+      higher0: {<<: *large_aunt_care}
+      higher1: *large_aunt_other
+      higher2: *large_aunt_other
+      higher3: *large_aunt_other
+      higher4: *large_aunt_other
+      higher5: *large_aunt_other
+      higher6: *large_aunt_other
+      higher7: *large_aunt_other
+    tax_units:
+      lower_unit: {members: [lower, lower0, lower1, lower2, lower3, lower4, lower5, lower6, lower7]}
+      higher_unit: {members: [higher, higher0, higher1, higher2, higher3, higher4, higher5, higher6, higher7]}
+    spm_units:
+      lower_unit: {members: [lower, lower0, lower1, lower2, lower3, lower4, lower5, lower6, lower7], spm_unit_pre_subsidy_childcare_expenses: 5_760, va_ccsp_income_test_waived: false}
+      higher_unit: {members: [higher, higher0, higher1, higher2, higher3, higher4, higher5, higher6, higher7], spm_unit_pre_subsidy_childcare_expenses: 5_760, va_ccsp_income_test_waived: false}
+    households:
+      lower_unit: {members: [lower, lower0, lower1, lower2, lower3, lower4, lower5, lower6, lower7], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      higher_unit: {members: [higher, higher0, higher1, higher2, higher3, higher4, higher5, higher6, higher7], state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    # $121,130 x 1.41 x 85% = $145,174.305 through September.
+    # October's $134,005 x 1.41 x 85% exceeds $58,100 x 2.5.
+    # Pay (480 - 120) for twelve or three months.
+    va_ccsp: [4_320, 1_080]
+    va_ccsp_income_eligible:
+      2024-09: [true, false]
+      2024-10: [true, true]
+
+- name: Monthly overrides apply only to the named caretaker family.
+  period: 2025
+  input:
+    people:
+      high: &direct {age: 35, weekly_hours_worked_before_lsr: 40, immigration_status: CITIZEN, va_ccsp_family_role: OTHER_CARETAKER, employment_income: 70_000}
+      high0: &direct_care {is_tax_unit_dependent: true, immigration_status: CITIZEN, childcare_hours_per_day: 5, childcare_attending_days_per_month: 20, age: 8}
+      high1: &direct_other {<<: *direct_care, age: 10, childcare_attending_days_per_month: 0}
+      zero: {<<: *direct, employment_income: 70_000}
+      zero0: {<<: *direct_care}
+      zero1: *direct_other
+      low: {<<: *direct, employment_income: 60_000}
+      low0: {<<: *direct_care}
+      low1: *direct_other
+      normal: {<<: *direct, employment_income: 60_000}
+      normal0: {<<: *direct_care}
+      normal1: *direct_other
+    tax_units:
+      high_unit: {members: [high, high0, high1]}
+      zero_unit: {members: [zero, zero0, zero1]}
+      low_unit: {members: [low, low0, low1]}
+      normal_unit: {members: [normal, normal0, normal1]}
+    spm_units:
+      high_unit: {members: [high, high0, high1], spm_unit_pre_subsidy_childcare_expenses: 5_760, va_ccsp_income_test_waived: false}
+      zero_unit: {members: [zero, zero0, zero1], spm_unit_pre_subsidy_childcare_expenses: 5_760, va_ccsp_income_test_waived: false, va_ccsp_countable_income: {2025-01: 0}}
+      low_unit: {members: [low, low0, low1], spm_unit_pre_subsidy_childcare_expenses: 5_760, va_ccsp_income_test_waived: false, va_ccsp_smi: {2025-01: 5_000}}
+      normal_unit: {members: [normal, normal0, normal1], spm_unit_pre_subsidy_childcare_expenses: 5_760, va_ccsp_income_test_waived: false}
+    households:
+      high_unit: {members: [high, high0, high1], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      zero_unit: {members: [zero, zero0, zero1], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      low_unit: {members: [low, low0, low1], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      normal_unit: {members: [normal, normal0, normal1], state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    # January's zero passes and 85% of $5,000 excludes $5,000 monthly wages.
+    va_ccsp_income_eligible:
+      2025-01: [false, true, false, true]
+      2025-02: [false, false, true, true]
+
+- name: Married caretakers at the 28-person median ceiling qualify through equality.
+  period: 2024
+  input:
+    people:
+      a: &caretaker28 {age: 40, immigration_status: CITIZEN, weekly_hours_worked_before_lsr: 20, va_ccsp_family_role: OTHER_CARETAKER, employment_income: 50_000, self_employment_income: 50_000, interest_income: 53_861.79}
+      b: &spouse28 {age: 42, immigration_status: CITIZEN, weekly_hours_worked_before_lsr: 40, va_ccsp_family_role: OTHER_CARETAKER, employment_income: 50_000}
+      c1: &care28 {age: 8, immigration_status: CITIZEN, is_tax_unit_dependent: true, childcare_hours_per_day: 5, childcare_attending_days_per_month: 18, va_ccsp_provider_type: CENTER}
+      c2: &dependent28 {age: 10, immigration_status: CITIZEN, is_tax_unit_dependent: true, childcare_attending_days_per_month: 0}
+      c3: *dependent28
+      c4: *dependent28
+      c5: *dependent28
+      c6: *dependent28
+      c7: *dependent28
+      c8: *dependent28
+      c9: *dependent28
+      c10: *dependent28
+      c11: *dependent28
+      c12: *dependent28
+      c13: *dependent28
+      c14: *dependent28
+      c15: *dependent28
+      c16: *dependent28
+      c17: *dependent28
+      c18: *dependent28
+      c19: *dependent28
+      c20: *dependent28
+      c21: *dependent28
+      c22: *dependent28
+      c23: *dependent28
+      c24: *dependent28
+      c25: *dependent28
+      c26: *dependent28
+      d: {<<: *caretaker28, interest_income: 53_861.80}
+      e: *spouse28
+      f1: *care28
+      f2: *dependent28
+      f3: *dependent28
+      f4: *dependent28
+      f5: *dependent28
+      f6: *dependent28
+      f7: *dependent28
+      f8: *dependent28
+      f9: *dependent28
+      f10: *dependent28
+      f11: *dependent28
+      f12: *dependent28
+      f13: *dependent28
+      f14: *dependent28
+      f15: *dependent28
+      f16: *dependent28
+      f17: *dependent28
+      f18: *dependent28
+      f19: *dependent28
+      f20: *dependent28
+      f21: *dependent28
+      f22: *dependent28
+      f23: *dependent28
+      f24: *dependent28
+      f25: *dependent28
+      f26: *dependent28
+    tax_units:
+      equal: {members: &equal28 [a, b, c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13, c14, c15, c16, c17, c18, c19, c20, c21, c22, c23, c24, c25, c26]}
+      above: {members: &above28 [d, e, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13, f14, f15, f16, f17, f18, f19, f20, f21, f22, f23, f24, f25, f26]}
+    spm_units:
+      equal: &bill28 {members: *equal28, spm_unit_pre_subsidy_childcare_expenses: 5_760, va_ccsp_income_test_waived: false, va_ccsp_enrolled: false}
+      above: {<<: *bill28, members: *above28}
+    households:
+      equal: {members: *equal28, state_code: VA, county: ACCOMACK_COUNTY_VA}
+      above: {members: *above28, state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    # $121,130 x (1.32 + 22 x 0.03) x 85% = $203,861.79 through September.
+    # October admits both families. Pay $480 - $60 for 12 or 3 months.
+    va_ccsp: [5_040, 1_260]
+    va_ccsp_income_eligible:
+      2024-09: [true, false]
+      2024-10: [true, true]

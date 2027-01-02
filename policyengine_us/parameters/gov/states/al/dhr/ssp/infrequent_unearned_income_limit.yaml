@@ -1,0 +1,10 @@
+description: Alabama excludes infrequent or irregular unearned income up to this monthly amount under the State Supplementary Payment program.
+values:
+  1995-01-01: 20
+metadata:
+  label: Alabama SSP infrequent unearned income limit
+  unit: currency-USD
+  period: month
+  reference:
+    - title: Alabama DHR Public Assistance Payment Manual, Section 12205(C)(2)
+      href: https://dhr.alabama.gov/wp-content/uploads/2022/04/Appendix-N-Sec-3-Public-Assistance-Payment-Manual.pdf#page=4
