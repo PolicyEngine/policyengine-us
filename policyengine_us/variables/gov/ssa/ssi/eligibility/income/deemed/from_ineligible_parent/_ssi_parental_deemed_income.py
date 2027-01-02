@@ -18,6 +18,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_inelig
     _deeming_parents,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._parent_pool import (
+    _deeming_ended,
     _with_spouse_unit,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_parent._parent_support_paid import (
@@ -177,6 +178,9 @@ def ssi_parental_deemed_income(
             eligible_child,
             parental_allowance,
         )
+    )
+    eligible_child = eligible_child & ~_deeming_ended(
+        person, period, spouse_files_elsewhere
     )
 
     def _earned_for(month):
