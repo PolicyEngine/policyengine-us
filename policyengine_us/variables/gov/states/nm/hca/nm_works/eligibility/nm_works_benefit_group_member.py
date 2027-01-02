@@ -1,6 +1,10 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nm.hca.nm_works.eligibility.nm_works_has_qualifying_caretaker import (
+    no_parental_support,
     only_child_at_home,
+)
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
@@ -46,6 +50,8 @@ class nm_works_benefit_group_member(Variable):
         "A pregnancy-only "
         "group includes the applicant and the co-resident, attested father "
         "of the unborn child when he is present in the SPM unit. "
+        "Before July 2024, exclude a named parent with DACA, TPS, pending "
+        "asylum or nonimmigrant status when no support needs attribution. "
         "From July 2024, an undocumented parent named by a child and an "
         "undocumented sibling of an eligible child are outside the case when "
         "the roster and savings ownership are resolved. A share of their "
@@ -53,7 +59,29 @@ class nm_works_benefit_group_member(Variable):
     )
 
     def formula(person, period):
-        return pregnancy_roster(person, period)
+        roster = pregnancy_roster(person, period)
+        year = period.this_year
+        status = person("immigration_status", year)
+        categories = status.possible_values
+        excluded = (
+            (status == categories.DACA)
+            | (status == categories.TPS)
+            | (status == categories.ASYLUM_APPLICANT)
+            | (status == categories.NONIMMIGRANT)
+        )
+        if not np.any(excluded):
+            return roster
+        # 8.102.400.8 NMAC. Before the state child test starts, rely on
+        # a qualifying minor's link to identify an adult parent.
+        adult = each_age_in_month(person, period) >= 18
+        child = ~adult & person("is_citizen_or_legal_immigrant", year)
+        outside = excluded & adult & parents_in_unit(person, year, child)
+        # The earlier income formula cannot attribute a nonmember's support.
+        cash = add(person, year, ["bank_account_assets", "stock_assets", "bond_assets"])
+        unsupported = no_parental_support(person, period, cash)
+        return roster & ~(
+            outside & unsupported & (person.spm_unit("spm_unit_cash_assets", year) == 0)
+        )
 
     def formula_2024_07_01(person, period):
         year = period.this_year

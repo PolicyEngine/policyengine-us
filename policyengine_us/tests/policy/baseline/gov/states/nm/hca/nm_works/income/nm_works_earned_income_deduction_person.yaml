@@ -351,3 +351,66 @@
     # The parent's earnings are $0 and the child's $2,400 / 12 = $200 is exempt.
     # With no nonexempt earnings, both deductions are $0.
     nm_works_earned_income_deduction_person: [0, 0]
+
+- name: Work incentive for a citizen earner and a dependent DACA parent
+  period: 2022-01
+  input:
+    people: &daca_home
+      earner: &earner {age: 35, person_id: 1, employment_income_before_lsr: 9000, immigration_status: CITIZEN}
+      other: &other {age: 34, person_id: 2, is_tax_unit_dependent: true, immigration_status: DACA}
+      child: &child {age: 5, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      first: &first {members: [earner, other, child]}
+    spm_units:
+      first: *first
+    households:
+      first: &first_home {<<: *first, state_code: NM}
+  output:
+    # 8.102.400.8 and 8.102.520.12(C). Two members, one participating parent.
+    # $357 - ($9,000 / 12 - $125) / 2 = $44.50, or $534 a year.
+    nm_works_benefit_group_member: [true, false, true]
+    nm_works: 44.5000
+
+- name: Work incentive for a DACA family before a citizen family reporting monthly ages
+  period: 2022-01
+  input:
+    people:
+      <<: *daca_home
+      worker: &worker {<<: *earner, age_in_month: 35}
+      citizen: &citizen {<<: *other, immigration_status: CITIZEN, age_in_month: 34}
+      pupil: &pupil {<<: *child, age_in_month: 5}
+    tax_units:
+      first: *first
+      second: &second {members: [worker, citizen, pupil]}
+    spm_units:
+      first: *first
+      second: *second
+    households:
+      first: *first_home
+      second: &second_home {<<: *second, state_code: NM}
+  output:
+    # The citizen dependent remains on the three-person roster.
+    nm_works_benefit_group_member: [true, false, true, true, true, true]
+    nm_works: [44.5000, 134.5000]  # $357 or $447 less $312.50.
+
+- name: Work incentive for a citizen family reporting monthly ages before a DACA family
+  period: 2022-01
+  input:
+    people:
+      worker: *worker
+      citizen: *citizen
+      pupil: *pupil
+      earner: *earner
+      other: *other
+      child: *child
+    tax_units:
+      second: *second
+      first: *first
+    spm_units:
+      second: *second
+      first: *first
+    households:
+      second: *second_home
+      first: *first_home
+  output:
+    nm_works: [134.5000, 44.5000]  # $447 or $357 less $312.50.

@@ -1,0 +1,1 @@
+Corrected New Mexico Works payments before July 2024 for families with a named parent who lacks qualifying immigration status and has no income or assets. In the 2022 example, the annual grant falls from $1,614 to $534.
