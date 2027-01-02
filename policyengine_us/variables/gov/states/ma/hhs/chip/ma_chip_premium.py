@@ -14,7 +14,8 @@ class ma_chip_premium(Variable):
         "Annual Massachusetts MassHealth (combination M-CHIP/S-CHIP) "
         "premium paid by the tax unit for CHIP-eligible children. Per-child "
         "monthly premium capped at a three-child family maximum, tiered by "
-        "each child's Medicaid household income as a fraction of the poverty line. "
+        "the income of the child in the family with the lowest percentage "
+        "of the poverty line for children at or below 300% of poverty. "
         "American Indian and Alaska Native children owe no premium under "
         "42 CFR 457.535."
     )
@@ -37,6 +38,15 @@ class ma_chip_premium(Variable):
         )
         income_level = child_premium_income_level(tax_unit, period, parameters)
         p = parameters(period).gov.states.ma.hhs.chip.premium
+        # 130 CMR 506.011(A)(4) includes children who owe no premium.
+        child = person("age", period) < parameters(period).gov.hhs.chip.child.max_age
+        group = child | charged_child
+        lowest = -tax_unit.max(where(group, -income_level, -np.inf))
+        income_level = where(
+            group & (income_level <= p.lowest_child_income_limit),
+            tax_unit.project(lowest),
+            income_level,
+        )
         # 130 CMR 506.011(B)(3) sets exclusive lower bounds.
         per_child = p.per_child.calc(income_level, right=True)
         caps = p.family_cap.calc(income_level, right=True)
