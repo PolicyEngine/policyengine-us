@@ -103,6 +103,44 @@
     dc_tanf: [8_592, 0, 9_636]
     dc_power: [0, 8_592, 0]
 
+- name: A nonworking applicant due in April beside a working applicant in her first month in October
+  period: 2026
+  input: &pregnancies
+    people:
+      due: {age: 30, is_pregnant: true, current_pregnancy_month: {2026-01: 6}}
+      early: {age: 30, is_pregnant: true, weekly_hours_worked: 40, current_pregnancy_month: {2026-01: 0, 2026-10: 1}}
+      undated: {age: 30, is_pregnant: true, weekly_hours_worked: 40}
+    tax_units: &returns
+      due: &due {members: [due]}
+      early: &early {members: [early]}
+      undated: &undated {members: [undated]}
+    spm_units: *returns
+    households:
+      due: &due_dc {<<: *due, state_code: DC}
+      early: &early_dc {<<: *early, state_code: DC}
+      undated: &undated_dc {<<: *undated, state_code: DC}
+  output:
+    # ESA manual IV.6.3. Months 6–9 pay 4 x $504. No grant in month
+    # one or after month nine. With no date the hours test stays in place.
+    dc_tanf:
+      2026-01: [504, 0, 504]
+      2026-04: [504, 0, 504]
+      2026-05: [0, 0, 504]
+      2026-10: [0, 0, 504]
+
+- name: An undated pregnancy beside an October first month and a January sixth month
+  period: 2026
+  input:
+    <<: *pregnancies
+    spm_units: {undated: *undated, early: *early, due: *due}
+    households: {undated: *undated_dc, early: *early_dc, due: *due_dc}
+  output:
+    dc_tanf:
+      2026-01: [504, 0, 504]
+      2026-04: [504, 0, 504]
+      2026-05: [504, 0, 0]
+      2026-10: [504, 0, 0]
+
 - name: An eighteen-year-old pupil beside POWER and TANF pupils turning nineteen
   period: 2026
   input:
