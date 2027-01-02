@@ -254,3 +254,79 @@
   output:
     # "$750,000 or greater" -> $0
     oh_personal_exemptions: 0
+
+- name: Ohio parents supporting a 25-year-old alongside a claimed high earner
+  period: 2025
+  input:
+    people:
+      h: &earner {age: 50, employment_income: 24_000}
+      s: &second {age: 48, employment_income: 10_000}
+      c: &relative {age: 25}
+      d: &worker {age: 27, employment_income: 9_600, is_tax_unit_dependent: true}
+    tax_units:
+      siblings: &siblings {members: &four [h, s, c, d], filing_status: JOINT}
+    households:
+      first: &four_home {members: *four, state_code: OH}
+  output:
+    # IRC 152(d). Only the 25-year-old is below 5,200. R.C. 5747.025
+    # gives 3 x 2,400. Taxable income = 34,000 - 7,200 = 26,800.
+    # (26,050 x .0131287 + 750 x .0275 - 3 x 20) x .85.
+    oh_personal_exemptions: 7_200.0000
+    oh_income_tax: 257.2335
+
+- name: Ohio parents supporting a 25-year-old alone
+  period: 2025
+  input:
+    people: {a: *earner, b: *second, e: *relative}
+    tax_units:
+      parents: &parents {members: &three [a, b, e], filing_status: JOINT}
+    households:
+      second: &three_home {members: *three, state_code: OH}
+  output:
+    # Same three exemptions and 750 above the bracket threshold.
+    oh_personal_exemptions: 7_200.0000
+    oh_income_tax: 257.2335
+
+- name: Ohio parents supporting a 25-year-old before an unrelated dependent test entry
+  period: 2025
+  input:
+    people:
+      h: *earner
+      s: *second
+      c: *relative
+      d: *worker
+      a: *earner
+      b: *second
+      e: *relative
+      x: &other_filer {age: 45, meets_irc_152_dependent_tests: true}
+    tax_units:
+      siblings: *siblings
+      parents: *parents
+      unrelated: &unrelated {members: [x]}
+    households:
+      first: *four_home
+      second: *three_home
+      third: &other_home {members: [x], state_code: OH}
+  output:
+    # Both families get 3 x 2,400. The single filer has one exemption and no income.
+    oh_personal_exemptions: [7_200.0000, 7_200.0000, 2_400.0000]
+    oh_income_tax: [257.2335, 257.2335, 0.0000]
+
+- name: Ohio parents supporting a 25-year-old after an unrelated dependent test entry
+  period: 2025
+  input:
+    people:
+      x: *other_filer
+      a: *earner
+      b: *second
+      e: *relative
+      h: *earner
+      s: *second
+      c: *relative
+      d: *worker
+    tax_units: {unrelated: *unrelated, parents: *parents, siblings: *siblings}
+    households: {third: *other_home, second: *three_home, first: *four_home}
+  output:
+    # One, three and three exemptions in reverse order.
+    oh_personal_exemptions: [2_400.0000, 7_200.0000, 7_200.0000]
+    oh_income_tax: [0.0000, 257.2335, 257.2335]
