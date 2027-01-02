@@ -4,6 +4,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
+    _entered_status,
+)
 
 
 def _prior_wages(person, year):
@@ -47,19 +50,27 @@ def _monthly_earned_income(person, period, spouse, wage_month=None):
         dtype=np.float64,
     )
     complete = np.all(pay >= 0, axis=0)
+    # A late peak may be recurring holiday pay. Keep the annual average
+    # when the matching prior wage is unknown and October shows no rise.
+    last = _prior_wages(person, year.offset(-1))
+    late = ((last[-2:] < 0) & (pay[10:] > pay[:10].max(axis=0))).any(axis=0)
+    level = (pay[9] > 0) & (pay[9] <= np.maximum(pay[0], pay[1]))
+    complete &= ~(late & level)
     index = (wage_month or period).start.month - 1
     earlier_year = wage_month is not None and wage_month.this_year != year
     adjusted = _net_budget_earnings(
         person, year, spouse, pay, 0 if earlier_year else index, year, pay
     )
     if earlier_year:
-        prior = _prior_wages(person, wage_month.this_year)
-        # Only a missing prior budget falls back to January's net earnings.
-        if np.any(prior[index] >= 0):
+        # January may have an extra payday. Prefer a lower positive
+        # February wage only when the prior budget wage is missing.
+        february = _net_budget_earnings(person, year, spouse, pay, 1, year, pay)
+        adjusted = where((pay[1] > 0) & (pay[1] < pay[0]), february, adjusted)
+        if np.any(last[index] >= 0):
             earlier = _net_budget_earnings(
-                person, wage_month.this_year, spouse, prior, index, year, pay
+                person, wage_month.this_year, spouse, last, index, year, pay
             )
-            adjusted = where(prior[index] >= 0, earlier, adjusted)
+            adjusted = where(last[index] >= 0, earlier, adjusted)
     return where((spouse >= 0) & complete, max_(0, adjusted), average)
 
 
@@ -73,11 +84,14 @@ def _net_budget_earnings(person, year, spouse, pay, index, payment_year, payment
     # Recover business income using the actual annual deduction above.
     # If last year's premium is unknown, carry back the payment year's
     # monthly share, even when only two prior wages were entered.
-    if year != payment_year and not has_input_for_period(
-        person.simulation, "pre_tax_health_insurance_premiums", year
-    ):
-        premiums = max_(0, person("pre_tax_health_insurance_premiums", payment_year))
-        pay = payment_pay
+    if year != payment_year:
+        own = _entered_status(person, year, "pre_tax_health_insurance_premiums")
+        premiums = where(
+            own,
+            premiums,
+            max_(0, person("pre_tax_health_insurance_premiums", payment_year)),
+        )
+        pay = where(own, pay, payment_pay)
     if np.any(premiums > 0):
         # Settle the lowest wages first. Each capped month leaves its
         # unused share for the remaining months, separately for each person.
