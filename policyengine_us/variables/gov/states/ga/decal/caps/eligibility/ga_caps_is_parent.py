@@ -1,5 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    group_member_indices,
     has_parent_ids,
     linked_child_count,
     possible_parent,
@@ -56,11 +58,34 @@ class ga_caps_is_parent(Variable):
         # the second parent when the only named parent files separately.
         # A flag in another home must not decide the disability exception
         # under 6.8.1.8. A parent on this return needs no such stand-in.
-        one_id = (person("parent_1_id", year) != 0) ^ (person("parent_2_id", year) != 0)
+        first_id = person("parent_1_id", year)
+        second_id = person("parent_2_id", year)
+        one_id = (first_id != 0) ^ (second_id != 0)
+        # §§5.4 and 5.4.3. Check each child's return for a parent,
+        # grown child or sibling of the named parent. Neither that filer
+        # nor a joint filer can stand in unless the grandparent has custody.
+        first, second = co_resident_parent_indices(person, year)
+        named = np.maximum(first, second)
+        custody = person("is_grandparent_raising_grandchild", year)
+        relative = np.zeros(person.count, dtype=bool)
+        for filer in group_member_indices(person.tax_unit):
+            candidate = (filer >= 0) & head_or_spouse[filer] & ~custody[filer]
+            grandparent = (first[named] == filer) | (second[named] == filer)
+            grown_child = (first[filer] == named) | (second[filer] == named)
+            # A shared parent can live elsewhere, so compare nonzero IDs.
+            sibling = (first_id[filer] != 0) & (
+                (first_id[filer] == first_id[named])
+                | (first_id[filer] == second_id[named])
+            )
+            sibling |= (second_id[filer] != 0) & (
+                (second_id[filer] == first_id[named])
+                | (second_id[filer] == second_id[named])
+            )
+            relative |= candidate & (named >= 0) & (grandparent | grown_child | sibling)
         reported = unlinked | (person("own_children_in_household", year) > 0)
         stand_in |= (
             head_or_spouse
-            & person.tax_unit.any(family_child & one_id)
+            & person.tax_unit.any(family_child & one_id & ~relative)
             & ~person.tax_unit.any(parent)
             & person.spm_unit.any(parent)
             & ~person.spm_unit.any(reported)

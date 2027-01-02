@@ -748,3 +748,161 @@
     ga_caps_family_size: {2026-01: [2, 2]}
     ga_caps_countable_income: {2026-01: [1500.0000, 1500.0000]}
     ga_child_care_subsidies: [8716.0000, 10116.0000]
+
+- name: Second parent - a grandmother claims the child of her disabled daughter.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &claim
+    <<: *four
+    people: &claimants
+      parent: &claimant {<<: *identified, age: 52, employment_income: 15_600}
+      adult: &disabled
+        <<: *parent
+        person_id: 2
+        parent_1_id: 1
+        age: 26
+        employment_income: 0
+        weekly_hours_worked_before_lsr: 0
+        is_disabled: true
+      child: &claimed_child {<<: *linked, parent_1_id: 2}
+    spm_units:
+      unit: &bill {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 6_000}
+  output: &alone
+    # §§5.4.3, 6.8.1.8. Only the mother is a parent. No other
+    # working parent means zero eligible months, so 0 * 500 = 0.
+    ga_caps_is_parent: {2026-01: [false, true, false]}
+    ga_child_care_subsidies: 0.0000
+
+- name: Second parent - an aunt and the mother share an absent parent.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *claim
+    people:
+      <<: *claimants
+      parent: {<<: *claimant, age: 30, parent_2_id: 99}
+      adult: {<<: *disabled, parent_1_id: 99}
+  # §§5.4, 6.8.1.8. The mother's sister cannot meet the other
+  # parent's activity test. Zero eligible months * 500 = 0.
+  output: *alone
+
+- name: Second parent - the older claimant's relationship is unknown.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *claim
+    people:
+      <<: *claimants
+      adult: &unrelated {<<: *disabled, parent_1_id: 0}
+  output: &working
+    # With a presumed working parent, Appendix D gives a weekly fee
+    # of floor(15,600 * .05 / 52) = 15. 6,000 - 52 * 15 = 5,220.
+    ga_caps_is_parent: {2026-01: [true, true, false]}
+    ga_child_care_subsidies: 5220.0000
+
+- name: Second parent - an unmarried father claims the child.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *claim
+    people:
+      <<: *claimants
+      parent: &father {<<: *claimant, age: 30}
+      adult: *unrelated
+  # §6.8.1.8 permits the working father. 6,000 - 52 * 15 = 5,220.
+  output: *working
+
+- name: Second parent - a grandmother raising the child has custody.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *claim
+    people:
+      <<: *claimants
+      parent: {<<: *claimant, is_grandparent_raising_grandchild: true}
+  # §5.4.3 C keeps the working grandmother. 6,000 - 52 * 15 = 5,220.
+  output: *working
+
+- name: Second parent - the claimant is the named mother's grown child.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *claim
+    people:
+      <<: *claimants
+      parent: {<<: *claimant, age: 26, parent_2_id: 2}
+      adult: {<<: *unrelated, age: 52}
+  # §5.4 excludes a grown sibling. Zero eligible months * 500 = 0.
+  output: *alone
+
+- name: Second parent - the grandmother files jointly with her spouse.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *claimants
+      spouse: {<<: *claimant, person_id: 4, age: 53}
+    tax_units:
+      first: {members: [parent, spouse, child]}
+      second: {members: [adult]}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      a: {members: [adult]}
+      c: {members: [child]}
+    spm_units:
+      unit: {<<: *bill, members: [parent, adult, child, spouse]}
+    households:
+      home: {<<: *home, members: [parent, adult, child, spouse]}
+  output:
+    # Neither grandparent qualifies under §6.8.1.8. 0 * 500 = 0.
+    ga_caps_is_parent: {2026-01: [false, true, false, false]}
+    ga_child_care_subsidies: 0.0000
+
+- name: Second parent - grandmother before father in separate homes.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: *claimants
+      dad: *father
+      mom: *unrelated
+      kid: *claimed_child
+    tax_units: &returns
+      <<: *separate
+      third: {members: [dad, kid]}
+      fourth: {members: [mom]}
+    marital_units: &singles
+      p: {members: [parent]}
+      a: {members: [adult]}
+      c: {members: [child]}
+      d: {members: [dad]}
+      m: {members: [mom]}
+      k: {members: [kid]}
+    spm_units:
+      first: *bill
+      second: &dad_bill {<<: *bill, members: [dad, mom, kid]}
+    households:
+      first: *home
+      second: &dad_home {<<: *home, members: [dad, mom, kid]}
+  output:
+    # Reused IDs in separate homes. 0 * 500 and 6,000 - 52 * 15.
+    ga_child_care_subsidies: [0.0000, 5220.0000]
+
+- name: Second parent - father before grandmother in separate homes.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      dad: *father
+      mom: *unrelated
+      kid: *claimed_child
+      parent: *claimant
+      adult: *disabled
+      child: *claimed_child
+    tax_units: *returns
+    marital_units: *singles
+    spm_units: {first: *dad_bill, second: *bill}
+    households: {first: *dad_home, second: *home}
+  output:
+    # Same awards in reverse order. 6,000 - 52 * 15 and 0 * 500.
+    ga_child_care_subsidies: [5220.0000, 0.0000]
