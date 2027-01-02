@@ -4,6 +4,8 @@ When the only child names one parent and the other caregiver’s count can only 
 
 When each of two children names a different parent and one parent counts both children at home, the family pays one combined fee. At $74,000 for four people and ten full days a month, the annual fee is $906 in 2024 and 2025 and $867.60 in 2026.
 
+When one filer claims both children, each child names a different resident parent and no counts or adult parent links settle the relationship, the fee stays on the joint schedule. In 2025, parents earning $72,110 and $3,000 pay $1,268.40 for 14 full days a month. With $64,533 and $3,000 and the second parent in treatment, neither interpretation leaves a fee. In 2026, with $61,798 and $3,000 and the older child in Head Start, 13 days a month still cost $736.32. Naming both resident parents gives the shared family its $0 fee. With distinct absent parents, the other family owes $1,572.48.
+
 When sisters name a common parent and each reports one child on a separate return, Head Start covers only the enrolled child’s family even if the children have no parent IDs. In 2025 the other sister earning $58,000 pays $1,167.60 for ten full days a month.
 
 With one different parent named per child and no counts or other links, two returns still share a fee. In 2026, parents earning $18,600 and $54,000 pay $830.40 a year for ten full days a month, or $0 with Head Start. Sisters with those earnings and the lower earner’s child in Head Start owe $868.80. Enter both parent IDs for each child to distinguish the families. With no links or counts, a household earning $22,000 and $55,000 still pays $906 in 2026 instead of $903.60 for sisters or $0 for shared parents with Head Start.
@@ -18,4 +20,4 @@ For two identified families, individual earnings separate their incomes. Without
 
 When each adult counts one child but no one names a parent, the combined fee can be $1,179.60 in 2025 for sisters who owe $1,167.60. With one parent named per child and the shared parent missing, half siblings can pay $867.60 in 2026 or $906 when a waiver should reduce the latter fee to $0. A dependent student without a link or child count can leave a $584.40 fee in 2025 despite a domestic violence waiver. Enter both parent IDs for each child, or the student’s own-child count when it identifies the other parent.
 
-The income test can still combine two applicants’ earnings. In 2026 this can leave a $1,800 annual fee instead of $0 when one family exceeds the entry ceiling.
+The income test can still combine two applicants’ earnings. In 2026 this can leave a $1,800 annual fee instead of $0 when one family exceeds the entry ceiling. Sisters earning $18,000 and $71,000 can pay $1,605.60 instead of $0. In 2025, sisters earning $18,000 and $58,000 who each claim a child but omit the second parent IDs can pay $0 instead of $1,167.60 when the lower earner’s child attends Head Start.

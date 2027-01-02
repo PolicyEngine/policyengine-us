@@ -1585,3 +1585,161 @@
       family: {<<: *pooled_unit, dc_ccsp_countable_income: {2026-01: 3500.02}}
   # §5.1. $42,000.24 / $21,640 = 194.1%. 10 × $3.48.
   output: {dc_ccsp_copay: {2026-01: 34.8000}}
+
+- name: One filer claims both children with a different parent named on each
+  keywords: &one_filer [dc-one-filer]
+  period: 2025
+  absolute_error_margin: 0.001
+  input: &one_return
+    <<: *joint_home
+    people: &partial_pair
+      mother: &earner {<<: *mother, employment_income: 72110}
+      father: &studying {<<: *joint_father, employment_income: 3000, is_full_time_student: true}
+      baby: &younger_link {<<: *baby, age: 2, parent_2_id: 0, childcare_attending_days_per_month: 14}
+      older: &older_link {<<: *older, parent_1_id: 4, parent_2_id: 0, childcare_attending_days_per_month: 14}
+    tax_units:
+      first: {members: *three}
+      second: {members: [father]}
+  # §§2.5.5 and 5.1. $75,110 / $32,150 = 233.6%. 168 × ($6.95 + $0.60).
+  output: {dc_ccsp_copay: 1268.4000}
+
+- name: Both children name both resident parents on one filer's return
+  keywords: *one_filer
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *one_return
+    people:
+      <<: *partial_pair
+      baby: {<<: *younger_link, parent_2_id: 4}
+      older: {<<: *older_link, parent_2_id: 1}
+  # §2.5.5 confirms four members. §5.1 charges 168 × ($6.95 + $0.60).
+  output: {dc_ccsp_copay: 1268.4000}
+
+- name: Distinct absent parents settle the links despite one filer claiming both
+  keywords: *one_filer
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *one_return
+    people:
+      <<: *partial_pair
+      baby: {<<: *younger_link, parent_2_id: 8}
+      older: {<<: *older_link, parent_2_id: 9}
+  # Existing pooled eligibility leaves a §5.1 schedule at $72,110 / $21,150
+  # rounded up to 341%, 168 × $14.19. Separate admission would exclude that family.
+  output: {dc_ccsp_copay: 2383.9200}
+
+- name: Treatment and separate entry limits both leave no payable fee
+  keywords: *one_filer
+  period: 2025
+  absolute_error_margin: 0.001
+  input: &treatment_home
+    <<: *one_return
+    people: &treatment_people
+      mother: {<<: *earner, employment_income: 64533}
+      father: {<<: *studying, is_full_time_student: false, is_in_substance_use_treatment_program: true}
+      baby: &young_thirteen {<<: *younger_link, age: 1, childcare_attending_days_per_month: 13}
+      older: &preschool {<<: *older_link, age: 4, childcare_attending_days_per_month: 13}
+  # §5.2 waives the joint fee. Apart, $64,533 > 3 × $21,150 and
+  # $3,000 < 1.5 × $21,150, so §§2.5 and 5.1 also give $0 + $0.
+  output: {dc_ccsp_copay: 0.0000}
+
+- name: Head Start leaves a possible fee for the other family
+  keywords: *one_filer
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *one_return
+    people:
+      mother: {<<: *earner, employment_income: 61798}
+      father: *studying
+      baby: *young_thirteen
+      older: {<<: *preschool, is_enrolled_in_head_start: true}
+  # Apart, $61,798 < 3 × $21,640 and 156 × $10.08 is payable.
+  # Keep the unresolved schedule at $64,798 / $33,000 = 196.4%,
+  # 156 × ($3.48 + $1.24). Confirmed shared parents owe $0 (§5.2).
+  output: {dc_ccsp_copay: 736.3200}
+
+- name: One cent below the two-person entry limit a separate fee remains possible
+  keywords: *one_filer
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *treatment_home
+    people: {<<: *treatment_people, mother: {<<: *earner, employment_income: 63449.99}}
+  # §2.5 admits $63,449.99 < $63,450. Keep the unresolved §5.1 fee
+  # at $66,449.99 / $32,150 = 206.7%, 156 × ($4.87 + $1.74).
+  output: {dc_ccsp_copay: 1031.1600}
+
+- name: At the two-person entry limit a separate fee remains possible
+  keywords: *one_filer
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *treatment_home
+    people: {<<: *treatment_people, mother: {<<: *earner, employment_income: 63450}}
+  # §2.5 includes 3 × $21,150. $66,450 / $32,150 = 206.7%.
+  # Unresolved §5.1 fee = 156 × ($4.87 + $1.74).
+  output: {dc_ccsp_copay: 1031.1600}
+
+- name: One cent above the entry limit leaves the unrelated sisters' fee intact
+  keywords: *one_filer
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      <<: [*treatment_people, *known_people]
+      mother: {<<: *earner, employment_income: 63450.01}
+    tax_units:
+      first: {members: *three}
+      second: {members: [father]}
+      third: {members: [sister1, pupil1]}
+      fourth: {members: [sister2, baby2]}
+    spm_units:
+      first: {<<: *family, members: *joint_members}
+      second: {<<: *family, members: *sisters}
+    households:
+      first: {members: *joint_members, state_code: DC}
+      second: {members: *sisters, state_code: DC}
+  # §§2.5 and 5.2. $63,450.01 > 3 × $21,150, treatment waives the rest.
+  # The unrelated sister at $58,000 / $21,150 = 274.2% pays 120 × $9.73.
+  output: {dc_ccsp_copay: [0.0000, 1167.6000]}
+
+- name: A free place for the higher earner leaves no separate fee
+  keywords: *one_filer
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *treatment_home
+    people:
+      <<: *treatment_people
+      mother: {<<: *earner, employment_income: 60000}
+      baby: {<<: *young_thirteen, pre_subsidy_childcare_expenses: 0}
+      older: {<<: *preschool, pre_subsidy_childcare_expenses: 36000}
+  # §§5.1–5.2. The only paid place is waived. $0 + $0 = $0.
+  output: {dc_ccsp_copay: 0.0000}
+
+- name: Both caregivers appear on the return claiming both children
+  keywords: *one_filer
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *one_return
+    tax_units:
+      first: {members: *joint_members}
+  # §§2.5.5 and 5.1. $75,110 / $32,150 = 233.6%. 168 × ($6.95 + $0.60).
+  output: {dc_ccsp_copay: 1268.4000}
+
+- name: The other caregiver reports being claimed elsewhere
+  keywords: *one_filer
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *one_return
+    people:
+      <<: *partial_pair
+      father: {<<: *studying, is_tax_unit_dependent: true}
+  # §2.5.5. The flag cannot identify a separate family. §5.1 charges
+  # 168 × ($6.95 + $0.60) at $75,110 / $32,150 = 233.6%.
+  output: {dc_ccsp_copay: 1268.4000}

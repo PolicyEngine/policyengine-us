@@ -152,8 +152,18 @@ def family_fees(spm_unit, period, parameters, fees):
             & ~second
         )
     )
-    # With no counts or adult links, keep the joint schedule on two returns.
+    # One filer can claim both children without establishing whether the
+    # other caregiver is also a parent of both (§2.5.5).
+    one_filer = (
+        (unit.nb_persons() == 4)
+        & (unit.sum(child) == 2)
+        & (unit.sum(caregiver & ~child) == 2)
+        & unit.any(caregiver & (person.tax_unit.sum(child & dependent) == 2))
+        & one_link_each
+        & ~unit.any(counted | (~child & (first | second)))
+    )
     incomplete = one_link_each & (both | (unlinked_adults & ~unit.any(counted)))
+    incomplete |= one_filer & ~unit.any(reported)
     incomplete |= uncertain | possible_parent
     # A single entered total cannot be allocated to two families without
     # individual incomes. Keep the combined schedule in that case.
@@ -201,7 +211,23 @@ def family_fees(spm_unit, period, parameters, fees):
             )
             amount += where(rank == index, rate * days, 0)
         waived = person.spm_unit.any(reported & family)
+        if (one_filer & smaller).any():
+            # §2.5. The entry limit is a whole percentage, so the scale's
+            # rounded-up percent exceeds it starting with the next cent.
+            limit = parameters(period).gov.states.dc.dhs.ccsp.income.income_limit
+            above = ratio > limit.new_applicants_rate
+            exempt = child_rule(
+                person,
+                period,
+                "dc_ccsp_income_test_waived",
+                "dc_ccsp_child_income_test_waived",
+            )
+            excluded = above & ~unit("dc_ccsp_enrolled", period) & ~exempt
+            amount = where(one_filer & excluded, 0, amount)
         result = where(smaller & family, where(waived, 0, amount), result)
+    # §5.2. With a joint waiver, charge nothing if neither family would
+    # pay separately. Otherwise retain the original joint schedule.
+    result = where(one_filer & unit.any(result > 0), fees, result)
     return result
 
 
