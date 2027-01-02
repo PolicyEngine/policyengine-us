@@ -8,7 +8,17 @@ class co_ccap_business_hours(Variable):
     documentation = (
         "Hours for the business the caretaker is verifying for this month. "
         "Use the same period as the verified profit. Supply zero for a month "
-        "without that work. A missing value is represented by -1."
+        "without that work. A missing value is represented by -1. "
+        "For a job and a business, enter co_ccap_work_hours, co_ccap_work_wages, "
+        "co_ccap_business_hours and co_ccap_business_profit each month to "
+        "test each activity separately. Missing hours leave that activity "
+        "to annual records. With annual wages and missing work hours (-1), "
+        "positive monthly business hours flag both a job and a business. "
+        "The annual calculation then waives the minimum-wage floor on wages. "
+        "Reported hours without pay count as unpaid. "
+        "With combined hours and partnership profit but "
+        "no separate self-employment earnings, wages must cover the minimum "
+        "for all reported hours."
     )
     definition_period = MONTH
     defined_for = StateCode.CO

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.adult.is_adult_for_medicaid_fc import (
+    annual_adult_income_limit,
+)
 from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_income_level import (
     medicaid_income_eligible,
 )
@@ -115,7 +118,7 @@ class medicaid_category(Variable):
                 # for eligibility under the highest applicable standard.
                 # https://www.ecfr.gov/current/title-42/section-435.603
                 state = person.household("state_code_str", period)
-                adult_limit = p.adult.income_limit[state]
+                adult_limit = annual_adult_income_limit(state, period, parameters)
                 higher_young_limit = p.young_adult.income_limit[state] > adult_limit
                 within_adult_standard = medicaid_income_eligible(
                     person, period, parameters, adult_limit - 0.05

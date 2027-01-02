@@ -1,7 +1,6 @@
 description: All state property tax credits and circuit breaker programs.
 values:
-  # Year-gated: each credit appears from the year its
-  # parameters are first defined in PE-US.
+  # Year-gated: each credit appears from the year its parameters are first defined in PE-US.
   1977-01-01:
     - ri_property_tax_credit
   1996-01-01:
@@ -64,6 +63,20 @@ values:
     - wi_homestead_credit
     - wi_property_tax_credit
     - wv_homestead_excess_property_tax_credit
+  2015-01-01:
+    # Pennsylvania counts from 2015, the first year the rebate can be calculated.
+    - ct_property_tax_credit
+    - ma_senior_circuit_breaker
+    - me_property_tax_fairness_credit
+    - mo_property_tax_credit
+    - mt_elderly_homeowner_or_renter_credit
+    - nj_property_tax_credit
+    - ny_real_property_tax_credit
+    - pa_property_tax_or_rent_rebate
+    - ri_property_tax_credit
+    - wi_homestead_credit
+    - wi_property_tax_credit
+    - wv_homestead_excess_property_tax_credit
   2016-01-01:
     - ct_property_tax_credit
     - ma_senior_circuit_breaker
@@ -73,6 +86,7 @@ values:
     - mt_elderly_homeowner_or_renter_credit
     - nj_property_tax_credit
     - ny_real_property_tax_credit
+    - pa_property_tax_or_rent_rebate
     - ri_property_tax_credit
     - wi_homestead_credit
     - wi_property_tax_credit
@@ -91,6 +105,7 @@ values:
     - nm_property_tax_rebate
     - ny_real_property_tax_credit
     - ok_ptc
+    - pa_property_tax_or_rent_rebate
     - ri_property_tax_credit
     - vt_renter_credit
     - wi_homestead_credit
@@ -111,6 +126,7 @@ values:
     - nm_property_tax_rebate
     - ny_real_property_tax_credit
     - ok_ptc
+    - pa_property_tax_or_rent_rebate
     - ri_property_tax_credit
     - vt_renter_credit
     - wi_homestead_credit
@@ -132,6 +148,7 @@ values:
     - nm_property_tax_rebate
     - ny_real_property_tax_credit
     - ok_ptc
+    - pa_property_tax_or_rent_rebate
     - ri_property_tax_credit
     - vt_renter_credit
     - wi_homestead_credit
@@ -157,6 +174,7 @@ values:
     - nm_property_tax_rebate
     - ny_real_property_tax_credit
     - ok_ptc
+    - pa_property_tax_or_rent_rebate
     - ri_property_tax_credit
     - vt_renter_credit
     - wi_homestead_credit

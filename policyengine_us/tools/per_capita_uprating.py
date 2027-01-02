@@ -382,8 +382,8 @@ def _exists(parameters, path: str) -> bool:
 
 
 def _uprating_reads(parameters, built: set[str]) -> dict[str, str]:
-    """The path core's ``uprate_parameters`` reads for each parameter's
-    ``uprating``, keyed by a label that names the parameter.
+    """The path core's growth step reads for each parameter's ``uprating``,
+    keyed by a label that names the parameter.
 
     Core uprates leaves only, so nodes are skipped: a scale's or a parent's
     ``uprating`` counts once it reaches the leaves, which happens before

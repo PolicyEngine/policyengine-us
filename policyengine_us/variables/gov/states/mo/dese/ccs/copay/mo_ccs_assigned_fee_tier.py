@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.own_entries import reported
 
 
 class mo_ccs_assigned_fee_tier(Variable):
@@ -26,9 +27,21 @@ def latest_assigned_fee_tier(spm_unit, period):
     assigned = np.full(spm_unit.count, -1, dtype=int)
     # A month's input may change only some families' awards. Apply each
     # valid change in order, including explicit resets and tier zero.
-    for month in sorted(holder.get_input_periods(simulation.branch_name)):
+    tiers = set(holder.get_input_periods(simulation.branch_name))
+    enrollment = "mo_ccs_enrolled"
+    months = set(
+        simulation.get_holder(enrollment).get_input_periods(simulation.branch_name)
+    )
+    for month in sorted(tiers.union(months)):
         if month.start > period.start:
             break
+        # An explicit break ends the previous award. A blank in another
+        # family's input month leaves it intact. Apply new assignments last.
+        if month in months and np.any(assigned >= 0):
+            ended = reported(spm_unit, enrollment, month) & ~spm_unit(enrollment, month)
+            assigned = where(ended, -1, assigned)
+        if month not in tiers:
+            continue
         change = spm_unit(variable, month)
         assigned = where((change >= -1) & (change <= 10), change, assigned)
     return assigned

@@ -8,11 +8,14 @@ class va_ccsp_enrolled(Variable):
     label = "Whether the family is currently enrolled in Virginia Child Care Subsidy Program"
     defined_for = StateCode.VA
     documentation = (
-        "Enter true for the year or each month of a running 12-month "
-        "certification. A blank month means no enrollment. Enter no for "
-        "a child who was already over the age limit at determination. "
-        "Only the 85% state median income limit applies because Virginia "
-        "assesses age and school status on the application date."
+        "Keep family enrollment true during the 12-month certification. "
+        "Enter true for the year or for each enrolled month. A blank month "
+        "means no enrollment. The family income limit is 85% of state median "
+        "income. For each child, enter va_ccsp_child_aged_out_during_certification "
+        "for the year or individual months. Enter 0 if already too old at "
+        "determination, 1 if the child turned 13 (18 for the special limit) "
+        "during certification, or -1 to use that month's family enrollment "
+        "in the first year past the limit."
     )
     reference = (
         "https://ris.dls.virginia.gov/uploads/22VAC40/dibr/VDOE%20Child%20Care%20Program%20Guidance%20Manual%205.3.2023-20240822104447.pdf#page=56",

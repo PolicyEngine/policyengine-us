@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wi.dcf.works.wi_works_unsubsidized_hours import (
+    payment_hours,
+)
 
 
 class wi_works(Variable):
@@ -17,7 +20,7 @@ class wi_works(Variable):
         placement = spm_unit("wi_works_placement", period)
         p = parameters(period).gov.states.wi.dcf.works.placement
         # Wis. Stat. 49.148(1)(b)1m prorates only the Community Service Job.
-        hours = spm_unit("wi_works_unsubsidized_hours", period)
+        hours = payment_hours(spm_unit, period, parameters)
         is_csj = placement == placement.possible_values.CSJ
         share = where(is_csj, p.csj_share.calc(hours), 1)
         # W-2 Manual 7.4.1.5 pays whole dollars, and half of $653 is $327.

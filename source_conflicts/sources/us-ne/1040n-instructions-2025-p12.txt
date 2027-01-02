@@ -1,0 +1,6 @@
+Source: https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf#page=12
+Retrieved: 2026-12-01 UTC
+Source PDF SHA-256: c3aff5d0f5b99141ae3f69ad9c701bd18e172ef0d17ea641537712638dd57419
+Extraction: pdftotext -layout, PDF page 12, line 4c excerpt.
+
+that qualify for the child tax credit or dependent tax credit.

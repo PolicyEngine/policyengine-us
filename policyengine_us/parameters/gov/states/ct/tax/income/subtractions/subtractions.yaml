@@ -4,6 +4,8 @@ values:
     - us_govt_interest #ln 39
     - ct_social_security_benefit_adjustment #ln 41
     - military_retirement_income #ln 44
+    # Disability retirement is paid as retired pay too (10 U.S.C. 1201).
+    - taxable_disability_benefits_from_armed_forces #ln 44
 
     - ct_pension_annuity_subtraction #ln 48b
     - salt_refund_income #ln 38
@@ -17,8 +19,10 @@ metadata:
   period: year
   label: Connecticut adjusted gross income subtractions
   reference:
-    - title: Connecticut General Statutes, Chapter 229, Sec. 12-701a
-      href: https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-701a
+    - title: Connecticut General Statutes, Chapter 229, Sec. 12-701(a)(20)(B)
+      href: https://www.cga.ct.gov/current/pub/chap_229.htm#sec_12-701
+    - title: 10 U.S.C. 1201, Regulars and members on active duty for more than 30 days, retirement
+      href: https://uscode.house.gov/us/usc/t10/s1201/
     - title: "Connecticut Public Act No. 26-35, Sec. 18 #page 21,34"
       href: https://www.cga.ct.gov/2026/act/pa/pdf/2026PA-00035-R00HB-05406-PA.pdf#page=21
     - title: 2021 Form CT-1040 Connecticut Resident Income Tax Return Instructions

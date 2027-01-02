@@ -1,0 +1,348 @@
+# HAR 17-676-10. Monthly earnings and each disregard use whole dollars.
+- name: Farm profit
+  period: 2026
+  input: &home
+    people: &people
+      parent: {age: 42, farm_operations_income: 12_000}
+      older: {age: 12}
+      younger: {age: 9}
+    tax_units: {return: {members: &members [parent, older, younger]}}
+    spm_units: {unit: {members: *members}}
+    households: {home: {members: *members, state_code: HI}}
+  output: &partial
+    hi_tanf: 6_216  # 12 * (788 - (1,000 - 200 - 200 - 330)).
+
+- name: Schedule C comparison
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 42, self_employment_income: 12_000}}
+  output: *partial  # 12 * (788 - 270).
+
+- name: Last qualifying monthly dollar
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 42, farm_operations_income: 26_076}}
+  output:
+    hi_tanf: 1_140  # 2,173 - 434 - 200 - 846 = 693. 12 * (788 - 693).
+
+- name: First failing monthly dollar
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 42, farm_operations_income: 26_088}}
+  output:
+    hi_tanf: 0  # Applicant income is 2,174 - 434 - 200 - 554 = 986 > 985.
+
+- name: One child and farm income above the applicant limit
+  period: 2026
+  input:
+    people: {parent: {age: 42, farm_operations_income: 29_408}, child: {age: 12}}
+    tax_units: {return: {members: [parent, child]}}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: HI}}
+  output:
+    hi_tanf: 0  # floor(29,408 / 12) = 2,450, above even the three-person cutoff.
+
+- name: Working partner
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 42, partnership_income: 12_000}}
+  output: *partial  # 12 * (788 - 270).
+
+- name: Half farm and half partnership
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 42, farm_operations_income: 6_000, partnership_income: 6_000}
+  output: *partial  # (6,000 + 6,000) / 12 = 1,000.
+
+- name: Blank income
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 42}}
+  output: &full
+    hi_tanf: 9_456  # 12 * 788.
+
+- name: Website zeros
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent:
+        age: 42
+        farm_operations_income: 0
+        partnership_income: 0
+        passive_partnership_s_corp_income: 0
+        partnership_self_employment_net_earnings: 0
+  output: *full  # 12 * 788.
+
+- name: Farm loss leaves wages intact
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 42, employment_income: 12_000, farm_operations_income: -10_000}
+  output: *partial  # 12 * (788 - 270).
+
+- name: Partnership loss leaves wages intact
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 42, employment_income: 12_000, partnership_income: -10_000}
+  output: *partial  # 12 * (788 - 270).
+
+- name: S corporation profit
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 42, s_corp_income: 12_000}}
+  output: *full  # No identifiable earnings, 12 * 788.
+
+- name: Combined total alone
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 42, partnership_s_corp_income: 12_000}}
+  output: *full  # No identifiable earnings, 12 * 788.
+
+- name: Grandfather files separately
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {age: 55, farm_operations_income: 24_000}
+      older: {age: 25}
+      younger: {age: 3}
+    tax_units: {first: {members: [parent]}, second: {members: [older, younger]}}
+  output: *full  # Two returns, 12 * 788.
+
+- name: Grandfather claims both dependents
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {age: 55, farm_operations_income: 24_000}
+      older: {age: 25, is_tax_unit_dependent: true}
+      younger: {age: 3, is_tax_unit_dependent: true}
+  output: *full  # 25 - 3 >= 12, keep 12 * 788.
+
+- name: Grandmother raises a grandchild
+  period: 2026
+  input:
+    people:
+      grandma: {age: 60, farm_operations_income: 24_000, is_grandparent_raising_grandchild: true}
+      child: {age: 8}
+    tax_units: {return: {members: [grandma, child]}}
+    spm_units: {unit: {members: [grandma, child]}}
+    households: {home: {members: [grandma, child], state_code: HI}}
+  output:
+    hi_tanf: 7_524  # 12 * 627.
+
+- name: Farmer first in two unrelated homes
+  period: 2026
+  input: &pair
+    people:
+      <<: *people
+      adult: {age: 42}
+      a: {age: 12}
+      b: {age: 9}
+    tax_units: &units
+      first: {members: *members}
+      second: {members: &other [adult, a, b]}
+    spm_units: *units
+    families: *units
+    households:
+      first: {members: *members, state_code: HI}
+      second: {members: *other, state_code: HI}
+  output:
+    hi_tanf: [6_216, 9_456]  # 12 * [518, 788].
+
+- name: Farmer second in two unrelated homes
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      <<: *people
+      parent: {age: 42}
+      adult: {age: 42, farm_operations_income: 12_000}
+      a: {age: 12}
+      b: {age: 9}
+  output:
+    hi_tanf: [9_456, 6_216]  # 12 * [788, 518].
+
+- name: Case membership with a full-time student of 19
+  period: 2026
+  input: &student
+    <<: *home
+    people: &students
+      parent: &head {age: 46}
+      older: &student_income {age: 19, is_full_time_student: true, farm_operations_income: 24_000}
+      younger: &child {age: 10}
+    marital_units: &single
+      p: {members: [parent]}
+      o: {members: [older]}
+      y: {members: [younger]}
+  output: *full  # Leave out the adult student's profit. Keep 12 * 788.
+
+- name: Case membership with lower student profit
+  period: 2026
+  input:
+    <<: *student
+    people: {<<: *students, older: {<<: *student_income, farm_operations_income: 7_800}}
+  output: *full  # The student's age still excludes the profit.
+
+- name: Case membership with a grown child of 23
+  period: 2026
+  input:
+    <<: *home
+    people: {parent: {age: 45}, older: {age: 23, farm_operations_income: 24_000}, younger: {age: 8}}
+  output: *full  # The inferred spouse could be a grown child.
+
+- name: Case membership with the student's parent earning
+  period: 2026
+  input:
+    <<: *student
+    people: {parent: &farmer {age: 46, farm_operations_income: 12_000}, older: {age: 19, is_full_time_student: true}, younger: *child}
+  output: *partial  # The parent's 270 monthly counts.
+
+- name: Case membership with spouse 12 years younger earning
+  period: 2026
+  input: &couple
+    <<: *home
+    people: &spouses {parent: *head, older: &earner {age: 34, farm_operations_income: 12_000}, younger: *child}
+  output: *full  # At 12 years the relationship is unclear.
+
+- name: Case membership with spouse 11.5 years younger earning
+  period: 2026
+  input: {<<: *couple, people: {<<: *spouses, older: {<<: *earner, age: 34.5}}}
+  output: *partial  # Under 12 years, count 270 monthly.
+
+- name: Case membership with spouse 11 years younger earning
+  period: 2026
+  input: {<<: *couple, people: {<<: *spouses, older: {<<: *earner, age: 35}}}
+  output: *partial  # Count 270 monthly.
+
+- name: Case membership with earning head and spouse 12 years younger
+  period: 2026
+  input: {<<: *home, people: &heads {parent: *farmer, older: {age: 34}, younger: *child}}
+  output: *full  # The uncertainty applies to the head too.
+
+- name: Case membership with earning head and spouse 11.5 years younger
+  period: 2026
+  input: {<<: *home, people: {<<: *heads, older: {age: 34.5}}}
+  output: *partial  # The head's 270 monthly counts.
+
+- name: Case membership with earning head and spouse 11 years younger
+  period: 2026
+  input: {<<: *home, people: {<<: *heads, older: {age: 35}}}
+  output: *partial  # The head's 270 monthly counts.
+
+- name: Case membership at 17
+  period: 2026
+  input: {<<: *home, people: {<<: *spouses, older: {<<: *earner, age: 17}}}
+  output: *full  # Student earnings exempt, 12 * (788 - 0).
+
+- name: Case membership at 18
+  period: 2026
+  input: {<<: *home, people: {<<: *spouses, older: {<<: *earner, age: 18}}}
+  output: *full  # Adult child's profit omitted, 12 * 788.
+
+- name: Case membership with the student's home first
+  period: 2026
+  input: &mixed
+    <<: *pair
+    people: {<<: *students, adult: {age: 42, farm_operations_income: 12_000}, a: {age: 12}, b: {age: 9}}
+    marital_units:
+      <<: *single
+      adult: {members: [adult]}
+      a: {members: [a]}
+      b: {members: [b]}
+  output: {hi_tanf: [9_456, 6_216]}  # 12 * [788, 518].
+
+- name: Case membership with the student's home second
+  period: 2026
+  input:
+    <<: *mixed
+    people: {<<: *people, adult: *head, a: *student_income, b: *child}
+  output: {hi_tanf: [6_216, 9_456]}  # 12 * [518, 788].
+
+# The entered 500 a month already holds 6,000 of farm profit.
+# 500 - 100 - 200 = 200, less 55% leaves 90.
+- name: Entered monthly earnings stand by themselves
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: &entered
+        age: 42
+        farm_operations_income: 6_000
+        tanf_gross_earned_income: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500, 2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+  output: {hi_tanf: 8_376}  # 12 * (788 - 90).
+
+- name: Entered monthly earnings before a home without them
+  period: 2026
+  input:
+    <<: *pair
+    people: {<<: *people, parent: *entered, adult: {age: 42, farm_operations_income: 12_000}, a: {age: 12}, b: {age: 9}}
+  output: {hi_tanf: [8_376, 6_216]}  # 12 * [698, 518].
+
+- name: Entered monthly earnings after a home without them
+  period: 2026
+  input:
+    <<: *pair
+    people: {<<: *people, adult: *entered, a: {age: 12}, b: {age: 9}}
+  output: {hi_tanf: [6_216, 8_376]}  # 12 * [518, 698].
+
+# An aunt or uncle isn't in the case. The entries only show that the head is
+# no parent, so the home keeps its earlier grant for two.
+- name: The child's two parents live elsewhere
+  period: 2026
+  input: &elsewhere
+    people: &relatives
+      parent: {age: 42, person_id: 1, farm_operations_income: 24_000}
+      a: {age: 9, person_id: 2, parent_1_id: 91, parent_2_id: 92}
+    tax_units: {unit: {members: &two [parent, a]}}
+    spm_units: {unit: {members: *two}}
+    households: {home: {members: *two, state_code: HI}}
+  output:
+    hi_tanf: 7_524  # 12 * 627. By law the child alone gets 12 * 582.
+
+- name: Only one parent ID names somebody elsewhere
+  period: 2026
+  input:
+    <<: *elsewhere
+    people: {<<: *relatives, a: {age: 9, person_id: 2, parent_1_id: 91}}
+  output:
+    hi_tanf: 0  # The head can be the other parent. 2,000 a month is over the limit.
+
+# HAR 17-676-80(1) excludes full-time pupils' earnings until age 18.
+- name: School status omitted at age 17.5
+  period: 2026
+  input: &school_home
+    <<: *home
+    people: &school_family
+      parent: {age: 42}
+      older: &teen {age: 17.5, farm_operations_income: 12_000}
+      younger: {age: 9}
+  output: *full  # 12 * (788 - 0).
+
+- name: School status entered as false at age 17.5
+  period: 2026
+  input:
+    <<: *school_home
+    people:
+      <<: *school_family
+      older: {<<: *teen, is_in_k12_school: false, is_full_time_student: false}
+  # 12,000 / 12 - 200 - 200 = 600. Disregard 36% * 600 = 216.
+  output: {hi_tanf: 4_848}  # 12 * (788 - 384).

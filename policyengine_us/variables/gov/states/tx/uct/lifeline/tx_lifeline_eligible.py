@@ -15,7 +15,7 @@ class tx_lifeline_eligible(Variable):
         "A CEAP benefit or a positive LIHEAP payment counts as energy aid. "
         "An amount entered for housing assistance, Medicaid or CHIP counts as well."
         " For a child on CHIP above the modeled income limit, enter true for "
-        "has_chip_health_coverage_at_interview."
+        "receives_chip."
     )
     definition_period = YEAR
     defined_for = StateCode.TX

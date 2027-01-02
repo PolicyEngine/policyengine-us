@@ -1,6 +1,8 @@
 description: Illinois provides this grant amount under the Aid to the Aged, Blind or Disabled program.
 values:
-  2017-01-01: 554.9 # WAG 25-06-01, March 2015 through February 2017.
+  # WAG 25-06-01, AABD Grant Adjustment Changes.
+  2014-03-01: 542.9
+  2015-03-01: 554.9 # March 2015 through February 2017.
   2017-03-01: 556.9
   2018-01-01: 571.9
   2019-01-01: 592.9

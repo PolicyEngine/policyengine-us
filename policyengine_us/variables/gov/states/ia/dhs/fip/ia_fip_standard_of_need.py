@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ia.dhs.fip._schedule import fip_standard
+from policyengine_us.variables.gov.states.ia.dhs.fip.income._budget import (
+    independent_budgets,
+)
 
 
 class ia_fip_standard_of_need(Variable):
@@ -16,4 +19,8 @@ class ia_fip_standard_of_need(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ia.dhs.fip
         people = spm_unit("ia_fip_eligible_group_size", period)
-        return fip_standard(people, p.max_unit_size, p.need_standard)
+        standard = fip_standard(people, p.max_unit_size, p.need_standard)
+        groups = independent_budgets(spm_unit, period, p)
+        if groups is None:
+            return standard
+        return groups.total(spm_unit, groups.need, standard)

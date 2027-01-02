@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import has_entry
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import (
+    full_time_student,
+    has_entry,
+)
 from policyengine_us.variables.gov.states.hi.bessd.ccap.eligibility.hi_ccap_is_family_unit_member import (
     family_members,
 )
@@ -40,17 +43,28 @@ class hi_ccap_countable_income(Variable):
         return gross - minor_student_earnings
 
     def formula_2021_08_06(spm_unit, period, parameters):
-        return annual_income_cents(spm_unit, period, parameters) / (
-            100 * MONTHS_IN_YEAR
-        )
+        return monthly_income(spm_unit, period, parameters)
+
+
+def monthly_income(spm_unit, period, parameters):
+    """Monthly dollars from the same annual cents used for eligibility."""
+    return annual_income_cents(spm_unit, period, parameters) / (100 * MONTHS_IN_YEAR)
 
 
 def minor_students(person, period, p):
     # HAR 17-798.2-11(8) and 17-798.3-11(8) exclude earnings at half time.
-    student = person("is_full_time_student", period.this_year) | person(
-        "hi_ccap_is_at_least_half_time_student", period
+    year = period.this_year
+    name = "hi_ccap_is_at_least_half_time_student"
+    # A monthly false overrides inferred schooling and part-time college.
+    # Explicit full-time enrollment independently establishes attendance.
+    full_time = full_time_student(person, period)
+    student = where(
+        has_entry(person, name, period),
+        person(name, period)
+        | (has_entry(person, "is_full_time_student", year) & full_time),
+        full_time | person("is_part_time_college_student", year),
     )
-    return (person("age", period.this_year) < p.age.minor_age_limit) & student
+    return (person("age", year) < p.age.minor_age_limit) & student
 
 
 def within_monthly_limit(annual_cents, monthly_limit):

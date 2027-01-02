@@ -19,7 +19,10 @@ class in_base_exemptions(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states["in"].tax.income.exemptions
-        size = tax_unit("tax_unit_size", period)
+        # Once one return enters its size, Core reads zero for the others
+        # (policyengine-core#810).
+        entered_size = tax_unit("tax_unit_size", period)
+        size = where(entered_size > 0, entered_size, tax_unit.nb_persons())
         dependents = tax_unit("tax_unit_dependents", period)
         # Each filer keeps the $1,000 exemption even when another taxpayer can
         # claim them, but a return on which the filer (or, if joint, either
@@ -38,4 +41,4 @@ class in_base_exemptions(Variable):
             + spouse_allowances
             - filer_is_dependent * (dependents - listed)
         )
-        return exemptions * p.base.amount
+        return max_(exemptions, 0) * p.base.amount

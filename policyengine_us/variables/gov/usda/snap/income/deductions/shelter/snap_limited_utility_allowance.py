@@ -32,7 +32,7 @@ class snap_limited_utility_allowance(Variable):
         # telephone standard is added on top of the LUA for households with
         # phone costs.
         lua_includes_phone = p.includes_phone[region].astype(bool)
-        has_phone = spm_unit("has_phone_expense", period)
+        has_phone = spm_unit("snap_has_qualifying_phone_expense", period)
         phone_standard = utility.single.phone[region]
 
         # change the state code to NC for the states that do not depend on household size to prevent key error

@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.aca.ptc.aca_ptc_before_filing_gate_by_month import (
     coverage_month_credit_before_filing,
+    monthly_values,
 )
 
 
@@ -11,7 +12,14 @@ def annual_credit_before_filing(tax_unit, period, parameters):
     # Form 8962 line 3: "If the total is less than zero, enter -0-".
     income = max_(0, tax_unit("aca_magi", period))
     applicable_figure = tax_unit("aca_required_contribution_percentage", period)
-    return max_(0, plan_cost - income * applicable_figure)
+    contribution = income * applicable_figure
+    annual = max_(0, plan_cost - contribution)
+    # 26 CFR 1.36B-3(g)(1): a shortfall in one month cannot reduce
+    # another month's credit. Keep the original precision for flat prices.
+    benchmarks = monthly_values(tax_unit, period.get_subperiods(MONTH), "aca_ptc_slcsp")
+    varying = np.ptp(benchmarks, axis=0) > 0
+    monthly = max_(0, benchmarks - contribution / MONTHS_IN_YEAR)
+    return where(varying, monthly.sum(axis=0, dtype=np.float64), annual)
 
 
 class aca_ptc_before_filing_gate(Variable):
@@ -31,7 +39,8 @@ class aca_ptc_before_filing_gate(Variable):
     )
     documentation = (
         "The premium tax credit the tax unit could claim on a return: the "
-        "benchmark premium less the required contribution. aca_ptc is this "
+        "sum of positive monthly benchmark amounts above one twelfth of "
+        "the required contribution. aca_ptc is this "
         "amount for a tax unit that files a return claiming it. The IRS instructs "
         "filers to enter zero when combined MAGI is negative, in every year, "
         "so a negative MAGI never raises the credit above the benchmark."
@@ -42,10 +51,7 @@ class aca_ptc_before_filing_gate(Variable):
         return 0
 
     def formula_2014(tax_unit, period, parameters):
-        plan_cost = tax_unit("aca_ptc_slcsp", period)
-        income = max_(0, tax_unit("aca_magi", period))
-        applicable_figure = tax_unit("aca_required_contribution_percentage", period)
-        return max_(0, plan_cost - income * applicable_figure)
+        return annual_credit_before_filing(tax_unit, period, parameters)
 
     def formula_2018(tax_unit, period, parameters):
         return annual_credit_before_filing(tax_unit, period, parameters)

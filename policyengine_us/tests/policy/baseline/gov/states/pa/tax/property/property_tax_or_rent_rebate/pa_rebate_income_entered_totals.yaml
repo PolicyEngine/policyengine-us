@@ -1,0 +1,292 @@
+- name: Another home's entered gross income leaves a couple's and a renter's rebates alone.
+  period: 2026
+  input:
+    people:
+      younger_before: &younger {age: 64, employment_income: 23_000, rent: 10_000, ssi: 0, pa_ssp: 0}
+      older_before: &older {age: 65, employment_income: 20_000, ssi: 0, pa_ssp: 0}
+      renter_before: &renter {age: 68, employment_income: 43_000, rent: 6_000, ssi: 0, pa_ssp: 0}
+      enters: {age: 68, irs_gross_income: 30_000, rent: 6_000, ssi: 0, pa_ssp: 0}
+      younger_after: {<<: *younger}
+      older_after: {<<: *older}
+      renter_after: {<<: *renter}
+    tax_units:
+      younger_before: {members: [younger_before], filing_status: SEPARATE}
+      older_before: {members: [older_before], filing_status: SEPARATE}
+      renter_before: {members: [renter_before], filing_status: SINGLE}
+      enters: {members: [enters], filing_status: SINGLE}
+      younger_after: {members: [younger_after], filing_status: SEPARATE}
+      older_after: {members: [older_after], filing_status: SEPARATE}
+      renter_after: {members: [renter_after], filing_status: SINGLE}
+    marital_units:
+      couple_before: {members: [younger_before, older_before]}
+      renter_before: {members: [renter_before]}
+      enters: {members: [enters]}
+      couple_after: {members: [younger_after, older_after]}
+      renter_after: {members: [renter_after]}
+    households:
+      couple_before: {members: [younger_before, older_before], state_code: PA}
+      renter_before: {members: [renter_before], state_code: PA}
+      enters: {members: [enters], state_code: PA}
+      couple_after: {members: [younger_after, older_after], state_code: PA}
+      renter_after: {members: [renter_after], state_code: PA}
+  output:
+    # Each spouse's claim counts both wages: 23,000 + 20,000 = 43,000. Incomes
+    # of 20,031 to 50,080 get at most 380, less than 20% of either rent.
+    pa_property_tax_or_rent_rebate_income: [43_000, 43_000, 43_000, 30_000, 43_000, 43_000, 43_000]
+    pa_property_tax_or_rent_rebate: [380, 0, 380, 380, 380, 0, 380]
+
+- name: Another home's entered adjusted gross income leaves a couple's and a renter's rebates alone.
+  period: 2026
+  input:
+    people:
+      younger_before: &spouse_of_64 {age: 64, employment_income: 23_000, rent: 10_000, ssi: 0, pa_ssp: 0}
+      older_before: &spouse_of_65 {age: 65, employment_income: 20_000, ssi: 0, pa_ssp: 0}
+      renter_before: &renter_of_68 {age: 68, employment_income: 43_000, rent: 6_000, ssi: 0, pa_ssp: 0}
+      enters: {age: 68, rent: 6_000, ssi: 0, pa_ssp: 0}
+      younger_after: {<<: *spouse_of_64}
+      older_after: {<<: *spouse_of_65}
+      renter_after: {<<: *renter_of_68}
+    tax_units:
+      younger_before: {members: [younger_before], filing_status: SEPARATE}
+      older_before: {members: [older_before], filing_status: SEPARATE}
+      renter_before: {members: [renter_before], filing_status: SINGLE}
+      enters: {members: [enters], filing_status: SINGLE, adjusted_gross_income: 30_000}
+      younger_after: {members: [younger_after], filing_status: SEPARATE}
+      older_after: {members: [older_after], filing_status: SEPARATE}
+      renter_after: {members: [renter_after], filing_status: SINGLE}
+    marital_units:
+      couple_before: {members: [younger_before, older_before]}
+      renter_before: {members: [renter_before]}
+      enters: {members: [enters]}
+      couple_after: {members: [younger_after, older_after]}
+      renter_after: {members: [renter_after]}
+    households:
+      couple_before: {members: [younger_before, older_before], state_code: PA}
+      renter_before: {members: [renter_before], state_code: PA}
+      enters: {members: [enters], state_code: PA}
+      couple_after: {members: [younger_after, older_after], state_code: PA}
+      renter_after: {members: [renter_after], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [43_000, 43_000, 43_000, 30_000, 43_000, 43_000, 43_000]
+    pa_property_tax_or_rent_rebate: [380, 0, 380, 380, 380, 0, 380]
+
+- name: Homes that enter different income totals each keep their own.
+  period: 2026
+  input:
+    people:
+      gross: {age: 68, irs_gross_income: 30_000, rent: 6_000, ssi: 0, pa_ssp: 0}
+      adjusted: {age: 68, rent: 6_000, ssi: 0, pa_ssp: 0}
+      neither: {age: 68, employment_income: 43_000, rent: 6_000, ssi: 0, pa_ssp: 0}
+      zero: {age: 68, employment_income: 43_000, irs_gross_income: 0, rent: 6_000, ssi: 0, pa_ssp: 0}
+      benefits_above: {age: 68, social_security_retirement: 10_000, irs_gross_income: 8_000, rent: 6_000, ssi: 0, pa_ssp: 0}
+    tax_units:
+      gross: {members: [gross]}
+      adjusted: {members: [adjusted], adjusted_gross_income: 12_000}
+      neither: {members: [neither]}
+      zero: {members: [zero]}
+      benefits_above: {members: [benefits_above], tax_unit_taxable_social_security: 8_500}
+    marital_units:
+      gross: {members: [gross]}
+      adjusted: {members: [adjusted]}
+      neither: {members: [neither]}
+      zero: {members: [zero]}
+      benefits_above: {members: [benefits_above]}
+    households:
+      gross: {members: [gross], state_code: PA}
+      adjusted: {members: [adjusted], state_code: PA}
+      neither: {members: [neither], state_code: PA}
+      zero: {members: [zero], state_code: PA}
+      benefits_above: {members: [benefits_above], state_code: PA}
+  output:
+    # An entered total replaces the wages, also if it is zero. 12,000 falls
+    # between 8,901 and 16,700, so at most 770. 20% x 6,000 = 1,200. Taxable
+    # benefits above the entered total leave nothing beside half the benefits.
+    pa_property_tax_or_rent_rebate_income: [30_000, 12_000, 43_000, 0, 5_000]
+    pa_property_tax_or_rent_rebate: [380, 770, 380, 1_000, 1_000]
+
+- name: A separate return without an entry adds up its income beside the spouse's entered return.
+  period: 2026
+  input:
+    people:
+      younger: {age: 64, irs_gross_income: 23_000, rent: 10_000, ssi: 0, pa_ssp: 0}
+      older: {age: 65, employment_income: 30_000, ssi: 0, pa_ssp: 0}
+    tax_units:
+      younger: {members: [younger], filing_status: SEPARATE}
+      older: {members: [older], filing_status: SEPARATE}
+    marital_units:
+      couple: {members: [younger, older]}
+    households:
+      home: {members: [younger, older], state_code: PA}
+  output:
+    # 23,000 + 30,000 = 53,000, above the limit of 50,080.
+    pa_property_tax_or_rent_rebate_income: [53_000, 53_000]
+    pa_property_tax_or_rent_rebate: [0, 0]
+
+- name: A dependent's entered gross income does not replace the claimant's wages.
+  period: 2026
+  input:
+    people:
+      claimant: {age: 68, employment_income: 43_000, rent: 6_000, ssi: 0, pa_ssp: 0}
+      grandchild: {age: 16, is_tax_unit_dependent: true, irs_gross_income: 3_000, ssi: 0, pa_ssp: 0}
+    tax_units:
+      return: {members: [claimant, grandchild]}
+    marital_units:
+      claimant: {members: [claimant]}
+      grandchild: {members: [grandchild]}
+    households:
+      home: {members: [claimant, grandchild], state_code: PA}
+  output:
+    # Section 1303 counts the income of the claimant and the spouse.
+    pa_property_tax_or_rent_rebate_income: [43_000]
+    pa_property_tax_or_rent_rebate: [380]
+
+- name: An entered total rounded to the cent does not move income across the limit.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      gross_at: &at
+        age: 68
+        employment_income: 46_079.18
+        social_security_retirement: 8_001.64
+        irs_gross_income: 52_880.57
+        rent: 6_000
+        ssi: 0
+        pa_ssp: 0
+      gross_above: &above {<<: *at, employment_income: 46_079.19, irs_gross_income: 52_880.58}
+      adjusted_at: {<<: *at}
+      adjusted_above: {<<: *above}
+      half_cent_down: &half_cent
+        age: 68
+        employment_income: 46_079.15
+        social_security_retirement: 8_001.70
+        irs_gross_income: 52_880.59
+        rent: 6_000
+        ssi: 0
+        pa_ssp: 0
+      half_cent_up: {<<: *half_cent, irs_gross_income: 52_880.60}
+    tax_units:
+      gross_at: {members: [gross_at]}
+      gross_above: {members: [gross_above]}
+      adjusted_at: {members: [adjusted_at], adjusted_gross_income: 52_880.57}
+      adjusted_above: {members: [adjusted_above], adjusted_gross_income: 52_880.58}
+      half_cent_down: {members: [half_cent_down]}
+      half_cent_up: {members: [half_cent_up]}
+    marital_units:
+      gross_at: {members: [gross_at]}
+      gross_above: {members: [gross_above]}
+      adjusted_at: {members: [adjusted_at]}
+      adjusted_above: {members: [adjusted_above]}
+      half_cent_down: {members: [half_cent_down]}
+      half_cent_up: {members: [half_cent_up]}
+    households:
+      gross_at: {members: [gross_at], state_code: PA}
+      gross_above: {members: [gross_above], state_code: PA}
+      adjusted_at: {members: [adjusted_at], state_code: PA}
+      adjusted_above: {members: [adjusted_above], state_code: PA}
+      half_cent_down: {members: [half_cent_down], state_code: PA}
+      half_cent_up: {members: [half_cent_up], state_code: PA}
+  output:
+    # Taxable benefits are 85% x 8,001.64 = 6,801.394 and 85% x 8,001.70 =
+    # 6,801.445. 46,079.18 + 6,801.394 rounds to 52,880.57, and 46,079.15 +
+    # 6,801.445 to 52,880.59 or 52,880.60. Wages and half the benefits count:
+    # 46,079.18 + 4,000.82 = 50,080.00, the limit, 46,079.19 + 4,000.82 =
+    # 50,080.01 and 46,079.15 + 4,000.85 = 50,080.00. min(380, 20% x 6,000) = 380.
+    pa_property_tax_or_rent_rebate_income: [50_080, 50_080.01, 50_080, 50_080.01, 50_080, 50_080]
+    pa_property_tax_or_rent_rebate: [380, 0, 380, 0, 380, 380]
+
+- name: An entered adjusted gross income beside a deduction does not move income across the limit.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      at: &saver
+        age: 68
+        employment_income: 45_779.18
+        taxable_interest_income: 300
+        early_withdrawal_penalty: 200.25
+        social_security_retirement: 8_001.64
+        rent: 6_000
+        ssi: 0
+        pa_ssp: 0
+      above: {<<: *saver, employment_income: 45_779.19}
+    tax_units:
+      at: {members: [at], adjusted_gross_income: 52_680.32}
+      above: {members: [above], adjusted_gross_income: 52_680.33}
+    marital_units:
+      at: {members: [at]}
+      above: {members: [above]}
+    households:
+      at: {members: [at], state_code: PA}
+      above: {members: [above], state_code: PA}
+  output:
+    # 45,779.18 + 300 + 6,801.394 - 200.25 = 52,680.324. Wages, all interest and
+    # half the benefits count: 45,779.18 + 300 + 4,000.82 = 50,080.00.
+    pa_property_tax_or_rent_rebate_income: [50_080, 50_080.01]
+    pa_property_tax_or_rent_rebate: [380, 0]
+
+- name: Two spouses' entered totals, each rounded to the cent, do not move income across the limit.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      at_head: &head
+        age: 68
+        employment_income: 42_078.36
+        social_security_retirement: 8_001.64
+        irs_gross_income: 47_662.36
+        rent: 6_000
+        ssi: 0
+        pa_ssp: 0
+      at_spouse: &spouse
+        age: 67
+        social_security_retirement: 8_001.64
+        irs_gross_income: 5_584
+        ssi: 0
+        pa_ssp: 0
+      above_head: {<<: *head, employment_income: 42_078.37, irs_gross_income: 47_662.37}
+      above_spouse: {<<: *spouse}
+    tax_units:
+      at: {members: [at_head, at_spouse]}
+      above: {members: [above_head, above_spouse]}
+    marital_units:
+      at: {members: [at_head, at_spouse]}
+      above: {members: [above_head, above_spouse]}
+    households:
+      at: {members: [at_head, at_spouse], state_code: PA}
+      above: {members: [above_head, above_spouse], state_code: PA}
+  output:
+    # Taxable benefits at 42,078.37: 85% x (50,080.01 - 44,000) + 6,000 =
+    # 11,168.0085, so 5,584.00425 for each spouse, which rounds down twice.
+    # 42,078.36 + 8,001.64 = 50,080.00, the limit, and one cent more above it.
+    pa_property_tax_or_rent_rebate_income: [50_080, 50_080.01]
+    pa_property_tax_or_rent_rebate: [380, 0]
+
+- name: Another home's entered taxable benefits leave a home's entered gross income alone.
+  period: 2026
+  input:
+    people:
+      renter: {age: 70, employment_income: 40_000, social_security_retirement: 10_000, irs_gross_income: 48_500, rent: 6_000, ssi: 0, pa_ssp: 0}
+      first: {age: 70, social_security_retirement: 10_000, irs_gross_income: 4_250, rent: 6_000, ssi: 0, pa_ssp: 0}
+      second: {age: 68, social_security_retirement: 10_000, irs_gross_income: 4_250, ssi: 0, pa_ssp: 0}
+      enters: {age: 68, social_security_retirement: 10_000, rent: 6_000, ssi: 0, pa_ssp: 0}
+    tax_units:
+      renter: {members: [renter], filing_status: SINGLE}
+      first: {members: [first], filing_status: SEPARATE, cohabitating_spouses: true}
+      second: {members: [second], filing_status: SEPARATE, cohabitating_spouses: true}
+      enters: {members: [enters], filing_status: SINGLE, adjusted_gross_income: 30_000, tax_unit_taxable_social_security: 8_500}
+    marital_units:
+      renter: {members: [renter]}
+      couple: {members: [first, second]}
+      enters: {members: [enters]}
+    households:
+      renter: {members: [renter], state_code: PA}
+      couple: {members: [first, second], state_code: PA}
+      enters: {members: [enters], state_code: PA}
+  output:
+    # The renter's taxable benefits are at most 85% x 10,000 = 8,500, so 48,500 -
+    # 8,500 + 5,000 = 45,000. Separate filers who live together have a base amount
+    # of zero: 85% x 5,000 = 4,250 each, which leaves half of both benefits,
+    # 10,000. 30,000 - 8,500 + 5,000 = 26,500.
+    pa_property_tax_or_rent_rebate_income: [45_000, 10_000, 10_000, 26_500]
+    pa_property_tax_or_rent_rebate: [380, 770, 0, 380]

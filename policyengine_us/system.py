@@ -1,16 +1,18 @@
 import hashlib
+from contextlib import contextmanager
 from contextvars import ContextVar
 from copy import deepcopy
 from dataclasses import dataclass
 from functools import lru_cache, wraps
 from inspect import signature
 from pathlib import Path
+from policyengine_core.country_api import ParameterStep
 from policyengine_core.reforms import Reform as CoreReform
 from policyengine_core.taxbenefitsystems import TaxBenefitSystem
-from policyengine_us.entities import *
-from policyengine_us.parameters.gov.irs.uprating import (
-    set_irs_uprating_parameter,
+from policyengine_core.taxbenefitsystems.parameter_build import (
+    apply_parameter_changes,
 )
+from policyengine_us.entities import *
 from policyengine_us.parameters.gov.states.ca.income_tax_uprating import (
     uprate_ca_income_tax_parameters,
 )
@@ -32,27 +34,15 @@ from policyengine_us.variables.household.demographic.geographic.state_name impor
 from policyengine_us.tools.parameters import (
     EARLIEST_STRUCTURAL_REFORM_YEAR,
     FIRST_MODELED_YEAR,
-    backdate_parameters,
 )
 from policyengine_us.reforms import create_structural_reforms_from_parameters
 from policyengine_us.variables.input.employer_payroll import route_payroll_overrides
 from policyengine_us.parameters.uprating_extensions import (
     CURRENT_LAW_PAYROLL_CAP_COPIES,
+    set_all_uprating_parameters,
 )
 from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
     PRE_RESPONSE_INPUTS,
-)
-from policyengine_core.parameters.operations.homogenize_parameters import (
-    homogenize_parameter_structures,
-)
-from policyengine_core.parameters.operations.interpolate_parameters import (
-    interpolate_parameters,
-)
-from policyengine_core.parameters.operations.propagate_parameter_metadata import (
-    propagate_parameter_metadata,
-)
-from policyengine_core.parameters.operations.uprate_parameters import (
-    uprate_parameters,
 )
 from .tools.alaska_pfd_inputs import record_alaska_pfd_input_sources
 from .tools.default_uprating import add_default_uprating
@@ -128,6 +118,7 @@ from policyengine_us.spm import (
     SPMSimulationMixin,
     bind_private_entities,
     clone_spm_system,
+    copy_parameter_nodes,
     create_spm_provider,
     mark_tree_shared,
     holds_own_tree,
@@ -196,6 +187,57 @@ class UnreformedBuild:
     per_capita_parent_children: dict
     # The registry when construction finished.
     variables: dict
+
+
+# ----- The US steps of building the law's parameters ----- #
+
+
+def add_spm_calculator_variables(system) -> None:
+    """Add the variables that the spm-calculator package defines.
+
+    So far the system has only the model's own variables, whose classes the
+    checks for a reformed variable compare against, so record those first.
+    """
+    record_model_variable_classes(system)
+    system.add_variables(*build_policyengine_variables())
+
+
+def _extend_indexes_and_forecasts(system) -> None:
+    set_all_uprating_parameters(system.parameters)
+
+
+def _add_per_capita_series_that_parameters_grow_from(system) -> None:
+    add_per_capita_parameters_for_parameter_uprating(system.parameters)
+
+
+def _project_california_income_tax_amounts(system) -> None:
+    uprate_ca_income_tax_parameters(system.parameters)
+
+
+def _copy_current_law_payroll_cap(system) -> None:
+    """Keep the law's payroll cap where a reform to the cap doesn't reach it.
+
+    Owners' draw can keep this ceiling independently or explicitly select no
+    ceiling; the employer payroll tax response holds employer cost at
+    current-law taxes on it.
+    """
+    for path, label in CURRENT_LAW_PAYROLL_CAP_COPIES.items():
+        copy = system.parameters.gov.irs.payroll.social_security.cap.clone()
+        copy.name = path
+        copy.metadata.update(label=label, economy=False)
+        copy.metadata.pop("uprating", None)
+        parent, _, child = path.rpartition(".")
+        system.parameters.get_child(parent).add_child(child, copy)
+
+
+def _mark_nothing_as_modified(system) -> None:
+    """Clear the flags that the steps above set through ``Parameter.update``.
+
+    From here on, ``modified`` on a parameter means that something changed it
+    after the law's parameters were built.
+    """
+    for node in (system.parameters, *system.parameters.get_descendants()):
+        node.modified = False
 
 
 def _sync_ltss_set_input(sim, base_set_input, variable_name, period, value):
@@ -1546,6 +1588,40 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
     """
 
     variables_dir = COUNTRY_DIR / "variables"
+    parameters_dir = COUNTRY_DIR / "parameters"
+    first_parameter_instant = f"{FIRST_MODELED_YEAR}-01-01"
+    parameter_steps = (
+        # Before the parameters' structure is matched to the variables, and
+        # before each calculated variable gets an abolition switch.
+        ParameterStep(
+            "add_spm_calculator_variables", add_spm_calculator_variables, after="load"
+        ),
+        ParameterStep(
+            "set_all_uprating_parameters", _extend_indexes_and_forecasts, after="load"
+        ),
+        ParameterStep(
+            "add_per_capita_parameters_for_parameter_uprating",
+            _add_per_capita_series_that_parameters_grow_from,
+            after="interpolate",
+        ),
+        # Reads California's price index, which grows in core's step.
+        ParameterStep(
+            "uprate_ca_income_tax_parameters",
+            _project_california_income_tax_amounts,
+            after="grow",
+        ),
+        ParameterStep("add_default_uprating", add_default_uprating, after="grow"),
+        ParameterStep(
+            "copy_current_law_payroll_cap",
+            _copy_current_law_payroll_cap,
+            after="backdate",
+        ),
+        ParameterStep(
+            "mark_nothing_as_modified",
+            _mark_nothing_as_modified,
+            after="add_abolition_switches",
+        ),
+    )
     _social_security_input_compatibility = True
     _ltss_home_share_sync = True
     _ltss_input_sync = True
@@ -3393,56 +3469,19 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         ] = DEFAULT_START_DATE,
         spm: dict | None = None,
     ):
-        super().__init__(entities, reform=reform)
-        # Core has loaded only the model's own variables so far; the checks
-        # for a reformed variable compare against these classes.
-        record_model_variable_classes(self)
         self.spm_forecast_provider = create_spm_provider(spm)
-        self.add_variables(*build_policyengine_variables())
-        self.load_parameters(COUNTRY_DIR / "parameters")
-        self.add_abolition_parameters()
-        self.parameters = set_irs_uprating_parameter(self.parameters)
-        self.parameters = homogenize_parameter_structures(
-            self.parameters, self.variables
-        )
-        self.parameters = propagate_parameter_metadata(self.parameters)
-        self.parameters = interpolate_parameters(self.parameters)
-        add_per_capita_parameters_for_parameter_uprating(self.parameters)
-        self.parameters = uprate_parameters(self.parameters)
-        uprate_ca_income_tax_parameters(self.parameters)
-        self.parameters = propagate_parameter_metadata(self.parameters)
-        add_default_uprating(self)
+        with self._refreshing_series_as_reforms_apply(reform):
+            # Core loads the variables, builds the law's parameters
+            # (``parameter_steps``) and applies the reform to a copy of them.
+            super().__init__(entities, reform=reform)
 
-        # Backdated before any reform is applied. Backdating copies each
-        # parameter's earliest value back to the start of FIRST_MODELED_YEAR,
-        # so on a parameter first dated after that it would copy a reform
-        # value that starts on or before that first date back to that year,
-        # and a reform ending before that date would leave the years between
-        # the two undefined.
-        self.parameters = backdate_parameters(
-            self.parameters, first_instant=f"{FIRST_MODELED_YEAR}-01-01"
-        )
-
-        # Preserve the processed current-law path before user reforms can
-        # remove/change the payroll cap. Owners' draw can keep this ceiling
-        # independently or explicitly select no ceiling; the employer payroll
-        # tax response holds employer cost at current-law taxes on it.
-        for path, label in CURRENT_LAW_PAYROLL_CAP_COPIES.items():
-            copy = self.parameters.gov.irs.payroll.social_security.cap.clone()
-            copy.name = path
-            copy.metadata.update(label=label, economy=False)
-            copy.metadata.pop("uprating", None)
-            parent, _, child = path.rpartition(".")
-            self.parameters.get_child(parent).add_child(child, copy)
-
-        # Nothing above depends on the reform. A system built without one
-        # records its policy as it stands here, before the structural reforms,
-        # the per-state variables and the per-capita series, so that a reform
-        # system can be derived from it by running only the steps below. An
+        # A system built without a reform records its policy as it stands here,
+        # before the structural reforms, the per-state variables and the
+        # per-capita series, so that a reform system can be derived from it. An
         # empty reform counts as a reform here, as it does for a simulation,
         # which derives its system whenever its reform is not None.
         if reform is not None:
-            self._apply_reforms(reform, start_instant)
+            self._finish_build(reform, start_instant)
             self._unreformed_build = None
             return
         variables_before_reforms = dict(self.variables)
@@ -3459,7 +3498,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             parent_path: tuple(self.parameters.get_child(parent_path).children)
             for parent_path in {path.rpartition(".")[0] for path in series_before}
         }
-        self._apply_reforms(reform, start_instant)
+        self._finish_build(reform, start_instant)
         series_after = derived_per_capita_series(self.parameters)
         series_replaced = {
             path: series_copies[path]
@@ -3484,58 +3523,39 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             variables=dict(self.variables),
         )
 
-    def _apply_reforms(self, reform, start_instant):
-        """Apply ``reform`` and the structural reforms to processed policy.
+    @contextmanager
+    def _refreshing_series_as_reforms_apply(self, reform):
+        """While a system is built under ``reform``, rebuild the per-capita
+        series that exist after each reform it applies (``apply_reform_set``).
 
-        These are the steps of construction that depend on the reform, so
-        ``derive_reform_system`` runs them on a copy of an unreformed system.
+        So a later member of a tuple of reforms, and core's growth of the
+        parameters that follow a series, read the reformed total over the
+        reformed population. A reform applied to a system after it was built
+        rebuilds them in the same way.
         """
         if reform is not None:
-            # Core applies the reform once more after a simulation loads its
-            # data, and rebuilds the per-capita series after each reform it
-            # applies. Rebuild the series that exist after each reform here
-            # too (``apply_reform_set``), so every application reads the same
-            # series and this system, which ages a dataset, holds what that
-            # last application gives.
             # Keyed to this system: a copy taken during construction carries
             # the instance dictionary but is not being constructed.
             self.__dict__["_refreshing_series_in_construction"] = id(self)
         try:
-            if reform:
-                # Applied after the parameter processing pipeline so that
-                # values a reform inserts at future dates cannot act as defined
-                # values during uprating/interpolation, which would freeze the
-                # years between the last legislated value and the reform start
-                # at the last legislated nominal value (issue #9075) — and
-                # before structural-reform detection, which reads reformed
-                # parameter values. ``apply_reform_set`` refuses a write to a
-                # derived series in this first application: the second, below,
-                # follows a reset of every ``modified`` flag, and a reform may
-                # find nothing left to write.
-                self.apply_reform_set(reform)
-                # Backdates parameters the reform added or replaced, as before.
-                # Those it only updated already have a value dated by the start
-                # of FIRST_MODELED_YEAR, and ``Parameter.update`` never removes
-                # values dated before the period it sets, so they keep it.
-                self.parameters = backdate_parameters(
-                    self.parameters, first_instant=f"{FIRST_MODELED_YEAR}-01-01"
-                )
-
-            structural_reform = create_structural_reforms_from_parameters(
-                self.parameters, start_instant
-            )
-            if reform is None:
-                reform = ()
-            if structural_reform is not None:
-                reform = (reform, structural_reform)
-
-            for parameter in self.parameters.get_descendants():
-                parameter.modified = False
-
-            if reform:
-                self.apply_reform_set(reform)
+            yield
         finally:
             self.__dict__.pop("_refreshing_series_in_construction", None)
+
+    def _finish_build(self, reform, start_instant):
+        """Add what depends on the reformed parameters, once ``reform`` applied.
+
+        These are the steps of construction that follow core's, so
+        ``derive_reform_system`` runs them too: apply the structural reforms
+        that the parameters switch on, add the per-state variables, and point
+        the input variables at per-capita series.
+        """
+        structural_reform = create_structural_reforms_from_parameters(
+            self.parameters, start_instant
+        )
+        if structural_reform is not None:
+            with self._refreshing_series_as_reforms_apply(reform):
+                self.apply_reform_set(structural_reform)
 
         self.add_variables(*create_50_state_variables())
 
@@ -3553,7 +3573,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         record of the build (``clone_spm_system``); a shallow copy that still
         reads the same registry objects and tree keeps it, and derives the
         same system. A subclass with its own constructor may build more than
-        ``_apply_reforms`` gives a derived system, so it is rebuilt.
+        ``derive_reform_system`` does, so it is rebuilt.
 
         The check sees every change to the variable registry, and every
         parameter change made through ``Parameter.update``, which marks the
@@ -3565,9 +3585,12 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         ``values_list[i].value``, and edits to metadata or to a variable's
         attributes. A reform system derived afterwards includes
         such changes, as every simulation that shares this system's policy
-        already does; a full rebuild would not. Detecting them would need a
-        comparison of the whole tree on every derivation (measured at 0.7 to
-        1.6 s, against about 2.75 s for the derivation). The exception is the
+        already does; a full rebuild would not. An assignment to
+        ``values_list[i].value`` can also reach a reform system derived before
+        it, which shares each parameter's dated values with this system until
+        something reads that parameter's ``values_list`` there. Detecting such
+        changes would need a comparison of the whole tree on every derivation
+        (measured at 0.7 to 1.6 s). The exception is the
         few nodes derivation itself undoes the per-capita step on: if a series
         the build added or refreshed, or the set of children of a node holding
         a refreshed one, has changed, the system is rebuilt.
@@ -3611,13 +3634,13 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         builds, without loading or processing any parameter or variable file.
 
         Construction loads about 12,000 parameter files and 12,300 variable
-        files and then homogenizes, interpolates, uprates and backdates the
-        tree, none of which depends on the reform. So copy this system's
-        processed parameters and its variable registry from before the
-        structural reforms, and run only the steps that follow
-        (``_apply_reforms``): apply the reform, detect the structural reforms
-        from the reformed parameters at ``start_instant``, add the per-state
-        variables and rebuild the per-capita uprating series.
+        files and builds the law's parameters, none of which depends on the
+        reform. So copy this system's built parameters and its variable
+        registry from before the structural reforms, and do only what follows:
+        apply the reform as core does in construction
+        (``apply_parameter_changes``), detect the structural reforms from the
+        reformed parameters at ``start_instant``, add the per-state variables
+        and rebuild the per-capita uprating series (``_finish_build``).
 
         Like core's ``Reform(baseline)``, this clones the parameter tree and
         copies the variable dictionary, but the result is a
@@ -3675,11 +3698,15 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         # A simulation may have bound this system as its own; the derived
         # system is not bound to any simulation yet.
         derived.__dict__.pop("simulation", None)
-        # Core's clone copies the root node's attributes, including the mark
-        # that another system reads this tree and any tracer a traced request
-        # wrote there. A tree loaded from files has no mark (which reads as
-        # unshared) and no tracer.
-        parameters = self.parameters.clone()
+        # The law's parameters as a full rebuild has them when it applies the
+        # reform. Core applies a reform to a clone of these, and reads these
+        # as the law's, so this copy can share its dated entries with this
+        # system's tree (``copy_parameter_nodes``).
+        # The copy has the root node's attributes, including the mark that
+        # another system reads this tree and any tracer a traced request wrote
+        # there. A tree loaded from files has no mark (which reads as unshared)
+        # and no tracer.
+        parameters = copy_parameter_nodes(self.parameters)
         parameters.__dict__.pop(SHARED_TREE_MARK, None)
         parameters.trace = False
         parameters.tracer = None
@@ -3695,7 +3722,8 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             restore_per_capita_series(parameters, path, detached_copy(earlier))
         for parent_path, order in build.per_capita_parent_child_order.items():
             restore_child_order(parameters, parent_path, order)
-        derived.parameters = parameters
+        # Without a reform, core clones nothing.
+        derived.parameters = parameters if reform else parameters.clone()
         derived._parameters_at_instant_cache = {}
         derived.variables = dict(build.variables_before_reforms)
         # Fresh copies each time: the per-capita step points them at the
@@ -3712,7 +3740,10 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         # Construction applies the reform before it builds the per-capita
         # series, so ``modify_parameters`` must not rebuild them midway.
         derived._per_capita_uprating_built = False
-        derived._apply_reforms(reform, start_instant)
+        if reform:
+            with derived._refreshing_series_as_reforms_apply(reform):
+                apply_parameter_changes(derived, reform)
+        derived._finish_build(reform, start_instant)
         return derived
 
     def modify_parameters(self, modifier_function):
@@ -3761,8 +3792,8 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             modify_on_own_tree,
         )
         if not within_reform:
-            # Reforms applied after init (core's Simulation applies the
-            # reform once more) must reach the derived per-capita series too.
+            # A reform applied to a system that is already built must reach the
+            # derived per-capita series too.
             _own_retargeted_variables(self)
             # A tree other than the one in place before gets back the series
             # that one held (``refresh_per_capita_series_after_reform``);

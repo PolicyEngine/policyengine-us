@@ -1,0 +1,278 @@
+# 2025: $171 a credit. A zero that a return enters itself counts as zero. One that
+# Core stores because of another return's entry doesn't (policyengine-core#810).
+
+- name: A parent with a student of 20 before a return that enters the filers' number test
+  period: 2025
+  input:
+    people:
+      parent: &parent_80 {age: 46, employment_income: 80_000, is_tax_unit_spouse: false}
+      child_8: &child_8 {age: 8, is_tax_unit_spouse: false}
+      child_5: &child_5 {age: 5, is_tax_unit_spouse: false}
+      student: &student_20 {age: 20, employment_income: 6_000, is_full_time_college_student: true, is_tax_unit_spouse: false}
+      neighbor: &neighbor {age: 36, employment_income: 20_000, is_tax_unit_spouse: false}
+    tax_units:
+      family: {members: [parent, child_8, child_5, student]}
+      other: {members: [neighbor], filer_meets_ctc_identification_requirements: true}
+    households:
+      home: {members: [parent, child_8, child_5, student], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # 1 filer + 3 dependents with a federal credit = 4 × $171, as alone.
+    ne_exemptions: [684, 171]
+
+- name: A parent with a student of 20 after a return that enters the filers' number test
+  period: 2025
+  input:
+    people:
+      neighbor: *neighbor
+      parent: *parent_80
+      child_8: *child_8
+      child_5: *child_5
+      student: *student_20
+    tax_units:
+      other: {members: [neighbor], filer_meets_ctc_identification_requirements: true}
+      family: {members: [parent, child_8, child_5, student]}
+    households:
+      other_home: {members: [neighbor], state_code: NE}
+      home: {members: [parent, child_8, child_5, student], state_code: NE}
+  output:
+    # As above.
+    ne_exemptions: [171, 684]
+
+- name: A parent who enters that the filers have no number beside a return that enters that they have
+  period: 2025
+  input:
+    people: {parent: *parent_80, child_8: *child_8, neighbor: *neighbor}
+    tax_units:
+      family: {members: [parent, child_8], filer_meets_ctc_identification_requirements: false}
+      other: {members: [neighbor], filer_meets_ctc_identification_requirements: true}
+    households:
+      home: {members: [parent, child_8], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # Without the number the return takes no federal credit: 1 × $171.
+    ne_exemptions: [171, 171]
+
+- name: A couple with a child beside a return that enters its largest federal credit
+  period: 2025
+  input:
+    people:
+      head: {age: 40, employment_income: 100_000}
+      spouse: {age: 38}
+      child: {age: 8}
+      neighbor: {age: 36, employment_income: 20_000}
+    tax_units:
+      family: {members: [head, spouse, child]}
+      other: {members: [neighbor], ctc_maximum_with_arpa_addition: 0}
+    households:
+      home: {members: [head, spouse, child], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # 2 filers + 1 child = 3 × $171.
+    ne_exemptions: [513, 171]
+
+- name: High school students of 19 and 18 before a return that enters is_full_time_student
+  period: 2025
+  input:
+    people:
+      parent_1: &parent_50 {age: 46, employment_income: 50_000, is_tax_unit_spouse: false}
+      pupil_19: &pupil_19 {age: 19, employment_income: 6_000, is_in_k12_school: true, is_tax_unit_spouse: false}
+      parent_2: *parent_50
+      pupil_18: &pupil_18 {age: 18, employment_income: 6_000, is_in_k12_school: true, is_tax_unit_spouse: false}
+      neighbor: &student_22 {age: 22, employment_income: 20_000, is_full_time_student: true, is_tax_unit_spouse: false}
+    tax_units:
+      family_1: {members: [parent_1, pupil_19]}
+      family_2: {members: [parent_2, pupil_18]}
+      other: {members: [neighbor]}
+    households:
+      home_1: {members: [parent_1, pupil_19], state_code: NE}
+      home_2: {members: [parent_2, pupil_18], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # A full-time student under 24 is a qualifying child, and so is anybody under
+    # 19: 1 filer + 1 dependent = 2 × $171 for each family.
+    ne_exemptions: [342, 342, 171]
+
+- name: A high school student of 19 after a return that enters is_full_time_student
+  period: 2025
+  input:
+    people:
+      neighbor: *student_22
+      parent: *parent_50
+      pupil_19: *pupil_19
+    tax_units:
+      other: {members: [neighbor]}
+      family: {members: [parent, pupil_19]}
+    households:
+      other_home: {members: [neighbor], state_code: NE}
+      home: {members: [parent, pupil_19], state_code: NE}
+  output:
+    # As above.
+    ne_exemptions: [171, 342]
+
+- name: A claimed mother whose child goes to school, beside a return that enters is_full_time_student
+  period: 2025
+  input:
+    people:
+      mother: {age: 22, employment_income: 20_000, claimed_as_dependent_on_another_return: true}
+      child: {age: 6}
+      neighbor: {age: 22, employment_income: 20_000, is_full_time_student: true}
+    tax_units:
+      family: {members: [mother, child]}
+      other: {members: [neighbor]}
+    households:
+      home: {members: [mother, child], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # Another return can take a federal credit for the mother, and a claimed filer
+    # has no dependents (26 U.S.C. 152(b)(1)): $0. School attendance at 6 shows
+    # nothing about the credit.
+    ne_exemptions: [0, 171]
+
+- name: A parent without earnings who enters a taxable income of 0
+  period: 2025
+  input:
+    people: {parent: {age: 40}, teenager: {age: 17}}
+    tax_units: {family: {members: [parent, teenager], taxable_income: 0}}
+    households: {home: {members: [parent, teenager], state_code: NE}}
+  output:
+    # No tax and no earnings, so no federal credit is taken: 1 filer = 1 × $171.
+    ne_exemptions: 171
+
+- name: A parent with $300,000 who enters a federal credit of 0 beside a family that enters its credit
+  period: 2025
+  input:
+    people:
+      parent_1: {age: 46, employment_income: 300_000}
+      child_1: {age: 8}
+      parent_2: {age: 46, employment_income: 50_000}
+      child_2: {age: 8}
+    tax_units:
+      family_1: {members: [parent_1, child_1], ctc: 0}
+      family_2: {members: [parent_2, child_2], ctc: 2_200}
+    households:
+      home_1: {members: [parent_1, child_1], state_code: NE}
+      home_2: {members: [parent_2, child_2], state_code: NE}
+  output:
+    # $2,200 - 100 × $50 < $0: 1 filer. The other family takes its $2,200: 2 × $171.
+    ne_exemptions: [171, 342]
+
+- name: A parent with $22,000 before a return that enters its earned income
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 22_000}
+      child: {age: 8}
+      neighbor: {age: 36, employment_income: 20_000}
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [neighbor], eitc_earned_income: 20_000}
+    households:
+      home: {members: [parent, child], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # $22,000 is below the $23,625 standard deduction, so there is no tax. The
+    # refundable credit, 15% × ($22,000 - $2,500), is taken: 2 × $171.
+    ne_exemptions: [342, 171]
+
+- name: A parent with $22,000 after a return that enters its earned income
+  period: 2025
+  input:
+    people:
+      neighbor: {age: 36, employment_income: 20_000}
+      parent: {age: 35, employment_income: 22_000}
+      child: {age: 8}
+    tax_units:
+      other: {members: [neighbor], eitc_earned_income: 20_000}
+      family: {members: [parent, child]}
+    households:
+      other_home: {members: [neighbor], state_code: NE}
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # As above.
+    ne_exemptions: [171, 342]
+
+- name: A parent without earnings who enters an earned income of 0, beside a return that enters its own
+  period: 2025
+  input:
+    people:
+      parent: {age: 35}
+      child: {age: 8}
+      neighbor: {age: 36, employment_income: 20_000}
+    tax_units:
+      family: {members: [parent, child], eitc_earned_income: 0}
+      other: {members: [neighbor], eitc_earned_income: 20_000}
+    households:
+      home: {members: [parent, child], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # No tax and no earnings, so no federal credit is taken: 1 filer = 1 × $171.
+    ne_exemptions: [171, 171]
+
+- name: A parent with a student of 20 before a return that enters the age test for children
+  period: 2025
+  input:
+    people:
+      parent: {age: 46, employment_income: 50_000, is_tax_unit_dependent: false}
+      student: {age: 20, employment_income: 6_000, is_full_time_college_student: true, is_tax_unit_dependent: true}
+      neighbor: {age: 22, employment_income: 20_000, is_qualifying_child_dependent: false, is_tax_unit_dependent: false}
+    tax_units:
+      family: {members: [parent, student]}
+      other: {members: [neighbor]}
+    households:
+      home: {members: [parent, student], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # A student under 24 is a qualifying child: 1 filer + 1 credit of $500 = 2 × $171.
+    ne_exemptions: [342, 171]
+
+- name: A parent with a student of 20 after a return that enters the age test for children
+  period: 2025
+  input:
+    people:
+      neighbor: {age: 22, employment_income: 20_000, is_qualifying_child_dependent: false, is_tax_unit_dependent: false}
+      parent: {age: 46, employment_income: 50_000, is_tax_unit_dependent: false}
+      student: {age: 20, employment_income: 6_000, is_full_time_college_student: true, is_tax_unit_dependent: true}
+    tax_units:
+      other: {members: [neighbor]}
+      family: {members: [parent, student]}
+    households:
+      other_home: {members: [neighbor], state_code: NE}
+      home: {members: [parent, student], state_code: NE}
+  output:
+    # As above.
+    ne_exemptions: [171, 342]
+
+- name: A parent with $50,000 before a return that enters its taxable wages
+  period: 2025
+  input:
+    people:
+      parent: {age: 46, employment_income: 50_000}
+      child: {age: 8}
+      neighbor: {age: 36, employment_income: 20_000, irs_employment_income: 20_000}
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [neighbor]}
+    households:
+      home: {members: [parent, child], state_code: NE}
+      other_home: {members: [neighbor], state_code: NE}
+  output:
+    # 1 filer + 1 child with a federal credit = 2 × $171.
+    ne_exemptions: [342, 171]
+
+- name: A parent with $50,000 after a return that enters its taxable wages
+  period: 2025
+  input:
+    people:
+      neighbor: {age: 36, employment_income: 20_000, irs_employment_income: 20_000}
+      parent: {age: 46, employment_income: 50_000}
+      child: {age: 8}
+    tax_units:
+      other: {members: [neighbor]}
+      family: {members: [parent, child]}
+    households:
+      other_home: {members: [neighbor], state_code: NE}
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # As above.
+    ne_exemptions: [171, 342]

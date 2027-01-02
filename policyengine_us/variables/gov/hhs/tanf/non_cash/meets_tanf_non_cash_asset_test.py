@@ -73,4 +73,11 @@ class meets_tanf_non_cash_asset_test(Variable):
         ne_assets = where(spm_unit.all(excluded), 0, ne_assets)
         assets = where(state == "NE", ne_assets, assets)
         asset_limit = limits.asset_limit[state]
-        return assets <= asset_limit
+        # Louisiana (from November 15, 2026) applies the federal SNAP resource
+        # limits, which depend on whether the household has an elderly or
+        # disabled member, to BBCE households.
+        return where(
+            (state == "LA") & limits.la.uses_snap_asset_limit,
+            spm_unit("meets_snap_asset_test", period),
+            assets <= asset_limit,
+        )

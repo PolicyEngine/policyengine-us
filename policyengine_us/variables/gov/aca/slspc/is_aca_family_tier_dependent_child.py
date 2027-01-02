@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.aca.individual_shared_responsibility.individual_shared_responsibility_household_income import (
+    input_rows,
+)
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
@@ -23,11 +26,28 @@ def family_tier_child_condition(person, period, parameters):
     is_tax_dependent = person("is_tax_unit_dependent", period)
     under_child_only_age = age <= p.slcsp.max_child_age
     under_age_threshold = age < p.family_tier_dependent_child_age_threshold
+    # Inferred partners can be siblings on a child-only policy. Only an
+    # entered marriage or supplied couple roles establish adult status.
+    year = period.this_year
+    couple = person.tax_unit("tax_unit_roles_supplied", year)
+    if couple.any():
+        # A joint return is the only status with head_spouse_count == 2.
+        # Without either input, use the joint test directly. Calculating
+        # every filing status would require retirement limits missing in 2014.
+        if has_input_for_period(
+            person.simulation, "head_spouse_count", year
+        ) or has_input_for_period(person.simulation, "filing_status", year):
+            couple = couple & (person.tax_unit("head_spouse_count", year) == 2)
+        else:
+            couple = couple & person.tax_unit("tax_unit_married", year)
+    if input_rows(person.marital_unit.reference_entity):
+        couple = couple | (person.marital_unit.nb_persons() == 2)
+    adult_partner = couple & person("is_tax_unit_head_or_spouse", year)
     return (
         under_child_only_age
         | (is_tax_dependent & under_age_threshold)
         | person("is_aca_ny_age_29_dependent_child", period)
-    )
+    ) & ~adult_partner
 
 
 def family_tier_child_condition_for_policy(person, period, parameters):

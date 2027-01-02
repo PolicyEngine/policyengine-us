@@ -57,7 +57,9 @@ class vt_percentage_capital_gains_exclusion(Variable):
             out=np.zeros_like(denominator),
             where=denominator > 0,
         )
-        eligible_gains = max_(0, eligible_gains - election_on_gain)
+        line_16 = tax_unit("vt_eligible_gains_form_4952_election", period)
+        eligible_election = where(line_16 >= 0, line_16, election_on_gain)
+        eligible_gains = max_(0, eligible_gains - eligible_election)
         p = parameters(period).gov.states.vt.tax.income.agi.exclusions.capital_gain
         percentage_exclusion = eligible_gains * p.percentage.rate
         return min_(percentage_exclusion, p.percentage.cap)
