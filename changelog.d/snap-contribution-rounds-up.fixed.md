@@ -1,0 +1,1 @@
+Corrected a SNAP overpayment of up to $1 a month for Florida households whose 30% contribution was rounded down to a whole dollar during cent rounding. Households at the minimum benefit keep their amount.
