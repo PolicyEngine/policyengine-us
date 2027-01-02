@@ -1016,3 +1016,80 @@ def test_delaware_list_charge(charge, payment):
     # No copay at $24,000. Each billed preschooler gets $255 x 52 / 12 = $1,105.
     # -0.0 leaves the second bill unknown ($2,210 total), +0.0 means free care.
     assert simulation.calculate("de_poc", MONTHS[0]).tolist() == [payment]
+
+
+def delaware_fee_home():
+    return {
+        "parent": {"age": {YEAR: 46}, WAGES: {YEAR: 36_000}},
+        "child": {
+            "age": {YEAR: 12},
+            "is_tax_unit_dependent": {YEAR: True},
+            "childcare_hours_per_day": {YEAR: 3},
+        },
+    }
+
+
+@pytest.mark.parametrize("fees", [(210, None), (None, 210), (210,), (None,), (0, None)])
+def test_delaware_starting_fees(fees):
+    records = families("DE", *(delaware_fee_home() for _ in fees))
+    for unit, fee in zip(records["spm_units"].values(), fees):
+        unit["de_poc_enrolled"] = {"2026-10": True}
+        if fee is not None:
+            unit["de_poc_copay"] = {"2026-09": fee}
+    simulation = Simulation(situation=records)
+    simulation.set_input("de_poc_enrolled", "2026-09", [False] * len(fees))
+    # Above 150% of poverty, 7% x $36,000 / 12 = $210. Only an entered
+    # lower starting fee caps that family's payment under DSSM 11004.11(4).
+    expected = [0.0000 if fee == 0 else 210.0000 for fee in fees]
+    assert simulation.calculate("de_poc_copay", "2026-10").tolist() == expected
+
+
+@pytest.mark.parametrize(
+    "start, renewal, annual",
+    [
+        ("2014-12", None, 1_890.0000),
+        ("2014-12", 0, 1_890.0000),
+        ("2014-12", 210, 2_520.0000),
+        ("2015-01", None, 1_890.0000),
+        ("2015-02", None, 1_890.0000),
+        ("2016-01", None, 1_890.0000),
+    ],
+)
+def test_delaware_early_fee(start, renewal, annual):
+    records = families("DE", delaware_fee_home())
+    unit = records["spm_units"]["home_0"]
+    unit["de_poc_enrolled"] = {start: False, **dict.fromkeys(MONTHS, True)}
+    unit["de_poc_copay"] = {start: 0}
+    if renewal is not None:
+        # Otherwise Core carries October's renewal into November and December.
+        unit["de_poc_at_redetermination"] = {
+            "2026-10": True,
+            "2026-11": False,
+            "2026-12": False,
+        }
+        unit["de_poc_copay"]["2026-10"] = renewal
+    simulation = Simulation(situation=records)
+    # DSSM 11004.9.5 and 11004.11(2),(4): a renewal resets the cap.
+    # Without its entry two families fit. At 7% x $36,000 / 12 = $210,
+    # a $0 renewal gives 9 x $210 = $1,890, a $210 renewal 12 x $210 = $2,520.
+    assert simulation.calculate("de_poc_copay", YEAR).tolist() == [annual]
+
+
+@pytest.mark.parametrize("change_neighbor", [False, True])
+def test_delaware_copied_cents(change_neighbor):
+    wages = [148_514.03, 148_514.04, 148_514.05, 36_000.00]
+    records = families("DE", *({"adult": {"age": {YEAR: 40}}} for _ in wages))
+    for unit in records["spm_units"].values():
+        unit["spm_unit_size"] = {YEAR: 7}
+        unit["de_poc_enrolled"] = {"2026-10": True}
+        unit["de_poc_at_redetermination"] = {"2026-10": True}
+    simulation = Simulation(situation=records)
+    simulation.set_input(WAGES, YEAR, wages)
+    copied = simulation.calculate(WAGES, YEAR).copy()
+    if change_neighbor:
+        copied[-1] = 150_000
+    simulation.set_input(WAGES, YEAR, copied)
+    # Seven people's renewal limit is $129,424 x 1.35 x 85% = $148,514.04.
+    # A copy stores both the limit and one cent above as $148,514.046875.
+    eligible = simulation.calculate("de_poc_income_eligible", "2026-10")
+    assert eligible.tolist() == [True, True, False, not change_neighbor]
