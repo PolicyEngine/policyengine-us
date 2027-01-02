@@ -112,7 +112,11 @@ def possible_inactive_parent(person, period, inactive):
             & (unit == unit[member])
             & incomplete[member]
             & (unknown | partly_named[member] | not_filers_parent | ~could_mean_filer)
-            & (young_unknown | (age - age[member] >= gap))
+            & (
+                young_unknown
+                | (spare & (age <= 18) & partly_named[member])
+                | (age - age[member] >= gap)
+            )
             & ((ids == 0) | ((ids != first[member]) & (ids != second[member])))
         )
     return person.spm_unit.any(possible)

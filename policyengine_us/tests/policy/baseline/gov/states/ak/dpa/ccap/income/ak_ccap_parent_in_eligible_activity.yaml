@@ -1033,7 +1033,7 @@
     <<: *answered
     people: {parent: *profit35, child: {<<: *kid, age: 3}, other: *age14}
   output:
-    ak_child_care_subsidies: 6_660.0000  # Retain the estimate, 12 × (600 - 3% × 1,500).
+    ak_child_care_subsidies: 0.0000  # §4070-3 D, the inactive 14-year-old counts the child, 12 × 0.
 
 - name: Relationship answer leaves a second child in the grandparent count
   period: 2026
@@ -1063,7 +1063,7 @@
     <<: *answered
     people: {parent: *profit35, child: {<<: *kid, age: 1}, other: {<<: *age14, age: 13}}
   output:
-    ak_child_care_subsidies: 6_660.0000  # 12 × (600 - 3% × 1,500).
+    ak_child_care_subsidies: 0.0000  # §4070-3 D, the inactive 13-year-old counts the child, 12 × 0.
 
 - name: Relationship count at age 18 identifies an adult with a twelve-year gap
   period: 2026
@@ -1173,3 +1173,11 @@
     households: {i: *i, h: *h}
   output:
     ak_child_care_subsidies: [7_680.0000, 0.0000]
+
+- name: Co-parent count at age 13 on the new schedule
+  period: 2027
+  input:
+    <<: *answered
+    people: {parent: *profit35, child: {<<: *kid, age: 1}, other: {<<: *age14, age: 13}}
+  output:
+    ak_child_care_subsidies: 0.0000  # §4070-3 D, only the named farmer works, 12 × 0.
