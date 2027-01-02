@@ -1,10 +1,25 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.own_entries import reported
+from policyengine_us.variables.household.demographic.age.age_in_month import (
+    each_age_in_month,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
     linked_child_count,
 )
+
+
+def family_child(person, period, parameters):
+    p = parameters(period).gov.states.ut.dwf.fep.eligibility
+    age = each_age_in_month(person, period)
+    completion = person("ut_fep_school_completion_verified", period)
+    answer = completion.possible_values
+    secondary = person("is_in_secondary_school", period.this_year)
+    student = (completion == answer.VERIFIED) | (
+        (completion == answer.NOT_STATED) & secondary
+    )
+    return (age < p.child_age_limit) | ((age < p.student_age_limit) & student)
 
 
 class ut_fep_excluded(Variable):
@@ -19,11 +34,8 @@ class ut_fep_excluded(Variable):
         # R986-200-205(1). Keep parents and their spouses. Without a
         # resident parent, retain the existing treatment of caretakers.
         year = period.this_year
-        p = parameters(period).gov.states.ut.dwf.fep.eligibility
         age = person("age", year)
-        child = (age < p.child_age_limit) | (
-            (age < p.student_age_limit) & person("is_in_secondary_school", year)
-        )
+        child = family_child(person, period, parameters)
         unit = person.spm_unit
         units = unit.reference_entity.members_entity_id
         linked = np.zeros(person.count, dtype=bool)
