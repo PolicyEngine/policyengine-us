@@ -518,7 +518,9 @@
   input:
     <<: *entered_parent
     people: {<<: *entered_people, partner: {age: 40, person_id: 3, weekly_hours_worked: 35}}
-  output: {dc_tanf: 9_636.0000}  # Mother, child and student, 12 x $803.
+  # The entries fit two families. Keep main's amount because the adult may
+  # be the pupil's father under § 4-205.15(a)(1), (2). Four people, 12 x $983.
+  output: {dc_tanf: 11_796.0000}
 
 - name: Household evidence, the entered parent comes before a home with a brother.
   period: 2026
@@ -779,3 +781,179 @@
       residence2: {<<: *family2, state_code: DC}
   # As in case 1 the brother is excluded. The entered zero qualifies the newborn.
   output: {dc_tanf: {2026-01: [629.0000, 629.0000]}}
+
+# Section 4-205.15(a)(1A) includes the husband. The mother's $160 is disregarded.
+# His $1,500 - $160 exceeds $803. Without his wages the three get 12 x $803.
+- name: Family marriage, mother of 18 and husband with wages
+  period: 2026
+  input: &young_couple
+    <<: *home
+    people: &young_people
+      mother: {<<: *mother, age: 18}
+      child: {<<: *child, age: 1}
+      adult: &working_husband {age: 22, person_id: 3, employment_income: 18_000, weekly_hours_worked: 40}
+    families:
+      couple: &married_family {members: [mother, child, adult], is_married: true}
+  output: {dc_tanf: 0.0000}
+
+- name: Family marriage, mother of 18 and husband without wages
+  period: 2026
+  input:
+    <<: *young_couple
+    people: &young_unpaid {<<: *young_people, adult: {<<: *working_husband, employment_income: 0}}
+  output: {dc_tanf: 9_636.0000}
+
+- name: Family marriage, only the mother of 18 reports the marriage and he earns wages
+  period: 2026
+  input: &young_reports
+    <<: *home
+    people: *young_people
+    tax_units: {family: *reports, separate: {members: [adult]}}
+  output: {dc_tanf: 0.0000}
+
+- name: Family marriage, only the mother of 18 reports the marriage and he has no wages
+  period: 2026
+  input: {<<: *young_reports, people: *young_unpaid}
+  output: {dc_tanf: 9_636.0000}
+
+- name: Family marriage, only the husband of the mother of 18 reports it and earns wages
+  period: 2026
+  input: &husband_reports
+    <<: *home
+    people: *young_people
+    tax_units: {family: *her_return, separate: {members: [adult], cohabitating_spouses: true}}
+  output: {dc_tanf: 0.0000}
+
+- name: Family marriage, only the husband of the mother of 18 reports it and has no wages
+  period: 2026
+  input: {<<: *husband_reports, people: *young_unpaid}
+  output: {dc_tanf: 9_636.0000}
+
+- name: Family marriage, the sister belongs to another family and the husband earns wages
+  period: 2026
+  input: &with_sister
+    people: &sister_people
+      mother: *mother
+      child: *child
+      adult: &older_husband {<<: *working_husband, age: 36}
+      sister: {age: 31, person_id: 4}
+    tax_units: &three_returns
+      family: *her_return
+      separate: {members: [adult]}
+      third: &sister_return {members: [sister]}
+    families: {couple: *married_family, other: *sister_return}
+    spm_units: {unit: *siblings}
+    households: {home: {<<: *siblings, state_code: DC}}
+  output: {dc_tanf: 0.0000}  # $1,340 exceeds $803.
+
+- name: Family marriage, the sister belongs to another family and the husband has no wages
+  period: 2026
+  input:
+    <<: *with_sister
+    people: {<<: *sister_people, adult: {<<: *older_husband, employment_income: 0}}
+  output: {dc_tanf: 9_636.0000}  # Section 4-205.15(d) excludes the sister, 12 x $803.
+
+- name: Family marriage, the husband's wages and the sister's contribution both count
+  period: 2026
+  input:
+    <<: *with_sister
+    people: &sister_gift
+      <<: *sister_people
+      mother: {<<: *mother, dc_tanf_household_member_contribution: 1_200}
+      adult: &low_wages {<<: *older_husband, employment_income: 4_320}
+  output: {dc_tanf: 6_036.0000}  # Section 4-205.22(b)(1), 12 x (803 - (360 - 160) - 100).
+
+- name: Family marriage, the husband's wages count and the sister gives nothing
+  period: 2026
+  input:
+    <<: *with_sister
+    people: {<<: *sister_people, adult: *low_wages}
+  output: {dc_tanf: 7_236.0000}  # 12 x (803 - (360 - 160)).
+
+- name: Family marriage, a marital unit identifies the husband beside the sister
+  period: 2026
+  input:
+    people: *sister_gift
+    tax_units: *three_returns
+    marital_units:
+      couple: {members: [mother, adult]}
+      single: {members: [child]}
+      other: *sister_return
+    spm_units: {unit: *siblings}
+    households: {home: {<<: *siblings, state_code: DC}}
+  output: {dc_tanf: 6_036.0000}  # 12 x (803 - (360 - 160) - 100).
+
+- name: Family marriage, no marriage reported for the mother of 18 and her brother
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *young_people, adult: {<<: *working_husband, age: 25}}
+  output: {dc_tanf: 7_548.0000}  # Section 4-205.15(d) excludes him, 12 x $629.
+
+# Sections 4-201.01(5A) and 4-205.15(a)(1), (2) include both pupils and
+# their resident parents. Keep main's four-person grant (12 x $983) if the
+# second ID is open. A different ID leaves three people (12 x $803).
+- name: Separate pupil aged 17 with an open second ID
+  period: 2026
+  input:
+    <<: *named_partner
+    people: {<<: *named_people, pupil: &open17 {<<: *pupil, age: 17}}
+  output: {dc_tanf: 11_796.0000}
+
+- name: Separate pupil aged 17 naming another person
+  period: 2026
+  input:
+    <<: *named_partner
+    people: {<<: *named_people, pupil: &other17 {<<: *open17, parent_2_id: 98}}
+  output: {dc_tanf: 9_636.0000}
+
+- name: Separate pupil aged 18 naming another person
+  period: 2026
+  input:
+    <<: *named_partner
+    people: {<<: *named_people, pupil: &other18 {<<: *pupil, parent_2_id: 98}}
+  output: {dc_tanf: 9_636.0000}
+
+- name: Separate pupil aged 17 with the possible father first
+  period: 2026
+  input: &father_first
+    people: &first_people {partner: *her_father, child: *child, mother: *mother, pupil: *open17}
+    tax_units: {separate: *partner_return, family: *her_return, own: *pupil_return}
+    spm_units: {unit: &first_unit {members: [partner, child, mother, pupil]}}
+    households: {residence: {<<: *first_unit, state_code: DC}}
+  output: {dc_tanf: 11_796.0000}
+
+- name: Separate pupil aged 17 ruling out the first adult
+  period: 2026
+  input: {<<: *father_first, people: {<<: *first_people, pupil: *other17}}
+  output: {dc_tanf: 9_636.0000}
+
+- name: Separate pupil aged 17 naming the first adult
+  period: 2026
+  input: {<<: *father_first, people: {<<: *first_people, pupil: {<<: *daughter, age: 17}}}
+  output: {dc_tanf: 11_796.0000}
+
+- name: Separate pupil aged 18 with the possible father first
+  period: 2026
+  input: {<<: *father_first, people: {<<: *first_people, pupil: *pupil}}
+  output: {dc_tanf: 11_796.0000}
+
+- name: Separate pupil aged 18 ruling out the first adult
+  period: 2026
+  input: {<<: *father_first, people: {<<: *first_people, pupil: *other18}}
+  output: {dc_tanf: 9_636.0000}
+
+- name: Separate pupil aged 18 naming the first adult
+  period: 2026
+  input: {<<: *father_first, people: {<<: *first_people, pupil: *daughter}}
+  output: {dc_tanf: 11_796.0000}
+
+- name: Family marriage in one home leaves the other mother's brother out
+  period: 2026
+  input:
+    people: {<<: *young_unpaid, mother2: *mother2, child2: *child2, brother2: *brother2}
+    families: {couple: *married_family, others: *unit2}
+    tax_units: {family: *her_return, separate: {members: [adult]}, family2: *family2, separate2: *separate2}
+    spm_units: {unit: &young_three {members: [mother, child, adult]}, unit2: *unit2}
+    households: {home: {<<: *young_three, state_code: DC}, home2: *residence2}
+  output: {dc_tanf: [9_636.0000, 7_548.0000]}  # 12 x $803 and 12 x $629.

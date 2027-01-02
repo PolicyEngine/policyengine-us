@@ -30,7 +30,7 @@
       grandmother: &idle {<<: *grandmother, employment_income: 0, weekly_hours_worked: 0}
   output: {dc_tanf: 9_636.0000}  # One unit without countable income, 12 x 803 for three
 
-- name: At 18 the mother is no minor, and her own mother's wages do not count.
+- name: At 18 and out of high school the mother is no minor, and her own mother's wages do not count.
   period: 2026
   absolute_error_margin: 0.01
   input:

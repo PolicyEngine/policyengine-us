@@ -239,10 +239,15 @@ def dc_tanf_parent_spouse(person, year, linked):
         hh_head & home.any(linked & hh_spouse)
     )
     # A family or a single return identifies the pair only with two adults.
-    two_adults = home.sum(person("age", year) >= CHILD_AGE_LIMIT) == 2
+    adult = person("age", year) >= CHILD_AGE_LIMIT
+    counted = adult | linked
+    two_adults = (home.sum(adult) == 2) | (home.sum(counted) == 2)
     married = home.any(together)
     if has_input_for_period(person.simulation, "is_married", year):
         married = married | person.family("is_married", year)
+        family = person.family
+        pair = (family.sum(adult) == 2) | (family.sum(counted) == 2)
+        spouse |= family("is_married", year) & pair & family.any(linked)
     spouse |= two_adults & home.any(linked) & married
     # Tax roles in another home can hide a couple. Match partners within
     # each copy of the households when a simulation has several points.
@@ -352,6 +357,11 @@ class dc_tanf_is_assistance_unit_member(Variable):
         # minor's id names is a parent in this family or in a second one, and stays.
         own_return = young & ~person("is_tax_unit_dependent", period)
         named_by_minor = linked_child_count(person, year, own_return) > 0
+        # A separately filing sibling may also have a parent here. With one
+        # ID missing, the entries cannot distinguish that parent from a guest.
+        open_parent = own_return & (
+            (person("parent_1_id", year) == 0) ^ (person("parent_2_id", year) == 0)
+        )
         spouse = dc_tanf_parent_spouse(person, year, linked)
         stranger |= (
             others_named
@@ -366,13 +376,17 @@ class dc_tanf_is_assistance_unit_member(Variable):
             & ~spouse
             & ~more_children
             & ~named_by_minor
+            & ~home.any(open_parent)
             & ~home.any(minor)
         )
 
         # A parent is in the unit. A grown child or another relative isn't, but the
         # model counts them. For somebody without a child on their own tax return,
         # only own_children_in_household or a parent id tells which.
-        unknown = person("dc_tanf_is_possible_relative", period) & ~stranger
+        settled_spouse = spouse & home.any(linked & ~receives_ssi)
+        unknown = (
+            person("dc_tanf_is_possible_relative", period) & ~stranger & ~settled_spouse
+        )
         unknown_adult = home.any(unknown & ~receives_ssi)
         # Until that is entered, people on SSI stay in the unit if the income of
         # either one, or the hours of the person on SSI, can change the grant.
