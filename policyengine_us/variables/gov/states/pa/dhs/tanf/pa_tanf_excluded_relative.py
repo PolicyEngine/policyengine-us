@@ -7,6 +7,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     co_resident_parent_indices,
     has_parent_ids,
     is_parent_of_child_in_spm_unit,
+    linked_child_count,
 )
 
 
@@ -39,5 +40,18 @@ class pa_tanf_excluded_relative(Variable):
         childless = reported(person, "own_children_in_household", year) & (
             person("own_children_in_household", year) == 0
         )
+        # Follow the child's parent to their own parent in the same unit.
+        # Keep a relative with no PA income, or a count that could also
+        # identify them as the parent of another child.
+        grandparent = is_parent_of_child_in_spm_unit(
+            person, year, parent & has_parent_ids(person, year)
+        )
+        extra_children = person("own_children_in_household", year) > linked_child_count(
+            person, year
+        )
+        has_income = (person("pa_tanf_gross_earned_income", period) > 0) | (
+            person("pa_tanf_gross_unearned_income", period) > 0
+        )
+        excluded = (sibling & childless) | (grandparent & has_income & ~extra_children)
         # The existing SSI exclusion already removes recipients from size.
-        return sibling & childless & ~eligible & ~parent & ~receives_ssi(person, period)
+        return excluded & ~eligible & ~parent & ~receives_ssi(person, period)

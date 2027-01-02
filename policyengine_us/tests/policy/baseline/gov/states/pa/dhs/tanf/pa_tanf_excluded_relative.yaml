@@ -81,3 +81,63 @@
     households: {three: *third, two: *second, one: *philly}
   # 12 * (403, 316, 316). Only the first count is blank.
   output: {tanf: [4836.0000, 3792.0000, 3792.0000]}
+
+- name: Grandparent earns 30000 and the children's parent lives at home
+  period: 2026
+  input: &extended
+    people: &generations
+      mother: &mother {<<: *parent, parent_2_id: 4}
+      eight: *child
+      six: &six {age: 6, person_id: 3, parent_1_id: 1}
+      grand: &working {age: 65, person_id: 4, employment_income: 30_000}
+    tax_units: {mother: &kids {members: [mother, eight, six]}, grand: &alone {members: [grand]}}
+    spm_units: {four: &four {members: [mother, eight, six, grand]}}
+    households: {four: &extended_home {<<: [*four, *philly]}}
+  # Three members. Monthly need 587, grant 12 * 403 = 4,836.
+  output:
+    pa_tanf_standard_of_need: {2026-01: 587.0000}
+    tanf: 4836.0000
+
+- name: Grandparent without income remains with the parent and two children
+  period: 2026
+  input:
+    <<: *extended
+    people: {<<: *generations, grand: &unpaid {age: 60, person_id: 4}}
+  # One nonparent relative remains. 12 * 497 = 5,964.
+  output: {tanf: 5964.0000}
+
+- name: Grandparent has interest while the children's parent lives at home
+  period: 2026
+  input:
+    <<: *extended
+    people: {<<: *generations, grand: {<<: *unpaid, interest_income: 1_200}}
+  # Remove the grandparent and 100 monthly interest. 12 * 403 = 4,836.
+  output: {tanf: 4836.0000}
+
+- name: Working grandparent is also a named parent of the younger child
+  period: 2026
+  input:
+    <<: *extended
+    people: {<<: *generations, six: {age: 6, person_id: 3, parent_1_id: 4}}
+  # A parent's 30,000 / 12 = 2,500 exceeds the four-person grant of 497.
+  output: {tanf: 0.0000}
+
+- name: Working grandparent before unrelated working adult sibling
+  period: 2026
+  input:
+    people: {<<: *generations, a: *parent, b: *child, u: *worker}
+    tax_units: {mother: *kids, grand: *alone, third: *ab, other: *u}
+    spm_units: {four: *four, three: *other}
+    households: {four: *extended_home, three: *third}
+  # Three and two members. 12 * (403, 316).
+  output: {tanf: [4836.0000, 3792.0000]}
+
+- name: Unrelated working adult sibling before working grandparent
+  period: 2026
+  input:
+    people: {a: *parent, b: *child, u: *worker, mother: *mother, eight: *child, six: *six, grand: *working}
+    tax_units: {third: *ab, other: *u, mother: *kids, grand: *alone}
+    spm_units: {three: *other, four: *four}
+    households: {three: *third, four: *extended_home}
+  # Two and three members. 12 * (316, 403).
+  output: {tanf: [3792.0000, 4836.0000]}
