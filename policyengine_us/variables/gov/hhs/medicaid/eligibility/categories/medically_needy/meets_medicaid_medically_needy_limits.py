@@ -160,7 +160,9 @@ def meets_limits(
             state == "ME", remaining < asset_limit, within_asset_limit
         )
 
-    couple_passes = (income <= income_limit) & within_asset_limit
+    # Stored annual amounts can differ by a fraction of a cent at equality.
+    within_income_limit = round_to_cents(income) <= round_to_cents(income_limit)
+    couple_passes = within_income_limit & within_asset_limit
     if couple_only:
         return is_aged_blind_or_disabled & in_category & couple_passes
 
