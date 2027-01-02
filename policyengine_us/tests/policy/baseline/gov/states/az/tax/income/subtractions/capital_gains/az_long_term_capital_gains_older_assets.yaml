@@ -457,3 +457,90 @@
   output:
     # 25% x ($40,000 - $0) = $10,000.
     az_long_term_capital_gains_subtraction: 10_000.0000
+
+- name: Annual classification - unrelated partner outside the marital unit
+  period: 2025
+  input:
+    people:
+      partner:
+        age: 39
+        is_related_to_head_or_spouse: false
+        is_tax_unit_dependent: false
+        long_term_capital_gains: 1_100
+        long_term_capital_gains_on_assets_acquired_before_2012: 1_100
+      filer:
+        age: 40
+        long_term_capital_gains: 1_140_000
+    marital_units:
+      first: {members: [partner]}
+      second: {members: [filer]}
+    household: {state_code: AZ}
+  output:
+    # Only the filer sold newer assets. 25% x $1,140,000 = $285,000.
+    az_long_term_capital_gains_subtraction: 285_000.0000
+
+- name: Annual classification - sibling loss stays off the federal net gain test
+  period: 2025
+  input:
+    people:
+      head: {age: 45, is_tax_unit_head: true, long_term_capital_gains: 40_000}
+      sibling:
+        age: 40
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        long_term_capital_gains: -50_000
+        long_term_capital_gains_on_assets_acquired_before_2012: -50_000
+    household: {state_code: AZ}
+  output:
+    # The return still has a gain. 25% x $40,000 = $10,000.
+    az_long_term_capital_gains_subtraction: 10_000.0000
+
+- name: Annual classification - opposite older amounts on joint and separate returns
+  period: 2025
+  input:
+    people:
+      a: &older_gain
+        age: 45
+        long_term_capital_gains: 88_000
+        long_term_capital_gains_on_assets_acquired_before_2012: 24_000
+      b: &older_loss
+        age: 40
+        long_term_capital_gains: -24_000
+        long_term_capital_gains_on_assets_acquired_before_2012: -24_000
+      c: *older_gain
+      d: *older_loss
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    tax_units:
+      joint: {members: [a, b], filing_status: JOINT}
+      gain: {members: [c], filing_status: SEPARATE}
+      loss: {members: [d], filing_status: SEPARATE}
+    households:
+      first: {members: [a, b], state_code: AZ}
+      second: {members: [c, d], state_code: AZ}
+  output:
+    # Joint older amounts net to zero. Separately only the gain return
+    # qualifies. Both positive amounts are 25% x ($88,000 - $24,000).
+    az_long_term_capital_gains_subtraction: [16_000.0000, 16_000.0000, 0.0000]
+
+- name: Annual classification - one cent either side of zero older gains
+  period: 2025
+  input:
+    people:
+      loss:
+        long_term_capital_gains: 100
+        long_term_capital_gains_on_assets_acquired_before_2012: -0.01
+      zero: {long_term_capital_gains: 100}
+      gain:
+        long_term_capital_gains: 100
+        long_term_capital_gains_on_assets_acquired_before_2012: 0.01
+    tax_units:
+      a: {members: [loss]}
+      b: {members: [zero]}
+      c: {members: [gain]}
+    household: {state_code: AZ}
+  output:
+    # The older loss cannot raise the base. 25% x $100, $100 and $99.99.
+    az_long_term_capital_gains_subtraction: [25.0000, 25.0000, 24.9975]
