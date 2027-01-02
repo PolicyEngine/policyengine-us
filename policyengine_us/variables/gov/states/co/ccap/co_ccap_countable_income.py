@@ -28,7 +28,12 @@ class co_ccap_countable_income(Variable):
         if period.start.year >= 2026:
             person = spm_unit.members
             child = each_age_in_month(person, period) < 18
-            exclude = child & ~identified_parent(person, period.this_year)
+            # Without an adult, the working teen may be the only caretaker
+            # even when nobody supplied a parent link.
+            adult_present = spm_unit.project(spm_unit.any(~child))
+            exclude = (
+                child & adult_present & ~identified_parent(person, period.this_year)
+            )
             earnings = add(person, period, ccap.activity.earned_income_sources)
             earnings = earnings + person("co_ccap_partnership_income", period)
             income = income - spm_unit.sum(where(exclude, earnings, 0))
