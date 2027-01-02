@@ -4,6 +4,9 @@ from dataclasses import dataclass
 from policyengine_us.model_api import *
 from policyengine_core.periods import period as make_period
 from policyengine_us.tools.period_branch import drop_inherited_values, released
+from policyengine_us.variables.gov.usda.snap.income.snap_counts_pay_by_month import (
+    entered_pay,
+)
 from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
     NEUTRALIZED_BEHAVIORAL_RESPONSE_VARIABLES,
     PRE_RESPONSE_INPUTS,
@@ -74,6 +77,27 @@ class Perturbation:
     input_variables: set[str]
     responses: dict[str, np.ndarray]
     raised_values: dict[str, np.ndarray]
+    monthly_wages: dict
+
+
+def raised_monthly_wages(simulation, period, increments):
+    """Allocate each worker's raise in proportion to their actual pay."""
+    name = "monthly_employment_income"
+    if "employment_income" not in increments or name not in simulation.input_variables:
+        return {}
+    year = make_period(period)
+    person = simulation.person
+    complete = entered_pay(person, year, name)
+    increase = increments["employment_income"]
+    if not np.any(complete & (increase != 0)):
+        return {}
+    months = year.get_subperiods(MONTH)
+    wages = np.asarray([person(name, month) for month in months], dtype=np.float64)
+    total = wages.sum(axis=0)
+    rate = np.divide(
+        increase, total, out=np.zeros_like(total), where=complete & (total > 0)
+    )
+    return {month: pay * (1 + rate) for month, pay in zip(months, wages)}
 
 
 def prepare_perturbation(simulation, period, increments) -> Perturbation:
@@ -111,7 +135,8 @@ def prepare_perturbation(simulation, period, increments) -> Perturbation:
         responses["uses_entered_capital_gains"] = simulation.person(
             "uses_entered_capital_gains", period
         )
-    return Perturbation(input_variables, responses, raised_values)
+    monthly_wages = raised_monthly_wages(simulation, period, increments)
+    return Perturbation(input_variables, responses, raised_values, monthly_wages)
 
 
 def apply_perturbation(branch, period, perturbation: Perturbation) -> None:
@@ -134,6 +159,8 @@ def apply_perturbation(branch, period, perturbation: Perturbation) -> None:
         # the period, which monthly programs such as TANF read.
         branch.delete_arrays(variable, period)
         branch.set_input(variable, period, value)
+    for month, wages in perturbation.monthly_wages.items():
+        branch.set_input("monthly_employment_income", month, wages)
 
 
 @contextmanager
