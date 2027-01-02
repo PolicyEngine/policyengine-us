@@ -15,6 +15,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
+    household_member_indices,
     is_parent_of_child_in_spm_unit,
 )
 
@@ -50,10 +51,12 @@ class me_tanf_is_assistance_unit_member(Variable):
         units = person.spm_unit.reference_entity.members_entity_id
         couples = person.marital_unit.reference_entity.members_entity_id
         with_parent = np.zeros(person.count, dtype=bool)
+        parent_at_home = np.zeros(person.count, dtype=bool)
         parent_in_couple = np.zeros(person.count, dtype=bool)
         child_in_other_unit = np.zeros(person.count, dtype=bool)
         for parent in co_resident_parent_indices(person, year):
             linked = parent >= 0
+            parent_at_home |= linked
             same_unit = units[parent] == units
             with_parent |= linked & same_unit & member[parent]
             child_in_other_unit[parent[linked & ~same_unit]] = True
@@ -69,42 +72,60 @@ class me_tanf_is_assistance_unit_member(Variable):
         # Leave ambiguous adults who started the year as adults alone.
         started_minor = each_age_in_month(person, year.first_month) < limit.non_student
         filer = person("is_tax_unit_head_or_spouse", year)
-        # As for minor caretakers, a much younger child with no parent IDs
-        # could be this person's own child. The gap is an inference.
+        # A blank school answer alone does not establish that a pupil left.
+        left_school = (
+            (
+                reported(person, "is_in_secondary_school", year)
+                & ~person("is_in_secondary_school", year)
+            )
+            | person("me_tanf_part_time_secondary_student", period)
+            | (
+                reported(person, "is_full_time_student", year)
+                & ~person("is_full_time_student", year)
+            )
+        )
         has_ids = has_parent_ids(person, year)
-        youngest_unlinked = person.spm_unit.min(where(has_ids, np.inf, age))
+        first = person("parent_1_id", year)
+        second = person("parent_2_id", year)
+        open_id = (first == 0) | (second == 0) | (first == second)
+        dependent = person("me_tanf_is_dependent_child", period)
+        # A single absent parent's ID leaves the other parent unknown.
+        candidate = dependent & open_id & ~parent_at_home
+        youngest_unlinked = person.spm_unit.min(where(candidate, age, np.inf))
+        own_children = person("own_children_in_household", year)
+        none_here = reported(person, "own_children_in_household", year) & (
+            own_children == 0
+        )
         aging_out = (
             started_minor
+            & left_school
             & ~filer
             & ~has_ids
-            & (age - youngest_unlinked < PARENT_AGE_GAP)
+            & (none_here | (age - youngest_unlinked < PARENT_AGE_GAP))
             & person.spm_unit.any(member & adult & filer)
         )
         grown = (with_parent | aging_out) & adult
         if not np.any(grown):
             return member
 
-        # A child can live in the same home on a separate grant.
-        # A blank or repeated ID leaves a place for the reported parent.
-        first = person("parent_1_id", year)
-        second = person("parent_2_id", year)
-        open_id = (first == 0) | (second == 0) | (first == second)
-        youngest = person.household.min(where(open_id, age, np.inf))
-        # A reported parent may have children only outside this home.
-        # An explicit zero rules out inference, but a child's ID still counts.
-        own_children = person("own_children_in_household", year)
-        none_here = reported(person, "own_children_in_household", year) & (
-            own_children == 0
-        )
+        # Siblings can share an absent parent. Check each possible child
+        # separately, including those on another grant in the same home.
+        inferred = np.zeros(person.count, dtype=bool)
+        for other in household_member_indices(person):
+            sibling = (
+                (first != 0) & ((first == first[other]) | (first == second[other]))
+            ) | ((second != 0) & ((second == first[other]) | (second == second[other])))
+            inferred |= (
+                (other >= 0)
+                & candidate[other]
+                & ~sibling
+                & (age - age[other] >= SMALLEST_AGE_GAP)
+            )
         parent_here = (
             is_parent_of_child_in_spm_unit(person, year, has_ids)
             | child_in_other_unit
             | (own_children > 0)
-            | (
-                ~none_here
-                & person("is_parent", year)
-                & (age - youngest >= SMALLEST_AGE_GAP)
-            )
+            | (~none_here & person("is_parent", year) & inferred)
         )
         # Default marital units can pair a parent and an adult child.
         home = person.household.reference_entity.members_entity_id
@@ -115,11 +136,7 @@ class me_tanf_is_assistance_unit_member(Variable):
             & ~parent_in_couple
         )
         return member & (
-            ~grown
-            | person("me_tanf_is_dependent_child", period)
-            | parent_here
-            | person("is_pregnant", year)
-            | spouse_here
+            ~grown | dependent | parent_here | person("is_pregnant", year) | spouse_here
         )
 
 
