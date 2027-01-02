@@ -117,6 +117,38 @@
         is_tax_unit_dependent: true
         is_tax_unit_spouse: false
         is_separated: true
+      father:
+        age: 72
+        is_tax_unit_dependent: true
+        is_tax_unit_spouse: false
+        is_separated: true
+    marital_units:
+      head_marital_unit:
+        members: [head]
+      parents_marital_unit:
+        members: [mother, father]
+    tax_units:
+      tax_unit:
+        members: [head, mother, father]
+    households:
+      household:
+        members: [head, mother, father]
+  output:
+    # IRC 7703(a)(2): legally separated individuals are not married.
+    dependent_lives_with_spouse: [false, false, false]
+
+- name: A dependent entered as unmarried under a decree is not treated as married.
+  period: 2022
+  input:
+    people:
+      head:
+        age: 45
+        is_tax_unit_head: true
+      mother:
+        age: 70
+        is_tax_unit_dependent: true
+        is_tax_unit_spouse: false
+        is_separated: true
         dependent_marital_status: UNMARRIED
       father:
         age: 72

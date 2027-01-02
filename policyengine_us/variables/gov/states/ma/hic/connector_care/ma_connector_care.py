@@ -24,7 +24,8 @@ def monthly_wrap(tax_unit, period, parameters, premium, annual_net, fallback):
         benchmark = tax_unit("aca_ptc_slcsp", month)
         if (tax_unit.any(absent) & (count > 0)).any():
             # Allocate even an entered family price using the modeled prices
-            # of the two groups, including the three-child premium limit.
+            # of the two groups, including the three-child premium limit. A
+            # fourth child does not yet replace an older child who is away.
             full = benchmark_premium(tax_unit, month, parameters, members, members)
             part = benchmark_premium(tax_unit, month, parameters, covered, covered)
             ratio = np.divide(part, full, out=np.ones_like(full), where=full > 0)

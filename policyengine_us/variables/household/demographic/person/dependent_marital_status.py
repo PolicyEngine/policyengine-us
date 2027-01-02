@@ -17,6 +17,7 @@ class dependent_marital_status(Variable):
     reference = "https://uscode.house.gov/us/usc/t26/s7703/"
     documentation = (
         "Status under IRC 7703 for the dependent's own return. Report living "
-        "apart separately. If omitted, retain the marital unit and separation "
-        "inference for existing households."
+        "apart separately. If no year has an entry, the marital unit and "
+        "separation status decide. An entry carries on into later years that "
+        "have none, so enter the status for each year."
     )
