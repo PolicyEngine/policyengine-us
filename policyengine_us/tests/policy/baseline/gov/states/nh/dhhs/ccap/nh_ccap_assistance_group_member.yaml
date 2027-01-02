@@ -50,6 +50,10 @@
     # He-C 6910.03(z) adds ($236.25 - $182.90) * 52 * 2 / 12 = $462.37
     # in homes a and d. In b a parent is a dependent and in c the parent
     # links are missing, so neither receives the automatic summer override.
+    # By law home b gets $9,713.17, because both parents work 40 hours.
+    # Home c's entries don't show whether the partner is a parent: the rule
+    # gives $7,871.55 if not, and $0 if the partner is a parent without an
+    # activity or disability.
     nh_ccap_assistance_group_member: [true, false, true, true, true, true, true, true, true, true, true, true]
     nh_ccap: [7_871.55, 9_250.80, 9_250.80, 9_713.17]
 
