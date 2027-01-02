@@ -1,0 +1,1 @@
+Nevada TANF now uses reported December SSI amounts to identify first payments in January. In 2026, the annual grant changes from $254 to $0 for a parent with $3,720.12 in disability insurance and one child, and from $4,566 to $4,632 for a family of three whose child first receives SSI in January only.

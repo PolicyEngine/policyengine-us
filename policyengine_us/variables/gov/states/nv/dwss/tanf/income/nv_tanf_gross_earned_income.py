@@ -158,8 +158,12 @@ def nv_tanf_on_ssi(person, period):
     month = period.last_month
     paid_before = person("receives_ssi", month)
     if period.start.month == 1:
-        # Entries for one year don't show December. Then SSI counts as paid before.
-        return on_ssi & (paid_before | ~reported(person, "receives_ssi", month))
+        # Assume prior receipt only when both December entries are missing.
+        return on_ssi & where(
+            reported(person, "receives_ssi", month),
+            paid_before,
+            ~reported(person, "ssi", month) | (nv_tanf_ssi_amount(person, month) > 0),
+        )
     return on_ssi & where(
         reported(person, "receives_ssi", month),
         paid_before,

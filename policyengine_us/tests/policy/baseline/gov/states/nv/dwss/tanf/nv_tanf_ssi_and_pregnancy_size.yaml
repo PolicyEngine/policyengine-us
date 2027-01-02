@@ -1655,3 +1655,102 @@
   output:
     # A-630.1: $48,000 / 12 = $4,000 > $3,587 and $3,658, so no grant.
     nv_tanf: 0.0000
+
+- name: Parent with SSDI and first SSI dollars in January raises a seven-year-old
+  keywords: [december_dollars]
+  period: 2026
+  input:
+    people:
+      p: &ssdi_parent
+        age: 40
+        social_security_disability: 3720.12
+        ssi: &january_only
+          2025-12: 0
+          2026-01: 500
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+      k: &seven_year_old {age: 7}
+    spm_units: {s: &ssdi_unit {members: [p, k]}}
+    households: {s: &ssdi_home {<<: *ssdi_unit, state_code: NV}}
+  output:
+    # A-332(5) counts the parent in January. Each month C-140 pays
+    # $320 - $3,720.12 / 12 = $9.99, floored to $9, below A-660.12's $10.
+    nv_tanf: 0.0000
+
+- name: Four-year-old with first SSI dollars in January lives with parent and sibling
+  keywords: [december_dollars]
+  period: 2026
+  input:
+    people:
+      m: &age36_parent {age: 36}
+      n: &nine_year_old {age: 9}
+      y: &first_payment_child {age: 4, ssi: *january_only}
+    spm_units: {t: &first_unit {members: [m, n, y]}}
+    households: {t: &first_home {<<: *first_unit, state_code: NV}}
+  output:
+    # A-332(5) keeps the child in January and SSI stops in February.
+    # C-140 pays 12 x $386 = $4,632.
+    nv_tanf: 4632.0000
+
+- name: First SSI payments for parent and child beside a child with December missing
+  keywords: [december_dollars]
+  period: 2026
+  input:
+    people:
+      p: *ssdi_parent
+      k: *seven_year_old
+      m: *age36_parent
+      n: *nine_year_old
+      y: *first_payment_child
+      q: *age36_parent
+      r: *nine_year_old
+      z: &unknown_december {age: 4, ssi: {2026-01: 500}}
+    spm_units: {s: *ssdi_unit, t: *first_unit, u: &unknown_unit {members: [q, r, z]}}
+    households: {s: *ssdi_home, t: *first_home, u: &unknown_home {<<: *unknown_unit, state_code: NV}}
+  output:
+    # Missing December assumes prior receipt, $320 + 11 x $386 = $4,566.
+    nv_tanf: [0.0000, 4632.0000, 4566.0000]
+
+- name: Child with December missing beside first SSI payments for child and parent
+  keywords: [december_dollars]
+  period: 2026
+  input:
+    people:
+      q: *age36_parent
+      r: *nine_year_old
+      z: *unknown_december
+      m: *age36_parent
+      n: *nine_year_old
+      y: *first_payment_child
+      p: *ssdi_parent
+      k: *seven_year_old
+    spm_units: {u: *unknown_unit, t: *first_unit, s: *ssdi_unit}
+    households: {u: *unknown_home, t: *first_home, s: *ssdi_home}
+  output:
+    nv_tanf: [4566.0000, 4632.0000, 0.0000]
+
+- name: Children with positive December SSI and with a December receipt flag overriding zero
+  keywords: [december_dollars]
+  period: 2026
+  input:
+    people:
+      m: *age36_parent
+      n: *nine_year_old
+      y: {age: 4, ssi: {<<: *january_only, 2025-12: 500}}
+      q: *age36_parent
+      r: *nine_year_old
+      z: {<<: *first_payment_child, receives_ssi: {2025-12: true}}
+    spm_units: {t: *first_unit, u: *unknown_unit}
+    households: {t: *first_home, u: *unknown_home}
+  output:
+    # Both received SSI in December, so $320 + 11 x $386 = $4,566.
+    nv_tanf: [4566.0000, 4566.0000]
