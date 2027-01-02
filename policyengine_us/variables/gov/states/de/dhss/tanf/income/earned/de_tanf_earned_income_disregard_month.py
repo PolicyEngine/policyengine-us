@@ -1,4 +1,6 @@
+from policyengine_core import periods
 from policyengine_core.periods import instant
+from policyengine_core.variables.boolean_input import read_boolean_input
 
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.de.dhss.tanf.eligibility.de_tanf_unit_is_unsettled import (
@@ -23,37 +25,84 @@ def _entry_masks(population, name, period):
         getattr(simulation, "_ltss_builder_default_period", None)
         or simulation.default_calculation_period
     )
-    monthly, annual = [], []
+    covered, starting, affirmative = [], [], []
+    units, sizes = [], []
+    month_at_setup = False
     for row in rows or [source]:
         values = row.get(name)
         if not isinstance(values, dict):
             values = {str(default): values}
-        monthly.append(values.get(str(period)) is not None)
-        year = period.start.year
-        annual.append(values.get(str(year), values.get(year)) is not None)
+        # Core reads 2026-01, month:2026-01 and month:2026-01:1 as one month.
+        entered = {
+            periods.period(key if isinstance(key, int) else str(key)): value
+            for key, value in values.items()
+            if value is not None
+        }
+        matching = [
+            p
+            for p in entered
+            if p.unit in (MONTH, YEAR) and p.start <= period.start <= p.stop
+        ]
+        covered.append(bool(matching))
+        starting.append(any(p.start == period.start for p in matching))
+        if name == "is_tanf_enrolled":
+            # A narrower correction takes precedence over a longer entry.
+            record = min(matching, key=lambda p: p.size_in_months, default=None)
+            affirmative.append(entered.get(record, False))
+            units.append(record.unit if record else "")
+            sizes.append(record.size_in_months if record else 0)
+            # Core expands years into months but stores multi-month periods whole.
+            month_at_setup |= any(p == period or p.unit == YEAR for p in matching)
     # Axes repeat the original block of households in input order.
     return (
-        np.resize(monthly, population.count),
-        np.resize(annual, population.count),
+        np.resize(covered, population.count),
+        np.resize(starting, population.count),
         bool(rows) or name in source,
+        np.resize(read_boolean_input(name, affirmative), population.count)
+        if affirmative
+        else None,
+        np.resize(units, population.count) if units else None,
+        np.resize(sizes, population.count) if sizes else None,
+        month_at_setup,
     )
 
 
 def received_tanf(spm_unit, period):
     enrolled = spm_unit("is_tanf_enrolled", period)
     reported = spm_unit("receives_tanf", period)
-    monthly, annual, _ = _entry_masks(spm_unit, "is_tanf_enrolled", period)
-    # Without row provenance a stored false may be another family's padding.
-    return enrolled | (reported & ~(monthly | annual))
+    covered, _, _, affirmative, units, sizes, month_at_setup = _entry_masks(
+        spm_unit, "is_tanf_enrolled", period
+    )
+    simulation = spm_unit.simulation
+    inputs = simulation.get_holder("is_tanf_enrolled").get_input_periods(
+        simulation.branch_name
+    )
+    value = affirmative
+    if period in inputs:
+        if not month_at_setup:
+            value = enrolled
+        elif np.any(covered):
+            # A shorter entry for a different family can pad this row with false.
+            shorter = sizes > np.min(sizes[covered])
+            padded = affirmative & ~enrolled & shorter
+            multi_month = (units == MONTH) & (sizes > 1)
+            value = where(multi_month | padded, affirmative, enrolled)
+    return where(covered, value, enrolled | reported)
 
 
-def _record(person, month):
-    monthly, annual, has_entries = _entry_masks(person, CYCLE, month)
-    value = person(CYCLE, month)
+def _record(person, month, entered):
+    _, starting, has_entries, *_ = _entry_masks(person, CYCLE, month)
+    # Core stores a multi-month input under its full period. Read it there
+    # without asking the monthly formula to calculate that entire period.
+    value = np.zeros(person.count, dtype=int)
+    for entry in sorted(entered, key=lambda p: p.size, reverse=True):
+        if entry.unit == MONTH and entry.first_month == month:
+            record = person(CYCLE, entry)
+            value = where(record > 0, record, value)
     if not has_entries:
         return value
-    # Core gives monthly inputs priority over annual values in the same month.
-    return where(monthly | (annual & (month.start.month == 1)), value, 0)
+    # An entry for a longer period counts once, in its first month.
+    return where(starting, value, 0)
 
 
 def advance_entered_month(person, month, value, parameters):
@@ -98,7 +147,7 @@ class de_tanf_earned_income_disregard_month(Variable):
         "5 to 12 allow only the flat disregard. Month 13 means exhausted. "
         "Uses recorded monthly TANF receipt since July 2010, wages and "
         "suspensions. A positive entry sets this earner's cycle month "
-        "only for the month supplied. Annual entries apply in January only. "
+        "only for the first month supplied. Calendar-year entries apply in January only. "
         "Without original inputs, stored values are used. With receipt history, later "
         "events advance the cycle across years. Without history an entry "
         "advances through December. Supply monthly wages for uneven pay. "
@@ -121,12 +170,14 @@ def effective_month(person, period, parameters):
     simulation = person.simulation
     entered = simulation.get_holder(CYCLE).get_input_periods(simulation.branch_name)
     recorded_months = {
-        m
+        m.first_month
         for m in entered
         if m.unit == MONTH and FIRST_COUNTED_MONTH <= m.start <= period.start
     }
     explicit = np.zeros(person.count, dtype=int)
-    current = _record(person, period) if period in recorded_months else explicit
+    current = (
+        _record(person, period, entered) if period in recorded_months else explicit
+    )
     # Each entry replaces the count, which then goes on month by month.
     month = min(
         (m for m in recorded_months if m.start.year == period.start.year),
@@ -134,7 +185,7 @@ def effective_month(person, period, parameters):
     )
     while month.start <= period.start:
         if month in recorded_months:
-            value = _record(person, month)
+            value = _record(person, month, entered)
             explicit = where(value > 0, value, explicit)
         if month.start < period.start:
             explicit = advance_entered_month(person, month, explicit, parameters)
@@ -143,10 +194,12 @@ def effective_month(person, period, parameters):
     receipt_months = {
         month
         for name in ("is_tanf_enrolled", "receives_tanf")
-        for month in simulation.get_holder(name).get_input_periods(
+        for entry in simulation.get_holder(name).get_input_periods(
             simulation.branch_name
         )
-        if month.unit == MONTH and FIRST_COUNTED_MONTH <= month.start < period.start
+        if entry.unit == MONTH
+        for month in entry.get_subperiods(MONTH)
+        if FIRST_COUNTED_MONTH <= month.start < period.start
     }
     if receipt_months:
         spm_unit = person.spm_unit.reference_entity
@@ -212,7 +265,7 @@ def effective_month(person, period, parameters):
             months_used = where(no_receipt_months >= 12, 0, months_used)
             if month in recorded_months:
                 # An entry cannot renew exhausted deductions before 12 months off.
-                recorded = _record(person, month)
+                recorded = _record(person, month, entered)
                 use_record = (recorded > 0) & ~exhausted
                 # Low earnings in that month start the first four months again.
                 used = advance_entered_month(person, month, recorded, parameters) - 1

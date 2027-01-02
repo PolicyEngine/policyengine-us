@@ -1,0 +1,408 @@
+# DSSM 4004.2 and 4008. Need for two is 75% of $21,640 / 12 = $1,352.50
+# through September 2026. The published $1,353 from October gives the
+# same whole-dollar grants in these homes.
+# Pay half the gap up to $270 ($324 from October), dropping cents and
+# paying nothing below $10. At month 13 only the $90 work expense remains.
+- name: A January period with an explicit size records exhaustion
+  period: 2026
+  input: &home
+    people:
+      parent:
+        age: &age {2025: 35, 2026: 36}
+        employment_income_before_lsr: &wages {2026: 14_640}
+        de_tanf_earned_income_disregard_month: {"month:2026-01:1": 13}
+      child: &child {age: {2025: 9, 2026: 10}}
+    spm_units:
+      family: &family
+        members: [parent, child]
+        receives_tanf: {2026: true}
+    households:
+      home: {members: [parent, child], state_code: {2025: DE, 2026: DE}}
+  # $1,220 - $90 = $1,130. Gap $222.50 gives $111 x 12.
+  output: {de_tanf: 1_332}
+
+- name: An annual period with an explicit size records exhaustion
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent:
+        age: *age
+        employment_income_before_lsr: {2026: 14_760}
+        de_tanf_earned_income_disregard_month: {"year:2026:1": 13}
+      child: *child
+  # $1,230 - $90 = $1,140. Gap $212.50 gives $106 x 12.
+  output: {de_tanf: 1_272}
+
+- name: A January record leaves a small grant at $1,380 a month
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent:
+        age: *age
+        employment_income_before_lsr: {2026: 16_560}
+        de_tanf_earned_income_disregard_month: {"month:2026-01:1": 13}
+      child: *child
+  # $1,380 - $90 = $1,290. Gap $62.50 gives $31 x 12.
+  output: {de_tanf: 372}
+
+- name: An annual record leaves the same $31 monthly grant at $1,380
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent:
+        age: *age
+        employment_income_before_lsr: {2026: 16_560}
+        de_tanf_earned_income_disregard_month: {"year:2026:1": 13}
+      child: *child
+  output: {de_tanf: 372}
+
+# Each spelling at $1,220 leaves the same $222.50 gap and $111 x 12.
+- name: Month prefix without a size
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent:
+        age: *age
+        employment_income_before_lsr: *wages
+        de_tanf_earned_income_disregard_month: {"month:2026-01": 13}
+      child: *child
+  output: {de_tanf: 1_332}
+
+- name: January without a leading zero
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent:
+        age: *age
+        employment_income_before_lsr: *wages
+        de_tanf_earned_income_disregard_month: {"2026-1": 13}
+      child: *child
+  output: {de_tanf: 1_332}
+
+- name: Year prefix without a size
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent:
+        age: *age
+        employment_income_before_lsr: *wages
+        de_tanf_earned_income_disregard_month: {"year:2026": 13}
+      child: *child
+  output: {de_tanf: 1_332}
+
+- name: Plain January still records exhaustion
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent:
+        age: *age
+        employment_income_before_lsr: *wages
+        de_tanf_earned_income_disregard_month: {"2026-01": 13}
+      child: *child
+  output: {de_tanf: 1_332}
+
+- name: Plain year still records exhaustion
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent:
+        age: *age
+        employment_income_before_lsr: *wages
+        de_tanf_earned_income_disregard_month: {"2026": 13}
+      child: *child
+  output: {de_tanf: 1_332}
+
+- name: No record starts the deductions at month one
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {age: *age, employment_income_before_lsr: *wages}
+      child: *child
+  # Four capped grants, then $1,220 - $120 = $1,100 countable.
+  # Half of $252.50 gives $126. Total = 4 x $270 + 8 x $126.
+  output: {de_tanf: 2_088}
+
+- name: An annual period does not repeat the other worker's January entry
+  period: 2026
+  input:
+    people:
+      parent_a: &first
+        age: *age
+        employment_income_before_lsr: {2026: 21_600}
+        de_tanf_earned_income_disregard_month: {"month:2026-01:1": 1}
+      child_a: *child
+      parent_b: &third
+        age: *age
+        employment_income_before_lsr: {2026: 21_600}
+        de_tanf_earned_income_disregard_month: {"year:2026:1": 3}
+      child_b: *child
+    spm_units:
+      family_a: &a {members: [parent_a, child_a], receives_tanf: {2026: true}}
+      family_b: &b {members: [parent_b, child_b], receives_tanf: {2026: true}}
+    households:
+      home_a: &ha {members: [parent_a, child_a], state_code: {2025: DE, 2026: DE}}
+      home_b: &hb {members: [parent_b, child_b], state_code: {2025: DE, 2026: DE}}
+  # ($1,800 - $120) x 2/3 = $1,120. Half the $232.50 gap gives $116
+  # for four or two months, then wages exceed need.
+  output: {de_tanf: [464, 232]}
+
+- name: Reversing the families preserves two and four grants of $116
+  period: 2026
+  input:
+    people:
+      parent_b: *third
+      child_b: *child
+      parent_a: *first
+      child_a: *child
+    spm_units: {family_b: *b, family_a: *a}
+    households: {home_b: *hb, home_a: *ha}
+  output: {de_tanf: [232, 464]}
+
+- name: An annual enrollment correction overrides reported receipt all year
+  period: 2026
+  input: &applicant
+    <<: *home
+    people:
+      parent: {age: *age, employment_income_before_lsr: {2026: 14_520}}
+      child: *child
+    spm_units:
+      family:
+        <<: *family
+        is_tanf_enrolled: {"year:2026:1": false}
+  # Applicant wages of $1,210 - $90 = $1,120 exceed both $270 and $324.
+  output: {de_tanf: 0}
+
+- name: Plain annual non-enrollment also excludes the applicant
+  period: 2026
+  input:
+    <<: *applicant
+    spm_units:
+      family:
+        <<: *family
+        is_tanf_enrolled: {2026: false}
+  output: {de_tanf: 0}
+
+- name: A year starting in April records exhaustion in April
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent:
+        age: *age
+        employment_income_before_lsr: {2026: 16_560}
+        de_tanf_earned_income_disregard_month: {"year:2026-04:1": 13}
+      child: *child
+    spm_units:
+      family:
+        <<: *family
+        receives_tanf:
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+  # $1,380 - $90 = $1,290. Half the $62.50 or $63 gap gives 9 x $31.
+  output: {de_tanf: 279}
+
+- name: Exhaustion in December carries into the next year of receipt
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent:
+        age: *age
+        employment_income_before_lsr: {2025: 16_560, 2026: 16_560}
+        de_tanf_earned_income_disregard_month: {"month:2025-12:1": 13}
+      child: *child
+    spm_units:
+      family:
+        <<: *family
+        receives_tanf: {2025-12: true, 2026: true}
+  # No break in receipt, so the same $31 applies for all 12 months.
+  output: {de_tanf: 372}
+
+- name: A January enrollment correction applies only to the first family
+  period: 2026
+  input:
+    people:
+      parent_a: &worker {age: *age, employment_income_before_lsr: {2026: 14_520}}
+      child_a: *child
+      parent_b: *worker
+      child_b: *child
+    spm_units:
+      family_a: &corrected
+        <<: *a
+        is_tanf_enrolled: {"month:2026-01:1": false}
+      family_b: *b
+    households: {home_a: *ha, home_b: *hb}
+  # January pays nothing to the applicant. Then 4 x $270 + 7 x $131.
+  # The other family gets 4 x $270 + 8 x $131 ($1,210 - $120 = $1,090).
+  output: {de_tanf: [1_997, 2_128]}
+
+- name: Reversing the families keeps the January correction with its family
+  period: 2026
+  input:
+    people:
+      parent_b: *worker
+      child_b: *child
+      parent_a: *worker
+      child_a: *child
+    spm_units: {family_b: *b, family_a: *corrected}
+    households: {home_b: *hb, home_a: *ha}
+  output: {de_tanf: [2_128, 1_997]}
+
+- name: Ten monthly corrections leave the other family enrolled at $420
+  period: 2026
+  input: &ten_months
+    people:
+      parent_a: &low_wage {age: *age, employment_income_before_lsr: {2026: 5_040}}
+      child_a: *child
+      parent_b: *low_wage
+      child_b: *child
+    spm_units:
+      family_a:
+        <<: *a
+        is_tanf_enrolled:
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+      family_b:
+        <<: *b
+        is_tanf_enrolled: {"month:2026-01:10": true}
+    households: {home_a: *ha, home_b: *hb}
+  # Applicant income $420 - $90 = $330 exceeds both payment standards.
+  # Recipient income $200 then $300 leaves grants capped at the standards.
+  # Two months pay 2 x $324. Twelve pay 9 x $270 + 3 x $324.
+  output: {de_tanf: [648, 3_402]}
+
+- name: Ten monthly corrections leave the other family enrolled at $1,210
+  period: 2026
+  input:
+    <<: *ten_months
+    people: &workers
+      parent_a: *worker
+      child_a: *child
+      parent_b: *worker
+      child_b: *child
+  # ($1,210 - $120) x 2/3 leaves $726.67, so November and December
+  # pay 2 x $313. Full year pays 4 x $270 + 8 x floor(($1,352.50
+  # or $1,353 - $1,090) / 2) = 4 x $270 + 8 x $131.
+  output: {de_tanf: [626, 2_128]}
+
+- name: January correction beside January to March enrollment
+  period: 2026
+  input:
+    people: *workers
+    spm_units:
+      family_a: *corrected
+      family_b: &quarter
+        <<: *b
+        is_tanf_enrolled: {"month:2026-01:3": true}
+    households: {home_a: *ha, home_b: *hb}
+  # $1,120 applicant income excludes January. Then 4 x $270 + 7 x $131.
+  # The other family receives 4 x $270 + 8 x $131 in either order.
+  output: {de_tanf: [1_997, 2_128]}
+
+- name: January to March enrollment before the January correction
+  period: 2026
+  input:
+    people: &reversed_workers
+      parent_b: *worker
+      child_b: *child
+      parent_a: *worker
+      child_a: *child
+    spm_units: {family_b: *quarter, family_a: *corrected}
+    households: {home_b: *hb, home_a: *ha}
+  # Full year and January exclusion as above.
+  output: {de_tanf: [2_128, 1_997]}
+
+- name: February correction beside January to March enrollment
+  period: 2026
+  input:
+    people: *workers
+    spm_units:
+      family_a: &february
+        <<: *a
+        is_tanf_enrolled: {2026-02: false}
+      family_b: *quarter
+    households: {home_a: *ha, home_b: *hb}
+  # January receipt preserves recipient status in February. Four months
+  # restart in March, so 6 x $270 + 6 x $131 versus 4 x $270 + 8 x $131.
+  output: {de_tanf: [2_406, 2_128]}
+
+- name: January to March enrollment before the February correction
+  period: 2026
+  input:
+    people: *reversed_workers
+    spm_units: {family_b: *quarter, family_a: *february}
+    households: {home_b: *hb, home_a: *ha}
+  # Same four and six capped grants in reverse order.
+  output: {de_tanf: [2_128, 2_406]}
+
+- name: Three months entered together record exhaustion in January
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent:
+        age: *age
+        employment_income_before_lsr: {2026: 16_560}
+        de_tanf_earned_income_disregard_month: {"month:2026-01:3": 13}
+      child: *child
+  # Month 13 leaves $1,380 - $90 = $1,290. Half of $62.50 or $63
+  # drops to $31, so 12 x $31 = $372.
+  output: {de_tanf: 372}
+
+- name: January zero beside annual earnings keeps the worker in month four
+  period: 2026
+  input:
+    people:
+      parent_a: &zero_in_january
+        age: *age
+        tanf_gross_earned_income: {2026-01: 0}
+      child_a: *child
+      parent_b: &annual_worker
+        age: *age
+        tanf_gross_earned_income: {2026: 15_840}
+        de_tanf_earned_income_disregard_month: {2026-01: 4}
+      child_b: *child
+    spm_units: {family_a: *a, family_b: *b}
+    households: {home_a: *ha, home_b: *hb}
+  # DSSM 4004.2 and 4008. A gets 9 x $270 + 3 x $324 = $3,402.
+  # B earns $15,840 / 12 = $1,320. January counts $1,200 x 2/3 = $800
+  # (grant capped at $270), then $1,200 for eight months and $1,230
+  # for three. Half the gaps pays $270 + 8 x $76 + 3 x $61 = $1,061.
+  output: {de_tanf: [3_402, 1_061]}
+
+- name: January zero beside annual earnings with the worker first
+  period: 2026
+  input:
+    people:
+      parent_b: *annual_worker
+      child_b: *child
+      parent_a: *zero_in_january
+      child_a: *child
+    spm_units: {family_b: *b, family_a: *a}
+    households: {home_b: *hb, home_a: *ha}
+  # B still gets $270 + 8 x $76 + 3 x $61, A gets 9 x $270 + 3 x $324.
+  output: {de_tanf: [1_061, 3_402]}
