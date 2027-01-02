@@ -14,7 +14,7 @@ class nv_tanf_dependent_care_deduction(Variable):
     documentation = (
         "Report necessary care net of reimbursement for each child, including "
         "zero. Otherwise, general aid is split by bill when coverage differs "
-        "and no net costs are supplied. Nevada aid cannot explain a lower "
+        "and no positive net costs are supplied. Nevada aid cannot explain a lower "
         "net cost for an uncovered child. A-660.2 places the second-parent "
         "bar only in the SNAP column. TANF requires care to be necessary "
         "for employment."
@@ -70,10 +70,10 @@ class nv_tanf_dependent_care_deduction(Variable):
                 spm_unit, period, parameters, childcare, reported
             )
         adult_care = max_(person("care_expenses", period), 0)
-        # A-300 excludes reported SSI recipients even for a qualified bill.
+        # A-332(5) keeps the child through the first SSI payment month.
         child_in_grant = eligible_child
         if period.start >= instant("2024-11-01"):
-            child_in_grant = eligible_child & ~person("receives_ssi", period)
+            child_in_grant = eligible_child & ~nv_tanf_on_ssi(person, period)
 
         estimated = child_in_grant * out_of_pocket + eligible_adult * adult_care
         deduction = spm_unit.sum(
@@ -95,6 +95,13 @@ class nv_tanf_dependent_care_deduction(Variable):
                 spm_unit("childcare_expenses", period), 0
             )
         return deduction
+
+
+def nv_tanf_on_ssi(person, period):
+    # A missing prior answer does not establish a new payment.
+    prior = period.last_month
+    first = has_entry(person, "receives_ssi", prior) & ~person("receives_ssi", prior)
+    return person("receives_ssi", period) & ~first
 
 
 def nv_tanf_childcare_after_reimbursement(
@@ -143,8 +150,8 @@ def nv_tanf_childcare_after_reimbursement(
     )
     fair = aid * childcare / where(bill_total > 0, bill_total, 1)
     gap = max_(childcare - reported, 0)
-    exact = np.abs(gap - aid) < 0.005
-    gaps = settled * can_reimburse * where(exact, gap, min_(gap, fair))
+    # Even a gap equal to the subsidy can reflect unnecessary care.
+    gaps = settled * can_reimburse * min_(gap, fair)
     shown = spm_unit.sum(gaps)
     if (general & nevada).any():
         # The general total includes CCDP. Match its restricted part to
@@ -161,9 +168,9 @@ def nv_tanf_childcare_after_reimbursement(
 
     # Pay CCDP-eligible bills first. Split each group's reimbursement
     # proportionally, including when all bills fall in the second group.
-    # Without itemized net costs, a general subsidy could have paid
+    # Without positive net costs, a general subsidy could have paid
     # any bill. Pool both groups to retain the proportional split.
-    itemized = spm_unit.any((childcare > 0) & (reported >= 0))
+    itemized = spm_unit.any((childcare > 0) & (reported > 0))
     unallocated = general & ~itemized
     covered = covered | spm_unit.project(unallocated)
     childcare = where(settled, 0, childcare)

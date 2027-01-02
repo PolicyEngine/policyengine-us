@@ -423,8 +423,10 @@
     <<: *half
     people: {<<: *bills, b: {<<: *older_bill, age: {2026: 10}}}
     spm_units: {unit: {<<: *general, child_care_subsidies: {2026: 900}}}
-  # 900 / 12 - 75 = 0 left. 75 + 150 = 225, grant 321.
-  output: &full_other {nv_tanf_dependent_care_deduction: 225.0000, nv_tanf: 321}
+  # Split 900 / 12 equally. Deduct 75 + 150 - 37.50 = 187.50.
+  # Floor 96 + 187.50 to 283. Under A-660.2, paying the younger
+  # bill gives 96 + 75 + 150 = 321, paying the other gives 96 + 75 + 75 = 246.
+  output: {nv_tanf_dependent_care_deduction: 187.5000, nv_tanf: 283}
 
 - name: Net bill - Nevada subsidy
   period: 2026-04
@@ -440,7 +442,7 @@
     <<: *half
     spm_units: {unit: {<<: *general, child_care_subsidies: {2026: 888}}}
   # 888 / 12 = 74 leaves nothing. 75 + 150 = 225, grant 321.
-  output: *full_other
+  output: &full_other {nv_tanf_dependent_care_deduction: 225.0000, nv_tanf: 321}
 
 - name: Net bill - subsidy matches reimbursement shown
   period: 2026-04
@@ -473,8 +475,10 @@
       a: *wage
       b: &zero_bill {<<: *older_bill, nv_tanf_qualified_dependent_care_expenses: 0}
       c: *young_bill
-  # Younger bill fully covered, older cost zero. 0 + 0 = 0, grant 96.
-  output: {nv_tanf_dependent_care_deduction: 0.0000, nv_tanf: 96}
+  # Split 150 equally. Deduct 150 - 75 = 75, grant 96 + 75 = 171.
+  # A-660.2 gives 96 + 150 = 246 if aid paid age 14, or 96 + 0 = 96
+  # if aid paid age 4 and none of the older child's care was necessary.
+  output: {nv_tanf_dependent_care_deduction: 75.0000, nv_tanf: 171}
 
 - name: Net bill - both costs reported
   period: 2026-04
@@ -499,7 +503,7 @@
     <<: *half
     people: {a: *wage, b: {<<: *older_bill, nv_tanf_qualified_dependent_care_expenses: 0.01}, c: *young_bill}
   # A-660.2 allows necessary unreimbursed care. Estimate 150 / 2
-  # per bill because 149.99 differs from 150. Deduct 150 - 75 + 0.01.
+  # per bill for equal bills. Deduct 150 - 75 + 0.01.
   output: {nv_tanf_dependent_care_deduction: 75.0100}
 
 - name: Net bill - separate subsidies with positive and zero costs
@@ -515,20 +519,22 @@
     spm_units:
       first: *general
       second: &second_bill {<<: *general, members: *def}
-  # 75 + 75 = 150 and 0 + 0 = 0. Add 96 to each for grants of 246 and 96.
+  # 75 + 75 = 150 and 150 - 75 = 75. Add 96 for 246 and 171.
+  # The second grant is 96 + 150 or 96 + 0 by actual payment.
   output:
-    nv_tanf_dependent_care_deduction: [150.0000, 0.0000]
-    nv_tanf: [246, 96]
+    nv_tanf_dependent_care_deduction: [150.0000, 75.0000]
+    nv_tanf: [246, 171]
 
 - name: Net bill - reverse the two subsidy units
   period: 2026-04
   input:
     <<: *two_bills
     spm_units: {second: *second_bill, first: *general}
-  # 0 + 0 = 0 and 75 + 75 = 150. Add 96 for grants of 96 and 246.
+  # 150 - 75 = 75 and 75 + 75 = 150. Add 96 for 171 and 246.
+  # The first grant is 96 + 150 or 96 + 0 by actual payment.
   output:
-    nv_tanf_dependent_care_deduction: [0.0000, 150.0000]
-    nv_tanf: [96, 246]
+    nv_tanf_dependent_care_deduction: [75.0000, 150.0000]
+    nv_tanf: [171, 246]
 
 # A-660.2: work makes the unreimbursed 1440 / 12 necessary.
 # 386 - (4920 / 12 - 90) + 120 = 186, or 2232 yearly.
@@ -1312,9 +1318,10 @@
     <<: *share_f
     people: {<<: *share_people, c: &teen60 {<<: *older120, age: {2026: 14}, nv_tanf_qualified_dependent_care_expenses: 60}}
     spm_units: {unit: {members: *abc, child_care_subsidies: {2026: 720}}}
-  # If 720 / 12 = 60 paid the older bill, its gap is exactly 120 - 60.
-  # Deduct 120 + 60 = 180. Grant 76 + 180 = 256.
-  output: {nv_tanf_dependent_care_deduction: 180.0000, nv_tanf: 256}
+  # Split 720 / 12 equally. Deduct 120 - 30 + 60 = 150, grant 76 + 150 = 226.
+  # A-660.2 gives 76 + 120 + 60 = 256 if aid paid the older bill,
+  # or 76 + 60 + 60 = 196 if aid paid the younger bill.
+  output: {nv_tanf_dependent_care_deduction: 150.0000, nv_tanf: 226}
 
 - name: Care share - gap one cent above all general aid
   period: 2026-04
@@ -1331,3 +1338,213 @@
     people: {<<: *share_people, c: {<<: *teen60, nv_tanf_qualified_dependent_care_expenses: 60.01}}
   # Estimate 60 / 2 per bill. Deduct 90 + 60.01. Floor 226.01 to 226.
   output: {nv_tanf_dependent_care_deduction: 150.0100, nv_tanf: 226}
+
+- name: Care timing - first SSI payment in December with a sibling
+  period: 2026
+  input: &december_care
+    <<: *home
+    people: &december_people
+      a: *mother
+      b: {age: 9}
+      c: &december_child
+        age: 5
+        receives_ssi: &first_december {2026-11: false, 2026-12: true}
+        pre_subsidy_childcare_expenses: 1200
+  # A-332(5) keeps December. A-660.2 and C-140 give
+  # 12 * (386 - (3600 / 12 - 90) + 1200 / 12) = 3312.
+  output: &december_grant {nv_tanf: 3312.0000}
+
+- name: Care timing - verified cost in the first SSI month
+  period: 2026
+  input:
+    <<: *december_care
+    people:
+      <<: *december_people
+      c: {<<: *december_child, nv_tanf_qualified_dependent_care_expenses: 1200}
+  # The same verified 1200 / 12 counts in all twelve months.
+  output: *december_grant
+
+- name: Care timing - only child starts SSI in December with a family bill
+  period: 2026
+  input:
+    people:
+      a: *mother
+      c: {age: 5, receives_ssi: *first_december}
+    tax_units: {joint: {members: [a, c]}}
+    spm_units: {unit: {members: [a, c], childcare_expenses: 1200}}
+    households: {home: {members: [a, c], state_code: NV}}
+  # A-332(5) leaves a qualifying child through December.
+  # 12 * (320 - (300 - 90) + 100) = 2520.
+  output: {nv_tanf: 2520.0000}
+
+- name: Care timing - first SSI payment in July and smaller unit in August
+  period: 2026
+  input:
+    <<: *december_care
+    people:
+      <<: *december_people
+      c:
+        <<: *december_child
+        receives_ssi: {2026-06: false, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        nv_tanf_is_assistance_unit_member: {2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+  # A-332(5) removes the child in August. C-140 gives
+  # 7 * (386 - 210 + 100) + 5 * (320 - 210) = 2482.
+  output:
+    nv_tanf_dependent_care_deduction: {2026-06: 100.0000, 2026-07: 100.0000, 2026-08: 0.0000}
+    nv_tanf: 2482.0000
+
+- name: Care timing - older child alone reports zero
+  period: 2026
+  input: &one_zero
+    <<: *home
+    people: &zero_people
+      a: {age: 35, employment_income_before_lsr: 4740}
+      b: &six160 {age: 6, pre_subsidy_childcare_expenses: 1920}
+      c: {age: 17, pre_subsidy_childcare_expenses: 1920, nv_tanf_qualified_dependent_care_expenses: 0}
+    spm_units: {unit: {members: *abc, child_care_subsidies: 1920}}
+  # C-140 gives 386 - (4740 / 12 - 90) = 81. Split 1920 / 12
+  # equally for 12 * (81 + 80) = 1932. Under A-660.2, aid paying
+  # the older bill gives 12 * (81 + 160) = 2892. Aid paying the
+  # younger bill gives 12 * 81 = 972 if no older care was necessary.
+  output: {nv_tanf: 1932.0000}
+
+- name: Care timing - younger child reports the full bill
+  period: 2026
+  input:
+    <<: *one_zero
+    people: {<<: *zero_people, b: {<<: *six160, nv_tanf_qualified_dependent_care_expenses: 1920}}
+  # A-660.2 leaves 1920 / 12 = 160. Grant 12 * (81 + 160) = 2892.
+  output: {nv_tanf: 2892.0000}
+
+- name: Care timing - both children report zero
+  period: 2026
+  input:
+    <<: *one_zero
+    people: {<<: *zero_people, b: {<<: *six160, nv_tanf_qualified_dependent_care_expenses: 0}}
+  # A-660.2 leaves no cost. Grant 12 * 81 = 972.
+  output: {nv_tanf: 972.0000}
+
+- name: Care timing - gap equals general aid for the year
+  period: 2026
+  input: &annual_gap
+    <<: *exact_share
+    people: {<<: *share_people, c: {<<: *teen60, nv_tanf_qualified_dependent_care_expenses: 720}}
+  # Split 720 / 12 equally. Grant 12 * (76 + 90 + 60) = 2712.
+  # A-660.2 gives 12 * (76 + 120 + 60) = 3072 if aid paid age 14,
+  # or 12 * (76 + 60 + 60) = 2352 if aid paid age 4.
+  output: {nv_tanf: 2712.0000}
+
+- name: Care timing - continuing certificate with one zero
+  period: 2026
+  input: &continued
+    people: &continued_people
+      a: *worker
+      b: *younger120
+      c: {<<: *certified_birthday, pre_subsidy_childcare_expenses: 1440}
+      d: &fourteen120 {age: 14, pre_subsidy_childcare_expenses: 1440}
+    tax_units: {joint: {members: *abcd}}
+    households: {home: {members: *abcd, state_code: NV}}
+    spm_units: {unit: {members: *abcd, nv_ccdp_in_certification_period: true, nv_child_care_subsidies: 1440}}
+  # MS 210 covers two bills. Splitting 120 gives 12 * (452 - 310
+  # + 60 + 120) = 3864. If only age 4 was paid, A-660.2 instead
+  # gives 12 * (142 + 120) = 3144.
+  output: {nv_tanf: 3864.0000}
+
+- name: Care timing - certificate with only the youngest reimbursed
+  period: 2026
+  input:
+    <<: *continued
+    people:
+      <<: *continued_people
+      b: {<<: *younger120, nv_tanf_qualified_dependent_care_expenses: 0}
+      d: {<<: *fourteen120, nv_tanf_qualified_dependent_care_expenses: 1440}
+  # Only 1440 / 12 remains. Grant 12 * (142 + 120) = 3144.
+  output: {nv_tanf: 3144.0000}
+
+- name: Care timing - continuing certificate in the transition year
+  period: 2024
+  input:
+    <<: *continued
+    people:
+      a: {age: 30, employment_income_before_lsr: 4800}
+      b: {age: 4, pre_subsidy_childcare_expenses: 1440}
+      c: {age: 13, monthly_age: {2024-01: 12}, pre_subsidy_childcare_expenses: 1440, nv_tanf_qualified_dependent_care_expenses: 0}
+      d: *fourteen120
+  # Annual age through June, then MS 210 monthly coverage:
+  # 6 * (142 + 120) + 6 * (142 + 180) = 3504. If shared all year,
+  # A-660.2 allows 12 * (142 + 180) = 3864.
+  output: {nv_tanf: 3504.0000}
+
+- name: Care timing - both totals without net costs
+  period: 2026
+  input: &unequal
+    <<: *home
+    people: &unequal_people
+      a: *worker
+      b: *younger120
+      c: &sixteen120 {age: 16, pre_subsidy_childcare_expenses: 1440}
+    spm_units: {unit: {members: *abc, child_care_subsidies: 1440, nv_child_care_subsidies: 720}}
+  # MS 210 puts 720 / 12 on age 4. Estimate another 60 * 60 / 180
+  # there, leaving 40. Grant 12 * (76 + 40) = 1392.
+  output: {nv_tanf: 1392.0000}
+
+- name: Care timing - unrestricted remainder paid age sixteen
+  period: 2026
+  input:
+    <<: *unequal
+    people:
+      <<: *unequal_people
+      b: {<<: *younger120, nv_tanf_qualified_dependent_care_expenses: 720}
+      c: {<<: *sixteen120, nv_tanf_qualified_dependent_care_expenses: 720}
+  # A-660.2 counts only the younger child's 720 / 12.
+  # Grant 12 * (76 + 60) = 1632.
+  output: {nv_tanf: 1632.0000}
+
+- name: Care timing - negative cent leaves a cost unreported
+  period: 2026-04
+  input:
+    <<: *half
+    people: {a: *wage, b: {<<: *older_bill, nv_tanf_qualified_dependent_care_expenses: -0.01}, c: *young_bill}
+  # Below zero both bills are estimated. Deduct 2 * (150 - 75) = 150.
+  # At zero the older cost is zero, and one cent above it counts as 0.01.
+  output: {nv_tanf_dependent_care_deduction: 150.0000, nv_tanf: 246.0000}
+
+- name: Care timing - younger bill reimbursed despite the matching gap
+  period: 2026
+  input:
+    <<: *annual_gap
+    people:
+      a: *worker
+      b: {<<: *younger120, nv_tanf_qualified_dependent_care_expenses: 720}
+      c: {<<: *teen60, nv_tanf_qualified_dependent_care_expenses: 720}
+  # A-660.2 allows 720 / 12 on each bill. Grant 12 * (76 + 120) = 2352.
+  output: {nv_tanf: 2352.0000}
+
+- name: Care timing - older bill reimbursed with the matching gap
+  period: 2026
+  input:
+    <<: *annual_gap
+    people:
+      a: *worker
+      b: {<<: *younger120, nv_tanf_qualified_dependent_care_expenses: 1440}
+      c: {<<: *teen60, nv_tanf_qualified_dependent_care_expenses: 720}
+  # A-660.2 allows (1440 + 720) / 12. Grant 12 * (76 + 180) = 3072.
+  output: {nv_tanf: 3072.0000}
+
+- name: Care timing - continuing SSI beside a first payment
+  period: 2026-12
+  input:
+    <<: *two_bills
+    people:
+      a: *mother
+      b: *older
+      c: {<<: *child, receives_ssi: {2026-11: true, 2026-12: true}}
+      d: *mother
+      e: *older
+      f: {<<: *child, receives_ssi: *first_december}
+    spm_units:
+      first: *unit
+      second: {<<: *unit, members: *def}
+  # A-332(5) excludes the continuing recipient's bill only.
+  # A-660.2 allows 2400 / 12 = 200 in the first payment month.
+  output: {nv_tanf_dependent_care_deduction: [0.0000, 200.0000]}
