@@ -39,11 +39,17 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_has_ineligibl
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_parental_deeming_child import (
     _ssi_parental_deeming_child,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_parent_supplement import (
+    _ssi_parent_supplement_level,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status.ssi_federal_living_arrangement import (
     SSIFederalLivingArrangement,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status.is_ssi_ineligible_parent import (
     _ssi_ineligible_parent,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
 )
 
 
@@ -51,6 +57,44 @@ def ssi_parental_deeming_recipients(person, period):
     """Children among whom SSI divides a parent's deemed income."""
     # The means tests depend on deeming. Use SSI status before those tests.
     return _ssi_eligible_apart_from_means(person, period) & person("is_child", period)
+
+
+def _parents_sharing_a_home_with_guests(person, period, parents, guest):
+    """Pair two unmarried parents when only a guest breaks the two-return test."""
+    year = period.this_year
+    home = person.household
+    unit = person.tax_unit
+    candidate = (
+        parents
+        & home.any(guest)
+        & (home.sum(parents) == 2)
+        & (unit.sum(parents) == 1)
+        & (person("ssi_co_resident_spouse_index", year) < 0)
+        & ~person("ssi_receives_public_income_maintenance", year)
+    )
+    # As in _second_parent_elsewhere, every other blind or disabled child
+    # on these returns must name both parents. Neither may be absent.
+    first, second = co_resident_parent_indices(person, year)
+    shared = (
+        (first >= 0)
+        & (second >= 0)
+        & (first != second)
+        & parents[first]
+        & parents[second]
+    )
+    child = person("is_child", year) & person("is_ssi_aged_blind_disabled", year)
+    candidate &= ~unit.any(child & ~guest & ~shared)
+    candidate &= home.any(shared & child & (unit.sum(parents) == 1))
+    for month in year.get_subperiods(MONTH):
+        candidate &= ~person("ssi_public_institution_exclusion_applies", month)
+        candidate &= ~person("ssi_in_public_institution_full_month", month)
+    row = np.arange(person.count)
+    other = where(candidate, home.sum(row * parents) - row, 0).astype(int)
+    couple = person.marital_unit.reference_entity.members_entity_id
+    apart = (couple == couple[other]) & person.marital_unit(
+        "marital_unit_lived_apart", year
+    )
+    return candidate & candidate[other] & ~apart, other
 
 
 def _child_deeming_limit(person, period, parameters, child_support_excluded=True):
@@ -132,11 +176,12 @@ def ssi_parental_deemed_income(
         on_facility_rate = (
             arrangement == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY
         ) & _ssi_eligible_apart_from_means(person, period)
+        resident_parent = _ssi_has_ineligible_resident_parent(person, period)
         deeming_children = (
             _ssi_parental_deeming_child(person, year)
             & ~person("ssi_resource_deeming_waiver", period)
             & ~on_facility_rate
-            & _ssi_has_ineligible_resident_parent(person, period)
+            & resident_parent
         )
         parental_allowance = add(tax_unit, period, ["ssi_ineligible_parent_allocation"])
         if federal_recipients:
@@ -185,6 +230,36 @@ def ssi_parental_deemed_income(
             parental_allowance,
         )
     )
+    if federal_children:
+        guest = (
+            recipients
+            & ~resident_parent
+            & person("ssi_lives_in_another_persons_household", period)
+            & tax_unit.any(ineligible_parent)
+        )
+        if np.any(guest):
+            paired, other = _parents_sharing_a_home_with_guests(
+                person, period, ineligible_parent, guest
+            )
+            paired &= ~spouse_files_elsewhere
+            spouse = where(paired, other, spouse)
+            spouse_files_elsewhere = spouse_files_elsewhere | paired
+            # 416.1165(d)(3)(i) deducts one couple rate from both incomes.
+            if (
+                np.any(paired)
+                and annual_input(person, period, "ssi_ineligible_parent_allocation")
+                is None
+            ):
+                level = _ssi_parent_supplement_level(person, year, parameters)
+                allowance = (
+                    parameters(year).gov.ssa.ssi.amount.couple
+                    + max_(level, level[other]) / MONTHS_IN_YEAR
+                )
+                parental_allowance = where(
+                    tax_unit.any(paired),
+                    tax_unit.sum(paired * allowance),
+                    parental_allowance,
+                )
     eligible_child = eligible_child & ~_deeming_ended(
         person, period, spouse_files_elsewhere
     )
